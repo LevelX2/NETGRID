@@ -145,6 +145,7 @@
     command,
     request,
     showError: setError,
+    notice,
   });
 
   function el(tag, className, ...children) {
@@ -385,13 +386,14 @@
       : `${minutes} Min.`;
   }
 
-  function notice(message) {
+  function notice(message, options = {}) {
     clearTimeout(notificationTimer);
+    $("#notice").classList.toggle("notice-toast", options.toast === true);
     $("#notice").textContent = message;
     $("#notice").hidden = false;
     notificationTimer = setTimeout(() => {
       $("#notice").hidden = true;
-    }, 6500);
+    }, options.durationMs ?? 6500);
   }
 
   function setError(message) {
