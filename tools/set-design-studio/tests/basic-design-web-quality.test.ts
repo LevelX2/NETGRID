@@ -143,6 +143,9 @@ test(
       },
     };
     const controller = new StudioController(store, adapter, repository);
+    // This fixture advances work explicitly; keep the real owner lease alive
+    // without starting the controller's automatic worker scheduler.
+    const heartbeat = setInterval(() => store.heartbeat(), 1000);
     const probe = createServer();
     await new Promise<void>((resolve) => probe.listen(0, "127.0.0.1", resolve));
     const port = (probe.address() as AddressInfo).port;
@@ -159,6 +162,7 @@ test(
     );
     const browser = await firefox.launch({ headless: true });
     t.after(async () => {
+      clearInterval(heartbeat);
       await browser.close();
       server.closeClients();
       server.server.closeAllConnections();
@@ -365,7 +369,7 @@ test(
     ).toBeVisible();
     assert.equal(store.basicDesign()!.approval, null);
     const sketches = page.locator(
-      "#main > .stack > .basic-sketch-grid > details",
+      "#main > .stack > .basic-set-group > .basic-sketch-grid > details",
     );
     await expect(sketches).toHaveCount(5);
     await expect(sketches.nth(2).locator(":scope > summary")).toContainText(

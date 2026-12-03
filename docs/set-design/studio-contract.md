@@ -57,6 +57,31 @@ Karten. Frühere Fassungen und Entscheidungen bleiben als Nachweis erhalten.
 
 ## Karten, Aufträge und Steuerung
 
+Das Set ist die übergeordnete Ordnung. Grunddesign, Umsetzung und Kartenpool
+gliedern die Karten nach ihrer stabilen Setbindung. Ein neuer Setauftrag
+ersetzt diese Bindung abgeschlossener Karten nicht; spätere Nacharbeiten
+bleiben beim ursprünglichen Set. Design- und Balanceaufträge nennen genau
+ein Set und darin ihre Auswahl. Mehrere unabhängige Karten dürfen die drei
+Worker teilen; mehrere gleichzeitig neu entwickelte Sets sind dafür keine
+Voraussetzung. Eine Setauswahl im Kartenpool erscheint bei mehreren
+angezeigten Sets, ansonsten genügt die Setüberschrift.
+
+Die Umsetzung markiert Karten mit tatsächlich laufender Workeraufgabe grün
+und mit „Wird gerade bearbeitet“, auch wenn ihr Inhalt eingeklappt ist.
+Wartende oder angehaltene Karten erhalten diese Markierung nicht. „Karten“
+steht als vierter Hauptpunkt direkt hinter „Umsetzung“.
+
+Die Seite **Karten** zeigt zuerst die regulär registrierten Karten aus
+`/api/card-implementations`. **Entwürfe** und **In Umsetzung** verlinken auf
+die jeweiligen Arbeitsansichten und zählen deren gemeinsamen Kartenbestand
+mit derselben Statuseinteilung. Abgeschlossene Umsetzungen zählen nicht als
+offene Arbeit. Die einmaligen importierten Vorentwürfe bleiben Quellen;
+sie bilden keinen eigenen Navigationsbereich. Der übernommene Setentwurf
+und noch unbelegte Kartenplätze stehen unter **Setlinie**. Verfügbarkeit im
+Kartenpool bedeutet keine bestandene Balanceprüfung. Abweichende Studio-
+und Umsetzungsfassungen bleiben an der Karte sichtbar. Ein Lade- oder
+Zuordnungsfehler darf nicht als Kartenanzahl null erscheinen.
+
 Eine Karte besitzt pro Set und stabiler Karten-ID genau einen gemeinsamen
 aktuellen Grundentwurf und Status. Ihr Eintrag enthält Namen, Motiv,
 Effekt, Arbeitswerte, Vergleiche, Auftragsverknüpfungen und frühere Fassungen.

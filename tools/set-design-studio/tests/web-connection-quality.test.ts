@@ -315,6 +315,134 @@ async function fixture(t: TestContext, basicDesign = false) {
 }
 
 test(
+  "Firefox zählt laufende Aufgaben je Menübereich live und zeigt Stillstand ausdrücklich als null",
+  { timeout: 45000 },
+  async (t) => {
+    const f = await fixture(t, true);
+    const state = f.snapshot();
+    const template = state.tasks[0]!;
+    const task = (
+      id: string,
+      kind: NonNullable<Task["basicDesign"]>["kind"] | null,
+      roleId = "designer-systems",
+    ): Task => {
+      const base = structuredClone(template);
+      delete base.workflow;
+      delete base.basicDesign;
+      return {
+        ...base,
+        id,
+        roleId,
+        status: "running",
+        ...(kind ? { basicDesign: { ...template.basicDesign!, kind } } : {}),
+      };
+    };
+    const design = task("design-fixture", "integration");
+    const production = task("production-fixture", "elaboration", "coordinator");
+    const quality = task("quality-fixture", null, "studio-quality");
+    const waiting = task("waiting-fixture", "production", "implementation");
+    waiting.status = "queued";
+    const complete = task("complete-fixture", "perspective");
+    complete.status = "accepted";
+    state.tasks = [design, production, quality, waiting, complete];
+    await f.page.route("**/api/state", (route) =>
+      route.fulfill({ json: state }),
+    );
+    await f.page.setViewportSize({ width: 1280, height: 900 });
+    await f.page.goto(f.url + "/#cards");
+    const counts = f.page.locator(".nav-activity");
+    await expect(counts).toHaveText(["3", "1", "1", "0", "3", "1"]);
+    await expect(
+      f.page.locator('[data-activity-view="production"]'),
+    ).toHaveAttribute("title", "1 laufende Aufgabe in diesem Bereich.");
+    await expect.poll(() => f.stats().streamRequests).toBeGreaterThan(0);
+    const next = async () => {
+      state.revision = f.command("comment", {
+        cardId: null,
+        text: "Statuswechsel der isolierten Aktivitätsfixture.",
+      });
+      f.notify();
+      await expect(f.page.locator("#snapshot-meta")).toContainText(
+        "Revision " + new Intl.NumberFormat("de-DE").format(state.revision),
+      );
+    };
+    const setline = task("setline-fixture", null, "set-reviewer");
+    setline.workflow = {
+      projectId: "fixture-project",
+      kind: "review",
+      baseSetRevision: 1,
+      targetIds: [],
+      proposedRevisionIds: [],
+      predecessorRevisionIds: [],
+      designAttempts: 0,
+      reviewedRevisionHashes: [],
+      reviewedSlotHashes: {},
+      plan: null,
+      planHash: null,
+      issueResolutions: [],
+    };
+    const general = task("general-fixture", null);
+    design.status = quality.status = "accepted";
+    production.basicDesign!.kind = "production";
+    state.tasks.push(setline, general);
+    await next();
+    await expect(counts).toHaveText(["3", "0", "1", "1", "3", "0"]);
+    setline.status = general.status = "submitted";
+    design.status = "running";
+    design.basicDesign!.kind = "perspective";
+    production.basicDesign!.kind = "specialist";
+    complete.status = "running";
+    complete.basicDesign!.kind = "integration";
+    await next();
+    await expect(counts).toHaveText(["3", "2", "1", "0", "3", "0"]);
+    await f.page.setViewportSize({ width: 390, height: 844 });
+    for (const node of await counts.all()) {
+      const geometry = await node.evaluate((badge) => {
+        const bounds = badge.getBoundingClientRect();
+        const link = badge.closest("a")!.getBoundingClientRect();
+        return {
+          view: badge.getAttribute("data-activity-view"),
+          badge: {
+            left: bounds.left,
+            right: bounds.right,
+            height: bounds.height,
+          },
+          link: { left: link.left, right: link.right },
+          inside:
+            bounds.left >= link.left &&
+            bounds.right <= link.right &&
+            bounds.height < 30,
+        };
+      });
+      assert.equal(geometry.inside, true, JSON.stringify(geometry));
+    }
+    assert.equal(
+      await f.page
+        .locator("html")
+        .evaluate(
+          (root) =>
+            root.scrollWidth <= root.ownerDocument.defaultView!.innerWidth,
+        ),
+      true,
+    );
+    for (const item of state.tasks)
+      if (item.status === "running") item.status = "submitted";
+    await next();
+    await expect(counts).toHaveText(Array(6).fill("0"));
+    await expect(
+      f.page.locator('.nav-activity[data-state="idle"]'),
+    ).toHaveCount(6);
+    state.controller.online = false;
+    await next();
+    await expect(counts).toHaveText(Array(6).fill("–"));
+    state.controller.online = true;
+    await next();
+    await expect(counts).toHaveText(Array(6).fill("0"));
+    assert.deepEqual(f.pageErrors, []);
+  },
+);
+
+test(
   "Firefox stellt aktive Arbeit, Freigaben und vorgemerkte Aufträge vor Verlauf und fertige Karten",
   { timeout: 45000 },
   async (t) => {
@@ -388,6 +516,9 @@ test(
       resumeRequested: true,
     };
     const complete = order("Abgeschlossener Auftrag", "implemented", [3]);
+    active.set = { ...active.set, id: "second-visible-set", title: "Folgeset" };
+    cards[4]!.setId = active.set.id;
+    cards[4]!.setTitle = active.set.title;
     const pictures = cardPreviewFixture(t);
     cards[3]!.production = {
       faces: ["de", "en"].map((locale) => ({
@@ -501,6 +632,30 @@ test(
       }),
     ).toBeVisible();
     await f.page.locator('#navigation a[data-view="production"]').click();
+    assert.deepEqual(
+      await f.page
+        .locator("#navigation > a")
+        .evaluateAll((links) =>
+          links.map((link) => link.getAttribute("data-view")),
+        ),
+      ["overview", "design", "production", "cards"],
+    );
+    const activeCard = f.page.locator(
+      `.basic-sketch[data-target-id="${cards[4]!.targetId}"]`,
+    );
+    await expect(activeCard).toHaveClass(/is-active/);
+    await expect(
+      f.page
+        .locator('.basic-set-group[data-set-id="second-visible-set"]')
+        .getByRole("heading", { name: "Folgeset", exact: true }),
+    ).toBeVisible();
+    await expect(
+      activeCard.getByText("Wird gerade bearbeitet", { exact: true }),
+    ).toBeVisible();
+    await expect(activeCard).toHaveCSS("box-shadow", /inset/);
+    await expect(
+      f.page.locator(`.basic-sketch[data-target-id="${cards[2]!.targetId}"]`),
+    ).not.toHaveClass(/is-active/);
     const archive = f.page
       .locator(".basic-archive")
       .filter({
@@ -551,6 +706,12 @@ test(
         .getAttribute("class"),
       "basic-produced-card",
     );
+    state.tasks[0]!.status = "accepted";
+    await f.page.reload();
+    await expect(activeCard).not.toHaveClass(/is-active/);
+    await expect(
+      activeCard.getByText("Wird gerade bearbeitet", { exact: true }),
+    ).toHaveCount(0);
     assert.deepEqual(f.pageErrors, []);
   },
 );
@@ -836,6 +997,9 @@ test(
       .click();
     await f.page.locator(".card-tile").click();
     const section = f.page.locator("dialog .card-previews");
+    await expect(
+      f.page.locator("dialog .dialog-body > :first-child"),
+    ).toHaveClass(/card-previews/);
     await expect(
       section.getByRole("heading", {
         name: "Vollständige Kartenproben · DE / EN",
@@ -1216,6 +1380,13 @@ test(
       .click();
     const tiles = f.page.locator(".card-tile");
     await expect(tiles).toHaveCount(5);
+    await expect(
+      f.page.locator(".card-pool-set").getByRole("heading", {
+        name: "Kartenübersicht",
+        exact: true,
+      }),
+    ).toBeVisible();
+    await expect(f.page.locator("#card-set")).toHaveCount(0);
     await expect(tiles.locator(".card-id")).toHaveText([
       "mw-c32",
       "mw-c33",
