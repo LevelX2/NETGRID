@@ -763,11 +763,11 @@ geben bei Änderungen weiterhin `sessionId` und den aktuellen `draftHash` an.
 `complete_basic_design_details` ergänzt Namen, Motiv und Vergleiche unmittelbar;
 `iterate_basic_design` und `start_basic_design` speichern unabhängige Runden
 bei belegtem Arbeitsblock als `design_queued`. Die Karten bleiben im Grunddesign,
-ihre Direktiven gehen nicht verloren und die nächste Runde startet anschließend
-automatisch. Vorgemerkte Grunddesignrunden beginnen am nächsten abgeschlossenen
-Kartenblock vor weiteren vorgemerkten Umsetzungen. Eine Pause gibt den Block
-erst frei, wenn auch bereits laufende Worker beendet sind. `select_basic_design`
-wechselt nur den Sichtkontext. Eine
+ihre Direktiven gehen nicht verloren und die nächste Runde startet automatisch
+mit einem freien Workerplatz. Unabhängige Kartenaufträge teilen drei Worker;
+der Controller bevorzugt Aufträge mit weniger laufenden Aufgaben. Pausen und
+Fehler halten nur den betroffenen Auftrag an. Bereits laufende Worker belegen
+ihren Platz bis zum Ende. `select_basic_design` wechselt nur den Sichtkontext. Eine
 Bearbeitung tatsächlich laufender Kartenziele wird mit
 `BASIC_DESIGN_CARD_BUSY` konkret abgewiesen; keine Git-Sperre ist beteiligt.
 
@@ -814,6 +814,12 @@ stiller Pass oder ein zusätzlicher Chooser sind kein Ersatz. Das verlangt
 keine umfassende neue Strategie und keine zusätzliche menschliche Freigabe.
 
 Produktionsjobs liegen unter `data/local/set-design-studio/production/`.
+Vor der ersten Codevergabe bindet der Controller eine eindeutige Definition-ID
+aus dem kanonischen CardSpec-Register und den anderen Produktionsreservierungen.
+Der Worker verwendet `basicDesign.production.definitionId`; noch nicht
+integrierte Vorarbeit wird gegebenenfalls auf diese ID gebracht. Registrierte
+Karten behalten ihre ID. Normale Restarbeit und zunächst rote betroffene Tests
+sind innerhalb des Umsetzungsauftrags zu erledigen und kein äußerer Blocker.
 Sie erhalten einen eigenen `codex/studio-production-…`-Checkout und verwenden
 `netgrid_production` für gebundene Datei-, Befehls- und Bildzugriffe. Der
 lesende Quellenserver bleibt unverändert. Ein geerbter registrierter

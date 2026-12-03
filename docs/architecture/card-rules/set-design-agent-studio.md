@@ -67,18 +67,23 @@ zurück. Fertige Karten behalten dort Verlauf, Bilder und einen Kartenpoollink.
 Eine Implementierung bezeichnet geprüften, lokal integrierten und regulär
 registrierten Quellcode, keinen Neustart einer bereits laufenden Spielinstanz.
 
-Der ausgewählte Sichtkontext (`basic-design.currentId`) besitzt nicht den
-laufenden Arbeitsblock. Ausführung, Ergebnisse, Produktionsübernahme und
-Neustartbehandlung ermitteln den aktiven Auftrag über seine `runId` und die
-gebundene Aufgabe. Dadurch können andere unfreigegebene Karten über dieselbe
-API bearbeitet werden, ohne aktive Worker oder deren Originalinputs zu ändern.
-Überlappende laufende Kartenziele erzeugen `BASIC_DESIGN_CARD_BUSY`.
-Unabhängige neue Designrunden werden als `design_queued` samt Direktiven
-gespeichert und am nächsten erfolgreichen Checkpoint über den vorhandenen
-Controller vor weiteren vorgemerkten Umsetzungen gestartet. Eine Pause mit noch
-laufenden Workern hält den belegten Block ebenfalls fest. Die Designrunden
-verbleiben im Grunddesign und benötigen weiterhin ihre eigene menschliche
-Entwurfsfreigabe.
+Der ausgewählte Sichtkontext (`basic-design.currentId`) besitzt nicht die
+Ausführung. Mehrere unabhängige Kartenaufträge teilen drei Worker. Der
+Controller berücksichtigt alle laufenden Kartenblöcke und bevorzugt den mit
+weniger laufenden Aufgaben. Freie Plätze werden auch für andere Karten und
+vorgemerkte Grunddesignrunden genutzt. Aufgaben, Ergebnisse, Verbrauch,
+Produktionsübernahme und Wiederaufnahme bleiben an die jeweilige `runId`
+gebunden. Eine Pause oder ein Fehler hält nur diesen Auftrag an; bereits
+laufende Worker belegen ihren Platz bis zum Ende. Überlappende laufende
+Kartenziele erzeugen `BASIC_DESIGN_CARD_BUSY`. Designrunden verbleiben im
+Grunddesign und benötigen weiterhin ihre eigene menschliche Freigabe.
+
+Vor der ersten Codevergabe reserviert der Controller eine eindeutige
+Definition-ID anhand des kanonischen CardSpec-Registers und der anderen
+Kartenproduktionen. Vorhandene registrierte Karten behalten ihre ID. Der
+Produktionsinput und die Übernahme prüfen diese Bindung; voneinander
+unabhängige Worker dürfen keine identischen neuen IDs wählen. Die Stufen
+Regelcode, Illustration und Layout bleiben innerhalb jeder Karte abhängig.
 
 `production-runtime.ts` betreut Checkout, Tests und Übernahme.
 `production-tools-server.mjs` stellt ausschließlich dem freigegebenen

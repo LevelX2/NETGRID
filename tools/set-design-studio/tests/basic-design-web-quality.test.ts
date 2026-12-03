@@ -697,9 +697,9 @@ test(
             .snapshot()
             .basicDesignOrders.find(
               (order) => order.id === interruptedOrder.id,
-            )!.resumeRequested,
+            )!.status,
       )
-      .toBe(true);
+      .toBe("elaborating");
     assert.equal(
       store
         .runDetail(interruptedOrder.runId)
@@ -712,12 +712,16 @@ test(
         .attemptToken,
       active.task.attemptToken,
     );
-    await expect(
-      olderCard.getByRole("button", {
-        name: "Wiederaufnahme vorgemerkt",
-        exact: true,
-      }),
-    ).toBeDisabled();
+    await expect(resume).toHaveCount(0);
+    await expect(page.locator("#new-basic-design-button")).toBeEnabled();
+    const resumed = store.claim({ fixture: "browser-parallel-resume" })!;
+    assert.ok(resumed);
+    assert.equal(resumed.task.basicDesign!.sessionId, interruptedOrder.id);
+    assert.equal(
+      store.snapshot().tasks.filter((task) => task.status === "running").length,
+      2,
+    );
+    assert.equal(store.snapshot().run!.id, activeRunId);
     assert.deepEqual(errors, []);
   },
 );

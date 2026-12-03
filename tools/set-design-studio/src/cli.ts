@@ -214,9 +214,7 @@ try {
       `Studio antwortet mit HTTP ${response.status}.`,
     );
     const state = (await response.json()) as Snapshot;
-    const currentTasks = state.tasks.filter(
-      (task) => task.runId === state.run?.id,
-    );
+    const currentTasks = state.tasks;
     const compact = {
       controller: state.controller,
       run: state.run,
@@ -242,6 +240,7 @@ try {
         .filter((task) => task.status === "running")
         .map((task) => ({
           id: task.id,
+          runId: task.runId,
           roleId: task.roleId,
           attempt: task.attempt,
           requested: task.execution?.requested,
