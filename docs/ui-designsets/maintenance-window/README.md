@@ -15,7 +15,10 @@ Alle Kartentypen verwenden im Regeltext schwarze Credit-Münzen mit weißen,
 zentrierten Beträgen für Zahlungen, Gewinne und andere Creditbeträge.
 Alle ICE verwenden dasselbe um 90° gedrehte Stärkefeld links unten.
 Die getrennten SVG-Gruppen und die
-lesbare Mindestschrift bleiben auch bei längeren Texten erhalten.
+lesbare Mindestschrift bleiben auch bei längeren Texten erhalten. Die
+Standardgrößen von Bildfenster und Textbox sind fest; zu lange Kartentexte
+gehen in die Regelredaktion. Automatisches Vergrößern der Textbox ist kein
+zulässiger Weg zum fertigen Kartenbild.
 
 Rahmen und Illustrationen sind eigene Gestaltungen. Die gemalte Bildsprache
 verbindet Konzern-Noir, industrielle Technik und surreale Netzmetaphern.

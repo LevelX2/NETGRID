@@ -15,7 +15,16 @@ auch ein älteres Stellwerk. Andere gewöhnliche Upgrades dürfen bleiben.
 Stellwerke auf verschiedenen Forts sind erlaubt. Eine zusätzliche gemeinsame
 Zugbegrenzung entsteht nicht. Der vollständige DE-/EN-Regionshinweis steht
 als eigener Absatz im kanonischen Kartentext und wird auf den Kartenbildern
-im gemeinsamen kleineren Regionssatz dargestellt.
+im gemeinsamen kleineren Regionssatz dargestellt. Die druckbare Fassung
+verwendet schlicht „2 Credits“ beziehungsweise „2 credits“; die normalen
+Zahlungsregeln bestimmen bereits die zulässigen Creditquellen. Die
+redaktionelle Kürzung verändert weder Timing noch Ziele oder Kosten.
+
+Die neue Illustration `mw-c23-switchyard-region-v3.png` zeigt einen festen
+Schaltbezirk mit Schaltwarte, Datenbrücken und umgeleiteter Verteidigung.
+Das frühere Geräteporträt wird ersetzt. Beide Sprachfassungen verwenden das
+Standardbildfenster 676 × 528 und die feste Regelgrundlinie y=720. Der
+Renderer vergrößert die Textbox nicht; unpassender Text geht in die Redaktion.
 
 ## Runbeginn und Bewegung
 
@@ -30,7 +39,7 @@ Run entsteht eine neue Liste.
 Die Korp kann im vorhandenen Startfenster eine beliebige noch offene Quelle
 und ein eigenes gerezztes ICE auf einem anderen eigenen Fort wählen oder das
 Fenster ohne Zahlung abschließen. Jede ausgeführte Verschiebung kostet zwei
-allgemein verfügbare Credits. Reine Installations-/Rezreserven bezahlen sie
+Credits nach den normalen Zahlungsregeln. Reine Installations-/Rezreserven bezahlen sie
 nicht. Engine-Choice, Run, Fort, Quelle, Capability, Version, Ziel und Preis
 werden vor der ersten Mutation erneut geprüft. Danach ist nur diese
 Quellauflösung verbraucht; weitere Quellen erhalten frisch berechnete Ziele.

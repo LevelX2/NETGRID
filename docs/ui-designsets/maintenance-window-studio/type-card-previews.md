@@ -173,7 +173,7 @@ Das Regelfeld nennt linke Kante, erste Grundlinie, Breite und untere Grenze.
 | ICE Wall / Code Gate | 6 | 366/42 · 350 × 964          | 65/244 · 281 · 746                   | Rezkosten, Untertypen, Stärke               |
 | ICE Sentry |      4 | 40/42 · 676 × 522               | 82/676 · 606 · 982, Rundung links   | Rezkosten, Untertypen, Stärke               |
 | Node       |      6 | 40/42 · 676 × 528               | 96/694 · 580 · 977, Trashfeld rechts | Rezkosten, Trashkosten                      |
-| Upgrade    |      4 | 40/42 · 676 × 348               | 76/514 · 600 · 977, Trashgehäuse rechts | Rezkosten, Trashkosten                   |
+| Upgrade    |      4 | 40/42 · 676 × 528               | 116/720 · 524 · 977, Trashgehäuse rechts | Rezkosten, Trashkosten                   |
 | Operation  |      7 | 40/42 · 676 × 528               | 72/694 · 606 · 977                   | Ausspielkosten                              |
 | Programm   |      6 | 40/42 · 676 × 528               | 72/694 · 606 · 977                   | Installationskosten, MU, Untertypen         |
 | Icebreaker |      6 | 40/42 · 676 × 528               | 72/694 · 606 · 977, Rundung rechts   | Installationskosten, MU, Untertypen, Stärke |
@@ -247,23 +247,17 @@ gleiche kürzere DE-/EN-Regelfassung muss in der kanonischen Kartenquelle
 entstehen; der Renderer entscheidet das nicht. Die folgenden Einzelkartenbindungen
 dokumentieren ihre erste Erzeugung vor dieser Satzanpassung.
 
-### Stellwerk / Switchyard: aktueller Einzelkartenlauf
+### Stellwerk / Switchyard als Region
 
-Am 01.12.2026 wurden beide normalen Kartenbilder für die freigegebene
-Artefaktrevision `0818fa8aaf05b4cb54b779ce6a2f73620752d0f7b226fc09f7131b1d52144967`
-mit dem gebundenen Snapshot und Renderer erzeugt. Die PNGs liegen unter
-`data/local/set-design-studio/produced-faces/` als
-`mw-c23-de-0818fa8aaf05.png` und `mw-c23-en-0818fa8aaf05.png`; das zugehörige
-`manifest.json` bindet beide an dieselbe Revision und die vorhandene Illustration.
-
-Beide Fassungen haben 756 × 1056 Pixel und vollständigen Regeltext bei
-Satzgröße 31 Pixeln; die kleinsten Text- und Symbolsegmente haben 28,52 Pixel.
-Die Sichtprüfung beider fertiger PNGs bestätigt Titel, Rez 2, Verschiebekosten
-2 Credits und Trash 3 ohne Textverlust oder Überdeckung. Der mittige Zuschnitt
-erhält die Schaltanlage und den verlegten Verteidiger. Der bestehende
-Upgrade-Rahmen genügt ohne weitere Anpassung. Der frühere C23-Kompaktsatzbefund
-ist damit für diese Revision erledigt; die obige Gesamtzählung beschreibt den
-früheren vollständigen Probenlauf und wurde hier nicht neu erhoben.
+Die aktuelle Illustration `mw-c23-switchyard-region-v3.png` zeigt einen festen
+Schaltbezirk mit Schaltwarte und mehreren Datenbrücken. Sie ersetzt das
+Geräteporträt. DE-/EN-Regeltext und Regionshinweis sind redaktionell gekürzt;
+die Kosten stehen als „2 Credits“ beziehungsweise „2 credits“ im CardSpec.
+Die normale Textbox bleibt fest: Bildfenster 676 × 528, Typgrundlinie y=659,
+Regelgrundlinie y=720. Der Renderer vergrößert die Textfläche nicht automatisch.
+Passt ein vollständiger Text nicht bei Mindestschrift, meldet er
+`RULE_TEXT_EXCEEDS_FRAME`. Die aktuelle Bildbindung steht im normalen
+`data/card-assets/maintenance-window/cards.images.json`.
 
 ### Upgrade-Rahmen und Kalibrierstation
 
@@ -278,8 +272,8 @@ Die Typzeile „Upgrade“ verwendet bei ausreichender Breite 44 Pixel und steht
 über dem Fließtext. Credit-Symbole sind mattschwarz mit weißer zentrierter Zahl.
 Kalibrierstations kurzer DE-/EN-Text aus dem aktuellen CardSpec wählt die Sorte
 bei jedem Rez. Er passt bei 36 Pixeln in das normale Bild-/Textverhältnis;
-das Bildfenster ist wieder 676 × 528 Pixel groß. Längere Upgrade-Texte erhalten
-nur den durch tatsächliche Satzmessung erforderlichen zusätzlichen Platz.
+das Bildfenster ist wieder 676 × 528 Pixel groß. Längere Upgrade-Texte werden
+redaktionell gekürzt und erhalten keine automatisch größere Textbox.
 Vollständiger Text und die bestehende Mindestschriftgröße bleiben verpflichtend.
 
 Die acht normalen DE-/EN-Bilder sind im gemeinsamen
@@ -350,7 +344,7 @@ Nodes in Deutsch und Englisch als dunkelgrüne Platinenmodule mit
 asymmetrischen Busleisten und kantigen Anschlüssen. Die zwölf normalen
 Kartenbilder stammen aus den aktuellen CardSpecs und den vorhandenen
 eigenen Illustrationen. Vollständige Regeln und Hinweise bleiben erhalten;
-das Bildfenster verkleinert sich nur nach tatsächlicher Satzmessung.
+neue Fassungen müssen in die feste Standardtextbox passen.
 Vorrangrelais behält mit seiner freigegebenen kleineren Schrift das normale
 Bildfenster; alle übrigen Nodes behalten die Lesbarkeitsmarke von 28 Pixeln.
 Papierfläche, Querträger und Anschlussmodule folgen derselben Geometrie.
@@ -381,8 +375,8 @@ der Lampenkörper liegt nun sichtbar unterhalb der Titelzeile.
 
 Alle sechs Bildquellen führen `topInset: 76` und `fit: xMidYMin slice`.
 Die fünf neuen 1536 × 1024-Pixel-Illustrationen passen damit fast vollständig
-in das normale sichtbare Bildfenster. Der reguläre Renderer bestimmt den
-nötigen Regelraum aus dem aktuellen DE-/EN-CardSpec-Text; beide vollständigen
+in das normale sichtbare Bildfenster. Der reguläre Renderer prüft den
+festen Regelraum gegen den aktuellen DE-/EN-CardSpec-Text; beide vollständigen
 Sprachfassungen wurden gesichtet. Die Figurenvariation folgt den
 [globalen Bildvorgaben](../../set-design/knowledge/set-design-defaults.md#namen-und-gestaltung)
 und dem [Setbrief](../../set-design/sets/maintenance-window/brief.md#namen-und-bildsprache).

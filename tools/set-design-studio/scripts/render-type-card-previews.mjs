@@ -82,11 +82,15 @@ const variants = JSON.parse(
     "utf8",
   ),
 );
+const selectedCardId = option("--card-id", null);
 const revisions = snapshot.setProject?.artifacts.filter(
-  (revision) => revision.content.kind === "card",
+  (revision) => revision.content.kind === "card" &&
+    (selectedCardId === null || revision.artifactId === selectedCardId),
 );
 if (!revisions?.length)
-  throw Error("The current canonical card draft is required.");
+  throw Error(selectedCardId === null
+    ? "The current canonical card draft is required."
+    : `Requested card is not registered: ${selectedCardId}`);
 const printedSources = normalCardImages
   ? new Map(
       normalCardImplementations(
@@ -291,13 +295,6 @@ for (const revision of revisions) {
     });
   }
 }
-const selectedCardId = option("--card-id", null);
-if (selectedCardId !== null) {
-  const selected = cards.filter((card) => card.cardId === selectedCardId);
-  if (!selected.length)
-    throw Error(`Requested card is not registered: ${selectedCardId}`);
-  cards.splice(0, cards.length, ...selected);
-}
 await mkdir(output, { recursive: true });
 const browser = await chromium.launch({ headless: true });
 try {
@@ -306,20 +303,12 @@ try {
   });
   await page.setContent("<html><body></body></html>");
   const layouts = await layoutCardFaces(page, cards);
-  // Use the ordinary picture window whenever the complete rules fit. Longer
-  // Rules receive only the extra height established by measurement.
-  for (const card of cards.filter((card) =>
-    ["upgrade", "program", "node", "hardware", "resource"].includes(
-      card.family,
-    ),
-  )) {
-    for (const rulesInset of [60, 120, 180, 240, 280]) {
-      if (!layouts[card.id].belowProfileMinimum) break;
-      card.geometry = geometry(card.family, undefined, { rulesInset });
-      Object.assign(layouts, await layoutCardFaces(page, [card]));
-    }
+  // Keep the approved frame. Text that does not fit needs editorial work.
+  for (const card of cards) {
     if (layouts[card.id].belowProfileMinimum)
-      throw Error(`Complete rules exceed the measured frame: ${card.id}`);
+      throw Error(
+        `RULE_TEXT_EXCEEDS_FRAME: ${card.id}: ${layouts[card.id].ruleFont}px < ${card.geometry.rules.min}px. Shorten the canonical text; retain the standard illustration and text window.`,
+      );
   }
 
   const records = [];

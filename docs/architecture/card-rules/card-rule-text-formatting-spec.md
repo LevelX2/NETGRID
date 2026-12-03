@@ -257,9 +257,12 @@ Das Credit-Symbol ist ein projektspezifisches generisches UI-Symbol. Es darf kei
 Die Typzeile „Upgrade“ ist ein hervorgehobenes Orientierungselement. Bei
 ausreichender Breite wird sie mit 44 Pixeln größer als der Fließtext gesetzt.
 Der gemeinsame Satz misst längere Typzeilen weiterhin vollständig.
-Kurze Regeln verwenden das normale Bildfenster; längere Upgrade-Regeln erhalten
-nur den gemessenen zusätzlichen Textplatz. Die Seitenmodule bleiben außerhalb
-der Lesefläche. Credit-Symbole bleiben schwarz mit weißer Zahl.
+Bildfenster und Textbox behalten ihre Standardmaße. Lange Regeltexte werden
+redaktionell gekürzt; der Renderer vergrößert die Textbox nicht automatisch
+und unterschreitet die Mindestschrift nicht. Passt der vollständige Text
+nicht, scheitert die Ausgabe mit `RULE_TEXT_EXCEEDS_FRAME`. Ein abweichendes
+Layout braucht einen ausdrücklichen Gestaltungsauftrag. Die Seitenmodule
+bleiben außerhalb der Lesefläche. Credit-Symbole bleiben schwarz mit weißer Zahl.
 
 ### Zeilenumbrüche
 

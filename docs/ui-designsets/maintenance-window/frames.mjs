@@ -54,7 +54,7 @@ export function geometry(family, iceKind = "wall", { rulesInset: requestedRulesI
   const operation = family === "operation";
   const upgrade = family === "upgrade";
   const node = family === "node";
-  // Standard picture window; measured long texts can request more rule space.
+  // Standard picture window; insets are explicit frame studies, never automatic text fitting.
   const rulesInset = requestedRulesInset ?? 0;
   return {
     art: { x: 40, y: 42, w: 676, h: 528 - rulesInset },
