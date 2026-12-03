@@ -904,6 +904,21 @@ export class StudioStore {
     queued = false,
   ): void {
     this.chargeTime(state);
+    const replaced = this.executionRuns(state).find(
+      (run) => run.id === session.runId,
+    );
+    if (replaced?.status === "running") {
+      ensure(
+        !state.tasks.some(
+          (task) => task.runId === replaced.id && task.status === "running",
+        ),
+        "BASIC_DESIGN_CARD_BUSY",
+        "Die vorherige Kartenrunde besitzt noch einen laufenden Worker.",
+        409,
+      );
+      replaced.status = "cancelled";
+      replaced.reason = "Durch eine neue gebundene Kartenrunde ersetzt.";
+    }
     const background = !queued && state.run?.status === "running";
     if (state.run && !queued && !background) {
       state.previousRuns ??= [];
