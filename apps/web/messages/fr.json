@@ -119,9 +119,13 @@
       "compactTitle": "Carte compacte avec un aperçu des règles et le texte complet dans l’infobulle ou lors du focus"
     },
     "cardImages": {
-      "title": "Langue des cartes",
+      "title": "Images et langue des cartes",
       "localHelp": "Pour les images et les cartes textuelles. Si l’édition choisie n’est pas disponible, l’anglais est affiché.",
       "language": "Langue des cartes",
+      "preferredSource": "Source d’images préférée",
+      "preferNetgrid": "Préférer les images NETGRID",
+      "preferPersonal": "Préférer les imports personnels",
+      "sourceHelp": "Si aucune image correspondante n’est disponible, l’autre source est utilisée. La langue choisie est prioritaire.",
       "showSetBadges": "Afficher les badges définis"
     },
     "chronicle": {

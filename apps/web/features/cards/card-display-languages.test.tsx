@@ -11,6 +11,7 @@ import {
   type CardLanguage,
 } from "../settings/settings-model";
 import { CardView } from "./CardView";
+import { DeckCardThumb } from "../decks/DeckCardThumb";
 import {
   CardImagePreferenceContext,
   CardTooltipSettingsContext,
@@ -47,6 +48,60 @@ function TooltipProbe() {
 }
 
 describe("independent interface, card and tooltip languages", () => {
+  it.each(["netgrid", "personal"] as const)(
+    "applies %s priority to board cards, deck thumbnails and separately translated image tooltips",
+    (cardImageSourcePreference) => {
+      const html = renderToStaticMarkup(
+        <IntlProvider locale="fr" messages={fr} timeZone="UTC">
+          <CardImagePreferenceContext.Provider
+            value={{
+              cardLanguage: "de",
+              cardImageSourcePreference,
+              showSetBadges: true,
+            }}
+          >
+            <CardTooltipSettingsContext.Provider
+              value={{ language: "en", mode: "image", hoverOpenDelayMs: 1000 }}
+            >
+              <CardView
+                card={{
+                  instanceId: "visible",
+                  definitionId: 650,
+                  known: true,
+                  title: "Hot-Plug Bay",
+                  type: "hardware",
+                }}
+                displayMode="placeholder"
+              />
+              <DeckCardThumb
+                cardId={650}
+                title="Hot-Plug Bay"
+                cardType="hardware"
+              />
+              <TooltipProbe />
+            </CardTooltipSettingsContext.Provider>
+          </CardImagePreferenceContext.Provider>
+        </IntlProvider>,
+      );
+      const urls = Array.from(
+        html.matchAll(/(?:src|data-tooltip-src)="([^"]+)"/g),
+        (match) =>
+          new URL(match[1]!.replaceAll("&amp;", "&"), "http://netgrid.local"),
+      );
+      expect(urls).toHaveLength(3);
+      expect(
+        urls.every(
+          (url) => url.searchParams.get("source") === cardImageSourcePreference,
+        ),
+      ).toBe(true);
+      expect(urls.map((url) => url.searchParams.get("skin"))).toEqual([
+        "de",
+        "de",
+        null,
+      ]);
+    },
+  );
+
   for (const interfaceLanguage of APP_LOCALES) {
     for (const cardLanguage of APP_LOCALES) {
       it.each(APP_LOCALES)(
@@ -60,7 +115,11 @@ describe("independent interface, card and tooltip languages", () => {
             >
               <CatalogCardPresentationsProvider value={{ 650: presentation }}>
                 <CardImagePreferenceContext.Provider
-                  value={{ cardLanguage, showSetBadges: true }}
+                  value={{
+                    cardImageSourcePreference: "netgrid",
+                    cardLanguage,
+                    showSetBadges: true,
+                  }}
                 >
                   <CardTooltipSettingsContext.Provider
                     value={{
@@ -122,7 +181,11 @@ describe("independent interface, card and tooltip languages", () => {
         <IntlProvider locale="en" messages={en} timeZone="UTC">
           <CatalogCardPresentationsProvider value={{ 650: presentation }}>
             <CardImagePreferenceContext.Provider
-              value={{ cardLanguage: language, showSetBadges: true }}
+              value={{
+                cardImageSourcePreference: "netgrid",
+                cardLanguage: language,
+                showSetBadges: true,
+              }}
             >
               <CardView
                 card={{ instanceId: "hidden", definitionId: 650, known: false }}

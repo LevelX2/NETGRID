@@ -83,7 +83,13 @@ Text. Alle Kartentypen verwenden im Regeltext schwarze Credit-Münzen mit weiße
 zentrierten Beträgen, auch Programme und Icebreaker für Kosten und Gewinne.
 Karten- und Tooltip-Sprache sind unabhängig von der Oberflächensprache
 zwischen Deutsch, Englisch und Französisch wählbar. Fehlende Bildfassungen
-oder Regeltextübersetzungen verwenden Englisch. Browser und Spieloberfläche
+oder Regeltextübersetzungen verwenden Englisch. Die separate Bildquellenwahl
+bevorzugt standardmäßig NETGRID-Bilder oder auf Wunsch persönliche Importe.
+Innerhalb der gewählten Sprache wird bei fehlender Zuordnung die andere Quelle
+verwendet; Spielfeld, Katalog, Deckbau, Bildtooltips und Replays teilen diese
+lokal gespeicherte Präferenz. Den Vertrag führt der
+[persönliche Kartenbildimport](../architecture/card-images/personal-card-image-import.md#bevorzugte-bildquelle).
+Browser und Spieloberfläche
 skalieren das fertige Bild. Das
 gemeinsame Trash-Symbol ist überarbeitet. Die 131 vollständigen Kartenbilder
 verwenden die bestehenden Aktions-, Credit- und Selbsttrash-Symbole, gemusterte
@@ -278,8 +284,7 @@ Zugbeginn und Replay geprüft; führend ist
 Originalset, Classic und Proteus sind technisch spielbar. Kartenspezifische Autorenwahrheit wird über die zentrale CardSpec-Architektur konsolidiert.
 
 Eigene deutsche Kartenbilder umfassen 33 Originalset-Agenden, 26
-Originalset-Upgrades und alle 106 ICE: Originalset 60, Proteus 35 und Classic
-11. Alle 165 Karten binden vollständige deutsche CardSpec-Texte und eigene
+Originalset-Upgrades und alle 106 ICE: Originalset 60, Proteus 35 und Classic 11. Alle 165 Karten binden vollständige deutsche CardSpec-Texte und eigene
 Illustrationen. Die ICE verwenden die gemeinsamen Sentry-, Wall- und
 Code-Gate-Profile; variable gedruckte Stärke bleibt als X erhalten.
 Den aktuellen Umfang führt die [ICE-Bildübersicht](../ui-designsets/originalset-ice/README.md).

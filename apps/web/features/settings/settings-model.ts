@@ -29,6 +29,7 @@ export type CardTooltipHoverDelayMs =
   (typeof CARD_TOOLTIP_HOVER_DELAY_OPTIONS)[number];
 export type CardTooltipMode = "simple" | "enhanced" | "image";
 export type CardLanguage = AppLocale;
+export type CardImageSourcePreference = "netgrid" | "personal";
 
 export type CardTooltipSettings = {
   hoverOpenDelayMs: CardTooltipHoverDelayMs;
@@ -80,6 +81,12 @@ export function normalizeCardTooltipMode(value: unknown): CardTooltipMode {
 
 export function normalizeCardLanguage(value: unknown): CardLanguage {
   return isAppLocale(value) ? value : "en";
+}
+
+export function normalizeCardImageSourcePreference(
+  value: unknown,
+): CardImageSourcePreference {
+  return value === "personal" ? "personal" : "netgrid";
 }
 
 export function normalizeCardDisplayMode(value: unknown): CardDisplayMode {

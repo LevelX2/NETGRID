@@ -119,9 +119,13 @@
       "compactTitle": "Kurzkarte mit sichtbarem Regelhinweis und vollständigem Text per Tooltip oder Fokus"
     },
     "cardImages": {
-      "title": "Kartensprache",
+      "title": "Kartenbilder und Sprache",
       "localHelp": "Für Kartenbilder und Textkarten. Fehlt die gewünschte Fassung, wird Englisch angezeigt.",
       "language": "Sprache der Karten",
+      "preferredSource": "Bevorzugte Bildquelle",
+      "preferNetgrid": "NETGRID-Kartenbilder bevorzugen",
+      "preferPersonal": "Eigene Importe bevorzugen",
+      "sourceHelp": "Fehlt ein passendes Bild, wird die andere Quelle verwendet. Die gewählte Sprache hat Vorrang.",
       "showSetBadges": "Set-Badges anzeigen"
     },
     "chronicle": {
