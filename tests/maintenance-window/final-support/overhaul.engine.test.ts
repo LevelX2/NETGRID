@@ -43,32 +43,32 @@ function replay(before: GameState, after: GameState) {
 
 describe("Overhaul's printed repair payment", () => {
   it.each([674, 671])(
-    "normally plays for one action and one credit, restores %s and archives the operation",
+    "plays with zero credits for one action, restores %s and archives the operation",
     (id) => {
-      const f = overhaulFixture(id),
-        before = structuredClone(f.state),
+      const f = overhaulFixture(id);
+      f.state.corp.credits = 0;
+      const before = structuredClone(f.state),
         offered = plays(f.state, f.source);
       expect(offered).toHaveLength(1);
       expect(offered[0]!.payload?.targetCardId).toBe(f.target);
-      expect(offered[0]!.costs).toEqual([{ clicks: 1, credits: 1 }]);
+      expect(offered[0]!.costs).toEqual([{ clicks: 1, credits: 0 }]);
+      expect(offered[0]!.payload?.maintenanceRepairCredits).toBe(0);
       const next = apply(f.state, offered[0]!);
       expect(next.cardInstances[f.target]!.maintenance).toBeUndefined();
       expect(next.cardInstances[f.target]!.rezzed).toBe(true);
-      expect(next.corp.credits).toBe(before.corp.credits - 1);
+      expect(next.corp.credits).toBe(0);
       expect(next.corp.clicks).toBe(before.corp.clicks - 1);
       expect(next.corp.archives).toContain(f.source);
       replay(before, next);
     },
   );
-  it("does not create a free default operation when no complete target payment is possible", () => {
+  it("does not offer a free default operation without an overloaded target", () => {
     const f = overhaulFixture();
     f.state.corp.credits = 0;
-    expect(plays(f.state, f.source)).toEqual([]);
-    f.state.corp.credits = 30;
     delete f.state.cardInstances[f.target]!.maintenance;
     expect(plays(f.state, f.source)).toEqual([]);
   });
-  it("keeps the full install or rez reserve while paying from general credits", () => {
+  it("keeps the full install or rez reserve when all credits are reserved", () => {
     const f = overhaulFixture();
     f.state.corpTemporaryInstallRezCredits = {
       sourceCardInstanceId: f.target,
@@ -78,8 +78,6 @@ describe("Overhaul's printed repair payment", () => {
       returnUnusedAtTurnEnd: true,
     };
     f.state.corp.credits = 3;
-    expect(plays(f.state, f.source)).toEqual([]);
-    f.state.corp.credits = 4;
     const next = apply(f.state, plays(f.state, f.source)[0]!);
     expect(next.corp.credits).toBe(3);
     expect(next.corpTemporaryInstallRezCredits?.remaining).toBe(3);
@@ -88,7 +86,7 @@ describe("Overhaul's printed repair payment", () => {
     "target repaired",
     "target moved",
     "wrong controller",
-    "zero credits",
+    "zero actions",
     "wrong actor",
     "old version",
   ])("rejects the former offer after %s without mutation", (drift) => {
@@ -103,7 +101,7 @@ describe("Overhaul's printed repair payment", () => {
     }
     if (drift === "wrong controller")
       f.state.cardInstances[f.target]!.controller = "runner";
-    if (drift === "zero credits") f.state.corp.credits = 0;
+    if (drift === "zero actions") f.state.corp.clicks = 0;
     const before = hashState(f.state),
       result = applyAction(f.state, {
         matchId: f.state.matchId,
