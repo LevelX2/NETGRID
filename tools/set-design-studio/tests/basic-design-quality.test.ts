@@ -269,6 +269,24 @@ function output(
           basic.targetIds.includes(card.targetId),
         )
         .map(fullCard),
+      ...(basic.newSlotTargets?.length
+        ? {
+            newSlots: basic
+              .approvedDraft!.cards.filter((card) =>
+                basic.newSlotTargets!.includes(card.targetId),
+              )
+              .map((card) => ({
+                id: card.targetId.slice("card:".length),
+                state: "active",
+                side: card.side,
+                cardType: card.cardType,
+                rarity: "common",
+                function: card.function,
+                complexityTarget: "Einfacher Testentwurf",
+                deckIdeas: ["Aufbau"],
+              })),
+          }
+        : {}),
     };
   else if (basic.stage === "production")
     body = {
@@ -1908,6 +1926,141 @@ test("Zusätzliche Vorschläge bleiben im bestehenden Set und erhalten dessen Ka
       .snapshot()
       .basicDesignCards.find((card) => card.targetId === "card:s1"),
     existingCard,
+  );
+});
+
+test("Zusätzliche Einzelfreigabe bindet nur ihren neuen Slot und startet nach Fachprüfung die Produktion", (t) => {
+  const { store } = fixture(t, false, true);
+  const original = existingProject(store, 2, 2);
+  const skeletonBefore = store.projects.getArtifactRevision(
+    original.heads["set-skeleton"]!,
+  ).content;
+  assert.equal(skeletonBefore.kind, "set_skeleton");
+  command(store, "start_basic_design", {
+    setId: original.projectId,
+    selection: {
+      kind: "seeds",
+      seeds: [
+        {
+          title: "Neue Agenda",
+          side: "corp",
+          cardType: "agenda",
+          seed: "Common: Auszahlung je eigenem Agendapunkt.",
+        },
+        {
+          title: "Anderes ICE",
+          side: "corp",
+          cardType: "ice",
+          seed: "Ein anderer, noch nicht freigegebener Entwurf.",
+        },
+      ],
+    },
+  });
+  drain(store);
+  const sibling = structuredClone(store.snapshot().basicDesignCards[1]!);
+  const note =
+    "Entwicklung 3, 1 Agendapunkt; bei Wertung 2 Credits je eigenem Agendapunkt einschließlich des eigenen Punkts.";
+  const order = approveCard(store, 0, note);
+  const author = claim(store);
+  assert.deepEqual(
+    author.input.basicDesign!.newSlotTargets,
+    order.scope.targetIds,
+  );
+  assert.equal(author.input.basicDesign!.approval!.note, note);
+  const valid = output(author.input);
+  const validBody = JSON.parse(valid.result.proposal!.body);
+  const headsBefore = store.projects.getProject(
+    original.projectId,
+  ).artifactHeads;
+  for (const slots of [
+    undefined,
+    [
+      ...validBody.newSlots,
+      { ...validBody.newSlots[0], id: sibling.targetId.slice(5) },
+    ],
+    [{ ...validBody.newSlots[0], cardType: "upgrade" }],
+  ]) {
+    const invalid = structuredClone(valid);
+    invalid.result.proposal!.body = JSON.stringify({
+      ...validBody,
+      newSlots: slots,
+    });
+    assert.throws(() => finish(store, author, invalid), {
+      code: "BASIC_DESIGN_OUTPUT_INVALID",
+    });
+    assert.equal(store.basicDesign()!.elaborations.length, 0);
+    assert.deepEqual(
+      store.projects.getProject(original.projectId).artifactHeads,
+      headsBefore,
+    );
+  }
+  validBody.cards[0].characteristics.advancementRequirement = 3;
+  validBody.cards[0].characteristics.agendaPoints = 1;
+  validBody.cards[0].texts.de.rulesText =
+    "Wenn du diese Agenda wertest, erhalte 2 Credits je Agendapunkt in deinem Punktebereich.";
+  validBody.cards[0].texts.en.rulesText =
+    "When you score this agenda, gain 2 credits per agenda point in your score area.";
+  valid.result.proposal!.body = JSON.stringify(validBody);
+  finish(store, author, valid);
+  const proposed = store.basicDesign()!.production!;
+  assert.ok(proposed.skeletonRevision);
+  store.transaction(() => {
+    assert.throws(
+      () =>
+        store.projects.proposeArtifact(
+          original.projectId,
+          {
+            expectedSetRevision: store.projects.getProject(original.projectId)
+              .setRevision,
+            predecessorRevisionId: null,
+            author: { ...proposed.artifact.author, sessionId: randomUUID() },
+            content: proposed.artifact.content,
+          },
+          proposed.skeletonRevision!.id,
+        ),
+      { code: "SET_PROJECT_SLOT_PROPOSAL_MISMATCH" },
+    );
+  });
+  assert.deepEqual(
+    store.projects.getProject(original.projectId).artifactHeads,
+    headsBefore,
+  );
+  for (let count = 0; count < 4; count++) {
+    const specialist = claim(store);
+    assert.deepEqual(
+      specialist.input.basicDesign!.newSlotProposal,
+      proposed.skeletonRevision,
+    );
+    finish(store, specialist);
+  }
+  store.advanceProject();
+  assert.equal(store.basicDesign()!.status, "producing");
+  const committed = store.projects.getProject(original.projectId);
+  const skeletonAfter = store.projects.getArtifactRevision(
+    committed.artifactHeads["set-skeleton"]!,
+  ).content;
+  assert.equal(skeletonAfter.kind, "set_skeleton");
+  if (
+    skeletonBefore.kind !== "set_skeleton" ||
+    skeletonAfter.kind !== "set_skeleton"
+  )
+    assert.fail("Setgerüst fehlt.");
+  assert.deepEqual(skeletonAfter.slots.slice(0, 2), skeletonBefore.slots);
+  assert.deepEqual(
+    skeletonAfter.slots.slice(2).map((slot) => `card:${slot.id}`),
+    order.scope.targetIds,
+  );
+  assert.equal(
+    committed.artifactHeads[proposed.artifact.artifactId],
+    proposed.artifact.id,
+  );
+  assert.deepEqual(store.snapshot().basicDesignCards[1], sibling);
+  const production = claim(store);
+  assert.equal(production.task.basicDesign!.productionStage, "implementation");
+  assert.equal(production.input.basicDesign!.approval!.note, note);
+  store.assertProductionCurrent(
+    production.task.id,
+    production.task.attemptToken!,
   );
 });
 

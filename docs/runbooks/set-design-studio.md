@@ -136,6 +136,16 @@ die übrigen Karten bleiben unberührt. Weitere Einzelfreigaben werden während
 laufender Arbeit vorgemerkt und danach nacheinander ausgearbeitet. Bei Pause
 oder Fehler wird nicht automatisch zum nächsten Auftrag gewechselt.
 
+Bei einer neuen Zusatzkarte bindet die Ausarbeitung auch ihren neuen Platz
+im bestehenden Setgerüst: `newSlotTargets` nennt ausschließlich die
+freigegebenen neuen IDs, `newSlots` liefert deren vollständige Angaben
+einschließlich Rarität. Die Fachprüfung erhält den gebundenen Gerüstvorschlag.
+Erst danach werden Gerüsterweiterung und Kartenfassung gemeinsam übernommen
+und die Produktion gestartet. Ungewählte Vorschläge erhalten dadurch keinen
+neuen Setplatz. Fehlende Angaben oder abweichende IDs, Seiten und Kartentypen
+scheitern vor der Übernahme; bestehende und stillgelegte Plätze bleiben an
+ihre bisherigen Verträge gebunden.
+
 Die Karte zeigt Kartentext, Regel-/Namensprüfung, Bildauftrag und Vorbereitung
 der Regelumsetzung getrennt mit ihrem tatsächlichen Fortschritt. Der Bildauftrag
 berücksichtigt die Wiederverwendung passender Illustrationen. Bildgenerierung,
