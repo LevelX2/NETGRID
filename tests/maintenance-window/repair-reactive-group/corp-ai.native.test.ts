@@ -130,7 +130,7 @@ it.each([674, 675])(
     f.state.cardInstances[target]!.maintenance = true;
     exactHq(f.state, [operation]);
     if (targetDef === 675) emptyRdToFaceupArchives(f.state);
-    f.state.corp.credits = 1;
+    f.state.corp.credits = 0;
     f.state.corp.clicks = 2;
     const before = structuredClone(f.state);
     expect(

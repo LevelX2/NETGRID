@@ -7,6 +7,11 @@ import {
   useCardDisplayPresentations,
   useCardDisplayTextResolver,
 } from "../cards/card-display-settings";
+import {
+  isArchivesRootInstallAction,
+  scoredAgendaArchivesInstallGroups,
+} from "./scored-agenda-archives-install";
+import { ScoredAgendaArchivesInstallAction } from "./ScoredAgendaArchivesInstallAction";
 
 export function ScoredAgendaActions({
   view,
@@ -23,8 +28,13 @@ export function ScoredAgendaActions({
   const locale = useLocale();
   const cardPresentationsById = useCardDisplayPresentations();
   const displayText = useCardDisplayTextResolver();
+  const archivesInstallGroups = scoredAgendaArchivesInstallGroups(
+    view,
+    actions,
+  );
   const entries = actions.flatMap((action) => {
     if (
+      isArchivesRootInstallAction(action) ||
       action.side !== "corp" ||
       !["activated_card_ability", "trigger_ability", "gain_credit"].includes(
         action.type,
@@ -66,5 +76,18 @@ export function ScoredAgendaActions({
     );
   });
 
-  return entries.length > 0 ? <div className="actions">{entries}</div> : null;
+  return entries.length > 0 || archivesInstallGroups.length > 0 ? (
+    <div className="actions">
+      {entries}
+      {archivesInstallGroups.map((group) => (
+        <ScoredAgendaArchivesInstallAction
+          key={`${group.card.instanceId}:${group.ability.sourceAbilityId}`}
+          group={group}
+          view={view}
+          disabled={disabled}
+          onAction={onAction}
+        />
+      ))}
+    </div>
+  ) : null;
 }

@@ -12,6 +12,13 @@ export const cardSpec = {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
       "Conceal all revealed but unrezzed ice; then rearrange your installed ice by swapping pairs of ice while Runner looks away.",
+    localizations: {
+      de: {
+        title: "Frisches Blut",
+        rulesText:
+          "Verdecke alle aufgedeckten, ungerezzten ICE. Ordne dann deine installierten ICE neu, indem du ICE-Paare vertauschst, während der Runner wegschaut.",
+      },
+    },
   },
   rules: {
     schemaVersion: "card-rules-v1",

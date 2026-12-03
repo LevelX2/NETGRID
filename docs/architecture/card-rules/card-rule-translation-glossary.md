@@ -19,6 +19,12 @@ Dieses Glossar hält die Regelbegriffe der englischen `CardSpec.text.rulesText`-
 
 ## Kanonische Begriffe
 
+Bei ausdrücklich beauftragten deutschen Kartenfassungen führt die CardSpec
+auch den deutschen Titel. Ein Selbstbezug darf den originalen oder diesen
+ausdrücklich gebundenen lokalisierten Titel verwenden. Die statische
+Textprüfung erhält dafür beide Namen derselben Karte; ein fremder oder
+frei geratener Ersatzname bleibt ein Fehler.
+
 | Englisch             | Deutsch                     | Französisch                |
 | -------------------- | --------------------------- | -------------------------- |
 | Corp                 | Korp                        | Corpo                      |

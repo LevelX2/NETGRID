@@ -12,6 +12,13 @@ export const cardSpec = {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
       "When Runner accesses Stereogram Antibody from the Archives, do 1 Net damage and shuffle Stereogram Antibody into R&D.",
+    localizations: {
+      de: {
+        title: "Stereogramm-Antikörper",
+        rulesText:
+          "Greift der Runner aus den Archiven auf Stereogram Antibody zu, verursache 1 Netzwerkschaden und mische Stereogram Antibody in R&D.",
+      },
+    },
   },
   rules: {
     schemaVersion: "card-rules-v1",

@@ -12,6 +12,13 @@ export const cardSpec = {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
       "When Runner accesses Setup!, it does 2 Net damage, even if it is not installed. Ignore this effect if Runner accesses it from the Archives. If Setup! is accessed from R&D, Runner must show it to you.",
+    localizations: {
+      de: {
+        title: "Abgekartetes Spiel!",
+        rulesText:
+          "Wenn der Runner auf Setup! zugreift, verursacht Setup! 2 Netzwerkschaden, auch wenn Setup! nicht installiert ist. Ignoriere diesen Effekt, falls der Runner aus den Archiven darauf zugreift. Falls auf Setup! aus R&D zugegriffen wird, muss der Runner dir Setup! zeigen.",
+      },
+    },
   },
   rules: {
     schemaVersion: "card-rules-v1",

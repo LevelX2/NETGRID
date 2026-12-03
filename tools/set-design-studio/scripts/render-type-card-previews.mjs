@@ -169,6 +169,7 @@ const cards = [];
 for (const revision of revisions) {
   const registration = printedSources?.get(revision.artifactId);
   let content = revision.content;
+  let printedCollectorNumber = null;
   if (normalCardImages) {
     if (!registration?.matchesStudioReference)
       throw Error(
@@ -187,6 +188,14 @@ for (const revision of revisions) {
       registration.specPath,
       "maintenance-window",
     );
+    const printings = printed.printings.filter(
+      (printing) => printing.setId === registration.setId,
+    );
+    if (printings.length !== 1 || !printings[0].collectorNumber?.trim())
+      throw Error(
+        `Missing or ambiguous printed collector number: ${revision.artifactId}`,
+      );
+    printedCollectorNumber = printings[0].collectorNumber;
     // Studio revisions identify the own illustration's origin. Normal faces
     // print the current CardSpec, including later editorial corrections.
     content = {
@@ -248,7 +257,10 @@ for (const revision of revisions) {
       locale,
       unique: header.unique,
       ...(normalCardImages
-        ? { printedSpecSHA256: registration.specSHA256 }
+        ? {
+            printedSpecSHA256: registration.specSHA256,
+            footer: `${{ de: "WARTUNGSFENSTER", en: "MAINTENANCE WINDOW", fr: "FENÊTRE DE MAINTENANCE" }[locale]} / ${printedCollectorNumber}`,
+          }
         : {}),
       title: text.title,
       subtitle: text.subtitle,
@@ -364,12 +376,11 @@ try {
         artFit: "xMidYMid slice",
         artPlacement,
       });
-      svg = svg.replace(
-        `MAINTENANCE WINDOW / PLAYTEST ${card.draft} / ${card.id}`,
-        normalCardImages
-          ? `${{ de: "WARTUNGSFENSTER", en: "MAINTENANCE WINDOW", fr: "FENÊTRE DE MAINTENANCE" }[card.locale]} / ${card.cardId.slice("card:".length).toUpperCase()}`
-          : `${card.locale === "de" ? "WARTUNGSFENSTER / ENTWURF" : "MAINTENANCE WINDOW / DRAFT"} ${card.draft} / ${card.id.toUpperCase()}`,
-      );
+      if (!normalCardImages)
+        svg = svg.replace(
+          `MAINTENANCE WINDOW / PLAYTEST ${card.draft} / ${card.id}`,
+          `${card.locale === "de" ? "WARTUNGSFENSTER / ENTWURF" : "MAINTENANCE WINDOW / DRAFT"} ${card.draft} / ${card.id.toUpperCase()}`,
+        );
       if (card.locale === "de")
         svg = svg.replace(">POINTS<", ">PUNKTE<").replace(">STR<", ">STÄRKE<");
       await page.setContent(

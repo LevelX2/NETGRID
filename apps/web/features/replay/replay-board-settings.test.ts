@@ -10,6 +10,7 @@ describe("replay board settings", () => {
     expect(loadReplayBoardSettings(() => null)).toMatchObject({
       cardTooltipMode: "image",
       cardLanguage: "en",
+      cardImageSourcePreference: "netgrid",
       cardTooltipLanguage: "en",
       chronicleDetailMode: "simple",
     });
@@ -20,7 +21,9 @@ describe("replay board settings", () => {
       ["netgrid.cardTooltipSettings.v1", JSON.stringify({ mode: "enhanced" })],
       ["netgrid.chronicleDetailMode.v1", "full"],
     ]);
-    expect(loadReplayBoardSettings((key) => storage.get(key) ?? null)).toMatchObject({
+    expect(
+      loadReplayBoardSettings((key) => storage.get(key) ?? null),
+    ).toMatchObject({
       cardTooltipMode: "enhanced",
       chronicleDetailMode: "full",
     });
@@ -33,6 +36,7 @@ describe("replay board settings", () => {
         "netgrid.cardImageSkinSettings.v1",
         JSON.stringify({
           cardLanguage: "en",
+          cardImageSourcePreference: "personal",
           showSetBadges: false,
         }),
       ],
@@ -65,6 +69,7 @@ describe("replay board settings", () => {
       colorScheme: "white",
       cyberspaceBackgroundEnabled: false,
       cardLanguage: "en",
+      cardImageSourcePreference: "personal",
       resourceStripMode: "off",
       showSetBadges: false,
       topbarStickyEnabled: false,
@@ -85,11 +90,17 @@ describe("replay board settings", () => {
 
   it("keeps French preferences distinct when loading a replay", () => {
     const storage = new Map([
-      ["netgrid.cardImageSkinSettings.v1", JSON.stringify({ cardLanguage: "de" })],
+      [
+        "netgrid.cardImageSkinSettings.v1",
+        JSON.stringify({ cardLanguage: "de" }),
+      ],
       ["netgrid.cardTooltipSettings.v1", JSON.stringify({ language: "fr" })],
     ]);
-    expect(loadReplayBoardSettings((key) => storage.get(key) ?? null)).toMatchObject({
-      cardLanguage: "de", cardTooltipLanguage: "fr",
+    expect(
+      loadReplayBoardSettings((key) => storage.get(key) ?? null),
+    ).toMatchObject({
+      cardLanguage: "de",
+      cardTooltipLanguage: "fr",
     });
   });
 });

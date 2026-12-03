@@ -12,6 +12,13 @@ export const cardSpec = {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
       "Rezzing ACME S&L costs 1 agenda point, in addition to the normal cost. When you rez ACME S&L, gain [12] and trash ACME S&L. For the remainder of the game, pay [1] at the end of each of your turns, or lose the game. You can remove this effect, and score 1 agenda point, by taking an action to pay [12].",
+    localizations: {
+      de: {
+        title: "ACME Spar- und Kreditbank",
+        rulesText:
+          "Das Rezzen von ACME S&L kostet zusätzlich 1 Agendapunkt.\n\nBeim Rezzen erhältst du [12] und trashst ACME S&L. Bis zum Spielende zahlst du am Ende jedes eigenen Zuges [1] oder verlierst das Spiel.\n\nEine Aktion, [12]: Beende diesen Effekt und erhalte 1 Agendapunkt.",
+      },
+    },
   },
   rules: {
     schemaVersion: "card-rules-v1",

@@ -18,6 +18,20 @@ export const cardSpec = {
         actionLabel: "Data Fort Remapping: Run beenden",
       },
     ],
+    localizations: {
+      de: {
+        title: "Datenfort-Neukartierung",
+        rulesText:
+          "Lege beim Werten einen Neukartierungsmarker auf Datenfort-Neukartierung.\n\nNeukartierungsmarker: Beende einen Run.",
+
+        capabilityText: [
+          {
+            capabilityKey: capabilityKey("spend_remap_counter_end_run"),
+            actionLabel: "Run beenden",
+          },
+        ],
+      },
+    },
   },
   rules: {
     schemaVersion: "card-rules-v1",

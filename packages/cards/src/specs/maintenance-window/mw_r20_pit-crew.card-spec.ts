@@ -19,7 +19,7 @@ export const cardSpec = {
       },
     ],
     rulesText:
-      "Normal maintenance credit costs of other cards you control are reduced by 1, to a minimum of 1 credit.\n\nOverload: During your main phase outside a run, 1 action and the full printed maintenance credit costs of 1 or 2 different other installed overloaded cards you control: Remove their overload counters. Cost modifiers do not apply to this payment.\n\nMaintenance: 1 action + 2 credits: Remove the overload counter.\n\n(Overload: Put 1 overload counter on this card; no active abilities.)",
+      "Normal maintenance credit costs of other cards you control are reduced by 1, to a minimum of 1 credit.\n\nOverload: 1 action and the full printed maintenance credit costs of 1 or 2 different other installed overloaded cards you control: Remove their overload counters. Cost modifiers do not apply to this payment.\n\nMaintenance: 1 action + 2 credits: Remove the overload counter.\n\n(Overload: Put 1 overload counter on this card; no active abilities.)",
     localizations: {
       de: {
         capabilityText: [
@@ -32,7 +32,7 @@ export const cardSpec = {
         ],
         title: "Boxenteam",
         rulesText:
-          "Die normalen Wartungscredits anderer eigener Karten sind um 1 reduziert, mindestens auf 1 Credit.\n\nÜberlastung: Im eigenen Hauptzug außerhalb eines Runs, 1 Aktion und die vollen gedruckten Wartungscredits von 1 oder 2 verschiedenen anderen eigenen installierten überlasteten Karten: Entferne deren Überlastungsmarker. Kostenmodifikatoren gelten für diese Zahlung nicht.\n\nWartung: 1 Aktion + 2 Credits: Entferne den Überlastungsmarker.\n\n(Überlastung: 1 Überlastungsmarker auf diese Karte; keine aktiven Fähigkeiten.)",
+          "Die normalen Wartungscredits anderer eigener Karten sind um 1 reduziert, mindestens auf 1 Credit.\n\nÜberlastung: 1 Aktion und die vollen gedruckten Wartungscredits von 1 oder 2 verschiedenen anderen eigenen installierten überlasteten Karten: Entferne deren Überlastungsmarker. Kostenmodifikatoren gelten für diese Zahlung nicht.\n\nWartung: 1 Aktion + 2 Credits: Entferne den Überlastungsmarker.\n\n(Überlastung: 1 Überlastungsmarker auf diese Karte; keine aktiven Fähigkeiten.)",
       },
     },
   },

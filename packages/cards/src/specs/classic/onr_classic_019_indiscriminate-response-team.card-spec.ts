@@ -14,6 +14,13 @@ export const cardSpec = {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
       "After Runner makes a successful run, you may have Runner shuffle his or her hand into his or her stack and then draw as many cards as he or she had before.",
+    localizations: {
+      de: {
+        title: "Rücksichtsloses Einsatzteam",
+        rulesText:
+          "Nach einem erfolgreichen Run darfst du den Runner seine Hand in seinen Stack mischen und anschließend ebenso viele Karten ziehen lassen, wie er zuvor auf der Hand hatte.",
+      },
+    },
   },
   rules: {
     schemaVersion: "card-rules-v1",

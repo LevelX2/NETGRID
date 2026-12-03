@@ -17,7 +17,7 @@ export const cardSpec = {
       },
     ],
     rulesText:
-      "Only during your main phase outside a run — Spend an action and 1 credit and remove Afterimage from the game: Add 1 face-up program of your choice from your heap to your hand.",
+      "Spend an action and 1 credit and remove Afterimage from the game: Add 1 face-up program of your choice from your heap to your hand.",
     localizations: {
       de: {
         capabilityText: [
@@ -28,7 +28,7 @@ export const cardSpec = {
         ],
         title: "Nachbild",
         rulesText:
-          "Nur in deinem Hauptzug außerhalb eines Runs — Eine Aktion, 1 Credit, entferne Nachbild aus dem Spiel: Nimm 1 offenliegendes Programm deiner Wahl aus deinem Heap auf die Hand.",
+          "Eine Aktion, 1 Credit, entferne Nachbild aus dem Spiel: Nimm 1 offenliegendes Programm deiner Wahl aus deinem Heap auf die Hand.",
       },
     },
   },

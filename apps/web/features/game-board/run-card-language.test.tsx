@@ -75,12 +75,20 @@ function fixture() {
   return { view, action };
 }
 
-function renderRun(view: PlayerView, locale: AppLocale, cardLanguage: AppLocale) {
+function renderRun(
+  view: PlayerView,
+  locale: AppLocale,
+  cardLanguage: AppLocale,
+) {
   return renderToStaticMarkup(
     <IntlProvider locale={locale} messages={messages[locale]} timeZone="UTC">
       <CatalogCardPresentationsProvider value={presentations}>
         <CardImagePreferenceContext.Provider
-          value={{ cardLanguage, showSetBadges: true }}
+          value={{
+            cardImageSourcePreference: "netgrid",
+            cardLanguage,
+            showSetBadges: true,
+          }}
         >
           <CardTooltipSettingsContext.Provider
             value={{ language: "en", mode: "enhanced", hoverOpenDelayMs: 1000 }}

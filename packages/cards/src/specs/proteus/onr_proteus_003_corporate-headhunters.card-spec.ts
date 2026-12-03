@@ -12,6 +12,13 @@ export const cardSpec = {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
       "Whenever Corporate Headhunters successfully does damage, Runner 's hand size is reduced by 1. A: Do 1 meat damage. Use this ability only if Runner is tagged.",
+    localizations: {
+      de: {
+        title: "Konzern-Kopfgeldjäger",
+        rulesText:
+          "Immer wenn Konzern-Kopfgeldjäger erfolgreich Schaden zufügen, sinkt die Handgröße des Runners um 1.\n\nA: Füge 1 Fleischschaden zu. Nur falls der Runner getaggt ist.",
+      },
+    },
   },
   rules: {
     schemaVersion: "card-rules-v1",

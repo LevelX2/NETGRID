@@ -12,6 +12,13 @@ export const cardSpec = {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
       "Gain an action during each of your turns. If Nevinyrral leaves play while rezzed, you lose the game.\nOnly one unique card of a particular name can be in play at a time. If for some reason more than one is in play, trash all but one.",
+    localizations: {
+      de: {
+        title: "Nevinyrral",
+        rulesText:
+          "Du erhältst in jedem eigenen Zug eine zusätzliche Aktion. Verlässt Nevinyrral gerezzt das Spiel, verlierst du das Spiel.\n\n(Es darf nur eine einzigartige Karte desselben Namens im Spiel sein. Sind mehrere im Spiel, trashe alle bis auf eine.)",
+      },
+    },
   },
   rules: {
     schemaVersion: "card-rules-v1",

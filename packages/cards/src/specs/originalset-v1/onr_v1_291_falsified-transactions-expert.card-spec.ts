@@ -3,9 +3,7 @@ import { capabilityKey, cardDefinitionId, type CardSpec } from "../..";
 export const cardSpec = {
   schemaVersion: "card-spec-v1",
   identity: {
-    cardDefinitionId: cardDefinitionId(
-      503,
-    ),
+    cardDefinitionId: cardDefinitionId(503),
     title: "Falsified-Transactions Expert",
     side: "corp",
     cardType: "operation",
@@ -14,6 +12,13 @@ export const cardSpec = {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
       "Move up to three advancement counters from one card to another installed card that can be advanced.",
+    localizations: {
+      de: {
+        title: "Transaktionsfälscher",
+        rulesText:
+          "Verschiebe bis zu drei Entwicklungsmarker von einer Karte auf eine andere installierte Karte, die entwickelt werden kann.",
+      },
+    },
   },
   rules: {
     schemaVersion: "card-rules-v1",

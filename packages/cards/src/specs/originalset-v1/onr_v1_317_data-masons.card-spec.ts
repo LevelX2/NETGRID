@@ -12,6 +12,13 @@ export const cardSpec = {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
       "Cost to rez walls is reduced by [2]. All walls have +1 strength.",
+    localizations: {
+      de: {
+        title: "Datenmaurer",
+        rulesText:
+          "Die Rezkosten von Walls sind um [2] verringert. Alle Walls haben +1 Stärke.",
+      },
+    },
   },
   rules: {
     schemaVersion: "card-rules-v1",

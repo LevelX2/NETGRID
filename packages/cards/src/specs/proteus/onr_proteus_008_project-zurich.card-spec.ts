@@ -17,6 +17,19 @@ export const cardSpec = {
       label: "Credit/Zug",
       ariaLabelName: "Project Zurich zusätzlicher Credit pro Corp-Zug",
     },
+    localizations: {
+      de: {
+        title: "Projekt Zürich",
+        rulesText:
+          "Für je zwei Entwicklungsmarker, die beim Werten von Projekt Zürich über seiner Entwicklungsanforderung liegen, erhältst du zu Beginn jedes deiner Züge 1 Credit.",
+
+        markCounterDisplay: {
+          id: "project_zurich_credits_per_turn",
+          label: "Credit/Zug",
+          ariaLabelName: "Projekt Zürich zusätzlicher Credit pro Korp-Zug",
+        },
+      },
+    },
   },
   rules: {
     schemaVersion: "card-rules-v1",

@@ -6,11 +6,15 @@ import {
   AGENDA_FRAME_ID,
   UPGRADE_FRAME_ID,
   ICE_FRAME_ID,
+  NODE_FRAME_ID,
+  OPERATION_FRAME_ID,
   WIDTH,
   HEIGHT,
   renderAgendaCardSvg,
   renderUpgradeCardSvg,
   renderIceCardSvg,
+  renderNodeCardSvg,
+  renderOperationCardSvg,
   writeCardFace,
 } from "./lib/corp-card-renderer.mjs";
 
@@ -39,7 +43,7 @@ if (requestedSet !== null && !Object.hasOwn(setLabels, requestedSet))
   throw Error(`Unsupported localized card set: ${requestedSet}`);
 if (
   requestedType !== null &&
-  !["agenda", "upgrade", "ice"].includes(requestedType)
+  !["agenda", "upgrade", "ice", "asset", "operation"].includes(requestedType)
 )
   throw Error(`Unsupported localized card type: ${requestedType}`);
 const cards = (
@@ -58,9 +62,13 @@ for (const card of cards) {
     throw Error(`Missing localized source set: ${card.printingId}`);
   if (
     card.frameId !==
-    { agenda: AGENDA_FRAME_ID, upgrade: UPGRADE_FRAME_ID, ice: ICE_FRAME_ID }[
-      card.type
-    ]
+    {
+      agenda: AGENDA_FRAME_ID,
+      upgrade: UPGRADE_FRAME_ID,
+      ice: ICE_FRAME_ID,
+      asset: NODE_FRAME_ID,
+      operation: OPERATION_FRAME_ID,
+    }[card.type]
   )
     throw Error(
       `Unsupported localized card frame: ${card.printingId}: ${card.frameId}`,
@@ -84,6 +92,8 @@ try {
       agenda: renderAgendaCardSvg,
       upgrade: renderUpgradeCardSvg,
       ice: renderIceCardSvg,
+      asset: renderNodeCardSvg,
+      operation: renderOperationCardSvg,
     }[card.type];
     const face = await render(
       page,
@@ -99,6 +109,7 @@ try {
         points: card.agendaPoints,
         rezCost: card.rezCost,
         trashCost: card.trashCost,
+        playCost: card.playCost,
         locale: "de",
         footer: `${setLabels[card.sourceSetId]} / ${card.collectorNumber}`,
       },

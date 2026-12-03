@@ -25,7 +25,11 @@ describe("complete set card faces follow the selected card language", () => {
         const html = renderToStaticMarkup(
           <IntlProvider locale="en" messages={messages} timeZone="UTC">
             <CardImagePreferenceContext.Provider
-              value={{ cardLanguage, showSetBadges: true }}
+              value={{
+                cardImageSourcePreference: "netgrid",
+                cardLanguage,
+                showSetBadges: true,
+              }}
             >
               <DeckCardThumb
                 cardId={cardId}

@@ -12,6 +12,13 @@ export const cardSpec = {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
       "Play only if Runner is tagged. Runner's MU is reduced by 2 until end of turn.",
+    localizations: {
+      de: {
+        title: "Schlechte Zeiten",
+        rulesText:
+          "Spiele diese Karte nur, falls der Runner getaggt ist. Die MU des Runners wird bis zum Ende des Zuges um 2 reduziert.",
+      },
+    },
   },
   rules: {
     schemaVersion: "card-rules-v1",

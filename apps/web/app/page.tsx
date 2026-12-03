@@ -371,6 +371,7 @@ import {
   normalizeCardTooltipHoverDelayMs,
   normalizeCardTooltipMode,
   normalizeCardLanguage,
+  normalizeCardImageSourcePreference,
   normalizeChronicleDetailMode,
   normalizeCueAutoDismissMs,
   normalizeCueDisplayMode,
@@ -379,6 +380,7 @@ import {
   type AiPacingMode,
   type CardDisplayMode,
   type CardLanguage,
+  type CardImageSourcePreference,
   type CardScaleSettings,
   type CardTooltipHoverDelayMs,
   type CardTooltipMode,
@@ -808,6 +810,8 @@ export default function Page() {
   const [cardDisplayMode, setCardDisplayMode] =
     useState<CardDisplayMode>("placeholder");
   const [cardLanguage, setCardLanguage] = useState<CardLanguage>("en");
+  const [cardImageSourcePreference, setCardImageSourcePreference] =
+    useState<CardImageSourcePreference>("netgrid");
   const [showSetBadges, setShowSetBadges] = useState(true);
   const [cardPreviewCollapsed, setCardPreviewCollapsed] = useState(false);
   const [boardZoneCollapsed, setBoardZoneCollapsed] = useState<
@@ -928,6 +932,8 @@ export default function Page() {
   const [aiDecisionDebugOverlayEnabled, setAiDecisionDebugOverlayEnabled] =
     useState(false);
   const [exposedCardHighlightEnabled, setExposedCardHighlightEnabled] =
+    useState(true);
+  const [playableHandHighlightEnabled, setPlayableHandHighlightEnabled] =
     useState(true);
   const [exposedCardHighlightIds, setExposedCardHighlightIds] = useState<
     string[]
@@ -1491,9 +1497,13 @@ export default function Page() {
       try {
         const parsed = JSON.parse(stored) as {
           cardLanguage?: unknown;
+          cardImageSourcePreference?: unknown;
           showSetBadges?: unknown;
         };
         setCardLanguage(normalizeCardLanguage(parsed.cardLanguage));
+        setCardImageSourcePreference(
+          normalizeCardImageSourcePreference(parsed.cardImageSourcePreference),
+        );
         if (typeof parsed.showSetBadges === "boolean")
           setShowSetBadges(parsed.showSetBadges);
       } catch {
@@ -1507,9 +1517,18 @@ export default function Page() {
     if (!cardImageSkinSettingsLoaded) return;
     window.localStorage.setItem(
       CARD_IMAGE_SKIN_SETTINGS_STORAGE_KEY,
-      JSON.stringify({ cardLanguage, showSetBadges }),
+      JSON.stringify({
+        cardLanguage,
+        cardImageSourcePreference,
+        showSetBadges,
+      }),
     );
-  }, [cardImageSkinSettingsLoaded, cardLanguage, showSetBadges]);
+  }, [
+    cardImageSkinSettingsLoaded,
+    cardLanguage,
+    cardImageSourcePreference,
+    showSetBadges,
+  ]);
 
   useEffect(() => {
     setChronicleDetailMode(
@@ -1740,6 +1759,7 @@ export default function Page() {
           actionPanelMode?: unknown;
           aiDecisionDebugOverlayEnabled?: unknown;
           exposedCardHighlightEnabled?: unknown;
+          playableHandHighlightEnabled?: unknown;
         };
         if (typeof parsed.autoCorpMandatoryDrawEnabled === "boolean")
           setAutoCorpMandatoryDrawEnabled(parsed.autoCorpMandatoryDrawEnabled);
@@ -1759,6 +1779,8 @@ export default function Page() {
           );
         if (typeof parsed.exposedCardHighlightEnabled === "boolean")
           setExposedCardHighlightEnabled(parsed.exposedCardHighlightEnabled);
+        if (typeof parsed.playableHandHighlightEnabled === "boolean")
+          setPlayableHandHighlightEnabled(parsed.playableHandHighlightEnabled);
         setResourceStripMode(
           normalizeResourceStripMode(parsed.resourceStripMode),
         );
@@ -1785,6 +1807,7 @@ export default function Page() {
         actionPanelMode,
         aiDecisionDebugOverlayEnabled,
         exposedCardHighlightEnabled,
+        playableHandHighlightEnabled,
       }),
     );
   }, [
@@ -1799,6 +1822,7 @@ export default function Page() {
     actionPanelMode,
     aiDecisionDebugOverlayEnabled,
     exposedCardHighlightEnabled,
+    playableHandHighlightEnabled,
   ]);
 
   useEffect(() => {
@@ -6359,7 +6383,7 @@ export default function Page() {
       >
         <CatalogCardPresentationsProvider value={catalogCardPresentationsById}>
           <CardImagePreferenceContext.Provider
-            value={{ cardLanguage, showSetBadges }}
+            value={{ cardLanguage, cardImageSourcePreference, showSetBadges }}
           >
             <CardTooltipSettingsContext.Provider
               value={{
@@ -6865,6 +6889,9 @@ export default function Page() {
                         exposedCardHighlightEnabled={
                           exposedCardHighlightEnabled
                         }
+                        playableHandHighlightEnabled={
+                          playableHandHighlightEnabled
+                        }
                         audioEnabled={audioEnabled}
                         audioVolume={audioVolume}
                         cardTooltipHoverDelayMs={cardTooltipHoverDelayMs}
@@ -6881,6 +6908,7 @@ export default function Page() {
                         }
                         cardDisplayMode={cardDisplayMode}
                         cardLanguage={cardLanguage}
+                        cardImageSourcePreference={cardImageSourcePreference}
                         showSetBadges={showSetBadges}
                         chronicleDetailMode={chronicleDetailMode}
                         colorScheme={colorScheme}
@@ -6909,6 +6937,9 @@ export default function Page() {
                         onExposedCardHighlightEnabled={
                           setExposedCardHighlightEnabled
                         }
+                        onPlayableHandHighlightEnabled={
+                          setPlayableHandHighlightEnabled
+                        }
                         onAudioEnabled={updateAudioEnabled}
                         onAudioVolume={setAudioVolume}
                         onCardTooltipHoverDelayMs={setCardTooltipHoverDelayMs}
@@ -6925,6 +6956,9 @@ export default function Page() {
                         }
                         onCardDisplayMode={setCardDisplayMode}
                         onCardLanguage={setCardLanguage}
+                        onCardImageSourcePreference={
+                          setCardImageSourcePreference
+                        }
                         onShowSetBadges={setShowSetBadges}
                         onChronicleDetailMode={setChronicleDetailMode}
                         onColorScheme={setColorScheme}
@@ -6959,7 +6993,7 @@ export default function Page() {
     >
       <CatalogCardPresentationsProvider value={catalogCardPresentationsById}>
         <CardImagePreferenceContext.Provider
-          value={{ cardLanguage, showSetBadges }}
+          value={{ cardLanguage, cardImageSourcePreference, showSetBadges }}
         >
           <CardTooltipSettingsContext.Provider
             value={{
@@ -7524,6 +7558,9 @@ export default function Page() {
                     <ActiveServerGrid
                       view={activeView}
                       actionDisabled={actionInputDisabled}
+                      playableHandHighlightEnabled={
+                        playableHandHighlightEnabled
+                      }
                       activeHighlight={activeCueHighlight}
                       activeRunTargetIds={activeRunTargetIds}
                       activeRunIceId={activeRunIceId}
@@ -7555,6 +7592,9 @@ export default function Page() {
                       <ActiveRunnerZoneBoard
                         view={activeView}
                         actionDisabled={actionInputDisabled}
+                        playableHandHighlightEnabled={
+                          playableHandHighlightEnabled
+                        }
                         activeHighlight={activeCueHighlight}
                         selectedActionContext={selectedActionContext}
                         selectedDiscardOptionIdSet={selectedDiscardOptionIdSet}
@@ -7704,6 +7744,7 @@ export default function Page() {
                     actionPanelMode,
                     aiDecisionDebugOverlayEnabled,
                     exposedCardHighlightEnabled,
+                    playableHandHighlightEnabled,
                     audioEnabled,
                     audioVolume,
                     cardTooltipHoverDelayMs,
@@ -7718,6 +7759,7 @@ export default function Page() {
                     cardSpecialZoneScalePercent,
                     cardDisplayMode,
                     cardLanguage,
+                    cardImageSourcePreference,
                     showSetBadges,
                     chronicleDetailMode,
                     colorScheme,
@@ -7742,6 +7784,8 @@ export default function Page() {
                       setAiDecisionDebugOverlayEnabled,
                     onExposedCardHighlightEnabled:
                       setExposedCardHighlightEnabled,
+                    onPlayableHandHighlightEnabled:
+                      setPlayableHandHighlightEnabled,
                     onAudioEnabled: updateAudioEnabled,
                     onAudioVolume: setAudioVolume,
                     onCardTooltipHoverDelayMs: setCardTooltipHoverDelayMs,
@@ -7757,6 +7801,7 @@ export default function Page() {
                       setCardSpecialZoneScalePercent,
                     onCardDisplayMode: setCardDisplayMode,
                     onCardLanguage: setCardLanguage,
+                    onCardImageSourcePreference: setCardImageSourcePreference,
                     onShowSetBadges: setShowSetBadges,
                     onChronicleDetailMode: setChronicleDetailMode,
                     onColorScheme: setColorScheme,
@@ -7893,6 +7938,7 @@ export default function Page() {
                       aiDecisionDebugOverlayEnabled
                     }
                     exposedCardHighlightEnabled={exposedCardHighlightEnabled}
+                    playableHandHighlightEnabled={playableHandHighlightEnabled}
                     audioEnabled={audioEnabled}
                     audioVolume={audioVolume}
                     cardTooltipHoverDelayMs={cardTooltipHoverDelayMs}
@@ -7907,6 +7953,7 @@ export default function Page() {
                     cardSpecialZoneScalePercent={cardSpecialZoneScalePercent}
                     cardDisplayMode={cardDisplayMode}
                     cardLanguage={cardLanguage}
+                    cardImageSourcePreference={cardImageSourcePreference}
                     showSetBadges={showSetBadges}
                     chronicleDetailMode={chronicleDetailMode}
                     colorScheme={colorScheme}
@@ -7936,6 +7983,9 @@ export default function Page() {
                     onExposedCardHighlightEnabled={
                       setExposedCardHighlightEnabled
                     }
+                    onPlayableHandHighlightEnabled={
+                      setPlayableHandHighlightEnabled
+                    }
                     onAudioEnabled={updateAudioEnabled}
                     onAudioVolume={setAudioVolume}
                     onCardTooltipHoverDelayMs={setCardTooltipHoverDelayMs}
@@ -7952,6 +8002,7 @@ export default function Page() {
                     }
                     onCardDisplayMode={setCardDisplayMode}
                     onCardLanguage={setCardLanguage}
+                    onCardImageSourcePreference={setCardImageSourcePreference}
                     onShowSetBadges={setShowSetBadges}
                     onChronicleDetailMode={setChronicleDetailMode}
                     onColorScheme={setColorScheme}

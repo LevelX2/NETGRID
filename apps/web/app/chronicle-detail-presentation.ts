@@ -1,4 +1,7 @@
 import { cardDefinitionIdValue, cardDefinitionIdsFromCsv } from "./card-definition-id";
+import { createTranslator } from "use-intl/core";
+import deMessages from "../messages/de.json";
+import { chronicleServerLabel } from "./chronicle-public-location";
 import type { CardDefinitionId } from "@netgrid/shared";
 import type {
   PublicGameEvent,
@@ -118,6 +121,11 @@ export function chronicleEventDetail(
     };
   }
 
+  if (b("archivesRootInstalled") === true)
+    return say("archivesRootInstalled", {
+      amount: known(n("installCreditsPaid")),
+    });
+
   if (b("rezSubtypeChosen") === true || b("rezSubtypeChoiceOpened") === true) {
     const openedId = d("rezSubtypeChoiceCardDefinitionId");
     const openedSource = name(openedId);
@@ -218,6 +226,12 @@ export function chronicleEventDetail(
       undefined,
       "run",
     );
+  }
+  if (action === "play_operation" && n("repairedCardCount") !== undefined) {
+    const amount = n("paidRepairCredits");
+    if (n("repairedCardCount") !== 1 || amount === undefined || amount < 0)
+      throw new Error("chronicle_operation_repair_result_binding_missing");
+    return say("operationMaintenance", { amount });
   }
   if (n("repairedCardCount") !== undefined)
     return say("activatedRepair", { count: n("repairedCardCount")! });
@@ -1430,6 +1444,13 @@ export function chronicleEventSupplement(
   }
   for (const effect of mergedEffects) {
     if (effect.visibility !== "public") continue;
+    if (effect.kind === "counter_change" && effect.counterMutation) {
+      outcomes.push(
+        chronicleCounterMutationResult(effect, context.cardPresentationsById, t),
+      );
+      hasCompactOutcomes = true;
+      continue;
+    }
     const amount = firstNumber(effect as Record<string, unknown>, ["amount"]);
     const key =
       (presentation.replaceAbilityTitle && effect.side === item.actor
@@ -2010,6 +2031,10 @@ export function chronicleEffectDetail(
   if (effect.kind === "bad_publicity")
     return say("badPublicityGained", {}, "danger");
   if (effect.kind === "counter_change" || effect.kind === "purge_counters") {
+    if (effect.counterMutation)
+      return say("counterMutationResult", {
+        result: chronicleCounterMutationResult(effect, catalog, t),
+      });
     const counterType = s("counterType");
     const counter = counterTitle(counterType, t);
     if (
@@ -2185,6 +2210,7 @@ export function chronicleEffectDetail(
 }
 
 const COUNTER_TYPES = new Set([
+  "strain",
   "data_raven",
   "doppelganger",
   "cerberus",
@@ -2234,10 +2260,14 @@ const SUBROUTINE_OUTCOMES = new Set([
   "reorder_corp_rd_top2",
 ]);
 
-function counterTitle(type: string | undefined, t: ChronicleTranslate): string {
+function counterTitle(
+  type: string | undefined,
+  t: ChronicleTranslate,
+  amount?: number,
+): string {
   const canonical = type ? (COUNTER_ALIASES[type] ?? type) : undefined;
   return canonical && COUNTER_TYPES.has(canonical)
-    ? t(`details.counter_${canonical}`)
+    ? t(`details.counter_${canonical}`, { amount: amount ?? "unknown" })
     : t("details.counterUnknown");
 }
 const COUNTER_ALIASES: Record<string, string> = {
@@ -2251,3 +2281,70 @@ const COUNTER_ALIASES: Record<string, string> = {
   socket_rd: "socket",
   recurring_credit: "recurring",
 };
+
+const germanChronicleTranslate = createTranslator({
+  locale: "de",
+  messages: deMessages,
+  namespace: "Chronicle",
+  onError: (error) => {
+    throw error;
+  },
+}) as unknown as ChronicleTranslate;
+
+/** Canonical counter facts drive both localized and default German outcomes. */
+export function chronicleCounterMutationResult(
+  effect: PublicResolvedGameEffect,
+  catalog?: PublicCardPresentationsById,
+  t: ChronicleTranslate = germanChronicleTranslate,
+): string {
+  const mutation = effect.counterMutation;
+  if (!mutation) throw Error("chronicle_counter_mutation_missing");
+  const scope = mutation.scope;
+  const card =
+    publicCardTitle(effect.cardDefinitionId, catalog) ?? effect.cardTitle;
+  let target: string;
+  if (scope.kind === "installed_corp_card") {
+    const match = /^(ice|root):(0|[1-9]\d*)$/u.exec(scope.positionKey);
+    if (
+      !match ||
+      match[1] !== scope.area ||
+      !Number.isSafeInteger(Number(match[2]) + 1)
+    )
+      throw Error("chronicle_counter_position_invalid");
+    const location = t(
+      scope.area === "ice"
+        ? "details.counterTargetIce"
+        : "details.counterTargetRoot",
+      {
+        server: chronicleServerLabel(scope.serverId, t),
+        position: Number(match[2]) + 1,
+      },
+    );
+    target = card
+      ? t("details.counterTargetNamed", { card, location })
+      : location;
+  } else if (scope.kind === "server") {
+    target = chronicleServerLabel(scope.serverId, t);
+  } else if (scope.kind === "side" || scope.kind === "shared_pool") {
+    target = t(`side.${scope.kind === "side" ? scope.side : scope.ownerSide}`);
+  } else if (scope.kind === "public_card") {
+    target = card ?? t("card.unknown");
+  } else if (scope.kind === "game") {
+    target = t("actor.game");
+  } else {
+    throw Error("chronicle_counter_scope_invalid");
+  }
+  const keys = {
+    remove: "counterMutationRemoved",
+    purge: "counterMutationRemoved",
+    add: "counterMutationAdded",
+    set: "counterMutationSet",
+    refresh: "counterMutationRefreshed",
+  } as const;
+  return t(`details.${keys[mutation.operation]}`, {
+    target,
+    counter: counterTitle(mutation.counterType, t, mutation.amount),
+    changed: mutation.amount,
+    remaining: mutation.after,
+  });
+}

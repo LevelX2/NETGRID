@@ -49,7 +49,11 @@ function renderChoice(
     >
       <CatalogCardPresentationsProvider value={presentations}>
         <CardImagePreferenceContext.Provider
-          value={{ cardLanguage: "en", showSetBadges: false }}
+          value={{
+            cardImageSourcePreference: "netgrid",
+            cardLanguage: "en",
+            showSetBadges: false,
+          }}
         >
           {area === "run" ? (
             <RunTimelineOverlay

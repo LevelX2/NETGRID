@@ -4718,6 +4718,12 @@ export type VisibleRunnerPaymentSupportAbility = {
   trashesSource: boolean;
 };
 
+/** Display-only entry; current LegalActions are the sole activation authority. */
+export type VisibleCorpArchivesRootInstallAbility = {
+  sourceAbilityId: CanonicalCapabilityId;
+  costs: Cost[];
+};
+
 /**
  * Runner-private trace inputs derived by the Engine from the current game
  * state. `baseLink` already includes the Runner identity and static link
@@ -5106,6 +5112,8 @@ export type VisibleCard = {
   controller?: Side;
   lifecycleMarkers?: VisibleCardLifecycleMarker[];
   runnerPaymentSupportAbilities?: VisibleRunnerPaymentSupportAbility[];
+  /** Own scored Corp agenda only, including currently unavailable abilities. */
+  corpArchivesRootInstallAbilities?: VisibleCorpArchivesRootInstallAbility[];
   effectiveRunQuote?: VisibleEffectiveIceRunQuote;
   /** Corp-private except the Runner's exact exposed approach viewing ICE. */
   effectivePostRezRunQuote?: VisibleCorpIcePostRezRunQuote;

@@ -235,6 +235,9 @@ test(
               difference: "Der neue Entwurf verlangt Vorbereitung.",
             })),
             effect: "Erhalte 2 Credits nach Vorbereitung.",
+            ...(index === 0
+              ? { proposedRulesText: "1 Aktion:\nErhalte 2 Credits." }
+              : {}),
             workingValues:
               "Rez 2 Credits; Zugriffstrash 3 Credits; 1 MU; Uncommon; Ein zusätzlicher Hinweis bleibt sichtbar.",
             function: "Ein einfacher Aufbauweg.",
@@ -385,6 +388,32 @@ test(
     await expect(
       sketches.first().locator(".basic-effect").first(),
     ).toBeVisible();
+    await expect(
+      sketches.first().getByRole("heading", {
+        name: "Voraussichtlicher Kartentext",
+        exact: true,
+      }),
+    ).toBeVisible();
+    await expect(
+      sketches.first().locator(".basic-proposed-rules .basic-effect"),
+    ).toHaveText("1 Aktion:\nErhalte 2 Credits.");
+    await expect(
+      sketches.first().locator(".basic-proposed-rules .basic-effect"),
+    ).toHaveCSS("white-space", "pre-wrap");
+    await expect(
+      sketches.first().locator(":scope > p.basic-effect"),
+    ).toBeVisible();
+    await expect(
+      sketches.first().locator(":scope > p.basic-effect"),
+    ).toHaveText("Erhalte 2 Credits nach Vorbereitung.");
+    await sketches.nth(1).locator(":scope > summary").click();
+    await expect(sketches.nth(1).locator(".basic-proposed-rules")).toHaveText(
+      "Voraussichtlicher KartentextNoch kein Kartentextentwurf vorhanden.",
+    );
+    await expect(
+      sketches.nth(1).locator(".basic-proposed-rules .basic-effect"),
+    ).toHaveCount(0);
+    await sketches.nth(1).locator(":scope > summary").click();
     await expect(sketches.first().locator(".basic-comparison")).toHaveCount(2);
     await expect(
       sketches.first().locator(".basic-name-rationale"),
@@ -438,6 +467,12 @@ test(
     await expect(
       sketches.first().getByText("Ausgearbeitete Fassung", { exact: true }),
     ).toBeVisible();
+    await expect(
+      sketches.first().locator(":scope > .basic-proposed-rules h4"),
+    ).toHaveText("Ausgearbeiteter Kartentext");
+    await expect(
+      sketches.first().locator(":scope > .basic-proposed-rules .basic-effect"),
+    ).toHaveText("Erhalte 2 Credits.");
     await page.locator("#new-basic-design-button").click();
     await dialog.getByLabel("Umfang").selectOption("type");
     await dialog

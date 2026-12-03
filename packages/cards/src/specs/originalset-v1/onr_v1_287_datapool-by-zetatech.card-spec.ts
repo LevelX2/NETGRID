@@ -11,6 +11,13 @@ export const cardSpec = {
   text: {
     schemaVersion: "canonical-card-text-v1",
     rulesText: "Play only if Runner is tagged. Give Runner two tags.",
+    localizations: {
+      de: {
+        title: "Datenpool® von Zetatech",
+        rulesText:
+          "Spiele diese Karte nur, falls der Runner getaggt ist. Gib dem Runner zwei Tags.",
+      },
+    },
   },
   rules: {
     schemaVersion: "card-rules-v1",

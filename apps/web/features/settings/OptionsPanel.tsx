@@ -35,12 +35,14 @@ import {
   CUE_AUTO_DISMISS_STEP_MS,
   normalizeCardScalePercent,
   normalizeCardLanguage,
+  normalizeCardImageSourcePreference,
   normalizeCardTooltipHoverDelayMs,
   normalizeCueAutoDismissMs,
   type ActionPanelMode,
   type AiPacingMode,
   type CardDisplayMode,
   type CardLanguage,
+  type CardImageSourcePreference,
   type CardTooltipHoverDelayMs,
   type CardTooltipMode,
   type ChronicleDetailMode,
@@ -65,6 +67,7 @@ export function OptionsPanel({
   actionPanelMode,
   aiDecisionDebugOverlayEnabled,
   exposedCardHighlightEnabled,
+  playableHandHighlightEnabled,
   audioEnabled,
   audioVolume,
   cardTooltipHoverDelayMs,
@@ -79,6 +82,7 @@ export function OptionsPanel({
   cardSpecialZoneScalePercent,
   cardDisplayMode,
   cardLanguage,
+  cardImageSourcePreference,
   showSetBadges,
   chronicleDetailMode,
   colorScheme,
@@ -100,6 +104,7 @@ export function OptionsPanel({
   onActionPanelMode,
   onAiDecisionDebugOverlayEnabled,
   onExposedCardHighlightEnabled,
+  onPlayableHandHighlightEnabled,
   onAudioEnabled,
   onAudioVolume,
   onCardTooltipHoverDelayMs,
@@ -114,6 +119,7 @@ export function OptionsPanel({
   onCardSpecialZoneScalePercent,
   onCardDisplayMode,
   onCardLanguage,
+  onCardImageSourcePreference,
   onShowSetBadges,
   onChronicleDetailMode,
   onColorScheme,
@@ -135,6 +141,7 @@ export function OptionsPanel({
   actionPanelMode: ActionPanelMode;
   aiDecisionDebugOverlayEnabled: boolean;
   exposedCardHighlightEnabled: boolean;
+  playableHandHighlightEnabled: boolean;
   audioEnabled: boolean;
   audioVolume: number;
   cardTooltipHoverDelayMs: CardTooltipHoverDelayMs;
@@ -149,6 +156,7 @@ export function OptionsPanel({
   cardSpecialZoneScalePercent: number;
   cardDisplayMode: CardDisplayMode;
   cardLanguage: CardLanguage;
+  cardImageSourcePreference: CardImageSourcePreference;
   showSetBadges: boolean;
   chronicleDetailMode: ChronicleDetailMode;
   colorScheme: ColorScheme;
@@ -170,6 +178,7 @@ export function OptionsPanel({
   onActionPanelMode(value: ActionPanelMode): void;
   onAiDecisionDebugOverlayEnabled(value: boolean): void;
   onExposedCardHighlightEnabled(value: boolean): void;
+  onPlayableHandHighlightEnabled(value: boolean): void;
   onAudioEnabled(value: boolean): void;
   onAudioVolume(value: number): void;
   onCardTooltipHoverDelayMs(value: CardTooltipHoverDelayMs): void;
@@ -184,6 +193,7 @@ export function OptionsPanel({
   onCardSpecialZoneScalePercent(value: number): void;
   onCardDisplayMode(value: CardDisplayMode): void;
   onCardLanguage(value: CardLanguage): void;
+  onCardImageSourcePreference(value: CardImageSourcePreference): void;
   onShowSetBadges(value: boolean): void;
   onChronicleDetailMode(value: ChronicleDetailMode): void;
   onColorScheme(value: ColorScheme): void;
@@ -277,6 +287,7 @@ export function OptionsPanel({
               actionPanelMode={actionPanelMode}
               aiDecisionDebugOverlayEnabled={aiDecisionDebugOverlayEnabled}
               exposedCardHighlightEnabled={exposedCardHighlightEnabled}
+              playableHandHighlightEnabled={playableHandHighlightEnabled}
               onAutoCorpMandatoryDrawEnabled={onAutoCorpMandatoryDrawEnabled}
               onAutoDiscardEnabled={onAutoDiscardEnabled}
               onAutoEndTurnEnabled={onAutoEndTurnEnabled}
@@ -286,6 +297,7 @@ export function OptionsPanel({
               onActionPanelMode={onActionPanelMode}
               onAiDecisionDebugOverlayEnabled={onAiDecisionDebugOverlayEnabled}
               onExposedCardHighlightEnabled={onExposedCardHighlightEnabled}
+              onPlayableHandHighlightEnabled={onPlayableHandHighlightEnabled}
             />
             <AiPacingSettings mode={aiPacingMode} onMode={onAiPacingMode} />
             <ActionCueSettings
@@ -313,8 +325,10 @@ export function OptionsPanel({
             />
             <CardImageSkinSettings
               cardLanguage={cardLanguage}
+              cardImageSourcePreference={cardImageSourcePreference}
               showSetBadges={showSetBadges}
               onCardLanguage={onCardLanguage}
+              onCardImageSourcePreference={onCardImageSourcePreference}
               onShowSetBadges={onShowSetBadges}
             />
             <CardTooltipSettings
@@ -356,6 +370,7 @@ export function OptionsPanel({
               actionPanelMode={actionPanelMode}
               aiDecisionDebugOverlayEnabled={aiDecisionDebugOverlayEnabled}
               exposedCardHighlightEnabled={exposedCardHighlightEnabled}
+              playableHandHighlightEnabled={playableHandHighlightEnabled}
               onAutoCorpMandatoryDrawEnabled={onAutoCorpMandatoryDrawEnabled}
               onAutoDiscardEnabled={onAutoDiscardEnabled}
               onAutoEndTurnEnabled={onAutoEndTurnEnabled}
@@ -365,6 +380,7 @@ export function OptionsPanel({
               onActionPanelMode={onActionPanelMode}
               onAiDecisionDebugOverlayEnabled={onAiDecisionDebugOverlayEnabled}
               onExposedCardHighlightEnabled={onExposedCardHighlightEnabled}
+              onPlayableHandHighlightEnabled={onPlayableHandHighlightEnabled}
             />
             <AudioSettings
               enabled={audioEnabled}
@@ -653,15 +669,19 @@ export function CardDisplayModeSelector({
   );
 }
 
-function CardImageSkinSettings({
+export function CardImageSkinSettings({
   cardLanguage,
+  cardImageSourcePreference,
   showSetBadges,
   onCardLanguage,
+  onCardImageSourcePreference,
   onShowSetBadges,
 }: {
   cardLanguage: CardLanguage;
+  cardImageSourcePreference: CardImageSourcePreference;
   showSetBadges: boolean;
   onCardLanguage(value: CardLanguage): void;
+  onCardImageSourcePreference(value: CardImageSourcePreference): void;
   onShowSetBadges(value: boolean): void;
 }) {
   const t = useTranslations("Settings.cardImages");
@@ -686,6 +706,22 @@ function CardImageSkinSettings({
             type="checkbox"
           />
           {t("showSetBadges")}
+        </label>
+        <label className="cardLanguageControl cardImageSourceControl">
+          <span>{t("preferredSource")}</span>
+          <select
+            aria-label={t("preferredSource")}
+            value={cardImageSourcePreference}
+            onChange={(event) =>
+              onCardImageSourcePreference(
+                normalizeCardImageSourcePreference(event.target.value),
+              )
+            }
+          >
+            <option value="netgrid">{t("preferNetgrid")}</option>
+            <option value="personal">{t("preferPersonal")}</option>
+          </select>
+          <span className="meta">{t("sourceHelp")}</span>
         </label>
       </div>
     </div>
@@ -1010,6 +1046,7 @@ function GameplaySettings({
   actionPanelMode,
   aiDecisionDebugOverlayEnabled,
   exposedCardHighlightEnabled,
+  playableHandHighlightEnabled,
   onAutoCorpMandatoryDrawEnabled,
   onAutoDiscardEnabled,
   onAutoEndTurnEnabled,
@@ -1019,6 +1056,7 @@ function GameplaySettings({
   onActionPanelMode,
   onAiDecisionDebugOverlayEnabled,
   onExposedCardHighlightEnabled,
+  onPlayableHandHighlightEnabled,
 }: {
   section: "flow" | "display";
   autoCorpMandatoryDrawEnabled: boolean;
@@ -1030,6 +1068,7 @@ function GameplaySettings({
   actionPanelMode: ActionPanelMode;
   aiDecisionDebugOverlayEnabled: boolean;
   exposedCardHighlightEnabled: boolean;
+  playableHandHighlightEnabled: boolean;
   onAutoCorpMandatoryDrawEnabled(value: boolean): void;
   onAutoDiscardEnabled(value: boolean): void;
   onAutoEndTurnEnabled(value: boolean): void;
@@ -1039,6 +1078,7 @@ function GameplaySettings({
   onActionPanelMode(value: ActionPanelMode): void;
   onAiDecisionDebugOverlayEnabled(value: boolean): void;
   onExposedCardHighlightEnabled(value: boolean): void;
+  onPlayableHandHighlightEnabled(value: boolean): void;
 }) {
   const t = useTranslations("Settings.gameplay");
   const [aiDetailInformationEnabled, setAiDetailInformationEnabled] =
@@ -1099,6 +1139,20 @@ function GameplaySettings({
             </>
           ) : (
             <>
+              <label
+                className={`settingsToggle ${playableHandHighlightEnabled ? "checked" : ""}`}
+              >
+                <input
+                  data-testid="playable-hand-highlight-toggle"
+                  type="checkbox"
+                  checked={playableHandHighlightEnabled}
+                  aria-describedby="help-playable-hand-highlight"
+                  onChange={(event) =>
+                    onPlayableHandHighlightEnabled(event.target.checked)
+                  }
+                />
+                {t("highlightPlayableHandCards")}
+              </label>
               <label
                 className={`settingsToggle ${topbarStickyEnabled ? "checked" : ""}`}
               >
@@ -1205,6 +1259,11 @@ function GameplaySettings({
       ) : null}
       {section === "display" ? (
         <div className="flowHelpRow">
+          <SettingHelp
+            id="help-playable-hand-highlight"
+            label={t("highlightPlayableHandCards")}
+            text={t("optionHelp.highlightPlayableHandCards")}
+          />
           <SettingHelp
             id="help-ai-detail-information"
             label={t("aiDetails")}
