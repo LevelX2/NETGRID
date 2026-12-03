@@ -9,6 +9,34 @@ import {
 } from "../src/card-preview-assets.ts";
 import { cardPreviewFixture, previewPng } from "./card-preview-fixture.ts";
 
+for (const ruleFont of [31.5, 36])
+  test(`Kartenproben akzeptieren die aktuelle normale Satzgröße ${ruleFont} Pixel`, (t) => {
+    const f = cardPreviewFixture(t);
+    f.manifest.records[1]!.layout = {
+      ruleFont,
+      printedFontPt: ((ruleFont / 12) * 72) / 25.4,
+      belowProfileMinimum: false,
+    };
+    f.writeManifest();
+    assert.equal(
+      cardPreviewCatalog(f.directory).records[1]!.layout.ruleFont,
+      ruleFont,
+    );
+  });
+
+test("Kartenproben weisen Satzgrößen oberhalb des aktuellen Rahmenmaximums zurück", (t) => {
+  const f = cardPreviewFixture(t);
+  f.manifest.records[1]!.layout = {
+    ruleFont: 36.5,
+    printedFontPt: ((36.5 / 12) * 72) / 25.4,
+    belowProfileMinimum: false,
+  };
+  f.writeManifest();
+  assert.throws(() => cardPreviewCatalog(f.directory), {
+    code: "CARD_PREVIEW_INVALID",
+  });
+});
+
 test("zweisprachige vollständige Kartenproben trennen Satzbefund und Entwurfsbindung", (t) => {
   const f = cardPreviewFixture(t),
     catalog = cardPreviewCatalog(f.directory);
