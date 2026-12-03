@@ -594,6 +594,7 @@ test(
           task.basicDesign?.sessionId === released.currentOrderId,
       );
     assert.ok(namingTask);
+    await page.locator("#navigation-details > summary").click();
     await page.locator('#navigation a[data-view="team"]').click();
     const namingRow = page
       .locator("tbody tr")
