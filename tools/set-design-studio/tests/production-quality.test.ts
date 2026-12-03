@@ -1096,13 +1096,13 @@ test("Ein Theoriebericht oder fehlende Prüfungen kann die tatsächliche Kartenp
     { code: "PRODUCTION_CHECKS_MISSING" },
   );
 });
-test("Ausführende Codearbeit erhält 45 Minuten, Bild und Layout 20 Minuten; die normalen Reviewfristen bleiben eigenständig", () => {
+test("Ausführende Codearbeit erhält 90 Minuten, Bild und Layout 20 Minuten; die normalen Reviewfristen bleiben eigenständig", () => {
   assert.equal(
     workerTimeLimitMs({
       roleId: "implementation",
       basicDesign: { kind: "production", productionStage: "implementation" },
     }),
-    45 * 60000,
+    90 * 60000,
   );
   assert.equal(
     workerTimeLimitMs({

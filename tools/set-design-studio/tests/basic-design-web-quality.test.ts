@@ -650,7 +650,11 @@ test(
       .getByRole("button", { name: "Schließen", exact: true })
       .click();
     const dispatch = (
-      command: "start_basic_design" | "approve_basic_design_card" | "cancel",
+      command:
+        | "start_basic_design"
+        | "approve_basic_design_card"
+        | "cancel"
+        | "complete_basic_design_details",
       payload: Record<string, unknown>,
     ) =>
       store.command({
@@ -749,7 +753,7 @@ test(
         title: "Schnelle Freigaben",
         brief:
           "Vier unabhängige Entwürfe. Vergleiche Preparation Plan und Existing Contact.",
-        seeds: ["Karte A", "Karte B", "Karte C", "Karte D"],
+        seeds: ["Karte A", "Karte B", "Karte C", "Karte D", "Hintergrundkarte"],
       },
     });
     drain();
@@ -758,24 +762,94 @@ test(
       .basicDesignCards.filter(
         (card) => card.setId === store.basicDesign()!.set.id,
       );
+    const backgroundCard = rapidCards[4]!;
+    dispatch("approve_basic_design_card", {
+      setId: backgroundCard.setId,
+      targetId: backgroundCard.targetId,
+      versionHash: backgroundCard.current!.hash,
+    });
+    store.advanceProject();
+    const background = store.claim({ fixture: "active-during-approval" })!;
+    assert.ok(background);
+    let releaseFirstPost!: () => void;
+    const firstPost = new Promise<void>((resolve) => {
+      releaseFirstPost = resolve;
+    });
+    let approvalPosts = 0;
+    let staleCardOnNextPost = false;
+    await page.route("**/api/commands", async (route) => {
+      const body = route.request().postDataJSON();
+      if (body.command === "approve_basic_design_card") {
+        approvalPosts++;
+        store.updateWorker(
+          background.task.id,
+          background.task.attemptToken!,
+          "activity",
+          "Worker meldet sich während der Freigabe.",
+        );
+        if (staleCardOnNextPost) {
+          staleCardOnNextPost = false;
+          const currentOrder = store
+            .snapshot()
+            .basicDesignOrders.find(
+              (order) => order.id === rapidCards[3]!.currentOrderId,
+            )!;
+          dispatch("complete_basic_design_details", {
+            sessionId: currentOrder.id,
+            draftHash: currentOrder.latestDraft!.hash,
+            cards: [
+              {
+                targetId: rapidCards[3]!.targetId,
+                workingTitle: "Geänderter Entwurf vor Annahme",
+              },
+            ],
+          });
+        }
+        if (approvalPosts === 1) await firstPost;
+      }
+      await route.continue();
+    });
     await page.locator('#navigation a[data-view="design"]').click();
     await expect(sketches).toHaveCount(4);
-    for (const [index, card] of rapidCards.slice(0, 3).entries()) {
+    await page.evaluate(
+      "window.handoffNotices = []; new MutationObserver(() => window.handoffNotices.push(document.querySelector('#notice').textContent)).observe(document.querySelector('#notice'), {childList:true});",
+    );
+    for (const card of rapidCards.slice(0, 3)) {
       const entry = page.locator(
         `.basic-sketch-grid > [data-target-id="${card.targetId}"]`,
       );
       await entry.locator(":scope > summary").click();
+    }
+    for (const card of rapidCards.slice(0, 3)) {
+      const entry = page.locator(
+        `.basic-sketch-grid > [data-target-id="${card.targetId}"]`,
+      );
       await entry
         .getByRole("button", { name: "Zur Umsetzung freigeben", exact: true })
         .click();
-      await expect(entry).toHaveCount(0);
-      await expect(page).toHaveURL(/#design$/);
-      await expect(sketches).toHaveCount(3 - index);
-      await expect(page.locator("#notice")).toHaveText(
-        `„${card.current!.sketch.workingTitle}“ wurde in die Umsetzung übergeben.`,
-      );
-      await expect(page.locator("#notice")).toBeVisible();
+      await expect(
+        entry.getByRole("button", { name: "Wird übergeben …", exact: true }),
+      ).toBeDisabled();
     }
+    assert.equal(
+      approvalPosts,
+      1,
+      "Weitere Freigaben bleiben während einer offenen Antwort vorgemerkt.",
+    );
+    releaseFirstPost();
+    await expect(sketches).toHaveCount(1);
+    await expect(page).toHaveURL(/#design$/);
+    assert.equal(approvalPosts, 3);
+    assert.deepEqual(
+      await page.evaluate("window.handoffNotices"),
+      rapidCards
+        .slice(0, 3)
+        .map(
+          (card) =>
+            `„${card.current!.sketch.workingTitle}“ wurde in die Umsetzung übergeben.`,
+        ),
+    );
+    await expect(page.locator("#notice")).toBeVisible();
     assert.equal(
       await page.evaluate(
         "getComputedStyle(document.querySelector('#notice')).position",
@@ -783,6 +857,32 @@ test(
       "fixed",
     );
     await expect(page.locator("#notice")).toBeHidden({ timeout: 4500 });
+    const unchanged = page.locator(
+      `.basic-sketch-grid > [data-target-id="${rapidCards[3]!.targetId}"]`,
+    );
+    await unchanged.locator(":scope > summary").click();
+    staleCardOnNextPost = true;
+    await unchanged
+      .getByRole("button", { name: "Zur Umsetzung freigeben", exact: true })
+      .click();
+    await expect(unchanged.locator(".basic-release-error")).toContainText(
+      "Kartenfassung hat sich geändert",
+    );
+    await expect(unchanged.locator(".basic-release-error")).toBeVisible();
+    store.updateWorker(
+      background.task.id,
+      background.task.attemptToken!,
+      "activity",
+      "Noch eine unabhängige Workeraktivität",
+    );
+    controller.onChange();
+    await expect(unchanged.locator(".basic-release-error")).toBeVisible();
+    await expect(
+      unchanged.getByRole("button", {
+        name: "Zur Umsetzung freigeben",
+        exact: true,
+      }),
+    ).toBeEnabled();
     assert.equal(
       store
         .snapshot()
