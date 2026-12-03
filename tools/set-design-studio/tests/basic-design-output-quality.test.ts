@@ -70,6 +70,7 @@ function fixture(t: TestContext, count = 3, stage = "perspective") {
     workingTitleEn: `Card ${n}`,
     nameRationale: "Eine eigene Idee. Der Vorgang erklärt die Auszahlung.",
     effect: "Erhalte zwei Credits.",
+    proposedRulesText: "Erhalte 2 Credits.",
     workingValues: "Kosten 0, eine Aktion.",
     function: "Frühe Finanzierung.",
     strengths: "Günstig spielbar.",

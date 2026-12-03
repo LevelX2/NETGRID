@@ -51,6 +51,7 @@ export type BasicSketch = {
   workingTitleEn?: string;
   nameRationale?: string;
   comparisons?: BasicComparison[];
+  proposedRulesText?: string;
   effect: string;
   workingValues: string;
   function: string;
@@ -65,6 +66,20 @@ export type BasicComparison = Pick<
   similarity: string;
   difference: string;
 };
+
+function basicProposedRulesText(
+  value: unknown,
+): Pick<BasicSketch, "proposedRulesText"> {
+  return value === undefined
+    ? {}
+    : {
+        proposedRulesText: textValue(
+          value,
+          "Voraussichtlicher Kartentext",
+          8000,
+        ),
+      };
+}
 
 /** Source text and identity come from the bound pool, never from annotations. */
 export function basicPlanningDetails(
@@ -108,6 +123,7 @@ export function basicPlanningDetails(
   return {
     workingTitleEn,
     comparisons,
+    ...basicProposedRulesText(raw.proposedRulesText),
     ...(raw.nameRationale === undefined
       ? {}
       : {
@@ -317,7 +333,7 @@ export function basicProtocol(task: BasicTask): string {
   const approvalDirection =
     "Die menschliche Freigabe steht in basicDesign.approval. Ihr optionaler note ist eine verbindliche Korrektur des freigegebenen Entwurfs, etwa Rezkosten 3 statt 2; sie hat bei Widerspruch Vorrang vor den alten Arbeitswerten und älteren Direktiven. Solche ausdrücklich genehmigten Korrekturen direkt ausarbeiten und prüfen, nicht erneut zum Grunddesign schicken. Unklare oder darüber hinaus nötige mechanische Änderungen konkret benennen. Ist approval.decisionHash vorhanden, liefere zusätzlich approvalHash mit genau diesem Wert; er bindet Entwurf UND Hinweis. ";
   const sketches =
-    "cards:[{targetId,side:'corp'|'runner',cardType,workingTitle,workingTitleEn,nameRationale,comparisons:[{refId,similarity,difference}],effect,workingValues,function,strengths,weaknesses}] (workingTitle deutsch, workingTitleEn englischer Arbeitstitel; alle Textfelder Strings; Arbeitswerte dürfen grob bleiben). Wähle je Entwurf die zwei oder drei mechanisch ähnlichsten vorhandenen Karten aus referenceCardFacts, mit ihrer exakten refId sowie kurzer Gemeinsamkeit und wichtigstem Unterschied; berücksichtige auch nähere Alternativen zu den bereits im Slot genannten Titeln. Nur bereitgestellte Vollbelege verwenden. Fehlen Vergleichsbelege, liefere den englischen Arbeitstitel und lasse comparisons weg; benenne die Lücke, statt Karten oder Ähnlichkeiten zu erfinden. Die Titel sind frühe Namensideen, keine endgültige Namensredaktion. nameRationale erklärt in zwei bis vier konkreten Sätzen die Idee hinter deutschem und englischem Arbeitstitel: Welchen Vorgang oder Gegenstand stellt man sich in der Spielwelt vor, und wie erklärt diese Vorstellung die Regelwirkung? Eigene Motivvorschläge als eigene Ideen beschreiben, keine historische Setgeschichte erfinden";
+    "cards:[{targetId,side:'corp'|'runner',cardType,workingTitle,workingTitleEn,nameRationale,comparisons:[{refId,similarity,difference}],effect,proposedRulesText,workingValues,function,strengths,weaknesses}] (workingTitle deutsch, workingTitleEn englischer Arbeitstitel; alle Textfelder Strings; Arbeitswerte dürfen grob bleiben). effect erklärt den Grundeffekt in einfachem Deutsch: Was passiert und welche Entscheidung trifft die spielende Seite? proposedRulesText ist davon getrennt ein erster deutscher Kartentext, wie er auf der Karte stehen könnte. Schreibe vollständige, knappe Regeln mit Kosten, Auslösern, Zielen, Entscheidungen, Limits und Effektenden; Fähigkeiten und Subroutinen stehen in eigenen Zeilen. Eine Regel pro Satz. Allgemeine Grundregeln, Designbegründungen, verworfene Varianten, Implementierungs- und Evidenzhinweise gehören nicht in diesen Kartentext. Der Text ist vorläufig; er verlangt weder endgültige DE/EN-Fassungen noch eine zusätzliche Freigabe. effect und proposedRulesText beschreiben dieselbe Mechanik. workingValues nennt die vorhandenen Werte und die Rarität kompakt. function erklärt in ein oder zwei Sätzen den konkreten Einsatzgrund oder die wichtigste Spielentscheidung, ohne den Kartentext zu wiederholen. Ergänzende Grenzfälle und offene Fachfragen gehören in strengths oder weaknesses; sie dürfen notwendige Kartenwirkungen nicht ersetzen. Bei einer rein redaktionellen Überarbeitung bleiben Mechanik und Werte erhalten. Wähle je Entwurf die zwei oder drei mechanisch ähnlichsten vorhandenen Karten aus referenceCardFacts, mit ihrer exakten refId sowie kurzer Gemeinsamkeit und wichtigstem Unterschied; berücksichtige auch nähere Alternativen zu den bereits im Slot genannten Titeln. Nur bereitgestellte Vollbelege verwenden. Fehlen Vergleichsbelege, liefere den englischen Arbeitstitel und lasse comparisons weg; benenne die Lücke, statt Karten oder Ähnlichkeiten zu erfinden. Die Titel sind frühe Namensideen, keine endgültige Namensredaktion. nameRationale erklärt in zwei bis drei konkreten Sätzen, welchen Gegenstand, Vorgang oder Charakter die Karte zeigt, warum sie so heißt und wie daraus ihre tatsächliche Funktion entsteht. Ein bloßes Urteil wie der Name passt genügt nicht. Formelhafte Einleitungen wie Als Motividee weglassen; erfundene Figuren, Orte oder Modelle konkret als erfunden kennzeichnen. Den englischen Titel erläutern, wenn seine Wortwahl ein anderes Bild trägt. Keine historische Setgeschichte erfinden";
   if (task.kind === "perspective")
     return `${BASIC_DESIGN_DIRECTION} Liefere proposal.body als JSON {kind:'basic_design_perspective',summary,${sketches}}. Genau die gebundenen Ziele; keine Aussagen der anderen aktuellen Perspektiven voraussetzen. reviewDecisions:[], localizations:null.`;
   if (task.kind === "integration")
@@ -408,6 +424,7 @@ export function basicSketches(
       side: raw.side,
       cardType: raw.cardType,
       ...texts,
+      ...basicProposedRulesText(raw.proposedRulesText),
       ...(raw.nameRationale === undefined
         ? {}
         : {

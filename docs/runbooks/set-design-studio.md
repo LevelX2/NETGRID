@@ -222,8 +222,12 @@ Alle Grunddesignbefehle mit `sessionId` können einen anderen offenen Auftrag
 ansprechen; fertige Runden werden beim Wechsel nicht erneut ausgeführt.
 `select_basic_design` wechselt nur den Arbeitskontext. `add_basic_design_cards`
 ergänzt erste `seeds` an einem neuen Setauftrag ohne Karten. Namen, Motive und
-Vergleichsbelege können mit `complete_basic_design_details` am bestehenden
-Entwurf ergänzt werden. Bei Umbenennungen werden Namensverweise auch in
+Vergleichsbelege und der voraussichtliche Kartentext (`proposedRulesText`)
+können mit `complete_basic_design_details` am bestehenden Entwurf ergänzt
+werden. Der Kartentext ist ein eigener vorläufiger Regeltext; `effect` bleibt
+die einfache Erklärung unter **Grundeffekt**. Eine fehlende Textfassung wird
+sichtbar benannt. Für die Textergänzung ist keine neue Designrunde nötig.
+Bei Umbenennungen werden Namensverweise auch in
 anderen Skizzen und in der Entwurfszusammenfassung aktualisiert. Gebeugte
 Verweise können mit `nameReferenceEdits: [{targetId, from, to}]` redaktionell
 an den gebundenen alten und neuen Titel angepasst werden. Neue Titel werden
@@ -289,12 +293,13 @@ einzigen Agentenaufruf noch automatisch dem vollständigen Setauftrag.
    Ein früherer Nachweis gilt weiterhin nur für seine ursprüngliche Eingabe.
 
 Unter **Setlinie** steht der dauerhafte Setauftrag mit aktuellem Arbeitsschritt,
-übernommener Kartenanzahl und offenen Befunden. **Karten** zeigt seine
-kanonischen Entwurfsfassungen und offenen Slots. Die importierten Kandidaten
-bleiben über einen getrennten Schalter als Anregungsquellen erreichbar.
+übernommener Kartenanzahl, offenen Befunden sowie seinen Entwurfsfassungen
+und offenen Kartenplätzen. **Karten** zeigt den regulären Kartenpool und
+verlinkt zu Grunddesign und Umsetzung. Die importierten Kandidaten dienen
+weiterhin als Anregungsquellen für Aufträge.
 
-Die Kartenakte hält importierten Quelltext und Änderungsvorschläge getrennt.
-Die Sprachwahl zeigt DE und EN getrennt. Ein fehlendes EN wird nicht durch
+Die Kartenakte zeigt den Studioentwurf in DE und EN, Kartenbilder und
+den Abgleich mit der regulären Umsetzung. Ein fehlendes EN wird nicht durch
 deutschen Text ersetzt. Vollständige zweisprachige Vorschläge erscheinen
 im Reviewergebnis; ihre Annahme wird getrennt von Spielbarkeit ausgewiesen.
 Eine ausdrückliche unabhängige Inhaltsentscheidung kann eine neue kanonische
@@ -1039,6 +1044,17 @@ und neue fachliche Ergebnisse. Setlinie und globale Laufsteuerung bleiben
 über kompakte Knöpfe beziehungsweise aufklappbare Details erreichbar;
 große Verwaltungsblöcke stehen nicht vor der eigentlichen Arbeit.
 
+Die Navigation zeigt bei **Übersicht** und **Team & Aufträge** die Gesamtzahl
+laufender Aufgaben. **Grunddesign**, **Umsetzung**, **Setlinie** und
+**Studioqualität** zeigen ihre jeweiligen laufenden Aufgaben als kleine Zahl;
+auch `0` bleibt sichtbar. Ein kurzer Hinweis über dem Menü und die Tooltips
+benennen die Bedeutung. Grunddesign-Perspektiven und Zusammenführung
+zählen zum Grunddesign, Ausarbeitung, Fachprüfung und Produktion zur Umsetzung.
+Setprojektaufgaben zählen zur Setlinie, Studioqualitätsaufgaben zur Studioqualität.
+Eingeplante Aufgaben und Kartenanzahlen zählen nicht als Aktivität.
+Die Zahlen folgen jedem Live-Refresh. Ohne bestätigte Verbindung und aktiven
+Controller erscheint `–` mit entsprechendem Hinweis statt einer Aktivitätszahl.
+
 **Oberfläche neu laden** lädt das gesamte Browserdokument einschließlich
 JavaScript und CSS erneut. Die automatische Aktualisierung der Arbeitsdaten
 ist davon getrennt. Ein bereits geöffnetes Dokument benötigt nach einer
@@ -1062,19 +1078,32 @@ mobilen Seitenzwischenspeicher eröffnet die Verbindung erneut. Eine nach
 einem Controllerneustart ungültige Sitzung erfordert damit keinen manuellen
 Reload des schon aktuellen Clients.
 
-Die Kartenübersicht trennt die importierten Vorentwürfe, aktuelle Vorschläge
-und ausdrücklich übernommene Setkarten. Eine Anzeige wie `0 von 60` zählt
-ausschließlich die übernommene Belegung des Setgerüsts. Sie darf vorhandene
-Vorentwürfe oder noch nicht übernommene Vorschläge nicht verbergen.
+**Karten** öffnet den regulären Kartenpool mit Suche sowie Seiten- und
+Typfilter. Seine Anzahl stammt aus `/api/card-implementations`, nicht aus
+der Belegung des Setgerüsts. Die Übersicht verlinkt **Entwürfe** ins
+Grunddesign und **In Umsetzung** in die Umsetzung. Beide Zahlen verwenden
+dieselbe Einteilung des gemeinsamen Kartenbestands wie die jeweiligen
+Arbeitsansichten; abgeschlossene Umsetzungen zählen nicht als offene Arbeit.
+Die einmalig importierten Vorentwürfe bleiben Anregungsquellen für Aufträge
+und bilden keinen eigenen Bestand in der normalen Kartenübersicht.
 
-Jede Kartenkachel zeigt den belegbaren Stand von Entwurf, Prüfung,
-experimenteller Umsetzung, Spieltests und Illustration. Ein eingereichtes
-Reviewergebnis, eine angenommene Prüfleistung, eine zurückgegebene Karte und
-eine ins Set übernommene Fassung sind verschiedene Zustände. Fehlende
-Nachweise bleiben offen. Wenige Pilotpartien heißen nicht Endtest oder
-Balancefreigabe. Gehören Nachweise zu einer früheren Fassung, wird dieser
-Bezug ausdrücklich angezeigt; sie werden einer neuen Revision nicht
-pauschal angerechnet.
+Die Belegung des Setgerüsts und seine übernommenen Entwurfsfassungen stehen
+unter **Setlinie**. Übernahme eines Entwurfs, reguläre Verfügbarkeit und
+bestandene Prüfungen sind verschiedene Aussagen. Poolkacheln kennzeichnen
+Abweichungen des angezeigten Studioentwurfs von der regulären Umsetzung.
+Die Kartenakte enthält Bilder, Fassungsvergleich und Prüf-/Spielnachweise;
+technische Zusatzfehler erscheinen außerdem unter **Technische Hinweise**.
+Ein nicht lesbarer Kartenpool erscheint als Fehler, niemals als leere Liste.
+Fehlende Nachweise bleiben offen. Wenige Pilotpartien heißen nicht Endtest
+oder Balancefreigabe. Frühere Nachweise werden mit ihrem ursprünglichen
+Fassungsbezug angezeigt und einer neuen Revision nicht pauschal angerechnet.
+
+Wird eine frühere Testsetquelle entfernt, darf ihre alte Bindung den aktiven
+Nachweisbestand nicht weiter beanspruchen. Der vollständige Originaleintrag
+bleibt bei den zugehörigen lokalen Spielberichten unter `docs/Berichte/`;
+aus dem aktiven Manifest wird nur dieser nicht mehr auflösbare Verweis
+entfernt. Verbleibende Einträge müssen weiterhin die unveränderte strikte
+Prüfung bestehen. Alte Spiele werden nicht an neue CardSpecs umgebunden.
 
 Der lokale Vertrag `netgrid.set-design-external-evidence.v2` zeigt native
 Engine- und KI-Prüfungen unabhängig von Partien. `games: null` bedeutet, dass
