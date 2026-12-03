@@ -38,7 +38,7 @@ test("all 56 Nodes bind German rules, original values and actual illustration by
   assert.equal(cards.length, 56);
   assert.deepEqual(skin.scope.counts.asset, { expected: 56, actual: 56 });
   assert.equal(skin.scope.actualCount, skin.cards.length);
-  assert.equal(skin.scope.expectedCount, 248);
+  assert.equal(skin.scope.expectedCount, 259);
   assert.equal(
     skin.status,
     skin.scope.actualCount === skin.scope.expectedCount

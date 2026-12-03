@@ -98,7 +98,11 @@ async function renderCorpCardSvg(page, source, artBytes) {
         ? ["cost"]
         : ["cost", "trash"])
     if (
-      !(source.family === "ice" && key === "strength" && source[key] === "X") &&
+      !(
+        source[key] === "X" &&
+        ((source.family === "ice" && key === "strength") ||
+          (source.family === "operation" && key === "cost"))
+      ) &&
       (!Number.isSafeInteger(source[key]) || source[key] < 0)
     )
       throw Error(
@@ -147,11 +151,11 @@ async function renderCorpCardSvg(page, source, artBytes) {
     geometry: geometry(source.family, source.iceKind),
   };
   let layout = (await layoutCardFaces(page, [card]))[card.id];
-  if (source.family === "node") {
-    // The existing Node profile grants measured long rules more space.
+  if (["node", "operation"].includes(source.family)) {
+    // Measured long rules receive more room within the common type frame.
     for (const rulesInset of [60, 120, 180, 240, 280]) {
       if (!layout.belowProfileMinimum) break;
-      card.geometry = geometry("node", undefined, { rulesInset });
+      card.geometry = geometry(source.family, undefined, { rulesInset });
       layout = (await layoutCardFaces(page, [card]))[card.id];
     }
   }

@@ -68,8 +68,8 @@ test("all 106 ICE bind canonical German rules, original values and generated art
       actual: skin.cards.filter((card) => card.sourceSetId === "originalset-v1")
         .length,
     },
-    proteus: { expected: 46, actual: 46 },
-    classic: { expected: 15, actual: 15 },
+    proteus: { expected: 54, actual: 54 },
+    classic: { expected: 18, actual: 18 },
   });
   const tooltips = Object.fromEntries(
     await Promise.all(

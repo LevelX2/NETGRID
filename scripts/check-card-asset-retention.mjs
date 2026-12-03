@@ -41,23 +41,23 @@ if (
   upgrades.length > 26 ||
   ice.length > 106 ||
   nodes.length > 56 ||
-  operations.length > 27 ||
+  operations.length > 38 ||
   manifest.cards?.length !==
     33 + upgrades.length + ice.length + nodes.length + operations.length
 )
   findings.push(
-    "Erwartet werden alle 33 Originalset-Agenden sowie höchstens 26 Originalset-Upgrades, 27 Originalset-Operations, 56 Nodes und 106 ICE aus Originalset, Proteus und Classic",
+    "Erwartet werden alle 33 Originalset-Agenden sowie höchstens 26 Originalset-Upgrades, 38 Operations, 56 Nodes und 106 ICE aus Originalset, Proteus und Classic",
   );
 if (
   manifest.scope?.actualCount !== manifest.cards?.length ||
-  manifest.scope?.expectedCount !== 248 ||
+  manifest.scope?.expectedCount !== 259 ||
   manifest.scope?.counts?.agenda?.actual !== agendas.length ||
   manifest.scope?.counts?.upgrade?.actual !== upgrades.length ||
   manifest.scope?.counts?.ice?.actual !== ice.length ||
   manifest.scope?.counts?.ice?.expected !== 106 ||
   manifest.scope?.counts?.asset?.expected !== 56 ||
   manifest.scope?.counts?.asset?.actual !== nodes.length ||
-  manifest.scope?.counts?.operation?.expected !== 27 ||
+  manifest.scope?.counts?.operation?.expected !== 38 ||
   manifest.scope?.counts?.operation?.actual !== operations.length
 )
   findings.push("Manifestumfang stimmt nicht mit den Bildbindungen überein");
@@ -65,12 +65,12 @@ const expectedStatus =
   upgrades.length === 26 &&
   ice.length === 106 &&
   nodes.length === 56 &&
-  operations.length === 27
+  operations.length === 38
     ? "complete_localized_cards_display_only"
     : "partial_localized_cards_display_only";
 if (manifest.status !== expectedStatus)
   findings.push("Manifeststatus passt nicht zum lokalisierten Bildbestand");
-const expectedSets = { "originalset-v1": 187, proteus: 46, classic: 15 };
+const expectedSets = { "originalset-v1": 187, proteus: 54, classic: 18 };
 if (
   JSON.stringify(manifest.sourceSetIds) !==
   JSON.stringify(Object.keys(expectedSets))
@@ -91,7 +91,7 @@ for (const [setId, expected] of Object.entries(expectedSets)) {
 for (const card of manifest.cards ?? []) {
   if (
     !["originalset-v1", "proteus", "classic"].includes(card.sourceSetId) ||
-    (!["ice", "asset"].includes(card.type) &&
+    (!["ice", "asset", "operation"].includes(card.type) &&
       card.sourceSetId !== "originalset-v1")
   )
     findings.push(`${card.cardId}: unzulässige Setbindung`);
@@ -106,6 +106,7 @@ for (const card of manifest.cards ?? []) {
     findings.push(`${card.cardId}: falscher Typrahmen ${card.frameId}`);
   if (
     card.type === "operation" &&
+    card.playCost !== "X" &&
     (!Number.isSafeInteger(card.playCost) || card.playCost < 0)
   )
     findings.push(`${card.cardId}: gedruckte Operationskosten fehlen`);

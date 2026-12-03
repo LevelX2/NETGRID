@@ -3,9 +3,7 @@ import { capabilityKey, cardDefinitionId, type CardSpec } from "../..";
 export const cardSpec = {
   schemaVersion: "card-spec-v1",
   identity: {
-    cardDefinitionId: cardDefinitionId(
-      104,
-    ),
+    cardDefinitionId: cardDefinitionId(104),
     title: "Corporate Guard(R) Temps",
     side: "corp",
     cardType: "operation",
@@ -14,6 +12,13 @@ export const cardSpec = {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
       "Pay two times [X] when you play Corporate Guard(R) Temps, to gain an action during each of your next X turns. Forfeit the next [X] you gain.",
+    localizations: {
+      de: {
+        title: "Corporate Guard®-Zeitarbeiter",
+        rulesText:
+          "Zahle beim Ausspielen von Corporate Guard®-Zeitarbeiter zweimal [X], um in jedem deiner nächsten X Züge eine Aktion zu erhalten. Verzichte auf die nächsten [X], die du erhältst.",
+      },
+    },
   },
   rules: {
     schemaVersion: "card-rules-v1",

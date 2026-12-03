@@ -86,8 +86,8 @@ zwischen Deutsch, Englisch und Französisch wählbar. Fehlende Bildfassungen
 oder Regeltextübersetzungen verwenden Englisch. Browser und Spieloberfläche
 skalieren das fertige Bild. Das
 gemeinsame Trash-Symbol ist überarbeitet. Die 131 vollständigen Kartenbilder
-verwenden die bestehenden Aktions-, Credit- und Selbsttrash-Symbole, gemusterte
-braun-goldene Operationsrahmen um ein helles Textfenster und Textumfluss um
+verwenden die bestehenden Aktions-, Credit- und Selbsttrash-Symbole, asymmetrische
+Kupferrahmen für Operations um ein helles Textfenster und Textumfluss um
 Punkte-, Stärke- und Trashanzeigen.
 Argus besitzt die kurze Überlastungs-/Wartungsfassung zusätzlich auf
 Französisch. Die drei Fassungen nennen die Korp-Wahl und die Abschaltung der
@@ -280,9 +280,11 @@ Originalset, Classic und Proteus sind technisch spielbar. Kartenspezifische Auto
 Eigene deutsche Kartenbilder umfassen 33 Originalset-Agenden, 26
 Originalset-Upgrades und alle 106 ICE: Originalset 60, Proteus 35 und Classic
 11. Alle 56 Nodes liegen im gemeinsamen grünen Platinenrahmen vor:
-Originalset 41, Proteus 11 und Classic 4. Zusätzlich liegen die ersten zehn
-Originalset-Operations (Nr. 281–290, Accounts Receivable bis Efficiency
-Experts) im gemeinsamen braun-goldenen Rahmen vor. Alle 231 Karten binden
+Originalset 41, Proteus 11 und Classic 4. Alle 38 Operations sind vollständig:
+Originalset 27, Proteus 8 und Classic 3. Sie verwenden den freigegebenen
+asymmetrischen Kupferrahmen mit größerer linker Metallzunge, offener
+Unterkante und durchgehender beiger Textfläche. Die ersten zehn Bilder sind
+durch den freigegebenen vielfältigeren Motivsatz ersetzt. Alle 259 Karten binden
 vollständige deutsche CardSpec-Texte und eigene
 Illustrationen. Die ICE verwenden die gemeinsamen Sentry-, Wall- und
 Code-Gate-Profile; variable gedruckte Stärke bleibt als X erhalten.
@@ -290,8 +292,11 @@ Den aktuellen Umfang führt die [ICE-Bildübersicht](../ui-designsets/originalse
 Die [Node-Bildübersicht](../ui-designsets/originalset-nodes/README.md) führt
 den vollständigen Bestand und dessen lokale Prüfungsgalerie.
 Die [Operations-Bildübersicht](../ui-designsets/originalset-operations/README.md)
-führt das erste Zehnerpaket mit Originalkosten und vollständigen deutschen
-Texten. Die übrigen 17 Originalset-Operations bleiben offen.
+führt den vollständigen Bestand mit Originalkosten einschließlich X,
+vollständigen deutschen Texten und vergrößerbarer lokaler Galerie.
+Der gemeinsame Rahmen ist auch auf die sieben Wartungsfenster-Operations
+in Deutsch und Englisch übernommen; Systempflege erhält für beide
+vollständigen Modi gemessenen zusätzlichen Textraum.
 
 Bezahlbare Assets und Upgrades können in der Corp-Hauptphase auch nach der
 letzten Aktion gerezzt werden, bis die Corp den Zug tatsächlich beendet.

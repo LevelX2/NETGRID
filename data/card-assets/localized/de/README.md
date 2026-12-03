@@ -5,9 +5,8 @@ Stand: 03.12.2026
 Der Bestand umfasst alle 33 Originalset-Agenden, alle 26 Originalset-Upgrades,
 alle 106 ICE aus Originalset (60), Proteus (35) und Classic (11),
 alle 56 Nodes aus Originalset (41), Proteus (11) und Classic (4) sowie die
-ersten zehn Originalset-Operations (Nr. 281–290): 231 eigene Illustrationen
-und 231 vollständige deutsche Kartenbilder. Von den 27 Originalset-Operations
-bleiben 17 weitere offen.
+38 Operations aus Originalset (27), Proteus (8) und Classic (3): 259 eigene
+Illustrationen und 259 vollständige deutsche Kartenbilder.
 Die Kartenbilder sind reine Anzeigequellen; CardSpecs und Rules Engine führen
 Regelidentität und Mechanik. Die Printing-ID bindet die Bilddatei.
 
@@ -414,7 +413,9 @@ als eigene Hinweise erhalten.
 [Bildmotive und Satzprüfung](../../../../docs/ui-designsets/originalset-nodes/README.md)
 führen den vollständigen Bestand und seine Bildherkunft.
 
-## Operations, erstes Zehnerpaket
+## Operations, vollständiger Bestand
+
+Originalset 27 · Proteus 8 · Classic 3.
 
 | Nr. | Definition | Originaltitel | Deutscher Titel | Kosten |
 | --- | --- | --- | --- | --- |
@@ -428,15 +429,45 @@ führen den vollständigen Bestand und seine Bildherkunft.
 | 288 | 500 | Day Shift | [Tagschicht](rendered/full/onr_v1_288_day-shift.png) | 0 |
 | 289 | 501 | Edgerunner, Inc., Temps | [Edgerunner-Zeitarbeiter](rendered/full/onr_v1_289_edgerunner-inc-temps.png) | 1 |
 | 290 | 502 | Efficiency Experts | [Effizienzexperten](rendered/full/onr_v1_290_efficiency-experts.png) | 0 |
+| 291 | 503 | Falsified-Transactions Expert | [Transaktionsfälscher](rendered/full/onr_v1_291_falsified-transactions-expert.png) | 1 |
+| 292 | 504 | Management Shake-Up | [Führungswechsel](rendered/full/onr_v1_292_management-shake-up.png) | 10 |
+| 293 | 505 | Netwatch Credit Voucher | [Netwatch-Creditgutschein](rendered/full/onr_v1_293_netwatch-credit-voucher.png) | 0 |
+| 294 | 506 | New Blood | [Frisches Blut](rendered/full/onr_v1_294_new-blood.png) | 0 |
+| 295 | 507 | Night Shift | [Nachtschicht](rendered/full/onr_v1_295_night-shift.png) | 0 |
+| 296 | 508 | Off-Site Backups | [Externe Sicherungen](rendered/full/onr_v1_296_off-site-backups.png) | 0 |
+| 297 | 509 | Overtime Incentives | [Überstundenprämien](rendered/full/onr_v1_297_overtime-incentives.png) | 4 |
+| 298 | 510 | Planning Consultants | [Planungsberater](rendered/full/onr_v1_298_planning-consultants.png) | 0 |
+| 299 | 511 | Power Grid Overload | [Stromnetzüberlastung](rendered/full/onr_v1_299_power-grid-overload.png) | X |
+| 300 | 512 | Project Consultants | [Projektberater](rendered/full/onr_v1_300_project-consultants.png) | 12 |
+| 301 | 513 | Punitive Counterstrike | [Vergeltungsschlag](rendered/full/onr_v1_301_punitive-counterstrike.png) | 0 |
+| 302 | 514 | Scorched Earth | [Verbrannte Erde](rendered/full/onr_v1_302_scorched-earth.png) | 3 |
+| 303 | 515 | Silver Lining Recovery Protocol | [Silberstreif-Protokoll](rendered/full/onr_v1_303_silver-lining-recovery-protocol.png) | 0 |
+| 304 | 516 | Systematic Layoffs | [Systematischer Stellenabbau](rendered/full/onr_v1_304_systematic-layoffs.png) | 5 |
+| 305 | 517 | Team Restructuring | [Teamumstrukturierung](rendered/full/onr_v1_305_team-restructuring.png) | 1 |
+| 306 | 518 | Trojan Horse | [Trojanisches Pferd](rendered/full/onr_v1_306_trojan-horse.png) | 2 |
+| 307 | 519 | Urban Renewal | [Stadterneuerung](rendered/full/onr_v1_307_urban-renewal.png) | 6 |
+| P046 | 104 | Corporate Guard(R) Temps | [Corporate Guard®-Zeitarbeiter](rendered/full/onr_proteus_046_corporate-guard-r-temps.png) | 0 |
+| P047 | 105 | Credit Consolidation | [Kreditkonsolidierung](rendered/full/onr_proteus_047_credit-consolidation.png) | 10 |
+| P048 | 106 | Data Sifters | [Datensieber](rendered/full/onr_proteus_048_data-sifters.png) | 4 |
+| P049 | 107 | Emergency Rig | [Notverschaltung](rendered/full/onr_proteus_049_emergency-rig.png) | X |
+| P050 | 108 | Manhunt | [Menschenjagd](rendered/full/onr_proteus_050_manhunt.png) | 4 |
+| P051 | 109 | Rent-to-Own Contract | [Mietkaufvertrag](rendered/full/onr_proteus_051_rent-to-own-contract.png) | 0 |
+| P052 | 110 | Schlaghund Pointers | [Schlaghund-Peiler](rendered/full/onr_proteus_052_schlaghund-pointers.png) | 6 |
+| P053 | 111 | Underworld Mole | [Unterweltspitzel](rendered/full/onr_proteus_053_underworld-mole.png) | 6 |
+| C016 | 20 | Badtimes | [Schlechte Zeiten](rendered/full/onr_classic_016_badtimes.png) | 4 |
+| C017 | 21 | Corporate Shuffle | [Konzernrochade](rendered/full/onr_classic_017_corporate-shuffle.png) | 0 |
+| C018 | 22 | Reclamation Project | [Rückgewinnungsprojekt](rendered/full/onr_classic_018_reclamation-project.png) | 0 |
 
-[Alle zehn Operations ansehen](rendered/review/operations-originalset-01/index.html).
+[Alle 38 Operations ansehen](rendered/review/operations-complete/index.html).
 Die vollständigen deutschen Texte stehen wortgleich in CardSpecs und
-Tooltipkatalog. Der gemeinsame braun-goldene Operationsrahmen setzt sie mit
-35 bis 36 Pixeln. Das Kopfkostenfeld führt die festen Spielkosten und den
-deutschen Text „KOSTEN“. Creditbeträge im Regeltext verwenden schwarze Münzen.
+Tooltipkatalog. Der freigegebene asymmetrische Kupferrahmen setzt sie mit
+30 bis 36 Pixeln. Das Kopfkostenfeld zeigt die ursprünglichen Spielkosten
+einschließlich 0 und X. Creditbeträge verwenden die gemeinsamen schwarzen
+Münzen mit weißen Zahlen. Die ersten zehn Bilder sind durch die freigegebenen
+abwechslungsreichen Motive ersetzt.
 
 [Bildmotive und Satzprüfung](../../../../docs/ui-designsets/originalset-operations/README.md)
-führen das erste Zehnerpaket. Die Bildprüfung durch den Nutzer ist noch offen.
+führen den vollständigen Bestand und seine Bildherkunft.
 
 ## Quellen und Renderprozess
 
@@ -445,7 +476,7 @@ führen das erste Zehnerpaket. Die Bildprüfung durch den Nutzer ist noch offen.
   `localizedTypeLabel` führen den Kartentyp. Gedruckte Werte stammen aus
   dem CardSpec-Katalog; Operationskosten binden das feste `playCost`-Modell
   und müssen mit `numeric.cost` übereinstimmen.
-- `art/`: 231 eigene Illustrationen ohne Rahmen und Beschriftung; die 33
+- `art/`: 259 eigene Illustrationen ohne Rahmen und Beschriftung; die 33
   Agenda-Illustrationen bleiben unverändert.
 - `rendered/full/`: einzige versionierte Laufzeitbilder.
 - `scripts/lib/card-face-layout.mjs`: gemeinsame Messung und vollständiger
@@ -485,11 +516,11 @@ node --import tsx scripts/render-maintenance-window-agendas.mjs
 ```
 
 Die normale Studio-Vollkartenproduktion nutzt denselben Rahmen und dieselbe
-Layoutmessung. Alle 231 lokalisierten Karten und die Wartungsfenster-Kartenbilder
+Layoutmessung. Alle 259 lokalisierten Karten und die Wartungsfenster-Kartenbilder
 haben 756 × 1056 px. Das Kartenformat bleibt 63 × 88 mm.
 SVG-Zwischenstände, Kontaktbögen und Vorschauen sind lokale Review-Derivate.
 
-`node scripts/check-card-asset-retention.mjs` prüft alle 231 Bildbindungen, Typrahmen und den Umfang je Kartentyp und Set.
+`node scripts/check-card-asset-retention.mjs` prüft alle 259 Bildbindungen, Typrahmen und den Umfang je Kartentyp und Set.
 `node --import tsx --test scripts/lib/agenda-card-renderer.test.mjs` prüft die
 33 kanonischen Fassungen, Werte, Namenskollisionen, vollständigen Textsatz
 und das sichtbare Blau der gerenderten Karten.
@@ -510,8 +541,11 @@ ursprüngliche Kosten, Bildhashes, mehrfache Aktionskosten, Selbsttrash und
 vollständigen Satz einschließlich Einzigartigkeitshinweisen im Platinenrahmen.
 
 `node --import tsx --test scripts/lib/localized-operation-card-renderer.test.mjs`
-prüft die ersten zehn Operations, kanonische deutsche Texte, ursprüngliche
-Spielkosten, Bildhashes, vollständigen Satz und das sichtbare Kostenfeld.
+prüft alle 38 Operations, kanonische deutsche Texte in allen drei Sets,
+ursprüngliche Spielkosten einschließlich X, Bildhashes, vollständigen Satz,
+eindeutige SVG-IDs und das sichtbare Kostenfeld. Die gemeinsame Erweiterung
+des Textraums wird zusätzlich an beiden vollständigen Systempflege-Modi
+geprüft; unbekannte gedruckte Kosten scheitern sichtbar.
 
 Es werden keine offiziellen Illustrationen, Logos, Kartenrückseiten oder
 Originalrahmen in diese eigenen Kartenbilder übernommen.

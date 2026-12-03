@@ -7,6 +7,7 @@ import { WIDTH, HEIGHT, xml, flavorTextSvg } from "../../../scripts/lib/card-fra
 import { iceStrengthFieldSvg } from "../../../scripts/lib/ice-strength-field.mjs";
 import { SENTRY_GEOMETRY, sentryCardSvg } from "../../../scripts/lib/sentry-card-renderer.mjs";
 import { nodeFrameBase, nodeFrameOverlay } from "../../../scripts/lib/node-card-frame.mjs";
+import { operationFrameBase, operationFrameOverlay } from "../../../scripts/lib/operation-card-frame.mjs";
 
 export { WIDTH, HEIGHT, xml };
 export const FAMILIES = [
@@ -59,10 +60,10 @@ export function geometry(family, iceKind = "wall", { rulesInset: requestedRulesI
   return {
     art: { x: 40, y: 42, w: 676, h: 528 - rulesInset },
     title: { x: 54, y: 98, width: 514, max: 57, min: 38 },
-    type: { x: operation ? 104 : agenda ? 103 : upgrade ? 116 : node ? 94 : 70, y: operation ? 669 : agenda ? 660 : upgrade ? 659 - rulesInset : 645 - rulesInset, width: operation ? 548 : agenda ? 568 : upgrade ? 524 : node ? 580 : 610, max: upgrade ? 44 : 33, fontFamily: "Arial,sans-serif", letterSpacing: 0 },
+    type: { x: operation ? 104 : agenda ? 103 : upgrade ? 116 : node ? 94 : 70, y: operation ? 669 - rulesInset : agenda ? 660 : upgrade ? 659 - rulesInset : 645 - rulesInset, width: operation ? 548 : agenda ? 568 : upgrade ? 524 : node ? 580 : 610, max: upgrade ? 44 : 33, fontFamily: "Arial,sans-serif", letterSpacing: 0 },
     rules: {
       x: operation ? 104 : agenda ? 103 : upgrade ? 116 : node ? 96 : 72,
-      y: operation ? 717 : agenda ? 708 : upgrade ? 720 - rulesInset : 694 - rulesInset,
+      y: operation ? 717 - rulesInset : agenda ? 708 : upgrade ? 720 - rulesInset : 694 - rulesInset,
       width: operation ? 548 : agenda ? 563 : upgrade ? 524 : node ? 580 : 606,
       bottom: operation ? 957 : 977,
       exclusions: ["agenda", "icebreaker"].includes(family)
@@ -136,14 +137,6 @@ function definitions(id, p, g) {
       <path d="M-8 8L8-8M0 32L32 0M24 40L40 24" stroke="#3976ce" stroke-width="3"/>
       <path d="M0 16H16V32M16 0V16H32" fill="none" stroke="#16458c" stroke-width="1.2" opacity=".65"/>
     </pattern>` : ""}
-    ${operation ? `<pattern id="${id}-operation-copper" width="64" height="64" patternUnits="userSpaceOnUse">
-      <rect width="64" height="64" fill="#98602f"/>
-      <path d="M-8 18H18V4H44V20H72M10 72V46H30V32H58V54H72" fill="none" stroke="#59351f" stroke-width="9" stroke-linejoin="round"/>
-      <path d="M-8 16H16V2H42V18H72M8 72V44H28V30H56V52H72" fill="none" stroke="#d0a466" stroke-width="3" stroke-linejoin="round"/>
-      <circle cx="43" cy="48" r="7" fill="#74451f" stroke="#c99550" stroke-width="3"/>
-      <circle cx="43" cy="48" r="2" fill="#e4c48b"/>
-      <path d="M0 61H20M51 7H64" stroke="#c79654" stroke-width="2"/>
-    </pattern>` : ""}
     <filter id="${id}-grain"><feTurbulence type="fractalNoise" baseFrequency=".42" numOctaves="2" seed="29"/><feColorMatrix type="saturate" values="0"/><feComponentTransfer><feFuncA type="linear" slope=".13"/></feComponentTransfer><feBlend in="SourceGraphic" mode="soft-light"/></filter>
     <clipPath id="${id}-outer"><rect x="32" y="32" width="692" height="992" rx="10"/></clipPath>
     <clipPath id="${id}-artclip"><rect x="${g.art.x}" y="${g.art.y}" width="${g.art.w}" height="${g.art.h}" rx="8"/></clipPath>
@@ -197,6 +190,7 @@ function iceLowerPanel(card, id) {
 
 function frameBase(card, id, p) {
   if (card.family === "node") return nodeFrameBase(id, card.geometry ?? geometry("node"));
+  if (card.family === "operation") return operationFrameBase(id, card.geometry ?? geometry("operation"));
   if (card.family === "upgrade") {
     const frameGeometry = card.geometry ?? geometry(card.family);
     const inset = 570 - (frameGeometry.art.y + frameGeometry.art.h);
@@ -225,11 +219,6 @@ function frameBase(card, id, p) {
       result += rect(40, 567, 676, 439, `url(#${id}-agenda-blue)`);
       result += rect(88, 620, 600, 372, `url(#${id}-paper)`, 'rx="9" stroke="#102f67" stroke-width="5"');
       result += rect(92, 624, 592, 364, "none", 'rx="6" stroke="#9fc3e4" stroke-width="2"');
-    } else if (card.family === "operation") {
-      // The opaque inset keeps the type pattern on the enclosing plate only.
-      result += rect(40, 567, 676, 439, `url(#${id}-operation-copper)`);
-      result += rect(86, 630, 584, 348, `url(#${id}-paper)`, 'rx="10" stroke="#3d2919" stroke-width="7"');
-      result += rect(90, 634, 576, 340, "none", 'rx="7" stroke="#edd5a3" stroke-width="2.5"');
     } else {
       result += rect(40, panelTop, 676, 1006 - panelTop, `url(#${id}-mesh)`);
       const x = card.family === "agenda" ? 88 : 58;
@@ -267,6 +256,7 @@ function upgradeSideAttachments(id, inset) {
 
 function frameOverlay(card, id, p) {
   if (card.family === "node") return nodeFrameOverlay(id, card.geometry ?? geometry("node"));
+  if (card.family === "operation") return operationFrameOverlay(id, card.geometry ?? geometry("operation"));
   let content = "";
   if (card.family === "upgrade") {
     const frameGeometry = card.geometry ?? geometry(card.family);
@@ -285,10 +275,6 @@ function frameOverlay(card, id, p) {
     const seam = frameGeometry.art.y + frameGeometry.art.h + 18;
     content += rect(40, seam - 20, 676, 38, `url(#${id}-metal)`);
     content += path(`M48 ${seam}H280l18 -13h128l19 20h258`, p.accent, 5);
-    if (card.family === "operation") {
-      content += `<path d="M548 606l20 -17h148v45h-23v-18H548Z" fill="url(#${id}-operation-copper)" stroke="#59351f" stroke-width="3"/>`;
-      content += path("M553 604l17 -12h142v37", "#e4bd7a", 2);
-    }
     content += bolts(seam);
     if (card.family === "agenda") {
       content += `<path d="M536 606l20-17h160v42h-26v-15H536Z" fill="url(#${id}-agenda-blue)" stroke="#143d7d" stroke-width="3"/>`;
@@ -353,7 +339,7 @@ function fieldLayer(card, layout, id, p, mode) {
     out += `<g id="${id}-field-points">${badge(654, 946, card.pointsLabel ?? "POINTS", card.points, id)}</g>`;
   if (card.trash !== null && card.trash !== undefined)
     out += `<g id="${id}-field-trash"${card.family === "upgrade" ? ` filter="url(#${id}-silver-bin)"` : ""}>${trashBadge(668, 963, card.trash)}</g>`;
-  out += `<text x="378" y="1020" text-anchor="middle" fill="${card.family === "upgrade" ? "#d7e0e6" : "#b7c7b8"}" font-family="Arial" font-size="14" font-weight="700">${card.footer !== undefined ? xml(card.footer) : mode === "blueprint" ? "MAINTENANCE WINDOW / FRAME BLUEPRINT" : `MAINTENANCE WINDOW / PLAYTEST ${xml(card.draft)} / ${xml(card.id)}`}</text>`;
+  out += `<text x="378" y="${card.family === "operation" ? 1014 : 1020}" text-anchor="middle" fill="${card.family === "operation" ? "#765e3e" : card.family === "upgrade" ? "#d7e0e6" : "#b7c7b8"}" font-family="Arial" font-size="14" font-weight="700">${card.footer !== undefined ? xml(card.footer) : mode === "blueprint" ? "MAINTENANCE WINDOW / FRAME BLUEPRINT" : `MAINTENANCE WINDOW / PLAYTEST ${xml(card.draft)} / ${xml(card.id)}`}</text>`;
   return out;
 }
 
