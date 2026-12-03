@@ -395,6 +395,65 @@ function approveCard(store: StudioStore, index: number, note = "") {
     )!;
 }
 
+test("Einzelfreigaben binden ihre Kartenfassung und werden nicht durch andere Workeraktivität entwertet", (t) => {
+  const { store } = fixture(t);
+  newSet(store, ["Erste Karte", "Zweite Karte", "Dritte Karte"]);
+  drain(store);
+  approveCard(store, 0);
+  const active = claim(store);
+  const before = store.snapshot();
+  const card = before.basicDesignCards[1]!;
+  const payload = {
+    setId: card.setId,
+    targetId: card.targetId,
+    versionHash: card.current!.hash,
+    note: "Unverändert umsetzen.",
+  };
+  store.updateWorker(
+    active.task.id,
+    active.task.attemptToken!,
+    "activity",
+    "Unabhängige Workeraktivität",
+  );
+  assert.ok(store.snapshot().revision > before.revision);
+  store.command({
+    command: "approve_basic_design_card",
+    payload,
+    idempotencyKey: randomUUID(),
+    expectedRevision: before.revision,
+  });
+  assert.equal(
+    store.snapshot().basicDesignCards[1]!.approval!.note,
+    payload.note,
+  );
+  const third = store.snapshot().basicDesignCards[2]!;
+  assert.throws(
+    () =>
+      store.command({
+        command: "approve_basic_design_card",
+        payload: {
+          setId: third.setId,
+          targetId: third.targetId,
+          versionHash: hash("Andere Kartenfassung"),
+        },
+        idempotencyKey: randomUUID(),
+        expectedRevision: before.revision,
+      }),
+    { code: "BASIC_DESIGN_STALE_APPROVAL" },
+  );
+  assert.equal(store.snapshot().basicDesignCards[2]!.approval, null);
+  assert.throws(
+    () =>
+      store.command({
+        command: "pause",
+        payload: {},
+        idempotencyKey: randomUUID(),
+        expectedRevision: before.revision,
+      }),
+    { code: "REVISION_CONFLICT" },
+  );
+});
+
 test("Parallele neue Karten erhalten unterschiedliche gebundene Definition-IDs und erhalten gegenseitig ihre Setplätze", (t) => {
   const { store } = fixture(t, false, true);
   const project = existingProject(store, 1, 1);

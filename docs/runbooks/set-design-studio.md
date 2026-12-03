@@ -819,6 +819,11 @@ Anschluss nicht. Die Behebung gehört in den vorhandenen Fachowner; ein
 stiller Pass oder ein zusätzlicher Chooser sind kein Ersatz. Das verlangt
 keine umfassende neue Strategie und keine zusätzliche menschliche Freigabe.
 
+Ausführende Codearbeit erhält einschließlich der Prüfungen 90 Minuten.
+Das frühere 45-Minuten-Fenster unterbrach die belegte Mechanik-/KI-Arbeit an
+Maultier. Bild und Layout behalten jeweils 20 Minuten; Fachreviews ihre
+eigenständigen Fenster.
+
 Produktionsjobs liegen unter `data/local/set-design-studio/production/`.
 Vor der ersten Codevergabe bindet der Controller eine eindeutige Definition-ID
 aus dem kanonischen CardSpec-Register und den anderen Produktionsreservierungen.
