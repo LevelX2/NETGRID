@@ -122,12 +122,16 @@ export function normalCardImplementations(
       printed.cardDefinitionId === ref.cardDefinitionId,
       "CardSpec und generierte Definition-ID stimmen nicht überein.",
     );
-    const collector = printed.printings[0]?.collectorNumber;
+    const studioBindings = printed.studioReferences
+      .filter((reference) => reference.startsWith("studio:"))
+      .map((reference) =>
+        /^studio:(card:[a-z0-9][a-z0-9-]{0,154}):[0-9a-f]{64}$/.exec(reference),
+      );
     valid(
-      collector && /^mw-[cr]\d{2}$/.test(collector.toLowerCase()),
-      `${ref.sourcePath}: eindeutige normale Slotbindung fehlt.`,
+      studioBindings.length === 1 && studioBindings[0],
+      `${ref.sourcePath}: eindeutige Studioquellenbindung fehlt.`,
     );
-    const cardId = `card:${collector.toLowerCase()}`;
+    const cardId = studioBindings[0]![1]!;
     valid(
       !slots.has(cardId),
       `Mehrere normale Implementierungen für ${cardId}.`,

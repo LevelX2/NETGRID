@@ -92,7 +92,7 @@ function manifest(
       layout = object(record.layout);
     valid(
       typeof record.id === "string" &&
-        /^mw-[cr]\d{2}-(de|en)$/.test(record.id) &&
+        /^[a-z0-9][a-z0-9-]{0,154}-(de|en)$/.test(record.id) &&
         !ids.has(record.id),
       "Kartenprobe benötigt eine eindeutige Slot-/Sprachbindung.",
     );

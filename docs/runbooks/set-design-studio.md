@@ -146,6 +146,11 @@ neuen Setplatz. Fehlende Angaben oder abweichende IDs, Seiten und Kartentypen
 scheitern vor der Übernahme; bestehende und stillgelegte Plätze bleiben an
 ihre bisherigen Verträge gebunden.
 
+Zusatzkarten behalten ihre stabile Studio-ID auch in Codezuordnung und
+Kartenproben. Die registrierte CardSpec bindet sie über ihre eindeutige
+`studio:<artifactId>:<artifactHash>`-Quelle. Ihre Sammlernummer ist eine
+Druckangabe und ersetzt diese Bindung nicht.
+
 Die Karte zeigt Kartentext, Regel-/Namensprüfung, Bildauftrag und Vorbereitung
 der Regelumsetzung getrennt mit ihrem tatsächlichen Fortschritt. Der Bildauftrag
 berücksichtigt die Wiederverwendung passender Illustrationen. Bildgenerierung,
