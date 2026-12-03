@@ -142,6 +142,7 @@
     navigate,
     canWrite,
     command,
+    request,
     showError: setError,
   });
 

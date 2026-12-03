@@ -632,6 +632,91 @@ test(
     await dialog
       .getByRole("button", { name: "Schließen", exact: true })
       .click();
+    const dispatch = (
+      command: "start_basic_design" | "approve_basic_design_card",
+      payload: Record<string, unknown>,
+    ) =>
+      store.command({
+        command,
+        payload,
+        idempotencyKey: randomUUID(),
+        expectedRevision: store.snapshot().revision,
+      });
+    dispatch("start_basic_design", {
+      newSet: {
+        title: "Wiederaufnahme im Firefox",
+        brief:
+          "Isolierte Bedienungsfixture für zwei unabhängige Karten. Vergleiche Preparation Plan und Existing Contact.",
+        seeds: ["Ein Upgrade", "Eine Ressource"],
+      },
+    });
+    drain();
+    const retryCards = store
+      .snapshot()
+      .basicDesignCards.filter(
+        (card) => card.setId === store.basicDesign()!.set.id,
+      );
+    const approve = (index: number) =>
+      dispatch("approve_basic_design_card", {
+        setId: retryCards[index]!.setId,
+        targetId: retryCards[index]!.targetId,
+        versionHash: retryCards[index]!.current!.hash,
+      });
+    approve(0);
+    const interruptedOrder = store.basicDesign()!;
+    const interrupted = store.claim({ fixture: "browser-resume" })!;
+    assert.ok(interrupted);
+    store.fail(
+      interrupted.task.id,
+      interrupted.task.attemptToken!,
+      new Error("Unterbrochene Fixturearbeit"),
+    );
+    store.advanceProject();
+    approve(1);
+    const active = store.claim({ fixture: "other-browser-order" })!;
+    assert.ok(active);
+    const activeRunId = store.snapshot().run!.id;
+    controller.onChange();
+    await page.goto(`http://127.0.0.1:${port}/#production`);
+    const olderCard = page.locator(
+      `.basic-sketch-grid > [data-target-id="${retryCards[0]!.targetId}"]`,
+    );
+    await expect(olderCard).toHaveCount(1);
+    await olderCard.locator(":scope > summary").click();
+    const resume = olderCard.getByRole("button", {
+      name: "Umsetzung fortsetzen",
+      exact: true,
+    });
+    await expect(resume).toBeEnabled();
+    await resume.click();
+    await expect
+      .poll(
+        () =>
+          store
+            .snapshot()
+            .basicDesignOrders.find(
+              (order) => order.id === interruptedOrder.id,
+            )!.resumeRequested,
+      )
+      .toBe(true);
+    assert.equal(
+      store
+        .runDetail(interruptedOrder.runId)
+        .tasks.find((task) => task.id === interrupted.task.id)!.status,
+      "queued",
+    );
+    assert.equal(store.snapshot().run!.id, activeRunId);
+    assert.equal(
+      store.snapshot().tasks.find((task) => task.id === active.task.id)!
+        .attemptToken,
+      active.task.attemptToken,
+    );
+    await expect(
+      olderCard.getByRole("button", {
+        name: "Wiederaufnahme vorgemerkt",
+        exact: true,
+      }),
+    ).toBeDisabled();
     assert.deepEqual(errors, []);
   },
 );

@@ -612,6 +612,17 @@ unterbrochene Versuche werden sichtbar als veraltet geführt. Sie müssen vor
 dem Fortsetzen ausdrücklich erneut eingeplant werden. Eine gespeicherte
 Sitzung wird nur bei weiterhin passenden Eingaben wiederverwendet.
 
+**Umsetzung fortsetzen** bindet Wiederholungen mit `taskId` und `sessionId`
+an genau den ausgewählten Kartenauftrag, auch wenn gerade ein anderer
+Arbeitsblock aktiv ist. Nach dem ausdrücklichen Wiederholen veralteter oder
+fehlgeschlagener Aufgaben merkt `start` mit `sessionId` die Wiederaufnahme
+bei laufender anderer Arbeit dauerhaft vor. Die aktuelle Arbeit läuft bis
+zum Checkpoint weiter; danach werden die vorgemerkten Aufträge mit ihren
+vorhandenen Produktionscheckouts, Kartenfreigaben und bereits angenommenen
+Fachprüfungen nacheinander fortgesetzt. Eine Pause oder ein Fehler der
+laufenden Arbeit wird weiterhin nicht übergangen. Ohne ausdrückliche
+Wiederaufnahme bleiben nach einem Neustart angehaltene Aufträge pausiert.
+
 Bei einem kontrollierten Versionswechsel zuerst den Lauf pausieren und aktive
 Aufträge abschließen lassen. Nur den eigenen, anhand `process.json` und
 tatsächlicher Kommandozeile bestätigten Studioprozess beenden. Anschließend
