@@ -33,6 +33,14 @@ abgelegter Karten, ICE-Karten und leerer Root-/ICE-Platzhalter. Das gilt für
 beide Spielerseiten im aktiven Spiel und im Replay. Die übrigen Serverbereiche
 verwenden für Root und ICE weiterhin „Spielfeld/Remotes“.
 
+Die Kartengröße „Rig“ steuert installierte Runnerkarten einschließlich ihrer
+gehosteten Karten in beiden Spielersichten und im Replay. „Stack/Heap“
+verändert diese Karten nicht; die Größenregler bleiben voneinander unabhängig.
+
+„Tooltip-Karte“ gilt für Karten am Spielbrett, in der Chronik und in den
+Deckansichten. Bild-Tooltips skalieren bis 170 Prozent; die verfügbare
+Bildschirmbreite begrenzt ihre Größe, ohne eine zusätzliche feste Pixelgrenze.
+
 „Kopfzeile fixieren“ steuert die Kopfzeile. Ein sichtbarer Spielstandsstreifen
 bleibt beim Scrollen direkt darunter oder übernimmt den oberen Rand, sobald
 die unfixierte Kopfzeile wegscrollt. Das gilt für das aktive Spiel und Replays.

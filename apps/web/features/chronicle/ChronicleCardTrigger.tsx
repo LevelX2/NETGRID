@@ -220,7 +220,7 @@ export function ChronicleCardTrigger({
         Math.min(rect.left + 6, window.innerWidth - tooltipMaxWidth - margin),
       );
       const tooltipSizeStyle = showImageTooltip
-        ? { width: `${tooltipMaxWidth}px` }
+        ? { width: `${tooltipMaxWidth}px`, maxWidth: `${tooltipMaxWidth}px` }
         : { width: "max-content", maxWidth: `${tooltipMaxWidth}px` };
       setTooltipPositionStyle(
         nextPlacement === "below"

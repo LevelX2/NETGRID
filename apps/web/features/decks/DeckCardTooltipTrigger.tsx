@@ -241,7 +241,7 @@ export function DeckCardTooltipTrigger({
         ),
       );
       const tooltipSizeStyle = showImageTooltip
-        ? { width: `${tooltipMaxWidth}px` }
+        ? { width: `${tooltipMaxWidth}px`, maxWidth: `${tooltipMaxWidth}px` }
         : { width: "max-content", maxWidth: `${tooltipMaxWidth}px` };
       setTooltipPositionStyle(
         nextTooltipPlacement === "below"
