@@ -7,6 +7,10 @@ alle 106 ICE aus Originalset (60), Proteus (35) und Classic (11),
 alle 56 Nodes aus Originalset (41), Proteus (11) und Classic (4) sowie die
 38 Operations aus Originalset (27), Proteus (8) und Classic (3): 259 eigene
 Illustrationen und 259 vollständige deutsche Kartenbilder.
+Der vollständige Corporation-Pool dieser drei Sets umfasst 291 Karten.
+Noch offen sind 32 deutsche Vollkarten mit eigenen Bildern: Proteus
+10 Agenden und 13 Upgrades, Classic 4 Agenden und 5 Upgrades. Das Originalset
+ist vollständig; ICE, Nodes und Operations sind in allen drei Sets fertig.
 Die Kartenbilder sind reine Anzeigequellen; CardSpecs und Rules Engine führen
 Regelidentität und Mechanik. Die Printing-ID bindet die Bilddatei.
 

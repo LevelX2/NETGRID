@@ -298,6 +298,13 @@ Der gemeinsame Rahmen ist auch auf die sieben Wartungsfenster-Operations
 in Deutsch und Englisch übernommen; Systempflege erhält für beide
 vollständigen Modi gemessenen zusätzlichen Textraum.
 
+Von den insgesamt 291 Corporation-Karten aus Originalset, Proteus und
+Classic fehlen noch 32 eigene deutsche Vollkarten: Proteus 10 Agenden und
+13 Upgrades, Classic 4 Agenden und 5 Upgrades. Das Originalset ist mit
+187 Karten vollständig. Der abgeschlossene Manifestumfang von 259 Karten
+bezieht sich auf die bisher gebundenen Kartentypen je Set; die noch offenen
+Agenden und Upgrades der beiden Erweiterungen sind darin nicht enthalten.
+
 Bezahlbare Assets und Upgrades können in der Corp-Hauptphase auch nach der
 letzten Aktion gerezzt werden, bis die Corp den Zug tatsächlich beendet.
 Der Null-Klick-Zweig verwendet dieselbe Root-Rez-Kostenquote. Bel-Recycling
