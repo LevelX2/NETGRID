@@ -791,6 +791,21 @@ arbeitet unabhängig von deren interner Prozessbereitstellung. Nur sein
 gebundener Server erhält die ausdrücklich beauftragten Ausführungsrechte;
 globale Nutzerkonfigurationen bleiben unverändert.
 
+Nach einem Desktopupdate kann ein laufendes Studio noch einen inzwischen
+entfernten App-Pfad geerbt haben. Bei `PRODUCTION_CODEX_RUNTIME_MISSING` den
+aktuellen registrierten Pfad auf Existenz und ausführbare Version prüfen,
+das Studio aus dem aktuellen App-Kontext neu starten und nur die betroffene
+Produktionsstufe mit ihrer `sessionId` wiederholen. Angenommene Stufen,
+Produktionscheckout und Kartenfreigabe bleiben erhalten.
+
+Vorhandene Illustrationen und ursprüngliche Prompts werden beim Übernehmen
+bytegenau gegen Quelle und Laufzeit geprüft. `*.txt` verwendet gemäß
+`.gitattributes` LF. Bei einer reinen Zeilenendenabweichung den unveränderten
+Prompttext zuerst gegen den kanonischen Git-Blob prüfen und die betroffene
+Quelldatei sowie ihre Produktionskopie auf dessen LF-Bytes bringen. Die
+Kollisionsprüfung bleibt bestehen; tatsächliche Text- oder Bildänderungen
+brauchen eigene Dateinamen.
+
 Die Vorbereitung ergänzt auch die paketlokalen externen Abhängigkeiten und
 Werkzeuge der ausgecheckten Apps und Pakete aus dem installierten Quellprojekt.
 Lokale Workspace-Pakete verweisen dabei auf den Produktionscheckout. Die
