@@ -413,8 +413,7 @@
     $("#new-run-button").disabled = !canWrite() || projectOwnsWorkspace();
     $("#new-run-button").hidden =
       currentView === "design" || !!snapshot?.basicDesignOrders.length;
-    $("#new-basic-design-button").disabled =
-      !canWrite() || (snapshot && activeTasks().length > 0);
+    $("#new-basic-design-button").disabled = !canWrite();
     $("#new-run-button").title = projectOwnsWorkspace()
       ? "Der aktive Setauftrag plant seine Arbeitsrunden selbst."
       : "Neue begrenzte Arbeitsrunde anlegen";
