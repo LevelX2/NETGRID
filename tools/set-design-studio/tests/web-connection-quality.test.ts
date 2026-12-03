@@ -849,3 +849,154 @@ for (const mode of ["network", "session", "csrf"] as const) {
     },
   );
 }
+
+test(
+  "Firefox hält Kartenköpfe oben und zeigt lange interne Kennungen nur in den Details",
+  { timeout: 45000 },
+  async (t) => {
+    const f = await fixture(t);
+    const ids = [
+      "mw-c31",
+      `${randomUUID()}-idea-${randomUUID()}`,
+      `${randomUUID()}-idea-${randomUUID()}`,
+    ];
+    const titles = [
+      "Schichtplaner",
+      "Der nächste Großauftrag",
+      "Eine zusätzliche Karte mit deutlich längerem Titel für mehrere Zeilen",
+    ];
+    const types = ["asset", "agenda", "program"];
+    await f.page.route("**/api/state", async (route) => {
+      const response = await route.fetch();
+      const snapshot = await response.json();
+      const slots = ids.map((id, index) => ({
+        id,
+        side: index === 2 ? "runner" : "corp",
+        cardType: types[index],
+        state: "active",
+        rarity: "common",
+        function: "Isolierte Kartenübersicht, keine echte Designarbeit.",
+        complexityTarget: "simple",
+        deckIdeas: [],
+      }));
+      const revisions = slots.map((slot, index) => ({
+        id: `gallery-revision-${index}`,
+        artifactId: `card:${slot.id}`,
+        hash: hash(slot.id),
+        author: {
+          roleId: "designer-systems",
+          taskId: "fixture-only",
+          sessionId: randomUUID(),
+          inputHash: hash("input"),
+        },
+        content: {
+          kind: "card",
+          slotId: slot.id,
+          side: slot.side,
+          cardType: slot.cardType,
+          characteristics: {
+            installCost: null,
+            rezCost: null,
+            playCost: null,
+            trashCost: null,
+            memoryCost: null,
+            advancementRequirement: null,
+            agendaPoints: null,
+            strength: null,
+            subtypes: [],
+            unique: false,
+          },
+          texts: {
+            de: {
+              title: titles[index],
+              subtitle: null,
+              rulesText: "Testtext.",
+            },
+            en: {
+              title: "Fixture card",
+              subtitle: null,
+              rulesText: "Fixture.",
+            },
+          },
+          designNotes: "Nur eine Browserfixture.",
+        },
+      }));
+      snapshot.setProject = {
+        project: {
+          schemaVersion: 1,
+          id: "gallery-ui",
+          version: 1,
+          setRevision: 1,
+          title: { de: "Kartenübersicht", en: "Card gallery" },
+          goal: "Kartenköpfe prüfen",
+          phase: "cards",
+          artifactHeads: Object.fromEntries(
+            revisions.map((revision) => [revision.artifactId, revision.id]),
+          ),
+          lastCheckpointId: null,
+        },
+        status: "paused",
+        reason: null,
+        runId: snapshot.run.id,
+        action: "work",
+        artifacts: [
+          ...revisions,
+          {
+            id: "skeleton-fixture",
+            artifactId: "set-skeleton",
+            content: { kind: "set_skeleton", slots },
+          },
+        ],
+        counts: { slots: 3, cards: 3, open: 0 },
+        issues: [],
+      };
+      await route.fulfill({ response, json: snapshot });
+    });
+    await f.page.setViewportSize({ width: 1280, height: 900 });
+    await f.page.goto(f.url + "/#cards");
+    await f.page
+      .getByRole("button", { name: "3/3 übernommen", exact: true })
+      .click();
+    const tiles = f.page.locator(".card-tile");
+    await expect(tiles).toHaveCount(3);
+    await expect(tiles.nth(0).locator(".card-id")).toHaveText("mw-c31");
+    await expect(tiles.nth(1).locator(".card-id")).toHaveText("Agenda");
+    await expect(tiles.nth(2).locator(".card-id")).toHaveText("Programm");
+    for (const width of [1280, 390]) {
+      await f.page.setViewportSize({ width, height: 900 });
+      const geometry = await tiles.evaluateAll((nodes) =>
+        nodes.map((tile) => {
+          const banner = tile.querySelector(".card-tile-banner")!;
+          const side = banner
+            .querySelector(".card-side")!
+            .getBoundingClientRect();
+          const box = tile.getBoundingClientRect();
+          const head = banner.getBoundingClientRect();
+          return {
+            top: head.top - box.top,
+            left: head.left - box.left,
+            height: head.height,
+            width: head.width,
+            tileWidth: box.width,
+            sideVisible: side.left >= head.left && side.right <= head.right,
+          };
+        }),
+      );
+      for (const head of geometry) {
+        assert.equal(
+          head.top,
+          1,
+          `Kopf sitzt bei ${width}px direkt am oberen Rand`,
+        );
+        assert.equal(head.left, 1);
+        assert.equal(head.width, head.tileWidth - 2);
+        assert.equal(head.height, 68);
+        assert.equal(head.sideVisible, true);
+      }
+    }
+    await tiles.nth(1).click();
+    const dialog = f.page.getByRole("dialog");
+    await expect(dialog.getByText(ids[1]!, { exact: true })).toBeVisible();
+    assert.deepEqual(f.pageErrors, []);
+  },
+);

@@ -1,6 +1,6 @@
 # Lokales NETGRID-Designstudio
 
-Stand: 2026-12-02
+Stand: 2026-12-03
 
 ## Start und Isolation
 
@@ -150,6 +150,12 @@ Zusatzkarten behalten ihre stabile Studio-ID auch in Codezuordnung und
 Kartenproben. Die registrierte CardSpec bindet sie über ihre eindeutige
 `studio:<artifactId>:<artifactHash>`-Quelle. Ihre Sammlernummer ist eine
 Druckangabe und ersetzt diese Bindung nicht.
+
+Die Kartenübersicht zeigt kurze Setkennungen im Kartenkopf. Bei Kennungen
+mit mehr als 24 Zeichen steht dort der Kartentyp; die vollständige Kennung
+bleibt als Tooltip und im Kartendialog unter **Kartenkennung** verfügbar.
+Das gilt für Vorschläge und übernommene Entwürfe. Der gemeinsame Kartenkopf
+sitzt unabhängig von der Texthöhe direkt am oberen Rand, auch in Firefox.
 
 Die Karte zeigt Kartentext, Regel-/Namensprüfung, Bildauftrag und Vorbereitung
 der Regelumsetzung getrennt mit ihrem tatsächlichen Fortschritt. Der Bildauftrag
