@@ -68,6 +68,7 @@ import {
 } from "./reference-cards.ts";
 import {
   SetProjectRepository,
+  validateSetArtifactContent,
   type ArtifactRevision,
   type DesignActor,
   type SetArtifactContent,
@@ -1090,12 +1091,17 @@ export class StudioStore {
         task.status === "accepted",
     )!;
     const project = this.projects.getProject(session.set.id);
-    this.projects.applyDesignDecisions(project.id, project.setRevision, [
-      {
+    this.projects.applyDesignDecisions(
+      project.id,
+      project.setRevision,
+      [
+        ...(production.skeletonRevision ? [production.skeletonRevision] : []),
+        production.artifact,
+      ].map((revision) => ({
         kind: "design_revision_commit",
-        revisionId: production.artifact.id,
-        revisionHash: production.artifact.hash,
-        authorInputHash: production.artifact.author.inputHash,
+        revisionId: revision.id,
+        revisionHash: revision.hash,
+        authorInputHash: revision.author.inputHash,
         reviewer: {
           taskId: reviewer.id,
           inputHash: reviewer.inputHash,
@@ -1105,8 +1111,8 @@ export class StudioStore {
         decision: "commit",
         reason:
           "Menschlich freigegebene Karte samt Hinweis nach konkreter Regelprüfung zur automatischen Umsetzung übernommen.",
-      },
-    ]);
+      })),
+    );
     let dependencies = state.tasks
       .filter((task) => task.runId === session.runId)
       .map((task) => task.id);
@@ -2186,22 +2192,82 @@ export class StudioStore {
         if (this.production && session.purpose === "card_elaboration") {
           const project = this.projects.getProject(session.set.id);
           const content = session.elaborations.at(-1)!.cards[0]!;
-          const artifact = this.projects.proposeArtifact(project.id, {
-            expectedSetRevision: project.setRevision,
-            predecessorRevisionId:
-              project.artifactHeads[
-                `card:${content.kind === "card" ? content.slotId : ""}`
-              ] ?? null,
-            author: {
-              taskId: task.id,
-              inputHash: task.inputHash,
-              roleId: task.roleId,
-              sessionId: task.sessionId,
+          const author = {
+            taskId: task.id,
+            inputHash: task.inputHash,
+            roleId: task.roleId,
+            sessionId: task.sessionId,
+          };
+          const newTargets = input.basicDesign.newSlotTargets ?? [];
+          ensure(
+            (body.newSlots === undefined && newTargets.length === 0) ||
+              (Array.isArray(body.newSlots) &&
+                body.newSlots.length === newTargets.length),
+            "BASIC_DESIGN_OUTPUT_INVALID",
+            "Für jeden gebundenen neuen Kartenplatz werden vollständige Slotangaben benötigt; andere Plätze bleiben unverändert.",
+            422,
+          );
+          let skeletonRevision: ArtifactRevision | undefined;
+          if (newTargets.length) {
+            const additions = validateSetArtifactContent({
+              kind: "set_skeleton",
+              slots: body.newSlots,
+            });
+            ensure(
+              additions.kind === "set_skeleton",
+              "BASIC_DESIGN_OUTPUT_INVALID",
+              "Neue Kartenplätze fehlen.",
+            );
+            ensure(
+              additions.slots.every(
+                (slot) =>
+                  newTargets.includes(`card:${slot.id}`) &&
+                  slot.state === "active" &&
+                  session.latestDraft!.cards.some(
+                    (sketch) =>
+                      sketch.targetId === `card:${slot.id}` &&
+                      sketch.side === slot.side &&
+                      sketch.cardType === slot.cardType,
+                  ),
+              ),
+              "BASIC_DESIGN_OUTPUT_INVALID",
+              "Neue Kartenplätze müssen exakt die freigegebenen IDs, Seiten und Kartentypen verwenden.",
+              422,
+            );
+            const skeleton = this.projects.getArtifactRevision(
+              project.artifactHeads["set-skeleton"]!,
+            ).content;
+            ensure(
+              skeleton.kind === "set_skeleton",
+              "BASIC_DESIGN_OUTPUT_INVALID",
+              "Bestehendes Setgerüst fehlt.",
+            );
+            skeletonRevision = this.projects.proposeArtifact(project.id, {
+              expectedSetRevision: project.setRevision,
+              predecessorRevisionId: project.artifactHeads["set-skeleton"],
+              author,
+              content: {
+                kind: "set_skeleton",
+                slots: [...skeleton.slots, ...additions.slots],
+              },
+            });
+          }
+          const artifact = this.projects.proposeArtifact(
+            project.id,
+            {
+              expectedSetRevision: project.setRevision,
+              predecessorRevisionId:
+                project.artifactHeads[
+                  `card:${content.kind === "card" ? content.slotId : ""}`
+                ] ?? null,
+              author,
+              content,
             },
-            content,
-          });
+            skeletonRevision?.id,
+          );
           session.production = {
             artifact: structuredClone(artifact),
+            ...(skeletonRevision ? { skeletonRevision } : {}),
             workspace: path.join(
               this.production.workspaceRoot,
               session.id,
@@ -8168,7 +8234,37 @@ export class StudioStore {
           409,
         );
         const previous = iteration.inputDraft;
+        let newSlotTargets: string[] | undefined;
+        if (
+          this.production &&
+          basic.purpose === "card_elaboration" &&
+          basic.set.kind === "existing"
+        ) {
+          const project = this.projects.getProject(basic.set.id);
+          const skeleton = this.projects.getArtifactRevision(
+            project.artifactHeads["set-skeleton"]!,
+          ).content;
+          ensure(
+            skeleton.kind === "set_skeleton",
+            "BASIC_DESIGN_INPUT_MISSING",
+            "Bestehendes Setgerüst fehlt.",
+            409,
+          );
+          newSlotTargets = task.basicDesign.targetIds.filter(
+            (targetId) =>
+              !skeleton.slots.some((slot) => `card:${slot.id}` === targetId),
+          );
+        }
         input.basicDesign = {
+          ...(newSlotTargets ? { newSlotTargets } : {}),
+          ...(basic.production?.skeletonRevision &&
+          task.basicDesign.kind === "specialist"
+            ? {
+                newSlotProposal: structuredClone(
+                  basic.production.skeletonRevision,
+                ),
+              }
+            : {}),
           sessionId: basic.id,
           iteration: basic.iteration,
           stage: task.basicDesign.kind,

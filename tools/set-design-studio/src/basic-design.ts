@@ -7,6 +7,7 @@ import {
 } from "./production-contract.ts";
 import {
   validateSetArtifactContent,
+  type ArtifactRevision,
   type SetArtifactContent,
   type SetDesignCardType,
 } from "./set-project.ts";
@@ -259,6 +260,9 @@ export type BasicAgentContext = {
   directives: string;
   previousDraft: BasicDraft | null;
   approvedDraft: BasicDraft | null;
+  /** Exact approved targets that still need a new slot in the existing set. */
+  newSlotTargets?: string[];
+  newSlotProposal?: ArtifactRevision;
   approval?: BasicApproval | null;
   production?: CardProduction & {
     stage: ProductionStage;
@@ -319,11 +323,11 @@ export function basicProtocol(task: BasicTask): string {
   if (task.kind === "elaboration")
     return (
       approvalDirection +
-      "Menschlich freigegebener Basisentwurf liegt in basicDesign.approvedDraft. Arbeite ausschließlich seine gebundenen Ziele aus: exakte Werte, vollständige gleichbedeutende DE/EN-Karten mit sprachneutralem Header. rulesText ist der knappe druckbare Kartentext, keine Wiederholung sämtlicher Erläuterungen des Grundentwurfs. Formuliere kartenspezifische Regeln präzise und kurz; normale Regeln, Rechenbeispiele und ausführliche Randfälle gehören in designNotes. Etwa 600 Zeichen je Sprache sind ein Richtwert für die vorhandenen lesbaren Kartenrahmen, keine Erlaubnis zum Weglassen einer Wirkung. Attraktivität und Wirkung nicht still abschwächen oder mechanisch umgestalten. Liefere proposal.body als JSON {kind:'basic_design_elaboration',approvedDraftHash,outcome:'complete'|'requires_basic_design',reason,cards:[vollständige SetArtifactContent-Karten mit kind:'card',slotId,side,cardType,characteristics,texts:{de,en},designNotes]}. Bei nötiger mechanischer Änderung: requires_basic_design, konkreter Grund, cards:[]; dies kehrt ohne Übernahme in das Basisdesign zurück. Keine Datei-, Engine-, Bild- oder Pooländerung. reviewDecisions:[], localizations:null."
+      "Menschlich freigegebener Basisentwurf liegt in basicDesign.approvedDraft. Arbeite ausschließlich seine gebundenen Ziele aus: exakte Werte, vollständige gleichbedeutende DE/EN-Karten mit sprachneutralem Header. rulesText ist der knappe druckbare Kartentext, keine Wiederholung sämtlicher Erläuterungen des Grundentwurfs. Formuliere kartenspezifische Regeln präzise und kurz; normale Regeln, Rechenbeispiele und ausführliche Randfälle gehören in designNotes. Etwa 600 Zeichen je Sprache sind ein Richtwert für die vorhandenen lesbaren Kartenrahmen, keine Erlaubnis zum Weglassen einer Wirkung. Attraktivität und Wirkung nicht still abschwächen oder mechanisch umgestalten. Liefere proposal.body als JSON {kind:'basic_design_elaboration',approvedDraftHash,outcome:'complete'|'requires_basic_design',reason,cards:[vollständige SetArtifactContent-Karten mit kind:'card',slotId,side,cardType,characteristics,texts:{de,en},designNotes]}. Für genau die IDs in basicDesign.newSlotTargets liefere zusätzlich newSlots:[{id:Ziel-ID ohne 'card:',state:'active',side,cardType,rarity:'common'|'uncommon'|'rare',function,complexityTarget,deckIdeas:[Strings]}]. Rarität und Funktion aus dem freigegebenen Entwurf und seinen gebundenen Vorgaben übernehmen; keine weiteren Slots ergänzen oder vorhandene ändern. Bei nötiger mechanischer Änderung: requires_basic_design, konkreter Grund, cards:[]; dies kehrt ohne Übernahme in das Basisdesign zurück. Keine Datei-, Engine-, Bild- oder Pooländerung. reviewDecisions:[], localizations:null."
     );
   return (
     approvalDirection +
-    "Prüfe ausschließlich die ausgearbeiteten Karten in basicDesign.elaborations gegen den menschlich freigegebenen Basisentwurf und deinen konkreten Fachauftrag. Keine mechanische Abschwächung oder Umgestaltung. Liefere proposal.body als JSON {kind:'basic_design_specialist',approvedDraftHash,outcome:'complete'|'requires_basic_design',reason}. Mechanische Abweichungen benötigen requires_basic_design mit konkretem Grund; reine Text-/Namensbefunde stehen im Bericht und gelten nicht als neue Regelautorität. Keine Behauptung ausgeführter Partien, Engine- oder Kartenpoolfreigabe. reviewDecisions:[], localizations:null."
+    "Prüfe ausschließlich die ausgearbeiteten Karten in basicDesign.elaborations gegen den menschlich freigegebenen Basisentwurf und deinen konkreten Fachauftrag. basicDesign.newSlotProposal bindet gegebenenfalls ihre neuen Plätze im bestehenden Setgerüst; prüfe deren Zuordnung und Rarität gegen dieselben freigegebenen Vorgaben mit. Keine mechanische Abschwächung oder Umgestaltung. Liefere proposal.body als JSON {kind:'basic_design_specialist',approvedDraftHash,outcome:'complete'|'requires_basic_design',reason}. Mechanische Abweichungen benötigen requires_basic_design mit konkretem Grund; reine Text-/Namensbefunde stehen im Bericht und gelten nicht als neue Regelautorität. Keine Behauptung ausgeführter Partien, Engine- oder Kartenpoolfreigabe. reviewDecisions:[], localizations:null."
   );
 }
 
