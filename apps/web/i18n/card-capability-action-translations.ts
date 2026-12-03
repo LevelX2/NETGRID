@@ -349,7 +349,13 @@ export function localizedCardCapabilityActionLabel(
     });
   }
   return capabilityId
-    ? (COMPACT_CARD_CAPABILITY_LABELS[locale][capabilityId] ?? CARD_CAPABILITY_ACTION_TRANSLATION_CATALOGS[locale][capabilityId] ??
-        null)
+    ? COMPACT_CARD_CAPABILITY_LABELS[locale][capabilityId] ?? localizedCardCapabilityLabel(capabilityId, locale)
     : null;
+}
+
+export function localizedCardCapabilityLabel(
+  capabilityId: CanonicalCapabilityId,
+  locale: AppLocale,
+): string | null {
+  return CARD_CAPABILITY_ACTION_TRANSLATION_CATALOGS[locale][capabilityId] ?? null;
 }

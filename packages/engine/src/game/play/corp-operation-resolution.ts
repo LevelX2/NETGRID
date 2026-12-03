@@ -245,6 +245,19 @@ export function resolveCorpOperation(
       );
       if (!selection) throw Error("operation_repair_target_unavailable");
       resolveMaintenanceRepairSelection(host.state, repair, selection);
+      const targetCard = host.state.cardInstances[target];
+      if (!targetCard) throw Error("operation_repair_result_target_missing");
+      const targetPublic =
+        targetCard.rezzed === true || targetCard.faceup === true;
+      legalAction.payload = {
+        ...(legalAction.payload ?? {}),
+        repairedCardCount: selection.targets.length,
+        paidRepairCredits: selection.creditCost,
+        maintenanceRepairTargetPublic: targetPublic,
+        ...(targetPublic
+          ? { targetCardDefinitionId: targetCard.definitionId }
+          : {}),
+      };
       return;
     }
     host.cardImplementation.executeOnPlayAbility(

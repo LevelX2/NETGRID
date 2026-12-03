@@ -66,7 +66,7 @@ it.each(["discard", "bottom", "hq", "recovery"] as const)(
       ).toContain("1 Credit");
       expect(
         choiceOptionPresentationLabel(choice, choice.options[0]!, "en"),
-      ).toContain("maintenance");
+      ).toBe("Overload: Pay 1 credit to return the trashed card to HQ");
       expect(
         choiceOptionPresentationLabel(choice, choice.options[1]!, "en"),
       ).toBe("Pass");
@@ -74,7 +74,7 @@ it.each(["discard", "bottom", "hq", "recovery"] as const)(
   },
 );
 
-it("shows the real prevention credit and maintenance cost, and Alibi's trash and draw, in both languages", () => {
+it("shows the real prevention credit and overload cost, and Alibi's trash and draw, in both languages", () => {
   const f = fixture([676]),
     source = f.installed[676]![0]!;
   const crash = getPlayerView(fire(encounter(f)), "runner").pendingChoice!;
@@ -88,10 +88,10 @@ it("shows the real prevention credit and maintenance cost, and Alibi's trash and
     "2 credits",
   );
   expect(choiceOptionPresentationLabel(crash, strong, "en")).toContain(
-    "1 credit and enter maintenance",
+    "Overload: pay 1 credit to prevent 1 damage",
   );
   expect(choiceOptionPresentationLabel(crash, strong, "de")).toContain(
-    "Wartung",
+    "Überlastung: 1 Credit zahlen, um 1 Schaden zu verhindern",
   );
   const g = fixture([678], 461);
   let state = fire(encounter(g));

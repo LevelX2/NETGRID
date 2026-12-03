@@ -551,7 +551,7 @@ export function installCorpRootCardFromEffect(
   legalAction: LegalAction,
   cardId: CardInstanceId,
   serverId: ServerId,
-): void {
+): Pick<CorpServer, "id" | "label"> {
   const definition = host.cards.definitionFor(cardId);
   if (definition.type !== "asset" && definition.type !== "upgrade")
     throw new Error("Der Effekt braucht eine Node oder ein Upgrade.");
@@ -573,7 +573,13 @@ export function installCorpRootCardFromEffect(
     costs: [{ credits: installCredits }],
     payload: { ...legalAction.payload, serverId, placement: "root" },
   };
-  installCorpCard(host, installAction, cardId, definition, undefined);
+  const server = installCorpCard(
+    host,
+    installAction,
+    cardId,
+    definition,
+    undefined,
+  );
   if (installAction.payload) legalAction.payload = installAction.payload;
   if (installAction.resolvedEffects)
     legalAction.resolvedEffects = installAction.resolvedEffects;
@@ -582,6 +588,7 @@ export function installCorpRootCardFromEffect(
   if (installAction.publicVisibilityTransitions)
     legalAction.publicVisibilityTransitions =
       installAction.publicVisibilityTransitions;
+  return { id: server.id, label: server.label };
 }
 
 function installCorpCard(
@@ -590,7 +597,7 @@ function installCorpCard(
   cardId: CardInstanceId,
   definition: CardDefinition,
   corpIceInstallQuote: CostQuote | undefined,
-): void {
+): CorpServer {
   const { state } = host;
   const placement = legalAction.payload?.placement;
   if (placement === "ice") {
@@ -619,7 +626,7 @@ function installCorpCard(
       installServer,
       legalAction,
     );
-    return;
+    return installServer;
   }
 
   host.zones.removeFromAllZones(cardId);
@@ -674,6 +681,7 @@ function installCorpCard(
   host.servers.markFortActivityForRunGate(server.id, legalAction);
   host.corp.consumeEdgerunnerTempsInstallAction(legalAction);
   applyArmageddonDoomCounterInstallRolls(host, cardId, legalAction);
+  return server;
 }
 
 /**
