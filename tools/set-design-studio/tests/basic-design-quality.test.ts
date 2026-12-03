@@ -381,7 +381,10 @@ function approveCard(store: StudioStore, index: number, note = "") {
     )!;
 }
 
-test("Ältere unterbrochene Kartenproduktionen werden exakt gebunden wiederholt und hinter laufender Arbeit dauerhaft zur Wiederaufnahme eingereiht", (t) => {
+function verifyProductionResumeAfterRuntimeChange(
+  t: TestContext,
+  withLeadReason: boolean,
+) {
   const f = fixture(t, false, true);
   let store = f.store;
   const project = existingProject(store, 3, 3);
@@ -426,6 +429,11 @@ test("Ältere unterbrochene Kartenproduktionen werden exakt gebunden wiederholt 
     command(store, "retry", {
       taskId: item.code.task.id,
       sessionId: item.orderId,
+      ...(withLeadReason
+        ? {
+            leadReason: "Die unterbrochene freigegebene Umsetzung fortsetzen.",
+          }
+        : {}),
     });
     command(store, "start", { sessionId: item.orderId });
     const snapshot = store.snapshot();
@@ -447,8 +455,14 @@ test("Ältere unterbrochene Kartenproduktionen werden exakt gebunden wiederholt 
   store.advanceProject();
   assert.equal(store.snapshot().run!.id, activeRunId);
   assert.equal(store.claim({ fixture: "paused-queue" }), null);
+  const pendingLeads = interrupted.map(
+    (item) =>
+      store
+        .runDetail(item.code.task.runId)
+        .tasks.find((task) => task.id === item.code.task.id)!.leadRetry,
+  );
   store.close();
-  store = f.open();
+  store = f.open("runtime-after-queued-resume");
   for (const item of interrupted)
     assert.equal(
       store
@@ -473,6 +487,22 @@ test("Ältere unterbrochene Kartenproduktionen werden exakt gebunden wiederholt 
     const code = claim(store);
     assert.equal(code.task.id, item.code.task.id);
     assert.equal(code.task.attempt, 2);
+    if (withLeadReason) {
+      const previous = pendingLeads[interrupted.indexOf(item)]!;
+      assert.deepEqual(code.input.leadRetry, {
+        ...previous,
+        to: { ...previous.to, sourceRevision: code.task.sourceRevision },
+      });
+      assert.notEqual(code.task.sourceRevision, previous.to.sourceRevision);
+      assert.deepEqual(
+        JSON.parse(
+          store.db
+            .prepare("SELECT value FROM inputs WHERE taskId=? AND attempt=1")
+            .get(code.task.id)!.value as string,
+        ),
+        item.code.input,
+      );
+    }
     assert.equal(code.input.basicDesign!.production!.stage, "implementation");
     assert.equal(
       code.input.basicDesign!.production!.artifact.hash,
@@ -485,7 +515,56 @@ test("Ältere unterbrochene Kartenproduktionen werden exakt gebunden wiederholt 
     assert.equal(store.basicDesign()!.status, "implemented");
   }
   assert.equal(store.snapshot().tasks.length, 8);
-});
+}
+
+for (const withLeadReason of [false, true])
+  test(`Ältere unterbrochene Kartenproduktionen werden hinter laufender Arbeit auch nach Runtimewechsel exakt fortgesetzt (Leitungsbegründung: ${withLeadReason})`, (t) => {
+    verifyProductionResumeAfterRuntimeChange(t, withLeadReason);
+  });
+
+for (const mismatch of ["original_input", "authorized_source"] as const)
+  test(`Wiederaufnahme korrigiert keine widersprüchliche Leitungsbindung: ${mismatch}`, (t) => {
+    const { store } = fixture(t);
+    newSet(store);
+    drain(store);
+    const order = approveCard(store, 0);
+    const first = claim(store);
+    store.fail(
+      first.task.id,
+      first.task.attemptToken!,
+      new Error("Unterbrochen"),
+    );
+    store.advanceProject();
+    command(store, "retry", {
+      taskId: first.task.id,
+      sessionId: order.id,
+      leadReason: "Die freigegebene Karte gezielt weiter ausarbeiten.",
+    });
+    store.transaction((state) => {
+      const task = state.tasks.find((task) => task.id === first.task.id)!;
+      const lead = task.leadRetry!;
+      task.leadRetry =
+        mismatch === "original_input"
+          ? {
+              ...lead,
+              from: { ...lead.from, inputHash: hash("fremder Input") },
+            }
+          : {
+              ...lead,
+              to: { ...lead.to, sourceRevision: hash("fremde Quelle") },
+            };
+    });
+    const before = store.snapshot();
+    assert.throws(() => command(store, "start", { sessionId: order.id }), {
+      code: "LEAD_RETRY_BINDING_CHANGED",
+    });
+    assert.equal(store.snapshot().revision, before.revision);
+    assert.deepEqual(store.snapshot().tasks, before.tasks);
+    assert.equal(
+      store.snapshot().tasks.find((task) => task.id === first.task.id)!.attempt,
+      1,
+    );
+  });
 
 for (const control of ["pause", "cancel"] as const)
   test(`Vorgemerkte Wiederaufnahme lässt sich ohne Eingriff in andere aktive Arbeit zurücknehmen: ${control}`, (t) => {
