@@ -307,6 +307,13 @@ Jede Subroutine ist ein eigener Block oder eine eigene Zeile.
 
 Der sichtbare Marker darf grafisch sein. In Plain Text wird `->` als stabiler Fallback verwendet. Mehrere Subroutines dürfen nicht zu einem ununterscheidbaren Satz verschmolzen werden.
 
+Der gemeinsame Symbolsatz liest die bestehenden CardSpec-Markierungen `*`,
+`[Subroutine]`, `->` und `→` am Zeilenanfang direkt als Subroutinensymbol.
+Innerhalb eines Satzes bleiben diese Zeichen Text. Numerische Credit-Tokens
+wie `[0]`, `[2]`, `[12]` und `[X]` werden als vollständige schwarze
+Credit-Münzen gesetzt. Die Token behalten ihren originalen Rohtext; weder
+die CardSpec noch der Tooltiptext wird für den Bildsatz umgeschrieben.
+
 Jede Subroutine beginnt links mit ihrem Marker in einer eigenen Symbolspalte.
 Die Marker stehen auf derselben linken Achse; der zugehörige Text ist
 linksbündig. Umgebrochene Folgezeilen beginnen unter dem Text der ersten Zeile,

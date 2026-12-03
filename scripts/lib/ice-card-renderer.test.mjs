@@ -36,6 +36,35 @@ test("only subroutine line markers become hooked arrows, preserving canonical wo
   );
 });
 
+test("canonical original-set subroutine and bracket-credit tokens print as symbols without rewriting source text", () => {
+  const text =
+    "*Trace 5 – Pay [1].\n[Subroutine] Gain [12].\n-> Pay [0].\n→ Pay [X].\n\nStrength 1 * 3 and inline [Subroutine] stay plain.";
+  const groups = ruleTextGroups(text);
+  assert.equal(ruleTextFromGroups(groups), text);
+  const symbols = groups
+    .flatMap((group) => group.items)
+    .filter((item) => item.symbol);
+  assert.equal(groups[0].items.length, 1);
+  assert.equal(groups[0].items[0].symbol, "subroutine");
+  assert.equal(groups[1].raw, "Trace");
+  assert.equal(
+    symbols.filter((item) => item.symbol === "subroutine").length,
+    4,
+  );
+  assert.deepEqual(
+    symbols
+      .filter((item) => item.symbol === "gridmark")
+      .map((item) => item.amount),
+    [1, 12, 0, "X"],
+  );
+  assert(groups.some((group) => group.items.some((item) => item.text === "*")));
+  assert(
+    groups.some((group) =>
+      group.items.some((item) => item.text === "[Subroutine]"),
+    ),
+  );
+});
+
 test("DE/EN subtype emphasis follows original typography without bold prose or card self-names", () => {
   for (const [title, text, expected] of [
     [
@@ -229,10 +258,14 @@ test("DE/EN ICE faces share black credits, plain head costs and identical rotate
           locale === "de"
             ? "→ Der Runner verliert 2 Credits."
             : "→ The Runner loses 2 credits.";
-      const card = {
+        const card = {
           ...sample(`${iceKind}-${locale}`, "ice", rulesText),
           iceKind,
-        typeLabel: { wall: "Ice-Wall", code_gate: "Ice-Code Gate", sentry: "Ice-Sentry" }[iceKind],
+          typeLabel: {
+            wall: "Ice-Wall",
+            code_gate: "Ice-Code Gate",
+            sentry: "Ice-Sentry",
+          }[iceKind],
           locale,
           cost: 3,
           strength: 4,

@@ -1,9 +1,11 @@
 # Deutsche Kartenbilder für das Originalset
 
-Stand: 02.12.2026
+Stand: 03.12.2026
 
-Der Bestand umfasst alle 33 Originalset-Agenden und alle 26 Originalset-Upgrades:
-59 eigene Illustrationen und 59 vollständige deutsche Kartenbilder.
+Der Bestand umfasst alle 33 Originalset-Agenden, alle 26 Originalset-Upgrades
+und die ersten zehn Originalset-ICE (Nr. 221–230): 69 eigene Illustrationen
+und 69 vollständige deutsche Kartenbilder. Von den insgesamt 119 Agenden,
+Upgrades und ICE des Originalsets sind damit noch 50 ICE offen.
 Die Kartenbilder sind reine Anzeigequellen; CardSpecs und Rules Engine führen
 Regelidentität und Mechanik. Die Printing-ID bindet die Bilddatei.
 
@@ -135,34 +137,34 @@ Wartungsfenster-Agenden verwenden denselben Rahmen in Deutsch und Englisch.
 
 ## Upgrades im silbernen Rahmen
 
-| Definition | Originaltitel | Deutscher Titel | Rez / Trash |
-| --- | --- | --- | --- |
-| 561 | Aardvark | [Erdferkel](rendered/full/onr_v1_349_aardvark.png) | 0 / 4 |
-| 562 | Antiquated Interface Routines | [Veraltete Schnittstellenroutinen](rendered/full/onr_v1_350_antiquated-interface-routines.png) | 2 / 1 |
-| 563 | Bizarre Encryption Scheme | [Bizarre Verschlüsselung](rendered/full/onr_v1_351_bizarre-encryption-scheme.png) | 0 / 1 |
-| 564 | Chester Mix | [Chester Mix](rendered/full/onr_v1_352_chester-mix.png) | 0 / 3 |
-| 565 | Chimera | [Chimäre](rendered/full/onr_v1_353_chimera.png) | 2 / 3 |
-| 566 | Crybaby | [Heulsuse](rendered/full/onr_v1_354_crybaby.png) | 1 / 2 |
-| 567 | Crystal Palace Station Grid | [Stationsnetz Crystal Palace](rendered/full/onr_v1_355_crystal-palace-station-grid.png) | 5 / 5 |
-| 568 | Dedicated Response Team | [Eingreifteam](rendered/full/onr_v1_356_dedicated-response-team.png) | 1 / 2 |
-| 569 | Dieter Esslin | [Dieter Esslin](rendered/full/onr_v1_357_dieter-esslin.png) | 0 / 3 |
-| 570 | Dr. Dreff | [Dr. Dreff](rendered/full/onr_v1_358_dr-dreff.png) | 0 / 3 |
-| 571 | Jenny Jett | [Jenny Jett](rendered/full/onr_v1_359_jenny-jett.png) | 1 / 1 |
-| 572 | Jerusalem City Grid | [Stadtnetz Jerusalem](rendered/full/onr_v1_360_jerusalem-city-grid.png) | 2 / 5 |
-| 573 | Namatoki Plaza | [Namatoki Plaza](rendered/full/onr_v1_361_namatoki-plaza.png) | 3 / 1 |
-| 574 | New Galveston City Grid | [Stadtnetz New Galveston](rendered/full/onr_v1_362_new-galveston-city-grid.png) | 1 / 4 |
-| 575 | Olivia Salazar | [Olivia Salazar](rendered/full/onr_v1_363_olivia-salazar.png) | 0 / 1 |
-| 576 | Omni Kismet, Ph.D. | [Omni Kismet, Ph.D.](rendered/full/onr_v1_364_omni-kismet-ph-d.png) | 0 / 3 |
-| 577 | Paris City Grid | [Stadtnetz Paris](rendered/full/onr_v1_365_paris-city-grid.png) | 2 / 6 |
-| 578 | Red Herrings | [Falsche Fährten](rendered/full/onr_v1_366_red-herrings.png) | 1 / 1 |
-| 579 | Rio de Janeiro City Grid | [Stadtnetz Rio de Janeiro](rendered/full/onr_v1_367_rio-de-janeiro-city-grid.png) | 1 / 6 |
-| 580 | Roving Submarine | [Mobiles U-Boot](rendered/full/onr_v1_368_roving-submarine.png) | 3 / 0 |
-| 581 | Singapore City Grid | [Stadtnetz Singapur](rendered/full/onr_v1_369_singapore-city-grid.png) | 0 / 5 |
-| 582 | Tesseract Fort Construction | [Tesserakt-Fortbau](rendered/full/onr_v1_370_tesseract-fort-construction.png) | 2 / 3 |
-| 583 | Tokyo-Chiba Infighting | [Machtkampf Tokio–Chiba](rendered/full/onr_v1_371_tokyo-chiba-infighting.png) | 0 / 6 |
-| 584 | Turbeau Delacroix | [Turbeau Delacroix](rendered/full/onr_v1_372_turbeau-delacroix.png) | 1 / 2 |
-| 585 | Twenty-Four-Hour Surveillance | [24-Stunden-Überwachung](rendered/full/onr_v1_373_twenty-four-hour-surveillance.png) | 1 / 2 |
-| 586 | Washington, D.C., City Grid | [Stadtnetz Washington, D.C.](rendered/full/onr_v1_374_washington-d-c-city-grid.png) | 7 / 6 |
+| Definition | Originaltitel                 | Deutscher Titel                                                                                | Rez / Trash |
+| ---------- | ----------------------------- | ---------------------------------------------------------------------------------------------- | ----------- |
+| 561        | Aardvark                      | [Erdferkel](rendered/full/onr_v1_349_aardvark.png)                                             | 0 / 4       |
+| 562        | Antiquated Interface Routines | [Veraltete Schnittstellenroutinen](rendered/full/onr_v1_350_antiquated-interface-routines.png) | 2 / 1       |
+| 563        | Bizarre Encryption Scheme     | [Bizarre Verschlüsselung](rendered/full/onr_v1_351_bizarre-encryption-scheme.png)              | 0 / 1       |
+| 564        | Chester Mix                   | [Chester Mix](rendered/full/onr_v1_352_chester-mix.png)                                        | 0 / 3       |
+| 565        | Chimera                       | [Chimäre](rendered/full/onr_v1_353_chimera.png)                                                | 2 / 3       |
+| 566        | Crybaby                       | [Heulsuse](rendered/full/onr_v1_354_crybaby.png)                                               | 1 / 2       |
+| 567        | Crystal Palace Station Grid   | [Stationsnetz Crystal Palace](rendered/full/onr_v1_355_crystal-palace-station-grid.png)        | 5 / 5       |
+| 568        | Dedicated Response Team       | [Eingreifteam](rendered/full/onr_v1_356_dedicated-response-team.png)                           | 1 / 2       |
+| 569        | Dieter Esslin                 | [Dieter Esslin](rendered/full/onr_v1_357_dieter-esslin.png)                                    | 0 / 3       |
+| 570        | Dr. Dreff                     | [Dr. Dreff](rendered/full/onr_v1_358_dr-dreff.png)                                             | 0 / 3       |
+| 571        | Jenny Jett                    | [Jenny Jett](rendered/full/onr_v1_359_jenny-jett.png)                                          | 1 / 1       |
+| 572        | Jerusalem City Grid           | [Stadtnetz Jerusalem](rendered/full/onr_v1_360_jerusalem-city-grid.png)                        | 2 / 5       |
+| 573        | Namatoki Plaza                | [Namatoki Plaza](rendered/full/onr_v1_361_namatoki-plaza.png)                                  | 3 / 1       |
+| 574        | New Galveston City Grid       | [Stadtnetz New Galveston](rendered/full/onr_v1_362_new-galveston-city-grid.png)                | 1 / 4       |
+| 575        | Olivia Salazar                | [Olivia Salazar](rendered/full/onr_v1_363_olivia-salazar.png)                                  | 0 / 1       |
+| 576        | Omni Kismet, Ph.D.            | [Omni Kismet, Ph.D.](rendered/full/onr_v1_364_omni-kismet-ph-d.png)                            | 0 / 3       |
+| 577        | Paris City Grid               | [Stadtnetz Paris](rendered/full/onr_v1_365_paris-city-grid.png)                                | 2 / 6       |
+| 578        | Red Herrings                  | [Falsche Fährten](rendered/full/onr_v1_366_red-herrings.png)                                   | 1 / 1       |
+| 579        | Rio de Janeiro City Grid      | [Stadtnetz Rio de Janeiro](rendered/full/onr_v1_367_rio-de-janeiro-city-grid.png)              | 1 / 6       |
+| 580        | Roving Submarine              | [Mobiles U-Boot](rendered/full/onr_v1_368_roving-submarine.png)                                | 3 / 0       |
+| 581        | Singapore City Grid           | [Stadtnetz Singapur](rendered/full/onr_v1_369_singapore-city-grid.png)                         | 0 / 5       |
+| 582        | Tesseract Fort Construction   | [Tesserakt-Fortbau](rendered/full/onr_v1_370_tesseract-fort-construction.png)                  | 2 / 3       |
+| 583        | Tokyo-Chiba Infighting        | [Machtkampf Tokio–Chiba](rendered/full/onr_v1_371_tokyo-chiba-infighting.png)                  | 0 / 6       |
+| 584        | Turbeau Delacroix             | [Turbeau Delacroix](rendered/full/onr_v1_372_turbeau-delacroix.png)                            | 1 / 2       |
+| 585        | Twenty-Four-Hour Surveillance | [24-Stunden-Überwachung](rendered/full/onr_v1_373_twenty-four-hour-surveillance.png)           | 1 / 2       |
+| 586        | Washington, D.C., City Grid   | [Stadtnetz Washington, D.C.](rendered/full/onr_v1_374_washington-d-c-city-grid.png)            | 7 / 6       |
 
 Alle 26 Vollkarten verwenden den aktuellen silbernen Geräte-Rahmen mit
 seitlichen Gehäusen, großem Typfeld und mattschwarzen Creditsymbolen.
@@ -182,25 +184,57 @@ Formen wie „Agenden“ und „Icebreakern“. Die Texte bleiben wortgleich.
 Alle 26 deutschen Upgrade-Fassungen sind eingebunden, einschließlich Mobiles
 U-Boot, Stadtnetz Singapur und Stadtnetz Washington, D.C.
 
+## ICE, erstes Zehnerpaket
+
+| Definition | Originaltitel    | Deutscher Titel                                                | Rez / Stärke | Profil    |
+| ---------- | ---------------- | -------------------------------------------------------------- | ------------ | --------- |
+| 433        | Asp              | [Aspisviper](rendered/full/onr_v1_221_asp.png)                 | 4 / 4        | Sentry    |
+| 434        | Ball and Chain   | [Kugel und Kette](rendered/full/onr_v1_222_ball-and-chain.png) | 2 / 5        | Code Gate |
+| 435        | Banpei           | [Banpei](rendered/full/onr_v1_223_banpei.png)                  | 4 / 0        | Sentry    |
+| 436        | Bolter Cluster   | [Bolter-Batterie](rendered/full/onr_v1_224_bolter-cluster.png) | 7 / 4        | Sentry    |
+| 437        | Canis Major      | [Großer Hund](rendered/full/onr_v1_225_canis-major.png)        | 0 / 4        | Sentry    |
+| 438        | Canis Minor      | [Kleiner Hund](rendered/full/onr_v1_226_canis-minor.png)       | 0 / 5        | Sentry    |
+| 439        | Cerberus         | [Cerberus](rendered/full/onr_v1_227_cerberus.png)              | 11 / 5       | Sentry    |
+| 440        | Cinderella       | [Aschenputtel](rendered/full/onr_v1_228_cinderella.png)        | 8 / 6        | Sentry    |
+| 441        | Code Corpse      | [Codeleiche](rendered/full/onr_v1_229_code-corpse.png)         | 10 / 5       | Sentry    |
+| 442        | Cortical Scanner | [Kortexscanner](rendered/full/onr_v1_230_cortical-scanner.png) | 7 / 3        | Code Gate |
+
+Die vollständigen deutschen Texte führen die jeweiligen CardSpecs und stehen
+wortgleich im Tooltipkatalog. Alle zehn Texte passen mit 36 px in die
+gemeinsamen ICE-Profile. Der Satz liest die vorhandenen `*`-/`[Subroutine]`-
+und Credit-Tokens direkt, erhält getrennte Subroutinen und druckt die
+Originalwerte einschließlich Stärke 0 und Rezkosten 0.
+
+[Bildmotive und Arbeitsreihenfolge](../../../../docs/ui-designsets/originalset-ice/README.md)
+führen den aktuellen Umfang. Die Bildprüfung dieses Pakets liegt beim Nutzer.
+Erst nach dessen Rückmeldung folgt Nr. 231–240; danach werden die übrigen
+Originalset-ICE, Proteus und Classic in Zehnerpaketen bearbeitet.
+
 ## Quellen und Renderprozess
 
 - `cards.de.json`: Bindung von Definition, Printing, Titel, Text, Werten,
   Bildquelle, Rahmenfamilie und vollständigem Kartenbild. `type` und
   `localizedTypeLabel` führen den Kartentyp; die vier Wertefelder stammen
   direkt aus `numeric` der jeweiligen Katalogkarte.
-- `art/`: 59 eigene Illustrationen ohne Rahmen und Beschriftung; die 33
+- `art/`: 69 eigene Illustrationen ohne Rahmen und Beschriftung; die 33
   Agenda-Illustrationen bleiben unverändert.
 - `rendered/full/`: einzige versionierte Laufzeitbilder.
 - `scripts/lib/card-face-layout.mjs`: gemeinsame Messung und vollständiger
   Textumbruch für Studio und Corp-Kartenbilder.
-- `scripts/lib/corp-card-renderer.mjs`: gemeinsamer Satz der Agenda- und
-  Upgrade-Typrahmen.
+- `scripts/lib/corp-card-renderer.mjs`: gemeinsamer Satz der Agenda-, Upgrade-
+  und ICE-Typrahmen. Das ICE-Profil stammt aus den strukturierten Untertypen.
 
 Gezielt eine Originalset-Karte aus ihrer aktuellen Quelle aktualisieren:
 
 ```powershell
 node --import tsx scripts/generate-localized-card-skin-data.mjs --card 424
 node scripts/render-localized-card-assets.mjs --card 424
+```
+
+Nur den bisher gebundenen ICE-Bestand neu setzen:
+
+```powershell
+node scripts/render-localized-card-assets.mjs --type ice
 ```
 
 Ohne `--card` wird der gesamte gebundene Kartenbestand aktualisiert beziehungsweise
@@ -219,11 +253,11 @@ node --import tsx scripts/render-maintenance-window-agendas.mjs
 ```
 
 Die normale Studio-Vollkartenproduktion nutzt denselben Rahmen und dieselbe
-Layoutmessung. Alle 59 lokalisierten Originalset-Karten und die Wartungsfenster-Kartenbilder
+Layoutmessung. Alle 69 lokalisierten Originalset-Karten und die Wartungsfenster-Kartenbilder
 haben 756 × 1056 px. Das Kartenformat bleibt 63 × 88 mm.
 SVG-Zwischenstände, Kontaktbögen und Vorschauen sind lokale Review-Derivate.
 
-`node scripts/check-card-asset-retention.mjs` prüft alle 59 Bildbindungen, Typrahmen und den Umfang je Kartentyp.
+`node scripts/check-card-asset-retention.mjs` prüft alle 69 Bildbindungen, Typrahmen und den Umfang je Kartentyp.
 `node --import tsx --test scripts/lib/agenda-card-renderer.test.mjs` prüft die
 33 kanonischen Fassungen, Werte, Namenskollisionen, vollständigen Textsatz
 und das sichtbare Blau der gerenderten Karten.
@@ -231,6 +265,11 @@ und das sichtbare Blau der gerenderten Karten.
 die 26 Upgrade-Fassungen, Originalkosten, Illustrationshashes und den
 vollständigen Textsatz im Silberrahmen. Unterhalb der Mindestschriftgröße
 oder bei fehlenden gedruckten Werten bricht die Vollkartenproduktion ab.
+
+`node --import tsx --test scripts/lib/localized-ice-card-renderer.test.mjs`
+prüft die zehn ICE mit vollständigen Texten, Originalwerten, Illustrationshashes,
+getrennten Subroutinen und sichtbaren Kosten-/Stärkefeldern. Die allgemeinen
+ICE-Symbol- und Profilregressionen liegen in `scripts/lib/ice-card-renderer.test.mjs`.
 
 Es werden keine offiziellen Illustrationen, Logos, Kartenrückseiten oder
 Originalrahmen in diese eigenen Kartenbilder übernommen.

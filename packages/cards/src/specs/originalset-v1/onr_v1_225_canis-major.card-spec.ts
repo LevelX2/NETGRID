@@ -12,6 +12,13 @@ export const cardSpec = {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
       "[Subroutine] For the remainder of the run, all further ice is encountered at +2 strength.",
+    localizations: {
+      de: {
+        title: "Großer Hund",
+        rulesText:
+          "[Subroutine] Für den Rest des Runs haben alle weiteren ICE bei Begegnungen +2 Stärke.",
+      },
+    },
   },
   rules: {
     schemaVersion: "card-rules-v1",

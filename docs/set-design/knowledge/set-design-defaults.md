@@ -259,6 +259,12 @@ und in kleiner Spielanzeige geprüft. Titelzeile, Kostenfelder und
 Bildzuschnitt lassen die prägenden Merkmale sichtbar. Der Art Brief plant
 dafür die nötigen Freiräume ein.
 
+Illustrationen enthalten ausreichend echte Umgebung um das Hauptmotiv.
+Köpfe, Gesichter, Helme und prägende Bauteile liegen mit Abstand zum Bildrand
+und außerhalb der später überlagerten Titel- und Kostenflächen. Der Art Brief
+plant diese Luft bereits bei der Bilderzeugung ein. Der fertige Bildausschnitt
+füllt das vorgesehene Fenster bis in seine sichtbaren Ecken vollständig aus.
+
 ## Kartentyp, Bildformat und fertiges Layout
 
 Die vorhandene NETGRID-Designsprache wird mit eigenen Typframeprofilen und
