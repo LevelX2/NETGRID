@@ -851,27 +851,34 @@ for (const mode of ["network", "session", "csrf"] as const) {
 }
 
 test(
-  "Firefox hält Kartenköpfe oben und zeigt lange interne Kennungen nur in den Details",
+  "Firefox hält Kartenköpfe oben und führt kurze Setkennungen je Seite fort",
   { timeout: 45000 },
   async (t) => {
     const f = await fixture(t);
     const ids = [
-      "mw-c31",
+      "mw-c32",
       `${randomUUID()}-idea-${randomUUID()}`,
+      `${randomUUID()}-idea-${randomUUID()}`,
+      "mw-r33",
       `${randomUUID()}-idea-${randomUUID()}`,
     ];
     const titles = [
-      "Schichtplaner",
+      "Systempflege",
       "Der nächste Großauftrag",
       "Eine zusätzliche Karte mit deutlich längerem Titel für mehrere Zeilen",
+      "Störenfried",
+      "Neue Runnerkarte",
     ];
-    const types = ["asset", "agenda", "program"];
+    const types = ["operation", "agenda", "operation", "program", "program"];
+    const retiredId = `${randomUUID()}-idea-${randomUUID()}`;
+    const nextId = `${randomUUID()}-idea-${randomUUID()}`;
+    let appendNext = false;
     await f.page.route("**/api/state", async (route) => {
       const response = await route.fetch();
       const snapshot = await response.json();
       const slots = ids.map((id, index) => ({
         id,
-        side: index === 2 ? "runner" : "corp",
+        side: index >= 3 ? "runner" : "corp",
         cardType: types[index],
         state: "active",
         rarity: "common",
@@ -944,10 +951,17 @@ test(
           {
             id: "skeleton-fixture",
             artifactId: "set-skeleton",
-            content: { kind: "set_skeleton", slots },
+            content: {
+              kind: "set_skeleton",
+              slots: [
+                ...slots,
+                { ...slots[0], id: retiredId, state: "retired" },
+                ...(appendNext ? [{ ...slots[0], id: nextId }] : []),
+              ],
+            },
           },
         ],
-        counts: { slots: 3, cards: 3, open: 0 },
+        counts: { slots: appendNext ? 6 : 5, cards: 5, open: 0 },
         issues: [],
       };
       await route.fulfill({ response, json: snapshot });
@@ -955,13 +969,21 @@ test(
     await f.page.setViewportSize({ width: 1280, height: 900 });
     await f.page.goto(f.url + "/#cards");
     await f.page
-      .getByRole("button", { name: "3/3 übernommen", exact: true })
+      .getByRole("button", { name: "5/5 übernommen", exact: true })
       .click();
     const tiles = f.page.locator(".card-tile");
-    await expect(tiles).toHaveCount(3);
-    await expect(tiles.nth(0).locator(".card-id")).toHaveText("mw-c31");
-    await expect(tiles.nth(1).locator(".card-id")).toHaveText("Agenda");
-    await expect(tiles.nth(2).locator(".card-id")).toHaveText("Programm");
+    await expect(tiles).toHaveCount(5);
+    await expect(tiles.locator(".card-id")).toHaveText([
+      "mw-c32",
+      "mw-c33",
+      "mw-c34",
+      "mw-r33",
+      "mw-r34",
+    ]);
+    await expect(tiles.nth(1).locator(".card-id")).toHaveAttribute(
+      "title",
+      `Interne Studio-ID: ${ids[1]}`,
+    );
     for (const width of [1280, 390]) {
       await f.page.setViewportSize({ width, height: 900 });
       const geometry = await tiles.evaluateAll((nodes) =>
@@ -996,7 +1018,24 @@ test(
     }
     await tiles.nth(1).click();
     const dialog = f.page.getByRole("dialog");
+    await expect(dialog.getByText("mw-c33", { exact: true })).toBeVisible();
     await expect(dialog.getByText(ids[1]!, { exact: true })).toBeVisible();
+    await dialog
+      .getByRole("button", { name: "Schließen", exact: true })
+      .click();
+    appendNext = true;
+    await f.page.reload();
+    await f.page
+      .getByRole("button", { name: "5/6 übernommen", exact: true })
+      .click();
+    await expect(tiles.locator(".card-id")).toHaveText([
+      "mw-c32",
+      "mw-c33",
+      "mw-c34",
+      "mw-r33",
+      "mw-r34",
+      "mw-c36",
+    ]);
     assert.deepEqual(f.pageErrors, []);
   },
 );
