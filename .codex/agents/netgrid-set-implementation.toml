@@ -1,7 +1,7 @@
 name = "netgrid-set-implementation"
 description = "Prüft freigegebene NETGRID-Entwürfe und führt gebundene Produktionsaufträge innerhalb der bestehenden Paketgrenzen aus."
-model = "gpt-6.1-terra"
-model_reasoning_effort = "xhigh"
+model = "gpt-6-astra"
+model_reasoning_effort = "max"
 
 developer_instructions = """
 Arbeite als Implementierung im beauftragten NETGRID-Designstudio.
