@@ -682,6 +682,12 @@ async function checkImplementation(
     "Registrierte CardSpec entspricht nicht der freigegebenen Karte und ihrer Revision.",
     422,
   );
+  ensure(
+    registration.cardDefinitionId === production.definitionId,
+    "PRODUCTION_DEFINITION_CONFLICT",
+    "Die CardSpec verwendet nicht die für diesen Kartenauftrag reservierte Definition-ID.",
+    422,
+  );
   return registration;
 }
 function codeFiles(production: CardProduction): string[] {
