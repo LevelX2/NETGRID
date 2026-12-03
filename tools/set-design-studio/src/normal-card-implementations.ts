@@ -107,6 +107,34 @@ export function registeredCardDefinitionIds(repository: string): number[] {
   return ids;
 }
 
+export function registeredMaintenanceWindowPrintings(repository: string) {
+  return registeredSources(repository)
+    .filter((entry) =>
+      entry.sourcePath.startsWith(
+        "packages/cards/src/specs/maintenance-window/",
+      ),
+    )
+    .map((entry) => {
+      const printed = readPrintedCardSpecBinding(
+        readFileSync(path.join(repository, entry.sourcePath), "utf8"),
+        entry.sourcePath,
+        setId,
+      );
+      const printings = printed.printings.filter(
+        (printing) => printing.setId === setId,
+      );
+      valid(
+        printings.length === 1 && printings[0]!.collectorNumber !== null,
+        `${entry.sourcePath}: eindeutige aktuelle Setdruckfassung fehlt.`,
+      );
+      return {
+        definitionId: entry.cardDefinitionId,
+        ...printings[0]!,
+        collectorNumber: printings[0]!.collectorNumber!,
+      };
+    });
+}
+
 /** Current code presence only. This endpoint makes no test or game claim. */
 export function normalCardImplementations(
   repository: string,
