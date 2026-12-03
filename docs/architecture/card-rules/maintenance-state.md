@@ -150,6 +150,34 @@ eine spätere Installation trägt keine alte Überlastung weiter. PlayerViews ze
 nur den bereits sichtbaren Zustand, öffentliche und private Ereignisse folgen
 den bestehenden Sichtbarkeitsregeln. Replay verwendet dieselben Aktionen.
 
+## Überlastung innerhalb eines gebundenen Runs
+
+`payMaintenanceEntryCost` erfasst jedes tatsächliche eigene Runnerereignis
+im aktuellen `RunState.runnerMaintenanceEntryThisRun`, unabhängig vom ersten
+Ereignis desselben Zuges. Bereits vorhandene Marker, Belastung, Korpquellen
+und Kosten vor dem Runstart erzeugen diesen Nachweis nicht. Verlust oder
+Wartung der Quelle löschen ein eingetretenes Ereignis nicht.
+
+Der Runowner friert für `runner_overloaded_before_success` den Nachweis in
+`runnerMaintenanceEntryAtSuccess` ein: nach möglichen verzögerten
+ICE-Interventionen, aber vor Reaktionen nach Runerfolg. Auch während einer
+solchen unterbrechenden Choice kann eine spätere Überlastung die Bedingung
+nicht nachträglich erfüllen. Der generische bedingte Zugriffspfad wendet den
+deklarierten Bonus genau einmal an; Zielbindung, andere Zugriffsmodifikatoren,
+Root-Zugriffe und verfügbare Karten bleiben beim bestehenden Run-/Breachowner.
+
+**Bis es raucht / Until It Smokes (692, MW-R35)** nutzt diesen Vertrag für
+einen Run auf HQ oder F&E und zwei zusätzliche gespeicherte Zugriffe bei Erfolg
+auf dem gewählten Fort. Die Karte gewährt selbst keine Überlastungsfähigkeit.
+`until-it-smokes.test.ts` prüft Kosten, echte Runbeginn-Überlastung, Zeit- und
+Quellgrenzen, Abbruch, Umleitung und Rückumleitung, Mehrfachereignisse,
+Quellenverlust, Zugriffsgrenzen, Sichtbarkeit und Replay.
+`until-it-smokes.native.test.ts` prüft die echte KI-Auswahl mit dem
+vorher gewählten Runursprung und anschließender Engine-Ausführung; der
+Runstart ist als einzelne echte Route isoliert, eine strategische Bevorzugung
+dieses Preps wird damit nicht behauptet. Die bestehende KI-Aufklärungswahl
+verwendet unverändert den Runwindow-Owner.
+
 ## Wartung durch andere Karten und normale Ermäßigung
 
 `mechanics/maintenance-repair.ts` quotiert für `repair_maintained_cards` ein

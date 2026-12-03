@@ -6689,7 +6689,10 @@ export function shouldSuppressChronicleEventItem(
       typeof payload.subroutineModeSelected === "string" ||
       typeof payload.payOrEndRunSubroutinePayment === "number" ||
       payload.rezSubtypeChosen === true ||
-      payload.rezSubtypeChoiceOpened === true
+      payload.rezSubtypeChoiceOpened === true ||
+      typeof payload.runStartExposePaid === "boolean" ||
+      payload.runStartExposeChoice === true ||
+      typeof payload.conditionalAccessBonusApplied === "boolean"
     )
       return false;
     if (payload.classicIndiscriminateResponseTeam === true) return false;

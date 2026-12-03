@@ -186,6 +186,7 @@ export function advanceRunnerRunStartExposure(
       ...action.payload,
       hiddenZoneBarrier: true,
       runStartExposeChoice: true,
+      runStartExposeChoiceSourceDefinitionId: source.sourceDefinitionId,
       runStartExposeCapabilityId: source.capabilityId,
       serverId: run.attackedServerId,
     };
@@ -258,7 +259,10 @@ export function resolveRunnerRunStartExposureChoice(
   delete state.pendingChoice;
   action.payload = {
     ...action.payload,
+    serverId: run.attackedServerId,
     runStartExposePaid: selected.length > 0,
+    runStartExposeSourceDefinitionId: source.sourceDefinitionId,
+    runStartExposeCreditsPaid: selected.length > 0 ? rule.costs[0].amount : 0,
     selectedCount: selected.length,
     sourceCardId: source.sourceCardId,
     sourceDefinitionId: source.sourceDefinitionId,

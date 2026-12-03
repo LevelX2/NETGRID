@@ -88,6 +88,15 @@ export function payMaintenanceEntryCost(
   if (!Number.isSafeInteger(turnSerial) || turnSerial! < 0)
     throw new Error("maintenance_entry_turn_serial_missing");
   instance.maintenance = true;
+  // Record every actual entry before the separate once-per-turn reward guard.
+  // This neutral cost owner supplies a fact; the run owner freezes its cutoff.
+  if (
+    instance.controller === "runner" &&
+    state.run &&
+    !state.run.successful &&
+    state.run.runnerMaintenanceEntryAtSuccess === undefined
+  )
+    state.run.runnerMaintenanceEntryThisRun = true;
   if (state.maintenanceEntryThisTurn?.turnSerial !== turnSerial)
     state.maintenanceEntryThisTurn = {
       turnSerial: turnSerial!,

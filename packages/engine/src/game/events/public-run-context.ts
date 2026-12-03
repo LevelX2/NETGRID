@@ -55,6 +55,13 @@ export function applyPublicRunStartAndAccessContext(
     "baseAccessCount",
     "installedAccessBonus",
     "effectiveAccessCount",
+    "conditionalAccessBonusApplied",
+    "additionalAccessCount",
+    "runStartExposeChoice",
+    "runStartExposeChoiceSourceDefinitionId",
+    "runStartExposePaid",
+    "runStartExposeSourceDefinitionId",
+    "runStartExposeCreditsPaid",
     "accessIndex",
     "serverCardsAccessed",
     "serverCardsTotal",
@@ -82,7 +89,11 @@ export function applyPublicRunStartAndAccessContext(
     if (typeof value === "number" || typeof value === "boolean")
       context[key] = value;
   }
-  for (const key of ["serverCardOrigin", "currentAccessGroup"]) {
+  for (const key of [
+    "serverCardOrigin",
+    "currentAccessGroup",
+    "conditionalAccessBonusKind",
+  ]) {
     const value = legalAction.payload?.[key];
     if (typeof value === "string") context[key] = value;
   }
@@ -92,6 +103,18 @@ export function applyPublicRunStartAndAccessContext(
   )
     context.installedAccessBonusSourceDefinitionIds =
       legalAction.payload.installedAccessBonusSourceDefinitionIds;
+  if (
+    legalAction.payload?.runStartExposeChoice === true ||
+    typeof legalAction.payload?.runStartExposePaid === "boolean" ||
+    typeof legalAction.payload?.conditionalAccessBonusApplied === "boolean"
+  ) {
+    const serverId = legalAction.payload?.serverId;
+    const serverLabel = publicServerLabel(state, serverId);
+    if (typeof serverId !== "string" || !serverLabel)
+      throw new Error("public_run_outcome_binding_missing");
+    context.serverId = serverId;
+    context.serverLabel = serverLabel;
+  }
   if (legalAction.payload?.runnerEventRun === true)
     context.runnerEventRun = true;
 }

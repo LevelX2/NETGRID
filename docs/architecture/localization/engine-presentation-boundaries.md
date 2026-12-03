@@ -259,6 +259,16 @@ auch bei null verbliebenen Credits. Bestätigte Modus- und Zahlungsereignisse
 bleiben in der Chronik sichtbar. Bereits im Haupttext erklärte Subroutinen
 erzeugen keinen zusätzlichen allgemeinen Auflösungseintrag.
 
+Bedingte Mehrzugriffe veröffentlichen den tatsächlich gewährten Bonus aus
+dem Runowner. Die Chronik nennt Quelle, Fort und die Erhöhung des
+Zugriffslimits beziehungsweise die nicht erfüllte Bedingung; sie behauptet
+keine bereits gelesenen Karten. Der Runowner bindet den Fort im Ergebnis,
+bevor eine leere Breach-Queue den Run abschließt; die Ereignisprojektion
+benötigt deshalb keinen weiterhin aktiven Run. Optionale ICE-Aufklärung bei Runbeginn meldet
+Auswahlbeginn, bezahlte Überlastung oder Verzicht mit eigener Quellenbindung.
+`until-it-smokes-chronicle.test.ts` prüft native Ereignisse nach der
+Chronikfilterung in DE/EN/FR und aus beiden Sichten.
+
 Neue und geänderte Karten erhalten diese Nachrichtenprüfung während ihrer
 Umsetzung. Die kleinste native Szenariomenge muss Auswahlbeginn, alle Varianten,
 Abbruch beziehungsweise Ablehnung und tatsächliche Ergebnisse abdecken.

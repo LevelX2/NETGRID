@@ -1865,11 +1865,15 @@ export type RunState = {
     | "runner_gain_agenda_point"
     | "reveal_rd_until_agenda_store_in_hq";
   conditionalAccessBonus?: {
-    kind: "no_noisy_icebreaker_or_trace";
+    kind: "no_noisy_icebreaker_or_trace" | "runner_overloaded_before_success";
     amount: number;
     sourceDefinitionId: CardDefinitionId;
   };
   conditionalAccessBonusApplied?: boolean;
+  /** A real, paid overload of an owned installed Runner source in this run. */
+  runnerMaintenanceEntryThisRun?: true;
+  /** Frozen at success, before post-success reactions; never inferred from markers. */
+  runnerMaintenanceEntryAtSuccess?: boolean;
   corpRezCostSurcharge?: import("./corp-run-rez-surcharge").CorpRunRezSurcharge;
   traceAttemptedThisRun?: boolean;
   badPublicityRunAftermath?:
