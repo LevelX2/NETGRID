@@ -12,26 +12,29 @@ type HintWithStructuredEffects = {
 export function runnerEffectsHaveOnlyTagClearCreditPool(
   effects: readonly AiHintStructuredEffect[] | undefined,
 ): boolean {
-  const credits = effects?.filter((effect) =>
-    effect.scope === "runner" && effect.resource === "credits",
-  ) ?? [];
-  const restricted = credits.filter((effect) =>
-    effect.kind === "recurring_economy" &&
-    effect.target === "tag_clear" &&
-    effect.economyMode === "restricted_credit" &&
-    (effect.amount ?? 0) > 0,
+  const credits =
+    effects?.filter(
+      (effect) => effect.scope === "runner" && effect.resource === "credits",
+    ) ?? [];
+  const restricted = credits.filter(
+    (effect) =>
+      effect.kind === "recurring_economy" &&
+      effect.target === "tag_clear" &&
+      effect.economyMode === "restricted_credit" &&
+      (effect.amount ?? 0) > 0,
   );
   if (restricted.length === 0) return false;
-  return credits.every((effect) =>
-    restricted.includes(effect) ||
-    // The initial fill describes the same hosted pool, not another payout.
-    (effect.kind === "finite_economy_pool" &&
-      effect.timing === "install" &&
-      effect.target === "economy.hosted_credit_bank" &&
-      effect.economyMode === "fixed_pool" &&
-      effect.finite === true &&
-      (effect.amount ?? 0) > 0 &&
-      restricted.some((pool) => pool.amount === effect.amount)),
+  return credits.every(
+    (effect) =>
+      restricted.includes(effect) ||
+      // The initial fill describes the same hosted pool, not another payout.
+      (effect.kind === "finite_economy_pool" &&
+        effect.timing === "install" &&
+        effect.target === "economy.hosted_credit_bank" &&
+        effect.economyMode === "fixed_pool" &&
+        effect.finite === true &&
+        (effect.amount ?? 0) > 0 &&
+        restricted.some((pool) => pool.amount === effect.amount)),
   );
 }
 
@@ -54,12 +57,15 @@ export function runnerEffectsProvideCorpForcedDraw(
 export function runnerEffectsProvideEncounterIceDerez(
   effects: readonly AiHintStructuredEffect[] | undefined,
 ): boolean {
-  return effects?.some((effect) =>
-    effect.kind === "rez" &&
-    effect.scope === "ice" &&
-    effect.target === "derez" &&
-    effect.timing === "encounter_resolution",
-  ) ?? false;
+  return (
+    effects?.some(
+      (effect) =>
+        effect.kind === "rez" &&
+        effect.scope === "ice" &&
+        effect.target === "derez" &&
+        effect.timing === "encounter_resolution",
+    ) ?? false
+  );
 }
 
 export function runnerEffectsOnlyTaxCorpIceInstalls(
@@ -83,12 +89,15 @@ export function runnerEffectsOnlyTaxCorpIceInstalls(
 export function runnerEffectsProvideAccessTriggeredInstalledExpose(
   effects: readonly AiHintStructuredEffect[] | undefined,
 ): boolean {
-  return effects?.some((effect) =>
-    effect.kind === "expose_info" &&
-    effect.scope === "installed_card" &&
-    effect.timing === "on_access" &&
-    effect.target === "installed_corp_cards",
-  ) ?? false;
+  return (
+    effects?.some(
+      (effect) =>
+        effect.kind === "expose_info" &&
+        effect.scope === "installed_card" &&
+        effect.timing === "on_access" &&
+        effect.target === "installed_corp_cards",
+    ) ?? false
+  );
 }
 
 export function runnerEffectsProvidePostBreakIceTrash(
@@ -134,18 +143,39 @@ export function runnerEffectsProvideTopTrashRecovery(
 export function runnerEffectsProvideHeapRecovery(
   effects: readonly AiHintStructuredEffect[] | undefined,
 ): boolean {
-  return effects?.some((effect) =>
-    effect.kind === "card_recovery" &&
-    effect.scope === "heap" &&
-    (effect.target === "move_top_trash_to_grip" ||
-      effect.target === "search_trash_to_grip"),
-  ) ?? false;
+  return (
+    effects?.some(
+      (effect) =>
+        effect.kind === "card_recovery" &&
+        effect.scope === "heap" &&
+        (effect.target === "move_top_trash_to_grip" ||
+          effect.target === "search_trash_to_grip"),
+    ) ?? false
+  );
 }
 
 export function runnerEffectsProvideSearch(
   effects: readonly AiHintStructuredEffect[] | undefined,
 ): boolean {
   return effects?.some((effect) => effect.kind === "search") ?? false;
+}
+
+/** Paying credits/actions and sacrificing the search source are expenses.
+ * A fully described search-only card supplies neither credit nor action income.
+ * Additional canonical outputs keep their independent role evaluation. */
+export function runnerEffectsHaveOnlySearchOutput(
+  effects: readonly AiHintStructuredEffect[] | undefined,
+): boolean {
+  return (
+    runnerEffectsProvideSearch(effects) &&
+    effects!.every(
+      (effect) =>
+        effect.kind === "search" ||
+        (effect.kind === "program_trash" &&
+          effect.scope === "installed_program" &&
+          effect.target === "source.trash"),
+    )
+  );
 }
 
 export function runnerTargetProfilesProvideSearch(

@@ -5715,6 +5715,13 @@ die aktuelle Zielinstanzliste des Engine-Angebots; verdeckte Programme werden
 nicht aus einer allgemeinen Recovery-Kartenrolle abgeleitet. Entfernen der
 Quelle ist endlich und wird nicht als Trash- oder Heap-Erzeugung projiziert.
 
+Eine kanonisch vollständig beschriebene reine Suche, gegebenenfalls mit
+Selbst-Trash als Kosten, erhält die Suchrolle. Credit- und Aktionswörter in
+ihren Kosten begründen keine unabhängige Geld- oder Aktionswirtschaft.
+Handrolle und persistente Funktionsdeckung verwenden dieselbe Abgrenzung;
+Karten mit zusätzlichen kanonischen Ausgaben behalten ihre getrennte Prüfung.
+Paarung 1006 belegt Ariadnes falsche Wirtschaftsrolle trotz reiner Suchfunktion.
+
 ## ICE-Information und optionale Run-Choices
 
 Reine ICE-Aufklärung wird als `expose_info` mit Bereich `ice` projiziert und
