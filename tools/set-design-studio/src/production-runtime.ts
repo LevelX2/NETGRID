@@ -19,6 +19,10 @@ import { artworkCatalog, validateArtworkPng } from "./art-assets.ts";
 import { cardPreviewCatalog } from "./card-preview-assets.ts";
 import { normalCardImplementations } from "./normal-card-implementations.ts";
 import { ensure, textValue } from "./validation.ts";
+import {
+  rebaseProductionCode,
+  withProductionSource,
+} from "./production-code-rebase.ts";
 import type { AgentInput, WorkerOutput } from "./adapter.ts";
 import type {
   CardProduction,
@@ -463,6 +467,12 @@ export async function prepareProduction(input: AgentInput): Promise<void> {
   }
   let job = JSON.parse(readFileSync(recordFile, "utf8"));
   ensure(
+    !job.rebase,
+    "PRODUCTION_REBASE_INTERRUPTED",
+    "Unterbrochene Quellenzusammenführung vor der Weiterarbeit anhand ihrer gespeicherten Bäume prüfen.",
+    409,
+  );
+  ensure(
     job.approvalHash === approvalHash &&
       job.workspace === production.workspace &&
       (await gitAsync(production.workspace, ["rev-parse", "HEAD"])).trim() ===
@@ -625,12 +635,7 @@ export function validProductionCheckArguments(args: unknown): args is string[] {
       ))
   );
 }
-async function checkImplementation(
-  input: AgentInput,
-  checks: unknown,
-  signal: AbortSignal,
-) {
-  const production = input.basicDesign!.production!;
+function implementationChecks(checks: unknown): { args: string[] }[] {
   ensure(
     Array.isArray(checks) &&
       checks.length > 0 &&
@@ -639,13 +644,25 @@ async function checkImplementation(
     "Regelumsetzung benötigt tatsächlich ausführbare fokussierte Prüfungen.",
     422,
   );
-  for (const [index, check] of checks.entries()) {
+  for (const check of checks) {
     ensure(
       validProductionCheckArguments(check?.args),
       "PRODUCTION_CHECKS_INVALID",
       "Prüfauftrag benötigt konkrete pnpm-Testargumente.",
       422,
     );
+  }
+  return checks as { args: string[] }[];
+}
+async function checkImplementation(
+  input: AgentInput,
+  checks: { args: string[] }[],
+  signal: AbortSignal,
+  progress: (message: string) => void,
+) {
+  const production = input.basicDesign!.production!;
+  for (const [index, check] of checks.entries()) {
+    progress(`Führe Produktionsprüfung ${index + 1} von ${checks.length} aus.`);
     const starter = path.join(
       process.env.LOCALAPPDATA ?? "",
       "NETGRID/tools/run-tests.ps1",
@@ -1100,6 +1117,7 @@ export async function verifyProduction(
   output: WorkerOutput,
   signal: AbortSignal,
   assertCurrent: () => void,
+  progress: (message: string) => void = () => {},
 ): Promise<ProductionEvidence> {
   const basic = input.basicDesign!;
   const production = basic.production!;
@@ -1117,9 +1135,34 @@ export async function verifyProduction(
   let files: string[];
   let faces: CardProduction["faces"];
   if (production.stage === "implementation") {
-    await checkImplementation(input, body.checks, signal);
-    assertCurrent();
-    files = integrateProductionCode(production, basic.sessionId);
+    const checks = implementationChecks(body.checks);
+    progress("Code vorgelegt; warte auf den Prüf- und Übernahmeplatz.");
+    files = await withProductionSource(
+      production.sourceRepository,
+      async () => {
+        assertCurrent();
+        progress(
+          "Führe Kartenquellen mit dem aktuellen Stand zusammen und aktualisiere betroffene Register.",
+        );
+        await rebaseProductionCode(production, codeFiles(production), {
+          prepare: prepareProductionDependencies,
+          remove: (copy) => {
+            for (const [relative] of productionDependencyLinks(copy)) {
+              const link = path.join(copy.workspace, relative);
+              if (existsSync(link) && lstatSync(link).isSymbolicLink())
+                unlinkSync(link);
+            }
+          },
+        });
+        assertCurrent();
+        await checkImplementation(input, checks, signal, progress);
+        assertCurrent();
+        progress(
+          "Produktionsprüfungen bestanden; übernehme die Karte in das Quellprojekt.",
+        );
+        return integrateProductionCode(production, basic.sessionId);
+      },
+    );
     const published = normalCardImplementations(production.sourceRepository, [
       production.artifact,
     ]).records[0];
