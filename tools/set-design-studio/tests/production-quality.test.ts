@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
 import {
   mkdtempSync,
+  existsSync,
   mkdirSync,
   writeFileSync,
   readFileSync,
@@ -34,6 +35,73 @@ import {
   type AuthoringCatalog,
 } from "../src/authoring-sources.ts";
 import { layoutCommand } from "../src/production-runtime.ts";
+
+test("Beim Anlegen eines echten Produktionscheckouts läuft der Controller-Heartbeat weiter", async (t) => {
+  const root = mkdtempSync(
+    path.join(tmpdir(), "netgrid-production-heartbeat-"),
+  );
+  t.after(() => rmSync(root, { recursive: true, force: true }));
+  const source = path.join(root, "source");
+  const workspace = path.join(root, "job/checkout");
+  mkdirSync(source);
+  const git = (...args: string[]) =>
+    execFileSync("git", args, {
+      cwd: source,
+      encoding: "utf8",
+      windowsHide: true,
+      stdio: "pipe",
+    });
+  git("init", "--quiet");
+  git("config", "user.name", "Production fixture");
+  git("config", "user.email", "production-fixture@localhost");
+  writeFileSync(path.join(source, "README.md"), "Bound fixture source.\n");
+  git("add", "README.md");
+  git("commit", "--quiet", "-m", "Production fixture");
+  mkdirSync(path.join(source, "node_modules"));
+  mkdirSync(path.join(source, "tools/set-design-studio/node_modules"), {
+    recursive: true,
+  });
+  const production = {
+    artifact: {
+      projectId: "fixture-project",
+      baseSetRevision: 0,
+      hash: "a".repeat(64),
+      content: { kind: "card" },
+    },
+    sourceRepository: source,
+    runtimeRepository: source,
+    workspace,
+    stage: "implementation",
+    results: [],
+  } as unknown as CardProduction;
+  const input = {
+    basicDesign: {
+      sessionId: "heartbeat-fixture",
+      approval: { decisionHash: "b".repeat(64) },
+      production,
+    },
+  } as unknown as AgentInput;
+  let heartbeats = 0;
+  const timer = setInterval(() => heartbeats++, 1);
+  t.after(() => clearInterval(timer));
+  await prepareProduction(input);
+  clearInterval(timer);
+  assert.ok(
+    heartbeats > 0,
+    "Checkout preparation must not block heartbeat timers",
+  );
+  assert.equal(existsSync(path.join(workspace, "README.md")), true);
+  assert.equal(
+    JSON.parse(readFileSync(path.join(root, "job/job.json"), "utf8"))
+      .artifactHash,
+    production.artifact.hash,
+  );
+  assert.equal(
+    JSON.parse(readFileSync(path.join(root, "job/card.snapshot.json"), "utf8"))
+      .setProject.artifacts[0].hash,
+    production.artifact.hash,
+  );
+});
 
 test("Produktionscheckout erhält paketlokale Werkzeuge und externe Abhängigkeiten, Workspace-Code bleibt lokal", (t) => {
   const root = mkdtempSync(
@@ -148,7 +216,7 @@ test("Ein fehlendes lokales Workspace-Paket wird nicht durch Code aus dem Hauptc
   );
 });
 
-test("Angenommene Textrevision bindet CardSpec, vorhandene Illustration und Layoutsnapshot neu", (t) => {
+test("Angenommene Textrevision bindet CardSpec, vorhandene Illustration und Layoutsnapshot neu", async (t) => {
   const root = mkdtempSync(path.join(tmpdir(), "netgrid-editorial-binding-"));
   t.after(() => rmSync(root, { recursive: true }));
   const source = path.join(root, "source"),
@@ -299,7 +367,7 @@ test("Angenommene Textrevision bindet CardSpec, vorhandene Illustration und Layo
   mkdirSync(path.join(workspace, "tools/set-design-studio"), {
     recursive: true,
   });
-  prepareProduction(input);
+  await prepareProduction(input);
   assert.equal(
     readFileSync(
       path.join(workspace, "scripts/lib/node-card-frame.mjs"),
@@ -338,7 +406,7 @@ test("Angenommene Textrevision bindet CardSpec, vorhandene Illustration und Layo
       .artifactHash,
     next.hash,
   );
-  prepareProduction(input);
+  await prepareProduction(input);
   assert.equal(
     JSON.parse(readFileSync(path.join(source, artPath), "utf8")).assets.length,
     2,

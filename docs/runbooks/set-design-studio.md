@@ -47,6 +47,15 @@ Jeder Checkout verwendet seine eigene Datei
 Controllerlogs liegen daneben. Keine dieser Dateien wird versioniert.
 Der Starter verwendet ein verborgenes Fenster für Hintergrundprozesse.
 
+Das Anlegen eines Produktions-Worktrees und seine Git-Bindungsprüfung laufen
+asynchron, damit Controller-Heartbeat und HTTP während längerer Checkouts
+weiterlaufen. Nach der Vorbereitung wird die aktuelle Auftragsbindung erneut
+geprüft, bevor ein Worker startet. Ein synchroner Git-Checkout kann die
+15-Sekunden-Controller-Lease verlieren und die Instanz mit
+`CONTROLLER_UNHEALTHY / LOST_CONTROLLER_LEASE` stoppen. Der Regressionstest
+in `production-quality.test.ts` prüft laufende Heartbeats während einer echten
+Checkout-Anlage; die Lease wird dafür nicht verlängert.
+
 Vollständige deutsche und englische Kartenproben verwenden die vorhandenen
 zehn Typrahmen. Erzeugung, Bildfenster, Motivzuschnitte und offene Satzbefunde:
 [Typkartenproben](../ui-designsets/maintenance-window-studio/type-card-previews.md).
