@@ -2809,13 +2809,52 @@
     );
   }
 
+  function projectCardDisplayId(slot) {
+    const slots = snapshot.setProject?.artifacts.find(
+      (revision) => revision.content.kind === "set_skeleton",
+    )?.content.slots;
+    if (!slots)
+      throw new Error("Kartenkennungen benötigen das gebundene Setgerüst.");
+    const numbered = slots.flatMap((entry) => {
+      const match = /^(.+)-([cr])(\d+)$/.exec(entry.id);
+      return match ? [{ entry, match }] : [];
+    });
+    // Sets without an authored numbering scheme retain their own identifiers.
+    if (!numbered.length) return slot.id;
+    const prefix = numbered[0].match[1];
+    const next = { corp: 0, runner: 0 };
+    const labels = new Map();
+    for (const { entry, match } of numbered) {
+      if (
+        match[1] !== prefix ||
+        match[2] !== (entry.side === "corp" ? "c" : "r")
+      )
+        throw new Error(
+          "Das Setgerüst enthält widersprüchliche Kartenkennungen.",
+        );
+      next[entry.side] = Math.max(next[entry.side], Number(match[3]));
+      labels.set(entry.id, entry.id);
+    }
+    // New slots are appended by the controller. Retired slots reserve their number.
+    for (const entry of slots) {
+      if (labels.has(entry.id)) continue;
+      const number = String(++next[entry.side]).padStart(2, "0");
+      labels.set(
+        entry.id,
+        `${prefix}-${entry.side === "corp" ? "c" : "r"}${number}`,
+      );
+    }
+    const label = labels.get(slot.id);
+    if (!label)
+      throw new Error(
+        "Die Karte ist nicht an das aktuelle Setgerüst gebunden.",
+      );
+    return label;
+  }
+
   function projectCardBanner(slot) {
-    const identifier = el(
-      "span",
-      "card-id",
-      slot.id.length > 24 ? designTypeNames[slot.cardType] : slot.id,
-    );
-    identifier.title = `Kartenkennung: ${slot.id}`;
+    const identifier = el("span", "card-id", projectCardDisplayId(slot));
+    identifier.title = `Interne Studio-ID: ${slot.id}`;
     return el(
       "div",
       "card-tile-banner",
@@ -2826,6 +2865,8 @@
 
   function showProjectCard(slot, revision, context = { kind: "accepted" }) {
     const content = revision?.content;
+    const displayId =
+      context.kind === "tested" ? slot.id : projectCardDisplayId(slot);
     const node = dialog(
       `${context.kind === "tested" ? "Geprüfte Fassung · " : context.kind === "proposal" ? "Vorschlag · " : ""}${content ? content.texts.de.title : slot.id}`,
       true,
@@ -2840,7 +2881,10 @@
         badge(designTypeNames[content?.cardType || slot.cardType]),
         context.kind === "tested" ? null : badge(rarityNames[slot.rarity]),
       ),
-      definitions([["Kartenkennung", slot.id]]),
+      definitions([
+        ["Kartenkennung", displayId],
+        ...(displayId === slot.id ? [] : [["Interne Studio-ID", slot.id]]),
+      ]),
       context.kind === "tested"
         ? el(
             "p",
