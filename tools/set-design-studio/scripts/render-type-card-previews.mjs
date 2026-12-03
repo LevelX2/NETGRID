@@ -4,7 +4,7 @@ import path from "node:path";
 import { pathToFileURL, fileURLToPath } from "node:url";
 import { createHash } from "node:crypto";
 import { chromium } from "@playwright/test";
-import { ruleTextGroups } from "../../../scripts/lib/card-rule-symbols.mjs";
+import { regionRuleNote, ruleTextGroups } from "../../../scripts/lib/card-rule-symbols.mjs";
 import { normalCardImplementations } from "../src/normal-card-implementations.ts";
 import { readPrintedCardSpecBinding } from "../src/reference-cards.ts";
 import {
@@ -143,6 +143,7 @@ const labels = {
   },
 };
 const subtypeLabels = {
+  region: "Region",
   virus: "Virus",
   code_gate: "Code Gate",
   sentry: "Sentry",
@@ -270,12 +271,13 @@ for (const revision of revisions) {
         .split(/\n\s*\n/)
         .map((paragraph) => paragraph.replace(/\n/g, " ")),
       rulesText: text.rulesText,
+      ...(family === "upgrade" ? { ruleNote: regionRuleNote(header.subtypes, text.rulesText, `${content.slotId}-${locale}`) } : {}),
       ...(text.flavorText !== undefined ? { flavorText: text.flavorText } : {}),
       ruleGroups: text.rulesText.split(/\n\s*\n/).map((p) =>
         ruleTextGroups(p, {
           cardTitle: text.title,
           cardType: content.cardType,
-          cardTypeReferences: family === "agenda" ? ["node", "upgrade"] : false,
+          cardTypeReferences: family === "agenda" ? ["node", "upgrade"] : family === "upgrade",
         }),
       ),
       draft: `${snapshot.setProject.project.setRevision}`,

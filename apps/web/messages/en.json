@@ -2364,6 +2364,9 @@
       }
     },
     "details": {
+      "fortIceMoved": "{subject}: used {source} to move {ice} from {origin} to the outermost position of {destination}, paying {amount} credits.",
+      "fortIceMoveDeclined": "{subject}: declined to move ice to {destination} with {source}; paid no movement cost.",
+      "fortIceMoveOffered": "{source} offers the Corp an optional ice move to {destination}.",
       "subroutineModeChoiceOpened": "{source}: the Corp chooses an option for subroutine {number}.",
       "subroutineNormalChosen": "{subject}: chose the normal option on {source} · {outcome}.",
       "subroutineOverloadChosen": "{subject}: chose overload on {source} · placed an overload counter · {outcome}.",

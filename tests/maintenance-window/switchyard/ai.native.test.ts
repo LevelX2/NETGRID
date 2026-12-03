@@ -13,7 +13,7 @@ import { hashState } from "../../../packages/engine/src/index";
 import { apply, corpDeck, handCard, main } from "./fixture";
 import artifact from "../../../data/ai/card-spec-ai-hints-generated.json";
 
-it("keeps current live install and rez offers outside the maintenance access-protection family", () => {
+it("keeps the mandatory region installation outside the maintenance access-protection family", () => {
   const f = main({ copies: 0 });
   let state = f.state;
   const sourceId = handCard(state, 652);
@@ -24,7 +24,7 @@ it("keeps current live install and rez offers outside the maintenance access-pro
       kind: "move_rezzed_ice_from_other_fort_to_outermost_at_run_start",
     }),
   ]);
-  for (const type of ["install_card", "rez_card"] as const) {
+  for (const type of ["install_card"] as const) {
     const before = hashState(state);
     const input = buildAiDecisionInput(state, "corp", {
       difficulty: "hard",
@@ -42,7 +42,7 @@ it("keeps current live install and rez offers outside the maintenance access-pro
       (a) =>
         a.source === sourceId &&
         a.type === type &&
-        (type === "rez_card" || a.payload?.serverId === f.originId),
+        a.payload?.serverId === f.originId,
     )!;
     expect(action).toBeDefined();
     expect(action.corpMaintenancePreparationQuote).toBeUndefined();

@@ -2448,6 +2448,9 @@
       }
     },
     "details": {
+      "fortIceMoved": "{subject} : a utilisé {source} pour déplacer {ice} de {origin} à la position extérieure de {destination} et payé {amount} crédits.",
+      "fortIceMoveDeclined": "{subject} : a renoncé à déplacer une glace vers {destination} avec {source} ; aucun coût de déplacement payé.",
+      "fortIceMoveOffered": "{source} propose à la Corporation un déplacement facultatif de glace vers {destination}.",
       "subroutineModeChoiceOpened": "{source} : la Corpo choisit une option pour la routine {number}.",
       "subroutineNormalChosen": "{subject} : option normale de {source} choisie · {outcome}.",
       "subroutineOverloadChosen": "{subject} : surcharge de {source} choisie · pion Surcharge placé · {outcome}.",
