@@ -11,12 +11,12 @@ export const cardSpec = {
   text: {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
-      "Play only during your main phase outside a run.\n\nChoose an installed overloaded card you control with a printed maintenance credit cost. Pay that cost reduced by 2, to a minimum of 1 credit, without cost modifiers. Remove its overload counter.",
+      "Choose an overloaded card you control with a maintenance credit cost.\n\nPay 2 credits less than printed, to a minimum of 0 credits. Remove its overload counter.\n\n(No other cost modifiers apply.)",
     localizations: {
       de: {
         title: "Generalüberholung",
         rulesText:
-          "Spiele nur im eigenen Hauptzug außerhalb eines Runs.\n\nWähle eine eigene installierte überlastete Karte mit gedruckten Wartungscredits. Bezahle diese Credits, verringert um 2, mindestens 1 Credit, ohne Kostenmodifikatoren. Entferne ihren Überlastungsmarker.",
+          "Wähle eine eigene überlastete Karte mit Wartungscredits.\n\nZahle 2 Credits weniger als aufgedruckt, mindestens 0 Credits. Entferne ihren Überlastungsmarker.\n\n(Keine weiteren Kostenänderungen.)",
       },
     },
   },
@@ -72,7 +72,7 @@ export const cardSpec = {
             payment: {
               kind: "printed_repair_credits",
               reductionPerTarget: 2,
-              minimumPerTarget: 1,
+              minimumPerTarget: 0,
               modifiers: "ignore",
             },
             visibility: "public",
