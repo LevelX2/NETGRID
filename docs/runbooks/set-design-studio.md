@@ -1,6 +1,6 @@
 # Lokales NETGRID-Designstudio
 
-Stand: 2026-12-03
+Stand: 2026-12-04
 
 ## Start und Isolation
 
@@ -55,6 +55,14 @@ geprüft, bevor ein Worker startet. Ein synchroner Git-Checkout kann die
 `CONTROLLER_UNHEALTHY / LOST_CONTROLLER_LEASE` stoppen. Der Regressionstest
 in `production-quality.test.ts` prüft laufende Heartbeats während einer echten
 Checkout-Anlage; die Lease wird dafür nicht verlängert.
+
+Auch Layout-Snapshots (`read-tree`, `add --all`, `write-tree`) und ihre
+Git-Differenzen laufen asynchron. Ein großer Bildbestand darf weder bei der
+Vorbereitung noch bei der späteren Layoutübernahme den Heartbeat anhalten.
+Vor der Übernahme wird die aktuelle Produktionsbindung erneut geprüft;
+Kartenbildmanifeste werden erst nach diesem asynchronen Schritt aus dem
+aktuellen Bestand gelesen. Die Layoutregressionen prüfen laufende Heartbeats,
+erhaltene fremde Vorlagenänderungen und den Abbruch bei entzogener Freigabe.
 
 Vollständige deutsche und englische Kartenproben verwenden die vorhandenen
 zehn Typrahmen. Erzeugung, Bildfenster, Motivzuschnitte und offene Satzbefunde:
