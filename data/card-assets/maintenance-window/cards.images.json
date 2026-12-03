@@ -2,7 +2,7 @@
   "schemaVersion": "generated-set-card-images-v1",
   "setId": "maintenance-window",
   "imageFormat": "full_card",
-  "frameSHA256": "62b3237f10bc18bfedbdaab87f94d1efbe286a8483f0fc9ea7fe1b57fc4e5a80",
+  "frameSHA256": "08ecd79d17bba4a8cf68b0e3f5859728855512372756de66f37c137faed81fee",
   "cards": [
     {
       "cardId": 622,
@@ -504,14 +504,14 @@
         "de": "Stellwerk",
         "en": "Switchyard"
       },
-      "artifactHash": "0818fa8aaf05b4cb54b779ce6a2f73620752d0f7b226fc09f7131b1d52144967",
+      "artifactHash": "2c10a5e54e0bbc1b06554b99742daeaf626c6e2a0c73e13e4679cb3a14b0fb11",
       "en": {
-        "file": "generated-maintenance-window/maintenance_window_mw-c23-en-0854f746e0ada843.png",
-        "sha256": "0854f746e0ada843e823166c37441c7282882cb4cc2a40f5bfa50095fdc5bade"
+        "file": "generated-maintenance-window/maintenance_window_mw-c23-en-44564f072c0e5225.png",
+        "sha256": "44564f072c0e5225cf57d0633974526d4e1f5583833c4eac043c4befdbca93e7"
       },
       "de": {
-        "file": "generated-maintenance-window/maintenance_window_mw-c23-de-ba9bfe20d8fe14ef.png",
-        "sha256": "ba9bfe20d8fe14ef961c994234487c9fb806effa2b8d4304ee847709fcc8214c"
+        "file": "generated-maintenance-window/maintenance_window_mw-c23-de-c319dbc80969fcc1.png",
+        "sha256": "c319dbc80969fcc1142a82844fb0f8f030b0263b06d6c5f4b498e162062cff45"
       }
     },
     {
