@@ -1166,11 +1166,11 @@ window.NetgridBasicDesign = {
           ),
         );
       if (record.production?.faces?.length)
-        node.append(
+        node.querySelector(":scope > summary").after(
           el(
-            "details",
-            "basic-history-item",
-            el("summary", "", "Fertige Kartenbilder DE/EN"),
+            "section",
+            "basic-produced-card",
+            el("h4", "", "Fertige Kartenbilder · DE / EN"),
             el(
               "div",
               "basic-produced-faces",
