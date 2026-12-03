@@ -76,6 +76,10 @@ import {
   withCorpHostedBankRestTurnDevelopment,
 } from "../corp/economy/economy-discovery";
 import {
+  bindSelectedCorpLiquidGain,
+  resolveCorpLiquidGainWindow,
+} from "../corp/economy/liquid-gain-continuation";
+import {
   corpCandidateIsImmediateRootRezEconomySource,
   corpOpenEconomyPlanOwnsAction,
 } from "../corp/economy/economy-signals";
@@ -612,6 +616,7 @@ export function choosePlanFirstLiveAction(
   ): EngineWindowResolution | undefined => {
     if (planBoundRunnerEventInstallChoice) return undefined;
     return (
+      resolveCorpLiquidGainWindow(schedulerContext, previous) ??
       resolveCorpPunishTraceWindow(schedulerContext, previous) ??
       resolveCorpSubroutineModeTraceWindow(schedulerContext, previous) ??
       resolveCorpResourceTrashWindow(schedulerContext, previous) ??
@@ -832,6 +837,7 @@ export function choosePlanFirstLiveAction(
       );
     }
   }
+  bindSelectedCorpLiquidGain(input, result, candidates);
   bindSelectedCoverageSearchAction(input, result);
   bindSelectedRunnerProgramSearchAction(input, result, candidates);
   bindSelectedRunnerRunProgramSearch(input, result);

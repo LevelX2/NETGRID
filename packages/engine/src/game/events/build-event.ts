@@ -17,6 +17,7 @@ import {
 } from "@netgrid/shared";
 import type { PublicContextForActionDependencies } from "../../public-context";
 import { publicInstalledPositionContext } from "./public-installed-position-context";
+import { publicCreditGainContext } from "./public-credit-gain-context";
 import {
   buildPublicAbilitySchemaContext,
   abilityPayloadDiscriminatorEntries,
@@ -153,6 +154,7 @@ export function buildEventWithHost(
     ...actionUseContext,
     ...runnerCostPenaltySupportEventContext(state, legalAction),
     ...actionContext,
+    ...publicCreditGainContext(previousState, state, legalAction),
     ...installedPositionContext,
     ...publicCorpZoneObservations(
       previousState,

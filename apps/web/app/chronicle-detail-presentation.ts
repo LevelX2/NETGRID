@@ -113,6 +113,63 @@ export function chronicleEventDetail(
     );
   const roll = payloadRandomRoll(p);
 
+  const replacement = p.creditGainReplacement;
+  if (replacement) {
+    const { opened, resolved } = replacement;
+    const gainSourceId =
+      resolved?.sourceDefinitionId ?? opened?.sourceDefinitionId;
+    const gainSource = name(gainSourceId) ?? t("card.unknown");
+    const opening = opened
+      ? detail(
+          action === "play_operation"
+            ? "creditGainChoicePlayed"
+            : "creditGainChoiceOpened",
+          {
+            subject,
+            source: name(opened.sourceDefinitionId) ?? t("card.unknown"),
+            amount: opened.requestedCredits,
+          },
+        )
+      : undefined;
+    const completion = resolved
+      ? detail(
+          resolved.redirectedCredits > 0
+            ? "creditGainRedirected"
+            : "creditGainKept",
+          {
+            subject,
+            source: gainSource,
+            pool: resolved.poolCredits,
+            redirected: resolved.redirectedCredits,
+            hosted: resolved.hostedCredits,
+            target: name(resolved.targetDefinitionId) ?? t("card.unknown"),
+          },
+        )
+      : undefined;
+    if (!opening && !completion)
+      throw Error("chronicle_credit_gain_window_missing");
+    return {
+      visibility: "public",
+      groupLabel: t("group.economy"),
+      title: [
+        completion,
+        resolved?.interceptedCredits
+          ? detail("creditGainIntercepted", {
+              amount: resolved.interceptedCredits,
+            })
+          : undefined,
+        opening,
+      ]
+        .filter(Boolean)
+        .join(" · "),
+      category: "economy",
+      chips: [gainSource],
+      ...(gainSourceId
+        ? { cardDefinitionId: gainSourceId, cardTitle: gainSource }
+        : {}),
+    };
+  }
+
   if (
     s("fortRunWindowAbility") === "move_rezzed_ice_from_other_fort_to_outermost_at_run_start" &&
     n("movedIceCount") === 1

@@ -7,6 +7,7 @@ import {
 } from "@netgrid/shared";
 import { cardImplementationForDefinitionId } from "../card-implementations/registry";
 import { runnerDirectDrawProjectionPayload } from "./runner-draw-projection";
+import { controllerHasInstalledUnrezzedIce } from "./installed-unrezzed-ice-condition";
 import type { CardImplementationRuntimeDependencies } from "./card-implementation-runtime-dependency-types";
 import type {
   CardAbilityImplementation,
@@ -92,6 +93,20 @@ export function deterministicOnPlayResourcePayload(
     throw new Error(
       "RUN_STRENGTH_PROJECTION_REQUIRES_PURE_NEGATIVE_RUN_EFFECT",
     );
+  const effects = implementation?.effects ?? [];
+  const conditionalGainIndex = effects.findIndex(
+    (effect) =>
+      effect.kind === "gain_credits" && effect.condition !== undefined,
+  );
+  if (
+    conditionalGainIndex >= 0 &&
+    effects
+      .slice(0, conditionalGainIndex)
+      .some((effect) => effect.kind !== "gain_credits")
+  )
+    throw new Error(
+      "Conditional credit projection requires preceding credit gains only.",
+    );
   let gainCreditsAmount = 0;
   let drawCardsAmount = 0;
   const directDrawAmounts: number[] = [];
@@ -119,6 +134,13 @@ export function deterministicOnPlayResourcePayload(
       (effect.recipient === "controller" || effect.recipient === controller);
     if (!recipientMatchesController) continue;
     if (effect.kind === "gain_credits") {
+      if (effect.condition) {
+        if (!state)
+          throw new Error(
+            "Conditional credit projection requires the current state.",
+          );
+        if (!controllerHasInstalledUnrezzedIce(state, controller)) continue;
+      }
       gainCreditsAmount += Math.max(0, effect.amount);
     } else if (
       effect.kind === "gain_credits_for_runner_trash_history" &&
@@ -318,6 +340,7 @@ export function deterministicOnInstallResourcePayload(
   const gainCreditsAmount = effects.reduce((sum, effect) => {
     if (
       effect.kind !== "gain_credits" ||
+      effect.condition !== undefined ||
       (effect.recipient !== "controller" && effect.recipient !== controller) ||
       !Number.isSafeInteger(effect.amount) ||
       effect.amount <= 0

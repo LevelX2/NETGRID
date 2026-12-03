@@ -148,6 +148,7 @@ export type GainCreditsEffectImplementation = {
   kind: "gain_credits";
   recipient: "controller" | "runner" | "corp";
   amount: number;
+  condition?: { kind: "controller_has_installed_unrezzed_ice" };
   visibility: EventVisibilityClass;
 };
 
