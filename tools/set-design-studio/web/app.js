@@ -96,6 +96,7 @@
   let snapshot = null;
   let csrfToken = null;
   let currentView = "overview";
+  const openedOverviewDetails = new Set();
   let selectedCardId = null;
   let cardSearch = "";
   let cardSide = "all";
@@ -878,6 +879,11 @@
   }
 
   function activeWorkCard(task) {
+    const stage = {
+      implementation: "Regelumsetzung und Tests",
+      illustration: "Illustration",
+      layout: "Kartenbilder DE/EN",
+    }[task.basicDesign?.productionStage];
     const elapsed = el(
       "span",
       "work-elapsed",
@@ -889,17 +895,6 @@
       () => showTaskDetail(task.id),
       "button button-small button-subtle",
     );
-    const session = el(
-      "code",
-      "work-session",
-      task.sessionId
-        ? "Sitzung " +
-            task.sessionId.slice(0, 8) +
-            "…" +
-            task.sessionId.slice(-6)
-        : "Sitzung noch nicht gemeldet",
-    );
-    if (task.sessionId) session.title = task.sessionId;
     detail.setAttribute(
       "aria-label",
       "Auftragsdetails: " +
@@ -913,16 +908,15 @@
       el(
         "div",
         "work-job-heading",
-        el("h3", "", roleLabel(task.roleId)),
+        el("h3", "", stage ?? roleLabel(task.roleId)),
         badge("In Bearbeitung", "blue"),
       ),
       el("p", "work-target", workTargetLabel(task)),
-      el("p", "work-objective", taskSummary(task)),
+      stage ? null : el("p", "work-objective", taskSummary(task)),
       el(
         "div",
         "work-job-times",
         elapsed,
-        el("span", "", "Gestartet: " + date(task.startedAt)),
         el(
           "span",
           "",
@@ -931,7 +925,7 @@
             : "Noch keine Agentenmeldung nachgewiesen",
         ),
       ),
-      el("div", "work-job-footer", session, detail),
+      el("div", "work-job-footer", detail),
     );
     node.dataset.taskId = task.id;
     return node;
@@ -997,6 +991,16 @@
       el("span", "work-detail-arrow", "Details →"),
     );
     return row;
+  }
+
+  function rememberOverviewDetails(node, key) {
+    node.id = "overview-" + key;
+    node.open = openedOverviewDetails.has(key);
+    node.addEventListener("toggle", () => {
+      if (node.open) openedOverviewDetails.add(key);
+      else openedOverviewDetails.delete(key);
+    });
+    return node;
   }
 
   function overview() {
@@ -1074,6 +1078,7 @@
         button("Oberfläche neu laden", reloadSurface, "button button-subtle"),
       ),
     );
+    rememberOverviewDetails(administration, "administration");
     const openAdministration = () => {
       administration.open = !administration.open;
       if (administration.open)
@@ -1099,13 +1104,6 @@
             num(running.length) +
               (connected ? " aktuell aktiv" : " zuletzt aktiv"),
             running.length ? "blue" : "neutral",
-          ),
-          el(
-            "span",
-            "",
-            run
-              ? "Bis zu " + run.limits.concurrency + " gleichzeitig erlaubt"
-              : "Noch keine Kapazität festgelegt",
           ),
         ),
       ),
@@ -1276,6 +1274,7 @@
         ? el("div", "work-run-warning", runReasonView(run.reason))
         : null,
       activeSection,
+      basicDesignUI.summary(),
       failures.length
         ? panel(
             "Konkrete Blockaden und Rückgaben",
@@ -1295,8 +1294,25 @@
               " betroffene Aufträge · andere Arbeit kann weiterlaufen",
           )
         : null,
-      el("div", "two-columns work-next-columns", nextSection, waitingSection),
-      resultSection,
+      rememberOverviewDetails(
+        el(
+          "details",
+          "overview-administration",
+          el("summary", "", "Arbeitsdetails und letzte Ergebnisse"),
+          el(
+            "div",
+            "work-admin-body",
+            el(
+              "div",
+              "two-columns work-next-columns",
+              nextSection,
+              waitingSection,
+            ),
+            resultSection,
+          ),
+        ),
+        "work-details",
+      ),
       administration,
     );
   }
@@ -3984,6 +4000,9 @@
         link.setAttribute("aria-current", "page");
       else link.removeAttribute("aria-current");
     }
+    const navigationDetails = $("#navigation-details");
+    if (navigationDetails.querySelector('[aria-current="page"]'))
+      navigationDetails.open = true;
     $("#nav-card-count").textContent =
       snapshot.setProject && !showingSourceCandidates
         ? `${normalCardAvailability()} · ${num(snapshot.setProject.counts.cards)} Entwürfe`
@@ -4004,11 +4023,7 @@
       runs: runsView,
     };
     const content = views[currentView]();
-    $("#main").replaceChildren(
-      currentView === "overview" && snapshot.basicDesign
-        ? el("div", "stack", basicDesignUI.summary(), content)
-        : content,
-    );
+    $("#main").replaceChildren(content);
     updateConnection();
     if (focusId && !$("#dialog-root dialog[open]")) {
       const replacement = document.getElementById(focusId);

@@ -261,6 +261,8 @@ async function fixture(t: TestContext, basicDesign = false) {
     start,
     stop,
     command,
+    snapshot: () => store.snapshot(),
+    notify: () => server!.changed(),
     stats: () => ({ commandRequests, sessionRequests, streamRequests }),
     runStatus: () => store.snapshot().run!.status,
     basicTargetTitles: () =>
@@ -311,6 +313,168 @@ async function fixture(t: TestContext, basicDesign = false) {
     },
   };
 }
+
+test(
+  "Firefox stellt aktive Arbeit, Freigaben und vorgemerkte Aufträge vor Verlauf und fertige Karten",
+  { timeout: 45000 },
+  async (t) => {
+    const f = await fixture(t, true);
+    const state = f.snapshot();
+    const template = state.basicDesignOrders[0]!;
+    const now = new Date().toISOString();
+    const cards = state.basicDesignCards.slice(0, 5);
+    const order = (
+      title: string,
+      status: typeof template.status,
+      indexes: number[],
+    ) => {
+      const id = randomUUID();
+      const targets = indexes.map((index) => cards[index]!.target);
+      const value = {
+        ...structuredClone(template),
+        id,
+        title,
+        status,
+        scope: {
+          selector: {
+            kind: "cards" as const,
+            targetIds: targets.map((target) => target.id),
+          },
+          targets,
+          targetIds: targets.map((target) => target.id),
+        },
+        linkedTargetIds: targets.map((target) => target.id),
+      };
+      for (const index of indexes) {
+        const card = cards[index]!;
+        card.status = status;
+        card.currentOrderId = id;
+        card.orderIds = [id];
+        card.current = {
+          number: 1,
+          hash: hash(card.targetId),
+          orderId: id,
+          iteration: 1,
+          at: now,
+          reason: "Explizite UI-Fixture",
+          sketch: {
+            targetId: card.targetId,
+            side: "corp",
+            cardType: "upgrade",
+            workingTitle: card.target.title,
+            effect: "Erhalte 2 Credits.",
+            workingValues: "Rezkosten 2",
+            function: "Aufbau",
+            strengths: "Einfach",
+            weaknesses: "Kosten",
+          },
+        };
+      }
+      return value;
+    };
+    cards[0]!.target.title = "Offener Entwurf A";
+    cards[1]!.target.title = "Offener Entwurf B";
+    cards[2]!.target.title = "Sicherheit zahlt sich aus";
+    cards[3]!.target.title = "Bereits fertige Karte";
+    cards[4]!.target.title = "Laufende Kartenarbeit";
+    const active = order("Aktive Umsetzung", "producing", [4]);
+    const approval = order(
+      "Entwürfe zur Freigabe",
+      "awaiting_approval",
+      [0, 1],
+    );
+    const pending = {
+      ...order("Sicherheit zahlt sich aus", "attention", [2]),
+      resumeRequested: true,
+    };
+    const complete = order("Abgeschlossener Auftrag", "implemented", [3]);
+    state.basicDesignOrders = [active, approval, pending, complete];
+    state.basicDesignCards = cards;
+    state.basicDesign = active;
+    state.tasks = [state.tasks[0]!];
+    Object.assign(state.tasks[0]!, {
+      status: "running",
+      startedAt: now,
+      lastActivityAt: now,
+      basicDesign: {
+        ...state.tasks[0]!.basicDesign!,
+        sessionId: active.id,
+        kind: "production",
+        productionStage: "implementation",
+        targetIds: [cards[4]!.targetId],
+      },
+    });
+    state.run!.status = "running";
+    await f.page.route("**/api/state", (route) =>
+      route.fulfill({ json: state }),
+    );
+    await f.page.setViewportSize({ width: 1280, height: 1000 });
+    await f.page.goto(`${f.url}/#overview`);
+    await expect(f.page.locator(".active-work-section")).toContainText(
+      "Regelumsetzung und Tests",
+    );
+    await expect(
+      f.page.getByRole("heading", { name: "Deine Freigaben", exact: true }),
+    ).toBeVisible();
+    await expect(f.page.locator(".studio-order-summary")).toContainText(
+      "2 Karten warten auf deine Entscheidung",
+    );
+    await expect(f.page.locator(".studio-order-row")).toHaveCount(2);
+    await expect(f.page.locator(".studio-order-summary")).toContainText(
+      "Fortsetzung nach dem laufenden Auftrag vorgemerkt",
+    );
+    await expect(f.page.locator(".studio-order-summary")).not.toContainText(
+      "Abgeschlossener Auftrag",
+    );
+    await expect(f.page.locator("#overview-work-details")).not.toHaveAttribute(
+      "open",
+    );
+    await expect(f.page.locator("#navigation-details")).not.toHaveAttribute(
+      "open",
+    );
+    await f.page.locator("#overview-work-details > summary").click();
+    state.revision += 100;
+    f.notify();
+    await expect(f.page.locator("#snapshot-meta")).toContainText(
+      "Revision " + new Intl.NumberFormat("de-DE").format(state.revision),
+    );
+    await expect(f.page.locator("#overview-work-details")).toHaveAttribute(
+      "open",
+    );
+    await f.page.setViewportSize({ width: 390, height: 844 });
+    await expect(
+      f.page.locator(".studio-order-row").first().getByRole("button"),
+    ).toBeVisible();
+    assert.equal(
+      await f.page.evaluate(
+        "document.documentElement.scrollWidth > window.innerWidth",
+      ),
+      false,
+    );
+    await f.page
+      .getByRole("button", { name: "Entwürfe prüfen", exact: true })
+      .click();
+    await expect(
+      f.page.locator(`[data-target-id="${cards[0]!.targetId}"]`),
+    ).toHaveAttribute("open");
+    await f.page.locator('#navigation a[data-view="production"]').click();
+    const archive = f.page
+      .locator(".basic-archive")
+      .filter({
+        has: f.page.locator("summary", { hasText: "Umgesetzte Karten" }),
+      })
+      .first();
+    await expect(archive).not.toHaveAttribute("open");
+    await expect(
+      f.page.getByText("Bereits fertige Karte", { exact: true }).first(),
+    ).toBeHidden();
+    await archive.locator(":scope > summary").click();
+    await expect(
+      f.page.getByText("Bereits fertige Karte", { exact: true }).first(),
+    ).toBeVisible();
+    assert.deepEqual(f.pageErrors, []);
+  },
+);
 
 test(
   "Firefox zeigt neue Grunddesignziele ohne Fehlerspam und 32 Karten als kompakten Auftrag",
