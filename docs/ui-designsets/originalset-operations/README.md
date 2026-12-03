@@ -41,15 +41,36 @@ und öffentliche Ereignisse bleiben durch die Sprach- und Bildfassungen
 unverändert. Review-HTML und Kontaktbögen sind lokale Derivate; die
 versionierten Laufzeitbilder liegen ausschließlich in `rendered/full/`.
 
-## Aktueller Rahmenvorschlag
+## Aktueller Rahmen- und Bildvorschlag
 
-Die [lokale Gegenüberstellung](../../../data/card-assets/localized/de/rendered/review/operations-frame-proposal/index.html)
-zeigt Forderungseinzug und Verbindungsdatenprüfung mit einer asymmetrischen
-Kupferfassung: hochgezogene Ecke links, durchgehender beiger Hintergrund
-bis zum linken und unteren Rand, eine kurze linke Metallzunge und ein
-größeres rechtes Technikmodul mit Übergang in warmes gebürstetes Metall.
-Die Unterkante bleibt offen; schwarze Hintergrundflächen entfallen. Sie ist eine
-eigenständige Vorschau; die zehn Laufzeitbilder führen weiterhin den zuvor
-gesetzten Rahmen. Titel, Kosten, Regeln und deren Schriftgrößen bleiben in
-der Vorschau erhalten. Die reproduzierbare Quelle ist
-[`frame-proposal.mjs`](frame-proposal.mjs).
+Die [lokale Galerie](../../../data/card-assets/localized/de/rendered/review/operations-frame-proposal/index.html)
+zeigt alle zehn Karten mit neuen Illustrationen und der asymmetrischen
+Kupferfassung: hochgezogene Ecke links, durchgehender beiger Hintergrund bis
+zum linken und unteren Rand, eine etwas breitere und längere linke
+Metallzunge sowie ein größeres rechtes Technikmodul mit Übergang in warmes
+gebürstetes Metall. Die Unterkante bleibt offen; schwarze Hintergrundflächen
+entfallen. Eine [Gegenüberstellung](../../../data/card-assets/localized/de/rendered/review/operations-frame-proposal/comparison.html)
+zeigt Forderungseinzug und Verbindungsdatenprüfung mit dem bisherigen Stand.
+
+Die Bildregie folgt dem Nutzerfeedback: Operations bilden keine fortlaufende
+Geschichte mit derselben Hauptfigur. Die Galerie muss bereits vor der
+Übernahme auf ähnliche Gesichter, Frisuren, Posen und Bildaufbauten geprüft
+werden. Geräte, Architektur, Beobachtung und Arbeitsteams tragen jeweils
+den Vorgang der Karte. Wo Personen auftreten, unterscheiden sie sich in
+Alter, Erscheinungsbild, Kleidung und Rolle. Wichtige Merkmale erhalten
+weiterhin echten Bildraum rundherum, damit der Kartenausschnitt sie erhält.
+
+Die zehn neuen Bilder wurden mit dem eingebauten Imagegen-Werkzeug erzeugt.
+Der [gebundene Prompt- und Bildsatz](art-proposal.json) führt Motive, vollständige
+Prompts, Dateipfade unter `art/` und SHA-256-Werte. Die Vorschauquelle
+[`frame-proposal.mjs`](frame-proposal.mjs) prüft diese Bindungen, vollständigen
+Regelsatz, Kosten und Galeriebedienung beim Rendern. Alle zehn Kartenausschnitte
+wurden zusätzlich als Galerie visuell geprüft.
+
+Es bleibt eine eigenständige Vorschau; die zehn Laufzeitbilder führen weiterhin
+den zuvor gesetzten Stand. Titel, Kosten, Regeln und deren Schriftgrößen sind
+in der Vorschau erhalten. Reproduzierbar mit:
+
+```powershell
+node docs/ui-designsets/originalset-operations/frame-proposal.mjs
+```
