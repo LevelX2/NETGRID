@@ -104,6 +104,17 @@ keine neue Router-, VPN- oder Internetfreigabe ein.
 
 ## Bedienung
 
+Die **Übersicht** stellt aktive Arbeit, **Deine Freigaben** und weitere offene
+Kartenaufträge in den Vordergrund. Vorgemerkte Wiederaufnahmen erscheinen mit
+ihrem tatsächlichen Wartegrund. Die Freigabeübersicht zählt nur Karten, die
+heute noch zum jeweiligen Auftrag gehören; ein neuerer Auftrag übernimmt
+überlappende Karten. **Entwürfe prüfen** öffnet die betreffende Karte.
+Arbeitsdetails, letzte Ergebnisse und die Steuerung sind eingeklappt;
+geöffnete Bereiche bleiben beim Live-Refresh offen. Die Navigation hält
+Grunddesign und Umsetzung direkt erreichbar, weitere Ansichten stehen unter
+**Details und Verlauf**. In der Umsetzung stehen offene Karten zuerst;
+fertige Karten und abgeschlossene Aufträge sind getrennt eingeklappt.
+
 Änderungen und Freigaben werden hauptsächlich im begleitenden Chat formuliert;
 die Chatleitung setzt sie über die gebundenen Studio-Kommandos um. Die Ansicht
 **Grunddesign** zeigt jede Karte genau einmal mit aktuellem Stand, Status,
