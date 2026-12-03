@@ -5,7 +5,7 @@
     "scenarioPackId": "card-support-ai-supported-current",
     "scenarioId": "active_card_support_ai_supported",
     "status": "ai_supported",
-    "fingerprint": "fnv1a64x2:card-spec-ai-hint-evidence-v2:e6a3749c7258f458"
+    "fingerprint": "fnv1a64x2:card-spec-ai-hint-evidence-v2:3818ec56d666d562"
   },
   "cardIds": [
     3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23,
@@ -52,7 +52,7 @@
     642, 643, 644, 645, 646, 647, 648, 649, 650, 651, 652, 653, 654, 655, 656,
     657, 658, 659, 660, 661, 662, 663, 664, 665, 666, 667, 668, 669, 670, 671,
     672, 673, 674, 675, 676, 677, 678, 679, 680, 681, 682, 683, 684, 685, 686,
-    687
+    687, 688
   ],
   "cards": [
     {
@@ -54722,6 +54722,41 @@
           "data/scenarios/card-support-ai-supported-current.json#active_card_support_ai_supported"
         ],
         "requiredMechanics": ["install_program", "subtype_virus"]
+      }
+    },
+    {
+      "cardId": 688,
+      "cardRulesFingerprint": "fnv1a64x2:card-rules-v1:3ea4797c721c1e48",
+      "planningAnnotationsFingerprint": "fnv1a64x2:card-planning-annotations-v1:c3e066bdcf477de1",
+      "hint": {
+        "cardId": 688,
+        "side": "corp",
+        "cardType": "agenda",
+        "aiSupportStatus": "ai_supported",
+        "roles": [],
+        "planRoles": ["build_scoring_remote", "score_next_turn"],
+        "valueHints": {},
+        "tacticSignals": ["economy.card"],
+        "actionTacticSignals": ["economy.card"],
+        "conditions": [
+          { "kind": "requires_score_window" },
+          { "kind": "requires_scored_agenda" }
+        ],
+        "quality": {
+          "hintReviewed": true,
+          "needsHumanReview": false,
+          "strategyCovered": false
+        },
+        "scenarioRefs": [
+          "data/scenarios/card-support-ai-supported-current.json#active_card_support_ai_supported"
+        ],
+        "requiredMechanics": [
+          "advance",
+          "gain_credits_per_scored_agenda_point_on_score",
+          "install_remote",
+          "score_agenda",
+          "scoredAgenda"
+        ]
       }
     }
   ]

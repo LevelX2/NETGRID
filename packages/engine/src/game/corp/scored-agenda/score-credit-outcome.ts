@@ -6,6 +6,7 @@ import {
   type CorpScoreCreditOutcomeQuote,
 } from "@netgrid/shared";
 import { cardImplementationForDefinitionId } from "../../../card-implementations/registry";
+import { agendaPointsForScoredCard } from "../../win-conditions";
 
 export function scoreCreditSwingOutcome(
   creditsBefore: number,
@@ -46,7 +47,14 @@ export function corpScoreCreditOutcomeQuotePayload(
       : profile?.kind === "gain_credits_on_score" &&
           profile.recipient === "corp"
         ? creditsBefore + profile.amount
-        : undefined;
+        : profile?.kind === "gain_credits_per_scored_agenda_point_on_score"
+          ? creditsBefore +
+            profile.creditPerPoint *
+              [...state.corp.scoreArea, sourceCardInstanceId].reduce(
+                (sum, id) => sum + agendaPointsForScoredCard(state, id),
+                0,
+              )
+          : undefined;
   if (creditsAfter === undefined) return {};
   // The direct effect executes before on-score lifecycle effects. A compound
   // lifecycle must not silently turn this exact end balance into a partial one.

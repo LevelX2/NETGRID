@@ -1139,6 +1139,11 @@ export type CardScoredAgendaImplementation =
       visibility: Extract<EventVisibilityClass, "public">;
     }
   | {
+      kind: "gain_credits_per_scored_agenda_point_on_score";
+      creditPerPoint: number;
+      visibility: Extract<EventVisibilityClass, "public">;
+    }
+  | {
       kind: "add_counters_on_score";
       counterType: Extract<CounterType, "boon" | "remap" | "rebuild">;
       amount: number;

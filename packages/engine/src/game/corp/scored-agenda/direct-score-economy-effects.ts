@@ -7,6 +7,7 @@ import type {
 import type { CardScoredAgendaImplementation } from "../../../ability-engine/definition-types";
 import { applySequencePayloadPatch } from "./scored-agenda-sequence-types";
 import type { ScoredAgendaFlowHost } from "./scored-agenda-flow-host";
+import { agendaPointsForScoredCard } from "../../win-conditions";
 
 export function applyDirectScoreEconomyEffects(
   host: ScoredAgendaFlowHost,
@@ -15,18 +16,29 @@ export function applyDirectScoreEconomyEffects(
   scoredAgenda: CardScoredAgendaImplementation | undefined,
   legalAction: LegalAction | undefined,
 ): void {
-  if (scoredAgenda?.kind === "gain_credits_on_score") {
-    host.credits.gainCredits(scoredAgenda.recipient, scoredAgenda.amount);
+  if (
+    scoredAgenda?.kind === "gain_credits_on_score" ||
+    scoredAgenda?.kind === "gain_credits_per_scored_agenda_point_on_score"
+  ) {
+    const amount =
+      scoredAgenda.kind === "gain_credits_on_score"
+        ? scoredAgenda.amount
+        : scoredAgenda.creditPerPoint *
+          host.state.corp.scoreArea.reduce(
+            (sum, id) => sum + agendaPointsForScoredCard(host.state, id),
+            0,
+          );
+    host.credits.gainCredits("corp", amount);
     if (legalAction) {
       applySequencePayloadPatch(legalAction, {
-        onScoreGainCredits: scoredAgenda.amount,
-        gainedCredits: scoredAgenda.amount,
+        onScoreGainCredits: amount,
+        gainedCredits: amount,
         corpCreditsAfter: host.state.corp.credits,
       });
       appendScoreCreditEffect(legalAction, {
         effectId: `${definition.id}.score.gain_credits`,
         kind: "gain_credits",
-        amount: scoredAgenda.amount,
+        amount,
         definition,
       });
     }
