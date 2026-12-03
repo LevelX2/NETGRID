@@ -45,6 +45,12 @@ unter der Typzeile; Text, Symbole und ausgesparte Zahlenfelder werden gemeinsam
 vermessen. Der Profilwert von 28 Pixeln bleibt die Lesbarkeitsmarke für die
 ausdrücklich ausgewiesenen kompakten Fassungen.
 
+Die normale Druckfassung von Vorrangrelais / Priority Relay (671) verwendet
+die am 03.12.2026 freigegebene Ausnahme: feste 23,5 Pixel und das normale
+Bildfenster. `normalCardGeometry` führt diese Vorgabe unabhängig von den
+Studioentwürfen. Überlauf scheitert sichtbar; Schrift und Bildfenster werden
+bei dieser festen Vorgabe nicht automatisch verändert.
+
 Der kanonische Studioentwurf umfasst 65 Karten. Daraus
 entstehen 130 vollständige Proben, je eine deutsche und englische Fassung.
 Titel, Regeltext, gedruckte Werte, Untertypen, MU und Einzigartigkeit kommen
@@ -329,10 +335,13 @@ Geräteporträt `mw-c18-priority-relay-v2.png`. `topInset: 76` und
 `fit: xMidYMin slice` setzen das Bild bei y=118 unter die Titelzeile. Der
 charakteristische Kupferbügel bleibt vollständig sichtbar; der untere Sockel
 darf angeschnitten sein. Beide normalen Sprachfassungen wurden mit dem
-vollständigen aktuellen CardSpec-Text gerendert und visuell geprüft. Der
-Textsatz verwendet seit der Auswahl des Platinenmodul-Rahmens vom
-02.12.2026 den gemessenen zusätzlichen Regelraum bei mindestens 28 Pixeln.
-Der obere Kupferbügel bleibt auch im kleineren Bildfenster vollständig sichtbar.
+vollständigen aktuellen CardSpec-Text gerendert und visuell geprüft.
+Die am 03.12.2026 freigegebene kurze Variante 2 setzt beide normalen
+Sprachfassungen mit festen 23,5 Pixeln Hauptschrift und 17,86 Pixeln für den
+gedruckten Hinweis. Das Standardbildfenster bleibt 676 × 528 Pixel groß,
+die Regeln beginnen bei y=694. Wartung und Überlastungshinweis bleiben
+vollständig. `scripts/lib/priority-relay-card-layout.test.mjs` prüft die
+aktuellen DE-/EN-Texte und einen sichtbaren Fehler bei künftigem Überlauf.
 
 ## Node-Rahmen: Platinenmodul
 
@@ -342,6 +351,8 @@ asymmetrischen Busleisten und kantigen Anschlüssen. Die zwölf normalen
 Kartenbilder stammen aus den aktuellen CardSpecs und den vorhandenen
 eigenen Illustrationen. Vollständige Regeln und Hinweise bleiben erhalten;
 das Bildfenster verkleinert sich nur nach tatsächlicher Satzmessung.
+Vorrangrelais behält mit seiner freigegebenen kleineren Schrift das normale
+Bildfenster; alle übrigen Nodes behalten die Lesbarkeitsmarke von 28 Pixeln.
 Papierfläche, Querträger und Anschlussmodule folgen derselben Geometrie.
 
 Die gemeinsame Quelle `scripts/lib/node-card-frame.mjs` ist Teil des
