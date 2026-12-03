@@ -448,6 +448,11 @@ kanonischen Head auf; diese deterministische Zusammensetzung ist keine neue
 Kartenentscheidung. Geänderte gemeinsame Slots, belegte Zielplätze oder eine
 geänderte Setbindung benötigen weiterhin eine neue Inhaltsprüfung.
 
+Quellzusammenführung, Registererzeugung und das Schreiben des geprüften
+Git-Baums in den Produktionscheckout laufen als asynchrone Kindprozesse.
+Auch große Quelländerungen dürfen den Controller-Heartbeat und seinen Lease
+nicht während der Zusammenführung anhalten.
+
 Nach einem gemeinsamen Inhaltscheckpoint plant der Koordinator gegen den
 neuen Stand die nächste begrenzte Runde. Eine weitere unabhängige
 Planannahme, verfügbare Fähigkeiten und gültige Zielbindungen sind vor der
