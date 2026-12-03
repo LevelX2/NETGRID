@@ -4727,6 +4727,14 @@ Engine-Frame bietet die Aktivierung und ihre privaten Choices an. Die
 Coverage-Registry erlaubt dafür dem Hand-Owner die exakte `corp_window.rez`-
 Route. Rez selbst zieht keine Karte und verschiebt keine Archivkarte.
 
+Diese Vorbereitung beginnt derzeit bei einer bereits installierten Quelle.
+Der passende Funktionsbedarf erzeugt noch keinen Installationsweg aus HQ.
+Eine Installation zum Handabbau belegt deshalb keinen funktionalen Aufbauplan.
+Ebenso bewertet die aktuelle Rezvorbereitung den dünnen HQ-Bestand und den
+Pflichtziehhorizont, nicht die vorsorgliche Bereitstellung einer späteren
+HQ-Zugriffsreaktion. Ein ausführbarer Reaktionsresolver allein schließt diese
+Vorbereitungslücke nicht.
+
 Defense konsumiert `corpRootRezPreparationQuoteJson` als privaten bedingten
 Enginebeleg für lokale ICE-Rezrabatte, zusätzliche Root-Trashpreise und
 Runstart-ICE-Bewegung. Quelle, aktuelle Action, Version sowie Root- und
@@ -4767,14 +4775,27 @@ Spender. Ein kleinerer Creditbetrag erklärt diese Zustandskosten nicht für fre
 Die spätere Nutzung des derezzten ICE und ein späterer erfolgreicher Run bleiben
 unbekannt; der Current Step endet an einer frischen Engine-Fortsetzungsgrenze.
 
-`maintenanceIncomeRepairQuote` ist ein seitengenerischer aktueller Enginebeleg
-für Preis und wiederhergestellte unbedingte Aktions-Einkommensfunktion. Der
+`maintenanceIncomeRepairQuote` v2 ist ein seitengenerischer aktueller Enginebeleg
+für Preis und wiederhergestellte unbedingte Aktions-Einkommensfunktion. Er trennt
+die tatsächliche Aktionsquelle vom installierten Reparaturziel. Neben normaler
+Wartung kann die Engine eine aktuelle einzelne `repair_maintained_cards`-
+Handoperation mit ihrer echten Zahlung, Zielwirkung und Quellenentsorgung
+quotieren. Beide Routen bleiben je Ziel und tatsächlicher Quelle gebunden;
+auch ohne bezahlbare normale Wartung darf die echte Operation zugelassen sein. Der
 bestehende Economy-Owner darf deren konkrete Verbesserung als normale
 P5-Entwicklung aufnehmen. Er respektiert aktuelle Score-Reserven und vorhandene
 Aktionskapazität. Reparatur erzeugt keine sofortigen Credits; weitere
 Aktivierungen benötigen stets neue Engineangebote. Fehlende aktuelle Verbesserung,
 Reserve oder nutzbare Aktionskapazität begründen nur die aktuelle Zurückstellung,
 keinen behaupteten Nullwert für alle Zukunft.
+
+Die Archives-Root-Rückgewinnung konsumiert weiterhin nur ihre ausdrücklich
+modellierten Folgefunktionen: sofortigen garantierten positiven Geldertrag,
+finanzierte endliche Stärkevorbereitung und den geschlossenen Pflichtzieh-
+Recyclingbedarf. Automatisches oder wiederholbares Einkommen und gewöhnliches
+HQ-Nachfüllen erzeugen dort noch keinen Vorbereitungswert. Die nach einer
+manuellen Installation vorhandene Economy-/Handfunktion beweist deren
+Anschluss an die Rückgewinnung nicht.
 
 ### Quellengebundener Encounter-Stärkeschutz
 

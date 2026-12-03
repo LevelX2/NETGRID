@@ -9,6 +9,10 @@ import { executeMaintenanceAction } from "../access/maintenance-access-protectio
 import { cloneGameStateForAction } from "../apply-action-state";
 import { applyCreditGain } from "../economy/credit-gain";
 import { runnerInstalledCardIds } from "../state/card-server-lookup";
+import {
+  currentCorpRepairOperationBinding,
+  projectCurrentCorpRepairOperationForQuote,
+} from "../corp-repair-operation-quote-projection";
 
 function installedIds(state: GameState, side: "corp" | "runner") {
   return side === "runner"
@@ -71,16 +75,25 @@ export function visibleMaintenanceIncomeRepairQuote(
   state: GameState,
   action: LegalAction,
 ): MaintenanceIncomeRepairQuote | undefined {
-  if (action.type !== "repair_card") return;
+  const operation =
+    action.side === "corp" &&
+    action.type === "play_operation" &&
+    action.payload?.cardImplementationEffectKind === "repair_maintained_cards";
+  if (action.type !== "repair_card" && !operation) return;
   const side = action.side;
   const source = state.cardInstances[action.source];
+  const targetId = operation ? action.payload?.targetCardId : action.source;
+  const target =
+    typeof targetId === "string" ? state.cardInstances[targetId] : undefined;
   // Other repair families do not advertise an unconditional income function.
   // Their own Engine repair owner validates their installation and payment.
-  if (source && incomeAbilities(state, source.instanceId).length === 0) return;
+  if (!target || incomeAbilities(state, target.instanceId).length === 0) return;
   if (
-    !source?.maintenance ||
-    source.controller !== side ||
-    !installedIds(state, side).includes(source.instanceId) ||
+    !source ||
+    !target.maintenance ||
+    target.controller !== side ||
+    target.owner !== side ||
+    !installedIds(state, side).includes(target.instanceId) ||
     state.activeSide !== side ||
     state.timingPoint !== `${side}_action.main` ||
     state.run ||
@@ -88,9 +101,30 @@ export function visibleMaintenanceIncomeRepairQuote(
     action.expiresAtStateVersion !== state.stateVersion
   )
     throw Error("runner_income_repair_binding_invalid");
-  const prepared = cloneGameStateForAction(state);
-  executeMaintenanceAction(prepared, action);
-  const restoredIncome = incomeFunctions(prepared, source.instanceId).sort(
+  if (operation) currentCorpRepairOperationBinding(state, action);
+  const prepared = operation
+    ? projectCurrentCorpRepairOperationForQuote(state, action)
+    : cloneGameStateForAction(state);
+  if (!operation && !executeMaintenanceAction(prepared, action))
+    throw Error("income_repair_execution_unbound");
+  const currentCost = {
+    clicks: action.costs.reduce((n, c) => n + (c.clicks ?? 0), 0),
+    credits: action.costs.reduce((n, c) => n + (c.credits ?? 0), 0),
+  };
+  if (
+    prepared.cardInstances[target.instanceId]?.maintenance ||
+    prepared.cardInstances[target.instanceId]?.rezzed !== target.rezzed ||
+    prepared.stateVersion !== state.stateVersion ||
+    prepared.run ||
+    prepared.pendingChoice ||
+    prepared[side].credits !== state[side].credits - currentCost.credits ||
+    prepared[side].clicks !== state[side].clicks - currentCost.clicks ||
+    (operation &&
+      (!prepared.corp.archives.includes(source.instanceId) ||
+        prepared.corp.hq.includes(source.instanceId)))
+  )
+    throw Error("income_repair_execution_drift");
+  const restoredIncome = incomeFunctions(prepared, target.instanceId).sort(
     (a, b) =>
       b.creditedGain - a.creditedGain || a.sourceAbilityId - b.sourceAbilityId,
   )[0];
@@ -107,16 +141,15 @@ export function visibleMaintenanceIncomeRepairQuote(
     ),
   );
   return {
-    schemaVersion: "maintenance-income-repair-v1",
+    schemaVersion: "maintenance-income-repair-v2",
     side,
     actionId: action.actionId,
     stateVersion: state.stateVersion,
     sourceCardInstanceId: source.instanceId,
     sourceDefinitionId: source.definitionId,
-    currentCost: {
-      clicks: state[side].clicks - prepared[side].clicks,
-      credits: state[side].credits - prepared[side].credits,
-    },
+    targetCardInstanceId: target.instanceId,
+    targetDefinitionId: target.definitionId,
+    currentCost,
     creditsBeforeRepair: state[side].credits,
     creditsAfterRepair: prepared[side].credits,
     actionsAfterRepair: prepared[side].clicks,

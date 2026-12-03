@@ -5,6 +5,7 @@ import {
   type MaintenanceIncomeRepairQuote,
 } from "@netgrid/shared";
 import type { ActionSemanticCandidate } from "../action-semantic-candidate-types";
+import { currentMaintenanceRepairEffectFacts } from "./maintenance-repair-effect-facts";
 
 const integer = (v: unknown): v is number =>
   Number.isSafeInteger(v) && Number(v) >= 0;
@@ -29,6 +30,8 @@ export function validateIncomeRepairQuote(
       "stateVersion",
       "sourceCardInstanceId",
       "sourceDefinitionId",
+      "targetCardInstanceId",
+      "targetDefinitionId",
       "currentCost",
       "creditsBeforeRepair",
       "creditsAfterRepair",
@@ -37,8 +40,14 @@ export function validateIncomeRepairQuote(
       "restoredIncome",
       "futureActivations",
     ]) ||
-    q.schemaVersion !== "maintenance-income-repair-v1" ||
-    action.type !== "repair_card" ||
+    q.schemaVersion !== "maintenance-income-repair-v2" ||
+    (action.type !== "repair_card" &&
+      !(
+        action.side === "corp" &&
+        action.type === "play_operation" &&
+        action.payload?.cardImplementationEffectKind ===
+          "repair_maintained_cards"
+      )) ||
     q.side !== action.side ||
     q.actionId !== action.actionId ||
     q.stateVersion !== action.expiresAtStateVersion ||
@@ -47,6 +56,15 @@ export function validateIncomeRepairQuote(
     action.payload?.cardId !== action.source ||
     !integer(q.sourceDefinitionId) ||
     q.sourceDefinitionId === 0 ||
+    !integer(q.targetDefinitionId) ||
+    q.targetDefinitionId === 0 ||
+    typeof q.targetCardInstanceId !== "string" ||
+    q.targetCardInstanceId !==
+      (action.type === "repair_card"
+        ? action.source
+        : action.payload?.targetCardId) ||
+    (action.type === "repair_card" &&
+      q.targetDefinitionId !== q.sourceDefinitionId) ||
     !closed(q.currentCost, ["clicks", "credits"]) ||
     !integer(q.currentCost.clicks) ||
     !integer(q.currentCost.credits) ||
@@ -86,11 +104,18 @@ export function currentIncomeRepairQuote(
 ) {
   const q = validateIncomeRepairQuote(action);
   if (!q) return;
-  const source = (
+  const installed =
     input.side === "runner"
       ? (input.playerView.own.rig ?? [])
-      : input.playerView.servers.flatMap((s) => s.root)
+      : input.playerView.servers.flatMap((s) => s.root);
+  const source = (
+    action.type === "repair_card" ? installed : input.playerView.own.gripOrHq
   ).find((c) => c.instanceId === q.sourceCardInstanceId);
+  const target = installed.find((c) => c.instanceId === q.targetCardInstanceId);
+  const effect =
+    action.type === "play_operation"
+      ? currentMaintenanceRepairEffectFacts(input, action)
+      : undefined;
   if (
     input.side !== q.side ||
     input.playerView.activeSide !== q.side ||
@@ -101,8 +126,17 @@ export function currentIncomeRepairQuote(
     input.playerView.own.clicks - q.currentCost.clicks !==
       q.actionsAfterRepair ||
     !source?.known ||
-    !source.maintenance ||
-    source.definitionId !== q.sourceDefinitionId
+    source.definitionId !== q.sourceDefinitionId ||
+    !target?.known ||
+    !target.maintenance ||
+    target.rezzed !== true ||
+    target.definitionId !== q.targetDefinitionId ||
+    (action.type === "play_operation" &&
+      (!effect ||
+        effect.targets.length !== 1 ||
+        effect.targets[0]?.card.instanceId !== q.targetCardInstanceId ||
+        effect.cost.clicks !== q.currentCost.clicks ||
+        effect.cost.credits !== q.currentCost.credits))
   )
     throw Error("income_repair_actor_binding_failed");
   return q;

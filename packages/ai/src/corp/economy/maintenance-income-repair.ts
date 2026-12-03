@@ -26,7 +26,7 @@ export function corpMaintenanceIncomeRepairs(
     const improvement =
       q.restoredIncome.creditedGain - q.currentIncomePerAction;
     const server = input.playerView.servers.find((s) =>
-      s.root.some((c) => c.instanceId === action.source),
+      s.root.some((c) => c.instanceId === q.targetCardInstanceId),
     );
     if (!server) throw Error("corp_income_repair_fort_binding_missing");
     const reason =
@@ -51,7 +51,7 @@ export function corpMaintenanceIncomeRepairs(
     return [
       {
         kind: "restore_income",
-        needId: `income-repair:${action.source}`,
+        needId: `income-repair:${q.targetCardInstanceId}:via:${action.source}`,
         urgentForScore: false,
         sourceInstanceId: q.sourceCardInstanceId,
         sourceDefinitionId: q.sourceDefinitionId,
