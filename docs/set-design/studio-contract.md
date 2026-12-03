@@ -137,6 +137,11 @@ direkt um. Längere oder unklare Änderungen werden im Chat besprochen.
 optional `note`. Es verknüpft einen Folgeauftrag mit derselben Karte und
 übernimmt ausschließlich deren Bearbeitung. Die übrigen Karten bleiben in
 ihrem bisherigen Stand; die drei Designperspektiven starten nicht erneut.
+Einzelfreigaben prüfen die konkrete Kartenfassung über `versionHash`.
+Fortschritt anderer Worker entwertet eine unveränderte Karte nicht. Die
+Oberfläche reiht schnelle Freigaben ein; ein echter Fassungsfehler bleibt an
+der Karte sichtbar und wird durch Live-Refresh nicht ausgeblendet.
+
 Weitere Freigaben werden eingereiht und teilen mit den anderen unabhängigen
 Kartenaufträgen drei Worker. Der Controller nutzt freie Plätze über
 Auftragsgrenzen hinweg. Pausen und Fehler halten den betroffenen Auftrag an;
