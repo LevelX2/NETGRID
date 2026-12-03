@@ -18,6 +18,13 @@ export const cardSpec = {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
       "You may advance Shattered Remains before and after you rez it. When Runner accesses Shattered Remains, trash one piece of hardware for each advancement counter on it.",
+    localizations: {
+      de: {
+        title: "Corprunner-Überreste",
+        rulesText:
+          "Du darfst Shattered Remains vor und nach dem Rezzen entwickeln.\n\nGreift der Runner auf Shattered Remains zu, trashe pro Entwicklungsmarker darauf eine Hardware.",
+      },
+    },
   },
   rules: {
     schemaVersion: "card-rules-v1",

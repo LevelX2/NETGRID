@@ -111,7 +111,7 @@ describe("card image client service", () => {
       localCardImageUrl(400, {
         language: "de",
       }),
-    ).toBe("/api/card-images/400?skin=de&v=2026-12-03-localized-de-assets-14");
+    ).toBe("/api/card-images/400?skin=de&v=2026-12-03-localized-de-assets-15");
     expect(localCardImageUrl(213, { language: "de" })).toBe(
       "/api/card-images/213?v=2026-05-23-local-onr-assets-3",
     );
@@ -148,7 +148,7 @@ describe("card image client service", () => {
     "serves the authored German upgrade %s with its own title",
     (id, title) => {
       expect(localCardImageUrl(id, { language: "de" })).toBe(
-        `/api/card-images/${id}?skin=de&v=2026-12-03-localized-de-assets-14`,
+        `/api/card-images/${id}?skin=de&v=2026-12-03-localized-de-assets-15`,
       );
       expect(localizedDeCardTitle(id)).toBe(title);
       expect(hasGeneratedCardArt(id)).toBe(false);
@@ -170,7 +170,7 @@ describe("card image client service", () => {
     "serves the first German original ICE %s with its own title",
     (id, title) => {
       expect(localCardImageUrl(id, { language: "de" })).toBe(
-        `/api/card-images/${id}?skin=de&v=2026-12-03-localized-de-assets-14`,
+        `/api/card-images/${id}?skin=de&v=2026-12-03-localized-de-assets-15`,
       );
       expect(localizedDeCardTitle(id)).toBe(title);
       expect(localCardImageUrl(id, { language: "en" })).toBe(
@@ -191,7 +191,22 @@ describe("card image client service", () => {
     expect(ice).toHaveLength(106);
     for (const card of ice) {
       expect(localCardImageUrl(card.cardId, { language: "de" })).toBe(
-        `/api/card-images/${card.cardId}?skin=de&v=2026-12-03-localized-de-assets-14`,
+        `/api/card-images/${card.cardId}?skin=de&v=2026-12-03-localized-de-assets-15`,
+      );
+      expect(localizedDeCardTitle(card.cardId)).toBe(card.localizedTitle);
+    }
+  });
+
+  it("serves the first ten German Nodes with authored titles and their asset identities", () => {
+    const nodes = localizedDeCardSkinData.cards.filter(
+      (card) => card.type === "asset",
+    );
+    expect(nodes.map((card) => card.cardId)).toEqual([
+      520, 521, 522, 523, 524, 525, 526, 527, 528, 529,
+    ]);
+    for (const card of nodes) {
+      expect(localCardImageUrl(card.cardId, { language: "de" })).toBe(
+        `/api/card-images/${card.cardId}?skin=de&v=2026-12-03-localized-de-assets-15`,
       );
       expect(localizedDeCardTitle(card.cardId)).toBe(card.localizedTitle);
     }

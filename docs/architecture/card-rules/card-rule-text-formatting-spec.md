@@ -320,6 +320,12 @@ wie `[0]`, `[2]`, `[12]` und `[X]` werden als vollständige schwarze
 Credit-Münzen gesetzt. Die Token behalten ihren originalen Rohtext; weder
 die CardSpec noch der Tooltiptext wird für den Bildsatz umgeschrieben.
 
+Das ursprüngliche Aktionskürzel `A` vor Doppelpunkt oder Komma am
+Zeilenanfang wird als eine Aktion gesetzt, etwa `A:` oder `A, [3]:`.
+Der Rohtext bleibt erhalten; ein Buchstabe A im Fließtext ist kein
+Aktionssymbol. Nodes führen im CardSpec den Kartentyp `asset` und verwenden
+denselben grünen Platinenrahmen wie die normalen Node-Kartenbilder.
+
 Jede Subroutine beginnt links mit ihrem Marker in einer eigenen Symbolspalte.
 Die Marker stehen auf derselben linken Achse; der zugehörige Text ist
 linksbündig. Umgebrochene Folgezeilen beginnen unter dem Text der ersten Zeile,

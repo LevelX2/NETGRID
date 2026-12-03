@@ -21,6 +21,21 @@ export const cardSpec = {
           "BBS Whispering Campaign: bis zu 2 gehostete Credits nehmen",
       },
     ],
+    localizations: {
+      de: {
+        title: "BBS-Flüsterkampagne",
+        rulesText:
+          "Beim Rezzen legst du [16] aus der Bank auf BBS Whispering Campaign. Sind alle Credits genommen, trashe BBS Whispering Campaign.\n\nA: Nimm [2] von BBS Whispering Campaign.",
+        capabilityText: [
+          {
+            capabilityKey: capabilityKey(
+              "abilities_activated_corp_main_take_hosted_credits",
+            ),
+            actionLabel: "Bis zu 2 Credits nehmen",
+          },
+        ],
+      },
+    },
   },
   rules: {
     schemaVersion: "card-rules-v1",
