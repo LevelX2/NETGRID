@@ -1275,6 +1275,7 @@ for (const paused of [false, true])
           targetId: sibling.targetId,
           workingTitle: "Freie Werkstatt",
           workingTitleEn: "Open Workshop",
+          proposedRulesText: "Erhalte 2 Credits.",
           nameRationale:
             "Eine eigenständige Werkstatt steht für die Vorbereitung ihrer Werkzeuge.",
           comparisons: references.map((ref) => ({
@@ -1289,6 +1290,10 @@ for (const paused of [false, true])
     assert.equal(
       store.snapshot().basicDesignCards[1]!.current!.sketch.workingTitle,
       "Freie Werkstatt",
+    );
+    assert.equal(
+      store.snapshot().basicDesignCards[1]!.current!.sketch.proposedRulesText,
+      "Erhalte 2 Credits.",
     );
     assert.throws(
       () =>
@@ -2919,7 +2924,7 @@ for (const pauseBeforeRetry of [false, true])
     assert.equal(store.basicDesign()!.status, "awaiting_approval");
   });
 
-test("Planungsdetails ergänzen Namen, Motiv und echte Vergleiche, binden eine neue Fassung und bewahren die ursprüngliche Designrunde", (t) => {
+test("Planungsdetails ergänzen Namen, Motiv, Kartentext und echte Vergleiche, binden eine neue Fassung und bewahren die ursprüngliche Designrunde", (t) => {
   const { store, open } = fixture(t, true);
   newSet(store);
   drain(store);
@@ -2929,6 +2934,7 @@ test("Planungsdetails ergänzen Namen, Motiv und echte Vergleiche, binden eine n
     targetId: card.targetId,
     workingTitle: index === 0 ? "Wartungsmaske" : card.workingTitle,
     workingTitleEn: "Workshop Draft",
+    proposedRulesText: "Erhalte 2 Credits.",
     nameRationale:
       "Die Werkstatt bereitet ein Werkzeug vor. Der Regelgewinn stellt die nutzbare Vorbereitung dar.",
     comparisons: references.map((ref) => ({
@@ -2962,6 +2968,28 @@ test("Planungsdetails ergänzen Namen, Motiv und echte Vergleiche, binden eine n
     store.basicDesign()!.latestDraft!.hash,
     before.latestDraft!.hash,
   );
+  for (const proposedRulesText of ["", null, 2]) {
+    assert.throws(
+      () =>
+        command(store, "complete_basic_design_details", {
+          ...payload,
+          cards: [{ ...notes[0], proposedRulesText }],
+        }),
+      { code: "INVALID_INPUT" },
+    );
+    assert.equal(
+      store.basicDesign()!.latestDraft!.hash,
+      before.latestDraft!.hash,
+    );
+  }
+  assert.throws(
+    () =>
+      command(store, "complete_basic_design_details", {
+        ...payload,
+        cards: [{ ...notes[0], effect: "Eine andere Mechanik." }],
+      }),
+    { code: "INVALID_INPUT" },
+  );
   command(store, "complete_basic_design_details", payload);
   const after = store.basicDesign()!;
   assert.notEqual(after.latestDraft!.hash, before.latestDraft!.hash);
@@ -2982,6 +3010,7 @@ test("Planungsdetails ergänzen Namen, Motiv und echte Vergleiche, binden eine n
       `Gleicher Grundeffekt wie ${card.workingTitle}; Arbeitskarte 10 ist eine andere Karte.`,
     );
     assert.equal(card.nameRationale, notes[index]!.nameRationale);
+    assert.equal(card.proposedRulesText, notes[index]!.proposedRulesText);
     assert.equal(card.comparisons!.length, 3);
     assert.deepEqual(card.comparisons![0]!.source, references[0]!.source);
     assert.deepEqual(
@@ -3020,6 +3049,8 @@ test("Namensrevision aktualisiert Querverweise und Übersicht einmalig und erhä
   body.cards[0].workingTitleEn = "Airlock";
   body.cards[1].function =
     "Fächerzugriff und Airlock unterstützen Arbeitskarte 10.";
+  body.cards[1].proposedRulesText =
+    "Nutze Fächerzugriff oder Airlock für diese Vorbereitung.";
   body.summary = "Fächerzugriffs Prüfung und Airlock.";
   body.next = "ready_for_human";
   body.directives = "";
@@ -3076,6 +3107,10 @@ test("Namensrevision aktualisiert Querverweise und Übersicht einmalig und erhä
   assert.equal(
     after.latestDraft!.cards[1]!.function,
     "Alles auf einmal und Inner Airlock unterstützen Arbeitskarte 10.",
+  );
+  assert.equal(
+    after.latestDraft!.cards[1]!.proposedRulesText,
+    "Nutze Alles auf einmal oder Inner Airlock für diese Vorbereitung.",
   );
   assert.equal(
     after.latestDraft!.cards[0]!.nameRationale,
