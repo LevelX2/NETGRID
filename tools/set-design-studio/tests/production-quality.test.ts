@@ -127,9 +127,13 @@ test("Parallele Karten werden aus ihren Autorenquellen zusammengeführt und das 
     "junction",
   );
   addCard(workspace, "c", 3);
+  const sharedFile = "packages/cards/src/independent-shared.ts";
+  const sharedSource = "export const shared = true;\n";
+  writeFileSync(path.join(workspace, sharedFile), sharedSource);
   scenarios(workspace, [1, 3], "card-c");
   generate(workspace);
   addCard(source, "b", 2);
+  writeFileSync(path.join(source, sharedFile), sharedSource);
   scenarios(source, [1, 2], "card-b");
   generate(source);
   git(source, "add", ".");
@@ -151,7 +155,12 @@ test("Parallele Karten werden aus ihren Autorenquellen zusammengeführt und das 
   try {
     await rebaseProductionCode(
       production,
-      [indexPath, scenarioPath, "packages/cards/src/specs/c.card-spec.ts"],
+      [
+        indexPath,
+        scenarioPath,
+        "packages/cards/src/specs/c.card-spec.ts",
+        sharedFile,
+      ],
       {
         prepare: (copy) =>
           symlinkSync(
