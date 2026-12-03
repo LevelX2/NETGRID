@@ -2189,7 +2189,7 @@
         const ids = new Set();
         for (const record of value.records) {
           if (
-            !/^card:mw-[cr]\d{2}$/.test(record.cardId) ||
+            !/^card:[a-z0-9][a-z0-9-]{0,154}$/.test(record.cardId) ||
             ids.has(record.cardId) ||
             record.setId !== "maintenance-window" ||
             !Number.isSafeInteger(record.cardDefinitionId) ||
@@ -2218,7 +2218,7 @@
         const ids = new Set();
         for (const record of value.records) {
           if (
-            !/^mw-[cr]\d{2}-(de|en)$/.test(record.id) ||
+            !/^[a-z0-9][a-z0-9-]{0,154}-(de|en)$/.test(record.id) ||
             ids.has(record.id) ||
             record.cardId !== `card:${record.id.slice(0, -3)}` ||
             record.locale !== record.id.slice(-2) ||
