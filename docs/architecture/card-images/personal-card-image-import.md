@@ -1,6 +1,6 @@
 # Persönlicher Kartenbildimport
 
-Stand: 2026-08-20
+Stand: 2026-12-03
 
 ## Laufzeitvertrag
 
@@ -20,6 +20,38 @@ Remote-URLs, lokale Quellpfade und Paketpfade werden weder in PlayerViews noch
 in Browserpayloads, Replays, Events oder StateHash übernommen. Kartenbilder
 bleiben reine Anzeigeinhalte und verändern keine Spielregeln oder
 Kartenlegalität.
+
+### Bevorzugte Bildquelle
+
+Die lokale Anzeigeeinstellung `cardImageSourcePreference` verwendet `netgrid`
+(Standard) oder `personal`. Sie wird unabhängig von Oberflächen-, Karten- und
+Tooltip-Sprache im vorhandenen Browserwert
+`netgrid.cardImageSkinSettings.v1` gespeichert und auch für Replays geladen.
+Spielfeld, Katalog, Deckbau, Chronik und Bildtooltips verwenden dieselbe
+Quellenpräferenz; Bildtooltips behalten ihre eigene Sprachwahl.
+
+Die gewünschte Sprache hat Vorrang. Innerhalb einer Sprache wird zuerst die
+bevorzugte Quelle, danach die andere Quelle gewählt. Fehlt diese Sprachfassung,
+folgt Englisch mit derselben Quellenpriorität. Die aktuelle persönliche
+Collection enthält englische Kartenbilder; verfügbare deutsche oder französische
+NETGRID-Fassungen gewinnen daher bei entsprechender Sprachwahl auch gegenüber
+einem bevorzugten englischen Import. Originalscans gelten als persönliche
+Importe und gehören nicht zum ausgelieferten NETGRID-Bildbestand.
+
+Die gemeinsame Auflösung liegt in
+`apps/web/app/api/card-images/card-image-lookup.ts`. Bild-URLs enthalten die
+Präferenz ausdrücklich als `source=netgrid|personal`, damit unterschiedliche
+Quellenwahlen keine Cacheeinträge teilen. Ohne Parameter gilt `netgrid`;
+ungültige Werte werden mit `card_image_source_invalid` abgelehnt.
+Ein NETGRID-Bild als Ersatz für einen noch fehlenden bevorzugten Import wird
+revalidiert, statt die fehlende Importbindung dauerhaft zu cachen. Persönliche
+Bilder behalten die Bindung an ihre Collectionrevision.
+
+Der automatische Wechsel gilt für fehlende Bildzuordnungen beziehungsweise
+Sprachfassungen. Eine beschädigte Importbindung oder eine fehlende Datei eines
+registrierten Assets bleibt ein strukturierter Fehler; der Client versucht
+nach einem HTTP-Fehler keine andere Bildquelle. Gibt es kein anzeigbares Bild,
+greift die vorhandene Textdarstellung.
 
 ## Lokale Zuordnung
 

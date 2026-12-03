@@ -119,9 +119,13 @@
       "compactTitle": "Compact card with visible rules hint and full text on tooltip or focus"
     },
     "cardImages": {
-      "title": "Card language",
+      "title": "Card images and language",
       "localHelp": "For card images and text cards. If the selected edition is unavailable, English is shown.",
       "language": "Language of cards",
+      "preferredSource": "Preferred image source",
+      "preferNetgrid": "Prefer NETGRID card images",
+      "preferPersonal": "Prefer personal imports",
+      "sourceHelp": "If no matching image is available, the other source is used. The selected language takes priority.",
       "showSetBadges": "Show set badges"
     },
     "chronicle": {

@@ -14,8 +14,10 @@ Für ein neues Browserprofil gelten:
 - Automatische Corp-Pflichtziehung, Abwurf und Zugende an.
 - Karten-Tooltips als Bild, Verzögerung 1 Sekunde, Größe 135 %;
   übrige Kartengrößen 100 %, Regelübersetzung aus.
-- Kartendarstellung `placeholder`, bevorzugte deutsche Kartenbilder aus,
-  Setkennzeichen an, Chronik einfach.
+- Kartendarstellung `placeholder`, Kartensprache Englisch, bevorzugte Bildquelle
+  NETGRID (`cardImageSourcePreference: netgrid`), Setkennzeichen an,
+  Chronik einfach. Die gewählte Sprache hat bei der Bildauswahl Vorrang;
+  fehlende Fassungen verwenden die andere Quelle beziehungsweise Englisch.
 - Dunkles Farbschema, fixierte Kopfleiste und Cyberspace-Hintergrund an.
 - Ressourcenleiste automatisch, Aktionspanel angedockt,
   Hervorhebung aufgedeckter Karten an.

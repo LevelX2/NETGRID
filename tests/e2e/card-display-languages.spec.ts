@@ -78,6 +78,13 @@ test("Kartensprache und Tooltip-Sprache bleiben unabhängig und werden gespeiche
     name: "Sprache der Tooltips",
     exact: true,
   });
+  const imageSource = page.getByRole("combobox", {
+    name: "Bevorzugte Bildquelle",
+    exact: true,
+  });
+  await expect(imageSource).toHaveValue("netgrid");
+  await expect(imageSource.locator("option")).toHaveCount(2);
+  await imageSource.selectOption("personal");
   await expect(cards.locator("option")).toHaveCount(3);
   await expect(tooltips.locator("option")).toHaveCount(3);
   await expect(tooltips).toBeEnabled();
@@ -96,6 +103,7 @@ test("Kartensprache und Tooltip-Sprache bleiben unabhängig und werden gespeiche
   });
   await page.setViewportSize({ width: 480, height: 900 });
   await expect(cards).toBeVisible();
+  await expect(imageSource).toBeVisible();
   await expect(tooltips).toBeVisible();
   expect(
     await page.evaluate(() => document.documentElement.scrollWidth),
@@ -107,6 +115,7 @@ test("Kartensprache und Tooltip-Sprache bleiben unabhängig und werden gespeiche
   await page.reload();
   await openDisplaySettings(page);
   await expect(cards).toHaveValue("en");
+  await expect(imageSource).toHaveValue("personal");
   await expect(tooltips).toHaveValue("de");
   await page.locator(".optionsHeaderLocaleSelect select").selectOption("en");
   await expect(

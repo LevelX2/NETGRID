@@ -4,7 +4,11 @@ import path from "node:path";
 import { CardImageStore } from "@netgrid/card-images/runtime";
 import { createRuntimeCardsById } from "@netgrid/catalog";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { lookupCardImage, imageDir } from "./card-image-lookup";
+import {
+  lookupCardImage,
+  imageDir,
+  InvalidCardImageSourcePreferenceError,
+} from "./card-image-lookup";
 import { fullCardImageAsset } from "../../card-image-manifest";
 
 vi.mock("@netgrid/catalog", async (importOriginal) => {
@@ -26,6 +30,138 @@ afterEach(async () => {
 });
 
 describe("card image lookup", () => {
+  it.each([undefined, "netgrid", "personal"] as const)(
+    "chooses the requested source with both English faces available (%s)",
+    async (source) => {
+      const asset = fullCardImageAsset(622, "en")!,
+        store = await personalFace(asset.printingId);
+      await expect(
+        lookupCardImage(
+          "622",
+          `http://netgrid.local/api/card-images/622?v=${asset.sha256}${source ? `&source=${source}` : ""}`,
+          { personalStore: store },
+        ),
+      ).resolves.toMatchObject({
+        kind: source === "personal" ? "personal" : "generated",
+      });
+    },
+  );
+
+  it.each(["netgrid", "personal"] as const)(
+    "uses the other source only when the preferred %s face is absent",
+    async (source) => {
+      const store = await personalFace("onr_v1_188_ai-chief-financial-officer");
+      await expect(
+        lookupCardImage(
+          "400",
+          `http://netgrid.local/api/card-images/400?source=${source}`,
+          { personalStore: store },
+        ),
+      ).resolves.toMatchObject({ kind: "personal" });
+      const asset = fullCardImageAsset(622, "en")!;
+      await expect(
+        lookupCardImage(
+          "622",
+          `http://netgrid.local/api/card-images/622?v=${asset.sha256}&source=${source}`,
+          { personalStore: store },
+        ),
+      ).resolves.toMatchObject({
+        kind: "generated",
+        versioned: source === "netgrid",
+      });
+    },
+  );
+
+  it.each(["netgrid", "personal"] as const)(
+    "keeps the requested German edition ahead of an English import (%s)",
+    async (source) => {
+      const asset = fullCardImageAsset(622, "de")!,
+        store = await personalFace(asset.printingId);
+      await expect(
+        lookupCardImage(
+          "622",
+          `http://netgrid.local/api/card-images/622?skin=de&source=${source}`,
+          { personalStore: store },
+        ),
+      ).resolves.toMatchObject({ kind: "generated", relativePath: asset.file });
+    },
+  );
+
+  it.each(["netgrid", "personal"] as const)(
+    "uses source priority for English when the requested French face is absent (%s)",
+    async (source) => {
+      const asset = fullCardImageAsset(650, "en")!,
+        store = await personalFace(asset.printingId);
+      await expect(
+        lookupCardImage(
+          "650",
+          `http://netgrid.local/api/card-images/650?skin=fr&source=${source}`,
+          { personalStore: store },
+        ),
+      ).resolves.toMatchObject({
+        kind: source === "personal" ? "personal" : "generated",
+      });
+    },
+  );
+
+  it("revalidates the NETGRID replacement so a later preferred import takes effect", async () => {
+    const asset = fullCardImageAsset(622, "en")!,
+      store = new CardImageStore({ root: await temporaryRoot() }),
+      url = `http://netgrid.local/api/card-images/622?source=personal&v=${asset.sha256}`;
+    await expect(
+      lookupCardImage("622", url, { personalStore: store }),
+    ).resolves.toMatchObject({
+      kind: "generated",
+      versioned: false,
+    });
+    const imported = await store.putAssetVariants({
+      variants: [imageVariant("master"), imageVariant("full")],
+    });
+    await store.applyBindings("personal", [
+      { printingId: asset.printingId, assetHash: imported.assetHash },
+    ]);
+    await expect(
+      lookupCardImage("622", url, { personalStore: store }),
+    ).resolves.toMatchObject({ kind: "personal" });
+    await store.removeBinding("personal", asset.printingId);
+    await expect(
+      lookupCardImage("622", url, { personalStore: store }),
+    ).resolves.toMatchObject({ kind: "generated", versioned: false });
+  });
+
+  it("does not hide a damaged preferred import behind an available NETGRID face", async () => {
+    const asset = fullCardImageAsset(622, "en")!,
+      store = await personalFace(asset.printingId),
+      binding = await store.resolveBinding("personal", asset.printingId),
+      imported = await store.readAsset(binding!.assetHash);
+    await rm(store.absoluteVariantPath(imported.variants.full!), {
+      force: true,
+    });
+    await expect(
+      lookupCardImage(
+        "622",
+        "http://netgrid.local/api/card-images/622?source=personal",
+        { personalStore: store },
+      ),
+    ).rejects.toMatchObject({ code: "personal_image_invalid" });
+    await expect(
+      lookupCardImage(
+        "622",
+        "http://netgrid.local/api/card-images/622?source=netgrid",
+        { personalStore: store },
+      ),
+    ).resolves.toMatchObject({ kind: "generated" });
+  });
+
+  it("rejects an invalid source preference", async () => {
+    await expect(
+      lookupCardImage(
+        "622",
+        "http://netgrid.local/api/card-images/622?source=unknown",
+      ),
+    ).rejects.toBeInstanceOf(InvalidCardImageSourcePreferenceError);
+  });
+
   it.each(["en", "de"] as const)(
     "finds normal complete %s set faces under IMAGE_DIR with exact hash versions",
     async (language) => {
@@ -268,4 +404,20 @@ async function temporaryRoot(): Promise<string> {
   const root = await mkdtemp(path.join(tmpdir(), "netgrid-card-lookup-"));
   temporaryRoots.push(root);
   return root;
+}
+
+async function personalFace(printingId: string): Promise<CardImageStore> {
+  const store = new CardImageStore({ root: await temporaryRoot() });
+  const asset = await store.putAssetVariants({
+    variants: [
+      imageVariant("master"),
+      imageVariant("full"),
+      imageVariant("thumb"),
+      imageVariant("preview"),
+    ],
+  });
+  await store.applyBindings("personal", [
+    { printingId, assetHash: asset.assetHash },
+  ]);
+  return store;
 }

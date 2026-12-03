@@ -188,11 +188,7 @@ export function CatalogPanel({
   const [catalogImageUnavailable, setCatalogImageUnavailable] = useState(false);
   useEffect(() => {
     setCatalogImageUnavailable(false);
-  }, [
-    detail?.catalogCardId,
-    catalogImageSource.src,
-    catalogImageSource.fallbackSrc,
-  ]);
+  }, [detail?.catalogCardId, catalogImageSource.src]);
 
   const catalogImageUrl = catalogImageUnavailable
     ? undefined
@@ -439,7 +435,6 @@ export function CatalogPanel({
                   <>
                     <CardImage
                       src={catalogImageUrl}
-                      fallbackSrc={catalogImageSource.fallbackSrc}
                       variant="preview"
                       decorative
                       priority

@@ -58,7 +58,7 @@ export function DeckCardThumb({
 
   useEffect(() => {
     setImageUnavailable(false);
-  }, [cardId, imageSource.src, imageSource.fallbackSrc]);
+  }, [cardId, imageSource.src]);
 
   const imageUrl = imageUnavailable ? undefined : imageSource.src;
   const hasGeneratedImage = hasGeneratedCardArt(cardId);
@@ -75,7 +75,6 @@ export function DeckCardThumb({
         <>
           <CardImage
             src={imageUrl}
-            fallbackSrc={imageSource.fallbackSrc}
             variant="thumb"
             decorative
             onUnavailable={() => setImageUnavailable(true)}

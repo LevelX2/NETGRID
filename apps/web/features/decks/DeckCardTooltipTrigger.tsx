@@ -108,7 +108,7 @@ export function DeckCardTooltipTrigger({
   );
   useEffect(() => {
     setTooltipImageUnavailable(false);
-  }, [tooltipImageId, tooltipImageSource.src, tooltipImageSource.fallbackSrc]);
+  }, [tooltipImageId, tooltipImageSource.src]);
 
   const tooltipImageUrl = tooltipImageUnavailable
     ? undefined
@@ -426,7 +426,6 @@ export function DeckCardTooltipTrigger({
                   <CardImage
                     className="cardTooltipImage"
                     src={tooltipImageUrl}
-                    fallbackSrc={tooltipImageSource.fallbackSrc}
                     variant="preview"
                     priority
                     decorative

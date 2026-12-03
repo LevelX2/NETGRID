@@ -14006,6 +14006,10 @@ select,
   padding: 6px 10px;
 }
 
+.cardImageSourceControl {
+  grid-column: 1 / -1;
+}
+
 .cardSizeSettings {
   display: grid;
   gap: 8px;
