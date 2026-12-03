@@ -1,0 +1,102 @@
+import { readFileSync } from "node:fs";
+import { fileURLToPath } from "node:url";
+import { build } from "esbuild";
+import { expect, test } from "@playwright/test";
+
+const webDirectory = new URL("../../apps/web/", import.meta.url);
+const stylesheetUrl = new URL("app/globals.css", webDirectory);
+const stylesheet = readFileSync(stylesheetUrl, "utf8").replace(
+  /@import "([^"]+)";/g,
+  (_, path: string) => readFileSync(new URL(path, stylesheetUrl), "utf8"),
+);
+
+let fixtureScript: string;
+test.beforeAll(async () => {
+  // Mount the production triggers without starting a match or loading private art.
+  const bundle = await build({
+    stdin: {
+      resolveDir: fileURLToPath(webDirectory),
+      loader: "tsx",
+      contents: `
+        import {createRoot} from "react-dom/client";
+        import {useState} from "react";
+        import {IntlProvider} from "use-intl/react";
+        import messages from "./messages/de.json";
+        import {CardView} from "./features/cards/CardView";
+        import {ChronicleCardTrigger} from "./features/chronicle/ChronicleCardTrigger";
+        import {DeckCardTooltipTrigger} from "./features/decks/DeckCardTooltipTrigger";
+        import {CardScaleSettingsContext, CardTooltipSettingsContext} from "./features/cards/card-display-settings";
+        import {CatalogCardPresentationsProvider} from "./features/catalog/catalog-card-presentations";
+        const card = {catalogCardId: 645, title: "Mongoose", type: "ice", subtypes: [], text: "End the run.", numeric: {}};
+        function Fixture() {
+          const [percent, setPercent] = useState(100);
+          return <IntlProvider locale="de" messages={messages} timeZone="UTC">
+            <CatalogCardPresentationsProvider value={{}}>
+              <CardScaleSettingsContext.Provider value={{tooltipPercent: percent, handPercent: 100, archivePercent: 100, zonePercent: 100, boardPercent: 100, rigPercent: 100, specialZonePercent: 100}}>
+                <CardTooltipSettingsContext.Provider value={{mode: "image", language: "en", hoverOpenDelayMs: 300}}>
+                  {[50, 100, 170].map(value => <button key={value} onClick={() => setPercent(value)}>{value}%</button>)}
+                  <div style={{width: 108, marginTop: 20}}>
+                    <CardView card={{...card, instanceId: "sized-ice", definitionId: 645, known: true, rezzed: true}} displayMode="placeholder" />
+                  </div>
+                  <ChronicleCardTrigger className="scaleChronicle" card={card} item={{id: "sized-entry", cardDetailLines: []}} displayMode="placeholder" disabled={false} title="Chronik" onClick={() => {}}>Chronik</ChronicleCardTrigger>
+                  <DeckCardTooltipTrigger className="scaleDeck" card={card} detail={{...card, side: "corp", setId: "maintenance-window", setName: "Maintenance Window", collectorNumber: "645"}} cardId={645} onSelect={() => {}}>Deck</DeckCardTooltipTrigger>
+                </CardTooltipSettingsContext.Provider>
+              </CardScaleSettingsContext.Provider>
+            </CatalogCardPresentationsProvider>
+          </IntlProvider>;
+        }
+        createRoot(document.getElementById("root")).render(<Fixture />);
+      `,
+    },
+    bundle: true,
+    write: false,
+    platform: "browser",
+    format: "iife",
+    jsx: "automatic",
+    define: { "process.env.NODE_ENV": '"production"' },
+    logLevel: "silent",
+  });
+  fixtureScript = bundle.outputFiles[0]!.text;
+});
+
+for (const width of [390, 1280]) {
+  for (const [name, triggerSelector, tooltipSelector] of [
+    ["Spielbrett", '[data-testid="known-card"]', ".cardTooltip.visible"],
+    ["Chronik", ".scaleChronicle", ".chronicleCardTooltip.visible"],
+    ["Deck", ".scaleDeck", ".cardTooltip.visible"],
+  ]) {
+    test(`${name}: Bild-Tooltip folgt der Größe bis 170 Prozent bei ${width}px`, async ({
+      page,
+    }) => {
+      await page.setViewportSize({ width, height: 900 });
+      await page.route("**/api/card-images/**", (route) =>
+        route.fulfill({
+          contentType: "image/svg+xml",
+          body: '<svg xmlns="http://www.w3.org/2000/svg" width="500" height="700"><rect width="500" height="700" fill="#224466"/></svg>',
+        }),
+      );
+      await page.setContent(
+        '<base href="http://netgrid.test/"><div id="root"></div>',
+      );
+      await page.addStyleTag({ content: stylesheet });
+      await page.addScriptTag({ content: fixtureScript });
+      const tooltip = page.locator(tooltipSelector!);
+      for (const percent of [50, 100, 170]) {
+        await page
+          .getByRole("button", { name: `${percent}%`, exact: true })
+          .click();
+        await page.locator(triggerSelector!).hover();
+        await expect(tooltip).toBeVisible();
+        await expect
+          .poll(() =>
+            tooltip.evaluate((element) =>
+              Math.round(element.getBoundingClientRect().width),
+            ),
+          )
+          .toBe(Math.min(Math.round((220 * percent) / 100), width - 32));
+        await page.mouse.move(width - 1, 0);
+        await expect(tooltip).toBeHidden();
+      }
+    });
+  }
+}

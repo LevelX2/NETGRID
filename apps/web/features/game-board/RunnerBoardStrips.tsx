@@ -267,18 +267,18 @@ export function RunnerRigStrip({
   const t = useTranslations("Board.runnerZones");
   const cardPresentationsById = useCatalogCardPresentations();
   const locale = useLocale();
-  const { zonePercent } = useCardScaleSettings();
-  const zoneCardScale = Math.max(
+  const { rigPercent } = useCardScaleSettings();
+  const rigCardScale = Math.max(
     CARD_SCALE_PERCENT_MIN / 100,
-    zonePercent / 100,
+    rigPercent / 100,
   );
   const opponentRigStyle = useMemo(
     () =>
       ({
-        "--zone-card-scale": String(zoneCardScale),
-        "--mini-cards-min-width": `${Math.round(CARD_DISPLAY_BASE_MIN_WIDTH * zoneCardScale)}px`,
+        "--zone-card-scale": String(rigCardScale),
+        "--mini-cards-min-width": `${Math.round(CARD_DISPLAY_BASE_MIN_WIDTH * rigCardScale)}px`,
       }) as CSSProperties,
-    [zoneCardScale],
+    [rigCardScale],
   );
   const [rigCollapsed, setRigCollapsed] = useState(false);
   if (opponentSide(view.side) !== "runner") return null;

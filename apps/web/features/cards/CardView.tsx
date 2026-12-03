@@ -667,7 +667,7 @@ export function CardView({
       Math.min(cardRect.left + 6, window.innerWidth - tooltipMaxWidth - margin),
     );
     const tooltipSizeStyle = showImageTooltip
-      ? { width: `${tooltipMaxWidth}px` }
+      ? { width: `${tooltipMaxWidth}px`, maxWidth: `${tooltipMaxWidth}px` }
       : { width: "max-content", maxWidth: `${tooltipMaxWidth}px` };
     const top =
       nextTooltipPlacement === "below" ? cardRect.bottom + 8 : cardRect.top - 8;
