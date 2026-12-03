@@ -471,6 +471,29 @@ test("Parallele neue Karten erhalten unterschiedliche gebundene Definition-IDs u
   });
   drain(store);
   const orders = [approveCard(store, 0), approveCard(store, 1)];
+  const heldReviews: Claim[] = [];
+  let elaborations = 0;
+  for (let count = 0; count < 30 && elaborations < 2; count++) {
+    store.advanceProject();
+    const work = claim(store);
+    assert.notEqual(work.input.basicDesign!.stage, "production");
+    if (work.task.roleId === "rules-editor") heldReviews.push(work);
+    else {
+      finish(store, work);
+      if (work.input.basicDesign!.stage === "elaboration") elaborations++;
+    }
+  }
+  assert.equal(elaborations, 2);
+  const draftsBeforeReviews = orders.map(
+    (order) =>
+      store.snapshot().basicDesignOrders.find((value) => value.id === order.id)!
+        .production!,
+  );
+  assert.equal(
+    draftsBeforeReviews[0]!.skeletonRevision!.baseRevisionId,
+    draftsBeforeReviews[1]!.skeletonRevision!.baseRevisionId,
+  );
+  for (const review of heldReviews) finish(store, review);
   const code: Claim[] = [];
   for (let count = 0; count < 30 && code.length < 2; count++) {
     store.advanceProject();

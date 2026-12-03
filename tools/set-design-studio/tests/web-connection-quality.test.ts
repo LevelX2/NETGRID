@@ -513,6 +513,16 @@ test(
       resumeRequested: true,
     };
     const complete = order("Abgeschlossener Auftrag", "implemented", [3]);
+    const pictures = cardPreviewFixture(t);
+    cards[3]!.production = {
+      faces: ["de", "en"].map((locale) => ({
+        locale,
+        imageUrl: `/api/card-previews/completed-${locale}/${hash(locale)}.png`,
+      })),
+    } as NonNullable<(typeof cards)[number]["production"]>;
+    await f.page.route("**/api/card-previews/*/*.png", (route) =>
+      route.fulfill({ body: pictures.bytes, contentType: "image/png" }),
+    );
     cards[2]!.orderIds = [approval.id, pending.id];
     cards[2]!.approval = {
       versionHash: cards[2]!.current!.hash,
@@ -630,6 +640,42 @@ test(
     await expect(
       f.page.getByText("Bereits fertige Karte", { exact: true }).first(),
     ).toBeVisible();
+    const completedCard = archive
+      .locator(".basic-sketch")
+      .filter({
+        has: f.page.locator(":scope > summary", {
+          hasText: cards[3]!.current!.sketch.workingTitle,
+        }),
+      })
+      .first();
+    await completedCard.locator(":scope > summary").click();
+    const finalPictures = completedCard.locator(
+      ":scope > .basic-produced-card",
+    );
+    await expect(
+      finalPictures.getByRole("heading", {
+        name: "Fertige Kartenbilder · DE / EN",
+      }),
+    ).toBeVisible();
+    assert.equal(await finalPictures.locator("img").count(), 2);
+    await expect
+      .poll(() =>
+        finalPictures
+          .locator("img")
+          .evaluateAll((images) =>
+            images.every(
+              (image) =>
+                "naturalWidth" in image && Number(image.naturalWidth) > 0,
+            ),
+          ),
+      )
+      .toBe(true);
+    assert.equal(
+      await completedCard
+        .locator(":scope > summary + section")
+        .getAttribute("class"),
+      "basic-produced-card",
+    );
     assert.deepEqual(f.pageErrors, []);
   },
 );
