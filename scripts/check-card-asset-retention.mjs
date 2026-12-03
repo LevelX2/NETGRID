@@ -8,6 +8,7 @@ import {
   UPGRADE_FRAME_ID,
   ICE_FRAME_ID,
   NODE_FRAME_ID,
+  OPERATION_FRAME_ID,
   WIDTH,
   HEIGHT,
 } from "./lib/corp-card-renderer.mjs";
@@ -32,34 +33,44 @@ const upgrades = (manifest.cards ?? []).filter(
 );
 const ice = (manifest.cards ?? []).filter((card) => card.type === "ice");
 const nodes = (manifest.cards ?? []).filter((card) => card.type === "asset");
+const operations = (manifest.cards ?? []).filter(
+  (card) => card.type === "operation",
+);
 if (
   agendas.length !== 33 ||
   upgrades.length > 26 ||
   ice.length > 106 ||
   nodes.length > 56 ||
-  manifest.cards?.length !== 33 + upgrades.length + ice.length + nodes.length
+  operations.length > 27 ||
+  manifest.cards?.length !==
+    33 + upgrades.length + ice.length + nodes.length + operations.length
 )
   findings.push(
-    "Erwartet werden alle 33 Originalset-Agenden sowie höchstens 26 Originalset-Upgrades, 56 Nodes und 106 ICE aus Originalset, Proteus und Classic",
+    "Erwartet werden alle 33 Originalset-Agenden sowie höchstens 26 Originalset-Upgrades, 27 Originalset-Operations, 56 Nodes und 106 ICE aus Originalset, Proteus und Classic",
   );
 if (
   manifest.scope?.actualCount !== manifest.cards?.length ||
-  manifest.scope?.expectedCount !== 221 ||
+  manifest.scope?.expectedCount !== 248 ||
   manifest.scope?.counts?.agenda?.actual !== agendas.length ||
   manifest.scope?.counts?.upgrade?.actual !== upgrades.length ||
   manifest.scope?.counts?.ice?.actual !== ice.length ||
   manifest.scope?.counts?.ice?.expected !== 106 ||
   manifest.scope?.counts?.asset?.expected !== 56 ||
-  manifest.scope?.counts?.asset?.actual !== nodes.length
+  manifest.scope?.counts?.asset?.actual !== nodes.length ||
+  manifest.scope?.counts?.operation?.expected !== 27 ||
+  manifest.scope?.counts?.operation?.actual !== operations.length
 )
   findings.push("Manifestumfang stimmt nicht mit den Bildbindungen überein");
 const expectedStatus =
-  upgrades.length === 26 && ice.length === 106 && nodes.length === 56
+  upgrades.length === 26 &&
+  ice.length === 106 &&
+  nodes.length === 56 &&
+  operations.length === 27
     ? "complete_localized_cards_display_only"
     : "partial_localized_cards_display_only";
 if (manifest.status !== expectedStatus)
   findings.push("Manifeststatus passt nicht zum lokalisierten Bildbestand");
-const expectedSets = { "originalset-v1": 160, proteus: 46, classic: 15 };
+const expectedSets = { "originalset-v1": 187, proteus: 46, classic: 15 };
 if (
   JSON.stringify(manifest.sourceSetIds) !==
   JSON.stringify(Object.keys(expectedSets))
@@ -80,7 +91,8 @@ for (const [setId, expected] of Object.entries(expectedSets)) {
 for (const card of manifest.cards ?? []) {
   if (
     !["originalset-v1", "proteus", "classic"].includes(card.sourceSetId) ||
-    (!["ice", "asset"].includes(card.type) && card.sourceSetId !== "originalset-v1")
+    (!["ice", "asset"].includes(card.type) &&
+      card.sourceSetId !== "originalset-v1")
   )
     findings.push(`${card.cardId}: unzulässige Setbindung`);
   const expectedFrame = {
@@ -88,9 +100,15 @@ for (const card of manifest.cards ?? []) {
     upgrade: UPGRADE_FRAME_ID,
     ice: ICE_FRAME_ID,
     asset: NODE_FRAME_ID,
+    operation: OPERATION_FRAME_ID,
   }[card.type];
   if (!expectedFrame || card.frameId !== expectedFrame)
     findings.push(`${card.cardId}: falscher Typrahmen ${card.frameId}`);
+  if (
+    card.type === "operation" &&
+    (!Number.isSafeInteger(card.playCost) || card.playCost < 0)
+  )
+    findings.push(`${card.cardId}: gedruckte Operationskosten fehlen`);
   if (
     card.type === "ice" &&
     (!["wall", "code_gate", "sentry"].includes(card.frameSubtype) ||

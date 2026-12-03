@@ -3,9 +3,11 @@
 Stand: 03.12.2026
 
 Der Bestand umfasst alle 33 Originalset-Agenden, alle 26 Originalset-Upgrades,
-alle 106 ICE aus Originalset (60), Proteus (35) und Classic (11) sowie
-alle 56 Nodes aus Originalset (41), Proteus (11) und Classic (4):
-221 eigene Illustrationen und 221 vollständige deutsche Kartenbilder.
+alle 106 ICE aus Originalset (60), Proteus (35) und Classic (11),
+alle 56 Nodes aus Originalset (41), Proteus (11) und Classic (4) sowie die
+ersten zehn Originalset-Operations (Nr. 281–290): 231 eigene Illustrationen
+und 231 vollständige deutsche Kartenbilder. Von den 27 Originalset-Operations
+bleiben 17 weitere offen.
 Die Kartenbilder sind reine Anzeigequellen; CardSpecs und Rules Engine führen
 Regelidentität und Mechanik. Die Printing-ID bindet die Bilddatei.
 
@@ -412,19 +414,44 @@ als eigene Hinweise erhalten.
 [Bildmotive und Satzprüfung](../../../../docs/ui-designsets/originalset-nodes/README.md)
 führen den vollständigen Bestand und seine Bildherkunft.
 
+## Operations, erstes Zehnerpaket
+
+| Nr. | Definition | Originaltitel | Deutscher Titel | Kosten |
+| --- | --- | --- | --- | --- |
+| 281 | 493 | Accounts Receivable | [Forderungseinzug](rendered/full/onr_v1_281_accounts-receivable.png) | 5 |
+| 282 | 494 | Annual Reviews | [Jahresgespräche](rendered/full/onr_v1_282_annual-reviews.png) | 0 |
+| 283 | 495 | Audit of Call Records | [Verbindungsdatenprüfung](rendered/full/onr_v1_283_audit-of-call-records.png) | 0 |
+| 284 | 496 | Chance Observation | [Zufallsbeobachtung](rendered/full/onr_v1_284_chance-observation.png) | 2 |
+| 285 | 497 | Closed Accounts | [Kontosperrung](rendered/full/onr_v1_285_closed-accounts.png) | 1 |
+| 286 | 498 | Corporate Detective Agency | [Konzern-Detektei](rendered/full/onr_v1_286_corporate-detective-agency.png) | 1 |
+| 287 | 499 | Datapool® by Zetatech | [Datenpool® von Zetatech](rendered/full/onr_v1_287_datapool-by-zetatech.png) | 1 |
+| 288 | 500 | Day Shift | [Tagschicht](rendered/full/onr_v1_288_day-shift.png) | 0 |
+| 289 | 501 | Edgerunner, Inc., Temps | [Edgerunner-Zeitarbeiter](rendered/full/onr_v1_289_edgerunner-inc-temps.png) | 1 |
+| 290 | 502 | Efficiency Experts | [Effizienzexperten](rendered/full/onr_v1_290_efficiency-experts.png) | 0 |
+
+[Alle zehn Operations ansehen](rendered/review/operations-originalset-01/index.html).
+Die vollständigen deutschen Texte stehen wortgleich in CardSpecs und
+Tooltipkatalog. Der gemeinsame braun-goldene Operationsrahmen setzt sie mit
+35 bis 36 Pixeln. Das Kopfkostenfeld führt die festen Spielkosten und den
+deutschen Text „KOSTEN“. Creditbeträge im Regeltext verwenden schwarze Münzen.
+
+[Bildmotive und Satzprüfung](../../../../docs/ui-designsets/originalset-operations/README.md)
+führen das erste Zehnerpaket. Die Bildprüfung durch den Nutzer ist noch offen.
+
 ## Quellen und Renderprozess
 
 - `cards.de.json`: Bindung von Definition, Printing, Titel, Text, Werten,
   Bildquelle, Rahmenfamilie und vollständigem Kartenbild. `type` und
-  `localizedTypeLabel` führen den Kartentyp; die vier Wertefelder stammen
-  direkt aus `numeric` der jeweiligen Katalogkarte.
-- `art/`: 221 eigene Illustrationen ohne Rahmen und Beschriftung; die 33
+  `localizedTypeLabel` führen den Kartentyp. Gedruckte Werte stammen aus
+  dem CardSpec-Katalog; Operationskosten binden das feste `playCost`-Modell
+  und müssen mit `numeric.cost` übereinstimmen.
+- `art/`: 231 eigene Illustrationen ohne Rahmen und Beschriftung; die 33
   Agenda-Illustrationen bleiben unverändert.
 - `rendered/full/`: einzige versionierte Laufzeitbilder.
 - `scripts/lib/card-face-layout.mjs`: gemeinsame Messung und vollständiger
   Textumbruch für Studio und Corp-Kartenbilder.
 - `scripts/lib/corp-card-renderer.mjs`: gemeinsamer Satz der Agenda-, Upgrade-,
-  ICE- und Node-Typrahmen. Das ICE-Profil stammt aus den strukturierten Untertypen.
+  ICE-, Node- und Operationsrahmen. Das ICE-Profil stammt aus den strukturierten Untertypen.
 
 Gezielt eine gebundene Karte aus ihrer aktuellen Quelle aktualisieren:
 
@@ -439,6 +466,7 @@ Alle ICE oder gezielt ein Set neu setzen:
 node scripts/render-localized-card-assets.mjs --type ice
 node scripts/render-localized-card-assets.mjs --type ice --set proteus
 node scripts/render-localized-card-assets.mjs --type asset
+node scripts/render-localized-card-assets.mjs --type operation
 ```
 
 Ohne `--card` wird der gesamte gebundene Kartenbestand aktualisiert beziehungsweise
@@ -457,11 +485,11 @@ node --import tsx scripts/render-maintenance-window-agendas.mjs
 ```
 
 Die normale Studio-Vollkartenproduktion nutzt denselben Rahmen und dieselbe
-Layoutmessung. Alle 221 lokalisierten Karten und die Wartungsfenster-Kartenbilder
+Layoutmessung. Alle 231 lokalisierten Karten und die Wartungsfenster-Kartenbilder
 haben 756 × 1056 px. Das Kartenformat bleibt 63 × 88 mm.
 SVG-Zwischenstände, Kontaktbögen und Vorschauen sind lokale Review-Derivate.
 
-`node scripts/check-card-asset-retention.mjs` prüft alle 221 Bildbindungen, Typrahmen und den Umfang je Kartentyp und Set.
+`node scripts/check-card-asset-retention.mjs` prüft alle 231 Bildbindungen, Typrahmen und den Umfang je Kartentyp und Set.
 `node --import tsx --test scripts/lib/agenda-card-renderer.test.mjs` prüft die
 33 kanonischen Fassungen, Werte, Namenskollisionen, vollständigen Textsatz
 und das sichtbare Blau der gerenderten Karten.
@@ -480,6 +508,10 @@ ICE-Symbol- und Profilregressionen liegen in `scripts/lib/ice-card-renderer.test
 prüft alle 56 Nodes, kanonische deutsche Texte in allen drei Sets,
 ursprüngliche Kosten, Bildhashes, mehrfache Aktionskosten, Selbsttrash und
 vollständigen Satz einschließlich Einzigartigkeitshinweisen im Platinenrahmen.
+
+`node --import tsx --test scripts/lib/localized-operation-card-renderer.test.mjs`
+prüft die ersten zehn Operations, kanonische deutsche Texte, ursprüngliche
+Spielkosten, Bildhashes, vollständigen Satz und das sichtbare Kostenfeld.
 
 Es werden keine offiziellen Illustrationen, Logos, Kartenrückseiten oder
 Originalrahmen in diese eigenen Kartenbilder übernommen.
