@@ -38,16 +38,40 @@ test("eine nicht registrierte Datei wird erst durch den aktuellen generierten Im
   );
 });
 
-test("registrierte Groß- und Kleinschreibung der Sammlernummer bindet denselben kanonischen Slot", (t) => {
+test("die Studioquelle bindet den Kartenplatz unabhängig von der Sammlernummer", (t) => {
   const f = normalImplementationFixture(t);
   writeFileSync(
     f.file,
-    f.body.replace('collectorNumber: "MW-R17"', 'collectorNumber: "mw-r17"'),
+    f.body.replace('collectorNumber: "MW-R17"', 'collectorNumber: "688"'),
   );
   const record = normalCardImplementations(f.repository, [f.revision])
     .records[0]!;
   assert.equal(record.cardId, "card:mw-r17");
   assert.equal(record.matchesPrintedDraft, true);
+});
+
+test("eine zusätzliche Karte wird über ihre gespeicherte Studio-ID und den exakten Revisionshash erkannt", (t) => {
+  const f = normalImplementationFixture(t);
+  const slot = `${crypto.randomUUID()}-idea-${crypto.randomUUID()}`;
+  const revision = {
+    ...f.revision,
+    artifactId: `card:${slot}`,
+    content: { ...f.revision.content, slotId: slot },
+  };
+  writeFileSync(
+    f.file,
+    f.body
+      .replace(
+        `studio:card:mw-r17:${revision.hash}`,
+        `studio:${revision.artifactId}:${revision.hash}`,
+      )
+      .replace('collectorNumber: "MW-R17"', 'collectorNumber: "688"'),
+  );
+  const record = normalCardImplementations(f.repository, [revision])
+    .records[0]!;
+  assert.equal(record.cardId, revision.artifactId);
+  assert.equal(record.matchesPrintedDraft, true);
+  assert.equal(record.matchesStudioReference, true);
 });
 
 test("Dateiänderungen werden auch bei gleicher Entwurfsrevision neu gelesen und als Abweichung angezeigt", (t) => {
@@ -85,7 +109,7 @@ for (const drift of [
   "scope",
   "publication",
   "header",
-  "collector",
+  "studio",
 ] as const)
   test(`ungültige normale Registrierung wird sichtbar abgewiesen: ${drift}`, (t) => {
     const f = normalImplementationFixture(t);
@@ -128,12 +152,12 @@ for (const drift of [
         f.file,
         f.body.replace("installCost: 4", "installCost: missingValue"),
       );
-    if (drift === "collector")
+    if (drift === "studio")
       writeFileSync(
         f.file,
         f.body.replace(
-          'collectorNumber: "MW-R17"',
-          'collectorNumber: "unbound"',
+          `studio:card:mw-r17:${f.revision.hash}`,
+          "studio:unbound",
         ),
       );
     assert.throws(() => normalCardImplementations(f.repository, [f.revision]));
