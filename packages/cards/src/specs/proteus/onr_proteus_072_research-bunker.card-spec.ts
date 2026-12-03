@@ -12,6 +12,13 @@ export const cardSpec = {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
       "The difficulty of research agendas installed in this fort is reduced by 1. Rez a region when you install it. Install a region only if you can pay to rez it. Only one region may be installed in each fort. Trash older ones.",
+    localizations: {
+      de: {
+        title: "Forschungsbunker",
+        rulesText:
+          "Die Entwicklungsanforderung von Agenden des Typs Forschung in diesem Datenfort ist um 1 reduziert.\n\nRezze eine Region bei der Installation. Installiere sie nur, wenn du ihre Rezkosten bezahlen kannst. Pro Datenfort darf nur eine Region installiert sein; trashe ältere Regionen.",
+      },
+    },
   },
   rules: {
     schemaVersion: "card-rules-v1",

@@ -63,8 +63,8 @@ test("all 38 Operations bind canonical German rules, printed play costs and illu
     [...expected.keys()],
   );
   assert.deepEqual(skin.scope.counts.operation, { expected: 38, actual: 38 });
-  assert.equal(skin.scope.actualCount, 259);
-  assert.equal(skin.scope.expectedCount, 259);
+  assert.equal(skin.scope.actualCount, 291);
+  assert.equal(skin.scope.expectedCount, 291);
   assert.equal(skin.status, "complete_localized_cards_display_only");
   assert.deepEqual(
     ["originalset-v1", "proteus", "classic"].map(

@@ -37,21 +37,22 @@ const operations = (manifest.cards ?? []).filter(
   (card) => card.type === "operation",
 );
 if (
-  agendas.length !== 33 ||
-  upgrades.length > 26 ||
-  ice.length > 106 ||
-  nodes.length > 56 ||
-  operations.length > 38 ||
-  manifest.cards?.length !==
-    33 + upgrades.length + ice.length + nodes.length + operations.length
+  agendas.length !== 47 ||
+  upgrades.length !== 44 ||
+  ice.length !== 106 ||
+  nodes.length !== 56 ||
+  operations.length !== 38 ||
+  manifest.cards?.length !== 291
 )
   findings.push(
-    "Erwartet werden alle 33 Originalset-Agenden sowie höchstens 26 Originalset-Upgrades, 38 Operations, 56 Nodes und 106 ICE aus Originalset, Proteus und Classic",
+    "Erwartet werden alle 47 Agenden, 44 Upgrades, 38 Operations, 56 Nodes und 106 ICE aus Originalset, Proteus und Classic",
   );
 if (
   manifest.scope?.actualCount !== manifest.cards?.length ||
-  manifest.scope?.expectedCount !== 259 ||
+  manifest.scope?.expectedCount !== 291 ||
+  manifest.scope?.counts?.agenda?.expected !== 47 ||
   manifest.scope?.counts?.agenda?.actual !== agendas.length ||
+  manifest.scope?.counts?.upgrade?.expected !== 44 ||
   manifest.scope?.counts?.upgrade?.actual !== upgrades.length ||
   manifest.scope?.counts?.ice?.actual !== ice.length ||
   manifest.scope?.counts?.ice?.expected !== 106 ||
@@ -61,16 +62,9 @@ if (
   manifest.scope?.counts?.operation?.actual !== operations.length
 )
   findings.push("Manifestumfang stimmt nicht mit den Bildbindungen überein");
-const expectedStatus =
-  upgrades.length === 26 &&
-  ice.length === 106 &&
-  nodes.length === 56 &&
-  operations.length === 38
-    ? "complete_localized_cards_display_only"
-    : "partial_localized_cards_display_only";
-if (manifest.status !== expectedStatus)
+if (manifest.status !== "complete_localized_cards_display_only")
   findings.push("Manifeststatus passt nicht zum lokalisierten Bildbestand");
-const expectedSets = { "originalset-v1": 187, proteus: 54, classic: 18 };
+const expectedSets = { "originalset-v1": 187, proteus: 77, classic: 27 };
 if (
   JSON.stringify(manifest.sourceSetIds) !==
   JSON.stringify(Object.keys(expectedSets))
@@ -81,7 +75,7 @@ for (const [setId, expected] of Object.entries(expectedSets)) {
     (card) => card.sourceSetId === setId,
   ).length;
   if (
-    actual > expected ||
+    actual !== expected ||
     manifest.scope?.sets?.[setId]?.expected !== expected ||
     manifest.scope?.sets?.[setId]?.actual !== actual
   )
@@ -89,11 +83,7 @@ for (const [setId, expected] of Object.entries(expectedSets)) {
 }
 
 for (const card of manifest.cards ?? []) {
-  if (
-    !["originalset-v1", "proteus", "classic"].includes(card.sourceSetId) ||
-    (!["ice", "asset", "operation"].includes(card.type) &&
-      card.sourceSetId !== "originalset-v1")
-  )
+  if (!["originalset-v1", "proteus", "classic"].includes(card.sourceSetId))
     findings.push(`${card.cardId}: unzulässige Setbindung`);
   const expectedFrame = {
     agenda: AGENDA_FRAME_ID,

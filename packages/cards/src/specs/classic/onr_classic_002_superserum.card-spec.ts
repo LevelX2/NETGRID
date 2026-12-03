@@ -12,6 +12,13 @@ export const cardSpec = {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
       "When you score Superserum, remove all Virus counters, and avoid receiving the next two Virus counters Runner gives to you.",
+    localizations: {
+      de: {
+        title: "Superserum",
+        rulesText:
+          "Wenn du Superserum wertest, entferne alle Virusmarker. Vermeide außerdem die nächsten zwei Virusmarker, die der Runner dir gibt.",
+      },
+    },
   },
   rules: {
     schemaVersion: "card-rules-v1",

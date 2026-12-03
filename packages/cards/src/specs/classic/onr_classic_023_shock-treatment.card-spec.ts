@@ -12,6 +12,13 @@ export const cardSpec = {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
       "When Runner accesses Shock Treatment, trash all pieces of hardware and two programs. Ignore this effect unless Runner has four or more tags.",
+    localizations: {
+      de: {
+        title: "Schocktherapie",
+        rulesText:
+          "Greift der Runner auf Schocktherapie zu, trashe alle Hardwarekarten und zwei Programme. Ignoriere diesen Effekt, falls der Runner weniger als vier Tags hat.",
+      },
+    },
   },
   rules: {
     schemaVersion: "card-rules-v1",

@@ -50,8 +50,11 @@ const expected = new Map([
 ]);
 
 test("reviewed German agenda faces bind complete canonical text and original printed values", async () => {
-  assert.equal(skin.scope.counts.agenda.actual, 33);
-  const modern = skin.cards.filter((card) => card.frameId === AGENDA_FRAME_ID);
+  assert.equal(skin.scope.counts.agenda.actual, 47);
+  const modern = skin.cards.filter(
+    (card) =>
+      card.frameId === AGENDA_FRAME_ID && card.sourceSetId === "originalset-v1",
+  );
   assert.equal(modern.length, 33);
   assert.deepEqual(
     modern.map((card) => card.cardId),

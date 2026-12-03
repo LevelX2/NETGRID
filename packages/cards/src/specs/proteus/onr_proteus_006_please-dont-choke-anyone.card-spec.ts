@@ -3,9 +3,7 @@ import { capabilityKey, cardDefinitionId, type CardSpec } from "../..";
 export const cardSpec = {
   schemaVersion: "card-spec-v1",
   identity: {
-    cardDefinitionId: cardDefinitionId(
-      64,
-    ),
+    cardDefinitionId: cardDefinitionId(64),
     title: "Please Don't Choke Anyone",
     side: "corp",
     cardType: "agenda",
@@ -14,6 +12,13 @@ export const cardSpec = {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
       "For each 1 damage you successfully do, you may choose instead to prevent that damage and put a PDCA counter on Please Don't Choke Anyone. PDCA counter: Gain an action. Use this ability only once per turn and only during your turn.",
+    localizations: {
+      de: {
+        title: "Bitte niemanden würgen",
+        rulesText:
+          "Für je 1 Schaden, den du erfolgreich zufügst, darfst du stattdessen den Schaden verhindern und einen PDCA-Counter auf Bitte niemanden würgen legen.\n\nPDCA-Counter: Erhalte eine Aktion. Nur einmal pro Zug und nur während deines Zuges.",
+      },
+    },
   },
   rules: {
     schemaVersion: "card-rules-v1",
