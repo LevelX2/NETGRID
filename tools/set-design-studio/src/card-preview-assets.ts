@@ -135,7 +135,7 @@ function manifest(
       typeof layout.ruleFont === "number" &&
         Number.isFinite(layout.ruleFont) &&
         layout.ruleFont >= 12 &&
-        layout.ruleFont <= 31 &&
+        layout.ruleFont <= 36 &&
         typeof layout.printedFontPt === "number" &&
         Math.abs(layout.printedFontPt - ((layout.ruleFont / 12) * 72) / 25.4) <
           0.000001 &&
