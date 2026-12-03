@@ -84,7 +84,19 @@ for await (const line of lines) {
           ? [{ type: "image", mimeType: "image/png", data: value.image }]
           : [{ type: "text", text: JSON.stringify(value) }],
       };
-    } else throw Error("Unbekannter Produktionsaufruf.");
+    } else {
+      process.stdout.write(
+        JSON.stringify({
+          jsonrpc: "2.0",
+          id: request.id,
+          error: {
+            code: -32601,
+            message: `Produktions-MCP-Methode nicht verfügbar: ${request.method}`,
+          },
+        }) + "\n",
+      );
+      continue;
+    }
     process.stdout.write(
       JSON.stringify({ jsonrpc: "2.0", id: request.id, result }) + "\n",
     );

@@ -798,6 +798,13 @@ das Studio aus dem aktuellen App-Kontext neu starten und nur die betroffene
 Produktionsstufe mit ihrer `sessionId` wiederholen. Angenommene Stufen,
 Produktionscheckout und Kartenfreigabe bleiben erhalten.
 
+Unbekannte MCP-Methoden wie `server/discover` beantwortet der Produktionsserver
+mit JSON-RPC `-32601`. Ein `CallToolResult` ist nur die Antwort auf einen
+tatsächlichen Werkzeugaufruf. Ein solches Ergebnis auf einer unbekannten
+Protokollmethode verhindert beim aktuellen Codex-Client bereits den Handshake;
+der echte stdio-Regressionstest prüft danach die reguläre Initialisierung und
+den weiterhin gebundenen Dateizugriff.
+
 Vorhandene Illustrationen und ursprüngliche Prompts werden beim Übernehmen
 bytegenau gegen Quelle und Laufzeit geprüft. `*.txt` verwendet gemäß
 `.gitattributes` LF. Bei einer reinen Zeilenendenabweichung den unveränderten
