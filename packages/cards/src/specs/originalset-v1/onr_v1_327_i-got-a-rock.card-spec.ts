@@ -12,6 +12,13 @@ export const cardSpec = {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
       "A, 3 agenda points: Do 15 meat damage to Runner. Use this ability only if Runner has two or more tags.",
+    localizations: {
+      de: {
+        title: "Ich hab einen Stein",
+        rulesText:
+          "A, 3 Agendapunkte: Verursache beim Runner 15 Fleischschaden. Verwende diese Fähigkeit nur, falls der Runner zwei oder mehr Tags hat.",
+      },
+    },
   },
   rules: {
     schemaVersion: "card-rules-v1",

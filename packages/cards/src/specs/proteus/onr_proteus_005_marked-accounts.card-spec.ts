@@ -12,6 +12,13 @@ export const cardSpec = {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
       "When Runner accesses Marked Accounts, give Runner a tag, even if it is not installed. If Marked Accounts is accessed from R&D, Runner must show it to you.",
+    localizations: {
+      de: {
+        title: "Markierte Konten",
+        rulesText:
+          "Greift der Runner auf Markierte Konten zu, gib ihm einen Tag, auch wenn die Karte nicht installiert ist. Bei Zugriff aus R&D muss der Runner sie dir zeigen.",
+      },
+    },
   },
   rules: {
     schemaVersion: "card-rules-v1",

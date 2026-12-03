@@ -76,7 +76,11 @@ function renderHand(view: PlayerView, locale: AppLocale, source: string) {
     >
       <CatalogCardPresentationsProvider value={presentations}>
         <CardImagePreferenceContext.Provider
-          value={{ cardLanguage: "en", showSetBadges: false }}
+          value={{
+            cardImageSourcePreference: "netgrid",
+            cardLanguage: "en",
+            showSetBadges: false,
+          }}
         >
           {view.side === "corp" ? (
             <ActiveServerGrid

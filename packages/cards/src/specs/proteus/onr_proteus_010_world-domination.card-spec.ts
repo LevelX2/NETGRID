@@ -12,6 +12,13 @@ export const cardSpec = {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
       "Score an additional 4 agenda points when you score World Domination.",
+    localizations: {
+      de: {
+        title: "Weltherrschaft",
+        rulesText:
+          "Wenn du Weltherrschaft wertest, erhältst du 4 zusätzliche Agendapunkte.",
+      },
+    },
   },
   rules: {
     schemaVersion: "card-rules-v1",

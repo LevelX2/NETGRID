@@ -12,6 +12,13 @@ export const cardSpec = {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
       "Gain three consecutive actions, which you may use only to install cards. You are not required to take all three of these actions.",
+    localizations: {
+      de: {
+        title: "Edgerunner-Zeitarbeiter",
+        rulesText:
+          "Erhalte drei aufeinanderfolgende Aktionen, die du nur zum Installieren von Karten verwenden darfst. Du musst nicht alle drei Aktionen verwenden.",
+      },
+    },
   },
   rules: {
     schemaVersion: "card-rules-v1",

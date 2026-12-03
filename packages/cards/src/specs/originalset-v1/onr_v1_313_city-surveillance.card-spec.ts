@@ -12,6 +12,13 @@ export const cardSpec = {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
       "For each card Runner draws, give Runner a tag unless Runner pays [1], in addition to any other costs, to avoid receiving that tag. You may rez City Surveillance just before the card is drawn.",
+    localizations: {
+      de: {
+        title: "Stadtüberwachung",
+        rulesText:
+          "Für jede Karte, die der Runner zieht, erhält er einen Tag, falls er nicht zusätzlich zu allen anderen Kosten [1] zahlt, um diesen Tag zu vermeiden.\n\nDu darfst City Surveillance unmittelbar vor dem Ziehen der Karte rezzen.",
+      },
+    },
   },
   rules: {
     schemaVersion: "card-rules-v1",

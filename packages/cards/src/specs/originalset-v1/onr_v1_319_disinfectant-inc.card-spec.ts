@@ -12,6 +12,13 @@ export const cardSpec = {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
       "You may pay [1] to avoid receiving a Virus counter. Use this ability only once each turn.",
+    localizations: {
+      de: {
+        title: "Desinfektion AG",
+        rulesText:
+          "Du darfst [1] zahlen, um einen Virus-Counter zu vermeiden. Verwende diese Fähigkeit nur einmal pro Zug.",
+      },
+    },
   },
   rules: {
     schemaVersion: "card-rules-v1",

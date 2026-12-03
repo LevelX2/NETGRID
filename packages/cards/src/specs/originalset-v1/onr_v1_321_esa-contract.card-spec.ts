@@ -19,6 +19,20 @@ export const cardSpec = {
         actionLabel: "ESA Contract: 2 Karten ziehen",
       },
     ],
+    localizations: {
+      de: {
+        title: "ESA-Vertrag",
+        rulesText: "A: Ziehe zwei Karten.",
+        capabilityText: [
+          {
+            capabilityKey: capabilityKey(
+              "abilities_activated_corp_main_draw_cards",
+            ),
+            actionLabel: "Zwei Karten ziehen",
+          },
+        ],
+      },
+    },
   },
   rules: {
     schemaVersion: "card-rules-v1",

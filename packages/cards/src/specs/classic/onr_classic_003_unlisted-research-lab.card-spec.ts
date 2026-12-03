@@ -11,6 +11,12 @@ export const cardSpec = {
   text: {
     schemaVersion: "canonical-card-text-v1",
     rulesText: "Draw an additional card at the start of each of your turns.",
+    localizations: {
+      de: {
+        title: "Unregistriertes Labor",
+        rulesText: "Ziehe zu Beginn jedes deiner Züge eine zusätzliche Karte.",
+      },
+    },
   },
   rules: {
     schemaVersion: "card-rules-v1",

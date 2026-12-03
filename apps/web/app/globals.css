@@ -10420,6 +10420,11 @@ section[data-testid="legal-actions"].cueHighlight {
   font-size: calc(10px * var(--lane-card-scale, 1));
 }
 
+.card.playableHandCard {
+  outline: 2px solid color-mix(in srgb, var(--ok), transparent 32%);
+  outline-offset: 1px;
+}
+
 .card.selectedActionSource {
   outline: 2px solid color-mix(in srgb, var(--runner), white 18%);
   outline-offset: 2px;
@@ -14006,6 +14011,10 @@ select,
   padding: 6px 10px;
 }
 
+.cardImageSourceControl {
+  grid-column: 1 / -1;
+}
+
 .cardSizeSettings {
   display: grid;
   gap: 8px;
@@ -15983,6 +15992,19 @@ select,
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   gap: 6px;
+}
+
+.runContinuationBar {
+  display: grid;
+  gap: 6px;
+  padding-top: 8px;
+  border-top: 1px solid var(--line);
+}
+
+.runActionButton.runPassButton {
+  border-color: var(--line);
+  background: var(--section-bg);
+  color: var(--text);
 }
 
 .subroutineModeChoice {

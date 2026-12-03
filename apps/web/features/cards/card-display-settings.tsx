@@ -13,10 +13,12 @@ import {
   type CardScaleSettings,
   type CardTooltipSettings,
   type CardLanguage,
+  type CardImageSourcePreference,
 } from "../settings/settings-model";
 
 export type CardImagePreferenceSettings = {
   cardLanguage: CardLanguage;
+  cardImageSourcePreference: CardImageSourcePreference;
   showSetBadges: boolean;
 };
 
@@ -39,6 +41,7 @@ export const CardScaleSettingsContext = createContext<CardScaleSettings>({
 export const CardImagePreferenceContext =
   createContext<CardImagePreferenceSettings>({
     cardLanguage: "en",
+    cardImageSourcePreference: "netgrid",
     showSetBadges: true,
   });
 
@@ -57,18 +60,14 @@ export function useCardImagePreference(): CardImagePreferenceSettings {
 export function usePreferredCardImageSource(
   cardId: CardDefinitionId | undefined | null,
   language?: CardLanguage,
-): { src: string | undefined; fallbackSrc: string | undefined } {
-  const { cardLanguage } = useCardImagePreference();
+): { src: string | undefined } {
+  const { cardLanguage, cardImageSourcePreference } = useCardImagePreference();
   const selectedLanguage = language ?? cardLanguage;
   const src = localCardImageUrl(cardId, {
     language: selectedLanguage,
+    sourcePreference: cardImageSourcePreference,
   });
-  const originalSrc =
-    selectedLanguage !== "en" ? localCardImageUrl(cardId) : undefined;
-  return {
-    src,
-    fallbackSrc: originalSrc && originalSrc !== src ? originalSrc : undefined,
-  };
+  return { src };
 }
 
 /** Only call with an identity already visible to this player. */

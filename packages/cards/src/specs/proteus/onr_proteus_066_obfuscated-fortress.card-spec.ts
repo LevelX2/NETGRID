@@ -12,6 +12,13 @@ export const cardSpec = {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
       "At the start of a run on this fort, Runner must announce the number of bits he or she will spend during the run. Runner cannot spend more than this during that run. If Runner does not spend that many bits during that run, the Runner loses the remainder once the run is complete. You may rez Obfuscated Fortress at the start of a run on this fort.",
+    localizations: {
+      de: {
+        title: "Verschleierte Festung",
+        rulesText:
+          "Zu Runbeginn auf diesen Datenfort muss der Runner ansagen, wie viele Credits er im Run ausgeben wird. Mehr darf er nicht ausgeben; die Differenz verliert er nach dem Run.\n\nDu darfst Verschleierte Festung zu diesem Zeitpunkt rezzen.",
+      },
+    },
   },
   rules: {
     schemaVersion: "card-rules-v1",

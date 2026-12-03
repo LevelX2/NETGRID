@@ -14,6 +14,13 @@ export const cardSpec = {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
       "You may rez Department of Misinformation when Runner attempts to expose a card. [1]: Prevent a card from being exposed.",
+    localizations: {
+      de: {
+        title: "Desinformationsabteilung",
+        rulesText:
+          "Du darfst Department of Misinformation rezzen, wenn der Runner versucht, eine Karte aufzudecken.\n\n[1]: Verhindere, dass eine Karte aufgedeckt wird.",
+      },
+    },
   },
   rules: {
     schemaVersion: "card-rules-v1",

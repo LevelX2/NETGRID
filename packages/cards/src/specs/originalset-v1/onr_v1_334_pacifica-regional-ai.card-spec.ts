@@ -21,6 +21,21 @@ export const cardSpec = {
           "Pacifica Regional AI: Advancement-Counter für Aktion ausgeben",
       },
     ],
+    localizations: {
+      de: {
+        title: "Pacifica-Regional-KI",
+        rulesText:
+          "Du darfst Pacifica Regional AI vor und nach dem Rezzen entwickeln.\n\nEntferne einen Entwicklungsmarker von Pacifica Regional AI: Erhalte eine Aktion. Nur während deines Zuges.",
+        capabilityText: [
+          {
+            capabilityKey: capabilityKey(
+              "abilities_activated_corp_main_gain_actions",
+            ),
+            actionLabel: "Entwicklungsmarker für eine Aktion ausgeben",
+          },
+        ],
+      },
+    },
   },
   rules: {
     schemaVersion: "card-rules-v1",

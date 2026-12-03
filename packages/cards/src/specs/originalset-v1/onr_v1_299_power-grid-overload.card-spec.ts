@@ -12,6 +12,13 @@ export const cardSpec = {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
       "Play only if Runner is tagged. Trash X pieces of hardware, other than cybernetics.",
+    localizations: {
+      de: {
+        title: "Stromnetzüberlastung",
+        rulesText:
+          "Spiele diese Karte nur, falls der Runner getaggt ist. Trashe X Hardwarekarten außer Cybernetik.",
+      },
+    },
   },
   rules: {
     schemaVersion: "card-rules-v1",

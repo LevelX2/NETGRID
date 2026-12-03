@@ -425,8 +425,11 @@ window.NetgridBasicDesign = {
         values.unique ? el("p", "task-subtitle", "Einzigartig") : null,
       );
     }
-    function sketch(card, context, values) {
+    function sketch(card, context, values, elaboration) {
       const key = context + ":" + card.targetId;
+      const cardText = elaboration
+        ? elaboration.texts.de.rulesText
+        : card.proposedRulesText;
       const comparisons = el(
         "section",
         "basic-comparisons",
@@ -478,13 +481,31 @@ window.NetgridBasicDesign = {
           ),
           badge(typeNames[card.cardType] ?? card.cardType),
         ),
+        values ? finalizedValues(values) : workingValues(card.workingValues),
+        el(
+          "section",
+          "basic-proposed-rules",
+          el(
+            "h4",
+            "basic-effect-heading",
+            elaboration
+              ? "Ausgearbeiteter Kartentext"
+              : "Voraussichtlicher Kartentext",
+          ),
+          cardText
+            ? el("p", "basic-effect", cardText)
+            : el(
+                "p",
+                "task-subtitle",
+                "Noch kein Kartentextentwurf vorhanden.",
+              ),
+        ),
         el(
           "section",
           "basic-name-rationale",
           el("h4", "", "Name, Motiv und Wirkung"),
           el("p", "", card.nameRationale ?? "Namensherleitung noch offen."),
         ),
-        values ? finalizedValues(values) : workingValues(card.workingValues),
         el("h4", "basic-effect-heading", "Grundeffekt"),
         el("p", "basic-effect", card.effect),
         el(
@@ -750,6 +771,9 @@ window.NetgridBasicDesign = {
             "card:" + record.setId,
             record.approval && record.elaboration?.kind === "card"
               ? record.elaboration.characteristics
+              : undefined,
+            record.approval && record.elaboration?.kind === "card"
+              ? record.elaboration
               : undefined,
           )
         : el(
@@ -1438,6 +1462,15 @@ window.NetgridBasicDesign = {
     return {
       view: () => view(false),
       productionView: () => view(true),
+      cardCounts: () => {
+        const cards = getSnapshot().basicDesignCards;
+        return {
+          drafts: cards.filter((card) => !inProduction(card)).length,
+          production: cards.filter(
+            (card) => inProduction(card) && card.status !== "implemented",
+          ).length,
+        };
+      },
       openStart,
       summary,
     };

@@ -12,6 +12,13 @@ export const cardSpec = {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
       "Play only if Runner is tagged. Trash up to two Resources at no cost.",
+    localizations: {
+      de: {
+        title: "Konzern-Detektei",
+        rulesText:
+          "Spiele diese Karte nur, falls der Runner getaggt ist. Trashe kostenlos bis zu zwei Ressourcen.",
+      },
+    },
   },
   rules: {
     schemaVersion: "card-rules-v1",

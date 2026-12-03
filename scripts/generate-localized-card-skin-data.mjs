@@ -8,6 +8,8 @@ import {
   AGENDA_FRAME_ID,
   UPGRADE_FRAME_ID,
   ICE_FRAME_ID,
+  NODE_FRAME_ID,
+  OPERATION_FRAME_ID,
 } from "./lib/corp-card-renderer.mjs";
 
 const repoRoot = path.resolve(
@@ -30,11 +32,11 @@ if (
     previous.cards.length
 )
   throw Error("Duplicate localized illustration binding in cards.de.json");
-const supportedTypes = ["agenda", "upgrade", "ice"];
+const supportedTypes = ["agenda", "upgrade", "ice", "asset", "operation"];
 const sourceSetTypes = {
   "originalset-v1": supportedTypes,
-  proteus: ["ice"],
-  classic: ["ice"],
+  proteus: supportedTypes,
+  classic: supportedTypes,
 };
 const sourceSetIds = Object.keys(sourceSetTypes);
 function collectorOrdinal(card) {
@@ -58,7 +60,9 @@ const sourcesByPrinting = new Map(
 for (const printingId of bindings.keys())
   if (!sourcesByPrinting.has(printingId))
     throw Error(`Unsupported localized printing: ${printingId}`);
-const agendas = sources.filter((card) => card.type === "agenda");
+const agendas = sources.filter(
+  (card) => card.type === "agenda" && card.setId === "originalset-v1",
+);
 if (
   agendas.length !== 33 ||
   agendas.some((card) => !bindings.has(card.printingId))
@@ -66,11 +70,19 @@ if (
   throw Error(
     "All 33 existing Originalset agendas must retain their illustration binding",
   );
-const typeLabels = { agenda: "Agenda", upgrade: "Upgrade", ice: "Ice" };
+const typeLabels = {
+  agenda: "Agenda",
+  upgrade: "Upgrade",
+  ice: "Ice",
+  asset: "Node",
+  operation: "Operation",
+};
 const frameIds = {
   agenda: AGENDA_FRAME_ID,
   upgrade: UPGRADE_FRAME_ID,
   ice: ICE_FRAME_ID,
+  asset: NODE_FRAME_ID,
+  operation: OPERATION_FRAME_ID,
 };
 const iceKinds = {
   wall: "wall",
@@ -81,6 +93,7 @@ const iceKinds = {
 const subtypeLabels = {
   "gray-ops": "Graue Operation",
   "black-ops": "Schwarze Operation",
+  bad_publicity: "Schlechte Publicity",
   research: "Forschung",
   asset: "Anlage",
   sysop: "Sysop",
@@ -112,6 +125,17 @@ const subtypeLabels = {
   knockout: "Knockout",
   sleepy: "Sleepy",
   deflector: "Deflector",
+  transactions: "Transaktionen",
+  advertisement: "Werbung",
+  ai: "KI",
+  "gray ops": "Graue Operation",
+  gray_ops: "Graue Operation",
+  "black ops": "Schwarze Operation",
+  black_ops: "Schwarze Operation",
+  node: "Node",
+  virus: "Virus",
+  unique: "Einzigartig",
+  double: "Doppeloperation",
 };
 function printedIceStrength(source) {
   if (
@@ -123,6 +147,26 @@ function printedIceStrength(source) {
   if (source.strengthModel?.kind === "paid_x") return "X";
   throw Error(
     `Missing or unsupported printed ICE strength: ${source.printingId}`,
+  );
+}
+function printedOperationCost(source) {
+  if (
+    source.playCost?.kind === "fixed" &&
+    Number.isSafeInteger(source.playCost.credits) &&
+    source.playCost.credits >= 0 &&
+    source.numeric.cost === source.playCost.credits
+  )
+    return source.playCost.credits;
+  if (
+    source.playCost?.kind === "variable_x" &&
+    [0, 1].includes(source.playCost.minimumX) &&
+    source.playCost.creditsPerX === 1 &&
+    source.playCost.maximumX?.kind === "context" &&
+    source.numeric.cost === null
+  )
+    return "X";
+  throw Error(
+    `Missing or unsupported printed operation cost: ${source.printingId}`,
   );
 }
 const cards = sources
@@ -165,7 +209,11 @@ const cards = sources
               .filter((subtype) => subtype !== kinds[0] && subtype !== "ice")
               .map((subtype) => subtypeLabels[subtype]),
           ]
-        : labels;
+        : source.type === "asset"
+          ? source.subtypes
+              .filter((subtype) => subtype !== "node")
+              .map((subtype) => subtypeLabels[subtype])
+          : labels;
     return {
       cardId: source.catalogCardId,
       printingId: source.printingId,
@@ -189,6 +237,9 @@ const cards = sources
       agendaPoints: source.numeric.agendaPoints,
       rezCost: source.numeric.rezCost,
       trashCost: source.numeric.trashCost,
+      ...(source.type === "operation"
+        ? { playCost: printedOperationCost(source) }
+        : {}),
       sourceText: source.text,
       localizedRulesText: german.rulesText,
       artPrompt: binding.artPrompt,
@@ -247,7 +298,7 @@ const out = {
     "cardId bleibt die Regelidentität; Bilddateien und Bildauflösung verwenden printingId.",
     "Diese Skin-Schicht ist keine Regelautorität und ändert keine LegalActions, Replay-, StateHash-, KI- oder Decklegalitätsdaten.",
     "Deutsche Titel, vollständige Regeln, Typen und Werte stammen aus den jeweiligen CardSpecs; Bildbindungen und Herkunft stammen aus diesem Manifest.",
-    "Agenden, Upgrades und ICE verwenden ihre gemeinsamen Typrahmen. ICE-Profile werden aus den strukturierten Untertypen gewählt; fehlende deutsche Bilder folgen der bestehenden englischen Anzeige.",
+    "Agenden, Upgrades, ICE, Nodes und Operations verwenden ihre gemeinsamen Typrahmen. Der kanonische Kartentyp asset wird als Node gesetzt. ICE-Profile werden aus den strukturierten Untertypen gewählt; fehlende deutsche Bilder folgen der bestehenden englischen Anzeige.",
   ],
   cards:
     id === null

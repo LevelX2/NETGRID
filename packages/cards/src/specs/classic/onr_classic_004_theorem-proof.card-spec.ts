@@ -18,6 +18,20 @@ export const cardSpec = {
         actionLabel: "Theorem Proof scoren",
       },
     ],
+    localizations: {
+      de: {
+        title: "Theorembeweis",
+        rulesText:
+          "Greift der Runner auf Theorembeweis zu, wertet er die Karte nicht. Er darf sie stattdessen als Programm mit 2 MU installieren, das „A: Werte Theorembeweis“ hat. Verlässt es das Spiel auf andere Weise, wird es aus dem Spiel entfernt.",
+
+        capabilityText: [
+          {
+            capabilityKey: capabilityKey("score_source_as_agenda"),
+            actionLabel: "Als Agenda werten",
+          },
+        ],
+      },
+    },
   },
   rules: {
     schemaVersion: "card-rules-v1",

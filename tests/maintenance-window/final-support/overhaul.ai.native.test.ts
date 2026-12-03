@@ -9,8 +9,9 @@ it.each([
 ])(
   "binds the actual canonical operation source to target %s's printed payment %s",
   (id, printed) => {
-    const f = overhaulFixture(id),
-      input = nativeInput(f.state, "corp"),
+    const f = overhaulFixture(id);
+    f.state.corp.credits = 0;
+    const input = nativeInput(f.state, "corp"),
       action = input.legalActions.find(
         (a) => a.type === "play_operation" && a.source === f.source,
       )!;
@@ -20,8 +21,8 @@ it.each([
       sourceCardInstanceId: f.source,
       sourceDefinitionId: 669,
       sourceEntersMaintenance: false,
-      targetCredits: 1,
-      cost: { credits: 1, clicks: 1 },
+      targetCredits: 0,
+      cost: { credits: 0, clicks: 1 },
     });
     expect(
       facts?.targets.map((t) => ({
@@ -29,7 +30,7 @@ it.each([
         printed: t.printedCredits,
         payable: t.payableCredits,
       })),
-    ).toEqual([{ id: f.target, printed, payable: 1 }]);
+    ).toEqual([{ id: f.target, printed, payable: 0 }]);
     expect(
       getLegalActions(f.state, "corp").find(
         (a) => a.actionId === action.actionId,
@@ -55,7 +56,7 @@ it.each(["source", "target", "payment", "capability", "version"])(
           if (c.instanceId === f.target) delete c.maintenance;
         }),
       );
-    if (drift === "payment") action.costs[0]!.credits = 0;
+    if (drift === "payment") action.costs[0]!.credits = 1;
     if (drift === "capability") action.payload!.cardImplementationAbilityId = 1;
     if (drift === "version") action.expiresAtStateVersion--;
     expect(currentMaintenanceRepairEffectFacts(input, action)).toBeUndefined();

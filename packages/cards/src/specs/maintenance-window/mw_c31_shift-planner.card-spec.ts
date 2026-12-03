@@ -11,7 +11,7 @@ export const cardSpec = {
   text: {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
-      "Action: Look at the top 4 cards of R&D (or all cards if fewer remain) and arrange them on top of R&D in any order. Then draw 1 card. Use this ability only during your own main phase outside a run.",
+      "Action: Look at the top 4 cards of R&D (or all cards if fewer remain) and arrange them on top of R&D in any order. Then draw 1 card.",
     capabilityText: [
       {
         capabilityKey: capabilityKey(
@@ -24,7 +24,7 @@ export const cardSpec = {
       de: {
         title: "Schichtplaner",
         rulesText:
-          "Eine Aktion: Sieh dir die obersten 4 Karten von F&E an (alle, falls weniger vorhanden sind) und ordne sie in beliebiger Reihenfolge oben auf F&E an. Ziehe danach 1 Karte. Verwende diese Fähigkeit nur in deinem eigenen Hauptzug außerhalb eines Runs.",
+          "Eine Aktion: Sieh dir die obersten 4 Karten von F&E an (alle, falls weniger vorhanden sind) und ordne sie in beliebiger Reihenfolge oben auf F&E an. Ziehe danach 1 Karte.",
         capabilityText: [
           {
             capabilityKey: capabilityKey(

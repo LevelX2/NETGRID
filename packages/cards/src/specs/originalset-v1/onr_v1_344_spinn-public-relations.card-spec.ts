@@ -20,6 +20,21 @@ export const cardSpec = {
         actionLabel: "Spinn® Public Relations: 3 Credits auf die Karte legen",
       },
     ],
+    localizations: {
+      de: {
+        title: "Spinn®-PR-Agentur",
+        rulesText:
+          "Nimm zu Beginn jedes deiner Züge [1] von Spinn(R) Public Relations, falls Credits darauf liegen.\n\nA: Lege [3] von der Bank auf Spinn(R) Public Relations.",
+        capabilityText: [
+          {
+            capabilityKey: capabilityKey(
+              "abilities_activated_corp_main_add_hosted_credits",
+            ),
+            actionLabel: "3 Credits auf die Karte legen",
+          },
+        ],
+      },
+    },
   },
   rules: {
     schemaVersion: "card-rules-v1",

@@ -12,6 +12,13 @@ export const cardSpec = {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
       "After Runner passes each piece of ice on this fort, Runner must pay [1] or end the run.",
+    localizations: {
+      de: {
+        title: "Rasmin Bridger",
+        rulesText:
+          "Nach jedem ICE, das der Runner an diesem Datenfort passiert, muss er [1] zahlen oder den Run beenden.",
+      },
+    },
   },
   rules: {
     schemaVersion: "card-rules-v1",

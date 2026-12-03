@@ -12,6 +12,13 @@ export const cardSpec = {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
       "If you pay [4] when Runner accesses TRAP!, it does 3 Net damage and gives Runner a tag, even if TRAP! is not installed. Ignore this effect if Runner accesses it from the Archives. If TRAP! is accessed from R&D, Runner must show it to you.",
+    localizations: {
+      de: {
+        title: "FALLE!",
+        rulesText:
+          "Falls du [4] zahlst, wenn der Runner auf TRAP! zugreift, verursacht TRAP! 3 Netzwerkschaden und gibt dem Runner einen Tag, auch wenn TRAP! nicht installiert ist. Ignoriere diesen Effekt, falls der Runner aus den Archiven darauf zugreift. Falls auf TRAP! aus R&D zugegriffen wird, muss der Runner dir TRAP! zeigen.",
+      },
+    },
   },
   rules: {
     schemaVersion: "card-rules-v1",

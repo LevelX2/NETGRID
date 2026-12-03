@@ -1,0 +1,73 @@
+import { applyAction, getLegalActions, getPlayerView } from "@netgrid/engine";
+import { createTranslator } from "use-intl/core";
+import { describe, expect, it } from "vitest";
+import { overhaulFixture } from "../../../tests/maintenance-window/final-support/fixture";
+import de from "../messages/de.json";
+import en from "../messages/en.json";
+import fr from "../messages/fr.json";
+import { formatChronicleEvent, type ChronicleTranslate } from "./chronicle";
+
+const messages = { de, en, fr };
+
+describe("native zero-credit Overhaul chronicle", () => {
+  it.each([true, false])(
+    "describes the actual repair with public target %s",
+    (targetPublic) => {
+      const f = overhaulFixture();
+      f.state.corp.credits = 0;
+      f.state.cardInstances[f.target]!.rezzed = targetPublic;
+      f.state.cardInstances[f.target]!.faceup = targetPublic;
+      const action = getLegalActions(f.state, "corp").find(
+        (candidate) =>
+          candidate.type === "play_operation" && candidate.source === f.source,
+      )!;
+      const result = applyAction(f.state, {
+        matchId: f.state.matchId,
+        side: "corp",
+        actionId: action.actionId,
+        clientKnownStateVersion: f.state.stateVersion,
+      });
+      if (!result.ok) throw Error(result.error.message);
+      expect(result.state.cardInstances[f.target]!.maintenance).toBeUndefined();
+      expect(result.state.cardInstances[f.target]!.rezzed).toBe(targetPublic);
+      expect(result.state.corp.credits).toBe(0);
+      for (const viewer of ["corp", "runner"] as const) {
+        const event = getPlayerView(result.state, viewer).publicEvents.at(-1)!;
+        expect(event.publicPayload).toMatchObject({
+          repairedCardCount: 1,
+          paidRepairCredits: 0,
+        });
+        expect(event.publicPayload.targetCardDefinitionId).toBe(
+          targetPublic ? 674 : undefined,
+        );
+        for (const locale of ["de", "en", "fr"] as const) {
+          const source = locale === "de" ? "Generalüberholung" : "Overhaul";
+          const target = locale === "de" ? "Aktentresor" : "Records Vault";
+          const translate = createTranslator({
+            locale,
+            messages: messages[locale],
+            namespace: "Chronicle",
+            onError: (error) => {
+              throw error;
+            },
+          }) as unknown as ChronicleTranslate;
+          const item = formatChronicleEvent(event, viewer, {
+            translate,
+            cardPresentationsById: {
+              669: { title: source },
+              674: { title: target },
+            },
+          });
+          expect(item.title).toContain(source);
+          expect(item.title).toMatch(/0 (?:Credits|credits|crédits?)/u);
+          expect(item.title).toMatch(
+            /Überlastungsmarker|overload counter|pion Surcharge/u,
+          );
+          expect(item.actionUse?.clicks).toBe(1);
+          if (targetPublic) expect(item.title).toContain(target);
+          else expect(item.title).not.toContain(target);
+        }
+      }
+    },
+  );
+});

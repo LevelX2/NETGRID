@@ -12,6 +12,13 @@ export const cardSpec = {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
       "After each trace attempt, whether successful or not, put 1 from the bank on Hacker Tracker Central. During a trace attempt, each bit you spend from Hacker Tracker Central increases by 1 both your trace value and your trace limit.",
+    localizations: {
+      de: {
+        title: "Hacker-Ortungszentrale",
+        rulesText:
+          "Lege nach jedem Trace-Versuch, unabhängig vom Erfolg, 1 Credit aus der Bank auf Hacker Tracker Central. Während eines Trace-Versuchs erhöht jeder von Hacker Tracker Central ausgegebene Credit deinen Trace-Wert und dein Trace-Limit jeweils um 1.",
+      },
+    },
   },
   rules: {
     schemaVersion: "card-rules-v1",

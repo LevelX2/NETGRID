@@ -17,7 +17,10 @@ import {
   fullCardImageAsset,
   isFullCardImageId,
 } from "../../app/card-image-manifest";
-import type { CardLanguage } from "../settings/settings-model";
+import type {
+  CardImageSourcePreference,
+  CardLanguage,
+} from "../settings/settings-model";
 
 type CardImageProps = Omit<
   ImgHTMLAttributes<HTMLImageElement>,
@@ -26,7 +29,6 @@ type CardImageProps = Omit<
   src: string | undefined;
   alt?: string;
   decorative?: boolean;
-  fallbackSrc?: string | undefined;
   onUnavailable?: (event: SyntheticEvent<HTMLImageElement>) => void;
   priority?: boolean;
   variant?: "thumb" | "preview" | "full" | "master";
@@ -52,20 +54,24 @@ export function CardImageCollectionRevisionProvider({
 
 export function localCardImageUrl(
   cardId: CardDefinitionId | undefined | null,
-  options: { language?: CardLanguage } = {},
+  options: {
+    language?: CardLanguage;
+    sourcePreference?: CardImageSourcePreference;
+  } = {},
 ): string | undefined {
   if (!isCardDefinitionId(cardId)) return undefined;
   const encodedCardId = encodeURIComponent(cardId);
   const language = cardImageLanguage(cardId, options.language ?? "en");
+  const source = options.sourcePreference ?? "netgrid";
   if (isFullCardImageId(cardId)) {
     const asset = fullCardImageAsset(cardId, language);
     return asset
-      ? `/api/card-images/${encodedCardId}?${language !== "en" ? `skin=${language}&` : ""}v=${asset.sha256}`
+      ? `/api/card-images/${encodedCardId}?${language !== "en" ? `skin=${language}&` : ""}v=${asset.sha256}&source=${source}`
       : undefined;
   }
   if (language === "de")
-    return `/api/card-images/${encodedCardId}?skin=de&v=${LOCALIZED_DE_CARD_IMAGE_VERSION}`;
-  return `/api/card-images/${encodedCardId}?v=${LOCAL_CARD_IMAGE_VERSION}`;
+    return `/api/card-images/${encodedCardId}?skin=de&v=${LOCALIZED_DE_CARD_IMAGE_VERSION}&source=${source}`;
+  return `/api/card-images/${encodedCardId}?v=${LOCAL_CARD_IMAGE_VERSION}&source=${source}`;
 }
 
 export function withCardImageVariant(
@@ -99,7 +105,6 @@ export function CardImage({
   src,
   alt = "",
   decorative = false,
-  fallbackSrc,
   onUnavailable,
   priority = false,
   variant = "full",
@@ -112,10 +117,6 @@ export function CardImage({
     withCardImageVariant(src, variant),
     collectionRevision,
   );
-  const variantFallbackSrc = withCardImageCollectionRevision(
-    withCardImageVariant(fallbackSrc, variant),
-    collectionRevision,
-  );
   return createElement("img", {
     ...props,
     key: variantSrc,
@@ -126,13 +127,7 @@ export function CardImage({
     fetchPriority: priority ? "high" : props.fetchPriority,
     decoding: "async",
     onError: (event: SyntheticEvent<HTMLImageElement>) => {
-      const target = event.currentTarget;
-      if (variantFallbackSrc && target.dataset.fallbackApplied !== "true") {
-        target.dataset.fallbackApplied = "true";
-        target.src = variantFallbackSrc;
-      } else {
-        onUnavailable?.(event);
-      }
+      onUnavailable?.(event);
       onError?.(event);
     },
   });

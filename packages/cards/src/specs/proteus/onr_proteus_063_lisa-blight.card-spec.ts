@@ -18,6 +18,22 @@ export const cardSpec = {
         actionLabel: "Lisa Blight: Subroutine kopieren",
       },
     ],
+    localizations: {
+      de: {
+        title: "Lisa Blight",
+        rulesText:
+          "[1], wirf eine zufällige Karte ab: Kopiere bis zum Ende des Runs eine Subroutine eines ICE an diesem Datenfort. Die Kopie steht direkt hinter dem Original. Nur während eines Runs.",
+
+        capabilityText: [
+          {
+            capabilityKey: capabilityKey(
+              "during_run_discard_and_copy_subroutine",
+            ),
+            actionLabel: "Subroutine kopieren",
+          },
+        ],
+      },
+    },
   },
   rules: {
     schemaVersion: "card-rules-v1",

@@ -2044,12 +2044,13 @@ export class StudioStore {
                   "workingTitle",
                   "workingTitleEn",
                   "nameRationale",
+                  "proposedRulesText",
                   "comparisons",
                 ].includes(field),
               ),
             ),
             "INVALID_INPUT",
-            "Planungsdetails ändern nur Arbeitstitel, Namensherleitung und Vergleichskarten; Grundeffekte werden in der Designrunde bearbeitet.",
+            "Planungsdetails ergänzen Arbeitstitel, Namensherleitung, voraussichtlichen Kartentext und Vergleichskarten; Änderungen der Mechanik gehören in die Designrunde.",
             422,
           );
           this.assertBasicTargetsIdle(
@@ -2119,6 +2120,7 @@ export class StudioStore {
               card.strengths,
               card.weaknesses,
               card.nameRationale ?? "",
+              card.proposedRulesText ?? "",
               ...(card.comparisons ?? []).flatMap((comparison) => [
                 comparison.similarity,
                 comparison.difference,
@@ -2187,6 +2189,8 @@ export class StudioStore {
                 updated[field] = rename(updated[field]);
               if (updated.nameRationale)
                 updated.nameRationale = rename(updated.nameRationale);
+              if (updated.proposedRulesText)
+                updated.proposedRulesText = rename(updated.proposedRulesText);
               if (updated.comparisons)
                 updated.comparisons = updated.comparisons.map((comparison) => ({
                   ...comparison,
@@ -2201,12 +2205,12 @@ export class StudioStore {
             current,
             current.latestDraft.cards,
             this.iso(),
-            "Arbeitstitel, Motiv oder Vergleichsbelege im Chat ergänzt",
+            "Arbeitstitel, Motiv, Kartentext oder Vergleichsbelege im Chat ergänzt",
           );
           this.event(
             "basic_design.details_updated",
             null,
-            `Arbeitstitel, Namensherleitung und belegte Vergleichskarten ergänzt: ${previousHash} → ${current.latestDraft.hash}. Eigene Namensverweise aktualisiert; Mechanik und Werte unverändert.`,
+            `Arbeitstitel, Namensherleitung, voraussichtlichen Kartentext oder belegte Vergleichskarten ergänzt: ${previousHash} → ${current.latestDraft.hash}. Eigene Namensverweise aktualisiert; Mechanik und Werte unverändert.`,
           );
         } else if (command === "iterate_basic_design") {
           current.set = this.basicTargets(current.set.id).set;

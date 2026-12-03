@@ -14,6 +14,13 @@ export const cardSpec = {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
       "Whenever you draw one or more cards, draw an extra card. Then place one of the drawn cards on the bottom of R&D. Only one unique card of a particular name can be in play at a time. If for some reason more than one is in play, trash all but one.",
+    localizations: {
+      de: {
+        title: "Strategieplanungsgruppe",
+        rulesText:
+          "Immer wenn du eine oder mehrere Karten ziehst, ziehe eine zusätzliche Karte. Lege dann eine der gezogenen Karten unter R&D.\n\n(Es darf nur eine einzigartige Karte desselben Namens im Spiel sein. Sind mehrere im Spiel, trashe alle bis auf eine.)",
+      },
+    },
   },
   rules: {
     schemaVersion: "card-rules-v1",

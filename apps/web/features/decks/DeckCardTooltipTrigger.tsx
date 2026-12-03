@@ -108,7 +108,7 @@ export function DeckCardTooltipTrigger({
   );
   useEffect(() => {
     setTooltipImageUnavailable(false);
-  }, [tooltipImageId, tooltipImageSource.src, tooltipImageSource.fallbackSrc]);
+  }, [tooltipImageId, tooltipImageSource.src]);
 
   const tooltipImageUrl = tooltipImageUnavailable
     ? undefined
@@ -241,7 +241,7 @@ export function DeckCardTooltipTrigger({
         ),
       );
       const tooltipSizeStyle = showImageTooltip
-        ? { width: `${tooltipMaxWidth}px` }
+        ? { width: `${tooltipMaxWidth}px`, maxWidth: `${tooltipMaxWidth}px` }
         : { width: "max-content", maxWidth: `${tooltipMaxWidth}px` };
       setTooltipPositionStyle(
         nextTooltipPlacement === "below"
@@ -426,7 +426,6 @@ export function DeckCardTooltipTrigger({
                   <CardImage
                     className="cardTooltipImage"
                     src={tooltipImageUrl}
-                    fallbackSrc={tooltipImageSource.fallbackSrc}
                     variant="preview"
                     priority
                     decorative

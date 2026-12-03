@@ -10,6 +10,8 @@ import { regionRuleNote, ruleTextGroups } from "./card-rule-symbols.mjs";
 export const AGENDA_FRAME_ID = "maintenance-window-agenda-v1";
 export const UPGRADE_FRAME_ID = "maintenance-window-upgrade-v1";
 export const ICE_FRAME_ID = "maintenance-window-ice-v1";
+export const NODE_FRAME_ID = "maintenance-window-node-v1";
+export const OPERATION_FRAME_ID = "maintenance-window-operation-v1";
 export { WIDTH, HEIGHT };
 
 export function renderAgendaCardSvg(page, source, artBytes) {
@@ -40,6 +42,34 @@ export function renderUpgradeCardSvg(page, source, artBytes) {
   );
 }
 
+export function renderNodeCardSvg(page, source, artBytes) {
+  return renderCorpCardSvg(
+    page,
+    {
+      ...source,
+      family: "node",
+      cost: source.rezCost,
+      points: null,
+      trash: source.trashCost,
+    },
+    artBytes,
+  );
+}
+
+export function renderOperationCardSvg(page, source, artBytes) {
+  return renderCorpCardSvg(
+    page,
+    {
+      ...source,
+      family: "operation",
+      cost: source.playCost,
+      points: null,
+      trash: null,
+    },
+    artBytes,
+  );
+}
+
 export function renderIceCardSvg(page, source, artBytes) {
   if (!["wall", "code_gate", "sentry"].includes(source.iceKind))
     throw Error(`Missing or ambiguous ICE frame subtype: ${source.id}`);
@@ -64,9 +94,15 @@ async function renderCorpCardSvg(page, source, artBytes) {
     ? ["cost", "points"]
     : source.family === "ice"
       ? ["cost", "strength"]
-      : ["cost", "trash"])
+      : source.family === "operation"
+        ? ["cost"]
+        : ["cost", "trash"])
     if (
-      !(source.family === "ice" && key === "strength" && source[key] === "X") &&
+      !(
+        source[key] === "X" &&
+        ((source.family === "ice" && key === "strength") ||
+          (source.family === "operation" && key === "cost"))
+      ) &&
       (!Number.isSafeInteger(source[key]) || source[key] < 0)
     )
       throw Error(
@@ -86,7 +122,14 @@ async function renderCorpCardSvg(page, source, artBytes) {
   const card = {
     ...source,
     side: "corp",
-    costLabel: source.family === "agenda" ? "ADV" : "REZ",
+    costLabel:
+      source.family === "agenda"
+        ? "ADV"
+        : source.family === "operation"
+          ? source.locale === "de"
+            ? "KOSTEN"
+            : "COST"
+          : "REZ",
     pointsLabel: source.locale === "de" ? "PUNKTE" : "POINTS",
     strength: source.family === "ice" ? source.strength : null,
     paragraphs,
@@ -94,13 +137,21 @@ async function renderCorpCardSvg(page, source, artBytes) {
     ruleGroups: ruleParagraphs.map((text) =>
       ruleTextGroups(text, {
         cardTitle: source.title,
-        cardType: source.family,
+        cardType: source.family === "node" ? "asset" : source.family,
         cardTypeReferences: source.family === "upgrade",
       }),
     ),
     geometry: geometry(source.family, source.iceKind),
   };
-  const layout = (await layoutCardFaces(page, [card]))[card.id];
+  let layout = (await layoutCardFaces(page, [card]))[card.id];
+  if (["node", "operation"].includes(source.family)) {
+    // Measured long rules receive more room within the common type frame.
+    for (const rulesInset of [60, 120, 180, 240, 280]) {
+      if (!layout.belowProfileMinimum) break;
+      card.geometry = geometry(source.family, undefined, { rulesInset });
+      layout = (await layoutCardFaces(page, [card]))[card.id];
+    }
+  }
   if (layout.belowProfileMinimum)
     throw Error(
       `Published card text is below the frame minimum: ${source.id}: ${layout.ruleFont}px`,
@@ -109,7 +160,7 @@ async function renderCorpCardSvg(page, source, artBytes) {
     illustration: "generated",
     artDataUrl: `data:image/png;base64,${artBytes.toString("base64")}`,
   });
-  return { svg, layout, width: WIDTH, height: HEIGHT };
+  return { svg, layout, geometry: card.geometry, width: WIDTH, height: HEIGHT };
 }
 
 export async function writeCardFace(page, face, file) {

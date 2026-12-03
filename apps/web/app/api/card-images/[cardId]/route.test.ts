@@ -13,10 +13,14 @@ import {
 } from "vitest";
 
 const { lookupCardImage } = vi.hoisted(() => ({ lookupCardImage: vi.fn() }));
-vi.mock("../card-image-lookup", () => ({ lookupCardImage }));
+vi.mock("../card-image-lookup", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("../card-image-lookup")>()),
+  lookupCardImage,
+}));
 
 import { GET, cacheControlForCardImage, clientHasFreshImage } from "./route";
 import { fullCardImageAsset } from "../../../card-image-manifest";
+import { InvalidCardImageSourcePreferenceError } from "../card-image-lookup";
 
 let temporaryDirectory = "";
 let imagePath = "";
@@ -47,6 +51,23 @@ beforeEach(() => {
 });
 
 describe("card image route cache contract", () => {
+  it("rejects an invalid image source without returning filesystem details", async () => {
+    lookupCardImage.mockRejectedValueOnce(
+      new InvalidCardImageSourcePreferenceError(),
+    );
+    const response = await GET(
+      new Request("http://netgrid.local/api/card-images/622?source=unknown"),
+      { params: Promise.resolve({ cardId: "622" }) },
+    );
+    expect(response.status).toBe(400);
+    expect(response.headers.get("cache-control")).toBe("private, no-store");
+    expect(await response.json()).toEqual({
+      error: {
+        code: "card_image_source_invalid",
+        message: "Die bevorzugte Kartenbildquelle ist ungültig.",
+      },
+    });
+  });
   it("uses the chosen full-card language's content hash for ETags even with equal file timestamps", async () => {
     const tags: string[] = [];
     for (const language of ["en", "de"] as const) {

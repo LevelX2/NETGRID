@@ -26,6 +26,17 @@ Kartennamen. Numerische Matchangebote erhalten die gleiche Optionssemantik
 über den bestehenden Präsentationsvertrag. Engine-Source, Auswahlwerte und
 Seitenbindung bleiben erhalten.
 
+Der Korp-Pass mit `continue_run`, `game_rule` und `run.encounter_ice` heißt in
+der gemeinsamen Aktionspräsentation „Weiter zum Runner“ (DE/EN/FR lokalisiert).
+Er verzichtet nur jetzt auf weitere Begegnungsfähigkeiten und übergibt die
+aktuelle Begegnung an den Runner; ICE und offene Subroutinen bleiben bestehen.
+Das Runfenster zeigt ihn mit erklärendem Tooltip in einem getrennten
+Weiter-Abschnitt vor dem ICE-Text. So bleibt er auch bei langem Regeltext
+erreichbar. Die Engine bietet nach einer weiteren Runneraktion erneut
+eine Reaktion an, sofern weiterhin eine zulässige Fähigkeit vorhanden ist.
+Die Darstellung liest die strukturierten Aktionsdaten auch im nummerierten
+Matchangebot und verändert weder die Aktion noch ihre Auflösung.
+
 Der Kartenauswahldialog zeigt die bekannte Quellenkarte sowie Aufforderung
 und vorhandene Effekthinweise oberhalb der Karten. Die Auswahl nach dem
 zusätzlichen Corp-Ziehen durch Strategic Planning Group erhält in der
@@ -216,6 +227,19 @@ Native Engine-Aktionen prüfen zusätzlich Einnahmen, Ziehen, Reparaturmengen,
 ICE-Stärkereduktion, Trace-Abbruch und öffentliche Auswahlfolgen. Die
 zugehörige Eventprojektion prüft fehlende Ergebnisbindungen und unveröffentlichte
 private Zieldefinitionen separat.
+
+Kanonische Counterergebnisse lesen Typ, Operation, tatsächliche Menge und
+Restbestand aus `counterMutation`. Quelle und bekannte Zielkarte stammen aus
+den Definitionsbindungen des ausgeführten Effekts; Fort und Position stammen
+aus dessen öffentlichem Scope. Ein Ergebnis derselben aktivierten Quelle wird
+in den Haupttext übernommen und erhält keinen zweiten allgemeinen Nutzungseintrag.
+Lastreglers Entlastung heißt beispielsweise „Lastregler: 3 Belastungsmarker von
+Boreas (HQ, ICE 2) entfernt; 0 übrig.“ Ungerezztes ICE wird mit seinem Fort und
+seiner historischen Position bezeichnet, ohne seine verdeckte Identität zu
+veröffentlichen. Die aktuelle Brettansicht ist dafür keine Datenquelle.
+`chronicle-load-regulator.test.tsx` prüft native Schub- und Reparaturaktionen,
+einzelne und mehrere Marker, ungerezzte Ziele, beide Spieleransichten, DE/EN/FR,
+Kartenverknüpfungen, einen sichtbaren Eintrag und deterministisches Replay.
 
 Zustandsaktionen sind unabhängig von aktivierten Fähigkeiten zu erfassen.
 `maintenance-window-state-chronicle.test.ts` entdeckt alle wartbaren Karten

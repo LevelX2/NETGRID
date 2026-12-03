@@ -1,6 +1,6 @@
 # Zweisprachige neue Sets
 
-Stand: 2026-11-30
+Stand: 2026-12-02
 
 Dieser Vertrag konkretisiert den [Studiovertrag](../studio-contract.md)
 für neue NETGRID-Sets. Das Grunddesign darf Arbeitsnamen und vorläufige
@@ -22,6 +22,11 @@ pauschal übersetzt.
 `rulesText` ist der knappe druckbare Kartentext. Allgemeine Regelerläuterungen,
 Rechenbeispiele und ausführliche Grenzfälle gehören in die Designnotizen; die
 notwendigen kartenspezifischen Wirkungen müssen vollständig erhalten bleiben.
+Bei normalen Operationen und Preps sowie Fähigkeiten mit Aktionskosten wird
+das gewöhnliche Hauptaktionsfenster nicht zusätzlich ausgeschrieben. „Nur im
+eigenen Hauptzug außerhalb eines Runs“ wiederholt dort bereits die Grundregel.
+Aktionskosten, besondere Timingbedingungen und ausdrückliche Ausnahmen bleiben
+in beiden Sprachen erhalten.
 Neue gemeinsame Mechaniken erhalten einen
 [zentralen Mechanikvertrag](../../architecture/card-rules/README.md#gemeinsame-kartenmechaniken).
 Ihre Keywords verweisen auf diese gemeinsame Regel; spätere Ergänzungen werden

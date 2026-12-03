@@ -12,6 +12,13 @@ export const cardSpec = {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
       "Take [1] from Investment Firm, if it has any bits, at the start of each of your turns. Whenever [1] or more bits are added to your pool, you may put [2] from the bank on Investment Firm for each [1] you choose not to add to your pool. Effects that give you bits at the start of your turn cannot be used this way.",
+    localizations: {
+      de: {
+        title: "Investmentgesellschaft",
+        rulesText:
+          "Nimm zu Beginn jedes deiner Züge [1] von Investment Firm, falls Credits darauf liegen. Immer wenn [1] oder mehr Credits deinem Pool hinzugefügt werden, darfst du für jeden [1], den du nicht deinem Pool hinzufügst, [2] von der Bank auf Investment Firm legen. Effekte, die dir zu Beginn deines Zuges Credits geben, können nicht auf diese Weise verwendet werden.",
+      },
+    },
   },
   rules: {
     schemaVersion: "card-rules-v1",

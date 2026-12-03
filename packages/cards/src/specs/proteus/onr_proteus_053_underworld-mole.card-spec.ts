@@ -12,6 +12,13 @@ export const cardSpec = {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
       "Play only if Runner installed any resources during his or her last turn. Trace 4-If trace is successful, trash a resource Runner installed during his or her last turn and give Runner a tag.",
+    localizations: {
+      de: {
+        title: "Unterweltspitzel",
+        rulesText:
+          "Spiele diese Karte nur, falls der Runner während seines letzten Zuges Ressourcen installiert hat.\n\nTrace 4 – Trashe bei erfolgreichem Trace eine Ressource, die der Runner während seines letzten Zuges installiert hat, und gib ihm einen Tag.",
+      },
+    },
   },
   rules: {
     schemaVersion: "card-rules-v1",

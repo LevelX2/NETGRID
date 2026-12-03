@@ -18,6 +18,19 @@ export const cardSpec = {
         actionLabel: "Executive Boot Camp: 2 Run-Credits nehmen",
       },
     ],
+    localizations: {
+      de: {
+        title: "Führungskräfte-Drill",
+        rulesText:
+          "Wirf eine zufällige Karte ab: Erhalte [2]. Nur während eines Runs. Gib am Ende des Runs alle nicht ausgegebenen [2] an die Bank zurück.",
+        capabilityText: [
+          {
+            capabilityKey: capabilityKey("during_run_discard_for_two_run_credits"),
+            actionLabel: "2 Run-Credits nehmen",
+          },
+        ],
+      },
+    },
   },
   rules: {
     schemaVersion: "card-rules-v1",

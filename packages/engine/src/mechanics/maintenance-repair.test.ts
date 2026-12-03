@@ -101,6 +101,26 @@ describe("shared printed-price maintenance repair owner", () => {
     expect(quote(f, [f.second], e)?.creditCost).toBe(1);
     expect(quote(f, [f.first, f.second], e)).toBeUndefined();
   });
+  it("allows a zero floor, charges positive excess costs and never refunds credits", () => {
+    const f = fixture();
+    const e = {
+      ...effect,
+      maxTargets: 1 as const,
+      payment: {
+        ...effect.payment,
+        reductionPerTarget: 2,
+        minimumPerTarget: 0,
+      },
+    };
+    expect(quote(f, [f.first], e)?.creditCost).toBe(1);
+    expect(quote(f, [f.second], e)?.creditCost).toBe(0);
+    expect(
+      quote(f, [f.second], {
+        ...e,
+        payment: { ...e.payment, reductionPerTarget: 3 },
+      })?.creditCost,
+    ).toBe(0);
+  });
   it("ends both markers after source shutdown without reactivating the source", () => {
     const f = fixture(),
       q = quote(f)!;

@@ -1300,6 +1300,15 @@ export function automaticCorpMandatoryDrawAction(
     : undefined;
 }
 
+export function isCorpEncounterPassAction(action: LegalAction): boolean {
+  return (
+    action.side === "corp" &&
+    action.type === "continue_run" &&
+    action.source === "game_rule" &&
+    action.timingPoint === "run.encounter_ice"
+  );
+}
+
 export function isAutomaticCorpRunPassAction(action: LegalAction): boolean {
   return (
     action.side === "corp" &&
@@ -1494,6 +1503,8 @@ export function actionButtonLabel(
   locale: AppLocale = "de",
   actionCard?: VisibleCard,
 ): string {
+  if (isCorpEncounterPassAction(action))
+    return actionPresentationText(locale, "actionCorpEncounterPass");
   const mode = cardActionModePresentation(action, cardPresentationsById, locale);
   if (mode) return mode.label;
   const postPassLabel = postPassActionButtonLabel(

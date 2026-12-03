@@ -12,6 +12,13 @@ export const cardSpec = {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
       "At the start of each of your turns, you may roll a die for each run Runner made during his or her last turn. For each 1, give Runner a tag.",
+    localizations: {
+      de: {
+        title: "Satellitenüberwachung",
+        rulesText:
+          "Zu Beginn jedes eigenen Zuges darfst du für jeden Run des Runners in seinem letzten Zug einen Würfel werfen. Für jede 1 erhält der Runner einen Tag.",
+      },
+    },
   },
   rules: {
     schemaVersion: "card-rules-v1",

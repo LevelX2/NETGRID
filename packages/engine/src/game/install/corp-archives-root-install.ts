@@ -176,7 +176,7 @@ export function installCorpRootFromFaceupArchives(
   action: LegalAction,
 ): { publicPayload: Record<string, string | number | boolean> } {
   const quote = assertCorpArchivesRootInstallQuote(host, action);
-  installCorpRootCardFromEffect(
+  const installedServer = installCorpRootCardFromEffect(
     host,
     action,
     quote.targetCardInstanceId,
@@ -220,6 +220,11 @@ export function installCorpRootFromFaceupArchives(
   return {
     publicPayload: {
       archivesRootInstalled: true,
+      sourceDefinitionId: definitionFor(host.state, quote.sourceCardInstanceId).id,
+      targetCardDefinitionId: quote.targetDefinitionId,
+      targetCardInstanceId: quote.targetCardInstanceId,
+      serverId: installedServer.id,
+      serverLabel: installedServer.label,
       installCreditsPaid: quote.normalInstallCredits,
     },
   };

@@ -182,7 +182,7 @@ export function CostChips({
   action,
   displayCostChips,
 }: {
-  action: LegalAction;
+  action: Parameters<typeof actionCostChips>[0];
   displayCostChips?: CostChipView[] | undefined;
 }) {
   const t = useTranslations("Actions.controls");

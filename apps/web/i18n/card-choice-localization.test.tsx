@@ -296,7 +296,11 @@ describe("card-choice language and compulsory selection audit", () => {
         <IntlProvider locale={locale} messages={messages} timeZone="UTC">
           <CatalogCardPresentationsProvider value={cards}>
             <CardImagePreferenceContext.Provider
-              value={{ cardLanguage, showSetBadges: true }}
+              value={{
+                cardImageSourcePreference: "netgrid",
+                cardLanguage,
+                showSetBadges: true,
+              }}
             >
               <TracePaymentChoice
                 choice={choice}

@@ -10,6 +10,32 @@ export function applyPublicCardAbilityContext(
   context: Record<string, unknown>,
 ): void {
   applyPublicRunStartIceMoveContext(legalAction, context);
+  if (
+    legalAction.type === "play_operation" &&
+    legalAction.payload?.cardImplementationEffectKind ===
+      "repair_maintained_cards"
+  ) {
+    const {
+      repairedCardCount,
+      paidRepairCredits,
+      maintenanceRepairTargetPublic,
+      targetCardDefinitionId,
+    } = legalAction.payload;
+    if (
+      repairedCardCount !== 1 ||
+      typeof paidRepairCredits !== "number" ||
+      !Number.isSafeInteger(paidRepairCredits) ||
+      paidRepairCredits < 0 ||
+      typeof maintenanceRepairTargetPublic !== "boolean" ||
+      (maintenanceRepairTargetPublic &&
+        !isCardDefinitionId(targetCardDefinitionId))
+    )
+      throw Error("public_operation_repair_result_binding_missing");
+    context.repairedCardCount = repairedCardCount;
+    context.paidRepairCredits = paidRepairCredits;
+    if (maintenanceRepairTargetPublic)
+      context.targetCardDefinitionId = targetCardDefinitionId;
+  }
   if (legalAction.payload?.rezSubtypeChosen === true) {
     if (
       typeof legalAction.payload.selectedSubtype !== "string" ||

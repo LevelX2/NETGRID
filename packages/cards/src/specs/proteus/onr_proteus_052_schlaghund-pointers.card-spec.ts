@@ -12,6 +12,13 @@ export const cardSpec = {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
       "Play only if Runner has attempted a run this game. Trace 3-If trace is successful, give Runner a tag. Pay [1], in addition to the normal cost, for each point of trace above 0.",
+    localizations: {
+      de: {
+        title: "Schlaghund-Peiler",
+        rulesText:
+          "Spiele diese Karte nur, falls der Runner in diesem Spiel einen Run versucht hat.\n\nTrace 3 – Gib dem Runner bei erfolgreichem Trace einen Tag. Zahle zusätzlich zu den normalen Kosten für jeden Trace-Punkt über 0 weitere [1].",
+      },
+    },
   },
   rules: {
     schemaVersion: "card-rules-v1",

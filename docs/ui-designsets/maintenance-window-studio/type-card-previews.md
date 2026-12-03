@@ -68,8 +68,11 @@ sich vor erneutem Rendern korrigieren. Eine spätere französische Fassung
 nutzt denselben Weg mit eigenen übersetzten Texten.
 
 Normale Kartenbilder lesen Typ, gedruckte Werte und DE-/EN-Texte direkt aus
-den registrierten aktuellen CardSpecs. Die Studiofassung bindet die Herkunft
-der eigenen Illustration. Spätere redaktionelle Korrekturen im normalen
+den registrierten aktuellen CardSpecs. Ihre Fußzeile nennt den lokalisierten
+Settitel und die eindeutige CardSpec-Sammelnummer des Sets, etwa `MW-C33`.
+Interne Studio-IDs bleiben in der Manifestbindung und werden nicht gedruckt.
+Eine fehlende oder mehrdeutige Sammelnummer bricht den normalen Satz ab.
+Die Studiofassung bindet die Herkunft der eigenen Illustration. Spätere redaktionelle Korrekturen im normalen
 Kartentext werden dadurch ebenfalls gedruckt. Jede normale Bildfassung
 enthält den SHA-256 ihrer CardSpec-Quelle; der Publisher prüft ihn vor der
 Übernahme erneut. Studioentwurfsproben drucken weiterhin die Studiofassung.
@@ -121,7 +124,20 @@ die Agenda bleiben regulär. Wiederaufbauplan verwendet die gekürzte DE-/EN-
 Fassung in zwei Absätzen und passt mit 33,5 beziehungsweise 36 Pixeln in sein
 normales Textfenster.
 
-Operations besitzen eine durchgehende braun-orange Textmaske. Agenda- und
+Operations verwenden den asymmetrischen Kupferrahmen aus
+`scripts/lib/operation-card-frame.mjs`: hochgezogene Ecke, 50 Pixel breite
+und 178 Pixel lange linke Metallzunge, größeres rechtes Technikmodul und
+offene Unterkante. Die beige Textfläche reicht bis zum linken und unteren
+Innenrand. Typzeile und Regeln beginnen im Standard bei y=669 und y=717;
+der vollständige Text darf bis y=957 reichen. Alle 38 deutschen Operations
+aus Originalset, Proteus und Classic passen mit mindestens 30 Pixeln in
+dieses Standardprofil. Die sieben Wartungsfenster-Operations verwenden
+denselben Rahmen in DE/EN. Für Systempflege wird das Bildfenster anhand
+der gemessenen vollständigen Regeln verkürzt; Papierfläche, Querträger und
+obere Metallteile folgen dem Inset, Kopfzeile und unteres rechtes Gehäuse
+bleiben fest. Der Standard wird nur bei gemessenem Bedarf erweitert.
+
+Agenda- und
 Icebreakertexte nutzen den unteren Platz links neben ihrem runden Punkte-
 beziehungsweise Stärkefeld. Der Umbruch folgt dessen Rundung mit Abstand;
 Nodes und Upgrades sparen das Trashfeld aus. Diese Geometrie wird bereits
@@ -145,7 +161,7 @@ fette Überschriften `Überlastung:` und `Wartung:` beziehungsweise `Overload:`
 und `Maintenance:`, ausdrückliche Markerentfernung und ein kleiner kursiver
 Klammerhinweis zur Abschaltung. Nur bei gemessenem Platzbedarf vergrößert der
 Renderer wie bei Upgrades die Textfläche; der pauschale Programminset entfällt.
-Dasselbe Messverfahren gilt für Nodes, Hardware und Ressourcen. Vollständige
+Dasselbe Messverfahren gilt für Nodes, Hardware, Ressourcen und Operations. Vollständige
 Regeln und der kleinere Hinweis bleiben getrennt; längere Texte erhalten nur
 den tatsächlich benötigten zusätzlichen Platz statt einer Unterschreitung der
 Lesbarkeitsmarke. `Reparatur:` / `Repair:` für Belastungsabbau wird wie die

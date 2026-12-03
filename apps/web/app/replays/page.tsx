@@ -408,6 +408,8 @@ export default function ReplayPage() {
           <CardImagePreferenceContext.Provider
             value={{
               cardLanguage: boardSettings.cardLanguage,
+              cardImageSourcePreference:
+                boardSettings.cardImageSourcePreference,
               showSetBadges: boardSettings.showSetBadges,
             }}
           >

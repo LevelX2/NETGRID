@@ -30,6 +30,27 @@ export const cardSpec = {
           "Department of Truth Enhancement: alle gehosteten Credits nehmen",
       },
     ],
+    localizations: {
+      de: {
+        title: "Wahrheitsoptimierung",
+        rulesText:
+          "A: Lege [3] von der Bank auf Department of Truth Enhancement.\n\nA: Nimm alle Credits von Department of Truth Enhancement.",
+        capabilityText: [
+          {
+            capabilityKey: capabilityKey(
+              "abilities_activated_corp_main_add_hosted_credits",
+            ),
+            actionLabel: "3 Credits auf die Karte legen",
+          },
+          {
+            capabilityKey: capabilityKey(
+              "abilities_activated_corp_main_take_hosted_credits",
+            ),
+            actionLabel: "Alle Credits nehmen",
+          },
+        ],
+      },
+    },
   },
   rules: {
     schemaVersion: "card-rules-v1",

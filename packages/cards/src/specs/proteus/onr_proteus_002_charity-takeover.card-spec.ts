@@ -12,6 +12,13 @@ export const cardSpec = {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
       "Gain [9] and 1 Bad Publicity point. If the Corp has 7 or more Bad Publicity points, it loses the game, even if it fulfills victory conditions at the same time.",
+    localizations: {
+      de: {
+        title: "Stiftungsübernahme",
+        rulesText:
+          "Erhalte [9] und 1 Punkt schlechte Publicity. Hat die Korp 7 oder mehr Punkte schlechte Publicity, verliert sie das Spiel, selbst wenn sie zugleich die Siegbedingungen erfüllt.",
+      },
+    },
   },
   rules: {
     schemaVersion: "card-rules-v1",

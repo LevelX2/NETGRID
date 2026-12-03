@@ -63,6 +63,7 @@ function markup(cash: number, locale: "de" | "en" = "de") {
     >
       <CardImagePreferenceContext.Provider
         value={{
+          cardImageSourcePreference: "netgrid",
           cardLanguage: locale === "de" ? "en" : "de",
           showSetBadges: true,
         }}

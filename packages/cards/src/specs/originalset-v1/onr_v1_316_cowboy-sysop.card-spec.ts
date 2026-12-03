@@ -12,6 +12,12 @@ export const cardSpec = {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
       "A: Choose one of your installed cards to be uninstalled. Store it in HQ.",
+    localizations: {
+      de: {
+        title: "Cowboy-Sysop",
+        rulesText: "A: Nimm eine deiner installierten Karten auf HQ zurück.",
+      },
+    },
   },
   rules: {
     schemaVersion: "card-rules-v1",

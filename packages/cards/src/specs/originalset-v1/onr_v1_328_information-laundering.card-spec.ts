@@ -20,6 +20,21 @@ export const cardSpec = {
         actionLabel: "Information Laundering: Credits nehmen und trashen",
       },
     ],
+    localizations: {
+      de: {
+        title: "Informationswäsche",
+        rulesText:
+          "Du darfst Information Laundering vor und nach dem Rezzen entwickeln.\n\nA, T: Erhalte [4] für jeden Entwicklungsmarker auf Information Laundering.",
+        capabilityText: [
+          {
+            capabilityKey: capabilityKey(
+              "abilities_activated_corp_main_gain_credits_per_advancement_counter_on_source",
+            ),
+            actionLabel: "Credits erhalten und trashen",
+          },
+        ],
+      },
+    },
   },
   rules: {
     schemaVersion: "card-rules-v1",

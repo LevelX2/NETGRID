@@ -12,10 +12,12 @@ import {
   normalizeCardTooltipHoverDelayMs,
   normalizeCardTooltipMode,
   normalizeCardLanguage,
+  normalizeCardImageSourcePreference,
   normalizeChronicleDetailMode,
   normalizeResourceStripMode,
   type CardDisplayMode,
   type CardLanguage,
+  type CardImageSourcePreference,
   type CardTooltipHoverDelayMs,
   type CardTooltipMode,
   type ChronicleDetailMode,
@@ -32,6 +34,7 @@ export type ReplayBoardSettings = {
   colorScheme: ColorScheme;
   cyberspaceBackgroundEnabled: boolean;
   cardLanguage: CardLanguage;
+  cardImageSourcePreference: CardImageSourcePreference;
   resourceStripMode: ResourceStripMode;
   showSetBadges: boolean;
   topbarStickyEnabled: boolean;
@@ -46,6 +49,7 @@ export const DEFAULT_REPLAY_BOARD_SETTINGS: ReplayBoardSettings = {
   colorScheme: "black",
   cyberspaceBackgroundEnabled: true,
   cardLanguage: "en",
+  cardImageSourcePreference: "netgrid",
   resourceStripMode: "auto",
   showSetBadges: true,
   topbarStickyEnabled: true,
@@ -86,6 +90,9 @@ export function loadReplayBoardSettings(
       DEFAULT_REPLAY_BOARD_SETTINGS.cyberspaceBackgroundEnabled,
     ),
     cardLanguage: normalizeCardLanguage(cardImageSettings.cardLanguage),
+    cardImageSourcePreference: normalizeCardImageSourcePreference(
+      cardImageSettings.cardImageSourcePreference,
+    ),
     resourceStripMode: normalizeResourceStripMode(
       gameplaySettings.resourceStripMode,
     ),

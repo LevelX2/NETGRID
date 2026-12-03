@@ -1,6 +1,6 @@
 # Studiovertrag
 
-Stand: 2026-12-02
+Stand: 2026-12-03
 
 Dieser Vertrag gilt für die Agentenaufträge des lokalen NETGRID-Designstudios.
 Die globale AGENTS.md und bestehende Engine-, Karten-, KI- und
@@ -28,7 +28,7 @@ Kartentitel, Regeltext und Quellenbindung stammen aus dem vorhandenen Pool.
 Fehlende Vergleichsbelege oder Arbeitstitel bleiben ausdrücklich offen.
 Eine kurze Namensherleitung erklärt bereits im Grunddesign, welchen Vorgang,
 Gegenstand oder welches Verhalten man sich in der Spielwelt vorstellt und
-wie daraus Name und Regelwirkung entstehen. Zwei bis vier konkrete Sätze
+wie daraus Name und Regelwirkung entstehen. Zwei bis drei konkrete Sätze
 genügen. Eigene Motivideen werden als solche beschrieben; sie behaupten
 keine belegte historische Setgeschichte. Die Herleitung steht bei der
 geöffneten Planungskarte und ist Teil des vorgelegten Entwurfs.
@@ -41,6 +41,42 @@ und ihrer Zusammenführung und erzeugt keine zusätzliche Abnahmerunde.
 Endgültige DE/EN-Texte, Namensabnahme, Illustrationen und Implementierung sind
 hier keine Voraussetzung. Es gibt in dieser Phase keine automatische Kette
 aus Regel-, Namens-, Balance- und Metaabnahmen.
+
+Die Beschreibung trennt **Grundeffekt**, **voraussichtlichen Kartentext**
+und die Herleitung von Name und Funktion. `effect` erklärt die Wirkung und
+die wichtigste Entscheidung in einfachem Deutsch. `proposedRulesText` ist ein
+eigener deutscher Textentwurf, wie er auf der Karte stehen könnte. Er steht
+in der geöffneten Karte vor der Namensherleitung und dem Grundeffekt.
+Kosten oder Auslöser stehen vor ihrer Wirkung; einzelne Fähigkeiten und
+Subroutinen erhalten eigene Zeilen. Eine Regel gehört in einen Satz; mehrere
+Voraussetzungen und Ausnahmen werden in eigene kurze Sätze aufgeteilt.
+Notwendige kartenspezifische Bedingungen, Ziele, Entscheidungen, Reihenfolgen,
+Limits und Effektenden bleiben vollständig. Allgemeine Grundregeln, verworfene
+Varianten, Designerabstimmungen und technische Umsetzungs- oder Evidenzhinweise
+gehören nicht in diesen Kartentext. Beide Felder beschreiben dieselbe Mechanik.
+
+Neue Grundentwürfe liefern den Textentwurf bereits mit. Fehlt er an einer
+vorhandenen Karte, zeigt der Bereich dies ausdrücklich an; der Grundeffekt
+wird nicht als Kartentext ausgegeben. `complete_basic_design_details` kann
+den vorläufigen Text am gebundenen, noch nicht freigegebenen Entwurf ergänzen,
+ohne die Designperspektiven erneut zu starten. Die Ergänzung erzeugt eine
+neue Kartenfassung; Mechanik, Werte und frühere Fassungen bleiben erhalten.
+Der Textentwurf benötigt keine endgültigen DE/EN-Fassungen und keine eigene
+Abnahmekette. Nach Freigabe führen die ausgearbeiteten Kartentexte in `texts`;
+derselbe Bereich zeigt dann ausdrücklich den **ausgearbeiteten Kartentext**.
+Die zugehörige freigegebene Entwurfsfassung wird dafür nicht umgeschrieben.
+
+`nameRationale` erklärt in zwei bis drei konkreten Sätzen Gegenstand, Vorgang
+oder Figur, den daraus entstandenen Namen und den Zusammenhang mit der
+tatsächlichen Funktion. Ein bloßes Urteil wie „der Name passt“ genügt nicht.
+Formelhafte Einleitungen wie „Als Motividee“ entfallen; erfundene Figuren,
+Orte oder Modelle werden konkret als erfunden gekennzeichnet.
+`function` benennt den Einsatzgrund oder die wichtigste Spielentscheidung in
+ein oder zwei Sätzen; `workingValues` führt Werte und Rarität kompakt.
+`strengths`, `weaknesses` und die belegten Vergleiche bleiben ergänzende
+Designnotizen. Grenzfälle und offene Fachfragen dürfen dort erläutert werden,
+aber keine notwendige Kartenwirkung ersetzen. Eine rein redaktionelle
+Überarbeitung erhält Mechanik und Werte und erteilt keine Kartenfreigabe.
 
 Ziel ist ein attraktiver, verständlicher und fachlich plausibler Entwurf.
 Ein fehlender sinnvoller Deckplatz ist ebenso ein Designproblem wie eine
@@ -56,6 +92,17 @@ neue Designrunde entzieht früheren Freigaben nur die erneut ausgewählten
 Karten. Frühere Fassungen und Entscheidungen bleiben als Nachweis erhalten.
 
 ## Karten, Aufträge und Steuerung
+
+Die Seite **Karten** zeigt zuerst die regulär registrierten Karten aus
+`/api/card-implementations`. **Entwürfe** und **In Umsetzung** verlinken auf
+die jeweiligen Arbeitsansichten und zählen deren gemeinsamen Kartenbestand
+mit derselben Statuseinteilung. Abgeschlossene Umsetzungen zählen nicht als
+offene Arbeit. Die einmaligen importierten Vorentwürfe bleiben Quellen;
+sie bilden keinen eigenen Navigationsbereich. Der übernommene Setentwurf
+und noch unbelegte Kartenplätze stehen unter **Setlinie**. Verfügbarkeit im
+Kartenpool bedeutet keine bestandene Balanceprüfung. Abweichende Studio-
+und Umsetzungsfassungen bleiben an der Karte sichtbar. Ein Lade- oder
+Zuordnungsfehler darf nicht als Kartenanzahl null erscheinen.
 
 Eine Karte besitzt pro Set und stabiler Karten-ID genau einen gemeinsamen
 aktuellen Grundentwurf und Status. Ihr Eintrag enthält Namen, Motiv,

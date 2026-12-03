@@ -11,7 +11,7 @@ export const cardSpec = {
   text: {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
-      "Play Module Swap only during your main phase outside a run. Choose a face-up installed program you control and a program in your hand that you can legally install and pay for after returning the installed program to your hand.\n\nAs an additional play cost, return the chosen installed program to your hand. Install the chosen program from your hand without spending an additional action, paying its normal installation costs.",
+      "Choose a face-up installed program you control and a program in your hand that you can legally install and pay for after returning the installed program to your hand.\n\nAs an additional play cost, return the chosen installed program to your hand. Install the chosen program from your hand without spending an additional action, paying its normal installation costs.",
     localizations: {
       de: {
         capabilityText: [
@@ -25,7 +25,7 @@ export const cardSpec = {
         ],
         title: "Modulwechsel",
         rulesText:
-          "Spiele Modulwechsel nur in deinem Hauptzug außerhalb eines Runs. Wähle ein eigenes offen installiertes Programm und ein Programm aus deiner Hand, das du nach Rücknahme des installierten Programms legal installieren und bezahlen kannst.\n\nAls zusätzliche Spielkosten nimm das gewählte installierte Programm auf die Hand. Installiere das gewählte Handprogramm ohne zusätzliche Aktion und bezahle seine normalen Installationskosten.",
+          "Wähle ein eigenes offen installiertes Programm und ein Programm aus deiner Hand, das du nach Rücknahme des installierten Programms legal installieren und bezahlen kannst.\n\nAls zusätzliche Spielkosten nimm das gewählte installierte Programm auf die Hand. Installiere das gewählte Handprogramm ohne zusätzliche Aktion und bezahle seine normalen Installationskosten.",
       },
     },
     capabilityText: [

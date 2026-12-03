@@ -30,7 +30,7 @@ describe("catalog card text fallback", () => {
 
     expect(source).toContain("setCatalogImageUnavailable(false)");
     expect(source).toMatch(
-      /\[\s*detail\?\.catalogCardId,\s*catalogImageSource\.src,\s*catalogImageSource\.fallbackSrc,?\s*\]/,
+      /\[\s*detail\?\.catalogCardId,\s*catalogImageSource\.src,?\s*\]/,
     );
   });
 });

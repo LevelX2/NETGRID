@@ -76,7 +76,11 @@ function render(children: ReactNode, cardLanguage: CardLanguage) {
     <IntlProvider locale="en" messages={en} timeZone="UTC">
       <CatalogCardPresentationsProvider value={{ 650: card }}>
         <CardImagePreferenceContext.Provider
-          value={{ cardLanguage, showSetBadges: true }}
+          value={{
+            cardImageSourcePreference: "netgrid",
+            cardLanguage,
+            showSetBadges: true,
+          }}
         >
           <CardTooltipSettingsContext.Provider
             value={{ language: "en", mode: "enhanced", hoverOpenDelayMs: 1000 }}

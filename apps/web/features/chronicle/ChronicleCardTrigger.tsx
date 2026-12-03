@@ -97,10 +97,7 @@ export function ChronicleCardTrigger({
     language,
   );
   const imageUrl = imageUnavailable ? undefined : imageSource.src;
-  useEffect(
-    () => setImageUnavailable(false),
-    [imageSource.src, imageSource.fallbackSrc],
-  );
+  useEffect(() => setImageUnavailable(false), [imageSource.src]);
   const { title: tooltipTitle, rulesText } = useCardDisplayText(
     card?.catalogCardId,
     card?.title ?? "",
@@ -223,7 +220,7 @@ export function ChronicleCardTrigger({
         Math.min(rect.left + 6, window.innerWidth - tooltipMaxWidth - margin),
       );
       const tooltipSizeStyle = showImageTooltip
-        ? { width: `${tooltipMaxWidth}px` }
+        ? { width: `${tooltipMaxWidth}px`, maxWidth: `${tooltipMaxWidth}px` }
         : { width: "max-content", maxWidth: `${tooltipMaxWidth}px` };
       setTooltipPositionStyle(
         nextPlacement === "below"
@@ -369,7 +366,6 @@ export function ChronicleCardTrigger({
               <CardImage
                 className="chronicleCardImage"
                 src={imageUrl}
-                fallbackSrc={imageSource.fallbackSrc}
                 variant="preview"
                 priority
                 alt={t("imageAlt", { title: tooltipTitle })}

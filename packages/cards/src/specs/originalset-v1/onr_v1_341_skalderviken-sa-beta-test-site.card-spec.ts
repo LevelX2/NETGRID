@@ -13,6 +13,13 @@ export const cardSpec = {
   text: {
     schemaVersion: "canonical-card-text-v1",
     rulesText: "Black ice costs [2] less to rez while this asset is rezzed.",
+    localizations: {
+      de: {
+        title: "Skälderviken SA – Betatest",
+        rulesText:
+          "Die Rezkosten von Black ICE sind um [2] verringert, solange diese Node gerezzt ist.",
+      },
+    },
   },
   rules: {
     schemaVersion: "card-rules-v1",

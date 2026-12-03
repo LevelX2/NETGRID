@@ -12,6 +12,13 @@ export const cardSpec = {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
       "Rez a piece of ice, at no cost. Put X Kludge counters on that piece of ice; X cannot be 0. At the start of each of your turns, remove a Kludge counter. Trash that piece of ice when the last Kludge counter is removed from it.",
+    localizations: {
+      de: {
+        title: "Notverschaltung",
+        rulesText:
+          "Rezze ein ICE kostenlos. Lege X Kludge-Marker darauf; X darf nicht 0 sein. Entferne zu Beginn jedes deiner Züge einen Kludge-Marker. Trashe das ICE, sobald der letzte dieser Marker entfernt wird.",
+      },
+    },
   },
   rules: {
     schemaVersion: "card-rules-v1",

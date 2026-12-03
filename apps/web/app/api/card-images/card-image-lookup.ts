@@ -52,17 +52,28 @@ export type CardImageLookupOptions = {
   personalStore?: CardImageStore;
 };
 
+export class InvalidCardImageSourcePreferenceError extends Error {
+  constructor() {
+    super("Die bevorzugte Kartenbildquelle ist ungültig.");
+    this.name = "InvalidCardImageSourcePreferenceError";
+  }
+}
+
 export async function lookupCardImage(
   cardIdParam: string,
   requestUrl: string,
   options: CardImageLookupOptions = {},
 ): Promise<CardImageLookupResult | null> {
   const cardId = Number(cardIdParam);
-  if (!isCardDefinitionId(cardId) || String(cardId) !== cardIdParam) return null;
+  if (!isCardDefinitionId(cardId) || String(cardId) !== cardIdParam)
+    return null;
   const printingId = PRINTING_IDS_BY_CARD_ID.get(cardId);
   if (printingId === undefined) return null;
   const request = safeRequestUrl(requestUrl);
   const variant = parseCardImageVariant(request?.searchParams.get("variant"));
+  const sourcePreference = request?.searchParams.get("source") ?? "netgrid";
+  if (sourcePreference !== "netgrid" && sourcePreference !== "personal")
+    throw new InvalidCardImageSourcePreferenceError();
   const skin = request?.searchParams.get("skin");
   const language = cardImageLanguage(
     cardId,
@@ -93,6 +104,14 @@ export async function lookupCardImage(
         )
       : null;
   }
+  const hasNetgridImage =
+    isFullCardImageId(cardId) ||
+    GENERATED_CARD_IMAGES[printingId] !== undefined;
+  if (sourcePreference === "netgrid" && hasNetgridImage)
+    return lookupEnglishNetgridImage(cardId, printingId, requestUrl);
+
+  // Personal imports currently contain English faces. A requested NETGRID
+  // language edition above therefore wins under either source preference.
   const personalImage = await resolveManagedCardImage(
     options.personalStore ?? PERSONAL_CARD_IMAGE_STORE,
     printingId,
@@ -113,6 +132,24 @@ export async function lookupCardImage(
         request?.searchParams.get("collectionRevision") ===
         String(personalImage.collectionRevision),
     };
+  const netgridImage = lookupEnglishNetgridImage(
+    cardId,
+    printingId,
+    requestUrl,
+  );
+  // A later import can change the selected source at this URL. Do not cache
+  // the absence of a preferred personal image as immutable.
+  if (netgridImage && sourcePreference === "personal")
+    netgridImage.versioned = false;
+  return netgridImage;
+}
+
+function lookupEnglishNetgridImage(
+  cardId: CardDefinitionId,
+  printingId: string,
+  requestUrl: string,
+): CardImageLookupResult | null {
+  const request = safeRequestUrl(requestUrl);
   if (isFullCardImageId(cardId)) {
     const asset = fullCardImageAsset(cardId, "en");
     if (!asset || asset.printingId !== printingId) return null;

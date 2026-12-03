@@ -18,6 +18,20 @@ export const cardSpec = {
         actionLabel: "Panic Button: 1 Credit zahlen und 1 Karte ziehen",
       },
     ],
+    localizations: {
+      de: {
+        title: "Alarmknopf",
+        rulesText:
+          "Installiere Alarmknopf nur im HQ.\n\n[1]: Ziehe eine Karte. Nur während eines Runs auf das HQ.",
+
+        capabilityText: [
+          {
+            capabilityKey: capabilityKey("hq_run_pay_one_draw_one"),
+            actionLabel: "Karte ziehen",
+          },
+        ],
+      },
+    },
   },
   rules: {
     schemaVersion: "card-rules-v1",

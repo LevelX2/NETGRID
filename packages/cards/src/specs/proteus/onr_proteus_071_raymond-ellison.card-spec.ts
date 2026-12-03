@@ -21,6 +21,22 @@ export const cardSpec = {
           "Raymond Ellison: Advancement-Counter für Run-Credits entfernen",
       },
     ],
+    localizations: {
+      de: {
+        title: "Raymond Ellison",
+        rulesText:
+          "Installiere Raymond Ellison nur in einem Neben-Datenfort.\n\n[T]: Entferne beliebig viele Entwicklungsmarker von Karten in diesem Datenfort. Erhalte je Marker [3]. Nur während eines Runs; gib ungenutzte Credits daraus am Runende an die Bank zurück.",
+
+        capabilityText: [
+          {
+            capabilityKey: capabilityKey(
+              "during_run_trash_advancement_for_run_credits",
+            ),
+            actionLabel: "Entwicklungsmarker in Run-Credits umwandeln",
+          },
+        ],
+      },
+    },
   },
   rules: {
     schemaVersion: "card-rules-v1",

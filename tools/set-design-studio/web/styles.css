@@ -113,6 +113,17 @@
     white-space: pre-wrap;
     margin-block: 12px;
   }
+  .basic-proposed-rules {
+    margin-block: 16px;
+    padding: 16px 18px;
+    border: 1px solid var(--border);
+    border-left: 3px solid var(--accent);
+    border-radius: 12px;
+    background: var(--raised);
+  }
+  .basic-proposed-rules .basic-effect {
+    margin-bottom: 0;
+  }
   .basic-working-values {
     margin-block: 18px;
   }
@@ -433,6 +444,13 @@
     letter-spacing: 0.11em;
     margin: 47px 12px 12px;
   }
+  .sidebar-section small {
+    display: block;
+    margin-top: 6px;
+    font-size: 0.7rem;
+    text-transform: none;
+    letter-spacing: normal;
+  }
   nav {
     display: flex;
     flex-direction: column;
@@ -472,6 +490,16 @@
     background: #dce7e2;
     color: var(--muted);
     border-radius: 5px;
+  }
+  .nav-count.nav-activity {
+    flex-shrink: 0;
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+  }
+  .nav-activity[data-state="active"] {
+    color: var(--accent);
+    background: #dcefe6;
+    font-weight: 700;
   }
   .sidebar-footer {
     margin-top: auto;
@@ -1750,15 +1778,44 @@
 }
 
 @layer components {
-  .card-collections {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 10px;
-    margin-bottom: 24px;
+  .card-workflow {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 16px;
+    margin-bottom: 32px;
   }
-  .card-collections .button {
+  .card-workflow-stage {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 22px;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    background: var(--raised);
+  }
+  .card-workflow-stage:first-child {
+    border-color: var(--accent);
+  }
+  .card-workflow-stage h3 {
+    font-size: 0.96rem;
+  }
+  .card-workflow-number {
+    font-size: 1.8rem;
+    line-height: 1.2;
+    overflow-wrap: anywhere;
+  }
+  .card-workflow-stage .button {
+    margin-top: auto;
     white-space: normal;
-    text-align: left;
+  }
+  .card-technical-notices {
+    margin-top: 24px;
+  }
+  .card-technical-notices summary {
+    cursor: pointer;
+    color: var(--muted);
+    font-size: 0.85rem;
   }
   .card-stages {
     list-style: none;
@@ -1875,11 +1932,8 @@
     .card-language-and-art .two-columns {
       grid-template-columns: minmax(0, 1fr);
     }
-    .card-collections {
-      gap: 8px;
-    }
-    .card-collections .button {
-      flex: 1 1 100%;
+    .card-workflow {
+      grid-template-columns: minmax(0, 1fr);
     }
   }
 }

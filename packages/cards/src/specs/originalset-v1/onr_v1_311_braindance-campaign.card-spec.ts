@@ -12,6 +12,13 @@ export const cardSpec = {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
       "Put [12] from the bank on Braindance Campaign when you rez it. Take [2] from Braindance Campaign at the start of each of your turns. When all the bits have been removed, trash Braindance Campaign.",
+    localizations: {
+      de: {
+        title: "Braindance-Kampagne",
+        rulesText:
+          "Beim Rezzen legst du [12] aus der Bank auf Braindance Campaign. Zu Beginn jedes eigenen Zuges nimmst du [2] von Braindance Campaign. Sind alle Credits genommen, trashe Braindance Campaign.",
+      },
+    },
   },
   rules: {
     schemaVersion: "card-rules-v1",

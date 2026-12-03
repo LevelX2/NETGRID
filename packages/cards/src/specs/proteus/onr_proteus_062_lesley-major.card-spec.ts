@@ -12,6 +12,13 @@ export const cardSpec = {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
       "Install Lesley Major only in a subsidiary data fort. [5]: Add two advancement counters, at no cost, to a card installed in this data fort. Use this ability only when Runner passes the last piece of ice on this fort, and only once per run.",
+    localizations: {
+      de: {
+        title: "Lesley Major",
+        rulesText:
+          "Installiere Lesley Major nur in einem Neben-Datenfort.\n\n[5]: Lege kostenlos zwei Entwicklungsmarker auf eine in diesem Datenfort installierte Karte. Nur wenn der Runner das letzte ICE an diesem Datenfort passiert, und nur einmal pro Run.",
+      },
+    },
   },
   rules: {
     schemaVersion: "card-rules-v1",

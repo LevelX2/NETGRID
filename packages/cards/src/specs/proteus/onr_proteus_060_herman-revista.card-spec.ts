@@ -12,6 +12,13 @@ export const cardSpec = {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
       "[0]: Rearrange the ice installed on this fort. Use this ability only at the start of a run on this data fort.",
+    localizations: {
+      de: {
+        title: "Herman Revista",
+        rulesText:
+          "[0]: Ordne die an diesem Datenfort installierten ICE neu. Nur zu Beginn eines Runs auf diesen Datenfort.",
+      },
+    },
   },
   rules: {
     schemaVersion: "card-rules-v1",

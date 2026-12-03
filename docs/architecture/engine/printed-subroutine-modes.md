@@ -33,6 +33,8 @@ benötigen deren Bindungsfelder nicht. Echte Moduswahlen und ihre
 Zahlungsentscheidungen behalten die Prüfung von Quellen-ID und
 Subroutinenindex. Normale Zahlung und Ablehnung werden über ihre tatsächliche
 Run-Fortsetzung projiziert; sie erhalten keine erfundene Modusbindung.
+Die normale Zahlung und Ablehnung sind einschließlich
+Replay sowie sichtbarer Chronik in DE/EN/FR aus beiden Spielersichten geprüft.
 
 Der Trace-Erfolg `add_tags_and_lose_credits` führt normale Tagvermeidung und
 anschließend den verpflichtenden, auf das aktuelle Bargeld begrenzten Verlust
