@@ -466,6 +466,15 @@ for (const conflict of [false, true])
     const base = "Upgrade: alt\n" + "Abstand\n".repeat(15) + "Programm: alt\n";
     mkdirSync(path.dirname(path.join(source, relative)), { recursive: true });
     writeFileSync(path.join(source, relative), base);
+    mkdirSync(path.dirname(path.join(source, authoringCatalogPath)), {
+      recursive: true,
+    });
+    writeFileSync(
+      path.join(source, authoringCatalogPath),
+      readFileSync(
+        new URL("../../../" + authoringCatalogPath, import.meta.url),
+      ),
+    );
     git(source, "add", ".");
     git(source, "commit", "--quiet", "-m", "Fixture base");
     git(source, "worktree", "add", "--quiet", "--detach", workspace);
@@ -511,6 +520,67 @@ for (const conflict of [false, true])
       code: "PRODUCTION_LAYOUT_SCOPE",
     });
   });
+
+test("Layout übernimmt den gebundenen Renderer und seine gemeinsamen Satzquellen aus dem Quellenkatalog", (t) => {
+  const root = mkdtempSync(path.join(tmpdir(), "netgrid-production-renderer-"));
+  t.after(() => rmSync(root, { recursive: true }));
+  const source = path.join(root, "source"),
+    workspace = path.join(root, "checkout");
+  mkdirSync(source);
+  const git = (...args: string[]) =>
+    execFileSync("git", args, {
+      cwd: source,
+      encoding: "utf8",
+      windowsHide: true,
+    }).trim();
+  const catalog: AuthoringCatalog = JSON.parse(
+    readFileSync(
+      new URL("../../../" + authoringCatalogPath, import.meta.url),
+      "utf8",
+    ),
+  );
+  const paths = [
+    catalog.rendering.renderer,
+    "scripts/lib/card-face-layout.mjs",
+    ...catalog.documents
+      .filter((entry) => entry.group === "layout")
+      .map((entry) => entry.path),
+  ];
+  for (const relative of [authoringCatalogPath, ...paths]) {
+    mkdirSync(path.dirname(path.join(source, relative)), { recursive: true });
+    writeFileSync(
+      path.join(source, relative),
+      relative === authoringCatalogPath
+        ? JSON.stringify(catalog)
+        : "Gebundene Quelle\n",
+    );
+  }
+  git("init", "--quiet");
+  git("config", "user.name", "NETGRID fixture");
+  git("config", "user.email", "fixture@netgrid.invalid");
+  git("config", "core.autocrlf", "false");
+  git("add", ".");
+  git("commit", "--quiet", "-m", "Layout fixture");
+  git("worktree", "add", "--quiet", "--detach", workspace);
+  const production = { workspace, sourceRepository: source } as CardProduction;
+  writeFileSync(
+    path.join(root, "job.json"),
+    JSON.stringify({ layoutBaseTree: captureProductionLayout(production) }),
+  );
+  for (const relative of paths)
+    writeFileSync(path.join(workspace, relative), "Geprüfte Satzkorrektur\n");
+  assert.deepEqual(publishProductionLayout(production).sort(), paths.sort());
+  for (const relative of paths)
+    assert.equal(
+      readFileSync(path.join(source, relative), "utf8"),
+      "Geprüfte Satzkorrektur\n",
+    );
+  writeFileSync(path.join(workspace, "foreign-rule.ts"), "Keine Layoutquelle");
+  assert.throws(() => publishProductionLayout(production), {
+    code: "PRODUCTION_LAYOUT_SCOPE",
+  });
+  assert.equal(existsSync(path.join(source, "foreign-rule.ts")), false);
+});
 
 for (const conflict of [false, true])
   test(`Codeübernahme erhält fremde uncommittete Abschnitte derselben Datei; Konflikt=${conflict}`, (t) => {
