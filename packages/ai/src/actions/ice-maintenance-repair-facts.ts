@@ -72,8 +72,10 @@ export function validateIceMaintenanceRepairQuote(
     "stateVersion",
     "sourceCardInstanceId",
     "sourceDefinitionId",
+    "targetCardInstanceId",
+    "targetDefinitionId",
     "serverId",
-    "sourceRezzed",
+    "targetRezzed",
     "iceOrder",
     "rootOrder",
     "currentCost",
@@ -94,22 +96,36 @@ export function validateIceMaintenanceRepairQuote(
           ]
         : ["reason"]),
     ]) ||
-    q.schemaVersion !== "corp-ice-maintenance-repair-v1" ||
+    q.schemaVersion !== "corp-ice-maintenance-repair-v2" ||
     action.side !== "corp" ||
-    action.type !== "repair_card" ||
+    (action.type !== "repair_card" &&
+      !(
+        action.type === "play_operation" &&
+        action.payload?.cardImplementationEffectKind ===
+          "repair_maintained_cards"
+      )) ||
     q.actionId !== action.actionId ||
     q.stateVersion !== action.expiresAtStateVersion ||
     !natural(q.stateVersion) ||
     q.sourceCardInstanceId !== action.source ||
     action.payload?.cardId !== action.source ||
     !isCardDefinitionId(q.sourceDefinitionId) ||
+    typeof q.targetCardInstanceId !== "string" ||
+    q.targetCardInstanceId !==
+      (action.type === "repair_card"
+        ? action.source
+        : action.payload?.targetCardId) ||
+    !isCardDefinitionId(q.targetDefinitionId) ||
+    (action.type === "repair_card" &&
+      q.targetDefinitionId !== q.sourceDefinitionId) ||
     typeof q.serverId !== "string" ||
     !q.serverId ||
     String(q.serverId) === "new_remote" ||
-    action.payload?.serverId !== q.serverId ||
-    typeof q.sourceRezzed !== "boolean" ||
+    (action.type === "repair_card" &&
+      action.payload?.serverId !== q.serverId) ||
+    typeof q.targetRezzed !== "boolean" ||
     !ids(q.iceOrder) ||
-    !q.iceOrder.includes(q.sourceCardInstanceId) ||
+    !q.iceOrder.includes(q.targetCardInstanceId) ||
     !ids(q.rootOrder) ||
     !exact(q.currentCost, ["clicks", "credits"]) ||
     !natural(q.currentCost.clicks) ||

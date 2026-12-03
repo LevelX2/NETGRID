@@ -131,6 +131,13 @@ beide Corpdecks alle 32 Corpkarten des Sets ab. Beide Corpdecks haben
 und englische Anleitungen sind angebunden. Für den Spielstart genügen
 Originalset und Wartungsfenster. Die Weiterentwicklung des Sets und
 Balancepartien der neuen Deckfassungen bleiben eigene Arbeit.
+Zusätzlich stehen „Störfrequenz“ (Runner, 41 Setkarten) und „Geplanter
+Verschleiß“ (Corp, 39 Setkarten) als Standarddecks mit je 45 Karten und
+DE-/EN-Anleitung bereit. Störfrequenz verbindet Polymorph-Derez mit
+Störenfrieds Chaos-Vorrat und Flankenangriff. Geplanter Verschleiß verbindet
+Wir nennen das Effizienz mit gezielten Überlastungen und Generalüberholung;
+die Liste hat 20 Agendapunkte. Auch diese beiden Konzepte sind noch nicht
+durch Balancepartien bewertet.
 
 „Salazar Toll Road“ 1.3.0 ersetzt beide Minotaur durch je einen Keeper und
 einen Mazer. Die Code Gates liefern feste Run-Ende-Subroutinen ohne
