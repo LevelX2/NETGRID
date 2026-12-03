@@ -3,10 +3,9 @@
 Stand: 03.12.2026
 
 Der Bestand umfasst alle 33 Originalset-Agenden, alle 26 Originalset-Upgrades,
-alle 106 ICE aus Originalset (60), Proteus (35) und Classic (11) sowie die
-ersten zehn Originalset-Nodes (Nr. 308–317): 175 eigene Illustrationen und
-175 vollständige deutsche Kartenbilder. Von den 41 Originalset-Nodes bleiben
-31 weitere offen.
+alle 106 ICE aus Originalset (60), Proteus (35) und Classic (11) sowie
+alle 56 Nodes aus Originalset (41), Proteus (11) und Classic (4):
+221 eigene Illustrationen und 221 vollständige deutsche Kartenbilder.
 Die Kartenbilder sind reine Anzeigequellen; CardSpecs und Rules Engine führen
 Regelidentität und Mechanik. Die Printing-ID bindet die Bilddatei.
 
@@ -324,7 +323,13 @@ erhalten.
 führen die Bildherkunft und die Kompositionsregeln. Hauptmotive erhalten
 schon in der Illustration Abstand zu Titelüberlagerung und Bildrändern.
 
-## Nodes, erstes Zehnerpaket
+## Nodes
+
+Alle 56 Nodes sind vollständig auf Deutsch gesetzt. Die
+[Gesamtgalerie](rendered/review/nodes-complete/index.html) bietet Setfilter,
+Namenssuche und vergrößerte Einzelkarten.
+
+### Originalset · 41 Nodes
 
 | Nr. | Definition | Originaltitel | Deutscher Titel | Rez / Trash |
 | --- | --- | --- | --- | --- |
@@ -338,16 +343,74 @@ schon in der Illustration Abstand zu Titelüberlagerung und Bildrändern.
 | 315 | 527 | Corprunner's Shattered Remains | [Corprunner-Überreste](rendered/full/onr_v1_315_corprunners-shattered-remains.png) | 2 / 0 |
 | 316 | 528 | Cowboy Sysop | [Cowboy-Sysop](rendered/full/onr_v1_316_cowboy-sysop.png) | 0 / 3 |
 | 317 | 529 | Data Masons | [Datenmaurer](rendered/full/onr_v1_317_data-masons.png) | 1 / 1 |
+| 318 | 530 | Department of Truth Enhancement | [Wahrheitsoptimierung](rendered/full/onr_v1_318_department-of-truth-enhancement.png) | 2 / 1 |
+| 319 | 531 | Disinfectant, Inc. | [Desinfektion AG](rendered/full/onr_v1_319_disinfectant-inc.png) | 0 / 4 |
+| 320 | 532 | Encoder, Inc. | [Encoder AG](rendered/full/onr_v1_320_encoder-inc.png) | 0 / 1 |
+| 321 | 533 | ESA Contract | [ESA-Vertrag](rendered/full/onr_v1_321_esa-contract.png) | 0 / 3 |
+| 322 | 534 | Euromarket Consortium | [Euromarkt-Konsortium](rendered/full/onr_v1_322_euromarket-consortium.png) | 2 / 4 |
+| 323 | 535 | Experimental AI | [Experimentelle KI](rendered/full/onr_v1_323_experimental-ai.png) | 2 / 0 |
+| 324 | 536 | Fortress Architects | [Festungsarchitekten](rendered/full/onr_v1_324_fortress-architects.png) | 0 / 3 |
+| 325 | 537 | Hacker Tracker Central | [Hacker-Ortungszentrale](rendered/full/onr_v1_325_hacker-tracker-central.png) | 0 / 2 |
+| 326 | 538 | Holovid Campaign | [Holovid-Kampagne](rendered/full/onr_v1_326_holovid-campaign.png) | 4 / 7 |
+| 327 | 539 | I Got a Rock | [Ich hab einen Stein](rendered/full/onr_v1_327_i-got-a-rock.png) | 3 / 2 |
+| 328 | 540 | Information Laundering | [Informationswäsche](rendered/full/onr_v1_328_information-laundering.png) | 0 / 1 |
+| 329 | 541 | Investment Firm | [Investmentgesellschaft](rendered/full/onr_v1_329_investment-firm.png) | 1 / 2 |
+| 330 | 542 | Krumz | [Krumz](rendered/full/onr_v1_330_krumz.png) | 0 / 2 |
+| 331 | 543 | Nevinyrral | [Nevinyrral](rendered/full/onr_v1_331_nevinyrral.png) | 3 / 5 |
+| 332 | 544 | Newsgroup Taunting | [Newsgroup-Provokation](rendered/full/onr_v1_332_newsgroup-taunting.png) | 1 / 0 |
+| 333 | 545 | Omniscience Foundation | [Allwissenheitsstiftung](rendered/full/onr_v1_333_omniscience-foundation.png) | 0 / 1 |
+| 334 | 546 | Pacifica Regional AI | [Pacifica-Regional-KI](rendered/full/onr_v1_334_pacifica-regional-ai.png) | 0 / 0 |
+| 335 | 547 | Remote Facility | [Außenanlage](rendered/full/onr_v1_335_remote-facility.png) | 5 / 1 |
+| 336 | 548 | Rescheduler | [Terminplaner](rendered/full/onr_v1_336_rescheduler.png) | 0 / 3 |
+| 337 | 549 | Rockerboy Promotion | [Rockerboy-Promotion](rendered/full/onr_v1_337_rockerboy-promotion.png) | 4 / 3 |
+| 338 | 550 | Rustbelt HQ Branch | [Rustbelt-HQ-Niederlassung](rendered/full/onr_v1_338_rustbelt-hq-branch.png) | 0 / 2 |
+| 339 | 551 | Schlaghund | [Schlaghund](rendered/full/onr_v1_339_schlaghund.png) | 2 / 4 |
+| 340 | 552 | Setup! | [Abgekartetes Spiel!](rendered/full/onr_v1_340_setup.png) | 0 / 0 |
+| 341 | 553 | Skälderviken SA Beta Test Site | [Skälderviken SA – Betatest](rendered/full/onr_v1_341_skalderviken-sa-beta-test-site.png) | 0 / 2 |
+| 342 | 554 | Solo Squad | [Solo-Trupp](rendered/full/onr_v1_342_solo-squad.png) | 0 / 3 |
+| 343 | 555 | South African Mining Corp | [Südafrika-Bergbaukonzern](rendered/full/onr_v1_343_south-african-mining-corp.png) | 0 / 1 |
+| 344 | 556 | Spinn® Public Relations | [Spinn®-PR-Agentur](rendered/full/onr_v1_344_spinn-public-relations.png) | 1 / 4 |
+| 345 | 557 | TRAP! | [FALLE!](rendered/full/onr_v1_345_trap.png) | 0 / 0 |
+| 346 | 558 | Vacant Soulkiller | [Leerer Seelenkiller](rendered/full/onr_v1_346_vacant-soulkiller.png) | 2 / 0 |
+| 347 | 559 | Vapor Ops | [Scheinoperationen](rendered/full/onr_v1_347_vapor-ops.png) | 0 / 1 |
+| 348 | 560 | Virus Test Site | [Virustestgelände](rendered/full/onr_v1_348_virus-test-site.png) | 0 / 0 |
 
-[Alle zehn Nodes ansehen](rendered/review/nodes-originalset-01/index.html).
+### Proteus · 11 Nodes
+
+| Nr. | Definition | Originaltitel | Deutscher Titel | Rez / Trash |
+| --- | --- | --- | --- | --- |
+| P054 | 112 | Bel-Digmo Antibody | [Bel-Digmo-Antikörper](rendered/full/onr_proteus_054_bel-digmo-antibody.png) | 0 / 0 |
+| P055 | 113 | Cybertech Think Tank | [Cybertech-Denkfabrik](rendered/full/onr_proteus_055_cybertech-think-tank.png) | 1 / 3 |
+| P056 | 114 | Department of Misinformation | [Desinformationsabteilung](rendered/full/onr_proteus_056_department-of-misinformation.png) | 0 / 4 |
+| P057 | 115 | Doppelganger Antibody | [Doppelgänger-Antikörper](rendered/full/onr_proteus_057_doppelganger-antibody.png) | 0 / 0 |
+| P058 | 116 | Executive Boot Camp | [Führungskräfte-Drill](rendered/full/onr_proteus_058_executive-boot-camp.png) | 0 / 2 |
+| P059 | 117 | Government Contract | [Staatsauftrag](rendered/full/onr_proteus_059_government-contract.png) | 2 / 2 |
+| P061 | 119 | LDL Traffic Analyzers | [LDL-Verkehrsanalyse](rendered/full/onr_proteus_061_ldl-traffic-analyzers.png) | 0 / 4 |
+| P068 | 126 | Pattel Antibody | [Pattel-Antikörper](rendered/full/onr_proteus_068_pattel-antibody.png) | 0 / 0 |
+| P074 | 132 | Siren | [Sirene](rendered/full/onr_proteus_074_siren.png) | 3 / 0 |
+| P075 | 133 | Stereogram Antibody | [Stereogramm-Antikörper](rendered/full/onr_proteus_075_stereogram-antibody.png) | 0 / 0 |
+| P076 | 134 | Syd Meyer Superstores | [Syd-Meyer-Megamärkte](rendered/full/onr_proteus_076_syd-meyer-superstores.png) | 0 / 2 |
+
+### Classic · 4 Nodes
+
+| Nr. | Definition | Originaltitel | Deutscher Titel | Rez / Trash |
+| --- | --- | --- | --- | --- |
+| C019 | 23 | Indiscriminate Response Team | [Rücksichtsloses Einsatzteam](rendered/full/onr_classic_019_indiscriminate-response-team.png) | 0 / 2 |
+| C021 | 25 | Satellite Monitors | [Satellitenüberwachung](rendered/full/onr_classic_021_satellite-monitors.png) | 3 / 1 |
+| C025 | 29 | Strategic Planning Group | [Strategieplanungsgruppe](rendered/full/onr_classic_025_strategic-planning-group.png) | 2 / 4 |
+| C053 | 57 | Protected Resources | [Geschützte Reserven](rendered/full/onr_classic_053_protected-resources.png) | 0 / 8 |
+
 Die vollständigen deutschen Regeln stehen wortgleich in CardSpecs und
-Tooltipkatalog. Die Karten verwenden den gemeinsamen grünen
-Platinenmodul-Rahmen mit 29,5 bis 36 Pixeln Regelschrift, schwarzen Credits,
-Aktionssymbolen und den ursprünglichen Rez- und Trashkosten. Der kanonische
-Kartentyp bleibt `asset`; der Bildsatz verwendet das Node-Profil.
+Tooltipkatalogen. Die Karten verwenden den gemeinsamen grünen
+Platinenmodul-Rahmen mit mindestens 28 Pixeln Regelschrift, schwarzen
+Credits, Aktionssymbolen und den ursprünglichen Rez- und Trashkosten.
+Der kanonische Kartentyp bleibt `asset`; der Bildsatz verwendet das
+Node-Profil. Der redundante strukturierte Untertyp `node` wird in der
+Typzeile nicht wiederholt. Einzigartigkeitshinweise bleiben vollständig
+als eigene Hinweise erhalten.
 
 [Bildmotive und Satzprüfung](../../../../docs/ui-designsets/originalset-nodes/README.md)
-führen dieses Paket. Die Bildprüfung durch den Nutzer ist noch offen.
+führen den vollständigen Bestand und seine Bildherkunft.
 
 ## Quellen und Renderprozess
 
@@ -355,7 +418,7 @@ führen dieses Paket. Die Bildprüfung durch den Nutzer ist noch offen.
   Bildquelle, Rahmenfamilie und vollständigem Kartenbild. `type` und
   `localizedTypeLabel` führen den Kartentyp; die vier Wertefelder stammen
   direkt aus `numeric` der jeweiligen Katalogkarte.
-- `art/`: 175 eigene Illustrationen ohne Rahmen und Beschriftung; die 33
+- `art/`: 221 eigene Illustrationen ohne Rahmen und Beschriftung; die 33
   Agenda-Illustrationen bleiben unverändert.
 - `rendered/full/`: einzige versionierte Laufzeitbilder.
 - `scripts/lib/card-face-layout.mjs`: gemeinsame Messung und vollständiger
@@ -375,7 +438,7 @@ Alle ICE oder gezielt ein Set neu setzen:
 ```powershell
 node scripts/render-localized-card-assets.mjs --type ice
 node scripts/render-localized-card-assets.mjs --type ice --set proteus
-node scripts/render-localized-card-assets.mjs --type asset --set originalset-v1
+node scripts/render-localized-card-assets.mjs --type asset
 ```
 
 Ohne `--card` wird der gesamte gebundene Kartenbestand aktualisiert beziehungsweise
@@ -394,11 +457,11 @@ node --import tsx scripts/render-maintenance-window-agendas.mjs
 ```
 
 Die normale Studio-Vollkartenproduktion nutzt denselben Rahmen und dieselbe
-Layoutmessung. Alle 175 lokalisierten Karten und die Wartungsfenster-Kartenbilder
+Layoutmessung. Alle 221 lokalisierten Karten und die Wartungsfenster-Kartenbilder
 haben 756 × 1056 px. Das Kartenformat bleibt 63 × 88 mm.
 SVG-Zwischenstände, Kontaktbögen und Vorschauen sind lokale Review-Derivate.
 
-`node scripts/check-card-asset-retention.mjs` prüft alle 175 Bildbindungen, Typrahmen und den Umfang je Kartentyp und Set.
+`node scripts/check-card-asset-retention.mjs` prüft alle 221 Bildbindungen, Typrahmen und den Umfang je Kartentyp und Set.
 `node --import tsx --test scripts/lib/agenda-card-renderer.test.mjs` prüft die
 33 kanonischen Fassungen, Werte, Namenskollisionen, vollständigen Textsatz
 und das sichtbare Blau der gerenderten Karten.
@@ -414,8 +477,9 @@ Kosten-/Stärkefeldern. Die allgemeinen
 ICE-Symbol- und Profilregressionen liegen in `scripts/lib/ice-card-renderer.test.mjs`.
 
 `node --import tsx --test scripts/lib/localized-node-card-renderer.test.mjs`
-prüft die ersten zehn Nodes, kanonische deutsche Texte, ursprüngliche Kosten,
-Bildhashes, Aktionskürzel und vollständigen Satz im Platinenrahmen.
+prüft alle 56 Nodes, kanonische deutsche Texte in allen drei Sets,
+ursprüngliche Kosten, Bildhashes, mehrfache Aktionskosten, Selbsttrash und
+vollständigen Satz einschließlich Einzigartigkeitshinweisen im Platinenrahmen.
 
 Es werden keine offiziellen Illustrationen, Logos, Kartenrückseiten oder
 Originalrahmen in diese eigenen Kartenbilder übernommen.

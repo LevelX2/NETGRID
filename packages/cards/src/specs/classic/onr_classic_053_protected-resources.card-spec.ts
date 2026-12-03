@@ -22,6 +22,23 @@ export const cardSpec = {
         actionLabel: "Protected Resources: Bits entnehmen",
       },
     ],
+    localizations: {
+      de: {
+        title: "Geschützte Reserven",
+        rulesText:
+          "[1]: Verschiebe beliebig viele Credits aus deinem Vorrat auf Protected Resources.\n\nA: Verschiebe beliebig viele Credits von Protected Resources in deinen Vorrat.",
+        capabilityText: [
+          {
+            capabilityKey: capabilityKey("deposit_hosted_credits"),
+            actionLabel: "Credits einlagern",
+          },
+          {
+            capabilityKey: capabilityKey("withdraw_hosted_credits"),
+            actionLabel: "Credits entnehmen",
+          },
+        ],
+      },
+    },
   },
   rules: {
     schemaVersion: "card-rules-v1",

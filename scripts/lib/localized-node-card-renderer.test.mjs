@@ -12,6 +12,7 @@ const root = new URL("../../data/card-assets/localized/de/", import.meta.url);
 const skin = JSON.parse(await readFile(new URL("cards.de.json", root), "utf8"));
 const cards = skin.cards.filter((card) => card.type === "asset");
 const catalog = createRuntimeCardsById();
+const setLabels = { "originalset-v1": "ORIGINALSET", proteus: "PROTEUS", classic: "CLASSIC" };
 const expected = new Map([
   [520, ["ACME Spar- und Kreditbank", 0, 0]],
   [521, ["BBS-Flüsterkampagne", 0, 4]],
@@ -25,22 +26,44 @@ const expected = new Map([
   [529, ["Datenmaurer", 1, 1]],
 ]);
 
-test("the first ten original Nodes bind German rules, original values and actual illustration bytes", async () => {
+test("all 56 Nodes bind German rules, original values and actual illustration bytes across three sets", async () => {
   assert.deepEqual(
-    cards.map((card) => card.cardId),
+    cards.slice(0, 10).map((card) => card.cardId),
     [...expected.keys()],
   );
-  assert.deepEqual(skin.scope.counts.asset, { expected: 41, actual: 10 });
-  assert.equal(skin.scope.actualCount, 175);
-  assert.equal(skin.scope.expectedCount, 206);
-  const tooltips = JSON.parse(
-    await readFile(
-      new URL(
-        "../../apps/web/i18n/card-rule-translations/originalset-v1.de.json",
-        import.meta.url,
-      ),
-      "utf8",
+  assert.equal(cards.length, 56);
+  assert.deepEqual(skin.scope.counts.asset, { expected: 56, actual: 56 });
+  assert.equal(skin.scope.actualCount, 221);
+  assert.equal(skin.scope.expectedCount, 221);
+  assert.equal(skin.status, "complete_localized_cards_display_only");
+  const tooltips = Object.fromEntries(
+    await Promise.all(
+      ["originalset-v1", "proteus", "classic"].map(async (set) => [
+        set,
+        JSON.parse(
+          await readFile(
+            new URL(
+              `../../apps/web/i18n/card-rule-translations/${set}.de.json`,
+              import.meta.url,
+            ),
+            "utf8",
+          ),
+        ),
+      ]),
     ),
+  );
+  const sources = Object.values(catalog).filter(
+    (card) => card.type === "asset" && Object.hasOwn(tooltips, card.setId),
+  );
+  assert.deepEqual(
+    new Set(cards.map((card) => card.cardId)),
+    new Set(sources.map((card) => card.catalogCardId)),
+  );
+  assert.deepEqual(
+    ["originalset-v1", "proteus", "classic"].map(
+      (set) => cards.filter((card) => card.sourceSetId === set).length,
+    ),
+    [41, 11, 4],
   );
   for (const card of cards) {
     const source = catalog[card.cardId];
@@ -48,15 +71,19 @@ test("the first ten original Nodes bind German rules, original values and actual
     assert.equal(source.type, "asset");
     assert.equal(card.printingId, source.printingId);
     assert.equal(card.collectorNumber, source.collectorNumber);
-    assert.equal(card.sourceSetId, "originalset-v1");
+    assert.equal(card.sourceSetId, source.setId);
     assert.equal(card.sourceText, source.text);
     assert.equal(card.localizedTitle, source.localizations.de.title);
     assert.equal(card.localizedRulesText, source.localizations.de.rulesText);
-    assert.equal(card.localizedRulesText, tooltips[card.cardId]);
-    assert.deepEqual(
-      [card.localizedTitle, card.rezCost, card.trashCost],
-      expected.get(card.cardId),
+    assert.equal(
+      card.localizedRulesText,
+      tooltips[card.sourceSetId][card.cardId],
     );
+    if (expected.has(card.cardId))
+      assert.deepEqual(
+        [card.localizedTitle, card.rezCost, card.trashCost],
+        expected.get(card.cardId),
+      );
     assert.equal(card.rezCost, source.numeric.rezCost);
     assert.equal(card.trashCost, source.numeric.trashCost);
     assert.deepEqual(card.sourceSubtypes, source.subtypes);
@@ -101,6 +128,21 @@ test("canonical A headings print action costs without treating prose or names as
     assert.equal(symbols.length, 1);
     assert.equal(symbols[0].amount, 1);
   }
+  const triple = ruleTextGroups("A, A, A: Erhalte [6].");
+  assert.equal(
+    triple
+      .flatMap((group) => group.items)
+      .filter((item) => item.symbol === "action").length,
+    3,
+  );
+  const selfTrash = ruleTextGroups("A, T: Erhalte [4].");
+  assert.equal(ruleTextFromGroups(selfTrash), "A, T: Erhalte [4].");
+  assert.equal(
+    selfTrash
+      .flatMap((group) => group.items)
+      .filter((item) => item.symbol === "trash").length,
+    1,
+  );
   for (const text of ["Wähle A: die erste Option.", "a, b und c", "A-Team"]) {
     assert.equal(
       ruleTextGroups(text)
@@ -127,7 +169,7 @@ test("complete German Nodes fit the existing PCB frame with visible rez and tras
           rezCost: card.rezCost,
           trashCost: card.trashCost,
           locale: "de",
-          footer: `ORIGINALSET / ${card.collectorNumber}`,
+          footer: `${setLabels[card.sourceSetId]} / ${card.collectorNumber}`,
         },
         await readFile(new URL(card.art, root)),
       );
@@ -155,7 +197,7 @@ test("complete German Nodes fit the existing PCB frame with visible rez and tras
         ),
       );
       assert.equal(
-        face.layout.lines
+        [...face.layout.lines, ...(face.layout.reminder?.lines ?? [])]
           .map((line) => line.text)
           .join("")
           .replace(/\s/gu, ""),
@@ -163,8 +205,25 @@ test("complete German Nodes fit the existing PCB frame with visible rez and tras
       );
       assert.equal(
         (face.svg.match(/data-rule-symbol="action"/gu) ?? []).length,
-        [520, 521, 522, 524, 528].includes(card.cardId) ? 1 : 0,
+        ruleTextGroups(card.localizedRulesText)
+          .flatMap((group) => group.items)
+          .filter((item) => item.symbol === "action").length,
       );
+      if (card.cardId === 555)
+        assert.equal(
+          (face.svg.match(/data-rule-symbol="action"/gu) ?? []).length,
+          3,
+        );
+      if (card.cardId === 540)
+        assert.equal(
+          (face.svg.match(/data-rule-symbol="trash"/gu) ?? []).length,
+          1,
+        );
+      if ([543, 29].includes(card.cardId))
+        assert(
+          face.layout.reminder,
+          `${card.printingId}: complete uniqueness reminder`,
+        );
       const png = await readFile(new URL(card.rendered.full, root));
       assert.equal(png.readUInt32BE(16), 756);
       assert.equal(png.readUInt32BE(20), 1056);

@@ -12,6 +12,13 @@ export const cardSpec = {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
       "You may advance Experimental AI before and after you rez it. When Runner accesses Experimental AI, trash one program for each advancement counter on it.",
+    localizations: {
+      de: {
+        title: "Experimentelle KI",
+        rulesText:
+          "Du darfst Experimental AI vor und nach dem Rezzen entwickeln. Wenn der Runner auf Experimental AI zugreift, trashe für jeden Entwicklungsmarker darauf ein Programm.",
+      },
+    },
   },
   rules: {
     schemaVersion: "card-rules-v1",

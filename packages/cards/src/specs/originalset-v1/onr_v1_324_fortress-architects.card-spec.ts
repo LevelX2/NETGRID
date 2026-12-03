@@ -11,6 +11,12 @@ export const cardSpec = {
   text: {
     schemaVersion: "canonical-card-text-v1",
     rulesText: "Cost to install ice is reduced by [1].",
+    localizations: {
+      de: {
+        title: "Festungsarchitekten",
+        rulesText: "Die Kosten zum Installieren von ICE sind um [1] reduziert.",
+      },
+    },
   },
   rules: {
     schemaVersion: "card-rules-v1",

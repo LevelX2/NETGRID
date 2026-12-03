@@ -25,6 +25,25 @@ export const cardSpec = {
           "LDL Traffic Analyzers: 1 Advancement-Counter für 5 temporäre Credits ausgeben",
       },
     ],
+    localizations: {
+      de: {
+        title: "LDL-Verkehrsanalyse",
+        rulesText:
+          "Du darfst LDL Traffic Analyzers vor und nach dem Rezzen entwickeln sowie während eines Trace-Versuchs rezzen.\n\nEntferne einen Entwicklungsmarker von LDL Traffic Analyzers: Erhalte [5]. Nur während eines Trace-Versuchs. Gib bei dessen Ende alle nicht ausgegebenen [5] an die Bank zurück.",
+        capabilityText: [
+          {
+            capabilityKey: capabilityKey("self_rez_during_trace_attempt"),
+            actionLabel: "Während des Trace rezzen",
+          },
+          {
+            capabilityKey: capabilityKey(
+              "trace_window_spend_advancement_for_trace_credits",
+            ),
+            actionLabel: "Entwicklungsmarker für 5 temporäre Credits ausgeben",
+          },
+        ],
+      },
+    },
   },
   rules: {
     schemaVersion: "card-rules-v1",

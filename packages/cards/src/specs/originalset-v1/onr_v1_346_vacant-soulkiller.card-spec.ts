@@ -12,6 +12,13 @@ export const cardSpec = {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
       "You may advance Vacant Soulkiller before and after you rez it. When Runner accesses Vacant Soulkiller, it does 1 brain damage for each advancement counter on it.",
+    localizations: {
+      de: {
+        title: "Leerer Seelenkiller",
+        rulesText:
+          "Du darfst Vacant Soulkiller vor und nach dem Rezzen entwickeln. Wenn der Runner auf Vacant Soulkiller zugreift, verursacht Vacant Soulkiller für jeden Entwicklungsmarker darauf 1 Hirnschaden.",
+      },
+    },
   },
   rules: {
     schemaVersion: "card-rules-v1",
