@@ -15990,6 +15990,19 @@ select,
   gap: 6px;
 }
 
+.runContinuationBar {
+  display: grid;
+  gap: 6px;
+  padding-top: 8px;
+  border-top: 1px solid var(--line);
+}
+
+.runActionButton.runPassButton {
+  border-color: var(--line);
+  background: var(--section-bg);
+  color: var(--text);
+}
+
 .subroutineModeChoice {
   padding: 8px;
   border: 1px solid color-mix(in srgb, #f6b947 45%, var(--line));

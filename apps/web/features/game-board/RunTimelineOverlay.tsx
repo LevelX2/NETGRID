@@ -38,6 +38,7 @@ import {
   hasLegalAction,
   interactionAmbienceClassName,
   isAutomaticCorpRunPassAction,
+  isCorpEncounterPassAction,
   normalizeVisibleTerms,
   runAwareActionButtonLabel,
   runBreakerActionHint,
@@ -61,6 +62,7 @@ import { OverflowAwareActionButton } from "../actions/ActionControls";
 import { printedSubroutineModeOptionPresentation } from "../actions/printed-subroutine-mode-presentation";
 import { cardRulesText } from "../../i18n/card-rule-translations";
 import { normalizeAppLocale } from "../../i18n/locale";
+import { actionPresentationText } from "../../i18n/action-presentation";
 import { RUN_OVERLAY_POSITION_STORAGE_KEY } from "../../lib/storage-keys";
 import { readLocalStorage } from "../../lib/local-storage";
 import { RunTimelineHeading } from "./RunTimelineHeading";
@@ -212,8 +214,14 @@ export function RunTimelineOverlay({
   const regularRunActions = choiceAction
     ? runActions.filter((action) => action.actionId !== choiceAction.actionId)
     : runActions;
+  const encounterPassActions = regularRunActions.filter(
+    isCorpEncounterPassAction,
+  );
+  const abilityRunActions = regularRunActions.filter(
+    (action) => !isCorpEncounterPassAction(action),
+  );
   const { currentServerActions, otherServerRezActions } =
-    splitRunWindowActionsByServer(view, regularRunActions);
+    splitRunWindowActionsByServer(view, abilityRunActions);
   const canEnableCorpRunAutoPass =
     view.side === "corp" &&
     regularRunActions.some(isAutomaticCorpRunPassAction);
@@ -377,7 +385,7 @@ export function RunTimelineOverlay({
             })}
           </div>
         ) : null}
-        {regularRunActions.length > 0 ? (
+        {abilityRunActions.length > 0 ? (
           <div
             className="runActionBar"
             aria-label={t("runActions")}
@@ -514,6 +522,41 @@ export function RunTimelineOverlay({
         ) : null}
         {breakerHint ? (
           <p className="runHint runBreakerHint">{breakerHint}</p>
+        ) : null}
+        {encounterPassActions.length > 0 ? (
+          <div
+            className="runContinuationBar"
+            data-testid="run-continuation-bar"
+          >
+            {encounterPassActions.map((action) => {
+              const label = runWindowActionButtonLabel(
+                view,
+                action,
+                cardPresentationsById,
+                locale,
+              );
+              const hint = actionPresentationText(
+                locale,
+                "actionCorpEncounterPassHint",
+              );
+              return (
+                <OverflowAwareActionButton
+                  action={action}
+                  className="button actionButton runActionButton runPassButton"
+                  key={action.actionId}
+                  label={`${label}. ${hint}`}
+                  displayLabel={label}
+                  tooltipLabel={hint}
+                  onClick={() => onAction(action)}
+                  disabled={actionDisabled}
+                  type="button"
+                  data-testid="run-action-button"
+                  data-action-type={action.type}
+                  iconSize={14}
+                />
+              );
+            })}
+          </div>
         ) : null}
         {runFocusIce ? (
           <div className="encounterFocus">
