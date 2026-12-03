@@ -56,12 +56,33 @@ Uniqueness, Fortbelegung, Installationsbeschränkungen und normale Kosten bleibe
 Engine-Autorität. ICE, Agenden, Operationen, verdeckte Karten und Runfenster
 werden nicht zugelassen.
 
+Die normale Aktionsanzeige fasst alle aktuellen Karten-/Fortvarianten pro
+Agenda-Kopie zu einem Einstieg zusammen. Dieser öffnet zunächst eine lokale
+Kartenauswahl und anschließend die legalen Zielforts. Erst die konkrete
+Zielwahl reicht die unveränderte native oder nummerierte LegalAction ein;
+Öffnen, Zurück und Abbrechen bezahlen nichts. Eine neue StateVersion schließt
+die lokale Auswahl. Es gibt keinen zusätzlichen Pass- oder Abschlussknopf.
+
+`VisibleCard.corpArchivesRootInstallAbilities` beschreibt die vorhandene
+Fähigkeit und ihre Aktions-/Creditkosten ausschließlich an eigenen gewerteten
+Korp-Agenden. Diese reinen Anzeigedaten bleiben auch ohne aktuelle LegalAction
+vorhanden, damit der Einstieg ausgegraut statt verschwunden erscheint. Nur
+die aktuellen LegalActions liefern nutzbare Ziele und Aktivierungsrechte;
+die UI rekonstruiert keine Legalität aus Kartentext oder Archives-Inhalten.
+
 `installCorpRootCardFromEffect` verwendet denselben normalen Root-Installer wie
 eine normale Installation. Regionkosten, verpflichtendes Rez beim Installieren,
 Regionsersatz, Fortaktivität, normale Installations-Lifecycle und Doom-RNG bleiben
 dort. Aktivierungsquelle und AbilityRef bleiben die Agenda; das Installationsziel
 ist separat gebunden. Es werden keine Karten nach HQ umgeschrieben und keine
 fiktiven PlayerActions eingereicht.
+
+Die ausgeführte Installation bindet öffentliche Quelle, vormals offen bekanntes
+Archives-Ziel, tatsächliches Zielfort und normale Installationskosten an das
+Ereignis. Der Installer liefert den tatsächlichen Installationsort auch nach einem
+anschließenden Installations-Lifecycle oder Doom-Trash zurück. Die Chronik
+nennt diese Installation in DE/EN/FR aus beiden Spielersichten; nachfolgender
+Trash oder ein separater Rez bleibt eine eigene Folge.
 
 Bleibt das installierte Ziel ungerezzt im Root, entsteht eine eigene private
 Rez-Choice. Ihr versiegeltes Continuation-Objekt bindet die ursprüngliche

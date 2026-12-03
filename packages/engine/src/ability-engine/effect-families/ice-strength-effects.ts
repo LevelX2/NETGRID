@@ -1,4 +1,5 @@
 import type { CardInstanceId } from "@netgrid/shared";
+import { CARD_DEFINITIONS_BY_ID } from "../../card-definitions";
 import {
   recordEncounterEndIceCounter,
   removeSameFortIceCounters,
@@ -22,6 +23,13 @@ export function executeIceStrengthEffect(
   if (effect.kind === "remove_all_counters_from_own_same_fort_ice") {
     assertPublicVisibility(effect.kind, effect.visibility);
     if (!context.targetCardId) throw Error("LOCAL_ICE_COUNTER_TARGET_MISSING");
+    const sourceDefinition =
+      context.sourceDefinitionId === undefined
+        ? undefined
+        : CARD_DEFINITIONS_BY_ID[context.sourceDefinitionId];
+    const target = input.state.cardInstances[context.targetCardId];
+    if (!sourceDefinition || !target)
+      throw Error("LOCAL_ICE_COUNTER_RESULT_BINDING_MISSING");
     const mutation = removeSameFortIceCounters(
       input.state,
       context.sourceCardId,
@@ -33,6 +41,15 @@ export function executeIceStrengthEffect(
       kind: "counter_change",
       visibility: "public",
       side: "corp",
+      reason: "card_resolver",
+      sourceDefinitionId: sourceDefinition.id,
+      sourceTitle: sourceDefinition.title,
+      ...(target.rezzed
+        ? {
+            cardDefinitionId: target.definitionId,
+            cardTitle: CARD_DEFINITIONS_BY_ID[target.definitionId]!.title,
+          }
+        : {}),
       counterMutation: mutation,
     });
     mergePublicPayload(publicPayload, { iceCountersRemoved: mutation.amount });

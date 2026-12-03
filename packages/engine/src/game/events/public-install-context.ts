@@ -1,4 +1,9 @@
-import type { CardInstanceId, GameState, LegalAction } from "@netgrid/shared";
+import {
+  isCardDefinitionId,
+  type CardInstanceId,
+  type GameState,
+  type LegalAction,
+} from "@netgrid/shared";
 import { RUNNER_PROGRAM_TRASH_BEFORE_INSTALL_ABILITY_ID } from "../../mechanics/public-payload-schema";
 import { serverChoiceDisplayLabel } from "../view/server-view";
 import type { PublicContextForActionDependencies } from "./public-context-dependencies";
@@ -10,6 +15,31 @@ export function applyPublicInstallContext(
   cardId: CardInstanceId | undefined,
   deps: Pick<PublicContextForActionDependencies, "definitionFor">,
 ): void {
+  if (legalAction.payload?.archivesRootInstalled === true) {
+    const p = legalAction.payload;
+    if (
+      !isCardDefinitionId(p.sourceDefinitionId) ||
+      !isCardDefinitionId(p.targetCardDefinitionId) ||
+      typeof p.targetCardInstanceId !== "string" ||
+      typeof p.serverId !== "string" ||
+      p.serverId === "new_remote" ||
+      typeof p.serverLabel !== "string" ||
+      typeof p.installCreditsPaid !== "number" ||
+      !Number.isSafeInteger(p.installCreditsPaid) ||
+      p.installCreditsPaid < 0
+    )
+      throw new Error("public_archives_root_install_result_binding_missing");
+    context.archivesRootInstalled = true;
+    for (const key of [
+      "sourceDefinitionId",
+      "targetCardDefinitionId",
+      "targetCardInstanceId",
+      "serverId",
+      "serverLabel",
+      "installCreditsPaid",
+    ] as const)
+      context[key] = p[key];
+  }
   if (legalAction.type === "install_card") {
     const definition =
       legalAction.side === "runner" && cardId

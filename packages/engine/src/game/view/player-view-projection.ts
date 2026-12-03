@@ -63,6 +63,7 @@ import {
 } from "./visible-corp-score-continuation-quote";
 import { visibleCorpCounterBankPreparationQuote } from "./visible-corp-counter-bank-preparation-quote";
 import { visibleCorpRestrictedCreditBankQuote } from "./visible-corp-restricted-credit-bank-quote";
+import { visibleOwnCorpScoredAgenda } from "./visible-corp-archives-install-abilities";
 import { visibleServerStatuses } from "./server-status-view";
 import { quotePublicServerAgendaStealCost } from "../../ability-engine/steal-cost-modifiers";
 import {
@@ -672,7 +673,7 @@ export function buildPlayerViewProjection(
             visibleOwnCard(state, id),
           ),
           scoreArea: state.corp.scoreArea.map((id) =>
-            visibleOwnCard(state, id),
+            visibleOwnCorpScoredAgenda(state, id),
           ),
           maxHandSize: maxHandSize(state, "corp"),
           tags: state.runner.tags,

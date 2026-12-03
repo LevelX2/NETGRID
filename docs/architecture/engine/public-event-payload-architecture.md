@@ -1,7 +1,7 @@
 # PublicEvent- und Payload-Architektur
 
 Status: Current State nach Engine Architecture Refresh E10  
-Stand: 02.12.2026
+Stand: 03.12.2026
 
 ## Ergebnis
 
@@ -216,6 +216,17 @@ bleiben verborgen; ein Verzicht enthält keine Reveal-Identität.
    keine versteckten Karteninstanzdaten oder private Choices veröffentlichen.
 6. Entfernte Version-0-Felder erhalten ohne aktuellen Consumer keinen
    Kompatibilitätsalias.
+
+## Wartungsoperationen
+
+Die native Auflösung von `repair_maintained_cards` auf einer Operation bindet
+nach der Markerentfernung `repairedCardCount` und `paidRepairCredits` an das
+tatsächliche Ergebnis. Eine Zahlung von null Credits bleibt ausdrücklich
+öffentlich. `targetCardDefinitionId` wird nur bei offenem oder gerezztem Ziel
+veröffentlicht; ein verdecktes Ziel behält seine öffentliche Fortposition.
+Die Chronik nennt in DE/EN/FR Quelle, zulässige Zielidentität, Fort,
+Markerentfernung und Zahlung aus beiden Spielersichten. Die Regression liegt
+in `apps/web/app/chronicle-overhaul.test.ts`.
 
 ## Verifikation
 
