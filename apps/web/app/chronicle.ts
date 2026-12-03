@@ -6692,7 +6692,8 @@ export function shouldSuppressChronicleEventItem(
       payload.rezSubtypeChoiceOpened === true ||
       typeof payload.runStartExposePaid === "boolean" ||
       payload.runStartExposeChoice === true ||
-      typeof payload.conditionalAccessBonusApplied === "boolean"
+      typeof payload.conditionalAccessBonusApplied === "boolean" ||
+      payload.creditGainReplacement !== undefined
     )
       return false;
     if (payload.classicIndiscriminateResponseTeam === true) return false;

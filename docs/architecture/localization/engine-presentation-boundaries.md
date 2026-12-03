@@ -138,6 +138,23 @@ Regeln, LegalActions, Sichtbarkeit, RNG, Match-StateHash und Replay bleiben
 unberührt. Snapshot-Validierungsmetadaten sind keine zweite Regelautorität;
 aktuelle V0-Fixtures dürfen bei einer Vertragsumstellung neu erzeugt werden.
 
+## Unterbrochene Creditgewinne
+
+`PublicEventPayload.creditGainReplacement` führt eine neu geöffnete
+Investment-Firm-Auswahl getrennt vom tatsächlich abgeschlossenen Gewinn.
+Eine Auflösung kann gleichzeitig den nächsten Gewinn öffnen. Die Engine
+bindet jeweils Choice, angeforderten Betrag und öffentlich bekannte Quelle;
+das Ergebnis nennt liquide, umgeleitete, gehostete und zur Schuldentilgung
+einbehaltene Credits sowie das bekannte Anlageziel. Verdeckte Quellidentitäten
+und die ICE-Bedingung von Sicherheit zahlt sich aus werden nicht veröffentlicht.
+
+Der semantische Chronikformatter und das gerenderte ChroniclePanel zeigen
+Beginn, Verzicht, Teil- und Vollumleitung in DE/EN/FR aus beiden Sichten.
+Noch offene Gewinne erscheinen nicht als ausgezahlte Credits, und
+bestätigte Auswahlereignisse werden nicht als allgemeine Choices unterdrückt.
+Die native Regression liegt in
+`apps/web/app/maintenance-window-security-pays-chronicle.test.ts`.
+
 ## Bestätigung aufgedeckter ICE
 
 Die Bestätigungsansicht für Ice and Data’s Guide to the Net zeigt die

@@ -688,8 +688,9 @@ import { cardSpec as cardSpec683 } from "../specs/maintenance-window/mw_r32_poly
 import { cardSpec as cardSpec684 } from "../specs/maintenance-window/mw_r33_troublemaker.card-spec";
 import { cardSpec as cardSpec685 } from "../specs/maintenance-window/mw_c33_the-next-big-contract.card-spec";
 import { cardSpec as cardSpec686 } from "../specs/maintenance-window/mw_r34_mailbox-zero.card-spec";
-import { cardSpec as cardSpec687 } from "../specs/maintenance-window/mw_c35_mule.card-spec";
-import { cardSpec as cardSpec688 } from "../specs/maintenance-window/mw_r35_until-it-smokes.card-spec";
+import { cardSpec as cardSpec687 } from "../specs/maintenance-window/mw_c690_security-pays.card-spec";
+import { cardSpec as cardSpec688 } from "../specs/maintenance-window/mw_c35_mule.card-spec";
+import { cardSpec as cardSpec689 } from "../specs/maintenance-window/mw_r35_until-it-smokes.card-spec";
 import { setSpec as setSpec0 } from "../sets/classic.set-spec";
 import { setSpec as setSpec1 } from "../sets/maintenance-window.set-spec";
 import { setSpec as setSpec2 } from "../sets/originalset-v1.set-spec";
@@ -1387,6 +1388,7 @@ export const GENERATED_CARD_SPECS = [
   cardSpec686,
   cardSpec687,
   cardSpec688,
+  cardSpec689,
 ] as const satisfies readonly CardSpec[];
 export const GENERATED_CARD_SPEC_SOURCE_REFS = [
   {
@@ -4814,6 +4816,11 @@ export const GENERATED_CARD_SPEC_SOURCE_REFS = [
     cardDefinitionId: 689,
     sourcePath:
       "packages/cards/src/specs/maintenance-window/mw_r34_mailbox-zero.card-spec.ts",
+  },
+  {
+    cardDefinitionId: 690,
+    sourcePath:
+      "packages/cards/src/specs/maintenance-window/mw_c690_security-pays.card-spec.ts",
   },
   {
     cardDefinitionId: 691,

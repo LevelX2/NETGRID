@@ -325,4 +325,8 @@ export type CorpEconomyIncomeRepairSignal = CorpEconomySignalBase & {
   quote: import("@netgrid/shared").MaintenanceIncomeRepairQuote;
 };
 
-export type EconomyState = { kind: "economy"; signal: CorpEconomyNeedSignal };
+export type EconomyState = {
+  kind: "economy";
+  signal: CorpEconomyNeedSignal;
+  liquidGainContinuation?: import("./liquid-gain-continuation").CorpLiquidGainContinuation;
+};

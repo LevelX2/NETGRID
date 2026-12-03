@@ -1,3 +1,4 @@
+import { selectedCorpLiquidGainOption } from "../corp/economy/liquid-gain-continuation";
 import { selectedCorpSubroutineModeOptionIds } from "./corp-subroutine-mode-choice";
 import { selectedCorpHandArchiveOptions } from "../corp/hand-management/hand-archive-owner";
 import {
@@ -606,6 +607,14 @@ export function selectedChoicesForDecision(
     return resolved(
       selectedDefenseEncounterAugmentation(input, action, currentPortfolio),
       "resident_corp_encounter_augmentation",
+    );
+  if (
+    input.side === "corp" &&
+    choice.source.startsWith("investment_firm.credit_gain:")
+  )
+    return resolved(
+      selectedCorpLiquidGainOption(input, action, currentPortfolio),
+      "bound_corp_liquid_gain",
     );
   if (input.side === "corp" && choice.source === "corp.rez_ice_subtype")
     return resolved(

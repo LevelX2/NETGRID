@@ -11,13 +11,39 @@ zusätzliche Veröffentlichungsabnahmen gehören nicht zum Laufzeitverhalten.
 Die einmaligen Autorenquellen liegen unter
 `packages/cards/src/specs/maintenance-window/`, der Setvertrag unter
 `packages/cards/src/sets/maintenance-window.set-spec.ts`. Der gemeinsame
-Integrationsstand enthält 67 Karten: Boreas 622 und 624–689, einschließlich
+Integrationsstand enthält 70 Karten: Boreas 622 und 624–692, einschließlich
 Modulwechsel 653, Waran 654, Schichtwall 655, Anlaufreserve 656 und
 Reservestation 657. Lattice 629 und
 Wir nennen das Effizienz 638 ersetzen die früheren doppelten Definitionen 621 und 623.
 Alle implementierten Karten verwenden dieselbe normale Discovery.
 Der nächste Großauftrag 688 und Briefkasten Null 689 ergänzen den ursprünglichen
 65-Karten-Bestand mit regulären CardSpecs und eigenen DE-/EN-Kartenbildern.
+
+### Sicherheit zahlt sich aus / Security Pays (690)
+
+Die reguläre Common-Operation kostet eine Aktion und einen Credit. Ihre
+CardSpec bindet die freigegebene Studiofassung; die Definition-ID ist 690,
+das Printing `maintenance_window_mw-c34`, die Sammlernummer `MW-C34`.
+Der normale On-Play-Pfad
+führt zuerst vier Credits und danach einen weiteren Credit bei mindestens
+einem eigenen installierten ungerezzten ICE aus. Bereits enthülltes ICE
+zählt, HQ und Archives nicht. Mehrere ICE vervielfachen den Bonus nicht.
+Es entsteht weder ein Ziel noch eine Rezpflicht.
+
+Die generische Creditbedingung
+`controller_has_installed_unrezzed_ice` prüft den aktuellen Zustand beim
+jeweiligen Effekt. Die Engine liefert außerdem die aktuelle Einnahmenquote
+an die LegalAction. Investment Firm kann beide Gewinne getrennt unterbrechen;
+die vorhandene Effektfortsetzung prüft den Bonus erst nach dem ersten Gewinn.
+Öffentliche Ereignisse unterscheiden offene und abgeschlossene Gutschriften
+ohne ICE-Identität oder -Position. Die normalen Regeln für Kosten,
+Credit-Ersetzungen und Replay bleiben maßgeblich.
+
+Die fokussierten `maintenance-window-security-pays`-Tests in Engine, KI
+und Web prüfen Zonen, Rezzustand, mehrere Kopien, Kosten-Revalidierung,
+native Economy-Auswahl, beide Einnahmenfenster, Umleitung, DE/EN/FR-Chronik
+aus beiden Sichten und Replay. Illustration und Layout sind gesonderte
+Produktionsstufen.
 
 ### Aktentresor: bis zu zwei HQ-Karten
 

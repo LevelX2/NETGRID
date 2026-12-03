@@ -3366,6 +3366,26 @@ der Ziehfrist beenden.
 ## 6. `corp.economy`
 
 Die Implementierung liegt unter `packages/ai/src/corp/economy/`.
+
+`liquid-gain-continuation.ts` erhält die Investment-Firm-Auswahl eines
+bereits gewählten unmittelbaren Liquiditätsschritts. Der Economy-Owner
+bindet vor der Ausführung Quelle, quotierten Bruttogewinn, bezahlte
+Kosten, Planinstanz, Step und Route an die aktuelle Execution Lease.
+Die lückenlose öffentliche Enginefolge muss jedes Einnahmenfenster derselben
+Quelle und die bisherigen tatsächlichen Auszahlungen bestätigen.
+Schuldentilgung zählt zum aufgelösten Gewinn, aber nicht zum liquiden Pool;
+auch danach bleibt das folgende Einnahmenfenster an dieselbe Route gebunden.
+Die Wahl hält den nach Schuldentilgung verfügbaren Ertrag im Creditpool
+dieser Route beziehungsweise ihres Parents; sie eröffnet keine nachträgliche Anlageentscheidung
+mit verzögerten Bankauszahlungen. Der Payloadresolver übernimmt ausschließlich
+die vorher gebundene aktuelle Option. Fehlender Ursprung, fremde Quelle,
+Ereignislücken oder abweichende Optionen scheitern sichtbar.
+Mehrere unmittelbar aufeinanderfolgende Gewinne behalten denselben Root
+und Executor. `maintenance-window-security-pays.native.test.ts` prüft
+Ausspielen, beide Choices, ihre native Anwendung, Bindungsfehler und Replay.
+Eine neue Strategie für langfristige Investment-Firm-Anlagen folgt daraus
+nicht.
+
 Engine-Quotes für Hosted-Bank- und Free-Rez-Pfade eines Parent-Fundings
 liegen im gemeinsamen `fundingRouteAssessment`. Discovery, Routenbindung
 und Revalidierung beziehen sich auf diesen Beleg.

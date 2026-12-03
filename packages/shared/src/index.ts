@@ -762,6 +762,13 @@ export type PublicCreditChange = {
   after: number;
 };
 
+export type PublicCreditGainWindow = {
+  choiceId: string;
+  requestedCredits: number;
+  sourceCardInstanceId?: CardInstanceId;
+  sourceDefinitionId?: CardDefinitionId;
+};
+
 /**
  * Side-safe fields shared by Chronicle, replay, AI and server projections.
  * Event-specific fields remain possible, but common semantics must use these
@@ -790,6 +797,18 @@ export type PublicEventPayload = Partial<AccessProgress> & {
   targets?: Record<string, string | number | boolean>;
   visibility?: PublicAbilityVisibility;
   resolvedEffects?: PublicResolvedGameEffect[];
+  /** Completed credit replacement and/or the next still-open gain; no ICE targets. */
+  creditGainReplacement?: {
+    opened?: PublicCreditGainWindow;
+    resolved?: PublicCreditGainWindow & {
+      poolCredits: number;
+      redirectedCredits: number;
+      hostedCredits: number;
+      interceptedCredits: number;
+      targetCardInstanceId?: CardInstanceId;
+      targetDefinitionId?: CardDefinitionId;
+    };
+  };
   /** Actual changes to the players' public credit pools over this transition. */
   creditChanges?: PublicCreditChange[];
   /** Canonically ordered aggregate mutations from this engine transition. */

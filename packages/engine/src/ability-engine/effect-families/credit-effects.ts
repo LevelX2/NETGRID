@@ -1,4 +1,5 @@
 import type { CardEffectFamilyInput } from "./family-runtime";
+import { controllerHasInstalledUnrezzedIce } from "../installed-unrezzed-ice-condition";
 
 export function executeCreditEffect(input: CardEffectFamilyInput): boolean {
   const {
@@ -13,10 +14,15 @@ export function executeCreditEffect(input: CardEffectFamilyInput): boolean {
 
   switch (effect.kind) {
     case "gain_credits": {
+      if (effect.condition?.kind === "controller_has_installed_unrezzed_ice") {
+        if (!controllerHasInstalledUnrezzedIce(state, context.controller))
+          return true;
+      }
       runtime.assertPositiveIntegerAmount("gain_credits", effect.amount);
       const side = runtime.recipientSide(context, effect.recipient);
       const gain = runtime.gainCredits(state, side, effect.amount);
       runtime.mergePublicPayload(publicPayload, gain.publicPayload);
+      if (state.pendingCorpCreditGainReplacement) return true;
       resolvedEffects.push({
         effectId: runtime.publicEffectId(context, index, "gain_credits"),
         kind: "gain_credits",

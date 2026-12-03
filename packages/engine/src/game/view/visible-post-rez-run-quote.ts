@@ -39,6 +39,7 @@ const gainOnRezFields = {
   kind: true,
   recipient: true,
   amount: true,
+  condition: true,
   visibility: true,
 } satisfies Record<keyof GainCreditsEffectImplementation, true>;
 
@@ -241,6 +242,7 @@ function projectCorpIcePostRezRunState(
           effect.kind !== "gain_credits" ||
           effect.visibility !== "public" ||
           (effect.recipient !== "corp" && effect.recipient !== "controller") ||
+          effect.condition !== undefined ||
           !Number.isSafeInteger(effect.amount) ||
           effect.amount < 0 ||
           Object.keys(effect).some(
