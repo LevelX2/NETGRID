@@ -789,6 +789,18 @@ window.NetgridBasicDesign = {
       node.id = cardAnchor(record);
       node.dataset.targetId = record.targetId;
       node.dataset.setId = record.setId;
+      const active = getSnapshot().tasks.some(
+        (task) =>
+          task.status === "running" &&
+          task.basicDesign?.sessionId === record.currentOrderId &&
+          task.basicDesign.targetIds.includes(record.targetId),
+      );
+      if (active) {
+        node.classList.add("is-active");
+        const label = badge("Wird gerade bearbeitet", "green");
+        label.classList.add("basic-active-badge");
+        node.querySelector(":scope > summary .basic-card-title").append(label);
+      }
       node.append(
         el(
           "div",
@@ -1255,6 +1267,32 @@ window.NetgridBasicDesign = {
         "producing",
         "implemented",
       ].includes(card.status);
+    function cardGroups(records) {
+      const groups = new Map();
+      for (const card of records) {
+        if (!groups.has(card.setId)) groups.set(card.setId, []);
+        groups.get(card.setId).push(card);
+      }
+      return [...groups].map(([setId, cards]) => {
+        const group = el(
+          "section",
+          "basic-set-group stack",
+          el(
+            "header",
+            "section-heading",
+            el(
+              "div",
+              "",
+              el("h3", "", cards[0].setTitle),
+              el("p", "task-subtitle", cardCount(cards.length)),
+            ),
+          ),
+          el("div", "basic-sketch-grid", cards.map(cardView)),
+        );
+        group.dataset.setId = setId;
+        return group;
+      });
+    }
     function view(production = false) {
       const s = getSnapshot();
       const allCards = s.basicDesignCards.filter(
@@ -1282,7 +1320,7 @@ window.NetgridBasicDesign = {
             "details",
             "basic-history-item basic-archive",
             el("summary", "", "Umgesetzte Karten · " + completed.length),
-            el("div", "basic-sketch-grid", completed.map(cardView)),
+            ...cardGroups(completed),
           )
         : null;
       if (archive) rememberDetails(archive, "completed-cards");
@@ -1326,7 +1364,7 @@ window.NetgridBasicDesign = {
             )
           : null,
         cards.length
-          ? el("div", "basic-sketch-grid", cards.map(cardView))
+          ? cardGroups(cards)
           : panel(
               production
                 ? completed.length

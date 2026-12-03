@@ -55,6 +55,15 @@
     align-items: center;
     margin-bottom: 15px;
   }
+  .basic-sketch.is-active {
+    background: var(--raised);
+    border-color: var(--accent);
+    box-shadow: inset 3px 0 0 var(--accent);
+  }
+  .basic-active-badge {
+    justify-self: start;
+    margin-top: 4px;
+  }
   .basic-sketch h3 {
     font-size: 1.1rem;
   }
@@ -1991,6 +2000,11 @@
     display: flex;
     flex-direction: column;
     gap: 5px;
+  }
+  .nav-secondary-links a {
+    display: grid;
+    grid-template-columns: 20px minmax(0, 1fr) auto;
+    gap: 8px;
   }
   .work-overview-heading {
     display: flex;
