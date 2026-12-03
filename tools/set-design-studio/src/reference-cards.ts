@@ -719,6 +719,7 @@ export type PrintedCardSpecBinding = {
 };
 export type PrintedCardSpecSourceBinding = PrintedCardSpecBinding & {
   readonly printings: readonly {
+    readonly printingId: string;
     readonly setId: string;
     readonly collectorNumber: string | null;
   }[];
@@ -1041,11 +1042,21 @@ export function readPrintedCardSpecBinding(
     studioReferences: references
       .filter((item) => item.source === "project_ruling")
       .map((item) => item.reference as string),
-    printings: printings.map((item) => ({
-      setId: item.setId as string,
-      collectorNumber:
-        typeof item.collectorNumber === "string" ? item.collectorNumber : null,
-    })),
+    printings: printings.map((item) => {
+      check(
+        typeof item.printingId === "string" && item.printingId.length > 0,
+        "BINDING_PRINTING_INVALID",
+        `${file}: eindeutige Printing-ID fehlt.`,
+      );
+      return {
+        printingId: item.printingId,
+        setId: item.setId as string,
+        collectorNumber:
+          typeof item.collectorNumber === "string"
+            ? item.collectorNumber
+            : null,
+      };
+    }),
   });
 }
 
