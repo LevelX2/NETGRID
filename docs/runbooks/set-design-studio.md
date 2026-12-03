@@ -629,6 +629,15 @@ Fachprüfungen nacheinander fortgesetzt. Eine Pause oder ein Fehler der
 laufenden Arbeit wird weiterhin nicht übergangen. Ohne ausdrückliche
 Wiederaufnahme bleiben nach einem Neustart angehaltene Aufträge pausiert.
 
+Bei der ausdrücklichen oder vorgemerkten Wiederaufnahme bindet der Controller
+noch ungeclaimte Aufträge samt vorhandener Leitungsentscheidung atomar an
+seine aktuellen Quellen und Rollen. Auftrags-ID, nächster Versuch,
+ursprüngliche Leitungsbegründung und vorheriger Originalinput bleiben erhalten.
+Eine bereits widersprüchliche Ursprungs- oder Zielbindung wird dabei nicht
+repariert, sondern konkret als `LEAD_RETRY_BINDING_CHANGED` abgewiesen.
+So kann ein Werkzeugupdate zwischen Vormerkung und Übergabe keine gültige
+Wiederaufnahme durch eine nur halb aktualisierte Bindung blockieren.
+
 Bei einem kontrollierten Versionswechsel zuerst den Lauf pausieren und aktive
 Aufträge abschließen lassen. Nur den eigenen, anhand `process.json` und
 tatsächlicher Kommandozeile bestätigten Studioprozess beenden. Anschließend
