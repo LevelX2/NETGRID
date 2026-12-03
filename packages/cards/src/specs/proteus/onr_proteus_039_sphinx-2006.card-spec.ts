@@ -12,6 +12,13 @@ export const cardSpec = {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
       "*End the run. When you rez Sphinx 2006, you may pay [4], above the rez cost, to make it a sentry instead of a code gate.",
+    localizations: {
+      de: {
+        title: "Sphinx 2006",
+        rulesText:
+          "*Beende den Run.\n\nBeim Rezzen von Sphinx 2006 darfst du zusätzlich [4] zahlen. Dann ist es ein Sentry statt eines Code Gates.",
+      },
+    },
   },
   rules: {
     schemaVersion: "card-rules-v1",

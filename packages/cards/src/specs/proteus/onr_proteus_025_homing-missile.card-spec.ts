@@ -14,6 +14,13 @@ export const cardSpec = {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
       "*Trace x-If trace is successful, end the run, and Runner cannot make another run until Runner takes an action to pay [2]. Pay X, above the rez cost, when you rez Homing Missile. X is Homing Missile 's strength and trace limit, and X cannot be greater than 8.",
+    localizations: {
+      de: {
+        title: "Lenkrakete",
+        rulesText:
+          "*Trace X – Beende bei Erfolg den Run. Der Runner kann erst wieder Runs durchführen, nachdem er eine Aktion ausgegeben und [2] bezahlt hat.\n\nBeim Rezzen von Homing Missile zahlst du zusätzlich X Credits. X ist seine Stärke und sein Trace-Limit und höchstens 8.",
+      },
+    },
   },
   rules: {
     schemaVersion: "card-rules-v1",

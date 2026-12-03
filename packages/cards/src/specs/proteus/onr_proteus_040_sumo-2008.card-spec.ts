@@ -12,6 +12,13 @@ export const cardSpec = {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
       "*End the run. When you rez Sumo 2008, you may pay [1], above the rez cost, to make it a wall instead of a sentry.",
+    localizations: {
+      de: {
+        title: "Sumo 2008",
+        rulesText:
+          "*Beende den Run.\n\nBeim Rezzen von Sumo 2008 darfst du zusätzlich [1] zahlen. Dann ist es eine Wall statt eines Sentrys.",
+      },
+    },
   },
   rules: {
     schemaVersion: "card-rules-v1",

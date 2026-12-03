@@ -12,6 +12,13 @@ export const cardSpec = {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
       "*Do 1 brain damage. *End the run. If Runner passes Death Yo-Yo, you may choose to uninstall it, store it in HQ, and gain [1].",
+    localizations: {
+      de: {
+        title: "Todesjojo",
+        rulesText:
+          "*Verursache 1 Hirnschaden.\n*Beende den Run.\n\nPassiert der Runner Death Yo-Yo, darfst du es auf HQ zurücknehmen und [1] erhalten.",
+      },
+    },
   },
   rules: {
     schemaVersion: "card-rules-v1",

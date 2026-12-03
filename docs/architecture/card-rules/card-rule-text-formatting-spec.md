@@ -238,6 +238,9 @@ Alle drei ICE-Typen verwenden dasselbe Stärkefeld links unten: Außenradius
 64 Pixel, Zifferngröße 64 Pixel und Drehung um 90° bei 756 × 1056 Pixeln.
 Kreis, Zahl und Position werden gemeinsam skaliert und aus derselben
 Rahmenquelle gezeichnet.
+Ein festes Stärkemodell druckt seinen numerischen Wert einschließlich 0;
+`strengthModel.kind: paid_x` druckt X. Unbekannte Modelle brechen die
+Kartenbildprojektion mit einer Diagnose ab.
 
 Beispiele:
 
@@ -309,7 +312,10 @@ Der sichtbare Marker darf grafisch sein. In Plain Text wird `->` als stabiler Fa
 
 Der gemeinsame Symbolsatz liest die bestehenden CardSpec-Markierungen `*`,
 `[Subroutine]`, `->` und `→` am Zeilenanfang direkt als Subroutinensymbol.
-Innerhalb eines Satzes bleiben diese Zeichen Text. Numerische Credit-Tokens
+Direkt nach einem öffnenden Anführungszeichen wird derselbe Marker als
+zitierte Subroutine innerhalb des Satzes gesetzt. Eine solche Referenz
+eröffnet weder eine neue Subroutinenzeile noch eine Symbolspalte. Andere
+Vorkommen innerhalb eines Satzes bleiben Text. Numerische Credit-Tokens
 wie `[0]`, `[2]`, `[12]` und `[X]` werden als vollständige schwarze
 Credit-Münzen gesetzt. Die Token behalten ihren originalen Rohtext; weder
 die CardSpec noch der Tooltiptext wird für den Bildsatz umgeschrieben.
@@ -321,6 +327,11 @@ nicht unter dem Symbol. Einzelne Subroutinen oder deren Marker werden nicht
 horizontal zentriert. Wo ein Zahlenfeld oder eine andere feste Aussparung
 Platz beansprucht, gilt die linke Kante der tatsächlich verfügbaren Textspalte;
 der gesamte Block aus Marker und Text berücksichtigt diese Aussparung.
+
+Eine bezahlte Fähigkeit, die eine Subroutine hinzufügt, bleibt ein eigener
+Absatz mit Kosten und Doppelpunkt. Sie erhält keinen eigenen
+Subroutinenmarker. Bei Iceberg gilt dies für die Fähigkeit mit Kosten `[2]`
+in EN, DE und FR; die ursprüngliche Schadenssubroutine bleibt separat.
 
 ### Gedruckte Erläuterung
 

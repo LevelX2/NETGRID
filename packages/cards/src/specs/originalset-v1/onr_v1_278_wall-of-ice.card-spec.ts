@@ -12,6 +12,13 @@ export const cardSpec = {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
       "[Subroutine] Do 2 net damage.\n[Subroutine] Do 2 net damage.\n[Subroutine] End the run.\n[Subroutine] End the run.",
+    localizations: {
+      de: {
+        title: "Eiswall",
+        rulesText:
+          "[Subroutine] Verursache 2 Netzwerkschaden.\n[Subroutine] Verursache 2 Netzwerkschaden.\n[Subroutine] Beende den Run.\n[Subroutine] Beende den Run.",
+      },
+    },
   },
   rules: {
     schemaVersion: "card-rules-v1",

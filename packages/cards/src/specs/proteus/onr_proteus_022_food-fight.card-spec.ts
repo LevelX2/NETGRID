@@ -12,6 +12,13 @@ export const cardSpec = {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
       'Food Fight has one "*End the run" subroutine for every [2] you pay, above the rez cost, when you rez it.',
+    localizations: {
+      de: {
+        title: "Essensschlacht",
+        rulesText:
+          "Food Fight erhält beim Rezzen für je zusätzlich bezahlte [2] eine „*Beende den Run“-Subroutine.",
+      },
+    },
   },
   rules: {
     schemaVersion: "card-rules-v1",

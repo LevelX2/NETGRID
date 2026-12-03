@@ -208,6 +208,16 @@ export function ruleTextGroups(
         symbol: "subroutine",
       })),
   );
+  matches.push(
+    ...[...text.matchAll(/(?<=["„“«])(?:\*|\[Subroutine\]|→|->)/gu)].map(
+      (match) => ({
+        index: match.index,
+        raw: match[0],
+        symbol: "subroutine",
+        reference: true,
+      }),
+    ),
+  );
   // Emphasize declared mechanic counters, subtype references and numeric Trace.
   // Ordinary prose, generic counters, amounts and card self-names stay plain.
   const ownNames =
@@ -219,7 +229,7 @@ export function ruleTextGroups(
           ),
         ];
   const emphasis =
-    /\b(?:code[ -]gates?|walls?|sentr(?:y|ies)|stealth|noisy|icebreakers?|virus(?:es)?|viren|killers?|worms?|fracters?|decoders?|detection|connections?)\b|\bTrace(?=\s+\d)|(?<![\p{L}\p{N}_])(?:Überlastung|Wartung|Reparatur|Overload|Maintenance|Repair|Surcharge|Réparation)(?=\s*:)/giu;
+    /\b(?:code[ -]gates?|walls?|sentr(?:y|ies)|stealth|noisy|icebreakers?|virus(?:es)?|viren|killers?|worms?|fracters?|decoders?|detection|connections?)\b|\bTrace(?=\s+(?:\d|X\b))|(?<![\p{L}\p{N}_])(?:Überlastung|Wartung|Reparatur|Overload|Maintenance|Repair|Surcharge|Réparation)(?=\s*:)/giu;
   const mechanicCounters =
     /(?<![\p{L}\p{N}_])(?:(?:Belastungs|Überlastungs|Wiederaufbau)marker(?:n|s)?|(?:strain|overload|rebuild)\s+counters?|marqueurs?\s+de\s+tension|pions?\s+Surcharge)(?![\p{L}\p{N}_])/giu;
   const overlaps = (a, b) =>
@@ -284,10 +294,16 @@ export function ruleTextGroups(
       continue;
     }
     if (match.symbol === "trash" || match.symbol === "subroutine") {
-      add({ kind: "symbol", symbol: match.symbol, amount: 1, raw });
+      add({
+        kind: "symbol",
+        symbol: match.symbol,
+        amount: 1,
+        raw,
+        ...(match.reference ? { reference: true } : {}),
+      });
       // Imported *Trace has no source whitespace, but its hooked marker still
       // owns the same separate column as [Subroutine] and arrow markers.
-      if (match.symbol === "subroutine") spaced = true;
+      if (match.symbol === "subroutine" && !match.reference) spaced = true;
       cursor = match.index + raw.length;
       continue;
     }
@@ -367,6 +383,6 @@ export function frameRuleSymbolSvg(item) {
   if (item.symbol === "trash")
     return `<g data-rule-symbol="trash" data-amount="1" transform="translate(${item.x} ${item.y - size * 0.82}) scale(${scale})">${trashSymbolSvg(0, 0, unit)}</g>`;
   if (item.symbol === "subroutine")
-    return `<g data-rule-symbol="subroutine" transform="translate(${item.x} ${item.y - size * 0.82}) scale(${scale})">${subroutineSymbolSvg(item.color)}</g>`;
+    return `<g data-rule-symbol="subroutine"${item.reference ? ' data-rule-reference="true"' : ""} transform="translate(${item.x} ${item.y - size * 0.82}) scale(${scale})">${subroutineSymbolSvg(item.color)}</g>`;
   throw Error(`Unknown printed rule symbol: ${item.symbol}`);
 }

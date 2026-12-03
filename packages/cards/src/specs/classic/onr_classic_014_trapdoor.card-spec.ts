@@ -12,6 +12,13 @@ export const cardSpec = {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
       "Install Trapdoor only on R&D or HQ. *Runner is now encountering the outermost piece of rezzed ice on a subsidiary data fort of your choice, instead of passing Trapdoor. The run is now considered to be a run on that data fort. If there is no rezzed ice on that fort, Runner is considered to have passed the last piece of ice on that fort. Runner automatically breaks this subroutine if there are no subsidiary data forts.",
+    localizations: {
+      de: {
+        title: "Falltür",
+        rulesText:
+          "Installiere Trapdoor nur an R&D oder HQ.\n\n*Statt Trapdoor zu passieren, begegnet der Runner dem äußersten gerezzten ICE eines Neben-Datenforts deiner Wahl. Der Run führt nun dorthin. Ohne gerezztes ICE dort gilt das letzte ICE als passiert. Ohne Neben-Datenforts bricht der Runner diese Subroutine automatisch.",
+      },
+    },
   },
   rules: {
     schemaVersion: "card-rules-v1",

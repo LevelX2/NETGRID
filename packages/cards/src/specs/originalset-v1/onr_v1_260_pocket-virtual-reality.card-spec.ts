@@ -12,6 +12,13 @@ export const cardSpec = {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
       "[Subroutine] Trace 6 - If trace is successful, give Runner a tag.\n[Subroutine] Trace 6 - If trace is successful, give Runner a tag.\nWhenever Pocket Virtual Reality is encountered, gain [4]. Use these bits only to pay for the above traces. When the encounter ends, return to the bank any of the [4] you did not spend.",
+    localizations: {
+      de: {
+        title: "Virtuelle Taschenwelt",
+        rulesText:
+          "[Subroutine] Trace 6 – Gib dem Runner bei Erfolg einen Tag.\n[Subroutine] Trace 6 – Gib dem Runner bei Erfolg einen Tag.\n\nBei jeder Begegnung mit Pocket Virtual Reality erhältst du [4] nur für diese Traces. Gib am Begegnungsende die nicht ausgegebenen [4] zurück.",
+      },
+    },
   },
   rules: {
     schemaVersion: "card-rules-v1",

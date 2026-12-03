@@ -12,6 +12,13 @@ export const cardSpec = {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
       "[Subroutine] Secretly spend [0], [1], or [2]; Runner does the same. Then you and Runner reveal how much each of you spent. End the run unless you spent as many bits as Runner spent.",
+    localizations: {
+      de: {
+        title: "Zu viele Türen",
+        rulesText:
+          "[Subroutine] Du und der Runner geben jeweils verdeckt [0], [1] oder [2] aus und decken dann die Beträge auf. Beende den Run, falls du weniger Credits als der Runner ausgegeben hast.",
+      },
+    },
   },
   rules: {
     schemaVersion: "card-rules-v1",

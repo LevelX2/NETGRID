@@ -12,6 +12,13 @@ export const cardSpec = {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
       "*If you pay [2], Runner is now encountering the outermost piece of rezzed ice on a data fort of your choice, instead of passing Vortex. The run is now considered to be a run on that data fort. If there is no rezzed ice on that fort, Runner is considered to have passed the last piece of ice on that fort.",
+    localizations: {
+      de: {
+        title: "Wirbel",
+        rulesText:
+          "*Du darfst [2] zahlen. Dann begegnet der Runner statt Vortex zu passieren dem äußersten gerezzten ICE eines Datenforts deiner Wahl. Der Run führt nun dorthin. Ohne gerezztes ICE dort gilt das letzte ICE als passiert.",
+      },
+    },
   },
   rules: {
     schemaVersion: "card-rules-v1",

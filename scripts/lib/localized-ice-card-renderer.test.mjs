@@ -7,11 +7,27 @@ import { createRuntimeCardsById } from "../../packages/catalog/src/index.ts";
 import { cardRuleTranslationIssues } from "../../apps/web/i18n/card-rule-translation-validation.ts";
 import { ICE_FRAME_ID, renderIceCardSvg } from "./corp-card-renderer.mjs";
 import { ruleTextFromGroups, ruleTextGroups } from "./card-rule-symbols.mjs";
+import { cardSpec as icebergSpec } from "../../packages/cards/src/specs/proteus/onr_proteus_027_iceberg.card-spec.ts";
 
 const root = new URL("../../data/card-assets/localized/de/", import.meta.url);
 const skin = JSON.parse(await readFile(new URL("cards.de.json", root), "utf8"));
 const catalog = createRuntimeCardsById();
 const cards = skin.cards.filter((card) => card.type === "ice");
+const setLabels = {
+  "originalset-v1": "ORIGINALSET",
+  proteus: "PROTEUS",
+  classic: "CLASSIC",
+};
+const quotedSubroutines = new Map([
+  [80, 0],
+  [82, 0],
+  [84, 0],
+  [85, 1],
+  [89, 0],
+  [92, 0],
+  [94, 0],
+  [486, 1],
+]);
 const expected = new Map([
   [433, ["Aspisviper", 4, 4, "sentry", 1]],
   [434, ["Kugel und Kette", 2, 5, "code_gate", 1]],
@@ -33,25 +49,38 @@ const presentation = (card) => ({
   rezCost: card.rezCost,
   strength: card.strength,
   locale: "de",
-  footer: `ORIGINALSET / ${card.printingId.split("_")[2]}`,
+  footer: `${setLabels[card.sourceSetId]} / ${card.collectorNumber}`,
 });
 
-test("the first ten original ICE bind canonical German rules, original values and generated artwork", async () => {
+test("all 106 ICE bind canonical German rules, original values and generated artwork across three sets", async () => {
   assert.deepEqual(
     cards.slice(0, 10).map((card) => card.cardId),
     [...expected.keys()],
   );
   assert.deepEqual(skin.scope.counts.ice, {
-    expected: 60,
+    expected: 106,
     actual: cards.length,
   });
-  const tooltips = JSON.parse(
-    await readFile(
-      new URL(
-        "../../apps/web/i18n/card-rule-translations/originalset-v1.de.json",
-        import.meta.url,
-      ),
-      "utf8",
+  assert.equal(cards.length, 106);
+  assert.deepEqual(skin.scope.sets, {
+    "originalset-v1": { expected: 119, actual: 119 },
+    proteus: { expected: 35, actual: 35 },
+    classic: { expected: 11, actual: 11 },
+  });
+  const tooltips = Object.fromEntries(
+    await Promise.all(
+      Object.keys(setLabels).map(async (setId) => [
+        setId,
+        JSON.parse(
+          await readFile(
+            new URL(
+              `../../apps/web/i18n/card-rule-translations/${setId}.de.json`,
+              import.meta.url,
+            ),
+            "utf8",
+          ),
+        ),
+      ]),
     ),
   );
   for (const card of cards) {
@@ -60,11 +89,25 @@ test("the first ten original ICE bind canonical German rules, original values an
     assert.equal(card.printingId, source.printingId);
     assert.equal(card.localizedTitle, source.localizations.de.title);
     assert.equal(card.localizedRulesText, source.localizations.de.rulesText);
-    assert.equal(card.localizedRulesText, tooltips[card.cardId]);
+    assert.equal(card.sourceSetId, source.setId);
+    assert.equal(card.collectorNumber, source.collectorNumber);
+    assert.equal(
+      card.localizedRulesText,
+      tooltips[card.sourceSetId][card.cardId],
+    );
     assert.equal(card.sourceText, source.text);
     assert.deepEqual(card.sourceSubtypes, source.subtypes);
     assert.equal(card.rezCost, source.numeric.rezCost);
-    assert.equal(card.strength, source.numeric.strength);
+    assert.equal(
+      card.strength,
+      source.strengthModel.kind === "paid_x" ? "X" : source.numeric.strength,
+    );
+    assert.deepEqual(card.strengthModel, source.strengthModel);
+    const kinds = source.subtypes.filter((type) =>
+      ["wall", "code gate", "code_gate", "sentry"].includes(type),
+    );
+    assert.equal(kinds.length, 1);
+    assert.equal(card.frameSubtype, kinds[0].replace(" ", "_"));
     assert.deepEqual(
       cardRuleTranslationIssues(
         {
@@ -73,8 +116,9 @@ test("the first ten original ICE bind canonical German rules, original values an
           englishRulesText: source.text,
         },
         card.localizedRulesText,
-      ),
+      ).map((issue) => issue.code),
       [],
+      card.printingId,
     );
     const first = expected.get(card.cardId);
     if (first)
@@ -130,6 +174,17 @@ test("complete German ICE faces keep all subroutines, readable type labels, cost
           (face.svg.match(/data-rule-symbol="subroutine"/g) ?? []).length,
           first[4],
         );
+      if (quotedSubroutines.has(card.cardId)) {
+        const references = (face.svg.match(/data-rule-reference="true"/g) ?? [])
+          .length;
+        assert.equal(references, 1, `${card.printingId}: cited subroutine`);
+        assert.equal(
+          (face.svg.match(/data-rule-symbol="subroutine"/g) ?? []).length -
+            references,
+          quotedSubroutines.get(card.cardId),
+          `${card.printingId}: actual printed subroutines`,
+        );
+      }
       if (card.frameSubtype === "code_gate")
         assert(face.svg.includes('data-ice-lower-panel="code_gate"'));
       await page.setContent(face.svg);
@@ -176,6 +231,13 @@ test("complete German ICE faces keep all subroutines, readable type labels, cost
       renderIceCardSvg(page, { ...presentation(first), strength: null }, art),
       /Invalid printed ice value strength/,
     );
+    assert.deepEqual(
+      cards.filter((card) => card.strength === "X").map((card) => card.cardId),
+      [78, 83],
+    );
+    assert.equal(icebergSpec.engine.printedSubroutines.length, 1);
+    assert.equal(icebergSpec.engine.abilities[0].costs[0].amount, 2);
+    assert.match(icebergSpec.text.localizations.de.rulesText, /\n\n\[2\]:/u);
   } finally {
     await browser.close();
   }

@@ -27,6 +27,21 @@ export const cardSpec = {
         actionLabel: "Run beenden",
       },
     ],
+    localizations: {
+      de: {
+        title: "Digiconda",
+        rulesText:
+          "*Verursache 2 Netzwerkschaden.\n*Beende den Run.\n\nBeim Rezzen von Digiconda zahlst du zusätzlich [X]. X ist seine Stärke und höchstens 6.",
+        capabilityText: [
+          { capabilityKey: variableRezX, actionLabel: "X für den Rez wählen" },
+          {
+            capabilityKey: netDamageSubroutine,
+            actionLabel: "2 Netzwerkschaden verursachen",
+          },
+          { capabilityKey: endTheRunSubroutine, actionLabel: "Run beenden" },
+        ],
+      },
+    },
   },
   rules: {
     schemaVersion: "card-rules-v1",

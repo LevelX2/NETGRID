@@ -11,13 +11,26 @@ export const cardSpec = {
   text: {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
-      '*Do 1 Net damage. *[2]: Iceberg has one "*End the run" subroutine for the present encounter. Use this ability only when Runner encounters Iceberg.',
+      '*Do 1 Net damage.\n\n[2]: Iceberg has one "*End the run" subroutine for the present encounter. Use this ability only when Runner encounters Iceberg.',
     capabilityText: [
       {
         capabilityKey: capabilityKey("encounter_add_end_run_subroutine"),
         actionLabel: "Iceberg: Subroutine hinzufügen",
       },
     ],
+    localizations: {
+      de: {
+        title: "Eisberg",
+        rulesText:
+          "*Verursache 1 Netzwerkschaden.\n\n[2]: Iceberg erhält für diese Begegnung eine „*Beende den Run“-Subroutine. Nur während einer Begegnung mit Iceberg.",
+        capabilityText: [
+          {
+            capabilityKey: capabilityKey("encounter_add_end_run_subroutine"),
+            actionLabel: "Run-Ende-Subroutine hinzufügen",
+          },
+        ],
+      },
+    },
   },
   rules: {
     schemaVersion: "card-rules-v1",

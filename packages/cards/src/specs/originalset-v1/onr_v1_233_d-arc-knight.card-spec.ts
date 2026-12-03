@@ -11,6 +11,13 @@ export const cardSpec = {
   text: {
     schemaVersion: "canonical-card-text-v1",
     rulesText: "[Subroutine] Trash a program.\n[Subroutine] End the run.",
+    localizations: {
+      de: {
+        title: "D’Arc-Ritter",
+        rulesText:
+          "[Subroutine] Trashe ein Programm.\n[Subroutine] Beende den Run.",
+      },
+    },
   },
   rules: {
     schemaVersion: "card-rules-v1",

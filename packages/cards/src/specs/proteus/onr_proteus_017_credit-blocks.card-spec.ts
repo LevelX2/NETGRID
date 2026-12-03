@@ -12,6 +12,13 @@ export const cardSpec = {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
       "*End the run. When you rez Credit Blocks, you may pay [1], above the rez cost, to make it a wall instead of a sentry.",
+    localizations: {
+      de: {
+        title: "Creditblöcke",
+        rulesText:
+          "*Beende den Run.\n\nBeim Rezzen von Credit Blocks darfst du zusätzlich [1] zahlen. Dann ist es eine Wall statt eines Sentrys.",
+      },
+    },
   },
   rules: {
     schemaVersion: "card-rules-v1",

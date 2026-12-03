@@ -64,8 +64,8 @@ test("German upgrade faces bind canonical text, original costs and actual illust
   });
   assert.equal(skin.scope.actualCount, skin.cards.length);
   assert.equal(skin.status, skin.scope.actualCount === skin.scope.expectedCount
-    ? "complete_originalset_cards_display_only"
-    : "partial_originalset_cards_display_only");
+    ? "complete_localized_cards_display_only"
+    : "partial_localized_cards_display_only");
   const otherTitles = Object.values(catalog)
     .filter((card) => !expected.has(card.catalogCardId))
     .flatMap((card) => [card.title, card.localizations?.de?.title]);

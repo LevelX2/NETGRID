@@ -12,6 +12,13 @@ export const cardSpec = {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
       "*End the run. If Runner passes Datacomb, pay [1], or uninstall it and store it in HQ.",
+    localizations: {
+      de: {
+        title: "Datenwabe",
+        rulesText:
+          "*Beende den Run.\n\nPassiert der Runner Datacomb, zahle [1] oder nimm es auf HQ zurück.",
+      },
+    },
   },
   rules: {
     schemaVersion: "card-rules-v1",

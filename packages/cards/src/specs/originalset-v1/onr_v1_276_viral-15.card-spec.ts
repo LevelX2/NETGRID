@@ -12,6 +12,13 @@ export const cardSpec = {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
       "[Subroutine] For the remainder of the run, Runner must pay [1] to jack out, in addition to any other costs.\n[Subroutine] For the remainder of the run, Runner trashes an installed program after passing each piece of rezzed ice, including Viral 15, unless Runner jacks out.",
+    localizations: {
+      de: {
+        title: "Viral 15",
+        rulesText:
+          "[Subroutine] Für den Rest dieses Runs muss der Runner zusätzlich zu allen anderen Kosten [1] zahlen, um sich auszustöpseln.\n[Subroutine] Für den Rest dieses Runs trasht der Runner nach jedem passierten gerezzten ICE einschließlich Viral 15 ein installiertes Programm, falls er sich nicht ausstöpselt.",
+      },
+    },
   },
   rules: {
     schemaVersion: "card-rules-v1",

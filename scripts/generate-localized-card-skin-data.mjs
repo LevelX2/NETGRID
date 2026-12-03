@@ -31,12 +31,27 @@ if (
 )
   throw Error("Duplicate localized illustration binding in cards.de.json");
 const supportedTypes = ["agenda", "upgrade", "ice"];
+const sourceSetTypes = {
+  "originalset-v1": supportedTypes,
+  proteus: ["ice"],
+  classic: ["ice"],
+};
+const sourceSetIds = Object.keys(sourceSetTypes);
+function collectorOrdinal(card) {
+  const match = /^(?:[PC])?(\d+)$/u.exec(card.collectorNumber);
+  if (!match)
+    throw Error(
+      `Invalid collector number: ${card.printingId}: ${card.collectorNumber}`,
+    );
+  return Number(match[1]);
+}
 const sources = Object.values(createRuntimeCardsById())
-  .filter(
-    (card) =>
-      card.setId === "originalset-v1" && supportedTypes.includes(card.type),
-  )
-  .sort((a, b) => Number(a.collectorNumber) - Number(b.collectorNumber));
+  .filter((card) => sourceSetTypes[card.setId]?.includes(card.type))
+  .sort(
+    (a, b) =>
+      sourceSetIds.indexOf(a.setId) - sourceSetIds.indexOf(b.setId) ||
+      collectorOrdinal(a) - collectorOrdinal(b),
+  );
 const sourcesByPrinting = new Map(
   sources.map((card) => [card.printingId, card]),
 );
@@ -57,7 +72,12 @@ const frameIds = {
   upgrade: UPGRADE_FRAME_ID,
   ice: ICE_FRAME_ID,
 };
-const iceKinds = { wall: "wall", "code gate": "code_gate", sentry: "sentry" };
+const iceKinds = {
+  wall: "wall",
+  "code gate": "code_gate",
+  code_gate: "code_gate",
+  sentry: "sentry",
+};
 const subtypeLabels = {
   "gray-ops": "Graue Operation",
   "black-ops": "Schwarze Operation",
@@ -80,7 +100,31 @@ const subtypeLabels = {
   firestarter: "Firestarter",
   ice: "ICE",
   zombie: "Zombie",
+  black_ice: "Black ICE",
+  code_gate: "Code Gate",
+  brainwipe: "Brainwipe",
+  "pit bull": "Pit Bull",
+  bloodhound: "Bloodhound",
+  sword: "Sword",
+  DecKrash: "DecKrash",
+  deckrash: "DecKrash",
+  stun: "Stun",
+  knockout: "Knockout",
+  sleepy: "Sleepy",
+  deflector: "Deflector",
 };
+function printedIceStrength(source) {
+  if (
+    source.strengthModel?.kind === "fixed" &&
+    Number.isSafeInteger(source.numeric.strength) &&
+    source.numeric.strength >= 0
+  )
+    return source.numeric.strength;
+  if (source.strengthModel?.kind === "paid_x") return "X";
+  throw Error(
+    `Missing or unsupported printed ICE strength: ${source.printingId}`,
+  );
+}
 const cards = sources
   .filter((source) => bindings.has(source.printingId))
   .map((source) => {
@@ -125,6 +169,8 @@ const cards = sources
     return {
       cardId: source.catalogCardId,
       printingId: source.printingId,
+      sourceSetId: source.setId,
+      collectorNumber: source.collectorNumber,
       sourceTitle: source.title,
       localizedTitle: german.title,
       frameId: frameIds[source.type],
@@ -135,7 +181,8 @@ const cards = sources
       ...(source.type === "ice"
         ? {
             frameSubtype: iceKinds[kinds[0]],
-            strength: source.numeric.strength,
+            strength: printedIceStrength(source),
+            strengthModel: source.strengthModel,
           }
         : {}),
       advancementRequirement: source.numeric.advancementRequirement,
@@ -152,7 +199,7 @@ const cards = sources
   });
 if (process.argv.includes("--check-source")) {
   console.log(
-    `Localized sources valid: ${cards.length}/${sources.length} Originalset agendas, upgrades and ICE, with canonical German text and existing illustrations.`,
+    `Localized sources valid: ${cards.length}/${sources.length} Corp cards from Originalset, Proteus and Classic, with canonical German text and existing illustrations.`,
   );
   process.exit(0);
 }
@@ -163,12 +210,12 @@ if (index >= 0 && !cards.some((card) => card.cardId === id))
 const out = {
   schemaVersion: "localized-card-skin-v1",
   locale: "de",
-  skinId: "de-originalset-cards",
+  skinId: "de-corp-cards",
   status:
     cards.length === sources.length
-      ? "complete_originalset_cards_display_only"
-      : "partial_originalset_cards_display_only",
-  sourceSetId: "originalset-v1",
+      ? "complete_localized_cards_display_only"
+      : "partial_localized_cards_display_only",
+  sourceSetIds,
   sourceRegistry: "@netgrid/catalog#createRuntimeCardsById",
   scope: {
     cardTypes: supportedTypes,
@@ -180,6 +227,15 @@ const out = {
         {
           expected: sources.filter((card) => card.type === type).length,
           actual: cards.filter((card) => card.type === type).length,
+        },
+      ]),
+    ),
+    sets: Object.fromEntries(
+      sourceSetIds.map((setId) => [
+        setId,
+        {
+          expected: sources.filter((card) => card.setId === setId).length,
+          actual: cards.filter((card) => card.sourceSetId === setId).length,
         },
       ]),
     ),

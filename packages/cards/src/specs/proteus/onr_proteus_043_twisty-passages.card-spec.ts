@@ -12,6 +12,13 @@ export const cardSpec = {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
       "*End the run. If Runner passes Twisty Passages, pay [1], or uninstall it and store it in HQ.",
+    localizations: {
+      de: {
+        title: "Verschlungene Gänge",
+        rulesText:
+          "*Beende den Run.\n\nPassiert der Runner Twisty Passages, zahle [1] oder nimm es auf HQ zurück.",
+      },
+    },
   },
   rules: {
     schemaVersion: "card-rules-v1",

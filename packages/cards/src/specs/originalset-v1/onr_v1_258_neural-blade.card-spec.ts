@@ -12,6 +12,13 @@ export const cardSpec = {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
       "[Subroutine] Do 1 net damage.\n[Subroutine] The Runner cannot break any subroutines of the next piece of ice encountered during this run.",
+    localizations: {
+      de: {
+        title: "Neuralklinge",
+        rulesText:
+          "[Subroutine] Verursache 1 Netzwerkschaden.\n[Subroutine] Der Runner kann keine Subroutine des nächsten ICE brechen, dem er während dieses Runs begegnet.",
+      },
+    },
   },
   rules: {
     schemaVersion: "card-rules-v1",

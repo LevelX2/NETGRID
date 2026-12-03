@@ -12,6 +12,13 @@ export const cardSpec = {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
       "[Subroutine] Trace 4 - If trace is successful, end the run and trash a program, and Runner cannot run again until Runner takes an action to pay [1].",
+    localizations: {
+      de: {
+        title: "Fragmentierungssturm",
+        rulesText:
+          "[Subroutine] Trace 4 – Beende bei erfolgreichem Trace den Run und trashe ein Programm. Der Runner kann keinen weiteren Run durchführen, bis er eine Aktion ausgibt und [1] bezahlt.",
+      },
+    },
   },
   rules: {
     schemaVersion: "card-rules-v1",

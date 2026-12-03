@@ -12,6 +12,13 @@ export const cardSpec = {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
       'For each rezzed code gate or wall installed outside Minotaur, Minotaur has one "*End the run" subroutine.',
+    localizations: {
+      de: {
+        title: "Minotaurus",
+        rulesText:
+          "Minotaur hat für jedes weiter außen installierte gerezzte ICE mit Wall oder Code Gate an diesem Datenfort eine „*Beende den Run“-Subroutine.",
+      },
+    },
   },
   rules: {
     schemaVersion: "card-rules-v1",

@@ -12,6 +12,13 @@ export const cardSpec = {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
       "[Subroutine] For the remainder of the run, Runner must pay an additional [1] to break each ice subroutine.",
+    localizations: {
+      de: {
+        title: "Virizz",
+        rulesText:
+          "[Subroutine] Für den Rest dieses Runs muss der Runner zusätzlich [1] zahlen, um jede Subroutine eines ICE zu brechen.",
+      },
+    },
   },
   rules: {
     schemaVersion: "card-rules-v1",

@@ -14,6 +14,13 @@ export const cardSpec = {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
       "*Trash a program unless Runner pays [1]. Gain [3] when you rez Washed-Up Solo Construct.",
+    localizations: {
+      de: {
+        title: "Ausgedientes Solo-Konstrukt",
+        rulesText:
+          "*Trashe ein Programm, außer der Runner zahlt [1].\n\nBeim Rezzen von Washed-Up Solo Construct erhältst du [3].",
+      },
+    },
   },
   rules: {
     schemaVersion: "card-rules-v1",

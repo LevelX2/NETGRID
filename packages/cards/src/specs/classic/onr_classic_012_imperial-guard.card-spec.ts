@@ -12,6 +12,13 @@ export const cardSpec = {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
       "*Trash a program. *End the run. If Runner has used a noisy icebreaker during this run, the cost to rez Imperial Guard is reduced by [5].",
+    localizations: {
+      de: {
+        title: "Imperiale Garde",
+        rulesText:
+          "*Trashe ein Programm.\n*Beende den Run.\n\nDie Rezkosten von Imperial Guard sinken um [5], wenn der Runner in diesem Run einen Noisy-Icebreaker genutzt hat.",
+      },
+    },
   },
   rules: {
     schemaVersion: "card-rules-v1",

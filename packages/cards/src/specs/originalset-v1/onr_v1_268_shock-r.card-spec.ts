@@ -12,6 +12,13 @@ export const cardSpec = {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
       "[Subroutine] Runner cannot break any subroutines of the next piece of ice encountered during the run, and cannot jack out until after that encounter.",
+    localizations: {
+      de: {
+        title: "Shock.r",
+        rulesText:
+          "[Subroutine] Der Runner kann keine Subroutine des nächsten ICE brechen, dem er während dieses Runs begegnet, und kann sich bis nach dieser Begegnung nicht ausstöpseln.",
+      },
+    },
   },
   rules: {
     schemaVersion: "card-rules-v1",
