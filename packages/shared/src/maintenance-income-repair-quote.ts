@@ -7,12 +7,14 @@ import type {
 /** Current repair and restored unconditional income function. Later activations
  * remain conditional on a fresh Engine offer; this receipt grants no credits. */
 export type MaintenanceIncomeRepairQuote = {
-  schemaVersion: "maintenance-income-repair-v1";
+  schemaVersion: "maintenance-income-repair-v2";
   side: "corp" | "runner";
   actionId: string;
   stateVersion: number;
   sourceCardInstanceId: CardInstanceId;
   sourceDefinitionId: CardDefinitionId;
+  targetCardInstanceId: CardInstanceId;
+  targetDefinitionId: CardDefinitionId;
   currentCost: { clicks: number; credits: number };
   creditsBeforeRepair: number;
   creditsAfterRepair: number;
