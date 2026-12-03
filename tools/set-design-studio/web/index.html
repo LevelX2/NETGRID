@@ -29,22 +29,40 @@
           </svg>
           <span>NETGRID<small>DESIGNSTUDIO</small></span>
         </a>
-        <div class="sidebar-section">Arbeitsbereich</div>
+        <div class="sidebar-section">
+          Arbeitsbereich<small>Zahlen zeigen laufende Aufgaben</small>
+        </div>
         <nav id="navigation">
           <a href="#overview" data-view="overview"
-            ><span aria-hidden="true">◫</span>Übersicht</a
+            ><span aria-hidden="true">◫</span>Übersicht<span
+              class="nav-count nav-activity"
+              data-activity-view="overview"
+              >–</span
+            ></a
           >
           <a href="#design" data-view="design"
-            ><span aria-hidden="true">✎</span>Grunddesign</a
+            ><span aria-hidden="true">✎</span>Grunddesign<span
+              class="nav-count nav-activity"
+              data-activity-view="design"
+              >–</span
+            ></a
           >
           <a href="#production" data-view="production"
-            ><span aria-hidden="true">⚒</span>Umsetzung</a
+            ><span aria-hidden="true">⚒</span>Umsetzung<span
+              class="nav-count nav-activity"
+              data-activity-view="production"
+              >–</span
+            ></a
           >
           <details id="navigation-details" class="nav-secondary">
             <summary>Details und Verlauf</summary>
             <div class="nav-secondary-links">
               <a href="#setline" data-view="setline"
-                ><span aria-hidden="true">◎</span>Setlinie</a
+                ><span aria-hidden="true">◎</span>Setlinie<span
+                  class="nav-count nav-activity"
+                  data-activity-view="setline"
+                  >–</span
+                ></a
               >
               <a href="#cards" data-view="cards"
                 ><span aria-hidden="true">▤</span>Karten<span
@@ -55,11 +73,17 @@
               <a href="#team" data-view="team"
                 ><span aria-hidden="true">◉</span>Team &amp; Aufträge<span
                   id="nav-task-count"
-                  class="nav-count"
-                ></span
-              ></a>
+                  class="nav-count nav-activity"
+                  data-activity-view="team"
+                  >–</span
+                ></a
+              >
               <a href="#quality" data-view="quality"
-                ><span aria-hidden="true">◇</span>Studioqualität</a
+                ><span aria-hidden="true">◇</span>Studioqualität<span
+                  class="nav-count nav-activity"
+                  data-activity-view="quality"
+                  >–</span
+                ></a
               >
               <a href="#events" data-view="events"
                 ><span aria-hidden="true">≡</span>Ereignisse</a
