@@ -432,6 +432,22 @@ test("Parallele neue Karten erhalten unterschiedliche gebundene Definition-IDs u
   assert.equal(code.length, 2);
   assert.equal(
     new Set(
+      code.map(
+        (work) => work.input.basicDesign!.production!.printing!.printingId,
+      ),
+    ).size,
+    2,
+  );
+  assert.equal(
+    new Set(
+      code.map(
+        (work) => work.input.basicDesign!.production!.printing!.collectorNumber,
+      ),
+    ).size,
+    2,
+  );
+  assert.equal(
+    new Set(
       code.map((work) => work.input.basicDesign!.production!.definitionId),
     ).size,
     2,

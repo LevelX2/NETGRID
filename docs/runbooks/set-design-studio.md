@@ -824,7 +824,10 @@ Vor der ersten Codevergabe bindet der Controller eine eindeutige Definition-ID
 aus dem kanonischen CardSpec-Register und den anderen Produktionsreservierungen.
 Der Worker verwendet `basicDesign.production.definitionId`; noch nicht
 integrierte Vorarbeit wird gegebenenfalls auf diese ID gebracht. Registrierte
-Karten behalten ihre ID. Normale Restarbeit und zunächst rote betroffene Tests
+Karten behalten ihre ID. `basicDesign.production.printing` bindet gleichzeitig
+Printing-ID und Sammlernummer; zwei parallele neue Karten erhalten verschiedene
+Nummern auf ihrer jeweiligen Seite. Registrierte Karten behalten ihre
+Druckfassung. Normale Restarbeit und zunächst rote betroffene Tests
 sind innerhalb des Umsetzungsauftrags zu erledigen und kein äußerer Blocker.
 Sie erhalten einen eigenen `codex/studio-production-…`-Checkout und verwenden
 `netgrid_production` für gebundene Datei-, Befehls- und Bildzugriffe. Der
