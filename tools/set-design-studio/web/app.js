@@ -16,7 +16,7 @@
     production: "Umsetzung",
     setline: "Setlinie",
     cards: "Karten",
-    team: "Team & Aufträge",
+    team: "Team & Schritte",
     quality: "Studioqualität",
     events: "Ereignisse",
     runs: "Läufe",
@@ -92,6 +92,7 @@
   let cardSearch = "";
   let cardSide = "all";
   let cardType = "all";
+  let cardSet = "all";
   const cardLocale = "de";
   let proposalSnapshot = null;
   let proposalState = null;
@@ -2520,9 +2521,7 @@
       }
       previewSection.append(grid);
     }
-    const languageAndArt = body.querySelector(".card-language-and-art");
-    if (languageAndArt) languageAndArt.before(previewSection);
-    else body.append(previewSection);
+    body.prepend(previewSection);
     artworkArea.replaceChildren(el("h3", "", "Bildentwürfe"));
     if (cardResources.artworks.error)
       artworkArea.append(el("p", "form-error", cardResources.artworks.error));
@@ -3033,7 +3032,7 @@
             record.cardId +
             " passt nicht zum geladenen Studio. Bitte aktualisieren.",
         };
-      cards.push({ record, revision, slot });
+      cards.push({ record, revision, slot, set: snapshot.setProject.project });
     }
     return { cards, error: null };
   }
@@ -3129,6 +3128,19 @@
       render();
     });
     const types = [...new Set(pool.cards.map(({ slot }) => slot.cardType))];
+    const sets = new Map(pool.cards.map(({ set }) => [set.id, set]));
+    const set = select(
+      [
+        ["all", "Alle Sets"],
+        ...[...sets.values()].map((item) => [item.id, item.title.de]),
+      ],
+      cardSet,
+      "card-set",
+    );
+    set.addEventListener("change", () => {
+      cardSet = set.value;
+      render();
+    });
     const type = select(
       [
         ["all", "Alle Kartentypen"],
@@ -3142,7 +3154,8 @@
       render();
     });
     const filtered = pool.cards.filter(
-      ({ slot, revision }) =>
+      ({ slot, revision, set }) =>
+        (cardSet === "all" || set.id === cardSet) &&
         (cardSide === "all" || slot.side === cardSide) &&
         (cardType === "all" || slot.cardType === cardType) &&
         (
@@ -3157,6 +3170,11 @@
           .toLocaleLowerCase("de")
           .includes(cardSearch.toLocaleLowerCase("de")),
     );
+    const grouped = new Map();
+    for (const card of filtered) {
+      if (!grouped.has(card.set.id)) grouped.set(card.set.id, []);
+      grouped.get(card.set.id).push(card);
+    }
     body.append(
       sectionHeading(
         "Im Kartenpool",
@@ -3169,54 +3187,75 @@
         "div",
         "filters",
         filterField("Suche", search),
+        sets.size > 1 ? filterField("Set", set) : null,
         filterField("Seite", side),
         filterField("Kartentyp", type),
       ),
-      filtered.length
-        ? el(
-            "div",
-            "card-grid",
-            filtered.map(({ slot, revision, record }) => {
-              const tile = button(
-                "",
-                () => showProjectCard(slot, revision),
-                "card-tile",
-              );
-              tile.dataset.side = slot.side;
-              tile.append(
-                projectCardBanner(slot),
+      ...(filtered.length
+        ? [...grouped].map(([setId, cards]) => {
+            const section = el(
+              "section",
+              "card-pool-set stack",
+              el(
+                "header",
+                "section-heading",
                 el(
                   "div",
-                  "card-tile-body",
-                  el("h3", "", revision.content.texts.de.title),
-                  el(
-                    "p",
-                    "card-tile-subtitle",
-                    designTypeNames[slot.cardType] +
-                      " · " +
-                      rarityNames[slot.rarity],
-                  ),
-                  el(
-                    "div",
-                    "badges",
-                    badge("Im Kartenpool", "green"),
-                    record.matchesPrintedDraft
-                      ? null
-                      : badge("Studioentwurf abweichend", "amber"),
-                  ),
+                  "",
+                  el("h3", "", cards[0].set.title.de),
+                  el("p", "task-subtitle", num(cards.length) + " Karten"),
                 ),
-              );
-              return tile;
-            }),
-          )
-        : empty(
-            pool.cards.length
-              ? "Keine passenden Karten"
-              : "Noch keine Karten im Kartenpool",
-            pool.cards.length
-              ? "Passe Suche oder Filter an."
-              : "Entwürfe und freigegebene Karten findest du oben.",
-          ),
+              ),
+              el(
+                "div",
+                "card-grid",
+                cards.map(({ slot, revision, record }) => {
+                  const tile = button(
+                    "",
+                    () => showProjectCard(slot, revision),
+                    "card-tile",
+                  );
+                  tile.dataset.side = slot.side;
+                  tile.append(
+                    projectCardBanner(slot),
+                    el(
+                      "div",
+                      "card-tile-body",
+                      el("h3", "", revision.content.texts.de.title),
+                      el(
+                        "p",
+                        "card-tile-subtitle",
+                        designTypeNames[slot.cardType] +
+                          " · " +
+                          rarityNames[slot.rarity],
+                      ),
+                      el(
+                        "div",
+                        "badges",
+                        badge("Im Kartenpool", "green"),
+                        record.matchesPrintedDraft
+                          ? null
+                          : badge("Studioentwurf abweichend", "amber"),
+                      ),
+                    ),
+                  );
+                  return tile;
+                }),
+              ),
+            );
+            section.dataset.setId = setId;
+            return section;
+          })
+        : [
+            empty(
+              pool.cards.length
+                ? "Keine passenden Karten"
+                : "Noch keine Karten im Kartenpool",
+              pool.cards.length
+                ? "Passe Suche oder Filter an."
+                : "Entwürfe und freigegebene Karten findest du oben.",
+            ),
+          ]),
       el(
         "p",
         "info-line",
@@ -3244,11 +3283,14 @@
 
   function teamView() {
     const stateSelect = select(
-      [["all", "Alle Aufträge"], ...Object.entries(taskNames)],
+      [["all", "Alle Arbeitsschritte"], ...Object.entries(taskNames)],
       taskFilter,
       "task-filter",
     );
-    stateSelect.setAttribute("aria-label", "Aufträge nach Status filtern");
+    stateSelect.setAttribute(
+      "aria-label",
+      "Arbeitsschritte nach Status filtern",
+    );
     stateSelect.addEventListener("change", () => {
       taskFilter = stateSelect.value;
       render();
@@ -3263,7 +3305,7 @@
         "Fachrollen im Studio",
         "Aufgaben werden innerhalb der eingestellten Parallelität ausgeführt.",
         button(
-          "Auftrag erstellen",
+          "Arbeitsschritt erstellen",
           () => showTaskDialog(),
           "button button-primary",
           !canEnqueue(),
@@ -3274,8 +3316,8 @@
         "div",
         "section-gap",
         sectionHeading(
-          "Auftragsübersicht",
-          `${num(tasks.length)} Aufträge in dieser Ansicht`,
+          "Arbeitsschritte",
+          `${num(tasks.length)} einzelne KI-Arbeitsschritte in dieser Ansicht`,
           stateSelect,
         ),
         el("section", "panel", taskTable(tasks)),
@@ -3506,7 +3548,7 @@
   function taskTable(tasks) {
     if (!tasks.length)
       return empty(
-        "Keine Aufträge in dieser Ansicht",
+        "Keine Arbeitsschritte in dieser Ansicht",
         "Neue Aufgaben, Ergebnisse und Wiederholungen erscheinen hier mit ihrem gebundenen Eingabestand.",
       );
     return el(
