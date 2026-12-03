@@ -12,6 +12,13 @@ export const cardSpec = {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
       "Play only if Runner trashed any nodes during his or her last turn. Give Runner a tag.",
+    localizations: {
+      de: {
+        title: "Datensieber",
+        rulesText:
+          "Spiele diese Karte nur, falls der Runner während seines letzten Zuges mindestens einen Node getrasht hat. Gib dem Runner einen Tag.",
+      },
+    },
   },
   rules: {
     schemaVersion: "card-rules-v1",

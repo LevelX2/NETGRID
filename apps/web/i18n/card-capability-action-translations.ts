@@ -14,6 +14,14 @@ export type CardCapabilityActionTranslationCatalog = Readonly<
 >;
 
 const DE_CARD_CAPABILITY_ACTION_TRANSLATIONS = {
+  4: "Run beenden",
+  8: "Als Agenda werten",
+  36: "ICE-Stärke verdoppeln",
+  37: "ICE-Stärke verdoppeln",
+  170: "Subroutine kopieren",
+  171: "Subroutine kopieren",
+  173: "Karte ziehen",
+  176: "Entwicklungsmarker in Run-Credits umwandeln",
   731: "Lastregler: +4 Stärke für diese Begegnung",
   742: "Ziehe 2 Karten",
   751: "Trace endgültig erfolglos beenden",

@@ -122,9 +122,7 @@ describe("card image client service", () => {
       localCardImageUrl(400, {
         language: "de",
       }),
-    ).toBe(
-      "/api/card-images/400?skin=de&v=2026-12-03-localized-de-assets-14&source=netgrid",
-    );
+    ).toBe("/api/card-images/400?skin=de&v=2026-12-03-localized-de-assets-19&source=netgrid");
     expect(localCardImageUrl(213, { language: "de" })).toBe(
       "/api/card-images/213?v=2026-05-23-local-onr-assets-3&source=netgrid",
     );
@@ -161,7 +159,7 @@ describe("card image client service", () => {
     "serves the authored German upgrade %s with its own title",
     (id, title) => {
       expect(localCardImageUrl(id, { language: "de" })).toBe(
-        `/api/card-images/${id}?skin=de&v=2026-12-03-localized-de-assets-14&source=netgrid`,
+        `/api/card-images/${id}?skin=de&v=2026-12-03-localized-de-assets-19&source=netgrid`,
       );
       expect(localizedDeCardTitle(id)).toBe(title);
       expect(hasGeneratedCardArt(id)).toBe(false);
@@ -183,7 +181,7 @@ describe("card image client service", () => {
     "serves the first German original ICE %s with its own title",
     (id, title) => {
       expect(localCardImageUrl(id, { language: "de" })).toBe(
-        `/api/card-images/${id}?skin=de&v=2026-12-03-localized-de-assets-14&source=netgrid`,
+        `/api/card-images/${id}?skin=de&v=2026-12-03-localized-de-assets-19&source=netgrid`,
       );
       expect(localizedDeCardTitle(id)).toBe(title);
       expect(localCardImageUrl(id, { language: "en" })).toBe(
@@ -191,6 +189,23 @@ describe("card image client service", () => {
       );
     },
   );
+
+  it("serves all 291 corporation faces in German, including the final expansion agendas and upgrades", () => {
+    expect(localizedDeCardSkinData.cards).toHaveLength(291);
+    expect(
+      localizedDeCardSkinData.cards.filter(
+        (card) =>
+          card.sourceSetId !== "originalset-v1" &&
+          ["agenda", "upgrade"].includes(card.type),
+      ),
+    ).toHaveLength(32);
+    for (const card of localizedDeCardSkinData.cards) {
+      expect(localCardImageUrl(card.cardId, { language: "de" })).toBe(
+        `/api/card-images/${card.cardId}?skin=de&v=2026-12-03-localized-de-assets-19&source=netgrid`,
+      );
+      expect(localizedDeCardTitle(card.cardId)).toBe(card.localizedTitle);
+    }
+  });
 
   it("exposes German display-only titles for registered skin cards", () => {
     expect(localizedDeCardTitle(400)).toBe("KI-Finanzvorstand");
@@ -204,7 +219,23 @@ describe("card image client service", () => {
     expect(ice).toHaveLength(106);
     for (const card of ice) {
       expect(localCardImageUrl(card.cardId, { language: "de" })).toBe(
-        `/api/card-images/${card.cardId}?skin=de&v=2026-12-03-localized-de-assets-14&source=netgrid`,
+        `/api/card-images/${card.cardId}?skin=de&v=2026-12-03-localized-de-assets-19&source=netgrid`,
+      );
+      expect(localizedDeCardTitle(card.cardId)).toBe(card.localizedTitle);
+    }
+  });
+
+  it("serves all 56 German Nodes across three sets with authored titles and asset identities", () => {
+    const nodes = localizedDeCardSkinData.cards.filter(
+      (card) => card.type === "asset",
+    );
+    expect(nodes).toHaveLength(56);
+    expect(nodes.slice(0, 10).map((card) => card.cardId)).toEqual([
+      520, 521, 522, 523, 524, 525, 526, 527, 528, 529,
+    ]);
+    for (const card of nodes) {
+      expect(localCardImageUrl(card.cardId, { language: "de" })).toBe(
+        `/api/card-images/${card.cardId}?skin=de&v=2026-12-03-localized-de-assets-19&source=netgrid`,
       );
       expect(localizedDeCardTitle(card.cardId)).toBe(card.localizedTitle);
     }
@@ -218,6 +249,23 @@ describe("card image client service", () => {
       withCardImageVariant("https://example.invalid/card.webp", "full"),
     ).toBe("https://example.invalid/card.webp");
     expect(withCardImageVariant(undefined, "preview")).toBeUndefined();
+  });
+
+  it("serves all 38 German Operations with their own authored titles", () => {
+    const operations = localizedDeCardSkinData.cards.filter(
+      (card) => card.type === "operation",
+    );
+    expect(operations.map((card) => card.cardId)).toEqual([
+      493, 494, 495, 496, 497, 498, 499, 500, 501, 502, 503, 504, 505, 506, 507,
+      508, 509, 510, 511, 512, 513, 514, 515, 516, 517, 518, 519, 104, 105, 106,
+      107, 108, 109, 110, 111, 20, 21, 22,
+    ]);
+    for (const card of operations) {
+      expect(localCardImageUrl(card.cardId, { language: "de" })).toBe(
+        `/api/card-images/${card.cardId}?skin=de&v=2026-12-03-localized-de-assets-19&source=netgrid`,
+      );
+      expect(localizedDeCardTitle(card.cardId)).toBe(card.localizedTitle);
+    }
   });
 
   it("binds protected image URLs to a validated collection revision", () => {

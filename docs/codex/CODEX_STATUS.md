@@ -33,7 +33,9 @@ Die Engine ist alleinige Regelautorität. UI, Server und KI reichen nur angebote
 
 Das zusätzliche Set **Wartungsfenster / Maintenance Window** ist über die normale
 CardSpec-Discovery im Katalog, Deckbau und Spiel eingebunden. Der gemeinsame
-Stand enthält 65 aktive implementierte Karten: Boreas 622 und 624–687.
+Stand enthält 67 aktive implementierte Karten: Boreas 622 und 624–689.
+Der nächste Großauftrag 688 und Briefkasten Null 689 sind über dieselbe
+normale Discovery und mit eigenen DE-/EN-Kartenbildern eingebunden.
 Lastregler 624 ist auch an die vorhandene Defense-KI angebunden: bedingte
 Installation/Rezvorbereitung, aktueller Stärkeschub mit Begegnungsend-Belastung
 und gezielte Reparatur aktiven gerezzten ICE. Native Auswahl, echte
@@ -79,7 +81,7 @@ Definitionen 621 und 623. Ein Testkarten-Flag oder separater Aufnahmeadapter
 ist nicht erforderlich. Der aktuelle
 Kartenpool-Schalter enthält Wartungsfenster neben Classic und Proteus; dieselbe
 Auswahl gilt für Katalog, Deckbau, Matchstart und Beitritt. Der
-Bildbestand enthält für alle 65 Karten eine vollständige
+Bildbestand enthält für alle 67 Karten eine vollständige
 deutsche und englische Fassung mit typgerechtem Rahmen, Illustration und
 Text. Alle Kartentypen verwenden im Regeltext schwarze Credit-Münzen mit weißen,
 zentrierten Beträgen, auch Programme und Icebreaker für Kosten und Gewinne.
@@ -93,9 +95,9 @@ lokal gespeicherte Präferenz. Den Vertrag führt der
 [persönliche Kartenbildimport](../architecture/card-images/personal-card-image-import.md#bevorzugte-bildquelle).
 Browser und Spieloberfläche
 skalieren das fertige Bild. Das
-gemeinsame Trash-Symbol ist überarbeitet. Die 131 vollständigen Kartenbilder
-verwenden die bestehenden Aktions-, Credit- und Selbsttrash-Symbole, gemusterte
-braun-goldene Operationsrahmen um ein helles Textfenster und Textumfluss um
+gemeinsame Trash-Symbol ist überarbeitet. Die 135 vollständigen Kartenbilder
+verwenden die bestehenden Aktions-, Credit- und Selbsttrash-Symbole, asymmetrische
+Kupferrahmen für Operations um ein helles Textfenster und Textumfluss um
 Punkte-, Stärke- und Trashanzeigen.
 Argus besitzt die kurze Überlastungs-/Wartungsfassung zusätzlich auf
 Französisch. Die drei Fassungen nennen die Korp-Wahl und die Abschaltung der
@@ -137,8 +139,8 @@ Der
 führt Quellen und fokussierte Prüfungen. Die Standarddecks „Mobile Werkstatt“
 und „Nachtschicht im Netz“ (Runner) sowie „Relaisbetrieb“ und
 „Wiederaufbauzentrale“ (Corp) enthalten je 45 Karten, davon 39 bis 42 aus
-Wartungsfenster. Beide Runnerdecks decken zusammen alle 33 Runnerkarten,
-beide Corpdecks alle 32 Corpkarten des Sets ab. Beide Corpdecks haben
+Wartungsfenster. Beide Runnerdecks decken zusammen die ursprünglichen 33 Runnerkarten,
+beide Corpdecks die ursprünglichen 32 Corpkarten des Sets ab. Beide Corpdecks haben
 20 Agendapunkte. Deutsche
 und englische Anleitungen sind angebunden. Für den Spielstart genügen
 Originalset und Wartungsfenster. Die Weiterentwicklung des Sets und
@@ -289,11 +291,39 @@ Zugbeginn und Replay geprüft; führend ist
 
 Originalset, Classic und Proteus sind technisch spielbar. Kartenspezifische Autorenwahrheit wird über die zentrale CardSpec-Architektur konsolidiert.
 
-Eigene deutsche Kartenbilder umfassen 33 Originalset-Agenden, 26
-Originalset-Upgrades und alle 106 ICE: Originalset 60, Proteus 35 und Classic 11. Alle 165 Karten binden vollständige deutsche CardSpec-Texte und eigene
+Eigene deutsche Kartenbilder umfassen alle 47 Agenden, 44 Upgrades und
+106 ICE aus Originalset, Proteus und Classic. Die Agenden verteilen sich auf
+33 / 10 / 4 Karten, die Upgrades auf 26 / 13 / 5 Karten und die ICE auf
+Originalset 60, Proteus 35 und Classic
+11. Alle 56 Nodes liegen im gemeinsamen grünen Platinenrahmen vor:
+Originalset 41, Proteus 11 und Classic 4. Alle 38 Operations sind vollständig:
+Originalset 27, Proteus 8 und Classic 3. Sie verwenden den freigegebenen
+asymmetrischen Kupferrahmen mit größerer linker Metallzunge, offener
+Unterkante und durchgehender beiger Textfläche. Die ersten zehn Bilder sind
+durch den freigegebenen vielfältigeren Motivsatz ersetzt. Alle 291 Karten binden
+vollständige deutsche CardSpec-Texte und eigene
 Illustrationen. Die ICE verwenden die gemeinsamen Sentry-, Wall- und
 Code-Gate-Profile; variable gedruckte Stärke bleibt als X erhalten.
 Den aktuellen Umfang führt die [ICE-Bildübersicht](../ui-designsets/originalset-ice/README.md).
+Die [Node-Bildübersicht](../ui-designsets/originalset-nodes/README.md) führt
+den vollständigen Bestand und dessen lokale Prüfungsgalerie.
+Die [Operations-Bildübersicht](../ui-designsets/originalset-operations/README.md)
+führt den vollständigen Bestand mit Originalkosten einschließlich X,
+vollständigen deutschen Texten und vergrößerbarer lokaler Galerie.
+Der gemeinsame Rahmen ist auch auf die sieben Wartungsfenster-Operations
+in Deutsch und Englisch übernommen; Systempflege erhält für beide
+vollständigen Modi gemessenen zusätzlichen Textraum.
+
+Der Corporation-Bestand ist für diese drei Sets vollständig: Originalset
+187, Proteus 77 und Classic 27 Karten. Die 32 ergänzten Erweiterungsagenden
+und -upgrades verwenden die gemeinsamen blauen und silbernen Rahmen,
+vollständige deutsche CardSpec-Texte und eigene Illustrationen. Individuelle
+Silhouetten, Farbakzente und Blickfänge sichern den Wiedererkennungswert;
+Köpfe und entscheidende Gegenstände bleiben innerhalb des sichtbaren
+Bildausschnitts. Ihre Aktionstexte sind an die vorhandenen Capability-IDs
+gebunden. Die [Corporation-Bildübersicht](../ui-designsets/corporation-de/README.md)
+führt Bestand, Renderweg und lokale Galerien der 32 Ergänzungen sowie aller
+291 Karten.
 
 Bezahlbare Assets und Upgrades können in der Corp-Hauptphase auch nach der
 letzten Aktion gerezzt werden, bis die Corp den Zug tatsächlich beendet.

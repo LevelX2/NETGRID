@@ -11,11 +11,13 @@ zusätzliche Veröffentlichungsabnahmen gehören nicht zum Laufzeitverhalten.
 Die einmaligen Autorenquellen liegen unter
 `packages/cards/src/specs/maintenance-window/`, der Setvertrag unter
 `packages/cards/src/sets/maintenance-window.set-spec.ts`. Der gemeinsame
-Integrationsstand enthält 65 Karten: Boreas 622 und 624–687, einschließlich
+Integrationsstand enthält 67 Karten: Boreas 622 und 624–689, einschließlich
 Modulwechsel 653, Waran 654, Schichtwall 655, Anlaufreserve 656 und
 Reservestation 657. Lattice 629 und
 Wir nennen das Effizienz 638 ersetzen die früheren doppelten Definitionen 621 und 623.
 Alle implementierten Karten verwenden dieselbe normale Discovery.
+Der nächste Großauftrag 688 und Briefkasten Null 689 ergänzen den ursprünglichen
+65-Karten-Bestand mit regulären CardSpecs und eigenen DE-/EN-Kartenbildern.
 
 ### Aktentresor: bis zu zwei HQ-Karten
 
@@ -473,8 +475,8 @@ Sechs normale Standarddecks in Version 0.1.0 erschließen das vollständige Set:
 | Geplanter Verschleiß | Corp | 39 von 45 | 18 | Einkommen durch gezielte Überlastung, Wartung und geschützte Agendawertung |
 
 Bereits „Mobile Werkstatt“ und „Nachtschicht im Netz“ enthalten zusammen alle
-33 aktuellen Runnerkarten des Sets, „Relaisbetrieb“ und „Wiederaufbauzentrale“
-alle 32 Corpkarten. Alle drei Corpdecks haben 20 Agendapunkte. Originalset-Karten
+33 ursprünglichen Runnerkarten des Sets, „Relaisbetrieb“ und „Wiederaufbauzentrale“
+alle 32 ursprünglichen Corpkarten. Alle drei Corpdecks haben 20 Agendapunkte. Originalset-Karten
 ergänzen das frühe Einkommen und beim Werkstattdeck den Kartenzug. Classic
 und Proteus sind nicht erforderlich; beim Spielstart muss Wartungsfenster
 im Kartenpool aktiviert sein.

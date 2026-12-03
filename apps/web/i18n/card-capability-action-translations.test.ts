@@ -22,6 +22,52 @@ const MINIMUM_MULTI_CAPABILITY_CARD_COUNT = 23;
 const MINIMUM_MULTI_CAPABILITY_LABEL_COUNT = 50;
 
 describe("card capability action translations", () => {
+  it("uses the German capability texts of the completed expansion cards in menus and action lists", () => {
+    let checked = 0;
+    for (const card of listPublicCardViews().filter((card) =>
+      [5, 8, 28, 121, 122, 125, 129].includes(card.cardDefinitionId),
+    )) {
+      for (const entry of card.capabilityText ?? []) {
+        const id = canonicalCapabilityId(
+          card.cardDefinitionId,
+          entry.capabilityKey,
+        );
+        const localized = card.localizations?.de.capabilityText?.find(
+          (text) => text.capabilityKey === entry.capabilityKey,
+        );
+        expect(localized).toBeDefined();
+        const action: LegalAction = {
+          actionId: `localized:${id}`,
+          side: "corp",
+          type: "activated_card_ability",
+          label: entry.actionLabel,
+          source: `card:${card.cardDefinitionId}`,
+          timingPoint: "corp_action.main",
+          costs: [],
+          targetRequirements: [],
+          visibility: "public",
+          expiresAtStateVersion: 1,
+          abilityRef: {
+            sourceCardInstanceId: `card:${card.cardDefinitionId}`,
+            sourceAbilityId: id,
+          },
+          payload: { cardImplementationAbilityId: id },
+        };
+        const original = structuredClone(action);
+        expect(actionButtonLabel(action, undefined, "de")).toBe(
+          localized!.actionLabel,
+        );
+        expect(contextualCardActionLabel(action, undefined, "de")).toBe(
+          localized!.actionLabel,
+        );
+        expect(localized!.actionLabel).not.toContain(card.title);
+        expect(action).toEqual(original);
+        checked++;
+      }
+    }
+    expect(checked).toBe(8);
+  });
+
   it.each([
     [
       14,
@@ -91,7 +137,7 @@ describe("card capability action translations", () => {
     };
     const original = structuredClone(action);
     expect(actionButtonLabel(action, undefined, "de")).toBe(
-      "Data Fort Remapping: Run beenden",
+      "Run beenden",
     );
     expect(actionButtonLabel(action, undefined, "en")).toBe(
       "Data Fort Remapping: End the run",

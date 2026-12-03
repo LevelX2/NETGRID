@@ -223,7 +223,9 @@ describe("card choice context above the cards", () => {
         markup.indexOf("<header"),
         markup.indexOf("</header>"),
       );
-      expect(header).toContain("Strategic Planning Group");
+      expect(header).toContain(
+        locale === "de" ? "Strategieplanungsgruppe" : "Strategic Planning Group",
+      );
       expect(header).toContain(destination);
       expect(header).toContain(remaining);
       expect(markup).toContain('aria-describedby="card-choice-context"');

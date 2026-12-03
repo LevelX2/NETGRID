@@ -20,6 +20,21 @@ export const cardSpec = {
         actionLabel: "Rockerboy Promotion: bis zu 3 gehostete Credits nehmen",
       },
     ],
+    localizations: {
+      de: {
+        title: "Rockerboy-Promotion",
+        rulesText:
+          "Lege [15] von der Bank auf Rockerboy Promotion, wenn du Rockerboy Promotion rezzt. Trashe Rockerboy Promotion, wenn alle Credits entfernt wurden.\n\nA: Nimm [3] von Rockerboy Promotion.",
+        capabilityText: [
+          {
+            capabilityKey: capabilityKey(
+              "abilities_activated_corp_main_take_hosted_credits",
+            ),
+            actionLabel: "Bis zu 3 Credits nehmen",
+          },
+        ],
+      },
+    },
   },
   rules: {
     schemaVersion: "card-rules-v1",

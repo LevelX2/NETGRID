@@ -12,6 +12,13 @@ export const cardSpec = {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
       'Code gates cost [1] less to rez while Encoder, Inc. is rezzed. All code gates have an additional "End the run" subroutine after all other subroutines.',
+    localizations: {
+      de: {
+        title: "Encoder AG",
+        rulesText:
+          "Code Gates kosten [1] weniger zum Rezzen, solange Encoder, Inc. gerezzt ist. Alle Code Gates haben nach allen anderen Subroutinen eine zusätzliche Subroutine „Beende den Run“.",
+      },
+    },
   },
   rules: {
     schemaVersion: "card-rules-v1",

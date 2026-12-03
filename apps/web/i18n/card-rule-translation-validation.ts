@@ -2,6 +2,7 @@ import { type CardDefinitionId } from "@netgrid/shared";
 export type CardRuleTranslationSource = Readonly<{
   definitionId: CardDefinitionId;
   title: string;
+  localizedTitle?: string;
   englishRulesText: string;
 }>;
 
@@ -55,9 +56,11 @@ export function cardRuleTranslationIssues(
     issues,
   );
 
+  const localizedTitle = source.localizedTitle?.trim();
   if (
     source.englishRulesText.includes(source.title) &&
-    !translation.includes(source.title)
+    !translation.includes(source.title) &&
+    !(localizedTitle && translation.includes(localizedTitle))
   ) {
     issues.push({
       code: "card_title_changed",

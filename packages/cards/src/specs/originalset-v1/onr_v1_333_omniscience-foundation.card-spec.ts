@@ -12,6 +12,13 @@ export const cardSpec = {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
       "Give Runner a tag at the end of each turn during which Runner received a tag.",
+    localizations: {
+      de: {
+        title: "Allwissenheitsstiftung",
+        rulesText:
+          "Gib dem Runner am Ende jedes Zuges, in dem er einen Tag erhalten hat, einen Tag.",
+      },
+    },
   },
   rules: {
     schemaVersion: "card-rules-v1",

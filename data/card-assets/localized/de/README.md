@@ -2,9 +2,16 @@
 
 Stand: 03.12.2026
 
-Der Bestand umfasst alle 33 Originalset-Agenden, alle 26 Originalset-Upgrades
-und alle 106 ICE aus Originalset (60), Proteus (35) und Classic (11):
-165 eigene Illustrationen und 165 vollständige deutsche Kartenbilder.
+Der Bestand umfasst alle 33 Originalset-Agenden, alle 26 Originalset-Upgrades,
+alle 106 ICE aus Originalset (60), Proteus (35) und Classic (11),
+alle 56 Nodes aus Originalset (41), Proteus (11) und Classic (4) sowie die
+38 Operations aus Originalset (27), Proteus (8) und Classic (3). Hinzu kommen
+die 14 Erweiterungsagenden und 18 Erweiterungsupgrades aus Proteus und
+Classic. Damit liegen alle 291 Corporation-Karten mit eigenen Illustrationen
+und vollständigen deutschen Kartenbildern vor: Originalset 187, Proteus 77,
+Classic 27. Der Gesamtbestand enthält 47 Agenden und 44 Upgrades.
+Die [Corporation-Bildübersicht](../../../../docs/ui-designsets/corporation-de/README.md)
+führt die 32 ergänzten Karten sowie die vergrößerbaren Galerien.
 Die Kartenbilder sind reine Anzeigequellen; CardSpecs und Rules Engine führen
 Regelidentität und Mechanik. Die Printing-ID bindet die Bilddatei.
 
@@ -322,19 +329,165 @@ erhalten.
 führen die Bildherkunft und die Kompositionsregeln. Hauptmotive erhalten
 schon in der Illustration Abstand zu Titelüberlagerung und Bildrändern.
 
+## Nodes
+
+Alle 56 Nodes sind vollständig auf Deutsch gesetzt. Die
+[Gesamtgalerie](rendered/review/nodes-complete/index.html) bietet Setfilter,
+Namenssuche und vergrößerte Einzelkarten.
+
+### Originalset · 41 Nodes
+
+| Nr. | Definition | Originaltitel | Deutscher Titel | Rez / Trash |
+| --- | --- | --- | --- | --- |
+| 308 | 520 | ACME Savings and Loan | [ACME Spar- und Kreditbank](rendered/full/onr_v1_308_acme-savings-and-loan.png) | 0 / 0 |
+| 309 | 521 | BBS Whispering Campaign | [BBS-Flüsterkampagne](rendered/full/onr_v1_309_bbs-whispering-campaign.png) | 0 / 4 |
+| 310 | 522 | Blood Cat | [Blutkatze](rendered/full/onr_v1_310_blood-cat.png) | 6 / 0 |
+| 311 | 523 | Braindance Campaign | [Braindance-Kampagne](rendered/full/onr_v1_311_braindance-campaign.png) | 6 / 7 |
+| 312 | 524 | Chicago Branch | [Niederlassung Chicago](rendered/full/onr_v1_312_chicago-branch.png) | 2 / 1 |
+| 313 | 525 | City Surveillance | [Stadtüberwachung](rendered/full/onr_v1_313_city-surveillance.png) | 1 / 2 |
+| 314 | 526 | Corporate Negotiating Center | [Konzernverhandlungszentrum](rendered/full/onr_v1_314_corporate-negotiating-center.png) | 0 / 3 |
+| 315 | 527 | Corprunner's Shattered Remains | [Corprunner-Überreste](rendered/full/onr_v1_315_corprunners-shattered-remains.png) | 2 / 0 |
+| 316 | 528 | Cowboy Sysop | [Cowboy-Sysop](rendered/full/onr_v1_316_cowboy-sysop.png) | 0 / 3 |
+| 317 | 529 | Data Masons | [Datenmaurer](rendered/full/onr_v1_317_data-masons.png) | 1 / 1 |
+| 318 | 530 | Department of Truth Enhancement | [Wahrheitsoptimierung](rendered/full/onr_v1_318_department-of-truth-enhancement.png) | 2 / 1 |
+| 319 | 531 | Disinfectant, Inc. | [Desinfektion AG](rendered/full/onr_v1_319_disinfectant-inc.png) | 0 / 4 |
+| 320 | 532 | Encoder, Inc. | [Encoder AG](rendered/full/onr_v1_320_encoder-inc.png) | 0 / 1 |
+| 321 | 533 | ESA Contract | [ESA-Vertrag](rendered/full/onr_v1_321_esa-contract.png) | 0 / 3 |
+| 322 | 534 | Euromarket Consortium | [Euromarkt-Konsortium](rendered/full/onr_v1_322_euromarket-consortium.png) | 2 / 4 |
+| 323 | 535 | Experimental AI | [Experimentelle KI](rendered/full/onr_v1_323_experimental-ai.png) | 2 / 0 |
+| 324 | 536 | Fortress Architects | [Festungsarchitekten](rendered/full/onr_v1_324_fortress-architects.png) | 0 / 3 |
+| 325 | 537 | Hacker Tracker Central | [Hacker-Ortungszentrale](rendered/full/onr_v1_325_hacker-tracker-central.png) | 0 / 2 |
+| 326 | 538 | Holovid Campaign | [Holovid-Kampagne](rendered/full/onr_v1_326_holovid-campaign.png) | 4 / 7 |
+| 327 | 539 | I Got a Rock | [Ich hab einen Stein](rendered/full/onr_v1_327_i-got-a-rock.png) | 3 / 2 |
+| 328 | 540 | Information Laundering | [Informationswäsche](rendered/full/onr_v1_328_information-laundering.png) | 0 / 1 |
+| 329 | 541 | Investment Firm | [Investmentgesellschaft](rendered/full/onr_v1_329_investment-firm.png) | 1 / 2 |
+| 330 | 542 | Krumz | [Krumz](rendered/full/onr_v1_330_krumz.png) | 0 / 2 |
+| 331 | 543 | Nevinyrral | [Nevinyrral](rendered/full/onr_v1_331_nevinyrral.png) | 3 / 5 |
+| 332 | 544 | Newsgroup Taunting | [Newsgroup-Provokation](rendered/full/onr_v1_332_newsgroup-taunting.png) | 1 / 0 |
+| 333 | 545 | Omniscience Foundation | [Allwissenheitsstiftung](rendered/full/onr_v1_333_omniscience-foundation.png) | 0 / 1 |
+| 334 | 546 | Pacifica Regional AI | [Pacifica-Regional-KI](rendered/full/onr_v1_334_pacifica-regional-ai.png) | 0 / 0 |
+| 335 | 547 | Remote Facility | [Außenanlage](rendered/full/onr_v1_335_remote-facility.png) | 5 / 1 |
+| 336 | 548 | Rescheduler | [Terminplaner](rendered/full/onr_v1_336_rescheduler.png) | 0 / 3 |
+| 337 | 549 | Rockerboy Promotion | [Rockerboy-Promotion](rendered/full/onr_v1_337_rockerboy-promotion.png) | 4 / 3 |
+| 338 | 550 | Rustbelt HQ Branch | [Rustbelt-HQ-Niederlassung](rendered/full/onr_v1_338_rustbelt-hq-branch.png) | 0 / 2 |
+| 339 | 551 | Schlaghund | [Schlaghund](rendered/full/onr_v1_339_schlaghund.png) | 2 / 4 |
+| 340 | 552 | Setup! | [Abgekartetes Spiel!](rendered/full/onr_v1_340_setup.png) | 0 / 0 |
+| 341 | 553 | Skälderviken SA Beta Test Site | [Skälderviken SA – Betatest](rendered/full/onr_v1_341_skalderviken-sa-beta-test-site.png) | 0 / 2 |
+| 342 | 554 | Solo Squad | [Solo-Trupp](rendered/full/onr_v1_342_solo-squad.png) | 0 / 3 |
+| 343 | 555 | South African Mining Corp | [Südafrika-Bergbaukonzern](rendered/full/onr_v1_343_south-african-mining-corp.png) | 0 / 1 |
+| 344 | 556 | Spinn® Public Relations | [Spinn®-PR-Agentur](rendered/full/onr_v1_344_spinn-public-relations.png) | 1 / 4 |
+| 345 | 557 | TRAP! | [FALLE!](rendered/full/onr_v1_345_trap.png) | 0 / 0 |
+| 346 | 558 | Vacant Soulkiller | [Leerer Seelenkiller](rendered/full/onr_v1_346_vacant-soulkiller.png) | 2 / 0 |
+| 347 | 559 | Vapor Ops | [Scheinoperationen](rendered/full/onr_v1_347_vapor-ops.png) | 0 / 1 |
+| 348 | 560 | Virus Test Site | [Virustestgelände](rendered/full/onr_v1_348_virus-test-site.png) | 0 / 0 |
+
+### Proteus · 11 Nodes
+
+| Nr. | Definition | Originaltitel | Deutscher Titel | Rez / Trash |
+| --- | --- | --- | --- | --- |
+| P054 | 112 | Bel-Digmo Antibody | [Bel-Digmo-Antikörper](rendered/full/onr_proteus_054_bel-digmo-antibody.png) | 0 / 0 |
+| P055 | 113 | Cybertech Think Tank | [Cybertech-Denkfabrik](rendered/full/onr_proteus_055_cybertech-think-tank.png) | 1 / 3 |
+| P056 | 114 | Department of Misinformation | [Desinformationsabteilung](rendered/full/onr_proteus_056_department-of-misinformation.png) | 0 / 4 |
+| P057 | 115 | Doppelganger Antibody | [Doppelgänger-Antikörper](rendered/full/onr_proteus_057_doppelganger-antibody.png) | 0 / 0 |
+| P058 | 116 | Executive Boot Camp | [Führungskräfte-Drill](rendered/full/onr_proteus_058_executive-boot-camp.png) | 0 / 2 |
+| P059 | 117 | Government Contract | [Staatsauftrag](rendered/full/onr_proteus_059_government-contract.png) | 2 / 2 |
+| P061 | 119 | LDL Traffic Analyzers | [LDL-Verkehrsanalyse](rendered/full/onr_proteus_061_ldl-traffic-analyzers.png) | 0 / 4 |
+| P068 | 126 | Pattel Antibody | [Pattel-Antikörper](rendered/full/onr_proteus_068_pattel-antibody.png) | 0 / 0 |
+| P074 | 132 | Siren | [Sirene](rendered/full/onr_proteus_074_siren.png) | 3 / 0 |
+| P075 | 133 | Stereogram Antibody | [Stereogramm-Antikörper](rendered/full/onr_proteus_075_stereogram-antibody.png) | 0 / 0 |
+| P076 | 134 | Syd Meyer Superstores | [Syd-Meyer-Megamärkte](rendered/full/onr_proteus_076_syd-meyer-superstores.png) | 0 / 2 |
+
+### Classic · 4 Nodes
+
+| Nr. | Definition | Originaltitel | Deutscher Titel | Rez / Trash |
+| --- | --- | --- | --- | --- |
+| C019 | 23 | Indiscriminate Response Team | [Rücksichtsloses Einsatzteam](rendered/full/onr_classic_019_indiscriminate-response-team.png) | 0 / 2 |
+| C021 | 25 | Satellite Monitors | [Satellitenüberwachung](rendered/full/onr_classic_021_satellite-monitors.png) | 3 / 1 |
+| C025 | 29 | Strategic Planning Group | [Strategieplanungsgruppe](rendered/full/onr_classic_025_strategic-planning-group.png) | 2 / 4 |
+| C053 | 57 | Protected Resources | [Geschützte Reserven](rendered/full/onr_classic_053_protected-resources.png) | 0 / 8 |
+
+Die vollständigen deutschen Regeln stehen wortgleich in CardSpecs und
+Tooltipkatalogen. Die Karten verwenden den gemeinsamen grünen
+Platinenmodul-Rahmen mit mindestens 28 Pixeln Regelschrift, schwarzen
+Credits, Aktionssymbolen und den ursprünglichen Rez- und Trashkosten.
+Der kanonische Kartentyp bleibt `asset`; der Bildsatz verwendet das
+Node-Profil. Der redundante strukturierte Untertyp `node` wird in der
+Typzeile nicht wiederholt. Einzigartigkeitshinweise bleiben vollständig
+als eigene Hinweise erhalten.
+
+[Bildmotive und Satzprüfung](../../../../docs/ui-designsets/originalset-nodes/README.md)
+führen den vollständigen Bestand und seine Bildherkunft.
+
+## Operations, vollständiger Bestand
+
+Originalset 27 · Proteus 8 · Classic 3.
+
+| Nr. | Definition | Originaltitel | Deutscher Titel | Kosten |
+| --- | --- | --- | --- | --- |
+| 281 | 493 | Accounts Receivable | [Forderungseinzug](rendered/full/onr_v1_281_accounts-receivable.png) | 5 |
+| 282 | 494 | Annual Reviews | [Jahresgespräche](rendered/full/onr_v1_282_annual-reviews.png) | 0 |
+| 283 | 495 | Audit of Call Records | [Verbindungsdatenprüfung](rendered/full/onr_v1_283_audit-of-call-records.png) | 0 |
+| 284 | 496 | Chance Observation | [Zufallsbeobachtung](rendered/full/onr_v1_284_chance-observation.png) | 2 |
+| 285 | 497 | Closed Accounts | [Kontosperrung](rendered/full/onr_v1_285_closed-accounts.png) | 1 |
+| 286 | 498 | Corporate Detective Agency | [Konzern-Detektei](rendered/full/onr_v1_286_corporate-detective-agency.png) | 1 |
+| 287 | 499 | Datapool® by Zetatech | [Datenpool® von Zetatech](rendered/full/onr_v1_287_datapool-by-zetatech.png) | 1 |
+| 288 | 500 | Day Shift | [Tagschicht](rendered/full/onr_v1_288_day-shift.png) | 0 |
+| 289 | 501 | Edgerunner, Inc., Temps | [Edgerunner-Zeitarbeiter](rendered/full/onr_v1_289_edgerunner-inc-temps.png) | 1 |
+| 290 | 502 | Efficiency Experts | [Effizienzexperten](rendered/full/onr_v1_290_efficiency-experts.png) | 0 |
+| 291 | 503 | Falsified-Transactions Expert | [Transaktionsfälscher](rendered/full/onr_v1_291_falsified-transactions-expert.png) | 1 |
+| 292 | 504 | Management Shake-Up | [Führungswechsel](rendered/full/onr_v1_292_management-shake-up.png) | 10 |
+| 293 | 505 | Netwatch Credit Voucher | [Netwatch-Creditgutschein](rendered/full/onr_v1_293_netwatch-credit-voucher.png) | 0 |
+| 294 | 506 | New Blood | [Frisches Blut](rendered/full/onr_v1_294_new-blood.png) | 0 |
+| 295 | 507 | Night Shift | [Nachtschicht](rendered/full/onr_v1_295_night-shift.png) | 0 |
+| 296 | 508 | Off-Site Backups | [Externe Sicherungen](rendered/full/onr_v1_296_off-site-backups.png) | 0 |
+| 297 | 509 | Overtime Incentives | [Überstundenprämien](rendered/full/onr_v1_297_overtime-incentives.png) | 4 |
+| 298 | 510 | Planning Consultants | [Planungsberater](rendered/full/onr_v1_298_planning-consultants.png) | 0 |
+| 299 | 511 | Power Grid Overload | [Stromnetzüberlastung](rendered/full/onr_v1_299_power-grid-overload.png) | X |
+| 300 | 512 | Project Consultants | [Projektberater](rendered/full/onr_v1_300_project-consultants.png) | 12 |
+| 301 | 513 | Punitive Counterstrike | [Vergeltungsschlag](rendered/full/onr_v1_301_punitive-counterstrike.png) | 0 |
+| 302 | 514 | Scorched Earth | [Verbrannte Erde](rendered/full/onr_v1_302_scorched-earth.png) | 3 |
+| 303 | 515 | Silver Lining Recovery Protocol | [Silberstreif-Protokoll](rendered/full/onr_v1_303_silver-lining-recovery-protocol.png) | 0 |
+| 304 | 516 | Systematic Layoffs | [Systematischer Stellenabbau](rendered/full/onr_v1_304_systematic-layoffs.png) | 5 |
+| 305 | 517 | Team Restructuring | [Teamumstrukturierung](rendered/full/onr_v1_305_team-restructuring.png) | 1 |
+| 306 | 518 | Trojan Horse | [Trojanisches Pferd](rendered/full/onr_v1_306_trojan-horse.png) | 2 |
+| 307 | 519 | Urban Renewal | [Stadterneuerung](rendered/full/onr_v1_307_urban-renewal.png) | 6 |
+| P046 | 104 | Corporate Guard(R) Temps | [Corporate Guard®-Zeitarbeiter](rendered/full/onr_proteus_046_corporate-guard-r-temps.png) | 0 |
+| P047 | 105 | Credit Consolidation | [Kreditkonsolidierung](rendered/full/onr_proteus_047_credit-consolidation.png) | 10 |
+| P048 | 106 | Data Sifters | [Datensieber](rendered/full/onr_proteus_048_data-sifters.png) | 4 |
+| P049 | 107 | Emergency Rig | [Notverschaltung](rendered/full/onr_proteus_049_emergency-rig.png) | X |
+| P050 | 108 | Manhunt | [Menschenjagd](rendered/full/onr_proteus_050_manhunt.png) | 4 |
+| P051 | 109 | Rent-to-Own Contract | [Mietkaufvertrag](rendered/full/onr_proteus_051_rent-to-own-contract.png) | 0 |
+| P052 | 110 | Schlaghund Pointers | [Schlaghund-Peiler](rendered/full/onr_proteus_052_schlaghund-pointers.png) | 6 |
+| P053 | 111 | Underworld Mole | [Unterweltspitzel](rendered/full/onr_proteus_053_underworld-mole.png) | 6 |
+| C016 | 20 | Badtimes | [Schlechte Zeiten](rendered/full/onr_classic_016_badtimes.png) | 4 |
+| C017 | 21 | Corporate Shuffle | [Konzernrochade](rendered/full/onr_classic_017_corporate-shuffle.png) | 0 |
+| C018 | 22 | Reclamation Project | [Rückgewinnungsprojekt](rendered/full/onr_classic_018_reclamation-project.png) | 0 |
+
+[Alle 38 Operations ansehen](rendered/review/operations-complete/index.html).
+Die vollständigen deutschen Texte stehen wortgleich in CardSpecs und
+Tooltipkatalog. Der freigegebene asymmetrische Kupferrahmen setzt sie mit
+30 bis 36 Pixeln. Das Kopfkostenfeld zeigt die ursprünglichen Spielkosten
+einschließlich 0 und X. Creditbeträge verwenden die gemeinsamen schwarzen
+Münzen mit weißen Zahlen. Die ersten zehn Bilder sind durch die freigegebenen
+abwechslungsreichen Motive ersetzt.
+
+[Bildmotive und Satzprüfung](../../../../docs/ui-designsets/originalset-operations/README.md)
+führen den vollständigen Bestand und seine Bildherkunft.
+
 ## Quellen und Renderprozess
 
 - `cards.de.json`: Bindung von Definition, Printing, Titel, Text, Werten,
   Bildquelle, Rahmenfamilie und vollständigem Kartenbild. `type` und
-  `localizedTypeLabel` führen den Kartentyp; die vier Wertefelder stammen
-  direkt aus `numeric` der jeweiligen Katalogkarte.
-- `art/`: 165 eigene Illustrationen ohne Rahmen und Beschriftung; die 33
+  `localizedTypeLabel` führen den Kartentyp. Gedruckte Werte stammen aus
+  dem CardSpec-Katalog; Operationskosten binden das feste `playCost`-Modell
+  und müssen mit `numeric.cost` übereinstimmen.
+- `art/`: 259 eigene Illustrationen ohne Rahmen und Beschriftung; die 33
   Agenda-Illustrationen bleiben unverändert.
 - `rendered/full/`: einzige versionierte Laufzeitbilder.
 - `scripts/lib/card-face-layout.mjs`: gemeinsame Messung und vollständiger
   Textumbruch für Studio und Corp-Kartenbilder.
-- `scripts/lib/corp-card-renderer.mjs`: gemeinsamer Satz der Agenda-, Upgrade-
-  und ICE-Typrahmen. Das ICE-Profil stammt aus den strukturierten Untertypen.
+- `scripts/lib/corp-card-renderer.mjs`: gemeinsamer Satz der Agenda-, Upgrade-,
+  ICE-, Node- und Operationsrahmen. Das ICE-Profil stammt aus den strukturierten Untertypen.
 
 Gezielt eine gebundene Karte aus ihrer aktuellen Quelle aktualisieren:
 
@@ -348,6 +501,8 @@ Alle ICE oder gezielt ein Set neu setzen:
 ```powershell
 node scripts/render-localized-card-assets.mjs --type ice
 node scripts/render-localized-card-assets.mjs --type ice --set proteus
+node scripts/render-localized-card-assets.mjs --type asset
+node scripts/render-localized-card-assets.mjs --type operation
 ```
 
 Ohne `--card` wird der gesamte gebundene Kartenbestand aktualisiert beziehungsweise
@@ -366,11 +521,11 @@ node --import tsx scripts/render-maintenance-window-agendas.mjs
 ```
 
 Die normale Studio-Vollkartenproduktion nutzt denselben Rahmen und dieselbe
-Layoutmessung. Alle 165 lokalisierten Karten und die Wartungsfenster-Kartenbilder
+Layoutmessung. Alle 259 lokalisierten Karten und die Wartungsfenster-Kartenbilder
 haben 756 × 1056 px. Das Kartenformat bleibt 63 × 88 mm.
 SVG-Zwischenstände, Kontaktbögen und Vorschauen sind lokale Review-Derivate.
 
-`node scripts/check-card-asset-retention.mjs` prüft alle 165 Bildbindungen, Typrahmen und den Umfang je Kartentyp und Set.
+`node scripts/check-card-asset-retention.mjs` prüft alle 259 Bildbindungen, Typrahmen und den Umfang je Kartentyp und Set.
 `node --import tsx --test scripts/lib/agenda-card-renderer.test.mjs` prüft die
 33 kanonischen Fassungen, Werte, Namenskollisionen, vollständigen Textsatz
 und das sichtbare Blau der gerenderten Karten.
@@ -384,6 +539,18 @@ prüft alle 106 ICE mit vollständigen Texten, Originalwerten, Illustrationshash
 getrennten und zitierten Subroutinen, variabler Stärke und sichtbaren
 Kosten-/Stärkefeldern. Die allgemeinen
 ICE-Symbol- und Profilregressionen liegen in `scripts/lib/ice-card-renderer.test.mjs`.
+
+`node --import tsx --test scripts/lib/localized-node-card-renderer.test.mjs`
+prüft alle 56 Nodes, kanonische deutsche Texte in allen drei Sets,
+ursprüngliche Kosten, Bildhashes, mehrfache Aktionskosten, Selbsttrash und
+vollständigen Satz einschließlich Einzigartigkeitshinweisen im Platinenrahmen.
+
+`node --import tsx --test scripts/lib/localized-operation-card-renderer.test.mjs`
+prüft alle 38 Operations, kanonische deutsche Texte in allen drei Sets,
+ursprüngliche Spielkosten einschließlich X, Bildhashes, vollständigen Satz,
+eindeutige SVG-IDs und das sichtbare Kostenfeld. Die gemeinsame Erweiterung
+des Textraums wird zusätzlich an beiden vollständigen Systempflege-Modi
+geprüft; unbekannte gedruckte Kosten scheitern sichtbar.
 
 Es werden keine offiziellen Illustrationen, Logos, Kartenrückseiten oder
 Originalrahmen in diese eigenen Kartenbilder übernommen.

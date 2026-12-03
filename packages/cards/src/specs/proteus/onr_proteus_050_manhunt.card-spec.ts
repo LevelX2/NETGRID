@@ -12,6 +12,13 @@ export const cardSpec = {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
       "Play only if Runner attempted a run during his or her last turn. Trace 6-If trace is successful, give Runner one tag for each point by which your trace exceeded his or her link.",
+    localizations: {
+      de: {
+        title: "Menschenjagd",
+        rulesText:
+          "Spiele diese Karte nur, falls der Runner während seines letzten Zuges einen Run versucht hat.\n\nTrace 6 – Gib dem Runner bei erfolgreichem Trace für jeden Punkt, um den dein Trace seinen Link übersteigt, einen Tag.",
+      },
+    },
   },
   rules: {
     schemaVersion: "card-rules-v1",

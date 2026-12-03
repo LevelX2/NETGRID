@@ -17,6 +17,19 @@ export const cardSpec = {
       label: "Aktion/Zug",
       ariaLabelName: "Project Venice zusätzliche Aktion pro Corp-Zug",
     },
+    localizations: {
+      de: {
+        title: "Projekt Venedig",
+        rulesText:
+          "Für je drei Entwicklungsmarker, die beim Werten von Projekt Venedig über seiner Entwicklungsanforderung liegen, erhältst du in jedem deiner Züge eine Aktion.",
+
+        markCounterDisplay: {
+          id: "project_venice_actions_per_turn",
+          label: "Aktion/Zug",
+          ariaLabelName: "Projekt Venedig zusätzliche Aktion pro Korp-Zug",
+        },
+      },
+    },
   },
   rules: {
     schemaVersion: "card-rules-v1",

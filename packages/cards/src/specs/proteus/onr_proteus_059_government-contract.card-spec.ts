@@ -21,6 +21,22 @@ export const cardSpec = {
           "Government Contract: 1 Advancement-Counter für 3 Installations-/Rez-Credits ausgeben",
       },
     ],
+    localizations: {
+      de: {
+        title: "Staatsauftrag",
+        rulesText:
+          "Du darfst Government Contract vor und nach dem Rezzen entwickeln.\n\nEntferne einen Entwicklungsmarker von Government Contract: Erhalte [3]. Verwende diese Credits nur zum Installieren oder Rezzen von Karten. Gib am Zugende alle nicht ausgegebenen [3] an die Bank zurück.",
+        capabilityText: [
+          {
+            capabilityKey: capabilityKey(
+              "corp_paid_spend_advancement_for_install_rez_credits",
+            ),
+            actionLabel:
+              "Entwicklungsmarker für 3 Installations- oder Rez-Credits ausgeben",
+          },
+        ],
+      },
+    },
   },
   rules: {
     schemaVersion: "card-rules-v1",

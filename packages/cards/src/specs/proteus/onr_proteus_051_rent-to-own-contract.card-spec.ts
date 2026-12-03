@@ -12,6 +12,13 @@ export const cardSpec = {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
       "Rez a piece of ice, at no cost. Put on that ice a number of Term counters equal to its rez cost. At the start of each of your turns, if you have at least [2], lose [2] and remove one of these Term counters; otherwise, put a Term counter on that piece of ice.",
+    localizations: {
+      de: {
+        title: "Mietkaufvertrag",
+        rulesText:
+          "Rezze ein ICE kostenlos. Lege so viele Term-Marker darauf, wie seine Rezkosten betragen. Zu Beginn jedes deiner Züge: Falls du mindestens [2] hast, verliere [2] und entferne einen Term-Marker; andernfalls lege einen darauf.",
+      },
+    },
   },
   rules: {
     schemaVersion: "card-rules-v1",

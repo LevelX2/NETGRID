@@ -84,7 +84,11 @@ function renderHand(
     <IntlProvider locale={locale} messages={messages[locale]} timeZone="UTC">
       <CatalogCardPresentationsProvider value={{}}>
         <CardImagePreferenceContext.Provider
-          value={{ cardLanguage: "en", showSetBadges: false }}
+          value={{
+            cardLanguage: "en",
+            cardImageSourcePreference: "netgrid",
+            showSetBadges: false,
+          }}
         >
           {view.side === "corp" ? (
             <ActiveServerGrid

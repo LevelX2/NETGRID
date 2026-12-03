@@ -75,7 +75,11 @@ function render(
     >
       <CatalogCardPresentationsProvider value={presentations}>
         <CardImagePreferenceContext.Provider
-          value={{ cardLanguage: "en", showSetBadges: false }}
+          value={{
+            cardLanguage: "en",
+            cardImageSourcePreference: "netgrid",
+            showSetBadges: false,
+          }}
         >
           {picker ? (
             <ScoredAgendaArchivesInstallTargets
