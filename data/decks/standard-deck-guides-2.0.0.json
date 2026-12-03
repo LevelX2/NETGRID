@@ -2,7 +2,7 @@
   "schemaVersion": "netgrid-standard-deck-guides-v2",
   "guideSetId": "netgrid-standard-deck-guides-2.0.0",
   "catalogId": "netgrid-standard-decks-1.0.0",
-  "analyzedAt": "2026-12-02",
+  "analyzedAt": "2026-12-03",
   "guides": [
     {
       "standardDeckId": "standard_corp_express_shutdown",
@@ -6711,6 +6711,227 @@
               "title": "Shift Planner",
               "role": "Ordnet die obersten vier F&E-Karten, bei weniger Karten alle, und zieht danach eine Karte."
             }
+          ]
+        }
+      }
+    },
+    {
+      "standardDeckId": "standard_runner_stoerfrequenz",
+      "sourceDeckVersion": "0.1.0",
+      "sourceDeckHash": "standard-deck:6cfb21d8",
+      "sourceAnalysisHash": "deck-analysis:37ce2c74",
+      "sourceAnalysisInputHash": "deck-analysis-input:1a0a5879",
+      "reviewedAt": "2026-12-03",
+      "analysis": {
+        "primaryStrategyIds": [
+          "runner.rig_first"
+        ],
+        "secondaryStrategyIds": [],
+        "reviewStatus": "observe"
+      },
+      "contentByLocale": {
+        "en": {
+          "summary": "A 45-card rez-pressure deck with 41 cards from Maintenance Window. Polymorph derezzes ICE while Troublemaker makes the next ICE rez more expensive.",
+          "deckIdea": "Break a reachable route with Lattice, Wedge and Fencer. Polymorph derezzes fully broken ICE immediately after passing it; the run continues. Troublemaker adds Chaos virus counters after successful runs that passed ICE, including unrezzed ICE. Pressure the opened route again with Flanking Run or a central-access event.",
+          "gamePlan": {
+            "opening": "Keep affordable economy, a needed breaker and draw. Livewire’s Contacts provides the first cash; Front Money supplies repeatable income. Install Buffer Core before a full three-breaker rig plus Polymorph and Troublemaker: that configuration needs five MU.",
+            "midgame": "Choose a route you can fully break and still afford Polymorph’s two-credit activation. Derez an expensive or important piece, finish the run and build Chaos counters. Maintain Polymorph for one action and one credit before reusing that copy.",
+            "endgame": "Exploit a weak central with Just One More File for an extra access or Index Tampering to order the top three R&D cards before normal access. Flanking Run further taxes rezzes when other forts have rezzed ICE. Each event starts its own run."
+          },
+          "keyCards": [
+            {
+              "cardId": 686,
+              "title": "Polymorph",
+              "role": "After fully breaking and passing a rezzed ICE with at least one subroutine, overloads for two credits to derez that ICE without ending the run."
+            },
+            {
+              "cardId": 687,
+              "title": "Troublemaker",
+              "role": "Adds Chaos virus counters after successful runs that passed ICE; complete pairs tax the next ICE rez and are then consumed."
+            },
+            {
+              "cardId": 673,
+              "title": "Flanking Run",
+              "role": "Starts a run and adds one credit to local ICE rez costs for each other fort with rezzed ICE."
+            },
+            {
+              "cardId": 668,
+              "title": "Buffer Core",
+              "role": "Adds one MU and three finite credits for icebreaker abilities during runs."
+            },
+            {
+              "cardId": 682,
+              "title": "Just One More File",
+              "role": "Starts a run on HQ or R&D and adds one stored-card access if it succeeds on the chosen central."
+            }
+          ],
+          "pilotingTips": [
+            "Polymorph is a support program, not an icebreaker. You must break every subroutine during that encounter; bypassing, merely passing or a subroutine-free ICE is insufficient.",
+            "Chaos is a shared pool on the Corp. The next performed ICE rez consumes all complete pairs, even on another fort; one unpaired counter remains. The pool persists without Troublemaker, but virus removal can clear it.",
+            "Keep one breaker for each required ICE family. Use extra Troublemakers or Polymorphs only when memory permits; the three Buffer Cores can raise normal capacity to seven MU. Ariadne’s Thread finds non-icebreaker programs only.",
+            "For Services Rendered requires seven credits upfront. Do not spend the money reserved for breaking, Polymorph and the next run. Front Money’s overload shuts off its normal income until maintenance."
+          ],
+          "weaknesses": [
+            "The main engine needs money, MU and several installations. Cheap ICE or a heavily taxed route may make a two-credit derez a poor trade.",
+            "Virus removal reduces the rez tax. Repeated runs can enable We Know Your Friends after three runs in one turn; protect the economy and clear dangerous tags."
+          ]
+        },
+        "de": {
+          "summary": "Ein Deck mit 45 Karten, davon 41 aus Wartungsfenster. Polymorph derezzt ICE; Störenfried verteuert den nächsten ICE-Rez.",
+          "deckIdea": "Flechtwerk, Keil und Fechter öffnen einen bezahlbaren Weg. Polymorph derezzt vollständig gebrochenes ICE unmittelbar nach dem Passieren; der Run geht weiter. Störenfried erzeugt nach erfolgreichen Runs mit ICE-Passage Chaos-Virusmarker, auch bei ungerezztem ICE. Nutze den geöffneten Weg anschließend erneut mit Flankenangriff oder einem Event für zentrale Zugriffe.",
+          "gamePlan": {
+            "opening": "Behalte bezahlbares Einkommen, einen benötigten Breaker und Kartenzug. Livewire’s Contacts liefert erstes Geld, Vorschuss laufendes Einkommen. Installiere vor drei Breakern plus Polymorph und Störenfried einen Pufferkern: Diese Kombination braucht fünf MU.",
+            "midgame": "Wähle einen Weg, dessen Subroutinen du vollständig brechen und auf dem du zusätzlich zwei Credits für Polymorph bezahlen kannst. Derezze ein teures oder wichtiges ICE, beende den Run erfolgreich und sammle Chaos-Marker. Warte Polymorph vor der Wiederverwendung dieser Kopie für eine Aktion und einen Credit.",
+            "endgame": "Nutze eine schwache Zentrale mit Nur noch eine Datei für einen Zusatzzugriff oder mit Indexmanipulation zum Ordnen der obersten drei F&E-Karten vor normalen Zugriffen. Flankenangriff erhöht den Rezpreis zusätzlich, wenn auf anderen Forts gerezztes ICE liegt. Jedes Event beginnt seinen eigenen Run."
+          },
+          "keyCards": [
+            {
+              "cardId": 686,
+              "title": "Polymorph",
+              "role": "Derezzt für zwei Credits durch eigene Überlastung ein gerade vollständig gebrochenes und passiertes gerezztes ICE mit mindestens einer Subroutine; der Run läuft weiter."
+            },
+            {
+              "cardId": 687,
+              "title": "Troublemaker",
+              "role": "Erzeugt nach erfolgreichen Runs mit ICE-Passage Chaos-Virusmarker; vollständige Paare verteuern den nächsten ICE-Rez und werden dabei verbraucht."
+            },
+            {
+              "cardId": 673,
+              "title": "Flanking Run",
+              "role": "Beginnt einen Run und erhöht den örtlichen ICE-Rezpreis um einen Credit je anderem Fort mit gerezztem ICE."
+            },
+            {
+              "cardId": 668,
+              "title": "Buffer Core",
+              "role": "Liefert eine MU und drei einmalig verfügbare Credits für Icebreaker-Fähigkeiten während Runs."
+            },
+            {
+              "cardId": 682,
+              "title": "Just One More File",
+              "role": "Beginnt einen Run auf HQ oder F&E und gewährt bei Erfolg auf der gewählten Zentrale einen zusätzlichen Zugriff auf eine dort gespeicherte Karte."
+            }
+          ],
+          "pilotingTips": [
+            "Polymorph ist ein Hilfsprogramm, kein Icebreaker. Du musst in dieser Begegnung alle Subroutinen brechen; Umgehen, bloßes Passieren oder ein ICE ohne Subroutinen genügt nicht.",
+            "Chaos ist ein gemeinsamer Vorrat auf der Korp. Der nächste tatsächlich ausgeführte ICE-Rez verbraucht sämtliche vollständigen Paare, auch auf einem anderen Fort; ein ungepaarter Marker bleibt. Der Vorrat überdauert Störenfried, kann aber durch Virusbereinigung verschwinden.",
+            "Halte je einen Breaker für die benötigten ICE-Familien bereit. Installiere zusätzliche Störenfriede oder Polymorphe nur bei genügend Speicher; drei Pufferkerne erhöhen die normale Kapazität auf sieben MU. Ariadnes Faden sucht nur Programme ohne Icebreaker-Subtyp.",
+            "Für geleistete Dienste benötigt sieben Credits im Voraus. Reserviere Geld für Brechen, Polymorph und den nächsten Run. Vorschuss verliert durch Überlastung auch sein normales Einkommen bis zur Wartung."
+          ],
+          "weaknesses": [
+            "Der Hauptplan braucht Geld, Speicher und mehrere Installationen. Gegen billiges ICE oder auf einem ohnehin teuren Weg kann das Derezzen für zwei Credits unwirtschaftlich sein.",
+            "Virusbereinigung schwächt den Rezaufschlag. Drei Runs in einem Zug können Wir kennen deine Freunde ermöglichen; schütze die Einkommensbasis und entferne gefährliche Tags."
+          ]
+        }
+      }
+    },
+    {
+      "standardDeckId": "standard_corp_geplanter_verschleiss",
+      "sourceDeckVersion": "0.1.0",
+      "sourceDeckHash": "standard-deck:1adb937c",
+      "sourceAnalysisHash": "deck-analysis:f84f85f6",
+      "sourceAnalysisInputHash": "deck-analysis-input:3136dcf5",
+      "reviewedAt": "2026-12-03",
+      "analysis": {
+        "primaryStrategyIds": [
+          "corp.remote_scoring",
+          "corp.rush_score"
+        ],
+        "secondaryStrategyIds": [],
+        "reviewStatus": "observe"
+      },
+      "contentByLocale": {
+        "en": {
+          "summary": "A 45-card scoring deck with 20 agenda points and 39 cards from Maintenance Window. We Call It Efficiency rewards useful overloads; maintenance restores the infrastructure for reuse.",
+          "deckIdea": "Score We Call It Efficiency behind a layered remote. Its first own overload each turn pays two credits per scored copy. Iris supplies a stronger toll mode, Records Vault protects HQ by cycling cards before access, and Priority Relay shifts rez spending between forts. Overhaul restores an overloaded card at its printed maintenance price minus two credits.",
+          "gamePlan": {
+            "opening": "Protect HQ or R&D and establish a scoring remote with a permanent run-ending ICE. Efficiency Experts and Accounts Receivable finance the setup; Priority Relay supplies two credits per action while active. Seek a safe first We Call It Efficiency or Startup Reserve score.",
+            "midgame": "Keep a functional stopper behind Iris before using its four-credit overload toll. Use Records Vault when HQ access makes card replacement useful. A scored Efficiency pays only on the first own overload of the turn, regardless of how many cards you subsequently overload.",
+            "endgame": "Use Overhaul or normal maintenance to restore needed infrastructure, then score further two-point agendas. Network Expansion installs up to two HQ ICE on different forts at normal costs. The single Restoration Blueprint can reinstall a face-up node or upgrade from Archives after it is scored."
+          },
+          "keyCards": [
+            {
+              "cardId": 638,
+              "title": "We Call It Efficiency",
+              "role": "Scores for two points and three credits, then pays two credits on the first own overload each turn per scored copy."
+            },
+            {
+              "cardId": 659,
+              "title": "Iris",
+              "role": "Offers a one-credit toll normally or a four-credit toll by overloading; it then has no active subroutines until maintained."
+            },
+            {
+              "cardId": 674,
+              "title": "Records Vault",
+              "role": "Draws two and discards one for an action; its overload replaces up to two HQ cards before the first HQ access."
+            },
+            {
+              "cardId": 669,
+              "title": "Overhaul",
+              "role": "Restores one overloaded own card for its printed maintenance credits minus two, minimum zero; playing the operation still uses an action."
+            },
+            {
+              "cardId": 671,
+              "title": "Priority Relay",
+              "role": "Produces two credits per action while active, or overloads during a run to derez an eligible ICE on another fort for up to four credits of rez reduction."
+            }
+          ],
+          "pilotingTips": [
+            "Efficiency rewards an actual own overload, not the Runner’s overloads, maintenance or Load Regulator’s strain counters. Repeated overloads in the same turn do not repeat the reward.",
+            "For Iris, Records Vault and Priority Relay, Overhaul reduces the printed two-credit maintenance payment to zero. Normal maintenance costs one action and two credits. Neither route automatically rezzes a derezzed card.",
+            "An overloaded Iris remains installed but its subroutines are inactive. Keep Boreas, Composite Wall or Monitor Lizard as an independent barrier, and do not overload merely to collect money.",
+            "Priority Relay requires a different rezzed, non-overloaded ICE on another fort with positive printed rez cost. Its reduction is capped at four credits and the relay’s own income stops while it is overloaded.",
+            "Startup Reserve credits must pay ICE rez costs before your bank credits and older reserves pay first. Calibration Station chooses an ICE family on rez and reduces matching local ICE rez costs by two."
+          ],
+          "weaknesses": [
+            "The overload income requires a scored agenda first; early defense and normal economy must work without it. Maintenance consumes actions otherwise available for development.",
+            "Derezzing a donor or overloading Iris opens a route. Nodes need defended space, and the deck wins by scoring rather than by tags or damage."
+          ]
+        },
+        "de": {
+          "summary": "Ein Wertungsdeck mit 45 Karten, 20 Agendapunkten und 39 Karten aus Wartungsfenster. Wir nennen das Effizienz vergütet nützliche Überlastungen; Wartung macht die Infrastruktur erneut einsatzbereit.",
+          "deckIdea": "Werte Wir nennen das Effizienz hinter einem mehrschichtigen Remote. Die erste eigene Überlastung jedes Zuges bringt zwei Credits je gewerteter Kopie. Iris bietet einen stärkeren Zollmodus, Aktentresor tauscht HQ-Karten vor dem Zugriff aus und Vorrangrelais verlagert Rezausgaben zwischen Forts. Generalüberholung stellt eine überlastete Karte für die gedruckten Wartungscredits abzüglich zwei wieder her.",
+          "gamePlan": {
+            "opening": "Schütze HQ oder F&E und baue einen Wertungsremote mit einem dauerhaft funktionsfähigen Runstopper. Efficiency Experts und Accounts Receivable finanzieren den Aufbau; aktives Vorrangrelais liefert zwei Credits pro Aktion. Suche ein sicheres Fenster für Wir nennen das Effizienz oder Anlaufreserve.",
+            "midgame": "Halte hinter Iris einen funktionsfähigen Runstopper, bevor du den Überlastungszoll von vier Credits nutzt. Verwende Aktentresor, wenn ein HQ-Zugriff den Kartentausch sinnvoll macht. Gewertete Effizienz zahlt nur bei der ersten eigenen Überlastung des Zuges, unabhängig von später überlasteten Karten.",
+            "endgame": "Stelle benötigte Infrastruktur mit Generalüberholung oder normaler Wartung wieder her und werte weitere Zweipunkteagenden. Verbundausbau installiert bis zu zwei HQ-ICE auf verschiedenen Forts zu normalen Kosten. Der einzelne Wiederaufbauplan kann nach seiner Wertung offene Nodes oder Upgrades aus Archives erneut installieren."
+          },
+          "keyCards": [
+            {
+              "cardId": 638,
+              "title": "We Call It Efficiency",
+              "role": "Liefert bei Wertung zwei Punkte und drei Credits; danach zwei Credits je gewerteter Kopie bei der ersten eigenen Überlastung jedes Zuges."
+            },
+            {
+              "cardId": 659,
+              "title": "Iris",
+              "role": "Verlangt normal einen Credit oder durch Überlastung vier Credits; anschließend bleiben die Subroutinen bis zur Wartung inaktiv."
+            },
+            {
+              "cardId": 674,
+              "title": "Records Vault",
+              "role": "Zieht für eine Aktion zwei Karten und wirft eine ab; sein Überlastungsmodus tauscht vor dem ersten HQ-Zugriff bis zu zwei HQ-Karten aus."
+            },
+            {
+              "cardId": 669,
+              "title": "Overhaul",
+              "role": "Entfernt bei einer eigenen überlasteten Karte den Marker für die gedruckten Wartungscredits abzüglich zwei, mindestens null; die Operation verbraucht weiterhin eine Aktion."
+            },
+            {
+              "cardId": 671,
+              "title": "Priority Relay",
+              "role": "Liefert aktiv zwei Credits pro Aktion oder überlastet sich während eines Runs: Ein geeignetes ICE auf einem anderen Fort wird derezzt und senkt den aktuellen Rezpreis um bis zu vier Credits."
+            }
+          ],
+          "pilotingTips": [
+            "Effizienz reagiert auf tatsächliche eigene Überlastung, weder auf überlastete Runnerkarten noch auf Wartung oder Lastreglers Belastungsmarker. Weitere Überlastungen im selben Zug lösen keinen erneuten Gewinn aus.",
+            "Bei Iris, Aktentresor und Vorrangrelais senkt Generalüberholung den gedruckten Wartungspreis von zwei Credits auf null. Normale Wartung kostet eine Aktion und zwei Credits. Beide Wege rezzen eine derezzte Karte nicht automatisch.",
+            "Überlastete Iris bleibt installiert, hat aber keine aktiven Subroutinen. Halte Boreas, Verbundwall oder Waran als unabhängige Sperre bereit und überlaste keine Karte allein für den Creditgewinn.",
+            "Vorrangrelais benötigt ein anderes gerezztes, nicht überlastetes ICE auf einem anderen Fort mit positiven gedruckten Rezkosten. Der Rabatt ist auf vier Credits begrenzt; das eigene Relaiseinkommen entfällt während der Überlastung.",
+            "Anlaufreserve bezahlt ICE-Rezkosten verpflichtend vor Bankcredits; ältere Reserven zahlen zuerst. Kalibrierstation wählt ihre ICE-Sorte beim Rez und verbilligt passende örtliche ICE um zwei Credits."
+          ],
+          "weaknesses": [
+            "Das Überlastungseinkommen benötigt zunächst eine gewertete Agenda. Frühe Abwehr und normale Wirtschaft müssen ohne diesen Ertrag tragen; Wartung verbraucht Entwicklungsaktionen.",
+            "Das Derezzen eines Spender-ICE oder Überlasten von Iris öffnet einen Weg. Nodes benötigen geschützten Platz; das Deck gewinnt durch Agendawertung."
           ]
         }
       }
