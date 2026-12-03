@@ -12,6 +12,13 @@ export const cardSpec = {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
       "Look at the top five cards of R&D and arrange them in any order you choose.",
+    localizations: {
+      de: {
+        title: "Planungsberater",
+        rulesText:
+          "Sieh dir die obersten fünf Karten von R&D an und ordne sie in beliebiger Reihenfolge.",
+      },
+    },
   },
   rules: {
     schemaVersion: "card-rules-v1",

@@ -12,6 +12,13 @@ export const cardSpec = {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
       "A: Roll a die. If you roll less than or equal to the number of tags Runner has, Schlaghund does 10 meat damage and you trash Schlaghund.",
+    localizations: {
+      de: {
+        title: "Schlaghund",
+        rulesText:
+          "A: Wirf einen Würfel. Falls das Ergebnis höchstens der Anzahl der Tags des Runners entspricht, verursacht Schlaghund 10 Fleischschaden und du trashst Schlaghund.",
+      },
+    },
   },
   rules: {
     schemaVersion: "card-rules-v1",

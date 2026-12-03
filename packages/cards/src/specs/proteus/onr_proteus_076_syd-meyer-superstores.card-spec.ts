@@ -18,6 +18,18 @@ export const cardSpec = {
           "Syd Meyer Superstores: gerezztes ICE trashen und 4 Credits erhalten",
       },
     ],
+    localizations: {
+      de: {
+        title: "Syd-Meyer-Megamärkte",
+        rulesText: "A: Trashe ein gerezztes ICE. Erhalte [4].",
+        capabilityText: [
+          {
+            capabilityKey: capabilityKey("corp_main_trash_rezzed_ice_for_credits"),
+            actionLabel: "Gerezztes ICE trashen und 4 Credits erhalten",
+          },
+        ],
+      },
+    },
   },
   rules: {
     schemaVersion: "card-rules-v1",

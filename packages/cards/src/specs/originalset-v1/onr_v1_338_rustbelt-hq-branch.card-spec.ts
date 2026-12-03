@@ -11,6 +11,9 @@ export const cardSpec = {
   text: {
     schemaVersion: "canonical-card-text-v1",
     rulesText: "Hand size +2.",
+    localizations: {
+      de: { title: "Rustbelt-HQ-Niederlassung", rulesText: "Handgröße +2." },
+    },
   },
   rules: {
     schemaVersion: "card-rules-v1",

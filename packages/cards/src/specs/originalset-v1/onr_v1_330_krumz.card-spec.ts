@@ -12,6 +12,13 @@ export const cardSpec = {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
       "Put [1] from the bank on Krumz when you rez it. Use this bit only to pay for traces. If you use this bit, replace it at the start of your next turn.",
+    localizations: {
+      de: {
+        title: "Krumz",
+        rulesText:
+          "Lege [1] von der Bank auf Krumz, wenn du Krumz rezzt. Verwende diesen Credit nur zum Bezahlen von Traces. Falls du diesen Credit verwendest, ersetze ihn zu Beginn deines nächsten Zuges.",
+      },
+    },
   },
   rules: {
     schemaVersion: "card-rules-v1",

@@ -3,9 +3,7 @@ import { capabilityKey, cardDefinitionId, type CardSpec } from "../..";
 export const cardSpec = {
   schemaVersion: "card-spec-v1",
   identity: {
-    cardDefinitionId: cardDefinitionId(
-      515,
-    ),
+    cardDefinitionId: cardDefinitionId(515),
     title: "Silver Lining Recovery Protocol",
     side: "corp",
     cardType: "operation",
@@ -14,6 +12,13 @@ export const cardSpec = {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
       "If any agendas were stolen during Runner's last turn, gain bits equal to three times the number of advancement counters those agendas had.",
+    localizations: {
+      de: {
+        title: "Silberstreif-Protokoll",
+        rulesText:
+          "Falls im letzten Zug des Runners Agenden gestohlen wurden, erhalte Credits in Höhe des Dreifachen der Entwicklungsmarker, die auf diesen Agenden lagen.",
+      },
+    },
   },
   rules: {
     schemaVersion: "card-rules-v1",

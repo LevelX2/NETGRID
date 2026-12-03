@@ -11,6 +11,13 @@ export const cardSpec = {
   text: {
     schemaVersion: "canonical-card-text-v1",
     rulesText: "Play only if Runner is tagged. Do 5 meat damage.",
+    localizations: {
+      de: {
+        title: "Stadterneuerung",
+        rulesText:
+          "Spiele diese Karte nur, falls der Runner getaggt ist. Füge 5 Fleischschaden zu.",
+      },
+    },
   },
   rules: {
     schemaVersion: "card-rules-v1",

@@ -53,7 +53,7 @@ passen, erweitert der gemeinsame Satzalgorithmus den Textbereich um den
 gemessenen Bedarf. Ein pauschaler Inset von 200 beziehungsweise 180 Pixeln
 ist nicht mehr vorgesehen. Die Kurzfassungen von Lichtbogenlampe und
 Lastregler passen wieder in die Standardprofile. Der Icebreaker-Rahmen
-behält sein eigenes Stärkefeld; Nodes, Hardware und Ressourcen verwenden
+behält sein eigenes Stärkefeld; Nodes, Hardware, Ressourcen und Operations verwenden
 dieselbe bedarfsgesteuerte Textraumerweiterung. Die Lesbarkeitsmarke liegt
 bei 28 Pixeln. Den vollständigen aktuellen Profilvertrag führen die
 [Typkartenprofile](../maintenance-window-studio/type-card-previews.md).
@@ -64,6 +64,21 @@ Bildfenster. Der vollständige Text muss in dieses feste Profil passen.
 Der [gemeinsame Quellenkatalog](../../architecture/card-rules/card-authoring-sources.json)
 bindet diese Beschreibung, die Typkartenprofile, Text-/Symbolregeln und das
 vollständige Renderbündel für normale Kartenaufträge und Studioarbeit.
+
+## Operationsrahmen: asymmetrisches Kupfer
+
+Der am 03.12.2026 freigegebene Rahmen aus
+`scripts/lib/operation-card-frame.mjs` verbindet eine hochgezogene Ecke mit
+einer größeren linken Metallzunge und einem abgestuften rechten Technikmodul.
+Beiger Hintergrund bis zum linken und unteren Innenrand und eine offene
+Unterkante ersetzen die gleichmäßige gemusterte Umrandung. Alle Sets und
+Sprachen nutzen diese gemeinsame Quelle.
+
+Die sieben Wartungsfenster-Operations sind in DE/EN neu gesetzt. Die
+Motive bleiben erhalten. Systempflege besitzt mehr reale Bildumgebung um
+den vollständigen Kopf und erhält für beide Modi gemessenen zusätzlichen
+Textraum. Reproduzierbar mit
+`node --import tsx scripts/render-maintenance-window-operations.mjs`.
 
 ## Node-Rahmen: Platinenmodul
 

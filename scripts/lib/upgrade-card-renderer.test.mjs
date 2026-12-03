@@ -41,7 +41,7 @@ const expected = new Map([
   [585, ["24-Stunden-Überwachung", 1, 2]],
   [586, ["Stadtnetz Washington, D.C.", 7, 6]],
 ]);
-const cards = skin.cards.filter((card) => card.type === "upgrade");
+const cards = skin.cards.filter((card) => card.type === "upgrade" && card.sourceSetId === "originalset-v1");
 const presentation = (card) => ({
   id: card.printingId,
   title: card.localizedTitle,
@@ -60,7 +60,7 @@ test("German upgrade faces bind canonical text, original costs and actual illust
     [...expected.keys()],
   );
   assert.deepEqual(skin.scope.counts.upgrade, {
-    expected: 26, actual: cards.length,
+    expected: 44, actual: 44,
   });
   assert.equal(skin.scope.actualCount, skin.cards.length);
   assert.equal(skin.status, skin.scope.actualCount === skin.scope.expectedCount

@@ -17,6 +17,18 @@ export const cardSpec = {
         actionLabel: "Blood Cat: Trace 5 starten",
       },
     ],
+    localizations: {
+      de: {
+        title: "Blutkatze",
+        rulesText: "A: Trace 5 – Bei Erfolg erhält der Runner einen Tag.",
+        capabilityText: [
+          {
+            capabilityKey: capabilityKey("abilities_activated_corp_main_trace"),
+            actionLabel: "Trace 5 starten",
+          },
+        ],
+      },
+    },
   },
   rules: {
     schemaVersion: "card-rules-v1",

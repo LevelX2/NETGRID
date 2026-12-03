@@ -22,6 +22,28 @@ export const cardSpec = {
         actionLabel: "Sterdroid: ICE-Stärke verdoppeln",
       },
     ],
+    localizations: {
+      de: {
+        title: "Sterdroid",
+        rulesText:
+          "[3], [T]: Wähle ein ICE. Verdopple seine Stärke bis zum Ende des Zuges. Würde sie dadurch über 10 steigen, beträgt sie stattdessen 10.",
+
+        capabilityText: [
+          {
+            capabilityKey: capabilityKey(
+              "corp_main_double_chosen_ice_strength",
+            ),
+            actionLabel: "ICE-Stärke verdoppeln",
+          },
+          {
+            capabilityKey: capabilityKey(
+              "during_run_double_chosen_ice_strength",
+            ),
+            actionLabel: "ICE-Stärke verdoppeln",
+          },
+        ],
+      },
+    },
   },
   rules: {
     schemaVersion: "card-rules-v1",

@@ -21,6 +21,33 @@ const expectedIds = {
 };
 
 describe("card rule translation catalogs", () => {
+  it("accepts an explicitly bound localized self-reference while rejecting unrelated names", () => {
+    const source = {
+      definitionId: 104,
+      title: "Corporate Guard(R) Temps",
+      localizedTitle: "Corporate Guard®-Zeitarbeiter",
+      englishRulesText: "Pay [X] when you play Corporate Guard(R) Temps.",
+    };
+    expect(
+      cardRuleTranslationIssues(
+        source,
+        "Zahle beim Ausspielen von Corporate Guard®-Zeitarbeiter [X].",
+      ),
+    ).toEqual([]);
+    expect(
+      cardRuleTranslationIssues(
+        source,
+        "Zahle beim Ausspielen von Mietkaufvertrag [X].",
+      ),
+    ).toEqual([expect.objectContaining({ code: "card_title_changed" })]);
+    const { localizedTitle, ...unbound } = source;
+    expect(
+      cardRuleTranslationIssues(
+        unbound,
+        `Zahle beim Ausspielen von ${localizedTitle} [X].`,
+      ),
+    ).toEqual([expect.objectContaining({ code: "card_title_changed" })]);
+  });
   it("keeps every partial catalog scoped to its product set", () => {
     for (const [setId, catalogs] of Object.entries(
       CARD_RULE_TRANSLATION_SET_CATALOGS,
@@ -28,7 +55,9 @@ describe("card rule translation catalogs", () => {
       for (const [locale, catalog] of Object.entries(catalogs)) {
         for (const definitionId of Object.keys(catalog)) {
           expect(
-            expectedIds[setId as keyof typeof expectedIds].has(Number(definitionId)),
+            expectedIds[setId as keyof typeof expectedIds].has(
+              Number(definitionId),
+            ),
             `${locale}:${definitionId} must belong to ${setId}`,
           ).toBe(true);
         }
@@ -64,12 +93,14 @@ describe("card rule translation catalogs", () => {
     for (const [setId, catalogs] of Object.entries(
       CARD_RULE_TRANSLATION_SET_CATALOGS,
     )) {
-      const expected = [
-        ...expectedIds[setId as keyof typeof expectedIds],
-      ].sort((a, b) => a - b);
+      const expected = [...expectedIds[setId as keyof typeof expectedIds]].sort(
+        (a, b) => a - b,
+      );
       for (const [locale, catalog] of Object.entries(catalogs)) {
         expect(
-          Object.keys(catalog).map(Number).sort((a, b) => a - b),
+          Object.keys(catalog)
+            .map(Number)
+            .sort((a, b) => a - b),
           `${locale}:${setId} must cover the complete product set`,
         ).toEqual(expected);
       }
@@ -88,7 +119,8 @@ describe("card rule translation catalogs", () => {
           ).toBeDefined();
           if (!card) throw new Error(`Missing runtime card ${definitionId}.`);
           const canonicalText =
-            card.localizations?.[locale as CardRuleTranslationLocale]?.rulesText;
+            card.localizations?.[locale as CardRuleTranslationLocale]
+              ?.rulesText;
           if (canonicalText !== undefined) {
             expect(
               translation,

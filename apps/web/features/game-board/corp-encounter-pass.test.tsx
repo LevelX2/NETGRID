@@ -102,7 +102,11 @@ function renderRun(view: PlayerView, locale: AppLocale, disabled = false) {
     <IntlProvider locale={locale} messages={messages[locale]} timeZone="UTC">
       <CatalogCardPresentationsProvider value={presentations}>
         <CardImagePreferenceContext.Provider
-          value={{ cardLanguage: "en", showSetBadges: false }}
+          value={{
+            cardLanguage: "en",
+            cardImageSourcePreference: "netgrid",
+            showSetBadges: false,
+          }}
         >
           <RunTimelineOverlay
             view={view}

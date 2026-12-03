@@ -12,6 +12,13 @@ export const cardSpec = {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
       "You may gain an action during each of your turns. At the start of each of your turns, roll a die to see what the action will be for that turn, and then decide whether to take it. On a 1, you may use the action only to install a card; on a 2 or 3, only to gain 1; on a 4, 5, or 6, only to draw a card.",
+    localizations: {
+      de: {
+        title: "KI-Vorstandsmitglied",
+        rulesText:
+          "Du darfst in jedem deiner Züge eine zusätzliche Aktion erhalten. Würfle zu Beginn jedes deiner Züge und entscheide dann, ob du sie nimmst. Bei einer 1 darfst du sie nur zum Installieren einer Karte nutzen, bei 2 oder 3 nur zum Erhalten von 1 Credit und bei 4, 5 oder 6 nur zum Ziehen einer Karte.",
+      },
+    },
   },
   rules: {
     schemaVersion: "card-rules-v1",

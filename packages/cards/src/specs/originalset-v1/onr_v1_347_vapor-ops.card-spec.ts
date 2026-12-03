@@ -28,6 +28,27 @@ export const cardSpec = {
         actionLabel: "Vapor Ops: Advancement-Counter bewegen",
       },
     ],
+    localizations: {
+      de: {
+        title: "Scheinoperationen",
+        rulesText:
+          "Du darfst Vapor Ops vor und nach dem Rezzen entwickeln.\n\nEntferne einen Entwicklungsmarker von Vapor Ops: Erhalte [1].\n\nA: Verschiebe beliebig viele Entwicklungsmarker von Vapor Ops auf eine andere installierte Karte, die entwickelt werden kann.",
+        capabilityText: [
+          {
+            capabilityKey: capabilityKey(
+              "abilities_activated_corp_main_gain_credits",
+            ),
+            actionLabel: "Entwicklungsmarker für 1 Credit ausgeben",
+          },
+          {
+            capabilityKey: capabilityKey(
+              "abilities_activated_corp_main_move_advancement_counters",
+            ),
+            actionLabel: "Entwicklungsmarker verschieben",
+          },
+        ],
+      },
+    },
   },
   rules: {
     schemaVersion: "card-rules-v1",

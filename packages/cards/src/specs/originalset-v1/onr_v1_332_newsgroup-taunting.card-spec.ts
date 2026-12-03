@@ -12,6 +12,13 @@ export const cardSpec = {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
       "At the start of each run, Runner must pay [1], in addition to any other costs, or end the run.",
+    localizations: {
+      de: {
+        title: "Newsgroup-Provokation",
+        rulesText:
+          "Zu Beginn jedes Runs muss der Runner zusätzlich zu allen anderen Kosten [1] zahlen oder den Run beenden.",
+      },
+    },
   },
   rules: {
     schemaVersion: "card-rules-v1",

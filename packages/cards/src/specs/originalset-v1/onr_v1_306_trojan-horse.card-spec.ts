@@ -12,6 +12,13 @@ export const cardSpec = {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
       "Play only if Runner stole any agendas during his or her last turn. Give Runner a tag.",
+    localizations: {
+      de: {
+        title: "Trojanisches Pferd",
+        rulesText:
+          "Spiele diese Karte nur, falls der Runner während seines letzten Zuges Agenden gestohlen hat. Gib dem Runner einen Tag.",
+      },
+    },
   },
   rules: {
     schemaVersion: "card-rules-v1",

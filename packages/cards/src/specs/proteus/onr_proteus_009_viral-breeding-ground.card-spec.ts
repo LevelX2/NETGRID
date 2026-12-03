@@ -12,6 +12,13 @@ export const cardSpec = {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
       "When you score Breeding Ground, trash all cards installed in or on the fort Breeding Ground was installed in. When Runner accesses Breeding Ground, choose up to two programs for each advancement counter on Breeding Ground; Runner brings those programs into his or her hand.",
+    localizations: {
+      de: {
+        title: "Virus-Brutstätte",
+        rulesText:
+          "Wenn du Virus-Brutstätte wertest, trashe alle Karten, die in oder an dem Datenfort installiert sind, in dem sie installiert war.\n\nGreift der Runner auf Virus-Brutstätte zu, wähle für jeden Entwicklungsmarker auf ihr bis zu zwei Programme; der Runner nimmt diese Programme auf seine Hand.",
+      },
+    },
   },
   rules: {
     schemaVersion: "card-rules-v1",

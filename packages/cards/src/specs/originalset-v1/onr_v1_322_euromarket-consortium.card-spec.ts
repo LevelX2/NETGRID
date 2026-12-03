@@ -19,6 +19,20 @@ export const cardSpec = {
         actionLabel: "Euromarket Consortium: 2 Karten ziehen",
       },
     ],
+    localizations: {
+      de: {
+        title: "Euromarkt-Konsortium",
+        rulesText: "Handgröße +2;\n\nA, [1]: Ziehe zwei Karten.",
+        capabilityText: [
+          {
+            capabilityKey: capabilityKey(
+              "abilities_activated_corp_main_draw_cards",
+            ),
+            actionLabel: "Zwei Karten ziehen",
+          },
+        ],
+      },
+    },
   },
   rules: {
     schemaVersion: "card-rules-v1",

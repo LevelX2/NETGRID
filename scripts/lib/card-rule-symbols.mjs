@@ -200,6 +200,20 @@ export function ruleTextGroups(
     })),
   );
   matches.push(
+    ...[...text.matchAll(/\bA(?=\s*[:,])/gu)]
+      .filter((match) =>
+        /(?:^|\n)[ \t]*(?:A[ \t]*,[ \t]*)*$/u.test(text.slice(0, match.index)),
+      )
+      .map((match) => ({ index: match.index, raw: match[0] })),
+  );
+  matches.push(
+    ...[...text.matchAll(/\bT(?=\s*[:,])/gu)]
+      .filter((match) =>
+        /(?:^|\n)[ \t]*(?:A[ \t]*,[ \t]*)*$/u.test(text.slice(0, match.index)),
+      )
+      .map((match) => ({ index: match.index, raw: match[0], symbol: "trash" })),
+  );
+  matches.push(
     ...[...text.matchAll(/\[(?:0|[1-9]\d*|X)\]/gu)].map((match) => ({
       index: match.index,
       raw: match[0],

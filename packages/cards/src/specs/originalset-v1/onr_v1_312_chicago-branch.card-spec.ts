@@ -20,6 +20,21 @@ export const cardSpec = {
         actionLabel: "Chicago Branch: 2 Advancement-Counter legen",
       },
     ],
+    localizations: {
+      de: {
+        title: "Niederlassung Chicago",
+        rulesText:
+          "A, [3]: Lege zwei Entwicklungsmarker auf eine installierte Karte, die entwickelt werden kann.",
+        capabilityText: [
+          {
+            capabilityKey: capabilityKey(
+              "abilities_activated_corp_main_distribute_advancement_counters",
+            ),
+            actionLabel: "Zwei Entwicklungsmarker legen",
+          },
+        ],
+      },
+    },
   },
   rules: {
     schemaVersion: "card-rules-v1",

@@ -12,6 +12,13 @@ export const cardSpec = {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
       "When Runner accesses Pattel Antibody, you may pay [3] to put a Pattel counter on all installed icebreakers, even if Pattel Antibody is not installed. Ignore this effect if Runner accesses Pattel Antibody from the Archives. Each Pattel counter on an icebreaker reduces its strength by 1. If Pattel Antibody is accessed from R&D, Runner must show it to you.",
+    localizations: {
+      de: {
+        title: "Pattel-Antikörper",
+        rulesText:
+          "Greift der Runner auf Pattel Antibody zu, darfst du [3] zahlen, um auf jeden installierten Icebreaker einen Pattel-Counter zu legen, auch wenn die Karte nicht installiert ist. Aus den Archiven gilt dieser Effekt nicht. Jeder Pattel-Counter verringert die Stärke seines Icebreakers um 1. Bei Zugriff aus R&D muss der Runner dir die Karte zeigen.",
+      },
+    },
   },
   rules: {
     schemaVersion: "card-rules-v1",

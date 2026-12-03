@@ -18,6 +18,19 @@ export const cardSpec = {
         actionLabel: "Solo Squad: Dem Runner 1 Meat Damage zufügen",
       },
     ],
+    localizations: {
+      de: {
+        title: "Solo-Trupp",
+        rulesText:
+          "A: Verursache 1 Fleischschaden. Verwende diese Fähigkeit nur, falls der Runner getaggt ist.",
+        capabilityText: [
+          {
+            capabilityKey: capabilityKey("abilities_activated_corp_main_damage"),
+            actionLabel: "1 Fleischschaden verursachen",
+          },
+        ],
+      },
+    },
   },
   rules: {
     schemaVersion: "card-rules-v1",
