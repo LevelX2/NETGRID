@@ -812,4 +812,5 @@ export const CARD_CAPABILITY_IDS: readonly (readonly [number, string] | null)[] 
   [672, "choose_rez_ice_subtype"],
   [638, "maintenance_entry_credit_reward"],
   [663, "trash_resource_after_multiple_runs"],
+  [688, "scored_agenda_gain_credits_per_scored_agenda_point_on_score"],
 ];

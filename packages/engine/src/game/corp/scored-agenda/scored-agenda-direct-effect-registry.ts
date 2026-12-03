@@ -82,6 +82,19 @@ export const SCORED_AGENDA_DIRECT_EFFECT_RESOLVERS: readonly ScoredAgendaDirectE
         ),
     },
     {
+      id: "gain_credits_per_scored_agenda_point_on_score_effect",
+      kind: "gain_credits_per_scored_agenda_point_on_score",
+      mode: "agenda_kind",
+      resolveOnScore: (context) =>
+        applyDirectScoreEconomyEffects(
+          context.host,
+          context.cardId,
+          context.definition,
+          context.scoredAgenda,
+          context.legalAction,
+        ),
+    },
+    {
       id: "add_counters_on_score_effect",
       kind: "add_counters_on_score",
       mode: "agenda_kind",

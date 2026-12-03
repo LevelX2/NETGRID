@@ -150,6 +150,7 @@ describe("scored agenda sequence contract matrix", () => {
       "add_counters_on_score_effect",
       "fixed_bonus_agenda_points_score_effect",
       "gain_credits_on_score_effect",
+      "gain_credits_per_scored_agenda_point_on_score_effect",
       "overadvance_score_effects",
       "purge_runner_virus_counters_and_prevent_next_effect",
       "score_credit_swing_threshold_effect",

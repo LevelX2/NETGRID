@@ -54,7 +54,7 @@ export function agendaPoints(state: GameState, side: Side): number {
 }
 
 export function agendaPointsForScoredCard(
-  state: GameState,
+  state: Pick<GameState, "cardInstances">,
   cardId: CardInstanceId,
 ): number {
   const definition = definitionFor(state, cardId);
@@ -68,14 +68,14 @@ export function agendaPointsForScoredCard(
 }
 
 function cardCounter(
-  state: GameState,
+  state: Pick<GameState, "cardInstances">,
   cardId: CardInstanceId,
   counterType: CounterType,
 ): number {
   return state.cardInstances[cardId]?.counters?.[counterType] ?? 0;
 }
 
-function definitionFor(state: GameState, id: CardInstanceId) {
+function definitionFor(state: Pick<GameState, "cardInstances">, id: CardInstanceId) {
   const instance = state.cardInstances[id];
   if (!instance) throw new Error(`CardInstance fehlt: ${id}`);
   const definition = CARD_DEFINITIONS_BY_ID[instance.definitionId];
