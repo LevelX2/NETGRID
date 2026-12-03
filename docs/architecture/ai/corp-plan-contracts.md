@@ -1830,6 +1830,19 @@ endet die Projektion an einer Engine-Beobachtungsgrenze. Native Kontrollen
 prüfen den ganzen Modus-/Run-/Zugwechsel einschließlich Auswahl, Aufschub,
 normaler Zahlung, Sichtbarkeitsgrenze und Journal-Replay.
 
+Eine angebotene Operation mit genau einem kanonischen
+`repair_maintained_cards`-Effekt erreicht denselben Defense-Owner. Die
+Enginequote v2 bindet die verbrauchte Operationsquelle getrennt vom
+reparierten ICE und projiziert Zahlung, Effekt und Archivablage über den
+echten Ausführungsowner auf einem isolierten Zustand. Sie benötigt keine
+bezahlbare normale Reparatur als Schwesterangebot. Jede Quellenroute behält
+ihre eigene Signalidentität; gleiche Ziele verschmelzen ihre unterschiedlichen
+Aktions- und Kartenbindungen nicht. Aufschub, Reserven und sichtbarer
+Schutzgewinn werden anschließend unverändert geprüft. Paarung 1006 G6 D22
+belegt die zuvor fehlende Zulassung; native Kontrollen sichern null Credits,
+ungerezzt bleibendes ICE, Quellenverbrauch und Replay. Daraus folgt keine
+pauschale Pflicht, eine Reparaturkarte für jede billigere Zahlung zu verbrauchen.
+
 ### Vertikale Implementierung
 
 Bei gleich dringlichen generischen Installationsrouten ordnet Defense den
