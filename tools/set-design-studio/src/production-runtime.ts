@@ -372,17 +372,25 @@ export function publishProductionLayout(production: CardProduction): string[] {
   ])
     .split(/\r?\n/)
     .filter(Boolean);
+  const catalog = readAuthoringCatalog(production.sourceRepository);
+  const layoutSources = new Set([
+    ...renderingSourcePaths(catalog),
+    ...catalog.documents
+      .filter((entry) => entry.group === "layout")
+      .map((entry) => entry.path),
+  ]);
+  const outsideLayout = files.filter(
+    (file) =>
+      !layoutSources.has(file) &&
+      !(
+        file.startsWith("docs/ui-designsets/maintenance-window/") &&
+        /\.(?:mjs|svg|md|png)$/.test(file)
+      ),
+  );
   ensure(
-    files.every(
-      (file) =>
-        (file.startsWith("docs/ui-designsets/maintenance-window/") &&
-          /\.(?:mjs|svg|md|png)$/.test(file)) ||
-        file === "scripts/lib/card-rule-symbols.mjs" ||
-        file ===
-          "docs/ui-designsets/maintenance-window-studio/type-card-previews.md",
-    ),
+    !outsideLayout.length,
     "PRODUCTION_LAYOUT_SCOPE",
-    "Der Layoutauftrag hat Dateien außerhalb der Vorlagen und ihrer Dokumentation verändert.",
+    `Der Layoutauftrag hat Dateien außerhalb der gebundenen Renderquellen und ihrer Dokumentation verändert: ${outsideLayout.join(", ")}.`,
     422,
   );
   if (!files.length) return [];
