@@ -95,6 +95,22 @@ export function chronicleEventDetail(
   });
   const detail = (key: string, values: Record<string, string | number> = {}) =>
     t(`details.${key}`, values);
+  if (typeof p.conditionalAccessBonusApplied === "boolean")
+    return say(
+      p.conditionalAccessBonusApplied
+        ? "conditionalAccessAdded"
+        : "conditionalAccessNotAdded",
+      { amount: known(n("additionalAccessCount")) },
+      undefined,
+      "run",
+    );
+  if (b("runStartExposePaid") === false)
+    return say(
+      "runStartExposeDeclined",
+      { source: name(d("runStartExposeSourceDefinitionId")) ?? source },
+      undefined,
+      "run",
+    );
   const roll = payloadRandomRoll(p);
 
   if (
@@ -1482,6 +1498,25 @@ export function chronicleEventSupplement(
   const source =
     item.cardTitle ?? s("sourceTitle", "title") ?? t("card.unknown");
   const subject = item.actor ? t(`side.${item.actor}`) : t("actor.game");
+  if (boolean(p, "runStartExposeChoice") === true)
+    outcomes.push(
+      t("details.runStartExposeOffered", {
+        source:
+          name(
+            firstDefinitionId(p, ["runStartExposeChoiceSourceDefinitionId"]),
+          ) ?? t("card.unknown"),
+        server: chronicleServerLabel(s("serverLabel", "serverId"), t),
+      }),
+    );
+  if (boolean(p, "runStartExposePaid") === true)
+    outcomes.push(
+      t("details.runStartExposePaid", {
+        source:
+          name(firstDefinitionId(p, ["runStartExposeSourceDefinitionId"])) ??
+          t("card.unknown"),
+        amount: known(n("runStartExposeCreditsPaid")),
+      }),
+    );
   if (s("runStartIceMoveDecision") === "offered") {
     const ids = cardDefinitionIdsFromCsv(p.runStartIceMoveSourceDefinitionIds);
     const sources = ids.map(name);

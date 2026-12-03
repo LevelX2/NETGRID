@@ -10,6 +10,7 @@ export function validateRunState(errors: string[], state: GameState): void {
   validateMaintenanceAccessState(errors, state);
   for (const key of [
     "hasPassedIce",
+    "runnerMaintenanceEntryThisRun",
     "successfulRunCounterTriggersApplied",
     "successfulRunCounterPreventionPending",
   ] as const) {
@@ -22,6 +23,13 @@ export function validateRunState(errors: string[], state: GameState): void {
       !state.pendingVirusCounterPrevention)
   )
     errors.push("Successful-run virus prevention has no bound pending queue.");
+  if (
+    state.run?.runnerMaintenanceEntryAtSuccess !== undefined &&
+    (typeof state.run.runnerMaintenanceEntryAtSuccess !== "boolean" ||
+      (state.run.runnerMaintenanceEntryAtSuccess &&
+        state.run.runnerMaintenanceEntryThisRun !== true))
+  )
+    errors.push("Run overload success snapshot has no valid event binding.");
   const delta = state.run?.encounterIceStrengthDelta;
   if (delta !== undefined && (!Number.isSafeInteger(delta) || delta >= 0))
     errors.push(
