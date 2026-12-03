@@ -7,6 +7,8 @@ import {
   Pause,
   Play,
   Route,
+  Square,
+  SquareCheck,
   Wrench,
   X,
   Zap,
@@ -372,6 +374,10 @@ export function ActionLeadIcon({
   action: LegalAction;
   size?: number;
 }) {
+  if (action.type === "set_hosted_credit_reservation") {
+    const Icon = action.payload?.reserveHostedCredits === false ? SquareCheck : Square;
+    return <Icon size={size} aria-hidden="true" />;
+  }
   if (action.type === "jack_out") return <X size={size} aria-hidden="true" />;
   if (action.type === "continue_run")
     return <Route size={size} aria-hidden="true" />;

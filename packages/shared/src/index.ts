@@ -161,6 +161,7 @@ export type TimingPointId =
   | "game.checkpoint";
 
 export type ActionType =
+  | "set_hosted_credit_reservation"
   | "enter_maintenance"
   | "decline_maintenance"
   | "repair_card"
@@ -835,6 +836,8 @@ export type PublicEventPayload = Partial<AccessProgress> & {
   runnerCostPenaltySupportWindowOpened?: boolean;
   runnerCostPenaltySupportWindowId?: RunnerPaymentWindowId;
   runnerCostPenaltySupportOriginalActionId?: string;
+  hostedCreditsReserved?: boolean;
+  hostedCreditsAfter?: number;
 };
 
 export type SpecialZoneKind = "set_aside" | "removed_from_game";
@@ -1714,6 +1717,8 @@ export type CardInstance = {
   /** Authoritative scoring transition; simultaneous scores share this value. */
   scoredAtStateVersion?: number;
   counters?: Partial<Record<CounterType, number>>;
+  /** Installed finite credit source excluded from automatic payments until released. */
+  hostedCreditsReserved?: true;
   /** Public installed state; repair is independent of active card text. */
   maintenance?: true;
   tapped?: boolean;
@@ -3877,6 +3882,8 @@ export type CounterCreditRefreshBehavior = "refill_to_capacity_if_used";
 
 export type CounterCreditPool = {
   kind: CounterCreditPoolKind;
+  /** The owner has withheld this source from current and future payment budgets. */
+  reserved?: true;
   capacity?: number;
   uses?: readonly CounterCreditUse[];
   requireHostedBreakerForIcebreakerUse?: true;

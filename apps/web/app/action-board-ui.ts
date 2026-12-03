@@ -102,6 +102,7 @@ const DECISION_ACTION_TYPES = new Set<LegalAction["type"]>([
 ]);
 
 const ACTION_GROUP_LABELS: Record<LegalAction["type"], string> = {
+  set_hosted_credit_reservation: "Credits",
   mandatory_draw: "Karten ziehen",
   gain_credit: "Credits",
   draw_card: "Karten ziehen",
@@ -764,6 +765,11 @@ export function counterDisplayTooltipText(
 ): string {
   const amount = safeCounterDisplayAmount(display.amount);
   const countLabel = `${amount} ${counterDisplayShortLabel(display.label)}`;
+  if (display.creditPool?.reserved)
+    return actionPresentationText(locale, "tooltipHostedCreditsReserved", {
+      amount,
+      credits: actionPresentationNoun(locale, "credit", amount),
+    });
   if (display.id === "ice_mark_modifier") {
     const effect = actionPresentationText(locale, "tooltipIceTransmutation", {
       amount,
@@ -1428,7 +1434,7 @@ export function actionGroupLabel(
   if (locale === "de") return ACTION_GROUP_LABELS[type] ?? "Weitere Aktionen";
   if (type === "mandatory_draw" || type === "draw_card")
     return actionPresentationText(locale, "groupCards");
-  if (type === "gain_credit")
+  if (type === "gain_credit" || type === "set_hosted_credit_reservation")
     return actionPresentationText(locale, "groupCredits");
   if (type === "activated_card_ability")
     return actionPresentationText(locale, "groupCardAbility");
@@ -1516,7 +1522,8 @@ export function actionButtonLabel(
   if (
     action.type === "enter_maintenance" ||
     action.type === "decline_maintenance" ||
-    action.type === "repair_card"
+    action.type === "repair_card" ||
+    action.type === "set_hosted_credit_reservation"
   )
     return localizedActionButtonLabel(action, locale, cardPresentationsById, actionCard);
   const capabilityLabel = localizedCardCapabilityActionLabel(action, locale);
@@ -1719,6 +1726,8 @@ function localizedActionButtonLabel(
       | "actionRezCard"
       | "actionOverloadCard"
       | "actionMaintainCard"
+      | "actionReserveNamedHostedCredits"
+      | "actionReleaseNamedHostedCredits"
       | "actionTrashCard"
       | "actionStealCard",
     fallbackKey:
@@ -1730,6 +1739,8 @@ function localizedActionButtonLabel(
       | "actionRez"
       | "actionEnterMaintenance"
       | "actionRepairCard"
+      | "actionReserveHostedCredits"
+      | "actionReleaseHostedCredits"
       | "actionTrash"
       | "actionSteal"
       | "actionStealAgenda",
@@ -1738,6 +1749,10 @@ function localizedActionButtonLabel(
       ? actionPresentationText(locale, key, { card: title })
       : actionPresentationText(locale, fallbackKey);
   switch (action.type) {
+    case "set_hosted_credit_reservation":
+      return action.payload?.reserveHostedCredits === true
+        ? named("actionReserveNamedHostedCredits", "actionReserveHostedCredits")
+        : named("actionReleaseNamedHostedCredits", "actionReleaseHostedCredits");
     case "mandatory_draw":
       return actionPresentationText(locale, "actionMandatoryDraw");
     case "gain_credit": {
@@ -2123,7 +2138,8 @@ export function contextualCardActionLabel(
   if (
     action.type === "enter_maintenance" ||
     action.type === "decline_maintenance" ||
-    action.type === "repair_card"
+    action.type === "repair_card" ||
+    action.type === "set_hosted_credit_reservation"
   )
     return localizedActionButtonLabel(action, locale, cardPresentationsById, actionCard, true);
   const capabilityLabel = localizedCardCapabilityActionLabel(action, locale);

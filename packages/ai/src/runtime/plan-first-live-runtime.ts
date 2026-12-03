@@ -252,7 +252,10 @@ import {
   runnerCentralPressureCadence,
   runnerCentralPressureHasMaterialMarginalValue,
 } from "../runner/central-pressure/central-pressure-signals";
-import { runnerCreditBankActionDispositions } from "../runner/credit-bank/credit-bank-dispositions";
+import {
+  runnerCreditBankActionDispositions,
+  runnerHostedCreditReservationDispositions,
+} from "../runner/credit-bank/credit-bank-dispositions";
 import { bindRunnerCreditBankCoverageFunding } from "../runner/credit-bank/credit-bank-coverage-funding";
 import { runnerCreditBankSignals } from "../runner/credit-bank/credit-bank-signals";
 import { reconcileRunnerCreditBankRunFunding } from "../runner/credit-bank/credit-bank-funding-revalidation";
@@ -1888,6 +1891,11 @@ export function runnerActionDispositions(
       ...(domain.recurringEconomy ?? []),
       ...(domain.resourceLifecycle ?? []),
     ].flatMap((signal) => signal.actionIds),
+  )) {
+    addDisposition(disposition);
+  }
+  for (const disposition of runnerHostedCreditReservationDispositions(
+    input.legalActions,
   )) {
     addDisposition(disposition);
   }

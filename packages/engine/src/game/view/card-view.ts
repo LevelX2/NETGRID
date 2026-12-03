@@ -684,6 +684,7 @@ function restrictedPoolCounterDisplays(
       usageHint: "spendable",
       creditPool: {
         kind: "restricted_credit",
+        ...(instance.hostedCreditsReserved ? { reserved: true as const } : {}),
         ...(restrictedSource
           ? {
               uses: restrictedSource.usableFor.slice(),

@@ -166,6 +166,14 @@ bestätigt die Ansicht lokal.
 
 ## Semantische Chronikdetails und Regressionen
 
+`set_hosted_credit_reservation` veröffentlicht die bekannte Quellenkarte,
+`hostedCreditsReserved` und `hostedCreditsAfter` aus dem ausgeführten Zustand.
+Die Chronik nennt in DE/EN/FR aus beiden Sichten Quelle, Betrag und die
+tatsächliche Sperre beziehungsweise Freigabe der automatischen Zahlung.
+Die Kartenmenüzeile ist eine lokalisierte Checkbox mit konstantem Text;
+Aktionslisten unterscheiden Aufbewahren und Freigeben. Der Status liegt im
+Spielzustand und ist auch nach Reconnect oder im Replay verfügbar.
+
 `formatChronicleEvent` verwendet bei gesetztem `context.translate` direkt
 `formatSemanticChronicleEvent`. Die Spezialfälle des älteren deutschen
 Formatters werden dabei nicht automatisch übernommen. Der produktive Pfad

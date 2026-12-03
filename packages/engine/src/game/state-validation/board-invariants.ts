@@ -1,4 +1,5 @@
 import type { CardInstance, CardInstanceId, GameState } from "@netgrid/shared";
+import { isReservableRunnerCreditSource } from "../payment/runner-hosted-credit-reservation";
 import { definitionFor } from "../state/card-server-lookup";
 import { corpServerIdsAreCanonicalAndUnique } from "../state/remote-server-id";
 
@@ -51,6 +52,12 @@ export function validateCardPlacement(
   }
 
   for (const [id, instance] of Object.entries(state.cardInstances)) {
+    if (
+      instance.hostedCreditsReserved !== undefined &&
+      (instance.hostedCreditsReserved !== true ||
+        !isReservableRunnerCreditSource(state, id))
+    )
+      errors.push(`CardInstance ${id} has invalid hosted credit reservation.`);
     if (
       instance.maintenance !== undefined &&
       (instance.maintenance !== true ||

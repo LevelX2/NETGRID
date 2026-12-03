@@ -4,7 +4,7 @@ export function visibleRunnerRunCreditPool(
     known: boolean;
     counterDisplays?: readonly {
       amount: number;
-      creditPool?: { uses?: readonly string[] };
+      creditPool?: { uses?: readonly string[]; reserved?: true };
     }[];
   }[],
 ): number {
@@ -13,6 +13,7 @@ export function visibleRunnerRunCreditPool(
     return (
       sum +
       (card.counterDisplays ?? []).reduce((cardSum, display) => {
+        if (display.creditPool?.reserved) return cardSum;
         const uses = display.creditPool?.uses ?? [];
         if (
           uses.includes("using_icebreaker_during_run") ||

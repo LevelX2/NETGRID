@@ -2365,6 +2365,8 @@
       "countersPurged": "{subject} : compteurs purgés.",
       "abilityUsed": "{subject} : capacité de {card} utilisée.",
       "cardMaintained": "{subject} : maintenance de {card} effectuée · pion Surcharge retiré.",
+      "hostedCreditsReserved": "{subject} : {count, plural, one {# crédit conservé} other {# crédits conservés}} sur {card} · paiement automatique désactivé.",
+      "hostedCreditsReleased": "{subject} : {count, plural, one {# crédit de {card} à nouveau disponible} other {# crédits de {card} à nouveau disponibles}} pour le paiement automatique.",
       "hiddenIceMaintained": "{subject} : maintenance d’une glace cachée protégeant {server} effectuée · pion Surcharge retiré.",
       "hiddenRootMaintained": "{subject} : maintenance d’une carte cachée dans la racine de {server} effectuée · pion Surcharge retiré.",
       "hiddenCardMaintained": "{subject} : maintenance d’une carte cachée effectuée · pion Surcharge retiré.",

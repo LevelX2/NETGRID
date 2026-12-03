@@ -121,7 +121,10 @@ export const RUNNER_TURN_PLANNING_MODULE_COVERAGE: readonly RunnerTurnPlanningMo
       moduleId: "runner.credit_bank",
       horizonCapability: "context_dependent",
       ownerKind: "economy",
-      semanticActionPatterns: [...ECONOMY_SEMANTICS],
+      semanticActionPatterns: [
+        ...ECONOMY_SEMANTICS,
+        "payment.set_hosted_credit_reservation",
+      ],
     },
     {
       moduleId: "runner.economy",
