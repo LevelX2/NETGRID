@@ -11,6 +11,13 @@ export const cardSpec = {
   text: {
     schemaVersion: "canonical-card-text-v1",
     rulesText: "Play only if Runner is tagged. Runner loses all bits.",
+    localizations: {
+      de: {
+        title: "Kontosperrung",
+        rulesText:
+          "Spiele diese Karte nur, falls der Runner getaggt ist. Der Runner verliert alle Credits.",
+      },
+    },
   },
   rules: {
     schemaVersion: "card-rules-v1",

@@ -11,6 +11,9 @@ export const cardSpec = {
   text: {
     schemaVersion: "canonical-card-text-v1",
     rulesText: "Gain [9].",
+    localizations: {
+      de: { title: "Forderungseinzug", rulesText: "Erhalte [9]." },
+    },
   },
   rules: {
     schemaVersion: "card-rules-v1",

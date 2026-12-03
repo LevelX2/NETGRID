@@ -9,6 +9,7 @@ import {
   UPGRADE_FRAME_ID,
   ICE_FRAME_ID,
   NODE_FRAME_ID,
+  OPERATION_FRAME_ID,
 } from "./lib/corp-card-renderer.mjs";
 
 const repoRoot = path.resolve(
@@ -31,7 +32,7 @@ if (
     previous.cards.length
 )
   throw Error("Duplicate localized illustration binding in cards.de.json");
-const supportedTypes = ["agenda", "upgrade", "ice", "asset"];
+const supportedTypes = ["agenda", "upgrade", "ice", "asset", "operation"];
 const sourceSetTypes = {
   "originalset-v1": supportedTypes,
   proteus: ["ice", "asset"],
@@ -72,12 +73,14 @@ const typeLabels = {
   upgrade: "Upgrade",
   ice: "Ice",
   asset: "Node",
+  operation: "Operation",
 };
 const frameIds = {
   agenda: AGENDA_FRAME_ID,
   upgrade: UPGRADE_FRAME_ID,
   ice: ICE_FRAME_ID,
   asset: NODE_FRAME_ID,
+  operation: OPERATION_FRAME_ID,
 };
 const iceKinds = {
   wall: "wall",
@@ -139,6 +142,18 @@ function printedIceStrength(source) {
   if (source.strengthModel?.kind === "paid_x") return "X";
   throw Error(
     `Missing or unsupported printed ICE strength: ${source.printingId}`,
+  );
+}
+function printedOperationCost(source) {
+  if (
+    source.playCost?.kind === "fixed" &&
+    Number.isSafeInteger(source.playCost.credits) &&
+    source.playCost.credits >= 0 &&
+    source.numeric.cost === source.playCost.credits
+  )
+    return source.playCost.credits;
+  throw Error(
+    `Missing or unsupported printed operation cost: ${source.printingId}`,
   );
 }
 const cards = sources
@@ -209,6 +224,9 @@ const cards = sources
       agendaPoints: source.numeric.agendaPoints,
       rezCost: source.numeric.rezCost,
       trashCost: source.numeric.trashCost,
+      ...(source.type === "operation"
+        ? { playCost: printedOperationCost(source) }
+        : {}),
       sourceText: source.text,
       localizedRulesText: german.rulesText,
       artPrompt: binding.artPrompt,
@@ -267,7 +285,7 @@ const out = {
     "cardId bleibt die Regelidentität; Bilddateien und Bildauflösung verwenden printingId.",
     "Diese Skin-Schicht ist keine Regelautorität und ändert keine LegalActions, Replay-, StateHash-, KI- oder Decklegalitätsdaten.",
     "Deutsche Titel, vollständige Regeln, Typen und Werte stammen aus den jeweiligen CardSpecs; Bildbindungen und Herkunft stammen aus diesem Manifest.",
-    "Agenden, Upgrades, ICE und Nodes verwenden ihre gemeinsamen Typrahmen. Der kanonische Kartentyp asset wird als Node gesetzt. ICE-Profile werden aus den strukturierten Untertypen gewählt; fehlende deutsche Bilder folgen der bestehenden englischen Anzeige.",
+    "Agenden, Upgrades, ICE, Nodes und Operations verwenden ihre gemeinsamen Typrahmen. Der kanonische Kartentyp asset wird als Node gesetzt. ICE-Profile werden aus den strukturierten Untertypen gewählt; fehlende deutsche Bilder folgen der bestehenden englischen Anzeige.",
   ],
   cards:
     id === null

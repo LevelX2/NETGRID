@@ -64,7 +64,7 @@ test("all 106 ICE bind canonical German rules, original values and generated art
   assert.equal(cards.length, 106);
   assert.deepEqual(skin.scope.sets, {
     "originalset-v1": {
-      expected: 160,
+      expected: 187,
       actual: skin.cards.filter((card) => card.sourceSetId === "originalset-v1")
         .length,
     },

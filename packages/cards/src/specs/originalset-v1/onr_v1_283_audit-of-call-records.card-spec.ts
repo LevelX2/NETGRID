@@ -12,6 +12,13 @@ export const cardSpec = {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
       "Play only if Runner attempted two or more runs during last turn. Trace 5 - If successful, give Runner 1 tag.",
+    localizations: {
+      de: {
+        title: "Verbindungsdatenprüfung",
+        rulesText:
+          "Spiele diese Karte nur, falls der Runner während des letzten Zuges zwei oder mehr Runs versucht hat.\n\nTrace 5 – Gib dem Runner bei erfolgreichem Trace 1 Tag.",
+      },
+    },
   },
   rules: {
     schemaVersion: "card-rules-v1",

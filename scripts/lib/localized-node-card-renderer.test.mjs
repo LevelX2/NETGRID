@@ -12,7 +12,11 @@ const root = new URL("../../data/card-assets/localized/de/", import.meta.url);
 const skin = JSON.parse(await readFile(new URL("cards.de.json", root), "utf8"));
 const cards = skin.cards.filter((card) => card.type === "asset");
 const catalog = createRuntimeCardsById();
-const setLabels = { "originalset-v1": "ORIGINALSET", proteus: "PROTEUS", classic: "CLASSIC" };
+const setLabels = {
+  "originalset-v1": "ORIGINALSET",
+  proteus: "PROTEUS",
+  classic: "CLASSIC",
+};
 const expected = new Map([
   [520, ["ACME Spar- und Kreditbank", 0, 0]],
   [521, ["BBS-Flüsterkampagne", 0, 4]],
@@ -33,9 +37,14 @@ test("all 56 Nodes bind German rules, original values and actual illustration by
   );
   assert.equal(cards.length, 56);
   assert.deepEqual(skin.scope.counts.asset, { expected: 56, actual: 56 });
-  assert.equal(skin.scope.actualCount, 221);
-  assert.equal(skin.scope.expectedCount, 221);
-  assert.equal(skin.status, "complete_localized_cards_display_only");
+  assert.equal(skin.scope.actualCount, skin.cards.length);
+  assert.equal(skin.scope.expectedCount, 248);
+  assert.equal(
+    skin.status,
+    skin.scope.actualCount === skin.scope.expectedCount
+      ? "complete_localized_cards_display_only"
+      : "partial_localized_cards_display_only",
+  );
   const tooltips = Object.fromEntries(
     await Promise.all(
       ["originalset-v1", "proteus", "classic"].map(async (set) => [

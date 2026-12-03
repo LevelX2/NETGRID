@@ -11,6 +11,7 @@ export const AGENDA_FRAME_ID = "maintenance-window-agenda-v1";
 export const UPGRADE_FRAME_ID = "maintenance-window-upgrade-v1";
 export const ICE_FRAME_ID = "maintenance-window-ice-v1";
 export const NODE_FRAME_ID = "maintenance-window-node-v1";
+export const OPERATION_FRAME_ID = "maintenance-window-operation-v1";
 export { WIDTH, HEIGHT };
 
 export function renderAgendaCardSvg(page, source, artBytes) {
@@ -55,6 +56,20 @@ export function renderNodeCardSvg(page, source, artBytes) {
   );
 }
 
+export function renderOperationCardSvg(page, source, artBytes) {
+  return renderCorpCardSvg(
+    page,
+    {
+      ...source,
+      family: "operation",
+      cost: source.playCost,
+      points: null,
+      trash: null,
+    },
+    artBytes,
+  );
+}
+
 export function renderIceCardSvg(page, source, artBytes) {
   if (!["wall", "code_gate", "sentry"].includes(source.iceKind))
     throw Error(`Missing or ambiguous ICE frame subtype: ${source.id}`);
@@ -79,7 +94,9 @@ async function renderCorpCardSvg(page, source, artBytes) {
     ? ["cost", "points"]
     : source.family === "ice"
       ? ["cost", "strength"]
-      : ["cost", "trash"])
+      : source.family === "operation"
+        ? ["cost"]
+        : ["cost", "trash"])
     if (
       !(source.family === "ice" && key === "strength" && source[key] === "X") &&
       (!Number.isSafeInteger(source[key]) || source[key] < 0)
@@ -108,7 +125,14 @@ async function renderCorpCardSvg(page, source, artBytes) {
   const card = {
     ...source,
     side: "corp",
-    costLabel: source.family === "agenda" ? "ADV" : "REZ",
+    costLabel:
+      source.family === "agenda"
+        ? "ADV"
+        : source.family === "operation"
+          ? source.locale === "de"
+            ? "KOSTEN"
+            : "COST"
+          : "REZ",
     pointsLabel: source.locale === "de" ? "PUNKTE" : "POINTS",
     strength: source.family === "ice" ? source.strength : null,
     paragraphs,
