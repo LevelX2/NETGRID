@@ -10,6 +10,8 @@ export type CardProduction = {
   cleanupProblem?: string;
   faces?: { locale: "de" | "en"; imageUrl: string; sha256: string }[];
   artifact: ArtifactRevision;
+  /** Proposed extension for a newly approved card; committed with the card. */
+  skeletonRevision?: ArtifactRevision;
   editorialProposal?: {
     artifact: ArtifactRevision;
     reason: string;

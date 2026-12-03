@@ -707,7 +707,11 @@ export class SetProjectRepository {
       );
     }
   }
-  proposeArtifact(projectId: string, value: unknown): ArtifactRevision {
+  proposeArtifact(
+    projectId: string,
+    value: unknown,
+    skeletonRevisionId?: string,
+  ): ArtifactRevision {
     this.transaction();
     const data = object(value, [
       "expectedSetRevision",
@@ -723,7 +727,25 @@ export class SetProjectRepository {
       409,
     );
     const content = validateSetArtifactContent(data.content);
-    this.validateContent(project, content);
+    const author = actor(data.author);
+    let skeleton = this.skeleton(project);
+    if (skeletonRevisionId !== undefined) {
+      const proposed = this.getArtifactRevision(skeletonRevisionId);
+      check(
+        content.kind === "card" &&
+          proposed.projectId === projectId &&
+          proposed.content.kind === "set_skeleton" &&
+          proposed.baseSetRevision === project.setRevision &&
+          proposed.baseRevisionId === project.artifactHeads["set-skeleton"] &&
+          canonical(proposed.binding) === canonical(project.binding) &&
+          canonical(proposed.author) === canonical(author),
+        "SLOT_PROPOSAL_MISMATCH",
+        "Neuer Kartenplatz benötigt das aktuelle Setgerüst desselben gebundenen Autorenauftrags.",
+        409,
+      );
+      skeleton = proposed.content;
+    }
+    this.validateContent(project, content, skeleton);
     const key = artifactId(content);
     const predecessorRevisionId =
       data.predecessorRevisionId === null
@@ -751,7 +773,7 @@ export class SetProjectRepository {
       baseRevisionId,
       baseSetRevision: project.setRevision,
       binding: project.binding,
-      author: actor(data.author),
+      author,
       content,
     };
     const contentHash = hash(basis);
