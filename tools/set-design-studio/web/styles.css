@@ -979,6 +979,10 @@
     min-height: 112px;
   }
   .card-tile {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    justify-content: flex-start;
     border: 1px solid var(--border);
     border-radius: 12px;
     background: var(--surface);
@@ -996,11 +1000,13 @@
   }
   .card-tile-banner {
     height: 68px;
+    flex-shrink: 0;
     position: relative;
     padding: 18px 20px;
     display: flex;
     justify-content: space-between;
     align-items: center;
+    gap: 12px;
     background-color: #e7eef6;
     background-image:
       linear-gradient(
@@ -1031,6 +1037,10 @@
     );
   }
   .card-id {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
     background: #fffef4e8;
     border: 1px solid #a4bdb466;
     color: #27454c;
@@ -1040,6 +1050,7 @@
     font-size: 0.76rem;
   }
   .card-side {
+    flex-shrink: 0;
     color: #526a6e;
     font-size: 0.76rem;
     font-weight: 550;

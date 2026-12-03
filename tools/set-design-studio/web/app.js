@@ -1928,12 +1928,7 @@
             "card-tile",
           );
           tile.replaceChildren(
-            el(
-              "div",
-              "card-tile-banner",
-              el("span", "card-id", slot.id),
-              el("span", "card-side", slot.side === "corp" ? "KORP" : "RUNNER"),
-            ),
+            projectCardBanner(slot),
             el(
               "div",
               "card-tile-body",
@@ -2744,16 +2739,7 @@
               );
               tile.dataset.side = draft.content.side;
               tile.append(
-                el(
-                  "div",
-                  "card-tile-banner",
-                  el("span", "card-id", draft.content.slotId),
-                  el(
-                    "span",
-                    "card-side",
-                    draft.content.side === "corp" ? "KORP" : "RUNNER",
-                  ),
-                ),
+                projectCardBanner(draft.slot),
                 el(
                   "div",
                   "card-tile-body",
@@ -2823,6 +2809,21 @@
     );
   }
 
+  function projectCardBanner(slot) {
+    const identifier = el(
+      "span",
+      "card-id",
+      slot.id.length > 24 ? designTypeNames[slot.cardType] : slot.id,
+    );
+    identifier.title = `Kartenkennung: ${slot.id}`;
+    return el(
+      "div",
+      "card-tile-banner",
+      identifier,
+      el("span", "card-side", slot.side === "corp" ? "KORP" : "RUNNER"),
+    );
+  }
+
   function showProjectCard(slot, revision, context = { kind: "accepted" }) {
     const content = revision?.content;
     const node = dialog(
@@ -2839,6 +2840,7 @@
         badge(designTypeNames[content?.cardType || slot.cardType]),
         context.kind === "tested" ? null : badge(rarityNames[slot.rarity]),
       ),
+      definitions([["Kartenkennung", slot.id]]),
       context.kind === "tested"
         ? el(
             "p",
