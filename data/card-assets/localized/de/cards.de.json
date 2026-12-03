@@ -2,20 +2,21 @@
   "schemaVersion": "localized-card-skin-v1",
   "locale": "de",
   "skinId": "de-corp-cards",
-  "status": "complete_localized_cards_display_only",
+  "status": "partial_localized_cards_display_only",
   "sourceSetIds": ["originalset-v1", "proteus", "classic"],
   "sourceRegistry": "@netgrid/catalog#createRuntimeCardsById",
   "scope": {
-    "cardTypes": ["agenda", "upgrade", "ice"],
-    "expectedCount": 165,
-    "actualCount": 165,
+    "cardTypes": ["agenda", "upgrade", "ice", "asset"],
+    "expectedCount": 206,
+    "actualCount": 175,
     "counts": {
       "agenda": { "expected": 33, "actual": 33 },
       "upgrade": { "expected": 26, "actual": 26 },
-      "ice": { "expected": 106, "actual": 106 }
+      "ice": { "expected": 106, "actual": 106 },
+      "asset": { "expected": 41, "actual": 10 }
     },
     "sets": {
-      "originalset-v1": { "expected": 119, "actual": 119 },
+      "originalset-v1": { "expected": 160, "actual": 129 },
       "proteus": { "expected": 35, "actual": 35 },
       "classic": { "expected": 11, "actual": 11 }
     },
@@ -27,7 +28,7 @@
     "cardId bleibt die Regelidentität; Bilddateien und Bildauflösung verwenden printingId.",
     "Diese Skin-Schicht ist keine Regelautorität und ändert keine LegalActions, Replay-, StateHash-, KI- oder Decklegalitätsdaten.",
     "Deutsche Titel, vollständige Regeln, Typen und Werte stammen aus den jeweiligen CardSpecs; Bildbindungen und Herkunft stammen aus diesem Manifest.",
-    "Agenden, Upgrades und ICE verwenden ihre gemeinsamen Typrahmen. ICE-Profile werden aus den strukturierten Untertypen gewählt; fehlende deutsche Bilder folgen der bestehenden englischen Anzeige."
+    "Agenden, Upgrades, ICE und Nodes verwenden ihre gemeinsamen Typrahmen. Der kanonische Kartentyp asset wird als Node gesetzt. ICE-Profile werden aus den strukturierten Untertypen gewählt; fehlende deutsche Bilder folgen der bestehenden englischen Anzeige."
   ],
   "cards": [
     {
@@ -3461,6 +3462,374 @@
       },
       "art": "art/onr_v1_280_zombie.png",
       "rendered": { "full": "rendered/full/onr_v1_280_zombie.png" }
+    },
+    {
+      "cardId": 520,
+      "printingId": "onr_v1_308_acme-savings-and-loan",
+      "sourceSetId": "originalset-v1",
+      "collectorNumber": "308",
+      "sourceTitle": "ACME Savings and Loan",
+      "localizedTitle": "ACME Spar- und Kreditbank",
+      "frameId": "maintenance-window-node-v1",
+      "type": "asset",
+      "displayOnly": true,
+      "sourceSubtypes": ["transactions"],
+      "localizedTypeLabel": "Node – Transaktionen",
+      "advancementRequirement": null,
+      "agendaPoints": null,
+      "rezCost": 0,
+      "trashCost": 0,
+      "sourceText": "Rezzing ACME S&L costs 1 agenda point, in addition to the normal cost. When you rez ACME S&L, gain [12] and trash ACME S&L. For the remainder of the game, pay [1] at the end of each of your turns, or lose the game. You can remove this effect, and score 1 agenda point, by taking an action to pay [12].",
+      "localizedRulesText": "Das Rezzen von ACME S&L kostet zusätzlich 1 Agendapunkt.\n\nBeim Rezzen erhältst du [12] und trashst ACME S&L. Bis zum Spielende zahlst du am Ende jedes eigenen Zuges [1] oder verlierst das Spiel.\n\nEine Aktion, [12]: Beende diesen Effekt und erhalte 1 Agendapunkt.",
+      "artPrompt": "Use case: stylized-concept. Asset type: original illustration for a NETGRID cyberpunk strategy card, artwork only. Primary request: ACME Savings and Loan. Scene: A corporate savings bank atrium at night, a central circular deposit vault and a discreet lending kiosk, dark metallic credit disks connected by substantial black cables to a locking mechanism; pale stone, bronze and cyan light. Clear architectural financial institution, no people needed.\nComposition: landscape 3:2, medium-wide view with ample real environment around every subject. Keep all essential objects and faces within the central 70 percent of the width and middle 55 percent of the height. Reserve the entire upper 24 percent for continuous scene background because the card title overlaps this area. Heads, hats, ears and important components must have clear breathing room and remain below this upper zone. Do not frame subjects close to image edges.\nStyle: polished detailed realistic science-fiction concept illustration with restrained painterly finish; sharp tangible materials, readable silhouettes, industrial corporate noir. Fill the entire canvas with the continuous illustrated environment, including both upper corners. No readable text, numbers, logos, watermarks, borders, black bars, letterboxing, frames or UI overlays. No official card artwork. Generate one image only.",
+      "artGeneration": {
+        "method": "imagegen built-in",
+        "status": "generated",
+        "generatedOn": "2026-12-03",
+        "sha256": "2efa05857b7509e339af54912fe2b6ed53028d690b569186c634011323ad9ccd",
+        "constraints": [
+          "no official artwork",
+          "no official frame",
+          "no logos",
+          "no readable text in image",
+          "full-bleed environment around the subject",
+          "head and essential features clear of the title overlay"
+        ]
+      },
+      "art": "art/onr_v1_308_acme-savings-and-loan.png",
+      "rendered": {
+        "full": "rendered/full/onr_v1_308_acme-savings-and-loan.png"
+      }
+    },
+    {
+      "cardId": 521,
+      "printingId": "onr_v1_309_bbs-whispering-campaign",
+      "sourceSetId": "originalset-v1",
+      "collectorNumber": "309",
+      "sourceTitle": "BBS Whispering Campaign",
+      "localizedTitle": "BBS-Flüsterkampagne",
+      "frameId": "maintenance-window-node-v1",
+      "type": "asset",
+      "displayOnly": true,
+      "sourceSubtypes": ["advertisement"],
+      "localizedTypeLabel": "Node – Werbung",
+      "advancementRequirement": null,
+      "agendaPoints": null,
+      "rezCost": 0,
+      "trashCost": 4,
+      "sourceText": "Put [16] from the bank on BBS Whispering Campaign when you rez it.  When all the bits have been removed, trash BBS Whispering Campaign. A: Take [2] from BBS Whispering Campaign.",
+      "localizedRulesText": "Beim Rezzen legst du [16] aus der Bank auf BBS Whispering Campaign. Sind alle Credits genommen, trashe BBS Whispering Campaign.\n\nA: Nimm [2] von BBS Whispering Campaign.",
+      "artPrompt": "Use case: stylized-concept. Asset type: original illustration for a NETGRID cyberpunk strategy card, artwork only. Primary request: BBS Whispering Campaign. Scene: A secluded corporate bulletin-board relay room, several small directional loudspeakers and clustered amber communication nodes whispering thin light pulses from one tangible server module to the next; warm amber signal paths, cool black server architecture.\nComposition: landscape 3:2, medium-wide view with ample real environment around every subject. Keep all essential objects and faces within the central 70 percent of the width and middle 55 percent of the height. Reserve the entire upper 24 percent for continuous scene background because the card title overlaps this area. Heads, hats, ears and important components must have clear breathing room and remain below this upper zone. Do not frame subjects close to image edges.\nStyle: polished detailed realistic science-fiction concept illustration with restrained painterly finish; sharp tangible materials, readable silhouettes, industrial corporate noir. Fill the entire canvas with the continuous illustrated environment, including both upper corners. No readable text, numbers, logos, watermarks, borders, black bars, letterboxing, frames or UI overlays. No official card artwork. Generate one image only.",
+      "artGeneration": {
+        "method": "imagegen built-in",
+        "status": "generated",
+        "generatedOn": "2026-12-03",
+        "sha256": "7a2c41412c557f33b954a66b45120170ed123e31252be284dc1cfb279c2bb2d2",
+        "constraints": [
+          "no official artwork",
+          "no official frame",
+          "no logos",
+          "no readable text in image",
+          "full-bleed environment around the subject",
+          "head and essential features clear of the title overlay"
+        ]
+      },
+      "art": "art/onr_v1_309_bbs-whispering-campaign.png",
+      "rendered": {
+        "full": "rendered/full/onr_v1_309_bbs-whispering-campaign.png"
+      }
+    },
+    {
+      "cardId": 522,
+      "printingId": "onr_v1_310_blood-cat",
+      "sourceSetId": "originalset-v1",
+      "collectorNumber": "310",
+      "sourceTitle": "Blood Cat",
+      "localizedTitle": "Blutkatze",
+      "frameId": "maintenance-window-node-v1",
+      "type": "asset",
+      "displayOnly": true,
+      "sourceSubtypes": ["ai"],
+      "localizedTypeLabel": "Node – KI",
+      "advancementRequirement": null,
+      "agendaPoints": null,
+      "rezCost": 6,
+      "trashCost": 0,
+      "sourceText": "A:Trace 5 -If trace is successful, give Runner a tag.",
+      "localizedRulesText": "A: Trace 5 – Bei Erfolg erhält der Runner einen Tag.",
+      "artPrompt": "Use case: stylized-concept. Asset type: original illustration for a NETGRID cyberpunk strategy card, artwork only. Primary request: Blood Cat. Scene: A sleek crimson and black cybernetic feline with a complete angular head, pointed metal ears and bright tracking optics crouches on a wide service platform, thin focused scanning beam in a rain-lit corporate data center; ominous and intelligent, no blood or gore.\nComposition: landscape 3:2, medium-wide view with ample real environment around every subject. Keep all essential objects and faces within the central 70 percent of the width and middle 55 percent of the height. Reserve the entire upper 24 percent for continuous scene background because the card title overlaps this area. Heads, hats, ears and important components must have clear breathing room and remain below this upper zone. Do not frame subjects close to image edges.\nStyle: polished detailed realistic science-fiction concept illustration with restrained painterly finish; sharp tangible materials, readable silhouettes, industrial corporate noir. Fill the entire canvas with the continuous illustrated environment, including both upper corners. No readable text, numbers, logos, watermarks, borders, black bars, letterboxing, frames or UI overlays. No official card artwork. Generate one image only.",
+      "artGeneration": {
+        "method": "imagegen built-in",
+        "status": "generated",
+        "generatedOn": "2026-12-03",
+        "sha256": "7d8c3fb3fb9be610cdf57d02250fb4e39f26b8c1e612f10f596a12602ca97810",
+        "constraints": [
+          "no official artwork",
+          "no official frame",
+          "no logos",
+          "no readable text in image",
+          "full-bleed environment around the subject",
+          "head and essential features clear of the title overlay"
+        ]
+      },
+      "art": "art/onr_v1_310_blood-cat.png",
+      "rendered": { "full": "rendered/full/onr_v1_310_blood-cat.png" }
+    },
+    {
+      "cardId": 523,
+      "printingId": "onr_v1_311_braindance-campaign",
+      "sourceSetId": "originalset-v1",
+      "collectorNumber": "311",
+      "sourceTitle": "Braindance Campaign",
+      "localizedTitle": "Braindance-Kampagne",
+      "frameId": "maintenance-window-node-v1",
+      "type": "asset",
+      "displayOnly": true,
+      "sourceSubtypes": ["advertisement", "gray ops"],
+      "localizedTypeLabel": "Node – Werbung / Graue Operation",
+      "advancementRequirement": null,
+      "agendaPoints": null,
+      "rezCost": 6,
+      "trashCost": 7,
+      "sourceText": "Put [12] from the bank on Braindance Campaign when you rez it. Take [2] from Braindance Campaign at the start of each of your turns. When all the bits have been removed, trash Braindance Campaign.",
+      "localizedRulesText": "Beim Rezzen legst du [12] aus der Bank auf Braindance Campaign. Zu Beginn jedes eigenen Zuges nimmst du [2] von Braindance Campaign. Sind alle Credits genommen, trashe Braindance Campaign.",
+      "artPrompt": "Use case: stylized-concept. Asset type: original illustration for a NETGRID cyberpunk strategy card, artwork only. Primary request: Braindance Campaign. Scene: A polished corporate immersive-entertainment demonstration lounge, a relaxed adult wearing an elegant neural interface reclines in a sculptural chair, tangible glowing headband and many fine optic cables; a quiet mesmerizing aurora of colored light reflected in glass, full head clearly visible.\nComposition: landscape 3:2, medium-wide view with ample real environment around every subject. Keep all essential objects and faces within the central 70 percent of the width and middle 55 percent of the height. Reserve the entire upper 24 percent for continuous scene background because the card title overlaps this area. Heads, hats, ears and important components must have clear breathing room and remain below this upper zone. Do not frame subjects close to image edges.\nStyle: polished detailed realistic science-fiction concept illustration with restrained painterly finish; sharp tangible materials, readable silhouettes, industrial corporate noir. Fill the entire canvas with the continuous illustrated environment, including both upper corners. No readable text, numbers, logos, watermarks, borders, black bars, letterboxing, frames or UI overlays. No official card artwork. Generate one image only.",
+      "artGeneration": {
+        "method": "imagegen built-in",
+        "status": "generated",
+        "generatedOn": "2026-12-03",
+        "sha256": "66b2bb81bd619a3aace145d0b3937434f9e6502a26adf363c0f575962a073039",
+        "constraints": [
+          "no official artwork",
+          "no official frame",
+          "no logos",
+          "no readable text in image",
+          "full-bleed environment around the subject",
+          "head and essential features clear of the title overlay"
+        ]
+      },
+      "art": "art/onr_v1_311_braindance-campaign.png",
+      "rendered": { "full": "rendered/full/onr_v1_311_braindance-campaign.png" }
+    },
+    {
+      "cardId": 524,
+      "printingId": "onr_v1_312_chicago-branch",
+      "sourceSetId": "originalset-v1",
+      "collectorNumber": "312",
+      "sourceTitle": "Chicago Branch",
+      "localizedTitle": "Niederlassung Chicago",
+      "frameId": "maintenance-window-node-v1",
+      "type": "asset",
+      "displayOnly": true,
+      "sourceSubtypes": ["asset"],
+      "localizedTypeLabel": "Node – Anlage",
+      "advancementRequirement": null,
+      "agendaPoints": null,
+      "rezCost": 2,
+      "trashCost": 1,
+      "sourceText": "A, [3]: Add two advancement counters to an installed card that can be advanced.",
+      "localizedRulesText": "A, [3]: Lege zwei Entwicklungsmarker auf eine installierte Karte, die entwickelt werden kann.",
+      "artPrompt": "Use case: stylized-concept. Asset type: original illustration for a NETGRID cyberpunk strategy card, artwork only. Primary request: Chicago Branch. Scene: A corporate branch office overlooking a futuristic Chicago river and recognizable vertical city towers, foreground two precise robotic construction arms place two bright compact development modules on a large physical server model; steel, blue glass and restrained amber work light.\nComposition: landscape 3:2, medium-wide view with ample real environment around every subject. Keep all essential objects and faces within the central 70 percent of the width and middle 55 percent of the height. Reserve the entire upper 24 percent for continuous scene background because the card title overlaps this area. Heads, hats, ears and important components must have clear breathing room and remain below this upper zone. Do not frame subjects close to image edges.\nStyle: polished detailed realistic science-fiction concept illustration with restrained painterly finish; sharp tangible materials, readable silhouettes, industrial corporate noir. Fill the entire canvas with the continuous illustrated environment, including both upper corners. No readable text, numbers, logos, watermarks, borders, black bars, letterboxing, frames or UI overlays. No official card artwork. Generate one image only.",
+      "artGeneration": {
+        "method": "imagegen built-in",
+        "status": "generated",
+        "generatedOn": "2026-12-03",
+        "sha256": "58138acb58a146b4fb94355a6f6059542f7e7c4c2ee30f256c261dd86ee07074",
+        "constraints": [
+          "no official artwork",
+          "no official frame",
+          "no logos",
+          "no readable text in image",
+          "full-bleed environment around the subject",
+          "head and essential features clear of the title overlay"
+        ]
+      },
+      "art": "art/onr_v1_312_chicago-branch.png",
+      "rendered": { "full": "rendered/full/onr_v1_312_chicago-branch.png" }
+    },
+    {
+      "cardId": 525,
+      "printingId": "onr_v1_313_city-surveillance",
+      "sourceSetId": "originalset-v1",
+      "collectorNumber": "313",
+      "sourceTitle": "City Surveillance",
+      "localizedTitle": "Stadtüberwachung",
+      "frameId": "maintenance-window-node-v1",
+      "type": "asset",
+      "displayOnly": true,
+      "sourceSubtypes": ["gray ops"],
+      "localizedTypeLabel": "Node – Graue Operation",
+      "advancementRequirement": null,
+      "agendaPoints": null,
+      "rezCost": 1,
+      "trashCost": 2,
+      "sourceText": "For each card Runner draws, give Runner a tag unless Runner pays [1], in addition to any other costs, to avoid receiving that tag. You may rez City Surveillance just before the card is drawn.",
+      "localizedRulesText": "Für jede Karte, die der Runner zieht, erhält er einen Tag, falls er nicht zusätzlich zu allen anderen Kosten [1] zahlt, um diesen Tag zu vermeiden.\n\nDu darfst City Surveillance unmittelbar vor dem Ziehen der Karte rezzen.",
+      "artPrompt": "Use case: stylized-concept. Asset type: original illustration for a NETGRID cyberpunk strategy card, artwork only. Primary request: City Surveillance. Scene: A central urban surveillance mast with multiple articulated camera lenses watches elevated walkways and distant pedestrians in a dense rain-soaked corporate city, several subtle red optical tracking beams; clear security equipment in the foreground, no text, screens or interface overlays.\nComposition: landscape 3:2, medium-wide view with ample real environment around every subject. Keep all essential objects and faces within the central 70 percent of the width and middle 55 percent of the height. Reserve the entire upper 24 percent for continuous scene background because the card title overlaps this area. Heads, hats, ears and important components must have clear breathing room and remain below this upper zone. Do not frame subjects close to image edges.\nStyle: polished detailed realistic science-fiction concept illustration with restrained painterly finish; sharp tangible materials, readable silhouettes, industrial corporate noir. Fill the entire canvas with the continuous illustrated environment, including both upper corners. No readable text, numbers, logos, watermarks, borders, black bars, letterboxing, frames or UI overlays. No official card artwork. Generate one image only.",
+      "artGeneration": {
+        "method": "imagegen built-in",
+        "status": "generated",
+        "generatedOn": "2026-12-03",
+        "sha256": "5b97b717257c9beb407b0ac75dcf0c75eb9e2e1640889a58883aba7fbf73e1c4",
+        "constraints": [
+          "no official artwork",
+          "no official frame",
+          "no logos",
+          "no readable text in image",
+          "full-bleed environment around the subject",
+          "head and essential features clear of the title overlay"
+        ]
+      },
+      "art": "art/onr_v1_313_city-surveillance.png",
+      "rendered": { "full": "rendered/full/onr_v1_313_city-surveillance.png" }
+    },
+    {
+      "cardId": 526,
+      "printingId": "onr_v1_314_corporate-negotiating-center",
+      "sourceSetId": "originalset-v1",
+      "collectorNumber": "314",
+      "sourceTitle": "Corporate Negotiating Center",
+      "localizedTitle": "Konzernverhandlungszentrum",
+      "frameId": "maintenance-window-node-v1",
+      "type": "asset",
+      "displayOnly": true,
+      "sourceSubtypes": ["asset"],
+      "localizedTypeLabel": "Node – Anlage",
+      "advancementRequirement": null,
+      "agendaPoints": null,
+      "rezCost": 0,
+      "trashCost": 3,
+      "sourceText": "At the start of each of your turns, gain [1] for each agenda card stored in HQ that you show to Runner.",
+      "localizedRulesText": "Zu Beginn jedes eigenen Zuges erhältst du [1] für jede Agenda in HQ, die du dem Runner zeigst.",
+      "artPrompt": "Use case: stylized-concept. Asset type: original illustration for a NETGRID cyberpunk strategy card, artwork only. Primary request: Corporate Negotiating Center. Scene: A secure corporate negotiation chamber with a long oval table, three sealed illuminated project dossiers in physical glass cases and distant original corporate envoys seated at opposite ends; architectural symmetrical perspective, warm bronze and slate glass, understated high-stakes business atmosphere.\nComposition: landscape 3:2, medium-wide view with ample real environment around every subject. Keep all essential objects and faces within the central 70 percent of the width and middle 55 percent of the height. Reserve the entire upper 24 percent for continuous scene background because the card title overlaps this area. Heads, hats, ears and important components must have clear breathing room and remain below this upper zone. Do not frame subjects close to image edges.\nStyle: polished detailed realistic science-fiction concept illustration with restrained painterly finish; sharp tangible materials, readable silhouettes, industrial corporate noir. Fill the entire canvas with the continuous illustrated environment, including both upper corners. No readable text, numbers, logos, watermarks, borders, black bars, letterboxing, frames or UI overlays. No official card artwork. Generate one image only.",
+      "artGeneration": {
+        "method": "imagegen built-in",
+        "status": "generated",
+        "generatedOn": "2026-12-03",
+        "sha256": "241807eefb55022ccfc70998ab0ef801a21435a9256fbd2958828b368b832217",
+        "constraints": [
+          "no official artwork",
+          "no official frame",
+          "no logos",
+          "no readable text in image",
+          "full-bleed environment around the subject",
+          "head and essential features clear of the title overlay"
+        ]
+      },
+      "art": "art/onr_v1_314_corporate-negotiating-center.png",
+      "rendered": {
+        "full": "rendered/full/onr_v1_314_corporate-negotiating-center.png"
+      }
+    },
+    {
+      "cardId": 527,
+      "printingId": "onr_v1_315_corprunners-shattered-remains",
+      "sourceSetId": "originalset-v1",
+      "collectorNumber": "315",
+      "sourceTitle": "Corprunner's Shattered Remains",
+      "localizedTitle": "Corprunner-Überreste",
+      "frameId": "maintenance-window-node-v1",
+      "type": "asset",
+      "displayOnly": true,
+      "sourceSubtypes": ["ambush"],
+      "localizedTypeLabel": "Node – Hinterhalt",
+      "advancementRequirement": null,
+      "agendaPoints": null,
+      "rezCost": 2,
+      "trashCost": 0,
+      "sourceText": "You may advance Shattered Remains before and after you rez it. When Runner accesses Shattered Remains, trash one piece of hardware for each advancement counter on it.",
+      "localizedRulesText": "Du darfst Shattered Remains vor und nach dem Rezzen entwickeln.\n\nGreift der Runner auf Shattered Remains zu, trashe pro Entwicklungsmarker darauf eine Hardware.",
+      "artPrompt": "Use case: stylized-concept. Asset type: original illustration for a NETGRID cyberpunk strategy card, artwork only. Primary request: Corprunner's Shattered Remains. Scene: An abandoned shattered cybernetic runner shell and broken intrusion hardware arranged as a tempting cache inside a dark corporate archive alcove, hidden tiny red sensor and intact coiled trap circuitry among the fragments; no organic remains, no blood, readable original technological ambush.\nComposition: landscape 3:2, medium-wide view with ample real environment around every subject. Keep all essential objects and faces within the central 70 percent of the width and middle 55 percent of the height. Reserve the entire upper 24 percent for continuous scene background because the card title overlaps this area. Heads, hats, ears and important components must have clear breathing room and remain below this upper zone. Do not frame subjects close to image edges.\nStyle: polished detailed realistic science-fiction concept illustration with restrained painterly finish; sharp tangible materials, readable silhouettes, industrial corporate noir. Fill the entire canvas with the continuous illustrated environment, including both upper corners. No readable text, numbers, logos, watermarks, borders, black bars, letterboxing, frames or UI overlays. No official card artwork. Generate one image only.",
+      "artGeneration": {
+        "method": "imagegen built-in",
+        "status": "generated",
+        "generatedOn": "2026-12-03",
+        "sha256": "c5f007811d40dff2a04ed4a4151094f6f3a6de537d9045d637547e16cab3e053",
+        "constraints": [
+          "no official artwork",
+          "no official frame",
+          "no logos",
+          "no readable text in image",
+          "full-bleed environment around the subject",
+          "head and essential features clear of the title overlay"
+        ]
+      },
+      "art": "art/onr_v1_315_corprunners-shattered-remains.png",
+      "rendered": {
+        "full": "rendered/full/onr_v1_315_corprunners-shattered-remains.png"
+      }
+    },
+    {
+      "cardId": 528,
+      "printingId": "onr_v1_316_cowboy-sysop",
+      "sourceSetId": "originalset-v1",
+      "collectorNumber": "316",
+      "sourceTitle": "Cowboy Sysop",
+      "localizedTitle": "Cowboy-Sysop",
+      "frameId": "maintenance-window-node-v1",
+      "type": "asset",
+      "displayOnly": true,
+      "sourceSubtypes": [],
+      "localizedTypeLabel": "Node",
+      "advancementRequirement": null,
+      "agendaPoints": null,
+      "rezCost": 0,
+      "trashCost": 3,
+      "sourceText": "A: Choose one of your installed cards to be uninstalled. Store it in HQ.",
+      "localizedRulesText": "A: Nimm eine deiner installierten Karten auf HQ zurück.",
+      "artPrompt": "Use case: stylized-concept. Asset type: original illustration for a NETGRID cyberpunk strategy card, artwork only. Primary request: Cowboy Sysop. Scene: An original middle-aged system operator with a weathered face, broad dark cowboy hat and practical long coat calmly disconnects a removable server module from a maintenance console in a corporate machine hall; complete hat and face visible, copper connectors and blue work light.\nComposition: landscape 3:2, medium-wide view with ample real environment around every subject. Keep all essential objects and faces within the central 70 percent of the width and middle 55 percent of the height. Reserve the entire upper 24 percent for continuous scene background because the card title overlaps this area. Heads, hats, ears and important components must have clear breathing room and remain below this upper zone. Do not frame subjects close to image edges.\nStyle: polished detailed realistic science-fiction concept illustration with restrained painterly finish; sharp tangible materials, readable silhouettes, industrial corporate noir. Fill the entire canvas with the continuous illustrated environment, including both upper corners. No readable text, numbers, logos, watermarks, borders, black bars, letterboxing, frames or UI overlays. No official card artwork. Generate one image only.",
+      "artGeneration": {
+        "method": "imagegen built-in",
+        "status": "generated",
+        "generatedOn": "2026-12-03",
+        "sha256": "3d6a152f4a5476bb7e2da5a6b88615639d469c73c588e9d1babbd2c8b3c1e1d3",
+        "constraints": [
+          "no official artwork",
+          "no official frame",
+          "no logos",
+          "no readable text in image",
+          "full-bleed environment around the subject",
+          "head and essential features clear of the title overlay"
+        ]
+      },
+      "art": "art/onr_v1_316_cowboy-sysop.png",
+      "rendered": { "full": "rendered/full/onr_v1_316_cowboy-sysop.png" }
+    },
+    {
+      "cardId": 529,
+      "printingId": "onr_v1_317_data-masons",
+      "sourceSetId": "originalset-v1",
+      "collectorNumber": "317",
+      "sourceTitle": "Data Masons",
+      "localizedTitle": "Datenmaurer",
+      "frameId": "maintenance-window-node-v1",
+      "type": "asset",
+      "displayOnly": true,
+      "sourceSubtypes": [],
+      "localizedTypeLabel": "Node",
+      "advancementRequirement": null,
+      "agendaPoints": null,
+      "rezCost": 1,
+      "trashCost": 1,
+      "sourceText": "Cost to rez walls is reduced by [2]. All walls have +1 strength.",
+      "localizedRulesText": "Die Rezkosten von Walls sind um [2] verringert. Alle Walls haben +1 Stärke.",
+      "artPrompt": "Use case: stylized-concept. Asset type: original illustration for a NETGRID cyberpunk strategy card, artwork only. Primary request: Data Masons. Scene: Two original industrial masonry robots use precise tools to assemble a formidable physical data wall from interlocking dark blue crystal and reinforced circuit blocks inside a corporate construction hall; visible heavy blocks and mechanical hands, clean geometric structure, bright cyan seams.\nComposition: landscape 3:2, medium-wide view with ample real environment around every subject. Keep all essential objects and faces within the central 70 percent of the width and middle 55 percent of the height. Reserve the entire upper 24 percent for continuous scene background because the card title overlaps this area. Heads, hats, ears and important components must have clear breathing room and remain below this upper zone. Do not frame subjects close to image edges.\nStyle: polished detailed realistic science-fiction concept illustration with restrained painterly finish; sharp tangible materials, readable silhouettes, industrial corporate noir. Fill the entire canvas with the continuous illustrated environment, including both upper corners. No readable text, numbers, logos, watermarks, borders, black bars, letterboxing, frames or UI overlays. No official card artwork. Generate one image only.",
+      "artGeneration": {
+        "method": "imagegen built-in",
+        "status": "generated",
+        "generatedOn": "2026-12-03",
+        "sha256": "6d3fecd5f2ccd61fe3f70181aa930707f54dfd0ba7b045235399958963d638af",
+        "constraints": [
+          "no official artwork",
+          "no official frame",
+          "no logos",
+          "no readable text in image",
+          "full-bleed environment around the subject",
+          "head and essential features clear of the title overlay"
+        ]
+      },
+      "art": "art/onr_v1_317_data-masons.png",
+      "rendered": { "full": "rendered/full/onr_v1_317_data-masons.png" }
     },
     {
       "cardId": 561,

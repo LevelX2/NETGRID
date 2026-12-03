@@ -8,6 +8,7 @@ import {
   AGENDA_FRAME_ID,
   UPGRADE_FRAME_ID,
   ICE_FRAME_ID,
+  NODE_FRAME_ID,
 } from "./lib/corp-card-renderer.mjs";
 
 const repoRoot = path.resolve(
@@ -30,7 +31,7 @@ if (
     previous.cards.length
 )
   throw Error("Duplicate localized illustration binding in cards.de.json");
-const supportedTypes = ["agenda", "upgrade", "ice"];
+const supportedTypes = ["agenda", "upgrade", "ice", "asset"];
 const sourceSetTypes = {
   "originalset-v1": supportedTypes,
   proteus: ["ice"],
@@ -66,11 +67,17 @@ if (
   throw Error(
     "All 33 existing Originalset agendas must retain their illustration binding",
   );
-const typeLabels = { agenda: "Agenda", upgrade: "Upgrade", ice: "Ice" };
+const typeLabels = {
+  agenda: "Agenda",
+  upgrade: "Upgrade",
+  ice: "Ice",
+  asset: "Node",
+};
 const frameIds = {
   agenda: AGENDA_FRAME_ID,
   upgrade: UPGRADE_FRAME_ID,
   ice: ICE_FRAME_ID,
+  asset: NODE_FRAME_ID,
 };
 const iceKinds = {
   wall: "wall",
@@ -112,6 +119,10 @@ const subtypeLabels = {
   knockout: "Knockout",
   sleepy: "Sleepy",
   deflector: "Deflector",
+  transactions: "Transaktionen",
+  advertisement: "Werbung",
+  ai: "KI",
+  "gray ops": "Graue Operation",
 };
 function printedIceStrength(source) {
   if (
@@ -247,7 +258,7 @@ const out = {
     "cardId bleibt die Regelidentität; Bilddateien und Bildauflösung verwenden printingId.",
     "Diese Skin-Schicht ist keine Regelautorität und ändert keine LegalActions, Replay-, StateHash-, KI- oder Decklegalitätsdaten.",
     "Deutsche Titel, vollständige Regeln, Typen und Werte stammen aus den jeweiligen CardSpecs; Bildbindungen und Herkunft stammen aus diesem Manifest.",
-    "Agenden, Upgrades und ICE verwenden ihre gemeinsamen Typrahmen. ICE-Profile werden aus den strukturierten Untertypen gewählt; fehlende deutsche Bilder folgen der bestehenden englischen Anzeige.",
+    "Agenden, Upgrades, ICE und Nodes verwenden ihre gemeinsamen Typrahmen. Der kanonische Kartentyp asset wird als Node gesetzt. ICE-Profile werden aus den strukturierten Untertypen gewählt; fehlende deutsche Bilder folgen der bestehenden englischen Anzeige.",
   ],
   cards:
     id === null

@@ -14,6 +14,13 @@ export const cardSpec = {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
       "At the start of each of your turns, gain [1] for each agenda card stored in HQ that you show to Runner.",
+    localizations: {
+      de: {
+        title: "Konzernverhandlungszentrum",
+        rulesText:
+          "Zu Beginn jedes eigenen Zuges erhältst du [1] für jede Agenda in HQ, die du dem Runner zeigst.",
+      },
+    },
   },
   rules: {
     schemaVersion: "card-rules-v1",

@@ -2,9 +2,11 @@
 
 Stand: 03.12.2026
 
-Der Bestand umfasst alle 33 Originalset-Agenden, alle 26 Originalset-Upgrades
-und alle 106 ICE aus Originalset (60), Proteus (35) und Classic (11):
-165 eigene Illustrationen und 165 vollständige deutsche Kartenbilder.
+Der Bestand umfasst alle 33 Originalset-Agenden, alle 26 Originalset-Upgrades,
+alle 106 ICE aus Originalset (60), Proteus (35) und Classic (11) sowie die
+ersten zehn Originalset-Nodes (Nr. 308–317): 175 eigene Illustrationen und
+175 vollständige deutsche Kartenbilder. Von den 41 Originalset-Nodes bleiben
+31 weitere offen.
 Die Kartenbilder sind reine Anzeigequellen; CardSpecs und Rules Engine führen
 Regelidentität und Mechanik. Die Printing-ID bindet die Bilddatei.
 
@@ -322,19 +324,44 @@ erhalten.
 führen die Bildherkunft und die Kompositionsregeln. Hauptmotive erhalten
 schon in der Illustration Abstand zu Titelüberlagerung und Bildrändern.
 
+## Nodes, erstes Zehnerpaket
+
+| Nr. | Definition | Originaltitel | Deutscher Titel | Rez / Trash |
+| --- | --- | --- | --- | --- |
+| 308 | 520 | ACME Savings and Loan | [ACME Spar- und Kreditbank](rendered/full/onr_v1_308_acme-savings-and-loan.png) | 0 / 0 |
+| 309 | 521 | BBS Whispering Campaign | [BBS-Flüsterkampagne](rendered/full/onr_v1_309_bbs-whispering-campaign.png) | 0 / 4 |
+| 310 | 522 | Blood Cat | [Blutkatze](rendered/full/onr_v1_310_blood-cat.png) | 6 / 0 |
+| 311 | 523 | Braindance Campaign | [Braindance-Kampagne](rendered/full/onr_v1_311_braindance-campaign.png) | 6 / 7 |
+| 312 | 524 | Chicago Branch | [Niederlassung Chicago](rendered/full/onr_v1_312_chicago-branch.png) | 2 / 1 |
+| 313 | 525 | City Surveillance | [Stadtüberwachung](rendered/full/onr_v1_313_city-surveillance.png) | 1 / 2 |
+| 314 | 526 | Corporate Negotiating Center | [Konzernverhandlungszentrum](rendered/full/onr_v1_314_corporate-negotiating-center.png) | 0 / 3 |
+| 315 | 527 | Corprunner's Shattered Remains | [Corprunner-Überreste](rendered/full/onr_v1_315_corprunners-shattered-remains.png) | 2 / 0 |
+| 316 | 528 | Cowboy Sysop | [Cowboy-Sysop](rendered/full/onr_v1_316_cowboy-sysop.png) | 0 / 3 |
+| 317 | 529 | Data Masons | [Datenmaurer](rendered/full/onr_v1_317_data-masons.png) | 1 / 1 |
+
+[Alle zehn Nodes ansehen](rendered/review/nodes-originalset-01/index.html).
+Die vollständigen deutschen Regeln stehen wortgleich in CardSpecs und
+Tooltipkatalog. Die Karten verwenden den gemeinsamen grünen
+Platinenmodul-Rahmen mit 29,5 bis 36 Pixeln Regelschrift, schwarzen Credits,
+Aktionssymbolen und den ursprünglichen Rez- und Trashkosten. Der kanonische
+Kartentyp bleibt `asset`; der Bildsatz verwendet das Node-Profil.
+
+[Bildmotive und Satzprüfung](../../../../docs/ui-designsets/originalset-nodes/README.md)
+führen dieses Paket. Die Bildprüfung durch den Nutzer ist noch offen.
+
 ## Quellen und Renderprozess
 
 - `cards.de.json`: Bindung von Definition, Printing, Titel, Text, Werten,
   Bildquelle, Rahmenfamilie und vollständigem Kartenbild. `type` und
   `localizedTypeLabel` führen den Kartentyp; die vier Wertefelder stammen
   direkt aus `numeric` der jeweiligen Katalogkarte.
-- `art/`: 165 eigene Illustrationen ohne Rahmen und Beschriftung; die 33
+- `art/`: 175 eigene Illustrationen ohne Rahmen und Beschriftung; die 33
   Agenda-Illustrationen bleiben unverändert.
 - `rendered/full/`: einzige versionierte Laufzeitbilder.
 - `scripts/lib/card-face-layout.mjs`: gemeinsame Messung und vollständiger
   Textumbruch für Studio und Corp-Kartenbilder.
-- `scripts/lib/corp-card-renderer.mjs`: gemeinsamer Satz der Agenda-, Upgrade-
-  und ICE-Typrahmen. Das ICE-Profil stammt aus den strukturierten Untertypen.
+- `scripts/lib/corp-card-renderer.mjs`: gemeinsamer Satz der Agenda-, Upgrade-,
+  ICE- und Node-Typrahmen. Das ICE-Profil stammt aus den strukturierten Untertypen.
 
 Gezielt eine gebundene Karte aus ihrer aktuellen Quelle aktualisieren:
 
@@ -348,6 +375,7 @@ Alle ICE oder gezielt ein Set neu setzen:
 ```powershell
 node scripts/render-localized-card-assets.mjs --type ice
 node scripts/render-localized-card-assets.mjs --type ice --set proteus
+node scripts/render-localized-card-assets.mjs --type asset --set originalset-v1
 ```
 
 Ohne `--card` wird der gesamte gebundene Kartenbestand aktualisiert beziehungsweise
@@ -366,11 +394,11 @@ node --import tsx scripts/render-maintenance-window-agendas.mjs
 ```
 
 Die normale Studio-Vollkartenproduktion nutzt denselben Rahmen und dieselbe
-Layoutmessung. Alle 165 lokalisierten Karten und die Wartungsfenster-Kartenbilder
+Layoutmessung. Alle 175 lokalisierten Karten und die Wartungsfenster-Kartenbilder
 haben 756 × 1056 px. Das Kartenformat bleibt 63 × 88 mm.
 SVG-Zwischenstände, Kontaktbögen und Vorschauen sind lokale Review-Derivate.
 
-`node scripts/check-card-asset-retention.mjs` prüft alle 165 Bildbindungen, Typrahmen und den Umfang je Kartentyp und Set.
+`node scripts/check-card-asset-retention.mjs` prüft alle 175 Bildbindungen, Typrahmen und den Umfang je Kartentyp und Set.
 `node --import tsx --test scripts/lib/agenda-card-renderer.test.mjs` prüft die
 33 kanonischen Fassungen, Werte, Namenskollisionen, vollständigen Textsatz
 und das sichtbare Blau der gerenderten Karten.
@@ -384,6 +412,10 @@ prüft alle 106 ICE mit vollständigen Texten, Originalwerten, Illustrationshash
 getrennten und zitierten Subroutinen, variabler Stärke und sichtbaren
 Kosten-/Stärkefeldern. Die allgemeinen
 ICE-Symbol- und Profilregressionen liegen in `scripts/lib/ice-card-renderer.test.mjs`.
+
+`node --import tsx --test scripts/lib/localized-node-card-renderer.test.mjs`
+prüft die ersten zehn Nodes, kanonische deutsche Texte, ursprüngliche Kosten,
+Bildhashes, Aktionskürzel und vollständigen Satz im Platinenrahmen.
 
 Es werden keine offiziellen Illustrationen, Logos, Kartenrückseiten oder
 Originalrahmen in diese eigenen Kartenbilder übernommen.

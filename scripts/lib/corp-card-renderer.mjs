@@ -10,6 +10,7 @@ import { ruleTextGroups } from "./card-rule-symbols.mjs";
 export const AGENDA_FRAME_ID = "maintenance-window-agenda-v1";
 export const UPGRADE_FRAME_ID = "maintenance-window-upgrade-v1";
 export const ICE_FRAME_ID = "maintenance-window-ice-v1";
+export const NODE_FRAME_ID = "maintenance-window-node-v1";
 export { WIDTH, HEIGHT };
 
 export function renderAgendaCardSvg(page, source, artBytes) {
@@ -32,6 +33,20 @@ export function renderUpgradeCardSvg(page, source, artBytes) {
     {
       ...source,
       family: "upgrade",
+      cost: source.rezCost,
+      points: null,
+      trash: source.trashCost,
+    },
+    artBytes,
+  );
+}
+
+export function renderNodeCardSvg(page, source, artBytes) {
+  return renderCorpCardSvg(
+    page,
+    {
+      ...source,
+      family: "node",
       cost: source.rezCost,
       points: null,
       trash: source.trashCost,
@@ -101,13 +116,21 @@ async function renderCorpCardSvg(page, source, artBytes) {
     ruleGroups: ruleParagraphs.map((text) =>
       ruleTextGroups(text, {
         cardTitle: source.title,
-        cardType: source.family,
+        cardType: source.family === "node" ? "asset" : source.family,
         cardTypeReferences: source.family === "upgrade",
       }),
     ),
     geometry: geometry(source.family, source.iceKind),
   };
-  const layout = (await layoutCardFaces(page, [card]))[card.id];
+  let layout = (await layoutCardFaces(page, [card]))[card.id];
+  if (source.family === "node") {
+    // The existing Node profile grants measured long rules more space.
+    for (const rulesInset of [60, 120, 180, 240, 280]) {
+      if (!layout.belowProfileMinimum) break;
+      card.geometry = geometry("node", undefined, { rulesInset });
+      layout = (await layoutCardFaces(page, [card]))[card.id];
+    }
+  }
   if (layout.belowProfileMinimum)
     throw Error(
       `Published card text is below the frame minimum: ${source.id}: ${layout.ruleFont}px`,
@@ -116,7 +139,7 @@ async function renderCorpCardSvg(page, source, artBytes) {
     illustration: "generated",
     artDataUrl: `data:image/png;base64,${artBytes.toString("base64")}`,
   });
-  return { svg, layout, width: WIDTH, height: HEIGHT };
+  return { svg, layout, geometry: card.geometry, width: WIDTH, height: HEIGHT };
 }
 
 export async function writeCardFace(page, face, file) {
