@@ -17,6 +17,17 @@ import {
 import { readFileSync } from "node:fs";
 
 describe("card image client service", () => {
+  it("keeps source preference in the image URL and English default", () => {
+    const normal = new URL(localCardImageUrl(650)!, "http://netgrid.local");
+    const personal = new URL(
+      localCardImageUrl(650, { sourcePreference: "personal" })!,
+      "http://netgrid.local",
+    );
+    expect(normal.searchParams.get("source")).toBe("netgrid");
+    expect(personal.searchParams.get("source")).toBe("personal");
+    expect(personal.pathname).toBe(normal.pathname);
+    expect(personal.searchParams.get("v")).toBe(normal.searchParams.get("v"));
+  });
   it("refuses a full face whose path no longer binds its printing, language and hash", () => {
     const card = maintenanceWindowCardImageData.cards[0]!,
       original = card.en.file;
@@ -40,10 +51,10 @@ describe("card image client service", () => {
       expect(isGeneratedCardImageId(card.cardId)).toBe(true);
       expect(hasGeneratedCardArt(card.cardId)).toBe(false);
       expect(localCardImageUrl(card.cardId)).toBe(
-        `/api/card-images/${card.cardId}?v=${card.en.sha256}`,
+        `/api/card-images/${card.cardId}?v=${card.en.sha256}&source=netgrid`,
       );
       expect(localCardImageUrl(card.cardId, { language: "de" })).toBe(
-        `/api/card-images/${card.cardId}?skin=de&v=${card.de.sha256}`,
+        `/api/card-images/${card.cardId}?skin=de&v=${card.de.sha256}&source=netgrid`,
       );
       expect(fullCardImageAsset(card.cardId, "de")).toEqual({
         printingId: card.printingId,
@@ -56,16 +67,16 @@ describe("card image client service", () => {
   });
   it("keeps generated and local O:NR image URLs versioned", () => {
     expect(localCardImageUrl(588)).toBe(
-      "/api/card-images/588?v=2026-05-23-local-onr-assets-3",
+      "/api/card-images/588?v=2026-05-23-local-onr-assets-3&source=netgrid",
     );
     expect(localCardImageUrl(213)).toBe(
-      "/api/card-images/213?v=2026-05-23-local-onr-assets-3",
+      "/api/card-images/213?v=2026-05-23-local-onr-assets-3&source=netgrid",
     );
     expect(localCardImageUrl(129)).toBe(
-      "/api/card-images/129?v=2026-05-23-local-onr-assets-3",
+      "/api/card-images/129?v=2026-05-23-local-onr-assets-3&source=netgrid",
     );
     expect(localCardImageUrl(5)).toBe(
-      "/api/card-images/5?v=2026-05-23-local-onr-assets-3",
+      "/api/card-images/5?v=2026-05-23-local-onr-assets-3&source=netgrid",
     );
   });
 
@@ -96,7 +107,7 @@ describe("card image client service", () => {
         sha256,
       };
       expect(localCardImageUrl(card.cardId, { language: "fr" })).toBe(
-        `/api/card-images/${card.cardId}?skin=fr&v=${sha256}`,
+        `/api/card-images/${card.cardId}?skin=fr&v=${sha256}&source=netgrid`,
       );
       expect(fullCardImageAsset(card.cardId, "fr")).toMatchObject({
         ...card.fr,
@@ -111,9 +122,11 @@ describe("card image client service", () => {
       localCardImageUrl(400, {
         language: "de",
       }),
-    ).toBe("/api/card-images/400?skin=de&v=2026-12-03-localized-de-assets-14");
+    ).toBe(
+      "/api/card-images/400?skin=de&v=2026-12-03-localized-de-assets-14&source=netgrid",
+    );
     expect(localCardImageUrl(213, { language: "de" })).toBe(
-      "/api/card-images/213?v=2026-05-23-local-onr-assets-3",
+      "/api/card-images/213?v=2026-05-23-local-onr-assets-3&source=netgrid",
     );
   });
 
@@ -148,7 +161,7 @@ describe("card image client service", () => {
     "serves the authored German upgrade %s with its own title",
     (id, title) => {
       expect(localCardImageUrl(id, { language: "de" })).toBe(
-        `/api/card-images/${id}?skin=de&v=2026-12-03-localized-de-assets-14`,
+        `/api/card-images/${id}?skin=de&v=2026-12-03-localized-de-assets-14&source=netgrid`,
       );
       expect(localizedDeCardTitle(id)).toBe(title);
       expect(hasGeneratedCardArt(id)).toBe(false);
@@ -170,11 +183,11 @@ describe("card image client service", () => {
     "serves the first German original ICE %s with its own title",
     (id, title) => {
       expect(localCardImageUrl(id, { language: "de" })).toBe(
-        `/api/card-images/${id}?skin=de&v=2026-12-03-localized-de-assets-14`,
+        `/api/card-images/${id}?skin=de&v=2026-12-03-localized-de-assets-14&source=netgrid`,
       );
       expect(localizedDeCardTitle(id)).toBe(title);
       expect(localCardImageUrl(id, { language: "en" })).toBe(
-        `/api/card-images/${id}?v=2026-05-23-local-onr-assets-3`,
+        `/api/card-images/${id}?v=2026-05-23-local-onr-assets-3&source=netgrid`,
       );
     },
   );
@@ -191,7 +204,7 @@ describe("card image client service", () => {
     expect(ice).toHaveLength(106);
     for (const card of ice) {
       expect(localCardImageUrl(card.cardId, { language: "de" })).toBe(
-        `/api/card-images/${card.cardId}?skin=de&v=2026-12-03-localized-de-assets-14`,
+        `/api/card-images/${card.cardId}?skin=de&v=2026-12-03-localized-de-assets-14&source=netgrid`,
       );
       expect(localizedDeCardTitle(card.cardId)).toBe(card.localizedTitle);
     }
@@ -225,16 +238,6 @@ describe("card image client service", () => {
         undefined,
       ),
     ).toBe("/api/card-images/588?v=current");
-  });
-
-  it("reports an unavailable image only after its optional localized fallback also fails", () => {
-    const source = readFileSync(
-      new URL("../features/cards/card-image-service.ts", import.meta.url),
-      "utf8",
-    );
-
-    expect(source).toContain('target.dataset.fallbackApplied = "true"');
-    expect(source).toContain("onUnavailable?.(event)");
   });
 
   it("switches a known image-mode card to its text layout after all image sources fail", () => {

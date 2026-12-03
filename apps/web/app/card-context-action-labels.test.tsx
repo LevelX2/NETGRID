@@ -4,10 +4,7 @@ import {
   createGameAfterSetup,
   getPlayerView,
 } from "@netgrid/engine";
-import {
-  DEMO_DECKS,
-  type VisibleCard,
-} from "@netgrid/shared";
+import { DEMO_DECKS, type VisibleCard } from "@netgrid/shared";
 import type { LegalAction, PlayerView } from "../lib/presented-player-view";
 import { renderToStaticMarkup } from "react-dom/server";
 import { IntlProvider } from "use-intl/react";
@@ -175,14 +172,18 @@ describe("shared card-context action labels", () => {
               value={{
                 657: {
                   title: definition.title,
-                    ...(definition.localizations
-                      ? { localizations: definition.localizations }
-                      : {}),
+                  ...(definition.localizations
+                    ? { localizations: definition.localizations }
+                    : {}),
                 },
               }}
             >
               <CardImagePreferenceContext.Provider
-                value={{ cardLanguage, showSetBadges: true }}
+                value={{
+                  cardImageSourcePreference: "netgrid",
+                  cardLanguage,
+                  showSetBadges: true,
+                }}
               >
                 <CardView
                   card={card}

@@ -35,12 +35,14 @@ import {
   CUE_AUTO_DISMISS_STEP_MS,
   normalizeCardScalePercent,
   normalizeCardLanguage,
+  normalizeCardImageSourcePreference,
   normalizeCardTooltipHoverDelayMs,
   normalizeCueAutoDismissMs,
   type ActionPanelMode,
   type AiPacingMode,
   type CardDisplayMode,
   type CardLanguage,
+  type CardImageSourcePreference,
   type CardTooltipHoverDelayMs,
   type CardTooltipMode,
   type ChronicleDetailMode,
@@ -80,6 +82,7 @@ export function OptionsPanel({
   cardSpecialZoneScalePercent,
   cardDisplayMode,
   cardLanguage,
+  cardImageSourcePreference,
   showSetBadges,
   chronicleDetailMode,
   colorScheme,
@@ -116,6 +119,7 @@ export function OptionsPanel({
   onCardSpecialZoneScalePercent,
   onCardDisplayMode,
   onCardLanguage,
+  onCardImageSourcePreference,
   onShowSetBadges,
   onChronicleDetailMode,
   onColorScheme,
@@ -152,6 +156,7 @@ export function OptionsPanel({
   cardSpecialZoneScalePercent: number;
   cardDisplayMode: CardDisplayMode;
   cardLanguage: CardLanguage;
+  cardImageSourcePreference: CardImageSourcePreference;
   showSetBadges: boolean;
   chronicleDetailMode: ChronicleDetailMode;
   colorScheme: ColorScheme;
@@ -188,6 +193,7 @@ export function OptionsPanel({
   onCardSpecialZoneScalePercent(value: number): void;
   onCardDisplayMode(value: CardDisplayMode): void;
   onCardLanguage(value: CardLanguage): void;
+  onCardImageSourcePreference(value: CardImageSourcePreference): void;
   onShowSetBadges(value: boolean): void;
   onChronicleDetailMode(value: ChronicleDetailMode): void;
   onColorScheme(value: ColorScheme): void;
@@ -319,8 +325,10 @@ export function OptionsPanel({
             />
             <CardImageSkinSettings
               cardLanguage={cardLanguage}
+              cardImageSourcePreference={cardImageSourcePreference}
               showSetBadges={showSetBadges}
               onCardLanguage={onCardLanguage}
+              onCardImageSourcePreference={onCardImageSourcePreference}
               onShowSetBadges={onShowSetBadges}
             />
             <CardTooltipSettings
@@ -661,15 +669,19 @@ export function CardDisplayModeSelector({
   );
 }
 
-function CardImageSkinSettings({
+export function CardImageSkinSettings({
   cardLanguage,
+  cardImageSourcePreference,
   showSetBadges,
   onCardLanguage,
+  onCardImageSourcePreference,
   onShowSetBadges,
 }: {
   cardLanguage: CardLanguage;
+  cardImageSourcePreference: CardImageSourcePreference;
   showSetBadges: boolean;
   onCardLanguage(value: CardLanguage): void;
+  onCardImageSourcePreference(value: CardImageSourcePreference): void;
   onShowSetBadges(value: boolean): void;
 }) {
   const t = useTranslations("Settings.cardImages");
@@ -694,6 +706,22 @@ function CardImageSkinSettings({
             type="checkbox"
           />
           {t("showSetBadges")}
+        </label>
+        <label className="cardLanguageControl cardImageSourceControl">
+          <span>{t("preferredSource")}</span>
+          <select
+            aria-label={t("preferredSource")}
+            value={cardImageSourcePreference}
+            onChange={(event) =>
+              onCardImageSourcePreference(
+                normalizeCardImageSourcePreference(event.target.value),
+              )
+            }
+          >
+            <option value="netgrid">{t("preferNetgrid")}</option>
+            <option value="personal">{t("preferPersonal")}</option>
+          </select>
+          <span className="meta">{t("sourceHelp")}</span>
         </label>
       </div>
     </div>

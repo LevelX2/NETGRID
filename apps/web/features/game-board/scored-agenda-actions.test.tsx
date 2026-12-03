@@ -71,7 +71,11 @@ function render(view: PlayerView, locale: AppLocale, onAction = vi.fn()) {
     >
       <CatalogCardPresentationsProvider value={presentations}>
         <CardImagePreferenceContext.Provider
-          value={{ cardLanguage: locale, showSetBadges: false }}
+          value={{
+            cardImageSourcePreference: "netgrid",
+            cardLanguage: locale,
+            showSetBadges: false,
+          }}
         >
           <CardActionsPopover
             actions={actions}

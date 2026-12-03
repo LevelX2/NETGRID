@@ -92,6 +92,15 @@ Textkarten verwenden die Kartensprache; Kartenbild-, Textkarten- und kompakte
 Tooltips verwenden die Tooltip-Sprache. Die Wahl der Oberflächensprache
 verändert keine der beiden Kartenpräferenzen.
 
+Die zusätzliche Einstellung `cardImageSourcePreference` bevorzugt NETGRID-Bilder
+(`netgrid`, Standard) oder eigene Importe (`personal`). Sie bleibt von allen
+drei Sprachwahlen unabhängig und gilt auch in Bildtooltips und Replays.
+Innerhalb der gewünschten Sprache wird zuerst die bevorzugte, dann die andere
+Quelle gewählt; danach folgt Englisch in derselben Quellenreihenfolge. Der
+aktuelle Importbestand enthält englische Bilder. Den Auflösungs- und
+Cachevertrag führt der
+[persönliche Kartenbildimport](../card-images/personal-card-image-import.md#bevorzugte-bildquelle).
+
 Kartennamen und ausgeschriebene Regeltexte in Kartenlisten, Deckbau,
 Kartenvorschau, Tischansicht, Kartenauswahl und Aufdecklisten folgen ebenfalls
 der Kartensprache. `resolveCardDisplayText` verwendet für Titel den gemeinsamen

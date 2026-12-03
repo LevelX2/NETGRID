@@ -88,7 +88,11 @@ function renderChoice(
     <IntlProvider locale={locale} messages={messages} timeZone="Europe/Berlin">
       <CatalogCardPresentationsProvider value={presentations}>
         <CardImagePreferenceContext.Provider
-          value={{ cardLanguage, showSetBadges: true }}
+          value={{
+            cardImageSourcePreference: "netgrid",
+            cardLanguage,
+            showSetBadges: true,
+          }}
         >
           <CardChoicePanel
             choice={pendingChoice}
@@ -335,7 +339,11 @@ describe("card choice context above the cards", () => {
         <IntlProvider locale={locale} messages={messages} timeZone="UTC">
           <CatalogCardPresentationsProvider value={presentations}>
             <CardImagePreferenceContext.Provider
-              value={{ cardLanguage, showSetBadges: true }}
+              value={{
+                cardImageSourcePreference: "netgrid",
+                cardLanguage,
+                showSetBadges: true,
+              }}
             >
               <DiscardChoicePanel
                 choice={{ ...choice, source: "discard_phase", options }}
