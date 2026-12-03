@@ -59,8 +59,15 @@ const output = path.resolve(
 );
 const measureOnly = process.argv.includes("--measure-only");
 const normalCardImages = process.argv.includes("--normal-card-images");
-const { FAMILIES, WIDTH, HEIGHT, geometry, cardSvg, illustrationBox } =
-  await import(pathToFileURL(framesFile).href);
+const {
+  FAMILIES,
+  WIDTH,
+  HEIGHT,
+  geometry,
+  normalCardGeometry,
+  cardSvg,
+  illustrationBox,
+} = await import(pathToFileURL(framesFile).href);
 if (WIDTH !== 756 || HEIGHT !== 1056 || FAMILIES.length !== 10)
   throw Error(
     "The expected ten existing 63×88 mm frame profiles are required.",
@@ -272,7 +279,13 @@ for (const revision of revisions) {
         }),
       ),
       draft: `${snapshot.setProject.project.setRevision}`,
-      geometry: geometry(family, family === "ice" ? iceKinds[0] : undefined),
+      geometry: normalCardImages
+        ? normalCardGeometry(
+            registration.cardDefinitionId,
+            family,
+            family === "ice" ? iceKinds[0] : undefined,
+          )
+        : geometry(family, family === "ice" ? iceKinds[0] : undefined),
     });
   }
 }

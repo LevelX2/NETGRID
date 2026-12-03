@@ -243,6 +243,7 @@ export async function layoutCardFaces(page, cards) {
         // An explicit compact STUDY setting retains all canonical text. It never
         // claims original-size readability; below-profile sizes are reported.
         while (
+          !g.rules.fixedSize &&
           (measured.bottom > g.rules.bottom ||
             measured.wordOverflow ||
             (printedReminder && !printed)) &&
@@ -258,7 +259,9 @@ export async function layoutCardFaces(page, cards) {
           (printedReminder && !printed)
         )
           throw Error(
-            `Complete rules do not fit even the compact study: ${card.id}`,
+            g.rules.fixedSize
+              ? `Complete rules do not fit the fixed-size profile: ${card.id}`
+              : `Complete rules do not fit even the compact study: ${card.id}`,
           );
         if (
           [
