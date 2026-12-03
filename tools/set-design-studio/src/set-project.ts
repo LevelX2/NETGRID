@@ -106,6 +106,13 @@ export type ArtifactRevision = {
   binding: SetProjectSettings["binding"];
   author: DesignActor;
   content: SetArtifactContent;
+  /** Deterministic assembly of separately reviewed new slots. The original
+   * decision remains bound to reviewedRevisionId, not this aggregate. */
+  assembly?: {
+    kind: "independent_slot_additions";
+    reviewedRevisionId: string;
+    currentRevisionId: string;
+  };
   hash: string;
 };
 export type DesignRevisionDecision = {
@@ -801,6 +808,89 @@ export class SetProjectRepository {
       );
     return freeze(revision);
   }
+  private assembleIndependentSlots(
+    project: SetProject,
+    revision: ArtifactRevision,
+    cards: ArtifactRevision[],
+  ): { revision: ArtifactRevision; cardIds: Set<string> } {
+    const currentId = project.artifactHeads["set-skeleton"];
+    check(
+      revision.content.kind === "set_skeleton" &&
+        revision.baseRevisionId &&
+        currentId,
+      "PARENT_DRIFT",
+      "Parallele Kartenplätze benötigen ein gemeinsames ursprüngliches Setgerüst.",
+      409,
+    );
+    const base = this.getArtifactRevision(revision.baseRevisionId);
+    const current = this.getArtifactRevision(currentId);
+    check(
+      base.projectId === project.id &&
+        current.projectId === project.id &&
+        base.content.kind === "set_skeleton" &&
+        current.content.kind === "set_skeleton" &&
+        canonical(base.binding) === canonical(project.binding) &&
+        canonical(current.binding) === canonical(project.binding),
+      "PARENT_DRIFT",
+      "Die gemeinsame Bindung des ursprünglichen oder aktuellen Setgerüsts hat sich verändert.",
+      409,
+    );
+    const proposedSlots = revision.content.slots;
+    const currentSlots = current.content.slots;
+    check(
+      base.content.slots.every(
+        (slot) =>
+          canonical(proposedSlots.find((value) => value.id === slot.id)) ===
+            canonical(slot) &&
+          canonical(currentSlots.find((value) => value.id === slot.id)) ===
+            canonical(slot),
+      ),
+      "PARENT_DRIFT",
+      "Bestehende gemeinsame Kartenplätze wurden verändert; eine neue Inhaltsprüfung ist erforderlich.",
+      409,
+    );
+    const baseIds = new Set(base.content.slots.map((slot) => slot.id));
+    const additions = proposedSlots.filter((slot) => !baseIds.has(slot.id));
+    check(
+      additions.length > 0 &&
+        additions.length === cards.length &&
+        additions.every(
+          (slot) =>
+            slot.state === "active" &&
+            !currentSlots.some((value) => value.id === slot.id) &&
+            cards.some(
+              (card) =>
+                card.content.kind === "card" &&
+                card.content.slotId === slot.id &&
+                card.baseRevisionId === null &&
+                card.baseSetRevision === revision.baseSetRevision &&
+                canonical(card.author) === canonical(revision.author),
+            ),
+        ),
+      "PARENT_DRIFT",
+      "Nur getrennte neue Karten mit ihren exakt gebundenen Slotergänzungen dürfen gemeinsam übernommen werden; ein Zielplatz ist bereits belegt oder verändert.",
+      409,
+    );
+    const basis = {
+      ...revisionBasis(revision),
+      predecessorRevisionId: revision.id,
+      baseRevisionId: current.id,
+      baseSetRevision: project.setRevision,
+      content: {
+        kind: "set_skeleton" as const,
+        slots: [...currentSlots, ...additions],
+      },
+      assembly: {
+        kind: "independent_slot_additions" as const,
+        reviewedRevisionId: revision.id,
+        currentRevisionId: current.id,
+      },
+    };
+    return {
+      revision: { ...basis, id: randomUUID(), hash: hash(basis) },
+      cardIds: new Set(cards.map((card) => card.id)),
+    };
+  }
   applyDesignDecisions(
     projectId: string,
     expectedSetRevision: number,
@@ -858,10 +948,31 @@ export class SetProjectRepository {
       "DUPLICATE_ARTIFACT",
       "Ein Batch kann nicht mehrere Alternativen desselben Artefakts übernehmen.",
     );
-    const nextSkeleton = revisions.find(
+    const proposedSkeleton = revisions.find(
       (revision, index) =>
         decisions[index]!.decision === "commit" &&
         revision.content.kind === "set_skeleton",
+    );
+    const assembly =
+      proposedSkeleton &&
+      (proposedSkeleton.baseSetRevision !== project.setRevision ||
+        proposedSkeleton.baseRevisionId !==
+          (project.artifactHeads["set-skeleton"] ?? null))
+        ? this.assembleIndependentSlots(
+            project,
+            proposedSkeleton,
+            revisions.filter(
+              (revision, index) =>
+                revision.content.kind === "card" &&
+                decisions[index]!.decision === "commit",
+            ),
+          )
+        : undefined;
+    const adoptedRevisions = revisions.map((revision) =>
+      revision === proposedSkeleton && assembly ? assembly.revision : revision,
+    );
+    const nextSkeleton = adoptedRevisions.find(
+      (revision) => revision.content.kind === "set_skeleton",
     )?.content;
     for (let index = 0; index < decisions.length; index++) {
       const decision = decisions[index]!,
@@ -896,10 +1007,12 @@ export class SetProjectRepository {
         409,
       );
       if (decision.decision === "commit") {
+        const adopted = adoptedRevisions[index]!;
         check(
-          revision.baseSetRevision === project.setRevision &&
+          (adopted.baseSetRevision === project.setRevision ||
+            assembly?.cardIds.has(revision.id)) &&
             canonical(revision.binding) === canonical(project.binding) &&
-            revision.baseRevisionId ===
+            adopted.baseRevisionId ===
               (project.artifactHeads[revision.artifactId] ?? null),
           "PARENT_DRIFT",
           "Setbindung oder übernommener Artefaktparent wurde seit Entwurf/Review verändert.",
@@ -907,7 +1020,7 @@ export class SetProjectRepository {
         );
         this.validateContent(
           project,
-          revision.content,
+          adopted.content,
           revision.content.kind === "card" &&
             nextSkeleton?.kind === "set_skeleton"
             ? nextSkeleton
@@ -915,6 +1028,18 @@ export class SetProjectRepository {
         );
       }
     }
+    if (assembly)
+      this.db
+        .prepare(
+          "INSERT INTO set_artifact_revisions(id,project_id,artifact_id,hash,value) VALUES(?,?,?,?,?)",
+        )
+        .run(
+          assembly.revision.id,
+          projectId,
+          assembly.revision.artifactId,
+          assembly.revision.hash,
+          JSON.stringify(assembly.revision),
+        );
     const heads = { ...project.artifactHeads };
     for (let index = 0; index < decisions.length; index++) {
       const decision = decisions[index]!;
@@ -929,7 +1054,7 @@ export class SetProjectRepository {
           JSON.stringify(decision),
         );
       if (decision.decision === "commit")
-        heads[revisions[index]!.artifactId] = decision.revisionId;
+        heads[revisions[index]!.artifactId] = adoptedRevisions[index]!.id;
     }
     const changed = decisions.some(
       (decision) => decision.decision === "commit",

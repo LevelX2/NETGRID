@@ -392,6 +392,15 @@ blockieren. Der Controller bindet diese Entscheidung an Originalinput,
 Revisionshash, Autoren- und Reviewauftrag sowie unterschiedliche Rollen und
 Sitzungen. Die Übernahme gilt ausschließlich als Designstand.
 
+Neue Karten können gleichzeitig gegen denselben Setstand ausgearbeitet und
+geprüft werden. Die Übernahme setzt ausschließlich unveränderte gemeinsame
+Slots und getrennte, neue Zielplätze zusammen. Die ursprünglichen Karten-
+und Reviewrevisionen samt Hash bleiben erhalten. Ein daraus zusammengesetztes
+Setgerüst führt mit `assembly` die geprüfte Ergänzung und den vorherigen
+kanonischen Head auf; diese deterministische Zusammensetzung ist keine neue
+Kartenentscheidung. Geänderte gemeinsame Slots, belegte Zielplätze oder eine
+geänderte Setbindung benötigen weiterhin eine neue Inhaltsprüfung.
+
 Nach einem gemeinsamen Inhaltscheckpoint plant der Koordinator gegen den
 neuen Stand die nächste begrenzte Runde. Eine weitere unabhängige
 Planannahme, verfügbare Fähigkeiten und gültige Zielbindungen sind vor der

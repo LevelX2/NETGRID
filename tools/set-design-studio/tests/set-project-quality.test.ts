@@ -491,6 +491,129 @@ test("Alternative Kartenfassungen ersetzen keinen inzwischen geänderten Artefak
   });
 });
 
+test("Parallel geprüfte neue Karten übernehmen ihre ursprünglichen Revisionen und setzen nur unabhängige Slotergänzungen zusammen", (t) => {
+  const f = fixture(t);
+  baseline(f);
+  const original = f.repo.getProject("maintenance-window");
+  const originalSkeleton = f.repo.getArtifactRevision(
+    original.artifactHeads["set-skeleton"]!,
+  );
+  assert.equal(originalSkeleton.content.kind, "set_skeleton");
+  if (originalSkeleton.content.kind !== "set_skeleton") return;
+  const originalSlots = originalSkeleton.content.slots;
+  const pairs = ["C2", "C3", "C4"].map((slotId) => {
+    const author = actor();
+    const addition = proposal(
+      f,
+      {
+        kind: "set_skeleton",
+        slots: [...originalSlots, slot(slotId)],
+      },
+      originalSkeleton.id,
+      author,
+    );
+    const draft = f.tx(() =>
+      f.repo.proposeArtifact(
+        original.id,
+        {
+          expectedSetRevision: original.setRevision,
+          predecessorRevisionId: null,
+          author,
+          content: card(slotId),
+        },
+        addition.id,
+      ),
+    );
+    return { addition, draft };
+  });
+  for (const pair of pairs.slice().reverse())
+    apply(f, [decision(pair.addition), decision(pair.draft)]);
+  const current = f.repo.getProject(original.id);
+  const assembled = f.repo.getArtifactRevision(
+    current.artifactHeads["set-skeleton"]!,
+  );
+  assert.equal(assembled.content.kind, "set_skeleton");
+  if (assembled.content.kind === "set_skeleton")
+    assert.deepEqual(
+      new Set(assembled.content.slots.map((value) => value.id)),
+      new Set(["C1", "R1", "A1", "C2", "C3", "C4"]),
+    );
+  for (const pair of pairs) {
+    assert.equal(current.artifactHeads[pair.draft.artifactId], pair.draft.id);
+    const accepted = f.repo
+      .designDecisions(original.id)
+      .find((value) => value.revisionId === pair.addition.id)!;
+    assert.equal(accepted.revisionHash, pair.addition.hash);
+    assert.deepEqual(
+      f.repo.getArtifactRevision(pair.addition.id),
+      pair.addition,
+    );
+  }
+  assert.deepEqual(
+    assembled.assembly?.reviewedRevisionId,
+    pairs[0]!.addition.id,
+  );
+  f.reopen();
+  assert.deepEqual(f.repo.getArtifactRevision(assembled.id), assembled);
+});
+
+test("Parallele Slotergänzungen übergehen weder geänderte gemeinsame Slots noch doppelte Zielplätze", (t) => {
+  for (const collision of [false, true]) {
+    const f = fixture(t);
+    baseline(f);
+    const original = f.repo.getProject("maintenance-window");
+    const old = f.repo.getArtifactRevision(
+      original.artifactHeads["set-skeleton"]!,
+    );
+    assert.equal(old.content.kind, "set_skeleton");
+    if (old.content.kind !== "set_skeleton") return;
+    const author = actor();
+    const addition = proposal(
+      f,
+      { kind: "set_skeleton", slots: [...old.content.slots, slot("C2")] },
+      old.id,
+      author,
+    );
+    const draft = f.tx(() =>
+      f.repo.proposeArtifact(
+        original.id,
+        {
+          expectedSetRevision: original.setRevision,
+          predecessorRevisionId: null,
+          author,
+          content: card("C2"),
+        },
+        addition.id,
+      ),
+    );
+    const changed = proposal(
+      f,
+      {
+        kind: "set_skeleton",
+        slots: collision
+          ? [...old.content.slots, slot("C2")]
+          : old.content.slots.map((value) => ({
+              ...value,
+              function: "Andere gemeinsame Planung.",
+            })),
+      },
+      old.id,
+    );
+    apply(f, [decision(changed)]);
+    assert.throws(() => apply(f, [decision(addition), decision(draft)]), {
+      code: "SET_PROJECT_PARENT_DRIFT",
+    });
+    assert.equal(
+      f.repo.getProject(original.id).artifactHeads["set-skeleton"],
+      changed.id,
+    );
+    assert.equal(
+      f.repo.getProject(original.id).artifactHeads["card:C2"],
+      undefined,
+    );
+  }
+});
+
 test("Rückgabe erzeugt neue Autorenrevision mit Vorgänger und frischem Basishead; Block kann unabhängig neu geprüft werden", (t) => {
   const f = fixture(t);
   baseline(f);
