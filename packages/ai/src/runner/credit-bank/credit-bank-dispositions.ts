@@ -1,5 +1,26 @@
 import type { PlanActionDisposition } from "../../plans/plan-scheduler";
+import type { LegalAction } from "@netgrid/shared";
 import type { RunnerCreditBankSignal } from "./credit-bank-types";
+
+/** Preserve explicit player payment instructions; autonomous routes use the
+ * remaining Engine-projected budget rather than silently releasing a bank. */
+export function runnerHostedCreditReservationDispositions(
+  actions: readonly LegalAction[],
+): PlanActionDisposition[] {
+  return actions.flatMap((action) =>
+    action.type === "set_hosted_credit_reservation"
+      ? [
+          {
+            actionId: action.actionId,
+            disposition: "explicitly_nonproductive" as const,
+            ownerModuleId: "runner.credit_bank" as const,
+            evidenceCode:
+              "runner_credit_bank_preserve_player_payment_instruction",
+          },
+        ]
+      : [],
+  );
+}
 
 export function runnerCreditBankActionDispositions(
   signals: readonly RunnerCreditBankSignal[],

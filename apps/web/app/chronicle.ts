@@ -852,6 +852,19 @@ function formatSemanticChronicleEvent(
   } else if (optionalBonusRunDeclined) {
     titleKey = "event.optionalBonusRunDeclined";
     category = "run";
+  } else if (actionType === "set_hosted_credit_reservation") {
+    const remaining = numberValue(payload.hostedCreditsAfter);
+    if (
+      typeof payload.hostedCreditsReserved !== "boolean" ||
+      remaining === undefined ||
+      !Number.isSafeInteger(remaining) ||
+      remaining < 0
+    )
+      throw new Error("chronicle_hosted_credit_reservation_result_missing");
+    titleKey = payload.hostedCreditsReserved
+      ? "event.hostedCreditsReserved"
+      : "event.hostedCreditsReleased";
+    titleCount = remaining;
   } else if (actionType === "repair_card") {
     if (cardDefinitionId === undefined || payload.redactedKind) {
       const placement = stringValue(payload.installPlacement);

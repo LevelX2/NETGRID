@@ -2607,6 +2607,7 @@ function sanitizeCounterCreditPool(
 ): NonNullable<CounterDisplay["creditPool"]> {
   return {
     kind: creditPool.kind,
+    ...(creditPool.reserved ? { reserved: true as const } : {}),
     ...(creditPool.capacity !== undefined
       ? { capacity: creditPool.capacity }
       : {}),

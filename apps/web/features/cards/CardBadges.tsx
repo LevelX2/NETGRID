@@ -1,5 +1,6 @@
 import { Children, useLayoutEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
+import { LockKeyhole } from "lucide-react";
 import type { CSSProperties, ReactNode } from "react";
 import type { VisibleCard } from "@netgrid/shared";
 import { useLocale, useTranslations } from "use-intl/react";
@@ -295,7 +296,7 @@ export function CounterDisplayBadge({
     locale,
     effectiveSubroutineCount,
   );
-  const ariaLabel = locale === "de" ? display.ariaLabel : tooltip;
+  const ariaLabel = locale === "de" && !display.creditPool?.reserved ? display.ariaLabel : tooltip;
   if (amount <= 0) return null;
   if (display.displayKind === "stored_credits") {
     return (
@@ -335,6 +336,7 @@ export function CounterDisplayBadge({
             : "brokerStoredCreditsBadge restrictedCreditBadge"
         }
         testId="restricted-credit-badge"
+        reserved={display.creditPool?.reserved}
       />
     );
   }
@@ -431,11 +433,13 @@ function CardCreditCounter({
   ariaLabel,
   className,
   testId,
+  reserved,
 }: {
   amount: number;
   ariaLabel: string;
   className: string;
   testId: string;
+  reserved?: true | undefined;
 }) {
   const { safeAmount, showCount, iconCount, iconColumns } =
     cardCreditCounterVisual(amount);
@@ -444,7 +448,9 @@ function CardCreditCounter({
       className={`${className} cardCreditCounterBadge ${showCount ? "counted" : "iconsOnly"}`}
       aria-label={ariaLabel}
       data-testid={testId}
+      data-credit-reserved={reserved ? "true" : undefined}
     >
+      {reserved ? <LockKeyhole size={10} aria-hidden="true" /> : null}
       {showCount ? (
         <span className="cardCreditCounterAmount">{safeAmount}</span>
       ) : null}

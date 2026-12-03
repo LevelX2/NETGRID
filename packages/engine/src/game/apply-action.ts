@@ -153,6 +153,10 @@ function applyLegalAction(
 
   try {
     withActionRandomHistory(next, () => {
+      if (legalAction.type === "set_hosted_credit_reservation") {
+        host.actions.performAction(next, legalAction, playerAction);
+        return;
+      }
       if (legalAction.side === "runner" && next.run?.phase === "encounter_ice")
         delete next.run.encounterStartSources;
       host.actions.performAction(next, legalAction, playerAction);

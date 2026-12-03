@@ -68,6 +68,7 @@ import { maintenanceAccessProtectionActions } from "./access/maintenance-access-
 import { prepaidRunPaymentContinuationAction } from "./card-implementation/prepaid-run-route";
 import { quoteCorpIceRezPayment } from "./payment/corp-ice-rez-payment";
 import { quoteCorpIceRezReservePreparation } from "./payment/corp-ice-rez-reserve-preparation";
+import { runnerHostedCreditReservationActions } from "./payment/runner-hosted-credit-reservation";
 
 type HostFn<T = unknown> = () => T;
 
@@ -401,6 +402,21 @@ export function buildLegalActions(
   side: Side,
 ): LegalAction[] {
   const actions = buildLegalActionsUnchecked(host, side);
+  // Change payment instructions only while the Runner can actually act;
+  // mandatory choices and the Corp's reaction windows retain their ownership.
+  if (
+    side === "runner" &&
+    actions.length > 0 &&
+    !host.state.pendingChoice &&
+    !host.state.runnerCostPenaltySupportWindow &&
+    [
+      "runner_action.main",
+      "run.encounter_ice",
+      "run.jack_out_window",
+      "access.resolve_card",
+    ].includes(host.state.timingPoint)
+  )
+    actions.push(...runnerHostedCreditReservationActions(host.state));
   for (const action of actions) {
     const rootPreparation = visibleRootRezPreparationQuote(host.state, action);
     if (rootPreparation)

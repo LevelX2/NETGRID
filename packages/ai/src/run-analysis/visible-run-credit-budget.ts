@@ -242,6 +242,7 @@ function visibleRunCreditPoolAmount(
   horizon: "current" | "next_runner_turn" | undefined,
 ): number {
   const pool = display.creditPool;
+  if (pool?.reserved) return 0;
   if (horizon !== "next_runner_turn" || !pool?.refresh)
     return normalizeCreditAmount(display.amount);
   const capacity = pool.capacity;

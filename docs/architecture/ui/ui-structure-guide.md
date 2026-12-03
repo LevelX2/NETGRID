@@ -111,6 +111,19 @@ scrollbar erreichbar. Tooltips erscheinen bei Zeigerkontakt oder Tastaturfokus
 im nativen Popover-Top-Layer innerhalb des sichtbaren Bildausschnitts und
 werden beim Scrollen geschlossen. Diese Mechanik gilt für alle Karten.
 
+Endliche installierte Runner-Breakercreditquellen erhalten im selben Menü
+„Vorrat aufbewahren“ als `menuitemcheckbox`. Häkchen und Schloss an der
+Creditanzeige stammen aus der aktuellen Engine-Projektion, nicht aus lokalem
+Checkboxzustand. Die Zeile sendet die angebotene
+`set_hosted_credit_reservation`-Aktion; erneut anklicken gibt die Credits frei.
+Es gibt keine Rückfrage bei einzelnen Zahlungen. Die Aktionsliste benennt
+Aufbewahren beziehungsweise Freigeben mit Quelle; das Kartenmenü wiederholt
+den eigenen Kartennamen nicht. Die Anweisung ist kostenlos und steht nur in
+den von der Engine angebotenen eigenen Fenstern zur Verfügung.
+`features/cards/hosted-credit-reservation.test.tsx` prüft das gerenderte Menü,
+Häkchen, Schloss, Einreichung und öffentliche Chronik in DE/EN/FR mit nativen
+und nummerierten Angeboten.
+
 Die Aktionsleiste gewerteter Agenden bündelt Archivinstallationen nach
 Quelleninstanz und kanonischer Fähigkeit. Ein kurzer Eintrag öffnet die
 Auswahl der Archivkarte und des Installationsorts; verschiedene Agendakopien

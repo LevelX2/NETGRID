@@ -214,7 +214,18 @@ export function runnerRunRecurringCreditSourceIds(
     if (!noisyBreaker) return true;
     return !cardHasSubtype(definition, "stealth");
   });
-  return [...new Set([...restrictedSources, ...legacySources])].sort();
+  return [...new Set([...restrictedSources, ...legacySources])].sort(
+    (left, right) => {
+      const renewable = (cardId: CardInstanceId) =>
+        hostedPaymentCounterTypeForSource(state, cardId) === "recurring_credit" ||
+        Boolean(
+          restrictedHostedCreditSourceForDefinition(definitionFor(state, cardId))
+            ?.refresh,
+        );
+      return Number(renewable(right)) - Number(renewable(left)) ||
+        (left < right ? -1 : left > right ? 1 : 0);
+    },
+  );
 }
 
 export function runnerRunRecurringCredits(
@@ -701,6 +712,7 @@ function restrictedHostedCreditSourceMatchesUse(
   use: RestrictedHostedCreditUse,
   options: RestrictedHostedCreditPaymentOptions = {},
 ): boolean {
+  if (state.cardInstances[cardId]?.hostedCreditsReserved) return false;
   if (!runnerInstalledCardIds(state).includes(cardId)) return false;
   const definition = definitionFor(state, cardId);
   const source = restrictedHostedCreditSourceForDefinition(definition);

@@ -15,6 +15,7 @@ import {
   runnerInstalledCardIds,
 } from "../state/card-server-lookup";
 import { corpGeneralCreditAvailability } from "../payment/corp-general-credit-availability";
+import { setRunnerHostedCreditReservation } from "../payment/runner-hosted-credit-reservation";
 
 type NonSpecialZone = Exclude<CardInstance["zone"], { side: "special" }>;
 
@@ -58,6 +59,9 @@ export function handleBoardStateActionExecution(
   legalAction: LegalAction,
 ): BoardStateActionExecutionResult {
   switch (legalAction.type) {
+    case "set_hosted_credit_reservation":
+      setRunnerHostedCreditReservation(host.state, legalAction);
+      return { handled: true };
     case "advance_card":
       executeAdvanceCardAction(host, legalAction);
       return { handled: true };

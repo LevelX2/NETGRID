@@ -178,6 +178,18 @@ belasten das allgemeine Teilkonto unmittelbar. Mehrere Trace-Subroutinen und
 aufeinanderfolgende ICE konsumieren denselben Ledger. Dedizierte, von der
 Engine projizierte Trace-Pools bleiben zusätzlich verwendbar.
 
+Die Engine-Zahlungsanweisung `set_hosted_credit_reservation` ist als
+Bedienaktion bekannt. `runner.credit_bank` klassifiziert sie ausdrücklich
+als nicht produktiv und erhält die Nutzeranweisung; kein autonomer Plan
+führt diesen Schalter aus. Reservierte
+endliche Breakercredits tragen in der side-sicheren `CounterCreditPool`
+`reserved: true`. `visible-run-credit-facts.ts` und der gemeinsame
+Runpfad-Budgetproduzent `visible-run-credit-budget.ts` schließen sie aus
+aktuellen und zukünftigen Zahlungsbudgets aus. Die sichtbare Markermenge
+bleibt erhalten; `input-dto.ts` bewahrt den Status an der KI-Eingangsgrenze.
+Die bestehenden Run-Owner entscheiden weiter anhand
+dieser Fakten; es gibt keine automatische Freigabe als Ersatzroute.
+
 Enthält der Trace-Erfolg ausschließlich eine feste Anzahl Tags, kann die
 Pfadquote zusätzlich sichtbare, bereits installierte Tag-Vermeidung ansetzen.
 Allgemeine Credits finanzieren wiederholbare Zahlungen. Eine reine

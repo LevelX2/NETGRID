@@ -2281,6 +2281,8 @@
       "countersPurged": "{subject}: purged counters.",
       "abilityUsed": "{subject}: used {card}.",
       "cardMaintained": "{subject}: performed maintenance on {card} · removed the overload counter.",
+      "hostedCreditsReserved": "{subject}: reserved {count, plural, one {# credit} other {# credits}} on {card} · automatic payment disabled.",
+      "hostedCreditsReleased": "{subject}: released {count, plural, one {# credit} other {# credits}} on {card} for automatic payment.",
       "hiddenIceMaintained": "{subject}: performed maintenance on a hidden piece of ice protecting {server} · removed the overload counter.",
       "hiddenRootMaintained": "{subject}: performed maintenance on a hidden card in the root of {server} · removed the overload counter.",
       "hiddenCardMaintained": "{subject}: performed maintenance on a hidden card · removed the overload counter.",

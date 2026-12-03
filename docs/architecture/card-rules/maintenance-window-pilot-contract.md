@@ -469,7 +469,22 @@ eine neue Beobachtungsgrenze.
 
 Pufferkern lädt bei der normalen Installation drei endliche Breakercredits
 und liefert einen MU. Der Vorrat füllt sich nicht zu Zugbeginn auf; die
-leere Hardware und ihr MU bleiben installiert. Generalüberholung nutzt den
+leere Hardware und ihr MU bleiben installiert. Die kostenlose Zahlungsanweisung
+„Vorrat aufbewahren“ schließt eine endliche installierte Runner-Breakerquelle
+bis zur ausdrücklichen Freigabe aus Zahlungen und verfügbaren Budgets aus.
+Der Vorrat bleibt sichtbar; bei fehlendem anderem Geld wird er nicht automatisch
+entsperrt. Die Anweisung gilt je Exemplar, überdauert Zugwechsel und Reconnect
+und endet beim Verlassen der Installation. Die Engine bietet und revalidiert
+`set_hosted_credit_reservation` in normalen eigenen Aktionsfenstern, auch
+während einer Begegnung. Offene Pflichtauswahlen und Korp-Reaktionsfenster
+bleiben gebunden. Umschalten verändert weder Klicks, Credits, RNG noch das
+Begegnungsfenster; es wird mit StateHash und Replay als eigener Übergang erfasst.
+Automatische Runzahlungen verbrauchen zulässige erneuerbare Quellen vor
+endlichen freigegebenen Vorräten und normalen Credits; innerhalb derselben
+Gruppe bleibt die Instanzreihenfolge deterministisch.
+`tests/maintenance-window/final-support/buffer-reservation.engine.test.ts`
+prüft tatsächliche Zahlungen, Kopien, Freigabe, Snapshots, Replay und ungültige
+Einreichungen. Generalüberholung nutzt den
 gemeinsamen Wartungskern mit gedruckten Wartungscredits minus zwei,
 mindestens null Credits. Bei bis zu zwei gedruckten Wartungscredits kostet
 die Zielzahlung nichts; ein überschießender Rabatt zahlt keine Credits aus.
