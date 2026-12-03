@@ -1,4 +1,5 @@
-import { execFileSync, spawn } from "node:child_process";
+import { execFile, execFileSync, spawn } from "node:child_process";
+import { promisify } from "node:util";
 import {
   existsSync,
   readFileSync,
@@ -39,6 +40,16 @@ const git = (cwd: string, args: string[], input?: string | Buffer) =>
     maxBuffer: 32_000_000,
     windowsHide: true,
   });
+const execFileAsync = promisify(execFile);
+async function gitAsync(cwd: string, args: string[]): Promise<string> {
+  const { stdout } = await execFileAsync("git", args, {
+    cwd,
+    encoding: "utf8",
+    maxBuffer: 32_000_000,
+    windowsHide: true,
+  });
+  return stdout;
+}
 function atomicJson(file: string, data: unknown) {
   mkdirSync(path.dirname(file), { recursive: true });
   const tmp = `${file}.${randomUUID()}.tmp`;
@@ -404,7 +415,7 @@ export function publishProductionLayout(production: CardProduction): string[] {
   return files;
 }
 
-export function prepareProduction(input: AgentInput): void {
+export async function prepareProduction(input: AgentInput): Promise<void> {
   const basic = input.basicDesign!;
   const production = basic.production!;
   const root = rootOf(production);
@@ -424,8 +435,10 @@ export function prepareProduction(input: AgentInput): void {
       "Produktionscheckout existiert ohne gebundenen Auftrag.",
       409,
     );
-    const base = git(production.sourceRepository, ["rev-parse", "HEAD"]).trim();
-    git(production.sourceRepository, [
+    const base = (
+      await gitAsync(production.sourceRepository, ["rev-parse", "HEAD"])
+    ).trim();
+    await gitAsync(production.sourceRepository, [
       "worktree",
       "add",
       "-b",
@@ -444,7 +457,8 @@ export function prepareProduction(input: AgentInput): void {
   ensure(
     job.approvalHash === approvalHash &&
       job.workspace === production.workspace &&
-      git(production.workspace, ["rev-parse", "HEAD"]).trim() === job.base,
+      (await gitAsync(production.workspace, ["rev-parse", "HEAD"])).trim() ===
+        job.base,
     "PRODUCTION_WORKSPACE_CHANGED",
     "Produktionscheckout oder Freigabebindung wurde verändert.",
     409,
@@ -460,7 +474,8 @@ export function prepareProduction(input: AgentInput): void {
     job.approvalHash === approvalHash &&
       job.artifactHash === production.artifact.hash &&
       job.workspace === production.workspace &&
-      git(production.workspace, ["rev-parse", "HEAD"]).trim() === job.base,
+      (await gitAsync(production.workspace, ["rev-parse", "HEAD"])).trim() ===
+        job.base,
     "PRODUCTION_WORKSPACE_CHANGED",
     "Produktionscheckout oder Freigabebindung wurde verändert.",
     409,
