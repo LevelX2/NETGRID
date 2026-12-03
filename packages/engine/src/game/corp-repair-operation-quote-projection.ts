@@ -1,5 +1,84 @@
 import type { GameState, LegalAction, PlayerAction } from "@netgrid/shared";
 import { cloneGameStateForAction } from "./apply-action-state";
+import { CARD_DEFINITIONS_BY_ID } from "../card-definitions";
+import { onPlayAbilityBindingForDefinition } from "../ability-engine/card-capability-binding";
+import { onPlayCardImplementationClickCost } from "../ability-engine/card-implementation-runtime-shared";
+import { quoteMaintenanceRepairTargets } from "../mechanics/maintenance-repair";
+import { fixedPlayCostCredits } from "./payment/play-cost";
+
+/** Exact single-target canonical operation shared by its restored-function quotes. */
+export function currentCorpRepairOperationBinding(
+  state: GameState,
+  action: LegalAction,
+) {
+  const source = state.cardInstances[action.source];
+  const targetId = action.payload?.targetCardId;
+  const target =
+    typeof targetId === "string" ? state.cardInstances[targetId] : undefined;
+  if (
+    action.side !== "corp" ||
+    action.type !== "play_operation" ||
+    action.payload?.cardImplementationEffectKind !==
+      "repair_maintained_cards" ||
+    !source ||
+    !target ||
+    source.owner !== "corp" ||
+    source.controller !== "corp" ||
+    target.owner !== "corp" ||
+    target.controller !== "corp" ||
+    state.activeSide !== "corp" ||
+    state.timingPoint !== "corp_action.main" ||
+    state.run ||
+    state.pendingChoice ||
+    action.expiresAtStateVersion !== state.stateVersion ||
+    action.payload.cardId !== source.instanceId
+  )
+    throw Error("corp_repair_operation_action_binding_invalid");
+  const definition = CARD_DEFINITIONS_BY_ID[source.definitionId]!;
+  const binding = onPlayAbilityBindingForDefinition(definition);
+  const ability = binding?.ability;
+  const effect = ability?.effects.length === 1 ? ability.effects[0] : undefined;
+  const selection =
+    effect?.kind === "repair_maintained_cards"
+      ? quoteMaintenanceRepairTargets(
+          state,
+          "corp",
+          source.instanceId,
+          effect,
+          [target.instanceId],
+        )
+      : undefined;
+  const cost = {
+    clicks: action.costs.reduce((n, c) => n + (c.clicks ?? 0), 0),
+    credits: action.costs.reduce((n, c) => n + (c.credits ?? 0), 0),
+  };
+  if (
+    definition.type !== "operation" ||
+    !state.corp.hq.includes(source.instanceId) ||
+    source.zone.side !== "corp" ||
+    source.zone.zone !== "hq" ||
+    !binding ||
+    !ability ||
+    ability.costs !== "printed" ||
+    ability.condition ||
+    effect?.kind !== "repair_maintained_cards" ||
+    effect.maxTargets !== 1 ||
+    !selection ||
+    action.abilityRef?.sourceCardInstanceId !== source.instanceId ||
+    action.abilityRef?.sourceAbilityId !== binding.sourceAbilityId ||
+    action.payload.cardImplementationAbilityId !== binding.sourceAbilityId ||
+    action.payload.cardImplementationAbilityKey !== binding.capabilityKey ||
+    action.payload.cardImplementationCapabilityBindingKind !== binding.kind ||
+    action.payload.maintenanceRepairCredits !== selection.creditCost ||
+    action.costs.some((c) =>
+      Object.keys(c).some((k) => k !== "clicks" && k !== "credits"),
+    ) ||
+    cost.clicks !== onPlayCardImplementationClickCost(ability) ||
+    cost.credits !== fixedPlayCostCredits(definition) + selection.creditCost
+  )
+    throw Error("corp_repair_operation_capability_binding_invalid");
+  return { source, target, cost };
+}
 
 type CurrentActionExecutor = (
   state: GameState,
