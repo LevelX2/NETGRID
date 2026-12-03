@@ -310,7 +310,7 @@ export function createStudioServer(
           (request.method === "GET" || request.method === "HEAD")
         ) {
           const match =
-            /^\/api\/card-previews\/(mw-[cr]\d{2}-(?:de|en))\/([0-9a-f]{64})\.png$/.exec(
+            /^\/api\/card-previews\/([a-z0-9][a-z0-9-]{0,154}-(?:de|en))\/([0-9a-f]{64})\.png$/.exec(
               url.pathname,
             );
           ensure(
