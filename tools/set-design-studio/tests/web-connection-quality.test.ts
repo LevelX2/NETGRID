@@ -388,6 +388,14 @@ test(
       resumeRequested: true,
     };
     const complete = order("Abgeschlossener Auftrag", "implemented", [3]);
+    cards[2]!.orderIds = [approval.id, pending.id];
+    cards[2]!.approval = {
+      versionHash: cards[2]!.current!.hash,
+      orderId: pending.id,
+      approvedAt: now,
+    };
+    approval.scope.targetIds.push(cards[2]!.targetId);
+    approval.scope.targets.push(cards[2]!.target);
     state.basicDesignOrders = [active, approval, pending, complete];
     state.basicDesignCards = cards;
     state.basicDesign = active;
@@ -457,6 +465,31 @@ test(
     await expect(
       f.page.locator(`[data-target-id="${cards[0]!.targetId}"]`),
     ).toHaveAttribute("open");
+    const originalOrder = f.page.locator(
+      `.basic-order[data-order-id="${approval.id}"]`,
+    );
+    await originalOrder.locator(":scope > summary").click();
+    await expect(originalOrder.locator(":scope > summary")).toContainText(
+      "2 Karten aktuell",
+    );
+    await expect(originalOrder.locator(".basic-order-links")).not.toContainText(
+      "Sicherheit zahlt sich aus",
+    );
+    await expect(
+      originalOrder.getByRole("link", {
+        name: "Sicherheit zahlt sich aus",
+        exact: true,
+      }),
+    ).toBeHidden();
+    await originalOrder
+      .getByText("Früher zugeordnet · 1", { exact: true })
+      .click();
+    await expect(
+      originalOrder.getByRole("link", {
+        name: "Sicherheit zahlt sich aus",
+        exact: true,
+      }),
+    ).toBeVisible();
     await f.page.locator('#navigation a[data-view="production"]').click();
     const archive = f.page
       .locator(".basic-archive")
