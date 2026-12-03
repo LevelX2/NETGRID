@@ -934,6 +934,17 @@
     border-radius: 9px;
     font-size: 0.875rem;
   }
+  .notice.notice-toast {
+    position: fixed;
+    right: 20px;
+    bottom: 20px;
+    z-index: 40;
+    max-width: min(420px, calc(100vw - 40px));
+    margin: 0;
+    box-shadow: 0 6px 24px #13281c24;
+    pointer-events: none;
+    overflow-wrap: anywhere;
+  }
   .filters {
     display: flex;
     gap: 12px;

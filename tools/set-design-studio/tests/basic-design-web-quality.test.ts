@@ -426,6 +426,12 @@ test(
     await expect.poll(() => store.basicDesign()!.status).toBe("elaborating");
     const approved = store.basicDesign()!;
     assert.equal(approved.approval!.draftHash, approved.latestDraft!.hash);
+    await expect(page).toHaveURL(/#design$/);
+    await expect(sketches).toHaveCount(0);
+    await expect(page.locator("#notice")).toHaveText(
+      "Die Karten wurden in die Umsetzung übergeben.",
+    );
+    await page.locator('#navigation a[data-view="production"]').click();
     drain();
     await expect(page).toHaveURL(/#production$/);
     await expect(sketches).toHaveCount(5);
@@ -532,6 +538,9 @@ test(
     await expect(page).toHaveURL(/#design$/);
     await expect(cardEntry).toHaveCount(0);
     await expect(sketches).toHaveCount(0);
+    await expect(page.locator("#notice")).toContainText(
+      `${target.current!.sketch.workingTitle}“ wurde in die Umsetzung übergeben.`,
+    );
     await expect(
       page.getByText("Keine offenen Grundentwürfe", { exact: true }),
     ).toBeVisible();
@@ -641,7 +650,7 @@ test(
       .getByRole("button", { name: "Schließen", exact: true })
       .click();
     const dispatch = (
-      command: "start_basic_design" | "approve_basic_design_card",
+      command: "start_basic_design" | "approve_basic_design_card" | "cancel",
       payload: Record<string, unknown>,
     ) =>
       store.command({
@@ -729,6 +738,59 @@ test(
       2,
     );
     assert.equal(store.snapshot().run!.id, activeRunId);
+    assert.deepEqual(errors, []);
+    for (const sessionId of new Set([
+      interruptedOrder.id,
+      active.task.basicDesign!.sessionId,
+    ]))
+      dispatch("cancel", { sessionId });
+    dispatch("start_basic_design", {
+      newSet: {
+        title: "Schnelle Freigaben",
+        brief:
+          "Vier unabhängige Entwürfe. Vergleiche Preparation Plan und Existing Contact.",
+        seeds: ["Karte A", "Karte B", "Karte C", "Karte D"],
+      },
+    });
+    drain();
+    const rapidCards = store
+      .snapshot()
+      .basicDesignCards.filter(
+        (card) => card.setId === store.basicDesign()!.set.id,
+      );
+    await page.locator('#navigation a[data-view="design"]').click();
+    await expect(sketches).toHaveCount(4);
+    for (const [index, card] of rapidCards.slice(0, 3).entries()) {
+      const entry = page.locator(
+        `.basic-sketch-grid > [data-target-id="${card.targetId}"]`,
+      );
+      await entry.locator(":scope > summary").click();
+      await entry
+        .getByRole("button", { name: "Zur Umsetzung freigeben", exact: true })
+        .click();
+      await expect(entry).toHaveCount(0);
+      await expect(page).toHaveURL(/#design$/);
+      await expect(sketches).toHaveCount(3 - index);
+      await expect(page.locator("#notice")).toHaveText(
+        `„${card.current!.sketch.workingTitle}“ wurde in die Umsetzung übergeben.`,
+      );
+      await expect(page.locator("#notice")).toBeVisible();
+    }
+    assert.equal(
+      await page.evaluate(
+        "getComputedStyle(document.querySelector('#notice')).position",
+      ),
+      "fixed",
+    );
+    await expect(page.locator("#notice")).toBeHidden({ timeout: 4500 });
+    assert.equal(
+      store
+        .snapshot()
+        .basicDesignCards.find(
+          (card) => card.targetId === rapidCards[3]!.targetId,
+        )!.approval,
+      null,
+    );
     assert.deepEqual(errors, []);
   },
 );

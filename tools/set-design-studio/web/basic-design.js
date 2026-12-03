@@ -17,6 +17,7 @@ window.NetgridBasicDesign = {
       canWrite,
       command,
       request,
+      notice,
     } = helpers;
     const typeNames = {
       agenda: "Agenda",
@@ -645,7 +646,10 @@ window.NetgridBasicDesign = {
                   draftHash: draft.hash,
                   targetIds: order.scope.targetIds,
                 });
-                navigate("production");
+                notice("Die Karten wurden in die Umsetzung übergeben.", {
+                  toast: true,
+                  durationMs: 3000,
+                });
               } catch (error) {
                 helpers.showError(error.message);
               }
@@ -808,6 +812,10 @@ window.NetgridBasicDesign = {
                 note: note.value.trim(),
               });
               approvalNotes.delete(key);
+              notice(
+                `„${record.current.sketch.workingTitle}“ wurde in die Umsetzung übergeben.`,
+                { toast: true, durationMs: 3000 },
+              );
             } catch (error) {
               helpers.showError(error.message);
             } finally {
