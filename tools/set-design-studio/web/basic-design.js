@@ -1196,9 +1196,13 @@ window.NetgridBasicDesign = {
       ].includes(card.status);
     function view(production = false) {
       const s = getSnapshot();
-      const cards = s.basicDesignCards.filter(
+      const allCards = s.basicDesignCards.filter(
         (card) => inProduction(card) === production,
       );
+      const completed = production
+        ? allCards.filter((card) => card.status === "implemented")
+        : [];
+      const cards = allCards.filter((card) => !completed.includes(card));
       const other = s.basicDesignCards.filter(
         (card) => inProduction(card) !== production,
       );
@@ -1209,9 +1213,27 @@ window.NetgridBasicDesign = {
       );
       const closed = sessions().filter(
         (order) =>
-          cards.some((card) => card.orderIds.includes(order.id)) &&
+          allCards.some((card) => card.orderIds.includes(order.id)) &&
           ["superseded", "elaborated", "implemented"].includes(order.status),
       );
+      const archive = completed.length
+        ? el(
+            "details",
+            "basic-history-item basic-archive",
+            el("summary", "", "Umgesetzte Karten · " + completed.length),
+            el("div", "basic-sketch-grid", completed.map(cardView)),
+          )
+        : null;
+      if (archive) rememberDetails(archive, "completed-cards");
+      const history = closed.length
+        ? el(
+            "details",
+            "basic-history-item basic-archive",
+            el("summary", "", "Abgeschlossene Aufträge"),
+            el("div", "basic-history", closed.map(orderView)),
+          )
+        : null;
+      if (history) rememberDetails(history, "closed-orders:" + production);
       return el(
         "div",
         "stack",
@@ -1246,7 +1268,9 @@ window.NetgridBasicDesign = {
           ? el("div", "basic-sketch-grid", cards.map(cardView))
           : panel(
               production
-                ? "Noch keine Karten freigegeben"
+                ? completed.length
+                  ? "Keine offenen Umsetzungen"
+                  : "Noch keine Karten freigegeben"
                 : s.basicDesignCards.length
                   ? "Keine offenen Grundentwürfe"
                   : "Noch keine Kartenentwürfe",
@@ -1254,7 +1278,9 @@ window.NetgridBasicDesign = {
                 "div",
                 "panel-body",
                 production
-                  ? "Freigegebene Karten wechseln automatisch vom Grunddesign hierher."
+                  ? completed.length
+                    ? "Alle freigegebenen Karten sind umgesetzt. Du findest sie unten unter Umgesetzte Karten."
+                    : "Freigegebene Karten wechseln automatisch vom Grunddesign hierher."
                   : "Neue Ideen entwickeln wir hier. Freigegebene Karten findest du unter Umsetzung.",
               ),
             ),
@@ -1264,12 +1290,8 @@ window.NetgridBasicDesign = {
               el("div", "panel-body basic-history", active.map(orderView)),
             )
           : null,
-        closed.length
-          ? panel(
-              "Abgeschlossene Aufträge",
-              el("div", "panel-body basic-history", closed.map(orderView)),
-            )
-          : null,
+        archive,
+        history,
         !production
           ? el(
               "details",
@@ -1286,37 +1308,106 @@ window.NetgridBasicDesign = {
       );
     }
     function summary() {
-      const cards = getSnapshot().basicDesignCards;
+      const s = getSnapshot();
+      const cards = s.basicDesignCards;
       if (!cards.length && !sessions().length) return null;
-      return panel(
-        "Design und Umsetzung",
-        el(
-          "div",
-          "panel-body stack",
+      const currentCards = (order) =>
+        cards.filter((card) => card.currentOrderId === order.id);
+      const open = sessions().filter(
+        (order) =>
+          !["superseded", "elaborated", "implemented"].includes(order.status) &&
+          (currentCards(order).length || !order.scope.targetIds.length),
+      );
+      const approvals = open.filter(
+        (order) => order.status === "awaiting_approval",
+      );
+      const activeIds = new Set(
+        s.tasks
+          .filter((task) => task.status === "running")
+          .map((task) => task.basicDesign?.sessionId),
+      );
+      const pending = open.filter(
+        (order) =>
+          order.status !== "awaiting_approval" && !activeIds.has(order.id),
+      );
+      const openOrder = (order) => {
+        const record = currentCards(order)[0];
+        const view = record && inProduction(record) ? "production" : "design";
+        if (record) {
+          openedSketches.add("card:" + record.setId + ":" + record.targetId);
+          const reveal = () => {
+            const node = document.getElementById(cardAnchor(record));
+            if (node) {
+              node.open = true;
+              node.scrollIntoView({ block: "start", behavior: "smooth" });
+            }
+          };
+          if (location.hash === "#" + view) reveal();
+          else window.addEventListener("hashchange", reveal, { once: true });
+        }
+        navigate(view);
+      };
+      const row = (order, approval) => {
+        const owned = currentCards(order);
+        const node = el(
+          "article",
+          "studio-order-row",
           el(
-            "p",
-            "",
-            cardCount(cards.filter((card) => !inProduction(card)).length) +
-              " im Grunddesign · " +
-              cardCount(cards.filter(inProduction).length) +
-              " in der Umsetzung · " +
-              sessions().filter(
-                (order) =>
-                  !["superseded", "elaborated", "implemented"].includes(
-                    order.status,
-                  ),
-              ).length +
-              " offene Aufträge",
+            "div",
+            "studio-order-copy",
+            el("h3", "", orderName(order)),
+            el(
+              "p",
+              "text-small text-muted",
+              (owned.length ? cardCount(owned.length) + " · " : "") +
+                (order.resumeRequested
+                  ? "Fortsetzung nach dem laufenden Auftrag vorgemerkt"
+                  : (statusNames[order.status] ?? order.status)),
+            ),
           ),
           button(
-            "Kartenentwürfe öffnen",
-            () => navigate("design"),
-            "button button-primary",
+            approval ? "Entwürfe prüfen" : "Auftrag öffnen",
+            () => openOrder(order),
+            "button button-small " +
+              (approval ? "button-primary" : "button-subtle"),
           ),
-          cards.some(inProduction)
-            ? button("Umsetzung öffnen", () => navigate("production"))
+        );
+        node.dataset.orderId = order.id;
+        return node;
+      };
+      const approvalCount = approvals.reduce(
+        (count, order) => count + currentCards(order).length,
+        0,
+      );
+      return el(
+        "div",
+        "studio-order-summary",
+        panel(
+          "Deine Freigaben",
+          approvals.length
+            ? el(
+                "div",
+                "studio-order-list",
+                approvals.map((order) => row(order, true)),
+              )
+            : el("p", "work-empty", "Im Moment ist keine Freigabe offen."),
+          approvals.length
+            ? cardCount(approvalCount) +
+                (approvalCount === 1 ? " wartet" : " warten") +
+                " auf deine Entscheidung"
             : null,
         ),
+        pending.length
+          ? panel(
+              "Weitere offene Aufträge",
+              el(
+                "div",
+                "studio-order-list",
+                pending.map((order) => row(order, false)),
+              ),
+              "Vorgemerkte, angehaltene und noch zu klärende Arbeit",
+            )
+          : null,
       );
     }
     return {
