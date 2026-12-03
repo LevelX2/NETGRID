@@ -2593,6 +2593,13 @@ test("Ausarbeitung bindet Hash und genaue Kartenmenge, und eine mechanische Fach
   assert.equal(store.basicDesign()!.status, "designing");
   assert.equal(store.basicDesign()!.approval, null);
   assert.equal(store.basicDesign()!.specialistReports.length, 1);
+  assert.equal(store.snapshot().run!.id, store.basicDesign()!.runId);
+  assert.equal(
+    store.snapshot().previousRuns.filter((run) => run.status === "running")
+      .length,
+    0,
+    "Die ersetzte Ausarbeitungsrunde darf nicht als laufender Block zurückbleiben.",
+  );
   assert.equal(
     store.basicDesign()!.elaborations.length,
     1,

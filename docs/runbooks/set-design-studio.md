@@ -426,7 +426,7 @@ und `model_reasoning_effort` ausdrücklich. Der aktuelle Zuschnitt ist:
 | ------------------------------------------------------- | ------------- | --------- |
 | Koordinator, Setabnahme                                 | `gpt-6-astra` | `high`    |
 | Regelredaktion, Balanceprüfung, Review-Abnahme          | `gpt-6-astra` | `max`     |
-| Implementierung                                        | `gpt-6.1-terra` | `xhigh`   |
+| Implementierung                                        | `gpt-6-astra` | `max`     |
 | Studioqualität                                         | `gpt-6.1-sol` | `xhigh`   |
 | Drei Designer, Namen, Art Direction, Playtestauswertung | `gpt-6.1-sol` | `high`    |
 
@@ -437,11 +437,12 @@ angebotenes Modell oder Reasoning verhindert den Start mit konkreter Diagnose.
 Maßgeblich ist dieser Katalog des gebundenen Studio-Clients. Ein allgemeiner
 Codex-Modellcache kann davon abweichen und belegt keine Verfügbarkeit im Studio.
 Die Modellauswahl verleiht einer Rolle keine zusätzlichen Werkzeuge.
-Die Implementierung verwendet nach zwei Kapazitätsabbrüchen von
-`gpt-6.1-sol` das im gebundenen Studio-Katalog angebotene `gpt-6.1-terra`. Der Wechsel erfolgt
-ausdrücklich im Rollenprofil mit neuer Sitzung. Bestehender Code,
-Prüfergebnisse und menschliche Kartenfreigaben bleiben erhalten; ein
-Modellwechsel ersetzt keine noch fehlende Prüfung.
+Die Implementierung verwendet `gpt-6-astra` mit `max` für die vollständige
+Produktion einschließlich nativer KI-Anschlüsse. Das zuvor verwendete
+Profil hat mehrfach normale Restarbeit ohne äußeren Blocker zurückgegeben.
+Der Wechsel erfolgt ausdrücklich im Rollenprofil mit neuer Sitzung.
+Bestehender Code, Prüfergebnisse und menschliche Kartenfreigaben bleiben
+erhalten; ein Modellwechsel ersetzt keine noch fehlende Prüfung.
 
 Der Koordinator verwendet nach einem mit `max_output_tokens` abgebrochenen
 Planauftrag `high`. Die Setabnahme verwendet ebenfalls `high`, nachdem eine
