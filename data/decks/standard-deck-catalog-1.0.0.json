@@ -3,7 +3,7 @@
   "catalogId": "netgrid-standard-decks-1.0.0",
   "version": "1.0.0",
   "status": "active",
-  "curatedAt": "2026-12-02",
+  "curatedAt": "2026-12-03",
   "decks": [
     {
       "standardDeckId": "standard_corp_express_shutdown",
@@ -7039,6 +7039,208 @@
       "source": {
         "kind": "curated_local_deck",
         "sourceDeckId": "local_corp_wiederaufbauzentrale",
+        "sourceDeckVersion": "0.1.0"
+      }
+    },
+    {
+      "standardDeckId": "standard_runner_stoerfrequenz",
+      "version": "0.1.0",
+      "status": "active",
+      "name": "Störfrequenz",
+      "side": "runner",
+      "identityCardId": 587,
+      "cardPoolSnapshotId": "card-snapshot-0.8",
+      "cardPoolVersion": "private-local-onr-v1",
+      "formatProfileId": "netgrid_private_local_v1",
+      "formatProfileVersion": "1.3.0",
+      "cards": [
+        {
+          "cardId": 307,
+          "quantity": 1
+        },
+        {
+          "cardId": 309,
+          "quantity": 3
+        },
+        {
+          "cardId": 625,
+          "quantity": 2
+        },
+        {
+          "cardId": 629,
+          "quantity": 2
+        },
+        {
+          "cardId": 630,
+          "quantity": 2
+        },
+        {
+          "cardId": 631,
+          "quantity": 2
+        },
+        {
+          "cardId": 632,
+          "quantity": 3
+        },
+        {
+          "cardId": 633,
+          "quantity": 3
+        },
+        {
+          "cardId": 643,
+          "quantity": 1
+        },
+        {
+          "cardId": 647,
+          "quantity": 2
+        },
+        {
+          "cardId": 651,
+          "quantity": 2
+        },
+        {
+          "cardId": 661,
+          "quantity": 1
+        },
+        {
+          "cardId": 668,
+          "quantity": 3
+        },
+        {
+          "cardId": 673,
+          "quantity": 3
+        },
+        {
+          "cardId": 676,
+          "quantity": 1
+        },
+        {
+          "cardId": 678,
+          "quantity": 1
+        },
+        {
+          "cardId": 680,
+          "quantity": 2
+        },
+        {
+          "cardId": 682,
+          "quantity": 3
+        },
+        {
+          "cardId": 685,
+          "quantity": 3
+        },
+        {
+          "cardId": 686,
+          "quantity": 2
+        },
+        {
+          "cardId": 687,
+          "quantity": 3
+        }
+      ],
+      "source": {
+        "kind": "curated_local_deck",
+        "sourceDeckId": "local_runner_stoerfrequenz",
+        "sourceDeckVersion": "0.1.0"
+      }
+    },
+    {
+      "standardDeckId": "standard_corp_geplanter_verschleiss",
+      "version": "0.1.0",
+      "status": "active",
+      "name": "Geplanter Verschleiß",
+      "side": "corp",
+      "identityCardId": 3,
+      "cardPoolSnapshotId": "card-snapshot-0.8",
+      "cardPoolVersion": "private-local-onr-v1",
+      "formatProfileId": "netgrid_private_local_v1",
+      "formatProfileVersion": "1.3.0",
+      "cards": [
+        {
+          "cardId": 493,
+          "quantity": 3
+        },
+        {
+          "cardId": 502,
+          "quantity": 3
+        },
+        {
+          "cardId": 622,
+          "quantity": 3
+        },
+        {
+          "cardId": 624,
+          "quantity": 1
+        },
+        {
+          "cardId": 635,
+          "quantity": 2
+        },
+        {
+          "cardId": 637,
+          "quantity": 2
+        },
+        {
+          "cardId": 638,
+          "quantity": 3
+        },
+        {
+          "cardId": 642,
+          "quantity": 3
+        },
+        {
+          "cardId": 645,
+          "quantity": 2
+        },
+        {
+          "cardId": 646,
+          "quantity": 1
+        },
+        {
+          "cardId": 649,
+          "quantity": 1
+        },
+        {
+          "cardId": 654,
+          "quantity": 2
+        },
+        {
+          "cardId": 656,
+          "quantity": 3
+        },
+        {
+          "cardId": 659,
+          "quantity": 3
+        },
+        {
+          "cardId": 667,
+          "quantity": 3
+        },
+        {
+          "cardId": 669,
+          "quantity": 2
+        },
+        {
+          "cardId": 671,
+          "quantity": 3
+        },
+        {
+          "cardId": 672,
+          "quantity": 2
+        },
+        {
+          "cardId": 674,
+          "quantity": 2
+        },
+        {
+          "cardId": 684,
+          "quantity": 1
+        }
+      ],
+      "source": {
+        "kind": "curated_local_deck",
+        "sourceDeckId": "local_corp_geplanter_verschleiss",
         "sourceDeckVersion": "0.1.0"
       }
     }

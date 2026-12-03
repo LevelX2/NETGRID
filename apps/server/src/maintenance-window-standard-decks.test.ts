@@ -26,10 +26,10 @@ const corps = standards.filter((deck) => deck.side === "corp");
 
 describe("Maintenance Window standard decks", () => {
   it.each(["runner", "corp"] as const)(
-    "publishes two valid %s decks covering every current set card",
+    "publishes three valid %s decks covering every current set card",
     (side) => {
       const decks = standards.filter((deck) => deck.side === side);
-      expect(decks).toHaveLength(2);
+      expect(decks).toHaveLength(3);
       const covered = new Set(
         decks.flatMap((deck) => deck.cards.map((c) => c.cardId)),
       );
