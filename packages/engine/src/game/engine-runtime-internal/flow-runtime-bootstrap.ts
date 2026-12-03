@@ -1,4 +1,4 @@
-import { runStartOtherFortIceMoveOptions } from "../run/run-start-other-fort-ice-move";
+import { recordRunStartOtherFortIceMoveWindow, runStartOtherFortIceMoveOptions } from "../run/run-start-other-fort-ice-move";
 import { spendCorpRunTemporaryCreditsForCurrentRunCost } from "../payment/corp-run-credit-payment";
 import { CARD_DEFINITIONS_BY_ID } from "../../card-definitions";
 import * as runtimePorts from "./runtime-port-bindings";
@@ -467,6 +467,7 @@ export function configureFlowRuntimeBootstrap() {
         costCredits: startRunRedirectCostCredits(state, cardId),
       };
     });
+    recordRunStartOtherFortIceMoveWindow(state, legalAction, "offered");
     state.pendingChoice = {
       choiceId: `corp_start_of_run_redirect_${state.stateVersion + 1}`,
       side: "corp",

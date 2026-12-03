@@ -6,7 +6,7 @@ import {
 import { getPublicCardView } from "../../../packages/cards/src/server/index";
 import { cardSpec } from "../../../packages/cards/src/specs/maintenance-window/mw_c23_switchyard.card-spec";
 
-it("keeps definition and printing IDs and the approved bilingual nonunique Rare upgrade", () => {
+it("keeps definition and printing IDs and the approved bilingual nonunique Rare region", () => {
   expect(cardSpec.identity).toMatchObject({
     cardDefinitionId: 652,
     title: "Switchyard",
@@ -17,16 +17,16 @@ it("keeps definition and printing IDs and the approved bilingual nonunique Rare 
     rezCost: 2,
     trashCost: 3,
   });
-  expect(cardSpec.engine.characteristics.subtypes).toEqual([]);
+  expect(cardSpec.engine.characteristics.subtypes).toEqual(["region"]);
   const engine: CardSpec["engine"] = cardSpec.engine;
   expect(engine.unique).toBeUndefined();
   expect(engine.maintenance).toBeUndefined();
   expect(engine.modifiers).toBeUndefined();
   expect(cardSpec.text.rulesText).toBe(
-    "When a run on this data fort begins, before the first ice approach, you may pay 2 credits to move a rezzed piece of ice you control from another data fort you control to the outermost position of this data fort.",
+    "When a run on this data fort begins, before the first ice approach, you may pay 2 unrestricted credits to move 1 rezzed piece of ice you control from another data fort you control to the outermost position of this fort.\n\nRez a region when you install it. Install a region only if you can pay to rez it. Only one region may be installed in each fort. Trash older ones.",
   );
   expect(cardSpec.text.localizations.de.rulesText).toBe(
-    "Wenn ein Run auf dieses Datenfort beginnt, darfst du vor der ersten ICE-Annäherung 2 Credits bezahlen, um ein eigenes gerezztes ICE von einem anderen eigenen Datenfort an die äußerste Position dieses Datenforts zu verschieben.",
+    "Wenn ein Run auf dieses Datenfort beginnt, darfst du vor der ersten ICE-Annäherung 2 allgemein verfügbare Credits bezahlen, um 1 eigenes gerezztes ICE von einem anderen eigenen Datenfort an die äußerste Position dieses Forts zu verschieben.\n\nRezze eine Region, wenn du sie installierst. Installiere eine Region nur, wenn du ihre Rezkosten bezahlen kannst. In jedem Datenfort darf nur eine Region installiert sein. Trashe ältere Regionen.",
   );
   expect(cardSpec.printings[0]).toMatchObject({
     printingId: "maintenance_window_mw-c23",
@@ -36,7 +36,7 @@ it("keeps definition and printing IDs and the approved bilingual nonunique Rare 
   expect(cardSpec.rules.references).toContainEqual({
     source: "project_ruling",
     reference:
-      "studio:card:mw-c23:0818fa8aaf05b4cb54b779ce6a2f73620752d0f7b226fc09f7131b1d52144967",
+      "studio:card:mw-c23:2c10a5e54e0bbc1b06554b99742daeaf626c6e2a0c73e13e4679cb3a14b0fb11",
   });
   expect(getPublicCardView(652)?.title).toBe("Switchyard");
   expect(() => assertCardSpecContract(cardSpec)).not.toThrow();

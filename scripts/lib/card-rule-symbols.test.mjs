@@ -6,6 +6,7 @@ import {
   ruleTextFromGroups,
   frameRuleSymbolSvg,
   trashSymbolSvg,
+  regionRuleNote,
 } from "./card-rule-symbols.mjs";
 import {
   cardSvg,
@@ -17,6 +18,22 @@ const symbols = (text, options) =>
     .flatMap((g) => g.items)
     .filter((i) => i.kind === "symbol")
     .map((i) => ({ symbol: i.symbol, amount: i.amount }));
+
+test("qualified credit costs keep their payment restriction and use a credit glyph", () => {
+  for (const text of ["Bezahle 2 allgemein verfügbare Credits für 1 ICE.", "Pay 2 unrestricted credits to move 1 ice."]) {
+    assert.deepEqual(symbols(text), [{ symbol: "gridmark", amount: 2 }]);
+    assert.equal(ruleTextFromGroups(ruleTextGroups(text)), text);
+  }
+  assert.deepEqual(symbols("Pay X unrestricted credits."), [{ symbol: "gridmark", amount: "X" }]);
+});
+
+test("Region reminders require both the structured subtype and a separate canonical paragraph", () => {
+  const note = "Rez a region when you install it. Install a region only if you can pay to rez it. Only one region may be installed in each fort. Trash older ones.";
+  const text = `Move ice.\n\n${note}`;
+  assert.deepEqual(regionRuleNote(["region"], text, "region-fixture"), { kind: "region", text: note });
+  assert.equal(regionRuleNote([], text, "upgrade-fixture"), undefined);
+  assert.throws(() => regionRuleNote(["region"], "Move ice.", "invalid-region"), /Missing separate standard Region rules/);
+});
 test("overload and restoration headings are bold without emphasizing maintenance prose", () => {
   const text =
     "• Überlastung: Trace 4.\n\nWartung: 1 Aktion + 2 Credits.\n\nVersetze Argus in Wartung: Führe den Effekt aus.";

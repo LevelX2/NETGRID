@@ -90,6 +90,34 @@ export function chronicleEventDetail(
     t(`details.${key}`, values);
   const roll = payloadRandomRoll(p);
 
+  if (
+    s("fortRunWindowAbility") === "move_rezzed_ice_from_other_fort_to_outermost_at_run_start" &&
+    n("movedIceCount") === 1
+  ) {
+    const ice = name(d("targetDefinitionId"));
+    const origin = s("sourceServerLabel");
+    const destination = s("targetServerLabel");
+    const amount = n("creditCost");
+    if (!sourceId || !name(sourceId) || !ice || !origin || !destination || amount === undefined || !Number.isSafeInteger(amount) || amount < 0)
+      throw new Error("chronicle_fort_ice_move_binding_missing");
+    return {
+      ...say("fortIceMoved", { ice, origin, destination, amount }, undefined, "run"),
+      groupLabel: t("group.run", { server: destination }),
+    };
+  }
+  if (s("runStartIceMoveDecision") === "declined") {
+    const ids = cardDefinitionIdsFromCsv(p.runStartIceMoveSourceDefinitionIds);
+    const sources = ids.map(name);
+    const destination = s("runStartIceMoveTargetServerLabel");
+    if (!ids.length || sources.some(source => !source) || !destination)
+      throw new Error("chronicle_fort_ice_move_decline_binding_missing");
+    return {
+      ...say("fortIceMoveDeclined", { source: sources.join(", "), destination }, undefined, "run"),
+      groupLabel: t("group.run", { server: destination }),
+      chips: sources as string[],
+    };
+  }
+
   if (b("rezSubtypeChosen") === true || b("rezSubtypeChoiceOpened") === true) {
     const openedId = d("rezSubtypeChoiceCardDefinitionId");
     const openedSource = name(openedId);
@@ -1392,6 +1420,14 @@ export function chronicleEventSupplement(
   const source =
     item.cardTitle ?? s("sourceTitle", "title") ?? t("card.unknown");
   const subject = item.actor ? t(`side.${item.actor}`) : t("actor.game");
+  if (s("runStartIceMoveDecision") === "offered") {
+    const ids = cardDefinitionIdsFromCsv(p.runStartIceMoveSourceDefinitionIds);
+    const sources = ids.map(name);
+    const destination = s("runStartIceMoveTargetServerLabel");
+    if (!ids.length || sources.some(source => !source) || !destination)
+      throw new Error("chronicle_fort_ice_move_offer_binding_missing");
+    add("fortIceMoveOffered", { source: sources.join(", "), destination });
+  }
   for (const effect of mergedEffects) {
     if (effect.visibility !== "public") continue;
     const amount = firstNumber(effect as Record<string, unknown>, ["amount"]);

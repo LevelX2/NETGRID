@@ -56,6 +56,7 @@ import {
 } from "../run/run-access-transition";
 import { enterRunStartApproach } from "../run/run-core-execution";
 import {
+  recordRunStartOtherFortIceMoveWindow,
   resolveRunStartOtherFortIceMove,
   runStartOtherFortIceMoveOptions,
 } from "../run/run-start-other-fort-ice-move";
@@ -279,6 +280,7 @@ export function createPendingChoiceRuntimeHosts(
         return;
       }
       if (selected === "pass") {
+        recordRunStartOtherFortIceMoveWindow(state, legalAction, "declined");
         delete state.pendingChoice;
         delete run.runStartIceMoveWindow;
         legalAction.payload = {

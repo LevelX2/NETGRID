@@ -3,11 +3,13 @@ import {
   isRandomPurposeCode,
   type LegalAction,
 } from "@netgrid/shared";
+import { applyPublicRunStartIceMoveContext } from "./public-run-start-ice-move-context";
 
 export function applyPublicCardAbilityContext(
   legalAction: LegalAction,
   context: Record<string, unknown>,
 ): void {
+  applyPublicRunStartIceMoveContext(legalAction, context);
   if (legalAction.payload?.rezSubtypeChosen === true) {
     if (
       typeof legalAction.payload.selectedSubtype !== "string" ||

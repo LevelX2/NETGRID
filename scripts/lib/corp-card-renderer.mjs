@@ -5,7 +5,7 @@ import {
   HEIGHT,
 } from "../../docs/ui-designsets/maintenance-window/frames.mjs";
 import { layoutCardFaces } from "./card-face-layout.mjs";
-import { ruleTextGroups } from "./card-rule-symbols.mjs";
+import { regionRuleNote, ruleTextGroups } from "./card-rule-symbols.mjs";
 
 export const AGENDA_FRAME_ID = "maintenance-window-agenda-v1";
 export const UPGRADE_FRAME_ID = "maintenance-window-upgrade-v1";
@@ -80,16 +80,9 @@ async function renderCorpCardSvg(page, source, artBytes) {
     throw Error(`Card illustration must be a PNG: ${source.id}`);
   const ruleParagraphs = source.rulesText.split(/\n\s*\n/);
   const paragraphs = ruleParagraphs.map((text) => text.replace(/\n/g, " "));
-  const region =
-    source.family === "upgrade" && source.sourceSubtypes.includes("region");
-  if (
-    region &&
-    (paragraphs.length < 2 ||
-      !/^(?:Installiere Regionen|Rezze eine Region|Rez a region)\b/u.test(
-        paragraphs.at(-1),
-      ))
-  )
-    throw Error(`Missing separate standard Region rules: ${source.id}`);
+  const ruleNote = source.family === "upgrade"
+    ? regionRuleNote(source.sourceSubtypes, source.rulesText, source.id)
+    : undefined;
   const card = {
     ...source,
     side: "corp",
@@ -97,7 +90,7 @@ async function renderCorpCardSvg(page, source, artBytes) {
     pointsLabel: source.locale === "de" ? "PUNKTE" : "POINTS",
     strength: source.family === "ice" ? source.strength : null,
     paragraphs,
-    ruleNote: region ? { kind: "region", text: paragraphs.at(-1) } : undefined,
+    ruleNote,
     ruleGroups: ruleParagraphs.map((text) =>
       ruleTextGroups(text, {
         cardTitle: source.title,

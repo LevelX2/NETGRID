@@ -193,6 +193,13 @@ export function ruleTextGroups(
     .map((match) => ({ index: match.index, raw: match[0] }));
   matches.push(...trash);
   matches.push(
+    ...[...text.matchAll(/\b(?:0|[1-9]\d*|X)(?=\s+(?:allgemein\s+verfügbaren?|unrestricted)\s+credits?\b)/giu)].map(match => ({
+      index: match.index,
+      raw: match[0],
+      symbol: "gridmark",
+    })),
+  );
+  matches.push(
     ...[...text.matchAll(/\[(?:0|[1-9]\d*|X)\]/gu)].map((match) => ({
       index: match.index,
       raw: match[0],
@@ -311,7 +318,7 @@ export function ruleTextGroups(
       match.symbol === "gridmark" || /(?:credits?|crédits?)$/iu.test(raw);
     const count = /\d+/u.exec(raw)?.[0];
     const amount =
-      isCredit && (/^X\s/iu.test(raw) || raw === "[X]")
+      isCredit && (/^X(?:\s|$)/iu.test(raw) || raw === "[X]")
         ? "X"
         : count
           ? Number(count)
@@ -354,6 +361,16 @@ export function ruleTextGroups(
   if (ruleTextFromGroups(groups) !== text)
     throw Error("Printed symbol tokenization changed canonical wording");
   return groups;
+}
+
+export function regionRuleNote(subtypes, rulesText, id) {
+  if (!Array.isArray(subtypes)) throw Error(`Missing source subtypes: ${id}`);
+  if (!subtypes.includes("region")) return undefined;
+  const paragraphs = rulesText.split(/\n\s*\n/u);
+  const text = paragraphs.at(-1);
+  if (paragraphs.length < 2 || !/^(?:Installiere Regionen|Rezze eine Region|Rez a region)\b/u.test(text))
+    throw Error(`Missing separate standard Region rules: ${id}`);
+  return { kind: "region", text };
 }
 
 export function ruleTextFromGroups(groups) {

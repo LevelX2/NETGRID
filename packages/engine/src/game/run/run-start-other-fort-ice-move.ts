@@ -7,6 +7,29 @@ import { definitionFor, mustServer } from "../state/card-server-lookup";
 
 const KIND = "move_rezzed_ice_from_other_fort_to_outermost_at_run_start";
 
+/** Record public, already active sources without revealing the private target choice. */
+export function recordRunStartOtherFortIceMoveWindow(
+  state: GameState,
+  action: LegalAction | undefined,
+  decision: "offered" | "declined",
+): void {
+  const window = state.run?.runStartIceMoveWindow;
+  if (!action || !window?.sources.length) return;
+  const options = runStartOtherFortIceMoveOptions(state);
+  const sources = window.sources.filter(source =>
+    decision === "declined" || options.some(option => option.metadata?.sourceCardInstanceId === source.sourceCardInstanceId),
+  );
+  if (!sources.length) return;
+  const server = mustServer(state, window.serverId);
+  action.payload = {
+    ...(action.payload ?? {}),
+    runStartIceMoveDecision: decision,
+    runStartIceMoveSourceDefinitionIds: [...new Set(sources.map(source => source.sourceDefinitionId))].join(","),
+    runStartIceMoveTargetServerId: server.id,
+    runStartIceMoveTargetServerLabel: server.label,
+  };
+}
+
 /** Current controlled rezzed geometry shared by real choices and conditional
  * preparation facts. This does not open a run or manufacture an action.
  */
@@ -223,8 +246,11 @@ export function resolveRunStartOtherFortIceMove(
     ),
     cardImplementationAbilityKey: binding.capabilityKey,
     targetCardId: iceId,
+    targetDefinitionId: ice.definitionId,
     sourceServerId: origin.id,
+    sourceServerLabel: origin.label,
     targetServerId: target.id,
+    targetServerLabel: target.label,
     targetIceIndex,
     runId: run.runId,
     movedIceCount: 1,

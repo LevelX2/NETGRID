@@ -229,8 +229,11 @@ beschreiben die heutige Kalibrierstation nicht.
   Installation allein verlangt keine Wahl.
 - **Stellwerk (652):** bei Runbeginn je aktivem Exemplar zwei Credits für
   eine dauerhafte Verschiebung eines eigenen gerezzten ICE von einem anderen
-  Fort an die äußerste Position. Stapelbar, ohne Region, Einzigartigkeit,
-  Wartungszustand oder gemeinsame Zugbegrenzung.
+  Fort an die äußerste Position. Upgrade – Region mit sofortigem Pflicht-Rez
+  bei Installation und dem normalen Ersetzen einer älteren örtlichen Region.
+  Andere gewöhnliche Upgrades dürfen bleiben; Stellwerke auf verschiedenen
+  Forts sind möglich. Nicht global einzigartig, ohne eigenen Wartungszustand
+  oder gemeinsame Zugbegrenzung. Name, Rez 2 und Trash 3 bleiben erhalten.
 - **Sicherheitszone (626):** stapelbares örtliches Upgrade ohne Region,
   Rez 3 und Trash 3. Den genauen Schutzumfang führt die CardSpec.
 - **Anlaufreserve (656):** endlicher Wertungsvorrat mit automatischem

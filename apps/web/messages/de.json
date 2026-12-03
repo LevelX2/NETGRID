@@ -2372,6 +2372,9 @@
       }
     },
     "details": {
+      "fortIceMoved": "{subject}: mit {source} {ice} von {origin} an die äußerste Position von {destination} verschoben und {amount} Credits bezahlt.",
+      "fortIceMoveDeclined": "{subject}: auf das Verschieben von ICE durch {source} nach {destination} verzichtet; keine Verschiebekosten bezahlt.",
+      "fortIceMoveOffered": "{source} bietet der Korp eine optionale ICE-Verschiebung nach {destination} an.",
       "subroutineModeChoiceOpened": "{source}: Korp wählt eine Variante für Subroutine {number}.",
       "subroutineNormalChosen": "{subject}: normale Variante von {source} gewählt · {outcome}.",
       "subroutineOverloadChosen": "{subject}: Überlastung von {source} gewählt · Überlastungsmarker gelegt · {outcome}.",

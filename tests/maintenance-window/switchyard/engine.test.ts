@@ -61,29 +61,32 @@ it("moves to an initially ICE-less fort for exactly two credits before its first
   replay(f.initial, state);
 });
 
-it("resolves each active copy once, rechecks donors, charges four credits and puts each successive ICE outside the previous one", () => {
-  const f = start(main({ copies: 2, localIce: [655], donors: [622, 491] }));
+it("an installed replacement leaves only its one paid run-start opportunity", () => {
+  const setup = main({ localIce: [655], donors: [622, 491] });
+  const previous = setup.sourceId;
+  const replacement = install(setup.state, 652, setup.targetId);
+  setup.state = replacement.state;
+  setup.sourceId = replacement.id;
+  setup.sourceIds = [replacement.id];
+  expect(server(setup.state, setup.targetId).root).not.toContain(previous);
+  expect(setup.state.corp.archives).toContain(previous);
+  const f = start(setup);
   const credits = f.state.corp.credits;
   let state = choose(
     f.state,
     movement(f.state, f.sourceIds[0], f.iceIds[0]).id,
   );
-  const remaining = state.pendingChoice!.options.filter((o) =>
+  const remaining = state.pendingChoice?.options.filter((o) =>
     o.id.startsWith("ice_move_"),
-  );
-  expect(remaining).toHaveLength(1);
-  expect(remaining[0]!.metadata).toMatchObject({
-    sourceCardInstanceId: f.sourceIds[1],
-    targetCardInstanceId: f.iceIds[1],
-  });
-  state = choose(state, remaining[0]!.id);
+  ) ?? [];
+  expect(remaining).toHaveLength(0);
   expect(server(state, f.targetId).ice).toEqual([
     ...f.localIceIds,
-    ...f.iceIds,
+    f.iceIds[0],
   ]);
-  expect(state.corp.credits).toBe(credits - 4);
+  expect(state.corp.credits).toBe(credits - 2);
   expect(state.pendingChoice).toBeUndefined();
-  expect(state.run!.approachedIceId).toBe(f.iceIds[1]);
+  expect(state.run!.approachedIceId).toBe(f.iceIds[0]);
   for (const id of f.sourceIds)
     expect(state.cardInstances[id]!.maintenance).toBeUndefined();
   replay(f.initial, state);
@@ -92,14 +95,8 @@ it("resolves each active copy once, rechecks donors, charges four credits and pu
 it("can move the same ICE back for another two credits at a later run in the same turn", () => {
   const f = main();
   const back = install(f.state, 652, f.originId);
-  f.state = apply(
-    back.state,
-    offer(
-      back.state,
-      "corp",
-      (a) => a.type === "rez_card" && a.source === back.id,
-    ),
-  );
+  f.state = back.state;
+  expect(f.state.cardInstances[back.id]!.rezzed).toBe(true);
   const begun = start(f);
   const credits = begun.state.corp.credits;
   let state = choose(begun.state, movement(begun.state).id);

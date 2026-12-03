@@ -17,6 +17,7 @@ export const corpDeck = {
   cards: [
     ...DEMO_DECKS.demo_corp_001.cards,
     { id: 652, quantity: 3 },
+    { id: 572, quantity: 2 },
     { id: 622, quantity: 2 },
     { id: 491, quantity: 4 },
     { id: 655, quantity: 2 },
@@ -126,7 +127,7 @@ export function install(
 }
 export function main(
   options: {
-    copies?: number;
+    copies?: 0 | 1;
     donors?: number[];
     localIce?: number[];
     herman?: boolean;
@@ -151,14 +152,8 @@ export function main(
     state = source.state;
     targetId = source.serverId;
     sourceIds.push(source.id);
-    state = apply(
-      state,
-      offer(
-        state,
-        "corp",
-        (a) => a.type === "rez_card" && a.source === source.id,
-      ),
-    );
+    if (!state.cardInstances[source.id]!.rezzed)
+      throw Error("Stellwerk must rez as part of its region installation");
   }
   let hermanId: string | undefined;
   if (options.herman) {

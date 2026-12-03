@@ -202,13 +202,13 @@ Encounter-Regressionen verwenden eine testlokale deklarative Fixture.
 
 ### Untertypen der Upgrades
 
-Lastregler, Sicherheitszone, Stellwerk und Kalibrierstation sind technische
-Einrichtungen und behalten ihre leere Untertypenliste. Keine der vier Karten
-stellt einen Sysop dar. Die lokale Fortwirkung verlangt keinen Region-Untertyp;
+Lastregler, Sicherheitszone und Kalibrierstation behalten ihre leere
+Untertypenliste. Stellwerk ist eine Region mit sofortigem Pflicht-Rez bei
+Installation und Ersetzen einer älteren Region desselben Forts. Keine der
+vier Karten stellt einen Sysop dar. Die lokale Fortwirkung allein verlangt keinen Region-Untertyp;
 auch Original-Upgrades wie Red Herrings besitzen örtliche Effekte ohne diesen
-Untertyp. Region würde den sofortigen Pflicht-Rez bei Installation und das
-Verdrängen älterer Regionen hinzufügen. Diese Regelfolgen gehören nicht zu den
-vier freigegebenen Mechaniken. Ein zusätzlicher rein dekorativer Untertyp wird
+Untertyp. Für Stellwerk sind diese Regelfolgen ausdrücklich Teil der
+freigegebenen Mechanik. Ein zusätzlicher rein dekorativer Untertyp wird
 nicht eingeführt.
 
 ### Untertypen des ICE
@@ -517,7 +517,9 @@ geschlossenen Routinenbereichs dieser Mehr-ICE-Zertifizierung; sie bleibt dafür
 Entscheidung und tatsächlich ausgeführte Runauflösung bleiben davon getrennt.
 
 Stellwerk / Switchyard (652, Printing `maintenance_window_mw-c23`) ist ein
-nicht einzigartiges Upgrade mit 2 Rezkosten und 3 Trashkosten. Bei Runbeginn
+nicht einzigartiges Upgrade – Region mit 2 Rezkosten und 3 Trashkosten.
+Die Installation bezahlt den Pflicht-Rez sofort und ersetzt eine ältere
+örtliche Region. Andere gewöhnliche Upgrades bleiben zulässig. Bei Runbeginn
 auf seinem Datenfort kann jedes aktive Exemplar vor der ersten ICE-Annäherung
 für 2 Credits ein eigenes gerezztes ICE von einem anderen eigenen Fort an
 die äußerste Position des angegriffenen Forts verschieben. Die Verschiebung

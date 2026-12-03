@@ -11,7 +11,7 @@ export const cardSpec = {
   text: {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
-      "When a run on this data fort begins, before the first ice approach, you may pay 2 credits to move a rezzed piece of ice you control from another data fort you control to the outermost position of this data fort.",
+      "When a run on this data fort begins, before the first ice approach, you may pay 2 unrestricted credits to move 1 rezzed piece of ice you control from another data fort you control to the outermost position of this fort.\n\nRez a region when you install it. Install a region only if you can pay to rez it. Only one region may be installed in each fort. Trash older ones.",
     capabilityText: [
       {
         capabilityKey: capabilityKey("move_rezzed_other_fort_ice_at_run_start"),
@@ -22,7 +22,7 @@ export const cardSpec = {
       de: {
         title: "Stellwerk",
         rulesText:
-          "Wenn ein Run auf dieses Datenfort beginnt, darfst du vor der ersten ICE-Annäherung 2 Credits bezahlen, um ein eigenes gerezztes ICE von einem anderen eigenen Datenfort an die äußerste Position dieses Datenforts zu verschieben.",
+          "Wenn ein Run auf dieses Datenfort beginnt, darfst du vor der ersten ICE-Annäherung 2 allgemein verfügbare Credits bezahlen, um 1 eigenes gerezztes ICE von einem anderen eigenen Datenfort an die äußerste Position dieses Forts zu verschieben.\n\nRezze eine Region, wenn du sie installierst. Installiere eine Region nur, wenn du ihre Rezkosten bezahlen kannst. In jedem Datenfort darf nur eine Region installiert sein. Trashe ältere Regionen.",
         capabilityText: [
           {
             capabilityKey: capabilityKey(
@@ -40,12 +40,12 @@ export const cardSpec = {
       {
         source: "card_text",
         reference: "card:mw-c23",
-        note: "Current set design 30fe945d-b03f-4701-b138-b000ddea4adb",
+        note: "Current set design 6830b2a1-221d-4c7b-8d7e-50d99092c0bb",
       },
       {
         source: "project_ruling",
         reference:
-          "studio:card:mw-c23:0818fa8aaf05b4cb54b779ce6a2f73620752d0f7b226fc09f7131b1d52144967",
+          "studio:card:mw-c23:2c10a5e54e0bbc1b06554b99742daeaf626c6e2a0c73e13e4679cb3a14b0fb11",
       },
     ],
   },
@@ -53,7 +53,7 @@ export const cardSpec = {
     schemaVersion: "card-mechanical-spec-v1",
     characteristics: {
       faction: "neutral_demo",
-      subtypes: [],
+      subtypes: ["region"],
       numeric: {
         installCost: null,
         memoryCost: null,

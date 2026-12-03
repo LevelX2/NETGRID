@@ -48,7 +48,9 @@ Rezzes, erneute Auswahl, Run-/HQ-/Archivfortsetzungen, Replay und native
 KI-Auswahl sind fokussiert geprüft. Der kurze DE-/EN-Text passt wieder in den
 Standardrahmen. Die vier Upgrades besitzen eigene silberne Geräteseiten,
 eine größere Typzeile und schwarze Credit-Münzen mit weißen Zahlen.
-Die Untertypenprüfung ergänzt keine zusätzlichen Regeln.
+Stellwerk ist die erste Region des Sets: Die Installation bezahlt sofort den
+Pflicht-Rez und ersetzt eine ältere örtliche Region. Jede Runbeginn-Verschiebung
+kostet weiterhin zwei Credits. Andere gewöhnliche Upgrades dürfen bleiben.
 Störenfried / Troublemaker 687 ergänzt Chaos-Virusmarker nach Erfolgen mit
 ICE-Passage. Ihr gemeinsamer offener Korp-Vorrat verteuert ICE-Rezzes um
 einen Credit je vollständigem Paar; erst der ausgeführte Rez verbraucht
