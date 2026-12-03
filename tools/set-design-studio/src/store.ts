@@ -9,6 +9,10 @@ import {
 } from "./production-contract.ts";
 import { layoutCommand } from "./production-runtime.ts";
 import {
+  normalCardImplementations,
+  registeredCardDefinitionIds,
+} from "./normal-card-implementations.ts";
+import {
   designCards,
   linkDesignCards,
   publishDesignCards,
@@ -472,14 +476,11 @@ export class StudioStore {
           "Nach Unterbrechung pausiert; gespeicherten Stand prüfen und fortsetzen.";
       }
       const basicData = this.basicDesignState();
-      const basicSession = basicData.sessions.find(
-        (entry) => entry.runId === state.run?.id,
-      );
-      if (
-        basicSession &&
-        basicSession.runId === state.run?.id &&
-        ["designing", "elaborating", "producing"].includes(basicSession.status)
-      ) {
+      for (const basicSession of basicData.sessions.filter((session) =>
+        ["designing", "elaborating", "producing"].includes(session.status),
+      )) {
+        const run = this.executionRun(state, basicSession.runId);
+        run.status = "paused";
         basicSession.status = "paused";
         basicSession.reason =
           "Controller neu geladen; Basisdesign ausdrücklich fortsetzen. Bisherige Entwürfe und Freigaben bleiben gebunden.";
@@ -572,6 +573,22 @@ export class StudioStore {
         (session) => session.runId === runId,
       ) ?? null
     );
+  }
+  executionRuns(state: State): Run[] {
+    return [...(state.run ? [state.run] : []), ...(state.previousRuns ?? [])];
+  }
+  executionRun(state: State, runId: string): Run {
+    const run = this.executionRuns(state).find((run) => run.id === runId);
+    ensure(run, "EXECUTION_RUN_MISSING", `Arbeitsblock ${runId} fehlt.`, 409);
+    return run;
+  }
+  focusExecutionRun(state: State, runId: string): void {
+    this.chargeTime(state);
+    const run = this.executionRun(state, runId);
+    state.previousRuns = this.executionRuns(state).filter(
+      (other) => other.id !== runId,
+    );
+    state.run = run;
   }
   basicTargets(setId?: string): {
     set: BasicDesignSession["set"];
@@ -886,7 +903,9 @@ export class StudioStore {
     phase: "designing" | "elaborating",
     queued = false,
   ): void {
-    if (state.run && !queued) {
+    this.chargeTime(state);
+    const background = !queued && state.run?.status === "running";
+    if (state.run && !queued && !background) {
       state.previousRuns ??= [];
       state.previousRuns = state.previousRuns.filter(
         (run) => run.id !== state.run!.id,
@@ -912,7 +931,7 @@ export class StudioStore {
       usage: { input: 0, cached: 0, output: 0 },
       reason: null,
     };
-    if (queued) {
+    if (queued || background) {
       state.previousRuns ??= [];
       state.previousRuns.push(run);
       return;
@@ -943,12 +962,17 @@ export class StudioStore {
         ? { approvalHash: session.approval.decisionHash }
         : {}),
     };
-    const task = this.enqueue(state, {
-      roleId,
-      cardId: null,
-      objective: basicProtocol(binding),
-      dependsOn,
-    });
+    const task = this.enqueue(
+      state,
+      {
+        roleId,
+        cardId: null,
+        objective: basicProtocol(binding),
+        dependsOn,
+      },
+      false,
+      this.executionRun(state, session.runId),
+    );
     task.basicDesign = binding;
     return task;
   }
@@ -1048,7 +1072,7 @@ export class StudioStore {
       task?.status === "running" &&
         task.attemptToken === token &&
         session &&
-        session.runId === state.run?.id &&
+        session.runId === task.runId &&
         session.production &&
         designCards(data).some(
           (card) =>
@@ -1064,6 +1088,46 @@ export class StudioStore {
       task.basicDesign!.draftHash,
       task.basicDesign!.approvalHash,
     );
+  }
+  bindProductionDefinition(session: BasicDesignSession): void {
+    const production = session.production!;
+    const data = this.basicDesignState();
+    const existing = normalCardImplementations(production.sourceRepository, [
+      production.artifact,
+    ]).records[0];
+    const reserved = data.sessions
+      .filter(
+        (other) =>
+          other.id !== session.id &&
+          other.production?.sourceRepository === production.sourceRepository &&
+          other.production.artifact.artifactId !==
+            production.artifact.artifactId,
+      )
+      .flatMap((other) =>
+        other.production!.definitionId === undefined
+          ? []
+          : [other.production!.definitionId],
+      );
+    if (production.definitionId === undefined)
+      production.definitionId =
+        existing?.cardDefinitionId ??
+        Math.max(
+          ...registeredCardDefinitionIds(production.sourceRepository),
+          ...reserved,
+        ) + 1;
+    ensure(
+      Number.isSafeInteger(production.definitionId) &&
+        production.definitionId > 0 &&
+        !reserved.includes(production.definitionId) &&
+        (!existing || existing.cardDefinitionId === production.definitionId),
+      "PRODUCTION_DEFINITION_CONFLICT",
+      `Definition-ID ${production.definitionId} ist nicht eindeutig an diese Karte gebunden.`,
+      409,
+    );
+    data.sessions.find(
+      (other) => other.id === session.id,
+    )!.production!.definitionId = production.definitionId;
+    this.writeMeta("basic-design", data);
   }
   productionCleanupProblem(sessionId: string, message: string): void {
     this.transaction(() => {
@@ -1086,6 +1150,7 @@ export class StudioStore {
     });
   }
   beginBasicProduction(state: State, session: BasicDesignSession): void {
+    const run = this.executionRun(state, session.runId);
     const production = session.production!;
     const reviewer = state.tasks.find(
       (task) =>
@@ -1134,8 +1199,8 @@ export class StudioStore {
     session.status = "producing";
     session.reason =
       "Regelumsetzung, Illustration und Kartenlayout laufen automatisch weiter.";
-    state.run!.status = "running";
-    state.run!.name = `${session.set.title} · Umsetzung`;
+    run.status = "running";
+    run.name = `${session.set.title} · Umsetzung`;
     state.chargedAt = this.now();
     this.event(
       "basic_design.production_started",
@@ -1162,7 +1227,13 @@ export class StudioStore {
     session: BasicDesignSession,
   ): void {
     this.assertBasicResumable(state, session);
-    this.selectBasicOrder(state, data, session);
+    this.selectBasicOrder(
+      state,
+      data,
+      session,
+      state.run?.status !== "running",
+    );
+    const run = this.executionRun(state, session.runId);
     const tasks = state.tasks.filter((task) => task.runId === session.runId);
     session.status = tasks.some(
       (task) => task.basicDesign?.kind === "production",
@@ -1206,10 +1277,10 @@ export class StudioStore {
           },
         };
     }
-    state.run!.status = "running";
+    run.status = "running";
     state.chargedAt = this.now();
     session.reason = null;
-    state.run!.reason = null;
+    run.reason = null;
     delete session.resumeRequested;
     this.event(
       "basic_design.resumed",
@@ -1278,17 +1349,23 @@ export class StudioStore {
       (state.run?.status === "running" ||
         state.tasks.some((task) => task.status === "running"))
     ) {
-      this.assertBasicResumable(state, current);
-      current.resumeRequested = true;
-      current.reason =
-        "Wiederaufnahme vorgemerkt; läuft nach dem aktuellen Arbeitsblock weiter.";
+      if (current.needsElaboration) {
+        assertBasicApproval(
+          current,
+          current.latestDraft?.hash,
+          current.approval?.decisionHash,
+        );
+        current.needsElaboration = false;
+        this.basicRun(state, current, "elaborating");
+        this.enqueueBasicElaboration(state, current);
+        this.event(
+          "basic_design.elaboration_started",
+          null,
+          `${current.title}: Kartenausarbeitung gestartet.`,
+        );
+      } else this.resumeBasicOrder(state, data, current);
       syncDesignCardStatus(data, current);
       this.writeMeta("basic-design", data);
-      this.event(
-        "basic_design.resume_queued",
-        null,
-        `${current.title}: ${current.reason}`,
-      );
       return;
     }
     const independentCommand = [
@@ -1536,7 +1613,8 @@ export class StudioStore {
         state,
         data,
         current,
-        ["start", "pause", "cancel"].includes(command),
+        ["start", "pause", "cancel"].includes(command) &&
+          state.run?.status !== "running",
       );
     }
     if (command === "select_basic_design") {
@@ -1757,7 +1835,13 @@ export class StudioStore {
       syncDesignCardStatus(data, session);
     } else {
       ensure(
-        current && (state.run?.id === current.runId || independentCommand),
+        current &&
+          (state.run?.id === current.runId ||
+            independentCommand ||
+            (["start", "pause", "cancel"].includes(command) &&
+              this.executionRuns(state).some(
+                (run) => run.id === current.runId,
+              ))),
         "BASIC_DESIGN_NOT_FOUND",
         "Kein aktueller Basisdesignzyklus vorhanden.",
         409,
@@ -1806,14 +1890,14 @@ export class StudioStore {
         } else {
           delete current.resumeRequested;
           this.chargeTime(state);
-          state.run!.status = command === "cancel" ? "cancelled" : "paused";
+          const run = this.executionRun(state, current.runId);
+          run.status = command === "cancel" ? "cancelled" : "paused";
           current.status = "paused";
           current.reason =
             p.reason === undefined
               ? "Basisdesign angehalten; Entwürfe und Ergebnisse bleiben erhalten."
               : textValue(p.reason, "Pausengrund", 6000);
-          state.run!.reason = current.reason;
-          state.chargedAt = null;
+          run.reason = current.reason;
           if (command === "cancel")
             for (const task of state.tasks.filter(
               (task) =>
@@ -2458,6 +2542,11 @@ export class StudioStore {
   advanceBasicDesign(): boolean {
     return this.transaction((state) => {
       const data = this.basicDesignState();
+      let changed = false;
+      for (const session of [...data.sessions]) {
+        if (["designing", "elaborating", "producing"].includes(session.status))
+          changed = this.advanceBasicSession(state, data, session) || changed;
+      }
       const queued =
         data.sessions.find((order) => order.resumeRequested) ??
         data.sessions.find(
@@ -2468,129 +2557,121 @@ export class StudioStore {
         );
       if (
         queued &&
-        state.run?.status === "review_ready" &&
-        !state.tasks.some((task) => task.status === "running")
+        state.tasks.filter((task) => task.status === "running").length < 3
       ) {
-        if (queued.resumeRequested) {
-          this.resumeBasicOrder(state, data, queued);
-          syncDesignCardStatus(data, queued);
-          this.writeMeta("basic-design", data);
-          return true;
-        }
-        if (queued.status === "design_queued") {
-          data.currentId = queued.id;
+        if (queued.resumeRequested) this.resumeBasicOrder(state, data, queued);
+        else if (queued.status === "design_queued")
           this.basicIteration(state, queued, queued.directives, data);
-          syncDesignCardStatus(data, queued);
+        else {
+          assertBasicApproval(
+            queued,
+            queued.latestDraft?.hash,
+            queued.approval?.decisionHash,
+          );
+          queued.needsElaboration = false;
+          this.basicRun(state, queued, "elaborating");
+          this.enqueueBasicElaboration(state, queued);
+          this.event(
+            "basic_design.elaboration_started",
+            null,
+            queued.title + ": eingereihte Kartenausarbeitung gestartet.",
+          );
+        }
+        syncDesignCardStatus(data, queued);
+        changed = true;
+      }
+      if (changed) this.writeMeta("basic-design", data);
+      if (state.run?.status !== "running") {
+        const next = this.executionRuns(state).find(
+          (run) => run.status === "running" && this.basicDesignForRun(run.id),
+        );
+        if (next) this.focusExecutionRun(state, next.id);
+      }
+      return changed;
+    });
+  }
+  advanceBasicSession(
+    state: State,
+    data: BasicDesignState,
+    session: BasicDesignSession,
+  ): boolean {
+    const run = this.executionRun(state, session.runId);
+    if (run.status !== "running") return false;
+    const tasks = state.tasks.filter((task) => task.runId === session.runId);
+    if (tasks.some((task) => ["failed", "stale"].includes(task.status))) {
+      session.status = "attention";
+      session.reason = tasks
+        .filter((task) => task.error)
+        .map(
+          (task) =>
+            `${task.roleId}: ${task.error!.code}: ${task.error!.message}`,
+        )
+        .join("\n");
+      run.status = "attention";
+      run.reason = session.reason;
+    } else if (
+      session.returnToBasic &&
+      !tasks.some((task) => task.status === "running")
+    ) {
+      for (const task of tasks.filter((task) => task.status === "queued"))
+        task.status = "cancelled";
+      this.invalidateBasicApprovals(data, session);
+      this.basicIteration(state, session, session.returnToBasic, data);
+    } else if (
+      tasks.length &&
+      tasks.every((task) => task.status === "accepted")
+    ) {
+      this.chargeTime(state);
+      run.status = "review_ready";
+      if (
+        session.status === "designing" &&
+        session.iterations.at(-1)!.decision === "iterate"
+      )
+        this.basicIteration(state, session, session.directives, data);
+      else {
+        if (session.status === "elaborating" && session.production) {
+          const previousState = structuredClone(state),
+            previousSession = structuredClone(session);
+          this.db.exec("SAVEPOINT begin_card_production");
+          try {
+            this.beginBasicProduction(state, session);
+            this.db.exec("RELEASE begin_card_production");
+          } catch (error) {
+            this.db.exec(
+              "ROLLBACK TO begin_card_production; RELEASE begin_card_production",
+            );
+            Object.assign(state, previousState);
+            Object.assign(session, previousSession);
+            session.status = "attention";
+            session.reason = `Produktionsübergabe fehlgeschlagen: ${error instanceof Error ? error.message : String(error)}`;
+            const restoredRun = this.executionRun(state, session.runId);
+            restoredRun.status = "attention";
+            restoredRun.reason = session.reason;
+            this.event("basic_design.production_blocked", null, session.reason);
+          }
+          syncDesignCardStatus(data, session);
           this.writeMeta("basic-design", data);
           return true;
         }
-        assertBasicApproval(
-          queued,
-          queued.latestDraft?.hash,
-          queued.approval?.decisionHash,
-        );
-        data.currentId = queued.id;
-        queued.needsElaboration = false;
-        this.basicRun(state, queued, "elaborating");
-        this.enqueueBasicElaboration(state, queued);
-        syncDesignCardStatus(data, queued);
-        this.writeMeta("basic-design", data);
-        this.event(
-          "basic_design.elaboration_started",
-          null,
-          `${queued.title}: eingereihte Kartenausarbeitung gestartet.`,
-        );
-        return true;
+        session.status =
+          session.status === "designing"
+            ? "awaiting_approval"
+            : session.status === "producing"
+              ? "implemented"
+              : "elaborated";
+        session.reason =
+          session.status === "awaiting_approval"
+            ? "Konkreter Basisentwurf liegt zur menschlichen Freigabe vor. Ausarbeitung bleibt gesperrt."
+            : session.status === "implemented"
+              ? "Regelumsetzung geprüft und lokal integriert; Illustration und vollständige DE/EN-Kartenbilder vorhanden. Karte ist regulär im Kartenpool registriert."
+              : "Ausarbeitung und beauftragte Fachberichte liegen vor.";
+        run.reason = session.reason;
+        this.event("basic_design.checkpoint", null, session.reason);
       }
-      const session = data.sessions.find(
-        (entry) => entry.runId === state.run?.id,
-      );
-      if (
-        !session ||
-        state.run?.id !== session.runId ||
-        state.run.status !== "running"
-      )
-        return false;
-      const tasks = state.tasks.filter((task) => task.runId === session.runId);
-      if (tasks.some((task) => ["failed", "stale"].includes(task.status))) {
-        session.status = "attention";
-        session.reason = tasks
-          .filter((task) => task.error)
-          .map(
-            (task) =>
-              `${task.roleId}: ${task.error!.code}: ${task.error!.message}`,
-          )
-          .join("\n");
-        state.run.status = "attention";
-        state.run.reason = session.reason;
-      } else if (
-        session.returnToBasic &&
-        !tasks.some((task) => task.status === "running")
-      ) {
-        for (const task of tasks.filter((task) => task.status === "queued"))
-          task.status = "cancelled";
-        this.invalidateBasicApprovals(data, session);
-        this.basicIteration(state, session, session.returnToBasic, data);
-      } else if (
-        tasks.length &&
-        tasks.every((task) => task.status === "accepted")
-      ) {
-        this.chargeTime(state);
-        state.chargedAt = null;
-        state.run.status = "review_ready";
-        if (
-          session.status === "designing" &&
-          session.iterations.at(-1)!.decision === "iterate"
-        )
-          this.basicIteration(state, session, session.directives, data);
-        else {
-          if (session.status === "elaborating" && session.production) {
-            const previousState = structuredClone(state),
-              previousSession = structuredClone(session);
-            this.db.exec("SAVEPOINT begin_card_production");
-            try {
-              this.beginBasicProduction(state, session);
-              this.db.exec("RELEASE begin_card_production");
-            } catch (error) {
-              this.db.exec(
-                "ROLLBACK TO begin_card_production; RELEASE begin_card_production",
-              );
-              Object.assign(state, previousState);
-              Object.assign(session, previousSession);
-              session.status = "attention";
-              session.reason = `Produktionsübergabe fehlgeschlagen: ${error instanceof Error ? error.message : String(error)}`;
-              state.run!.status = "attention";
-              state.run!.reason = session.reason;
-              this.event(
-                "basic_design.production_blocked",
-                null,
-                session.reason,
-              );
-            }
-            syncDesignCardStatus(data, session);
-            this.writeMeta("basic-design", data);
-            return true;
-          }
-          session.status =
-            session.status === "designing"
-              ? "awaiting_approval"
-              : session.status === "producing"
-                ? "implemented"
-                : "elaborated";
-          session.reason =
-            session.status === "awaiting_approval"
-              ? "Konkreter Basisentwurf liegt zur menschlichen Freigabe vor. Ausarbeitung bleibt gesperrt."
-              : session.status === "implemented"
-                ? "Regelumsetzung geprüft und lokal integriert; Illustration und vollständige DE/EN-Kartenbilder vorhanden. Karte ist regulär im Kartenpool registriert."
-                : "Ausarbeitung und beauftragte Fachberichte liegen vor.";
-          state.run.reason = session.reason;
-          this.event("basic_design.checkpoint", null, session.reason);
-        }
-      } else return false;
-      syncDesignCardStatus(data, session);
-      this.writeMeta("basic-design", data);
-      return true;
-    });
+    } else return false;
+    syncDesignCardStatus(data, session);
+    this.writeMeta("basic-design", data);
+    return true;
   }
   semanticSourceRevision(): string {
     return hash(
@@ -6227,6 +6308,9 @@ export class StudioStore {
     const basic = this.basicDesignForRun(run?.id);
     if (
       (basic && basic.runId === run?.id) ||
+      this.basicDesignState().sessions.some((session) =>
+        ["designing", "elaborating", "producing"].includes(session.status),
+      ) ||
       (run?.status === "review_ready" &&
         this.workflow()?.status !== "active" &&
         this.basicDesignState().sessions.some(
@@ -6630,6 +6714,20 @@ export class StudioStore {
     const events = this.db
       .prepare("SELECT * FROM events ORDER BY id DESC LIMIT 200")
       .all() as StudioEvent[];
+    const visibleRuns = new Set([
+      state.run?.id,
+      ...this.basicDesignState()
+        .sessions.filter((session) =>
+          [
+            "designing",
+            "elaborating",
+            "producing",
+            "paused",
+            "attention",
+          ].includes(session.status),
+        )
+        .map((session) => session.runId),
+    ]);
     return {
       basicDesign: this.basicDesign(),
       basicDesignCards: this.basicDesignState().cards ?? [],
@@ -6678,7 +6776,7 @@ export class StudioStore {
         return { ...card, gates };
       }),
       run: state.run,
-      tasks: state.tasks.filter((t) => t.runId === state.run?.id),
+      tasks: state.tasks.filter((t) => visibleRuns.has(t.runId)),
       events,
       capabilities: [
         {
@@ -6828,6 +6926,11 @@ export class StudioStore {
       const workflow = this.workflow();
       const basic = this.basicDesignForRun(state.run?.id);
       const basicOwnsRun = Boolean(basic && basic.runId === state.run?.id);
+      const targetBasic =
+        typeof p.sessionId === "string" &&
+        this.basicDesignState().sessions.some(
+          (session) => session.id === p.sessionId,
+        );
       if (
         [
           "start_basic_design",
@@ -6840,7 +6943,8 @@ export class StudioStore {
           "approve_basic_design",
           "approve_basic_design_card",
         ].includes(input.command) ||
-        (basicOwnsRun && ["start", "pause", "cancel"].includes(input.command))
+        ((basicOwnsRun || targetBasic) &&
+          ["start", "pause", "cancel"].includes(input.command))
       )
         this.basicControl(state, input.command, p);
       else if (
@@ -7390,7 +7494,16 @@ export class StudioStore {
   }
   findTask(state: State, id: unknown): Task {
     const task = state.tasks.find(
-      (t) => t.id === id && t.runId === state.run?.id,
+      (t) =>
+        t.id === id &&
+        (t.runId === state.run?.id ||
+          (t.basicDesign &&
+            this.basicDesignState().sessions.some(
+              (session) =>
+                session.id === t.basicDesign!.sessionId &&
+                session.runId === t.runId &&
+                session.status !== "superseded",
+            ))),
     );
     ensure(task, "UNKNOWN_TASK", "Unbekannter Auftrag.");
     return task;
@@ -7660,8 +7773,8 @@ export class StudioStore {
     state: State,
     p: Record<string, unknown>,
     automaticAcceptance = false,
+    run = state.run,
   ): Task {
-    const run = state.run;
     ensure(run, "NO_RUN", "Lauf fehlt.");
     ensure(
       !["cancelled"].includes(run.status),
@@ -7749,13 +7862,16 @@ export class StudioStore {
     return task;
   }
   chargeTime(state: State): void {
-    if (state.run?.status === "running" && state.chargedAt !== null) {
-      state.run.activeMs += Math.max(0, this.now() - state.chargedAt);
-      state.chargedAt = this.now();
-    }
+    const runs = this.executionRuns(state).filter(
+      (run) => run.status === "running",
+    );
+    const now = this.now();
+    if (state.chargedAt !== null)
+      for (const run of runs)
+        run.activeMs += Math.max(0, now - state.chargedAt);
+    state.chargedAt = runs.length ? now : null;
   }
-  assertBudget(state: State): void {
-    const run = state.run!;
+  assertBudget(state: State, run = state.run!): void {
     if (run.limits.tokenBudget !== null) {
       const coverage = this.usageCoverage(
         state.tasks.filter((task) => task.runId === run.id),
@@ -7793,696 +7909,819 @@ export class StudioStore {
   }
   claim(environment: unknown): { task: Task; input: AgentInput } | null {
     return this.transaction((state) => {
-      if (state.run?.status !== "running") return null;
-      const workflow = this.workflow();
+      const limit = state.run?.limits.concurrency ?? 0;
       if (
-        workflow &&
-        workflow.runId === state.run.id &&
-        workflow.status !== "active"
+        state.tasks.filter((task) => task.status === "running").length >= limit
       )
         return null;
-      const basic = this.basicDesignForRun(state.run.id);
-      const basicRun = basic?.runId === state.run.id;
-      if (basicRun && basic.returnToBasic) return null;
-      const requiresSetReview =
-        !basicRun && (!workflow || workflow.runId !== state.run.id);
-      const tasks = state.tasks.filter(
-        (t) =>
-          t.runId === state.run!.id &&
-          !this.redundantProjectMetaReview(state, t),
-      );
-      // A technical submission block follows the dependency graph, never an
-      // unrelated job. Re-evaluate it after an explicit retry/acceptance.
-      for (const candidate of tasks.filter((t) => t.status === "queued")) {
-        const blocked = tasks.find(
-          (source) =>
-            source.submissionBlock?.taskId === source.id &&
-            this.dependsTransitivelyOn(tasks, candidate, source.id),
+      const runningCount = (run: Run) =>
+        state.tasks.filter(
+          (task) => task.runId === run.id && task.status === "running",
+        ).length;
+      const runs = this.executionRuns(state)
+        .filter(
+          (run) =>
+            run.status === "running" &&
+            (run.id === state.run?.id || this.basicDesignForRun(run.id)),
+        )
+        .sort(
+          (a, b) =>
+            runningCount(a) - runningCount(b) ||
+            a.createdAt.localeCompare(b.createdAt),
         );
-        if (blocked)
-          candidate.submissionBlock = { ...blocked.submissionBlock! };
-        else delete candidate.submissionBlock;
+      for (const run of runs) {
+        const selected = this.claimRun(state, run, environment);
+        if (selected) return selected;
       }
-      const designTasks = tasks.filter(
+      return null;
+    });
+  }
+  claimRun(
+    state: State,
+    run: Run,
+    environment: unknown,
+  ): { task: Task; input: AgentInput } | null {
+    if (run.status !== "running") return null;
+    const workflow = this.workflow();
+    if (workflow && workflow.runId === run.id && workflow.status !== "active")
+      return null;
+    const basic = this.basicDesignForRun(run.id);
+    const basicRun = basic?.runId === run.id;
+    if (basicRun && basic.returnToBasic) return null;
+    const requiresSetReview =
+      !basicRun && (!workflow || workflow.runId !== run.id);
+    const tasks = state.tasks.filter(
+      (t) => t.runId === run.id && !this.redundantProjectMetaReview(state, t),
+    );
+    // A technical submission block follows the dependency graph, never an
+    // unrelated job. Re-evaluate it after an explicit retry/acceptance.
+    for (const candidate of tasks.filter((t) => t.status === "queued")) {
+      const blocked = tasks.find(
+        (source) =>
+          source.submissionBlock?.taskId === source.id &&
+          this.dependsTransitivelyOn(tasks, candidate, source.id),
+      );
+      if (blocked) candidate.submissionBlock = { ...blocked.submissionBlock! };
+      else delete candidate.submissionBlock;
+    }
+    const designTasks = tasks.filter(
+      (t) =>
+        t.workflow?.kind !== "reserve" &&
+        !["studio-quality", "set-reviewer", "review-acceptance"].includes(
+          t.roleId,
+        ),
+    );
+    const coversDesign = (review: Task): boolean => {
+      if (
+        review.status === "queued" &&
+        review.workflow?.projectId === workflow?.projectId &&
+        review.workflow?.targetIds.length === 0
+      )
+        return true;
+      const visited = new Set<string>();
+      const remaining = [...review.dependsOn];
+      while (remaining.length) {
+        const id = remaining.pop()!;
+        if (visited.has(id)) continue;
+        visited.add(id);
+        const dependency = tasks.find((t) => t.id === id);
+        if (dependency) remaining.push(...dependency.dependsOn);
+      }
+      return designTasks.every((t) => visited.has(t.id));
+    };
+    const currentSetReview = tasks.find(
+      (t) =>
+        t.roleId === "set-reviewer" &&
+        t.cardId === null &&
+        ["queued", "running", "submitted", "accepted"].includes(t.status) &&
+        coversDesign(t),
+    );
+    const projectReviewRequired =
+      workflow?.runId === run.id &&
+      ["work", "final_review"].includes(workflow.action);
+    const currentProjectReview =
+      projectReviewRequired &&
+      tasks.some(
+        (task) =>
+          this.acceptedProjectTask(task) &&
+          this.projectSetReviewIsCurrent(state, task, workflow!),
+      );
+    if (
+      tasks.length &&
+      tasks.every(
         (t) =>
-          t.workflow?.kind !== "reserve" &&
-          !["studio-quality", "set-reviewer", "review-acceptance"].includes(
-            t.roleId,
+          obsoleteReview(t) ||
+          (t.roleId === "review-acceptance"
+            ? ["submitted", "accepted"].includes(t.status) || obsoleteReview(t)
+            : t.status === "accepted"),
+      ) &&
+      (!requiresSetReview || !designTasks.length || currentSetReview) &&
+      (!projectReviewRequired || currentProjectReview)
+    ) {
+      this.chargeTime(state);
+      state.chargedAt = null;
+      run.status = "review_ready";
+      run.reason =
+        "Alle Aufträge und die erforderliche aktuelle Setprüfung liegen vor; fachliche Annahme und Folgeauftrag stehen aus.";
+      this.event("run.checkpoint", null, run.reason);
+      return null;
+    }
+    try {
+      this.assertBudget(state, run);
+    } catch (error) {
+      run.status = "paused";
+      run.reason = (error as Error).message;
+      state.chargedAt = null;
+      this.event("run.limit", null, run.reason);
+      return null;
+    }
+    if (
+      tasks.filter((t) => t.status === "running").length >=
+      run.limits.concurrency
+    )
+      return null;
+    if (
+      designTasks.length > 0 &&
+      requiresSetReview &&
+      designTasks.every((t) => t.status === "accepted") &&
+      !currentSetReview
+    ) {
+      if (tasks.length >= run.limits.maxTasks) {
+        this.chargeTime(state);
+        run.status = "attention";
+        run.reason =
+          "Die gemeinsame Setprüfung steht aus; die Auftragsgrenze lässt sie nicht zu. Folgeauftrag mit ausreichendem Umfang erforderlich.";
+        this.event("run.checkpoint", null, run.reason);
+        return null;
+      }
+      tasks.push(
+        this.enqueue(state, {
+          roleId: "set-reviewer",
+          cardId: null,
+          objective: AUTO_SET_REVIEW_OBJECTIVE,
+          dependsOn: designTasks.map((t) => t.id),
+          ...(workflow?.runId === run.id
+            ? { workflow: this.workflowTask(workflow, "review") }
+            : {}),
+        }),
+      );
+    }
+    let task = [...tasks]
+      .sort(
+        (a, b) => this.taskDispatchPriority(a) - this.taskDispatchPriority(b),
+      )
+      .find(
+        (t) =>
+          t.status === "queued" &&
+          (!workflow || this.globalReviewReady(state, workflow, t)) &&
+          t.dependsOn.every((id) =>
+            tasks.some(
+              (d) =>
+                d.id === id &&
+                (d.status === "accepted" ||
+                  (t.roleId === "review-acceptance" &&
+                    d.status === "submitted")),
+            ),
           ),
       );
-      const coversDesign = (review: Task): boolean => {
-        if (
-          review.status === "queued" &&
-          review.workflow?.projectId === workflow?.projectId &&
-          review.workflow?.targetIds.length === 0
-        )
-          return true;
-        const visited = new Set<string>();
-        const remaining = [...review.dependsOn];
-        while (remaining.length) {
-          const id = remaining.pop()!;
-          if (visited.has(id)) continue;
-          visited.add(id);
-          const dependency = tasks.find((t) => t.id === id);
-          if (dependency) remaining.push(...dependency.dependsOn);
-        }
-        return designTasks.every((t) => visited.has(t.id));
-      };
-      const currentSetReview = tasks.find(
-        (t) =>
-          t.roleId === "set-reviewer" &&
-          t.cardId === null &&
-          ["queued", "running", "submitted", "accepted"].includes(t.status) &&
-          coversDesign(t),
-      );
-      const projectReviewRequired =
-        workflow?.runId === state.run.id &&
-        ["work", "final_review"].includes(workflow.action);
-      const currentProjectReview =
-        projectReviewRequired &&
-        tasks.some(
-          (task) =>
-            this.acceptedProjectTask(task) &&
-            this.projectSetReviewIsCurrent(state, task, workflow!),
-        );
-      if (
-        tasks.length &&
-        tasks.every(
-          (t) =>
-            obsoleteReview(t) ||
-            (t.roleId === "review-acceptance"
-              ? ["submitted", "accepted"].includes(t.status) ||
-                obsoleteReview(t)
-              : t.status === "accepted"),
-        ) &&
-        (!requiresSetReview || !designTasks.length || currentSetReview) &&
-        (!projectReviewRequired || currentProjectReview)
-      ) {
-        this.chargeTime(state);
-        state.chargedAt = null;
-        state.run.status = "review_ready";
-        state.run.reason =
-          "Alle Aufträge und die erforderliche aktuelle Setprüfung liegen vor; fachliche Annahme und Folgeauftrag stehen aus.";
-        this.event("run.checkpoint", null, state.run.reason);
-        return null;
-      }
-      try {
-        this.assertBudget(state);
-      } catch (error) {
-        state.run.status = "paused";
-        state.run.reason = (error as Error).message;
-        state.chargedAt = null;
-        this.event("run.limit", null, state.run.reason);
-        return null;
-      }
-      if (
-        tasks.filter((t) => t.status === "running").length >=
-        state.run.limits.concurrency
-      )
-        return null;
-      if (
-        designTasks.length > 0 &&
-        requiresSetReview &&
-        designTasks.every((t) => t.status === "accepted") &&
-        !currentSetReview
-      ) {
-        if (tasks.length >= state.run.limits.maxTasks) {
-          this.chargeTime(state);
-          state.chargedAt = null;
-          state.run.status = "attention";
-          state.run.reason =
-            "Die gemeinsame Setprüfung steht aus; die Auftragsgrenze lässt sie nicht zu. Folgeauftrag mit ausreichendem Umfang erforderlich.";
-          this.event("run.checkpoint", null, state.run.reason);
-          return null;
-        }
-        tasks.push(
-          this.enqueue(state, {
-            roleId: "set-reviewer",
-            cardId: null,
-            objective: AUTO_SET_REVIEW_OBJECTIVE,
-            dependsOn: designTasks.map((t) => t.id),
-            ...(workflow?.runId === state.run.id
-              ? { workflow: this.workflowTask(workflow, "review") }
-              : {}),
-          }),
-        );
-      }
-      let task = [...tasks]
-        .sort(
-          (a, b) => this.taskDispatchPriority(a) - this.taskDispatchPriority(b),
-        )
-        .find(
-          (t) =>
-            t.status === "queued" &&
-            (!workflow || this.globalReviewReady(state, workflow, t)) &&
-            t.dependsOn.every((id) =>
-              tasks.some(
-                (d) =>
-                  d.id === id &&
-                  (d.status === "accepted" ||
-                    (t.roleId === "review-acceptance" &&
-                      d.status === "submitted")),
-              ),
-            ),
-        );
-      if (
-        !basicRun &&
-        (!task ||
-          (workflow?.workReserve && this.taskDispatchPriority(task) > 1))
-      ) {
-        const reservedForReview = new Set(
-          tasks
-            .filter(
-              (candidate) =>
-                candidate.roleId === "review-acceptance" &&
-                (["queued", "running"].includes(candidate.status) ||
-                  localWorkerFailure(candidate) ||
-                  (candidate.status === "failed" &&
-                    candidate.submissionBlock?.taskId === candidate.id)),
-            )
-            .flatMap((candidate) => candidate.reviewOf),
-        );
-        const submitted = tasks.filter(
-          (t) =>
-            t.roleId !== "review-acceptance" &&
-            t.status === "submitted" &&
-            !reservedForReview.has(t.id),
-        );
-        // A project review covers one explicit card package. Different type
-        // packs retain their full original evidence in separate review jobs.
-        const firstWorkflow = submitted[0]?.workflow;
-        const pending = submitted
+    if (
+      !basicRun &&
+      (!task || (workflow?.workReserve && this.taskDispatchPriority(task) > 1))
+    ) {
+      const reservedForReview = new Set(
+        tasks
           .filter(
             (candidate) =>
-              !firstWorkflow ||
-              (Boolean(candidate.workflow?.kind === "reserve") ===
-                Boolean(firstWorkflow.kind === "reserve") &&
-                candidate.workflow?.projectId === firstWorkflow.projectId &&
-                JSON.stringify([...candidate.workflow.targetIds].sort()) ===
-                  JSON.stringify([...firstWorkflow.targetIds].sort())),
+              candidate.roleId === "review-acceptance" &&
+              (["queued", "running"].includes(candidate.status) ||
+                localWorkerFailure(candidate) ||
+                (candidate.status === "failed" &&
+                  candidate.submissionBlock?.taskId === candidate.id)),
           )
-          .slice(0, firstWorkflow?.kind === "reserve" ? 1 : 8);
-        if (pending.length) {
-          if (tasks.length >= state.run.limits.maxTasks) {
-            this.chargeTime(state);
-            state.chargedAt = null;
-            state.run.status = "attention";
-            state.run.reason =
-              "Unabhängige Review-Abnahme benötigt weitere Auftragskapazität; keine ungeprüfte Annahme.";
-            this.event("run.checkpoint", null, state.run.reason);
+          .flatMap((candidate) => candidate.reviewOf),
+      );
+      const submitted = tasks.filter(
+        (t) =>
+          t.roleId !== "review-acceptance" &&
+          t.status === "submitted" &&
+          !reservedForReview.has(t.id),
+      );
+      // A project review covers one explicit card package. Different type
+      // packs retain their full original evidence in separate review jobs.
+      const firstWorkflow = submitted[0]?.workflow;
+      const pending = submitted
+        .filter(
+          (candidate) =>
+            !firstWorkflow ||
+            (Boolean(candidate.workflow?.kind === "reserve") ===
+              Boolean(firstWorkflow.kind === "reserve") &&
+              candidate.workflow?.projectId === firstWorkflow.projectId &&
+              JSON.stringify([...candidate.workflow.targetIds].sort()) ===
+                JSON.stringify([...firstWorkflow.targetIds].sort())),
+        )
+        .slice(0, firstWorkflow?.kind === "reserve" ? 1 : 8);
+      if (pending.length) {
+        if (tasks.length >= run.limits.maxTasks) {
+          this.chargeTime(state);
+          run.status = "attention";
+          run.reason =
+            "Unabhängige Review-Abnahme benötigt weitere Auftragskapazität; keine ungeprüfte Annahme.";
+          this.event("run.checkpoint", null, run.reason);
+          return null;
+        }
+        const cardIds = new Set(pending.map((t) => t.cardId));
+        task = this.enqueue(
+          state,
+          {
+            roleId: "review-acceptance",
+            cardId: cardIds.size === 1 ? pending[0]!.cardId : null,
+            objective:
+              "Prüfe die expliziten reviewOf-Ergebnisse unabhängig gegen ihren Auftrag, ihre gebundenen ursprünglichen Inputs in reviewEvidence und ihre Belege. Entscheide pro Ziel accept oder changes_requested mit konkreten Schwächen, Belegen und einem prüfbaren Überarbeitungsziel. Bei fehlender Prüfgrundlage entscheide blocked; das ist kein Autorenfehler. Bestätige nur die Prüfleistung, keine Produktfreigabe.",
+            dependsOn: pending.map((t) => t.id),
+            reviewOf: pending.map((t) => t.id),
+            ...(workflow?.runId === run.id
+              ? { workflow: this.workflowTask(workflow, "review") }
+              : {}),
+          },
+          true,
+        );
+        tasks.push(task);
+      }
+    }
+    if (!task) {
+      if (!tasks.some((t) => t.status === "running")) {
+        this.chargeTime(state);
+        if (
+          tasks.length &&
+          tasks.every(
+            (t) =>
+              obsoleteReview(t) ||
+              (t.roleId === "review-acceptance"
+                ? ["submitted", "accepted"].includes(t.status) ||
+                  obsoleteReview(t)
+                : t.status === "accepted"),
+          ) &&
+          (!projectReviewRequired || currentProjectReview)
+        ) {
+          run.status = "review_ready";
+          run.reason =
+            "Alle Aufträge liegen vor; fachliche Annahme und Folgeauftrag stehen aus.";
+        } else {
+          const workerFailures = tasks.filter(localWorkerFailure);
+          const localBlocks = tasks.filter(
+            (candidate) =>
+              candidate.submissionBlock?.taskId === candidate.id ||
+              localWorkerFailure(candidate),
+          );
+          // An unavailable acceptance also holds the submitted author's
+          // descendants. It is not permission to create a replacement
+          // reviewer or to treat that author's result as accepted.
+          const blockedIds = localBlocks.flatMap((source) => [
+            source.id,
+            ...(source.roleId === "review-acceptance" ? source.reviewOf : []),
+          ]);
+          if (
+            localBlocks.length &&
+            tasks.every(
+              (candidate) =>
+                ["submitted", "accepted"].includes(candidate.status) ||
+                obsoleteReview(candidate) ||
+                localBlocks.includes(candidate) ||
+                (candidate.status === "queued" &&
+                  (candidate.submissionBlock ||
+                    blockedIds.some((id) =>
+                      this.dependsTransitivelyOn(tasks, candidate, id),
+                    ) ||
+                    (workflow?.action === "work" &&
+                      candidate.roleId === "set-reviewer" &&
+                      candidate.workflow?.targetIds.length === 0))),
+            )
+          ) {
+            const reason = workerFailures.length
+              ? `Lokale Workerfehler: ${workerFailures.map((candidate) => `${candidate.id} (${candidate.error!.code})`).join(", ")}. Betroffene und abhängige Aufträge warten auf ausdrückliche Klärung; unabhängige Arbeit bleibt freigegeben. Keine automatische Wiederholung, Annahme oder Folgerunde.`
+              : `Lokale Einreichungssperre nach ausgeschöpfter technischer Korrektur: ${localBlocks.map((candidate) => candidate.id).join(", ")}. Abhängige Aufträge bleiben in der Queue; keine fachliche Annahme oder automatische neue Runde.`;
+            if (run.reason !== reason)
+              this.event(
+                workerFailures.length
+                  ? "run.worker_blocked"
+                  : "run.submission_blocked",
+                null,
+                reason,
+              );
+            run.reason = reason;
             return null;
           }
-          const cardIds = new Set(pending.map((t) => t.cardId));
-          task = this.enqueue(
-            state,
-            {
-              roleId: "review-acceptance",
-              cardId: cardIds.size === 1 ? pending[0]!.cardId : null,
-              objective:
-                "Prüfe die expliziten reviewOf-Ergebnisse unabhängig gegen ihren Auftrag, ihre gebundenen ursprünglichen Inputs in reviewEvidence und ihre Belege. Entscheide pro Ziel accept oder changes_requested mit konkreten Schwächen, Belegen und einem prüfbaren Überarbeitungsziel. Bei fehlender Prüfgrundlage entscheide blocked; das ist kein Autorenfehler. Bestätige nur die Prüfleistung, keine Produktfreigabe.",
-              dependsOn: pending.map((t) => t.id),
-              reviewOf: pending.map((t) => t.id),
-              ...(workflow?.runId === state.run.id
-                ? { workflow: this.workflowTask(workflow, "review") }
-                : {}),
-            },
-            true,
-          );
-          tasks.push(task);
-        }
-      }
-      if (!task) {
-        if (!tasks.some((t) => t.status === "running")) {
-          this.chargeTime(state);
-          state.chargedAt = null;
-          if (
-            tasks.length &&
+          run.status = "attention";
+          const reserveHolds = workflow?.workReserve?.holds;
+          run.reason =
+            projectReviewRequired &&
+            !currentProjectReview &&
             tasks.every(
               (t) =>
-                obsoleteReview(t) ||
-                (t.roleId === "review-acceptance"
-                  ? ["submitted", "accepted"].includes(t.status) ||
-                    obsoleteReview(t)
-                  : t.status === "accepted"),
-            ) &&
-            (!projectReviewRequired || currentProjectReview)
-          ) {
-            state.run.status = "review_ready";
-            state.run.reason =
-              "Alle Aufträge liegen vor; fachliche Annahme und Folgeauftrag stehen aus.";
-          } else {
-            const workerFailures = tasks.filter(localWorkerFailure);
-            const localBlocks = tasks.filter(
-              (candidate) =>
-                candidate.submissionBlock?.taskId === candidate.id ||
-                localWorkerFailure(candidate),
-            );
-            // An unavailable acceptance also holds the submitted author's
-            // descendants. It is not permission to create a replacement
-            // reviewer or to treat that author's result as accepted.
-            const blockedIds = localBlocks.flatMap((source) => [
-              source.id,
-              ...(source.roleId === "review-acceptance" ? source.reviewOf : []),
-            ]);
-            if (
-              localBlocks.length &&
-              tasks.every(
-                (candidate) =>
-                  ["submitted", "accepted"].includes(candidate.status) ||
-                  obsoleteReview(candidate) ||
-                  localBlocks.includes(candidate) ||
-                  (candidate.status === "queued" &&
-                    (candidate.submissionBlock ||
-                      blockedIds.some((id) =>
-                        this.dependsTransitivelyOn(tasks, candidate, id),
-                      ) ||
-                      (workflow?.action === "work" &&
-                        candidate.roleId === "set-reviewer" &&
-                        candidate.workflow?.targetIds.length === 0))),
-              )
-            ) {
-              const reason = workerFailures.length
-                ? `Lokale Workerfehler: ${workerFailures.map((candidate) => `${candidate.id} (${candidate.error!.code})`).join(", ")}. Betroffene und abhängige Aufträge warten auf ausdrückliche Klärung; unabhängige Arbeit bleibt freigegeben. Keine automatische Wiederholung, Annahme oder Folgerunde.`
-                : `Lokale Einreichungssperre nach ausgeschöpfter technischer Korrektur: ${localBlocks.map((candidate) => candidate.id).join(", ")}. Abhängige Aufträge bleiben in der Queue; keine fachliche Annahme oder automatische neue Runde.`;
-              if (state.run.reason !== reason)
-                this.event(
-                  workerFailures.length
-                    ? "run.worker_blocked"
-                    : "run.submission_blocked",
-                  null,
-                  reason,
-                );
-              state.run.reason = reason;
-              return null;
-            }
-            state.run.status = "attention";
-            const reserveHolds = workflow?.workReserve?.holds;
-            state.run.reason =
-              projectReviewRequired &&
-              !currentProjectReview &&
-              tasks.every(
-                (t) =>
-                  t.status === "accepted" ||
-                  t.roleId === "review-acceptance" ||
-                  obsoleteReview(t),
-              )
-                ? workflow?.action === "final_review"
-                  ? "PROJECT_FINAL_REVIEW_STALE: Die Schlussprüfung bindet nicht mehr den aktuellen vollständigen Setstand; ausdrücklich neu prüfen."
-                  : "PROJECT_SET_REVIEW_MISSING: Der aktuelle vollständige Setstand benötigt seine ausdrücklich gebundene unabhängig angenommene Projektgesamtprüfung."
-                : reserveHolds && Object.keys(reserveHolds).length
-                  ? "Fehlende fachliche Prüfgrundlage im Vorrat: " +
-                    Object.values(reserveHolds).join(" ")
-                  : "Aufträge sind fehlgeschlagen, zurückgegeben oder warten auf nicht erfüllte Abhängigkeiten.";
-          }
-          this.event("run.checkpoint", null, state.run.reason);
-        }
-        return null;
-      }
-      const role = state.roles.find((r) => r.id === task.roleId)!;
-      const card = this.taskCard(state, task);
-      if (
-        !this.sourceRevisionIsCurrent(task, state.sourceRevision) ||
-        task.roleRevision !== role.revision ||
-        task.inputCardHash !== (card?.hash ?? null)
-      ) {
-        task.status = "stale";
-        task.error = {
-          code: "INPUT_CHANGED",
-          message:
-            "Karten- oder Rollenfassung seit Auftragserstellung geändert.",
-        };
-        this.event("task.stale", task.id, task.error.message);
-        return null;
-      }
-      const leadRetry = task.leadRetry;
-      const validSubmissions = this.validSubmissionCount(task.id);
-      if (
-        (validSubmissions >= 3 && !leadRetry) ||
-        (leadRetry &&
-          (leadRetry.kind !== "explicit_lead_retry" ||
-            leadRetry.taskId !== task.id ||
-            !leadRetry.commandId ||
-            typeof leadRetry.reason !== "string" ||
-            !leadRetry.reason.trim() ||
-            leadRetry.reason.length > 6000 ||
-            leadRetry.from?.attempt !== task.attempt ||
-            leadRetry.from?.inputHash !== task.inputHash ||
-            leadRetry.from?.validSubmissions !== validSubmissions ||
-            leadRetry.to?.attempt !== task.attempt + 1 ||
-            leadRetry.to?.sourceRevision !== state.sourceRevision ||
-            leadRetry.to?.roleRevision !== role.revision ||
-            leadRetry.to?.inputCardHash !== (card?.hash ?? null)))
-      ) {
-        task.status = "stale";
-        task.error = {
-          code: "LEAD_RETRY_BINDING_CHANGED",
-          message:
-            "Leitungsentscheidung gehört nicht genau zu diesem Auftrag, Quellenstand und nächsten Versuch.",
-        };
-        this.event("task.stale", task.id, task.error.message);
-        return null;
-      }
-      const returnedPlan = this.returnedPlanSource(state, task);
-      task.attempt++;
-      // No historical attempt exists for a preserved queued first assignment.
-      task.sourceRevision = state.sourceRevision;
-      task.attemptToken = randomUUID();
-      task.status = "running";
-      task.acceptance = null;
-      task.startedAt = this.iso();
-      task.updatedAt = this.iso();
-      task.lastActivityAt = this.iso();
-      task.usage = null;
-      task.submissionRejections = 0;
-      delete task.submissionBlock;
-      delete task.usageEvidence;
-      task.usageDiagnostic = null;
-      if (task.execution) task.execution.observed = null;
-      task.leaseUntil = new Date(this.now() + 30000).toISOString();
-      state.chargedAt ??= this.now();
-      const dependencies = task.dependsOn.map((id) => {
-        const dependency = tasks.find((t) => t.id === id)!;
-        return {
-          id,
-          roleId: dependency.roleId,
-          objective: dependency.objective,
-          roleDescription: state.roles.find((r) => r.id === dependency.roleId)!
-            .description,
-          inputHash: dependency.inputHash,
-          result: dependency.result,
-          // Only the independent performance reader audits technical repair
-          // turns. Specialists work from the accepted current result, while
-          // every rejected original remains in SQL and in its own review.
-          ...(task.roleId === "review-acceptance"
-            ? {
-                submissionRejections: this.rejectedSubmissions(
-                  dependency.id,
-                  dependency.attempt,
-                ),
-              }
-            : {}),
-        };
-      });
-      const input: AgentInput = {
-        inspirationCards: task.workflow
-          ? state.cards.map(
-              ({ id, title, side, group, sourcePath, hash, body }) => ({
-                id,
-                title,
-                side,
-                group,
-                sourcePath,
-                hash,
-                body,
-              }),
+                t.status === "accepted" ||
+                t.roleId === "review-acceptance" ||
+                obsoleteReview(t),
             )
-          : null,
-        referenceCardIndex: null,
-        referenceCardFacts: null,
-        referenceCardSelection: {
-          status: "not_configured",
-          reason: "Referenzquellen werden vor der Vergabe gebunden.",
-        },
-        ...(workflow?.runId === state.run.id && task.workflow
-          ? { project: this.projectInput(state, task, workflow) }
-          : {}),
-        reviewEvidence: null,
-        ...(task.execution ? { execution: task.execution.requested } : {}),
-        setBrief: this.bundle.setBrief,
-        sourceContexts: [
-          ...this.bundle.authoringSources.map((rule) => ({
-            group: rule.group,
-            sourcePath: rule.sourcePath,
-            body: rule.body,
-          })),
-          ...new Map(
-            state.cards.map((c) => [
-              c.group,
-              {
-                group: task.workflow
-                  ? `imported-inspiration:${c.group}`
-                  : c.group,
-                sourcePath: c.sourcePath,
-                body: c.context,
-              },
-            ]),
-          ).values(),
-        ],
-        setOverview: task.workflow
-          ? this.projectOverview(state, workflow!, task)
-          : state.cards.map((c) => ({
-              id: c.id,
-              title: c.title,
-              side: c.side,
-              group: c.group,
-              body: c.body,
-            })),
-        task: {
-          id: task.id,
-          objective: task.objective,
-          attempt: task.attempt,
-          inputHash: "",
-          reviewOf: task.reviewOf,
-          roleRevision: task.roleRevision,
-          sourceRevision: task.sourceRevision,
-        },
-        feedback: task.reviewFeedback,
-        ...(leadRetry ? { leadRetry: structuredClone(leadRetry) } : {}),
-        ...(returnedPlan ? { returnedPlan } : {}),
-        role: role.id,
-        instructions: role.instructions,
-        card:
-          task.workflow && card
-            ? {
-                id: card.id,
-                hash: card.hash,
-                artifactRef: card.content
-                  ? { field: "project.artifacts", artifactId: card.id }
-                  : null,
-                slotRef: {
-                  field: "project.artifacts",
-                  artifactId: "set-skeleton",
-                  slotId: card.id.slice(5),
-                },
-              }
-            : card,
-        framework: this.bundle.framework,
-        titles:
-          role.id === "naming-editor" ||
-          (task.workflow && role.id === "set-reviewer")
-            ? {
-                registry: this.referenceCorpus
-                  ? { field: "referenceCardIndex" }
-                  : this.bundle.titles,
-                candidates: task.workflow
-                  ? { field: "setOverview" }
-                  : state.cards.map((c) => ({
-                      id: c.id,
-                      title: c.title,
-                    })),
-                ...(task.workflow
-                  ? {
-                      importedInspirations: state.cards.map((card) => ({
-                        id: card.id,
-                        names: {
-                          de: card.texts.de
-                            ? {
-                                title: card.texts.de.title,
-                                subtitle: card.texts.de.subtitle,
-                              }
-                            : null,
-                          en: card.texts.en
-                            ? {
-                                title: card.texts.en.title,
-                                subtitle: card.texts.en.subtitle,
-                              }
-                            : null,
-                        },
-                        sourcePath: card.sourcePath,
-                      })),
-                      projectCandidates: {
-                        fields: ["project.artifacts", "project.proposals"],
-                        kind: "card",
-                        precedence: "proposal_per_artifactId",
-                      },
-                    }
-                  : {}),
-              }
-            : null,
-        dependencies,
-        environment:
-          role.id === "studio-quality"
-            ? environment
-            : {
-                sourceManifest: this.bundle.manifest.filter(
-                  (m) => !m.path.startsWith("packages/cards/"),
-                ),
-              },
+              ? workflow?.action === "final_review"
+                ? "PROJECT_FINAL_REVIEW_STALE: Die Schlussprüfung bindet nicht mehr den aktuellen vollständigen Setstand; ausdrücklich neu prüfen."
+                : "PROJECT_SET_REVIEW_MISSING: Der aktuelle vollständige Setstand benötigt seine ausdrücklich gebundene unabhängig angenommene Projektgesamtprüfung."
+              : reserveHolds && Object.keys(reserveHolds).length
+                ? "Fehlende fachliche Prüfgrundlage im Vorrat: " +
+                  Object.values(reserveHolds).join(" ")
+                : "Aufträge sind fehlgeschlagen, zurückgegeben oder warten auf nicht erfüllte Abhängigkeiten.";
+        }
+        this.event("run.checkpoint", null, run.reason);
+      }
+      return null;
+    }
+    const role = state.roles.find((r) => r.id === task.roleId)!;
+    const card = this.taskCard(state, task);
+    if (
+      !this.sourceRevisionIsCurrent(task, state.sourceRevision) ||
+      task.roleRevision !== role.revision ||
+      task.inputCardHash !== (card?.hash ?? null)
+    ) {
+      task.status = "stale";
+      task.error = {
+        code: "INPUT_CHANGED",
+        message: "Karten- oder Rollenfassung seit Auftragserstellung geändert.",
       };
-      if (task.basicDesign) {
-        ensure(
-          basic &&
-            basic.id === task.basicDesign.sessionId &&
-            basic.iteration === task.basicDesign.iteration,
-          "BASIC_DESIGN_TASK_STALE",
-          "Basisdesignauftrag gehört nicht zur aktuellen Iteration.",
-          409,
-        );
-        if (
-          ["elaboration", "specialist", "production"].includes(
-            task.basicDesign.kind,
+      this.event("task.stale", task.id, task.error.message);
+      return null;
+    }
+    const leadRetry = task.leadRetry;
+    const validSubmissions = this.validSubmissionCount(task.id);
+    if (
+      (validSubmissions >= 3 && !leadRetry) ||
+      (leadRetry &&
+        (leadRetry.kind !== "explicit_lead_retry" ||
+          leadRetry.taskId !== task.id ||
+          !leadRetry.commandId ||
+          typeof leadRetry.reason !== "string" ||
+          !leadRetry.reason.trim() ||
+          leadRetry.reason.length > 6000 ||
+          leadRetry.from?.attempt !== task.attempt ||
+          leadRetry.from?.inputHash !== task.inputHash ||
+          leadRetry.from?.validSubmissions !== validSubmissions ||
+          leadRetry.to?.attempt !== task.attempt + 1 ||
+          leadRetry.to?.sourceRevision !== state.sourceRevision ||
+          leadRetry.to?.roleRevision !== role.revision ||
+          leadRetry.to?.inputCardHash !== (card?.hash ?? null)))
+    ) {
+      task.status = "stale";
+      task.error = {
+        code: "LEAD_RETRY_BINDING_CHANGED",
+        message:
+          "Leitungsentscheidung gehört nicht genau zu diesem Auftrag, Quellenstand und nächsten Versuch.",
+      };
+      this.event("task.stale", task.id, task.error.message);
+      return null;
+    }
+    const returnedPlan = this.returnedPlanSource(state, task);
+    task.attempt++;
+    // No historical attempt exists for a preserved queued first assignment.
+    task.sourceRevision = state.sourceRevision;
+    task.attemptToken = randomUUID();
+    task.status = "running";
+    task.acceptance = null;
+    task.startedAt = this.iso();
+    task.updatedAt = this.iso();
+    task.lastActivityAt = this.iso();
+    task.usage = null;
+    task.submissionRejections = 0;
+    delete task.submissionBlock;
+    delete task.usageEvidence;
+    task.usageDiagnostic = null;
+    if (task.execution) task.execution.observed = null;
+    task.leaseUntil = new Date(this.now() + 30000).toISOString();
+    state.chargedAt ??= this.now();
+    const dependencies = task.dependsOn.map((id) => {
+      const dependency = tasks.find((t) => t.id === id)!;
+      return {
+        id,
+        roleId: dependency.roleId,
+        objective: dependency.objective,
+        roleDescription: state.roles.find((r) => r.id === dependency.roleId)!
+          .description,
+        inputHash: dependency.inputHash,
+        result: dependency.result,
+        // Only the independent performance reader audits technical repair
+        // turns. Specialists work from the accepted current result, while
+        // every rejected original remains in SQL and in its own review.
+        ...(task.roleId === "review-acceptance"
+          ? {
+              submissionRejections: this.rejectedSubmissions(
+                dependency.id,
+                dependency.attempt,
+              ),
+            }
+          : {}),
+      };
+    });
+    const input: AgentInput = {
+      inspirationCards: task.workflow
+        ? state.cards.map(
+            ({ id, title, side, group, sourcePath, hash, body }) => ({
+              id,
+              title,
+              side,
+              group,
+              sourcePath,
+              hash,
+              body,
+            }),
           )
-        )
-          assertBasicApproval(
-            basic,
-            task.basicDesign.draftHash,
-            task.basicDesign.approvalHash,
-          );
-        const iteration = basic.iterations.find(
-          (entry) => entry.number === task.basicDesign!.iteration,
-        );
-        ensure(
-          iteration && iteration.inputDraft !== undefined,
-          "BASIC_DESIGN_INPUT_MISSING",
-          "Die gebundene gemeinsame Eingangsfassung dieser Designrunde fehlt.",
-          409,
-        );
-        const previous = iteration.inputDraft;
-        let newSlotTargets: string[] | undefined;
-        if (
-          this.production &&
-          basic.purpose === "card_elaboration" &&
-          basic.set.kind === "existing"
-        ) {
-          const project = this.projects.getProject(basic.set.id);
-          const skeleton = this.projects.getArtifactRevision(
-            project.artifactHeads["set-skeleton"]!,
-          ).content;
-          ensure(
-            skeleton.kind === "set_skeleton",
-            "BASIC_DESIGN_INPUT_MISSING",
-            "Bestehendes Setgerüst fehlt.",
-            409,
-          );
-          newSlotTargets = task.basicDesign.targetIds.filter(
-            (targetId) =>
-              !skeleton.slots.some((slot) => `card:${slot.id}` === targetId),
-          );
-        }
-        input.basicDesign = {
-          ...(newSlotTargets ? { newSlotTargets } : {}),
-          ...(basic.production?.skeletonRevision &&
-          task.basicDesign.kind === "specialist"
-            ? {
-                newSlotProposal: structuredClone(
-                  basic.production.skeletonRevision,
-                ),
-              }
-            : {}),
-          sessionId: basic.id,
-          iteration: basic.iteration,
-          stage: task.basicDesign.kind,
-          set: basic.set,
-          scope: basic.scope,
-          targetIds: task.basicDesign.targetIds,
-          directives: basic.directives,
-          previousDraft: previous,
-          approvedDraft: ["elaboration", "specialist", "production"].includes(
-            task.basicDesign.kind,
-          )
-            ? basic.latestDraft
-            : null,
-          approval: ["elaboration", "specialist", "production"].includes(
-            task.basicDesign.kind,
-          )
-            ? basic.approval
-            : null,
-          ...(task.basicDesign.kind === "production"
-            ? {
-                production: {
-                  ...basic.production!,
-                  stage: task.basicDesign.productionStage!,
-                  layoutCommand: layoutCommand(basic.production!),
-                },
-              }
-            : {}),
-          elaborations: ["specialist", "production"].includes(
-            task.basicDesign.kind,
-          )
-            ? basic.elaborations.filter(
-                (entry) =>
-                  entry.draftHash === task.basicDesign!.draftHash &&
-                  (task.basicDesign!.kind === "production" ||
-                    task.dependsOn.includes(entry.taskId)),
-              )
-            : [],
-          protocol: basicProtocol(task.basicDesign),
-          relatedOrders: this.basicDesignState()
-            .sessions.filter(
-              (order) =>
-                order.set.id === basic.set.id &&
-                (order.linkedTargetIds ?? order.scope.targetIds).some((id) =>
-                  task.basicDesign!.targetIds.includes(id),
-                ),
-            )
-            .map((order) => ({
-              id: order.id,
-              title: order.title ?? order.set.title,
-              directives: order.directives,
-              targetIds: (
-                order.linkedTargetIds ?? order.scope.targetIds
-              ).filter((id) => task.basicDesign!.targetIds.includes(id)),
-            })),
-        };
-        input.instructions =
-          task.basicDesign.kind === "production"
-            ? input.basicDesign.protocol
-            : `${input.basicDesign.protocol}\nDeine konkrete fachliche Rolle:\n${basicRoleFocus(task.roleId)}\nAllgemeine Designrichtung, soweit sie diesem konkreten Phasenauftrag nicht widerspricht:\n${this.designDefaults?.body ?? BASIC_DESIGN_DIRECTION}`;
-        input.framework = input.basicDesign.protocol;
-        input.setBrief = {
-          title: basic.set.title,
-          body: basic.set.brief,
-          hash: hash(basic.set.brief),
-          sourcePath:
-            basic.set.kind === "existing"
-              ? this.bundle.setBrief.sourcePath
-              : `basic-design:${basic.set.id}`,
-        };
-        input.setOverview = this.basicTargets(basic.set.id).targets.map(
-          (target) => ({
-            id: target.id,
-            title: target.title,
-            side: target.side ?? "offen",
-            group: basic.set.id,
-            body: target.seed,
-          }),
-        );
-        input.sourceContexts = this.bundle.authoringSources.map((rule) => ({
+        : null,
+      referenceCardIndex: null,
+      referenceCardFacts: null,
+      referenceCardSelection: {
+        status: "not_configured",
+        reason: "Referenzquellen werden vor der Vergabe gebunden.",
+      },
+      ...(workflow?.runId === run.id && task.workflow
+        ? { project: this.projectInput(state, task, workflow) }
+        : {}),
+      reviewEvidence: null,
+      ...(task.execution ? { execution: task.execution.requested } : {}),
+      setBrief: this.bundle.setBrief,
+      sourceContexts: [
+        ...this.bundle.authoringSources.map((rule) => ({
           group: rule.group,
           sourcePath: rule.sourcePath,
           body: rule.body,
-        }));
-        input.inspirationCards = state.cards.map(
-          ({ id, title, side, group, sourcePath, hash, body }) => ({
-            id,
-            title,
-            side,
-            group,
-            sourcePath,
-            hash,
-            body,
-          }),
+        })),
+        ...new Map(
+          state.cards.map((c) => [
+            c.group,
+            {
+              group: task.workflow
+                ? `imported-inspiration:${c.group}`
+                : c.group,
+              sourcePath: c.sourcePath,
+              body: c.context,
+            },
+          ]),
+        ).values(),
+      ],
+      setOverview: task.workflow
+        ? this.projectOverview(state, workflow!, task)
+        : state.cards.map((c) => ({
+            id: c.id,
+            title: c.title,
+            side: c.side,
+            group: c.group,
+            body: c.body,
+          })),
+      task: {
+        id: task.id,
+        objective: task.objective,
+        attempt: task.attempt,
+        inputHash: "",
+        reviewOf: task.reviewOf,
+        roleRevision: task.roleRevision,
+        sourceRevision: task.sourceRevision,
+      },
+      feedback: task.reviewFeedback,
+      ...(leadRetry ? { leadRetry: structuredClone(leadRetry) } : {}),
+      ...(returnedPlan ? { returnedPlan } : {}),
+      role: role.id,
+      instructions: role.instructions,
+      card:
+        task.workflow && card
+          ? {
+              id: card.id,
+              hash: card.hash,
+              artifactRef: card.content
+                ? { field: "project.artifacts", artifactId: card.id }
+                : null,
+              slotRef: {
+                field: "project.artifacts",
+                artifactId: "set-skeleton",
+                slotId: card.id.slice(5),
+              },
+            }
+          : card,
+      framework: this.bundle.framework,
+      titles:
+        role.id === "naming-editor" ||
+        (task.workflow && role.id === "set-reviewer")
+          ? {
+              registry: this.referenceCorpus
+                ? { field: "referenceCardIndex" }
+                : this.bundle.titles,
+              candidates: task.workflow
+                ? { field: "setOverview" }
+                : state.cards.map((c) => ({
+                    id: c.id,
+                    title: c.title,
+                  })),
+              ...(task.workflow
+                ? {
+                    importedInspirations: state.cards.map((card) => ({
+                      id: card.id,
+                      names: {
+                        de: card.texts.de
+                          ? {
+                              title: card.texts.de.title,
+                              subtitle: card.texts.de.subtitle,
+                            }
+                          : null,
+                        en: card.texts.en
+                          ? {
+                              title: card.texts.en.title,
+                              subtitle: card.texts.en.subtitle,
+                            }
+                          : null,
+                      },
+                      sourcePath: card.sourcePath,
+                    })),
+                    projectCandidates: {
+                      fields: ["project.artifacts", "project.proposals"],
+                      kind: "card",
+                      precedence: "proposal_per_artifactId",
+                    },
+                  }
+                : {}),
+            }
+          : null,
+      dependencies,
+      environment:
+        role.id === "studio-quality"
+          ? environment
+          : {
+              sourceManifest: this.bundle.manifest.filter(
+                (m) => !m.path.startsWith("packages/cards/"),
+              ),
+            },
+    };
+    if (task.basicDesign) {
+      ensure(
+        basic &&
+          basic.id === task.basicDesign.sessionId &&
+          basic.iteration === task.basicDesign.iteration,
+        "BASIC_DESIGN_TASK_STALE",
+        "Basisdesignauftrag gehört nicht zur aktuellen Iteration.",
+        409,
+      );
+      if (
+        ["elaboration", "specialist", "production"].includes(
+          task.basicDesign.kind,
+        )
+      )
+        assertBasicApproval(
+          basic,
+          task.basicDesign.draftHash,
+          task.basicDesign.approvalHash,
         );
-        input.feedback = basic.directives;
+      const iteration = basic.iterations.find(
+        (entry) => entry.number === task.basicDesign!.iteration,
+      );
+      ensure(
+        iteration && iteration.inputDraft !== undefined,
+        "BASIC_DESIGN_INPUT_MISSING",
+        "Die gebundene gemeinsame Eingangsfassung dieser Designrunde fehlt.",
+        409,
+      );
+      const previous = iteration.inputDraft;
+      if (
+        task.basicDesign.kind === "production" &&
+        task.basicDesign.productionStage === "implementation"
+      )
+        this.bindProductionDefinition(basic);
+      let newSlotTargets: string[] | undefined;
+      if (
+        this.production &&
+        basic.purpose === "card_elaboration" &&
+        basic.set.kind === "existing"
+      ) {
+        const project = this.projects.getProject(basic.set.id);
+        const skeleton = this.projects.getArtifactRevision(
+          project.artifactHeads["set-skeleton"]!,
+        ).content;
+        ensure(
+          skeleton.kind === "set_skeleton",
+          "BASIC_DESIGN_INPUT_MISSING",
+          "Bestehendes Setgerüst fehlt.",
+          409,
+        );
+        newSlotTargets = task.basicDesign.targetIds.filter(
+          (targetId) =>
+            !skeleton.slots.some((slot) => `card:${slot.id}` === targetId),
+        );
       }
-      if (task.basicDesign)
-        input.instructions += "\n" + AUTHORING_SOURCE_INSTRUCTION;
+      input.basicDesign = {
+        ...(newSlotTargets ? { newSlotTargets } : {}),
+        ...(basic.production?.skeletonRevision &&
+        task.basicDesign.kind === "specialist"
+          ? {
+              newSlotProposal: structuredClone(
+                basic.production.skeletonRevision,
+              ),
+            }
+          : {}),
+        sessionId: basic.id,
+        iteration: basic.iteration,
+        stage: task.basicDesign.kind,
+        set: basic.set,
+        scope: basic.scope,
+        targetIds: task.basicDesign.targetIds,
+        directives: basic.directives,
+        previousDraft: previous,
+        approvedDraft: ["elaboration", "specialist", "production"].includes(
+          task.basicDesign.kind,
+        )
+          ? basic.latestDraft
+          : null,
+        approval: ["elaboration", "specialist", "production"].includes(
+          task.basicDesign.kind,
+        )
+          ? basic.approval
+          : null,
+        ...(task.basicDesign.kind === "production"
+          ? {
+              production: {
+                ...basic.production!,
+                stage: task.basicDesign.productionStage!,
+                layoutCommand: layoutCommand(basic.production!),
+              },
+            }
+          : {}),
+        elaborations: ["specialist", "production"].includes(
+          task.basicDesign.kind,
+        )
+          ? basic.elaborations.filter(
+              (entry) =>
+                entry.draftHash === task.basicDesign!.draftHash &&
+                (task.basicDesign!.kind === "production" ||
+                  task.dependsOn.includes(entry.taskId)),
+            )
+          : [],
+        protocol: basicProtocol(task.basicDesign),
+        relatedOrders: this.basicDesignState()
+          .sessions.filter(
+            (order) =>
+              order.set.id === basic.set.id &&
+              (order.linkedTargetIds ?? order.scope.targetIds).some((id) =>
+                task.basicDesign!.targetIds.includes(id),
+              ),
+          )
+          .map((order) => ({
+            id: order.id,
+            title: order.title ?? order.set.title,
+            directives: order.directives,
+            targetIds: (order.linkedTargetIds ?? order.scope.targetIds).filter(
+              (id) => task.basicDesign!.targetIds.includes(id),
+            ),
+          })),
+      };
+      input.instructions =
+        task.basicDesign.kind === "production"
+          ? input.basicDesign.protocol
+          : `${input.basicDesign.protocol}\nDeine konkrete fachliche Rolle:\n${basicRoleFocus(task.roleId)}\nAllgemeine Designrichtung, soweit sie diesem konkreten Phasenauftrag nicht widerspricht:\n${this.designDefaults?.body ?? BASIC_DESIGN_DIRECTION}`;
+      input.framework = input.basicDesign.protocol;
+      input.setBrief = {
+        title: basic.set.title,
+        body: basic.set.brief,
+        hash: hash(basic.set.brief),
+        sourcePath:
+          basic.set.kind === "existing"
+            ? this.bundle.setBrief.sourcePath
+            : `basic-design:${basic.set.id}`,
+      };
+      input.setOverview = this.basicTargets(basic.set.id).targets.map(
+        (target) => ({
+          id: target.id,
+          title: target.title,
+          side: target.side ?? "offen",
+          group: basic.set.id,
+          body: target.seed,
+        }),
+      );
+      input.sourceContexts = this.bundle.authoringSources.map((rule) => ({
+        group: rule.group,
+        sourcePath: rule.sourcePath,
+        body: rule.body,
+      }));
+      input.inspirationCards = state.cards.map(
+        ({ id, title, side, group, sourcePath, hash, body }) => ({
+          id,
+          title,
+          side,
+          group,
+          sourcePath,
+          hash,
+          body,
+        }),
+      );
+      input.feedback = basic.directives;
+    }
+    if (task.basicDesign)
+      input.instructions += "\n" + AUTHORING_SOURCE_INSTRUCTION;
+    try {
+      Object.assign(input, this.referenceInput(task, input));
+    } catch (error) {
+      if (
+        !(error instanceof StudioError) ||
+        !error.code.startsWith("REFERENCE_CARDS_")
+      )
+        throw error;
+      task.attempt--;
+      task.status = "failed";
+      task.startedAt = null;
+      task.attemptToken = null;
+      task.leaseUntil = null;
+      task.error = { code: error.code, message: error.message };
+      if (workflow && task.workflow)
+        this.projectAttention(
+          state,
+          workflow,
+          `${error.code}: ${error.message}`,
+        );
+      else {
+        this.chargeTime(state);
+        run.status = "attention";
+        run.reason = `${error.code}: ${error.message}`;
+        if (task.basicDesign) {
+          const data = this.basicDesignState();
+          const session = data.sessions.find(
+            (entry) =>
+              entry.id === task.basicDesign!.sessionId &&
+              entry.runId === task.runId,
+          );
+          ensure(
+            session,
+            "BASIC_DESIGN_TASK_STALE",
+            "Referenzblock gehört nicht zum aktuellen Basisdesignauftrag.",
+            409,
+          );
+          session.status = "attention";
+          session.reason = run.reason;
+          syncDesignCardStatus(data, session);
+          this.writeMeta("basic-design", data);
+        }
+      }
+      this.event(
+        "task.input_blocked",
+        task.id,
+        `${error.code}: ${error.message}`,
+      );
+      return null;
+    }
+    if (task.roleId === "review-acceptance") {
       try {
-        Object.assign(input, this.referenceInput(task, input));
+        input.dependencies = dependencies.map((dependency) => {
+          if (!task.reviewOf.includes(dependency.id)) return dependency;
+          const target = this.findTask(state, dependency.id);
+          return {
+            ...dependency,
+            resultEvidence: this.storedResultEvidence(
+              target,
+              dependency.result,
+            ),
+          };
+        });
+        const originals = task.reviewOf.map((id) => {
+          const target = this.findTask(state, id);
+          const saved = this.db
+            .prepare("SELECT value FROM inputs WHERE taskId=? AND attempt=?")
+            .get(id, target.attempt) as { value: string } | undefined;
+          ensure(
+            saved,
+            "REVIEW_ORIGINAL_INPUT_MISSING",
+            `Abnahmeziel ${id}: gespeicherter Originalinput für Versuch ${target.attempt} fehlt.`,
+            409,
+          );
+          let original: Record<string, unknown>;
+          try {
+            original = JSON.parse(saved.value) as Record<string, unknown>;
+          } catch {
+            throw new StudioError(
+              "REVIEW_ORIGINAL_INPUT_INVALID_JSON",
+              `Abnahmeziel ${id}: gespeicherter Originalinput ist kein gültiges JSON.`,
+              409,
+            );
+          }
+          return {
+            taskId: id,
+            inputHash: target.inputHash,
+            input: original,
+          };
+        });
+        const sharedFields = Object.fromEntries(
+          Object.entries(input).filter(([field]) => field !== "reviewEvidence"),
+        );
+        input.reviewEvidence = buildReviewEvidence(sharedFields, originals, [
+          "project",
+          "referenceCardFacts",
+          "titles",
+          "instructions",
+          "setOverview",
+          "referenceCardSelection",
+        ]);
       } catch (error) {
         if (
           !(error instanceof StudioError) ||
-          !error.code.startsWith("REFERENCE_CARDS_")
+          !error.code.startsWith("REVIEW_")
         )
           throw error;
         task.attempt--;
@@ -8491,36 +8730,7 @@ export class StudioStore {
         task.attemptToken = null;
         task.leaseUntil = null;
         task.error = { code: error.code, message: error.message };
-        if (workflow && task.workflow)
-          this.projectAttention(
-            state,
-            workflow,
-            `${error.code}: ${error.message}`,
-          );
-        else {
-          this.chargeTime(state);
-          state.chargedAt = null;
-          state.run!.status = "attention";
-          state.run!.reason = `${error.code}: ${error.message}`;
-          if (task.basicDesign) {
-            const data = this.basicDesignState();
-            const session = data.sessions.find(
-              (entry) =>
-                entry.id === task.basicDesign!.sessionId &&
-                entry.runId === task.runId,
-            );
-            ensure(
-              session,
-              "BASIC_DESIGN_TASK_STALE",
-              "Referenzblock gehört nicht zum aktuellen Basisdesignauftrag.",
-              409,
-            );
-            session.status = "attention";
-            session.reason = state.run!.reason;
-            syncDesignCardStatus(data, session);
-            this.writeMeta("basic-design", data);
-          }
-        }
+        this.holdReview(state, task, error.message);
         this.event(
           "task.input_blocked",
           task.id,
@@ -8528,92 +8738,18 @@ export class StudioStore {
         );
         return null;
       }
-      if (task.roleId === "review-acceptance") {
-        try {
-          input.dependencies = dependencies.map((dependency) => {
-            if (!task.reviewOf.includes(dependency.id)) return dependency;
-            const target = this.findTask(state, dependency.id);
-            return {
-              ...dependency,
-              resultEvidence: this.storedResultEvidence(
-                target,
-                dependency.result,
-              ),
-            };
-          });
-          const originals = task.reviewOf.map((id) => {
-            const target = this.findTask(state, id);
-            const saved = this.db
-              .prepare("SELECT value FROM inputs WHERE taskId=? AND attempt=?")
-              .get(id, target.attempt) as { value: string } | undefined;
-            ensure(
-              saved,
-              "REVIEW_ORIGINAL_INPUT_MISSING",
-              `Abnahmeziel ${id}: gespeicherter Originalinput für Versuch ${target.attempt} fehlt.`,
-              409,
-            );
-            let original: Record<string, unknown>;
-            try {
-              original = JSON.parse(saved.value) as Record<string, unknown>;
-            } catch {
-              throw new StudioError(
-                "REVIEW_ORIGINAL_INPUT_INVALID_JSON",
-                `Abnahmeziel ${id}: gespeicherter Originalinput ist kein gültiges JSON.`,
-                409,
-              );
-            }
-            return {
-              taskId: id,
-              inputHash: target.inputHash,
-              input: original,
-            };
-          });
-          const sharedFields = Object.fromEntries(
-            Object.entries(input).filter(
-              ([field]) => field !== "reviewEvidence",
-            ),
-          );
-          input.reviewEvidence = buildReviewEvidence(sharedFields, originals, [
-            "project",
-            "referenceCardFacts",
-            "titles",
-            "instructions",
-            "setOverview",
-            "referenceCardSelection",
-          ]);
-        } catch (error) {
-          if (
-            !(error instanceof StudioError) ||
-            !error.code.startsWith("REVIEW_")
-          )
-            throw error;
-          task.attempt--;
-          task.status = "failed";
-          task.startedAt = null;
-          task.attemptToken = null;
-          task.leaseUntil = null;
-          task.error = { code: error.code, message: error.message };
-          this.holdReview(state, task, error.message);
-          this.event(
-            "task.input_blocked",
-            task.id,
-            `${error.code}: ${error.message}`,
-          );
-          return null;
-        }
-      }
-      task.inputHash = hash(JSON.stringify(input));
-      input.task.inputHash = task.inputHash;
-      this.db
-        .prepare("INSERT INTO inputs(taskId,attempt,value) VALUES(?,?,?)")
-        .run(task.id, task.attempt, JSON.stringify(input));
-      this.event(
-        "task.started",
-        task.id,
-        `${role.id}: Versuch ${task.attempt} gestartet.`,
-      );
-      return { task: structuredClone(task), input };
-    });
+    }
+    task.inputHash = hash(JSON.stringify(input));
+    input.task.inputHash = task.inputHash;
+    this.db
+      .prepare("INSERT INTO inputs(taskId,attempt,value) VALUES(?,?,?)")
+      .run(task.id, task.attempt, JSON.stringify(input));
+    this.event(
+      "task.started",
+      task.id,
+      `${role.id}: Versuch ${task.attempt} gestartet.`,
+    );
+    return { task: structuredClone(task), input };
   }
   updateWorker(
     taskId: string,
@@ -8675,9 +8811,7 @@ export class StudioStore {
     return this.transaction((state) => {
       const task = this.findTask(state, taskId);
       ensure(
-        task.runId === state.run?.id &&
-          task.status === "running" &&
-          task.attemptToken === token,
+        task.status === "running" && task.attemptToken === token,
         "STALE_ATTEMPT",
         "Überholte technische Wiedereinreichung verweigert.",
         409,
@@ -8914,9 +9048,10 @@ export class StudioStore {
             ),
           }),
         );
-      state.run!.usage.input += output.usage.input;
-      state.run!.usage.cached += output.usage.cached;
-      state.run!.usage.output += output.usage.output;
+      const run = this.executionRun(state, task.runId);
+      run.usage.input += output.usage.input;
+      run.usage.cached += output.usage.cached;
+      run.usage.output += output.usage.output;
       this.event("task.submitted", task.id, output.result.summary);
       if (task.status === "accepted")
         this.event(
@@ -8933,7 +9068,7 @@ export class StudioStore {
       const task = state.tasks.find((candidate) => candidate.id === taskId);
       ensure(task, "UNKNOWN_TASK", "Unbekannter Auftrag.");
       if (
-        task.runId !== state.run?.id ||
+        (!task.basicDesign && task.runId !== state.run?.id) ||
         task.status !== "running" ||
         task.attemptToken !== token
       )
@@ -9026,9 +9161,10 @@ export class StudioStore {
       complete: previousComplete && observation.complete,
     };
     task.updatedAt = this.iso();
-    state.run!.usage.input += observation.usage.input;
-    state.run!.usage.cached += observation.usage.cached;
-    state.run!.usage.output += observation.usage.output;
+    const run = this.executionRun(state, task.runId);
+    run.usage.input += observation.usage.input;
+    run.usage.cached += observation.usage.cached;
+    run.usage.output += observation.usage.output;
     this.event(
       "task.usage_observed",
       task.id,

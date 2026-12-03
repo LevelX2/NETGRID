@@ -105,6 +105,20 @@ export const cardSpec = {
       source.titles.push({ title: card.title, sourcePath });
       source.manifest.push({ path: sourcePath, hash: hash(body) });
     }
+    const indexPath = path.join(
+      source.repository,
+      "packages/cards/src/generated/card-spec-import-index.ts",
+    );
+    mkdirSync(path.dirname(indexPath), { recursive: true });
+    writeFileSync(
+      indexPath,
+      `export const GENERATED_CARD_SPEC_SOURCE_REFS = ${JSON.stringify(
+        source.manifest.map((file, index) => ({
+          cardDefinitionId: index + 1,
+          sourcePath: file.path,
+        })),
+      )} as const;`,
+    );
   }
   const stores: StudioStore[] = [];
   const open = (
@@ -381,6 +395,127 @@ function approveCard(store: StudioStore, index: number, note = "") {
     )!;
 }
 
+test("Parallele neue Karten erhalten unterschiedliche gebundene Definition-IDs und erhalten gegenseitig ihre Setplätze", (t) => {
+  const { store } = fixture(t, false, true);
+  const project = existingProject(store, 1, 1);
+  command(store, "start_basic_design", {
+    setId: project.projectId,
+    selection: {
+      kind: "seeds",
+      seeds: ["Neue Karte A", "Neue Karte B"].map((title) => ({
+        title,
+        side: "corp",
+        cardType: "upgrade",
+        seed: title,
+      })),
+    },
+  });
+  drain(store);
+  const orders = [approveCard(store, 0), approveCard(store, 1)];
+  const code: Claim[] = [];
+  for (let count = 0; count < 30 && code.length < 2; count++) {
+    store.advanceProject();
+    const work = store.claim({ fixture: "parallel-new-cards" });
+    assert.ok(
+      work,
+      JSON.stringify(
+        store.snapshot().basicDesignOrders.map((order) => ({
+          id: order.id,
+          status: order.status,
+          reason: order.reason,
+        })),
+      ),
+    );
+    if (work.input.basicDesign!.stage === "production") code.push(work);
+    else finish(store, work);
+  }
+  assert.equal(code.length, 2);
+  assert.equal(
+    new Set(
+      code.map((work) => work.input.basicDesign!.production!.definitionId),
+    ).size,
+    2,
+  );
+  for (const work of code) {
+    assert.ok(
+      Number.isSafeInteger(work.input.basicDesign!.production!.definitionId),
+    );
+    store.assertProductionCurrent(work.task.id, work.task.attemptToken!);
+  }
+  const current = store.projects.getProject(project.projectId);
+  const skeleton = store.projects.getArtifactRevision(
+    current.artifactHeads["set-skeleton"]!,
+  ).content;
+  assert.equal(skeleton.kind, "set_skeleton");
+  if (skeleton.kind === "set_skeleton")
+    for (const order of orders)
+      assert.ok(
+        skeleton.slots.some(
+          (slot) => "card:" + slot.id === order.scope.targetIds[0],
+        ),
+      );
+});
+
+test("Drei unabhängige Kartenaufträge teilen drei Worker und behalten eigene Inputs, Ergebnisse, Verbrauch und Sperren", (t) => {
+  const { store } = fixture(t);
+  newSet(store, ["Erste Karte", "Zweite Karte", "Dritte Karte"]);
+  drain(store);
+  const firstOrder = approveCard(store, 0);
+  const first = claim(store);
+  const original = JSON.stringify(first.input);
+  const secondOrder = approveCard(store, 1);
+  store.advanceProject();
+  const second = claim(store);
+  assert.equal(second.input.basicDesign!.sessionId, secondOrder.id);
+  const thirdOrder = approveCard(store, 2);
+  store.advanceProject();
+  const third = claim(store);
+  assert.equal(third.input.basicDesign!.sessionId, thirdOrder.id);
+  assert.equal(
+    store.snapshot().tasks.filter((task) => task.status === "running").length,
+    3,
+  );
+  assert.equal(store.claim({}), null);
+  store.updateWorker(
+    first.task.id,
+    first.task.attemptToken!,
+    "activity",
+    "Weiterarbeit im ersten Auftrag",
+  );
+  finish(store, second);
+  assert.equal(store.runDetail(second.task.runId).run.usage.input, 10);
+  assert.equal(store.runDetail(third.task.runId).run.usage.input, 0);
+  assert.equal(
+    store.db
+      .prepare("SELECT value FROM inputs WHERE taskId=? AND attempt=1")
+      .get(first.task.id)!.value,
+    original,
+  );
+  store.fail(
+    first.task.id,
+    first.task.attemptToken!,
+    new Error("Konkreter Fehler nur der ersten Karte"),
+  );
+  store.advanceProject();
+  assert.equal(store.runDetail(firstOrder.runId).run.status, "attention");
+  assert.equal(store.runDetail(third.task.runId).run.status, "running");
+  const review = claim(store);
+  assert.equal(review.input.basicDesign!.sessionId, secondOrder.id);
+  assert.equal(review.task.basicDesign!.kind, "specialist");
+  finish(store, third);
+  assert.equal(store.runDetail(third.task.runId).run.usage.input, 10);
+  assert.throws(
+    () =>
+      store.updateWorker(
+        first.task.id,
+        first.task.attemptToken!,
+        "activity",
+        "Verspätet",
+      ),
+    { code: "STALE_ATTEMPT" },
+  );
+});
+
 function verifyProductionResumeAfterRuntimeChange(
   t: TestContext,
   withLeadReason: boolean,
@@ -402,9 +537,10 @@ function verifyProductionResumeAfterRuntimeChange(
     interrupted.push({ orderId: order.id, code, approval: order.approval });
     store.close();
     store = f.open();
-    assert.equal(store.basicDesign()!.status, "paused");
     assert.equal(
-      store.snapshot().tasks.find((task) => task.id === code.task.id)!.status,
+      store
+        .runDetail(code.task.runId)
+        .tasks.find((task) => task.id === code.task.id)!.status,
       "stale",
     );
   }
@@ -412,7 +548,6 @@ function verifyProductionResumeAfterRuntimeChange(
   for (let count = 0; count < 5; count++) finish(store, claim(store));
   store.advanceProject();
   const activeCode = claim(store);
-  const activeRunId = store.snapshot().run!.id;
   for (const item of interrupted) {
     assert.throws(() => command(store, "start", { sessionId: item.orderId }), {
       code: "BASIC_DESIGN_BUSY",
@@ -425,68 +560,47 @@ function verifyProductionResumeAfterRuntimeChange(
         }),
       { code: "UNKNOWN_TASK" },
     );
-    command(store, "select_basic_design", { sessionId: item.orderId });
     command(store, "retry", {
       taskId: item.code.task.id,
       sessionId: item.orderId,
       ...(withLeadReason
-        ? {
-            leadReason: "Die unterbrochene freigegebene Umsetzung fortsetzen.",
-          }
+        ? { leadReason: "Die unterbrochene freigegebene Umsetzung fortsetzen." }
         : {}),
     });
-    command(store, "start", { sessionId: item.orderId });
-    const snapshot = store.snapshot();
-    const order = snapshot.basicDesignOrders.find(
-      (order) => order.id === item.orderId,
-    )!;
-    assert.equal(order.resumeRequested, true);
-    assert.deepEqual(order.approval, item.approval);
-    assert.equal(snapshot.run!.id, activeRunId);
-    assert.equal(
-      snapshot.tasks.find((task) => task.id === activeCode.task.id)!
-        .attemptToken,
-      activeCode.task.attemptToken,
-    );
   }
-  // An explicit pause still holds the queue; resumption requests survive reload.
-  command(store, "pause", { sessionId: activeOrder.id });
-  finish(store, activeCode);
-  store.advanceProject();
-  assert.equal(store.snapshot().run!.id, activeRunId);
-  assert.equal(store.claim({ fixture: "paused-queue" }), null);
   const pendingLeads = interrupted.map(
     (item) =>
       store
         .runDetail(item.code.task.runId)
         .tasks.find((task) => task.id === item.code.task.id)!.leadRetry,
   );
+  command(store, "pause", { sessionId: activeOrder.id });
+  finish(store, activeCode);
   store.close();
   store = f.open("runtime-after-queued-resume");
   for (const item of interrupted)
-    assert.equal(
+    command(store, "start", { sessionId: item.orderId });
+  command(store, "start", { sessionId: activeOrder.id });
+  const concurrent = [claim(store), claim(store), claim(store)];
+  assert.equal(
+    new Set(concurrent.map((work) => work.input.basicDesign!.sessionId)).size,
+    3,
+  );
+  assert.equal(store.claim({}), null);
+  for (const item of interrupted) {
+    const code = concurrent.find((work) => work.task.id === item.code.task.id)!;
+    assert.ok(code);
+    assert.equal(code.task.attempt, 2);
+    assert.deepEqual(
       store
         .snapshot()
-        .basicDesignOrders.find((order) => order.id === item.orderId)!
-        .resumeRequested,
-      true,
+        .basicDesignOrders.find((order) => order.id === item.orderId)!.approval,
+      item.approval,
     );
-  command(store, "start", { sessionId: activeOrder.id });
-  finish(store, claim(store)); // active illustration
-  finish(store, claim(store)); // active layout
-  store.advanceProject();
-  assert.equal(store.basicDesign()!.status, "implemented");
-  for (const item of interrupted) {
-    store.advanceProject();
-    const order = store.basicDesign()!;
-    assert.equal(order.id, item.orderId);
-    assert.equal(order.runId, item.code.task.runId);
-    assert.equal(order.status, "producing");
-    assert.equal(order.resumeRequested, undefined);
-    assert.deepEqual(order.approval, item.approval);
-    const code = claim(store);
-    assert.equal(code.task.id, item.code.task.id);
-    assert.equal(code.task.attempt, 2);
+    assert.equal(
+      code.input.basicDesign!.production!.artifact.hash,
+      item.code.input.basicDesign!.production!.artifact.hash,
+    );
     if (withLeadReason) {
       const previous = pendingLeads[interrupted.indexOf(item)]!;
       assert.deepEqual(code.input.leadRetry, {
@@ -494,27 +608,38 @@ function verifyProductionResumeAfterRuntimeChange(
         to: { ...previous.to, sourceRevision: code.task.sourceRevision },
       });
       assert.notEqual(code.task.sourceRevision, previous.to.sourceRevision);
-      assert.deepEqual(
-        JSON.parse(
-          store.db
-            .prepare("SELECT value FROM inputs WHERE taskId=? AND attempt=1")
-            .get(code.task.id)!.value as string,
-        ),
-        item.code.input,
-      );
     }
-    assert.equal(code.input.basicDesign!.production!.stage, "implementation");
-    assert.equal(
-      code.input.basicDesign!.production!.artifact.hash,
-      item.code.input.basicDesign!.production!.artifact.hash,
+    assert.deepEqual(
+      JSON.parse(
+        store.db
+          .prepare("SELECT value FROM inputs WHERE taskId=? AND attempt=1")
+          .get(code.task.id)!.value as string,
+      ),
+      item.code.input,
     );
-    finish(store, code);
-    finish(store, claim(store));
-    finish(store, claim(store));
-    store.advanceProject();
-    assert.equal(store.basicDesign()!.status, "implemented");
+    store.assertProductionCurrent(code.task.id, code.task.attemptToken!);
   }
-  assert.equal(store.snapshot().tasks.length, 8);
+  for (const work of concurrent) finish(store, work);
+  const orderIds = [...interrupted.map((item) => item.orderId), activeOrder.id];
+  for (let count = 0; count < 30; count++) {
+    store.advanceProject();
+    if (
+      orderIds.every(
+        (id) =>
+          store.snapshot().basicDesignOrders.find((order) => order.id === id)!
+            .status === "implemented",
+      )
+    )
+      break;
+    const work = store.claim({ fixture: "parallel-resume" });
+    if (work) finish(store, work);
+  }
+  for (const id of orderIds)
+    assert.equal(
+      store.snapshot().basicDesignOrders.find((order) => order.id === id)!
+        .status,
+      "implemented",
+    );
 }
 
 for (const withLeadReason of [false, true])
@@ -590,7 +715,11 @@ for (const control of ["pause", "cancel"] as const)
       .basicDesignOrders.find((order) => order.id === older.id)!;
     assert.equal(order.resumeRequested, undefined);
     assert.equal(order.status, "paused");
-    assert.deepEqual(store.snapshot().run, activeRun);
+    assert.ok(store.snapshot().run!.activeMs >= activeRun!.activeMs);
+    assert.deepEqual(
+      { ...store.snapshot().run!, activeMs: activeRun!.activeMs },
+      activeRun,
+    );
     assert.equal(
       store.snapshot().tasks.find((task) => task.id === active.task.id)!
         .attemptToken,
@@ -859,7 +988,7 @@ test("Gesamtfreigabe mit Produktionsanbindung gibt jede Karte separat weiter; Ab
     () => store.assertProductionCurrent(code.task.id, code.task.attemptToken!),
     { code: "PRODUCTION_TASK_STALE" },
   );
-  assert.equal(store.snapshot().basicDesignCards[1]!.status, "queued");
+  assert.equal(store.snapshot().basicDesignCards[1]!.status, "elaborating");
 });
 
 test("Kartenfreigabe bindet nur eine Fassung samt Hinweis und bereitet Bild- und Regelumsetzung vor", (t) => {
@@ -1015,7 +1144,7 @@ test("Weitere Karten werden während laufender Arbeit freigegeben und nacheinand
   finish(store, active);
   store.advanceProject();
   assert.equal(store.basicDesign()!.id, first.id);
-  assert.equal(store.snapshot().basicDesignCards[1]!.status, "queued");
+  assert.equal(store.snapshot().basicDesignCards[1]!.status, "elaborating");
   command(store, "start", { sessionId: first.id });
   for (let count = 0; count < 30; count++) {
     store.advanceProject();
@@ -1125,22 +1254,32 @@ for (const paused of [false, true])
     store.assertProductionCurrent(code.task.id, code.task.attemptToken!);
     finish(store, code);
     if (paused) command(store, "start", { sessionId: producing.id });
-    for (const stage of ["illustration", "layout"]) {
-      const next = claim(store);
-      assert.equal(next.input.basicDesign!.production!.stage, stage);
-      assert.equal(next.input.basicDesign!.sessionId, producing.id);
-      store.assertProductionCurrent(next.task.id, next.task.attemptToken!);
+    let nextDesign: Claim | undefined;
+    for (let count = 0; count < 50; count++) {
+      store.advanceProject();
+      const orders = store.snapshot().basicDesignOrders;
+      if (
+        orders.find((order) => order.id === producing.id)!.status ===
+          "implemented" &&
+        orders.find((order) => order.id === parent.id)!.status ===
+          "awaiting_approval" &&
+        orders.find((order) => order.id === queued.id)!.status ===
+          "awaiting_approval"
+      )
+        break;
+      const next = store.claim({ fixture: "parallel-design-production" });
+      if (!next) continue;
+      if (next.input.basicDesign!.stage === "production")
+        store.assertProductionCurrent(next.task.id, next.task.attemptToken!);
+      if (
+        next.input.basicDesign!.stage === "perspective" &&
+        next.input.basicDesign!.sessionId === parent.id
+      )
+        nextDesign ??= next;
       finish(store, next);
     }
-    store.advanceProject();
-    store.advanceProject();
     assert.equal(store.snapshot().basicDesignCards[0]!.status, "implemented");
-    assert.equal(
-      store.basicDesignForRun(store.snapshot().run!.id)!.id,
-      parent.id,
-    );
-    const nextDesign = claim(store);
-    assert.equal(nextDesign.input.basicDesign!.stage, "perspective");
+    assert.ok(nextDesign);
     assert.deepEqual(nextDesign.input.basicDesign!.targetIds, [
       sibling.targetId,
     ]);
@@ -1156,7 +1295,7 @@ for (const paused of [false, true])
       store
         .snapshot()
         .basicDesignOrders.find((order) => order.id === queued.id)!.status,
-      "design_queued",
+      "awaiting_approval",
     );
   });
 
@@ -1184,7 +1323,7 @@ test("Controllerneustart pausiert den tatsächlich aktiven Kartenauftrag auch be
   );
 });
 
-test("Neue Grunddesignrunden warten auf den laufenden Block, nicht auf die gesamte Produktionswarteschlange", (t) => {
+test("Neue Grunddesignrunden und freigegebene Karten nutzen freie Worker neben einem laufenden Auftrag", (t) => {
   const { store } = fixture(t);
   newSet(store, [
     "Erste Karte",
@@ -1194,52 +1333,57 @@ test("Neue Grunddesignrunden warten auf den laufenden Block, nicht auf die gesam
   ]);
   drain(store);
   const original = store.basicDesign()!;
-  const active = approveCard(store, 0);
-  const author = claim(store);
-  const queuedProduction = approveCard(store, 1);
-  const revisedCard = store.snapshot().basicDesignCards[2]!;
+  const unchanged = store.snapshot().basicDesignCards[3]!;
+  const active = approveCard(store, 0),
+    author = claim(store);
+  const following = approveCard(store, 1);
+  const revised = store.snapshot().basicDesignCards[2]!;
   command(store, "start_basic_design", {
     setId: original.set.id,
-    selection: { kind: "cards", targetIds: [revisedCard.targetId] },
+    selection: { kind: "cards", targetIds: [revised.targetId] },
     directives: "Diese Karte im Grunddesign unmittelbar überarbeiten.",
   });
   const designOrder = store.basicDesign()!;
-  assert.equal(designOrder.status, "design_queued");
-  assert.equal(store.snapshot().run!.id, active.runId);
-  finish(store, author);
-  for (let count = 0; count < 10; count++) {
+  store.advanceProject();
+  store.advanceProject();
+  const other = [claim(store), claim(store)];
+  assert.deepEqual(
+    new Set(other.map((work) => work.input.basicDesign!.sessionId)),
+    new Set([following.id, designOrder.id]),
+  );
+  assert.equal(
+    store.snapshot().tasks.filter((task) => task.status === "running").length,
+    3,
+  );
+  assert.equal(store.claim({}), null);
+  assert.equal(
+    store.snapshot().tasks.find((task) => task.id === author.task.id)!
+      .attemptToken,
+    author.task.attemptToken,
+  );
+  for (const work of [author, ...other]) finish(store, work);
+  for (let count = 0; count < 50; count++) {
     store.advanceProject();
+    const orders = store.snapshot().basicDesignOrders;
     if (
-      store
-        .snapshot()
-        .basicDesignOrders.find((order) => order.id === active.id)!.status ===
-      "elaborated"
+      orders.find((order) => order.id === active.id)!.status === "elaborated" &&
+      orders.find((order) => order.id === following.id)!.status ===
+        "elaborated" &&
+      orders.find((order) => order.id === designOrder.id)!.status ===
+        "awaiting_approval"
     )
       break;
-    const task = claim(store);
-    assert.equal(task.input.basicDesign!.sessionId, active.id);
-    finish(store, task);
+    const work = store.claim({ fixture: "parallel-cards-design" });
+    if (work) finish(store, work);
   }
-  store.advanceProject();
-  assert.equal(
-    store.basicDesignForRun(store.snapshot().run!.id)!.id,
-    designOrder.id,
-  );
   assert.equal(
     store
       .snapshot()
-      .basicDesignOrders.find((order) => order.id === queuedProduction.id)!
-      .status,
-    "queued",
-  );
-  drain(store);
-  assert.equal(store.basicDesign()!.status, "awaiting_approval");
-  store.advanceProject();
-  assert.equal(
-    store.basicDesignForRun(store.snapshot().run!.id)!.id,
-    queuedProduction.id,
+      .basicDesignOrders.find((order) => order.id === designOrder.id)!.status,
+    "awaiting_approval",
   );
   assert.equal(store.snapshot().basicDesignCards[2]!.approval, null);
+  assert.deepEqual(store.snapshot().basicDesignCards[3], unchanged);
 });
 
 test("Rückgabe einer vorgemerkten Karte ins Grunddesign entzieht nur ihre Freigabe und entfernt sie aus der Warteschlange", (t) => {
@@ -2454,6 +2598,74 @@ test("Ausarbeitung bindet Hash und genaue Kartenmenge, und eine mechanische Fach
     1,
     "Die tatsächlich vorgelegte alte Fassung bleibt historisch erhalten.",
   );
+});
+
+test("Der Controller hält drei unabhängige Kartenworker bei versetzten Ergebnissen aktiv", async (t) => {
+  const { store } = fixture(t);
+  newSet(store, ["Erste Karte", "Zweite Karte", "Dritte Karte"]);
+  drain(store);
+  const orders = [
+    approveCard(store, 0),
+    approveCard(store, 1),
+    approveCard(store, 2),
+  ];
+  const pending: {
+    input: AgentInput;
+    resolve: (value: WorkerOutput) => void;
+    signal: AbortSignal;
+  }[] = [];
+  const controller = new StudioController(
+    store,
+    {
+      execute(input, _session, callbacks, signal) {
+        callbacks.session(randomUUID());
+        return new Promise<WorkerOutput>((resolve) =>
+          pending.push({ input, resolve, signal }),
+        );
+      },
+    },
+    repository,
+  );
+  try {
+    for (let count = 0; count < 4 && pending.length < 3; count++) {
+      controller.tick();
+      await new Promise<void>((resolve) => setImmediate(resolve));
+    }
+    assert.equal(controller.active.size, 3);
+    assert.deepEqual(
+      new Set(pending.map((work) => work.input.basicDesign!.sessionId)),
+      new Set(orders.map((order) => order.id)),
+    );
+    assert.equal(
+      store.snapshot().tasks.filter((task) => task.status === "running").length,
+      3,
+    );
+    controller.tick();
+    assert.ok(pending.every((work) => !work.signal.aborted));
+    const finished = pending[1]!;
+    finished.resolve(output(finished.input));
+    await new Promise<void>((resolve) => setImmediate(resolve));
+    assert.equal(controller.active.size, 2);
+    controller.tick();
+    assert.equal(controller.active.size, 3);
+    assert.ok(pending.every((work) => !work.signal.aborted));
+    assert.equal(controller.fatal, null);
+    for (const work of pending) work.resolve(output(work.input));
+    await new Promise<void>((resolve) => setImmediate(resolve));
+    assert.equal(controller.active.size, 0);
+    for (const order of orders) {
+      const tasks = store
+        .snapshot()
+        .tasks.filter((task) => task.basicDesign?.sessionId === order.id);
+      assert.ok(tasks.some((task) => task.status === "accepted"));
+      assert.ok(
+        tasks.every((task) => !["failed", "stale"].includes(task.status)),
+      );
+    }
+  } finally {
+    for (const work of pending) work.resolve(output(work.input));
+    await controller.stop();
+  }
 });
 
 test("Der bestehende Controller führt den Basiszyklus tatsächlich mit vier Sitzungen ohne alte Abnahmekette aus", async (t) => {
