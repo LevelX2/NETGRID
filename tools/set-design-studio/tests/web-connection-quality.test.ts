@@ -417,9 +417,12 @@ test(
       assert.equal(geometry.inside, true, JSON.stringify(geometry));
     }
     assert.equal(
-      await f.page.locator("html").evaluate(
-        (root) => root.scrollWidth <= root.ownerDocument.defaultView!.innerWidth,
-      ),
+      await f.page
+        .locator("html")
+        .evaluate(
+          (root) =>
+            root.scrollWidth <= root.ownerDocument.defaultView!.innerWidth,
+        ),
       true,
     );
     for (const item of state.tasks)
@@ -513,6 +516,9 @@ test(
       resumeRequested: true,
     };
     const complete = order("Abgeschlossener Auftrag", "implemented", [3]);
+    active.set = { ...active.set, id: "second-visible-set", title: "Folgeset" };
+    cards[4]!.setId = active.set.id;
+    cards[4]!.setTitle = active.set.title;
     const pictures = cardPreviewFixture(t);
     cards[3]!.production = {
       faces: ["de", "en"].map((locale) => ({
@@ -626,6 +632,30 @@ test(
       }),
     ).toBeVisible();
     await f.page.locator('#navigation a[data-view="production"]').click();
+    assert.deepEqual(
+      await f.page
+        .locator("#navigation > a")
+        .evaluateAll((links) =>
+          links.map((link) => link.getAttribute("data-view")),
+        ),
+      ["overview", "design", "production", "cards"],
+    );
+    const activeCard = f.page.locator(
+      `.basic-sketch[data-target-id="${cards[4]!.targetId}"]`,
+    );
+    await expect(activeCard).toHaveClass(/is-active/);
+    await expect(
+      f.page
+        .locator('.basic-set-group[data-set-id="second-visible-set"]')
+        .getByRole("heading", { name: "Folgeset", exact: true }),
+    ).toBeVisible();
+    await expect(
+      activeCard.getByText("Wird gerade bearbeitet", { exact: true }),
+    ).toBeVisible();
+    await expect(activeCard).toHaveCSS("box-shadow", /inset/);
+    await expect(
+      f.page.locator(`.basic-sketch[data-target-id="${cards[2]!.targetId}"]`),
+    ).not.toHaveClass(/is-active/);
     const archive = f.page
       .locator(".basic-archive")
       .filter({
@@ -676,6 +706,12 @@ test(
         .getAttribute("class"),
       "basic-produced-card",
     );
+    state.tasks[0]!.status = "accepted";
+    await f.page.reload();
+    await expect(activeCard).not.toHaveClass(/is-active/);
+    await expect(
+      activeCard.getByText("Wird gerade bearbeitet", { exact: true }),
+    ).toHaveCount(0);
     assert.deepEqual(f.pageErrors, []);
   },
 );
@@ -958,6 +994,9 @@ test(
     await f.page.goto(f.url + "/#setline");
     await f.page.locator(".card-tile").click();
     const section = f.page.locator("dialog .card-previews");
+    await expect(
+      f.page.locator("dialog .dialog-body > :first-child"),
+    ).toHaveClass(/card-previews/);
     await expect(
       section.getByRole("heading", {
         name: "Vollständige Kartenproben · DE / EN",
@@ -1417,6 +1456,13 @@ test(
     ).toHaveCount(0);
     const tiles = f.page.locator(".card-tile");
     await expect(tiles).toHaveCount(5);
+    await expect(
+      f.page.locator(".card-pool-set").getByRole("heading", {
+        name: "Kartenübersicht",
+        exact: true,
+      }),
+    ).toBeVisible();
+    await expect(f.page.locator("#card-set")).toHaveCount(0);
     await expect(tiles.locator(".card-id")).toHaveText([
       "mw-c32",
       "mw-c33",
