@@ -314,13 +314,12 @@ export function CardView({
     tooltipLanguage,
   );
   const preferredImageUrl = preferredImageSource.src;
-  const preferredImageFallbackUrl = preferredImageSource.fallbackSrc;
   useEffect(() => {
     setCardImageUnavailable(false);
-  }, [preferredImageUrl, preferredImageFallbackUrl]);
+  }, [preferredImageUrl]);
   useEffect(() => {
     setTooltipImageUnavailable(false);
-  }, [tooltipImageSource.src, tooltipImageSource.fallbackSrc]);
+  }, [tooltipImageSource.src]);
 
   const candidateCardImageUrl =
     card.known && displayMode === "placeholder" && !forceCardBack
@@ -816,7 +815,6 @@ export function CardView({
           <CardImage
             className="cardTooltipImage"
             src={tooltipImageUrl}
-            fallbackSrc={tooltipImageSource.fallbackSrc}
             variant="preview"
             priority
             decorative
@@ -1013,7 +1011,6 @@ export function CardView({
           <CardImage
             className="cardImage"
             src={visualImageUrl}
-            fallbackSrc={preferredImageFallbackUrl}
             variant="thumb"
             decorative
             onUnavailable={() => setCardImageUnavailable(true)}

@@ -4,6 +4,7 @@ import { ManagedCardImageRuntimeError } from "@netgrid/card-images/runtime";
 import { NextResponse } from "next/server";
 import {
   lookupCardImage,
+  InvalidCardImageSourcePreferenceError,
   type CardImageLookupResult,
 } from "../card-image-lookup";
 
@@ -19,6 +20,8 @@ export async function GET(
   try {
     image = await lookupCardImage(cardId, request.url);
   } catch (error) {
+    if (error instanceof InvalidCardImageSourcePreferenceError)
+      return safeImageError("card_image_source_invalid", error.message, 400);
     if (error instanceof ManagedCardImageRuntimeError) {
       if (error.code === "invalid_variant")
         return safeImageError("card_image_variant_invalid", error.message, 400);
