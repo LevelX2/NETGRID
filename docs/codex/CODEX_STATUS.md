@@ -279,14 +279,14 @@ Originalset, Classic und Proteus sind technisch spielbar. Kartenspezifische Auto
 
 Eigene deutsche Kartenbilder umfassen 33 Originalset-Agenden, 26
 Originalset-Upgrades und alle 106 ICE: Originalset 60, Proteus 35 und Classic
-11. Zusätzlich liegen die ersten zehn Originalset-Nodes (Nr. 308–317,
-ACME Savings and Loan bis Data Masons) im gemeinsamen grünen Platinenrahmen
-vor. Alle 175 Karten binden vollständige deutsche CardSpec-Texte und eigene
+11. Alle 56 Nodes liegen im gemeinsamen grünen Platinenrahmen vor:
+Originalset 41, Proteus 11 und Classic 4. Alle 221 Karten binden
+vollständige deutsche CardSpec-Texte und eigene
 Illustrationen. Die ICE verwenden die gemeinsamen Sentry-, Wall- und
 Code-Gate-Profile; variable gedruckte Stärke bleibt als X erhalten.
 Den aktuellen Umfang führt die [ICE-Bildübersicht](../ui-designsets/originalset-ice/README.md).
 Die [Node-Bildübersicht](../ui-designsets/originalset-nodes/README.md) führt
-das erste Zehnerpaket und dessen lokale Prüfungsgalerie.
+den vollständigen Bestand und dessen lokale Prüfungsgalerie.
 
 Bezahlbare Assets und Upgrades können in der Corp-Hauptphase auch nach der
 letzten Aktion gerezzt werden, bis die Corp den Zug tatsächlich beendet.

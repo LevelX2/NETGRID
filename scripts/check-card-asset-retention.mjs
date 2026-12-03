@@ -36,30 +36,30 @@ if (
   agendas.length !== 33 ||
   upgrades.length > 26 ||
   ice.length > 106 ||
-  nodes.length > 41 ||
+  nodes.length > 56 ||
   manifest.cards?.length !== 33 + upgrades.length + ice.length + nodes.length
 )
   findings.push(
-    "Erwartet werden alle 33 Originalset-Agenden sowie höchstens 26 Originalset-Upgrades, 41 Originalset-Nodes und 106 ICE aus Originalset, Proteus und Classic",
+    "Erwartet werden alle 33 Originalset-Agenden sowie höchstens 26 Originalset-Upgrades, 56 Nodes und 106 ICE aus Originalset, Proteus und Classic",
   );
 if (
   manifest.scope?.actualCount !== manifest.cards?.length ||
-  manifest.scope?.expectedCount !== 206 ||
+  manifest.scope?.expectedCount !== 221 ||
   manifest.scope?.counts?.agenda?.actual !== agendas.length ||
   manifest.scope?.counts?.upgrade?.actual !== upgrades.length ||
   manifest.scope?.counts?.ice?.actual !== ice.length ||
   manifest.scope?.counts?.ice?.expected !== 106 ||
-  manifest.scope?.counts?.asset?.expected !== 41 ||
+  manifest.scope?.counts?.asset?.expected !== 56 ||
   manifest.scope?.counts?.asset?.actual !== nodes.length
 )
   findings.push("Manifestumfang stimmt nicht mit den Bildbindungen überein");
 const expectedStatus =
-  upgrades.length === 26 && ice.length === 106 && nodes.length === 41
+  upgrades.length === 26 && ice.length === 106 && nodes.length === 56
     ? "complete_localized_cards_display_only"
     : "partial_localized_cards_display_only";
 if (manifest.status !== expectedStatus)
   findings.push("Manifeststatus passt nicht zum lokalisierten Bildbestand");
-const expectedSets = { "originalset-v1": 160, proteus: 35, classic: 11 };
+const expectedSets = { "originalset-v1": 160, proteus: 46, classic: 15 };
 if (
   JSON.stringify(manifest.sourceSetIds) !==
   JSON.stringify(Object.keys(expectedSets))
@@ -80,7 +80,7 @@ for (const [setId, expected] of Object.entries(expectedSets)) {
 for (const card of manifest.cards ?? []) {
   if (
     !["originalset-v1", "proteus", "classic"].includes(card.sourceSetId) ||
-    (card.type !== "ice" && card.sourceSetId !== "originalset-v1")
+    (!["ice", "asset"].includes(card.type) && card.sourceSetId !== "originalset-v1")
   )
     findings.push(`${card.cardId}: unzulässige Setbindung`);
   const expectedFrame = {

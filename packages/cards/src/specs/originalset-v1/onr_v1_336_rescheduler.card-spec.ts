@@ -12,6 +12,13 @@ export const cardSpec = {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
       "A: Note the number of cards stored in HQ. Shuffle those cards into R&D, and then draw that many cards.",
+    localizations: {
+      de: {
+        title: "Terminplaner",
+        rulesText:
+          "A: Merke dir die Anzahl der in HQ gelagerten Karten. Mische diese Karten in R&D und ziehe anschließend ebenso viele Karten.",
+      },
+    },
   },
   rules: {
     schemaVersion: "card-rules-v1",

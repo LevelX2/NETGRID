@@ -12,6 +12,13 @@ export const cardSpec = {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
       "When Runner accesses Doppelganger Antibody, you may pay [2] to give Runner a Doppelganger counter, even if Doppelganger is not installed. Ignore this effect if Runner accesses Doppelganger from the Archives. Each Doppelganger counter causes Runner to lose [1] at the start of each of his or her turns. Runner may take an action to pay [4] to remove a Doppelganger counter. If Doppelganger is accessed from R&D, Runner must show it to you.",
+    localizations: {
+      de: {
+        title: "Doppelgänger-Antikörper",
+        rulesText:
+          "Greift der Runner auf Doppelganger Antibody zu, darfst du [2] zahlen, um ihm einen Doppelganger-Counter zu geben, auch wenn die Karte nicht installiert ist. Aus den Archiven gilt dieser Effekt nicht. Für jeden Doppelganger-Counter verliert der Runner zu Beginn jedes seiner Züge [1]. Mit einer Aktion und [4] darf er einen Doppelganger-Counter entfernen. Bei Zugriff aus R&D muss er dir die Karte zeigen.",
+      },
+    },
   },
   rules: {
     schemaVersion: "card-rules-v1",

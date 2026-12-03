@@ -12,6 +12,13 @@ export const cardSpec = {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
       "Shuffle Bel-Digmo Antibody into R&D when it is rezzed. When Runner accesses Bel-Digmo Antibody from R&D, do 1 Net damage, and Runner must show it to you.",
+    localizations: {
+      de: {
+        title: "Bel-Digmo-Antikörper",
+        rulesText:
+          "Mische Bel-Digmo Antibody beim Rezzen in R&D. Greift der Runner aus R&D auf Bel-Digmo Antibody zu, verursache 1 Netzwerkschaden; der Runner muss dir die Karte zeigen.",
+      },
+    },
   },
   rules: {
     schemaVersion: "card-rules-v1",

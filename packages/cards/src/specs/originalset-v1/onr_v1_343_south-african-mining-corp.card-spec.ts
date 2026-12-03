@@ -19,6 +19,20 @@ export const cardSpec = {
         actionLabel: "6 Credits nehmen",
       },
     ],
+    localizations: {
+      de: {
+        title: "Südafrika-Bergbaukonzern",
+        rulesText: "A, A, A: Erhalte [6].",
+        capabilityText: [
+          {
+            capabilityKey: capabilityKey(
+              "abilities_activated_corp_main_gain_credits",
+            ),
+            actionLabel: "6 Credits nehmen",
+          },
+        ],
+      },
+    },
   },
   rules: {
     schemaVersion: "card-rules-v1",

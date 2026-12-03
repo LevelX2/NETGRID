@@ -34,8 +34,8 @@ if (
 const supportedTypes = ["agenda", "upgrade", "ice", "asset"];
 const sourceSetTypes = {
   "originalset-v1": supportedTypes,
-  proteus: ["ice"],
-  classic: ["ice"],
+  proteus: ["ice", "asset"],
+  classic: ["ice", "asset"],
 };
 const sourceSetIds = Object.keys(sourceSetTypes);
 function collectorOrdinal(card) {
@@ -123,6 +123,11 @@ const subtypeLabels = {
   advertisement: "Werbung",
   ai: "KI",
   "gray ops": "Graue Operation",
+  "black ops": "Schwarze Operation",
+  black_ops: "Schwarze Operation",
+  node: "Node",
+  virus: "Virus",
+  unique: "Einzigartig",
 };
 function printedIceStrength(source) {
   if (
@@ -176,7 +181,11 @@ const cards = sources
               .filter((subtype) => subtype !== kinds[0] && subtype !== "ice")
               .map((subtype) => subtypeLabels[subtype]),
           ]
-        : labels;
+        : source.type === "asset"
+          ? source.subtypes
+              .filter((subtype) => subtype !== "node")
+              .map((subtype) => subtypeLabels[subtype])
+          : labels;
     return {
       cardId: source.catalogCardId,
       printingId: source.printingId,

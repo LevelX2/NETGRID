@@ -12,6 +12,13 @@ export const cardSpec = {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
       "Put [12] from the bank on Holovid Campaign when you rez it. Take [1] from Holovid Campaign at the start of each of your turns. When all the bits have been removed, trash Holovid Campaign.",
+    localizations: {
+      de: {
+        title: "Holovid-Kampagne",
+        rulesText:
+          "Lege [12] von der Bank auf Holovid Campaign, wenn du Holovid Campaign rezzt. Nimm zu Beginn jedes deiner Züge [1] von Holovid Campaign. Trashe Holovid Campaign, wenn alle Credits entfernt wurden.",
+      },
+    },
   },
   rules: {
     schemaVersion: "card-rules-v1",

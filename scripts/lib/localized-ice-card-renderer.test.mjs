@@ -65,10 +65,11 @@ test("all 106 ICE bind canonical German rules, original values and generated art
   assert.deepEqual(skin.scope.sets, {
     "originalset-v1": {
       expected: 160,
-      actual: skin.cards.filter((card) => card.sourceSetId === "originalset-v1").length,
+      actual: skin.cards.filter((card) => card.sourceSetId === "originalset-v1")
+        .length,
     },
-    proteus: { expected: 35, actual: 35 },
-    classic: { expected: 11, actual: 11 },
+    proteus: { expected: 46, actual: 46 },
+    classic: { expected: 15, actual: 15 },
   });
   const tooltips = Object.fromEntries(
     await Promise.all(

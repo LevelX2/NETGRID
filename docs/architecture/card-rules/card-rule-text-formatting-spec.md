@@ -325,6 +325,9 @@ Zeilenanfang wird als eine Aktion gesetzt, etwa `A:` oder `A, [3]:`.
 Der Rohtext bleibt erhalten; ein Buchstabe A im Fließtext ist kein
 Aktionssymbol. Nodes führen im CardSpec den Kartentyp `asset` und verwenden
 denselben grünen Platinenrahmen wie die normalen Node-Kartenbilder.
+Mehrere `A` in derselben Kostenliste bleiben mehrere Aktionssymbole;
+`A, A, A:` druckt drei. Das ursprüngliche `T` in einer solchen Kostenzeile
+wird als Selbsttrash-Symbol gesetzt. Buchstaben im Fließtext bleiben Text.
 
 Jede Subroutine beginnt links mit ihrem Marker in einer eigenen Symbolspalte.
 Die Marker stehen auf derselben linken Achse; der zugehörige Text ist
