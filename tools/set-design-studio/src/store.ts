@@ -711,6 +711,7 @@ export class StudioStore {
         ),
       );
       if (remaining.length === order.scope.targetIds.length) continue;
+      delete order.resumeRequested;
       const oldDraft = order.latestDraft;
       order.scope = {
         selector: { kind: "cards", targetIds: remaining },
@@ -848,6 +849,7 @@ export class StudioStore {
     directives: string,
     data: BasicDesignState,
   ): void {
+    delete session.resumeRequested;
     this.assertBasicTargetsIdle(
       state,
       data,
@@ -980,6 +982,7 @@ export class StudioStore {
     session.returnToBasic = null;
     session.needsIteration = false;
     session.needsElaboration = false;
+    delete session.resumeRequested;
     delete session.production;
     this.basicRun(state, session, "designing");
     const designers = basicDesignRoles.map((role) =>
@@ -1140,6 +1143,54 @@ export class StudioStore {
       `${session.title}: automatische Produktion der gebundenen Kartenrevision ${production.artifact.hash} gestartet.`,
     );
   }
+  assertBasicResumable(state: State, session: BasicDesignSession): void {
+    const tasks = state.tasks.filter((task) => task.runId === session.runId);
+    ensure(
+      !session.needsIteration &&
+        !session.needsElaboration &&
+        ["paused", "attention"].includes(session.status) &&
+        tasks.length > 0 &&
+        tasks.every((task) => ["queued", "accepted"].includes(task.status)),
+      "BASIC_DESIGN_BUSY",
+      "Offene Fehler zuerst ausdrücklich wiederholen; nur pausierte Arbeit fortsetzen.",
+      409,
+    );
+  }
+  resumeBasicOrder(
+    state: State,
+    data: BasicDesignState,
+    session: BasicDesignSession,
+  ): void {
+    this.assertBasicResumable(state, session);
+    this.selectBasicOrder(state, data, session);
+    const tasks = state.tasks.filter((task) => task.runId === session.runId);
+    session.status = tasks.some(
+      (task) => task.basicDesign?.kind === "production",
+    )
+      ? "producing"
+      : tasks.some((task) =>
+            ["elaboration", "specialist"].includes(
+              task.basicDesign?.kind ?? "",
+            ),
+          )
+        ? "elaborating"
+        : "designing";
+    for (const task of tasks.filter((task) => task.status === "queued")) {
+      const role = state.roles.find((role) => role.id === task.roleId)!;
+      task.sourceRevision = state.sourceRevision;
+      task.roleRevision = role.revision;
+    }
+    state.run!.status = "running";
+    state.chargedAt = this.now();
+    session.reason = null;
+    state.run!.reason = null;
+    delete session.resumeRequested;
+    this.event(
+      "basic_design.resumed",
+      null,
+      `${session.title}: Arbeit fortgesetzt.`,
+    );
+  }
   basicControl(
     state: State,
     command: string,
@@ -1160,6 +1211,60 @@ export class StudioStore {
             ? this.basicDesignForRun(state.run?.id)?.id
             : data.currentId),
     );
+    if (
+      current?.resumeRequested &&
+      current.runId !== state.run?.id &&
+      ["pause", "cancel"].includes(command)
+    ) {
+      const run = state.previousRuns?.find((run) => run.id === current.runId);
+      ensure(
+        run,
+        "BASIC_DESIGN_RUN_MISSING",
+        "Der vorgemerkte Arbeitsblock fehlt.",
+        409,
+      );
+      delete current.resumeRequested;
+      current.status = "paused";
+      current.reason =
+        p.reason === undefined
+          ? "Wiederaufnahme zurückgenommen; Auftrag bleibt angehalten."
+          : textValue(p.reason, "Pausengrund", 6000);
+      run.status = command === "cancel" ? "cancelled" : "paused";
+      run.reason = current.reason;
+      if (command === "cancel")
+        for (const task of state.tasks.filter(
+          (task) => task.runId === current.runId && task.status === "queued",
+        ))
+          task.status = "cancelled";
+      syncDesignCardStatus(data, current);
+      this.writeMeta("basic-design", data);
+      this.event(
+        "basic_design.resume_cancelled",
+        null,
+        `${current.title}: ${current.reason}`,
+      );
+      return;
+    }
+    if (
+      command === "start" &&
+      current &&
+      current.runId !== state.run?.id &&
+      (state.run?.status === "running" ||
+        state.tasks.some((task) => task.status === "running"))
+    ) {
+      this.assertBasicResumable(state, current);
+      current.resumeRequested = true;
+      current.reason =
+        "Wiederaufnahme vorgemerkt; läuft nach dem aktuellen Arbeitsblock weiter.";
+      syncDesignCardStatus(data, current);
+      this.writeMeta("basic-design", data);
+      this.event(
+        "basic_design.resume_queued",
+        null,
+        `${current.title}: ${current.reason}`,
+      );
+      return;
+    }
     const independentCommand = [
       "start_basic_design",
       "select_basic_design",
@@ -1671,53 +1776,9 @@ export class StudioStore {
           this.basicRun(state, current, "elaborating");
           this.enqueueBasicElaboration(state, current);
         } else if (command === "start") {
-          ensure(
-            !current.needsIteration &&
-              ["paused", "attention"].includes(current.status) &&
-              (state.tasks.some(
-                (task) =>
-                  task.runId === current.runId && task.status === "queued",
-              ) ||
-                (state.tasks.some((task) => task.runId === current.runId) &&
-                  state.tasks
-                    .filter((task) => task.runId === current.runId)
-                    .every((task) => task.status === "accepted"))) &&
-              !state.tasks.some(
-                (task) =>
-                  task.runId === current.runId &&
-                  ["failed", "stale"].includes(task.status),
-              ),
-            "BASIC_DESIGN_BUSY",
-            "Offene Fehler zuerst ausdrücklich wiederholen; nur pausierte Arbeit fortsetzen.",
-            409,
-          );
-          current.status = state.tasks.some(
-            (task) =>
-              task.runId === current.runId &&
-              task.basicDesign?.kind === "production",
-          )
-            ? "producing"
-            : state.tasks.some(
-                  (task) =>
-                    task.runId === current.runId &&
-                    ["elaboration", "specialist"].includes(
-                      task.basicDesign?.kind ?? "",
-                    ),
-                )
-              ? "elaborating"
-              : "designing";
-          for (const task of state.tasks.filter(
-            (task) => task.runId === current.runId && task.status === "queued",
-          )) {
-            const role = state.roles.find((role) => role.id === task.roleId)!;
-            task.sourceRevision = state.sourceRevision;
-            task.roleRevision = role.revision;
-          }
-          state.run!.status = "running";
-          state.chargedAt = this.now();
-          current.reason = null;
-          state.run!.reason = null;
+          this.resumeBasicOrder(state, data, current);
         } else {
+          delete current.resumeRequested;
           this.chargeTime(state);
           state.run!.status = command === "cancel" ? "cancelled" : "paused";
           current.status = "paused";
@@ -2372,6 +2433,7 @@ export class StudioStore {
     return this.transaction((state) => {
       const data = this.basicDesignState();
       const queued =
+        data.sessions.find((order) => order.resumeRequested) ??
         data.sessions.find(
           (order) => order.status === "design_queued" && order.needsIteration,
         ) ??
@@ -2383,6 +2445,12 @@ export class StudioStore {
         state.run?.status === "review_ready" &&
         !state.tasks.some((task) => task.status === "running")
       ) {
+        if (queued.resumeRequested) {
+          this.resumeBasicOrder(state, data, queued);
+          syncDesignCardStatus(data, queued);
+          this.writeMeta("basic-design", data);
+          return true;
+        }
         if (queued.status === "design_queued") {
           data.currentId = queued.id;
           this.basicIteration(state, queued, queued.directives, data);
@@ -6135,8 +6203,10 @@ export class StudioStore {
       (basic && basic.runId === run?.id) ||
       (run?.status === "review_ready" &&
         this.workflow()?.status !== "active" &&
-        this.basicDesignState().sessions.some((order) =>
-          ["queued", "design_queued"].includes(order.status),
+        this.basicDesignState().sessions.some(
+          (order) =>
+            order.resumeRequested ||
+            ["queued", "design_queued"].includes(order.status),
         ))
     )
       return this.advanceBasicDesign();
@@ -6932,7 +7002,25 @@ export class StudioStore {
           this.enqueue(state, p);
           if (run.status === "review_ready") run.status = "ready";
         } else if (input.command === "retry") {
-          const task = this.findTask(state, p.taskId);
+          const task =
+            p.sessionId === undefined
+              ? this.findTask(state, p.taskId)
+              : state.tasks.find(
+                  (task) =>
+                    task.id === p.taskId &&
+                    task.basicDesign?.sessionId === p.sessionId &&
+                    this.basicDesignState().sessions.some(
+                      (session) =>
+                        session.id === p.sessionId &&
+                        session.runId === task.runId &&
+                        session.status !== "superseded",
+                    ),
+                );
+          ensure(
+            task,
+            "UNKNOWN_TASK",
+            "Unbekannter Auftrag für diese Designaufgabe.",
+          );
           ensure(
             !task.supersededSetReview,
             "PROJECT_REVIEW_SUPERSEDED",

@@ -16,6 +16,7 @@ window.NetgridBasicDesign = {
       navigate,
       canWrite,
       command,
+      request,
     } = helpers;
     const typeNames = {
       agenda: "Agenda",
@@ -932,25 +933,32 @@ window.NetgridBasicDesign = {
               : null,
             ["paused", "attention"].includes(currentOrder.status)
               ? button(
-                  "Umsetzung fortsetzen",
+                  currentOrder.resumeRequested
+                    ? "Wiederaufnahme vorgemerkt"
+                    : "Umsetzung fortsetzen",
                   async () => {
                     try {
-                      await command("select_basic_design", {
-                        sessionId: currentOrder.id,
-                      });
-                      for (const task of getSnapshot().tasks.filter(
+                      const detail = await request(
+                        `/api/runs/${encodeURIComponent(currentOrder.runId)}`,
+                      );
+                      for (const task of detail.tasks.filter(
                         (task) =>
                           task.basicDesign?.sessionId === currentOrder.id &&
                           ["failed", "stale"].includes(task.status),
                       ))
-                        await command("retry", { taskId: task.id });
+                        await command("retry", {
+                          taskId: task.id,
+                          sessionId: currentOrder.id,
+                        });
                       await command("start", { sessionId: currentOrder.id });
                     } catch (error) {
                       helpers.showError(error.message);
                     }
                   },
                   "button button-primary",
-                  !canWrite() || busy(),
+                  !canWrite() ||
+                    busy(currentOrder) ||
+                    currentOrder.resumeRequested,
                 )
               : null,
             record.production?.cleanupProblem

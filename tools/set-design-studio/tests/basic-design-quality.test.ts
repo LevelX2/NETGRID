@@ -381,6 +381,150 @@ function approveCard(store: StudioStore, index: number, note = "") {
     )!;
 }
 
+test("Ältere unterbrochene Kartenproduktionen werden exakt gebunden wiederholt und hinter laufender Arbeit dauerhaft zur Wiederaufnahme eingereiht", (t) => {
+  const f = fixture(t, false, true);
+  let store = f.store;
+  const project = existingProject(store, 3, 3);
+  command(store, "start_basic_design", {
+    setId: project.projectId,
+    selection: { kind: "all" },
+  });
+  drain(store);
+  const interrupted: { orderId: string; code: Claim; approval: unknown }[] = [];
+  for (const index of [0, 1]) {
+    const order = approveCard(store, index);
+    for (let count = 0; count < 5; count++) finish(store, claim(store));
+    store.advanceProject();
+    const code = claim(store);
+    interrupted.push({ orderId: order.id, code, approval: order.approval });
+    store.close();
+    store = f.open();
+    assert.equal(store.basicDesign()!.status, "paused");
+    assert.equal(
+      store.snapshot().tasks.find((task) => task.id === code.task.id)!.status,
+      "stale",
+    );
+  }
+  const activeOrder = approveCard(store, 2);
+  for (let count = 0; count < 5; count++) finish(store, claim(store));
+  store.advanceProject();
+  const activeCode = claim(store);
+  const activeRunId = store.snapshot().run!.id;
+  for (const item of interrupted) {
+    assert.throws(() => command(store, "start", { sessionId: item.orderId }), {
+      code: "BASIC_DESIGN_BUSY",
+    });
+    assert.throws(
+      () =>
+        command(store, "retry", {
+          taskId: item.code.task.id,
+          sessionId: activeOrder.id,
+        }),
+      { code: "UNKNOWN_TASK" },
+    );
+    command(store, "select_basic_design", { sessionId: item.orderId });
+    command(store, "retry", {
+      taskId: item.code.task.id,
+      sessionId: item.orderId,
+    });
+    command(store, "start", { sessionId: item.orderId });
+    const snapshot = store.snapshot();
+    const order = snapshot.basicDesignOrders.find(
+      (order) => order.id === item.orderId,
+    )!;
+    assert.equal(order.resumeRequested, true);
+    assert.deepEqual(order.approval, item.approval);
+    assert.equal(snapshot.run!.id, activeRunId);
+    assert.equal(
+      snapshot.tasks.find((task) => task.id === activeCode.task.id)!
+        .attemptToken,
+      activeCode.task.attemptToken,
+    );
+  }
+  // An explicit pause still holds the queue; resumption requests survive reload.
+  command(store, "pause", { sessionId: activeOrder.id });
+  finish(store, activeCode);
+  store.advanceProject();
+  assert.equal(store.snapshot().run!.id, activeRunId);
+  assert.equal(store.claim({ fixture: "paused-queue" }), null);
+  store.close();
+  store = f.open();
+  for (const item of interrupted)
+    assert.equal(
+      store
+        .snapshot()
+        .basicDesignOrders.find((order) => order.id === item.orderId)!
+        .resumeRequested,
+      true,
+    );
+  command(store, "start", { sessionId: activeOrder.id });
+  finish(store, claim(store)); // active illustration
+  finish(store, claim(store)); // active layout
+  store.advanceProject();
+  assert.equal(store.basicDesign()!.status, "implemented");
+  for (const item of interrupted) {
+    store.advanceProject();
+    const order = store.basicDesign()!;
+    assert.equal(order.id, item.orderId);
+    assert.equal(order.runId, item.code.task.runId);
+    assert.equal(order.status, "producing");
+    assert.equal(order.resumeRequested, undefined);
+    assert.deepEqual(order.approval, item.approval);
+    const code = claim(store);
+    assert.equal(code.task.id, item.code.task.id);
+    assert.equal(code.task.attempt, 2);
+    assert.equal(code.input.basicDesign!.production!.stage, "implementation");
+    assert.equal(
+      code.input.basicDesign!.production!.artifact.hash,
+      item.code.input.basicDesign!.production!.artifact.hash,
+    );
+    finish(store, code);
+    finish(store, claim(store));
+    finish(store, claim(store));
+    store.advanceProject();
+    assert.equal(store.basicDesign()!.status, "implemented");
+  }
+  assert.equal(store.snapshot().tasks.length, 8);
+});
+
+for (const control of ["pause", "cancel"] as const)
+  test(`Vorgemerkte Wiederaufnahme lässt sich ohne Eingriff in andere aktive Arbeit zurücknehmen: ${control}`, (t) => {
+    const { store } = fixture(t);
+    newSet(store);
+    drain(store);
+    const older = approveCard(store, 0);
+    const failed = claim(store);
+    store.fail(
+      failed.task.id,
+      failed.task.attemptToken!,
+      new Error("Unterbrochene Fixturearbeit"),
+    );
+    store.advanceProject();
+    approveCard(store, 1);
+    const active = claim(store);
+    const activeRun = store.snapshot().run;
+    command(store, "retry", { taskId: failed.task.id, sessionId: older.id });
+    command(store, "start", { sessionId: older.id });
+    command(store, control, { sessionId: older.id });
+    const order = store
+      .snapshot()
+      .basicDesignOrders.find((order) => order.id === older.id)!;
+    assert.equal(order.resumeRequested, undefined);
+    assert.equal(order.status, "paused");
+    assert.deepEqual(store.snapshot().run, activeRun);
+    assert.equal(
+      store.snapshot().tasks.find((task) => task.id === active.task.id)!
+        .attemptToken,
+      active.task.attemptToken,
+    );
+    assert.equal(
+      store
+        .runDetail(older.runId)
+        .tasks.find((task) => task.id === failed.task.id)!.status,
+      control === "cancel" ? "cancelled" : "queued",
+    );
+  });
+
 test("Produktions-Zustandsfixture: Kartenfreigabe plant nach den Fachprüfungen automatisch Regelcode, Illustration und Layout und hält Geschwister im Grunddesign", (t) => {
   const { store, open } = fixture(t, false, true);
   const original = existingProject(store, 2, 2);
