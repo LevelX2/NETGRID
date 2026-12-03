@@ -128,6 +128,7 @@
   let connectionAbort = new AbortController();
   let pageSuspended = false;
   let notificationTimer = null;
+  let approvalWrites = Promise.resolve();
   const ambiguousCommands = new Map();
   const basicDesignUI = window.NetgridBasicDesign.create({
     getSnapshot: () => snapshot,
@@ -142,6 +143,9 @@
     formDialog,
     navigate,
     canWrite,
+    canApproveCard: () =>
+      !!(snapshot && csrfToken && connected && snapshot.controller.online),
+    render,
     command,
     request,
     showError: setError,
@@ -634,6 +638,16 @@
   }
 
   async function command(name, payload) {
+    if (name === "approve_basic_design_card") {
+      const submit = () => executeCommand(name, payload);
+      const queued = approvalWrites.then(submit, submit);
+      approvalWrites = queued;
+      return queued;
+    }
+    return executeCommand(name, payload);
+  }
+
+  async function executeCommand(name, payload) {
     if (!canWrite())
       throw new Error(
         "Schreibbefehle sind erst mit einer aktuellen Controller-Verbindung und gültiger Sitzung möglich.",
