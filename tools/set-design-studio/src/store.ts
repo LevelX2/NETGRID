@@ -6993,7 +6993,8 @@ export class StudioStore {
     }
     this.transaction((state) => {
       ensure(
-        input.expectedRevision === state.revision,
+        input.command === "approve_basic_design_card" ||
+          input.expectedRevision === state.revision,
         "REVISION_CONFLICT",
         "Der Studiostand hat sich geändert. Bitte aktualisieren und den Befehl erneut prüfen.",
         409,

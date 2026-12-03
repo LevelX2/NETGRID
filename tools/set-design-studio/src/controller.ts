@@ -27,7 +27,7 @@ export function workerTimeLimitMs(task: {
 }): number {
   if (task.basicDesign?.kind === "production")
     return (
-      (task.basicDesign.productionStage === "implementation" ? 45 : 20) * 60000
+      (task.basicDesign.productionStage === "implementation" ? 90 : 20) * 60000
     );
   if (
     task.basicDesign &&

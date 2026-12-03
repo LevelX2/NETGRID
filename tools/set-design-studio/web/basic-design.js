@@ -15,6 +15,8 @@ window.NetgridBasicDesign = {
       formDialog,
       navigate,
       canWrite,
+      canApproveCard,
+      render,
       command,
       request,
       notice,
@@ -50,6 +52,7 @@ window.NetgridBasicDesign = {
     const openedSketches = new Set();
     const approvalNotes = new Map();
     const pendingApprovals = new Set();
+    const approvalErrors = new Map();
     function rememberDetails(node, key) {
       node.open = openedSketches.has(key);
       node.addEventListener("toggle", () => {
@@ -786,6 +789,7 @@ window.NetgridBasicDesign = {
       ) {
         const key =
           record.setId + ":" + record.targetId + ":" + record.current.hash;
+        const errorKey = record.setId + ":" + record.targetId;
         const note = input(
           "text",
           "Zum Beispiel: Rezkosten 3 statt 2",
@@ -798,11 +802,15 @@ window.NetgridBasicDesign = {
           approvalNotes.set(key, note.value),
         );
         const approve = button(
-          "Zur Umsetzung freigeben",
+          pendingApprovals.has(key)
+            ? "Wird übergeben …"
+            : "Zur Umsetzung freigeben",
           async () => {
             if (pendingApprovals.has(key)) return;
             pendingApprovals.add(key);
+            approvalErrors.delete(errorKey);
             approve.disabled = true;
+            approve.textContent = "Wird übergeben …";
             note.disabled = true;
             try {
               await command("approve_basic_design_card", {
@@ -812,20 +820,21 @@ window.NetgridBasicDesign = {
                 note: note.value.trim(),
               });
               approvalNotes.delete(key);
+              approvalErrors.delete(errorKey);
               notice(
                 `„${record.current.sketch.workingTitle}“ wurde in die Umsetzung übergeben.`,
                 { toast: true, durationMs: 3000 },
               );
             } catch (error) {
-              helpers.showError(error.message);
+              approvalErrors.set(errorKey, error.message);
+              render();
             } finally {
               pendingApprovals.delete(key);
-              approve.disabled = !canWrite();
-              note.disabled = false;
+              render();
             }
           },
           "button button-primary",
-          !canWrite() || pendingApprovals.has(key),
+          !canApproveCard() || pendingApprovals.has(key),
         );
         node.append(
           el(
@@ -836,6 +845,16 @@ window.NetgridBasicDesign = {
               note,
               "Gilt verbindlich für diese Karte. Größere Änderungen besprechen wir im Chat.",
             ),
+            approvalErrors.has(errorKey)
+              ? Object.assign(
+                  el(
+                    "p",
+                    "form-error basic-release-error",
+                    approvalErrors.get(errorKey),
+                  ),
+                  { role: "alert" },
+                )
+              : null,
             approve,
             el(
               "p",
