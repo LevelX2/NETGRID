@@ -4,6 +4,10 @@ Alle 291 Corporation-Karten aus Originalset, Proteus und Classic besitzen eigene
 Illustrationen und vollständige deutsche Vollkarten. Der Bestand umfasst 47 Agenden,
 44 Upgrades, 106 ICE, 56 Nodes und 38 Operations: Originalset 187, Proteus 77, Classic 27.
 
+Die [Design- und Sprachübersicht](../card-design-inventory.md) führt zusätzlich
+Runner-Karten, Wartungsfenster, Deutsch/Englisch/Französisch und die manuell
+geladenen Originalbilder. Sie unterscheidet den erstellten Bestand vom Hauptcheckout.
+
 ## Die 32 ergänzten Agenden und Upgrades
 
 Die Ergänzungen schließen Proteus mit zehn Agenden und 13 Upgrades sowie Classic
