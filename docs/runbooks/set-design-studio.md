@@ -151,11 +151,17 @@ Kartenproben. Die registrierte CardSpec bindet sie über ihre eindeutige
 `studio:<artifactId>:<artifactHash>`-Quelle. Ihre Sammlernummer ist eine
 Druckangabe und ersetzt diese Bindung nicht.
 
-Die Kartenübersicht zeigt kurze Setkennungen im Kartenkopf. Bei Kennungen
-mit mehr als 24 Zeichen steht dort der Kartentyp; die vollständige Kennung
-bleibt als Tooltip und im Kartendialog unter **Kartenkennung** verfügbar.
-Das gilt für Vorschläge und übernommene Entwürfe. Der gemeinsame Kartenkopf
-sitzt unabhängig von der Texthöhe direkt am oberen Rand, auch in Firefox.
+Die Kartenübersicht führt das vorhandene Nummernschema des Sets im Kartenkopf
+fort: Korp und Runner zählen getrennt, etwa `mw-c33`, `mw-c34` und `mw-r34`.
+Zusatzkarten erhalten ihre Anzeige in der vom Controller angehängten
+Gerüstreihenfolge, nach der höchsten vorhandenen Nummer ihrer Seite.
+Stillgelegte Plätze bleiben bei der Nummerierung berücksichtigt. Vorschläge
+und übernommene Entwürfe verwenden dieselbe Anzeige aus dem vollständigen
+Setgerüst; ohne vorhandenes Nummernschema bleiben die verfassten Kennungen.
+Die kurzen Kennungen stehen auch im Kartendialog. Die interne Studio-ID bleibt
+als Tooltip und gegebenenfalls unter **Interne Studio-ID** verfügbar.
+Der gemeinsame Kartenkopf sitzt unabhängig von der Texthöhe direkt am oberen
+Rand, auch in Firefox.
 
 Die Karte zeigt Kartentext, Regel-/Namensprüfung, Bildauftrag und Vorbereitung
 der Regelumsetzung getrennt mit ihrem tatsächlichen Fortschritt. Der Bildauftrag
