@@ -613,7 +613,7 @@ window.NetgridBasicDesign = {
               }
             },
             "button button-primary",
-            !canWrite() || busy(),
+            !canWrite() || busy(order),
           ),
         );
       if (

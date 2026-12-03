@@ -94,6 +94,19 @@ function registeredSources(repository: string) {
   });
 }
 
+export function registeredCardDefinitionIds(repository: string): number[] {
+  const ids = registeredSources(repository).map(
+    (entry) => entry.cardDefinitionId,
+  );
+  valid(
+    ids.length > 0 &&
+      ids.every((id) => Number.isSafeInteger(id) && id > 0) &&
+      new Set(ids).size === ids.length,
+    "Der CardSpec-Importindex benötigt eindeutige positive Definition-IDs.",
+  );
+  return ids;
+}
+
 /** Current code presence only. This endpoint makes no test or game claim. */
 export function normalCardImplementations(
   repository: string,
