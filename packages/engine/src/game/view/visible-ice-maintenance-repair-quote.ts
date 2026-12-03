@@ -10,11 +10,10 @@ import { executeMaintenanceAction } from "../access/maintenance-access-protectio
 import { visibleCorpCard } from "./card-view";
 import { visibleEffectiveIceRunQuote } from "./visible-run-quote";
 import { hasUnprovenInstalledRunnerVisibility } from "./post-install-rez-background";
-import { projectCurrentCorpRepairOperationForQuote } from "../corp-repair-operation-quote-projection";
-import { onPlayAbilityBindingForDefinition } from "../../ability-engine/card-capability-binding";
-import { quoteMaintenanceRepairTargets } from "../../mechanics/maintenance-repair";
-import { fixedPlayCostCredits } from "../payment/play-cost";
-import { onPlayCardImplementationClickCost } from "../../ability-engine/card-implementation-runtime-shared";
+import {
+  currentCorpRepairOperationBinding,
+  projectCurrentCorpRepairOperationForQuote,
+} from "../corp-repair-operation-quote-projection";
 
 export function visibleIceMaintenanceRepairQuote(
   state: GameState,
@@ -58,50 +57,7 @@ export function visibleIceMaintenanceRepairQuote(
     clicks: action.costs.reduce((n, c) => n + (c.clicks ?? 0), 0),
     credits: action.costs.reduce((n, c) => n + (c.credits ?? 0), 0),
   };
-  if (operation) {
-    const definition = CARD_DEFINITIONS_BY_ID[source.definitionId]!;
-    const binding = onPlayAbilityBindingForDefinition(definition);
-    const ability = binding?.ability;
-    const effect =
-      ability?.effects.length === 1 ? ability.effects[0] : undefined;
-    const selection =
-      effect?.kind === "repair_maintained_cards"
-        ? quoteMaintenanceRepairTargets(
-            state,
-            "corp",
-            source.instanceId,
-            effect,
-            [target.instanceId],
-          )
-        : undefined;
-    if (
-      definition.type !== "operation" ||
-      !state.corp.hq.includes(source.instanceId) ||
-      source.zone.side !== "corp" ||
-      source.zone.zone !== "hq" ||
-      !binding ||
-      !ability ||
-      ability.costs !== "printed" ||
-      ability.condition ||
-      effect?.kind !== "repair_maintained_cards" ||
-      effect.maxTargets !== 1 ||
-      !selection ||
-      action.abilityRef?.sourceCardInstanceId !== source.instanceId ||
-      action.abilityRef?.sourceAbilityId !== binding.sourceAbilityId ||
-      action.payload?.cardImplementationAbilityId !== binding.sourceAbilityId ||
-      action.payload?.cardImplementationAbilityKey !== binding.capabilityKey ||
-      action.payload?.cardImplementationCapabilityBindingKind !==
-        binding.kind ||
-      action.payload?.maintenanceRepairCredits !== selection.creditCost ||
-      action.costs.some((c) =>
-        Object.keys(c).some((k) => k !== "clicks" && k !== "credits"),
-      ) ||
-      currentCost.clicks !== onPlayCardImplementationClickCost(ability) ||
-      currentCost.credits !==
-        fixedPlayCostCredits(definition) + selection.creditCost
-    )
-      throw Error("corp_ice_maintenance_repair_operation_binding_invalid");
-  }
+  if (operation) currentCorpRepairOperationBinding(state, action);
   const binding = {
     schemaVersion: "corp-ice-maintenance-repair-v2" as const,
     actionId: action.actionId,
