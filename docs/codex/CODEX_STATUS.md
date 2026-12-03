@@ -112,8 +112,11 @@ und die einheitliche Stärkeanzeige mit 64 Pixel Außenradius und 64 Pixel
 Zifferngröße werden von gemeinsamen Rahmenquellen gezeichnet.
 Die sechs Nodes verwenden den ausgewählten Platinenmodul-Rahmen mit
 dunkelgrüner Platine, asymmetrischen Busleisten und kantigen Anschlüssen.
-Alle zwölf DE-/EN-Bilder sind mit vollständigem aktuellem CardSpec-Text,
-gemessenem Regelraum und mindestens 28 Pixeln neu gesetzt und visuell geprüft.
+Alle zwölf DE-/EN-Bilder sind mit vollständigem aktuellem CardSpec-Text
+gesetzt und visuell geprüft. Vorrangrelais 671 verwendet die am 03.12.2026
+freigegebene kurze Variante 2: feste 23,5 Pixel Hauptschrift im normalen
+Bildfenster, in Deutsch und Englisch. Die übrigen Nodes behalten mindestens
+28 Pixel und den gemessenen Regelraum.
 Aktentresor 674 erlaubt auch eine bezahlte Überlastung mit null HQ-Karten;
 Passen bleibt kostenfrei. Seine knappen DE-/EN-Texte mit „bis zu 2“ passen
 einschließlich Wartung und vollständigem Hinweis in die Standardtextbox.

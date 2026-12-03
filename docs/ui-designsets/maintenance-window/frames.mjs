@@ -88,6 +88,16 @@ export function geometry(family, iceKind = "wall", { rulesInset: requestedRulesI
   };
 }
 
+export function normalCardGeometry(cardDefinitionId, family, iceKind = "wall") {
+  const result = geometry(family, iceKind);
+  // Approved DE/EN Priority Relay print: compact type, full-size illustration.
+  if (cardDefinitionId === 671) {
+    if (family !== "node") throw new Error("Priority Relay requires the Node frame.");
+    Object.assign(result.rules, { max: 23.5, min: 23.5, fixedSize: true });
+  }
+  return result;
+}
+
 export function templateCard(family) {
   if (!FAMILIES.includes(family)) throw new Error(`Unknown template: ${family}`);
   return {

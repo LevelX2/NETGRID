@@ -54,6 +54,9 @@ behält sein eigenes Stärkefeld; Nodes, Hardware und Ressourcen verwenden
 dieselbe bedarfsgesteuerte Textraumerweiterung. Die Lesbarkeitsmarke liegt
 bei 28 Pixeln. Den vollständigen aktuellen Profilvertrag führen die
 [Typkartenprofile](../maintenance-window-studio/type-card-previews.md).
+Für die normalen DE-/EN-Drucke von Vorrangrelais / Priority Relay (671) gilt
+die Nutzerfreigabe vom 03.12.2026: feste 23,5 Pixel und das unverkleinerte
+Bildfenster. Der vollständige Text muss in dieses feste Profil passen.
 
 Der [gemeinsame Quellenkatalog](../../architecture/card-rules/card-authoring-sources.json)
 bindet diese Beschreibung, die Typkartenprofile, Text-/Symbolregeln und das
@@ -73,7 +76,8 @@ Typzeile und Regeln beginnen bei x=94 beziehungsweise x=96; die Regelbreite
 beträgt 580 Pixel. Das helle Textfenster bleibt frei von Leiterbahnen.
 Querträger, oberer Panelrand und seitliche Anschlüsse folgen der gemessenen
 Bild-/Textgrenze auch bei erweitertem Regelraum. Die bestehenden Symbole und
-die Mindestschriftgröße von 28 Pixeln bleiben erhalten.
+die Lesbarkeitsmarke von 28 Pixeln bleiben erhalten; die ausdrücklich
+freigegebene Vorrangrelais-Fassung verwendet das oben beschriebene feste Profil.
 
 Alle sechs aktuellen Wartungsfenster-Nodes sind als vollständige deutsche
 und englische Kartenbilder neu gesetzt und visuell geprüft. Die gemeinsame

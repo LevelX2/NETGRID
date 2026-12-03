@@ -16,12 +16,12 @@ export const cardSpec = {
       },
     ],
     rulesText:
-      "1 action: Gain 2 credits.\n\nOverload: During a Runner run, as additional costs to rez your ice, derez another rezzed, non-overloaded ice you control on a different fort with a positive printed rez cost: Reduce the rez cost by that printed cost, by at most 4 credits and to a minimum of 0.\n\nMaintenance: 1 action + 2 credits: Remove the overload counter.\n\n(Overload: Put 1 overload counter on this card; no active abilities.)",
+      "1 action: Gain 2 credits.\n\nOverload: When rezzing your ice during a Runner run, derez non-overloaded ice you control on another fort with a printed rez cost of at least 1: Pay that much less, up to 4 credits (minimum rez cost 0).\n\nMaintenance: 1 action + 2 credits: Remove the overload counter.\n\n(Overload: Put 1 overload counter on this card; no active abilities.)",
     localizations: {
       de: {
         title: "Vorrangrelais",
         rulesText:
-          "1 Aktion: Erhalte 2 Credits.\n\nÜberlastung: Während eines Runner-Runs, als zusätzliche Rezkosten eines eigenen ICE, derezze ein anderes eigenes gerezztes, nicht überlastetes ICE auf einem anderen Fort mit positiven gedruckten Rezkosten: Senke die Rezkosten um diese Kosten, höchstens um 4 Credits und mindestens auf 0.\n\nWartung: 1 Aktion + 2 Credits: Entferne den Überlastungsmarker.\n\n(Überlastung: 1 Überlastungsmarker auf diese Karte; keine aktiven Fähigkeiten.)",
+          "1 Aktion: Erhalte 2 Credits.\n\nÜberlastung: Beim Rezzen deines ICE im Runner-Run, derezze eigenes, nicht überlastetes ICE eines anderen Forts mit gedruckten Rezkosten ab 1: Spare diesen Betrag, höchstens 4 Credits (Rezpreis mindestens 0).\n\nWartung: 1 Aktion + 2 Credits: Entferne den Überlastungsmarker.\n\n(Überlastung: 1 Überlastungsmarker auf diese Karte; keine aktiven Fähigkeiten.)",
         capabilityText: [
           {
             capabilityKey: capabilityKey("gain_two_credits"),
