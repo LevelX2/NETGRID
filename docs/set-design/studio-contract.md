@@ -90,8 +90,8 @@ Karte und erzeugt keinen zusätzlichen Auftrag.
 Eine laufende Ausarbeitung oder Produktion sperrt nicht die Grundentwürfe
 anderer Karten. Namen, Motiv und Vergleiche können mit aktueller Entwurfsbindung
 direkt ergänzt werden. Neue Designaufträge und Überarbeitungsdirektiven werden
-auch während anderer Kartenarbeit gespeichert; ihre Designrunde startet am
-nächsten freien Arbeitsblock mit dem dann aktuellen gemeinsamen Kartenstand.
+auch während anderer Kartenarbeit gespeichert; ihre Designrunde startet mit
+dem dann aktuellen gemeinsamen Kartenstand, sobald ein Workerplatz frei ist.
 Der Status **Grunddesignrunde eingeplant** bleibt in der Grunddesignansicht.
 Nur tatsächlich von einem laufenden Auftrag betroffene Karten sind für solche
 gleichzeitigen Änderungen gesperrt.
@@ -137,10 +137,11 @@ direkt um. Längere oder unklare Änderungen werden im Chat besprochen.
 optional `note`. Es verknüpft einen Folgeauftrag mit derselben Karte und
 übernimmt ausschließlich deren Bearbeitung. Die übrigen Karten bleiben in
 ihrem bisherigen Stand; die drei Designperspektiven starten nicht erneut.
-Weitere Freigaben während laufender Grunddesignarbeit werden eingereiht und
-nach dem erfolgreichen Arbeitsblock nacheinander ausgearbeitet. Pausen und
-Fehler werden durch die Warteschlange nicht übergangen. Eine Rückgabe ins
-Grunddesign entzieht auch einer vorgemerkten Karte ihre Freigabe.
+Weitere Freigaben werden eingereiht und teilen mit den anderen unabhängigen
+Kartenaufträgen drei Worker. Der Controller nutzt freie Plätze über
+Auftragsgrenzen hinweg. Pausen und Fehler halten den betroffenen Auftrag an;
+andere Karten arbeiten weiter. Eine Rückgabe ins Grunddesign entzieht auch
+einer vorgemerkten Karte ihre Freigabe.
 
 Die Einzelfreigabe beauftragt Kartentext DE/EN, Regel- und Namensprüfung,
 einen konkreten Bildauftrag mit Prüfung möglicher Wiederverwendung und die
