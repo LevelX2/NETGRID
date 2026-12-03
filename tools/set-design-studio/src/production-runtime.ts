@@ -17,7 +17,10 @@ import { createHash, randomUUID } from "node:crypto";
 import path from "node:path";
 import { artworkCatalog, validateArtworkPng } from "./art-assets.ts";
 import { cardPreviewCatalog } from "./card-preview-assets.ts";
-import { normalCardImplementations } from "./normal-card-implementations.ts";
+import {
+  normalCardImplementations,
+  registeredMaintenanceWindowPrintings,
+} from "./normal-card-implementations.ts";
 import { ensure, textValue } from "./validation.ts";
 import {
   rebaseProductionCode,
@@ -703,6 +706,17 @@ async function checkImplementation(
     registration.cardDefinitionId === production.definitionId,
     "PRODUCTION_DEFINITION_CONFLICT",
     "Die CardSpec verwendet nicht die für diesen Kartenauftrag reservierte Definition-ID.",
+    422,
+  );
+  const printing = registeredMaintenanceWindowPrintings(
+    production.workspace,
+  ).find((entry) => entry.definitionId === registration.cardDefinitionId);
+  ensure(
+    printing &&
+      printing.printingId === production.printing?.printingId &&
+      printing.collectorNumber === production.printing.collectorNumber,
+    "PRODUCTION_PRINTING_CONFLICT",
+    "Die CardSpec verwendet nicht die für diese Karte reservierte Druckfassung.",
     422,
   );
   return registration;
