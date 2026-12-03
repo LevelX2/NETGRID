@@ -151,7 +151,14 @@ test("Parallele Karten werden aus ihren Autorenquellen zusammengeführt und das 
   assert.throws(() => integrateProductionCode(production, "registry-fixture"));
   assert.equal(git(source, "rev-parse", "HEAD"), current);
   let heartbeats = 0;
-  const heartbeat = setInterval(() => heartbeats++, 10);
+  let materializationHeartbeats = 0;
+  const heartbeat = setInterval(() => {
+    heartbeats++;
+    if (
+      JSON.parse(readFileSync(path.join(root, "job/job.json"), "utf8")).rebase
+    )
+      materializationHeartbeats++;
+  }, 10);
   try {
     await rebaseProductionCode(
       production,
@@ -180,6 +187,10 @@ test("Parallele Karten werden aus ihren Autorenquellen zusammengeführt und das 
   assert.ok(
     heartbeats > 0,
     "Die Registererzeugung blockiert den Controller-Heartbeat nicht.",
+  );
+  assert.ok(
+    materializationHeartbeats > 0,
+    "Auch während Git den geprüften Baum in den Produktionscheckout schreibt, läuft der Controller-Heartbeat weiter.",
   );
   assert.equal(git(workspace, "rev-parse", "HEAD"), current);
   assert.equal(
