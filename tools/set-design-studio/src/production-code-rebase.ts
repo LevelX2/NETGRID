@@ -1,12 +1,7 @@
-import { execFile, execFileSync } from "node:child_process";
+import { execFile } from "node:child_process";
+import { rm } from "node:fs/promises";
 import { promisify } from "node:util";
-import {
-  mkdtempSync,
-  readFileSync,
-  renameSync,
-  rmSync,
-  writeFileSync,
-} from "node:fs";
+import { mkdtempSync, readFileSync, renameSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { isDeepStrictEqual } from "node:util";
 import { format } from "prettier";
@@ -176,24 +171,40 @@ export async function rebaseProductionCode(
     index?: string,
     workTree?: string,
     input?: string,
-  ) =>
-    execFileSync("git", args, {
-      cwd: production.workspace,
-      env: {
-        ...process.env,
-        ...(index ? { GIT_INDEX_FILE: index } : {}),
-        ...(workTree ? { GIT_WORK_TREE: workTree } : {}),
-      },
-      input,
-      encoding: "utf8",
-      maxBuffer: 32_000_000,
-      windowsHide: true,
+    repository = production.workspace,
+  ): Promise<string> =>
+    new Promise((resolve, reject) => {
+      const child = execFile(
+        "git",
+        args,
+        {
+          cwd: repository,
+          env: {
+            ...process.env,
+            ...(index ? { GIT_INDEX_FILE: index } : {}),
+            ...(workTree ? { GIT_WORK_TREE: workTree } : {}),
+          },
+          encoding: "utf8",
+          maxBuffer: 32_000_000,
+          windowsHide: true,
+        },
+        (error, stdout, stderr) => {
+          if (error) reject(Object.assign(error, { stdout, stderr }));
+          else resolve(stdout);
+        },
+      );
+      child.stdin!.on("error", reject);
+      child.stdin!.end(input);
     });
-  const head = execFileSync("git", ["rev-parse", "HEAD"], {
-    cwd: production.sourceRepository,
-    encoding: "utf8",
-    windowsHide: true,
-  }).trim();
+  const head = (
+    await git(
+      ["rev-parse", "HEAD"],
+      undefined,
+      undefined,
+      undefined,
+      production.sourceRepository,
+    )
+  ).trim();
   ensure(
     !job.rebase,
     "PRODUCTION_REBASE_INTERRUPTED",
@@ -215,16 +226,25 @@ export async function rebaseProductionCode(
     (file) => !derived.has(file) && file !== scenarioPath,
   );
   try {
-    git(["read-tree", job.base], index);
-    git(["add", "-A", "--", ...files], index);
-    const originalTree = git(["write-tree"], index).trim();
+    await git(["read-tree", job.base], index);
+    await git(["add", "-A", "--", ...files], index);
+    const originalTree = (await git(["write-tree"], index)).trim();
+    const scenarioInputs = scenarioChanged
+      ? await Promise.all(
+          [job.base, head, originalTree].map((tree) =>
+            git(["show", `${tree}:${scenarioPath}`]),
+          ),
+        )
+      : [];
     const mergedScenarios = scenarioChanged
       ? await format(
           JSON.stringify(
             mergeAiSupportScenarios(
-              JSON.parse(git(["show", `${job.base}:${scenarioPath}`])),
-              JSON.parse(git(["show", `${head}:${scenarioPath}`])),
-              JSON.parse(git(["show", `${originalTree}:${scenarioPath}`])),
+              ...(scenarioInputs.map((value) => JSON.parse(value)) as [
+                unknown,
+                unknown,
+                unknown,
+              ]),
             ),
           ),
           { parser: "json" },
@@ -234,10 +254,10 @@ export async function rebaseProductionCode(
     // Reapplying that identical addition is an add/add error in git apply.
     // Compare complete tree entries (including mode), then merge only the
     // sources whose authored bytes actually differ from current HEAD.
-    const entries = (tree: string) =>
+    const entries = async (tree: string) =>
       new Map(
         (canonical.length
-          ? git(["ls-tree", "-r", "-z", tree, "--", ...canonical])
+          ? await git(["ls-tree", "-r", "-z", tree, "--", ...canonical])
           : ""
         )
           .split("\0")
@@ -247,13 +267,15 @@ export async function rebaseProductionCode(
             return [entry.slice(tab + 1), entry.slice(0, tab)];
           }),
       );
-    const currentEntries = entries(head),
-      authoredEntries = entries(originalTree);
+    const [currentEntries, authoredEntries] = await Promise.all([
+      entries(head),
+      entries(originalTree),
+    ]);
     const pendingCanonical = canonical.filter(
       (file) => currentEntries.get(file) !== authoredEntries.get(file),
     );
     const patch = pendingCanonical.length
-      ? git([
+      ? await git([
           "diff",
           "--binary",
           job.base,
@@ -262,9 +284,9 @@ export async function rebaseProductionCode(
           ...pendingCanonical,
         ])
       : "";
-    git(["read-tree", head], index);
+    await git(["read-tree", head], index);
     if (patch.trim())
-      git(["apply", "--cached", "--3way", "-"], index, undefined, patch);
+      await git(["apply", "--cached", "--3way", "-"], index, undefined, patch);
     await execFileAsync(
       "git",
       [
@@ -282,7 +304,7 @@ export async function rebaseProductionCode(
     dependencies.prepare(mergedProduction);
     if (mergedScenarios !== null) {
       writeFileSync(path.join(checkout, scenarioPath), mergedScenarios);
-      git(["add", "--", scenarioPath], index, checkout);
+      await git(["add", "--", scenarioPath], index, checkout);
     }
     for (const generator of selected)
       await execFileAsync(process.execPath, generator.args, {
@@ -290,7 +312,7 @@ export async function rebaseProductionCode(
         windowsHide: true,
         maxBuffer: 32_000_000,
       });
-    git(
+    await git(
       [
         "add",
         "-A",
@@ -300,21 +322,25 @@ export async function rebaseProductionCode(
       index,
       checkout,
     );
-    const mergedTree = git(["write-tree"], index).trim();
-    git(["read-tree", job.base], index);
-    git(["add", "-A", "--", ...files], index);
+    const mergedTree = (await git(["write-tree"], index)).trim();
+    await git(["read-tree", job.base], index);
+    await git(["add", "-A", "--", ...files], index);
     ensure(
-      git(["rev-parse", "HEAD"]).trim() === job.base &&
-        git(["write-tree"], index).trim() === originalTree,
+      (await git(["rev-parse", "HEAD"])).trim() === job.base &&
+        (await git(["write-tree"], index)).trim() === originalTree,
       "PRODUCTION_WORKSPACE_CHANGED",
       "Produktionsquellen wurden während der Zusammenführung verändert.",
       409,
     );
-    const currentHead = execFileSync("git", ["rev-parse", "HEAD"], {
-      cwd: production.sourceRepository,
-      encoding: "utf8",
-      windowsHide: true,
-    }).trim();
+    const currentHead = (
+      await git(
+        ["rev-parse", "HEAD"],
+        undefined,
+        undefined,
+        undefined,
+        production.sourceRepository,
+      )
+    ).trim();
     ensure(
       currentHead === head,
       "PRODUCTION_INTEGRATION_BUSY",
@@ -332,10 +358,10 @@ export async function rebaseProductionCode(
       ...job,
       rebase: { from: job.base, to: head, originalTree, mergedTree },
     });
-    git(["read-tree", originalTree]);
-    git(["read-tree", "--reset", "-u", mergedTree]);
-    git(["reset", "--soft", head]);
-    git(["reset", "--mixed", "--quiet", head]);
+    await git(["read-tree", originalTree]);
+    await git(["read-tree", "--reset", "-u", mergedTree]);
+    await git(["reset", "--soft", head]);
+    await git(["reset", "--mixed", "--quiet", head]);
     save({ ...job, base: head });
   } finally {
     dependencies.remove(mergedProduction);
@@ -345,6 +371,6 @@ export async function rebaseProductionCode(
       "Temporäre Quellenkopie liegt außerhalb ihres Produktionsauftrags.",
       409,
     );
-    rmSync(scratch, { recursive: true });
+    await rm(scratch, { recursive: true });
   }
 }
