@@ -12,6 +12,13 @@ export const cardSpec = {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
       "Draw five cards, then shuffle a card stored in HQ into R&D. Playing a double operation costs two consecutive actions this turn instead of one.",
+    localizations: {
+      de: {
+        title: "Konzernrochade",
+        rulesText:
+          "Ziehe fünf Karten und mische dann eine Karte aus dem HQ in R&D.\n\nDas Ausspielen einer Doppeloperation kostet in diesem Zug zwei aufeinanderfolgende Aktionen statt einer.",
+      },
+    },
   },
   rules: {
     schemaVersion: "card-rules-v1",

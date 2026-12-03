@@ -294,7 +294,7 @@ try {
   // Use the ordinary picture window whenever the complete rules fit. Longer
   // Rules receive only the extra height established by measurement.
   for (const card of cards.filter((card) =>
-    ["upgrade", "program", "node", "hardware", "resource"].includes(
+    ["upgrade", "program", "node", "hardware", "resource", "operation"].includes(
       card.family,
     ),
   )) {

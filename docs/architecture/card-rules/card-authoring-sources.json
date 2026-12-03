@@ -44,7 +44,8 @@
       "scripts/lib/card-frame-format.mjs",
       "scripts/lib/ice-strength-field.mjs",
       "scripts/lib/sentry-card-renderer.mjs",
-      "scripts/lib/node-card-frame.mjs"
+      "scripts/lib/node-card-frame.mjs",
+      "scripts/lib/operation-card-frame.mjs"
     ],
     "artworkDirectory": "docs/ui-designsets/maintenance-window-studio/art",
     "artworkManifests": [

@@ -111,7 +111,7 @@ describe("card image client service", () => {
       localCardImageUrl(400, {
         language: "de",
       }),
-    ).toBe("/api/card-images/400?skin=de&v=2026-12-03-localized-de-assets-17");
+    ).toBe("/api/card-images/400?skin=de&v=2026-12-03-localized-de-assets-18");
     expect(localCardImageUrl(213, { language: "de" })).toBe(
       "/api/card-images/213?v=2026-05-23-local-onr-assets-3",
     );
@@ -148,7 +148,7 @@ describe("card image client service", () => {
     "serves the authored German upgrade %s with its own title",
     (id, title) => {
       expect(localCardImageUrl(id, { language: "de" })).toBe(
-        `/api/card-images/${id}?skin=de&v=2026-12-03-localized-de-assets-17`,
+        `/api/card-images/${id}?skin=de&v=2026-12-03-localized-de-assets-18`,
       );
       expect(localizedDeCardTitle(id)).toBe(title);
       expect(hasGeneratedCardArt(id)).toBe(false);
@@ -170,7 +170,7 @@ describe("card image client service", () => {
     "serves the first German original ICE %s with its own title",
     (id, title) => {
       expect(localCardImageUrl(id, { language: "de" })).toBe(
-        `/api/card-images/${id}?skin=de&v=2026-12-03-localized-de-assets-17`,
+        `/api/card-images/${id}?skin=de&v=2026-12-03-localized-de-assets-18`,
       );
       expect(localizedDeCardTitle(id)).toBe(title);
       expect(localCardImageUrl(id, { language: "en" })).toBe(
@@ -191,7 +191,7 @@ describe("card image client service", () => {
     expect(ice).toHaveLength(106);
     for (const card of ice) {
       expect(localCardImageUrl(card.cardId, { language: "de" })).toBe(
-        `/api/card-images/${card.cardId}?skin=de&v=2026-12-03-localized-de-assets-17`,
+        `/api/card-images/${card.cardId}?skin=de&v=2026-12-03-localized-de-assets-18`,
       );
       expect(localizedDeCardTitle(card.cardId)).toBe(card.localizedTitle);
     }
@@ -207,7 +207,7 @@ describe("card image client service", () => {
     ]);
     for (const card of nodes) {
       expect(localCardImageUrl(card.cardId, { language: "de" })).toBe(
-        `/api/card-images/${card.cardId}?skin=de&v=2026-12-03-localized-de-assets-17`,
+        `/api/card-images/${card.cardId}?skin=de&v=2026-12-03-localized-de-assets-18`,
       );
       expect(localizedDeCardTitle(card.cardId)).toBe(card.localizedTitle);
     }
@@ -223,16 +223,18 @@ describe("card image client service", () => {
     expect(withCardImageVariant(undefined, "preview")).toBeUndefined();
   });
 
-  it("serves the first ten German Operations with their own authored titles", () => {
+  it("serves all 38 German Operations with their own authored titles", () => {
     const operations = localizedDeCardSkinData.cards.filter(
       (card) => card.type === "operation",
     );
     expect(operations.map((card) => card.cardId)).toEqual([
-      493, 494, 495, 496, 497, 498, 499, 500, 501, 502,
+      493, 494, 495, 496, 497, 498, 499, 500, 501, 502, 503, 504, 505, 506, 507,
+      508, 509, 510, 511, 512, 513, 514, 515, 516, 517, 518, 519, 104, 105, 106,
+      107, 108, 109, 110, 111, 20, 21, 22,
     ]);
     for (const card of operations) {
       expect(localCardImageUrl(card.cardId, { language: "de" })).toBe(
-        `/api/card-images/${card.cardId}?skin=de&v=2026-12-03-localized-de-assets-17`,
+        `/api/card-images/${card.cardId}?skin=de&v=2026-12-03-localized-de-assets-18`,
       );
       expect(localizedDeCardTitle(card.cardId)).toBe(card.localizedTitle);
     }

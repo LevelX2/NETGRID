@@ -35,8 +35,8 @@ if (
 const supportedTypes = ["agenda", "upgrade", "ice", "asset", "operation"];
 const sourceSetTypes = {
   "originalset-v1": supportedTypes,
-  proteus: ["ice", "asset"],
-  classic: ["ice", "asset"],
+  proteus: ["ice", "asset", "operation"],
+  classic: ["ice", "asset", "operation"],
 };
 const sourceSetIds = Object.keys(sourceSetTypes);
 function collectorOrdinal(card) {
@@ -126,11 +126,13 @@ const subtypeLabels = {
   advertisement: "Werbung",
   ai: "KI",
   "gray ops": "Graue Operation",
+  gray_ops: "Graue Operation",
   "black ops": "Schwarze Operation",
   black_ops: "Schwarze Operation",
   node: "Node",
   virus: "Virus",
   unique: "Einzigartig",
+  double: "Doppeloperation",
 };
 function printedIceStrength(source) {
   if (
@@ -152,6 +154,14 @@ function printedOperationCost(source) {
     source.numeric.cost === source.playCost.credits
   )
     return source.playCost.credits;
+  if (
+    source.playCost?.kind === "variable_x" &&
+    [0, 1].includes(source.playCost.minimumX) &&
+    source.playCost.creditsPerX === 1 &&
+    source.playCost.maximumX?.kind === "context" &&
+    source.numeric.cost === null
+  )
+    return "X";
   throw Error(
     `Missing or unsupported printed operation cost: ${source.printingId}`,
   );

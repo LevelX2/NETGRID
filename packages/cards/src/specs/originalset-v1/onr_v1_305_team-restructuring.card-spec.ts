@@ -12,6 +12,13 @@ export const cardSpec = {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
       "Add one advancement counter to each of up to two installed cards that can be advanced.",
+    localizations: {
+      de: {
+        title: "Teamumstrukturierung",
+        rulesText:
+          "Lege je einen Entwicklungsmarker auf bis zu zwei installierte Karten, die entwickelt werden können.",
+      },
+    },
   },
   rules: {
     schemaVersion: "card-rules-v1",
