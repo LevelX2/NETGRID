@@ -45,8 +45,10 @@ versionierten Laufzeitbilder liegen ausschließlich in `rendered/full/`.
 
 Die [lokale Gegenüberstellung](../../../data/card-assets/localized/de/rendered/review/operations-frame-proposal/index.html)
 zeigt Forderungseinzug und Verbindungsdatenprüfung mit einer asymmetrischen
-Kupferfassung: hochgezogene Ecke links, unterschiedlich geformte
-Seitenplatten, offene Unterkante und gebürstete Metallflächen. Sie ist eine
+Kupferfassung: hochgezogene Ecke links, durchgehender beiger Hintergrund
+bis zum linken und unteren Rand, eine kurze linke Metallzunge und ein
+größeres rechtes Technikmodul mit Übergang in warmes gebürstetes Metall.
+Die Unterkante bleibt offen; schwarze Hintergrundflächen entfallen. Sie ist eine
 eigenständige Vorschau; die zehn Laufzeitbilder führen weiterhin den zuvor
 gesetzten Rahmen. Titel, Kosten, Regeln und deren Schriftgrößen bleiben in
 der Vorschau erhalten. Die reproduzierbare Quelle ist

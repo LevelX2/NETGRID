@@ -31,6 +31,12 @@ function definitions(id) {
       <stop stop-color="#f2e7c8"/><stop offset=".7" stop-color="#ecddb8"/>
       <stop offset="1" stop-color="#e4cfa1"/>
     </linearGradient>
+    <linearGradient id="${id}-proposal-warm-steel" x1="0" y1="0" x2="1" y2=".3">
+      <stop stop-color="#d9d1b9"/><stop offset=".24" stop-color="#a59a7e"/>
+      <stop offset=".48" stop-color="#e9dfc6"/><stop offset=".72" stop-color="#b8aa8e"/>
+      <stop offset="1" stop-color="#8d8067"/>
+    </linearGradient>
+    <clipPath id="${id}-proposal-interior"><rect x="32" y="32" width="692" height="992" rx="10"/></clipPath>
     <pattern id="${id}-proposal-brushed" width="130" height="7" patternUnits="userSpaceOnUse">
       <path d="M0 1H130M24 5H108" stroke="#fff2cd" stroke-width=".6" opacity=".21"/>
       <path d="M12 3H125M0 6H89" stroke="#28190f" stroke-width=".6" opacity=".18"/>
@@ -47,20 +53,25 @@ function frameBase(id) {
   return `${definitions(id)}
     <rect x="6" y="6" width="744" height="1044" rx="29" fill="#b7c0ba" stroke="#7f9088" stroke-width="4"/>
     <rect x="32" y="32" width="692" height="992" rx="10" fill="#211e17"/>
-    <path d="M86 628H667V1024H86Z" fill="url(#${id}-proposal-paper)"/>
+    <rect x="32" y="567" width="692" height="457" fill="url(#${id}-proposal-paper)" clip-path="url(#${id}-proposal-interior)"/>
     <path d="M100 640H655" fill="none" stroke="#e8d6ac" stroke-width="2"/>
-    ${plate(id, "M40 622H86V744L74 758V892L88 908V974L66 1002H40Z")}
-    <path d="M44 628H79V741L67 756V895L81 911V971L62 994H44" fill="none" stroke="#e6c58e" stroke-width="2"/>
-    <path d="M86 646V741L74 755V895L88 911V974" fill="none" stroke="#3a2a1e" stroke-width="5"/>
-    ${plate(id, "M674 622H716V788L696 808V950L680 972H666V886L674 874V742L662 728V652Z")}
-    <path d="M709 630V784L689 805V947L676 964" fill="none" stroke="#f0d7a1" stroke-width="2"/>
-    <path d="M666 653V727L678 740V876L670 888V962" fill="none" stroke="#473121" stroke-width="4"/>
-    <path d="M90 685V740L96 750V928" fill="none" stroke="#cda56c" stroke-width="1.5" opacity=".45"/>
-    <path d="M663 693V735L655 745V900" fill="none" stroke="#cda56c" stroke-width="1.5" opacity=".35"/>
-    <path d="M51 670h17v44l10 10v72H58v40M51 854h20v48l-11 11v58" fill="none" stroke="#4e3522" stroke-width="4"/>
-    <path d="M52 669h17v44l10 10v72H59v40M52 853h20v48l-11 11v58" fill="none" stroke="#dfbd82" stroke-width="1.2"/>
-    ${[0, 1, 2].map((i) => `<path d="M686 ${681 + i * 18}h20" stroke="#453021" stroke-width="5"/><path d="M686 ${684 + i * 18}h20" stroke="#d7b17a" stroke-width="1.5"/>`).join("")}
-    ${screw(61, 947)}
+    ${plate(id, "M32 622H70V698L58 712V746L44 760H32Z")}
+    <path d="M37 629H63V695L51 709V743L39 753" fill="none" stroke="#e6c58e" stroke-width="2"/>
+    <path d="M70 646V699L58 713V746" fill="none" stroke="#67482c" stroke-width="3"/>
+    <path d="M43 797v68l13 13v57M43 956v35" fill="none" stroke="#b89058" stroke-width="1.5" opacity=".35"/>
+    ${plate(id, "M674 622H724V788L704 808V842L686 860H666V742L662 728V652Z")}
+    <path d="M718 630V784L698 805V839L683 854" fill="none" stroke="#f0d7a1" stroke-width="2"/>
+    <path d="M666 653V727L670 741V850" fill="none" stroke="#67482c" stroke-width="4"/>
+    ${[0, 1, 2].map((i) => `<path d="M688 ${681 + i * 18}h24" stroke="#66482e" stroke-width="5"/><path d="M688 ${684 + i * 18}h24" stroke="#d7b17a" stroke-width="1.5"/>`).join("")}
+    <path d="M704 802H724V1024H606V1006L642 980V968L662 948V860L684 838Z" fill="url(#${id}-proposal-warm-steel)" stroke="#8c663f" stroke-width="3"/>
+    <path d="M704 802H724V1024H606V1006L642 980V968L662 948V860L684 838Z" fill="url(#${id}-proposal-brushed)"/>
+    <path d="M720 807V1020H614L646 995V970L666 950V862L688 840" fill="none" stroke="#f4e4bc" stroke-width="2"/>
+    <path d="M705 818H714V1008H635L653 992V974L675 952V867L693 847Z" fill="url(#${id}-proposal-bevel)" stroke="#9b815b" stroke-width="1.5"/>
+    <path d="M693 852h18v16h-29Z" fill="#b98247" stroke="#79542f" stroke-width="1.5"/>
+    ${[0, 1, 2, 3].map((i) => `<path d="M681 ${883 + i * 18}h29" stroke="#817154" stroke-width="4"/><path d="M681 ${886 + i * 18}h29" stroke="#f2dfb6" stroke-width="1.2"/>`).join("")}
+    <path d="M670 966v22l-24 19h42" fill="none" stroke="#8b6a42" stroke-width="4"/>
+    <path d="M670 963v22l-24 19h42" fill="none" stroke="#f3dcab" stroke-width="1.5"/>
+    ${screw(706, 847)}${screw(701, 988)}
   `;
 }
 
@@ -114,7 +125,7 @@ try {
   }
   const image = (card, proposed) => `<figure><img src="${proposed ? `${card.cardId}-proposal.png` : `../../full/${card.printingId}.png`}" alt="${card.localizedTitle}"><figcaption>${card.localizedTitle}${proposed ? " · Vorschlag" : " · Bisher"}</figcaption></figure>`;
   const style = `*{box-sizing:border-box}body{margin:0;padding:24px;background:#231b15;color:#f5eddd;font:18px Arial,sans-serif}h1{font-size:30px;margin:0 0 8px}p{color:#d2bfa5;margin:0 0 24px}main{display:grid;grid-template-columns:repeat(2,756px);gap:22px}figure{margin:0}img{display:block;width:756px;height:1056px}figcaption{padding:10px 0 0}a{color:#e4bd7a}@media(max-width:900px){main{grid-template-columns:repeat(2,minmax(0,1fr))}img{width:100%;height:auto}}`;
-  const html = (items, title) => `<!doctype html><html lang="de"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${title}</title><style>${style}</style><h1>${title}</h1><p>Asymmetrische Kupferplatten · hochgezogene Schulter · offene Unterkante · gebürstetes Metall</p><main>${items}</main></html>`;
+  const html = (items, title) => `<!doctype html><html lang="de"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${title}</title><style>${style}</style><h1>${title}</h1><p>Beige Fläche bis an den Rand · hochgezogene Ecke · großes rechtes Metallmodul · offene Unterkante</p><main>${items}</main></html>`;
   await writeFile(new URL("index.html", output), html(cards.map((card) => image(card, false) + image(card, true)).join(""), "Operationsrahmen · Bisher und Vorschlag"));
   await page.setViewportSize({ width: 1582, height: 1260 });
   await page.goto(new URL("index.html", output).href);
