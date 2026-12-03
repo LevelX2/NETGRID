@@ -529,6 +529,13 @@ test(
             .status,
       )
       .toBe("elaborating");
+    await expect(page).toHaveURL(/#design$/);
+    await expect(cardEntry).toHaveCount(0);
+    await expect(sketches).toHaveCount(0);
+    await expect(
+      page.getByText("Keine offenen Grundentwürfe", { exact: true }),
+    ).toBeVisible();
+    await page.locator('#navigation a[data-view="production"]').click();
     await expect(cardEntry.locator(".basic-approval-note")).toHaveText(
       "Rezkosten 3 statt 2",
     );

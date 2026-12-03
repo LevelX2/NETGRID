@@ -808,7 +808,6 @@ window.NetgridBasicDesign = {
                 note: note.value.trim(),
               });
               approvalNotes.delete(key);
-              navigate("production");
             } catch (error) {
               helpers.showError(error.message);
             } finally {
@@ -833,7 +832,7 @@ window.NetgridBasicDesign = {
             el(
               "p",
               "task-subtitle",
-              "Gibt nur diese Kartenfassung frei. Startet die Ausarbeitung oder reiht sie hinter laufender Arbeit ein.",
+              "Gibt diese Kartenfassung frei und verschiebt sie sofort in die Umsetzung. Du bleibst hier bei den übrigen Grundentwürfen.",
             ),
           ),
         );
