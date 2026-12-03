@@ -96,20 +96,6 @@ export const cardSpec = {
         kind: "plan_role",
         role: "icebreaker_credit_support",
       },
-      {
-        kind: "strategic_exchange",
-        exchange: "score_progress",
-      },
-      {
-        kind: "risk_interpretation",
-        risk: "future_agenda_point_forfeit",
-        severity: "high",
-      },
-      {
-        kind: "risk_interpretation",
-        risk: "deck_replacement_conflict",
-        severity: "high",
-      },
     ],
     capabilities: [],
   },

@@ -19,7 +19,7 @@ beforeEach(resetResidentPlanPortfolioMemory);
 /** Real card functions, current native actions and the ordinary fact consumer.
  * No role or income/draw effect is injected into the generated hints. */
 function nativeEvaluation(definitionId: number, tagThreat = false) {
-  const additionalCards = [44, 342, 352];
+  const additionalCards = [44, 342, 352, 661];
   const runnerDeck: DeckDefinition = {
     ...fixture.decks.runner,
     id: "native-reactive-defense-role-runner",
@@ -98,6 +98,21 @@ it("keeps paid damage prevention out of freely usable economy", () => {
     evaluation.persistentInstallEvaluation!.newFunctionalCoverage,
   ).not.toContain("action_economy");
   expect(evaluation.currentNeed).toBe("none");
+});
+
+it("keeps a paid self-trash search out of independent credit and action income", () => {
+  const { evaluation } = nativeEvaluation(661);
+  expect(evaluation.developmentRole).toBe("draw_or_search_engine");
+  expect(evaluation.liquidityTiming).toBe("none");
+  expect(
+    evaluation.persistentInstallEvaluation?.newFunctionalCoverage,
+  ).not.toContain("economy_engine");
+  expect(
+    evaluation.persistentInstallEvaluation?.newFunctionalCoverage,
+  ).not.toContain("action_economy");
+  expect(
+    evaluation.persistentInstallEvaluation?.newFunctionalCoverage,
+  ).toContain("search_support");
 });
 
 it("keeps a reactive tag reward out of freely usable draw", () => {

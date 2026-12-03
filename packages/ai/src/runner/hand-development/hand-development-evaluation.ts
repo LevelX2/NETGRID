@@ -170,6 +170,7 @@ import {
   runnerEffectsProvideNonNoisyBreakerCredits,
   runnerEffectsProvideProgramTrashPrevention,
   runnerEffectsProvideSearch,
+  runnerEffectsHaveOnlySearchOutput,
   runnerEffectsProvideTagPrevention,
   runnerEffectsProvideTopTrashRecovery,
 } from "../../runner-canonical-hint-semantics";
@@ -768,6 +769,8 @@ function roleForCard(context: CardContext): RunnerHandDevelopmentRole {
   if (context.duplicateInstalled && !looksRepeatUseful(text)) {
     return "duplicate_or_low_value";
   }
+  if (runnerEffectsHaveOnlySearchOutput(context.signals.structuredEffects))
+    return "draw_or_search_engine";
   if (runnerEffectsProvideBreakerCredits(context.signals.structuredEffects)) {
     return "economy_engine";
   }
