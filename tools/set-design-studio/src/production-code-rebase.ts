@@ -230,8 +230,37 @@ export async function rebaseProductionCode(
           { parser: "json" },
         )
       : null;
-    const patch = canonical.length
-      ? git(["diff", "--binary", job.base, originalTree, "--", ...canonical])
+    // A worker can already carry a newly shared source from current HEAD.
+    // Reapplying that identical addition is an add/add error in git apply.
+    // Compare complete tree entries (including mode), then merge only the
+    // sources whose authored bytes actually differ from current HEAD.
+    const entries = (tree: string) =>
+      new Map(
+        (canonical.length
+          ? git(["ls-tree", "-r", "-z", tree, "--", ...canonical])
+          : ""
+        )
+          .split("\0")
+          .filter(Boolean)
+          .map((entry) => {
+            const tab = entry.indexOf("\t");
+            return [entry.slice(tab + 1), entry.slice(0, tab)];
+          }),
+      );
+    const currentEntries = entries(head),
+      authoredEntries = entries(originalTree);
+    const pendingCanonical = canonical.filter(
+      (file) => currentEntries.get(file) !== authoredEntries.get(file),
+    );
+    const patch = pendingCanonical.length
+      ? git([
+          "diff",
+          "--binary",
+          job.base,
+          originalTree,
+          "--",
+          ...pendingCanonical,
+        ])
       : "";
     git(["read-tree", head], index);
     if (patch.trim())
