@@ -118,7 +118,10 @@ fertige Karten und abgeschlossene Aufträge sind getrennt eingeklappt.
 Änderungen und Freigaben werden hauptsächlich im begleitenden Chat formuliert;
 die Chatleitung setzt sie über die gebundenen Studio-Kommandos um. Die Ansicht
 **Grunddesign** zeigt jede Karte genau einmal mit aktuellem Stand, Status,
-Auftragsverknüpfungen und eingeklapptem Verlauf früherer Fassungen. Unter
+Auftragsverknüpfungen und eingeklapptem Verlauf früherer Fassungen.
+Nach einer Einzelfreigabe bleibt die Ansicht geöffnet und entfernt die Karte
+unmittelbar aus der Grunddesignliste. Sie ist anschließend unter **Umsetzung**
+erreichbar. Unter
 **Aufträge und Vorgaben** stehen Arbeitsanlässe und ihre aktuell bearbeitete
 Auswahl. Mehrere Anlässe dürfen dieselbe Karte betreffen. Der neuere Auftrag
 übernimmt ihre aktuelle Bearbeitung; die anderen Verknüpfungen bleiben bestehen.
@@ -861,6 +864,15 @@ Die Codeübernahme führt das Kartendelta zuerst mit dem aktuellen Gitstand
 zusammen. Nur das daraus entstehende neue Delta wird in die Arbeitskopie
 übertragen. Eigene Commits und fremde uncommittete Arbeit bleiben so erhalten;
 überlappende Änderungen benötigen weiterhin eine konkrete Zusammenführung.
+Bei inzwischen verändertem Quellstand werden die kanonischen Kartenquellen
+vor den Produktionsprüfungen zusammengeführt. Importindex, Capability-Register
+und KI-Hints entstehen aus diesem gemeinsamen Stand neu; bestehende
+Capability-Slots beginnen beim aktuellen Gitstand. Die Szenarioliste erhält
+unabhängige Einträge und Kartenmengen durch eine strukturelle Dreiwegeprüfung;
+widersprüchliche Aussagen scheitern sichtbar. Erst danach laufen die
+angegebenen Prüfungen im aktualisierten Produktionscheckout. Prüfung und
+Übernahme sind je Quellrepository seriell; Modellarbeit bleibt parallel.
+Die laufende Prüfung und ein belegter Übernahmeplatz erscheinen als Aktivität.
 Bereits übernommene Dateien werden anhand ihrer Git-Blobs erkannt, auch
 neu hinzugefügte Dateien. Eine Wiederholung prüft die tatsächliche CardSpec
 im Quellprojekt und veröffentlicht denselben Codestand ohne neuen Commit.

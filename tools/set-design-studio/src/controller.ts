@@ -242,6 +242,10 @@ export class StudioController {
               output,
               abort.signal,
               () => this.store.assertProductionCurrent(task.id, token),
+              (message) => {
+                this.store.updateWorker(task.id, token, "activity", message);
+                this.onChange();
+              },
             );
           this.store.finish(task.id, token, output);
           if (production && input.basicDesign!.production!.stage === "layout") {
