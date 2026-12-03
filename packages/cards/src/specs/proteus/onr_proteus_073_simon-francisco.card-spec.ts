@@ -12,6 +12,13 @@ export const cardSpec = {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
       "Install Simon Francisco only in R&D or HQ. During a run in which Simon is accessed, Runner accesses one less card stored in this fort.",
+    localizations: {
+      de: {
+        title: "Simon Francisco",
+        rulesText:
+          "Installiere Simon Francisco nur in R&D oder im HQ. Während eines Runs, in dem auf Simon Francisco zugegriffen wird, greift der Runner auf eine Karte weniger aus diesem Datenfort zu.",
+      },
+    },
   },
   rules: {
     schemaVersion: "card-rules-v1",

@@ -18,6 +18,22 @@ export const cardSpec = {
         actionLabel: "Marcel DeSoleil: Subroutine kopieren",
       },
     ],
+    localizations: {
+      de: {
+        title: "Marcel DeSoleil",
+        rulesText:
+          "[2], trashe die obersten zwei Karten von R&D: Kopiere bis zum Ende des Runs eine Subroutine eines ICE an diesem Datenfort. Die Kopie steht direkt hinter dem Original. Nur während eines Runs.",
+
+        capabilityText: [
+          {
+            capabilityKey: capabilityKey(
+              "during_run_trash_rd_and_copy_subroutine",
+            ),
+            actionLabel: "Subroutine kopieren",
+          },
+        ],
+      },
+    },
   },
   rules: {
     schemaVersion: "card-rules-v1",

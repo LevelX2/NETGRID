@@ -5,12 +5,13 @@ Stand: 03.12.2026
 Der Bestand umfasst alle 33 Originalset-Agenden, alle 26 Originalset-Upgrades,
 alle 106 ICE aus Originalset (60), Proteus (35) und Classic (11),
 alle 56 Nodes aus Originalset (41), Proteus (11) und Classic (4) sowie die
-38 Operations aus Originalset (27), Proteus (8) und Classic (3): 259 eigene
-Illustrationen und 259 vollständige deutsche Kartenbilder.
-Der vollständige Corporation-Pool dieser drei Sets umfasst 291 Karten.
-Noch offen sind 32 deutsche Vollkarten mit eigenen Bildern: Proteus
-10 Agenden und 13 Upgrades, Classic 4 Agenden und 5 Upgrades. Das Originalset
-ist vollständig; ICE, Nodes und Operations sind in allen drei Sets fertig.
+38 Operations aus Originalset (27), Proteus (8) und Classic (3). Hinzu kommen
+die 14 Erweiterungsagenden und 18 Erweiterungsupgrades aus Proteus und
+Classic. Damit liegen alle 291 Corporation-Karten mit eigenen Illustrationen
+und vollständigen deutschen Kartenbildern vor: Originalset 187, Proteus 77,
+Classic 27. Der Gesamtbestand enthält 47 Agenden und 44 Upgrades.
+Die [Corporation-Bildübersicht](../../../../docs/ui-designsets/corporation-de/README.md)
+führt die 32 ergänzten Karten sowie die vergrößerbaren Galerien.
 Die Kartenbilder sind reine Anzeigequellen; CardSpecs und Rules Engine führen
 Regelidentität und Mechanik. Die Printing-ID bindet die Bilddatei.
 

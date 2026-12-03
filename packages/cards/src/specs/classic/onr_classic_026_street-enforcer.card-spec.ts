@@ -12,6 +12,13 @@ export const cardSpec = {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
       "At the start of each run on this data fort, Runner loses [X], where X is equal to the number of tags Runner has.",
+    localizations: {
+      de: {
+        title: "Straßen-Vollstrecker",
+        rulesText:
+          "Zu Beginn jedes Runs auf diesen Datenfort verliert der Runner [X], wobei X seiner Anzahl an Tags entspricht.",
+      },
+    },
   },
   rules: {
     schemaVersion: "card-rules-v1",

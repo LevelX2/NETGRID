@@ -277,14 +277,16 @@ Zugbeginn und Replay geprüft; führend ist
 
 Originalset, Classic und Proteus sind technisch spielbar. Kartenspezifische Autorenwahrheit wird über die zentrale CardSpec-Architektur konsolidiert.
 
-Eigene deutsche Kartenbilder umfassen 33 Originalset-Agenden, 26
-Originalset-Upgrades und alle 106 ICE: Originalset 60, Proteus 35 und Classic
+Eigene deutsche Kartenbilder umfassen alle 47 Agenden, 44 Upgrades und
+106 ICE aus Originalset, Proteus und Classic. Die Agenden verteilen sich auf
+33 / 10 / 4 Karten, die Upgrades auf 26 / 13 / 5 Karten und die ICE auf
+Originalset 60, Proteus 35 und Classic
 11. Alle 56 Nodes liegen im gemeinsamen grünen Platinenrahmen vor:
 Originalset 41, Proteus 11 und Classic 4. Alle 38 Operations sind vollständig:
 Originalset 27, Proteus 8 und Classic 3. Sie verwenden den freigegebenen
 asymmetrischen Kupferrahmen mit größerer linker Metallzunge, offener
 Unterkante und durchgehender beiger Textfläche. Die ersten zehn Bilder sind
-durch den freigegebenen vielfältigeren Motivsatz ersetzt. Alle 259 Karten binden
+durch den freigegebenen vielfältigeren Motivsatz ersetzt. Alle 291 Karten binden
 vollständige deutsche CardSpec-Texte und eigene
 Illustrationen. Die ICE verwenden die gemeinsamen Sentry-, Wall- und
 Code-Gate-Profile; variable gedruckte Stärke bleibt als X erhalten.
@@ -298,12 +300,16 @@ Der gemeinsame Rahmen ist auch auf die sieben Wartungsfenster-Operations
 in Deutsch und Englisch übernommen; Systempflege erhält für beide
 vollständigen Modi gemessenen zusätzlichen Textraum.
 
-Von den insgesamt 291 Corporation-Karten aus Originalset, Proteus und
-Classic fehlen noch 32 eigene deutsche Vollkarten: Proteus 10 Agenden und
-13 Upgrades, Classic 4 Agenden und 5 Upgrades. Das Originalset ist mit
-187 Karten vollständig. Der abgeschlossene Manifestumfang von 259 Karten
-bezieht sich auf die bisher gebundenen Kartentypen je Set; die noch offenen
-Agenden und Upgrades der beiden Erweiterungen sind darin nicht enthalten.
+Der Corporation-Bestand ist für diese drei Sets vollständig: Originalset
+187, Proteus 77 und Classic 27 Karten. Die 32 ergänzten Erweiterungsagenden
+und -upgrades verwenden die gemeinsamen blauen und silbernen Rahmen,
+vollständige deutsche CardSpec-Texte und eigene Illustrationen. Individuelle
+Silhouetten, Farbakzente und Blickfänge sichern den Wiedererkennungswert;
+Köpfe und entscheidende Gegenstände bleiben innerhalb des sichtbaren
+Bildausschnitts. Ihre Aktionstexte sind an die vorhandenen Capability-IDs
+gebunden. Die [Corporation-Bildübersicht](../ui-designsets/corporation-de/README.md)
+führt Bestand, Renderweg und lokale Galerien der 32 Ergänzungen sowie aller
+291 Karten.
 
 Bezahlbare Assets und Upgrades können in der Corp-Hauptphase auch nach der
 letzten Aktion gerezzt werden, bis die Corp den Zug tatsächlich beendet.

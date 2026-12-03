@@ -12,6 +12,13 @@ export const cardSpec = {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
       "When Runner accesses Fetal AI, do 2 Net damage, even if it is not installed. Ignore this effect if Runner accesses Fetal AI from the Archives. If Fetal AI is accessed from R&D, Runner must show it to you. Runner must pay 2 to steal Fetal AI, in addition to any other costs.",
+    localizations: {
+      de: {
+        title: "Embryonale KI",
+        rulesText:
+          "Greift der Runner auf Embryonale KI zu, füge 2 Netzwerkschaden zu, auch wenn sie nicht installiert ist. Ignoriere diesen Effekt bei Zugriff aus den Archiven. Bei Zugriff aus R&D muss der Runner dir die Karte zeigen.\n\nUm Embryonale KI zu stehlen, muss der Runner zusätzlich zu allen anderen Kosten 2 Credits zahlen.",
+      },
+    },
   },
   rules: {
     schemaVersion: "card-rules-v1",

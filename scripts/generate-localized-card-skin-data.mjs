@@ -35,8 +35,8 @@ if (
 const supportedTypes = ["agenda", "upgrade", "ice", "asset", "operation"];
 const sourceSetTypes = {
   "originalset-v1": supportedTypes,
-  proteus: ["ice", "asset", "operation"],
-  classic: ["ice", "asset", "operation"],
+  proteus: supportedTypes,
+  classic: supportedTypes,
 };
 const sourceSetIds = Object.keys(sourceSetTypes);
 function collectorOrdinal(card) {
@@ -60,7 +60,9 @@ const sourcesByPrinting = new Map(
 for (const printingId of bindings.keys())
   if (!sourcesByPrinting.has(printingId))
     throw Error(`Unsupported localized printing: ${printingId}`);
-const agendas = sources.filter((card) => card.type === "agenda");
+const agendas = sources.filter(
+  (card) => card.type === "agenda" && card.setId === "originalset-v1",
+);
 if (
   agendas.length !== 33 ||
   agendas.some((card) => !bindings.has(card.printingId))
@@ -91,6 +93,7 @@ const iceKinds = {
 const subtypeLabels = {
   "gray-ops": "Graue Operation",
   "black-ops": "Schwarze Operation",
+  bad_publicity: "Schlechte Publicity",
   research: "Forschung",
   asset: "Anlage",
   sysop: "Sysop",

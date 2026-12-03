@@ -7,19 +7,19 @@
   "sourceRegistry": "@netgrid/catalog#createRuntimeCardsById",
   "scope": {
     "cardTypes": ["agenda", "upgrade", "ice", "asset", "operation"],
-    "expectedCount": 259,
-    "actualCount": 259,
+    "expectedCount": 291,
+    "actualCount": 291,
     "counts": {
-      "agenda": { "expected": 33, "actual": 33 },
-      "upgrade": { "expected": 26, "actual": 26 },
+      "agenda": { "expected": 47, "actual": 47 },
+      "upgrade": { "expected": 44, "actual": 44 },
       "ice": { "expected": 106, "actual": 106 },
       "asset": { "expected": 56, "actual": 56 },
       "operation": { "expected": 38, "actual": 38 }
     },
     "sets": {
       "originalset-v1": { "expected": 187, "actual": 187 },
-      "proteus": { "expected": 54, "actual": 54 },
-      "classic": { "expected": 18, "actual": 18 }
+      "proteus": { "expected": 77, "actual": 77 },
+      "classic": { "expected": 27, "actual": 27 }
     },
     "displayOnly": true,
     "engineRuleAuthority": false
@@ -6915,6 +6915,390 @@
       }
     },
     {
+      "cardId": 59,
+      "printingId": "onr_proteus_001_ai-board-member",
+      "sourceSetId": "proteus",
+      "collectorNumber": "P001",
+      "sourceTitle": "AI Board Member",
+      "localizedTitle": "KI-Vorstandsmitglied",
+      "frameId": "maintenance-window-agenda-v1",
+      "type": "agenda",
+      "displayOnly": true,
+      "sourceSubtypes": ["ai", "random", "research"],
+      "localizedTypeLabel": "Agenda – KI / Zufall / Forschung",
+      "advancementRequirement": 5,
+      "agendaPoints": 3,
+      "rezCost": null,
+      "trashCost": null,
+      "sourceText": "You may gain an action during each of your turns. At the start of each of your turns, roll a die to see what the action will be for that turn, and then decide whether to take it. On a 1, you may use the action only to install a card; on a 2 or 3, only to gain 1; on a 4, 5, or 6, only to draw a card.",
+      "localizedRulesText": "Du darfst in jedem deiner Züge eine zusätzliche Aktion erhalten. Würfle zu Beginn jedes deiner Züge und entscheide dann, ob du sie nimmst. Bei einer 1 darfst du sie nur zum Installieren einer Karte nutzen, bei 2 oder 3 nur zum Erhalten von 1 Credit und bei 4, 5 oder 6 nur zum Ziehen einer Karte.",
+      "artPrompt": "Use case: stylized-concept.\nAsset type: original illustration for a NETGRID cyberpunk strategy card, artwork only, one image.\nStyle: detailed realistic science-fiction concept illustration, crisp tangible materials, restrained fine painterly texture, readable strong silhouettes and cinematic lighting. This is a separate card with its own subject, composition and palette, not a series starring a recurring character. Avoid heavy blur, fog veils and abstract diagrams of game effects.\nPrimary request: KI-Vorstandsmitglied. An unmistakably nonhuman AI executive occupies a tall angular boardroom chair. Its faceted optical brain is held in an elegant brass and black ceramic cradle with six small articulated task manipulators; a physical document tray, installation module and credit cassette lie on the conference table. Wide boardroom environment, pale ice-blue daylight, ebony stone and warm brass. No people, human faces or holographic portraits.\nComposition: landscape 3:2, full-bleed continuous illustrated environment in every corner. The upper 30 percent must contain only real background architecture or sky because a card title overlaps this area. For people, keep the COMPLETE head including hair strictly between 38 and 58 percent of the total image height; hands and all decisive details stay between 42 and 75 percent. Keep every essential subject inside the central 65 percent of the image width, with generous real environmental breathing room on all sides. Medium-wide framing, no cropped heads, hats, hands or crucial machinery, no close portrait. Large object motifs must also remain clear of the upper third and all edges.\nConstraints: no recurring protagonist and no pale young woman with a short dark bob. No readable text, numbers, logos, watermarks, borders, card frames, black bars, empty margins, collage, official card imagery or UI overlays. One opaque image only.",
+      "artGeneration": {
+        "method": "imagegen built-in",
+        "status": "generated",
+        "generatedOn": "2026-12-03",
+        "sha256": "1873aac1fe97624eb8e5332dbd80da48a85d63353c42aa4ad4249acbc40c8b01",
+        "constraints": [
+          "no official artwork",
+          "no official frame",
+          "no logos",
+          "no readable text in image",
+          "full-bleed environment around the subject",
+          "complete heads clear of the title overlay",
+          "no recurring protagonist"
+        ]
+      },
+      "art": "art/onr_proteus_001_ai-board-member.png",
+      "rendered": {
+        "full": "rendered/full/onr_proteus_001_ai-board-member.png"
+      }
+    },
+    {
+      "cardId": 60,
+      "printingId": "onr_proteus_002_charity-takeover",
+      "sourceSetId": "proteus",
+      "collectorNumber": "P002",
+      "sourceTitle": "Charity Takeover",
+      "localizedTitle": "Stiftungsübernahme",
+      "frameId": "maintenance-window-agenda-v1",
+      "type": "agenda",
+      "displayOnly": true,
+      "sourceSubtypes": ["bad_publicity", "black_ops"],
+      "localizedTypeLabel": "Agenda – Schlechte Publicity / Schwarze Operation",
+      "advancementRequirement": 4,
+      "agendaPoints": 1,
+      "rezCost": null,
+      "trashCost": null,
+      "sourceText": "Gain [9] and 1 Bad Publicity point. If the Corp has 7 or more Bad Publicity points, it loses the game, even if it fulfills victory conditions at the same time.",
+      "localizedRulesText": "Erhalte [9] und 1 Punkt schlechte Publicity. Hat die Korp 7 oder mehr Punkte schlechte Publicity, verliert sie das Spiel, selbst wenn sie zugleich die Siegbedingungen erfüllt.",
+      "artPrompt": "Use case: stylized-concept.\nAsset type: original illustration for a NETGRID cyberpunk strategy card, artwork only, one image.\nStyle: detailed realistic science-fiction concept illustration, crisp tangible materials, restrained fine painterly texture, readable strong silhouettes and cinematic lighting. This is a separate card with its own subject, composition and palette, not a series starring a recurring character. Avoid heavy blur, fog veils and abstract diagrams of game effects.\nPrimary request: Stiftungsübernahme. A corporate takeover of a charitable clinic: armored automated carts remove sealed medical-supply and donation crates through a new secure gate, while an elderly heavyset volunteer in a muted red beanie watches from the center of the clinic entrance. A private credit-transfer case sits in a corporate vehicle. Wide environmental scene, cold blue stone, faded red fabric and sickly amber institutional light. Small complete volunteer, no close portrait, no logos or lettering.\nComposition: landscape 3:2, full-bleed continuous illustrated environment in every corner. The upper 30 percent must contain only real background architecture or sky because a card title overlaps this area. For people, keep the COMPLETE head including hair strictly between 38 and 58 percent of the total image height; hands and all decisive details stay between 42 and 75 percent. Keep every essential subject inside the central 65 percent of the image width, with generous real environmental breathing room on all sides. Medium-wide framing, no cropped heads, hats, hands or crucial machinery, no close portrait. Large object motifs must also remain clear of the upper third and all edges.\nConstraints: no recurring protagonist and no pale young woman with a short dark bob. No readable text, numbers, logos, watermarks, borders, card frames, black bars, empty margins, collage, official card imagery or UI overlays. One opaque image only.",
+      "artGeneration": {
+        "method": "imagegen built-in",
+        "status": "generated",
+        "generatedOn": "2026-12-03",
+        "sha256": "f4c65c5d1ceeb29daf96e8035e682e76167eb5a11aed4f91dc4cba8c81c4726f",
+        "constraints": [
+          "no official artwork",
+          "no official frame",
+          "no logos",
+          "no readable text in image",
+          "full-bleed environment around the subject",
+          "complete heads clear of the title overlay",
+          "no recurring protagonist"
+        ]
+      },
+      "art": "art/onr_proteus_002_charity-takeover.png",
+      "rendered": {
+        "full": "rendered/full/onr_proteus_002_charity-takeover.png"
+      }
+    },
+    {
+      "cardId": 61,
+      "printingId": "onr_proteus_003_corporate-headhunters",
+      "sourceSetId": "proteus",
+      "collectorNumber": "P003",
+      "sourceTitle": "Corporate Headhunters",
+      "localizedTitle": "Konzern-Kopfgeldjäger",
+      "frameId": "maintenance-window-agenda-v1",
+      "type": "agenda",
+      "displayOnly": true,
+      "sourceSubtypes": ["asset"],
+      "localizedTypeLabel": "Agenda – Anlage",
+      "advancementRequirement": 5,
+      "agendaPoints": 3,
+      "rezCost": null,
+      "trashCost": null,
+      "sourceText": "Whenever Corporate Headhunters successfully does damage, Runner 's hand size is reduced by 1. A: Do 1 meat damage. Use this ability only if Runner is tagged.",
+      "localizedRulesText": "Immer wenn Konzern-Kopfgeldjäger erfolgreich Schaden zufügen, sinkt die Handgröße des Runners um 1.\n\nA: Füge 1 Fleischschaden zu. Nur falls der Runner getaggt ist.",
+      "artPrompt": "Use case: stylized-concept.\nAsset type: original illustration for a NETGRID cyberpunk strategy card, artwork only, one image.\nStyle: detailed realistic science-fiction concept illustration, crisp tangible materials, restrained fine painterly texture, readable strong silhouettes and cinematic lighting. This is a separate card with its own subject, composition and palette, not a series starring a recurring character. Avoid heavy blur, fog veils and abstract diagrams of game effects.\nPrimary request: Konzern-Kopfgeldjäger. Three corporate bounty hunters prepare to leave an armored deployment bay. The central veteran is a broad older dark-skinned man with a short grey beard, one chrome temple implant and a scarlet armored coat; his two colleagues wear completely different sealed utility helmets. Weapons remain lowered, a captured unmarked tracking device lies on their equipment rack. Wide gritty environment, wet charcoal steel and restrained red lights. No victims, injury or gore, no recurring young female protagonist.\nComposition: landscape 3:2, full-bleed continuous illustrated environment in every corner. The upper 30 percent must contain only real background architecture or sky because a card title overlaps this area. For people, keep the COMPLETE head including hair strictly between 38 and 58 percent of the total image height; hands and all decisive details stay between 42 and 75 percent. Keep every essential subject inside the central 65 percent of the image width, with generous real environmental breathing room on all sides. Medium-wide framing, no cropped heads, hats, hands or crucial machinery, no close portrait. Large object motifs must also remain clear of the upper third and all edges.\nConstraints: no recurring protagonist and no pale young woman with a short dark bob. No readable text, numbers, logos, watermarks, borders, card frames, black bars, empty margins, collage, official card imagery or UI overlays. One opaque image only.",
+      "artGeneration": {
+        "method": "imagegen built-in",
+        "status": "generated",
+        "generatedOn": "2026-12-03",
+        "sha256": "bdf11e3d3228c1c8a85dbee8af689f6503b96aef742a3f53d3c0da34077f18bc",
+        "constraints": [
+          "no official artwork",
+          "no official frame",
+          "no logos",
+          "no readable text in image",
+          "full-bleed environment around the subject",
+          "complete heads clear of the title overlay",
+          "no recurring protagonist"
+        ]
+      },
+      "art": "art/onr_proteus_003_corporate-headhunters.png",
+      "rendered": {
+        "full": "rendered/full/onr_proteus_003_corporate-headhunters.png"
+      }
+    },
+    {
+      "cardId": 62,
+      "printingId": "onr_proteus_004_fetal-ai",
+      "sourceSetId": "proteus",
+      "collectorNumber": "P004",
+      "sourceTitle": "Fetal AI",
+      "localizedTitle": "Embryonale KI",
+      "frameId": "maintenance-window-agenda-v1",
+      "type": "agenda",
+      "displayOnly": true,
+      "sourceSubtypes": ["ai", "ambush", "asset"],
+      "localizedTypeLabel": "Agenda – KI / Hinterhalt / Anlage",
+      "advancementRequirement": 5,
+      "agendaPoints": 3,
+      "rezCost": null,
+      "trashCost": null,
+      "sourceText": "When Runner accesses Fetal AI, do 2 Net damage, even if it is not installed. Ignore this effect if Runner accesses Fetal AI from the Archives. If Fetal AI is accessed from R&D, Runner must show it to you. Runner must pay 2 to steal Fetal AI, in addition to any other costs.",
+      "localizedRulesText": "Greift der Runner auf Embryonale KI zu, füge 2 Netzwerkschaden zu, auch wenn sie nicht installiert ist. Ignoriere diesen Effekt bei Zugriff aus den Archiven. Bei Zugriff aus R&D muss der Runner dir die Karte zeigen.\n\nUm Embryonale KI zu stehlen, muss der Runner zusätzlich zu allen anderen Kosten 2 Credits zahlen.",
+      "artPrompt": "Use case: stylized-concept.\nAsset type: original illustration for a NETGRID cyberpunk strategy card, artwork only, one image.\nStyle: detailed realistic science-fiction concept illustration, crisp tangible materials, restrained fine painterly texture, readable strong silhouettes and cinematic lighting. This is a separate card with its own subject, composition and palette, not a series starring a recurring character. Avoid heavy blur, fog veils and abstract diagrams of game effects.\nPrimary request: Embryonale KI. An embryonic artificial intelligence grows as a delicate nonhuman optical neural knot inside a transparent fluid-filled research reactor. Fine sapphire glass tendrils curl around a warm amber core, surrounded by protective sensor filaments and precise sterile machinery. A medium-wide laboratory scene with the entire central vessel safely within the image. Pearl white, pale turquoise and amber. No human fetus, human face, people, floating UI or text.\nComposition: landscape 3:2, full-bleed continuous illustrated environment in every corner. The upper 30 percent must contain only real background architecture or sky because a card title overlaps this area. For people, keep the COMPLETE head including hair strictly between 38 and 58 percent of the total image height; hands and all decisive details stay between 42 and 75 percent. Keep every essential subject inside the central 65 percent of the image width, with generous real environmental breathing room on all sides. Medium-wide framing, no cropped heads, hats, hands or crucial machinery, no close portrait. Large object motifs must also remain clear of the upper third and all edges.\nConstraints: no recurring protagonist and no pale young woman with a short dark bob. No readable text, numbers, logos, watermarks, borders, card frames, black bars, empty margins, collage, official card imagery or UI overlays. One opaque image only.",
+      "artGeneration": {
+        "method": "imagegen built-in",
+        "status": "generated",
+        "generatedOn": "2026-12-03",
+        "sha256": "53ee2552644fd3b04b7af6be19f735ea512e7ca19f70748296b133c7023c97cc",
+        "constraints": [
+          "no official artwork",
+          "no official frame",
+          "no logos",
+          "no readable text in image",
+          "full-bleed environment around the subject",
+          "complete heads clear of the title overlay",
+          "no recurring protagonist"
+        ]
+      },
+      "art": "art/onr_proteus_004_fetal-ai.png",
+      "rendered": { "full": "rendered/full/onr_proteus_004_fetal-ai.png" }
+    },
+    {
+      "cardId": 63,
+      "printingId": "onr_proteus_005_marked-accounts",
+      "sourceSetId": "proteus",
+      "collectorNumber": "P005",
+      "sourceTitle": "Marked Accounts",
+      "localizedTitle": "Markierte Konten",
+      "frameId": "maintenance-window-agenda-v1",
+      "type": "agenda",
+      "displayOnly": true,
+      "sourceSubtypes": ["ambush", "gray_ops"],
+      "localizedTypeLabel": "Agenda – Hinterhalt / Graue Operation",
+      "advancementRequirement": 4,
+      "agendaPoints": 2,
+      "rezCost": null,
+      "trashCost": null,
+      "sourceText": "When Runner accesses Marked Accounts, give Runner a tag, even if it is not installed. If Marked Accounts is accessed from R&D, Runner must show it to you.",
+      "localizedRulesText": "Greift der Runner auf Markierte Konten zu, gib ihm einen Tag, auch wenn die Karte nicht installiert ist. Bei Zugriff aus R&D muss der Runner sie dir zeigen.",
+      "artPrompt": "Use case: stylized-concept.\nAsset type: original illustration for a NETGRID cyberpunk strategy card, artwork only, one image.\nStyle: detailed realistic science-fiction concept illustration, crisp tangible materials, restrained fine painterly texture, readable strong silhouettes and cinematic lighting. This is a separate card with its own subject, composition and palette, not a series starring a recurring character. Avoid heavy blur, fog veils and abstract diagrams of game effects.\nPrimary request: Markierte Konten. Several sealed physical account ledgers in slim black translucent finance cassettes rest inside an open vault drawer. A tiny amber homing bead is concealed in the spine of the central cassette, with a precise fiber link leading into the drawer's tracking mechanism. Medium-wide still life, burgundy leather, black nickel and warm ivory task light. No people, faces, readable records or interface graphics.\nComposition: landscape 3:2, full-bleed continuous illustrated environment in every corner. The upper 30 percent must contain only real background architecture or sky because a card title overlaps this area. For people, keep the COMPLETE head including hair strictly between 38 and 58 percent of the total image height; hands and all decisive details stay between 42 and 75 percent. Keep every essential subject inside the central 65 percent of the image width, with generous real environmental breathing room on all sides. Medium-wide framing, no cropped heads, hats, hands or crucial machinery, no close portrait. Large object motifs must also remain clear of the upper third and all edges.\nConstraints: no recurring protagonist and no pale young woman with a short dark bob. No readable text, numbers, logos, watermarks, borders, card frames, black bars, empty margins, collage, official card imagery or UI overlays. One opaque image only.",
+      "artGeneration": {
+        "method": "imagegen built-in",
+        "status": "generated",
+        "generatedOn": "2026-12-03",
+        "sha256": "ffa73774066870907053b005a89202d03eff3c6939e7f98e8cf0a4eddb0aff55",
+        "constraints": [
+          "no official artwork",
+          "no official frame",
+          "no logos",
+          "no readable text in image",
+          "full-bleed environment around the subject",
+          "complete heads clear of the title overlay",
+          "no recurring protagonist"
+        ]
+      },
+      "art": "art/onr_proteus_005_marked-accounts.png",
+      "rendered": {
+        "full": "rendered/full/onr_proteus_005_marked-accounts.png"
+      }
+    },
+    {
+      "cardId": 64,
+      "printingId": "onr_proteus_006_please-dont-choke-anyone",
+      "sourceSetId": "proteus",
+      "collectorNumber": "P006",
+      "sourceTitle": "Please Don't Choke Anyone",
+      "localizedTitle": "Bitte niemanden würgen",
+      "frameId": "maintenance-window-agenda-v1",
+      "type": "agenda",
+      "displayOnly": true,
+      "sourceSubtypes": ["gray_ops"],
+      "localizedTypeLabel": "Agenda – Graue Operation",
+      "advancementRequirement": 4,
+      "agendaPoints": 2,
+      "rezCost": null,
+      "trashCost": null,
+      "sourceText": "For each 1 damage you successfully do, you may choose instead to prevent that damage and put a PDCA counter on Please Don't Choke Anyone. PDCA counter: Gain an action. Use this ability only once per turn and only during your turn.",
+      "localizedRulesText": "Für je 1 Schaden, den du erfolgreich zufügst, darfst du stattdessen den Schaden verhindern und einen PDCA-Counter auf Bitte niemanden würgen legen.\n\nPDCA-Counter: Erhalte eine Aktion. Nur einmal pro Zug und nur während deines Zuges.",
+      "artPrompt": "Use case: stylized-concept.\nAsset type: original illustration for a NETGRID cyberpunk strategy card, artwork only, one image.\nStyle: detailed realistic science-fiction concept illustration, crisp tangible materials, restrained fine painterly texture, readable strong silhouettes and cinematic lighting. This is a separate card with its own subject, composition and palette, not a series starring a recurring character. Avoid heavy blur, fog veils and abstract diagrams of game effects.\nPrimary request: Bitte niemanden würgen. A corporate security instructor de-escalates an incident inside a training hall. She is an older East Asian woman with close-cropped silver hair and a bright orange structured jacket, shown small in three-quarter profile with an open stop gesture. In front of her a compact restraint robot lowers its tools while a red impact pulse is safely captured in a row of amber energy capsules. Wide room, clean teal-grey materials, no assault, hands at throats, injury or gore. No youthful dark-bobbed woman.\nComposition: landscape 3:2, full-bleed continuous illustrated environment in every corner. The upper 30 percent must contain only real background architecture or sky because a card title overlaps this area. For people, keep the COMPLETE head including hair strictly between 38 and 58 percent of the total image height; hands and all decisive details stay between 42 and 75 percent. Keep every essential subject inside the central 65 percent of the image width, with generous real environmental breathing room on all sides. Medium-wide framing, no cropped heads, hats, hands or crucial machinery, no close portrait. Large object motifs must also remain clear of the upper third and all edges.\nConstraints: no recurring protagonist and no pale young woman with a short dark bob. No readable text, numbers, logos, watermarks, borders, card frames, black bars, empty margins, collage, official card imagery or UI overlays. One opaque image only.",
+      "artGeneration": {
+        "method": "imagegen built-in",
+        "status": "generated",
+        "generatedOn": "2026-12-03",
+        "sha256": "4fdc792e485f4d41facf5d6b51ee4044325a84b981c225db73fbd1186ad780ab",
+        "constraints": [
+          "no official artwork",
+          "no official frame",
+          "no logos",
+          "no readable text in image",
+          "full-bleed environment around the subject",
+          "complete heads clear of the title overlay",
+          "no recurring protagonist"
+        ]
+      },
+      "art": "art/onr_proteus_006_please-dont-choke-anyone.png",
+      "rendered": {
+        "full": "rendered/full/onr_proteus_006_please-dont-choke-anyone.png"
+      }
+    },
+    {
+      "cardId": 65,
+      "printingId": "onr_proteus_007_project-venice",
+      "sourceSetId": "proteus",
+      "collectorNumber": "P007",
+      "sourceTitle": "Project Venice",
+      "localizedTitle": "Projekt Venedig",
+      "frameId": "maintenance-window-agenda-v1",
+      "type": "agenda",
+      "displayOnly": true,
+      "sourceSubtypes": ["asset"],
+      "localizedTypeLabel": "Agenda – Anlage",
+      "advancementRequirement": 4,
+      "agendaPoints": 2,
+      "rezCost": null,
+      "trashCost": null,
+      "sourceText": "For every three advancement counters over Project Venice 's difficulty that are on Project Venice when you score it, gain an action during each of your turns.",
+      "localizedRulesText": "Für je drei Entwicklungsmarker, die beim Werten von Projekt Venedig über seiner Entwicklungsanforderung liegen, erhältst du in jedem deiner Züge eine Aktion.",
+      "artPrompt": "Use case: stylized-concept.\nAsset type: original illustration for a NETGRID cyberpunk strategy card, artwork only, one image.\nStyle: detailed realistic science-fiction concept illustration, crisp tangible materials, restrained fine painterly texture, readable strong silhouettes and cinematic lighting. This is a separate card with its own subject, composition and palette, not a series starring a recurring character. Avoid heavy blur, fog veils and abstract diagrams of game effects.\nPrimary request: Projekt Venedig. A grand corporate construction project rises from a futuristic lagoon: modular pale stone buildings on tiered waterborne platforms, elegant bridges, small unmanned work barges and precise hydraulic foundations. The central project expands in clearly stacked structural stages. Wide architectural scene, rose-gold dawn, deep lagoon green and pale ivory; no people, portraits, signage or official landmarks copied from card art.\nComposition: landscape 3:2, full-bleed continuous illustrated environment in every corner. The upper 30 percent must contain only real background architecture or sky because a card title overlaps this area. For people, keep the COMPLETE head including hair strictly between 38 and 58 percent of the total image height; hands and all decisive details stay between 42 and 75 percent. Keep every essential subject inside the central 65 percent of the image width, with generous real environmental breathing room on all sides. Medium-wide framing, no cropped heads, hats, hands or crucial machinery, no close portrait. Large object motifs must also remain clear of the upper third and all edges.\nConstraints: no recurring protagonist and no pale young woman with a short dark bob. No readable text, numbers, logos, watermarks, borders, card frames, black bars, empty margins, collage, official card imagery or UI overlays. One opaque image only.",
+      "artGeneration": {
+        "method": "imagegen built-in",
+        "status": "generated",
+        "generatedOn": "2026-12-03",
+        "sha256": "29415995bd4ba6b18a9ac264892ce442b3cfd7ef07bcd683ecbd835b37eb8fff",
+        "constraints": [
+          "no official artwork",
+          "no official frame",
+          "no logos",
+          "no readable text in image",
+          "full-bleed environment around the subject",
+          "complete heads clear of the title overlay",
+          "no recurring protagonist"
+        ]
+      },
+      "art": "art/onr_proteus_007_project-venice.png",
+      "rendered": { "full": "rendered/full/onr_proteus_007_project-venice.png" }
+    },
+    {
+      "cardId": 66,
+      "printingId": "onr_proteus_008_project-zurich",
+      "sourceSetId": "proteus",
+      "collectorNumber": "P008",
+      "sourceTitle": "Project Zurich",
+      "localizedTitle": "Projekt Zürich",
+      "frameId": "maintenance-window-agenda-v1",
+      "type": "agenda",
+      "displayOnly": true,
+      "sourceSubtypes": ["asset"],
+      "localizedTypeLabel": "Agenda – Anlage",
+      "advancementRequirement": 3,
+      "agendaPoints": 2,
+      "rezCost": null,
+      "trashCost": null,
+      "sourceText": "For every two advancement counters over Project Zurich 's difficulty that are on Project Zurich when you score it, gain 1 at the start of each of your turns.",
+      "localizedRulesText": "Für je zwei Entwicklungsmarker, die beim Werten von Projekt Zürich über seiner Entwicklungsanforderung liegen, erhältst du zu Beginn jedes deiner Züge 1 Credit.",
+      "artPrompt": "Use case: stylized-concept.\nAsset type: original illustration for a NETGRID cyberpunk strategy card, artwork only, one image.\nStyle: detailed realistic science-fiction concept illustration, crisp tangible materials, restrained fine painterly texture, readable strong silhouettes and cinematic lighting. This is a separate card with its own subject, composition and palette, not a series starring a recurring character. Avoid heavy blur, fog veils and abstract diagrams of game effects.\nPrimary request: Projekt Zürich. A monumental corporate reserve vault and financial server tower stands on a snowy Alpine bridge above a clean mountain valley. Polished dark metal and pale stone security terraces surround a single luminous green reserve chamber; tiny autonomous delivery pods move between successive levels. Wide crisp architectural view, snow white, cool slate and emerald light. No people, faces, national flags, text or logos.\nComposition: landscape 3:2, full-bleed continuous illustrated environment in every corner. The upper 30 percent must contain only real background architecture or sky because a card title overlaps this area. For people, keep the COMPLETE head including hair strictly between 38 and 58 percent of the total image height; hands and all decisive details stay between 42 and 75 percent. Keep every essential subject inside the central 65 percent of the image width, with generous real environmental breathing room on all sides. Medium-wide framing, no cropped heads, hats, hands or crucial machinery, no close portrait. Large object motifs must also remain clear of the upper third and all edges.\nConstraints: no recurring protagonist and no pale young woman with a short dark bob. No readable text, numbers, logos, watermarks, borders, card frames, black bars, empty margins, collage, official card imagery or UI overlays. One opaque image only.",
+      "artGeneration": {
+        "method": "imagegen built-in",
+        "status": "generated",
+        "generatedOn": "2026-12-03",
+        "sha256": "5c529ca7dbbe41cf7ce248b4afb5ccf099b8a079f675c317c38ac64fdcbf140e",
+        "constraints": [
+          "no official artwork",
+          "no official frame",
+          "no logos",
+          "no readable text in image",
+          "full-bleed environment around the subject",
+          "complete heads clear of the title overlay",
+          "no recurring protagonist"
+        ]
+      },
+      "art": "art/onr_proteus_008_project-zurich.png",
+      "rendered": { "full": "rendered/full/onr_proteus_008_project-zurich.png" }
+    },
+    {
+      "cardId": 67,
+      "printingId": "onr_proteus_009_viral-breeding-ground",
+      "sourceSetId": "proteus",
+      "collectorNumber": "P009",
+      "sourceTitle": "Viral Breeding Ground",
+      "localizedTitle": "Virus-Brutstätte",
+      "frameId": "maintenance-window-agenda-v1",
+      "type": "agenda",
+      "displayOnly": true,
+      "sourceSubtypes": ["ambush", "research", "virus"],
+      "localizedTypeLabel": "Agenda – Hinterhalt / Forschung / Virus",
+      "advancementRequirement": 4,
+      "agendaPoints": 2,
+      "rezCost": null,
+      "trashCost": null,
+      "sourceText": "When you score Breeding Ground, trash all cards installed in or on the fort Breeding Ground was installed in. When Runner accesses Breeding Ground, choose up to two programs for each advancement counter on Breeding Ground; Runner brings those programs into his or her hand.",
+      "localizedRulesText": "Wenn du Virus-Brutstätte wertest, trashe alle Karten, die in oder an dem Datenfort installiert sind, in dem sie installiert war.\n\nGreift der Runner auf Virus-Brutstätte zu, wähle für jeden Entwicklungsmarker auf ihr bis zu zwei Programme; der Runner nimmt diese Programme auf seine Hand.",
+      "artPrompt": "Use case: stylized-concept.\nAsset type: original illustration for a NETGRID cyberpunk strategy card, artwork only, one image.\nStyle: detailed realistic science-fiction concept illustration, crisp tangible materials, restrained fine painterly texture, readable strong silhouettes and cinematic lighting. This is a separate card with its own subject, composition and palette, not a series starring a recurring character. Avoid heavy blur, fog veils and abstract diagrams of game effects.\nPrimary request: Virus-Brutstätte. A dangerous viral breeding chamber inside an abandoned defense server hall. Thornlike emerald and crimson crystalline growth spreads through a central incubator while intact program capsules are forcefully expelled into transparent return tubes. The surrounding defense housings stand open and deserted. Medium-wide technical scene, sharply defined tangible surfaces, deep forest green and red crystal light. No biological gore, people, faces or abstract UI diagram.\nComposition: landscape 3:2, full-bleed continuous illustrated environment in every corner. The upper 30 percent must contain only real background architecture or sky because a card title overlaps this area. For people, keep the COMPLETE head including hair strictly between 38 and 58 percent of the total image height; hands and all decisive details stay between 42 and 75 percent. Keep every essential subject inside the central 65 percent of the image width, with generous real environmental breathing room on all sides. Medium-wide framing, no cropped heads, hats, hands or crucial machinery, no close portrait. Large object motifs must also remain clear of the upper third and all edges.\nConstraints: no recurring protagonist and no pale young woman with a short dark bob. No readable text, numbers, logos, watermarks, borders, card frames, black bars, empty margins, collage, official card imagery or UI overlays. One opaque image only.",
+      "artGeneration": {
+        "method": "imagegen built-in",
+        "status": "generated",
+        "generatedOn": "2026-12-03",
+        "sha256": "55df2bb59b08bcb94452bd5d9ed272c02fdc540e589b70e5c897bd22e55ffe62",
+        "constraints": [
+          "no official artwork",
+          "no official frame",
+          "no logos",
+          "no readable text in image",
+          "full-bleed environment around the subject",
+          "complete heads clear of the title overlay",
+          "no recurring protagonist"
+        ]
+      },
+      "art": "art/onr_proteus_009_viral-breeding-ground.png",
+      "rendered": {
+        "full": "rendered/full/onr_proteus_009_viral-breeding-ground.png"
+      }
+    },
+    {
+      "cardId": 68,
+      "printingId": "onr_proteus_010_world-domination",
+      "sourceSetId": "proteus",
+      "collectorNumber": "P010",
+      "sourceTitle": "World Domination",
+      "localizedTitle": "Weltherrschaft",
+      "frameId": "maintenance-window-agenda-v1",
+      "type": "agenda",
+      "displayOnly": true,
+      "sourceSubtypes": ["black_ops"],
+      "localizedTypeLabel": "Agenda – Schwarze Operation",
+      "advancementRequirement": 12,
+      "agendaPoints": 3,
+      "rezCost": null,
+      "trashCost": null,
+      "sourceText": "Score an additional 4 agenda points when you score World Domination.",
+      "localizedRulesText": "Wenn du Weltherrschaft wertest, erhältst du 4 zusätzliche Agendapunkte.",
+      "artPrompt": "Use case: stylized-concept.\nAsset type: original illustration for a NETGRID cyberpunk strategy card, artwork only, one image.\nStyle: detailed realistic science-fiction concept illustration, crisp tangible materials, restrained fine painterly texture, readable strong silhouettes and cinematic lighting. This is a separate card with its own subject, composition and palette, not a series starring a recurring character. Avoid heavy blur, fog veils and abstract diagrams of game effects.\nPrimary request: Weltherrschaft. A breathtaking wide orbital view of Earth encircled by an immense corporate command lattice: a central black-and-gold orbital citadel connects to precise rings and tethered ground stations across the planet. The entire main citadel and its decisive connections sit in the middle of the scene, surrounded by generous space and blue atmosphere. Grand original science-fiction architecture, azure, pale gold and black. No people, faces, company logos, national flags or readable text.\nComposition: landscape 3:2, full-bleed continuous illustrated environment in every corner. The upper 30 percent must contain only real background architecture or sky because a card title overlaps this area. For people, keep the COMPLETE head including hair strictly between 38 and 58 percent of the total image height; hands and all decisive details stay between 42 and 75 percent. Keep every essential subject inside the central 65 percent of the image width, with generous real environmental breathing room on all sides. Medium-wide framing, no cropped heads, hats, hands or crucial machinery, no close portrait. Large object motifs must also remain clear of the upper third and all edges.\nConstraints: no recurring protagonist and no pale young woman with a short dark bob. No readable text, numbers, logos, watermarks, borders, card frames, black bars, empty margins, collage, official card imagery or UI overlays. One opaque image only.",
+      "artGeneration": {
+        "method": "imagegen built-in",
+        "status": "generated",
+        "generatedOn": "2026-12-03",
+        "sha256": "322729faf8bf46854c9d6772d8b01b5290e941599e59dd7ba6d30549e337ea53",
+        "constraints": [
+          "no official artwork",
+          "no official frame",
+          "no logos",
+          "no readable text in image",
+          "full-bleed environment around the subject",
+          "complete heads clear of the title overlay",
+          "no recurring protagonist"
+        ]
+      },
+      "art": "art/onr_proteus_010_world-domination.png",
+      "rendered": {
+        "full": "rendered/full/onr_proteus_010_world-domination.png"
+      }
+    },
+    {
       "cardId": 69,
       "printingId": "onr_proteus_011_brain-wash",
       "sourceSetId": "proteus",
@@ -8842,6 +9226,43 @@
       }
     },
     {
+      "cardId": 118,
+      "printingId": "onr_proteus_060_herman-revista",
+      "sourceSetId": "proteus",
+      "collectorNumber": "P060",
+      "sourceTitle": "Herman Revista",
+      "localizedTitle": "Herman Revista",
+      "frameId": "maintenance-window-upgrade-v1",
+      "type": "upgrade",
+      "displayOnly": true,
+      "sourceSubtypes": ["sysop"],
+      "localizedTypeLabel": "Upgrade – Sysop",
+      "advancementRequirement": null,
+      "agendaPoints": null,
+      "rezCost": 1,
+      "trashCost": 4,
+      "sourceText": "[0]: Rearrange the ice installed on this fort. Use this ability only at the start of a run on this data fort.",
+      "localizedRulesText": "[0]: Ordne die an diesem Datenfort installierten ICE neu. Nur zu Beginn eines Runs auf diesen Datenfort.",
+      "artPrompt": "Use case: stylized-concept.\nAsset type: original illustration for a NETGRID cyberpunk strategy card, artwork only, one image.\nStyle: detailed realistic science-fiction concept illustration, crisp tangible materials, restrained fine painterly texture, readable strong silhouettes and cinematic lighting. This is a separate card with its own subject, composition and palette, not a series starring a recurring character. Avoid heavy blur, fog veils and abstract diagrams of game effects.\nPrimary request: Herman Revista. Herman Revista is an original older heavyset male systems operator with pale freckled skin, thick rust-red curls, a full grey-streaked beard and round safety glasses. Wearing a brown leather utility apron over a cyan shirt, he stands at a physical switchyard table and moves one defense-server carriage onto a new rail. Medium-wide industrial daylight scene, complete head centered well below the upper third, a large real workshop around him. No resemblance to other card characters.\nComposition: landscape 3:2, full-bleed continuous illustrated environment in every corner. The upper 30 percent must contain only real background architecture or sky because a card title overlaps this area. For people, keep the COMPLETE head including hair strictly between 38 and 58 percent of the total image height; hands and all decisive details stay between 42 and 75 percent. Keep every essential subject inside the central 65 percent of the image width, with generous real environmental breathing room on all sides. Medium-wide framing, no cropped heads, hats, hands or crucial machinery, no close portrait. Large object motifs must also remain clear of the upper third and all edges.\nConstraints: no recurring protagonist and no pale young woman with a short dark bob. No readable text, numbers, logos, watermarks, borders, card frames, black bars, empty margins, collage, official card imagery or UI overlays. One opaque image only.",
+      "artGeneration": {
+        "method": "imagegen built-in",
+        "status": "generated",
+        "generatedOn": "2026-12-03",
+        "sha256": "48458ccf078c471692ad49bdce0e59431f1d5344ea3d0f8cccd0382e6a5ed76a",
+        "constraints": [
+          "no official artwork",
+          "no official frame",
+          "no logos",
+          "no readable text in image",
+          "full-bleed environment around the subject",
+          "complete heads clear of the title overlay",
+          "no recurring protagonist"
+        ]
+      },
+      "art": "art/onr_proteus_060_herman-revista.png",
+      "rendered": { "full": "rendered/full/onr_proteus_060_herman-revista.png" }
+    },
+    {
       "cardId": 119,
       "printingId": "onr_proteus_061_ldl-traffic-analyzers",
       "sourceSetId": "proteus",
@@ -8880,6 +9301,234 @@
       }
     },
     {
+      "cardId": 120,
+      "printingId": "onr_proteus_062_lesley-major",
+      "sourceSetId": "proteus",
+      "collectorNumber": "P062",
+      "sourceTitle": "Lesley Major",
+      "localizedTitle": "Lesley Major",
+      "frameId": "maintenance-window-upgrade-v1",
+      "type": "upgrade",
+      "displayOnly": true,
+      "sourceSubtypes": ["sysop"],
+      "localizedTypeLabel": "Upgrade – Sysop",
+      "advancementRequirement": null,
+      "agendaPoints": null,
+      "rezCost": 0,
+      "trashCost": 0,
+      "sourceText": "Install Lesley Major only in a subsidiary data fort. [5]: Add two advancement counters, at no cost, to a card installed in this data fort. Use this ability only when Runner passes the last piece of ice on this fort, and only once per run.",
+      "localizedRulesText": "Installiere Lesley Major nur in einem Neben-Datenfort.\n\n[5]: Lege kostenlos zwei Entwicklungsmarker auf eine in diesem Datenfort installierte Karte. Nur wenn der Runner das letzte ICE an diesem Datenfort passiert, und nur einmal pro Run.",
+      "artPrompt": "Use case: stylized-concept.\nAsset type: original illustration for a NETGRID cyberpunk strategy card, artwork only, one image.\nStyle: detailed realistic science-fiction concept illustration, crisp tangible materials, restrained fine painterly texture, readable strong silhouettes and cinematic lighting. This is a separate card with its own subject, composition and palette, not a series starring a recurring character. Avoid heavy blur, fog veils and abstract diagrams of game effects.\nPrimary request: Lesley Major. Lesley Major is an original tall middle-aged Black woman systems engineer with long silver braids and a yellow technical coat. She stands in three-quarter view on a raised platform inside a subsidiary defense tower, carefully fitting a pair of solid gold development modules into a project socket as a distant security gate closes. Complete head and hands safely centered, wide architectural environment, cobalt glass and bright yellow fabric. Distinct mature face, no short black bob.\nComposition: landscape 3:2, full-bleed continuous illustrated environment in every corner. The upper 30 percent must contain only real background architecture or sky because a card title overlaps this area. For people, keep the COMPLETE head including hair strictly between 38 and 58 percent of the total image height; hands and all decisive details stay between 42 and 75 percent. Keep every essential subject inside the central 65 percent of the image width, with generous real environmental breathing room on all sides. Medium-wide framing, no cropped heads, hats, hands or crucial machinery, no close portrait. Large object motifs must also remain clear of the upper third and all edges.\nConstraints: no recurring protagonist and no pale young woman with a short dark bob. No readable text, numbers, logos, watermarks, borders, card frames, black bars, empty margins, collage, official card imagery or UI overlays. One opaque image only.",
+      "artGeneration": {
+        "method": "imagegen built-in",
+        "status": "generated",
+        "generatedOn": "2026-12-03",
+        "sha256": "c15eb8169e8cb8c37a19926e43a828466702842f888f8caa2fa20a2ed7012e3d",
+        "constraints": [
+          "no official artwork",
+          "no official frame",
+          "no logos",
+          "no readable text in image",
+          "full-bleed environment around the subject",
+          "complete heads clear of the title overlay",
+          "no recurring protagonist"
+        ]
+      },
+      "art": "art/onr_proteus_062_lesley-major.png",
+      "rendered": { "full": "rendered/full/onr_proteus_062_lesley-major.png" }
+    },
+    {
+      "cardId": 121,
+      "printingId": "onr_proteus_063_lisa-blight",
+      "sourceSetId": "proteus",
+      "collectorNumber": "P063",
+      "sourceTitle": "Lisa Blight",
+      "localizedTitle": "Lisa Blight",
+      "frameId": "maintenance-window-upgrade-v1",
+      "type": "upgrade",
+      "displayOnly": true,
+      "sourceSubtypes": ["sysop"],
+      "localizedTypeLabel": "Upgrade – Sysop",
+      "advancementRequirement": null,
+      "agendaPoints": null,
+      "rezCost": 0,
+      "trashCost": 2,
+      "sourceText": "[1], Discard a card at random: Repeat one subroutine on a piece of ice on this fort, until the end of the run. Treat the copy of the subroutine as if it appeared immediately after the original subroutine. Use this ability only during a run.",
+      "localizedRulesText": "[1], wirf eine zufällige Karte ab: Kopiere bis zum Ende des Runs eine Subroutine eines ICE an diesem Datenfort. Die Kopie steht direkt hinter dem Original. Nur während eines Runs.",
+      "artPrompt": "Use case: stylized-concept.\nAsset type: original illustration for a NETGRID cyberpunk strategy card, artwork only, one image.\nStyle: detailed realistic science-fiction concept illustration, crisp tangible materials, restrained fine painterly texture, readable strong silhouettes and cinematic lighting. This is a separate card with its own subject, composition and palette, not a series starring a recurring character. Avoid heavy blur, fog veils and abstract diagrams of game effects.\nPrimary request: Lisa Blight. Lisa Blight is an original young adult punk systems operator with pale skin, long acid-green hair tied high with one shaved side, silver ear cuffs and a frayed violet-grey jacket. She works standing at a wall-mounted physical signal duplicator; one opaque project sheet drops into a disposal chute while paired light pulses travel through adjacent glass channels. Medium-wide magenta and graphite machine room, complete distinctive head well below the upper third, no dark bob and no character portrait close-up.\nComposition: landscape 3:2, full-bleed continuous illustrated environment in every corner. The upper 30 percent must contain only real background architecture or sky because a card title overlaps this area. For people, keep the COMPLETE head including hair strictly between 38 and 58 percent of the total image height; hands and all decisive details stay between 42 and 75 percent. Keep every essential subject inside the central 65 percent of the image width, with generous real environmental breathing room on all sides. Medium-wide framing, no cropped heads, hats, hands or crucial machinery, no close portrait. Large object motifs must also remain clear of the upper third and all edges.\nConstraints: no recurring protagonist and no pale young woman with a short dark bob. No readable text, numbers, logos, watermarks, borders, card frames, black bars, empty margins, collage, official card imagery or UI overlays. One opaque image only.\nThumbnail readability: one unmistakable focal object or person, strong silhouette, crisp light-dark separation and a deliberate limited palette with one memorable accent. Preserve material color; avoid a uniform muddy brown, grey-green or teal wash. This card must be individually recognizable among other cards at small size.",
+      "artGeneration": {
+        "method": "imagegen built-in",
+        "status": "generated",
+        "generatedOn": "2026-12-03",
+        "sha256": "b91202bcdfb05a954c285bd8df49d5f042a87c2c4ec7f9384bfcb76adc1a9fa1",
+        "constraints": [
+          "no official artwork",
+          "no official frame",
+          "no logos",
+          "no readable text in image",
+          "full-bleed environment around the subject",
+          "complete heads clear of the title overlay",
+          "no recurring protagonist"
+        ]
+      },
+      "art": "art/onr_proteus_063_lisa-blight.png",
+      "rendered": { "full": "rendered/full/onr_proteus_063_lisa-blight.png" }
+    },
+    {
+      "cardId": 122,
+      "printingId": "onr_proteus_064_marcel-desoleil",
+      "sourceSetId": "proteus",
+      "collectorNumber": "P064",
+      "sourceTitle": "Marcel DeSoleil",
+      "localizedTitle": "Marcel DeSoleil",
+      "frameId": "maintenance-window-upgrade-v1",
+      "type": "upgrade",
+      "displayOnly": true,
+      "sourceSubtypes": ["sysop"],
+      "localizedTypeLabel": "Upgrade – Sysop",
+      "advancementRequirement": null,
+      "agendaPoints": null,
+      "rezCost": 0,
+      "trashCost": 2,
+      "sourceText": "[2], Trash the top two cards stored in R&D: Repeat one subroutine on a piece of ice on this fort, until the end of the run. Treat the copy of the subroutine as if it appeared immediately after the original subroutine. Use this ability only during a run.",
+      "localizedRulesText": "[2], trashe die obersten zwei Karten von R&D: Kopiere bis zum Ende des Runs eine Subroutine eines ICE an diesem Datenfort. Die Kopie steht direkt hinter dem Original. Nur während eines Runs.",
+      "artPrompt": "Use case: stylized-concept.\nAsset type: original illustration for a NETGRID cyberpunk strategy card, artwork only, one image.\nStyle: detailed realistic science-fiction concept illustration, crisp tangible materials, restrained fine painterly texture, readable strong silhouettes and cinematic lighting. This is a separate card with its own subject, composition and palette, not a series starring a recurring character. Avoid heavy blur, fog veils and abstract diagrams of game effects.\nPrimary request: Marcel DeSoleil. Marcel DeSoleil is an original older North African male technician with warm brown skin, a white goatee, a bald crown with long white side hair and a cream-and-teal work jacket. On an elevated archive gallery he feeds two opaque data sheets into a small shredder while adjusting a paired optical echo lens with his other hand. Wide three-quarter scene, complete head and hands within the middle, warm stone, cream cloth and violet glass. Different posture and architecture from other operators.\nComposition: landscape 3:2, full-bleed continuous illustrated environment in every corner. The upper 30 percent must contain only real background architecture or sky because a card title overlaps this area. For people, keep the COMPLETE head including hair strictly between 38 and 58 percent of the total image height; hands and all decisive details stay between 42 and 75 percent. Keep every essential subject inside the central 65 percent of the image width, with generous real environmental breathing room on all sides. Medium-wide framing, no cropped heads, hats, hands or crucial machinery, no close portrait. Large object motifs must also remain clear of the upper third and all edges.\nConstraints: no recurring protagonist and no pale young woman with a short dark bob. No readable text, numbers, logos, watermarks, borders, card frames, black bars, empty margins, collage, official card imagery or UI overlays. One opaque image only.\nThumbnail readability: one unmistakable focal object or person, strong silhouette, crisp light-dark separation and a deliberate limited palette with one memorable accent. Preserve material color; avoid a uniform muddy brown, grey-green or teal wash. This card must be individually recognizable among other cards at small size.",
+      "artGeneration": {
+        "method": "imagegen built-in",
+        "status": "generated",
+        "generatedOn": "2026-12-03",
+        "sha256": "15fc178b76ff721f2448369dd0ec8ef5cc38257280b636f20ec427a846b23846",
+        "constraints": [
+          "no official artwork",
+          "no official frame",
+          "no logos",
+          "no readable text in image",
+          "full-bleed environment around the subject",
+          "complete heads clear of the title overlay",
+          "no recurring protagonist"
+        ]
+      },
+      "art": "art/onr_proteus_064_marcel-desoleil.png",
+      "rendered": {
+        "full": "rendered/full/onr_proteus_064_marcel-desoleil.png"
+      }
+    },
+    {
+      "cardId": 123,
+      "printingId": "onr_proteus_065_networked-center",
+      "sourceSetId": "proteus",
+      "collectorNumber": "P065",
+      "sourceTitle": "Networked Center",
+      "localizedTitle": "Vernetzte Zentrale",
+      "frameId": "maintenance-window-upgrade-v1",
+      "type": "upgrade",
+      "displayOnly": true,
+      "sourceSubtypes": ["asset", "region"],
+      "localizedTypeLabel": "Upgrade – Anlage / Region",
+      "advancementRequirement": null,
+      "agendaPoints": null,
+      "rezCost": 4,
+      "trashCost": 3,
+      "sourceText": "The difficulty of Gray Ops agendas installed in this fort is reduced by 1. Rez a region when you install it. Install a region only if you can pay to rez it. Only one region may be installed in each fort. Trash older ones.",
+      "localizedRulesText": "Die Entwicklungsanforderung von Agenden des Typs Graue Operation in diesem Datenfort ist um 1 reduziert.\n\nRezze eine Region bei der Installation. Installiere sie nur, wenn du ihre Rezkosten bezahlen kannst. Pro Datenfort darf nur eine Region installiert sein; trashe ältere Regionen.",
+      "artPrompt": "Use case: stylized-concept.\nAsset type: original illustration for a NETGRID cyberpunk strategy card, artwork only, one image.\nStyle: detailed realistic science-fiction concept illustration, crisp tangible materials, restrained fine painterly texture, readable strong silhouettes and cinematic lighting. This is a separate card with its own subject, composition and palette, not a series starring a recurring character. Avoid heavy blur, fog veils and abstract diagrams of game effects.\nPrimary request: Vernetzte Zentrale. An original corporate network center spans a dense city junction: interlacing silver pedestrian bridges and black glass service towers converge on a concealed central operations pavilion below a public plaza. Precisely lit physical fiber trunks run beneath the elevated streets. Wide architectural view, vermilion glass, pale stone, silver and deep teal, crisp recognizable construction. No people, faces, floating diagrams, words or logos.\nComposition: landscape 3:2, full-bleed continuous illustrated environment in every corner. The upper 30 percent must contain only real background architecture or sky because a card title overlaps this area. For people, keep the COMPLETE head including hair strictly between 38 and 58 percent of the total image height; hands and all decisive details stay between 42 and 75 percent. Keep every essential subject inside the central 65 percent of the image width, with generous real environmental breathing room on all sides. Medium-wide framing, no cropped heads, hats, hands or crucial machinery, no close portrait. Large object motifs must also remain clear of the upper third and all edges.\nConstraints: no recurring protagonist and no pale young woman with a short dark bob. No readable text, numbers, logos, watermarks, borders, card frames, black bars, empty margins, collage, official card imagery or UI overlays. One opaque image only.\nThumbnail readability: one unmistakable focal object or person, strong silhouette, crisp light-dark separation and a deliberate limited palette with one memorable accent. Preserve material color; avoid a uniform muddy brown, grey-green or teal wash. This card must be individually recognizable among other cards at small size.",
+      "artGeneration": {
+        "method": "imagegen built-in",
+        "status": "generated",
+        "generatedOn": "2026-12-03",
+        "sha256": "525ad890c6c8332dd52312fc76914c3841d3f1071c55235fb5fc09a4372928d5",
+        "constraints": [
+          "no official artwork",
+          "no official frame",
+          "no logos",
+          "no readable text in image",
+          "full-bleed environment around the subject",
+          "complete heads clear of the title overlay",
+          "no recurring protagonist"
+        ]
+      },
+      "art": "art/onr_proteus_065_networked-center.png",
+      "rendered": {
+        "full": "rendered/full/onr_proteus_065_networked-center.png"
+      }
+    },
+    {
+      "cardId": 124,
+      "printingId": "onr_proteus_066_obfuscated-fortress",
+      "sourceSetId": "proteus",
+      "collectorNumber": "P066",
+      "sourceTitle": "Obfuscated Fortress",
+      "localizedTitle": "Verschleierte Festung",
+      "frameId": "maintenance-window-upgrade-v1",
+      "type": "upgrade",
+      "displayOnly": true,
+      "sourceSubtypes": [],
+      "localizedTypeLabel": "Upgrade",
+      "advancementRequirement": null,
+      "agendaPoints": null,
+      "rezCost": 4,
+      "trashCost": 0,
+      "sourceText": "At the start of a run on this fort, Runner must announce the number of bits he or she will spend during the run. Runner cannot spend more than this during that run. If Runner does not spend that many bits during that run, the Runner loses the remainder once the run is complete. You may rez Obfuscated Fortress at the start of a run on this fort.",
+      "localizedRulesText": "Zu Runbeginn auf diesen Datenfort muss der Runner ansagen, wie viele Credits er im Run ausgeben wird. Mehr darf er nicht ausgeben; die Differenz verliert er nach dem Run.\n\nDu darfst Verschleierte Festung zu diesem Zeitpunkt rezzen.",
+      "artPrompt": "Use case: stylized-concept.\nAsset type: original illustration for a NETGRID cyberpunk strategy card, artwork only, one image.\nStyle: detailed realistic science-fiction concept illustration, crisp tangible materials, restrained fine painterly texture, readable strong silhouettes and cinematic lighting. This is a separate card with its own subject, composition and palette, not a series starring a recurring character. Avoid heavy blur, fog veils and abstract diagrams of game effects.\nPrimary request: Verschleierte Festung. An original physical data fortress protected by layered hard-edged mirrored walls. Folding prismatic panels multiply the apparent entrances, hiding the true central passage in precise reflections; a small sealed escrow payment mechanism stands before the only real gate. Wide architectural medium distance, sharp clean edges, olive-black stone, chrome and amber light. No fog curtain, blurry abstraction, people, faces or interface displays.\nComposition: landscape 3:2, full-bleed continuous illustrated environment in every corner. The upper 30 percent must contain only real background architecture or sky because a card title overlaps this area. For people, keep the COMPLETE head including hair strictly between 38 and 58 percent of the total image height; hands and all decisive details stay between 42 and 75 percent. Keep every essential subject inside the central 65 percent of the image width, with generous real environmental breathing room on all sides. Medium-wide framing, no cropped heads, hats, hands or crucial machinery, no close portrait. Large object motifs must also remain clear of the upper third and all edges.\nConstraints: no recurring protagonist and no pale young woman with a short dark bob. No readable text, numbers, logos, watermarks, borders, card frames, black bars, empty margins, collage, official card imagery or UI overlays. One opaque image only.\nThumbnail readability: one unmistakable focal object or person, strong silhouette, crisp light-dark separation and a deliberate limited palette with one memorable accent. Preserve material color; avoid a uniform muddy brown, grey-green or teal wash. This card must be individually recognizable among other cards at small size.",
+      "artGeneration": {
+        "method": "imagegen built-in",
+        "status": "generated",
+        "generatedOn": "2026-12-03",
+        "sha256": "fe33aef7f746471e779950f24307e5ec0ea754792a2342c8bf1ddf2bc39c2145",
+        "constraints": [
+          "no official artwork",
+          "no official frame",
+          "no logos",
+          "no readable text in image",
+          "full-bleed environment around the subject",
+          "complete heads clear of the title overlay",
+          "no recurring protagonist"
+        ]
+      },
+      "art": "art/onr_proteus_066_obfuscated-fortress.png",
+      "rendered": {
+        "full": "rendered/full/onr_proteus_066_obfuscated-fortress.png"
+      }
+    },
+    {
+      "cardId": 125,
+      "printingId": "onr_proteus_067_panic-button",
+      "sourceSetId": "proteus",
+      "collectorNumber": "P067",
+      "sourceTitle": "Panic Button",
+      "localizedTitle": "Alarmknopf",
+      "frameId": "maintenance-window-upgrade-v1",
+      "type": "upgrade",
+      "displayOnly": true,
+      "sourceSubtypes": [],
+      "localizedTypeLabel": "Upgrade",
+      "advancementRequirement": null,
+      "agendaPoints": null,
+      "rezCost": 1,
+      "trashCost": 4,
+      "sourceText": "Install Panic Button only in HQ. [1]: Draw a card. Use this ability only during a run on HQ.",
+      "localizedRulesText": "Installiere Alarmknopf nur im HQ.\n\n[1]: Ziehe eine Karte. Nur während eines Runs auf das HQ.",
+      "artPrompt": "Use case: stylized-concept.\nAsset type: original illustration for a NETGRID cyberpunk strategy card, artwork only, one image.\nStyle: detailed realistic science-fiction concept illustration, crisp tangible materials, restrained fine painterly texture, readable strong silhouettes and cinematic lighting. This is a separate card with its own subject, composition and palette, not a series starring a recurring character. Avoid heavy blur, fog veils and abstract diagrams of game effects.\nPrimary request: Alarmknopf. One large unbranded emergency alarm button in a worn brushed-metal housing under a corporate headquarters desk. Its protective glass cover is lifted, a red internal lamp illuminates mechanical contacts, and a quiet control room stretches behind it. Medium-wide object-focused scene with room around the entire housing, ivory office surfaces, deep red and cool blue. No people, hands, readable legends, text or logos.\nComposition: landscape 3:2, full-bleed continuous illustrated environment in every corner. The upper 30 percent must contain only real background architecture or sky because a card title overlaps this area. For people, keep the COMPLETE head including hair strictly between 38 and 58 percent of the total image height; hands and all decisive details stay between 42 and 75 percent. Keep every essential subject inside the central 65 percent of the image width, with generous real environmental breathing room on all sides. Medium-wide framing, no cropped heads, hats, hands or crucial machinery, no close portrait. Large object motifs must also remain clear of the upper third and all edges.\nConstraints: no recurring protagonist and no pale young woman with a short dark bob. No readable text, numbers, logos, watermarks, borders, card frames, black bars, empty margins, collage, official card imagery or UI overlays. One opaque image only.\nThumbnail readability: one unmistakable focal object or person, strong silhouette, crisp light-dark separation and a deliberate limited palette with one memorable accent. Preserve material color; avoid a uniform muddy brown, grey-green or teal wash. This card must be individually recognizable among other cards at small size.",
+      "artGeneration": {
+        "method": "imagegen built-in",
+        "status": "generated",
+        "generatedOn": "2026-12-03",
+        "sha256": "34874743cd99aafe577eb40c798cf37ab93ccdbe6c04f7d2ebb845188056df29",
+        "constraints": [
+          "no official artwork",
+          "no official frame",
+          "no logos",
+          "no readable text in image",
+          "full-bleed environment around the subject",
+          "complete heads clear of the title overlay",
+          "no recurring protagonist"
+        ]
+      },
+      "art": "art/onr_proteus_067_panic-button.png",
+      "rendered": { "full": "rendered/full/onr_proteus_067_panic-button.png" }
+    },
+    {
       "cardId": 126,
       "printingId": "onr_proteus_068_pattel-antibody",
       "sourceSetId": "proteus",
@@ -8915,6 +9564,197 @@
       "art": "art/onr_proteus_068_pattel-antibody.png",
       "rendered": {
         "full": "rendered/full/onr_proteus_068_pattel-antibody.png"
+      }
+    },
+    {
+      "cardId": 127,
+      "printingId": "onr_proteus_069_pavit-bharat",
+      "sourceSetId": "proteus",
+      "collectorNumber": "P069",
+      "sourceTitle": "Pavit Bharat",
+      "localizedTitle": "Pavit Bharat",
+      "frameId": "maintenance-window-upgrade-v1",
+      "type": "upgrade",
+      "displayOnly": true,
+      "sourceSubtypes": ["sysop"],
+      "localizedTypeLabel": "Upgrade – Sysop",
+      "advancementRequirement": null,
+      "agendaPoints": null,
+      "rezCost": 2,
+      "trashCost": 0,
+      "sourceText": "Install Pavit only in a subsidiary data fort. When you rez Pavit, uninstall all cards installed in this fort and store them in HQ. Install an equal number of cards from HQ in this fort. Rez Pavit only when Runner has passed the last piece of ice on this fort.",
+      "localizedRulesText": "Installiere Pavit Bharat nur in einem Neben-Datenfort. Rezze ihn nur, wenn der Runner das letzte ICE an diesem Datenfort passiert.\n\nWenn du Pavit Bharat rezzst, nimm alle in diesem Datenfort installierten Karten ins HQ. Installiere gleich viele Karten aus dem HQ in diesem Datenfort.",
+      "artPrompt": "Use case: stylized-concept.\nAsset type: original illustration for a NETGRID cyberpunk strategy card, artwork only, one image.\nStyle: detailed realistic science-fiction concept illustration, crisp tangible materials, restrained fine painterly texture, readable strong silhouettes and cinematic lighting. This is a separate card with its own subject, composition and palette, not a series starring a recurring character. Avoid heavy blur, fog veils and abstract diagrams of game effects.\nPrimary request: Pavit Bharat. Pavit Bharat is an original middle-aged South Asian male systems engineer with a dark green turban, a short neat beard, protective spectacles and a long green-and-gold technical coat. He stands between two huge open exchange sockets, holding two physical routing keys as a row of sealed project cassettes slides out and a fresh row slides in. Medium-wide machine-bay scene, complete head and hands safely in the center, emerald enamel, warm brass and pale daylight. No recurring face or pose.\nComposition: landscape 3:2, full-bleed continuous illustrated environment in every corner. The upper 30 percent must contain only real background architecture or sky because a card title overlaps this area. For people, keep the COMPLETE head including hair strictly between 38 and 58 percent of the total image height; hands and all decisive details stay between 42 and 75 percent. Keep every essential subject inside the central 65 percent of the image width, with generous real environmental breathing room on all sides. Medium-wide framing, no cropped heads, hats, hands or crucial machinery, no close portrait. Large object motifs must also remain clear of the upper third and all edges.\nConstraints: no recurring protagonist and no pale young woman with a short dark bob. No readable text, numbers, logos, watermarks, borders, card frames, black bars, empty margins, collage, official card imagery or UI overlays. One opaque image only.\nThumbnail readability: one unmistakable focal object or person, strong silhouette, crisp light-dark separation and a deliberate limited palette with one memorable accent. Preserve material color; avoid a uniform muddy brown, grey-green or teal wash. This card must be individually recognizable among other cards at small size.",
+      "artGeneration": {
+        "method": "imagegen built-in",
+        "status": "generated",
+        "generatedOn": "2026-12-03",
+        "sha256": "05fd237728ba87d3462da73647a3b774f8b8720623a11a9f4910c82bfebadb00",
+        "constraints": [
+          "no official artwork",
+          "no official frame",
+          "no logos",
+          "no readable text in image",
+          "full-bleed environment around the subject",
+          "complete heads clear of the title overlay",
+          "no recurring protagonist"
+        ]
+      },
+      "art": "art/onr_proteus_069_pavit-bharat.png",
+      "rendered": { "full": "rendered/full/onr_proteus_069_pavit-bharat.png" }
+    },
+    {
+      "cardId": 128,
+      "printingId": "onr_proteus_070_rasmin-bridger",
+      "sourceSetId": "proteus",
+      "collectorNumber": "P070",
+      "sourceTitle": "Rasmin Bridger",
+      "localizedTitle": "Rasmin Bridger",
+      "frameId": "maintenance-window-upgrade-v1",
+      "type": "upgrade",
+      "displayOnly": true,
+      "sourceSubtypes": ["sysop"],
+      "localizedTypeLabel": "Upgrade – Sysop",
+      "advancementRequirement": null,
+      "agendaPoints": null,
+      "rezCost": 4,
+      "trashCost": 2,
+      "sourceText": "After Runner passes each piece of ice on this fort, Runner must pay [1] or end the run.",
+      "localizedRulesText": "Nach jedem ICE, das der Runner an diesem Datenfort passiert, muss er [1] zahlen oder den Run beenden.",
+      "artPrompt": "Use case: stylized-concept.\nAsset type: original illustration for a NETGRID cyberpunk strategy card, artwork only, one image.\nStyle: detailed realistic science-fiction concept illustration, crisp tangible materials, restrained fine painterly texture, readable strong silhouettes and cinematic lighting. This is a separate card with its own subject, composition and palette, not a series starring a recurring character. Avoid heavy blur, fog veils and abstract diagrams of game effects.\nPrimary request: Rasmin Bridger. Rasmin Bridger is an original slim older Middle Eastern male toll-system operator with a long dark moustache, lined tan skin, one visible mechanical lower leg and a rugged brown leather vest. He operates a heavy payment lever on a raised steel bridge between corporate defense gates. A small credit tray and a massive barrier give the scene its purpose. Wide side view, complete head centered low, muted brick red, turquoise dawn and worn steel, no other central person.\nComposition: landscape 3:2, full-bleed continuous illustrated environment in every corner. The upper 30 percent must contain only real background architecture or sky because a card title overlaps this area. For people, keep the COMPLETE head including hair strictly between 38 and 58 percent of the total image height; hands and all decisive details stay between 42 and 75 percent. Keep every essential subject inside the central 65 percent of the image width, with generous real environmental breathing room on all sides. Medium-wide framing, no cropped heads, hats, hands or crucial machinery, no close portrait. Large object motifs must also remain clear of the upper third and all edges.\nConstraints: no recurring protagonist and no pale young woman with a short dark bob. No readable text, numbers, logos, watermarks, borders, card frames, black bars, empty margins, collage, official card imagery or UI overlays. One opaque image only.\nThumbnail readability: one unmistakable focal object or person, strong silhouette, crisp light-dark separation and a deliberate limited palette with one memorable accent. Preserve material color; avoid a uniform muddy brown, grey-green or teal wash. This card must be individually recognizable among other cards at small size.",
+      "artGeneration": {
+        "method": "imagegen built-in",
+        "status": "generated",
+        "generatedOn": "2026-12-03",
+        "sha256": "656c7ecb139c35b54dc2f0810a1c3a6cb943ad86f47235c35059c5018c48c3ce",
+        "constraints": [
+          "no official artwork",
+          "no official frame",
+          "no logos",
+          "no readable text in image",
+          "full-bleed environment around the subject",
+          "complete heads clear of the title overlay",
+          "no recurring protagonist"
+        ]
+      },
+      "art": "art/onr_proteus_070_rasmin-bridger.png",
+      "rendered": { "full": "rendered/full/onr_proteus_070_rasmin-bridger.png" }
+    },
+    {
+      "cardId": 129,
+      "printingId": "onr_proteus_071_raymond-ellison",
+      "sourceSetId": "proteus",
+      "collectorNumber": "P071",
+      "sourceTitle": "Raymond Ellison",
+      "localizedTitle": "Raymond Ellison",
+      "frameId": "maintenance-window-upgrade-v1",
+      "type": "upgrade",
+      "displayOnly": true,
+      "sourceSubtypes": ["sysop"],
+      "localizedTypeLabel": "Upgrade – Sysop",
+      "advancementRequirement": null,
+      "agendaPoints": null,
+      "rezCost": 0,
+      "trashCost": 2,
+      "sourceText": "Install Raymond Ellison only in a subsidiary data fort. [T]: Remove any number of advancement counters from cards installed in this data fort. Gain [3] for each advancement counter removed. Use this ability only during a run. At the end of the run, return to the bank any of the bits gained that you did not spend.",
+      "localizedRulesText": "Installiere Raymond Ellison nur in einem Neben-Datenfort.\n\n[T]: Entferne beliebig viele Entwicklungsmarker von Karten in diesem Datenfort. Erhalte je Marker [3]. Nur während eines Runs; gib ungenutzte Credits daraus am Runende an die Bank zurück.",
+      "artPrompt": "Use case: stylized-concept.\nAsset type: original illustration for a NETGRID cyberpunk strategy card, artwork only, one image.\nStyle: detailed realistic science-fiction concept illustration, crisp tangible materials, restrained fine painterly texture, readable strong silhouettes and cinematic lighting. This is a separate card with its own subject, composition and palette, not a series starring a recurring character. Avoid heavy blur, fog veils and abstract diagrams of game effects.\nPrimary request: Raymond Ellison. Raymond Ellison is an original elderly pale male financial fixer with slicked-back silver hair, fine wire-rim spectacles and a dark tailored suit with a purple-lined coat. Standing beside a bronze emergency reserve cabinet, he releases an orderly stream of credit bars into a portable secured tray while unused bars remain tethered inside the cabinet. Medium-wide nocturnal office scene, complete head and hands well inside the center, violet, bronze and warm ivory. No generic young protagonist.\nComposition: landscape 3:2, full-bleed continuous illustrated environment in every corner. The upper 30 percent must contain only real background architecture or sky because a card title overlaps this area. For people, keep the COMPLETE head including hair strictly between 38 and 58 percent of the total image height; hands and all decisive details stay between 42 and 75 percent. Keep every essential subject inside the central 65 percent of the image width, with generous real environmental breathing room on all sides. Medium-wide framing, no cropped heads, hats, hands or crucial machinery, no close portrait. Large object motifs must also remain clear of the upper third and all edges.\nConstraints: no recurring protagonist and no pale young woman with a short dark bob. No readable text, numbers, logos, watermarks, borders, card frames, black bars, empty margins, collage, official card imagery or UI overlays. One opaque image only.\nThumbnail readability: one unmistakable focal object or person, strong silhouette, crisp light-dark separation and a deliberate limited palette with one memorable accent. Preserve material color; avoid a uniform muddy brown, grey-green or teal wash. This card must be individually recognizable among other cards at small size.",
+      "artGeneration": {
+        "method": "imagegen built-in",
+        "status": "generated",
+        "generatedOn": "2026-12-03",
+        "sha256": "68c6fe892f6c69bc4dfc104800af09847fca42a1a94558932c8ebf343483e0ef",
+        "constraints": [
+          "no official artwork",
+          "no official frame",
+          "no logos",
+          "no readable text in image",
+          "full-bleed environment around the subject",
+          "complete heads clear of the title overlay",
+          "no recurring protagonist"
+        ]
+      },
+      "art": "art/onr_proteus_071_raymond-ellison.png",
+      "rendered": {
+        "full": "rendered/full/onr_proteus_071_raymond-ellison.png"
+      }
+    },
+    {
+      "cardId": 130,
+      "printingId": "onr_proteus_072_research-bunker",
+      "sourceSetId": "proteus",
+      "collectorNumber": "P072",
+      "sourceTitle": "Research Bunker",
+      "localizedTitle": "Forschungsbunker",
+      "frameId": "maintenance-window-upgrade-v1",
+      "type": "upgrade",
+      "displayOnly": true,
+      "sourceSubtypes": ["asset", "region"],
+      "localizedTypeLabel": "Upgrade – Anlage / Region",
+      "advancementRequirement": null,
+      "agendaPoints": null,
+      "rezCost": 4,
+      "trashCost": 3,
+      "sourceText": "The difficulty of research agendas installed in this fort is reduced by 1. Rez a region when you install it. Install a region only if you can pay to rez it. Only one region may be installed in each fort. Trash older ones.",
+      "localizedRulesText": "Die Entwicklungsanforderung von Agenden des Typs Forschung in diesem Datenfort ist um 1 reduziert.\n\nRezze eine Region bei der Installation. Installiere sie nur, wenn du ihre Rezkosten bezahlen kannst. Pro Datenfort darf nur eine Region installiert sein; trashe ältere Regionen.",
+      "artPrompt": "Use case: stylized-concept.\nAsset type: original illustration for a NETGRID cyberpunk strategy card, artwork only, one image.\nStyle: detailed realistic science-fiction concept illustration, crisp tangible materials, restrained fine painterly texture, readable strong silhouettes and cinematic lighting. This is a separate card with its own subject, composition and palette, not a series starring a recurring character. Avoid heavy blur, fog veils and abstract diagrams of game effects.\nPrimary request: Forschungsbunker. An immense reinforced research bunker embedded in pale rock. Through one open armored threshold, a deep sequence of precise laboratory chambers and illuminated specimen vaults is visible in a single continuous perspective. Crisp anti-radiation concrete, white ceramic, cold blue task light and a few yellow industrial braces. Wide environmental scene, no cutaway diagram, people, faces, signs or logos.\nComposition: landscape 3:2, full-bleed continuous illustrated environment in every corner. The upper 30 percent must contain only real background architecture or sky because a card title overlaps this area. For people, keep the COMPLETE head including hair strictly between 38 and 58 percent of the total image height; hands and all decisive details stay between 42 and 75 percent. Keep every essential subject inside the central 65 percent of the image width, with generous real environmental breathing room on all sides. Medium-wide framing, no cropped heads, hats, hands or crucial machinery, no close portrait. Large object motifs must also remain clear of the upper third and all edges.\nConstraints: no recurring protagonist and no pale young woman with a short dark bob. No readable text, numbers, logos, watermarks, borders, card frames, black bars, empty margins, collage, official card imagery or UI overlays. One opaque image only.\nThumbnail readability: one unmistakable focal object or person, strong silhouette, crisp light-dark separation and a deliberate limited palette with one memorable accent. Preserve material color; avoid a uniform muddy brown, grey-green or teal wash. This card must be individually recognizable among other cards at small size.",
+      "artGeneration": {
+        "method": "imagegen built-in",
+        "status": "generated",
+        "generatedOn": "2026-12-03",
+        "sha256": "8ce7e0d2fafd19fde518a509a96b7aface449ff4562d81840c3a019d610cdb8c",
+        "constraints": [
+          "no official artwork",
+          "no official frame",
+          "no logos",
+          "no readable text in image",
+          "full-bleed environment around the subject",
+          "complete heads clear of the title overlay",
+          "no recurring protagonist"
+        ]
+      },
+      "art": "art/onr_proteus_072_research-bunker.png",
+      "rendered": {
+        "full": "rendered/full/onr_proteus_072_research-bunker.png"
+      }
+    },
+    {
+      "cardId": 131,
+      "printingId": "onr_proteus_073_simon-francisco",
+      "sourceSetId": "proteus",
+      "collectorNumber": "P073",
+      "sourceTitle": "Simon Francisco",
+      "localizedTitle": "Simon Francisco",
+      "frameId": "maintenance-window-upgrade-v1",
+      "type": "upgrade",
+      "displayOnly": true,
+      "sourceSubtypes": ["sysop"],
+      "localizedTypeLabel": "Upgrade – Sysop",
+      "advancementRequirement": null,
+      "agendaPoints": null,
+      "rezCost": 3,
+      "trashCost": 3,
+      "sourceText": "Install Simon Francisco only in R&D or HQ. During a run in which Simon is accessed, Runner accesses one less card stored in this fort.",
+      "localizedRulesText": "Installiere Simon Francisco nur in R&D oder im HQ. Während eines Runs, in dem auf Simon Francisco zugegriffen wird, greift der Runner auf eine Karte weniger aus diesem Datenfort zu.",
+      "artPrompt": "Use case: stylized-concept.\nAsset type: original illustration for a NETGRID cyberpunk strategy card, artwork only, one image.\nStyle: detailed realistic science-fiction concept illustration, crisp tangible materials, restrained fine painterly texture, readable strong silhouettes and cinematic lighting. This is a separate card with its own subject, composition and palette, not a series starring a recurring character. Avoid heavy blur, fog veils and abstract diagrams of game effects.\nPrimary request: Simon Francisco. Simon Francisco is an original young adult Afro-Latino male archive custodian with warm brown skin, a copper-colored undercut, a neat black uniform with teal piping and a calm alert expression. At a headquarters archive checkpoint he discreetly draws one opaque dossier into a hidden compartment behind his back while a physical inspection rail passes in front of him. Medium-wide full environment, complete head and hands below the upper third, cool turquoise shelving and copper light. Distinct from every other operator.\nComposition: landscape 3:2, full-bleed continuous illustrated environment in every corner. The upper 30 percent must contain only real background architecture or sky because a card title overlaps this area. For people, keep the COMPLETE head including hair strictly between 38 and 58 percent of the total image height; hands and all decisive details stay between 42 and 75 percent. Keep every essential subject inside the central 65 percent of the image width, with generous real environmental breathing room on all sides. Medium-wide framing, no cropped heads, hats, hands or crucial machinery, no close portrait. Large object motifs must also remain clear of the upper third and all edges.\nConstraints: no recurring protagonist and no pale young woman with a short dark bob. No readable text, numbers, logos, watermarks, borders, card frames, black bars, empty margins, collage, official card imagery or UI overlays. One opaque image only.\nThumbnail readability: one unmistakable focal object or person, strong silhouette, crisp light-dark separation and a deliberate limited palette with one memorable accent. Preserve material color; avoid a uniform muddy brown, grey-green or teal wash. This card must be individually recognizable among other cards at small size.",
+      "artGeneration": {
+        "method": "imagegen built-in",
+        "status": "generated",
+        "generatedOn": "2026-12-03",
+        "sha256": "4f7bf027fda296b4b9d5401f9376ddc7b3b9199034a33e3d96e5fb33ed3b4de0",
+        "constraints": [
+          "no official artwork",
+          "no official frame",
+          "no logos",
+          "no readable text in image",
+          "full-bleed environment around the subject",
+          "complete heads clear of the title overlay",
+          "no recurring protagonist"
+        ]
+      },
+      "art": "art/onr_proteus_073_simon-francisco.png",
+      "rendered": {
+        "full": "rendered/full/onr_proteus_073_simon-francisco.png"
       }
     },
     {
@@ -9028,6 +9868,195 @@
       "rendered": {
         "full": "rendered/full/onr_proteus_076_syd-meyer-superstores.png"
       }
+    },
+    {
+      "cardId": 135,
+      "printingId": "onr_proteus_077_weapons-depot",
+      "sourceSetId": "proteus",
+      "collectorNumber": "P077",
+      "sourceTitle": "Weapons Depot",
+      "localizedTitle": "Waffendepot",
+      "frameId": "maintenance-window-upgrade-v1",
+      "type": "upgrade",
+      "displayOnly": true,
+      "sourceSubtypes": ["asset", "region"],
+      "localizedTypeLabel": "Upgrade – Anlage / Region",
+      "advancementRequirement": null,
+      "agendaPoints": null,
+      "rezCost": 4,
+      "trashCost": 3,
+      "sourceText": "The difficulty of Black Ops agendas installed in this fort is reduced by 1. Rez a region when you install it. Install a region only if you can pay to rez it. Only one region may be installed in each fort. Trash older ones.",
+      "localizedRulesText": "Die Entwicklungsanforderung von Agenden des Typs Schwarze Operation in diesem Datenfort ist um 1 reduziert.\n\nRezze eine Region bei der Installation. Installiere sie nur, wenn du ihre Rezkosten bezahlen kannst. Pro Datenfort darf nur eine Region installiert sein; trashe ältere Regionen.",
+      "artPrompt": "Use case: stylized-concept.\nAsset type: original illustration for a NETGRID cyberpunk strategy card, artwork only, one image.\nStyle: detailed realistic science-fiction concept illustration, crisp tangible materials, restrained fine painterly texture, readable strong silhouettes and cinematic lighting. This is a separate card with its own subject, composition and palette, not a series starring a recurring character. Avoid heavy blur, fog veils and abstract diagrams of game effects.\nPrimary request: Waffendepot. A vast original corporate weapons depot filled with inert armored munitions, angular smart-weapon cases and precision defense components on tall steel racks. Small unmanned industrial forklifts move sealed crates beneath bright amber gantry lights. Wide crisp architectural scene, charcoal steel, ochre packing material and controlled red safety lamps. No soldiers, human faces, firing weapons, injury, gore, words or logos.\nComposition: landscape 3:2, full-bleed continuous illustrated environment in every corner. The upper 30 percent must contain only real background architecture or sky because a card title overlaps this area. For people, keep the COMPLETE head including hair strictly between 38 and 58 percent of the total image height; hands and all decisive details stay between 42 and 75 percent. Keep every essential subject inside the central 65 percent of the image width, with generous real environmental breathing room on all sides. Medium-wide framing, no cropped heads, hats, hands or crucial machinery, no close portrait. Large object motifs must also remain clear of the upper third and all edges.\nConstraints: no recurring protagonist and no pale young woman with a short dark bob. No readable text, numbers, logos, watermarks, borders, card frames, black bars, empty margins, collage, official card imagery or UI overlays. One opaque image only.\nThumbnail readability: one unmistakable focal object or person, strong silhouette, crisp light-dark separation and a deliberate limited palette with one memorable accent. Preserve material color; avoid a uniform muddy brown, grey-green or teal wash. This card must be individually recognizable among other cards at small size.",
+      "artGeneration": {
+        "method": "imagegen built-in",
+        "status": "generated",
+        "generatedOn": "2026-12-03",
+        "sha256": "70daa7ce6fa031e69429c87435bae52cbf92a059dd4695b4ff045085ce1bfe64",
+        "constraints": [
+          "no official artwork",
+          "no official frame",
+          "no logos",
+          "no readable text in image",
+          "full-bleed environment around the subject",
+          "complete heads clear of the title overlay",
+          "no recurring protagonist"
+        ]
+      },
+      "art": "art/onr_proteus_077_weapons-depot.png",
+      "rendered": { "full": "rendered/full/onr_proteus_077_weapons-depot.png" }
+    },
+    {
+      "cardId": 5,
+      "printingId": "onr_classic_001_data-fort-remapping",
+      "sourceSetId": "classic",
+      "collectorNumber": "C001",
+      "sourceTitle": "Data Fort Remapping",
+      "localizedTitle": "Datenfort-Neukartierung",
+      "frameId": "maintenance-window-agenda-v1",
+      "type": "agenda",
+      "displayOnly": true,
+      "sourceSubtypes": ["gray_ops"],
+      "localizedTypeLabel": "Agenda – Graue Operation",
+      "advancementRequirement": 4,
+      "agendaPoints": 2,
+      "rezCost": null,
+      "trashCost": null,
+      "sourceText": "Put a Remap counter on Data Fort Remapping when you score it. Remap Counter: End a run.",
+      "localizedRulesText": "Lege beim Werten einen Neukartierungsmarker auf Datenfort-Neukartierung.\n\nNeukartierungsmarker: Beende einen Run.",
+      "artPrompt": "Use case: stylized-concept.\nAsset type: original illustration for a NETGRID cyberpunk strategy card, artwork only, one image.\nStyle: detailed realistic science-fiction concept illustration, crisp tangible materials, restrained fine painterly texture, readable strong silhouettes and cinematic lighting. This is a separate card with its own subject, composition and palette, not a series starring a recurring character. Avoid heavy blur, fog veils and abstract diagrams of game effects.\nPrimary request: Datenfort-Neukartierung. A tangible modular data fortress being remapped: enormous interlocking architectural blocks rotate on precision circular foundations, rerouting luminous passages toward a single heavy closed gate. Oblique high-angle physical city-scale scene, charcoal stone, amber pathways and clean blue-white work lights. Strong simple central silhouette with generous environment around it. No people, hands, faces, floating UI or diagram labels.\nComposition: landscape 3:2, full-bleed continuous illustrated environment in every corner. The upper 30 percent must contain only real background architecture or sky because a card title overlaps this area. For people, keep the COMPLETE head including hair strictly between 38 and 58 percent of the total image height; hands and all decisive details stay between 42 and 75 percent. Keep every essential subject inside the central 65 percent of the image width, with generous real environmental breathing room on all sides. Medium-wide framing, no cropped heads, hats, hands or crucial machinery, no close portrait. Large object motifs must also remain clear of the upper third and all edges.\nConstraints: no recurring protagonist and no pale young woman with a short dark bob. No readable text, numbers, logos, watermarks, borders, card frames, black bars, empty margins, collage, official card imagery or UI overlays. One opaque image only.\nThumbnail readability: one unmistakable focal object or person, strong silhouette, crisp light-dark separation and a deliberate limited palette with one memorable accent. Preserve material color; avoid a uniform muddy brown, grey-green or teal wash. This card must be individually recognizable among other cards at small size.",
+      "artGeneration": {
+        "method": "imagegen built-in",
+        "status": "generated",
+        "generatedOn": "2026-12-03",
+        "sha256": "c43fb44f427e3744b88396bdcfd8ead98e96c93baaf2d581ffd62dea4eebae57",
+        "constraints": [
+          "no official artwork",
+          "no official frame",
+          "no logos",
+          "no readable text in image",
+          "full-bleed environment around the subject",
+          "complete heads clear of the title overlay",
+          "no recurring protagonist"
+        ]
+      },
+      "art": "art/onr_classic_001_data-fort-remapping.png",
+      "rendered": {
+        "full": "rendered/full/onr_classic_001_data-fort-remapping.png"
+      }
+    },
+    {
+      "cardId": 6,
+      "printingId": "onr_classic_002_superserum",
+      "sourceSetId": "classic",
+      "collectorNumber": "C002",
+      "sourceTitle": "Superserum",
+      "localizedTitle": "Superserum",
+      "frameId": "maintenance-window-agenda-v1",
+      "type": "agenda",
+      "displayOnly": true,
+      "sourceSubtypes": ["research"],
+      "localizedTypeLabel": "Agenda – Forschung",
+      "advancementRequirement": 3,
+      "agendaPoints": 2,
+      "rezCost": null,
+      "trashCost": null,
+      "sourceText": "When you score Superserum, remove all Virus counters, and avoid receiving the next two Virus counters Runner gives to you.",
+      "localizedRulesText": "Wenn du Superserum wertest, entferne alle Virusmarker. Vermeide außerdem die nächsten zwei Virusmarker, die der Runner dir gibt.",
+      "artPrompt": "Use case: stylized-concept.\nAsset type: original illustration for a NETGRID cyberpunk strategy card, artwork only, one image.\nStyle: detailed realistic science-fiction concept illustration, crisp tangible materials, restrained fine painterly texture, readable strong silhouettes and cinematic lighting. This is a separate card with its own subject, composition and palette, not a series starring a recurring character. Avoid heavy blur, fog veils and abstract diagrams of game effects.\nPrimary request: Superserum. One extraordinary opalescent serum vial held in a chrome robotic cradle inside a clean biotechnology vault. Nearby dark viral crystals visibly retreat from a pair of pristine translucent memory modules, suggesting purification and a lasting protective dose. Medium-wide sharply detailed still life, pearl white, pale violet, polished silver and a small warm gold glow. No people, human embryos, faces, needles touching skin or medical text.\nComposition: landscape 3:2, full-bleed continuous illustrated environment in every corner. The upper 30 percent must contain only real background architecture or sky because a card title overlaps this area. For people, keep the COMPLETE head including hair strictly between 38 and 58 percent of the total image height; hands and all decisive details stay between 42 and 75 percent. Keep every essential subject inside the central 65 percent of the image width, with generous real environmental breathing room on all sides. Medium-wide framing, no cropped heads, hats, hands or crucial machinery, no close portrait. Large object motifs must also remain clear of the upper third and all edges.\nConstraints: no recurring protagonist and no pale young woman with a short dark bob. No readable text, numbers, logos, watermarks, borders, card frames, black bars, empty margins, collage, official card imagery or UI overlays. One opaque image only.\nThumbnail readability: one unmistakable focal object or person, strong silhouette, crisp light-dark separation and a deliberate limited palette with one memorable accent. Preserve material color; avoid a uniform muddy brown, grey-green or teal wash. This card must be individually recognizable among other cards at small size.",
+      "artGeneration": {
+        "method": "imagegen built-in",
+        "status": "generated",
+        "generatedOn": "2026-12-03",
+        "sha256": "34cc2bf0f016fdccf9576f9148d4a3d9707a1baaee6d78199438f62a84a9e890",
+        "constraints": [
+          "no official artwork",
+          "no official frame",
+          "no logos",
+          "no readable text in image",
+          "full-bleed environment around the subject",
+          "complete heads clear of the title overlay",
+          "no recurring protagonist"
+        ]
+      },
+      "art": "art/onr_classic_002_superserum.png",
+      "rendered": { "full": "rendered/full/onr_classic_002_superserum.png" }
+    },
+    {
+      "cardId": 7,
+      "printingId": "onr_classic_003_unlisted-research-lab",
+      "sourceSetId": "classic",
+      "collectorNumber": "C003",
+      "sourceTitle": "Unlisted Research Lab",
+      "localizedTitle": "Unregistriertes Labor",
+      "frameId": "maintenance-window-agenda-v1",
+      "type": "agenda",
+      "displayOnly": true,
+      "sourceSubtypes": ["asset", "gray_ops"],
+      "localizedTypeLabel": "Agenda – Anlage / Graue Operation",
+      "advancementRequirement": 3,
+      "agendaPoints": 2,
+      "rezCost": null,
+      "trashCost": null,
+      "sourceText": "Draw an additional card at the start of each of your turns.",
+      "localizedRulesText": "Ziehe zu Beginn jedes deiner Züge eine zusätzliche Karte.",
+      "artPrompt": "Use case: stylized-concept.\nAsset type: original illustration for a NETGRID cyberpunk strategy card, artwork only, one image.\nStyle: detailed realistic science-fiction concept illustration, crisp tangible materials, restrained fine painterly texture, readable strong silhouettes and cinematic lighting. This is a separate card with its own subject, composition and palette, not a series starring a recurring character. Avoid heavy blur, fog veils and abstract diagrams of game effects.\nPrimary request: Unregistriertes Labor. A secret unregistered research laboratory hidden behind the rusted facade of an ordinary urban service building. An unmarked side door reveals a precise luminous laboratory where a pneumatic tube delivers one sealed project file to an unattended research station. Wide environmental perspective at dawn, forest-green glass, rust red, cool white instruments and a quiet city alley. No people, faces, readable writing or logos.\nComposition: landscape 3:2, full-bleed continuous illustrated environment in every corner. The upper 30 percent must contain only real background architecture or sky because a card title overlaps this area. For people, keep the COMPLETE head including hair strictly between 38 and 58 percent of the total image height; hands and all decisive details stay between 42 and 75 percent. Keep every essential subject inside the central 65 percent of the image width, with generous real environmental breathing room on all sides. Medium-wide framing, no cropped heads, hats, hands or crucial machinery, no close portrait. Large object motifs must also remain clear of the upper third and all edges.\nConstraints: no recurring protagonist and no pale young woman with a short dark bob. No readable text, numbers, logos, watermarks, borders, card frames, black bars, empty margins, collage, official card imagery or UI overlays. One opaque image only.\nThumbnail readability: one unmistakable focal object or person, strong silhouette, crisp light-dark separation and a deliberate limited palette with one memorable accent. Preserve material color; avoid a uniform muddy brown, grey-green or teal wash. This card must be individually recognizable among other cards at small size.",
+      "artGeneration": {
+        "method": "imagegen built-in",
+        "status": "generated",
+        "generatedOn": "2026-12-03",
+        "sha256": "8b62b6ef2ac15f6499f66061f5e134f98142334482986e485f36bd4e4ddbe8f7",
+        "constraints": [
+          "no official artwork",
+          "no official frame",
+          "no logos",
+          "no readable text in image",
+          "full-bleed environment around the subject",
+          "complete heads clear of the title overlay",
+          "no recurring protagonist"
+        ]
+      },
+      "art": "art/onr_classic_003_unlisted-research-lab.png",
+      "rendered": {
+        "full": "rendered/full/onr_classic_003_unlisted-research-lab.png"
+      }
+    },
+    {
+      "cardId": 8,
+      "printingId": "onr_classic_004_theorem-proof",
+      "sourceSetId": "classic",
+      "collectorNumber": "C004",
+      "sourceTitle": "Theorem Proof",
+      "localizedTitle": "Theorembeweis",
+      "frameId": "maintenance-window-agenda-v1",
+      "type": "agenda",
+      "displayOnly": true,
+      "sourceSubtypes": ["research"],
+      "localizedTypeLabel": "Agenda – Forschung",
+      "advancementRequirement": 5,
+      "agendaPoints": 3,
+      "rezCost": null,
+      "trashCost": null,
+      "sourceText": "If Runner accesses Theorem Proof, he or she does not score it, but instead may install it as a 2 MU program that has the ability \"A: Score Theorem Proof\" but is removed from the game if it leaves play in any other way.",
+      "localizedRulesText": "Greift der Runner auf Theorembeweis zu, wertet er die Karte nicht. Er darf sie stattdessen als Programm mit 2 MU installieren, das „A: Werte Theorembeweis“ hat. Verlässt es das Spiel auf andere Weise, wird es aus dem Spiel entfernt.",
+      "artPrompt": "Use case: stylized-concept.\nAsset type: original illustration for a NETGRID cyberpunk strategy card, artwork only, one image.\nStyle: detailed realistic science-fiction concept illustration, crisp tangible materials, restrained fine painterly texture, readable strong silhouettes and cinematic lighting. This is a separate card with its own subject, composition and palette, not a series starring a recurring character. Avoid heavy blur, fog veils and abstract diagrams of game effects.\nPrimary request: Theorembeweis. An elegant physical mathematical proof engine stands in a dark university-corporate research chamber: two compact magnetic memory modules hold an intricate stable geometric knot of polished crystal and copper in perfect balance. The object looks like a solved logical mechanism, solid and tangible, not a floating mathematical diagram. Medium-wide scene, obsidian, copper, emerald and pale pink light, full decisive apparatus centered. No people, faces, equations, letters, numbers or logos.\nComposition: landscape 3:2, full-bleed continuous illustrated environment in every corner. The upper 30 percent must contain only real background architecture or sky because a card title overlaps this area. For people, keep the COMPLETE head including hair strictly between 38 and 58 percent of the total image height; hands and all decisive details stay between 42 and 75 percent. Keep every essential subject inside the central 65 percent of the image width, with generous real environmental breathing room on all sides. Medium-wide framing, no cropped heads, hats, hands or crucial machinery, no close portrait. Large object motifs must also remain clear of the upper third and all edges.\nConstraints: no recurring protagonist and no pale young woman with a short dark bob. No readable text, numbers, logos, watermarks, borders, card frames, black bars, empty margins, collage, official card imagery or UI overlays. One opaque image only.\nThumbnail readability: one unmistakable focal object or person, strong silhouette, crisp light-dark separation and a deliberate limited palette with one memorable accent. Preserve material color; avoid a uniform muddy brown, grey-green or teal wash. This card must be individually recognizable among other cards at small size.",
+      "artGeneration": {
+        "method": "imagegen built-in",
+        "status": "generated",
+        "generatedOn": "2026-12-03",
+        "sha256": "fd615c35bee70f81e504f3883a90e20cde6b2f54b711682254cc69d706f4f8be",
+        "constraints": [
+          "no official artwork",
+          "no official frame",
+          "no logos",
+          "no readable text in image",
+          "full-bleed environment around the subject",
+          "complete heads clear of the title overlay",
+          "no recurring protagonist"
+        ]
+      },
+      "art": "art/onr_classic_004_theorem-proof.png",
+      "rendered": { "full": "rendered/full/onr_classic_004_theorem-proof.png" }
     },
     {
       "cardId": 9,
@@ -9615,6 +10644,45 @@
       }
     },
     {
+      "cardId": 24,
+      "printingId": "onr_classic_020_london-city-grid",
+      "sourceSetId": "classic",
+      "collectorNumber": "C020",
+      "sourceTitle": "London City Grid",
+      "localizedTitle": "Stadtnetz London",
+      "frameId": "maintenance-window-upgrade-v1",
+      "type": "upgrade",
+      "displayOnly": true,
+      "sourceSubtypes": ["region"],
+      "localizedTypeLabel": "Upgrade – Region",
+      "advancementRequirement": null,
+      "agendaPoints": null,
+      "rezCost": 3,
+      "trashCost": 6,
+      "sourceText": "Runner must pay [1], in addition to the normal cost, to use each subroutine of a noisy icebreaker during runs on this fort. Rez a region when you install it. Install a region only if you can pay to rez it. Only one region may be installed in each fort. Trash older ones.",
+      "localizedRulesText": "Für jede Subroutine eines lauten Icebreakers, die der Runner während eines Runs auf diesen Datenfort nutzt, muss er zusätzlich zu den normalen Kosten [1] zahlen.\n\nRezze eine Region bei der Installation. Installiere sie nur, wenn du ihre Rezkosten bezahlen kannst. Pro Datenfort darf nur eine Region installiert sein; trashe ältere Regionen.",
+      "artPrompt": "Use case: stylized-concept.\nAsset type: original illustration for a NETGRID cyberpunk strategy card, artwork only, one image.\nStyle: detailed realistic science-fiction concept illustration, crisp tangible materials, restrained fine painterly texture, readable strong silhouettes and cinematic lighting. This is a separate card with its own subject, composition and palette, not a series starring a recurring character. Avoid heavy blur, fog veils and abstract diagrams of game effects.\nPrimary request: Stadtnetz London. An original futuristic London city grid along a broad river, with layered steel bridges, a distant recognizable clock-tower silhouette and dense elegant buildings. Fine physical toll-control gates and service rails link the central bridge to defense terminals on both banks. Wide clear architectural panorama, slate-blue river, pale grey stone and restrained gold street lights. Keep the decisive bridge and tower complete and below the upper third; no readable clock numerals, people, labels or logos.\nComposition: landscape 3:2, full-bleed continuous illustrated environment in every corner. The upper 30 percent must contain only real background architecture or sky because a card title overlaps this area. For people, keep the COMPLETE head including hair strictly between 38 and 58 percent of the total image height; hands and all decisive details stay between 42 and 75 percent. Keep every essential subject inside the central 65 percent of the image width, with generous real environmental breathing room on all sides. Medium-wide framing, no cropped heads, hats, hands or crucial machinery, no close portrait. Large object motifs must also remain clear of the upper third and all edges.\nConstraints: no recurring protagonist and no pale young woman with a short dark bob. No readable text, numbers, logos, watermarks, borders, card frames, black bars, empty margins, collage, official card imagery or UI overlays. One opaque image only.\nThumbnail readability: one unmistakable focal object or person, strong silhouette, crisp light-dark separation and a deliberate limited palette with one memorable accent. Preserve material color; avoid a uniform muddy brown, grey-green or teal wash. This card must be individually recognizable among other cards at small size.",
+      "artGeneration": {
+        "method": "imagegen built-in",
+        "status": "generated",
+        "generatedOn": "2026-12-03",
+        "sha256": "51bcdf3b2f9f26820e6219095cc1f00f31451d3ede28d8aa98cce93c4918df9f",
+        "constraints": [
+          "no official artwork",
+          "no official frame",
+          "no logos",
+          "no readable text in image",
+          "full-bleed environment around the subject",
+          "complete heads clear of the title overlay",
+          "no recurring protagonist"
+        ]
+      },
+      "art": "art/onr_classic_020_london-city-grid.png",
+      "rendered": {
+        "full": "rendered/full/onr_classic_020_london-city-grid.png"
+      }
+    },
+    {
       "cardId": 25,
       "printingId": "onr_classic_021_satellite-monitors",
       "sourceSetId": "classic",
@@ -9653,6 +10721,119 @@
       }
     },
     {
+      "cardId": 26,
+      "printingId": "onr_classic_022_self-destruct",
+      "sourceSetId": "classic",
+      "collectorNumber": "C022",
+      "sourceTitle": "Self-Destruct",
+      "localizedTitle": "Selbstzerstörung",
+      "frameId": "maintenance-window-upgrade-v1",
+      "type": "upgrade",
+      "displayOnly": true,
+      "sourceSubtypes": ["ambush"],
+      "localizedTypeLabel": "Upgrade – Hinterhalt",
+      "advancementRequirement": null,
+      "agendaPoints": null,
+      "rezCost": 2,
+      "trashCost": 0,
+      "sourceText": "Install Self-Destruct only in a subsidiary data fort. [T]. Trash all other cards installed in or on this data fort. Do 1 Net damage for each card successfully trashed in this way. Use this ability only when Runner accesses Self-Destruct.",
+      "localizedRulesText": "Installiere Selbstzerstörung nur in einem Neben-Datenfort.\n\n[T]: Trashe alle anderen Karten, die in oder an diesem Datenfort installiert sind. Füge für jede so erfolgreich getrashte Karte 1 Netzwerkschaden zu. Nur beim Zugriff des Runners auf Selbstzerstörung.",
+      "artPrompt": "Use case: stylized-concept.\nAsset type: original illustration for a NETGRID cyberpunk strategy card, artwork only, one image.\nStyle: detailed realistic science-fiction concept illustration, crisp tangible materials, restrained fine painterly texture, readable strong silhouettes and cinematic lighting. This is a separate card with its own subject, composition and palette, not a series starring a recurring character. Avoid heavy blur, fog veils and abstract diagrams of game effects.\nPrimary request: Selbstzerstörung. A concealed self-destruct assembly inside an armored subsidiary server vault: a central red-lit release mechanism is wired to several small demolition charges mounted around intact rack housings. One protective panel has slid aside, exposing the trap at the moment of discovery. Medium-wide crisp industrial scene, gunmetal, ceramic white and controlled crimson light. No explosion victims, humans, faces, gore, countdown numbers, lettering or logos.\nComposition: landscape 3:2, full-bleed continuous illustrated environment in every corner. The upper 30 percent must contain only real background architecture or sky because a card title overlaps this area. For people, keep the COMPLETE head including hair strictly between 38 and 58 percent of the total image height; hands and all decisive details stay between 42 and 75 percent. Keep every essential subject inside the central 65 percent of the image width, with generous real environmental breathing room on all sides. Medium-wide framing, no cropped heads, hats, hands or crucial machinery, no close portrait. Large object motifs must also remain clear of the upper third and all edges.\nConstraints: no recurring protagonist and no pale young woman with a short dark bob. No readable text, numbers, logos, watermarks, borders, card frames, black bars, empty margins, collage, official card imagery or UI overlays. One opaque image only.\nThumbnail readability: one unmistakable focal object or person, strong silhouette, crisp light-dark separation and a deliberate limited palette with one memorable accent. Preserve material color; avoid a uniform muddy brown, grey-green or teal wash. This card must be individually recognizable among other cards at small size.",
+      "artGeneration": {
+        "method": "imagegen built-in",
+        "status": "generated",
+        "generatedOn": "2026-12-03",
+        "sha256": "3b5dbf6b7886a0e1a8d7256575ce71b686f3afda5a713457f47e679350c0d053",
+        "constraints": [
+          "no official artwork",
+          "no official frame",
+          "no logos",
+          "no readable text in image",
+          "full-bleed environment around the subject",
+          "complete heads clear of the title overlay",
+          "no recurring protagonist"
+        ]
+      },
+      "art": "art/onr_classic_022_self-destruct.png",
+      "rendered": { "full": "rendered/full/onr_classic_022_self-destruct.png" }
+    },
+    {
+      "cardId": 27,
+      "printingId": "onr_classic_023_shock-treatment",
+      "sourceSetId": "classic",
+      "collectorNumber": "C023",
+      "sourceTitle": "Shock Treatment",
+      "localizedTitle": "Schocktherapie",
+      "frameId": "maintenance-window-upgrade-v1",
+      "type": "upgrade",
+      "displayOnly": true,
+      "sourceSubtypes": ["ambush"],
+      "localizedTypeLabel": "Upgrade – Hinterhalt",
+      "advancementRequirement": null,
+      "agendaPoints": null,
+      "rezCost": 2,
+      "trashCost": 5,
+      "sourceText": "When Runner accesses Shock Treatment, trash all pieces of hardware and two programs. Ignore this effect unless Runner has four or more tags.",
+      "localizedRulesText": "Greift der Runner auf Schocktherapie zu, trashe alle Hardwarekarten und zwei Programme. Ignoriere diesen Effekt, falls der Runner weniger als vier Tags hat.",
+      "artPrompt": "Use case: stylized-concept.\nAsset type: original illustration for a NETGRID cyberpunk strategy card, artwork only, one image.\nStyle: detailed realistic science-fiction concept illustration, crisp tangible materials, restrained fine painterly texture, readable strong silhouettes and cinematic lighting. This is a separate card with its own subject, composition and palette, not a series starring a recurring character. Avoid heavy blur, fog veils and abstract diagrams of game effects.\nPrimary request: Schocktherapie. A high-voltage corporate hardware trap inside a clean enclosed laboratory cage. Sharp violet arcs leap between insulated rings around abandoned cyber-hardware pieces and two opaque program cartridges on a metal workbench, destroying only machines. Medium-wide technical scene with the complete central apparatus safely centered, bright silver, deep purple and cold white sparks. No human patients, faces, bodies, injury, gore or medical signage.\nComposition: landscape 3:2, full-bleed continuous illustrated environment in every corner. The upper 30 percent must contain only real background architecture or sky because a card title overlaps this area. For people, keep the COMPLETE head including hair strictly between 38 and 58 percent of the total image height; hands and all decisive details stay between 42 and 75 percent. Keep every essential subject inside the central 65 percent of the image width, with generous real environmental breathing room on all sides. Medium-wide framing, no cropped heads, hats, hands or crucial machinery, no close portrait. Large object motifs must also remain clear of the upper third and all edges.\nConstraints: no recurring protagonist and no pale young woman with a short dark bob. No readable text, numbers, logos, watermarks, borders, card frames, black bars, empty margins, collage, official card imagery or UI overlays. One opaque image only.\nThumbnail readability: one unmistakable focal object or person, strong silhouette, crisp light-dark separation and a deliberate limited palette with one memorable accent. Preserve material color; avoid a uniform muddy brown, grey-green or teal wash. This card must be individually recognizable among other cards at small size.",
+      "artGeneration": {
+        "method": "imagegen built-in",
+        "status": "generated",
+        "generatedOn": "2026-12-03",
+        "sha256": "9b3b164bc85bcb4bb623127596286376d6519afcbe300197ed4de9ef91f982dc",
+        "constraints": [
+          "no official artwork",
+          "no official frame",
+          "no logos",
+          "no readable text in image",
+          "full-bleed environment around the subject",
+          "complete heads clear of the title overlay",
+          "no recurring protagonist"
+        ]
+      },
+      "art": "art/onr_classic_023_shock-treatment.png",
+      "rendered": {
+        "full": "rendered/full/onr_classic_023_shock-treatment.png"
+      }
+    },
+    {
+      "cardId": 28,
+      "printingId": "onr_classic_024_sterdroid",
+      "sourceSetId": "classic",
+      "collectorNumber": "C024",
+      "sourceTitle": "Sterdroid",
+      "localizedTitle": "Sterdroid",
+      "frameId": "maintenance-window-upgrade-v1",
+      "type": "upgrade",
+      "displayOnly": true,
+      "sourceSubtypes": [],
+      "localizedTypeLabel": "Upgrade",
+      "advancementRequirement": null,
+      "agendaPoints": null,
+      "rezCost": 0,
+      "trashCost": 0,
+      "sourceText": "[3], [T]: Choose a piece of ice. That ice's strength is doubled until end of turn. If this would raise the ice's strength above 10, its strength becomes 10.",
+      "localizedRulesText": "[3], [T]: Wähle ein ICE. Verdopple seine Stärke bis zum Ende des Zuges. Würde sie dadurch über 10 steigen, beträgt sie stattdessen 10.",
+      "artPrompt": "Use case: stylized-concept.\nAsset type: original illustration for a NETGRID cyberpunk strategy card, artwork only, one image.\nStyle: detailed realistic science-fiction concept illustration, crisp tangible materials, restrained fine painterly texture, readable strong silhouettes and cinematic lighting. This is a separate card with its own subject, composition and palette, not a series starring a recurring character. Avoid heavy blur, fog veils and abstract diagrams of game effects.\nPrimary request: Sterdroid. An original massive nonhuman security droid receives a temporary power injection from a compact copper-and-green nanite booster unit. Its angular armored limbs brace inside a workshop gantry while bright energy flows through a clearly visible physical coupling. The entire important head housing, power coupling and upper limbs are centered with generous space around them. Medium-wide scene, graphite armor, copper pistons and vivid emerald-magenta highlights. No human faces, franchise robots, text or logos.\nComposition: landscape 3:2, full-bleed continuous illustrated environment in every corner. The upper 30 percent must contain only real background architecture or sky because a card title overlaps this area. For people, keep the COMPLETE head including hair strictly between 38 and 58 percent of the total image height; hands and all decisive details stay between 42 and 75 percent. Keep every essential subject inside the central 65 percent of the image width, with generous real environmental breathing room on all sides. Medium-wide framing, no cropped heads, hats, hands or crucial machinery, no close portrait. Large object motifs must also remain clear of the upper third and all edges.\nConstraints: no recurring protagonist and no pale young woman with a short dark bob. No readable text, numbers, logos, watermarks, borders, card frames, black bars, empty margins, collage, official card imagery or UI overlays. One opaque image only.\nThumbnail readability: one unmistakable focal object or person, strong silhouette, crisp light-dark separation and a deliberate limited palette with one memorable accent. Preserve material color; avoid a uniform muddy brown, grey-green or teal wash. This card must be individually recognizable among other cards at small size.",
+      "artGeneration": {
+        "method": "imagegen built-in",
+        "status": "generated",
+        "generatedOn": "2026-12-03",
+        "sha256": "2b7a8adce2f04e91918bcf0b1ea37274df987dcafd70ca242eef198b95a16f73",
+        "constraints": [
+          "no official artwork",
+          "no official frame",
+          "no logos",
+          "no readable text in image",
+          "full-bleed environment around the subject",
+          "complete heads clear of the title overlay",
+          "no recurring protagonist"
+        ]
+      },
+      "art": "art/onr_classic_024_sterdroid.png",
+      "rendered": { "full": "rendered/full/onr_classic_024_sterdroid.png" }
+    },
+    {
       "cardId": 29,
       "printingId": "onr_classic_025_strategic-planning-group",
       "sourceSetId": "classic",
@@ -9688,6 +10869,45 @@
       "art": "art/onr_classic_025_strategic-planning-group.png",
       "rendered": {
         "full": "rendered/full/onr_classic_025_strategic-planning-group.png"
+      }
+    },
+    {
+      "cardId": 30,
+      "printingId": "onr_classic_026_street-enforcer",
+      "sourceSetId": "classic",
+      "collectorNumber": "C026",
+      "sourceTitle": "Street Enforcer",
+      "localizedTitle": "Straßen-Vollstrecker",
+      "frameId": "maintenance-window-upgrade-v1",
+      "type": "upgrade",
+      "displayOnly": true,
+      "sourceSubtypes": ["sysop"],
+      "localizedTypeLabel": "Upgrade – Sysop",
+      "advancementRequirement": null,
+      "agendaPoints": null,
+      "rezCost": 1,
+      "trashCost": 3,
+      "sourceText": "At the start of each run on this data fort, Runner loses [X], where X is equal to the number of tags Runner has.",
+      "localizedRulesText": "Zu Beginn jedes Runs auf diesen Datenfort verliert der Runner [X], wobei X seiner Anzahl an Tags entspricht.",
+      "artPrompt": "Use case: stylized-concept.\nAsset type: original illustration for a NETGRID cyberpunk strategy card, artwork only, one image.\nStyle: detailed realistic science-fiction concept illustration, crisp tangible materials, restrained fine painterly texture, readable strong silhouettes and cinematic lighting. This is a separate card with its own subject, composition and palette, not a series starring a recurring character. Avoid heavy blur, fog veils and abstract diagrams of game effects.\nPrimary request: Straßen-Vollstrecker. A formidable original four-legged street enforcement robot blocks a rain-slick corporate boulevard. Its low black-and-copper armored chassis carries a broad sensor crown and a precise amber scanner aimed at several tiny unmarked tracking beads caught in its inspection gate. Wide low-angle street view with the complete central robot and its sensor crown safely away from every edge. Wet steel, copper, orange road light and indigo night. No recurring human protagonist, skull face, words or logos.\nComposition: landscape 3:2, full-bleed continuous illustrated environment in every corner. The upper 30 percent must contain only real background architecture or sky because a card title overlaps this area. For people, keep the COMPLETE head including hair strictly between 38 and 58 percent of the total image height; hands and all decisive details stay between 42 and 75 percent. Keep every essential subject inside the central 65 percent of the image width, with generous real environmental breathing room on all sides. Medium-wide framing, no cropped heads, hats, hands or crucial machinery, no close portrait. Large object motifs must also remain clear of the upper third and all edges.\nConstraints: no recurring protagonist and no pale young woman with a short dark bob. No readable text, numbers, logos, watermarks, borders, card frames, black bars, empty margins, collage, official card imagery or UI overlays. One opaque image only.\nThumbnail readability: one unmistakable focal object or person, strong silhouette, crisp light-dark separation and a deliberate limited palette with one memorable accent. Preserve material color; avoid a uniform muddy brown, grey-green or teal wash. This card must be individually recognizable among other cards at small size.",
+      "artGeneration": {
+        "method": "imagegen built-in",
+        "status": "generated",
+        "generatedOn": "2026-12-03",
+        "sha256": "3cc7fcefead67ab576be8d9c9f12d6fe22647f4a1bdd83e4f7ac9b6e2e5b07f3",
+        "constraints": [
+          "no official artwork",
+          "no official frame",
+          "no logos",
+          "no readable text in image",
+          "full-bleed environment around the subject",
+          "complete heads clear of the title overlay",
+          "no recurring protagonist"
+        ]
+      },
+      "art": "art/onr_classic_026_street-enforcer.png",
+      "rendered": {
+        "full": "rendered/full/onr_classic_026_street-enforcer.png"
       }
     },
     {
