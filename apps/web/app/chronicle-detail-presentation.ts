@@ -249,6 +249,89 @@ export function chronicleEventDetail(
   }
 
   if (
+    d("normalMaintenanceDrawOpenedSourceDefinitionId") ||
+    s("normalMaintenanceDrawStatus")
+  ) {
+    const target =
+      name(d("normalMaintenanceTargetDefinitionId")) ?? t("card.unknown");
+    const openedId = d("normalMaintenanceDrawOpenedSourceDefinitionId");
+    const resultId = d("normalMaintenanceDrawSourceDefinitionId");
+    const parts: string[] = [];
+    // Keep the child draw owner's actual costs and dispositions visible.
+    if (s("drawTaxDecision"))
+      parts.push(
+        t("details.drawTaxChoice", {
+          subject,
+          credits: known(n("drawTaxCreditsPaid")),
+          tags: known(n("drawTaxTagsAdded")),
+        }),
+      );
+    if (n("rezCostPaid") !== undefined) {
+      if (!name(sourceId))
+        throw Error("chronicle_normal_maintenance_rez_source_missing");
+      parts.push(
+        t("event.cardRezzed", { subject, card: name(sourceId)! }),
+        t("details.rezPaid", { amount: n("rezCostPaid")! }),
+      );
+    }
+    const replacementOpened = b("crashEverettChoiceOpened") === true;
+    const disposition = s("crashEverettDisposition");
+    if (replacementOpened || disposition) {
+      const replacement = s("drawReplacementSourceTitle");
+      if (
+        !replacement ||
+        (disposition !== undefined && !["trash", "top"].includes(disposition))
+      )
+        throw Error("chronicle_normal_maintenance_draw_replacement_missing");
+      parts.push(
+        t(
+          replacementOpened
+            ? "details.drawReplacementChoiceOpened"
+            : disposition === "trash"
+              ? "details.drawReplacementTrashed"
+              : "details.drawReplacementReturned",
+          { source: replacement },
+        ),
+      );
+    }
+    const status = s("normalMaintenanceDrawStatus");
+    if (status) {
+      const amount = n("normalMaintenanceDrawnCount");
+      const source = name(resultId);
+      if (
+        !source ||
+        amount === undefined ||
+        !["declined", "pending", "completed"].includes(status)
+      )
+        throw Error("chronicle_normal_maintenance_result_missing");
+      parts.push(
+        t(`details.normalMaintenanceDraw_${status}`, {
+          source,
+          target,
+          amount,
+        }),
+      );
+    }
+    if (openedId) {
+      const source = name(openedId);
+      const amount = n("normalMaintenanceDrawOfferedAmount");
+      if (!source || amount === undefined)
+        throw Error("chronicle_normal_maintenance_offer_missing");
+      parts.push(
+        t("details.normalMaintenanceDraw_opened", { source, target, amount }),
+      );
+    }
+    const cardDefinitionId = resultId ?? openedId!;
+    return {
+      title: parts.join(" "),
+      category: "card",
+      visibility: "public",
+      cardDefinitionId,
+      cardTitle: name(cardDefinitionId)!,
+      chips: [name(cardDefinitionId)!],
+    };
+  }
+  if (
     b("encounterAugmentationOpened") === true ||
     b("encounterAugmentationAccepted") !== undefined
   ) {

@@ -63,6 +63,8 @@ const CARD_SPEC_HINT_ENGINE_FIELDS = new Set([
   "maintenance",
   // Conditional automatic income is not guaranteed score/start-turn liquidity.
   "maintenanceEntryCreditReward",
+  // Conditional optional draw is not an unconditional hand-growth action.
+  "normalMaintenanceReward",
   "modifiers",
   "printedSubroutines",
   "relativeIce",

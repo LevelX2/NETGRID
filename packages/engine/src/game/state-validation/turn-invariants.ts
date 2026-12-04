@@ -37,6 +37,50 @@ export function validateIdentityAbilityUsage(
 }
 
 export function validateTurnState(errors: string[], state: GameState): void {
+  const completed = state.normalMaintenanceThisTurn;
+  if (
+    completed &&
+    (!Number.isSafeInteger(completed.turnSerial) ||
+      completed.turnSerial < 0 ||
+      !Array.isArray(completed.controllers) ||
+      completed.controllers.some(
+        (side) => side !== "runner" && side !== "corp",
+      ) ||
+      new Set(completed.controllers).size !== completed.controllers.length)
+  )
+    errors.push(
+      "normalMaintenanceThisTurn must bind a turn and unique controllers.",
+    );
+  const normalRewards = state.pendingNormalMaintenanceRewards;
+  if (normalRewards) {
+    const rewards = [
+      ...normalRewards.remaining,
+      ...(normalRewards.drawing ? [normalRewards.drawing] : []),
+    ];
+    if (
+      normalRewards.turnSerial !== state.turnSerial ||
+      completed?.turnSerial !== normalRewards.turnSerial ||
+      !completed.controllers.includes("runner") ||
+      !state.cardInstances[normalRewards.targetCardId] ||
+      rewards.some(
+        (reward) =>
+          state.cardInstances[reward.sourceCardId]?.definitionId !==
+            reward.sourceDefinitionId ||
+          !Number.isSafeInteger(reward.amount) ||
+          reward.amount <= 0,
+      ) ||
+      new Set(rewards.map((r) => r.sourceCardId)).size !== rewards.length ||
+      (normalRewards.drawing &&
+        (!Number.isSafeInteger(normalRewards.drawing.drawnCount) ||
+          normalRewards.drawing.drawnCount < 0 ||
+          (normalRewards.drawing.drawSequenceId !== undefined &&
+            (!Number.isSafeInteger(normalRewards.drawing.drawSequenceId) ||
+              normalRewards.drawing.drawSequenceId < 0))))
+    )
+      errors.push(
+        "pendingNormalMaintenanceRewards must retain exact turn, target and copy bindings.",
+      );
+  }
   const entry = state.maintenanceEntryThisTurn;
   if (
     entry &&

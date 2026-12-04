@@ -312,6 +312,10 @@ const EN_ACTION_PRESENTATION_MESSAGES = {
   choicePromptStartRunRedirect: "Redirect the run?",
   choicePromptTraceBaseLink: "Use a base-link card for the trace?",
   choicePromptTraceStartReaction: "React before either trace bid?",
+  choiceNormalMaintenanceDraw: "Draw {amount} cards",
+  choiceNormalMaintenanceDecline: "Decline the draw",
+  choicePromptNormalMaintenanceDraw:
+    "Draw {amount} cards after the first normal maintenance of your turn?",
   choiceEncounterAugmentationAdd:
     "Add {amount} strain counter and a first program-trash subroutine for this encounter",
   choiceEncounterAugmentationDecline:
@@ -761,6 +765,10 @@ const DE_ACTION_PRESENTATION_MESSAGES: Record<
   choicePromptStartRunRedirect: "Run umlenken?",
   choicePromptTraceBaseLink: "Base-Link-Karte für den Trace nutzen?",
   choicePromptTraceStartReaction: "Vor den beiden Trace-Geboten reagieren?",
+  choiceNormalMaintenanceDraw: "{amount} Karten ziehen",
+  choiceNormalMaintenanceDecline: "Auf das Ziehen verzichten",
+  choicePromptNormalMaintenanceDraw:
+    "Nach der ersten normalen Wartung deines Zugs {amount} Karten ziehen?",
   choiceEncounterAugmentationAdd:
     "{amount} Belastungsmarker und eine erste Programmtrash-Subroutine für diese Begegnung hinzufügen",
   choiceEncounterAugmentationDecline:
@@ -1213,6 +1221,10 @@ const FR_ACTION_PRESENTATION_MESSAGES: Record<
   choicePromptTraceBaseLink:
     "Utiliser une carte de lien de base pour la traque ?",
   choicePromptTraceStartReaction: "Réagir avant les deux mises de traque ?",
+  choiceNormalMaintenanceDraw: "Piocher {amount} cartes",
+  choiceNormalMaintenanceDecline: "Renoncer à la pioche",
+  choicePromptNormalMaintenanceDraw:
+    "Piocher {amount} cartes après la première maintenance normale de votre tour ?",
   choiceEncounterAugmentationAdd:
     "Ajouter {amount} marqueur de tension et une première routine de destruction de programme pour cette rencontre",
   choiceEncounterAugmentationDecline:

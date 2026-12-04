@@ -130,6 +130,9 @@ export function visibleChoice(
               }
             : {}),
           ...(value !== undefined ? { value } : {}),
+          ...(choice.side === "runner" && option.runnerDrawProjection
+            ? { runnerDrawProjection: { ...option.runnerDrawProjection } }
+            : {}),
           ...(option.metadata
             ? {
                 metadata: {

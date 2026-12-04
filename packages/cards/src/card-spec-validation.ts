@@ -104,6 +104,7 @@ const ENGINE_KEY_LIST = [
   "lifecycle",
   "maintenance",
   "maintenanceEntryCreditReward",
+  "normalMaintenanceReward",
   "modifiers",
   "printedSubroutines",
   "regionBaseline",
@@ -227,6 +228,7 @@ const ALWAYS_ADDRESSABLE_FAMILIES = new Set([
   "installTargetBinding",
   "rezTargetBinding",
   "maintenanceEntryCreditReward",
+  "normalMaintenanceReward",
   "printedSubroutines",
   "relativeIce",
   "remainingReplacementLongtail",
@@ -409,6 +411,42 @@ export function assertCardSpecContract(spec: CardSpec): void {
       invalid(
         path,
         "requires public first-entry income from a scored Corp agenda",
+      );
+  }
+  if (engine.normalMaintenanceReward !== undefined) {
+    const path = "$cardSpec.engine.normalMaintenanceReward";
+    const reward = closedObject(
+      engine.normalMaintenanceReward,
+      new Set([
+        "capabilityKey",
+        "abilityKey",
+        "addressability",
+        "availability",
+        "trigger",
+        "optional",
+        "effect",
+        "visibility",
+      ]),
+      path,
+    );
+    const effect = closedObject(
+      reward.effect,
+      new Set(["kind", "amount"]),
+      path + ".effect",
+    );
+    if (
+      identity.side !== "runner" ||
+      reward.availability !== "runner_installed" ||
+      reward.trigger !== "first_own_normal_maintenance_completed" ||
+      reward.optional !== true ||
+      reward.visibility !== "public" ||
+      effect.kind !== "draw_cards" ||
+      !Number.isSafeInteger(effect.amount) ||
+      Number(effect.amount) <= 0
+    )
+      invalid(
+        path,
+        "requires optional draw after first own normal maintenance",
       );
   }
   if (engine.maintenance !== undefined) {

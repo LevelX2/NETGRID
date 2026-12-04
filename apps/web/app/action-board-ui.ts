@@ -5377,6 +5377,14 @@ export function choiceOptionPresentationLabel(
         });
       break;
     }
+    case "normal_maintenance_draw":
+      if (optionPresentation(option) === "draw")
+        return actionPresentationText(locale, "choiceNormalMaintenanceDraw", {
+          amount: normalMaintenanceDrawAmount(choice),
+        });
+      if (optionPresentation(option) === "decline")
+        return actionPresentationText(locale, "choiceNormalMaintenanceDecline");
+      break;
     case "encounter_counter_subroutine":
       if (optionPresentation(option) === "use")
         return actionPresentationText(
@@ -5547,6 +5555,20 @@ export function choiceOptionPresentationLabel(
   return option.label;
 }
 
+function normalMaintenanceDrawAmount(
+  choice: NonNullable<PlayerView["pendingChoice"]>,
+): number {
+  const amount = choice.options.find((o) => optionPresentation(o) === "draw")
+    ?.metadata?.amount;
+  if (
+    typeof amount !== "number" ||
+    !Number.isSafeInteger(amount) ||
+    amount <= 0
+  )
+    throw Error("choice_normal_maintenance_draw_amount_missing");
+  return amount;
+}
+
 function encounterAugmentationAmount(
   choice: NonNullable<PlayerView["pendingChoice"]>,
 ): number {
@@ -5655,6 +5677,12 @@ export function choicePromptPresentationLabel(
       );
     case "generic_select_option":
       return actionPresentationText(locale, "choicePromptGenericSelectOption");
+    case "normal_maintenance_draw":
+      return actionPresentationText(
+        locale,
+        "choicePromptNormalMaintenanceDraw",
+        { amount: normalMaintenanceDrawAmount(choice) },
+      );
     case "encounter_counter_subroutine":
       return actionPresentationText(
         locale,

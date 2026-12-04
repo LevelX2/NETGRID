@@ -1,4 +1,5 @@
 import { parseRunIdToken } from "@netgrid/shared";
+import { resolveNormalMaintenanceDrawChoice } from "../turn/normal-maintenance-rewards";
 import {
   finishCorpHandArchiveDraw,
   resolveCorpHandArchiveChoice,
@@ -835,6 +836,11 @@ export function createPendingChoiceRuntimeHosts(
         resolveStrategicPlanningGroupDrawChoice,
         resolveCrashEverettDrawChoice: deps.resolveCrashEverettDrawChoice,
         resolveRunnerDrawSequenceChoice: deps.resolveRunnerDrawSequenceChoice,
+        resolveNormalMaintenanceDrawChoice: (state, action, playerAction) =>
+          resolveNormalMaintenanceDrawChoice(state, action, playerAction, {
+            drawRunnerCards: deps.drawRunnerCards,
+            applyRunnerDrawSummaryPayload: deps.applyRunnerDrawSummaryPayload,
+          }),
         resolveRunnerInstalledMultiTrashChoice:
           deps.resolveRunnerInstalledMultiTrashChoice,
         resolveVirusCounterPreventionChoice: (

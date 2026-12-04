@@ -2068,6 +2068,18 @@ Quellbindung, unveränderte Action/Ownership und exakte Optionszahlen.
 
 ## 5. `runner.develop_board_and_hand`
 
+Die optionale Ziehwahl nach dem ersten normalen Wartungsabschluss gehört
+diesem Owner. `hand-development/normal-maintenance-draw.ts` übernimmt das
+tatsächlich geöffnete Enginefenster mit Quelle, vollständiger Optionsmenge,
+Action-ID und StateVersion als aktuelle Development-Route. Es bindet Ziehen
+bei positivem Engine-gequotetem Handzuwachs und finanzierbaren sichtbaren
+Ziehsteuern; sonst bindet es den ausdrücklichen Verzicht. Diese begrenzte
+Policy behauptet weder zukünftige Wartungsanlässe noch unbekannte Ziehkarten.
+Der Payloadresolver überträgt ausschließlich die Option des gewählten
+Development-Executors. Jede Kopie wird nach vorherigen Ziehunterbrechungen
+neu am aktuellen Fenster bewertet. Native Tests belegen beide Entscheidungen,
+unveränderte Action-/Choice-/Ownerbindung, tatsächliche Anwendung und Replay.
+
 Ein wiederverwendbarer Post-Pass-Derez mit eigener Wartung kann als begrenzte
 Vorbereitung zugelassen werden. `post-break-derez-development.ts` verlangt
 einen ruhigen Entwicklungshorizont, freie MU und einen vollständig bekannten,
