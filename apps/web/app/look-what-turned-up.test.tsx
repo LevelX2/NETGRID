@@ -24,6 +24,7 @@ import {
   boardCardActionLabel,
 } from "./action-board-ui";
 import {
+  chronicleEventProjectionPlan,
   formatChronicleEvent,
   shouldSuppressChronicleEventItem,
   type ChronicleTranslate,
@@ -38,6 +39,154 @@ vi.mock("react-dom", async (original) => ({
 }));
 beforeEach(() => vi.stubGlobal("document", { body: {} }));
 afterEach(() => vi.unstubAllGlobals());
+
+it.each(["de", "en", "fr"] as const)(
+  "shows one draw/install result with its action badge in %s for both sides",
+  (locale) => {
+    const messages = { de, en, fr }[locale];
+    const titles = Object.fromEntries(
+      listPublicCardViews().map((card) => [
+        card.cardDefinitionId,
+        { title: card.localizations?.[locale]?.title ?? card.title },
+      ]),
+    );
+    const translate = createTranslator({
+      locale,
+      messages,
+      namespace: "Chronicle",
+    }) as unknown as ChronicleTranslate;
+    const initial = fixture();
+    add(initial, 714, "cavitation", "stack");
+    const offered = play(initial);
+    for (const final of [
+      choose(offered, [installOption(offered, "cavitation")]),
+      choose(offered, []),
+    ]) {
+      for (const side of ["runner", "corp"] as const) {
+        const events = getPlayerView(final, side).publicEvents.slice(-2);
+        const before = structuredClone(events);
+        const [progress, result] = events;
+        const render = (shown = events) =>
+          renderToStaticMarkup(
+            <IntlProvider locale={locale} messages={messages} timeZone="UTC">
+              <ChroniclePanel
+                events={shown}
+                side={side}
+                cardDetailsById={{}}
+                cardPresentationsById={titles}
+                displayMode="text-card"
+                detailMode="simple"
+                cardLanguage={locale}
+                onFocusCard={() => {}}
+              />
+            </IntlProvider>,
+          );
+        const pending = render([progress!]);
+        expect(pending.match(/class="chronicleEntry /g)).toHaveLength(1);
+        const html = render();
+        expect(html.match(/class="chronicleEntry /g)).toHaveLength(1);
+        expect(html.match(/class="turnActionBadge /g)).toHaveLength(1);
+        const plainText = html
+          .replace(/<[^>]*>/g, "")
+          .replace(/&#x27;/g, "'")
+          .replace(/&quot;/g, '"')
+          .replace(/&amp;/g, "&");
+        const status = result!.publicPayload.drawInstallStatus;
+        expect(plainText).toContain(
+          translate(`details.drawInstall_${status}`, {
+            source: titles[719]!.title,
+            amount: 2,
+            ...(status === "installed"
+              ? { target: titles[714]!.title, credits: 3 }
+              : {}),
+          }),
+        );
+        const plan = chronicleEventProjectionPlan(events, translate);
+        expect(plan.suppressedEventIds.has(progress!.eventId)).toBe(true);
+        expect(plan.actionUseByEventId[result!.eventId]).toEqual(
+          plan.actionUseByEventId[progress!.eventId],
+        );
+        expect(events).toEqual(before);
+      }
+    }
+  },
+);
+
+it("keeps independent draw/install sequences and child outcomes visible", () => {
+  const initial = fixture();
+  add(initial, 714, "cavitation", "stack");
+  const offered = play(initial);
+  const completed = choose(offered, [installOption(offered, "cavitation")]);
+  const [progress, result] = getPlayerView(
+    completed,
+    "runner",
+  ).publicEvents.slice(-2);
+  const protect = (changed: typeof progress, changedResult = result) => {
+    expect(
+      chronicleEventProjectionPlan([changed!, changedResult!])
+        .suppressedEventIds.size,
+    ).toBe(0);
+  };
+  for (const extra of [
+    { drawTaxDecision: "pay_credit" },
+    { rezCostPaid: 2 },
+    { crashEverettChoiceOpened: true },
+    { crashEverettDisposition: "trash" },
+    { normalCreditsSpent: 1 },
+    { creditChanges: [{ side: "runner" as const, before: 20, after: 19 }] },
+  ]) {
+    protect({
+      ...progress!,
+      publicPayload: { ...progress!.publicPayload, ...extra },
+    });
+  }
+  for (const extra of [
+    { drawInstallSourceDefinitionId: 714 },
+    { drawInstallDrawnCount: 1 },
+    { actor: "corp" },
+    { drawInstallStatus: "offered" },
+  ]) {
+    protect(progress, {
+      ...result!,
+      publicPayload: { ...result!.publicPayload, ...extra },
+    });
+  }
+  protect(progress, { ...result!, eventId: result!.eventId + 1 });
+  protect(progress, {
+    ...result!,
+    stateVersionBefore: result!.stateVersionBefore + 1,
+  });
+  protect(progress, { ...result!, turnSerial: result!.turnSerial! + 1 });
+  const interrupted = getPlayerView(
+    play(taxedFixture(true, false)),
+    "runner",
+  ).publicEvents;
+  expect(
+    chronicleEventProjectionPlan(interrupted).suppressedEventIds.size,
+  ).toBe(0);
+
+  let taxed = play(taxedFixture(true, false));
+  taxed = choose(taxed, ["rez_city"]);
+  for (let tax = 0; tax < 3; tax++) {
+    taxed = choose(taxed, [tax === 1 ? "take_tag" : "pay_credit"]);
+  }
+  const removed = taxed.pendingChoice!.options.find(
+    (option) =>
+      option.id.startsWith("trash_") && option.id !== "trash_drawn_program",
+  )!;
+  taxed = choose(taxed, [removed.id]);
+  taxed = choose(taxed, [installOption(taxed, "drawn_program")]);
+  for (const side of ["runner", "corp"] as const) {
+    const events = getPlayerView(taxed, side).publicEvents;
+    const replacement = events.at(-2)!;
+    expect(replacement.publicPayload.crashEverettDisposition).toBe("trash");
+    expect(
+      chronicleEventProjectionPlan(events).suppressedEventIds.has(
+        replacement.eventId,
+      ),
+    ).toBe(false);
+  }
+});
 
 it.each(["de", "en", "fr"] as const)(
   "renders real and numbered install variants and the actual chronicle in %s",
@@ -253,9 +402,17 @@ it.each(["de", "en", "fr"] as const)(
     memory = choose(memory, [installOption(memory, "memory_target", "memory")]);
     checkEvent(memory, "installing");
     checkEvent(choose(memory, []), "declined");
-    expect(
-      checkEvent(choose(memory, ["card_memory_0"]), "installed"),
-    ).toContain("Clown");
+    const installedAfterMemory = choose(memory, ["card_memory_0"]);
+    expect(checkEvent(installedAfterMemory, "installed")).toContain("Clown");
+    const memoryEvents = getPlayerView(
+      installedAfterMemory,
+      "runner",
+    ).publicEvents.slice(-3);
+    const memoryPlan = chronicleEventProjectionPlan(memoryEvents, translate);
+    expect(memoryPlan.suppressedEventIds.size).toBe(2);
+    expect(memoryPlan.actionUseByEventId[memoryEvents[2]!.eventId]).toEqual(
+      memoryPlan.actionUseByEventId[memoryEvents[0]!.eventId],
+    );
 
     let supported = fixture();
     supported.runner.clicks = 2;
