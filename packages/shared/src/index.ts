@@ -1303,6 +1303,10 @@ export type ChoiceOption = {
     /** Public origin binding for an exact installed-ICE movement option. */
     sourceServerId?: Exclude<ServerId, "new_remote">;
     sourceIcePosition?: number;
+    /** Second installed rezzed ICE in a simultaneous cross-fort position swap. */
+    exchangedCardInstanceId?: CardInstanceId;
+    exchangedDefinitionId?: CardDefinitionId;
+    sourceRootPosition?: number;
     sourceCardInstanceId?: CardInstanceId;
     targetCardInstanceId?: CardInstanceId;
   };

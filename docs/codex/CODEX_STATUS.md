@@ -35,6 +35,12 @@ Das zusätzliche Set **Wartungsfenster / Maintenance Window** ist über die norm
 CardSpec-Discovery im Katalog, Deckbau und Spiel eingebunden. Den aktuellen
 implementierten Bestand führt der generierte
 [CardSpec-Importindex](../../packages/cards/src/generated/card-spec-import-index.ts).
+Kreuzkupplung / Cross Coupling 709 (MW-C48) ergänzt den freiwilligen,
+dauerhaften Positionstausch zweier gerezzter ICE zwischen Forts bei Runbeginn.
+Jede aktive Kopie zahlt separat zwei Credits; Marker und Überlastung bleiben
+erhalten. Native Engine- und Defense-Ausführung, Replay sowie gerenderte
+DE-/EN-/FR-Zielauswahl und Chronik sind fokussiert geprüft. Illustration und
+Kartensatz folgen separat.
 Rechenzeit zu vermieten / Cycles for Lease 706 (MW-C45) ergänzt örtlich
 bedingtes Zugbeginn-Einkommen nach dem letzten Runnerzug. Fortgeschichte,
 Auszahlungsgrenzen, native KI-Reihenfolge, Snapshot/Replay und gerenderte

@@ -2129,6 +2129,16 @@ function operationIceRezActionLabel(
   return `${label}: ${target}`;
 }
 
+function installedIceTargetPresentation(
+  serverId: string,
+  iceIndex: number,
+  title: string | null | undefined,
+  locale: AppLocale,
+): string {
+  return [`${localizedServerDisplayLabel(serverId, locale)} ICE ${iceIndex + 1}`, title]
+    .filter(Boolean).join(" · ");
+}
+
 function installedIceActionTargetDetail(
   view: PlayerView,
   action: LegalAction,
@@ -2143,7 +2153,6 @@ function installedIceActionTargetDetail(
       (ice) => ice.instanceId === targetCardId,
     );
     if (iceIndex < 0) continue;
-    const location = `${localizedServerDisplayLabel(server.id, locale)} ICE ${iceIndex + 1}`;
     const ice = server.ice[iceIndex]!;
     const title = ice.known
       ? (publicCardTitle(ice.definitionId, cardPresentationsById, locale) ??
@@ -2171,7 +2180,8 @@ function installedIceActionTargetDetail(
             number: subroutineIndex + 1,
           })
         : null;
-    return [location, target, subroutine].filter(Boolean).join(" · ");
+    return [installedIceTargetPresentation(server.id, iceIndex, target, locale), subroutine]
+      .filter(Boolean).join(" · ");
   }
   return null;
 }
@@ -5262,6 +5272,23 @@ export function choiceOptionPresentationLabel(
         });
       break;
     case "start_run_redirect":
+      if (metadata?.optionKind === "swap_rezzed_ice_between_forts_at_run_start") {
+        const source = publicCardTitle(metadata.sourceDefinitionId, cardPresentationsById, normalizedLocale);
+        const first = publicCardTitle(metadata.targetDefinitionId, cardPresentationsById, normalizedLocale);
+        const second = publicCardTitle(metadata.exchangedDefinitionId, cardPresentationsById, normalizedLocale);
+        if (!source || !first || !second || !metadata.sourceServerId || !metadata.targetServerId ||
+            !Number.isSafeInteger(metadata.sourceIcePosition) || Number(metadata.sourceIcePosition) < 0 ||
+            !Number.isSafeInteger(metadata.targetIcePosition) || Number(metadata.targetIcePosition) < 0 ||
+            !Number.isSafeInteger(metadata.sourceRootPosition) || Number(metadata.sourceRootPosition) < 0 ||
+            !Number.isSafeInteger(metadata.creditCost) || Number(metadata.creditCost) < 0)
+          throw Error("run_start_ice_swap_presentation_binding_missing");
+        return actionPresentationText(locale, "choiceRunStartIceSwap", {
+          source, sourcePosition: metadata.sourceRootPosition! + 1,
+          first: installedIceTargetPresentation(metadata.sourceServerId, metadata.sourceIcePosition!, first, normalizedLocale),
+          second: installedIceTargetPresentation(metadata.targetServerId, metadata.targetIcePosition!, second, normalizedLocale),
+          amount: metadata.creditCost!,
+        });
+      }
       if (metadata?.optionKind === "boost_other_fort_ice_at_run_start") {
         if (typeof metadata.sourceDefinitionId !== "number" ||
             typeof metadata.targetIceCount !== "number" || typeof metadata.strengthBonus !== "number" ||
@@ -5278,7 +5305,8 @@ export function choiceOptionPresentationLabel(
       }
       if (optionPresentation(option) === "pass")
         return actionPresentationText(locale,
-          choice.options.some(o => o.metadata?.optionKind === "boost_other_fort_ice_at_run_start")
+          choice.options.some(o => o.metadata?.optionKind === "boost_other_fort_ice_at_run_start" ||
+            o.metadata?.optionKind === "swap_rezzed_ice_between_forts_at_run_start")
             ? "choiceFinishRunStart" : "choiceDoNotRedirectRun");
       if (cardTitle && optionPresentation(option) === "redirect")
         return actionPresentationText(locale, "choiceRedirectRunWithCard", {
@@ -5943,7 +5971,9 @@ export function choicePromptPresentationLabel(
       return actionPresentationText(locale, "choicePromptShuffleGrip", { card });
     }
     case "start_run_redirect":
-      return actionPresentationText(locale, "choicePromptStartRunRedirect");
+      return actionPresentationText(locale,
+        choice.options.some(o => o.metadata?.optionKind === "swap_rezzed_ice_between_forts_at_run_start")
+          ? "choicePromptRunStartEffects" : "choicePromptStartRunRedirect");
     case "trace_base_link":
       return actionPresentationText(locale, "choicePromptTraceBaseLink");
     case "trace_start_reaction":

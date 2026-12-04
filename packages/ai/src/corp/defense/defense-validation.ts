@@ -1698,6 +1698,9 @@ function validDefenseChoiceResolution(
               "targetServerId",
               "targetIcePosition",
               "creditCost",
+              "exchangedIceInstanceId",
+              "exchangedIceDefinitionId",
+              "sourceRootPosition",
             ]),
           ) &&
           nonEmptyString(target.sourceCardInstanceId) &&
@@ -1715,7 +1718,15 @@ function validDefenseChoiceResolution(
           resolution.selectedOptionId.startsWith(
             `ice_move_${target.sourceCardInstanceId}_`,
           ) &&
-          resolution.selectedOptionId.endsWith(`_${target.iceInstanceId}`)
+          (target.exchangedIceInstanceId === undefined
+            ? target.exchangedIceDefinitionId === undefined &&
+              target.sourceRootPosition === undefined &&
+              resolution.selectedOptionId.endsWith(`_${target.iceInstanceId}`)
+            : nonEmptyString(target.exchangedIceInstanceId) &&
+              target.exchangedIceInstanceId !== target.iceInstanceId &&
+              isCardDefinitionId(target.exchangedIceDefinitionId) &&
+              knownNonNegativeInteger(target.sourceRootPosition) &&
+              resolution.selectedOptionId.endsWith(`_${target.iceInstanceId}_${target.exchangedIceInstanceId}`))
         );
       }
       if (resolution?.kind === "start_run_redirect") {

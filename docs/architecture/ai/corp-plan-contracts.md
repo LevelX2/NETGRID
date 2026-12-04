@@ -2247,6 +2247,23 @@ und ICE-Reserven. Ein für eine Wertung reservierter Remote und eine bereits
 aktive Umleitungsquelle begrenzen weitere Installationen. Das tatsächliche
 Run-Ziel und die Entscheidung über die Zahlung bleiben bis zum Runbeginn offen.
 
+Der gleichzeitige Tausch zweier gerezzter ICE bei Runbeginn gehört ebenfalls
+diesem Defense-Owner. `actions/run-start-ice-move-facts.ts` liest die vollständige
+aktuelle Paar-, Positions-, Quellen- und Kostenbindung aus dem Engineangebot.
+`start-run-redirect-choice.ts` bewertet und bindet die Route vor der
+Payloadauflösung; `defense-validation.ts` prüft den geschlossenen Vertrag.
+Der vorhandene `start_run_ice_move`-Step behält Action, Choice, StateVersion,
+Planinstanz und Executor. Die Payloadauflösung bewertet keine Ziele erneut.
+
+Die begrenzte aktuelle Heuristik erkennt den Austausch einer überlasteten
+Schicht gegen eine aktive, berücksichtigt bedrohte Inhalte auf beiden Forts
+und erhält die Creditreserve. Gleichwertige aktive Schichten liefern ihr
+keinen belegten Mehrwert. Sie behauptet weder projizierte Brechpreise am neuen
+Fort noch einen sicheren Runstopp. Die Szenarien in
+`tests/maintenance-window/cross-coupling/ai.native.test.ts` belegen echte
+`chooseAiAction`-Entscheidungen für Tausch und Verzicht samt erfolgreicher
+Engineausführung, Replay und ungültiger Paarbindung.
+
 Für die Umleitung zu Beginn eines Runs bewertet Defense die von der Engine
 angebotenen Quellen und ihre Kosten. Der offene Run, die gerezzte Quellkarte
 und deren Server binden das Ziel. Defense vergleicht die gefährdeten

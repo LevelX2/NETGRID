@@ -2457,6 +2457,9 @@
       }
     },
     "details": {
+      "fortIceSwapped": "{subject} : {source} échange définitivement {ice} ({origin}, ICE {firstPosition}) et {other} ({destination}, ICE {secondPosition}) pour {amount} crédits.",
+      "fortIceSwapOffered": "Au début du piratage de {destination}, {source} propose un échange facultatif de deux glaces activées entre forts.",
+      "fortIceSwapDeclined": "{subject} : a renoncé à l’échange de glaces sur {destination} avec {source} ; aucun paiement ni changement de position.",
       "fortIceStrengthPaid": "{subject} : a surchargé {source} ; les {count} autres glaces de {destination} (positions {positions}) gagnent +{amount} en force pour ce piratage. La source n’a plus de routines actives.",
       "fortIceStrengthDeclined": "{subject} : a renoncé à la surcharge de {source} au début du piratage de {destination} ; aucune désactivation ni augmentation de force.",
       "fortIceStrengthOffered": "Au début du piratage de {destination}, {source} propose à la Corporation une surcharge pour renforcer toutes les autres glaces de ce serveur.",
