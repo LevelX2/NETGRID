@@ -143,7 +143,7 @@ it("keeps independent draw/install sequences and child outcomes visible", () => 
   for (const extra of [
     { drawInstallSourceDefinitionId: 714 },
     { drawInstallDrawnCount: 1 },
-    { actor: "corp" },
+    { actor: "corp" as const },
     { drawInstallStatus: "offered" },
   ]) {
     protect(progress, {

@@ -26,6 +26,7 @@ export function currentAccessWindowCommitment(
     input,
     trashAction,
     economyReserve: economy.desiredCreditReserve,
+    minimumCreditFloor: economy.minimumCreditFloor,
     parentReservedCredits: exactParentTarget
       ? 0
       : reservedAccessTrashCredits(input, parentCommitment),

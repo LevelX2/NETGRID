@@ -54,6 +54,7 @@ import {
   getLegalActions,
   getPlayerView,
   hashState,
+  stateHashRulesContextFingerprint,
   isHiddenInfoBarrierEvent,
   normalizeTraceRulesProfile,
   replayEvents,
@@ -573,6 +574,7 @@ export type AiDecisionHistoricalAudit = {
     actor: Side;
     stateVersion: number;
     stateHash: string;
+    stateHashRulesContextFingerprint?: string;
     inputProjection: AiDecisionCheckpointInputProjection;
     runtime: AiRuntimeCheckpointV1;
     validation: {
@@ -661,6 +663,8 @@ export type AiDecisionCheckpointReplayArtifact =
         | "historical_checkpoint_capture_not_persisted"
         | "historical_checkpoint_replay_context_unavailable"
         | "historical_checkpoint_replay_binding_mismatch"
+        | "historical_checkpoint_rules_context_mismatch"
+        | "historical_checkpoint_state_hash_mismatch"
         | NonNullable<
             StorageMaintenanceDecisionAnalysisSource["snapshotIssue"]
           >;
@@ -2888,7 +2892,12 @@ export class MultiplayerService {
   }
 
   async setPlayerClockPresence(
-    input: { matchId: string; side: Side; sessionToken: string; visible: boolean },
+    input: {
+      matchId: string;
+      side: Side;
+      sessionToken: string;
+      visible: boolean;
+    },
     isCurrentConnection?: () => boolean,
   ): Promise<
     | { update: ApiPlayerClockUpdate }
@@ -5218,7 +5227,10 @@ export class MultiplayerService {
                 : {
                     schemaVersion: "netgrid-historical-engine-probe-v1",
                     status: "unavailable",
-                    reason: "historical_checkpoint_binding_unavailable",
+                    reason:
+                      checkpointReplay.provenance === "unavailable"
+                        ? checkpointReplay.reason
+                        : "historical_checkpoint_binding_unavailable",
                   },
           }),
       beliefState: beliefState ?? {
@@ -7621,7 +7633,11 @@ function replayAnalysisFrames(record: StoredMatch): ApiReplayAnalysisFrame[] {
 
 function replayAnalysisFrameFor(
   state: GameState,
-  input: { index: number; sourceEventId?: MatchEventId; stateHashVerified: boolean },
+  input: {
+    index: number;
+    sourceEventId?: MatchEventId;
+    stateHashVerified: boolean;
+  },
 ): ApiReplayAnalysisFrame {
   return {
     index: input.index,
@@ -8235,6 +8251,7 @@ function historicalAuditFor(
       actor: side,
       stateVersion: snapshot.stateVersion,
       stateHash: snapshot.stateHash,
+      stateHashRulesContextFingerprint: stateHashRulesContextFingerprint(state),
       inputProjection: decisionCheckpointInputProjection(decisionInput),
       runtime: exportAiRuntimeCheckpoint(
         decisionInput,
@@ -8363,6 +8380,8 @@ function historicalFailureAuditFor(
             actor: side,
             stateVersion: snapshot.stateVersion,
             stateHash: snapshot.stateHash,
+            stateHashRulesContextFingerprint:
+              stateHashRulesContextFingerprint(state),
             inputProjection: decisionCheckpointInputProjection(decisionInput),
             runtime: exportAiRuntimeCheckpoint(
               decisionInput,
@@ -8457,16 +8476,46 @@ export function decisionCheckpointReplayArtifact(
         source.snapshotIssue ??
         "historical_checkpoint_replay_context_unavailable",
     };
-  if (
-    hashState(context.state) !== snapshot.stateHash ||
-    snapshot.stateHash !== persistedCapture.stateHash ||
-    context.state.stateVersion !== persistedCapture.stateVersion ||
-    source.trace.side !== persistedCapture.actor
-  )
+  const snapshotBindingFailures = [
+    ...(snapshot.stateHash !== persistedCapture.stateHash
+      ? ["snapshot_capture_hash_mismatch"]
+      : []),
+    ...(context.state.stateVersion !== persistedCapture.stateVersion
+      ? ["snapshot_capture_state_version_mismatch"]
+      : []),
+    ...(source.trace.side !== persistedCapture.actor
+      ? ["snapshot_capture_actor_mismatch"]
+      : []),
+  ];
+  if (snapshotBindingFailures.length > 0)
     return {
       schemaVersion: "netgrid-ai-decision-checkpoint-replay-v1",
       provenance: "unavailable",
       reason: "historical_checkpoint_replay_binding_mismatch",
+      bindingFailures: snapshotBindingFailures,
+    };
+  const currentRulesContext = stateHashRulesContextFingerprint(context.state);
+  if (
+    persistedCapture.stateHashRulesContextFingerprint !== undefined &&
+    persistedCapture.stateHashRulesContextFingerprint !== currentRulesContext
+  )
+    return {
+      schemaVersion: "netgrid-ai-decision-checkpoint-replay-v1",
+      provenance: "unavailable",
+      reason: "historical_checkpoint_rules_context_mismatch",
+      bindingFailures: ["state_hash_rules_context_mismatch"],
+    };
+  if (hashState(context.state) !== snapshot.stateHash)
+    return {
+      schemaVersion: "netgrid-ai-decision-checkpoint-replay-v1",
+      provenance: "unavailable",
+      reason: "historical_checkpoint_state_hash_mismatch",
+      bindingFailures: [
+        "rehydrated_engine_state_hash_mismatch",
+        ...(persistedCapture.stateHashRulesContextFingerprint === undefined
+          ? ["historical_state_hash_rules_context_not_persisted"]
+          : []),
+      ],
     };
 
   const input = buildAiDecisionInput(context.state, source.trace.side, {

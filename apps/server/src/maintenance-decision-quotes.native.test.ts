@@ -14,6 +14,7 @@ import {
   getLegalActions,
   hashState,
   quoteCorpPunishRoute,
+  stateHashRulesContextFingerprint,
 } from "@netgrid/engine";
 import {
   ORIGINALSET_DEFAULT_DECKS,
@@ -96,6 +97,7 @@ function nativeCheckpoint() {
       actor: "corp",
       stateVersion: state.stateVersion,
       stateHash,
+      stateHashRulesContextFingerprint: stateHashRulesContextFingerprint(state),
       runtime,
       inputProjection: {
         actionNumber: input.actionNumber,
@@ -184,4 +186,51 @@ it("keeps native state and persisted actor input intact and exports no private G
   if (one.provenance !== "reconstructed_from_persisted_decision_sources")
     throw Error("native binding failed");
   expect(Object.values(one.validation)).toEqual(Array(9).fill(true));
+});
+
+it("diagnoses historical rules drift separately from snapshot corruption without admitting a different Engine", () => {
+  const { state, source, audit } = nativeCheckpoint();
+  audit.checkpointCapture!.stateHashRulesContextFingerprint =
+    "different-historical-rules-context";
+  const before = hashState(state);
+  expect(
+    decisionCheckpointReplayArtifact(state.matchId, source, audit),
+  ).toMatchObject({
+    provenance: "unavailable",
+    reason: "historical_checkpoint_rules_context_mismatch",
+    bindingFailures: ["state_hash_rules_context_mismatch"],
+  });
+  expect(hashState(state)).toBe(before);
+});
+
+it("identifies a changed hydrated state while preserving the original snapshot and actor binding", () => {
+  const { state, source, audit } = nativeCheckpoint();
+  source.checkpointReplayContext!.state = structuredClone(state);
+  source.checkpointReplayContext!.state.corp.credits += 1;
+  expect(
+    decisionCheckpointReplayArtifact(state.matchId, source, audit),
+  ).toMatchObject({
+    provenance: "unavailable",
+    reason: "historical_checkpoint_state_hash_mismatch",
+    bindingFailures: ["rehydrated_engine_state_hash_mismatch"],
+  });
+  audit.checkpointCapture!.actor = "runner";
+  expect(
+    decisionCheckpointReplayArtifact(state.matchId, source, audit),
+  ).toMatchObject({
+    reason: "historical_checkpoint_replay_binding_mismatch",
+    bindingFailures: ["snapshot_capture_actor_mismatch"],
+  });
+});
+
+it("keeps an old unbound rules context visible when the historical state hash cannot be verified", () => {
+  const { state, source, audit } = nativeCheckpoint();
+  delete audit.checkpointCapture!.stateHashRulesContextFingerprint;
+  source.checkpointReplayContext!.state = structuredClone(state);
+  source.checkpointReplayContext!.state.corp.credits += 1;
+  expect(decisionCheckpointReplayArtifact(state.matchId, source, audit)).toMatchObject({
+    provenance: "unavailable",
+    reason: "historical_checkpoint_state_hash_mismatch",
+    bindingFailures: ["rehydrated_engine_state_hash_mismatch", "historical_state_hash_rules_context_not_persisted"],
+  });
 });

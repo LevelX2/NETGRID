@@ -16,6 +16,7 @@ import { assessRunnerHandRotation } from "../../runtime/runner-hand-rotation-ass
 import { resetResidentPlanPortfolioMemory } from "../../plans/resident-plan-portfolio-memory";
 import { runnerCoverageDrawCadence } from "./coverage-signals";
 import { coverageSupportActionIds } from "./coverage-support";
+import { runnerFundedKnownCoverageRecoveryDraw } from "./coverage-recovery-draw";
 
 const SILICON = 391;
 beforeEach(() => resetResidentPlanPortfolioMemory());
@@ -203,4 +204,103 @@ it("does not admit the same credit ability as a Coverage draw route after the st
   if (!result.ok) throw Error(result.error.message);
   expect(result.state.runner.credits).toBe(11);
   expect(result.state.runner.grip).toHaveLength(0);
+});
+
+it("keeps a funded known Code Gate answer search open after a full-hand draw", () => {
+  const { state, input } = fixture();
+  const draw = getLegalActions(state, "runner").find(
+    (action) => action.type === "draw_card",
+  )!;
+  const first = applyAction(state, {
+    matchId: state.matchId,
+    side: "runner",
+    actionId: draw.actionId,
+    clientKnownStateVersion: state.stateVersion,
+  });
+  expect(first.ok).toBe(true);
+  if (!first.ok) throw new Error(first.error.message);
+  if (!input.ownDeckSnapshot) throw new Error("Missing own deck fixture");
+  const next = buildAiDecisionInput(first.state, "runner", {
+    ownDeckSnapshot: input.ownDeckSnapshot,
+  });
+  expect(next.playerView.own.gripOrHq).toHaveLength(6);
+  expect(runnerCoverageDrawCadence(next).drawAvailable).toBe(false);
+  const target = {
+    targetServerId: "rd",
+    pathPassability: "blocked_missing_coverage" as const,
+  };
+  const admitted = runnerFundedKnownCoverageRecoveryDraw(
+    next,
+    next.ownDeckCapabilities!,
+    "breaker_code_gate",
+    target,
+    2,
+  );
+  expect(admitted).toBe(true);
+  const candidates = buildActionSemanticCandidates({
+    legalActions: next.legalActions,
+    observerSide: "runner",
+    stateVersion: next.playerView.stateVersion,
+    visibleSourceDefinitionsByInstanceId: visibleSourceDefinitionsByInstanceId(
+      next.playerView,
+    ),
+    cardSemanticProfilesByDefinitionId:
+      buildActionCardSemanticProfilesByDefinitionId(),
+  });
+  const support = coverageSupportActionIds(
+    next,
+    candidates,
+    next.ownDeckCapabilities!,
+    "breaker_code_gate",
+    {
+      handRotation: assessRunnerHandRotation(next, []),
+      fundedKnownCoverageRecovery: admitted,
+    },
+  );
+  expect(support.drawForAnswerActionIds).toContain(draw.actionId);
+  const second = applyAction(first.state, {
+    matchId: state.matchId,
+    side: "runner",
+    actionId: draw.actionId,
+    clientKnownStateVersion: first.state.stateVersion,
+  });
+  expect(second.ok).toBe(true);
+  if (!second.ok) throw new Error(second.error.message);
+  expect(second.state.runner.grip).toHaveLength(7);
+  const replay = replayEvents(state, [first.event, second.event]);
+  expect(replay.ok).toBe(true);
+  expect(hashState(replay.state)).toBe(hashState(second.state));
+  expect(
+    runnerFundedKnownCoverageRecoveryDraw(
+      {
+        ...next,
+        playerView: {
+          ...next.playerView,
+          own: { ...next.playerView.own, credits: 0 },
+        },
+      },
+      next.ownDeckCapabilities!,
+      "breaker_code_gate",
+      target,
+      2,
+    ),
+  ).toBe(false);
+  expect(
+    runnerFundedKnownCoverageRecoveryDraw(
+      next,
+      next.ownDeckCapabilities!,
+      "breaker_code_gate",
+      { ...target, pathPassability: "reachable" },
+      2,
+    ),
+  ).toBe(false);
+  expect(
+    runnerFundedKnownCoverageRecoveryDraw(
+      next,
+      next.ownDeckCapabilities!,
+      "breaker_code_gate",
+      { ...target, targetServerId: "archives" },
+      2,
+    ),
+  ).toBe(false);
 });

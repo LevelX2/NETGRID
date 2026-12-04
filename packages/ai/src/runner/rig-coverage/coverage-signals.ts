@@ -47,6 +47,7 @@ import type { RunnerCoverageServices } from "./coverage-services";
 import { runnerCoverageInstallCreditPreparation } from "./coverage-install-credit-preparation";
 import { runnerPendingFreeSubtypeCoverageRole } from "./coverage-pending-subtype";
 import { runnerDefenseHandBufferFacts } from "../defense-recovery/defense-signals";
+import { runnerFundedKnownCoverageRecoveryDraw } from "./coverage-recovery-draw";
 export type RunnerCoverageDrawCadence = Readonly<{
   drawAvailable: boolean;
   evidenceCode: string;
@@ -409,6 +410,15 @@ export function uniqueCoverageGaps(
       : bestLegalCoverageCandidate?.costProfile.costKnownStatus === "known"
         ? (bestLegalCoverageCandidate.costProfile.creditCost ?? 0)
         : visibleAnswer?.installCost;
+    const fundedKnownCoverageRecovery =
+      !visibleAnswer &&
+      runnerFundedKnownCoverageRecoveryDraw(
+        input,
+        deckCapabilities,
+        requiredRole,
+        evaluation,
+        economy.minimumCreditFloor,
+      );
     const baseSupportActions = coverageSupportActionIds(
       input,
       candidates,
@@ -429,6 +439,7 @@ export function uniqueCoverageGaps(
           : {}),
         handRotation,
         terminalRemoteCoverageThreat,
+        fundedKnownCoverageRecovery,
       },
     );
     const supportActionsBeforeCadence = coverageUpgrade
@@ -438,7 +449,9 @@ export function uniqueCoverageGaps(
         )
       : baseSupportActions;
     const supportActions =
-      terminalRemoteCoverageThreat || coverageDrawCadence.drawAvailable
+      terminalRemoteCoverageThreat ||
+      fundedKnownCoverageRecovery ||
+      coverageDrawCadence.drawAvailable
         ? supportActionsBeforeCadence
         : {
             ...supportActionsBeforeCadence,
@@ -609,17 +622,27 @@ export function uniqueCoverageGaps(
             recoveryMode: coverageDevelopment.recoveryMode,
             recoveryEvidenceCodes: [
               ...coverageDevelopment.evidenceCodes,
+              ...(fundedKnownCoverageRecovery
+                ? ["runner_funded_known_coverage_recovery_draw"]
+                : []),
               ...(!terminalRemoteCoverageThreat &&
+              !fundedKnownCoverageRecovery &&
               !coverageDrawCadence.drawAvailable
                 ? [coverageDrawCadence.evidenceCode]
                 : []),
             ],
           }
-        : !terminalRemoteCoverageThreat && !coverageDrawCadence.drawAvailable
+        : fundedKnownCoverageRecovery
           ? {
-              recoveryEvidenceCodes: [coverageDrawCadence.evidenceCode],
+              recoveryEvidenceCodes: [
+                "runner_funded_known_coverage_recovery_draw",
+              ],
             }
-          : {}),
+          : !terminalRemoteCoverageThreat && !coverageDrawCadence.drawAvailable
+            ? {
+                recoveryEvidenceCodes: [coverageDrawCadence.evidenceCode],
+              }
+            : {}),
       ...(coverageUpgrade
         ? {
             upgradeQuote: runnerBreakerUpgradeSignalQuote(coverageUpgrade),

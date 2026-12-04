@@ -9,6 +9,7 @@ export type RunnerAccessTrashImpactClass =
   | "stored_economy"
   | "prospective_economy"
   | "recurring_economy"
+  | "action_economy"
   | "scoring_support"
   | "defense_or_tax"
   | "damage_or_tags"
@@ -31,6 +32,7 @@ export type RunnerAccessTrashImpactAssessment = Readonly<{
   reserveDeficitBefore: number;
   additionalReserveDeficit: number;
   prospectiveHostedCredits: number;
+  repeatableActionCreditProfit: number;
   margin: number;
   recommendation: "trash" | "decline";
   impactClasses: readonly RunnerAccessTrashImpactClass[];
@@ -49,6 +51,7 @@ export function assessRunnerAccessTrashImpactFromPlanningCard(params: {
   dedicatedTrashCredits?: number;
   runnerCredits: number;
   economyReserve: number;
+  minimumCreditFloor?: number;
   parentReservedCredits?: number;
   decisionContext?: AccessImpactDecisionContext;
 }): RunnerAccessTrashImpactAssessment | undefined {
@@ -68,15 +71,20 @@ export function assessRunnerAccessTrashImpactFromPlanningCard(params: {
   );
   const generalCreditCost = Math.max(0, trashCost - dedicatedTrashCredits);
   const creditsAfterTrash = params.runnerCredits - generalCreditCost;
-  const economyReserve = nonNegativeInteger(params.economyReserve);
-  const parentReservedCredits = nonNegativeInteger(
-    params.parentReservedCredits ?? 0,
-  );
-  const requiredReserve = Math.max(economyReserve, parentReservedCredits);
   const facts = canonicalVisibleImpactFacts(
     params.planningCard,
     params.accessed,
   );
+  const economyReserve = nonNegativeInteger(
+    facts.repeatableActionCreditProfit > 0 &&
+      params.minimumCreditFloor !== undefined
+      ? params.minimumCreditFloor
+      : params.economyReserve,
+  );
+  const parentReservedCredits = nonNegativeInteger(
+    params.parentReservedCredits ?? 0,
+  );
+  const requiredReserve = Math.max(economyReserve, parentReservedCredits);
   const deckRecovery = params.decisionContext
     ? currentCorpDeckRecoveryImpact(params.decisionContext, params.accessed)
     : undefined;
@@ -85,6 +93,7 @@ export function assessRunnerAccessTrashImpactFromPlanningCard(params: {
     ? facts.visibleStoredCredits * 140
     : 0;
   const recurringEconomyValue = facts.recurringEconomyPerTurn * 450;
+  const actionEconomyValue = facts.repeatableActionCreditProfit * 900;
   const prospectiveEconomyValue = Math.max(
     0,
     facts.prospectiveHostedCredits * 140 - facts.prospectiveRezCost * 180,
@@ -100,6 +109,7 @@ export function assessRunnerAccessTrashImpactFromPlanningCard(params: {
     storedEconomyValue +
     prospectiveEconomyValue +
     recurringEconomyValue +
+    actionEconomyValue +
     strategicImpactValue +
     hazardImpactValue +
     storedScoreSupportValue;
@@ -120,7 +130,12 @@ export function assessRunnerAccessTrashImpactFromPlanningCard(params: {
     uncertaintyPenalty -
     opportunityCost -
     liquidityPenalty;
-  const recommendation = margin > 0 ? "trash" : "decline";
+  const protectedActionEconomyReserve =
+    facts.repeatableActionCreditProfit > 0 &&
+    params.minimumCreditFloor !== undefined &&
+    creditsAfterTrash < requiredReserve;
+  const recommendation =
+    margin > 0 && !protectedActionEconomyReserve ? "trash" : "decline";
 
   return {
     targetDefinitionId: planning.cardDefinitionId,
@@ -138,6 +153,7 @@ export function assessRunnerAccessTrashImpactFromPlanningCard(params: {
     reserveDeficitBefore,
     additionalReserveDeficit,
     prospectiveHostedCredits: facts.prospectiveHostedCredits,
+    repeatableActionCreditProfit: facts.repeatableActionCreditProfit,
     margin,
     recommendation,
     impactClasses: [
@@ -160,6 +176,10 @@ export function assessRunnerAccessTrashImpactFromPlanningCard(params: {
       `runner_access_trash_prospective_rez_cost:${facts.prospectiveRezCost}`,
       `runner_access_trash_transferable_advancement_counters:${facts.transferableAdvancementCounters}`,
       `runner_access_trash_recurring_economy_per_turn:${facts.recurringEconomyPerTurn}`,
+      `runner_access_trash_repeatable_action_credit_profit:${facts.repeatableActionCreditProfit}`,
+      ...(protectedActionEconomyReserve
+        ? ["runner_access_trash_protected_credit_reserve"]
+        : []),
       `runner_access_trash_visible_impact:${visibleImpactValue}`,
       `runner_access_trash_impact_classes:${facts.impactClasses.join(",") || "none"}`,
       `runner_access_trash_uncertainty:${facts.uncertainVisibleImpact ? "conservative" : "none"}`,
@@ -185,6 +205,7 @@ function canonicalVisibleImpactFacts(
   finiteStoredEconomy: boolean;
   visibleStoredCredits: number;
   recurringEconomyPerTurn: number;
+  repeatableActionCreditProfit: number;
   prospectiveHostedCredits: number;
   prospectiveRezCost: number;
   strategicImpactRating: number;
@@ -253,6 +274,32 @@ function canonicalVisibleImpactFacts(
     0,
   );
   const annotations = card.planningAnnotations?.card ?? [];
+  const repeatableActionCreditProfit = Math.max(
+    0,
+    ...(card.engine.abilities ?? []).map((ability) => {
+      if (
+        ability.kind !== "activated" ||
+        ability.timing !== "corp_main" ||
+        ability.condition ||
+        ability.limit ||
+        ability.costs.length !== 1 ||
+        ability.costs[0]!.kind !== "action" ||
+        ability.costs[0]!.amount !== 1 ||
+        ability.effects.length === 0 ||
+        !ability.effects.every(
+          (effect) =>
+            effect.kind === "gain_credits" && effect.recipient === "controller",
+        )
+      )
+        return 0;
+      const credits = ability.effects.reduce(
+        (sum, effect) =>
+          sum + (effect.kind === "gain_credits" ? effect.amount : 0),
+        0,
+      );
+      return Math.max(0, credits - 1);
+    }),
+  );
   const remoteRole = annotations.find(
     (annotation) => annotation.kind === "remote_role",
   );
@@ -315,6 +362,7 @@ function canonicalVisibleImpactFacts(
     impactClasses.push("stored_economy");
   if (prospectiveHostedCredits > 0) impactClasses.push("prospective_economy");
   if (recurringEconomyPerTurn > 0) impactClasses.push("recurring_economy");
+  if (repeatableActionCreditProfit > 0) impactClasses.push("action_economy");
   if (scoringSupport) impactClasses.push("scoring_support");
   if (defenseOrTax) impactClasses.push("defense_or_tax");
   if (damageOrTags) impactClasses.push("damage_or_tags");
@@ -336,6 +384,7 @@ function canonicalVisibleImpactFacts(
     prospectiveHostedCredits,
     prospectiveRezCost,
     recurringEconomyPerTurn,
+    repeatableActionCreditProfit,
     strategicImpactRating,
     transferableAdvancementCounters,
     damageOrTags,

@@ -14,6 +14,7 @@ export function assessRunnerAccessTrashImpact(params: {
   input: AiDecisionInput;
   trashAction: LegalAction;
   economyReserve: number;
+  minimumCreditFloor?: number;
   parentReservedCredits?: number;
 }): RunnerAccessTrashImpactAssessment | undefined {
   const { input, trashAction } = params;
@@ -45,6 +46,9 @@ export function assessRunnerAccessTrashImpact(params: {
     dedicatedTrashCredits,
     runnerCredits: params.input.playerView.own.credits,
     economyReserve: params.economyReserve,
+    ...(params.minimumCreditFloor === undefined
+      ? {}
+      : { minimumCreditFloor: params.minimumCreditFloor }),
     parentReservedCredits: params.parentReservedCredits ?? 0,
   });
 }

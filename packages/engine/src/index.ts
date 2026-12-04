@@ -5,6 +5,7 @@
  * Runtime internals live below game/ and engine-runtime-internal.
  */
 export { BAD_PUBLICITY_LOSS_THRESHOLD } from "./game/win-conditions";
+export { stateHashRulesContextFingerprint } from "./state-hash";
 export { buildMatchPlayerOffer } from "./game/player-offer";
 export { quoteCorpRestrictedCreditRoute } from "./game/view/corp-restricted-credit-route-quote";
 export { basicTagActionCosts } from "./game/turn/basic-tag-action-costs";
