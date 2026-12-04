@@ -27,8 +27,7 @@ function collectScenarioCoverage(scenarioDir) {
         for (const cardId of Array.isArray(scenario[key])
           ? scenario[key]
           : []) {
-          if (typeof cardId === "string" && cardId.trim())
-            cards.add(cardId.trim());
+          cards.add(cardId);
         }
       }
       coverageByRef.set(`data/scenarios/${file}#${id}`, cards);

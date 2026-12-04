@@ -10,6 +10,45 @@ export function applyPublicCardAbilityContext(
   context: Record<string, unknown>,
 ): void {
   applyPublicRunStartIceMoveContext(legalAction, context);
+  const maintenance = legalAction.payload;
+  if (
+    maintenance?.normalMaintenanceDrawOpenedSourceDefinitionId !== undefined ||
+    maintenance?.normalMaintenanceDrawStatus !== undefined
+  ) {
+    for (const key of [
+      "normalMaintenanceDrawOpenedSourceDefinitionId",
+      "normalMaintenanceDrawSourceDefinitionId",
+      "normalMaintenanceTargetDefinitionId",
+    ] as const) {
+      const value = maintenance[key];
+      if (value !== undefined) {
+        if (!isCardDefinitionId(value))
+          throw Error("public_normal_maintenance_identity_invalid");
+        context[key] = value;
+      }
+    }
+    for (const key of [
+      "normalMaintenanceDrawOfferedAmount",
+      "normalMaintenanceDrawnCount",
+    ] as const) {
+      const value = maintenance[key];
+      if (value !== undefined) {
+        if (!Number.isSafeInteger(value) || Number(value) < 0)
+          throw Error("public_normal_maintenance_count_invalid");
+        context[key] = value;
+      }
+    }
+    if (maintenance.normalMaintenanceDrawStatus !== undefined) {
+      if (
+        !["declined", "pending", "completed"].includes(
+          String(maintenance.normalMaintenanceDrawStatus),
+        )
+      )
+        throw Error("public_normal_maintenance_status_invalid");
+      context.normalMaintenanceDrawStatus =
+        maintenance.normalMaintenanceDrawStatus;
+    }
+  }
   if (
     legalAction.type === "play_operation" &&
     legalAction.payload?.cardImplementationEffectKind ===

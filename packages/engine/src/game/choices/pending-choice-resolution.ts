@@ -62,6 +62,16 @@ function resolvePendingChoiceDomain(
   const choiceId = String(legalAction.payload?.choiceId ?? "");
   if (!state.pendingChoice || state.pendingChoice.choiceId !== choiceId)
     throw new Error("Diese Choice ist nicht offen.");
+  if (state.pendingChoice.source === "maintenance.normal_completion_draw") {
+    if (!host.hiddenZone.resolveNormalMaintenanceDrawChoice)
+      throw new MissingChoiceResolverError(state.pendingChoice.source);
+    host.hiddenZone.resolveNormalMaintenanceDrawChoice(
+      state,
+      legalAction,
+      playerAction,
+    );
+    return;
+  }
   if (
     state.pendingChoice.source === "ice_encounter.optional_counter_subroutine"
   ) {

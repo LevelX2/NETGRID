@@ -1100,6 +1100,7 @@ export type ChoicePresentationKey =
   | "trash_installed_program"
   | "generic_select_option"
   | "encounter_counter_subroutine"
+  | "normal_maintenance_draw"
   | "printed_subroutine_mode"
   | "printed_subroutine_payment"
   | "aardvark_rez"
@@ -1211,6 +1212,8 @@ export type CorpForcedIceRezChoiceQuote = {
 };
 
 export type ChoiceOption = {
+  /** Actor-private bounded draw facts for an exact optional draw offer. */
+  runnerDrawProjection?: RunnerDrawProjection;
   /** Exact public mechanics of an option in a committed ICE subroutine choice. */
   subroutineModeQuote?: {
     schemaVersion: 1;
@@ -2703,6 +2706,24 @@ export type GameState = {
   seed: string;
   /** First maintenance entry is tracked even before a reward agenda is scored. */
   maintenanceEntryThisTurn?: { turnSerial: number; controllers: Side[] };
+  /** Completed normal maintenance, including turns with no reward source. */
+  normalMaintenanceThisTurn?: { turnSerial: number; controllers: Side[] };
+  pendingNormalMaintenanceRewards?: {
+    turnSerial: number;
+    targetCardId: CardInstanceId;
+    remaining: Array<{
+      sourceCardId: CardInstanceId;
+      sourceDefinitionId: CardDefinitionId;
+      amount: number;
+    }>;
+    drawing?: {
+      sourceCardId: CardInstanceId;
+      sourceDefinitionId: CardDefinitionId;
+      amount: number;
+      drawnCount: number;
+      drawSequenceId?: number;
+    };
+  };
   /** Automatic scored-agenda gains; an ordinary replacement may suspend them. */
   pendingMaintenanceEntryCreditRewards?: {
     returnActiveSide?: Side;

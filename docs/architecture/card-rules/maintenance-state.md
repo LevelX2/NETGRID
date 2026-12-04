@@ -178,6 +178,35 @@ Runstart ist als einzelne echte Route isoliert, eine strategische Bevorzugung
 dieses Preps wird damit nicht behauptet. Die bestehende KI-Aufklärungswahl
 verwendet unverändert den Runwindow-Owner.
 
+## Erster normaler Wartungsabschluss
+
+`normalMaintenanceThisTurn` erfasst den erfolgreichen normalen
+`repair_card`-Abschluss je Controller und `turnSerial`, auch ohne aktive
+Belohnungsquelle. Erst nach vollständiger Zahlung und Markerentfernung
+erfasst `game/turn/normal-maintenance-rewards.ts` die dabei aktiven installierten
+Quellen mit `normalMaintenanceReward`. Jede Kopie entscheidet unabhängig;
+Ablehnen, spätere Installation oder Reaktivierung eröffnen keinen zweiten Anlass.
+Der nächste eigene Zug besitzt eine neue Seriennummer. Fehlgeschlagene Aktionen,
+Überlastungseintritt, Belastungsreparatur und Wiederherstellung durch andere
+Karten zählen nicht und verbrauchen den ersten normalen Abschluss nicht.
+
+**Wieder am Netz / Back Online (694, MW-R37)** verwendet diesen Vertrag:
+Installation 2, nicht einzigartig, optional zwei Karten je aktiver Kopie.
+Boxenteams passiver Rabatt bleibt anwendbar; sein Sammelmodus löst nicht aus,
+seine eigene normale Wartung dagegen schon. Die CardSpec bindet die freigegebene
+Studiofassung unverändert.
+
+`pendingNormalMaintenanceRewards` hält Wartungsziel, verbleibende Quellen
+und die laufende Ziehfolge im deterministischen Zustand. Die normale
+Runner-Ziehfunktion führt kleine Stapel, Ziehsteuer und Ziehersatz aus.
+Erst nach deren Abschluss folgt die nächste Kopie. Die Choice projiziert
+nur Zählwerte und eigene bekannte Quellen; gezogene Identitäten bleiben privat.
+Die Chronik nennt Wartungsziel, Quelle, Auswahlbeginn, tatsächliches Ziehen
+oder Verzicht in DE/EN/FR. Engine-Szenarien prüfen Stapelbarkeit, Zuggrenze,
+Kosten, ungültige Aktionen, Boxenteam, Unterbrechung, Reconnect und Replay;
+native KI-Szenarien prüfen Auswahl und Anwendung im bestehenden
+Handentwicklungsowner.
+
 ## Wartung durch andere Karten und normale Ermäßigung
 
 `mechanics/maintenance-repair.ts` quotiert für `repair_maintained_cards` ein

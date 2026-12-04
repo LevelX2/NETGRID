@@ -1,3 +1,4 @@
+import { selectedNormalMaintenanceDraw } from "../runner/hand-development/normal-maintenance-draw";
 import { selectedCorpLiquidGainOption } from "../corp/economy/liquid-gain-continuation";
 import { selectedCorpSubroutineModeOptionIds } from "./corp-subroutine-mode-choice";
 import { selectedCorpHandArchiveOptions } from "../corp/hand-management/hand-archive-owner";
@@ -599,6 +600,14 @@ export function selectedChoicesForDecision(
       selectableOptions,
       selectedOptionIds,
       resolverId,
+    );
+  if (
+    input.side === "runner" &&
+    choice.source === "maintenance.normal_completion_draw"
+  )
+    return resolved(
+      selectedNormalMaintenanceDraw(input, action, currentPortfolio),
+      "resident_normal_maintenance_draw",
     );
   if (
     input.side === "corp" &&

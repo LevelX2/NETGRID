@@ -67,6 +67,7 @@ export type PendingChoiceResolutionHost = {
     resolveStrategicPlanningGroupDrawChoice: ResolveChoice;
     resolveCrashEverettDrawChoice: ResolveChoice;
     resolveRunnerDrawSequenceChoice: ResolveChoice;
+    resolveNormalMaintenanceDrawChoice?: ResolveChoice;
     resolveRunnerInstalledMultiTrashChoice: ResolveChoice;
     resolveVirusCounterPreventionChoice: ResolveChoice;
     resolveAdvancementPlacementChoice: ResolveChoice;

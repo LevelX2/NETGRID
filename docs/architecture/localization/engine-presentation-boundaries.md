@@ -108,6 +108,17 @@ diese Karte. Indiscriminate Response Teams abgeschlossene Wahl veröffentlicht
 eingemischte und nachgezogene Kartenanzahl oder den ausdrücklichen Verzicht.
 Verdeckte Runner-Kartenidentitäten werden dabei nicht veröffentlicht.
 
+Die optionale Ziehfolge nach normaler Wartung verwendet
+`normal_maintenance_draw` für Prompt und beide Optionen. Native und nummerierte
+Angebote lesen denselben gebundenen Betrag. Öffentliche Ereignisse führen
+Wartungsziel, auslösende Quelle, angebotene Anzahl, tatsächliche Ziehzahl und
+Status (offen, abgeschlossen oder verzichtet). Mehrere Kopien bleiben
+einzelne Entscheidungen; die Chronik kann Abschluss und nächste Auswahl im
+selben Ereignis benennen. Unterbrechende Ziehsteuern und Ziehersatz behalten
+Rez-/Creditkosten, Tags und die tatsächliche Ablagefolge in der Chronik.
+`back-online-chronicle.test.ts` prüft DE/EN/FR aus beiden Spielersichten
+für diese unterbrochenen Ziehfolgen einschließlich beider Ablagevarianten.
+
 ## Gates und begrenzte Nacharbeit
 
 Die sichtbare Maintenance-Navigation und ihre Übersetzungsbindung liegen in

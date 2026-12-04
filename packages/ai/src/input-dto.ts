@@ -1,3 +1,4 @@
+import { RUNNER_DRAW_PROJECTION_SCHEMA_VERSION } from "@netgrid/shared";
 import { validateRunnerMaintenanceHandRepairQuote } from "./actions/runner-maintenance-hand-repair-facts";
 import { validateRunnerEncounterIceStrengthQuote } from "./actions/runner-encounter-ice-strength-facts";
 import { sanitizeVisibleEffectiveIceRunQuote } from "./actions/visible-effective-ice-run-quote";
@@ -3336,6 +3337,46 @@ function sanitizeVisibleChoiceRequest(
         choice.source === "corp.archives_root_install_rez"
           ? sanitizeCorpArchivesRootRezQuote(option, playerViewStateVersion)
           : undefined;
+      const normalDraw =
+        playerViewSide === "runner" &&
+        choice.side === "runner" &&
+        choice.source === "maintenance.normal_completion_draw" &&
+        option.id === "draw";
+      let runnerDrawProjection: typeof option.runnerDrawProjection;
+      if (normalDraw) {
+        const q = option.runnerDrawProjection;
+        if (
+          choice.stateVersion !== playerViewStateVersion ||
+          !q ||
+          q.schemaVersion !== RUNNER_DRAW_PROJECTION_SCHEMA_VERSION ||
+          ![
+            q.projectedGrossDrawCount,
+            q.projectedPostDrawDispositionCount,
+            q.projectedNetHandDelta,
+            q.visibleDrawTaxSourceCount,
+          ].every(isNonNegativeSafeInteger) ||
+          q.projectedGrossDrawCount - q.projectedPostDrawDispositionCount !==
+            q.projectedNetHandDelta ||
+          !isNonNegativeSafeInteger(option.metadata?.amount) ||
+          option.metadata!.amount! <= 0 ||
+          !ownRig.some(
+            (c) =>
+              c.known &&
+              c.instanceId === choice.sourceCardInstanceId &&
+              c.definitionId === choice.sourceCardDefinitionId,
+          )
+        )
+          throw Error("invalid_normal_maintenance_draw_quote");
+        runnerDrawProjection = {
+          schemaVersion: q.schemaVersion,
+          projectedGrossDrawCount: q.projectedGrossDrawCount,
+          projectedPostDrawDispositionCount:
+            q.projectedPostDrawDispositionCount,
+          projectedNetHandDelta: q.projectedNetHandDelta,
+          visibleDrawTaxSourceCount: q.visibleDrawTaxSourceCount,
+        };
+        metadata = { ...metadata, amount: option.metadata!.amount! };
+      }
       const subroutineModeQuote =
         choice.source === "printed_subroutine.mode" ||
         choice.source === "printed_subroutine.payment"
@@ -3359,6 +3400,7 @@ function sanitizeVisibleChoiceRequest(
           ? { corpArchivesRootRezQuote: archivesRezQuote }
           : {}),
         ...(subroutineModeQuote ? { subroutineModeQuote } : {}),
+        ...(runnerDrawProjection ? { runnerDrawProjection } : {}),
       };
     }),
     minSelections: choice.minSelections,

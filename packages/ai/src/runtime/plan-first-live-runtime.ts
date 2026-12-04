@@ -381,6 +381,7 @@ import {
 import { buildRunnerRunWindowSignals } from "../runner/run-window/run-window-discovery";
 import { addRunnerRunWindowDispositions } from "../runner/run-window/run-window-dispositions";
 import { resolvePlanBoundRunnerHiddenDrawChoice } from "../runner/run-window/run-window-hidden-draw-continuation";
+import { normalMaintenanceDrawDevelopments } from "../runner/hand-development/normal-maintenance-draw";
 import { bindRunnerCoverageRepairPreparations } from "../runner/rig-coverage/maintenance-breaker-repair";
 import { resolvePlanBoundRunnerSubroutinePayment } from "../runner/run-window/run-window-subroutine-payment";
 import {
@@ -3578,6 +3579,7 @@ function prepareRunnerDomain(
         (need) => need.needId,
       );
       const developments = [
+        ...normalMaintenanceDrawDevelopments(input, candidates),
         ...runnerEventInstallChoiceDevelopmentSignals(
           input,
           candidates,
@@ -4232,7 +4234,9 @@ function resolveEngineWindow(
     context.input.playerView.pendingChoice?.source === "corp.ice_rez_payment" ||
     context.input.playerView.pendingChoice?.source === "corp.rez_ice_subtype" ||
     context.input.playerView.pendingChoice?.source ===
-      "ice_encounter.optional_counter_subroutine"
+      "ice_encounter.optional_counter_subroutine" ||
+    context.input.playerView.pendingChoice?.source ===
+      "maintenance.normal_completion_draw"
   ) {
     return undefined;
   }

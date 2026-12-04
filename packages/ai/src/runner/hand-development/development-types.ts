@@ -74,6 +74,14 @@ export type RunnerDevelopmentSignal = (
   value: number;
   evidenceCode: string;
   evidenceCodes?: string[];
+  normalMaintenanceDrawChoice?: {
+    choiceId: string;
+    choiceSource: "maintenance.normal_completion_draw";
+    actionId: string;
+    stateVersion: number;
+    sourceCardId: string;
+    selectedOptionId: "draw" | "decline";
+  };
   restrictedProgramInstallCommitment?: RunnerRestrictedProgramInstallSequenceCommitment;
   eventInstallChoiceCommitment?: {
     sourceActionId: string;
