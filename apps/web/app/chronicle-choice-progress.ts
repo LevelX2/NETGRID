@@ -1,0 +1,215 @@
+import {
+  isCardDefinitionId,
+  type MatchEventId,
+  type PublicEventPayload,
+  type PublicGameEvent,
+} from "@netgrid/shared";
+
+export type ChronicleChoiceProgressProjection = {
+  eventOverridesById: Record<MatchEventId, PublicGameEvent>;
+  supersededByEventId: Record<MatchEventId, MatchEventId>;
+};
+
+/** Projects completed public choices; the engine journal stays unchanged. */
+export function chronicleChoiceProgressProjection(
+  events: readonly PublicGameEvent[],
+): ChronicleChoiceProgressProjection {
+  const eventOverridesById: Record<MatchEventId, PublicGameEvent> = {};
+  const supersededByEventId: Record<MatchEventId, MatchEventId> = {};
+  for (let index = 1; index < events.length; index += 1) {
+    const previous = events[index - 1]!;
+    const result = events[index]!;
+    if (
+      result.eventId !== previous.eventId + 1 ||
+      result.stateVersionBefore !== previous.stateVersionAfter ||
+      result.turnSerial !== previous.turnSerial
+    )
+      continue;
+    const progress = previous.publicPayload;
+    const outcome = result.publicPayload;
+    const sameSource = (key: string, resultKey = key) =>
+      isCardDefinitionId(progress[key]) && progress[key] === outcome[resultKey];
+    const sameActor =
+      progress.actor !== undefined && progress.actor === outcome.actor;
+    const removePrompt = (...keys: string[]) => {
+      const current = eventOverridesById[previous.eventId] ?? previous;
+      const publicPayload = { ...current.publicPayload };
+      for (const key of keys) delete publicPayload[key];
+      eventOverridesById[previous.eventId] = { ...current, publicPayload };
+    };
+
+    if (
+      sameActor &&
+      progress.actor === "corp" &&
+      progress.hiddenZoneAction === "hq_upgrade_install" &&
+      outcome.hiddenZoneAction === "hq_upgrade_install" &&
+      sameSource("upgradeBuildSourceDefinitionId") &&
+      ["choice", "installed", "drawing"].includes(
+        String(progress.upgradeBuildStatus),
+      ) &&
+      ["choice", "installed", "drawing", "complete"].includes(
+        String(outcome.upgradeBuildStatus),
+      ) &&
+      cumulativeAmount(progress, outcome, "upgradeBuildInstalledCount") &&
+      cumulativeAmount(progress, outcome, "upgradeBuildCreditsPaid") &&
+      cumulativeAmount(progress, outcome, "upgradeBuildDrawCount") &&
+      (progress.upgradeBuildInstalledCount === 0 ||
+        (typeof progress.upgradeBuildServerId === "string" &&
+          progress.upgradeBuildServerId === outcome.upgradeBuildServerId)) &&
+      !hasSeparateOutcome(progress)
+    )
+      supersededByEventId[previous.eventId] = result.eventId;
+
+    if (
+      sameActor &&
+      progress.programSwapStatus === "installation_pending" &&
+      ["installed", "exchanged"].includes(String(outcome.programSwapStatus)) &&
+      sameSource("programSwapSourceDefinitionId") &&
+      sameSource("returnedProgramDefinitionId") &&
+      !hasSeparateOutcome(progress) &&
+      (progress.normalCreditsSpent === undefined ||
+        progress.normalCreditsSpent === 0)
+    )
+      supersededByEventId[previous.eventId] = result.eventId;
+
+    if ((outcome.actionType ?? result.type) !== "resolve_choice") continue;
+
+    if (
+      progress.scoreBuildStatus === "choice" &&
+      sameSource("scoreBuildSourceDefinitionId") &&
+      ["drawing", "drawn", "installed"].includes(
+        String(outcome.scoreBuildStatus),
+      )
+    )
+      removePrompt("scoreBuildStatus");
+
+    if (
+      sameSource(
+        "normalMaintenanceDrawOpenedSourceDefinitionId",
+        "normalMaintenanceDrawSourceDefinitionId",
+      ) &&
+      sameSource("normalMaintenanceTargetDefinitionId") &&
+      ["pending", "completed", "declined"].includes(
+        String(outcome.normalMaintenanceDrawStatus),
+      )
+    )
+      removePrompt(
+        "normalMaintenanceDrawOpenedSourceDefinitionId",
+        "normalMaintenanceDrawOfferedAmount",
+      );
+
+    if (
+      sameSource(
+        "corpRootToHqOpenedDefinitionId",
+        "corpRootToHqSourceDefinitionId",
+      ) &&
+      typeof outcome.corpRootToHqReturned === "boolean"
+    )
+      removePrompt("corpRootToHqOpenedDefinitionId");
+
+    if (
+      progress.encounterAugmentationOpened === true &&
+      sameSource("encounterAugmentationSourceDefinitionId") &&
+      typeof outcome.encounterAugmentationAccepted === "boolean"
+    )
+      removePrompt("encounterAugmentationOpened");
+
+    if (
+      progress.rezSubtypeChoiceOpened === true &&
+      outcome.rezSubtypeChosen === true &&
+      sameSource(
+        "rezSubtypeChoiceCardDefinitionId",
+        "selectedSubtypeCardDefinitionId",
+      )
+    )
+      removePrompt(
+        "rezSubtypeChoiceOpened",
+        "rezSubtypeChoiceCardDefinitionId",
+      );
+
+    if (
+      (progress.actionType ?? previous.type) === "continue_run" &&
+      progress.encounterContinue === true &&
+      progress.subroutineModeChoiceOpened === true &&
+      typeof outcome.subroutineModeSelected === "string" &&
+      sameSource("sourceDefinitionId") &&
+      progress.subroutineIndex === outcome.subroutineIndex &&
+      !hasSeparateOutcome(progress)
+    )
+      supersededByEventId[previous.eventId] = result.eventId;
+
+    for (const [prefix, ability, serverKey, resultServerKey] of [
+      [
+        "runStartStrength",
+        "boost_other_fort_ice_at_run_start",
+        "runStartStrengthServerLabel",
+        "runStartStrengthServerLabel",
+      ],
+      [
+        "runStartIceMove",
+        "move_rezzed_ice_from_other_fort_to_outermost_at_run_start",
+        "runStartIceMoveTargetServerLabel",
+        "targetServerLabel",
+      ],
+      [
+        "runStartIceSwap",
+        "swap_rezzed_ice_between_forts_at_run_start",
+        "runStartIceSwapTargetServerLabel",
+        "targetServerLabel",
+      ],
+    ] as const) {
+      const ids = progress[`${prefix}SourceDefinitionIds`];
+      const declined =
+        outcome[`${prefix}Decision`] === "declined" &&
+        ids === outcome[`${prefix}SourceDefinitionIds`] &&
+        progress[serverKey] === outcome[serverKey];
+      const used =
+        outcome.fortRunWindowAbility === ability &&
+        isCardDefinitionId(outcome.sourceDefinitionId) &&
+        typeof ids === "string" &&
+        ids.split(",").includes(String(outcome.sourceDefinitionId)) &&
+        progress[serverKey] === outcome[resultServerKey];
+      if (progress[`${prefix}Decision`] === "offered" && (declined || used))
+        removePrompt(`${prefix}Decision`);
+    }
+    if (
+      progress.runStartExposeChoice === true &&
+      sameSource(
+        "runStartExposeChoiceSourceDefinitionId",
+        "runStartExposeSourceDefinitionId",
+      ) &&
+      typeof outcome.runStartExposePaid === "boolean"
+    )
+      removePrompt("runStartExposeChoice");
+  }
+  return { eventOverridesById, supersededByEventId };
+}
+
+function cumulativeAmount(
+  progress: PublicEventPayload,
+  outcome: PublicEventPayload,
+  key: string,
+): boolean {
+  const before = progress[key],
+    after = outcome[key];
+  return (
+    typeof before === "number" &&
+    Number.isSafeInteger(before) &&
+    before >= 0 &&
+    typeof after === "number" &&
+    Number.isSafeInteger(after) &&
+    after >= before
+  );
+}
+
+function hasSeparateOutcome(payload: PublicEventPayload): boolean {
+  return (
+    payload.drawTaxDecision !== undefined ||
+    payload.rezCostPaid !== undefined ||
+    payload.crashEverettChoiceOpened === true ||
+    payload.crashEverettDisposition !== undefined ||
+    payload.creditGainReplacement !== undefined ||
+    payload.normalMaintenancePayment !== undefined ||
+    (payload.resolvedEffects?.length ?? 0) > 0
+  );
+}

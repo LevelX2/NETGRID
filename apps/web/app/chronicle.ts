@@ -30,6 +30,7 @@ import {
 import { lowercaseInitial } from "../i18n/format";
 import { maintenancePaymentChronicle } from "./maintenance-payment-chronicle";
 import { chronicleTurnNarration } from "./chronicle-narration";
+import { chronicleChoiceProgressProjection } from "./chronicle-choice-progress";
 import { chronicleServerLabel as semanticServerLabel } from "./chronicle-public-location";
 import {
   chronicleEventDetail,
@@ -113,6 +114,7 @@ export type ChronicleActionUse = {
 export type ChronicleEventProjectionPlan = {
   suppressedEventIds: ReadonlySet<MatchEventId>;
   actionUseByEventId: Record<MatchEventId, ChronicleActionUse>;
+  eventOverridesById: Record<MatchEventId, PublicGameEvent>;
 };
 
 export const CHRONICLE_CATEGORY_LABELS: Record<ChronicleCategory, string> = {
@@ -6846,11 +6848,15 @@ export function shouldSuppressChronicleEventItem(
     typeof payload.encounterAugmentationAccepted === "boolean" ||
     payload.fortRunWindowAbility === "boost_other_fort_ice_at_run_start" ||
     payload.fortRunWindowAbility ===
+      "move_rezzed_ice_from_other_fort_to_outermost_at_run_start" ||
+    payload.fortRunWindowAbility ===
       "swap_rezzed_ice_between_forts_at_run_start" ||
     payload.runStartIceSwapDecision === "offered" ||
     payload.runStartIceSwapDecision === "declined" ||
     payload.runStartStrengthDecision === "offered" ||
-    payload.runStartStrengthDecision === "declined"
+    payload.runStartStrengthDecision === "declined" ||
+    payload.runStartIceMoveDecision === "offered" ||
+    payload.runStartIceMoveDecision === "declined"
   )
     return false;
   if (
@@ -7052,11 +7058,17 @@ export function chronicleEventProjectionPlan(
 ): ChronicleEventProjectionPlan {
   const actionUseByEventId = chronicleActionUseByEventId(events, translate);
   const pendingSingleExposeActivations = new Map<string, PublicGameEvent[]>();
+  const { eventOverridesById, supersededByEventId } =
+    chronicleChoiceProgressProjection(events);
   const suppressedEventIds = new Set<MatchEventId>();
 
   for (const [index, event] of events.entries()) {
     const previous = events[index - 1];
-    if (previous && isSupersededDrawInstallProgress(previous, event)) {
+    if (
+      previous &&
+      (supersededByEventId[previous.eventId] === event.eventId ||
+        isSupersededDrawInstallProgress(previous, event))
+    ) {
       suppressedEventIds.add(previous.eventId);
       const actionUse = actionUseByEventId[previous.eventId];
       if (actionUse) actionUseByEventId[event.eventId] = actionUse;
@@ -7091,7 +7103,7 @@ export function chronicleEventProjectionPlan(
     actionUseByEventId[event.eventId] = actionUse;
   }
 
-  return { suppressedEventIds, actionUseByEventId };
+  return { suppressedEventIds, actionUseByEventId, eventOverridesById };
 }
 
 function isSupersededDrawInstallProgress(
