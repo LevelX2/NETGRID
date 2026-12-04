@@ -5838,6 +5838,18 @@ zukünftige Pakete noch beliebige Kombinationen mit anderen Präventionskarten.
 Der Payloadtransfer darf diese Wahl nicht erneut bewerten. Normale Prävention
 außerhalb eines Runs behält ihren bestehenden Owner.
 
+Die zweistufige ICE-Trashverhinderung verwendet denselben Run-Owner und
+dieselbe aktuelle Planinstanz für Quellen- und Zielwahl. Der Owner bindet nur
+Engine-angebotene eigene installierte Programme und bevorzugt unter mehreren
+bedrohten Zielen deren gedruckten Installationswert. Er erfindet keine
+zukünftige Schutzwirkung. Der vollständige Creditpreis und der aktuell
+quotierte Poolverbrauch bleiben getrennt: Quellenwahl kostet noch nichts,
+zweckgebundene Credits und ein zuerst geöffnetes Zahlungsfenster werden nicht
+als sofortiger Poolabzug verrechnet. Die gewählte Zieloption erhält die normale
+Zahlungsfortsetzung; ihr Owner aktualisiert dort nur StateVersion und
+Engine-Poolquote, ohne Quelle oder Ziel neu auszuwählen. Native Nachweise mit anschließendem
+`applyAction` liegen unter `tests/maintenance-window/bodyguard/`.
+
 Bei einer Mehrzielreparatur ohne aktuelle Coverage-Route werden zusätzliche
 Nicht-Breaker-Funktionen nicht als kostenloser Nutzen angenommen. Solche
 Routen tragen beim bestehenden Development-Owner sichtbar

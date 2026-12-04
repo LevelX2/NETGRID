@@ -100,6 +100,27 @@ den wirklichen eigenen Run. Zusätzliche Quellwartung wird gemeinsam mit dem
 Creditpreis vor der fest gebundenen Verhinderung bezahlt. Die danach inaktive
 Quelle kann diese Wirkung abschließen, aber kein neues Angebot erzeugen.
 
+Trashverhinderung kann über `eventSourceType: ice` an die tatsächliche
+ICE-Instanz des unmittelbar drohenden Trashereignisses gebunden werden.
+`own_run` prüft dabei den laufenden Run, auch wenn gerade die Korp dessen
+Programmziel auswählt. Stärke und ICE-Sorte sind keine Prevention-Bedingung.
+Der erste Choice-Schritt bindet die Quelle; erst die bestätigte Zielauswahl
+bezahlt über den normalen Run-Zahlungsowner einschließlich zweckgebundener
+Breakercredits und unterbrechbarer Kostenunterstützung. Danach wird die Quelle
+über den gemeinsamen Wartungsowner überlastet. Weitere bedrohte Ziele desselben
+Ereignisses bleiben für andere Quellen offen; geschützte Ziele gehören nicht
+mehr zum Restereignis. Es entsteht kein Subroutinenbruch und kein dauerhafter
+Schutz. Die Quelle und alle Ziele werden vor Zahlung erneut geprüft.
+
+Die private Choice führt den vollständigen Creditpreis und den tatsächlichen
+Poolanteil der Bestätigung getrennt. Öffnet die Bestätigung zuerst
+Kostenunterstützung, ist ihr unmittelbarer Poolanteil null. Öffnungs-, Zielwahl-,
+Ablehnungs- und Ergebnisereignisse führen öffentliche Ursache, bekannte Ziele,
+Kosten und Folge; verdeckte Ziele werden nur gezählt. Ein offenes Zahlungsfenster
+meldet den fälligen Betrag, ohne Schutz oder Überlastung vorwegzunehmen. Szenarien:
+`tests/maintenance-window/bodyguard/` und
+`apps/web/app/bodyguard-chronicle.test.tsx`.
+
 Eine Tagvermeidung mit `onAvoid: draw_cards` verwendet den normalen
 Runner-Ziehowner. `tag-avoidance-followup.ts` hält dafür verschachtelte Frames
 mit genau dem unterbrochenen Ereignis, Ziehzustand und Tagfortsetzung.

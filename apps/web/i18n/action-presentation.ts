@@ -289,6 +289,11 @@ const EN_ACTION_PRESENTATION_MESSAGES = {
   choicePromptCrashDraw: "Crash Everett: choose the drawn card",
   choicePromptCreditLossSpend: "Choose the amount to pay for credit loss",
   choicePromptDamagePrevention: "Choose damage prevention",
+  choicePromptTrashPrevention: "Choose trash prevention",
+  choicePromptTrashPreventionTargets:
+    "Choose threatened installed cards to protect",
+  choiceProtectWithOverload:
+    "{card}: pay {credits} {creditUnit} and overload to protect one other threatened program",
   choicePromptDamageReplacement: "Choose damage replacement",
   choicePromptDelayedSuccess: "{card}: Use ICE from HQ?",
   choicePromptExposeFort: "Choose a remote server to expose",
@@ -759,6 +764,11 @@ const DE_ACTION_PRESENTATION_MESSAGES: Record<
   choicePromptCrashDraw: "Crash Everett: gezogene Karte wählen",
   choicePromptCreditLossSpend: "Betrag für den Credit-Verlust wählen",
   choicePromptDamagePrevention: "Damage-Prevention wählen",
+  choicePromptTrashPrevention: "Trashverhinderung wählen",
+  choicePromptTrashPreventionTargets:
+    "Bedrohte installierte Karten zum Schutz auswählen",
+  choiceProtectWithOverload:
+    "{card}: {credits} {creditUnit} zahlen und überlasten, um ein anderes bedrohtes Programm zu schützen",
   choicePromptDamageReplacement: "Damage-Replacement wählen",
   choicePromptDelayedSuccess: "{card}: ICE aus HQ einsetzen?",
   choicePromptExposeFort: "Remote zum Exposen wählen",
@@ -1230,6 +1240,11 @@ const FR_ACTION_PRESENTATION_MESSAGES: Record<
   choicePromptCreditLossSpend:
     "Choisir le montant à payer pour la perte de crédits",
   choicePromptDamagePrevention: "Choisir la prévention des dégâts",
+  choicePromptTrashPrevention: "Choisir la prévention de destruction",
+  choicePromptTrashPreventionTargets:
+    "Choisir les cartes installées menacées à protéger",
+  choiceProtectWithOverload:
+    "{card} : payer {credits} {creditUnit} et surcharger pour protéger un autre programme menacé",
   choicePromptDamageReplacement: "Choisir le remplacement des dégâts",
   choicePromptDelayedSuccess: "{card} : Utiliser une glace du QG ?",
   choicePromptExposeFort: "Choisir un serveur distant à exposer",

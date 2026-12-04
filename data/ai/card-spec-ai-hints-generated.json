@@ -5,7 +5,7 @@
     "scenarioPackId": "card-support-ai-supported-current",
     "scenarioId": "active_card_support_ai_supported",
     "status": "ai_supported",
-    "fingerprint": "fnv1a64x2:card-spec-ai-hint-evidence-v2:89131860e78819cc"
+    "fingerprint": "fnv1a64x2:card-spec-ai-hint-evidence-v2:9a086b32b6ae136e"
   },
   "cardIds": [
     3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23,
@@ -53,7 +53,7 @@
     657, 658, 659, 660, 661, 662, 663, 664, 665, 666, 667, 668, 669, 670, 671,
     672, 673, 674, 675, 676, 677, 678, 679, 680, 681, 682, 683, 684, 685, 686,
     687, 688, 689, 690, 691, 692, 693, 694, 695, 696, 697, 698, 699, 700, 701,
-    702, 703, 704, 705, 706, 707, 708, 709, 710, 711
+    702, 703, 704, 705, 706, 707, 708, 709, 710, 711, 712
   ],
   "cards": [
     {
@@ -56292,6 +56292,104 @@
           "install_program",
           "pump_icebreaker_strength",
           "subtype_icebreaker"
+        ]
+      }
+    },
+    {
+      "cardId": 712,
+      "cardRulesFingerprint": "fnv1a64x2:card-rules-v1:02e989f55258f951",
+      "planningAnnotationsFingerprint": "fnv1a64x2:card-planning-annotations-v1:fc0cd5822720353e",
+      "hint": {
+        "cardId": 712,
+        "side": "runner",
+        "cardType": "program",
+        "aiSupportStatus": "ai_supported",
+        "roles": [
+          "icebreaker",
+          "program",
+          "breaker_killer",
+          "trash_prevention"
+        ],
+        "planRoles": [
+          "build_rig",
+          "protect_rig",
+          "safe_probe_run",
+          "break_ice"
+        ],
+        "valueHints": {},
+        "targetProfiles": [
+          {
+            "schemaVersion": "target-profile-v1",
+            "purpose": "prevent_program_trash",
+            "preferences": ["trash_prevention_high_value_program"],
+            "avoid": ["low_value_program"],
+            "kind": "use_target",
+            "timing": "during_ice_encounter",
+            "targetType": "subroutine",
+            "hiddenInfoPolicy": "legal_targets_only"
+          }
+        ],
+        "breakerProfile": {
+          "coverage": ["sentry"],
+          "breakCost": 1,
+          "baseStrength": 2,
+          "maxSubroutinesPerBreak": 1,
+          "pumpCost": 2,
+          "pumpStrengthAmount": 2,
+          "targetedIceBonus": false,
+          "strengthBonusVsChosenIce": false
+        },
+        "effects": [
+          { "kind": "breaker", "scope": "runner", "timing": "persistent" },
+          {
+            "kind": "prevention_replacement",
+            "scope": "installed_card",
+            "target": "defense.installed_card_trash_prevention",
+            "timing": "prevention_window"
+          }
+        ],
+        "functionSignals": [
+          "breaker.sentry",
+          "defense.installed_card_trash_prevention",
+          "maintenance.cost_disables_source",
+          "maintenance.explicit_paid_repair"
+        ],
+        "tacticSignals": ["coverage.breaker"],
+        "actionTacticSignals": [
+          "coverage.breaker",
+          "effect:breaker",
+          "effect:prevention_replacement",
+          "effect_scope:installed_card",
+          "effect_scope:runner",
+          "effect_timing:persistent",
+          "effect_timing:prevention_window"
+        ],
+        "conditions": [
+          { "kind": "requires_prevention_window" },
+          { "kind": "requires_installed_card" }
+        ],
+        "costProfile": { "clicks": 1, "credits": 4, "memory": 1 },
+        "riskTags": ["encounter"],
+        "quality": {
+          "hintReviewed": true,
+          "needsHumanReview": false,
+          "strategyCovered": false
+        },
+        "scenarioRefs": [
+          "data/scenarios/card-support-ai-supported-current.json#active_card_support_ai_supported"
+        ],
+        "requiredMechanics": [
+          "access_trash_contribution",
+          "break_sentry_subroutine",
+          "decline_maintenance",
+          "enter_maintenance",
+          "install_program",
+          "maintenance_state",
+          "pump_icebreaker_strength",
+          "repair_card",
+          "source_text_disable",
+          "subtype_icebreaker",
+          "subtype_killer"
         ]
       }
     }

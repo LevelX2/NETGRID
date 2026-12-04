@@ -39,6 +39,12 @@ import {
 import { trashTargetIdsFromEvent } from "./damage-event-resolution";
 import { damagePreventionUsedThisTurn } from "../state/turn-flags-counters";
 import { installedMicrotechBackupDriveIds } from "../state/microtech-backup";
+import {
+  availableRunnerRunCredits,
+  availableRunnerRunCreditsWithoutSupport,
+  spendRunnerRunCredits,
+} from "../run/run-duration-payment";
+import { runnerCostPenaltySupportCreditCapacity } from "../payment/runner-payment-support";
 
 export function cybertechThinkTankBoostCandidates(
   state: GameState,
@@ -200,6 +206,28 @@ export function currentMaintenancePreventionMetadata(
       preventionSourceIndex: candidate.preventionSourceIndex!,
       creditCost: damage.cost.amount,
       ...(damage.additionalCost ? { maintenanceSourceCardId: id } : {}),
+    };
+  }
+  const trash = cardImplementationTrashPreventionSourceForCandidate(
+    definition,
+    candidate,
+  );
+  if (trash?.cost.kind === "credit") {
+    return {
+      sourceCardInstanceId: id,
+      preventionSourceIndex: candidate.trashPreventionSourceIndex!,
+      creditCost: trash.cost.amount,
+      preventionPoolCreditCost:
+        !state.runnerCostPenaltySupportWindow &&
+        runnerCostPenaltySupportCreditCapacity(state) > 0
+          ? 0
+          : Math.max(
+              0,
+              trash.cost.amount -
+                (availableRunnerRunCreditsWithoutSupport({ state }, id) -
+                  state.runner.credits),
+            ),
+      ...(trash.additionalCost ? { maintenanceSourceCardId: id } : {}),
     };
   }
   const tag = cardImplementationTagPreventionSourceForCandidate(
@@ -428,12 +456,7 @@ export function collectRuntimeTrashPreventionCandidates(
       if (
         source.kind !== "prevent_installed_card_trash" ||
         source.visibility !== "public" ||
-        (source.activeOnlyDuring === "corp_turn" &&
-          !(
-            state.phase === "corp_draw_phase" ||
-            state.phase === "corp_action_phase" ||
-            state.phase === "corp_discard_phase"
-          )) ||
+        !trashPreventionMatchesEvent(state, source, event) ||
         !cardImplementationTrashPreventionSourceCanPay(state, cardId, source)
       )
         return;
@@ -506,11 +529,53 @@ export function cardImplementationTrashPreventionSourceCanPay(
   cardId: CardInstanceId,
   source: CardTrashPreventionSourceImplementation,
 ): boolean {
-  if (!runnerInstalledCardIds(state).includes(cardId)) return false;
+  if (
+    !runnerInstalledCardIds(state).includes(cardId) ||
+    state.cardInstances[cardId]?.maintenance ||
+    (source.additionalCost && !canPayMaintenanceEntryCost(state, cardId))
+  )
+    return false;
+  if (source.cost.kind === "credit")
+    return (
+      !!state.run &&
+      availableRunnerRunCredits({ state }, cardId) >= source.cost.amount
+    );
   if (source.cost.kind === "trash_source") return true;
   if (source.cost.kind === "tap_source")
     return state.cardInstances[cardId]?.tapped !== true;
   return state.runner.credits >= source.cost.amount;
+}
+
+function trashPreventionMatchesEvent(
+  state: GameState,
+  source: CardTrashPreventionSourceImplementation,
+  event: ImminentEvent,
+): boolean {
+  if (
+    source.activeOnlyDuring === "corp_turn" &&
+    !["corp_draw_phase", "corp_action_phase", "corp_discard_phase"].includes(
+      state.phase,
+    )
+  )
+    return false;
+  // Reaction priority may belong to the Corp while it chooses the threatened program.
+  if (
+    source.activeOnlyDuring === "own_run" &&
+    (!state.run || state.phase !== "run")
+  )
+    return false;
+  if (source.eventSourceType === "ice") {
+    const id = event.source.instanceId;
+    if (
+      event.source.kind !== "card" ||
+      !id ||
+      !state.cardInstances[id] ||
+      definitionFor(state, id).id !== event.source.definitionId ||
+      definitionFor(state, id).type !== "ice"
+    )
+      return false;
+  }
+  return true;
 }
 
 export function cardImplementationTrashPreventionProtectsTarget(
@@ -521,7 +586,12 @@ export function cardImplementationTrashPreventionProtectsTarget(
 ): boolean {
   if (source.excludesSelf === true && sourceCardId === targetCardId)
     return false;
-  if (!runnerInstalledCardIds(state).includes(targetCardId)) return false;
+  if (
+    !runnerInstalledCardIds(state).includes(targetCardId) ||
+    state.cardInstances[targetCardId]?.owner !== "runner" ||
+    state.cardInstances[targetCardId]?.controller !== "runner"
+  )
+    return false;
   const targetDefinition = definitionFor(state, targetCardId);
   return source.protectsCardTypes.includes(
     targetDefinition.type as Extract<
@@ -817,7 +887,8 @@ export function applyRuntimeTrashPreventionCost(
   state: GameState,
   candidate: EventModificationCandidate,
   preventedCount: number,
-): Record<string, unknown> {
+  legalAction: import("@netgrid/shared").LegalAction,
+): Record<string, unknown> | undefined {
   if (
     preventedCount <= 0 ||
     candidate.sourceRef.kind !== "card" ||
@@ -830,7 +901,39 @@ export function applyRuntimeTrashPreventionCost(
     definition,
     candidate,
   );
-  if (!source) return {};
+  if (!source) throw new Error("trash_prevention_source_missing");
+  if (source.cost.kind === "credit") {
+    const payment = spendRunnerRunCredits(
+      { state },
+      source.cost.amount,
+      sourceCardId,
+      legalAction,
+    );
+    if (payment.handled && !payment.paid) {
+      const choice = state.pendingChoice;
+      if (!choice) throw new Error("trash_prevention_payment_choice_missing");
+      state.pendingChoice = {
+        ...choice,
+        stateVersion: state.stateVersion + 1,
+        options: choice.options.map((option) => ({
+          ...option,
+          metadata: {
+            ...option.metadata,
+            ...currentMaintenancePreventionMetadata(state, candidate),
+          },
+        })),
+      };
+      return undefined;
+    }
+    if (source.additionalCost) payMaintenanceEntryCost(state, sourceCardId);
+    return {
+      paidCredits: source.cost.amount,
+      ...(source.additionalCost
+        ? { enteredMaintenance: true, maintenanceSourceCardId: sourceCardId }
+        : {}),
+      runnerCreditsAfter: state.runner.credits,
+    };
+  }
   if (source.cost.kind === "trash_source") {
     const hiddenRevealPayload = hiddenRunnerResourceRevealPayload(
       state,
@@ -986,15 +1089,10 @@ export function revalidateTrashPreventionCandidateSource(
     definitionFor(state, sourceCardId),
     candidate,
   );
-  if (
-    source?.activeOnlyDuring === "corp_turn" &&
-    !(
-      state.phase === "corp_draw_phase" ||
-      state.phase === "corp_action_phase" ||
-      state.phase === "corp_discard_phase"
-    )
-  )
-    throw new Error("Die Trash-Prevention ist nur im Korp-Zug nutzbar.");
+  if (source && !trashPreventionMatchesEvent(state, source, event))
+    throw new Error(
+      "Die Trash-Prevention passt nicht zum aktuellen Ereignis oder Timing.",
+    );
   if (
     !source ||
     !cardImplementationTrashPreventionSourceCanPay(state, sourceCardId, source)

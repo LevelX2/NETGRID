@@ -544,9 +544,12 @@ export type CardTrashPreventionSourceImplementation = {
     "program" | "hardware" | "resource"
   >[];
   excludesSelf?: true;
-  activeOnlyDuring?: "corp_turn";
+  activeOnlyDuring?: "corp_turn" | "own_run";
+  eventSourceType?: "ice";
+  additionalCost?: { kind: "enter_maintenance"; amount: 1 };
   mode: "one_card" | "one_or_more_simultaneous";
   cost:
+    | { kind: "credit"; amount: number }
     | {
         kind: "trash_source";
       }

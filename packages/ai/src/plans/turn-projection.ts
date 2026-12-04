@@ -315,7 +315,7 @@ export function boundCurrentStepProjection(
   const prevention = currentMaintenancePreventionSelection(input);
   if (prevention?.action.actionId === action.actionId && extras.length === 0)
     return {
-      liquidCreditCost: prevention.selected.credits,
+      liquidCreditCost: prevention.selected.poolCreditCost,
       boundaryKind: "engine_continuation",
     };
   const archiveChoicePrice = currentCorpHandArchiveChoicePrice(input, action);

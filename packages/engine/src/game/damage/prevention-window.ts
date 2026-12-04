@@ -57,6 +57,28 @@ const SELECTABLE_PREVENT_AMOUNT_CHOICE_SEPARATOR = "__prevent_amount_";
 const SELECTABLE_TRASH_TARGET_CHOICE_PREFIX =
   "v120.event_modification.trash_targets";
 
+function trashPreventionPublicContext(
+  state: GameState,
+  event: ImminentEvent,
+): Record<string, unknown> {
+  if (event.eventType !== "runner_installed_trash") return {};
+  const ids = String(event.payload.targetCardIds).split(",").filter(Boolean);
+  const source = event.source.instanceId
+    ? state.cardInstances[event.source.instanceId]
+    : undefined;
+  return {
+    ...(source?.faceup === true &&
+    event.source.definitionId === source.definitionId
+      ? { trashPreventionCauseDefinitionId: source.definitionId }
+      : {}),
+    trashPreventionTargetCount: ids.length,
+    trashPreventionTargetDefinitionIds: ids
+      .filter((id) => state.cardInstances[id]?.faceup === true)
+      .map((id) => definitionFor(state, id).id)
+      .join(","),
+  };
+}
+
 export function openEventModificationWindow(
   state: GameState,
   event: ImminentEvent,
@@ -100,6 +122,7 @@ export function openEventModificationWindow(
     return true;
   legalAction.payload = {
     ...(legalAction.payload ?? {}),
+    ...trashPreventionPublicContext(state, event),
     eventModificationWindowOpened: true,
     eventModificationKind: window.kind,
     eventModificationWindowId: window.windowId,
@@ -345,6 +368,7 @@ export function resolveEventModificationChoice(
   const basePayload = {
     ...(legalAction.payload ?? {}),
     ...addTagPublicContextFromPayload(event.payload),
+    ...trashPreventionPublicContext(state, event),
     eventModificationWindowId: window.windowId,
     eventModificationKind: window.kind,
     imminentEventId: event.eventId,
@@ -706,6 +730,7 @@ export function resolveEventModificationChoice(
     candidate.selectablePreventTrashTargets === true &&
     !trashTargetChoice
   ) {
+    revalidateTrashPreventionCandidateSource(state, candidate, event);
     const targetIds = candidate.preventedTrashTargetIds ?? [];
     if (targetIds.length === 0)
       throw new Error("Die Trash-Prevention hat keine legalen Ziele.");
@@ -714,11 +739,20 @@ export function resolveEventModificationChoice(
       side: candidate.controller,
       source: `${SELECTABLE_TRASH_TARGET_CHOICE_PREFIX}:${window.windowId}:${candidate.candidateId}`,
       prompt: "Installierte Karten vor dem Trashen schützen",
+      presentationKey: "trash_prevention_targets",
+      sourceCardInstanceId: candidate.sourceRef.instanceId!,
+      sourceCardDefinitionId: candidate.sourceRef.definitionId!,
       kind: "select_cards",
       options: targetIds.map((cardId) => ({
         id: cardId,
         cardId,
         label: definitionFor(state, cardId).title,
+        metadata: {
+          ...currentMaintenancePreventionMetadata(state, candidate),
+          optionKind: "protect_installed_card",
+          targetCardInstanceId: cardId,
+          amount: 1,
+        },
       })),
       minSelections: 1,
       maxSelections: Math.min(
@@ -735,6 +769,10 @@ export function resolveEventModificationChoice(
       eventModificationOutcome: "target_choice_opened",
       candidateId: candidate.candidateId,
       selectableTrashTargetCount: targetIds.length,
+      ...(candidate.sourceRef.instanceId &&
+      state.cardInstances[candidate.sourceRef.instanceId]?.faceup === true
+        ? { sourceDefinitionId: candidate.sourceRef.definitionId }
+        : {}),
     };
     return;
   }
@@ -835,7 +873,66 @@ export function resolveEventModificationChoice(
       state,
       candidate,
       preventedTrashTargetIds.length,
+      legalAction,
     );
+    if (!preventionCostPayload) {
+      const payment = state.runnerCostPenaltySupportWindow;
+      if (!payment) throw new Error("trash_prevention_payment_window_missing");
+      legalAction.payload = {
+        ...basePayload,
+        ...(legalAction.payload ?? {}),
+        eventModificationDecision: "payment_pending",
+        sourceDefinitionId: candidate.sourceRef.definitionId!,
+        trashPreventionPaymentCredits: payment.amountDue,
+        trashPreventionTargetCount: preventedTrashTargetIds.length,
+        trashPreventionTargetDefinitionIds: preventedTrashTargetIds
+          .filter((id) => state.cardInstances[id]?.faceup === true)
+          .map((id) => definitionFor(state, id).id)
+          .join(","),
+      };
+      return;
+    }
+    const remainingTargets = String(event.payload.targetCardIds)
+      .split(",")
+      .filter((id) => !preventedTrashTargetIds.includes(id));
+    const remainingEvent: ImminentEvent = {
+      ...event,
+      payload: {
+        ...event.payload,
+        targetCardIds: remainingTargets.join(","),
+        targetDefinitionIds: remainingTargets
+          .map((id) => definitionFor(state, id).id)
+          .join(","),
+        amount: remainingTargets.length,
+      },
+    };
+    const remainingCandidates = collectEventModificationCandidates(
+      state,
+      remainingEvent,
+    );
+    if (
+      remainingCandidates.length &&
+      continueEventModificationWindow(
+        state,
+        remainingEvent,
+        remainingCandidates,
+        legalAction,
+        {
+          ...basePayload,
+          eventModificationDecision: "apply",
+          eventModificationOutcome: "next_window_opened",
+          sourceDefinitionId: candidate.sourceRef.definitionId!,
+          preventedTrashCount: preventedTrashTargetIds.length,
+          preventedPublicCardDefinitionIds: preventedTrashTargetIds
+            .filter((id) => state.cardInstances[id]?.faceup === true)
+            .map((id) => definitionFor(state, id).id)
+            .join(","),
+          trashedCount: 0,
+          ...preventionCostPayload,
+        },
+      )
+    )
+      return;
     const summary = resolveRunnerInstalledTrashImminentEvent(
       state,
       event,

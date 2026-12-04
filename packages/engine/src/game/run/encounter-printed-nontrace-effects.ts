@@ -1017,6 +1017,11 @@ export function resolveTrashProgramChoice(
   )
     throw new Error("Das gewählte Programm ist nicht mehr installiert.");
   const targetDefinition = host.cards.definitionFor(targetProgramId);
+  legalAction.payload = {
+    ...(legalAction.payload ?? {}),
+    cardId: context.sourceIceId,
+    sourceDefinitionId: sourceDefinition.id,
+  };
   const prevented = host.trash.openRunnerInstalledTrashPreventionWindow(
     [targetProgramId],
     "trash_program_subroutine",

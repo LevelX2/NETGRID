@@ -5153,6 +5153,10 @@ export function choiceOptionPresentationLabel(
         tags: tagLabel(amount),
       });
     }
+    case "trash_prevention_targets":
+      if (!cardTitle)
+        throw new Error("trash_prevention_target_presentation_missing");
+      return cardTitle;
     case "damage_prevention": {
       const kind = metadata?.optionKind;
       const amount = Number(metadata?.amount ?? 1);
@@ -5174,6 +5178,16 @@ export function choiceOptionPresentationLabel(
         return actionPresentationText(locale, "choiceAllowPrevention");
       if (kind === "cancel_prevention")
         return actionPresentationText(locale, "choiceCancelPrevention");
+      if (
+        kind === "select_protected_cards" &&
+        metadata?.maintenanceSourceCardId &&
+        typeof metadata.creditCost === "number"
+      )
+        return actionPresentationText(locale, "choiceProtectWithOverload", {
+          card: cardTitle ?? "Card",
+          credits: metadata.creditCost,
+          creditUnit: creditLabel(metadata.creditCost),
+        });
       if (kind === "select_protected_cards")
         return actionPresentationText(locale, "choiceSelectProtectedCards", {
           card: cardTitle ?? "Card",
@@ -5953,7 +5967,17 @@ export function choicePromptPresentationLabel(
     case "credit_loss_spend":
       return actionPresentationText(locale, "choicePromptCreditLossSpend");
     case "damage_prevention":
-      return actionPresentationText(locale, "choicePromptDamagePrevention");
+      return actionPresentationText(
+        locale,
+        choice.options.some((o) => o.metadata?.optionKind === "allow_trash")
+          ? "choicePromptTrashPrevention"
+          : "choicePromptDamagePrevention",
+      );
+    case "trash_prevention_targets":
+      return actionPresentationText(
+        locale,
+        "choicePromptTrashPreventionTargets",
+      );
     case "damage_replacement":
       return actionPresentationText(locale, "choicePromptDamageReplacement");
     case "delayed_success": {

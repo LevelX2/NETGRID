@@ -1020,6 +1020,74 @@ export function chronicleEventDetail(
       ),
       importance: "critical",
     };
+  if (s("imminentEventType") === "runner_installed_trash") {
+    const cause =
+      name(d("trashPreventionCauseDefinitionId")) ??
+      detail("trashPreventionEffect");
+    const targetNames = titles("trashPreventionTargetDefinitionIds");
+    const targets =
+      targetNames.join(", ") ||
+      detail("trashPreventionCards", {
+        count: known(n("trashPreventionTargetCount")),
+      });
+    if (b("eventModificationWindowOpened"))
+      return say(
+        "trashPreventionOpened",
+        { cause, targets },
+        undefined,
+        "danger",
+      );
+    if (s("eventModificationDecision") === "payment_pending")
+      return say(
+        "trashPreventionPayment",
+        { cause, targets, credits: known(n("trashPreventionPaymentCredits")) },
+        undefined,
+        "danger",
+      );
+    if (s("eventModificationDecision") === "select_targets")
+      return say(
+        "trashPreventionTargetChoice",
+        { targets },
+        undefined,
+        "danger",
+      );
+    if (s("eventModificationDecision") === "pass")
+      return s("eventModificationOutcome") === "next_window_opened"
+        ? say(
+            "trashPreventionStageDeclined",
+            { cause, targets },
+            detail("trashPreventionPending"),
+            "danger",
+          )
+        : say(
+            "trashPreventionDeclined",
+            { cause, targets, count: known(n("trashedCount")) },
+            undefined,
+            "danger",
+          );
+    if (s("eventModificationDecision") === "apply" && b("enteredMaintenance")) {
+      const protectedTitles = titles("preventedPublicCardDefinitionIds");
+      const protectedTargets =
+        protectedTitles.join(", ") ||
+        detail("trashPreventionCards", {
+          count: known(n("preventedTrashCount")),
+        });
+      return say(
+        "trashPreventionOverloaded",
+        {
+          cause,
+          targets: protectedTargets,
+          credits: known(n("paidCredits")),
+        },
+        s("eventModificationOutcome") === "next_window_opened"
+          ? detail("trashPreventionPending")
+          : detail("trashPreventionRemaining", {
+              count: known(n("trashedCount")),
+            }),
+        "danger",
+      );
+    }
+  }
   if (
     s("imminentEventType") === "runner_installed_trash" &&
     s("eventModificationDecision") === "apply" &&
