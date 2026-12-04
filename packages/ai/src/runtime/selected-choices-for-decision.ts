@@ -18,6 +18,7 @@ import {
 } from "../card-definition-id-input";
 import { isCardDefinitionId, traceCorpPaymentBalance } from "@netgrid/shared";
 import { selectedDefenseEncounterAugmentation } from "../corp/defense/encounter-augmentation";
+import { selectedDefenseRootToHq } from "../corp/defense/root-to-hq";
 import { selectedDefenseRezSubtype } from "../corp/defense/rez-subtype";
 import { selectedDefenseIceRezPayment } from "../corp/defense/ice-rez-payment";
 import { parseRunnerProgramInstallMemoryContinuation } from "@netgrid/engine";
@@ -628,6 +629,14 @@ export function selectedChoicesForDecision(
     return resolved(
       selectedCorpLiquidGainOption(input, action, currentPortfolio),
       "bound_corp_liquid_gain",
+    );
+  if (
+    input.side === "corp" &&
+    choice.source === "successful_run.corp_root_to_hq"
+  )
+    return resolved(
+      selectedDefenseRootToHq(input, action, currentPortfolio),
+      "resident_corp_root_to_hq",
     );
   if (input.side === "corp" && choice.source === "corp.rez_ice_subtype")
     return resolved(

@@ -171,6 +171,28 @@ export function applyPublicRunContinuationContext(
   context: Record<string, unknown>,
 ): void {
   const payload = legalAction.payload;
+  const rootChoice = state.pendingChoice;
+  if (
+    rootChoice?.source === "successful_run.corp_root_to_hq" &&
+    rootChoice.stateVersion === state.stateVersion
+  ) {
+    if (!isCardDefinitionId(rootChoice.sourceCardDefinitionId))
+      throw Error("public_root_to_hq_source_missing");
+    context.corpRootToHqOpenedDefinitionId = rootChoice.sourceCardDefinitionId;
+  }
+  if (typeof payload?.corpRootToHqReturned === "boolean") {
+    if (!isCardDefinitionId(payload.corpRootToHqSourceDefinitionId))
+      throw Error("public_root_to_hq_result_source_missing");
+    for (const key of [
+      "corpRootToHqSourceDefinitionId",
+      "corpRootToHqReturned",
+      "corpRootToHqServerId",
+      "corpRootToHqCreditsPaid",
+      "corpRootToHqTargetPosition",
+      "corpRootToHqTargetDefinitionId",
+    ])
+      if (payload[key] !== undefined) context[key] = payload[key];
+  }
   if (
     payload?.encounterAugmentationOpened === true ||
     typeof payload?.encounterAugmentationAccepted === "boolean"

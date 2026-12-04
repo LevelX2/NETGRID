@@ -23,6 +23,31 @@ und Run-End-Aufräumlogik. Der zuvor geduldete Importzyklus zwischen
 Fort-Pass-Fenster, After-Passing-Last-Ice-Kontext und Run-Window-Host ist
 entfernt. Die Aufteilung ändert keine Spielregel.
 
+## Örtliche Rücknahme vor dem Zugriff
+
+`successfulRunFollowups.corp_root_to_hq` verbindet das bestehende Erfolgsfenster
+mit einer privaten optionalen Korp-Auswahl. Der Owner
+`run/corp-root-to-hq.ts` quotiert eine andere eigene Agenda oder Node
+(kanonischer Engine-Typ `asset`) aus der Root des tatsächlichen Erfolgsforts.
+Er prüft Quelle, vollständige Kosten, Run, Fort, Choice und Ziel erneut vor
+der Zahlung. Überlastung und Creditpreis gehören zur selben Nutzung;
+spätere Überlastungseinnahmen finanzieren keinen fehlenden Startcredit.
+
+Die Rücknahme verwendet `uninstallCorpInstalledCardToHq`, verliert daher
+Entwicklung und beendet installierte Zustände. Die Quelle bleibt überlastet
+installiert. Erst anschließend entsteht der Breach aus dem aktuellen Bestand;
+Runerfolg und übrige Zugriffe bleiben erhalten. Mehrere Quellen entscheiden
+getrennt und quotieren die verbleibenden Ziele erneut. Normale
+Credit-Replacements können die anschließende Fortsetzung unterbrechen.
+
+Hinterausgang / Back Exit (700, MW-C40) verwendet diesen Vertrag.
+`tests/maintenance-window/back-exit/` prüft native Rücknahmen, Grenzen,
+Wartung, Credit-Replacement, Defense-Auswahl und Replay. Die öffentliche
+Chronik nennt Quelle, Fort, Root-Position, bezahlte Kosten und Ergebnis;
+eine Zieldefinition wird nur bei bereits öffentlicher Identität übernommen.
+`apps/web/app/back-exit-chronicle.test.ts` prüft die gerenderte Chronik in
+DE/EN/FR aus beiden Sichten.
+
 ## Struktur
 
 | Modulgruppe                             | Verantwortung                                                                      |

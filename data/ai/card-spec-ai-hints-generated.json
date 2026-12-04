@@ -5,7 +5,7 @@
     "scenarioPackId": "card-support-ai-supported-current",
     "scenarioId": "active_card_support_ai_supported",
     "status": "ai_supported",
-    "fingerprint": "fnv1a64x2:card-spec-ai-hint-evidence-v2:624ba37a3ab600a6"
+    "fingerprint": "fnv1a64x2:card-spec-ai-hint-evidence-v2:3339ff0d125d3149"
   },
   "cardIds": [
     3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23,
@@ -52,7 +52,7 @@
     642, 643, 644, 645, 646, 647, 648, 649, 650, 651, 652, 653, 654, 655, 656,
     657, 658, 659, 660, 661, 662, 663, 664, 665, 666, 667, 668, 669, 670, 671,
     672, 673, 674, 675, 676, 677, 678, 679, 680, 681, 682, 683, 684, 685, 686,
-    687, 688, 689, 690, 691, 692, 693, 694, 695, 696, 697, 698, 699, 701
+    687, 688, 689, 690, 691, 692, 693, 694, 695, 696, 697, 698, 699, 700, 701
   ],
   "cards": [
     {
@@ -55520,6 +55520,49 @@
           "rez_ice",
           "source_text_disable",
           "subtype_wall"
+        ]
+      }
+    },
+    {
+      "cardId": 700,
+      "cardRulesFingerprint": "fnv1a64x2:card-rules-v1:73222372b1c80cfe",
+      "planningAnnotationsFingerprint": "fnv1a64x2:card-planning-annotations-v1:268365f8316db8fc",
+      "hint": {
+        "cardId": 700,
+        "side": "corp",
+        "cardType": "upgrade",
+        "aiSupportStatus": "ai_supported",
+        "roles": [],
+        "planRoles": [],
+        "valueHints": {},
+        "functionSignals": [
+          "maintenance.cost_disables_source",
+          "maintenance.explicit_paid_repair"
+        ],
+        "conditions": [
+          { "kind": "requires_successful_run" },
+          { "kind": "requires_installed_card" }
+        ],
+        "costProfile": { "credits": 1 },
+        "riskTags": ["successful_run", "hidden_zone"],
+        "quality": {
+          "hintReviewed": true,
+          "needsHumanReview": false,
+          "strategyCovered": false
+        },
+        "scenarioRefs": [
+          "data/scenarios/card-support-ai-supported-current.json#active_card_support_ai_supported"
+        ],
+        "requiredMechanics": [
+          "access_trash_contribution",
+          "decline_maintenance",
+          "enter_maintenance",
+          "maintenance_state",
+          "repair_card",
+          "rez_card",
+          "source_text_disable",
+          "successful_run_trigger",
+          "trash_on_access"
         ]
       }
     },

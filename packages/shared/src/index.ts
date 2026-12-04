@@ -1089,6 +1089,7 @@ export type ChoicePresentationKey =
   | "corp_hand_archive_discard"
   | "corp_hand_archive_bottom"
   | "corp_hand_archive_hq"
+  | "corp_root_to_hq"
   | "corp_hand_archive_recovery"
   | "delayed_install_destination"
   | "access_ability"
@@ -1858,6 +1859,7 @@ export type RunState = {
     sourceCardIds: CardInstanceId[];
   };
   corpHqBeforeAccessDecidedSourceIds?: CardInstanceId[];
+  corpRootToHqDecidedSourceIds?: CardInstanceId[];
   accessTrashContributions?: Array<{
     accessId: string;
     sourceCardInstanceId: CardInstanceId;

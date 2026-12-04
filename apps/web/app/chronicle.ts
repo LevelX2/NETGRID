@@ -6680,6 +6680,8 @@ export function shouldSuppressChronicleEventItem(
     typeof payload.scoreBuildStatus === "string" ||
     payload.normalMaintenanceDrawOpenedSourceDefinitionId !== undefined ||
     payload.normalMaintenanceDrawStatus !== undefined ||
+    payload.corpRootToHqOpenedDefinitionId !== undefined ||
+    typeof payload.corpRootToHqReturned === "boolean" ||
     payload.encounterAugmentationOpened === true ||
     typeof payload.encounterAugmentationAccepted === "boolean" ||
     payload.fortRunWindowAbility === "boost_other_fort_ice_at_run_start" ||
