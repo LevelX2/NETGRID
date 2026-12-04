@@ -1,6 +1,7 @@
 import { DatabaseSync } from "node:sqlite";
 import { randomUUID } from "node:crypto";
 import { isDeepStrictEqual } from "node:util";
+import { performance } from "node:perf_hooks";
 import { mkdirSync } from "node:fs";
 import { approveDesignCard } from "./basic-design-release.ts";
 import {
@@ -534,11 +535,14 @@ export class StudioStore {
     return row ? (JSON.parse(row.value) as T) : null;
   }
   writeMeta(key: string, value: unknown): void {
+    this.writeEncodedMeta(key, JSON.stringify(value));
+  }
+  private writeEncodedMeta(key: string, value: string): void {
     this.db
       .prepare(
         "INSERT INTO meta(key,value) VALUES(?,?) ON CONFLICT(key) DO UPDATE SET value=excluded.value",
       )
-      .run(key, JSON.stringify(value));
+      .run(key, value);
   }
   workflow(): ProjectWorkflow | null {
     const workflow = this.readMeta<ProjectWorkflow>("set-project-workflow");
@@ -6760,18 +6764,32 @@ export class StudioStore {
       .run(this.iso(), type, taskId, cardId, message);
   }
   transaction<T>(operation: (state: State) => T, bump = true): T {
-    this.db.exec("BEGIN IMMEDIATE");
+    return this.ownedTransaction(operation, bump, "mutation");
+  }
+  private ownedTransaction<T>(
+    operation: (state: State) => T,
+    bump: boolean,
+    kind: "mutation" | "heartbeat",
+  ): T {
+    const started = performance.now();
+    let begun = false;
     try {
+      this.db.exec("BEGIN IMMEDIATE");
+      begun = true;
       const owner = this.readMeta<Owner>("owner");
       ensure(
-        owner?.generation === this.generation && owner.expiresAt > this.now(),
+        owner?.generation === this.generation &&
+          (kind === "heartbeat" || owner.expiresAt > this.now()),
         "LOST_CONTROLLER_LEASE",
         "Controller-Lease verloren; Mutation verweigert.",
         409,
       );
-      const state = this.readMeta<State>("state");
+      const saved = this.db
+        .prepare("SELECT value FROM meta WHERE key='state'")
+        .get() as { value: string } | undefined;
+      const state = saved ? (JSON.parse(saved.value) as State) : null;
       ensure(state, "STATE_MISSING", "Studiostand fehlt.", 500);
-      const before = JSON.stringify(state);
+      const before = saved!.value;
       const lastEvent = (
         this.db.prepare("SELECT MAX(id) AS id FROM events").get() as {
           id: number | null;
@@ -6783,14 +6801,32 @@ export class StudioStore {
           id: number | null;
         }
       ).id;
-      if (bump && (before !== JSON.stringify(state) || lastEvent !== nextEvent))
+      let serialized = JSON.stringify(state);
+      const changed = before !== serialized;
+      const revisionChanged = bump && (changed || lastEvent !== nextEvent);
+      if (revisionChanged) {
         state.revision++;
-      this.writeMeta("state", state);
+        serialized = JSON.stringify(state);
+      }
+      if (changed || revisionChanged)
+        this.writeEncodedMeta("state", serialized);
       this.db.exec("COMMIT");
       return result;
     } catch (error) {
-      this.db.exec("ROLLBACK");
+      if (begun) this.db.exec("ROLLBACK");
       throw error;
+    } finally {
+      const durationMs = Math.round(performance.now() - started);
+      if (durationMs >= 1000)
+        console.error(
+          JSON.stringify({
+            code: "STUDIO_SYNC_TRANSACTION_SLOW",
+            pid: this.pid,
+            durationMs,
+            callsite: new Error().stack?.split("\n").slice(1, 5),
+            heapUsed: process.memoryUsage().heapUsed,
+          }),
+        );
     }
   }
   /** Internal execution state; no card, project or history projections. */
@@ -6802,14 +6838,15 @@ export class StudioStore {
   snapshot(): Snapshot {
     const state = this.readMeta<State>("state");
     const owner = this.readMeta<Owner>("owner");
+    const basicData = this.basicDesignState();
     ensure(state && owner, "STATE_MISSING", "Studiostand fehlt.", 500);
     const events = this.db
       .prepare("SELECT * FROM events ORDER BY id DESC LIMIT 200")
       .all() as StudioEvent[];
     const visibleRuns = new Set([
       state.run?.id,
-      ...this.basicDesignState()
-        .sessions.filter((session) =>
+      ...basicData.sessions
+        .filter((session) =>
           [
             "designing",
             "elaborating",
@@ -6821,15 +6858,17 @@ export class StudioStore {
         .map((session) => session.runId),
     ]);
     return {
-      basicDesign: this.basicDesign(),
-      basicDesignCards: this.basicDesignState().cards ?? [],
-      basicDesignOrders: this.basicDesignState().sessions.map((session) => ({
+      basicDesign:
+        basicData.sessions.find(
+          (session) => session.id === basicData.currentId,
+        ) ?? null,
+      basicDesignCards: basicData.cards ?? [],
+      basicDesignOrders: basicData.sessions.map((session) => ({
         ...session,
         controlHash: basicDesignControlHash(session),
       })),
-      basicDesignNeedsReconciliation:
-        this.basicDesignState().cards === undefined,
-      basicDesignHistory: this.basicDesignState().sessions.filter((session) =>
+      basicDesignNeedsReconciliation: basicData.cards === undefined,
+      basicDesignHistory: basicData.sessions.filter((session) =>
         ["superseded", "elaborated", "implemented"].includes(session.status),
       ),
       setProject: this.projectSnapshot(),
@@ -8030,13 +8069,20 @@ export class StudioStore {
     );
   }
   heartbeat(): void {
-    this.transaction((state) => {
-      this.writeMeta("owner", this.owner());
-      this.chargeTime(state);
-      for (const task of state.tasks)
-        if (task.status === "running")
-          task.leaseUntil = new Date(this.now() + 30000).toISOString();
-    }, false);
+    // Expiration lets a successor contend. Renewal is still owned by this
+    // generation until a successor actually replaces it under the same lock.
+    // Ordinary data mutations continue to require a fresh lease.
+    this.ownedTransaction(
+      (state) => {
+        this.writeMeta("owner", this.owner());
+        this.chargeTime(state);
+        for (const task of state.tasks)
+          if (task.status === "running")
+            task.leaseUntil = new Date(this.now() + 30000).toISOString();
+      },
+      false,
+      "heartbeat",
+    );
   }
   claim(environment: unknown): { task: Task; input: AgentInput } | null {
     return this.transaction((state) => {
