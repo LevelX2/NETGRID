@@ -463,7 +463,7 @@ describe("runner encounter action generation", () => {
     expect(continueRun).toMatchObject({encounterSubroutineIds: ["test_sentry_etr_and_delayed_self_trash"], payload: { encounterContinue: true, encounterWillEndRun: true, encounterSourceWillTrashAtEndOfTurn: true }});
   });
 
-  it("does not offer break or pump actions for an ineligible breaker", () => {
+  it("keeps the independent pump available when the breaker cannot break this ICE type", () => {
     const state = makeState({ breakerDefinitionId: 591 });
     const ice = iceDefinition();
 
@@ -472,6 +472,7 @@ describe("runner encounter action generation", () => {
     );
 
     expect(result.legalActions.map((action) => action.type)).toEqual([
+      "pump_breaker",
       "continue_run",
     ]);
   });
@@ -729,20 +730,24 @@ describe("runner encounter action generation", () => {
     );
 
     expect(result.legalActions.map((action) => action.type)).toEqual([
+      "pump_breaker",
       "continue_run",
       "continue_run",
     ]);
-    expect(result.legalActions[0]!.label).toBe(
+    const continuations = result.legalActions.filter(
+      (action) => action.type === "continue_run",
+    );
+    expect(continuations[0]!.label).toBe(
       "Subroutinen auslösen (Runner zahlt 2 Credit)",
     );
-    expect(result.legalActions[0]!.costs).toEqual([{ credits: 2 }]);
-    expect(result.legalActions[0]!).toMatchObject({payOrEndRunSubroutineIndexes: [0], payload: { encounterContinue: true, encounterWillEndRun: false, payOrEndRunSubroutinePayment: 2 }});
-    expect(result.legalActions[1]!.payload).toMatchObject({
+    expect(continuations[0]!.costs).toEqual([{ credits: 2 }]);
+    expect(continuations[0]!).toMatchObject({payOrEndRunSubroutineIndexes: [0], payload: { encounterContinue: true, encounterWillEndRun: false, payOrEndRunSubroutinePayment: 2 }});
+    expect(continuations[1]!.payload).toMatchObject({
       encounterContinue: true,
       encounterWillEndRun: true,
     });
-    expect(result.legalActions[0]!.actionId).not.toBe(
-      result.legalActions[1]!.actionId,
+    expect(continuations[0]!.actionId).not.toBe(
+      continuations[1]!.actionId,
     );
   });
 

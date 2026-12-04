@@ -1820,9 +1820,15 @@ function localizedActionButtonLabel(
         amount: pumpBreakerStrengthAmount(action),
       });
     case "break_subroutine": {
-      const count = Number(action.payload?.breakCount ?? 1);
-      const subroutineIndex = Number(action.payload?.subroutineIndex);
-      return Number.isInteger(subroutineIndex) && subroutineIndex >= 0
+      const indexes = selectedSubroutineIndexes(action);
+      if (indexes.length > 1)
+        return actionPresentationText(locale, "actionBreakNumberedSubroutines", {
+          numbers: indexes.map((index) => index + 1).join(", "),
+        });
+      const count = Number(action.payload?.breakSubroutineCount ?? 1);
+      const subroutineIndex = indexes[0];
+      return subroutineIndex !== undefined &&
+        Number.isInteger(subroutineIndex) && subroutineIndex >= 0
         ? actionPresentationText(locale, "actionBreakSubroutine", {
             number: subroutineIndex + 1,
           })
@@ -2146,7 +2152,10 @@ function installedIceActionTargetDetail(
   locale: AppLocale,
   label: string,
 ): string | null {
-  const targetCardId = action.payload?.targetCardId;
+  const targetCardId =
+    action.type === "break_subroutine"
+      ? action.payload?.iceId
+      : action.payload?.targetCardId;
   if (typeof targetCardId !== "string") return null;
   for (const server of view.servers) {
     const iceIndex = server.ice.findIndex(

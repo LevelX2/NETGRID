@@ -406,6 +406,7 @@ export function createCardRuntimeDepsHosts(
     legalAction.payload = {
       ...(legalAction.payload ?? {}),
       breakSubroutineCount: subroutineIndexes.length,
+      breakSubroutineTotalCost: expectedCost,
       multiBreakSubroutines: true,
       ...(ability.breakAllMatchingSubroutines
         ? { breakAllMatchingSubroutines: true }

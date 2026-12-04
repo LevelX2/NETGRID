@@ -79,6 +79,23 @@ bekannten ICE, Forts, Positionen, Quelle und tatsächliche Zahlung. Der Webtest
 `app/cross-coupling-chronicle.test.tsx` rendert native und nummerierte Auswahlen
 sowie Angebot, Tausch und Verzicht in DE/EN/FR aus beiden Sichten.
 
+## Bezahlte Icebreaker-Fähigkeiten
+
+`run/encounter-actions.ts` bietet die deklarierte Stärkeaktivierung unabhängig
+von einem passenden oder noch brechbaren Subroutinenziel an. Eine Brechsperre
+verhindert ausschließlich das Brechen. Quellenaktivität, Fortbindung,
+Begegnungsfenster und Zahlung gelten weiterhin; eine taktisch nutzlose
+Stärkeerhöhung wird durch den KI-Runowner bewertet, nicht aus den LegalActions
+entfernt.
+
+Der bestehende `count`-Vertrag begrenzt Mehrfachbruch je gemeinsamer Zahlung.
+Stimmgabel / Tuning Fork (711, MW-R41) verwendet `count: 2` für eine oder zwei
+Code-Gate-Subroutinen sowie eine eigene Begegnungsstärkeaktivierung. Die
+Mehrfachbruchauflösung veröffentlicht den tatsächlich gezahlten
+`breakSubroutineTotalCost` zusammen mit den gebrochenen Indizes.
+`tests/maintenance-window/tuning-fork/` prüft Kosten, Grenzen,
+Begegnungsende, Replay und native `runner.convert_run_window`-Entscheidungen.
+
 ## Struktur
 
 | Modulgruppe                             | Verantwortung                                                                      |

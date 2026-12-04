@@ -122,6 +122,7 @@ const EN_ACTION_PRESENTATION_MESSAGES = {
   actionBreakSubroutine: "Break subroutine {number}",
   targetSubroutine: "Subroutine {number}",
   actionBreakSubroutines: "Break {count} subroutines",
+  actionBreakNumberedSubroutines: "Break subroutines {numbers}",
   actionTakeCredits: "Take {count} {credits}",
   actionTakeCreditsFromThisCard:
     "{card}: Take {count} {credits} from this card",
@@ -589,6 +590,7 @@ const DE_ACTION_PRESENTATION_MESSAGES: Record<
   actionBreakSubroutine: "Subroutine {number} brechen",
   targetSubroutine: "Subroutine {number}",
   actionBreakSubroutines: "{count} Subroutinen brechen",
+  actionBreakNumberedSubroutines: "Subroutinen {numbers} brechen",
   actionTakeCredits: "{count} {credits} nehmen",
   actionTakeCreditsFromThisCard:
     "{card}: {count} {credits} von der Karte nehmen",
@@ -1057,6 +1059,7 @@ const FR_ACTION_PRESENTATION_MESSAGES: Record<
   actionBreakSubroutine: "Neutraliser la routine {number}",
   targetSubroutine: "Routine {number}",
   actionBreakSubroutines: "Neutraliser {count} routines",
+  actionBreakNumberedSubroutines: "Neutraliser les routines {numbers}",
   actionTakeCredits: "Prendre {count} {credits}",
   actionTakeCreditsFromThisCard:
     "{card} : Prendre {count} {credits} sur cette carte",

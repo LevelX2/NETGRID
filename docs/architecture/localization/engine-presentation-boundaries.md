@@ -128,6 +128,17 @@ Preis. Verdeckte Kartenidentitäten bleiben privat. Die Chronik zeigt auch
 die aufgelöste Choice ausdrücklich an; DE/EN/FR und beide Sichten werden mit
 dem gerenderten Panel geprüft.
 
+## Bezahlter Mehrfachbruch
+
+Die Chronik liest Einzel- und Mehrfachbruch aus den öffentlichen
+`subroutineIndexes`, der bekannten Breaker- und ICE-Definition und dem
+aufgelösten Gesamtpreis. DE/EN/FR nennen Quelle, Ziel und die tatsächlich
+gebrochenen Subroutinen. Fehlende oder ungültige Mehrfachbruchbindungen
+scheitern ausdrücklich. Kartenmenü und Aktionsliste verwenden die gemeinsame
+ICE-Zielpräsentation und unterscheiden die gebundenen Indexkombinationen.
+`apps/web/app/tuning-fork-presentation.test.tsx` prüft native und nummerierte
+Menüs sowie gerenderte Stärke-, Einzel- und Doppelbrüche aus beiden Sichten.
+
 ## Gates und begrenzte Nacharbeit
 
 Die sichtbare Maintenance-Navigation und ihre Übersetzungsbindung liegen in
