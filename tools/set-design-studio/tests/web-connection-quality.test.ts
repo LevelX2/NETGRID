@@ -9,7 +9,7 @@ import { fileURLToPath } from "node:url";
 import { test, type TestContext } from "node:test";
 import { firefox, expect, type Browser } from "@playwright/test";
 import type { AgentAdapter } from "../src/adapter.ts";
-import type { Command, Role } from "../src/contracts.ts";
+import type { Command, Role, Task } from "../src/contracts.ts";
 import { StudioController } from "../src/controller.ts";
 import { createStudioServer } from "../src/server.ts";
 import { hash, type SourceBundle } from "../src/sources.ts";
@@ -857,8 +857,9 @@ test(
       implementationLoads++;
       await route.fulfill({
         json: {
-          schemaVersion: "netgrid.set-design-normal-implementations.v1",
+          schemaVersion: "netgrid.set-design-normal-implementations.v2",
           records: [],
+          sets: [],
         },
       });
     });
@@ -991,10 +992,7 @@ test(
       };
       await route.fulfill({ response, json: snapshot });
     });
-    await f.page.goto(f.url + "/#cards");
-    await f.page
-      .getByRole("button", { name: "1/1 übernommen", exact: true })
-      .click();
+    await f.page.goto(f.url + "/#setline");
     await f.page.locator(".card-tile").click();
     const section = f.page.locator("dialog .card-previews");
     await expect(
@@ -1067,6 +1065,9 @@ test(
     await expect(f.page.locator("#connection-status")).not.toHaveText(
       "Live verbunden",
     );
+    await expect(f.page.locator(".nav-activity")).toHaveText(
+      Array(6).fill("–"),
+    );
     await f.start();
     f.runThree();
     await expect(f.page.locator(".work-status-line")).toContainText(
@@ -1076,6 +1077,7 @@ test(
     await expect(f.page.locator("#connection-status")).toHaveText(
       "Live verbunden",
     );
+    await expect(f.page.locator("#nav-task-count")).toHaveText("3");
     assert.notEqual(
       (await f.page.context().cookies()).find(
         (c) => c.name === "studio_session",
@@ -1258,7 +1260,7 @@ for (const mode of ["network", "session", "csrf"] as const) {
 }
 
 test(
-  "Firefox hält Kartenköpfe oben und führt kurze Setkennungen je Seite fort",
+  "Firefox trennt Kartenpool, Entwürfe und Umsetzung und erhält die Setplanung mit kurzen Kartenkennungen",
   { timeout: 45000 },
   async (t) => {
     const f = await fixture(t);
@@ -1280,9 +1282,46 @@ test(
     const retiredId = `${randomUUID()}-idea-${randomUUID()}`;
     const nextId = `${randomUUID()}-idea-${randomUUID()}`;
     let appendNext = false;
-    await f.page.route("**/api/state", async (route) => {
-      const response = await route.fetch();
-      const snapshot = await response.json();
+    let implementationFailure = false;
+    let brokenBinding = false;
+    await f.page.route("**/api/card-implementations", async (route) => {
+      await route.fulfill({
+        status: implementationFailure ? 422 : 200,
+        json: implementationFailure
+          ? {
+              error: {
+                code: "FIXTURE_INVALID",
+                message: "Kartenquelle der Testfixture fehlt.",
+              },
+            }
+          : {
+              schemaVersion: "netgrid.set-design-normal-implementations.v2",
+              sets: [galleryProject()],
+              records: ids.map((id, index) => ({
+                cardId: `card:${id}`,
+                artifactRevisionId: brokenBinding
+                  ? "unpassende-fassung"
+                  : `gallery-revision-${index}`,
+                artifactHash: hash(id),
+                cardDefinitionId: 900 + index,
+                setId: "maintenance-window",
+                printingId: `fixture-printing-${index}`,
+                collectorNumber: [
+                  "MW-C32",
+                  "MW-C33",
+                  "MW-C89",
+                  "MW-R33",
+                  "MW-R34",
+                ][index],
+                specPath: `packages/cards/src/specs/maintenance-window/fixture-${index}.card-spec.ts`,
+                specSHA256: hash(`spec-${index}`),
+                matchesPrintedDraft: index !== 1,
+                matchesStudioReference: true,
+              })),
+            },
+      });
+    });
+    function galleryProject() {
       const slots = ids.map((id, index) => ({
         id,
         side: index >= 3 ? "runner" : "corp",
@@ -1335,7 +1374,7 @@ test(
           designNotes: "Nur eine Browserfixture.",
         },
       }));
-      snapshot.setProject = {
+      return {
         project: {
           schemaVersion: 1,
           id: "gallery-ui",
@@ -1351,7 +1390,7 @@ test(
         },
         status: "paused",
         reason: null,
-        runId: snapshot.run.id,
+        runId: f.snapshot().run!.id,
         action: "work",
         artifacts: [
           ...revisions,
@@ -1371,13 +1410,63 @@ test(
         counts: { slots: appendNext ? 6 : 5, cards: 5, open: 0 },
         issues: [],
       };
+    }
+    await f.page.route("**/api/state", async (route) => {
+      const response = await route.fetch();
+      const snapshot = await response.json();
+      snapshot.setProject = galleryProject();
+      snapshot.basicDesignCards = [
+        "awaiting_approval",
+        "design_queued",
+        "producing",
+        "implemented",
+      ].map((status, index) => ({
+        setId: "gallery-ui",
+        setTitle: "Kartenübersicht",
+        targetId: `basic-fixture-${index}`,
+        target: {
+          id: `basic-fixture-${index}`,
+          title: `Arbeitsidee ${index}`,
+          side: "corp",
+          cardType: "operation",
+          seed: "Fixture",
+          sourceHash: null,
+        },
+        orderIds: [],
+        currentOrderId: "fixture-without-order",
+        status,
+        current: null,
+        history: [],
+        approval:
+          index >= 2
+            ? {
+                versionHash: hash(`basic-${index}`),
+                orderId: "fixture-without-order",
+                approvedAt: "2026-12-03T12:00:00Z",
+              }
+            : null,
+        elaboration: null,
+      }));
       await route.fulfill({ response, json: snapshot });
     });
     await f.page.setViewportSize({ width: 1280, height: 900 });
     await f.page.goto(f.url + "/#cards");
-    await f.page
-      .getByRole("button", { name: "5/5 übernommen", exact: true })
-      .click();
+    const stages = f.page.locator(".card-workflow-stage");
+    await expect(stages.locator("h3")).toHaveText([
+      "Im Kartenpool",
+      "Entwürfe",
+      "In Umsetzung",
+    ]);
+    await expect(stages.locator(".card-workflow-number")).toHaveText([
+      "5",
+      "2",
+      "1",
+    ]);
+    await expect(
+      f.page.getByText(
+        /importierte Vorentwürfe|vorgeschlagene Karten|übernommen/,
+      ),
+    ).toHaveCount(0);
     const tiles = f.page.locator(".card-tile");
     await expect(tiles).toHaveCount(5);
     await expect(
@@ -1388,16 +1477,19 @@ test(
     ).toBeVisible();
     await expect(f.page.locator("#card-set")).toHaveCount(0);
     await expect(tiles.locator(".card-id")).toHaveText([
-      "mw-c32",
-      "mw-c33",
-      "mw-c34",
-      "mw-r33",
-      "mw-r34",
+      "MW-C32",
+      "MW-C33",
+      "MW-C89",
+      "MW-R33",
+      "MW-R34",
     ]);
     await expect(tiles.nth(1).locator(".card-id")).toHaveAttribute(
       "title",
       `Interne Studio-ID: ${ids[1]}`,
     );
+    await expect(
+      tiles.nth(1).getByText("Studioentwurf abweichend", { exact: true }),
+    ).toBeVisible();
     for (const width of [1280, 390]) {
       await f.page.setViewportSize({ width, height: 900 });
       const geometry = await tiles.evaluateAll((nodes) =>
@@ -1429,19 +1521,53 @@ test(
         assert.equal(head.height, 68);
         assert.equal(head.sideVisible, true);
       }
+      assert.equal(
+        await f.page.evaluate(
+          "document.documentElement.scrollWidth <= window.innerWidth",
+        ),
+        true,
+      );
     }
+    await f.page.locator("#card-side").selectOption("runner");
+    await expect(tiles).toHaveCount(2);
+    await f.page.locator("#card-side").selectOption("all");
+    await f.page.locator("#card-type").selectOption("agenda");
+    await expect(tiles).toHaveCount(1);
+    await f.page.locator("#card-type").selectOption("all");
+    await f.page.locator("#card-search").fill("mw-r34");
+    await expect(tiles.locator("h3")).toHaveText(["Neue Runnerkarte"]);
+    await f.page.locator("#card-search").fill("");
     await tiles.nth(1).click();
     const dialog = f.page.getByRole("dialog");
-    await expect(dialog.getByText("mw-c33", { exact: true })).toBeVisible();
+    await expect(dialog.getByText("MW-C33", { exact: true })).toBeVisible();
     await expect(dialog.getByText(ids[1]!, { exact: true })).toBeVisible();
     await dialog
       .getByRole("button", { name: "Schließen", exact: true })
       .click();
     appendNext = true;
     await f.page.reload();
+    await expect(tiles).toHaveCount(5);
+    await expect(stages.locator(".card-workflow-number")).toHaveText([
+      "5",
+      "2",
+      "1",
+    ]);
     await f.page
-      .getByRole("button", { name: "5/6 übernommen", exact: true })
+      .getByRole("button", { name: "Entwürfe ansehen", exact: true })
       .click();
+    await expect(f.page).toHaveURL(f.url + "/#design");
+    await expect(
+      f.page.locator("#main > .stack > .section-heading"),
+    ).toContainText("Grunddesign");
+    await f.page.goto(f.url + "/#cards");
+    await f.page
+      .getByRole("button", { name: "Umsetzung ansehen", exact: true })
+      .click();
+    await expect(f.page).toHaveURL(f.url + "/#production");
+    await expect(
+      f.page.locator("#main > .stack > .section-heading"),
+    ).toContainText("Umsetzung");
+    await f.page.goto(f.url + "/#setline");
     await expect(tiles.locator(".card-id")).toHaveText([
       "mw-c32",
       "mw-c33",
@@ -1450,6 +1576,174 @@ test(
       "mw-r34",
       "mw-c36",
     ]);
+    implementationFailure = true;
+    await f.page.goto(f.url + "/#cards");
+    await f.page.reload();
+    await expect(stages.locator(".card-workflow-number")).toHaveText([
+      "Nicht verfügbar",
+      "2",
+      "1",
+    ]);
+    await expect(
+      f.page.getByText("Kartenquelle der Testfixture fehlt.", { exact: true }),
+    ).toBeVisible();
+    await expect(tiles).toHaveCount(0);
+    implementationFailure = false;
+    brokenBinding = true;
+    await f.page.reload();
+    await expect(f.page.getByText(/Die Kartenpoolzuordnung zu/)).toBeVisible();
+    await expect(tiles).toHaveCount(0);
+    assert.deepEqual(f.pageErrors, []);
+  },
+);
+
+test(
+  "Firefox zeigt frühere und neue Sets im Kartenpool und öffnet jede Karte mit ihrem eigenen Setgerüst",
+  { timeout: 45000 },
+  async (t) => {
+    const f = await fixture(t);
+    const project = (
+      id: string,
+      title: string,
+      slotId: string,
+      cardTitle: string,
+    ) => {
+      const slot = {
+        id: slotId,
+        side: "runner",
+        cardType: "resource",
+        state: "active",
+        rarity: "common",
+        function: "Isolierte Setordnungs-Fixture",
+        complexityTarget: "simple",
+        deckIdeas: [],
+      };
+      const revision = {
+        id: `${id}-revision`,
+        artifactId: `card:${slotId}`,
+        hash: hash(slotId),
+        author: {
+          roleId: "coordinator",
+          taskId: "fixture-only",
+          sessionId: "fixture",
+          inputHash: hash("input"),
+        },
+        content: {
+          kind: "card",
+          slotId,
+          side: "runner",
+          cardType: "resource",
+          designNotes: "Keine echte Kartenproduktion.",
+          characteristics: {
+            installCost: null,
+            rezCost: null,
+            playCost: null,
+            trashCost: null,
+            memoryCost: null,
+            advancementRequirement: null,
+            agendaPoints: null,
+            strength: null,
+            subtypes: [],
+            unique: false,
+          },
+          texts: {
+            de: {
+              title: cardTitle,
+              subtitle: null,
+              rulesText: "Isolierter Testtext.",
+            },
+            en: {
+              title: cardTitle,
+              subtitle: null,
+              rulesText: "Isolated fixture text.",
+            },
+          },
+        },
+      };
+      return {
+        project: { id, title: { de: title, en: title } },
+        artifacts: [
+          revision,
+          {
+            id: `${id}-skeleton`,
+            artifactId: "set-skeleton",
+            content: { kind: "set_skeleton", slots: [slot] },
+          },
+        ] as const,
+      };
+    };
+    const old = project(
+      "old-set",
+      "Abgeschlossenes Set",
+      "old-r01",
+      "Alte Karte",
+    );
+    const next = project("new-set", "Neues Set", "new-r01", "Neue Karte");
+    await f.page.route("**/api/state", async (route) => {
+      const response = await route.fetch();
+      const snapshot = await response.json();
+      snapshot.setProject = {
+        ...next,
+        status: "paused",
+        reason: null,
+        runId: snapshot.run.id,
+        counts: { slots: 1, cards: 1, open: 0 },
+        issues: [],
+      };
+      await route.fulfill({ response, json: snapshot });
+    });
+    await f.page.route("**/api/card-implementations", (route) =>
+      route.fulfill({
+        json: {
+          schemaVersion: "netgrid.set-design-normal-implementations.v2",
+          sets: [next, old],
+          records: [old, next].map((set, index) => {
+            const card = set.artifacts[0]!;
+            return {
+              cardId: card.artifactId,
+              artifactRevisionId: card.id,
+              artifactHash: card.hash,
+              cardDefinitionId: 900 + index,
+              setId: index ? "after-hours" : "maintenance-window",
+              printingId: `multi-set-printing-${index}`,
+              collectorNumber: index ? "N-22" : "A-77",
+              specPath: `packages/cards/src/specs/fixture-${index}.card-spec.ts`,
+              specSHA256: hash(`spec-${index}`),
+              matchesPrintedDraft: true,
+              matchesStudioReference: true,
+            };
+          }),
+        },
+      }),
+    );
+    await f.page.goto(f.url + "/#cards");
+    const tiles = f.page.locator(".card-tile");
+    await expect(tiles).toHaveCount(2);
+    await expect(f.page.locator(".card-pool-set")).toHaveCount(2);
+    await expect(
+      f.page.getByRole("heading", { name: "Abgeschlossenes Set", exact: true }),
+    ).toBeVisible();
+    await f.page.locator("#card-set").selectOption("old-set");
+    await expect(tiles).toHaveCount(1);
+    await expect(tiles.locator(".card-id")).toHaveText("A-77");
+    await tiles.click();
+    const dialog = f.page.getByRole("dialog");
+    await expect(
+      dialog.getByRole("heading", {
+        name: "Alte Karte",
+        exact: true,
+        level: 2,
+      }),
+    ).toBeVisible();
+    await expect(dialog.getByText("old-r01", { exact: true })).toBeVisible();
+    await expect(dialog.getByText("A-77", { exact: true })).toBeVisible();
+    await dialog
+      .getByRole("button", { name: "Schließen", exact: true })
+      .click();
+    await f.page.locator("#card-set").selectOption("new-set");
+    await expect(tiles.locator(".card-id")).toHaveText("N-22");
+    await f.page.reload();
+    await expect(tiles).toHaveCount(2);
     assert.deepEqual(f.pageErrors, []);
   },
 );

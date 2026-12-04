@@ -18,7 +18,9 @@ export type NormalCardImplementation = {
   artifactRevisionId: string;
   artifactHash: string;
   cardDefinitionId: number;
-  setId: typeof setId;
+  setId: string;
+  printingId: string;
+  collectorNumber: string;
   specPath: string;
   specSHA256: string;
   matchesPrintedDraft: boolean;
@@ -139,34 +141,83 @@ export function registeredMaintenanceWindowPrintings(repository: string) {
 export function normalCardImplementations(
   repository: string,
   revisions: readonly CurrentRevision[],
+  scope: { kind: "set"; setId: string } | { kind: "all_studio_sets" } = {
+    kind: "set",
+    setId,
+  },
 ) {
   const records: NormalCardImplementation[] = [];
   const slots = new Set<string>();
   for (const ref of registeredSources(repository)) {
-    if (
-      !ref.sourcePath.startsWith("packages/cards/src/specs/maintenance-window/")
-    )
-      continue;
-    valid(
-      /^packages\/cards\/src\/specs\/maintenance-window\/[a-z0-9_-]+\.card-spec\.ts$/.test(
+    const sourceSet =
+      /^packages\/cards\/src\/specs\/([a-z0-9][a-z0-9-]*)\//.exec(
         ref.sourcePath,
-      ),
+      )?.[1];
+    if (scope.kind === "set" && sourceSet !== scope.setId) continue;
+    valid(
+      sourceSet &&
+        /^packages\/cards\/src\/specs\/[a-z0-9][a-z0-9-]*\/[a-z0-9_-]+\.card-spec\.ts$/.test(
+          ref.sourcePath,
+        ),
       "Ungültiger normaler CardSpec-Quellpfad.",
     );
     const bytes = readFileSync(path.join(repository, ref.sourcePath));
-    const printed = readPrintedCardSpecBinding(
-      new TextDecoder("utf-8", { fatal: true }).decode(bytes),
-      ref.sourcePath,
-      setId,
-    );
+    const body = new TextDecoder("utf-8", { fatal: true }).decode(bytes);
+    if (scope.kind === "all_studio_sets") {
+      const syntax = ts.createSourceFile(
+        ref.sourcePath,
+        body,
+        ts.ScriptTarget.Latest,
+        true,
+      );
+      let studio = false;
+      const visit = (node: ts.Node) => {
+        if (ts.isObjectLiteralExpression(node)) {
+          const fields = new Map(
+            node.properties.flatMap((member) =>
+              ts.isPropertyAssignment(member) &&
+              (ts.isIdentifier(member.name) || ts.isStringLiteral(member.name))
+                ? [[member.name.text, expression(member.initializer)] as const]
+                : [],
+            ),
+          );
+          const source = fields.get("source"),
+            reference = fields.get("reference");
+          if (
+            source &&
+            ts.isStringLiteralLike(source) &&
+            source.text === "project_ruling"
+          ) {
+            valid(
+              reference && ts.isStringLiteralLike(reference),
+              `${ref.sourcePath}: Projektquellenreferenz ist kein Literal.`,
+            );
+            if (reference.text.startsWith("studio:")) studio = true;
+          }
+        }
+        ts.forEachChild(node, visit);
+      };
+      visit(syntax);
+      if (!studio) continue;
+    }
+    const printed = readPrintedCardSpecBinding(body, ref.sourcePath, sourceSet);
     valid(
       printed.cardDefinitionId === ref.cardDefinitionId,
       "CardSpec und generierte Definition-ID stimmen nicht überein.",
     );
+    const printings = printed.printings.filter(
+      (printing) => printing.setId === sourceSet,
+    );
+    valid(
+      printings.length === 1 && printings[0]!.collectorNumber !== null,
+      `${ref.sourcePath}: eindeutige Sammlernummer und Printing-ID im registrierten Set fehlen.`,
+    );
     const studioBindings = printed.studioReferences
       .filter((reference) => reference.startsWith("studio:"))
       .map((reference) =>
-        /^studio:(card:[a-z0-9][a-z0-9-]{0,154}):[0-9a-f]{64}$/.exec(reference),
+        /^studio:(card:[a-z0-9][a-z0-9-]{0,154}):([0-9a-f]{64})$/.exec(
+          reference,
+        ),
       );
     valid(
       studioBindings.length === 1 && studioBindings[0],
@@ -178,17 +229,27 @@ export function normalCardImplementations(
       `Mehrere normale Implementierungen für ${cardId}.`,
     );
     slots.add(cardId);
-    const revision = revisions.find(
+    const candidates = revisions.filter(
       (revision) =>
         revision.artifactId === cardId && revision.content.kind === "card",
     );
+    const exact = candidates.filter(
+      (revision) => revision.hash === studioBindings[0]![2],
+    );
+    valid(
+      candidates.length <= 1 || exact.length === 1,
+      `${ref.sourcePath}: Mehrere Sets beanspruchen ${cardId}; die registrierte Studioquellenbindung löst die Zuordnung nicht eindeutig auf.`,
+    );
+    const revision = candidates.length > 1 ? exact[0] : candidates[0];
     if (!revision || revision.content.kind !== "card") continue;
     records.push({
       cardId,
       artifactRevisionId: revision.id,
       artifactHash: revision.hash,
       cardDefinitionId: printed.cardDefinitionId,
-      setId,
+      setId: sourceSet,
+      printingId: printings[0]!.printingId,
+      collectorNumber: printings[0]!.collectorNumber!,
       specPath: ref.sourcePath,
       specSHA256: createHash("sha256").update(bytes).digest("hex"),
       matchesPrintedDraft:
