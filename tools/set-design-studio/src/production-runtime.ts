@@ -386,7 +386,10 @@ export async function publishProductionLayout(
     .filter(Boolean);
   const catalog = readAuthoringCatalog(production.sourceRepository);
   const layoutSources = new Set([
-    ...renderingSourcePaths(catalog),
+    ...renderingSourcePaths(catalog).flatMap((file) => [
+      file,
+      file.replace(/\.mjs$/, ".test.mjs"),
+    ]),
     ...catalog.documents
       .filter((entry) => entry.group === "layout")
       .map((entry) => entry.path),
