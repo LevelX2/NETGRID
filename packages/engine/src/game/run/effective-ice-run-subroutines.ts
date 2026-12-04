@@ -80,6 +80,12 @@ export function effectiveIceRunSubroutines(
         : [subroutine],
     ),
     ...runDurationAdditionalSubroutinesForIce(state, iceId),
+    // External scored sources are sampled at entry, and are not ICE-owned copies.
+    ...currentEncounterAdditionalSubroutinesForIce(
+      state,
+      iceId,
+      "after_all_other",
+    ),
   ];
   return orderedBaseSubroutines
     .flatMap((subroutine) =>

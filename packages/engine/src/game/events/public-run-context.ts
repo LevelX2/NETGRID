@@ -193,6 +193,22 @@ export function applyPublicRunContinuationContext(
     ])
       if (payload[key] !== undefined) context[key] = payload[key];
   }
+  if (payload?.encounterAgendaSubroutineCount !== undefined) {
+    const ids = String(payload.encounterAgendaSourceDefinitionIds)
+      .split(",")
+      .map(Number);
+    if (
+      !isCardDefinitionId(payload.encounterAgendaTargetDefinitionId) ||
+      ids.length !== payload.encounterAgendaSubroutineCount ||
+      !ids.length ||
+      ids.some((id) => !isCardDefinitionId(id))
+    )
+      throw Error("public_scored_encounter_subroutine_binding_invalid");
+    context.encounterAgendaSourceDefinitionIds = ids.join(",");
+    context.encounterAgendaTargetDefinitionId =
+      payload.encounterAgendaTargetDefinitionId;
+    context.encounterAgendaSubroutineCount = ids.length;
+  }
   if (
     payload?.encounterAugmentationOpened === true ||
     typeof payload?.encounterAugmentationAccepted === "boolean"

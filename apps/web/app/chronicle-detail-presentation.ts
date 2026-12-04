@@ -432,6 +432,27 @@ export function chronicleEventDetail(
       chips: [name(cardDefinitionId)!],
     };
   }
+  const encounterAgendaCount = n("encounterAgendaSubroutineCount");
+  const encounterAgendaDetail = () => {
+    const sources = titles("encounterAgendaSourceDefinitionIds");
+    const target = name(d("encounterAgendaTargetDefinitionId"));
+    if (!target || sources.length !== encounterAgendaCount || !sources.length)
+      throw Error("chronicle_scored_encounter_subroutine_binding_missing");
+    return t("details.encounterAgendaSubroutines", {
+      source: sources.join(", "),
+      target,
+      amount: sources.length,
+    });
+  };
+  if (
+    encounterAgendaCount !== undefined &&
+    b("encounterAugmentationAccepted") === undefined
+  )
+    return {
+      title: encounterAgendaDetail(),
+      category: "run",
+      visibility: "public",
+    };
   if (
     b("encounterAugmentationOpened") === true ||
     b("encounterAugmentationAccepted") !== undefined
@@ -457,7 +478,7 @@ export function chronicleEventDetail(
       n("encounterAugmentationCounterTotal") === undefined
     )
       throw Error("chronicle_encounter_augmentation_result_missing");
-    return say(
+    const result = say(
       b("encounterAugmentationAccepted") === true
         ? "encounterAugmentationAccepted"
         : "encounterAugmentationDeclined",
@@ -468,6 +489,9 @@ export function chronicleEventDetail(
       undefined,
       "run",
     );
+    if (encounterAgendaCount !== undefined)
+      result.title += " " + encounterAgendaDetail();
+    return result;
   }
   if (b("subroutineModeChoiceOpened") === true) {
     if (!sourceId || n("subroutineIndex") === undefined)

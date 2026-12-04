@@ -1,5 +1,6 @@
 import type { VisibleCorpIceCounterRepairQuote } from "@netgrid/shared";
 import { validateEncounterStrengthProjection } from "./current-encounter-strength-quote";
+import type { VisibleEffectiveIceRunQuote } from "@netgrid/shared";
 
 const record = (v: unknown): v is Record<string, unknown> =>
   typeof v === "object" && v !== null && !Array.isArray(v);
@@ -77,7 +78,16 @@ export function validateIceCounterRepairQuote(
       !integer(value.remainingEndTheRunCount)
     )
       return invalid();
-    validateEncounterStrengthProjection(value, invalid);
+    // Repair can remove a conditional subroutine as well as restore strength.
+    const count = (quote: unknown): number => {
+      if (!record(quote) || !Array.isArray(quote.subroutines)) return invalid();
+      return (quote as VisibleEffectiveIceRunQuote).subroutines.filter(
+        (s) => s.type === "end_the_run",
+      ).length;
+    };
+    const counts = [count(value.before), count(value.after)] as const;
+    if (counts[1] !== value.remainingEndTheRunCount) return invalid();
+    validateEncounterStrengthProjection(value, invalid, counts);
   } else if (!text(value.reason)) return invalid();
   return structuredClone(value) as VisibleCorpIceCounterRepairQuote;
 }

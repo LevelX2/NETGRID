@@ -4900,8 +4900,14 @@ Die optionale eigene Begegnungsstärke mit verzögerter Belastung verwendet
 denselben Vergleich in `assessEncounterStrengthExchange`.
 `encounter-augmentation.ts` bindet die öffentliche Entscheidung an
 `resolve_encounter_augmentation` des bestehenden Defense-Plans. Die Engine
-projiziert die echte Choice im privaten Zustandsklon; Quelle, Capability,
-Fort, ICE, Run, StateVersion und Belastungsfolge bleiben gebunden.
+projiziert beide echten Choice-Optionen in privaten Zustandsklonen; Quelle,
+Capability, Fort, ICE, Run, StateVersion und Belastungsfolge bleiben gebunden.
+`beforeChoice` bindet das aktuelle Board. `before` und `after` vergleichen
+Ablehnung und Annahme nach den jeweiligen Pflichtfolgen: bedingte letzte
+Agenda-Subroutinen zählen in beiden Optionen, nicht nur nach Annahme. Der
+Defense-Owner verwendet diese Engine-Zahlungsfakten ohne eigene Regelrechnung.
+Die native Annahme beziehungsweise Ablehnung mit gewerteten Agenden ist in
+`tests/maintenance-window/running-on-borrowed-time/ai.native.test.ts` belegt.
 Die Zahlungsfakten für Dr. Dreffs temporäres ICE tragen ausdrücklich
 `temporary_encounter` und den Run statt einer fingierten Installation.
 Der Resolver überträgt ausschließlich die bereits ausgewählte Option.
@@ -4910,7 +4916,8 @@ bezahlbarem Break, temporäre Begegnung, Ownership und Replay stehen in
 `tests/maintenance-window/sheet-pile/ai.native.test.ts`.
 
 `ice-counter-repair.ts` bewertet innerhalb desselben Owners die tatsächliche
-lokale Markerentfernung. `visible-ice-counter-repair-quote.ts` projiziert sie
+Markerentfernung: örtlich durch ein gerezztes Upgrade oder fortübergreifend
+durch eine Agenda im eigenen Punktebereich. `visible-ice-counter-repair-quote.ts` projiziert sie
 mit dem Engine-Effektresolver und bindet Quelle, Fähigkeit, Fort, Ziel,
 Markerzahl, Kosten und StateVersion. Der Step `repair_ice_counters`
 revalidiert diese Fakten und die aktuellen Score-/Zentralreserven vor der
@@ -4920,7 +4927,13 @@ bereits verweigerte Breaks, fehlende ETRs, leere Remotes und unbewertbare
 inaktive Ziele werden ausdrücklich aufgeschoben. Diese Entscheidung
 behauptet keinen Wert null für spätere Runs. Native Nachweise stehen in
 `current-encounter-strength.native.test.ts` und
-`encounter-strength-preparation.native.test.ts`.
+`encounter-strength-preparation.native.test.ts`. Die Vorher-/Nachhervergleiche
+verwenden jeweils ihre eigene tatsächliche ETR-Anzahl: Entfernte Belastung
+kann zugleich Stärke zurückgeben und den nächsten bedingten Agenda-Beitrag
+entfernen. Die Quote darf diesen Verlust nicht als zusätzlichen Schutz zählen.
+`tests/maintenance-window/running-on-borrowed-time/ai.native.test.ts` belegt
+die native Reparaturroute und die unveränderte Maultier-Choice mit anschließendem
+Agenda-Beitrag, jeweils mit Plan-, Step-, StateVersion- und Replay-Bindung.
 
 Der normale Defense-Encounter-Owner konsumiert auch
 `ice_strength_protection` im vorhandenen vollständigen Vorher-/Nachherreceipt.

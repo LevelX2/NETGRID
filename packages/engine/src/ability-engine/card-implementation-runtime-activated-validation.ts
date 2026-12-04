@@ -36,8 +36,8 @@ import {
 } from "./card-capability-binding";
 import { validateEncounterIceStrengthAction } from "./encounter-ice-strength";
 import {
-  sameFortIceCounterRemovalEffect,
-  validateSameFortIceCounterRemoval,
+  iceCounterRemovalEffect,
+  validateIceCounterRemoval,
 } from "./installed-ice-counters";
 import {
   bindPrepaidRunQuote,
@@ -128,14 +128,9 @@ export function validateActivatedCardImplementationAbility(
       "Diese aktivierte Kartenfaehigkeit gehoert der anderen Seite.",
     );
   validateActivatedAbilityCosts(ability, legalAction);
-  const counterRemoval = sameFortIceCounterRemovalEffect(ability);
+  const counterRemoval = iceCounterRemovalEffect(ability);
   if (counterRemoval)
-    validateSameFortIceCounterRemoval(
-      state,
-      cardId,
-      legalAction,
-      counterRemoval.counterType,
-    );
+    validateIceCounterRemoval(state, cardId, legalAction, counterRemoval);
   if (
     ability.effects.some(
       (effect) => effect.kind === "install_corp_root_from_faceup_archives",

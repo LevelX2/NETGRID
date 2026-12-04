@@ -51,7 +51,8 @@ export function assessEncounterAugmentationStrength(
   if (
     q.corpCreditsAfter !== input.playerView.own.credits ||
     !sameStructure(q.encounterEndCounter, effect.effect.encounterEndCounter) ||
-    !sameStructure(q.before, ice.effectiveRunQuote)
+    !q.beforeChoice ||
+    !sameStructure(q.beforeChoice, ice.effectiveRunQuote)
   )
     throw Error("corp_encounter_augmentation_strength_projection_invalid");
   return assessEncounterStrengthExchange(q);

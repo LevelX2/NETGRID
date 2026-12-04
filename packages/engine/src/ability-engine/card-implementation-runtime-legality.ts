@@ -22,7 +22,7 @@ import type {
   OnPlayCardAbilityImplementation,
 } from "./definition-types";
 import { currentEncounterIceStrengthTarget } from "./encounter-ice-strength";
-import { sameFortIceCounterTargets } from "./installed-ice-counters";
+import { iceCounterTargets } from "./installed-ice-counters";
 
 export function canResolveOnPlayCardImplementationAbility(
   deps: CardImplementationRuntimeDependencies,
@@ -202,14 +202,16 @@ export function canResolveActivatedCardImplementationAbility(
       return sameFortSubroutineTargets(deps, state, sourceCardId).length > 0;
     if (effect.kind === "double_chosen_ice_strength_until_end_of_turn")
       return ownRezzedIceTargetIds(state).length > 0;
-    if (effect.kind === "remove_all_counters_from_own_same_fort_ice")
+    if (
+      effect.kind === "remove_all_counters_from_own_same_fort_ice" ||
+      effect.kind === "remove_all_counters_from_own_ice"
+    )
       return (
         !state.run &&
         state.activeSide === "corp" &&
         state.phase === "corp_action_phase" &&
         sourceCardId !== undefined &&
-        sameFortIceCounterTargets(state, sourceCardId, effect.counterType)
-          .length > 0
+        iceCounterTargets(state, sourceCardId, effect).length > 0
       );
     if (effect.kind === "add_current_encounter_ice_strength")
       return (

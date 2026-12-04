@@ -44,6 +44,14 @@ Hinterausgang / Back Exit 700 (MW-C40) ergänzt die örtliche Rücknahme einer
 eigenen Agenda oder Node nach Runerfolg und vor dem ersten Zugriff.
 Überlastung, Wartung, private Zielwahl, native Defense-KI, Replay und gerenderte
 DE-/EN-/FR-Chronik sind fokussiert geprüft. Illustration und Kartensatz folgen separat.
+Betrieb auf Verschleiß / Running on Borrowed Time 702 (MW-C41) ergänzt eine
+5/3-Agenda mit je gewerteter Kopie einer zusätzlichen letzten ETR-Subroutine
+für belastetes, gerezztes, aktives ICE. Die Prüfung folgt freiwilligen
+Begegnungsfähigkeiten. Ihre Reparatur entfernt fortübergreifend Belastung
+für eine Aktion und einen Credit; die Defense-KI berücksichtigt dabei auch
+wegfallende Subroutinen. Native Entscheidungen, Replay, Grenzen und gerenderte
+DE-/EN-/FR-Chronik samt Zielmenüs sind fokussiert geprüft. Illustration und
+vollständiger Kartensatz folgen separat.
 Atlas 699 (MW-C39) ergänzt die freiwillige Runbeginn-Überlastung für +3 Stärke
 an alle dann anderen ICE desselben Forts. Die bezahlten Zielbeiträge bleiben
 bis Runende unabhängig von der Quelle bestehen. Native Defense-Auswahl,

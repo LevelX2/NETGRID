@@ -833,4 +833,5 @@ export const CARD_CAPABILITY_IDS: readonly (readonly [number, string] | null)[] 
   [703, "subroutine_end_the_run"],
   [704, "printed_subroutines_end_the_run"],
   [704, "printed_subroutines_runner_lose_credits"],
+  [702, "repair_ice_strain"],
 ];
