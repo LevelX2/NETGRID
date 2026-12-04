@@ -244,8 +244,12 @@ export function pushActivatedCardImplementationActionsForTiming(
         const server = state.corp.servers.find(
           (s) => s.id === route.targetServerId,
         )!;
+        if (route.baseCreditGain === 0 && !ability.label)
+          throw Error("prepaid_run_action_label_missing");
         const action = createBoundAction(
-          `${definition.title}: ${route.creditedGain} Credits und Run auf ${server.label}`,
+          route.baseCreditGain > 0
+            ? `${definition.title}: ${route.creditedGain} Credits und Run auf ${server.label}`
+            : `${ability.label} (${server.label})`,
           {
             ...activatedAbilityPayload(sourceCardId, ability, binding, state),
             gainCreditsAmount: route.creditedGain,

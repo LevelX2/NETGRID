@@ -36,6 +36,25 @@ export function applyPublicRunStartAndAccessContext(
       }
     }
   }
+  const prepaid = legalAction.runnerPrepaidRunQuote;
+  if (prepaid) {
+    const serverLabel = publicServerLabel(state, prepaid.targetServerId);
+    if (
+      legalAction.type !== "activated_card_ability" ||
+      legalAction.side !== "runner" ||
+      legalAction.source !== prepaid.sourceCardInstanceId ||
+      !isCardDefinitionId(prepaid.sourceDefinitionId) ||
+      !serverLabel
+    )
+      throw Error("public_prepaid_run_binding_missing");
+    context.prepaidRunActivationPaid = prepaid.stage === "activation";
+    context.prepaidRunPaymentPending =
+      state.runnerCostPenaltySupportWindow?.prepaidRunContinuation
+        ?.sourceCardInstanceId === prepaid.sourceCardInstanceId;
+    context.sourceDefinitionId = prepaid.sourceDefinitionId;
+    context.serverId = prepaid.targetServerId;
+    context.serverLabel = serverLabel;
+  }
   if (legalAction.type === "start_run" && state.run) {
     context.serverId = state.run.attackedServerId;
     const runAccessCount = Math.max(1, Math.floor(state.run.accessCount ?? 1));

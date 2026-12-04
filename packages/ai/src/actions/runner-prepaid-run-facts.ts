@@ -82,7 +82,7 @@ export function validateRunnerPrepaidRunQuote(
     (q.stage === "activation"
       ? action.costs.filter(
           (c) => c.maintenanceSourceCardId === q.sourceCardInstanceId,
-        ).length !== 1 || q.baseCreditGain <= 0
+        ).length !== 1
       : action.costs.length !== 0 ||
         q.baseCreditGain !== 0 ||
         q.creditedGain !== 0 ||

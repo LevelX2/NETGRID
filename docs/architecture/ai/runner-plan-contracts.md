@@ -2803,6 +2803,15 @@ erneute Fähigkeiten werden dadurch nicht vorweggenommen. Normaler Bank-Support
 bleibt ein gebundenes Zahlungsfenster; seine Pflichtfortsetzung erhält weder
 einen zweiten Gewinn noch einen weiteren Run-Aktionspreis.
 
+Dieselbe Enginequote gilt für Abschaltungs-/Run-Verbünde ohne Einkommen:
+`baseCreditGain: 0` ist ein gültiger gebundener Preis-/Runpfad. Zusatzzugriffe
+eines erst zu beginnenden Runs gehören zum auslösenden Runowner;
+`future_run_effect` mit Ziel `make_run` begründet keine zusätzliche
+Zuständigkeit von `runner.run_window` vor einem aktiven Run.
+`all-at-once.native.test.ts` prüft den Zentralrun und die vollständige
+Bankzahlung mit echter `chooseAiAction`-Auswahl, unverändertem Root-/Executorplan,
+aktueller Engine-Anwendung und Replay.
+
 `maintenance-income-repair.ts` bindet Reparatur als gewöhnliche P5-Entwicklung
 einer bereits installierten Einkommensfunktion. Voraussetzung ist die aktuelle
 Enginequote `maintenanceIncomeRepairQuote`: tatsächlicher Reparaturpreis,
