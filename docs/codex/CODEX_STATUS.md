@@ -35,6 +35,11 @@ Das zusätzliche Set **Wartungsfenster / Maintenance Window** ist über die norm
 CardSpec-Discovery im Katalog, Deckbau und Spiel eingebunden. Den aktuellen
 implementierten Bestand führt der generierte
 [CardSpec-Importindex](../../packages/cards/src/generated/card-spec-import-index.ts).
+Rechenzeit zu vermieten / Cycles for Lease 706 (MW-C45) ergänzt örtlich
+bedingtes Zugbeginn-Einkommen nach dem letzten Runnerzug. Fortgeschichte,
+Auszahlungsgrenzen, native KI-Reihenfolge, Snapshot/Replay und gerenderte
+DE-/EN-/FR-Chronik sind fokussiert geprüft. Illustration und Kartensatz
+folgen separat; der Karten- und Zuglaufzeitvertrag führen die Mechanik.
 Mara Voss, Außendienst / Field Service 708 (MW-C47) ergänzt die wiederholbare
 fortübergreifende Reparatur von einem oder zwei belasteten ICE für insgesamt
 eine Aktion und zwei Credits. Einzel-/Doppelziel, ungerezzte und überlastete
@@ -718,6 +723,15 @@ Je nach Änderungsscope sind insbesondere relevant:
 - `git diff --check` vor Abschluss eines Änderungsschnitts.
 
 Vollständige Testshards werden nach Wirkung und vereinbartem Integrationscheckpoint eingesetzt; kleine Diagnosefixes beginnen mit dem engsten reproduzierenden Test.
+
+Die zusätzlichen Snapshot-Regressionen
+`packages/engine/src/game/run/trace-run-end-action.native.test.ts` (3/4 rot)
+und `packages/engine/src/game/access/bizarre-rez-regression.test.ts` (2/2 rot)
+verwenden bereits ungültige Fixtures: `corpTurnFlags.installedIceThisTurn`
+und `installedIceLastTurn` fehlen. Der Vergleich mit dem unveränderten
+bisherigen Turnvalidator reproduziert dieselben fünf Fehler. Eine spätere
+Erneuerung dieser Fixtures muss auch die nun erforderliche Runnerzug-Historie
+führen; die fokussierten Prüfungen für Cycles for Lease bestehen.
 
 ## Dokumentationsregel
 

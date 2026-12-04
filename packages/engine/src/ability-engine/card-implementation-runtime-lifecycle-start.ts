@@ -202,6 +202,19 @@ export function executeCardImplementationStartOfCorpTurnEffects(
         !cardImplementationConditionMet(deps, state, ability.condition, cardId)
       )
         continue;
+      const sourceZone = instance.zone;
+      const localIncome =
+        ability.condition?.kind ===
+        "source_fort_no_successful_run_last_runner_turn";
+      const localFort =
+        localIncome && sourceZone.zone === "serverRoot"
+          ? state.corp.servers.find((server) => server.id === sourceZone.serverId)
+          : undefined;
+      if (localIncome && !localFort)
+        throw Object.assign(new Error("Missing fort for start-of-turn income"), {
+          code: "start_of_turn_income_fort_missing",
+          sourceCardInstanceId: cardId,
+        });
       const result = executeCardImplementationEffects(
         state,
         {
@@ -245,7 +258,14 @@ export function executeCardImplementationStartOfCorpTurnEffects(
         },
         ability.effects,
       );
-      effects?.push(...result.resolvedEffects);
+      effects?.push(
+        ...result.resolvedEffects.map((effect) => localFort ? {
+          ...effect,
+          sourceCardInstanceId: cardId,
+          serverId: localFort.id,
+          serverLabel: localFort.label,
+        } : effect),
+      );
       if (
         !isActiveCardImplementationStartOfCorpTurnSource(
           state,

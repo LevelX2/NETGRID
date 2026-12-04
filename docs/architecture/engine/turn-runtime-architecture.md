@@ -79,6 +79,25 @@ Legalität, Karten oder Zufallszähler und erscheint nur in eigenen Corp-Actions
 - Die Teilmodule enthalten keine neue Kartenregel; sie verdrahten nur die
   bereits vorhandenen Turn-Verträge.
 
+## Örtliche Runerfolge des letzten Runnerzugs
+
+`mechanics/runner-turn-run-history.ts` führt erfolgreiche Fort-IDs in
+`GameState.runnerTurnRunHistory.current` und `.previous`. `null` bedeutet
+keinen laufenden beziehungsweise noch keinen abgeschlossenen Runnerzug;
+ein leeres Array bedeutet einen tatsächlichen Zug ohne Runerfolge. Der
+Runner-Zugbeginn eröffnet `current`, der vollständige Zugabschluss nach
+Discard überträgt ihn vor dem Korp-Zugbeginn nach `previous`.
+
+Die Erfolgstransition erfasst das regelgültige Erfolgsfort vor Zugriffen und
+Erfolgsauswahlen, einschließlich Zugriffersatz und Umleitung. Run-Ende
+vervollständigt Sonderpfade idempotent. Nur Runs innerhalb des Runnerzugs
+zählen. `cleanupEmptyRemotes` entfernt die Historie kollabierter Forts,
+bevor ihre IDs erneut vergeben werden können. Rez und Derez löschen sie
+nicht; die örtliche CardSpec-Bedingung prüft die aktuelle Quellenposition.
+Die Historie wird mit dem Zustand gespeichert und gehasht, aber nicht in
+PlayerViews projiziert. Fehlende Historie oder Quellenbindung scheitert
+mit strukturierter Diagnose, ohne eine einkommensberechtigende Annahme.
+
 ## Zusätzliche Aktionen und Zugbeginn
 
 Project Venice speichert seinen Overadvance-Wert beim Scoren und gewährt

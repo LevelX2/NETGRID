@@ -1,5 +1,6 @@
 import type { RandomPurpose } from "@netgrid/shared";
 import { CARD_DEFINITIONS_BY_ID } from "../../card-definitions";
+import { requireRunnerTurnRunHistory } from "../../mechanics/runner-turn-run-history";
 import {
   type CardDefinitionId,
   type CardInstanceId,
@@ -96,6 +97,7 @@ export function createTurnRunnerStartRuntimeResolvers(
     legalAction?: LegalAction,
   ): void {
     expireTurnBoundExtraActionGrants(state);
+    requireRunnerTurnRunHistory(state).current = [];
     state.turnSerial = currentTurnSerial(state) + 1;
     returnCorpTemporaryInstallRezCredits(state, effects);
     const corpFlags = state.corpTurnFlags;

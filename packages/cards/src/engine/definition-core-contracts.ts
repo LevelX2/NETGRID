@@ -22,6 +22,7 @@ export type OnPlayCardAbilityCostImplementation =
     };
 
 export type CardConditionImplementation =
+  | { kind: "source_fort_no_successful_run_last_runner_turn" }
   | { kind: "corp_installed_ice_last_turn" }
   | { kind: "all_of"; conditions: readonly CardConditionImplementation[] }
   | { kind: "credit_pool_at_least"; side: "corp" | "runner"; amount: number }

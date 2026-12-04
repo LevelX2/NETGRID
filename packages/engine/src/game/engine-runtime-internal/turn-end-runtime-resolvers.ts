@@ -23,6 +23,7 @@ import { maxHandSize } from "../../ability-engine/effective-values";
 import { resolveCardImplementationEndOfRunnerTurnAction } from "../../ability-engine/card-implementation-runtime";
 import type { AutomaticEffectCollector, RuntimeDeps } from "./runtime-shared";
 import { currentTurnSerial } from "./turn-action-economy-runtime";
+import { requireRunnerTurnRunHistory } from "../../mechanics/runner-turn-run-history";
 
 type TurnRuntimePort = import("./turn-runtime-port").TurnRuntimePort;
 type TurnEndRuntimeResolvers = Pick<
@@ -577,6 +578,14 @@ export function createTurnEndRuntimeResolvers(
   ): void {
     const effects: AutomaticEffectCollector = [];
     if (side === "runner") {
+      const history = requireRunnerTurnRunHistory(state);
+      if (history.current === null)
+        throw Object.assign(new Error("Der abzuschließende Runnerzug fehlt."), {
+          code: "runner_turn_run_history_current_missing",
+          owner: "completeDiscardPhase",
+        });
+      history.previous = history.current.slice();
+      history.current = null;
       links.startCorpTurn(state, effects, legalAction);
       links.appendResolvedEffectsToPayload(legalAction, effects);
       return;

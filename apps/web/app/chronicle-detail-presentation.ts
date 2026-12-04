@@ -2,7 +2,7 @@ import { cardDefinitionIdValue, cardDefinitionIdsFromCsv } from "./card-definiti
 import { createTranslator } from "use-intl/core";
 import deMessages from "../messages/de.json";
 import { chronicleServerLabel } from "./chronicle-public-location";
-import type { CardDefinitionId } from "@netgrid/shared";
+import { isRemoteServerId, type CardDefinitionId } from "@netgrid/shared";
 import type {
   PublicGameEvent,
   PublicResolvedGameEffect,
@@ -97,6 +97,24 @@ export function chronicleEventDetail(
   });
   const detail = (key: string, values: Record<string, string | number> = {}) =>
     t(`details.${key}`, values);
+  if (s("corpStartOrderSourceDefinitionIds")) {
+    const ids = cardDefinitionIdsFromCsv(p.corpStartOrderSourceDefinitionIds);
+    const locations = s("corpStartOrderSourceLocations")?.split(",");
+    if (!locations || ids.length < 2 || locations.length !== ids.length)
+      throw Error("chronicle_corp_start_order_binding_missing");
+    const sources = ids.map((id, index) => {
+      const title = name(id);
+      const location = locations[index]!;
+      if (!title || !(isRemoteServerId(location) ||
+          ["hq", "rd", "archives", "scoreArea"].includes(location)))
+        throw Error("chronicle_corp_start_order_source_missing");
+      return location === "scoreArea" ? title : `${title} (${chronicleServerLabel(location, t)})`;
+    });
+    return say("corpStartOrderOpened", {
+      subject: t(side === "corp" ? "actor.you" : "actor.corp"),
+      sources: sources.join(", "),
+    }, undefined, "turn");
+  }
   if (
     d("corpRootToHqOpenedDefinitionId") ||
     b("corpRootToHqReturned") !== undefined
@@ -2411,6 +2429,11 @@ export function chronicleEffectDetail(
       },
       "run",
     );
+  if (effect.kind === "gain_credits" && effect.reason === "start_of_turn" && effect.serverId) {
+    if (!sourceId || !s("serverLabel") || n("amount") === undefined)
+      throw Error("chronicle_fort_turn_income_binding_missing");
+    return say("fortTurnIncome", { server: s("serverLabel")! }, "economy");
+  }
   const outcome = s("randomEffectOutcome");
   if (effect.reason === "start_of_turn" && outcome) {
     const damageType = outcome.endsWith("_damage")

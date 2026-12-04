@@ -1,3 +1,4 @@
+import { recordSuccessfulRunnerTurnRun } from "../../mechanics/runner-turn-run-history";
 import { creditGainPublicPayload } from "../economy/credit-gain";
 import type { RandomPurpose } from "@netgrid/shared";
 import { parseRunIdToken, type RunId } from "@netgrid/shared";
@@ -194,6 +195,7 @@ export function enterAccessFromSuccessfulRun(
   )
     run.runnerMaintenanceEntryAtSuccess =
       run.runnerMaintenanceEntryThisRun === true;
+  recordSuccessfulRunnerTurnRun(host.state, successfulRunServerId(run));
   if (
     startCorpShuffleRunnerGripAfterSuccessfulRunChoice(host, run, legalAction)
   )
