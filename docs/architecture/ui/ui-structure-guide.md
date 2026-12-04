@@ -79,9 +79,10 @@ verdeckte ICE-Namen bleiben auf die Korp-Ansicht begrenzt.
 Alle aktiven Zonen einschließlich HQ, Grip, Heap und Archives binden ihre
 Kartenmenüs über `useBoardCardActionLabel(view)` an `boardCardActionLabel`.
 `runAwareActionButtonLabel` verwendet für die Aktionsliste denselben
-ICE-Zielformatter. Er löst `payload.targetCardId` ausschließlich in den
-`view.servers[].ice` der aktuellen Spieleransicht auf und ergänzt Fort,
-1-basierte ICE-Position und den bekannten Zielnamen in der Oberflächensprache.
+ICE-Zielformatter. Er löst `payload.targetCardId` beziehungsweise beim
+Subroutinenbruch `payload.iceId` ausschließlich in den `view.servers[].ice`
+der aktuellen Spieleransicht auf und ergänzt Fort, 1-basierte ICE-Position
+und den bekannten Zielnamen in der Oberflächensprache.
 Ein bereits im Aktionstext enthaltener Zielname wird nicht wiederholt.
 Unbekanntes ICE erhält nur seine öffentliche Position, ohne Titelauflösung.
 Bekanntem ICE muss ein sichtbarer Name zugeordnet sein; eine fehlende Bindung

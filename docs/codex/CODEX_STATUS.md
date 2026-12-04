@@ -35,6 +35,12 @@ Das zusätzliche Set **Wartungsfenster / Maintenance Window** ist über die norm
 CardSpec-Discovery im Katalog, Deckbau und Spiel eingebunden. Den aktuellen
 implementierten Bestand führt der generierte
 [CardSpec-Importindex](../../packages/cards/src/generated/card-spec-import-index.ts).
+Stimmgabel / Tuning Fork 711 (MW-R41) ergänzt den Decoder mit begrenztem
+Doppelbruch und Begegnungsstärke. Die gebundene Studiofassung verwendet die
+generischen Breakerfähigkeiten; Stärkeaktivierungen bleiben unabhängig vom
+Brechziel. Native KI, Kosten und Grenzen, Replay sowie gerenderte
+DE-/EN-/FR-Mehrfachauswahl und Chronik sind fokussiert geprüft. Illustration
+und Kartensatz folgen separat.
 Kreuzkupplung / Cross Coupling 709 (MW-C48) ergänzt den freiwilligen,
 dauerhaften Positionstausch zweier gerezzter ICE zwischen Forts bei Runbeginn.
 Jede aktive Kopie zahlt separat zwei Credits; Marker und Überlastung bleiben

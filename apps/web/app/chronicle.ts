@@ -904,7 +904,30 @@ function formatSemanticChronicleEvent(
         cardDefinitionIdValue(payload.targetIceDefinitionId),
         context.cardPresentationsById,
       ) ?? stringValue(payload.targetIceTitle);
-    if (
+    const indexes = payload.subroutineIndexes;
+    if (indexes !== undefined) {
+      if (
+        !Array.isArray(indexes) ||
+        indexes.length === 0 ||
+        !indexes.every((index) => Number.isSafeInteger(index) && index >= 0) ||
+        new Set(indexes).size !== indexes.length ||
+        !targetIceTitle ||
+        cardTitle === translate("card.unknown")
+      )
+        throw new Error("chronicle_multi_break_result_binding_invalid");
+      explicitTitle = translate(
+        indexes.length === 1
+          ? "event.numberedSubroutineBrokenWithBreaker"
+          : "event.numberedSubroutinesBrokenWithBreaker",
+        {
+          subject,
+          number: indexes[0] + 1,
+          numbers: indexes.map((index) => index + 1).join(", "),
+          ice: targetIceTitle,
+          breaker: cardTitle,
+        },
+      );
+    } else if (
       targetIceTitle &&
       rawSubroutineIndex !== undefined &&
       cardTitle !== translate("card.unknown")

@@ -215,18 +215,6 @@ export function buildRunnerEncounterActions(
           encounteredIceSubtypes,
         ),
     );
-    const hasEligibleBreakTarget = breakAbilities.some((ability) =>
-      encounterSubroutines.some(
-        (subroutine, index) =>
-          breakAbilityMatchesSubroutine(
-            ability,
-            subroutine,
-            encounteredIceSubtypes,
-          ) &&
-          !subroutineIsUnavailable(run, index) &&
-          !trodeSetIgnoresSubroutine(host.state, iceDefinition, subroutine),
-      ),
-    );
     const pump = breakerAbilities.find(
       (ability) => ability.type === "pump_strength",
     );
@@ -244,8 +232,6 @@ export function buildRunnerEncounterActions(
     );
     if (
       pump &&
-      !run.noBreakSubroutinesActive &&
-      hasEligibleBreakTarget &&
       host.payment.availableRunnerRunCredits(breakerId) >= pump.cost.credits
     ) {
       const variableStrength = pump.variableStrength;

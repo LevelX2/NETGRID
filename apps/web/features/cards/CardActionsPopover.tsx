@@ -146,9 +146,6 @@ export function CardActionsPopover({
             : localizedCardCapabilityActionHelp(action, locale);
           const fullLabel =
             mode?.tooltip ?? (help ? `${actionLabel}. ${help}` : actionLabel);
-          const label = reservation
-            ? actionLabel
-            : mode?.label ?? compactCardActionMenuLabel(action, actionLabel);
           return (
             <OverflowAwareActionButton
               action={action}
@@ -158,7 +155,7 @@ export function CardActionsPopover({
               disabled={disabled}
               type="button"
               label={fullLabel}
-              displayLabel={label}
+              displayLabel={actionLabel}
               {...(mode || help ? { tooltipLabel: fullLabel } : {})}
               aria-describedby={
                 tooltip?.actionId === action.actionId ? tooltipId : undefined
@@ -235,13 +232,4 @@ function positionCardActionMenu(
   menu.style.maxHeight = `${maxHeight}px`;
   menu.style.top = `${top}px`;
   menu.classList.toggle("above", above);
-}
-
-function compactCardActionMenuLabel(
-  action: LegalAction,
-  label: string,
-): string {
-  if (action.type !== "pump_breaker" && action.type !== "break_subroutine")
-    return label;
-  return label.replace(/\s+\([^)]*\)$/, "");
 }
