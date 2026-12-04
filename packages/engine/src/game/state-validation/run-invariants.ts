@@ -5,6 +5,7 @@ import {
 } from "@netgrid/shared";
 
 import { validateMaintenanceAccessState } from "./maintenance-invariants";
+import { isCurrentTemporaryIceEncounter } from "../../mechanics/temporary-ice-encounter";
 
 export function validateRunState(errors: string[], state: GameState): void {
   validateMaintenanceAccessState(errors, state);
@@ -48,21 +49,37 @@ export function validateRunState(errors: string[], state: GameState): void {
   const strengthWindow = state.run?.runStartIceStrengthWindow;
   if (strengthWindow) {
     const run = state.run!;
-    const keys = strengthWindow.sources.map(s => `${s.sourceCardInstanceId}:${s.capabilityKey}`);
-    if (run.phase !== "approach_ice" || run.successful || run.approachedIceId ||
-        run.encounteredIceId || run.startOfRunIceRepositionOpen !== true ||
-        !state.corp.servers.some(s => s.id === strengthWindow.serverId) ||
-        new Set(keys).size !== keys.length ||
-        strengthWindow.sources.some(s => !s.capabilityKey ||
-          state.cardInstances[s.sourceCardInstanceId]?.definitionId !== s.sourceDefinitionId))
+    const keys = strengthWindow.sources.map(
+      (s) => `${s.sourceCardInstanceId}:${s.capabilityKey}`,
+    );
+    if (
+      run.phase !== "approach_ice" ||
+      run.successful ||
+      run.approachedIceId ||
+      run.encounteredIceId ||
+      run.startOfRunIceRepositionOpen !== true ||
+      !state.corp.servers.some((s) => s.id === strengthWindow.serverId) ||
+      new Set(keys).size !== keys.length ||
+      strengthWindow.sources.some(
+        (s) =>
+          !s.capabilityKey ||
+          state.cardInstances[s.sourceCardInstanceId]?.definitionId !==
+            s.sourceDefinitionId,
+      )
+    )
       errors.push("Run-start ICE strength has invalid event/source binding.");
   }
   for (const bonus of state.run?.runIceStrengthBonuses ?? []) {
-    if (bonus.runId !== state.run!.runId || !Number.isSafeInteger(bonus.amount) ||
-        bonus.amount <= 0 || !Number.isSafeInteger(bonus.activationStateVersion) ||
-        bonus.activationStateVersion > state.stateVersion ||
-        state.cardInstances[bonus.sourceCardInstanceId]?.definitionId !== bonus.sourceDefinitionId ||
-        !state.corp.servers.some(s => s.ice.includes(bonus.targetIceId)))
+    if (
+      bonus.runId !== state.run!.runId ||
+      !Number.isSafeInteger(bonus.amount) ||
+      bonus.amount <= 0 ||
+      !Number.isSafeInteger(bonus.activationStateVersion) ||
+      bonus.activationStateVersion > state.stateVersion ||
+      state.cardInstances[bonus.sourceCardInstanceId]?.definitionId !==
+        bonus.sourceDefinitionId ||
+      !state.corp.servers.some((s) => s.ice.includes(bonus.targetIceId))
+    )
       errors.push("Run ICE strength has invalid paid source/target binding.");
   }
   const movement = state.run?.runStartIceMoveWindow;
@@ -213,11 +230,14 @@ export function validateRunState(errors: string[], state: GameState): void {
       state.cardInstances[record.sourceCardInstanceId]?.definitionId !==
         record.sourceDefinitionId ||
       target?.definitionId !== record.targetDefinitionId ||
-      target?.zone.side !== "corp" ||
-      target.zone.zone !== "serverIce" ||
-      !state.corp.servers.some((server) =>
-        server.ice.includes(record.targetIceId),
-      ) ||
+      (!(
+        target?.zone.side === "corp" &&
+        target.zone.zone === "serverIce" &&
+        state.corp.servers.some((server) =>
+          server.ice.includes(record.targetIceId),
+        )
+      ) &&
+        !isCurrentTemporaryIceEncounter(state, record.targetIceId)) ||
       record.counterType !== "strain" ||
       !Number.isSafeInteger(record.amount) ||
       record.amount <= 0 ||

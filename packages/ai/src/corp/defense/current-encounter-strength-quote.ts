@@ -167,7 +167,10 @@ export function validateEncounterStrengthProjection(
     for (const exchange of [value.beforeExchange, value.afterExchange]) {
       if (
         !record(exchange) ||
-        exchange.context !== "installed" ||
+        (exchange.context !== "installed" &&
+          exchange.context !== "temporary_encounter") ||
+        (exchange.context === "temporary_encounter" &&
+          exchange.runId !== value.runId) ||
         exchange.cardId !== value.targetIceInstanceId ||
         exchange.targetServerId !== value.targetServerId ||
         exchange.projectedServerId !== value.targetServerId ||
@@ -175,6 +178,7 @@ export function validateEncounterStrengthProjection(
       )
         return invalid();
       const base = [
+        ...(exchange.context === "temporary_encounter" ? ["runId"] : []),
         "context",
         "cardId",
         "targetServerId",
@@ -397,6 +401,19 @@ export function assessCurrentEncounterStrength(
     !sameStructure(q.before, target.effectiveRunQuote)
   )
     return fail();
+  const assessment = assessEncounterStrengthExchange(q);
+  return result(assessment.productive, assessment.reason, assessment.value);
+}
+
+/** Shared Defense valuation: spend permanent strength only for new current denial. */
+export function assessEncounterStrengthExchange(
+  q: Extract<VisibleCorpEncounterStrengthQuote, { complete: true }>,
+) {
+  const result = (productive: boolean, reason: string, value = 0) => ({
+    productive,
+    reason,
+    value,
+  });
   if (q.remainingEndTheRunCount === 0)
     return result(false, "no_unbroken_end_the_run");
   const before = q.beforeExchange!,

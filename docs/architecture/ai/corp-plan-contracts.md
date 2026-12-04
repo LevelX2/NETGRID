@@ -4896,6 +4896,19 @@ der aktuelle Engine-Austausch ersetzt dabei keine Prognose anderer Begegnungen.
 Der aktuelle Schub wird für einen neu verhinderten
 bezahlbaren Break eingesetzt, nicht pauschal wegen seines Creditpreises null.
 
+Die optionale eigene Begegnungsstärke mit verzögerter Belastung verwendet
+denselben Vergleich in `assessEncounterStrengthExchange`.
+`encounter-augmentation.ts` bindet die öffentliche Entscheidung an
+`resolve_encounter_augmentation` des bestehenden Defense-Plans. Die Engine
+projiziert die echte Choice im privaten Zustandsklon; Quelle, Capability,
+Fort, ICE, Run, StateVersion und Belastungsfolge bleiben gebunden.
+Die Zahlungsfakten für Dr. Dreffs temporäres ICE tragen ausdrücklich
+`temporary_encounter` und den Run statt einer fingierten Installation.
+Der Resolver überträgt ausschließlich die bereits ausgewählte Option.
+Native Annahme, Ablehnung bei bereits unmöglichem beziehungsweise weiter
+bezahlbarem Break, temporäre Begegnung, Ownership und Replay stehen in
+`tests/maintenance-window/sheet-pile/ai.native.test.ts`.
+
 `ice-counter-repair.ts` bewertet innerhalb desselben Owners die tatsächliche
 lokale Markerentfernung. `visible-ice-counter-repair-quote.ts` projiziert sie
 mit dem Engine-Effektresolver und bindet Quelle, Fähigkeit, Fort, Ziel,

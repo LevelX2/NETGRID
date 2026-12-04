@@ -616,7 +616,8 @@ export function selectedChoicesForDecision(
     );
   if (
     input.side === "corp" &&
-    choice.source === "ice_encounter.optional_counter_subroutine"
+    (choice.source === "ice_encounter.optional_counter_subroutine" ||
+      choice.source === "ice_encounter.optional_strength_counter")
   )
     return resolved(
       selectedDefenseEncounterAugmentation(input, action, currentPortfolio),

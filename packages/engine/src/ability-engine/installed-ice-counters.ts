@@ -1,6 +1,7 @@
 import {
   PUBLIC_COUNTER_MUTATION_SCHEMA_VERSION,
   type CardInstanceId,
+  type CardDefinitionId,
   type CounterType,
   type GameState,
   type LegalAction,
@@ -36,6 +37,10 @@ export function installedIceCounterStrength(
     const entry = implementation.iceEncounter;
     if (entry?.kind === "optional_counter_for_subroutine")
       register(entry.counterType, entry.counterEffect.amountPerCounter);
+    if (entry?.kind === "optional_strength_with_encounter_end_counter") {
+      const counter = entry.effect.encounterEndCounter;
+      register(counter.counterType, counter.counterEffect.amountPerCounter);
+    }
     for (const ability of implementation.abilities ?? []) {
       for (const effect of ability.effects) {
         if (
@@ -83,6 +88,14 @@ export function applyDeclaredIceCounterMinimum(
       (counters?.[entry.counterType] ?? 0) > 0
     )
       result = Math.max(result, entry.counterEffect.minimumStrength);
+    if (
+      entry?.kind === "optional_strength_with_encounter_end_counter" &&
+      (counters?.[entry.effect.encounterEndCounter.counterType] ?? 0) > 0
+    )
+      result = Math.max(
+        result,
+        entry.effect.encounterEndCounter.counterEffect.minimumStrength,
+      );
     for (const ability of implementation.abilities ?? []) {
       for (const effect of ability.effects) {
         if (
@@ -241,21 +254,21 @@ export function recordEncounterEndIceCounter(
   ];
 }
 
-/** Resolved once with the encounter's expiring boost, even after source loss. */
-export function resolveEncounterEndIceCounters(state: GameState): Array<{
+type EncounterEndCounterChange = {
+  sourceCardInstanceId: CardInstanceId;
+  sourceDefinitionId: CardDefinitionId;
   targetIceId: CardInstanceId;
   counterType: "strain";
   before: number;
   after: number;
-}> {
+};
+/** Resolved once with the encounter's expiring boost, even after source loss. */
+export function resolveEncounterEndIceCounters(
+  state: GameState,
+): EncounterEndCounterChange[] {
   const run = state.run;
   if (!run) throw Error("ENCOUNTER_END_ICE_COUNTER_RUN_MISSING");
-  const changes: Array<{
-    targetIceId: CardInstanceId;
-    counterType: "strain";
-    before: number;
-    after: number;
-  }> = [];
+  const changes: EncounterEndCounterChange[] = [];
   for (const record of run.encounterEndIceCounters ?? []) {
     const target = state.cardInstances[record.targetIceId];
     if (
@@ -263,9 +276,12 @@ export function resolveEncounterEndIceCounters(state: GameState): Array<{
       record.targetIceId !== run.encounteredIceId ||
       !target ||
       target.definitionId !== record.targetDefinitionId ||
-      target.zone.side !== "corp" ||
-      target.zone.zone !== "serverIce" ||
-      !state.corp.servers.some((s) => s.ice.includes(record.targetIceId))
+      (!(
+        target.zone.side === "corp" &&
+        target.zone.zone === "serverIce" &&
+        state.corp.servers.some((s) => s.ice.includes(record.targetIceId))
+      ) &&
+        !isCurrentTemporaryIceEncounter(state, record.targetIceId))
     )
       throw Error("ENCOUNTER_END_ICE_COUNTER_BINDING_INVALID");
     const before = target.counters?.[record.counterType] ?? 0;
@@ -282,6 +298,8 @@ export function resolveEncounterEndIceCounters(state: GameState): Array<{
       counters: { ...target.counters, [record.counterType]: after },
     };
     changes.push({
+      sourceCardInstanceId: record.sourceCardInstanceId,
+      sourceDefinitionId: record.sourceDefinitionId,
       targetIceId: record.targetIceId,
       counterType: record.counterType,
       before,

@@ -4244,6 +4244,7 @@ function resolveEngineWindow(
     context.input.playerView.pendingChoice?.source === "corp.rez_ice_subtype" ||
     context.input.playerView.pendingChoice?.source ===
       "ice_encounter.optional_counter_subroutine" ||
+    context.input.playerView.pendingChoice?.source === "ice_encounter.optional_strength_counter" ||
     context.input.playerView.pendingChoice?.source ===
       "successful_run.corp_root_to_hq" ||
     context.input.playerView.pendingChoice?.source ===

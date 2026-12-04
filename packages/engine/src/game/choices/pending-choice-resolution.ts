@@ -1,4 +1,4 @@
-import { resolveEncounterAugmentation } from "../run/encounter-augmentation";
+import { isEncounterAugmentationSource, resolveEncounterAugmentation } from "../run/encounter-augmentation";
 import { resolveRunnerRunStartExposureChoice } from "../run/run-start-exposure";
 import type {
   CardCreditGainContinuation,
@@ -73,7 +73,7 @@ function resolvePendingChoiceDomain(
     return;
   }
   if (
-    state.pendingChoice.source === "ice_encounter.optional_counter_subroutine"
+    isEncounterAugmentationSource(state.pendingChoice.source)
   ) {
     resolveEncounterAugmentation(state, legalAction, playerAction);
     return;

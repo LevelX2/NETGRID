@@ -438,6 +438,18 @@ export function chronicleEventDetail(
   ) {
     if (!d("encounterAugmentationSourceDefinitionId") || !name(sourceId))
       throw Error("chronicle_encounter_augmentation_source_missing");
+    if (s("encounterAugmentationKind") === "optional_strength_with_encounter_end_counter") {
+      const strength = n("encounterAugmentationStrength");
+      const amount = n("encounterAugmentationDelayedCounterAmount");
+      if (strength === undefined || amount === undefined)
+        throw Error("chronicle_encounter_strength_result_missing");
+      return say(
+        b("encounterAugmentationOpened") === true ? "encounterStrengthOpened" :
+          b("encounterAugmentationAccepted") === true ? "encounterStrengthAccepted" :
+            "encounterStrengthDeclined",
+        { strength, amount }, undefined, "run",
+      );
+    }
     if (b("encounterAugmentationOpened") === true)
       return say("encounterAugmentationOpened", {}, undefined, "run");
     if (
@@ -2304,6 +2316,17 @@ export function chronicleEffectDetail(
         }
       : {}),
   });
+  if (effect.kind === "counter_change" && effect.reason === "encounter_strength_expired") {
+    const target = publicCardTitle(d("cardDefinitionId"), catalog);
+    const mutation = effect.counterMutation;
+    const strength = n("amount");
+    if (!sourceId || !target || !mutation || mutation.counterType !== "strain" ||
+      mutation.operation !== "add" || strength === undefined)
+      throw Error("chronicle_encounter_strength_expiry_binding_missing");
+    return say("encounterStrengthEnded", {
+      target, strength, amount: mutation.amount, total: mutation.after,
+    }, "run");
+  }
   const ep = event.publicPayload;
   const en = (...keys: string[]) => firstNumber(ep, keys);
   if (

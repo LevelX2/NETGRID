@@ -31,6 +31,7 @@ import {
 } from "./encounter-ice-strength";
 import { CARD_DEFINITIONS_BY_ID } from "../card-definitions";
 import { runIceStrengthBonusFor } from "./run-ice-strength";
+import { isCurrentTemporaryIceEncounter } from "../mechanics/temporary-ice-encounter";
 import {
   applyDeclaredIceCounterMinimum,
   installedIceCounterStrength,
@@ -217,7 +218,13 @@ export function iceStrengthModifierBonusFor(
   encounteredIceId = state.run?.encounteredIceId,
 ): number {
   const iceInstance = cardInstanceFor(state, iceId);
-  if (!iceInstance.rezzed) return installedIceCounterStrength(state, iceId);
+  if (!iceInstance.rezzed)
+    return (
+      installedIceCounterStrength(state, iceId) +
+      (isCurrentTemporaryIceEncounter(state, iceId)
+        ? encounterIceStrengthBonusFor(state, iceId)
+        : 0)
+    );
   const iceDefinition = cardDefinitionForInstance(state, iceId);
   if (iceDefinition.type !== "ice") return 0;
   let bonus =

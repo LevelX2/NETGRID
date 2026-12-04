@@ -700,6 +700,7 @@ import { cardSpec as cardSpec695 } from "../specs/maintenance-window/mw_r38_the-
 import { cardSpec as cardSpec696 } from "../specs/maintenance-window/mw_c39_atlas.card-spec";
 import { cardSpec as cardSpec697 } from "../specs/maintenance-window/mw_c40_back-exit.card-spec";
 import { cardSpec as cardSpec698 } from "../specs/maintenance-window/mw_r39_all-at-once.card-spec";
+import { cardSpec as cardSpec699 } from "../specs/maintenance-window/mw_c42_sheet-pile.card-spec";
 import { setSpec as setSpec0 } from "../sets/classic.set-spec";
 import { setSpec as setSpec1 } from "../sets/maintenance-window.set-spec";
 import { setSpec as setSpec2 } from "../sets/originalset-v1.set-spec";
@@ -1407,6 +1408,7 @@ export const GENERATED_CARD_SPECS = [
   cardSpec696,
   cardSpec697,
   cardSpec698,
+  cardSpec699,
 ] as const satisfies readonly CardSpec[];
 export const GENERATED_CARD_SPEC_SOURCE_REFS = [
   {
@@ -4894,6 +4896,11 @@ export const GENERATED_CARD_SPEC_SOURCE_REFS = [
     cardDefinitionId: 701,
     sourcePath:
       "packages/cards/src/specs/maintenance-window/mw_r39_all-at-once.card-spec.ts",
+  },
+  {
+    cardDefinitionId: 703,
+    sourcePath:
+      "packages/cards/src/specs/maintenance-window/mw_c42_sheet-pile.card-spec.ts",
   },
 ] as const;
 export const GENERATED_SET_SPECS = [
