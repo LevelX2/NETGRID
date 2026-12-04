@@ -1,6 +1,7 @@
 import { CARD_DEFINITIONS_BY_ID } from "../../card-definitions";
 import {
   ABILITY_PAYLOAD_DISCRIMINATOR_FIELDS,
+  runnerMaintenancePayment,
   isRunnerPaymentWindowId,
   type CardDefinition,
   type CardInstanceId,
@@ -161,6 +162,31 @@ export function buildEventWithHost(
     const after = state[side].credits;
     return before === after ? [] : [{ side, before, after }];
   });
+  const maintenancePayment = runnerMaintenancePayment(legalAction);
+  const normalMaintenancePayment: PublicEventPayload["normalMaintenancePayment"] =
+    maintenancePayment
+      ? {
+          poolCredits: maintenancePayment.poolCredits,
+          sources: maintenancePayment.sources.map((payment) => {
+            const before = previousState.cardInstances[payment.sourceCardId]!;
+            const after = state.cardInstances[payment.sourceCardId]!;
+            if (
+              !before?.faceup ||
+              before.controller !== "runner" ||
+              before.definitionId !== payment.definitionId ||
+              !after
+            )
+              throw Error("public_maintenance_payment_source_invalid");
+            return {
+              ...payment,
+              definitionId: before.definitionId,
+              remaining: after.counters?.bit ?? 0,
+              trashed:
+                after.zone.side === "runner" && after.zone.zone === "heap",
+            };
+          }),
+        }
+      : undefined;
   const publicPayload: PublicEventPayload = {
     actor,
     actionType: publicEventType,
@@ -183,6 +209,7 @@ export function buildEventWithHost(
       actionContext,
       visibilityClass,
     ),
+    ...(normalMaintenancePayment ? { normalMaintenancePayment } : {}),
     ...(counterMutations.length > 0 ? { counterMutations } : {}),
     ...(creditChanges.length > 0 ? { creditChanges } : {}),
     ...(resolvedEffects ? { resolvedEffects } : {}),

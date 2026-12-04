@@ -10303,7 +10303,10 @@ function appendClosedHardwareEffects(
     for (const use of source.usableFor)
       effects.push({
         kind: source.refresh ? "recurring_economy" : "economy",
-        scope: source.refresh ? "runner" : "corp",
+        scope:
+          source.refresh || source.availability === "runner_installed"
+            ? "runner"
+            : "corp",
         timing: "persistent",
         resource: "credits",
         target: restrictedHostedCreditTarget(use),
@@ -10405,6 +10408,8 @@ function restrictedHostedCreditTarget(
       return "tag_clear";
     case "play_events":
       return "play_events";
+    case "normal_maintenance":
+      return "normal_maintenance";
     case "rez_ice":
       return "ice_rez";
   }
@@ -11082,7 +11087,8 @@ function derivedFunctionSignals(
     if (engine.modifiers?.some((modifier) => modifier.kind === "hand_size"))
       signals.add("setup.hand_size");
     if (engine.restrictedHostedCreditSource !== undefined) {
-      signals.add("economy.recurring");
+      if (engine.restrictedHostedCreditSource.refresh)
+        signals.add("economy.recurring");
       for (const use of engine.restrictedHostedCreditSource.usableFor) {
         if (use === "increase_link") {
           signals.add("economy.recurring_link_credit");

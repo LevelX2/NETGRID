@@ -1,5 +1,9 @@
 import { planningCardByDefinitionId } from "@netgrid/cards/planning";
-import type { AiDecisionInput, LegalAction } from "@netgrid/shared";
+import {
+  runnerMaintenancePayment,
+  type AiDecisionInput,
+  type LegalAction,
+} from "@netgrid/shared";
 import type { ActionSemanticCandidate } from "../action-semantic-candidate-types";
 import { actionMatchesCurrentDecision } from "./current-legal-action";
 
@@ -40,7 +44,10 @@ function repairOffer(action: LegalAction, definitionId: number | undefined) {
   return {
     sourceCardInstanceId: action.source,
     sourceDefinitionId: definitionId,
-    cost: { clicks: cost.clicks!, credits: cost.credits! },
+    cost: {
+      clicks: cost.clicks!,
+      credits: runnerMaintenancePayment(action)?.poolCredits ?? cost.credits!,
+    },
   };
 }
 export function currentRunnerBreakerRepairFacts(

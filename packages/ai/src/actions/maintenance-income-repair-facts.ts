@@ -1,5 +1,6 @@
 import {
   isCanonicalCapabilityId,
+  runnerMaintenancePayment,
   type AiDecisionInput,
   type LegalAction,
   type MaintenanceIncomeRepairQuote,
@@ -74,7 +75,8 @@ export function validateIncomeRepairQuote(
     q.currentCost.clicks !==
       action.costs.reduce((n, c) => n + (c.clicks ?? 0), 0) ||
     q.currentCost.credits !==
-      action.costs.reduce((n, c) => n + (c.credits ?? 0), 0) ||
+      (runnerMaintenancePayment(action)?.poolCredits ??
+        action.costs.reduce((n, c) => n + (c.credits ?? 0), 0)) ||
     [
       q.creditsBeforeRepair,
       q.creditsAfterRepair,

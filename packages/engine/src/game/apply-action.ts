@@ -25,6 +25,7 @@ import { UnsafeEventPayloadError } from "./view/surface-policy";
 import { checkWinConditions } from "./win-conditions";
 
 import { cleanupUninstalledMaintenance } from "./state/maintenance-state";
+import { trashEmptyRunnerCreditSources } from "./payment/runner-hosted-credit-lifecycle";
 import { resolveMaintenanceEntryCreditRewards } from "./economy/maintenance-entry-credit-rewards";
 import { resumeNormalMaintenanceRewards } from "./turn/normal-maintenance-rewards";
 import { refreshPrintedSubroutinePaymentChoice } from "./run/printed-subroutine-modes";
@@ -171,6 +172,7 @@ function applyLegalAction(
         next.runnerDrawSequence.originActionId = legalAction.actionId;
       }
       host.actions.afterPerformAction?.(next, legalAction);
+      trashEmptyRunnerCreditSources(next, legalAction);
       resumeNormalMaintenanceRewards(next, legalAction);
       cleanupUninstalledMaintenance(next);
       finishPreEncounterInstallation(next);

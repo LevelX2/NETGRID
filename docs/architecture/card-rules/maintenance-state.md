@@ -231,6 +231,37 @@ Runstart ist als einzelne echte Route isoliert, eine strategische Bevorzugung
 dieses Preps wird damit nicht behauptet. Die bestehende KI-Aufklärungswahl
 verwendet unverändert den Runwindow-Owner.
 
+## Endliche Finanzierung normaler Wartung
+
+**Für den nächsten Ausfall / For the Next Breakdown (715, MW-R45)** kostet
+1 Installationscredit und erhält bei Installation 3 Bankcredits. Die
+CardSpec bindet die freigegebene Studiofassung. Der generische Zweck
+`normal_maintenance` finanziert ausschließlich den Creditanteil einer
+normalen `repair_card`-Aktion eigener installierter überlasteter Karten.
+Wartungsrabatte werden zuerst angewandt; Aktionen bleiben zu bezahlen.
+Überlastungskosten, Belastungsreparatur und fremde Wiederherstellungsfähigkeiten
+einschließlich Boxenteams Sammelmodus sind keine zulässigen Zahlungszwecke.
+Boxenteams eigene normale Wartung ist zulässig.
+
+Der bestehende Enumerator für gehostete Zahlungsquellen wird von
+Programminstallation und Wartung gemeinsam verwendet. Jede vollständig
+bezahlbare Aufteilung, einschließlich freiwilligem Nichtverbrauch und
+mehreren Kopien, erhält eine eigene LegalAction. Quellen, Beträge, Ziel,
+Kosten und StateVersion werden vor jeder Mutation revalidiert. Es gibt
+kein unterbrechendes Zahlungsfenster. Quellen mit `onEmpty: trash_source`
+verlassen über den normalen Trashowner die Installation; die bezahlte Wartung
+und ihr erster normaler Abschluss laufen weiter. Die Leerprüfung folgt dem
+vollständigen Installationsvorgang, sodass die Bankgutschrift zuerst erfolgt.
+Zugwechsel füllen den endlichen Vorrat nicht auf.
+
+Die öffentliche Zahlungsquittung nennt jede sichtbare Quelle, tatsächlichen
+Verbrauch, Restbestand und Selbsttrash. Die normale Chronik sowie native und
+nummerierte Aktionsmenüs zeigen die Aufteilung in DE/EN/FR.
+`tests/maintenance-window/for-the-next-breakdown/` prüft Wirkung, Grenzen,
+Snapshot/Replay und native KI-Zahlung einschließlich anschließender Ziehwahl;
+`apps/web/app/for-the-next-breakdown-presentation.test.tsx` prüft die
+gerenderte Darstellung aus beiden Sichten.
+
 ## Erster normaler Wartungsabschluss
 
 `normalMaintenanceThisTurn` erfasst den erfolgreichen normalen

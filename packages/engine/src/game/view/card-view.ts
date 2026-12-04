@@ -755,6 +755,7 @@ function restrictedPoolDisplayLabel(
   if (uses.includes("increase_link")) return "Link-Bits";
   if (uses.includes("install_programs")) return "Installations-Bits";
   if (uses.includes("remove_tags")) return "Tag-Entfernungs-Bits";
+  if (uses.includes("normal_maintenance")) return "Wartungs-Bits";
   if (uses.includes("play_events")) return "Prep-Bits";
   if (uses.includes("rez_ice")) return "ICE-Rezcredits";
   if (uses.includes("trash_nodes") || uses.includes("trash_upgrades"))

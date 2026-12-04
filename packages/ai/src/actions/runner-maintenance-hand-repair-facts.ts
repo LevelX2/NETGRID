@@ -1,4 +1,8 @@
-import type { AiDecisionInput, LegalAction } from "@netgrid/shared";
+import {
+  runnerMaintenancePayment,
+  type AiDecisionInput,
+  type LegalAction,
+} from "@netgrid/shared";
 import type { ActionSemanticCandidate } from "../action-semantic-candidate-types";
 import { PlanResolutionFailure } from "../plans/plan-resolution-failure";
 
@@ -36,7 +40,8 @@ export function validateRunnerMaintenanceHandRepairQuote(action: LegalAction) {
         (c.credits !== undefined && !integer(c.credits)),
     ) ||
     action.costs.reduce((s, c) => s + (c.clicks ?? 0), 0) !== q.cost.clicks ||
-    action.costs.reduce((s, c) => s + (c.credits ?? 0), 0) !== q.cost.credits
+    (runnerMaintenancePayment(action)?.poolCredits ??
+      action.costs.reduce((s, c) => s + (c.credits ?? 0), 0)) !== q.cost.credits
   )
     throw new PlanResolutionFailure("engine_quote_contract_failed", {
       side: action.side,

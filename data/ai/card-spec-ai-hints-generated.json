@@ -5,7 +5,7 @@
     "scenarioPackId": "card-support-ai-supported-current",
     "scenarioId": "active_card_support_ai_supported",
     "status": "ai_supported",
-    "fingerprint": "fnv1a64x2:card-spec-ai-hint-evidence-v2:c07d49b96f9c9695"
+    "fingerprint": "fnv1a64x2:card-spec-ai-hint-evidence-v2:2375db84ff011c88"
   },
   "cardIds": [
     3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23,
@@ -53,7 +53,7 @@
     657, 658, 659, 660, 661, 662, 663, 664, 665, 666, 667, 668, 669, 670, 671,
     672, 673, 674, 675, 676, 677, 678, 679, 680, 681, 682, 683, 684, 685, 686,
     687, 688, 689, 690, 691, 692, 693, 694, 695, 696, 697, 698, 699, 700, 701,
-    702, 703, 704, 705, 706, 707, 708, 709, 710, 711, 712, 713
+    702, 703, 704, 705, 706, 707, 708, 709, 710, 711, 712, 713, 715
   ],
   "cards": [
     {
@@ -52437,7 +52437,6 @@
           }
         ],
         "functionSignals": [
-          "economy.recurring",
           "economy.finite_pool",
           "economy.hosted_credit_bank",
           "economy.temporary_resource_bank"
@@ -52501,7 +52500,6 @@
           }
         ],
         "functionSignals": [
-          "economy.recurring",
           "economy.finite_pool",
           "economy.hosted_credit_bank",
           "economy.temporary_resource_bank"
@@ -53251,7 +53249,7 @@
           },
           {
             "kind": "economy",
-            "scope": "corp",
+            "scope": "runner",
             "timing": "persistent",
             "resource": "credits",
             "target": "icebreaker",
@@ -53272,7 +53270,6 @@
           }
         ],
         "functionSignals": [
-          "economy.recurring",
           "economy.recurring_breaker_credit",
           "setup.memory",
           "economy.finite_pool",
@@ -53283,7 +53280,6 @@
           "effect:economy",
           "effect:finite_economy_pool",
           "effect:global_modifier",
-          "effect_scope:corp",
           "effect_scope:runner",
           "effect_timing:install",
           "effect_timing:persistent"
@@ -56419,6 +56415,70 @@
           "icebreaker_strength",
           "install_program",
           "modifiers"
+        ]
+      }
+    },
+    {
+      "cardId": 715,
+      "cardRulesFingerprint": "fnv1a64x2:card-rules-v1:ab15fc9ba06f7607",
+      "planningAnnotationsFingerprint": "fnv1a64x2:card-planning-annotations-v1:30c12475c5d013c9",
+      "hint": {
+        "cardId": 715,
+        "side": "runner",
+        "cardType": "hardware",
+        "aiSupportStatus": "ai_supported",
+        "roles": ["hardware"],
+        "planRoles": [],
+        "valueHints": {},
+        "effects": [
+          {
+            "kind": "economy",
+            "scope": "runner",
+            "timing": "persistent",
+            "resource": "credits",
+            "target": "normal_maintenance",
+            "finite": true,
+            "economyMode": "restricted_credit",
+            "repeatable": false
+          },
+          {
+            "kind": "finite_economy_pool",
+            "scope": "runner",
+            "timing": "install",
+            "resource": "credits",
+            "target": "economy.hosted_credit_bank",
+            "amount": 3,
+            "amountKind": "fixed",
+            "economyMode": "fixed_pool",
+            "finite": true
+          }
+        ],
+        "functionSignals": [
+          "economy.finite_pool",
+          "economy.hosted_credit_bank",
+          "economy.temporary_resource_bank"
+        ],
+        "actionTacticSignals": [
+          "effect:economy",
+          "effect:finite_economy_pool",
+          "effect_scope:runner",
+          "effect_timing:install",
+          "effect_timing:persistent"
+        ],
+        "costProfile": { "clicks": 1, "credits": 1 },
+        "riskTags": ["install_runner", "restricted_credits"],
+        "quality": {
+          "hintReviewed": true,
+          "needsHumanReview": false,
+          "strategyCovered": false
+        },
+        "scenarioRefs": [
+          "data/scenarios/card-support-ai-supported-current.json#active_card_support_ai_supported"
+        ],
+        "requiredMechanics": [
+          "hosted_counters",
+          "install_hardware",
+          "restricted_credit_pool"
         ]
       }
     }

@@ -842,6 +842,16 @@ export type PublicEventPayload = Partial<AccessProgress> & {
   runnerCostPenaltySupportOriginalActionId?: string;
   hostedCreditsReserved?: boolean;
   hostedCreditsAfter?: number;
+  normalMaintenancePayment?: {
+    poolCredits: number;
+    sources: {
+      sourceCardId: CardInstanceId;
+      definitionId: CardDefinitionId;
+      amount: number;
+      remaining: number;
+      trashed: boolean;
+    }[];
+  };
 };
 
 export type SpecialZoneKind = "set_aside" | "removed_from_game";
@@ -3954,7 +3964,11 @@ export type CounterCreditUse =
   | "trash_upgrades"
   | "install_programs"
   | "remove_tags"
-  | "play_events";
+  | "play_events"
+  | "normal_maintenance";
+
+export { runnerMaintenancePayment } from "./runner-maintenance-payment";
+export type { RunnerMaintenancePayment } from "./runner-maintenance-payment";
 
 export type CounterCreditPoolKind =
   | "stored_credit"

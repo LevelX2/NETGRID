@@ -127,6 +127,9 @@ function runnerProactiveExposeInformationSignals(
       return (
         Number(unseen(rightAction)) - Number(unseen(leftAction)) ||
         leftTrash - rightTrash ||
+        (left.actionType === "repair_card" && right.actionType === "repair_card"
+          ? left.costProfile.creditCost! - right.costProfile.creditCost!
+          : 0) ||
         left.actionId.localeCompare(right.actionId)
       );
     })[0]!;

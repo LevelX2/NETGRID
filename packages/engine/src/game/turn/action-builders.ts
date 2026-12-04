@@ -219,6 +219,12 @@ export function makeActionId(
       String(payload.maintenanceRepairTargetId),
       String(payload.maintenanceRepairSecondTargetId ?? "single"),
     );
+  if (payload?.maintenancePaymentSourceIds !== undefined)
+    parts.push(
+      "maintenance_payment",
+      String(payload.maintenancePaymentSourceIds),
+      String(payload.maintenancePaymentSourceAmounts),
+    );
   if (payload?.runnerProgramTrashBeforeInstall)
     parts.push("runner_program_trash_before_install");
   if (payload?.runnerInstallPaymentSourceIds !== undefined)

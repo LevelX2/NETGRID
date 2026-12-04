@@ -4,7 +4,7 @@ import {
   corpIceRezHostedCreditCost,
   validateCorpIceRezPaymentQuote,
 } from "./corp-ice-rez-payment-facts";
-import type { LegalAction } from "@netgrid/shared";
+import { runnerMaintenancePayment, type LegalAction } from "@netgrid/shared";
 import type {
   ActionCostProfile,
   ActionGateResult,
@@ -83,6 +83,7 @@ export function costProfileForAction(action: LegalAction): ActionCostProfile {
       : printedCreditCost! + operationRezCreditCost;
   const hostedCreditCost =
     corpIceRezHostedCreditCost(action) ??
+    runnerMaintenancePayment(action)?.hostedCredits ??
     runnerInstallHostedCreditCost(action, grossCreditCost);
   const creditCost =
     hostedCreditCost === undefined
