@@ -68,7 +68,10 @@ Der Controller-Tick und SSE-Änderungssignale lesen nur Lauf, Aufgaben und
 Revision aus dem internen Ausführungsstand. Sie erzeugen keine vollständige
 Karten-, Projekt- oder Verlaufsansicht. Diese Projektion gehört zu den
 tatsächlich angeforderten Ansichten und gebundenen Worker-Eingaben;
-Steuerungsbefehle behalten ihre bestehende Revisionsprüfung.
+Steuerungsbefehle prüfen ihre eigene Auftrags- beziehungsweise
+Versuchsfassung; unabhängige Workeraktivität verhindert Start, Pause und Retry
+nicht. Die Bindungsfelder und die weiterhin global geschützten Befehle führt
+der [Studiovertrag](../set-design/studio-contract.md#karten-aufträge-und-steuerung).
 
 Layoutkorrekturen dürfen die direkt zu den gebundenen `.mjs`-Renderquellen
 gehörenden `.test.mjs`-Regressionen mitliefern. Andere Testmodule bleiben
