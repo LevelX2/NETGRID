@@ -300,6 +300,27 @@ umfasst den kurzen Kalibrierstations-Text, die größere Typzeile, Seitenmodule,
 Credit-Münzen und Trashfeld sowie beide langen Lastregler-Fassungen.
 Die Untertypenentscheidung steht im normalen Setvertrag.
 
+## Dunkle Runnerrahmen
+
+Programme, Icebreaker, Hardware, Ressourcen und Preps verwenden seit dem
+04.12.2026 die gewählten dunklen Rahmen aus `scripts/lib/runner-card-frame.mjs`.
+Graphitmodule, dunkler Stahl mit Messing, olivfarbene Kabelzüge und
+auberginefarbene Impulsrahmen unterscheiden die Typen durch Form und Material.
+Icebreaker bleiben Teil der Programmfamilie und tragen das eigene geometrische
+Stärkedial. Die normalen Kartenbilder und Studioansichten wählen dieselbe
+Quelle; die frühere nachträgliche Gestaltungsstudie ist abgelöst.
+
+Die 70 vorhandenen DE-/EN-Bilder der 35 Runnerkarten verwenden vollständige
+aktuelle CardSpec-Texte mit mindestens 28 Pixeln. Sieben längere Karten behalten
+ihre bestehenden größeren Textfelder als feste Sprachprofile in
+`normalCardGeometry`; neue Karten verwenden das Standardfenster. Die feste
+Profilwahl erweitert Textfelder nicht automatisch. Preps verwenden einen
+Zeilenabstand von 1,2. Schriftfarben,
+Titel-/Kostenfassungen und Stärkefeld gehören zur jeweiligen Materialpalette.
+Die Typ-Trennlinie bleibt oberhalb der ersten Regelzeile; das gemeinsame
+Kreisaussparungsprofil hält den Regeltext vom Stärkefeld frei. Die
+[Runner-Bildübersicht](../runner-frames/README.md) zeigt den vollständigen Bestand.
+
 ## Erzeugung und Studioanzeige
 
 Im Checkout mit installiertem Workspace, installierten Studio-Abhängigkeiten
