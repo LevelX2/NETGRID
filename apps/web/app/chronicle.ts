@@ -6681,7 +6681,10 @@ export function shouldSuppressChronicleEventItem(
     payload.normalMaintenanceDrawOpenedSourceDefinitionId !== undefined ||
     payload.normalMaintenanceDrawStatus !== undefined ||
     payload.encounterAugmentationOpened === true ||
-    typeof payload.encounterAugmentationAccepted === "boolean"
+    typeof payload.encounterAugmentationAccepted === "boolean" ||
+    payload.fortRunWindowAbility === "boost_other_fort_ice_at_run_start" ||
+    payload.runStartStrengthDecision === "offered" ||
+    payload.runStartStrengthDecision === "declined"
   )
     return false;
   if (

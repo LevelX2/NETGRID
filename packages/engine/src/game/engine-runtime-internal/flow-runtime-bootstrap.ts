@@ -1,4 +1,5 @@
 import { recordRunStartOtherFortIceMoveWindow, runStartOtherFortIceMoveOptions } from "../run/run-start-other-fort-ice-move";
+import { recordRunStartIceStrengthWindow, runStartIceStrengthOptions } from "../run/run-start-ice-strength";
 import { spendCorpRunTemporaryCreditsForCurrentRunCost } from "../payment/corp-run-credit-payment";
 import { CARD_DEFINITIONS_BY_ID } from "../../card-definitions";
 import * as runtimePorts from "./runtime-port-bindings";
@@ -407,6 +408,7 @@ export function configureFlowRuntimeBootstrap() {
     if (!run || state.pendingChoice) return false;
     const originalServerId = run.attackedServerId;
     const iceMoveOptions = runStartOtherFortIceMoveOptions(state);
+    const iceStrengthOptions = runStartIceStrengthOptions(state);
     const redirectSourceIds = startOfRunRedirectSourceIds(
       state,
       originalServerId,
@@ -437,7 +439,8 @@ export function configureFlowRuntimeBootstrap() {
       redirectSourceIds.length === 0 &&
       reorderSourceIds.length === 0 &&
       rezzedSpendCapSourceIds.length === 0 &&
-      unrezzedSpendCapSourceIds.length === 0
+      unrezzedSpendCapSourceIds.length === 0 &&
+      iceStrengthOptions.length === 0
     )
       return false;
     if (
@@ -445,7 +448,8 @@ export function configureFlowRuntimeBootstrap() {
       redirectSourceIds.length === 0 &&
       reorderSourceIds.length === 0 &&
       unrezzedSpendCapSourceIds.length === 0 &&
-      rezzedSpendCapSourceIds.length > 0
+      rezzedSpendCapSourceIds.length > 0 &&
+      iceStrengthOptions.length === 0
     ) {
       openRunnerRunSpendCapChoice(
         state,
@@ -468,6 +472,7 @@ export function configureFlowRuntimeBootstrap() {
       };
     });
     recordRunStartOtherFortIceMoveWindow(state, legalAction, "offered");
+    recordRunStartIceStrengthWindow(state, legalAction, "offered");
     state.pendingChoice = {
       choiceId: `corp_start_of_run_redirect_${state.stateVersion + 1}`,
       side: "corp",
@@ -478,6 +483,7 @@ export function configureFlowRuntimeBootstrap() {
       options: [
         { id: "pass", label: "Startfenster abschließen" },
         ...iceMoveOptions,
+        ...iceStrengthOptions,
         ...redirectSourceIds.map((cardId) => {
           const targetServerId = corpServerIdForInstalledCard(state, cardId);
           if (!targetServerId)

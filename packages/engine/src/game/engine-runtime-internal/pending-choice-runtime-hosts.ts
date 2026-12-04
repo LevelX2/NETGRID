@@ -61,6 +61,7 @@ import {
   resolveRunStartOtherFortIceMove,
   runStartOtherFortIceMoveOptions,
 } from "../run/run-start-other-fort-ice-move";
+import { recordRunStartIceStrengthWindow, resolveRunStartIceStrength } from "../run/run-start-ice-strength";
 import { resumePreventableTrashCostContinuation } from "../abilities/trigger-ability-execution";
 import {
   resumeRunEndCleanupAfterTagPrevention,
@@ -273,6 +274,13 @@ export function createPendingChoiceRuntimeHosts(
     ) {
       const selected =
         deps.selectedChoiceIds(playerAction.selectedChoices)[0] ?? "";
+      if (selected.startsWith("ice_strength_")) {
+        resolveRunStartIceStrength(state, legalAction, selected);
+        const host = deps.runFlow.runCoreExecutionHost(state);
+        if (!host.callbacks.openStartOfRunFortUtilityWindow(state, legalAction))
+          enterRunStartApproach(host, legalAction);
+        return;
+      }
       if (selected.startsWith("ice_move_")) {
         resolveRunStartOtherFortIceMove(state, legalAction, selected);
         const host = deps.runFlow.runCoreExecutionHost(state);
@@ -282,6 +290,8 @@ export function createPendingChoiceRuntimeHosts(
       }
       if (selected === "pass") {
         recordRunStartOtherFortIceMoveWindow(state, legalAction, "declined");
+        recordRunStartIceStrengthWindow(state, legalAction, "declined");
+        delete run.runStartIceStrengthWindow;
         delete state.pendingChoice;
         delete run.runStartIceMoveWindow;
         legalAction.payload = {

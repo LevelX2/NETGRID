@@ -1613,6 +1613,26 @@ function validDefenseChoiceResolution(
       return validAgendaPurgeDefenseChoiceResolution(resolution, signal);
     case "resolve_run_redirect": {
       const resolution = defenseRecord(signal.choiceResolution);
+      if (resolution?.kind === "start_run_ice_strength") {
+        const target = defenseRecord(resolution.target);
+        return hasOnlyKeys(resolution, new Set([
+          "kind", "choiceId", "sourceStateVersion", "runId", "originalServerId", "selectedOptionId", "target",
+        ])) && nonEmptyString(resolution.choiceId) &&
+          knownNonNegativeInteger(resolution.sourceStateVersion) && isRunId(resolution.runId) &&
+          nonEmptyString(resolution.originalServerId) &&
+          Array.isArray(signal.actionIds) && signal.actionIds.length === 1 &&
+          nonEmptyString(signal.actionIds[0]) && target !== undefined &&
+          hasOnlyKeys(target, new Set([
+            "sourceCardInstanceId", "sourceDefinitionId", "sourceIcePosition", "targetServerId", "targetCardIds", "targetIceCount", "strengthBonus",
+          ])) && nonEmptyString(target.sourceCardInstanceId) && isCardDefinitionId(target.sourceDefinitionId) &&
+          knownNonNegativeInteger(target.sourceIcePosition) &&
+          target.targetServerId === resolution.originalServerId && signal.serverId === target.targetServerId &&
+          nonEmptyString(target.targetCardIds) && knownNonNegativeInteger(target.targetIceCount) &&
+          target.targetIceCount > 0 && target.targetCardIds.split(",").length === target.targetIceCount &&
+          knownNonNegativeInteger(target.strengthBonus) && target.strengthBonus > 0 &&
+          nonEmptyString(resolution.selectedOptionId) &&
+          resolution.selectedOptionId.startsWith(`ice_strength_${target.sourceCardInstanceId}_`);
+      }
       if (resolution?.kind === "start_run_ice_move") {
         const target = defenseRecord(resolution.target);
         return (

@@ -61,6 +61,12 @@ export function removeFromAllZones(state: GameState, cardId: string): void {
       if (state.run.encounterEndIceCounters.length === 0)
         delete state.run.encounterEndIceCounters;
     }
+    if (state.run?.runIceStrengthBonuses) {
+      state.run.runIceStrengthBonuses = state.run.runIceStrengthBonuses.filter(
+        record => record.targetIceId !== cardId,
+      );
+      if (!state.run.runIceStrengthBonuses.length) delete state.run.runIceStrengthBonuses;
+    }
     if (state.run?.encounterIceStrengthBonuses) {
       state.run.encounterIceStrengthBonuses =
         state.run.encounterIceStrengthBonuses.filter(

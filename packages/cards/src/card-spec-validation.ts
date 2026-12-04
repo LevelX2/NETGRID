@@ -1492,6 +1492,24 @@ function assertPostPassIceMoveWindows(engine: Record<string, unknown>): void {
     engine.fortRunWindows,
     "$cardSpec.engine.fortRunWindows",
   ).entries()) {
+    if ((entry as Record<string, unknown>).kind === "boost_other_fort_ice_at_run_start") {
+      const path = `$cardSpec.engine.fortRunWindows[${i}]`;
+      const rule = closedObject(entry, new Set([
+        "kind", "timing", "costs", "target", "minimumTargets", "amount",
+        "duration", "visibility", "capabilityKey", "addressability",
+      ]), path);
+      const costs = denseArray(rule.costs, `${path}.costs`);
+      if (costs.length !== 1) invalid(path, "requires exactly one overload cost");
+      const cost = closedObject(costs[0], new Set(["kind", "amount"]), `${path}.costs[0]`);
+      if (engine.maintenance === undefined ||
+          rule.timing !== "run_start_before_first_approach" ||
+          rule.target !== "all_other_ice_on_source_fort" ||
+          rule.minimumTargets !== 1 || rule.duration !== "run" ||
+          rule.visibility !== "public" || !Number.isSafeInteger(rule.amount) ||
+          Number(rule.amount) <= 0 || cost.kind !== "enter_maintenance" || cost.amount !== 1)
+        invalid(path, "requires source overload and a positive run-bound bonus to all other fort ICE");
+      continue;
+    }
     if (
       (entry as Record<string, unknown>).kind ===
       "derez_other_fort_ice_for_rez_discount"

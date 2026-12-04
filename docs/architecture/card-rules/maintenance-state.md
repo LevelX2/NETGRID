@@ -72,6 +72,33 @@ Zahlung gebunden. Die Aufdeckungen verwenden die normale Expose-Auflösung
 einschließlich Verhinderung. Weder der laufende Run noch das Aufdecken sind
 eine zweite Aktivierung der inzwischen abgeschalteten Quelle.
 
+## Bezahlte Verstärkung anderer ICE bei Runbeginn
+
+`boost_other_fort_ice_at_run_start` bindet eine schon bei Runbeginn aktive
+eigene ICE-Quelle an das bestehende Korp-Runbeginnfenster. Es entsteht kein
+zusätzliches Rezfenster. Vor der Abschaltung werden alle anderen aktuell
+schützenden ICE dieses Forts als vollständige Zielmenge gebunden; mindestens
+ein Ziel ist erforderlich. Auch ungerezzte oder überlastete Ziele zählen.
+Die aktuelle Choice und ihr gesamter Zielumfang werden vor Zahlung erneut geprüft.
+
+Die Quelle bezahlt `enter_maintenance`; die einzelnen positiven Beiträge in
+`RunState.runIceStrengthBonuses` gehören anschließend zum Run und nicht zur
+Aktivität der Quelle. Mehrere Kopien addieren sich. Die gemeinsame Stärkeberechnung
+verrechnet sie zusammen mit bestehenden Beiträgen und Belastung. Installierte
+Verschiebung und Derezzen erhalten die Zielbindung; Verlassen der Installation
+entfernt sie. Neue oder neu installierte ICE erben keinen Beitrag. Jedes Runende
+entfernt die Boni mit dem Runzustand, nicht den Überlastungsmarker.
+
+**Atlas (699, MW-C39)** verwendet +3 Stärke und Wartung für 1 Aktion + 3 Credits.
+Die Tests unter `tests/maintenance-window/atlas/` prüfen native Aktivierung,
+Grenzen, verdeckte Empfänger und späteren Rez, mehrere Kopien, Quellenverlust,
+neue Ziele, Runende, Wartung, Investment-Firm-Fortsetzung und Replay.
+Die native KI-Auswahl liegt beim vorhandenen Defense-Runbeginnowner.
+`apps/web/app/atlas-chronicle.test.tsx` prüft Angebot, Nutzung, Verzicht und
+Wartung im gerenderten ChroniclePanel in DE/EN/FR aus beiden Sichten. Öffentliche
+Ergebnisse nennen Quelle, Fort, Positionen, Betrag und Abschaltung; geheime
+Empfängeridentitäten bleiben privat.
+
 ## Wiederherstellung und Zustandsdauer
 
 Die normale Wartung ist nur bei installierter überlasteter Karte im eigenen
