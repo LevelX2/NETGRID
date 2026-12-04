@@ -315,7 +315,7 @@ async function fixture(t: TestContext, basicDesign = false) {
 }
 
 test(
-  "Firefox zählt laufende Aufgaben je Menübereich live und zeigt Stillstand ausdrücklich als null",
+  "Firefox trennt Kartenbestand je Phase und aktive Worker, aktualisiert Freigaben und kennzeichnet veraltete Zahlen",
   { timeout: 45000 },
   async (t) => {
     const f = await fixture(t, true);
@@ -345,16 +345,53 @@ test(
     const complete = task("complete-fixture", "perspective");
     complete.status = "accepted";
     state.tasks = [design, production, quality, waiting, complete];
+    const productionStatuses = [
+      "queued",
+      "elaborating",
+      "paused",
+      "attention",
+      "producing",
+      "queued",
+      "elaborating",
+      "producing",
+    ] as const;
+    const approve = (index: number) => {
+      const card = state.basicDesignCards[index]!;
+      card.approval = {
+        orderId: card.currentOrderId,
+        approvedAt: "2026-12-04T07:00:00Z",
+        versionHash: hash("navigation-fixture:" + card.targetId),
+      };
+    };
+    state.basicDesignCards.forEach((card, index) => {
+      card.status =
+        index < 2
+          ? "awaiting_approval"
+          : index < 10
+            ? productionStatuses[index - 2]!
+            : "implemented";
+      if (index >= 2 && index < 10) approve(index);
+    });
     await f.page.route("**/api/state", (route) =>
       route.fulfill({ json: state }),
     );
     await f.page.setViewportSize({ width: 1280, height: 900 });
     await f.page.goto(f.url + "/#cards");
     const counts = f.page.locator(".nav-activity");
-    await expect(counts).toHaveText(["3", "1", "1", "0", "3", "1"]);
+    const phases = f.page.locator(".nav-card-count");
+    await expect(counts).toHaveText([
+      "3 aktiv",
+      "0 aktiv",
+      "3 aktiv",
+      "1 aktiv",
+    ]);
+    await expect(phases).toHaveText(["2 Karten", "8 Karten"]);
     await expect(
-      f.page.locator('[data-activity-view="production"]'),
-    ).toHaveAttribute("title", "1 laufende Aufgabe in diesem Bereich.");
+      f.page.locator('[data-activity-view="overview"]'),
+    ).toHaveAttribute("title", "3 aktive Worker insgesamt.");
+    await expect(
+      f.page.locator('[data-card-phase="production"]'),
+    ).toHaveAttribute("title", /8 Karten in der Umsetzung/);
     await expect.poll(() => f.stats().streamRequests).toBeGreaterThan(0);
     const next = async () => {
       state.revision = f.command("comment", {
@@ -385,23 +422,41 @@ test(
     design.status = quality.status = "accepted";
     production.basicDesign!.kind = "production";
     state.tasks.push(setline, general);
+    approve(0);
     await next();
-    await expect(counts).toHaveText(["3", "0", "1", "1", "3", "0"]);
+    await expect(counts).toHaveText([
+      "3 aktiv",
+      "1 aktiv",
+      "3 aktiv",
+      "0 aktiv",
+    ]);
+    await expect(phases).toHaveText(["1 Karte", "9 Karten"]);
     setline.status = general.status = "submitted";
     design.status = "running";
     design.basicDesign!.kind = "perspective";
     production.basicDesign!.kind = "specialist";
     complete.status = "running";
     complete.basicDesign!.kind = "integration";
+    approve(1);
     await next();
-    await expect(counts).toHaveText(["3", "2", "1", "0", "3", "0"]);
+    await expect(counts).toHaveText([
+      "3 aktiv",
+      "0 aktiv",
+      "3 aktiv",
+      "0 aktiv",
+    ]);
+    await expect(phases).toHaveText(["0 Karten", "10 Karten"]);
     await f.page.setViewportSize({ width: 390, height: 844 });
-    for (const node of await counts.all()) {
+    for (const node of await f.page
+      .locator(".nav-activity, .nav-card-count")
+      .all()) {
       const geometry = await node.evaluate((badge) => {
         const bounds = badge.getBoundingClientRect();
         const link = badge.closest("a")!.getBoundingClientRect();
         return {
-          view: badge.getAttribute("data-activity-view"),
+          view:
+            badge.getAttribute("data-activity-view") ??
+            badge.getAttribute("data-card-phase"),
           badge: {
             left: bounds.left,
             right: bounds.right,
@@ -427,17 +482,27 @@ test(
     );
     for (const item of state.tasks)
       if (item.status === "running") item.status = "submitted";
+    state.basicDesignCards[2]!.status = "implemented";
     await next();
-    await expect(counts).toHaveText(Array(6).fill("0"));
+    await expect(counts).toHaveText(Array(4).fill("0 aktiv"));
+    await expect(phases).toHaveText(["0 Karten", "9 Karten"]);
     await expect(
       f.page.locator('.nav-activity[data-state="idle"]'),
-    ).toHaveCount(6);
+    ).toHaveCount(4);
     state.controller.online = false;
     await next();
-    await expect(counts).toHaveText(Array(6).fill("–"));
+    await expect(counts).toHaveText(Array(4).fill("– aktiv"));
+    await expect(phases).toHaveText(["0 Karten", "9 Karten"]);
+    await expect(
+      f.page.locator('.nav-card-count[data-state="stale"]'),
+    ).toHaveCount(2);
+    await expect(phases.nth(1)).toHaveAttribute("title", /Gespeicherter Stand/);
     state.controller.online = true;
     await next();
-    await expect(counts).toHaveText(Array(6).fill("0"));
+    await expect(counts).toHaveText(Array(4).fill("0 aktiv"));
+    await expect(
+      f.page.locator('.nav-card-count[data-state="current"]'),
+    ).toHaveCount(2);
     assert.deepEqual(f.pageErrors, []);
   },
 );
@@ -1066,7 +1131,7 @@ test(
       "Live verbunden",
     );
     await expect(f.page.locator(".nav-activity")).toHaveText(
-      Array(6).fill("–"),
+      Array(4).fill("– aktiv"),
     );
     await f.start();
     f.runThree();
@@ -1077,7 +1142,7 @@ test(
     await expect(f.page.locator("#connection-status")).toHaveText(
       "Live verbunden",
     );
-    await expect(f.page.locator("#nav-task-count")).toHaveText("3");
+    await expect(f.page.locator("#nav-task-count")).toHaveText("3 aktiv");
     assert.notEqual(
       (await f.page.context().cookies()).find(
         (c) => c.name === "studio_session",
