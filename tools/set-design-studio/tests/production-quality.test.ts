@@ -827,6 +827,7 @@ test("Layout übernimmt den gebundenen Renderer und seine gemeinsamen Satzquelle
   const paths = [
     catalog.rendering.renderer,
     "scripts/lib/card-face-layout.mjs",
+    "scripts/lib/card-face-layout.test.mjs",
     ...catalog.documents
       .filter((entry) => entry.group === "layout")
       .map((entry) => entry.path),
@@ -865,11 +866,12 @@ test("Layout übernimmt den gebundenen Renderer und seine gemeinsamen Satzquelle
       readFileSync(path.join(source, relative), "utf8"),
       "Geprüfte Satzkorrektur\n",
     );
-  writeFileSync(path.join(workspace, "foreign-rule.ts"), "Keine Layoutquelle");
+  const foreignTest = "scripts/lib/foreign-rule.test.mjs";
+  writeFileSync(path.join(workspace, foreignTest), "Keine Layoutquelle");
   await assert.rejects(() => publishProductionLayout(production, () => {}), {
     code: "PRODUCTION_LAYOUT_SCOPE",
   });
-  assert.equal(existsSync(path.join(source, "foreign-rule.ts")), false);
+  assert.equal(existsSync(path.join(source, foreignTest)), false);
 });
 
 for (const conflict of [false, true])
