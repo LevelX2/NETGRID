@@ -8,6 +8,7 @@ import { iceStrengthFieldSvg } from "../../../scripts/lib/ice-strength-field.mjs
 import { SENTRY_GEOMETRY, sentryCardSvg } from "../../../scripts/lib/sentry-card-renderer.mjs";
 import { nodeFrameBase, nodeFrameOverlay } from "../../../scripts/lib/node-card-frame.mjs";
 import { operationFrameBase, operationFrameOverlay } from "../../../scripts/lib/operation-card-frame.mjs";
+import { RUNNER_FRAME_PROFILES, runnerFrameBase, runnerFrameOverlay, runnerStrengthFieldSvg } from "../../../scripts/lib/runner-card-frame.mjs";
 
 export { WIDTH, HEIGHT, xml };
 export const FAMILIES = [
@@ -21,11 +22,9 @@ const PALETTES = {
   node: { accent: "#7cb242", light: "#e8efb9", ink: "#1c3021", metal: "#7e9b51" },
   upgrade: { accent: "#c4cdd4", light: "#e3e8ec", ink: "#20272d", metal: "#8998a5" },
   operation: { accent: "#a35d33", light: "#f1e5c8", ink: "#2a180e", metal: "#a85c2b" },
-  program: { accent: "#a4b49e", light: "#0d1b14", ink: "#c4e7ac", metal: "#9cae9b" },
-  icebreaker: { accent: "#a4b49e", light: "#0d1b14", ink: "#c4e7ac", metal: "#9cae9b" },
-  hardware: { accent: "#b9b874", light: "#111c13", ink: "#c7e7a3", metal: "#9d9f79" },
-  resource: { accent: "#8ea99b", light: "#101d15", ink: "#c5e5ac", metal: "#879f90" },
-  prep: { accent: "#8eac5d", light: "#101b13", ink: "#c9e8aa", metal: "#92a282" },
+  ...Object.fromEntries(Object.entries(RUNNER_FRAME_PROFILES).map(([family, p]) =>
+    [family, { accent: p.accent, light: p.paper, ink: p.ink, metal: p.edge }],
+  )),
 };
 
 export function geometry(family, iceKind = "wall", { rulesInset: requestedRulesInset } = {}) {
@@ -82,15 +81,30 @@ export function geometry(family, iceKind = "wall", { rulesInset: requestedRulesI
       max: 36,
       min: 28,
       fontFamily: "Arial,sans-serif",
-      lineHeight: 1.23,
+      lineHeight: family === "prep" ? 1.2 : 1.23,
       paragraphGap: 0.46,
       color: PALETTES[family].ink,
     },
   };
 }
 
-export function normalCardGeometry(cardDefinitionId, family, iceKind = "wall") {
-  const result = geometry(family, iceKind);
+// Retain the actual DE/EN picture/text boundaries of these published Runner
+// faces. These are fixed printing profiles, never automatic text expansion.
+const RUNNER_PRINT_PROFILES = {
+  644: { family: "hardware", de: 120, en: 60 },
+  650: { family: "hardware", de: 120, en: 60 },
+  651: { family: "resource", de: 60, en: 60 },
+  676: { family: "hardware", de: 60, en: 60 },
+  677: { family: "resource", de: 120, en: 120 },
+  686: { family: "program", de: 60, en: 60 },
+  687: { family: "program", de: 200, en: 200 },
+};
+
+export function normalCardGeometry(cardDefinitionId, family, iceKind = "wall", locale) {
+  const profile = RUNNER_PRINT_PROFILES[cardDefinitionId];
+  if (profile && (profile.family !== family || !Number.isSafeInteger(profile[locale])))
+    throw Error(`Missing fixed Runner printing profile: ${cardDefinitionId}/${family}/${locale}`);
+  const result = geometry(family, iceKind, profile ? { rulesInset: profile[locale] } : {});
   // Approved DE/EN Priority Relay print: compact type, full-size illustration.
   if (cardDefinitionId === 671) {
     if (family !== "node") throw new Error("Priority Relay requires the Node frame.");
@@ -199,6 +213,7 @@ function iceLowerPanel(card, id) {
 }
 
 function frameBase(card, id, p) {
+  if (Object.hasOwn(RUNNER_FRAME_PROFILES, card.family)) return runnerFrameBase(id, card.family, card.geometry ?? geometry(card.family));
   if (card.family === "node") return nodeFrameBase(id, card.geometry ?? geometry("node"));
   if (card.family === "operation") return operationFrameBase(id, card.geometry ?? geometry("operation"));
   if (card.family === "upgrade") {
@@ -265,6 +280,7 @@ function upgradeSideAttachments(id, inset) {
 }
 
 function frameOverlay(card, id, p) {
+  if (Object.hasOwn(RUNNER_FRAME_PROFILES, card.family)) return runnerFrameOverlay(id, card.family, card.geometry ?? geometry(card.family));
   if (card.family === "node") return nodeFrameOverlay(id, card.geometry ?? geometry("node"));
   if (card.family === "operation") return operationFrameOverlay(id, card.geometry ?? geometry("operation"));
   let content = "";
@@ -291,16 +307,6 @@ function frameOverlay(card, id, p) {
       content += path("M541 603l17-11h154v34", "#8ab8eb", 2);
       for (let i=0; i<4; i++) content += rect(48, 696+i*67, 28, 30, "#9ac959", 'stroke="#243c35" stroke-width="3" rx="3"');
     }
-    if (card.family === "hardware") {
-      for (let i=0; i<6; i++) content += `<path d="M690 ${752+i*40}l26 -27v23l-26 27Z" fill="#d7c557"/>`;
-    }
-    if (card.family === "resource") {
-      content += path("M47 652q32 22 0 55q-22 26 0 52q26 26 0 55q-23 26 0 52q26 26 0 55", "#485f4e", 15);
-      content += path("M47 652q32 22 0 55q-22 26 0 52q26 26 0 55q-23 26 0 52q26 26 0 55", "#a7b88e", 3);
-    }
-    if (card.family === "prep") {
-      content += path("M700 672v99h-14v54h15v79h-11v81", "#8eac6e", 6);
-    }
   }
   content += `<path d="M38 38H629L583 114H38Z" fill="${card.family === "upgrade" ? "#10181e" : "#09140f"}" stroke="${p.accent}" stroke-width="4"/>`;
   content += `<path d="M640 36H716V128l-39 16l-37 -15Z" fill="#172e19" stroke="#86a943" stroke-width="3"/>`;
@@ -323,7 +329,8 @@ function fieldLayer(card, layout, id, p, mode) {
   if (mode === "background") return `<g id="${id}-fields"/>`;
   const g = card.geometry ?? geometry(card.family);
   let out = `<g id="${id}-field-title"><text x="${g.title.x}" y="${g.title.y}" fill="#f5f4e6" font-family="Impact,Arial Narrow,Arial" font-size="${layout.titleFont}">${xml(card.title)}</text></g>`;
-  out += `<g id="${id}-field-cost"><text x="677" y="92" text-anchor="middle" fill="#fbf9db" font-family="Impact,Arial Narrow,Arial" font-size="54">${xml(card.cost)}</text><text x="677" y="119" text-anchor="middle" fill="#bbd295" font-family="Arial" font-size="15" font-weight="700">${xml(card.costLabel)}</text></g>`;
+  const runner = Object.hasOwn(RUNNER_FRAME_PROFILES, card.family);
+  out += `<g id="${id}-field-cost"><text x="677" y="92" text-anchor="middle" fill="${runner ? p.ink : "#fbf9db"}" font-family="Impact,Arial Narrow,Arial" font-size="54">${xml(card.cost)}</text><text x="677" y="119" text-anchor="middle" fill="${runner ? p.ink : "#bbd295"}" font-family="Arial" font-size="15" font-weight="700">${xml(card.costLabel)}</text></g>`;
   out += `<g id="${id}-field-type"><text x="${g.type.x}" y="${g.type.y}" fill="${p.ink}" font-family="${xml(g.type.fontFamily)}" font-size="${layout.typeFont}" font-weight="700" letter-spacing="${g.type.letterSpacing}">${xml(card.typeLabel)}</text></g>`;
   out += `<g id="${id}-field-rules" fill="${g.rules.color}" font-family="${xml(g.rules.fontFamily)}" font-size="${layout.ruleFont}">${layout.lines
     .map((l) =>
@@ -344,7 +351,7 @@ function fieldLayer(card, layout, id, p, mode) {
   }
   out += flavorTextSvg(layout.flavor, g.rules.color);
   if (card.strength !== null && card.strength !== undefined)
-    out += `<g id="${id}-field-strength">${card.family === "ice" ? iceStrengthFieldSvg(card.strength, id) : badge(654, 946, "STR", card.strength, id)}</g>`;
+    out += `<g id="${id}-field-strength">${card.family === "ice" ? iceStrengthFieldSvg(card.strength, id) : card.family === "icebreaker" ? runnerStrengthFieldSvg(card.strength, card.locale) : badge(654, 946, "STR", card.strength, id)}</g>`;
   if (card.points !== null && card.points !== undefined)
     out += `<g id="${id}-field-points">${badge(654, 946, card.pointsLabel ?? "POINTS", card.points, id)}</g>`;
   if (card.trash !== null && card.trash !== undefined)

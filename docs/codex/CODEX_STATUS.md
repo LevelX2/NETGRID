@@ -108,6 +108,13 @@ Punkte-, Stärke- und Trashanzeigen.
 Argus besitzt die kurze Überlastungs-/Wartungsfassung zusätzlich auf
 Französisch. Die drei Fassungen nennen die Korp-Wahl und die Abschaltung der
 Subroutinen ausdrücklich und verwenden denselben kleinen kursiven Hinweis.
+Die 35 vorhandenen eigenen Runnerkarten verwenden in beiden Sprachfassungen
+die am 04.12.2026 gewählten dunklen Typrahmen: Graphitmodule für Programme
+und Icebreaker, dunklen Stahl mit Messing für Hardware, olivfarbene Kabelzüge
+für Ressourcen und Aubergine mit kupfernen Impulslinien für Preps. Die 70
+vollständigen Bilder erhalten Illustrationen, Werte und aktuelle CardSpec-Texte.
+Der normale Renderer verwendet dieselbe gemeinsame Rahmenquelle; Bestand und
+Galerie führt die [Runner-Bildübersicht](../ui-designsets/runner-frames/README.md).
 Lichtbogenlampe verwendet denselben kurzen Aufbau in Deutsch und Englisch und
 passt wieder in das normale Bild- und Textfenster. Die gemeinsame
 [Mechanikregel](../architecture/card-rules/maintenance-state.md) definiert
