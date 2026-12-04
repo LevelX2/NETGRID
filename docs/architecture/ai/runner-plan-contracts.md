@@ -1,7 +1,7 @@
 # Runner-Planowner: Aufgaben und Grenzen
 
 Status: **aktuelle fachliche Verträge mit ausdrücklich offenen Fähigkeiten**  
-Stand: 2026-12-02
+Stand: 2026-12-04
 
 Die [Ownerkarte](README.md#planowner-und-implementierungen) verbindet jede
 registrierte Modul-ID mit ihrer Implementierung. Diese Seite definiert die
@@ -1324,6 +1324,18 @@ Registry, Live-Runtime oder Central-Implementierung zurück.
 
 ## 4. `runner.rig_and_coverage`
 
+Eine konkrete, durch bekanntes gerezztes ICE blockierte Route darf eine
+weitere Basiskarte als Antwortsuche begründen, auch nach einem Draw bei voller
+Hand. Eine passende Antwort muss im eigenen Stack möglich und ihr bekannter
+Einbaupreis zusätzlich zum Mindestkreditboden gedeckt sein. Eine passende
+Handantwort, ein leerer Stack, ein bereits erreichbarer Pfad oder ausschließlich
+unbekanntes ICE rechtfertigen diese Ausnahme nicht. Sie bleibt an den
+Coverage-Owner und dessen aktuelle Draw-Action gebunden; nach jeder privaten
+Beobachtung werden Bedarf und Angebote neu bewertet. Die allgemeine
+Vollhandrotation und die normale Zugkadenz erhalten dadurch keine Ausnahme.
+Die nativen Regressionen in `coverage-credit-draw-real-engine.test.ts`
+prüfen Engine-Ausführung, Gegenfälle und Replay.
+
 Eine normale Reparatur kann die bestehende Phase `prepare_coverage` erfüllen,
 wenn die installierte gewartete Quelle die konkrete Breaker-Lücke schließt.
 Der Owner bindet das aktuelle Engine-Angebot mit vollem Preis und quotiert den
@@ -2068,6 +2080,15 @@ Quellbindung, unveränderte Action/Ownership und exakte Optionszahlen.
 
 ## 5. `runner.develop_board_and_hand`
 
+Wartungspreise und ausschließlich zweckgebundenes Wartungsguthaben sind keine
+allgemeinen Einkommens- oder Aktionswirtschaftsprovider. Die persistente
+Funktionsbewertung trennt anhand der strukturierten Effekte tatsächliche
+Credit-Einkommen, dessen Timing und Installationsrabatte. Eine installierte
+Wartungsquelle darf eine anders wirkende Wirtschaftsinstallation nicht als
+bereits abgedecktes Duplikat sperren. Die API-gebundenen D118-/D119-Checkpoints
+von `match_ecf106d324087122` sichern die wieder zugelassenen Installationen
+mit Plan, Step und aktueller LegalAction ab.
+
 Normale Wartung kann mehrere Engine-gequotete Zahlungsrouten besitzen.
 Die Zahlungsbeträge bleiben durch die Input-DTO-Grenze erhalten und werden
 als routenbestimmende Choices an den TurnPlan gebunden. Die Action-Semantik
@@ -2570,7 +2591,9 @@ zwei Draw Taxes. Economy- und Tax-Projektionstests sichern getrennte Brutto-
 und Nettowerte. Das ist begrenzte Entscheidungsevidence, kein Nachweis einer
 allgemeinen Spielstärkeverbesserung; produktives Verhalten bleibt unverändert.
 
-Eine bereits überfüllte Hand sperrt weiterhin generischen Draw. Eine an eine
+Eine bereits überfüllte Hand sperrt weiterhin generischen Draw. Die oben
+gebundene finanzierte Suche für einen bekannten blockierten ICE-Pfad bleibt
+eine konkrete Coverage-Ausnahme. Eine an eine
 sichtbare terminale Remote-Bedrohung gebundene Coverage-Suche darf dagegen
 auch dann eine legale Basiskarte ziehen, wenn eine passende Antwort im eigenen
 Stack verbleibt. Das Handlimit darf diesen bereits begründeten P2-Bedarf nicht
@@ -3585,6 +3608,18 @@ erzeugen. „Abwehr“ bezeichnet damit das Ziel, nicht nur eine aktuell
 verfügbare Abwehraktion.
 
 ## 8. `runner.convert_run_window`
+
+Beim Zugriff zählt eine kanonische, bedingungsfreie und unbegrenzt wiederholbare
+Korp-Hauptaktion mit genau einer Aktion als Kosten und ausschließlich
+allgemeinem Creditgewinn als Aktionswirtschaft. Ihr Gewinn oberhalb eines
+Basiscredits erhält einen begrenzten Trash-Impact von 900 je Netto-Credit.
+Kartenverbrauch, weitere Preise, Bedingungen und Nutzungslimits begründen
+diesen Wert nicht. Für diese profitable Wirtschaftsunterbrechung wird der
+aktuelle Mindestkreditboden statt der allgemeinen gewünschten Aufbaureserve
+verwendet; konkrete Parent-Reserven bleiben erhalten. Die native Regression
+`action-economy-trash.native.test.ts` prüft Auswahl, Run-Owner, Zahlung und
+Replay; `runner-access-trash-impact.test.ts` prüft Quellenverbrauch und
+gebundene Reserven.
 
 Ein bezahlter Post-Pass-Countereffekt verwendet denselben Run-Owner.
 `currentPostPassCounterFacts` bindet die aktuelle Capability, Quelle, Ziel,
