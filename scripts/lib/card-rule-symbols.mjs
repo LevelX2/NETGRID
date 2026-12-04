@@ -193,7 +193,7 @@ export function ruleTextGroups(
     .map((match) => ({ index: match.index, raw: match[0] }));
   matches.push(...trash);
   matches.push(
-    ...[...text.matchAll(/\b(?:0|[1-9]\d*|X)(?=\s+(?:allgemein\s+verfügbaren?|unrestricted)\s+credits?\b)/giu)].map(match => ({
+    ...[...text.matchAll(/\b(?:0|[1-9]\d*|X)(?=\s+(?:allgemein\s+verfügbaren?|unrestricted|weitere[nmrs]?|additional)\s+credits?\b)/giu)].map(match => ({
       index: match.index,
       raw: match[0],
       symbol: "gridmark",

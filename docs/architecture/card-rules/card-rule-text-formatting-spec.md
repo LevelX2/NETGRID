@@ -228,6 +228,12 @@ Nutzerwunsch eine helle Zahl direkt im grünen Kostenfeld; dieses Kopfkostenfeld
 ist ausdrücklich von der Coinform ausgenommen. Der schwarze Credit-Stil gilt
 gleichermaßen für alle Kartenfamilien und beide Kartenbildsprachen.
 
+Bei qualifizierten Beträgen wie „1 weiteren Credit“ und „1 additional credit“
+setzt der Formatter die Zahl in dieselbe Credit-Münze. Qualifikation und
+Einheit bleiben als Text erhalten; der vollständige kanonische Wortlaut ist
+weiterhin rekonstruierbar. Mengen anderer Gegenstände, etwa „1 installiertes
+ungerezztes ICE“, erhalten dadurch kein Credit-Symbol.
+
 Die schwarzen Credit-Münzen erhalten einen kräftigen, hellgrauen Außenring mit
 24 flachen Zacken,
 damit ihre Kontur auch auf dunklen Programm- und Runner-Textfeldern sichtbar
