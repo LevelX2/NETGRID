@@ -35,6 +35,13 @@ Das zusätzliche Set **Wartungsfenster / Maintenance Window** ist über die norm
 CardSpec-Discovery im Katalog, Deckbau und Spiel eingebunden. Den aktuellen
 implementierten Bestand führt der generierte
 [CardSpec-Importindex](../../packages/cards/src/generated/card-spec-import-index.ts).
+Nur eine Kleinigkeit / Just a Small Favor 718 (MW-R48) ergänzt einen Prep
+für null Spielcredits: zuerst zwei Credits, danach eine Karte. Sie verwendet
+die vorhandenen Gewinn- und Zieheffekte, einschließlich leerem Stapel und
+Ziehsteuer. Native Ausführung, KI-Ausspielen und KI-Ziehsteuerauflösung,
+Revalidierung, Replay sowie die gerenderte DE-/EN-/FR-Chronik aus beiden
+Sichten sind fokussiert geprüft. Ziehsteuer-Ergebnisse verwenden den
+lokalisierten Quellnamen. Illustration und Kartensatz folgen separat.
 Für den nächsten Ausfall / For the Next Breakdown 715 (MW-R45) ergänzt
 drei bei Installation finanzierte endliche Credits ausschließlich für normale
 Wartung, mit freiwilliger Quellenaufteilung und Selbsttrash bei leerem Vorrat.

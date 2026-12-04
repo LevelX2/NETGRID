@@ -126,6 +126,11 @@ selben Ereignis benennen. Unterbrechende Ziehsteuern und Ziehersatz behalten
 Rez-/Creditkosten, Tags und die tatsächliche Ablagefolge in der Chronik.
 `back-online-chronicle.test.ts` prüft DE/EN/FR aus beiden Spielersichten
 für diese unterbrochenen Ziehfolgen einschließlich beider Ablagevarianten.
+Ziehsteuer-Ergebnisse beziehen den Quellnamen aus der öffentlichen
+Definitionsbindung und dem Präsentationskatalog; die Übersetzungsnachricht
+enthält keinen festen Kartennamen. `just-a-small-favor-chronicle.test.tsx`
+prüft Creditgewinn, tatsächlichen Nachzug und beide Steuerentscheidungen im
+gerenderten Panel in DE/EN/FR aus beiden Sichten.
 
 Die Wertungswahl zwischen Kartenziehen und einer Nicht-Agenda-Installation
 verwendet `corp_score_draw_or_install`. Native und nummerierte Optionen

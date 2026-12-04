@@ -451,6 +451,7 @@ export function chronicleEventDetail(
       parts.push(
         t("details.drawTaxChoice", {
           subject,
+          source,
           credits: known(n("drawTaxCreditsPaid")),
           tags: known(n("drawTaxTagsAdded")),
         }),
