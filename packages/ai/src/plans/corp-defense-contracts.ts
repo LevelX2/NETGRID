@@ -6,6 +6,7 @@ import { type KnownCorpFundedIceInstallRouteProjection } from "../runtime/corp-f
 import { type ExactProbability } from "../runtime/corp-score-protection-assessment";
 
 import type { CorpRunStartIceMoveTarget } from "../actions/run-start-ice-move-facts";
+import type { CorpRunStartIceStrengthTarget } from "../actions/run-start-ice-strength-facts";
 import type { CorpScorePriorityClass } from "./corp-score-contracts";
 
 export type CorpDefenseSignalBase = {
@@ -33,6 +34,7 @@ export type CorpGenericDefenseSignal = CorpDefenseSignalBase & {
     | "prepare_access_protection"
     | "resolve_install_targets"
     | "resolve_encounter_augmentation"
+    | "resolve_root_to_hq"
     | "resolve_rez_subtype"
     | "resolve_archives_root_rez"
     | "resolve_run_redirect"
@@ -109,9 +111,18 @@ export type CorpGenericDefenseSignal = CorpDefenseSignalBase & {
   }>;
   choiceResolution?:
     | {
+        kind: "root_to_hq";
+        choiceId: string;
+        choiceSource: "successful_run.corp_root_to_hq";
+        sourceStateVersion: number;
+        sourceCardId: string;
+        runId: RunId;
+        selectedOptionIds: string[];
+      }
+    | {
         kind: "encounter_augmentation";
         choiceId: string;
-        choiceSource: "ice_encounter.optional_counter_subroutine";
+        choiceSource: "ice_encounter.optional_counter_subroutine" | "ice_encounter.optional_strength_counter";
         sourceStateVersion: number;
         sourceCardId: string;
         runId: RunId;
@@ -221,6 +232,15 @@ export type CorpGenericDefenseSignal = CorpDefenseSignalBase & {
           serverId: string;
           creditCost: number;
         };
+      }
+    | {
+        kind: "start_run_ice_strength";
+        choiceId: string;
+        sourceStateVersion: number;
+        runId: RunId;
+        originalServerId: string;
+        selectedOptionId: string;
+        target: CorpRunStartIceStrengthTarget;
       }
     | {
         kind: "start_run_ice_move";

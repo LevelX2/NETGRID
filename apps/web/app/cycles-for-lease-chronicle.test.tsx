@@ -1,0 +1,116 @@
+import { listPublicCardViews } from "@netgrid/cards/server";
+import { getPlayerView } from "@netgrid/engine";
+import { renderToStaticMarkup } from "react-dom/server";
+import { createTranslator } from "use-intl/core";
+import { IntlProvider } from "use-intl/react";
+import { expect, it } from "vitest";
+import {
+  CARD,
+  fixture,
+  runnerTurn,
+  endRunnerTurn,
+  run,
+  choose,
+} from "../../../tests/maintenance-window/cycles-for-lease/fixture";
+import { ChroniclePanel } from "../features/chronicle/ChroniclePanel";
+import {
+  formatChronicleEffectItems,
+  formatChronicleEvent,
+  type ChronicleTranslate,
+} from "./chronicle";
+import de from "../messages/de.json";
+import en from "../messages/en.json";
+import fr from "../messages/fr.json";
+
+const messages = { de, en, fr };
+it.each(["de", "en", "fr"] as const)(
+  "renders real fort income and no phantom payout in %s, from both sides",
+  (locale) => {
+    const translate = createTranslator({
+      locale,
+      messages: messages[locale],
+      namespace: "Chronicle",
+      onError: (error) => {
+        throw error;
+      },
+    }) as unknown as ChronicleTranslate;
+    const presentations = Object.fromEntries(
+      listPublicCardViews().map((card) => [
+        card.cardDefinitionId,
+        { title: card.localizations?.[locale]?.title ?? card.title },
+      ]),
+    );
+    for (const mode of ["paid", "blocked", "hidden", "ordered"] as const) {
+      const f = fixture(
+        mode === "ordered" ? [CARD, CARD] : [CARD],
+        mode !== "hidden",
+      );
+      let state = runnerTurn(f.state);
+      if (mode === "blocked") state = run(state, f.servers[0]!);
+      state = endRunnerTurn(state);
+      const ordering = state;
+      if (mode === "ordered") state = choose(state, "source_" + f.sources[0]);
+      for (const side of ["corp", "runner"] as const) {
+        const view = getPlayerView(state, side);
+        const event = view.publicEvents.at(-1)!;
+        const effects = formatChronicleEffectItems(
+          event,
+          side,
+          presentations,
+          translate,
+        ).filter((item) => item.cardDefinitionId === CARD);
+        expect(effects).toHaveLength(
+          mode === "paid" ? 1 : mode === "ordered" ? 2 : 0,
+        );
+        for (const effect of effects) {
+          expect(effect.title).toContain(presentations[CARD]!.title);
+          expect(effect.title).toMatch(/2.*(Credits|credits|crédits)/);
+          expect(effect.title).toContain("Remote");
+        }
+        const events =
+          mode === "ordered"
+            ? [...getPlayerView(ordering, side).publicEvents.slice(-1), event]
+            : [event];
+        const opened =
+          mode === "ordered"
+            ? formatChronicleEvent(events[0]!, side, {
+                cardPresentationsById: presentations,
+                translate,
+              })
+            : undefined;
+        if (opened) {
+          expect(opened.title).toContain(presentations[CARD]!.title);
+          expect(opened.title).toMatch(/wählt|chooses|choisit/);
+          for (const server of f.servers)
+            expect(opened.title).toContain(server.slice(1));
+        }
+        const html = renderToStaticMarkup(
+          <IntlProvider
+            locale={locale}
+            messages={messages[locale]}
+            timeZone="UTC"
+          >
+            <ChroniclePanel
+              events={events}
+              side={side}
+              cardDetailsById={{}}
+              cardPresentationsById={presentations}
+              displayMode="text-card"
+              detailMode="simple"
+              cardLanguage="en"
+              onFocusCard={() => {}}
+            />
+          </IntlProvider>,
+        );
+        const text = html.replace(/<[^>]*>/g, "");
+        for (const effect of effects) expect(text).toContain(effect.title);
+        if (opened) expect(text).toContain(opened.title);
+        if (mode === "hidden" || mode === "blocked")
+          expect(text).not.toContain(presentations[CARD]!.title);
+        expect(text).not.toMatch(
+          /Aktion ausgeführt|Auswahl aufgelöst|Action executed|Choice resolved/,
+        );
+      }
+    }
+  },
+);

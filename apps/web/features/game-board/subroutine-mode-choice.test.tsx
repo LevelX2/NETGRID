@@ -11,6 +11,7 @@ import {
   encounter,
   openModes,
 } from "../../../../tests/maintenance-window/modal-ice/fixture";
+import { fixture as hourglassFixture } from "../../../../tests/maintenance-window/hourglass/fixture";
 import { choicePromptPresentationLabel } from "../../app/action-board-ui";
 import type { AppLocale } from "../../i18n/locale";
 import type { PlayerView } from "../../lib/presented-player-view";
@@ -31,7 +32,7 @@ vi.mock("react-dom", async (importOriginal) => ({
 const messages = { de, en, fr };
 const presentations = Object.fromEntries(
   listPublicCardViews()
-    .filter((card) => [658, 659].includes(card.cardDefinitionId))
+    .filter((card) => [658, 659, 705].includes(card.cardDefinitionId))
     .map((card) => [card.cardDefinitionId, card]),
 );
 const noop = () => {};
@@ -202,6 +203,29 @@ describe("printed ICE mode choices", () => {
       },
     );
   }
+
+  it.each(["de", "en", "fr"] as const)(
+    "renders Hourglass's action loss and unconditional stop in %s",
+    (locale) => {
+      const native = getPlayerView(openModes(hourglassFixture().state), "corp");
+      for (const view of [native, buildMatchPlayerOffer(native)]) {
+        const choice = view.pendingChoice!;
+        for (const area of ["run", "panel"] as const) {
+          const markup = renderChoice(view, locale, area);
+          expect(markup).toContain(expected[locale].normal);
+          expect(markup).toContain(expected[locale].overload);
+          for (const option of choice.options) {
+            const presentation = printedSubroutineModeOptionPresentation(
+              choice,
+              option,
+              locale,
+            )!;
+            expect(markup).toContain(`data-tooltip="${presentation.tooltip}"`);
+          }
+        }
+      }
+    },
+  );
 
   it("uses the bound subroutine position instead of renumbering a single modal choice", () => {
     const view = getPlayerView(openModes(encounter(658).state), "corp");

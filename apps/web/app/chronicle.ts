@@ -5809,7 +5809,19 @@ function formatSemanticChronicleEffect(
         subject,
         amount: payOrEndRun ? paidCredits : amount,
         count: amount,
-        source: sourceTitle,
+        source:
+          endRunSubroutine &&
+          visibility !== "redacted" &&
+          targetDefinitionId !== undefined &&
+          targetDefinitionId !== sourceDefinitionId
+            ? translate("details.subroutineExternalSource", {
+                target: sourceTitle,
+                source:
+                  publicCardTitle(targetDefinitionId, cardPresentationsById) ??
+                  stringValue(effect.cardTitle) ??
+                  translate("card.unknown"),
+              })
+            : sourceTitle,
         card: targetTitle ?? "",
         damageType,
         number: subroutineNumber ?? 1,
@@ -6677,8 +6689,22 @@ export function shouldSuppressChronicleEventItem(
   const payload = event.publicPayload ?? {};
   const actionType = stringValue(payload.actionType) ?? event.type;
   if (
+    payload.corpStartOrderSourceDefinitionIds !== undefined ||
+    typeof payload.upgradeBuildStatus === "string" ||
+    typeof payload.scoreBuildStatus === "string" ||
+    payload.normalMaintenanceDrawOpenedSourceDefinitionId !== undefined ||
+    payload.normalMaintenanceDrawStatus !== undefined ||
+    payload.corpRootToHqOpenedDefinitionId !== undefined ||
+    typeof payload.corpRootToHqReturned === "boolean" ||
+    typeof payload.encounterAgendaSubroutineCount === "number" ||
     payload.encounterAugmentationOpened === true ||
-    typeof payload.encounterAugmentationAccepted === "boolean"
+    typeof payload.encounterAugmentationAccepted === "boolean" ||
+    payload.fortRunWindowAbility === "boost_other_fort_ice_at_run_start" ||
+    payload.fortRunWindowAbility === "swap_rezzed_ice_between_forts_at_run_start" ||
+    payload.runStartIceSwapDecision === "offered" ||
+    payload.runStartIceSwapDecision === "declined" ||
+    payload.runStartStrengthDecision === "offered" ||
+    payload.runStartStrengthDecision === "declined"
   )
     return false;
   if (
@@ -6696,7 +6722,7 @@ export function shouldSuppressChronicleEventItem(
     actionType === "resolve_choice" &&
     stringValue(payload.hiddenZoneAction) === "p3_33_private_look"
   )
-    return true;
+    return payload.accessReplacement !== "private_look";
   if (actionType === "resolve_choice") {
     if (
       typeof payload.subroutineModeSelected === "string" ||
@@ -7654,6 +7680,8 @@ function resolvedSubroutineOutcomeText(
         : `verlangt ${creditText(normalizedAmount)}; der Runner hat nicht bezahlt und der Run endet`;
     case "corp_gain_credit":
       return `gibt der Korp ${creditText(normalizedAmount || 1)}`;
+    case "runner_lose_actions":
+      return `lässt den Runner ${normalizedAmount} verbleibende ${normalizedAmount === 1 ? "Aktion" : "Aktionen"} verlieren; der Run läuft weiter`;
     case "runner_lose_credits":
       return `lässt den Runner bis zu ${creditText(normalizedAmount || 1)} verlieren`;
     case "give_runner_tag":

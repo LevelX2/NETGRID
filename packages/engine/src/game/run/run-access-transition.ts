@@ -1,3 +1,4 @@
+import { recordSuccessfulRunnerTurnRun } from "../../mechanics/runner-turn-run-history";
 import { creditGainPublicPayload } from "../economy/credit-gain";
 import type { RandomPurpose } from "@netgrid/shared";
 import { parseRunIdToken, type RunId } from "@netgrid/shared";
@@ -25,6 +26,7 @@ import {
 } from "./run-server-identities";
 import { temporaryEncounterOptionFacts } from "./temporary-encounter-option-facts";
 import { openCorpHqBeforeAccess } from "../hidden-zone/corp-hand-archive";
+import { openCorpRootToHq } from "./corp-root-to-hq";
 import {
   startSuccessfulRunRdReorder,
   resolveSuccessfulRunRdReorder,
@@ -84,6 +86,7 @@ export type RunAccessTransitionHost = {
     hasHiddenResourceAccessStartActions: (
       run: ActiveRun,
       serverId: Exclude<ServerId, "new_remote">,
+      legalAction?: LegalAction,
     ) => boolean;
     advanceArchivesBreachPastNonDecisionCards: (
       legalAction?: LegalAction,
@@ -192,6 +195,7 @@ export function enterAccessFromSuccessfulRun(
   )
     run.runnerMaintenanceEntryAtSuccess =
       run.runnerMaintenanceEntryThisRun === true;
+  recordSuccessfulRunnerTurnRun(host.state, successfulRunServerId(run));
   if (
     startCorpShuffleRunnerGripAfterSuccessfulRunChoice(host, run, legalAction)
   )
@@ -350,7 +354,7 @@ export function enterAccessFromSuccessfulRun(
       ...resolvedPayloadFor(legalAction),
     };
   }
-  if (openCorpHqBeforeAccess(host.state))
+  if (openCorpRootToHq(host.state) || openCorpHqBeforeAccess(host.state))
     return {
       handled: true,
       stateChanged: true,
@@ -369,7 +373,11 @@ export function enterAccessFromSuccessfulRun(
   const accessServerId = run.accessServerOverride ?? run.attackedServerId;
   if (
     !run.hiddenRunnerResourceAccessStartWindowClosed &&
-    host.access.hasHiddenResourceAccessStartActions(run, accessServerId)
+    host.access.hasHiddenResourceAccessStartActions(
+      run,
+      accessServerId,
+      legalAction,
+    )
   ) {
     host.state.run = {
       ...run,

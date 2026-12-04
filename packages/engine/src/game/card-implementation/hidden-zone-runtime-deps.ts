@@ -46,6 +46,7 @@ export function createHiddenZoneCardImplementationRuntimeDeps(
       sourceDefinitionId,
       zone,
       count,
+      insteadOfAccess,
     ) => {
       host.callbacks.startRunnerPrivateLookChoice(
         state,
@@ -54,6 +55,7 @@ export function createHiddenZoneCardImplementationRuntimeDeps(
         sourceDefinitionId,
         zone,
         count,
+        insteadOfAccess,
       );
       return { publicPayload: legalAction.payload ?? {} };
     },

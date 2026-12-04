@@ -10,6 +10,7 @@ import {
   corpVisibleSingleSubroutineIsUnbreakable,
   type KnownCorpScoreProtectionAssessment,
 } from "../../runtime/corp-score-protection-assessment";
+import { visibleRunnerPreparationIncomePerClick } from "@netgrid/engine";
 import { visibleRunnerRunOnlyCredits } from "../../run-analysis/visible-run-credit-budget";
 import {
   conditionalModeTagPressure,
@@ -53,7 +54,7 @@ function stopped(credits: number): KnownCorpScoreProtectionAssessment {
     requiredRandomBreakSuccesses: 0,
     randomBreaks: [],
     runnerCreditsRemainingOnBestAccessPath: credits,
-    evidence: ["engine_current_mode_fee_unaffordable"],
+    evidence: ["engine_current_mode_stops_run"],
   };
 }
 
@@ -72,8 +73,14 @@ export function assessModeContinuation(
   let credits = input.playerView.opponent.credits;
   let runOnly = visibleRunnerRunOnlyCredits(input.playerView.run);
   let immediateStop = false;
+  let actionPressure = 0;
   if (sub.type === "runner_lose_credits")
     credits = Math.max(0, credits - sub.amount!);
+  else if (sub.type === "runner_lose_actions") {
+    const lost = quote.outcomeQuote?.runnerActionsLost;
+    if (lost === undefined) throw Error("corp_mode_action_loss_quote_missing");
+    actionPressure = lost * visibleRunnerPreparationIncomePerClick(rig);
+  } else if (sub.type === "end_the_run") immediateStop = true;
   else if (sub.type === "end_the_run_unless_runner_pays") {
     if (quote.runnerCanPay === undefined) return undefined;
     immediateStop = !quote.runnerCanPay;
@@ -170,6 +177,7 @@ export function assessModeContinuation(
     input.playerView.opponent.credits -
     protection.runnerCreditsRemainingOnBestAccessPath +
     material +
+    actionPressure +
     tagPressure;
   return {
     quote,

@@ -169,6 +169,13 @@ export function buildRunnerAccessStartCardImplementationActions(
       "access_start",
     );
   }
+  const publicReplacementSources = legalActions
+    .filter(
+      (action) =>
+        action.payload?.privateLookReplacesAccess === true &&
+        host.cards.cardInstanceFor(action.source as CardInstanceId)?.faceup === true,
+    )
+    .map((action) => host.cards.definitionFor(action.source as CardInstanceId).id);
   if (!host.actions) throw new Error("Access-Start-Action-Builder fehlt.");
   legalActions.push(
     host.actions.buildLegalAction(
@@ -179,6 +186,14 @@ export function buildRunnerAccessStartCardImplementationActions(
       {
         hiddenRunnerResourceAccessStartContinue: true,
         serverId,
+        ...(publicReplacementSources.length
+          ? {
+              accessReplacementSourceDefinitionIds: [
+                ...new Set(publicReplacementSources),
+              ].join(","),
+              accessReplacementDecision: "declined",
+            }
+          : {}),
       },
     ),
   );

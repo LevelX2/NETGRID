@@ -1,0 +1,82 @@
+import { afterEach, expect, it } from "vitest";
+import { chooseAiAction } from "../../../packages/ai/src/index";
+import { resetResidentPlanPortfolioMemory } from "../../../packages/ai/src/plans/resident-plan-portfolio-memory";
+import { hashState, replayEvents } from "../../../packages/engine/src/index";
+import { fixture, operations, nativeInput, apply } from "./fixture";
+afterEach(resetResidentPlanPortfolioMemory);
+it.each([1, 2])(
+  "natively selects and executes the bound %s-target operation through Defense",
+  (count) => {
+    const f = fixture();
+    f.state.corp.clicks = 1;
+    f.state.corp.credits = 4;
+    f.state.runner.credits = 0;
+    const action = operations(f).find(
+      (a) =>
+        a.payload?.targetCardId === f.first &&
+        Boolean(a.payload?.maintenanceRepairSecondTargetId) === (count === 2),
+    )!;
+    const input = nativeInput(f.state, "corp");
+    // Exercise an exact real offered route. Strategy between competing cards is outside this scenario.
+    input.legalActions = input.legalActions.filter(
+      (a) => a.actionId === action.actionId,
+    );
+    const decision = chooseAiAction(input);
+    expect(decision).toMatchObject({
+      actionId: action.actionId,
+      fallbackUsed: false,
+      timeoutUsed: false,
+    });
+    expect(
+      decision.decisionDebug?.planFirstDecision?.selectedPlan?.moduleId,
+    ).toBe("corp.defend_servers");
+    const after = apply(f.state, action, decision.selectedChoices);
+    expect(after.cardInstances[f.first]!.maintenance).toBeUndefined();
+    if (count === 2)
+      expect(after.cardInstances[f.second]!.maintenance).toBeUndefined();
+    expect(after.corp.clicks).toBe(0);
+    expect(after.corp.credits).toBe(4 - count * 2);
+    expect(after.corp.hq).toHaveLength(1);
+    const replay = replayEvents(
+      f.state,
+      after.eventLog.slice(f.state.eventLog.length),
+    );
+    expect(replay.ok).toBe(true);
+    expect(hashState(replay.state)).toBe(hashState(after));
+  },
+);
+
+it("resolves the ordinary private draw replacement natively after both repairs", () => {
+  const f = fixture(true);
+  const action = operations(f).find(
+    (a) => a.payload?.maintenanceRepairSecondTargetId,
+  )!;
+  const after = apply(f.state, action);
+  expect(after.pendingCorpDraw).toMatchObject({
+    baseDrawCount: 1,
+    replacementDrawCount: 1,
+  });
+  expect(after.cardInstances[f.first]!.maintenance).toBeUndefined();
+  expect(after.cardInstances[f.second]!.maintenance).toBeUndefined();
+  const input = nativeInput(after, "corp");
+  const decision = chooseAiAction(input);
+  const choice = input.legalActions.find(
+    (a) => a.actionId === decision.actionId,
+  )!;
+  expect(choice.type).toBe("resolve_choice");
+  expect(
+    decision.decisionDebug?.planFirstDecision?.selectedPlan?.moduleId,
+  ).toBe("corp.hand_and_agenda_management");
+  const done = apply(after, choice, decision.selectedChoices);
+  expect(done.pendingCorpDraw).toBeUndefined();
+  expect(done.pendingChoice).toBeUndefined();
+  expect(done.corp.hq).toHaveLength(1);
+  expect(done.corp.credits).toBe(6);
+  expect(done.corp.clicks).toBe(2);
+  const replay = replayEvents(
+    f.state,
+    done.eventLog.slice(f.state.eventLog.length),
+  );
+  expect(replay.ok).toBe(true);
+  expect(hashState(replay.state)).toBe(hashState(done));
+});

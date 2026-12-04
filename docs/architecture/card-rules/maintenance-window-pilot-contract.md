@@ -1,6 +1,6 @@
 # Wartungsfenster: normale Setintegration
 
-Stand: 03.12.2026
+Stand: 04.12.2026
 
 `maintenance-window` ist ein aktives zusätzliches Set mit dem Anzeigenamen
 **Wartungsfenster / Maintenance Window**. Seine Karten stehen im normalen
@@ -11,13 +11,124 @@ zusätzliche Veröffentlichungsabnahmen gehören nicht zum Laufzeitverhalten.
 Die einmaligen Autorenquellen liegen unter
 `packages/cards/src/specs/maintenance-window/`, der Setvertrag unter
 `packages/cards/src/sets/maintenance-window.set-spec.ts`. Der gemeinsame
-Integrationsstand enthält 70 Karten: Boreas 622 und 624–692, einschließlich
+Integrationsstand wird im generierten
+[CardSpec-Importindex](../../../packages/cards/src/generated/card-spec-import-index.ts)
+geführt. Dazu gehören
 Modulwechsel 653, Waran 654, Schichtwall 655, Anlaufreserve 656 und
 Reservestation 657. Lattice 629 und
 Wir nennen das Effizienz 638 ersetzen die früheren doppelten Definitionen 621 und 623.
 Alle implementierten Karten verwenden dieselbe normale Discovery.
 Der nächste Großauftrag 688 und Briefkasten Null 689 ergänzen den ursprünglichen
 65-Karten-Bestand mit regulären CardSpecs und eigenen DE-/EN-Kartenbildern.
+
+### Rechenzeit zu vermieten / Cycles for Lease (706)
+
+Die Common-Node mit Printing `maintenance_window_mw-c45` (MW-C45), Rez 2 und
+Trash 3 bindet die freigegebene Studiofassung. Jede aktive Kopie erhält zu
+Beginn des Korpzugs 2 Credits, wenn im letzten abgeschlossenen Runnerzug kein
+Run auf ihr aktuelles Fort erfolgreich war. Vor dem ersten Runnerzug gibt
+es keine Zahlung. Kein Run, abgebrochene Runs und Erfolge auf anderen Forts
+sperren die Zahlung nicht. Ein örtlicher Erfolg zählt auch vor dem Rez und
+ohne Zugriff; ein späterer Rez holt keine verpasste Zahlung nach.
+
+Die generische Bedingung `source_fort_no_successful_run_last_runner_turn`
+liest die deterministische Engine-Historie gemäß
+[Zuglaufzeitvertrag](../engine/turn-runtime-architecture.md#örtliche-runerfolge-des-letzten-runnerzugs).
+Bestehende Lifecycle- und Creditowner zahlen einmal pro fälliger Quelle;
+Investment Firm ersetzt Zugbeginn-Einkommen weiterhin nicht. Die öffentliche
+Folge nennt Quelle, Fort und tatsächlichen Betrag, ohne verdeckte Quellen
+oder eine ausgefallene Zahlung zu behaupten. Der Beginn einer Reihenfolgewahl
+nennt alle bereits öffentlichen fälligen Quellen samt Fort; die Wahl selbst
+behält ihre bestehende private Bindung.
+
+`tests/maintenance-window/cycles-for-lease/` prüft Auszahlung und Grenzen,
+Fortwechsel und Wiederverwendung einer entfernten Remote-ID, Snapshot/Hash,
+Replay sowie native KI-Ausführung einer aktuellen Zugbeginn-Reihenfolge.
+Die bestehende Regelfensterauflösung darf vollständig angebotene reine
+Gutschriften als vertauschbar behandeln; daraus folgt keine Zusage künftiger
+Erträge. `cycles-for-lease-chronicle.test.tsx` prüft die gerenderte Chronik in
+DE/EN/FR aus beiden Sichten. Illustration und Kartensatz folgen separat.
+
+### Der Zöllner / The Tollkeeper (704)
+
+Das Common-Code-Gate mit Printing `maintenance_window_mw-c43` (MW-C43)
+hat Rez 2 und Stärke 1. Seine CardSpec bindet die freigegebene Studiofassung.
+Zwei unabhängige gedruckte Subroutinen verwenden die bestehenden generischen
+Effekte: zuerst Verlust eines vorhandenen Runnercredits, danach Run-Ende.
+Der Verlust gibt der Korp keine Credits und verbraucht keine zweckgebundenen
+Runcredits. Bei null Credits bleibt er null; die Sperre gilt weiterhin.
+Jede gebrochene Subroutine entfällt einzeln. Es entsteht keine Zahlungswahl
+und kein zusätzlicher Zustand.
+
+Die Szenarien unter `tests/maintenance-window/tollkeeper/` prüfen native
+Installation, Rez, Brechen, Creditgrenzen, ungültige Aktionen, Sichtbarkeit,
+Replay und eine ausgeführte `chooseAiAction`-Entscheidung des bestehenden
+Runner-Runwindow-Plans. `tollkeeper-chronicle.test.tsx` prüft die gerenderte
+DE-/EN-/FR-Chronik aus beiden Sichten einschließlich Nullcreditfolge und
+verdeckter Installation. Illustration und Kartensatz folgen separat.
+
+### Bauplan nach Maß / Made-to-Measure Blueprint (697)
+
+Die reguläre Uncommon-Agenda verwendet Printing `maintenance_window_mw-c38`
+(MW-C38), Entwicklung 4 und 2 Punkte. Ihre CardSpec bindet die freigegebene
+Studiofassung. Bei eigener Wertung folgt genau eine verpflichtende Wahl:
+2 Karten ziehen oder eine legal installierbare Nicht-Agenda aus HQ
+installieren. Diebstahl und spätere Wertungen anderer Agenden lösen sie
+nicht aus.
+
+`scored-agenda/score-draw-or-install.ts` verbindet die bestehenden
+Zieh- und Installationsowner. Das private Angebot bindet HQ-Karte,
+Fort, gegebenenfalls Node-Ersatz und normalen Creditpreis. Es verbraucht
+keine weitere Aktion, gewährt keinen Rabatt und fügt keinen Rez hinzu.
+Normale Pflicht-Rezzes von Regionen einschließlich ihrer Kosten und
+Ersetzung bleiben bestehen. Ohne bezahlbare Installation bleibt der
+verpflichtende Ziehzweig; Deckout und Ziehersatz gelten unverändert.
+Ausführung revalidiert das vollständige Angebot vor der ersten Änderung.
+
+Die KI löst die aktuelle Pflichtwahl über den vorhandenen Handmanagement-Plan;
+ICE-Allokation bleibt beim Defense-Service. Dies ist eine begrenzte
+Auswahlauflösung, keine neue Strategie- oder Balancebewertung.
+`tests/maintenance-window/made-to-measure-blueprint/` prüft beide Zweige,
+native KI-Ausführung, Kosten, Quellen-/Zielgrenzen, Ersatz, Deckout und Replay.
+Die Webregression `made-to-measure-blueprint-chronicle.test.tsx` prüft
+native und nummerierte Auswahlen sowie tatsächlich gerenderte Chronikeinträge
+in DE/EN/FR aus beiden Sichten. Öffentliche Ereignisse nennen die Agenda,
+Folge und Fort, ohne verdeckte HQ-Identitäten zu veröffentlichen.
+Illustration und Kartensatz folgen separat.
+
+### Falsch zugestellt / Wrong Address (693)
+
+Das Common-Prep mit Printing `maintenance_window_mw-r36` (MW-R36) kostet
+0 Credits und eine normale Spielaktion. Es verlangt eine tatsächliche
+ICE-Installation im letzten abgeschlossenen Korpzug sowie aktuell mindestens
+2 Korpcredits; dann verliert die Korp 2 und der Runner erhält 2.
+
+Der gemeinsame ICE-Installationsabschluss
+`finalizeCorpIceInstallAfterExternalPayment` erfasst im Korpzug
+`corpTurnFlags.installedIceThisTurn`, auch nach effektbedingter Installation.
+Beim Wechsel zum Runnerzug wird daraus `installedIceLastTurn`; jeder neue
+abgeschlossene Korpzug ersetzt diesen Wert, auch ohne Installation.
+Rez, Bewegung und spätere Entfernung verändern die historische Tatsache
+nicht. Installationen im Runnerzug erfüllen sie nicht. Die Historie enthält
+keine Kartenidentitäten und gehört zum deterministischen Zustand. Beide
+Historienfelder sind verpflichtend; fehlende Werte führen bei Spielprüfung
+oder Zugabschluss zur strukturierten Diagnose `corp_install_history_missing`.
+
+Die generische `all_of`-Bedingung verbindet `corp_installed_ice_last_turn`
+mit `credit_pool_at_least`. Die CardSpec-Validierung weist leere Verknüpfungen,
+Unterbedingungen ohne Bedingungsobjekt oder `kind` und zusätzliche
+Identitätsfelder der Installationsbedingung zurück. Angebot und Ausführung
+verwenden denselben Bedingungsowner. Unter dieser vollständigen Prüfung bilden die vorhandenen
+`lose_credits`- und `gain_credits`-Effekte eine ununterbrochene Auflösung
+der Spielaktion mit null Spielcredits. Es entsteht kein Teiltransfer, keine weitere
+Auswahl und keine zusätzliche Kopien- oder Zuggrenze. Beide tatsächlichen
+Creditänderungen veröffentlichen die Quelle für die gemeinsame Chronik.
+
+Die fokussierten Tests heißen `maintenance-window-wrong-address.test.ts`
+(Engine, Historie, Grenzen und Replay), `wrong-address-native.test.ts`
+(native KI-Auswahl mit anschließender Engine-Ausführung) und
+`chronicle-wrong-address.test.ts` (DE/EN/FR aus beiden Sichten).
+Illustration und Kartensatz gehören zum nachfolgenden Produktionsschritt.
 
 ### Sicherheit zahlt sich aus / Security Pays (690)
 

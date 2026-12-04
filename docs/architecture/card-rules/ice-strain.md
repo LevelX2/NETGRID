@@ -1,6 +1,6 @@
 # Belastung und Reparatur
 
-Stand: 03.12.2026
+Stand: 04.12.2026
 
 Dieser Vertrag definiert die gemeinsame Bedeutung von Belastungsmarkern auf
 ICE. Die erste Anwendung ist
@@ -82,13 +82,44 @@ einmal. Die Zusatzsubroutine ist bei der nächsten Begegnung neu zu erwerben.
 Auch die öffentliche temporäre HQ-Begegnung durch Dr. Dreff verwendet diese
 Wahl und den sofortigen Stärkeverlust, ohne einen Rez oder eine Installation
 vorzutäuschen. Die Marker enden beim anschließenden Zonenwechsel. Maultier
-hat keine eigene Reparatur. Eine spätere Agenda-Anbindung wird nach dieser
-Wahl ausgewertet; Betrieb auf Verschleiß ist hier nicht mitimplementiert.
+hat keine eigene Reparatur. Die Agenda-Anbindung von Betrieb auf Verschleiß
+wird nach Annahme oder Ablehnung dieser Wahl ausgewertet.
 
 Die nativen Szenarien in `tests/maintenance-window/mule/` prüfen Entscheidung,
 Brechen, Zielwahl, Schutz, Stärkeuntergrenze, Wiederbegegnung, Replay und den
 bestehenden Defense-Owner. `apps/web/app/mule-chronicle.test.ts` prüft die
 öffentlichen Nachrichten in DE/EN/FR aus beiden Sichten.
+
+## Freiwillige Begegnungsstärke mit verzögerter Belastung
+
+Spundwand / Sheet Pile (703, MW-C42) verwendet
+`iceEncounter.optional_strength_with_encounter_end_counter`. Der bestehende
+Begegnungswahl-Owner führt den darin deklarierten
+`add_current_encounter_ice_strength`-Effekt aus: Bei jedem tatsächlichen
+Begegnungsbeginn darf die Korp +4 Stärke für diese Begegnung wählen; erst
+an deren Ende folgt ein Belastungsmarker. Ablehnung erzeugt weder Bonus
+noch Marker. Die Wahl ist keine Subroutine und öffnet vor dem Brechen.
+Eine native Vortex-Wiederbegegnung im selben Run eröffnet sie erneut.
+
+Spundwand hat Rez 3, Stärke 2, eine Runende-Subroutine und keine eigene
+Reparatur. Ohne weitere Modifikatoren ergibt Annahme Stärke 6 und danach
+Stärke 1. Mit Lastregler sind Stärke 10 und anschließend zwei Marker möglich.
+Alle Beiträge werden vor der gemeinsamen Stärkeuntergrenze verrechnet.
+Zielverlust verwirft Bonus und Vormerkung; ein Derez allein entfernt keine
+bereits erhaltenen Marker.
+
+Auch Dr. Dreffs öffentliche temporäre HQ-Begegnung verwendet dieselbe
+Wahl, Stärkeauflösung und Begegnungsend-Belastung. Ihre Bindung ist ausdrücklich
+temporär; die Engine simuliert weder Installation noch Rez. Der anschließende
+Zonenwechsel entfernt ihre Marker. Öffentliche Counter-Effekte nennen Quelle,
+Ziel, beendeten Bonus und tatsächliche Markerfolge.
+
+`tests/maintenance-window/sheet-pile/` prüft native Entscheidungen, Brechen,
+Runende, Wiederbegegnung, Stapelung, Stärkeuntergrenze, Lebensdauer und Replay.
+Die Defense-KI verwendet die bestehenden Vorher-/Nachher-Break-Quotes und
+bindet Annahme oder Ablehnung an ihren ausgewählten Step.
+`apps/web/app/sheet-pile-chronicle.test.ts` prüft Auswahl und Folgen in
+DE/EN/FR aus beiden Sichten einschließlich nummerierter Matchangebote.
 
 ## Reparatur und Lastregler
 
@@ -106,6 +137,73 @@ Die Upgradequelle muss aktiv und gerezzt sein; das Ziel darf ungerezzt oder
 überlastet sein. Die Reparatur rezzt das Ziel nicht und entfernt weder andere
 Marker noch einen Überlastungszustand. Ein anderes aktives Lastregler-Exemplar
 auf diesem Fort kann die angesammelten Marker ebenfalls entfernen.
+
+## Betrieb auf Verschleiß / Running on Borrowed Time
+
+Die Agenda 702 (MW-C41, Rare, 5 Entwicklung / 3 Punkte) wirkt ausschließlich
+im Korp-Punktebereich. Bei tatsächlichem Begegnungsbeginn prüft die Engine
+nach freiwilligen Begegnungsfähigkeiten das eigene installierte Ziel-ICE:
+gerezzt, nicht überlastet und mindestens ein Belastungsmarker. Je gewertetem
+Exemplar erhält es genau eine zusätzliche letzte „Beende den Run“-Subroutine
+für diese Begegnung. Mehr Marker vervielfachen den Beitrag nicht. Spätere
+Marker lösen keine erneute Prüfung aus; jede neue Begegnung prüft neu.
+Die ungerezzte temporäre Dr.-Dreff-Begegnung erfüllt die Bedingung nicht.
+
+Der deklarative Modifier `encounter_subroutine` bindet Quelle und Ziel beim
+Eintritt als Snapshot in `encounterAdditionalSubroutines`. Die Position
+`after_all_other` folgt gedruckten, ICE-eigenen und sonstigen zusätzlichen
+Subroutinen. Ice Transmutation vervielfacht diesen fremden Agenda-Beitrag
+nicht. Gewöhnliches Brechen, Bypass und Abschaltung gelten weiter; der
+Begegnungsabschluss entfernt den Beitrag. Öffentliche Ereignisse nennen
+Agenda, Ziel-ICE, Anzahl und bei Auflösung das tatsächliche Runende.
+
+Die Reparatur kostet eine Aktion und einen Credit im eigenen Hauptaktionsfenster
+außerhalb eines Runs. `remove_all_counters_from_own_ice` verwendet denselben
+Counterowner wie Lastregler, erlaubt jedoch Ziele auf allen eigenen Forts
+und verlangt die Quelle im Korp-Punktebereich. Ungerezzte und überlastete
+ICE bleiben zulässig; nur Belastung wird entfernt. Wartungsrabatte gelten
+nicht. Die Engine-Reparaturquote berechnet Stärke und Subroutinen vor und
+nach der Entfernung getrennt: Mit dem letzten Marker entfällt der bedingte
+Agenda-Beitrag für die nächste Begegnung. Die vorhandene Defense-KI
+verwendet diese Fakten, ohne eigene Regeln oder einen weiteren Chooser.
+
+`tests/maintenance-window/running-on-borrowed-time/` prüft Stapelung,
+Maultier-Reihenfolge, Transmutation, Brechen und Auflösen, temporäres ICE,
+gestohlene Quellen, verzögerte Belastung, Reparaturgrenzen, native
+KI-Entscheidungen und Replay. `apps/web/app/borrowed-time-chronicle.test.tsx`
+prüft die gerenderte Chronik in DE/EN/FR aus beiden Sichten und die gemeinsamen
+ICE-Zielmenüs einschließlich nummerierter Matchangebote.
+
+## Mara Voss, Außendienst / Field Service
+
+Mara Voss 708 (MW-C47, Uncommon, Rez 2 / Trash 3) verwendet
+`remove_all_counters_from_own_ice` mit `maxTargets: 2`. Die eigene
+installierte, gerezzte und aktive Node repariert im eigenen Hauptaktionsfenster
+außerhalb eines Runs genau ein oder zwei verschiedene eigene installierte ICE
+mit Belastung. Beide Ziele dürfen dasselbe oder verschiedene Forts schützen,
+unabhängig vom Standort der Quelle. Ungerezzte und überlastete Ziele bleiben
+zulässig. Je Aktivierung werden einmal eine Aktion und zwei Credits bezahlt;
+alle Belastungsmarker der gewählten Ziele werden entfernt. Andere Marker,
+Rezstatus und Überlastung bleiben unverändert. Wartungsrabatte gelten nicht.
+
+Der gemeinsame Counterowner erzeugt deterministisch Einzelziele und ungeordnete
+Zielpaare. Jede LegalAction bindet die vollständige Auswahl einschließlich
+Definition, Fort, Position und Markerstand vor der Zahlung und prüft sie erneut.
+Die zweite Zielinstanz gehört zur Action-ID. Ungültige Bindungen scheitern
+vollständig; es gibt keine Teilreparatur oder Ersatzwahl. Ein eigener
+Choice-Dialog ist nicht erforderlich.
+
+Die Engine projiziert die gesamte bezahlte Auswahl einmal und liefert je Ziel
+eine private Vorher-/Nachherquote. Der bestehende Defense-Owner bewertet diese
+gebundene Route einschließlich entfallender Agenda-Subroutinen und bestehender
+Reserven. Zielmenüs und Aktionslisten teilen den lokalisierten Reparaturtext und
+den gemeinsamen ICE-Zielformatter. Öffentliche Counter-Effekte nennen je Ziel die
+tatsächliche Markerentfernung; unbekannte ICE bleiben auf Fort und Position begrenzt.
+
+`tests/maintenance-window/mara-voss/` prüft Wirkung, Grenzen, Quellenbindung,
+native KI-Auswahl mit erfolgreicher Engine-Ausführung und Replay.
+`apps/web/app/mara-voss-chronicle.test.tsx` rendert native und nummerierte Menüs
+sowie die Chronik in DE/EN/FR aus beiden Sichten.
 
 ## Engineowner und Nachweise
 

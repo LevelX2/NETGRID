@@ -23,7 +23,17 @@ export type InstallCorpRootFromFaceupArchivesEffectImplementation = {
   visibility: "private_to_side";
 };
 
+/** One paid activation, sequential normal installations on a shared fort, then one draw batch. */
+export type InstallHqUpgradesThenDrawEffectImplementation = {
+  kind: "install_hq_upgrades_same_fort_then_draw";
+  maxCards: number;
+  drawCount: number;
+  installPayment: "normal";
+  visibility: "hidden_info_barrier";
+};
+
 export type CardEffectImplementation =
+  | InstallHqUpgradesThenDrawEffectImplementation
   | CorpHandArchiveEffectImplementation
   | RepairMaintainedCardsEffectImplementation
   | InstallCorpRootFromFaceupArchivesEffectImplementation
@@ -107,7 +117,7 @@ export type CardEffectImplementation =
   | ReplaceFortCardsFromHqEffectImplementation
   | DoubleChosenIceStrengthUntilEndOfTurnEffectImplementation
   | AddCurrentEncounterIceStrengthEffectImplementation
-  | RemoveSameFortIceCountersEffectImplementation
+  | RemoveIceCountersEffectImplementation
   | IgnoreRunnerIceStrengthReductionsEffectImplementation;
 
 /** The owning action pays its ordinary costs; target repair actions are omitted. */
@@ -423,8 +433,12 @@ export type AddCurrentEncounterIceStrengthEffectImplementation = {
   visibility: Extract<EventVisibilityClass, "public">;
 };
 
-export type RemoveSameFortIceCountersEffectImplementation = {
-  kind: "remove_all_counters_from_own_same_fort_ice";
+export type RemoveIceCountersEffectImplementation = {
+  kind:
+    | "remove_all_counters_from_own_same_fort_ice"
+    | "remove_all_counters_from_own_ice";
+  /** One target unless the card explicitly allows a pair. Always at least one. */
+  maxTargets?: 1 | 2;
   counterType: Extract<CounterType, "strain">;
   visibility: Extract<EventVisibilityClass, "public">;
 };
@@ -845,6 +859,8 @@ export type PrivateLookEffectImplementation = {
   kind: "private_look";
   zone: Extract<ServerId, "rd" | "hq">;
   count: number | "all";
+  /** Replace the entire successful run breach, only in its access-start window. */
+  insteadOfAccess?: true;
   visibility: Extract<EventVisibilityClass, "hidden_info_barrier">;
 };
 

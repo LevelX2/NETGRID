@@ -13,6 +13,12 @@ export function runnerCandidateHasVisibleAdditionalAccessEffect(
   candidate: ActionSemanticCandidate,
 ): boolean {
   return (
+    // A run-start ability carries its future access payoff into the new run.
+    // It belongs to the run's initiating owner, not the current access window.
+    !candidate.functionalEffects?.some(
+      (effect) =>
+        effect.kind === "future_run_effect" && effect.target === "make_run",
+    ) &&
     candidate.sourceKind === "card" &&
     (candidate.actionType === "activated_card_ability" ||
       candidate.actionType === "trigger_ability") &&

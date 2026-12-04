@@ -1,5 +1,6 @@
 import type { RandomPurpose } from "@netgrid/shared";
 import { CARD_DEFINITIONS_BY_ID } from "../../card-definitions";
+import { requireRunnerTurnRunHistory } from "../../mechanics/runner-turn-run-history";
 import {
   type CardDefinitionId,
   type CardInstanceId,
@@ -96,8 +97,18 @@ export function createTurnRunnerStartRuntimeResolvers(
     legalAction?: LegalAction,
   ): void {
     expireTurnBoundExtraActionGrants(state);
+    requireRunnerTurnRunHistory(state).current = [];
     state.turnSerial = currentTurnSerial(state) + 1;
     returnCorpTemporaryInstallRezCredits(state, effects);
+    const corpFlags = state.corpTurnFlags;
+    if (typeof corpFlags?.installedIceThisTurn !== "boolean")
+      throw Object.assign(new Error("Die Installationshistorie fehlt."), {
+        code: "corp_install_history_missing",
+        owner: "startRunnerTurn",
+        path: "corpTurnFlags.installedIceThisTurn",
+      });
+    corpFlags.installedIceLastTurn = corpFlags.installedIceThisTurn;
+    corpFlags.installedIceThisTurn = false;
     state.activeSide = "runner";
     state.phase = "runner_action_phase";
     state.timingPoint = "runner_action.main";

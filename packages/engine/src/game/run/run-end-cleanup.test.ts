@@ -175,6 +175,7 @@ function makeHost(
       servers,
     },
     cardInstances: instances,
+    runnerTurnRunHistory: { current: [], previous: null },
     run:
       options.run ??
       ({
@@ -1008,6 +1009,7 @@ describe("run end cleanup", () => {
       successfulHqRunThisTurn: true,
       lastSuccessfulRunServerId: "hq",
     });
+    expect(fixture.state.runnerTurnRunHistory.current).toEqual(["hq"]);
     expect(fixture.state.purgeableRunnerVirusCounters?.servers).toMatchObject({
       hq: { socket_hq: 1 },
     });

@@ -56,6 +56,20 @@ export function loseRunnerCredits(state: GameState, amount: number): void {
   state.runner.credits = Math.max(0, state.runner.credits - amount);
 }
 
+/** Immediate loss of remaining actions, not spending or a future-turn debt. */
+export function loseRunnerActions(state: GameState, amount: number): number {
+  if (
+    !Number.isSafeInteger(amount) ||
+    amount < 0 ||
+    !Number.isSafeInteger(state.runner.clicks) ||
+    state.runner.clicks < 0
+  )
+    throw new Error("runner_action_loss_invalid");
+  const lost = Math.min(amount, state.runner.clicks);
+  state.runner.clicks -= lost;
+  return lost;
+}
+
 export function loseAllCorpCredits(state: GameState): number {
   const lost = state.corp.credits;
   if (!Number.isSafeInteger(lost) || lost < 0)

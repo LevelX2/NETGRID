@@ -101,7 +101,9 @@ export function visibleMaintenanceIncomeRepairQuote(
     action.expiresAtStateVersion !== state.stateVersion
   )
     throw Error("runner_income_repair_binding_invalid");
-  if (operation) currentCorpRepairOperationBinding(state, action);
+  const operationBinding = operation
+    ? currentCorpRepairOperationBinding(state, action)
+    : undefined;
   const prepared = operation
     ? projectCurrentCorpRepairOperationForQuote(state, action)
     : cloneGameStateForAction(state);
@@ -116,7 +118,7 @@ export function visibleMaintenanceIncomeRepairQuote(
     prepared.cardInstances[target.instanceId]?.rezzed !== target.rezzed ||
     prepared.stateVersion !== state.stateVersion ||
     prepared.run ||
-    prepared.pendingChoice ||
+    (prepared.pendingChoice && !operationBinding?.draw) ||
     prepared[side].credits !== state[side].credits - currentCost.credits ||
     prepared[side].clicks !== state[side].clicks - currentCost.clicks ||
     (operation &&

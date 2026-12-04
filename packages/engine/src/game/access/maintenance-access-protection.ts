@@ -9,6 +9,7 @@ import {
   payMaintenanceEntryCost,
 } from "../state/maintenance-state";
 import { buildLegalAction } from "../turn/action-builders";
+import { recordNormalMaintenanceCompletion } from "../turn/normal-maintenance-rewards";
 import type { ResolvedTrashContribution } from "../../ability-engine/trash-cost-modifiers";
 import {
   endInstalledMaintenance,
@@ -228,6 +229,7 @@ export function executeMaintenanceAction(
     spendClicks(state, action.side, repair.actions);
     spendCredits(state, action.side, repair.credits);
     endInstalledMaintenance(state, action.side, sourceId);
+    recordNormalMaintenanceCompletion(state, sourceId);
     return true;
   }
   const accessId = currentAccessIdentity(state)!;

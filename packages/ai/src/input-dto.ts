@@ -1,7 +1,9 @@
+import { RUNNER_DRAW_PROJECTION_SCHEMA_VERSION } from "@netgrid/shared";
 import { validateRunnerMaintenanceHandRepairQuote } from "./actions/runner-maintenance-hand-repair-facts";
 import { validateRunnerEncounterIceStrengthQuote } from "./actions/runner-encounter-ice-strength-facts";
 import { sanitizeVisibleEffectiveIceRunQuote } from "./actions/visible-effective-ice-run-quote";
 import { currentRunStartIceMoveTarget } from "./actions/run-start-ice-move-facts";
+import { currentRunStartIceStrengthTarget } from "./actions/run-start-ice-strength-facts";
 import { sanitizeSubroutineModeQuote } from "./actions/printed-subroutine-choice-facts";
 import { validOptionalCardDefinitionIds } from "./card-definition-id-input";
 import { currentTraceStartFailureQuote } from "./actions/trace-start-failure-facts";
@@ -204,6 +206,10 @@ const LEGAL_ACTION_PAYLOAD_KEYS = new Set<string>([
   "corpTemporaryIceStrengthPulseQuoteJson",
   "corpEncounterStrengthPreparationQuoteJson",
   "corpIceCounterRepairQuoteJson",
+  "corpIceCounterRepairSecondQuoteJson",
+  "iceCounterSecondTargetId",
+  "iceCounterSecondTargetDefinitionId",
+  "iceCounterTargetBindingJson",
   "postInstallRezQuoteExpiresAtStateVersion",
   "postInstallRezQuoteComplete",
   "postInstallRezQuoteCostKind",
@@ -1403,7 +1409,12 @@ function sanitizePlayerView(
               ? {
                   encounteredIce: sanitizeVisibleCardWithOptions(
                     view.run.encounteredIce,
-                    { allowEncounteredIceRunQuote: true },
+                    {
+                      allowEncounteredIceRunQuote: true,
+                      allowCorpRezCostQuote: view.side === "corp",
+                      expectedCorpRezServerId: view.run.attackedServerId,
+                      expectedCorpRezStateVersion: view.stateVersion,
+                    },
                   ),
                 }
               : {}),
@@ -2968,7 +2979,8 @@ function sanitizeVisibleChoiceRequest(
       if (
         playerViewSide === "corp" &&
         choice.side === "corp" &&
-        choice.source === "ice_encounter.optional_counter_subroutine" &&
+        (choice.source === "ice_encounter.optional_counter_subroutine" ||
+          choice.source === "ice_encounter.optional_strength_counter") &&
         option.id === "use"
       ) {
         const amount = option.metadata?.amount;
@@ -2980,6 +2992,16 @@ function sanitizeVisibleChoiceRequest(
         )
           throw Error("invalid_encounter_augmentation_counter_metadata");
         metadata = { ...metadata, amount };
+        if (choice.source === "ice_encounter.optional_strength_counter") {
+          const strength = option.metadata?.strength;
+          if (
+            typeof strength !== "number" ||
+            !Number.isSafeInteger(strength) ||
+            strength <= 0
+          )
+            throw Error("invalid_encounter_augmentation_strength_metadata");
+          metadata = { ...metadata, strength };
+        }
       }
       if (
         playerViewSide === "corp" &&
@@ -2996,6 +3018,15 @@ function sanitizeVisibleChoiceRequest(
           !currentRunStartIceMoveTarget(servers, context[1]!, option)
         )
           throw Error("invalid_run_start_ice_move_metadata");
+        metadata = { ...option.metadata };
+      }
+      if (playerViewSide === "corp" && choice.side === "corp" &&
+          choice.source.startsWith("corp.start_of_run_redirect:") &&
+          option.id.startsWith("ice_strength_")) {
+        const context = /^corp\.start_of_run_redirect:\d+:([^:]+)$/.exec(choice.source);
+        if (choice.stateVersion !== playerViewStateVersion || !context ||
+            !currentRunStartIceStrengthTarget(servers, context[1]!, option))
+          throw Error("invalid_run_start_ice_strength_metadata");
         metadata = { ...option.metadata };
       }
       if (
@@ -3070,12 +3101,52 @@ function sanitizeVisibleChoiceRequest(
           };
         }
       }
-      const scoredInstallServerId = option.metadata?.targetServerId;
       if (
         playerViewSide === "corp" &&
         choice.side === "corp" &&
         choice.source ===
-          `card_implementation.score_install_hq_ice_on_distinct_forts:${choice.sourceCardInstanceId}` &&
+          `scored_agenda.draw_or_install:${choice.sourceCardInstanceId}`
+      ) {
+        const m = option.metadata;
+        if (option.id === "draw") {
+          if (
+            value !== "draw" ||
+            !Number.isSafeInteger(m?.amount) ||
+            m!.amount! < 1
+          )
+            throw Error("score_build_draw_metadata_invalid");
+          metadata = { ...metadata, amount: m!.amount! };
+        } else if (m?.secondaryAmount !== undefined) {
+          if (
+            !Number.isSafeInteger(m.secondaryAmount) ||
+            m.secondaryAmount < 1
+          )
+            throw Error("score_build_replacement_metadata_invalid");
+          metadata = { ...metadata, secondaryAmount: m.secondaryAmount };
+        }
+      }
+      if (playerViewSide === "corp" && choice.side === "corp" &&
+          choice.source === "corp.install_hq_upgrades_same_fort") {
+        const m = option.metadata;
+        if (typeof value !== "string" || m?.targetCardInstanceId !== value ||
+            !isCardDefinitionId(m.targetDefinitionId) ||
+            !m.targetServerId || (m.targetServerId !== "new_remote" &&
+              !servers.some(s => s.id === m.targetServerId)) ||
+            !Number.isSafeInteger(m.creditCost) || m.creditCost! < 0 ||
+            !Number.isSafeInteger(m.secondaryAmount) || m.secondaryAmount! < 0)
+          throw Error("hq_upgrade_install_metadata_invalid");
+        metadata = { ...metadata, targetCardInstanceId: value,
+          targetDefinitionId: m.targetDefinitionId, targetServerId: m.targetServerId,
+          creditCost: m.creditCost!, secondaryAmount: m.secondaryAmount! };
+      }
+      const scoredInstallServerId = option.metadata?.targetServerId;
+      if (
+        playerViewSide === "corp" &&
+        choice.side === "corp" &&
+        (choice.source ===
+          `card_implementation.score_install_hq_ice_on_distinct_forts:${choice.sourceCardInstanceId}` ||
+          choice.source ===
+            `scored_agenda.draw_or_install:${choice.sourceCardInstanceId}`) &&
         typeof scoredInstallServerId === "string" &&
         (scoredInstallServerId === "new_remote" ||
           servers.some((server) => server.id === scoredInstallServerId))
@@ -3336,6 +3407,46 @@ function sanitizeVisibleChoiceRequest(
         choice.source === "corp.archives_root_install_rez"
           ? sanitizeCorpArchivesRootRezQuote(option, playerViewStateVersion)
           : undefined;
+      const normalDraw =
+        playerViewSide === "runner" &&
+        choice.side === "runner" &&
+        choice.source === "maintenance.normal_completion_draw" &&
+        option.id === "draw";
+      let runnerDrawProjection: typeof option.runnerDrawProjection;
+      if (normalDraw) {
+        const q = option.runnerDrawProjection;
+        if (
+          choice.stateVersion !== playerViewStateVersion ||
+          !q ||
+          q.schemaVersion !== RUNNER_DRAW_PROJECTION_SCHEMA_VERSION ||
+          ![
+            q.projectedGrossDrawCount,
+            q.projectedPostDrawDispositionCount,
+            q.projectedNetHandDelta,
+            q.visibleDrawTaxSourceCount,
+          ].every(isNonNegativeSafeInteger) ||
+          q.projectedGrossDrawCount - q.projectedPostDrawDispositionCount !==
+            q.projectedNetHandDelta ||
+          !isNonNegativeSafeInteger(option.metadata?.amount) ||
+          option.metadata!.amount! <= 0 ||
+          !ownRig.some(
+            (c) =>
+              c.known &&
+              c.instanceId === choice.sourceCardInstanceId &&
+              c.definitionId === choice.sourceCardDefinitionId,
+          )
+        )
+          throw Error("invalid_normal_maintenance_draw_quote");
+        runnerDrawProjection = {
+          schemaVersion: q.schemaVersion,
+          projectedGrossDrawCount: q.projectedGrossDrawCount,
+          projectedPostDrawDispositionCount:
+            q.projectedPostDrawDispositionCount,
+          projectedNetHandDelta: q.projectedNetHandDelta,
+          visibleDrawTaxSourceCount: q.visibleDrawTaxSourceCount,
+        };
+        metadata = { ...metadata, amount: option.metadata!.amount! };
+      }
       const subroutineModeQuote =
         choice.source === "printed_subroutine.mode" ||
         choice.source === "printed_subroutine.payment"
@@ -3359,6 +3470,7 @@ function sanitizeVisibleChoiceRequest(
           ? { corpArchivesRootRezQuote: archivesRezQuote }
           : {}),
         ...(subroutineModeQuote ? { subroutineModeQuote } : {}),
+        ...(runnerDrawProjection ? { runnerDrawProjection } : {}),
       };
     }),
     minSelections: choice.minSelections,
@@ -4102,12 +4214,14 @@ function sanitizeLegalActionPayload(
       "Canonical CardSpec capability Action requires an exact payload binding.",
     );
   if (!payload) return {};
-  if (payload.corpIceCounterRepairQuoteJson !== undefined) {
-    if (typeof payload.corpIceCounterRepairQuoteJson !== "string")
+  for (const key of [
+    "corpIceCounterRepairQuoteJson",
+    "corpIceCounterRepairSecondQuoteJson",
+  ]) {
+    if (payload[key] === undefined) continue;
+    if (typeof payload[key] !== "string")
       throw Error("Invalid ICE counter repair payload.");
-    validateIceCounterRepairQuote(
-      JSON.parse(payload.corpIceCounterRepairQuoteJson),
-    );
+    validateIceCounterRepairQuote(JSON.parse(payload[key]));
   }
   if (payload.corpEncounterStrengthPreparationQuoteJson !== undefined) {
     if (typeof payload.corpEncounterStrengthPreparationQuoteJson !== "string")

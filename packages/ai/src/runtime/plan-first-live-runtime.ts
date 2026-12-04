@@ -4,6 +4,7 @@ import {
 } from "../runner/run-window/run-window-optional-choices";
 import { isRemoteServerId } from "@netgrid/shared";
 import { bindCurrentCorpHandArchiveSemantics } from "../actions/corp-hand-archive-facts";
+import { hqUpgradeActivationSignals, hqUpgradeChoiceSignal, hqUpgradeSource } from "../corp/hand-management/hq-upgrade-install";
 import { corpHandArchivePreparationSignals } from "../corp/hand-management/hand-archive-preparation";
 import {
   corpHandArchiveChoiceSignal,
@@ -381,6 +382,7 @@ import {
 import { buildRunnerRunWindowSignals } from "../runner/run-window/run-window-discovery";
 import { addRunnerRunWindowDispositions } from "../runner/run-window/run-window-dispositions";
 import { resolvePlanBoundRunnerHiddenDrawChoice } from "../runner/run-window/run-window-hidden-draw-continuation";
+import { normalMaintenanceDrawDevelopments } from "../runner/hand-development/normal-maintenance-draw";
 import { bindRunnerCoverageRepairPreparations } from "../runner/rig-coverage/maintenance-breaker-repair";
 import { resolvePlanBoundRunnerSubroutinePayment } from "../runner/run-window/run-window-subroutine-payment";
 import {
@@ -418,6 +420,10 @@ import {
 } from "../plans/runner-central-access-variation";
 import type { AiDecisionRuntimeOptions } from "./choose-ai-action";
 import { corpRdReorderChoiceSignal } from "../corp/hand-management/rd-reorder-choice";
+import {
+  corpScoreBuildChoiceSignal,
+  scoreBuildPrefix,
+} from "../corp/hand-management/score-draw-or-install";
 import { uniqueBy } from "./collection";
 import { corpCandidateProjectsCardDraw } from "./corp-draw-action-facts";
 import { corpScorelineFeasibilityForDecisionInput } from "./corp-scoreline-feasibility";
@@ -3578,6 +3584,7 @@ function prepareRunnerDomain(
         (need) => need.needId,
       );
       const developments = [
+        ...normalMaintenanceDrawDevelopments(input, candidates),
         ...runnerEventInstallChoiceDevelopmentSignals(
           input,
           candidates,
@@ -3686,10 +3693,13 @@ function corpContext(
         rawDomain.centralDefenseAllocation,
       ),
       ...corpHandArchiveFunctionSignals(input, sourceBoundCandidates),
+      ...hqUpgradeActivationSignals(input, sourceBoundCandidates),
       ...rawDomain.handManagement,
     ],
   };
   const forcedHandChoiceSignal =
+    hqUpgradeChoiceSignal(input, sourceBoundCandidates) ??
+    corpScoreBuildChoiceSignal(input, sourceBoundCandidates) ??
     corpHandArchiveChoiceSignal(
       input,
       sourceBoundCandidates,
@@ -4115,7 +4125,12 @@ function resolveEngineWindow(
     )
   )
     return undefined;
+  if (context.input.playerView.pendingChoice?.source === hqUpgradeSource) return undefined;
   if (isMaintenancePreventionChoice(context.input)) return undefined;
+  if (
+    context.input.playerView.pendingChoice?.source.startsWith(scoreBuildPrefix)
+  )
+    return undefined;
   if (
     context.input.side === "corp" &&
     context.input.playerView.pendingChoice?.source.startsWith(
@@ -4232,7 +4247,12 @@ function resolveEngineWindow(
     context.input.playerView.pendingChoice?.source === "corp.ice_rez_payment" ||
     context.input.playerView.pendingChoice?.source === "corp.rez_ice_subtype" ||
     context.input.playerView.pendingChoice?.source ===
-      "ice_encounter.optional_counter_subroutine"
+      "ice_encounter.optional_counter_subroutine" ||
+    context.input.playerView.pendingChoice?.source === "ice_encounter.optional_strength_counter" ||
+    context.input.playerView.pendingChoice?.source ===
+      "successful_run.corp_root_to_hq" ||
+    context.input.playerView.pendingChoice?.source ===
+      "maintenance.normal_completion_draw"
   ) {
     return undefined;
   }

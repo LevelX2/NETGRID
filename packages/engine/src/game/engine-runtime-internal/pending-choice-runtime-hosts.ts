@@ -1,4 +1,7 @@
+import { resolveHqUpgradeInstall } from "../install/hq-upgrade-install-sequence";
 import { parseRunIdToken } from "@netgrid/shared";
+import { resolveCorpRootToHq } from "../run/corp-root-to-hq";
+import { resolveNormalMaintenanceDrawChoice } from "../turn/normal-maintenance-rewards";
 import {
   finishCorpHandArchiveDraw,
   resolveCorpHandArchiveChoice,
@@ -60,6 +63,7 @@ import {
   resolveRunStartOtherFortIceMove,
   runStartOtherFortIceMoveOptions,
 } from "../run/run-start-other-fort-ice-move";
+import { recordRunStartIceStrengthWindow, resolveRunStartIceStrength } from "../run/run-start-ice-strength";
 import { resumePreventableTrashCostContinuation } from "../abilities/trigger-ability-execution";
 import {
   resumeRunEndCleanupAfterTagPrevention,
@@ -272,6 +276,13 @@ export function createPendingChoiceRuntimeHosts(
     ) {
       const selected =
         deps.selectedChoiceIds(playerAction.selectedChoices)[0] ?? "";
+      if (selected.startsWith("ice_strength_")) {
+        resolveRunStartIceStrength(state, legalAction, selected);
+        const host = deps.runFlow.runCoreExecutionHost(state);
+        if (!host.callbacks.openStartOfRunFortUtilityWindow(state, legalAction))
+          enterRunStartApproach(host, legalAction);
+        return;
+      }
       if (selected.startsWith("ice_move_")) {
         resolveRunStartOtherFortIceMove(state, legalAction, selected);
         const host = deps.runFlow.runCoreExecutionHost(state);
@@ -281,6 +292,8 @@ export function createPendingChoiceRuntimeHosts(
       }
       if (selected === "pass") {
         recordRunStartOtherFortIceMoveWindow(state, legalAction, "declined");
+        recordRunStartIceStrengthWindow(state, legalAction, "declined");
+        delete run.runStartIceStrengthWindow;
         delete state.pendingChoice;
         delete run.runStartIceMoveWindow;
         legalAction.payload = {
@@ -810,6 +823,15 @@ export function createPendingChoiceRuntimeHosts(
               playerAction,
             ),
           ),
+        resolveHqUpgradeInstall: (state, action, player) =>
+          resolveHqUpgradeInstall(deps.installCardHost(state), action, player),
+        resolveCorpRootToHq: (state, legalAction, playerAction) =>
+          resolveCorpRootToHq(
+            state,
+            legalAction,
+            playerAction,
+            corpHandArchiveResumeHost(state, legalAction).beforeAccess,
+          ),
         resolveCorpHandArchiveChoice: (state, legalAction, playerAction) =>
           resolveCorpHandArchiveChoice(
             state,
@@ -835,6 +857,11 @@ export function createPendingChoiceRuntimeHosts(
         resolveStrategicPlanningGroupDrawChoice,
         resolveCrashEverettDrawChoice: deps.resolveCrashEverettDrawChoice,
         resolveRunnerDrawSequenceChoice: deps.resolveRunnerDrawSequenceChoice,
+        resolveNormalMaintenanceDrawChoice: (state, action, playerAction) =>
+          resolveNormalMaintenanceDrawChoice(state, action, playerAction, {
+            drawRunnerCards: deps.drawRunnerCards,
+            applyRunnerDrawSummaryPayload: deps.applyRunnerDrawSummaryPayload,
+          }),
         resolveRunnerInstalledMultiTrashChoice:
           deps.resolveRunnerInstalledMultiTrashChoice,
         resolveVirusCounterPreventionChoice: (

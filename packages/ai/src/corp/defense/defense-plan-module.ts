@@ -1,4 +1,5 @@
 import { corpEncounterAugmentationSignal } from "./encounter-augmentation";
+import { corpRootToHqSignal } from "./root-to-hq";
 import { corpRezSubtypeChoiceSignal } from "./rez-subtype";
 import { candidateTargetIds } from "../../actions/action-candidate-facts";
 import { corpIceRezPaymentChoiceSignal } from "./ice-rez-payment";
@@ -529,12 +530,15 @@ function defenseCandidates(
   }
   if (
     signal.phase === "resolve_rez_subtype" ||
-    signal.phase === "resolve_encounter_augmentation"
+    signal.phase === "resolve_encounter_augmentation" ||
+    signal.phase === "resolve_root_to_hq"
   ) {
     const current = (
       signal.phase === "resolve_rez_subtype"
         ? corpRezSubtypeChoiceSignal
-        : corpEncounterAugmentationSignal
+        : signal.phase === "resolve_root_to_hq"
+          ? corpRootToHqSignal
+          : corpEncounterAugmentationSignal
     )(context.input, context.actionCandidates);
     if (
       !current ||

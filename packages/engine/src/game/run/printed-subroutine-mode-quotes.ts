@@ -4,6 +4,7 @@ import type {
   SubroutineDefinition,
   VisiblePrintedSubroutineModeOutcomeQuote,
 } from "@netgrid/shared";
+import { loseRunnerActions } from "../state/economy-mutation";
 import { normalMaintenanceRepairCost } from "../../mechanics/maintenance-repair";
 import { projectPrintedSubroutineModeCost } from "./printed-subroutine-mode-cost";
 import {
@@ -73,6 +74,14 @@ export function printedSubroutineModeOutcomeQuote(
       : {}),
     followingIce,
   };
+  if (mode.subroutine.type === "runner_lose_actions") {
+    if (mode.subroutine.amount === undefined)
+      throw Error("printed_mode_action_loss_amount_missing");
+    result.runnerActionsLost = loseRunnerActions(
+      projected,
+      mode.subroutine.amount,
+    );
+  }
   if (mode.subroutine.type !== "initiate_trace") return result;
   const ids = runnerInstalledCardIds(projected);
   const publicIds = ids.filter(

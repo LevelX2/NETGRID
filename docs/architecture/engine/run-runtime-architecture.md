@@ -23,6 +23,62 @@ und Run-End-Aufräumlogik. Der zuvor geduldete Importzyklus zwischen
 Fort-Pass-Fenster, After-Passing-Last-Ice-Kontext und Run-Window-Host ist
 entfernt. Die Aufteilung ändert keine Spielregel.
 
+## Örtliche Rücknahme vor dem Zugriff
+
+`successfulRunFollowups.corp_root_to_hq` verbindet das bestehende Erfolgsfenster
+mit einer privaten optionalen Korp-Auswahl. Der Owner
+`run/corp-root-to-hq.ts` quotiert eine andere eigene Agenda oder Node
+(kanonischer Engine-Typ `asset`) aus der Root des tatsächlichen Erfolgsforts.
+Er prüft Quelle, vollständige Kosten, Run, Fort, Choice und Ziel erneut vor
+der Zahlung. Überlastung und Creditpreis gehören zur selben Nutzung;
+spätere Überlastungseinnahmen finanzieren keinen fehlenden Startcredit.
+
+Die Rücknahme verwendet `uninstallCorpInstalledCardToHq`, verliert daher
+Entwicklung und beendet installierte Zustände. Die Quelle bleibt überlastet
+installiert. Erst anschließend entsteht der Breach aus dem aktuellen Bestand;
+Runerfolg und übrige Zugriffe bleiben erhalten. Mehrere Quellen entscheiden
+getrennt und quotieren die verbleibenden Ziele erneut. Normale
+Credit-Replacements können die anschließende Fortsetzung unterbrechen.
+
+Hinterausgang / Back Exit (700, MW-C40) verwendet diesen Vertrag.
+`tests/maintenance-window/back-exit/` prüft native Rücknahmen, Grenzen,
+Wartung, Credit-Replacement, Defense-Auswahl und Replay. Die öffentliche
+Chronik nennt Quelle, Fort, Root-Position, bezahlte Kosten und Ergebnis;
+eine Zieldefinition wird nur bei bereits öffentlicher Identität übernommen.
+`apps/web/app/back-exit-chronicle.test.ts` prüft die gerenderte Chronik in
+DE/EN/FR aus beiden Sichten.
+
+## Positionstausch bei Runbeginn
+
+`swap_rezzed_ice_between_forts_at_run_start` erweitert den vorhandenen Owner
+`run/run-start-other-fort-ice-move.ts`. Die schon bei Runbeginn aktiven Quellen
+werden einmal erfasst. Jede Quelle kann vor der ersten Annäherung genau einen
+bezahlten Tausch auslösen; die nächste Kopie erhält aktuelle Zielpaare.
+`Kreuzkupplung / Cross Coupling` (709, MW-C48) verwendet diesen Vertrag als
+gewöhnliches, nicht einzigartiges Rare-Upgrade mit Rez 3, Trash 3 und Tauschpreis 2.
+
+Jede Option bindet Quelle samt Root-Position, zwei eigene gerezzte ICE, beide
+Forts und beide exakten ICE-Positionen. Eines der Ziele liegt auf dem Quellenfort,
+das andere auf einem anderen Fort. Die Engine prüft die gesamte Bindung und
+den verfügbaren allgemeinen Creditpool vor Zahlung erneut. Ein ungültiges Paar
+erzeugt weder Teilzahlung noch Teilbewegung. Die Positionsbelegungen werden
+gemeinsam ersetzt; alle anderen ICE und beide Schichtenzahlen bleiben erhalten.
+
+Die Ziele bleiben installiert und gerezzt; Überlastung, Belastung und andere
+instanzgebundene Zustände bleiben erhalten. Örtliche Modifikatoren werden am
+neuen Fort ausgewertet. Es entstehen keine Installation, kein Rez und keine
+Wartung oder Reparatur. Runende und Quellenverlust heben den Tausch nicht auf.
+Das gemeinsame Runbeginnfenster erlaubt die normale Reihenfolgewahl mit
+weiteren Repositionierungen; eine später gerezzte Quelle erhält keinen
+rückwirkenden Trigger.
+
+`tests/maintenance-window/cross-coupling/` prüft native Ausführung, innere
+Positionen, Zahlung, Grenzen, Kopien, Neuordnung, Zustandsbestand, lokale
+Stärke, Defense-Entscheidung und Replay. Die öffentliche Projektion nennt beide
+bekannten ICE, Forts, Positionen, Quelle und tatsächliche Zahlung. Der Webtest
+`app/cross-coupling-chronicle.test.tsx` rendert native und nummerierte Auswahlen
+sowie Angebot, Tausch und Verzicht in DE/EN/FR aus beiden Sichten.
+
 ## Struktur
 
 | Modulgruppe                             | Verantwortung                                                                      |

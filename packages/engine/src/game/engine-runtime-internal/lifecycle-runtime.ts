@@ -810,6 +810,9 @@ export function createLifecycleRuntime(
       }
       sequence.remainingDrawCount -= 1;
       sequence.drawnCardIds.push(cardId);
+      const maintenanceDraw = state.pendingNormalMaintenanceRewards?.drawing;
+      if (maintenanceDraw?.drawSequenceId === sequence.sequenceId)
+        maintenanceDraw.drawnCount = sequence.drawnCardIds.length;
       summary.drawnCount += 1;
       (summary.drawnCardIds ??= []).push(cardId);
       sequence.currentDrawTaxSourceIds = deps.drawTaxSourceIds(state);

@@ -200,6 +200,11 @@ export function activatedAbilityPayload(
     cardImplementationAbility: "activated",
     ...activatedAbilityBindingPayload(binding),
     cardImplementationAbilityTiming: offeredTiming,
+    ...(ability.effects.some(
+      (effect) => effect.kind === "private_look" && effect.insteadOfAccess,
+    )
+      ? { privateLookReplacesAccess: true }
+      : {}),
     ...(repeatableScorePlacement ? { scoreConversionRepeatable: true } : {}),
     ...(exactRestrictedCreditEffect
       ? {

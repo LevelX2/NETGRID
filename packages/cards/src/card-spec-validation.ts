@@ -104,6 +104,7 @@ const ENGINE_KEY_LIST = [
   "lifecycle",
   "maintenance",
   "maintenanceEntryCreditReward",
+  "normalMaintenanceReward",
   "modifiers",
   "printedSubroutines",
   "regionBaseline",
@@ -227,6 +228,7 @@ const ALWAYS_ADDRESSABLE_FAMILIES = new Set([
   "installTargetBinding",
   "rezTargetBinding",
   "maintenanceEntryCreditReward",
+  "normalMaintenanceReward",
   "printedSubroutines",
   "relativeIce",
   "remainingReplacementLongtail",
@@ -411,6 +413,42 @@ export function assertCardSpecContract(spec: CardSpec): void {
         "requires public first-entry income from a scored Corp agenda",
       );
   }
+  if (engine.normalMaintenanceReward !== undefined) {
+    const path = "$cardSpec.engine.normalMaintenanceReward";
+    const reward = closedObject(
+      engine.normalMaintenanceReward,
+      new Set([
+        "capabilityKey",
+        "abilityKey",
+        "addressability",
+        "availability",
+        "trigger",
+        "optional",
+        "effect",
+        "visibility",
+      ]),
+      path,
+    );
+    const effect = closedObject(
+      reward.effect,
+      new Set(["kind", "amount"]),
+      path + ".effect",
+    );
+    if (
+      identity.side !== "runner" ||
+      reward.availability !== "runner_installed" ||
+      reward.trigger !== "first_own_normal_maintenance_completed" ||
+      reward.optional !== true ||
+      reward.visibility !== "public" ||
+      effect.kind !== "draw_cards" ||
+      !Number.isSafeInteger(effect.amount) ||
+      Number(effect.amount) <= 0
+    )
+      invalid(
+        path,
+        "requires optional draw after first own normal maintenance",
+      );
+  }
   if (engine.maintenance !== undefined) {
     const path = "$cardSpec.engine.maintenance";
     const m = closedObject(
@@ -574,6 +612,11 @@ export function assertCardSpecContract(spec: CardSpec): void {
     }
   assertVirusCounterScope(engine.virusCounter);
   assertIceStrengthModifierBindings(engine.modifiers);
+  assertEncounterSubroutineModifiers(
+    engine.modifiers,
+    identity.side,
+    identity.cardType,
+  );
   assertCharacteristicOwnership(identity.cardType, characteristics, numeric);
   assertCreditPoolConditions(engine, "$cardSpec.engine");
   assertPostPassIceMoveWindows(engine);
@@ -1405,8 +1448,45 @@ function assertCreditPoolConditions(value: unknown, path: string): void {
   }
   if (value === null || typeof value !== "object") return;
   const record = value as Record<string, unknown>;
-  if (record.kind === "corp_general_credits_at_most") {
-    const condition = closedObject(value, new Set(["kind", "amount"]), path);
+  if (
+    record.kind === "corp_installed_ice_last_turn" ||
+    record.kind === "source_fort_no_successful_run_last_runner_turn"
+  )
+    closedObject(value, new Set(["kind"]), path);
+  if (record.kind === "all_of") {
+    const condition = closedObject(
+      value,
+      new Set(["kind", "conditions"]),
+      path,
+    );
+    const conditions = denseArray(condition.conditions, `${path}.conditions`);
+    if (conditions.length === 0)
+      invalid(`${path}.conditions`, "must contain at least one condition");
+    for (const [index, entry] of conditions.entries()) {
+      const entryPath = `${path}.conditions[${index}]`;
+      if (entry === null || typeof entry !== "object" || Array.isArray(entry))
+        invalid(entryPath, "must be a condition object");
+      assertNonEmptyString(
+        (entry as Record<string, unknown>).kind,
+        `${entryPath}.kind`,
+      );
+    }
+  }
+  if (
+    record.kind === "corp_general_credits_at_most" ||
+    record.kind === "credit_pool_at_least"
+  ) {
+    const condition = closedObject(
+      value,
+      new Set(
+        record.kind === "credit_pool_at_least"
+          ? ["kind", "side", "amount"]
+          : ["kind", "amount"],
+      ),
+      path,
+    );
+    if (record.kind === "credit_pool_at_least")
+      enumValue(condition.side, ["corp", "runner"], `${path}.side`);
     if (!Number.isSafeInteger(condition.amount) || Number(condition.amount) < 0)
       invalid(`${path}.amount`, "must be a non-negative safe integer");
   }
@@ -1420,6 +1500,24 @@ function assertPostPassIceMoveWindows(engine: Record<string, unknown>): void {
     engine.fortRunWindows,
     "$cardSpec.engine.fortRunWindows",
   ).entries()) {
+    if ((entry as Record<string, unknown>).kind === "boost_other_fort_ice_at_run_start") {
+      const path = `$cardSpec.engine.fortRunWindows[${i}]`;
+      const rule = closedObject(entry, new Set([
+        "kind", "timing", "costs", "target", "minimumTargets", "amount",
+        "duration", "visibility", "capabilityKey", "addressability",
+      ]), path);
+      const costs = denseArray(rule.costs, `${path}.costs`);
+      if (costs.length !== 1) invalid(path, "requires exactly one overload cost");
+      const cost = closedObject(costs[0], new Set(["kind", "amount"]), `${path}.costs[0]`);
+      if (engine.maintenance === undefined ||
+          rule.timing !== "run_start_before_first_approach" ||
+          rule.target !== "all_other_ice_on_source_fort" ||
+          rule.minimumTargets !== 1 || rule.duration !== "run" ||
+          rule.visibility !== "public" || !Number.isSafeInteger(rule.amount) ||
+          Number(rule.amount) <= 0 || cost.kind !== "enter_maintenance" || cost.amount !== 1)
+        invalid(path, "requires source overload and a positive run-bound bonus to all other fort ICE");
+      continue;
+    }
     if (
       (entry as Record<string, unknown>).kind ===
       "derez_other_fort_ice_for_rez_discount"
@@ -1464,7 +1562,9 @@ function assertPostPassIceMoveWindows(engine: Record<string, unknown>): void {
     }
     if (
       (entry as Record<string, unknown>).kind ===
-      "move_rezzed_ice_from_other_fort_to_outermost_at_run_start"
+        "move_rezzed_ice_from_other_fort_to_outermost_at_run_start" ||
+      (entry as Record<string, unknown>).kind ===
+        "swap_rezzed_ice_between_forts_at_run_start"
     ) {
       const path = `$cardSpec.engine.fortRunWindows[${i}]`;
       const rule = closedObject(
@@ -1490,7 +1590,9 @@ function assertPostPassIceMoveWindows(engine: Record<string, unknown>): void {
       );
       if (
         rule.timing !== "run_start_before_first_approach" ||
-        rule.target !== "rezzed_ice_on_other_own_fort" ||
+        rule.target !== (rule.kind === "swap_rezzed_ice_between_forts_at_run_start"
+          ? "rezzed_ice_pair_on_source_and_other_own_forts"
+          : "rezzed_ice_on_other_own_fort") ||
         rule.visibility !== "public" ||
         cost.kind !== "credit" ||
         !Number.isSafeInteger(cost.amount) ||
@@ -1749,13 +1851,15 @@ function assertCurrentEncounterIceStrengthEffects(
     for (const raw of effects) {
       if (
         (raw as Record<string, unknown>).kind !==
-        "remove_all_counters_from_own_same_fort_ice"
+          "remove_all_counters_from_own_same_fort_ice" &&
+        (raw as Record<string, unknown>).kind !==
+          "remove_all_counters_from_own_ice"
       )
         continue;
       const path = `$cardSpec.engine.abilities[${index}]`;
       const effect = closedObject(
         raw,
-        new Set(["kind", "counterType", "visibility"]),
+        new Set(["kind", "counterType", "visibility", "maxTargets"]),
         `${path}.effects[0]`,
       );
       if (
@@ -1765,11 +1869,14 @@ function assertCurrentEncounterIceStrengthEffects(
         record.additionalTimings !== undefined ||
         effects.length !== 1 ||
         effect.counterType !== "strain" ||
-        effect.visibility !== "public"
+        effect.visibility !== "public" ||
+        (effect.maxTargets !== undefined &&
+          effect.maxTargets !== 1 &&
+          effect.maxTargets !== 2)
       )
         invalid(
           path,
-          "same-fort ICE counter removal requires one immediate Corp main effect",
+          "ICE counter removal requires one immediate Corp main effect and one or two targets",
         );
     }
   }
@@ -2003,6 +2110,59 @@ function assertVirusCounterScope(value: unknown): void {
     ],
     "$cardSpec.engine.virusCounter.addOnSuccessfulRun.counterScope.kind",
   );
+}
+
+function assertEncounterSubroutineModifiers(
+  value: unknown,
+  side: unknown,
+  cardType: unknown,
+): void {
+  if (value === undefined) return;
+  denseArray(value, "$cardSpec.engine.modifiers").forEach((entry, index) => {
+    if ((entry as Record<string, unknown>).kind !== "encounter_subroutine")
+      return;
+    const path = `$cardSpec.engine.modifiers[${index}]`;
+    const rule = closedObject(
+      entry,
+      new Set([
+        "kind",
+        "activeWhile",
+        "sourceZone",
+        "timing",
+        "target",
+        "counterType",
+        "minimumCounters",
+        "append",
+        "expires",
+        "subroutine",
+        "visibility",
+      ]),
+      path,
+    );
+    const subroutine = closedObject(
+      rule.subroutine,
+      new Set(["kind"]),
+      `${path}.subroutine`,
+    );
+    if (
+      side !== "corp" ||
+      cardType !== "agenda" ||
+      rule.activeWhile !== "scored" ||
+      rule.sourceZone !== "corp_scored_agenda" ||
+      rule.timing !== "encounter_start_after_optional_abilities" ||
+      rule.target !== "own_rezzed_active_ice" ||
+      rule.counterType !== "strain" ||
+      rule.minimumCounters !== 1 ||
+      rule.append !== "after_all_other" ||
+      rule.expires !== "encounter_end" ||
+      rule.visibility !== "public" ||
+      subroutine.kind !== "end_the_run"
+    )
+      invalid(
+        path,
+        "encounter subroutine requires a scored Corp agenda and an active rezzed strained ICE",
+      );
+  });
 }
 
 function assertIceStrengthModifierBindings(value: unknown): void {

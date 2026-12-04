@@ -1,5 +1,9 @@
 import { effectiveCardHasNormalizedSubtype } from "../../ability-engine/card-implementation-modifiers";
 import { startDistinctFortIceInstall } from "../corp/scored-agenda/distinct-fort-ice-install-sequence";
+import {
+  startScoreDrawOrInstall,
+  resolveScoreDrawOrInstall,
+} from "../corp/scored-agenda/score-draw-or-install";
 import { cloneGameStateForAction } from "../apply-action-state";
 import { corpAutomaticIceRezCreditsAvailable } from "../payment/corp-ice-rez-payment";
 import {
@@ -829,6 +833,29 @@ export function createScoredEconomyRuntimeHosts(
         drawCorpCards: (amount) => drawCorpCards(state, amount),
       },
       choices: {
+        startScoreDrawOrInstall: (cardId) => {
+          if (!legalAction) throw Error("score_draw_or_install_action_missing");
+          startScoreDrawOrInstall(
+            {
+              install: deps.installCardHost(state),
+              action: legalAction,
+              iceInstallCost: (id, server) =>
+                deps.corpIceInstallTotalCost(state, id, server).totalCost,
+            },
+            cardId,
+          );
+        },
+        resolveScoreDrawOrInstall: () => {
+          if (!legalAction || !playerAction)
+            throw Error("score_draw_or_install_action_missing");
+          resolveScoreDrawOrInstall({
+            install: deps.installCardHost(state),
+            action: legalAction,
+            player: playerAction,
+            iceInstallCost: (id, server) =>
+              deps.corpIceInstallTotalCost(state, id, server).totalCost,
+          });
+        },
         startDistinctFortIceInstall: (cardId) => {
           if (!legalAction) throw Error("score_ice_install_action_missing");
           startDistinctFortIceInstall(

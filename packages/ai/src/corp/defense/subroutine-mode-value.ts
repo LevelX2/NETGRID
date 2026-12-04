@@ -224,7 +224,10 @@ export function modeSourceRestorationBurden(
       effectiveRunQuote.subroutines.length === 1
         ? readVisiblePrintedModeFamily(effectiveRunQuote.subroutines[0]!)
         : undefined;
-    if (family) value += furtherRuns * family.normal.subroutine.amount!;
+    // Remaining-action loss is not a recurring credit tax. Its current
+    // bounded amount is priced separately from the Engine's outcome quote.
+    if (family && family.family !== "action_loss_or_end_run")
+      value += furtherRuns * family.normal.subroutine.amount!;
   }
   return value;
 }

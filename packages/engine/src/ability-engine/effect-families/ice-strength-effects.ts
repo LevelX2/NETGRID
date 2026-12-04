@@ -2,7 +2,8 @@ import type { CardInstanceId } from "@netgrid/shared";
 import { CARD_DEFINITIONS_BY_ID } from "../../card-definitions";
 import {
   recordEncounterEndIceCounter,
-  removeSameFortIceCounters,
+  iceCounterTargets,
+  removeIceCounters,
 } from "../installed-ice-counters";
 import type { CardEffectFamilyInput } from "./family-runtime";
 import {
@@ -20,39 +21,63 @@ export function executeIceStrengthEffect(
     mergePublicPayload,
   } = runtime;
 
-  if (effect.kind === "remove_all_counters_from_own_same_fort_ice") {
+  if (
+    effect.kind === "remove_all_counters_from_own_same_fort_ice" ||
+    effect.kind === "remove_all_counters_from_own_ice"
+  ) {
     assertPublicVisibility(effect.kind, effect.visibility);
-    if (!context.targetCardId) throw Error("LOCAL_ICE_COUNTER_TARGET_MISSING");
+    const targets = context.iceCounterRemovalTargets;
+    const eligible = iceCounterTargets(
+      input.state,
+      context.sourceCardId,
+      effect,
+    );
+    if (
+      !targets ||
+      targets.length < 1 ||
+      targets.length > (effect.maxTargets ?? 1) ||
+      new Set(targets).size !== targets.length ||
+      targets.some((id) => !eligible.includes(id))
+    )
+      throw Error("ICE_COUNTER_TARGET_BINDING_MISSING");
     const sourceDefinition =
       context.sourceDefinitionId === undefined
         ? undefined
         : CARD_DEFINITIONS_BY_ID[context.sourceDefinitionId];
-    const target = input.state.cardInstances[context.targetCardId];
-    if (!sourceDefinition || !target)
+    if (!sourceDefinition)
       throw Error("LOCAL_ICE_COUNTER_RESULT_BINDING_MISSING");
-    const mutation = removeSameFortIceCounters(
-      input.state,
-      context.sourceCardId,
-      context.targetCardId,
-      effect.counterType,
-    );
-    input.resolvedEffects.push({
-      effectId: runtime.publicEffectId(context, input.index, effect.kind),
-      kind: "counter_change",
-      visibility: "public",
-      side: "corp",
-      reason: "card_resolver",
-      sourceDefinitionId: sourceDefinition.id,
-      sourceTitle: sourceDefinition.title,
-      ...(target.rezzed
-        ? {
-            cardDefinitionId: target.definitionId,
-            cardTitle: CARD_DEFINITIONS_BY_ID[target.definitionId]!.title,
-          }
-        : {}),
-      counterMutation: mutation,
-    });
-    mergePublicPayload(publicPayload, { iceCountersRemoved: mutation.amount });
+    let removed = 0;
+    for (const [index, targetId] of targets.entries()) {
+      const target = input.state.cardInstances[targetId]!;
+      const mutation = removeIceCounters(
+        input.state,
+        context.sourceCardId,
+        targetId,
+        effect,
+      );
+      removed += mutation.amount;
+      input.resolvedEffects.push({
+        effectId: runtime.publicEffectId(
+          context,
+          input.index,
+          effect.kind + ":" + index,
+        ),
+        kind: "counter_change",
+        visibility: "public",
+        side: "corp",
+        reason: "card_resolver",
+        sourceDefinitionId: sourceDefinition.id,
+        sourceTitle: sourceDefinition.title,
+        ...(target.rezzed
+          ? {
+              cardDefinitionId: target.definitionId,
+              cardTitle: CARD_DEFINITIONS_BY_ID[target.definitionId]!.title,
+            }
+          : {}),
+        counterMutation: mutation,
+      });
+    }
+    mergePublicPayload(publicPayload, { iceCountersRemoved: removed });
     return true;
   }
 

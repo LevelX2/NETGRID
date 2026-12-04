@@ -808,6 +808,7 @@ export function corpEffectiveDefenseActivationCredits(
     "end_the_run_and_trash_source_at_end_of_turn",
     "end_the_run_and_runner_forgoes_next_action",
     "runner_lose_credits",
+    "runner_lose_actions",
     "do_damage",
     "random_damage",
     "trash_installed_program",

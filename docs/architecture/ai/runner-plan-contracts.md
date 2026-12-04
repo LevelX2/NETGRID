@@ -2068,6 +2068,18 @@ Quellbindung, unveränderte Action/Ownership und exakte Optionszahlen.
 
 ## 5. `runner.develop_board_and_hand`
 
+Die optionale Ziehwahl nach dem ersten normalen Wartungsabschluss gehört
+diesem Owner. `hand-development/normal-maintenance-draw.ts` übernimmt das
+tatsächlich geöffnete Enginefenster mit Quelle, vollständiger Optionsmenge,
+Action-ID und StateVersion als aktuelle Development-Route. Es bindet Ziehen
+bei positivem Engine-gequotetem Handzuwachs und finanzierbaren sichtbaren
+Ziehsteuern; sonst bindet es den ausdrücklichen Verzicht. Diese begrenzte
+Policy behauptet weder zukünftige Wartungsanlässe noch unbekannte Ziehkarten.
+Der Payloadresolver überträgt ausschließlich die Option des gewählten
+Development-Executors. Jede Kopie wird nach vorherigen Ziehunterbrechungen
+neu am aktuellen Fenster bewertet. Native Tests belegen beide Entscheidungen,
+unveränderte Action-/Choice-/Ownerbindung, tatsächliche Anwendung und Replay.
+
 Ein wiederverwendbarer Post-Pass-Derez mit eigener Wartung kann als begrenzte
 Vorbereitung zugelassen werden. `post-break-derez-development.ts` verlangt
 einen ruhigen Entwicklungshorizont, freie MU und einen vollständig bekannten,
@@ -2790,6 +2802,15 @@ aktuellen Preis und endet an der Engine-Fortsetzung. Spätere Runergebnisse und
 erneute Fähigkeiten werden dadurch nicht vorweggenommen. Normaler Bank-Support
 bleibt ein gebundenes Zahlungsfenster; seine Pflichtfortsetzung erhält weder
 einen zweiten Gewinn noch einen weiteren Run-Aktionspreis.
+
+Dieselbe Enginequote gilt für Abschaltungs-/Run-Verbünde ohne Einkommen:
+`baseCreditGain: 0` ist ein gültiger gebundener Preis-/Runpfad. Zusatzzugriffe
+eines erst zu beginnenden Runs gehören zum auslösenden Runowner;
+`future_run_effect` mit Ziel `make_run` begründet keine zusätzliche
+Zuständigkeit von `runner.run_window` vor einem aktiven Run.
+`all-at-once.native.test.ts` prüft den Zentralrun und die vollständige
+Bankzahlung mit echter `chooseAiAction`-Auswahl, unverändertem Root-/Executorplan,
+aktueller Engine-Anwendung und Replay.
 
 `maintenance-income-repair.ts` bindet Reparatur als gewöhnliche P5-Entwicklung
 einer bereits installierten Einkommensfunktion. Voraussetzung ist die aktuelle
@@ -3623,6 +3644,20 @@ aktuellen Parent. Er leitet keine garantierte falsche Rateantwort aus der
 eigenen KI-Schwierigkeit ab; eine einzige mögliche Betragshöhe eröffnet keinen
 sinnvollen Bypass-Versuch. Die erfolgreiche Run-Fortsetzung entsteht erst nach
 der tatsächlich beobachteten Antwort.
+
+Der Run-Window-Owner bewertet einen kanonisch gebundenen
+`private_look`-Zugriffsersatz im vorhandenen `access_start`-Fenster.
+Ein kostenloser HQ-Blick ist zulässig und bevorzugt, wenn HQ nicht leer ist,
+Archives vollständig bekannt und ohne Agenda sind und kein installierter
+Root-Inhalt aufgegeben wird. Unbekannte Archives-Karten, bekannte Agenden
+und leeres HQ behalten die reguläre Zugriffsroute. Dafür werden nur
+PlayerView, aktuelle LegalAction und abgeleitete Fähigkeitseffekte verwendet.
+Das anschließende reine Bestätigen des Schnappschusses besitzt keine eigene
+strategische Wahl und läuft über `rules.window_resolution` mit der aktuellen
+Action-, StateVersion- und Choice-Bindung. Die native Regression unter
+`tests/maintenance-window/the-walls-have-ears/ai.native.test.ts` prüft beide
+Entscheidungswege, die tatsächliche Engine-Anwendung und unveränderte
+Entscheidungen bei abweichenden verdeckten HQ-Identitäten.
 
 Ein erfolgreicher Vorzugriffs-Roottrash konsumiert die aktuelle Zielzahl aus
 dem kanonischen Engine-Angebot. Der Produzent zählt nur die tatsächlich vom

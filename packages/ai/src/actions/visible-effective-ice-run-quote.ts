@@ -15,6 +15,7 @@ const VISIBLE_EFFECTIVE_SUBROUTINE_TYPES = {
   end_the_run_unless_runner_pays: true,
   corp_gain_credit: true,
   runner_lose_credits: true,
+  runner_lose_actions: true,
   give_runner_tag: true,
   do_damage: true,
   random_damage: true,
@@ -333,6 +334,8 @@ function sanitizeModes(
       !subroutine ||
       ![
         "runner_lose_credits",
+        "runner_lose_actions",
+        "end_the_run",
         "initiate_trace",
         "end_the_run_unless_runner_pays",
       ].includes(subroutine.type)

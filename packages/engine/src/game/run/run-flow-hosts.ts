@@ -1211,8 +1211,13 @@ export function createRunFlowAdapters(host: RunFlowHost): RunFlowAdapters {
           host.rng.shuffleStateIds(state, ids, purpose),
       },
       access: {
-        hasHiddenResourceAccessStartActions: (run, serverId) =>
-          host.access.hasHiddenResourceAccessStartActions(state, run, serverId),
+        hasHiddenResourceAccessStartActions: (run, serverId, legalAction) =>
+          host.access.hasHiddenResourceAccessStartActions(
+            state,
+            run,
+            serverId,
+            legalAction,
+          ),
         advanceArchivesBreachPastNonDecisionCards: (legalAction) =>
           host.access.advanceArchivesBreachPastNonDecisionCards(
             host.access.accessFlowHost(state),

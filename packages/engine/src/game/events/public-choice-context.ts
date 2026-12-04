@@ -6,6 +6,44 @@ export function applyPublicChoiceContext(
   legalAction: LegalAction,
   context: Record<string, unknown>,
 ): void {
+  const startOrder = state.pendingChoice;
+  if (startOrder?.source.startsWith("corp_start.order:")) {
+    if (
+      startOrder.choiceId !== `corp_start_order_${state.stateVersion}` ||
+      startOrder.stateVersion !== state.stateVersion
+    )
+      throw Error("public_corp_start_order_binding_invalid");
+    const sources = startOrder.options.map((option) => {
+      const id = typeof option.value === "string" ? option.value : undefined;
+      const source = id ? state.cardInstances[id] : undefined;
+      const zone = source?.zone;
+      if (
+        !id ||
+        !source ||
+        zone?.side !== "corp" ||
+        !(
+          (zone.zone === "scoreArea" && state.corp.scoreArea.includes(id)) ||
+          (zone.zone === "serverRoot" &&
+            source.rezzed &&
+            state.corp.servers.some(
+              (server) =>
+                server.id === zone.serverId && server.root.includes(id),
+            ))
+        )
+      )
+        throw Error("public_corp_start_order_source_invalid");
+      return {
+        definitionId: source.definitionId,
+        location: zone.zone === "serverRoot" ? zone.serverId : "scoreArea",
+      };
+    });
+    context.corpStartOrderSourceDefinitionIds = sources
+      .map((source) => source.definitionId)
+      .join(",");
+    context.corpStartOrderSourceLocations = sources
+      .map((source) => source.location)
+      .join(",");
+  }
   if (legalAction.type === "resolve_choice") {
     context.choiceKind = legalAction.payload?.choiceKind;
     if (legalAction.payload?.runnerProgramTrashBeforeInstall === true) {

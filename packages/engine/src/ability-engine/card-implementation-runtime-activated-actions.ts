@@ -41,8 +41,9 @@ import {
 } from "./card-capability-binding";
 import { currentEncounterIceStrengthTarget } from "./encounter-ice-strength";
 import {
-  sameFortIceCounterRemovalEffect,
-  sameFortIceCounterTargets,
+  iceCounterRemovalEffect,
+  iceCounterSelections,
+  iceCounterTargetPayload,
 } from "./installed-ice-counters";
 import {
   bindPrepaidRunQuote,
@@ -176,21 +177,20 @@ export function pushActivatedCardImplementationActionsForTiming(
       )
     )
       continue;
-    const counterRemoval = sameFortIceCounterRemovalEffect(ability);
+    const counterRemoval = iceCounterRemovalEffect(ability);
     if (counterRemoval) {
-      for (const targetCardId of sameFortIceCounterTargets(
+      for (const targets of iceCounterSelections(
         state,
         sourceCardId,
-        counterRemoval.counterType,
+        counterRemoval,
       )) {
         actions.push(
           createBoundAction(
-            ability.label ??
-              `${definition.title}: örtliche ICE-Marker entfernen`,
+            ability.label ?? `${definition.title}: ICE-Marker entfernen`,
             {
               ...activatedAbilityPayload(sourceCardId, ability, binding, state),
-              targetCardId,
-              targetDefinitionId: deps.definitionFor(state, targetCardId).id,
+              ...iceCounterTargetPayload(state, targets),
+              cardImplementationEffectKind: counterRemoval.kind,
             },
           ),
         );
@@ -244,8 +244,12 @@ export function pushActivatedCardImplementationActionsForTiming(
         const server = state.corp.servers.find(
           (s) => s.id === route.targetServerId,
         )!;
+        if (route.baseCreditGain === 0 && !ability.label)
+          throw Error("prepaid_run_action_label_missing");
         const action = createBoundAction(
-          `${definition.title}: ${route.creditedGain} Credits und Run auf ${server.label}`,
+          route.baseCreditGain > 0
+            ? `${definition.title}: ${route.creditedGain} Credits und Run auf ${server.label}`
+            : `${ability.label} (${server.label})`,
           {
             ...activatedAbilityPayload(sourceCardId, ability, binding, state),
             gainCreditsAmount: route.creditedGain,

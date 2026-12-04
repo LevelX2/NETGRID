@@ -458,6 +458,10 @@ export function resolvePrintedSubroutineChoice(
     },
   );
   if (!result.handled) throw Error("printed_mode_effect_unsupported");
+  if (result.runShouldEnd) {
+    host.finishRun(false, action);
+    return;
+  }
   if (subroutine.type === "runner_lose_credits")
     appendResolvedSubroutineEffect(
       action,

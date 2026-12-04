@@ -691,6 +691,23 @@ import { cardSpec as cardSpec686 } from "../specs/maintenance-window/mw_r34_mail
 import { cardSpec as cardSpec687 } from "../specs/maintenance-window/mw_c690_security-pays.card-spec";
 import { cardSpec as cardSpec688 } from "../specs/maintenance-window/mw_c35_mule.card-spec";
 import { cardSpec as cardSpec689 } from "../specs/maintenance-window/mw_r35_until-it-smokes.card-spec";
+import { cardSpec as cardSpec690 } from "../specs/maintenance-window/mw_r36_wrong-address.card-spec";
+import { cardSpec as cardSpec691 } from "../specs/maintenance-window/mw_r37_back-online.card-spec";
+import { cardSpec as cardSpec692 } from "../specs/maintenance-window/mw_c36_thanks-for-stopping-by.card-spec";
+import { cardSpec as cardSpec693 } from "../specs/maintenance-window/mw_c37_while-were-at-it.card-spec";
+import { cardSpec as cardSpec694 } from "../specs/maintenance-window/mw_c38_made-to-measure-blueprint.card-spec";
+import { cardSpec as cardSpec695 } from "../specs/maintenance-window/mw_r38_the-walls-have-ears.card-spec";
+import { cardSpec as cardSpec696 } from "../specs/maintenance-window/mw_c39_atlas.card-spec";
+import { cardSpec as cardSpec697 } from "../specs/maintenance-window/mw_c40_back-exit.card-spec";
+import { cardSpec as cardSpec698 } from "../specs/maintenance-window/mw_r39_all-at-once.card-spec";
+import { cardSpec as cardSpec699 } from "../specs/maintenance-window/mw_c41_running-on-borrowed-time.card-spec";
+import { cardSpec as cardSpec700 } from "../specs/maintenance-window/mw_c42_sheet-pile.card-spec";
+import { cardSpec as cardSpec701 } from "../specs/maintenance-window/mw_c43_the-tollkeeper.card-spec";
+import { cardSpec as cardSpec702 } from "../specs/maintenance-window/mw_c44_hourglass.card-spec";
+import { cardSpec as cardSpec703 } from "../specs/maintenance-window/mw_c45_cycles-for-lease.card-spec";
+import { cardSpec as cardSpec704 } from "../specs/maintenance-window/mw_c46_assembly-yard-seven.card-spec";
+import { cardSpec as cardSpec705 } from "../specs/maintenance-window/mw_c47_mara-voss-field-service.card-spec";
+import { cardSpec as cardSpec706 } from "../specs/maintenance-window/mw_c48_cross-coupling.card-spec";
 import { setSpec as setSpec0 } from "../sets/classic.set-spec";
 import { setSpec as setSpec1 } from "../sets/maintenance-window.set-spec";
 import { setSpec as setSpec2 } from "../sets/originalset-v1.set-spec";
@@ -1389,6 +1406,23 @@ export const GENERATED_CARD_SPECS = [
   cardSpec687,
   cardSpec688,
   cardSpec689,
+  cardSpec690,
+  cardSpec691,
+  cardSpec692,
+  cardSpec693,
+  cardSpec694,
+  cardSpec695,
+  cardSpec696,
+  cardSpec697,
+  cardSpec698,
+  cardSpec699,
+  cardSpec700,
+  cardSpec701,
+  cardSpec702,
+  cardSpec703,
+  cardSpec704,
+  cardSpec705,
+  cardSpec706,
 ] as const satisfies readonly CardSpec[];
 export const GENERATED_CARD_SPEC_SOURCE_REFS = [
   {
@@ -4831,6 +4865,91 @@ export const GENERATED_CARD_SPEC_SOURCE_REFS = [
     cardDefinitionId: 692,
     sourcePath:
       "packages/cards/src/specs/maintenance-window/mw_r35_until-it-smokes.card-spec.ts",
+  },
+  {
+    cardDefinitionId: 693,
+    sourcePath:
+      "packages/cards/src/specs/maintenance-window/mw_r36_wrong-address.card-spec.ts",
+  },
+  {
+    cardDefinitionId: 694,
+    sourcePath:
+      "packages/cards/src/specs/maintenance-window/mw_r37_back-online.card-spec.ts",
+  },
+  {
+    cardDefinitionId: 695,
+    sourcePath:
+      "packages/cards/src/specs/maintenance-window/mw_c36_thanks-for-stopping-by.card-spec.ts",
+  },
+  {
+    cardDefinitionId: 696,
+    sourcePath:
+      "packages/cards/src/specs/maintenance-window/mw_c37_while-were-at-it.card-spec.ts",
+  },
+  {
+    cardDefinitionId: 697,
+    sourcePath:
+      "packages/cards/src/specs/maintenance-window/mw_c38_made-to-measure-blueprint.card-spec.ts",
+  },
+  {
+    cardDefinitionId: 698,
+    sourcePath:
+      "packages/cards/src/specs/maintenance-window/mw_r38_the-walls-have-ears.card-spec.ts",
+  },
+  {
+    cardDefinitionId: 699,
+    sourcePath:
+      "packages/cards/src/specs/maintenance-window/mw_c39_atlas.card-spec.ts",
+  },
+  {
+    cardDefinitionId: 700,
+    sourcePath:
+      "packages/cards/src/specs/maintenance-window/mw_c40_back-exit.card-spec.ts",
+  },
+  {
+    cardDefinitionId: 701,
+    sourcePath:
+      "packages/cards/src/specs/maintenance-window/mw_r39_all-at-once.card-spec.ts",
+  },
+  {
+    cardDefinitionId: 702,
+    sourcePath:
+      "packages/cards/src/specs/maintenance-window/mw_c41_running-on-borrowed-time.card-spec.ts",
+  },
+  {
+    cardDefinitionId: 703,
+    sourcePath:
+      "packages/cards/src/specs/maintenance-window/mw_c42_sheet-pile.card-spec.ts",
+  },
+  {
+    cardDefinitionId: 704,
+    sourcePath:
+      "packages/cards/src/specs/maintenance-window/mw_c43_the-tollkeeper.card-spec.ts",
+  },
+  {
+    cardDefinitionId: 705,
+    sourcePath:
+      "packages/cards/src/specs/maintenance-window/mw_c44_hourglass.card-spec.ts",
+  },
+  {
+    cardDefinitionId: 706,
+    sourcePath:
+      "packages/cards/src/specs/maintenance-window/mw_c45_cycles-for-lease.card-spec.ts",
+  },
+  {
+    cardDefinitionId: 707,
+    sourcePath:
+      "packages/cards/src/specs/maintenance-window/mw_c46_assembly-yard-seven.card-spec.ts",
+  },
+  {
+    cardDefinitionId: 708,
+    sourcePath:
+      "packages/cards/src/specs/maintenance-window/mw_c47_mara-voss-field-service.card-spec.ts",
+  },
+  {
+    cardDefinitionId: 709,
+    sourcePath:
+      "packages/cards/src/specs/maintenance-window/mw_c48_cross-coupling.card-spec.ts",
   },
 ] as const;
 export const GENERATED_SET_SPECS = [

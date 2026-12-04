@@ -1,3 +1,4 @@
+import { canStartHqUpgradeInstall, startHqUpgradeInstall } from "../install/hq-upgrade-install-sequence";
 import { parseCardDefinitionIdToken } from "../choices/card-definition-id-token";
 import * as runtimePorts from "./runtime-port-bindings";
 import { temporaryIceStrengthPulseBonus } from "../../ability-engine/temporary-ice-strength-pulse";
@@ -194,6 +195,7 @@ export function configureCardRuntimeBootstrap() {
           sourceDefinitionId,
           zone,
           count,
+          insteadOfAccess,
         ) =>
           runtimePorts.startRunnerPrivateLookChoice(
             state,
@@ -201,8 +203,9 @@ export function configureCardRuntimeBootstrap() {
             sourceDefinitionId,
             zone,
             count,
-            "ability",
+            insteadOfAccess ? "successful_run" : "ability",
             legalAction,
+            insteadOfAccess,
           ),
         exposeInstalledCorpCardTargets:
           runtimePorts.exposeInstalledCorpCardTargets,
@@ -231,6 +234,10 @@ export function configureCardRuntimeBootstrap() {
     return {
       cards: { definitionFor },
       install: {
+        canStartHqUpgradeInstall: (state, sourceId, effect) =>
+          canStartHqUpgradeInstall(runtimePorts.installCardHost(state), sourceId, effect),
+        startHqUpgradeInstall: (state, action, sourceId, effect) =>
+          startHqUpgradeInstall(runtimePorts.installCardHost(state), action, sourceId, effect),
         corpArchivesRootInstallOptions: (state) =>
           corpArchivesRootInstallOptions(runtimePorts.installCardHost(state)),
         validateCorpArchivesRootInstall: (state, action) => {

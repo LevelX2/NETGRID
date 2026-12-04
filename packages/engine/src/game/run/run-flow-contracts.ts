@@ -110,6 +110,7 @@ export type RunFlowHost = {
       state: GameState,
       run: NonNullable<GameState["run"]>,
       serverId: Exclude<ServerId, "new_remote">,
+      legalAction?: LegalAction,
     ) => boolean;
     advanceArchivesBreachPastNonDecisionCards: (
       host: AccessFlowHost,

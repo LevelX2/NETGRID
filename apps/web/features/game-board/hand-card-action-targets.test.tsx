@@ -1,4 +1,5 @@
 import { getPlayerView, buildMatchPlayerOffer } from "@netgrid/engine";
+import { fixture as repairOperationFixture, operations as repairOperations } from "../../../../tests/maintenance-window/while-were-at-it/fixture";
 import { renderToStaticMarkup } from "react-dom/server";
 import { IntlProvider } from "use-intl/react";
 import { describe, expect, it } from "vitest";
@@ -117,6 +118,25 @@ function menuLabels(html: string): string[] {
 }
 
 describe("shared installed ICE targets in hand-card menus", () => {
+  it.each(APP_LOCALES)("renders both bound maintenance targets in the actual hand menu and numbered offer in %s", (locale) => {
+    const f = repairOperationFixture();
+    const view = getPlayerView(f.state, "corp");
+    const pair = repairOperations(f).find((a) => a.payload?.maintenanceRepairSecondTargetId)!;
+    const label = boardCardActionLabel(view, pair, presentations, locale);
+    expect(label).toContain("ICE 1");
+    expect(label).toContain("Iris");
+    expect(label).toContain(locale === "de" ? "Vorrangrelais" : "Priority Relay");
+    expect(label).not.toMatch(/In einem Aufwasch|While We're at It/);
+    expect(menuLabels(renderHand(view, locale, f.source)).some((entry) => entry.includes(label))).toBe(true);
+    const numbered = buildMatchPlayerOffer(view);
+    const offered = numbered.legalActions.find((a) =>
+      a.source === f.source && a.payload?.maintenanceRepairSecondTargetId === f.second,
+    )!;
+    expect(offered).toBeDefined();
+    expect(offered.payload?.maintenanceRepairSecondTargetId).toBe(f.second);
+    expect(boardCardActionLabel(numbered, offered, presentations, locale)).toBe(label);
+    expect(menuLabels(renderHand(numbered, locale, f.source)).some((entry) => entry.includes(label))).toBe(true);
+  });
   it.each(APP_LOCALES)(
     "renders real Work Order offers with target names and positions in %s",
     (locale) => {

@@ -299,7 +299,10 @@ export function boundCurrentStepProjection(
   )
     return {
       liquidCreditCost: maintenanceRepair.cost.credits,
-      boundaryKind: "engine_continuation",
+      boundaryKind:
+        maintenanceRepair.drawCount > 0
+          ? "private_observation"
+          : "engine_continuation",
     };
   const handArchive =
     currentCorpHandArchiveAbility(input, action) ??

@@ -49,6 +49,7 @@ function state(): GameState {
     root: [CORP_ASSET],
   };
   return {
+    runnerTurnRunHistory: { current: [], previous: null },
     runner: {
       grip: [RUNNER_PROGRAM],
       stack: [RUNNER_PROGRAM],

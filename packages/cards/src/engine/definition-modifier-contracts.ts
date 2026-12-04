@@ -18,7 +18,10 @@ import type {
   CardAccessZone,
   CardSubroutineImplementation,
 } from "./definition-core-contracts";
-import type { CardTraceSuccessEffectImplementation } from "./definition-effect-contracts";
+import type {
+  AddCurrentEncounterIceStrengthEffectImplementation,
+  CardTraceSuccessEffectImplementation,
+} from "./definition-effect-contracts";
 import type { CapabilityKey } from "../capability-identity";
 
 export type CardPrintedDamageAmount =
@@ -167,6 +170,21 @@ export type CardAdditionalSubroutineModifierImplementation = {
     subtypeAnyOf: readonly string[];
     excludeSource: true;
   };
+};
+
+/** Sampled once after optional encounter-start abilities, then bound to that encounter. */
+export type CardEncounterSubroutineModifierImplementation = {
+  kind: "encounter_subroutine";
+  activeWhile: "scored";
+  sourceZone: "corp_scored_agenda";
+  timing: "encounter_start_after_optional_abilities";
+  target: "own_rezzed_active_ice";
+  counterType: "strain";
+  minimumCounters: 1;
+  append: "after_all_other";
+  expires: "encounter_end";
+  subroutine: { kind: "end_the_run" };
+  visibility: "public";
 };
 
 export type CardHandSizeModifierImplementation = {
@@ -566,6 +584,11 @@ export type CardResolvedPrintedSubroutineImplementation =
       text: string;
     }
   | {
+      kind: "runner_lose_actions";
+      amount: number;
+      text: string;
+    }
+  | {
       kind: "give_runner_tag";
       amount: number;
       text: string;
@@ -720,6 +743,8 @@ export type CardPrintedSubroutineImplementation =
           {
             kind:
               | "runner_lose_credits"
+              | "runner_lose_actions"
+              | "end_the_run"
               | "trace"
               | "end_the_run_unless_runner_pays";
           }
@@ -730,6 +755,16 @@ export type CardPrintedSubroutineImplementation =
     };
 
 export type CardIceEncounterImplementation =
+  | {
+      kind: "optional_strength_with_encounter_end_counter";
+      effect: AddCurrentEncounterIceStrengthEffectImplementation & {
+        target: "encountered_ice";
+        encounterEndCounter: NonNullable<
+          AddCurrentEncounterIceStrengthEffectImplementation["encounterEndCounter"]
+        >;
+      };
+      visibility: "public";
+    }
   | {
       kind: "optional_counter_for_subroutine";
       counterType: "strain";

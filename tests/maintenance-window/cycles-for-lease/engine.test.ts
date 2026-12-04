@@ -1,0 +1,213 @@
+import { expect, it } from "vitest";
+import {
+  getPlayerView,
+  validateGameState,
+} from "../../../packages/engine/src/index";
+import { hashStateSnapshot } from "../../../packages/engine/src/state-hash";
+import { sourceFortHadNoSuccessfulRunLastRunnerTurn } from "../../../packages/engine/src/mechanics/runner-turn-run-history";
+import {
+  cleanupEmptyRemotes,
+  createRemote,
+} from "../../../packages/engine/src/game/state/zone-mutation";
+import { cardSpec } from "../../../packages/cards/src/specs/maintenance-window/mw_c45_cycles-for-lease.card-spec";
+import { putCorpIceOnServer } from "../../../packages/engine/src/test-fixtures/mechanic-smoke-fixtures";
+import {
+  CARD,
+  fixture,
+  runnerTurn,
+  endRunnerTurn,
+  nextRunnerTurn,
+  run,
+  rez,
+  apply,
+  offer,
+  choose,
+  assertReplay,
+} from "./fixture";
+
+it("binds the approved normal CardSpec and never pays on rez or before the first Runner turn", () => {
+  expect(cardSpec.identity.cardDefinitionId).toBe(CARD);
+  expect(cardSpec.engine.characteristics.subtypes).toEqual([]);
+  expect(cardSpec.printings[0]).toMatchObject({
+    printingId: "maintenance_window_mw-c45",
+    collectorNumber: "MW-C45",
+    rarity: "common",
+  });
+  expect(cardSpec.rules.references[0]!.reference).toBe(
+    "studio:card:f7597447-4637-43d4-9248-9b1f676b4197-idea-d3ed16c0-d271-4aca-802f-32c50d9259a1:bee1542a94c9792481f0b7355520584acbdf32abac6d7571fef5b6e66919b9e5",
+  );
+  const f = fixture([CARD], false);
+  const after = rez(f.state, f.sources[0]!);
+  expect(after.corp.credits).toBe(f.state.corp.credits - 2);
+  expect(after.runnerTurnRunHistory).toEqual({ current: null, previous: null });
+  expect(sourceFortHadNoSuccessfulRunLastRunnerTurn(after, f.sources[0])).toBe(
+    false,
+  );
+  assertReplay(f.state, after);
+});
+
+it.each(["none", "elsewhere", "local", "abort"] as const)(
+  "pays exactly according to the last Runner turn (%s), then refreshes next turn",
+  (mode) => {
+    const f = fixture();
+    const before = runnerTurn(f.state);
+    if (mode === "abort") putCorpIceOnServer(before, f.servers[0]!, 449);
+    let state = before;
+    if (mode !== "none")
+      state = run(
+        state,
+        mode === "elsewhere" ? "archives" : f.servers[0]!,
+        mode === "abort",
+      );
+    const credits = state.corp.credits;
+    state = endRunnerTurn(state);
+    expect(state.corp.credits).toBe(credits + (mode === "local" ? 0 : 2));
+    expect(state.pendingChoice).toBeUndefined();
+    expect(state.runnerTurnRunHistory.previous).toEqual(
+      mode === "local"
+        ? [f.servers[0]]
+        : mode === "elsewhere"
+          ? ["archives"]
+          : [],
+    );
+    const effects = state.eventLog.at(-1)!.publicPayload.resolvedEffects ?? [];
+    expect(effects.filter((e) => e.sourceDefinitionId === CARD)).toHaveLength(
+      mode === "local" ? 0 : 1,
+    );
+    const restored = JSON.parse(JSON.stringify(state)) as typeof state;
+    expect(hashStateSnapshot(restored)).toBe(hashStateSnapshot(state));
+    expect(getPlayerView(restored, "corp")).toEqual(
+      getPlayerView(state, "corp"),
+    );
+    expect(
+      hashStateSnapshot({
+        ...state,
+        runnerTurnRunHistory: { current: null, previous: null },
+      }),
+    ).not.toBe(hashStateSnapshot(state));
+    state = endRunnerTurn(nextRunnerTurn(restored));
+    expect(state.corp.credits).toBe(credits + (mode === "local" ? 2 : 4));
+    assertReplay(before, state);
+  },
+);
+
+it("counts a local success before rez and pays nothing while inactive", () => {
+  const f = fixture([CARD], false);
+  const before = runnerTurn(f.state);
+  let state = run(before, f.servers[0]!);
+  state = rez(state, f.sources[0]!);
+  const credits = state.corp.credits;
+  state = endRunnerTurn(state);
+  expect(state.corp.credits).toBe(credits);
+  assertReplay(before, state);
+  for (const inactive of ["unrezzed", "trashed"] as const) {
+    const next = nextRunnerTurn(structuredClone(state));
+    if (inactive === "unrezzed")
+      next.cardInstances[f.sources[0]!]!.rezzed = false;
+    else {
+      next.corp.servers.find((s) => s.id === f.servers[0])!.root = [];
+      next.corp.archives.push(f.sources[0]!);
+      next.cardInstances[f.sources[0]!]!.zone = {
+        side: "corp",
+        zone: "archives",
+      };
+      cleanupEmptyRemotes(next);
+    }
+    const after = endRunnerTurn(next);
+    expect(after.corp.credits).toBe(credits);
+    expect(
+      after.eventLog.at(-1)!.publicPayload.resolvedEffects,
+    ).toBeUndefined();
+    assertReplay(next, after);
+  }
+});
+
+it("resolves each due source once and keeps turn income outside Investment Firm replacement", () => {
+  const f = fixture([CARD, CARD, 541]);
+  const before = runnerTurn(f.state);
+  const credits = before.corp.credits;
+  let state = endRunnerTurn(before);
+  expect(state.pendingChoice?.source).toMatch(/^corp_start.order:/);
+  state = choose(state, "source_" + f.sources[1]);
+  expect(state.corp.credits).toBe(credits + 4);
+  expect(state.pendingChoice).toBeUndefined();
+  expect(state.pendingCorpCreditGainReplacement).toBeUndefined();
+  state = apply(
+    state,
+    offer(state, "corp", (a) => a.type === "mandatory_draw"),
+  );
+  expect(state.corp.credits).toBe(credits + 4);
+  assertReplay(before, state);
+});
+
+it("uses the current source fort and removes a collapsed fort's history before ID reuse", () => {
+  const f = fixture([CARD, CARD]);
+  let state = run(runnerTurn(f.state), f.servers[0]!);
+  state = endRunnerTurn(state);
+  expect(sourceFortHadNoSuccessfulRunLastRunnerTurn(state, f.sources[0])).toBe(
+    false,
+  );
+  expect(sourceFortHadNoSuccessfulRunLastRunnerTurn(state, f.sources[1])).toBe(
+    true,
+  );
+  // A bounded location-change fixture verifies the generic source-bound condition.
+  const a = state.corp.servers.find((s) => s.id === f.servers[0])!;
+  const b = state.corp.servers.find((s) => s.id === f.servers[1])!;
+  [a.root, b.root] = [b.root, a.root];
+  for (const server of [a, b])
+    for (const id of server.root)
+      state.cardInstances[id]!.zone = {
+        side: "corp",
+        zone: "serverRoot",
+        serverId: server.id,
+      };
+  expect(sourceFortHadNoSuccessfulRunLastRunnerTurn(state, f.sources[0])).toBe(
+    true,
+  );
+  expect(sourceFortHadNoSuccessfulRunLastRunnerTurn(state, f.sources[1])).toBe(
+    false,
+  );
+  state.runnerTurnRunHistory.previous = [b.id];
+  for (const id of b.root) {
+    state.corp.archives.push(id);
+    state.cardInstances[id]!.zone = { side: "corp", zone: "archives" };
+  }
+  b.root = [];
+  cleanupEmptyRemotes(state);
+  expect(createRemote(state).id).toBe(b.id);
+  expect(state.runnerTurnRunHistory.previous).toEqual([]);
+});
+
+it("does not grant missed turn income when rezzed after the start window", () => {
+  const f = fixture([CARD], false);
+  const before = runnerTurn(f.state);
+  let state = endRunnerTurn(before);
+  state = apply(
+    state,
+    offer(state, "corp", (a) => a.type === "mandatory_draw"),
+  );
+  const credits = state.corp.credits;
+  state = rez(state, f.sources[0]!);
+  expect(state.corp.credits).toBe(credits - 2);
+  expect(sourceFortHadNoSuccessfulRunLastRunnerTurn(state, f.sources[0])).toBe(
+    true,
+  );
+  assertReplay(before, state);
+});
+
+it("keeps unrezzed sources private and rejects missing history instead of granting income", () => {
+  const f = fixture([CARD], false);
+  const before = runnerTurn(f.state);
+  const after = endRunnerTurn(before);
+  const view = getPlayerView(after, "runner");
+  expect(JSON.stringify(view.publicEvents.at(-1))).not.toContain(
+    "Cycles for Lease",
+  );
+  expect(view).not.toHaveProperty("runnerTurnRunHistory");
+  const corrupt = structuredClone(after);
+  Reflect.deleteProperty(corrupt, "runnerTurnRunHistory");
+  expect(validateGameState(corrupt).ok).toBe(false);
+  expect(() =>
+    sourceFortHadNoSuccessfulRunLastRunnerTurn(corrupt, f.sources[0]),
+  ).toThrow();
+});

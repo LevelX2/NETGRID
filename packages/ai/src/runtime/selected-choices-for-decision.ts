@@ -1,3 +1,5 @@
+import { hqUpgradeSource, selectedHqUpgradeChoice } from "../corp/hand-management/hq-upgrade-install";
+import { selectedNormalMaintenanceDraw } from "../runner/hand-development/normal-maintenance-draw";
 import { selectedCorpLiquidGainOption } from "../corp/economy/liquid-gain-continuation";
 import { selectedCorpSubroutineModeOptionIds } from "./corp-subroutine-mode-choice";
 import { selectedCorpHandArchiveOptions } from "../corp/hand-management/hand-archive-owner";
@@ -17,6 +19,7 @@ import {
 } from "../card-definition-id-input";
 import { isCardDefinitionId, traceCorpPaymentBalance } from "@netgrid/shared";
 import { selectedDefenseEncounterAugmentation } from "../corp/defense/encounter-augmentation";
+import { selectedDefenseRootToHq } from "../corp/defense/root-to-hq";
 import { selectedDefenseRezSubtype } from "../corp/defense/rez-subtype";
 import { selectedDefenseIceRezPayment } from "../corp/defense/ice-rez-payment";
 import { parseRunnerProgramInstallMemoryContinuation } from "@netgrid/engine";
@@ -32,6 +35,10 @@ import {
   selectedRunnerGripDamageReplacement,
 } from "../runner/defense-recovery/grip-damage-replacement";
 import { selectedCorpRdReorderChoice } from "../corp/hand-management/rd-reorder-choice";
+import {
+  selectedCorpScoreBuildChoice,
+  scoreBuildPrefix,
+} from "../corp/hand-management/score-draw-or-install";
 import {
   CORP_OPTIONAL_REZ_CHOICE_QUOTE_KIND,
   CORP_OPTIONAL_REZ_CHOICE_QUOTE_SCHEMA_VERSION,
@@ -601,8 +608,17 @@ export function selectedChoicesForDecision(
       resolverId,
     );
   if (
+    input.side === "runner" &&
+    choice.source === "maintenance.normal_completion_draw"
+  )
+    return resolved(
+      selectedNormalMaintenanceDraw(input, action, currentPortfolio),
+      "resident_normal_maintenance_draw",
+    );
+  if (
     input.side === "corp" &&
-    choice.source === "ice_encounter.optional_counter_subroutine"
+    (choice.source === "ice_encounter.optional_counter_subroutine" ||
+      choice.source === "ice_encounter.optional_strength_counter")
   )
     return resolved(
       selectedDefenseEncounterAugmentation(input, action, currentPortfolio),
@@ -615,6 +631,14 @@ export function selectedChoicesForDecision(
     return resolved(
       selectedCorpLiquidGainOption(input, action, currentPortfolio),
       "bound_corp_liquid_gain",
+    );
+  if (
+    input.side === "corp" &&
+    choice.source === "successful_run.corp_root_to_hq"
+  )
+    return resolved(
+      selectedDefenseRootToHq(input, action, currentPortfolio),
+      "resident_corp_root_to_hq",
     );
   if (input.side === "corp" && choice.source === "corp.rez_ice_subtype")
     return resolved(
@@ -635,6 +659,13 @@ export function selectedChoicesForDecision(
     return resolved(
       selectedRunnerGripDamageReplacement(input, action, currentPortfolio),
       "bound_runner_grip_damage_replacement",
+    );
+  if (choice.source === hqUpgradeSource)
+    return resolved(selectedHqUpgradeChoice(input, action, currentPortfolio), "bound_corp_hq_upgrade");
+  if (choice.source.startsWith(scoreBuildPrefix))
+    return resolved(
+      selectedCorpScoreBuildChoice(input, action, currentPortfolio),
+      "bound_corp_score_build",
     );
   if (choice.source.startsWith("v1922.corp_rd_arrange_top5:"))
     return resolved(

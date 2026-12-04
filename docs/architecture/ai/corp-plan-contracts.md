@@ -1400,6 +1400,30 @@ Agenda- oder Assetaktion. Sein Step fordert den gebundenen Provider an.
 
 ## 4. `corp.defend_servers`
 
+Die örtliche Rücknahme vor dem ersten Zugriff gehört diesem Owner
+(`root-to-hq.ts`). Er bewertet ausschließlich die aktuelle private
+Engine-Auswahl: Agendapunkte haben Vorrang, danach werden gewöhnliche Nodes
+gerettet; Nodes mit Zugriffseffekten bleiben als begrenzte Ambush-Abwägung
+installiert. Das behauptet weder sichere spätere HQ-Zugriffe noch optimalen
+Wiederaufbau. Der Defense-Step bindet Quellkarte, Fort, Run, Choice,
+StateVersion, Action und Zieloption. Der Payloadresolver übernimmt nur diese
+Bindung. Die automatische Ein-Aktions-Route darf diese fachliche Auswahl
+nicht umgehen. Native Entscheidungen samt erfolgreicher Engine-Anwendung
+und Replay liegen in `tests/maintenance-window/back-exit/ai.native.test.ts`.
+
+Die Runbeginn-Überlastung zur Verstärkung aller anderen örtlichen ICE verwendet
+denselben Owner wie die Runbeginn-Verschiebung
+(`start-run-redirect-choice.ts`). Der aktuelle Enginevorschlag bindet Quelle,
+vollständige Zielmenge, Fort und Betrag. Der erste begrenzte Bewertungszuschnitt
+vergleicht den Verlust einer aktiven Sperre mit der Verstärkung einer breiten,
+bereits gerezzten aktiven Verteidigung bei positiver Fortexposition; er verspricht
+keinen konkreten Breakpreis oder sicheren Runstopp. Bei geringem Nutzen bleibt
+die ausdrückliche Pass-Option im selben Plan. Plan, Step, Route, Action-ID,
+Run, Choice, StateVersion und sämtliche Wirkungsfelder bleiben bis zur
+Ausführung gebunden. Der DTO prüft die Fakten gegen das aktuelle eigene Brett
+und die CardSpec; er erzeugt keine Ersatzwirkung. Atlas' native Aktivierungs-
+und Ablehnungsfälle liegen in `tests/maintenance-window/atlas/ai.native.test.ts`.
+
 Die optionale Begegnungsbelastung für eine zusätzliche erste Subroutine
 gehört diesem Owner (`encounter-augmentation.ts`). Der aktuelle Zuschnitt
 wählt die Zusatzbedrohung bei einem öffentlich offenen Runnerprogramm und
@@ -1725,8 +1749,17 @@ Originalseed-Kontrolle G26/D446 auf `2254ba250`.
 
 Defense und Runner lesen die geschlossenen Familien aus
 `visible-modal-subroutine.ts`: zwei Paystop-Modi beziehungsweise wiederholbarer
-Kreditverlust und Trace mit Tag plus unabhängigem begrenztem Kreditverlust.
+Kreditverlust und Trace mit Tag plus unabhängigem begrenztem Kreditverlust
+sowie begrenzter Restaktionsverlust oder eigener Überlastungsstopp.
 Die gemeinsame Quelle liefert Fakten; die Owner behalten ihre Bewertung.
+Für Sanduhr / Hourglass verwendet Defense denselben gebundenen
+Modusvergleich: unmittelbarer Zugriffsschutz führt, bei bereits gesichertem
+Anschluss kann die aktive Quelle mit dem normalen Aktionsverlust erhalten
+bleiben. Der tatsächliche Verlust stammt aus `runnerActionsLost` der
+Enginequote; er wird weder als Creditverlust noch als zukünftige Aktionsschuld
+gerechnet. Die konservative Pfadanalyse erhält die eine Brechidentität und
+die exklusive Stoppoption. Native `chooseAiAction`-Tests prüfen beide
+Korpmodi und den Runner-Bruch einschließlich Anwendung und Replay.
 Eine gedruckte Subroutine behält eine Brechidentität. Modi werden weder als
 mehrere Subroutinen noch als gleichzeitig eintretende Effekte addiert.
 
@@ -1842,8 +1875,19 @@ endet die Projektion an einer Engine-Beobachtungsgrenze. Native Kontrollen
 prüfen den ganzen Modus-/Run-/Zugwechsel einschließlich Auswahl, Aufschub,
 normaler Zahlung, Sichtbarkeitsgrenze und Journal-Replay.
 
-Eine angebotene Operation mit genau einem kanonischen
-`repair_maintained_cards`-Effekt erreicht denselben Defense-Owner. Die
+Eine angebotene Operation mit einem kanonischen
+`repair_maintained_cards`-Effekt und optional anschließendem eigenem
+`draw_cards`-Effekt erreicht denselben Defense-Owner. Die gebundene Auswahl
+darf ein oder zwei Ziele enthalten. Die Quote bewertet den ersten ICE-Zielfort
+mit allen durch diese Auswahl dort wiederhergestellten ICE; sie behauptet
+keinen zusätzlichen strategischen Wert für andere Forts. Gesamtkosten und alle
+Ziele bleiben in den aktuellen Effektfakten gebunden. Der folgende Draw endet
+die Zugprojektion an `private_observation`; die Enginequote veröffentlicht weder
+gezogene Identitäten noch private Choice-Optionen. Die bestehenden Economy-
+und Hand-Owner behalten ihre jeweiligen Wiederherstellungsfunktionen.
+Native Tests in `tests/maintenance-window/while-were-at-it/` wählen echte
+Einzel- und Paarangebote über `chooseAiAction`, wenden sie an und lösen auch
+die anschließende private Ziehersetzung über den Hand-Owner auf. Die
 Enginequote v2 bindet die verbrauchte Operationsquelle getrennt vom
 reparierten ICE und projiziert Zahlung, Effekt und Archivablage über den
 echten Ausführungsowner auf einem isolierten Zustand. Sie benötigt keine
@@ -2202,6 +2246,23 @@ Pflicht-Rez, die Kosten einer ersten Umleitung und die bestehenden Wertungs-
 und ICE-Reserven. Ein für eine Wertung reservierter Remote und eine bereits
 aktive Umleitungsquelle begrenzen weitere Installationen. Das tatsächliche
 Run-Ziel und die Entscheidung über die Zahlung bleiben bis zum Runbeginn offen.
+
+Der gleichzeitige Tausch zweier gerezzter ICE bei Runbeginn gehört ebenfalls
+diesem Defense-Owner. `actions/run-start-ice-move-facts.ts` liest die vollständige
+aktuelle Paar-, Positions-, Quellen- und Kostenbindung aus dem Engineangebot.
+`start-run-redirect-choice.ts` bewertet und bindet die Route vor der
+Payloadauflösung; `defense-validation.ts` prüft den geschlossenen Vertrag.
+Der vorhandene `start_run_ice_move`-Step behält Action, Choice, StateVersion,
+Planinstanz und Executor. Die Payloadauflösung bewertet keine Ziele erneut.
+
+Die begrenzte aktuelle Heuristik erkennt den Austausch einer überlasteten
+Schicht gegen eine aktive, berücksichtigt bedrohte Inhalte auf beiden Forts
+und erhält die Creditreserve. Gleichwertige aktive Schichten liefern ihr
+keinen belegten Mehrwert. Sie behauptet weder projizierte Brechpreise am neuen
+Fort noch einen sicheren Runstopp. Die Szenarien in
+`tests/maintenance-window/cross-coupling/ai.native.test.ts` belegen echte
+`chooseAiAction`-Entscheidungen für Tausch und Verzicht samt erfolgreicher
+Engineausführung, Replay und ungültiger Paarbindung.
 
 Für die Umleitung zu Beginn eines Runs bewertet Defense die von der Engine
 angebotenen Quellen und ihre Kosten. Der offene Run, die gerezzte Quellkarte
@@ -3367,6 +3428,18 @@ der Ziehfrist beenden.
 
 Die Implementierung liegt unter `packages/ai/src/corp/economy/`.
 
+Die bestehende `corp-start-of-turn-order-choice.ts` löst die aktuelle
+Engine-Reihenfolge vollständig angebotener reiner Zugbeginn-Gutschriften
+unter `rules.window_resolution` auf. Der kanonische Profilnachweis verlangt
+aktive bekannte Nodes mit ausschließlich öffentlichen positiven Creditgewinnen;
+eine Bedingung über den letzten Runnerzug bleibt unter diesen Gewinnen
+unverändert. Choice-ID, StateVersion, Aktion, Optionen und Quellen müssen
+exakt passen. Andere oder gemischte strategische Wirkungen erhalten dadurch
+keine Auswahlbefugnis. Dieser begrenzte Kommutativitätsnachweis ersetzt keine
+Economy-Route und prognostiziert keinen künftigen Ertrag.
+Native Ausführung und Bindungsgrenzen stehen unter
+`tests/maintenance-window/cycles-for-lease/ai.native.test.ts`.
+
 `liquid-gain-continuation.ts` erhält die Investment-Firm-Auswahl eines
 bereits gewählten unmittelbaren Liquiditätsschritts. Der Economy-Owner
 bindet vor der Ausführung Quelle, quotierten Bruttogewinn, bezahlte
@@ -4339,6 +4412,39 @@ importiert weder die Tactical-Registry noch den allgemeinen Choice-Dispatcher.
 
 ## 10. `corp.hand_and_agenda_management`
 
+Die gebündelte HQ-Upgradeinstallation mit anschließendem Ziehen gehört für
+ihren begrenzten Handentwicklungsauftrag ebenfalls diesem Owner.
+`hq-upgrade-install.ts` erkennt die kanonische Fähigkeit und bindet die
+aktuelle Engine-Aktion. Aktivierung und private Installationsfenster teilen
+dieselbe quellengebundene Planidentität. Vor der Routenwahl bindet der Owner
+Choice, StateVersion, Optionsfingerprint und konkrete Auswahl; der
+Payloadresolver übernimmt ausschließlich diese Bindung. Der KI-DTO erhält
+diese eigenen Karten-, Fort-, Kosten- und Regionsersetzungsfakten ausdrücklich.
+
+Die begrenzte Auswahl bevorzugt geringere Regionsverdrängung und aktuelle
+Installationskosten. Nach der ersten Installation darf sie eine weitere
+Regionsverdrängung ablehnen. Sie behauptet keinen Schutzwert oder zukünftige
+Rezfinanzierung; solche Bewertungen bleiben beim Defense-Owner. Der folgende
+Draw endet an neuer privater Information. Die nativen Szenarien unter
+`tests/maintenance-window/assembly-yard-seven/` prüfen Aktivierung, beide
+Auswahlfenster, Ziehersatz, Executor-/Optionsbindung und Replay.
+
+
+Die verpflichtende Wertungswahl `score_draw_or_install_hq_non_agenda`
+gehört dem vorhandenen Hand-Owner (`score-draw-or-install.ts`). Er bindet
+Quellagenda, aktuelle Engineoptionen, Kosten, StateVersion und genau die
+Resolve-Action vor der Routenwahl. Freie Handkapazität und eine verbleibende
+Pflichtziehreserve sprechen für Nachschub; sonst bewertet der bestehende
+Defense-Service angebotene ICE-Platzierungen. Ohne entsprechenden ICE-Bedarf
+kann der Hand-Owner eine bezahlbare Root-Installation ohne Verdrängung nutzen.
+Bei drohendem Deckout dient die Installation unmittelbar dem Erhalt von R&D;
+sie behauptet weder zukünftigen Schutz noch eine gesicherte Rezfinanzierung.
+Fehlen Installationsangebote, bleibt der tatsächlich verpflichtende Draw.
+Der Payloadresolver übernimmt ausschließlich die ausgewählte Bindung.
+Native Tests für Ziehen, Root und ICE sowie Executor-/Optionsdrift liegen
+unter `tests/maintenance-window/made-to-measure-blueprint/`.
+Die Ownerkarte, Planautorität und gemeinsame Zugplanung bleiben unverändert.
+
 Der gemeinsame kanonische Tagquellenadapter berücksichtigt neben
 `add_tags` auch deklarative `corpUtility.kind: encounter_tag`-Quellen.
 Damit erhält eine bedingte Tagquelle denselben bestehenden Enabler-Haltewert
@@ -4846,10 +4952,38 @@ der aktuelle Engine-Austausch ersetzt dabei keine Prognose anderer Begegnungen.
 Der aktuelle Schub wird für einen neu verhinderten
 bezahlbaren Break eingesetzt, nicht pauschal wegen seines Creditpreises null.
 
+Die optionale eigene Begegnungsstärke mit verzögerter Belastung verwendet
+denselben Vergleich in `assessEncounterStrengthExchange`.
+`encounter-augmentation.ts` bindet die öffentliche Entscheidung an
+`resolve_encounter_augmentation` des bestehenden Defense-Plans. Die Engine
+projiziert beide echten Choice-Optionen in privaten Zustandsklonen; Quelle,
+Capability, Fort, ICE, Run, StateVersion und Belastungsfolge bleiben gebunden.
+`beforeChoice` bindet das aktuelle Board. `before` und `after` vergleichen
+Ablehnung und Annahme nach den jeweiligen Pflichtfolgen: bedingte letzte
+Agenda-Subroutinen zählen in beiden Optionen, nicht nur nach Annahme. Der
+Defense-Owner verwendet diese Engine-Zahlungsfakten ohne eigene Regelrechnung.
+Die native Annahme beziehungsweise Ablehnung mit gewerteten Agenden ist in
+`tests/maintenance-window/running-on-borrowed-time/ai.native.test.ts` belegt.
+Die Zahlungsfakten für Dr. Dreffs temporäres ICE tragen ausdrücklich
+`temporary_encounter` und den Run statt einer fingierten Installation.
+Der Resolver überträgt ausschließlich die bereits ausgewählte Option.
+Native Annahme, Ablehnung bei bereits unmöglichem beziehungsweise weiter
+bezahlbarem Break, temporäre Begegnung, Ownership und Replay stehen in
+`tests/maintenance-window/sheet-pile/ai.native.test.ts`.
+
 `ice-counter-repair.ts` bewertet innerhalb desselben Owners die tatsächliche
-lokale Markerentfernung. `visible-ice-counter-repair-quote.ts` projiziert sie
-mit dem Engine-Effektresolver und bindet Quelle, Fähigkeit, Fort, Ziel,
-Markerzahl, Kosten und StateVersion. Der Step `repair_ice_counters`
+Markerentfernung: örtlich durch ein gerezztes Upgrade oder fortübergreifend
+durch eine Agenda im eigenen Punktebereich beziehungsweise eine aktive gerezzte
+Node. `visible-ice-counter-repair-quote.ts` projiziert die ganze Auswahl einmal
+mit dem Engine-Effektresolver und bindet je Ziel Quelle, Fähigkeit, Fort,
+Markerzahl, gemeinsame Kosten und StateVersion. Ein deklariertes Zielpaar
+behält beide Zielinstanzen in seiner Routenidentität und bezahlt nur einmal.
+Beide Quotes passieren den AI-DTO-Vertrag; fehlende oder abweichende zweite
+Bindungen scheitern geschlossen. Die Bewertung summiert bedingte Schutzchancen,
+nicht einen garantierten Creditpreis eines zukünftigen Runs. Unbewertbare oder
+nutzlose Zusatzziele werden nicht als kostenlose Verbesserung ergänzt;
+Einzelzielrouten bleiben verfügbar. Der native Nachweis für die gebundene
+Doppelreparatur steht in `tests/maintenance-window/mara-voss/ai.native.test.ts`. Der Step `repair_ice_counters`
 revalidiert diese Fakten und die aktuellen Score-/Zentralreserven vor der
 Routenwahl. Reparatur erhält P2 nur bei bedingtem Break-Stopp zum Schutz
 einer sichtbaren gegnerischen Gewinnagenda, sonst P5. Kleine Zugewinne,
@@ -4857,7 +4991,13 @@ bereits verweigerte Breaks, fehlende ETRs, leere Remotes und unbewertbare
 inaktive Ziele werden ausdrücklich aufgeschoben. Diese Entscheidung
 behauptet keinen Wert null für spätere Runs. Native Nachweise stehen in
 `current-encounter-strength.native.test.ts` und
-`encounter-strength-preparation.native.test.ts`.
+`encounter-strength-preparation.native.test.ts`. Die Vorher-/Nachhervergleiche
+verwenden jeweils ihre eigene tatsächliche ETR-Anzahl: Entfernte Belastung
+kann zugleich Stärke zurückgeben und den nächsten bedingten Agenda-Beitrag
+entfernen. Die Quote darf diesen Verlust nicht als zusätzlichen Schutz zählen.
+`tests/maintenance-window/running-on-borrowed-time/ai.native.test.ts` belegt
+die native Reparaturroute und die unveränderte Maultier-Choice mit anschließendem
+Agenda-Beitrag, jeweils mit Plan-, Step-, StateVersion- und Replay-Bindung.
 
 Der normale Defense-Encounter-Owner konsumiert auch
 `ice_strength_protection` im vorhandenen vollständigen Vorher-/Nachherreceipt.
