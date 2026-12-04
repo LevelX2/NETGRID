@@ -836,4 +836,5 @@ export const CARD_CAPABILITY_IDS: readonly (readonly [number, string] | null)[] 
   [702, "repair_ice_strain"],
   [705, "modal_subroutine"],
   [707, "abilities_activated_corp_main_install_hq_upgrades_then_draw"],
+  [708, "repair_ice_strain"],
 ];

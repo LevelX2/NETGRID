@@ -35,6 +35,11 @@ Das zusätzliche Set **Wartungsfenster / Maintenance Window** ist über die norm
 CardSpec-Discovery im Katalog, Deckbau und Spiel eingebunden. Den aktuellen
 implementierten Bestand führt der generierte
 [CardSpec-Importindex](../../packages/cards/src/generated/card-spec-import-index.ts).
+Mara Voss, Außendienst / Field Service 708 (MW-C47) ergänzt die wiederholbare
+fortübergreifende Reparatur von einem oder zwei belasteten ICE für insgesamt
+eine Aktion und zwei Credits. Einzel-/Doppelziel, ungerezzte und überlastete
+Ziele, native Defense-KI, Replay sowie gemeinsame Zielmenüs und gerenderte
+DE-/EN-/FR-Chronik sind fokussiert geprüft. Illustration und Kartensatz folgen separat.
 Sanduhr / Hourglass 705 (MW-C44) ergänzt die Korp-Moduswahl zwischen
 begrenztem Verlust einer Runner-Restaktion und eigener Überlastung mit
 direktem Runende. Native Defense-Auswahl beider Modi, Runner-Bruch, Wartung,

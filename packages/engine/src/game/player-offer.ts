@@ -22,6 +22,7 @@ const internalOfferPayloadKeys = [
   "corpRootRezPreparationQuoteJson",
   "corpEncounterStrengthPreparationQuoteJson",
   "corpIceCounterRepairQuoteJson",
+  "corpIceCounterRepairSecondQuoteJson",
   "cardImplementationFortRunRezSupportQuoteActionId",
   "corpTemporaryIceStrengthPulseQuoteJson",
   "corpZoneTransitionProjectionActionId",

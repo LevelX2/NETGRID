@@ -28,6 +28,8 @@ export type CardEffectExecutionContext = {
   /** Captured before costs can move or clear counters from the source. */
   sourceAdvancementCountersBeforeCosts?: number;
   targetCardId?: CardInstanceId;
+  /** Complete counter-removal selection, validated before the single payment. */
+  iceCounterRemovalTargets?: CardInstanceId[];
   xValue?: number;
   targetRezCost?: number;
   controller: Side;

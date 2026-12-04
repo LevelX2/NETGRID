@@ -174,6 +174,37 @@ KI-Entscheidungen und Replay. `apps/web/app/borrowed-time-chronicle.test.tsx`
 prüft die gerenderte Chronik in DE/EN/FR aus beiden Sichten und die gemeinsamen
 ICE-Zielmenüs einschließlich nummerierter Matchangebote.
 
+## Mara Voss, Außendienst / Field Service
+
+Mara Voss 708 (MW-C47, Uncommon, Rez 2 / Trash 3) verwendet
+`remove_all_counters_from_own_ice` mit `maxTargets: 2`. Die eigene
+installierte, gerezzte und aktive Node repariert im eigenen Hauptaktionsfenster
+außerhalb eines Runs genau ein oder zwei verschiedene eigene installierte ICE
+mit Belastung. Beide Ziele dürfen dasselbe oder verschiedene Forts schützen,
+unabhängig vom Standort der Quelle. Ungerezzte und überlastete Ziele bleiben
+zulässig. Je Aktivierung werden einmal eine Aktion und zwei Credits bezahlt;
+alle Belastungsmarker der gewählten Ziele werden entfernt. Andere Marker,
+Rezstatus und Überlastung bleiben unverändert. Wartungsrabatte gelten nicht.
+
+Der gemeinsame Counterowner erzeugt deterministisch Einzelziele und ungeordnete
+Zielpaare. Jede LegalAction bindet die vollständige Auswahl einschließlich
+Definition, Fort, Position und Markerstand vor der Zahlung und prüft sie erneut.
+Die zweite Zielinstanz gehört zur Action-ID. Ungültige Bindungen scheitern
+vollständig; es gibt keine Teilreparatur oder Ersatzwahl. Ein eigener
+Choice-Dialog ist nicht erforderlich.
+
+Die Engine projiziert die gesamte bezahlte Auswahl einmal und liefert je Ziel
+eine private Vorher-/Nachherquote. Der bestehende Defense-Owner bewertet diese
+gebundene Route einschließlich entfallender Agenda-Subroutinen und bestehender
+Reserven. Zielmenüs und Aktionslisten teilen den lokalisierten Reparaturtext und
+den gemeinsamen ICE-Zielformatter. Öffentliche Counter-Effekte nennen je Ziel die
+tatsächliche Markerentfernung; unbekannte ICE bleiben auf Fort und Position begrenzt.
+
+`tests/maintenance-window/mara-voss/` prüft Wirkung, Grenzen, Quellenbindung,
+native KI-Auswahl mit erfolgreicher Engine-Ausführung und Replay.
+`apps/web/app/mara-voss-chronicle.test.tsx` rendert native und nummerierte Menüs
+sowie die Chronik in DE/EN/FR aus beiden Sichten.
+
 ## Engineowner und Nachweise
 
 Die CardSpec deklariert die Folge als `encounterEndCounter` am Effekt

@@ -1934,12 +1934,44 @@ function visibleRezCardTitle(
   );
 }
 
+function iceCounterRepairActionLabel(
+  view: PlayerView,
+  action: LegalAction,
+  presentations: PublicCardPresentationsById | undefined,
+  locale: AppLocale,
+): string | null {
+  const kind = action.payload?.cardImplementationEffectKind;
+  if (
+    kind !== "remove_all_counters_from_own_same_fort_ice" &&
+    kind !== "remove_all_counters_from_own_ice"
+  )
+    return null;
+  const ids = [
+    action.payload?.targetCardId,
+    action.payload?.iceCounterSecondTargetId,
+  ].filter((id) => id !== undefined);
+  const targets = ids.map((id) =>
+    installedIceActionTargetDetail(
+      view,
+      { ...action, payload: { ...action.payload, targetCardId: id } },
+      presentations,
+      locale,
+      "",
+    ),
+  );
+  if (targets.length < 1 || targets.some((target) => !target))
+    throw new Error("card_action_ice_counter_targets_missing");
+  return `${actionPresentationText(locale, "actionRepairIce")} (${targets.join("; ")})`;
+}
+
 export function boardCardActionLabel(
   view: PlayerView,
   action: LegalAction,
   cardPresentationsById?: PublicCardPresentationsById,
   locale: AppLocale = "de",
 ): string {
+  const repair = iceCounterRepairActionLabel(view, action, cardPresentationsById, locale);
+  if (repair) return repair;
   if (action.type === "play_operation" && action.payload?.cardImplementationEffectKind === "repair_maintained_cards") {
     const ids = [action.payload.targetCardId, action.payload.maintenanceRepairSecondTargetId]
       .filter((id) => id !== undefined);
@@ -4018,6 +4050,8 @@ export function runAwareActionButtonLabel(
   cardPresentationsById?: PublicCardPresentationsById,
   locale: AppLocale = "de",
 ): string {
+  const repair = iceCounterRepairActionLabel(view, action, cardPresentationsById, locale);
+  if (repair) return repair;
   const archivesTarget = archivesRootInstallActionTargetDetail(view, action, cardPresentationsById, locale);
   if (archivesTarget) return `${actionButtonLabel(action, cardPresentationsById, locale)} (${archivesTarget})`;
   const postPassLabel = postPassActionButtonLabel(

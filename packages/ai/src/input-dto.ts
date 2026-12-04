@@ -206,6 +206,10 @@ const LEGAL_ACTION_PAYLOAD_KEYS = new Set<string>([
   "corpTemporaryIceStrengthPulseQuoteJson",
   "corpEncounterStrengthPreparationQuoteJson",
   "corpIceCounterRepairQuoteJson",
+  "corpIceCounterRepairSecondQuoteJson",
+  "iceCounterSecondTargetId",
+  "iceCounterSecondTargetDefinitionId",
+  "iceCounterTargetBindingJson",
   "postInstallRezQuoteExpiresAtStateVersion",
   "postInstallRezQuoteComplete",
   "postInstallRezQuoteCostKind",
@@ -4210,12 +4214,14 @@ function sanitizeLegalActionPayload(
       "Canonical CardSpec capability Action requires an exact payload binding.",
     );
   if (!payload) return {};
-  if (payload.corpIceCounterRepairQuoteJson !== undefined) {
-    if (typeof payload.corpIceCounterRepairQuoteJson !== "string")
+  for (const key of [
+    "corpIceCounterRepairQuoteJson",
+    "corpIceCounterRepairSecondQuoteJson",
+  ]) {
+    if (payload[key] === undefined) continue;
+    if (typeof payload[key] !== "string")
       throw Error("Invalid ICE counter repair payload.");
-    validateIceCounterRepairQuote(
-      JSON.parse(payload.corpIceCounterRepairQuoteJson),
-    );
+    validateIceCounterRepairQuote(JSON.parse(payload[key]));
   }
   if (payload.corpEncounterStrengthPreparationQuoteJson !== undefined) {
     if (typeof payload.corpEncounterStrengthPreparationQuoteJson !== "string")
