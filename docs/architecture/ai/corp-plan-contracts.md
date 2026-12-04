@@ -4944,9 +4944,17 @@ bezahlbarem Break, temporäre Begegnung, Ownership und Replay stehen in
 
 `ice-counter-repair.ts` bewertet innerhalb desselben Owners die tatsächliche
 Markerentfernung: örtlich durch ein gerezztes Upgrade oder fortübergreifend
-durch eine Agenda im eigenen Punktebereich. `visible-ice-counter-repair-quote.ts` projiziert sie
-mit dem Engine-Effektresolver und bindet Quelle, Fähigkeit, Fort, Ziel,
-Markerzahl, Kosten und StateVersion. Der Step `repair_ice_counters`
+durch eine Agenda im eigenen Punktebereich beziehungsweise eine aktive gerezzte
+Node. `visible-ice-counter-repair-quote.ts` projiziert die ganze Auswahl einmal
+mit dem Engine-Effektresolver und bindet je Ziel Quelle, Fähigkeit, Fort,
+Markerzahl, gemeinsame Kosten und StateVersion. Ein deklariertes Zielpaar
+behält beide Zielinstanzen in seiner Routenidentität und bezahlt nur einmal.
+Beide Quotes passieren den AI-DTO-Vertrag; fehlende oder abweichende zweite
+Bindungen scheitern geschlossen. Die Bewertung summiert bedingte Schutzchancen,
+nicht einen garantierten Creditpreis eines zukünftigen Runs. Unbewertbare oder
+nutzlose Zusatzziele werden nicht als kostenlose Verbesserung ergänzt;
+Einzelzielrouten bleiben verfügbar. Der native Nachweis für die gebundene
+Doppelreparatur steht in `tests/maintenance-window/mara-voss/ai.native.test.ts`. Der Step `repair_ice_counters`
 revalidiert diese Fakten und die aktuellen Score-/Zentralreserven vor der
 Routenwahl. Reparatur erhält P2 nur bei bedingtem Break-Stopp zum Schutz
 einer sichtbaren gegnerischen Gewinnagenda, sonst P5. Kleine Zugewinne,

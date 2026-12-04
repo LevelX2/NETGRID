@@ -437,6 +437,8 @@ export type RemoveIceCountersEffectImplementation = {
   kind:
     | "remove_all_counters_from_own_same_fort_ice"
     | "remove_all_counters_from_own_ice";
+  /** One target unless the card explicitly allows a pair. Always at least one. */
+  maxTargets?: 1 | 2;
   counterType: Extract<CounterType, "strain">;
   visibility: Extract<EventVisibilityClass, "public">;
 };

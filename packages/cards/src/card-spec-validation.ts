@@ -1852,7 +1852,7 @@ function assertCurrentEncounterIceStrengthEffects(
       const path = `$cardSpec.engine.abilities[${index}]`;
       const effect = closedObject(
         raw,
-        new Set(["kind", "counterType", "visibility"]),
+        new Set(["kind", "counterType", "visibility", "maxTargets"]),
         `${path}.effects[0]`,
       );
       if (
@@ -1862,11 +1862,14 @@ function assertCurrentEncounterIceStrengthEffects(
         record.additionalTimings !== undefined ||
         effects.length !== 1 ||
         effect.counterType !== "strain" ||
-        effect.visibility !== "public"
+        effect.visibility !== "public" ||
+        (effect.maxTargets !== undefined &&
+          effect.maxTargets !== 1 &&
+          effect.maxTargets !== 2)
       )
         invalid(
           path,
-          "same-fort ICE counter removal requires one immediate Corp main effect",
+          "ICE counter removal requires one immediate Corp main effect and one or two targets",
         );
     }
   }

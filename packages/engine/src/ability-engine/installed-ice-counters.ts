@@ -14,6 +14,7 @@ import type {
 } from "./definition-types";
 import { isCurrentTemporaryIceEncounter } from "../mechanics/temporary-ice-encounter";
 import { CARD_IMPLEMENTATIONS } from "../card-implementations/registry";
+import { CARD_DEFINITIONS_BY_ID } from "../card-definitions";
 
 /** Counter semantics belong to the declaration, never to live source copies. */
 export function installedIceCounterStrength(
@@ -133,24 +134,26 @@ export function iceCounterTargets(
   const source = state.cardInstances[sourceId];
   if (!source || source.controller !== "corp" || source.maintenance) return [];
   const allForts = effect.kind === "remove_all_counters_from_own_ice";
-  if (allForts) {
-    if (
+  const sourceType = CARD_DEFINITIONS_BY_ID[source.definitionId]?.type;
+  const scoredSource =
+    allForts &&
+    sourceType === "agenda" &&
+    source.zone.side === "corp" &&
+    source.zone.zone === "scoreArea" &&
+    state.corp.scoreArea.includes(sourceId);
+  if (
+    !scoredSource &&
+    ((sourceType !== "asset" && sourceType !== "upgrade") ||
+      !source.rezzed ||
       source.zone.side !== "corp" ||
-      source.zone.zone !== "scoreArea" ||
-      !state.corp.scoreArea.includes(sourceId)
-    )
-      return [];
-  } else if (
-    !source.rezzed ||
-    source.zone.side !== "corp" ||
-    source.zone.zone !== "serverRoot" ||
-    !state.corp.servers.some(
-      (s) =>
-        s.root.includes(sourceId) &&
-        source.zone.side === "corp" &&
-        source.zone.zone === "serverRoot" &&
-        s.id === source.zone.serverId,
-    )
+      source.zone.zone !== "serverRoot" ||
+      !state.corp.servers.some(
+        (s) =>
+          s.root.includes(sourceId) &&
+          source.zone.side === "corp" &&
+          source.zone.zone === "serverRoot" &&
+          s.id === source.zone.serverId,
+      ))
   )
     return [];
   return state.corp.servers
@@ -176,23 +179,86 @@ export function iceCounterTargets(
     .sort();
 }
 
+/** Canonical unordered sets; the single-target option remains available. */
+export function iceCounterSelections(
+  state: GameState,
+  sourceId: CardInstanceId,
+  effect: RemoveIceCountersEffectImplementation,
+): CardInstanceId[][] {
+  const ids = iceCounterTargets(state, sourceId, effect);
+  return ids.flatMap((id, index) => [
+    [id],
+    ...(effect.maxTargets === 2
+      ? ids.slice(index + 1).map((second) => [id, second])
+      : []),
+  ]);
+}
+
+export function iceCounterTargetPayload(
+  state: GameState,
+  targets: readonly CardInstanceId[],
+): Record<string, string | number> {
+  const first = targets[0]!;
+  const second = targets[1];
+  return {
+    targetCardId: first,
+    targetDefinitionId: state.cardInstances[first]!.definitionId,
+    ...(second
+      ? {
+          iceCounterSecondTargetId: second,
+          iceCounterSecondTargetDefinitionId:
+            state.cardInstances[second]!.definitionId,
+        }
+      : {}),
+    iceCounterTargetBindingJson: JSON.stringify(
+      targets.map((id) => {
+        const card = state.cardInstances[id]!;
+        const server = state.corp.servers.find((s) => s.ice.includes(id))!;
+        return {
+          id,
+          definitionId: card.definitionId,
+          serverId: server.id,
+          position: server.ice.indexOf(id),
+          counters: card.counters,
+        };
+      }),
+    ),
+  };
+}
+
 export function validateIceCounterRemoval(
   state: GameState,
   sourceId: CardInstanceId,
   action: LegalAction,
   effect: RemoveIceCountersEffectImplementation,
-): CardInstanceId {
-  const targetId = action.payload?.targetCardId as CardInstanceId;
+): CardInstanceId[] {
+  const targets = [
+    action.payload?.targetCardId,
+    action.payload?.iceCounterSecondTargetId,
+  ].filter((id) => id !== undefined) as CardInstanceId[];
+  const eligible = iceCounterTargets(state, sourceId, effect);
   if (
     state.run ||
     state.activeSide !== "corp" ||
     state.phase !== "corp_action_phase" ||
-    !iceCounterTargets(state, sourceId, effect).includes(targetId) ||
-    action.payload?.targetDefinitionId !==
-      state.cardInstances[targetId]?.definitionId
+    state.timingPoint !== "corp_action.main" ||
+    targets.length < 1 ||
+    targets.length > (effect.maxTargets ?? 1) ||
+    new Set(targets).size !== targets.length ||
+    targets.some((id) => typeof id !== "string" || !eligible.includes(id)) ||
+    [...targets].sort().some((id, index) => id !== targets[index])
   )
     throw Error("ICE_COUNTER_TARGET_INVALID");
-  return targetId;
+  const expected = iceCounterTargetPayload(state, targets);
+  if (
+    Object.entries(expected).some(
+      ([key, value]) => action.payload?.[key] !== value,
+    ) ||
+    (targets.length === 1 &&
+      action.payload?.iceCounterSecondTargetDefinitionId !== undefined)
+  )
+    throw Error("ICE_COUNTER_TARGET_BINDING_CHANGED");
+  return targets;
 }
 
 export function removeIceCounters(

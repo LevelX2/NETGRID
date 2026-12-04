@@ -42,7 +42,8 @@ import {
 import { currentEncounterIceStrengthTarget } from "./encounter-ice-strength";
 import {
   iceCounterRemovalEffect,
-  iceCounterTargets,
+  iceCounterSelections,
+  iceCounterTargetPayload,
 } from "./installed-ice-counters";
 import {
   bindPrepaidRunQuote,
@@ -178,7 +179,7 @@ export function pushActivatedCardImplementationActionsForTiming(
       continue;
     const counterRemoval = iceCounterRemovalEffect(ability);
     if (counterRemoval) {
-      for (const targetCardId of iceCounterTargets(
+      for (const targets of iceCounterSelections(
         state,
         sourceCardId,
         counterRemoval,
@@ -188,8 +189,8 @@ export function pushActivatedCardImplementationActionsForTiming(
             ability.label ?? `${definition.title}: ICE-Marker entfernen`,
             {
               ...activatedAbilityPayload(sourceCardId, ability, binding, state),
-              targetCardId,
-              targetDefinitionId: deps.definitionFor(state, targetCardId).id,
+              ...iceCounterTargetPayload(state, targets),
+              cardImplementationEffectKind: counterRemoval.kind,
             },
           ),
         );

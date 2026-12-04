@@ -30,6 +30,10 @@ import {
   maintenanceRepairSelectionForAction,
 } from "./activated-maintenance-repair";
 import { resolveMaintenanceRepairSelection } from "../mechanics/maintenance-repair";
+import {
+  iceCounterRemovalEffect,
+  validateIceCounterRemoval,
+} from "./installed-ice-counters";
 
 /**
  * Revalidates and resolves one activated CardImplementation ability.
@@ -171,6 +175,15 @@ export function resolveActivatedCardImplementationAbility(
         currentEncounterIceStrengthEffect(match.ability)!.target,
       )
     : undefined;
+  const counterRemoval = iceCounterRemovalEffect(match.ability);
+  const iceCounterRemovalTargets = counterRemoval
+    ? validateIceCounterRemoval(
+        state,
+        match.cardId,
+        legalAction,
+        counterRemoval,
+      )
+    : undefined;
   if (!continuation) {
     validateActivatedCardImplementationAbility(deps, state, legalAction, match);
     Object.assign(
@@ -193,6 +206,7 @@ export function resolveActivatedCardImplementationAbility(
       sourceDefinitionId: match.definition.id,
       sourceTitle: match.definition.title,
       sourceCapabilityKey: match.binding.capabilityKey,
+      ...(iceCounterRemovalTargets ? { iceCounterRemovalTargets } : {}),
       ...(encounterIceStrengthBinding ? { encounterIceStrengthBinding } : {}),
       ...(sourceServerId ? { sourceServerId } : {}),
       sourceAdvancementCountersBeforeCosts,

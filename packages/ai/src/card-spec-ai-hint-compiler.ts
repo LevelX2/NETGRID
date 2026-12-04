@@ -2089,7 +2089,7 @@ function appendGenericAbilityEffect(
       effect.counterType !== "strain" ||
       effect.visibility !== "public" ||
       Object.keys(effect).some(
-        (key) => !["kind", "counterType", "visibility"].includes(key),
+        (key) => !["kind", "counterType", "visibility", "maxTargets"].includes(key),
       )
     )
       throw Error("card_spec_unknown_local_ice_counter_removal_shape");

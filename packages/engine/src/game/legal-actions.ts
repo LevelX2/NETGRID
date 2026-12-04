@@ -430,7 +430,14 @@ export function buildLegalActions(
     if (counterRepair)
       action.payload = {
         ...action.payload,
-        corpIceCounterRepairQuoteJson: JSON.stringify(counterRepair),
+        corpIceCounterRepairQuoteJson: JSON.stringify(counterRepair[0]),
+        ...(counterRepair[1]
+          ? {
+              corpIceCounterRepairSecondQuoteJson: JSON.stringify(
+                counterRepair[1],
+              ),
+            }
+          : {}),
       };
     const encounterStrength = visibleRunnerEncounterIceStrengthQuote(
       host.state,

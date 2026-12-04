@@ -705,6 +705,7 @@ import { cardSpec as cardSpec700 } from "../specs/maintenance-window/mw_c42_shee
 import { cardSpec as cardSpec701 } from "../specs/maintenance-window/mw_c43_the-tollkeeper.card-spec";
 import { cardSpec as cardSpec702 } from "../specs/maintenance-window/mw_c44_hourglass.card-spec";
 import { cardSpec as cardSpec703 } from "../specs/maintenance-window/mw_c46_assembly-yard-seven.card-spec";
+import { cardSpec as cardSpec704 } from "../specs/maintenance-window/mw_c47_mara-voss-field-service.card-spec";
 import { setSpec as setSpec0 } from "../sets/classic.set-spec";
 import { setSpec as setSpec1 } from "../sets/maintenance-window.set-spec";
 import { setSpec as setSpec2 } from "../sets/originalset-v1.set-spec";
@@ -1417,6 +1418,7 @@ export const GENERATED_CARD_SPECS = [
   cardSpec701,
   cardSpec702,
   cardSpec703,
+  cardSpec704,
 ] as const satisfies readonly CardSpec[];
 export const GENERATED_CARD_SPEC_SOURCE_REFS = [
   {
@@ -4929,6 +4931,11 @@ export const GENERATED_CARD_SPEC_SOURCE_REFS = [
     cardDefinitionId: 707,
     sourcePath:
       "packages/cards/src/specs/maintenance-window/mw_c46_assembly-yard-seven.card-spec.ts",
+  },
+  {
+    cardDefinitionId: 708,
+    sourcePath:
+      "packages/cards/src/specs/maintenance-window/mw_c47_mara-voss-field-service.card-spec.ts",
   },
 ] as const;
 export const GENERATED_SET_SPECS = [

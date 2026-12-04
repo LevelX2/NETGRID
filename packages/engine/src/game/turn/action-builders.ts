@@ -206,6 +206,8 @@ export function makeActionId(
   if (payload?.counterType) parts.push(String(payload.counterType));
   if (payload?.hostOnCardId) parts.push(String(payload.hostOnCardId));
   if (payload?.targetCardId) parts.push(String(payload.targetCardId));
+  if (payload?.iceCounterSecondTargetId)
+    parts.push("ice_counter_second", String(payload.iceCounterSecondTargetId));
   if (type === "play_operation" && payload?.maintenanceRepairSecondTargetId)
     parts.push(
       "maintenance_repair_second",
