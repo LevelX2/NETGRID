@@ -33,6 +33,7 @@ import {
 import { localizedCardCapabilityActionLabel } from "../i18n/card-capability-action-translations";
 import { virusHandActionPresentation } from "../i18n/virus-hand-action-presentation";
 import type { AppLocale } from "../i18n/locale";
+import { maintenancePaymentLabel } from "../i18n/maintenance-payment-presentation";
 import { printedSubroutineModeNumber } from "../features/actions/printed-subroutine-mode-presentation";
 export {
   DEFAULT_CUE_POSITION,
@@ -747,11 +748,16 @@ export function counterDisplayBadgeView(
   locale: AppLocale | string = "de",
 ): CardCounterBadgeView {
   const amount = safeCounterDisplayAmount(display.amount);
-  const label = display.label;
+  const maintenancePool =
+    display.creditPool?.uses?.length === 1 &&
+    display.creditPool.uses[0] === "normal_maintenance";
+  const label = maintenancePool
+    ? actionPresentationText(locale, "counterNormalMaintenanceCredits")
+    : display.label;
   return {
     amount,
     label: `${amount} ${label}`,
-    ariaLabel: display.ariaLabel,
+    ariaLabel: maintenancePool ? `${amount} ${label}` : display.ariaLabel,
     shortLabel: `${amount} ${counterDisplayShortLabel(label)}`,
     testId,
     tooltip: counterDisplayTooltipText(display, locale),
@@ -769,6 +775,13 @@ export function counterDisplayTooltipText(
     return actionPresentationText(locale, "tooltipHostedCreditsReserved", {
       amount,
       credits: actionPresentationNoun(locale, "credit", amount),
+    });
+  if (
+    display.creditPool?.uses?.length === 1 &&
+    display.creditPool.uses[0] === "normal_maintenance"
+  )
+    return actionPresentationText(locale, "tooltipNormalMaintenanceCredits", {
+      amount,
     });
   if (display.id === "ice_mark_modifier") {
     const effect = actionPresentationText(locale, "tooltipIceTransmutation", {
@@ -1802,8 +1815,11 @@ function localizedActionButtonLabel(
       return named("actionOverloadCard", "actionEnterMaintenance");
     case "decline_maintenance":
       return actionPresentationText(locale, "actionDeclineMaintenance");
-    case "repair_card":
-      return named("actionMaintainCard", "actionRepairCard");
+    case "repair_card": {
+      const payment = maintenancePaymentLabel(action, cardPresentationsById, locale);
+      const base = named("actionMaintainCard", "actionRepairCard");
+      return payment ? `${base} (${payment})` : base;
+    }
     case "continue_run":
       return actionPresentationText(locale, "actionContinueRun");
     case "access_card":

@@ -28,6 +28,7 @@ import {
   payloadRandomRoll,
 } from "./action-payload";
 import { lowercaseInitial } from "../i18n/format";
+import { maintenancePaymentChronicle } from "./maintenance-payment-chronicle";
 import { chronicleTurnNarration } from "./chronicle-narration";
 import { chronicleServerLabel as semanticServerLabel } from "./chronicle-public-location";
 import {
@@ -875,6 +876,11 @@ function formatSemanticChronicleEvent(
       : "event.hostedCreditsReleased";
     titleCount = remaining;
   } else if (actionType === "repair_card") {
+    description = maintenancePaymentChronicle(
+      payload,
+      context.cardPresentationsById,
+      translate,
+    );
     if (cardDefinitionId === undefined || payload.redactedKind) {
       const placement = stringValue(payload.installPlacement);
       titleKey =
@@ -1134,7 +1140,12 @@ function formatSemanticChronicleEvent(
     ...(actor ? { actor } : {}),
     ...(actionUse ? { actionUse } : {}),
     ...(icon ? { icon } : {}),
-    title,
+    title:
+      actionType === "repair_card" &&
+      payload.normalMaintenancePayment &&
+      description
+        ? `${title} ${description}`
+        : title,
     ...(description ? { description } : {}),
     chips: [
       ...(actor ? [translate(`side.${actor}`)] : []),
@@ -3958,6 +3969,10 @@ export function formatChronicleEvent(
       break;
     case "repair_card": {
       category = "card";
+      description = maintenancePaymentChronicle(
+        payload,
+        context.cardPresentationsById,
+      );
       const hidden = Boolean(redactedKind) || cardDefinitionId === undefined;
       visibility = hidden ? "redacted" : "public";
       cardTitle = hidden
@@ -3975,7 +3990,7 @@ export function formatChronicleEvent(
         : cardTitle;
       title = phrase(
         subject,
-        `Wartung an ${target} durchgeführt · Überlastungsmarker entfernt`,
+        `Wartung an ${target} durchgeführt · Überlastungsmarker entfernt${description ? `. ${description}` : ""}`,
       );
       break;
     }

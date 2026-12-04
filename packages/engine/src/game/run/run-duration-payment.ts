@@ -712,7 +712,14 @@ function restrictedHostedCreditSourceMatchesUse(
   use: RestrictedHostedCreditUse,
   options: RestrictedHostedCreditPaymentOptions = {},
 ): boolean {
-  if (state.cardInstances[cardId]?.hostedCreditsReserved) return false;
+  const instance = state.cardInstances[cardId];
+  if (
+    !instance?.faceup ||
+    instance.controller !== "runner" ||
+    instance.maintenance ||
+    instance.hostedCreditsReserved
+  )
+    return false;
   if (!runnerInstalledCardIds(state).includes(cardId)) return false;
   const definition = definitionFor(state, cardId);
   const source = restrictedHostedCreditSourceForDefinition(definition);
@@ -762,6 +769,12 @@ function restrictedHostedCreditSourceMatchesUse(
       ? accessedDefinition.type === "asset"
       : accessedDefinition.type === "upgrade";
   }
+  if (use === "normal_maintenance")
+    return (
+      !state.run &&
+      state.timingPoint === "runner_action.main" &&
+      state.activeSide === "runner"
+    );
   if (use === "install_programs") return options.installCardType === "program";
   return (
     use === "increase_link" || use === "remove_tags" || use === "play_events"

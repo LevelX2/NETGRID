@@ -111,7 +111,7 @@ export function visibleMaintenanceIncomeRepairQuote(
     throw Error("income_repair_execution_unbound");
   const currentCost = {
     clicks: action.costs.reduce((n, c) => n + (c.clicks ?? 0), 0),
-    credits: action.costs.reduce((n, c) => n + (c.credits ?? 0), 0),
+    credits: state[side].credits - prepared[side].credits,
   };
   if (
     prepared.cardInstances[target.instanceId]?.maintenance ||

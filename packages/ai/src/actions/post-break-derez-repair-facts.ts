@@ -1,4 +1,8 @@
-import type { AiDecisionInput, LegalAction } from "@netgrid/shared";
+import {
+  runnerMaintenancePayment,
+  type AiDecisionInput,
+  type LegalAction,
+} from "@netgrid/shared";
 import type { ActionSemanticCandidate } from "../action-semantic-candidate-types";
 import { continuingPostBreakDerezRepairProfile } from "../run-analysis/post-break-derez-profile";
 import { actionMatchesCurrentDecision } from "./current-legal-action";
@@ -40,7 +44,10 @@ function offer(action: LegalAction, definitionId: number | undefined) {
   return {
     sourceCardInstanceId: action.source,
     sourceDefinitionId: definitionId!,
-    cost: { clicks: cost.clicks!, credits: cost.credits! },
+    cost: {
+      clicks: cost.clicks!,
+      credits: runnerMaintenancePayment(action)?.poolCredits ?? cost.credits!,
+    },
   };
 }
 

@@ -6,6 +6,7 @@ import type {
   Side,
 } from "@netgrid/shared";
 import { createCurrentCardRegistryRulesContext } from "@netgrid/engine";
+import { runnerMaintenancePayment } from "@netgrid/shared";
 import {
   assertCanonicalCapabilityId,
   assertCardRegistryPlanningContext,
@@ -150,6 +151,13 @@ export function bindTurnPlanChoices(
         value: { kind: "number", value: Number(amounts[index]) },
       });
     }
+  }
+  for (const payment of runnerMaintenancePayment(action)?.sources ?? []) {
+    bindings.push({
+      choiceId: `runner_maintenance_payment:${payment.sourceCardId}`,
+      role: "route_defining",
+      value: { kind: "number", value: payment.amount },
+    });
   }
   if (action.payload?.runnerProgramTrashBeforeInstall === true) {
     bindings.push({

@@ -3,6 +3,10 @@ import { cardImplementationForDefinitionId } from "../../card-implementations/re
 import { definitionFor } from "../state/card-server-lookup";
 import { spendClicks, spendCredits } from "../state/economy-mutation";
 import {
+  expandRunnerMaintenancePayments,
+  payRunnerMaintenanceCredits,
+} from "../payment/runner-maintenance-payment";
+import {
   currentAccessIdentity,
   isInstalledCorpRoot,
   isInstalledMaintenanceSource,
@@ -171,27 +175,28 @@ export function maintenanceRepairActions(state: GameState): LegalAction[] {
       const repair = normalMaintenanceRepairCost(state, sourceId);
       if (
         state[side].clicks < repair.actions ||
-        state[side].credits < repair.credits
+        (side === "corp" && state.corp.credits < repair.credits)
       )
         return [];
-      return [
-        buildLegalAction(
-          state,
-          side,
-          "repair_card",
-          `${definitionFor(state, sourceId).title}: reparieren`,
-          sourceId,
-          [{ clicks: repair.actions, credits: repair.credits }],
-          {
-            cardId: sourceId,
-            ...(source.zone.side === "corp" &&
-            (source.zone.zone === "serverRoot" ||
-              source.zone.zone === "serverIce")
-              ? { serverId: source.zone.serverId }
-              : {}),
-          },
-        ),
-      ];
+      const action = buildLegalAction(
+        state,
+        side,
+        "repair_card",
+        `${definitionFor(state, sourceId).title}: reparieren`,
+        sourceId,
+        [{ clicks: repair.actions, credits: repair.credits }],
+        {
+          cardId: sourceId,
+          ...(source.zone.side === "corp" &&
+          (source.zone.zone === "serverRoot" ||
+            source.zone.zone === "serverIce")
+            ? { serverId: source.zone.serverId }
+            : {}),
+        },
+      );
+      return side === "runner"
+        ? expandRunnerMaintenancePayments(state, action)
+        : [action];
     });
 }
 
@@ -227,7 +232,9 @@ export function executeMaintenanceAction(
     const repair = normalMaintenanceRepairCost(state, sourceId);
     // Both requirements checked before either mutation, on the canonical offer.
     spendClicks(state, action.side, repair.actions);
-    spendCredits(state, action.side, repair.credits);
+    if (action.side === "runner")
+      payRunnerMaintenanceCredits(state, action, repair.credits);
+    else spendCredits(state, action.side, repair.credits);
     endInstalledMaintenance(state, action.side, sourceId);
     recordNormalMaintenanceCompletion(state, sourceId);
     return true;

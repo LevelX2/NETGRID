@@ -136,6 +136,14 @@ Preis. Verdeckte Kartenidentitäten bleiben privat. Die Chronik zeigt auch
 die aufgelöste Choice ausdrücklich an; DE/EN/FR und beide Sichten werden mit
 dem gerenderten Panel geprüft.
 
+Normale Runner-Wartung veröffentlicht `normalMaintenancePayment` mit
+freien Credits und getrennten Quellenbeiträgen, Restbeständen und Selbsttrash.
+Die gemeinsame Aktionsdarstellung unterscheidet jede freiwillige Aufteilung,
+auch gleichnamige Kopien, in nativen und nummerierten Angeboten. Die normale
+Chronik nennt Ziel, Quellenzahlung und Trashfolge bereits im einfachen Modus
+in DE/EN/FR. Die gerenderte Regression liegt in
+`apps/web/app/for-the-next-breakdown-presentation.test.tsx`.
+
 ## Bezahlter Mehrfachbruch
 
 Die Chronik liest Einzel- und Mehrfachbruch aus den öffentlichen

@@ -394,6 +394,7 @@ export type RestrictedHostedCreditUse =
   | "install_programs"
   | "remove_tags"
   | "play_events"
+  | "normal_maintenance"
   | "rez_ice";
 
 export type RestrictedHostedCreditSourceImplementation = {
@@ -422,7 +423,7 @@ export type RestrictedHostedCreditSourceImplementation = {
     }
   | {
       availability: "runner_installed";
-      onEmpty: "retain";
+      onEmpty: "retain" | "trash_source";
       capacity?: never;
       refresh?: never;
     }

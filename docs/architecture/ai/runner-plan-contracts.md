@@ -2068,6 +2068,21 @@ Quellbindung, unveränderte Action/Ownership und exakte Optionszahlen.
 
 ## 5. `runner.develop_board_and_hand`
 
+Normale Wartung kann mehrere Engine-gequotete Zahlungsrouten besitzen.
+Die Zahlungsbeträge bleiben durch die Input-DTO-Grenze erhalten und werden
+als routenbestimmende Choices an den TurnPlan gebunden. Die Action-Semantik
+trennt Gesamtpreis, liquide Credits und gehostete Credits; die vorhandenen
+Wartungsfacts verwenden den tatsächlich fälligen liquiden Anteil.
+Development und Economy führen je Wartungsziel eine Planinstanz mit der
+günstigsten aktuell zulässigen Zahlungsroute. Coverage und Information
+vergleichen dieselben aktuellen Preise in ihren bestehenden Routen.
+Keine neue Auswahl- oder Reparaturstrategie entsteht daneben. Die Projektion
+endet nach der Zahlung an der Enginefortsetzung, sodass geleerte Quellen,
+Wartungszustand und mögliche Ziehwahl erst im nächsten Frame weitergeplant
+werden. `tests/maintenance-window/for-the-next-breakdown/ai.native.test.ts`
+belegt die native gebundene Zahlungsroute mit Selbsttrash und die anschließende
+Development-Ziehwahl einschließlich erfolgreicher Engine-Anwendung.
+
 Die optionale Ziehwahl nach dem ersten normalen Wartungsabschluss gehört
 diesem Owner. `hand-development/normal-maintenance-draw.ts` übernimmt das
 tatsächlich geöffnete Enginefenster mit Quelle, vollständiger Optionsmenge,

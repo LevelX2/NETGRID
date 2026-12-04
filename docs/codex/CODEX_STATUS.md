@@ -35,6 +35,12 @@ Das zusätzliche Set **Wartungsfenster / Maintenance Window** ist über die norm
 CardSpec-Discovery im Katalog, Deckbau und Spiel eingebunden. Den aktuellen
 implementierten Bestand führt der generierte
 [CardSpec-Importindex](../../packages/cards/src/generated/card-spec-import-index.ts).
+Für den nächsten Ausfall / For the Next Breakdown 715 (MW-R45) ergänzt
+drei bei Installation finanzierte endliche Credits ausschließlich für normale
+Wartung, mit freiwilliger Quellenaufteilung und Selbsttrash bei leerem Vorrat.
+Native Zahlung und KI, Wartungsrabatte, Grenzen, Snapshot/Replay sowie
+gerenderte DE-/EN-/FR-Chronik und Zahlungsmenüs aus beiden Sichten sind
+fokussiert geprüft. Illustration und Kartensatz folgen separat.
 Dr. Keens Diagnose / Dr. Keen's Diagnosis 713 (MW-R43) ergänzt einen
 kontinuierlichen, kopienweise stapelbaren Bonus von +2 Stärke für aktive
 installierte Icebreaker während Begegnungen mit belastetem ICE. Der gemeinsame
