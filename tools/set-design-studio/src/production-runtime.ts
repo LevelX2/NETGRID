@@ -1,5 +1,4 @@
 import { execFile, execFileSync, spawn } from "node:child_process";
-import { promisify } from "node:util";
 import {
   existsSync,
   readFileSync,
@@ -47,20 +46,31 @@ const git = (cwd: string, args: string[], input?: string | Buffer) =>
     maxBuffer: 32_000_000,
     windowsHide: true,
   });
-const execFileAsync = promisify(execFile);
 async function gitAsync(
   cwd: string,
   args: string[],
   index?: string,
+  input?: string | Buffer,
 ): Promise<string> {
-  const { stdout } = await execFileAsync("git", args, {
-    cwd,
-    env: { ...process.env, ...(index ? { GIT_INDEX_FILE: index } : {}) },
-    encoding: "utf8",
-    maxBuffer: 32_000_000,
-    windowsHide: true,
+  return new Promise((resolve, reject) => {
+    const child = execFile(
+      "git",
+      args,
+      {
+        cwd,
+        env: { ...process.env, ...(index ? { GIT_INDEX_FILE: index } : {}) },
+        encoding: "utf8",
+        maxBuffer: 32_000_000,
+        windowsHide: true,
+      },
+      (error, stdout) => {
+        if (error) reject(error);
+        else resolve(stdout);
+      },
+    );
+    child.stdin!.on("error", reject);
+    child.stdin!.end(input);
   });
-  return stdout;
 }
 function atomicJson(file: string, data: unknown) {
   mkdirSync(path.dirname(file), { recursive: true });
@@ -727,21 +737,17 @@ async function checkImplementation(
   );
   return registration;
 }
-function codeFiles(production: CardProduction): string[] {
+async function codeFiles(production: CardProduction): Promise<string[]> {
+  const [changed, untracked] = await Promise.all([
+    gitAsync(production.workspace, ["diff", "--name-only", "HEAD"]),
+    gitAsync(production.workspace, [
+      "ls-files",
+      "--others",
+      "--exclude-standard",
+    ]),
+  ]);
   const files = [
-    ...new Set(
-      (
-        git(production.workspace, ["diff", "--name-only", "HEAD"]) +
-        "\n" +
-        git(production.workspace, [
-          "ls-files",
-          "--others",
-          "--exclude-standard",
-        ])
-      )
-        .split(/\r?\n/)
-        .filter(Boolean),
-    ),
+    ...new Set((changed + "\n" + untracked).split(/\r?\n/).filter(Boolean)),
   ];
   ensure(
     files.every(
@@ -759,31 +765,46 @@ function codeFiles(production: CardProduction): string[] {
   );
   return files;
 }
-export function integrateProductionCode(
+export async function integrateProductionCode(
   production: CardProduction,
   sessionId: string,
-): string[] {
-  const files = codeFiles(production);
-  if (!files.length) return [];
-  const untracked = git(production.workspace, [
-    "ls-files",
-    "--others",
-    "--exclude-standard",
-  ])
+  assertCurrent: () => void,
+): Promise<string[]> {
+  const files = await codeFiles(production);
+  if (!files.length) {
+    assertCurrent();
+    return [];
+  }
+  const untracked = (
+    await gitAsync(production.workspace, [
+      "ls-files",
+      "--others",
+      "--exclude-standard",
+    ])
+  )
     .split(/\r?\n/)
     .filter(Boolean);
   if (untracked.length)
-    git(production.workspace, ["add", "--intent-to-add", "--", ...untracked]);
-  const head = git(production.sourceRepository, ["rev-parse", "HEAD"]).trim();
-  const headBlobs = new Map(
-    git(production.sourceRepository, [
-      "ls-tree",
-      "-r",
-      "-z",
-      head,
+    await gitAsync(production.workspace, [
+      "add",
+      "--intent-to-add",
       "--",
-      ...files,
-    ])
+      ...untracked,
+    ]);
+  const head = (
+    await gitAsync(production.sourceRepository, ["rev-parse", "HEAD"])
+  ).trim();
+  const headBlobs = new Map(
+    (
+      await gitAsync(production.sourceRepository, [
+        "ls-tree",
+        "-r",
+        "-z",
+        head,
+        "--",
+        ...files,
+      ])
+    )
       .split("\0")
       .filter(Boolean)
       .map((entry) => {
@@ -795,27 +816,36 @@ export function integrateProductionCode(
       }),
   );
   // Already committed files, including newly added ones, need no second patch.
-  const pending = files.filter(
-    (file) =>
-      headBlobs.get(file) !==
-      (existsSync(path.join(production.workspace, file))
-        ? git(production.workspace, ["hash-object", "--", file]).trim()
-        : undefined),
-  );
-  if (!pending.length) return files;
-  const patch = execFileSync(
-    "git",
-    ["diff", "--binary", "HEAD", "--", ...pending],
-    { cwd: production.workspace, maxBuffer: 32_000_000, windowsHide: true },
-  );
+  const pending: string[] = [];
+  for (const file of files) {
+    const authored = existsSync(path.join(production.workspace, file))
+      ? (
+          await gitAsync(production.workspace, ["hash-object", "--", file])
+        ).trim()
+      : undefined;
+    if (headBlobs.get(file) !== authored) pending.push(file);
+  }
+  if (!pending.length) {
+    assertCurrent();
+    return files;
+  }
+  const patch = await gitAsync(production.workspace, [
+    "diff",
+    "--binary",
+    "HEAD",
+    "--",
+    ...pending,
+  ]);
   // Merge against the checked base separately for committed and working
   // content. A changed context line is not itself a conflicting edit.
   ensure(
-    git(production.sourceRepository, [
-      "diff",
-      "--cached",
-      "--name-only",
-    ]).trim() === "",
+    (
+      await gitAsync(production.sourceRepository, [
+        "diff",
+        "--cached",
+        "--name-only",
+      ])
+    ).trim() === "",
     "PRODUCTION_INTEGRATION_BUSY",
     "Andere vorgemerkte Git-Änderungen vor der automatischen Integration abschließen.",
     409,
@@ -824,18 +854,18 @@ export function integrateProductionCode(
     path.join(rootOf(production), `integration-${randomUUID()}-${kind}.index`),
   );
   const indexedGit = (index: string, args: string[], input?: string | Buffer) =>
-    execFileSync("git", args, {
-      cwd: production.sourceRepository,
-      env: { ...process.env, GIT_INDEX_FILE: index },
-      input,
-      encoding: "utf8",
-      maxBuffer: 32_000_000,
-      windowsHide: true,
-    });
+    gitAsync(production.sourceRepository, args, index, input);
   try {
-    for (const index of indexes) indexedGit(index!, ["read-tree", head]);
+    for (const index of indexes) await indexedGit(index!, ["read-tree", head]);
     const tracked = new Set(
-      git(production.sourceRepository, ["ls-files", "-z", "--", ...files])
+      (
+        await gitAsync(production.sourceRepository, [
+          "ls-files",
+          "-z",
+          "--",
+          ...files,
+        ])
+      )
         .split("\0")
         .filter(Boolean),
     );
@@ -845,11 +875,13 @@ export function integrateProductionCode(
         existsSync(path.join(production.sourceRepository, file)),
     );
     if (present.length)
-      indexedGit(indexes[1]!, ["add", "-A", "--", ...present]);
-    const workingBefore = indexedGit(indexes[1]!, ["write-tree"]).trim();
-    indexedGit(indexes[0]!, ["apply", "--cached", "--3way", "-"], patch);
-    const headAfter = indexedGit(indexes[0]!, ["write-tree"]).trim();
-    const headPatch = git(production.sourceRepository, [
+      await indexedGit(indexes[1]!, ["add", "-A", "--", ...present]);
+    const workingBefore = (
+      await indexedGit(indexes[1]!, ["write-tree"])
+    ).trim();
+    await indexedGit(indexes[0]!, ["apply", "--cached", "--3way", "-"], patch);
+    const headAfter = (await indexedGit(indexes[0]!, ["write-tree"])).trim();
+    const headPatch = await gitAsync(production.sourceRepository, [
       "diff",
       "--binary",
       head,
@@ -860,9 +892,13 @@ export function integrateProductionCode(
     // Only the new committed delta belongs in the working copy. Reapplying
     // the whole old patch would also remerge context already on current HEAD.
     if (headPatch)
-      indexedGit(indexes[1]!, ["apply", "--cached", "--3way", "-"], headPatch);
-    const workingAfter = indexedGit(indexes[1]!, ["write-tree"]).trim();
-    const workingPatch = git(production.sourceRepository, [
+      await indexedGit(
+        indexes[1]!,
+        ["apply", "--cached", "--3way", "-"],
+        headPatch,
+      );
+    const workingAfter = (await indexedGit(indexes[1]!, ["write-tree"])).trim();
+    const workingPatch = await gitAsync(production.sourceRepository, [
       "diff",
       "--binary",
       workingBefore,
@@ -870,6 +906,10 @@ export function integrateProductionCode(
       "--",
       ...files,
     ]);
+    // Keep the expensive read/merge phase off the controller event loop. The
+    // final guarded publication remains synchronous so revocation cannot run
+    // between its source writes and commit.
+    assertCurrent();
     ensure(
       git(production.sourceRepository, ["rev-parse", "HEAD"]).trim() === head &&
         git(production.sourceRepository, [
@@ -1168,7 +1208,7 @@ export async function verifyProduction(
         progress(
           "Führe Kartenquellen mit dem aktuellen Stand zusammen und aktualisiere betroffene Register.",
         );
-        await rebaseProductionCode(production, codeFiles(production), {
+        await rebaseProductionCode(production, await codeFiles(production), {
           prepare: prepareProductionDependencies,
           remove: (copy) => {
             for (const [relative] of productionDependencyLinks(copy)) {
@@ -1184,7 +1224,11 @@ export async function verifyProduction(
         progress(
           "Produktionsprüfungen bestanden; übernehme die Karte in das Quellprojekt.",
         );
-        return integrateProductionCode(production, basic.sessionId);
+        return integrateProductionCode(
+          production,
+          basic.sessionId,
+          assertCurrent,
+        );
       },
     );
     const published = normalCardImplementations(production.sourceRepository, [
