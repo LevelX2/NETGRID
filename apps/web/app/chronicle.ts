@@ -941,6 +941,15 @@ function formatSemanticChronicleEvent(
     } else if (targetIceTitle && rawSubroutineIndex !== undefined) {
       titleKey = "event.numberedSubroutineBroken";
     }
+    if (payload.breakerEnteredMaintenance === true) {
+      if (!explicitTitle)
+        throw new Error("chronicle_breaker_maintenance_result_missing");
+      explicitTitle +=
+        " " +
+        translate("event.breakerOverloadConsequence", {
+          breaker: cardTitle,
+        });
+    }
   } else if (
     actionType === "continue_run" &&
     payload.encounterContinue === true
@@ -4302,6 +4311,14 @@ export function formatChronicleEvent(
           subject,
           `${cardTitle ? `mit ${cardTitle} ` : ""}${subroutineLabel}${targetIceSuffix} gebrochen${endsRunAfterBreak ? " und den Run beendet" : ""}`,
         );
+        if (payload.breakerEnteredMaintenance === true) {
+          if (!cardTitle)
+            throw new Error("chronicle_breaker_maintenance_result_missing");
+          const consequence = `${cardTitle} ist überlastet und bis zur Wartung abgeschaltet.`;
+          title += ` ${consequence}`;
+          description += ` ${consequence}`;
+          chips.push("Überlastet");
+        }
       }
       break;
     case "continue_run":

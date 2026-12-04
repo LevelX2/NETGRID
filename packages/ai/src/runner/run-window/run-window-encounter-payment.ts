@@ -1,5 +1,8 @@
 import { runnerRunPathCreditBudgetAfterEncounter } from "../../run-analysis/visible-run-credit-budget";
-import { currentMaintenanceBreakFacts } from "../../actions/maintenance-break-facts";
+import {
+  currentMaintenanceBreakFacts,
+  currentMaintenancePumpFacts,
+} from "../../actions/maintenance-break-facts";
 import { currentRunnerEncounterIceStrengthFacts } from "../../actions/runner-encounter-ice-strength-facts";
 import type {
   AiDecisionInput,
@@ -423,9 +426,10 @@ export function completeEncounterBreakerPayment(
         currentEncounterRequiresFullBreak(input) ||
         quote.conditionalEncounterEffects?.length ||
         targets.size !== 1 ||
-        !targets.has(maintenance.subroutineIndex) ||
+        maintenance.subroutineIndexes.length !== 1 ||
+        !targets.has(maintenance.subroutineIndexes[0]!) ||
         !isVisibleHardEndRunSubroutine(
-          quote.subroutines[maintenance.subroutineIndex]!,
+          quote.subroutines[maintenance.subroutineIndexes[0]!]!,
         ) ||
         remaining.some(
           (s) =>
@@ -482,13 +486,45 @@ export function completeEncounterBreakerPayment(
       };
     }
   }
-  return breaker
-    ? completeEncounterPaymentForBreaker(
-        input,
-        breaker,
-        maintenanceCost ? "enter_maintenance" : "preserve_source",
-      )
-    : undefined;
+  if (!breaker) return undefined;
+  const ordinary = completeEncounterPaymentForBreaker(
+    input,
+    breaker,
+    maintenanceCost ? "enter_maintenance" : "preserve_source",
+  );
+  if (!currentMaintenancePumpFacts(input, action)) return ordinary;
+  const consuming = completeEncounterPaymentForBreaker(
+    input,
+    breaker,
+    "enter_maintenance",
+  );
+  if (!consuming) return ordinary;
+  const future = currentRunRemainingIce(input);
+  if (future.length > 0) {
+    const server = input.playerView.servers.find(
+      (s) => s.id === input.playerView.run?.attackedServerId,
+    );
+    if (
+      !server ||
+      future.some(
+        (card) => !card.known || !card.rezzed || !card.effectiveRunQuote,
+      ) ||
+      !assessKnownRezzedIcePath(
+        future,
+        consuming.rig,
+        consuming.budget,
+        server.root,
+        input.playerView.opponent.credits,
+        currentRunPathContext(input),
+      ).canReachAccess
+    )
+      return ordinary;
+  }
+  return !ordinary ||
+    consuming.cashCost < ordinary.cashCost ||
+    (consuming.cashCost === ordinary.cashCost && consuming.cost < ordinary.cost)
+    ? consuming
+    : ordinary;
 }
 
 /** Same complete payment owner for a current offered breaker action or the

@@ -3576,18 +3576,25 @@ und endet an einer Engine-Fortsetzungsgrenze; sie verwendet die Quelle nicht
 nochmals in einer erfundenen Folge. `currentContinuingPostPassDerezFacts`
 bindet Capability-ID, Source, Ziel, Timing, Version und beide Kostenzeilen.
 
-Ein gequoteter einzelner Break kann als Zusatzpreis seine installierte Quelle
-in Wartung versetzen und den Stärkenvergleich ausdrücklich auslassen. Die
-Pfadbewertung bezahlt dann keine unnötigen Pumps, verbraucht die Quelle einmal
-und erhält ihre Rig- und MU-Präsenz. Neue Wartungsquellen werden aus dem
-gequoteten Pfad in jede anschließende Rig-Projektion übernommen. Ein bereits
-gewarteter Breaker liefert keine weiteren Fähigkeiten. Die aktuelle Action
-bindet Sourcepreis, Capability, Zielindex und Zustand; normale Pump-/Break-
-Alternativen behalten ihre source-erhaltende vollständige Zahlung. Die enge
-Projektion kombiniert den Wartungsbruch derzeit nicht mit weiteren Brüchen
-desselben Encounters oder mehrfacher Nutzung auf folgenden ICE. Sie kann
-deshalb eine mögliche teurere Normalroute konservativ offen lassen; daraus
-entsteht kein garantiertes Mehr-ICE-Zertifikat.
+Ein gequoteter Break kann als Zusatzpreis seine installierte Quelle in
+Wartung versetzen. Die aktuelle Action bindet Sourcepreis, kanonische
+Capability, alle Zielindizes und Zustand. Ein einzelner Wartungsbruch kann
+den Stärkenvergleich ausdrücklich auslassen; ein Gesamtbruch mit normalem
+Stärkenvergleich benötigt dagegen die vollständig finanzierte Pumpfolge.
+`currentMaintenancePumpFacts` bindet diese Vorbereitung an das aktuelle
+Engine-Angebot und eine einzige vollständige Überlastungswirkung. Die
+Pump-Vorprüfung berücksichtigt sie auch dann, wenn gewöhnliche Einzelbrüche
+unbezahlbar sind. Stärkeignorierende Wirkungen rechtfertigen keinen Pump.
+
+Die Pfadbewertung verbraucht die Quelle genau einmal, erhält ihre Rig- und
+MU-Präsenz und übernimmt die Abschaltung in jede anschließende Rig-Projektion.
+Ein überlasteter Breaker liefert keine weiteren Fähigkeiten. Gewöhnliche und
+überlastende vollständige Zahlungen bleiben getrennte Pfadalternativen; ein
+günstiger Gesamtbruch zertifiziert keinen weiteren Einsatz derselben Quelle
+auf folgenden ICE. Die native Regression
+`tests/maintenance-window/crowbar/ai.native.test.ts` prüft den unmittelbaren
+Gesamtbruch sowie die vorgeschaltete Pumpfolge mit Plan-, Step-, Routenbindung
+und tatsächlicher Engine-Anwendung.
 
 Eine normal gewährte Hand-Programminstallation unmittelbar vor dem aktuellen
 Encounter gehört diesem Run-Owner. Er bindet die installierte Wartungsquelle

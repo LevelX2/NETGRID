@@ -17,6 +17,14 @@ keine pauschale Migration technischer Texte.
 | Privilegierte KI-Diagnose | Debug-Fehler in `page.tsx` → `features/debug` | Zulässige Diagnoseprosa nach bestehender Ausnahmeregistry. Kein neuer normaler Nutzerpfad daraus ableiten. |
 | Match-/Snapshot-IDs, Hashes, technische Capability-Keys | Engine, Decks, Server → Diagnose bzw. technische Felder | Machine-Daten; unverändert und locale-neutral. |
 
+Ein bezahlter Icebreaker-Überlastungsbruch veröffentlicht
+`breakerEnteredMaintenance` erst nach validierter Quellenzahlung. Der gemeinsame
+Chronikformatter nennt Quelle, ICE und gebrochene Subroutinennummern sowie die
+Abschaltung bis zur Wartung. Gruppen stammen aus `subroutineIndexes`; ein
+gewöhnlicher Einzelbruch behauptet keine Überlastung. Die gerenderte Regression
+`apps/web/app/crowbar-chronicle.test.tsx` deckt DE/EN/FR, beide Spielersichten,
+Stärkeschub, Einzelbruch, Gesamt-/Restbruch und Wartung ab.
+
 Die normale HQ-ICE-Installation nach einer Wertung, das optionale Rezzen nach
 Archives-Installation, die ICE-Rezzahlung aus Vorräten und der freiwillige
 Tausch aller Zugriffe gegen Credits besitzen eigene Choice-Präsentationskeys.

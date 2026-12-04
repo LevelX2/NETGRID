@@ -773,7 +773,12 @@ function multiBreakSubroutineActions(
         "break_subroutine",
         label,
         breakerId,
-        [{ credits: breakCost.totalCost }],
+        [
+          { credits: breakCost.totalCost },
+          ...(breakAbility.additionalCost
+            ? [{ maintenanceSourceCardId: breakerId }]
+            : []),
+        ],
         {
           breakerId,
           iceId: encounteredIceId,
@@ -845,7 +850,12 @@ function multiBreakSubroutineActions(
             "break_subroutine",
             label,
             breakerId,
-            [{ credits: breakCost.totalCost }],
+            [
+              { credits: breakCost.totalCost },
+              ...(breakAbility.additionalCost
+                ? [{ maintenanceSourceCardId: breakerId }]
+                : []),
+            ],
             {
               breakerId,
               iceId: encounteredIceId,

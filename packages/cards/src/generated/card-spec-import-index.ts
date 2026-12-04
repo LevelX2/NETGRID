@@ -708,7 +708,8 @@ import { cardSpec as cardSpec703 } from "../specs/maintenance-window/mw_c45_cycl
 import { cardSpec as cardSpec704 } from "../specs/maintenance-window/mw_c46_assembly-yard-seven.card-spec";
 import { cardSpec as cardSpec705 } from "../specs/maintenance-window/mw_c47_mara-voss-field-service.card-spec";
 import { cardSpec as cardSpec706 } from "../specs/maintenance-window/mw_c48_cross-coupling.card-spec";
-import { cardSpec as cardSpec707 } from "../specs/maintenance-window/mw_r41_tuning-fork.card-spec";
+import { cardSpec as cardSpec707 } from "../specs/maintenance-window/mw_r40_crowbar.card-spec";
+import { cardSpec as cardSpec708 } from "../specs/maintenance-window/mw_r41_tuning-fork.card-spec";
 import { setSpec as setSpec0 } from "../sets/classic.set-spec";
 import { setSpec as setSpec1 } from "../sets/maintenance-window.set-spec";
 import { setSpec as setSpec2 } from "../sets/originalset-v1.set-spec";
@@ -1425,6 +1426,7 @@ export const GENERATED_CARD_SPECS = [
   cardSpec705,
   cardSpec706,
   cardSpec707,
+  cardSpec708,
 ] as const satisfies readonly CardSpec[];
 export const GENERATED_CARD_SPEC_SOURCE_REFS = [
   {
@@ -4952,6 +4954,11 @@ export const GENERATED_CARD_SPEC_SOURCE_REFS = [
     cardDefinitionId: 709,
     sourcePath:
       "packages/cards/src/specs/maintenance-window/mw_c48_cross-coupling.card-spec.ts",
+  },
+  {
+    cardDefinitionId: 710,
+    sourcePath:
+      "packages/cards/src/specs/maintenance-window/mw_r40_crowbar.card-spec.ts",
   },
   {
     cardDefinitionId: 711,

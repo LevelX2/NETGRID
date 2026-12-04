@@ -106,6 +106,13 @@ DE/EN/FR und prüft Zielnamen, Positionen, Rezvarianten, unbekannte Ziele und
 unveränderte Aktionsdaten. Neue zielgebundene Karten erhalten eine entsprechende
 Regression am tatsächlich genutzten Menü; ein isolierter Labeltest genügt nicht.
 
+Installierte Icebreaker verwenden für Stärkeschübe und Brüche ebenfalls diesen
+Zielformatter, gebunden an `payload.iceId`. Einzel- und Gruppenbrüche nennen
+die strukturierten Subroutinennummern; ein eigener Überlastungspreis ergänzt
+den Aktionsmodus. Kartenmenü und Aktionsliste zeigen denselben Text ohne den
+eigenen Kartennamen. `app/crowbar-chronicle.test.tsx` prüft das gerenderte Menü
+in DE/EN/FR mit nativen und nummerierten Angeboten.
+
 Die gemeinsame Liste begrenzt ihre Höhe auf acht tatsächlich gemessene
 Aktionszeilen und den sichtbaren Bildausschnitt. Weitere Aktionen bleiben
 scrollbar erreichbar. Tooltips erscheinen bei Zeigerkontakt oder Tastaturfokus

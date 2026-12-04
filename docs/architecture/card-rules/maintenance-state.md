@@ -65,6 +65,16 @@ und passive Modifikatoren der Quelle inaktiv; ICE hat keine aktiven Subroutinen.
 Wartung bleibt als Zustandsaktion möglich. Einzigartigkeit, Installation und normale MU-/Hostregeln
 gelten weiter; Überlastung ist kein Trashen, Derezzen oder Deinstallieren.
 
+Ein Icebreaker kann `enter_maintenance` auch als Zusatzpreis eines gebundenen
+Mehrfachbruchs bezahlen. Ziel-ICE, vollständige verbleibende Subroutinenmenge
+und nötige Stärke werden vor der Zahlung geprüft. Creditpreis und Abschaltung
+werden einmal bezahlt; die schon gebundene Gesamtwirkung läuft danach trotz
+inaktiver Quelle vollständig durch. Ohne ausdrückliches `strengthRequirement: "ignore"` gilt der normale
+Stärkenvergleich. Brechstange / Crowbar (710,
+MW-R40) nutzt diesen gemeinsamen Pfad für alle noch ungebrochenen Subroutinen
+des aktuellen Walls. `tests/maintenance-window/crowbar/engine.test.ts` prüft
+Teilbruch, zusätzliche Subroutinen, getrennte Kopien, Wartung und Replay.
+
 „Bei Runbeginn / At run start“ der Lichtbogenlampe meint unmittelbar nach
 Runbeginn und vor der ersten ICE-Annäherung. Die ein oder zwei ungerezzten
 ICE müssen auf dem angegriffenen Fort liegen und werden vor der einmaligen
