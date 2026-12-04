@@ -74,6 +74,7 @@ export const PROSPECTIVE_CLASS_BY_FAMILY = {
   runnerCounterEffects: "requires_engine_quote",
   runnerEventLongtail: "requires_engine_quote",
   runnerEventTargetedEffect: "requires_engine_quote",
+  runnerProgramSwap: "requires_engine_quote",
   runnerRunStrengthBoost: "requires_engine_quote",
   runnerUtilityLongtail: "requires_engine_quote",
   scoredAgenda: "requires_engine_quote",

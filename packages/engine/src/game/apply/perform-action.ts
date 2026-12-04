@@ -1,3 +1,4 @@
+import { executeRunnerProgramSwap } from "../play/runner-program-swap-execution";
 import type {
   CardInstanceId,
   GameState,
@@ -215,13 +216,22 @@ export function createPerformActionExecutorFromDependencies(
         ),
     },
     cardImplementation: {
-      handleActivatedCardImplementationAction: (legalAction) =>
+      handleActivatedCardImplementationAction: (legalAction) => {
+        if (
+          executeRunnerProgramSwap(
+            state,
+            legalAction,
+            dependencies.play.playCardExecutionHost(state).programSwap,
+          )
+        )
+          return;
         handleActivatedCardImplementationAction(
           dependencies.cardImplementation.activatedCardImplementationExecutionHost(
             state,
             legalAction,
           ),
-        ),
+        );
+      },
     },
     play: {
       handlePlayCardExecution: (legalAction) =>

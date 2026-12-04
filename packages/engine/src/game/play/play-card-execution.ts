@@ -1,6 +1,6 @@
 import { ensureSpecialZones } from "../state/zone-mutation";
 import {
-  executeRunnerProgramSwapEvent,
+  executeRunnerProgramSwap,
   type RunnerProgramSwapExecutionServices,
 } from "./runner-program-swap-execution";
 import type {
@@ -105,7 +105,7 @@ function executePlayEventAction(
   host: PlayCardExecutionHost,
   legalAction: LegalAction,
 ): void {
-  if (executeRunnerProgramSwapEvent(host.state, legalAction, host.programSwap))
+  if (executeRunnerProgramSwap(host.state, legalAction, host.programSwap))
     return;
   const cardId = String(legalAction.payload?.cardId) as CardInstanceId;
   const definition = definitionFor(host.state, cardId);

@@ -391,9 +391,10 @@ function choiceContinuation(
       continuation.createdAtStateVersion === choice.stateVersion &&
       legalAction.side === "runner" &&
       legalAction.payload?.runnerProgramTrashBeforeInstall === true &&
-      ((legalAction.type === "play_event" &&
+      (((legalAction.type === "play_event" ||
+        legalAction.type === "activated_card_ability") &&
         legalAction.actionId === swap.originActionId &&
-        legalAction.source === swap.eventCardId &&
+        legalAction.source === swap.sourceCardId &&
         legalAction.payload.secondTargetCardId === swap.programCardId &&
         legalAction.abilityRef?.sourceAbilityId === swap.capabilityId) ||
         (legalAction.type === "install_card" &&

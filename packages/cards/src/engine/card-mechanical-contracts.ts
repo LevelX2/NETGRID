@@ -161,6 +161,15 @@ export type CardMechanicalDefinition = {
     duration: "current_run";
     visibility: "public";
   };
+  runnerProgramSwap?: {
+    kind: "return_installed_program_then_install_grip_program";
+    timing: "owner_main_outside_run";
+    cost: { actions: 1; credits: 0 };
+    additionalCost: "return_installed_program_to_grip";
+    installCost: "normal";
+    additionalActions: 0;
+    visibility: "hidden_info_barrier";
+  };
   runnerEventTargetedEffect?:
     | {
         kind: "add_strength_counter_to_installed_icebreaker";
@@ -284,6 +293,7 @@ type AddressableMechanicalFamilyKey =
   | "runnerCounterEffects"
   | "runnerEventLongtail"
   | "runnerEventTargetedEffect"
+  | "runnerProgramSwap"
   | "runnerRunStrengthBoost"
   | "runnerUtilityLongtail"
   | "scoredAgenda"
@@ -337,6 +347,7 @@ type CanonicalMechanicalFamilies = Omit<
     | "icebreakerSubtypeChange"
     | "runnerRunStrengthBoost"
     | "runnerEventTargetedEffect"
+    | "runnerProgramSwap"
     | "damagePreventionSources"
     | "flatlineReplacementSources"
     | "tagPreventionSources"

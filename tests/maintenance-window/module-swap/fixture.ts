@@ -25,10 +25,11 @@ export function fixture(
   returnDefinitionId = 226,
   targetDefinitionId = 266,
   iceTitle = "Hunter",
+  sourceDefinitionId = 653,
 ) {
   const extras = [
     ...new Set([
-      653,
+      sourceDefinitionId,
       647,
       143,
       245,
@@ -76,7 +77,12 @@ export function fixture(
   const returned = moveRunnerCardCopyToGrip(state, returnDefinitionId);
   state = install(state, returned);
   const target = moveRunnerCardCopyToGrip(state, targetDefinitionId);
-  const event = moveRunnerCardCopyToGrip(state, 653);
+  const event = moveRunnerCardCopyToGrip(state, sourceDefinitionId);
+  if (
+    CARD_DEFINITIONS.find((c) => c.id === sourceDefinitionId)?.type ===
+    "hardware"
+  )
+    state = install(state, event);
   return { state, returned, target, event, ice };
 }
 export function install(
@@ -99,7 +105,7 @@ export function install(
 export function swaps(state: GameState, event?: string): LegalAction[] {
   return getLegalActions(state, "runner").filter(
     (a) =>
-      a.type === "play_event" &&
+      (a.type === "play_event" || a.type === "activated_card_ability") &&
       a.payload?.cardImplementationEffectKind ===
         "return_installed_program_then_install_grip_program" &&
       (!event || a.source === event),

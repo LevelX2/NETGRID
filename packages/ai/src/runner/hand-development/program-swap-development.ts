@@ -25,7 +25,7 @@ export function runnerProgramSwapDevelopments(
     return [
       {
         developmentId: `program_swap:${action.actionId}`,
-        definitionId: f.event.definitionId!,
+        definitionId: f.source.definitionId!,
         targetKind: "capability" as const,
         phase: "execute" as const,
         purposeCode: "preserve_program_and_prepare_funded_run",

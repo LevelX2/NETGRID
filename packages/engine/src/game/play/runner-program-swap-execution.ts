@@ -1,7 +1,6 @@
 import type { CardInstanceId, GameState, LegalAction } from "@netgrid/shared";
 import { buildLegalAction } from "../turn/action-builders";
 import { definitionFor } from "../state/card-server-lookup";
-import { fixedPlayCostCredits } from "../payment/play-cost";
 import { cleanupUninstalledMaintenance } from "../state/maintenance-state";
 import {
   canReturnProgramForSwap,
@@ -16,14 +15,15 @@ export type RunnerProgramSwapExecutionServices = {
   installProgram: (action: LegalAction) => void;
 };
 
-/** This additional-cost event enters the ordinary installer only after all targets are bound. */
-export function executeRunnerProgramSwapEvent(
+/** Both source forms enter the ordinary installer only after all targets are bound. */
+export function executeRunnerProgramSwap(
   state: GameState,
   action: LegalAction,
   services: RunnerProgramSwapExecutionServices,
 ): boolean {
   if (
-    action.type !== "play_event" ||
+    (action.type !== "play_event" &&
+      action.type !== "activated_card_ability") ||
     typeof action.payload?.cardId !== "string"
   )
     return false;
@@ -33,6 +33,7 @@ export function executeRunnerProgramSwapEvent(
   const programId = action.payload.secondTargetCardId;
   const q = action.runnerProgramSwapQuote;
   if (
+    action.type !== binding.actionType ||
     action.side !== "runner" ||
     state.activeSide !== "runner" ||
     state.phase !== "runner_action_phase" ||
@@ -55,16 +56,15 @@ export function executeRunnerProgramSwapEvent(
     !q ||
     q.actionId !== action.actionId ||
     q.stateVersion !== state.stateVersion ||
-    q.eventCardId !== action.source ||
+    q.sourceCardId !== action.source ||
     q.returnedProgramId !== returnId ||
     q.programCardId !== programId ||
     action.costs[0]?.returnProgramToGripCardId !== returnId ||
     action.costs[0]?.clicks !== 1 ||
-    action.costs[0]?.credits !==
-      fixedPlayCostCredits(definitionFor(state, action.source))
+    action.costs[0]?.credits !== binding.credits
   )
     throw new Error("runner_program_swap_event_binding_invalid");
-  const eventId = binding.source.instanceId;
+  const sourceId = binding.source.instanceId;
   const returnedDefinitionId = state.cardInstances[returnId]!.definitionId;
   const installPayload: NonNullable<LegalAction["payload"]> = {
     ...action.payload,
@@ -90,7 +90,7 @@ export function executeRunnerProgramSwapEvent(
     throw new Error("runner_program_swap_install_route_drift");
   // A payment window can publish its continuation ID. Its identity therefore
   // uses only this played source and version, never the still-hidden program.
-  install.actionId = `rc.program_swap.${eventId}.${state.stateVersion + 1}`;
+  install.actionId = `rc.program_swap.${sourceId}.${state.stateVersion + 1}`;
 
   // applyAction has rebuilt this exact complete offer before entering this transaction.
   services.spendClick();
@@ -99,17 +99,19 @@ export function executeRunnerProgramSwapEvent(
   cleanupUninstalledMaintenance(state);
   if (!state.runner.grip.includes(returnId))
     throw new Error("runner_program_swap_return_cost_failed");
-  services.removeFromAllZones(eventId);
-  state.runner.heap.push(eventId);
-  state.cardInstances[eventId] = {
-    ...binding.source,
-    faceup: true,
-    zone: { side: "runner", zone: "heap" },
-  };
+  if (binding.actionType === "play_event") {
+    services.removeFromAllZones(sourceId);
+    state.runner.heap.push(sourceId);
+    state.cardInstances[sourceId] = {
+      ...binding.source,
+      faceup: true,
+      zone: { side: "runner", zone: "heap" },
+    };
+  }
   state.pendingRunnerProgramSwap = {
     originActionId: action.actionId,
-    eventCardId: eventId,
-    eventDefinitionId: binding.source.definitionId,
+    sourceCardId: sourceId,
+    sourceDefinitionId: binding.source.definitionId,
     returnedProgramId: returnId,
     programCardId: programId,
     capabilityId: binding.capabilityId,

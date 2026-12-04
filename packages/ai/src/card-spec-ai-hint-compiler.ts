@@ -74,6 +74,7 @@ const CARD_SPEC_HINT_ENGINE_FIELDS = new Set([
   "runnerCounterEffects",
   "runnerEventLongtail",
   "runnerEventTargetedEffect",
+  "runnerProgramSwap",
   "runEncounterInterventions",
   "runnerRunStrengthBoost",
   "runnerUtilityLongtail",
@@ -3988,7 +3989,8 @@ function deriveClosedMechanicalHintOverlay(
     );
   }
 
-  const targetedEffect = engine.runnerEventTargetedEffect;
+  const targetedEffect =
+    engine.runnerProgramSwap ?? engine.runnerEventTargetedEffect;
   if (
     targetedEffect?.kind ===
     "return_installed_program_then_install_grip_program"
@@ -4599,6 +4601,7 @@ function usesClosedExtendedMechanicalProfile(
     engine.runnerCounterEffects !== undefined ||
     engine.runnerEventLongtail !== undefined ||
     engine.runnerEventTargetedEffect !== undefined ||
+    engine.runnerProgramSwap !== undefined ||
     engine.runnerRunStrengthBoost !== undefined ||
     engine.runnerUtilityLongtail !== undefined ||
     engine.selfRezAdditionalCosts !== undefined ||
@@ -5188,6 +5191,7 @@ function usesExtendedMechanicalSemantics(
     engine.runnerCounterEffects !== undefined ||
     engine.runnerEventLongtail !== undefined ||
     engine.runnerEventTargetedEffect !== undefined ||
+    engine.runnerProgramSwap !== undefined ||
     engine.runnerRunStrengthBoost !== undefined ||
     engine.runnerUtilityLongtail !== undefined ||
     engine.selfRezAdditionalCosts !== undefined ||
@@ -7473,6 +7477,7 @@ function hasClosedTargetPreferenceOwner(
     engine.icebreakerSubtypeChange !== undefined ||
     engine.runnerRunStrengthBoost !== undefined ||
     engine.runnerEventTargetedEffect !== undefined ||
+    engine.runnerProgramSwap !== undefined ||
     engine.hostedProgramCapacity !== undefined ||
     engine.restrictedHostedCreditSource !== undefined ||
     engine.trashPreventionSources !== undefined ||
@@ -8287,6 +8292,14 @@ function deriveClosedExtendedTargetProfile(
       kind: "use_target",
       timing: "during_ice_encounter",
       targetType: "icebreaker",
+      hiddenInfoPolicy: "public_or_controller_known_only",
+    };
+  if (engine.runnerProgramSwap !== undefined)
+    return {
+      ...planningFields,
+      kind: "use_target",
+      timing: "paid_action",
+      targetType: "program",
       hiddenInfoPolicy: "public_or_controller_known_only",
     };
   if (engine.runnerEventTargetedEffect !== undefined)

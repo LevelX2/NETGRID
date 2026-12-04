@@ -45,6 +45,7 @@ export function chronicleEventDetail(
   const d = (...keys: string[]) => firstDefinitionId(p, keys);
   const b = (key: string) => boolean(p, key);
   const sourceId = d(
+    "programSwapSourceDefinitionId",
     "upgradeBuildSourceDefinitionId",
     "scoreBuildSourceDefinitionId",
     "encounterAugmentationSourceDefinitionId",
@@ -97,6 +98,31 @@ export function chronicleEventDetail(
   });
   const detail = (key: string, values: Record<string, string | number> = {}) =>
     t(`details.${key}`, values);
+  if (s("programSwapStatus")) {
+    const status = s("programSwapStatus");
+    const returned = name(d("returnedProgramDefinitionId"));
+    const installed = name(d("installedProgramDefinitionId"));
+    if (
+      !sourceId ||
+      !returned ||
+      !["exchanged", "installed", "installation_pending"].includes(status!) ||
+      (status !== "installation_pending" &&
+        (!installed || n("programSwapInstallCredits") === undefined))
+    )
+      throw Error("chronicle_program_swap_binding_missing");
+    return status === "installation_pending"
+      ? say("programSwapPending", { returned })
+      : say(
+          status === "exchanged"
+            ? "programSwapCompleted"
+            : "programSwapInstalled",
+          {
+            returned,
+            program: installed!,
+            cost: n("programSwapInstallCredits")!,
+          },
+        );
+  }
   if (s("corpStartOrderSourceDefinitionIds")) {
     const ids = cardDefinitionIdsFromCsv(p.corpStartOrderSourceDefinitionIds);
     const locations = s("corpStartOrderSourceLocations")?.split(",");

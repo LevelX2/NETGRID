@@ -33,10 +33,11 @@ export function validateRunnerProgramSwapQuote(action: LegalAction) {
     !integer(q.stateVersion) ||
     q.stateVersion !== action.expiresAtStateVersion ||
     action.side !== "runner" ||
-    action.type !== "play_event" ||
-    !text(q.eventCardId) ||
-    q.eventCardId !== action.source ||
-    action.payload?.cardId !== q.eventCardId ||
+    (action.type !== "play_event" &&
+      action.type !== "activated_card_ability") ||
+    !text(q.sourceCardId) ||
+    q.sourceCardId !== action.source ||
+    action.payload?.cardId !== q.sourceCardId ||
     !text(q.returnedProgramId) ||
     q.returnedProgramId !== action.payload?.targetCardId ||
     !text(q.programCardId) ||
@@ -94,9 +95,11 @@ export function currentRunnerProgramSwapFacts(
     !actionMatchesCurrentDecision(input, action)
   )
     return undefined;
-  const event = input.playerView.own.gripOrHq.find(
-    (c) => c.instanceId === q.eventCardId,
-  );
+  const sourceCards =
+    action.type === "play_event"
+      ? input.playerView.own.gripOrHq
+      : input.playerView.own.rig;
+  const source = sourceCards?.find((c) => c.instanceId === q.sourceCardId);
   const returned = input.playerView.own.rig?.find(
     (c) => c.instanceId === q.returnedProgramId,
   );
@@ -104,15 +107,20 @@ export function currentRunnerProgramSwapFacts(
     (c) => c.instanceId === q.programCardId,
   );
   const card =
-    event?.definitionId === undefined
+    source?.definitionId === undefined
       ? undefined
-      : planningCardByDefinitionId(event.definitionId);
-  const rule = card?.engine.runnerEventTargetedEffect;
+      : planningCardByDefinitionId(source.definitionId);
+  const rule =
+    action.type === "play_event"
+      ? card?.engine.runnerEventTargetedEffect
+      : card?.engine.runnerProgramSwap;
   if (
-    !event?.known ||
-    event.owner !== "runner" ||
-    event.controller !== "runner" ||
-    event.type !== "event" ||
+    !source?.known ||
+    source.owner !== "runner" ||
+    source.controller !== "runner" ||
+    (action.type === "play_event"
+      ? source.type !== "event"
+      : source.maintenance === true) ||
     !returned?.known ||
     returned.owner !== "runner" ||
     returned.controller !== "runner" ||
@@ -124,7 +132,7 @@ export function currentRunnerProgramSwapFacts(
     target.definitionId === undefined ||
     !card ||
     rule?.kind !== "return_installed_program_then_install_grip_program" ||
-    action.abilityRef?.sourceCardInstanceId !== event.instanceId ||
+    action.abilityRef?.sourceCardInstanceId !== source.instanceId ||
     action.abilityRef.sourceAbilityId !==
       canonicalCapabilityId(card.cardDefinitionId, rule.capabilityKey) ||
     action.payload?.cardImplementationAbilityId !==
@@ -142,7 +150,7 @@ export function currentRunnerProgramSwapFacts(
     return undefined;
   return {
     quote: q,
-    event,
+    source,
     returned,
     target,
     targetCard: planningCardByDefinitionId(target.definitionId),
@@ -229,17 +237,20 @@ export function applyRunnerProgramSwapSemantics(
   const q = validateRunnerProgramSwapQuote(action);
   if (
     !q ||
-    candidate.sourceCardInstanceId !== q.eventCardId ||
+    candidate.sourceCardInstanceId !== q.sourceCardId ||
     candidate.stateVersion !== q.stateVersion ||
     candidate.sourceDefinitionId === undefined
   )
     return candidate;
   const card = planningCardByDefinitionId(candidate.sourceDefinitionId);
-  const rule = card?.engine.runnerEventTargetedEffect;
+  const rule =
+    action.type === "play_event"
+      ? card?.engine.runnerEventTargetedEffect
+      : card?.engine.runnerProgramSwap;
   if (
     !card ||
     rule?.kind !== "return_installed_program_then_install_grip_program" ||
-    action.abilityRef?.sourceCardInstanceId !== q.eventCardId ||
+    action.abilityRef?.sourceCardInstanceId !== q.sourceCardId ||
     action.abilityRef.sourceAbilityId !==
       canonicalCapabilityId(card.cardDefinitionId, rule.capabilityKey)
   )
@@ -254,7 +265,7 @@ export function applyRunnerProgramSwapSemantics(
     ),
     evidence: [
       ...candidate.evidence,
-      "Current Engine-bound event installs the exact other hand program after its paid return cost",
+      "Current Engine-bound exchange installs the exact other hand program after its paid return cost",
     ],
   };
 }

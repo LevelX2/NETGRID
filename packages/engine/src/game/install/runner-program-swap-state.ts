@@ -4,33 +4,69 @@ import {
 } from "@netgrid/cards/engine";
 import type { CardInstanceId, GameState, LegalAction } from "@netgrid/shared";
 import { isInstalledRunnerCard } from "../state/maintenance-state";
+import { fixedPlayCostCredits } from "../payment/play-cost";
+import { definitionFor } from "../state/card-server-lookup";
 
-/** Both instances belong to the current offer, before any additional cost. */
+/** One shared rule owner for an event and an installed exchange capability. */
+export function runnerProgramSwapRule(
+  state: GameState,
+  sourceId: CardInstanceId,
+) {
+  const source = state.cardInstances[sourceId];
+  const engine =
+    source && engineCardByDefinitionId(source.definitionId)?.engine;
+  if (!engine) return undefined;
+  if (engine.runnerProgramSwap) {
+    if (engine.runnerEventTargetedEffect)
+      throw new Error("runner_program_swap_source_ambiguous");
+    return {
+      rule: engine.runnerProgramSwap,
+      actionType: "activated_card_ability" as const,
+      credits: engine.runnerProgramSwap.cost.credits,
+    };
+  }
+  if (
+    engine.runnerEventTargetedEffect?.kind ===
+    "return_installed_program_then_install_grip_program"
+  )
+    return {
+      rule: engine.runnerEventTargetedEffect,
+      actionType: "play_event" as const,
+      credits: fixedPlayCostCredits(definitionFor(state, sourceId)),
+    };
+  return undefined;
+}
+
+/** Both instances belong to the current offer, before any cost is paid. */
 export function runnerProgramSwapBinding(
   state: GameState,
-  eventId: CardInstanceId,
+  sourceId: CardInstanceId,
 ) {
-  const source = state.cardInstances[eventId];
-  const rule =
-    source &&
-    engineCardByDefinitionId(source.definitionId)?.engine
-      .runnerEventTargetedEffect;
+  const source = state.cardInstances[sourceId];
+  const binding = runnerProgramSwapRule(state, sourceId);
   if (
     !source ||
+    !binding ||
     source.owner !== "runner" ||
     source.controller !== "runner" ||
-    source.zone.side !== "runner" ||
-    source.zone.zone !== "grip" ||
-    !state.runner.grip.includes(eventId) ||
-    rule?.kind !== "return_installed_program_then_install_grip_program"
+    source.zone.side !== "runner"
+  )
+    return undefined;
+  if (binding.actionType === "play_event") {
+    if (source.zone.zone !== "grip" || !state.runner.grip.includes(sourceId))
+      return undefined;
+  } else if (
+    !source.faceup ||
+    source.maintenance ||
+    !isInstalledRunnerCard(state, sourceId)
   )
     return undefined;
   return {
+    ...binding,
     source,
-    rule,
     capabilityId: canonicalCapabilityId(
       source.definitionId,
-      rule.capabilityKey,
+      binding.rule.capabilityKey,
     ),
   };
 }
@@ -52,7 +88,7 @@ export function canReturnProgramForSwap(
   );
 }
 
-/** The ordinary installer can waive its action only for this already-paid event. */
+/** Only the exact already-paid exchange waives the ordinary install action. */
 export function isPaidRunnerProgramSwapInstall(
   state: GameState,
   action: LegalAction,
@@ -60,15 +96,13 @@ export function isPaidRunnerProgramSwapInstall(
   const origin = action.payload?.runnerProgramSwapOriginActionId;
   if (origin === undefined) return false;
   const paid = state.pendingRunnerProgramSwap;
-  const source = paid && state.cardInstances[paid.eventCardId];
-  const rule =
-    source &&
-    engineCardByDefinitionId(source.definitionId)?.engine
-      .runnerEventTargetedEffect;
+  const source = paid && state.cardInstances[paid.sourceCardId];
+  const binding = paid && runnerProgramSwapRule(state, paid.sourceCardId);
   const target = paid && state.cardInstances[paid.programCardId];
   if (
     !paid ||
     !source ||
+    !binding ||
     !target ||
     action.side !== "runner" ||
     state.activeSide !== "runner" ||
@@ -76,12 +110,12 @@ export function isPaidRunnerProgramSwapInstall(
     state.timingPoint !== "runner_action.main" ||
     state.run ||
     origin !== paid.originActionId ||
-    source.definitionId !== paid.eventDefinitionId ||
+    source.definitionId !== paid.sourceDefinitionId ||
     source.owner !== "runner" ||
     source.controller !== "runner" ||
-    !state.runner.heap.includes(paid.eventCardId) ||
-    rule?.kind !== "return_installed_program_then_install_grip_program" ||
-    canonicalCapabilityId(source.definitionId, rule.capabilityKey) !==
+    (binding.actionType === "play_event" &&
+      !state.runner.heap.includes(paid.sourceCardId)) ||
+    canonicalCapabilityId(source.definitionId, binding.rule.capabilityKey) !==
       paid.capabilityId ||
     action.payload?.cardId !== paid.programCardId ||
     target.owner !== "runner" ||

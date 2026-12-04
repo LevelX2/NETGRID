@@ -2129,12 +2129,14 @@ Wertungsfrist, zu wenig Geld und fehlenden bekannten Verbraucher. Die
 Lebenszyklusprüfung umfasst Installation, Nutzung, Überlastung und deren
 normale Wartung. Der technische Engineaktionstyp bleibt `repair_card`.
 
-Modulwechsel behält die normale Zuständigkeit des installierten Programms:
-Eine aktuelle Breaker-Antwort wird als exakt gequotete Installation im
-Coverage-Plan geführt, während Eventquelle und Handprogramm verschieden
-bleiben. Development bewertet andere aktuelle Austauschzwecke ohne zweite
-Auswahl für einen bereits gebundenen Coverage-Auftrag. Der aktuelle Step
-bildet beide Handabgänge und die Rücknahme ab; Runpläne planen anschließend
+Programmaustausch durch Modulwechsel oder Kestrel M-2 behält die normale
+Zuständigkeit des installierten Programms: Eine aktuelle Breaker-Antwort wird
+als exakt gequotete Installation im Coverage-Plan geführt, während Quelle und
+Handprogramm verschieden bleiben. Die installierte Hardware bleibt im Rig;
+nur bei einem Event projiziert der Step zusätzlich dessen Handabgang.
+Development bewertet andere aktuelle Austauschzwecke ohne zweite Auswahl für
+einen bereits gebundenen Coverage-Auftrag. Der aktuelle Step bildet die
+jeweiligen Handabgänge und die Rücknahme ab; Runpläne planen anschließend
 vom realen Enginezustand. Grenzen und normale Fortsetzungen stehen bei
 [Modulwechsel](../card-rules/module-swap.md).
 

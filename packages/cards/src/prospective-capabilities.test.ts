@@ -52,6 +52,7 @@ const EXPECTED_FAMILIES = [
   "runnerCounterEffects",
   "runnerEventLongtail",
   "runnerEventTargetedEffect",
+  "runnerProgramSwap",
   "runnerRunStrengthBoost",
   "runnerUtilityLongtail",
   "scoredAgenda",
@@ -153,7 +154,7 @@ describe("compileProspectiveCapabilities", () => {
       Object.values(PROSPECTIVE_CLASS_BY_FAMILY).filter(
         (value) => value === "requires_engine_quote",
       ),
-    ).toHaveLength(36);
+    ).toHaveLength(37);
     expect(PROSPECTIVE_CLASS_BY_FAMILY.regionBaseline).toBe("unknown");
   });
 

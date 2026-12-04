@@ -2809,11 +2809,11 @@ export type GameState = {
   gameEndReason?: GameEndReason;
   agendaPointsToWin: number;
   setup?: SetupState;
-  /** A played event has already paid its return cost; resume only this normal install. */
+  /** An exchange has already paid its costs; resume only its bound normal install. */
   pendingRunnerProgramSwap?: {
     originActionId: string;
-    eventCardId: CardInstanceId;
-    eventDefinitionId: CardDefinitionId;
+    sourceCardId: CardInstanceId;
+    sourceDefinitionId: CardDefinitionId;
     capabilityId: CanonicalCapabilityId;
     returnedProgramId: CardInstanceId;
     programCardId: CardInstanceId;
@@ -3288,7 +3288,7 @@ export type RunnerProgramSwapQuote = {
   schemaVersion: "runner-program-swap-v1";
   actionId: string;
   stateVersion: number;
-  eventCardId: CardInstanceId;
+  sourceCardId: CardInstanceId;
   returnedProgramId: CardInstanceId;
   programCardId: CardInstanceId;
   normalInstallActionId: string;
