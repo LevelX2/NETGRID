@@ -396,7 +396,7 @@
   }
 
   function updateConnection() {
-    updateNavigationActivity();
+    updateNavigationCounts();
     const label = $("#connection-status");
     label.dataset.state =
       connected && snapshot?.controller.online ? "live" : "stale";
@@ -419,13 +419,30 @@
         `Stand ${date(snapshot.serverTime)} · Revision ${num(snapshot.revision)}${connected ? "" : " · Aktualität nicht bestätigt"}`;
   }
 
-  function updateNavigationActivity() {
+  function updateNavigationCounts() {
     const confirmed = connected && snapshot?.controller.online;
+    const cards = snapshot ? basicDesignUI.cardCounts() : null;
+    for (const node of document.querySelectorAll("[data-card-phase]")) {
+      const count = cards?.[node.dataset.cardPhase];
+      const label =
+        count === undefined
+          ? "– Karten"
+          : `${num(count)} ${count === 1 ? "Karte" : "Karten"}`;
+      const phase =
+        node.dataset.cardPhase === "drafts"
+          ? "im Grunddesign"
+          : "in der Umsetzung";
+      node.textContent = label;
+      node.dataset.state = !cards ? "unknown" : confirmed ? "current" : "stale";
+      const explanation = cards
+        ? `${label} ${phase}. Offener Kartenbestand einschließlich wartender, angehaltener und aktiver Karten.${confirmed ? "" : " Gespeicherter Stand; Aktualität derzeit nicht bestätigt."}`
+        : "Kartenbestand noch nicht geladen.";
+      node.title = explanation;
+      node.setAttribute("aria-label", explanation);
+    }
     const counts = {
       overview: 0,
       team: 0,
-      design: 0,
-      production: 0,
       setline: 0,
       quality: 0,
     };
@@ -434,24 +451,15 @@
       counts.overview = counts.team = tasks.length;
       for (const task of tasks) {
         if (isQualityRole(task.roleId)) counts.quality++;
-        else if (task.basicDesign) {
-          const owner = {
-            perspective: "design",
-            integration: "design",
-            elaboration: "production",
-            specialist: "production",
-            production: "production",
-          }[task.basicDesign.kind];
-          counts[owner]++;
-        } else if (task.workflow) counts.setline++;
+        else if (!task.basicDesign && task.workflow) counts.setline++;
       }
     }
     for (const node of document.querySelectorAll("[data-activity-view]")) {
       const count = counts[node.dataset.activityView];
-      node.textContent = confirmed ? num(count) : "–";
+      node.textContent = confirmed ? `${num(count)} aktiv` : "– aktiv";
       node.dataset.state = confirmed ? (count ? "active" : "idle") : "unknown";
       const explanation = confirmed
-        ? `${num(count)} laufende ${count === 1 ? "Aufgabe" : "Aufgaben"}${["overview", "team"].includes(node.dataset.activityView) ? " insgesamt" : " in diesem Bereich"}.`
+        ? `${num(count)} ${count === 1 ? "aktiver Worker" : "aktive Worker"}${["overview", "team"].includes(node.dataset.activityView) ? " insgesamt" : " in diesem Bereich"}.`
         : "Aktivität derzeit nicht bestätigt. Verbindung zum Controller prüfen.";
       node.title = explanation;
       node.setAttribute("aria-label", explanation);
