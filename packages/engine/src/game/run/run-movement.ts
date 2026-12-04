@@ -474,6 +474,9 @@ export function movePastCurrentIce(
   const passedIceFollowups = passedIceFollowupMarkersForCurrentIce(
     host.encounter.encounterResolutionHost(),
   );
+  // Only the just-completed rezzed encounter may supply a pass receipt.
+  delete run.fullyBrokenPassedIcePendingId;
+  delete run.fullyBrokenPassedIceTrashPendingId;
   if (
     passedIceId &&
     host.cards.cardInstanceFor(passedIceId).rezzed &&

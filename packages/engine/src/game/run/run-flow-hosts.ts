@@ -58,6 +58,7 @@ import {
   encounterPrintedEffectHost,
   type EncounterPrintedEffectHost,
 } from "./encounter-printed-effects";
+import { fullyBrokenPassedIceCounterActions } from "./fully-broken-pass-counters";
 import {
   encounterSpecialWindowHost,
   fullyBrokenPassedIcePostPassActions,
@@ -320,6 +321,9 @@ export function createRunFlowAdapters(host: RunFlowHost): RunFlowAdapters {
       },
       callbacks: {
         postPassSpecialWindowActions: () => [
+          ...fullyBrokenPassedIceCounterActions(
+            encounterSpecialWindowHostForState(state),
+          ),
           ...fullyBrokenPassedIcePostPassActions(
             encounterSpecialWindowHostForState(state),
           ),
@@ -762,6 +766,8 @@ export function createRunFlowAdapters(host: RunFlowHost): RunFlowAdapters {
     state: GameState,
   ): EncounterSpecialWindowHost {
     return encounterSpecialWindowHost(state, {
+      iceStrengthFor: (current, cardId) =>
+        host.ice.strengthForIce(current, cardId),
       derezCorpInstalledCard: (cardId) => {
         state.cardInstances[cardId] = {
           ...host.ice.withoutVariableIceState(

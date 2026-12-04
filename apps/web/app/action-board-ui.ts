@@ -1956,6 +1956,35 @@ function visibleRezCardTitle(
   );
 }
 
+function postPassCounterActionLabel(
+  view: PlayerView,
+  action: LegalAction,
+  presentations: PublicCardPresentationsById | undefined,
+  locale: AppLocale,
+): string | null {
+  if (
+    action.payload?.runnerUtilityAbility !==
+    "add_counters_to_fully_broken_passed_ice"
+  )
+    return null;
+  const amount = action.payload.addedCounterAmount;
+  const target = installedIceActionTargetDetail(
+    view,
+    action,
+    presentations,
+    locale,
+    "",
+  );
+  if (
+    !target ||
+    typeof amount !== "number" ||
+    !Number.isSafeInteger(amount) ||
+    amount <= 0
+  )
+    throw Error("card_action_post_pass_counter_binding_missing");
+  return `${actionPresentationText(locale, "actionAddIceStrain", { amount })} (${target})`;
+}
+
 function iceCounterRepairActionLabel(
   view: PlayerView,
   action: LegalAction,
@@ -2039,6 +2068,13 @@ export function boardCardActionLabel(
   cardPresentationsById?: PublicCardPresentationsById,
   locale: AppLocale = "de",
 ): string {
+  const postPassCounters = postPassCounterActionLabel(
+    view,
+    action,
+    cardPresentationsById,
+    locale,
+  );
+  if (postPassCounters) return postPassCounters;
   const breaker = installedIcebreakerActionLabel(
     view,
     action,
@@ -4139,6 +4175,13 @@ export function runAwareActionButtonLabel(
   cardPresentationsById?: PublicCardPresentationsById,
   locale: AppLocale = "de",
 ): string {
+  const postPassCounters = postPassCounterActionLabel(
+    view,
+    action,
+    cardPresentationsById,
+    locale,
+  );
+  if (postPassCounters) return postPassCounters;
   const breaker = installedIcebreakerActionLabel(
     view,
     action,

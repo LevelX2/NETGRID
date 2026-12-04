@@ -33,6 +33,7 @@ export type RunFortTriggerExecutionHost = {
     resolveFullyBrokenPassedIceDerezAndEndRun: (
       legalAction: LegalAction,
     ) => void;
+    resolveFullyBrokenPassedIceCounters?: (legalAction: LegalAction) => void;
     resolveFullyBrokenPassedIceDerez?: (legalAction: LegalAction) => void;
     resolveFullyBrokenPassedIceTrash: (legalAction: LegalAction) => void;
     resolveFortPassAdvancementWindow: (legalAction: LegalAction) => void;
@@ -54,6 +55,15 @@ export function handleRunFortTriggerExecution(
   legalAction: LegalAction,
 ): RunFortTriggerExecutionResult {
   if (legalAction.type !== "trigger_ability") return { handled: false };
+  if (
+    legalAction.payload?.runnerUtilityAbility ===
+    "add_counters_to_fully_broken_passed_ice"
+  ) {
+    if (!host.run.resolveFullyBrokenPassedIceCounters)
+      throw Error("POST_PASS_COUNTER_OWNER_MISSING");
+    host.run.resolveFullyBrokenPassedIceCounters(legalAction);
+    return handled(legalAction);
+  }
 
   if (
     legalAction.payload?.fortRunWindowAbility ===

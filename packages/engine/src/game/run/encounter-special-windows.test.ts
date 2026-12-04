@@ -505,7 +505,8 @@ describe("encounter special windows boundary", () => {
     });
     expect(derezzed).toEqual(["ice_current"]);
     expect(state.runner.rig.programs).not.toContain("superglue_1");
-    expect(state.run?.fullyBrokenPassedIcePendingId).toBeUndefined();
+    // The historical pass remains available to other eligible effects.
+    expect(state.run?.fullyBrokenPassedIcePendingId).toBe("ice_current");
     expect(actions[0]!.payload).toMatchObject({
       sourceDefinitionId: 37,
       derezzedCount: 1,

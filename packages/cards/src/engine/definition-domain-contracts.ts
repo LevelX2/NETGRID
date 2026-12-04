@@ -333,6 +333,21 @@ export type CardRunnerUtilityLongtailImplementation =
       target: "that_ice";
       visibility: Extract<EventVisibilityClass, "public">;
     }
+  | (AddressableCapabilityContract & {
+      kind: "add_counters_to_fully_broken_passed_ice";
+      cost: { kind: "credit"; amount: number };
+      timing: "after_passing_fully_broken_ice";
+      target: "that_ice";
+      limit: "once_per_run_per_source";
+      counterType: "strain";
+      amount: number;
+      counterEffect: {
+        kind: "ice_strength";
+        amountPerCounter: number;
+        minimumStrength: 0;
+      };
+      visibility: Extract<EventVisibilityClass, "public">;
+    })
   | {
       kind: "hq_access_expose_all_installed_corp_cards";
       visibility: Extract<EventVisibilityClass, "public">;

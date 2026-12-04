@@ -1,0 +1,11 @@
+{
+  "extends": "../../../tsconfig.base.json",
+  "compilerOptions": { "noEmit": true, "jsx": "react-jsx" },
+  "include": [
+    "./*.ts",
+    "../../../apps/web/app/action-board-ui.ts",
+    "../../../apps/web/app/chronicle-detail-presentation.ts",
+    "../../../apps/web/i18n/action-presentation.ts",
+    "../../../apps/web/i18n/use-intl.d.ts"
+  ]
+}

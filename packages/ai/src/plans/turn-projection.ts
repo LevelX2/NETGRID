@@ -10,6 +10,7 @@ import {
 import { currentIncomeRepairQuote } from "../actions/maintenance-income-repair-facts";
 import { validateIceMaintenanceRepairQuote } from "../actions/ice-maintenance-repair-facts";
 import { currentMaintenanceBreakFacts } from "../actions/maintenance-break-facts";
+import { currentPostPassCounterFacts } from "../actions/post-pass-counter-facts";
 import { currentContinuingPostPassDerezFacts } from "../actions/post-pass-derez-facts";
 import { currentRunnerBreakerRepairFacts } from "../actions/maintenance-breaker-repair-facts";
 import { currentMaintenanceRepairEffectFacts } from "../actions/maintenance-repair-effect-facts";
@@ -280,6 +281,12 @@ export function boundCurrentStepProjection(
     return undefined;
 
   const maintenanceRepair = currentMaintenanceRepairEffectFacts(input, action);
+  const postPassCounters = currentPostPassCounterFacts(input, action);
+  if (postPassCounters && extras.length === 0 && quoted.clickCost === 0)
+    return {
+      liquidCreditCost: postPassCounters.creditCost,
+      boundaryKind: "engine_continuation",
+    };
   const postPassDerez = currentContinuingPostPassDerezFacts(input, action);
   if (
     postPassDerez &&

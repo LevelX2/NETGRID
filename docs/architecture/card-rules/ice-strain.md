@@ -205,6 +205,37 @@ native KI-Auswahl mit erfolgreicher Engine-Ausführung und Replay.
 `apps/web/app/mara-voss-chronicle.test.tsx` rendert native und nummerierte Menüs
 sowie die Chronik in DE/EN/FR aus beiden Sichten.
 
+## Kavitation / Cavitation
+
+Kavitation 714 (MW-R44, Rare, Installation 3 / MU 1) verwendet
+`runnerUtilityLongtail.add_counters_to_fully_broken_passed_ice`. Unmittelbar
+nach dem Passieren eines gerezzten ICE mit mindestens einer Subroutine darf
+jedes aktive Exemplar einmal pro Run zwei Credits zahlen und zwei
+Belastungsmarker auf genau dieses ICE legen. Alle effektiven Subroutinen
+müssen in dieser Begegnung tatsächlich gebrochen worden sein, einschließlich
+hinzugefügter Subroutinen. Bypass, leere Subroutinenlisten und frühere
+Begegnungen begründen kein Angebot. Ablehnung verbraucht die Nutzung nicht.
+
+Der gemeinsame Post-Pass-Beleg hält das historische gerezzte, vollständig
+gebrochene ICE fest. Ein anschließendes Derez durch Polymorph schließt das
+Counterangebot nicht; beide Reihenfolgen sind zulässig. Die Quelle bleibt
+aktiv, der Run wird fortgesetzt. Weitergehen, Runende oder Zielverlust
+schließen das Fenster. Die normalen Belastungsregeln führen Lebensdauer,
+Stärkeuntergrenze und Reparatur, ohne zusätzliche Markerart.
+
+`game/run/fully-broken-pass-counters.ts` bindet Quelle, Capability, Ziel,
+Zustandsversion, Preis und öffentliche Stärkequote. Zahlung und Countereffekt
+werden bei Ausführung erneut geprüft. `runner.convert_run_window` bewertet
+die aktuelle Quote unter Erhalt der Run- und Zugriffsreserve; spätere
+Einsparungen werden nicht als garantiert angenommen.
+
+`tests/maintenance-window/cavitation/` prüft tatsächliches Brechen und Zahlung,
+Kopien und Rungrenze, Polymorph-Reihenfolge, zusätzliche Subroutinen,
+Ablehnung, ungültige Bindungen, native KI-Ausführung und Replay.
+`apps/web/app/cavitation-chronicle.test.tsx` rendert die gemeinsamen Zielmenüs
+und die bezahlte Counterfolge in DE/EN/FR aus beiden Sichten, einschließlich
+nummerierter Matchangebote.
+
 ## Dr. Keens Diagnose / Dr. Keen's Diagnosis
 
 Das Runnerprogramm 713 (MW-R43, Uncommon, Installation 2 / MU 1) besitzt

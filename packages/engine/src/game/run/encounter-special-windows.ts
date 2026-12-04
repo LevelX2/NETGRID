@@ -26,6 +26,7 @@ type ActiveRun = NonNullable<GameState["run"]>;
 export type EncounterSpecialWindowHost = {
   state: GameState;
   callbacks?: {
+    iceStrengthFor?: (state: GameState, cardId: CardInstanceId) => number;
     derezCorpInstalledCard?: (cardId: CardInstanceId) => void;
     finishRun?: (successful: boolean, legalAction?: LegalAction) => void;
     resetBreakerStrength?: () => void;
@@ -817,12 +818,8 @@ export function resolveFullyBrokenPassedIceDerez(
   host.callbacks.derezCorpInstalledCard(targetIceId);
   if (cost.kind === "trash_source")
     host.callbacks.trashRunnerInstalledCardToHeap!(sourceCardId, legalAction);
-  const {
-    fullyBrokenPassedIcePendingId: _fullyBrokenPassedIcePendingId,
-    ...runWithoutPending
-  } = run;
-  void _fullyBrokenPassedIcePendingId;
-  if (state.run) state.run = runWithoutPending;
+  // Keep the historical pass receipt for other eligible sources. Derez
+  // abilities independently require a still-rezzed target.
   legalAction.payload = {
     ...(legalAction.payload ?? {}),
     runnerUtilityAbility: "derez_fully_broken_passed_ice",

@@ -2955,10 +2955,18 @@ export function chronicleCounterMutationResult(
     set: "counterMutationSet",
     refresh: "counterMutationRefreshed",
   } as const;
-  return t(`details.${keys[mutation.operation]}`, {
+  const result = t(`details.${keys[mutation.operation]}`, {
     target,
     counter: counterTitle(mutation.counterType, t, mutation.amount),
     changed: mutation.amount,
     remaining: mutation.after,
   });
+  if (
+    effect.paidCredits !== undefined &&
+    (!Number.isSafeInteger(effect.paidCredits) || effect.paidCredits < 0)
+  )
+    throw Error("chronicle_counter_payment_invalid");
+  return effect.paidCredits !== undefined && effect.paidCredits > 0
+    ? `${t("effect.creditsPaidChip", { amount: effect.paidCredits })}; ${result}`
+    : result;
 }

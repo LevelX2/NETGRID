@@ -3,6 +3,8 @@ import {
   runnerPrivateLookReplacementAssessment,
 } from "./run-window-private-look";
 import { runnerPreEncounterInstallAssessment } from "./run-window-grip-install";
+import { currentPostPassCounterFacts } from "../../actions/post-pass-counter-facts";
+import { postPassCounterAssessment } from "./run-window-post-pass-counters";
 import { continuingPostPassDerezAssessment } from "./run-window-post-pass-derez";
 import { isRemoteServerId } from "@netgrid/shared";
 import { runnerGeneralCreditsAfterCompletedPath } from "../../run-analysis/visible-run-credit-budget";
@@ -906,6 +908,16 @@ function runnerRunWindowActionAssessment(
       successfulRunBeforeAccessEffect,
     );
   }
+  const counterAction = input.legalActions.find(
+    (action) => action.actionId === candidate.actionId,
+  );
+  if (counterAction && currentPostPassCounterFacts(input, counterAction))
+    return postPassCounterAssessment(
+      input,
+      counterAction,
+      runOrigin,
+      runRiskReassessment,
+    );
   const continuingDerez = runnerPostPassDerezContinuingAction(input, candidate);
   if (continuingDerez)
     return continuingPostPassDerezAssessment(
@@ -1686,6 +1698,13 @@ export function runnerExactRunWindowPhaseActionIds(
       .filter(
         (candidate) =>
           candidate.actionType === "continue_run" ||
+          (() => {
+            const action = actionsById.get(candidate.actionId);
+            return (
+              action &&
+              currentPostPassCounterFacts(input, action) !== undefined
+            );
+          })() ||
           runnerPostPassDerezContinuingAction(input, candidate, actionsById) !==
             undefined ||
           runnerPostPassDerezAndEndRunAction(input, candidate, actionsById) !==

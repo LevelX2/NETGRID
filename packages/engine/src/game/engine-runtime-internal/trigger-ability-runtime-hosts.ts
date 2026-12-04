@@ -39,6 +39,7 @@ import {
 import { openRunnerInstalledTrashPreventionWindow } from "../damage/damage-core";
 import { startHiddenStackProgramInstallActivation } from "../hidden-zone/search-choice-activations";
 import { resolveSuccessfulRunFollowupAbility } from "../run/successful-run-interventions";
+import { resolveFullyBrokenPassedIceCounters } from "../run/fully-broken-pass-counters";
 import { shouldLoadLegacyRecurringCredits } from "../run/run-duration-payment";
 import {
   resolveFullyBrokenPassedIceDerez as resolveFullyBrokenPassedIceDerezInRunModule,
@@ -166,6 +167,11 @@ export function createTriggerAbilityRuntimeHosts(
           ),
         resolveFullyBrokenPassedIceDerezAndEndRun: (legalAction) =>
           resolveFullyBrokenPassedIceDerezAndEndRunInRunModule(
+            deps.encounterSpecialWindowHostForState(state),
+            legalAction,
+          ),
+        resolveFullyBrokenPassedIceCounters: (legalAction) =>
+          resolveFullyBrokenPassedIceCounters(
             deps.encounterSpecialWindowHostForState(state),
             legalAction,
           ),
