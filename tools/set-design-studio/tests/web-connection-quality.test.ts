@@ -240,7 +240,13 @@ async function fixture(t: TestContext, basicDesign = false) {
     if (store && !store.closed) store.close();
   };
   let browser: Browser | null = null;
+  // The isolated fixture does not start SDK scheduling, but its real
+  // controller owner must keep its lease while Firefox is running.
+  const leaseHeartbeat = setInterval(() => {
+    if (store && !store.closed) store.heartbeat();
+  }, 1000);
   t.after(async () => {
+    clearInterval(leaseHeartbeat);
     await browser?.close();
     await stop();
     assert.equal(
@@ -446,40 +452,60 @@ test(
       "0 aktiv",
     ]);
     await expect(phases).toHaveText(["0 Karten", "10 Karten"]);
-    await f.page.setViewportSize({ width: 390, height: 844 });
-    for (const node of await f.page
-      .locator(".nav-activity, .nav-card-count")
-      .all()) {
-      const geometry = await node.evaluate((badge) => {
-        const bounds = badge.getBoundingClientRect();
-        const link = badge.closest("a")!.getBoundingClientRect();
-        return {
-          view:
-            badge.getAttribute("data-activity-view") ??
-            badge.getAttribute("data-card-phase"),
-          badge: {
-            left: bounds.left,
-            right: bounds.right,
-            height: bounds.height,
-          },
-          link: { left: link.left, right: link.right },
-          inside:
-            bounds.left >= link.left &&
-            bounds.right <= link.right &&
-            bounds.height < 30,
-        };
-      });
-      assert.equal(geometry.inside, true, JSON.stringify(geometry));
+    await f.page.locator("#navigation-details").evaluate((node) => {
+      (node as HTMLDetailsElement).open = true;
+    });
+    for (const width of [390, 320]) {
+      await f.page.setViewportSize({ width, height: 844 });
+      for (const node of await f.page
+        .locator(".nav-activity, .nav-card-count")
+        .all()) {
+        const geometry = await node.evaluate((badge) => {
+          const bounds = badge.getBoundingClientRect();
+          const anchor = badge.closest("a")!;
+          const link = anchor.getBoundingClientRect();
+          const label = [...anchor.childNodes].find(
+            (node) =>
+              node.nodeType === Node.TEXT_NODE && node.textContent!.trim(),
+          )!;
+          const range = document.createRange();
+          range.selectNodeContents(label);
+          const text = range.getBoundingClientRect();
+          return {
+            view:
+              badge.getAttribute("data-activity-view") ??
+              badge.getAttribute("data-card-phase"),
+            badge: {
+              left: bounds.left,
+              right: bounds.right,
+              height: bounds.height,
+            },
+            link: { left: link.left, right: link.right },
+            text: { left: text.left, right: text.right },
+            separate: text.right <= bounds.left,
+            inside:
+              bounds.left >= link.left &&
+              bounds.right <= link.right &&
+              bounds.height < 30,
+          };
+        });
+        assert.equal(geometry.inside, true, JSON.stringify(geometry));
+        assert.equal(
+          geometry.separate,
+          true,
+          JSON.stringify({ width, ...geometry }),
+        );
+      }
+      assert.equal(
+        await f.page
+          .locator("html")
+          .evaluate(
+            (root) =>
+              root.scrollWidth <= root.ownerDocument.defaultView!.innerWidth,
+          ),
+        true,
+      );
     }
-    assert.equal(
-      await f.page
-        .locator("html")
-        .evaluate(
-          (root) =>
-            root.scrollWidth <= root.ownerDocument.defaultView!.innerWidth,
-        ),
-      true,
-    );
     for (const item of state.tasks)
       if (item.status === "running") item.status = "submitted";
     state.basicDesignCards[2]!.status = "implemented";
