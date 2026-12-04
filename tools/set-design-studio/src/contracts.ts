@@ -6,6 +6,7 @@ import type {
 import type { SetProjectSnapshot, WorkflowTask } from "./workflow.ts";
 import type {
   BasicDesignSession,
+  BasicDesignSessionView,
   BasicTask,
   BasicDesignCard,
 } from "./basic-design.ts";
@@ -237,7 +238,7 @@ export type StudioEvent = {
 export type Snapshot = {
   basicDesign: BasicDesignSession | null;
   basicDesignCards: BasicDesignCard[];
-  basicDesignOrders: BasicDesignSession[];
+  basicDesignOrders: BasicDesignSessionView[];
   basicDesignNeedsReconciliation: boolean;
   basicDesignHistory: BasicDesignSession[];
   setProject: SetProjectSnapshot | null;
