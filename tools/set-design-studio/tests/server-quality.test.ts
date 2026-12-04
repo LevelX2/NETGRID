@@ -301,12 +301,52 @@ async function fixture(
   }
   return {
     store,
+    controller,
     request,
     session,
     revisionLookup,
     sourceRepository: temporary,
   };
 }
+
+test("Steuerungsbefehle und Änderungssignale laden keine vollständige Studioansicht", async (t) => {
+  const f = await fixture(t);
+  const session = await f.session();
+  t.mock.method(f.store, "snapshot", () => {
+    throw new Error("Unneeded full studio projection");
+  });
+  assert.doesNotThrow(() => f.controller.onChange());
+  const response = await f.request(
+    "/api/commands",
+    {
+      cookie: session.cookie,
+      origin,
+      "content-type": "application/json",
+      "x-csrf-token": session.token,
+    },
+    [
+      Buffer.from(
+        JSON.stringify({
+          command: "create_run",
+          idempotencyKey: randomUUID(),
+          expectedRevision: f.store.executionState().revision,
+          payload: {
+            name: "Responsive control",
+            limits: {
+              concurrency: 1,
+              maxTasks: 8,
+              maxMinutes: 10,
+              tokenBudget: null,
+            },
+          },
+        }),
+      ),
+    ],
+    "POST",
+  );
+  assert.equal(response.status, 200);
+  assert.equal(f.store.executionState().run?.name, "Responsive control");
+});
 
 async function artFixture(t: TestContext) {
   const directory = mkdtempSync(path.join(os.tmpdir(), "netgrid-studio-art-"));

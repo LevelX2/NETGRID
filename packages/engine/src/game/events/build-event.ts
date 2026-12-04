@@ -17,6 +17,7 @@ import {
 } from "@netgrid/shared";
 import type { PublicContextForActionDependencies } from "../../public-context";
 import { publicInstalledPositionContext } from "./public-installed-position-context";
+import { publicCreditGainContext } from "./public-credit-gain-context";
 import {
   buildPublicAbilitySchemaContext,
   abilityPayloadDiscriminatorEntries,
@@ -93,6 +94,14 @@ export function buildEventWithHost(
     legalAction,
     host.publicContext.deps,
   );
+  if (legalAction.type === "set_hosted_credit_reservation") {
+    const source = state.cardInstances[legalAction.source];
+    if (!source) throw new Error("public_hosted_credit_reservation_source_missing");
+    actionContext.sourceCardInstanceId = source.instanceId;
+    actionContext.sourceDefinitionId = source.definitionId;
+    actionContext.hostedCreditsReserved = source.hostedCreditsReserved === true;
+    actionContext.hostedCreditsAfter = source.counters?.bit ?? 0;
+  }
   let resolvedEffects: PublicResolvedGameEffect[] | undefined =
     legalAction.resolvedEffects?.map((effect, effectId) => ({
       ...effect,
@@ -153,6 +162,7 @@ export function buildEventWithHost(
     ...actionUseContext,
     ...runnerCostPenaltySupportEventContext(state, legalAction),
     ...actionContext,
+    ...publicCreditGainContext(previousState, state, legalAction),
     ...installedPositionContext,
     ...publicCorpZoneObservations(
       previousState,
@@ -548,6 +558,7 @@ function revealForPublicEvent(
       "play_operation",
       "pump_breaker",
       "break_subroutine",
+      "set_hosted_credit_reservation",
     ].includes(legalAction.type) ||
     (legalAction.type === "gain_credit" &&
       hasAbilityPayloadDiscriminator(legalAction.payload, "v1917AssetAbility", [

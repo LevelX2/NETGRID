@@ -2607,6 +2607,7 @@ function sanitizeCounterCreditPool(
 ): NonNullable<CounterDisplay["creditPool"]> {
   return {
     kind: creditPool.kind,
+    ...(creditPool.reserved ? { reserved: true as const } : {}),
     ...(creditPool.capacity !== undefined
       ? { capacity: creditPool.capacity }
       : {}),
@@ -2964,6 +2965,22 @@ function sanitizeVisibleChoiceRequest(
         ownRig,
         servers,
       );
+      if (
+        playerViewSide === "corp" &&
+        choice.side === "corp" &&
+        choice.source === "ice_encounter.optional_counter_subroutine" &&
+        option.id === "use"
+      ) {
+        const amount = option.metadata?.amount;
+        if (
+          choice.stateVersion !== playerViewStateVersion ||
+          typeof amount !== "number" ||
+          !Number.isSafeInteger(amount) ||
+          amount <= 0
+        )
+          throw Error("invalid_encounter_augmentation_counter_metadata");
+        metadata = { ...metadata, amount };
+      }
       if (
         playerViewSide === "corp" &&
         choice.side === "corp" &&
@@ -4002,6 +4019,37 @@ function sanitizePublicPayload(
     const value = sanitizeStringArray(payload[key]);
     if (value) result[key] = value;
   }
+  const replacement = payload.creditGainReplacement;
+  if (
+    replacement &&
+    typeof replacement === "object" &&
+    !Array.isArray(replacement)
+  ) {
+    const windows: Record<string, unknown> = {};
+    for (const phase of ["opened", "resolved"] as const) {
+      const fields = sanitizeAllowedPrimitiveRecord(
+        (replacement as Record<string, unknown>)[phase],
+        new Set([
+          "choiceId",
+          "requestedCredits",
+          "sourceCardInstanceId",
+          "sourceDefinitionId",
+          ...(phase === "resolved"
+            ? [
+                "poolCredits",
+                "redirectedCredits",
+                "hostedCredits",
+                "interceptedCredits",
+                "targetCardInstanceId",
+                "targetDefinitionId",
+              ]
+            : []),
+        ]),
+      );
+      if (Object.keys(fields).length) windows[phase] = fields;
+    }
+    if (Object.keys(windows).length) result.creditGainReplacement = windows;
+  }
   const amounts = sanitizeNumberRecord(payload.amounts, PUBLIC_AMOUNT_KEYS);
   if (amounts) result.amounts = amounts;
   const targets = sanitizeAllowedPrimitiveRecord(
@@ -4184,6 +4232,9 @@ function sanitizeChoiceOptionMetadata(
   const result: NonNullable<
     VisibleChoiceRequest["options"][number]["metadata"]
   > = {};
+  const amount = metadata.amount;
+  if (typeof amount === "number" && Number.isSafeInteger(amount) && amount >= 0)
+    result.amount = amount;
   const creditCost = metadata.creditCost;
   if (
     typeof creditCost === "number" &&

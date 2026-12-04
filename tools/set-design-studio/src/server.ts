@@ -55,7 +55,7 @@ export function createStudioServer(
   let lastRevision = -1;
   const changed = () => {
     if (controller.store.closed) return;
-    const revision = controller.store.snapshot().revision;
+    const revision = controller.store.executionState().revision;
     if (revision === lastRevision) return;
     lastRevision = revision;
     for (const client of clients)
@@ -371,7 +371,7 @@ export function createStudioServer(
             Connection: "keep-alive",
           });
           response.write(
-            `event: change\ndata: ${JSON.stringify({ revision: controller.store.snapshot().revision })}\n\n`,
+            `event: change\ndata: ${JSON.stringify({ revision: controller.store.executionState().revision })}\n\n`,
           );
           clients.add(response);
           const heartbeat = setInterval(

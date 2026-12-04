@@ -138,6 +138,23 @@ Regeln, LegalActions, Sichtbarkeit, RNG, Match-StateHash und Replay bleiben
 unberührt. Snapshot-Validierungsmetadaten sind keine zweite Regelautorität;
 aktuelle V0-Fixtures dürfen bei einer Vertragsumstellung neu erzeugt werden.
 
+## Unterbrochene Creditgewinne
+
+`PublicEventPayload.creditGainReplacement` führt eine neu geöffnete
+Investment-Firm-Auswahl getrennt vom tatsächlich abgeschlossenen Gewinn.
+Eine Auflösung kann gleichzeitig den nächsten Gewinn öffnen. Die Engine
+bindet jeweils Choice, angeforderten Betrag und öffentlich bekannte Quelle;
+das Ergebnis nennt liquide, umgeleitete, gehostete und zur Schuldentilgung
+einbehaltene Credits sowie das bekannte Anlageziel. Verdeckte Quellidentitäten
+und die ICE-Bedingung von Sicherheit zahlt sich aus werden nicht veröffentlicht.
+
+Der semantische Chronikformatter und das gerenderte ChroniclePanel zeigen
+Beginn, Verzicht, Teil- und Vollumleitung in DE/EN/FR aus beiden Sichten.
+Noch offene Gewinne erscheinen nicht als ausgezahlte Credits, und
+bestätigte Auswahlereignisse werden nicht als allgemeine Choices unterdrückt.
+Die native Regression liegt in
+`apps/web/app/maintenance-window-security-pays-chronicle.test.ts`.
+
 ## Bestätigung aufgedeckter ICE
 
 Die Bestätigungsansicht für Ice and Data’s Guide to the Net zeigt die
@@ -148,6 +165,14 @@ und in der zum Ereignis gehörenden Zustandsversion aufgedeckt. „Gesehen“
 bestätigt die Ansicht lokal.
 
 ## Semantische Chronikdetails und Regressionen
+
+`set_hosted_credit_reservation` veröffentlicht die bekannte Quellenkarte,
+`hostedCreditsReserved` und `hostedCreditsAfter` aus dem ausgeführten Zustand.
+Die Chronik nennt in DE/EN/FR aus beiden Sichten Quelle, Betrag und die
+tatsächliche Sperre beziehungsweise Freigabe der automatischen Zahlung.
+Die Kartenmenüzeile ist eine lokalisierte Checkbox mit konstantem Text;
+Aktionslisten unterscheiden Aufbewahren und Freigeben. Der Status liegt im
+Spielzustand und ist auch nach Reconnect oder im Replay verfügbar.
 
 `formatChronicleEvent` verwendet bei gesetztem `context.translate` direkt
 `formatSemanticChronicleEvent`. Die Spezialfälle des älteren deutschen
@@ -258,6 +283,16 @@ der Kreditverlust der normalen Variante stammt aus dem ausgeführten Effekt,
 auch bei null verbliebenen Credits. Bestätigte Modus- und Zahlungsereignisse
 bleiben in der Chronik sichtbar. Bereits im Haupttext erklärte Subroutinen
 erzeugen keinen zusätzlichen allgemeinen Auflösungseintrag.
+
+Bedingte Mehrzugriffe veröffentlichen den tatsächlich gewährten Bonus aus
+dem Runowner. Die Chronik nennt Quelle, Fort und die Erhöhung des
+Zugriffslimits beziehungsweise die nicht erfüllte Bedingung; sie behauptet
+keine bereits gelesenen Karten. Der Runowner bindet den Fort im Ergebnis,
+bevor eine leere Breach-Queue den Run abschließt; die Ereignisprojektion
+benötigt deshalb keinen weiterhin aktiven Run. Optionale ICE-Aufklärung bei Runbeginn meldet
+Auswahlbeginn, bezahlte Überlastung oder Verzicht mit eigener Quellenbindung.
+`until-it-smokes-chronicle.test.ts` prüft native Ereignisse nach der
+Chronikfilterung in DE/EN/FR und aus beiden Sichten.
 
 Neue und geänderte Karten erhalten diese Nachrichtenprüfung während ihrer
 Umsetzung. Die kleinste native Szenariomenge muss Auswahlbeginn, alle Varianten,

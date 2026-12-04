@@ -707,7 +707,7 @@ test("Redaktionelle Quellenkorrektur ersetzt nur beide Textliterale und ihre Her
 });
 
 for (const conflict of [false, true])
-  test(`Layoutänderungen bleiben erhalten und respektieren fremde Vorlagenarbeit; Konflikt=${conflict}`, (t) => {
+  test(`Layoutänderungen bleiben erhalten und respektieren fremde Vorlagenarbeit; Konflikt=${conflict}`, async (t) => {
     const root = mkdtempSync(path.join(tmpdir(), "netgrid-production-layout-"));
     t.after(() => rmSync(root, { recursive: true }));
     const source = path.join(root, "source"),
@@ -746,7 +746,14 @@ for (const conflict of [false, true])
       workspace,
       sourceRepository: source,
     } as CardProduction;
-    const layoutBaseTree = captureProductionLayout(production);
+    let heartbeats = 0;
+    const heartbeat = setInterval(() => heartbeats++, 1);
+    t.after(() => clearInterval(heartbeat));
+    const layoutBaseTree = await captureProductionLayout(production);
+    assert.ok(
+      heartbeats > 0,
+      "Layout snapshots must keep heartbeat timers running",
+    );
     writeFileSync(
       path.join(root, "job.json"),
       JSON.stringify({ layoutBaseTree }),
@@ -761,15 +768,32 @@ for (const conflict of [false, true])
     );
     writeFileSync(path.join(source, relative), current);
     if (conflict) {
-      assert.throws(() => publishProductionLayout(production));
+      await assert.rejects(() => publishProductionLayout(production, () => {}));
       assert.equal(readFileSync(path.join(source, relative), "utf8"), current);
     } else {
-      assert.deepEqual(publishProductionLayout(production), [relative]);
+      await assert.rejects(
+        () =>
+          publishProductionLayout(production, () => {
+            throw new Error("Approval revoked");
+          }),
+        /Approval revoked/,
+      );
+      assert.equal(readFileSync(path.join(source, relative), "utf8"), current);
+      heartbeats = 0;
+      assert.deepEqual(await publishProductionLayout(production, () => {}), [
+        relative,
+      ]);
+      assert.ok(
+        heartbeats > 0,
+        "Layout publication must keep heartbeat timers running",
+      );
       assert.equal(
         readFileSync(path.join(source, relative), "utf8"),
         current.replace("Programm: alt", "Programm: lesbar"),
       );
-      assert.deepEqual(publishProductionLayout(production), [relative]);
+      assert.deepEqual(await publishProductionLayout(production, () => {}), [
+        relative,
+      ]);
       assert.equal(git(source, "diff", "--cached", "--name-only"), "");
       assert.equal(git(source, "show", "HEAD:" + relative), base.trim());
     }
@@ -777,12 +801,12 @@ for (const conflict of [false, true])
       path.join(workspace, "unrelated.ts"),
       "Nicht zum Layoutauftrag gehörend",
     );
-    assert.throws(() => publishProductionLayout(production), {
+    await assert.rejects(() => publishProductionLayout(production, () => {}), {
       code: "PRODUCTION_LAYOUT_SCOPE",
     });
   });
 
-test("Layout übernimmt den gebundenen Renderer und seine gemeinsamen Satzquellen aus dem Quellenkatalog", (t) => {
+test("Layout übernimmt den gebundenen Renderer und seine gemeinsamen Satzquellen aus dem Quellenkatalog", async (t) => {
   const root = mkdtempSync(path.join(tmpdir(), "netgrid-production-renderer-"));
   t.after(() => rmSync(root, { recursive: true }));
   const source = path.join(root, "source"),
@@ -803,6 +827,7 @@ test("Layout übernimmt den gebundenen Renderer und seine gemeinsamen Satzquelle
   const paths = [
     catalog.rendering.renderer,
     "scripts/lib/card-face-layout.mjs",
+    "scripts/lib/card-face-layout.test.mjs",
     ...catalog.documents
       .filter((entry) => entry.group === "layout")
       .map((entry) => entry.path),
@@ -826,21 +851,27 @@ test("Layout übernimmt den gebundenen Renderer und seine gemeinsamen Satzquelle
   const production = { workspace, sourceRepository: source } as CardProduction;
   writeFileSync(
     path.join(root, "job.json"),
-    JSON.stringify({ layoutBaseTree: captureProductionLayout(production) }),
+    JSON.stringify({
+      layoutBaseTree: await captureProductionLayout(production),
+    }),
   );
   for (const relative of paths)
     writeFileSync(path.join(workspace, relative), "Geprüfte Satzkorrektur\n");
-  assert.deepEqual(publishProductionLayout(production).sort(), paths.sort());
+  assert.deepEqual(
+    (await publishProductionLayout(production, () => {})).sort(),
+    paths.sort(),
+  );
   for (const relative of paths)
     assert.equal(
       readFileSync(path.join(source, relative), "utf8"),
       "Geprüfte Satzkorrektur\n",
     );
-  writeFileSync(path.join(workspace, "foreign-rule.ts"), "Keine Layoutquelle");
-  assert.throws(() => publishProductionLayout(production), {
+  const foreignTest = "scripts/lib/foreign-rule.test.mjs";
+  writeFileSync(path.join(workspace, foreignTest), "Keine Layoutquelle");
+  await assert.rejects(() => publishProductionLayout(production, () => {}), {
     code: "PRODUCTION_LAYOUT_SCOPE",
   });
-  assert.equal(existsSync(path.join(source, "foreign-rule.ts")), false);
+  assert.equal(existsSync(path.join(source, foreignTest)), false);
 });
 
 for (const conflict of [false, true])

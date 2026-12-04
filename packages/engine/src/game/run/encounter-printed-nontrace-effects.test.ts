@@ -9,6 +9,7 @@ import {
 } from "@netgrid/shared";
 import { describe, expect, it } from "vitest";
 import { encounterResolutionHost } from "./encounter-resolution";
+import { effectiveIceRunSubroutines } from "./effective-ice-run-subroutines";
 import {
   encounterPrintedNonTraceHost,
   resolveClassicDeflectorChoice,
@@ -430,6 +431,46 @@ describe("encounter printed non-trace effects boundary", () => {
     });
     expect(state.pendingChoice).toBeUndefined();
     expect(state.activeSide).toBe("runner");
+  });
+
+  it("restricts a temporary program-trash subroutine to face-up programs", () => {
+    const state = makeState();
+    state.cardInstances.expensive_program!.faceup = false;
+    state.run!.encounterAdditionalSubroutines = [
+      {
+        sourceCardInstanceId: "ice_1" as CardInstanceId,
+        sourceDefinitionId: 435,
+        sourceTitle: "Test ICE",
+        subroutineKind: "trash_installed_program",
+        position: "before_existing",
+        programTarget: "faceup_runner_controlled_programs",
+      },
+    ];
+    const ice = definition(435, "Test ICE", "ice", { subroutines: [] });
+    const subroutine = effectiveIceRunSubroutines(
+      state,
+      "ice_1" as CardInstanceId,
+      ice,
+    )[0]!;
+    const host = makeHost(state, { definitions: { [ice.id]: ice } });
+    resolveDirectTrashProgramSubroutine(host, {
+      definition: ice,
+      subroutine,
+      subroutineIndex: 0,
+      legalAction: { payload: {} } as LegalAction,
+    });
+    expect(state.pendingChoice?.options.map((option) => option.id)).toEqual([
+      "card_cheap_program",
+    ]);
+    resolveTrashProgramChoice(
+      host,
+      { payload: {} } as LegalAction,
+      {
+        selectedChoices: { optionIds: ["card_cheap_program"] },
+      } as unknown as PlayerAction,
+    );
+    expect(state.runner.heap).toEqual(["cheap_program"]);
+    expect(state.runner.rig.programs).toEqual(["expensive_program"]);
   });
 
   it("resolves program trash from the exact current set-aside encounter ICE", () => {

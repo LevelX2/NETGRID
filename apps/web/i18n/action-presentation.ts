@@ -99,6 +99,13 @@ const EN_ACTION_PRESENTATION_MESSAGES = {
   actionMaintainCard: "Maintenance: {card}",
   actionDeclineMaintenance: "Continue without overload",
   actionRepairCard: "Perform maintenance",
+  actionReserveHostedCredits: "Keep credits in reserve",
+  actionReleaseHostedCredits: "Release credits",
+  actionReserveNamedHostedCredits: "{card}: keep credits in reserve",
+  actionReleaseNamedHostedCredits: "{card}: release credits",
+  tooltipHostedCreditsReserved: "{amount} {credits} kept in reserve. Release them in the card menu before paying with them.",
+  actionHostedCreditsReservationHelp:
+    "Keep this card's credits out of automatic payments until you release them. Changing this setting costs no action or credits.",
   costSourceMaintenance: "Overload source",
   costSourcesMaintenance: "Overload {count} sources",
   serverArchives: "Archives",
@@ -305,6 +312,12 @@ const EN_ACTION_PRESENTATION_MESSAGES = {
   choicePromptStartRunRedirect: "Redirect the run?",
   choicePromptTraceBaseLink: "Use a base-link card for the trace?",
   choicePromptTraceStartReaction: "React before either trace bid?",
+  choiceEncounterAugmentationAdd:
+    "Add {amount} strain counter and a first program-trash subroutine for this encounter",
+  choiceEncounterAugmentationDecline:
+    "Decline the additional strain and subroutine",
+  choicePromptEncounterAugmentation:
+    "Add {amount} strain counter to this ice to gain a first program-trash subroutine for this encounter?",
   choicePrintedNormalMode: "Normal mode",
   choicePrintedMaintenanceMode: "Overload mode",
   choicePrintedRunnerLosesCredits: "The Runner loses {amount} {credits}.",
@@ -532,6 +545,13 @@ const DE_ACTION_PRESENTATION_MESSAGES: Record<
   actionMaintainCard: "Wartung: {card}",
   actionDeclineMaintenance: "Ohne Überlastung fortsetzen",
   actionRepairCard: "Wartung durchführen",
+  actionReserveHostedCredits: "Vorrat aufbewahren",
+  actionReleaseHostedCredits: "Vorrat freigeben",
+  actionReserveNamedHostedCredits: "{card}: Vorrat aufbewahren",
+  actionReleaseNamedHostedCredits: "{card}: Vorrat freigeben",
+  tooltipHostedCreditsReserved: "{amount} {credits} aufbewahrt. Zum Bezahlen den Vorrat im Kartenmenü freigeben.",
+  actionHostedCreditsReservationHelp:
+    "Diese Credits bleiben bis zur Freigabe auf der Karte und werden nicht automatisch ausgegeben. Das Umschalten kostet keine Aktion und keine Credits.",
   costSourceMaintenance: "Quelle überlasten",
   costSourcesMaintenance: "{count} Quellen überlasten",
   serverArchives: "Archive",
@@ -741,6 +761,12 @@ const DE_ACTION_PRESENTATION_MESSAGES: Record<
   choicePromptStartRunRedirect: "Run umlenken?",
   choicePromptTraceBaseLink: "Base-Link-Karte für den Trace nutzen?",
   choicePromptTraceStartReaction: "Vor den beiden Trace-Geboten reagieren?",
+  choiceEncounterAugmentationAdd:
+    "{amount} Belastungsmarker und eine erste Programmtrash-Subroutine für diese Begegnung hinzufügen",
+  choiceEncounterAugmentationDecline:
+    "Auf zusätzliche Belastung und Subroutine verzichten",
+  choicePromptEncounterAugmentation:
+    "{amount} Belastungsmarker auf dieses ICE legen, um für diese Begegnung eine erste Programmtrash-Subroutine zu erhalten?",
   choicePrintedNormalMode: "Grundmodus",
   choicePrintedMaintenanceMode: "Überlastungsmodus",
   choicePrintedRunnerLosesCredits: "Der Runner verliert {amount} {credits}.",
@@ -966,6 +992,13 @@ const FR_ACTION_PRESENTATION_MESSAGES: Record<
   actionMaintainCard: "Maintenance : {card}",
   actionDeclineMaintenance: "Continuer sans surcharge",
   actionRepairCard: "Effectuer la maintenance",
+  actionReserveHostedCredits: "Conserver les crédits",
+  actionReleaseHostedCredits: "Libérer les crédits",
+  actionReserveNamedHostedCredits: "{card} : conserver les crédits",
+  actionReleaseNamedHostedCredits: "{card} : libérer les crédits",
+  tooltipHostedCreditsReserved: "{amount} {credits} en réserve. Libérez-les dans le menu de la carte pour les dépenser.",
+  actionHostedCreditsReservationHelp:
+    "Les crédits de cette carte sont exclus des paiements automatiques jusqu'à leur libération. Changer ce réglage ne coûte ni action ni crédit.",
   costSourceMaintenance: "Surcharger la source",
   costSourcesMaintenance: "Surcharger {count} sources",
   serverArchives: "Archives",
@@ -1180,6 +1213,12 @@ const FR_ACTION_PRESENTATION_MESSAGES: Record<
   choicePromptTraceBaseLink:
     "Utiliser une carte de lien de base pour la traque ?",
   choicePromptTraceStartReaction: "Réagir avant les deux mises de traque ?",
+  choiceEncounterAugmentationAdd:
+    "Ajouter {amount} marqueur de tension et une première routine de destruction de programme pour cette rencontre",
+  choiceEncounterAugmentationDecline:
+    "Renoncer à la tension et à la routine supplémentaires",
+  choicePromptEncounterAugmentation:
+    "Ajouter {amount} marqueur de tension à cette glace pour obtenir une première routine de destruction de programme pour cette rencontre ?",
   choicePrintedNormalMode: "Mode normal",
   choicePrintedMaintenanceMode: "Mode Surcharge",
   choicePrintedRunnerLosesCredits: "Le Runner perd {amount} {credits}.",

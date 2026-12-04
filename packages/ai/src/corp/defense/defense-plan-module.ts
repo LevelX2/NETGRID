@@ -1,3 +1,4 @@
+import { corpEncounterAugmentationSignal } from "./encounter-augmentation";
 import { corpRezSubtypeChoiceSignal } from "./rez-subtype";
 import { candidateTargetIds } from "../../actions/action-candidate-facts";
 import { corpIceRezPaymentChoiceSignal } from "./ice-rez-payment";
@@ -526,11 +527,15 @@ function defenseCandidates(
       .filter((c) => current.actionIds?.includes(c.actionId))
       .map((candidate) => ({ candidate, stepValue: 1 }));
   }
-  if (signal.phase === "resolve_rez_subtype") {
-    const current = corpRezSubtypeChoiceSignal(
-      context.input,
-      context.actionCandidates,
-    );
+  if (
+    signal.phase === "resolve_rez_subtype" ||
+    signal.phase === "resolve_encounter_augmentation"
+  ) {
+    const current = (
+      signal.phase === "resolve_rez_subtype"
+        ? corpRezSubtypeChoiceSignal
+        : corpEncounterAugmentationSignal
+    )(context.input, context.actionCandidates);
     if (
       !current ||
       JSON.stringify(current.choiceResolution) !==

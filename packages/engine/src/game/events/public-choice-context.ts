@@ -133,6 +133,8 @@ export function applyPublicChoiceContext(
       "originalAmount",
       "preventedAmount",
       "preventedTags",
+      "preventedTrashCount",
+      "preventedPublicCardDefinitionIds",
       "finalAmount",
       "damagePreventionBypassPaid",
       "damagePreventionBypassCostPerDamage",

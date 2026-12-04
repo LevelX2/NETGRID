@@ -303,6 +303,9 @@ export function performAction(
   if (host.turn.handleTurnBasicExecution(legalAction).handled) return;
 
   switch (legalAction.type) {
+    case "set_hosted_credit_reservation":
+      host.board.handleBoardStateActionExecution(legalAction);
+      return;
     case "activated_card_ability":
       host.cardImplementation.handleActivatedCardImplementationAction(
         legalAction,

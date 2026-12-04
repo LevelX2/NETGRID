@@ -731,6 +731,23 @@ export type CardPrintedSubroutineImplementation =
 
 export type CardIceEncounterImplementation =
   | {
+      kind: "optional_counter_for_subroutine";
+      counterType: "strain";
+      amount: number;
+      counterEffect: {
+        kind: "ice_strength";
+        amountPerCounter: -1;
+        minimumStrength: 0;
+      };
+      position: "before_existing";
+      subroutine: {
+        kind: "trash_installed_program";
+        programTarget: "faceup_runner_controlled_programs";
+        visibility: "public";
+      };
+      visibility: "public";
+    }
+  | {
       kind: "add_encounter_temporary_credits";
       side: "corp";
       amount: number;

@@ -184,6 +184,14 @@ export function enterAccessFromSuccessfulRun(
       stateChanged: true,
       ...resolvedPayloadFor(legalAction),
     };
+  // Delayed-success ICE interventions above still belong to the run before
+  // success. Reactions below must not retroactively satisfy this condition.
+  if (
+    run.conditionalAccessBonus?.kind === "runner_overloaded_before_success" &&
+    run.runnerMaintenanceEntryAtSuccess === undefined
+  )
+    run.runnerMaintenanceEntryAtSuccess =
+      run.runnerMaintenanceEntryThisRun === true;
   if (
     startCorpShuffleRunnerGripAfterSuccessfulRunChoice(host, run, legalAction)
   )
@@ -1224,10 +1232,17 @@ function applyConditionalAccessBonus(
 ): ActiveRun {
   const bonus = run.conditionalAccessBonus;
   if (!bonus || run.conditionalAccessBonusApplied) return run;
+  if (
+    bonus.kind === "runner_overloaded_before_success" &&
+    typeof run.runnerMaintenanceEntryAtSuccess !== "boolean"
+  )
+    throw new Error("RUN_OVERLOAD_SUCCESS_SNAPSHOT_MISSING");
   const qualifies =
-    bonus.kind === "no_noisy_icebreaker_or_trace" &&
-    run.usedNoisyIcebreakerThisRun !== true &&
-    run.traceAttemptedThisRun !== true;
+    bonus.kind === "runner_overloaded_before_success"
+      ? run.runnerMaintenanceEntryAtSuccess === true
+      : bonus.kind === "no_noisy_icebreaker_or_trace" &&
+        run.usedNoisyIcebreakerThisRun !== true &&
+        run.traceAttemptedThisRun !== true;
   const amount = qualifies ? Math.max(0, Math.floor(bonus.amount)) : 0;
   const updated: ActiveRun = {
     ...run,
@@ -1238,6 +1253,7 @@ function applyConditionalAccessBonus(
   if (legalAction) {
     legalAction.payload = {
       ...(legalAction.payload ?? {}),
+      serverId: run.attackedServerId,
       conditionalAccessBonusKind: bonus.kind,
       conditionalAccessBonusApplied: qualifies,
       additionalAccessCount: amount,

@@ -32,6 +32,7 @@ export type CorpGenericDefenseSignal = CorpDefenseSignalBase & {
     | "install_defense_support"
     | "prepare_access_protection"
     | "resolve_install_targets"
+    | "resolve_encounter_augmentation"
     | "resolve_rez_subtype"
     | "resolve_archives_root_rez"
     | "resolve_run_redirect"
@@ -107,6 +108,15 @@ export type CorpGenericDefenseSignal = CorpDefenseSignalBase & {
     recoveredCardId: string;
   }>;
   choiceResolution?:
+    | {
+        kind: "encounter_augmentation";
+        choiceId: string;
+        choiceSource: "ice_encounter.optional_counter_subroutine";
+        sourceStateVersion: number;
+        sourceCardId: string;
+        runId: RunId;
+        selectedOptionId: string;
+      }
     | {
         kind: "rez_subtype";
         choiceId: string;

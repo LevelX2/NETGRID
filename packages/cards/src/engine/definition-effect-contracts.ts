@@ -148,6 +148,7 @@ export type GainCreditsEffectImplementation = {
   kind: "gain_credits";
   recipient: "controller" | "runner" | "corp";
   amount: number;
+  condition?: { kind: "controller_has_installed_unrezzed_ice" };
   visibility: EventVisibilityClass;
 };
 
@@ -725,7 +726,7 @@ export type MakeRunEffectImplementation = {
     | "runner_gain_agenda_point"
     | "reveal_rd_until_agenda_store_in_hq";
   conditionalAccessBonus?: {
-    kind: "no_noisy_icebreaker_or_trace";
+    kind: "no_noisy_icebreaker_or_trace" | "runner_overloaded_before_success";
     amount: number;
   };
   corpRezCostSurcharge?: import("@netgrid/shared").CorpRunRezSurchargeDefinition;

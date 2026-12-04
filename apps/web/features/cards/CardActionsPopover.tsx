@@ -15,6 +15,7 @@ import { cardActionModePresentation } from "../../app/action-board-ui";
 import type { LegalAction } from "../../lib/presented-player-view";
 import { useLocale } from "use-intl/react";
 import { localizedCardCapabilityActionHelp } from "../../i18n/card-capability-action-translations";
+import { actionPresentationText } from "../../i18n/action-presentation";
 import { useCardDisplayPresentations } from "./card-display-settings";
 
 import { OverflowAwareActionButton } from "../actions/ActionControls";
@@ -131,17 +132,23 @@ export function CardActionsPopover({
     >
       <div className="cardActionList" ref={listRef}>
         {actions.map((action, index) => {
+          const reservation = action.type === "set_hosted_credit_reservation";
           const mode = cardActionModePresentation(
             action,
             presentations,
             locale,
           );
-          const actionLabel = mode?.label ?? actionLabelForAction(action);
-          const help = localizedCardCapabilityActionHelp(action, locale);
+          const actionLabel = reservation
+            ? actionPresentationText(locale, "actionReserveHostedCredits")
+            : mode?.label ?? actionLabelForAction(action);
+          const help = reservation
+            ? actionPresentationText(locale, "actionHostedCreditsReservationHelp")
+            : localizedCardCapabilityActionHelp(action, locale);
           const fullLabel =
             mode?.tooltip ?? (help ? `${actionLabel}. ${help}` : actionLabel);
-          const label =
-            mode?.label ?? compactCardActionMenuLabel(action, actionLabel);
+          const label = reservation
+            ? actionLabel
+            : mode?.label ?? compactCardActionMenuLabel(action, actionLabel);
           return (
             <OverflowAwareActionButton
               action={action}
@@ -163,7 +170,12 @@ export function CardActionsPopover({
               onPointerLeave={() => setTooltip(null)}
               onFocus={(event) => showTooltip(action, event.currentTarget)}
               onBlur={() => setTooltip(null)}
-              role="menuitem"
+              role={reservation ? "menuitemcheckbox" : "menuitem"}
+              aria-checked={
+                reservation
+                  ? action.payload?.reserveHostedCredits === false
+                  : undefined
+              }
               data-testid="card-action-button"
               data-action-type={action.type}
               iconSize={14}

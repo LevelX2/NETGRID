@@ -302,6 +302,7 @@ for (const revision of revisions) {
             registration.cardDefinitionId,
             family,
             family === "ice" ? iceKinds[0] : undefined,
+            locale,
           )
         : geometry(family, family === "ice" ? iceKinds[0] : undefined),
     });

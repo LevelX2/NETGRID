@@ -852,6 +852,19 @@ function formatSemanticChronicleEvent(
   } else if (optionalBonusRunDeclined) {
     titleKey = "event.optionalBonusRunDeclined";
     category = "run";
+  } else if (actionType === "set_hosted_credit_reservation") {
+    const remaining = numberValue(payload.hostedCreditsAfter);
+    if (
+      typeof payload.hostedCreditsReserved !== "boolean" ||
+      remaining === undefined ||
+      !Number.isSafeInteger(remaining) ||
+      remaining < 0
+    )
+      throw new Error("chronicle_hosted_credit_reservation_result_missing");
+    titleKey = payload.hostedCreditsReserved
+      ? "event.hostedCreditsReserved"
+      : "event.hostedCreditsReleased";
+    titleCount = remaining;
   } else if (actionType === "repair_card") {
     if (cardDefinitionId === undefined || payload.redactedKind) {
       const placement = stringValue(payload.installPlacement);
@@ -6663,6 +6676,17 @@ export function shouldSuppressChronicleEventItem(
   if (projectionSuppressedEventIds.has(event.eventId)) return true;
   const payload = event.publicPayload ?? {};
   const actionType = stringValue(payload.actionType) ?? event.type;
+  if (
+    payload.encounterAugmentationOpened === true ||
+    typeof payload.encounterAugmentationAccepted === "boolean"
+  )
+    return false;
+  if (
+    payload.imminentEventType === "runner_installed_trash" &&
+    typeof payload.preventedTrashCount === "number" &&
+    payload.preventedTrashCount > 0
+  )
+    return false;
   if (actionType === "decline_rez" || actionType === "decline_trash")
     return true;
   if (actionType === "jack_out")
@@ -6678,7 +6702,11 @@ export function shouldSuppressChronicleEventItem(
       typeof payload.subroutineModeSelected === "string" ||
       typeof payload.payOrEndRunSubroutinePayment === "number" ||
       payload.rezSubtypeChosen === true ||
-      payload.rezSubtypeChoiceOpened === true
+      payload.rezSubtypeChoiceOpened === true ||
+      typeof payload.runStartExposePaid === "boolean" ||
+      payload.runStartExposeChoice === true ||
+      typeof payload.conditionalAccessBonusApplied === "boolean" ||
+      payload.creditGainReplacement !== undefined
     )
       return false;
     if (payload.classicIndiscriminateResponseTeam === true) return false;

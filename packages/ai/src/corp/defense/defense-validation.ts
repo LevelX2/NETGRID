@@ -608,6 +608,7 @@ export function genericDefensePhase(
     value === "prepare_access_protection" ||
     value === "resolve_install_targets" ||
     value === "resolve_rez_subtype" ||
+    value === "resolve_encounter_augmentation" ||
     value === "resolve_archives_root_rez" ||
     value === "resolve_run_redirect" ||
     value === "resolve_rez_or_trash" ||
@@ -1490,6 +1491,32 @@ function validDefenseChoiceResolution(
               "classic_blind",
               "classic_blind_corp_ties",
             ].includes(String(r.traceRulesProfile))) &&
+        Array.isArray(signal.actionIds) &&
+        signal.actionIds.length === 1
+      );
+    }
+    case "resolve_encounter_augmentation": {
+      const r = defenseRecord(resolution);
+      return (
+        !!r &&
+        hasOnlyKeys(
+          r,
+          new Set([
+            "kind",
+            "choiceId",
+            "choiceSource",
+            "sourceStateVersion",
+            "sourceCardId",
+            "runId",
+            "selectedOptionId",
+          ]),
+        ) &&
+        r.kind === "encounter_augmentation" &&
+        r.choiceSource === "ice_encounter.optional_counter_subroutine" &&
+        [r.choiceId, r.sourceCardId].every(nonEmptyString) &&
+        isRunId(r.runId) &&
+        (r.selectedOptionId === "use" || r.selectedOptionId === "decline") &&
+        knownNonNegativeInteger(r.sourceStateVersion) &&
         Array.isArray(signal.actionIds) &&
         signal.actionIds.length === 1
       );

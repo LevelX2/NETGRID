@@ -1,6 +1,6 @@
 # Belastung und Reparatur
 
-Stand: 02.12.2026
+Stand: 03.12.2026
 
 Dieser Vertrag definiert die gemeinsame Bedeutung von Belastungsmarkern auf
 ICE. Die erste Anwendung ist
@@ -30,7 +30,7 @@ mögliche Erweiterung, keine bereits vorhandene allgemeine Reparaturaktion.
 
 | Deutsch | Englisch | Bedeutung |
 | --- | --- | --- |
-| Belastungsmarker | strain counter | Stapelbarer Marker auf installiertem ICE; je Marker −1 Stärke. |
+| Belastungsmarker | strain counter | Stapelbarer Marker auf installiertem ICE oder einem ausdrücklich gebundenen temporär begegneten ICE; je Marker −1 Stärke. |
 | Reparatur | Repair | Der ausdrücklich beschriebene Effekt entfernt Belastungsmarker von seinem zulässigen Ziel. |
 
 Die Gesamtstärke beträgt nach allen Beiträgen mindestens null. Die Markerzahl
@@ -63,6 +63,32 @@ verfallen weder bei Run- noch bei Zugende und bleiben bei Bewegung des
 weiterhin installierten ICE erhalten. Beim Verlassen der Installation
 entfernt der normale Zonenwechsel die Marker. Eine neue Installation beginnt
 ohne alte Belastung.
+
+## Sofortige Begegnungsbelastung
+
+Maultier / Mule (691) verwendet `iceEncounter.optional_counter_for_subroutine`.
+Bei jedem tatsächlichen Begegnungsbeginn öffnet die Engine vor dem Brechen
+eine öffentliche Korp-Wahl. Annahme legt sofort einen Belastungsmarker und
+bindet eine erste Programmtrash-Subroutine ausschließlich an diese Begegnung;
+Ablehnung tut beides nicht. Die Stärke sinkt sofort, auch bei später vollständig
+gebrochenen Subroutinen. Weitere Marker bleiben bei Stärke null zulässig.
+Die Korp wählt erst bei Auflösung ein offen installiertes Runnerprogramm.
+Fehlende Ziele und gewöhnliche Trashverhinderung erstatten die Belastung nicht.
+
+`game/run/encounter-augmentation.ts` besitzt Eintritt und Auflösung,
+`effective-ice-run-subroutines.ts` die Reihenfolge samt Herkunft. Der gemeinsame
+Counterowner berücksichtigt sofortige und verzögerte Deklarationen je Markertyp
+einmal. Die Zusatzsubroutine ist bei der nächsten Begegnung neu zu erwerben.
+Auch die öffentliche temporäre HQ-Begegnung durch Dr. Dreff verwendet diese
+Wahl und den sofortigen Stärkeverlust, ohne einen Rez oder eine Installation
+vorzutäuschen. Die Marker enden beim anschließenden Zonenwechsel. Maultier
+hat keine eigene Reparatur. Eine spätere Agenda-Anbindung wird nach dieser
+Wahl ausgewertet; Betrieb auf Verschleiß ist hier nicht mitimplementiert.
+
+Die nativen Szenarien in `tests/maintenance-window/mule/` prüfen Entscheidung,
+Brechen, Zielwahl, Schutz, Stärkeuntergrenze, Wiederbegegnung, Replay und den
+bestehenden Defense-Owner. `apps/web/app/mule-chronicle.test.ts` prüft die
+öffentlichen Nachrichten in DE/EN/FR aus beiden Sichten.
 
 ## Reparatur und Lastregler
 

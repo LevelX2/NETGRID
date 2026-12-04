@@ -41,6 +41,7 @@ const ACTION_ID_ABILITY_PAYLOAD_DISCRIMINATOR_FIELDS = [
 // Fixed codes, ordered by the existing action-family ordering. Append new
 // codes explicitly so future declarations cannot reassign an action family's identity.
 const actionTypeCode = {
+  set_hosted_credit_reservation: "B",
   enter_maintenance: "y",
   decline_maintenance: "z",
   repair_card: "A",
@@ -91,6 +92,7 @@ export function buildLegalAction(
   metadata: LegalActionMetadata = {},
 ): LegalAction {
   const visibility =
+    type === "set_hosted_credit_reservation" ||
     type === "enter_maintenance" ||
     type === "decline_maintenance" ||
     type === "repair_card" ||

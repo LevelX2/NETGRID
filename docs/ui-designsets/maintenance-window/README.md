@@ -65,6 +65,25 @@ Der [gemeinsame Quellenkatalog](../../architecture/card-rules/card-authoring-sou
 bindet diese Beschreibung, die Typkartenprofile, Text-/Symbolregeln und das
 vollständige Renderbündel für normale Kartenaufträge und Studioarbeit.
 
+## Runnerrahmen: eigene dunkle Materialfamilien
+
+Seit der Auswahl vom 04.12.2026 verwenden Programme, Icebreaker, Hardware,
+Ressourcen und Preps die gemeinsamen dunklen Vektorrahmen aus
+`scripts/lib/runner-card-frame.mjs`. Programme besitzen Graphitgehäuse mit
+grünen Anschlüssen; Icebreaker ergänzen mintfarbene Signale und ein geometrisches
+Stärkedial. Hardware zeigt dunklen Stahl, Messingbeschläge und Warnkerben.
+Olivfarbene Kabelzüge unterscheiden Ressourcen, Aubergine und kupferne
+Impulslinien die offener gefassten Preps. Die gemeinsame Renderquelle wählt
+diese Profile regulär und bindet sie in den Quellenhash ein.
+
+Die 35 vorhandenen eigenen Runnerkarten sind in Deutsch und Englisch neu
+gesetzt. Sieben längere Karten behalten ihre vorhandenen größeren Textfelder
+als feste deutsche/englische Druckprofile in `normalCardGeometry`; alle anderen
+verwenden das Standardfenster. Aktuelle CardSpec-Texte, vorhandene Illustrationen
+und gemeinsame Symbole bleiben erhalten. Die
+[Runner-Bildübersicht](../runner-frames/README.md) führt Bestand, Gestaltung,
+Renderweg und lokale Prüfungsgalerie.
+
 ## Operationsrahmen: asymmetrisches Kupfer
 
 Der am 03.12.2026 freigegebene Rahmen aus

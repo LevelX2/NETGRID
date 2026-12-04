@@ -33,9 +33,15 @@ Die Engine ist alleinige Regelautorität. UI, Server und KI reichen nur angebote
 
 Das zusätzliche Set **Wartungsfenster / Maintenance Window** ist über die normale
 CardSpec-Discovery im Katalog, Deckbau und Spiel eingebunden. Der gemeinsame
-Stand enthält 67 aktive implementierte Karten: Boreas 622 und 624–689.
+Stand enthält 68 aktive implementierte Karten: Boreas 622, 624–689 und 691.
 Der nächste Großauftrag 688 und Briefkasten Null 689 sind über dieselbe
 normale Discovery und mit eigenen DE-/EN-Kartenbildern eingebunden.
+Maultier / Mule 691 (MW-C35) ergänzt die freiwillige sofortige Belastung bei
+Begegnungsbeginn für eine zusätzliche erste Programmtrash-Subroutine.
+Die reguläre CardSpec bindet die freigegebene Studiofassung; native
+Defense-Auswahl, Zielwahl, Trashverhinderung, Replay und öffentliche Chronik
+in DE/EN/FR sind fokussiert geprüft. Illustration und Layout gehören zu den
+nachfolgenden Produktionsstufen.
 Lastregler 624 ist auch an die vorhandene Defense-KI angebunden: bedingte
 Installation/Rezvorbereitung, aktueller Stärkeschub mit Begegnungsend-Belastung
 und gezielte Reparatur aktiven gerezzten ICE. Native Auswahl, echte
@@ -81,7 +87,7 @@ Definitionen 621 und 623. Ein Testkarten-Flag oder separater Aufnahmeadapter
 ist nicht erforderlich. Der aktuelle
 Kartenpool-Schalter enthält Wartungsfenster neben Classic und Proteus; dieselbe
 Auswahl gilt für Katalog, Deckbau, Matchstart und Beitritt. Der
-Bildbestand enthält für alle 67 Karten eine vollständige
+Bildbestand enthält für die bisherigen 67 Karten eine vollständige
 deutsche und englische Fassung mit typgerechtem Rahmen, Illustration und
 Text. Alle Kartentypen verwenden im Regeltext schwarze Credit-Münzen mit weißen,
 zentrierten Beträgen, auch Programme und Icebreaker für Kosten und Gewinne.
@@ -102,6 +108,13 @@ Punkte-, Stärke- und Trashanzeigen.
 Argus besitzt die kurze Überlastungs-/Wartungsfassung zusätzlich auf
 Französisch. Die drei Fassungen nennen die Korp-Wahl und die Abschaltung der
 Subroutinen ausdrücklich und verwenden denselben kleinen kursiven Hinweis.
+Die 35 vorhandenen eigenen Runnerkarten verwenden in beiden Sprachfassungen
+die am 04.12.2026 gewählten dunklen Typrahmen: Graphitmodule für Programme
+und Icebreaker, dunklen Stahl mit Messing für Hardware, olivfarbene Kabelzüge
+für Ressourcen und Aubergine mit kupfernen Impulslinien für Preps. Die 70
+vollständigen Bilder erhalten Illustrationen, Werte und aktuelle CardSpec-Texte.
+Der normale Renderer verwendet dieselbe gemeinsame Rahmenquelle; Bestand und
+Galerie führt die [Runner-Bildübersicht](../ui-designsets/runner-frames/README.md).
 Lichtbogenlampe verwendet denselben kurzen Aufbau in Deutsch und Englisch und
 passt wieder in das normale Bild- und Textfenster. Die gemeinsame
 [Mechanikregel](../architecture/card-rules/maintenance-state.md) definiert

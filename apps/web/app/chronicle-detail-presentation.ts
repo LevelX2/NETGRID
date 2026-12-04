@@ -44,7 +44,11 @@ export function chronicleEventDetail(
   const s = (...keys: string[]) => firstString(p, keys);
   const d = (...keys: string[]) => firstDefinitionId(p, keys);
   const b = (key: string) => boolean(p, key);
-  const sourceId = d("sourceDefinitionId", "cardDefinitionId");
+  const sourceId = d(
+    "encounterAugmentationSourceDefinitionId",
+    "sourceDefinitionId",
+    "cardDefinitionId",
+  );
   const name = (id: CardDefinitionId | undefined) =>
     publicCardTitle(id, context.cardPresentationsById);
   const source =
@@ -91,7 +95,80 @@ export function chronicleEventDetail(
   });
   const detail = (key: string, values: Record<string, string | number> = {}) =>
     t(`details.${key}`, values);
+  if (typeof p.conditionalAccessBonusApplied === "boolean")
+    return say(
+      p.conditionalAccessBonusApplied
+        ? "conditionalAccessAdded"
+        : "conditionalAccessNotAdded",
+      { amount: known(n("additionalAccessCount")) },
+      undefined,
+      "run",
+    );
+  if (b("runStartExposePaid") === false)
+    return say(
+      "runStartExposeDeclined",
+      { source: name(d("runStartExposeSourceDefinitionId")) ?? source },
+      undefined,
+      "run",
+    );
   const roll = payloadRandomRoll(p);
+
+  const replacement = p.creditGainReplacement;
+  if (replacement) {
+    const { opened, resolved } = replacement;
+    const gainSourceId =
+      resolved?.sourceDefinitionId ?? opened?.sourceDefinitionId;
+    const gainSource = name(gainSourceId) ?? t("card.unknown");
+    const opening = opened
+      ? detail(
+          action === "play_operation"
+            ? "creditGainChoicePlayed"
+            : "creditGainChoiceOpened",
+          {
+            subject,
+            source: name(opened.sourceDefinitionId) ?? t("card.unknown"),
+            amount: opened.requestedCredits,
+          },
+        )
+      : undefined;
+    const completion = resolved
+      ? detail(
+          resolved.redirectedCredits > 0
+            ? "creditGainRedirected"
+            : "creditGainKept",
+          {
+            subject,
+            source: gainSource,
+            pool: resolved.poolCredits,
+            redirected: resolved.redirectedCredits,
+            hosted: resolved.hostedCredits,
+            target: name(resolved.targetDefinitionId) ?? t("card.unknown"),
+          },
+        )
+      : undefined;
+    if (!opening && !completion)
+      throw Error("chronicle_credit_gain_window_missing");
+    return {
+      visibility: "public",
+      groupLabel: t("group.economy"),
+      title: [
+        completion,
+        resolved?.interceptedCredits
+          ? detail("creditGainIntercepted", {
+              amount: resolved.interceptedCredits,
+            })
+          : undefined,
+        opening,
+      ]
+        .filter(Boolean)
+        .join(" · "),
+      category: "economy",
+      chips: [gainSource],
+      ...(gainSourceId
+        ? { cardDefinitionId: gainSourceId, cardTitle: gainSource }
+        : {}),
+    };
+  }
 
   if (
     s("fortRunWindowAbility") === "move_rezzed_ice_from_other_fort_to_outermost_at_run_start" &&
@@ -171,6 +248,31 @@ export function chronicleEventDetail(
     };
   }
 
+  if (
+    b("encounterAugmentationOpened") === true ||
+    b("encounterAugmentationAccepted") !== undefined
+  ) {
+    if (!d("encounterAugmentationSourceDefinitionId") || !name(sourceId))
+      throw Error("chronicle_encounter_augmentation_source_missing");
+    if (b("encounterAugmentationOpened") === true)
+      return say("encounterAugmentationOpened", {}, undefined, "run");
+    if (
+      n("encounterAugmentationCounterAmount") === undefined ||
+      n("encounterAugmentationCounterTotal") === undefined
+    )
+      throw Error("chronicle_encounter_augmentation_result_missing");
+    return say(
+      b("encounterAugmentationAccepted") === true
+        ? "encounterAugmentationAccepted"
+        : "encounterAugmentationDeclined",
+      {
+        amount: n("encounterAugmentationCounterAmount")!,
+        total: n("encounterAugmentationCounterTotal")!,
+      },
+      undefined,
+      "run",
+    );
+  }
   if (b("subroutineModeChoiceOpened") === true) {
     if (!sourceId || n("subroutineIndex") === undefined)
       throw new Error("chronicle_subroutine_mode_binding_missing");
@@ -607,6 +709,25 @@ export function chronicleEventDetail(
       ),
       importance: "critical",
     };
+  if (
+    s("imminentEventType") === "runner_installed_trash" &&
+    s("eventModificationDecision") === "apply" &&
+    n("preventedTrashCount") !== undefined &&
+    n("preventedTrashCount")! > 0
+  ) {
+    if (!sourceId || !name(sourceId))
+      throw new Error("chronicle_trash_prevention_source_missing");
+    const targetTitles = cardDefinitionIdsFromCsv(
+      p.preventedPublicCardDefinitionIds,
+    ).map(name);
+    if (targetTitles.some((title) => title === undefined))
+      throw new Error("chronicle_trash_prevention_target_missing");
+    const targets = targetTitles.join(", ");
+    return say(targets ? "trashPreventionWithTargets" : "trashPrevention", {
+      count: n("preventedTrashCount")!,
+      targets,
+    });
+  }
   if (s("imminentEventType") === "add_tag" && s("eventModificationDecision")) {
     const preventionId =
       (b("sourceTrashed") ? d("trashedCardDefinitionId") : undefined) ??
@@ -1434,6 +1555,25 @@ export function chronicleEventSupplement(
   const source =
     item.cardTitle ?? s("sourceTitle", "title") ?? t("card.unknown");
   const subject = item.actor ? t(`side.${item.actor}`) : t("actor.game");
+  if (boolean(p, "runStartExposeChoice") === true)
+    outcomes.push(
+      t("details.runStartExposeOffered", {
+        source:
+          name(
+            firstDefinitionId(p, ["runStartExposeChoiceSourceDefinitionId"]),
+          ) ?? t("card.unknown"),
+        server: chronicleServerLabel(s("serverLabel", "serverId"), t),
+      }),
+    );
+  if (boolean(p, "runStartExposePaid") === true)
+    outcomes.push(
+      t("details.runStartExposePaid", {
+        source:
+          name(firstDefinitionId(p, ["runStartExposeSourceDefinitionId"])) ??
+          t("card.unknown"),
+        amount: known(n("runStartExposeCreditsPaid")),
+      }),
+    );
   if (s("runStartIceMoveDecision") === "offered") {
     const ids = cardDefinitionIdsFromCsv(p.runStartIceMoveSourceDefinitionIds);
     const sources = ids.map(name);
