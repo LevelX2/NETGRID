@@ -26,17 +26,22 @@ const corps = standards.filter((deck) => deck.side === "corp");
 
 describe("Maintenance Window standard decks", () => {
   it.each(["runner", "corp"] as const)(
-    "publishes one focused, valid %s deck from the current set pool",
+    "publishes the current, valid %s decks from the current set pool",
     (side) => {
       const decks = standards.filter((deck) => deck.side === side);
-      expect(decks.map((deck) => deck.standardDeckId)).toEqual([
+      expect(decks.map((deck) => deck.standardDeckId)).toEqual(
         side === "runner"
-          ? "standard_runner_mobile_werkstatt"
-          : "standard_corp_geplanter_verschleiss",
-      ]);
+          ? ["standard_runner_mobile_werkstatt"]
+          : [
+              "standard_corp_geplanter_verschleiss",
+              "standard_corp_mauerwerk_zum_werkspreis",
+            ],
+      );
 
       for (const deck of decks) {
-        expect(deck.version).toBe("0.2.0");
+        const isWerkspreis =
+          deck.standardDeckId === "standard_corp_mauerwerk_zum_werkspreis";
+        expect(deck.version).toBe(isWerkspreis ? "0.1.0" : "0.2.0");
         const snapshot = service.standardSnapshot(deck.standardDeckId);
         expect(snapshot.validation).toMatchObject({ ok: true, totalCards: 45 });
         if (side === "corp") expect(snapshot.validation.agendaPoints).toBe(20);
@@ -47,7 +52,7 @@ describe("Maintenance Window standard decks", () => {
         const setCopies = deck.cards
           .filter((c) => cardsById[c.cardId]?.setId === "maintenance-window")
           .reduce((sum, c) => sum + c.quantity, 0);
-        expect(setCopies).toBe(side === "runner" ? 43 : 45);
+        expect(setCopies).toBe(isWerkspreis ? 33 : side === "runner" ? 43 : 45);
         expect(
           deck.cards.every((c) =>
             ["originalset-v1", "maintenance-window"].includes(
@@ -107,6 +112,48 @@ describe("Maintenance Window standard decks", () => {
         { cardId: 706, quantity: 3 }, // Cycles for Lease: recurring economy
       ]),
     );
+  });
+
+  it("keeps Werkspreis on Walls with local rez and install discounts and a program ambush", () => {
+    const deck = corps.find(
+      (candidate) =>
+        candidate.standardDeckId === "standard_corp_mauerwerk_zum_werkspreis",
+    )!;
+    const ice = deck.cards.filter(
+      (entry) => cardsById[entry.cardId]!.type === "ice",
+    );
+    expect(ice.reduce((sum, entry) => sum + entry.quantity, 0)).toBe(15);
+    expect(
+      ice.every((entry) => cardsById[entry.cardId]!.subtypes.includes("wall")),
+    ).toBe(true);
+    expect(
+      ice.reduce(
+        (sum, entry) =>
+          sum + cardsById[entry.cardId]!.numeric.rezCost! * entry.quantity,
+        0,
+      ) / 15,
+    ).toBe(4);
+    expect(deck.cards).toEqual(
+      expect.arrayContaining([
+        { cardId: 444, quantity: 3 }, // Crystal Wall: fixed strength 3
+        { cardId: 457, quantity: 3 }, // Fire Wall: fixed strength 4
+        { cardId: 535, quantity: 2 }, // Experimental AI: program-trash ambush
+        { cardId: 564, quantity: 3 }, // Chester Mix: local install discount
+        { cardId: 572, quantity: 1 }, // Jerusalem: Wall rez discount and strength
+        { cardId: 622, quantity: 3 }, // Boreas: outermost strength bonus
+        { cardId: 624, quantity: 1 }, // Load Regulator: strength and repair
+        { cardId: 635, quantity: 3 }, // Composite Wall: two stopping subroutines
+        { cardId: 672, quantity: 3 }, // Calibration Station: choose Wall
+        { cardId: 702, quantity: 2 }, // Running on Borrowed Time: strained ICE
+        { cardId: 703, quantity: 3 }, // Sheet Pile: affordable strength boost
+      ]),
+    );
+    const guide = deck.guide!.contentByLocale;
+    for (const locale of ["de", "en"] as const) {
+      expect(guide[locale]!.keyCards.map((card) => card.cardId)).toEqual(
+        expect.arrayContaining([535, 564, 572, 672]),
+      );
+    }
   });
 
   for (const runner of runners) {
