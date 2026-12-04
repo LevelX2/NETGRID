@@ -820,4 +820,5 @@ export const CARD_CAPABILITY_IDS: readonly (readonly [number, string] | null)[] 
   [692, "central_run_with_overload_access_bonus"],
   [690, "abilities_on_play_gain_credits"],
   [694, "normal_maintenance_optional_draw"],
+  [695, "abilities_on_play_lose_credits_gain_credits"],
 ];

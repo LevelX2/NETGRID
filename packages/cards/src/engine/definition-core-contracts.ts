@@ -22,6 +22,8 @@ export type OnPlayCardAbilityCostImplementation =
     };
 
 export type CardConditionImplementation =
+  | { kind: "all_of"; conditions: readonly CardConditionImplementation[] }
+  | { kind: "credit_pool_at_least"; side: "corp" | "runner"; amount: number }
   | { kind: "corp_general_credits_at_most"; amount: number }
   | { kind: "runner_is_tagged" }
   | { kind: "runner_tags_at_least"; amount: number }

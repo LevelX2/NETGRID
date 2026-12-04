@@ -3150,6 +3150,11 @@ function appendTypedCondition(
   condition: PlanningAbility["condition"],
 ): void {
   if (condition === undefined) return;
+  if (condition.kind === "all_of") {
+    for (const entry of condition.conditions)
+      appendTypedCondition(conditions, entry);
+    return;
+  }
   if (
     condition.kind === "runner_is_tagged" ||
     condition.kind === "runner_tags_at_least"

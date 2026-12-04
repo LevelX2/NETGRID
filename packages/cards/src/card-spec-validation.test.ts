@@ -32,6 +32,50 @@ function validateUntyped(spec: Record<string, unknown>): void {
 }
 
 describe("CardSpec validation", () => {
+  it("validates credit-pool thresholds inside conjunctions and rejects malformed conditions", () => {
+    const condition = {
+      kind: "all_of",
+      conditions: [
+        { kind: "runner_attempted_run_last_turn", minimumRuns: 1 },
+        { kind: "credit_pool_at_least", side: "runner", amount: 2 },
+      ],
+    };
+    const withCondition = (value: unknown) => {
+      const spec = untypedSpec();
+      engineOf(spec).abilities = [
+        {
+          kind: "on_play",
+          costs: "printed",
+          effects: [],
+          capabilityKey: "conditional_play",
+          addressability: ["action"],
+          condition: value,
+        },
+      ];
+      return spec;
+    };
+    expect(() => validateUntyped(withCondition(condition))).not.toThrow();
+    for (const invalidCondition of [
+      { kind: "all_of", conditions: [] },
+      { kind: "all_of" },
+      ...[-1, 0.5, Number.MAX_SAFE_INTEGER + 1].map((amount) => ({
+        ...condition,
+        conditions: [{ kind: "credit_pool_at_least", side: "runner", amount }],
+      })),
+      { kind: "credit_pool_at_least", side: "spectator", amount: 2 },
+      {
+        kind: "credit_pool_at_least",
+        side: "runner",
+        amount: 2,
+        fallback: true,
+      },
+    ]) {
+      expect(() => validateUntyped(withCondition(invalidCondition))).toThrow(
+        CardSpecValidationError,
+      );
+    }
+  });
+
   it("validates an exact relative-ICE derived-damage capability binding", () => {
     const spec = untypedSpec();
     const engine = engineOf(spec);

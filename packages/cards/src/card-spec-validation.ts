@@ -1443,8 +1443,30 @@ function assertCreditPoolConditions(value: unknown, path: string): void {
   }
   if (value === null || typeof value !== "object") return;
   const record = value as Record<string, unknown>;
-  if (record.kind === "corp_general_credits_at_most") {
-    const condition = closedObject(value, new Set(["kind", "amount"]), path);
+  if (record.kind === "all_of") {
+    const condition = closedObject(
+      value,
+      new Set(["kind", "conditions"]),
+      path,
+    );
+    if (denseArray(condition.conditions, `${path}.conditions`).length === 0)
+      invalid(`${path}.conditions`, "must contain at least one condition");
+  }
+  if (
+    record.kind === "corp_general_credits_at_most" ||
+    record.kind === "credit_pool_at_least"
+  ) {
+    const condition = closedObject(
+      value,
+      new Set(
+        record.kind === "credit_pool_at_least"
+          ? ["kind", "side", "amount"]
+          : ["kind", "amount"],
+      ),
+      path,
+    );
+    if (record.kind === "credit_pool_at_least")
+      enumValue(condition.side, ["corp", "runner"], `${path}.side`);
     if (!Number.isSafeInteger(condition.amount) || Number(condition.amount) < 0)
       invalid(`${path}.amount`, "must be a non-negative safe integer");
   }
