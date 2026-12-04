@@ -137,6 +137,50 @@ function command(
     expectedRevision: store.snapshot().revision,
   });
 }
+
+test("Leere Transaktionen schreiben keinen Gesamtzustand; Metadaten, Änderungen und Ereignisrevisionen bleiben dauerhaft", (t) => {
+  const { store } = fixture(t);
+  store.db.exec(`
+    CREATE TEMP TABLE state_write_observations(value INTEGER);
+    CREATE TEMP TRIGGER observe_state_update AFTER UPDATE ON main.meta
+    WHEN NEW.key = 'state'
+    BEGIN INSERT INTO state_write_observations VALUES (1); END;
+  `);
+  const writes = () =>
+    (
+      store.db
+        .prepare("SELECT COUNT(*) AS count FROM state_write_observations")
+        .get() as { count: number }
+    ).count;
+  const revision = store.executionState().revision;
+  store.transaction(() => {});
+  assert.equal(writes(), 0);
+  store.transaction(
+    () => store.writeMeta("fixture_marker", { retained: true }),
+    false,
+  );
+  assert.deepEqual(store.readMeta("fixture_marker"), { retained: true });
+  assert.equal(writes(), 0);
+  store.transaction((state) => {
+    state.sourceRevision = "changed-source-fixture";
+  }, false);
+  assert.equal(writes(), 1);
+  assert.equal(
+    store.readMeta<{ sourceRevision: string }>("state")!.sourceRevision,
+    "changed-source-fixture",
+  );
+  assert.equal(store.executionState().revision, revision);
+  store.transaction(() =>
+    store.event(
+      "fixture.changed",
+      null,
+      "Ereignis ohne sonstige Zustandsänderung",
+    ),
+  );
+  assert.equal(writes(), 2);
+  assert.equal(store.executionState().revision, revision + 1);
+});
+
 function create(store: StudioStore, limits: Record<string, unknown> = {}) {
   command(store, "create_run", {
     name: "Qualitätsprüfung",
@@ -560,6 +604,47 @@ test("Die konkurrierende Controllerübernahme wird während der Lease verweigert
   assert.equal(store.snapshot().run?.status, "ready");
 });
 
+test("Ein verspäteter Heartbeat erneuert nur die unverändert eigene Controllerbindung und erhält den laufenden Versuch", (t) => {
+  const { store, open, advance } = fixture(t);
+  create(store);
+  enqueue(store);
+  command(store, "start");
+  const selected = claim(store);
+  const owner = store.readMeta<{ generation: string; expiresAt: number }>(
+    "owner",
+  )!;
+  advance(16000);
+  assert.throws(
+    () =>
+      store.updateWorker(
+        selected.task.id,
+        selected.task.attemptToken!,
+        "activity",
+        "Noch nicht erneuert",
+      ),
+    { code: "LOST_CONTROLLER_LEASE" },
+  );
+  store.heartbeat();
+  const renewed = store.readMeta<{ generation: string; expiresAt: number }>(
+    "owner",
+  )!;
+  assert.equal(renewed.generation, owner.generation);
+  assert.ok(renewed.expiresAt > owner.expiresAt);
+  assert.throws(() => open(), { code: "CONTROLLER_OWNED" });
+  store.updateWorker(
+    selected.task.id,
+    selected.task.attemptToken!,
+    "activity",
+    "Eigene Bindung erneuert",
+  );
+  const active = store
+    .executionState()
+    .tasks.find((task) => task.id === selected.task.id)!;
+  assert.equal(active.status, "running");
+  assert.equal(active.attemptToken, selected.task.attemptToken);
+  assert.equal(active.inputHash, selected.task.inputHash);
+});
+
 test("Nach Leaseübernahme kann der alte Controller keine Ergebnisse mehr schreiben", (t) => {
   const { store, open, advance } = fixture(t);
   create(store);
@@ -569,6 +654,7 @@ test("Nach Leaseübernahme kann der alte Controller keine Ergebnisse mehr schrei
   advance(16000);
   const replacement = open();
   assert.equal(replacement.snapshot().tasks[0]?.status, "stale");
+  assert.throws(() => store.heartbeat(), { code: "LOST_CONTROLLER_LEASE" });
   assert.throws(
     () => store.finish(selected.task.id, selected.task.attemptToken!, output()),
     { code: "LOST_CONTROLLER_LEASE" },

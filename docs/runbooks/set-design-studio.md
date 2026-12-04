@@ -919,6 +919,19 @@ Abschnitt; fremde Arbeitskopien und der normale Gitindex bleiben erhalten.
 Bereits übernommene Dateien werden anhand ihrer Git-Blobs erkannt, auch
 neu hinzugefügte Dateien. Eine Wiederholung prüft die tatsächliche CardSpec
 im Quellprojekt und veröffentlicht denselben Codestand ohne neuen Commit.
+Unveränderte Store-Transaktionen schreiben den gesamten Arbeitszustand nicht
+erneut. Metadatenänderungen bleiben atomar; tatsächliche Zustandsänderungen
+und reine Ereignisrevisionen werden weiterhin dauerhaft gespeichert. Die
+vollständige Ansicht liest den Grunddesignbestand einmal je Projektion.
+Transaktionen ab einer Sekunde melden `STUDIO_SYNC_TRANSACTION_SLOW` mit
+Laufzeit, Prozess, technischem Aufrufpfad und Heapgröße im lokalen
+Controllerprotokoll. Normale Datenänderungen benötigen weiterhin eine frische
+Controllerbindung. Ein verspäteter Heartbeat darf unter derselben exklusiven
+SQLite-Sperre die unverändert eigene Generation erneuern; so sperrt eine
+kurze Unterbrechung denselben Controller nicht dauerhaft aus. Hat bereits ein
+Nachfolger übernommen, scheitert auch dieser Heartbeat an der Generation.
+Die Ablaufgrenze für konkurrierende Übernahme und normale Mutationen bleibt
+unverändert.
 Der Prüfumfang folgt `AGENTS.md`. Nachweislich unveränderte Fehler außerhalb
 der Kartenänderung in zusätzlich ausgeführten breiten Checks werden separat
 berichtet und blockieren keine vollständig bestandene fokussierte Prüfung.
@@ -929,6 +942,11 @@ PNG, Prompt und Revisionsbindung werden geprüft und in Studio und Quellprojekt
 gesichert. Der vorhandene Renderer liefert die vollständigen deutschen und
 englischen Kartenbilder; SHA, Inhalt und Mindestschrift werden geprüft.
 Veröffentlichung ergänzt genau diese Karte und erhält andere laufende Arbeit.
+Der Layoutauftrag führt seine Prüfung im Produktionsbericht beziehungsweise
+in der gebundenen Layoutdokumentation. Illustrationsmanifeste und deren
+`brief`-Felder beschreiben die Illustrationsstufe und bleiben beim Layout
+unverändert; ein dort früher vermerkter ausstehender Layoutschritt ist kein
+Auftrag, das Bildmanifest nachträglich zu redigieren.
 Nach erfolgreicher Übernahme wird die eigene Arbeitskopie entfernt. Ein
 konkreter Bereinigungsfehler bleibt an der Karte und im Ereignisprotokoll sichtbar.
 
