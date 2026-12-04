@@ -9,6 +9,8 @@ import { rolesForDeckDoctrineCard } from "../../deck-doctrine-card-roles";
 import { assessKnownRezzedIcePath } from "../../visible-run-analysis";
 import { visibleRunnerPathTraceContext } from "../../run-analysis/trace-rules-profile-planning";
 import { technicalIdCompare } from "../../runtime/runtime-identifiers";
+import { actionMatchesCurrentDecision } from "../../actions/current-legal-action";
+import { actionClickCost, actionCreditCost } from "../../runtime/action-cost";
 
 /** The existing Coverage owner can prepare an installed answer by repairing
  * it. A current, cheaper complete known route replaces unnecessary acquisition;
@@ -81,24 +83,64 @@ export function bindRunnerCoverageRepairPreparations<
               server.id !== gap.targetServerId
             )
               return false;
+            const knownIce = server.ice.filter(
+              (ice) => ice.known && ice.rezzed === true,
+            );
             if (
-              !server.ice.length ||
-              server.ice.some(
-                (ice) =>
-                  !ice.known || ice.rezzed !== true || !ice.effectiveRunQuote,
-              )
+              !knownIce.length ||
+              knownIce.some((ice) => !ice.effectiveRunQuote)
             )
               return false;
+            const partialKnownPath = knownIce.length !== server.ice.length;
+            const run = partialKnownPath
+              ? input.legalActions.find(
+                  (action) =>
+                    action.actionId === gap.targetRunActionId &&
+                    action.type === "start_run" &&
+                    action.payload?.serverId === server.id &&
+                    actionMatchesCurrentDecision(input, action),
+                )
+              : undefined;
+            if (partialKnownPath) {
+              // Restore the existing parent's concrete known blocker. Unknown
+              // encounters are still unknown, rather than a veto on preparing
+              // the answer that the same parent would otherwise acquire.
+              if (
+                gap.targetServerId !== server.id ||
+                gap.requesterModuleId !== "runner.contest_remote" ||
+                !gap.requesterPlanInstanceId ||
+                !gap.requesterNeedId ||
+                !run ||
+                input.playerView.own.clicks < cost.clicks + actionClickCost(run)
+              )
+                return false;
+              const before = assessKnownRezzedIcePath(
+                server.ice,
+                input.playerView.own.rig ?? [],
+                Number.MAX_SAFE_INTEGER,
+                server.root,
+                input.playerView.opponent.credits,
+                visibleRunnerPathTraceContext(input),
+              );
+              if (!before.blocked) return false;
+            }
             const path = assessKnownRezzedIcePath(
               server.ice,
               rig,
-              input.playerView.own.credits - cost.credits,
+              input.playerView.own.credits -
+                cost.credits -
+                (run ? actionCreditCost(run) : 0),
               server.root,
               input.playerView.opponent.credits,
               visibleRunnerPathTraceContext(input),
             );
             return (
               !path.blocked &&
+              (!run ||
+                input.playerView.own.clicks >=
+                  cost.clicks +
+                    actionClickCost(run) +
+                    (path.futureClicksLost ?? 0)) &&
               !path.conditionalAccessReasons?.length &&
               !path.conditionalRiskReasons?.length
             );
@@ -112,7 +154,14 @@ export function bindRunnerCoverageRepairPreparations<
         );
       const selected = choices[0];
       return selected
-        ? { ...gap, preparationActionIds: [selected.action.actionId] }
+        ? {
+            ...gap,
+            preparationActionIds: [selected.action.actionId],
+            recoveryEvidenceCodes: [
+              ...(gap.recoveryEvidenceCodes ?? []),
+              "coverage_repair_restores_bound_known_path_without_certifying_unknown_ice",
+            ],
+          }
         : gap;
     }),
   };

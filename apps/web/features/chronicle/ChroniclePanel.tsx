@@ -342,8 +342,10 @@ export function ChroniclePanel({
       presentationTurnContextEvents,
       translate,
     );
+    const projectEvent = (event: PublicGameEvent) =>
+      projectionPlan.eventOverridesById[event.eventId] ?? event;
     const contextByEventId = chronicleContextByEventId(
-      presentationTurnContextEvents,
+      presentationTurnContextEvents.map(projectEvent),
       cardDetailsById,
       {
         cardLanguage,
@@ -353,7 +355,7 @@ export function ChroniclePanel({
       },
     );
     return chronicleEntriesWithRunGroups(
-      presentationEvents,
+      presentationEvents.map(projectEvent),
       side,
       contextByEventId,
       cardDetailsById,

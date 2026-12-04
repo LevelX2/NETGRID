@@ -19,6 +19,7 @@ import { useLocale, useTranslations } from "use-intl/react";
 import {
   actionContextTitle,
   choiceOptionPresentationLabel,
+  choiceOptionPresentationTooltip,
   choicePromptPresentationLabel,
   actionButtonTone,
   actionSlotDisplay,
@@ -336,6 +337,9 @@ export function LegalActionsPanel({
                 option,
                 locale,
               );
+              const tooltip =
+                mode?.tooltip ??
+                choiceOptionPresentationTooltip(genericChoice, option, locale);
               const targetServerId = serverTargetIdForChoiceOption(
                 option,
                 view.servers.map((server) => server.id),
@@ -351,9 +355,9 @@ export function LegalActionsPanel({
                   action={genericChoiceAction}
                   className={`button actionButton primary${mode?.overload ? " overloadModeButton" : ""}`}
                   key={option.id}
-                  label={mode ? `${label}. ${mode.tooltip}` : label}
+                  label={tooltip ? `${label}. ${tooltip}` : label}
                   displayLabel={label}
-                  {...(mode ? { tooltipLabel: mode.tooltip } : {})}
+                  {...(tooltip ? { tooltipLabel: tooltip } : {})}
                   serverTargetId={targetServerId}
                   onClick={() =>
                     onChoiceOption(

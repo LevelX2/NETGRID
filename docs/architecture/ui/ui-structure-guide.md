@@ -123,6 +123,14 @@ scrollbar erreichbar. Tooltips erscheinen bei Zeigerkontakt oder Tastaturfokus
 im nativen Popover-Top-Layer innerhalb des sichtbaren Bildausschnitts und
 werden beim Scrollen geschlossen. Diese Mechanik gilt für alle Karten.
 
+Überlastungskosten erscheinen in Runfenster, Aktionsliste und Kartenmenü als
+kompaktes bernsteinfarbenes Badge mit demselben Schraubenschlüssel wie der
+Kartenzustand. Nur bei mehreren Quellen kommt die Anzahl hinzu. Der
+lokalisierte Volltext „Quelle überlasten“ bleibt im Aktions-Tooltip bei
+Zeigerkontakt und Tastaturfokus sowie als zugängliche Beschreibung erhalten;
+Credit- und Aktionskosten bleiben separat sichtbar. Die Darstellung liest
+ausschließlich die angebotenen Kosten und verändert die LegalAction nicht.
+
 Endliche installierte Runner-Breakercreditquellen erhalten im selben Menü
 „Vorrat aufbewahren“ als `menuitemcheckbox`. Häkchen und Schloss an der
 Creditanzeige stammen aus der aktuellen Engine-Projektion, nicht aus lokalem
@@ -145,6 +153,19 @@ erhalten zusätzlich ihre Archivposition. Kurze Aktionsnamen erhalten die
 vollständige Erklärung im Tooltip; die Auswahl sendet unverändert die konkrete
 LegalAction. Die gemeinsamen Zieltexte für native und nummerierte Angebote werden in
 `features/game-board/scored-agenda-actions.test.tsx` in DE/EN/FR geprüft.
+
+Im Runfenster steht die Erklärung einer Auswahl als ruhiger, rahmenloser
+Text über den Optionen. Sie übernimmt weder die grüne Buttonfläche noch
+deren Rahmen. Die freiwillige zusätzliche Begegnungssubroutine
+(`encounter_counter_subroutine`) benennt im kurzen Button den Markerpreis;
+der Tooltip und der zugängliche Buttonname erklären Dauer, erste Position,
+Programmziel und sofortigen Stärkeverlust vollständig. Das Runfenster und
+der Aktionsbereich verwenden dafür dieselbe Optionspräsentation.
+Der Eisbrecher-Hinweis löst bekannte Quellen über Definitions-ID und
+Präsentationskatalog in der Oberflächensprache auf, unabhängig von der
+Sprache für Kartenbilder und Regeltexte. Unbekannte Karten werden nicht
+aufgelöst. `features/game-board/encounter-choice-presentation.test.tsx`
+prüft diese Darstellung in DE/EN/FR mit nativen und nummerierten Angeboten.
 
 ICE-Moduswahlen nennen die aktuelle Subroutinennummer und zeigen kurze,
 gleichwertige Optionen „Grundmodus“ und „Überlastungsmodus“. Ein dezenter

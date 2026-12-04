@@ -74,6 +74,10 @@ import {
 } from "./score-flood-exposure";
 import { corpInstalledScoreResourceCost } from "./score-reserve-restoration";
 import {
+  corpHqAgendaCapacityPressure,
+  corpHqCapacityScoreAttempt,
+} from "./score-hq-capacity-conversion";
+import {
   corpFundedScoreProtectionNeed,
   corpScoreProjectHasCurrentProtectionRequote,
   corpScoreProtectionNeedIsSatisfied,
@@ -233,7 +237,11 @@ export function corpNextTurnScoreContinuationProjects(
       return [
         {
           projectId: corpScoreProjectId(agenda.instanceId, server.id),
-          agendaDefinitionId: requireVisibleCardDefinition(input, agenda, "agenda").id,
+          agendaDefinitionId: requireVisibleCardDefinition(
+            input,
+            agenda,
+            "agenda",
+          ).id,
           agendaPoints,
           agendaInstanceId: agenda.instanceId,
           serverId: server.id,
@@ -296,7 +304,8 @@ export function corpRemoteCreationUnlockScoreProjects(
     return [
       {
         projectId,
-        agendaDefinitionId: requireVisibleCardDefinition(input, card, "agenda").id,
+        agendaDefinitionId: requireVisibleCardDefinition(input, card, "agenda")
+          .id,
         agendaPoints,
         agendaInstanceId: card.instanceId,
         serverId: "new_remote",
@@ -502,11 +511,36 @@ export function scoreProjectForCandidate(
         candidate.costProfile.creditCost! <=
         input.playerView.own.credits &&
       !corpForcedAgendaDiscardHasSaferTerminalAlternative(input, agenda);
+    const certifiedNearTermScoreHorizon =
+      sameTurnCloseout ||
+      corpAgendaInstallHasCertifiedNearTermScoreHorizon(
+        input,
+        candidate,
+        serverId,
+      );
+    const hqCapacityScoreAttempt =
+      !sameTurnCloseout &&
+      corpHqCapacityScoreAttempt(
+        input,
+        candidate,
+        agenda,
+        serverId,
+        protectionNeed,
+        certifiedNearTermScoreHorizon,
+      );
     const deadlinePressure =
       scorelineFeasibility?.deadline === "last_draw_window" ||
       scorelineFeasibility?.deadline === "current_turn_only" ||
       corpDeckoutAgendaFloodRequiresScoreDevelopment(input) ||
       corpCentralDefenseHqAgendaExposureIsDeadline(centralDefenseAllocation) ||
+      (corpHqAgendaCapacityPressure(input) &&
+        (hqCapacityScoreAttempt ||
+          corpScoreProtectionNeedIsSatisfied(
+            input,
+            protectionNeed,
+            projectId,
+            serverId,
+          ))) ||
       forcedAgendaDiscardRelief;
     const residentBoundedStagedScoreWindow =
       serverId !== undefined &&
@@ -552,13 +586,6 @@ export function scoreProjectForCandidate(
       corpAgendaInstallCanFundLastDrawScoreHorizon(input, candidate, serverId);
     const boundedStagedScoreWindow =
       residentBoundedStagedScoreWindow || handPressureBoundedStagedScoreWindow;
-    const certifiedNearTermScoreHorizon =
-      sameTurnCloseout ||
-      corpAgendaInstallHasCertifiedNearTermScoreHorizon(
-        input,
-        candidate,
-        serverId,
-      );
     const lastDrawAgendaRecycleWindow =
       scorelineFeasibility?.deadline === "last_draw_window" &&
       certifiedNearTermScoreHorizon &&
@@ -680,6 +707,7 @@ export function scoreProjectForCandidate(
           : 2) || deadlinePressure;
     const protectedScoreWindow =
       forcedAgendaDiscardRelief ||
+      hqCapacityScoreAttempt ||
       sameTurnCloseout ||
       lastViableDeckoutMatchpointWindow ||
       lastDrawAgendaRecycleWindow ||
@@ -710,6 +738,7 @@ export function scoreProjectForCandidate(
       });
     const fundingGap =
       forcedAgendaDiscardRelief ||
+      hqCapacityScoreAttempt ||
       lastViableDeckoutMatchpointWindow ||
       lastDrawAgendaRecycleWindow ||
       deckoutAgendaFloodScoreWindow ||
@@ -744,31 +773,33 @@ export function scoreProjectForCandidate(
               ? "corp_last_draw_hq_agenda_recycle_install"
               : deckoutAgendaFloodScoreWindow
                 ? "corp_deckout_agenda_flood_score_install"
-                : accessPunishingScoreDeceptionWindow
-                  ? "corp_access_punishing_agenda_deception_score_install"
-                  : !scoreActionSemanticsKnown
-                    ? "corp_score_protection_assessment_unknown"
-                    : !developmentClickAvailable
-                      ? "corp_last_click_score_install_deferred"
-                      : protectionNeed?.baseline.knowledge === "unknown"
-                        ? "corp_score_protection_assessment_unknown"
-                        : fundingGap !== undefined && fundingGap > 0
-                          ? "corp_score_protection_funding_gap"
-                          : remoteRequiresNearMatchpointMaturity
-                            ? "corp_near_matchpoint_remote_maturity_required"
-                            : lastViableDeckoutMatchpointWindow
-                              ? "corp_last_viable_deckout_matchpoint_install"
-                              : certifiedMatureRemoteScoreHorizon
-                                ? "corp_engine_certified_mature_remote_score_install"
-                                : boundedStagedScoreWindow
-                                  ? "corp_bounded_staged_score_install"
-                                  : !protectedScoreWindow
-                                    ? "corp_score_protection_required"
-                                    : !boundedScoreHorizon
-                                      ? "corp_score_horizon_unbounded"
-                                      : protectedScoreWindow
-                                        ? "corp_funded_protected_score_install"
-                                        : "corp_score_protection_required";
+                : hqCapacityScoreAttempt
+                  ? "corp_hq_capacity_score_conversion_attempt"
+                  : accessPunishingScoreDeceptionWindow
+                    ? "corp_access_punishing_agenda_deception_score_install"
+                    : !scoreActionSemanticsKnown
+                      ? "corp_score_protection_assessment_unknown"
+                      : !developmentClickAvailable
+                        ? "corp_last_click_score_install_deferred"
+                        : protectionNeed?.baseline.knowledge === "unknown"
+                          ? "corp_score_protection_assessment_unknown"
+                          : fundingGap !== undefined && fundingGap > 0
+                            ? "corp_score_protection_funding_gap"
+                            : remoteRequiresNearMatchpointMaturity
+                              ? "corp_near_matchpoint_remote_maturity_required"
+                              : lastViableDeckoutMatchpointWindow
+                                ? "corp_last_viable_deckout_matchpoint_install"
+                                : certifiedMatureRemoteScoreHorizon
+                                  ? "corp_engine_certified_mature_remote_score_install"
+                                  : boundedStagedScoreWindow
+                                    ? "corp_bounded_staged_score_install"
+                                    : !protectedScoreWindow
+                                      ? "corp_score_protection_required"
+                                      : !boundedScoreHorizon
+                                        ? "corp_score_horizon_unbounded"
+                                        : protectedScoreWindow
+                                          ? "corp_funded_protected_score_install"
+                                          : "corp_score_protection_required";
     return [
       {
         projectId,
@@ -987,7 +1018,11 @@ export function scoreProjectForCandidate(
     return [
       {
         projectId,
-        agendaDefinitionId: requireVisibleCardDefinition(input, installedCard, "agenda").id,
+        agendaDefinitionId: requireVisibleCardDefinition(
+          input,
+          installedCard,
+          "agenda",
+        ).id,
         agendaPoints,
         agendaInstanceId: target,
         actionIds: [candidate.actionId],
