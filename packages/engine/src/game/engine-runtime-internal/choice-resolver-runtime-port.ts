@@ -18,6 +18,7 @@ export type ChoiceResolverRuntimePort = {
     count: number | "all",
     reason: "ability" | "successful_run" | "post_access",
     legalAction?: LegalAction,
+    insteadOfAccess?: true,
   ) => boolean;
   resolveRunnerPrivateLookChoice: (
     state: GameState,

@@ -292,16 +292,25 @@ export function createLegalActionRuntimeHosts(
     state: GameState,
     run: NonNullable<GameState["run"]>,
     serverId: Exclude<ServerId, "new_remote">,
+    legalAction?: LegalAction,
   ): boolean {
     if (run.breach || run.hiddenRunnerResourceAccessStartServerId) return false;
     const previous = run.hiddenRunnerResourceAccessStartServerId;
     run.hiddenRunnerResourceAccessStartServerId = serverId;
     try {
-      return (
-        buildRunnerAccessStartCardImplementationActions(
-          deps.runCardImplementationActionHost(state),
-        ).legalActions.length > 1
-      );
+      const actions = buildRunnerAccessStartCardImplementationActions(
+        deps.runCardImplementationActionHost(state),
+      ).legalActions;
+      const sources = actions.find(
+        (action) => action.type === "continue_run",
+      )?.payload?.accessReplacementSourceDefinitionIds;
+      if (legalAction && typeof sources === "string")
+        legalAction.payload = {
+          ...legalAction.payload,
+          accessReplacementSourceDefinitionIds: sources,
+          accessReplacementDecision: "offered",
+        };
+      return actions.length > 1;
     } finally {
       if (previous) run.hiddenRunnerResourceAccessStartServerId = previous;
       else delete run.hiddenRunnerResourceAccessStartServerId;

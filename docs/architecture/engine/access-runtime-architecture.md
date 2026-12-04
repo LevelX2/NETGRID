@@ -86,6 +86,30 @@ azyklischer interner Implementierungsschnitt.
   interaktive Zugriffe; nur Karten ohne Entscheidung oder Effekt werden
   automatisch übersprungen.
 
+## Privater Blick statt sämtlicher Zugriffe
+
+`private_look.insteadOfAccess` verwendet das bestehende `access_start`-Fenster
+vor Archives-Aufdeckung und Breach-Aufbau. Die Engine bietet Aktivierung oder
+reguläre Fortsetzung auch bei leeren Zonen an. Eine Aktivierung schließt das
+Fenster für alle Quellen, bindet den aktuellen privaten HQ-/R&D-Schnappschuss
+und beendet nach dessen Bestätigung den erfolgreichen Run ohne Zugriff.
+Leere Blickzonen beenden ihn unmittelbar. Root- und zusätzliche Zugriffe
+entfallen ebenso; Erfolgsreaktionen bleiben erhalten. Ein bereits angewandter
+vollständiger Zugriffsersatz öffnet dieses Fenster nicht erneut.
+
+Die Bedingung `current_run_server.serverBasis: "successful_run"` bindet das
+erfolgreiche Fort einschließlich `successfulRunServerOverride`; ohne diese
+Angabe prüft die bestehende Bedingung weiter das Zugriffsziel. Damit wird ein
+als HQ-Erfolg geltender Archives-Run nicht als Archives-Erfolg behandelt.
+
+Nur der Runner sieht die unveränderlichen Kartenoptionen. Öffentlich werden
+Quelle, Fort, Blickzone, Anzahl sowie Angebot, Verzicht und Abschluss
+projiziert. Das Bestätigen ist keine Kartenwahl und erzeugt keinen Zugriff.
+Die Kartenregression unter
+`tests/maintenance-window/the-walls-have-ears/` prüft Wirkung, Grenzen,
+native KI-Auflösung und Replay; die Chronikregression prüft DE/EN/FR aus
+beiden Spielersichten.
+
 ## Öffentlicher Zugriffsfortschritt
 
 `access-progress.ts` projiziert die tatsächliche Breach-Queue in den gemeinsamen

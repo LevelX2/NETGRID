@@ -59,7 +59,9 @@ export type CardConditionImplementation =
     }
   | {
       kind: "current_run_server";
-      server: Extract<ServerId, "hq" | "rd">;
+      server: Extract<ServerId, "hq" | "rd" | "archives">;
+      /** Access destination by default; successful-run identity for success triggers. */
+      serverBasis?: "successful_run";
     };
 
 export type CardAbilityLimitImplementation =

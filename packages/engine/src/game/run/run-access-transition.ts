@@ -84,6 +84,7 @@ export type RunAccessTransitionHost = {
     hasHiddenResourceAccessStartActions: (
       run: ActiveRun,
       serverId: Exclude<ServerId, "new_remote">,
+      legalAction?: LegalAction,
     ) => boolean;
     advanceArchivesBreachPastNonDecisionCards: (
       legalAction?: LegalAction,
@@ -369,7 +370,11 @@ export function enterAccessFromSuccessfulRun(
   const accessServerId = run.accessServerOverride ?? run.attackedServerId;
   if (
     !run.hiddenRunnerResourceAccessStartWindowClosed &&
-    host.access.hasHiddenResourceAccessStartActions(run, accessServerId)
+    host.access.hasHiddenResourceAccessStartActions(
+      run,
+      accessServerId,
+      legalAction,
+    )
   ) {
     host.state.run = {
       ...run,

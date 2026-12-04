@@ -2078,6 +2078,20 @@ function appendGenericAbilityEffect(
     });
   }
   if (effect.kind === "private_look") {
+    if (effect.insteadOfAccess) {
+      overlay.effects.push({
+        kind: "access_replacement",
+        scope:
+          ability.condition?.kind === "current_run_server"
+            ? ability.condition.server === "rd"
+              ? "rnd"
+              : ability.condition.server
+            : "server",
+        timing: "successful_run",
+        target: "private_look",
+        repeatable: true,
+      });
+    }
     const consumed =
       ability.kind === "on_play" ||
       ability.costs?.some((cost) => cost.kind === "trash_source") === true;

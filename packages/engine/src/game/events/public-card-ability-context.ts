@@ -10,6 +10,21 @@ export function applyPublicCardAbilityContext(
   context: Record<string, unknown>,
 ): void {
   applyPublicRunStartIceMoveContext(legalAction, context);
+  const replacement = legalAction.payload;
+  if (replacement?.accessReplacementDecision !== undefined) {
+    const ids = replacement.accessReplacementSourceDefinitionIds;
+    if (
+      !["offered", "declined"].includes(
+        String(replacement.accessReplacementDecision),
+      ) ||
+      typeof ids !== "string" ||
+      !/^\d+(,\d+)*$/u.test(ids) ||
+      ids.split(",").some((id) => !isCardDefinitionId(Number(id)))
+    )
+      throw Error("public_access_replacement_window_binding_missing");
+    context.accessReplacementDecision = replacement.accessReplacementDecision;
+    context.accessReplacementSourceDefinitionIds = ids;
+  }
   const maintenance = legalAction.payload;
   if (
     maintenance?.normalMaintenanceDrawOpenedSourceDefinitionId !== undefined ||

@@ -824,4 +824,5 @@ export const CARD_CAPABILITY_IDS: readonly (readonly [number, string] | null)[] 
   [696, "abilities_on_play_repair_maintained_cards_then_draw"],
   [693, "transfer_after_ice_install"],
   [697, "scored_agenda_draw_or_install_hq"],
+  [698, "replace_archives_access_with_hq_look"],
 ];

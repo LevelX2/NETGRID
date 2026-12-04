@@ -212,54 +212,59 @@ describe("hidden-zone card implementation runtime deps", () => {
     expect(Object.keys(deps).sort()).toEqual(expected);
   });
 
-  it("delegates private look and expose callbacks with the existing parameters", () => {
-    const gameState = state();
-    const legalAction = action({ existing: true });
-    const privateLookCalls: unknown[][] = [];
-    const deps = createHiddenZoneCardImplementationRuntimeDeps(
-      host({
-        privateLookCalls,
-        exposeTargetIds: ["target" as CardInstanceId],
-      }),
-    );
+  it.each([undefined, true] as const)(
+    "delegates private look with replacement flag %s and expose callbacks",
+    (insteadOfAccess) => {
+      const gameState = state();
+      const legalAction = action({ existing: true });
+      const privateLookCalls: unknown[][] = [];
+      const deps = createHiddenZoneCardImplementationRuntimeDeps(
+        host({
+          privateLookCalls,
+          exposeTargetIds: ["target" as CardInstanceId],
+        }),
+      );
 
-    expect(
-      deps.startPrivateLook(
+      expect(
+        deps.startPrivateLook(
+          gameState,
+          legalAction,
+          sourceCardId,
+          sourceDefinitionId,
+          "rd",
+          2,
+          insteadOfAccess,
+        ),
+      ).toEqual({ publicPayload: { existing: true } });
+      expect(privateLookCalls[0]).toEqual([
         gameState,
         legalAction,
         sourceCardId,
         sourceDefinitionId,
         "rd",
         2,
-      ),
-    ).toEqual({ publicPayload: { existing: true } });
-    expect(privateLookCalls[0]).toEqual([
-      gameState,
-      legalAction,
-      sourceCardId,
-      sourceDefinitionId,
-      "rd",
-      2,
-    ]);
+        insteadOfAccess,
+      ]);
 
-    expect(
-      deps.exposeInstalledCorpCardTargets(gameState, "any_installed"),
-    ).toEqual(["target"]);
-    expect(
-      deps.exposeInstalledCorpCard(
-        gameState,
-        legalAction,
+      expect(
+        deps.exposeInstalledCorpCardTargets(gameState, "any_installed"),
+      ).toEqual(["target"]);
+      expect(
+        deps.exposeInstalledCorpCard(
+          gameState,
+          legalAction,
+          sourceCardId,
+          sourceDefinitionId,
+          "target" as CardInstanceId,
+          "any_installed",
+        ).publicPayload,
+      ).toMatchObject({
         sourceCardId,
         sourceDefinitionId,
-        "target" as CardInstanceId,
-        "any_installed",
-      ).publicPayload,
-    ).toMatchObject({
-      sourceCardId,
-      sourceDefinitionId,
-      exposedCardInstanceId: "target",
-    });
-  });
+        exposedCardInstanceId: "target",
+      });
+    },
+  );
 
   it("preserves p3_37 search-to-grip choice construction through existing handlers", () => {
     const stackProgram = "stack_program" as CardInstanceId;
