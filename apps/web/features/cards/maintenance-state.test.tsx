@@ -7,7 +7,7 @@ import de from "../../messages/de.json";
 import en from "../../messages/en.json";
 import fr from "../../messages/fr.json";
 import { CardView } from "./CardView";
-import { CostChips } from "../actions/ActionControls";
+import { CostChips, OverflowAwareActionButton } from "../actions/ActionControls";
 import { actionCostChips, boardCardActionLabel, runAwareActionButtonLabel } from "../../app/action-board-ui";
 import { CardActionsPopover } from "./CardActionsPopover";
 import { fixture } from "../../../../tests/maintenance-window/repair-reactive-group/fixture";
@@ -105,6 +105,7 @@ describe.each(locales)("maintenance presentation in $locale", (language) => {
     const crewMarkup = renderMenu(crew);
     expect(crewMarkup).toContain(language.crew);
     expect(crewMarkup).toContain(language.cost);
+    expect(crewMarkup).toContain(`aria-description="${language.messages.Actions.controls.cost.replace("{cost}", language.cost)}"`);
     expect(normal.costs.reduce((sum, cost) => sum + (cost.credits ?? 0), 0)).toBe(2);
     expect(crew.costs.reduce((sum, cost) => sum + (cost.credits ?? 0), 0)).toBe(3);
     expect(crew.costs.reduce((sum, cost) => sum + (cost.clicks ?? 0), 0)).toBe(1);
@@ -220,7 +221,37 @@ describe.each(locales)("maintenance presentation in $locale", (language) => {
     expect(markup).toContain(language.cost);
     expect(markup).toContain('class="costCreditIcon"');
     expect(markup).toContain('class="costActionIcon"');
+    const badge = markup.match(/<span class="costChip maintenance"[^>]*>([\s\S]*?)<\/span>/);
+    expect(badge?.[0]).toContain(`aria-label="${language.cost}"`);
+    expect(badge?.[0]).toContain("lucide-wrench");
+    expect(badge?.[1]?.replace(/<[^>]*>/g, "")).toBe("");
     expect(markup).not.toContain("maintenanceSourceCardId");
+  });
+
+  it.each([
+    "button primary actionButton runActionButton",
+    "button actionButton",
+    "button actionButton cardActionButton",
+  ])("explains the icon in the tooltip and accessible description on %s", (className) => {
+    const current = action([{ credits: 2 }, { maintenanceSourceCardId: "installed-source" }]);
+    const before = structuredClone(current);
+    const markup = renderToStaticMarkup(
+      <IntlProvider locale={language.locale} messages={language.messages} timeZone="UTC">
+        <OverflowAwareActionButton
+          action={current}
+          className={className}
+          label="Full action"
+          displayLabel="Short action"
+          tooltipLabel="Existing effect explanation"
+        />
+      </IntlProvider>,
+    );
+    const costDescription = language.messages.Actions.controls.cost.replace("{cost}", language.cost);
+    expect(markup).toContain(`data-tooltip="Existing effect explanation. ${costDescription}"`);
+    expect(markup).toContain(`aria-description="${costDescription}"`);
+    expect(markup).toContain('aria-label="Full action"');
+    expect(markup).toContain('class="costCreditIcon"');
+    expect(current).toEqual(before);
   });
 });
 
@@ -255,4 +286,38 @@ it("reads maintenance costs only from the legal cost contract and counts each so
   ).toEqual([
     { kind: "maintenance", amount: 2, label: "Overload 2 sources" },
   ]);
+});
+
+it("shows the number of overloaded sources without restoring the long text badge", () => {
+  const markup = renderToStaticMarkup(
+    <IntlProvider locale="en" messages={en} timeZone="UTC">
+      <OverflowAwareActionButton
+        action={action([
+          { maintenanceSourceCardId: "first" },
+          { maintenanceSourceCardId: "first" },
+          { maintenanceSourceCardId: "second" },
+        ])}
+        label="Activate"
+      />
+    </IntlProvider>,
+  );
+  const badge = markup.match(/<span class="costChip maintenance"[^>]*>([\s\S]*?)<\/span>/);
+  expect(badge?.[1]?.replace(/<[^>]*>/g, "")).toBe("2");
+  expect(markup).toContain('data-tooltip="Activate. Cost: Overload 2 sources"');
+});
+
+it("keeps existing tooltips and cost badges for actions without overload costs", () => {
+  const markup = renderToStaticMarkup(
+    <IntlProvider locale="en" messages={en} timeZone="UTC">
+      <OverflowAwareActionButton
+        action={action([{ credits: 2 }])}
+        label="Activate"
+        tooltipLabel="Existing effect explanation"
+      />
+    </IntlProvider>,
+  );
+  expect(markup).toContain('data-tooltip="Existing effect explanation"');
+  expect(markup).not.toContain("aria-description");
+  expect(markup).not.toContain('class="costChip maintenance"');
+  expect(markup).toContain('class="costCreditIcon"');
 });

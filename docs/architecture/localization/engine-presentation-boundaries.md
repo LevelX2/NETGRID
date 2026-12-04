@@ -54,6 +54,11 @@ Verzicht und Installation mit öffentlicher Quelle, Ziel und Zahlung, ohne
 vorherige Handoptionen offenzulegen. DE/EN/FR und beide Sichten werden durch
 `apps/web/app/look-what-turned-up.test.tsx` geprüft; den Ablauf führt
 [der Mechanikvertrag](../card-rules/draw-optional-grip-install.md).
+Sobald die unmittelbar folgende Entscheidung derselben Quelle bei gleicher
+Ziehzahl vorliegt, ersetzt ihr Ergebnis den reinen Auswahl-/Installationsstatus
+in der Chronik und übernimmt dessen Aktionsnummer. Offene Auswahlen bleiben
+sichtbar; zusätzliche Kosten, Ziehsteuer, Rezzen und Ziehersatz behalten ihre
+eigenen Einträge. Engine-Ereignisse und Replay werden dabei nicht verändert.
 
 Der Kartenauswahldialog zeigt die bekannte Quellenkarte sowie Aufforderung
 und vorhandene Effekthinweise oberhalb der Karten. Die Auswahl nach dem
