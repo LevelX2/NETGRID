@@ -324,6 +324,16 @@ Auswahlbeginn, bezahlte Überlastung oder Verzicht mit eigener Quellenbindung.
 `until-it-smokes-chronicle.test.ts` prüft native Ereignisse nach der
 Chronikfilterung in DE/EN/FR und aus beiden Sichten.
 
+Aktivierte Abschaltungs-/Run-Verbünde veröffentlichen ihre ausgeführte
+Enginequote mit Quelle, Fort, `prepaidRunActivationPaid` und
+`prepaidRunPaymentPending`. Die Chronik unterscheidet bezahlte Überlastung
+mit noch ausstehender Bankzahlung, unmittelbaren Runbeginn und die spätere
+bezahlte Runfortsetzung. Sie behauptet vor Ende des Zahlungsfensters keinen
+Runbeginn und bei Fortsetzung keine zweite Überlastung. Das tatsächliche
+gespeicherte Zugriffslimit stammt aus dem öffentlichen Breach-Ergebnis,
+ohne verdeckte Kartenidentitäten. `all-at-once-chronicle.test.ts` prüft
+diese Folgen und Wartung nativ in DE/EN/FR aus beiden Sichten.
+
 Neue und geänderte Karten erhalten diese Nachrichtenprüfung während ihrer
 Umsetzung. Die kleinste native Szenariomenge muss Auswahlbeginn, alle Varianten,
 Abbruch beziehungsweise Ablehnung und tatsächliche Ergebnisse abdecken.

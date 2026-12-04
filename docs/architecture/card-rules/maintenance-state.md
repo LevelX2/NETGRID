@@ -152,8 +152,9 @@ Einnahmen und weiteren Wirkungen bezahlt. Kein reparierbarer Zustand, fremde
 Quelle oder wiederholte Abschaltung erhält einen Ersatzpreis. Timing, konkrete
 Ziele und vollständige zusammengesetzte Wirkungen bleiben beim Ability-/Runowner.
 
-Der aktivierbare Verbund aus Abschaltung, festem öffentlichem Creditgewinn und
-normalem Run bestätigt seine ganze aktuelle Route vor der ersten Zahlung.
+Der aktivierbare Verbund aus Abschaltung, optionalem festem öffentlichem
+Creditgewinn und normalem Run bestätigt seine ganze aktuelle Route vor der
+ersten Zahlung.
 `game/card-implementation/prepaid-run-route.ts` verwendet dazu die tatsächlichen
 Kosten-, Gewinn-, Runstart- und Zahlungsowner auf einem privaten Zustandsklon.
 Kein legaler/bezahlbarer Zielserver bedeutet kein Angebot und keinen Teilgewinn.
@@ -163,6 +164,21 @@ exakt gebundene Runfortsetzung erlaubt. Diese Fortsetzung aktiviert die nun
 inaktive Quelle nicht neu und verbraucht weder eine zweite Aktion noch einen
 zweiten Gewinn. Quelle, Fähigkeit, Ziel, Gebühren, Phase und aktueller Zustand
 werden erneut geprüft. Ein Runstartpreis kann den gerade erhaltenen Gewinn nutzen.
+Auch ein Verbund ohne Creditgewinn verwendet diesen Owner. Er erhält die
+deklarierten Zielserver, das Zugriffslimit und die Bindung an das ursprünglich
+gewählte Fort über das Zahlungsfenster hinweg.
+
+**Alles auf einmal / All at Once (701, MW-R39)** nutzt diesen Vertrag für
+einen Run auf HQ oder F&E mit zwei zusätzlichen gespeicherten Zugriffen bei
+Erfolg auf dem gewählten Fort. Die Abschaltung liegt vor dem Run und zählt
+nicht als Überlastungsereignis innerhalb dieses Runs. Der bezahlte Run behält
+seine Wirkung bei Quellenverlust; eine andere Kopie gewährt keinen passiven
+Bonus. Wartung kostet regulär eine Aktion und zwei Credits.
+`all-at-once.test.ts` prüft beide Ziele, Kosten, MU, Zugriffslimits und
+-modifikatoren, Umleitung und Rückkehr, Quellenverlust, Abbruch, Wartung mit
+Rabatt sowie Bankfortsetzung und Replay. `all-at-once.native.test.ts` prüft
+echte KI-Entscheidungen für den Run und seine Bankfortsetzung im selben
+Runplan; daraus folgt keine Aussage über strategische Bevorzugung oder Balance.
 
 Aktivierte Fähigkeiten, neue Lifecycle-Auslösungen und passive Modifikatoren
 im überlasteten Zustand sind inaktiv. Einzigartigkeit und Installation bleiben

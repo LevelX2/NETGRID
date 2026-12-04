@@ -827,4 +827,5 @@ export const CARD_CAPABILITY_IDS: readonly (readonly [number, string] | null)[] 
   [698, "replace_archives_access_with_hq_look"],
   [699, "boost_other_fort_ice_at_run_start"],
   [699, "subroutine_end_the_run"],
+  [701, "overload_central_run_with_extra_access"],
 ];

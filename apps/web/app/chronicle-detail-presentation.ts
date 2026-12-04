@@ -96,6 +96,24 @@ export function chronicleEventDetail(
   });
   const detail = (key: string, values: Record<string, string | number> = {}) =>
     t(`details.${key}`, values);
+  if (typeof p.prepaidRunActivationPaid === "boolean") {
+    if (
+      sourceId === undefined ||
+      typeof p.prepaidRunPaymentPending !== "boolean" ||
+      typeof p.serverId !== "string"
+    )
+      throw Error("chronicle_prepaid_run_binding_missing");
+    return say(
+      p.prepaidRunPaymentPending
+        ? "overloadedRunPaymentPending"
+        : p.prepaidRunActivationPaid
+          ? "overloadedRunStarted"
+          : "prepaidRunStarted",
+      {},
+      undefined,
+      "run",
+    );
+  }
   if (hidden === "score_draw_or_install") {
     const status = s("scoreBuildStatus");
     if (status === "choice")
@@ -1972,6 +1990,12 @@ export function chronicleEventSupplement(
     boolean(p, "shufflePerformed") === true
   )
     add("stackShuffled", {});
+  if (
+    (n("baseAccessCount") ?? 1) > 1 &&
+    n("serverCardsTotal") !== undefined &&
+    action !== "access_card"
+  )
+    add("storedAccessCount", { amount: n("serverCardsTotal")! });
   if (action === "access_card" && (n("highlighterAccessBonus") ?? 0) > 0)
     add("highlighterAccess", {
       counters: known(n("highlighterCounterCount")),
