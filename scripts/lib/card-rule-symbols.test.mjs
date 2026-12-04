@@ -27,6 +27,22 @@ test("qualified credit costs keep their payment restriction and use a credit gly
   assert.deepEqual(symbols("Pay X unrestricted credits."), [{ symbol: "gridmark", amount: "X" }]);
 });
 
+test("Security Pays prints both credit gains as coins and preserves its ICE threshold", () => {
+  for (const locale of ["de", "en"]) {
+    const { text } = canonicalSample("mw_c690_security-pays", locale);
+    const groups = ruleTextGroups(text);
+    assert.deepEqual(symbols(text), [
+      { symbol: "gridmark", amount: 4 },
+      { symbol: "gridmark", amount: 1 },
+    ]);
+    assert.equal(ruleTextFromGroups(groups), text);
+    const items = groups.flatMap((group) => group.items);
+    assert.ok(items.some((item) => item.kind === "text" && item.text === "1"));
+    assert.ok(items.some((item) => item.kind === "text" &&
+      item.text === (locale === "de" ? "weiteren" : "additional")));
+  }
+});
+
 test("Region reminders require both the structured subtype and a separate canonical paragraph", () => {
   const note = "Rez a region when you install it. Install a region only if you can pay to rez it. Only one region may be installed in each fort. Trash older ones.";
   const text = `Move ice.\n\n${note}`;
