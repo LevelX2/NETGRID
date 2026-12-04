@@ -273,6 +273,17 @@ export function assertOnPlayCardImplementationAbilityCanResolve(
   ability: OnPlayCardAbilityImplementation,
 ): void {
   if (canResolveOnPlayCardImplementationAbility(deps, state, ability)) return;
+  if (
+    ability.condition?.kind === "all_of" ||
+    ability.condition?.kind === "credit_pool_at_least"
+  )
+    throw Object.assign(
+      new Error("Die Spielbedingungen der Karte sind nicht erfüllt."),
+      {
+        code: "on_play_condition_not_met",
+        owner: "assertOnPlayCardImplementationAbilityCanResolve",
+      },
+    );
   if (ability.condition?.kind === "corp_general_credits_at_most")
     throw Object.assign(
       new Error(

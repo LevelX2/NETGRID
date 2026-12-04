@@ -81,6 +81,19 @@ Die Abhängigkeitsrichtung verläuft von den Blattverträgen zu Effekten und
 Modifikatoren, anschließend zu Ability-/Domänenverträgen und zuletzt zu den
 obersten Card-Unions. Zwischen den Familien existiert kein Importzyklus.
 
+`all_of` verknüpft eine nichtleere Liste deklarativer Bedingungen. Die
+On-Play-Prüfung wertet sie beim Angebot und bei der Ausführung gegen denselben
+aktuellen Zustand aus. `credit_pool_at_least` bindet Seite und nichtnegative
+ganzzahlige Mindestmenge an deren aktuellen Creditvorrat, ohne gehostete
+Spezialvorräte hinzuzurechnen. Ungültige Schwellen und leere Verknüpfungen
+scheitern bei der CardSpec-Validierung und im Engineowner sichtbar.
+„Danke für Ihren Besuch“ kombiniert so den begonnenen Run im letzten
+Runnerzug mit zwei aktuellen Runnercredits. Die bestehenden Effekte
+`lose_credits` und `gain_credits` lösen in dieser Reihenfolge innerhalb
+derselben Operation auf; ohne erfüllte Bedingungen gibt es keine Teilwirkung.
+Beide tatsächlichen Änderungen verwenden die normale öffentliche
+Effektprojektion und den normalen Credit-Gain-Pfad einschließlich Replacements.
+
 `corp_general_credits_at_most` bindet eine nichtnegative ganzzahlige Schwelle
 an den aktuellen allgemeinen Corp-Creditvorrat. Der bestehende Producer
 `corpGeneralCreditAvailability` wird über die Runtime-Dependency injiziert und
