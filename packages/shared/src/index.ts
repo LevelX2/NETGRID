@@ -161,6 +161,7 @@ export type TimingPointId =
   | "game.checkpoint";
 
 export type ActionType =
+  | "set_hosted_credit_reservation"
   | "enter_maintenance"
   | "decline_maintenance"
   | "repair_card"
@@ -762,6 +763,13 @@ export type PublicCreditChange = {
   after: number;
 };
 
+export type PublicCreditGainWindow = {
+  choiceId: string;
+  requestedCredits: number;
+  sourceCardInstanceId?: CardInstanceId;
+  sourceDefinitionId?: CardDefinitionId;
+};
+
 /**
  * Side-safe fields shared by Chronicle, replay, AI and server projections.
  * Event-specific fields remain possible, but common semantics must use these
@@ -790,6 +798,18 @@ export type PublicEventPayload = Partial<AccessProgress> & {
   targets?: Record<string, string | number | boolean>;
   visibility?: PublicAbilityVisibility;
   resolvedEffects?: PublicResolvedGameEffect[];
+  /** Completed credit replacement and/or the next still-open gain; no ICE targets. */
+  creditGainReplacement?: {
+    opened?: PublicCreditGainWindow;
+    resolved?: PublicCreditGainWindow & {
+      poolCredits: number;
+      redirectedCredits: number;
+      hostedCredits: number;
+      interceptedCredits: number;
+      targetCardInstanceId?: CardInstanceId;
+      targetDefinitionId?: CardDefinitionId;
+    };
+  };
   /** Actual changes to the players' public credit pools over this transition. */
   creditChanges?: PublicCreditChange[];
   /** Canonically ordered aggregate mutations from this engine transition. */
@@ -816,6 +836,8 @@ export type PublicEventPayload = Partial<AccessProgress> & {
   runnerCostPenaltySupportWindowOpened?: boolean;
   runnerCostPenaltySupportWindowId?: RunnerPaymentWindowId;
   runnerCostPenaltySupportOriginalActionId?: string;
+  hostedCreditsReserved?: boolean;
+  hostedCreditsAfter?: number;
 };
 
 export type SpecialZoneKind = "set_aside" | "removed_from_game";
@@ -1077,6 +1099,7 @@ export type ChoicePresentationKey =
   | "scored_agenda_hq_shuffle_credits"
   | "trash_installed_program"
   | "generic_select_option"
+  | "encounter_counter_subroutine"
   | "printed_subroutine_mode"
   | "printed_subroutine_payment"
   | "aardvark_rez"
@@ -1694,6 +1717,8 @@ export type CardInstance = {
   /** Authoritative scoring transition; simultaneous scores share this value. */
   scoredAtStateVersion?: number;
   counters?: Partial<Record<CounterType, number>>;
+  /** Installed finite credit source excluded from automatic payments until released. */
+  hostedCreditsReserved?: true;
   /** Public installed state; repair is independent of active card text. */
   maintenance?: true;
   tapped?: boolean;
@@ -1864,11 +1889,15 @@ export type RunState = {
     | "runner_gain_agenda_point"
     | "reveal_rd_until_agenda_store_in_hq";
   conditionalAccessBonus?: {
-    kind: "no_noisy_icebreaker_or_trace";
+    kind: "no_noisy_icebreaker_or_trace" | "runner_overloaded_before_success";
     amount: number;
     sourceDefinitionId: CardDefinitionId;
   };
   conditionalAccessBonusApplied?: boolean;
+  /** A real, paid overload of an owned installed Runner source in this run. */
+  runnerMaintenanceEntryThisRun?: true;
+  /** Frozen at success, before post-success reactions; never inferred from markers. */
+  runnerMaintenanceEntryAtSuccess?: boolean;
   corpRezCostSurcharge?: import("./corp-run-rez-surcharge").CorpRunRezSurcharge;
   traceAttemptedThisRun?: boolean;
   badPublicityRunAftermath?:
@@ -2067,6 +2096,8 @@ export type RunState = {
     targetIceId?: CardInstanceId;
     originalSubroutineProvenance?: SubroutineProvenance;
     subroutineKind: SubroutineType;
+    position?: "before_existing";
+    programTarget?: "faceup_runner_controlled_programs";
     amount?: number;
     copiedSubroutine?: SubroutineDefinition;
   }>;
@@ -3851,6 +3882,8 @@ export type CounterCreditRefreshBehavior = "refill_to_capacity_if_used";
 
 export type CounterCreditPool = {
   kind: CounterCreditPoolKind;
+  /** The owner has withheld this source from current and future payment budgets. */
+  reserved?: true;
   capacity?: number;
   uses?: readonly CounterCreditUse[];
   requireHostedBreakerForIcebreakerUse?: true;

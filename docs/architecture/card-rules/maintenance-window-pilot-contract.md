@@ -11,13 +11,39 @@ zusätzliche Veröffentlichungsabnahmen gehören nicht zum Laufzeitverhalten.
 Die einmaligen Autorenquellen liegen unter
 `packages/cards/src/specs/maintenance-window/`, der Setvertrag unter
 `packages/cards/src/sets/maintenance-window.set-spec.ts`. Der gemeinsame
-Integrationsstand enthält 67 Karten: Boreas 622 und 624–689, einschließlich
+Integrationsstand enthält 70 Karten: Boreas 622 und 624–692, einschließlich
 Modulwechsel 653, Waran 654, Schichtwall 655, Anlaufreserve 656 und
 Reservestation 657. Lattice 629 und
 Wir nennen das Effizienz 638 ersetzen die früheren doppelten Definitionen 621 und 623.
 Alle implementierten Karten verwenden dieselbe normale Discovery.
 Der nächste Großauftrag 688 und Briefkasten Null 689 ergänzen den ursprünglichen
 65-Karten-Bestand mit regulären CardSpecs und eigenen DE-/EN-Kartenbildern.
+
+### Sicherheit zahlt sich aus / Security Pays (690)
+
+Die reguläre Common-Operation kostet eine Aktion und einen Credit. Ihre
+CardSpec bindet die freigegebene Studiofassung; die Definition-ID ist 690,
+das Printing `maintenance_window_mw-c34`, die Sammlernummer `MW-C34`.
+Der normale On-Play-Pfad
+führt zuerst vier Credits und danach einen weiteren Credit bei mindestens
+einem eigenen installierten ungerezzten ICE aus. Bereits enthülltes ICE
+zählt, HQ und Archives nicht. Mehrere ICE vervielfachen den Bonus nicht.
+Es entsteht weder ein Ziel noch eine Rezpflicht.
+
+Die generische Creditbedingung
+`controller_has_installed_unrezzed_ice` prüft den aktuellen Zustand beim
+jeweiligen Effekt. Die Engine liefert außerdem die aktuelle Einnahmenquote
+an die LegalAction. Investment Firm kann beide Gewinne getrennt unterbrechen;
+die vorhandene Effektfortsetzung prüft den Bonus erst nach dem ersten Gewinn.
+Öffentliche Ereignisse unterscheiden offene und abgeschlossene Gutschriften
+ohne ICE-Identität oder -Position. Die normalen Regeln für Kosten,
+Credit-Ersetzungen und Replay bleiben maßgeblich.
+
+Die fokussierten `maintenance-window-security-pays`-Tests in Engine, KI
+und Web prüfen Zonen, Rezzustand, mehrere Kopien, Kosten-Revalidierung,
+native Economy-Auswahl, beide Einnahmenfenster, Umleitung, DE/EN/FR-Chronik
+aus beiden Sichten und Replay. Illustration und Layout sind gesonderte
+Produktionsstufen.
 
 ### Aktentresor: bis zu zwei HQ-Karten
 
@@ -443,7 +469,22 @@ eine neue Beobachtungsgrenze.
 
 Pufferkern lädt bei der normalen Installation drei endliche Breakercredits
 und liefert einen MU. Der Vorrat füllt sich nicht zu Zugbeginn auf; die
-leere Hardware und ihr MU bleiben installiert. Generalüberholung nutzt den
+leere Hardware und ihr MU bleiben installiert. Die kostenlose Zahlungsanweisung
+„Vorrat aufbewahren“ schließt eine endliche installierte Runner-Breakerquelle
+bis zur ausdrücklichen Freigabe aus Zahlungen und verfügbaren Budgets aus.
+Der Vorrat bleibt sichtbar; bei fehlendem anderem Geld wird er nicht automatisch
+entsperrt. Die Anweisung gilt je Exemplar, überdauert Zugwechsel und Reconnect
+und endet beim Verlassen der Installation. Die Engine bietet und revalidiert
+`set_hosted_credit_reservation` in normalen eigenen Aktionsfenstern, auch
+während einer Begegnung. Offene Pflichtauswahlen und Korp-Reaktionsfenster
+bleiben gebunden. Umschalten verändert weder Klicks, Credits, RNG noch das
+Begegnungsfenster; es wird mit StateHash und Replay als eigener Übergang erfasst.
+Automatische Runzahlungen verbrauchen zulässige erneuerbare Quellen vor
+endlichen freigegebenen Vorräten und normalen Credits; innerhalb derselben
+Gruppe bleibt die Instanzreihenfolge deterministisch.
+`tests/maintenance-window/final-support/buffer-reservation.engine.test.ts`
+prüft tatsächliche Zahlungen, Kopien, Freigabe, Snapshots, Replay und ungültige
+Einreichungen. Generalüberholung nutzt den
 gemeinsamen Wartungskern mit gedruckten Wartungscredits minus zwei,
 mindestens null Credits. Bei bis zu zwei gedruckten Wartungscredits kostet
 die Zielzahlung nichts; ein überschießender Rabatt zahlt keine Credits aus.

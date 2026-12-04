@@ -71,6 +71,7 @@ import {
   corpGlobalIceSupportAssetInstallSignal,
 } from "./defense-install-discovery";
 import { corpAgendaPurgeDefenseChoiceSignal } from "./defense-choice-signals";
+import { corpEncounterAugmentationSignal } from "./encounter-augmentation";
 import { corpRezSubtypeChoiceSignal } from "./rez-subtype";
 import { corpIceRezPaymentChoiceSignal } from "./ice-rez-payment";
 import { corpIceRezReserveSupportSignals } from "./ice-rez-reserve-preparation";
@@ -610,6 +611,7 @@ export function buildCorpDefenseNeeds({
       ...[
         corpIceRezPaymentChoiceSignal(input, candidates),
         corpRezSubtypeChoiceSignal(input, candidates),
+        corpEncounterAugmentationSignal(input, candidates),
       ].filter((s): s is CorpGenericDefenseSignal => s !== undefined),
       ...corpRestrictedRezDefenseSignals(input, scoreProjects),
       ...defenseDrawSignals,

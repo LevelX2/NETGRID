@@ -5,7 +5,7 @@
     "scenarioPackId": "card-support-ai-supported-current",
     "scenarioId": "active_card_support_ai_supported",
     "status": "ai_supported",
-    "fingerprint": "fnv1a64x2:card-spec-ai-hint-evidence-v2:15a9b131a0fc006d"
+    "fingerprint": "fnv1a64x2:card-spec-ai-hint-evidence-v2:42b3b6230d2264bf"
   },
   "cardIds": [
     3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23,
@@ -52,7 +52,7 @@
     642, 643, 644, 645, 646, 647, 648, 649, 650, 651, 652, 653, 654, 655, 656,
     657, 658, 659, 660, 661, 662, 663, 664, 665, 666, 667, 668, 669, 670, 671,
     672, 673, 674, 675, 676, 677, 678, 679, 680, 681, 682, 683, 684, 685, 686,
-    687, 688, 689
+    687, 688, 689, 690, 691, 692
   ],
   "cards": [
     {
@@ -54854,6 +54854,242 @@
           "repair_card",
           "source_text_disable"
         ]
+      }
+    },
+    {
+      "cardId": 690,
+      "cardRulesFingerprint": "fnv1a64x2:card-rules-v1:4d73093b48eae697",
+      "planningAnnotationsFingerprint": "fnv1a64x2:card-planning-annotations-v1:30c12475c5d013c9",
+      "hint": {
+        "cardId": 690,
+        "side": "corp",
+        "cardType": "operation",
+        "aiSupportStatus": "ai_supported",
+        "roles": ["economy", "operation", "economy_operation"],
+        "planRoles": [],
+        "valueHints": {},
+        "actionCapabilitySemantics": [
+          {
+            "capabilityKey": "abilities_on_play_gain_credits",
+            "effects": [
+              {
+                "kind": "economy",
+                "scope": "corp",
+                "timing": "action",
+                "resource": "credits",
+                "target": "economy.burst_credit",
+                "amount": 4,
+                "finite": true
+              },
+              {
+                "kind": "economy",
+                "scope": "corp",
+                "timing": "action",
+                "resource": "credits",
+                "target": "economy.burst_credit",
+                "amount": 1,
+                "finite": true
+              }
+            ],
+            "functionSignals": ["economy.burst_credit", "economy.generic"]
+          }
+        ],
+        "effects": [
+          {
+            "kind": "economy",
+            "scope": "corp",
+            "timing": "action",
+            "amount": 4,
+            "finite": true
+          },
+          {
+            "kind": "economy",
+            "scope": "corp",
+            "timing": "action",
+            "amount": 1,
+            "finite": true
+          },
+          {
+            "kind": "economy",
+            "scope": "corp",
+            "timing": "action",
+            "resource": "credits",
+            "target": "economy.burst_credit",
+            "amount": 4,
+            "finite": true
+          },
+          {
+            "kind": "economy",
+            "scope": "corp",
+            "timing": "action",
+            "resource": "credits",
+            "target": "economy.burst_credit",
+            "amount": 1,
+            "finite": true
+          }
+        ],
+        "functionSignals": [
+          "economy.controller_credit_burst",
+          "economy.generic",
+          "economy.burst_credit"
+        ],
+        "tacticSignals": ["economy.controller_credit_burst"],
+        "actionTacticSignals": [
+          "effect:economy",
+          "effect_scope:corp",
+          "effect_timing:action"
+        ],
+        "costProfile": { "clicks": 1, "credits": 1 },
+        "quality": {
+          "hintReviewed": true,
+          "needsHumanReview": false,
+          "strategyCovered": false
+        },
+        "scenarioRefs": [
+          "data/scenarios/card-support-ai-supported-current.json#active_card_support_ai_supported"
+        ],
+        "requiredMechanics": ["play_operation"]
+      }
+    },
+    {
+      "cardId": 691,
+      "cardRulesFingerprint": "fnv1a64x2:card-rules-v1:dda3411cca348e88",
+      "planningAnnotationsFingerprint": "fnv1a64x2:card-planning-annotations-v1:1c2d53aabb4ac81e",
+      "hint": {
+        "cardId": 691,
+        "side": "corp",
+        "cardType": "ice",
+        "aiSupportStatus": "ai_supported",
+        "roles": ["ice", "taxing_ice", "etr_ice", "sentry_ice"],
+        "planRoles": ["protect_hq", "protect_rnd", "protect_remote"],
+        "valueHints": {},
+        "strategicRole": ["tax_tool"],
+        "effects": [
+          {
+            "kind": "etr",
+            "scope": "run_path",
+            "timing": "encounter",
+            "target": "corp_ice.end_run",
+            "finite": true
+          }
+        ],
+        "functionSignals": [
+          "corp_ice.credit_loss",
+          "corp_ice.end_run",
+          "ice.etr",
+          "tax.ice",
+          "tax.runner_credit"
+        ],
+        "tacticSignals": [
+          "corp_ice.end_run",
+          "economy.runner_credit_loss",
+          "ice.etr",
+          "tax.ice",
+          "tax.runner_credit"
+        ],
+        "actionTacticSignals": [
+          "corp.ice_protection",
+          "effect:etr",
+          "effect_scope:run_path",
+          "effect_timing:encounter"
+        ],
+        "conditions": [
+          { "kind": "requires_encounter" },
+          { "kind": "requires_unbroken_subroutine" }
+        ],
+        "costProfile": { "credits": 4 },
+        "riskTags": ["hidden_ice"],
+        "quality": {
+          "hintReviewed": true,
+          "needsHumanReview": false,
+          "strategyCovered": false
+        },
+        "scenarioRefs": [
+          "data/scenarios/card-support-ai-supported-current.json#active_card_support_ai_supported"
+        ],
+        "requiredMechanics": [
+          "encounter_ice",
+          "end_the_run",
+          "install_ice",
+          "rez_ice",
+          "subtype_killer",
+          "subtype_sentry"
+        ]
+      }
+    },
+    {
+      "cardId": 692,
+      "cardRulesFingerprint": "fnv1a64x2:card-rules-v1:4be71bfe8db291e2",
+      "planningAnnotationsFingerprint": "fnv1a64x2:card-planning-annotations-v1:f13bb79b1495e407",
+      "hint": {
+        "cardId": 692,
+        "side": "runner",
+        "cardType": "event",
+        "aiSupportStatus": "ai_supported",
+        "roles": ["event", "run_pressure"],
+        "planRoles": ["safe_probe_run", "contest_remote"],
+        "valueHints": {},
+        "actionCapabilitySemantics": [
+          {
+            "capabilityKey": "central_run_with_overload_access_bonus",
+            "effects": [
+              {
+                "kind": "future_run_effect",
+                "scope": "runner",
+                "timing": "action",
+                "target": "make_run",
+                "finite": true
+              }
+            ],
+            "functionSignals": ["run.hq", "run.make_run", "run.rnd"],
+            "targetProfiles": [
+              {
+                "schemaVersion": "target-profile-v1",
+                "kind": "use_target",
+                "timing": "on_play",
+                "targetType": "server",
+                "purpose": "make_run:central_run_with_overload_access_bonus",
+                "hiddenInfoPolicy": "legal_targets_only"
+              }
+            ]
+          }
+        ],
+        "targetProfiles": [
+          {
+            "schemaVersion": "target-profile-v1",
+            "kind": "use_target",
+            "timing": "on_play",
+            "targetType": "server",
+            "purpose": "make_run:central_run_with_overload_access_bonus",
+            "hiddenInfoPolicy": "legal_targets_only"
+          }
+        ],
+        "effects": [
+          {
+            "kind": "future_run_effect",
+            "scope": "runner",
+            "timing": "action",
+            "target": "make_run",
+            "finite": true
+          }
+        ],
+        "functionSignals": ["run.make_run", "run.hq", "run.rnd"],
+        "actionTacticSignals": [
+          "effect:future_run_effect",
+          "effect_scope:runner",
+          "effect_timing:action"
+        ],
+        "costProfile": { "clicks": 1, "credits": 1 },
+        "riskTags": ["run"],
+        "quality": {
+          "hintReviewed": true,
+          "needsHumanReview": false,
+          "strategyCovered": false
+        },
+        "scenarioRefs": [
+          "data/scenarios/card-support-ai-supported-current.json#active_card_support_ai_supported"
+        ],
+        "requiredMechanics": ["play_event", "start_run"]
       }
     }
   ]

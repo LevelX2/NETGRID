@@ -50,6 +50,7 @@ export function removeFromAllZones(state: GameState, cardId: string): void {
     (id) => id !== cardId,
   );
   if (wasInstalledCard) {
+    if (instanceBeforeMove) delete instanceBeforeMove.hostedCreditsReserved;
     clearCardCounters(state, cardId);
     // Installation-bound effects cannot follow this object through a leave/reinstall.
     // Source-bound uses and aftermath on OTHER targets intentionally survive.

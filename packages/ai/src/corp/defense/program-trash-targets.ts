@@ -60,6 +60,7 @@ export function corpProgramTrashChoiceContext(
     return {
       ...context,
       serverId: run.attackedServerId,
+      programTarget: subroutine.programTarget,
       origin: { kind: "encounter" as const, runId },
     };
   }
@@ -98,6 +99,7 @@ export function corpProgramTrashChoiceContext(
   return {
     ...context,
     serverId,
+    programTarget: subroutine.programTarget,
     origin: { kind: "trace_success" as const, traceId: trace.traceId },
   };
 }
@@ -143,6 +145,11 @@ export function rankCorpProgramTrashChoiceOptionIds(
   const visiblePrograms = new Map(
     (input.playerView.opponent.rig ?? [])
       .filter(isKnownInstalledRunnerProgram)
+      .filter(
+        (card) =>
+          context.programTarget !== "faceup_runner_controlled_programs" ||
+          card.faceup === true,
+      )
       .map((card) => [card.instanceId, card] as const),
   );
   const optionBindings = selectableOptions.map((option) => ({

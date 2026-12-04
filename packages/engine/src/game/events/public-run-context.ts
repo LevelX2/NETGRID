@@ -55,6 +55,13 @@ export function applyPublicRunStartAndAccessContext(
     "baseAccessCount",
     "installedAccessBonus",
     "effectiveAccessCount",
+    "conditionalAccessBonusApplied",
+    "additionalAccessCount",
+    "runStartExposeChoice",
+    "runStartExposeChoiceSourceDefinitionId",
+    "runStartExposePaid",
+    "runStartExposeSourceDefinitionId",
+    "runStartExposeCreditsPaid",
     "accessIndex",
     "serverCardsAccessed",
     "serverCardsTotal",
@@ -82,7 +89,11 @@ export function applyPublicRunStartAndAccessContext(
     if (typeof value === "number" || typeof value === "boolean")
       context[key] = value;
   }
-  for (const key of ["serverCardOrigin", "currentAccessGroup"]) {
+  for (const key of [
+    "serverCardOrigin",
+    "currentAccessGroup",
+    "conditionalAccessBonusKind",
+  ]) {
     const value = legalAction.payload?.[key];
     if (typeof value === "string") context[key] = value;
   }
@@ -92,6 +103,18 @@ export function applyPublicRunStartAndAccessContext(
   )
     context.installedAccessBonusSourceDefinitionIds =
       legalAction.payload.installedAccessBonusSourceDefinitionIds;
+  if (
+    legalAction.payload?.runStartExposeChoice === true ||
+    typeof legalAction.payload?.runStartExposePaid === "boolean" ||
+    typeof legalAction.payload?.conditionalAccessBonusApplied === "boolean"
+  ) {
+    const serverId = legalAction.payload?.serverId;
+    const serverLabel = publicServerLabel(state, serverId);
+    if (typeof serverId !== "string" || !serverLabel)
+      throw new Error("public_run_outcome_binding_missing");
+    context.serverId = serverId;
+    context.serverLabel = serverLabel;
+  }
   if (legalAction.payload?.runnerEventRun === true)
     context.runnerEventRun = true;
 }
@@ -129,6 +152,22 @@ export function applyPublicRunContinuationContext(
   context: Record<string, unknown>,
 ): void {
   const payload = legalAction.payload;
+  if (
+    payload?.encounterAugmentationOpened === true ||
+    typeof payload?.encounterAugmentationAccepted === "boolean"
+  ) {
+    if (!isCardDefinitionId(payload.encounterAugmentationSourceDefinitionId))
+      throw Error("public_encounter_augmentation_source_missing");
+    for (const key of [
+      "sourceDefinitionId",
+      "encounterAugmentationSourceDefinitionId",
+      "encounterAugmentationOpened",
+      "encounterAugmentationAccepted",
+      "encounterAugmentationCounterAmount",
+      "encounterAugmentationCounterTotal",
+    ])
+      if (payload[key] !== undefined) context[key] = payload[key];
+  }
   if (
     payload?.subroutineModeChoiceOpened === true ||
     typeof payload?.subroutineModeSelected === "string" ||

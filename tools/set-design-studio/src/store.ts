@@ -6793,6 +6793,12 @@ export class StudioStore {
       throw error;
     }
   }
+  /** Internal execution state; no card, project or history projections. */
+  executionState(): Pick<Snapshot, "revision" | "run" | "tasks"> {
+    const state = this.readMeta<State>("state");
+    ensure(state, "STATE_MISSING", "Studiostand fehlt.", 500);
+    return { revision: state.revision, run: state.run, tasks: state.tasks };
+  }
   snapshot(): Snapshot {
     const state = this.readMeta<State>("state");
     const owner = this.readMeta<Owner>("owner");
@@ -7615,7 +7621,7 @@ export class StudioStore {
         .prepare("INSERT INTO commands(id,signature,revision) VALUES(?,?,?)")
         .run(key, signature, state.revision + 1);
     });
-    return this.snapshot().revision;
+    return this.executionState().revision;
   }
   findTask(state: State, id: unknown): Task {
     const task = state.tasks.find(

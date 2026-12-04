@@ -652,6 +652,10 @@ export function resolveRunnerInstalledTrashImminentEvent(
   legalAction.payload = {
     ...(legalAction.payload ?? {}),
     preventedTrashCount: preventedTargetIds.length,
+    preventedPublicCardDefinitionIds: preventedTargetIds
+      .filter((id) => state.cardInstances[id]?.faceup === true)
+      .map((id) => definitionFor(state, id).id)
+      .join(","),
     trashedCount,
     trashedCardDefinitionId: trashedDefinitionIds[0] ?? "",
     trashedCardDefinitionIds: trashedDefinitionIds.join(","),

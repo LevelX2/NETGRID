@@ -76,6 +76,10 @@ import {
   withCorpHostedBankRestTurnDevelopment,
 } from "../corp/economy/economy-discovery";
 import {
+  bindSelectedCorpLiquidGain,
+  resolveCorpLiquidGainWindow,
+} from "../corp/economy/liquid-gain-continuation";
+import {
   corpCandidateIsImmediateRootRezEconomySource,
   corpOpenEconomyPlanOwnsAction,
 } from "../corp/economy/economy-signals";
@@ -248,7 +252,10 @@ import {
   runnerCentralPressureCadence,
   runnerCentralPressureHasMaterialMarginalValue,
 } from "../runner/central-pressure/central-pressure-signals";
-import { runnerCreditBankActionDispositions } from "../runner/credit-bank/credit-bank-dispositions";
+import {
+  runnerCreditBankActionDispositions,
+  runnerHostedCreditReservationDispositions,
+} from "../runner/credit-bank/credit-bank-dispositions";
 import { bindRunnerCreditBankCoverageFunding } from "../runner/credit-bank/credit-bank-coverage-funding";
 import { runnerCreditBankSignals } from "../runner/credit-bank/credit-bank-signals";
 import { reconcileRunnerCreditBankRunFunding } from "../runner/credit-bank/credit-bank-funding-revalidation";
@@ -612,6 +619,7 @@ export function choosePlanFirstLiveAction(
   ): EngineWindowResolution | undefined => {
     if (planBoundRunnerEventInstallChoice) return undefined;
     return (
+      resolveCorpLiquidGainWindow(schedulerContext, previous) ??
       resolveCorpPunishTraceWindow(schedulerContext, previous) ??
       resolveCorpSubroutineModeTraceWindow(schedulerContext, previous) ??
       resolveCorpResourceTrashWindow(schedulerContext, previous) ??
@@ -832,6 +840,7 @@ export function choosePlanFirstLiveAction(
       );
     }
   }
+  bindSelectedCorpLiquidGain(input, result, candidates);
   bindSelectedCoverageSearchAction(input, result);
   bindSelectedRunnerProgramSearchAction(input, result, candidates);
   bindSelectedRunnerRunProgramSearch(input, result);
@@ -1882,6 +1891,11 @@ export function runnerActionDispositions(
       ...(domain.recurringEconomy ?? []),
       ...(domain.resourceLifecycle ?? []),
     ].flatMap((signal) => signal.actionIds),
+  )) {
+    addDisposition(disposition);
+  }
+  for (const disposition of runnerHostedCreditReservationDispositions(
+    input.legalActions,
   )) {
     addDisposition(disposition);
   }
@@ -4216,7 +4230,9 @@ function resolveEngineWindow(
     context.input.playerView.pendingChoice?.source ===
       "corp.archives_root_install_rez" ||
     context.input.playerView.pendingChoice?.source === "corp.ice_rez_payment" ||
-    context.input.playerView.pendingChoice?.source === "corp.rez_ice_subtype"
+    context.input.playerView.pendingChoice?.source === "corp.rez_ice_subtype" ||
+    context.input.playerView.pendingChoice?.source ===
+      "ice_encounter.optional_counter_subroutine"
   ) {
     return undefined;
   }

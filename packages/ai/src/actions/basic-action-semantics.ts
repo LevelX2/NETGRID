@@ -26,6 +26,12 @@ const BASIC_ACTION_SEMANTICS: Record<
   LegalAction["type"],
   BasicActionSemanticClassification
 > = {
+  // Recognized player payment instruction; no autonomous plan claims this toggle.
+  set_hosted_credit_reservation: {
+    semanticActionType: "payment.set_hosted_credit_reservation",
+    primaryProjectionStatus: "projected",
+    confidence: "high",
+  },
   // Engine-only prototype actions: no plan/effect coverage is claimed here.
   enter_maintenance: {
     semanticActionType: "card_state.enter_maintenance",
