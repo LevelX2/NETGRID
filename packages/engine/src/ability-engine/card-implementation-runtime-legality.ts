@@ -140,6 +140,11 @@ export function canResolveActivatedCardImplementationAbility(
     sourceCardId,
   );
   return ability.effects.every((effect) => {
+    if (effect.kind === "install_hq_upgrades_same_fort_then_draw") {
+      if (!deps.canStartHqUpgradeInstall || !sourceCardId)
+        throw Error("hq_upgrade_install_legality_owner_missing");
+      return deps.canStartHqUpgradeInstall(state, sourceCardId, effect);
+    }
     if (
       effect.kind === "corp_draw_then_discard" ||
       effect.kind === "corp_rd_top_reorder_then_draw" ||

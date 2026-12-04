@@ -44,6 +44,7 @@ export function handModule(): PlanModule {
                   signal.phase === "hq_shuffle_window" ||
                   signal.phase === "rd_reorder_window" ||
                   signal.phase === "score_build_window" ||
+                  signal.phase === "hq_upgrade_install" ||
                   signal.phase === "hand_archive_window" ||
                   signal.phase === "optional_start_draw_window"
                 ? "locked_sequence"

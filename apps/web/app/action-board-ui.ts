@@ -4870,6 +4870,7 @@ export function choiceOptionPresentationLabel(
   };
 
   switch (choice.presentationKey) {
+    case "corp_hq_upgrade_install":
     case "corp_score_draw_or_install":
     case "corp_scored_ice_install": {
       if (
@@ -4910,7 +4911,8 @@ export function choiceOptionPresentationLabel(
             credits: creditLabel(cost),
           },
         );
-        return metadata?.secondaryAmount !== undefined
+        return choice.presentationKey !== "corp_hq_upgrade_install" &&
+          metadata?.secondaryAmount !== undefined
           ? label +
             actionPresentationText(locale, "choiceReplaceRootPosition", {
               position: metadata.secondaryAmount,
@@ -5661,6 +5663,9 @@ export function choicePromptPresentationLabel(
   )
     return actionPresentationText(locale, "choicePromptOrderedCards");
   switch (choice.presentationKey) {
+    case "corp_hq_upgrade_install":
+      return actionPresentationText(locale, choice.minSelections === 0
+        ? "choicePromptCorpHqUpgradeNext" : "choicePromptCorpHqUpgradeFirst");
     case "corp_score_draw_or_install":
       return actionPresentationText(locale, "choicePromptCorpScoreBuild");
     case "corp_scored_ice_install":

@@ -1,3 +1,4 @@
+import { hqUpgradeSource, selectedHqUpgradeChoice } from "../corp/hand-management/hq-upgrade-install";
 import { selectedNormalMaintenanceDraw } from "../runner/hand-development/normal-maintenance-draw";
 import { selectedCorpLiquidGainOption } from "../corp/economy/liquid-gain-continuation";
 import { selectedCorpSubroutineModeOptionIds } from "./corp-subroutine-mode-choice";
@@ -659,6 +660,8 @@ export function selectedChoicesForDecision(
       selectedRunnerGripDamageReplacement(input, action, currentPortfolio),
       "bound_runner_grip_damage_replacement",
     );
+  if (choice.source === hqUpgradeSource)
+    return resolved(selectedHqUpgradeChoice(input, action, currentPortfolio), "bound_corp_hq_upgrade");
   if (choice.source.startsWith(scoreBuildPrefix))
     return resolved(
       selectedCorpScoreBuildChoice(input, action, currentPortfolio),

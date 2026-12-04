@@ -45,6 +45,7 @@ export function chronicleEventDetail(
   const d = (...keys: string[]) => firstDefinitionId(p, keys);
   const b = (key: string) => boolean(p, key);
   const sourceId = d(
+    "upgradeBuildSourceDefinitionId",
     "scoreBuildSourceDefinitionId",
     "encounterAugmentationSourceDefinitionId",
     "sourceDefinitionId",
@@ -151,6 +152,20 @@ export function chronicleEventDetail(
       undefined,
       "run",
     );
+  }
+  if (hidden === "hq_upgrade_install") {
+    const status = s("upgradeBuildStatus"), count = n("upgradeBuildInstalledCount");
+    if (sourceId === undefined || count === undefined ||
+        n("upgradeBuildCreditsPaid") === undefined || n("upgradeBuildDrawCount") === undefined)
+      throw Error("chronicle_upgrade_build_binding_missing");
+    if (status === "choice" && count === 0) return say("upgradeBuildChoice");
+    if (!s("upgradeBuildServerId") || !["choice", "installed", "drawing", "complete"].includes(status ?? ""))
+      throw Error("chronicle_upgrade_build_result_missing");
+    return say(status === "choice" ? "upgradeBuildNext" : status === "drawing"
+      ? "upgradeBuildDrawing" : status === "installed" ? "upgradeBuildInstalled" : "upgradeBuildComplete", {
+      count, credits: n("upgradeBuildCreditsPaid")!, amount: n("upgradeBuildDrawCount")!,
+      server: chronicleServerLabel(s("upgradeBuildServerId"), t),
+    });
   }
   if (hidden === "score_draw_or_install") {
     const status = s("scoreBuildStatus");

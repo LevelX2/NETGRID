@@ -1084,6 +1084,7 @@ export type ChoiceKind =
 export type ChoicePresentationKey =
   | "corp_scored_ice_install"
   | "corp_score_draw_or_install"
+  | "corp_hq_upgrade_install"
   | "corp_archives_root_rez"
   | "corp_ice_rez_payment"
   | "successful_run_credit_replacement"
@@ -2796,6 +2797,19 @@ export type GameState = {
     encounteredIceId: CardInstanceId;
     originalLegalAction: LegalAction;
     createdAtStateVersion: number;
+  };
+  hqUpgradeInstallSequence?: {
+    originActionId: string;
+    sourceId: CardInstanceId;
+    sourceDefinitionId: CardDefinitionId;
+    eligibleCardIds: CardInstanceId[];
+    installedCardIds: CardInstanceId[];
+    serverId?: Exclude<ServerId, "new_remote">;
+    maxCards: number;
+    drawCount: number;
+    creditsPaid: number;
+    stage: "install" | "drawing";
+    handSizeBeforeDraw?: number;
   };
   hqInstallRezSequence?: HqInstallRezSequenceState;
   pendingAddTagContinuation?: PendingAddTagContinuation;

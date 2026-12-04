@@ -1,3 +1,4 @@
+import { resolveHqUpgradeInstall } from "../install/hq-upgrade-install-sequence";
 import { parseRunIdToken } from "@netgrid/shared";
 import { resolveCorpRootToHq } from "../run/corp-root-to-hq";
 import { resolveNormalMaintenanceDrawChoice } from "../turn/normal-maintenance-rewards";
@@ -822,6 +823,8 @@ export function createPendingChoiceRuntimeHosts(
               playerAction,
             ),
           ),
+        resolveHqUpgradeInstall: (state, action, player) =>
+          resolveHqUpgradeInstall(deps.installCardHost(state), action, player),
         resolveCorpRootToHq: (state, legalAction, playerAction) =>
           resolveCorpRootToHq(
             state,
