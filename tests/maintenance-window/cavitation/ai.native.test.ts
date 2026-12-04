@@ -1,0 +1,107 @@
+import { afterEach, expect, it } from "vitest";
+import { currentPostPassCounterFacts } from "../../../packages/ai/src/actions/post-pass-counter-facts";
+import { chooseAiAction } from "../../../packages/ai/src/ai-runtime-public-entrypoints";
+import { buildAiDecisionInput } from "../../../packages/ai/src/runtime/ai-decision-input";
+import { buildAiDecisionInputDto } from "../../../packages/ai/src/input-dto";
+import { resetResidentPlanPortfolioMemory } from "../../../packages/ai/src/plans/resident-plan-portfolio-memory";
+import { releaseAiMatchRuntime } from "../../../packages/ai/src/runtime/match-runtime-memory";
+import {
+  fixture,
+  counters,
+  apply,
+  assertReplay,
+  runnerDeck,
+  nextEncounter,
+  breakAndPass,
+} from "./fixture";
+
+function inputFor(state: Parameters<typeof buildAiDecisionInput>[0]) {
+  const input = buildAiDecisionInput(state, "runner", {
+    difficulty: "hard",
+    ownDeckSnapshot: {
+      deckSnapshotId: runnerDeck.id,
+      side: "runner",
+      cards: runnerDeck.cards.map((c) => ({
+        cardId: c.id,
+        quantity: c.quantity,
+      })),
+    },
+  });
+  Object.assign(input, buildAiDecisionInputDto(input));
+  return input;
+}
+afterEach(() => {
+  resetResidentPlanPortfolioMemory();
+  releaseAiMatchRuntime("cavitation-native");
+});
+it("natively chooses the funded post-pass counter route in its run owner and applies it", () => {
+  const f = fixture();
+  const start = inputFor(f.state);
+  // Isolate one real run route; the native owner establishes its reserve/origin.
+  start.legalActions = start.legalActions.filter(
+    (a) => a.type === "start_run" && a.payload?.serverId === "hq",
+  );
+  const startDecision = chooseAiAction(start);
+  const started = apply(
+    f.state,
+    start.legalActions.find((a) => a.actionId === startDecision.actionId)!,
+    startDecision.selectedChoices,
+  );
+  const state = breakAndPass(nextEncounter(started)),
+    before = structuredClone(state);
+  const input = inputFor(state);
+  const counterAction = input.legalActions.find(
+    (a) => a.actionId === counters(state)[0]!.actionId,
+  )!;
+  expect(
+    currentPostPassCounterFacts(input, counterAction),
+    JSON.stringify(counterAction),
+  ).toBeDefined();
+  const decision = chooseAiAction(input);
+  const offered = input.legalActions.find(
+    (a) => a.actionId === decision.actionId,
+  )!;
+  expect(decision).toMatchObject({ fallbackUsed: false, timeoutUsed: false });
+  expect(
+    offered.actionId,
+    JSON.stringify(decision.decisionDebug?.planFirstDecision?.dispositions),
+  ).toBe(counters(state)[0]!.actionId);
+  const plan = decision.decisionDebug!.planFirstDecision!;
+  expect(plan.selectedPlan?.moduleId).toBe("runner.convert_run_window");
+  expect(plan.selectedStep?.planInstanceId).toBe(plan.selectedPlan?.instanceId);
+  expect(plan.route).toMatchObject({
+    actionId: offered.actionId,
+    stateVersion: state.stateVersion,
+    planInstanceId: plan.selectedStep!.planInstanceId,
+    stepId: plan.selectedStep!.stepId,
+  });
+  const result = apply(state, offered, decision.selectedChoices);
+  expect(result.cardInstances[f.ice]!.counters?.strain).toBe(2);
+  expect(result.runner.credits).toBe(state.runner.credits - 2);
+  expect(result.run?.runId).toBe(state.run!.runId);
+  assertReplay(before, result);
+});
+it("keeps the legal continuation when further counters cannot lower the current strength", () => {
+  const f = fixture();
+  f.state.cardInstances[f.ice]!.counters = { strain: 20 };
+  const start = inputFor(f.state);
+  start.legalActions = start.legalActions.filter(
+    (a) => a.type === "start_run" && a.payload?.serverId === "hq",
+  );
+  const startDecision = chooseAiAction(start);
+  const started = apply(
+    f.state,
+    start.legalActions.find((a) => a.actionId === startDecision.actionId)!,
+    startDecision.selectedChoices,
+  );
+  const state = breakAndPass(nextEncounter(started));
+  expect(counters(state)).toHaveLength(1);
+  const input = inputFor(state);
+  const decision = chooseAiAction(input);
+  const action = input.legalActions.find(
+    (a) => a.actionId === decision.actionId,
+  )!;
+  expect(action.type).toBe("continue_run");
+  const after = apply(state, action, decision.selectedChoices);
+  expect(after.cardInstances[f.ice]!.counters?.strain).toBe(20);
+});

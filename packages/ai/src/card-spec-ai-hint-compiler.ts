@@ -384,6 +384,29 @@ function deriveActionCapabilitySemantics(
     },
   );
   const runnerUtility = entry.planning.engine.runnerUtilityLongtail;
+  if (runnerUtility?.kind === "add_counters_to_fully_broken_passed_ice") {
+    abilitySemantics.push({
+      capabilityKey: runnerUtility.capabilityKey,
+      costProfile: { credits: runnerUtility.cost.amount },
+      effects: [
+        {
+          kind: "persistent_counter_effect",
+          scope: "ice",
+          timing: "encounter_resolution",
+          resource: "strength",
+          target: "ice.post_pass_strain_strength_penalty",
+          amount:
+            runnerUtility.amount * runnerUtility.counterEffect.amountPerCounter,
+          finite: false,
+        },
+      ],
+      functionSignals: ["ice.strength_modifier"],
+      conditions: [
+        { kind: "requires_encounter" },
+        { kind: "requires_installed_card" },
+      ],
+    });
+  }
   if (runnerUtility?.kind === "derez_fully_broken_passed_ice") {
     if (
       (runnerUtility.cost.kind !== "credit" &&
@@ -4978,6 +5001,8 @@ function deriveExtendedRequiredMechanics(
     mechanics.add("run_duration_strength");
 
   const runnerUtilityKind = engine.runnerUtilityLongtail?.kind;
+  if (runnerUtilityKind === "add_counters_to_fully_broken_passed_ice")
+    mechanics.add("fully_break_ice_window");
   if (runnerUtilityKind === "trash_fully_broken_passed_ice")
     for (const token of [
       "fully_break_ice_window",
@@ -6518,6 +6543,10 @@ function deriveClosedExtendedCostProfile(
     if (engine.characteristics.numeric.memoryCost !== null)
       result.memory = engine.characteristics.numeric.memoryCost;
   }
+  if (
+    engine.runnerUtilityLongtail?.kind === "add_counters_to_fully_broken_passed_ice"
+  )
+    result.credits = engine.runnerUtilityLongtail.cost.amount;
   if (engine.runnerUtilityLongtail?.kind === "derez_fully_broken_passed_ice") {
     const cost = engine.runnerUtilityLongtail.cost;
     if (cost.kind === "credit") result.credits = cost.amount;
@@ -9984,6 +10013,16 @@ function appendClosedRunnerLongtailEffects(
   >[number]["planning"]["engine"],
 ): void {
   const utility = engine.runnerUtilityLongtail;
+  if (utility?.kind === "add_counters_to_fully_broken_passed_ice")
+    effects.push({
+      kind: "persistent_counter_effect",
+      scope: "ice",
+      timing: "encounter_resolution",
+      resource: "strength",
+      target: "ice.post_pass_strain_strength_penalty",
+      amount: utility.amount * utility.counterEffect.amountPerCounter,
+      finite: false,
+    });
   if (utility?.kind === "hq_access_expose_all_installed_corp_cards")
     effects.push({
       kind: "expose_info",

@@ -1,3 +1,4 @@
+import { currentPostPassCounterFacts } from "../../actions/post-pass-counter-facts";
 import { isRunnerPreEncounterInstallAction } from "./run-window-grip-install";
 import {
   isRunnerPaymentWindowId,
@@ -79,7 +80,11 @@ export function isRunnerRunWindowCandidate(
     isRunWindowSemantic(candidate) ||
     (() => {
       const action = runWindowLegalAction(input, candidate, actionsById);
-      return action !== undefined && isRunnerPreEncounterInstallAction(action);
+      return (
+        action !== undefined &&
+        (isRunnerPreEncounterInstallAction(action) ||
+          currentPostPassCounterFacts(input, action) !== undefined)
+      );
     })() ||
     (input.playerView.run !== undefined &&
       candidate.sourceKind === "card" &&

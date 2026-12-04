@@ -36,6 +36,9 @@ export function installedIceCounterStrength(
     byType.set(type, amount);
   };
   for (const implementation of CARD_IMPLEMENTATIONS) {
+    const postPass = implementation.runnerUtilityLongtail;
+    if (postPass?.kind === "add_counters_to_fully_broken_passed_ice")
+      register(postPass.counterType, postPass.counterEffect.amountPerCounter);
     const entry = implementation.iceEncounter;
     if (entry?.kind === "optional_counter_for_subroutine")
       register(entry.counterType, entry.counterEffect.amountPerCounter);
@@ -84,6 +87,12 @@ export function applyDeclaredIceCounterMinimum(
 ): number {
   let result = strength;
   for (const implementation of CARD_IMPLEMENTATIONS) {
+    const postPass = implementation.runnerUtilityLongtail;
+    if (
+      postPass?.kind === "add_counters_to_fully_broken_passed_ice" &&
+      (counters?.[postPass.counterType] ?? 0) > 0
+    )
+      result = Math.max(result, postPass.counterEffect.minimumStrength);
     const entry = implementation.iceEncounter;
     if (
       entry?.kind === "optional_counter_for_subroutine" &&
@@ -293,6 +302,51 @@ export function removeIceCounters(
     before: amount,
     amount,
     after: 0,
+    scope: {
+      kind: "installed_corp_card",
+      serverId: server.id,
+      area: "ice",
+      positionKey: `ice:${server.ice.indexOf(targetId)}`,
+    },
+  };
+}
+
+/** Neutral mutation shared by installed-ICE counter producers. */
+export function addInstalledIceCounters(
+  state: GameState,
+  targetId: CardInstanceId,
+  counterType: CounterType,
+  amount: number,
+): PublicCounterMutation {
+  const target = state.cardInstances[targetId];
+  const server = state.corp.servers.find((s) => s.ice.includes(targetId));
+  if (
+    !target ||
+    target.controller !== "corp" ||
+    !server ||
+    target.zone.side !== "corp" ||
+    target.zone.zone !== "serverIce" ||
+    target.zone.serverId !== server.id
+  )
+    throw Error("ICE_COUNTER_TARGET_INVALID");
+  const before = target.counters?.[counterType] ?? 0;
+  const after = before + amount;
+  if (
+    !Number.isSafeInteger(amount) ||
+    amount <= 0 ||
+    !Number.isSafeInteger(before) ||
+    before < 0 ||
+    !Number.isSafeInteger(after)
+  )
+    throw Error("ICE_COUNTER_AMOUNT_INVALID");
+  target.counters = { ...target.counters, [counterType]: after };
+  return {
+    schemaVersion: PUBLIC_COUNTER_MUTATION_SCHEMA_VERSION,
+    operation: "add",
+    counterType,
+    before,
+    amount,
+    after,
     scope: {
       kind: "installed_corp_card",
       serverId: server.id,

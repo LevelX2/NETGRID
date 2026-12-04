@@ -846,4 +846,5 @@ export const CARD_CAPABILITY_IDS: readonly (readonly [number, string] | null)[] 
   [712, "icebreaker_abilities_break_subroutine"],
   [712, "icebreaker_abilities_increase_strength"],
   [712, "trash_prevention_sources_prevent_installed_card_trash"],
+  [714, "strain_fully_broken_passed_ice"],
 ];

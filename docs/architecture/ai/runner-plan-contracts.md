@@ -3575,6 +3575,18 @@ verfügbare Abwehraktion.
 
 ## 8. `runner.convert_run_window`
 
+Ein bezahlter Post-Pass-Countereffekt verwendet denselben Run-Owner.
+`currentPostPassCounterFacts` bindet die aktuelle Capability, Quelle, Ziel,
+Run-ID, Version, Kosten und öffentliche Engine-Stärkequote nach dem
+DTO-Durchlauf. Der Owner verlangt eine frische erhaltene Runreserve,
+weiterhin bezahlbaren Zugriff und eine tatsächliche Stärkesenkung. Die
+Counter bleiben ein bedingter Vorteil für spätere Begegnungen; die Bewertung
+verspricht keinen weiteren Run oder garantierte Brecheinsparungen. Die
+Kostenprojektion endet nach Zahlung an einer Engine-Fortsetzungsgrenze.
+`tests/maintenance-window/cavitation/ai.native.test.ts` startet einen nativen
+Runplan, wählt am wirklichen Post-Pass-Fenster und prüft Plan-, Step- und
+Routenbindung sowie erfolgreiche Engine-Anwendung.
+
 Ein kanonisch gebundener Post-Pass-Derez, der den Run fortsetzt und seine
 Quelle in Wartung versetzt, wird getrennt vom Derez mit Run-Abbruch bewertet.
 Der aktuelle Owner verlangt das gerade vollständig gebrochene, passierte ICE,

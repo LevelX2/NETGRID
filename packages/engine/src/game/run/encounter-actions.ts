@@ -589,6 +589,7 @@ function breakHasNoDamageOrSecondaryPurpose(
     );
     const utility = implementation?.runnerUtilityLongtail;
     return (
+      utility?.kind === "add_counters_to_fully_broken_passed_ice" ||
       utility?.kind === "trash_fully_broken_passed_ice" ||
       utility?.kind === "derez_fully_broken_passed_ice" ||
       utility?.kind === "derez_fully_broken_passed_ice_and_end_run" ||

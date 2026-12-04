@@ -214,6 +214,8 @@ const LEGAL_ACTION_PAYLOAD_KEYS = new Set<string>([
   "iceCounterSecondTargetId",
   "iceCounterSecondTargetDefinitionId",
   "iceCounterTargetBindingJson",
+  "iceStrengthBefore",
+  "iceStrengthAfter",
   "postInstallRezQuoteExpiresAtStateVersion",
   "postInstallRezQuoteComplete",
   "postInstallRezQuoteCostKind",
