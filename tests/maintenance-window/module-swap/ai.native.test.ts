@@ -175,7 +175,7 @@ it("rejects missing, shifted, contradictory or extra quote fields before making 
     const a = structuredClone(offered);
     if (mode === "missing") delete a.runnerProgramSwapQuote;
     if (mode === "version") a.runnerProgramSwapQuote!.stateVersion++;
-    if (mode === "source") a.runnerProgramSwapQuote!.eventCardId = f.returned;
+    if (mode === "source") a.runnerProgramSwapQuote!.sourceCardId = f.returned;
     if (mode === "target") a.payload!.secondTargetCardId = f.returned;
     if (mode === "extra")
       Object.assign(a.runnerProgramSwapQuote!, { invented: 1 });

@@ -105,6 +105,36 @@ export function buildEventWithHost(
     actionContext.hostedCreditsReserved = source.hostedCreditsReserved === true;
     actionContext.hostedCreditsAfter = source.counters?.bit ?? 0;
   }
+  const exchange =
+    legalAction.runnerProgramSwapQuote ??
+    previousState.pendingRunnerProgramSwap;
+  if (
+    exchange &&
+    (legalAction.runnerProgramSwapQuote || !state.pendingRunnerProgramSwap)
+  ) {
+    const source = previousState.cardInstances[exchange.sourceCardId];
+    const returned = previousState.cardInstances[exchange.returnedProgramId];
+    const installed = state.cardInstances[exchange.programCardId];
+    if (!source || !returned || !installed)
+      throw Error("public_program_swap_binding_missing");
+    actionContext.programSwapSourceDefinitionId = source.definitionId;
+    actionContext.returnedProgramDefinitionId = returned.definitionId;
+    actionContext.programSwapStatus = state.pendingRunnerProgramSwap
+      ? "installation_pending"
+      : legalAction.runnerProgramSwapQuote
+        ? "exchanged"
+        : "installed";
+    if (!state.pendingRunnerProgramSwap) {
+      actionContext.installedProgramDefinitionId = installed.definitionId;
+      actionContext.programSwapInstallCredits =
+        legalAction.runnerProgramSwapQuote
+          ? legalAction.runnerProgramSwapQuote.installCredits
+          : previousState.pendingRunnerProgramSwap!.installAction.costs.reduce(
+              (sum, cost) => sum + (cost.credits ?? 0),
+              0,
+            );
+    }
+  }
   let resolvedEffects: PublicResolvedGameEffect[] | undefined =
     legalAction.resolvedEffects?.map((effect, effectId) => ({
       ...effect,
@@ -474,7 +504,7 @@ function publicLabel(legalAction: LegalAction): string {
     legalAction.payload?.cardImplementationEffectKind ===
     "return_installed_program_then_install_grip_program"
   )
-    return "Runner spielt ein Programmwechsel-Event.";
+    return "Runner tauscht ein installiertes Programm aus.";
   if (legalAction.payload?.corpIceRezPaymentChoiceOpened === true)
     return legalAction.type === "play_operation"
       ? "Korp spielt eine Operation."

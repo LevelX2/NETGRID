@@ -14,7 +14,11 @@ export function visibleRunnerEncounterIceStrengthQuote(
   action: LegalAction,
   project: () => GameState,
 ): RunnerEncounterIceStrengthQuote | undefined {
-  if (action.side !== "runner" || action.type !== "activated_card_ability")
+  if (
+    !state.run ||
+    action.side !== "runner" ||
+    action.type !== "activated_card_ability"
+  )
     return;
   const source = state.cardInstances[action.source];
   const definition = source && CARD_DEFINITIONS_BY_ID[source.definitionId];

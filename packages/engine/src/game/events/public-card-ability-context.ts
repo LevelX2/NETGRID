@@ -139,6 +139,8 @@ export function applyPublicCardAbilityContext(
       if (typeof value === "number") context[key] = value;
     }
     context.returnedToGrip = legalAction.payload.returnedToGrip === true;
+    context.programInstallContinuationOpened =
+      legalAction.payload.programInstallContinuationOpened === true;
   }
   if (legalAction.payload?.agendaAbility === "agenda_purge") {
     context.agendaAbility = "agenda_purge";

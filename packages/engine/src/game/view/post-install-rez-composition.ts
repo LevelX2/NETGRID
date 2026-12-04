@@ -101,6 +101,7 @@ const FAMILIES = {
   icebreakerSubtypeChange: "local",
   runnerRunStrengthBoost: "local",
   runnerEventTargetedEffect: "local",
+  runnerProgramSwap: "local",
   damagePreventionSources: "local",
   flatlineReplacementSources: "local",
   tagPreventionSources: "local",

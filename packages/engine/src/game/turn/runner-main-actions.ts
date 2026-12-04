@@ -375,6 +375,19 @@ export function buildRunnerMainActions(
     host.runner.uniqueDirectLongtailImplementationForCard;
 
   const actions: LegalAction[] = [...maintenanceRepairActions(state)];
+  for (const id of [
+    ...state.runner.rig.programs,
+    ...state.runner.rig.hardware,
+    ...state.runner.rig.resources,
+  ]) {
+    if (
+      engineCardByDefinitionId(state.cardInstances[id]!.definitionId)?.engine
+        .runnerProgramSwap
+    )
+      actions.push(
+        ...buildRunnerProgramSwapActions(host, id, definitionFor(state, id)),
+      );
+  }
   const runnerRunPayment = host.run.runDurationPaymentHost(state);
   // Credit sources do not change while the options for this state are built.
   let programCredits: number | undefined;

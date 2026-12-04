@@ -52,6 +52,7 @@ export type CardSpecCardImplementation = {
   | "runnerCounterEffects"
   | "runnerEventLongtail"
   | "runnerEventTargetedEffect"
+  | "runnerProgramSwap"
   | "runnerRunStrengthBoost"
   | "runnerUtilityLongtail"
   | "scoredAgenda"
@@ -218,6 +219,7 @@ const CARD_SPEC_IMPLEMENTATION_FAMILY_LIST = [
   "runnerCounterEffects",
   "runnerEventLongtail",
   "runnerEventTargetedEffect",
+  "runnerProgramSwap",
   "runnerRunStrengthBoost",
   "runnerUtilityLongtail",
   "scoredAgenda",

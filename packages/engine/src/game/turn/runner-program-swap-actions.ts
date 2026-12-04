@@ -6,7 +6,6 @@ import type {
 } from "@netgrid/shared";
 import { cloneGameStateForAction } from "../apply-action-state";
 import { cleanupUninstalledMaintenance } from "../state/maintenance-state";
-import { fixedPlayCostCredits } from "../payment/play-cost";
 import {
   canReturnProgramForSwap,
   isPaidRunnerProgramSwapInstall,
@@ -30,11 +29,11 @@ export type RunnerProgramSwapOfferHost = RunnerProgramInstallOfferHost & {
 /** Real cost transition followed by the same normal install owner used in main phase. */
 export function buildRunnerProgramSwapActions(
   host: RunnerProgramSwapOfferHost,
-  eventId: CardInstanceId,
+  sourceId: CardInstanceId,
   definition: CardDefinition,
 ): LegalAction[] {
   const { state } = host;
-  const binding = runnerProgramSwapBinding(state, eventId);
+  const binding = runnerProgramSwapBinding(state, sourceId);
   if (
     !binding ||
     state.activeSide !== "runner" ||
@@ -45,7 +44,7 @@ export function buildRunnerProgramSwapActions(
     state.runner.clicks < 1
   )
     return [];
-  const playCost = fixedPlayCostCredits(definition);
+  const playCost = binding.credits;
   if (state.runner.credits < playCost) return [];
   const originalHandPrograms = state.runner.grip.filter((id) => {
     const c = state.cardInstances[id];
@@ -75,9 +74,9 @@ export function buildRunnerProgramSwapActions(
             const action = buildLegalAction(
               state,
               "runner",
-              "play_event",
+              binding.actionType,
               `${definition.title}: ${host.cards.definitionFor(state, returnId).title} → ${host.cards.definitionFor(state, programId).title}`,
-              eventId,
+              sourceId,
               [
                 {
                   clicks: 1,
@@ -88,7 +87,7 @@ export function buildRunnerProgramSwapActions(
               ],
               {
                 ...install.payload,
-                cardId: eventId,
+                cardId: sourceId,
                 targetCardId: returnId,
                 secondTargetCardId: programId,
                 cardImplementationCapabilityBindingKind:
@@ -99,7 +98,7 @@ export function buildRunnerProgramSwapActions(
               },
               {
                 abilityRef: {
-                  sourceCardInstanceId: eventId,
+                  sourceCardInstanceId: sourceId,
                   sourceAbilityId: binding.capabilityId,
                 },
                 targetRequirements: [
@@ -127,7 +126,7 @@ export function buildRunnerProgramSwapActions(
               schemaVersion: "runner-program-swap-v1",
               actionId: action.actionId,
               stateVersion: state.stateVersion,
-              eventCardId: eventId,
+              sourceCardId: sourceId,
               returnedProgramId: returnId,
               programCardId: programId,
               normalInstallActionId: install.actionId,

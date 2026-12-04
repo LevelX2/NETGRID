@@ -384,11 +384,15 @@ export function boundCurrentStepProjection(
         liquidCreditCost: quoted.creditCost,
         boundaryKind: "engine_continuation",
         knownZoneMoves: [
-          {
-            instanceId: f.event.instanceId,
-            fromZoneId: "own_hand",
-            toZoneId: "projected_committed",
-          },
+          ...(action.type === "play_event"
+            ? [
+                {
+                  instanceId: f.source.instanceId,
+                  fromZoneId: "own_hand",
+                  toZoneId: "projected_committed",
+                },
+              ]
+            : []),
           {
             instanceId: f.target.instanceId,
             fromZoneId: "own_hand",
