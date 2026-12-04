@@ -1,5 +1,6 @@
 import { isTraceId, type GameState, type LegalAction } from "@netgrid/shared";
 import { RUNNER_PROGRAM_TRASH_BEFORE_INSTALL_ABILITY_ID } from "../../mechanics/public-payload-schema";
+import { runnerInstalledCardIds } from "../state/card-server-lookup";
 
 export function applyPublicChoiceContext(
   state: GameState,
@@ -7,6 +8,50 @@ export function applyPublicChoiceContext(
   context: Record<string, unknown>,
 ): void {
   const startOrder = state.pendingChoice;
+  if (startOrder?.source.startsWith("runner_start.order:")) {
+    if (
+      startOrder.side !== "runner" ||
+      startOrder.choiceId !== `runner_start_order_${state.stateVersion}` ||
+      startOrder.stateVersion !== state.stateVersion ||
+      startOrder.options.length < 2
+    )
+      throw Error("public_runner_start_order_binding_invalid");
+    const installed = new Set(runnerInstalledCardIds(state));
+    const visibleDefinitions: number[] = [];
+    let hiddenSources = 0;
+    for (const option of startOrder.options) {
+      const id = typeof option.value === "string" ? option.value : undefined;
+      const source = id ? state.cardInstances[id] : undefined;
+      const delayedAgenda =
+        id &&
+        state.delayedAccessEffects?.some(
+          (entry) =>
+            entry.kind === "delayed_agenda_access_replacement" &&
+            entry.resolveAt === "runner_start_turn" &&
+            entry.agendaId === id &&
+            source?.zone.side === "corp" &&
+            source.zone.zone === "serverRoot" &&
+            source.zone.serverId === entry.serverId &&
+            state.corp.servers.some(
+              (server) =>
+                server.id === entry.serverId && server.root.includes(id),
+            ),
+        );
+      if (
+        !id ||
+        !source ||
+        option.id !== "source_" + id ||
+        !(installed.has(id) || delayedAgenda)
+      )
+        throw Error("public_runner_start_order_source_invalid");
+      // A private delayed agenda or facedown resource never publishes its identity.
+      if (source.faceup) visibleDefinitions.push(source.definitionId);
+      else hiddenSources++;
+    }
+    context.runnerStartOrderOpened = true;
+    context.runnerStartOrderSourceDefinitionIds = visibleDefinitions.join(",");
+    context.runnerStartOrderHiddenSourceCount = hiddenSources;
+  }
   if (startOrder?.source.startsWith("corp_start.order:")) {
     if (
       startOrder.choiceId !== `corp_start_order_${state.stateVersion}` ||

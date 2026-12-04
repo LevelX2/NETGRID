@@ -136,7 +136,8 @@ export function createTurnRunnerStartRuntimeResolvers(
     flags.stoleGrayOpsAgendaThisTurn = false;
     flags.stoleBlackOpsAgendaThisTurn = false;
     flags.runAttemptsThisTurn = 0;
-    flags.runAttemptsLastTurn = 0;
+    // Last-turn history remains available to due start effects and their choices.
+    // The next Runner turn-end replaces it, including a turn with no runs.
     flags.successfulHqRunThisTurn = false;
     flags.successfulRdRunThisTurn = false;
     flags.successfulRunThisTurn = false;
