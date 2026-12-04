@@ -1,0 +1,247 @@
+import { listPublicCardViews } from "@netgrid/cards/server";
+import {
+  buildMatchPlayerOffer,
+  getPlayerView,
+  hashState,
+} from "@netgrid/engine";
+import { renderToStaticMarkup } from "react-dom/server";
+import { IntlProvider } from "use-intl/react";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { encounterIce } from "../../../../packages/engine/src/test-fixtures/mechanic-smoke-fixtures";
+import {
+  fixture,
+  choose,
+} from "../../../../tests/maintenance-window/mule/fixture";
+import { fixture as bodyguardFixture } from "../../../../tests/maintenance-window/bodyguard/fixture";
+import {
+  choiceOptionPresentationTooltip,
+  runBreakerActionHint,
+} from "../../app/action-board-ui";
+import type { AppLocale } from "../../i18n/locale";
+import type { PlayerView } from "../../lib/presented-player-view";
+import de from "../../messages/de.json";
+import en from "../../messages/en.json";
+import fr from "../../messages/fr.json";
+import { LegalActionsPanel } from "../actions/LegalActionsPanel";
+import { CardImagePreferenceContext } from "../cards/card-display-settings";
+import { CatalogCardPresentationsProvider } from "../catalog/catalog-card-presentations";
+import { RunTimelineOverlay } from "./RunTimelineOverlay";
+
+vi.mock("react-dom", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("react-dom")>()),
+  createPortal: (children: unknown) => children,
+}));
+
+const messages = { de, en, fr };
+const presentations = Object.fromEntries(
+  listPublicCardViews().map((card) => [card.cardDefinitionId, card]),
+);
+const noop = () => {};
+
+function renderChoice(
+  view: PlayerView,
+  locale: AppLocale,
+  area: "run" | "panel",
+) {
+  return renderToStaticMarkup(
+    <IntlProvider
+      locale={locale}
+      messages={messages[locale]}
+      timeZone="Europe/Berlin"
+    >
+      <CatalogCardPresentationsProvider value={presentations}>
+        <CardImagePreferenceContext.Provider
+          value={{
+            cardImageSourcePreference: "netgrid",
+            cardLanguage: "en",
+            showSetBadges: false,
+          }}
+        >
+          {area === "run" ? (
+            <RunTimelineOverlay
+              view={view}
+              legalActions={view.legalActions}
+              runActions={view.legalActions}
+              cardDetailsById={{}}
+              actionDisabled={false}
+              corpRunAutoPassActive={false}
+              onAction={noop}
+              onChoiceOption={noop}
+              onCorpRunAutoPassEnabled={noop}
+            />
+          ) : (
+            <LegalActionsPanel
+              view={view}
+              primaryActions={view.legalActions}
+              contextualActions={[]}
+              selectedContext={null}
+              hasHiddenContextActions={false}
+              actionCapacities={{ corp: 3, runner: 4 }}
+              priorityWindowHoldEnabled={false}
+              disabled={false}
+              selectedDiscardOptionIds={[]}
+              selectedFieldCardChoiceOptionIds={[]}
+              onAction={noop}
+              onChoiceOption={noop}
+              onChoiceOptions={noop}
+              onDiscardChoiceToggle={noop}
+              onFieldCardChoiceClear={noop}
+              onPriorityWindowHoldEnabled={noop}
+              enrichCard={(card) => card}
+              connection="online"
+              onClearContext={noop}
+            />
+          )}
+        </CardImagePreferenceContext.Provider>
+      </CatalogCardPresentationsProvider>
+    </IntlProvider>,
+  );
+}
+
+const expected = {
+  de: {
+    add: "Subroutine für 1 Belastungsmarker",
+    decline: "Unverändert lassen",
+    prompt:
+      "Für diese Begegnung eine Subroutine voranstellen, die ein Runnerprogramm trasht?",
+    effect: "Trashe 1 offen installiertes Runnerprogramm deiner Wahl.",
+    matching: "Passender Eisbrecher: Leibwächter",
+    breaker: "Leibwächter",
+    missing: "Kein passender Eisbrecher für dieses ICE verfügbar.",
+  },
+  en: {
+    add: "Add subroutine for 1 strain counter",
+    decline: "Leave unchanged",
+    prompt:
+      "For this encounter, add a subroutine before the others that trashes a Runner program?",
+    effect: "Trash 1 face-up installed Runner program of your choice.",
+    matching: "Matching icebreaker: Bodyguard",
+    breaker: "Bodyguard",
+    missing: "No matching icebreaker available for this ice.",
+  },
+  fr: {
+    add: "Ajouter la routine pour 1 marqueur de tension",
+    decline: "Ne rien changer",
+    prompt:
+      "Pour cette rencontre, ajouter avant les autres une routine qui efface un programme du Runner ?",
+    effect:
+      "Effacez 1 programme du Runner installé face visible de votre choix.",
+    matching: "Brise-glace adapté : Bodyguard",
+    breaker: "Bodyguard",
+    missing: "Aucun brise-glace adapté à cette glace n’est disponible.",
+  },
+};
+
+describe("encounter decision presentation", () => {
+  beforeEach(() => vi.stubGlobal("document", { body: {} }));
+  afterEach(() => vi.unstubAllGlobals());
+
+  it.each(["de", "en", "fr"] as const)(
+    "renders compact Mule options and complete tooltips in %s, in native and numbered views",
+    (locale) => {
+      const { state } = fixture();
+      const beforeHash = hashState(state);
+      const native = getPlayerView(state, "corp");
+      expect(getPlayerView(state, "runner").pendingChoice).toBeUndefined();
+      const text = expected[locale];
+      for (const view of [native, buildMatchPlayerOffer(native)]) {
+        const before = structuredClone(view);
+        for (const area of ["run", "panel"] as const) {
+          const markup = renderChoice(view, locale, area);
+          const testId =
+            area === "run" ? "run-choice-button" : "generic-choice-button";
+          const buttons = [
+            ...markup.matchAll(
+              new RegExp(
+                `<button\\b([^>]*data-testid="${testId}"[^>]*)>(.*?)<\\/button>`,
+                "gs",
+              ),
+            ),
+          ];
+          expect(buttons).toHaveLength(2);
+          expect(buttons[0]![2]).toContain(
+            `class="actionButtonLabel">${text.add}</span>`,
+          );
+          expect(buttons[1]![2]).toContain(
+            `class="actionButtonLabel">${text.decline}</span>`,
+          );
+          for (const [index, option] of view.pendingChoice!.options.entries()) {
+            const tooltip = choiceOptionPresentationTooltip(
+              view.pendingChoice!,
+              option,
+              locale,
+            )!;
+            expect(buttons[index]![1]).toContain(`data-tooltip="${tooltip}"`);
+            expect(buttons[index]![1]).toContain(
+              `aria-label="${index === 0 ? text.add : text.decline}. ${tooltip}"`,
+            );
+          }
+          expect(buttons[0]![1]).toContain(text.effect);
+          expect(buttons[0]![1]).toContain("−1");
+          if (area === "run") {
+            expect(markup).toContain(
+              `<p class="runChoiceHint">${text.prompt}</p>`,
+            );
+            expect(markup).not.toContain('class="runHint runChoiceHint"');
+            expect(markup).not.toContain("?.");
+          }
+        }
+        expect(view).toEqual(before);
+      }
+      expect(hashState(state)).toBe(beforeHash);
+    },
+  );
+
+  it.each(["de", "en", "fr"] as const)(
+    "uses interface-language breaker names in the real %s Run window, independently of card language",
+    (locale) => {
+      const setup = bodyguardFixture([712]);
+      const state = encounterIce(setup.state, "rd", 691);
+      const native = getPlayerView(state, "corp");
+      expect(
+        native.opponent.rig!.find((card) => card.definitionId === 712)!.title,
+      ).toBe("Bodyguard");
+      for (const view of [native, buildMatchPlayerOffer(native)]) {
+        expect(renderChoice(view, locale, "run")).toContain(
+          `<p class="runHint runBreakerHint">${expected[locale].matching}</p>`,
+        );
+      }
+      const runner = getPlayerView(choose(state, "decline"), "runner");
+      for (const view of [runner, buildMatchPlayerOffer(runner)]) {
+        const hint = runBreakerActionHint(
+          view,
+          view.legalActions,
+          presentations,
+          locale,
+        );
+        expect(hint).toContain(expected[locale].breaker);
+        if (locale === "de") expect(hint).not.toContain("Bodyguard");
+      }
+      const hidden = structuredClone(native);
+      for (const card of hidden.opponent.rig!) card.known = false;
+      expect(
+        runBreakerActionHint(hidden, [], presentations, locale),
+      ).toBeNull();
+      runner.own.rig = [];
+      expect(runBreakerActionHint(runner, [], presentations, locale)).toBe(
+        expected[locale].missing,
+      );
+    },
+  );
+
+  it("localizes multiple visible matching breakers and keeps the summary bounded", () => {
+    const setup = bodyguardFixture([712, 712, 712]);
+    const view = getPlayerView(encounterIce(setup.state, "rd", 691), "corp");
+    expect(runBreakerActionHint(view, [], presentations, "de")).toBe(
+      "Passende Eisbrecher: Leibwächter, Leibwächter …",
+    );
+  });
+
+  it("requires the actual counter amount for the complete tooltip", () => {
+    const choice = getPlayerView(fixture().state, "corp").pendingChoice!;
+    delete choice.options[0]!.metadata!.amount;
+    expect(() =>
+      choiceOptionPresentationTooltip(choice, choice.options[0]!, "de"),
+    ).toThrow("choice_encounter_augmentation_counter_amount_missing");
+  });
+});

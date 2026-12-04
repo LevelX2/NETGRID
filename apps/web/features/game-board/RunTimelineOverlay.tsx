@@ -32,6 +32,7 @@ import {
   breachHighlighterAccessHint,
   breachProgressLabel,
   choiceOptionPresentationLabel,
+  choiceOptionPresentationTooltip,
   choicePromptPresentationLabel,
   choiceOptionCostChips,
   currentRunTimelineStep,
@@ -195,7 +196,12 @@ export function RunTimelineOverlay({
   const breachProgress = breachProgressLabel(view, locale);
   const breachHighlighterHint = breachHighlighterAccessHint(view);
   const headerStatus = runWindowStatusLabel(view, locale);
-  const breakerHint = runBreakerActionHint(view, legalActions);
+  const breakerHint = runBreakerActionHint(
+    view,
+    legalActions,
+    cardPresentationsById,
+    locale,
+  );
   const positionStyle: CSSProperties =
     position.kind === "custom"
       ? {
@@ -328,6 +334,7 @@ export function RunTimelineOverlay({
         {runChoice && choiceAction ? (
           <div
             className={`runActionBar${runChoice.presentationKey === "printed_subroutine_mode" ? " subroutineModeChoice" : ""}`}
+            role="group"
             aria-label={choicePromptPresentationLabel(
               runChoice,
               locale,
@@ -336,7 +343,7 @@ export function RunTimelineOverlay({
             data-testid="run-choice-action-bar"
           >
             {runChoiceStatus ? (
-              <p className="runHint runChoiceHint">{runChoiceStatus}</p>
+              <p className="runChoiceHint">{runChoiceStatus}</p>
             ) : null}
             {runChoice.options.map((option) => {
               const mode = printedSubroutineModeOptionPresentation(
@@ -344,6 +351,9 @@ export function RunTimelineOverlay({
                 option,
                 locale,
               );
+              const tooltip =
+                mode?.tooltip ??
+                choiceOptionPresentationTooltip(runChoice, option, locale);
               const displayCostChips = choiceOptionCostChips(option);
               const costLabel = displayCostChips[0]?.label;
               const optionLabel = choiceOptionPresentationLabel(
@@ -361,10 +371,10 @@ export function RunTimelineOverlay({
                   className={`button primary actionButton runActionButton${mode?.overload ? " overloadModeButton" : ""}`}
                   key={option.id}
                   label={
-                    mode ? `${accessibleLabel}. ${mode.tooltip}` : accessibleLabel
+                    tooltip ? `${accessibleLabel}. ${tooltip}` : accessibleLabel
                   }
                   displayLabel={optionLabel}
-                  {...(mode ? { tooltipLabel: mode.tooltip } : {})}
+                  {...(tooltip ? { tooltipLabel: tooltip } : {})}
                   displayCostChips={
                     displayCostChips.length > 0 ? displayCostChips : undefined
                   }
@@ -616,7 +626,7 @@ function runChoiceStatusLabel(
   }
   const prompt = normalizeVisibleTerms(labels.prompt.trim());
   if (!prompt) return null;
-  return prompt.endsWith(".") ? prompt : `${prompt}.`;
+  return /[.!?…]$/u.test(prompt) ? prompt : `${prompt}.`;
 }
 
 function accessAmbushChoiceAmount(
