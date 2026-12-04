@@ -5,7 +5,7 @@
     "scenarioPackId": "card-support-ai-supported-current",
     "scenarioId": "active_card_support_ai_supported",
     "status": "ai_supported",
-    "fingerprint": "fnv1a64x2:card-spec-ai-hint-evidence-v2:1a1433592df20175"
+    "fingerprint": "fnv1a64x2:card-spec-ai-hint-evidence-v2:261e31c8b35f01c4"
   },
   "cardIds": [
     3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23,
@@ -54,7 +54,7 @@
     672, 673, 674, 675, 676, 677, 678, 679, 680, 681, 682, 683, 684, 685, 686,
     687, 688, 689, 690, 691, 692, 693, 694, 695, 696, 697, 698, 699, 700, 701,
     702, 703, 704, 705, 706, 707, 708, 709, 710, 711, 712, 713, 714, 715, 716,
-    717, 718
+    717, 718, 719
   ],
   "cards": [
     {
@@ -56744,6 +56744,46 @@
         ],
         "costProfile": { "clicks": 1, "credits": 0 },
         "riskTags": ["hidden_zone_change"],
+        "quality": {
+          "hintReviewed": true,
+          "needsHumanReview": false,
+          "strategyCovered": false
+        },
+        "scenarioRefs": [
+          "data/scenarios/card-support-ai-supported-current.json#active_card_support_ai_supported"
+        ],
+        "requiredMechanics": ["play_event"]
+      }
+    },
+    {
+      "cardId": 719,
+      "cardRulesFingerprint": "fnv1a64x2:card-rules-v1:0bed8630748ededc",
+      "planningAnnotationsFingerprint": "fnv1a64x2:card-planning-annotations-v1:ebc06817281534a3",
+      "hint": {
+        "cardId": 719,
+        "side": "runner",
+        "cardType": "event",
+        "aiSupportStatus": "ai_supported",
+        "roles": ["event"],
+        "planRoles": ["build_rig"],
+        "valueHints": {},
+        "effects": [
+          {
+            "kind": "draw",
+            "scope": "runner",
+            "timing": "action",
+            "resource": "cards",
+            "amount": 2,
+            "finite": true
+          }
+        ],
+        "functionSignals": ["setup.draw"],
+        "actionTacticSignals": [
+          "effect:draw",
+          "effect_scope:runner",
+          "effect_timing:action"
+        ],
+        "costProfile": { "clicks": 1, "credits": 0 },
         "quality": {
           "hintReviewed": true,
           "needsHumanReview": false,

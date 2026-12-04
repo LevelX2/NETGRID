@@ -1,3 +1,4 @@
+import { resumeRunnerDrawInstall } from "./install/runner-draw-install";
 import { archivesRootRezOriginMatches } from "./install/corp-archives-root-install";
 import { finishPreEncounterInstallation } from "./run/pre-encounter-install-window";
 import type {
@@ -174,6 +175,7 @@ function applyLegalAction(
       host.actions.afterPerformAction?.(next, legalAction);
       trashEmptyRunnerCreditSources(next, legalAction);
       resumeNormalMaintenanceRewards(next, legalAction);
+      resumeRunnerDrawInstall(next, legalAction);
       cleanupUninstalledMaintenance(next);
       finishPreEncounterInstallation(next);
     });
@@ -375,6 +377,24 @@ function choiceContinuation(
       continuation.allowedTypes.length > 0 &&
       new Set(continuation.allowedTypes).size ===
         continuation.allowedTypes.length
+    )
+      return continuation;
+    const grant = state.pendingRunnerDrawInstall;
+    if (
+      continuation?.family === "runner_program_trash_before_install" &&
+      grant?.stage === "installing" &&
+      grant.installAction &&
+      continuation.originActionId === grant.installAction.actionId &&
+      continuation.sourceCardInstanceId ===
+        grant.installAction.payload?.cardId &&
+      continuation.sourceCardDefinitionId ===
+        state.cardInstances[continuation.sourceCardInstanceId]?.definitionId &&
+      choice.sourceCardInstanceId === continuation.sourceCardInstanceId &&
+      continuation.createdAtStateVersion === choice.stateVersion &&
+      legalAction.side === "runner" &&
+      legalAction.payload?.gripInstallOriginActionId === grant.originActionId &&
+      choice.kind === "select_cards" &&
+      choice.visibility === "hidden_info_barrier"
     )
       return continuation;
     const swap = state.pendingRunnerProgramSwap;

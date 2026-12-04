@@ -1,3 +1,4 @@
+import { resolveRunnerDrawInstall } from "../install/runner-draw-install";
 import { resolveHqUpgradeInstall } from "../install/hq-upgrade-install-sequence";
 import { parseRunIdToken } from "@netgrid/shared";
 import { resolveCorpRootToHq } from "../run/corp-root-to-hq";
@@ -823,6 +824,8 @@ export function createPendingChoiceRuntimeHosts(
               playerAction,
             ),
           ),
+        resolveRunnerDrawInstall: (state, action, player) =>
+          resolveRunnerDrawInstall(deps.installCardHost(state), action, player),
         resolveHqUpgradeInstall: (state, action, player) =>
           resolveHqUpgradeInstall(deps.installCardHost(state), action, player),
         resolveCorpRootToHq: (state, legalAction, playerAction) =>

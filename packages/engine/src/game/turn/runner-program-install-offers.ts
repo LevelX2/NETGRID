@@ -120,6 +120,16 @@ export function buildRunnerGripProgramInstallActions(
     installAction: LegalAction,
     targetDefinition: CardDefinition,
   ) => {
+    const selectedIce = installAction.payload?.selectedCardId;
+    if (typeof selectedIce === "string") {
+      const fort = state.corp.servers.find((s) => s.ice.includes(selectedIce));
+      if (!fort) throw Error("runner_install_selected_ice_position_missing");
+      installAction.payload = {
+        ...installAction.payload,
+        selectedTargetServerId: fort.id,
+        selectedTargetIcePosition: fort.ice.indexOf(selectedIce) + 1,
+      };
+    }
     const installCost = runnerInstallCreditCost(state, id, targetDefinition);
     installAction.costs = installAction.costs.map((cost) => ({
       ...cost,

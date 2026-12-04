@@ -437,6 +437,50 @@ export function chronicleEventDetail(
     };
   }
 
+  if (s("drawInstallStatus")) {
+    const status = s("drawInstallStatus")!;
+    const sourceId = d("drawInstallSourceDefinitionId");
+    const source = name(sourceId);
+    const amount = n("drawInstallDrawnCount");
+    const target = name(d("drawInstallTargetDefinitionId"));
+    const credits = n("drawInstallCredits");
+    if (sourceId === undefined || !source || amount === undefined ||
+        !["drawing", "offered", "unavailable", "declined", "installing", "installed"].includes(status) ||
+        (status === "installed" && (!target || credits === undefined)))
+      throw Error("chronicle_runner_draw_install_binding_missing");
+    const parts: string[] = [];
+    if (s("drawTaxDecision")) {
+      const taxSource = name(d("sourceDefinitionId", "cardDefinitionId"));
+      if (!taxSource) throw Error("chronicle_draw_install_tax_source_missing");
+      parts.push(t("details.drawTaxChoice", {
+        subject, source: taxSource,
+        credits: known(n("drawTaxCreditsPaid")), tags: known(n("drawTaxTagsAdded")),
+      }));
+    }
+    if (n("rezCostPaid") !== undefined) {
+      const rezzed = name(d("sourceDefinitionId", "cardDefinitionId"));
+      if (!rezzed) throw Error("chronicle_draw_install_rez_source_missing");
+      parts.push(t("event.cardRezzed", { subject, card: rezzed }),
+        t("details.rezPaid", { amount: n("rezCostPaid")! }));
+    }
+    if (b("crashEverettChoiceOpened") || s("crashEverettDisposition")) {
+      const replacement = s("drawReplacementSourceTitle");
+      if (!replacement) throw Error("chronicle_draw_install_replacement_missing");
+      parts.push(t(b("crashEverettChoiceOpened") ? "details.drawReplacementChoiceOpened" :
+        s("crashEverettDisposition") === "trash" ? "details.drawReplacementTrashed" : "details.drawReplacementReturned",
+        { source: replacement }));
+    }
+    if (status === "installed" && n("trashedCount") !== undefined && n("trashedCount")! > 0) {
+      const cards = titles("trashedCardDefinitionIds");
+      if (cards.length !== n("trashedCount")) throw Error("chronicle_draw_install_memory_result_missing");
+      parts.push(t("details.muTrashed", { cards: cards.join(", "), count: n("trashedCount")! }));
+    }
+    parts.push(t(`details.drawInstall_${status}`, {
+      source, amount, ...(target ? { target } : {}), ...(credits === undefined ? {} : { credits }),
+    }));
+    return { title: parts.join(" "), category: "card", visibility: "public",
+      cardDefinitionId: sourceId, cardTitle: source, chips: [source, ...(target ? [target] : [])] };
+  }
   if (
     d("normalMaintenanceDrawOpenedSourceDefinitionId") ||
     s("normalMaintenanceDrawStatus")
@@ -2178,7 +2222,7 @@ export function chronicleEventSupplement(
     s("accessReplacement") === "reveal_rd_until_agenda_store_in_hq"
   )
     add("revealedCount", { count: n("revealedCount")! });
-  if (action === "install_card") {
+  if (action === "install_card" || s("drawInstallStatus") === "installed") {
     if (n("installCostPaid", "iceInstallTotalCost") !== undefined)
       add("installCost", {
         total: n("installCostPaid", "iceInstallTotalCost")!,

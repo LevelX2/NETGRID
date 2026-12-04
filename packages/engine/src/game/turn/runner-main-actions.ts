@@ -1,3 +1,5 @@
+import { buildRunnerGripHardwareInstallActions } from "./runner-hardware-install-offers";
+import { isGrantedGripInstall } from "../install/runner-draw-install-state";
 import { runnerInstallCapabilitiesMet } from "../install/runner-install-capabilities";
 import {
   buildRunnerProgramSwapActions,
@@ -244,7 +246,13 @@ function runnerEventCapabilityBinding(
   const ability = implementation?.abilities?.find(
     (candidate) => candidate.kind === "on_play",
   );
-  const capability = ability ?? implementation?.hiddenReplacementLongtail;
+  const capability =
+    ability ??
+    implementation?.hiddenReplacementLongtail ??
+    (implementation?.runnerEventLongtail?.kind ===
+    "draw_then_optional_grip_install"
+      ? implementation.runnerEventLongtail
+      : undefined);
   if (!capability) return undefined;
   const sourceAbilityId = canonicalCapabilityId(
     definition.id,
@@ -288,6 +296,41 @@ export function buildRunnerMainActions(
   const state = host.state;
   if (state.pendingRunnerProgramSwap)
     return resumeRunnerProgramSwapActions(host);
+  if (state.pendingRunnerDrawInstall?.stage === "installing") {
+    const pending = state.pendingRunnerDrawInstall;
+    const install = pending.installAction;
+    if (
+      !install ||
+      !pending.normalInstallActionId ||
+      typeof install.payload?.cardId !== "string"
+    )
+      throw Error("runner_draw_install_continuation_missing");
+    isGrantedGripInstall(state, install);
+    const routes = [
+      ...buildRunnerGripProgramInstallActions(host, install.payload.cardId, {
+        spendAction: false,
+      }),
+      ...buildRunnerGripHardwareInstallActions(
+        host,
+        install.payload.cardId,
+        false,
+      ),
+    ].filter(
+      (a) =>
+        a.actionId === pending.normalInstallActionId &&
+        JSON.stringify(a.costs) === JSON.stringify(install.costs),
+    );
+    if (routes.length !== 1)
+      throw Error("runner_draw_install_continuation_route_changed");
+    return routes.map((a) => ({
+      ...a,
+      actionId: install.actionId,
+      payload: {
+        ...a.payload,
+        gripInstallOriginActionId: pending.originActionId,
+      },
+    }));
+  }
   const action = host.actions.buildLegalAction;
   const buildRunnerEndTurnAction = host.actions.buildRunnerEndTurnAction;
   const buildRunnerGainCreditAction = host.actions.buildRunnerGainCreditAction;
@@ -301,8 +344,6 @@ export function buildRunnerMainActions(
     host.actions.buildRunnerHostedProgramInstallAction;
   const buildRunnerAgendaPointInstallAction =
     host.actions.buildRunnerAgendaPointInstallAction;
-  const buildRunnerHardwareInstallAction =
-    host.actions.buildRunnerHardwareInstallAction;
   const buildRunnerSelectedServerInstallAction =
     host.actions.buildRunnerSelectedServerInstallAction;
   const buildRunnerResourceInstallAction =
@@ -678,31 +719,7 @@ export function buildRunnerMainActions(
         availableCostPenaltyCredits: availableCostPenaltyCredits(),
       }),
     );
-    if (
-      hasClicks &&
-      definition.type === "hardware" &&
-      !uniqueBlocked &&
-      state.runner.credits + availableCostPenaltyCredits() >=
-        runnerInstallCreditCost(state, id)
-    ) {
-      const installAgendaPointCost =
-        cardImplementationAgendaPointInstallCost(definition);
-      if (installAgendaPointCost > 0) {
-        const spentAgendaId = pickRunnerAgendaForAgendaPointCost(state);
-        if (!spentAgendaId) continue;
-        actions.push(
-          buildRunnerAgendaPointInstallAction(state, {
-            cardId: id,
-            definition,
-            installAgendaPointCost,
-            spentAgendaCardId: spentAgendaId,
-            targetRequirementId: "hardwareCard",
-          }),
-        );
-        continue;
-      }
-      actions.push(buildRunnerHardwareInstallAction(state, id, definition));
-    }
+    actions.push(...buildRunnerGripHardwareInstallActions(host, id, true));
     if (
       hasClicks &&
       definition.type === "resource" &&

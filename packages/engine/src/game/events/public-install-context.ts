@@ -40,7 +40,10 @@ export function applyPublicInstallContext(
     ] as const)
       context[key] = p[key];
   }
-  if (legalAction.type === "install_card") {
+  if (
+    legalAction.type === "install_card" ||
+    legalAction.payload?.drawInstallStatus === "installed"
+  ) {
     const definition =
       legalAction.side === "runner" && cardId
         ? deps.definitionFor(state, cardId)

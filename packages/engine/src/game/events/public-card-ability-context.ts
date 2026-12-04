@@ -27,6 +27,40 @@ export function applyPublicCardAbilityContext(
     context.accessReplacementDecision = replacement.accessReplacementDecision;
     context.accessReplacementSourceDefinitionIds = ids;
   }
+  const drawInstall = legalAction.payload;
+  if (drawInstall?.drawInstallStatus !== undefined) {
+    if (
+      !isCardDefinitionId(drawInstall.drawInstallSourceDefinitionId) ||
+      ![
+        "drawing",
+        "offered",
+        "unavailable",
+        "declined",
+        "installing",
+        "installed",
+      ].includes(String(drawInstall.drawInstallStatus)) ||
+      !Number.isSafeInteger(drawInstall.drawInstallDrawnCount) ||
+      Number(drawInstall.drawInstallDrawnCount) < 0
+    )
+      throw Error("public_runner_draw_install_binding_invalid");
+    for (const key of [
+      "drawInstallSourceDefinitionId",
+      "drawInstallStatus",
+      "drawInstallDrawnCount",
+    ] as const)
+      context[key] = drawInstall[key];
+    if (drawInstall.drawInstallStatus === "installed") {
+      if (
+        !isCardDefinitionId(drawInstall.drawInstallTargetDefinitionId) ||
+        !Number.isSafeInteger(drawInstall.drawInstallCredits) ||
+        Number(drawInstall.drawInstallCredits) < 0
+      )
+        throw Error("public_runner_draw_install_result_invalid");
+      context.drawInstallTargetDefinitionId =
+        drawInstall.drawInstallTargetDefinitionId;
+      context.drawInstallCredits = drawInstall.drawInstallCredits;
+    }
+  }
   const maintenance = legalAction.payload;
   if (
     maintenance?.normalMaintenanceDrawOpenedSourceDefinitionId !== undefined ||

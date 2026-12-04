@@ -1,3 +1,4 @@
+import { reportRunnerDrawInstall } from "../install/runner-draw-install-state";
 import { isPaidRunnerProgramSwapInstall } from "../install/runner-program-swap-state";
 import { runnerInstallCreditCost } from "../payment/runner-install-cost";
 import {
@@ -742,7 +743,11 @@ export function createCardLifecycleRuntimeHosts(
       throw new Error("runner_program_swap_memory_origin_invalid");
     const preEncounterWithoutAction =
       continuation.preEncounterInstallOriginActionId !== undefined;
-    const withoutAction = preEncounterWithoutAction || swapInstall;
+    const granted = state.pendingRunnerDrawInstall;
+    const grantInstall = granted?.stage === "installing" &&
+      granted.installAction?.actionId === continuation.originActionId &&
+      granted.installAction.payload?.cardId === sourceCardId;
+    const withoutAction = preEncounterWithoutAction || swapInstall || grantInstall;
     if (
       preEncounterWithoutAction &&
       (!preEncounterInstall ||
@@ -814,10 +819,14 @@ export function createCardLifecycleRuntimeHosts(
       delete state.pendingChoice;
       if (withoutAction && state.run?.preEncounterInstallWindow)
         delete state.run.preEncounterInstallWindow.installation;
+      if (grantInstall) {
+        reportRunnerDrawInstall(state, legalAction, "declined");
+        delete state.pendingRunnerDrawInstall;
+      }
       legalAction.payload = {
         ...(legalAction.payload ?? {}),
         hiddenZoneBarrier: true,
-        sourceDefinitionId: definition.id,
+        ...(grantInstall ? {} : { sourceDefinitionId: definition.id }),
         runnerProgramTrashBeforeInstall: true,
         installed: false,
         installCancelled: true,
@@ -845,6 +854,7 @@ export function createCardLifecycleRuntimeHosts(
       ...(continuation.selectedSubtype
         ? { selectedSubtype: continuation.selectedSubtype }
         : {}),
+      ...(grantInstall ? { gripInstallOriginActionId: granted.originActionId } : {}),
       ...(swapInstall && swap
         ? { runnerProgramSwapOriginActionId: swap.originActionId }
         : {}),

@@ -1,5 +1,6 @@
 import { hqUpgradeSource, selectedHqUpgradeChoice } from "../corp/hand-management/hq-upgrade-install";
 import { selectedNormalMaintenanceDraw } from "../runner/hand-development/normal-maintenance-draw";
+import { selectedOptionalGripInstall } from "../runner/hand-development/optional-grip-install";
 import { selectedCorpLiquidGainOption } from "../corp/economy/liquid-gain-continuation";
 import { selectedCorpSubroutineModeOptionIds } from "./corp-subroutine-mode-choice";
 import { selectedCorpHandArchiveOptions } from "../corp/hand-management/hand-archive-owner";
@@ -615,6 +616,8 @@ export function selectedChoicesForDecision(
       selectedNormalMaintenanceDraw(input, action, currentPortfolio),
       "resident_normal_maintenance_draw",
     );
+  if (input.side === "runner" && choice.source === "runner.draw_then_optional_grip_install")
+    return resolved(selectedOptionalGripInstall(input, action, currentPortfolio), "resident_optional_grip_install");
   if (
     input.side === "corp" &&
     (choice.source === "ice_encounter.optional_counter_subroutine" ||
@@ -2127,9 +2130,17 @@ function selectedRunnerPlanBoundProgramTrashOptionIds(
     executor.executionState === "executor" &&
     typeof origin.selectedActionId === "string" &&
     origin.selectedActionId.length > 0 &&
-    /(?:^|\.)runner_program_trash_before_install(?:\.|$)/.test(
-      origin.selectedActionId,
-    ) &&
+    (/(?:^|\.)runner_program_trash_before_install(?:\.|$)/.test(origin.selectedActionId) ||
+      (() => {
+        const state = executor.moduleState as { kind?: string; signal?: RunnerDevelopmentSignal };
+        const binding = state.signal?.optionalGripInstallChoice;
+        return executor.moduleId === "runner.develop_board_and_hand" &&
+          state.kind === "development" &&
+          binding?.actionId === origin.selectedActionId &&
+          binding.stateVersion === portfolio.stateVersion &&
+          binding.targetCardInstanceId === sourceCardInstanceId &&
+          binding.selectedOptionIds.length === 1;
+      })()) &&
     origin.selectedAtStateVersion === portfolio.stateVersion &&
     origin.sourceCardInstanceId === sourceCardInstanceId &&
     typeof requiredMemoryToFree === "number" &&

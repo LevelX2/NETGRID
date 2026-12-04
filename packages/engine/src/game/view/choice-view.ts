@@ -130,6 +130,15 @@ export function visibleChoice(
               }
             : {}),
           ...(value !== undefined ? { value } : {}),
+          ...(choice.side === "runner" &&
+          choice.source === "runner.draw_then_optional_grip_install" &&
+          option.runnerInstallAction
+            ? {
+                runnerInstallAction: structuredClone(
+                  option.runnerInstallAction,
+                ),
+              }
+            : {}),
           ...(choice.side === "runner" && option.runnerDrawProjection
             ? { runnerDrawProjection: { ...option.runnerDrawProjection } }
             : {}),

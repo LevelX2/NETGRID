@@ -1119,6 +1119,7 @@ export type ChoicePresentationKey =
   | "encounter_counter_subroutine"
   | "encounter_strength_counter"
   | "normal_maintenance_draw"
+  | "runner_draw_install"
   | "printed_subroutine_mode"
   | "printed_subroutine_payment"
   | "aardvark_rez"
@@ -1231,6 +1232,8 @@ export type CorpForcedIceRezChoiceQuote = {
 };
 
 export type ChoiceOption = {
+  /** Actor-private ordinary install route offered by a paid card effect. */
+  runnerInstallAction?: LegalAction;
   /** Actor-private bounded draw facts for an exact optional draw offer. */
   runnerDrawProjection?: RunnerDrawProjection;
   /** Exact public mechanics of an option in a committed ICE subroutine choice. */
@@ -2767,6 +2770,18 @@ export type GameState = {
   maintenanceEntryThisTurn?: { turnSerial: number; controllers: Side[] };
   /** Completed normal maintenance, including turns with no reward source. */
   normalMaintenanceThisTurn?: { turnSerial: number; controllers: Side[] };
+  /** Ordered draw, then one optional ordinary hand installation without another action. */
+  pendingRunnerDrawInstall?: {
+    sourceCardId: CardInstanceId;
+    sourceDefinitionId: CardDefinitionId;
+    originActionId: string;
+    turnSerial: number;
+    stage: "drawing" | "choosing" | "installing";
+    drawnCount: number;
+    drawSequenceId?: number;
+    normalInstallActionId?: string;
+    installAction?: LegalAction;
+  };
   pendingNormalMaintenanceRewards?: {
     turnSerial: number;
     targetCardId: CardInstanceId;

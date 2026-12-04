@@ -4041,6 +4041,19 @@ function deriveClosedMechanicalHintOverlay(
   }
 
   const runnerEvent = engine.runnerEventLongtail;
+  if (runnerEvent?.kind === "draw_then_optional_grip_install") {
+    if (entry.facts.side !== "runner" || entry.facts.type !== "event" ||
+        runnerEvent.installPayment !== "normal" ||
+        !Number.isSafeInteger(runnerEvent.drawCount) || runnerEvent.drawCount < 1 ||
+        runnerEvent.visibility !== "hidden_info_barrier")
+      throw Error("card_spec_unknown_draw_optional_install_shape");
+    // Only the draw is guaranteed. The current hand is evaluated after drawing.
+    overlay.effects.push({
+      kind: "draw", scope: "runner", timing: "action", resource: "cards",
+      amount: runnerEvent.drawCount, finite: true,
+    });
+    overlay.functionSignals.push("setup.draw");
+  }
   if (
     runnerEvent?.kind ===
     "search_stack_install_program_free_then_run_return_or_penalty"

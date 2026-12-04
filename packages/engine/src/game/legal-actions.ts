@@ -97,6 +97,21 @@ export type LegalActionGenerationHost = {
   };
 };
 
+import { buildRunnerGripProgramInstallActions } from "./turn/runner-program-install-offers";
+import { buildRunnerGripHardwareInstallActions } from "./turn/runner-hardware-install-offers";
+
+/** Effect-granted installations use the same host, MU, payment and target owners. */
+export function runnerGripInstallActionsForEffect(
+  state: GameState,
+): LegalAction[] {
+  if (!defaultHostFactory) throw Error("runner_grip_install_host_missing");
+  const host = defaultHostFactory(state).hosts.runnerMainActionGenerationHost();
+  return state.runner.grip.flatMap((id) => [
+    ...buildRunnerGripProgramInstallActions(host, id, { spendAction: false }),
+    ...buildRunnerGripHardwareInstallActions(host, id, false),
+  ]);
+}
+
 let defaultHostFactory:
   | ((state: GameState) => LegalActionGenerationHost)
   | undefined;

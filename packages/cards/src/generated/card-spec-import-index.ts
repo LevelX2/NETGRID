@@ -717,6 +717,7 @@ import { cardSpec as cardSpec712 } from "../specs/maintenance-window/mw_r45_for-
 import { cardSpec as cardSpec713 } from "../specs/maintenance-window/mw_r46_kestrel-m-2.card-spec";
 import { cardSpec as cardSpec714 } from "../specs/maintenance-window/mw_r47_lena-pays-on-time.card-spec";
 import { cardSpec as cardSpec715 } from "../specs/maintenance-window/mw_r48_just-a-small-favor.card-spec";
+import { cardSpec as cardSpec716 } from "../specs/maintenance-window/mw_r49_look-what-turned-up.card-spec";
 import { setSpec as setSpec0 } from "../sets/classic.set-spec";
 import { setSpec as setSpec1 } from "../sets/maintenance-window.set-spec";
 import { setSpec as setSpec2 } from "../sets/originalset-v1.set-spec";
@@ -1441,6 +1442,7 @@ export const GENERATED_CARD_SPECS = [
   cardSpec713,
   cardSpec714,
   cardSpec715,
+  cardSpec716,
 ] as const satisfies readonly CardSpec[];
 export const GENERATED_CARD_SPEC_SOURCE_REFS = [
   {
@@ -5013,6 +5015,11 @@ export const GENERATED_CARD_SPEC_SOURCE_REFS = [
     cardDefinitionId: 718,
     sourcePath:
       "packages/cards/src/specs/maintenance-window/mw_r48_just-a-small-favor.card-spec.ts",
+  },
+  {
+    cardDefinitionId: 719,
+    sourcePath:
+      "packages/cards/src/specs/maintenance-window/mw_r49_look-what-turned-up.card-spec.ts",
   },
 ] as const;
 export const GENERATED_SET_SPECS = [

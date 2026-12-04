@@ -45,6 +45,16 @@ eine Reaktion an, sofern weiterhin eine zulässige Fähigkeit vorhanden ist.
 Die Darstellung liest die strukturierten Aktionsdaten auch im nummerierten
 Matchangebot und verändert weder die Aktion noch ihre Auflösung.
 
+Die freiwillige Handinstallation nach dem Ziehen verwendet
+`runner_draw_install` und actor-private normale Installationsangebote.
+`CardChoicePanel` zeigt jede Route mit der gemeinsamen
+`boardCardActionLabel`-Darstellung und ihren tatsächlichen Kosten; nummerierte
+Angebote behalten diese Fakten. Die Chronik nennt Ziehfortschritt, Auswahl,
+Verzicht und Installation mit öffentlicher Quelle, Ziel und Zahlung, ohne
+vorherige Handoptionen offenzulegen. DE/EN/FR und beide Sichten werden durch
+`apps/web/app/look-what-turned-up.test.tsx` geprüft; den Ablauf führt
+[der Mechanikvertrag](../card-rules/draw-optional-grip-install.md).
+
 Der Kartenauswahldialog zeigt die bekannte Quellenkarte sowie Aufforderung
 und vorhandene Effekthinweise oberhalb der Karten. Die Auswahl nach dem
 zusätzlichen Corp-Ziehen durch Strategic Planning Group erhält in der

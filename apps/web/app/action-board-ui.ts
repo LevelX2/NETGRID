@@ -2258,10 +2258,19 @@ function installedIceActionTargetDetail(
   locale: AppLocale,
   label: string,
 ): string | null {
-  const targetCardId =
-    action.type === "break_subroutine"
-      ? action.payload?.iceId
-      : action.payload?.targetCardId;
+  const installTarget = action.type === "install_card" &&
+    action.payload?.selectedCardId !== undefined;
+  let targetCardId = action.type === "break_subroutine"
+    ? action.payload?.iceId : action.payload?.targetCardId;
+  if (installTarget) {
+    const serverId = action.payload?.selectedTargetServerId;
+    const position = action.payload?.selectedTargetIcePosition;
+    const server = view.servers.find(s => s.id === serverId);
+    if (!server || typeof position !== "number" || !Number.isInteger(position) ||
+        position < 1 || !server.ice[position - 1])
+      throw Error("card_action_install_ice_position_missing");
+    targetCardId = server.ice[position - 1]!.instanceId;
+  }
   if (typeof targetCardId !== "string") return null;
   for (const server of view.servers) {
     const iceIndex = server.ice.findIndex(
@@ -4977,6 +4986,7 @@ export function choiceOptionPresentationLabel(
   option: VisibleChoiceOption,
   locale: AppLocale | string = "de",
   cardPresentationsById?: PublicCardPresentationsById,
+  view?: PlayerView,
 ): string {
   if (
     isHqBottomCardChoice(choice) &&
@@ -5641,6 +5651,32 @@ export function choiceOptionPresentationLabel(
         });
       break;
     }
+    case "runner_draw_install": {
+      if (!view || !option.runnerInstallAction || !cardTitle)
+        throw Error("runner_draw_install_presentation_binding_missing");
+      const action = option.runnerInstallAction;
+      const label = boardCardActionLabel(view, action, cardPresentationsById, normalizedLocale);
+      const credits = action.costs.reduce((n, c) => n + (c.credits ?? 0), 0);
+      const parts = [`${cardTitle}: ${label} · ${credits} ${creditLabel(credits)}`];
+      const ids = action.payload?.runnerInstallPaymentSourceIds;
+      const amounts = action.payload?.runnerInstallPaymentSourceAmounts;
+      if (ids !== undefined || amounts !== undefined) {
+        if (typeof ids !== "string" || typeof amounts !== "string")
+          throw Error("runner_install_payment_presentation_missing");
+        const sources = ids.length ? ids.split(",") : [];
+        const values = amounts.length ? amounts.split(",").map(Number) : [];
+        if (sources.length !== values.length || values.some(v => !Number.isSafeInteger(v) || v < 0))
+          throw Error("runner_install_payment_presentation_invalid");
+        for (const [index, id] of sources.entries()) {
+          const card = view.own.rig?.find(c => c.instanceId === id);
+          if (!card?.known) throw Error("runner_install_payment_source_missing");
+          const title = publicCardTitle(card.definitionId, cardPresentationsById, normalizedLocale);
+          if (!title) throw Error("runner_install_payment_source_title_missing");
+          parts.push(`${title} #${index + 1}: ${values[index]} ${creditLabel(values[index]!)}`);
+        }
+      }
+      return parts.join(" · ");
+    }
     case "normal_maintenance_draw":
       if (optionPresentation(option) === "draw")
         return actionPresentationText(locale, "choiceNormalMaintenanceDraw", {
@@ -5969,6 +6005,8 @@ export function choicePromptPresentationLabel(
       );
     case "generic_select_option":
       return actionPresentationText(locale, "choicePromptGenericSelectOption");
+    case "runner_draw_install":
+      return actionPresentationText(locale, "choicePromptRunnerDrawInstall");
     case "normal_maintenance_draw":
       return actionPresentationText(
         locale,

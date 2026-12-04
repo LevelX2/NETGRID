@@ -62,6 +62,12 @@ function resolvePendingChoiceDomain(
   const choiceId = String(legalAction.payload?.choiceId ?? "");
   if (!state.pendingChoice || state.pendingChoice.choiceId !== choiceId)
     throw new Error("Diese Choice ist nicht offen.");
+  if (state.pendingChoice.source === "runner.draw_then_optional_grip_install") {
+    if (!host.hiddenZone.resolveRunnerDrawInstall)
+      throw new MissingChoiceResolverError(state.pendingChoice.source);
+    host.hiddenZone.resolveRunnerDrawInstall(state, legalAction, playerAction);
+    return;
+  }
   if (state.pendingChoice.source === "maintenance.normal_completion_draw") {
     if (!host.hiddenZone.resolveNormalMaintenanceDrawChoice)
       throw new MissingChoiceResolverError(state.pendingChoice.source);

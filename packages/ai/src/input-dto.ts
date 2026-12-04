@@ -3469,6 +3469,20 @@ function sanitizeVisibleChoiceRequest(
         };
         metadata = { ...metadata, amount: option.metadata!.amount! };
       }
+      let runnerInstallAction: LegalAction | undefined;
+      if (playerViewSide === "runner" && choice.side === "runner" &&
+          choice.source === "runner.draw_then_optional_grip_install") {
+        const q = option.runnerInstallAction;
+        if (!q || choice.stateVersion !== playerViewStateVersion ||
+            q.expiresAtStateVersion !== playerViewStateVersion ||
+            q.side !== "runner" || q.type !== "install_card" ||
+            !option.card?.known || option.card.instanceId !== option.value ||
+            q.payload?.cardId !== option.value ||
+            !["program", "hardware"].includes(option.card.type ?? "") ||
+            q.costs.some(cost => (cost.clicks ?? 0) !== 0))
+          throw Error("invalid_runner_optional_grip_install_quote");
+        runnerInstallAction = sanitizeLegalAction(q);
+      }
       const subroutineModeQuote =
         choice.source === "printed_subroutine.mode" ||
         choice.source === "printed_subroutine.payment"
@@ -3493,6 +3507,7 @@ function sanitizeVisibleChoiceRequest(
           : {}),
         ...(subroutineModeQuote ? { subroutineModeQuote } : {}),
         ...(runnerDrawProjection ? { runnerDrawProjection } : {}),
+        ...(runnerInstallAction ? { runnerInstallAction } : {}),
       };
     }),
     minSelections: choice.minSelections,

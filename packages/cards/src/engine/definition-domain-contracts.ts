@@ -935,6 +935,13 @@ export type CardRunEncounterInterventionImplementation =
 
 export type CardRunnerEventLongtailImplementation =
   | {
+      kind: "draw_then_optional_grip_install";
+      drawCount: number;
+      allowedTypes: readonly Extract<CardType, "program" | "hardware">[];
+      installPayment: "normal";
+      visibility: Extract<EventVisibilityClass, "hidden_info_barrier">;
+    }
+  | {
       kind: "random_dice_loop";
       dieFaces: 6;
       choiceOn: readonly [1, 2, 3];
