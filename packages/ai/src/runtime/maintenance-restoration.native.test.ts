@@ -254,6 +254,7 @@ it("keeps conditional breaker strength in generated hints and admits its real vi
     expect.arrayContaining([expect.objectContaining({
       moduleId: "runner.develop_board_and_hand",
       dedupeKey: `card:${support}`,
+      viability: "ready",
     })]),
   );
   // An immediate access may outrank bounded inventory value. Admission must

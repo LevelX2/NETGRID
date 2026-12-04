@@ -3,7 +3,33 @@ import { chooseAiAction } from "../../../packages/ai/src/index";
 import { resetResidentPlanPortfolioMemory } from "../../../packages/ai/src/plans/resident-plan-portfolio-memory";
 import { hashState, replayEvents } from "../../../packages/engine/src/index";
 import { fixture, operations, nativeInput, apply } from "./fixture";
+import { putCorpIceOnServer } from "../../../packages/engine/src/test-fixtures/mechanic-smoke-fixtures";
 afterEach(resetResidentPlanPortfolioMemory);
+it.each([false, true])(
+  "keeps simultaneous single/pair repair routes distinct in full native offers (extra ICE: %s)",
+  (extraIce) => {
+    const f = fixture();
+    if (extraIce) {
+      const id = putCorpIceOnServer(f.state, "rd", 659);
+      Object.assign(f.state.cardInstances[id]!, { maintenance: true, rezzed: true, faceup: true });
+    }
+    f.state.corp.clicks = 1;
+    f.state.corp.credits = 4;
+    f.state.runner.credits = 0;
+    const input = nativeInput(f.state, "corp");
+    const offers = operations(f).filter((a) => a.payload?.targetCardId === f.first);
+    expect(offers.length).toBeGreaterThan(1);
+    const decision = chooseAiAction(input);
+    expect(decision).toMatchObject({ fallbackUsed: false, timeoutUsed: false });
+    expect(decision.decisionDebug?.planFirstDecision?.selectedPlan?.moduleId).toBe("corp.defend_servers");
+    const selected = input.legalActions.find((a) => a.actionId === decision.actionId)!;
+    const after = apply(f.state, selected, decision.selectedChoices);
+    expect(after.cardInstances[f.first]!.maintenance).toBeUndefined();
+    const replay = replayEvents(f.state, after.eventLog.slice(f.state.eventLog.length));
+    expect(replay.ok).toBe(true);
+    expect(hashState(replay.state)).toBe(hashState(after));
+  },
+);
 it.each([1, 2])(
   "natively selects and executes the bound %s-target operation through Defense",
   (count) => {

@@ -1893,7 +1893,15 @@ reparierten ICE und projiziert Zahlung, Effekt und Archivablage über den
 echten Ausführungsowner auf einem isolierten Zustand. Sie benötigt keine
 bezahlbare normale Reparatur als Schwesterangebot. Jede Quellenroute behält
 ihre eigene Signalidentität; gleiche Ziele verschmelzen ihre unterschiedlichen
-Aktions- und Kartenbindungen nicht. Aufschub, Reserven und sichtbarer
+Aktions- und Kartenbindungen nicht. Die Signalidentität
+enthält zusätzlich die genaue aktuelle Action-ID: Einzel- und Paarangebote
+derselben Operationsquelle mit demselben ersten ICE dürfen ihre verschiedenen
+Zielmengen und Preise nicht zu einem Mehrkopf-Signal verschmelzen. Native
+Vollangebotskontrollen unter `tests/maintenance-window/while-were-at-it/`
+prüfen diese gleichzeitigen Varianten ohne Filterung der LegalActions.
+Paarung 1008 R3 G16 D136 belegt die zuvor verdeckte Kollision.
+
+Aufschub, Reserven und sichtbarer
 Schutzgewinn werden anschließend unverändert geprüft. Paarung 1006 G6 D22
 belegt die zuvor fehlende Zulassung; native Kontrollen sichern null Credits,
 ungerezzt bleibendes ICE, Quellenverbrauch und Replay. Daraus folgt keine

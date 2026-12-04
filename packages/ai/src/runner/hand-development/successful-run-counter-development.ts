@@ -28,12 +28,15 @@ export function assessSuccessfulRunCounterDevelopment(
       !successfulRunStrengthCounter(evaluation.definitionId))
   )
     return undefined;
+  const evidencePrefix = supportKind === "conditional_breaker_strength"
+    ? "runner_conditional_breaker_strength"
+    : "runner_success_counter";
   const deferred = {
     admitted: false,
     value: 0,
     priorityClass: "P5" as const,
     evidenceCodes: [
-      "runner_success_counter_deferred_no_safe_stock_opportunity",
+      `${evidencePrefix}_deferred_no_safe_stock_opportunity`,
     ],
   };
   const support = strategicSupportPrograms(
@@ -60,7 +63,7 @@ export function assessSuccessfulRunCounterDevelopment(
   ) {
     return {
       ...deferred,
-      evidenceCodes: ["runner_success_counter_deferred_missing_memory_quote"],
+      evidenceCodes: [`${evidencePrefix}_deferred_missing_memory_quote`],
     };
   }
   if (
@@ -87,12 +90,14 @@ export function assessSuccessfulRunCounterDevelopment(
       supportKind === "conditional_breaker_strength"
         ? "runner_conditional_breaker_strength_prepare_visible_counter_consumer"
         : "runner_success_counter_prepare_repeat_runs",
-      `runner_success_counter_consumer:${support.consumerId}`,
-      `runner_success_counter_strategy_bonus:${support.strategyBonus}`,
+      `${evidencePrefix}_consumer:${support.consumerId}`,
+      `${evidencePrefix}_strategy_bonus:${support.strategyBonus}`,
       supportKind === "conditional_breaker_strength"
         ? "runner_conditional_breaker_strength_requires_encounter_counter"
         : "runner_success_counter_requires_successful_full_break",
-      "runner_success_counter_future_savings_and_purge_not_guaranteed",
+      supportKind === "conditional_breaker_strength"
+        ? "runner_conditional_breaker_strength_future_savings_not_guaranteed"
+        : "runner_success_counter_future_savings_and_purge_not_guaranteed",
     ],
   };
 }
