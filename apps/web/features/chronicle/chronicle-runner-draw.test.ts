@@ -1,3 +1,4 @@
+import { listPublicCardViews } from "@netgrid/cards/server";
 import {
   createGameAfterSetup,
   getPlayerView,
@@ -106,6 +107,12 @@ describe.each([1, 2])("Panzer Run with %i cards left in the Stack", (count) => {
           throw error;
         },
       }) as unknown as ChronicleTranslate;
+      const cardPresentationsById = Object.fromEntries(
+        listPublicCardViews().map((card) => [
+          card.cardDefinitionId,
+          { title: card.localizations?.[locale]?.title ?? card.title },
+        ]),
+      );
       const sequenceIds = new Set(
         state.eventLog.slice(replayStart).map((event) => event.eventId),
       );
@@ -143,8 +150,11 @@ describe.each([1, 2])("Panzer Run with %i cards left in the Stack", (count) => {
             CITY_SURVEILLANCE_ID,
           );
           expect(
-            formatChronicleEvent(event, side, { translate }).title,
-          ).toContain("City Surveillance");
+            formatChronicleEvent(event, side, {
+              translate,
+              cardPresentationsById,
+            }).title,
+          ).toContain(cardPresentationsById[CITY_SURVEILLANCE_ID]!.title);
         }
         const performedDraws = sequence.flatMap((event) =>
           typeof event.publicPayload.drawnCount === "number"

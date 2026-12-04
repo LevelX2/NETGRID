@@ -2493,7 +2493,7 @@
       "privateZone": "einer verdeckten Zone",
       "employeeDraw": "{subject}: durch Employee Empowerment zu Zugbeginn {amount} {amount, select, 1 {zusätzliche Karte} other {zusätzliche Karten}} gezogen.",
       "employeeSkip": "{subject}: auf das zusätzliche Ziehen durch Employee Empowerment verzichtet.",
-      "drawTaxChoice": "City Surveillance: {subject} – {credits} {credits, select, 1 {Credit} other {Credits}} bezahlt, {tags} {tags, select, 1 {Tag} other {Tags}} erhalten.",
+      "drawTaxChoice": "{source}: {subject} – {credits} {credits, select, 1 {Credit} other {Credits}} bezahlt, {tags} {tags, select, 1 {Tag} other {Tags}} erhalten.",
       "securityPurge": "Security Purge: {count} {count, select, 1 {Karte} other {Karten}} aufgedeckt, {ice} ICE gefunden, {installed} ICE installiert und gerezzt, {trashed} {trashed, select, 1 {Karte} other {Karten}} getrasht. Aufgedeckt: {cards}.",
       "securityPurgeTargets": "Die Korp wählt jetzt die Zielserver für die gefundenen ICE.",
       "securityPurgeReview": "Der Runner sieht die aufgedeckten Karten an; erst nach seiner Bestätigung wird der Effekt fortgesetzt.",

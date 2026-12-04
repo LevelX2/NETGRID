@@ -2485,7 +2485,7 @@
       "privateZone": "a hidden zone",
       "employeeDraw": "{subject}: drew {amount} {amount, select, 1 {additional card} other {additional cards}} at the start of the turn through Employee Empowerment.",
       "employeeSkip": "{subject}: declined the additional draw from Employee Empowerment.",
-      "drawTaxChoice": "City Surveillance: {subject} – paid {credits} {credits, select, 1 {credit} other {credits}}, received {tags} {tags, select, 1 {tag} other {tags}}.",
+      "drawTaxChoice": "{source}: {subject} – paid {credits} {credits, select, 1 {credit} other {credits}}, received {tags} {tags, select, 1 {tag} other {tags}}.",
       "securityPurge": "Security Purge: revealed {count} {count, select, 1 {card} other {cards}}, found {ice} ICE, installed and rezzed {installed} ICE, trashed {trashed} {trashed, select, 1 {card} other {cards}}. Revealed: {cards}.",
       "securityPurgeTargets": "The Corp now chooses destination servers for the ICE found.",
       "securityPurgeReview": "The Runner reviews the revealed cards; the effect continues after confirmation.",

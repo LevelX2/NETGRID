@@ -2569,7 +2569,7 @@
       "privateZone": "une zone cachée",
       "employeeDraw": "{subject} : {amount} {amount, select, 1 {carte} other {cartes}} supplémentaires piochées au début du tour grâce à Employee Empowerment.",
       "employeeSkip": "{subject} : pioche supplémentaire d'Employee Empowerment refusée.",
-      "drawTaxChoice": "City Surveillance : {subject} – {credits} {credits, select, 1 {crédit} other {crédits}} payés, {tags} {tags, select, 1 {tag} other {tags}} reçus.",
+      "drawTaxChoice": "{source} : {subject} – {credits} {credits, select, 1 {crédit} other {crédits}} payés, {tags} {tags, select, 1 {tag} other {tags}} reçus.",
       "securityPurge": "Security Purge : {count} {count, select, 1 {carte} other {cartes}} révélées, {ice} glaces trouvées, {installed} glaces installées et activées, {trashed} {trashed, select, 1 {carte} other {cartes}} effacées. Cartes révélées : {cards}.",
       "securityPurgeTargets": "La Corpo choisit maintenant les serveurs de destination des glaces trouvées.",
       "securityPurgeReview": "Le Runner consulte les cartes révélées ; l'effet continue après confirmation.",
