@@ -11,8 +11,8 @@ const decks = standardDeckCatalogData.decks.filter((deck) =>
 );
 
 describe("Maintenance Window standard-deck selection", () => {
-  it("offers all six decks with the new set enabled, without requiring Classic or Proteus", () => {
-    expect(decks).toHaveLength(6);
+  it("offers both current decks with the new set enabled, without requiring Classic or Proteus", () => {
+    expect(decks).toHaveLength(2);
     for (const deck of decks) {
       for (const pool of [
         matchCardPoolFromAddons({ "maintenance-window": true }),
