@@ -57,7 +57,9 @@ export function visibleIceMaintenanceRepairQuote(
     clicks: action.costs.reduce((n, c) => n + (c.clicks ?? 0), 0),
     credits: action.costs.reduce((n, c) => n + (c.credits ?? 0), 0),
   };
-  if (operation) currentCorpRepairOperationBinding(state, action);
+  const operationBinding = operation
+    ? currentCorpRepairOperationBinding(state, action)
+    : undefined;
   const binding = {
     schemaVersion: "corp-ice-maintenance-repair-v2" as const,
     actionId: action.actionId,
@@ -93,7 +95,7 @@ export function visibleIceMaintenanceRepairQuote(
         repaired.corp.hq.includes(source.instanceId))) ||
     repaired.stateVersion !== state.stateVersion ||
     repaired.run ||
-    repaired.pendingChoice ||
+    (repaired.pendingChoice && !operationBinding?.draw) ||
     repaired.corp.credits !== state.corp.credits - currentCost.credits ||
     repaired.corp.clicks !== state.corp.clicks - currentCost.clicks
   )

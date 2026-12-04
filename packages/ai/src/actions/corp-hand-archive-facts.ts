@@ -136,8 +136,13 @@ export function currentCorpHandArchiveRestoration(
   if (!currentCorpMain(input, action)) return;
   const effect = currentMaintenanceRepairEffectFacts(input, action);
   if (effect) {
-    if (effect.targets.length !== 1) return;
-    const card = effect.targets[0]!.card;
+    const card = effect.targets.find(
+      ({ card }) =>
+        card.rezzed === true &&
+        card.definitionId &&
+        corpHandArchiveFunction(card.definitionId),
+    )?.card;
+    if (!card) return;
     return card.rezzed === true &&
       card.definitionId &&
       corpHandArchiveFunction(card.definitionId)

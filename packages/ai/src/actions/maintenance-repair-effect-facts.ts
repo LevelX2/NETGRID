@@ -48,8 +48,14 @@ export function currentMaintenanceRepairEffectFacts(
     (a) =>
       a.kind === (activated ? "activated" : "on_play") &&
       a.capabilityKey === action.payload?.cardImplementationAbilityKey &&
-      a.effects.length === 1 &&
-      a.effects[0]?.kind === "repair_maintained_cards",
+      a.effects[0]?.kind === "repair_maintained_cards" &&
+      (a.effects.length === 1 ||
+        (onPlay &&
+          a.effects.length === 2 &&
+          a.effects[1]?.kind === "draw_cards" &&
+          ["corp", "controller"].includes(a.effects[1].recipient) &&
+          Number.isSafeInteger(a.effects[1].amount) &&
+          a.effects[1].amount >= 0)),
   );
   const ability = abilities?.length === 1 ? abilities[0] : undefined,
     effect = ability?.effects[0];
@@ -82,9 +88,7 @@ export function currentMaintenanceRepairEffectFacts(
   const first = activated
       ? action.payload.maintenanceRepairTargetId
       : action.payload.targetCardId,
-    second = activated
-      ? action.payload.maintenanceRepairSecondTargetId
-      : undefined;
+    second = action.payload.maintenanceRepairSecondTargetId;
   if (
     typeof first !== "string" ||
     (second !== undefined && typeof second !== "string")
@@ -193,6 +197,8 @@ export function currentMaintenanceRepairEffectFacts(
     sourceDefinitionId: source.definitionId,
     sourceAbilityId: action.payload.cardImplementationAbilityId,
     sourceEntersMaintenance,
+    drawCount:
+      ability.effects[1]?.kind === "draw_cards" ? ability.effects[1].amount : 0,
     targets,
     targetCredits,
     cost: { clicks, credits },

@@ -1842,8 +1842,19 @@ endet die Projektion an einer Engine-Beobachtungsgrenze. Native Kontrollen
 prüfen den ganzen Modus-/Run-/Zugwechsel einschließlich Auswahl, Aufschub,
 normaler Zahlung, Sichtbarkeitsgrenze und Journal-Replay.
 
-Eine angebotene Operation mit genau einem kanonischen
-`repair_maintained_cards`-Effekt erreicht denselben Defense-Owner. Die
+Eine angebotene Operation mit einem kanonischen
+`repair_maintained_cards`-Effekt und optional anschließendem eigenem
+`draw_cards`-Effekt erreicht denselben Defense-Owner. Die gebundene Auswahl
+darf ein oder zwei Ziele enthalten. Die Quote bewertet den ersten ICE-Zielfort
+mit allen durch diese Auswahl dort wiederhergestellten ICE; sie behauptet
+keinen zusätzlichen strategischen Wert für andere Forts. Gesamtkosten und alle
+Ziele bleiben in den aktuellen Effektfakten gebunden. Der folgende Draw endet
+die Zugprojektion an `private_observation`; die Enginequote veröffentlicht weder
+gezogene Identitäten noch private Choice-Optionen. Die bestehenden Economy-
+und Hand-Owner behalten ihre jeweiligen Wiederherstellungsfunktionen.
+Native Tests in `tests/maintenance-window/while-were-at-it/` wählen echte
+Einzel- und Paarangebote über `chooseAiAction`, wenden sie an und lösen auch
+die anschließende private Ziehersetzung über den Hand-Owner auf. Die
 Enginequote v2 bindet die verbrauchte Operationsquelle getrennt vom
 reparierten ICE und projiziert Zahlung, Effekt und Archivablage über den
 echten Ausführungsowner auf einem isolierten Zustand. Sie benötigt keine
