@@ -150,7 +150,14 @@ function evidenceFixture(sourceRepository: string) {
         strength: { kind: "not_applicable" },
       },
     },
-    printings: [{ schemaVersion: "printing-spec-v1", setId: "testset" }],
+    printings: [
+      {
+        schemaVersion: "printing-spec-v1",
+        printingId: "testset_fixture_623",
+        setId: "testset",
+        collectorNumber: "T-623",
+      },
+    ],
     publication: { schemaVersion: "card-publication-v1", status: "active" },
   };
   const body = `import {cardDefinitionId} from "../.."; export const cardSpec=${JSON.stringify(spec).replace('"CARD_ID"', "cardDefinitionId(623)")};`;
@@ -725,8 +732,39 @@ test("Normale Kartenregistrierung folgt dem aktuellen Projektquellcheckout statt
       ({
         ...snapshot,
         sourceRepository: normal.repository,
-        setProject: { artifacts: [normal.revision] },
+        setProject: null,
       }) as typeof snapshot,
+  );
+  t.mock.method(
+    f.store.projects,
+    "catalog",
+    () =>
+      [
+        {
+          project: {
+            id: "normal-http-fixture",
+            title: { de: "HTTP-Fixture", en: "HTTP fixture" },
+          },
+          artifacts: [
+            normal.revision,
+            {
+              id: "http-skeleton",
+              artifactId: "set-skeleton",
+              content: {
+                kind: "set_skeleton",
+                slots: [
+                  {
+                    id: "mw-r17",
+                    state: "active",
+                    side: "runner",
+                    cardType: "resource",
+                  },
+                ],
+              },
+            },
+          ],
+        },
+      ] as unknown as ReturnType<typeof f.store.projects.catalog>,
   );
   assert.equal((await f.request("/api/card-implementations")).status, 401);
   const session = await f.session(),
@@ -735,6 +773,14 @@ test("Normale Kartenregistrierung folgt dem aktuellen Projektquellcheckout statt
   assert.equal(first.status, 200);
   assert.equal(first.headers["cache-control"], "no-store");
   const record = JSON.parse(first.text).records[0];
+  assert.equal(
+    JSON.parse(first.text).schemaVersion,
+    "netgrid.set-design-normal-implementations.v2",
+  );
+  assert.equal(
+    JSON.parse(first.text).sets[0].project.id,
+    "normal-http-fixture",
+  );
   assert.equal(record.cardDefinitionId, 625);
   assert.equal(record.matchesPrintedDraft, true);
   assert.equal(Object.hasOwn(record, "games"), false);

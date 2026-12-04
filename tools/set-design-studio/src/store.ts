@@ -21,6 +21,7 @@ import {
 } from "./basic-design-cards.ts";
 import {
   basicDesignRoles,
+  basicDesignControlHash,
   basicCardTypes,
   basicBody,
   basicSketches,
@@ -6816,7 +6817,10 @@ export class StudioStore {
     return {
       basicDesign: this.basicDesign(),
       basicDesignCards: this.basicDesignState().cards ?? [],
-      basicDesignOrders: this.basicDesignState().sessions,
+      basicDesignOrders: this.basicDesignState().sessions.map((session) => ({
+        ...session,
+        controlHash: basicDesignControlHash(session),
+      })),
       basicDesignNeedsReconciliation:
         this.basicDesignState().cards === undefined,
       basicDesignHistory: this.basicDesignState().sessions.filter((session) =>
@@ -6996,18 +7000,53 @@ export class StudioStore {
       return previous.revision;
     }
     this.transaction((state) => {
-      ensure(
-        input.command === "approve_basic_design_card" ||
-          input.expectedRevision === state.revision,
-        "REVISION_CONFLICT",
-        "Der Studiostand hat sich geändert. Bitte aktualisieren und den Befehl erneut prüfen.",
-        409,
-      );
       const p = input.payload;
       ensure(
         p && typeof p === "object" && !Array.isArray(p),
         "INVALID_INPUT",
         "Befehlsdaten fehlen.",
+      );
+      let boundControl = false;
+      if (
+        ["start", "pause", "cancel", "select_basic_design"].includes(
+          input.command,
+        ) &&
+        p.expectedOrderHash !== undefined
+      ) {
+        const order = this.basicDesignState().sessions.find(
+          (session) => session.id === p.sessionId,
+        );
+        ensure(
+          order && p.expectedOrderHash === basicDesignControlHash(order),
+          "BASIC_DESIGN_CONTROL_CHANGED",
+          "Die Fassung dieses Auftrags hat sich geändert. Arbeitsumfang und Freigabe erneut prüfen.",
+          409,
+        );
+        boundControl = true;
+      }
+      if (
+        input.command === "retry" &&
+        (p.expectedInputHash !== undefined || p.expectedAttempt !== undefined)
+      ) {
+        const task = state.tasks.find((task) => task.id === p.taskId);
+        ensure(
+          task &&
+            typeof p.expectedInputHash === "string" &&
+            p.expectedInputHash === task.inputHash &&
+            p.expectedAttempt === task.attempt,
+          "TASK_RETRY_BINDING_CHANGED",
+          "Der betroffene Arbeitsversuch oder seine Eingabefassung hat sich geändert. Ergebnis vor der Wiederholung erneut prüfen.",
+          409,
+        );
+        boundControl = true;
+      }
+      ensure(
+        input.command === "approve_basic_design_card" ||
+          boundControl ||
+          input.expectedRevision === state.revision,
+        "REVISION_CONFLICT",
+        "Der Studiostand hat sich geändert. Bitte aktualisieren und den Befehl erneut prüfen.",
+        409,
       );
       const workflow = this.workflow();
       const basic = this.basicDesignForRun(state.run?.id);

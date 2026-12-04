@@ -15,7 +15,7 @@ import {
   externalCardEvidence,
 } from "./art-assets.ts";
 import { hash } from "./sources.ts";
-import { normalCardImplementations } from "./normal-card-implementations.ts";
+import { studioCardPool } from "./card-pool.ts";
 import { cardPreviewBytes, cardPreviewCatalog } from "./card-preview-assets.ts";
 import {
   createStudioNetworkAccess,
@@ -214,9 +214,9 @@ export function createStudioServer(
           json(
             response,
             200,
-            normalCardImplementations(
+            studioCardPool(
               snapshot.sourceRepository,
-              snapshot.setProject?.artifacts ?? [],
+              controller.store.projects.catalog(),
             ),
           );
           return;

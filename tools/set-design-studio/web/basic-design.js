@@ -632,7 +632,10 @@ window.NetgridBasicDesign = {
             "Ausarbeitung fortsetzen",
             async () => {
               try {
-                await command("start", { sessionId: order.id });
+                await command("start", {
+                  sessionId: order.id,
+                  expectedOrderHash: order.controlHash,
+                });
               } catch (error) {
                 helpers.showError(error.message);
               }
@@ -1022,8 +1025,13 @@ window.NetgridBasicDesign = {
                         await command("retry", {
                           taskId: task.id,
                           sessionId: currentOrder.id,
+                          expectedInputHash: task.inputHash,
+                          expectedAttempt: task.attempt,
                         });
-                      await command("start", { sessionId: currentOrder.id });
+                      await command("start", {
+                        sessionId: currentOrder.id,
+                        expectedOrderHash: currentOrder.controlHash,
+                      });
                     } catch (error) {
                       helpers.showError(error.message);
                     }

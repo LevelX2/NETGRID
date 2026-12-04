@@ -668,6 +668,24 @@
   }
 
   async function command(name, payload) {
+    if (
+      ["start", "pause", "cancel", "select_basic_design"].includes(name) &&
+      typeof payload.sessionId === "string"
+    ) {
+      if (typeof payload.expectedOrderHash !== "string")
+        throw new Error(
+          "Die gebundene Auftragsfassung fehlt. Oberfläche neu laden.",
+        );
+    }
+    if (name === "retry") {
+      if (
+        typeof payload.expectedInputHash !== "string" ||
+        !Number.isInteger(payload.expectedAttempt)
+      )
+        throw new Error(
+          "Die gebundene Eingabefassung dieses Versuchs fehlt. Arbeitsstand neu laden.",
+        );
+    }
     if (name === "approve_basic_design_card") {
       const submit = () => executeCommand(name, payload);
       const queued = approvalWrites.then(submit, submit);
@@ -2234,8 +2252,9 @@
       request("/api/card-implementations").then((value) => {
         if (
           value?.schemaVersion !==
-            "netgrid.set-design-normal-implementations.v1" ||
-          !Array.isArray(value.records)
+            "netgrid.set-design-normal-implementations.v2" ||
+          !Array.isArray(value.records) ||
+          !Array.isArray(value.sets)
         )
           throw new Error(
             "Ungültiger Vertrag für normale Kartenimplementierungen.",
@@ -2245,7 +2264,11 @@
           if (
             !/^card:[a-z0-9][a-z0-9-]{0,154}$/.test(record.cardId) ||
             ids.has(record.cardId) ||
-            record.setId !== "maintenance-window" ||
+            !/^[a-z0-9][a-z0-9-]*$/.test(record.setId) ||
+            typeof record.printingId !== "string" ||
+            !record.printingId.trim() ||
+            typeof record.collectorNumber !== "string" ||
+            !record.collectorNumber.trim() ||
             !Number.isSafeInteger(record.cardDefinitionId) ||
             record.cardDefinitionId <= 0 ||
             !/^[0-9a-f]{64}$/.test(record.artifactHash) ||
@@ -2750,8 +2773,8 @@
     );
   }
 
-  function projectCardDisplayId(slot) {
-    const slots = snapshot.setProject?.artifacts.find(
+  function projectCardDisplayId(slot, project = snapshot.setProject) {
+    const slots = project?.artifacts.find(
       (revision) => revision.content.kind === "set_skeleton",
     )?.content.slots;
     if (!slots)
@@ -2793,8 +2816,18 @@
     return label;
   }
 
-  function projectCardBanner(slot) {
-    const identifier = el("span", "card-id", projectCardDisplayId(slot));
+  function projectCardBanner(
+    slot,
+    project = snapshot.setProject,
+    printedNumber,
+  ) {
+    const identifier = el(
+      "span",
+      "card-id",
+      printedNumber === undefined
+        ? projectCardDisplayId(slot, project)
+        : printedNumber,
+    );
     identifier.title = `Interne Studio-ID: ${slot.id}`;
     return el(
       "div",
@@ -2807,7 +2840,11 @@
   function showProjectCard(slot, revision, context = { kind: "accepted" }) {
     const content = revision?.content;
     const displayId =
-      context.kind === "tested" ? slot.id : projectCardDisplayId(slot);
+      context.kind === "tested"
+        ? slot.id
+        : context.kind === "pool"
+          ? context.collectorNumber
+          : projectCardDisplayId(slot);
     const node = dialog(
       `${context.kind === "tested" ? "Geprüfte Fassung · " : context.kind === "proposal" ? "Vorschlag · " : ""}${content ? content.texts.de.title : slot.id}`,
       true,
@@ -3003,24 +3040,60 @@
   function registeredCards() {
     const resource = cardResources.implementations;
     if (resource.error) return { cards: null, error: resource.error };
-    const revisions = new Map(
-      (snapshot.setProject?.artifacts ?? [])
-        .filter((revision) => revision.content.kind === "card")
-        .map((revision) => [revision.artifactId, revision]),
-    );
-    const skeleton = snapshot.setProject?.artifacts.find(
-      (revision) => revision.content.kind === "set_skeleton",
-    )?.content;
-    const slots = new Map(
-      (skeleton?.slots ?? []).map((slot) => [slot.id, slot]),
-    );
+    const contexts = new Map();
+    const projectIds = new Set();
+    for (const project of resource.data.sets) {
+      if (
+        !project?.project ||
+        typeof project.project.id !== "string" ||
+        projectIds.has(project.project.id) ||
+        typeof project.project.title?.de !== "string" ||
+        !project.project.title.de.trim() ||
+        !Array.isArray(project.artifacts)
+      )
+        return {
+          cards: null,
+          error:
+            "Der Kartenpool enthält keine eindeutigen Setdaten. Bitte aktualisieren.",
+        };
+      projectIds.add(project.project.id);
+      const skeletons = project.artifacts.filter(
+        (revision) => revision.content.kind === "set_skeleton",
+      );
+      if (skeletons.length > 1)
+        return {
+          cards: null,
+          error:
+            "Der Kartenpool enthält mehrere aktuelle Gerüste desselben Sets.",
+        };
+      const slots = new Map(
+        (skeletons[0]?.content.slots ?? []).map((slot) => [slot.id, slot]),
+      );
+      for (const revision of project.artifacts.filter(
+        (revision) => revision.content.kind === "card",
+      )) {
+        if (contexts.has(revision.id))
+          return {
+            cards: null,
+            error:
+              "Eine Kartenfassung ist im Kartenpool mehreren Sets zugeordnet.",
+          };
+        contexts.set(revision.id, {
+          revision,
+          project,
+          slot: slots.get(revision.content.slotId),
+        });
+      }
+    }
     const cards = [];
     for (const record of resource.data.records) {
-      const revision = revisions.get(record.cardId);
-      const slot = slots.get(revision?.content.slotId);
+      const context = contexts.get(record.artifactRevisionId);
+      const revision = context?.revision;
+      const slot = context?.slot;
       if (
         !revision ||
         !slot ||
+        revision.artifactId !== record.cardId ||
         slot.state !== "active" ||
         record.artifactRevisionId !== revision.id ||
         record.artifactHash !== revision.hash
@@ -3032,7 +3105,13 @@
             record.cardId +
             " passt nicht zum geladenen Studio. Bitte aktualisieren.",
         };
-      cards.push({ record, revision, slot, set: snapshot.setProject.project });
+      cards.push({
+        record,
+        revision,
+        slot,
+        set: context.project.project,
+        project: context.project,
+      });
     }
     return { cards, error: null };
   }
@@ -3154,12 +3233,12 @@
       render();
     });
     const filtered = pool.cards.filter(
-      ({ slot, revision, set }) =>
+      ({ slot, revision, set, record }) =>
         (cardSet === "all" || set.id === cardSet) &&
         (cardSide === "all" || slot.side === cardSide) &&
         (cardType === "all" || slot.cardType === cardType) &&
         (
-          projectCardDisplayId(slot) +
+          record.collectorNumber +
           " " +
           slot.id +
           " " +
@@ -3209,15 +3288,20 @@
               el(
                 "div",
                 "card-grid",
-                cards.map(({ slot, revision, record }) => {
+                cards.map(({ slot, revision, record, project }) => {
                   const tile = button(
                     "",
-                    () => showProjectCard(slot, revision),
+                    () =>
+                      showProjectCard(slot, revision, {
+                        kind: "pool",
+                        project,
+                        collectorNumber: record.collectorNumber,
+                      }),
                     "card-tile",
                   );
                   tile.dataset.side = slot.side;
                   tile.append(
-                    projectCardBanner(slot),
+                    projectCardBanner(slot, project, record.collectorNumber),
                     el(
                       "div",
                       "card-tile-body",
@@ -4644,7 +4728,11 @@
             : "Erneut einplanen",
           async () => {
             try {
-              await command("retry", { taskId });
+              await command("retry", {
+                taskId,
+                expectedInputHash: task.inputHash,
+                expectedAttempt: task.attempt,
+              });
               node.close();
               notice(
                 "Auftrag erneut eingeplant. Die aktuelle Eingabefassung und die Reviewrückmeldung werden neu gebunden.",

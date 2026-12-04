@@ -238,6 +238,27 @@ export type BasicDesignState = {
   /** Missing only in a pre-registry database; explicit reconciliation is required. */
   cards?: BasicDesignCard[];
 };
+export type BasicDesignSessionView = BasicDesignSession & {
+  controlHash: string;
+};
+/** Human work scope; worker activity and technical status are not revisions
+ * of the intent to start, pause or select this exact order. */
+export function basicDesignControlHash(session: BasicDesignSession): string {
+  return hash(
+    JSON.stringify({
+      id: session.id,
+      runId: session.runId,
+      set: session.set,
+      scope: session.scope,
+      purpose: session.purpose ?? null,
+      directives: session.directives,
+      rounds: session.iterations.length,
+      draftHash: session.latestDraft?.hash ?? null,
+      approval: session.approval,
+      artifactHash: session.production?.artifact.hash ?? null,
+    }),
+  );
+}
 export type BasicCardVersion = {
   number: number;
   hash: string;
