@@ -905,6 +905,12 @@ widersprüchliche Aussagen scheitern sichtbar. Erst danach laufen die
 angegebenen Prüfungen im aktualisierten Produktionscheckout. Prüfung und
 Übernahme sind je Quellrepository seriell; Modellarbeit bleibt parallel.
 Die laufende Prüfung und ein belegter Übernahmeplatz erscheinen als Aktivität.
+Auch die Git-Lese- und Zusammenführungsphase der Codeübernahme läuft
+asynchron: Dateiaufzählung, Blobvergleich und temporäre Indexbäume dürfen
+den Controller-Heartbeat nicht blockieren. Unmittelbar vor der Veröffentlichung
+wird die gebundene Freigabe erneut geprüft. Die abschließenden geprüften
+Dateiänderungen und der Commit bleiben ein zusammenhängender synchroner
+Abschnitt; fremde Arbeitskopien und der normale Gitindex bleiben erhalten.
 Bereits übernommene Dateien werden anhand ihrer Git-Blobs erkannt, auch
 neu hinzugefügte Dateien. Eine Wiederholung prüft die tatsächliche CardSpec
 im Quellprojekt und veröffentlicht denselben Codestand ohne neuen Commit.
