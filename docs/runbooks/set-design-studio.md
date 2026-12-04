@@ -70,6 +70,11 @@ Karten-, Projekt- oder Verlaufsansicht. Diese Projektion gehört zu den
 tatsächlich angeforderten Ansichten und gebundenen Worker-Eingaben;
 Steuerungsbefehle behalten ihre bestehende Revisionsprüfung.
 
+Layoutkorrekturen dürfen die direkt zu den gebundenen `.mjs`-Renderquellen
+gehörenden `.test.mjs`-Regressionen mitliefern. Andere Testmodule bleiben
+außerhalb des Layoutauftrags. Dadurch wird etwa die Korrektur eines
+Credit-Symbols zusammen mit ihrem echten Kartentexttest übernommen.
+
 Vollständige deutsche und englische Kartenproben verwenden die vorhandenen
 zehn Typrahmen. Erzeugung, Bildfenster, Motivzuschnitte und offene Satzbefunde:
 [Typkartenproben](../ui-designsets/maintenance-window-studio/type-card-previews.md).
