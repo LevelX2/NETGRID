@@ -21,6 +21,24 @@ Alle implementierten Karten verwenden dieselbe normale Discovery.
 Der nächste Großauftrag 688 und Briefkasten Null 689 ergänzen den ursprünglichen
 65-Karten-Bestand mit regulären CardSpecs und eigenen DE-/EN-Kartenbildern.
 
+### Der Zöllner / The Tollkeeper (704)
+
+Das Common-Code-Gate mit Printing `maintenance_window_mw-c43` (MW-C43)
+hat Rez 2 und Stärke 1. Seine CardSpec bindet die freigegebene Studiofassung.
+Zwei unabhängige gedruckte Subroutinen verwenden die bestehenden generischen
+Effekte: zuerst Verlust eines vorhandenen Runnercredits, danach Run-Ende.
+Der Verlust gibt der Korp keine Credits und verbraucht keine zweckgebundenen
+Runcredits. Bei null Credits bleibt er null; die Sperre gilt weiterhin.
+Jede gebrochene Subroutine entfällt einzeln. Es entsteht keine Zahlungswahl
+und kein zusätzlicher Zustand.
+
+Die Szenarien unter `tests/maintenance-window/tollkeeper/` prüfen native
+Installation, Rez, Brechen, Creditgrenzen, ungültige Aktionen, Sichtbarkeit,
+Replay und eine ausgeführte `chooseAiAction`-Entscheidung des bestehenden
+Runner-Runwindow-Plans. `tollkeeper-chronicle.test.tsx` prüft die gerenderte
+DE-/EN-/FR-Chronik aus beiden Sichten einschließlich Nullcreditfolge und
+verdeckter Installation. Illustration und Kartensatz folgen separat.
+
 ### Bauplan nach Maß / Made-to-Measure Blueprint (697)
 
 Die reguläre Uncommon-Agenda verwendet Printing `maintenance_window_mw-c38`
