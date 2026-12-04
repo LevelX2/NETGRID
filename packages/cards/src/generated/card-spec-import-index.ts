@@ -691,9 +691,10 @@ import { cardSpec as cardSpec686 } from "../specs/maintenance-window/mw_r34_mail
 import { cardSpec as cardSpec687 } from "../specs/maintenance-window/mw_c690_security-pays.card-spec";
 import { cardSpec as cardSpec688 } from "../specs/maintenance-window/mw_c35_mule.card-spec";
 import { cardSpec as cardSpec689 } from "../specs/maintenance-window/mw_r35_until-it-smokes.card-spec";
-import { cardSpec as cardSpec690 } from "../specs/maintenance-window/mw_r37_back-online.card-spec";
-import { cardSpec as cardSpec691 } from "../specs/maintenance-window/mw_c36_thanks-for-stopping-by.card-spec";
-import { cardSpec as cardSpec692 } from "../specs/maintenance-window/mw_c37_while-were-at-it.card-spec";
+import { cardSpec as cardSpec690 } from "../specs/maintenance-window/mw_r36_wrong-address.card-spec";
+import { cardSpec as cardSpec691 } from "../specs/maintenance-window/mw_r37_back-online.card-spec";
+import { cardSpec as cardSpec692 } from "../specs/maintenance-window/mw_c36_thanks-for-stopping-by.card-spec";
+import { cardSpec as cardSpec693 } from "../specs/maintenance-window/mw_c37_while-were-at-it.card-spec";
 import { setSpec as setSpec0 } from "../sets/classic.set-spec";
 import { setSpec as setSpec1 } from "../sets/maintenance-window.set-spec";
 import { setSpec as setSpec2 } from "../sets/originalset-v1.set-spec";
@@ -1395,6 +1396,7 @@ export const GENERATED_CARD_SPECS = [
   cardSpec690,
   cardSpec691,
   cardSpec692,
+  cardSpec693,
 ] as const satisfies readonly CardSpec[];
 export const GENERATED_CARD_SPEC_SOURCE_REFS = [
   {
@@ -4837,6 +4839,11 @@ export const GENERATED_CARD_SPEC_SOURCE_REFS = [
     cardDefinitionId: 692,
     sourcePath:
       "packages/cards/src/specs/maintenance-window/mw_r35_until-it-smokes.card-spec.ts",
+  },
+  {
+    cardDefinitionId: 693,
+    sourcePath:
+      "packages/cards/src/specs/maintenance-window/mw_r36_wrong-address.card-spec.ts",
   },
   {
     cardDefinitionId: 694,

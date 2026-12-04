@@ -35,6 +35,9 @@ Das zusätzliche Set **Wartungsfenster / Maintenance Window** ist über die norm
 CardSpec-Discovery im Katalog, Deckbau und Spiel eingebunden. Den aktuellen
 implementierten Bestand führt der generierte
 [CardSpec-Importindex](../../packages/cards/src/generated/card-spec-import-index.ts).
+Falsch zugestellt / Wrong Address 693 ergänzt den festen Zweiertransfer nach
+ICE-Installation im letzten Korpzug, mit regulärer Discovery und gebundenem
+Printing MW-R36. Illustration und Kartensatz folgen separat.
 Der nächste Großauftrag 688 und Briefkasten Null 689 sind über dieselbe
 normale Discovery und mit eigenen DE-/EN-Kartenbildern eingebunden.
 Sicherheit zahlt sich aus 690 und Bis es raucht 692 sind einschließlich

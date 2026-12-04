@@ -1443,14 +1443,26 @@ function assertCreditPoolConditions(value: unknown, path: string): void {
   }
   if (value === null || typeof value !== "object") return;
   const record = value as Record<string, unknown>;
+  if (record.kind === "corp_installed_ice_last_turn")
+    closedObject(value, new Set(["kind"]), path);
   if (record.kind === "all_of") {
     const condition = closedObject(
       value,
       new Set(["kind", "conditions"]),
       path,
     );
-    if (denseArray(condition.conditions, `${path}.conditions`).length === 0)
+    const conditions = denseArray(condition.conditions, `${path}.conditions`);
+    if (conditions.length === 0)
       invalid(`${path}.conditions`, "must contain at least one condition");
+    for (const [index, entry] of conditions.entries()) {
+      const entryPath = `${path}.conditions[${index}]`;
+      if (entry === null || typeof entry !== "object" || Array.isArray(entry))
+        invalid(entryPath, "must be a condition object");
+      assertNonEmptyString(
+        (entry as Record<string, unknown>).kind,
+        `${entryPath}.kind`,
+      );
+    }
   }
   if (
     record.kind === "corp_general_credits_at_most" ||

@@ -221,6 +221,8 @@ export function createGame(config: CreateGameConfig = {}): GameState {
       runnerActionOrdinal: 0,
     },
     corpTurnFlags: {
+      installedIceThisTurn: false,
+      installedIceLastTurn: false,
       scoredBlackOpsAgendaThisTurn: false,
       scoredBlackOpsAgendaLastTurn: false,
       counterPreventionUsedSourceIdsThisTurn: [],

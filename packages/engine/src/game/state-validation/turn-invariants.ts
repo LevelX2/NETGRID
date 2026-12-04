@@ -37,6 +37,11 @@ export function validateIdentityAbilityUsage(
 }
 
 export function validateTurnState(errors: string[], state: GameState): void {
+  for (const key of ["installedIceThisTurn", "installedIceLastTurn"] as const) {
+    const value = state.corpTurnFlags?.[key];
+    if (typeof value !== "boolean")
+      errors.push(`corpTurnFlags.${key} must be a boolean.`);
+  }
   const completed = state.normalMaintenanceThisTurn;
   if (
     completed &&

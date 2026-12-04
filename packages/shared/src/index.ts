@@ -3126,6 +3126,10 @@ export type GameState = {
     runOnlyActionUsedSourceIdsThisTurn?: CardInstanceId[];
   };
   corpTurnFlags?: {
+    /** Completed ICE installations during the Corp turn, irrespective of later zone changes. */
+    installedIceThisTurn: boolean;
+    /** Snapshot of the last completed Corp turn; false before the first one. */
+    installedIceLastTurn: boolean;
     scoredBlackOpsAgendaThisTurn: boolean;
     scoredBlackOpsAgendaLastTurn: boolean;
     restrictedActionGrants?: RestrictedActionGrantBucket;

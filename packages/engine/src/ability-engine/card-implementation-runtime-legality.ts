@@ -275,7 +275,8 @@ export function assertOnPlayCardImplementationAbilityCanResolve(
   if (canResolveOnPlayCardImplementationAbility(deps, state, ability)) return;
   if (
     ability.condition?.kind === "all_of" ||
-    ability.condition?.kind === "credit_pool_at_least"
+    ability.condition?.kind === "credit_pool_at_least" ||
+    ability.condition?.kind === "corp_installed_ice_last_turn"
   )
     throw Object.assign(
       new Error("Die Spielbedingungen der Karte sind nicht erfüllt."),
