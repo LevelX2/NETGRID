@@ -2614,6 +2614,8 @@
       "compactHosted": "{amount} {amount, select, 1 {crédit placé} other {crédits placés}} sur la carte",
       "compactTakeHosted": "{amount} {amount, select, 1 {crédit pris} other {crédits pris}} sur la carte",
       "compactSourceTrashed": "effacée",
+      "corpStartOrderOpened": "Début du tour : {subject} : choisit le prochain effet parmi {sources}.",
+      "fortTurnIncome": "Début du tour : {subject} : reçoit {amount, plural, one {# crédit} other {# crédits}} grâce à {source} dans {server}.",
       "mergedGain": "{subject} : {amount} {amount, select, 1 {crédit} other {crédits}} reçus grâce à {source}.",
       "mergedLose": "{subject} : {amount} {amount, select, 1 {crédit} other {crédits}} perdus à cause de {source}.",
       "mergedDraw": "{subject} : {amount} {amount, select, 1 {carte} other {cartes}} piochées grâce à {source}.",

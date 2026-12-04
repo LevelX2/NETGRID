@@ -1,4 +1,5 @@
 import type { GameState, RestrictedActionGrantBucket } from "@netgrid/shared";
+import { requireRunnerTurnRunHistory } from "../../mechanics/runner-turn-run-history";
 
 export function validateIdentityAbilityUsage(
   errors: string[],
@@ -37,6 +38,11 @@ export function validateIdentityAbilityUsage(
 }
 
 export function validateTurnState(errors: string[], state: GameState): void {
+  try {
+    requireRunnerTurnRunHistory(state);
+  } catch {
+    errors.push("runner_turn_run_history_invalid: runnerTurnRunHistory must contain current and previous fort histories.");
+  }
   for (const key of ["installedIceThisTurn", "installedIceLastTurn"] as const) {
     const value = state.corpTurnFlags?.[key];
     if (typeof value !== "boolean")

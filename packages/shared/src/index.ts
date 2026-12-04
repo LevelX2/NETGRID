@@ -2727,6 +2727,14 @@ export type RunnerDelayedEffectInstance = {
 };
 
 export type GameState = {
+  /** Fort successes in the current and last completed Runner turn.
+   * Null distinguishes a turn that does not exist from one without successes.
+   * Collapsed forts are removed before their IDs can be reused.
+   */
+  runnerTurnRunHistory: {
+    current: Array<Exclude<ServerId, "new_remote">> | null;
+    previous: Array<Exclude<ServerId, "new_remote">> | null;
+  };
   matchId: string;
   baseline: RulesBaseline;
   traceRulesProfile?: TraceRulesProfile;

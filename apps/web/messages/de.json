@@ -2538,6 +2538,8 @@
       "compactHosted": "{amount} {amount, select, 1 {Credit} other {Credits}} auf der Karte gespeichert",
       "compactTakeHosted": "{amount} {amount, select, 1 {Credit} other {Credits}} von der Karte genommen",
       "compactSourceTrashed": "getrasht",
+      "corpStartOrderOpened": "Zugbeginn: {subject}: wählt den nächsten Effekt von {sources}.",
+      "fortTurnIncome": "Zugbeginn: {subject}: durch {source} in {server} {amount, plural, one {# Credit} other {# Credits}} erhalten.",
       "mergedGain": "{subject}: durch {source} {amount} {amount, select, 1 {Credit} other {Credits}} erhalten.",
       "mergedLose": "{subject}: durch {source} {amount} {amount, select, 1 {Credit} other {Credits}} verloren.",
       "mergedDraw": "{subject}: durch {source} {amount} {amount, select, 1 {Karte} other {Karten}} gezogen.",

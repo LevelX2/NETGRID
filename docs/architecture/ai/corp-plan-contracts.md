@@ -3411,6 +3411,18 @@ der Ziehfrist beenden.
 
 Die Implementierung liegt unter `packages/ai/src/corp/economy/`.
 
+Die bestehende `corp-start-of-turn-order-choice.ts` löst die aktuelle
+Engine-Reihenfolge vollständig angebotener reiner Zugbeginn-Gutschriften
+unter `rules.window_resolution` auf. Der kanonische Profilnachweis verlangt
+aktive bekannte Nodes mit ausschließlich öffentlichen positiven Creditgewinnen;
+eine Bedingung über den letzten Runnerzug bleibt unter diesen Gewinnen
+unverändert. Choice-ID, StateVersion, Aktion, Optionen und Quellen müssen
+exakt passen. Andere oder gemischte strategische Wirkungen erhalten dadurch
+keine Auswahlbefugnis. Dieser begrenzte Kommutativitätsnachweis ersetzt keine
+Economy-Route und prognostiziert keinen künftigen Ertrag.
+Native Ausführung und Bindungsgrenzen stehen unter
+`tests/maintenance-window/cycles-for-lease/ai.native.test.ts`.
+
 `liquid-gain-continuation.ts` erhält die Investment-Firm-Auswahl eines
 bereits gewählten unmittelbaren Liquiditätsschritts. Der Economy-Owner
 bindet vor der Ausführung Quelle, quotierten Bruttogewinn, bezahlte

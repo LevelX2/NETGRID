@@ -1,6 +1,6 @@
 # Wartungsfenster: normale Setintegration
 
-Stand: 03.12.2026
+Stand: 04.12.2026
 
 `maintenance-window` ist ein aktives zusätzliches Set mit dem Anzeigenamen
 **Wartungsfenster / Maintenance Window**. Seine Karten stehen im normalen
@@ -20,6 +20,34 @@ Wir nennen das Effizienz 638 ersetzen die früheren doppelten Definitionen 621 u
 Alle implementierten Karten verwenden dieselbe normale Discovery.
 Der nächste Großauftrag 688 und Briefkasten Null 689 ergänzen den ursprünglichen
 65-Karten-Bestand mit regulären CardSpecs und eigenen DE-/EN-Kartenbildern.
+
+### Rechenzeit zu vermieten / Cycles for Lease (706)
+
+Die Common-Node mit Printing `maintenance_window_mw-c45` (MW-C45), Rez 2 und
+Trash 3 bindet die freigegebene Studiofassung. Jede aktive Kopie erhält zu
+Beginn des Korpzugs 2 Credits, wenn im letzten abgeschlossenen Runnerzug kein
+Run auf ihr aktuelles Fort erfolgreich war. Vor dem ersten Runnerzug gibt
+es keine Zahlung. Kein Run, abgebrochene Runs und Erfolge auf anderen Forts
+sperren die Zahlung nicht. Ein örtlicher Erfolg zählt auch vor dem Rez und
+ohne Zugriff; ein späterer Rez holt keine verpasste Zahlung nach.
+
+Die generische Bedingung `source_fort_no_successful_run_last_runner_turn`
+liest die deterministische Engine-Historie gemäß
+[Zuglaufzeitvertrag](../engine/turn-runtime-architecture.md#örtliche-runerfolge-des-letzten-runnerzugs).
+Bestehende Lifecycle- und Creditowner zahlen einmal pro fälliger Quelle;
+Investment Firm ersetzt Zugbeginn-Einkommen weiterhin nicht. Die öffentliche
+Folge nennt Quelle, Fort und tatsächlichen Betrag, ohne verdeckte Quellen
+oder eine ausgefallene Zahlung zu behaupten. Der Beginn einer Reihenfolgewahl
+nennt alle bereits öffentlichen fälligen Quellen samt Fort; die Wahl selbst
+behält ihre bestehende private Bindung.
+
+`tests/maintenance-window/cycles-for-lease/` prüft Auszahlung und Grenzen,
+Fortwechsel und Wiederverwendung einer entfernten Remote-ID, Snapshot/Hash,
+Replay sowie native KI-Ausführung einer aktuellen Zugbeginn-Reihenfolge.
+Die bestehende Regelfensterauflösung darf vollständig angebotene reine
+Gutschriften als vertauschbar behandeln; daraus folgt keine Zusage künftiger
+Erträge. `cycles-for-lease-chronicle.test.tsx` prüft die gerenderte Chronik in
+DE/EN/FR aus beiden Sichten. Illustration und Kartensatz folgen separat.
 
 ### Der Zöllner / The Tollkeeper (704)
 

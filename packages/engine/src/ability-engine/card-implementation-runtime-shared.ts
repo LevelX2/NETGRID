@@ -8,6 +8,7 @@ import {
 import { cardImplementationForDefinitionId } from "../card-implementations/registry";
 import { runnerDirectDrawProjectionPayload } from "./runner-draw-projection";
 import { controllerHasInstalledUnrezzedIce } from "./installed-unrezzed-ice-condition";
+import { sourceFortHadNoSuccessfulRunLastRunnerTurn } from "../mechanics/runner-turn-run-history";
 import type { CardImplementationRuntimeDependencies } from "./card-implementation-runtime-dependency-types";
 import type {
   CardAbilityImplementation,
@@ -365,6 +366,8 @@ export function cardImplementationConditionMet(
   sourceCardId?: CardInstanceId,
 ): boolean {
   switch (condition.kind) {
+    case "source_fort_no_successful_run_last_runner_turn":
+      return sourceFortHadNoSuccessfulRunLastRunnerTurn(state, sourceCardId);
     case "corp_installed_ice_last_turn":
       if (typeof state.corpTurnFlags?.installedIceLastTurn !== "boolean")
         throw Object.assign(new Error("Die Installationshistorie fehlt."), {

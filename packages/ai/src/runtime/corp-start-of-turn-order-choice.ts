@@ -1,6 +1,9 @@
 import type { AiDecisionInput, LegalAction } from "@netgrid/shared";
 
-import { corpStartOfTurnOptionalDrawProfile } from "./corp-canonical-card-facts";
+import {
+  corpStartOfTurnOptionalDrawProfile,
+  corpStartOfTurnPureCreditProfile,
+} from "./corp-canonical-card-facts";
 import { exactCurrentChoiceAction } from "./plan-bound-choice-contract";
 
 type PendingChoice = NonNullable<
@@ -13,12 +16,13 @@ type BoundCorpStartOption = Readonly<{
   sourceCardInstanceId: string;
   definitionId: number;
   drawCount: number;
+  orderClass: "optional_draw" | "pure_credit_gain";
 }>;
 
 /**
- * Completes only a mandatory Engine ordering payload for multiple copies of
- * the same scored optional-draw agenda. The later use-or-decline choice stays
- * with the draw plan; this function merely selects the next identical source.
+ * Completes mandatory Engine ordering for equivalent optional-draw copies or
+ * a complete set of commuting pure credit gains. It makes no strategic choice;
+ * later optional draws remain with their plan owner.
  */
 export function selectedCorpStartOfTurnOrderChoiceOptionId(
   input: AiDecisionInput,
@@ -39,7 +43,8 @@ export function selectedCorpStartOfTurnOrderChoiceOptionId(
     choice.maxSelections === 1 &&
     selectableOptions.length === choice.options.length &&
     exactCurrentChoiceAction(input, choice) === action &&
-    new Set(selectableOptions.map((option) => option.id)).size === optionIds.size &&
+    new Set(selectableOptions.map((option) => option.id)).size ===
+      optionIds.size &&
     selectableOptions.every((option) => optionIds.has(option.id));
   if (!exactRuleWindow) return undefined;
 
@@ -51,8 +56,12 @@ export function selectedCorpStartOfTurnOrderChoiceOptionId(
   if (
     new Set(complete.map((option) => option.sourceCardInstanceId)).size !==
       complete.length ||
-    new Set(complete.map((option) => option.definitionId)).size !== 1 ||
-    new Set(complete.map((option) => option.drawCount)).size !== 1
+    !(
+      complete.every((option) => option.orderClass === "pure_credit_gain") ||
+      (complete.every((option) => option.orderClass === "optional_draw") &&
+        new Set(complete.map((option) => option.definitionId)).size === 1 &&
+        new Set(complete.map((option) => option.drawCount)).size === 1)
+    )
   ) {
     return undefined;
   }
@@ -72,6 +81,24 @@ function boundCorpStartOption(
   ) {
     return undefined;
   }
+  const installed = input.playerView.servers
+    .flatMap((server) => server.root)
+    .find(
+      (card) =>
+        card.instanceId === option.value &&
+        card.known !== false &&
+        card.rezzed === true &&
+        !card.maintenance &&
+        typeof card.definitionId === "number",
+    );
+  if (installed && corpStartOfTurnPureCreditProfile(installed.definitionId))
+    return {
+      optionId: option.id,
+      sourceCardInstanceId: installed.instanceId,
+      definitionId: installed.definitionId!,
+      drawCount: 0,
+      orderClass: "pure_credit_gain",
+    };
   const source = (input.playerView.own.scoreArea ?? []).find(
     (card) =>
       card.instanceId === option.value &&
@@ -85,6 +112,7 @@ function boundCorpStartOption(
         sourceCardInstanceId: source.instanceId,
         definitionId: source.definitionId,
         drawCount: profile.drawCount,
+        orderClass: "optional_draw",
       }
     : undefined;
 }

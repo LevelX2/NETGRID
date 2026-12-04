@@ -201,6 +201,7 @@ export function createGame(config: CreateGameConfig = {}): GameState {
       runner: runnerDeckMetadata,
       corp: corpDeckMetadata,
     },
+    runnerTurnRunHistory: { current: null, previous: null },
     runnerTurnFlags: {
       stoleAgendaThisTurn: false,
       stoleAgendaLastTurn: false,
