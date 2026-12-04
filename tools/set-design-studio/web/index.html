@@ -30,28 +30,30 @@
           <span>NETGRID<small>DESIGNSTUDIO</small></span>
         </a>
         <div class="sidebar-section">
-          Arbeitsbereich<small>Zahlen zeigen laufende Aufgaben</small>
+          Arbeitsbereich<small
+            >Karten je Phase · aktive Worker in der Übersicht</small
+          >
         </div>
         <nav id="navigation">
           <a href="#overview" data-view="overview"
             ><span aria-hidden="true">◫</span>Übersicht<span
               class="nav-count nav-activity"
               data-activity-view="overview"
-              >–</span
+              >– aktiv</span
             ></a
           >
           <a href="#design" data-view="design"
             ><span aria-hidden="true">✎</span>Grunddesign<span
-              class="nav-count nav-activity"
-              data-activity-view="design"
-              >–</span
+              class="nav-count nav-card-count"
+              data-card-phase="drafts"
+              >– Karten</span
             ></a
           >
           <a href="#production" data-view="production"
             ><span aria-hidden="true">⚒</span>Umsetzung<span
-              class="nav-count nav-activity"
-              data-activity-view="production"
-              >–</span
+              class="nav-count nav-card-count"
+              data-card-phase="production"
+              >– Karten</span
             ></a
           >
           <a href="#cards" data-view="cards"
@@ -67,7 +69,7 @@
                 ><span aria-hidden="true">◎</span>Setlinie<span
                   class="nav-count nav-activity"
                   data-activity-view="setline"
-                  >–</span
+                  >– aktiv</span
                 ></a
               >
               <a href="#team" data-view="team"
@@ -75,14 +77,14 @@
                   id="nav-task-count"
                   class="nav-count nav-activity"
                   data-activity-view="team"
-                  >–</span
+                  >– aktiv</span
                 ></a
               >
               <a href="#quality" data-view="quality"
                 ><span aria-hidden="true">◇</span>Studioqualität<span
                   class="nav-count nav-activity"
                   data-activity-view="quality"
-                  >–</span
+                  >– aktiv</span
                 ></a
               >
               <a href="#events" data-view="events"

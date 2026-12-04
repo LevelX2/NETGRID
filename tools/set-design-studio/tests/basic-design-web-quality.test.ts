@@ -850,6 +850,17 @@ test(
     });
     await page.locator('#navigation a[data-view="design"]').click();
     await expect(sketches).toHaveCount(4);
+    const designCounter = page.locator('[data-card-phase="drafts"]');
+    const productionCounter = page.locator('[data-card-phase="production"]');
+    const designBefore = Number(
+      (await designCounter.textContent())!.split(" ")[0],
+    );
+    const productionBefore = Number(
+      (await productionCounter.textContent())!.split(" ")[0],
+    );
+    assert.ok(
+      Number.isInteger(designBefore) && Number.isInteger(productionBefore),
+    );
     await page.evaluate(
       "window.handoffNotices = []; new MutationObserver(() => window.handoffNotices.push(document.querySelector('#notice').textContent)).observe(document.querySelector('#notice'), {childList:true});",
     );
@@ -877,6 +888,12 @@ test(
     );
     releaseFirstPost();
     await expect(sketches).toHaveCount(1);
+    await expect(designCounter).toHaveText(
+      `${designBefore - 3} ${designBefore - 3 === 1 ? "Karte" : "Karten"}`,
+    );
+    await expect(productionCounter).toHaveText(
+      `${productionBefore + 3} Karten`,
+    );
     await expect(page).toHaveURL(/#design$/);
     assert.equal(approvalPosts, 3);
     assert.deepEqual(
