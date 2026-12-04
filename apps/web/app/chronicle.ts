@@ -6689,6 +6689,7 @@ export function shouldSuppressChronicleEventItem(
   const payload = event.publicPayload ?? {};
   const actionType = stringValue(payload.actionType) ?? event.type;
   if (
+    typeof payload.upgradeBuildStatus === "string" ||
     typeof payload.scoreBuildStatus === "string" ||
     payload.normalMaintenanceDrawOpenedSourceDefinitionId !== undefined ||
     payload.normalMaintenanceDrawStatus !== undefined ||

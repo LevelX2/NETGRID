@@ -15,6 +15,7 @@ export type CorpHandManagementSignal = {
     | "hq_shuffle_window"
     | "rd_reorder_window"
     | "score_build_window"
+    | "hq_upgrade_install"
     | "optional_start_draw_window"
     | "hand_archive_window"
     | "hand_archive_restoration"
@@ -83,6 +84,14 @@ export type CorpHandManagementSignal = {
     evidenceCodes: string[];
   };
   actionPriorityOrder?: string[];
+  hqUpgradeChoiceBinding?: {
+    actionId: string;
+    choiceId: string;
+    stateVersion: number;
+    sourceId: string;
+    fingerprint: string;
+    selectedOptionIds: string[];
+  };
   scoreBuildChoiceBinding?: {
     actionId: string;
     choiceId: string;

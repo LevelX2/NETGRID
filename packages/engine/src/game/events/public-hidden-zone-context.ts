@@ -37,6 +37,16 @@ export function applyPublicHiddenZoneContext(
   if (legalAction.payload?.hiddenZoneBarrier === true) {
     context.hiddenZoneBarrier = true;
     context.hiddenZoneAction = legalAction.payload.hiddenZoneAction;
+    if (legalAction.payload.hiddenZoneAction === "hq_upgrade_install") {
+      for (const key of [
+        "upgradeBuildSourceDefinitionId", "upgradeBuildStatus",
+        "upgradeBuildInstalledCount", "upgradeBuildCreditsPaid",
+        "upgradeBuildDrawCount", "upgradeBuildServerId",
+      ]) {
+        const value = legalAction.payload[key];
+        if (typeof value === "number" || typeof value === "string") context[key] = value;
+      }
+    }
     if (legalAction.payload.hiddenZoneAction === "score_draw_or_install") {
       for (const key of [
         "scoreBuildSourceDefinitionId",

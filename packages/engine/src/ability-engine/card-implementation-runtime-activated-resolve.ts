@@ -54,6 +54,20 @@ export function resolveActivatedCardImplementationAbility(
     : activatedAbilityForLegalAction(deps, state, legalAction);
   if (!continuation && !initialMatch) return false;
   if (initialMatch) {
+    const installEffect = initialMatch.ability.effects.find(
+      e => e.kind === "install_hq_upgrades_same_fort_then_draw",
+    );
+    if (installEffect) {
+      if (initialMatch.ability.effects.length !== 1 || initialMatch.ability.limit ||
+          !deps.startHqUpgradeInstall) throw Error("hq_upgrade_install_activation_contract_invalid");
+      validateActivatedCardImplementationAbility(deps, state, legalAction, initialMatch);
+      const payment = payActivatedCardImplementationCosts(
+        deps, state, legalAction, legalAction.side, initialMatch.cardId, initialMatch.ability,
+      );
+      deps.startHqUpgradeInstall(state, legalAction, initialMatch.cardId, installEffect);
+      legalAction.payload = { ...legalAction.payload, ...payment };
+      return true;
+    }
     const archiveEffect = initialMatch.ability.effects.find(
       (e) =>
         e.kind === "corp_draw_then_discard" ||

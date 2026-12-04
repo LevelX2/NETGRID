@@ -1,3 +1,4 @@
+import { resumeHqUpgradeInstall } from "../install/hq-upgrade-install-sequence";
 import * as runtimePorts from "./runtime-port-bindings";
 import {
   quoteCorpRootRezCost,
@@ -427,6 +428,8 @@ export function configureActionRuntimeBootstrap({
           !state.replacementWindow
         )
           delete state.runnerTurnFlags?.currentRunnerActionOrdinal;
+        if (state.hqUpgradeInstallSequence)
+          resumeHqUpgradeInstall(runtimePorts.installCardHost(state), legalAction);
       },
     },
     perform: {

@@ -51,6 +51,7 @@ export type PendingChoiceResolutionHost = {
     resolveTraceChoice: ResolveChoice;
   };
   hiddenZone: {
+    resolveHqUpgradeInstall?: ResolveChoice;
     resolveCorpHandArchiveChoice?: ResolveChoice;
     resolveCorpRootToHq?: ResolveChoice;
     handleHiddenZoneArrangeChoice: ResolveChoice<{ handled: boolean }>;

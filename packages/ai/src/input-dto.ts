@@ -3121,6 +3121,20 @@ function sanitizeVisibleChoiceRequest(
           metadata = { ...metadata, secondaryAmount: m.secondaryAmount };
         }
       }
+      if (playerViewSide === "corp" && choice.side === "corp" &&
+          choice.source === "corp.install_hq_upgrades_same_fort") {
+        const m = option.metadata;
+        if (typeof value !== "string" || m?.targetCardInstanceId !== value ||
+            !isCardDefinitionId(m.targetDefinitionId) ||
+            !m.targetServerId || (m.targetServerId !== "new_remote" &&
+              !servers.some(s => s.id === m.targetServerId)) ||
+            !Number.isSafeInteger(m.creditCost) || m.creditCost! < 0 ||
+            !Number.isSafeInteger(m.secondaryAmount) || m.secondaryAmount! < 0)
+          throw Error("hq_upgrade_install_metadata_invalid");
+        metadata = { ...metadata, targetCardInstanceId: value,
+          targetDefinitionId: m.targetDefinitionId, targetServerId: m.targetServerId,
+          creditCost: m.creditCost!, secondaryAmount: m.secondaryAmount! };
+      }
       const scoredInstallServerId = option.metadata?.targetServerId;
       if (
         playerViewSide === "corp" &&

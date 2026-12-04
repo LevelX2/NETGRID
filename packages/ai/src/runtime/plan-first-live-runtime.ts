@@ -4,6 +4,7 @@ import {
 } from "../runner/run-window/run-window-optional-choices";
 import { isRemoteServerId } from "@netgrid/shared";
 import { bindCurrentCorpHandArchiveSemantics } from "../actions/corp-hand-archive-facts";
+import { hqUpgradeActivationSignals, hqUpgradeChoiceSignal, hqUpgradeSource } from "../corp/hand-management/hq-upgrade-install";
 import { corpHandArchivePreparationSignals } from "../corp/hand-management/hand-archive-preparation";
 import {
   corpHandArchiveChoiceSignal,
@@ -3692,10 +3693,12 @@ function corpContext(
         rawDomain.centralDefenseAllocation,
       ),
       ...corpHandArchiveFunctionSignals(input, sourceBoundCandidates),
+      ...hqUpgradeActivationSignals(input, sourceBoundCandidates),
       ...rawDomain.handManagement,
     ],
   };
   const forcedHandChoiceSignal =
+    hqUpgradeChoiceSignal(input, sourceBoundCandidates) ??
     corpScoreBuildChoiceSignal(input, sourceBoundCandidates) ??
     corpHandArchiveChoiceSignal(
       input,
@@ -4122,6 +4125,7 @@ function resolveEngineWindow(
     )
   )
     return undefined;
+  if (context.input.playerView.pendingChoice?.source === hqUpgradeSource) return undefined;
   if (isMaintenancePreventionChoice(context.input)) return undefined;
   if (
     context.input.playerView.pendingChoice?.source.startsWith(scoreBuildPrefix)

@@ -23,7 +23,17 @@ export type InstallCorpRootFromFaceupArchivesEffectImplementation = {
   visibility: "private_to_side";
 };
 
+/** One paid activation, sequential normal installations on a shared fort, then one draw batch. */
+export type InstallHqUpgradesThenDrawEffectImplementation = {
+  kind: "install_hq_upgrades_same_fort_then_draw";
+  maxCards: number;
+  drawCount: number;
+  installPayment: "normal";
+  visibility: "hidden_info_barrier";
+};
+
 export type CardEffectImplementation =
+  | InstallHqUpgradesThenDrawEffectImplementation
   | CorpHandArchiveEffectImplementation
   | RepairMaintainedCardsEffectImplementation
   | InstallCorpRootFromFaceupArchivesEffectImplementation

@@ -90,6 +90,11 @@ function resolvePendingChoiceDomain(
     host.hiddenZone.resolveCorpRootToHq(state, legalAction, playerAction);
     return;
   }
+  if (state.pendingChoice.source === "corp.install_hq_upgrades_same_fort") {
+    if (!host.hiddenZone.resolveHqUpgradeInstall) throw Error("hq_upgrade_install_choice_owner_missing");
+    host.hiddenZone.resolveHqUpgradeInstall(state, legalAction, playerAction);
+    return;
+  }
   if (state.pendingChoice.source.startsWith("corp_hand_archive.")) {
     if (!host.hiddenZone.resolveCorpHandArchiveChoice)
       throw Error("corp_hand_archive_choice_owner_missing");

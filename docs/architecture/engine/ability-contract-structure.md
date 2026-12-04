@@ -126,6 +126,31 @@ Eine Zahlung wird daher nur einmal zugeordnet: zuerst dem aktuellen
 Tracepool, danach dem Runpool, zuletzt dem Installations-/Rez-Pool des Zuges.
 Die jeweilige Abschlussbereinigung entfernt ausschließlich ungenutzte Reste.
 
+## Gebündelte HQ-Upgradeinstallation
+
+`install_hq_upgrades_same_fort_then_draw` verwendet den normalen Root-
+Installationsowner. Bauhof Sieben / Assembly Yard Seven (707, MW-C46)
+bezahlt eine Aktivierungsaktion und installiert ein oder zwei verschiedene
+HQ-Upgrades auf einem gemeinsamen Fort. Die erste verpflichtende private
+Auswahl bindet das Fort, einschließlich eines neu angelegten Remotes.
+Weitere Installationen sind freiwillig; jede prüft aktuelle Kosten,
+Einzigartigkeit, Zielbeschränkungen und Regionsersetzung erneut.
+
+`game/install/hq-upgrade-install-sequence.ts` hält die bezahlte Quelle,
+die ursprünglichen HQ-Karten, tatsächliche Installationen und das konkrete
+Fort im deterministischen Zustand. Normale Installationsfolgen dürfen die
+Sequenz unterbrechen. Der Nach-Aktions-Abschluss setzt sie erst nach deren
+Auflösung fort. Ohne erste legale Installation wird keine Aktivierung
+angeboten. Nach mindestens einer Installation folgt genau ein normaler
+Ziehvorgang; Ziehersatz hält den Abschluss offen, leeres F&E folgt der normalen
+Niederlage. Gezahlte Schritte werden nicht wiederholt. Neu gezogene Karten
+gehören nicht zur laufenden Installationsauswahl.
+
+Die öffentliche Chronik nennt Quelle, Fort, tatsächliche Anzahl, Kosten und
+Ziehstatus; unbekannte HQ- und Ziehkarten bleiben privat. Die nativen
+Szenarien liegen unter `tests/maintenance-window/assembly-yard-seven/`;
+`assembly-yard-seven-chronicle.test.ts` prüft DE/EN/FR aus beiden Sichten.
+
 ## Stärke beim Verlassen der Runner-Installation
 
 Die Runner-Lifecycle-Pfade für Trash, Batch-Trash, Rückgabe und Entfernung aus

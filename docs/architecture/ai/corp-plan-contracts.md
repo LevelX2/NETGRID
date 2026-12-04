@@ -4383,6 +4383,24 @@ importiert weder die Tactical-Registry noch den allgemeinen Choice-Dispatcher.
 
 ## 10. `corp.hand_and_agenda_management`
 
+Die gebündelte HQ-Upgradeinstallation mit anschließendem Ziehen gehört für
+ihren begrenzten Handentwicklungsauftrag ebenfalls diesem Owner.
+`hq-upgrade-install.ts` erkennt die kanonische Fähigkeit und bindet die
+aktuelle Engine-Aktion. Aktivierung und private Installationsfenster teilen
+dieselbe quellengebundene Planidentität. Vor der Routenwahl bindet der Owner
+Choice, StateVersion, Optionsfingerprint und konkrete Auswahl; der
+Payloadresolver übernimmt ausschließlich diese Bindung. Der KI-DTO erhält
+diese eigenen Karten-, Fort-, Kosten- und Regionsersetzungsfakten ausdrücklich.
+
+Die begrenzte Auswahl bevorzugt geringere Regionsverdrängung und aktuelle
+Installationskosten. Nach der ersten Installation darf sie eine weitere
+Regionsverdrängung ablehnen. Sie behauptet keinen Schutzwert oder zukünftige
+Rezfinanzierung; solche Bewertungen bleiben beim Defense-Owner. Der folgende
+Draw endet an neuer privater Information. Die nativen Szenarien unter
+`tests/maintenance-window/assembly-yard-seven/` prüfen Aktivierung, beide
+Auswahlfenster, Ziehersatz, Executor-/Optionsbindung und Replay.
+
+
 Die verpflichtende Wertungswahl `score_draw_or_install_hq_non_agenda`
 gehört dem vorhandenen Hand-Owner (`score-draw-or-install.ts`). Er bindet
 Quellagenda, aktuelle Engineoptionen, Kosten, StateVersion und genau die
