@@ -5,6 +5,7 @@ import { AI_HINTS_BY_CARD } from "../../ai-hints";
 import { selectableChoiceOptions } from "../../runtime/choice-option";
 import { exactCurrentChoiceAction } from "../../runtime/plan-bound-choice-contract";
 import { projectKnownCorpCardAccessEffect } from "../../runtime/known-corp-card-access-effect-projection";
+import { programTrashCoverageLosses } from "../defense/program-trash-coverage";
 export function accessInstalledTrashChoiceSignal(
   input: AiDecisionInput,
   candidates: readonly ActionSemanticCandidate[],
@@ -125,7 +126,7 @@ export function accessInstalledTrashChoiceSignal(
   ) {
     return undefined;
   }
-  const selected = optionBindings
+  const rankedTargets = optionBindings
     .map((binding) => ({
       ...binding,
       card: visibleTargets.get(binding.cardId!)!,
@@ -135,8 +136,22 @@ export function accessInstalledTrashChoiceSignal(
         installedTrashTargetScore(right.card) -
           installedTrashTargetScore(left.card) ||
         left.optionId.localeCompare(right.optionId),
-    )
-    .slice(0, choice.maxSelections);
+    );
+  if (targetCardType === "program") {
+    const losses = programTrashCoverageLosses(
+      input,
+      rankedTargets.map((entry) => entry.card),
+    );
+    rankedTargets.sort((left, right) => {
+      const leftLoss = losses.get(left.card.instanceId)!;
+      const rightLoss = losses.get(right.card.instanceId)!;
+      return (
+        rightLoss.lostAffordableIce - leftLoss.lostAffordableIce ||
+        rightLoss.additionalCredits - leftLoss.additionalCredits
+      );
+    });
+  }
+  const selected = rankedTargets.slice(0, choice.maxSelections);
   return {
     commitmentVersion: "corp_ambush_commitment_v1",
     ambushId: `access-installed-trash:${choice.choiceId}`,
