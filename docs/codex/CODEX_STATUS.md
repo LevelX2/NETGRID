@@ -35,84 +35,87 @@ Das zusätzliche Set **Wartungsfenster / Maintenance Window** ist über die norm
 CardSpec-Discovery im Katalog, Deckbau und Spiel eingebunden. Den aktuellen
 implementierten Bestand führt der generierte
 [CardSpec-Importindex](../../packages/cards/src/generated/card-spec-import-index.ts).
+Wartungsfenster umfasst jetzt **97 reguläre Karten**. Die 32 freigegebenen
+Ergänzungen einschließlich der zuletzt ausgewählten 18 Grunddesigns sind mit
+Code, eigener Illustration und vollständigen DE-/EN-Kartenbildern umgesetzt.
+Die Abschlussprüfung bestätigt für diese 18 Karten die genaue CardSpec-/
+Studioquellenbindung sowie alle 36 Kartenbilder in Studio und Spielmanifest.
+Die vorhandenen Produktionsprüfungen sind abgeschlossen; die Feinabstimmung
+der Spielbalance erfolgt anhand tatsächlicher Partien.
 Nur eine Kleinigkeit / Just a Small Favor 718 (MW-R48) ergänzt einen Prep
 für null Spielcredits: zuerst zwei Credits, danach eine Karte. Sie verwendet
 die vorhandenen Gewinn- und Zieheffekte, einschließlich leerem Stapel und
 Ziehsteuer. Native Ausführung, KI-Ausspielen und KI-Ziehsteuerauflösung,
 Revalidierung, Replay sowie die gerenderte DE-/EN-/FR-Chronik aus beiden
 Sichten sind fokussiert geprüft. Ziehsteuer-Ergebnisse verwenden den
-lokalisierten Quellnamen. Illustration und Kartensatz folgen separat.
+lokalisierten Quellnamen. Illustration und DE-/EN-Kartensatz sind vorhanden.
 Für den nächsten Ausfall / For the Next Breakdown 715 (MW-R45) ergänzt
 drei bei Installation finanzierte endliche Credits ausschließlich für normale
 Wartung, mit freiwilliger Quellenaufteilung und Selbsttrash bei leerem Vorrat.
 Native Zahlung und KI, Wartungsrabatte, Grenzen, Snapshot/Replay sowie
 gerenderte DE-/EN-/FR-Chronik und Zahlungsmenüs aus beiden Sichten sind
-fokussiert geprüft. Illustration und Kartensatz folgen separat.
+fokussiert geprüft. Illustration und DE-/EN-Kartensatz sind vorhanden.
 Dr. Keens Diagnose / Dr. Keen's Diagnosis 713 (MW-R43) ergänzt einen
 kontinuierlichen, kopienweise stapelbaren Bonus von +2 Stärke für aktive
 installierte Icebreaker während Begegnungen mit belastetem ICE. Der gemeinsame
 Modifier bindet aktuelle Marker und Aktivität einschließlich gehosteter
 Programme und temporärer Begegnungen. Native Brech- und Reparaturaktionen,
 KI-Ausführung, Replay sowie die gerenderte DE-/EN-/FR-Chronik sind fokussiert
-geprüft; Illustration und Kartensatz folgen separat. Den Regelvertrag führt
+geprüft; Illustration und DE-/EN-Kartensatz sind vorhanden. Den Regelvertrag führt
 [Belastung und Reparatur](../architecture/card-rules/ice-strain.md).
 Brechstange / Crowbar 710 (MW-R40) ergänzt den Wall-Gesamtbruch mit
 Überlastung und normalem Stärkenvergleich. Sie verwendet generische
 Breaker- und Wartungsfähigkeiten. Wirkung, Grenzen, Replay, native KI samt
 vorherigem Stärkeschub sowie gemeinsame Menüs und DE-/EN-/FR-Chronik aus
-beiden Spielersichten sind fokussiert geprüft. Illustration und Kartensatz folgen separat.
+beiden Spielersichten sind fokussiert geprüft. Illustration und DE-/EN-Kartensatz sind vorhanden.
 Stimmgabel / Tuning Fork 711 (MW-R41) ergänzt den Decoder mit begrenztem
 Doppelbruch und Begegnungsstärke. Die gebundene Studiofassung verwendet die
 generischen Breakerfähigkeiten; Stärkeaktivierungen bleiben unabhängig vom
 Brechziel. Native KI, Kosten und Grenzen, Replay sowie gerenderte
-DE-/EN-/FR-Mehrfachauswahl und Chronik sind fokussiert geprüft. Illustration
-und Kartensatz folgen separat.
+DE-/EN-/FR-Mehrfachauswahl und Chronik sind fokussiert geprüft. Illustration und DE-/EN-Kartensatz sind vorhanden.
 Kreuzkupplung / Cross Coupling 709 (MW-C48) ergänzt den freiwilligen,
 dauerhaften Positionstausch zweier gerezzter ICE zwischen Forts bei Runbeginn.
 Jede aktive Kopie zahlt separat zwei Credits; Marker und Überlastung bleiben
 erhalten. Native Engine- und Defense-Ausführung, Replay sowie gerenderte
-DE-/EN-/FR-Zielauswahl und Chronik sind fokussiert geprüft. Illustration und
-Kartensatz folgen separat.
+DE-/EN-/FR-Zielauswahl und Chronik sind fokussiert geprüft. Illustration und DE-/EN-Kartensatz sind vorhanden.
 Rechenzeit zu vermieten / Cycles for Lease 706 (MW-C45) ergänzt örtlich
 bedingtes Zugbeginn-Einkommen nach dem letzten Runnerzug. Fortgeschichte,
 Auszahlungsgrenzen, native KI-Reihenfolge, Snapshot/Replay und gerenderte
-DE-/EN-/FR-Chronik sind fokussiert geprüft. Illustration und Kartensatz
-folgen separat; der Karten- und Zuglaufzeitvertrag führen die Mechanik.
+DE-/EN-/FR-Chronik sind fokussiert geprüft. Illustration und DE-/EN-Kartensatz sind vorhanden; der Karten- und Zuglaufzeitvertrag führen die Mechanik.
 Mara Voss, Außendienst / Field Service 708 (MW-C47) ergänzt die wiederholbare
 fortübergreifende Reparatur von einem oder zwei belasteten ICE für insgesamt
 eine Aktion und zwei Credits. Einzel-/Doppelziel, ungerezzte und überlastete
 Ziele, native Defense-KI, Replay sowie gemeinsame Zielmenüs und gerenderte
-DE-/EN-/FR-Chronik sind fokussiert geprüft. Illustration und Kartensatz folgen separat.
+DE-/EN-/FR-Chronik sind fokussiert geprüft. Illustration und DE-/EN-Kartensatz sind vorhanden.
 Sanduhr / Hourglass 705 (MW-C44) ergänzt die Korp-Moduswahl zwischen
 begrenztem Verlust einer Runner-Restaktion und eigener Überlastung mit
 direktem Runende. Native Defense-Auswahl beider Modi, Runner-Bruch, Wartung,
 unterbrochene Überlastungseinnahme, Replay und öffentliche DE-/EN-/FR-Chronik
-sind fokussiert geprüft; Illustration und Kartensatz folgen separat.
+sind fokussiert geprüft; Illustration und DE-/EN-Kartensatz sind vorhanden.
 Spundwand / Sheet Pile 703 (MW-C42) ergänzt die freiwillige eigene
 Begegnungsstärke mit verzögerter Belastung. Sie verwendet die bestehenden
 Stärke-/Counterowner, einschließlich temporärer HQ-Begegnung. Native
 Defense-Auswahl, Wiederbegegnung, Replay und öffentliche DE-/EN-/FR-Chronik
-sind fokussiert geprüft; Illustration und Kartensatz folgen separat.
+sind fokussiert geprüft; Illustration und DE-/EN-Kartensatz sind vorhanden.
 Hinterausgang / Back Exit 700 (MW-C40) ergänzt die örtliche Rücknahme einer
 eigenen Agenda oder Node nach Runerfolg und vor dem ersten Zugriff.
 Überlastung, Wartung, private Zielwahl, native Defense-KI, Replay und gerenderte
-DE-/EN-/FR-Chronik sind fokussiert geprüft. Illustration und Kartensatz folgen separat.
+DE-/EN-/FR-Chronik sind fokussiert geprüft. Illustration und DE-/EN-Kartensatz sind vorhanden.
 Betrieb auf Verschleiß / Running on Borrowed Time 702 (MW-C41) ergänzt eine
 5/3-Agenda mit je gewerteter Kopie einer zusätzlichen letzten ETR-Subroutine
 für belastetes, gerezztes, aktives ICE. Die Prüfung folgt freiwilligen
 Begegnungsfähigkeiten. Ihre Reparatur entfernt fortübergreifend Belastung
 für eine Aktion und einen Credit; die Defense-KI berücksichtigt dabei auch
 wegfallende Subroutinen. Native Entscheidungen, Replay, Grenzen und gerenderte
-DE-/EN-/FR-Chronik samt Zielmenüs sind fokussiert geprüft. Illustration und
-vollständiger Kartensatz folgen separat.
+DE-/EN-/FR-Chronik samt Zielmenüs sind fokussiert geprüft. Illustration und DE-/EN-Kartensatz sind vorhanden.
 Atlas 699 (MW-C39) ergänzt die freiwillige Runbeginn-Überlastung für +3 Stärke
 an alle dann anderen ICE desselben Forts. Die bezahlten Zielbeiträge bleiben
 bis Runende unabhängig von der Quelle bestehen. Native Defense-Auswahl,
 unterbrochene Belohnungen, Replay und öffentliche DE-/EN-/FR-Chronik sind
-fokussiert geprüft. Illustration und vollständiger Kartensatz folgen separat.
+fokussiert geprüft. Illustration und DE-/EN-Kartensatz sind vorhanden.
 Falsch zugestellt / Wrong Address 693 ergänzt den festen Zweiertransfer nach
 ICE-Installation im letzten Korpzug, mit regulärer Discovery und gebundenem
-Printing MW-R36. Illustration und Kartensatz folgen separat.
+Printing MW-R36. Illustration und DE-/EN-Kartensatz sind vorhanden.
 Der nächste Großauftrag 688 und Briefkasten Null 689 sind über dieselbe
 normale Discovery und mit eigenen DE-/EN-Kartenbildern eingebunden.
 Sicherheit zahlt sich aus 690 und Bis es raucht 692 sind einschließlich
@@ -168,7 +171,7 @@ Definitionen 621 und 623. Ein Testkarten-Flag oder separater Aufnahmeadapter
 ist nicht erforderlich. Der aktuelle
 Kartenpool-Schalter enthält Wartungsfenster neben Classic und Proteus; dieselbe
 Auswahl gilt für Katalog, Deckbau, Matchstart und Beitritt. Der
-Bildbestand enthält für die bisherigen 67 Karten eine vollständige
+Bildbestand enthält für alle 97 Karten eine vollständige
 deutsche und englische Fassung mit typgerechtem Rahmen, Illustration und
 Text. Alle Kartentypen verwenden im Regeltext schwarze Credit-Münzen mit weißen,
 zentrierten Beträgen, auch Programme und Icebreaker für Kosten und Gewinne.
@@ -182,17 +185,17 @@ lokal gespeicherte Präferenz. Den Vertrag führt der
 [persönliche Kartenbildimport](../architecture/card-images/personal-card-image-import.md#bevorzugte-bildquelle).
 Browser und Spieloberfläche
 skalieren das fertige Bild. Das
-gemeinsame Trash-Symbol ist überarbeitet. Die 135 vollständigen Kartenbilder
+gemeinsame Trash-Symbol ist überarbeitet. Die 194 vollständigen deutschen und englischen Kartenbilder
 verwenden die bestehenden Aktions-, Credit- und Selbsttrash-Symbole, asymmetrische
 Kupferrahmen für Operations um ein helles Textfenster und Textumfluss um
 Punkte-, Stärke- und Trashanzeigen.
 Argus besitzt die kurze Überlastungs-/Wartungsfassung zusätzlich auf
 Französisch. Die drei Fassungen nennen die Korp-Wahl und die Abschaltung der
 Subroutinen ausdrücklich und verwenden denselben kleinen kursiven Hinweis.
-Die 35 vorhandenen eigenen Runnerkarten verwenden in beiden Sprachfassungen
+Die eigenen Runnerkarten verwenden in beiden Sprachfassungen
 die am 04.12.2026 gewählten dunklen Typrahmen: Graphitmodule für Programme
 und Icebreaker, dunklen Stahl mit Messing für Hardware, olivfarbene Kabelzüge
-für Ressourcen und Aubergine mit kupfernen Impulslinien für Preps. Die 70
+für Ressourcen und Aubergine mit kupfernen Impulslinien für Preps. Die
 vollständigen Bilder erhalten Illustrationen, Werte und aktuelle CardSpec-Texte.
 Der normale Renderer verwendet dieselbe gemeinsame Rahmenquelle; Bestand und
 Galerie führt die [Runner-Bildübersicht](../ui-designsets/runner-frames/README.md).
