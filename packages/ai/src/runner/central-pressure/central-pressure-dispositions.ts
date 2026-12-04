@@ -61,7 +61,8 @@ export function runnerCentralRunDispositions(params: {
           signal.routePreparation === undefined &&
           signal.reachable &&
           signal.marginalValue > 0 &&
-          signal.runActionIds?.includes(evaluation.actionId) === true,
+          signal.runActionIds?.includes(evaluation.actionId) === true &&
+          (signal.runActionExclusions?.[evaluation.actionId]?.length ?? 0) === 0,
       );
       if (executableRoute) continue;
       const exactExclusion = matchingSignals

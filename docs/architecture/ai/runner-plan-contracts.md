@@ -65,6 +65,15 @@ Bei Central Pressure ist eine vorhandene Liste von `runActionIds` verbindlich.
 Eine leere Liste lässt keine Runroute zu. Nur ohne diese Liste wird eine Route
 über Server und gegebenenfalls Kartenquelle zugeordnet.
 
+Eine erreichbare Zentralstrategie kann einzelne ihrer gebundenen Runaktionen
+weiterhin ausdrücklich ausschließen, etwa wegen der Reserve nach diesem
+konkreten Run. `runActionExclusions` bleibt auch bei positivem Serverwert und
+vorhandener Action-ID maßgeblich. Der Zentralowner überträgt diesen exakten
+Ausschluss in die Disposition; die Erreichbarkeit einer finanzierten
+Geschwisterroute hebt ihn nicht auf. Die native Paarung-1010-Regression prüft
+eine Mehrzugriffs-Aktivierung neben einem Credit-plus-Run, die erhaltene
+finanzierte Route und die eindeutige Dispositionszuständigkeit.
+
 Die Zugriffskadenz bindet Karten- und Choice-Runs über den öffentlichen
 `ResolvedGameEffect.start_run`, normale Runaktionen über ihren primären
 `start_run`-Vertrag. Bei einer Umleitung zählt das tatsächliche Zugriffsziel,
