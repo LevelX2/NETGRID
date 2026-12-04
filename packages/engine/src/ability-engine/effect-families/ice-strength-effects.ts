@@ -2,7 +2,7 @@ import type { CardInstanceId } from "@netgrid/shared";
 import { CARD_DEFINITIONS_BY_ID } from "../../card-definitions";
 import {
   recordEncounterEndIceCounter,
-  removeSameFortIceCounters,
+  removeIceCounters,
 } from "../installed-ice-counters";
 import type { CardEffectFamilyInput } from "./family-runtime";
 import {
@@ -20,7 +20,10 @@ export function executeIceStrengthEffect(
     mergePublicPayload,
   } = runtime;
 
-  if (effect.kind === "remove_all_counters_from_own_same_fort_ice") {
+  if (
+    effect.kind === "remove_all_counters_from_own_same_fort_ice" ||
+    effect.kind === "remove_all_counters_from_own_ice"
+  ) {
     assertPublicVisibility(effect.kind, effect.visibility);
     if (!context.targetCardId) throw Error("LOCAL_ICE_COUNTER_TARGET_MISSING");
     const sourceDefinition =
@@ -30,11 +33,11 @@ export function executeIceStrengthEffect(
     const target = input.state.cardInstances[context.targetCardId];
     if (!sourceDefinition || !target)
       throw Error("LOCAL_ICE_COUNTER_RESULT_BINDING_MISSING");
-    const mutation = removeSameFortIceCounters(
+    const mutation = removeIceCounters(
       input.state,
       context.sourceCardId,
       context.targetCardId,
-      effect.counterType,
+      effect,
     );
     input.resolvedEffects.push({
       effectId: runtime.publicEffectId(context, input.index, effect.kind),

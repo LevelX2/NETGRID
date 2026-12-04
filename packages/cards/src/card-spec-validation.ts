@@ -612,6 +612,11 @@ export function assertCardSpecContract(spec: CardSpec): void {
     }
   assertVirusCounterScope(engine.virusCounter);
   assertIceStrengthModifierBindings(engine.modifiers);
+  assertEncounterSubroutineModifiers(
+    engine.modifiers,
+    identity.side,
+    identity.cardType,
+  );
   assertCharacteristicOwnership(identity.cardType, characteristics, numeric);
   assertCreditPoolConditions(engine, "$cardSpec.engine");
   assertPostPassIceMoveWindows(engine);
@@ -1839,7 +1844,9 @@ function assertCurrentEncounterIceStrengthEffects(
     for (const raw of effects) {
       if (
         (raw as Record<string, unknown>).kind !==
-        "remove_all_counters_from_own_same_fort_ice"
+          "remove_all_counters_from_own_same_fort_ice" &&
+        (raw as Record<string, unknown>).kind !==
+          "remove_all_counters_from_own_ice"
       )
         continue;
       const path = `$cardSpec.engine.abilities[${index}]`;
@@ -2093,6 +2100,59 @@ function assertVirusCounterScope(value: unknown): void {
     ],
     "$cardSpec.engine.virusCounter.addOnSuccessfulRun.counterScope.kind",
   );
+}
+
+function assertEncounterSubroutineModifiers(
+  value: unknown,
+  side: unknown,
+  cardType: unknown,
+): void {
+  if (value === undefined) return;
+  denseArray(value, "$cardSpec.engine.modifiers").forEach((entry, index) => {
+    if ((entry as Record<string, unknown>).kind !== "encounter_subroutine")
+      return;
+    const path = `$cardSpec.engine.modifiers[${index}]`;
+    const rule = closedObject(
+      entry,
+      new Set([
+        "kind",
+        "activeWhile",
+        "sourceZone",
+        "timing",
+        "target",
+        "counterType",
+        "minimumCounters",
+        "append",
+        "expires",
+        "subroutine",
+        "visibility",
+      ]),
+      path,
+    );
+    const subroutine = closedObject(
+      rule.subroutine,
+      new Set(["kind"]),
+      `${path}.subroutine`,
+    );
+    if (
+      side !== "corp" ||
+      cardType !== "agenda" ||
+      rule.activeWhile !== "scored" ||
+      rule.sourceZone !== "corp_scored_agenda" ||
+      rule.timing !== "encounter_start_after_optional_abilities" ||
+      rule.target !== "own_rezzed_active_ice" ||
+      rule.counterType !== "strain" ||
+      rule.minimumCounters !== 1 ||
+      rule.append !== "after_all_other" ||
+      rule.expires !== "encounter_end" ||
+      rule.visibility !== "public" ||
+      subroutine.kind !== "end_the_run"
+    )
+      invalid(
+        path,
+        "encounter subroutine requires a scored Corp agenda and an active rezzed strained ICE",
+      );
+  });
 }
 
 function assertIceStrengthModifierBindings(value: unknown): void {

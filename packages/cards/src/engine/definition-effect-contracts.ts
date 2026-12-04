@@ -107,7 +107,7 @@ export type CardEffectImplementation =
   | ReplaceFortCardsFromHqEffectImplementation
   | DoubleChosenIceStrengthUntilEndOfTurnEffectImplementation
   | AddCurrentEncounterIceStrengthEffectImplementation
-  | RemoveSameFortIceCountersEffectImplementation
+  | RemoveIceCountersEffectImplementation
   | IgnoreRunnerIceStrengthReductionsEffectImplementation;
 
 /** The owning action pays its ordinary costs; target repair actions are omitted. */
@@ -423,8 +423,10 @@ export type AddCurrentEncounterIceStrengthEffectImplementation = {
   visibility: Extract<EventVisibilityClass, "public">;
 };
 
-export type RemoveSameFortIceCountersEffectImplementation = {
-  kind: "remove_all_counters_from_own_same_fort_ice";
+export type RemoveIceCountersEffectImplementation = {
+  kind:
+    | "remove_all_counters_from_own_same_fort_ice"
+    | "remove_all_counters_from_own_ice";
   counterType: Extract<CounterType, "strain">;
   visibility: Extract<EventVisibilityClass, "public">;
 };

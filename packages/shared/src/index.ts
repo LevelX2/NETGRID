@@ -2109,7 +2109,7 @@ export type RunState = {
     targetIceId?: CardInstanceId;
     originalSubroutineProvenance?: SubroutineProvenance;
     subroutineKind: SubroutineType;
-    position?: "before_existing";
+    position?: "before_existing" | "after_all_other";
     programTarget?: "faceup_runner_controlled_programs";
     amount?: number;
     copiedSubroutine?: SubroutineDefinition;
@@ -4671,6 +4671,9 @@ export type VisibleCorpEncounterStrengthQuote = {
       complete: true;
       corpCreditsAfter: number;
       encounterEndCounter: VisibleEncounterStrengthEncounterEndCounter | null;
+      /** Present for an optional encounter choice: binds the current board,
+       * while before/after certify the resolved decline/use alternatives. */
+      beforeChoice?: VisibleEffectiveIceRunQuote;
       before: VisibleEffectiveIceRunQuote;
       after: VisibleEffectiveIceRunQuote;
       beforeExchange: VisibleCorpEncounterBreakExchangeQuote | null;

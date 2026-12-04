@@ -7,12 +7,10 @@ import {
   activatedAbilityBindingForLegalAction,
   activatedAbilityBindingsForDefinition,
 } from "../../ability-engine/card-capability-binding";
-import { closedEncounterStrengthResponse } from "../../ability-engine/encounter-strength-response-definition";
 import {
-  sameFortIceCounterRemovalEffect,
-  validateSameFortIceCounterRemoval,
+  iceCounterRemovalEffect,
+  validateIceCounterRemoval,
 } from "../../ability-engine/installed-ice-counters";
-import { cardImplementationForDefinitionId } from "../../card-implementations/registry";
 import { CARD_DEFINITIONS_BY_ID } from "../../card-definitions";
 import { visibleCorpCard } from "./card-view";
 import { hasUnprovenInstalledRunnerVisibility } from "./post-install-rez-background";
@@ -33,7 +31,7 @@ export function visibleIceCounterRepairQuote(
   if (!definition) return;
   if (
     !activatedAbilityBindingsForDefinition(definition).some(({ ability }) =>
-      sameFortIceCounterRemovalEffect(ability),
+      iceCounterRemovalEffect(ability),
     )
   )
     return;
@@ -41,13 +39,13 @@ export function visibleIceCounterRepairQuote(
     definition,
     action,
   );
-  const effect = sameFortIceCounterRemovalEffect(ability);
+  const effect = iceCounterRemovalEffect(ability);
   if (!effect) return;
-  const targetId = validateSameFortIceCounterRemoval(
+  const targetId = validateIceCounterRemoval(
     state,
     action.source,
     action,
-    effect.counterType,
+    effect,
   );
   const target = state.cardInstances[targetId]!;
   if (target.zone.side !== "corp" || target.zone.zone !== "serverIce")
@@ -81,9 +79,7 @@ export function visibleIceCounterRepairQuote(
   if (!target.rezzed || target.maintenance)
     return incomplete("active_rezzed_ice_required");
   if (
-    !closedEncounterStrengthResponse(
-      cardImplementationForDefinitionId(source.definitionId),
-    ) ||
+    ability.costs.some((c) => !["action", "credit"].includes(c.kind)) ||
     action.timingPoint !== "corp_action.main" ||
     action.expiresAtStateVersion !== state.stateVersion ||
     action.costs.some(
@@ -125,7 +121,10 @@ export function visibleIceCounterRepairQuote(
     after.encounterStrength === undefined
   )
     return incomplete("effective_strength_projection_required");
-  const remainingEndTheRunCount = before.subroutines.filter(
+  const beforeEndTheRunCount = before.subroutines.filter(
+    (s) => s.type === "end_the_run",
+  ).length;
+  const remainingEndTheRunCount = after.subroutines.filter(
     (s) => s.type === "end_the_run",
   ).length;
   return {
@@ -136,13 +135,13 @@ export function visibleIceCounterRepairQuote(
     remainingEndTheRunCount,
     before,
     after,
-    beforeExchange: remainingEndTheRunCount
+    beforeExchange: beforeEndTheRunCount
       ? visibleCurrentIceBreakExchange(
           state,
           targetId,
           { ...visible, strength: before.encounterStrength },
           before,
-          remainingEndTheRunCount,
+          beforeEndTheRunCount,
         )
       : null,
     afterExchange: remainingEndTheRunCount

@@ -555,6 +555,14 @@ export function cleanupEncounterDurationMarkers(
 ): void {
   const run = mustRun(host.state);
   cleanupEncounterIceStrength(host.state, legalAction);
+  if (
+    run.encounterAdditionalSubroutines?.some(
+      (record) => record.position === "after_all_other",
+    )
+  )
+    run.encounterAdditionalSubroutines = run.encounterAdditionalSubroutines.filter(
+      (record) => record.position !== "after_all_other",
+    );
   run.fatalDamageActiveForEncounter = false;
   delete run.fatalDamageAmountForEncounter;
   run.noBreakSubroutinesActive = false;

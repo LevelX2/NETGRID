@@ -5,7 +5,7 @@
     "scenarioPackId": "card-support-ai-supported-current",
     "scenarioId": "active_card_support_ai_supported",
     "status": "ai_supported",
-    "fingerprint": "fnv1a64x2:card-spec-ai-hint-evidence-v2:b325efe6d0f74e3a"
+    "fingerprint": "fnv1a64x2:card-spec-ai-hint-evidence-v2:c0b622bbeda439ef"
   },
   "cardIds": [
     3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23,
@@ -53,7 +53,7 @@
     657, 658, 659, 660, 661, 662, 663, 664, 665, 666, 667, 668, 669, 670, 671,
     672, 673, 674, 675, 676, 677, 678, 679, 680, 681, 682, 683, 684, 685, 686,
     687, 688, 689, 690, 691, 692, 693, 694, 695, 696, 697, 698, 699, 700, 701,
-    703, 704
+    702, 703, 704
   ],
   "cards": [
     {
@@ -55686,6 +55686,98 @@
           "repair_card",
           "source_text_disable",
           "start_run"
+        ]
+      }
+    },
+    {
+      "cardId": 702,
+      "cardRulesFingerprint": "fnv1a64x2:card-rules-v1:0503cb9ee3fb33aa",
+      "planningAnnotationsFingerprint": "fnv1a64x2:card-planning-annotations-v1:30c12475c5d013c9",
+      "hint": {
+        "cardId": 702,
+        "side": "corp",
+        "cardType": "agenda",
+        "aiSupportStatus": "ai_supported",
+        "roles": ["agenda", "score_plan", "agenda_3pt"],
+        "planRoles": [],
+        "valueHints": {},
+        "actionCapabilitySemantics": [
+          {
+            "capabilityKey": "repair_ice_strain",
+            "costProfile": { "clicks": 1, "credits": 1 },
+            "effects": [
+              {
+                "kind": "global_modifier",
+                "scope": "ice",
+                "timing": "scored_activated",
+                "resource": "strength",
+                "target": "ice.own_strain_counter_removal",
+                "amountKind": "dynamic",
+                "repeatable": true
+              },
+              {
+                "kind": "scored_agenda_action",
+                "scope": "score_area",
+                "timing": "scored_activated",
+                "target": "score.scored_agenda_ability",
+                "finite": false
+              }
+            ],
+            "functionSignals": ["score.scored_agenda_action"]
+          }
+        ],
+        "effects": [
+          {
+            "kind": "global_modifier",
+            "scope": "ice",
+            "timing": "scored_activated",
+            "resource": "strength",
+            "target": "ice.own_strain_counter_removal",
+            "amountKind": "dynamic",
+            "repeatable": true
+          },
+          {
+            "kind": "scored_agenda_action",
+            "scope": "score_area",
+            "timing": "scored_activated",
+            "target": "score.scored_agenda_ability",
+            "finite": false
+          }
+        ],
+        "functionSignals": ["score.scored_agenda_action"],
+        "actionTacticSignals": [
+          "corp.score_progress",
+          "effect:global_modifier",
+          "effect:scored_agenda_action",
+          "effect_scope:ice",
+          "effect_scope:score_area",
+          "effect_timing:scored_activated"
+        ],
+        "costProfile": { "clicks": 1 },
+        "riskTags": ["hidden_until_score_or_access"],
+        "quality": {
+          "hintReviewed": true,
+          "needsHumanReview": false,
+          "strategyCovered": false
+        },
+        "scenarioRefs": [
+          "data/scenarios/card-support-ai-supported-current.json#active_card_support_ai_supported"
+        ],
+        "requiredMechanics": [
+          "action",
+          "activated",
+          "advance",
+          "advancement_requirement",
+          "agenda_points",
+          "credit",
+          "encounter_subroutine",
+          "end_the_run",
+          "install_remote",
+          "modifiers",
+          "remove_all_counters_from_own_ice",
+          "score",
+          "steal",
+          "take_click_ability"
         ]
       }
     },

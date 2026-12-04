@@ -9,6 +9,7 @@ import {
 } from "@netgrid/shared";
 import type {
   ActivatedCardAbilityImplementation,
+  RemoveIceCountersEffectImplementation,
   AddCurrentEncounterIceStrengthEffectImplementation,
 } from "./definition-types";
 import { isCurrentTemporaryIceEncounter } from "../mechanics/temporary-ice-encounter";
@@ -113,86 +114,105 @@ export function applyDeclaredIceCounterMinimum(
   return result;
 }
 
-export function sameFortIceCounterRemovalEffect(
+export function iceCounterRemovalEffect(
   ability: ActivatedCardAbilityImplementation,
 ) {
   const effect = ability.effects[0];
   return ability.effects.length === 1 &&
-    effect?.kind === "remove_all_counters_from_own_same_fort_ice"
+    (effect?.kind === "remove_all_counters_from_own_same_fort_ice" ||
+      effect?.kind === "remove_all_counters_from_own_ice")
     ? effect
     : undefined;
 }
 
-export function sameFortIceCounterTargets(
+export function iceCounterTargets(
   state: GameState,
   sourceId: CardInstanceId,
-  counterType: "strain",
+  effect: RemoveIceCountersEffectImplementation,
 ): CardInstanceId[] {
   const source = state.cardInstances[sourceId];
-  if (
-    !source?.rezzed ||
-    source.maintenance ||
-    source.controller !== "corp" ||
+  if (!source || source.controller !== "corp" || source.maintenance) return [];
+  const allForts = effect.kind === "remove_all_counters_from_own_ice";
+  if (allForts) {
+    if (
+      source.zone.side !== "corp" ||
+      source.zone.zone !== "scoreArea" ||
+      !state.corp.scoreArea.includes(sourceId)
+    )
+      return [];
+  } else if (
+    !source.rezzed ||
     source.zone.side !== "corp" ||
-    source.zone.zone !== "serverRoot"
+    source.zone.zone !== "serverRoot" ||
+    !state.corp.servers.some(
+      (s) =>
+        s.root.includes(sourceId) &&
+        source.zone.side === "corp" &&
+        source.zone.zone === "serverRoot" &&
+        s.id === source.zone.serverId,
+    )
   )
     return [];
-  const serverId = source.zone.serverId;
-  const server = state.corp.servers.find(
-    (s) => s.id === serverId && s.root.includes(sourceId),
-  );
-  return (server?.ice ?? [])
-    .filter((id) => {
-      const target = state.cardInstances[id];
-      return (
-        target?.controller === "corp" &&
-        target.zone.side === "corp" &&
-        target.zone.zone === "serverIce" &&
-        target.zone.serverId === serverId &&
-        (target.counters?.[counterType] ?? 0) > 0
-      );
-    })
+  return state.corp.servers
+    .filter(
+      (server) =>
+        allForts ||
+        (source.zone.side === "corp" &&
+          source.zone.zone === "serverRoot" &&
+          source.zone.serverId === server.id),
+    )
+    .flatMap((server) =>
+      server.ice.filter((id) => {
+        const target = state.cardInstances[id];
+        return (
+          target?.controller === "corp" &&
+          target.zone.side === "corp" &&
+          target.zone.zone === "serverIce" &&
+          target.zone.serverId === server.id &&
+          (target.counters?.[effect.counterType] ?? 0) > 0
+        );
+      }),
+    )
     .sort();
 }
 
-export function validateSameFortIceCounterRemoval(
+export function validateIceCounterRemoval(
   state: GameState,
   sourceId: CardInstanceId,
   action: LegalAction,
-  counterType: "strain",
+  effect: RemoveIceCountersEffectImplementation,
 ): CardInstanceId {
   const targetId = action.payload?.targetCardId as CardInstanceId;
   if (
     state.run ||
     state.activeSide !== "corp" ||
     state.phase !== "corp_action_phase" ||
-    !sameFortIceCounterTargets(state, sourceId, counterType).includes(
-      targetId,
-    ) ||
+    !iceCounterTargets(state, sourceId, effect).includes(targetId) ||
     action.payload?.targetDefinitionId !==
       state.cardInstances[targetId]?.definitionId
   )
-    throw Error("LOCAL_ICE_COUNTER_TARGET_INVALID");
+    throw Error("ICE_COUNTER_TARGET_INVALID");
   return targetId;
 }
 
-export function removeSameFortIceCounters(
+export function removeIceCounters(
   state: GameState,
   sourceId: CardInstanceId,
   targetId: CardInstanceId,
-  counterType: "strain",
+  effect: RemoveIceCountersEffectImplementation,
 ): PublicCounterMutation {
   if (
     state.run ||
     state.activeSide !== "corp" ||
     state.phase !== "corp_action_phase" ||
-    !sameFortIceCounterTargets(state, sourceId, counterType).includes(targetId)
+    !iceCounterTargets(state, sourceId, effect).includes(targetId)
   )
-    throw Error("LOCAL_ICE_COUNTER_TARGET_INVALID");
+    throw Error("ICE_COUNTER_TARGET_INVALID");
+  const counterType = effect.counterType;
   const target = state.cardInstances[targetId]!;
   const amount = target.counters![counterType]!;
   if (!Number.isSafeInteger(amount) || amount <= 0)
-    throw Error("LOCAL_ICE_COUNTER_AMOUNT_INVALID");
+    throw Error("ICE_COUNTER_AMOUNT_INVALID");
   const server = state.corp.servers.find((s) => s.ice.includes(targetId))!;
   const counters = { ...target.counters };
   delete counters[counterType];

@@ -14,6 +14,7 @@ import {
 } from "../../ability-engine/encounter-ice-strength";
 import { recordEncounterEndIceCounter } from "../../ability-engine/installed-ice-counters";
 import { selectedChoiceIds } from "../choices/choice-validation";
+import { scoredEncounterSubroutineSources } from "../../ability-engine/additional-subroutine-modifiers";
 
 const subroutineSource = "ice_encounter.optional_counter_subroutine";
 const strengthSource = "ice_encounter.optional_strength_counter";
@@ -84,8 +85,10 @@ export function openEncounterAugmentation(
     card.maintenance ||
     (kind !== "optional_counter_for_subroutine" &&
       kind !== "optional_strength_with_encounter_end_counter")
-  )
+  ) {
+    applyScoredEncounterSubroutines(state, id, action);
     return;
+  }
   const { run, effect, counter } = currentSource(state, id);
   const strength =
     effect.kind === "optional_strength_with_encounter_end_counter";
@@ -234,4 +237,60 @@ export function resolveEncounterAugmentation(
   };
   delete state.pendingChoice;
   state.activeSide = "runner";
+  applyScoredEncounterSubroutines(state, id, action);
+}
+
+/** Snapshot only at entry, after the optional ICE decision. Later counters do not retrigger. */
+function applyScoredEncounterSubroutines(
+  state: GameState,
+  iceId: CardInstanceId,
+  action?: LegalAction,
+): void {
+  const ice = state.cardInstances[iceId],
+    run = state.run;
+  if (
+    !run ||
+    run.phase !== "encounter_ice" ||
+    run.encounteredIceId !== iceId ||
+    !ice?.rezzed ||
+    ice.maintenance ||
+    ice.controller !== "corp" ||
+    !isInstalledCorpIce(state, iceId)
+  )
+    return;
+  const sources = scoredEncounterSubroutineSources(state, iceId);
+  if (!sources.length) return;
+  if (
+    state.pendingChoice ||
+    run.brokenSubroutineIndexes.length ||
+    run.resolvedSubroutineIndexes.length
+  )
+    throw Error("scored_encounter_subroutine_entry_binding_invalid");
+  run.encounterAdditionalSubroutines = [
+    ...(run.encounterAdditionalSubroutines ?? []),
+    ...sources.map(
+      ({
+        sourceCardInstanceId,
+        sourceDefinitionId,
+        sourceDefinition,
+        modifier,
+      }) => ({
+        sourceCardInstanceId,
+        sourceDefinitionId,
+        sourceTitle: sourceDefinition.title,
+        targetIceId: iceId,
+        subroutineKind: modifier.subroutine.kind,
+        position: modifier.append,
+      }),
+    ),
+  ];
+  if (action)
+    action.payload = {
+      ...action.payload,
+      encounterAgendaSourceDefinitionIds: sources
+        .map((s) => s.sourceDefinitionId)
+        .join(","),
+      encounterAgendaTargetDefinitionId: ice.definitionId,
+      encounterAgendaSubroutineCount: sources.length,
+    };
 }

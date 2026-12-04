@@ -5809,7 +5809,19 @@ function formatSemanticChronicleEffect(
         subject,
         amount: payOrEndRun ? paidCredits : amount,
         count: amount,
-        source: sourceTitle,
+        source:
+          endRunSubroutine &&
+          visibility !== "redacted" &&
+          targetDefinitionId !== undefined &&
+          targetDefinitionId !== sourceDefinitionId
+            ? translate("details.subroutineExternalSource", {
+                target: sourceTitle,
+                source:
+                  publicCardTitle(targetDefinitionId, cardPresentationsById) ??
+                  stringValue(effect.cardTitle) ??
+                  translate("card.unknown"),
+              })
+            : sourceTitle,
         card: targetTitle ?? "",
         damageType,
         number: subroutineNumber ?? 1,
@@ -6682,6 +6694,7 @@ export function shouldSuppressChronicleEventItem(
     payload.normalMaintenanceDrawStatus !== undefined ||
     payload.corpRootToHqOpenedDefinitionId !== undefined ||
     typeof payload.corpRootToHqReturned === "boolean" ||
+    typeof payload.encounterAgendaSubroutineCount === "number" ||
     payload.encounterAugmentationOpened === true ||
     typeof payload.encounterAugmentationAccepted === "boolean" ||
     payload.fortRunWindowAbility === "boost_other_fort_ice_at_run_start" ||

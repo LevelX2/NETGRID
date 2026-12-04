@@ -17,8 +17,8 @@ import {
 } from "./visible-rez-resource-exchange-quote";
 import { hasUnprovenInstalledRunnerVisibility } from "./post-install-rez-background";
 
-/** Executes the actual optional effect in a private clone, without advancing RNG
- * or stateVersion. The packet certifies this encounter only, including its debt. */
+/** Executes both options in private clones. Each baseline includes mandatory
+ * encounter-start effects after the choice, without advancing RNG or version. */
 export function visibleEncounterAugmentationStrengthQuote(
   state: GameState,
   ice: VisibleCard,
@@ -41,7 +41,7 @@ export function visibleEncounterAugmentationStrengthQuote(
   const effect =
     ice.definitionId &&
     engineCardByDefinitionId(ice.definitionId)?.engine.iceEncounter;
-  const before = visibleEffectiveEncounteredIceRunQuote(
+  const beforeChoice = visibleEffectiveEncounteredIceRunQuote(
     state,
     ice.instanceId,
     ice,
@@ -50,17 +50,49 @@ export function visibleEncounterAugmentationStrengthQuote(
     !effect ||
     effect.kind !== "optional_strength_with_encounter_end_counter" ||
     !ice.definitionId ||
-    !before ||
+    !beforeChoice ||
     action.expiresAtStateVersion !== state.stateVersion
   )
     throw Error("encounter_augmentation_quote_binding_invalid");
-  const remainingEndTheRunCount = before.subroutines.filter(
-    (s, index) =>
-      s.type === "end_the_run" &&
-      !run.brokenSubroutineIndexes.includes(index) &&
-      !run.resolvedSubroutineIndexes.includes(index) &&
-      !run.ignoredSubroutineIndexes?.includes(index),
-  ).length;
+  const project = (option: "decline" | "use") => {
+    const projected = structuredClone(state);
+    resolveEncounterAugmentation(projected, structuredClone(action), {
+      matchId: state.matchId,
+      side: "corp",
+      actionId: action.actionId,
+      clientKnownStateVersion: state.stateVersion,
+      selectedChoices: {
+        choiceId: choice.choiceId,
+        selectedOptionIds: [option],
+      },
+    });
+    if (
+      projected.pendingChoice ||
+      projected.randomCounter !== state.randomCounter ||
+      projected.stateVersion !== state.stateVersion ||
+      projected.run?.runId !== run.runId ||
+      projected.corp.credits !== state.corp.credits
+    )
+      throw Error("encounter_augmentation_projection_invalid");
+    return projected;
+  };
+  const declined = project("decline");
+  const beforeIce = visibleCorpCard(declined, ice.instanceId, "corp", "ice");
+  const before = visibleEffectiveEncounteredIceRunQuote(
+    declined,
+    ice.instanceId,
+    beforeIce,
+  );
+  if (!before) throw Error("encounter_augmentation_decline_projection_invalid");
+  const remaining = (quote: VisibleEffectiveIceRunQuote) =>
+    quote.subroutines.filter(
+      (s, index) =>
+        s.type === "end_the_run" &&
+        !run.brokenSubroutineIndexes.includes(index) &&
+        !run.resolvedSubroutineIndexes.includes(index) &&
+        !run.ignoredSubroutineIndexes?.includes(index),
+    ).length;
+  const remainingEndTheRunCount = remaining(before);
   const binding = {
     kind: "ice_strength" as const,
     schemaVersion: 1 as const,
@@ -85,28 +117,14 @@ export function visibleEncounterAugmentationStrengthQuote(
       complete: false,
       reason: "installed_runner_visibility_unproven",
     };
-  const projected = structuredClone(state);
-  resolveEncounterAugmentation(projected, structuredClone(action), {
-    matchId: state.matchId,
-    side: "corp",
-    actionId: action.actionId,
-    clientKnownStateVersion: state.stateVersion,
-    selectedChoices: { choiceId: choice.choiceId, selectedOptionIds: ["use"] },
-  });
+  const projected = project("use");
   const afterIce = visibleCorpCard(projected, ice.instanceId, "corp", "ice");
   const after = visibleEffectiveEncounteredIceRunQuote(
     projected,
     ice.instanceId,
     afterIce,
   );
-  if (
-    !after ||
-    projected.pendingChoice ||
-    projected.randomCounter !== state.randomCounter ||
-    projected.stateVersion !== state.stateVersion ||
-    projected.run?.runId !== run.runId ||
-    projected.corp.credits !== state.corp.credits
-  )
+  if (!after || remaining(after) !== remainingEndTheRunCount)
     throw Error("encounter_augmentation_projection_invalid");
   const exchange = (
     s: GameState,
@@ -143,9 +161,10 @@ export function visibleEncounterAugmentationStrengthQuote(
     complete: true,
     corpCreditsAfter: projected.corp.credits,
     encounterEndCounter: structuredClone(effect.effect.encounterEndCounter),
+    beforeChoice,
     before,
     after,
-    beforeExchange: exchange(state, ice, before),
+    beforeExchange: exchange(declined, beforeIce, before),
     afterExchange: exchange(projected, afterIce, after),
   };
 }

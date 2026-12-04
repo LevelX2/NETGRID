@@ -82,8 +82,8 @@ einmal. Die Zusatzsubroutine ist bei der nächsten Begegnung neu zu erwerben.
 Auch die öffentliche temporäre HQ-Begegnung durch Dr. Dreff verwendet diese
 Wahl und den sofortigen Stärkeverlust, ohne einen Rez oder eine Installation
 vorzutäuschen. Die Marker enden beim anschließenden Zonenwechsel. Maultier
-hat keine eigene Reparatur. Eine spätere Agenda-Anbindung wird nach dieser
-Wahl ausgewertet; Betrieb auf Verschleiß ist hier nicht mitimplementiert.
+hat keine eigene Reparatur. Die Agenda-Anbindung von Betrieb auf Verschleiß
+wird nach Annahme oder Ablehnung dieser Wahl ausgewertet.
 
 Die nativen Szenarien in `tests/maintenance-window/mule/` prüfen Entscheidung,
 Brechen, Zielwahl, Schutz, Stärkeuntergrenze, Wiederbegegnung, Replay und den
@@ -137,6 +137,42 @@ Die Upgradequelle muss aktiv und gerezzt sein; das Ziel darf ungerezzt oder
 überlastet sein. Die Reparatur rezzt das Ziel nicht und entfernt weder andere
 Marker noch einen Überlastungszustand. Ein anderes aktives Lastregler-Exemplar
 auf diesem Fort kann die angesammelten Marker ebenfalls entfernen.
+
+## Betrieb auf Verschleiß / Running on Borrowed Time
+
+Die Agenda 702 (MW-C41, Rare, 5 Entwicklung / 3 Punkte) wirkt ausschließlich
+im Korp-Punktebereich. Bei tatsächlichem Begegnungsbeginn prüft die Engine
+nach freiwilligen Begegnungsfähigkeiten das eigene installierte Ziel-ICE:
+gerezzt, nicht überlastet und mindestens ein Belastungsmarker. Je gewertetem
+Exemplar erhält es genau eine zusätzliche letzte „Beende den Run“-Subroutine
+für diese Begegnung. Mehr Marker vervielfachen den Beitrag nicht. Spätere
+Marker lösen keine erneute Prüfung aus; jede neue Begegnung prüft neu.
+Die ungerezzte temporäre Dr.-Dreff-Begegnung erfüllt die Bedingung nicht.
+
+Der deklarative Modifier `encounter_subroutine` bindet Quelle und Ziel beim
+Eintritt als Snapshot in `encounterAdditionalSubroutines`. Die Position
+`after_all_other` folgt gedruckten, ICE-eigenen und sonstigen zusätzlichen
+Subroutinen. Ice Transmutation vervielfacht diesen fremden Agenda-Beitrag
+nicht. Gewöhnliches Brechen, Bypass und Abschaltung gelten weiter; der
+Begegnungsabschluss entfernt den Beitrag. Öffentliche Ereignisse nennen
+Agenda, Ziel-ICE, Anzahl und bei Auflösung das tatsächliche Runende.
+
+Die Reparatur kostet eine Aktion und einen Credit im eigenen Hauptaktionsfenster
+außerhalb eines Runs. `remove_all_counters_from_own_ice` verwendet denselben
+Counterowner wie Lastregler, erlaubt jedoch Ziele auf allen eigenen Forts
+und verlangt die Quelle im Korp-Punktebereich. Ungerezzte und überlastete
+ICE bleiben zulässig; nur Belastung wird entfernt. Wartungsrabatte gelten
+nicht. Die Engine-Reparaturquote berechnet Stärke und Subroutinen vor und
+nach der Entfernung getrennt: Mit dem letzten Marker entfällt der bedingte
+Agenda-Beitrag für die nächste Begegnung. Die vorhandene Defense-KI
+verwendet diese Fakten, ohne eigene Regeln oder einen weiteren Chooser.
+
+`tests/maintenance-window/running-on-borrowed-time/` prüft Stapelung,
+Maultier-Reihenfolge, Transmutation, Brechen und Auflösen, temporäres ICE,
+gestohlene Quellen, verzögerte Belastung, Reparaturgrenzen, native
+KI-Entscheidungen und Replay. `apps/web/app/borrowed-time-chronicle.test.tsx`
+prüft die gerenderte Chronik in DE/EN/FR aus beiden Sichten und die gemeinsamen
+ICE-Zielmenüs einschließlich nummerierter Matchangebote.
 
 ## Engineowner und Nachweise
 

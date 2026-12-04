@@ -41,8 +41,8 @@ import {
 } from "./card-capability-binding";
 import { currentEncounterIceStrengthTarget } from "./encounter-ice-strength";
 import {
-  sameFortIceCounterRemovalEffect,
-  sameFortIceCounterTargets,
+  iceCounterRemovalEffect,
+  iceCounterTargets,
 } from "./installed-ice-counters";
 import {
   bindPrepaidRunQuote,
@@ -176,17 +176,16 @@ export function pushActivatedCardImplementationActionsForTiming(
       )
     )
       continue;
-    const counterRemoval = sameFortIceCounterRemovalEffect(ability);
+    const counterRemoval = iceCounterRemovalEffect(ability);
     if (counterRemoval) {
-      for (const targetCardId of sameFortIceCounterTargets(
+      for (const targetCardId of iceCounterTargets(
         state,
         sourceCardId,
-        counterRemoval.counterType,
+        counterRemoval,
       )) {
         actions.push(
           createBoundAction(
-            ability.label ??
-              `${definition.title}: örtliche ICE-Marker entfernen`,
+            ability.label ?? `${definition.title}: ICE-Marker entfernen`,
             {
               ...activatedAbilityPayload(sourceCardId, ability, binding, state),
               targetCardId,

@@ -2054,7 +2054,10 @@ function appendGenericAbilityEffect(
     if (ability.costs.some((cost) => cost.kind === "trash_source"))
       overlay.functionSignals.push("risk.self_trash");
   }
-  if (effect.kind === "remove_all_counters_from_own_same_fort_ice") {
+  if (
+    effect.kind === "remove_all_counters_from_own_same_fort_ice" ||
+    effect.kind === "remove_all_counters_from_own_ice"
+  ) {
     if (
       entry.facts.side !== "corp" ||
       ability.kind !== "activated" ||
@@ -2072,7 +2075,10 @@ function appendGenericAbilityEffect(
       scope: "ice",
       timing,
       resource: "strength",
-      target: "ice.same_fort_strain_counter_removal",
+      target:
+        effect.kind === "remove_all_counters_from_own_same_fort_ice"
+          ? "ice.same_fort_strain_counter_removal"
+          : "ice.own_strain_counter_removal",
       amountKind: "dynamic",
       repeatable: true,
     });
