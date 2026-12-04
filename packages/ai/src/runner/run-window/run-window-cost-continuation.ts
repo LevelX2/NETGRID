@@ -23,6 +23,8 @@ import { preserveSelectedRunnerCoverageBindingAcrossPaymentStep } from "../rig-c
 import { actionMatchesCurrentDecision } from "../../actions/current-legal-action";
 import { currentRunnerPrepaidRunQuote } from "../../actions/runner-prepaid-run-facts";
 import { originalPaymentSelectionReachesWindow } from "./run-window-cost-offers";
+import type { RunnerRunWindowSignal } from "../../plans/runner-tactical-plan-contracts";
+import { rebindMaintenancePreventionAfterPaymentSupport } from "./maintenance-prevention-choice";
 
 export { resolvePlanBoundRunnerCostPenaltyContinuation } from "./run-window-cost-offers";
 
@@ -160,6 +162,12 @@ export function reconcileSelectedRunnerCostPenaltySupportOrigin(
       bindRunnerDevelopmentSearchEngineContinuation(input, result, pending);
       result.portfolio.stateVersion = input.playerView.stateVersion;
       restorePaidRunnerServerExecutor(input, result, pending, selectedAction);
+      rebindMaintenancePreventionAfterPaymentSupport(
+        input,
+        selectedAction,
+        result.portfolio,
+        pending,
+      );
       delete result.portfolio.pendingRunnerCostPenaltySupportOrigin;
       return;
     }
@@ -490,6 +498,26 @@ export function reconcileSelectedRunnerCostPenaltySupportOrigin(
     return;
   }
 
+  const runExecutor = result.portfolio.instances.find(
+    (p) =>
+      p.instanceId === result.portfolio.executorInstanceId &&
+      p.moduleId === "runner.convert_run_window",
+  );
+  const runState = runExecutor?.moduleState as
+    | { kind?: string; signal?: RunnerRunWindowSignal }
+    | undefined;
+  const paidPrevention =
+    runState?.kind === "run_window"
+      ? runState.signal?.maintenancePreventionChoice
+      : undefined;
+  const selectedPaidPrevention =
+    selectedAction?.type === "resolve_choice" &&
+    input.playerView.pendingChoice?.source.startsWith(
+      "v120.event_modification.trash_targets:",
+    ) &&
+    paidPrevention?.actionId === selectedAction.actionId &&
+    paidPrevention.stateVersion === input.playerView.stateVersion &&
+    paidPrevention.creditCost > 0;
   const creditCost = selectedAction?.costs?.reduce(
     (total, cost) => total + Math.max(0, Number(cost.credits ?? 0)),
     0,
@@ -501,6 +529,7 @@ export function reconcileSelectedRunnerCostPenaltySupportOrigin(
     actionMatchesCurrentDecision(input, selectedAction) &&
     Number.isFinite(creditCost) &&
     (Number(creditCost) > 0 ||
+      selectedPaidPrevention ||
       (prepaidRun?.stage === "activation" &&
         prepaidRun.runStartCreditCost > 0) ||
       (selectedAction.type === "continue_run" &&

@@ -3197,10 +3197,11 @@ function sanitizeVisibleChoiceRequest(
       if (
         playerViewSide === "runner" &&
         choice.side === "runner" &&
-        [
+        ([
           "v120.event_modification.prevent",
           "v120.event_modification.avoid",
-        ].includes(choice.source) &&
+        ].includes(choice.source) ||
+          choice.source.startsWith("v120.event_modification.trash_targets:")) &&
         option.metadata?.preventionSourceIndex !== undefined
       ) {
         const m = option.metadata;
@@ -3226,7 +3227,22 @@ function sanitizeVisibleChoiceRequest(
           ...metadata,
           sourceCardInstanceId: m.sourceCardInstanceId,
           preventionSourceIndex: m.preventionSourceIndex!,
+          ...(m.optionKind === "select_protected_cards" ||
+          m.optionKind === "protect_installed_card"
+            ? { optionKind: m.optionKind }
+            : {}),
+          ...(m.optionKind === "protect_installed_card" &&
+          typeof m.targetCardInstanceId === "string" &&
+          ownRig.some((c) => c.known && c.instanceId === m.targetCardInstanceId)
+            ? { targetCardInstanceId: m.targetCardInstanceId }
+            : {}),
           creditCost: m.creditCost!,
+          ...(m.preventionPoolCreditCost !== undefined &&
+          Number.isSafeInteger(m.preventionPoolCreditCost) &&
+          m.preventionPoolCreditCost >= 0 &&
+          m.preventionPoolCreditCost <= m.creditCost!
+            ? { preventionPoolCreditCost: m.preventionPoolCreditCost }
+            : {}),
           amount: m.amount!,
           ...(m.maintenanceSourceCardId
             ? { maintenanceSourceCardId: m.maintenanceSourceCardId }

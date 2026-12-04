@@ -1118,6 +1118,7 @@ export type ChoicePresentationKey =
   | "counter_prevention"
   | "crash_draw"
   | "damage_prevention"
+  | "trash_prevention_targets"
   | "damage_replacement"
   | "delayed_success"
   | "expose_fort"
@@ -1260,6 +1261,8 @@ export type ChoiceOption = {
     maintenanceSourceCardId?: CardInstanceId;
     targetDefinitionId?: CardDefinitionId;
     preventionSourceIndex?: number;
+    /** Current pool debit if this paid trash-prevention target is confirmed; hosted/run credits and payment-support boundaries are already accounted for. */
+    preventionPoolCreditCost?: number;
     tagAvoidanceDrawAmount?: number;
     /** Corp-private certificate: this exact paid access effect has no target or other effect. False makes no optimality claim. */
     accessPaymentNoOpCertified?: boolean;

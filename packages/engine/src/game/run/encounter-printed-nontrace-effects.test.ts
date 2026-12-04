@@ -547,7 +547,10 @@ describe("encounter printed non-trace effects boundary", () => {
       "cheap_program",
       "expensive_program",
     ]);
-    expect(resolveAction.payload).toEqual({});
+    expect(resolveAction.payload).toEqual({
+      cardId: "ice_1",
+      sourceDefinitionId: ice.id,
+    });
     expect(resolveAction.resolvedEffects).toEqual([
       expect.objectContaining({
         subroutineType: "trash_installed_program",

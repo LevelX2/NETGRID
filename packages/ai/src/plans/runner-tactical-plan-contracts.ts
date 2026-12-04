@@ -213,6 +213,7 @@ export type RunnerRunWindowSignal = {
     sourceId: string;
     sourceIndex: number;
     creditCost: number;
+    poolCreditCost: number;
     entersMaintenance: boolean;
     drawAmount: number;
   };

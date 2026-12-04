@@ -6749,8 +6749,8 @@ export function shouldSuppressChronicleEventItem(
     return false;
   if (
     payload.imminentEventType === "runner_installed_trash" &&
-    typeof payload.preventedTrashCount === "number" &&
-    payload.preventedTrashCount > 0
+    (payload.eventModificationWindowOpened === true ||
+      typeof payload.eventModificationDecision === "string")
   )
     return false;
   if (actionType === "decline_rez" || actionType === "decline_trash")

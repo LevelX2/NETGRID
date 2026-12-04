@@ -42,6 +42,13 @@ export function applyPublicDamageContext(
     context.affectedSide = legalAction.payload.affectedSide;
     context.candidateCount = legalAction.payload.candidateCount;
     context.redactedKind = "event_modification";
+    for (const key of [
+      "trashPreventionCauseDefinitionId",
+      "trashPreventionTargetCount",
+      "trashPreventionTargetDefinitionIds",
+    ])
+      if (legalAction.payload[key] !== undefined)
+        context[key] = legalAction.payload[key];
   }
   if (legalAction.payload?.replacementWindowOpened === true) {
     context.replacementWindowOpened = true;

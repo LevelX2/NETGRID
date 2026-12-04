@@ -11,7 +11,13 @@ import {
   unresolvedChoiceFailure,
 } from "../../runtime/plan-bound-choice-contract";
 
+import {
+  isPaidTrashPreventionChoice,
+  paidTrashPreventionFacts,
+} from "./trash-prevention-facts";
+
 export function isMaintenancePreventionChoice(input: AiDecisionInput) {
+  if (isPaidTrashPreventionChoice(input)) return true;
   const c = input.playerView.pendingChoice;
   if (
     input.side !== "runner" ||
@@ -41,6 +47,8 @@ export function isMaintenancePreventionChoice(input: AiDecisionInput) {
   });
 }
 function facts(input: AiDecisionInput) {
+  const trash = paidTrashPreventionFacts(input);
+  if (trash) return trash;
   const choice = input.playerView.pendingChoice!;
   const action = exactCurrentChoiceAction(input, choice);
   if (!isMaintenancePreventionChoice(input)) return;
@@ -124,6 +132,8 @@ function facts(input: AiDecisionInput) {
           amount: m.amount!,
           entersMaintenance: !!source.additionalCost,
           drawAmount: 0,
+          targetValue: 0,
+          poolCreditCost: m.creditCost!,
         };
       }
       const source = engine.tagPreventionSources?.[index];
@@ -145,6 +155,8 @@ function facts(input: AiDecisionInput) {
         amount: 1,
         entersMaintenance: false,
         drawAmount: source.onAvoid.amount,
+        targetValue: 0,
+        poolCreditCost: 0,
       };
     });
   if (!options.length) return fail();
@@ -157,6 +169,7 @@ export function currentMaintenancePreventionSelection(input: AiDecisionInput) {
     .slice()
     .sort(
       (a, b) =>
+        b.targetValue - a.targetValue ||
         b.amount - a.amount ||
         Number(a.entersMaintenance) - Number(b.entersMaintenance) ||
         b.drawAmount - a.drawAmount ||
@@ -185,7 +198,12 @@ export function maintenancePreventionRunWindow(
       "Materialize the current optional prevention action in its existing Run owner.",
     );
   const selected = q.selected;
-  const windowId = `maintenance-prevention:${q.choice.choiceId}`,
+  const windowKey = isPaidTrashPreventionChoice(input)
+    ? q.choice.source.startsWith("v120.event_modification.trash_targets:")
+      ? q.choice.source.split(":")[1]
+      : q.choice.choiceId.replace("v120_choice_", "")
+    : q.choice.choiceId;
+  const windowId = `maintenance-prevention:${windowKey}`,
     leaf = planInstanceIdForProposal({
       moduleId: "runner.convert_run_window",
       dedupeKey: windowId,
@@ -213,11 +231,59 @@ export function maintenancePreventionRunWindow(
       sourceId: selected.card.instanceId,
       sourceIndex: selected.index,
       creditCost: selected.credits,
+      poolCreditCost: selected.poolCreditCost,
       entersMaintenance: selected.entersMaintenance,
       drawAmount: selected.drawAmount,
     },
   };
 }
+/** Resume the already selected target; a payment window never reranks it. */
+export function rebindMaintenancePreventionAfterPaymentSupport(
+  input: AiDecisionInput,
+  action: LegalAction | undefined,
+  portfolio: ResidentPlanPortfolio,
+  pending: NonNullable<
+    ResidentPlanPortfolio["pendingRunnerCostPenaltySupportOrigin"]
+  >,
+): void {
+  if (!isPaidTrashPreventionChoice(input)) return;
+  const executor = portfolio.instances.find(
+    (p) => p.instanceId === pending.executorInstanceId,
+  );
+  const state = executor?.moduleState as
+    | { kind?: string; signal?: RunnerRunWindowSignal }
+    | undefined;
+  const binding = state?.signal?.maintenancePreventionChoice;
+  const q = paidTrashPreventionFacts(input)!;
+  const selected = q.options.find((o) => o.option.id === binding?.optionId);
+  if (
+    !action ||
+    executor?.moduleId !== "runner.convert_run_window" ||
+    portfolio.executorInstanceId !== executor.instanceId ||
+    portfolio.rootForegroundInstanceId !== pending.rootPlanInstanceId ||
+    state?.kind !== "run_window" ||
+    !binding ||
+    !selected ||
+    action.actionId !== pending.originalActionId ||
+    q.action.actionId !== action.actionId ||
+    action.payload?.runnerCostPenaltySupportContinuation !== true ||
+    binding.actionId !== action.actionId ||
+    binding.choiceId !== q.choice.choiceId ||
+    binding.stateVersion !== pending.selectedAtStateVersion ||
+    binding.sourceId !== selected.card.instanceId ||
+    binding.sourceIndex !== selected.index ||
+    binding.creditCost !== selected.credits ||
+    !binding.entersMaintenance
+  )
+    throw unresolvedChoiceFailure(
+      input,
+      q.action,
+      "Resume only the unchanged selected prevention source and target from the exact payment origin.",
+    );
+  binding.stateVersion = input.playerView.stateVersion;
+  binding.poolCreditCost = selected.poolCreditCost;
+}
+
 export function selectedMaintenancePreventionOption(
   input: AiDecisionInput,
   action: LegalAction,
@@ -245,6 +311,7 @@ export function selectedMaintenancePreventionOption(
         o.card.instanceId === binding.sourceId &&
         o.index === binding.sourceIndex &&
         o.credits === binding.creditCost &&
+        o.poolCreditCost === binding.poolCreditCost &&
         o.entersMaintenance === binding.entersMaintenance &&
         o.drawAmount === binding.drawAmount,
     )
