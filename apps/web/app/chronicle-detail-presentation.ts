@@ -1976,6 +1976,31 @@ export function chronicleEventSupplement(
   const source =
     item.cardTitle ?? s("sourceTitle", "title") ?? t("card.unknown");
   const subject = item.actor ? t(`side.${item.actor}`) : t("actor.game");
+  if (boolean(p, "runnerStartOrderOpened") === true) {
+    const ids = cardDefinitionIdsFromCsv(p.runnerStartOrderSourceDefinitionIds);
+    const hiddenCount = n("runnerStartOrderHiddenSourceCount");
+    if (
+      hiddenCount === undefined ||
+      !Number.isSafeInteger(hiddenCount) ||
+      hiddenCount < 0 ||
+      ids.length + hiddenCount < 2
+    )
+      throw Error("chronicle_runner_start_order_binding_missing");
+    const sources = ids.map((id) => {
+      const title = name(id);
+      if (!title) throw Error("chronicle_runner_start_order_source_missing");
+      return title;
+    });
+    sources.push(...Array<string>(hiddenCount).fill(t("card.unknown")));
+    outcomes.push(
+      t("details.corpStartOrderOpened", {
+        subject: t(
+          presentation.viewerSide === "runner" ? "actor.you" : "actor.runner",
+        ),
+        sources: sources.join(", "),
+      }),
+    );
+  }
   if (boolean(p, "runStartExposeChoice") === true)
     outcomes.push(
       t("details.runStartExposeOffered", {

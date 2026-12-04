@@ -79,6 +79,26 @@ Legalität, Karten oder Zufallszähler und erscheint nur in eigenen Corp-Actions
 - Die Teilmodule enthalten keine neue Kartenregel; sie verdrahten nur die
   bereits vorhandenen Turn-Verträge.
 
+## Begonnene Runs des letzten Runnerzugs
+
+`runnerTurnFlags.runAttemptsLastTurn` bleibt über den Korpzug und den
+folgenden Runner-Zugbeginn einschließlich offener Reihenfolgeauswahlen
+erhalten. Erst der nächste Runner-Zugabschluss ersetzt den Wert durch
+`runAttemptsThisTurn`, auch durch null Runs. Der Initialwert null Runs
+berechtigt keine positive Mindestschwelle. `startRun` zählt ausschließlich
+tatsächlich ausgeführte Runstarts; Erfolg, Runende und Jack-out ändern
+diesen Nachweis nicht.
+
+Lena zahlt pünktlich / Lena Pays on Time (717, MW-R47) verwendet die
+bestehende Bedingung `runner_attempted_run_last_turn` und den normalen
+`gain_credits`-Effekt am Runner-Zugbeginn. Jede aktive installierte Kopie
+zahlt einen Credit, unabhängig davon, ob sie beim damaligen Run installiert
+war. Installation zahlt nichts. Mehrere fällige Quellen verwenden die
+bestehende Reihenfolgeauswahl und deren `rules.window_resolution`-KI.
+Die Szenarien unter `tests/maintenance-window/lena-pays-on-time/` prüfen
+Historie, Quellen, native Auswahl und Replay; die gerenderte Chronikregression
+liegt in `apps/web/app/lena-pays-on-time-chronicle.test.tsx`.
+
 ## Örtliche Runerfolge des letzten Runnerzugs
 
 `mechanics/runner-turn-run-history.ts` führt erfolgreiche Fort-IDs in

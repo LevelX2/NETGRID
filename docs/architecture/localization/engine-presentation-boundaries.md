@@ -222,6 +222,22 @@ Spielbrett werden die öffentlichen Positionen nur während der offenen Ansicht
 und in der zum Ereignis gehörenden Zustandsversion aufgedeckt. „Gesehen“
 bestätigt die Ansicht lokal.
 
+## Runner-Zugbeginnreihenfolge
+
+Die öffentliche Choice-Projektion kennzeichnet eine offene
+`runner_start.order` mit `runnerStartOrderOpened`, bekannten
+`runnerStartOrderSourceDefinitionIds` und der Zahl verdeckter Quellen.
+Nur offenliegende Quellen veröffentlichen ihre Definition; insbesondere
+private verzögerte Agenden behalten ihre verdeckte Identität. Fehlende
+Quellen- oder StateVersion-Bindungen scheitern sichtbar.
+
+Der gemeinsame Chronikformatter zeigt in DE/EN/FR den Runner als wählende
+Seite und die bekannten Quellen, auch wenn die Wahl aus dem Korp-Abwurf
+entsteht. Die Zeile bleibt nach der Chronikfilterung sichtbar. Die normalen
+Credit-Effekte nennen anschließend jede auszahlende Quelle und ihren
+tatsächlichen Ertrag. `lena-pays-on-time-chronicle.test.tsx` prüft Öffnung,
+Auflösung und ausbleibende Zahlung im gerenderten Panel aus beiden Sichten.
+
 ## Semantische Chronikdetails und Regressionen
 
 `set_hosted_credit_reservation` veröffentlicht die bekannte Quellenkarte,

@@ -369,8 +369,9 @@ describe("Forced Divestment previous Runner turn condition", () => {
     expect(submit(opened, action, [option.id]).ok).toBe(false);
     expect(hashState(opened)).toBe(before);
   });
-  it("counts three actually begun and aborted runs through the turn boundary, then resets the next Runner turn", () => {
-    let state = install(fixture(), 48).state;
+  it("keeps three begun and aborted runs through the next Runner start, then replaces them at that turn's end", () => {
+    let state = apply(fixture("corp"), "corp", (a) => a.type === "end_turn");
+    state = install(state, 48).state;
     putCorpIceOnServer(state, "archives", 99);
     putCorpIceCopyOnServer(state, "archives", 99);
     const source = moveCorpCardToHq(state, 663),
@@ -416,9 +417,10 @@ describe("Forced Divestment previous Runner turn condition", () => {
           .map((option) => option.id),
       );
     }
-    expect(state.runnerTurnFlags!.runAttemptsLastTurn).toBe(0);
+    expect(state.runnerTurnFlags!.runAttemptsLastTurn).toBe(3);
     expect(state.runnerTurnFlags!.runAttemptsThisTurn).toBe(0);
     state = apply(state, "runner", (a) => a.type === "end_turn");
+    expect(state.runnerTurnFlags!.runAttemptsLastTurn).toBe(0);
     state = apply(state, "corp", (a) => a.type === "mandatory_draw");
     expect(operation(state, source)).toBeUndefined();
     replay(before, state);
