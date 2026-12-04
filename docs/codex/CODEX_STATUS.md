@@ -1,6 +1,6 @@
 # CODEX_STATUS
 
-Stand: 2026-12-03
+Stand: 2026-12-04
 
 ## Einstieg
 
@@ -32,16 +32,19 @@ Die Engine ist alleinige Regelautorität. UI, Server und KI reichen nur angebote
 ## Engine und Karten
 
 Das zusätzliche Set **Wartungsfenster / Maintenance Window** ist über die normale
-CardSpec-Discovery im Katalog, Deckbau und Spiel eingebunden. Der gemeinsame
-Stand enthält 68 aktive implementierte Karten: Boreas 622, 624–689 und 691.
+CardSpec-Discovery im Katalog, Deckbau und Spiel eingebunden. Den aktuellen
+implementierten Bestand führt der generierte
+[CardSpec-Importindex](../../packages/cards/src/generated/card-spec-import-index.ts).
 Der nächste Großauftrag 688 und Briefkasten Null 689 sind über dieselbe
 normale Discovery und mit eigenen DE-/EN-Kartenbildern eingebunden.
+Sicherheit zahlt sich aus 690 und Bis es raucht 692 sind einschließlich
+Regelumsetzung, Illustration und vollständiger DE-/EN-Kartenbilder umgesetzt.
 Maultier / Mule 691 (MW-C35) ergänzt die freiwillige sofortige Belastung bei
 Begegnungsbeginn für eine zusätzliche erste Programmtrash-Subroutine.
 Die reguläre CardSpec bindet die freigegebene Studiofassung; native
 Defense-Auswahl, Zielwahl, Trashverhinderung, Replay und öffentliche Chronik
-in DE/EN/FR sind fokussiert geprüft. Illustration und Layout gehören zu den
-nachfolgenden Produktionsstufen.
+in DE/EN/FR sind fokussiert geprüft. Illustration und vollständige
+DE-/EN-Kartenbilder sind ebenfalls vorhanden.
 Lastregler 624 ist auch an die vorhandene Defense-KI angebunden: bedingte
 Installation/Rezvorbereitung, aktueller Stärkeschub mit Begegnungsend-Belastung
 und gezielte Reparatur aktiven gerezzten ICE. Native Auswahl, echte
@@ -642,6 +645,17 @@ Führend ist
 `docs/architecture/card-images/personal-card-image-import.md`.
 
 Öffentliche Matchlisten innerhalb der privaten Anwendung, accountgebundene persönliche Historie, Live-Zuschauer und terminale Lern-Replays sind umgesetzt. Neue Plattformarbeit wird als aktueller Scope geführt und nach Integration in Status, Architektur, Entscheidung oder Runbook zurückgeführt.
+
+## Designstudio
+
+Das lokale Studio ordnet Grunddesign, Umsetzung und Kartenpool nach Set.
+Unabhängige Kartenaufträge teilen drei Worker; Freigaben bleiben im
+Grunddesign und entfernen die übergebene Karte aus dieser Ansicht.
+Der Kartenpool umfasst registrierte Karten aller gespeicherten Studio-Sets,
+auch wenn bereits ein neuer Setauftrag ausgewählt ist. Aktive Umsetzungen
+sind direkt an der Karte markiert. Bedienung und Betriebsdiagnose führen
+der [Studiovertrag](../set-design/studio-contract.md) und das
+[Runbook](../runbooks/set-design-studio.md).
 
 ## Aktuelle Arbeit
 
