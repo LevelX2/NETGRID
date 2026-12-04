@@ -1,6 +1,6 @@
 # Maintenance-Control-Plane betreiben
 
-Stand: 2026-09-05  
+Stand: 2026-12-04  
 Status: verbindlicher ARC-001-Betriebspfad
 
 ## Zweck
@@ -328,6 +328,19 @@ betroffenen Abschnitt strukturiert `unavailable` mit
 Rückwärtskompatibilitätsadapter.
 
 ### Begrenzte historische Engine-Gegenprobe
+
+Neue Decision-Captures speichern den opaken
+`stateHashRulesContextFingerprint` des tatsächlichen Engine-Zustands.
+Die Rekonstruktion bindet diesen Kontext ausdrücklich; abweichende aktuelle
+Kartenregeln melden `historical_checkpoint_rules_context_mismatch`.
+Eine Hashabweichung des hydratisierten Zustands meldet getrennt
+`historical_checkpoint_state_hash_mismatch`. Actor-, Versions- und
+Capture-Hashfehler führen konkrete `bindingFailures`. Dieselbe Ursache wird
+auch an eine angeforderte Engine-Gegenprobe weitergereicht.
+Bei älteren Aufnahmen ohne den aufgezeichneten Kontext kann eine fehlgeschlagene
+Hashprüfung keine damaligen Kartenregeln beweisen; die Diagnose nennt zusätzlich
+`historical_state_hash_rules_context_not_persisted`. Die API ersetzt weder
+die historische Bindung noch den Hash durch einen aktuellen Ersatzwert.
 
 Ein fehlender vollständiger GameState im KI-Export bedeutet nicht, dass kein
 Engine-Snapshot gespeichert wurde. `maintenanceDecisionAnalysisSource` lädt
