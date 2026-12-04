@@ -1,4 +1,5 @@
 import { isRemoteServerId } from "@netgrid/shared";
+import { currentMaintenancePumpFacts } from "../actions/maintenance-break-facts";
 import type {
   AiDecisionInput,
   LegalAction,
@@ -325,6 +326,20 @@ export function createRunnerPumpViabilityContext(
       });
       return costs.length > 0 ? Math.min(...costs) : undefined;
     }
+    // Only a complete, one-use consuming quote can replace an unfunded
+    // ordinary line. The inactive source must also cross the path boundary.
+    const maintenance = currentMaintenancePumpFacts(input, action);
+    const consumesSource =
+      maintenance !== undefined &&
+      (estimatedBreakCost === undefined ||
+        !spend(pumpPayment.budget, estimatedBreakCost).affordable) &&
+      spend(pumpPayment.budget, maintenance.breakCreditCost).affordable;
+    if (consumesSource) {
+      estimatedBreakCost = maintenance.breakCreditCost;
+      requiredBreakSubroutines = currentQuote.subroutines.filter((_, index) =>
+        maintenance.subroutineIndexes.includes(index),
+      );
+    }
     const partialMitigation =
       estimatedBreakCost === undefined ||
       !spend(pumpPayment.budget, estimatedBreakCost)
@@ -345,6 +360,17 @@ export function createRunnerPumpViabilityContext(
         ],
       };
 
+    const projectedRig = runnerRigAfterPumpAndEncounter(
+      input.playerView.own.rig ?? [],
+      breaker,
+      currentEncounteredIceCard(input) ?? encounteredIce,
+      pumpAmount,
+      requiredPumps,
+    ).map((card) =>
+      consumesSource && card.instanceId === breaker.instanceId
+        ? { ...card, maintenance: true as const }
+        : card,
+    );
     let breakPayment = spend(pumpPayment.budget, estimatedBreakCost);
     let creditsAfterPumpAndBreak = breakPayment.budget.credits;
     const pumpAndBreakCost = totalPumpCost + estimatedBreakCost;
@@ -419,13 +445,7 @@ export function createRunnerPumpViabilityContext(
                 ...input.playerView,
                 own: {
                   ...input.playerView.own,
-                  rig: runnerRigAfterPumpAndEncounter(
-                    input.playerView.own.rig ?? [],
-                    breaker,
-                    currentEncounteredIceCard(input) ?? encounteredIce,
-                    pumpAmount,
-                    requiredPumps,
-                  ),
+                  rig: projectedRig,
                 },
               },
             },
@@ -570,6 +590,9 @@ export function createRunnerPumpViabilityContext(
       canLeadToBreak: true,
       evidence: [
         "pump_can_reach_useful_break:true",
+        ...(consumesSource
+          ? ["pump_complete_break_enters_maintenance:true"]
+          : []),
         `pump_required_count:${requiredPumps}`,
         `pump_restricted_credits_spent:${pumpPayment.restrictedSpent}`,
         `break_restricted_credits_spent:${breakPayment.restrictedSpent}`,

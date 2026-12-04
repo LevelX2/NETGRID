@@ -840,4 +840,7 @@ export const CARD_CAPABILITY_IDS: readonly (readonly [number, string] | null)[] 
   [709, "swap_rezzed_ice_at_run_start"],
   [711, "break_two_code_gate_subroutines"],
   [711, "pump_strength_one"],
+  [710, "icebreaker_abilities_break_subroutine"],
+  [710, "icebreaker_abilities_increase_strength"],
+  [710, "icebreaker_abilities_maintenance_break_subroutines"],
 ];

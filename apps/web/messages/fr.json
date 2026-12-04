@@ -2358,6 +2358,7 @@
       "secondSubroutineBroken": "{subject} : a brisé le deuxième sous-programme de {ice}.",
       "numberedSubroutineBroken": "{subject} : a brisé le sous-programme {number} de {ice}.",
       "numberedSubroutineBrokenWithBreaker": "{subject} : a brisé le sous-programme {number} de {ice} avec {breaker}.",
+      "breakerOverloadConsequence": "{breaker} est en surcharge et reste inactif jusqu’à la maintenance.",
       "numberedSubroutinesBrokenWithBreaker": "{subject} : a brisé les sous-programmes {numbers} de {ice} avec {breaker}.",
       "icePassed": "{subject} : a passé {card}.",
       "subroutineBroken": "{subject} : rupture d'un sous-programme.",

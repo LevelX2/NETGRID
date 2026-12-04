@@ -2274,6 +2274,7 @@
       "secondSubroutineBroken": "{subject}: broke the second subroutine on {ice}.",
       "numberedSubroutineBroken": "{subject}: broke subroutine {number} on {ice}.",
       "numberedSubroutineBrokenWithBreaker": "{subject}: broke subroutine {number} on {ice} with {breaker}.",
+      "breakerOverloadConsequence": "{breaker} is overloaded and inactive until maintenance.",
       "numberedSubroutinesBrokenWithBreaker": "{subject}: broke subroutines {numbers} on {ice} with {breaker}.",
       "icePassed": "{subject}: passed {card}.",
       "subroutineBroken": "{subject}: broke a subroutine.",

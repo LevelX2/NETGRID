@@ -35,6 +35,11 @@ Das zusätzliche Set **Wartungsfenster / Maintenance Window** ist über die norm
 CardSpec-Discovery im Katalog, Deckbau und Spiel eingebunden. Den aktuellen
 implementierten Bestand führt der generierte
 [CardSpec-Importindex](../../packages/cards/src/generated/card-spec-import-index.ts).
+Brechstange / Crowbar 710 (MW-R40) ergänzt den Wall-Gesamtbruch mit
+Überlastung und normalem Stärkenvergleich. Sie verwendet generische
+Breaker- und Wartungsfähigkeiten. Wirkung, Grenzen, Replay, native KI samt
+vorherigem Stärkeschub sowie gemeinsame Menüs und DE-/EN-/FR-Chronik aus
+beiden Spielersichten sind fokussiert geprüft. Illustration und Kartensatz folgen separat.
 Stimmgabel / Tuning Fork 711 (MW-R41) ergänzt den Decoder mit begrenztem
 Doppelbruch und Begegnungsstärke. Die gebundene Studiofassung verwendet die
 generischen Breakerfähigkeiten; Stärkeaktivierungen bleiben unabhängig vom

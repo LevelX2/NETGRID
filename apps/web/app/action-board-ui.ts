@@ -1970,12 +1970,66 @@ function iceCounterRepairActionLabel(
   return `${actionPresentationText(locale, "actionRepairIce")} (${targets.join("; ")})`;
 }
 
+function installedIcebreakerActionLabel(
+  view: PlayerView,
+  action: LegalAction,
+  presentations: PublicCardPresentationsById | undefined,
+  locale: AppLocale,
+): string | null {
+  if (action.type !== "pump_breaker" && action.type !== "break_subroutine")
+    return null;
+  const iceId = action.payload?.iceId;
+  if (typeof iceId !== "string")
+    throw new Error("card_action_breaker_target_missing");
+  const target = installedIceActionTargetDetail(
+    view,
+    { ...action, payload: { ...action.payload, targetCardId: iceId } },
+    presentations,
+    locale,
+    "",
+  );
+  // Temporary encounters have their own run location, not an installed ICE slot.
+  if (!target) return null;
+  const indexes = selectedSubroutineIndexes(action);
+  if (
+    action.type === "break_subroutine" &&
+    (indexes.length === 0 || new Set(indexes).size !== indexes.length)
+  )
+    throw new Error("card_action_break_targets_missing");
+  const label =
+    action.type === "pump_breaker"
+      ? actionPresentationText(locale, "actionStrengthIncrease", {
+          amount: pumpBreakerStrengthAmount(action),
+        })
+      : indexes.length === 1
+        ? actionPresentationText(locale, "actionBreakSubroutine", {
+            number: indexes[0]! + 1,
+          })
+        : actionPresentationText(locale, "actionBreakNumberedSubroutines", {
+            numbers: indexes.map((index) => index + 1).join(", "),
+          });
+  const overload = action.costs.some(
+    (cost) => cost.maintenanceSourceCardId === action.source,
+  );
+  const prefix = overload
+    ? actionPresentationText(locale, "actionEnterMaintenance") + ": "
+    : "";
+  return `${prefix}${label} (${target})`;
+}
+
 export function boardCardActionLabel(
   view: PlayerView,
   action: LegalAction,
   cardPresentationsById?: PublicCardPresentationsById,
   locale: AppLocale = "de",
 ): string {
+  const breaker = installedIcebreakerActionLabel(
+    view,
+    action,
+    cardPresentationsById,
+    locale,
+  );
+  if (breaker) return breaker;
   const repair = iceCounterRepairActionLabel(view, action, cardPresentationsById, locale);
   if (repair) return repair;
   if (action.type === "play_operation" && action.payload?.cardImplementationEffectKind === "repair_maintained_cards") {
@@ -4069,6 +4123,13 @@ export function runAwareActionButtonLabel(
   cardPresentationsById?: PublicCardPresentationsById,
   locale: AppLocale = "de",
 ): string {
+  const breaker = installedIcebreakerActionLabel(
+    view,
+    action,
+    cardPresentationsById,
+    locale,
+  );
+  if (breaker) return breaker;
   const repair = iceCounterRepairActionLabel(view, action, cardPresentationsById, locale);
   if (repair) return repair;
   const archivesTarget = archivesRootInstallActionTargetDetail(view, action, cardPresentationsById, locale);

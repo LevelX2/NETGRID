@@ -143,6 +143,16 @@ export function applyPublicSubroutineBreakContext(
   context: Record<string, unknown>,
 ): void {
   if (legalAction.type === "break_subroutine") {
+    if (legalAction.payload?.cardImplementationMaintenanceSourceCost === true) {
+      if (
+        legalAction.payload.maintenanceSourceCardId !== legalAction.source ||
+        !legalAction.costs.some(
+          (cost) => cost.maintenanceSourceCardId === legalAction.source,
+        )
+      )
+        throw new Error("public_breaker_maintenance_binding_invalid");
+      context.breakerEnteredMaintenance = true;
+    }
     if (legalAction.subroutineIndexes)
       context.subroutineIndexes = legalAction.subroutineIndexes;
     for (const key of [

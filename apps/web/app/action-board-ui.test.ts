@@ -2664,7 +2664,7 @@ describe("V1.0.5 action board UI helpers", () => {
     );
     expect(runWindowStatusLabel(running)).toBe("ICE 2 (1 von 2)");
     expect(runAwareActionButtonLabel(running, pump)).toBe(
-      "Stärke +1 (Replicator) gegen Data Wall (ICE 2)",
+      "Stärke +1 (HQ ICE 2 · Data Wall)",
     );
     expect(runAwareActionButtonLabel(running, passIce)).toBe("ICE 2 passieren");
   });

@@ -15,6 +15,10 @@ import {
   runnerInstalledCardIds,
 } from "../state/card-server-lookup";
 import { spendCredits } from "../state/economy-mutation";
+import {
+  canPayMaintenanceEntryCost,
+  payMaintenanceEntryCost,
+} from "../../mechanics/maintenance-state";
 import { publicIceRunSubroutineDerivation } from "../run/public-ice-run-derivation";
 import { effectiveIceRunSubroutines } from "../run/effective-ice-run-subroutines";
 import { cardCounter } from "../state/turn-flags-counters";
@@ -371,6 +375,18 @@ export function createCardRuntimeDepsHosts(
     ).totalCost;
     if ((legalAction.costs[0]?.credits ?? 0) !== expectedCost)
       throw new Error("Multi-Break-Kosten sind nicht mehr gueltig.");
+    if (ability.additionalCost?.kind === "enter_maintenance") {
+      const costs = legalAction.costs.filter(
+        (cost) => cost.maintenanceSourceCardId !== undefined,
+      );
+      if (costs.length !== 1 || costs[0]!.maintenanceSourceCardId !== breakerId)
+        throw new Error("breaker_maintenance_cost_binding_invalid");
+      if (
+        !options.costAlreadyPaid &&
+        !canPayMaintenanceEntryCost(state, breakerId)
+      )
+        throw new Error("maintenance_cost_source_unavailable");
+    }
     if (!options.costAlreadyPaid) {
       const payment = spendRunnerRunCredits(
         runDurationPaymentHost(state),
@@ -380,6 +396,14 @@ export function createCardRuntimeDepsHosts(
       );
       if (payment.handled && payment.paid === false)
         return { paid: false, resolved: false, suspended: false };
+      if (ability.additionalCost?.kind === "enter_maintenance") {
+        payMaintenanceEntryCost(state, breakerId);
+        legalAction.payload = {
+          ...legalAction.payload,
+          cardImplementationMaintenanceSourceCost: true,
+          maintenanceSourceCardId: breakerId,
+        };
+      }
     }
     if (
       !options.skipAardvarkInterception &&

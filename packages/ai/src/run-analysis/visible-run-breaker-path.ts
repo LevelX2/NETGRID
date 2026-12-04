@@ -717,8 +717,10 @@ export function structuredBreakerAssessment(params: {
             (effect) => effect.kind === "enter_maintenance",
           ) ||
             (params.sourceStateCost !== "preserve_source" &&
-              params.subroutineCount === 1 &&
-              candidate.maximumSubroutinesPerUse === 1)) &&
+              candidate.maximumSubroutinesPerUse >= remainingIndexes.size &&
+              [...remainingIndexes].every((index) =>
+                candidate.breakableSubroutineIndexes.includes(index),
+              ))) &&
           !candidate.consequences.some(
             (effect) =>
               effect.kind === "end_run_after_use" ||
