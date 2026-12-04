@@ -234,7 +234,8 @@ Subroutine über den bestehenden generischen Untertypenabgleich brechen.
 Der
 [Laufzeitvertrag](../architecture/card-rules/maintenance-window-pilot-contract.md)
 führt Quellen und fokussierte Prüfungen. Wartungsfenster besitzt je ein
-Standarddeck pro Seite in Version 0.2.0 mit 45 Karten und DE-/EN-Anleitung.
+Standarddeck pro Seite in Version 0.2.0 mit 45 Karten und DE-/EN-Anleitung;
+ein weiteres Corp-Standarddeck ergänzt den unten beschriebenen Wall-Plan.
 „Mobile Werkstatt“ enthält 43 Setkarten und zwei Temple Microcode Outlet
 für die Programmsuche. Kavitation und Dr. Keens Diagnose verbinden Belastung
 mit der neuen Breaker-Ausstattung; Alles auf einmal, Boxenteam und Wieder am
@@ -254,6 +255,18 @@ Die Corp-Punktekonversion sowie Teile des Runner-Mehrzugriffs- und
 Reparaturplans bleiben unvollständig; die Deckbalance ist damit noch nicht
 abschließend bewertet. Bericht und Nachweise liegen lokal vor, die Ergebnisse
 sind in Registry und stabilem Backup gesichert.
+
+„Mauerwerk zum Werkspreis“ 0.1.0 ergänzt ein Corp-Standarddeck mit 45 Karten,
+20 Agendapunkten und 15 ICE ausschließlich der Sorte Wall. Drei
+Kalibrierstationen und drei Chester Mix tragen örtlichen Rez- beziehungsweise
+Installationsrabatt; Stadtnetz Jerusalem ergänzt Wall-Rabatt und Stärke.
+Boreas, Spundwand und Verbundwall treffen auf Kristallwall und Feuerwall:
+gedruckt im Mittel vier Rezkosten, mit einer örtlichen Kalibrierstation zwei.
+Zwei entwickelte Experimentelle KI bedrohen beim Zugriff den Wallbreaker;
+der notwendige Zugriff und die zwei Rezcredits bleiben Voraussetzungen.
+33 Karten stammen aus Wartungsfenster. DE-/EN-Anleitung, Decklegalität,
+Kartenpool-Auswahl und Matchstart sind fokussiert geprüft. Eine Siegquote
+oder vollständige KI-Ausführung der neuen Kombination ist noch nicht belegt.
 
 „Salazar Toll Road“ 1.3.0 ersetzt beide Minotaur durch je einen Keeper und
 einen Mazer. Die Code Gates liefern feste Run-Ende-Subroutinen ohne
