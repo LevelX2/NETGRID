@@ -102,10 +102,29 @@ Worker teilen; mehrere gleichzeitig neu entwickelte Sets sind dafür keine
 Voraussetzung. Eine Setauswahl im Kartenpool erscheint bei mehreren
 angezeigten Sets, ansonsten genügt die Setüberschrift.
 
+Der Kartenpool liest dafür alle gespeicherten kanonischen Setköpfe und die
+aktuell registrierten CardSpecs mit ihrer `studio:`-Quellenbindung. Die
+ausgewählte Setlinie filtert diesen Bestand nicht. Die API
+`/api/card-implementations` liefert in `netgrid.set-design-normal-implementations.v2`
+die Registrierungen und ihren Setkatalog gemeinsam. Sammlernummer und
+Printing-ID stammen aus der registrierten CardSpec; Werte und Setkontext
+bleiben an den richtigen kanonischen Kartenplatz gebunden. Eine mehrdeutige
+Setzuordnung oder ein fehlender aktiver Slot erscheint als konkreter Fehler.
+Neue Setprojekte und reine Entwürfe erscheinen dadurch nicht vorzeitig im
+Kartenpool.
+
 Die Umsetzung markiert Karten mit tatsächlich laufender Workeraufgabe grün
 und mit „Wird gerade bearbeitet“, auch wenn ihr Inhalt eingeklappt ist.
 Wartende oder angehaltene Karten erhalten diese Markierung nicht. „Karten“
 steht als vierter Hauptpunkt direkt hinter „Umsetzung“.
+
+Start, Pause, Abbruch und Auswahl eines konkreten Auftrags binden
+`expectedOrderHash` an Set, Auswahl, Direktiven, Entwurf und Freigabe. Die
+Wiederholung eines Arbeitsschritts bindet `expectedInputHash` und
+`expectedAttempt`. Aktivität anderer Worker entwertet diese Befehle nicht;
+eine tatsächlich geänderte Auftrags- oder Eingabefassung wird weiterhin mit
+einer konkreten Diagnose abgewiesen. Die globale Studiorevision schützt
+weiterhin Befehle ohne solche eigene fachliche Versionsbindung.
 
 Die Seite **Karten** zeigt zuerst die regulär registrierten Karten aus
 `/api/card-implementations`. **Entwürfe** und **In Umsetzung** verlinken auf
