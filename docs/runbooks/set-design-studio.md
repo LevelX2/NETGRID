@@ -834,6 +834,20 @@ können zusätzlich angegeben werden. Ist der persönliche Windows-Teststarter
 vorhanden, wird er verwendet. TEMP/TMP/TMPDIR bleiben auf den Testprozess
 und seinen lokalen Arbeitsordner begrenzt.
 
+`checks[].args` enthält nur die Argumente hinter `pnpm`: Testskripte,
+`exec vitest run`, `exec node --test`, `typecheck`, `check:`-Skripte oder
+`exec tsc` mit ausdrücklich angegebenem `--noEmit`. Die KI-Typprüfung nutzt
+`["--filter", "@netgrid/ai", "typecheck"]`; das Paketskript enthält den nötigen
+Node-Heap bereits. Direkte Compilerpfade und reine Prettier-/Gitbefehle sind
+keine Produktionsprüfaufträge. Format- und Diffprüfungen werden direkt
+ausgeführt und im Ergebnisgrund dokumentiert.
+
+Den Kartenbestand führt der generierte CardSpec-Importindex. Produktionsworker
+führen neue gemeinsame Mechanikkenntnisse in die zuständigen Fachverträge
+zurück und ergänzen keine Einzelkartenabsätze in `CODEX_STATUS.md`. Der
+Projektstatus wird am gemeinsamen Abschluss aktualisiert. So konkurrieren
+unabhängige Karten nicht um dieselbe Statusstelle.
+
 Neue oder geänderte Auswahlen für die KI benötigen zusätzlich eine echte
 native `chooseAiAction`-Entscheidung am betreffenden Enginefenster und deren
 erfolgreiche Anwendung. Hint- oder Metadatenprüfungen ersetzen diesen
