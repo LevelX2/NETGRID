@@ -452,9 +452,7 @@ test(
       "0 aktiv",
     ]);
     await expect(phases).toHaveText(["0 Karten", "10 Karten"]);
-    await f.page.locator("#navigation-details").evaluate((node) => {
-      (node as HTMLDetailsElement).open = true;
-    });
+    await f.page.locator("#navigation-details > summary").click();
     for (const width of [390, 320]) {
       await f.page.setViewportSize({ width, height: 844 });
       for (const node of await f.page
@@ -465,10 +463,9 @@ test(
           const anchor = badge.closest("a")!;
           const link = anchor.getBoundingClientRect();
           const label = [...anchor.childNodes].find(
-            (node) =>
-              node.nodeType === Node.TEXT_NODE && node.textContent!.trim(),
+            (node) => node.nodeType === 3 && node.textContent!.trim(),
           )!;
-          const range = document.createRange();
+          const range = anchor.ownerDocument.createRange();
           range.selectNodeContents(label);
           const text = range.getBoundingClientRect();
           return {
