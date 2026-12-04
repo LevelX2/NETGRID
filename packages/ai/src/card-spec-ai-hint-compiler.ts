@@ -63,6 +63,8 @@ const CARD_SPEC_HINT_ENGINE_FIELDS = new Set([
   "maintenance",
   // Conditional automatic income is not guaranteed score/start-turn liquidity.
   "maintenanceEntryCreditReward",
+  // Conditional optional draw is not an unconditional hand-growth action.
+  "normalMaintenanceReward",
   "modifiers",
   "printedSubroutines",
   "relativeIce",
@@ -705,6 +707,29 @@ function deriveGenericTypedHintOverlay(
               "encounter_resolution",
               "corp_ice.optional_mode",
             );
+        } else if (effect.kind === "runner_lose_actions") {
+          overlay.functionSignals.push(
+            "corp_ice.runner_action_loss",
+            "risk.action_loss",
+          );
+          overlay.effects.push({
+            kind: "action_penalty",
+            scope: "runner",
+            timing: "encounter_resolution",
+            resource: "actions",
+            target: "corp_ice.optional_remaining_action_loss_mode",
+            amountKind: "dynamic",
+            finite: true,
+          });
+        } else if (effect.kind === "end_the_run") {
+          overlay.functionSignals.push("corp_ice.end_run", "ice.etr");
+          overlay.effects.push({
+            kind: "etr",
+            scope: "run_path",
+            timing: "encounter_resolution",
+            target: "corp_ice.optional_end_run_mode",
+            finite: true,
+          });
         } else if (effect.kind === "end_the_run_unless_runner_pays") {
           overlay.functionSignals.push(
             "corp_ice.end_run",
@@ -1155,7 +1180,8 @@ function deriveGenericTypedHintOverlay(
     }
     if (
       window.kind ===
-      "move_rezzed_ice_from_other_fort_to_outermost_at_run_start"
+        "move_rezzed_ice_from_other_fort_to_outermost_at_run_start" ||
+      window.kind === "swap_rezzed_ice_between_forts_at_run_start"
     ) {
       overlay.effects.push({
         kind: "future_encounter_effect",
@@ -2052,7 +2078,10 @@ function appendGenericAbilityEffect(
     if (ability.costs.some((cost) => cost.kind === "trash_source"))
       overlay.functionSignals.push("risk.self_trash");
   }
-  if (effect.kind === "remove_all_counters_from_own_same_fort_ice") {
+  if (
+    effect.kind === "remove_all_counters_from_own_same_fort_ice" ||
+    effect.kind === "remove_all_counters_from_own_ice"
+  ) {
     if (
       entry.facts.side !== "corp" ||
       ability.kind !== "activated" ||
@@ -2061,7 +2090,7 @@ function appendGenericAbilityEffect(
       effect.counterType !== "strain" ||
       effect.visibility !== "public" ||
       Object.keys(effect).some(
-        (key) => !["kind", "counterType", "visibility"].includes(key),
+        (key) => !["kind", "counterType", "visibility", "maxTargets"].includes(key),
       )
     )
       throw Error("card_spec_unknown_local_ice_counter_removal_shape");
@@ -2070,12 +2099,29 @@ function appendGenericAbilityEffect(
       scope: "ice",
       timing,
       resource: "strength",
-      target: "ice.same_fort_strain_counter_removal",
+      target:
+        effect.kind === "remove_all_counters_from_own_same_fort_ice"
+          ? "ice.same_fort_strain_counter_removal"
+          : "ice.own_strain_counter_removal",
       amountKind: "dynamic",
       repeatable: true,
     });
   }
   if (effect.kind === "private_look") {
+    if (effect.insteadOfAccess) {
+      overlay.effects.push({
+        kind: "access_replacement",
+        scope:
+          ability.condition?.kind === "current_run_server"
+            ? ability.condition.server === "rd"
+              ? "rnd"
+              : ability.condition.server
+            : "server",
+        timing: "successful_run",
+        target: "private_look",
+        repeatable: true,
+      });
+    }
     const consumed =
       ability.kind === "on_play" ||
       ability.costs?.some((cost) => cost.kind === "trash_source") === true;
@@ -3148,6 +3194,11 @@ function appendTypedCondition(
   condition: PlanningAbility["condition"],
 ): void {
   if (condition === undefined) return;
+  if (condition.kind === "all_of") {
+    for (const entry of condition.conditions)
+      appendTypedCondition(conditions, entry);
+    return;
+  }
   if (
     condition.kind === "runner_is_tagged" ||
     condition.kind === "runner_tags_at_least"
@@ -5439,7 +5490,9 @@ function deriveRoles(
       roles.add("taxing_ice");
       if (
         subroutine.modes.some(
-          (mode) => mode.subroutine.kind === "end_the_run_unless_runner_pays",
+          (mode) =>
+            mode.subroutine.kind === "end_the_run_unless_runner_pays" ||
+            mode.subroutine.kind === "end_the_run",
         )
       )
         roles.add("etr_ice");
@@ -5990,7 +6043,8 @@ function deriveClosedExtendedRiskTags(
       window.kind === "move_self_to_different_position_on_same_fort" ||
       window.kind === "move_self_to_outermost_position_on_other_fort" ||
       window.kind ===
-        "move_rezzed_ice_from_other_fort_to_outermost_at_run_start"
+        "move_rezzed_ice_from_other_fort_to_outermost_at_run_start" ||
+      window.kind === "swap_rezzed_ice_between_forts_at_run_start"
     )
       risks.add("start_run_reposition");
     if (

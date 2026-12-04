@@ -11,6 +11,8 @@ import {
 } from "../state/restricted-action-grants";
 
 export type InstallRezRuntimeDepsKey =
+  | "canStartHqUpgradeInstall"
+  | "startHqUpgradeInstall"
   | "corpArchivesRootInstallOptions"
   | "validateCorpArchivesRootInstall"
   | "installCorpRootFromFaceupArchives"
@@ -44,6 +46,8 @@ export type InstallRezRuntimeDepsHost = {
     ) => CardDefinition;
   };
   install: {
+    canStartHqUpgradeInstall?: InstallRezCardImplementationRuntimeDeps["canStartHqUpgradeInstall"];
+    startHqUpgradeInstall?: InstallRezCardImplementationRuntimeDeps["startHqUpgradeInstall"];
     corpArchivesRootInstallOptions: InstallRezCardImplementationRuntimeDeps["corpArchivesRootInstallOptions"];
     validateCorpArchivesRootInstall: InstallRezCardImplementationRuntimeDeps["validateCorpArchivesRootInstall"];
     installCorpRootFromFaceupArchives: InstallRezCardImplementationRuntimeDeps["installCorpRootFromFaceupArchives"];
@@ -85,6 +89,8 @@ export function createInstallRezCardImplementationRuntimeDeps(
   host: InstallRezRuntimeDepsHost,
 ): InstallRezCardImplementationRuntimeDeps {
   return {
+    ...(host.install.canStartHqUpgradeInstall ? { canStartHqUpgradeInstall: host.install.canStartHqUpgradeInstall } : {}),
+    ...(host.install.startHqUpgradeInstall ? { startHqUpgradeInstall: host.install.startHqUpgradeInstall } : {}),
     corpArchivesRootInstallOptions: host.install.corpArchivesRootInstallOptions,
     validateCorpArchivesRootInstall:
       host.install.validateCorpArchivesRootInstall,

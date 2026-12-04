@@ -4,12 +4,68 @@ import {
   type LegalAction,
 } from "@netgrid/shared";
 import { applyPublicRunStartIceMoveContext } from "./public-run-start-ice-move-context";
+import { applyPublicRunStartIceStrengthContext } from "./public-run-start-ice-strength-context";
 
 export function applyPublicCardAbilityContext(
   legalAction: LegalAction,
   context: Record<string, unknown>,
 ): void {
   applyPublicRunStartIceMoveContext(legalAction, context);
+  applyPublicRunStartIceStrengthContext(legalAction, context);
+  const replacement = legalAction.payload;
+  if (replacement?.accessReplacementDecision !== undefined) {
+    const ids = replacement.accessReplacementSourceDefinitionIds;
+    if (
+      !["offered", "declined"].includes(
+        String(replacement.accessReplacementDecision),
+      ) ||
+      typeof ids !== "string" ||
+      !/^\d+(,\d+)*$/u.test(ids) ||
+      ids.split(",").some((id) => !isCardDefinitionId(Number(id)))
+    )
+      throw Error("public_access_replacement_window_binding_missing");
+    context.accessReplacementDecision = replacement.accessReplacementDecision;
+    context.accessReplacementSourceDefinitionIds = ids;
+  }
+  const maintenance = legalAction.payload;
+  if (
+    maintenance?.normalMaintenanceDrawOpenedSourceDefinitionId !== undefined ||
+    maintenance?.normalMaintenanceDrawStatus !== undefined
+  ) {
+    for (const key of [
+      "normalMaintenanceDrawOpenedSourceDefinitionId",
+      "normalMaintenanceDrawSourceDefinitionId",
+      "normalMaintenanceTargetDefinitionId",
+    ] as const) {
+      const value = maintenance[key];
+      if (value !== undefined) {
+        if (!isCardDefinitionId(value))
+          throw Error("public_normal_maintenance_identity_invalid");
+        context[key] = value;
+      }
+    }
+    for (const key of [
+      "normalMaintenanceDrawOfferedAmount",
+      "normalMaintenanceDrawnCount",
+    ] as const) {
+      const value = maintenance[key];
+      if (value !== undefined) {
+        if (!Number.isSafeInteger(value) || Number(value) < 0)
+          throw Error("public_normal_maintenance_count_invalid");
+        context[key] = value;
+      }
+    }
+    if (maintenance.normalMaintenanceDrawStatus !== undefined) {
+      if (
+        !["declined", "pending", "completed"].includes(
+          String(maintenance.normalMaintenanceDrawStatus),
+        )
+      )
+        throw Error("public_normal_maintenance_status_invalid");
+      context.normalMaintenanceDrawStatus =
+        maintenance.normalMaintenanceDrawStatus;
+    }
+  }
   if (
     legalAction.type === "play_operation" &&
     legalAction.payload?.cardImplementationEffectKind ===
@@ -22,7 +78,7 @@ export function applyPublicCardAbilityContext(
       targetCardDefinitionId,
     } = legalAction.payload;
     if (
-      repairedCardCount !== 1 ||
+      (repairedCardCount !== 1 && repairedCardCount !== 2) ||
       typeof paidRepairCredits !== "number" ||
       !Number.isSafeInteger(paidRepairCredits) ||
       paidRepairCredits < 0 ||
@@ -33,6 +89,15 @@ export function applyPublicCardAbilityContext(
       throw Error("public_operation_repair_result_binding_missing");
     context.repairedCardCount = repairedCardCount;
     context.paidRepairCredits = paidRepairCredits;
+    for (const key of [
+      "maintenanceRepairTargets",
+      "maintenanceRepairTargetDefinitionIds",
+      "maintenanceRepairDrawnCards",
+      "maintenanceRepairDrawPending",
+    ] as const) {
+      const value = legalAction.payload[key];
+      if (value !== undefined) context[key] = value;
+    }
     if (maintenanceRepairTargetPublic)
       context.targetCardDefinitionId = targetCardDefinitionId;
   }

@@ -54,6 +54,15 @@ begründen keine Aufbewahrungspflicht. Es gibt keine zusätzliche normative
 Runtime-Quelle `ai-card-hints-active.json` und keine Pflicht zur Erhaltung des
 entfernten Snapshots `ai-card-hints-1.3.1.json`.
 
+Der Compiler erhält bei `all_of` die bekannten Bedingungen jedes Teilglieds.
+Die Engine prüft den aktuellen Mindestvorrat und bietet nur legale
+Operationen an. Der direkte Creditgewinn bleibt über die bestehende
+On-Play-Quote an `corp.economy` gebunden; die Verknüpfung erzeugt keinen
+zusätzlichen Plan oder Choice-Resolver. Die native Transferregression prüft
+auch eine Investment-Firm-Unterbrechung: Der vorher gewählte Economy-Step
+behält Quelle, Executor und Route, während die gebundene Auswahl den Gewinn
+auflöst. Der bereits ausgeführte Runnerverlust wird nicht wiederholt.
+
 Hint- und Doctrine-Daten unterstützen den zuständigen Planowner. Die aktuelle
 Ability-, Kosten-, Ziel- und LegalAction-Bindung bleibt Aufgabe der Semantik
 und der Engine; ein Hint allein zertifiziert keinen ausführbaren Step.

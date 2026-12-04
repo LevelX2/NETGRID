@@ -12,11 +12,18 @@ import {
   unresolvedChoiceFailure,
 } from "../../runtime/plan-bound-choice-contract";
 
+import { assessEncounterAugmentationStrength } from "./encounter-augmentation-strength";
+
 const source = "ice_encounter.optional_counter_subroutine";
+const strengthSource = "ice_encounter.optional_strength_counter";
 
 function facts(input: AiDecisionInput) {
   const choice = input.playerView.pendingChoice;
-  if (input.side !== "corp" || choice?.source !== source) return;
+  if (
+    input.side !== "corp" ||
+    (choice?.source !== source && choice?.source !== strengthSource)
+  )
+    return;
   const action = exactCurrentChoiceAction(input, choice);
   const run = input.playerView.run,
     ice = run?.encounteredIce,
@@ -33,7 +40,10 @@ function facts(input: AiDecisionInput) {
     !ice?.known ||
     ice.instanceId !== choice.sourceCardInstanceId ||
     ice.definitionId !== choice.sourceCardDefinitionId ||
-    effect?.kind !== "optional_counter_for_subroutine" ||
+    (effect?.kind !== "optional_counter_for_subroutine" &&
+      effect?.kind !== "optional_strength_with_encounter_end_counter") ||
+    (choice.source === strengthSource) !==
+      (effect.kind === "optional_strength_with_encounter_end_counter") ||
     choice.kind !== "select_option" ||
     choice.visibility !== "public" ||
     choice.minSelections !== 1 ||
@@ -41,7 +51,12 @@ function facts(input: AiDecisionInput) {
     choice.stateVersion !== input.playerView.stateVersion ||
     choice.options.length !== 2 ||
     choice.options.find((o) => o.id === "use")?.metadata?.amount !==
-      effect.amount ||
+      (effect.kind === "optional_counter_for_subroutine"
+        ? effect.amount
+        : effect.effect.encounterEndCounter.amount) ||
+    (effect.kind === "optional_strength_with_encounter_end_counter" &&
+      choice.options.find((o) => o.id === "use")?.metadata?.strength !==
+        effect.effect.amount) ||
     ["use", "decline"].some(
       (id) =>
         !choice.options.some(
@@ -50,7 +65,7 @@ function facts(input: AiDecisionInput) {
     )
   )
     throw Error("corp_encounter_augmentation_engine_binding_invalid");
-  return { choice, action, run, runId, ice };
+  return { choice, action, run, runId, ice, effect };
 }
 
 /** Bounded Defense policy: threaten an exposed program; preserve strength when
@@ -69,13 +84,19 @@ export function corpEncounterAugmentationSignal(
     )
   )
     throw Error("corp_encounter_augmentation_semantics_missing");
-  const target = (input.playerView.opponent.rig ?? []).some(
-    (c) =>
-      c.known &&
-      c.faceup === true &&
-      c.controller === "runner" &&
-      (c.type === "program" || c.installedAsRunnerProgram !== undefined),
-  );
+  const strength =
+    f.effect.kind === "optional_strength_with_encounter_end_counter"
+      ? assessEncounterAugmentationStrength(input, f.action)
+      : undefined;
+  const target = strength
+    ? strength.productive
+    : (input.playerView.opponent.rig ?? []).some(
+        (c) =>
+          c.known &&
+          c.faceup === true &&
+          c.controller === "runner" &&
+          (c.type === "program" || c.installedAsRunnerProgram !== undefined),
+      );
   return {
     kind: "generic",
     defenseId: `encounter-augmentation:${f.choice.choiceId}`,
@@ -85,13 +106,15 @@ export function corpEncounterAugmentationSignal(
     actionIds: [f.action.actionId],
     urgent: true,
     value: 1000,
-    evidenceCode: target
-      ? "corp_encounter_augmentation_public_program_threat"
-      : "corp_encounter_augmentation_preserve_strength_without_target",
+    evidenceCode: strength
+      ? `corp_encounter_augmentation_strength_${strength.reason}`
+      : target
+        ? "corp_encounter_augmentation_public_program_threat"
+        : "corp_encounter_augmentation_preserve_strength_without_target",
     choiceResolution: {
       kind: "encounter_augmentation",
       choiceId: f.choice.choiceId,
-      choiceSource: source,
+      choiceSource: f.choice.source as typeof source | typeof strengthSource,
       sourceStateVersion: input.playerView.stateVersion,
       sourceCardId: f.ice.instanceId,
       runId: f.runId,
@@ -132,7 +155,7 @@ export function selectedDefenseEncounterAugmentation(
     r?.kind !== "encounter_augmentation" ||
     r.runId !== f.run.runId ||
     r.choiceId !== f.choice.choiceId ||
-    r.choiceSource !== source ||
+    r.choiceSource !== f.choice.source ||
     r.sourceStateVersion !== input.playerView.stateVersion ||
     r.sourceCardId !== f.ice.instanceId ||
     !f.choice.options.some(

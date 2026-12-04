@@ -83,6 +83,8 @@ const FAMILIES = {
   hostedProgramModifiers: "global",
   maintenance: "global",
   maintenanceEntryCreditReward: "maintenance_reward",
+  // Normal maintenance completion never fires on installation or rez.
+  normalMaintenanceReward: "local",
   modifiers: "modifiers",
   selfStealCosts: "local",
   abilities: "local",

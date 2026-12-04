@@ -8,6 +8,7 @@ import {
 import { cardImplementationForDefinitionId } from "../card-implementations/registry";
 import { runnerDirectDrawProjectionPayload } from "./runner-draw-projection";
 import { controllerHasInstalledUnrezzedIce } from "./installed-unrezzed-ice-condition";
+import { sourceFortHadNoSuccessfulRunLastRunnerTurn } from "../mechanics/runner-turn-run-history";
 import type { CardImplementationRuntimeDependencies } from "./card-implementation-runtime-dependency-types";
 import type {
   CardAbilityImplementation,
@@ -365,6 +366,42 @@ export function cardImplementationConditionMet(
   sourceCardId?: CardInstanceId,
 ): boolean {
   switch (condition.kind) {
+    case "source_fort_no_successful_run_last_runner_turn":
+      return sourceFortHadNoSuccessfulRunLastRunnerTurn(state, sourceCardId);
+    case "corp_installed_ice_last_turn":
+      if (typeof state.corpTurnFlags?.installedIceLastTurn !== "boolean")
+        throw Object.assign(new Error("Die Installationshistorie fehlt."), {
+          code: "corp_install_history_missing",
+          owner: "cardImplementationConditionMet",
+          path: "corpTurnFlags.installedIceLastTurn",
+        });
+      return state.corpTurnFlags.installedIceLastTurn;
+    case "all_of":
+      if (condition.conditions.length === 0)
+        throw Object.assign(
+          new Error("Eine verknüpfte Spielbedingung darf nicht leer sein."),
+          {
+            code: "empty_card_condition_conjunction",
+            owner: "cardImplementationConditionMet",
+          },
+        );
+      return condition.conditions.every((entry) =>
+        cardImplementationConditionMet(deps, state, entry, sourceCardId),
+      );
+    case "credit_pool_at_least":
+      if (
+        !Number.isSafeInteger(condition.amount) ||
+        condition.amount < 0 ||
+        (condition.side !== "corp" && condition.side !== "runner")
+      )
+        throw Object.assign(
+          new Error("Die Credit-Spielbedingung ist ungültig."),
+          {
+            code: "invalid_credit_pool_condition",
+            owner: "cardImplementationConditionMet",
+          },
+        );
+      return state[condition.side].credits >= condition.amount;
     case "corp_general_credits_at_most":
       if (!Number.isSafeInteger(condition.amount) || condition.amount < 0)
         throw Object.assign(
@@ -490,7 +527,9 @@ export function cardImplementationConditionMet(
     }
     case "current_run_server":
       return (
-        (state.run?.accessServerOverride ?? state.run?.attackedServerId) ===
+        (condition.serverBasis === "successful_run"
+          ? state.run?.successfulRunServerOverride ?? state.run?.attackedServerId
+          : state.run?.accessServerOverride ?? state.run?.attackedServerId) ===
         condition.server
       );
     default: {

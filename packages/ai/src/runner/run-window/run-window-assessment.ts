@@ -1,3 +1,7 @@
+import {
+  runnerPrivateLookReplacement,
+  runnerPrivateLookReplacementAssessment,
+} from "./run-window-private-look";
 import { runnerPreEncounterInstallAssessment } from "./run-window-grip-install";
 import { continuingPostPassDerezAssessment } from "./run-window-post-pass-derez";
 import { isRemoteServerId } from "@netgrid/shared";
@@ -675,6 +679,8 @@ function runnerRunWindowActionAssessment(
   runOrigin: RunnerRunOrigin | undefined,
   runRiskReassessment: RunnerRunRiskReassessmentSignal | undefined,
 ): RunnerRunWindowActionAssessment {
+  const privateLook = runnerPrivateLookReplacementAssessment(input, candidate);
+  if (privateLook) return privateLook;
   const preEncounterInstall = runnerPreEncounterInstallAssessment(
     input,
     action,
@@ -1652,6 +1658,11 @@ export function runnerExactRunWindowPhaseActionIds(
       action.payload?.encounterContinue !== true,
   );
   if (accessStartAvailable) {
+    const privateLookRoutes = admissibleRunWindowCandidates.filter(
+      (candidate) => runnerPrivateLookReplacement(input, candidate) !== undefined,
+    );
+    if (privateLookRoutes.length > 0)
+      return privateLookRoutes.map((candidate) => candidate.actionId);
     const additionalAccessRoutes = admissibleRunWindowCandidates.filter(
       runnerCandidateHasVisibleAdditionalAccessEffect,
     );

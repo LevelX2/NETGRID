@@ -30,6 +30,10 @@ import {
   maintenanceRepairSelectionForAction,
 } from "./activated-maintenance-repair";
 import { resolveMaintenanceRepairSelection } from "../mechanics/maintenance-repair";
+import {
+  iceCounterRemovalEffect,
+  validateIceCounterRemoval,
+} from "./installed-ice-counters";
 
 /**
  * Revalidates and resolves one activated CardImplementation ability.
@@ -54,6 +58,20 @@ export function resolveActivatedCardImplementationAbility(
     : activatedAbilityForLegalAction(deps, state, legalAction);
   if (!continuation && !initialMatch) return false;
   if (initialMatch) {
+    const installEffect = initialMatch.ability.effects.find(
+      e => e.kind === "install_hq_upgrades_same_fort_then_draw",
+    );
+    if (installEffect) {
+      if (initialMatch.ability.effects.length !== 1 || initialMatch.ability.limit ||
+          !deps.startHqUpgradeInstall) throw Error("hq_upgrade_install_activation_contract_invalid");
+      validateActivatedCardImplementationAbility(deps, state, legalAction, initialMatch);
+      const payment = payActivatedCardImplementationCosts(
+        deps, state, legalAction, legalAction.side, initialMatch.cardId, initialMatch.ability,
+      );
+      deps.startHqUpgradeInstall(state, legalAction, initialMatch.cardId, installEffect);
+      legalAction.payload = { ...legalAction.payload, ...payment };
+      return true;
+    }
     const archiveEffect = initialMatch.ability.effects.find(
       (e) =>
         e.kind === "corp_draw_then_discard" ||
@@ -157,6 +175,15 @@ export function resolveActivatedCardImplementationAbility(
         currentEncounterIceStrengthEffect(match.ability)!.target,
       )
     : undefined;
+  const counterRemoval = iceCounterRemovalEffect(match.ability);
+  const iceCounterRemovalTargets = counterRemoval
+    ? validateIceCounterRemoval(
+        state,
+        match.cardId,
+        legalAction,
+        counterRemoval,
+      )
+    : undefined;
   if (!continuation) {
     validateActivatedCardImplementationAbility(deps, state, legalAction, match);
     Object.assign(
@@ -179,6 +206,7 @@ export function resolveActivatedCardImplementationAbility(
       sourceDefinitionId: match.definition.id,
       sourceTitle: match.definition.title,
       sourceCapabilityKey: match.binding.capabilityKey,
+      ...(iceCounterRemovalTargets ? { iceCounterRemovalTargets } : {}),
       ...(encounterIceStrengthBinding ? { encounterIceStrengthBinding } : {}),
       ...(sourceServerId ? { sourceServerId } : {}),
       sourceAdvancementCountersBeforeCosts,
@@ -245,7 +273,7 @@ export function resolveActivatedCardImplementationAbility(
       endRun: (successful) => deps.finishRun(state, legalAction, successful),
       chosenRunServerId: () =>
         String(effectPayload.serverId ?? "") as Exclude<ServerId, "new_remote">,
-      startPrivateLook: (zone, count) =>
+      startPrivateLook: (zone, count, insteadOfAccess) =>
         deps.startPrivateLook(
           state,
           legalAction,
@@ -253,6 +281,7 @@ export function resolveActivatedCardImplementationAbility(
           match.definition.id,
           zone,
           count,
+          insteadOfAccess,
         ),
       exposeInstalledCard: (scope) => {
         const targetId =

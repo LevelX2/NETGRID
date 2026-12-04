@@ -213,6 +213,37 @@ export type CorpScoredAgendaHqShuffleProfile = Readonly<{
   targetPurpose: "choose_hq_agenda_subset_for_reveal_credit_and_shuffle";
 }>;
 
+/**
+ * Pure gains commute in an Engine-offered start ordering choice.
+ * Historical fort conditions cannot change when another source gains credits.
+ * This is a resolution proof, never a forecast of future income.
+ */
+export function corpStartOfTurnPureCreditProfile(
+  definitionId: number | undefined,
+): boolean {
+  const card = planningCard(definitionId);
+  if (
+    !card || card.side !== "corp" || card.cardType !== "asset" ||
+    Object.keys(card.engine).some(
+      (key) => !["schemaVersion", "characteristics", "lifecycle"].includes(key),
+    )
+  )
+    return false;
+  const abilities = card.engine.lifecycle?.start_of_corp_turn;
+  return !!abilities?.length && abilities.every((ability) =>
+    (!ability.condition ||
+      ability.condition.kind === "source_fort_no_successful_run_last_runner_turn") &&
+    ability.effects.length > 0 &&
+    ability.effects.every((effect) =>
+      effect.kind === "gain_credits" &&
+      !effect.condition &&
+      (effect.recipient === "controller" || effect.recipient === "corp") &&
+      effect.visibility === "public" &&
+      positiveSafeInteger(effect.amount),
+    ),
+  );
+}
+
 export type CorpStartOfTurnOptionalDrawProfile = Readonly<{
   sourceEffect: "corp_start_turn_optional_draw";
   drawCount: number;

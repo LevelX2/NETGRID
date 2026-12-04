@@ -148,7 +148,9 @@ test("Parallele Karten werden aus ihren Autorenquellen zusammengeführt und das 
     path.join(workspace, "packages/cards/src/specs/c.card-spec.ts"),
     "utf8",
   );
-  assert.throws(() => integrateProductionCode(production, "registry-fixture"));
+  await assert.rejects(() =>
+    integrateProductionCode(production, "registry-fixture", () => {}),
+  );
   assert.equal(git(source, "rev-parse", "HEAD"), current);
   let heartbeats = 0;
   let materializationHeartbeats = 0;
@@ -219,7 +221,7 @@ test("Parallele Karten werden aus ihren Autorenquellen zusammengeführt und das 
     existsSync(path.join(source, "packages/cards/src/specs/c.card-spec.ts")),
     false,
   );
-  integrateProductionCode(production, "registry-fixture");
+  await integrateProductionCode(production, "registry-fixture", () => {});
   assert.equal(readFileSync(path.join(source, indexPath), "utf8"), registry);
   assert.equal(git(source, "diff", "--cached", "--name-only"), "");
 });
@@ -875,7 +877,7 @@ test("Layout übernimmt den gebundenen Renderer und seine gemeinsamen Satzquelle
 });
 
 for (const conflict of [false, true])
-  test(`Codeübernahme erhält fremde uncommittete Abschnitte derselben Datei; Konflikt=${conflict}`, (t) => {
+  test(`Codeübernahme erhält fremde uncommittete Abschnitte derselben Datei; Konflikt=${conflict}`, async (t) => {
     const root = mkdtempSync(
       path.join(tmpdir(), "netgrid-production-integration-"),
     );
@@ -918,7 +920,9 @@ for (const conflict of [false, true])
     } as CardProduction;
     const before = git(source, "rev-parse", "HEAD");
     if (conflict) {
-      assert.throws(() => integrateProductionCode(production, "fixture"));
+      await assert.rejects(() =>
+        integrateProductionCode(production, "fixture", () => {}),
+      );
       assert.equal(git(source, "rev-parse", "HEAD"), before);
       assert.equal(git(source, "diff", "--cached", "--name-only"), "");
       assert.equal(
@@ -926,9 +930,10 @@ for (const conflict of [false, true])
         base.replace("Karte A: alt", "Fremde Arbeit bleibt erhalten"),
       );
     } else {
-      assert.deepEqual(integrateProductionCode(production, "fixture"), [
-        "cards.md",
-      ]);
+      assert.deepEqual(
+        await integrateProductionCode(production, "fixture", () => {}),
+        ["cards.md"],
+      );
       assert.notEqual(git(source, "rev-parse", "HEAD"), before);
       assert.equal(
         git(source, "show", "HEAD:cards.md"),
@@ -945,7 +950,7 @@ for (const conflict of [false, true])
     }
   });
 
-test("Codeübernahme verbindet geänderten Patchkontext mit eigener Änderung und erhält fremde Arbeitskopie auch bei Wiederholung", (t) => {
+test("Codeübernahme verbindet geänderten Patchkontext mit eigener Änderung und erhält fremde Arbeitskopie auch bei Wiederholung", async (t) => {
   const root = mkdtempSync(path.join(tmpdir(), "netgrid-production-context-"));
   t.after(() => rmSync(root, { recursive: true }));
   const source = path.join(root, "source"),
@@ -980,10 +985,10 @@ test("Codeübernahme verbindet geänderten Patchkontext mit eigener Änderung un
   writeFileSync(path.join(source, "cards.md"), working);
   writeFileSync(path.join(workspace, "added.ts"), "export const value = 1;\n");
   const production = { workspace, sourceRepository: source } as CardProduction;
-  assert.deepEqual(integrateProductionCode(production, "fixture").sort(), [
-    "added.ts",
-    "cards.md",
-  ]);
+  assert.deepEqual(
+    (await integrateProductionCode(production, "fixture", () => {})).sort(),
+    ["added.ts", "cards.md"],
+  );
   const integrated = git(source, "rev-parse", "HEAD");
   assert.equal(
     git(source, "show", "HEAD:cards.md"),
@@ -993,13 +998,77 @@ test("Codeübernahme verbindet geänderten Patchkontext mit eigener Änderung un
     readFileSync(path.join(source, "cards.md"), "utf8"),
     working.replace("Karte A: alt", "Karte A: neu"),
   );
-  assert.deepEqual(integrateProductionCode(production, "fixture").sort(), [
-    "added.ts",
-    "cards.md",
-  ]);
+  assert.deepEqual(
+    (await integrateProductionCode(production, "fixture", () => {})).sort(),
+    ["added.ts", "cards.md"],
+  );
   assert.equal(git(source, "rev-parse", "HEAD"), integrated);
   assert.equal(git(source, "diff", "--cached", "--name-only"), "");
 });
+
+for (const revoke of [false, true])
+  test(`Codezusammenführung lässt den Heartbeat laufen und revalidiert vor der Veröffentlichung; Widerruf=${revoke}`, async (t) => {
+    const root = mkdtempSync(path.join(tmpdir(), "netgrid-code-heartbeat-"));
+    t.after(() => {
+      assert.equal(path.dirname(path.resolve(root)), path.resolve(tmpdir()));
+      rmSync(root, { recursive: true });
+    });
+    const source = path.join(root, "source"),
+      workspace = path.join(root, "checkout");
+    mkdirSync(source);
+    const git = (cwd: string, ...args: string[]) =>
+      execFileSync("git", args, {
+        cwd,
+        encoding: "utf8",
+        windowsHide: true,
+      }).trim();
+    git(source, "init", "--quiet");
+    git(source, "config", "user.name", "NETGRID fixture");
+    git(source, "config", "user.email", "fixture@netgrid.invalid");
+    git(source, "config", "core.autocrlf", "false");
+    writeFileSync(path.join(source, "card.ts"), "export const value = 1;\n");
+    git(source, "add", "card.ts");
+    git(source, "commit", "--quiet", "-m", "Base");
+    git(source, "worktree", "add", "--quiet", "--detach", workspace);
+    writeFileSync(path.join(workspace, "card.ts"), "export const value = 2;\n");
+    const before = git(source, "rev-parse", "HEAD");
+    const production = {
+      workspace,
+      sourceRepository: source,
+    } as CardProduction;
+    let heartbeats = 0;
+    let revoked = false;
+    let validations = 0;
+    const timer = setInterval(() => {
+      heartbeats++;
+      if (revoke) revoked = true;
+    }, 1);
+    const integrate = () =>
+      integrateProductionCode(production, "heartbeat-fixture", () => {
+        validations++;
+        assert.ok(
+          heartbeats > 0,
+          "Git preparation blocked the controller heartbeat",
+        );
+        if (revoked) throw new Error("approval_revoked_during_code_merge");
+      });
+    try {
+      if (revoke) {
+        await assert.rejects(integrate, /approval_revoked_during_code_merge/);
+        assert.equal(git(source, "rev-parse", "HEAD"), before);
+        assert.equal(git(source, "status", "--porcelain"), "");
+      } else {
+        assert.deepEqual(await integrate(), ["card.ts"]);
+        assert.equal(
+          git(source, "show", "HEAD:card.ts"),
+          "export const value = 2;",
+        );
+      }
+      assert.equal(validations, 1);
+    } finally {
+      clearInterval(timer);
+    }
+  });
 
 test("Produktionswerkzeuge lesen paginiert, bearbeiten eindeutige Dateien und führen Node mit wörtlichen Argumenten im eigenen Checkout aus", async (t) => {
   const root = mkdtempSync(path.join(tmpdir(), "netgrid-production-tools-"));

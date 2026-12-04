@@ -367,6 +367,7 @@ type SupportedIce = Readonly<{
       amount: number;
     } & (
       | { kind: "credit_loss" }
+      | { kind: "end_run" }
       | { kind: "pay_or_end_run"; maximumFee: number }
     )
   >;
@@ -853,9 +854,8 @@ function readSupportedIce(card: CorpScoreProtectionIceInput): IceReadResult {
   if (
     selection &&
     (!selectedMode ||
-      family?.family !== "pay_or_end_run" ||
-      subroutines.length !== 1 ||
-      selectedMode.subroutine.type !== "end_the_run_unless_runner_pays")
+      !["pay_or_end_run", "action_loss_or_end_run"].includes(family!.family) ||
+      subroutines.length !== 1)
   )
     return {
       knowledge: "unknown",
@@ -906,28 +906,34 @@ function readSupportedIce(card: CorpScoreProtectionIceInput): IceReadResult {
       effectiveSubtypes: card.subtypes!,
       additionalBreakCostPerSubroutine:
         quote?.breakSubroutineAdditionalCostPerSubroutine ?? 0,
-      ...(family
+      ...(family &&
+      !(
+        family.family === "action_loss_or_end_run" &&
+        selectedMode?.subroutine.type === "runner_lose_actions"
+      )
         ? {
             modalPressure:
-              family.family === "pay_or_end_run"
-                ? {
-                    printed: family.printed,
-                    kind: "pay_or_end_run",
-                    amount:
-                      selectedMode?.subroutine.amount ??
-                      family.normal.subroutine.amount!,
-                    maximumFee:
-                      selectedMode?.subroutine.amount ??
-                      Math.max(
+              family.family === "action_loss_or_end_run"
+                ? { printed: family.printed, kind: "end_run", amount: 0 }
+                : family.family === "pay_or_end_run"
+                  ? {
+                      printed: family.printed,
+                      kind: "pay_or_end_run",
+                      amount:
+                        selectedMode?.subroutine.amount ??
                         family.normal.subroutine.amount!,
-                        family.overload.subroutine.amount!,
-                      ),
-                  }
-                : {
-                    printed: family.printed,
-                    kind: "credit_loss",
-                    amount: family.normal.subroutine.amount!,
-                  },
+                      maximumFee:
+                        selectedMode?.subroutine.amount ??
+                        Math.max(
+                          family.normal.subroutine.amount!,
+                          family.overload.subroutine.amount!,
+                        ),
+                    }
+                  : {
+                      printed: family.printed,
+                      kind: "credit_loss",
+                      amount: family.normal.subroutine.amount!,
+                    },
           }
         : {}),
     },
@@ -985,8 +991,9 @@ function catalogMechanicsContradictDirectSubroutines(
     (subroutine) =>
       isAccessStop(subroutine) ||
       (subroutine.type === "choose_mode" &&
-        readVisiblePrintedModeFamily(subroutine)?.family ===
-          "pay_or_end_run") ||
+        ["pay_or_end_run", "action_loss_or_end_run"].includes(
+          readVisiblePrintedModeFamily(subroutine)?.family ?? "",
+        )) ||
       (subroutine.type === "initiate_trace" &&
         subroutine.traceSuccessEffect !== undefined &&
         (subroutine.traceSuccessEffect.type === "end_run_and_run_lock" ||
@@ -1037,6 +1044,7 @@ function applyUnbrokenModalPressure(
 ): AccessPathState {
   const pressure = ice.modalPressure;
   if (!pressure || compareRational(state.probability, ZERO) === 0) return state;
+  if (pressure.kind === "end_run") return { ...state, probability: ZERO };
   const creditBudget = cloneRunnerRunPathCreditBudget(state.creditBudget);
   if (pressure.kind === "pay_or_end_run") {
     if (
@@ -1065,6 +1073,7 @@ const CONSERVATIVE_NON_ACCESS_PREVENTING_SUBROUTINE_TYPES = new Set<
   "corp_gain_credit",
   "end_the_run_unless_runner_pays",
   "runner_lose_credits",
+  "runner_lose_actions",
   "give_runner_tag",
   "do_damage",
   "random_damage",

@@ -4,6 +4,7 @@ import type {
   LegalAction,
   PlayerAction,
 } from "@netgrid/shared";
+import { recordSuccessfulRunnerTurnRun } from "../../mechanics/runner-turn-run-history";
 import { icebreakerHasRunEndCounterAward } from "../../ability-engine/icebreaker-abilities";
 import {
   applyV181SuccessfulRunCounterTriggers,
@@ -82,6 +83,7 @@ export function handleRunEndCleanup(
     applyRunEndVirusAccessTrashCounterRemoval(host, run, legalAction);
   if (!resumeAfterTag && run && successful) {
     const serverId = successfulRunServerId(run);
+    recordSuccessfulRunnerTurnRun(host.state, serverId);
     const flags = host.runner.ensureTurnFlags();
     flags.successfulRunThisTurn = true;
     flags.lastSuccessfulRunServerId = serverId;

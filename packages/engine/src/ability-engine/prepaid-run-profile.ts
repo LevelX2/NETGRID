@@ -12,10 +12,16 @@ export function prepaidRunEffect(ability: ActivatedCardAbilityImplementation) {
   if (!run) return;
   if (
     ability.timing !== "runner_main" ||
-    ability.effects.length < 2 ||
     ability.effects.at(-1) !== run ||
     Object.keys(run).some(
-      (key) => !["kind", "target", "visibility"].includes(key),
+      (key) =>
+        ![
+          "kind",
+          "target",
+          "visibility",
+          "accessCount",
+          "successfulRunMustMatchChosenTarget",
+        ].includes(key),
     ) ||
     ability.effects.filter((effect) => effect.kind === "make_run").length !==
       1 ||

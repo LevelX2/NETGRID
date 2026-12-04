@@ -159,6 +159,8 @@ function hostFor(
       drawCorpCards: (amount) => calls.push(`drawCorpCards:${amount}`),
       ensureTurnFlags: () =>
         (targetState.corpTurnFlags ??= {
+          installedIceThisTurn: false,
+          installedIceLastTurn: false,
           scoredBlackOpsAgendaThisTurn: false,
           scoredBlackOpsAgendaLastTurn: false,
         } as NonNullable<GameState["corpTurnFlags"]>),

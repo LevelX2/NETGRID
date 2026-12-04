@@ -99,6 +99,14 @@ export type CardMechanicalDefinition = {
     amount: number;
     visibility: "public";
   };
+  /** Optional per-copy reward for the first normal maintenance completed in the owner's turn. */
+  normalMaintenanceReward?: {
+    availability: "runner_installed";
+    trigger: "first_own_normal_maintenance_completed";
+    optional: true;
+    effect: { kind: "draw_cards"; amount: number };
+    visibility: "public";
+  };
   advanceable?: {
     while: "installed_before_and_after_rez";
   };
@@ -268,6 +276,7 @@ type AddressableMechanicalFamilyKey =
   | "installTargetBinding"
   | "rezTargetBinding"
   | "maintenanceEntryCreditReward"
+  | "normalMaintenanceReward"
   | "printedSubroutines"
   | "relativeIce"
   | "remainingReplacementLongtail"
@@ -313,6 +322,7 @@ type CanonicalMechanicalFamilies = Omit<
     | "hostedProgramModifiers"
     | "maintenance"
     | "maintenanceEntryCreditReward"
+    | "normalMaintenanceReward"
     | "modifiers"
     | "selfStealCosts"
     | "agendaAccessReplacement"

@@ -91,8 +91,10 @@ export function prepaidRunRoutes(
   return state.corp.servers
     .filter(
       (server) =>
-        (run.target.kind === "chosen_server" ||
-          run.target.server === server.id) &&
+        (run.target.kind === "central_server"
+          ? run.target.server === server.id
+          : !run.target.allowedServers ||
+            run.target.allowedServers.some((id) => id === server.id)) &&
         evaluateRunStartEligibility(state, server.id).allowed &&
         evaluateRunStartEligibility(prepared, server.id).allowed,
     )
@@ -156,8 +158,10 @@ export function prepaidRunPaymentContinuationAction(
   const run = prepaidRunEffect(binding.ability);
   if (
     !run ||
-    (run.target.kind === "central_server" &&
-      run.target.server !== c.targetServerId)
+    (run.target.kind === "central_server"
+      ? run.target.server !== c.targetServerId
+      : run.target.allowedServers &&
+        !run.target.allowedServers.some((id) => id === c.targetServerId))
   )
     throw Error("prepaid_run_continuation_capability_invalid");
   const tax = runStartTaxForCorpRootAssets(state),
@@ -240,14 +244,12 @@ export function resumePrepaidRunPayment(
     { sourceAbilityId: q.sourceAbilityId },
   );
   const run = prepaidRunEffect(binding.ability)!;
-  startRunForCardImplementation(
-    host,
-    state,
-    action,
-    q.targetServerId,
-    run.target.kind === "central_server"
+  startRunForCardImplementation(host, state, action, q.targetServerId, {
+    ...(run.target.kind === "central_server" ||
+    run.successfulRunMustMatchChosenTarget
       ? { successfulRunEffectTargetServerId: q.targetServerId }
-      : {},
-  );
+      : {}),
+    ...(run.accessCount !== undefined ? { accessCount: run.accessCount } : {}),
+  });
   return true;
 }

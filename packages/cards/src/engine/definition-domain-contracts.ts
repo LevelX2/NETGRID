@@ -552,6 +552,17 @@ export type CardAccessEffectStepImplementation =
 
 export type CardSuccessfulRunFollowupImplementation =
   | {
+      kind: "corp_root_to_hq";
+      timing: "after_successful_run_before_first_access";
+      target: "other_own_agenda_or_node_in_source_root";
+      amount: 1;
+      costs: readonly [
+        { kind: "enter_maintenance"; amount: 1 },
+        { kind: "credit"; amount: number },
+      ];
+      visibility: "hidden_info_barrier";
+    }
+  | {
       kind: "corp_hq_bottom_then_draw";
       timing: "after_successful_run_before_first_access";
       server: "hq";
@@ -614,6 +625,16 @@ export type CardSuccessfulRunFollowupImplementation =
 
 export type CardFortRunWindowImplementation =
   | (AddressableCapabilityContract & {
+      kind: "boost_other_fort_ice_at_run_start";
+      timing: "run_start_before_first_approach";
+      costs: readonly [Extract<CardAbilityCostImplementation, { kind: "enter_maintenance" }>];
+      target: "all_other_ice_on_source_fort";
+      minimumTargets: 1;
+      amount: number;
+      duration: "run";
+      visibility: Extract<EventVisibilityClass, "public">;
+    })
+  | (AddressableCapabilityContract & {
       kind: "expose_unrezzed_ice_at_run_start";
       timing: "run_start_before_first_approach";
       costs: readonly [
@@ -641,6 +662,15 @@ export type CardFortRunWindowImplementation =
         Extract<CardAbilityCostImplementation, { kind: "credit" }>,
       ];
       target: "rezzed_ice_on_other_own_fort";
+      visibility: Extract<EventVisibilityClass, "public">;
+    })
+  | (AddressableCapabilityContract & {
+      kind: "swap_rezzed_ice_between_forts_at_run_start";
+      timing: "run_start_before_first_approach";
+      costs: readonly [
+        Extract<CardAbilityCostImplementation, { kind: "credit" }>,
+      ];
+      target: "rezzed_ice_pair_on_source_and_other_own_forts";
       visibility: Extract<EventVisibilityClass, "public">;
     })
   | (AddressableCapabilityContract & {
@@ -1127,6 +1157,11 @@ export type CardVirusCounterImplementation = {
 };
 
 export type CardScoredAgendaImplementation =
+  | {
+      kind: "score_draw_or_install_hq_non_agenda";
+      drawCount: number;
+      visibility: Extract<EventVisibilityClass, "hidden_info_barrier">;
+    }
   | {
       kind: "optional_draw_on_score";
       maximum: number;

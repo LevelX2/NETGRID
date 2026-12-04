@@ -22,7 +22,7 @@ import type {
   OnPlayCardAbilityImplementation,
 } from "./definition-types";
 import { currentEncounterIceStrengthTarget } from "./encounter-ice-strength";
-import { sameFortIceCounterTargets } from "./installed-ice-counters";
+import { iceCounterTargets } from "./installed-ice-counters";
 
 export function canResolveOnPlayCardImplementationAbility(
   deps: CardImplementationRuntimeDependencies,
@@ -140,6 +140,11 @@ export function canResolveActivatedCardImplementationAbility(
     sourceCardId,
   );
   return ability.effects.every((effect) => {
+    if (effect.kind === "install_hq_upgrades_same_fort_then_draw") {
+      if (!deps.canStartHqUpgradeInstall || !sourceCardId)
+        throw Error("hq_upgrade_install_legality_owner_missing");
+      return deps.canStartHqUpgradeInstall(state, sourceCardId, effect);
+    }
     if (
       effect.kind === "corp_draw_then_discard" ||
       effect.kind === "corp_rd_top_reorder_then_draw" ||
@@ -202,14 +207,16 @@ export function canResolveActivatedCardImplementationAbility(
       return sameFortSubroutineTargets(deps, state, sourceCardId).length > 0;
     if (effect.kind === "double_chosen_ice_strength_until_end_of_turn")
       return ownRezzedIceTargetIds(state).length > 0;
-    if (effect.kind === "remove_all_counters_from_own_same_fort_ice")
+    if (
+      effect.kind === "remove_all_counters_from_own_same_fort_ice" ||
+      effect.kind === "remove_all_counters_from_own_ice"
+    )
       return (
         !state.run &&
         state.activeSide === "corp" &&
         state.phase === "corp_action_phase" &&
         sourceCardId !== undefined &&
-        sameFortIceCounterTargets(state, sourceCardId, effect.counterType)
-          .length > 0
+        iceCounterTargets(state, sourceCardId, effect).length > 0
       );
     if (effect.kind === "add_current_encounter_ice_strength")
       return (
@@ -273,6 +280,18 @@ export function assertOnPlayCardImplementationAbilityCanResolve(
   ability: OnPlayCardAbilityImplementation,
 ): void {
   if (canResolveOnPlayCardImplementationAbility(deps, state, ability)) return;
+  if (
+    ability.condition?.kind === "all_of" ||
+    ability.condition?.kind === "credit_pool_at_least" ||
+    ability.condition?.kind === "corp_installed_ice_last_turn"
+  )
+    throw Object.assign(
+      new Error("Die Spielbedingungen der Karte sind nicht erfüllt."),
+      {
+        code: "on_play_condition_not_met",
+        owner: "assertOnPlayCardImplementationAbilityCanResolve",
+      },
+    );
   if (ability.condition?.kind === "corp_general_credits_at_most")
     throw Object.assign(
       new Error(

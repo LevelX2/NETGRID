@@ -2,7 +2,7 @@ import { cardDefinitionIdValue, cardDefinitionIdsFromCsv } from "./card-definiti
 import { createTranslator } from "use-intl/core";
 import deMessages from "../messages/de.json";
 import { chronicleServerLabel } from "./chronicle-public-location";
-import type { CardDefinitionId } from "@netgrid/shared";
+import { isRemoteServerId, type CardDefinitionId } from "@netgrid/shared";
 import type {
   PublicGameEvent,
   PublicResolvedGameEffect,
@@ -45,6 +45,8 @@ export function chronicleEventDetail(
   const d = (...keys: string[]) => firstDefinitionId(p, keys);
   const b = (key: string) => boolean(p, key);
   const sourceId = d(
+    "upgradeBuildSourceDefinitionId",
+    "scoreBuildSourceDefinitionId",
     "encounterAugmentationSourceDefinitionId",
     "sourceDefinitionId",
     "cardDefinitionId",
@@ -95,6 +97,111 @@ export function chronicleEventDetail(
   });
   const detail = (key: string, values: Record<string, string | number> = {}) =>
     t(`details.${key}`, values);
+  if (s("corpStartOrderSourceDefinitionIds")) {
+    const ids = cardDefinitionIdsFromCsv(p.corpStartOrderSourceDefinitionIds);
+    const locations = s("corpStartOrderSourceLocations")?.split(",");
+    if (!locations || ids.length < 2 || locations.length !== ids.length)
+      throw Error("chronicle_corp_start_order_binding_missing");
+    const sources = ids.map((id, index) => {
+      const title = name(id);
+      const location = locations[index]!;
+      if (!title || !(isRemoteServerId(location) ||
+          ["hq", "rd", "archives", "scoreArea"].includes(location)))
+        throw Error("chronicle_corp_start_order_source_missing");
+      return location === "scoreArea" ? title : `${title} (${chronicleServerLabel(location, t)})`;
+    });
+    return say("corpStartOrderOpened", {
+      subject: t(side === "corp" ? "actor.you" : "actor.corp"),
+      sources: sources.join(", "),
+    }, undefined, "turn");
+  }
+  if (
+    d("corpRootToHqOpenedDefinitionId") ||
+    b("corpRootToHqReturned") !== undefined
+  ) {
+    const opened = d("corpRootToHqOpenedDefinitionId");
+    const result = d("corpRootToHqSourceDefinitionId");
+    const parts: string[] = [];
+    if (b("corpRootToHqReturned") !== undefined) {
+      if (!name(result) || n("corpRootToHqCreditsPaid") === undefined)
+        throw Error("chronicle_root_to_hq_result_missing");
+      const returned = b("corpRootToHqReturned") === true;
+      if (returned && n("corpRootToHqTargetPosition") === undefined)
+        throw Error("chronicle_root_to_hq_target_position_missing");
+      parts.push(
+        detail(returned ? "corpRootToHqReturned" : "corpRootToHqDeclined", {
+          source: name(result)!,
+          target:
+            name(d("corpRootToHqTargetDefinitionId")) ?? t("card.unknown"),
+          position: n("corpRootToHqTargetPosition") ?? "",
+          server: chronicleServerLabel(s("corpRootToHqServerId"), t),
+          credits: n("corpRootToHqCreditsPaid")!,
+        }),
+      );
+    }
+    if (opened) {
+      if (!name(opened)) throw Error("chronicle_root_to_hq_source_missing");
+      parts.push(detail("corpRootToHqOpened", { source: name(opened)! }));
+    }
+    const cardDefinitionId = result ?? opened!;
+    return {
+      title: parts.join(" "),
+      category: "run",
+      visibility: "public",
+      cardDefinitionId,
+      cardTitle: name(cardDefinitionId)!,
+      chips: [name(cardDefinitionId)!],
+    };
+  }
+  if (typeof p.prepaidRunActivationPaid === "boolean") {
+    if (
+      sourceId === undefined ||
+      typeof p.prepaidRunPaymentPending !== "boolean" ||
+      typeof p.serverId !== "string"
+    )
+      throw Error("chronicle_prepaid_run_binding_missing");
+    return say(
+      p.prepaidRunPaymentPending
+        ? "overloadedRunPaymentPending"
+        : p.prepaidRunActivationPaid
+          ? "overloadedRunStarted"
+          : "prepaidRunStarted",
+      {},
+      undefined,
+      "run",
+    );
+  }
+  if (hidden === "hq_upgrade_install") {
+    const status = s("upgradeBuildStatus"), count = n("upgradeBuildInstalledCount");
+    if (sourceId === undefined || count === undefined ||
+        n("upgradeBuildCreditsPaid") === undefined || n("upgradeBuildDrawCount") === undefined)
+      throw Error("chronicle_upgrade_build_binding_missing");
+    if (status === "choice" && count === 0) return say("upgradeBuildChoice");
+    if (!s("upgradeBuildServerId") || !["choice", "installed", "drawing", "complete"].includes(status ?? ""))
+      throw Error("chronicle_upgrade_build_result_missing");
+    return say(status === "choice" ? "upgradeBuildNext" : status === "drawing"
+      ? "upgradeBuildDrawing" : status === "installed" ? "upgradeBuildInstalled" : "upgradeBuildComplete", {
+      count, credits: n("upgradeBuildCreditsPaid")!, amount: n("upgradeBuildDrawCount")!,
+      server: chronicleServerLabel(s("upgradeBuildServerId"), t),
+    });
+  }
+  if (hidden === "score_draw_or_install") {
+    const status = s("scoreBuildStatus");
+    if (status === "choice")
+      return say("scoreBuildChoice", {
+        amount: known(n("scoreBuildDrawCount")),
+      });
+    if (status === "drawn")
+      return say("scoreBuildDrawn", {
+        amount: known(n("scoreBuildDrawCount")),
+      });
+    if (status === "drawing") return say("scoreBuildDrawing");
+    if (status === "installed")
+      return say("scoreBuildInstalled", {
+        amount: known(n("scoreBuildCreditsPaid")),
+        server: chronicleServerLabel(s("scoreBuildServerId"), t),
+      });
+  }
   if (typeof p.conditionalAccessBonusApplied === "boolean")
     return say(
       p.conditionalAccessBonusApplied
@@ -170,6 +277,23 @@ export function chronicleEventDetail(
     };
   }
 
+  if (s("fortRunWindowAbility") === "swap_rezzed_ice_between_forts_at_run_start") {
+    const ice = name(d("targetDefinitionId"));
+    const other = name(d("exchangedDefinitionId"));
+    const origin = s("sourceServerLabel"), destination = s("targetServerLabel");
+    const amount = n("creditCost"), firstPosition = n("sourceIceIndex"), secondPosition = n("targetIceIndex");
+    if (!sourceId || !name(sourceId) || !ice || !other || !origin || !destination ||
+        amount === undefined || !Number.isSafeInteger(amount) || amount < 0 ||
+        firstPosition === undefined || !Number.isSafeInteger(firstPosition) || firstPosition < 0 ||
+        secondPosition === undefined || !Number.isSafeInteger(secondPosition) || secondPosition < 0 ||
+        n("movedIceCount") !== 2)
+      throw Error("chronicle_fort_ice_swap_binding_missing");
+    return {
+      ...say("fortIceSwapped", { ice, other, origin, destination, amount,
+        firstPosition: firstPosition + 1, secondPosition: secondPosition + 1 }, undefined, "run"),
+      groupLabel: t("group.run", { server: destination }),
+    };
+  }
   if (
     s("fortRunWindowAbility") === "move_rezzed_ice_from_other_fort_to_outermost_at_run_start" &&
     n("movedIceCount") === 1
@@ -185,6 +309,33 @@ export function chronicleEventDetail(
       groupLabel: t("group.run", { server: destination }),
     };
   }
+  if (s("fortRunWindowAbility") === "boost_other_fort_ice_at_run_start") {
+    const destination = s("runStartStrengthServerLabel");
+    const count = n("runStartStrengthTargetCount");
+    const amount = n("runStartStrengthAmount");
+    const positions = s("runStartStrengthTargetPositions");
+    if (!sourceId || !name(sourceId) || !destination || !count || !amount || !positions)
+      throw Error("chronicle_run_start_strength_binding_missing");
+    return {
+      ...say("fortIceStrengthPaid", {
+        destination, count, amount,
+        positions: positions.split(",").map(p => Number(p) + 1).join(", "),
+      }, undefined, "run"),
+      groupLabel: t("group.run", { server: destination }),
+    };
+  }
+  if (s("runStartStrengthDecision") === "declined") {
+    const ids = cardDefinitionIdsFromCsv(p.runStartStrengthSourceDefinitionIds);
+    const sources = ids.map(name);
+    const destination = s("runStartStrengthServerLabel");
+    if (!ids.length || sources.some(source => !source) || !destination)
+      throw Error("chronicle_run_start_strength_decline_binding_missing");
+    return {
+      ...say("fortIceStrengthDeclined", { source: sources.join(", "), destination }, undefined, "run"),
+      groupLabel: t("group.run", { server: destination }),
+      chips: sources as string[],
+    };
+  }
   if (s("runStartIceMoveDecision") === "declined") {
     const ids = cardDefinitionIdsFromCsv(p.runStartIceMoveSourceDefinitionIds);
     const sources = ids.map(name);
@@ -193,6 +344,18 @@ export function chronicleEventDetail(
       throw new Error("chronicle_fort_ice_move_decline_binding_missing");
     return {
       ...say("fortIceMoveDeclined", { source: sources.join(", "), destination }, undefined, "run"),
+      groupLabel: t("group.run", { server: destination }),
+      chips: sources as string[],
+    };
+  }
+
+  if (s("runStartIceSwapDecision") === "declined") {
+    const ids = cardDefinitionIdsFromCsv(p.runStartIceSwapSourceDefinitionIds);
+    const sources = ids.map(name), destination = s("runStartIceSwapTargetServerLabel");
+    if (!ids.length || sources.some(source => !source) || !destination)
+      throw Error("chronicle_fort_ice_swap_decline_binding_missing");
+    return {
+      ...say("fortIceSwapDeclined", { source: sources.join(", "), destination }, undefined, "run"),
       groupLabel: t("group.run", { server: destination }),
       chips: sources as string[],
     };
@@ -249,11 +412,127 @@ export function chronicleEventDetail(
   }
 
   if (
+    d("normalMaintenanceDrawOpenedSourceDefinitionId") ||
+    s("normalMaintenanceDrawStatus")
+  ) {
+    const target =
+      name(d("normalMaintenanceTargetDefinitionId")) ?? t("card.unknown");
+    const openedId = d("normalMaintenanceDrawOpenedSourceDefinitionId");
+    const resultId = d("normalMaintenanceDrawSourceDefinitionId");
+    const parts: string[] = [];
+    // Keep the child draw owner's actual costs and dispositions visible.
+    if (s("drawTaxDecision"))
+      parts.push(
+        t("details.drawTaxChoice", {
+          subject,
+          credits: known(n("drawTaxCreditsPaid")),
+          tags: known(n("drawTaxTagsAdded")),
+        }),
+      );
+    if (n("rezCostPaid") !== undefined) {
+      if (!name(sourceId))
+        throw Error("chronicle_normal_maintenance_rez_source_missing");
+      parts.push(
+        t("event.cardRezzed", { subject, card: name(sourceId)! }),
+        t("details.rezPaid", { amount: n("rezCostPaid")! }),
+      );
+    }
+    const replacementOpened = b("crashEverettChoiceOpened") === true;
+    const disposition = s("crashEverettDisposition");
+    if (replacementOpened || disposition) {
+      const replacement = s("drawReplacementSourceTitle");
+      if (
+        !replacement ||
+        (disposition !== undefined && !["trash", "top"].includes(disposition))
+      )
+        throw Error("chronicle_normal_maintenance_draw_replacement_missing");
+      parts.push(
+        t(
+          replacementOpened
+            ? "details.drawReplacementChoiceOpened"
+            : disposition === "trash"
+              ? "details.drawReplacementTrashed"
+              : "details.drawReplacementReturned",
+          { source: replacement },
+        ),
+      );
+    }
+    const status = s("normalMaintenanceDrawStatus");
+    if (status) {
+      const amount = n("normalMaintenanceDrawnCount");
+      const source = name(resultId);
+      if (
+        !source ||
+        amount === undefined ||
+        !["declined", "pending", "completed"].includes(status)
+      )
+        throw Error("chronicle_normal_maintenance_result_missing");
+      parts.push(
+        t(`details.normalMaintenanceDraw_${status}`, {
+          source,
+          target,
+          amount,
+        }),
+      );
+    }
+    if (openedId) {
+      const source = name(openedId);
+      const amount = n("normalMaintenanceDrawOfferedAmount");
+      if (!source || amount === undefined)
+        throw Error("chronicle_normal_maintenance_offer_missing");
+      parts.push(
+        t("details.normalMaintenanceDraw_opened", { source, target, amount }),
+      );
+    }
+    const cardDefinitionId = resultId ?? openedId!;
+    return {
+      title: parts.join(" "),
+      category: "card",
+      visibility: "public",
+      cardDefinitionId,
+      cardTitle: name(cardDefinitionId)!,
+      chips: [name(cardDefinitionId)!],
+    };
+  }
+  const encounterAgendaCount = n("encounterAgendaSubroutineCount");
+  const encounterAgendaDetail = () => {
+    const sources = titles("encounterAgendaSourceDefinitionIds");
+    const target = name(d("encounterAgendaTargetDefinitionId"));
+    if (!target || sources.length !== encounterAgendaCount || !sources.length)
+      throw Error("chronicle_scored_encounter_subroutine_binding_missing");
+    return t("details.encounterAgendaSubroutines", {
+      source: sources.join(", "),
+      target,
+      amount: sources.length,
+    });
+  };
+  if (
+    encounterAgendaCount !== undefined &&
+    b("encounterAugmentationAccepted") === undefined
+  )
+    return {
+      title: encounterAgendaDetail(),
+      category: "run",
+      visibility: "public",
+    };
+  if (
     b("encounterAugmentationOpened") === true ||
     b("encounterAugmentationAccepted") !== undefined
   ) {
     if (!d("encounterAugmentationSourceDefinitionId") || !name(sourceId))
       throw Error("chronicle_encounter_augmentation_source_missing");
+    if (s("encounterAugmentationKind") === "optional_strength_with_encounter_end_counter") {
+      const strength = n("encounterAugmentationStrength");
+      const amount = n("encounterAugmentationDelayedCounterAmount");
+      if (strength === undefined || amount === undefined)
+        throw Error("chronicle_encounter_strength_result_missing");
+      return say(
+        b("encounterAugmentationOpened") === true ? "encounterStrengthOpened" :
+          b("encounterAugmentationAccepted") === true ? "encounterStrengthAccepted" :
+            "encounterStrengthDeclined",
+        { strength, amount }, undefined, "run",
+      );
+    }
     if (b("encounterAugmentationOpened") === true)
       return say("encounterAugmentationOpened", {}, undefined, "run");
     if (
@@ -261,7 +540,7 @@ export function chronicleEventDetail(
       n("encounterAugmentationCounterTotal") === undefined
     )
       throw Error("chronicle_encounter_augmentation_result_missing");
-    return say(
+    const result = say(
       b("encounterAugmentationAccepted") === true
         ? "encounterAugmentationAccepted"
         : "encounterAugmentationDeclined",
@@ -272,6 +551,9 @@ export function chronicleEventDetail(
       undefined,
       "run",
     );
+    if (encounterAgendaCount !== undefined)
+      result.title += " " + encounterAgendaDetail();
+    return result;
   }
   if (b("subroutineModeChoiceOpened") === true) {
     if (!sourceId || n("subroutineIndex") === undefined)
@@ -309,6 +591,16 @@ export function chronicleEventDetail(
       typeof effect.amount === "number"
     )
       outcome = detail("modeCreditsLost", { amount: effect.amount });
+    else if (
+      effect?.subroutineType === "runner_lose_actions" &&
+      typeof effect.amount === "number"
+    )
+      outcome = detail("modeActionsLost", { amount: effect.amount });
+    else if (
+      effect?.subroutineType === "end_the_run" &&
+      effect.endedRun === true
+    )
+      outcome = detail("modeRunEnded");
     else throw new Error("chronicle_subroutine_mode_result_missing");
     return say(
       b("enteredMaintenance") === true
@@ -330,10 +622,29 @@ export function chronicleEventDetail(
     );
   }
   if (action === "play_operation" && n("repairedCardCount") !== undefined) {
-    const amount = n("paidRepairCredits");
-    if (n("repairedCardCount") !== 1 || amount === undefined || amount < 0)
+    const amount = n("paidRepairCredits"), count = n("repairedCardCount");
+    const encoded = s("maintenanceRepairTargets");
+    if ((count !== 1 && count !== 2) || amount === undefined || amount < 0 || !encoded)
       throw new Error("chronicle_operation_repair_result_binding_missing");
-    return say("operationMaintenance", { amount });
+    const rows: unknown = JSON.parse(encoded);
+    if (!Array.isArray(rows) || rows.length !== count)
+      throw new Error("chronicle_operation_repair_targets_missing");
+    const targets = rows.map((row: unknown) => {
+      if (!row || typeof row !== "object") throw new Error("chronicle_operation_repair_target_invalid");
+      const r = row as Record<string, unknown>;
+      if (typeof r.serverId !== "string" || !["ice", "root"].includes(String(r.zone)) ||
+          typeof r.position !== "number" || !Number.isSafeInteger(r.position) || r.position < 1)
+        throw new Error("chronicle_operation_repair_target_invalid");
+      const id = cardDefinitionIdValue(r.definitionId);
+      if (r.definitionId !== undefined && id === undefined)
+        throw new Error("chronicle_operation_repair_target_identity_invalid");
+      return `${chronicleServerLabel(r.serverId, t)}${r.zone === "ice" ? " ICE " : " · "}${r.position} · ${name(id) ?? t("card.unknown")}`;
+    }).join("; ");
+    const drawn = n("maintenanceRepairDrawnCards");
+    const draw = b("maintenanceRepairDrawPending") === true
+      ? detail("operationMaintenanceDrawPending")
+      : drawn !== undefined ? detail("operationMaintenanceDrawn", { count: drawn }) : "";
+    return say("operationMaintenanceTargets", { amount, count, targets, draw });
   }
   if (n("repairedCardCount") !== undefined)
     return say("activatedRepair", { count: n("repairedCardCount")! });
@@ -1363,6 +1674,48 @@ export function chronicleEventDetail(
       undefined,
       "run",
     );
+  if (s("accessReplacementDecision")) {
+    const ids = cardDefinitionIdsFromCsv(p.accessReplacementSourceDefinitionIds);
+    const sources = ids.map(name);
+    if (
+      !ids.length ||
+      sources.some((source) => !source) ||
+      !["offered", "declined"].includes(s("accessReplacementDecision")!)
+    )
+      throw Error("chronicle_private_look_window_binding_missing");
+    return say(
+      s("accessReplacementDecision") === "offered"
+        ? "privateLookReplacementOffered"
+        : "privateLookReplacementDeclined",
+      { source: sources.join(", ") },
+      undefined,
+      "run",
+    );
+  }
+  if (
+    hidden === "p3_33_private_look" &&
+    s("accessReplacement") === "private_look"
+  ) {
+    const count = n("privateLookCount");
+    const zone = s("privateLookZone");
+    if (
+      !sourceId ||
+      !name(sourceId) ||
+      count === undefined ||
+      !Number.isSafeInteger(count) ||
+      count < 0 ||
+      (zone !== "hq" && zone !== "rd")
+    )
+      throw Error("chronicle_private_look_result_binding_missing");
+    return say(
+      action === "resolve_choice" || count === 0
+        ? "privateLookReplacementCompleted"
+        : "privateLookReplacement",
+      { count, zone: zone === "hq" ? "HQ" : "R&D" },
+      undefined,
+      "run",
+    );
+  }
   if (hidden === "p3_33_private_look")
     return say("privateLook", {
       count: known(n("privateLookCount")),
@@ -1574,6 +1927,26 @@ export function chronicleEventSupplement(
         amount: known(n("runStartExposeCreditsPaid")),
       }),
     );
+  if (s("runStartStrengthDecision") === "offered") {
+    const ids = cardDefinitionIdsFromCsv(p.runStartStrengthSourceDefinitionIds);
+    const sources = ids.map(name);
+    const destination = s("runStartStrengthServerLabel");
+    if (!ids.length || sources.some(source => !source) || !destination)
+      throw Error("chronicle_run_start_strength_offer_binding_missing");
+    outcomes.push(t("details.fortIceStrengthOffered", { source: sources.join(", "), destination }));
+  }
+  // One pass can decline both run-start effects; retain both public outcomes.
+  if (s("runStartStrengthDecision") === "declined" &&
+      s("runStartIceMoveDecision") === "declined") {
+    const ids = cardDefinitionIdsFromCsv(p.runStartIceMoveSourceDefinitionIds);
+    const sources = ids.map(name);
+    const destination = s("runStartIceMoveTargetServerLabel");
+    if (!ids.length || sources.some(source => !source) || !destination)
+      throw Error("chronicle_fort_ice_move_decline_binding_missing");
+    outcomes.push(t("details.fortIceMoveDeclined", {
+      subject: presentation.actorSubject, source: sources.join(", "), destination,
+    }));
+  }
   if (s("runStartIceMoveDecision") === "offered") {
     const ids = cardDefinitionIdsFromCsv(p.runStartIceMoveSourceDefinitionIds);
     const sources = ids.map(name);
@@ -1581,6 +1954,16 @@ export function chronicleEventSupplement(
     if (!ids.length || sources.some(source => !source) || !destination)
       throw new Error("chronicle_fort_ice_move_offer_binding_missing");
     add("fortIceMoveOffered", { source: sources.join(", "), destination });
+  }
+  if (s("runStartIceSwapDecision") === "offered" ||
+      (s("runStartIceSwapDecision") === "declined" &&
+       (s("runStartStrengthDecision") === "declined" || s("runStartIceMoveDecision") === "declined"))) {
+    const ids = cardDefinitionIdsFromCsv(p.runStartIceSwapSourceDefinitionIds);
+    const sources = ids.map(name), destination = s("runStartIceSwapTargetServerLabel");
+    if (!ids.length || sources.some(source => !source) || !destination)
+      throw Error("chronicle_fort_ice_swap_window_binding_missing");
+    outcomes.push(t(s("runStartIceSwapDecision") === "offered" ? "details.fortIceSwapOffered" : "details.fortIceSwapDeclined",
+      { subject: presentation.actorSubject, source: sources.join(", "), destination }));
   }
   for (const effect of mergedEffects) {
     if (effect.visibility !== "public") continue;
@@ -1763,6 +2146,12 @@ export function chronicleEventSupplement(
     boolean(p, "shufflePerformed") === true
   )
     add("stackShuffled", {});
+  if (
+    (n("baseAccessCount") ?? 1) > 1 &&
+    n("serverCardsTotal") !== undefined &&
+    action !== "access_card"
+  )
+    add("storedAccessCount", { amount: n("serverCardsTotal")! });
   if (action === "access_card" && (n("highlighterAccessBonus") ?? 0) > 0)
     add("highlighterAccess", {
       counters: known(n("highlighterCounterCount")),
@@ -2033,6 +2422,17 @@ export function chronicleEffectDetail(
         }
       : {}),
   });
+  if (effect.kind === "counter_change" && effect.reason === "encounter_strength_expired") {
+    const target = publicCardTitle(d("cardDefinitionId"), catalog);
+    const mutation = effect.counterMutation;
+    const strength = n("amount");
+    if (!sourceId || !target || !mutation || mutation.counterType !== "strain" ||
+      mutation.operation !== "add" || strength === undefined)
+      throw Error("chronicle_encounter_strength_expiry_binding_missing");
+    return say("encounterStrengthEnded", {
+      target, strength, amount: mutation.amount, total: mutation.after,
+    }, "run");
+  }
   const ep = event.publicPayload;
   const en = (...keys: string[]) => firstNumber(ep, keys);
   if (
@@ -2068,6 +2468,11 @@ export function chronicleEffectDetail(
       },
       "run",
     );
+  if (effect.kind === "gain_credits" && effect.reason === "start_of_turn" && effect.serverId) {
+    if (!sourceId || !s("serverLabel") || n("amount") === undefined)
+      throw Error("chronicle_fort_turn_income_binding_missing");
+    return say("fortTurnIncome", { server: s("serverLabel")! }, "economy");
+  }
   const outcome = s("randomEffectOutcome");
   if (effect.reason === "start_of_turn" && outcome) {
     const damageType = outcome.endsWith("_damage")
@@ -2381,6 +2786,7 @@ const COUNTER_TYPES = new Set([
 const SUBROUTINE_OUTCOMES = new Set([
   "corp_gain_credit",
   "runner_lose_credits",
+  "runner_lose_actions",
   "give_runner_tag",
   "initiate_trace",
   "set_run_encounter_tax",

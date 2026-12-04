@@ -5,8 +5,12 @@ import { onPlayAbilityBindingForDefinition } from "../ability-engine/card-capabi
 import { onPlayCardImplementationClickCost } from "../ability-engine/card-implementation-runtime-shared";
 import { quoteMaintenanceRepairTargets } from "../mechanics/maintenance-repair";
 import { fixedPlayCostCredits } from "./payment/play-cost";
+import {
+  maintenanceRepairOperationEffects,
+  maintenanceRepairOperationTargetIds,
+} from "./play/corp-maintenance-repair";
 
-/** Exact single-target canonical operation shared by its restored-function quotes. */
+/** Exact canonical operation shared by its restored-function quotes. */
 export function currentCorpRepairOperationBinding(
   state: GameState,
   action: LegalAction,
@@ -37,7 +41,8 @@ export function currentCorpRepairOperationBinding(
   const definition = CARD_DEFINITIONS_BY_ID[source.definitionId]!;
   const binding = onPlayAbilityBindingForDefinition(definition);
   const ability = binding?.ability;
-  const effect = ability?.effects.length === 1 ? ability.effects[0] : undefined;
+  const sequence = maintenanceRepairOperationEffects(definition);
+  const effect = sequence?.repair;
   const selection =
     effect?.kind === "repair_maintained_cards"
       ? quoteMaintenanceRepairTargets(
@@ -45,7 +50,7 @@ export function currentCorpRepairOperationBinding(
           "corp",
           source.instanceId,
           effect,
-          [target.instanceId],
+          maintenanceRepairOperationTargetIds(action),
         )
       : undefined;
   const cost = {
@@ -62,7 +67,6 @@ export function currentCorpRepairOperationBinding(
     ability.costs !== "printed" ||
     ability.condition ||
     effect?.kind !== "repair_maintained_cards" ||
-    effect.maxTargets !== 1 ||
     !selection ||
     action.abilityRef?.sourceCardInstanceId !== source.instanceId ||
     action.abilityRef?.sourceAbilityId !== binding.sourceAbilityId ||
@@ -77,7 +81,7 @@ export function currentCorpRepairOperationBinding(
     cost.credits !== fixedPlayCostCredits(definition) + selection.creditCost
   )
     throw Error("corp_repair_operation_capability_binding_invalid");
-  return { source, target, cost };
+  return { source, target, cost, selection, draw: sequence?.draw };
 }
 
 type CurrentActionExecutor = (

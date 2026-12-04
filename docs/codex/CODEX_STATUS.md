@@ -35,6 +35,52 @@ Das zusätzliche Set **Wartungsfenster / Maintenance Window** ist über die norm
 CardSpec-Discovery im Katalog, Deckbau und Spiel eingebunden. Den aktuellen
 implementierten Bestand führt der generierte
 [CardSpec-Importindex](../../packages/cards/src/generated/card-spec-import-index.ts).
+Kreuzkupplung / Cross Coupling 709 (MW-C48) ergänzt den freiwilligen,
+dauerhaften Positionstausch zweier gerezzter ICE zwischen Forts bei Runbeginn.
+Jede aktive Kopie zahlt separat zwei Credits; Marker und Überlastung bleiben
+erhalten. Native Engine- und Defense-Ausführung, Replay sowie gerenderte
+DE-/EN-/FR-Zielauswahl und Chronik sind fokussiert geprüft. Illustration und
+Kartensatz folgen separat.
+Rechenzeit zu vermieten / Cycles for Lease 706 (MW-C45) ergänzt örtlich
+bedingtes Zugbeginn-Einkommen nach dem letzten Runnerzug. Fortgeschichte,
+Auszahlungsgrenzen, native KI-Reihenfolge, Snapshot/Replay und gerenderte
+DE-/EN-/FR-Chronik sind fokussiert geprüft. Illustration und Kartensatz
+folgen separat; der Karten- und Zuglaufzeitvertrag führen die Mechanik.
+Mara Voss, Außendienst / Field Service 708 (MW-C47) ergänzt die wiederholbare
+fortübergreifende Reparatur von einem oder zwei belasteten ICE für insgesamt
+eine Aktion und zwei Credits. Einzel-/Doppelziel, ungerezzte und überlastete
+Ziele, native Defense-KI, Replay sowie gemeinsame Zielmenüs und gerenderte
+DE-/EN-/FR-Chronik sind fokussiert geprüft. Illustration und Kartensatz folgen separat.
+Sanduhr / Hourglass 705 (MW-C44) ergänzt die Korp-Moduswahl zwischen
+begrenztem Verlust einer Runner-Restaktion und eigener Überlastung mit
+direktem Runende. Native Defense-Auswahl beider Modi, Runner-Bruch, Wartung,
+unterbrochene Überlastungseinnahme, Replay und öffentliche DE-/EN-/FR-Chronik
+sind fokussiert geprüft; Illustration und Kartensatz folgen separat.
+Spundwand / Sheet Pile 703 (MW-C42) ergänzt die freiwillige eigene
+Begegnungsstärke mit verzögerter Belastung. Sie verwendet die bestehenden
+Stärke-/Counterowner, einschließlich temporärer HQ-Begegnung. Native
+Defense-Auswahl, Wiederbegegnung, Replay und öffentliche DE-/EN-/FR-Chronik
+sind fokussiert geprüft; Illustration und Kartensatz folgen separat.
+Hinterausgang / Back Exit 700 (MW-C40) ergänzt die örtliche Rücknahme einer
+eigenen Agenda oder Node nach Runerfolg und vor dem ersten Zugriff.
+Überlastung, Wartung, private Zielwahl, native Defense-KI, Replay und gerenderte
+DE-/EN-/FR-Chronik sind fokussiert geprüft. Illustration und Kartensatz folgen separat.
+Betrieb auf Verschleiß / Running on Borrowed Time 702 (MW-C41) ergänzt eine
+5/3-Agenda mit je gewerteter Kopie einer zusätzlichen letzten ETR-Subroutine
+für belastetes, gerezztes, aktives ICE. Die Prüfung folgt freiwilligen
+Begegnungsfähigkeiten. Ihre Reparatur entfernt fortübergreifend Belastung
+für eine Aktion und einen Credit; die Defense-KI berücksichtigt dabei auch
+wegfallende Subroutinen. Native Entscheidungen, Replay, Grenzen und gerenderte
+DE-/EN-/FR-Chronik samt Zielmenüs sind fokussiert geprüft. Illustration und
+vollständiger Kartensatz folgen separat.
+Atlas 699 (MW-C39) ergänzt die freiwillige Runbeginn-Überlastung für +3 Stärke
+an alle dann anderen ICE desselben Forts. Die bezahlten Zielbeiträge bleiben
+bis Runende unabhängig von der Quelle bestehen. Native Defense-Auswahl,
+unterbrochene Belohnungen, Replay und öffentliche DE-/EN-/FR-Chronik sind
+fokussiert geprüft. Illustration und vollständiger Kartensatz folgen separat.
+Falsch zugestellt / Wrong Address 693 ergänzt den festen Zweiertransfer nach
+ICE-Installation im letzten Korpzug, mit regulärer Discovery und gebundenem
+Printing MW-R36. Illustration und Kartensatz folgen separat.
 Der nächste Großauftrag 688 und Briefkasten Null 689 sind über dieselbe
 normale Discovery und mit eigenen DE-/EN-Kartenbildern eingebunden.
 Sicherheit zahlt sich aus 690 und Bis es raucht 692 sind einschließlich
@@ -683,6 +729,15 @@ Je nach Änderungsscope sind insbesondere relevant:
 - `git diff --check` vor Abschluss eines Änderungsschnitts.
 
 Vollständige Testshards werden nach Wirkung und vereinbartem Integrationscheckpoint eingesetzt; kleine Diagnosefixes beginnen mit dem engsten reproduzierenden Test.
+
+Die zusätzlichen Snapshot-Regressionen
+`packages/engine/src/game/run/trace-run-end-action.native.test.ts` (3/4 rot)
+und `packages/engine/src/game/access/bizarre-rez-regression.test.ts` (2/2 rot)
+verwenden bereits ungültige Fixtures: `corpTurnFlags.installedIceThisTurn`
+und `installedIceLastTurn` fehlen. Der Vergleich mit dem unveränderten
+bisherigen Turnvalidator reproduziert dieselben fünf Fehler. Eine spätere
+Erneuerung dieser Fixtures muss auch die nun erforderliche Runnerzug-Historie
+führen; die fokussierten Prüfungen für Cycles for Lease bestehen.
 
 ## Dokumentationsregel
 

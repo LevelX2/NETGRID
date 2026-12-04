@@ -108,6 +108,26 @@ diese Karte. Indiscriminate Response Teams abgeschlossene Wahl veröffentlicht
 eingemischte und nachgezogene Kartenanzahl oder den ausdrücklichen Verzicht.
 Verdeckte Runner-Kartenidentitäten werden dabei nicht veröffentlicht.
 
+Die optionale Ziehfolge nach normaler Wartung verwendet
+`normal_maintenance_draw` für Prompt und beide Optionen. Native und nummerierte
+Angebote lesen denselben gebundenen Betrag. Öffentliche Ereignisse führen
+Wartungsziel, auslösende Quelle, angebotene Anzahl, tatsächliche Ziehzahl und
+Status (offen, abgeschlossen oder verzichtet). Mehrere Kopien bleiben
+einzelne Entscheidungen; die Chronik kann Abschluss und nächste Auswahl im
+selben Ereignis benennen. Unterbrechende Ziehsteuern und Ziehersatz behalten
+Rez-/Creditkosten, Tags und die tatsächliche Ablagefolge in der Chronik.
+`back-online-chronicle.test.ts` prüft DE/EN/FR aus beiden Spielersichten
+für diese unterbrochenen Ziehfolgen einschließlich beider Ablagevarianten.
+
+Die Wertungswahl zwischen Kartenziehen und einer Nicht-Agenda-Installation
+verwendet `corp_score_draw_or_install`. Native und nummerierte Optionen
+unterscheiden Ziehzahl, eigene HQ-Karte, Fort, Preis und Node-Ersatzposition.
+Öffentliche `scoreBuild*`-Ergebnisfelder nennen die gewertete Quelle,
+Auswahlbeginn, tatsächliche Ziehzahl beziehungsweise Installation mit Fort und
+Preis. Verdeckte Kartenidentitäten bleiben privat. Die Chronik zeigt auch
+die aufgelöste Choice ausdrücklich an; DE/EN/FR und beide Sichten werden mit
+dem gerenderten Panel geprüft.
+
 ## Gates und begrenzte Nacharbeit
 
 Die sichtbare Maintenance-Navigation und ihre Übersetzungsbindung liegen in
@@ -137,6 +157,17 @@ technische Diagnose und Karteninhalt falsch behandeln und wird nicht eingeführt
 Regeln, LegalActions, Sichtbarkeit, RNG, Match-StateHash und Replay bleiben
 unberührt. Snapshot-Validierungsmetadaten sind keine zweite Regelautorität;
 aktuelle V0-Fixtures dürfen bei einer Vertragsumstellung neu erzeugt werden.
+
+## Örtliche Rücknahme nach Runerfolg
+
+`corp_root_to_hq` zeigt der Korp ihre legalen eigenen Kartenziele und den
+vollständigen Überlastungs-/Creditpreis; eine leere Auswahl ist kostenfreier
+Verzicht. Öffentliche Ereignisse unterscheiden Auswahlbeginn, Rücknahme und
+Verzicht. Die Chronik nennt Quelle, Fort, Root-Position, tatsächlich bezahlte
+Credits und die fortgesetzten Zugriffe. Unbekannte Zielnamen, Typen und interne
+Instanz-IDs werden nicht veröffentlicht. Mehrere Entscheidungen im selben
+Übergang behalten getrennte Quellenbindungen. Die gerenderte Regression in
+`apps/web/app/back-exit-chronicle.test.ts` deckt DE/EN/FR und beide Sichten ab.
 
 ## Unterbrochene Creditgewinne
 
@@ -237,6 +268,16 @@ Auswahl; geplante Mengen gelten weiterhin nicht als ausgeführt.
 
 Wartungsfenster verwendet diesen Vertrag auch für Einzelaktionen. Vorrangrelais,
 Vorschuss und Die Stadt schläft nie nennen Credit- beziehungsweise Ziehergebnisse.
+Wartungsoperationen veröffentlichen ihre tatsächlich wiederhergestellten
+Ziele mit historischem Fort, Bereich und Position in
+`maintenanceRepairTargets`. Definitionen stehen darin nur bei öffentlich
+bekannten Zielen; die gezogenen Karten bleiben privat. Die Chronik nennt
+Quelle, alle Ziele, Zahlung und tatsächliche Ziehmenge beziehungsweise eine
+noch offene Ziehauswahl. `while-were-at-it-chronicle.test.tsx` prüft native
+Einzel-/Paarereignisse im gerenderten ChroniclePanel in DE/EN/FR aus beiden
+Sichten. Die Handmenüregression prüft dieselben gebundenen Ziele im nativen
+und nummerierten Angebot.
+
 Boxenteams `repairedCardCount` und `paidRepairCredits` stammen aus der
 ausgeführten Reparatur und werden durch `public-card-ability-context.ts`
 veröffentlicht. ICE-Stärkeänderungen veröffentlichen dort ihren tatsächlichen
@@ -293,6 +334,16 @@ benötigt deshalb keinen weiterhin aktiven Run. Optionale ICE-Aufklärung bei Ru
 Auswahlbeginn, bezahlte Überlastung oder Verzicht mit eigener Quellenbindung.
 `until-it-smokes-chronicle.test.ts` prüft native Ereignisse nach der
 Chronikfilterung in DE/EN/FR und aus beiden Sichten.
+
+Aktivierte Abschaltungs-/Run-Verbünde veröffentlichen ihre ausgeführte
+Enginequote mit Quelle, Fort, `prepaidRunActivationPaid` und
+`prepaidRunPaymentPending`. Die Chronik unterscheidet bezahlte Überlastung
+mit noch ausstehender Bankzahlung, unmittelbaren Runbeginn und die spätere
+bezahlte Runfortsetzung. Sie behauptet vor Ende des Zahlungsfensters keinen
+Runbeginn und bei Fortsetzung keine zweite Überlastung. Das tatsächliche
+gespeicherte Zugriffslimit stammt aus dem öffentlichen Breach-Ergebnis,
+ohne verdeckte Kartenidentitäten. `all-at-once-chronicle.test.ts` prüft
+diese Folgen und Wartung nativ in DE/EN/FR aus beiden Sichten.
 
 Neue und geänderte Karten erhalten diese Nachrichtenprüfung während ihrer
 Umsetzung. Die kleinste native Szenariomenge muss Auswahlbeginn, alle Varianten,

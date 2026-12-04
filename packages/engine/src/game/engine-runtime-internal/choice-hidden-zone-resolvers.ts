@@ -22,16 +22,59 @@ export function createChoiceHiddenZoneResolvers(
     count: number | "all",
     reason: "ability" | "successful_run" | "post_access",
     legalAction?: LegalAction,
+    insteadOfAccess?: true,
   ): boolean {
     if (state.pendingChoice)
       throw new Error("Es ist bereits eine Choice offen.");
+    if (insteadOfAccess) {
+      const run = state.run;
+      if (
+        !legalAction ||
+        legalAction.side !== "runner" ||
+        !run?.hiddenRunnerResourceAccessStartServerId ||
+        run.hiddenRunnerResourceAccessStartWindowClosed ||
+        run.breach ||
+        run.accessedCardId ||
+        reason !== "successful_run"
+      )
+        throw new Error("PRIVATE_LOOK_ACCESS_REPLACEMENT_WINDOW_INVALID");
+      run.phase = "access";
+      run.successful = true;
+      run.hiddenRunnerResourceAccessStartWindowClosed = true;
+      delete run.hiddenRunnerResourceAccessStartServerId;
+      legalAction.payload = {
+        ...legalAction.payload,
+        accessReplacement: "private_look",
+        serverId: run.successfulRunServerOverride ?? run.attackedServerId,
+      };
+    }
     const cardIds = deps.privateLookCardIds(state, zone, count);
-    if (cardIds.length === 0) return false;
     const sourceDefinition = CARD_DEFINITIONS_BY_ID[sourceDefinitionId];
+    if (cardIds.length === 0) {
+      if (insteadOfAccess && legalAction) {
+        legalAction.payload = {
+          ...legalAction.payload,
+          hiddenZoneBarrier: true,
+          hiddenZoneAction: "p3_33_private_look",
+          privateLookZone: zone,
+          privateLookCount: 0,
+          sourceDefinitionId,
+          ...(sourceDefinition ? { sourceTitle: sourceDefinition.title } : {}),
+        };
+        deps.finishRun(state, true, legalAction);
+      }
+      return false;
+    }
     state.pendingChoice = {
       choiceId: `p3_33_private_look_${zone}_${state.stateVersion + 1}`,
       side: "runner",
-      source: `p3_33.private_look:${reason}:${sourceCardId}:${zone}:${state.stateVersion + 1}`,
+      source: `p3_33.private_look:${insteadOfAccess ? "access_replacement" : reason}:${sourceCardId}:${zone}:${state.stateVersion + 1}`,
+      ...(insteadOfAccess
+        ? {
+            sourceCardInstanceId: sourceCardId,
+            sourceCardDefinitionId: sourceDefinitionId,
+          }
+        : {}),
       prompt:
         zone === "rd"
           ? `R&D ansehen (${cardIds.length})`
@@ -110,7 +153,25 @@ export function createChoiceHiddenZoneResolvers(
           }
         : {}),
     };
-    if (reason === "successful_run" || reason === "post_access")
+    if (reason === "access_replacement") {
+      const run = state.run;
+      if (
+        !run?.successful ||
+        !run.hiddenRunnerResourceAccessStartWindowClosed ||
+        run.breach
+      )
+        throw new Error("PRIVATE_LOOK_ACCESS_REPLACEMENT_CONTINUATION_INVALID");
+      legalAction.payload = {
+        ...legalAction.payload,
+        accessReplacement: "private_look",
+        serverId: run.successfulRunServerOverride ?? run.attackedServerId,
+      };
+    }
+    if (
+      reason === "successful_run" ||
+      reason === "post_access" ||
+      reason === "access_replacement"
+    )
       deps.finishRun(state, true, legalAction);
   }
 

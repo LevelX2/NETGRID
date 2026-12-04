@@ -609,6 +609,7 @@ export function genericDefensePhase(
     value === "resolve_install_targets" ||
     value === "resolve_rez_subtype" ||
     value === "resolve_encounter_augmentation" ||
+    value === "resolve_root_to_hq" ||
     value === "resolve_archives_root_rez" ||
     value === "resolve_run_redirect" ||
     value === "resolve_rez_or_trash" ||
@@ -1495,6 +1496,34 @@ function validDefenseChoiceResolution(
         signal.actionIds.length === 1
       );
     }
+    case "resolve_root_to_hq": {
+      const r = defenseRecord(resolution);
+      return (
+        !!r &&
+        hasOnlyKeys(
+          r,
+          new Set([
+            "kind",
+            "choiceId",
+            "choiceSource",
+            "sourceStateVersion",
+            "sourceCardId",
+            "runId",
+            "selectedOptionIds",
+          ]),
+        ) &&
+        r.kind === "root_to_hq" &&
+        r.choiceSource === "successful_run.corp_root_to_hq" &&
+        [r.choiceId, r.sourceCardId].every(nonEmptyString) &&
+        isRunId(r.runId) &&
+        knownNonNegativeInteger(r.sourceStateVersion) &&
+        Array.isArray(r.selectedOptionIds) &&
+        r.selectedOptionIds.length <= 1 &&
+        r.selectedOptionIds.every(nonEmptyString) &&
+        Array.isArray(signal.actionIds) &&
+        signal.actionIds.length === 1
+      );
+    }
     case "resolve_encounter_augmentation": {
       const r = defenseRecord(resolution);
       return (
@@ -1512,7 +1541,8 @@ function validDefenseChoiceResolution(
           ]),
         ) &&
         r.kind === "encounter_augmentation" &&
-        r.choiceSource === "ice_encounter.optional_counter_subroutine" &&
+        (r.choiceSource === "ice_encounter.optional_counter_subroutine" ||
+          r.choiceSource === "ice_encounter.optional_strength_counter") &&
         [r.choiceId, r.sourceCardId].every(nonEmptyString) &&
         isRunId(r.runId) &&
         (r.selectedOptionId === "use" || r.selectedOptionId === "decline") &&
@@ -1613,6 +1643,26 @@ function validDefenseChoiceResolution(
       return validAgendaPurgeDefenseChoiceResolution(resolution, signal);
     case "resolve_run_redirect": {
       const resolution = defenseRecord(signal.choiceResolution);
+      if (resolution?.kind === "start_run_ice_strength") {
+        const target = defenseRecord(resolution.target);
+        return hasOnlyKeys(resolution, new Set([
+          "kind", "choiceId", "sourceStateVersion", "runId", "originalServerId", "selectedOptionId", "target",
+        ])) && nonEmptyString(resolution.choiceId) &&
+          knownNonNegativeInteger(resolution.sourceStateVersion) && isRunId(resolution.runId) &&
+          nonEmptyString(resolution.originalServerId) &&
+          Array.isArray(signal.actionIds) && signal.actionIds.length === 1 &&
+          nonEmptyString(signal.actionIds[0]) && target !== undefined &&
+          hasOnlyKeys(target, new Set([
+            "sourceCardInstanceId", "sourceDefinitionId", "sourceIcePosition", "targetServerId", "targetCardIds", "targetIceCount", "strengthBonus",
+          ])) && nonEmptyString(target.sourceCardInstanceId) && isCardDefinitionId(target.sourceDefinitionId) &&
+          knownNonNegativeInteger(target.sourceIcePosition) &&
+          target.targetServerId === resolution.originalServerId && signal.serverId === target.targetServerId &&
+          nonEmptyString(target.targetCardIds) && knownNonNegativeInteger(target.targetIceCount) &&
+          target.targetIceCount > 0 && target.targetCardIds.split(",").length === target.targetIceCount &&
+          knownNonNegativeInteger(target.strengthBonus) && target.strengthBonus > 0 &&
+          nonEmptyString(resolution.selectedOptionId) &&
+          resolution.selectedOptionId.startsWith(`ice_strength_${target.sourceCardInstanceId}_`);
+      }
       if (resolution?.kind === "start_run_ice_move") {
         const target = defenseRecord(resolution.target);
         return (
@@ -1648,6 +1698,9 @@ function validDefenseChoiceResolution(
               "targetServerId",
               "targetIcePosition",
               "creditCost",
+              "exchangedIceInstanceId",
+              "exchangedIceDefinitionId",
+              "sourceRootPosition",
             ]),
           ) &&
           nonEmptyString(target.sourceCardInstanceId) &&
@@ -1665,7 +1718,15 @@ function validDefenseChoiceResolution(
           resolution.selectedOptionId.startsWith(
             `ice_move_${target.sourceCardInstanceId}_`,
           ) &&
-          resolution.selectedOptionId.endsWith(`_${target.iceInstanceId}`)
+          (target.exchangedIceInstanceId === undefined
+            ? target.exchangedIceDefinitionId === undefined &&
+              target.sourceRootPosition === undefined &&
+              resolution.selectedOptionId.endsWith(`_${target.iceInstanceId}`)
+            : nonEmptyString(target.exchangedIceInstanceId) &&
+              target.exchangedIceInstanceId !== target.iceInstanceId &&
+              isCardDefinitionId(target.exchangedIceDefinitionId) &&
+              knownNonNegativeInteger(target.sourceRootPosition) &&
+              resolution.selectedOptionId.endsWith(`_${target.iceInstanceId}_${target.exchangedIceInstanceId}`))
         );
       }
       if (resolution?.kind === "start_run_redirect") {

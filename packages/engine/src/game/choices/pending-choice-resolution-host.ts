@@ -51,7 +51,9 @@ export type PendingChoiceResolutionHost = {
     resolveTraceChoice: ResolveChoice;
   };
   hiddenZone: {
+    resolveHqUpgradeInstall?: ResolveChoice;
     resolveCorpHandArchiveChoice?: ResolveChoice;
+    resolveCorpRootToHq?: ResolveChoice;
     handleHiddenZoneArrangeChoice: ResolveChoice<{ handled: boolean }>;
     handleHiddenZoneNonSearchChoice: ResolveChoice<{ handled: boolean }>;
     handleCorpZoneChoice: ResolveChoice<{ handled: boolean }>;
@@ -67,6 +69,7 @@ export type PendingChoiceResolutionHost = {
     resolveStrategicPlanningGroupDrawChoice: ResolveChoice;
     resolveCrashEverettDrawChoice: ResolveChoice;
     resolveRunnerDrawSequenceChoice: ResolveChoice;
+    resolveNormalMaintenanceDrawChoice?: ResolveChoice;
     resolveRunnerInstalledMultiTrashChoice: ResolveChoice;
     resolveVirusCounterPreventionChoice: ResolveChoice;
     resolveAdvancementPlacementChoice: ResolveChoice;

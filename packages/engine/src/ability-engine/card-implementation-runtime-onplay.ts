@@ -117,7 +117,7 @@ export function executeOnPlayCardImplementationAbility(
           ServerId,
           "new_remote"
         >,
-      startPrivateLook: (zone, count) =>
+      startPrivateLook: (zone, count, insteadOfAccess) =>
         deps.startPrivateLook(
           state,
           legalAction,
@@ -125,6 +125,7 @@ export function executeOnPlayCardImplementationAbility(
           definition.id,
           zone,
           count,
+          insteadOfAccess,
         ),
       exposeInstalledCard: (scope) => {
         const targetId = String(

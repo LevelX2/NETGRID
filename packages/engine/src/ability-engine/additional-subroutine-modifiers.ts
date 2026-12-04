@@ -15,6 +15,7 @@ import type {
 } from "@netgrid/shared";
 import {
   activeCardImplementationModifiersForCorpInstalled,
+  activeCardImplementationModifiersForScoredCorpAgendas,
   activeCardImplementationModifiersForCorpRoot,
   cardDefinitionForInstance,
   cardInstanceFor,
@@ -29,6 +30,7 @@ import type {
   CardSubroutineImplementation,
 } from "./definition-types";
 import { sameSubroutineProvenance } from "./subroutine-provenance";
+import { isInstalledCorpIce } from "../mechanics/maintenance-state";
 
 export type DynamicSubroutineAttribution = {
   sourceCardInstanceId: CardInstanceId;
@@ -248,7 +250,10 @@ export function additionalSubroutinesForIce(
 export function currentEncounterAdditionalSubroutinesForIce(
   state: GameState,
   iceId: CardInstanceId,
-  position: "before_existing" | "after_existing" = "after_existing",
+  position:
+    | "before_existing"
+    | "after_existing"
+    | "after_all_other" = "after_existing",
 ): SubroutineDefinition[] {
   const run = state.run;
   if (!run || run.encounteredIceId !== iceId) return [];
@@ -257,7 +262,7 @@ export function currentEncounterAdditionalSubroutinesForIce(
   records.forEach((record, index) => {
     if (record.originalSubroutineProvenance) return;
     if ((record.position ?? "after_existing") !== position) return;
-    if (record.sourceCardInstanceId !== iceId) return;
+    if ((record.targetIceId ?? record.sourceCardInstanceId) !== iceId) return;
     const dynamicSubroutine: DynamicSubroutineAttribution = {
       sourceCardInstanceId: record.sourceCardInstanceId,
       sourceDefinitionId: record.sourceDefinitionId,
@@ -369,4 +374,31 @@ export function dynamicSubroutineAttributionFor(
 ): DynamicSubroutineAttribution | undefined {
   return (subroutine as DynamicSubroutineDefinition | undefined)
     ?.dynamicSubroutine;
+}
+
+/** Current public conditions shared by actual entry and conditional next-encounter quotes. */
+export function scoredEncounterSubroutineSources(
+  state: GameState,
+  iceId: CardInstanceId,
+) {
+  const ice = state.cardInstances[iceId];
+  if (
+    !ice?.rezzed ||
+    ice.maintenance ||
+    ice.controller !== "corp" ||
+    !isInstalledCorpIce(state, iceId)
+  )
+    return [];
+  return activeCardImplementationModifiersForScoredCorpAgendas(
+    state,
+    "encounter_subroutine",
+  ).filter(({ sourceCardInstanceId, modifier }) => {
+    const source = state.cardInstances[sourceCardInstanceId];
+    return (
+      source?.controller === "corp" &&
+      source.zone.side === "corp" &&
+      source.zone.zone === "scoreArea" &&
+      (ice.counters?.[modifier.counterType] ?? 0) >= modifier.minimumCounters
+    );
+  });
 }

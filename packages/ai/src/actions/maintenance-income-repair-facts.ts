@@ -133,7 +133,6 @@ export function currentIncomeRepairQuote(
     target.definitionId !== q.targetDefinitionId ||
     (action.type === "play_operation" &&
       (!effect ||
-        effect.targets.length !== 1 ||
         effect.targets[0]?.card.instanceId !== q.targetCardInstanceId ||
         effect.cost.clicks !== q.currentCost.clicks ||
         effect.cost.credits !== q.currentCost.credits))

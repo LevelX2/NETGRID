@@ -81,6 +81,19 @@ Die Abhängigkeitsrichtung verläuft von den Blattverträgen zu Effekten und
 Modifikatoren, anschließend zu Ability-/Domänenverträgen und zuletzt zu den
 obersten Card-Unions. Zwischen den Familien existiert kein Importzyklus.
 
+`all_of` verknüpft eine nichtleere Liste deklarativer Bedingungen. Die
+On-Play-Prüfung wertet sie beim Angebot und bei der Ausführung gegen denselben
+aktuellen Zustand aus. `credit_pool_at_least` bindet Seite und nichtnegative
+ganzzahlige Mindestmenge an deren aktuellen Creditvorrat, ohne gehostete
+Spezialvorräte hinzuzurechnen. Ungültige Schwellen und leere Verknüpfungen
+scheitern bei der CardSpec-Validierung und im Engineowner sichtbar.
+„Danke für Ihren Besuch“ kombiniert so den begonnenen Run im letzten
+Runnerzug mit zwei aktuellen Runnercredits. Die bestehenden Effekte
+`lose_credits` und `gain_credits` lösen in dieser Reihenfolge innerhalb
+derselben Operation auf; ohne erfüllte Bedingungen gibt es keine Teilwirkung.
+Beide tatsächlichen Änderungen verwenden die normale öffentliche
+Effektprojektion und den normalen Credit-Gain-Pfad einschließlich Replacements.
+
 `corp_general_credits_at_most` bindet eine nichtnegative ganzzahlige Schwelle
 an den aktuellen allgemeinen Corp-Creditvorrat. Der bestehende Producer
 `corpGeneralCreditAvailability` wird über die Runtime-Dependency injiziert und
@@ -112,6 +125,31 @@ Alle temporären Pools sind bereits im angezeigten Guthaben enthalten.
 Eine Zahlung wird daher nur einmal zugeordnet: zuerst dem aktuellen
 Tracepool, danach dem Runpool, zuletzt dem Installations-/Rez-Pool des Zuges.
 Die jeweilige Abschlussbereinigung entfernt ausschließlich ungenutzte Reste.
+
+## Gebündelte HQ-Upgradeinstallation
+
+`install_hq_upgrades_same_fort_then_draw` verwendet den normalen Root-
+Installationsowner. Bauhof Sieben / Assembly Yard Seven (707, MW-C46)
+bezahlt eine Aktivierungsaktion und installiert ein oder zwei verschiedene
+HQ-Upgrades auf einem gemeinsamen Fort. Die erste verpflichtende private
+Auswahl bindet das Fort, einschließlich eines neu angelegten Remotes.
+Weitere Installationen sind freiwillig; jede prüft aktuelle Kosten,
+Einzigartigkeit, Zielbeschränkungen und Regionsersetzung erneut.
+
+`game/install/hq-upgrade-install-sequence.ts` hält die bezahlte Quelle,
+die ursprünglichen HQ-Karten, tatsächliche Installationen und das konkrete
+Fort im deterministischen Zustand. Normale Installationsfolgen dürfen die
+Sequenz unterbrechen. Der Nach-Aktions-Abschluss setzt sie erst nach deren
+Auflösung fort. Ohne erste legale Installation wird keine Aktivierung
+angeboten. Nach mindestens einer Installation folgt genau ein normaler
+Ziehvorgang; Ziehersatz hält den Abschluss offen, leeres F&E folgt der normalen
+Niederlage. Gezahlte Schritte werden nicht wiederholt. Neu gezogene Karten
+gehören nicht zur laufenden Installationsauswahl.
+
+Die öffentliche Chronik nennt Quelle, Fort, tatsächliche Anzahl, Kosten und
+Ziehstatus; unbekannte HQ- und Ziehkarten bleiben privat. Die nativen
+Szenarien liegen unter `tests/maintenance-window/assembly-yard-seven/`;
+`assembly-yard-seven-chronicle.test.ts` prüft DE/EN/FR aus beiden Sichten.
 
 ## Stärke beim Verlassen der Runner-Installation
 

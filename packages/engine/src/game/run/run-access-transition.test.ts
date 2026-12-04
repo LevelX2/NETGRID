@@ -97,6 +97,7 @@ function makeHost(
   };
   const state = {
     stateVersion: 3,
+    runnerTurnRunHistory: { current: [], previous: null },
     activeSide: "runner",
     timingPoint: "run.jack_out_window",
     randomCounter: 0,
@@ -339,6 +340,7 @@ describe("run access transition", () => {
 
     enterAccessFromSuccessfulRun(fixture.host, legalAction);
 
+    expect(fixture.state.runnerTurnRunHistory.current).toEqual(["hq"]);
     expect(fixture.hqExposeCalls).toEqual(["hq"]);
     expect(legalAction.payload).toMatchObject({
       serverId: "hq",
@@ -375,6 +377,7 @@ describe("run access transition", () => {
     expect(fixture.state.corp.credits).toBe(0);
     expect(fixture.state.runner.credits).toBe(16);
     expect(fixture.state.runner.tags).toBe(1);
+    expect(fixture.state.runnerTurnRunHistory.current).toEqual(["hq"]);
     expect(fixture.finishedRuns).toEqual([true]);
     expect(legalAction.payload).toMatchObject({
       accessReplacement: "corp_lose_credits",

@@ -21,6 +21,16 @@ export const SCORED_AGENDA_SCORE_TIME_RESOLVERS: readonly ScoredAgendaScoreTimeR
       },
     },
     {
+      id: "draw_or_install_on_score_start",
+      kind: "score_draw_or_install_hq_non_agenda",
+      mode: "delegated_host_choice",
+      resolveOnScore: ({ host, cardId }) => {
+        if (!host.choices.startScoreDrawOrInstall)
+          throw Error("score_draw_or_install_owner_missing");
+        host.choices.startScoreDrawOrInstall(cardId);
+      },
+    },
+    {
       id: "optional_draw_on_score_start",
       kind: "optional_draw_on_score",
       mode: "choice_start",

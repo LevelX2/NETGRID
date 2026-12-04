@@ -61,6 +61,15 @@ function effectTooltip(
         "choicePrintedRunnerLosesCredits",
         creditValues(subroutine.amount),
       );
+    case "runner_lose_actions": {
+      const amount = requiredAmount(subroutine.amount, "action_amount");
+      return actionPresentationText(locale, "choicePrintedRunnerLosesActions", {
+        amount,
+        actions: actionPresentationNoun(locale, "action", amount),
+      });
+    }
+    case "end_the_run":
+      return actionPresentationText(locale, "choicePrintedEndRun");
     case "end_the_run_unless_runner_pays":
       return actionPresentationText(
         locale,

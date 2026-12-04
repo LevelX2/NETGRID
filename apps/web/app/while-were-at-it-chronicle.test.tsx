@@ -1,0 +1,189 @@
+import { getLegalActions, getPlayerView } from "@netgrid/engine";
+import { renderToStaticMarkup } from "react-dom/server";
+import { createTranslator } from "use-intl/core";
+import { IntlProvider } from "use-intl/react";
+import { expect, it } from "vitest";
+import {
+  fixture,
+  operations,
+  apply,
+} from "../../../tests/maintenance-window/while-were-at-it/fixture";
+import de from "../messages/de.json";
+import en from "../messages/en.json";
+import fr from "../messages/fr.json";
+import { formatChronicleEvent, type ChronicleTranslate } from "./chronicle";
+import { ChroniclePanel } from "../features/chronicle/ChroniclePanel";
+import { publicChronicleCardDefinitionIds } from "../features/chronicle/chronicle-public-card-ids";
+const messages = { de, en, fr };
+
+it.each([1, 2])(
+  "renders the real %s-target result in DE/EN/FR for both sides without revealing concealed targets",
+  (count) => {
+    for (const hidden of [false, true]) {
+      const f = fixture();
+      for (const id of [f.first, f.second]) {
+        f.state.cardInstances[id]!.rezzed = !hidden;
+        f.state.cardInstances[id]!.faceup = !hidden;
+      }
+      const action = operations(f).find(
+        (a) =>
+          a.payload?.targetCardId === f.first &&
+          Boolean(a.payload?.maintenanceRepairSecondTargetId) === (count === 2),
+      )!;
+      const after = apply(f.state, action);
+      for (const locale of ["de", "en", "fr"] as const) {
+        const presentations = {
+          696: {
+            title: locale === "de" ? "In einem Aufwasch" : "While We're at It",
+          },
+          659: { title: "Iris" },
+          671: { title: locale === "de" ? "Vorrangrelais" : "Priority Relay" },
+        };
+        const translate = createTranslator({
+          locale,
+          messages: messages[locale],
+          namespace: "Chronicle",
+          onError: (error) => {
+            throw error;
+          },
+        }) as unknown as ChronicleTranslate;
+        for (const side of ["corp", "runner"] as const) {
+          const event = getPlayerView(after, side).publicEvents.at(-1)!;
+          const item = formatChronicleEvent(event, side, {
+            translate,
+            cardPresentationsById: presentations,
+          });
+          const publicIds = publicChronicleCardDefinitionIds(event);
+          expect(publicIds.includes(659)).toBe(!hidden);
+          expect(publicIds.includes(671)).toBe(!hidden && count === 2);
+          expect(item.title).toContain(presentations[696].title);
+          expect(item.title).toContain("R&D ICE 1");
+          expect(item.title).toMatch(
+            /Überlastungsmarker|overload counters?|pions? Surcharge/u,
+          );
+          expect(item.title).toMatch(/1 Karte gezogen|1 card|1 carte piochée/u);
+          expect(item.title).toMatch(
+            count === 2
+              ? /4 (Credits|credits|crédits)/u
+              : /2 (Credits|credits|crédits)/u,
+          );
+          expect(item.actionUse?.clicks).toBe(1);
+          if (hidden) {
+            expect(item.title).not.toContain("Iris");
+            expect(item.title).not.toContain(presentations[671].title);
+          } else {
+            expect(item.title).toContain("Iris");
+            if (count === 2)
+              expect(item.title).toContain(presentations[671].title);
+          }
+          const html = renderToStaticMarkup(
+            <IntlProvider
+              locale={locale}
+              messages={messages[locale]}
+              timeZone="UTC"
+            >
+              <ChroniclePanel
+                events={[event]}
+                side={side}
+                cardDetailsById={{}}
+                cardPresentationsById={presentations}
+                displayMode="text-card"
+                detailMode="simple"
+                cardLanguage="en"
+                onFocusCard={() => {}}
+              />
+            </IntlProvider>,
+          );
+          expect(html.match(/class="chronicleEntry /g)).toHaveLength(1);
+          expect(html).toContain("R&amp;D ICE 1");
+          if (hidden) expect(html).not.toContain("Iris");
+        }
+      }
+    }
+  },
+);
+
+it.each(["de", "en", "fr"] as const)(
+  "renders the pending draw and its real replacement result in %s for both sides",
+  (locale) => {
+    const f = fixture(true);
+    const pending = apply(
+      f.state,
+      operations(f).find(
+        (action) => action.payload?.maintenanceRepairSecondTargetId,
+      )!,
+    );
+    expect(pending.pendingChoice).toBeDefined();
+    const done = apply(
+      pending,
+      getLegalActions(pending, "corp").find(
+        (action) => action.type === "resolve_choice",
+      )!,
+      {
+        choiceId: pending.pendingChoice!.choiceId,
+        selectedOptionIds: [pending.pendingChoice!.options[0]!.id],
+      },
+    );
+    expect(done.pendingCorpDraw).toBeUndefined();
+    const presentations = {
+      696: {
+        title: locale === "de" ? "In einem Aufwasch" : "While We're at It",
+      },
+      659: { title: "Iris" },
+      671: { title: locale === "de" ? "Vorrangrelais" : "Priority Relay" },
+      29: { title: "Strategic Planning Group" },
+    };
+    const translate = createTranslator({
+      locale,
+      messages: messages[locale],
+      namespace: "Chronicle",
+      onError: (error) => {
+        throw error;
+      },
+    }) as unknown as ChronicleTranslate;
+    const pendingText = {
+      de: "Kartenziehen wartet auf die Auswahl",
+      en: "draw is awaiting a choice",
+      fr: "pioche suivante attend un choix",
+    }[locale];
+    for (const side of ["corp", "runner"] as const) {
+      const start = getPlayerView(pending, side).publicEvents.at(-1)!;
+      const end = getPlayerView(done, side).publicEvents.at(-1)!;
+      expect(
+        formatChronicleEvent(start, side, {
+          translate,
+          cardPresentationsById: presentations,
+        }).title,
+      ).toContain(pendingText);
+      const result = formatChronicleEvent(end, side, {
+        translate,
+        cardPresentationsById: presentations,
+      });
+      expect(result.title).toContain("Strategic Planning Group");
+      expect(result.title).toContain("2");
+      expect(result.title).toContain("1");
+      expect(result.title).not.toContain(pendingText);
+      const html = renderToStaticMarkup(
+        <IntlProvider
+          locale={locale}
+          messages={messages[locale]}
+          timeZone="UTC"
+        >
+          <ChroniclePanel
+            events={[start, end]}
+            side={side}
+            cardDetailsById={{}}
+            cardPresentationsById={presentations}
+            displayMode="text-card"
+            detailMode="simple"
+            cardLanguage="en"
+            onFocusCard={() => {}}
+          />
+        </IntlProvider>,
+      );
+      expect(html.match(/class="chronicleEntry /g)).toHaveLength(2);
+      expect(html).toContain(pendingText);
+      expect(html).toContain("Strategic Planning Group");
+    }
+  },
+);

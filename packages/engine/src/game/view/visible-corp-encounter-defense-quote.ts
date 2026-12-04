@@ -19,12 +19,18 @@ import {
 import { projectCurrentActivatedAbilityForQuote } from "../legal-actions";
 import { hasUnprovenInstalledRunnerVisibility } from "./post-install-rez-background";
 import { visibleCorpCard } from "./card-view";
+import { visibleEncounterAugmentationStrengthQuote } from "./visible-encounter-augmentation-quote";
 
 export function visibleCorpEncounterDefenseQuotes(
   state: GameState,
   ice: VisibleCard,
   actions: readonly LegalAction[],
 ): VisibleCorpEncounterDefenseQuote[] {
+  const augmentation = actions.flatMap((action) => {
+    const quote = visibleEncounterAugmentationStrengthQuote(state, ice, action);
+    return quote ? [quote] : [];
+  });
+  if (augmentation.length) return augmentation;
   const run = state.run;
   if (
     state.timingPoint !== "run.encounter_ice" ||

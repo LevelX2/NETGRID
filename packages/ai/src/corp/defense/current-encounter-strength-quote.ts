@@ -75,6 +75,7 @@ export function validateCurrentEncounterStrengthQuote(
       ...(value.complete === true
         ? [
             "corpCreditsAfter",
+            "beforeChoice",
             "before",
             "after",
             "beforeExchange",
@@ -149,6 +150,7 @@ export function validateEncounterStrengthProjection(
   invalid: () => never = () => {
     throw new Error("invalid_encounter_strength_projection");
   },
+  exchangeCounts?: readonly [number, number],
 ): void {
   const runQuote = (q: unknown) => {
     const sanitized = sanitizeVisibleEffectiveIceRunQuote(q);
@@ -159,147 +161,156 @@ export function validateEncounterStrengthProjection(
       sanitized.iceDefinitionId === value.targetDefinitionId
     );
   };
-  if (!runQuote(value.before) || !runQuote(value.after)) return invalid();
-  if (value.remainingEndTheRunCount === 0) {
-    if (value.beforeExchange !== null || value.afterExchange !== null)
+  if (
+    !runQuote(value.before) ||
+    !runQuote(value.after) ||
+    (value.beforeChoice !== undefined && !runQuote(value.beforeChoice))
+  )
+    return invalid();
+  for (const [index, exchange] of [
+    value.beforeExchange,
+    value.afterExchange,
+  ].entries()) {
+    const expectedCount = exchangeCounts
+      ? exchangeCounts[index]
+      : value.remainingEndTheRunCount;
+    if (expectedCount === 0) {
+      if (exchange !== null) return invalid();
+      continue;
+    }
+    if (
+      !record(exchange) ||
+      (exchange.context !== "installed" &&
+        exchange.context !== "temporary_encounter") ||
+      (exchange.context === "temporary_encounter" &&
+        exchange.runId !== value.runId) ||
+      exchange.cardId !== value.targetIceInstanceId ||
+      exchange.targetServerId !== value.targetServerId ||
+      exchange.projectedServerId !== value.targetServerId ||
+      exchange.expiresAtStateVersion !== value.stateVersion
+    )
       return invalid();
-  } else {
-    for (const exchange of [value.beforeExchange, value.afterExchange]) {
+    const base = [
+      ...(exchange.context === "temporary_encounter" ? ["runId"] : []),
+      "context",
+      "cardId",
+      "targetServerId",
+      "projectedServerId",
+      "expiresAtStateVersion",
+      "complete",
+    ];
+    if (exchange.complete === false) {
       if (
-        !record(exchange) ||
-        exchange.context !== "installed" ||
-        exchange.cardId !== value.targetIceInstanceId ||
-        exchange.targetServerId !== value.targetServerId ||
-        exchange.projectedServerId !== value.targetServerId ||
-        exchange.expiresAtStateVersion !== value.stateVersion
+        !closed(exchange, [...base, "reason"]) ||
+        ![
+          "not_current_approached_ice",
+          "current_encounter_bypassed",
+          "effective_run_projection_unavailable",
+          "no_hard_end_the_run_subroutine",
+          "unsupported_encounter_cost_projection",
+          "visible_runner_break_projection_unknown",
+        ].includes(String(exchange.reason))
       )
         return invalid();
-      const base = [
-        "context",
-        "cardId",
-        "targetServerId",
-        "projectedServerId",
-        "expiresAtStateVersion",
-        "complete",
-      ];
-      if (exchange.complete === false) {
-        if (
-          !closed(exchange, [...base, "reason"]) ||
-          ![
-            "not_current_approached_ice",
-            "current_encounter_bypassed",
-            "effective_run_projection_unavailable",
-            "no_hard_end_the_run_subroutine",
-            "unsupported_encounter_cost_projection",
-            "visible_runner_break_projection_unknown",
-          ].includes(String(exchange.reason))
-        )
-          return invalid();
-        continue;
-      }
-      if (
-        exchange.complete !== true ||
-        exchange.hardEndTheRunSubroutineCount !== value.remainingEndTheRunCount
-      )
-        return invalid();
-      if (exchange.runnerBreakUnavailable !== undefined) {
-        const unavailable = exchange.runnerBreakUnavailable;
-        if (
-          !closed(exchange, [
-            ...base,
-            "hardEndTheRunSubroutineCount",
-            "runnerBreakUnavailable",
-          ]) ||
-          !record(unavailable) ||
-          !closed(unavailable, ["reason", "evidenceSource"]) ||
-          unavailable.reason !== "no_visible_eligible_breaker" ||
-          unavailable.evidenceSource !== "engine_icebreaker_ability"
-        )
-          return invalid();
-        continue;
-      }
-      const payment = exchange.runnerBreak;
+      continue;
+    }
+    if (
+      exchange.complete !== true ||
+      exchange.hardEndTheRunSubroutineCount !== expectedCount
+    )
+      return invalid();
+    if (exchange.runnerBreakUnavailable !== undefined) {
+      const unavailable = exchange.runnerBreakUnavailable;
       if (
         !closed(exchange, [
           ...base,
           "hardEndTheRunSubroutineCount",
-          "runnerBreak",
+          "runnerBreakUnavailable",
         ]) ||
-        !record(payment) ||
-        !closed(payment, [
-          "breakerCardId",
-          "breakerDefinitionId",
-          "requiredCredits",
-          "pumpCredits",
-          "breakCredits",
-          "breakUses",
-          "normalCreditsRequired",
-          "nonNormalRunCreditsApplied",
-          "canPayFromCurrentCredits",
-          "paymentEvidenceSource",
-          "consumedCards",
-          "randomConsequences",
-        ]) ||
-        !text(payment.breakerCardId) ||
-        !integer(payment.breakerDefinitionId) ||
-        payment.breakerDefinitionId <= 0 ||
-        ![
-          "requiredCredits",
-          "pumpCredits",
-          "breakCredits",
-          "breakUses",
-          "normalCreditsRequired",
-          "nonNormalRunCreditsApplied",
-        ].every((key) => integer(payment[key])) ||
-        Number(payment.breakUses) <= 0 ||
-        payment.requiredCredits !==
-          Number(payment.pumpCredits) + Number(payment.breakCredits) ||
-        payment.requiredCredits !==
-          Number(payment.normalCreditsRequired) +
-            Number(payment.nonNormalRunCreditsApplied) ||
-        typeof payment.canPayFromCurrentCredits !== "boolean" ||
-        payment.paymentEvidenceSource !== "engine_icebreaker_ability" ||
-        !Array.isArray(payment.consumedCards) ||
-        payment.consumedCards.some(
-          (card) =>
-            !record(card) ||
-            !closed(card, [
-              "cardId",
-              "definitionId",
-              "kind",
-              "evidenceSource",
-            ]) ||
-            card.cardId !== payment.breakerCardId ||
-            card.definitionId !== payment.breakerDefinitionId ||
-            card.kind !== "trash_at_run_end_after_break" ||
-            card.evidenceSource !== "engine_icebreaker_ability",
-        ) ||
-        (payment.randomConsequences !== undefined &&
-          (!Array.isArray(payment.randomConsequences) ||
-            payment.randomConsequences.some(
-              (entry) =>
-                !record(entry) ||
-                !closed(entry, [
-                  "cardId",
-                  "definitionId",
-                  "kind",
-                  "numerator",
-                  "denominator",
-                  "evidenceSource",
-                ]) ||
-                entry.cardId !== payment.breakerCardId ||
-                entry.definitionId !== payment.breakerDefinitionId ||
-                entry.kind !== "post_encounter_self_trash_check" ||
-                entry.evidenceSource !== "engine_icebreaker_ability" ||
-                !integer(entry.numerator) ||
-                !integer(entry.denominator) ||
-                entry.numerator <= 0 ||
-                entry.denominator <= 0 ||
-                entry.numerator > entry.denominator,
-            )))
+        !record(unavailable) ||
+        !closed(unavailable, ["reason", "evidenceSource"]) ||
+        unavailable.reason !== "no_visible_eligible_breaker" ||
+        unavailable.evidenceSource !== "engine_icebreaker_ability"
       )
         return invalid();
+      continue;
     }
+    const payment = exchange.runnerBreak;
+    if (
+      !closed(exchange, [
+        ...base,
+        "hardEndTheRunSubroutineCount",
+        "runnerBreak",
+      ]) ||
+      !record(payment) ||
+      !closed(payment, [
+        "breakerCardId",
+        "breakerDefinitionId",
+        "requiredCredits",
+        "pumpCredits",
+        "breakCredits",
+        "breakUses",
+        "normalCreditsRequired",
+        "nonNormalRunCreditsApplied",
+        "canPayFromCurrentCredits",
+        "paymentEvidenceSource",
+        "consumedCards",
+        "randomConsequences",
+      ]) ||
+      !text(payment.breakerCardId) ||
+      !integer(payment.breakerDefinitionId) ||
+      payment.breakerDefinitionId <= 0 ||
+      ![
+        "requiredCredits",
+        "pumpCredits",
+        "breakCredits",
+        "breakUses",
+        "normalCreditsRequired",
+        "nonNormalRunCreditsApplied",
+      ].every((key) => integer(payment[key])) ||
+      Number(payment.breakUses) <= 0 ||
+      payment.requiredCredits !==
+        Number(payment.pumpCredits) + Number(payment.breakCredits) ||
+      payment.requiredCredits !==
+        Number(payment.normalCreditsRequired) +
+          Number(payment.nonNormalRunCreditsApplied) ||
+      typeof payment.canPayFromCurrentCredits !== "boolean" ||
+      payment.paymentEvidenceSource !== "engine_icebreaker_ability" ||
+      !Array.isArray(payment.consumedCards) ||
+      payment.consumedCards.some(
+        (card) =>
+          !record(card) ||
+          !closed(card, ["cardId", "definitionId", "kind", "evidenceSource"]) ||
+          card.cardId !== payment.breakerCardId ||
+          card.definitionId !== payment.breakerDefinitionId ||
+          card.kind !== "trash_at_run_end_after_break" ||
+          card.evidenceSource !== "engine_icebreaker_ability",
+      ) ||
+      (payment.randomConsequences !== undefined &&
+        (!Array.isArray(payment.randomConsequences) ||
+          payment.randomConsequences.some(
+            (entry) =>
+              !record(entry) ||
+              !closed(entry, [
+                "cardId",
+                "definitionId",
+                "kind",
+                "numerator",
+                "denominator",
+                "evidenceSource",
+              ]) ||
+              entry.cardId !== payment.breakerCardId ||
+              entry.definitionId !== payment.breakerDefinitionId ||
+              entry.kind !== "post_encounter_self_trash_check" ||
+              entry.evidenceSource !== "engine_icebreaker_ability" ||
+              !integer(entry.numerator) ||
+              !integer(entry.denominator) ||
+              entry.numerator <= 0 ||
+              entry.denominator <= 0 ||
+              entry.numerator > entry.denominator,
+          )))
+    )
+      return invalid();
   }
 }
 
@@ -387,6 +398,7 @@ export function assessCurrentEncounterStrength(
     ?.effects[0];
   if (
     !declared ||
+    q.beforeChoice !== undefined ||
     !sameStructure(
       q.encounterEndCounter,
       declared.kind === "add_current_encounter_ice_strength"
@@ -397,6 +409,19 @@ export function assessCurrentEncounterStrength(
     !sameStructure(q.before, target.effectiveRunQuote)
   )
     return fail();
+  const assessment = assessEncounterStrengthExchange(q);
+  return result(assessment.productive, assessment.reason, assessment.value);
+}
+
+/** Shared Defense valuation: spend permanent strength only for new current denial. */
+export function assessEncounterStrengthExchange(
+  q: Extract<VisibleCorpEncounterStrengthQuote, { complete: true }>,
+) {
+  const result = (productive: boolean, reason: string, value = 0) => ({
+    productive,
+    reason,
+    value,
+  });
   if (q.remainingEndTheRunCount === 0)
     return result(false, "no_unbroken_end_the_run");
   const before = q.beforeExchange!,

@@ -28,6 +28,8 @@ export type CardEffectExecutionContext = {
   /** Captured before costs can move or clear counters from the source. */
   sourceAdvancementCountersBeforeCosts?: number;
   targetCardId?: CardInstanceId;
+  /** Complete counter-removal selection, validated before the single payment. */
+  iceCounterRemovalTargets?: CardInstanceId[];
   xValue?: number;
   targetRezCost?: number;
   controller: Side;
@@ -125,6 +127,7 @@ export type CardEffectExecutionContext = {
   startPrivateLook?: (
     zone: Extract<ServerId, "rd" | "hq">,
     count: number | "all",
+    insteadOfAccess?: true,
   ) => CardEffectPrivateLookResult;
   exposeInstalledCard?: (
     scope: "inside_data_fort" | "any_installed",

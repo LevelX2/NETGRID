@@ -1,4 +1,4 @@
-import { resolveEncounterAugmentation } from "../run/encounter-augmentation";
+import { isEncounterAugmentationSource, resolveEncounterAugmentation } from "../run/encounter-augmentation";
 import { resolveRunnerRunStartExposureChoice } from "../run/run-start-exposure";
 import type {
   CardCreditGainContinuation,
@@ -62,8 +62,18 @@ function resolvePendingChoiceDomain(
   const choiceId = String(legalAction.payload?.choiceId ?? "");
   if (!state.pendingChoice || state.pendingChoice.choiceId !== choiceId)
     throw new Error("Diese Choice ist nicht offen.");
+  if (state.pendingChoice.source === "maintenance.normal_completion_draw") {
+    if (!host.hiddenZone.resolveNormalMaintenanceDrawChoice)
+      throw new MissingChoiceResolverError(state.pendingChoice.source);
+    host.hiddenZone.resolveNormalMaintenanceDrawChoice(
+      state,
+      legalAction,
+      playerAction,
+    );
+    return;
+  }
   if (
-    state.pendingChoice.source === "ice_encounter.optional_counter_subroutine"
+    isEncounterAugmentationSource(state.pendingChoice.source)
   ) {
     resolveEncounterAugmentation(state, legalAction, playerAction);
     return;
@@ -72,6 +82,17 @@ function resolvePendingChoiceDomain(
     if (!host.corp.resolveRezSubtypeChoice)
       throw new MissingChoiceResolverError(state.pendingChoice.source);
     host.corp.resolveRezSubtypeChoice(state, legalAction, playerAction);
+    return;
+  }
+  if (state.pendingChoice.source === "successful_run.corp_root_to_hq") {
+    if (!host.hiddenZone.resolveCorpRootToHq)
+      throw new MissingChoiceResolverError(state.pendingChoice.source);
+    host.hiddenZone.resolveCorpRootToHq(state, legalAction, playerAction);
+    return;
+  }
+  if (state.pendingChoice.source === "corp.install_hq_upgrades_same_fort") {
+    if (!host.hiddenZone.resolveHqUpgradeInstall) throw Error("hq_upgrade_install_choice_owner_missing");
+    host.hiddenZone.resolveHqUpgradeInstall(state, legalAction, playerAction);
     return;
   }
   if (state.pendingChoice.source.startsWith("corp_hand_archive.")) {

@@ -362,6 +362,7 @@ export type SubroutineType =
   | "end_the_run_unless_runner_pays"
   | "corp_gain_credit"
   | "runner_lose_credits"
+  | "runner_lose_actions"
   | "give_runner_tag"
   | "do_damage"
   | "random_damage"
@@ -1082,12 +1083,15 @@ export type ChoiceKind =
 
 export type ChoicePresentationKey =
   | "corp_scored_ice_install"
+  | "corp_score_draw_or_install"
+  | "corp_hq_upgrade_install"
   | "corp_archives_root_rez"
   | "corp_ice_rez_payment"
   | "successful_run_credit_replacement"
   | "corp_hand_archive_discard"
   | "corp_hand_archive_bottom"
   | "corp_hand_archive_hq"
+  | "corp_root_to_hq"
   | "corp_hand_archive_recovery"
   | "delayed_install_destination"
   | "access_ability"
@@ -1100,6 +1104,8 @@ export type ChoicePresentationKey =
   | "trash_installed_program"
   | "generic_select_option"
   | "encounter_counter_subroutine"
+  | "encounter_strength_counter"
+  | "normal_maintenance_draw"
   | "printed_subroutine_mode"
   | "printed_subroutine_payment"
   | "aardvark_rez"
@@ -1211,6 +1217,8 @@ export type CorpForcedIceRezChoiceQuote = {
 };
 
 export type ChoiceOption = {
+  /** Actor-private bounded draw facts for an exact optional draw offer. */
+  runnerDrawProjection?: RunnerDrawProjection;
   /** Exact public mechanics of an option in a committed ICE subroutine choice. */
   subroutineModeQuote?: {
     schemaVersion: 1;
@@ -1258,6 +1266,8 @@ export type ChoiceOption = {
     /** Runner-private fact on an offered tag reaction. This choice trashes a usable meat-prevention source and cannot leave the Runner untagged. */
     tagAvoidanceSpendsMeatProtectionWhileTagged?: true;
     amount?: number;
+    /** Public optional encounter strength bonus; amount carries its delayed strain. */
+    strength?: number;
     secondaryAmount?: number;
     cardTitle?: string;
     sourceTitle?: string;
@@ -1286,9 +1296,17 @@ export type ChoiceOption = {
     temporaryEncounterBreakQuoteJson?: string;
     targetServerId?: ServerId;
     targetIcePosition?: number;
+    /** Corp-private complete target set for one offered run-start overload. */
+    targetCardIds?: string;
+    targetIceCount?: number;
+    strengthBonus?: number;
     /** Public origin binding for an exact installed-ICE movement option. */
     sourceServerId?: Exclude<ServerId, "new_remote">;
     sourceIcePosition?: number;
+    /** Second installed rezzed ICE in a simultaneous cross-fort position swap. */
+    exchangedCardInstanceId?: CardInstanceId;
+    exchangedDefinitionId?: CardDefinitionId;
+    sourceRootPosition?: number;
     sourceCardInstanceId?: CardInstanceId;
     targetCardInstanceId?: CardInstanceId;
   };
@@ -1850,6 +1868,7 @@ export type RunState = {
     sourceCardIds: CardInstanceId[];
   };
   corpHqBeforeAccessDecidedSourceIds?: CardInstanceId[];
+  corpRootToHqDecidedSourceIds?: CardInstanceId[];
   accessTrashContributions?: Array<{
     accessId: string;
     sourceCardInstanceId: CardInstanceId;
@@ -2096,7 +2115,7 @@ export type RunState = {
     targetIceId?: CardInstanceId;
     originalSubroutineProvenance?: SubroutineProvenance;
     subroutineKind: SubroutineType;
-    position?: "before_existing";
+    position?: "before_existing" | "after_all_other";
     programTarget?: "faceup_runner_controlled_programs";
     amount?: number;
     copiedSubroutine?: SubroutineDefinition;
@@ -2240,6 +2259,23 @@ export type RunState = {
     cardId?: CardInstanceId;
   };
   activeSequence?: MultiServerSuccessSequenceState;
+  /** Paid contributions survive source shutdown/loss, but not target deinstallation or run end. */
+  runIceStrengthBonuses?: Array<{
+    sourceCardInstanceId: CardInstanceId;
+    sourceDefinitionId: CardDefinitionId;
+    targetIceId: CardInstanceId;
+    runId: RunId;
+    amount: number;
+    activationStateVersion: number;
+  }>;
+  runStartIceStrengthWindow?: {
+    serverId: Exclude<ServerId, "new_remote">;
+    sources: Array<{
+      sourceCardInstanceId: CardInstanceId;
+      sourceDefinitionId: CardDefinitionId;
+      capabilityKey: string;
+    }>;
+  };
   /** Unresolved optional triggers captured at this run's actual beginning. */
   runStartIceMoveWindow?: {
     serverId: Exclude<ServerId, "new_remote">;
@@ -2695,6 +2731,14 @@ export type RunnerDelayedEffectInstance = {
 };
 
 export type GameState = {
+  /** Fort successes in the current and last completed Runner turn.
+   * Null distinguishes a turn that does not exist from one without successes.
+   * Collapsed forts are removed before their IDs can be reused.
+   */
+  runnerTurnRunHistory: {
+    current: Array<Exclude<ServerId, "new_remote">> | null;
+    previous: Array<Exclude<ServerId, "new_remote">> | null;
+  };
   matchId: string;
   baseline: RulesBaseline;
   traceRulesProfile?: TraceRulesProfile;
@@ -2703,6 +2747,24 @@ export type GameState = {
   seed: string;
   /** First maintenance entry is tracked even before a reward agenda is scored. */
   maintenanceEntryThisTurn?: { turnSerial: number; controllers: Side[] };
+  /** Completed normal maintenance, including turns with no reward source. */
+  normalMaintenanceThisTurn?: { turnSerial: number; controllers: Side[] };
+  pendingNormalMaintenanceRewards?: {
+    turnSerial: number;
+    targetCardId: CardInstanceId;
+    remaining: Array<{
+      sourceCardId: CardInstanceId;
+      sourceDefinitionId: CardDefinitionId;
+      amount: number;
+    }>;
+    drawing?: {
+      sourceCardId: CardInstanceId;
+      sourceDefinitionId: CardDefinitionId;
+      amount: number;
+      drawnCount: number;
+      drawSequenceId?: number;
+    };
+  };
   /** Automatic scored-agenda gains; an ordinary replacement may suspend them. */
   pendingMaintenanceEntryCreditRewards?: {
     returnActiveSide?: Side;
@@ -2747,6 +2809,19 @@ export type GameState = {
     encounteredIceId: CardInstanceId;
     originalLegalAction: LegalAction;
     createdAtStateVersion: number;
+  };
+  hqUpgradeInstallSequence?: {
+    originActionId: string;
+    sourceId: CardInstanceId;
+    sourceDefinitionId: CardDefinitionId;
+    eligibleCardIds: CardInstanceId[];
+    installedCardIds: CardInstanceId[];
+    serverId?: Exclude<ServerId, "new_remote">;
+    maxCards: number;
+    drawCount: number;
+    creditsPaid: number;
+    stage: "install" | "drawing";
+    handSizeBeforeDraw?: number;
   };
   hqInstallRezSequence?: HqInstallRezSequenceState;
   pendingAddTagContinuation?: PendingAddTagContinuation;
@@ -3105,6 +3180,10 @@ export type GameState = {
     runOnlyActionUsedSourceIdsThisTurn?: CardInstanceId[];
   };
   corpTurnFlags?: {
+    /** Completed ICE installations during the Corp turn, irrespective of later zone changes. */
+    installedIceThisTurn: boolean;
+    /** Snapshot of the last completed Corp turn; false before the first one. */
+    installedIceLastTurn: boolean;
     scoredBlackOpsAgendaThisTurn: boolean;
     scoredBlackOpsAgendaLastTurn: boolean;
     restrictedActionGrants?: RestrictedActionGrantBucket;
@@ -4586,7 +4665,16 @@ export type VisibleCorpEncounterStrengthPreparationQuote = {
     }
 );
 
-/** Corp-private counterfactual of an offered, paid current-encounter ability. */
+type TemporaryEncounterExchange<T> = T extends unknown
+  ? Omit<T, "context"> & { context: "temporary_encounter"; runId: RunId }
+  : never;
+
+/** The same Engine payment facts with the actual encounter location binding. */
+export type VisibleCorpEncounterBreakExchangeQuote =
+  | VisibleCorpIceRezResourceExchangeQuote
+  | TemporaryEncounterExchange<VisibleCorpIceRezResourceExchangeQuote>;
+
+/** Corp-private counterfactual of an offered current-encounter ability or choice. */
 export type VisibleCorpEncounterStrengthQuote = {
   kind: "ice_strength" | "ice_strength_protection";
   schemaVersion: 1;
@@ -4610,10 +4698,13 @@ export type VisibleCorpEncounterStrengthQuote = {
       complete: true;
       corpCreditsAfter: number;
       encounterEndCounter: VisibleEncounterStrengthEncounterEndCounter | null;
+      /** Present for an optional encounter choice: binds the current board,
+       * while before/after certify the resolved decline/use alternatives. */
+      beforeChoice?: VisibleEffectiveIceRunQuote;
       before: VisibleEffectiveIceRunQuote;
       after: VisibleEffectiveIceRunQuote;
-      beforeExchange: VisibleCorpIceRezResourceExchangeQuote | null;
-      afterExchange: VisibleCorpIceRezResourceExchangeQuote | null;
+      beforeExchange: VisibleCorpEncounterBreakExchangeQuote | null;
+      afterExchange: VisibleCorpEncounterBreakExchangeQuote | null;
     }
 );
 

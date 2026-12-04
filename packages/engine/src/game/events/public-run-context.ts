@@ -36,6 +36,25 @@ export function applyPublicRunStartAndAccessContext(
       }
     }
   }
+  const prepaid = legalAction.runnerPrepaidRunQuote;
+  if (prepaid) {
+    const serverLabel = publicServerLabel(state, prepaid.targetServerId);
+    if (
+      legalAction.type !== "activated_card_ability" ||
+      legalAction.side !== "runner" ||
+      legalAction.source !== prepaid.sourceCardInstanceId ||
+      !isCardDefinitionId(prepaid.sourceDefinitionId) ||
+      !serverLabel
+    )
+      throw Error("public_prepaid_run_binding_missing");
+    context.prepaidRunActivationPaid = prepaid.stage === "activation";
+    context.prepaidRunPaymentPending =
+      state.runnerCostPenaltySupportWindow?.prepaidRunContinuation
+        ?.sourceCardInstanceId === prepaid.sourceCardInstanceId;
+    context.sourceDefinitionId = prepaid.sourceDefinitionId;
+    context.serverId = prepaid.targetServerId;
+    context.serverLabel = serverLabel;
+  }
   if (legalAction.type === "start_run" && state.run) {
     context.serverId = state.run.attackedServerId;
     const runAccessCount = Math.max(1, Math.floor(state.run.accessCount ?? 1));
@@ -152,6 +171,44 @@ export function applyPublicRunContinuationContext(
   context: Record<string, unknown>,
 ): void {
   const payload = legalAction.payload;
+  const rootChoice = state.pendingChoice;
+  if (
+    rootChoice?.source === "successful_run.corp_root_to_hq" &&
+    rootChoice.stateVersion === state.stateVersion
+  ) {
+    if (!isCardDefinitionId(rootChoice.sourceCardDefinitionId))
+      throw Error("public_root_to_hq_source_missing");
+    context.corpRootToHqOpenedDefinitionId = rootChoice.sourceCardDefinitionId;
+  }
+  if (typeof payload?.corpRootToHqReturned === "boolean") {
+    if (!isCardDefinitionId(payload.corpRootToHqSourceDefinitionId))
+      throw Error("public_root_to_hq_result_source_missing");
+    for (const key of [
+      "corpRootToHqSourceDefinitionId",
+      "corpRootToHqReturned",
+      "corpRootToHqServerId",
+      "corpRootToHqCreditsPaid",
+      "corpRootToHqTargetPosition",
+      "corpRootToHqTargetDefinitionId",
+    ])
+      if (payload[key] !== undefined) context[key] = payload[key];
+  }
+  if (payload?.encounterAgendaSubroutineCount !== undefined) {
+    const ids = String(payload.encounterAgendaSourceDefinitionIds)
+      .split(",")
+      .map(Number);
+    if (
+      !isCardDefinitionId(payload.encounterAgendaTargetDefinitionId) ||
+      ids.length !== payload.encounterAgendaSubroutineCount ||
+      !ids.length ||
+      ids.some((id) => !isCardDefinitionId(id))
+    )
+      throw Error("public_scored_encounter_subroutine_binding_invalid");
+    context.encounterAgendaSourceDefinitionIds = ids.join(",");
+    context.encounterAgendaTargetDefinitionId =
+      payload.encounterAgendaTargetDefinitionId;
+    context.encounterAgendaSubroutineCount = ids.length;
+  }
   if (
     payload?.encounterAugmentationOpened === true ||
     typeof payload?.encounterAugmentationAccepted === "boolean"
@@ -165,6 +222,9 @@ export function applyPublicRunContinuationContext(
       "encounterAugmentationAccepted",
       "encounterAugmentationCounterAmount",
       "encounterAugmentationCounterTotal",
+      "encounterAugmentationKind",
+      "encounterAugmentationStrength",
+      "encounterAugmentationDelayedCounterAmount",
     ])
       if (payload[key] !== undefined) context[key] = payload[key];
   }

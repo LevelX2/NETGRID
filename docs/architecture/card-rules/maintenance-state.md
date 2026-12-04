@@ -72,6 +72,33 @@ Zahlung gebunden. Die Aufdeckungen verwenden die normale Expose-Auflösung
 einschließlich Verhinderung. Weder der laufende Run noch das Aufdecken sind
 eine zweite Aktivierung der inzwischen abgeschalteten Quelle.
 
+## Bezahlte Verstärkung anderer ICE bei Runbeginn
+
+`boost_other_fort_ice_at_run_start` bindet eine schon bei Runbeginn aktive
+eigene ICE-Quelle an das bestehende Korp-Runbeginnfenster. Es entsteht kein
+zusätzliches Rezfenster. Vor der Abschaltung werden alle anderen aktuell
+schützenden ICE dieses Forts als vollständige Zielmenge gebunden; mindestens
+ein Ziel ist erforderlich. Auch ungerezzte oder überlastete Ziele zählen.
+Die aktuelle Choice und ihr gesamter Zielumfang werden vor Zahlung erneut geprüft.
+
+Die Quelle bezahlt `enter_maintenance`; die einzelnen positiven Beiträge in
+`RunState.runIceStrengthBonuses` gehören anschließend zum Run und nicht zur
+Aktivität der Quelle. Mehrere Kopien addieren sich. Die gemeinsame Stärkeberechnung
+verrechnet sie zusammen mit bestehenden Beiträgen und Belastung. Installierte
+Verschiebung und Derezzen erhalten die Zielbindung; Verlassen der Installation
+entfernt sie. Neue oder neu installierte ICE erben keinen Beitrag. Jedes Runende
+entfernt die Boni mit dem Runzustand, nicht den Überlastungsmarker.
+
+**Atlas (699, MW-C39)** verwendet +3 Stärke und Wartung für 1 Aktion + 3 Credits.
+Die Tests unter `tests/maintenance-window/atlas/` prüfen native Aktivierung,
+Grenzen, verdeckte Empfänger und späteren Rez, mehrere Kopien, Quellenverlust,
+neue Ziele, Runende, Wartung, Investment-Firm-Fortsetzung und Replay.
+Die native KI-Auswahl liegt beim vorhandenen Defense-Runbeginnowner.
+`apps/web/app/atlas-chronicle.test.tsx` prüft Angebot, Nutzung, Verzicht und
+Wartung im gerenderten ChroniclePanel in DE/EN/FR aus beiden Sichten. Öffentliche
+Ergebnisse nennen Quelle, Fort, Positionen, Betrag und Abschaltung; geheime
+Empfängeridentitäten bleiben privat.
+
 ## Wiederherstellung und Zustandsdauer
 
 Die normale Wartung ist nur bei installierter überlasteter Karte im eigenen
@@ -125,8 +152,9 @@ Einnahmen und weiteren Wirkungen bezahlt. Kein reparierbarer Zustand, fremde
 Quelle oder wiederholte Abschaltung erhält einen Ersatzpreis. Timing, konkrete
 Ziele und vollständige zusammengesetzte Wirkungen bleiben beim Ability-/Runowner.
 
-Der aktivierbare Verbund aus Abschaltung, festem öffentlichem Creditgewinn und
-normalem Run bestätigt seine ganze aktuelle Route vor der ersten Zahlung.
+Der aktivierbare Verbund aus Abschaltung, optionalem festem öffentlichem
+Creditgewinn und normalem Run bestätigt seine ganze aktuelle Route vor der
+ersten Zahlung.
 `game/card-implementation/prepaid-run-route.ts` verwendet dazu die tatsächlichen
 Kosten-, Gewinn-, Runstart- und Zahlungsowner auf einem privaten Zustandsklon.
 Kein legaler/bezahlbarer Zielserver bedeutet kein Angebot und keinen Teilgewinn.
@@ -136,6 +164,21 @@ exakt gebundene Runfortsetzung erlaubt. Diese Fortsetzung aktiviert die nun
 inaktive Quelle nicht neu und verbraucht weder eine zweite Aktion noch einen
 zweiten Gewinn. Quelle, Fähigkeit, Ziel, Gebühren, Phase und aktueller Zustand
 werden erneut geprüft. Ein Runstartpreis kann den gerade erhaltenen Gewinn nutzen.
+Auch ein Verbund ohne Creditgewinn verwendet diesen Owner. Er erhält die
+deklarierten Zielserver, das Zugriffslimit und die Bindung an das ursprünglich
+gewählte Fort über das Zahlungsfenster hinweg.
+
+**Alles auf einmal / All at Once (701, MW-R39)** nutzt diesen Vertrag für
+einen Run auf HQ oder F&E mit zwei zusätzlichen gespeicherten Zugriffen bei
+Erfolg auf dem gewählten Fort. Die Abschaltung liegt vor dem Run und zählt
+nicht als Überlastungsereignis innerhalb dieses Runs. Der bezahlte Run behält
+seine Wirkung bei Quellenverlust; eine andere Kopie gewährt keinen passiven
+Bonus. Wartung kostet regulär eine Aktion und zwei Credits.
+`all-at-once.test.ts` prüft beide Ziele, Kosten, MU, Zugriffslimits und
+-modifikatoren, Umleitung und Rückkehr, Quellenverlust, Abbruch, Wartung mit
+Rabatt sowie Bankfortsetzung und Replay. `all-at-once.native.test.ts` prüft
+echte KI-Entscheidungen für den Run und seine Bankfortsetzung im selben
+Runplan; daraus folgt keine Aussage über strategische Bevorzugung oder Balance.
 
 Aktivierte Fähigkeiten, neue Lifecycle-Auslösungen und passive Modifikatoren
 im überlasteten Zustand sind inaktiv. Einzigartigkeit und Installation bleiben
@@ -177,6 +220,35 @@ vorher gewählten Runursprung und anschließender Engine-Ausführung; der
 Runstart ist als einzelne echte Route isoliert, eine strategische Bevorzugung
 dieses Preps wird damit nicht behauptet. Die bestehende KI-Aufklärungswahl
 verwendet unverändert den Runwindow-Owner.
+
+## Erster normaler Wartungsabschluss
+
+`normalMaintenanceThisTurn` erfasst den erfolgreichen normalen
+`repair_card`-Abschluss je Controller und `turnSerial`, auch ohne aktive
+Belohnungsquelle. Erst nach vollständiger Zahlung und Markerentfernung
+erfasst `game/turn/normal-maintenance-rewards.ts` die dabei aktiven installierten
+Quellen mit `normalMaintenanceReward`. Jede Kopie entscheidet unabhängig;
+Ablehnen, spätere Installation oder Reaktivierung eröffnen keinen zweiten Anlass.
+Der nächste eigene Zug besitzt eine neue Seriennummer. Fehlgeschlagene Aktionen,
+Überlastungseintritt, Belastungsreparatur und Wiederherstellung durch andere
+Karten zählen nicht und verbrauchen den ersten normalen Abschluss nicht.
+
+**Wieder am Netz / Back Online (694, MW-R37)** verwendet diesen Vertrag:
+Installation 2, nicht einzigartig, optional zwei Karten je aktiver Kopie.
+Boxenteams passiver Rabatt bleibt anwendbar; sein Sammelmodus löst nicht aus,
+seine eigene normale Wartung dagegen schon. Die CardSpec bindet die freigegebene
+Studiofassung unverändert.
+
+`pendingNormalMaintenanceRewards` hält Wartungsziel, verbleibende Quellen
+und die laufende Ziehfolge im deterministischen Zustand. Die normale
+Runner-Ziehfunktion führt kleine Stapel, Ziehsteuer und Ziehersatz aus.
+Erst nach deren Abschluss folgt die nächste Kopie. Die Choice projiziert
+nur Zählwerte und eigene bekannte Quellen; gezogene Identitäten bleiben privat.
+Die Chronik nennt Wartungsziel, Quelle, Auswahlbeginn, tatsächliches Ziehen
+oder Verzicht in DE/EN/FR. Engine-Szenarien prüfen Stapelbarkeit, Zuggrenze,
+Kosten, ungültige Aktionen, Boxenteam, Unterbrechung, Reconnect und Replay;
+native KI-Szenarien prüfen Auswahl und Anwendung im bestehenden
+Handentwicklungsowner.
 
 ## Wartung durch andere Karten und normale Ermäßigung
 

@@ -6,6 +6,7 @@ import {
 } from "@netgrid/shared";
 import { mustInstance, runnerInstalledCardIds } from "./card-server-lookup";
 import { nextCanonicalRemoteServerId } from "./remote-server-id";
+import { requireRunnerTurnRunHistory } from "../../mechanics/runner-turn-run-history";
 import { clearCardCounters } from "./turn-flags-counters";
 import { cardImplementationForDefinitionId } from "../../card-implementations/registry";
 
@@ -60,6 +61,12 @@ export function removeFromAllZones(state: GameState, cardId: string): void {
       );
       if (state.run.encounterEndIceCounters.length === 0)
         delete state.run.encounterEndIceCounters;
+    }
+    if (state.run?.runIceStrengthBonuses) {
+      state.run.runIceStrengthBonuses = state.run.runIceStrengthBonuses.filter(
+        record => record.targetIceId !== cardId,
+      );
+      if (!state.run.runIceStrengthBonuses.length) delete state.run.runIceStrengthBonuses;
     }
     if (state.run?.encounterIceStrengthBonuses) {
       state.run.encounterIceStrengthBonuses =
@@ -201,6 +208,13 @@ export function cleanupEmptyRemotes(state: GameState): void {
   const collapsedServerIds = [...previousServerIds].filter(
     (serverId) => !remainingServerIds.has(serverId),
   );
+  if (collapsedServerIds.length > 0) {
+    const history = requireRunnerTurnRunHistory(state);
+    for (const key of ["current", "previous"] as const) {
+      if (history[key] !== null)
+        history[key] = history[key].filter((id) => remainingServerIds.has(id));
+    }
+  }
   if (state.spyCountersByServer && collapsedServerIds.length > 0) {
     const nextSpyCounters = { ...state.spyCountersByServer };
     for (const serverId of collapsedServerIds) delete nextSpyCounters[serverId];

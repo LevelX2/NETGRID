@@ -83,7 +83,6 @@ export function assessIceMaintenanceRepair(
     candidate.sourceDefinitionId !== q.sourceDefinitionId ||
     (operation &&
       (!effectFacts ||
-        effectFacts.targets.length !== 1 ||
         effectFacts.targets[0]?.card.instanceId !== source.instanceId ||
         effectFacts.cost.clicks !== q.currentCost.clicks ||
         effectFacts.cost.credits !== q.currentCost.credits)) ||
@@ -125,7 +124,12 @@ export function assessIceMaintenanceRepair(
       fort!.ice
         .filter(
           (c) =>
-            c.rezzed && (!c.maintenance || c.instanceId === source.instanceId),
+            c.rezzed &&
+            (!c.maintenance ||
+              c.instanceId === source.instanceId ||
+              effectFacts?.targets.some(
+                (t) => t.card.instanceId === c.instanceId,
+              )),
         )
         .map((c) => c.instanceId),
     ) ||

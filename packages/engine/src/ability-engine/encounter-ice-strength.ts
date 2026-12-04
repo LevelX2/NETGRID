@@ -9,6 +9,7 @@ import type {
 import { isInstalledRunnerCard } from "../mechanics/maintenance-state";
 import { CARD_DEFINITIONS_BY_ID } from "../card-definitions";
 import { resolveEncounterEndIceCounters } from "./installed-ice-counters";
+import { isCurrentTemporaryIceEncounter } from "../mechanics/temporary-ice-encounter";
 
 export type EncounterIceStrengthBinding = {
   runId: RunId;
@@ -21,15 +22,29 @@ export type EncounterIceStrengthBinding = {
 function currentTarget(
   state: GameState,
   serverId: Exclude<ServerId, "new_remote">,
+  allowTemporary = false,
 ): EncounterIceStrengthBinding | undefined {
   const run = state.run;
   if (
     state.timingPoint !== "run.encounter_ice" ||
     run?.phase !== "encounter_ice" ||
-    !run.encounteredIceId ||
-    run.position.kind !== "ice" ||
-    run.position.serverId !== serverId
+    !run.encounteredIceId
   )
+    return undefined;
+  if (
+    allowTemporary &&
+    run.attackedServerId === serverId &&
+    isCurrentTemporaryIceEncounter(state, run.encounteredIceId)
+  )
+    return {
+      runId: run.runId,
+      stateVersion: state.stateVersion,
+      sourceServerId: serverId,
+      targetIceId: run.encounteredIceId,
+      targetDefinitionId:
+        state.cardInstances[run.encounteredIceId]!.definitionId,
+    };
+  if (run.position.kind !== "ice" || run.position.serverId !== serverId)
     return undefined;
   const server = state.corp.servers.find(
     (candidate) => candidate.id === serverId,
@@ -52,6 +67,18 @@ function currentTarget(
     targetIceId: run.encounteredIceId,
     targetDefinitionId: target.definitionId,
   };
+}
+
+/** A self effect binds the actual installed or explicitly temporary encounter. */
+export function currentEncounterSelfStrengthTarget(
+  state: GameState,
+  sourceId: CardInstanceId,
+): EncounterIceStrengthBinding {
+  const run = state.run;
+  const binding = run && currentTarget(state, run.attackedServerId, true);
+  if (!binding || binding.targetIceId !== sourceId)
+    throw Error("encounter_self_strength_binding_invalid");
+  return binding;
 }
 
 /** This pre-cost lookup requires the actual active Root source on the target fort. */
@@ -126,7 +153,11 @@ export function addEncounterIceStrengthBonus(
   sourceDefinitionId: CardDefinitionId,
   amount: number,
 ): void {
-  const current = currentTarget(state, binding.sourceServerId);
+  const current = currentTarget(
+    state,
+    binding.sourceServerId,
+    sourceId === binding.targetIceId,
+  );
   if (
     !current ||
     current.runId !== binding.runId ||
