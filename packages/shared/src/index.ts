@@ -602,6 +602,7 @@ export type ResolvedGameEffectKind =
   | "trash_card"
   | "purge_counters"
   | "counter_change"
+  | "icebreaker_strength_change"
   | "gain_actions"
   | "add_tags"
   | "remove_tags"
@@ -626,6 +627,8 @@ export type ResolvedGameEffect<Id extends string | number = string> = {
   remainingCounters?: number;
   addedCounterAmount?: number;
   counterMutation?: PublicCounterMutation;
+  /** Public recipient of a continuous strength contribution change. */
+  targetCardInstanceId?: CardInstanceId;
   tagsAdded?: number;
   runnerTagsAfter?: number;
   redactedKind?: string;

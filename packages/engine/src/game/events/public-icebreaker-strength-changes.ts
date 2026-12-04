@@ -1,0 +1,62 @@
+import type { GameState, PublicResolvedGameEffect } from "@netgrid/shared";
+import {
+  icebreakerStrengthContributions,
+  type IcebreakerStrengthContribution,
+} from "../../ability-engine/icebreaker-strength-modifiers";
+import { cardDefinitionForInstance } from "../../ability-engine/card-implementation-modifiers";
+
+/** Public installed sources/recipients only. Never publish the conditional ICE. */
+export function publicIcebreakerStrengthChanges(
+  previous: GameState,
+  current: GameState,
+): Omit<PublicResolvedGameEffect, "effectId">[] {
+  const aggregate = (state: GameState) => {
+    const result = new Map<string, IcebreakerStrengthContribution>();
+    for (const contribution of icebreakerStrengthContributions(state)) {
+      const key = JSON.stringify([
+        contribution.sourceCardInstanceId,
+        contribution.targetCardInstanceId,
+      ]);
+      const existing = result.get(key);
+      result.set(key, {
+        ...contribution,
+        amount: contribution.amount + (existing?.amount ?? 0),
+      });
+    }
+    return result;
+  };
+  const before = aggregate(previous),
+    after = aggregate(current);
+  return [...new Set([...before.keys(), ...after.keys()])]
+    .sort()
+    .flatMap((key) => {
+      const old = before.get(key),
+        next = after.get(key);
+      const amount = (next?.amount ?? 0) - (old?.amount ?? 0);
+      if (!amount) return [];
+      const entry = next ?? old!;
+      const state = next ? current : previous;
+      const source = cardDefinitionForInstance(
+        state,
+        entry.sourceCardInstanceId,
+      );
+      const target = cardDefinitionForInstance(
+        state,
+        entry.targetCardInstanceId,
+      );
+      return [
+        {
+          kind: "icebreaker_strength_change" as const,
+          visibility: "public" as const,
+          side: "runner" as const,
+          amount,
+          sourceCardInstanceId: entry.sourceCardInstanceId,
+          sourceDefinitionId: source.id,
+          sourceTitle: source.title,
+          targetCardInstanceId: entry.targetCardInstanceId,
+          cardDefinitionId: target.id,
+          cardTitle: target.title,
+        },
+      ];
+    });
+}

@@ -1,3 +1,4 @@
+import { icebreakerStrengthModifier } from "../../ability-engine/icebreaker-strength-modifiers";
 import { CARD_DEFINITIONS_BY_ID } from "../../card-definitions";
 import {
   type CardInstanceId,
@@ -228,7 +229,16 @@ export function visibleRunnerBreakExchangeFacts(
   );
   const reads = activeRunnerRig.map((breaker) =>
     quoteRunnerBreak({
-      breaker,
+      breaker:
+        typeof breaker.strength === "number"
+          ? {
+              ...breaker,
+              strength:
+                breaker.strength -
+                icebreakerStrengthModifier(state, breaker.instanceId) +
+                icebreakerStrengthModifier(state, breaker.instanceId, iceId),
+            }
+          : breaker,
       ice: projectedVisibleIce,
       endTheRunCount,
       additionalBreakCost:

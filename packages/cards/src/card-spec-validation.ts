@@ -612,6 +612,7 @@ export function assertCardSpecContract(spec: CardSpec): void {
     }
   assertVirusCounterScope(engine.virusCounter);
   assertIceStrengthModifierBindings(engine.modifiers);
+  assertIcebreakerStrengthModifiers(engine.modifiers, identity.side);
   assertEncounterSubroutineModifiers(
     engine.modifiers,
     identity.side,
@@ -1500,22 +1501,51 @@ function assertPostPassIceMoveWindows(engine: Record<string, unknown>): void {
     engine.fortRunWindows,
     "$cardSpec.engine.fortRunWindows",
   ).entries()) {
-    if ((entry as Record<string, unknown>).kind === "boost_other_fort_ice_at_run_start") {
+    if (
+      (entry as Record<string, unknown>).kind ===
+      "boost_other_fort_ice_at_run_start"
+    ) {
       const path = `$cardSpec.engine.fortRunWindows[${i}]`;
-      const rule = closedObject(entry, new Set([
-        "kind", "timing", "costs", "target", "minimumTargets", "amount",
-        "duration", "visibility", "capabilityKey", "addressability",
-      ]), path);
+      const rule = closedObject(
+        entry,
+        new Set([
+          "kind",
+          "timing",
+          "costs",
+          "target",
+          "minimumTargets",
+          "amount",
+          "duration",
+          "visibility",
+          "capabilityKey",
+          "addressability",
+        ]),
+        path,
+      );
       const costs = denseArray(rule.costs, `${path}.costs`);
-      if (costs.length !== 1) invalid(path, "requires exactly one overload cost");
-      const cost = closedObject(costs[0], new Set(["kind", "amount"]), `${path}.costs[0]`);
-      if (engine.maintenance === undefined ||
-          rule.timing !== "run_start_before_first_approach" ||
-          rule.target !== "all_other_ice_on_source_fort" ||
-          rule.minimumTargets !== 1 || rule.duration !== "run" ||
-          rule.visibility !== "public" || !Number.isSafeInteger(rule.amount) ||
-          Number(rule.amount) <= 0 || cost.kind !== "enter_maintenance" || cost.amount !== 1)
-        invalid(path, "requires source overload and a positive run-bound bonus to all other fort ICE");
+      if (costs.length !== 1)
+        invalid(path, "requires exactly one overload cost");
+      const cost = closedObject(
+        costs[0],
+        new Set(["kind", "amount"]),
+        `${path}.costs[0]`,
+      );
+      if (
+        engine.maintenance === undefined ||
+        rule.timing !== "run_start_before_first_approach" ||
+        rule.target !== "all_other_ice_on_source_fort" ||
+        rule.minimumTargets !== 1 ||
+        rule.duration !== "run" ||
+        rule.visibility !== "public" ||
+        !Number.isSafeInteger(rule.amount) ||
+        Number(rule.amount) <= 0 ||
+        cost.kind !== "enter_maintenance" ||
+        cost.amount !== 1
+      )
+        invalid(
+          path,
+          "requires source overload and a positive run-bound bonus to all other fort ICE",
+        );
       continue;
     }
     if (
@@ -1590,9 +1620,10 @@ function assertPostPassIceMoveWindows(engine: Record<string, unknown>): void {
       );
       if (
         rule.timing !== "run_start_before_first_approach" ||
-        rule.target !== (rule.kind === "swap_rezzed_ice_between_forts_at_run_start"
-          ? "rezzed_ice_pair_on_source_and_other_own_forts"
-          : "rezzed_ice_on_other_own_fort") ||
+        rule.target !==
+          (rule.kind === "swap_rezzed_ice_between_forts_at_run_start"
+            ? "rezzed_ice_pair_on_source_and_other_own_forts"
+            : "rezzed_ice_on_other_own_fort") ||
         rule.visibility !== "public" ||
         cost.kind !== "credit" ||
         !Number.isSafeInteger(cost.amount) ||
@@ -2161,6 +2192,55 @@ function assertEncounterSubroutineModifiers(
       invalid(
         path,
         "encounter subroutine requires a scored Corp agenda and an active rezzed strained ICE",
+      );
+  });
+}
+
+function assertIcebreakerStrengthModifiers(
+  value: unknown,
+  side: unknown,
+): void {
+  if (value === undefined) return;
+  denseArray(value, "$cardSpec.engine.modifiers").forEach((entry, index) => {
+    if ((entry as Record<string, unknown>).kind !== "icebreaker_strength")
+      return;
+    const path = `$cardSpec.engine.modifiers[${index}]`;
+    const rule = closedObject(
+      entry,
+      new Set([
+        "kind",
+        "operation",
+        "amount",
+        "activeWhile",
+        "sourceZone",
+        "target",
+        "condition",
+        "visibility",
+      ]),
+      path,
+    );
+    const condition = closedObject(
+      rule.condition,
+      new Set(["kind", "counterType", "minimum"]),
+      `${path}.condition`,
+    );
+    if (
+      side !== "runner" ||
+      rule.operation !== "increase" ||
+      !Number.isSafeInteger(rule.amount) ||
+      Number(rule.amount) <= 0 ||
+      rule.activeWhile !== "installed" ||
+      rule.sourceZone !== "runner_installed" ||
+      rule.target !== "own_active_installed_icebreakers" ||
+      rule.visibility !== "public" ||
+      condition.kind !== "encountered_ice_counter_at_least" ||
+      condition.counterType !== "strain" ||
+      !Number.isSafeInteger(condition.minimum) ||
+      Number(condition.minimum) <= 0
+    )
+      invalid(
+        path,
+        "requires active installed Runner icebreakers and a positive encountered ICE counter threshold",
       );
   });
 }

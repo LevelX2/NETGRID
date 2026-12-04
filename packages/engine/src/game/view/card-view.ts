@@ -1,3 +1,4 @@
+import { icebreakerStrengthModifier } from "../../ability-engine/icebreaker-strength-modifiers";
 import { runnerIceStrengthReductionsIgnored } from "../../ability-engine/encounter-ice-strength";
 import { relativeIceStrengthBonusFor } from "../../mechanics/relative-ice-strength";
 import { isRemoteServerId } from "@netgrid/shared";
@@ -152,6 +153,7 @@ function visibleKnownCardWithReferenceViewer(
         : visibleBaseStrength +
           instance.strengthModifier +
           hostedProgramStrengthModifier(state, id) +
+          icebreakerStrengthModifier(state, id) +
           icebreakerStrengthModifierFromDeclarativeCounters(state, id) +
           temporaryBreakerStrengthBonusUntilEndOfTurn(state, id) +
           runRemainderStrengthBonus -

@@ -1,0 +1,89 @@
+import type { CardInstanceId, GameState } from "@netgrid/shared";
+import {
+  activeCardImplementationModifiersForRunnerInstalled,
+  cardDefinitionForInstance,
+  effectiveCardHasNormalizedSubtype,
+  isPublicRunnerInstalledModifier,
+} from "./card-implementation-modifiers";
+import { isInstalledRunnerCard } from "../mechanics/maintenance-state";
+
+export type IcebreakerStrengthContribution = {
+  sourceCardInstanceId: CardInstanceId;
+  targetCardInstanceId: CardInstanceId;
+  amount: number;
+};
+
+function activeRunnerInstallation(
+  state: GameState,
+  id: CardInstanceId,
+): boolean {
+  const instance = state.cardInstances[id];
+  return (
+    isInstalledRunnerCard(state, id) &&
+    instance?.controller === "runner" &&
+    instance.faceup &&
+    instance.rezzed &&
+    !instance.maintenance
+  );
+}
+
+/** The optional ICE binding is only for an explicitly requested encounter quote.
+ * Live consumers use the current encounter, never an approach or remembered ICE. */
+export function icebreakerStrengthContributions(
+  state: GameState,
+  encounteredIceId: CardInstanceId | undefined = state.run?.phase ===
+  "encounter_ice"
+    ? state.run.encounteredIceId
+    : undefined,
+): IcebreakerStrengthContribution[] {
+  if (!encounteredIceId) return [];
+  const ice = state.cardInstances[encounteredIceId];
+  if (!ice || cardDefinitionForInstance(state, encounteredIceId).type !== "ice")
+    throw new Error("icebreaker_strength_encounter_ice_missing");
+  const contributions: IcebreakerStrengthContribution[] = [];
+  for (const active of activeCardImplementationModifiersForRunnerInstalled(
+    state,
+    "icebreaker_strength",
+  )) {
+    const { modifier, sourceCardInstanceId } = active;
+    if (
+      !isPublicRunnerInstalledModifier(modifier) ||
+      !activeRunnerInstallation(state, sourceCardInstanceId)
+    )
+      continue;
+    if (
+      (ice.counters?.[modifier.condition.counterType] ?? 0) <
+      modifier.condition.minimum
+    )
+      continue;
+    for (const targetCardInstanceId of state.runner.rig.programs) {
+      if (
+        !activeRunnerInstallation(state, targetCardInstanceId) ||
+        !effectiveCardHasNormalizedSubtype(
+          state,
+          targetCardInstanceId,
+          "icebreaker",
+        )
+      )
+        continue;
+      contributions.push({
+        sourceCardInstanceId,
+        targetCardInstanceId,
+        amount: modifier.amount,
+      });
+    }
+  }
+  return contributions;
+}
+
+export function icebreakerStrengthModifier(
+  state: GameState,
+  breakerId: CardInstanceId,
+  encounteredIceId?: CardInstanceId,
+): number {
+  return icebreakerStrengthContributions(state, encounteredIceId).reduce(
+    (sum, entry) =>
+      sum + (entry.targetCardInstanceId === breakerId ? entry.amount : 0),
+    0,
+  );
+}

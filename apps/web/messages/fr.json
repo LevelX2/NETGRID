@@ -2377,6 +2377,8 @@
       "actionResolved": "{subject} : effectué une action."
     },
     "effect": {
+      "icebreakerStrengthAdded": "Bonus de force de {source} pour {card} : +{amount}.",
+      "icebreakerStrengthEnded": "Le bonus de force de {source} pour {card} prend fin (−{amount}).",
       "redacted": "Un effet caché résolu.",
       "creditsGained": "{subject} : vous avez obtenu {amount, plural, one {# crédit} other {# crédits}} grâce à {source}.",
       "hostedCreditsTaken": "{subject} : a reçu {amount, plural, one {# crédit} other {# crédits}} de {source}.",

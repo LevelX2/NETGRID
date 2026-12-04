@@ -2301,6 +2301,8 @@
       "actionResolved": "{subject}: Aktion ausgeführt."
     },
     "effect": {
+      "icebreakerStrengthAdded": "Stärkebeitrag von {source} für {card}: +{amount}.",
+      "icebreakerStrengthEnded": "Stärkebeitrag von {source} für {card} endet (−{amount}).",
       "redacted": "Ein verdeckter Effekt wurde aufgelöst.",
       "creditsGained": "{subject}: {amount, plural, one {# Credit} other {# Credits}} durch {source} erhalten.",
       "hostedCreditsTaken": "{subject}: {amount, plural, one {# Credit} other {# Credits}} von {source} erhalten.",

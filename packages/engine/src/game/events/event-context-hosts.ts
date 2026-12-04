@@ -12,6 +12,7 @@ import {
 import type { BreachStateHost } from "../access/breach-state";
 import { definitionFor, mustInstance } from "../state/card-server-lookup";
 import { configureBuildEventHost, type BuildEventHost } from "./build-event";
+import { icebreakerStrengthModifier } from "../../ability-engine/icebreaker-strength-modifiers";
 import { icebreakerStrengthModifierFromDeclarativeCounters } from "../../ability-engine/effective-values";
 
 export type EventContextHostCompositionHost = {
@@ -69,7 +70,8 @@ export function createEventContextHostComposition(
       mustInstance(state.cardInstances, cardId).strengthModifier +
       cards.hostedProgramStrengthModifier(state, cardId) -
       cards.cardCounter(state, cardId, "breaker_strength_penalty") +
-      icebreakerStrengthModifierFromDeclarativeCounters(state, cardId),
+      icebreakerStrengthModifierFromDeclarativeCounters(state, cardId) +
+      icebreakerStrengthModifier(state, cardId),
     creditCostForAction: context.creditCostForAction,
     definitionFor,
     pumpAmountForLegalAction: context.pumpAmountForLegalAction,

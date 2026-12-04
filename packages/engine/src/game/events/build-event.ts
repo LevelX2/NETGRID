@@ -22,6 +22,7 @@ import {
   buildPublicAbilitySchemaContext,
   abilityPayloadDiscriminatorEntries,
 } from "../../mechanics/public-payload-schema";
+import { publicIcebreakerStrengthChanges } from "./public-icebreaker-strength-changes";
 import { publicCounterMutationsForEvent } from "../counters/public-counter-mutations";
 
 export type BuildEventHost = {
@@ -96,7 +97,8 @@ export function buildEventWithHost(
   );
   if (legalAction.type === "set_hosted_credit_reservation") {
     const source = state.cardInstances[legalAction.source];
-    if (!source) throw new Error("public_hosted_credit_reservation_source_missing");
+    if (!source)
+      throw new Error("public_hosted_credit_reservation_source_missing");
     actionContext.sourceCardInstanceId = source.instanceId;
     actionContext.sourceDefinitionId = source.definitionId;
     actionContext.hostedCreditsReserved = source.hostedCreditsReserved === true;
@@ -107,6 +109,10 @@ export function buildEventWithHost(
       ...effect,
       effectId,
     }));
+  for (const change of publicIcebreakerStrengthChanges(previousState, state)) {
+    resolvedEffects ??= [];
+    resolvedEffects.push({ ...change, effectId: resolvedEffects.length });
+  }
   const startedRun =
     state.run && state.run.runId !== previousState.run?.runId
       ? state.run
