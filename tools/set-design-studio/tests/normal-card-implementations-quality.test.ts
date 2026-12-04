@@ -15,6 +15,8 @@ test("normale registrierte Codepräsenz benötigt weder eine externe Registry no
     artifactHash: f.revision.hash,
     cardDefinitionId: 625,
     setId: "maintenance-window",
+    printingId: "maintenance_window_pilot_005_service-retainer",
+    collectorNumber: "MW-R17",
     specPath: f.sourcePath,
     specSHA256: createHash("sha256").update(f.body).digest("hex"),
     matchesPrintedDraft: true,

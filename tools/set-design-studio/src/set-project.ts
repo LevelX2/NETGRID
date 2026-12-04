@@ -115,6 +115,10 @@ export type ArtifactRevision = {
   };
   hash: string;
 };
+export type SetProjectCatalogEntry = {
+  project: SetProject;
+  artifacts: readonly ArtifactRevision[];
+};
 export type DesignRevisionDecision = {
   kind: "design_revision_commit";
   revisionId: string;
@@ -624,6 +628,23 @@ export class SetProjectRepository {
           )
           .all(projectId) as { value: string }[]
       ).map((row) => JSON.parse(row.value) as SetProject),
+    );
+  }
+  catalog(): readonly SetProjectCatalogEntry[] {
+    return freeze(
+      (
+        this.db.prepare("SELECT id FROM set_projects ORDER BY rowid").all() as {
+          id: string;
+        }[]
+      ).map(({ id }) => {
+        const project = this.getProject(id);
+        return {
+          project,
+          artifacts: Object.values(project.artifactHeads).map((revisionId) =>
+            this.getArtifactRevision(revisionId),
+          ),
+        };
+      }),
     );
   }
   reviseProject(
