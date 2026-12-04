@@ -3027,6 +3027,25 @@ async function routeHttp(
       return;
     }
 
+    const privateReplayProofRoute =
+      /^\/api\/storage\/maintenance\/matches\/([^/]+)\/private-replay-proof$/.exec(url.pathname);
+    if (privateReplayProofRoute && request.method === "GET") {
+      if (!isLocalProductProfile(deploymentConfig) ||
+          !isMaintenanceClientAddressAllowed(request.socket.remoteAddress)) {
+        sendJson(response, 403, { error: { code: "private_replay_proof_local_only" } });
+        return;
+      }
+      if (!checkRateLimit(response, rateLimiter, "token_probe", request,
+        deploymentConfig, `storage-private-replay-proof:${privateReplayProofRoute[1]}`)) return;
+      const proof = await service.storageMaintenancePrivateReplayProof(
+        decodeURIComponent(privateReplayProofRoute[1] ?? ""),
+      );
+      response.setHeader("cache-control", "no-store");
+      sendJson(response, !proof ? 404 : proof.status === "available" ? 200 : 409,
+        proof ?? { error: { code: "not_found" } });
+      return;
+    }
+
     const currentAiInputRoute =
       /^\/api\/storage\/maintenance\/analysis\/matches\/([^/]+)\/current-ai-input$/.exec(
         url.pathname,

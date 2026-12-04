@@ -186,6 +186,7 @@ import {
   preActionStateSnapshotId,
   type StateSnapshotId,
 } from "./state-snapshot-id";
+import { maintenancePrivateReplayProof } from "./maintenance-private-replay-proof";
 
 export type MatchStatus = ApiMatchStatus;
 export type HostSideSelection = Side | "random";
@@ -5082,6 +5083,13 @@ export class MultiplayerService {
     filters?: StorageMaintenanceMatchAnalysisFilters,
   ): Promise<StorageMaintenanceMatchAnalysisBundle | undefined> {
     return this.storage.maintenanceMatchAnalysis?.(matchId, filters);
+  }
+
+  async storageMaintenancePrivateReplayProof(matchId: string) {
+    return this.withMatchLock(matchId, async () => {
+      const record = await this.storage.load(matchId);
+      return record ? maintenancePrivateReplayProof(record) : undefined;
+    });
   }
 
   async storageMaintenanceCurrentAiInput(matchId: string) {

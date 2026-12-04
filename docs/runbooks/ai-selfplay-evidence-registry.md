@@ -52,6 +52,16 @@ Idempotenzschlüssel enthalten. Das Ersetzen durch die ausgewählte normale
 Installation verliert den tatsächlichen Zufallsschritt. Fehlende originale
 Replayaktionen sind ein sichtbarer Sicherungsfehler.
 
+Der authentifizierte lokale GET-Endpunkt
+`/api/storage/maintenance/matches/:id/private-replay-proof` exportiert dafür
+bei KI-gegen-KI-Partien die vollständige Erzeugungskonfiguration, zugeordneten
+Decksnapshots, das unveränderte private Engine-Journal und beide getrennten
+Zufallsprotokolle. Er gehört nicht zur anonymen Analyse-Whitelist und ist im
+Internetprofil gesperrt. Fehlende Initialdaten, widersprüchliche Deckbindung,
+abweichende Initialhashes oder lückenhafte Originalaktionen ergeben einen
+sichtbaren `unavailable`-Nachweis. Sessions und Tokens werden nicht exportiert.
+Der Export allein ersetzt die nachfolgende datenbankfreie Replayprüfung nicht.
+
 Vor dem Löschen der Laufzeitdaten muss der kompakte Nachweis ohne Datenbank
 gegen den exakten Quellstand nachgespielt werden. Seed, vollständige Decklisten,
 Erzeugungskonfiguration, Originalaktionen und Zufallsprotokoll müssen denselben
