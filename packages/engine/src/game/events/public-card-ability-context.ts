@@ -61,7 +61,7 @@ export function applyPublicCardAbilityContext(
       targetCardDefinitionId,
     } = legalAction.payload;
     if (
-      repairedCardCount !== 1 ||
+      (repairedCardCount !== 1 && repairedCardCount !== 2) ||
       typeof paidRepairCredits !== "number" ||
       !Number.isSafeInteger(paidRepairCredits) ||
       paidRepairCredits < 0 ||
@@ -72,6 +72,15 @@ export function applyPublicCardAbilityContext(
       throw Error("public_operation_repair_result_binding_missing");
     context.repairedCardCount = repairedCardCount;
     context.paidRepairCredits = paidRepairCredits;
+    for (const key of [
+      "maintenanceRepairTargets",
+      "maintenanceRepairTargetDefinitionIds",
+      "maintenanceRepairDrawnCards",
+      "maintenanceRepairDrawPending",
+    ] as const) {
+      const value = legalAction.payload[key];
+      if (value !== undefined) context[key] = value;
+    }
     if (maintenanceRepairTargetPublic)
       context.targetCardDefinitionId = targetCardDefinitionId;
   }

@@ -16,8 +16,11 @@ import { corpIceRezCreditsAvailable } from "../payment/corp-ice-rez-payment";
 import {
   maintenanceRepairSelections,
   quoteMaintenanceRepairTargets,
-  resolveMaintenanceRepairSelection,
 } from "../../mechanics/maintenance-repair";
+import {
+  maintenanceRepairOperationTargetIds,
+  resolveMaintenanceRepairOperation,
+} from "./corp-maintenance-repair";
 import type {
   CardCorpUtilityImplementation,
   CardEffectImplementation,
@@ -228,38 +231,15 @@ export function resolveCorpOperation(
   legalAction: LegalAction,
 ): void {
   if (hasPrintedCostOnPlayCardImplementation(definition)) {
-    const repair = onPlayCardImplementationEffects(definition).find(
-      (e) => e.kind === "repair_maintained_cards",
-    );
-    if (repair?.kind === "repair_maintained_cards") {
-      const source = sourceCardIdFromAction(legalAction),
-        target = legalAction.payload?.targetCardId;
-      if (repair.maxTargets !== 1 || typeof target !== "string")
-        throw Error("operation_repair_target_binding_invalid");
-      const selection = quoteMaintenanceRepairTargets(
+    if (
+      resolveMaintenanceRepairOperation(
         host.state,
-        "corp",
-        source,
-        repair,
-        [target],
-      );
-      if (!selection) throw Error("operation_repair_target_unavailable");
-      resolveMaintenanceRepairSelection(host.state, repair, selection);
-      const targetCard = host.state.cardInstances[target];
-      if (!targetCard) throw Error("operation_repair_result_target_missing");
-      const targetPublic =
-        targetCard.rezzed === true || targetCard.faceup === true;
-      legalAction.payload = {
-        ...(legalAction.payload ?? {}),
-        repairedCardCount: selection.targets.length,
-        paidRepairCredits: selection.creditCost,
-        maintenanceRepairTargetPublic: targetPublic,
-        ...(targetPublic
-          ? { targetCardDefinitionId: targetCard.definitionId }
-          : {}),
-      };
+        definition,
+        legalAction,
+        host.corp.drawCorpCards,
+      )
+    )
       return;
-    }
     host.cardImplementation.executeOnPlayAbility(
       legalAction,
       definition,
@@ -655,15 +635,12 @@ export function onPlayCardImplementationVariableOperationCreditCostForAction(
     (e) => e.kind === "repair_maintained_cards",
   );
   if (repair?.kind === "repair_maintained_cards") {
-    const target = legalAction.payload?.targetCardId;
-    if (repair.maxTargets !== 1 || typeof target !== "string")
-      throw Error("operation_repair_target_binding_invalid");
     const selection = quoteMaintenanceRepairTargets(
       state,
       "corp",
       sourceCardIdFromAction(legalAction),
       repair,
-      [target],
+      maintenanceRepairOperationTargetIds(legalAction),
     );
     if (!selection) throw Error("operation_repair_target_unavailable");
     return (
@@ -801,8 +778,6 @@ export function cardImplementationOperationLegalActions(
     (e) => e.kind === "repair_maintained_cards",
   );
   if (repair?.kind === "repair_maintained_cards") {
-    if (repair.maxTargets !== 1)
-      throw Error("operation_repair_multiplicity_unsupported");
     const binding = onPlayAbilityBindingForDefinition(definition);
     if (!binding) throw Error("operation_repair_capability_missing");
     const normalCredits = fixedPlayCostCredits(definition) + additionalCost;
@@ -817,13 +792,18 @@ export function cardImplementationOperationLegalActions(
           host.state,
           "corp",
           "play_operation",
-          `${definition.title}: ${definitionFor(host.state, q.targets[0]!.cardInstanceId).title} reparieren`,
+          "Wartung durchführen",
           cardId,
           [{ clicks: clickCost, credits: normalCredits + q.creditCost }],
           {
             ...onPlayAbilityBindingPayload(binding),
             cardId,
             targetCardId: q.targets[0]!.cardInstanceId,
+            ...(q.targets[1]
+              ? {
+                  maintenanceRepairSecondTargetId: q.targets[1].cardInstanceId,
+                }
+              : {}),
             cardImplementationEffectKind: "repair_maintained_cards",
             maintenanceRepairCredits: q.creditCost,
           },

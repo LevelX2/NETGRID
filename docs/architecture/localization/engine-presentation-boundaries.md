@@ -248,6 +248,16 @@ Auswahl; geplante Mengen gelten weiterhin nicht als ausgeführt.
 
 Wartungsfenster verwendet diesen Vertrag auch für Einzelaktionen. Vorrangrelais,
 Vorschuss und Die Stadt schläft nie nennen Credit- beziehungsweise Ziehergebnisse.
+Wartungsoperationen veröffentlichen ihre tatsächlich wiederhergestellten
+Ziele mit historischem Fort, Bereich und Position in
+`maintenanceRepairTargets`. Definitionen stehen darin nur bei öffentlich
+bekannten Zielen; die gezogenen Karten bleiben privat. Die Chronik nennt
+Quelle, alle Ziele, Zahlung und tatsächliche Ziehmenge beziehungsweise eine
+noch offene Ziehauswahl. `while-were-at-it-chronicle.test.tsx` prüft native
+Einzel-/Paarereignisse im gerenderten ChroniclePanel in DE/EN/FR aus beiden
+Sichten. Die Handmenüregression prüft dieselben gebundenen Ziele im nativen
+und nummerierten Angebot.
+
 Boxenteams `repairedCardCount` und `paidRepairCredits` stammen aus der
 ausgeführten Reparatur und werden durch `public-card-ability-context.ts`
 veröffentlicht. ICE-Stärkeänderungen veröffentlichen dort ihren tatsächlichen

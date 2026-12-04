@@ -123,6 +123,25 @@ führt sie in fester Reihenfolge aus und bündelt ihre Diagnosen. Deckprüfung
 und direkte Effektkommandos sind über
 `@netgrid/engine/test-fixtures/rules-scenarios` für Engine-Tests erreichbar.
 
+## Mehrzielwartung mit anschließendem Ziehen
+
+**In einem Aufwasch / While We're at It (696, MW-C37)** verwendet die gemeinsame
+`repair_maintained_cards`-Mehrzielquote als normale Operation mit 0 Spielcredits und einer Spielaktion.
+Ein oder zwei Ziele zahlen ihre vollen gedruckten Wartungscredits. Der
+Operationsowner bindet beide Ziele vor der Zahlung an dieselbe Action-ID;
+`game/play/corp-maintenance-repair.ts` entfernt danach alle gebundenen
+Überlastungsmarker und führt den folgenden `draw_cards`-Effekt genau einmal
+über den normalen Korp-Ziehowner aus. Eine Ziehersetzung darf diesen letzten
+Schritt mit einer privaten Choice unterbrechen; die Wartung wird nicht erneut
+bezahlt oder ausgeführt. Fehlende gedruckte Kosten sind kein Nullpreis.
+Andere Marker und der Rezstatus bleiben erhalten. Die Operation löst keine
+normale `repair_card`-Zustandsaktion aus.
+
+Die Szenarien in `tests/maintenance-window/while-were-at-it/` prüfen native
+Einzel-/Paarzahlung, Nullpreise und fehlende Kosten am generischen Vertrag,
+ungültige und veraltete Bindungen, leere F&E, Sichtbarkeit und Replay sowie
+native Defense-Auswahl und die anschließende private Ziehersetzung.
+
 ## Pflegeprinzip
 
 Neue Dokumente gehören nur dauerhaft in diesen Ordner, wenn sie einen aktuellen Engine-Architektur- oder Strukturvertrag beschreiben, der nicht sinnvoll in eines der bestehenden Dokumente integriert werden kann.
