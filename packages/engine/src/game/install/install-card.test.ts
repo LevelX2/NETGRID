@@ -1,6 +1,10 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { installCard, type InstallCardHost } from "./install-card";
+import {
+  installCard,
+  finalizeCorpIceInstallAfterExternalPayment,
+  type InstallCardHost,
+} from "./install-card";
 import type {
   CardDefinition,
   CardDefinitionId,
@@ -111,6 +115,31 @@ describe("install card execution", () => {
       zone: { side: "corp", zone: "serverIce", serverId: "hq" },
     });
   });
+
+  it.each(["corp", "runner"] as const)(
+    "records externally paid ICE installation only during the Corp turn, not the %s alternative",
+    (activeSide) => {
+      const iceId = "ice_history" as CardInstanceId;
+      const iceDefinition = definition(1663273972, "ice");
+      const state = minimalState({
+        cardInstances: {
+          [iceId]: instance(iceId, iceDefinition.id, "corp", "hq"),
+        },
+        corpHq: [iceId],
+      });
+      state.activeSide = activeSide;
+      finalizeCorpIceInstallAfterExternalPayment(
+        testHost(state, { [iceDefinition.id]: iceDefinition }),
+        iceId,
+        state.corp.servers[0]!,
+        installAction("corp", iceId),
+      );
+      expect(state.corp.servers[0]!.ice).toContain(iceId);
+      expect(state.corpTurnFlags?.installedIceThisTurn === true).toBe(
+        activeSide === "corp",
+      );
+    },
+  );
 
   it("rejects illegal Classic Corp ICE placement before spending or moving the card", () => {
     const iceId = "dumpster" as CardInstanceId;

@@ -11,13 +11,49 @@ zusätzliche Veröffentlichungsabnahmen gehören nicht zum Laufzeitverhalten.
 Die einmaligen Autorenquellen liegen unter
 `packages/cards/src/specs/maintenance-window/`, der Setvertrag unter
 `packages/cards/src/sets/maintenance-window.set-spec.ts`. Der gemeinsame
-Integrationsstand enthält 70 Karten: Boreas 622 und 624–692, einschließlich
+Integrationsstand wird im generierten
+[CardSpec-Importindex](../../../packages/cards/src/generated/card-spec-import-index.ts)
+geführt. Dazu gehören
 Modulwechsel 653, Waran 654, Schichtwall 655, Anlaufreserve 656 und
 Reservestation 657. Lattice 629 und
 Wir nennen das Effizienz 638 ersetzen die früheren doppelten Definitionen 621 und 623.
 Alle implementierten Karten verwenden dieselbe normale Discovery.
 Der nächste Großauftrag 688 und Briefkasten Null 689 ergänzen den ursprünglichen
 65-Karten-Bestand mit regulären CardSpecs und eigenen DE-/EN-Kartenbildern.
+
+### Falsch zugestellt / Wrong Address (693)
+
+Das Common-Prep mit Printing `maintenance_window_mw-r36` (MW-R36) kostet
+0 Credits und eine normale Spielaktion. Es verlangt eine tatsächliche
+ICE-Installation im letzten abgeschlossenen Korpzug sowie aktuell mindestens
+2 Korpcredits; dann verliert die Korp 2 und der Runner erhält 2.
+
+Der gemeinsame ICE-Installationsabschluss
+`finalizeCorpIceInstallAfterExternalPayment` erfasst im Korpzug
+`corpTurnFlags.installedIceThisTurn`, auch nach effektbedingter Installation.
+Beim Wechsel zum Runnerzug wird daraus `installedIceLastTurn`; jeder neue
+abgeschlossene Korpzug ersetzt diesen Wert, auch ohne Installation.
+Rez, Bewegung und spätere Entfernung verändern die historische Tatsache
+nicht. Installationen im Runnerzug erfüllen sie nicht. Die Historie enthält
+keine Kartenidentitäten und gehört zum deterministischen Zustand. Beide
+Historienfelder sind verpflichtend; fehlende Werte führen bei Spielprüfung
+oder Zugabschluss zur strukturierten Diagnose `corp_install_history_missing`.
+
+Die generische `all_of`-Bedingung verbindet `corp_installed_ice_last_turn`
+mit `credit_pool_at_least`. Die CardSpec-Validierung weist leere Verknüpfungen,
+Unterbedingungen ohne Bedingungsobjekt oder `kind` und zusätzliche
+Identitätsfelder der Installationsbedingung zurück. Angebot und Ausführung
+verwenden denselben Bedingungsowner. Unter dieser vollständigen Prüfung bilden die vorhandenen
+`lose_credits`- und `gain_credits`-Effekte eine ununterbrochene Auflösung
+der Spielaktion mit null Spielcredits. Es entsteht kein Teiltransfer, keine weitere
+Auswahl und keine zusätzliche Kopien- oder Zuggrenze. Beide tatsächlichen
+Creditänderungen veröffentlichen die Quelle für die gemeinsame Chronik.
+
+Die fokussierten Tests heißen `maintenance-window-wrong-address.test.ts`
+(Engine, Historie, Grenzen und Replay), `wrong-address-native.test.ts`
+(native KI-Auswahl mit anschließender Engine-Ausführung) und
+`chronicle-wrong-address.test.ts` (DE/EN/FR aus beiden Sichten).
+Illustration und Kartensatz gehören zum nachfolgenden Produktionsschritt.
 
 ### Sicherheit zahlt sich aus / Security Pays (690)
 

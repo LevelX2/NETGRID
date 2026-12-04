@@ -365,6 +365,14 @@ export function cardImplementationConditionMet(
   sourceCardId?: CardInstanceId,
 ): boolean {
   switch (condition.kind) {
+    case "corp_installed_ice_last_turn":
+      if (typeof state.corpTurnFlags?.installedIceLastTurn !== "boolean")
+        throw Object.assign(new Error("Die Installationshistorie fehlt."), {
+          code: "corp_install_history_missing",
+          owner: "cardImplementationConditionMet",
+          path: "corpTurnFlags.installedIceLastTurn",
+        });
+      return state.corpTurnFlags.installedIceLastTurn;
     case "all_of":
       if (condition.conditions.length === 0)
         throw Object.assign(

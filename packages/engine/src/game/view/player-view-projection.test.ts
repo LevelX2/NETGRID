@@ -1626,6 +1626,7 @@ describe("PlayerView projection", () => {
     expect(lockedCorpServer?.statuses).toEqual(lockedRunnerServer?.statuses);
 
     state.corpTurnFlags = {
+      ...state.corpTurnFlags!,
       scoredBlackOpsAgendaThisTurn: false,
       scoredBlackOpsAgendaLastTurn: false,
       fortActivityServerIdsSinceCorpTurnStart: ["r1"],

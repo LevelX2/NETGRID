@@ -200,6 +200,8 @@ export function ensureCorpTurnFlags(
   state: GameState,
 ): NonNullable<GameState["corpTurnFlags"]> {
   const flags = (state.corpTurnFlags ??= {
+    installedIceThisTurn: false,
+    installedIceLastTurn: false,
     scoredBlackOpsAgendaThisTurn: false,
     scoredBlackOpsAgendaLastTurn: false,
   });

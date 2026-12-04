@@ -1,4 +1,5 @@
 import { runnerInstallCapabilitiesMet } from "./runner-install-capabilities";
+import { ensureCorpTurnFlags } from "../state/turn-flags-counters";
 import { isPaidRunnerProgramSwapInstall } from "./runner-program-swap-state";
 import { payPreEncounterInstallCost } from "../run/pre-encounter-install-window";
 import { runnerInstallCreditCost } from "../payment/runner-install-cost";
@@ -717,6 +718,8 @@ export function finalizeCorpIceInstallAfterExternalPayment(
     rezzed: false,
     zone: { side: "corp", zone: "serverIce", serverId: server.id },
   };
+  if (host.state.activeSide === "corp")
+    ensureCorpTurnFlags(host.state).installedIceThisTurn = true;
   host.corp.expireScoredAgendaInstallRezCreditAbilities();
   host.lifecycle.executeOnInstall(legalAction, definition, cardId);
   host.servers.markFortActivityForRunGate(server.id, legalAction);
