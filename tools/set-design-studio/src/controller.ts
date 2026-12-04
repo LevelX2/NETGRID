@@ -131,7 +131,7 @@ export class StudioController {
     if (this.stopped) return;
     this.store.heartbeat();
     this.store.advanceProject();
-    const current = this.store.snapshot();
+    const current = this.store.executionState();
     for (const [id, signal] of this.active)
       if (!current.tasks.some((t) => t.id === id && t.status === "running"))
         signal.abort();
