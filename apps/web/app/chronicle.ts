@@ -7054,7 +7054,14 @@ export function chronicleEventProjectionPlan(
   const pendingSingleExposeActivations = new Map<string, PublicGameEvent[]>();
   const suppressedEventIds = new Set<MatchEventId>();
 
-  for (const event of events) {
+  for (const [index, event] of events.entries()) {
+    const previous = events[index - 1];
+    if (previous && isSupersededDrawInstallProgress(previous, event)) {
+      suppressedEventIds.add(previous.eventId);
+      const actionUse = actionUseByEventId[previous.eventId];
+      if (actionUse) actionUseByEventId[event.eventId] = actionUse;
+    }
+
     const activationKey = singleCardExposeSourceKey(
       event,
       "activated_card_ability",
@@ -7085,6 +7092,41 @@ export function chronicleEventProjectionPlan(
   }
 
   return { suppressedEventIds, actionUseByEventId };
+}
+
+function isSupersededDrawInstallProgress(
+  previous: PublicGameEvent,
+  result: PublicGameEvent,
+): boolean {
+  const progress = previous.publicPayload;
+  const outcome = result.publicPayload;
+  return (
+    (progress.drawInstallStatus === "offered" ||
+      progress.drawInstallStatus === "installing") &&
+    (outcome.drawInstallStatus === "installing" ||
+      outcome.drawInstallStatus === "installed" ||
+      outcome.drawInstallStatus === "declined") &&
+    progress.actor === "runner" &&
+    outcome.actor === "runner" &&
+    result.eventId === previous.eventId + 1 &&
+    result.stateVersionBefore === previous.stateVersionAfter &&
+    result.turnSerial === previous.turnSerial &&
+    isCardDefinitionId(progress.drawInstallSourceDefinitionId) &&
+    progress.drawInstallSourceDefinitionId ===
+      outcome.drawInstallSourceDefinitionId &&
+    typeof progress.drawInstallDrawnCount === "number" &&
+    Number.isSafeInteger(progress.drawInstallDrawnCount) &&
+    progress.drawInstallDrawnCount >= 0 &&
+    progress.drawInstallDrawnCount === outcome.drawInstallDrawnCount &&
+    progress.drawTaxDecision === undefined &&
+    progress.rezCostPaid === undefined &&
+    progress.crashEverettChoiceOpened !== true &&
+    progress.crashEverettDisposition === undefined &&
+    (progress.normalCreditsSpent === undefined ||
+      progress.normalCreditsSpent === 0) &&
+    (progress.resolvedEffects?.length ?? 0) === 0 &&
+    (progress.creditChanges?.length ?? 0) === 0
+  );
 }
 
 function singleCardExposeSourceKey(
