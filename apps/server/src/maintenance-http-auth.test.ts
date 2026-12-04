@@ -34,6 +34,29 @@ afterEach(() => {
 });
 
 describe("ARC-001 maintenance HTTP security", () => {
+  it("keeps private selfplay replay proofs behind maintenance authentication", async () => {
+    const service = new MultiplayerService(new InMemoryMatchStorage(), { tokenSalt: "private-replay-http" });
+    const created = await service.createMatch({ hostSide: "runner", mode: "ai_vs_ai", seed: "private-replay-http" });
+    const maintenanceAuth = new MaintenanceAuthService(new InMemoryMaintenanceCredentialStore(), { passwordKdf: TEST_KDF });
+    await maintenanceAuth.bootstrapPassword(PASSWORD);
+    const handle = createNetgridHttpServer(service, {
+      deploymentConfig: loadDeploymentConfig({} as NodeJS.ProcessEnv), maintenanceAuth,
+    });
+    const baseUrl = await listen(handle);
+    const path = `/api/storage/maintenance/matches/${created.matchId}/private-replay-proof`;
+    try {
+      expect((await fetch(baseUrl + path)).status).toBe(401);
+      const signedIn = await login(baseUrl, PASSWORD);
+      const cookie = signedIn.headers.get("set-cookie")!.split(";", 1)[0]!;
+      const response = await fetch(baseUrl + path, { headers: { cookie, origin: ORIGIN } });
+      expect(response.status).toBe(200);
+      expect(response.headers.get("cache-control")).toBe("no-store");
+      const proof = await response.json();
+      expect(proof).toMatchObject({ status: "available", visibility: "privileged_local_selfplay" });
+      expect(proof).not.toHaveProperty("sessions");
+      expect(proof).not.toHaveProperty("tokens");
+    } finally { await handle.close(); }
+  });
   it("permits only local loopback GET analysis without a session", () => {
     const config = loadDeploymentConfig({} as NodeJS.ProcessEnv);
     const request = (address: string, method = "GET") =>
