@@ -15994,6 +15994,14 @@ select,
   gap: 6px;
 }
 
+.runChoiceHint {
+  margin: 2px 2px 4px;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.45;
+  text-align: start;
+}
+
 .runContinuationBar {
   display: grid;
   gap: 6px;

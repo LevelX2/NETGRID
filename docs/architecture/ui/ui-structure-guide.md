@@ -146,6 +146,19 @@ vollständige Erklärung im Tooltip; die Auswahl sendet unverändert die konkret
 LegalAction. Die gemeinsamen Zieltexte für native und nummerierte Angebote werden in
 `features/game-board/scored-agenda-actions.test.tsx` in DE/EN/FR geprüft.
 
+Im Runfenster steht die Erklärung einer Auswahl als ruhiger, rahmenloser
+Text über den Optionen. Sie übernimmt weder die grüne Buttonfläche noch
+deren Rahmen. Die freiwillige zusätzliche Begegnungssubroutine
+(`encounter_counter_subroutine`) benennt im kurzen Button den Markerpreis;
+der Tooltip und der zugängliche Buttonname erklären Dauer, erste Position,
+Programmziel und sofortigen Stärkeverlust vollständig. Das Runfenster und
+der Aktionsbereich verwenden dafür dieselbe Optionspräsentation.
+Der Eisbrecher-Hinweis löst bekannte Quellen über Definitions-ID und
+Präsentationskatalog in der Oberflächensprache auf, unabhängig von der
+Sprache für Kartenbilder und Regeltexte. Unbekannte Karten werden nicht
+aufgelöst. `features/game-board/encounter-choice-presentation.test.tsx`
+prüft diese Darstellung in DE/EN/FR mit nativen und nummerierten Angeboten.
+
 ICE-Moduswahlen nennen die aktuelle Subroutinennummer und zeigen kurze,
 gleichwertige Optionen „Grundmodus“ und „Überlastungsmodus“. Ein dezenter
 bernsteinfarbener Rahmen markiert die Wahl; der Überlastungsmodus erhält
