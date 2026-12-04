@@ -35,6 +35,11 @@ Das zusätzliche Set **Wartungsfenster / Maintenance Window** ist über die norm
 CardSpec-Discovery im Katalog, Deckbau und Spiel eingebunden. Den aktuellen
 implementierten Bestand führt der generierte
 [CardSpec-Importindex](../../packages/cards/src/generated/card-spec-import-index.ts).
+Sanduhr / Hourglass 705 (MW-C44) ergänzt die Korp-Moduswahl zwischen
+begrenztem Verlust einer Runner-Restaktion und eigener Überlastung mit
+direktem Runende. Native Defense-Auswahl beider Modi, Runner-Bruch, Wartung,
+unterbrochene Überlastungseinnahme, Replay und öffentliche DE-/EN-/FR-Chronik
+sind fokussiert geprüft; Illustration und Kartensatz folgen separat.
 Spundwand / Sheet Pile 703 (MW-C42) ergänzt die freiwillige eigene
 Begegnungsstärke mit verzögerter Belastung. Sie verwendet die bestehenden
 Stärke-/Counterowner, einschließlich temporärer HQ-Begegnung. Native

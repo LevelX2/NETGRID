@@ -22,12 +22,15 @@ export function sanitizePrintedModeOutcomeQuote(
     !record(value) ||
     !closed(value, [
       "sourceMaintenance",
+      "runnerActionsLost",
       "repairCost",
       "followingIce",
       "trace",
       "corpFollowupQuote",
     ]) ||
     typeof value.sourceMaintenance !== "boolean" ||
+    (value.runnerActionsLost !== undefined &&
+      !natural(value.runnerActionsLost)) ||
     !Array.isArray(value.followingIce) ||
     value.followingIce.length > 128
   )
@@ -192,6 +195,9 @@ export function sanitizePrintedModeOutcomeQuote(
   return {
     ...(corpFollowupQuote ? { corpFollowupQuote } : {}),
     sourceMaintenance: value.sourceMaintenance,
+    ...(natural(value.runnerActionsLost)
+      ? { runnerActionsLost: value.runnerActionsLost }
+      : {}),
     ...(record(repair)
       ? {
           repairCost: {

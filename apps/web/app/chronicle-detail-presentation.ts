@@ -529,6 +529,16 @@ export function chronicleEventDetail(
       typeof effect.amount === "number"
     )
       outcome = detail("modeCreditsLost", { amount: effect.amount });
+    else if (
+      effect?.subroutineType === "runner_lose_actions" &&
+      typeof effect.amount === "number"
+    )
+      outcome = detail("modeActionsLost", { amount: effect.amount });
+    else if (
+      effect?.subroutineType === "end_the_run" &&
+      effect.endedRun === true
+    )
+      outcome = detail("modeRunEnded");
     else throw new Error("chronicle_subroutine_mode_result_missing");
     return say(
       b("enteredMaintenance") === true
@@ -2699,6 +2709,7 @@ const COUNTER_TYPES = new Set([
 const SUBROUTINE_OUTCOMES = new Set([
   "corp_gain_credit",
   "runner_lose_credits",
+  "runner_lose_actions",
   "give_runner_tag",
   "initiate_trace",
   "set_run_encounter_tax",

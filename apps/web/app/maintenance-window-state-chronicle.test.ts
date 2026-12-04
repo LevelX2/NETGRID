@@ -21,6 +21,7 @@ import {
   putCorpRootInRemote,
   removeEverywhere,
 } from "../../../packages/engine/src/test-fixtures/mechanic-smoke-fixtures";
+import { fixture as hourglassFixture } from "../../../tests/maintenance-window/hourglass/fixture";
 import { toPublicEventForSide } from "../../../packages/engine/src/game/view/public-event-view";
 import de from "../messages/de.json";
 import en from "../messages/en.json";
@@ -120,6 +121,7 @@ describe("Maintenance Window state-action chronicle", () => {
     expect(maintenanceCards.length).toBeGreaterThan(10);
     expect(modalCards.map((card) => card.title).sort()).toEqual([
       "Argus",
+      "Hourglass",
       "Iris",
     ]);
   });
@@ -237,19 +239,27 @@ describe("Maintenance Window state-action chronicle", () => {
   it.each(modalCards)(
     "describes $title's mode opening, both alternatives and subsequent payment or trace",
     (card) => {
-      // The fixture deliberately admits only the two currently authored modal ICE.
-      if (card.cardDefinitionId !== 658 && card.cardDefinitionId !== 659)
+      if (
+        card.cardDefinitionId !== 658 &&
+        card.cardDefinitionId !== 659 &&
+        card.cardDefinitionId !== 705
+      )
         throw new Error("Native modal Chronicle fixture required for new card");
-      const { state } = encounter(card.cardDefinitionId, 5, {
-        traceRulesProfile: "modern_open",
-      });
+      const { state } =
+        card.cardDefinitionId === 705
+          ? hourglassFixture()
+          : encounter(card.cardDefinitionId, 5, {
+              traceRulesProfile: "modern_open",
+            });
       const opened = openModes(state);
       const normal = choose(opened, "normal");
       const overloaded = choose(opened, "maintenance");
       const completed =
         card.cardDefinitionId === 658
           ? chooseValue(chooseValue(overloaded, 0), 0)
-          : choose(overloaded, "pay");
+          : card.cardDefinitionId === 659
+            ? choose(overloaded, "pay")
+            : overloaded;
       const declined =
         card.cardDefinitionId === 659
           ? choose(overloaded, "end_run")
@@ -319,7 +329,9 @@ describe("Maintenance Window state-action chronicle", () => {
                   outcome: ctx.translate(
                     card.cardDefinitionId === 658
                       ? "details.modeCreditsLost"
-                      : "details.modePaymentRequired",
+                      : card.cardDefinitionId === 705
+                        ? "details.modeActionsLost"
+                        : "details.modePaymentRequired",
                     { amount: 1 },
                   ),
                 }),
@@ -334,9 +346,11 @@ describe("Maintenance Window state-action chronicle", () => {
                       ? ctx.translate("details.modeTraceStarted", {
                           strength: 4,
                         })
-                      : ctx.translate("details.modePaymentRequired", {
-                          amount: 4,
-                        }),
+                      : card.cardDefinitionId === 705
+                        ? ctx.translate("details.modeRunEnded")
+                        : ctx.translate("details.modePaymentRequired", {
+                            amount: 4,
+                          }),
                 }),
               );
             if (phase === completed && card.cardDefinitionId === 659)

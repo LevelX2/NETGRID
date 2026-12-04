@@ -3,7 +3,8 @@
 Eine `choose_mode`-Subroutine ist eine einzige gedruckte, normal brechbare
 Subroutine. `modes` enthält zwei bis vier eindeutig benannte Alternativen;
 keine Alternative wird zusätzlich zum Grundmodus ausgeführt. Unterstützt sind
-Credit-Verlust, Trace und Runende mit optionaler Runner-Zahlung. Ein Modus kann
+Credit-Verlust, begrenzter Verlust verbleibender Runneraktionen, Trace und
+Runende mit oder ohne Runner-Zahlung. Ein Modus kann
 den neutralen Preis `MaintenanceEntryCostDefinition` besitzen. Derselbe Preis
 wird auch von aktivierten Fähigkeiten verwendet.
 
@@ -44,6 +45,25 @@ Bid-Fakt `automatic_success_bounded_credit_loss` garantiert nur den Erfolg;
 er bezeichnet den nach Zahlungen begrenzten Verlust ausdrücklich nicht als
 festen Effektbetrag. Größere Gebote verbessern diesen automatischen Effekt
 nicht: `bid + min(cash - bid, loss)` ist monoton.
+
+## Sofortiger Aktionsverlust und direkter Stopp
+
+Sanduhr / Hourglass (705, MW-C44) verwendet `runner_lose_actions` und
+`end_the_run` in derselben einzelnen Modussubroutine. Der gemeinsame
+Zustandsowner `loseRunnerActions` begrenzt den Abzug auf den vorhandenen
+Aktionsvorrat. Null bleibt ein legaler wirkungsloser Modus. Der Verlust
+verbraucht keine ausgeführte Aktion, reduziert keine Aktionssperren, erzeugt
+keine Schuld für den nächsten Zug und beendet den Run nicht.
+Ausführung und Optionsquote verwenden denselben Owner; `runnerActionsLost`
+nennt den tatsächlichen Betrag einschließlich null.
+
+Der Modusowner übergibt ein direktes `runShouldEnd` nach der Kostenbezahlung
+an den normalen Runabschluss. Eine danach offene Überlastungseinnahme
+wiederholt weder Abschaltung noch Runende. Wartung und erneute Begegnungen
+bleiben beim bestehenden Zustandsvertrag. Die native Regression liegt unter
+`tests/maintenance-window/hourglass/`; gerenderte Chronik, Moduswahl und
+nummerierte Angebote sind in den Webtests für DE/EN/FR und beide Sichten
+angebunden.
 
 ## Views, KI und Grenzen
 

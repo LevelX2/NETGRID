@@ -24,7 +24,10 @@ import {
   spendRunnerRunCredits,
 } from "../run/run-duration-payment";
 import { definitionFor } from "../state/card-server-lookup";
-import { loseRunnerCredits } from "../state/economy-mutation";
+import {
+  loseRunnerCredits,
+  loseRunnerActions,
+} from "../state/economy-mutation";
 import { projectPrintedTraceResponseBranches } from "../trace/visible-printed-trace-response-frontier";
 import { visibleCorpCard } from "./card-view";
 import { hasUnprovenInstalledRunnerVisibility } from "./post-install-rez-background";
@@ -156,9 +159,12 @@ export function corpPrintedSubroutineFollowupQuote(
     }));
   } else {
     if (
-      !["runner_lose_credits", "end_the_run_unless_runner_pays"].includes(
-        mode.subroutine.type,
-      )
+      ![
+        "runner_lose_credits",
+        "runner_lose_actions",
+        "end_the_run",
+        "end_the_run_unless_runner_pays",
+      ].includes(mode.subroutine.type)
     )
       return unknown("current_mode_projection_unavailable");
     const passage = conditionalRunnerPassage(afterMode, mode.subroutine);
@@ -353,6 +359,12 @@ function conditionalRunnerPassage(
   effect: SubroutineDefinition,
 ): "continued" | "stopped" | "unknown" {
   if (effect.type === "end_the_run") return "stopped";
+  if (effect.type === "runner_lose_actions") {
+    if (!Number.isSafeInteger(effect.amount) || effect.amount! < 0)
+      return "unknown";
+    loseRunnerActions(state, effect.amount!);
+    return "continued";
+  }
   if (effect.type === "runner_lose_credits") {
     if (!Number.isSafeInteger(effect.amount) || effect.amount! < 0)
       return "unknown";
@@ -416,9 +428,13 @@ function followingModes(
     if (
       routine.modes.some(
         (mode) =>
-          mode.subroutine.type !== "end_the_run_unless_runner_pays" ||
-          !Number.isSafeInteger(mode.subroutine.amount) ||
-          mode.subroutine.amount! <= 0 ||
+          (mode.subroutine.type !== "end_the_run" &&
+            (![
+              "end_the_run_unless_runner_pays",
+              "runner_lose_actions",
+            ].includes(mode.subroutine.type) ||
+              !Number.isSafeInteger(mode.subroutine.amount) ||
+              mode.subroutine.amount! <= 0)) ||
           mode.costs.some(
             (cost) => cost.kind !== "enter_maintenance" || cost.amount !== 1,
           ),
