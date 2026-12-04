@@ -825,4 +825,6 @@ export const CARD_CAPABILITY_IDS: readonly (readonly [number, string] | null)[] 
   [693, "transfer_after_ice_install"],
   [697, "scored_agenda_draw_or_install_hq"],
   [698, "replace_archives_access_with_hq_look"],
+  [699, "boost_other_fort_ice_at_run_start"],
+  [699, "subroutine_end_the_run"],
 ];

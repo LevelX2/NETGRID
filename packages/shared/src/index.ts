@@ -1290,6 +1290,10 @@ export type ChoiceOption = {
     temporaryEncounterBreakQuoteJson?: string;
     targetServerId?: ServerId;
     targetIcePosition?: number;
+    /** Corp-private complete target set for one offered run-start overload. */
+    targetCardIds?: string;
+    targetIceCount?: number;
+    strengthBonus?: number;
     /** Public origin binding for an exact installed-ICE movement option. */
     sourceServerId?: Exclude<ServerId, "new_remote">;
     sourceIcePosition?: number;
@@ -2244,6 +2248,23 @@ export type RunState = {
     cardId?: CardInstanceId;
   };
   activeSequence?: MultiServerSuccessSequenceState;
+  /** Paid contributions survive source shutdown/loss, but not target deinstallation or run end. */
+  runIceStrengthBonuses?: Array<{
+    sourceCardInstanceId: CardInstanceId;
+    sourceDefinitionId: CardDefinitionId;
+    targetIceId: CardInstanceId;
+    runId: RunId;
+    amount: number;
+    activationStateVersion: number;
+  }>;
+  runStartIceStrengthWindow?: {
+    serverId: Exclude<ServerId, "new_remote">;
+    sources: Array<{
+      sourceCardInstanceId: CardInstanceId;
+      sourceDefinitionId: CardDefinitionId;
+      capabilityKey: string;
+    }>;
+  };
   /** Unresolved optional triggers captured at this run's actual beginning. */
   runStartIceMoveWindow?: {
     serverId: Exclude<ServerId, "new_remote">;

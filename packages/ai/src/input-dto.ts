@@ -3,6 +3,7 @@ import { validateRunnerMaintenanceHandRepairQuote } from "./actions/runner-maint
 import { validateRunnerEncounterIceStrengthQuote } from "./actions/runner-encounter-ice-strength-facts";
 import { sanitizeVisibleEffectiveIceRunQuote } from "./actions/visible-effective-ice-run-quote";
 import { currentRunStartIceMoveTarget } from "./actions/run-start-ice-move-facts";
+import { currentRunStartIceStrengthTarget } from "./actions/run-start-ice-strength-facts";
 import { sanitizeSubroutineModeQuote } from "./actions/printed-subroutine-choice-facts";
 import { validOptionalCardDefinitionIds } from "./card-definition-id-input";
 import { currentTraceStartFailureQuote } from "./actions/trace-start-failure-facts";
@@ -2997,6 +2998,15 @@ function sanitizeVisibleChoiceRequest(
           !currentRunStartIceMoveTarget(servers, context[1]!, option)
         )
           throw Error("invalid_run_start_ice_move_metadata");
+        metadata = { ...option.metadata };
+      }
+      if (playerViewSide === "corp" && choice.side === "corp" &&
+          choice.source.startsWith("corp.start_of_run_redirect:") &&
+          option.id.startsWith("ice_strength_")) {
+        const context = /^corp\.start_of_run_redirect:\d+:([^:]+)$/.exec(choice.source);
+        if (choice.stateVersion !== playerViewStateVersion || !context ||
+            !currentRunStartIceStrengthTarget(servers, context[1]!, option))
+          throw Error("invalid_run_start_ice_strength_metadata");
         metadata = { ...option.metadata };
       }
       if (

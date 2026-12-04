@@ -30,6 +30,7 @@ import {
   runnerIceStrengthReductionsIgnored,
 } from "./encounter-ice-strength";
 import { CARD_DEFINITIONS_BY_ID } from "../card-definitions";
+import { runIceStrengthBonusFor } from "./run-ice-strength";
 import {
   applyDeclaredIceCounterMinimum,
   installedIceCounterStrength,
@@ -221,6 +222,7 @@ export function iceStrengthModifierBonusFor(
   if (iceDefinition.type !== "ice") return 0;
   let bonus =
     encounterIceStrengthBonusFor(state, iceId) +
+    runIceStrengthBonusFor(state, iceId) +
     installedIceCounterStrength(state, iceId);
   if (
     encounteredIceId === iceId &&

@@ -2373,6 +2373,9 @@
       }
     },
     "details": {
+      "fortIceStrengthPaid": "{subject}: overloaded {source}; all {count} other ice on {destination} (positions {positions}) get +{amount} strength for this run. The source has no active subroutines.",
+      "fortIceStrengthDeclined": "{subject}: declined the run-start overload of {source} on {destination}; no shutdown or strength bonus.",
+      "fortIceStrengthOffered": "At run start on {destination}, {source} offers the Corp an overload to strengthen all other ice there.",
       "fortIceMoved": "{subject}: used {source} to move {ice} from {origin} to the outermost position of {destination}, paying {amount} credits.",
       "fortIceMoveDeclined": "{subject}: declined to move ice to {destination} with {source}; paid no movement cost.",
       "fortIceMoveOffered": "{source} offers the Corp an optional ice move to {destination}.",

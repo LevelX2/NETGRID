@@ -1400,6 +1400,19 @@ Agenda- oder Assetaktion. Sein Step fordert den gebundenen Provider an.
 
 ## 4. `corp.defend_servers`
 
+Die Runbeginn-Überlastung zur Verstärkung aller anderen örtlichen ICE verwendet
+denselben Owner wie die Runbeginn-Verschiebung
+(`start-run-redirect-choice.ts`). Der aktuelle Enginevorschlag bindet Quelle,
+vollständige Zielmenge, Fort und Betrag. Der erste begrenzte Bewertungszuschnitt
+vergleicht den Verlust einer aktiven Sperre mit der Verstärkung einer breiten,
+bereits gerezzten aktiven Verteidigung bei positiver Fortexposition; er verspricht
+keinen konkreten Breakpreis oder sicheren Runstopp. Bei geringem Nutzen bleibt
+die ausdrückliche Pass-Option im selben Plan. Plan, Step, Route, Action-ID,
+Run, Choice, StateVersion und sämtliche Wirkungsfelder bleiben bis zur
+Ausführung gebunden. Der DTO prüft die Fakten gegen das aktuelle eigene Brett
+und die CardSpec; er erzeugt keine Ersatzwirkung. Atlas' native Aktivierungs-
+und Ablehnungsfälle liegen in `tests/maintenance-window/atlas/ai.native.test.ts`.
+
 Die optionale Begegnungsbelastung für eine zusätzliche erste Subroutine
 gehört diesem Owner (`encounter-augmentation.ts`). Der aktuelle Zuschnitt
 wählt die Zusatzbedrohung bei einem öffentlich offenen Runnerprogramm und

@@ -4,12 +4,14 @@ import {
   type LegalAction,
 } from "@netgrid/shared";
 import { applyPublicRunStartIceMoveContext } from "./public-run-start-ice-move-context";
+import { applyPublicRunStartIceStrengthContext } from "./public-run-start-ice-strength-context";
 
 export function applyPublicCardAbilityContext(
   legalAction: LegalAction,
   context: Record<string, unknown>,
 ): void {
   applyPublicRunStartIceMoveContext(legalAction, context);
+  applyPublicRunStartIceStrengthContext(legalAction, context);
   const replacement = legalAction.payload;
   if (replacement?.accessReplacementDecision !== undefined) {
     const ids = replacement.accessReplacementSourceDefinitionIds;

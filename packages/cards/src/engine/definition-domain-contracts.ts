@@ -614,6 +614,16 @@ export type CardSuccessfulRunFollowupImplementation =
 
 export type CardFortRunWindowImplementation =
   | (AddressableCapabilityContract & {
+      kind: "boost_other_fort_ice_at_run_start";
+      timing: "run_start_before_first_approach";
+      costs: readonly [Extract<CardAbilityCostImplementation, { kind: "enter_maintenance" }>];
+      target: "all_other_ice_on_source_fort";
+      minimumTargets: 1;
+      amount: number;
+      duration: "run";
+      visibility: Extract<EventVisibilityClass, "public">;
+    })
+  | (AddressableCapabilityContract & {
       kind: "expose_unrezzed_ice_at_run_start";
       timing: "run_start_before_first_approach";
       costs: readonly [

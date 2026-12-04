@@ -2381,6 +2381,9 @@
       }
     },
     "details": {
+      "fortIceStrengthPaid": "{subject}: {source} überlastet; alle {count} anderen ICE auf {destination} (Positionen {positions}) erhalten für diesen Run +{amount} Stärke. Die Quelle hat keine aktiven Subroutinen.",
+      "fortIceStrengthDeclined": "{subject}: auf die Runbeginn-Überlastung von {source} auf {destination} verzichtet; keine Abschaltung und kein Stärkebonus.",
+      "fortIceStrengthOffered": "{source} bietet der Korp bei Runbeginn auf {destination} die Überlastung zur Verstärkung aller anderen dortigen ICE an.",
       "fortIceMoved": "{subject}: mit {source} {ice} von {origin} an die äußerste Position von {destination} verschoben und {amount} Credits bezahlt.",
       "fortIceMoveDeclined": "{subject}: auf das Verschieben von ICE durch {source} nach {destination} verzichtet; keine Verschiebekosten bezahlt.",
       "fortIceMoveOffered": "{source} bietet der Korp eine optionale ICE-Verschiebung nach {destination} an.",

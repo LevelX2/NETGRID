@@ -5,7 +5,7 @@
     "scenarioPackId": "card-support-ai-supported-current",
     "scenarioId": "active_card_support_ai_supported",
     "status": "ai_supported",
-    "fingerprint": "fnv1a64x2:card-spec-ai-hint-evidence-v2:0e2abb4cdb783c38"
+    "fingerprint": "fnv1a64x2:card-spec-ai-hint-evidence-v2:4f25ec68ced4a5a4"
   },
   "cardIds": [
     3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23,
@@ -52,7 +52,7 @@
     642, 643, 644, 645, 646, 647, 648, 649, 650, 651, 652, 653, 654, 655, 656,
     657, 658, 659, 660, 661, 662, 663, 664, 665, 666, 667, 668, 669, 670, 671,
     672, 673, 674, 675, 676, 677, 678, 679, 680, 681, 682, 683, 684, 685, 686,
-    687, 688, 689, 690, 691, 692, 693, 694, 695, 696, 697, 698
+    687, 688, 689, 690, 691, 692, 693, 694, 695, 696, 697, 698, 699
   ],
   "cards": [
     {
@@ -55453,6 +55453,73 @@
           "activated_ability",
           "install_resource",
           "private_hq_look"
+        ]
+      }
+    },
+    {
+      "cardId": 699,
+      "cardRulesFingerprint": "fnv1a64x2:card-rules-v1:f6df45ab0af641b7",
+      "planningAnnotationsFingerprint": "fnv1a64x2:card-planning-annotations-v1:1c2d53aabb4ac81e",
+      "hint": {
+        "cardId": 699,
+        "side": "corp",
+        "cardType": "ice",
+        "aiSupportStatus": "ai_supported",
+        "roles": ["ice", "etr_ice", "barrier_ice"],
+        "planRoles": ["protect_hq", "protect_rnd", "protect_remote"],
+        "valueHints": {},
+        "strategicRole": ["tax_tool"],
+        "effects": [
+          {
+            "kind": "etr",
+            "scope": "run_path",
+            "timing": "encounter",
+            "target": "corp_ice.end_run",
+            "finite": true
+          }
+        ],
+        "functionSignals": [
+          "corp_ice.end_run",
+          "ice.etr",
+          "ice.future_pressure",
+          "maintenance.cost_disables_source",
+          "maintenance.explicit_paid_repair"
+        ],
+        "tacticSignals": ["corp_ice.end_run", "ice.etr"],
+        "actionTacticSignals": [
+          "corp.ice_protection",
+          "effect:etr",
+          "effect_scope:run_path",
+          "effect_timing:encounter"
+        ],
+        "conditions": [
+          { "kind": "requires_encounter" },
+          { "kind": "requires_unbroken_subroutine" },
+          { "kind": "requires_installed_ice" },
+          { "kind": "requires_installed_card" }
+        ],
+        "costProfile": { "credits": 5 },
+        "riskTags": ["hidden_ice"],
+        "quality": {
+          "hintReviewed": true,
+          "needsHumanReview": false,
+          "strategyCovered": false
+        },
+        "scenarioRefs": [
+          "data/scenarios/card-support-ai-supported-current.json#active_card_support_ai_supported"
+        ],
+        "requiredMechanics": [
+          "access_trash_contribution",
+          "decline_maintenance",
+          "encounter_ice",
+          "end_the_run",
+          "enter_maintenance",
+          "install_ice",
+          "maintenance_state",
+          "repair_card",
+          "rez_ice",
+          "source_text_disable",
+          "subtype_wall"
         ]
       }
     }

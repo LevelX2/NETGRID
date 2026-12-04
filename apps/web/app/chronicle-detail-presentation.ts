@@ -203,6 +203,33 @@ export function chronicleEventDetail(
       groupLabel: t("group.run", { server: destination }),
     };
   }
+  if (s("fortRunWindowAbility") === "boost_other_fort_ice_at_run_start") {
+    const destination = s("runStartStrengthServerLabel");
+    const count = n("runStartStrengthTargetCount");
+    const amount = n("runStartStrengthAmount");
+    const positions = s("runStartStrengthTargetPositions");
+    if (!sourceId || !name(sourceId) || !destination || !count || !amount || !positions)
+      throw Error("chronicle_run_start_strength_binding_missing");
+    return {
+      ...say("fortIceStrengthPaid", {
+        destination, count, amount,
+        positions: positions.split(",").map(p => Number(p) + 1).join(", "),
+      }, undefined, "run"),
+      groupLabel: t("group.run", { server: destination }),
+    };
+  }
+  if (s("runStartStrengthDecision") === "declined") {
+    const ids = cardDefinitionIdsFromCsv(p.runStartStrengthSourceDefinitionIds);
+    const sources = ids.map(name);
+    const destination = s("runStartStrengthServerLabel");
+    if (!ids.length || sources.some(source => !source) || !destination)
+      throw Error("chronicle_run_start_strength_decline_binding_missing");
+    return {
+      ...say("fortIceStrengthDeclined", { source: sources.join(", "), destination }, undefined, "run"),
+      groupLabel: t("group.run", { server: destination }),
+      chips: sources as string[],
+    };
+  }
   if (s("runStartIceMoveDecision") === "declined") {
     const ids = cardDefinitionIdsFromCsv(p.runStartIceMoveSourceDefinitionIds);
     const sources = ids.map(name);
@@ -1736,6 +1763,26 @@ export function chronicleEventSupplement(
         amount: known(n("runStartExposeCreditsPaid")),
       }),
     );
+  if (s("runStartStrengthDecision") === "offered") {
+    const ids = cardDefinitionIdsFromCsv(p.runStartStrengthSourceDefinitionIds);
+    const sources = ids.map(name);
+    const destination = s("runStartStrengthServerLabel");
+    if (!ids.length || sources.some(source => !source) || !destination)
+      throw Error("chronicle_run_start_strength_offer_binding_missing");
+    outcomes.push(t("details.fortIceStrengthOffered", { source: sources.join(", "), destination }));
+  }
+  // One pass can decline both run-start effects; retain both public outcomes.
+  if (s("runStartStrengthDecision") === "declined" &&
+      s("runStartIceMoveDecision") === "declined") {
+    const ids = cardDefinitionIdsFromCsv(p.runStartIceMoveSourceDefinitionIds);
+    const sources = ids.map(name);
+    const destination = s("runStartIceMoveTargetServerLabel");
+    if (!ids.length || sources.some(source => !source) || !destination)
+      throw Error("chronicle_fort_ice_move_decline_binding_missing");
+    outcomes.push(t("details.fortIceMoveDeclined", {
+      subject: presentation.actorSubject, source: sources.join(", "), destination,
+    }));
+  }
   if (s("runStartIceMoveDecision") === "offered") {
     const ids = cardDefinitionIdsFromCsv(p.runStartIceMoveSourceDefinitionIds);
     const sources = ids.map(name);

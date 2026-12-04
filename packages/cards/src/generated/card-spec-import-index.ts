@@ -697,6 +697,7 @@ import { cardSpec as cardSpec692 } from "../specs/maintenance-window/mw_c36_than
 import { cardSpec as cardSpec693 } from "../specs/maintenance-window/mw_c37_while-were-at-it.card-spec";
 import { cardSpec as cardSpec694 } from "../specs/maintenance-window/mw_c38_made-to-measure-blueprint.card-spec";
 import { cardSpec as cardSpec695 } from "../specs/maintenance-window/mw_r38_the-walls-have-ears.card-spec";
+import { cardSpec as cardSpec696 } from "../specs/maintenance-window/mw_c39_atlas.card-spec";
 import { setSpec as setSpec0 } from "../sets/classic.set-spec";
 import { setSpec as setSpec1 } from "../sets/maintenance-window.set-spec";
 import { setSpec as setSpec2 } from "../sets/originalset-v1.set-spec";
@@ -1401,6 +1402,7 @@ export const GENERATED_CARD_SPECS = [
   cardSpec693,
   cardSpec694,
   cardSpec695,
+  cardSpec696,
 ] as const satisfies readonly CardSpec[];
 export const GENERATED_CARD_SPEC_SOURCE_REFS = [
   {
@@ -4873,6 +4875,11 @@ export const GENERATED_CARD_SPEC_SOURCE_REFS = [
     cardDefinitionId: 698,
     sourcePath:
       "packages/cards/src/specs/maintenance-window/mw_r38_the-walls-have-ears.card-spec.ts",
+  },
+  {
+    cardDefinitionId: 699,
+    sourcePath:
+      "packages/cards/src/specs/maintenance-window/mw_c39_atlas.card-spec.ts",
   },
 ] as const;
 export const GENERATED_SET_SPECS = [

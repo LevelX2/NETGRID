@@ -5226,8 +5226,24 @@ export function choiceOptionPresentationLabel(
         });
       break;
     case "start_run_redirect":
+      if (metadata?.optionKind === "boost_other_fort_ice_at_run_start") {
+        if (typeof metadata.sourceDefinitionId !== "number" ||
+            typeof metadata.targetIceCount !== "number" || typeof metadata.strengthBonus !== "number" ||
+            !metadata.targetServerId || typeof metadata.sourceIcePosition !== "number")
+          throw Error("run_start_strength_option_presentation_missing");
+        const sourceTitle = publicCardTitle(metadata.sourceDefinitionId, cardPresentationsById, normalizedLocale);
+        if (!sourceTitle) throw Error("run_start_strength_source_presentation_missing");
+        return actionPresentationText(locale, "choiceRunStartOverload", {
+          card: sourceTitle,
+          count: metadata.targetIceCount, amount: metadata.strengthBonus,
+          server: localizedServerDisplayLabel(metadata.targetServerId, normalizedLocale),
+          position: metadata.sourceIcePosition + 1,
+        });
+      }
       if (optionPresentation(option) === "pass")
-        return actionPresentationText(locale, "choiceDoNotRedirectRun");
+        return actionPresentationText(locale,
+          choice.options.some(o => o.metadata?.optionKind === "boost_other_fort_ice_at_run_start")
+            ? "choiceFinishRunStart" : "choiceDoNotRedirectRun");
       if (cardTitle && optionPresentation(option) === "redirect")
         return actionPresentationText(locale, "choiceRedirectRunWithCard", {
           card: cardTitle,

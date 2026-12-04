@@ -35,6 +35,11 @@ Das zusätzliche Set **Wartungsfenster / Maintenance Window** ist über die norm
 CardSpec-Discovery im Katalog, Deckbau und Spiel eingebunden. Den aktuellen
 implementierten Bestand führt der generierte
 [CardSpec-Importindex](../../packages/cards/src/generated/card-spec-import-index.ts).
+Atlas 699 (MW-C39) ergänzt die freiwillige Runbeginn-Überlastung für +3 Stärke
+an alle dann anderen ICE desselben Forts. Die bezahlten Zielbeiträge bleiben
+bis Runende unabhängig von der Quelle bestehen. Native Defense-Auswahl,
+unterbrochene Belohnungen, Replay und öffentliche DE-/EN-/FR-Chronik sind
+fokussiert geprüft. Illustration und vollständiger Kartensatz folgen separat.
 Falsch zugestellt / Wrong Address 693 ergänzt den festen Zweiertransfer nach
 ICE-Installation im letzten Korpzug, mit regulärer Discovery und gebundenem
 Printing MW-R36. Illustration und Kartensatz folgen separat.
