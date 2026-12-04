@@ -1,6 +1,6 @@
 # Studiovertrag
 
-Stand: 2026-12-02
+Stand: 2026-12-04
 
 Dieser Vertrag gilt für die Agentenaufträge des lokalen NETGRID-Designstudios.
 Die globale AGENTS.md und bestehende Engine-, Karten-, KI- und
