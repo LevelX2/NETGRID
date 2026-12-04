@@ -118,6 +118,16 @@ und mit „Wird gerade bearbeitet“, auch wenn ihr Inhalt eingeklappt ist.
 Wartende oder angehaltene Karten erhalten diese Markierung nicht. „Karten“
 steht als vierter Hauptpunkt direkt hinter „Umsetzung“.
 
+Die Menüzähler bei Grunddesign und Umsetzung zählen denselben offenen
+Kartenbestand wie die jeweilige Ansicht. Die Umsetzung umfasst wartende,
+angehaltene und bearbeitete Karten einschließlich der Ausarbeitung;
+abgeschlossene Karten zählen nicht mit. „N aktiv“ bei Übersicht und Team
+zählt dagegen tatsächlich laufende Worker. Mehrere Worker können an
+derselben Karte arbeiten oder sich auf mehrere Phasen verteilen; daraus
+entsteht keine Bruchangabe mit der Kartenanzahl. Bei Verbindungsverlust
+bleibt der gespeicherte Kartenbestand ausdrücklich als veraltet markiert,
+während die Workeraktivität als unbestätigt erscheint.
+
 Start, Pause, Abbruch und Auswahl eines konkreten Auftrags binden
 `expectedOrderHash` an Set, Auswahl, Direktiven, Entwurf und Freigabe. Die
 Wiederholung eines Arbeitsschritts bindet `expectedInputHash` und
