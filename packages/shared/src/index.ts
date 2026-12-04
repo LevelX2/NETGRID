@@ -1082,6 +1082,7 @@ export type ChoiceKind =
 
 export type ChoicePresentationKey =
   | "corp_scored_ice_install"
+  | "corp_score_draw_or_install"
   | "corp_archives_root_rez"
   | "corp_ice_rez_payment"
   | "successful_run_credit_replacement"

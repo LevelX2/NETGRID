@@ -21,6 +21,35 @@ Alle implementierten Karten verwenden dieselbe normale Discovery.
 Der nächste Großauftrag 688 und Briefkasten Null 689 ergänzen den ursprünglichen
 65-Karten-Bestand mit regulären CardSpecs und eigenen DE-/EN-Kartenbildern.
 
+### Bauplan nach Maß / Made-to-Measure Blueprint (697)
+
+Die reguläre Uncommon-Agenda verwendet Printing `maintenance_window_mw-c38`
+(MW-C38), Entwicklung 4 und 2 Punkte. Ihre CardSpec bindet die freigegebene
+Studiofassung. Bei eigener Wertung folgt genau eine verpflichtende Wahl:
+2 Karten ziehen oder eine legal installierbare Nicht-Agenda aus HQ
+installieren. Diebstahl und spätere Wertungen anderer Agenden lösen sie
+nicht aus.
+
+`scored-agenda/score-draw-or-install.ts` verbindet die bestehenden
+Zieh- und Installationsowner. Das private Angebot bindet HQ-Karte,
+Fort, gegebenenfalls Node-Ersatz und normalen Creditpreis. Es verbraucht
+keine weitere Aktion, gewährt keinen Rabatt und fügt keinen Rez hinzu.
+Normale Pflicht-Rezzes von Regionen einschließlich ihrer Kosten und
+Ersetzung bleiben bestehen. Ohne bezahlbare Installation bleibt der
+verpflichtende Ziehzweig; Deckout und Ziehersatz gelten unverändert.
+Ausführung revalidiert das vollständige Angebot vor der ersten Änderung.
+
+Die KI löst die aktuelle Pflichtwahl über den vorhandenen Handmanagement-Plan;
+ICE-Allokation bleibt beim Defense-Service. Dies ist eine begrenzte
+Auswahlauflösung, keine neue Strategie- oder Balancebewertung.
+`tests/maintenance-window/made-to-measure-blueprint/` prüft beide Zweige,
+native KI-Ausführung, Kosten, Quellen-/Zielgrenzen, Ersatz, Deckout und Replay.
+Die Webregression `made-to-measure-blueprint-chronicle.test.tsx` prüft
+native und nummerierte Auswahlen sowie tatsächlich gerenderte Chronikeinträge
+in DE/EN/FR aus beiden Sichten. Öffentliche Ereignisse nennen die Agenda,
+Folge und Fort, ohne verdeckte HQ-Identitäten zu veröffentlichen.
+Illustration und Kartensatz folgen separat.
+
 ### Falsch zugestellt / Wrong Address (693)
 
 Das Common-Prep mit Printing `maintenance_window_mw-r36` (MW-R36) kostet

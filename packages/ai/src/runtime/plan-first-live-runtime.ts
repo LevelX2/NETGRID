@@ -419,6 +419,10 @@ import {
 } from "../plans/runner-central-access-variation";
 import type { AiDecisionRuntimeOptions } from "./choose-ai-action";
 import { corpRdReorderChoiceSignal } from "../corp/hand-management/rd-reorder-choice";
+import {
+  corpScoreBuildChoiceSignal,
+  scoreBuildPrefix,
+} from "../corp/hand-management/score-draw-or-install";
 import { uniqueBy } from "./collection";
 import { corpCandidateProjectsCardDraw } from "./corp-draw-action-facts";
 import { corpScorelineFeasibilityForDecisionInput } from "./corp-scoreline-feasibility";
@@ -3692,6 +3696,7 @@ function corpContext(
     ],
   };
   const forcedHandChoiceSignal =
+    corpScoreBuildChoiceSignal(input, sourceBoundCandidates) ??
     corpHandArchiveChoiceSignal(
       input,
       sourceBoundCandidates,
@@ -4118,6 +4123,10 @@ function resolveEngineWindow(
   )
     return undefined;
   if (isMaintenancePreventionChoice(context.input)) return undefined;
+  if (
+    context.input.playerView.pendingChoice?.source.startsWith(scoreBuildPrefix)
+  )
+    return undefined;
   if (
     context.input.side === "corp" &&
     context.input.playerView.pendingChoice?.source.startsWith(

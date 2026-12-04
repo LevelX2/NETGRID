@@ -4350,6 +4350,21 @@ importiert weder die Tactical-Registry noch den allgemeinen Choice-Dispatcher.
 
 ## 10. `corp.hand_and_agenda_management`
 
+Die verpflichtende Wertungswahl `score_draw_or_install_hq_non_agenda`
+gehört dem vorhandenen Hand-Owner (`score-draw-or-install.ts`). Er bindet
+Quellagenda, aktuelle Engineoptionen, Kosten, StateVersion und genau die
+Resolve-Action vor der Routenwahl. Freie Handkapazität und eine verbleibende
+Pflichtziehreserve sprechen für Nachschub; sonst bewertet der bestehende
+Defense-Service angebotene ICE-Platzierungen. Ohne entsprechenden ICE-Bedarf
+kann der Hand-Owner eine bezahlbare Root-Installation ohne Verdrängung nutzen.
+Bei drohendem Deckout dient die Installation unmittelbar dem Erhalt von R&D;
+sie behauptet weder zukünftigen Schutz noch eine gesicherte Rezfinanzierung.
+Fehlen Installationsangebote, bleibt der tatsächlich verpflichtende Draw.
+Der Payloadresolver übernimmt ausschließlich die ausgewählte Bindung.
+Native Tests für Ziehen, Root und ICE sowie Executor-/Optionsdrift liegen
+unter `tests/maintenance-window/made-to-measure-blueprint/`.
+Die Ownerkarte, Planautorität und gemeinsame Zugplanung bleiben unverändert.
+
 Der gemeinsame kanonische Tagquellenadapter berücksichtigt neben
 `add_tags` auch deklarative `corpUtility.kind: encounter_tag`-Quellen.
 Damit erhält eine bedingte Tagquelle denselben bestehenden Enabler-Haltewert

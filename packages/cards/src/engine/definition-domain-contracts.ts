@@ -1128,6 +1128,11 @@ export type CardVirusCounterImplementation = {
 
 export type CardScoredAgendaImplementation =
   | {
+      kind: "score_draw_or_install_hq_non_agenda";
+      drawCount: number;
+      visibility: Extract<EventVisibilityClass, "hidden_info_barrier">;
+    }
+  | {
       kind: "optional_draw_on_score";
       maximum: number;
       visibility: Extract<EventVisibilityClass, "public">;

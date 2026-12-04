@@ -3071,12 +3071,38 @@ function sanitizeVisibleChoiceRequest(
           };
         }
       }
-      const scoredInstallServerId = option.metadata?.targetServerId;
       if (
         playerViewSide === "corp" &&
         choice.side === "corp" &&
         choice.source ===
-          `card_implementation.score_install_hq_ice_on_distinct_forts:${choice.sourceCardInstanceId}` &&
+          `scored_agenda.draw_or_install:${choice.sourceCardInstanceId}`
+      ) {
+        const m = option.metadata;
+        if (option.id === "draw") {
+          if (
+            value !== "draw" ||
+            !Number.isSafeInteger(m?.amount) ||
+            m!.amount! < 1
+          )
+            throw Error("score_build_draw_metadata_invalid");
+          metadata = { ...metadata, amount: m!.amount! };
+        } else if (m?.secondaryAmount !== undefined) {
+          if (
+            !Number.isSafeInteger(m.secondaryAmount) ||
+            m.secondaryAmount < 1
+          )
+            throw Error("score_build_replacement_metadata_invalid");
+          metadata = { ...metadata, secondaryAmount: m.secondaryAmount };
+        }
+      }
+      const scoredInstallServerId = option.metadata?.targetServerId;
+      if (
+        playerViewSide === "corp" &&
+        choice.side === "corp" &&
+        (choice.source ===
+          `card_implementation.score_install_hq_ice_on_distinct_forts:${choice.sourceCardInstanceId}` ||
+          choice.source ===
+            `scored_agenda.draw_or_install:${choice.sourceCardInstanceId}`) &&
         typeof scoredInstallServerId === "string" &&
         (scoredInstallServerId === "new_remote" ||
           servers.some((server) => server.id === scoredInstallServerId))
