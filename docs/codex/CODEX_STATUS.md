@@ -233,22 +233,27 @@ auch auf den deutschen und englischen Kartenbildern. Dogcatcher kann Argus'
 Subroutine über den bestehenden generischen Untertypenabgleich brechen.
 Der
 [Laufzeitvertrag](../architecture/card-rules/maintenance-window-pilot-contract.md)
-führt Quellen und fokussierte Prüfungen. Die Standarddecks „Mobile Werkstatt“
-und „Nachtschicht im Netz“ (Runner) sowie „Relaisbetrieb“ und
-„Wiederaufbauzentrale“ (Corp) enthalten je 45 Karten, davon 39 bis 42 aus
-Wartungsfenster. Beide Runnerdecks decken zusammen die ursprünglichen 33 Runnerkarten,
-beide Corpdecks die ursprünglichen 32 Corpkarten des Sets ab. Beide Corpdecks haben
-20 Agendapunkte. Deutsche
-und englische Anleitungen sind angebunden. Für den Spielstart genügen
-Originalset und Wartungsfenster. Die Weiterentwicklung des Sets und
-Balancepartien der neuen Deckfassungen bleiben eigene Arbeit.
-Zusätzlich stehen „Störfrequenz“ (Runner, 41 Setkarten) und „Geplanter
-Verschleiß“ (Corp, 39 Setkarten) als Standarddecks mit je 45 Karten und
-DE-/EN-Anleitung bereit. Störfrequenz verbindet Polymorph-Derez mit
-Störenfrieds Chaos-Vorrat und Flankenangriff. Geplanter Verschleiß verbindet
-Wir nennen das Effizienz mit gezielten Überlastungen und Generalüberholung;
-die Liste hat 20 Agendapunkte. Auch diese beiden Konzepte sind noch nicht
-durch Balancepartien bewertet.
+führt Quellen und fokussierte Prüfungen. Wartungsfenster besitzt je ein
+Standarddeck pro Seite in Version 0.2.0 mit 45 Karten und DE-/EN-Anleitung.
+„Mobile Werkstatt“ enthält 43 Setkarten und zwei Temple Microcode Outlet
+für die Programmsuche. Kavitation und Dr. Keens Diagnose verbinden Belastung
+mit der neuen Breaker-Ausstattung; Alles auf einmal, Boxenteam und Wieder am
+Netz tragen Mehrfachzugriffe mit normaler Wartung. Das lag hier noch
+(719, MW-R49) ist dreimal enthalten. „Geplanter Verschleiß“ enthält 45
+Setkarten, 15 ICE und 20 Agendapunkte. Betrieb auf Verschleiß verbindet
+Maultier und Spundwand mit gezielter Reparatur; Wir nennen das Effizienz,
+Sanduhr und Generalüberholung tragen den Überlastungszweig. Die vier
+überholten Maintenance-Window-Listen samt Kuration und Guides sind entfernt.
+Für den Spielstart genügen Originalset und Wartungsfenster. Setanteil,
+tragende Karten, Decklegalität, Guides, Matchstart und Kartenpool-Auswahl
+sind fokussiert abgesichert. Paarung 1008 umfasst 40 fehlerfreie Spiele mit
+34:6 für Mobile Werkstatt und je 17:3 in beiden Hälften. Vier dabei belegte
+KI-Ursachen sind korrigiert und nativ regressionsgeprüft. Kavitation,
+Diagnose, neue Installationsfolgen und Wartung werden tatsächlich genutzt.
+Die Corp-Punktekonversion sowie Teile des Runner-Mehrzugriffs- und
+Reparaturplans bleiben unvollständig; die Deckbalance ist damit noch nicht
+abschließend bewertet. Bericht und Nachweise liegen lokal vor, die Ergebnisse
+sind in Registry und stabilem Backup gesichert.
 
 „Salazar Toll Road“ 1.3.0 ersetzt beide Minotaur durch je einen Keeper und
 einen Mazer. Die Code Gates liefern feste Run-Ende-Subroutinen ohne
