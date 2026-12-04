@@ -1158,6 +1158,27 @@ function deriveGenericTypedHintOverlay(
         overlay.functionSignals.push("ice.corp_strength_support");
     }
     if (
+      modifier.kind === "icebreaker_strength" &&
+      modifier.operation === "increase" &&
+      modifier.target === "own_active_installed_icebreakers" &&
+      modifier.activeWhile === "installed" &&
+      modifier.sourceZone === "runner_installed" &&
+      modifier.visibility === "public" &&
+      modifier.condition?.kind === "encountered_ice_counter_at_least"
+    ) {
+      overlay.effects.push({
+        kind: "global_modifier",
+        scope: "installed_card",
+        timing: "during_run",
+        resource: "strength",
+        target: "icebreaker.strength_modifier",
+        amount: modifier.amount,
+        repeatable: true,
+      });
+      overlay.functionSignals.push("icebreaker.strength_modifier");
+      overlay.conditions.push({ kind: "requires_encounter" });
+    }
+    if (
       modifier.kind === "additional_subroutine" &&
       modifier.subroutine.kind === "end_the_run_unless_runner_pays"
     ) {

@@ -5844,6 +5844,23 @@ Runwindow-Owner die tatsächlichen aktuellen Engine-Stärkewerte.
 
 ## Gebundene Wartungsreparatur und reaktive Verhinderung
 
+Die normale Reparatur eines wiederverwendbaren Zentral-Mehrzugriffstools
+gehört als Vorbereitung zum bestehenden Development-Owner. Sie verlangt
+einen vollständig finanzierten, bekannten aktuellen HQ-/R&D-Pfad samt
+Reparatur, Aktivierung und geschützter Reserve. Der spätere Run bleibt eine
+frisch zu bindende Aktion des Zentraldruck-Owners. Alternative aktuelle
+Wartungszahlungen erhalten ebenfalls eine begründete Disposition; eine
+günstigste Route darf ihre Geschwister nicht aus der Aktionsabdeckung entfernen.
+Dasselbe gilt beim Economy-Owner für normale Einkommensreparaturen.
+
+Bedingte installierte Breakerstärke ist eine begrenzte Entwicklungsinvestition.
+Ein aktiver installierter Pump-Verbraucher und bekanntes gerezztes ICE mit
+passendem öffentlichem Counter und tatsächlichem Stärkebedarf müssen vorhanden
+sein. MU, Liquidität, Reserve und unmittelbar dringliche Zugriffe bleiben
+maßgeblich. Dieser Zweck unterstützt auch die normale MU-Vorbereitung; er
+erzeugt weder garantierte künftige Einsparungen noch eine pauschale ICE-Senkung
+in der Pfadquote. Die Engine liefert im tatsächlichen Encounter die Stärke.
+
 Der sichtbare ICE-Pfad liest exklusive gedruckte Modi aus derselben
 Faktenquelle wie Defense. Seine konservative Auswahl erhält die ursprüngliche
 Subroutinenidentität für den tatsächlichen Breakerpreis. Ein vollständiger

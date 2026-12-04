@@ -73,6 +73,13 @@ dabei nicht zu garantiertem Einkommen. Strategieannotationen bezeichnen die
 Economy-Rolle; den finanzierten Installations-/Rezpfad und den begrenzten
 Payback prüft weiterhin `corp.economy`.
 
+Öffentliche installierte Breakerstärkeboni mit einer Counterbedingung am
+begegneten ICE erhalten `icebreaker.strength_modifier` als Begegnungsfunktion.
+Der Hint ersetzt die genaue kanonische Counterbedingung nicht: Der bestehende
+Entwicklungsowner prüft sie zusammen mit einem realen Verbraucher. Der Bonus
+ist weder unbedingte Stärke noch eine Senkung der ICE-Stärke; aktuelle
+Engine-Begegnungsquotes bleiben führend.
+
 `maintenanceEntryCreditReward` ist ein bedingter automatischer Gewinn aus dem
 Punktebereich. Der Compiler kennt diese mechanische Familie, addiert sie aber
 nicht zum garantierten Wertungsertrag oder Zugbeginneinkommen. Die erste

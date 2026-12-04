@@ -9,6 +9,7 @@ import type { RunnerStrategicIntentProfile } from "../../runner-strategic-intent
 import type { RunnerRigRoleDemandInput } from "../rig-demand/runner-rig-demand-projection";
 import { runnerRestrictedRunCreditProfile } from "../../runtime/runner-canonical-card-facts";
 import { planInstanceIdForProposal } from "../../plans/plan-instance";
+import { conditionalBreakerStrengthModifier } from "../../actions/conditional-breaker-strength-facts";
 
 export function successfulRunStrengthCounter(definitionId: number | undefined) {
   const mechanic = definitionId
@@ -24,6 +25,8 @@ export function successfulRunStrengthCounter(definitionId: number | undefined) {
 }
 
 function supportKind(card: VisibleCard) {
+  if (conditionalBreakerStrengthModifier(card.definitionId))
+    return "conditional_breaker_strength";
   if (successfulRunStrengthCounter(card.definitionId))
     return "successful_run_strength_counter";
   if (
@@ -130,12 +133,30 @@ export function strategicSupportPrograms(
       // diminishing value. Recurring credits require a compatible non-noisy user.
       if (
         (kind === "successful_run_strength_counter" && copies > 0) ||
+        (kind === "conditional_breaker_strength" && copies > 0) ||
         (kind === "passive_strength" && copies >= 3)
       )
         return [];
       const consumer =
         kind === "recurring_breaker_credits" ? nonNoisyConsumer : consumers[0];
       if (!consumer) return [];
+      if (kind === "conditional_breaker_strength") {
+        const modifier = conditionalBreakerStrengthModifier(card.definitionId);
+        if (modifier?.kind !== "icebreaker_strength" ||
+            modifier.condition?.kind !== "encountered_ice_counter_at_least") return [];
+        const condition = modifier.condition;
+        // A real, active pumping consumer and a public qualifying ICE are
+        // required. Unknown ICE and merely having a counter producer in the
+        // deck do not create an immediate need or spendable future savings.
+        const need = ice.some((target) => target.known && target.rezzed &&
+          (target.counters?.[condition.counterType] ?? 0) >= condition.minimum &&
+          consumers.some((breaker) => !breaker.maintenance &&
+            (target.effectiveRunQuote?.encounterStrength ?? target.strength ?? 0) > (breaker.strength ?? Infinity) &&
+            getStructuredBreakerProfileForCard(breaker.definitionId)?.coverage?.some(
+              (coverage) => coverage === "universal" || target.subtypes?.includes(coverage),
+            )));
+        if (!need) return [];
+      }
       if (kind === "recurring_breaker_credits") {
         const profile = runnerRestrictedRunCreditProfile(card.definitionId)!;
         if (

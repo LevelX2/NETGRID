@@ -56402,6 +56402,24 @@
         "roles": [],
         "planRoles": ["build_rig", "safe_probe_run"],
         "valueHints": {},
+        "effects": [
+          {
+            "kind": "global_modifier",
+            "scope": "installed_card",
+            "timing": "during_run",
+            "resource": "strength",
+            "target": "icebreaker.strength_modifier",
+            "amount": 2,
+            "repeatable": true
+          }
+        ],
+        "functionSignals": ["icebreaker.strength_modifier"],
+        "actionTacticSignals": [
+          "effect:global_modifier",
+          "effect_scope:installed_card",
+          "effect_timing:during_run"
+        ],
+        "conditions": [{ "kind": "requires_encounter" }],
         "costProfile": { "clicks": 1, "credits": 2, "memory": 1 },
         "quality": {
           "hintReviewed": true,

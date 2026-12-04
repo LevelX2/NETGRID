@@ -1,6 +1,7 @@
 import { runnerProgramSwapDevelopments } from "./program-swap-development";
 import { runnerHandRepairDevelopments } from "./maintenance-hand-repair";
 import { runnerPostBreakDerezRepairDevelopments } from "./post-break-derez-repair";
+import { runnerCentralMultiaccessRepairDevelopments } from "./central-multiaccess-repair";
 import { type RunnerCorePlanDomain } from "../../plans/runner-core-plan-contracts";
 import { type AiDecisionInput } from "@netgrid/shared";
 import type { ActionSemanticCandidate } from "../../action-semantic-candidate-types";
@@ -53,6 +54,7 @@ import { assessPassiveStrengthInvestment } from "./passive-strength-investment";
 import { assessRunStrengthStock } from "./run-strength-stock";
 import { assessPostBreakDerezDevelopment } from "./post-break-derez-development";
 import { assessSuccessfulRunCounterDevelopment } from "./successful-run-counter-development";
+import { assessConditionalBreakerStrengthDevelopment } from "./conditional-breaker-strength-development";
 
 export function buildRunnerCardDevelopmentSignals({
   handDevelopment,
@@ -160,7 +162,11 @@ export function buildRunnerCardDevelopmentSignals({
         runTargets,
         economy,
       );
+      const conditionalStrengthInvestment = assessConditionalBreakerStrengthDevelopment(
+        input, evaluation, runTargets, economy,
+      );
       const strengthInvestment =
+        conditionalStrengthInvestment ??
         derezInvestment ??
         successCounterInvestment ??
         assessPassiveStrengthInvestment(
@@ -628,7 +634,9 @@ export function buildRunnerCardDevelopmentSignals({
                       ? "amortize_hosted_breaker_economy"
                       : runStrengthStock?.admitted
                         ? "stock_run_strength_support"
-                        : "amortize_passive_ice_strength_reduction",
+                        : conditionalStrengthInvestment?.admitted
+                          ? "prepare_conditional_breaker_strength"
+                          : "amortize_passive_ice_strength_reduction",
               }
             : restrictedProgramInstallCommitment
               ? {
@@ -747,6 +755,7 @@ export function buildRunnerCardDevelopmentSignals({
         })
       : [];
   const cardDevelopments: RunnerPlanDomain["developments"] = [
+    ...runnerCentralMultiaccessRepairDevelopments(input, runTargets, economy),
     ...runnerPostBreakDerezRepairDevelopments(input, runTargets, economy),
     ...runnerHandRepairDevelopments(input),
     ...programSwaps,

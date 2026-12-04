@@ -20,10 +20,12 @@ export function assessSuccessfulRunCounterDevelopment(
   evaluation: RunnerHandDevelopmentEvaluation,
   targets: readonly RunnerRunTargetEvaluation[],
   economy: RunnerEconomyPosture,
+  supportKind: "successful_run_strength_counter" | "conditional_breaker_strength" = "successful_run_strength_counter",
 ) {
   if (
     input.side !== "runner" ||
-    !successfulRunStrengthCounter(evaluation.definitionId)
+    (supportKind === "successful_run_strength_counter" &&
+      !successfulRunStrengthCounter(evaluation.definitionId))
   )
     return undefined;
   const deferred = {
@@ -38,7 +40,7 @@ export function assessSuccessfulRunCounterDevelopment(
     input,
     economy.minimumCreditFloor,
     (input as AiDecisionInputWithDeckCapabilities).ownRunnerStrategicIntent,
-  ).find((s) => s.card.instanceId === evaluation.cardInstanceId);
+  ).find((s) => s.card.instanceId === evaluation.cardInstanceId && s.kind === supportKind);
   const action = input.legalActions.find(
     (a) =>
       a.actionId === evaluation.legalActionId &&
@@ -82,10 +84,14 @@ export function assessSuccessfulRunCounterDevelopment(
     value: support.value,
     priorityClass: "P5" as const,
     evidenceCodes: [
-      "runner_success_counter_prepare_repeat_runs",
+      supportKind === "conditional_breaker_strength"
+        ? "runner_conditional_breaker_strength_prepare_visible_counter_consumer"
+        : "runner_success_counter_prepare_repeat_runs",
       `runner_success_counter_consumer:${support.consumerId}`,
       `runner_success_counter_strategy_bonus:${support.strategyBonus}`,
-      "runner_success_counter_requires_successful_full_break",
+      supportKind === "conditional_breaker_strength"
+        ? "runner_conditional_breaker_strength_requires_encounter_counter"
+        : "runner_success_counter_requires_successful_full_break",
       "runner_success_counter_future_savings_and_purge_not_guaranteed",
     ],
   };
