@@ -123,6 +123,14 @@ scrollbar erreichbar. Tooltips erscheinen bei Zeigerkontakt oder Tastaturfokus
 im nativen Popover-Top-Layer innerhalb des sichtbaren Bildausschnitts und
 werden beim Scrollen geschlossen. Diese Mechanik gilt für alle Karten.
 
+Überlastungskosten erscheinen in Runfenster, Aktionsliste und Kartenmenü als
+kompaktes bernsteinfarbenes Badge mit demselben Schraubenschlüssel wie der
+Kartenzustand. Nur bei mehreren Quellen kommt die Anzahl hinzu. Der
+lokalisierte Volltext „Quelle überlasten“ bleibt im Aktions-Tooltip bei
+Zeigerkontakt und Tastaturfokus sowie als zugängliche Beschreibung erhalten;
+Credit- und Aktionskosten bleiben separat sichtbar. Die Darstellung liest
+ausschließlich die angebotenen Kosten und verändert die LegalAction nicht.
+
 Endliche installierte Runner-Breakercreditquellen erhalten im selben Menü
 „Vorrat aufbewahren“ als `menuitemcheckbox`. Häkchen und Schloss an der
 Creditanzeige stammen aus der aktuellen Engine-Projektion, nicht aus lokalem
