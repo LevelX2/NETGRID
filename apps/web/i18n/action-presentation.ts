@@ -333,6 +333,8 @@ const EN_ACTION_PRESENTATION_MESSAGES = {
   choicePrintedNormalMode: "Normal mode",
   choicePrintedMaintenanceMode: "Overload mode",
   choicePrintedRunnerLosesCredits: "The Runner loses {amount} {credits}.",
+  choicePrintedRunnerLosesActions:
+    "The Runner loses up to {amount} remaining {actions} of their turn.",
   choicePrintedEndRunUnlessRunnerPays:
     "End the run unless the Runner pays {amount} {credits}.",
   choicePrintedTraceTagsAndCreditLoss:
@@ -796,6 +798,8 @@ const DE_ACTION_PRESENTATION_MESSAGES: Record<
   choicePrintedNormalMode: "Grundmodus",
   choicePrintedMaintenanceMode: "Überlastungsmodus",
   choicePrintedRunnerLosesCredits: "Der Runner verliert {amount} {credits}.",
+  choicePrintedRunnerLosesActions:
+    "Der Runner verliert bis zu {amount} verbleibende {actions} seines Zugs.",
   choicePrintedEndRunUnlessRunnerPays:
     "Beende den Run, es sei denn, der Runner zahlt {amount} {credits}.",
   choicePrintedTraceTagsAndCreditLoss:
@@ -1262,6 +1266,8 @@ const FR_ACTION_PRESENTATION_MESSAGES: Record<
   choicePrintedNormalMode: "Mode normal",
   choicePrintedMaintenanceMode: "Mode Surcharge",
   choicePrintedRunnerLosesCredits: "Le Runner perd {amount} {credits}.",
+  choicePrintedRunnerLosesActions:
+    "Retirez au Runner jusqu’à {amount} {actions} de son tour en cours.",
   choicePrintedEndRunUnlessRunnerPays:
     "Terminez le piratage à moins que le Runner ne paie {amount} {credits}.",
   choicePrintedTraceTagsAndCreditLoss:

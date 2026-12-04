@@ -362,6 +362,7 @@ export type SubroutineType =
   | "end_the_run_unless_runner_pays"
   | "corp_gain_credit"
   | "runner_lose_credits"
+  | "runner_lose_actions"
   | "give_runner_tag"
   | "do_damage"
   | "random_damage"

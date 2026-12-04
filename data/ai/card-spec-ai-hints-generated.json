@@ -5,7 +5,7 @@
     "scenarioPackId": "card-support-ai-supported-current",
     "scenarioId": "active_card_support_ai_supported",
     "status": "ai_supported",
-    "fingerprint": "fnv1a64x2:card-spec-ai-hint-evidence-v2:c0b622bbeda439ef"
+    "fingerprint": "fnv1a64x2:card-spec-ai-hint-evidence-v2:7b1c8fd5f0cd3231"
   },
   "cardIds": [
     3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23,
@@ -53,7 +53,7 @@
     657, 658, 659, 660, 661, 662, 663, 664, 665, 666, 667, 668, 669, 670, 671,
     672, 673, 674, 675, 676, 677, 678, 679, 680, 681, 682, 683, 684, 685, 686,
     687, 688, 689, 690, 691, 692, 693, 694, 695, 696, 697, 698, 699, 700, 701,
-    702, 703, 704
+    702, 703, 704, 705
   ],
   "cards": [
     {
@@ -55903,6 +55903,92 @@
           "install_ice",
           "rez_ice",
           "runner_lose_credits",
+          "subtype_code_gate"
+        ]
+      }
+    },
+    {
+      "cardId": 705,
+      "cardRulesFingerprint": "fnv1a64x2:card-rules-v1:eab7bc4913feec45",
+      "planningAnnotationsFingerprint": "fnv1a64x2:card-planning-annotations-v1:30c12475c5d013c9",
+      "hint": {
+        "cardId": 705,
+        "side": "corp",
+        "cardType": "ice",
+        "aiSupportStatus": "ai_supported",
+        "roles": ["ice", "taxing_ice", "etr_ice", "code_gate_ice"],
+        "planRoles": [],
+        "valueHints": {},
+        "targetProfiles": [
+          {
+            "schemaVersion": "target-profile-v1",
+            "kind": "mode_choice",
+            "timing": "encounter_resolution",
+            "targetType": "mode_choice",
+            "purpose": "Choose one currently offered printed mode",
+            "hiddenInfoPolicy": "legal_options_only"
+          }
+        ],
+        "effects": [
+          {
+            "kind": "action_penalty",
+            "scope": "runner",
+            "timing": "encounter_resolution",
+            "resource": "actions",
+            "target": "corp_ice.optional_remaining_action_loss_mode",
+            "amountKind": "dynamic",
+            "finite": true
+          },
+          {
+            "kind": "etr",
+            "scope": "run_path",
+            "timing": "encounter_resolution",
+            "target": "corp_ice.optional_end_run_mode",
+            "finite": true
+          }
+        ],
+        "functionSignals": [
+          "maintenance.cost_disables_source",
+          "maintenance.explicit_paid_repair",
+          "corp_ice.exclusive_mode_choice",
+          "corp_ice.runner_action_loss",
+          "risk.action_loss",
+          "corp_ice.end_run",
+          "ice.etr"
+        ],
+        "actionTacticSignals": [
+          "corp.ice_protection",
+          "effect:action_penalty",
+          "effect:etr",
+          "effect_scope:run_path",
+          "effect_scope:runner",
+          "effect_timing:encounter_resolution"
+        ],
+        "conditions": [
+          { "kind": "requires_encounter" },
+          { "kind": "requires_unbroken_subroutine" },
+          { "kind": "requires_installed_card" }
+        ],
+        "costProfile": { "credits": 3 },
+        "riskTags": ["hidden_ice"],
+        "quality": {
+          "hintReviewed": true,
+          "needsHumanReview": false,
+          "strategyCovered": false
+        },
+        "scenarioRefs": [
+          "data/scenarios/card-support-ai-supported-current.json#active_card_support_ai_supported"
+        ],
+        "requiredMechanics": [
+          "access_trash_contribution",
+          "decline_maintenance",
+          "encounter_ice",
+          "enter_maintenance",
+          "install_ice",
+          "maintenance_state",
+          "repair_card",
+          "rez_ice",
+          "source_text_disable",
           "subtype_code_gate"
         ]
       }

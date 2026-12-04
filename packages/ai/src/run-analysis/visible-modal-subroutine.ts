@@ -9,7 +9,7 @@ type ModalProjection = VisibleEffectiveSubroutine & {
 
 type PrintedMode = NonNullable<VisibleEffectiveSubroutine["modes"]>[number];
 export type VisiblePrintedModeFamily = Readonly<{
-  family: "pay_or_end_run" | "credit_loss_or_trace";
+  family: "pay_or_end_run" | "credit_loss_or_trace" | "action_loss_or_end_run";
   printed: VisibleEffectiveSubroutine;
   normal: PrintedMode;
   overload: PrintedMode;
@@ -50,6 +50,12 @@ export function readVisiblePrintedModeFamily(
     positive(overload.subroutine.amount)
   )
     return { family: "pay_or_end_run", printed, normal, overload };
+  if (
+    normal.subroutine.type === "runner_lose_actions" &&
+    positive(normal.subroutine.amount) &&
+    overload.subroutine.type === "end_the_run"
+  )
+    return { family: "action_loss_or_end_run", printed, normal, overload };
   const effect = overload.subroutine.traceSuccessEffect;
   if (
     normal.subroutine.type === "runner_lose_credits" &&

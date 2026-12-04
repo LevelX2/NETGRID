@@ -584,6 +584,11 @@ export type CardResolvedPrintedSubroutineImplementation =
       text: string;
     }
   | {
+      kind: "runner_lose_actions";
+      amount: number;
+      text: string;
+    }
+  | {
       kind: "give_runner_tag";
       amount: number;
       text: string;
@@ -738,6 +743,8 @@ export type CardPrintedSubroutineImplementation =
           {
             kind:
               | "runner_lose_credits"
+              | "runner_lose_actions"
+              | "end_the_run"
               | "trace"
               | "end_the_run_unless_runner_pays";
           }

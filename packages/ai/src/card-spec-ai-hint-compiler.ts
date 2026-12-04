@@ -707,6 +707,29 @@ function deriveGenericTypedHintOverlay(
               "encounter_resolution",
               "corp_ice.optional_mode",
             );
+        } else if (effect.kind === "runner_lose_actions") {
+          overlay.functionSignals.push(
+            "corp_ice.runner_action_loss",
+            "risk.action_loss",
+          );
+          overlay.effects.push({
+            kind: "action_penalty",
+            scope: "runner",
+            timing: "encounter_resolution",
+            resource: "actions",
+            target: "corp_ice.optional_remaining_action_loss_mode",
+            amountKind: "dynamic",
+            finite: true,
+          });
+        } else if (effect.kind === "end_the_run") {
+          overlay.functionSignals.push("corp_ice.end_run", "ice.etr");
+          overlay.effects.push({
+            kind: "etr",
+            scope: "run_path",
+            timing: "encounter_resolution",
+            target: "corp_ice.optional_end_run_mode",
+            finite: true,
+          });
         } else if (effect.kind === "end_the_run_unless_runner_pays") {
           overlay.functionSignals.push(
             "corp_ice.end_run",
@@ -5466,7 +5489,9 @@ function deriveRoles(
       roles.add("taxing_ice");
       if (
         subroutine.modes.some(
-          (mode) => mode.subroutine.kind === "end_the_run_unless_runner_pays",
+          (mode) =>
+            mode.subroutine.kind === "end_the_run_unless_runner_pays" ||
+            mode.subroutine.kind === "end_the_run",
         )
       )
         roles.add("etr_ice");

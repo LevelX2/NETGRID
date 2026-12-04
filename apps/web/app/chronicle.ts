@@ -7675,6 +7675,8 @@ function resolvedSubroutineOutcomeText(
         : `verlangt ${creditText(normalizedAmount)}; der Runner hat nicht bezahlt und der Run endet`;
     case "corp_gain_credit":
       return `gibt der Korp ${creditText(normalizedAmount || 1)}`;
+    case "runner_lose_actions":
+      return `lässt den Runner ${normalizedAmount} verbleibende ${normalizedAmount === 1 ? "Aktion" : "Aktionen"} verlieren; der Run läuft weiter`;
     case "runner_lose_credits":
       return `lässt den Runner bis zu ${creditText(normalizedAmount || 1)} verlieren`;
     case "give_runner_tag":

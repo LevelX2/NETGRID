@@ -542,6 +542,7 @@ export function projectPrintedSubroutines(
       if (
         subroutine.kind === "corp_gain_credit" ||
         subroutine.kind === "runner_lose_credits" ||
+        subroutine.kind === "runner_lose_actions" ||
         subroutine.kind === "give_runner_tag"
       )
         return {

@@ -1749,8 +1749,17 @@ Originalseed-Kontrolle G26/D446 auf `2254ba250`.
 
 Defense und Runner lesen die geschlossenen Familien aus
 `visible-modal-subroutine.ts`: zwei Paystop-Modi beziehungsweise wiederholbarer
-Kreditverlust und Trace mit Tag plus unabhängigem begrenztem Kreditverlust.
+Kreditverlust und Trace mit Tag plus unabhängigem begrenztem Kreditverlust
+sowie begrenzter Restaktionsverlust oder eigener Überlastungsstopp.
 Die gemeinsame Quelle liefert Fakten; die Owner behalten ihre Bewertung.
+Für Sanduhr / Hourglass verwendet Defense denselben gebundenen
+Modusvergleich: unmittelbarer Zugriffsschutz führt, bei bereits gesichertem
+Anschluss kann die aktive Quelle mit dem normalen Aktionsverlust erhalten
+bleiben. Der tatsächliche Verlust stammt aus `runnerActionsLost` der
+Enginequote; er wird weder als Creditverlust noch als zukünftige Aktionsschuld
+gerechnet. Die konservative Pfadanalyse erhält die eine Brechidentität und
+die exklusive Stoppoption. Native `chooseAiAction`-Tests prüfen beide
+Korpmodi und den Runner-Bruch einschließlich Anwendung und Replay.
 Eine gedruckte Subroutine behält eine Brechidentität. Modi werden weder als
 mehrere Subroutinen noch als gleichzeitig eintretende Effekte addiert.
 

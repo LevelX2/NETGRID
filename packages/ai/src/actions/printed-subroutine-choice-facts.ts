@@ -71,6 +71,8 @@ export function sanitizeSubroutineModeQuote(value: unknown): Quote | undefined {
     !effect ||
     ![
       "runner_lose_credits",
+      "runner_lose_actions",
+      "end_the_run",
       "initiate_trace",
       "end_the_run_unless_runner_pays",
     ].includes(effect.type) ||
@@ -81,6 +83,13 @@ export function sanitizeSubroutineModeQuote(value: unknown): Quote | undefined {
     (q.runnerHasTraceStartFailureResponse !== undefined &&
       typeof q.runnerHasTraceStartFailureResponse !== "boolean") ||
     (q.outcomeQuote !== undefined && outcomeQuote === undefined)
+  )
+    return undefined;
+  if (
+    outcomeQuote &&
+    (effect.type === "runner_lose_actions"
+      ? !natural(outcomeQuote.runnerActionsLost)
+      : outcomeQuote.runnerActionsLost !== undefined)
   )
     return undefined;
   if (

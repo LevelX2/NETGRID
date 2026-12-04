@@ -114,8 +114,9 @@ export type CorpPrintedModeFollowupRoute = {
 };
 
 /** Corp-actor-only continuation facts. Never stored in the public raw choice.
- * This closed scope certifies conditional fixed rezzes and exclusive paystop
- * mode costs, not future Actions or a promise that the Runner will continue.
+ * This closed scope certifies conditional fixed rezzes and exclusive fixed
+ * non-trace modes (payment, action loss, stop), not future Actions or a promise
+ * that the Runner will continue.
  */
 export type CorpPrintedModeFollowupQuote = {
   schemaVersion: 1;
@@ -157,6 +158,8 @@ export type VisiblePrintedSubroutineModeOutcomeQuote = {
   /** Added only while constructing the owning Corp actor's PlayerView. */
   corpFollowupQuote?: CorpPrintedModeFollowupQuote;
   sourceMaintenance: boolean;
+  /** Actual bounded loss if this mode resolves on the current board. */
+  runnerActionsLost?: number;
   repairCost?: { actions: number; credits: number };
   followingIce: Array<{
     instanceId: string;
