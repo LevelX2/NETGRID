@@ -49,6 +49,10 @@ test("der echte Controller lässt 32 Kartenziele über 45 Minuten laufen und bee
     heartbeat() {},
     advanceProject() {},
     closed: false,
+    executionState: () => ({
+      tasks: [task],
+      run: { limits: { concurrency: 1 } },
+    }),
     snapshot: () => ({
       events: [],
       tasks: [task],
@@ -89,6 +93,25 @@ test("der echte Controller lässt 32 Kartenziele über 45 Minuten laufen und bee
   await new Promise((resolve) => setImmediate(resolve));
   assert.equal((failure as { code: string }).code, "TASK_TIMEOUT");
   assert.equal(controller.active.size, 0);
+});
+
+test("Leerlauf und Heartbeat benötigen keine vollständige Studioansicht", () => {
+  let heartbeats = 0;
+  const store = {
+    heartbeat: () => heartbeats++,
+    advanceProject() {},
+    executionState: () => ({ revision: 1, run: null, tasks: [] }),
+    snapshot: () => {
+      throw new Error("Unneeded full studio projection");
+    },
+  } as unknown as StudioStore;
+  const controller = new StudioController(
+    store,
+    {} as AgentAdapter,
+    fileURLToPath(new URL("../../..", import.meta.url)),
+  );
+  controller.tick();
+  assert.equal(heartbeats, 1);
 });
 
 for (const roleId of [
