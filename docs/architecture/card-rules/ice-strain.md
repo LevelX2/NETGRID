@@ -1,6 +1,6 @@
 # Belastung und Reparatur
 
-Stand: 03.12.2026
+Stand: 04.12.2026
 
 Dieser Vertrag definiert die gemeinsame Bedeutung von Belastungsmarkern auf
 ICE. Die erste Anwendung ist
@@ -89,6 +89,37 @@ Die nativen Szenarien in `tests/maintenance-window/mule/` prüfen Entscheidung,
 Brechen, Zielwahl, Schutz, Stärkeuntergrenze, Wiederbegegnung, Replay und den
 bestehenden Defense-Owner. `apps/web/app/mule-chronicle.test.ts` prüft die
 öffentlichen Nachrichten in DE/EN/FR aus beiden Sichten.
+
+## Freiwillige Begegnungsstärke mit verzögerter Belastung
+
+Spundwand / Sheet Pile (703, MW-C42) verwendet
+`iceEncounter.optional_strength_with_encounter_end_counter`. Der bestehende
+Begegnungswahl-Owner führt den darin deklarierten
+`add_current_encounter_ice_strength`-Effekt aus: Bei jedem tatsächlichen
+Begegnungsbeginn darf die Korp +4 Stärke für diese Begegnung wählen; erst
+an deren Ende folgt ein Belastungsmarker. Ablehnung erzeugt weder Bonus
+noch Marker. Die Wahl ist keine Subroutine und öffnet vor dem Brechen.
+Eine native Vortex-Wiederbegegnung im selben Run eröffnet sie erneut.
+
+Spundwand hat Rez 3, Stärke 2, eine Runende-Subroutine und keine eigene
+Reparatur. Ohne weitere Modifikatoren ergibt Annahme Stärke 6 und danach
+Stärke 1. Mit Lastregler sind Stärke 10 und anschließend zwei Marker möglich.
+Alle Beiträge werden vor der gemeinsamen Stärkeuntergrenze verrechnet.
+Zielverlust verwirft Bonus und Vormerkung; ein Derez allein entfernt keine
+bereits erhaltenen Marker.
+
+Auch Dr. Dreffs öffentliche temporäre HQ-Begegnung verwendet dieselbe
+Wahl, Stärkeauflösung und Begegnungsend-Belastung. Ihre Bindung ist ausdrücklich
+temporär; die Engine simuliert weder Installation noch Rez. Der anschließende
+Zonenwechsel entfernt ihre Marker. Öffentliche Counter-Effekte nennen Quelle,
+Ziel, beendeten Bonus und tatsächliche Markerfolge.
+
+`tests/maintenance-window/sheet-pile/` prüft native Entscheidungen, Brechen,
+Runende, Wiederbegegnung, Stapelung, Stärkeuntergrenze, Lebensdauer und Replay.
+Die Defense-KI verwendet die bestehenden Vorher-/Nachher-Break-Quotes und
+bindet Annahme oder Ablehnung an ihren ausgewählten Step.
+`apps/web/app/sheet-pile-chronicle.test.ts` prüft Auswahl und Folgen in
+DE/EN/FR aus beiden Sichten einschließlich nummerierter Matchangebote.
 
 ## Reparatur und Lastregler
 

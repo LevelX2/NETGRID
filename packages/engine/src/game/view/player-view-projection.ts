@@ -371,6 +371,15 @@ export function buildPlayerViewProjection(
           ? {
               encounteredIce: {
                 ...encounteredIce,
+                ...(side === "corp"
+                  ? {
+                      currentEncounterDefenseQuotes: visibleCorpEncounterDefenseQuotes(
+                        state,
+                        encounteredIce,
+                        legalActions,
+                      ),
+                    }
+                  : {}),
                 ...(encounteredIceRunQuote
                   ? { effectiveRunQuote: encounteredIceRunQuote }
                   : {}),

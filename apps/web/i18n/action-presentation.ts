@@ -327,6 +327,9 @@ const EN_ACTION_PRESENTATION_MESSAGES = {
     "Decline the additional strain and subroutine",
   choicePromptEncounterAugmentation:
     "Add {amount} strain counter to this ice to gain a first program-trash subroutine for this encounter?",
+  choiceEncounterStrengthAdd: "Gain +{strength} strength for this encounter; add {amount} strain counter at its end",
+  choiceEncounterStrengthDecline: "Decline the strength bonus and strain",
+  choicePromptEncounterStrength: "Give this ice +{strength} strength for this encounter and {amount} strain counter at its end?",
   choicePrintedNormalMode: "Normal mode",
   choicePrintedMaintenanceMode: "Overload mode",
   choicePrintedRunnerLosesCredits: "The Runner loses {amount} {credits}.",
@@ -787,6 +790,9 @@ const DE_ACTION_PRESENTATION_MESSAGES: Record<
     "Auf zusätzliche Belastung und Subroutine verzichten",
   choicePromptEncounterAugmentation:
     "{amount} Belastungsmarker auf dieses ICE legen, um für diese Begegnung eine erste Programmtrash-Subroutine zu erhalten?",
+  choiceEncounterStrengthAdd: "Für diese Begegnung +{strength} Stärke erhalten; an ihrem Ende {amount} Belastungsmarker erhalten",
+  choiceEncounterStrengthDecline: "Auf Stärkeschub und Belastung verzichten",
+  choicePromptEncounterStrength: "Diesem ICE für diese Begegnung +{strength} Stärke und an ihrem Ende {amount} Belastungsmarker geben?",
   choicePrintedNormalMode: "Grundmodus",
   choicePrintedMaintenanceMode: "Überlastungsmodus",
   choicePrintedRunnerLosesCredits: "Der Runner verliert {amount} {credits}.",
@@ -1250,6 +1256,9 @@ const FR_ACTION_PRESENTATION_MESSAGES: Record<
     "Renoncer à la tension et à la routine supplémentaires",
   choicePromptEncounterAugmentation:
     "Ajouter {amount} marqueur de tension à cette glace pour obtenir une première routine de destruction de programme pour cette rencontre ?",
+  choiceEncounterStrengthAdd: "Gagner +{strength} en force pour cette rencontre ; recevoir {amount} marqueur de tension à sa fin",
+  choiceEncounterStrengthDecline: "Renoncer au bonus de force et à la tension",
+  choicePromptEncounterStrength: "Donner +{strength} en force à cette glace pour cette rencontre et {amount} marqueur de tension à sa fin ?",
   choicePrintedNormalMode: "Mode normal",
   choicePrintedMaintenanceMode: "Mode Surcharge",
   choicePrintedRunnerLosesCredits: "Le Runner perd {amount} {credits}.",

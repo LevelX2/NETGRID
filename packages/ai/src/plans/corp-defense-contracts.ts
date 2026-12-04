@@ -122,7 +122,7 @@ export type CorpGenericDefenseSignal = CorpDefenseSignalBase & {
     | {
         kind: "encounter_augmentation";
         choiceId: string;
-        choiceSource: "ice_encounter.optional_counter_subroutine";
+        choiceSource: "ice_encounter.optional_counter_subroutine" | "ice_encounter.optional_strength_counter";
         sourceStateVersion: number;
         sourceCardId: string;
         runId: RunId;

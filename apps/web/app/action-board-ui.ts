@@ -5442,6 +5442,15 @@ export function choiceOptionPresentationLabel(
       if (optionPresentation(option) === "decline")
         return actionPresentationText(locale, "choiceNormalMaintenanceDecline");
       break;
+    case "encounter_strength_counter":
+      if (optionPresentation(option) === "use")
+        return actionPresentationText(locale, "choiceEncounterStrengthAdd", {
+          strength: encounterAugmentationAmount(choice, "strength"),
+          amount: encounterAugmentationAmount(choice),
+        });
+      if (optionPresentation(option) === "decline")
+        return actionPresentationText(locale, "choiceEncounterStrengthDecline");
+      break;
     case "encounter_counter_subroutine":
       if (optionPresentation(option) === "use")
         return actionPresentationText(
@@ -5628,9 +5637,10 @@ function normalMaintenanceDrawAmount(
 
 function encounterAugmentationAmount(
   choice: NonNullable<PlayerView["pendingChoice"]>,
+  key: "amount" | "strength" = "amount",
 ): number {
   const amount = choice.options.find((o) => optionPresentation(o) === "use")
-    ?.metadata?.amount;
+    ?.metadata?.[key];
   if (
     typeof amount !== "number" ||
     !Number.isSafeInteger(amount) ||
@@ -5755,6 +5765,11 @@ export function choicePromptPresentationLabel(
         "choicePromptNormalMaintenanceDraw",
         { amount: normalMaintenanceDrawAmount(choice) },
       );
+    case "encounter_strength_counter":
+      return actionPresentationText(locale, "choicePromptEncounterStrength", {
+        strength: encounterAugmentationAmount(choice, "strength"),
+        amount: encounterAugmentationAmount(choice),
+      });
     case "encounter_counter_subroutine":
       return actionPresentationText(
         locale,

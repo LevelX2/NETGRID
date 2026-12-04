@@ -1102,6 +1102,7 @@ export type ChoicePresentationKey =
   | "trash_installed_program"
   | "generic_select_option"
   | "encounter_counter_subroutine"
+  | "encounter_strength_counter"
   | "normal_maintenance_draw"
   | "printed_subroutine_mode"
   | "printed_subroutine_payment"
@@ -1263,6 +1264,8 @@ export type ChoiceOption = {
     /** Runner-private fact on an offered tag reaction. This choice trashes a usable meat-prevention source and cannot leave the Runner untagged. */
     tagAvoidanceSpendsMeatProtectionWhileTagged?: true;
     amount?: number;
+    /** Public optional encounter strength bonus; amount carries its delayed strain. */
+    strength?: number;
     secondaryAmount?: number;
     cardTitle?: string;
     sourceTitle?: string;
@@ -4635,7 +4638,16 @@ export type VisibleCorpEncounterStrengthPreparationQuote = {
     }
 );
 
-/** Corp-private counterfactual of an offered, paid current-encounter ability. */
+type TemporaryEncounterExchange<T> = T extends unknown
+  ? Omit<T, "context"> & { context: "temporary_encounter"; runId: RunId }
+  : never;
+
+/** The same Engine payment facts with the actual encounter location binding. */
+export type VisibleCorpEncounterBreakExchangeQuote =
+  | VisibleCorpIceRezResourceExchangeQuote
+  | TemporaryEncounterExchange<VisibleCorpIceRezResourceExchangeQuote>;
+
+/** Corp-private counterfactual of an offered current-encounter ability or choice. */
 export type VisibleCorpEncounterStrengthQuote = {
   kind: "ice_strength" | "ice_strength_protection";
   schemaVersion: 1;
@@ -4661,8 +4673,8 @@ export type VisibleCorpEncounterStrengthQuote = {
       encounterEndCounter: VisibleEncounterStrengthEncounterEndCounter | null;
       before: VisibleEffectiveIceRunQuote;
       after: VisibleEffectiveIceRunQuote;
-      beforeExchange: VisibleCorpIceRezResourceExchangeQuote | null;
-      afterExchange: VisibleCorpIceRezResourceExchangeQuote | null;
+      beforeExchange: VisibleCorpEncounterBreakExchangeQuote | null;
+      afterExchange: VisibleCorpEncounterBreakExchangeQuote | null;
     }
 );
 

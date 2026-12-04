@@ -1541,7 +1541,8 @@ function validDefenseChoiceResolution(
           ]),
         ) &&
         r.kind === "encounter_augmentation" &&
-        r.choiceSource === "ice_encounter.optional_counter_subroutine" &&
+        (r.choiceSource === "ice_encounter.optional_counter_subroutine" ||
+          r.choiceSource === "ice_encounter.optional_strength_counter") &&
         [r.choiceId, r.sourceCardId].every(nonEmptyString) &&
         isRunId(r.runId) &&
         (r.selectedOptionId === "use" || r.selectedOptionId === "decline") &&

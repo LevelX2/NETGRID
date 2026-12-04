@@ -829,4 +829,6 @@ export const CARD_CAPABILITY_IDS: readonly (readonly [number, string] | null)[] 
   [699, "subroutine_end_the_run"],
   [701, "overload_central_run_with_extra_access"],
   [700, "successful_run_followups_corp_root_to_hq"],
+  [703, "encounter_strength_with_strain"],
+  [703, "subroutine_end_the_run"],
 ];

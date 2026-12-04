@@ -206,6 +206,9 @@ export function applyPublicRunContinuationContext(
       "encounterAugmentationAccepted",
       "encounterAugmentationCounterAmount",
       "encounterAugmentationCounterTotal",
+      "encounterAugmentationKind",
+      "encounterAugmentationStrength",
+      "encounterAugmentationDelayedCounterAmount",
     ])
       if (payload[key] !== undefined) context[key] = payload[key];
   }

@@ -18,7 +18,10 @@ import type {
   CardAccessZone,
   CardSubroutineImplementation,
 } from "./definition-core-contracts";
-import type { CardTraceSuccessEffectImplementation } from "./definition-effect-contracts";
+import type {
+  AddCurrentEncounterIceStrengthEffectImplementation,
+  CardTraceSuccessEffectImplementation,
+} from "./definition-effect-contracts";
 import type { CapabilityKey } from "../capability-identity";
 
 export type CardPrintedDamageAmount =
@@ -730,6 +733,16 @@ export type CardPrintedSubroutineImplementation =
     };
 
 export type CardIceEncounterImplementation =
+  | {
+      kind: "optional_strength_with_encounter_end_counter";
+      effect: AddCurrentEncounterIceStrengthEffectImplementation & {
+        target: "encountered_ice";
+        encounterEndCounter: NonNullable<
+          AddCurrentEncounterIceStrengthEffectImplementation["encounterEndCounter"]
+        >;
+      };
+      visibility: "public";
+    }
   | {
       kind: "optional_counter_for_subroutine";
       counterType: "strain";

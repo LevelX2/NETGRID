@@ -1405,7 +1405,12 @@ function sanitizePlayerView(
               ? {
                   encounteredIce: sanitizeVisibleCardWithOptions(
                     view.run.encounteredIce,
-                    { allowEncounteredIceRunQuote: true },
+                    {
+                      allowEncounteredIceRunQuote: true,
+                      allowCorpRezCostQuote: view.side === "corp",
+                      expectedCorpRezServerId: view.run.attackedServerId,
+                      expectedCorpRezStateVersion: view.stateVersion,
+                    },
                   ),
                 }
               : {}),
@@ -2970,7 +2975,8 @@ function sanitizeVisibleChoiceRequest(
       if (
         playerViewSide === "corp" &&
         choice.side === "corp" &&
-        choice.source === "ice_encounter.optional_counter_subroutine" &&
+        (choice.source === "ice_encounter.optional_counter_subroutine" ||
+          choice.source === "ice_encounter.optional_strength_counter") &&
         option.id === "use"
       ) {
         const amount = option.metadata?.amount;
@@ -2982,6 +2988,16 @@ function sanitizeVisibleChoiceRequest(
         )
           throw Error("invalid_encounter_augmentation_counter_metadata");
         metadata = { ...metadata, amount };
+        if (choice.source === "ice_encounter.optional_strength_counter") {
+          const strength = option.metadata?.strength;
+          if (
+            typeof strength !== "number" ||
+            !Number.isSafeInteger(strength) ||
+            strength <= 0
+          )
+            throw Error("invalid_encounter_augmentation_strength_metadata");
+          metadata = { ...metadata, strength };
+        }
       }
       if (
         playerViewSide === "corp" &&
