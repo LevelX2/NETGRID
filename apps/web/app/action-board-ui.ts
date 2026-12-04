@@ -4870,7 +4870,21 @@ export function choiceOptionPresentationLabel(
   };
 
   switch (choice.presentationKey) {
+    case "corp_score_draw_or_install":
     case "corp_scored_ice_install": {
+      if (
+        choice.presentationKey === "corp_score_draw_or_install" &&
+        metadata?.optionKind === "draw"
+      ) {
+        const amount = metadata.amount;
+        if (
+          typeof amount !== "number" ||
+          !Number.isSafeInteger(amount) ||
+          amount < 1
+        )
+          throw Error("score_build_draw_presentation_missing");
+        return actionPresentationText(locale, "choiceDrawCards", { amount });
+      }
       const cost = metadata?.creditCost;
       if (
         cardTitle &&
@@ -4886,7 +4900,7 @@ export function choiceOptionPresentationLabel(
                 metadata.targetServerId,
                 normalizedLocale,
               );
-        return actionPresentationText(
+        const label = actionPresentationText(
           locale,
           "choiceInstallCardAtServerForCredits",
           {
@@ -4896,6 +4910,12 @@ export function choiceOptionPresentationLabel(
             credits: creditLabel(cost),
           },
         );
+        return metadata?.secondaryAmount !== undefined
+          ? label +
+            actionPresentationText(locale, "choiceReplaceRootPosition", {
+              position: metadata.secondaryAmount,
+            })
+          : label;
       }
       return `[missing choice option: corp_scored_ice_install/${option.id}]`;
     }
@@ -5615,6 +5635,8 @@ export function choicePromptPresentationLabel(
   )
     return actionPresentationText(locale, "choicePromptOrderedCards");
   switch (choice.presentationKey) {
+    case "corp_score_draw_or_install":
+      return actionPresentationText(locale, "choicePromptCorpScoreBuild");
     case "corp_scored_ice_install":
       return actionPresentationText(locale, "choicePromptCorpScoredIceInstall");
     case "corp_archives_root_rez":

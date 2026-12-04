@@ -106,12 +106,26 @@ export function currentScoredIceInstallSelection(
     return undefined;
   const action = exactCurrentChoiceAction(input, choice);
   if (!action) throw Error("scored_ice_install_current_action_missing");
-  const facts = scoredIceInstallFacts(input, action, choice),
-    existing = facts.options.filter((o) => o.serverId !== "new_remote"),
+  const facts = scoredIceInstallFacts(input, action, choice);
+  return (
+    selectScoredHqIceInstall(input, facts.source.instanceId, facts.options) ?? {
+      kind: "decline",
+    }
+  );
+}
+
+/** Defense owns allocation even when another domain offers a draw alternative. */
+export function selectScoredHqIceInstall(
+  input: AiDecisionInput,
+  sourceId: string,
+  options: readonly Extract<ScoredIceInstallSelection, { kind: "install" }>[],
+  avoidMandatoryDeckout = false,
+): Extract<ScoredIceInstallSelection, { kind: "install" }> | undefined {
+  const existing = options.filter((o) => o.serverId !== "new_remote"),
     serverIds = [...new Set(existing.map((o) => o.serverId))];
   const needs = currentScoredAgendaServerDefenseNeeds(
     input,
-    facts.source.instanceId,
+    sourceId,
     serverIds,
   );
   const selected = existing
@@ -122,7 +136,15 @@ export function currentScoredIceInstallSelection(
         a.credits - b.credits ||
         a.cardId.localeCompare(b.cardId),
     )[0];
-  return selected ?? { kind: "decline" };
+  if (selected) return selected;
+  // When the alternative is a losing mandatory draw, conserving R&D is itself
+  // the exact present purpose. No future protection or rez is certified.
+  if (avoidMandatoryDeckout)
+    return [...options].sort(
+      (a, b) =>
+        a.credits - b.credits || a.optionId.localeCompare(b.optionId),
+    )[0];
+  return undefined;
 }
 
 export function corpScoredIceInstallDefenseSignals(

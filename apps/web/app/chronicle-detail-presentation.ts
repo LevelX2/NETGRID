@@ -45,6 +45,7 @@ export function chronicleEventDetail(
   const d = (...keys: string[]) => firstDefinitionId(p, keys);
   const b = (key: string) => boolean(p, key);
   const sourceId = d(
+    "scoreBuildSourceDefinitionId",
     "encounterAugmentationSourceDefinitionId",
     "sourceDefinitionId",
     "cardDefinitionId",
@@ -95,6 +96,23 @@ export function chronicleEventDetail(
   });
   const detail = (key: string, values: Record<string, string | number> = {}) =>
     t(`details.${key}`, values);
+  if (hidden === "score_draw_or_install") {
+    const status = s("scoreBuildStatus");
+    if (status === "choice")
+      return say("scoreBuildChoice", {
+        amount: known(n("scoreBuildDrawCount")),
+      });
+    if (status === "drawn")
+      return say("scoreBuildDrawn", {
+        amount: known(n("scoreBuildDrawCount")),
+      });
+    if (status === "drawing") return say("scoreBuildDrawing");
+    if (status === "installed")
+      return say("scoreBuildInstalled", {
+        amount: known(n("scoreBuildCreditsPaid")),
+        server: chronicleServerLabel(s("scoreBuildServerId"), t),
+      });
+  }
   if (typeof p.conditionalAccessBonusApplied === "boolean")
     return say(
       p.conditionalAccessBonusApplied

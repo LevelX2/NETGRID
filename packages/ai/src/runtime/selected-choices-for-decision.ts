@@ -34,6 +34,10 @@ import {
 } from "../runner/defense-recovery/grip-damage-replacement";
 import { selectedCorpRdReorderChoice } from "../corp/hand-management/rd-reorder-choice";
 import {
+  selectedCorpScoreBuildChoice,
+  scoreBuildPrefix,
+} from "../corp/hand-management/score-draw-or-install";
+import {
   CORP_OPTIONAL_REZ_CHOICE_QUOTE_KIND,
   CORP_OPTIONAL_REZ_CHOICE_QUOTE_SCHEMA_VERSION,
   type AiDecision,
@@ -644,6 +648,11 @@ export function selectedChoicesForDecision(
     return resolved(
       selectedRunnerGripDamageReplacement(input, action, currentPortfolio),
       "bound_runner_grip_damage_replacement",
+    );
+  if (choice.source.startsWith(scoreBuildPrefix))
+    return resolved(
+      selectedCorpScoreBuildChoice(input, action, currentPortfolio),
+      "bound_corp_score_build",
     );
   if (choice.source.startsWith("v1922.corp_rd_arrange_top5:"))
     return resolved(

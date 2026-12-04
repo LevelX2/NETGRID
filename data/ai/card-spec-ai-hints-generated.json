@@ -5,7 +5,7 @@
     "scenarioPackId": "card-support-ai-supported-current",
     "scenarioId": "active_card_support_ai_supported",
     "status": "ai_supported",
-    "fingerprint": "fnv1a64x2:card-spec-ai-hint-evidence-v2:7b247b83e153bcc7"
+    "fingerprint": "fnv1a64x2:card-spec-ai-hint-evidence-v2:3f6aaef930d5a155"
   },
   "cardIds": [
     3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23,
@@ -52,7 +52,7 @@
     642, 643, 644, 645, 646, 647, 648, 649, 650, 651, 652, 653, 654, 655, 656,
     657, 658, 659, 660, 661, 662, 663, 664, 665, 666, 667, 668, 669, 670, 671,
     672, 673, 674, 675, 676, 677, 678, 679, 680, 681, 682, 683, 684, 685, 686,
-    687, 688, 689, 690, 691, 692, 693, 694, 695, 696
+    687, 688, 689, 690, 691, 692, 693, 694, 695, 696, 697
   ],
   "cards": [
     {
@@ -55333,6 +55333,40 @@
           "play_operation",
           "printed_repair_credits",
           "repair_maintained_cards"
+        ]
+      }
+    },
+    {
+      "cardId": 697,
+      "cardRulesFingerprint": "fnv1a64x2:card-rules-v1:724dac5b600b0177",
+      "planningAnnotationsFingerprint": "fnv1a64x2:card-planning-annotations-v1:9b10fff77688d2db",
+      "hint": {
+        "cardId": 697,
+        "side": "corp",
+        "cardType": "agenda",
+        "aiSupportStatus": "ai_supported",
+        "roles": [],
+        "planRoles": ["build_scoring_remote"],
+        "valueHints": {},
+        "conditions": [
+          { "kind": "requires_score_window" },
+          { "kind": "requires_scored_agenda" }
+        ],
+        "riskTags": ["hidden_info_barrier"],
+        "quality": {
+          "hintReviewed": true,
+          "needsHumanReview": false,
+          "strategyCovered": false
+        },
+        "scenarioRefs": [
+          "data/scenarios/card-support-ai-supported-current.json#active_card_support_ai_supported"
+        ],
+        "requiredMechanics": [
+          "advance",
+          "install_remote",
+          "score_agenda",
+          "score_draw_or_install_hq_non_agenda",
+          "scoredAgenda"
         ]
       }
     }

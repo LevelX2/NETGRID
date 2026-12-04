@@ -265,6 +265,9 @@ const EN_ACTION_PRESENTATION_MESSAGES = {
   choicePromptCorpStartRez: "Rez a card at the start of the turn?",
   choicePromptCorpScoredIceInstall:
     "Optional: Install an ICE from HQ on another data fort.",
+  choicePromptCorpScoreBuild: "Choose: draw cards or install one non-agenda from HQ at normal cost, without another action.",
+  choiceDrawCards: "Draw {amount} cards",
+  choiceReplaceRootPosition: " (replace root card {position})",
   choicePromptCorpArchivesRootRez:
     "Rez the newly installed card at normal cost?",
   choicePromptCorpIceRezPayment:
@@ -717,6 +720,9 @@ const DE_ACTION_PRESENTATION_MESSAGES: Record<
   choicePromptCorpStartRez: "Karte am Beginn des Zuges rezzen?",
   choicePromptCorpScoredIceInstall:
     "Optional: Ein ICE aus HQ auf einem weiteren Datenfort installieren.",
+  choicePromptCorpScoreBuild: "Wähle: Karten ziehen oder eine Nicht-Agenda aus HQ zu normalen Kosten ohne weitere Aktion installieren.",
+  choiceDrawCards: "{amount} Karten ziehen",
+  choiceReplaceRootPosition: " (Karte an Root-Position {position} ersetzen)",
   choicePromptCorpArchivesRootRez:
     "Die soeben installierte Karte zu normalen Kosten rezzen?",
   choicePromptCorpIceRezPayment:
@@ -1169,6 +1175,9 @@ const FR_ACTION_PRESENTATION_MESSAGES: Record<
   choicePromptCorpStartRez: "Activer une carte au début du tour ?",
   choicePromptCorpScoredIceInstall:
     "Facultatif : installer une glace du QG sur un autre fort de données.",
+  choicePromptCorpScoreBuild: "Choisir : piocher ou installer une carte non-projet du QG au coût normal, sans action supplémentaire.",
+  choiceDrawCards: "Piocher {amount} cartes",
+  choiceReplaceRootPosition: " (remplacer la carte à la position {position})",
   choicePromptCorpArchivesRootRez:
     "Activer la carte qui vient d'être installée à son coût normal ?",
   choicePromptCorpIceRezPayment:

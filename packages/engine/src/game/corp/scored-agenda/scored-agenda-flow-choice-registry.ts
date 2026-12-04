@@ -25,6 +25,15 @@ export type ScoredAgendaFlowChoiceResolver = {
 export const SCORED_AGENDA_FLOW_CHOICE_RESOLVERS: readonly ScoredAgendaFlowChoiceResolver[] =
   [
     {
+      id: "draw_or_install_on_score_choice",
+      matches: (source) => source.startsWith("scored_agenda.draw_or_install:"),
+      resolve: (host) => {
+        if (!host.choices.resolveScoreDrawOrInstall)
+          throw Error("score_draw_or_install_owner_missing");
+        host.choices.resolveScoreDrawOrInstall();
+      },
+    },
+    {
       id: "optional_draw_on_score_choice",
       matches: (source) => source.startsWith(SCORE_DRAW_CHOICE_PREFIX),
       resolve: resolveScoredAgendaScoreDrawChoice,

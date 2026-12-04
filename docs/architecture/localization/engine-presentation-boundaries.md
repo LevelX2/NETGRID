@@ -119,6 +119,15 @@ Rez-/Creditkosten, Tags und die tatsächliche Ablagefolge in der Chronik.
 `back-online-chronicle.test.ts` prüft DE/EN/FR aus beiden Spielersichten
 für diese unterbrochenen Ziehfolgen einschließlich beider Ablagevarianten.
 
+Die Wertungswahl zwischen Kartenziehen und einer Nicht-Agenda-Installation
+verwendet `corp_score_draw_or_install`. Native und nummerierte Optionen
+unterscheiden Ziehzahl, eigene HQ-Karte, Fort, Preis und Node-Ersatzposition.
+Öffentliche `scoreBuild*`-Ergebnisfelder nennen die gewertete Quelle,
+Auswahlbeginn, tatsächliche Ziehzahl beziehungsweise Installation mit Fort und
+Preis. Verdeckte Kartenidentitäten bleiben privat. Die Chronik zeigt auch
+die aufgelöste Choice ausdrücklich an; DE/EN/FR und beide Sichten werden mit
+dem gerenderten Panel geprüft.
+
 ## Gates und begrenzte Nacharbeit
 
 Die sichtbare Maintenance-Navigation und ihre Übersetzungsbindung liegen in
