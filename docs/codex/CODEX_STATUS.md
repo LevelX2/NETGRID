@@ -35,6 +35,14 @@ Das zusätzliche Set **Wartungsfenster / Maintenance Window** ist über die norm
 CardSpec-Discovery im Katalog, Deckbau und Spiel eingebunden. Den aktuellen
 implementierten Bestand führt der generierte
 [CardSpec-Importindex](../../packages/cards/src/generated/card-spec-import-index.ts).
+Dr. Keens Diagnose / Dr. Keen's Diagnosis 713 (MW-R43) ergänzt einen
+kontinuierlichen, kopienweise stapelbaren Bonus von +2 Stärke für aktive
+installierte Icebreaker während Begegnungen mit belastetem ICE. Der gemeinsame
+Modifier bindet aktuelle Marker und Aktivität einschließlich gehosteter
+Programme und temporärer Begegnungen. Native Brech- und Reparaturaktionen,
+KI-Ausführung, Replay sowie die gerenderte DE-/EN-/FR-Chronik sind fokussiert
+geprüft; Illustration und Kartensatz folgen separat. Den Regelvertrag führt
+[Belastung und Reparatur](../architecture/card-rules/ice-strain.md).
 Brechstange / Crowbar 710 (MW-R40) ergänzt den Wall-Gesamtbruch mit
 Überlastung und normalem Stärkenvergleich. Sie verwendet generische
 Breaker- und Wartungsfähigkeiten. Wirkung, Grenzen, Replay, native KI samt
@@ -367,8 +375,7 @@ Originalset, Classic und Proteus sind technisch spielbar. Kartenspezifische Auto
 Eigene deutsche Kartenbilder umfassen alle 47 Agenden, 44 Upgrades und
 106 ICE aus Originalset, Proteus und Classic. Die Agenden verteilen sich auf
 33 / 10 / 4 Karten, die Upgrades auf 26 / 13 / 5 Karten und die ICE auf
-Originalset 60, Proteus 35 und Classic
-11. Alle 56 Nodes liegen im gemeinsamen grünen Platinenrahmen vor:
+Originalset 60, Proteus 35 und Classic 11. Alle 56 Nodes liegen im gemeinsamen grünen Platinenrahmen vor:
 Originalset 41, Proteus 11 und Classic 4. Alle 38 Operations sind vollständig:
 Originalset 27, Proteus 8 und Classic 3. Sie verwenden den freigegebenen
 asymmetrischen Kupferrahmen mit größerer linker Metallzunge, offener

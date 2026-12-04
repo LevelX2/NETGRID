@@ -148,6 +148,22 @@ export type CardIceStrengthModifierImplementation = {
   };
 };
 
+/** Recomputed continuously, including temporary encounters and hosted programs. */
+export type CardIcebreakerStrengthModifierImplementation = {
+  kind: "icebreaker_strength";
+  operation: "increase";
+  amount: number;
+  activeWhile: "installed";
+  sourceZone: "runner_installed";
+  target: "own_active_installed_icebreakers";
+  condition: {
+    kind: "encountered_ice_counter_at_least";
+    counterType: Extract<CounterType, "strain">;
+    minimum: number;
+  };
+  visibility: "public";
+};
+
 export type CardAdditionalSubroutineModifierImplementation = {
   kind: "additional_subroutine";
   activeWhile: "rezzed";

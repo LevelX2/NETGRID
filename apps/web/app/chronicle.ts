@@ -1,4 +1,7 @@
-import { cardDefinitionIdValue, cardDefinitionIdsFromCsv } from "./card-definition-id";
+import {
+  cardDefinitionIdValue,
+  cardDefinitionIdsFromCsv,
+} from "./card-definition-id";
 import {
   isCardDefinitionId,
   isPublicResolvedGameEffectId,
@@ -140,8 +143,10 @@ export function chronicleAccessOutcomePlan(
   events: PublicGameEvent[],
 ): ChronicleAccessOutcomePlan {
   const suppressedAccessEventIds = new Set<MatchEventId>();
-  const accessContextByOutcomeEventId: Record<MatchEventId, ChronicleAccessContext> =
-    {};
+  const accessContextByOutcomeEventId: Record<
+    MatchEventId,
+    ChronicleAccessContext
+  > = {};
   let pendingAccess: PublicGameEvent | undefined;
 
   for (const event of events) {
@@ -204,7 +209,9 @@ function accessOutcomeMatches(
   )
     return false;
   const accessCardDefinitionId = cardDefinitionIdValue(access.cardDefinitionId);
-  const outcomeCardDefinitionId = cardDefinitionIdValue(outcome.cardDefinitionId);
+  const outcomeCardDefinitionId = cardDefinitionIdValue(
+    outcome.cardDefinitionId,
+  );
   return !(
     accessCardDefinitionId !== undefined &&
     outcomeCardDefinitionId !== undefined &&
@@ -734,7 +741,9 @@ function formatSemanticChronicleEvent(
     }
     category = "run";
   } else if (publicStackToGripReveal) {
-    const sourceDefinitionId = cardDefinitionIdValue(payload.sourceDefinitionId);
+    const sourceDefinitionId = cardDefinitionIdValue(
+      payload.sourceDefinitionId,
+    );
     const sourceTitle =
       publicCardTitle(sourceDefinitionId, context.cardPresentationsById) ??
       stringValue(payload.sourceTitle) ??
@@ -1085,7 +1094,8 @@ function formatSemanticChronicleEvent(
       server,
       strength:
         presentedPumpStrength ?? numberValue(payload.pumpStrengthAmount) ?? 1,
-      ice: visibility === "redacted" ? translate("card.unknown") : targetIceTitle,
+      ice:
+        visibility === "redacted" ? translate("card.unknown") : targetIceTitle,
       number: rawSubroutineIndex !== undefined ? rawSubroutineIndex + 1 : 1,
     });
   const actionUse =
@@ -1184,11 +1194,15 @@ export function formatChronicleEvent(
     const explicitTitle = stringValue(payload.targetCardTitle);
     return (
       explicitTitle ??
-      titleForDefinitionId(cardDefinitionIdValue(payload.targetCardDefinitionId))
+      titleForDefinitionId(
+        cardDefinitionIdValue(payload.targetCardDefinitionId),
+      )
     );
   };
   const publicRevealTitleFromPayload = (payload: Record<string, unknown>) =>
-    titleForDefinitionId(cardDefinitionIdValue(payload.publicRevealDefinitionId));
+    titleForDefinitionId(
+      cardDefinitionIdValue(payload.publicRevealDefinitionId),
+    );
   const titlesForDefinitionIds = (value: string | undefined) =>
     cardDefinitionIdsFromCsv(value)
       .map(titleForDefinitionId)
@@ -1779,7 +1793,10 @@ export function formatChronicleEvent(
       }
       if (abilityId === "runner_program_trash_before_install") {
         const installedDefinitionId =
-          definitionIdFromRecord(payload.targets, "installedProgramDefinitionId") ?? sourceDefinitionId;
+          definitionIdFromRecord(
+            payload.targets,
+            "installedProgramDefinitionId",
+          ) ?? sourceDefinitionId;
         const installedTitle =
           titleForDefinitionId(installedDefinitionId) ??
           sourceTitle ??
@@ -1894,7 +1911,9 @@ export function formatChronicleEvent(
             sourceTitle ??
             cardTitle ??
             "Viral 15";
-          const trashedDefinitionId = cardDefinitionIdValue(payload.trashedCardDefinitionId);
+          const trashedDefinitionId = cardDefinitionIdValue(
+            payload.trashedCardDefinitionId,
+          );
           const trashedTitle =
             titleForDefinitionId(trashedDefinitionId) ??
             stringValue(payload.trashedTitle) ??
@@ -2076,7 +2095,9 @@ export function formatChronicleEvent(
         const baseLinkValue = numberValue(payload.baseLinkValue) ?? 0;
         const baseLinkCost = numberValue(payload.traceBaseLinkCostPaid) ?? 0;
         const runnerLink = numberValue(payload.runnerLink);
-        const baseLinkDefinitionId = cardDefinitionIdValue(payload.traceBaseLinkSourceDefinitionId);
+        const baseLinkDefinitionId = cardDefinitionIdValue(
+          payload.traceBaseLinkSourceDefinitionId,
+        );
         const baseLinkTitle =
           titleForDefinitionId(baseLinkDefinitionId) ?? "eine Base-Link-Karte";
         category = "danger";
@@ -2171,7 +2192,9 @@ export function formatChronicleEvent(
         const linkDelta = numberValue(payload.postBidTraceLinkDelta) ?? 0;
         const linkBonus = numberValue(payload.postBidTraceLinkBonus) ?? 0;
         const linkCost = numberValue(payload.postBidTraceLinkCostPaid) ?? 0;
-        const linkDefinitionId = cardDefinitionIdValue(payload.postBidTraceLinkSourceDefinitionId);
+        const linkDefinitionId = cardDefinitionIdValue(
+          payload.postBidTraceLinkSourceDefinitionId,
+        );
         const linkTitle =
           titleForDefinitionId(linkDefinitionId) ??
           cardTitle ??
@@ -2268,7 +2291,9 @@ export function formatChronicleEvent(
         const preventedTags =
           numberValue(payload.preventedTags) ??
           Math.max(0, originalTags - finalTags);
-        const trashedCardDefinitionId = cardDefinitionIdValue(payload.trashedCardDefinitionId);
+        const trashedCardDefinitionId = cardDefinitionIdValue(
+          payload.trashedCardDefinitionId,
+        );
         const preventionSourceDefinitionId =
           payload.sourceTrashed === true && trashedCardDefinitionId
             ? trashedCardDefinitionId
@@ -2385,7 +2410,9 @@ export function formatChronicleEvent(
         break;
       }
       if (hiddenZoneAction === "v162_priority_requisition_free_rez") {
-        const targetDefinitionId = cardDefinitionIdValue(payload.priorityRequisitionTargetDefinitionId);
+        const targetDefinitionId = cardDefinitionIdValue(
+          payload.priorityRequisitionTargetDefinitionId,
+        );
         const rezCostPaid = numberValue(payload.rezCostPaid) ?? 0;
         category = "card";
         importance = "important";
@@ -2427,7 +2454,9 @@ export function formatChronicleEvent(
         break;
       }
       if (abilityId === "force_rez_or_trash_ice") {
-        const targetDefinitionId = cardDefinitionIdValue(payload.targetCardDefinitionId);
+        const targetDefinitionId = cardDefinitionIdValue(
+          payload.targetCardDefinitionId,
+        );
         const targetTitle = titleForDefinitionId(targetDefinitionId);
         const targetIceLabel =
           displayServerLabel(stringValue(payload.targetIcePositionLabel)) ??
@@ -2474,7 +2503,8 @@ export function formatChronicleEvent(
         visibility = "public";
         title = phrase(subject, "Aardvark gerezzt und Worm getrasht");
         cardDefinitionId =
-          cardDefinitionId ?? cardDefinitionIdValue(payload.publicRevealDefinitionId);
+          cardDefinitionId ??
+          cardDefinitionIdValue(payload.publicRevealDefinitionId);
         chips.push("Aardvark", "Rez", "Worm Trash");
         break;
       }
@@ -2486,7 +2516,9 @@ export function formatChronicleEvent(
         break;
       }
       if (abilityId === "successful_hq_run_pay_rez_cost_trash_rezzed_ice") {
-        const targetDefinitionId = cardDefinitionIdValue(payload.targetCardDefinitionId);
+        const targetDefinitionId = cardDefinitionIdValue(
+          payload.targetCardDefinitionId,
+        );
         const targetServerLabel = displayServerLabel(
           stringValue(payload.targetServerLabel),
         );
@@ -2516,10 +2548,7 @@ export function formatChronicleEvent(
         category = "hidden";
         importance = "important";
         visibility = "public";
-        cardDefinitionId =
-          cardDefinitionId ??
-          sourceDefinitionId ??
-          325;
+        cardDefinitionId = cardDefinitionId ?? sourceDefinitionId ?? 325;
         title = `Synchronized Attack on HQ: ${subject} ${isYou ? "behältst" : "behält"} ${hqCardCountText(retainedCount)}, ${isYou ? "wirfst" : "wirft"} ${hqCardCountText(discardedCount)} verdeckt ab und ${isYou ? "bezahlst" : "bezahlt"} dafür ${creditText(creditsPaid)}.`;
         chips.push(
           "Synchronized Attack",
@@ -2538,7 +2567,9 @@ export function formatChronicleEvent(
           titleForDefinitionId(sourceDefinitionId) ??
           sourceTitle ??
           "einer Kartenfähigkeit";
-        const programDefinitionId = cardDefinitionIdValue(payload.installedProgramDefinitionId);
+        const programDefinitionId = cardDefinitionIdValue(
+          payload.installedProgramDefinitionId,
+        );
         const programTitle =
           titleForDefinitionId(programDefinitionId) ?? "ein Programm";
         const sourceZone =
@@ -2620,7 +2651,8 @@ export function formatChronicleEvent(
       ) {
         const searchesHeap = hiddenZoneAction === "p3_37_search_trash_to_grip";
         const revealedDefinitionId =
-          cardDefinitionIdValue(payload.publicRevealDefinitionId) ?? cardDefinitionId;
+          cardDefinitionIdValue(payload.publicRevealDefinitionId) ??
+          cardDefinitionId;
         const revealedTitle =
           titleForDefinitionId(revealedDefinitionId) ?? cardTitle;
         const isPublicReveal =
@@ -2685,7 +2717,8 @@ export function formatChronicleEvent(
         importance = "important";
         visibility = "public";
         cardDefinitionId =
-          cardDefinitionIdValue(payload.publicRevealDefinitionId) ?? cardDefinitionId;
+          cardDefinitionIdValue(payload.publicRevealDefinitionId) ??
+          cardDefinitionId;
         title =
           selectedCount > 0
             ? phrase(
@@ -2716,7 +2749,8 @@ export function formatChronicleEvent(
         importance = "important";
         visibility = "public";
         cardDefinitionId =
-          cardDefinitionIdValue(payload.publicRevealDefinitionId) ?? cardDefinitionId;
+          cardDefinitionIdValue(payload.publicRevealDefinitionId) ??
+          cardDefinitionId;
         title = phrase(
           subject,
           `${source} genutzt, ${programTitle} der Korp gezeigt und in die Hand genommen`,
@@ -2821,7 +2855,8 @@ export function formatChronicleEvent(
         importance = "important";
         visibility = "public";
         cardDefinitionId =
-          cardDefinitionIdValue(payload.publicRevealDefinitionId) ?? cardDefinitionId;
+          cardDefinitionIdValue(payload.publicRevealDefinitionId) ??
+          cardDefinitionId;
         title = deferredForMemory
           ? phrase(
               subject,
@@ -3053,7 +3088,8 @@ export function formatChronicleEvent(
         importance = "important";
         visibility = "public";
         cardDefinitionId =
-          cardDefinitionIdValue(payload.publicRevealDefinitionId) ?? cardDefinitionId;
+          cardDefinitionIdValue(payload.publicRevealDefinitionId) ??
+          cardDefinitionId;
         cardTitle = exposedTitle;
         title = phrase(
           subject,
@@ -3571,7 +3607,10 @@ export function formatChronicleEvent(
           payloadBooleanValue(payload, "installDeferredForMemory") === true
         ) {
           const pendingDefinitionId =
-            definitionIdFromRecord(payload.targets, "installedProgramDefinitionId") ?? sourceDefinitionId;
+            definitionIdFromRecord(
+              payload.targets,
+              "installedProgramDefinitionId",
+            ) ?? sourceDefinitionId;
           const pendingTitle =
             titleForDefinitionId(pendingDefinitionId) ??
             sourceTitle ??
@@ -4243,7 +4282,9 @@ export function formatChronicleEvent(
         const targetIceTitle = stringValue(payload.targetIceTitle);
         const targetIceSuffix = targetIceTitle ? ` auf ${targetIceTitle}` : "";
         const endsRunAfterBreak = payload.breakerEndsRunAfterBreak === true;
-        const sourceDefinitionId = cardDefinitionIdValue(payload.sourceDefinitionId);
+        const sourceDefinitionId = cardDefinitionIdValue(
+          payload.sourceDefinitionId,
+        );
         const blinkDieRoll = numberValue(payload.blinkDieRoll);
         const blinkBreakSuccess =
           payload.blinkBreakSuccess === true
@@ -4382,8 +4423,9 @@ export function formatChronicleEvent(
           stringValue(payload.temporaryIceSourceTitle) ??
           "Dr. Dreff";
         const temporaryIce =
-          titleForDefinitionId(cardDefinitionIdValue(payload.temporaryIceDefinitionId)) ??
-          "das temporäre ICE";
+          titleForDefinitionId(
+            cardDefinitionIdValue(payload.temporaryIceDefinitionId),
+          ) ?? "das temporäre ICE";
         category = "run";
         importance = "important";
         visibility = "public";
@@ -4450,7 +4492,9 @@ export function formatChronicleEvent(
         stringValue(payload.corpPostPassIceAbility) ===
         "return_passed_ice_to_hq"
       ) {
-        const passedIceDefinitionId = cardDefinitionIdValue(payload.passedIceDefinitionId);
+        const passedIceDefinitionId = cardDefinitionIdValue(
+          payload.passedIceDefinitionId,
+        );
         const source =
           titleForDefinitionId(sourceDefinitionId) ??
           titleForDefinitionId(passedIceDefinitionId) ??
@@ -4621,10 +4665,11 @@ export function formatChronicleEvent(
       if (abilityId === "rio_de_janeiro_passed_ice") {
         const dieRoll = payloadRandomRoll(payload);
         const runEnded = payload.rioRunEnded === true;
-        const passedIceDefinitionId = cardDefinitionIdValue(payload.passedIceDefinitionId);
+        const passedIceDefinitionId = cardDefinitionIdValue(
+          payload.passedIceDefinitionId,
+        );
         const passedIce =
-          titleForDefinitionId(passedIceDefinitionId) ??
-          "ein gerezztes ICE";
+          titleForDefinitionId(passedIceDefinitionId) ?? "ein gerezztes ICE";
         category = "run";
         importance = runEnded ? "critical" : "important";
         title = phrase(
@@ -4854,8 +4899,9 @@ export function formatChronicleEvent(
           ? publicRevealTitleList(payload.publicRevealTitles)
           : [];
         const revealedDefinitionCount = schematicsExpose
-          ? cardDefinitionIdsFromCsv(stringValue(payload.publicRevealDefinitionIds))
-              .length
+          ? cardDefinitionIdsFromCsv(
+              stringValue(payload.publicRevealDefinitionIds),
+            ).length
           : 0;
         const exposedCount = schematicsExpose
           ? (numberValue(payload.revealedCount) ??
@@ -4909,7 +4955,9 @@ export function formatChronicleEvent(
           "delay_score_until_runner_next_turn_start" &&
         payload.delayedAgendaAccessScoreScheduled === true
       ) {
-        const delayedSourceDefinitionId = cardDefinitionIdValue(payload.delayedAgendaAccessSourceDefinitionId);
+        const delayedSourceDefinitionId = cardDefinitionIdValue(
+          payload.delayedAgendaAccessSourceDefinitionId,
+        );
         const delayedSourceTitle =
           titleForDefinitionId(delayedSourceDefinitionId) ??
           "Bizarre Encryption Scheme";
@@ -5393,7 +5441,9 @@ export function formatChronicleEvent(
   }
   if (abilityId === "broken_ice_virus_counter") {
     const remaining = numberValue(payload.remainingCounters);
-    const targetDefinitionId = cardDefinitionIdValue(payload.targetCardDefinitionId);
+    const targetDefinitionId = cardDefinitionIdValue(
+      payload.targetCardDefinitionId,
+    );
     category = "run";
     importance = "important";
     visibility = "public";
@@ -5593,7 +5643,8 @@ function formatSemanticChronicleEffect(
   const sourcePubliclyNamedByAccess =
     stringValue(event.publicPayload.actionType) === "access_card" &&
     sourceDefinitionId !== undefined &&
-    sourceDefinitionId === cardDefinitionIdValue(event.publicPayload.cardDefinitionId) &&
+    sourceDefinitionId ===
+      cardDefinitionIdValue(event.publicPayload.cardDefinitionId) &&
     stringValue(event.publicPayload.title) !== undefined;
   const sourceExplicitlyRevealed =
     event.publicPayload.publicRevealKind === "reveal" &&
@@ -5625,6 +5676,37 @@ function formatSemanticChronicleEffect(
       chips: [translate("effect.automatic")],
       cardDetailLines: [],
       groupLabel: translate("group.run", { server }),
+    };
+  }
+  if (visibility === "public" && kind === "icebreaker_strength_change") {
+    const targetDefinitionId = cardDefinitionIdValue(effect.cardDefinitionId);
+    const targetTitle =
+      publicCardTitle(targetDefinitionId, cardPresentationsById) ??
+      stringValue(effect.cardTitle);
+    if (
+      !knownSourceTitle ||
+      !targetTitle ||
+      !Number.isSafeInteger(amount) ||
+      !amount
+    )
+      throw new Error("chronicle_icebreaker_strength_change_incomplete");
+    return {
+      id: `${event.eventId}:effect:${effect.effectId}`,
+      category: "run",
+      importance: "normal",
+      visibility,
+      ...(actor ? { actor } : {}),
+      title: translate(
+        amount > 0
+          ? "effect.icebreakerStrengthAdded"
+          : "effect.icebreakerStrengthEnded",
+        { source: sourceTitle, card: targetTitle, amount: Math.abs(amount) },
+      ),
+      chips: [],
+      ...(sourceDefinitionId ? { cardDefinitionId: sourceDefinitionId } : {}),
+      cardTitle: sourceTitle,
+      cardDetailLines: [],
+      groupLabel: translate("group.card"),
     };
   }
   const removedShellCounters = positiveIntegerValue(
@@ -6413,7 +6495,9 @@ function insideJobAutoPassChronicleItem(
 ): ChronicleItem | undefined {
   const payload = event.publicPayload ?? {};
   if (payload.runStartBypassAutoPassedIce !== true) return undefined;
-  const passedIceDefinitionId = cardDefinitionIdValue(payload.runStartBypassPassedIceDefinitionId);
+  const passedIceDefinitionId = cardDefinitionIdValue(
+    payload.runStartBypassPassedIceDefinitionId,
+  );
   const passedIcePosition = positiveIntegerValue(payload.passedIcePosition);
   const passedIceTitle =
     publicCardTitle(passedIceDefinitionId, cardPresentationsById) ??
@@ -6536,7 +6620,9 @@ function tagGainChronicleItem(
     : (titleForDefinitionId(sourceDefinitionId, cardPresentationsById) ??
       stringValue(payload.sourceTitle) ??
       stringValue(payload.title));
-  const additionalSourceDefinitionId = cardDefinitionIdValue(payload.traceAutoSuccessSourceDefinitionId);
+  const additionalSourceDefinitionId = cardDefinitionIdValue(
+    payload.traceAutoSuccessSourceDefinitionId,
+  );
   const additionalSourceTitle = titleForDefinitionId(
     additionalSourceDefinitionId,
     cardPresentationsById,
@@ -6587,7 +6673,9 @@ function tagGainChronicleItem(
             ? "effect.tagGainTitleYou"
             : "effect.tagGainTitleRunner",
           {
-            subject: translate(side === "runner" ? "actor.you" : "actor.runner"),
+            subject: translate(
+              side === "runner" ? "actor.you" : "actor.runner",
+            ),
             amount: tagsAdded,
           },
         )
@@ -6740,7 +6828,8 @@ export function shouldSuppressChronicleEventItem(
     payload.encounterAugmentationOpened === true ||
     typeof payload.encounterAugmentationAccepted === "boolean" ||
     payload.fortRunWindowAbility === "boost_other_fort_ice_at_run_start" ||
-    payload.fortRunWindowAbility === "swap_rezzed_ice_between_forts_at_run_start" ||
+    payload.fortRunWindowAbility ===
+      "swap_rezzed_ice_between_forts_at_run_start" ||
     payload.runStartIceSwapDecision === "offered" ||
     payload.runStartIceSwapDecision === "declined" ||
     payload.runStartStrengthDecision === "offered" ||
@@ -6798,7 +6887,8 @@ export function isSocialEngineeringHiddenAmountSelectionEvent(
   const actionType = stringValue(payload.actionType) ?? event.type;
   if (
     actionType !== "resolve_choice" ||
-    cardDefinitionIdValue(payload.sourceDefinitionId) !== SOCIAL_ENGINEERING_ID ||
+    cardDefinitionIdValue(payload.sourceDefinitionId) !==
+      SOCIAL_ENGINEERING_ID ||
     payload.hiddenZoneBarrier !== true
   )
     return false;
@@ -7058,13 +7148,7 @@ function formatChronicleEffect(
         cardPresentationsById,
       );
     if (redactedAccessAmbushCounter) return redactedAccessAmbushCounter;
-    return redactedChronicleEffectItem(
-      event,
-      effect,
-      actor,
-      subject,
-      amount,
-    );
+    return redactedChronicleEffectItem(event, effect, actor, subject, amount);
   }
 
   const randomStartTurnOutcome = startTurnRandomEffectOutcome(effect);
@@ -7254,6 +7338,20 @@ function formatChronicleEffect(
         `${amount} ${counterLabel(effect.counterType)} entfernt`,
       );
       chips.push("Purge", counterLabel(effect.counterType));
+      break;
+    case "icebreaker_strength_change":
+      if (
+        !sourceTitle ||
+        !cardTitle ||
+        !Number.isSafeInteger(amount) ||
+        !amount
+      )
+        throw new Error("chronicle_icebreaker_strength_change_incomplete");
+      category = "run";
+      title =
+        amount > 0
+          ? `Stärkebeitrag von ${sourceTitle} für ${cardTitle}: +${amount}`
+          : `Stärkebeitrag von ${sourceTitle} für ${cardTitle} endet (−${Math.abs(amount)})`;
       break;
     case "counter_change": {
       const counterText = counterLabel(effect.counterType);
@@ -9002,8 +9100,11 @@ function breakSubroutineLabel(
   if (rawIndex !== undefined && Number.isInteger(rawIndex) && rawIndex >= 0)
     return `Subroutine ${rawIndex + 1}`;
   const indexes = payload.subroutineIndexes;
-  if (Array.isArray(indexes) && indexes.length > 0 &&
-      [...indexes].every((value) => Number.isSafeInteger(value) && value >= 0))
+  if (
+    Array.isArray(indexes) &&
+    indexes.length > 0 &&
+    [...indexes].every((value) => Number.isSafeInteger(value) && value >= 0)
+  )
     return `Subroutinen ${indexes.map((index) => index + 1).join(", ")}`;
   return fallbackCount === 1
     ? "eine Subroutine"
@@ -9333,7 +9434,8 @@ function gypsyScheduleAnalyzerChronicleSummary(
   sourceTitle: string;
 } {
   const sourceDefinitionId =
-    cardDefinitionIdValue(payload.sourceDefinitionId) ?? GYPSY_SCHEDULE_ANALYZER_ID;
+    cardDefinitionIdValue(payload.sourceDefinitionId) ??
+    GYPSY_SCHEDULE_ANALYZER_ID;
   const sourceTitle =
     titleForDefinitionId(sourceDefinitionId, cardPresentationsById) ??
     stringValue(payload.sourceTitle) ??
@@ -9382,7 +9484,9 @@ function gypsyScheduleAnalyzerChronicleSummary(
   }
   const storedAgendaDefinitionId =
     cardDefinitionIdValue(payload.storedAgendaDefinitionId) ??
-    cardDefinitionIdsFromCsv(stringValue(payload.revealedAgendaDefinitionIds))[0];
+    cardDefinitionIdsFromCsv(
+      stringValue(payload.revealedAgendaDefinitionIds),
+    )[0];
   const storedAgendaTitle = titleForDefinitionId(
     storedAgendaDefinitionId,
     cardPresentationsById,
@@ -9694,7 +9798,9 @@ function targetCardTitleFromPayload(
 ): string | undefined {
   const explicitTitle = stringValue(payload.targetCardTitle);
   if (explicitTitle) return explicitTitle;
-  const targetDefinitionId = cardDefinitionIdValue(payload.targetCardDefinitionId);
+  const targetDefinitionId = cardDefinitionIdValue(
+    payload.targetCardDefinitionId,
+  );
   return publicCardTitle(targetDefinitionId, cardPresentationsById);
 }
 
@@ -9719,7 +9825,9 @@ function titlesForDefinitionIds(
   value: string | CardDefinitionId | undefined,
   cardPresentationsById?: PublicCardPresentationsById,
 ): string[] {
-  const ids = isCardDefinitionId(value) ? [value] : cardDefinitionIdsFromCsv(value);
+  const ids = isCardDefinitionId(value)
+    ? [value]
+    : cardDefinitionIdsFromCsv(value);
   return ids
     .map((definitionId) =>
       titleForDefinitionId(definitionId, cardPresentationsById),
@@ -9948,7 +10056,9 @@ function uniqueChips(chips: string[]): string[] {
   return Array.from(new Set(chips));
 }
 
-function resolvedEffectsFromPayload(value: unknown): PublicResolvedGameEffect[] {
+function resolvedEffectsFromPayload(
+  value: unknown,
+): PublicResolvedGameEffect[] {
   if (!Array.isArray(value)) return [];
   return value.filter((effect): effect is PublicResolvedGameEffect => {
     if (!effect || typeof effect !== "object") return false;
@@ -10036,7 +10146,10 @@ function numberValueFromRecord(
   return numberValue((value as Record<string, unknown>)[key]);
 }
 
-function definitionIdFromRecord(value: unknown, key: string): CardDefinitionId | undefined {
+function definitionIdFromRecord(
+  value: unknown,
+  key: string,
+): CardDefinitionId | undefined {
   if (!value || typeof value !== "object") return undefined;
   return cardDefinitionIdValue((value as Record<string, unknown>)[key]);
 }

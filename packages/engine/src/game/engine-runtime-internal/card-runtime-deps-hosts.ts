@@ -43,6 +43,7 @@ import {
   shouldOpenAardvarkInterception,
   startAardvarkInterceptionChoice,
 } from "../run/fort-run-side-families";
+import { icebreakerStrengthModifier } from "../../ability-engine/icebreaker-strength-modifiers";
 import { icebreakerStrengthModifierFromDeclarativeCounters } from "../../ability-engine/effective-values";
 import {
   icebreakerAbilityForLegalAction,
@@ -292,6 +293,7 @@ export function createCardRuntimeDepsHosts(
       mustInstance(state.cardInstances, breakerId).strengthModifier +
       deps.hostedProgramStrengthModifier(state, breakerId) +
       deps.icebreakerEncounterStrengthBonus(state, breakerId, iceId) +
+      icebreakerStrengthModifier(state, breakerId) +
       icebreakerStrengthModifierFromDeclarativeCounters(state, breakerId) +
       permanentIcebreakerStrengthCounterBonus(state, breakerId) +
       cardCounter(state, breakerId, "breaker_strength_penalty") * -1 +
@@ -515,6 +517,7 @@ export function createCardRuntimeDepsHosts(
         breakerId,
         run.encounteredIceId,
       ) +
+      icebreakerStrengthModifier(state, breakerId) +
       icebreakerStrengthModifierFromDeclarativeCounters(state, breakerId) +
       permanentIcebreakerStrengthCounterBonus(state, breakerId) +
       cardCounter(state, breakerId, "breaker_strength_penalty") * -1 +

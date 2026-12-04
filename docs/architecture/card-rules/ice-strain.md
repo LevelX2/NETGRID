@@ -28,10 +28,10 @@ mögliche Erweiterung, keine bereits vorhandene allgemeine Reparaturaktion.
 
 ## Begriffe und Wirkung
 
-| Deutsch | Englisch | Bedeutung |
-| --- | --- | --- |
+| Deutsch          | Englisch       | Bedeutung                                                                                                                 |
+| ---------------- | -------------- | ------------------------------------------------------------------------------------------------------------------------- |
 | Belastungsmarker | strain counter | Stapelbarer Marker auf installiertem ICE oder einem ausdrücklich gebundenen temporär begegneten ICE; je Marker −1 Stärke. |
-| Reparatur | Repair | Der ausdrücklich beschriebene Effekt entfernt Belastungsmarker von seinem zulässigen Ziel. |
+| Reparatur        | Repair         | Der ausdrücklich beschriebene Effekt entfernt Belastungsmarker von seinem zulässigen Ziel.                                |
 
 Die Gesamtstärke beträgt nach allen Beiträgen mindestens null. Die Markerzahl
 ist nicht durch diese Untergrenze begrenzt: Weitere Belastung bleibt liegen
@@ -204,6 +204,42 @@ tatsächliche Markerentfernung; unbekannte ICE bleiben auf Fort und Position beg
 native KI-Auswahl mit erfolgreicher Engine-Ausführung und Replay.
 `apps/web/app/mara-voss-chronicle.test.tsx` rendert native und nummerierte Menüs
 sowie die Chronik in DE/EN/FR aus beiden Sichten.
+
+## Dr. Keens Diagnose / Dr. Keen's Diagnosis
+
+Das Runnerprogramm 713 (MW-R43, Uncommon, Installation 2 / MU 1) besitzt
+keine Untertypen, eigene Stärke oder Einzigartigkeit. Jede aktive installierte
+Kopie gibt allen eigenen aktiven installierten Icebreakern +2 Stärke, solange
+das gerade begegnete ICE mindestens einen Belastungsmarker trägt. Gehostete
+Programme zählen als installiert. Zusätzliche Marker vervielfachen den Beitrag
+nicht; mehrere Diagnosen addieren ihre Beiträge. Die normale Stärkesenkung
+des ICE bleibt unabhängig wirksam, auch bei Gesamtstärke null.
+
+Der deklarative Modifier `icebreaker_strength` mit
+`encountered_ice_counter_at_least` wird kontinuierlich aus dem aktuellen
+Zustand abgeleitet. Er friert keine Begegnungsbedingungen ein. Letzter
+entfernter Marker, Quellenverlust, Inaktivität eines Empfängers oder der Quelle
+und Begegnungsende entfernen den jeweiligen Beitrag sofort. Maultiers
+sofortige Belastung zählt bereits in derselben Begegnung; Spundwands oder
+Lastreglers erst am Begegnungsende vergebene Belastung hilft erst später.
+Eine ausdrückliche temporäre Begegnung zählt ohne Installations- oder
+Rezvoraussetzung am ICE. Virusmarker und Überlastung erfüllen die Bedingung
+nicht. Die Diagnose erzeugt oder entfernt selbst keine Marker.
+
+`ability-engine/icebreaker-strength-modifiers.ts` führt die gemeinsame
+Berechnung für Brechangebot, erneute Validierung, PlayerViews und die
+gebundenen Vorher-/Nachher-Brechquotes. Typanforderungen, Stärkeausnahmen und
+Zahlungen bleiben bei den bestehenden Breakerownern. Ein bezahlter
+Überlastungsbruch wird nach Abschaltung des Empfängers regulär abgeschlossen.
+
+Öffentliche `icebreaker_strength_change`-Effekte geben je Quelle und Empfänger
+die tatsächliche Änderung ihres Beitrags an. Sie veröffentlichen keine
+Identität des bedingenden ICE. Die Chronik zeigt Beginn und Ende in DE/EN/FR.
+`tests/maintenance-window/dr-keens-diagnosis/` prüft native Wirkung,
+Lebensdauer, Brechgrenzen, Reparatur, Hosting, temporäre Begegnungen, Replay
+und eine echte Runner-KI-Entscheidung im bestehenden Runwindow-Owner.
+`apps/web/app/dr-keens-diagnosis-chronicle.test.tsx` prüft den gerenderten
+Chronikeintrag aus beiden Sichten. Diese Szenarien sind kein Balancenachweis.
 
 ## Engineowner und Nachweise
 

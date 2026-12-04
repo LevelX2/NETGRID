@@ -16,6 +16,7 @@ import {
   type RuntimeIcebreakerAbility,
 } from "../../ability-engine/icebreaker-abilities";
 import { cardImplementationForDefinitionId } from "../../card-implementations/registry";
+import { icebreakerStrengthModifier } from "../../ability-engine/icebreaker-strength-modifiers";
 import { icebreakerStrengthModifierFromDeclarativeCounters } from "../../ability-engine/effective-values";
 import { temporaryBreakerStrengthBonusUntilEndOfTurn } from "../state/temporary-breaker-strength";
 import { encounterWasFullyBrokenByRunner } from "./encounter-resolution";
@@ -194,6 +195,7 @@ export function buildRunnerEncounterActions(
         breakerId,
         encounteredIceId,
       ) ?? 0) +
+      icebreakerStrengthModifier(host.state, breakerId) +
       icebreakerStrengthModifierFromDeclarativeCounters(host.state, breakerId) +
       (host.cards.permanentIcebreakerStrengthCounterBonus?.(breakerId) ?? 0) +
       host.cards.cardCounter(breakerId, "breaker_strength_penalty") * -1 +
