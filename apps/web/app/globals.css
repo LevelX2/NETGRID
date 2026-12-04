@@ -7807,6 +7807,10 @@ select {
 }
 
 .costChip.maintenance {
+  min-width: 24px;
+  justify-content: center;
+  padding: 3px 5px;
+  border-radius: 999px;
   border-color: color-mix(in srgb, var(--cue), var(--line) 34%);
   background: color-mix(in srgb, var(--cue), var(--section-bg) 88%);
 }
