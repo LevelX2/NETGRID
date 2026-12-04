@@ -207,7 +207,7 @@ export function assessIceMaintenanceRepair(
     evidenceCode,
     signal: {
       kind: "generic",
-      defenseId: `repair-maintained-ice:${source.instanceId}:${q.sourceCardInstanceId}`,
+      defenseId: `repair-maintained-ice:${source.instanceId}:${q.sourceCardInstanceId}:${q.actionId}`,
       phase: "repair_ice_maintenance",
       serverId: fort!.id,
       sourceDefinitionIds: [q.sourceDefinitionId],
