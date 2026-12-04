@@ -1327,7 +1327,13 @@ Registry, Live-Runtime oder Central-Implementierung zurück.
 Eine normale Reparatur kann die bestehende Phase `prepare_coverage` erfüllen,
 wenn die installierte gewartete Quelle die konkrete Breaker-Lücke schließt.
 Der Owner bindet das aktuelle Engine-Angebot mit vollem Preis und quotiert den
-vollständig bekannten Zielpfad erneut nach dieser Zahlung und Wiederherstellung.
+bekannten Zielpfad erneut nach dieser Zahlung und Wiederherstellung.
+Bei einem bereits gebundenen Remote-Parent darf zusätzliches unbekanntes ICE
+die Vorbereitung eines konkret bekannten Blockers nicht sperren. Der bekannte
+Pfad muss vorher blockiert und nach der Restaurierung vollständig bezahlbar
+sein; Reparatur, aktueller Run und bekannte Aktionsverluste müssen noch passen.
+Das zertifiziert keinen Zugang durch unbekanntes ICE. Der nächste Engine-Frame
+bewertet Run, Reserve und neue Informationen erneut.
 Eine teurere Reparatur ersetzt keine bereits günstigere Handantwort. Eine
 ungebundene allgemeine Reparatur erhält dadurch keine neue Prioritätsklasse;
 Handpufferreparatur bleibt bei Development. Der normale Step erzwingt danach
@@ -5875,7 +5881,8 @@ bleibt erhalten; sie ist keine Vorhersage der tatsächlich gewählten Corp-Optio
 
 Der bestehende Coverage-Owner darf eine echte normale Breakerreparatur oder
 die vollständige gedruckt bezahlte Mehrzielreparatur als Vorbereitung eines
-konkreten aktuell finanzierten bekannten Runpfads binden. Seine Projektion
+konkreten aktuell finanzierten bekannten Runpfads oder des oben begrenzten
+bekannten Remote-Teilpfads binden. Seine Projektion
 restauriert genau die Ziele und deaktiviert eine als Kosten gewartete Quelle.
 Nicht gebundene reine Breakerreparaturangebote bleiben beim Coverage-Owner
 mit Diagnose des fehlenden vollständigen aktuellen Runzwecks; daraus folgt
