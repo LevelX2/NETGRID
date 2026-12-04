@@ -53,6 +53,7 @@ async function setup() {
     service,
     record: record!,
     matchId: created.matchId,
+    sessionToken: created.hostSessionToken,
     dbPath: join(dir, "match.sqlite"),
   };
 }
@@ -75,11 +76,43 @@ it("binds real mulligan decisions to their exact snapshots despite duplicate ini
     expect(analysis?.checkpointReplay).toMatchObject({
       provenance: "reconstructed_from_persisted_decision_sources",
     });
+    expect(analysis?.checkpointCapture).toMatchObject({
+      stateHashRulesContextFingerprint: expect.any(String),
+    });
     const replay = analysis!.checkpointReplay as {
       validation: Record<string, boolean>;
     };
     expect(Object.values(replay.validation)).toEqual(Array(9).fill(true));
   }
+});
+
+it("keeps opening action and run snapshots replay-bound after storage hydration", async () => {
+  const { service, matchId, sessionToken } = await setup();
+  const checked = new Set<number>();
+  for (let step = 0; step < 12; step += 1) {
+    const result = await service.advanceAi({
+      matchId,
+      side: "runner",
+      sessionToken,
+      mode: "single_step",
+    });
+    expect(result.ok).toBe(true);
+    const current = (await service.loadForTest(matchId))!;
+    const trace = current.aiDecisionTraces!.at(-1)!;
+    if (checked.has(trace.decisionIndex)) continue;
+    checked.add(trace.decisionIndex);
+    const analysis = await service.storageMaintenanceDecisionAnalysis(
+      matchId,
+      trace.decisionIndex,
+    );
+    expect(
+      analysis?.checkpointReplay,
+      `decision ${trace.decisionIndex}, ${trace.selectedActionType}`,
+    ).toMatchObject({
+      provenance: "reconstructed_from_persisted_decision_sources",
+    });
+  }
+  expect(checked.size).toBeGreaterThan(5);
 });
 
 it.each([
@@ -110,10 +143,12 @@ it.each([
     const analysis = await service.storageMaintenanceDecisionAnalysis(
       matchId,
       1,
+      [{ actionId: record.aiDecisionTraces![0]!.selectedActionId! }],
     );
     expect(analysis?.checkpointReplay).toMatchObject({
       provenance: "unavailable",
       reason,
     });
+    expect(analysis?.engineProbe).toMatchObject({ status: "unavailable", reason });
   },
 );
