@@ -64,6 +64,12 @@ Kartenbildmanifeste werden erst nach diesem asynchronen Schritt aus dem
 aktuellen Bestand gelesen. Die Layoutregressionen prüfen laufende Heartbeats,
 erhaltene fremde Vorlagenänderungen und den Abbruch bei entzogener Freigabe.
 
+Der Controller-Tick und SSE-Änderungssignale lesen nur Lauf, Aufgaben und
+Revision aus dem internen Ausführungsstand. Sie erzeugen keine vollständige
+Karten-, Projekt- oder Verlaufsansicht. Diese Projektion gehört zu den
+tatsächlich angeforderten Ansichten und gebundenen Worker-Eingaben;
+Steuerungsbefehle behalten ihre bestehende Revisionsprüfung.
+
 Vollständige deutsche und englische Kartenproben verwenden die vorhandenen
 zehn Typrahmen. Erzeugung, Bildfenster, Motivzuschnitte und offene Satzbefunde:
 [Typkartenproben](../ui-designsets/maintenance-window-studio/type-card-previews.md).
