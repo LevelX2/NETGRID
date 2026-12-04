@@ -26,21 +26,17 @@ const corps = standards.filter((deck) => deck.side === "corp");
 
 describe("Maintenance Window standard decks", () => {
   it.each(["runner", "corp"] as const)(
-    "publishes three valid %s decks covering every current set card",
+    "publishes one focused, valid %s deck from the current set pool",
     (side) => {
       const decks = standards.filter((deck) => deck.side === side);
-      expect(decks).toHaveLength(3);
-      const covered = new Set(
-        decks.flatMap((deck) => deck.cards.map((c) => c.cardId)),
-      );
-      const setCards = Object.values(cardsById).filter(
-        (card) => card.setId === "maintenance-window" && card.side === side,
-      );
-      expect(setCards.length).toBeGreaterThan(0);
-      for (const card of setCards)
-        expect(covered.has(card.catalogCardId), card.title).toBe(true);
+      expect(decks.map((deck) => deck.standardDeckId)).toEqual([
+        side === "runner"
+          ? "standard_runner_mobile_werkstatt"
+          : "standard_corp_geplanter_verschleiss",
+      ]);
 
       for (const deck of decks) {
+        expect(deck.version).toBe("0.2.0");
         const snapshot = service.standardSnapshot(deck.standardDeckId);
         expect(snapshot.validation).toMatchObject({ ok: true, totalCards: 45 });
         if (side === "corp") expect(snapshot.validation.agendaPoints).toBe(20);
@@ -51,7 +47,7 @@ describe("Maintenance Window standard decks", () => {
         const setCopies = deck.cards
           .filter((c) => cardsById[c.cardId]?.setId === "maintenance-window")
           .reduce((sum, c) => sum + c.quantity, 0);
-        expect(setCopies).toBeGreaterThanOrEqual(36);
+        expect(setCopies).toBe(side === "runner" ? 43 : 45);
         expect(
           deck.cards.every((c) =>
             ["originalset-v1", "maintenance-window"].includes(
@@ -59,9 +55,59 @@ describe("Maintenance Window standard decks", () => {
             ),
           ),
         ).toBe(true);
+        for (const entry of deck.cards) {
+          expect(cardsById[entry.cardId]!.statuses).toMatchObject({
+            engine_supported: true,
+            human_playable: true,
+            ai_supported: true,
+            deck_legal: true,
+            blocked: false,
+          });
+        }
       }
     },
   );
+
+  it("supports the Runner's strain and maintenance plan with a complete breaker suite, memory and program search", () => {
+    expect(runners[0]!.cards).toEqual(
+      expect.arrayContaining([
+        { cardId: 326, quantity: 2 }, // Temple Microcode Outlet
+        { cardId: 710, quantity: 2 }, // Crowbar: walls
+        { cardId: 711, quantity: 2 }, // Tuning Fork: code gates
+        { cardId: 712, quantity: 2 }, // Bodyguard: sentries
+        { cardId: 713, quantity: 2 }, // Dr. Keen's Diagnosis
+        { cardId: 714, quantity: 2 }, // Cavitation
+        { cardId: 716, quantity: 2 }, // Kestrel M-2: memory
+        { cardId: 677, quantity: 2 }, // Pit Crew
+        { cardId: 694, quantity: 2 }, // Back Online
+        { cardId: 701, quantity: 2 }, // All at Once
+        { cardId: 719, quantity: 3 }, // Look What Turned Up: final set card
+      ]),
+    );
+  });
+
+  it("supports the Corp's strain agenda with strain sources, repair, economy and independent defense", () => {
+    const deck = corps[0]!;
+    expect(
+      deck.cards
+        .filter((entry) => cardsById[entry.cardId]!.type === "ice")
+        .reduce((sum, entry) => sum + entry.quantity, 0),
+    ).toBe(15);
+    expect(deck.cards).toEqual(
+      expect.arrayContaining([
+        { cardId: 691, quantity: 3 }, // Mule: immediate strain
+        { cardId: 703, quantity: 3 }, // Sheet Pile: delayed strain
+        { cardId: 702, quantity: 2 }, // Running on Borrowed Time
+        { cardId: 708, quantity: 1 }, // Mara Voss: repair across forts
+        { cardId: 638, quantity: 3 }, // We Call It Efficiency
+        { cardId: 705, quantity: 2 }, // Hourglass: overload
+        { cardId: 669, quantity: 2 }, // Overhaul
+        { cardId: 704, quantity: 2 }, // The Tollkeeper: permanent stopper
+        { cardId: 690, quantity: 3 }, // Security Pays: opening economy
+        { cardId: 706, quantity: 3 }, // Cycles for Lease: recurring economy
+      ]),
+    );
+  });
 
   for (const runner of runners) {
     for (const corp of corps) {

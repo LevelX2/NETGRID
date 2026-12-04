@@ -615,37 +615,40 @@ zusätzliches Deckformat oder Freigabeflag.
 
 ## Vorhandene Playtestdecks
 
-Sechs normale Standarddecks in Version 0.1.0 erschließen das vollständige Set:
+Zwei normale Standarddecks in Version 0.2.0 verwenden den aktuellen Pool mit
+49 Runner- und 48 Corpkarten. Jede Liste hat 45 Karten und einen konzentrierten
+Spielplan:
 
 | Deck | Seite | Karten aus Wartungsfenster | Unterschiedliche Setkarten | Schwerpunkt |
 | --- | --- | ---: | ---: | --- |
-| Mobile Werkstatt | Runner | 39 von 45 | 26 | Programmwechsel, Midrun-Installation, Polymorph und Wartung |
-| Nachtschicht im Netz | Runner | 42 von 45 | 26 | Einkommen, Aufklärung, Virusdruck und zentrale Zugriffe |
-| Relaisbetrieb | Corp | 39 von 45 | 24 | ICE-Positionen, Rezvorräte, Stellwerk und Systempflege |
-| Wiederaufbauzentrale | Corp | 41 von 45 | 28 | Node-/Upgrade-Recycling, HQ-/F&E-Steuerung und geschützte Wertungen |
-| Störfrequenz | Runner | 41 von 45 | 19 | Polymorph-Derez, Chaos-Virusmarker, Rezaufschläge und zentrale Zugriffe |
-| Geplanter Verschleiß | Corp | 39 von 45 | 18 | Einkommen durch gezielte Überlastung, Wartung und geschützte Agendawertung |
+| Mobile Werkstatt | Runner | 43 von 45 | 22 | Kavitation und Diagnose, vollständige Breaker-Ausstattung, Wartung und zentrale Mehrfachzugriffe |
+| Geplanter Verschleiß | Corp | 45 von 45 | 25 | Belastungsagenda mit Maultier und Spundwand, gezielte Reparatur, Überlastung und geschützte Wertung |
 
-Bereits „Mobile Werkstatt“ und „Nachtschicht im Netz“ enthalten zusammen alle
-33 ursprünglichen Runnerkarten des Sets, „Relaisbetrieb“ und „Wiederaufbauzentrale“
-alle 32 ursprünglichen Corpkarten. Alle drei Corpdecks haben 20 Agendapunkte. Originalset-Karten
-ergänzen das frühe Einkommen und beim Werkstattdeck den Kartenzug. Classic
-und Proteus sind nicht erforderlich; beim Spielstart muss Wartungsfenster
-im Kartenpool aktiviert sein.
+„Mobile Werkstatt“ enthält Brechstange, Stimmgabel und Leibwächter je zweimal.
+Zwei Temple Microcode Outlet aus dem Originalset finden fehlende Programme;
+Ariadnes Faden ergänzt die Suche nach Hilfsprogrammen. Kavitation erzeugt
+Belastung nach vollständigem Brechen, Dr. Keens Diagnose verstärkt Breaker
+gegen belastetes ICE. Zwei Kestrel M-2 und zwei Pufferkerne tragen den Speicher.
+Alles auf einmal liefert zentrale Mehrfachzugriffe; normale Wartung mit
+Boxenteam und Für den nächsten Ausfall löst Wieder am Netz aus. Bis es raucht
+nutzt Überlastung während seines Runs, etwa durch Brechstange. Die vor dem
+Run bezahlte Überlastung von Alles auf einmal erfüllt diese Bedingung nicht.
+Das lag hier noch (719, MW-R49) ist dreimal enthalten.
 
-„Störfrequenz“ konzentriert Polymorph, Störenfried und Flankenangriff auf
-wiederholten Rez- und Zugriffsdruck. Drei Pufferkerne tragen den Speicherbedarf;
-Flechtwerk, Keil und Fechter brechen die benötigten ICE-Familien. Polymorph
-verlangt vollständiges Brechen in derselben Begegnung und anschließend eigene
-Wartung. „Geplanter Verschleiß“ nutzt drei Exemplare von Wir nennen das Effizienz
-mit Iris, Aktentresor und Vorrangrelais. Generalüberholung stellt überlastete
-Karten vergünstigt wieder her. Ein unabhängiger Runstopper hinter Iris erhält
-die Abwehr während ihrer Überlastung. Beide Konzepte haben deutsche und
-englische Anleitungen; eine gespielte Balancebewertung steht noch aus.
+„Geplanter Verschleiß“ hat 15 ICE und 20 Agendapunkte auf neun Agenden.
+Betrieb auf Verschleiß ergänzt belastetes ICE um Runende-Subroutinen;
+Maultiers sofortige Belastung zählt schon in derselben Begegnung,
+Spundwands verzögerte Belastung erst danach. Lastregler und Mara Voss
+ermöglichen gezielte Reparaturen. Beim Entfernen des letzten Markers entfällt
+der bedingte Agenda-Beitrag. Sanduhr, Atlas, Hinterausgang und Vorrangrelais
+verbinden Überlastung mit Wir nennen das Effizienz und Generalüberholung.
+Sicherheit zahlt sich aus, Rechenzeit zu vermieten und Vorrangrelais tragen
+die Wirtschaft schon vor der ersten Agenda. Unabhängige Runstopper erhalten
+die Abwehr während einer Überlastung.
 
-„Mobile Werkstatt“ und „Relaisbetrieb“ entwickeln die lokalen Vollset-Listen
-weiter; die früheren Berichtslisten und „Relaisbetrieb v2“ sind keine
-zusätzlichen Standarddecks. Führende Produktquellen sind
+Beide Decks besitzen deutsche und englische Anleitungen. Für ihren Spielstart
+genügen Originalset und aktiviertes Wartungsfenster; Classic und Proteus sind
+nicht erforderlich. Führende Produktquellen sind
 `data/decks/standard-deck-catalog-1.0.0.json`, die zugehörige Kuration und
 `data/decks/standard-deck-guides-2.0.0.json` mit deutschen und englischen
 Anleitungen. Die Spielauswahl lädt sie über `GET /api/decks/standards`.
@@ -653,10 +656,11 @@ Anleitungen. Die Spielauswahl lädt sie über `GET /api/decks/standards`.
 Die fokussierten Verträge liegen in
 `apps/server/src/maintenance-window-standard-decks.test.ts` und
 `apps/web/features/decks/maintenance-window-standard-decks.test.ts`:
-vollständige Setabdeckung, reguläre Snapshots, alle neun Paarungen beim
-KI-fähigen Matchstart sowie Ein- und Ausschluss über den gewählten Kartenpool.
-Diese Prüfungen und die bisherigen Partien der Berichtslisten belegen keine
-Siegquote der veränderten Standarddecks.
+genau ein Standarddeck pro Seite, Setanteil, tragende Karten und vollständige
+Breaker-Ausstattung, reguläre Snapshots, aktuelle DE-/EN-Guides, KI-fähiger
+Matchstart sowie Ein- und Ausschluss über den gewählten Kartenpool.
+Die Guide-Analysen sind an die neuen Listen gebunden und bleiben auf
+`observe`; eine gespielte Balancebewertung der Deckfassungen steht noch aus.
 
 ## Weitere Mechanik- und Integrationsverträge
 
