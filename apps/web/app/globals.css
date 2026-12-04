@@ -7807,6 +7807,10 @@ select {
 }
 
 .costChip.maintenance {
+  min-width: 24px;
+  justify-content: center;
+  padding: 3px 5px;
+  border-radius: 999px;
   border-color: color-mix(in srgb, var(--cue), var(--line) 34%);
   background: color-mix(in srgb, var(--cue), var(--section-bg) 88%);
 }
@@ -15992,6 +15996,14 @@ select,
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   gap: 6px;
+}
+
+.runChoiceHint {
+  margin: 2px 2px 4px;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.45;
+  text-align: start;
 }
 
 .runContinuationBar {

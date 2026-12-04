@@ -15,7 +15,7 @@
   },
   "localDeckLibrary": {
     "counts": {
-      "standard": 59,
+      "standard": 60,
       "internal_ai": 2,
       "retire": 1,
       "test_fixture": 10
@@ -583,6 +583,14 @@
         "classification": "standard",
         "reason": "user_requested_maintenance_window_full_pool_deck",
         "standardDeckId": "standard_corp_geplanter_verschleiss"
+      },
+      {
+        "sourceDeckId": "local_corp_mauerwerk_zum_werkspreis",
+        "name": "Mauerwerk zum Werkspreis",
+        "side": "corp",
+        "classification": "standard",
+        "reason": "user_requested_monowall_rez_and_install_discount",
+        "standardDeckId": "standard_corp_mauerwerk_zum_werkspreis"
       }
     ]
   },

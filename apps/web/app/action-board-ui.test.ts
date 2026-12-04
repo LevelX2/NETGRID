@@ -6640,7 +6640,7 @@ describe("V1.0.6 resource and card-display helpers", () => {
     });
 
     expect(runBreakerActionHint(corpView, [])).toBe(
-      "Runner-Rig zeigt passenden Eisbrecher: Codecracker.",
+      "Passender Eisbrecher: Codecracker",
     );
   });
 
