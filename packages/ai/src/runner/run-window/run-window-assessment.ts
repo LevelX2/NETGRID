@@ -1182,6 +1182,7 @@ function runnerRunWindowActionAssessment(
           input,
           trashAction: accessTrashAction,
           economyReserve: economy.desiredCreditReserve,
+          minimumCreditFloor: economy.minimumCreditFloor,
           parentReservedCredits: exactParentTrashTarget
             ? 0
             : reservedAccessTrashCredits(input, runOrigin?.accessCommitment),

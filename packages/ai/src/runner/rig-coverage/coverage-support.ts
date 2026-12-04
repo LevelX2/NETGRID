@@ -408,6 +408,7 @@ export function coverageSupportActionIds(
       "exactKnownNeedDrawAdmissible" | "stackHasCards"
     >;
     terminalRemoteCoverageThreat?: boolean;
+    fundedKnownCoverageRecovery?: boolean;
   }> = {},
 ): Pick<
   RunnerCoverageGapSignal,
@@ -548,6 +549,7 @@ export function coverageSupportActionIds(
   const sideSafeRoleBasicDraws =
     deckHasDrawAnswer &&
     (options.handRotation?.exactKnownNeedDrawAdmissible === true ||
+      options.fundedKnownCoverageRecovery === true ||
       (options.terminalRemoteCoverageThreat === true &&
         options.handRotation?.stackHasCards === true)) &&
     directSearchCandidates.length === 0 &&
@@ -742,7 +744,7 @@ export function runnerPreferredCoverageSearchDefinitionId(
       (left, right) =>
         (left.installCost ?? Number.POSITIVE_INFINITY) -
           (right.installCost ?? Number.POSITIVE_INFINITY) ||
-        (left.cardId - right.cardId),
+        left.cardId - right.cardId,
     )[0]?.cardId;
 }
 

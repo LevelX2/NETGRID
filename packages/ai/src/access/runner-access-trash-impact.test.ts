@@ -8,6 +8,69 @@ import { describe, expect, it } from "vitest";
 import { assessRunnerAccessTrashImpactFromPlanningCard } from "./runner-access-trash-impact";
 
 describe("assessRunnerAccessTrashImpactFromPlanningCard", () => {
+  it("values profitable repeatable action income without binding its trash to an unbuilt ten-credit economy", () => {
+    const impact = assessRunnerAccessTrashImpactFromPlanningCard({
+      planningCard: lookupPlanningCard(671),
+      accessed: { known: true, definitionId: 671, rezzed: false },
+      trashCost: 3,
+      runnerCredits: 5,
+      economyReserve: 10,
+      minimumCreditFloor: 2,
+    });
+    expect(impact).toMatchObject({
+      recommendation: "trash",
+      creditsAfterTrash: 2,
+      economyReserve: 2,
+      repeatableActionCreditProfit: 1,
+    });
+    expect(impact?.impactClasses).toContain("action_economy");
+    const reserved = assessRunnerAccessTrashImpactFromPlanningCard({
+      planningCard: lookupPlanningCard(671),
+      accessed: { known: true, definitionId: 671 },
+      trashCost: 3,
+      runnerCredits: 5,
+      economyReserve: 10,
+      minimumCreditFloor: 2,
+      parentReservedCredits: 5,
+    });
+    expect(reserved).toMatchObject({
+      recommendation: "decline",
+      requiredReserve: 5,
+    });
+  });
+
+  it("does not invent repeatable action profit for a source-consuming credit ability", () => {
+    const source = lookupPlanningCard(671);
+    const ability = source.engine.abilities!.find(
+      (ability) => ability.kind === "activated",
+    )!;
+    const consumed = {
+      ...source,
+      engine: {
+        ...source.engine,
+        abilities: [
+          {
+            ...ability,
+            costs: [
+              { kind: "action" as const, amount: 1 },
+              { kind: "trash_source" as const },
+            ],
+          },
+        ],
+      },
+    };
+    const result = assessRunnerAccessTrashImpactFromPlanningCard({
+      planningCard: consumed,
+      accessed: { known: true, definitionId: 671 },
+      trashCost: 3,
+      runnerCredits: 5,
+      economyReserve: 10,
+      minimumCreditFloor: 2,
+    });
+    expect(result?.repeatableActionCreditProfit).toBe(0);
+    expect(result?.economyReserve).toBe(10);
+    expect(result?.impactClasses).not.toContain("action_economy");
+  });
   it.each([0, 2])(
     "charges only the reserve deficit caused by spending %s credits",
     (trashCost) => {

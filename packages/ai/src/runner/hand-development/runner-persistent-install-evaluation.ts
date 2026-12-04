@@ -24,6 +24,7 @@ import { actionClickCost } from "../../runtime/action-cost";
 import { runnerRestrictedRunCreditProfile } from "../../runtime/runner-canonical-card-facts";
 import { runnerReactiveDefenseOutputFacts } from "./reactive-defense-role-facts";
 import { runnerTraceDefenseFunctionalCoverage } from "./runner-trace-defense-facts";
+import { persistentEconomicFunctions } from "./persistent-economic-functions";
 import {
   runnerEffectsProvideCorpForcedDraw,
   runnerEffectsHaveOnlyTagClearCreditPool,
@@ -248,10 +249,12 @@ export function persistentFunctionalProfileForCard(
   const independentEconomy =
     !runnerEffectsHaveOnlySearchOutput(hint?.effects) &&
     (reactiveOutputs === undefined || reactiveOutputs.economy);
+  const economicFunctions = persistentEconomicFunctions(hint);
   const bankTool =
     !runOnlyEconomyPool &&
     !tagClearCreditPool &&
     independentEconomy &&
+    economicFunctions.permitsGeneralEconomy &&
     looksLikeBankTool(text);
   const economyTool =
     !runOnlyEconomyPool &&
@@ -260,10 +263,12 @@ export function persistentFunctionalProfileForCard(
     !encounterIceDerez &&
     !corpIceInstallTax &&
     independentEconomy &&
+    economicFunctions.permitsGeneralEconomy &&
     breakerCoverage.length === 0 &&
     looksLikeEconomyTool(text);
   const actionEconomy =
     !runnerEffectsHaveOnlySearchOutput(hint?.effects) &&
+    economicFunctions.permitsGeneralEconomy &&
     (reactiveOutputs === undefined || reactiveOutputs.actionEconomy) &&
     runnerHandTextHasActionEconomySignal(text);
   const corpForcedDraw = runnerEffectsProvideCorpForcedDraw(hint?.effects);
@@ -325,7 +330,11 @@ export function persistentFunctionalProfileForCard(
     ...(tagClearCreditPool ? ["tag_clear_credit_support"] : []),
     ...(handSizeSupport ? ["hand_size"] : []),
     ...(bankTool ? ["bank_tool"] : []),
-    ...(economyTool ? ["economy_engine"] : []),
+    ...(economyTool
+      ? economicFunctions.coverage.length > 0
+        ? economicFunctions.coverage
+        : ["economy_engine"]
+      : []),
     ...(corpIceInstallTax ? ["corp_ice_install_tax"] : []),
     ...(actionEconomy ? ["action_economy"] : []),
     ...(accessSupport ? ["access_support"] : []),

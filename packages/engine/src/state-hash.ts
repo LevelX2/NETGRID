@@ -13,6 +13,14 @@ const maxCachedRulesFingerprints = 128;
 const rulesFingerprints = new Map<string, string>();
 
 export function hashStateSnapshot(state: GameState): StateHash {
+  return hashStateSnapshotWithRulesContext(
+    state,
+    stateHashRulesContextFingerprint(state),
+  );
+}
+
+/** Opaque mechanics identity used to bind persisted snapshots to their hash context. */
+export function stateHashRulesContextFingerprint(state: GameState): string {
   const cardPoolSnapshotId = cardPoolSnapshotIdentityForState(state);
   const matchCardPoolDefinitionIds = matchCardSpecDefinitionIdsForState(state);
   const key = JSON.stringify([cardPoolSnapshotId, matchCardPoolDefinitionIds]);
@@ -28,7 +36,7 @@ export function hashStateSnapshot(state: GameState): StateHash {
     }
     rulesFingerprints.set(key, fingerprint);
   }
-  return hashStateSnapshotWithRulesContext(state, fingerprint);
+  return fingerprint;
 }
 
 const activeCardSpecDefinitionIds = new Set<CardDefinitionId>(
