@@ -454,6 +454,108 @@ test("Einzelfreigaben binden ihre Kartenfassung und werden nicht durch andere Wo
   );
 });
 
+test("Gebundene Steuerbefehle starten und pausieren einen Auftrag trotz fremder Workeraktivität und wiederholen nur den genauen Arbeitsversuch", (t) => {
+  const { store } = fixture(t);
+  newSet(store, ["Erste Karte", "Zweite Karte", "Dritte Karte"]);
+  drain(store);
+  const firstOrder = approveCard(store, 0);
+  command(store, "pause", { sessionId: firstOrder.id });
+  const secondOrder = approveCard(store, 1);
+  store.advanceProject();
+  const second = claim(store);
+  assert.equal(second.task.basicDesign!.sessionId, secondOrder.id);
+  const paused = store.snapshot();
+  const bound = paused.basicDesignOrders.find(
+    (order) => order.id === firstOrder.id,
+  )!;
+  store.updateWorker(
+    second.task.id,
+    second.task.attemptToken!,
+    "activity",
+    "Unabhängige zweite Karte arbeitet weiter.",
+  );
+  store.command({
+    command: "start",
+    payload: { sessionId: bound.id, expectedOrderHash: bound.controlHash },
+    expectedRevision: paused.revision,
+    idempotencyKey: randomUUID(),
+  });
+  assert.equal(store.runDetail(bound.runId).run.status, "running");
+  const running = store.snapshot();
+  store.updateWorker(
+    second.task.id,
+    second.task.attemptToken!,
+    "activity",
+    "Weiterer fremder Fortschritt.",
+  );
+  assert.throws(
+    () =>
+      store.command({
+        command: "pause",
+        payload: {
+          sessionId: bound.id,
+          expectedOrderHash: running.basicDesignOrders.find(
+            (order) => order.id === secondOrder.id,
+          )!.controlHash,
+        },
+        expectedRevision: running.revision,
+        idempotencyKey: randomUUID(),
+      }),
+    { code: "BASIC_DESIGN_CONTROL_CHANGED" },
+  );
+  store.command({
+    command: "pause",
+    payload: {
+      sessionId: bound.id,
+      expectedOrderHash: running.basicDesignOrders.find(
+        (order) => order.id === bound.id,
+      )!.controlHash,
+    },
+    expectedRevision: running.revision,
+    idempotencyKey: randomUUID(),
+  });
+  assert.equal(store.runDetail(bound.runId).run.status, "paused");
+  store.fail(
+    second.task.id,
+    second.task.attemptToken!,
+    new Error("Technischer Fehler der zweiten Karte."),
+  );
+  const failure = store.snapshot();
+  const failed = failure.tasks.find((task) => task.id === second.task.id)!;
+  command(store, "comment", {
+    cardId: null,
+    text: "Unabhängige Aktivität nach dem Fehler.",
+  });
+  assert.throws(
+    () =>
+      store.command({
+        command: "retry",
+        payload: {
+          taskId: failed.id,
+          expectedInputHash: failed.inputHash,
+          expectedAttempt: failed.attempt + 1,
+        },
+        expectedRevision: failure.revision,
+        idempotencyKey: randomUUID(),
+      }),
+    { code: "TASK_RETRY_BINDING_CHANGED" },
+  );
+  store.command({
+    command: "retry",
+    payload: {
+      taskId: failed.id,
+      expectedInputHash: failed.inputHash,
+      expectedAttempt: failed.attempt,
+    },
+    expectedRevision: failure.revision,
+    idempotencyKey: randomUUID(),
+  });
+  assert.equal(
+    store.snapshot().tasks.find((task) => task.id === failed.id)!.status,
+    "queued",
+  );
+});
+
 test("Parallele neue Karten erhalten unterschiedliche gebundene Definition-IDs und erhalten gegenseitig ihre Setplätze", (t) => {
   const { store } = fixture(t, false, true);
   const project = existingProject(store, 1, 1);

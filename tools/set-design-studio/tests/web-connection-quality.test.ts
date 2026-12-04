@@ -857,8 +857,9 @@ test(
       implementationLoads++;
       await route.fulfill({
         json: {
-          schemaVersion: "netgrid.set-design-normal-implementations.v1",
+          schemaVersion: "netgrid.set-design-normal-implementations.v2",
           records: [],
+          sets: [],
         },
       });
     });
@@ -1294,7 +1295,8 @@ test(
               },
             }
           : {
-              schemaVersion: "netgrid.set-design-normal-implementations.v1",
+              schemaVersion: "netgrid.set-design-normal-implementations.v2",
+              sets: [galleryProject()],
               records: ids.map((id, index) => ({
                 cardId: `card:${id}`,
                 artifactRevisionId: brokenBinding
@@ -1303,6 +1305,14 @@ test(
                 artifactHash: hash(id),
                 cardDefinitionId: 900 + index,
                 setId: "maintenance-window",
+                printingId: `fixture-printing-${index}`,
+                collectorNumber: [
+                  "MW-C32",
+                  "MW-C33",
+                  "MW-C89",
+                  "MW-R33",
+                  "MW-R34",
+                ][index],
                 specPath: `packages/cards/src/specs/maintenance-window/fixture-${index}.card-spec.ts`,
                 specSHA256: hash(`spec-${index}`),
                 matchesPrintedDraft: index !== 1,
@@ -1311,9 +1321,7 @@ test(
             },
       });
     });
-    await f.page.route("**/api/state", async (route) => {
-      const response = await route.fetch();
-      const snapshot = await response.json();
+    function galleryProject() {
       const slots = ids.map((id, index) => ({
         id,
         side: index >= 3 ? "runner" : "corp",
@@ -1366,7 +1374,7 @@ test(
           designNotes: "Nur eine Browserfixture.",
         },
       }));
-      snapshot.setProject = {
+      return {
         project: {
           schemaVersion: 1,
           id: "gallery-ui",
@@ -1382,7 +1390,7 @@ test(
         },
         status: "paused",
         reason: null,
-        runId: snapshot.run.id,
+        runId: f.snapshot().run!.id,
         action: "work",
         artifacts: [
           ...revisions,
@@ -1402,6 +1410,11 @@ test(
         counts: { slots: appendNext ? 6 : 5, cards: 5, open: 0 },
         issues: [],
       };
+    }
+    await f.page.route("**/api/state", async (route) => {
+      const response = await route.fetch();
+      const snapshot = await response.json();
+      snapshot.setProject = galleryProject();
       snapshot.basicDesignCards = [
         "awaiting_approval",
         "design_queued",
@@ -1464,11 +1477,11 @@ test(
     ).toBeVisible();
     await expect(f.page.locator("#card-set")).toHaveCount(0);
     await expect(tiles.locator(".card-id")).toHaveText([
-      "mw-c32",
-      "mw-c33",
-      "mw-c34",
-      "mw-r33",
-      "mw-r34",
+      "MW-C32",
+      "MW-C33",
+      "MW-C89",
+      "MW-R33",
+      "MW-R34",
     ]);
     await expect(tiles.nth(1).locator(".card-id")).toHaveAttribute(
       "title",
@@ -1526,7 +1539,7 @@ test(
     await f.page.locator("#card-search").fill("");
     await tiles.nth(1).click();
     const dialog = f.page.getByRole("dialog");
-    await expect(dialog.getByText("mw-c33", { exact: true })).toBeVisible();
+    await expect(dialog.getByText("MW-C33", { exact: true })).toBeVisible();
     await expect(dialog.getByText(ids[1]!, { exact: true })).toBeVisible();
     await dialog
       .getByRole("button", { name: "Schließen", exact: true })
@@ -1580,6 +1593,157 @@ test(
     await f.page.reload();
     await expect(f.page.getByText(/Die Kartenpoolzuordnung zu/)).toBeVisible();
     await expect(tiles).toHaveCount(0);
+    assert.deepEqual(f.pageErrors, []);
+  },
+);
+
+test(
+  "Firefox zeigt frühere und neue Sets im Kartenpool und öffnet jede Karte mit ihrem eigenen Setgerüst",
+  { timeout: 45000 },
+  async (t) => {
+    const f = await fixture(t);
+    const project = (
+      id: string,
+      title: string,
+      slotId: string,
+      cardTitle: string,
+    ) => {
+      const slot = {
+        id: slotId,
+        side: "runner",
+        cardType: "resource",
+        state: "active",
+        rarity: "common",
+        function: "Isolierte Setordnungs-Fixture",
+        complexityTarget: "simple",
+        deckIdeas: [],
+      };
+      const revision = {
+        id: `${id}-revision`,
+        artifactId: `card:${slotId}`,
+        hash: hash(slotId),
+        author: {
+          roleId: "coordinator",
+          taskId: "fixture-only",
+          sessionId: "fixture",
+          inputHash: hash("input"),
+        },
+        content: {
+          kind: "card",
+          slotId,
+          side: "runner",
+          cardType: "resource",
+          designNotes: "Keine echte Kartenproduktion.",
+          characteristics: {
+            installCost: null,
+            rezCost: null,
+            playCost: null,
+            trashCost: null,
+            memoryCost: null,
+            advancementRequirement: null,
+            agendaPoints: null,
+            strength: null,
+            subtypes: [],
+            unique: false,
+          },
+          texts: {
+            de: {
+              title: cardTitle,
+              subtitle: null,
+              rulesText: "Isolierter Testtext.",
+            },
+            en: {
+              title: cardTitle,
+              subtitle: null,
+              rulesText: "Isolated fixture text.",
+            },
+          },
+        },
+      };
+      return {
+        project: { id, title: { de: title, en: title } },
+        artifacts: [
+          revision,
+          {
+            id: `${id}-skeleton`,
+            artifactId: "set-skeleton",
+            content: { kind: "set_skeleton", slots: [slot] },
+          },
+        ] as const,
+      };
+    };
+    const old = project(
+      "old-set",
+      "Abgeschlossenes Set",
+      "old-r01",
+      "Alte Karte",
+    );
+    const next = project("new-set", "Neues Set", "new-r01", "Neue Karte");
+    await f.page.route("**/api/state", async (route) => {
+      const response = await route.fetch();
+      const snapshot = await response.json();
+      snapshot.setProject = {
+        ...next,
+        status: "paused",
+        reason: null,
+        runId: snapshot.run.id,
+        counts: { slots: 1, cards: 1, open: 0 },
+        issues: [],
+      };
+      await route.fulfill({ response, json: snapshot });
+    });
+    await f.page.route("**/api/card-implementations", (route) =>
+      route.fulfill({
+        json: {
+          schemaVersion: "netgrid.set-design-normal-implementations.v2",
+          sets: [next, old],
+          records: [old, next].map((set, index) => {
+            const card = set.artifacts[0]!;
+            return {
+              cardId: card.artifactId,
+              artifactRevisionId: card.id,
+              artifactHash: card.hash,
+              cardDefinitionId: 900 + index,
+              setId: index ? "after-hours" : "maintenance-window",
+              printingId: `multi-set-printing-${index}`,
+              collectorNumber: index ? "N-22" : "A-77",
+              specPath: `packages/cards/src/specs/fixture-${index}.card-spec.ts`,
+              specSHA256: hash(`spec-${index}`),
+              matchesPrintedDraft: true,
+              matchesStudioReference: true,
+            };
+          }),
+        },
+      }),
+    );
+    await f.page.goto(f.url + "/#cards");
+    const tiles = f.page.locator(".card-tile");
+    await expect(tiles).toHaveCount(2);
+    await expect(f.page.locator(".card-pool-set")).toHaveCount(2);
+    await expect(
+      f.page.getByRole("heading", { name: "Abgeschlossenes Set", exact: true }),
+    ).toBeVisible();
+    await f.page.locator("#card-set").selectOption("old-set");
+    await expect(tiles).toHaveCount(1);
+    await expect(tiles.locator(".card-id")).toHaveText("A-77");
+    await tiles.click();
+    const dialog = f.page.getByRole("dialog");
+    await expect(
+      dialog.getByRole("heading", {
+        name: "Alte Karte",
+        exact: true,
+        level: 2,
+      }),
+    ).toBeVisible();
+    await expect(dialog.getByText("old-r01", { exact: true })).toBeVisible();
+    await expect(dialog.getByText("A-77", { exact: true })).toBeVisible();
+    await dialog
+      .getByRole("button", { name: "Schließen", exact: true })
+      .click();
+    await f.page.locator("#card-set").selectOption("new-set");
+    await expect(tiles.locator(".card-id")).toHaveText("N-22");
+    await f.page.reload();
+    await expect(tiles).toHaveCount(2);
     assert.deepEqual(f.pageErrors, []);
   },
 );
