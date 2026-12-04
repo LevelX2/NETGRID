@@ -1562,7 +1562,9 @@ function assertPostPassIceMoveWindows(engine: Record<string, unknown>): void {
     }
     if (
       (entry as Record<string, unknown>).kind ===
-      "move_rezzed_ice_from_other_fort_to_outermost_at_run_start"
+        "move_rezzed_ice_from_other_fort_to_outermost_at_run_start" ||
+      (entry as Record<string, unknown>).kind ===
+        "swap_rezzed_ice_between_forts_at_run_start"
     ) {
       const path = `$cardSpec.engine.fortRunWindows[${i}]`;
       const rule = closedObject(
@@ -1588,7 +1590,9 @@ function assertPostPassIceMoveWindows(engine: Record<string, unknown>): void {
       );
       if (
         rule.timing !== "run_start_before_first_approach" ||
-        rule.target !== "rezzed_ice_on_other_own_fort" ||
+        rule.target !== (rule.kind === "swap_rezzed_ice_between_forts_at_run_start"
+          ? "rezzed_ice_pair_on_source_and_other_own_forts"
+          : "rezzed_ice_on_other_own_fort") ||
         rule.visibility !== "public" ||
         cost.kind !== "credit" ||
         !Number.isSafeInteger(cost.amount) ||

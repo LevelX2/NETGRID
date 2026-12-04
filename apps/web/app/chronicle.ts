@@ -6700,6 +6700,9 @@ export function shouldSuppressChronicleEventItem(
     payload.encounterAugmentationOpened === true ||
     typeof payload.encounterAugmentationAccepted === "boolean" ||
     payload.fortRunWindowAbility === "boost_other_fort_ice_at_run_start" ||
+    payload.fortRunWindowAbility === "swap_rezzed_ice_between_forts_at_run_start" ||
+    payload.runStartIceSwapDecision === "offered" ||
+    payload.runStartIceSwapDecision === "declined" ||
     payload.runStartStrengthDecision === "offered" ||
     payload.runStartStrengthDecision === "declined"
   )

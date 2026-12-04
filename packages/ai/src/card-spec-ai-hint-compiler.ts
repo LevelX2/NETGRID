@@ -1180,7 +1180,8 @@ function deriveGenericTypedHintOverlay(
     }
     if (
       window.kind ===
-      "move_rezzed_ice_from_other_fort_to_outermost_at_run_start"
+        "move_rezzed_ice_from_other_fort_to_outermost_at_run_start" ||
+      window.kind === "swap_rezzed_ice_between_forts_at_run_start"
     ) {
       overlay.effects.push({
         kind: "future_encounter_effect",
@@ -6042,7 +6043,8 @@ function deriveClosedExtendedRiskTags(
       window.kind === "move_self_to_different_position_on_same_fort" ||
       window.kind === "move_self_to_outermost_position_on_other_fort" ||
       window.kind ===
-        "move_rezzed_ice_from_other_fort_to_outermost_at_run_start"
+        "move_rezzed_ice_from_other_fort_to_outermost_at_run_start" ||
+      window.kind === "swap_rezzed_ice_between_forts_at_run_start"
     )
       risks.add("start_run_reposition");
     if (

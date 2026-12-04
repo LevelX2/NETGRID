@@ -48,6 +48,37 @@ eine Zieldefinition wird nur bei bereits öffentlicher Identität übernommen.
 `apps/web/app/back-exit-chronicle.test.ts` prüft die gerenderte Chronik in
 DE/EN/FR aus beiden Sichten.
 
+## Positionstausch bei Runbeginn
+
+`swap_rezzed_ice_between_forts_at_run_start` erweitert den vorhandenen Owner
+`run/run-start-other-fort-ice-move.ts`. Die schon bei Runbeginn aktiven Quellen
+werden einmal erfasst. Jede Quelle kann vor der ersten Annäherung genau einen
+bezahlten Tausch auslösen; die nächste Kopie erhält aktuelle Zielpaare.
+`Kreuzkupplung / Cross Coupling` (709, MW-C48) verwendet diesen Vertrag als
+gewöhnliches, nicht einzigartiges Rare-Upgrade mit Rez 3, Trash 3 und Tauschpreis 2.
+
+Jede Option bindet Quelle samt Root-Position, zwei eigene gerezzte ICE, beide
+Forts und beide exakten ICE-Positionen. Eines der Ziele liegt auf dem Quellenfort,
+das andere auf einem anderen Fort. Die Engine prüft die gesamte Bindung und
+den verfügbaren allgemeinen Creditpool vor Zahlung erneut. Ein ungültiges Paar
+erzeugt weder Teilzahlung noch Teilbewegung. Die Positionsbelegungen werden
+gemeinsam ersetzt; alle anderen ICE und beide Schichtenzahlen bleiben erhalten.
+
+Die Ziele bleiben installiert und gerezzt; Überlastung, Belastung und andere
+instanzgebundene Zustände bleiben erhalten. Örtliche Modifikatoren werden am
+neuen Fort ausgewertet. Es entstehen keine Installation, kein Rez und keine
+Wartung oder Reparatur. Runende und Quellenverlust heben den Tausch nicht auf.
+Das gemeinsame Runbeginnfenster erlaubt die normale Reihenfolgewahl mit
+weiteren Repositionierungen; eine später gerezzte Quelle erhält keinen
+rückwirkenden Trigger.
+
+`tests/maintenance-window/cross-coupling/` prüft native Ausführung, innere
+Positionen, Zahlung, Grenzen, Kopien, Neuordnung, Zustandsbestand, lokale
+Stärke, Defense-Entscheidung und Replay. Die öffentliche Projektion nennt beide
+bekannten ICE, Forts, Positionen, Quelle und tatsächliche Zahlung. Der Webtest
+`app/cross-coupling-chronicle.test.tsx` rendert native und nummerierte Auswahlen
+sowie Angebot, Tausch und Verzicht in DE/EN/FR aus beiden Sichten.
+
 ## Struktur
 
 | Modulgruppe                             | Verantwortung                                                                      |

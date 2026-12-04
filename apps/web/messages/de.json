@@ -2381,6 +2381,9 @@
       }
     },
     "details": {
+      "fortIceSwapped": "{subject}: {source} vertauscht dauerhaft {ice} ({origin}, ICE {firstPosition}) und {other} ({destination}, ICE {secondPosition}) für {amount} Credits.",
+      "fortIceSwapOffered": "{source} bietet bei Runbeginn auf {destination} einen optionalen Tausch zweier gerezzter ICE zwischen Forts an.",
+      "fortIceSwapDeclined": "{subject}: verzichtet mit {source} auf den ICE-Tausch auf {destination}; keine Zahlung oder Positionsänderung.",
       "fortIceStrengthPaid": "{subject}: {source} überlastet; alle {count} anderen ICE auf {destination} (Positionen {positions}) erhalten für diesen Run +{amount} Stärke. Die Quelle hat keine aktiven Subroutinen.",
       "fortIceStrengthDeclined": "{subject}: auf die Runbeginn-Überlastung von {source} auf {destination} verzichtet; keine Abschaltung und kein Stärkebonus.",
       "fortIceStrengthOffered": "{source} bietet der Korp bei Runbeginn auf {destination} die Überlastung zur Verstärkung aller anderen dortigen ICE an.",

@@ -277,6 +277,23 @@ export function chronicleEventDetail(
     };
   }
 
+  if (s("fortRunWindowAbility") === "swap_rezzed_ice_between_forts_at_run_start") {
+    const ice = name(d("targetDefinitionId"));
+    const other = name(d("exchangedDefinitionId"));
+    const origin = s("sourceServerLabel"), destination = s("targetServerLabel");
+    const amount = n("creditCost"), firstPosition = n("sourceIceIndex"), secondPosition = n("targetIceIndex");
+    if (!sourceId || !name(sourceId) || !ice || !other || !origin || !destination ||
+        amount === undefined || !Number.isSafeInteger(amount) || amount < 0 ||
+        firstPosition === undefined || !Number.isSafeInteger(firstPosition) || firstPosition < 0 ||
+        secondPosition === undefined || !Number.isSafeInteger(secondPosition) || secondPosition < 0 ||
+        n("movedIceCount") !== 2)
+      throw Error("chronicle_fort_ice_swap_binding_missing");
+    return {
+      ...say("fortIceSwapped", { ice, other, origin, destination, amount,
+        firstPosition: firstPosition + 1, secondPosition: secondPosition + 1 }, undefined, "run"),
+      groupLabel: t("group.run", { server: destination }),
+    };
+  }
   if (
     s("fortRunWindowAbility") === "move_rezzed_ice_from_other_fort_to_outermost_at_run_start" &&
     n("movedIceCount") === 1
@@ -327,6 +344,18 @@ export function chronicleEventDetail(
       throw new Error("chronicle_fort_ice_move_decline_binding_missing");
     return {
       ...say("fortIceMoveDeclined", { source: sources.join(", "), destination }, undefined, "run"),
+      groupLabel: t("group.run", { server: destination }),
+      chips: sources as string[],
+    };
+  }
+
+  if (s("runStartIceSwapDecision") === "declined") {
+    const ids = cardDefinitionIdsFromCsv(p.runStartIceSwapSourceDefinitionIds);
+    const sources = ids.map(name), destination = s("runStartIceSwapTargetServerLabel");
+    if (!ids.length || sources.some(source => !source) || !destination)
+      throw Error("chronicle_fort_ice_swap_decline_binding_missing");
+    return {
+      ...say("fortIceSwapDeclined", { source: sources.join(", "), destination }, undefined, "run"),
       groupLabel: t("group.run", { server: destination }),
       chips: sources as string[],
     };
@@ -1925,6 +1954,16 @@ export function chronicleEventSupplement(
     if (!ids.length || sources.some(source => !source) || !destination)
       throw new Error("chronicle_fort_ice_move_offer_binding_missing");
     add("fortIceMoveOffered", { source: sources.join(", "), destination });
+  }
+  if (s("runStartIceSwapDecision") === "offered" ||
+      (s("runStartIceSwapDecision") === "declined" &&
+       (s("runStartStrengthDecision") === "declined" || s("runStartIceMoveDecision") === "declined"))) {
+    const ids = cardDefinitionIdsFromCsv(p.runStartIceSwapSourceDefinitionIds);
+    const sources = ids.map(name), destination = s("runStartIceSwapTargetServerLabel");
+    if (!ids.length || sources.some(source => !source) || !destination)
+      throw Error("chronicle_fort_ice_swap_window_binding_missing");
+    outcomes.push(t(s("runStartIceSwapDecision") === "offered" ? "details.fortIceSwapOffered" : "details.fortIceSwapDeclined",
+      { subject: presentation.actorSubject, source: sources.join(", "), destination }));
   }
   for (const effect of mergedEffects) {
     if (effect.visibility !== "public") continue;

@@ -6,13 +6,18 @@ import {
 import type { ActionSemanticCandidate } from "../../action-semantic-candidate-types";
 import type { CorpGenericDefenseSignal } from "../../plans/corp-defense-contracts";
 import type { CorpRunStartIceMoveTarget } from "../../actions/run-start-ice-move-facts";
-import { currentRunStartIceStrengthTarget, runStartIceStrengthKind, type CorpRunStartIceStrengthTarget } from "../../actions/run-start-ice-strength-facts";
+import {
+  currentRunStartIceStrengthTarget,
+  runStartIceStrengthKind,
+  type CorpRunStartIceStrengthTarget,
+} from "../../actions/run-start-ice-strength-facts";
 import { exactCurrentChoiceAction } from "../../runtime/plan-bound-choice-contract";
 import type { CorpCentralDefenseAllocation } from "./corp-central-defense-allocation";
 import { corpRedirectServerExposure } from "./defense-choice-signals";
 import {
   currentRunStartIceMoveTarget,
   runStartIceMoveKind,
+  runStartIceSwapKind,
 } from "../../actions/run-start-ice-move-facts";
 
 type Redirect = Extract<
@@ -119,17 +124,28 @@ export function corpStartRunRedirectDefenseChoiceSignal(
   for (const option of choice.options) {
     if (option.id === "pass") continue;
     if (option.metadata?.optionKind === runStartIceStrengthKind) {
-      const boost = currentRunStartIceStrengthTarget(input.playerView.servers, run.attackedServerId, option);
+      const boost = currentRunStartIceStrengthTarget(
+        input.playerView.servers,
+        run.attackedServerId,
+        option,
+      );
       if (!boost || option.selectable === false) return undefined;
       sources.add(boost.sourceDefinitionId);
-      const fort = input.playerView.servers.find(s => s.id === boost.targetServerId)!;
-      const activeTargets = fort.ice.filter(c =>
-        c.instanceId !== boost.sourceCardInstanceId && c.rezzed && !c.maintenance);
+      const fort = input.playerView.servers.find(
+        (s) => s.id === boost.targetServerId,
+      )!;
+      const activeTargets = fort.ice.filter(
+        (c) =>
+          c.instanceId !== boost.sourceCardInstanceId &&
+          c.rezzed &&
+          !c.maintenance,
+      );
       // Bounded Defense heuristic: trade one live barrier for a wide, already
       // active defense. This is not a projected break price or guaranteed stop.
-      const gain = exposure > 0
-        ? (activeTargets.length - 1) * boost.strengthBonus * 250 - 1000
-        : 0;
+      const gain =
+        exposure > 0
+          ? (activeTargets.length - 1) * boost.strengthBonus * 250 - 1000
+          : 0;
       if (gain > bestGain) {
         bestGain = gain;
         selectedOptionId = option.id;
@@ -139,7 +155,10 @@ export function corpStartRunRedirectDefenseChoiceSignal(
       }
       continue;
     }
-    if (option.metadata?.optionKind === runStartIceMoveKind) {
+    if (
+      option.metadata?.optionKind === runStartIceMoveKind ||
+      option.metadata?.optionKind === runStartIceSwapKind
+    ) {
       const move = currentRunStartIceMoveTarget(
         input.playerView.servers,
         run.attackedServerId,
@@ -159,22 +178,48 @@ export function corpStartRunRedirectDefenseChoiceSignal(
         input.playerView.own.credits - move.creditCost < reserve
       )
         continue;
-      // Reuse the current Defense exposure heuristic on certified geometry only.
-      // No claim about break costs, a guaranteed stop, or a future donor attack.
+      // Reuse Defense's bounded exposure heuristic. A swap can replace an
+      // overloaded layer with a live one; equal live layers have no certified
+      // improvement here. This makes no break-price or guaranteed-stop claim.
+      const exchanged = move.exchangedIceInstanceId
+        ? destination.ice[move.targetIcePosition]
+        : undefined;
+      const active = (cards: typeof destination.ice) =>
+        cards.filter((c) => !c.maintenance);
+      const currentExposure = exchanged
+        ? corpRedirectServerExposure(
+            input,
+            destination.id,
+            allocation,
+            active(destination.ice),
+          )
+        : exposure;
+      const destinationAfter = exchanged
+        ? destination.ice.map((c) =>
+            c.instanceId === exchanged.instanceId ? ice : c,
+          )
+        : [...destination.ice, ice];
+      const originAfter = exchanged
+        ? origin.ice.map((c) =>
+            c.instanceId === ice.instanceId ? exchanged : c,
+          )
+        : origin.ice.filter((c) => c.instanceId !== ice.instanceId);
       const protection =
-        exposure -
-        corpRedirectServerExposure(input, destination.id, allocation, [
-          ...destination.ice,
-          ice,
-        ]);
+        currentExposure -
+        corpRedirectServerExposure(
+          input,
+          destination.id,
+          allocation,
+          exchanged ? active(destinationAfter) : destinationAfter,
+        );
       const donorExposure = corpRedirectServerExposure(
         input,
         origin.id,
         allocation,
-        origin.ice.filter((c) => c.instanceId !== ice.instanceId),
+        exchanged ? active(originAfter) : originAfter,
       );
       const gain =
-        Math.min(protection, exposure - Math.max(0, donorExposure)) -
+        Math.min(protection, currentExposure - Math.max(0, donorExposure)) -
         move.creditCost * 250;
       if (gain > bestGain) {
         bestGain = gain;
@@ -218,29 +263,32 @@ export function corpStartRunRedirectDefenseChoiceSignal(
     choiceResolution: iceStrength
       ? {
           kind: "start_run_ice_strength",
-          choiceId: choice.choiceId, sourceStateVersion: choice.stateVersion,
-          runId: run.runId, originalServerId: run.attackedServerId,
-          selectedOptionId, target: iceStrength,
+          choiceId: choice.choiceId,
+          sourceStateVersion: choice.stateVersion,
+          runId: run.runId,
+          originalServerId: run.attackedServerId,
+          selectedOptionId,
+          target: iceStrength,
         }
       : iceMove
-      ? {
-          kind: "start_run_ice_move",
-          choiceId: choice.choiceId,
-          sourceStateVersion: choice.stateVersion,
-          runId: run.runId,
-          originalServerId: run.attackedServerId,
-          selectedOptionId,
-          target: iceMove,
-        }
-      : {
-          kind: "start_run_redirect",
-          choiceId: choice.choiceId,
-          sourceStateVersion: choice.stateVersion,
-          runId: run.runId,
-          originalServerId: run.attackedServerId,
-          selectedOptionId,
-          ...(target ? { target } : {}),
-        },
+        ? {
+            kind: "start_run_ice_move",
+            choiceId: choice.choiceId,
+            sourceStateVersion: choice.stateVersion,
+            runId: run.runId,
+            originalServerId: run.attackedServerId,
+            selectedOptionId,
+            target: iceMove,
+          }
+        : {
+            kind: "start_run_redirect",
+            choiceId: choice.choiceId,
+            sourceStateVersion: choice.stateVersion,
+            runId: run.runId,
+            originalServerId: run.attackedServerId,
+            selectedOptionId,
+            ...(target ? { target } : {}),
+          },
   };
 }
 
@@ -273,10 +321,18 @@ function boundStartRunRedirectOption(
   );
   if (!option) return undefined;
   if (resolution.kind === "start_run_ice_strength") {
-    const current = currentRunStartIceStrengthTarget(input.playerView.servers, run.attackedServerId, option);
-    return current && Object.entries(resolution.target).every(
-      ([key, value]) => current[key as keyof CorpRunStartIceStrengthTarget] === value,
-    ) ? option.id : undefined;
+    const current = currentRunStartIceStrengthTarget(
+      input.playerView.servers,
+      run.attackedServerId,
+      option,
+    );
+    return current &&
+      Object.entries(resolution.target).every(
+        ([key, value]) =>
+          current[key as keyof CorpRunStartIceStrengthTarget] === value,
+      )
+      ? option.id
+      : undefined;
   }
   if (resolution.kind === "start_run_ice_move") {
     const current = currentRunStartIceMoveTarget(
@@ -319,9 +375,11 @@ export function planBoundStartRunRedirectSelection(
       s.phase === "resolve_run_redirect" &&
       s.actionIds?.length === 1 &&
       s.actionIds[0] === action.actionId &&
-      ["start_run_redirect", "start_run_ice_move", "start_run_ice_strength"].includes(
-        s.choiceResolution?.kind ?? "",
-      ),
+      [
+        "start_run_redirect",
+        "start_run_ice_move",
+        "start_run_ice_strength",
+      ].includes(s.choiceResolution?.kind ?? ""),
   );
   const resolution =
     matches?.length === 1 ? matches[0]?.choiceResolution : undefined;
