@@ -4258,6 +4258,18 @@ Runner-Ressourcen halten den Antwortausgang offen.
 
 ## 9. `corp.ambush_and_bluff`
 
+Die Programmzielwahl eines installierten Zugriffseffekts vergleicht vor
+Installationspreis und Zählern den Verlust aktuell bezahlbarer Antworten auf
+bekanntes gerezztes ICE. Sie konsumiert dieselbe reine Coverage-Projektion
+wie Defense-Programmtrash und bindet das Ergebnis im Ambush-Step an die
+aktuelle Quelle, Choice, Zielmenge und StateVersion. Ein teurer Breaker ohne
+aktuellen Beitrag verdrängt dadurch keinen einzelnen passenden Breaker.
+Erhaltene Ersatzabdeckung und bereits unbezahlbare Pfade belegen keinen
+Coverage-Verlust. Zukünftige Wartung, unbekanntes ICE und ein garantiertes
+ganzes Runergebnis werden nicht unterstellt. Hardwareziele behalten ihre
+eigene bisherige Bewertung. Native Engine-Ausführung, Replay und die
+Gegenfälle führt `corp-access-installed-trash-choice.native.test.ts`.
+
 Die aktuelle Wartungsentscheidung beim Zugriff gehört diesem Owner.
 `corp-maintenance-access.ts` nutzt ausschließlich die real angebotene Enter-/
 Decline-Paarung mit vollständiger privater Enginequote. Neu verweigertes, vorher
