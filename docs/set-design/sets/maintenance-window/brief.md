@@ -1,9 +1,9 @@
 # Maintenance Window: gemeinsamer Setbrief
 
-Stand: 2026-12-02
+Stand: 2026-12-04
 
-Führender Brief für Wartungsfenster, seinen spielbaren Grundbestand und
-beauftragte Ergänzungsvorschläge. Die 65 aktiven CardSpecs führen die heutigen
+Führender Brief für Wartungsfenster und seinen spielbaren Kartenbestand.
+Die 97 aktiven CardSpecs führen die heutigen
 Kartenregeln; ältere Kandidaten sind Anregungen. Der
 [Kartenvertrag](../../../architecture/card-rules/maintenance-window-pilot-contract.md)
 und die gemeinsamen Mechanikregeln führen den aktuellen Umsetzungsstand.
@@ -14,9 +14,9 @@ Nutzerentscheidungen und aktuelle Regel- und Engineverträge führen bei Konflik
 Der Nutzer bestätigt Proteus am 02.12.2026 als mittelfristige Vergleichsgröße:
 ungefähr 150 Karten, mit 154 als Planungsziel und 140 bis 170 als Arbeitsrahmen.
 Das Set soll zunehmend selbst eine breite Abdeckung der üblichen Funktionen
-bieten, besonders verlässliche Finanzierung auf beiden Seiten. Die aktuelle
-Runde bleibt auf 32 zusätzliche Vorschläge begrenzt; daraus folgt keine
-Freigabe aller Ideen oder eines vollständigen Ausbaus.
+bieten, besonders verlässliche Finanzierung auf beiden Seiten. Die 32 zusätzlichen
+Karten der beauftragten Ergänzungsrunde sind freigegeben
+und umgesetzt. Eine weitere Ausbaurunde ist nicht beauftragt.
 
 Die strukturierte Zielvorgabe gehört zu diesem Setbrief. Der Controller
 bindet sie an dieselbe Briefrevision wie die fachlichen Erläuterungen;
@@ -28,9 +28,9 @@ einzelne Agentenaufträge und Browserbefehle überschreiben sie nicht.
 
 - Der bisherige Grundausbau mit ungefähr **60 unterschiedlichen Karten**
   und Spielraum **50 bis 70** ist mit **65 implementierten Karten** erreicht:
-  32 Korp- und 33 Runnerkarten. Die unten beauftragten 32 Vorschläge sind
-  ein zusätzlicher Ideenpool. Selbst bei späterer Auswahl aller Vorschläge
-  ergäben sich 97 Karten; weitere Ausbaurunden sind heute nicht beauftragt.
+  32 Korp- und 33 Runnerkarten. Mit den 32 inzwischen freigegebenen und
+  umgesetzten Ergänzungen umfasst das Set jetzt **97 Karten**. Der
+  generierte CardSpec-Importindex führt den tatsächlichen Bestand.
 - Das Set wird gemeinsam mit **Originalset, Proteus und Classic** betrachtet
   und ausbalanciert. Die üblichen Deckregeln bleiben bestehen.
 - Die **24 importierten Vorentwürfe** bleiben Anregungsquellen. Ihre Texte
@@ -48,133 +48,44 @@ Die normalen Deckregeln und globalen Designvorgaben gelten weiter.
 Theoretische Einschätzungen, Regeltests und tatsächlich gespielte Partien
 belegen jeweils ihren eigenen Gegenstand.
 
-## Aktueller Auftrag: 32 Ergänzungsvorschläge
+## Bestand, Freigaben und Erprobung
 
-Nutzerauftrag vom 02.12.2026: **ausschließlich Vorschlagsdesign** für 32 neue
-Karten unter derselben Setbindung. Vorhandene Karten und ihre Freigaben bleiben
-erhalten. Arbeitsnamen DE/EN, Effektskizze, vorläufige Werte, Rarität,
-Set-/Deckfunktion, Stärken, Grenzen und passende Bestandsvergleiche genügen.
-Die drei Designperspektiven arbeiten unabhängig; die Studioleitung führt
-einen zusammenhängenden Vorschlag zur menschlichen Sichtung zusammen.
-Ausarbeitung, endgültige Regeltexte, weitere Fachreviewketten, Bilder,
-Implementierung und Partien sind nicht beauftragt. Der Auftrag hält beim
-fertigen Grundentwurf; eine spätere Auswahl bleibt ausdrücklich offen.
+Die 32 Ergänzungskarten sind nach der menschlichen Auswahl regulär umgesetzt,
+einschließlich Regelanbindung, erforderlicher KI-Auswahlauflösung, eigener
+Illustrationen und vollständiger deutscher und englischer Kartenbilder.
+Die zuletzt freigegebenen 18 Grunddesigns sind vollständig abgeschlossen.
 
-Folgendes Gerüst ist der begründet anpassbare Ausgangspunkt:
+Die nächsten Feinabstimmungen sollen anhand tatsächlicher Spiele erfolgen.
+Fokussierte Engine-, KI- und Darstellungsprüfungen belegen ihre jeweils
+geprüften Abläufe; sie sind keine gespielten Balancepartien. Änderungen
+werden an den aktiven CardSpecs und den gemeinsamen Mechanikownern geprüft.
+Aus dem mittelfristigen Ziel folgt kein selbstständiger weiterer Kartenauftrag.
 
-| Seite      | Kartentyp                           | Common | Uncommon |  Rare | Gesamt |
-| ---------- | ----------------------------------- | -----: | -------: | ----: | -----: |
-| Korp       | Agenda                              |      1 |        1 |     1 |      3 |
-| Korp       | ICE                                 |      2 |        2 |     1 |      5 |
-| Korp       | Node                                |      1 |        1 |     1 |      3 |
-| Korp       | Upgrade                             |      1 |        0 |     1 |      2 |
-| Korp       | Operation                           |      2 |        1 |     0 |      3 |
-| Runner     | Programm, einschließlich Icebreaker |      2 |        2 |     2 |      6 |
-| Runner     | Hardware                            |      1 |        1 |     1 |      3 |
-| Runner     | Ressource                           |      1 |        1 |     1 |      3 |
-| Runner     | Prep                                |      3 |        0 |     1 |      4 |
-| **Gesamt** | **16 Korp, 16 Runner**              | **14** |    **9** | **9** | **32** |
+Überlastung/Wartung und Belastung/Reparatur bleiben prägende Mechanikfamilien.
+Träger, Unterstützung, Verbindungen und Antworten sollen auf beiden Seiten
+sinnvoll unterschiedliche Aufgaben erfüllen. Gute neutrale Funktionskarten
+bleiben erwünscht; eine Mechanik wird nicht allein für eine Quote ergänzt.
+Die aktuellen Regeln und ihre Lebensdauer führen die gemeinsamen Fachverträge.
 
-Die sechs Programme berücksichtigen als Ausgangspunkt drei Icebreaker und
-drei sonstige Programme. Zwei besondere neue Deckideen, möglichst auf beiden
-Seiten, erhalten bewusste Plätze. Vorhandene Rollen nicht bloß mit anderen
-Zahlen duplizieren; Anschlüsse und Unterschiede zu den 65 aktuellen Karten
-und dem übrigen erlaubten Pool begründen.
+## Finanzierung und feste Transfers
 
-Die präzisierten Mechaniken sollen eine erkennbare Dichte erhalten: Als
-Arbeitsziel tragen ungefähr **10 bis 12 Vorschläge** Überlastung/Wartung oder
-Belastung/Reparatur direkt, weitere **4 bis 6** unterstützen, verbinden oder
-beantworten diese Spielweisen. Beide Familien erhalten mehrere sinnvoll
-unterschiedliche Anwendungen; eine einzelne Vorzeigekarte genügt nicht.
-Das ist eine Designorientierung für diesen Ideenpool, keine allgemeine
-Themenquote. Gute neutrale Funktionskarten und die eigene Aufgabe jeder
-Karte bleiben erwünscht. Das Team darf die Mischung mit einem konkreten
-spielerischen Grund anpassen.
+Zugängliche Finanzierung für Anfang und Mitte des Spiels bleibt eine
+Setaufgabe. Einmalige Geldquellen, wiederholbare Einnahmen und endliche
+zweckgebundene Vorräte erfüllen unterschiedliche Rollen. Reiner Geldentzug,
+Karten-/Aktionsvorteile und günstigere Breakereigenschaften ersetzen keine
+allgemein verfügbare Finanzierung.
 
-Überlastung schaltet die eigene Quelle ab; Wartung entfernt ihren
-Überlastungsmarker. Belastungsmarker senken beim bisher unterstützten ICE
-jeweils die Stärke um eins; Reparatur entfernt ausdrücklich diese Marker.
-Keine automatische Erholung und keine Vermischung mit Virusmarkern.
-Ein neuer Träger oder eine neue Belastungsfolge ist gegebenenfalls als
-benötigte Regelerweiterung zu kennzeichnen, nicht als bereits unterstützt.
-Eine Mechanik wird nicht allein zur Erfüllung einer Quote auf eine Karte gesetzt.
+Der Bestand enthält mit Sicherheit zahlt sich aus, Rechenzeit zu vermieten,
+Nur eine Kleinigkeit und Lena zahlt pünktlich zusätzliche Geldquellen.
+Für den nächsten Ausfall finanziert ausschließlich normale Wartung.
+Werte, Auslöser, Kosten und Einschränkungen führen die jeweiligen CardSpecs.
 
-## Finanzierung und neue Transferidee
-
-Die aktuelle Prüfung zählt jede der 65 aktiven CardSpecs einmal. Als
-Finanzierung gelten frei verfügbare Einnahmen, ausdrücklich finanzierte
-Creditvorräte und ausdrückliche Creditrabatte. Reiner Geldentzug,
-Rezverteuerung, Karten-/Aktionsvorteile und günstigere Breakereigenschaften
-zählen in dieser Übersicht nicht als eigene Finanzierungsquelle.
-
-| Funktion                                 |   Korp | Runner | Gesamt |
-| ---------------------------------------- | -----: | -----: | -----: |
-| Frei verfügbare Credits erzeugen         |      5 |      4 |      9 |
-| Zweckgebundene Creditvorräte             |      2 |      1 |      3 |
-| Weitere ausdrückliche Creditrabatte      |      3 |      2 |      5 |
-| **Unterschiedliche Finanzierungskarten** | **10** |  **7** | **17** |
-
-- **Korp-Einnahmen:** Die Zentrale springt ein, Der Vorstand sagt Ja, Leitungsbörse,
-  Vorrangrelais und Wir nennen das Effizienz. Vorrangrelais besitzt zusätzlich
-  einen Rezrabatt und wird in der Summe einmal gezählt.
-- **Runner-Einnahmen:** Für geleistete Dienste, Auszahlung, Ein paar gute Kunden und
-  Vorschuss. Auszahlung verlangt einen erfolgreichen Run und den Verzicht
-  auf dessen Zugriffe; Run- und Brechkosten verringern den Ertrag.
-- **Vorräte:** Anlaufreserve und Reservestation finanzieren ICE-Rezzes;
-  Pufferkern finanziert Icebreaker-Fähigkeiten während Runs.
-- **Weitere Rabatte:** Arbeitsauftrag, Kalibrierstation und Generalüberholung
-  auf Korpseite; Dr. Imanis Hinterhofwerkstatt und Boxenteam auf Runnerseite.
-
-Es fehlen vor allem niedrigschwellige Anfangs- und mittlere Finanzierung.
-Die Korp besitzt eine 0-Credit-Rettungsoperation und eine Operation mit
-12 Startcredits; eine einfache Zwischenstufe fehlt. Beim Runner kostet
-Für geleistete Dienste 7 Credits, Ein paar gute Kunden und Vorschuss kosten jeweils 4. Auszahlung benötigt zusätzlich einen erfolgreichen finanzierten Run.
-Zwei langfristige passive Grundquellen pro Seite sind damit nicht belegt;
-Leitungsbörse beziehungsweise Ein paar gute Kunden sind die je eine installierte
-passive Gutschrift. Agendaerträge und zweckgebundene Vorräte ersetzen keine
-allgemeine Anfangsfinanzierung.
-
-Im 32er-Vorschlagspool werden **sechs bis acht zusätzliche
-Finanzierungskarten** angestrebt. Mindestens vier sollen zugängliche
-Grundbausteine sein: je Seite eine günstige einmalige Geldquelle und eine
-brauchbare wiederholbare Quelle. Zwei weitere Plätze können die folgende
-Transferidee als alternative Korp-/Runnerentwürfe untersuchen. Sie zählen
-als taktische Einnahmen mit Geldentzug und ersetzen die vier Grundbausteine
-nicht. Mechanikbrücken und Rabatte können die übrigen Plätze ergänzen.
-
-Die vom Nutzer vorgeschlagene Grundwirkung lautet: **Zwei Credits der
-Gegenpartei zu eigenen Credits machen.** Für einen echten festen Transfer
-muss die Gegenpartei mindestens zwei Credits besitzen. Ein Entwurf, der
-unabhängig vom gegnerischen Vorrat zwei Credits erzeugt und nur bis zu zwei
-entzieht, wäre eine andere Regel und ist gesondert zu kennzeichnen.
-
-- **Korp-Operation, Arbeitsidee Restwertverwertung:** Als Ausgangspunkt
-  0 Spielcredits und eine Aktion. Bedingung: Der Runner begann in seinem
-  letzten Zug mindestens einen Run und besitzt noch mindestens zwei Credits.
-  Er verliert zwei Credits, die Korp erhält zwei. Motiv: zurückgelassene
-  Runnerausrüstung oder abgefangene Zugriffsressourcen verwerten.
-- **Runner-Prep, Arbeitsidee Materialumleitung:** Als Ausgangspunkt
-  0 Spielcredits und eine Aktion. Bedingung: Die Korp installierte in ihrem
-  letzten Zug mindestens ein ICE und besitzt noch mindestens zwei Credits.
-  Sie verliert zwei Credits, der Runner erhält zwei. Motiv: Lieferungen,
-  Ausbauzahlungen oder Materialbestände der Korp abzweigen.
-
-Eine alternative Runnerbedingung kann an einen tatsächlichen ICE-Rez im
-laufenden Runnerzug anknüpfen. Ein gewöhnlicher ICE-Rez während eines Runs
-gehört nicht zum vorherigen Korpzug. Die Designperspektiven vergleichen die
-Bedingungen, Wiederholbarkeit, Einsatzhäufigkeit und Kosten kurz und schlagen
-vor, ob eine oder beide Varianten ihren Platz verdienen. Kosten und Titel
-sind Skizzen, keine freigegebenen Regeln; keine zusätzliche Begrenzung allein
-aufgrund einer abstrakten Vorsicht hinzufügen.
-
-Für die aktuelle Slotbindung erhalten **Operation C1** die einfache
-Korp-Geldquelle, **Operation C2** den Korp-Transfervorschlag und
-**Operation U1** die Wartungsunterstützung. **Node C1** trägt die
-wiederholbare Korp-Finanzierung. **Prep C1** wird die günstige Runner-Geldquelle,
-**Prep C2** untersucht den Runnertransfer und **Ressource C1** die
-wiederholbare Runner-Finanzierung. Diese neueren Direktiven ersetzen
-widersprechende ursprüngliche Platzskizzen; Umfang, Seiten, Typen und
-Raritätssummen bleiben unverändert. Alle Entwürfe bleiben im Grunddesign.
+Ein fester Transfer von zwei gegnerischen Credits verlangt vor der Zahlung
+mindestens zwei vorhandene Gegencredits. Danke für Ihren Besuch knüpft an
+einen Runbeginn im letzten Runnerzug an; Falsch zugestellt an eine
+ICE-Installation im letzten Korpzug. Ein tatsächlicher ICE-Rez während eines
+Runs ist keine Installation im vorherigen Korpzug. Diese Transfers erzeugen
+keine unabhängigen zwei Credits bei unzureichendem gegnerischem Vorrat.
 
 ## Prägende Karten und Raritäten
 
@@ -198,17 +109,17 @@ Setfunktion bleibt möglich.
 Die globalen Designvorgaben gelten für dieses Set. Der Nutzer hat folgende
 Punkte konkretisiert:
 
-| Bereich            | Festlegung für Maintenance Window                                                                  |
-| ------------------ | -------------------------------------------------------------------------------------------------- |
-| Setrolle und Pool  | Erweiterung für Originalset, Proteus und Classic.                                                  |
-| Umfang             | 65 implementierte Karten; zusätzlich 32 unfreigegebene Vorschläge im aktuellen Grunddesignauftrag. |
-| Zielgruppe         | Erfahrene NETGRID-Spieler; einzelne anspruchsvollere Wechselwirkungen erwünscht.                   |
-| Prägende Karten    | Drei bis vier Karten mit neuen, innovativen Deckideen und spürbarer Stärke.                        |
-| Raritätsmischung   | Arbeitsgerüst 3:2:2; begründete Anpassung an die Setfunktion möglich.                              |
-| Motiv und Mechanik | Infrastruktur an der Belastungsgrenze; Grundfunktion, Leistungsspitze, Ausfall und Reparatur.      |
+| Bereich            | Festlegung für Maintenance Window                                                             |
+| ------------------ | --------------------------------------------------------------------------------------------- |
+| Setrolle und Pool  | Erweiterung für Originalset, Proteus und Classic.                                             |
+| Umfang             | 97 regulär implementierte Karten; keine weitere Ausbaurunde beauftragt.                       |
+| Zielgruppe         | Erfahrene NETGRID-Spieler; einzelne anspruchsvollere Wechselwirkungen erwünscht.              |
+| Prägende Karten    | Drei bis vier Karten mit neuen, innovativen Deckideen und spürbarer Stärke.                   |
+| Raritätsmischung   | Arbeitsgerüst 3:2:2; begründete Anpassung an die Setfunktion möglich.                         |
+| Motiv und Mechanik | Infrastruktur an der Belastungsgrenze; Grundfunktion, Leistungsspitze, Ausfall und Reparatur. |
 
-Der aktuelle Ergänzungsauftrag konkretisiert Umfang und Mechanikdichte nur
-für seinen Vorschlagspool. Weitere Abweichungen von den globalen Defaults
+Der Zuschnitt der 32 Ergänzungskarten konkretisiert Umfang und Mechanikdichte
+für diese Erweiterung. Weitere Abweichungen von den globalen Defaults
 sind nicht festgelegt. Neue Abweichungen werden hier mit betroffener Vorgabe, Ersatz
 und gestalterischem Grund ergänzt. Offene Punkte der zweiten Fragerunde
 bleiben offen und überschreiben keine Defaults.
@@ -244,7 +155,7 @@ beschreiben die heutige Kalibrierstation nicht.
   Wiederholung oder fremde Karten setzen die Grenze nicht zurück.
 - **Schichtplaner (683), Systempflege (684), Indexmanipulation (685),
   Polymorph (686) und Störenfried (687):** gehören bereits zum Grundbestand
-  und zählen nicht als neue Ergänzungsvorschläge. Ihre aktuellen
+  und gehören zum Grundbestand. Ihre aktuellen
   Neuordnungs-, Bereinigungs-, Überlastungs- beziehungsweise Virusregeln
   stammen aus den jeweiligen CardSpecs.
 
