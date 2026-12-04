@@ -1400,6 +1400,17 @@ Agenda- oder Assetaktion. Sein Step fordert den gebundenen Provider an.
 
 ## 4. `corp.defend_servers`
 
+Die örtliche Rücknahme vor dem ersten Zugriff gehört diesem Owner
+(`root-to-hq.ts`). Er bewertet ausschließlich die aktuelle private
+Engine-Auswahl: Agendapunkte haben Vorrang, danach werden gewöhnliche Nodes
+gerettet; Nodes mit Zugriffseffekten bleiben als begrenzte Ambush-Abwägung
+installiert. Das behauptet weder sichere spätere HQ-Zugriffe noch optimalen
+Wiederaufbau. Der Defense-Step bindet Quellkarte, Fort, Run, Choice,
+StateVersion, Action und Zieloption. Der Payloadresolver übernimmt nur diese
+Bindung. Die automatische Ein-Aktions-Route darf diese fachliche Auswahl
+nicht umgehen. Native Entscheidungen samt erfolgreicher Engine-Anwendung
+und Replay liegen in `tests/maintenance-window/back-exit/ai.native.test.ts`.
+
 Die Runbeginn-Überlastung zur Verstärkung aller anderen örtlichen ICE verwendet
 denselben Owner wie die Runbeginn-Verschiebung
 (`start-run-redirect-choice.ts`). Der aktuelle Enginevorschlag bindet Quelle,

@@ -34,6 +34,7 @@ export type CorpGenericDefenseSignal = CorpDefenseSignalBase & {
     | "prepare_access_protection"
     | "resolve_install_targets"
     | "resolve_encounter_augmentation"
+    | "resolve_root_to_hq"
     | "resolve_rez_subtype"
     | "resolve_archives_root_rez"
     | "resolve_run_redirect"
@@ -109,6 +110,15 @@ export type CorpGenericDefenseSignal = CorpDefenseSignalBase & {
     recoveredCardId: string;
   }>;
   choiceResolution?:
+    | {
+        kind: "root_to_hq";
+        choiceId: string;
+        choiceSource: "successful_run.corp_root_to_hq";
+        sourceStateVersion: number;
+        sourceCardId: string;
+        runId: RunId;
+        selectedOptionIds: string[];
+      }
     | {
         kind: "encounter_augmentation";
         choiceId: string;

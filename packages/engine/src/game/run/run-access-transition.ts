@@ -25,6 +25,7 @@ import {
 } from "./run-server-identities";
 import { temporaryEncounterOptionFacts } from "./temporary-encounter-option-facts";
 import { openCorpHqBeforeAccess } from "../hidden-zone/corp-hand-archive";
+import { openCorpRootToHq } from "./corp-root-to-hq";
 import {
   startSuccessfulRunRdReorder,
   resolveSuccessfulRunRdReorder,
@@ -351,7 +352,7 @@ export function enterAccessFromSuccessfulRun(
       ...resolvedPayloadFor(legalAction),
     };
   }
-  if (openCorpHqBeforeAccess(host.state))
+  if (openCorpRootToHq(host.state) || openCorpHqBeforeAccess(host.state))
     return {
       handled: true,
       stateChanged: true,

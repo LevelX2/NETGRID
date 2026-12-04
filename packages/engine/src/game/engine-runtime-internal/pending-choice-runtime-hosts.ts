@@ -1,4 +1,5 @@
 import { parseRunIdToken } from "@netgrid/shared";
+import { resolveCorpRootToHq } from "../run/corp-root-to-hq";
 import { resolveNormalMaintenanceDrawChoice } from "../turn/normal-maintenance-rewards";
 import {
   finishCorpHandArchiveDraw,
@@ -820,6 +821,13 @@ export function createPendingChoiceRuntimeHosts(
               legalAction,
               playerAction,
             ),
+          ),
+        resolveCorpRootToHq: (state, legalAction, playerAction) =>
+          resolveCorpRootToHq(
+            state,
+            legalAction,
+            playerAction,
+            corpHandArchiveResumeHost(state, legalAction).beforeAccess,
           ),
         resolveCorpHandArchiveChoice: (state, legalAction, playerAction) =>
           resolveCorpHandArchiveChoice(

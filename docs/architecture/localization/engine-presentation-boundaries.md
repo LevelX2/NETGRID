@@ -158,6 +158,17 @@ Regeln, LegalActions, Sichtbarkeit, RNG, Match-StateHash und Replay bleiben
 unberührt. Snapshot-Validierungsmetadaten sind keine zweite Regelautorität;
 aktuelle V0-Fixtures dürfen bei einer Vertragsumstellung neu erzeugt werden.
 
+## Örtliche Rücknahme nach Runerfolg
+
+`corp_root_to_hq` zeigt der Korp ihre legalen eigenen Kartenziele und den
+vollständigen Überlastungs-/Creditpreis; eine leere Auswahl ist kostenfreier
+Verzicht. Öffentliche Ereignisse unterscheiden Auswahlbeginn, Rücknahme und
+Verzicht. Die Chronik nennt Quelle, Fort, Root-Position, tatsächlich bezahlte
+Credits und die fortgesetzten Zugriffe. Unbekannte Zielnamen, Typen und interne
+Instanz-IDs werden nicht veröffentlicht. Mehrere Entscheidungen im selben
+Übergang behalten getrennte Quellenbindungen. Die gerenderte Regression in
+`apps/web/app/back-exit-chronicle.test.ts` deckt DE/EN/FR und beide Sichten ab.
+
 ## Unterbrochene Creditgewinne
 
 `PublicEventPayload.creditGainReplacement` führt eine neu geöffnete

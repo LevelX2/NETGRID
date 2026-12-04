@@ -5674,6 +5674,19 @@ export function choicePromptPresentationLabel(
         locale,
         "choicePromptCorpHandArchiveBottom",
       );
+    case "corp_root_to_hq": {
+      const credits = choice.options[0]?.metadata?.creditCost;
+      if (
+        typeof credits !== "number" ||
+        !Number.isSafeInteger(credits) ||
+        credits < 0 ||
+        !choice.options.every((o) => o.metadata?.creditCost === credits)
+      )
+        throw Error("choice_root_to_hq_cost_missing");
+      return actionPresentationText(locale, "choicePromptCorpRootToHq", {
+        credits,
+      });
+    }
     case "corp_hand_archive_hq":
       return actionPresentationText(
         locale,

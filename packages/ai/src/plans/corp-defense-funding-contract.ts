@@ -16,6 +16,7 @@ export function corpGenericDefensePriorityClass(
           signal.phase === "resolve_install_targets" ||
           signal.phase === "resolve_rez_subtype" ||
           signal.phase === "resolve_encounter_augmentation" ||
+          signal.phase === "resolve_root_to_hq" ||
           signal.phase === "resolve_archives_root_rez" ||
           signal.phase === "resolve_run_redirect" ||
           signal.phase === "resolve_rez_or_trash" ||

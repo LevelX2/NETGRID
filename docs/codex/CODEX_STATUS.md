@@ -35,6 +35,10 @@ Das zusätzliche Set **Wartungsfenster / Maintenance Window** ist über die norm
 CardSpec-Discovery im Katalog, Deckbau und Spiel eingebunden. Den aktuellen
 implementierten Bestand führt der generierte
 [CardSpec-Importindex](../../packages/cards/src/generated/card-spec-import-index.ts).
+Hinterausgang / Back Exit 700 (MW-C40) ergänzt die örtliche Rücknahme einer
+eigenen Agenda oder Node nach Runerfolg und vor dem ersten Zugriff.
+Überlastung, Wartung, private Zielwahl, native Defense-KI, Replay und gerenderte
+DE-/EN-/FR-Chronik sind fokussiert geprüft. Illustration und Kartensatz folgen separat.
 Atlas 699 (MW-C39) ergänzt die freiwillige Runbeginn-Überlastung für +3 Stärke
 an alle dann anderen ICE desselben Forts. Die bezahlten Zielbeiträge bleiben
 bis Runende unabhängig von der Quelle bestehen. Native Defense-Auswahl,

@@ -4245,6 +4245,8 @@ function resolveEngineWindow(
     context.input.playerView.pendingChoice?.source ===
       "ice_encounter.optional_counter_subroutine" ||
     context.input.playerView.pendingChoice?.source ===
+      "successful_run.corp_root_to_hq" ||
+    context.input.playerView.pendingChoice?.source ===
       "maintenance.normal_completion_draw"
   ) {
     return undefined;

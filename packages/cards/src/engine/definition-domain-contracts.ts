@@ -552,6 +552,17 @@ export type CardAccessEffectStepImplementation =
 
 export type CardSuccessfulRunFollowupImplementation =
   | {
+      kind: "corp_root_to_hq";
+      timing: "after_successful_run_before_first_access";
+      target: "other_own_agenda_or_node_in_source_root";
+      amount: 1;
+      costs: readonly [
+        { kind: "enter_maintenance"; amount: 1 },
+        { kind: "credit"; amount: number },
+      ];
+      visibility: "hidden_info_barrier";
+    }
+  | {
       kind: "corp_hq_bottom_then_draw";
       timing: "after_successful_run_before_first_access";
       server: "hq";

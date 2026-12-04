@@ -217,6 +217,8 @@ const EN_ACTION_PRESENTATION_MESSAGES = {
 
   choiceCorpHandArchiveRecovery:
     "Overload: Pay 1 credit to return the trashed card to HQ",
+  choicePromptCorpRootToHq:
+    "Overload and pay {credits} credits to return 1 other agenda or node from this fort to HQ. Select no card to decline for free.",
   choicePromptCorpHandArchiveDiscard:
     "Discard the required number of cards from HQ",
   choicePromptCorpHandArchiveBottom:
@@ -673,6 +675,8 @@ const DE_ACTION_PRESENTATION_MESSAGES: Record<
 
   choiceCorpHandArchiveRecovery:
     "Überlastung: 1 Credit zahlen, um die getrashte Karte nach HQ zu nehmen",
+  choicePromptCorpRootToHq:
+    "Überlasten und {credits} Credits zahlen, um 1 andere Agenda oder 1 anderen Node aus diesem Fort nach HQ zurückzunehmen. Ohne Kartenauswahl kostenfrei verzichten.",
   choicePromptCorpHandArchiveDiscard:
     "Die geforderte Anzahl Karten aus HQ abwerfen",
   choicePromptCorpHandArchiveBottom:
@@ -1130,6 +1134,8 @@ const FR_ACTION_PRESENTATION_MESSAGES: Record<
 
   choiceCorpHandArchiveRecovery:
     "Surcharge : payer 1 crédit pour reprendre la carte effacée en QG",
+  choicePromptCorpRootToHq:
+    "Surcharger et payer {credits} crédits pour reprendre 1 autre projet ou nœud de ce fort en QG. Ne sélectionner aucune carte pour renoncer gratuitement.",
   choicePromptCorpHandArchiveDiscard:
     "Défausser le nombre requis de cartes du QG",
   choicePromptCorpHandArchiveBottom:
