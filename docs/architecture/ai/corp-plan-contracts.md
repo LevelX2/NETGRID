@@ -88,6 +88,20 @@ Aktionsfolge sofort. Der konkrete Schutzparent darf deshalb erst wirksame ICE
 installieren, während Credits für den mehrzügigen Score weiter reserviert
 bleiben. Echte Abschlussfristen werden dadurch nicht verschoben.
 
+Füllen bekannte Agenden bereits die gesamte HQ-Handkapazität, schafft das
+Ablegen einer Nichtagenda keinen Agendaplatz. Der Score-Owner darf dann einen
+ausdrücklich risikobehafteten, Engine-gequoteten Abschluss spätestens im
+nächsten Corp-Zug beginnen. Dafür benötigt er einen vorhandenen leeren Remote
+mit gequoteter ICE-Interaktion, vollständige Score- und Aktionsreserven und
+eine vollständige aktuelle Defense-Quote, deren Schutzziel auch durch weitere
+Credits oder Aktionen nicht erreichbar ist. Gehaltene installierbare ICE,
+unbekannte Quotes, unmittelbare oder kombinierte Diebstahlsiege und die
+bestehende Remote-Reifeprüfung sperren diesen Versuch. Die Quote bleibt als
+ungeschützt ausgewiesen; sie wird nicht nachträglich zu sicherem Schutz erklärt.
+Bereits geschützte Geschwisterrouten erhalten unter demselben HQ-Druck ebenfalls
+Dringlichkeit und behalten ihren Risikovorteil. Nach Installation werden
+Fortschritt und Gegnerreaktion am bestehenden Score-Parent neu gebunden.
+
 Die mehrzügige Agenda-Flood-Entwicklung bei knappem R&D darf riskante
 Scoreversuche zulassen. Erreicht ein Diebstahl dieser Agenda jedoch unmittelbar
 die Runner-Siegschwelle, ersetzt diese Dringlichkeit keinen Schutzbeleg:

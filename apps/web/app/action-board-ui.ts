@@ -4614,7 +4614,12 @@ export function runWindowActionButtonLabel(
     activeIceId &&
     action.payload?.iceId === activeIceId
   ) {
-    return compactRunWindowBreakerLabel(view, action);
+    return compactRunWindowBreakerLabel(
+      view,
+      action,
+      cardPresentationsById,
+      locale,
+    );
   }
   return runAwareActionButtonLabel(view, action, cardPresentationsById, locale);
 }
@@ -4632,38 +4637,73 @@ function paymentSupportContinuationLabel(action: LegalAction): string {
 export function runBreakerActionHint(
   view: PlayerView,
   actions: LegalAction[],
+  cardPresentationsById?: PublicCardPresentationsById,
+  locale: AppLocale = "de",
 ): string | null {
   if (view.run?.phase !== "encounter_ice") return null;
   const breakerActions = encounterBreakerActions(view, actions);
   if (breakerActions.length > 0) {
     const labels = Array.from(
       new Set(
-        breakerActions.map((action) =>
-          runWindowActionButtonLabel(view, action),
-        ),
+        breakerActions.map((action) => {
+          const label = runWindowActionButtonLabel(
+            view,
+            action,
+            cardPresentationsById,
+            locale,
+          );
+          if (locale === "de") return label;
+          const source = sourceCardTitleForAction(
+            view,
+            action,
+            cardPresentationsById,
+            locale,
+          );
+          if (!source) throw Error("run_breaker_hint_source_missing");
+          return `${source}: ${label}`;
+        }),
       ),
     ).slice(0, 2);
-    return `Eisbrecher: ${labels.join(", ")}${breakerActions.length > labels.length ? " ..." : ""}`;
+    return actionPresentationText(locale, "runBreakerActionsHint", {
+      actions: `${labels.join(", ")}${breakerActions.length > labels.length ? " …" : ""}`,
+    });
   }
   if (view.side !== "runner") {
     const visibleBreakers = visibleMatchingRunnerBreakers(view);
-    if (visibleBreakers.length === 1)
-      return `Runner-Rig zeigt passenden Eisbrecher: ${visibleBreakers[0]!.title}.`;
-    if (visibleBreakers.length > 1)
-      return `Runner-Rig zeigt passende Eisbrecher: ${visibleBreakers
-        .slice(0, 2)
-        .map((card) => card.title)
-        .join(", ")}${visibleBreakers.length > 2 ? " ..." : ""}.`;
+    if (visibleBreakers.length > 0)
+      return actionPresentationText(
+        locale,
+        visibleBreakers.length === 1
+          ? "runMatchingBreakerHint"
+          : "runMatchingBreakersHint",
+        {
+          cards: `${visibleBreakers
+            .slice(0, 2)
+            .map(
+              (card) =>
+                publicCardTitle(card.definitionId, cardPresentationsById, locale) ??
+                card.title,
+            )
+            .join(", ")}${visibleBreakers.length > 2 ? " …" : ""}`,
+        },
+      );
     return null;
   }
-  return "Kein passender Eisbrecher für dieses ICE verfügbar.";
+  return actionPresentationText(locale, "runNoMatchingBreakerHint");
 }
 
 function compactRunWindowBreakerLabel(
   view: PlayerView,
   action: LegalAction,
+  cardPresentationsById?: PublicCardPresentationsById,
+  locale: AppLocale = "de",
 ): string {
-  const breakerTitle = sourceCardTitleForAction(view, action);
+  const breakerTitle = sourceCardTitleForAction(
+    view,
+    action,
+    cardPresentationsById,
+    locale,
+  );
   const breakerId = breakerIdFromAction(action);
   const instanceMarker = breakerId
     ? runnerRigCardInstanceMarker(runnerRigForView(view), breakerId)
@@ -4979,6 +5019,29 @@ export function actionContextTitle(
             ),
     },
   );
+}
+
+export function choiceOptionPresentationTooltip(
+  choice: NonNullable<PlayerView["pendingChoice"]>,
+  option: VisibleChoiceOption,
+  locale: AppLocale | string = "de",
+): string | undefined {
+  if (choice.presentationKey !== "encounter_counter_subroutine") return undefined;
+  switch (optionPresentation(option)) {
+    case "use":
+      return actionPresentationText(
+        locale,
+        "choiceEncounterAugmentationAddHint",
+        { amount: encounterAugmentationAmount(choice) },
+      );
+    case "decline":
+      return actionPresentationText(
+        locale,
+        "choiceEncounterAugmentationDeclineHint",
+      );
+    default:
+      throw Error("choice_encounter_augmentation_option_presentation_missing");
+  }
 }
 
 export function choiceOptionPresentationLabel(
@@ -6253,6 +6316,8 @@ function isRunnerStatusCounterRemovalAction(action: LegalAction): boolean {
 function sourceCardTitleForAction(
   view: PlayerView,
   action: LegalAction,
+  cardPresentationsById?: PublicCardPresentationsById,
+  locale: AppLocale = "de",
 ): string | null {
   const sourceId =
     action.abilityRef?.sourceCardInstanceId ??
@@ -6263,7 +6328,11 @@ function sourceCardTitleForAction(
   const sourceCard = visibleActionCards(view).find(
     (card) => card.instanceId === sourceId,
   );
-  return sourceCard?.known ? (sourceCard.title ?? null) : null;
+  return sourceCard?.known
+    ? (publicCardTitle(sourceCard.definitionId, cardPresentationsById, locale) ??
+      sourceCard.title ??
+      null)
+    : null;
 }
 
 function cardRefsForAction(action: LegalAction): string[] {

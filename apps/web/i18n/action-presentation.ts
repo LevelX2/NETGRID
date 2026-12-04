@@ -337,11 +337,19 @@ const EN_ACTION_PRESENTATION_MESSAGES = {
   choicePromptNormalMaintenanceDraw:
     "Draw {amount} cards after the first normal maintenance of your turn?",
   choiceEncounterAugmentationAdd:
-    "Add {amount} strain counter and a first program-trash subroutine for this encounter",
+    "Add subroutine for {amount} strain counter",
   choiceEncounterAugmentationDecline:
-    "Decline the additional strain and subroutine",
+    "Leave unchanged",
+  choiceEncounterAugmentationAddHint:
+    "Put {amount} strain counter on this ice (−1 strength per counter, minimum strength 0). For this encounter only, add before its other subroutines: “Trash 1 face-up installed Runner program of your choice.” Choose the program when this subroutine resolves.",
+  choiceEncounterAugmentationDeclineHint:
+    "Add neither a subroutine nor strain counters. Keep the existing subroutines.",
   choicePromptEncounterAugmentation:
-    "Add {amount} strain counter to this ice to gain a first program-trash subroutine for this encounter?",
+    "For this encounter, add a subroutine before the others that trashes a Runner program?",
+  runBreakerActionsHint: "Icebreakers: {actions}",
+  runMatchingBreakerHint: "Matching icebreaker: {cards}",
+  runMatchingBreakersHint: "Matching icebreakers: {cards}",
+  runNoMatchingBreakerHint: "No matching icebreaker available for this ice.",
   choiceEncounterStrengthAdd: "Gain +{strength} strength for this encounter; add {amount} strain counter at its end",
   choiceEncounterStrengthDecline: "Decline the strength bonus and strain",
   choicePromptEncounterStrength: "Give this ice +{strength} strength for this encounter and {amount} strain counter at its end?",
@@ -819,11 +827,19 @@ const DE_ACTION_PRESENTATION_MESSAGES: Record<
   choicePromptNormalMaintenanceDraw:
     "Nach der ersten normalen Wartung deines Zugs {amount} Karten ziehen?",
   choiceEncounterAugmentationAdd:
-    "{amount} Belastungsmarker und eine erste Programmtrash-Subroutine für diese Begegnung hinzufügen",
+    "Subroutine für {amount} Belastungsmarker",
   choiceEncounterAugmentationDecline:
-    "Auf zusätzliche Belastung und Subroutine verzichten",
+    "Unverändert lassen",
+  choiceEncounterAugmentationAddHint:
+    "Lege {amount} Belastungsmarker auf dieses ICE (je −1 Stärke, mindestens Stärke 0). Füge nur für diese Begegnung vor seinen übrigen Subroutinen hinzu: „Trashe 1 offen installiertes Runnerprogramm deiner Wahl.“ Wähle das Programm erst bei Auflösung dieser Subroutine.",
+  choiceEncounterAugmentationDeclineHint:
+    "Füge weder eine Subroutine noch Belastungsmarker hinzu. Die vorhandenen Subroutinen bleiben erhalten.",
   choicePromptEncounterAugmentation:
-    "{amount} Belastungsmarker auf dieses ICE legen, um für diese Begegnung eine erste Programmtrash-Subroutine zu erhalten?",
+    "Für diese Begegnung eine Subroutine voranstellen, die ein Runnerprogramm trasht?",
+  runBreakerActionsHint: "Eisbrecher: {actions}",
+  runMatchingBreakerHint: "Passender Eisbrecher: {cards}",
+  runMatchingBreakersHint: "Passende Eisbrecher: {cards}",
+  runNoMatchingBreakerHint: "Kein passender Eisbrecher für dieses ICE verfügbar.",
   choiceEncounterStrengthAdd: "Für diese Begegnung +{strength} Stärke erhalten; an ihrem Ende {amount} Belastungsmarker erhalten",
   choiceEncounterStrengthDecline: "Auf Stärkeschub und Belastung verzichten",
   choicePromptEncounterStrength: "Diesem ICE für diese Begegnung +{strength} Stärke und an ihrem Ende {amount} Belastungsmarker geben?",
@@ -1304,11 +1320,19 @@ const FR_ACTION_PRESENTATION_MESSAGES: Record<
   choicePromptNormalMaintenanceDraw:
     "Piocher {amount} cartes après la première maintenance normale de votre tour ?",
   choiceEncounterAugmentationAdd:
-    "Ajouter {amount} marqueur de tension et une première routine de destruction de programme pour cette rencontre",
+    "Ajouter la routine pour {amount} marqueur de tension",
   choiceEncounterAugmentationDecline:
-    "Renoncer à la tension et à la routine supplémentaires",
+    "Ne rien changer",
+  choiceEncounterAugmentationAddHint:
+    "Placez {amount} marqueur de tension sur cette glace (−1 en force par marqueur, force minimale 0). Pour cette rencontre uniquement, ajoutez avant ses autres routines : « Effacez 1 programme du Runner installé face visible de votre choix. » Choisissez le programme à la résolution de cette routine.",
+  choiceEncounterAugmentationDeclineHint:
+    "N’ajoutez ni routine ni marqueur de tension. Conservez les routines existantes.",
   choicePromptEncounterAugmentation:
-    "Ajouter {amount} marqueur de tension à cette glace pour obtenir une première routine de destruction de programme pour cette rencontre ?",
+    "Pour cette rencontre, ajouter avant les autres une routine qui efface un programme du Runner ?",
+  runBreakerActionsHint: "Brise-glace : {actions}",
+  runMatchingBreakerHint: "Brise-glace adapté : {cards}",
+  runMatchingBreakersHint: "Brise-glace adaptés : {cards}",
+  runNoMatchingBreakerHint: "Aucun brise-glace adapté à cette glace n’est disponible.",
   choiceEncounterStrengthAdd: "Gagner +{strength} en force pour cette rencontre ; recevoir {amount} marqueur de tension à sa fin",
   choiceEncounterStrengthDecline: "Renoncer au bonus de force et à la tension",
   choicePromptEncounterStrength: "Donner +{strength} en force à cette glace pour cette rencontre et {amount} marqueur de tension à sa fin ?",

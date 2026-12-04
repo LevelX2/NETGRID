@@ -222,7 +222,7 @@ export function applyRunnerCoverageCandidateDisposition(
         add(
           candidate.actionId,
           "runner.rig_and_coverage",
-          "runner_breaker_repair_requires_funded_complete_current_coverage_route",
+          "runner_breaker_repair_requires_bound_affordable_coverage_preparation",
         );
       }
       return true;

@@ -60,6 +60,21 @@ in der Chronik und übernimmt dessen Aktionsnummer. Offene Auswahlen bleiben
 sichtbar; zusätzliche Kosten, Ziehsteuer, Rezzen und Ziehersatz behalten ihre
 eigenen Einträge. Engine-Ereignisse und Replay werden dabei nicht verändert.
 
+Die gemeinsame Projektion `apps/web/app/chronicle-choice-progress.ts` fasst
+auch kumulative Upgrade-Installationen, den abgeschlossenen Programmaustausch
+und reine Subroutinen-Modusauswahlen zusammen. Überholte Auswahlhinweise für
+Wertungsfolgen, Wartungsnachzug, Rücknahmen nach HQ, Begegnungsboni,
+Rez-Untertypen und Fähigkeiten bei Runbeginn entfallen nach ihrer Auflösung.
+Wertung samt Agendapunkten, Wartung samt Quellenzahlung und Leertrash,
+Rezzen und Runstart bleiben mit ihren tatsächlichen Folgen sichtbar.
+Mehrere Kartenkopien behalten ihre einzelnen Ergebnisse. Die Projektion
+bindet unmittelbar folgende Ereignisse an Zustandskette, Seitenzug, Quelle
+und die jeweiligen Ziel-/Ergebnisdaten; eigene Zusatzfolgen werden erhalten.
+Die gerenderte Regression `apps/web/app/chronicle-choice-progress.test.tsx`
+prüft native Abläufe in DE/EN/FR aus beiden Sichten im einfachen und
+vollständigen Modus, offene Auswahlen, Verzicht, Kosten, MU-Fortsetzungen
+und unveränderte öffentliche Ereignisse.
+
 Der Kartenauswahldialog zeigt die bekannte Quellenkarte sowie Aufforderung
 und vorhandene Effekthinweise oberhalb der Karten. Die Auswahl nach dem
 zusätzlichen Corp-Ziehen durch Strategic Planning Group erhält in der
@@ -176,6 +191,12 @@ ICE-Zielpräsentation und unterscheiden die gebundenen Indexkombinationen.
 Menüs sowie gerenderte Stärke-, Einzel- und Doppelbrüche aus beiden Sichten.
 
 ## Gates und begrenzte Nacharbeit
+
+`apps/web/features/chronicle/chronicle-card-references.test.tsx` enthält vier
+veraltete Erwartungen an „Keeper“ bei deutscher Kartensprache; die aktuelle
+Präsentation heißt „Hüter“. Diese vier Erwartungen scheitern auch ohne die
+Zusammenfassung mehrstufiger Kartenaktionen und bleiben als unabhängige
+Testnacharbeit offen.
 
 Die sichtbare Maintenance-Navigation und ihre Übersetzungsbindung liegen in
 `apps/web/app/maintenance/maintenance-shell.tsx`. Das I18N-Quellgate und der

@@ -213,6 +213,7 @@ export function CostChips({
         <span
           className={`costChip ${chip.kind}`}
           key={`${chip.kind}-${chip.amount}`}
+          aria-label={chip.kind === "maintenance" ? chip.label : undefined}
         >
           {chip.kind === "action" ? (
             Array.from({ length: chip.amount }, (_, index) => (
@@ -224,8 +225,8 @@ export function CostChips({
             ))
           ) : chip.kind === "maintenance" ? (
             <>
-              <Wrench size={12} aria-hidden="true" />
-              {chip.label}
+              <Wrench size={14} aria-hidden="true" />
+              {chip.amount > 1 ? chip.amount : null}
             </>
           ) : (
             <>
@@ -282,6 +283,16 @@ export function OverflowAwareActionButton({
   ...buttonProps
 }: OverflowAwareActionButtonProps) {
   const t = useTranslations("Actions.controls");
+  const locale = useLocale();
+  const overloadCost =
+    displayCostChips?.find((chip) => chip.kind === "maintenance") ??
+    actionCostChips(action, locale).find((chip) => chip.kind === "maintenance");
+  const overloadDescription = overloadCost
+    ? t("cost", { cost: overloadCost.label })
+    : undefined;
+  const actionTooltip = overloadDescription
+    ? `${tooltipLabel ?? label}. ${overloadDescription}`
+    : tooltipLabel;
   const labelRef = useRef<HTMLSpanElement | null>(null);
   const [tooltipEnabled, setTooltipEnabled] = useState(false);
   const targetServerId = serverTargetId ?? serverTargetIdForAction(action);
@@ -336,7 +347,8 @@ export function OverflowAwareActionButton({
       className={tonedClassName}
       style={tonedStyle}
       aria-label={label}
-      data-tooltip={tooltipLabel ?? (tooltipEnabled ? label : undefined)}
+      aria-description={overloadDescription}
+      data-tooltip={actionTooltip ?? (tooltipEnabled ? label : undefined)}
       data-action-tone={tone === "default" ? undefined : tone}
     >
       {agendaIcon ? (

@@ -123,7 +123,7 @@ it.each(["de", "en", "fr"] as const)(
             </IntlProvider>,
           );
           const rendered = html.replace(/<[^>]*>/g, "");
-          expect(rendered).toContain(begun);
+          expect(rendered).not.toContain(begun);
           expect(rendered).toContain(chosen);
           if (mode === "maintenance") {
             const repair = formatChronicleEvent(
