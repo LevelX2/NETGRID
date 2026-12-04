@@ -1093,6 +1093,48 @@
       "sha256": "deabec415a4fa3996ea5dfeea76a1454bb727fe4cf0111db2332a9ced5de4751",
       "promptFile": "mw-r34-mailbox-zero-v1.prompt.txt",
       "brief": "Ein tragbarer Datenempfänger mit Tragebügel, Schleifenantenne, dunklem Empfangsschlitz und transparenter Pufferkassette steht auf einer abgenutzten Werkbank. Ein betätigter Abrufhebel und ein konzentrierter cyanfarbener Datenstrom veranschaulichen den Vollabruf; bernsteinfarbenes Wärmelicht und leichter Dunst deuten die anschließende Wartungspause an. Ockergelbes Email, schieferblaue Umgebung und sichtbarer Acryl-/Gouacheauftrag führen die gemalte industrielle Cyberpunk-Bildsprache fort. Keine Personen, Beschriftungen oder zusätzliche Spielregel. Neue Originalillustration für Briefkasten Null / Mailbox Zero, ausdrücklich an die aktuelle Kartenrevision gebunden. Rohillustration im Bildwerkzeug gesichtet; unabhängige Bildabnahme und Prüfung im vollständigen Hardware-Rahmen stehen aus."
+    },
+    {
+      "id": "mw-c35-mule-v1",
+      "cardId": "card:f7597447-4637-43d4-9248-9b1f676b4197-idea-a20376c0-7ec5-4126-836a-8ea1085e6b58",
+      "title": {
+        "de": "Maultier",
+        "en": "Mule"
+      },
+      "artifactHash": "62ae328f0a93da797305d13f61222499d8ea9d75371afa569bb1a497862fac63",
+      "status": "draft",
+      "file": "mw-c35-mule-v1.png",
+      "sha256": "48fc89656d5bd8448e9e7b8e2f42145add3706851efc43402072630913f4d45b",
+      "promptFile": "mw-c35-mule-v1.prompt.txt",
+      "brief": "Ein robustes maultierförmiges digitales Sicherheitswesen steht im geordneten Konzern-Datenkorridor. Auf seinem Schulterjoch trägt es eine schwere zusätzliche Schneidvorrichtung, deren geöffnete Backen einen noch intakten cyanfarbenen Programmwafer bedrohen. Gebogener Kupferträger, abgeplatzte Keramik und begrenztes bernsteinfarbenes Wärmelicht machen die zusätzliche Belastung bei weiterhin standfestem Wächter sichtbar. Lange Ohren, breite Schnauze und vier Hufe erhalten die erkennbare Maultiersilhouette. Sichtbarer Acryl-/Gouacheauftrag, Indigo-/Petroltiefen und abgenutzte Keramik-Kupfer-Technik führen die eigene Bildsprache fort. Keine Personen, Beschriftungen, Rahmen oder zusätzliche Spielregel. Neue Originalillustration für Maultier / Mule, ausdrücklich an die aktuelle Kartenrevision gebunden. Rohillustration im Bildwerkzeug gesichtet; unabhängige Bildabnahme und Prüfung im vollständigen Sentry-Rahmen stehen aus."
+    },
+    {
+      "id": "mw-r35-until-it-smokes-v1",
+      "cardId": "card:f7597447-4637-43d4-9248-9b1f676b4197-idea-0a8d9abd-9460-45c7-bf05-eb3a328a67d7",
+      "title": {
+        "de": "Bis es raucht",
+        "en": "Until It Smokes"
+      },
+      "artifactHash": "64e704b8253346737423d4b3c84fd7b67bf0679569e9b9d0c7d9dd9011070559",
+      "status": "draft",
+      "file": "mw-r35-until-it-smokes-v1.png",
+      "sha256": "704483cdfbe6f1728a74b56424ac6509049070d8765eefb55c37559763c2c9c2",
+      "promptFile": "mw-r35-until-it-smokes-v1.prompt.txt",
+      "brief": "Ein älterer Runner mit grauen Dreadlocks und rostrot abgenutztem Mantel betätigt am verbundenen Cyberdeck einen Leistungshebel. Das fest eingesetzte Zusatzmodul raucht über seinen heißen Kupferkühlrippen, während das Hauptdeck aktiv bleibt und cyanfarbene Datenblätter aus dem geöffneten Konzernarchiv abruft. Die Szene verbindet bewusste Überlastung mit tieferem Zugriff; sie zeigt keine Reparatur, automatische Wiederherstellung oder zusätzliche Spielregel. Sichtbarer Acryl-/Gouacheauftrag, Schieferblau und Indigo, abgenutztes Metall sowie begrenztes Bernstein- und Cyanlicht führen die eigene Bildsprache fort. Keine Beschriftungen, Logos oder Kartenrahmen. Neue Originalillustration für Bis es raucht / Until It Smokes, ausdrücklich an die aktuelle Kartenrevision gebunden. Rohillustration im Bildwerkzeug gesichtet; unabhängige Bildabnahme und Prüfung im vollständigen Prep-Rahmen stehen aus."
+    },
+    {
+      "id": "mw-c34-security-pays-v1",
+      "cardId": "card:f7597447-4637-43d4-9248-9b1f676b4197-idea-cf71a9e9-f540-4710-b558-74b49fec1a3a",
+      "title": {
+        "de": "Sicherheit zahlt sich aus",
+        "en": "Security Pays"
+      },
+      "artifactHash": "b1e11aa62d1c2073cdd0b11322c97ae0b6f5bb5515d07a48efb583c5f826cdf3",
+      "status": "draft",
+      "file": "mw-c34-security-pays-v1.png",
+      "sha256": "d1b0e41840d73b94f5b6835f527728f75654444d14fad9d05db7702f9a0c2b98",
+      "promptFile": "mw-c34-security-pays-v1.prompt.txt",
+      "brief": "Ein älterer Finanzdirektor mit silbernem Bart und dunkelgrünem Anzug zieht eine Messingschublade mit unbeschrifteten Keramik-Kupfer-Kreditwafern zu sich. Hinter der Innenscheibe steht ein fest installiertes, intaktes Sicherheitstor mit zurückgefalteten dunklen Abwehrsegmenten; es bleibt inaktiv. Die gewöhnliche Budgetauszahlung und vorbereitete Verteidigung veranschaulichen den selbstzufriedenen Konzernslogan ohne Aktivierung, Reparatur oder zusätzliche Spielregel. Sichtbarer Acryl-/Gouacheauftrag, Indigo- und Petroltiefen, abgenutzte helle Keramik und begrenztes Bernsteinlicht führen die eigene Bildsprache fort. Neue Originalillustration für Sicherheit zahlt sich aus / Security Pays, ausdrücklich an die aktuelle Kartenrevision gebunden. Rohillustration im Bildwerkzeug gesichtet und als PNG in den Checkout kopiert; unabhängige Bildabnahme und Prüfung im vollständigen Operationsrahmen stehen aus."
     }
   ]
 }
