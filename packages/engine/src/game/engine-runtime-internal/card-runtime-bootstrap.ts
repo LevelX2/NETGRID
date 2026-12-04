@@ -194,6 +194,7 @@ export function configureCardRuntimeBootstrap() {
           sourceDefinitionId,
           zone,
           count,
+          insteadOfAccess,
         ) =>
           runtimePorts.startRunnerPrivateLookChoice(
             state,
@@ -201,8 +202,9 @@ export function configureCardRuntimeBootstrap() {
             sourceDefinitionId,
             zone,
             count,
-            "ability",
+            insteadOfAccess ? "successful_run" : "ability",
             legalAction,
+            insteadOfAccess,
           ),
         exposeInstalledCorpCardTargets:
           runtimePorts.exposeInstalledCorpCardTargets,

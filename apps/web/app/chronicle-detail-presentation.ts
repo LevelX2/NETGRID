@@ -1483,6 +1483,48 @@ export function chronicleEventDetail(
       undefined,
       "run",
     );
+  if (s("accessReplacementDecision")) {
+    const ids = cardDefinitionIdsFromCsv(p.accessReplacementSourceDefinitionIds);
+    const sources = ids.map(name);
+    if (
+      !ids.length ||
+      sources.some((source) => !source) ||
+      !["offered", "declined"].includes(s("accessReplacementDecision")!)
+    )
+      throw Error("chronicle_private_look_window_binding_missing");
+    return say(
+      s("accessReplacementDecision") === "offered"
+        ? "privateLookReplacementOffered"
+        : "privateLookReplacementDeclined",
+      { source: sources.join(", ") },
+      undefined,
+      "run",
+    );
+  }
+  if (
+    hidden === "p3_33_private_look" &&
+    s("accessReplacement") === "private_look"
+  ) {
+    const count = n("privateLookCount");
+    const zone = s("privateLookZone");
+    if (
+      !sourceId ||
+      !name(sourceId) ||
+      count === undefined ||
+      !Number.isSafeInteger(count) ||
+      count < 0 ||
+      (zone !== "hq" && zone !== "rd")
+    )
+      throw Error("chronicle_private_look_result_binding_missing");
+    return say(
+      action === "resolve_choice" || count === 0
+        ? "privateLookReplacementCompleted"
+        : "privateLookReplacement",
+      { count, zone: zone === "hq" ? "HQ" : "R&D" },
+      undefined,
+      "run",
+    );
+  }
   if (hidden === "p3_33_private_look")
     return say("privateLook", {
       count: known(n("privateLookCount")),

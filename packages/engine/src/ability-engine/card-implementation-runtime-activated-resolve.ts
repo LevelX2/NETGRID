@@ -245,7 +245,7 @@ export function resolveActivatedCardImplementationAbility(
       endRun: (successful) => deps.finishRun(state, legalAction, successful),
       chosenRunServerId: () =>
         String(effectPayload.serverId ?? "") as Exclude<ServerId, "new_remote">,
-      startPrivateLook: (zone, count) =>
+      startPrivateLook: (zone, count, insteadOfAccess) =>
         deps.startPrivateLook(
           state,
           legalAction,
@@ -253,6 +253,7 @@ export function resolveActivatedCardImplementationAbility(
           match.definition.id,
           zone,
           count,
+          insteadOfAccess,
         ),
       exposeInstalledCard: (scope) => {
         const targetId =

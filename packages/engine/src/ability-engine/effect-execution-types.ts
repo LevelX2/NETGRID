@@ -125,6 +125,7 @@ export type CardEffectExecutionContext = {
   startPrivateLook?: (
     zone: Extract<ServerId, "rd" | "hq">,
     count: number | "all",
+    insteadOfAccess?: true,
   ) => CardEffectPrivateLookResult;
   exposeInstalledCard?: (
     scope: "inside_data_fort" | "any_installed",

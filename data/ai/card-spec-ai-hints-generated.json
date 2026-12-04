@@ -5,7 +5,7 @@
     "scenarioPackId": "card-support-ai-supported-current",
     "scenarioId": "active_card_support_ai_supported",
     "status": "ai_supported",
-    "fingerprint": "fnv1a64x2:card-spec-ai-hint-evidence-v2:3f6aaef930d5a155"
+    "fingerprint": "fnv1a64x2:card-spec-ai-hint-evidence-v2:0e2abb4cdb783c38"
   },
   "cardIds": [
     3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23,
@@ -52,7 +52,7 @@
     642, 643, 644, 645, 646, 647, 648, 649, 650, 651, 652, 653, 654, 655, 656,
     657, 658, 659, 660, 661, 662, 663, 664, 665, 666, 667, 668, 669, 670, 671,
     672, 673, 674, 675, 676, 677, 678, 679, 680, 681, 682, 683, 684, 685, 686,
-    687, 688, 689, 690, 691, 692, 693, 694, 695, 696, 697
+    687, 688, 689, 690, 691, 692, 693, 694, 695, 696, 697, 698
   ],
   "cards": [
     {
@@ -55367,6 +55367,92 @@
           "score_agenda",
           "score_draw_or_install_hq_non_agenda",
           "scoredAgenda"
+        ]
+      }
+    },
+    {
+      "cardId": 698,
+      "cardRulesFingerprint": "fnv1a64x2:card-rules-v1:1071d4d3a1c21927",
+      "planningAnnotationsFingerprint": "fnv1a64x2:card-planning-annotations-v1:c88b8bc27ba3dc16",
+      "hint": {
+        "cardId": 698,
+        "side": "runner",
+        "cardType": "resource",
+        "aiSupportStatus": "ai_supported",
+        "roles": ["resource", "hq_access"],
+        "planRoles": ["information", "run_pressure"],
+        "valueHints": {},
+        "strategicRole": ["information_tool"],
+        "lineSupport": ["runner.hq_pressure"],
+        "actionCapabilitySemantics": [
+          {
+            "capabilityKey": "replace_archives_access_with_hq_look",
+            "effects": [
+              {
+                "kind": "access_replacement",
+                "scope": "archives",
+                "timing": "successful_run",
+                "target": "private_look",
+                "repeatable": true
+              },
+              {
+                "kind": "hq_info",
+                "scope": "hq",
+                "timing": "on_access",
+                "resource": "cards",
+                "target": "full_reveal",
+                "repeatable": true
+              }
+            ],
+            "conditions": [{ "kind": "requires_during_run" }]
+          }
+        ],
+        "effects": [
+          {
+            "kind": "access_replacement",
+            "scope": "archives",
+            "timing": "successful_run",
+            "target": "private_look",
+            "repeatable": true
+          },
+          {
+            "kind": "hq_info",
+            "scope": "hq",
+            "timing": "on_access",
+            "resource": "cards",
+            "target": "full_reveal",
+            "repeatable": true
+          }
+        ],
+        "functionSignals": ["info.hq"],
+        "actionTacticSignals": [
+          "access.payoff",
+          "effect:access_replacement",
+          "effect:hq_info",
+          "effect_scope:archives",
+          "effect_scope:hq",
+          "effect_timing:on_access",
+          "effect_timing:successful_run"
+        ],
+        "conditions": [
+          { "kind": "requires_runner_action" },
+          { "kind": "requires_hq_pressure" },
+          { "kind": "requires_during_run" }
+        ],
+        "costProfile": { "clicks": 1, "credits": 3 },
+        "riskTags": ["hidden_zone"],
+        "quality": {
+          "hintReviewed": true,
+          "needsHumanReview": false,
+          "strategyCovered": false
+        },
+        "scenarioRefs": [
+          "data/scenarios/card-support-ai-supported-current.json#active_card_support_ai_supported"
+        ],
+        "requiredMechanics": [
+          "activated_ability",
+          "install_resource",
+          "private_hq_look"
         ]
       }
     }

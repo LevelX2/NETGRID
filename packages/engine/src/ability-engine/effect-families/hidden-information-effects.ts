@@ -43,7 +43,11 @@ export function executeHiddenInformationEffect(
         (!Number.isInteger(effect.count) || effect.count <= 0)
       )
         throw new Error("private_look count must be positive or all.");
-      const lookResult = context.startPrivateLook(effect.zone, effect.count);
+      const lookResult = context.startPrivateLook(
+        effect.zone,
+        effect.count,
+        effect.insteadOfAccess,
+      );
       mergePublicPayload(publicPayload, lookResult.publicPayload);
       return true;
     }

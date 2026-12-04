@@ -3636,6 +3636,20 @@ eigenen KI-Schwierigkeit ab; eine einzige mögliche Betragshöhe eröffnet keine
 sinnvollen Bypass-Versuch. Die erfolgreiche Run-Fortsetzung entsteht erst nach
 der tatsächlich beobachteten Antwort.
 
+Der Run-Window-Owner bewertet einen kanonisch gebundenen
+`private_look`-Zugriffsersatz im vorhandenen `access_start`-Fenster.
+Ein kostenloser HQ-Blick ist zulässig und bevorzugt, wenn HQ nicht leer ist,
+Archives vollständig bekannt und ohne Agenda sind und kein installierter
+Root-Inhalt aufgegeben wird. Unbekannte Archives-Karten, bekannte Agenden
+und leeres HQ behalten die reguläre Zugriffsroute. Dafür werden nur
+PlayerView, aktuelle LegalAction und abgeleitete Fähigkeitseffekte verwendet.
+Das anschließende reine Bestätigen des Schnappschusses besitzt keine eigene
+strategische Wahl und läuft über `rules.window_resolution` mit der aktuellen
+Action-, StateVersion- und Choice-Bindung. Die native Regression unter
+`tests/maintenance-window/the-walls-have-ears/ai.native.test.ts` prüft beide
+Entscheidungswege, die tatsächliche Engine-Anwendung und unveränderte
+Entscheidungen bei abweichenden verdeckten HQ-Identitäten.
+
 Ein erfolgreicher Vorzugriffs-Roottrash konsumiert die aktuelle Zielzahl aus
 dem kanonischen Engine-Angebot. Der Produzent zählt nur die tatsächlich vom
 Effekt erfassten Root-Karten; schützendes ICE ist kein zusätzliches Trashziel.

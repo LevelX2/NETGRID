@@ -6699,7 +6699,7 @@ export function shouldSuppressChronicleEventItem(
     actionType === "resolve_choice" &&
     stringValue(payload.hiddenZoneAction) === "p3_33_private_look"
   )
-    return true;
+    return payload.accessReplacement !== "private_look";
   if (actionType === "resolve_choice") {
     if (
       typeof payload.subroutineModeSelected === "string" ||

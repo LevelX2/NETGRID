@@ -845,6 +845,8 @@ export type PrivateLookEffectImplementation = {
   kind: "private_look";
   zone: Extract<ServerId, "rd" | "hq">;
   count: number | "all";
+  /** Replace the entire successful run breach, only in its access-start window. */
+  insteadOfAccess?: true;
   visibility: Extract<EventVisibilityClass, "hidden_info_barrier">;
 };
 

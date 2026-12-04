@@ -19,6 +19,7 @@ export type CardImplementationRuntimeHiddenDependencies = {
     sourceDefinitionId: CardDefinition["id"],
     zone: Extract<ServerId, "rd" | "hq">,
     count: number | "all",
+    insteadOfAccess?: true,
   ) => CardEffectPrivateLookResult;
   exposeInstalledCorpCardTargets: (
     state: GameState,

@@ -524,7 +524,9 @@ export function cardImplementationConditionMet(
     }
     case "current_run_server":
       return (
-        (state.run?.accessServerOverride ?? state.run?.attackedServerId) ===
+        (condition.serverBasis === "successful_run"
+          ? state.run?.successfulRunServerOverride ?? state.run?.attackedServerId
+          : state.run?.accessServerOverride ?? state.run?.attackedServerId) ===
         condition.server
       );
     default: {

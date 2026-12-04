@@ -57,6 +57,7 @@ export type ActionRuntimePort = {
     state: GameState,
     run: NonNullable<GameState["run"]>,
     serverId: Exclude<ServerId, "new_remote">,
+    legalAction?: LegalAction,
   ) => boolean;
   pushCorpTraceDamageOrCardImplementationActions: (
     state: GameState,
