@@ -853,6 +853,11 @@ zurück und ergänzen keine Einzelkartenabsätze in `CODEX_STATUS.md`. Der
 Projektstatus wird am gemeinsamen Abschluss aktualisiert. So konkurrieren
 unabhängige Karten nicht um dieselbe Statusstelle.
 
+Titel, Untertitel, Regeltexte und vorhandene Sprachen der gebundenen
+`artifact.content.texts` werden unverändert in die CardSpec übernommen.
+Die UI- und Chronikprüfung in DE/EN/FR erweitert diesen Sprachumfang nicht
+um zusätzliche gedruckte Kartenübersetzungen.
+
 Neue oder geänderte Auswahlen für die KI benötigen zusätzlich eine echte
 native `chooseAiAction`-Entscheidung am betreffenden Enginefenster und deren
 erfolgreiche Anwendung. Hint- oder Metadatenprüfungen ersetzen diesen
