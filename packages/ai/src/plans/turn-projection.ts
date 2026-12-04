@@ -1,5 +1,6 @@
 import { currentRunnerInformationRepairFacts } from "../actions/runner-information-repair-facts";
 import { currentPostBreakDerezRepairFacts } from "../actions/post-break-derez-repair-facts";
+import { currentCentralMultiaccessRepairFacts } from "../actions/central-multiaccess-repair-facts";
 import { currentRunnerHandRepairFacts } from "../actions/runner-maintenance-hand-repair-facts";
 import { currentMaintenancePreventionSelection } from "../runner/run-window/maintenance-prevention-choice";
 import { currentCorpHandArchiveChoicePrice } from "../corp/hand-management/hand-archive-choice-facts";
@@ -229,6 +230,11 @@ export function boundCurrentStepProjection(
     !input.legalActions.some(
       (a) =>
         a.actionId === candidate.actionId &&
+        currentCentralMultiaccessRepairFacts(input, a) !== undefined,
+    ) &&
+    !input.legalActions.some(
+      (a) =>
+        a.actionId === candidate.actionId &&
         (a.corpMaintenancePreparationQuote !== undefined ||
           a.corpIceMaintenanceRepairQuote !== undefined ||
           a.maintenanceIncomeRepairQuote !== undefined ||
@@ -427,6 +433,12 @@ export function boundCurrentStepProjection(
     action.type === "repair_card" &&
     extras.length === 0
   ) {
+    const central = currentCentralMultiaccessRepairFacts(input, action);
+    if (central)
+      return {
+        liquidCreditCost: central.cost.credits,
+        boundaryKind: "engine_continuation",
+      };
     const derez = currentPostBreakDerezRepairFacts(input, action);
     if (derez)
       return {

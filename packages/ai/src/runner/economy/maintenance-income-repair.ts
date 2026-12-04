@@ -25,28 +25,24 @@ export function runnerMaintenanceIncomeRepairSignals(
         a.q.currentCost.credits - b.q.currentCost.credits ||
         a.action.actionId.localeCompare(b.action.actionId),
     );
-  return routes
-    .filter(
-      (route, i) =>
-        routes.findIndex(
-          (other) =>
-            other.q.sourceCardInstanceId === route.q.sourceCardInstanceId,
-        ) === i,
-    )
-    .flatMap(({ action, q }) => {
-      if (
-        !q ||
-        !candidates.some(
-          (c) =>
-            c.actionId === action.actionId &&
-            c.semanticActionType === "card_state.repair",
-        )
+  return routes.flatMap(({ action, q }) => {
+    if (
+      !q ||
+      !candidates.some(
+        (c) =>
+          c.actionId === action.actionId &&
+          c.semanticActionType === "card_state.repair",
       )
-        return [];
-      const improvement =
-        q.restoredIncome.creditedGain - q.currentIncomePerAction;
-      const reason =
-        improvement <= 0
+    )
+      return [];
+    const improvement =
+      q.restoredIncome.creditedGain - q.currentIncomePerAction;
+    const reason =
+      routes.find(
+        (other) => other.q.sourceCardInstanceId === q.sourceCardInstanceId,
+      )?.action.actionId !== action.actionId
+        ? "runner_income_repair_alternative_payment_route"
+        : improvement <= 0
           ? "runner_income_repair_has_no_current_income_improvement"
           : q.actionsAfterRepair < 1
             ? "runner_income_repair_waits_for_usable_action_capacity"
@@ -67,17 +63,17 @@ export function runnerMaintenanceIncomeRepairSignals(
                       input.playerView.agendaPointsToWin - 2
                   ? "runner_income_repair_defers_at_matchpoint"
                   : undefined;
-      return [
-        {
-          actionId: action.actionId,
-          sourceCardInstanceId: q.sourceCardInstanceId,
-          sourceDefinitionId: q.sourceDefinitionId,
-          stateVersion: q.stateVersion,
-          status: reason ? "deferred" : "restore_income",
-          value: Math.max(0, improvement),
-          evidenceCode:
-            reason ?? "runner_engine_bound_repeatable_income_restoration",
-        },
-      ];
-    });
+    return [
+      {
+        actionId: action.actionId,
+        sourceCardInstanceId: q.sourceCardInstanceId,
+        sourceDefinitionId: q.sourceDefinitionId,
+        stateVersion: q.stateVersion,
+        status: reason ? "deferred" : "restore_income",
+        value: Math.max(0, improvement),
+        evidenceCode:
+          reason ?? "runner_engine_bound_repeatable_income_restoration",
+      },
+    ];
+  });
 }

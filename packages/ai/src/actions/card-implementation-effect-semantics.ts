@@ -1,5 +1,6 @@
 import { applyRunnerInformationRepairFacts } from "./runner-information-repair-facts";
 import { applyPostBreakDerezRepairFacts } from "./post-break-derez-repair-facts";
+import { applyCentralMultiaccessRepairFacts } from "./central-multiaccess-repair-facts";
 import type { LegalAction } from "@netgrid/shared";
 import {
   canonicalCapabilityId,
@@ -22,6 +23,8 @@ export function applyCardImplementationEffectSemantics(
   if (informationRepair !== candidate) return informationRepair;
   const derezRepair = applyPostBreakDerezRepairFacts(candidate, action);
   if (derezRepair !== candidate) return derezRepair;
+  const centralRepair = applyCentralMultiaccessRepairFacts(candidate, action);
+  if (centralRepair !== candidate) return centralRepair;
   if (isCanonicalCorpArchivesRootAction(candidate, action)) {
     const quote = action.corpArchivesRootInstallQuote!;
     return {
