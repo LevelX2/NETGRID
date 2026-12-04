@@ -31,6 +31,9 @@ Nachweisen abgeglichen. Die Engine bleibt die ausführbare Regelautorität.
 
 Aktuelle gemeinsame Mechaniken:
 
+- [Ziehen, danach freiwillig installieren](draw-optional-grip-install.md):
+  vollständiger Ziehvorgang vor einer normalen Installation aus der aktuellen Hand.
+
 - [Überlastung und Wartung](maintenance-state.md): Leistungsspitze mit
   Abschaltung als Preis, Überlastungsmarker und bezahlte Wiederherstellung bei
   Runner und Korp; Kurzfassung nach Argus und Lichtbogenlampe.

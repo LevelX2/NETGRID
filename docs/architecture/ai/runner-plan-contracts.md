@@ -2129,6 +2129,15 @@ Wertungsfrist, zu wenig Geld und fehlenden bekannten Verbraucher. Die
 Lebenszyklusprüfung umfasst Installation, Nutzung, Überlastung und deren
 normale Wartung. Der technische Engineaktionstyp bleibt `repair_card`.
 
+Nach einem vollständigen Ziehvorgang bewertet Development eine optionale
+Handinstallation aus den aktuellen privaten Engineangeboten neu. Die
+vorher unbekannten Ziehkarten begründen keine vorweg gebundenen Ziele.
+Installationsfit und die bestehende MU-Opferbewertung wählen die konkrete
+Route oder einen ausdrücklichen Verzicht. Der Payloadresolver liest nur die
+aktuelle Plan-/Optionsbindung; MU-Folgefenster behalten deren Executor und
+Opferbindung. Regel und Nachweise stehen bei
+[Ziehen und freiwilliger Handinstallation](../card-rules/draw-optional-grip-install.md).
+
 Programmaustausch durch Modulwechsel oder Kestrel M-2 behält die normale
 Zuständigkeit des installierten Programms: Eine aktuelle Breaker-Antwort wird
 als exakt gequotete Installation im Coverage-Plan geführt, während Quelle und

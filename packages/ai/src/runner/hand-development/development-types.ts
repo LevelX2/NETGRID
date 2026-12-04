@@ -74,6 +74,14 @@ export type RunnerDevelopmentSignal = (
   value: number;
   evidenceCode: string;
   evidenceCodes?: string[];
+  optionalGripInstallChoice?: {
+    choiceId: string;
+    actionId: string;
+    stateVersion: number;
+    sourceCardId: string;
+    selectedOptionIds: string[];
+    targetCardInstanceId?: string;
+  };
   normalMaintenanceDrawChoice?: {
     choiceId: string;
     choiceSource: "maintenance.normal_completion_draw";

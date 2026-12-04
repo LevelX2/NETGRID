@@ -1,3 +1,5 @@
+import { startRunnerDrawInstall } from "../install/runner-draw-install";
+import { runnerDirectDrawProjectionPayload } from "../../ability-engine/runner-draw-projection";
 import type { RandomHqDiscardContext } from "@netgrid/shared";
 import { engineCardByDefinitionId } from "@netgrid/cards/engine";
 import {
@@ -468,6 +470,15 @@ export function createCardRuntimeResolvers(
     const longtail = runnerEventLongtailForDefinition(definition);
     if (longtail) {
       switch (longtail.kind) {
+        case "draw_then_optional_grip_install":
+          return {
+            name: "draw_then_optional_grip_install",
+            actionPayload: ({ state }) => runnerDirectDrawProjectionPayload(state, [longtail.drawCount]),
+            resolve: (state, action) => startRunnerDrawInstall(
+              state, action, String(action.payload?.cardId),
+              { drawRunnerCards: deps.drawRunnerCards, applyRunnerDrawSummaryPayload },
+            ),
+          };
         case "random_dice_loop":
           return {
             name: "card_implementation_runner_event_random_dice_loop",

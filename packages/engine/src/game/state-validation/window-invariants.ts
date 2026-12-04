@@ -6,11 +6,58 @@ import {
 } from "@netgrid/shared";
 import { parseCanonicalCapabilityId } from "@netgrid/cards/engine";
 import { isInstalledRunnerCard } from "../../mechanics/maintenance-state";
+import {
+  runnerDrawInstallBinding,
+  RUNNER_DRAW_INSTALL_SOURCE,
+} from "../install/runner-draw-install-state";
 
 export function validatePendingDrawAndPayment(
   errors: string[],
   state: GameState,
 ): void {
+  const drawInstall = state.pendingRunnerDrawInstall;
+  if (drawInstall) {
+    try {
+      runnerDrawInstallBinding(state);
+    } catch {
+      errors.push(
+        "Optional grip installation requires its played source and current turn binding.",
+      );
+    }
+    if (
+      !drawInstall.originActionId ||
+      !Number.isSafeInteger(drawInstall.drawnCount) ||
+      drawInstall.drawnCount < 0 ||
+      !["drawing", "choosing", "installing"].includes(drawInstall.stage)
+    )
+      errors.push(
+        "Optional grip installation has an invalid stage or draw accumulator.",
+      );
+    if (
+      drawInstall.stage === "choosing" &&
+      (state.pendingChoice?.source !== RUNNER_DRAW_INSTALL_SOURCE ||
+        state.pendingChoice.sourceCardInstanceId !== drawInstall.sourceCardId ||
+        state.pendingChoice.minSelections !== 0 ||
+        state.pendingChoice.maxSelections !== 1)
+    )
+      errors.push(
+        "Optional grip installation requires its current private choice.",
+      );
+    if (
+      drawInstall.stage === "installing" &&
+      (!drawInstall.installAction ||
+        !drawInstall.normalInstallActionId ||
+        drawInstall.installAction.side !== "runner" ||
+        drawInstall.installAction.type !== "install_card" ||
+        drawInstall.installAction.payload?.gripInstallOriginActionId !==
+          drawInstall.originActionId)
+    )
+      errors.push(
+        "Optional grip installation requires its bound ordinary install route.",
+      );
+  } else if (state.pendingChoice?.source === RUNNER_DRAW_INSTALL_SOURCE) {
+    errors.push("Optional grip installation choice requires its continuation.");
+  }
   const paymentWindow = state.runnerCostPenaltySupportWindow;
   if (
     paymentWindow &&

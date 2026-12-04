@@ -107,7 +107,15 @@ export function CardChoicePanel({
       ? displayText(card.definitionId, card.title ?? "").title
       : undefined;
   const optionTitle = (option: VisibleChoiceOption) =>
-    visibleCardTitle(option.card) ?? option.label;
+    option.runnerInstallAction
+      ? choiceOptionPresentationLabel(
+          choice,
+          option,
+          locale,
+          cardPresentationsById,
+          view,
+        )
+      : (visibleCardTitle(option.card) ?? option.label);
   const [selected, setSelected] = useState<SelectionId[]>([]);
   const [showOnlySelectable, setShowOnlySelectable] = useState(false);
   const minSelections = Math.max(0, Math.floor(choice.minSelections));
@@ -336,10 +344,19 @@ export function CardChoicePanel({
                             option,
                             locale,
                             cardPresentationsById,
+                            view,
                           )}
                         </span>
                       </button>
                     )}
+                    {option.runnerInstallAction ? (
+                      <p
+                        className="meta"
+                        data-testid="card-choice-install-route"
+                      >
+                        {optionTitle(option)}
+                      </p>
+                    ) : null}
                     {readonlyPrivateLook ? null : (
                       <button
                         className={`button cardChoiceSelectButton ${active ? "primary" : ""}`}

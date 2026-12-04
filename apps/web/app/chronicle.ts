@@ -6838,6 +6838,7 @@ export function shouldSuppressChronicleEventItem(
     typeof payload.scoreBuildStatus === "string" ||
     payload.normalMaintenanceDrawOpenedSourceDefinitionId !== undefined ||
     payload.normalMaintenanceDrawStatus !== undefined ||
+    payload.drawInstallStatus !== undefined ||
     payload.corpRootToHqOpenedDefinitionId !== undefined ||
     typeof payload.corpRootToHqReturned === "boolean" ||
     typeof payload.encounterAgendaSubroutineCount === "number" ||

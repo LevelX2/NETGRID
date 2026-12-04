@@ -333,6 +333,7 @@ const EN_ACTION_PRESENTATION_MESSAGES = {
   choicePromptTraceStartReaction: "React before either trace bid?",
   choiceNormalMaintenanceDraw: "Draw {amount} cards",
   choiceNormalMaintenanceDecline: "Decline the draw",
+  choicePromptRunnerDrawInstall: "Install up to 1 program or hardware from your hand at its normal cost, without another action?",
   choicePromptNormalMaintenanceDraw:
     "Draw {amount} cards after the first normal maintenance of your turn?",
   choiceEncounterAugmentationAdd:
@@ -814,6 +815,7 @@ const DE_ACTION_PRESENTATION_MESSAGES: Record<
   choicePromptTraceStartReaction: "Vor den beiden Trace-Geboten reagieren?",
   choiceNormalMaintenanceDraw: "{amount} Karten ziehen",
   choiceNormalMaintenanceDecline: "Auf das Ziehen verzichten",
+  choicePromptRunnerDrawInstall: "Bis zu 1 Programm oder Hardware aus deiner Hand zu normalen Kosten ohne weitere Aktion installieren?",
   choicePromptNormalMaintenanceDraw:
     "Nach der ersten normalen Wartung deines Zugs {amount} Karten ziehen?",
   choiceEncounterAugmentationAdd:
@@ -1298,6 +1300,7 @@ const FR_ACTION_PRESENTATION_MESSAGES: Record<
   choicePromptTraceStartReaction: "Réagir avant les deux mises de traque ?",
   choiceNormalMaintenanceDraw: "Piocher {amount} cartes",
   choiceNormalMaintenanceDecline: "Renoncer à la pioche",
+  choicePromptRunnerDrawInstall: "Installer jusqu’à 1 programme ou matériel de votre main à son coût normal, sans action supplémentaire ?",
   choicePromptNormalMaintenanceDraw:
     "Piocher {amount} cartes après la première maintenance normale de votre tour ?",
   choiceEncounterAugmentationAdd:

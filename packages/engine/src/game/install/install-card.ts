@@ -1,3 +1,4 @@
+import { isGrantedGripInstall, finishGrantedGripInstall } from "./runner-draw-install-state";
 import { runnerInstallCapabilitiesMet } from "./runner-install-capabilities";
 import { ensureCorpTurnFlags } from "../state/turn-flags-counters";
 import { isPaidRunnerProgramSwapInstall } from "./runner-program-swap-state";
@@ -192,8 +193,9 @@ export function installCard(
     host.state,
     legalAction,
   );
+  const grantedGripInstall = isGrantedGripInstall(host.state, legalAction);
   const noAdditionalAction =
-    payPreEncounterInstallCost(host.state, legalAction) || programSwapInstall;
+    payPreEncounterInstallCost(host.state, legalAction) || programSwapInstall || grantedGripInstall;
   if (
     legalAction.side === "runner" &&
     definition.type === "program" &&
@@ -254,6 +256,7 @@ export function installCard(
     installRunnerCard(host, legalAction, cardId, definition);
     // Installation has completed even if its normal lifecycle immediately moves the card again.
     if (programSwapInstall) delete host.state.pendingRunnerProgramSwap;
+    if (grantedGripInstall) finishGrantedGripInstall(host.state, legalAction);
     return;
   }
   installCorpCard(host, legalAction, cardId, definition, corpIceInstallQuote);

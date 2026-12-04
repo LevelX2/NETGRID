@@ -553,21 +553,39 @@ export function bindSelectedRunnerProgramInstallTrashChoiceContinuation(
   const selectedAction = input.legalActions.find(
     (action) => action.actionId === result.route.head.actionId,
   );
-  if (
-    selectedAction?.side !== "runner" ||
-    selectedAction.type !== "install_card" ||
-    selectedAction.payload?.runnerProgramTrashBeforeInstall !== true
-  ) {
-    return;
-  }
   const executor = result.portfolio.instances.find(
     (instance) => instance.instanceId === result.portfolio.executorInstanceId,
   );
-  const sourceCardInstanceId =
-    typeof selectedAction.payload?.cardId === "string"
-      ? selectedAction.payload.cardId
+  const development = executor?.moduleState as
+    | { kind?: string; signal?: RunnerDevelopmentSignal }
+    | undefined;
+  const optionalBinding = development?.signal?.optionalGripInstallChoice;
+  const choice = input.playerView.pendingChoice;
+  const quotedInstall =
+    selectedAction?.type === "resolve_choice" &&
+    choice?.source === "runner.draw_then_optional_grip_install" &&
+    development?.kind === "development" &&
+    optionalBinding?.actionId === selectedAction.actionId &&
+    optionalBinding.choiceId === choice.choiceId &&
+    optionalBinding.stateVersion === input.playerView.stateVersion &&
+    optionalBinding.selectedOptionIds.length === 1
+      ? choice.options.find(
+          (o) => o.id === optionalBinding.selectedOptionIds[0],
+        )?.runnerInstallAction
       : undefined;
-  const assessment = assessInstall(input, selectedAction);
+  const install = quotedInstall ?? selectedAction;
+  if (
+    !selectedAction ||
+    install?.side !== "runner" ||
+    install.type !== "install_card" ||
+    install.payload?.runnerProgramTrashBeforeInstall !== true
+  )
+    return;
+  const sourceCardInstanceId =
+    typeof install.payload?.cardId === "string"
+      ? install.payload.cardId
+      : undefined;
+  const assessment = assessInstall(input, install);
   const selectedCards = assessment?.selectedCandidates.map((candidate) => ({
     cardInstanceId: candidate.card?.instanceId,
     memoryCost: candidate.memoryCost,
