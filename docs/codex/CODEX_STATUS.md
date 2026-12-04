@@ -247,14 +247,21 @@ Sanduhr und Generalüberholung tragen den Überlastungszweig. Die vier
 überholten Maintenance-Window-Listen samt Kuration und Guides sind entfernt.
 Für den Spielstart genügen Originalset und Wartungsfenster. Setanteil,
 tragende Karten, Decklegalität, Guides, Matchstart und Kartenpool-Auswahl
-sind fokussiert abgesichert. Paarung 1008 umfasst 40 fehlerfreie Spiele mit
-34:6 für Mobile Werkstatt und je 17:3 in beiden Hälften. Vier dabei belegte
-KI-Ursachen sind korrigiert und nativ regressionsgeprüft. Kavitation,
-Diagnose, neue Installationsfolgen und Wartung werden tatsächlich genutzt.
-Die Corp-Punktekonversion sowie Teile des Runner-Mehrzugriffs- und
-Reparaturplans bleiben unvollständig; die Deckbalance ist damit noch nicht
-abschließend bewertet. Bericht und Nachweise liegen lokal vor, die Ergebnisse
-sind in Registry und stabilem Backup gesichert.
+sind fokussiert abgesichert. Die jüngste Kontrollpaarung 1009 umfasst 40
+fehlerfreie Spiele mit 34:6 für Mobile Werkstatt, aufgeteilt in 18:2 und 16:4.
+Die gebundene Restaurierung bekannter Remote-Coverage trotz unbekannter
+weiterer ICE ist korrigiert. Bei voller HQ-Agendakapazität kann die Corp einen
+begrenzten finanzierten Wertungsversuch hinter vorhandener interaktiver ICE
+beginnen; dieser Versuch behauptet keinen sicheren Schutz. 32 fokussierte
+Tests, drei normale Originalseed-Kontrollen und die frische Serie sichern die
+beiden Änderungen ab. Crowbar wird 23-mal normal gewartet. Die gesamte
+Corp-Punktekonversion bleibt als SP-968 offen: Zehn speziell zugelassene
+Agenden werden später gestohlen, 19 Partien bleiben ohne Wertung, eine endet
+durch Deckout. Bedingter Mehrzugriff, bedingte Einkommensinvestition und
+gemischte Reparaturfolgen bleiben weitere Prüfgrenzen. Die unveränderten
+Decks sind damit noch nicht abschließend balanciert. Bericht und kompakte
+Nachweise liegen lokal vor; die Kontrollserie wird getrennt von älteren
+KI-Ständen in Registry und stabilem Backup geführt.
 
 „Mauerwerk zum Werkspreis“ 0.1.0 ergänzt ein Corp-Standarddeck mit 45 Karten,
 20 Agendapunkten und 15 ICE ausschließlich der Sorte Wall. Drei
