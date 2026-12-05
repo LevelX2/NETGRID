@@ -50,6 +50,8 @@ import {
   enrichVisibleChoiceCardsFromView,
 } from "./CardChoicePanel";
 import { DiscardChoicePanel, FieldCardChoicePanel } from "./ChoicePanels";
+import { TurnStartOrderChoicePanel } from "./TurnStartOrderChoicePanel";
+import { isTurnStartOrderChoice } from "./turn-start-order";
 import { TracePaymentChoice } from "./TracePaymentChoice";
 import { IceRezPaymentChoice } from "./IceRezPaymentChoice";
 import { printedSubroutineModeOptionPresentation } from "./printed-subroutine-mode-presentation";
@@ -233,6 +235,18 @@ export function LegalActionsPanel({
     ? primaryActions.find((action) => action.type === "resolve_choice")
     : undefined;
   if (genericChoice && genericChoiceAction) {
+    if (isTurnStartOrderChoice(genericChoice)) {
+      return (
+        <TurnStartOrderChoicePanel
+          choice={genericChoice}
+          action={genericChoiceAction}
+          selected={selectedFieldCardChoiceOptionIds}
+          disabled={disabled}
+          highlighted={highlighted}
+          onChoiceOptions={onChoiceOptions}
+        />
+      );
+    }
     const genericChoiceAmbience = choiceInteractionAmbience(
       genericChoice,
       genericChoiceAction,

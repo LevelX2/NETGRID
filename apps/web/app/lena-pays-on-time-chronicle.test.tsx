@@ -6,6 +6,7 @@ import { IntlProvider } from "use-intl/react";
 import { expect, it } from "vitest";
 import {
   CARD,
+  CLIENTS,
   fixture,
   endTurn,
   install,
@@ -40,14 +41,23 @@ it.each(["de", "en", "fr"] as const)(
         { title: card.localizations?.[locale]?.title ?? card.title },
       ]),
     );
-    for (const mode of ["paid", "no_run", "ordered"] as const) {
+    for (const mode of ["paid", "no_run", "copies", "ordered"] as const) {
       const f = fixture();
       let state = install(endTurn(f.state, "corp"), f.sources[0]!);
       const installed = state;
-      if (mode === "ordered") state = install(state, f.sources[1]!);
+      if (mode === "ordered" || mode === "copies")
+        state = install(state, f.sources[1]!);
+      if (mode === "ordered")
+        state = install(
+          state,
+          state.runner.grip.find(
+            (id) => state.cardInstances[id]!.definitionId === CLIENTS,
+          )!,
+        );
       if (mode !== "no_run") state = run(state, "aborted");
       state = endTurn(endTurn(state, "runner"), "corp");
       const ordering = state;
+      if (mode === "copies") expect(state.pendingChoice).toBeUndefined();
       state = resolveIncomeOrder(state);
       for (const side of ["corp", "runner"] as const) {
         const event = getPlayerView(state, side).publicEvents.at(-1)!;
@@ -59,7 +69,7 @@ it.each(["de", "en", "fr"] as const)(
           { turnSide: "runner", omitTurnActorPrefix: true },
         ).filter((item) => item.cardDefinitionId === CARD);
         expect(effects).toHaveLength(
-          mode === "paid" ? 1 : mode === "ordered" ? 2 : 0,
+          mode === "paid" ? 1 : mode === "ordered" || mode === "copies" ? 2 : 0,
         );
         for (const effect of effects) {
           expect(effect.title).toContain(presentations[CARD]!.title);

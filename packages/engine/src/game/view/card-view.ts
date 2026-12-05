@@ -51,6 +51,7 @@ import { damagePreventionUsedThisTurn } from "../state/turn-flags-counters";
 import { activatedAbilityBindingsForDefinition } from "../../ability-engine/card-capability-binding";
 import { persistentFortCounterExposureActive } from "../mechanics/fort-counter-exposure";
 import { runnerRemembersInstalledExposure } from "./installed-exposure-memory";
+import { turnStartOrderSide } from "./turn-start-order-source";
 
 const effectiveAgendaDifficultyDeps: EffectiveAgendaDifficultyDependencies = {
   definitionFor,
@@ -120,6 +121,7 @@ function visibleKnownCardWithReferenceViewer(
 ): VisibleCard {
   const definition = definitionFor(state, id);
   const instance = mustInstance(state.cardInstances, id);
+  const orderSide = turnStartOrderSide(definition, instance);
   const concealedHiddenRunnerResource = isConcealedRunnerResource(state, id);
   const runRemainderStrengthBonus =
     definition.type === "program"
@@ -206,6 +208,7 @@ function visibleKnownCardWithReferenceViewer(
   return {
     instanceId: id,
     known: true,
+    ...(orderSide ? { turnStartOrderSide: orderSide } : {}),
     faceup: instance.faceup,
     title: definition.title,
     definitionId: definition.id,
