@@ -69,7 +69,9 @@ export function advancementTargetIds(
     );
 }
 
-export function basicAdvanceQuote(state: GameState) {
+export function basicAdvanceQuote(state: GameState, futureActionOffset = 0) {
+  if (!Number.isSafeInteger(futureActionOffset) || futureActionOffset < 0)
+    throw Error("basic_advance_quote_offset_invalid");
   const record = requireCorpDevelopment(state);
   const active = activeCardImplementationModifiersForCorpRoot(
     state,
@@ -87,7 +89,7 @@ export function basicAdvanceQuote(state: GameState) {
     ({ sourceCardInstanceId, modifier }) =>
       state.activeSide === "corp" &&
       state.cardInstances[sourceCardInstanceId]?.controller === "corp" &&
-      record.basicAdvanceCount < modifier.firstActionsPerTurn,
+      record.basicAdvanceCount + futureActionOffset < modifier.firstActionsPerTurn,
   );
   const credits = Math.max(
     0,
