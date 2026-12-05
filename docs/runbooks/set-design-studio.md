@@ -1,6 +1,6 @@
 # Lokales NETGRID-Designstudio
 
-Stand: 2026-12-04
+Stand: 2026-12-05
 
 ## Start und Isolation
 
@@ -480,10 +480,10 @@ Der Koordinator verwendet nach einem mit `max_output_tokens` abgebrochenen
 Planauftrag `high`. Die Setabnahme verwendet ebenfalls `high`, nachdem eine
 vollständige 60-Karten-Prüfung mit `max` am bisherigen einheitlichen
 15-Minuten-Fenster abbrach. Ihre fachlichen Prüfpflichten bleiben gleich.
-Setweite Projektaufträge der Setabnahme (`review` und `final_review` ohne Kartenziele) sowie
-die Balance- und Regelprüfung des gemeinsamen Vertrags (`balance-reviewer`
-oder `rules-editor`, `review`, genau das Ziel `set-rules`) erhalten ein
-begrenztes Fenster von 45 Minuten.
+Reguläre Studio-Einzelaufträge erhalten ein begrenztes Fenster von
+45 Minuten. Das gilt auch für Ausarbeitung, Karten-, Vertrags-, Sprach- und
+Setprüfungen sowie Autoren- und Abnahmeaufträge, unabhängig davon, ob sie
+über einen Projektworkflow oder einen einzelnen Kartenauftrag gestartet werden.
 Grunddesignperspektiven und ihre Zusammenführung verwenden einen gemeinsamen
 Kapazitätsplan aus `basic-design-capacity.ts`: höchstens vier Karten je
 Abgabeportion und 15 Minuten Laufzeitreserve je angefangener Portion,
@@ -491,12 +491,19 @@ mindestens 45 Minuten je Aufgabe. 16 Karten erhalten damit 60 Minuten,
 32 Karten acht Portionen und 120 Minuten; größere Aufträge skalieren mit
 ihrer tatsächlich gebundenen Kartenzahl statt an derselben festen Obergrenze
 zu scheitern. Der Controller und der Quellenserver lesen denselben Plan.
-Der begrenzte Watchdog bleibt bestehen. Alle anderen Einzelaufträge behalten 15 Minuten, auch normale
-Karten-Balance- und Regelprüfungen sowie die Sprachprüfung des Vertrags.
-Die Rollenprofile und deren bereits angenommene Fachleistungen bleiben dabei unverändert.
+Ausführende Codeproduktion erhält einschließlich ihrer Prüfungen weiterhin
+90 Minuten; Illustration und Layout jeweils 20 Minuten. Der begrenzte Watchdog
+bleibt bestehen. Eine Timeoutdiagnose nennt das tatsächlich angewendete
+Zeitfenster und die Rolle. Die Rollenprofile und deren bereits angenommene
+Fachleistungen bleiben dabei unverändert.
 Das Fenster umfasst auch technische Wiedereinreichungen desselben
 Claims. Ein Ablauf erzeugt weiterhin `TASK_TIMEOUT`, erhält Originale und
-Teilnachweise und verlangt eine ausdrückliche Wiederholung.
+Teilnachweise und verlangt eine ausdrückliche Wiederholung. Eine reine
+Timeoutkorrektur startet keine neue Designrunde: Nur die fehlgeschlagene
+Aufgabe wird wiederholt, anschließend wird ihr Kartenauftrag fortgesetzt.
+Bei unveränderten Quellen und Rollen verwendet die Wiederholung dieselbe
+Agentensitzung. Ein tatsächlicher Quellen- oder Rollenwechsel benötigt eine
+neue Sitzung; abgeschlossene Schritte und Kartenfreigaben bleiben erhalten.
 
 Die drei Designer bearbeiten begrenzte Entwurfsfragen mit `high`. Eine erste
 breite Setgerüst-Runde mit `xhigh` endete bei allen drei Aufrufen mit
