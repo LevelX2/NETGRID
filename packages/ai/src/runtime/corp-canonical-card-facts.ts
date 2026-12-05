@@ -175,6 +175,7 @@ export function corpPunishFixedCapabilityCost(
 export type CorpScoreConversionProfile = Readonly<{
   movesAdvancementCounters: boolean;
   placesAdvancementCounters: boolean;
+  rewardsBasicAdvancement: boolean;
   gainsCorpActions: boolean;
 }>;
 
@@ -840,6 +841,7 @@ export function corpScoreConversionProfile(
   );
   const profile = {
     movesAdvancementCounters: effectKinds.has("move_advancement_counters"),
+    rewardsBasicAdvancement: planning.engine.normalAdvanceReward !== undefined,
     placesAdvancementCounters: effectKinds.has(
       "distribute_advancement_counters",
     ),

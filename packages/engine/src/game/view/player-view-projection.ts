@@ -36,6 +36,7 @@ import {
   visibleSpecialZones,
 } from "./card-view";
 import { visibleChoice } from "./choice-view";
+import { visibleCorpAdvancePlanQuote } from "./visible-corp-advance-plan-quote";
 import {
   publicRunFollowupOpportunity,
   publicPendingSequenceRunCount,
@@ -108,6 +109,8 @@ export function buildPlayerViewProjection(
       : undefined;
   const visibleServers = state.corp.servers.map((server) => {
     const statuses = visibleServerStatuses(state, server.id);
+    const advancePlanQuote = side === "corp"
+      ? visibleCorpAdvancePlanQuote(state, server.id, legalActions) : undefined;
     const ice = server.ice.map((id) => {
       const rezIceActions = rezIceActionsBySource.get(id) ?? [];
       const visibleIce = visibleCorpCard(state, id, side, "ice");
@@ -220,6 +223,7 @@ export function buildPlayerViewProjection(
     return {
       id: server.id,
       label: server.label,
+      ...(advancePlanQuote ? { corpAdvancePlanQuote: advancePlanQuote } : {}),
       ...(side === "runner"
         ? {
             runnerAgendaStealCostQuote: {
