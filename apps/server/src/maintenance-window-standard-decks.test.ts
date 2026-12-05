@@ -73,7 +73,7 @@ describe("Maintenance Window standard decks", () => {
     },
   );
 
-  it("supports the Runner's strain and maintenance plan with a complete breaker suite, memory and program search", () => {
+  it("supports the Runner's wear and maintenance plan with a complete breaker suite, memory and program search", () => {
     expect(runners[0]!.cards).toEqual(
       expect.arrayContaining([
         { cardId: 326, quantity: 2 }, // Temple Microcode Outlet
@@ -91,7 +91,7 @@ describe("Maintenance Window standard decks", () => {
     );
   });
 
-  it("supports the Corp's strain agenda with strain sources, repair, economy and independent defense", () => {
+  it("supports the Corp's wear agenda with wear sources, repair, economy and independent defense", () => {
     const deck = corps[0]!;
     expect(
       deck.cards
@@ -100,8 +100,8 @@ describe("Maintenance Window standard decks", () => {
     ).toBe(15);
     expect(deck.cards).toEqual(
       expect.arrayContaining([
-        { cardId: 691, quantity: 3 }, // Mule: immediate strain
-        { cardId: 703, quantity: 3 }, // Sheet Pile: delayed strain
+        { cardId: 691, quantity: 3 }, // Mule: immediate wear
+        { cardId: 703, quantity: 3 }, // Sheet Pile: delayed wear
         { cardId: 702, quantity: 2 }, // Running on Borrowed Time
         { cardId: 708, quantity: 1 }, // Mara Voss: repair across forts
         { cardId: 638, quantity: 3 }, // We Call It Efficiency
@@ -145,7 +145,7 @@ describe("Maintenance Window standard decks", () => {
         { cardId: 622, quantity: 3 }, // Boreas: outermost strength bonus
         { cardId: 635, quantity: 3 }, // Composite Wall: two stopping subroutines
         { cardId: 672, quantity: 3 }, // Calibration Station: choose Wall
-        { cardId: 702, quantity: 2 }, // Running on Borrowed Time: strained ICE
+        { cardId: 702, quantity: 2 }, // Running on Borrowed Time: worn ICE
         { cardId: 703, quantity: 3 }, // Sheet Pile: affordable strength boost
       ]),
     );
