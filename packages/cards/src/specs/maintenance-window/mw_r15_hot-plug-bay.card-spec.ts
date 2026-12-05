@@ -11,7 +11,7 @@ export const cardSpec = {
   text: {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
-      "Your maximum hand size is increased by 1.\n\nOverload: During your run, after approaching rezzed ice and before the encounter: Install a program from your hand without an additional action. Pay normal installation costs; MU and hosting requirements apply.\n\nMaintenance: 1 action + 1 credit: Remove the overload counter.\n\n(Overload: Put 1 overload counter on this card; no active abilities.)",
+      "+1 maximum hand size.\n\nOverload: During your run, just before encountering rezzed ice: Install 1 program from your hand at normal cost, without an additional action.\n\nMaintenance: 1 action + 1 credit.\n\n(Overload counter: no active abilities.)",
     capabilityText: [
       {
         capabilityKey: capabilityKey("install_grip_program_before_encounter"),
@@ -22,7 +22,7 @@ export const cardSpec = {
       de: {
         title: "Wechselschacht",
         rulesText:
-          "Deine maximale Handgröße ist um 1 erhöht.\n\nÜberlastung: Während deines Runs, nach der Annäherung an ein gerezztes ICE und vor der Begegnung: Installiere ein Programm aus deiner Hand ohne zusätzliche Aktion. Bezahle die normalen Installationskosten; MU- und Hostbedingungen gelten.\n\nWartung: 1 Aktion + 1 Credit: Entferne den Überlastungsmarker.\n\n(Überlastung: 1 Überlastungsmarker auf diese Karte; keine aktiven Fähigkeiten.)",
+          "+1 maximale Handgröße.\n\nÜberlastung: Direkt vor einer Begegnung mit gerezztem ICE in deinem Run: Installiere 1 Programm aus der Hand zu normalen Kosten, ohne zusätzliche Aktion.\n\nWartung: 1 Aktion + 1 Credit.\n\n(Überlastungsmarker: keine aktiven Fähigkeiten.)",
         capabilityText: [
           {
             capabilityKey: capabilityKey(

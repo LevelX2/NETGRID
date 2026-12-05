@@ -46,17 +46,14 @@ Regeltexte werden in ihrer Autorenquelle korrigiert und anschließend neu
 gesetzt. Programm und Icebreaker verwenden verwandte Profile mit unterschiedlichen
 Zusatzfeldern. Frühere Pilotstudien führen keine aktuellen Kartentexte.
 
-Programme und Upgrades verwenden im Standard ein Bildfenster von
-676 × 528 Pixeln. Programmregeln beginnen bei y=694, Upgraderegeln bei y=720.
-Erst wenn die vollständigen Regeln mit dem getrennten kleinen Hinweis nicht
-passen, erweitert der gemeinsame Satzalgorithmus den Textbereich um den
-gemessenen Bedarf. Ein pauschaler Inset von 200 beziehungsweise 180 Pixeln
-ist nicht mehr vorgesehen. Die Kurzfassungen von Lichtbogenlampe und
-Lastregler passen wieder in die Standardprofile. Der Icebreaker-Rahmen
-behält sein eigenes Stärkefeld; Nodes, Hardware, Ressourcen und Operations verwenden
-dieselbe bedarfsgesteuerte Textraumerweiterung. Die Lesbarkeitsmarke liegt
-bei 28 Pixeln. Den vollständigen aktuellen Profilvertrag führen die
-[Typkartenprofile](../maintenance-window-studio/type-card-previews.md).
+Programme und Upgrades verwenden ein Bildfenster von 676 × 528 Pixeln.
+Programmregeln beginnen bei y=694, Upgraderegeln bei y=720. Alle 99 Karten
+behalten ihre typabhängigen Standardfenster in beiden Sprachen. Die zwölf
+längeren Texte sind in ihren CardSpecs gekürzt; feste kartenspezifische
+Vergrößerungen entfallen. Der vollständige Satz berücksichtigt Fettdruck,
+Symbole und kleine Hinweise und scheitert unter der Mindestschrift von
+28 Pixeln sichtbar mit `RULE_TEXT_EXCEEDS_FRAME`. Den aktuellen Profilvertrag
+führen die [Typkartenprofile](../maintenance-window-studio/type-card-previews.md).
 Für die normalen DE-/EN-Drucke von Vorrangrelais / Priority Relay (671) gilt
 die Nutzerfreigabe vom 03.12.2026: feste 23,5 Pixel und das unverkleinerte
 Bildfenster. Der vollständige Text muss in dieses feste Profil passen.
@@ -76,11 +73,9 @@ Olivfarbene Kabelzüge unterscheiden Ressourcen, Aubergine und kupferne
 Impulslinien die offener gefassten Preps. Die gemeinsame Renderquelle wählt
 diese Profile regulär und bindet sie in den Quellenhash ein.
 
-Die 35 vorhandenen eigenen Runnerkarten sind in Deutsch und Englisch neu
-gesetzt. Sieben längere Karten behalten ihre vorhandenen größeren Textfelder
-als feste deutsche/englische Druckprofile in `normalCardGeometry`; alle anderen
-verwenden das Standardfenster. Aktuelle CardSpec-Texte, vorhandene Illustrationen
-und gemeinsame Symbole bleiben erhalten. Die
+Alle 49 eigenen Runnerkarten verwenden in Deutsch und Englisch diese
+Rahmen und die Standardfenster. Aktuelle CardSpec-Texte, vorhandene
+Illustrationen und gemeinsame Symbole werden zusammen gesetzt. Die
 [Runner-Bildübersicht](../runner-frames/README.md) führt Bestand, Gestaltung,
 Renderweg und lokale Prüfungsgalerie.
 

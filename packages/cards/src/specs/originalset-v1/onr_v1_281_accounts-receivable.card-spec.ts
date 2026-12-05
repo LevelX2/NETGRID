@@ -11,8 +11,13 @@ export const cardSpec = {
   text: {
     schemaVersion: "canonical-card-text-v1",
     rulesText: "Gain [9].",
+    flavorText: "“You may keep the coffee. For now.”",
     localizations: {
-      de: { title: "Forderungseinzug", rulesText: "Erhalte [9]." },
+      de: {
+        title: "Forderungseinzug",
+        rulesText: "Erhalte [9].",
+        flavorText: "„Den Kaffee dürfen Sie behalten. Vorerst.“",
+      },
     },
   },
   rules: {

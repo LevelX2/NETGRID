@@ -11,12 +11,12 @@ export const cardSpec = {
   text: {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
-      "After each successful run during which you passed ice, put 1 Chaos virus counter on the Corp. Unrezzed ice counts. Troublemaker only needs to be active when the run succeeds.\n\nTo rez ice, the Corp must pay 1 additional credit for each complete pair of Chaos virus counters. After that rez, remove all those pairs. An unpaired counter remains. Apply this additional cost only once per rez.\n\nChaos virus counters form a shared, public pool on the Corp. They are virus counters; the pool and its cost effect persist without Troublemaker.",
+      "After a successful run in which you passed ice (even unrezzed), put 1 Chaos virus counter on the Corp.\n\nTo rez ice, the Corp pays 1 credit more per pair of Chaos virus counters, once per rez. Then remove those pairs.\n\n(Shared public Corp virus pool; the pool and rez cost effect persist without Troublemaker.)",
     localizations: {
       de: {
         title: "Störenfried",
         rulesText:
-          "Nach jedem erfolgreichen Run, in dem du ICE passiert hast, lege 1 Chaos-Virusmarker auf die Korp. Ungerezztes ICE zählt. Störenfried muss nur beim Erfolg aktiv sein.\n\nDie Korp zahlt beim Rez von ICE zusätzlich 1 Credit je vollständigem Paar Chaos-Virusmarker. Entferne nach diesem Rez alle diese Paare. Ein ungepaarter Marker bleibt. Dieser Zuschlag gilt nur einmal je Rez.\n\nChaos-Virusmarker bilden einen gemeinsamen offenen Vorrat auf der Korp. Sie sind Virusmarker; ihr Vorrat und ihre Kostenwirkung bleiben auch ohne Störenfried bestehen.",
+          "Nach Runerfolg mit ICE-Passage (auch ungerezzt): Lege 1 Chaos-Virusmarker auf die Korp.\n\nBeim ICE-Rez zahlt die Korp einmalig 1 Credit je Paar Chaos-Virusmarker zusätzlich. Entferne danach die Paare.\n\n(Gemeinsamer offener Korp-Virusvorrat; Vorrat und Rezzuschlag bleiben ohne Störenfried.)",
       },
     },
   },

@@ -11,7 +11,7 @@ export const cardSpec = {
   text: {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
-      "1 action: Put a face-up non-agenda from your Archives on the bottom of R&D.\n\nOverload: When the Runner trashes another installed node or upgrade during an access, 1 credit: Add that exact card from your Archives to your hand if it is still there.\n\nMaintenance: 1 action + 2 credits: Remove the overload counter.\n\n(Overload: Put 1 overload counter on this card; no active abilities.)",
+      "1 action: Put 1 face-up non-agenda from Archives under R&D.\n\nOverload: When the Runner trashes another installed node or upgrade during access, 1 credit: Return it from Archives to HQ.\n\nMaintenance: 1 action + 2 credits.\n\n(Overload counter: no active abilities.)",
     capabilityText: [
       {
         capabilityKey: capabilityKey(
@@ -24,7 +24,7 @@ export const cardSpec = {
       de: {
         title: "Kaltarchiv",
         rulesText:
-          "1 Aktion: Lege eine offene Nichtagenda aus deinen Archives unter R&D.\n\nÜberlastung: Wenn der Runner beim Zugriff eine andere installierte Node oder ein anderes installiertes Upgrade trasht, 1 Credit: Nimm genau diese Karte aus deinen Archives auf die Hand, sofern sie dort noch liegt.\n\nWartung: 1 Aktion + 2 Credits: Entferne den Überlastungsmarker.\n\n(Überlastung: 1 Überlastungsmarker auf diese Karte; keine aktiven Fähigkeiten.)",
+          "1 Aktion: Lege 1 offene Nichtagenda aus Archives unter R&D.\n\nÜberlastung: Wenn der Runner beim Zugriff 1 andere installierte Node oder 1 installiertes Upgrade trasht, 1 Credit: Nimm die Karte aus Archives nach HQ.\n\nWartung: 1 Aktion + 2 Credits.\n\n(Überlastungsmarker: keine aktiven Fähigkeiten.)",
         capabilityText: [
           {
             capabilityKey: capabilityKey(

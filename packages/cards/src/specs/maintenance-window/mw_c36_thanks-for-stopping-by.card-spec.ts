@@ -16,7 +16,7 @@ export const cardSpec = {
       de: {
         title: "Danke für Ihren Besuch",
         rulesText:
-          "Nur spielbar, wenn der Runner in seinem letzten Zug mindestens 1 Run begonnen hat und mindestens 2 Credits besitzt.\nDer Runner verliert 2 Credits. Du erhältst 2 Credits.",
+          "Nur spielbar, wenn der Runner in seinem letzten Zug mindestens 1 Run begonnen hat und mindestens 2 Credits besitzt.\nDer Runner verliert 2 Credits.\nDu erhältst 2 Credits.",
       },
     },
   },

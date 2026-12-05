@@ -55817,7 +55817,7 @@
     },
     {
       "cardId": 702,
-      "cardRulesFingerprint": "fnv1a64x2:card-rules-v1:0503cb9ee3fb33aa",
+      "cardRulesFingerprint": "fnv1a64x2:card-rules-v1:6b124bbf6fd1c0f3",
       "planningAnnotationsFingerprint": "fnv1a64x2:card-planning-annotations-v1:30c12475c5d013c9",
       "hint": {
         "cardId": 702,
@@ -55895,8 +55895,8 @@
           "advance",
           "advancement_requirement",
           "agenda_points",
+          "conditional_subroutine",
           "credit",
-          "encounter_subroutine",
           "end_the_run",
           "install_remote",
           "modifiers",

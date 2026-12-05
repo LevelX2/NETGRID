@@ -4,6 +4,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { format } from "prettier";
 import { createRuntimeCardsById } from "../packages/catalog/src/index.ts";
+import { getPublicCardView } from "../packages/cards/src/server/index.ts";
 import {
   AGENDA_FRAME_ID,
   UPGRADE_FRAME_ID,
@@ -175,7 +176,7 @@ const cards = sources
     const binding = bindings.get(source.printingId);
     if (binding.cardId !== source.catalogCardId)
       throw Error(`Mismatched illustration identity: ${source.printingId}`);
-    const german = source.localizations?.de;
+    const german = getPublicCardView(source.catalogCardId)?.localizations?.de;
     if (!german?.title?.trim() || !german.rulesText?.trim())
       throw Error(`Canonical German text missing: ${source.printingId}`);
     const art = `art/${source.printingId}.png`;
@@ -242,6 +243,9 @@ const cards = sources
         : {}),
       sourceText: source.text,
       localizedRulesText: german.rulesText,
+      ...(german.flavorText !== undefined
+        ? { localizedFlavorText: german.flavorText }
+        : {}),
       artPrompt: binding.artPrompt,
       artGeneration: binding.artGeneration,
       art,

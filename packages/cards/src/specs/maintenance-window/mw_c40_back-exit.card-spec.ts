@@ -11,12 +11,12 @@ export const cardSpec = {
   text: {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
-      "Overload: After a successful run on this fort, before the first access, 1 credit: Return 1 other agenda or node of yours from the root of this fort to HQ.\n\nMaintenance: 1 action + 2 credits: Remove the overload counter.\n\n(Overload: Put 1 overload counter on this card; no active abilities.)",
+      "Overload: After a successful run on this fort, before the first access, 1 credit: Return 1 of your agendas or nodes from its root to HQ.\n\nMaintenance: 1 action + 2 credits.\n\n(Overload counter: no active abilities.)",
     localizations: {
       de: {
         title: "Hinterausgang",
         rulesText:
-          "Überlastung: Nach einem erfolgreichen Run auf diesem Fort, vor dem ersten Zugriff, 1 Credit: Nimm 1 andere eigene Agenda oder 1 anderen eigenen Node aus dem Inneren dieses Forts nach HQ zurück.\n\nWartung: 1 Aktion + 2 Credits: Entferne den Überlastungsmarker.\n\n(Überlastung: 1 Überlastungsmarker auf diese Karte; keine aktiven Fähigkeiten.)",
+          "Überlastung: Nach Runerfolg auf diesem Fort, vor dem ersten Zugriff, 1 Credit: Nimm 1 eigene Agenda oder Node aus seinem Inneren nach HQ.\n\nWartung: 1 Aktion + 2 Credits.\n\n(Überlastungsmarker: keine aktiven Fähigkeiten.)",
       },
     },
   },

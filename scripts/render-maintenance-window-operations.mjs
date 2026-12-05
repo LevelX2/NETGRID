@@ -1,4 +1,8 @@
 import { createRuntimeCardsById } from "../packages/catalog/src/index.ts";
+import {
+  getPublicCardView,
+  getPublicPrintingView,
+} from "../packages/cards/src/server/index.ts";
 import { chromium } from "@playwright/test";
 import { readFile, writeFile, unlink } from "node:fs/promises";
 import { createHash } from "node:crypto";
@@ -54,6 +58,11 @@ try {
     )
       throw Error(`Published card binding differs: ${entry.cardId}`);
     if (card.type !== "operation") continue;
+    const printing = getPublicPrintingView(entry.printingId);
+    if (!printing?.collectorNumber?.trim() || printing.setId !== manifest.setId)
+      throw Error(`Missing or invalid printed collector number: ${entry.cardId}`);
+    const printedCard = getPublicCardView(entry.cardId);
+    if (!printedCard) throw Error(`Missing canonical card text: ${entry.cardId}`);
     if (
       card.playCost?.kind !== "fixed" ||
       card.playCost.credits !== card.numeric.cost
@@ -70,7 +79,7 @@ try {
     if (sha(bytes) !== art.sha256)
       throw Error(`Illustration checksum differs: ${entry.cardId}`);
     for (const locale of ["de", "en"]) {
-      const text = card.localizations[locale];
+      const text = printedCard.localizations?.[locale];
       if (!text?.title || !text.rulesText)
         throw Error(
           `Missing published ${locale} operation text: ${entry.cardId}`,
@@ -81,10 +90,11 @@ try {
           id: `${entry.printingId}-${locale}`,
           title: text.title,
           rulesText: text.rulesText,
+          flavorText: text.flavorText,
           typeLabel: "Operation",
           playCost: card.playCost.credits,
           locale,
-          footer: `${locale === "de" ? "WARTUNGSFENSTER" : "MAINTENANCE WINDOW"} / ${art.cardId.slice(5).toUpperCase()}`,
+          footer: `${locale === "de" ? "WARTUNGSFENSTER" : "MAINTENANCE WINDOW"} / ${printing.collectorNumber}`,
         },
         bytes,
       );

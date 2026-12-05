@@ -179,11 +179,11 @@ test("DE/EN overload programs fit the standard picture window with a separate it
   }
 });
 
-test("expanded frames keep the rules surface and separator with the measured text geometry", async () => {
+test("explicit Node frame studies keep the rules surface and separator with their geometry", async () => {
   const browser = await chromium.launch();
   try {
     const page = await browser.newPage();
-    for (const family of ["node", "program", "hardware", "resource"]) {
+    for (const family of ["node"]) {
       const rulesText = "Überlastung: Nutze die besondere Wirkung.\n\nWartung: 1 Aktion + 2 Credits: Entferne den Überlastungsmarker.\n\n(Überlastung: 1 Überlastungsmarker auf diese Karte; keine aktiven Fähigkeiten.)";
       const card = {
         ...templateCard(family),

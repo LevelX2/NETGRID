@@ -101,6 +101,7 @@ try {
         id: card.printingId,
         title: card.localizedTitle,
         rulesText: card.localizedRulesText,
+        flavorText: card.localizedFlavorText,
         typeLabel: card.localizedTypeLabel,
         sourceSubtypes: card.sourceSubtypes,
         iceKind: card.frameSubtype,

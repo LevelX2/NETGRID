@@ -5,6 +5,10 @@ import { readFile } from "node:fs/promises";
 import { test } from "node:test";
 import { chromium } from "@playwright/test";
 import { createRuntimeCardsById } from "../../packages/catalog/src/index.ts";
+import {
+  getPublicCardView,
+  getPublicPrintingView,
+} from "../../packages/cards/src/server/index.ts";
 import { cardRuleTranslationIssues } from "../../apps/web/i18n/card-rule-translation-validation.ts";
 import {
   OPERATION_FRAME_ID,
@@ -16,6 +20,11 @@ const root = new URL("../../data/card-assets/localized/de/", import.meta.url);
 const skin = JSON.parse(await readFile(new URL("cards.de.json", root), "utf8"));
 const cards = skin.cards.filter((card) => card.type === "operation"),
   catalog = createRuntimeCardsById();
+const setLabels = {
+  "originalset-v1": "ORIGINALSET",
+  proteus: "PROTEUS",
+  classic: "CLASSIC",
+};
 const expected = new Map([
   [493, ["Forderungseinzug", 5]],
   [494, ["Jahresgespräche", 0]],
@@ -58,6 +67,10 @@ const expected = new Map([
 ]);
 
 test("all 38 Operations bind canonical German rules, printed play costs and illustration bytes", async () => {
+  assert.equal(
+    cards.find((card) => card.cardId === 493).localizedFlavorText,
+    "„Den Kaffee dürfen Sie behalten. Vorerst.“",
+  );
   assert.deepEqual(
     cards.map((card) => card.cardId),
     [...expected.keys()],
@@ -97,6 +110,10 @@ test("all 38 Operations bind canonical German rules, printed play costs and illu
     assert.equal(card.collectorNumber, source.collectorNumber);
     assert.equal(card.localizedTitle, source.localizations.de.title);
     assert.equal(card.localizedRulesText, source.localizations.de.rulesText);
+    assert.equal(
+      card.localizedFlavorText,
+      getPublicCardView(card.cardId).localizations.de.flavorText,
+    );
     assert.equal(
       card.localizedRulesText,
       tooltips[card.sourceSetId][card.cardId],
@@ -157,10 +174,11 @@ test("complete German Operations fit the approved asymmetric frame with visible 
           id: card.printingId,
           title: card.localizedTitle,
           rulesText: card.localizedRulesText,
+          flavorText: card.localizedFlavorText,
           typeLabel: card.localizedTypeLabel,
           playCost: card.playCost,
           locale: "de",
-          footer: `${card.sourceSetId} / ${card.collectorNumber}`,
+          footer: `${setLabels[card.sourceSetId]} / ${card.collectorNumber}`,
         },
         await readFile(new URL(card.art, root)),
       );
@@ -215,13 +233,33 @@ test("complete German Operations fit the approved asymmetric frame with visible 
       const png = await readFile(new URL(card.rendered.full, root));
       assert.equal(png.readUInt32BE(16), 756);
       assert.equal(png.readUInt32BE(20), 1056);
+      if (card.localizedFlavorText !== undefined) {
+        const flavor = page.locator('[data-field="flavor"]');
+        assert.equal(
+          (await flavor.locator("text").allTextContents()).join(" "),
+          card.localizedFlavorText.replace(/\s+/gu, " "),
+        );
+        assert.equal(
+          await flavor.evaluate((node) => getComputedStyle(node).fontStyle),
+          "italic",
+        );
+        assert(face.layout.flavor.font < face.layout.ruleFont);
+        await writeCardFace(page, face, undefined);
+        assert.equal(
+          createHash("sha256")
+            .update(await page.screenshot({ omitBackground: true }))
+            .digest("hex"),
+          createHash("sha256").update(png).digest("hex"),
+          `Published flavor differs: ${card.printingId}`,
+        );
+      }
     }
   } finally {
     await browser.close();
   }
 });
 
-test("the shared frame expands for complete Systempflege rules without dropping either mode", async () => {
+test("complete Systempflege rules keep both modes inside the standard frame", async () => {
   const normal = JSON.parse(
     await readFile(
       new URL(
@@ -270,8 +308,8 @@ test("the shared frame expands for complete Systempflege rules without dropping 
         },
         bytes,
       );
-      assert(face.geometry.art.h < 528);
-      assert(face.geometry.rules.y < 717);
+      assert.equal(face.geometry.art.h, 528);
+      assert.equal(face.geometry.rules.y, 717);
       assert(face.layout.ruleFont >= 28);
       assert(face.layout.bottom <= face.layout.limit);
       assert.equal(
@@ -282,12 +320,13 @@ test("the shared frame expands for complete Systempflege rules without dropping 
         text.rulesText.replace(/\s/gu, ""),
       );
       await page.setContent(face.svg);
-      assert(
+      assert.equal(
         Number(
           await page
             .locator('[id$="-frame-base"]')
             .getAttribute("data-rules-inset"),
-        ) > 0,
+        ),
+        0,
       );
       assert.equal(
         await page.locator('[id$="-field-title"] text').textContent(),
@@ -361,16 +400,25 @@ test("published Maintenance Window Operations exactly match canonical type, cost
   const entries = normal.cards.filter(
     (entry) => catalog[entry.cardId].type === "operation",
   );
-  assert.equal(entries.length, 7);
+  assert.deepEqual(
+    entries.map((entry) => entry.cardId).sort((a, b) => a - b),
+    Object.values(catalog)
+      .filter((card) => card.setId === normal.setId && card.type === "operation")
+      .map((card) => card.catalogCardId)
+      .sort((a, b) => a - b),
+  );
   const browser = await chromium.launch();
   try {
     const page = await browser.newPage();
     for (const entry of entries) {
       const source = catalog[entry.cardId],
+        printing = getPublicPrintingView(entry.printingId),
         images = art.assets.filter(
           (image) => image.artifactHash === entry.artifactHash,
         );
       assert.equal(images.length, 1);
+      assert.equal(printing.setId, normal.setId);
+      assert.ok(printing.collectorNumber.trim());
       const image = images[0],
         bytes = await readFile(
           new URL(
@@ -387,17 +435,18 @@ test("published Maintenance Window Operations exactly match canonical type, cost
           tracked.has(`data/local-assets/card-images/${entry[locale].file}`),
           `Published image must be versioned: ${entry.cardId} ${locale}`,
         );
-        const text = source.localizations[locale];
+        const text = getPublicCardView(entry.cardId).localizations[locale];
         const face = await renderOperationCardSvg(
           page,
           {
             id: `${entry.printingId}-${locale}`,
             title: text.title,
             rulesText: text.rulesText,
+            flavorText: text.flavorText,
             typeLabel: "Operation",
             playCost: source.playCost.credits,
             locale,
-            footer: `${locale === "de" ? "WARTUNGSFENSTER" : "MAINTENANCE WINDOW"} / ${image.cardId.slice(5).toUpperCase()}`,
+            footer: `${locale === "de" ? "WARTUNGSFENSTER" : "MAINTENANCE WINDOW"} / ${printing.collectorNumber}`,
           },
           bytes,
         );

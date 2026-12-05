@@ -252,7 +252,7 @@ export function ruleTextGroups(
   const emphasis =
     /\b(?:code[ -]gates?|walls?|sentr(?:y|ies)|stealth|noisy|icebreakers?|virus(?:es)?|viren|killers?|worms?|fracters?|decoders?|detection|connections?)\b|\bTrace(?=\s+(?:\d|X\b))|(?<![\p{L}\p{N}_])(?:Überlastung|Wartung|Reparatur|Overload|Maintenance|Repair|Surcharge|Réparation)(?=\s*:)/giu;
   const mechanicCounters =
-    /(?<![\p{L}\p{N}_])(?:(?:Belastungs|Überlastungs|Wiederaufbau)marker(?:n|s)?|(?:strain|overload|rebuild)\s+counters?|marqueurs?\s+de\s+tension|pions?\s+Surcharge)(?![\p{L}\p{N}_])/giu;
+    /(?<![\p{L}\p{N}_])(?:(?:Verschleiß|Überlastungs|Wiederaufbau|Chaos-Virus)marker(?:n|s)?|(?:wear|overload|rebuild|Chaos\s+virus)\s+counters?|marqueurs?\s+de\s+tension|pions?\s+Surcharge)(?![\p{L}\p{N}_])/giu;
   const overlaps = (a, b) =>
     a.index < b.index + b.raw.length && a.index + a.raw.length > b.index;
   const costKeyword =
@@ -287,23 +287,25 @@ export function ruleTextGroups(
         ),
       ]
     : [];
-  matches.push(
-    ...[
-      ...text.matchAll(mechanicCounters),
-      ...text.matchAll(emphasis),
-      ...referencedTypes,
-    ]
-      .map((match) => ({ index: match.index, raw: match[0], bold: true }))
-      .filter(
-        (match) =>
-          (!costKeyword.test(match.raw) ||
-            /(?:^|\n)[ \t]*(?:•[ \t]*)?$/u.test(text.slice(0, match.index))) &&
-          !matches.some((other) => overlaps(match, other)) &&
-          !ownNames.some((other) =>
-            overlaps(match, { index: other.index, raw: other[0] }),
-          ),
-      ),
-  );
+  const emphasisMatches = [
+    ...text.matchAll(mechanicCounters),
+    ...text.matchAll(emphasis),
+    ...referencedTypes,
+  ]
+    .map((match) => ({ index: match.index, raw: match[0], bold: true }))
+    .sort((a, b) => b.raw.length - a.raw.length || a.index - b.index);
+  // A full defined name owns its span, including an embedded subtype such as
+  // "virus" in "Chaos virus counter". Never emit overlapping text tokens.
+  for (const match of emphasisMatches) {
+    if (
+      (!costKeyword.test(match.raw) ||
+        /(?:^|\n)[ \t]*(?:•[ \t]*)?$/u.test(text.slice(0, match.index))) &&
+      !matches.some((other) => overlaps(match, other)) &&
+      !ownNames.some((other) =>
+        overlaps(match, { index: other.index, raw: other[0] }),
+      )
+    ) matches.push(match);
+  }
   matches.sort((a, b) => a.index - b.index);
   let cursor = 0;
   for (const match of matches) {

@@ -59,10 +59,10 @@ export function geometry(family, iceKind = "wall", { rulesInset: requestedRulesI
   return {
     art: { x: 40, y: 42, w: 676, h: 528 - rulesInset },
     title: { x: 54, y: 98, width: 514, max: 57, min: 38 },
-    type: { x: operation ? 104 : agenda ? 103 : upgrade ? 116 : node ? 94 : 70, y: operation ? 669 - rulesInset : agenda ? 660 : upgrade ? 659 - rulesInset : 645 - rulesInset, width: operation ? 548 : agenda ? 568 : upgrade ? 524 : node ? 580 : 610, max: upgrade ? 44 : 33, fontFamily: "Arial,sans-serif", letterSpacing: 0 },
+    type: { x: operation ? 104 : agenda ? 103 : upgrade ? 116 : node ? 94 : 70, y: operation ? 669 - rulesInset : agenda ? 660 - rulesInset : upgrade ? 659 - rulesInset : 645 - rulesInset, width: operation ? 548 : agenda ? 568 : upgrade ? 524 : node ? 580 : 610, max: upgrade ? 44 : 33, fontFamily: "Arial,sans-serif", letterSpacing: 0 },
     rules: {
       x: operation ? 104 : agenda ? 103 : upgrade ? 116 : node ? 96 : 72,
-      y: operation ? 717 - rulesInset : agenda ? 708 : upgrade ? 720 - rulesInset : 694 - rulesInset,
+      y: operation ? 717 - rulesInset : agenda ? 708 - rulesInset : upgrade ? 720 - rulesInset : 694 - rulesInset,
       width: operation ? 548 : agenda ? 563 : upgrade ? 524 : node ? 580 : 606,
       bottom: operation ? 957 : 977,
       exclusions: ["agenda", "icebreaker"].includes(family)
@@ -88,23 +88,15 @@ export function geometry(family, iceKind = "wall", { rulesInset: requestedRulesI
   };
 }
 
-// Retain the actual DE/EN picture/text boundaries of these published Runner
-// faces. These are fixed printing profiles, never automatic text expansion.
-const RUNNER_PRINT_PROFILES = {
-  644: { family: "hardware", de: 120, en: 60 },
-  650: { family: "hardware", de: 120, en: 60 },
-  651: { family: "resource", de: 60, en: 60 },
-  676: { family: "hardware", de: 60, en: 60 },
-  677: { family: "resource", de: 120, en: 120 },
-  686: { family: "program", de: 60, en: 60 },
-  687: { family: "program", de: 200, en: 200 },
-};
-
-export function normalCardGeometry(cardDefinitionId, family, iceKind = "wall", locale) {
-  const profile = RUNNER_PRINT_PROFILES[cardDefinitionId];
-  if (profile && (profile.family !== family || !Number.isSafeInteger(profile[locale])))
-    throw Error(`Missing fixed Runner printing profile: ${cardDefinitionId}/${family}/${locale}`);
-  const result = geometry(family, iceKind, profile ? { rulesInset: profile[locale] } : {});
+export function normalCardGeometry(cardDefinitionId, family, iceKind = "wall") {
+  // Normal cards retain their type's standard picture and text windows.
+  // Longer rules need editing in the canonical CardSpec, never a larger box.
+  const result = geometry(family, iceKind);
+  // Prototype Works retains its complete approved text and standard windows.
+  if (cardDefinitionId === 721) {
+    if (family !== "node") throw new Error("Prototype Works requires the Node frame.");
+    result.rules.fontFamily = '"Arial Narrow",Arial,sans-serif';
+  }
   // Approved DE/EN Priority Relay print: compact type, full-size illustration.
   if (cardDefinitionId === 671) {
     if (family !== "node") throw new Error("Priority Relay requires the Node frame.");
@@ -241,9 +233,10 @@ function frameBase(card, id, p) {
     const panelTop = frameGeometry.art.y + frameGeometry.art.h - 3;
     result += rect(40, panelTop, 676, 1006 - panelTop, p.accent);
     if (card.family === "agenda") {
-      result += rect(40, 567, 676, 439, `url(#${id}-agenda-blue)`);
-      result += rect(88, 620, 600, 372, `url(#${id}-paper)`, 'rx="9" stroke="#102f67" stroke-width="5"');
-      result += rect(92, 624, 592, 364, "none", 'rx="6" stroke="#9fc3e4" stroke-width="2"');
+      const inset = 570 - (frameGeometry.art.y + frameGeometry.art.h);
+      result += rect(40, 567 - inset, 676, 439 + inset, `url(#${id}-agenda-blue)`);
+      result += rect(88, 620 - inset, 600, 372 + inset, `url(#${id}-paper)`, 'rx="9" stroke="#102f67" stroke-width="5"');
+      result += rect(92, 624 - inset, 592, 364 + inset, "none", 'rx="6" stroke="#9fc3e4" stroke-width="2"');
     } else {
       result += rect(40, panelTop, 676, 1006 - panelTop, `url(#${id}-mesh)`);
       const x = card.family === "agenda" ? 88 : 58;
@@ -303,8 +296,9 @@ function frameOverlay(card, id, p) {
     content += path(`M48 ${seam}H280l18 -13h128l19 20h258`, p.accent, 5);
     content += bolts(seam);
     if (card.family === "agenda") {
-      content += `<path d="M536 606l20-17h160v42h-26v-15H536Z" fill="url(#${id}-agenda-blue)" stroke="#143d7d" stroke-width="3"/>`;
-      content += path("M541 603l17-11h154v34", "#8ab8eb", 2);
+      const inset = 570 - (frameGeometry.art.y + frameGeometry.art.h);
+      content += `<g transform="translate(0 ${-inset})"><path d="M536 606l20-17h160v42h-26v-15H536Z" fill="url(#${id}-agenda-blue)" stroke="#143d7d" stroke-width="3"/>`;
+      content += path("M541 603l17-11h154v34", "#8ab8eb", 2) + "</g>";
       for (let i=0; i<4; i++) content += rect(48, 696+i*67, 28, 30, "#9ac959", 'stroke="#243c35" stroke-width="3" rx="3"');
     }
   }
