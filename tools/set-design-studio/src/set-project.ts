@@ -382,6 +382,12 @@ function characteristics(value: unknown): DesignCharacteristics {
   ) as Pick<DesignCharacteristics, (typeof keys)[number]>;
   let strength: DesignCharacteristics["strength"] = null;
   if (data.strength !== null) {
+    check(
+      typeof data.strength === "object" &&
+        Object.getPrototypeOf(data.strength) === Object.prototype,
+      "INVALID_CHARACTERISTICS",
+      "characteristics.strength muss null, {kind:'fixed',value:Zahl} oder {kind:'variable_design',note:Text} sein; eine bloße Zahl ist nicht zulässig.",
+    );
     const raw = object(data.strength);
     if (raw.kind === "fixed") {
       object(raw, ["kind", "value"]);
