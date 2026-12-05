@@ -119,6 +119,16 @@ Fehlt die Buildkennung, meldet der Starter
 nach Ablauf der LAN-Bereitschaftsprüfung antwortet. Ein lokal antwortender
 Prozess allein begründet keinen Hinweis auf eine störende alte Instanz.
 
+## Bereitschaft beim lokalen Entwicklungsstart
+
+Der Starter wartet für Server und Webclient jeweils bis zu 120 Sekunden auf
+eine HTTP-Antwort. Beim Kaltstart können das Laden der TypeScript-Quellen
+und die erste Next.js-Kompilierung länger als 35 Sekunden dauern. Sobald
+der jeweilige Dienst antwortet, läuft der Start sofort weiter. Die
+abschließende Prüfung der Zielseite verwendet weiterhin zehn Sekunden.
+Vor dem Öffnen des Browsers müssen Server, Webclient und Checkout denselben
+Build melden und die Browser-Origin sowie die Serverbindung stimmen.
+
 ## Neustart des Webclients
 
 `scripts/start-netgrid.ps1 -RestartWeb` beendet vor dem erneuten Start den
