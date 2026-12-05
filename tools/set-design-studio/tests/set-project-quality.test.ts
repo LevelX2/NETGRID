@@ -109,6 +109,33 @@ const sharedRules = (): Extract<SetArtifactContent, { kind: "set_rules" }> => ({
     "Gemeinsamer theoretischer Vertrag; keine Engine- oder Balancefreigabe.",
 });
 
+test("Ausarbeitungen weisen eine nackte Stärke mit korrigierbarem Feldpfad ab und übernehmen nur das ausdrückliche Stärkemodell", () => {
+  const valid = card();
+  assert.deepEqual(validateSetArtifactContent(valid), valid);
+  for (const strength of [3, "3", undefined]) {
+    const invalid = structuredClone(valid) as unknown as {
+      characteristics: { strength: unknown };
+    };
+    invalid.characteristics.strength = strength;
+    assert.throws(
+      () => validateSetArtifactContent(invalid),
+      (error: unknown) => {
+        assert.ok(error instanceof StudioError);
+        assert.equal(error.code, "SET_PROJECT_INVALID_CHARACTERISTICS");
+        assert.match(error.message, /characteristics\.strength/);
+        assert.equal(isRepairableSubmissionError(error), true);
+        return true;
+      },
+    );
+  }
+  assert.equal(
+    isRepairableSubmissionError(
+      new StudioError("SET_PROJECT_INVALID_SHAPE", "beschädigte andere Quelle"),
+    ),
+    false,
+  );
+});
+
 test("Gemeinsame Setregeln benötigen beide vollständigen Sprachfassungen", () => {
   const valid = sharedRules();
   assert.deepEqual(validateSetArtifactContent(valid), valid);
