@@ -19,6 +19,35 @@ Datenträgerblöcke. Die Prüfung geteilter
 Abhängigkeiten kann ungefähr eine Minute dauern. Node und Git werden aus
 dem vorhandenen NETGRID-Werkzeugbestand verwendet.
 
+Die Worktree-Liste für Node und die Suchmuster für Git werden über eigens
+angelegte temporäre Dateien in UTF-8 ohne BOM übergeben. Die Dateien werden
+nach dem jeweiligen Aufruf wieder entfernt. Damit beeinflussen weder
+`$OutputEncoding` noch die Konsolenkodierungen das JSON oder das erste
+Suchmuster. Die Kodierungseinstellungen des Aufrufers bleiben unverändert.
+
+Ergänzende TEMP-Prüflisten berücksichtigen die absichtlich geschützten ACLs
+von `netgrid-runtime-config-test-<GUID>`. Bei einzeln gebundenen, unveränderten
+und vollständig dateilosen Fixtures darf die Ausführung dem aktuellen
+Eigentümer das Löschrecht auf geschützte Unterordner ergänzen. Andere
+Eigentümer und explizite Verbote führen zu einer sichtbaren Ablehnung.
+Gruppenrechte, Eigentümer, fremde Pfade und echte Runtime-Konfigurationen
+werden dafür nicht geändert. Die Vorschau und `-WhatIf` verändern keine ACLs.
+Die ACL-Änderung schreibt ausschließlich die DACL über die passende
+.NET-Dateisystem-API; `Set-Acl` verlangt bei den eingeschränkten Fixtures unter
+Windows PowerShell unnötigerweise `SeSecurityPrivilege`.
+
+Nach einem Teilabbruch werden bereits entfernte Ziele als solche ausgewiesen.
+Geänderte Struktur-Fingerprints werden nicht automatisch neu akzeptiert.
+Verbliebene Worktree-Verzeichnisse benötigen eine eigene Inhaltsprüfung und
+gebundene Prüfliste. Diese kann einzeln geprüfte `node_modules`-Junctions mit
+festem Ziel enthalten. Nur der Link wird entfernt; sein Ziel wird weder
+durchlaufen noch verändert. Eingehende Abhängigkeitslinks anderer
+Arbeitsbereiche verhindern die Entfernung auch nach der Git-Abmeldung.
+Die Referenzprüfung zusätzlicher Prüflisten übernimmt die ausdrücklich
+gebundenen `referenceExceptions` des Hauptwerkzeugs. So zählen die eigene
+Löschliste, ihre Werkzeugtests und ihr Runbook nicht als aktive Nutzung der
+aufgelisteten Ziele; andere Quellen werden weiterhin geprüft.
+
 Jeder Worktree benötigt weiterhin denselben Branch und Commit, eine saubere
 Git-Arbeitskopie, vollständige Integration in `main` und unveränderte,
 einzeln gebundene ignorierte Zusatzdateien. Laufende Prozesse, Sperren,
@@ -71,10 +100,14 @@ unter TEMP. Sie prüfen echte Löschungen ausschließlich in diesen Fixtures:
 powershell.exe -NoProfile -ExecutionPolicy Bypass -File C:\Projekte\NETGRID\scripts\test-cleanup-netgrid-obsolete.ps1
 ```
 
-Die 14 Prüfgruppen wurden unter Windows PowerShell 5.1 und PowerShell 7.6
+Die 15 Prüfgruppen wurden unter Windows PowerShell 5.1 und PowerShell 7.6
 ausgeführt. Sie decken Vorschau und Löschung, Pfadgrenzen, veränderte Dateien,
 uncommittete und ignorierte Arbeit, geteilte Abhängigkeiten, Kartenbildbindungen,
-Branchschutz sowie die Berichtsauswahl und gesicherte Restpunkte ab.
+Branchschutz sowie die Berichtsauswahl und gesicherte Restpunkte ab. Die
+native Übergabe wird auch mit einer BOM-erzeugenden Aufruferkodierung und
+allen vier Kombinationen von Konsolenein- und -ausgabe mit beziehungsweise
+ohne UTF-8-BOM geprüft. Der aufrufende PowerShell-Prozess behält seine
+Einstellungen.
 
 Nach vollständiger Ausführung wird die einmalige Prüfliste erneut bewertet
 und als erledigte Aufgabe entfernt, sobald sie keine aktuelle Funktion mehr

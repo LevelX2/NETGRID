@@ -93,6 +93,34 @@ function Run-Cleanup($Fixture, [switch]$Execute, [switch]$WhatIfMode, [switch]$I
 function Pass([string]$Name) { $script:passed++; Write-Host "OK $Name" }
 
 try {
+  $f = New-Fixture 'utf8-bom transport'
+  Write-Utf8 (Join-Path $f.repository 'source.txt') 'Current input: tmp/obsolete.txt'
+  $previousOutputEncoding = $OutputEncoding
+  $previousConsoleInputEncoding = [Console]::InputEncoding
+  $previousConsoleOutputEncoding = [Console]::OutputEncoding
+  $callerOutputEncoding = New-Object Text.UTF8Encoding($true)
+  try {
+    $OutputEncoding = $callerOutputEncoding
+    foreach ($inputBom in @($true, $false)) {
+      foreach ($outputBom in @($true, $false)) {
+        [Console]::InputEncoding = New-Object Text.UTF8Encoding($inputBom)
+        [Console]::OutputEncoding = New-Object Text.UTF8Encoding($outputBom)
+        $result = Run-Cleanup $f
+        Assert-True ([object]::ReferenceEquals($OutputEncoding, $callerOutputEncoding)) 'Die Aufruferkodierung bleibt unverändert.'
+        Assert-True (([Console]::InputEncoding.GetPreamble().Length -gt 0) -eq $inputBom) 'Die Konsoleneingabekodierung bleibt unverändert.'
+        Assert-True (([Console]::OutputEncoding.GetPreamble().Length -gt 0) -eq $outputBom) 'Die Konsolenausgabekodierung bleibt unverändert.'
+        Assert-True (@($result.results | Where-Object { $_.kind -eq 'artifact' -and $_.status -eq 'skipped' -and $_.reason -like 'Aktueller Verweis:*' }).Count -eq 1) 'Auch das erste Suchmuster bleibt ohne Transport-BOM wirksam.'
+        Assert-True (Test-Path -LiteralPath $f.oldFile) 'Die Kodierungsprüfung ist schreibfrei.'
+        Assert-True (Test-Path -LiteralPath $f.worktree) 'Die Worktree-Liste wird auch bei BOM-Kodierung des Aufrufers gelesen.'
+      }
+    }
+  } finally {
+    $OutputEncoding = $previousOutputEncoding
+    [Console]::InputEncoding = $previousConsoleInputEncoding
+    [Console]::OutputEncoding = $previousConsoleOutputEncoding
+  }
+  Pass 'Native JSON- und Suchmusterübergabe ist unabhängig von Aufrufer- und Konsolenkodierungen'
+
   $f = New-Fixture 'preview'
   $result = Run-Cleanup $f
   Assert-True ($result.ready -eq 2) 'Vorschau erkennt Artefakt und Worktree.'
