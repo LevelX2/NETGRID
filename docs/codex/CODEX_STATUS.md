@@ -31,6 +31,9 @@ Die Engine ist alleinige Regelautorität. UI, Server und KI reichen nur angebote
 
 ## Engine und Karten
 
+Charon (636, MW-C10) ersetzt Drehkreuz / Turnstile in DE/EN und löst die
+Namenskollision mit Turnstile aus Chrysalid Matrix; Werte und Regeln bleiben gleich.
+
 Das zusätzliche Set **Wartungsfenster / Maintenance Window** ist über die normale
 CardSpec-Discovery im Katalog, Deckbau und Spiel eingebunden. Den aktuellen
 implementierten Bestand führt der generierte

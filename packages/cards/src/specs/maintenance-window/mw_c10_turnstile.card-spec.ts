@@ -4,7 +4,7 @@ export const cardSpec = {
   schemaVersion: "card-spec-v1",
   identity: {
     cardDefinitionId: cardDefinitionId(636),
-    title: "Turnstile",
+    title: "Charon",
     side: "corp",
     cardType: "ice",
   },
@@ -14,7 +14,7 @@ export const cardSpec = {
       "→ The Runner loses 1 credit, if they have any.\n\n→ The Runner loses 1 credit, if they have any.",
     localizations: {
       de: {
-        title: "Drehkreuz",
+        title: "Charon",
         rulesText:
           "→ Der Runner verliert 1 Credit, soweit vorhanden.\n\n→ Der Runner verliert 1 Credit, soweit vorhanden.",
       },
