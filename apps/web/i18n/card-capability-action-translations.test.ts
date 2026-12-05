@@ -246,11 +246,11 @@ describe("card capability action translations", () => {
       cardId: 624,
       de: [
         "Lastregler: +4 Stärke für diese Begegnung",
-        "Lastregler: alle Belastung eines örtlichen ICE entfernen",
+        "Lastregler: allen Verschleiß eines örtlichen ICE entfernen",
       ],
       en: [
         "Load Regulator: +4 strength for this encounter",
-        "Load Regulator: remove all strain from one local ice",
+        "Load Regulator: remove all wear from one local ice",
       ],
       fr: [
         "Load Regulator : +4 de force pour cette rencontre",
@@ -259,11 +259,11 @@ describe("card capability action translations", () => {
       contextual: {
         de: [
           "+4 Stärke für diese Begegnung",
-          "alle Belastung eines örtlichen ICE entfernen",
+          "allen Verschleiß eines örtlichen ICE entfernen",
         ],
         en: [
           "+4 strength for this encounter",
-          "remove all strain from one local ice",
+          "remove all wear from one local ice",
         ],
         fr: [
           "+4 de force pour cette rencontre",

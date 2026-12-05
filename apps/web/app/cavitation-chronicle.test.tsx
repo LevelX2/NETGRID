@@ -75,7 +75,7 @@ it.each(["de", "en", "fr"] as const)(
       expect(html).toContain("HQ");
       expect(html).toMatch(/2/);
       expect(html).toMatch(
-        locale === "de" ? /Belastung/ : locale === "en" ? /strain/ : /tension/,
+        locale === "de" ? /Verschleiß/ : locale === "en" ? /wear/ : /tension/,
       );
       expect(html).toMatch(
         locale === "de"

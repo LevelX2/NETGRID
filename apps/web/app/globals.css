@@ -10425,7 +10425,7 @@ section[data-testid="legal-actions"].cueHighlight {
 }
 
 .card.playableHandCard {
-  outline: 2px solid color-mix(in srgb, var(--ok), transparent 32%);
+  outline: 4px solid var(--ok);
   outline-offset: 1px;
 }
 
@@ -11261,6 +11261,54 @@ section[data-testid="legal-actions"].cueHighlight {
   text-shadow: 0 1px 1px rgb(0 0 0 / 0.55);
   pointer-events: auto;
   cursor: help;
+}
+
+.strainCounterBadge,
+.strainCounterMarkers {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 3px;
+}
+
+.strainCounterBadge {
+  min-height: 20px;
+  padding: 2px;
+  cursor: help;
+  filter: drop-shadow(0 2px 3px rgb(0 0 0 / 0.48));
+}
+
+.encounterStrengthBadge.counterHelpTooltipTrigger {
+  cursor: help;
+}
+
+.strainCounterMarker {
+  display: inline-grid;
+  place-items: center;
+  flex: 0 0 auto;
+  width: 14px;
+  height: 14px;
+  border: 1px solid #ffc277;
+  border-radius: 50%;
+  background: radial-gradient(circle at 32% 26%, #ffe1aa, #ed913b 45%, #a64415);
+  box-shadow: inset 0 0 2px rgb(91 32 6 / 0.7);
+}
+
+.strainCounterMarker::after {
+  content: "";
+  width: 5px;
+  height: 10px;
+  background: #61260c;
+  clip-path: polygon(65% 0, 15% 50%, 55% 50%, 30% 100%, 100% 35%, 55% 35%);
+}
+
+.strainCounterAmount {
+  color: #ffe0af;
+  font-size: 11px;
+  font-weight: 900;
+  line-height: 1;
+  text-shadow: 0 1px 2px #321604;
 }
 
 .ablativeCounterBadge {

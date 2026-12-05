@@ -215,7 +215,7 @@ export function iceStrengthBadgeValue(
     typeof card.strength !== "number" ||
     options.preview ||
     options.forceCardBack ||
-    card.printedStrength !== null
+    (card.printedStrength !== null && card.encounterStrengthModifier === undefined)
   ) {
     return null;
   }

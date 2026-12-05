@@ -12,6 +12,10 @@ import {
 } from "../../../tests/maintenance-window/mara-voss/fixture";
 import { ChroniclePanel } from "../features/chronicle/ChroniclePanel";
 import { CardActionsPopover } from "../features/cards/CardActionsPopover";
+import {
+  IceCounterRepairSelectionContext,
+  iceCounterRepairSelectionController,
+} from "../features/actions/IceCounterRepairSelection";
 import { CatalogCardPresentationsProvider } from "../features/catalog/catalog-card-presentations";
 import { CardImagePreferenceContext } from "../features/cards/card-display-settings";
 import {
@@ -26,7 +30,7 @@ import fr from "../messages/fr.json";
 
 const messages = { de, en, fr };
 it.each(["de", "en", "fr"] as const)(
-  "renders real single/pair menus and public repair outcomes in %s",
+  "renders one repair entry and public single/pair outcomes in %s",
   (locale) => {
     const presentations = Object.fromEntries(
       listPublicCardViews().map((c) => [
@@ -136,22 +140,34 @@ it.each(["de", "en", "fr"] as const)(
                 showSetBadges: false,
               }}
             >
-              <CardActionsPopover
-                actions={actions}
-                anchorRef={{ current: null }}
-                disabled={false}
-                actionLabelForAction={(a) =>
-                  boardCardActionLabel(view, a, presentations, locale)
-                }
-                onAction={() => {}}
-              />
+              <IceCounterRepairSelectionContext.Provider
+                value={iceCounterRepairSelectionController({
+                  view,
+                  matchId: f.state.matchId,
+                  locale,
+                  disabled: false,
+                  selection: null,
+                  setSelection: () => {},
+                  onBegin: () => {},
+                  onAction: () => true,
+                })}
+              >
+                <CardActionsPopover
+                  actions={actions}
+                  anchorRef={{ current: null }}
+                  disabled={false}
+                  actionLabelForAction={(a) =>
+                    boardCardActionLabel(view, a, presentations, locale)
+                  }
+                  onAction={() => {}}
+                />
+              </IceCounterRepairSelectionContext.Provider>
             </CardImagePreferenceContext.Provider>
           </CatalogCardPresentationsProvider>
         </IntlProvider>,
       );
-      expect(html.match(/role="menuitem"/g)).toHaveLength(6);
-      expect(html).toContain("HQ");
-      expect(html).toContain(hiddenTitle);
+      expect(html.match(/role="menuitem"/g)).toHaveLength(1);
+      expect(html).not.toContain(hiddenTitle);
       expect(actions).toEqual(original);
     }
   },

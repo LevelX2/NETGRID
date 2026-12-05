@@ -119,7 +119,19 @@ it.each(["de", "en", "fr"] as const)(
           expect(publicChronicleCardDefinitionIds(event)).toContain(702);
           expect(html).toContain(title);
         }
-        if (kind === "ordinary") expect(item.title).toContain("Argus");
+        if (kind === "ordinary") {
+          expect(item.title).toContain("Argus");
+          expect(item.title).not.toMatch(
+            /für diese Begegnung|for this encounter|pour cette rencontre/u,
+          );
+          expect(item.title).toContain(
+            locale === "de"
+              ? "durch Verschleiß"
+              : locale === "en"
+                ? "while worn"
+                : "marqueurs de tension",
+          );
+        }
         if (kind === "accepted" || kind === "declined") {
           expect(item.title).toContain("2");
           expect(item.title).toContain(locale === "de" ? "Maultier" : "Mule");

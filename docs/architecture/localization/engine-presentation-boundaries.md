@@ -389,7 +389,7 @@ Restbestand aus `counterMutation`. Quelle und bekannte Zielkarte stammen aus
 den Definitionsbindungen des ausgeführten Effekts; Fort und Position stammen
 aus dessen öffentlichem Scope. Ein Ergebnis derselben aktivierten Quelle wird
 in den Haupttext übernommen und erhält keinen zweiten allgemeinen Nutzungseintrag.
-Lastreglers Entlastung heißt beispielsweise „Lastregler: 3 Belastungsmarker von
+Lastreglers Reparatur heißt beispielsweise „Lastregler: 3 Verschleißmarker von
 Boreas (HQ, ICE 2) entfernt; 0 übrig.“ Ungerezztes ICE wird mit seinem Fort und
 seiner historischen Position bezeichnet, ohne seine verdeckte Identität zu
 veröffentlichen. Die aktuelle Brettansicht ist dafür keine Datenquelle.

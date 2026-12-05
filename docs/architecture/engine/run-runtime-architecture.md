@@ -64,7 +64,7 @@ den verfügbaren allgemeinen Creditpool vor Zahlung erneut. Ein ungültiges Paar
 erzeugt weder Teilzahlung noch Teilbewegung. Die Positionsbelegungen werden
 gemeinsam ersetzt; alle anderen ICE und beide Schichtenzahlen bleiben erhalten.
 
-Die Ziele bleiben installiert und gerezzt; Überlastung, Belastung und andere
+Die Ziele bleiben installiert und gerezzt; Überlastung, Verschleiß und andere
 instanzgebundene Zustände bleiben erhalten. Örtliche Modifikatoren werden am
 neuen Fort ausgewertet. Es entstehen keine Installation, kein Rez und keine
 Wartung oder Reparatur. Runende und Quellenverlust heben den Tausch nicht auf.

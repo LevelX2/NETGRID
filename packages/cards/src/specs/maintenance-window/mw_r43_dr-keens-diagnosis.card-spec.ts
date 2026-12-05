@@ -11,12 +11,12 @@ export const cardSpec = {
   text: {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
-      "While you are encountering ice with at least 1 strain counter, your active installed icebreakers get +2 strength.",
+      "While you are encountering ice with at least 1 wear counter, your active installed icebreakers get +2 strength.",
     localizations: {
       de: {
         title: "Dr. Keens Diagnose",
         rulesText:
-          "Solange du ICE mit mindestens 1 Belastungsmarker begegnest, erhalten deine aktiven installierten Icebreaker +2 Stärke.",
+          "Solange du ICE mit mindestens 1 Verschleißmarker begegnest, erhalten deine aktiven installierten Icebreaker +2 Stärke.",
       },
     },
   },

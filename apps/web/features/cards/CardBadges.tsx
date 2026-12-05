@@ -15,6 +15,7 @@ import {
   type IceModifierBadgeView,
 } from "../../app/action-board-ui";
 import { CounterHelpTooltipTrigger } from "../game-board/CounterHelpTooltip";
+import { actionPresentationText } from "../../i18n/action-presentation";
 import { SubroutineIcon } from "./CardTextRendering";
 import {
   signedStrengthModifier,
@@ -213,6 +214,33 @@ export function IceModifierBadges({
   );
 }
 
+export function EncounterStrengthBadge({
+  amount,
+  onHelpTooltipVisibilityChange,
+}: {
+  amount: number;
+  onHelpTooltipVisibilityChange(visible: boolean): void;
+}) {
+  const locale = useLocale();
+  const values = { amount: signedStrengthModifier(amount) };
+  const tooltip = actionPresentationText(
+    locale,
+    "tooltipEncounterStrength",
+    values,
+  );
+  return (
+    <CounterHelpTooltipTrigger
+      className="strengthBoostBadge encounterStrengthBadge"
+      ariaLabel={tooltip}
+      data-testid="encounter-strength-badge"
+      tooltip={tooltip}
+      onVisibilityChange={onHelpTooltipVisibilityChange}
+    >
+      {actionPresentationText(locale, "badgeEncounterStrength", values)}
+    </CounterHelpTooltipTrigger>
+  );
+}
+
 export function StrengthModifierBadge({ amount }: { amount: number }) {
   const t = useTranslations("Cards");
   const label = t("strengthModifier", {
@@ -298,6 +326,29 @@ export function CounterDisplayBadge({
   );
   const ariaLabel = locale === "de" && !display.creditPool?.reserved ? display.ariaLabel : tooltip;
   if (amount <= 0) return null;
+  if (display.counterType === "strain") {
+    const showCount = amount > 5;
+    return (
+      <CounterHelpTooltipTrigger
+        className="strainCounterBadge"
+        ariaLabel={tooltip}
+        data-testid="strain-counter-badge"
+        tooltip={tooltip}
+        {...(onHelpTooltipVisibilityChange
+          ? { onVisibilityChange: onHelpTooltipVisibilityChange }
+          : {})}
+      >
+        {showCount ? (
+          <span className="strainCounterAmount" aria-hidden="true">{amount}</span>
+        ) : null}
+        <span className="strainCounterMarkers" aria-hidden="true">
+          {Array.from({ length: showCount ? 1 : amount }, (_, index) => (
+            <span className="strainCounterMarker" key={index} />
+          ))}
+        </span>
+      </CounterHelpTooltipTrigger>
+    );
+  }
   if (display.displayKind === "stored_credits") {
     return (
       <CardCreditCounter

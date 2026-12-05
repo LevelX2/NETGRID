@@ -45,11 +45,32 @@ Wahl-Tooltip. Verdeckte Karten, erzwungene Kartenrückseiten und Vorschauen
 zeigen dieses Zustandsbadge nicht. Die UI liest ausschließlich die aktuelle
 Spieleransicht; neue Karten benötigen dafür keine eigene Sonderbehandlung.
 
+Verschleißmarker (`strain`) kommen aus den gemeinsamen `counterDisplays`
+der Engine und erscheinen als einzelne orange Marker neben den Stärkebadges.
+Bis fünf Marker sind einzeln sichtbar; größere Mengen zeigen die genaue Zahl
+mit einem Markersymbol. Der lokalisierte Tooltip erklärt −1 Stärke je Marker,
+die Stärkeuntergrenze und Reparatur gemäß Kartentext. Markerzahl und effektiver
+Stärkeabzug bleiben getrennt, da die Stärke bei null begrenzt ist. Reparatur
+aktualisiert die Anzeige über die normale Spieleransicht. Die Regression
+`features/cards/ice-strain-display.test.tsx` prüft die native Spundwand-Folge,
+Reparatur, verdeckte Karten und DE/EN/FR aus beiden Spielersichten.
+
+Der getrennte Wert `VisibleCard.encounterStrengthModifier` projiziert den
+aktuellen, vom Engineowner gebundenen ICE-Begegnungsbonus. `CardView` zeigt
+ihn mit ausdrücklicher Dauer, etwa „+4 diese Begegnung“, zusammen mit der
+aktuellen Gesamtstärke. Währenddessen ersetzt diese Kombination das sonstige
+Netto-Stärkemodifikatorbadge, damit der Bonus nicht als weiterer Summand
+erscheint. Vorhandene Verschleißmarker bleiben sichtbar. Am Begegnungsende
+entfällt der temporäre Wert; anschließend erscheinen die vergebenen Marker
+und der aktuelle Nettoabzug. Die gleiche Regression prüft Lastregler,
+Spundwand und ihre Kombination einschließlich des Stärkeschubendes.
+
 ## Spielbare Handkarten
 
 Unter Optionen → Darstellung steuert „Spielbare Handkarten hervorheben“ einen
-dezenten grünen Rahmen an eigenen HQ-/Grip-Karten. Die Option ist zunächst
-aktiv und liegt mit den übrigen lokalen Anzeigeoptionen in
+kräftigen, 4 Pixel breiten grünen Rahmen ohne Transparenz an eigenen
+HQ-/Grip-Karten. Die Option ist zunächst aktiv und liegt mit den übrigen
+lokalen Anzeigeoptionen in
 `netgrid.gameplaySettings.v1`. Sie verändert keinen Match-State.
 
 Die Markierung verwendet dieselben angebotenen Kartenaktionen wie das
@@ -130,6 +151,22 @@ lokalisierte Volltext „Quelle überlasten“ bleibt im Aktions-Tooltip bei
 Zeigerkontakt und Tastaturfokus sowie als zugängliche Beschreibung erhalten;
 Credit- und Aktionskosten bleiben separat sichtbar. Die Darstellung liest
 ausschließlich die angebotenen Kosten und verändert die LegalAction nicht.
+
+Fortübergreifende ICE-Reparatur (`remove_all_counters_from_own_ice`) bündelt
+die Zielkombinationen je Quelleninstanz, kanonischer Fähigkeit und Kosten in
+einem Eintrag „ICE reparieren“. Dieser öffnet eine lokale Brettauswahl:
+zulässige ICE erhalten das vorhandene Plus-/Häkchen-Symbol. Die angebotenen
+LegalActions bestimmen sowohl die Ziele als auch die Auswahlgrenze; an
+dieser Grenze bleiben die gewählten ICE abwählbar. Bei nur einem
+verfügbaren Ziel ist genau dieses auswählbar. Die Bestätigung nennt die
+vollständigen Ziele über den gemeinsamen ICE-Zielformatter und sendet die
+unveränderte konkrete LegalAction. Markieren, Leeren und Abbrechen bezahlen
+nichts und erzeugen keine Engine-Choice. Eine andere Partie, StateVersion
+oder eine Engine-Choice macht die lokale Auswahl ungültig. Die Implementierung
+liegt in `features/actions/IceCounterRepairSelection.tsx`; die Regression
+`features/actions/ice-counter-repair-selection.test.tsx` prüft das echte
+Kartenmenü, die Aktionsliste, Plus/Häkchen, Auswahlgrenzen und bestätigte
+native/nummerierte Ausführung einschließlich Replay in DE/EN/FR.
 
 Endliche installierte Runner-Breakercreditquellen erhalten im selben Menü
 „Vorrat aufbewahren“ als `menuitemcheckbox`. Häkchen und Schloss an der

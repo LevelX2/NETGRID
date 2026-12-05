@@ -132,9 +132,9 @@ function expected(
         : "HQ, glace 2";
   const target = rezzed ? `Boreas (${location})` : location;
   if (locale === "de")
-    return `Lastregler: ${amount} Belastungsmarker von ${target} entfernt; 0 übrig.`;
+    return `Lastregler: ${amount} Verschleißmarker von ${target} entfernt; 0 übrig.`;
   if (locale === "en")
-    return `Load Regulator: removed ${amount} strain counter${amount === 1 ? "" : "s"} from ${target}; 0 remaining.`;
+    return `Load Regulator: removed ${amount} wear counter${amount === 1 ? "" : "s"} from ${target}; 0 remaining.`;
   return `Load Regulator : ${amount} marqueur${amount === 1 ? "" : "s"} de tension retiré${amount === 1 ? "" : "s"} de ${target} ; reste : 0.`;
 }
 
@@ -297,9 +297,9 @@ describe.each(["de", "en", "fr"] as const)(
             expect(html.includes('data-card-id="622"')).toBe(rezzed);
             expect(html).toContain(
               locale === "de"
-                ? "Belastungsmarker"
+                ? "Verschleißmarker"
                 : locale === "en"
-                  ? "strain counter"
+                  ? "wear counter"
                   : "de tension",
             );
             expect(html).toContain(locationText(locale));
@@ -329,7 +329,7 @@ it("keeps canonical counter outcomes visible in the default German formatter", (
   const event = publicEvent(native.state, "corp");
   const item = formatChronicleEvent(event, "corp");
   expect(item.title).toContain(
-    "3 Belastungsmarker von Boreas (HQ, ICE 2) entfernt; 0 übrig",
+    "3 Verschleißmarker von Boreas (HQ, ICE 2) entfernt; 0 übrig",
   );
   expect(formatChronicleEffectItems(event, "corp")).toEqual([]);
 });
@@ -351,10 +351,10 @@ it("keeps another source's counter result separate from the activation", () => {
     undefined,
     translate,
   );
-  expect(item.title).not.toContain("Belastungsmarker");
+  expect(item.title).not.toContain("Verschleißmarker");
   expect(effects).toHaveLength(1);
   expect(effects[0]!.title).toContain("Boreas");
-  expect(effects[0]!.title).toContain("1 Belastungsmarker");
+  expect(effects[0]!.title).toContain("1 Verschleißmarker");
 });
 
 it("rejects missing counter facts and malformed historical positions", () => {

@@ -1,5 +1,6 @@
 import {
   useId,
+  useContext,
   useLayoutEffect,
   useRef,
   useState,
@@ -19,6 +20,11 @@ import { actionPresentationText } from "../../i18n/action-presentation";
 import { useCardDisplayPresentations } from "./card-display-settings";
 
 import { OverflowAwareActionButton } from "../actions/ActionControls";
+import { IceCounterRepairSelectionContext } from "../actions/IceCounterRepairSelection";
+import {
+  iceCounterRepairGroupKey,
+  iceCounterRepairMenuActions,
+} from "../actions/ice-counter-repair-selection";
 
 export function CardActionsPopover({
   actions,
@@ -43,6 +49,10 @@ export function CardActionsPopover({
     text: string;
   } | null>(null);
   const locale = useLocale();
+  const iceRepairSelection = useContext(IceCounterRepairSelectionContext);
+  const menuActions = iceRepairSelection
+    ? iceCounterRepairMenuActions(actions)
+    : actions;
   const presentations = useCardDisplayPresentations();
   const showTooltip = (action: LegalAction, anchor: HTMLButtonElement) => {
     const text = anchor.dataset.tooltip;
@@ -131,18 +141,25 @@ export function CardActionsPopover({
       onScroll={() => setTooltip(null)}
     >
       <div className="cardActionList" ref={listRef}>
-        {actions.map((action, index) => {
+        {menuActions.map((action, index) => {
+          const repair =
+            iceRepairSelection && iceCounterRepairGroupKey(action) !== null;
           const reservation = action.type === "set_hosted_credit_reservation";
           const mode = cardActionModePresentation(
             action,
             presentations,
             locale,
           );
-          const actionLabel = reservation
-            ? actionPresentationText(locale, "actionReserveHostedCredits")
-            : mode?.label ?? actionLabelForAction(action);
+          const actionLabel = repair
+            ? actionPresentationText(locale, "actionRepairIce")
+            : reservation
+              ? actionPresentationText(locale, "actionReserveHostedCredits")
+              : (mode?.label ?? actionLabelForAction(action));
           const help = reservation
-            ? actionPresentationText(locale, "actionHostedCreditsReservationHelp")
+            ? actionPresentationText(
+                locale,
+                "actionHostedCreditsReservationHelp",
+              )
             : localizedCardCapabilityActionHelp(action, locale);
           const fullLabel =
             mode?.tooltip ?? (help ? `${actionLabel}. ${help}` : actionLabel);
@@ -151,7 +168,9 @@ export function CardActionsPopover({
               action={action}
               className="button actionButton cardActionButton"
               key={`${action.actionId}:${index}`}
-              onClick={() => onAction(action)}
+              onClick={() =>
+                repair ? iceRepairSelection.begin(action) : onAction(action)
+              }
               disabled={disabled}
               type="button"
               label={fullLabel}

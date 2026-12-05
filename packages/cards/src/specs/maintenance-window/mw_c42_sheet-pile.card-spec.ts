@@ -11,12 +11,12 @@ export const cardSpec = {
   text: {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
-      "At the beginning of each encounter with Sheet Pile, you may give it +4 strength for this encounter. If you do, place 1 strain counter on it at the end of this encounter.\n\n→ End the run.",
+      "At the beginning of each encounter with Sheet Pile, you may give it +4 strength for this encounter. If you do, place 1 wear counter on it at the end of this encounter.\n\n→ End the run.",
     localizations: {
       de: {
         title: "Spundwand",
         rulesText:
-          "Zu Beginn jeder Begegnung mit Spundwand darfst du ihr für diese Begegnung +4 Stärke geben. Wenn du das tust, lege am Ende dieser Begegnung 1 Belastungsmarker auf sie.\n\n→ Beende den Run.",
+          "Zu Beginn jeder Begegnung mit Spundwand darfst du ihr für diese Begegnung +4 Stärke geben. Wenn du das tust, lege am Ende dieser Begegnung 1 Verschleißmarker auf sie.\n\n→ Beende den Run.",
       },
     },
   },

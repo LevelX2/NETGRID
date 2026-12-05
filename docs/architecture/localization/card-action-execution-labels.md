@@ -35,7 +35,7 @@ verwenden denselben Resolver.
 - Englisch und Französisch decken alle aktuellen Mehrfachfähigkeiten im
   Katalog sowie alle benannten Wartungsfenster-Fähigkeiten ab.
   Geldeinnahme und Runstart beziehungsweise einzelnes Expose und Runstart-
-  Expose sowie Lastreglers Stärkeschub und örtlicher Belastungsabbau bleiben
+  Expose sowie Lastreglers Stärkeschub und örtlicher Verschleißabbau bleiben
   jeweils eigenständig benannt.
 - Die Oberflächensprache bestimmt diese Aktionslabels unabhängig von Karten-
   und Tooltip-Sprache.
@@ -102,7 +102,7 @@ Schadens-/Subroutinen- und Rückholwahlen dieselben Begriffe wie auf den
 Wartungsfenster-Karten. Boxenteams Fähigkeitslabel nennt Wartung;
 `repair_card` wird als „Wartung durchführen / Perform maintenance / Effectuer
 la maintenance“ angezeigt. Der öffentliche Zustand heißt „Überlastet /
-Overloaded / En surcharge“. Belastungsabbau bleibt ausdrücklich Reparatur.
+Overloaded / En surcharge“. Verschleißabbau bleibt ausdrücklich Reparatur.
 Die Aktionsliste bindet den gewarteten Kartennamen an die bekannte Quelle
 der aktuellen PlayerView; das Kartenmenü verwendet den kurzen Standardtext.
 Die nativen Menüregressionen in `features/cards/maintenance-state.test.tsx`

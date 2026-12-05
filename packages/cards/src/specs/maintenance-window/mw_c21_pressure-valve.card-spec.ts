@@ -11,7 +11,7 @@ export const cardSpec = {
   text: {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
-      "Once per run: The ice being encountered on this fort gets +4 strength for this encounter and 1 strain counter at encounter end (−1 strength per counter; minimum total strength 0).\n\nRepair: 1 action + 1 credit: Remove all strain counters from one of your ice with strain on this fort.",
+      "Once per run: The ice being encountered on this fort gets +4 strength for this encounter and 1 wear counter at encounter end (−1 strength per counter; minimum total strength 0).\n\nRepair: 1 action + 1 credit: Remove all wear counters from one of your ice with wear on this fort.",
     capabilityText: [
       {
         capabilityKey: capabilityKey("boost_current_encounter_ice_strength"),
@@ -19,14 +19,14 @@ export const cardSpec = {
       },
       {
         capabilityKey: capabilityKey("remove_local_ice_strain"),
-        actionLabel: "Load Regulator: remove all strain from one local ice",
+        actionLabel: "Load Regulator: remove all wear from one local ice",
       },
     ],
     localizations: {
       de: {
         title: "Lastregler",
         rulesText:
-          "Einmal pro Run: Das ICE, dem der Runner auf diesem Fort gerade begegnet, erhält für diese Begegnung +4 Stärke und bei deren Ende 1 Belastungsmarker (je −1 Stärke; Gesamtstärke mindestens 0).\n\nReparatur: 1 Aktion + 1 Credit: Entferne alle Belastungsmarker eines eigenen belasteten ICE auf diesem Fort.",
+          "Einmal pro Run: Das ICE, dem der Runner auf diesem Fort gerade begegnet, erhält für diese Begegnung +4 Stärke und bei deren Ende 1 Verschleißmarker (je −1 Stärke; Gesamtstärke mindestens 0).\n\nReparatur: 1 Aktion + 1 Credit: Entferne alle Verschleißmarker eines eigenen verschlissenen ICE auf diesem Fort.",
         capabilityText: [
           {
             capabilityKey: capabilityKey(
@@ -37,7 +37,7 @@ export const cardSpec = {
           {
             capabilityKey: capabilityKey("remove_local_ice_strain"),
             actionLabel:
-              "Lastregler: alle Belastung eines örtlichen ICE entfernen",
+              "Lastregler: allen Verschleiß eines örtlichen ICE entfernen",
           },
         ],
       },

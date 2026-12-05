@@ -5268,6 +5268,8 @@ export type VisibleCard = {
     | "start_of_corp_turn_credits";
   strength?: number;
   strengthModifier?: number;
+  /** Current ICE encounter modifier, already included in strength; expires at encounter end. */
+  encounterStrengthModifier?: number;
   /** Engine-quoted strength after an encounter pump resets. Present only when
    * it differs from strength; absence means unchanged strength. Retains hosted,
    * counter, turn and run modifiers; known installed Runner programs only. */

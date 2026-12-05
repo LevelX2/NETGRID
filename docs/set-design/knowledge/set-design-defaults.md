@@ -214,7 +214,7 @@ bleiben, regelt die jeweilige Mechanik.
 Ein als Virus entworfenes Programm führt zusätzlich den Untertyp `Virus` in
 der Typzeile: `Programm – Virus` beziehungsweise `Program – Virus`. Der
 Kartenname bleibt davon unabhängig. Der Untertyp macht andere Marker auf
-derselben Karte nicht automatisch zu Virusmarkern. Entwicklungs-, Belastungs-
+derselben Karte nicht automatisch zu Virusmarkern. Entwicklungs-, Verschleiß-
 und Wartungsmarker sowie Creditvorräte behalten ihre eigene Bedeutung.
 Virusbereinigung entfernt ausschließlich als Virusmarker definierte Marker
 im angegebenen Zielbereich; eine gleiche Wirkung wie eine Stärkesenkung

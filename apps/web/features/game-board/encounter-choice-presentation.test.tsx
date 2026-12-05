@@ -100,7 +100,7 @@ function renderChoice(
 
 const expected = {
   de: {
-    add: "Subroutine für 1 Belastungsmarker",
+    add: "Subroutine für 1 Verschleißmarker",
     decline: "Unverändert lassen",
     prompt:
       "Für diese Begegnung eine Subroutine voranstellen, die ein Runnerprogramm trasht?",
@@ -110,7 +110,7 @@ const expected = {
     missing: "Kein passender Eisbrecher für dieses ICE verfügbar.",
   },
   en: {
-    add: "Add subroutine for 1 strain counter",
+    add: "Add subroutine for 1 wear counter",
     decline: "Leave unchanged",
     prompt:
       "For this encounter, add a subroutine before the others that trashes a Runner program?",

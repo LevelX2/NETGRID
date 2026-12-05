@@ -1,5 +1,6 @@
 "use client";
 
+import { useContext } from "react";
 import {
   optionPresentation,
   type SelectionId,
@@ -58,6 +59,15 @@ import {
 } from "./SecurityPurgeChoicePanel";
 import { type DisplayVisibleCard } from "../cards/card-view-model";
 import { useCardDisplayPresentations } from "../cards/card-display-settings";
+import { actionPresentationText } from "../../i18n/action-presentation";
+import {
+  IceCounterRepairSelectionContext,
+  IceCounterRepairSelectionPanel,
+} from "./IceCounterRepairSelection";
+import {
+  iceCounterRepairGroupKey,
+  iceCounterRepairMenuActions,
+} from "./ice-counter-repair-selection";
 
 export function LegalActionsPanel({
   view,
@@ -123,6 +133,26 @@ export function LegalActionsPanel({
   const locale = useLocale();
   const cardChoiceT = useTranslations("Actions.cardChoice");
   const cardPresentationsById = useCardDisplayPresentations();
+  const iceRepairSelection = useContext(IceCounterRepairSelectionContext);
+  if (iceRepairSelection?.active)
+    return (
+      <IceCounterRepairSelectionPanel
+        selection={iceRepairSelection}
+        view={view}
+        disabled={disabled}
+      />
+    );
+  const menuActions = (actions: LegalAction[]) =>
+    iceRepairSelection ? iceCounterRepairMenuActions(actions) : actions;
+  const actionLabel = (action: LegalAction) =>
+    iceRepairSelection && iceCounterRepairGroupKey(action) !== null
+      ? actionPresentationText(locale, "actionRepairIce")
+      : runAwareActionButtonLabel(view, action, cardPresentationsById, locale);
+  const selectAction = (action: LegalAction) => {
+    if (iceRepairSelection && iceCounterRepairGroupKey(action) !== null)
+      iceRepairSelection.begin(action);
+    else onAction(action);
+  };
   const setupChoice =
     view.pendingChoice?.source === "setup.mulligan"
       ? view.pendingChoice
@@ -404,13 +434,8 @@ export function LegalActionsPanel({
         onFloatPanel={onFloatPanel}
       />
       <div className="actions">
-        {primaryActions.map((action) => {
-          const label = runAwareActionButtonLabel(
-            view,
-            action,
-            cardPresentationsById,
-            locale,
-          );
+        {menuActions(primaryActions).map((action) => {
+          const label = actionLabel(action);
           return (
             <OverflowAwareActionButton
               action={action}
@@ -418,7 +443,7 @@ export function LegalActionsPanel({
               key={action.actionId}
               label={label}
               tone={actionButtonTone(view, action)}
-              onClick={() => onAction(action)}
+              onClick={() => selectAction(action)}
               disabled={disabled}
               data-testid="action-button"
               data-action-type={action.type}
@@ -439,13 +464,8 @@ export function LegalActionsPanel({
                 <X size={14} />
               </button>
             </div>
-            {contextualActions.map((action) => {
-              const label = runAwareActionButtonLabel(
-                view,
-                action,
-                cardPresentationsById,
-                locale,
-              );
+            {menuActions(contextualActions).map((action) => {
+              const label = actionLabel(action);
               return (
                 <OverflowAwareActionButton
                   action={action}
@@ -453,7 +473,7 @@ export function LegalActionsPanel({
                   key={action.actionId}
                   label={label}
                   tone={actionButtonTone(view, action)}
-                  onClick={() => onAction(action)}
+                  onClick={() => selectAction(action)}
                   disabled={disabled}
                   data-testid="action-button"
                   data-action-type={action.type}

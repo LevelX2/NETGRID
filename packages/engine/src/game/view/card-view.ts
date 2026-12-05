@@ -1,5 +1,8 @@
 import { icebreakerStrengthModifier } from "../../ability-engine/icebreaker-strength-modifiers";
-import { runnerIceStrengthReductionsIgnored } from "../../ability-engine/encounter-ice-strength";
+import {
+  encounterIceStrengthBonusFor,
+  runnerIceStrengthReductionsIgnored,
+} from "../../ability-engine/encounter-ice-strength";
 import { relativeIceStrengthBonusFor } from "../../mechanics/relative-ice-strength";
 import { isRemoteServerId } from "@netgrid/shared";
 import { CARD_DEFINITIONS_BY_ID } from "../../card-definitions";
@@ -183,6 +186,8 @@ function visibleKnownCardWithReferenceViewer(
           visibleStrength,
         )
       : undefined;
+  const encounterStrengthModifier =
+    definition.type === "ice" ? encounterIceStrengthBonusFor(state, id) : 0;
   const overadvance = overadvanceViewFields(
     cardImplementationForDefinitionId(definition.id),
   );
@@ -267,6 +272,7 @@ function visibleKnownCardWithReferenceViewer(
     ...(visibleStrengthModifier !== undefined
       ? { strengthModifier: visibleStrengthModifier }
       : {}),
+    ...(encounterStrengthModifier !== 0 ? { encounterStrengthModifier } : {}),
     ...(definition.agendaPoints !== undefined
       ? { agendaPoints: definition.agendaPoints }
       : {}),
@@ -951,6 +957,14 @@ function specialCounterDisplays(
       label: "Pattel-Counter",
       ariaLabelName: "Pattel-Counter",
       counterType: "pattel",
+      usageHint: "status_marker",
+    }),
+    ...singleCounterDisplay(counters.strain, {
+      id: "strain",
+      displayKind: "generic_counter",
+      label: "Verschleißmarker",
+      ariaLabelName: "Verschleißmarker",
+      counterType: "strain",
       usageHint: "status_marker",
     }),
     ...singleCounterDisplay(counters.breaker_strength_penalty, {
