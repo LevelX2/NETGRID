@@ -3876,7 +3876,7 @@ export default function Page() {
   ]);
 
   useEffect(() => {
-    if (!payload) return;
+    if (!payload || presentationIndexStatus !== "ready") return;
     const latestId = payload.playerView.publicEvents.at(-1)?.eventId ?? null;
     const lastSeen = lastSeenCueEventIdRef.current;
     if (lastSeen === null) {
@@ -4006,6 +4006,7 @@ export default function Page() {
     payload?.side,
     catalogDetailsById,
     catalogCardPresentationsById,
+    presentationIndexStatus,
     chronicleTranslate,
     locale,
   ]);
@@ -7656,6 +7657,7 @@ export default function Page() {
                           side={payload.side}
                           cardDetailsById={catalogDetailsById}
                           cardPresentationsById={catalogCardPresentationsById}
+                          cardPresentationStatus={presentationIndexStatus}
                           displayMode={cardDisplayMode}
                           detailMode={chronicleDetailMode}
                           cardLanguage={cardLanguage}

@@ -49,6 +49,7 @@ import {
 } from "../../app/chronicleGrouping";
 import { type DisplayVisibleCard } from "../cards/card-view-model";
 import { catalogCardPresentationsFor } from "../catalog/catalog-card-presentations";
+import type { CatalogLoadStatus } from "../catalog/catalog-types";
 import {
   type CardDisplayMode,
   type CardLanguage,
@@ -311,6 +312,7 @@ export function ChroniclePanel({
   side,
   cardDetailsById,
   cardPresentationsById,
+  cardPresentationStatus = "ready",
   displayMode,
   detailMode,
   cardLanguage,
@@ -321,6 +323,7 @@ export function ChroniclePanel({
   side: Side;
   cardDetailsById: Record<string, CatalogCardDetail>;
   cardPresentationsById?: PublicCardPresentationsById;
+  cardPresentationStatus?: CatalogLoadStatus;
   displayMode: CardDisplayMode;
   detailMode: ChronicleDetailMode;
   cardLanguage: CardLanguage;
@@ -333,6 +336,7 @@ export function ChroniclePanel({
     () => new Set(),
   );
   const entries = useMemo(() => {
+    if (cardPresentationStatus !== "ready") return [];
     const presentationEvents = coalesceAiPumpPresentationEvents(
       coalesceForcedRezTargetPresentationEvents(events),
     );
@@ -369,6 +373,7 @@ export function ChroniclePanel({
     side,
     cardDetailsById,
     cardPresentationsById,
+    cardPresentationStatus,
     translate,
     cardLanguage,
   ]);
@@ -417,7 +422,18 @@ export function ChroniclePanel({
       </div>
       {!collapsed ? (
         <div className="chronicleList">
-          {entries.length === 0 ? (
+          {cardPresentationStatus !== "ready" ? (
+            <p
+              className="meta"
+              role={cardPresentationStatus === "error" ? "alert" : "status"}
+            >
+              {t(
+                cardPresentationStatus === "error"
+                  ? "panel.catalogLoadFailed"
+                  : "panel.catalogLoading",
+              )}
+            </p>
+          ) : entries.length === 0 ? (
             <p className="meta">{t("panel.empty")}</p>
           ) : null}
           {groupedEntries.map((group) => {

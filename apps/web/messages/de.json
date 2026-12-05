@@ -2115,6 +2115,8 @@
       "expand": "Spielchronik ausklappen",
       "collapse": "Spielchronik einklappen",
       "empty": "Noch keine Einträge.",
+      "catalogLoading": "Kartentitel für die Spielchronik werden geladen …",
+      "catalogLoadFailed": "Die Spielchronik konnte nicht geladen werden: Kartentitel fehlen.",
       "expandGroup": "{group} ausklappen",
       "collapseGroup": "{group} einklappen"
     },

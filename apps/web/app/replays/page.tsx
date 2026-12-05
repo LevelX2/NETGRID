@@ -429,6 +429,7 @@ export default function ReplayPage() {
                   actionCapacities={replayActionCapacities}
                   showResourceStats={!resourceStripVisible}
                   cardPresentationsById={cardPresentationsById}
+                  cardPresentationStatus={presentationIndex?.status ?? "loading"}
                   cardDetailsById={cardDetailsById}
                   cardDisplayMode={boardSettings.cardDisplayMode}
                   chronicleDetailMode={boardSettings.chronicleDetailMode}

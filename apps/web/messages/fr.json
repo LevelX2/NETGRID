@@ -2186,6 +2186,8 @@
       "expand": "Développer la chronique du jeu",
       "collapse": "Réduire la chronique du jeu",
       "empty": "Aucune entrée pour l'instant.",
+      "catalogLoading": "Chargement des noms de cartes pour la chronique …",
+      "catalogLoadFailed": "La chronique n’a pas pu être chargée : les noms de cartes sont manquants.",
       "expandGroup": "Développer {group}",
       "collapseGroup": "Réduire {group}"
     },
