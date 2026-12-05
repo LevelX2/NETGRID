@@ -11,6 +11,7 @@ import {
   unlinkSync,
   readdirSync,
   realpathSync,
+  constants,
 } from "node:fs";
 import { createHash, randomUUID } from "node:crypto";
 import path from "node:path";
@@ -446,6 +447,21 @@ export async function publishProductionLayout(
   return files;
 }
 
+async function refreshProductionCode(
+  production: CardProduction,
+): Promise<void> {
+  await rebaseProductionCode(production, await codeFiles(production), {
+    prepare: prepareProductionDependencies,
+    remove: (copy) => {
+      for (const [relative] of productionDependencyLinks(copy)) {
+        const link = path.join(copy.workspace, relative);
+        if (existsSync(link) && lstatSync(link).isSymbolicLink())
+          unlinkSync(link);
+      }
+    },
+  });
+}
+
 export async function prepareProduction(input: AgentInput): Promise<void> {
   const basic = input.basicDesign!;
   const production = basic.production!;
@@ -566,6 +582,10 @@ export async function prepareProduction(input: AgentInput): Promise<void> {
     atomicJson(recordFile, job);
   }
   prepareProductionDependencies(production);
+  if (production.stage === "implementation")
+    await withProductionSource(production.sourceRepository, () =>
+      refreshProductionCode(production),
+    );
   atomicJson(snapshotFile(production), {
     sourceRepository: production.workspace,
     setProject: {
@@ -838,25 +858,28 @@ export async function integrateProductionCode(
   ]);
   // Merge against the checked base separately for committed and working
   // content. A changed context line is not itself a conflicting edit.
-  ensure(
-    (
-      await gitAsync(production.sourceRepository, [
-        "diff",
-        "--cached",
-        "--name-only",
-      ])
-    ).trim() === "",
-    "PRODUCTION_INTEGRATION_BUSY",
-    "Andere vorgemerkte Git-Änderungen vor der automatischen Integration abschließen.",
-    409,
-  );
-  const indexes = ["head", "working"].map((kind) =>
+  const indexes = ["head", "working", "staged"].map((kind) =>
     path.join(rootOf(production), `integration-${randomUUID()}-${kind}.index`),
   );
+  const sourceIndex = path.resolve(
+    production.sourceRepository,
+    (
+      await gitAsync(production.sourceRepository, [
+        "rev-parse",
+        "--git-path",
+        "index",
+      ])
+    ).trim(),
+  );
+  const indexBefore = readFileSync(sourceIndex);
+  const indexLock = `${sourceIndex}.lock`;
+  let ownsIndexLock = false;
   const indexedGit = (index: string, args: string[], input?: string | Buffer) =>
     gitAsync(production.sourceRepository, args, index, input);
   try {
-    for (const index of indexes) await indexedGit(index!, ["read-tree", head]);
+    for (const index of indexes.slice(0, 2))
+      await indexedGit(index!, ["read-tree", head]);
+    writeFileSync(indexes[2]!, indexBefore);
     const tracked = new Set(
       (
         await gitAsync(production.sourceRepository, [
@@ -889,6 +912,27 @@ export async function integrateProductionCode(
       "--",
       ...files,
     ]);
+    // Merge the exact committed delta into the existing staged tree as well.
+    // Independent staged hunks, including those in a shared file, stay staged
+    // and never become part of this card's commit.
+    if (headPatch)
+      await indexedGit(
+        indexes[2]!,
+        ["apply", "--cached", "--3way", "-"],
+        headPatch,
+      );
+    const commit = headPatch
+      ? (
+          await gitAsync(production.sourceRepository, [
+            "commit-tree",
+            headAfter,
+            "-p",
+            head,
+            "-m",
+            `feat(cards): implement approved studio card ${sessionId}`,
+          ])
+        ).trim()
+      : null;
     // Only the new committed delta belongs in the working copy. Reapplying
     // the whole old patch would also remerge context already on current HEAD.
     if (headPatch)
@@ -910,36 +954,52 @@ export async function integrateProductionCode(
     // final guarded publication remains synchronous so revocation cannot run
     // between its source writes and commit.
     assertCurrent();
+    try {
+      copyFileSync(indexes[2]!, indexLock, constants.COPYFILE_EXCL);
+      ownsIndexLock = true;
+    } catch (error) {
+      ensure(
+        (error as NodeJS.ErrnoException).code !== "EEXIST",
+        "PRODUCTION_INTEGRATION_BUSY",
+        "Der Quellindex wird gerade von einem anderen Git-Vorgang verwendet.",
+        409,
+      );
+      throw error;
+    }
     ensure(
       git(production.sourceRepository, ["rev-parse", "HEAD"]).trim() === head &&
-        git(production.sourceRepository, [
-          "diff",
-          "--cached",
-          "--name-only",
-        ]).trim() === "",
+        sha(readFileSync(sourceIndex)) === sha(indexBefore),
       "PRODUCTION_INTEGRATION_BUSY",
       "Git-Stand wurde während der Zusammenführung verändert.",
       409,
     );
     if (workingPatch)
       git(production.sourceRepository, ["apply", "--check", "-"], workingPatch);
-    if (headPatch)
-      git(
-        production.sourceRepository,
-        ["apply", "--cached", "--check", "-"],
-        headPatch,
-      );
     if (workingPatch)
       git(production.sourceRepository, ["apply", "-"], workingPatch);
-    if (headPatch) {
-      git(production.sourceRepository, ["apply", "--cached", "-"], headPatch);
-      git(production.sourceRepository, [
-        "commit",
-        "-m",
-        `feat(cards): implement approved studio card ${sessionId}`,
-      ]);
+    try {
+      if (commit)
+        git(production.sourceRepository, [
+          "update-ref",
+          "-m",
+          `commit: implement approved studio card ${sessionId}`,
+          "HEAD",
+          commit,
+          head,
+        ]);
+    } catch (error) {
+      if (workingPatch)
+        git(
+          production.sourceRepository,
+          ["apply", "--reverse", "-"],
+          workingPatch,
+        );
+      throw error;
     }
+    renameSync(indexLock, sourceIndex);
+    ownsIndexLock = false;
   } finally {
+    if (ownsIndexLock) unlinkSync(indexLock);
     for (const index of indexes) if (existsSync(index)) unlinkSync(index);
   }
   return files;
@@ -1208,16 +1268,7 @@ export async function verifyProduction(
         progress(
           "Führe Kartenquellen mit dem aktuellen Stand zusammen und aktualisiere betroffene Register.",
         );
-        await rebaseProductionCode(production, await codeFiles(production), {
-          prepare: prepareProductionDependencies,
-          remove: (copy) => {
-            for (const [relative] of productionDependencyLinks(copy)) {
-              const link = path.join(copy.workspace, relative);
-              if (existsSync(link) && lstatSync(link).isSymbolicLink())
-                unlinkSync(link);
-            }
-          },
-        });
+        await refreshProductionCode(production);
         assertCurrent();
         await checkImplementation(input, checks, signal, progress);
         assertCurrent();

@@ -30,6 +30,16 @@ export const cardSpec = {
         title: "Makler",
         rulesText:
           "Du darfst pro Zug nur eine der folgenden Fähigkeiten und diese nur einmal nutzen.\n\nA: Lege [3] aus der Bank darauf.\n\nA: Nimm alle Credits darauf.",
+        capabilityText: [
+          {
+            capabilityKey: capabilityKey("store_credits"),
+            actionLabel: "3 Credits hinterlegen",
+          },
+          {
+            capabilityKey: capabilityKey("withdraw_credits"),
+            actionLabel: "Alle hinterlegten Credits nehmen",
+          },
+        ],
       },
     },
   },

@@ -139,10 +139,28 @@ test("Parallele Karten werden aus ihren Autorenquellen zusammengeführt und das 
   git(source, "add", ".");
   git(source, "commit", "--quiet", "-m", "Other card integrated");
   const current = git(source, "rev-parse", "HEAD");
-  const production = { sourceRepository: source, workspace } as CardProduction;
+  const approvalHash = "a".repeat(64);
+  const production = {
+    sourceRepository: source,
+    workspace,
+    runtimeRepository: realpathSync(new URL("../../..", import.meta.url)),
+    stage: "implementation",
+    results: [],
+    artifact: {
+      hash: "b".repeat(64),
+      content: { kind: "card" },
+      projectId: "fixture",
+      baseSetRevision: 0,
+    },
+  } as unknown as CardProduction;
   writeFileSync(
     path.join(root, "job/job.json"),
-    JSON.stringify({ base, workspace }),
+    JSON.stringify({
+      base,
+      workspace,
+      approvalHash,
+      artifactHash: production.artifact.hash,
+    }),
   );
   const original = readFileSync(
     path.join(workspace, "packages/cards/src/specs/c.card-spec.ts"),
@@ -162,27 +180,9 @@ test("Parallele Karten werden aus ihren Autorenquellen zusammengeführt und das 
       materializationHeartbeats++;
   }, 10);
   try {
-    await rebaseProductionCode(
-      production,
-      [
-        indexPath,
-        scenarioPath,
-        "packages/cards/src/specs/c.card-spec.ts",
-        sharedFile,
-      ],
-      {
-        prepare: (copy) =>
-          symlinkSync(
-            path.join(source, "node_modules"),
-            path.join(copy.workspace, "node_modules"),
-            "junction",
-          ),
-        remove: (copy) => {
-          const link = path.join(copy.workspace, "node_modules");
-          if (existsSync(link)) unlinkSync(link);
-        },
-      },
-    );
+    await prepareProduction({
+      basicDesign: { production, approval: { decisionHash: approvalHash } },
+    } as AgentInput);
   } finally {
     clearInterval(heartbeat);
   }
@@ -947,6 +947,167 @@ for (const conflict of [false, true])
       );
       assert.equal(git(source, "diff", "--cached", "--name-only"), "");
       assert.equal(git(source, "diff", "--name-only"), "cards.md");
+    }
+  });
+
+for (const staged of ["unrelated", "same_file", "conflict"] as const)
+  test(`Codeübernahme erhält fremde vorgemerkte Änderungen und committet nur das Kartendelta: ${staged}`, async (t) => {
+    const root = mkdtempSync(path.join(tmpdir(), "netgrid-production-staged-"));
+    t.after(() => {
+      assert.equal(path.dirname(path.resolve(root)), path.resolve(tmpdir()));
+      rmSync(root, { recursive: true });
+    });
+    const source = path.join(root, "source"),
+      workspace = path.join(root, "checkout");
+    mkdirSync(source);
+    const git = (cwd: string, ...args: string[]) =>
+      execFileSync("git", args, {
+        cwd,
+        encoding: "utf8",
+        windowsHide: true,
+      }).trim();
+    git(source, "init", "--quiet");
+    git(source, "config", "user.name", "NETGRID fixture");
+    git(source, "config", "user.email", "fixture@netgrid.invalid");
+    git(source, "config", "core.autocrlf", "false");
+    const base = [
+      "Karte A: alt",
+      ...Array.from({ length: 10 }, (_, n) => `Trenner A ${n}`),
+      "Karte B: alt",
+      ...Array.from({ length: 10 }, (_, n) => `Trenner B ${n}`),
+      "Karte C: alt",
+      "",
+    ].join("\n");
+    writeFileSync(path.join(source, "cards.md"), base);
+    writeFileSync(path.join(source, "remove.txt"), "Fremde Datei\n");
+    git(source, "add", ".");
+    git(source, "commit", "--quiet", "-m", "Base");
+    git(source, "worktree", "add", "--quiet", "--detach", workspace);
+    const authored = base.replace("Karte A: alt", "Karte A: implementiert");
+    writeFileSync(path.join(workspace, "cards.md"), authored);
+    if (staged === "unrelated") {
+      writeFileSync(
+        path.join(source, "added.txt"),
+        "Fremde vorgemerkte Arbeit\n",
+      );
+      unlinkSync(path.join(source, "remove.txt"));
+    } else {
+      writeFileSync(
+        path.join(source, "cards.md"),
+        base.replace(
+          staged === "conflict" ? "Karte A: alt" : "Karte B: alt",
+          staged === "conflict" ? "Karte A: fremd" : "Karte B: vorgemerkt",
+        ),
+      );
+    }
+    git(source, "add", "-A");
+    const stagedBefore = git(source, "diff", "--cached", "--binary");
+    const working = readFileSync(path.join(source, "cards.md"), "utf8").replace(
+      "Karte C: alt",
+      "Karte C: uncommittet",
+    );
+    writeFileSync(path.join(source, "cards.md"), working);
+    const head = git(source, "rev-parse", "HEAD");
+    const production = {
+      workspace,
+      sourceRepository: source,
+    } as CardProduction;
+    if (staged === "conflict") {
+      await assert.rejects(() =>
+        integrateProductionCode(production, "staged-fixture", () => {}),
+      );
+      assert.equal(git(source, "rev-parse", "HEAD"), head);
+      assert.equal(
+        readFileSync(path.join(source, "cards.md"), "utf8"),
+        working,
+      );
+    } else {
+      await integrateProductionCode(production, "staged-fixture", () => {});
+      assert.equal(git(source, "show", "HEAD:cards.md"), authored.trim());
+      assert.equal(
+        git(source, "diff-tree", "--no-commit-id", "--name-only", "-r", "HEAD"),
+        "cards.md",
+      );
+      assert.equal(
+        readFileSync(path.join(source, "cards.md"), "utf8"),
+        working.replace("Karte A: alt", "Karte A: implementiert"),
+      );
+      const integrated = git(source, "rev-parse", "HEAD");
+      await integrateProductionCode(production, "staged-fixture", () => {});
+      assert.equal(git(source, "rev-parse", "HEAD"), integrated);
+    }
+    const stagedAfter = git(source, "diff", "--cached", "--binary");
+    if (staged === "same_file") {
+      assert.equal(
+        git(source, "show", ":cards.md"),
+        authored.replace("Karte B: alt", "Karte B: vorgemerkt").trim(),
+      );
+      // The committed card hunk necessarily changes both blob IDs; the
+      // foreign staged diff itself must retain every original hunk.
+      const hunks = (patch: string) => patch.replace(/^index .*\n/gm, "");
+      assert.equal(hunks(stagedAfter), hunks(stagedBefore));
+    } else assert.equal(stagedAfter, stagedBefore);
+    assert.equal(existsSync(path.join(source, ".git/index.lock")), false);
+  });
+
+for (const concurrent of ["index_changed", "index_locked"] as const)
+  test(`Codeübernahme veröffentlicht bei gleichzeitiger Indexänderung nichts und erhält fremde Locks: ${concurrent}`, async (t) => {
+    const root = mkdtempSync(path.join(tmpdir(), "netgrid-production-index-"));
+    t.after(() => {
+      assert.equal(path.dirname(path.resolve(root)), path.resolve(tmpdir()));
+      rmSync(root, { recursive: true });
+    });
+    const source = path.join(root, "source"),
+      workspace = path.join(root, "checkout");
+    mkdirSync(source);
+    const git = (cwd: string, ...args: string[]) =>
+      execFileSync("git", args, {
+        cwd,
+        encoding: "utf8",
+        windowsHide: true,
+      }).trim();
+    git(source, "init", "--quiet");
+    git(source, "config", "user.name", "NETGRID fixture");
+    git(source, "config", "user.email", "fixture@netgrid.invalid");
+    writeFileSync(path.join(source, "card.ts"), "export const value = 1;\n");
+    git(source, "add", ".");
+    git(source, "commit", "--quiet", "-m", "Base");
+    git(source, "worktree", "add", "--quiet", "--detach", workspace);
+    writeFileSync(path.join(workspace, "card.ts"), "export const value = 2;\n");
+    const head = git(source, "rev-parse", "HEAD");
+    const lock = path.join(source, ".git/index.lock");
+    await assert.rejects(
+      () =>
+        integrateProductionCode(
+          { workspace, sourceRepository: source } as CardProduction,
+          "concurrent-fixture",
+          () => {
+            if (concurrent === "index_locked")
+              writeFileSync(lock, "foreign lock");
+            else {
+              writeFileSync(
+                path.join(source, "foreign.ts"),
+                "export const foreign = true;\n",
+              );
+              git(source, "add", "foreign.ts");
+            }
+          },
+        ),
+      { code: "PRODUCTION_INTEGRATION_BUSY" },
+    );
+    assert.equal(git(source, "rev-parse", "HEAD"), head);
+    assert.equal(
+      readFileSync(path.join(source, "card.ts"), "utf8"),
+      "export const value = 1;\n",
+    );
+    if (concurrent === "index_locked")
+      assert.equal(readFileSync(lock, "utf8"), "foreign lock");
+    else {
+      assert.equal(
+        git(source, "diff", "--cached", "--name-only"),
+        "foreign.ts",
+      );
+      assert.equal(existsSync(lock), false);
     }
   });
 
