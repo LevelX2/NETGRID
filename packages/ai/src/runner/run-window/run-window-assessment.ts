@@ -13,6 +13,7 @@ import {
   completeEncounterBreakerPayment,
   completeCancellableEncounterPayment,
   completeCurrentEncounterEconomics,
+  encounterPaymentLosesUnknownIceCoverage,
   nextEncounterDamageMarkerPayment,
   programProtectionEncounterPayment,
 } from "./run-window-encounter-payment";
@@ -1220,6 +1221,43 @@ function runnerRunWindowActionAssessment(
     currentPaidRisk?.paymentLosesKnownTerminalPath
   )
     return { admissible: false, evidenceCodes: currentPaidRisk.evidenceCodes };
+  // A cheap current encounter is not equivalent to keeping the rig usable
+  // at an unresolved inner ICE. Compare only current, admitted complete
+  // payments under this same root's reserve; never assume the hidden ICE type.
+  if (
+    currentEncounterPayment &&
+    encounterPaymentLosesUnknownIceCoverage(input, currentEncounterPayment) &&
+    input.legalActions.some((alternative) => {
+      if (
+        alternative.actionId === action.actionId ||
+        runnerRunWindowPlanStepExclusion(
+          input,
+          alternative,
+          dependencies,
+          runOrigin,
+        ) ||
+        dependencies.runnerEncounterActionExclusion(
+          input,
+          alternative,
+          runnerRunWindowEncounterRequiredHandFloor(runOrigin),
+        )
+      )
+        return false;
+      const payment = completeEncounterBreakerPayment(input, alternative);
+      return (
+        payment !== undefined &&
+        !encounterPaymentLosesUnknownIceCoverage(input, payment) &&
+        runnerRunRiskContractReassessment(input, runOrigin, payment)
+          ?.decision === "preserve_continuation"
+      );
+    })
+  )
+    return {
+      admissible: false,
+      evidenceCodes: [
+        "runner_preserve_breaker_coverage_before_unknown_inner_ice",
+      ],
+    };
   const currentEncounterEconomics =
     currentEncounterPayment &&
     currentPaidRisk?.decision === "preserve_continuation"
