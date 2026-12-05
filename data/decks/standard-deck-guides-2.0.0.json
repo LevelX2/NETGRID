@@ -6559,13 +6559,14 @@
     },
     {
       "standardDeckId": "standard_corp_mauerwerk_zum_werkspreis",
-      "sourceDeckVersion": "0.1.0",
-      "sourceDeckHash": "standard-deck:004a80f1",
-      "sourceAnalysisHash": "deck-analysis:0a0ee12d",
-      "sourceAnalysisInputHash": "deck-analysis-input:09741591",
+      "sourceDeckVersion": "0.2.0",
+      "sourceDeckHash": "standard-deck:a8341354",
+      "sourceAnalysisHash": "deck-analysis:0ff662e2",
+      "sourceAnalysisInputHash": "deck-analysis-input:76626466",
       "reviewedAt": "2026-12-04",
       "analysis": {
         "primaryStrategyIds": [
+          "corp.fast_advance",
           "corp.ambush_bluff",
           "corp.remote_scoring",
           "corp.rush_score"
@@ -6575,115 +6576,113 @@
       },
       "contentByLocale": {
         "de": {
-          "summary": "Ein Wall-Deck mit 45 Karten, 20 Agendapunkten und 15 Runstoppern. Kalibrierstation und Chester Mix senken Rez- und Installationskosten; 33 Karten stammen aus Wartungsfenster.",
-          "deckIdea": "Baue ein tiefes Wertungsfort aus ausschließlich Walls. Die 15 ICE kosten gedruckt im Mittel 4 Credits zum Rezzen, mit einer örtlichen Kalibrierstation im Mittel 2. Chester Mix spart zusätzlich bei jeder weiteren Installation auf seinem Fort. Stadtnetz Jerusalem verstärkt denselben Plan mit einem weiteren Rezrabatt und +1 Stärke. Experimentelle KI bedroht den Wallbreaker, ohne eine zweite ICE-Sorte ins Deck zu nehmen. Die Falle benötigt einen tatsächlichen Zugriff und ist keine garantierte Programmentsorgung.",
+          "summary": "45 Karten, 20 Agendapunkte und 15 Walls. Örtliche Rez- und Installationsrabatte finanzieren frühe Wertungen; 28 Karten stammen aus Wartungsfenster.",
+          "deckIdea": "Kalibrierstation und Chester Mix bauen günstige Wall-Verteidigung auf. Das gesparte Geld ermöglicht schnelle Agenda-Wertungen: Personalabbau und Der nächste Großauftrag benötigen drei Entwicklungsmarker und können mit Systematischer Stellenabbau noch im Installationszug gewertet werden. Experimentelle KI bedroht den Wallbreaker als angenommener Zugriffsköder. Alle ICE bleiben Walls.",
           "gamePlan": {
-            "opening": "Behalte Einkommen und bezahlbare Walls, möglichst zusammen mit einem Rabatt-Upgrade. Sichere zuerst die bedrohte Zentrale. Sicherheit zahlt sich aus bringt nach verdeckter ICE-Installation den Zusatzcredit; baue Rechenzeit zu vermieten auf, wenn die nächste Zahlung realistisch ist. Rezze Chester Mix vor weiteren ICE-Installationen auf seinem Fort.",
-            "midgame": "Konzentriere Kalibrierstation und Chester Mix auf den Wertungsfort und verteile übrige Stationen auf angegriffene Zentralen. Wähle bei jedem Stationsrez Wall. Boreas gehört nach außen; Verbundwall und Feuerwall tragen die inneren Schichten. Werte Bauplan nach Maß und Anlaufreserve hinter dem bezahlbaren Schutz. Bluffe Experimentelle KI mit Entwicklungsmarkern wie eine Agenda und halte ihren Rezpreis zurück.",
-            "endgame": "Wandle die günstige Verteidigung in Agendapunkte um. Betrieb auf Verschleiß macht belastete Spundwände oder durch Lastregler belastete Walls mehrschichtig. Repariere nur nach Abwägung von Stärkegewinn und wegfallender Bonus-Subroutine. Wird der passende Breaker durch die Falle getrasht, nutze das kurze Wiederaufbaufenster sofort zum Werten; Der nächste Großauftrag finanziert nach früheren Wertungen den Abschluss."
+            "opening": "Wirtschaft und bezahlbare Walls halten. Bedrohte Zentralen zunächst knapp absichern und einen Wertungsfort mit Kalibrierstation oder Chester Mix aufbauen. Sicherheit zahlt sich aus bevorzugt nach einer ungerezzten ICE-Installation spielen; Nachtschicht liefert zwei Credits und eine Karte.",
+            "midgame": "Rabatte auf den Wertungsfort konzentrieren, statt alle Forts tief auszubauen. Für eine 3/2-Agenda aus HQ mit Systematischer Stellenabbau sechs Credits und drei Aktionen freihalten: installieren, zwei Marker durch die Operation, einmal entwickeln und kostenlos werten. Der nächste Großauftrag kann genauso gewertet werden, liefert aber einen Punkt. Personalabbau kann weitere HQ-Agenden für Geld nach R&D zurückmischen.",
+            "endgame": "Erreichbare Wertungen vor weiterem Ausbau priorisieren. Nach dem Verlust des passenden Runner-Breakers das Wiederaufbaufenster nutzen. Anlaufreserve finanziert Rezzes; Betrieb auf Verschleiß ergänzt Run-Ende-Subroutinen auf belastetem ICE. Wiederhergestellte Stärke und den Verlust dieser Zusatzsubroutine beim Reparieren abwägen."
           },
           "keyCards": [
             {
               "cardId": 672,
               "title": "Calibration Station",
-              "role": "Wähle beim Rezzen Wall. Alle Walls desselben Forts kosten je aktiver Station 2 Credits weniger beim Rezzen; der Rabatt gilt nicht auf anderen Forts."
+              "role": "Wähle beim Rezzen Wall. Jede aktive Station spart beim Rezzen aller Walls am eigenen Fort 2 Credits."
             },
             {
               "cardId": 564,
               "title": "Chester Mix",
-              "role": "Senkt die ICE-Installationskosten auf seinem Fort um 2. Kostet selbst beim Rezzen nichts und macht die ersten drei ICE-Schichten dort installationskostenfrei."
+              "role": "Spart 2 Installationscredits je ICE am eigenen Fort. Vor weiterem Ausbau rezzen; die ersten drei Schichten kosten damit keine Installationscredits."
             },
             {
-              "cardId": 572,
-              "title": "Jerusalem City Grid",
-              "role": "Ergänzt örtlich weitere 2 Credits Wall-Rezrabatt und +1 Stärke. Mit einer Kalibrierstation werden gedruckte Rezkosten von 3/4/5 zu 0/0/1."
+              "cardId": 406,
+              "title": "Corporate Downsizing",
+              "role": "3 Entwicklungsmarker für 2 Punkte. Beim Werten können weitere HQ-Agenden für Geld nach R&D zurückgemischt werden. Das entlastet ein volles HQ."
             },
             {
-              "cardId": 635,
-              "title": "Composite Wall",
-              "role": "Stärke 3 und zwei Run-Ende-Subroutinen für 5 gedruckte Rezkosten, mit einer Station nur 3. Die zweite Subroutine verteuert viele vollständige Brüche."
-            },
-            {
-              "cardId": 703,
-              "title": "Sheet Pile",
-              "role": "Günstiger Runstopper für 3 Rezkosten. Der freiwillige +4-Begegnungsbonus erzeugt anschließend Belastung; nutze Reparatur gezielt und plane die sinkende Stärke mit ein."
+              "cardId": 516,
+              "title": "Systematic Layoffs",
+              "role": "Für 5 Credits zwei Entwicklungsmarker verteilen. Mit einer regulären Entwicklung kann eine frisch installierte 3/2-Agenda im selben Zug gewertet werden."
             },
             {
               "cardId": 535,
               "title": "Experimental AI",
-              "role": "Als Agenda getarnte, entwickelte Zugriffsfalle. Halte 2 Credits für den Rez beim Zugriff bereit; jeder Entwicklungsmarker erlaubt ein Programm zu trashen, vorzugsweise den aktiven Wallbreaker."
+              "role": "Entwickelter Zugriffsköder gegen Programme. Zwei Credits zum Rezzen bereithalten; der relevante Wallbreaker ist das bevorzugte Ziel, wenn sein Verlust echte Abdeckung nimmt."
+            },
+            {
+              "cardId": 703,
+              "title": "Sheet Pile",
+              "role": "Wall mit Rezkosten 3 und optionalem +4-Begegnungsschub. Die anschließende Belastung schwächt spätere Begegnungen und kann Betrieb auf Verschleiß aktivieren."
             }
           ],
           "pilotingTips": [
-            "Rabatte gelten nur auf dem Fort der aktiven Quelle und senken Kosten höchstens auf 0. Ohne Rabatte kosten Boreas und Spundwand 3, Kristallwall 4 sowie Verbundwall und Feuerwall 5; eine Kalibrierstation macht daraus 1/2/3.",
-            "Mit Chester Mix kosten die ersten drei ICE eines Forts 0 beim Installieren, das vierte 1. Das bezahlt weder den Rez noch Entwicklung, Reparatur oder den Rez eines Upgrades.",
-            "Staple Rabattquellen nur, wenn du den zusätzlichen Rabatt nutzt. Auf einem zweiten wichtigen Fort spart eine weitere Kalibrierstation oft mehr; halte 2 Credits für die Experimentelle KI zurück.",
-            "Boreas hat außen Stärke 3, sonst nur 1. Spundwand beginnt mit Stärke 2 und erreicht ohne weitere Modifier vor ihrer ersten Belastung Stärke 6 mit dem freiwilligen Bonus. Kristallwall, Verbundwall und Feuerwall liefern feste Grundstärke 3/3/4.",
-            "Lastregler gibt einmal pro Run +4 Begegnungsstärke und danach Belastung. Seine örtliche Reparatur sowie die Reparatur einer gewerteten Betrieb auf Verschleiß entfernen Belastung, keine Überlastung.",
-            "Experimentelle KI wirkt beim Zugriff auf die installierte, gerezzte Falle. Ein Entwicklungsmarker reicht für einen Breaker; zusätzliche Marker bedrohen weitere Programme. Trashprävention kann den wichtigen Breaker retten. In HQ, F&E oder Archives ersetzt sie keinen vorbereiteten Köder.",
-            "Bauplan nach Maß zieht zwei Karten oder installiert eine Nichtagenda aus HQ ohne zusätzliche Aktion; normale Installationskosten bleiben fällig. Systempflege sucht Nachschub oder entfernt Viren, Materialanforderung füllt HQ."
+            "Einzelne Kalibrierstation: Boreas und Spundwand kosten 1, Kristallwall 2 sowie Verbundwall und Feuerwall 3 Credits zum Rezzen. Rabatte sind örtlich und enden bei null.",
+            "Chester Mix spart bei der Installation, bezahlt aber keine Entwicklung, Wartung oder Rezkosten von Upgrades.",
+            "Personalabbau plus Systematischer Stellenabbau benötigt ohne weitere Kostenänderungen sechs Credits und drei Aktionen vom HQ bis zur Wertung. Werten kostet keine zusätzliche Aktion.",
+            "Boreas gehört nach außen. Spundwands Stärkeschub legt danach Belastung auf sie; Reparatur ist eine konkrete Schutzentscheidung.",
+            "Experimentelle KI muss installiert, entwickelt, gerezzt und tatsächlich angegriffen werden. Ein Entwicklungsmarker kann den entscheidenden Breaker bedrohen; die Falle ist kein garantiertes Programmtrashen.",
+            "Systempflege filtert HQ oder entfernt Virusmarker. Rechenzeit zu vermieten benötigt einen rechtzeitigen Rez und einen Fort ohne erfolgreichen Run im vorherigen Runnerzug."
           ],
           "weaknesses": [
-            "Alle 15 ICE sind Walls: Ein effizienter Wallbreaker oder Bypass entwertet große Teile der Verteidigung zugleich. Die Programmfalle setzt voraus, dass der Runner sie tatsächlich zugreift; ein verbliebener Wallbreaker kann weiterhin die Walls brechen.",
-            "Früher Druck vor dem Rabattaufbau, Trash von Kalibrierstation oder Chester Mix sowie ungeschützte Einkommensforts können den Aufbau verzögern. Rabatte erzeugen keine frei verfügbaren Credits.",
-            "Boreas verliert seinen Außenbonus bei einer neuen äußeren Schicht. Belastung schwächt Spundwand und Lastregler-Ziele dauerhaft bis zur Reparatur; Reparatur kann eine zusätzliche Run-Ende-Subroutine kosten.",
-            "Die Liste ist ein neuer, regelkonform eingebundener Entwurf. Eine Siegquote oder vollständig erprobte KI-Ausführung dieser Kombination ist noch nicht belegt."
+            "Ein passender Wallbreaker beantwortet alle 15 ICE. Schnelle Wertungen und angenommene Programmfallen sollen die daraus entstehenden Zeitfenster nutzen.",
+            "Systematischer Stellenabbau bindet fünf Credits vor seinem Effekt. Bei fehlender Liquidität oder ohne passende Agenda ist er keine Wirtschaftskarte.",
+            "Unkontrolliertes Ziehen kann HQ überfüllen. Personalabbau hilft erst nach seiner eigenen Wertung.",
+            "Die Fassung 0.2.0 ist ein freigegebener Testentwurf. Eine verbesserte Siegquote und die vollständige KI-Ausführung sind noch zu prüfen."
           ]
         },
         "en": {
-          "summary": "A 45-card Wall deck with 20 agenda points and 15 stopping ICE. Calibration Station and Chester Mix reduce rez and installation costs; 33 cards come from Maintenance Window.",
-          "deckIdea": "Build a deep scoring fort using Walls only. The 15 ICE have an average printed rez cost of 4 credits, reduced to an average of 2 by a local Calibration Station. Chester Mix also saves credits on additional installations on its fort. Jerusalem City Grid adds another rez discount and +1 strength. Experimental AI threatens the Wallbreaker without introducing another ICE type. The ambush requires an actual access and does not guarantee program removal.",
+          "summary": "45 cards, 20 agenda points and 15 Walls. Local rez and installation discounts finance early scores; 28 cards come from Maintenance Window.",
+          "deckIdea": "Calibration Station and Chester Mix build affordable Wall protection. Savings finance fast scores: Corporate Downsizing and The Next Big Contract require three advancement counters and can be scored on their installation turn with Systematic Layoffs. Experimental AI threatens the Wallbreaker as an access ambush. All ICE remain Walls.",
           "gamePlan": {
-            "opening": "Keep economy and affordable Walls, preferably with a discount upgrade. Protect the threatened central first. Security Pays gives its extra credit after installing unrezzed ICE; establish Cycles for Lease when its next payment is realistic. Rez Chester Mix before installing additional ICE on its fort.",
-            "midgame": "Concentrate Calibration Station and Chester Mix on the scoring fort and spread spare stations to pressured centrals. Choose Wall each time you rez a station. Keep Boreas outermost and use Composite Wall and Fire Wall for inner layers. Score Made-to-Measure Blueprint and Startup Reserve behind affordable protection. Advance Experimental AI like an agenda and keep its rez cost available.",
-            "endgame": "Convert cheap defense into agenda points. Running on Borrowed Time adds layers to strained Sheet Pile or Walls strained by Load Regulator. Balance restored strength against losing the bonus subroutine before repairing. If the ambush trashes the relevant breaker, score immediately during the rebuilding window; The Next Big Contract funds the finish after earlier scores."
+            "opening": "Keep economy and affordable Walls. Cover pressured centrals lightly and develop a scoring fort with Calibration Station or Chester Mix. Play Security Pays after installing unrezzed ICE when possible; Night Shift provides two credits and one card.",
+            "midgame": "Concentrate discounts on the scoring fort instead of building deep defenses everywhere. Reserve six credits and three actions for a 3/2 agenda from HQ: install, add two counters with Systematic Layoffs, advance once and score for no extra action. The Next Big Contract can use the same line for one point. Corporate Downsizing can shuffle other HQ agendas into R&D for credits.",
+            "endgame": "Prioritize reachable scores over further construction. Use the rebuilding window after the Runner loses the relevant breaker. Startup Reserve funds ICE rezzes; Running on Borrowed Time adds stopping subroutines to strained ICE. Balance restored strength against losing that bonus subroutine before repairing."
           },
           "keyCards": [
             {
               "cardId": 672,
               "title": "Calibration Station",
-              "role": "Choose Wall when rezzing it. Each active station reduces the rez cost of every Wall on its own fort by 2 credits; other forts receive no discount."
+              "role": "Choose Wall when rezzing it. Each active station reduces the rez cost of every Wall on its own fort by 2 credits."
             },
             {
               "cardId": 564,
               "title": "Chester Mix",
-              "role": "Reduces ICE installation costs on its fort by 2. It costs nothing to rez and makes the first three ICE layers there free to install."
+              "role": "Reduces ICE installation costs on its fort by 2. Rez it before further installations; the first three ICE layers then cost no installation credits."
             },
             {
-              "cardId": 572,
-              "title": "Jerusalem City Grid",
-              "role": "Adds another local 2-credit Wall rez discount and +1 strength. Together with one Calibration Station, printed rez costs of 3/4/5 become 0/0/1."
+              "cardId": 406,
+              "title": "Corporate Downsizing",
+              "role": "Three advancement counters for two points. On score, other HQ agendas can be shuffled into R&D for credits, relieving a crowded HQ."
             },
             {
-              "cardId": 635,
-              "title": "Composite Wall",
-              "role": "Strength 3 and two End the run subroutines for a printed rez cost of 5, reduced to 3 by one station. The second subroutine taxes many complete breaks."
-            },
-            {
-              "cardId": 703,
-              "title": "Sheet Pile",
-              "role": "An affordable stopping Wall with a rez cost of 3. Its optional +4 encounter boost adds strain afterward; plan for the lost strength and repair deliberately."
+              "cardId": 516,
+              "title": "Systematic Layoffs",
+              "role": "Pay 5 credits to distribute two advancement counters. One regular advancement can finish a newly installed 3/2 agenda in the same turn."
             },
             {
               "cardId": 535,
               "title": "Experimental AI",
-              "role": "An advanced access ambush disguised as an agenda. Reserve 2 credits to rez it during access; each advancement counter lets you trash a program, preferably the active Wallbreaker."
+              "role": "An advanced access ambush against programs. Reserve 2 credits to rez it and prefer the Wallbreaker when its loss removes actual coverage."
+            },
+            {
+              "cardId": 703,
+              "title": "Sheet Pile",
+              "role": "A stopping Wall with rez cost 3 and an optional +4 encounter boost. The resulting strain weakens later encounters and may enable Running on Borrowed Time."
             }
           ],
           "pilotingTips": [
-            "Discounts apply only on the active source's own fort and cannot reduce costs below 0. Before discounts, Boreas and Sheet Pile cost 3 to rez, Crystal Wall costs 4, and Composite Wall and Fire Wall cost 5; one Calibration Station makes these 1/2/3.",
-            "With Chester Mix, the first three ICE on a fort cost 0 to install and the fourth costs 1. This pays neither their rez nor advancement, repair or an upgrade's rez.",
-            "Stack discounts only when the extra reduction will be used. A spare Calibration Station may save more on another important fort; reserve 2 credits for Experimental AI.",
-            "Boreas has strength 3 while outermost and only 1 otherwise. Sheet Pile starts at strength 2 and can reach strength 6 with its optional boost before its first strain, without other modifiers. Crystal Wall, Composite Wall and Fire Wall have fixed base strength 3/3/4.",
-            "Load Regulator grants +4 encounter strength once per run and adds strain afterward. Its local repair and a scored Running on Borrowed Time remove strain rather than overload.",
-            "Experimental AI works when the installed, rezzed ambush is accessed. One advancement counter can remove a breaker; additional counters threaten other programs. Trash prevention can save the important breaker. A copy in HQ, R&D or Archives does not replace a prepared ambush.",
-            "Made-to-Measure Blueprint draws two cards or installs a non-agenda from HQ without another action; normal installation costs remain payable. System Housekeeping provides draw filtering or virus removal, while Supply Requisition refills HQ."
+            "One Calibration Station makes Boreas and Sheet Pile cost 1, Crystal Wall cost 2, and Composite Wall and Fire Wall cost 3 credits to rez. Discounts are local and stop at zero.",
+            "Chester Mix reduces installation costs; it does not pay advancement, maintenance or upgrade rez costs.",
+            "Without additional cost modifiers, Corporate Downsizing plus Systematic Layoffs needs six credits and three actions from HQ to scoring. Scoring costs no extra action.",
+            "Keep Boreas outermost. Sheet Pile gains strain after its strength boost; repair only for a concrete protection benefit.",
+            "Experimental AI must be installed, advanced, rezzed and actually accessed. One counter can threaten the critical breaker; the trap does not guarantee program removal.",
+            "System Housekeeping filters HQ or removes virus counters. Cycles for Lease requires timely rezzing and no successful run on its fort during the preceding Runner turn."
           ],
           "weaknesses": [
-            "All 15 ICE are Walls: an efficient Wallbreaker or bypass can weaken most of the defense at once. The program ambush requires the Runner to access it; a surviving breaker can still break the ICE.",
-            "Early pressure before the discounts, trashing Calibration Station or Chester Mix, and unprotected economy forts can delay the setup. Discounts do not create unrestricted credits.",
-            "Boreas loses its outermost bonus when another ICE layer is installed outside it. Strain weakens Sheet Pile and Load Regulator targets until repaired; repair can remove an additional End the run subroutine.",
-            "This is a newly integrated, legal deck design. A win rate and fully demonstrated AI execution of this combination have not yet been established."
+            "One efficient Wallbreaker covers all 15 ICE. Fast scores and accepted program ambushes must convert the available timing windows.",
+            "Systematic Layoffs requires five credits before resolving. Without liquidity or a suitable agenda it is not an economy card.",
+            "Excessive draw can crowd HQ. Corporate Downsizing helps only after scoring itself.",
+            "Version 0.2.0 is an approved test design. An improved win rate and complete AI execution remain to be tested."
           ]
         }
       }
