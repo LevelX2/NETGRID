@@ -24,6 +24,7 @@ import {
 import type { DiscardKeepScorer } from "../../runtime/discard-choice-selection";
 import { selectedCorpDiscardChoiceOptionIds } from "../../runtime/corp-discard-choice-selection";
 import { PlanResolutionFailure } from "../../plans/plan-resolution-failure";
+import { currentCorpInstalledDrawQuote } from "../../actions/corp-installed-draw-quote";
 
 export function corpHandArchiveMandatoryDrawCount(
   input: AiDecisionInput,
@@ -54,7 +55,8 @@ export function corpHandArchiveCurrentNeed(
     (e?.kind === "corp_draw_then_discard" ||
       e?.kind === "corp_rd_top_reorder_then_draw") &&
     input.playerView.own.gripOrHq.length <= 2 &&
-    input.playerView.own.stackOrRdCount >= e.drawCount + 1
+    input.playerView.own.stackOrRdCount >=
+      currentCorpInstalledDrawQuote(input, card, ability!.capabilityKey, e.drawCount).requiredRdCount
   )
     return "refill_thin_hq" as const;
   if (
@@ -95,7 +97,14 @@ export function corpHandArchiveNoNeedDisposition(
   input: AiDecisionInput,
   action: LegalAction,
 ): PlanActionDisposition | undefined {
-  const facts = currentCorpHandArchiveAbility(input, action);
+  const active = currentCorpHandArchiveAbility(input, action);
+  const repair = action.type === "repair_card"
+    ? currentCorpHandArchiveRestoration(input, action)
+    : undefined;
+  const facts = active ?? (repair && {
+    source: repair.target,
+    effect: corpHandArchiveFunction(repair.target.definitionId!)!.effects[0]!,
+  });
   if (!facts || corpHandArchiveCurrentNeed(input, facts.source)) return;
   return {
     actionId: action.actionId,
@@ -104,7 +113,9 @@ export function corpHandArchiveNoNeedDisposition(
     evidenceCode:
       facts.effect.kind === "corp_faceup_archives_card_to_rd_bottom"
         ? "corp_hand_archive_current_mandatory_draw_horizon_sufficient"
-        : "corp_hand_archive_current_hq_refill_not_needed",
+        : input.playerView.own.gripOrHq.length <= 2
+          ? "corp_hand_archive_optional_draw_conflicts_with_mandatory_horizon"
+          : "corp_hand_archive_current_hq_refill_not_needed",
   };
 }
 /** Both real normal repair and the real operation compete for the same specific restored function. */

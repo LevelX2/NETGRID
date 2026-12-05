@@ -22,6 +22,7 @@ import {
 } from "./corp-access-recovery";
 
 import {
+  recordCorpRdReorderDrawResult,
   resolveCorpRdReorderDraw,
   startCorpRdReorderDraw,
 } from "./corp-rd-reorder-draw";
@@ -298,6 +299,9 @@ export function finishCorpHandArchiveDraw(
     return;
   }
   if (sequence.kind === "rd_reorder_draw" && sequence.stage === "drawing") {
+    const drawn = action.payload?.strategicPlanningGroupNetDrawCount;
+    if (typeof drawn !== "number") throw Error("corp_rd_reorder_draw_result_missing");
+    recordCorpRdReorderDrawResult(action, sequence, drawn);
     delete state.corpHandArchiveSequence;
     return;
   }

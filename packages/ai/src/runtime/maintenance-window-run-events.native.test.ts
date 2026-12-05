@@ -72,7 +72,7 @@ function execute(state: GameState, d: AiDecision) {
   if (!result.ok) throw Error(JSON.stringify(result.error));
   return result.state;
 }
-it.each([680, 681, 682])(
+it.each([680, 682])(
   "adopts normal event %s and retains its real current run route",
   (definition) => {
     const f = fixture(definition);

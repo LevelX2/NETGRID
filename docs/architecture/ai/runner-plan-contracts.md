@@ -110,43 +110,41 @@ für Handpuffer, Deckung und Zugriffskadenz gilt auch für den bevorzugten Pfad.
 Match 5a983612 D60 und D77 prüfen Direktzugriff und Bypass über die gespeicherten
 Engine-Quotes.
 
-### Offene Projektion optionaler Erfolgsalternativen
+### Projektion optionaler Erfolgsalternativen
 
-Die Startaktion von Auszahlung 681 bindet ihre CardSpec-Capability
-`central_run_with_optional_credit_replacement`, ohne den Zugriffsersatz im
-Action-Payload zu duplizieren. `runAccessReplacement` in
-`actions/run-action-projection.ts` liest aus Hints bislang nur zwei andere
-Ersatzwirkungen und nur bei der Capability `abilities_on_play_make_run`.
-Der optionale Creditersatz fehlt daher in der tatsächlichen Runprojektion,
-obwohl der Creditgewinn aus der gebundenen Fähigkeit korrekt vier beträgt.
-Die bereits vorhandene Alternativbewertung in
-`runnerRunProjectionPreservesNormalAccess` wird dadurch umgangen: Der Runwert
-enthält normalen Zugriff und vier Credits als gleichzeitigen Ertrag.
+`boundMakeRunEffect` liest Ersatzwirkung, Creditgewinn, Creditverlust,
+Creditbedingung, Tags und Sichttiefe aus genau der kanonisch gebundenen
+Make-Run-Fähigkeit. Der Capability-Key ist ihre Identität und keine
+Mechanik-Whitelist. Widersprüchliche Payloadparameter oder Fähigkeitsbindungen
+scheitern geschlossen. Strukturierte direkte Engine-Runangebote behalten
+ihre eigenen Angebotsfakten; globale Karten-Hints ergänzen keine Erträge
+einer anderen Fähigkeit.
 
-Ein nativer Gegenfall mit einem bekannten bezahlbar trashbaren Root-Ziel,
-zwölf Runnercredits, einer Aktion und ohne ICE wählt die Eventroute auf R&D.
-Sie erhält 32 Punkte für den späteren Creditgewinn und einen Runwert von 192
-gegenüber 180 für den Basis-Run. Die tatsächliche, an denselben Root-Plan
-gebundene Erfolgswahl entscheidet anschließend korrekt für `access` und
-zahlt keine vier Credits aus. Der native Basis-Run erreicht dieselbe
-Breach-Queue mit zwölf statt elf Credits und behält die Eventkarte in Grip;
-die Eventroute hat sie bereits aus dem Spiel entfernt. Der zweite Gegenfall
-ohne bekanntes Root-Payoff wählt tatsächlich die vier Credits und beendet den
-Run ohne Zugriff. Zustandsprüfung und Replay stimmen in den verglichenen
-nativen Zweigen; verdeckte Karteninhalte beeinflussen den Nachweis nicht.
+`runnerRunProjectionPreservesNormalAccess` und die tatsächliche Erfolgswahl
+verwenden denselben fachlichen Alternativvergleich. Der gemeinsame
+`scoreForPayoff` liefert dafür auch den Grundwert unbekannter Zugriffe;
+fehlendes Wissen bedeutet keinen bewiesenen Zugriffswert von null.
+Ein bekannter Agenda- oder nützlicher Root-Zugriff bleibt erhalten. Bei
+Creditwahl enthält der Runwert nur diesen bedingten Ertrag, keine normalen
+Zugriffe oder installierten Mehrfachzugriffsboni. Bei Zugriffswahl erhält er
+keine alternativen Credits. Die spätere Auszahlung finanziert keinen früheren
+Event-, Begegnungs- oder Runpreis.
 
-Der generische Anschluss muss sämtliche Ersatzparameter aus genau der
-gebundenen Make-Run-Fähigkeit übernehmen, unabhängig von Karten-ID oder
-Capability-Schreibweise. Startprojektion, Ressourcen-/Zugriffsbewertung,
-Routenvergleich und Erfolgs-Choice müssen dieselben gegenseitig ausschließenden
-Alternativen verwenden. Bedingte spätere Credits finanzieren keinen früheren
-Runpreis. Auch `runnerCardRunHasVisibleDifferentialPayoff` darf einen
-unbenutzten Alternativertrag nicht allein wegen eines weiteren Effekt-Tokens
-als echten Zusatznutzen gegenüber dem Basis-Run anerkennen. Die Korrektur
-benötigt native Start-bis-Choice-Regressionen für Creditwahl, bekannten
-Zugriff, Zusatz-/Root-Zugriffe und die günstigere Basisroute, einschließlich
-Plan-/Step-/Routenbindung und Replay. Eine neue Karten-Sonderbehandlung ist
-dafür nicht erforderlich.
+`runnerCardRunHasVisibleDifferentialPayoff` erkennt einen ungewählten
+Creditersatz nicht als Zusatznutzen. Der bestehende Central-Owner kann daher
+für dieselben Zugriffe den günstigeren Basis-Run wählen und die Karte
+behalten. Erfolgswahl, Ressourcenprojektion und Fortsetzung bleiben an den
+tatsächlichen Root, Executor, Run, aktuelle Action und StateVersion gebunden;
+der Payloadresolver kopiert nur die gebundenen Options-IDs.
+
+`runtime/optional-run-credit-replacement.native.test.ts` prüft den realen
+Basisweg, bekannte Root-Zugriffe, profitable vier- und sieben-Credit-Runs,
+fehlende Vorabfinanzierung, widersprüchliche Bindungen und den vollständigen
+Start-bis-Choice-Pfad mit DTO, Planbindung und Replay. Die bestehenden nativen
+Enginefälle sichern den Ersatz aller Zusatz-/Root-Zugriffe und den Verzicht.
+Die öffentliche Erfolgswahl nennt Quelle, Fort und tatsächliche Alternative;
+der gemeinsame Chronikpfad zeigt Beginn und beide Ergebnisse in DE/EN/FR aus
+beiden Sichten.
 
 Die Installation eines Zugriffspayoffs erhält am letzten verfügbaren Klick
 denselben bereits erreichten Handboden wie die allgemeine Handentwicklung.

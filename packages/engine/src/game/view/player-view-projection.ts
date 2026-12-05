@@ -1,6 +1,7 @@
 import { visibleCorpFutureFlexibleClicks } from "../turn/corp-future-action-budget";
 import { traceStartFailureQuote } from "../trace/trace-start-reaction";
 import { corpMandatoryBaseDrawQuote } from "../corp/score-mandatory-draw-horizon";
+import { visibleCorpInstalledDrawQuotes } from "./visible-corp-installed-draw-quote";
 import { accessProgressForBreach } from "../access/access-progress";
 // ARCH-5R extracts only the read-only PlayerView projection.
 // This module creates no LegalActions, executes no actions, and mutates no
@@ -742,7 +743,10 @@ export function buildPlayerViewProjection(
         },
     servers: visibleServers,
     ...(side === "corp"
-      ? { corpMandatoryBaseDrawQuote: corpMandatoryBaseDrawQuote(state) }
+      ? {
+          corpMandatoryBaseDrawQuote: corpMandatoryBaseDrawQuote(state),
+          corpInstalledDrawQuotes: visibleCorpInstalledDrawQuotes(state),
+        }
       : {}),
     ...(corpCentralAccessQuotes
       ? { corpCentralAccessQuotes: [...corpCentralAccessQuotes] }

@@ -187,6 +187,21 @@ sind ein wirksamer Gegenfall und die betroffenen unterschiedlichen Aufrufarten
 am gemeinsamen Effekt nachzuweisen. Ein bestandener Einzelkartentest allein
 belegt diese Wiederverwendbarkeit nicht.
 
+Capability-Keys sind Identitäten, keine Mechanik-Whitelist. Jede Projektion
+liest die mechanischen Parameter der tatsächlich gebundenen Fähigkeit.
+Gegenseitig ausschließende Ergebnisse bleiben getrennte Alternativen; sie
+verwenden vor der Aktion und in der späteren Choice dieselbe Bewertungsbasis.
+Ein unbenutzter Alternativertrag begründet keinen Vorteil gegenüber einer
+günstigeren Basisaktion und keine vorzeitige Finanzierung. Native Regressionen
+vergleichen deshalb auch den tatsächlichen Basisweg und beide Ergebnisse.
+
+Bei freiwilligem Ziehen umfassen Engine-Fakten den Verbrauch vor einer
+Rückführung und den Nettoverbrauch danach sowie die vollständige nächste
+Pflichtziehung. Ziehersatz verwendet dieselbe Quellen-/Mengenableitung wie
+die Ausführung. Aktivierung und zulässige Vorbereitung konsumieren diese
+Fakten gemeinsam; der Nachweis endet erst nach dem tatsächlichen Draw und
+der betroffenen Frist. Private Deckinhalte gehören nicht in diese Quotes.
+
 Unabhängig deklarierte Eigenschaften bleiben auch in Quotes und ihren Lesern
 unabhängig. Beispielsweise bestimmt `availability` den Quellenort eines
 Creditvorrats, `onEmpty` dagegen dessen Folge bei Leerstand. Aus einer bisher

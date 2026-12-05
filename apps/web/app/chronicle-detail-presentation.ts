@@ -102,6 +102,27 @@ export function chronicleEventDetail(
   });
   const detail = (key: string, values: Record<string, string | number> = {}) =>
     t(`details.${key}`, values);
+  if (b("creditAccessReplacementChoiceOpened") === true || b("creditAccessReplacementDeclined") === true ||
+      (s("accessReplacement") === "optional_runner_gain_credits" && b("accessSkipped") === true)) {
+    const opened = b("creditAccessReplacementChoiceOpened") === true;
+    const declined = b("creditAccessReplacementDeclined") === true;
+    const amount = opened ? n("creditAccessReplacementAmount") : declined ? 0 : n("gainedCredits");
+    if (!sourceId || !name(sourceId) || !s("serverId") || amount === undefined || !Number.isSafeInteger(amount) || amount < 0)
+      throw Error("chronicle_credit_access_replacement_unbound");
+    return say(opened ? "successfulRunCreditChoice" : declined ? "successfulRunCreditAccess" : "successfulRunCreditTaken",
+      { amount }, undefined, "run");
+  }
+  if (b("corpRdReorderDrawResolved") === true || b("corpRdReorderDrawPending") === true) {
+    const id = d("corpRdReorderSourceDefinitionId"), title = name(id);
+    const pending = b("corpRdReorderDrawPending") === true;
+    const count = pending ? n("arrangedCount") : n("corpRdReorderArrangedCount");
+    const drawn = pending ? 0 : n("corpRdReorderDrawnCount");
+    if (!id || !title || count === undefined || drawn === undefined ||
+        ![count, drawn].every(v => Number.isSafeInteger(v) && v >= 0))
+      throw Error("chronicle_rd_reorder_draw_result_unbound");
+    return { ...say(pending ? "rdReorderDrawPending" : "rdReorderDrawResolved",
+      { source: title, count, drawn }), cardDefinitionId: id, cardTitle: title, chips: [title] };
+  }
   if (action === "trigger_ability" && s("runnerUtilityAbility") === "derez_fully_broken_passed_ice") {
     const ice = d("targetIceDefinitionId", "targetCardDefinitionId");
     const trashed = b("sourceTrashed") === true;

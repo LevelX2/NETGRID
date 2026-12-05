@@ -5043,39 +5043,38 @@ Deck- oder Zugriffsfolge wird damit nicht behauptet. Der bestehende Executor
 bindet die exakten Options-IDs an Choice, Quelle und StateVersion; der
 Payloadresolver trifft keine weitere Auswahl.
 
-### Offene Pflichtziehreserve bei freiwilligem HQ-Nachschub
+### Pflichtziehreserve bei freiwilligem HQ-Nachschub
 
-`corpHandArchiveCurrentNeed` verwendet für `corp_draw_then_discard` und
-`corp_rd_top_reorder_then_draw` derzeit `drawCount + 1` als erforderlichen
-F&E-Bestand. Der bereits vorhandene Enginewert
-`corpMandatoryBaseDrawQuote.baseCount` erreicht diese beiden Nachschubpfade
-noch nicht. Eine korrekt gebundene Aktivierung oder private Sortierwahl
-belegt deshalb keinen ausreichenden Pflichtziehhorizont.
+Die Corp-private `corpInstalledDrawQuotes` bindet Quelle, Definition,
+Capability und StateVersion unter der ausdrücklichen Annahme
+`source_operational`. `visibleCorpInstalledDrawQuotes` liest dafür die
+CardSpec-Ziehzahl und verwendet dieselbe Quellen-/Mengenableitung des
+Ziehersatzes wie die tatsächliche Ausführung. Die Quote liest keine
+Deckidentitäten und erzeugt weder eine Aktion noch eine neue Deckreihenfolge.
 
-Der native Gegenfall mit Tessa Ried, Disposition 683 beginnt in Corp-main
-mit leerem HQ, zwei Karten in F&E und einer verbliebenen Aktion. Bei zwei
-Pflichtkarten aktiviert der tatsächliche Hand-Plan die Quelle und bindet die
-private Zweierpermutation. Nach einer gezogenen Karte verbleibt nur eine in
-F&E; die nächste native Pflichtziehung endet mit `corp_deck_empty`. Dieselbe
-Ausgangslage ohne freiwilligen Nachschub übersteht diese Pflichtziehung.
-Beide Varianten sind mit einem Skivviss-Marker und unabhängig davon mit dem
-gewerteten Unregistrierten Labor 7 nachgestellt; ohne Zusatzpflicht besteht
-die Kontrollvariante mit einer Pflichtkarte. Die Engine-Ausführung und alle
-verglichenen Zweige bestehen Zustandsprüfung und Replay. Dies sind begrenzte
-native Gegenfälle, keine ausgespielten Selbstspielpartien.
+Sie unterscheidet den erforderlichen Brutto-Vorrat vor einer Rückführung vom
+Nettoverbrauch nach dem Draw. Die nächste Pflichtziehung kommt aus
+`corpMandatoryBaseDrawQuote`, einschließlich Virus und gewerteter Agendas,
+und berücksichtigt ebenfalls den bekannten Ziehersatz. `requiredRdCount`
+ist das Maximum aus dem aktuellen Bruttobedarf und Nettoverbrauch plus
+nächstem Pflicht-Bruttobedarf. Das ist eine Quote unter den genannten
+Annahmen, keine Garantie über unbekannte Folgen des Gegnerzugs.
 
-Der generische Anschluss gehört zum bestehenden Hand-Owner: Vor Aktivierung,
-Rez oder Reparatur den tatsächlichen freiwilligen Ziehverbrauch und die
-verbleibende Pflichtziehreserve gemeinsam quotieren. Die Verbrauchsfakten
-müssen aus der gemeinsamen Engine-Ziehpipeline stammen, einschließlich
-bekannter Ziehersetzungen; ein Austausch der Konstante ohne Prüfung dieser
-Folgen reicht nicht. F&E-Umsortierung liefert keinen zusätzlichen Vorrat.
-Fehlende Verbrauchs- oder Pflichtziehfakten sind kein Sicherheitsbeleg.
-Regressionen benötigen Pflichtzahlen eins und zwei, Virus- und Agendaquelle,
-Ziehersetzungen sowie den tatsächlich ausgewählten Plan-/Zuglinienkopf bis
-zur nächsten Pflichtziehung und die Verzichtskontrolle. Die weiter unten
-beschriebene fehlende funktionale Installation aus HQ bleibt eine gesonderte,
-bereits bekannte Vorbereitungslücke.
+`corpHandArchiveCurrentNeed` verwendet diese Quote gemeinsam für
+`corp_draw_then_discard` und `corp_rd_top_reorder_then_draw`. Aktivierung,
+Reparatur und Rez derselben installierten Funktion konsumieren denselben
+Bedarf. Ein dünnes HQ darf die Pflichtreserve nicht aufbrauchen; die
+weiterhin legale Aktivierung erhält dafür eine explizite Nichtproduktivitäts-
+Diagnose. Fehlende, veraltete oder widersprüchlich gebundene Quotes scheitern
+sichtbar. Die tatsächliche private Choice bleibt beim Hand-Executor.
+
+`tests/maintenance-window/shift-planner/ai-horizon.native.test.ts` prüft
+Pflichtzahlen eins und zwei, Virus und Agenda, Ziehersatz, Rez und Reparatur,
+unabhängige Sicht-/Ziehzahlen, die zweite Draw-/Discard-Funktion und fehlerhafte
+Bindungen durch den echten
+DTO- und Planpfad bis zur nächsten nativen Pflichtziehung samt Replay.
+Die weiter unten beschriebene fehlende funktionale Installation aus HQ bleibt
+eine gesonderte Vorbereitungslücke.
 
 ### Gebundene Zugriffsrücknahme und Pflichtziehfrist
 

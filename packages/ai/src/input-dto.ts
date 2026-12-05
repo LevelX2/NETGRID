@@ -15,6 +15,7 @@ import { sanitizeSubroutineModeQuote } from "./actions/printed-subroutine-choice
 import { validOptionalCardDefinitionIds } from "./card-definition-id-input";
 import { currentTraceStartFailureQuote } from "./actions/trace-start-failure-facts";
 import type { VisibleTraceStartFailureQuote } from "@netgrid/shared";
+import { validCorpInstalledDrawQuote } from "./actions/corp-installed-draw-quote";
 import {
   sanitizeCorpArchivesRootInstallQuote,
   sanitizeCorpArchivesRootRezQuote,
@@ -1050,6 +1051,10 @@ function sanitizePlayerView(
   )
     throw new Error("Invalid Engine Runner next-turn credit-click forecast.");
   const mandatoryDraw = view.corpMandatoryBaseDrawQuote;
+  const installedDraws = view.corpInstalledDrawQuotes;
+  if (installedDraws !== undefined && (view.side !== "corp" || !Array.isArray(installedDraws) ||
+      installedDraws.some(q => !q || !validCorpInstalledDrawQuote(q, view.stateVersion))))
+    throw new Error("Invalid Engine Corp installed draw horizon quote.");
   if (
     mandatoryDraw !== undefined &&
     (view.side !== "corp" ||
@@ -1084,6 +1089,14 @@ function sanitizePlayerView(
   return {
     side: view.side,
     stateVersion: view.stateVersion,
+    ...(installedDraws ? { corpInstalledDrawQuotes: installedDraws.map(q => ({
+      sourceCardInstanceId: q.sourceCardInstanceId, sourceDefinitionId: q.sourceDefinitionId,
+      capabilityKey: q.capabilityKey, stateVersion: q.stateVersion, assumption: q.assumption,
+      baseDrawCount: q.baseDrawCount, grossDrawCount: q.grossDrawCount,
+      rdCardsReturnedAfterDrawCount: q.rdCardsReturnedAfterDrawCount, netRdConsumption: q.netRdConsumption,
+      nextMandatoryBaseDrawCount: q.nextMandatoryBaseDrawCount,
+      nextMandatoryGrossDrawCount: q.nextMandatoryGrossDrawCount, requiredRdCount: q.requiredRdCount,
+    })) } : {}),
     ...(mandatoryDraw
       ? {
           corpMandatoryBaseDrawQuote: {

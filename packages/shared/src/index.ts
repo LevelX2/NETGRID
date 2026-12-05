@@ -1,4 +1,6 @@
 import type { RunnerPostPassDerezQuote } from "./runner-post-pass-derez-quote";
+import type { CorpInstalledDrawQuote } from "./corp-installed-draw-quote";
+export type { CorpInstalledDrawQuote } from "./corp-installed-draw-quote";
 export type {
   CorpAccessRecoveryQuote,
   CorpArchivesRecyclingBudget,
@@ -5568,6 +5570,8 @@ export type PlayerView = {
     baseCount: number;
     virusDrawCount: number;
   };
+  /** Corp-only installed draw functions, assuming the source is operational. */
+  corpInstalledDrawQuotes?: CorpInstalledDrawQuote[];
   /** Present only in the Corp's own PlayerView; never a Runner-information surface. */
   corpPunishRouteQuoteSet?: CorpPunishRouteQuoteSet;
   run?: {

@@ -95,6 +95,18 @@ Hilfsfunktion und einem kurzfristig grünen Einzeltest vor.
   Auslaufende Mittel sind kein künftiges Guthaben; Quellenwartung, Reparatur,
   Kapazität und bekannte Pflichten gehören zum gemeinsamen Budgetnachweis.
 
+- Freiwilliges Ziehen und seine Vorbereitung verwenden Engine-quotierten
+  Ziehverbrauch und die vollständige bekannte Pflichtziehreserve. Ziehersatz
+  muss sowohl den Verbrauch vor einer Rückführung als auch den verbleibenden
+  Vorrat abbilden. Eine pauschal reservierte Karte oder ein nur lokaler
+  Aktivierungstest genügt nicht; der native Nachweis reicht bis zur Frist.
+- Capability-Keys identifizieren Fähigkeiten, keine erlaubten Mechaniken.
+  Ersatzwirkungen und Beträge stammen aus genau der gebundenen Fähigkeit.
+  Gegenseitig ausschließende Ergebnisse verwenden bei Runstart und Choice
+  dieselbe Bewertungsbasis und werden nie addiert. Ein nicht gewählter
+  Alternativertrag begründet keinen Zusatznutzen gegenüber einer Basisaktion;
+  spätere Einnahmen bezahlen keine früheren Kosten.
+
 - Test mit realistischem `PlayerView` und echten beziehungsweise exakt
   nachgebildeten `LegalActions`.
 - Nachweis des zuständigen Plans, Steps und der Route.

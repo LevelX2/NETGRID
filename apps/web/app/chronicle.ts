@@ -6858,6 +6858,11 @@ export function shouldSuppressChronicleEventItem(
   const payload = event.publicPayload ?? {};
   const actionType = stringValue(payload.actionType) ?? event.type;
   if (
+    payload.corpRdReorderDrawResolved === true ||
+    payload.corpRdReorderDrawPending === true ||
+    payload.creditAccessReplacementChoiceOpened === true ||
+    payload.creditAccessReplacementDeclined === true ||
+    (payload.accessReplacement === "optional_runner_gain_credits" && payload.accessSkipped === true) ||
     payload.corpStartOrderSourceDefinitionIds !== undefined ||
     payload.runnerStartOrderOpened === true ||
     typeof payload.upgradeBuildStatus === "string" ||

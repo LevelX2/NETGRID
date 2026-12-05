@@ -221,15 +221,17 @@ Einmal durchwischen 684 ergänzt die freigegebene lokale Virusbereinigung oder
 Nachschub mit verdecktem HQ-Unterlegen.
 Tessa Ried, Disposition 683 ergänzt private F&E-Neuordnung mit anschließendem regulärem
 Ziehen.
-Ihre KI-Nachschubzulassung reserviert derzeit nur eine Pflichtkarte und kann
-bei erhöhtem Pflichtziehen eine vermeidbare Deckniederlage auslösen. Native
-Virus-/Agenda-Gegenfälle, Verzichtskontrolle und generischen Anschluss führt
-der [Corp-Planvertrag](../architecture/ai/corp-plan-contracts.md#offene-pflichtziehreserve-bei-freiwilligem-hq-nachschub).
-Bei Auszahlung 681 verliert die KI-Startprojektion den optionalen
-Zugriffsersatz und bewertet Zugriff plus Creditgewinn gleichzeitig. Der
-native Gegenfall verbraucht eine Karte und einen Credit für denselben
-Zugriff wie ein Basis-Run; Ursache und Korrekturrichtung führt der
-[Runner-Planvertrag](../architecture/ai/runner-plan-contracts.md#offene-projektion-optionaler-erfolgsalternativen).
+Die KI verwendet für Aktivierung und Vorbereitung einen quellgebundenen
+Engine-Ziehhorizont mit Ziehersatz und vollständiger Pflichtreserve. Native
+Grenzfälle bis zur nächsten Pflichtziehung und der generische Anschluss
+stehen im [Corp-Planvertrag](../architecture/ai/corp-plan-contracts.md#pflichtziehreserve-bei-freiwilligem-hq-nachschub).
+Auszahlung 681 übernimmt ihre Erfolgsalternativen aus der gebundenen
+Make-Run-Fähigkeit. Zugriff und Credits werden getrennt bewertet; ein
+unbenutzter Creditersatz verdrängt keinen günstigeren Basis-Run.
+Die [Runner-Planverträge](../architecture/ai/runner-plan-contracts.md#projektion-optionaler-erfolgsalternativen)
+führen Bewertungsbasis, Kosten-/Planbindung und native Regressionen.
+Neuordnungs-/Ziehergebnisse und die Erfolgsalternativen erreichen die
+öffentliche Chronik mit Quelle und tatsächlicher Folge in DE/EN/FR.
 Die zusätzliche Generikprüfung von Spundwand 703 und Sibyl 642 ergab in den
 geprüften Engine-/KI-Pfaden keinen neuen Mangel.
 Auf Abruf 656 bezahlt ICE-Rezkosten automatisch vor anderen Quellen,
@@ -962,6 +964,15 @@ Hauptcheckout. Die laufende Weboberfläche liefert wieder HTTP 200 ohne
 fehlenden Manifest-Import. Die Web-Typprüfung meldet weiterhin einen
 unabhängigen Typfehler im parallel geänderten normalen Entwicklungs-Chronikpfad
 (`chronicle-detail-presentation.ts`, optionaler Titel bei `parts.push`).
+
+Die thematische Kartenprüfung bestätigt außerdem zwei unabhängige
+Altfehler: `repair-reactive-group/ai.native.test.ts` wählt im Pit-Crew-Fall
+eine andere Reparaturquelle als erwartet; die Kaltarchiv-Eröffnung in
+`maintenance-window-chronicle.test.ts` erwartet noch den alten allgemeinen
+Nutzungstext. Beide Einzeltests scheitern identisch im Hauptcheckout ohne
+die Tessa-/Auszahlungsänderungen. Die neuen Kartenregressionen sowie die
+Typprüfungen von Shared, Engine und KI bestehen; der oben genannte
+Web-Typfehler bleibt davon unabhängig offen.
 
 Konkrete Einstiege sind
 `packages/engine/src/game/run/trace-run-end-action.native.test.ts`,
