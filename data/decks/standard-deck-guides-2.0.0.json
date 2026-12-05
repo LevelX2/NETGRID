@@ -1794,7 +1794,7 @@
       "standardDeckId": "standard_corp_shadoe_tag_bag",
       "sourceDeckVersion": "1.1.0",
       "sourceDeckHash": "standard-deck:e5e54a7f",
-      "sourceAnalysisHash": "deck-analysis:905f7446",
+      "sourceAnalysisHash": "deck-analysis:8b4ff779",
       "reviewedAt": "2026-11-05",
       "analysis": {
         "primaryStrategyIds": [
@@ -6308,7 +6308,7 @@
       "standardDeckId": "standard_runner_mobile_werkstatt",
       "sourceDeckVersion": "0.2.0",
       "sourceDeckHash": "standard-deck:55ef2260",
-      "sourceAnalysisHash": "deck-analysis:c5efc86b",
+      "sourceAnalysisHash": "deck-analysis:591a70e7",
       "sourceAnalysisInputHash": "deck-analysis-input:d609d282",
       "reviewedAt": "2026-12-04",
       "analysis": {
@@ -6321,8 +6321,8 @@
       },
       "contentByLocale": {
         "en": {
-          "summary": "A 45-card workshop with 43 Maintenance Window cards. Cavitation and Dr. Keen's Diagnosis turn strained ICE into cheaper repeat runs; overload and normal maintenance support central multiaccess.",
-          "deckIdea": "Crowbar, Tuning Fork and Bodyguard cover walls, code gates and sentries with two copies each. After fully breaking and passing a rezzed ICE, Cavitation can pay two credits to place two strain counters on it. On later encounters the ICE loses strength and Dr. Keen's Diagnosis adds two strength to every active installed breaker. All at Once provides repeatable central multiaccess, with Pit Crew, For the Next Breakdown and Back Online supporting normal maintenance.",
+          "summary": "A 45-card workshop with 43 Maintenance Window cards. Cavitation and Dr. Keen's Diagnosis turn worn ICE into cheaper repeat runs; overload and normal maintenance support central multiaccess.",
+          "deckIdea": "Crowbar, Tuning Fork and Bodyguard cover walls, code gates and sentries with two copies each. After fully breaking and passing a rezzed ICE, Cavitation can pay two credits to place two wear counters on it. On later encounters the ICE loses strength and Dr. Keen's Diagnosis adds two strength to every active installed breaker. All at Once provides repeatable central multiaccess, with Pit Crew, For the Next Breakdown and Back Online supporting normal maintenance.",
           "gamePlan": {
             "opening": "Establish Lena Pays on Time and Front Money, and use Just a Small Favor for cash and a replacement card. Temple Microcode Outlet finds a missing breaker; Ariadne’s Thread finds non-icebreaker support. Look What Turned Up draws two and can install a program or hardware at normal credit cost without another action. Keep enough cash for the first run instead of spending everything on support.",
             "midgame": "Build the three-breaker suite, then add Cavitation and Dr. Keen's Diagnosis when the two-credit counter payment leaves enough for the remaining run. Kestrel M-2 raises base memory from four to six, enough for those five programs plus All at Once; each Buffer Core adds another MU and three finite breaker credits. Use ordinary breaks when overloading Crowbar would leave another wall unanswered.",
@@ -6332,12 +6332,12 @@
             {
               "cardId": 714,
               "title": "Cavitation",
-              "role": "Pays two credits once per run after a full break and passage to leave two persistent strain counters on that ICE."
+              "role": "Pays two credits once per run after a full break and passage to leave two persistent wear counters on that ICE."
             },
             {
               "cardId": 713,
               "title": "Dr. Keen's Diagnosis",
-              "role": "Gives active installed breakers +2 strength while encountering ICE with at least one strain counter; it creates no counters itself."
+              "role": "Gives active installed breakers +2 strength while encountering ICE with at least one wear counter; it creates no counters itself."
             },
             {
               "cardId": 710,
@@ -6363,20 +6363,20 @@
           "pilotingTips": [
             "Temple Microcode Outlet searches for any program and puts it in hand; installation still costs an action and credits unless another effect supplies the installation. Ariadne’s Thread cannot find icebreakers.",
             "Lena Pays on Time pays only after a turn in which you began a run, including failed runs. Compare that one-credit income with the actual run cost; Front Money provides two credits per action without requiring a run.",
-            "Cavitation requires every subroutine to have been broken in that encounter. It does not reward bypassing and does not make the first break cheaper. Use its payment on ICE you expect to encounter again; against scored Running on Borrowed Time, that strain can also enable an extra end-the-run subroutine.",
+            "Cavitation requires every subroutine to have been broken in that encounter. It does not reward bypassing and does not make the first break cheaper. Use its payment on ICE you expect to encounter again; against scored Running on Borrowed Time, that wear can also enable an extra end-the-run subroutine.",
             "With base memory, three breakers leave room for only one support program. Add Kestrel M-2 or Buffer Core before installing further support; overloaded programs still consume MU. Kestrel’s swaps still pay installation credits.",
             "Crowbar’s overload retains the normal strength comparison and leaves Crowbar inactive; its paid, bound break still resolves. A later wall needs another active breaker. Until It Smokes counts this in-run overload; All at Once overloads before its run and cannot satisfy that condition.",
             "Pit Crew’s batch ability and Kestrel’s swaps are not normal maintenance and do not trigger Back Online. The batch pays full printed maintenance credits, without the passive discount or For the Next Breakdown’s reserve; normal maintenance uses those supports.",
             "Reserve seven credits before playing For Services Rendered. Not every credit is interchangeable: Buffer Core funds in-run breaker abilities, while For the Next Breakdown funds only normal maintenance. Crash Cart and Cover Your Tracks provide limited damage and tag protection."
           ],
           "weaknesses": [
-            "Repeated runs need a working economy and enough memory. Installation, the first full break and Cavitation’s payment come before future savings; the Corp can repair the strain.",
+            "Repeated runs need a working economy and enough memory. Installation, the first full break and Cavitation’s payment come before future savings; the Corp can repair the wear.",
             "Until It Smokes is conditional, and overloading a breaker can expose you to another ICE of the same family. All at Once is the independent multiaccess route; protection against tags and damage is limited."
           ]
         },
         "de": {
-          "summary": "Eine Werkstatt mit 45 Karten, davon 43 aus Wartungsfenster. Kavitation und Dr. Keens Diagnose verbilligen wiederholte Runs gegen belastetes ICE; Überlastung und normale Wartung tragen zentrale Mehrfachzugriffe.",
-          "deckIdea": "Brechstange, Stimmgabel und Leibwächter decken Walls, Code Gates und Sentrys mit je zwei Exemplaren ab. Nach vollständigem Brechen und Passieren eines gerezzten ICE legt Kavitation für zwei Credits zwei Belastungsmarker darauf. Bei späteren Begegnungen sinkt dessen Stärke und Dr. Keens Diagnose gibt allen aktiven installierten Breakern zwei zusätzliche Stärke. Alles auf einmal liefert wiederholbare zentrale Mehrfachzugriffe; Boxenteam, Für den nächsten Ausfall und Wieder am Netz unterstützen die normale Wartung.",
+          "summary": "Eine Werkstatt mit 45 Karten, davon 43 aus Wartungsfenster. Kavitation und Dr. Keens Diagnose verbilligen wiederholte Runs gegen verschlissenes ICE; Überlastung und normale Wartung tragen zentrale Mehrfachzugriffe.",
+          "deckIdea": "Brechstange, Stimmgabel und Leibwächter decken Walls, Code Gates und Sentrys mit je zwei Exemplaren ab. Nach vollständigem Brechen und Passieren eines gerezzten ICE legt Kavitation für zwei Credits zwei Verschleißmarker darauf. Bei späteren Begegnungen sinkt dessen Stärke und Dr. Keens Diagnose gibt allen aktiven installierten Breakern zwei zusätzliche Stärke. Alles auf einmal liefert wiederholbare zentrale Mehrfachzugriffe; Boxenteam, Für den nächsten Ausfall und Wieder am Netz unterstützen die normale Wartung.",
           "gamePlan": {
             "opening": "Baue Lena zahlt pünktlich und Vorschuss auf; Nur eine Kleinigkeit liefert Geld und eine Ersatzkarte. Temple Microcode Outlet findet den fehlenden Breaker, Ariadnes Faden ein Hilfsprogramm ohne Icebreaker-Subtyp. Das lag hier noch zieht zwei Karten und kann ein Programm oder eine Hardware zu normalen Creditkosten ohne weitere Aktion installieren. Behalte Geld für den ersten Run, statt alles in Unterstützung zu investieren.",
             "midgame": "Baue die drei Breaker auf und ergänze Kavitation und Dr. Keens Diagnose, wenn nach der Zwei-Credit-Zahlung genug für den restlichen Run bleibt. Kestrel M-2 erhöht den Grundspeicher von vier auf sechs MU: Das genügt für diese fünf Programme und Alles auf einmal. Jeder Pufferkern ergänzt eine MU und drei endliche Breakercredits. Brich normal, wenn Brechstanges Überlastung einen weiteren Wall unbeantwortet ließe.",
@@ -6386,12 +6386,12 @@
             {
               "cardId": 714,
               "title": "Cavitation",
-              "role": "Zahlt einmal pro Run nach vollständigem Brechen und Passieren zwei Credits für zwei bleibende Belastungsmarker auf genau diesem ICE."
+              "role": "Zahlt einmal pro Run nach vollständigem Brechen und Passieren zwei Credits für zwei bleibende Verschleißmarker auf genau diesem ICE."
             },
             {
               "cardId": 713,
               "title": "Dr. Keen's Diagnosis",
-              "role": "Gibt aktiven installierten Breakern bei Begegnungen mit belastetem ICE +2 Stärke; erzeugt selbst keine Marker."
+              "role": "Gibt aktiven installierten Breakern bei Begegnungen mit verschlissenem ICE +2 Stärke; erzeugt selbst keine Marker."
             },
             {
               "cardId": 710,
@@ -6417,14 +6417,14 @@
           "pilotingTips": [
             "Temple Microcode Outlet sucht ein beliebiges Programm auf die Hand. Seine Installation kostet weiterhin eine Aktion und Credits, sofern kein anderer Effekt die Installation übernimmt. Ariadnes Faden findet keine Icebreaker.",
             "Lena zahlt pünktlich zahlt nur nach einem Zug mit begonnenem Run; auch fehlgeschlagene Runs zählen. Vergleiche den einen Credit mit den tatsächlichen Runkosten. Vorschuss liefert ohne Runbedingung zwei Credits pro Aktion.",
-            "Kavitation verlangt sämtliche gebrochenen Subroutinen derselben Begegnung. Umgehen genügt nicht; der erste Bruch wird dadurch nicht billiger. Bezahle für ICE, dem du voraussichtlich erneut begegnen wirst. Gegen gewerteten Betrieb auf Verschleiß kann diese Belastung auch eine zusätzliche Runende-Subroutine ermöglichen.",
+            "Kavitation verlangt sämtliche gebrochenen Subroutinen derselben Begegnung. Umgehen genügt nicht; der erste Bruch wird dadurch nicht billiger. Bezahle für ICE, dem du voraussichtlich erneut begegnen wirst. Gegen gewerteten Betrieb auf Verschleiß kann dieser Verschleiß auch eine zusätzliche Runende-Subroutine ermöglichen.",
             "Mit dem Grundspeicher lassen drei Breaker nur Platz für ein Hilfsprogramm. Installiere vor weiterer Unterstützung Kestrel M-2 oder Pufferkern; überlastete Programme belegen weiterhin MU. Kestrels Wechsel bezahlen weiterhin Installationscredits.",
             "Brechstanges Überlastung verlangt ausreichende Stärke und schaltet sie ab; der bezahlte gebundene Gesamtbruch wird dennoch aufgelöst. Für einen späteren Wall brauchst du einen weiteren aktiven Breaker. Bis es raucht zählt diese Überlastung im Run; Alles auf einmal überlastet vor seinem Run und erfüllt die Bedingung nicht.",
             "Boxenteams Sammelaktion und Kestrels Wechsel sind keine normale Wartung und lösen Wieder am Netz nicht aus. Die Sammelaktion bezahlt volle gedruckte Wartungscredits ohne passiven Rabatt und ohne den Vorrat von Für den nächsten Ausfall. Normale Wartung nutzt diese Unterstützung.",
             "Halte vor Für geleistete Dienste sieben Credits bereit. Pufferkern bezahlt nur Breakerfähigkeiten in Runs, Für den nächsten Ausfall nur normale Wartung. Notfallwagen und Spurenverwischung bieten begrenzten Schutz gegen Schaden und Tags."
           ],
           "weaknesses": [
-            "Wiederholte Runs brauchen Einkommen und genug Speicher. Installation, erster vollständiger Bruch und Kavitationszahlung kommen vor späteren Einsparungen; die Korp kann die Belastung reparieren.",
+            "Wiederholte Runs brauchen Einkommen und genug Speicher. Installation, erster vollständiger Bruch und Kavitationszahlung kommen vor späteren Einsparungen; die Korp kann den Verschleiß reparieren.",
             "Bis es raucht bleibt bedingt; ein überlasteter Breaker kann eine Lücke gegen weiteres ICE derselben Sorte öffnen. Alles auf einmal liefert den unabhängigen Mehrfachzugriff. Tag- und Schadensschutz sind begrenzt."
           ]
         }
@@ -6448,33 +6448,33 @@
       },
       "contentByLocale": {
         "en": {
-          "summary": "A 45-card deck entirely from Maintenance Window, with 15 ICE and 20 agenda points. Strain powers Running on Borrowed Time; useful overloads earn Efficiency income and Overhaul restores the disabled infrastructure.",
-          "deckIdea": "Mule and Sheet Pile provide useful defense while accumulating strain. Scored Running on Borrowed Time adds a final end-the-run subroutine to each rezzed, active strained ICE at encounter start. Load Regulator supplies temporary strength, with Mara Voss repairing excessive strain. Hourglass, Atlas, Back Exit and Priority Relay create purposeful overloads; scored We Call It Efficiency pays for the first own overload each turn, and Overhaul restores a needed card cheaply.",
+          "summary": "A 45-card deck entirely from Maintenance Window, with 15 ICE and 20 agenda points. Wear powers Running on Borrowed Time; useful overloads earn Efficiency income and Overhaul restores the disabled infrastructure.",
+          "deckIdea": "Mule and Sheet Pile provide useful defense while accumulating wear. Scored Running on Borrowed Time continuously adds a final end-the-run subroutine to each rezzed, active worn ICE, including outside encounters. Load Regulator supplies temporary strength, with Mara Voss repairing excessive wear. Hourglass, Atlas, Back Exit and Priority Relay create purposeful overloads; scored We Call It Efficiency pays for the first own overload each turn, and Overhaul restores a needed card cheaply.",
           "gamePlan": {
             "opening": "Use Security Pays for accessible cash and protect HQ, R&D and a scoring remote with affordable ICE such as Sheet Pile, The Tollkeeper and Sibyl. Cycles for Lease provides recurring income on a fort without a successful run in the preceding Runner turn; Priority Relay provides two credits per action. Score Startup Reserve or We Call It Efficiency when a safe window opens; their proceeds support further ICE rezzes and development.",
-            "midgame": "Score Running on Borrowed Time behind reliable defense. Mule can take strain at encounter start, gaining its program-trash subroutine before the agenda adds another end-the-run subroutine. Sheet Pile’s strain arrives only at encounter end and enables the agenda on later encounters. Use Load Regulator for important encounters and repair when restored strength is worth losing the agenda’s conditional extra subroutine.",
+            "midgame": "Score Running on Borrowed Time behind reliable defense. Mule can take wear at encounter start, gaining its program-trash subroutine before the agenda adds another end-the-run subroutine. Sheet Pile’s wear arrives only at encounter end and then enables the agenda immediately, including outside encounters. Use Load Regulator for important encounters and repair when restored strength is worth losing the agenda’s conditional extra subroutine.",
             "endgame": "Preserve a functioning scoring fort while choosing Hourglass’s run-ending overload or Atlas’s boost only when it improves the actual defense. Overhaul restores Hourglass, Priority Relay or Back Exit for zero maintenance credits, or Atlas for one, while still using the operation’s action. Made-to-Measure Blueprint draws two or installs a non-agenda from HQ at normal cost, helping finish the build; Back Exit can save a local agenda before access if the Runner gets through."
           },
           "keyCards": [
             {
               "cardId": 702,
               "title": "Running on Borrowed Time",
-              "role": "Each scored copy adds one final end-the-run subroutine when an encounter starts with a rezzed, active strained ICE; its repair removes all strain from one own installed ICE."
+              "role": "Each scored copy continuously adds one final end-the-run subroutine to rezzed, active worn ICE; its repair removes all wear from one own installed ICE."
             },
             {
               "cardId": 691,
               "title": "Mule",
-              "role": "Can take immediate strain for an extra first program-trash subroutine, enabling the scored agenda in that same encounter."
+              "role": "Can take immediate wear for an extra first program-trash subroutine, enabling the scored agenda in that same encounter."
             },
             {
               "cardId": 624,
               "title": "Load Regulator",
-              "role": "Boosts the current local ICE by four once per run, leaves strain at encounter end and can repair a local ICE."
+              "role": "Boosts the current local ICE by four once per run, leaves wear at encounter end and can repair a local ICE."
             },
             {
               "cardId": 638,
               "title": "We Call It Efficiency",
-              "role": "Pays three credits when scored and two per scored copy on the first own overload each turn; strain and repair do not trigger it."
+              "role": "Pays three credits when scored and two per scored copy on the first own overload each turn; wear and repair do not trigger it."
             },
             {
               "cardId": 705,
@@ -6488,47 +6488,47 @@
             }
           ],
           "pilotingTips": [
-            "Strain reduces ICE strength by one per counter without disabling it. Overload disables its source. Repair removes strain; maintenance and Overhaul remove overload. These are separate effects.",
-            "Do not automatically repair the last strain counter after scoring Running on Borrowed Time: that removes its extra subroutine for the next encounter. Mara Voss removes all strain from one or two ICE on any forts for one action and two credits; the agenda and Load Regulator provide single-target alternatives.",
-            "Efficiency pays only for the first actual own overload per turn and per scored copy. Runner overloads, Mule’s strain and repairs do not pay. Keep ordinary income available before the first score.",
+            "Wear reduces ICE strength by one per counter without disabling it. Overload disables its source. Repair removes wear; maintenance and Overhaul remove overload. These are separate effects.",
+            "Do not automatically repair the last wear counter after scoring Running on Borrowed Time: that removes its extra subroutine for the next encounter. Mara Voss removes all wear from one or two ICE on any forts for one action and two credits; the agenda and Load Regulator provide single-target alternatives.",
+            "Efficiency pays only for the first actual own overload per turn and per scored copy. Runner overloads, Mule’s wear and repairs do not pay. Keep ordinary income available before the first score.",
             "An overloaded Hourglass or Atlas has no active subroutines. Retain an independent run stopper; Atlas needs another ICE on its fort and must already be active at run start. Priority Relay also disables its own income and derezzes a donor on another fort.",
             "Keep Cycles for Lease away from a scoring fort that the Runner can repeatedly enter successfully. Failed runs do not stop its next payout. Thanks for Stopping By requires a run in the last Runner turn and at least two Runner credits; Security Pays is the unconditional baseline income.",
-            "Cross Coupling swaps two already rezzed ICE across forts at run start for two credits; their strain and overload remain. Calibration Station chooses an ICE family on rez. Startup Reserve pays ICE rez costs before voluntary sources, oldest reserve first.",
+            "Cross Coupling swaps two already rezzed ICE across forts at run start for two credits; their wear and overload remain. Calibration Station chooses an ICE family on rez. Startup Reserve pays ICE rez costs before voluntary sources, oldest reserve first.",
             "While We’re at It restores one or two overloaded cards at their full printed maintenance credit costs and draws one; Overhaul is cheaper for a single two-credit target. System Housekeeping either clears virus counters from one eligible location and draws one, or draws three and puts one HQ card under R&D."
           ],
           "weaknesses": [
-            "The strain agenda needs a five-advancement score; defense and economy must work before then. Excessive strain makes ICE cheap to break, particularly against Dr. Keen's Diagnosis.",
+            "The wear agenda needs a five-advancement score; defense and economy must work before then. Excessive wear makes ICE cheap to break, particularly against Dr. Keen's Diagnosis.",
             "Overloading a stopper or derezzing a donor opens a route. Economic nodes are vulnerable to trashing, and maintaining or repairing infrastructure consumes actions needed for scoring. This deck wins through agendas rather than tags or damage."
           ]
         },
         "de": {
-          "summary": "45 Karten vollständig aus Wartungsfenster, mit 15 ICE und 20 Agendapunkten. Belastung trägt Betrieb auf Verschleiß; nützliche Überlastungen bringen Effizienzeinkommen und Generalüberholung stellt abgeschaltete Infrastruktur wieder her.",
-          "deckIdea": "Maultier und Spundwand verteidigen und sammeln dabei Belastung. Gewerteter Betrieb auf Verschleiß gibt jedem gerezzten, aktiven belasteten ICE bei Begegnungsbeginn eine zusätzliche letzte Runende-Subroutine. Lastregler verstärkt wichtige Begegnungen, Mara Voss repariert zu hohe Belastung. Sanduhr, Atlas, Hinterausgang und Vorrangrelais ermöglichen nützliche Überlastungen. Gewertete Wir nennen das Effizienz bezahlt die erste eigene Überlastung jedes Zuges; Generalüberholung stellt eine benötigte Karte günstig wieder her.",
+          "summary": "45 Karten vollständig aus Wartungsfenster, mit 15 ICE und 20 Agendapunkten. Verschleiß trägt Betrieb auf Verschleiß; nützliche Überlastungen bringen Effizienzeinkommen und Generalüberholung stellt abgeschaltete Infrastruktur wieder her.",
+          "deckIdea": "Maultier und Spundwand verteidigen und sammeln dabei Verschleiß. Gewerteter Betrieb auf Verschleiß gibt jedem gerezzten, aktiven verschlissenen ICE kontinuierlich eine zusätzliche letzte Runende-Subroutine, auch außerhalb von Begegnungen. Lastregler verstärkt wichtige Begegnungen, Mara Voss repariert zu hohen Verschleiß. Sanduhr, Atlas, Hinterausgang und Vorrangrelais ermöglichen nützliche Überlastungen. Gewertete Wir nennen das Effizienz bezahlt die erste eigene Überlastung jedes Zuges; Generalüberholung stellt eine benötigte Karte günstig wieder her.",
           "gamePlan": {
             "opening": "Sicherheit zahlt sich aus liefert leicht zugängliches Geld. Schütze HQ, F&E und einen Wertungsremote mit bezahlbarem ICE wie Spundwand, Der Zöllner und Sibyl. Rechenzeit zu vermieten bringt laufendes Einkommen, wenn auf ihrem Fort im letzten Runnerzug kein Run erfolgreich war; Vorrangrelais liefert zwei Credits pro Aktion. Werte Anlaufreserve oder Wir nennen das Effizienz in einem sicheren Fenster. Die Erträge tragen weitere ICE-Rezzes und Entwicklung.",
-            "midgame": "Werte Betrieb auf Verschleiß hinter verlässlicher Abwehr. Maultier kann bei Begegnungsbeginn sofort Belastung aufnehmen und seine Programmtrash-Subroutine erhalten, bevor die Agenda eine weitere Runende-Subroutine ergänzt. Spundwands Belastung entsteht erst am Begegnungsende und trägt die Agenda bei späteren Begegnungen. Nutze Lastregler für wichtige Begegnungen und repariere, wenn die wiederhergestellte Stärke den Verlust der bedingten Zusatzsubroutine aufwiegt.",
+            "midgame": "Werte Betrieb auf Verschleiß hinter verlässlicher Abwehr. Maultier kann bei Begegnungsbeginn sofort Verschleiß aufnehmen und seine Programmtrash-Subroutine erhalten, bevor die Agenda eine weitere Runende-Subroutine ergänzt. Spundwands Verschleiß entsteht erst am Begegnungsende und aktiviert den Agenda-Bonus dann sofort, auch außerhalb von Begegnungen. Nutze Lastregler für wichtige Begegnungen und repariere, wenn die wiederhergestellte Stärke den Verlust der bedingten Zusatzsubroutine aufwiegt.",
             "endgame": "Erhalte ein funktionsfähiges Wertungsfort. Wähle Sanduhrs Runende-Überlastung oder Atlas’ Stärkeschub, wenn sie die konkrete Abwehr verbessern. Generalüberholung stellt Sanduhr, Vorrangrelais oder Hinterausgang für null Wartungscredits wieder her, Atlas für einen; das Spielen verbraucht weiterhin eine Aktion. Bauplan nach Maß zieht zwei Karten oder installiert eine Nichtagenda aus HQ zu normalen Kosten. Hinterausgang kann vor dem Zugriff eine örtliche Agenda retten, falls der Runner durchkommt."
           },
           "keyCards": [
             {
               "cardId": 702,
               "title": "Running on Borrowed Time",
-              "role": "Jede gewertete Kopie ergänzt bei Begegnungsbeginn eine letzte Runende-Subroutine für gerezztes, aktives belastetes ICE. Die Reparatur entfernt alle Belastung eines eigenen installierten ICE."
+              "role": "Jede gewertete Kopie ergänzt kontinuierlich eine letzte Runende-Subroutine für gerezztes, aktives verschlissenes ICE. Die Reparatur entfernt allen Verschleiß eines eigenen installierten ICE."
             },
             {
               "cardId": 691,
               "title": "Mule",
-              "role": "Nimmt bei Begegnungsbeginn freiwillig sofort Belastung für eine erste Programmtrash-Subroutine auf und ermöglicht die gewertete Agenda in derselben Begegnung."
+              "role": "Nimmt bei Begegnungsbeginn freiwillig sofort Verschleiß für eine erste Programmtrash-Subroutine auf und ermöglicht die gewertete Agenda in derselben Begegnung."
             },
             {
               "cardId": 624,
               "title": "Load Regulator",
-              "role": "Verstärkt einmal pro Run das gerade begegnete örtliche ICE um vier, erzeugt Belastung am Begegnungsende und repariert ein örtliches ICE."
+              "role": "Verstärkt einmal pro Run das gerade begegnete örtliche ICE um vier, erzeugt Verschleiß am Begegnungsende und repariert ein örtliches ICE."
             },
             {
               "cardId": 638,
               "title": "We Call It Efficiency",
-              "role": "Zahlt drei Credits bei Wertung und zwei je gewerteter Kopie bei der ersten eigenen Überlastung jedes Zuges. Belastung und Reparatur lösen dies nicht aus."
+              "role": "Zahlt drei Credits bei Wertung und zwei je gewerteter Kopie bei der ersten eigenen Überlastung jedes Zuges. Verschleiß und Reparatur lösen dies nicht aus."
             },
             {
               "cardId": 705,
@@ -6542,16 +6542,16 @@
             }
           ],
           "pilotingTips": [
-            "Belastung senkt die ICE-Stärke um eins je Marker und schaltet nicht ab. Überlastung schaltet ihre Quelle ab. Reparatur entfernt Belastung, Wartung und Generalüberholung entfernen Überlastung. Das sind getrennte Wirkungen.",
-            "Repariere nach gewertetem Betrieb auf Verschleiß den letzten Belastungsmarker nicht automatisch weg: Dann entfällt die zusätzliche Subroutine der nächsten Begegnung. Mara Voss entfernt für eine Aktion und zwei Credits alle Belastung von einem oder zwei ICE auf beliebigen Forts. Die Agenda und Lastregler bieten Einzelzielalternativen.",
-            "Effizienz zahlt nur bei der ersten tatsächlichen eigenen Überlastung pro Zug und gewerteter Kopie. Runnerüberlastungen, Maultiers Belastung und Reparaturen bringen kein Geld. Die normale Wirtschaft muss schon vor der ersten Wertung tragen.",
+            "Verschleiß senkt die ICE-Stärke um eins je Marker und schaltet nicht ab. Überlastung schaltet ihre Quelle ab. Reparatur entfernt Verschleiß, Wartung und Generalüberholung entfernen Überlastung. Das sind getrennte Wirkungen.",
+            "Repariere nach gewertetem Betrieb auf Verschleiß den letzten Verschleißmarker nicht automatisch weg: Dann entfällt die zusätzliche Subroutine der nächsten Begegnung. Mara Voss entfernt für eine Aktion und zwei Credits allen Verschleiß von einem oder zwei ICE auf beliebigen Forts. Die Agenda und Lastregler bieten Einzelzielalternativen.",
+            "Effizienz zahlt nur bei der ersten tatsächlichen eigenen Überlastung pro Zug und gewerteter Kopie. Runnerüberlastungen, Maultiers Verschleiß und Reparaturen bringen kein Geld. Die normale Wirtschaft muss schon vor der ersten Wertung tragen.",
             "Überlastete Sanduhr und überlasteter Atlas haben keine aktiven Subroutinen. Behalte einen unabhängigen Runstopper. Atlas braucht weiteres ICE auf seinem Fort und muss schon bei Runbeginn aktiv sein. Vorrangrelais verliert sein eigenes Einkommen und derezzt einen Spender auf einem anderen Fort.",
             "Platziere Rechenzeit zu vermieten abseits eines Wertungsforts, das der Runner wiederholt erfolgreich erreicht. Fehlgeschlagene Runs verhindern ihre nächste Auszahlung nicht. Danke für Ihren Besuch verlangt einen Run im letzten Runnerzug und mindestens zwei Runnercredits; Sicherheit zahlt sich aus liefert das unbedingte Grundeinkommen.",
-            "Kreuzkupplung vertauscht bei Runbeginn für zwei Credits zwei bereits gerezzte ICE zwischen Forts; Belastung und Überlastung bleiben erhalten. Kalibrierstation wählt ihre ICE-Sorte beim Rez. Anlaufreserve bezahlt ICE-Rezzes vor freiwilligen Quellen, ältere Reserven zuerst.",
+            "Kreuzkupplung vertauscht bei Runbeginn für zwei Credits zwei bereits gerezzte ICE zwischen Forts; Verschleiß und Überlastung bleiben erhalten. Kalibrierstation wählt ihre ICE-Sorte beim Rez. Anlaufreserve bezahlt ICE-Rezzes vor freiwilligen Quellen, ältere Reserven zuerst.",
             "In einem Aufwasch stellt ein oder zwei überlastete Karten für volle gedruckte Wartungscredits wieder her und zieht eine Karte. Für ein einzelnes Zwei-Credit-Ziel ist Generalüberholung günstiger. Systempflege entfernt Virusmarker einer zulässigen Stelle und zieht eine Karte oder zieht drei Karten und legt eine HQ-Karte unter F&E."
           ],
           "weaknesses": [
-            "Die Belastungsagenda verlangt fünf Entwicklungsschritte. Abwehr und Einkommen müssen vorher funktionieren. Zu viel Belastung verbilligt den Bruch, besonders gegen Dr. Keens Diagnose.",
+            "Die Verschleißagenda verlangt fünf Entwicklungsschritte. Abwehr und Einkommen müssen vorher funktionieren. Zu viel Verschleiß verbilligt den Bruch, besonders gegen Dr. Keens Diagnose.",
             "Ein überlasteter Runstopper oder derezzter Spender öffnet einen Weg. Einkommensnodes sind trashbar; Wartung und Reparatur verbrauchen Wertungsaktionen. Das Deck gewinnt durch Agenden statt Tags oder Schaden."
           ]
         }
@@ -6581,7 +6581,7 @@
           "gamePlan": {
             "opening": "Wirtschaft und bezahlbare Walls halten. Bedrohte Zentralen zunächst knapp absichern und einen Wertungsfort mit Kalibrierstation oder Chester Mix aufbauen. Sicherheit zahlt sich aus bevorzugt nach einer ungerezzten ICE-Installation spielen; Nachtschicht liefert zwei Credits und eine Karte.",
             "midgame": "Rabatte auf den Wertungsfort konzentrieren, statt alle Forts tief auszubauen. Für eine 3/2-Agenda aus HQ mit Systematischer Stellenabbau sechs Credits und drei Aktionen freihalten: installieren, zwei Marker durch die Operation, einmal entwickeln und kostenlos werten. Der nächste Großauftrag kann genauso gewertet werden, liefert aber einen Punkt. Personalabbau kann weitere HQ-Agenden für Geld nach R&D zurückmischen.",
-            "endgame": "Erreichbare Wertungen vor weiterem Ausbau priorisieren. Nach dem Verlust des passenden Runner-Breakers das Wiederaufbaufenster nutzen. Anlaufreserve finanziert Rezzes; Betrieb auf Verschleiß ergänzt Run-Ende-Subroutinen auf belastetem ICE. Wiederhergestellte Stärke und den Verlust dieser Zusatzsubroutine beim Reparieren abwägen."
+            "endgame": "Erreichbare Wertungen vor weiterem Ausbau priorisieren. Nach dem Verlust des passenden Runner-Breakers das Wiederaufbaufenster nutzen. Anlaufreserve finanziert Rezzes; Betrieb auf Verschleiß ergänzt Run-Ende-Subroutinen auf verschlissenem ICE. Wiederhergestellte Stärke und den Verlust dieser Zusatzsubroutine beim Reparieren abwägen."
           },
           "keyCards": [
             {
@@ -6612,14 +6612,14 @@
             {
               "cardId": 703,
               "title": "Sheet Pile",
-              "role": "Wall mit Rezkosten 3 und optionalem +4-Begegnungsschub. Die anschließende Belastung schwächt spätere Begegnungen und kann Betrieb auf Verschleiß aktivieren."
+              "role": "Wall mit Rezkosten 3 und optionalem +4-Begegnungsschub. Der anschließende Verschleiß schwächt spätere Begegnungen und kann Betrieb auf Verschleiß aktivieren."
             }
           ],
           "pilotingTips": [
             "Einzelne Kalibrierstation: Boreas und Spundwand kosten 1, Kristallwall 2 sowie Verbundwall und Feuerwall 3 Credits zum Rezzen. Rabatte sind örtlich und enden bei null.",
             "Chester Mix spart bei der Installation, bezahlt aber keine Entwicklung, Wartung oder Rezkosten von Upgrades.",
             "Personalabbau plus Systematischer Stellenabbau benötigt ohne weitere Kostenänderungen sechs Credits und drei Aktionen vom HQ bis zur Wertung. Werten kostet keine zusätzliche Aktion.",
-            "Boreas gehört nach außen. Spundwands Stärkeschub legt danach Belastung auf sie; Reparatur ist eine konkrete Schutzentscheidung.",
+            "Boreas gehört nach außen. Spundwands Stärkeschub legt danach Verschleiß auf sie; Reparatur ist eine konkrete Schutzentscheidung.",
             "Experimentelle KI muss installiert, entwickelt, gerezzt und tatsächlich angegriffen werden. Ein Entwicklungsmarker kann den entscheidenden Breaker bedrohen; die Falle ist kein garantiertes Programmtrashen.",
             "Systempflege filtert HQ oder entfernt Virusmarker. Rechenzeit zu vermieten benötigt einen rechtzeitigen Rez und einen Fort ohne erfolgreichen Run im vorherigen Runnerzug."
           ],
@@ -6636,7 +6636,7 @@
           "gamePlan": {
             "opening": "Keep economy and affordable Walls. Cover pressured centrals lightly and develop a scoring fort with Calibration Station or Chester Mix. Play Security Pays after installing unrezzed ICE when possible; Night Shift provides two credits and one card.",
             "midgame": "Concentrate discounts on the scoring fort instead of building deep defenses everywhere. Reserve six credits and three actions for a 3/2 agenda from HQ: install, add two counters with Systematic Layoffs, advance once and score for no extra action. The Next Big Contract can use the same line for one point. Corporate Downsizing can shuffle other HQ agendas into R&D for credits.",
-            "endgame": "Prioritize reachable scores over further construction. Use the rebuilding window after the Runner loses the relevant breaker. Startup Reserve funds ICE rezzes; Running on Borrowed Time adds stopping subroutines to strained ICE. Balance restored strength against losing that bonus subroutine before repairing."
+            "endgame": "Prioritize reachable scores over further construction. Use the rebuilding window after the Runner loses the relevant breaker. Startup Reserve funds ICE rezzes; Running on Borrowed Time adds stopping subroutines to worn ICE. Balance restored strength against losing that bonus subroutine before repairing."
           },
           "keyCards": [
             {
@@ -6667,14 +6667,14 @@
             {
               "cardId": 703,
               "title": "Sheet Pile",
-              "role": "A stopping Wall with rez cost 3 and an optional +4 encounter boost. The resulting strain weakens later encounters and may enable Running on Borrowed Time."
+              "role": "A stopping Wall with rez cost 3 and an optional +4 encounter boost. The resulting wear weakens later encounters and may enable Running on Borrowed Time."
             }
           ],
           "pilotingTips": [
             "One Calibration Station makes Boreas and Sheet Pile cost 1, Crystal Wall cost 2, and Composite Wall and Fire Wall cost 3 credits to rez. Discounts are local and stop at zero.",
             "Chester Mix reduces installation costs; it does not pay advancement, maintenance or upgrade rez costs.",
             "Without additional cost modifiers, Corporate Downsizing plus Systematic Layoffs needs six credits and three actions from HQ to scoring. Scoring costs no extra action.",
-            "Keep Boreas outermost. Sheet Pile gains strain after its strength boost; repair only for a concrete protection benefit.",
+            "Keep Boreas outermost. Sheet Pile gains wear after its strength boost; repair only for a concrete protection benefit.",
             "Experimental AI must be installed, advanced, rezzed and actually accessed. One counter can threaten the critical breaker; the trap does not guarantee program removal.",
             "System Housekeeping filters HQ or removes virus counters. Cycles for Lease requires timely rezzing and no successful run on its fort during the preceding Runner turn."
           ],
