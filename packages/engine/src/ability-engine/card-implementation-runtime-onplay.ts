@@ -353,14 +353,15 @@ export function executeOnPlayCardImplementationAbility(
         deps.trashSourceWhenEmpty(state, sourceCardId),
       trashSource: (sourceCardId) =>
         deps.trashSource(state, sourceCardId, legalAction),
-      startDistributeAdvancementCounters: (amount, distribution) =>
+      startDistributeAdvancementCounters: (effect) =>
         deps.startDistributeAdvancementCounters(
           state,
           legalAction,
           cardId,
           definition.id,
-          amount,
-          distribution,
+          effect,
+          binding.sourceAbilityId,
+          ability.effects.indexOf(effect),
         ),
       startMoveAdvancementCounters: (source, maxAmount, minimumAmount) =>
         deps.startMoveAdvancementCounters(

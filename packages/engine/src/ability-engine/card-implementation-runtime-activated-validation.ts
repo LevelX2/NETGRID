@@ -1,4 +1,4 @@
-import { advancementTargetIds } from "../mechanics/corp-development";
+import { quoteAdvancementDistribution } from "../mechanics/advancement-distribution";
 import type {
   CardDefinition,
   CardInstanceId,
@@ -132,19 +132,15 @@ export function validateActivatedCardImplementationAbility(
     (effect) => effect.kind === "distribute_advancement_counters",
   );
   if (distribution?.kind === "distribute_advancement_counters") {
-    const targets = advancementTargetIds(
-      state,
-      distribution.installedSinceTurnStart,
-    );
+    const quote = quoteAdvancementDistribution(state, distribution);
     if (
-      !targets.length ||
-      (distribution.installedSinceTurnStart &&
-        (legalAction.payload?.advancementInstalledSinceTurnStart !== true ||
-          legalAction.payload?.advancementCounterEligibleTargetIds !==
-            targets.join(",")))
+      !quote.placements.length ||
+      legalAction.payload?.advancementCounterEligibleTargetIds !==
+        quote.targetIds.join(",")
     )
       throw Error("advancement_distribution_target_binding_invalid");
   }
+
   validateActivatedAbilityCosts(ability, legalAction);
   const counterRemoval = iceCounterRemovalEffect(ability);
   if (counterRemoval)

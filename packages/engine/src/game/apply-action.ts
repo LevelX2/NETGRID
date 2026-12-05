@@ -539,16 +539,36 @@ function choiceContinuation(
           ? continuation.originActionId
           : legalAction.actionId,
     };
-  if (
-    choice.source.startsWith("p3_34.distribute_advancement:") ||
-    choice.source.startsWith("p3_34.move_advancement:")
-  ) {
+  if (choice.source === "corp.normal_root_advance_reward") {
+    const pending = state.pendingNormalAdvanceRewards;
+    if (
+      !pending ||
+      choice.continuation?.family !== "corp_advancement_counter" ||
+      choice.continuation.originActionId !== pending.originActionId
+    )
+      throw Error("normal_advance_origin_binding_invalid");
+    return {
+      ...choice.continuation,
+      createdAtStateVersion: choice.stateVersion,
+    };
+  }
+  if (choice.source.startsWith("p3_34.distribute_advancement:")) {
+    if (!choice.advancementDistribution)
+      throw Error("advancement_distribution_receipt_missing");
+    return {
+      family: "corp_advancement_counter",
+      originActionId: choice.advancementDistribution.originActionId,
+      createdAtStateVersion: choice.stateVersion,
+    };
+  }
+  if (choice.source.startsWith("p3_34.move_advancement:")) {
     return {
       family: "corp_advancement_counter",
       originActionId: legalAction.actionId,
       createdAtStateVersion: choice.stateVersion,
     };
   }
+
   return undefined;
 }
 

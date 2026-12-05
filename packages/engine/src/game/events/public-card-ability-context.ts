@@ -82,7 +82,6 @@ export function applyPublicCardAbilityContext(
       "normalAdvanceRootPosition",
       "normalAdvanceOfferedAmount",
       "normalAdvanceCreditCost",
-      "normalAdvancePlacedAmount",
       "normalAdvancePaidCredits",
     ] as const) {
       const value = advance[key];

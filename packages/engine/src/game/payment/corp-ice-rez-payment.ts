@@ -37,6 +37,8 @@ export function corpIceRezPaymentSources(
       continue;
     if (
       source.counterType !== "bit" ||
+      (source.availability !== "corp_scored" &&
+        source.availability !== "corp_rezzed_root") ||
       source.usableFor.length !== 1 ||
       source.usableFor[0] !== "rez_ice"
     )
@@ -82,6 +84,7 @@ export function corpIceRezPaymentSources(
         sourceCardInstanceId: cardId,
         sourceDefinitionId: instance.definitionId,
         available,
+        availability: source.availability,
         onEmpty: source.onEmpty,
       });
   }

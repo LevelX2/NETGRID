@@ -16,6 +16,7 @@ function markup(cash: number, locale: "de" | "en" = "de") {
       sourceDefinitionId: 656,
       available: 2,
       onEmpty: "retain" as const,
+      availability: "corp_scored" as const,
       automaticAmount: 2,
     },
     {
@@ -23,6 +24,7 @@ function markup(cash: number, locale: "de" | "en" = "de") {
       sourceDefinitionId: 657,
       available: 2,
       onEmpty: "trash_source" as const,
+      availability: "corp_rezzed_root" as const,
     },
   ];
   const choice: VisibleChoiceRequest = {

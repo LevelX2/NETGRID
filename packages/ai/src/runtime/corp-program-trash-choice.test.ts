@@ -26,7 +26,7 @@ describe("rankCorpProgramTrashChoiceOptionIds", () => {
         choice.options,
         () => [],
       ),
-    ).toEqual(["card_utility_1"]);
+    ).toEqual({ optionIds: ["card_utility_1"], coverageStatus: "complete" });
     delete converted.installedAsRunnerProgram;
     expect(
       rankCorpProgramTrashChoiceOptionIds(
@@ -52,7 +52,7 @@ describe("rankCorpProgramTrashChoiceOptionIds", () => {
             ? ["icebreaker", "universal_breaker"]
             : ["icebreaker_support"],
       ),
-    ).toEqual(["card_breaker_1"]);
+    ).toEqual({ optionIds: ["card_breaker_1"], coverageStatus: "complete" });
   });
 
   it("rejects a trace-success source that falsely retains an active encounter", () => {
@@ -141,8 +141,18 @@ function fixture(): {
       opponent: {
         credits: 5,
         rig: [
-          program("breaker_1", syntheticCardDefinitionId("breaker_program"), 2, 1),
-          program("utility_1", syntheticCardDefinitionId("utility_program"), 8, 2),
+          program(
+            "breaker_1",
+            syntheticCardDefinitionId("breaker_program"),
+            2,
+            1,
+          ),
+          program(
+            "utility_1",
+            syntheticCardDefinitionId("utility_program"),
+            8,
+            2,
+          ),
         ],
       },
       servers: [

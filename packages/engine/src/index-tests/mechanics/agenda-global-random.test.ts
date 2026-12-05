@@ -522,7 +522,18 @@ describe("V1.9.19 Agenda/Overadvance WIP", () => {
       publicTargetCount: 0,
       hiddenTargetCount: 1,
       targetVisibility: "hidden_installed_card",
-      advancementCountersAfter: 3,
+      resolvedEffects: [
+        {
+          kind: "counter_change",
+          counterMutation: {
+            operation: "add",
+            counterType: "advancement",
+            before: 1,
+            after: 3,
+            amount: 2,
+          },
+        },
+      ],
     });
     expect(layoffsPayload).not.toHaveProperty("targetCardId");
     expect(layoffsPayload).not.toHaveProperty("targetCardDefinitionId");

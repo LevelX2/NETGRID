@@ -5,6 +5,7 @@ import { pathToFileURL, fileURLToPath } from "node:url";
 import { createHash } from "node:crypto";
 import { chromium } from "@playwright/test";
 import { regionRuleNote, ruleTextGroups } from "../../../scripts/lib/card-rule-symbols.mjs";
+import { runnerConsoleKindForCardSpec } from "../../../scripts/lib/runner-card-frame.mjs";
 import { normalCardImplementations } from "../src/normal-card-implementations.ts";
 import { readPrintedCardSpecBinding } from "../src/reference-cards.ts";
 import {
@@ -170,6 +171,7 @@ for (const revision of revisions) {
   const registration = printedSources?.get(revision.artifactId);
   let content = revision.content;
   let printedCollectorNumber = null;
+  let consoleKind;
   if (normalCardImages) {
     if (!registration?.matchesStudioReference)
       throw Error(
@@ -188,6 +190,14 @@ for (const revision of revisions) {
       registration.specPath,
       "maintenance-window",
     );
+    if (printed.cardType === "program") {
+      const { cardSpec } = await import(
+        pathToFileURL(path.join(snapshot.sourceRepository, registration.specPath)).href
+      );
+      if (cardSpec?.identity?.cardDefinitionId !== registration.cardDefinitionId)
+        throw Error(`Native Runner profile CardSpec binding differs: ${revision.artifactId}`);
+      consoleKind = runnerConsoleKindForCardSpec(cardSpec);
+    }
     const printings = printed.printings.filter(
       (printing) => printing.setId === registration.setId,
     );
@@ -210,6 +220,10 @@ for (const revision of revisions) {
     family = familyFor(content);
   if (!FAMILIES.includes(family))
     throw Error(`No original type frame for ${content.slotId}: ${family}`);
+  // Unimplemented studio drafts intentionally use the neutral blueprint console.
+  // Normal card production above requires the native CardSpec target profile.
+  if (!normalCardImages && family === "icebreaker") consoleKind = "universal";
+  if (!normalCardImages && family === "program") consoleKind = "program";
   const iceKinds = header.subtypes.filter((type) =>
     ["wall", "code_gate", "sentry"].includes(type),
   );
@@ -265,6 +279,7 @@ for (const revision of revisions) {
       title: text.title,
       subtitle: text.subtitle,
       family,
+      ...(consoleKind ? { consoleKind } : {}),
       ...(family === "ice" ? { iceKind: iceKinds[0] } : {}),
       side: content.side,
       cost,
@@ -408,6 +423,7 @@ try {
       locale: card.locale,
       title: card.title,
       frameFamily: card.family,
+      ...(card.consoleKind ? { consoleKind: card.consoleKind } : {}),
       ...(card.family === "ice" ? { frameSubtype: card.iceKind } : {}),
       file: filename,
       sha256: imageSHA256,

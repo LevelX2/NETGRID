@@ -65,6 +65,15 @@ export function economyModule(): PlanModule {
           proposal({
             moduleId: "corp.economy",
             dedupeKey: signal.needId,
+            ...(signal.kind === "resolve_normal_advance_reward" &&
+            signal.normalAdvanceChoice.parentInstanceId
+              ? {
+                  parentInstanceId: signal.normalAdvanceChoice.parentInstanceId,
+                  ...(signal.normalAdvanceChoice.parentNeedId
+                    ? { parentNeedId: signal.normalAdvanceChoice.parentNeedId }
+                    : {}),
+                }
+              : {}),
             moduleState: { kind: "economy", signal } satisfies EconomyState,
             priorityClass: corpEconomyPriorityClass(signal),
             target:

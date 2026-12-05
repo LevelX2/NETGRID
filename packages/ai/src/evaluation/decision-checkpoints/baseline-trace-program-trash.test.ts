@@ -1,11 +1,20 @@
 import { syntheticCardDefinitionId } from "@netgrid/engine/test-fixtures/synthetic-card-definition-id";
-import { readFileSync } from "node:fs";
 import { afterEach, expect, it } from "vitest";
-import { applyAction, getLegalActions, hashGameState } from "@netgrid/engine";
-import type { GameState } from "@netgrid/shared";
+import {
+  applyAction,
+  getLegalActions,
+  hashGameState,
+  replayEvents,
+} from "@netgrid/engine";
+import type { TraceRulesProfile } from "@netgrid/shared";
 import { chooseAiAction } from "../../ai-runtime-public-entrypoints";
-import { buildAiDecisionInputDto } from "../../input-dto";
-import type { AiDecisionInputWithDeckCapabilities } from "../../runtime/ai-decision-input";
+import {
+  fortFixture,
+  encounter,
+  apply,
+  offered,
+} from "../../../../../tests/maintenance-window/fort-strength-relay/fixture";
+import { nativeInput } from "../../../../../tests/maintenance-window/final-support/fixture";
 import {
   residentPlanPortfolioSnapshot,
   resetResidentPlanPortfolioMemory,
@@ -13,24 +22,40 @@ import {
 import { PlanResolutionFailure } from "../../plans/plan-resolution-failure";
 import { selectedCorpProgramTrashChoiceOptionIds } from "../../runtime/corp-program-trash-choice";
 import type { CorpGenericDefenseSignal } from "../../plans/corp-defense-contracts";
-function native(tail: string) {
-  const cp = JSON.parse(
-    readFileSync(
-      new URL(
-        `./fixtures/baseline-trace-program-trash/${tail}.json`,
-        import.meta.url,
-      ),
-      "utf8",
-    ),
-  ) as { state: GameState; input: AiDecisionInputWithDeckCapabilities };
-  const input = { ...cp.input, ...buildAiDecisionInputDto(cp.input) };
-  return { state: cp.state, input };
+function native(profile: TraceRulesProfile = "modern_open") {
+  const f = fortFixture([631, 227], 458);
+  f.state.traceRulesProfile = profile;
+  let state = encounter(f);
+  state = apply(
+    state,
+    offered(state, "runner", (action) => action.type === "continue_run"),
+  );
+  for (const side of ["corp", "runner"] as const) {
+    const action = offered(
+      state,
+      side,
+      (action) => action.type === "resolve_choice",
+    );
+    const result = applyAction(state, {
+      matchId: state.matchId,
+      side,
+      actionId: action.actionId,
+      clientKnownStateVersion: state.stateVersion,
+      selectedChoices: {
+        choiceId: state.pendingChoice!.choiceId,
+        selectedOptionIds: [side === "corp" ? "bid_1" : "bid_0"],
+      },
+    });
+    if (!result.ok) throw Error(result.error.message);
+    state = result.state;
+  }
+  return { state, input: nativeInput(state, "corp") };
 }
 afterEach(resetResidentPlanPortfolioMemory);
-it.each(["05", "07"])(
+it.each(["classic_blind", "modern_open"] as const)(
   "resolves the native completed-run program-trash Trace %s in Defense",
-  (tail) => {
-    const { state, input } = native(tail);
+  (profile) => {
+    const { state, input } = native(profile);
     expect(input.playerView.run).toBeUndefined();
     expect(input.playerView.trace?.phase).toBe("trace_success_program_trash");
     expect(
@@ -88,6 +113,12 @@ it.each(["05", "07"])(
       expect(result.state.pendingChoice).toBeUndefined();
       expect(result.state.runner.heap).toContain(target);
       expect(result.state.runner.rig.programs).not.toContain(target);
+      const replay = replayEvents(
+        state,
+        result.state.eventLog.slice(state.eventLog.length),
+      );
+      expect(replay.ok).toBe(true);
+      expect(hashGameState(replay.state)).toBe(hashGameState(result.state));
       return hashGameState(result.state);
     };
     expect(run()).toBe(run());
@@ -107,7 +138,7 @@ it.each([
   "action_state",
   "option_binding",
 ])("rejects corrupted native Trace facts: %s", (kind) => {
-  const { input } = native("05");
+  const { input } = native();
   const trace = input.playerView.trace!;
   const choice = input.playerView.pendingChoice!;
   const source = input.playerView.servers
@@ -117,7 +148,8 @@ it.each([
   if (kind === "trace_phase") trace.phase = "runner_bid";
   if (kind === "trace_id") trace.traceId++;
   if (kind === "trace_source") trace.sourceCardInstanceId += "_wrong";
-  if (kind === "trace_definition") trace.sourceDefinitionId = syntheticCardDefinitionId("wrong-trace-source");
+  if (kind === "trace_definition")
+    trace.sourceDefinitionId = syntheticCardDefinitionId("wrong-trace-source");
   if (kind === "choice_origin")
     choice.source = choice.source.replace(/:trace_success$/, ":encounter");
   if (kind === "source_quote") delete source.effectiveRunQuote;
@@ -132,7 +164,7 @@ it.each([
 it.each(["executor", "state", "origin", "target"])(
   "rejects a damaged bound program-trash resolution: %s",
   (kind) => {
-    const { input } = native("05");
+    const { input } = native();
     const decision = chooseAiAction(input);
     const portfolio = structuredClone(residentPlanPortfolioSnapshot(input)!);
     const executor = portfolio.instances.find(
@@ -148,8 +180,7 @@ it.each(["executor", "state", "origin", "target"])(
       throw Error("Defense program target required");
     if (kind === "executor") portfolio.executorInstanceId = "missing_executor";
     if (kind === "state") resolution.sourceStateVersion--;
-    if (kind === "origin")
-      resolution.origin = { kind: "encounter", runId: 92 };
+    if (kind === "origin") resolution.origin = { kind: "encounter", runId: 92 };
     if (kind === "target") resolution.targetCardInstanceId = "missing_program";
     const choice = input.playerView.pendingChoice!;
     expect(() =>
@@ -165,7 +196,7 @@ it.each(["executor", "state", "origin", "target"])(
   },
 );
 it("payload resolution preserves the owner-selected program without reranking", () => {
-  const { input } = native("05");
+  const { input } = native();
   const decision = chooseAiAction(input);
   const portfolio = residentPlanPortfolioSnapshot(input)!;
   const choice = input.playerView.pendingChoice!;

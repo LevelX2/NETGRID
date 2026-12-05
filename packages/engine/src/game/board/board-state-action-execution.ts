@@ -119,7 +119,7 @@ function executeAdvanceCardAction(
     (zone.zone === "serverRoot" || zone.zone === "serverIce")
   )
     host.fort.markFortActivityForRunGate(zone.serverId, legalAction);
-  recordNormalRootAdvance(host.state, advancedCardId);
+  recordNormalRootAdvance(host.state, advancedCardId, legalAction.actionId);
 }
 
 function trashResource(

@@ -14,6 +14,7 @@ import { sanitizeChoiceViewForSurface } from "./surface-policy";
 import { projectHqInstallRezOptionQuote } from "../payment";
 import { isBlindTraceProfile } from "../trace/trace-rules-profile";
 import { corpPrintedSubroutineFollowupQuote } from "./printed-subroutine-followup-quote";
+import { runnerProgramTrashQuote } from "./runner-program-trash-quote";
 
 export function visibleChoice(
   state: GameState,
@@ -83,6 +84,11 @@ export function visibleChoice(
                     : {}),
       kind: choice.kind,
       options: choice.options.map((option) => {
+        const programTrashQuote = runnerProgramTrashQuote(
+          state,
+          choice,
+          option,
+        );
         const corpFollowupQuote = corpPrintedSubroutineFollowupQuote(
           state,
           choice,
@@ -100,6 +106,9 @@ export function visibleChoice(
         const value = visibleChoiceOptionValue(state, choice, option);
         return {
           id: option.id,
+          ...(programTrashQuote
+            ? { runnerProgramTrashQuote: programTrashQuote }
+            : {}),
           label: option.label,
           ...(option.publicLabel ? { publicLabel: option.publicLabel } : {}),
           ...(option.selectable === false ? { selectable: false } : {}),

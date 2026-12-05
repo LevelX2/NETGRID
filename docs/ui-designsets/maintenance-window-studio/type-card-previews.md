@@ -139,9 +139,9 @@ dieses Standardprofil. Die sieben Wartungsfenster-Operations verwenden
 denselben Rahmen in DE/EN. Systempflege verwendet nach der Regeltextkürzung wie die übrigen
 Operations das Standardfenster; beide Sprachen erreichen 28,5 Pixel.
 
-Agenda- und
-Icebreakertexte nutzen den unteren Platz links neben ihrem runden Punkte-
-beziehungsweise Stärkefeld. Der Umbruch folgt dessen Rundung mit Abstand;
+Agenda-, Programm- und
+Icebreakertexte nutzen den unteren Platz links neben ihrem runden Punkte-,
+Technik- beziehungsweise Stärkefeld. Der Umbruch folgt dessen Rundung mit Abstand;
 Nodes und Upgrades sparen das Trashfeld aus. Diese Geometrie wird bereits
 beim Messen der Zeilen berücksichtigt, nicht erst beim Zeichnen überdeckt.
 
@@ -192,7 +192,7 @@ Das Regelfeld nennt linke Kante, erste Grundlinie, Breite und untere Grenze.
 | Node       |     10 | 40/42 · 676 × 528               | 96/694 · 580 · 977, Trashfeld rechts | Rezkosten, Trashkosten                      |
 | Upgrade    |      7 | 40/42 · 676 × 528               | 116/720 · 524 · 977, Trashgehäuse rechts | Rezkosten, Trashkosten                   |
 | Operation  |     11 | 40/42 · 676 × 528               | 104/717 · 548 · 957                 | Ausspielkosten                              |
-| Programm   |      9 | 40/42 · 676 × 528               | 72/694 · 606 · 977                   | Installationskosten, MU, Untertypen         |
+| Programm   |      9 | 40/42 · 676 × 528               | 72/694 · 606 · 977, Rundung rechts   | Installationskosten, MU, Untertypen, Technikfenster ohne Stärkewert |
 | Icebreaker |      9 | 40/42 · 676 × 528               | 72/694 · 606 · 977, Rundung rechts   | Installationskosten, MU, Untertypen, Stärke |
 | Hardware   |      9 | 40/42 · 676 × 528               | 72/694 · 606 · 977                   | Installationskosten                         |
 | Ressource  |      9 | 40/42 · 676 × 528               | 72/694 · 606 · 977                   | Installationskosten, Untertypen             |

@@ -1,3 +1,4 @@
+import type { DistributeAdvancementCountersEffectImplementation } from "../../ability-engine/definition-types";
 import type {
   CardDefinition,
   CardDefinitionId,
@@ -147,8 +148,7 @@ export type CorpOperationResolutionHost = {
     installedAgendaOperationTarget: () => CardInstanceId | undefined;
     advanceableInstalledCardTargets: () => CardInstanceId[];
     advancementDistributionOptions: (
-      amount: number,
-      distribution: unknown,
+      effect: DistributeAdvancementCountersEffectImplementation,
     ) => unknown[];
     moveAdvancementOptions: (
       sourceCardId: CardInstanceId,
@@ -1076,8 +1076,7 @@ function onPlayCardImplementationChoicesAreAvailable(
     if (
       effect.kind === "distribute_advancement_counters" &&
       host.board.advancementDistributionOptions(
-        effect.amount,
-        effect.distribution,
+        effect,
       ).length === 0
     )
       return false;

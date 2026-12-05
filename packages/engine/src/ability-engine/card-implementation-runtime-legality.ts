@@ -1,3 +1,4 @@
+import { quoteAdvancementDistribution } from "../mechanics/advancement-distribution";
 import type {
   CardDefinition,
   CardInstanceId,
@@ -35,6 +36,8 @@ export function canResolveOnPlayCardImplementationAbility(
   )
     return false;
   return ability.effects.every((effect) => {
+    if (effect.kind === "distribute_advancement_counters")
+      return quoteAdvancementDistribution(state, effect).placements.length > 0;
     if (effect.kind === "expose_installed_cards")
       return (
         deps.exposeInstalledCorpCardTargets(state, "any_installed").length > 0
@@ -140,6 +143,8 @@ export function canResolveActivatedCardImplementationAbility(
     sourceCardId,
   );
   return ability.effects.every((effect) => {
+    if (effect.kind === "distribute_advancement_counters")
+      return quoteAdvancementDistribution(state, effect).placements.length > 0;
     if (effect.kind === "install_hq_upgrades_same_fort_then_draw") {
       if (!deps.canStartHqUpgradeInstall || !sourceCardId)
         throw Error("hq_upgrade_install_legality_owner_missing");

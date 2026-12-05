@@ -1,3 +1,4 @@
+import type { DistributeAdvancementCountersEffectImplementation } from "../../ability-engine/definition-types";
 /** Declarative typed port for advancement-focused Corp turn operations. */
 import type {
   CardDefinition,
@@ -7,12 +8,6 @@ import type {
   LegalAction,
   PlayerAction,
 } from "@netgrid/shared";
-
-export type AdvancementDistributionMode =
-  | "single_target"
-  | "any_combination"
-  | "exactly_two_targets"
-  | "up_to_distinct_targets_one_each";
 
 export type MoveAdvancementSourceMode = "chosen_card" | "source_card";
 
@@ -25,32 +20,20 @@ export type TurnCorpRuntimePort = {
   ) => boolean;
   advancementDistributionOptions: (
     state: GameState,
-    amount: number,
-    distribution: AdvancementDistributionMode,
+    effect: DistributeAdvancementCountersEffectImplementation,
   ) => Array<{ id: string; label: string; publicLabel: string; value: string }>;
   startCardImplementationAdvancementDistributionChoice: (
     state: GameState,
     legalAction: LegalAction,
     sourceCardId: CardInstanceId,
     sourceDefinitionId: CardDefinitionId,
-    amount: number,
-    distribution: AdvancementDistributionMode,
+    effect: DistributeAdvancementCountersEffectImplementation,
+    sourceAbilityId: number,
+    effectIndex: number,
   ) => { publicPayload?: Record<string, string | number | boolean> };
   parseAdvancementDistributionValue: (
     value: string,
   ) => Array<[CardInstanceId, number]>;
-  sourcePartsForP334Choice: (source: string) => {
-    sourceDefinitionId: CardDefinitionId;
-    sourceCardId: CardInstanceId;
-    amount: number;
-    mode: AdvancementDistributionMode;
-  };
-  validateAdvancementDistribution: (
-    state: GameState,
-    placements: Array<[CardInstanceId, number]>,
-    amount: number,
-    mode: AdvancementDistributionMode,
-  ) => void;
   resolveCardImplementationAdvancementDistributionChoice: (
     state: GameState,
     legalAction: LegalAction,

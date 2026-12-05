@@ -137,19 +137,28 @@ export function accessInstalledTrashChoiceSignal(
           installedTrashTargetScore(left.card) ||
         left.optionId.localeCompare(right.optionId),
     );
+  let coverageStatus: "complete" | "unknown" | undefined;
   if (targetCardType === "program") {
     const losses = programTrashCoverageLosses(
       input,
       rankedTargets.map((entry) => entry.card),
     );
-    rankedTargets.sort((left, right) => {
-      const leftLoss = losses.get(left.card.instanceId)!;
-      const rightLoss = losses.get(right.card.instanceId)!;
-      return (
-        rightLoss.lostAffordableIce - leftLoss.lostAffordableIce ||
-        rightLoss.additionalCredits - leftLoss.additionalCredits
-      );
-    });
+    coverageStatus = [...losses.values()].every(
+      (loss) => loss.status === "complete",
+    )
+      ? "complete"
+      : "unknown";
+    if (coverageStatus === "complete")
+      rankedTargets.sort((left, right) => {
+        const leftLoss = losses.get(left.card.instanceId)!;
+        const rightLoss = losses.get(right.card.instanceId)!;
+        if (leftLoss.status !== "complete" || rightLoss.status !== "complete")
+          throw Error("program_trash_coverage_status_mismatch");
+        return (
+          rightLoss.lostAffordableIce - leftLoss.lostAffordableIce ||
+          rightLoss.additionalCredits - leftLoss.additionalCredits
+        );
+      });
   }
   const selected = rankedTargets.slice(0, choice.maxSelections);
   return {
@@ -183,6 +192,9 @@ export function accessInstalledTrashChoiceSignal(
         "corp_ambush_installed_trash_choice_owned_by_ambush_plan",
         "corp_ambush_installed_trash_bound_to_current_engine_choice",
         "corp_ambush_installed_trash_targets_ranked_by_visible_board_value",
+        ...(coverageStatus
+          ? [`corp_ambush_program_trash_coverage_${coverageStatus}`]
+          : []),
       ],
     },
   };

@@ -196,7 +196,9 @@ it("separates actual marker placement from basic Advance and protects hidden tar
     expect(
       payloads.some(
         (p) =>
-          p.normalAdvanceStatus === "paid" && p.normalAdvancePlacedAmount === 1,
+          p.normalAdvanceStatus === "paid" && p.resolvedEffects?.some(e =>
+            e.kind === "counter_change" && e.counterMutation?.counterType === "advancement" &&
+            e.counterMutation.amount === 1 && e.targetCardDefinitionId === undefined),
       ),
     ).toBe(true);
     for (const p of payloads)
