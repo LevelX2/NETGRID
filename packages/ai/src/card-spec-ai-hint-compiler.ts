@@ -615,6 +615,30 @@ function deriveGenericTypedHintOverlay(
   overlay.conditions.push(...maintenance.conditions);
   overlay.functionSignals.push(...maintenance.functionSignals);
 
+  const maintenanceReward = engine.normalMaintenanceReward;
+  if (maintenanceReward !== undefined) {
+    if (
+      maintenanceReward.availability !== "runner_installed" ||
+      maintenanceReward.trigger !== "first_own_normal_maintenance_completed" ||
+      maintenanceReward.optional !== true ||
+      maintenanceReward.effect.kind !== "draw_cards" ||
+      !Number.isSafeInteger(maintenanceReward.effect.amount) ||
+      maintenanceReward.effect.amount <= 0
+    )
+      throw Error("card_spec_unknown_normal_maintenance_reward_shape");
+    overlay.effects.push({
+      kind: "draw",
+      scope: "runner",
+      timing: "after_normal_maintenance",
+      resource: "cards",
+      target: "maintenance.first_completion_optional_draw",
+      amount: maintenanceReward.effect.amount,
+      repeatable: true,
+    });
+    overlay.conditions.push({ kind: "requires_normal_maintenance_completed" });
+    overlay.functionSignals.push("draw.controller_draw", "setup.draw");
+  }
+
   for (const access of engine.accessEffects ?? [])
     for (const effect of access.effects)
       if (effect.kind === "add_tags") {
@@ -2948,13 +2972,41 @@ function appendMakeRunProjection(
         ? "rnd"
         : effect.target.server
       : "runner";
-  overlay.effects.push({
-    kind: "future_run_effect",
-    scope: server,
-    timing: "action",
-    target: "make_run",
-    finite: true,
-  });
+  const runScopes: NonNullable<AiCardHint["effects"]>[number]["scope"][] =
+    effect.target.kind === "chosen_server" && effect.target.allowedServers
+      ? effect.target.allowedServers.map((s) => (s === "rd" ? "rnd" : s))
+      : [server];
+  for (const scope of runScopes)
+    overlay.effects.push({
+      kind: "future_run_effect",
+      scope,
+      timing: "action",
+      target: "make_run",
+      finite: true,
+    });
+  if (effect.conditionalAccessBonus !== undefined) {
+    const bonus = effect.conditionalAccessBonus;
+    if (
+      bonus.kind !== "runner_overloaded_before_success" ||
+      !Number.isSafeInteger(bonus.amount) ||
+      bonus.amount <= 0
+    )
+      throw Error("card_spec_unknown_conditional_run_access_bonus_shape");
+    for (const scope of runScopes)
+      overlay.effects.push({
+        kind: "multiaccess",
+        scope,
+        timing: "successful_run",
+        resource: "cards",
+        target: "run.additional_access_if_runner_overloaded_before_success",
+        amount: bonus.amount,
+        finite: true,
+      });
+    overlay.conditions.push(
+      { kind: "requires_successful_run" },
+      { kind: "requires_runner_overloaded_before_run_success" },
+    );
+  }
   overlay.functionSignals.push(
     "run.make_run",
     ...(effect.target.kind === "central_server"
