@@ -1,3 +1,4 @@
+import { bindActivatedDrawQuote } from "./activated-draw-quote";
 import { quoteAdvancementDistribution } from "../mechanics/advancement-distribution";
 import { searchToGripCardMatches } from "../mechanics/search-to-grip-filter";
 import type {
@@ -150,7 +151,7 @@ export function pushActivatedCardImplementationActionsForTiming(
       payload: Record<string, string | number | boolean>,
     ): LegalAction => {
       const abilityRef = abilityRefForActivatedBinding(sourceCardId, binding);
-      return {
+      const action: LegalAction = {
         ...deps.createAction(
           state,
           side,
@@ -162,6 +163,8 @@ export function pushActivatedCardImplementationActionsForTiming(
         ),
         ...(abilityRef ? { abilityRef } : {}),
       };
+      bindActivatedDrawQuote(deps, state, action, ability);
+      return action;
     };
     if (
       side === "runner" &&

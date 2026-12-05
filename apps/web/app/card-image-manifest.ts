@@ -3,11 +3,14 @@ import type { CardLanguage } from "../features/settings/settings-model";
 import {
   localizedDeCardSkinData as localizedDeCardSkin,
   maintenanceWindowCardImageData,
+  runnerPrepCardImageData,
+  runnerProgramCardImageData,
+  runnerHardwareCardImageData,
 } from "@netgrid/runtime-data/display-assets";
 
 export const LOCAL_CARD_IMAGE_VERSION = "2026-05-23-local-onr-assets-3";
 export const LOCALIZED_DE_CARD_IMAGE_VERSION =
-  "2026-12-03-localized-de-assets-19";
+  "2026-12-05-localized-de-assets-20";
 
 const GENERATED_CARD_IMAGE_ENTRIES = [
   [3, "corp_identity_001", "generated-identities/corp_identity_001.png"],
@@ -98,6 +101,18 @@ export const GENERATED_CARD_IMAGES: Readonly<Record<string, string>> =
       card.printingId,
       card.en.file,
     ]),
+    ...runnerPrepCardImageData.cards.map((card) => [
+      card.printingId,
+      card.en.file,
+    ]),
+    ...runnerProgramCardImageData.cards.map((card) => [
+      card.printingId,
+      card.en.file,
+    ]),
+    ...runnerHardwareCardImageData.cards.map((card) => [
+      card.printingId,
+      card.en.file,
+    ]),
   ]);
 
 type FullCardImageEdition = { file: string; sha256: string };
@@ -108,15 +123,84 @@ type FullCardImageDefinition = {
   fr?: FullCardImageEdition;
   title: Partial<Record<CardLanguage, string>>;
 };
+type FullCardImageRegistration = {
+  definition: FullCardImageDefinition;
+  assetDirectory:
+    | "generated-maintenance-window"
+    | "generated-runner-preps"
+    | "generated-runner-programs"
+    | "generated-runner-hardware";
+  validCollection: boolean;
+};
 
 const FULL_CARD_IMAGES_BY_ID = new Map<
   CardDefinitionId,
-  FullCardImageDefinition
->(
-  maintenanceWindowCardImageData.cards.map(
-    (card) => [card.cardId, card] as const,
+  FullCardImageRegistration
+>([
+  ...maintenanceWindowCardImageData.cards.map(
+    (card) =>
+      [
+        card.cardId,
+        {
+          definition: card,
+          assetDirectory: "generated-maintenance-window" as const,
+          validCollection:
+            maintenanceWindowCardImageData.schemaVersion ===
+              "generated-set-card-images-v1" &&
+            maintenanceWindowCardImageData.setId === "maintenance-window" &&
+            maintenanceWindowCardImageData.imageFormat === "full_card",
+        },
+      ] as const,
   ),
-);
+  ...runnerPrepCardImageData.cards.map(
+    (card) =>
+      [
+        card.cardId,
+        {
+          definition: card,
+          assetDirectory: "generated-runner-preps" as const,
+          validCollection:
+            runnerPrepCardImageData.schemaVersion ===
+              "generated-card-images-v1" &&
+            runnerPrepCardImageData.assetDirectory ===
+              "generated-runner-preps" &&
+            runnerPrepCardImageData.imageFormat === "full_card",
+        },
+      ] as const,
+  ),
+  ...runnerProgramCardImageData.cards.map(
+    (card) =>
+      [
+        card.cardId,
+        {
+          definition: card,
+          assetDirectory: "generated-runner-programs" as const,
+          validCollection:
+            runnerProgramCardImageData.schemaVersion ===
+              "generated-card-images-v1" &&
+            runnerProgramCardImageData.assetDirectory ===
+              "generated-runner-programs" &&
+            runnerProgramCardImageData.imageFormat === "full_card",
+        },
+      ] as const,
+  ),
+  ...runnerHardwareCardImageData.cards.map(
+    (card) =>
+      [
+        card.cardId,
+        {
+          definition: card,
+          assetDirectory: "generated-runner-hardware" as const,
+          validCollection:
+            runnerHardwareCardImageData.schemaVersion ===
+              "generated-card-images-v1" &&
+            runnerHardwareCardImageData.assetDirectory ===
+              "generated-runner-hardware" &&
+            runnerHardwareCardImageData.imageFormat === "full_card",
+        },
+      ] as const,
+  ),
+]);
 
 export function isFullCardImageId(
   cardId: CardDefinitionId | undefined | null,
@@ -130,19 +214,17 @@ export function fullCardImageAsset(
   language: CardLanguage,
 ): { printingId: string; file: string; sha256: string } | undefined {
   if (!isCardDefinitionId(cardId)) return undefined;
-  const card = FULL_CARD_IMAGES_BY_ID.get(cardId),
+  const registration = FULL_CARD_IMAGES_BY_ID.get(cardId),
+    card = registration?.definition,
     asset = card?.[language];
   if (
     !card ||
     !asset ||
-    maintenanceWindowCardImageData.schemaVersion !==
-      "generated-set-card-images-v1" ||
-    maintenanceWindowCardImageData.setId !== "maintenance-window" ||
-    maintenanceWindowCardImageData.imageFormat !== "full_card" ||
+    !registration?.validCollection ||
     !/^[a-z0-9_-]+$/.test(card.printingId) ||
     !/^[a-f0-9]{64}$/.test(asset.sha256) ||
     asset.file !==
-      `generated-maintenance-window/${card.printingId}-${language}-${asset.sha256.slice(0, 16)}.png`
+      `${registration.assetDirectory}/${card.printingId}-${language}-${asset.sha256.slice(0, 16)}.png`
   )
     return undefined;
   return {
@@ -158,7 +240,7 @@ export function cardImageLanguage(
   requested: CardLanguage,
 ): CardLanguage {
   if (!isCardDefinitionId(cardId) || requested === "en") return "en";
-  const card = FULL_CARD_IMAGES_BY_ID.get(cardId);
+  const card = FULL_CARD_IMAGES_BY_ID.get(cardId)?.definition;
   if (card) return Object.hasOwn(card, requested) ? requested : "en";
   return requested === "de" && isLocalizedDeCardImageId(cardId) ? "de" : "en";
 }
@@ -169,7 +251,7 @@ export function localizedCardTitle(
 ): string | undefined {
   if (!isCardDefinitionId(cardId) || language === "en") return undefined;
   return (
-    FULL_CARD_IMAGES_BY_ID.get(cardId)?.title[language] ??
+    FULL_CARD_IMAGES_BY_ID.get(cardId)?.definition.title[language] ??
     (language === "de" ? localizedDeCardTitle(cardId) : undefined)
   );
 }
@@ -215,7 +297,7 @@ export function localizedDeCardTitle(
 ): string | undefined {
   if (!isCardDefinitionId(cardId)) return undefined;
   return (
-    FULL_CARD_IMAGES_BY_ID.get(cardId)?.title.de ??
+    FULL_CARD_IMAGES_BY_ID.get(cardId)?.definition.title.de ??
     LOCALIZED_DE_CARD_TITLES[cardId]
   );
 }

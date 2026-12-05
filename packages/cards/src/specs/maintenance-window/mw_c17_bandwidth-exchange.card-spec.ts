@@ -4,17 +4,19 @@ export const cardSpec = {
   schemaVersion: "card-spec-v1",
   identity: {
     cardDefinitionId: cardDefinitionId(637),
-    title: "Bandwidth Exchange",
+    title: "South Ring Exchange",
     side: "corp",
     cardType: "asset",
   },
   text: {
     schemaVersion: "canonical-card-text-v1",
     rulesText: "Gain 1 credit at the start of each of your turns.",
+    flavorText: "“Your connection keeps working while you sleep.” — South Ring Bandwidth",
     localizations: {
       de: {
-        title: "Leitungsbörse",
+        title: "Börse am Südring",
         rulesText: "Erhalte zu Beginn jedes deiner Züge 1 Credit.",
+        flavorText: "„Ihr Anschluss arbeitet auch dann, wenn Sie schlafen.“ — Südring Netzhandel",
       },
     },
   },

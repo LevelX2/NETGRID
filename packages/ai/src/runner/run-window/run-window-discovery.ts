@@ -1,3 +1,5 @@
+import { runnerRunStartExposureWindow } from "./run-window-start-exposure";
+import type { ResidentPlanPortfolio } from "../../plans/resident-plan-portfolio";
 import { type AiDecisionInput } from "@netgrid/shared";
 import type { ActionSemanticCandidate } from "../../action-semantic-candidate-types";
 import { planInstanceIdForProposal } from "../../plans/plan-instance";
@@ -41,6 +43,7 @@ import {
 export function buildRunnerRunWindowSignals({
   candidates,
   input,
+  previous,
   economy,
   activeRunRoot,
   runRiskReassessment,
@@ -49,6 +52,7 @@ export function buildRunnerRunWindowSignals({
 }: {
   candidates: readonly ActionSemanticCandidate[];
   input: AiDecisionInput;
+  previous?: ResidentPlanPortfolio | undefined;
   economy: RunnerEconomyPosture;
   activeRunRoot: ActiveRunnerRunRoot | undefined;
   runRiskReassessment: RunnerRunRiskReassessmentSignal | undefined;
@@ -57,6 +61,8 @@ export function buildRunnerRunWindowSignals({
   >;
   runTargets: readonly RunnerRunTargetEvaluation[];
 }) {
+  const exposure = runnerRunStartExposureWindow(input, economy, previous);
+  if (exposure) return { runWindows: [exposure] };
   const prevention = maintenancePreventionRunWindow(
     input,
     candidates,

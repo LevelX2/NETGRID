@@ -1,4 +1,4 @@
-import { projectIceForRunEncounterStrengthDelta } from "./run-analysis/visible-run-breaker-path";
+import { projectRunEncounterIce } from "./actions/run-encounter-projection-facts";
 import { isRemoteServerId } from "@netgrid/shared";
 import type { MatchEventId } from "@netgrid/shared";
 import { visibleRunnerPathTraceContext } from "./run-analysis/trace-rules-profile-planning";
@@ -597,10 +597,7 @@ function evaluateRunnerRunTarget(
     projection.encounterIceStrengthDelta === undefined
       ? serverIceForVisibleRezProjection
       : serverIceForVisibleRezProjection.map((ice) =>
-          projectIceForRunEncounterStrengthDelta(
-            ice,
-            projection.encounterIceStrengthDelta!,
-          ),
+          projectRunEncounterIce(params.input, projection.action, ice),
         );
   const bypassedFirstIce =
     projection.bypassFirstIce && visibleServerIce.length > 0;

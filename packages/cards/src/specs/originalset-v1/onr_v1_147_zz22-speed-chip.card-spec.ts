@@ -12,6 +12,13 @@ export const cardSpec = {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
       "Put [2] from the bank on ZZ22 Speed Chip when it is installed. Use these bits only to pay for using killers during runs. If you use any of these bits, replace them from the bank at the start of your next turn.",
+    localizations: {
+      de: {
+        title: "ZZ22-Beschleunigerchip",
+        rulesText:
+          "Lege beim Installieren [2] aus der Bank auf ZZ22-Beschleunigerchip. Nutze sie nur für Killer während Runs. Verwendete Credits werden zu Beginn deines nächsten Zuges aus der Bank aufgefüllt.",
+      },
+    },
   },
   rules: {
     schemaVersion: "card-rules-v1",

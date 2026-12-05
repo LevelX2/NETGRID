@@ -86,7 +86,7 @@ describe("Cavitation native pass counter window", () => {
   });
 
   it.each([false, true])(
-    "keeps copies independent and the Polymorph window in either order (derez first: %s)",
+    "keeps copies independent and the Narkose window in either order (derez first: %s)",
     (derezFirst) => {
       const f = fixture(2, true),
         before = structuredClone(f.state);

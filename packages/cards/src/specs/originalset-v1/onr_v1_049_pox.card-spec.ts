@@ -11,7 +11,14 @@ export const cardSpec = {
   text: {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
-      "Whenever you make a successful run, put a Pox counter in the fort that was run. Every two Pox counters in a fort require the Corp to pay [1], in addition to any other costs, to install a card inside or on that fort. The Corp may remove all Virus counters by forgoing its next three actions.",
+      "Whenever you make a successful run, put a Pox counter in the fort that was run. Every two Pox counters in a fort require the Corp to pay [1], in addition to any other costs, to install a card inside or on that fort.\n\n(The Corp may remove all Virus counters by forgoing its next three actions.)",
+    localizations: {
+      de: {
+        title: "Pocken",
+        rulesText:
+          "Nach jedem erfolgreichen Run legst du einen Pox-Counter in das Datenfort des Runs. Für je zwei Pox-Counter dort zahlt die Korp zusätzlich [1], um eine Karte in oder auf diesem Datenfort zu installieren.\n\n(Die Korp darf alle Virus-Counter entfernen; dafür setzt sie ihre nächsten drei Aktionen aus.)",
+      },
+    },
   },
   rules: {
     schemaVersion: "card-rules-v1",

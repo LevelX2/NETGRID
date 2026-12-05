@@ -925,6 +925,7 @@ function runnerRunWindowActionAssessment(
       continuingDerez,
       runOrigin,
       runRiskReassessment,
+      after => runnerRunRiskContractReassessment(after, runOrigin),
     );
   const postPassDerezAndEndRun = runnerPostPassDerezAndEndRunAction(
     input,

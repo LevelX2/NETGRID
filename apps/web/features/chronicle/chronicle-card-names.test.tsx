@@ -18,7 +18,7 @@ import { ChroniclePanel, chronicleContextByEventId } from "./ChroniclePanel";
 
 const messages = { de, en, fr };
 const presentations = {
-  649: { title: "Work Order", type: "operation" },
+  649: { title: "Switch It On, Please", type: "operation" },
   650: {
     title: "Hot-Plug Bay",
     type: "hardware",
@@ -100,7 +100,7 @@ describe("chronicle names follow the displayed card language", () => {
             kind: "counter_change",
             visibility: "public",
             sourceDefinitionId: 649,
-            sourceTitle: "Work Order",
+            sourceTitle: "Switch It On, Please",
             cardDefinitionId: 650,
             cardTitle: "Hot-Plug Bay",
             counterType: "shell",
@@ -112,7 +112,7 @@ describe("chronicle names follow the displayed card language", () => {
             kind: "score_agenda",
             visibility: "public",
             sourceDefinitionId: 649,
-            sourceTitle: "Work Order",
+            sourceTitle: "Switch It On, Please",
             cardDefinitionId: 406,
             cardTitle: "Corporate Downsizing",
           },
@@ -120,13 +120,13 @@ describe("chronicle names follow the displayed card language", () => {
       }),
       "de",
     );
-    expect(result[1]!.title).toContain("Arbeitsauftrag");
+    expect(result[1]!.title).toContain("Einmal einschalten, bitte");
     expect(result[1]!.title).toContain("Wechselschacht");
     expect(result[1]!.cardTitle).toBe("Wechselschacht");
     expect(result[2]!.title).toContain("Personalabbau");
     expect(result[2]!.cardTitle).toBe("Personalabbau");
     expect(JSON.stringify(result)).not.toMatch(
-      /Work Order|Hot-Plug Bay|Corporate Downsizing/,
+      /Switch It On, Please|Hot-Plug Bay|Corporate Downsizing/,
     );
   });
 
@@ -135,7 +135,7 @@ describe("chronicle names follow the displayed card language", () => {
       event("play_operation", {
         actor: "corp",
         cardDefinitionId: 649,
-        title: "Work Order",
+        title: "Switch It On, Please",
         resolvedEffects: [
           {
             effectId: 0,
@@ -143,7 +143,7 @@ describe("chronicle names follow the displayed card language", () => {
             visibility: "public",
             side: "corp",
             sourceDefinitionId: 649,
-            sourceTitle: "Work Order",
+            sourceTitle: "Switch It On, Please",
             amount: 2,
             reason: "card_resolver",
           },
@@ -151,8 +151,8 @@ describe("chronicle names follow the displayed card language", () => {
       }),
       "de",
     );
-    expect(item!.title).toContain("Arbeitsauftrag");
-    expect(JSON.stringify(item)).not.toContain("Work Order");
+    expect(item!.title).toContain("Einmal einschalten, bitte");
+    expect(JSON.stringify(item)).not.toContain("Switch It On, Please");
   });
 
   it.each([false, true])(
@@ -162,30 +162,30 @@ describe("chronicle names follow the displayed card language", () => {
         event("break_subroutine", {
           sourceDefinitionId: 629,
           sourceTitle: "Lattice",
-          targetIceDefinitionId: 635,
-          targetIceTitle: "Composite Wall",
+          targetIceDefinitionId: 655,
+          targetIceTitle: "Layered Wall",
           subroutineIndex: 0,
           ...(endsRun ? { breakerEndsRunAfterBreak: true } : {}),
         }),
         "de",
       );
-      expect(item!.title).toContain("Verbundwall");
-      expect(JSON.stringify(item)).not.toContain("Composite Wall");
+      expect(item!.title).toContain("Schichtwall");
+      expect(JSON.stringify(item)).not.toContain("Layered Wall");
     },
   );
 
   it("uses printed names in publicly revealed card lists", () => {
     const entry = event("resolve_choice", {
-        sourceDefinitionId: 406,
-        sourceTitle: "Corporate Downsizing",
-        hiddenZoneAction: "scored_agenda_hq_agenda_shuffle_credits",
-        shownCount: 1,
-        shuffledIntoRndCount: 1,
-        gainedCredits: 8,
-        combinedAgendaPoints: 2,
-        publicRevealDefinitionIds: "648",
-        publicRevealTitles: ["For a Brighter Future"],
-      });
+      sourceDefinitionId: 406,
+      sourceTitle: "Corporate Downsizing",
+      hiddenZoneAction: "scored_agenda_hq_agenda_shuffle_credits",
+      shownCount: 1,
+      shuffledIntoRndCount: 1,
+      gainedCredits: 8,
+      combinedAgendaPoints: 2,
+      publicRevealDefinitionIds: "648",
+      publicRevealTitles: ["For a Brighter Future"],
+    });
     const [item] = items(entry, "de");
     expect(item!.description).toContain("Für eine bessere Zukunft");
     expect(JSON.stringify(item)).not.toMatch(
@@ -238,11 +238,14 @@ describe("chronicle names follow the displayed card language", () => {
 
   it("retains English when no translated card name exists", () => {
     const [item] = items(
-      event("play_event", { cardDefinitionId: 306, title: "Inside Job" }),
+      event("install_card", {
+        cardDefinitionId: 48,
+        title: "Crash Space",
+      }),
       "de",
     );
-    expect(item!.cardTitle).toBe("Inside Job");
-    expect(item!.title).toContain("Inside Job");
+    expect(item!.cardTitle).toBe("Crash Space");
+    expect(item!.title).toContain("Crash Space");
   });
 
   it("keeps hidden identities out of localized entries", () => {

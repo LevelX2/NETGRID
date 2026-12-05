@@ -25,6 +25,14 @@ gewöhnlicher Einzelbruch behauptet keine Überlastung. Die gerenderte Regressio
 `apps/web/app/crowbar-chronicle.test.tsx` deckt DE/EN/FR, beide Spielersichten,
 Stärkeschub, Einzelbruch, Gesamt-/Restbruch und Wartung ab.
 
+Die fortgesetzte Post-Pass-Derez-Familie zeigt Quelle, gerade passiertes ICE,
+Derez und fortgesetzten Run aus dem nativen öffentlichen Ergebnis. Die
+Credit-/Wartungsvariante nennt den tatsächlichen Preis und die Abschaltung
+bis zur Wartung; Selbsttrash nennt den endlichen Quellenverlust.
+`apps/web/app/post-pass-derez-chronicle.test.ts` prüft DE/EN/FR und beide
+Spielersichten bis zum gerenderten Chronikeintrag. Private Nachherquotes
+werden dafür weder benötigt noch veröffentlicht.
+
 Die normale HQ-ICE-Installation nach einer Wertung, das optionale Rezzen nach
 Archives-Installation, die ICE-Rezzahlung aus Vorräten und der freiwillige
 Tausch aller Zugriffe gegen Credits besitzen eigene Choice-Präsentationskeys.
@@ -369,7 +377,7 @@ der handelnden Seite werden nicht vorangestellt. Ohne abgeschlossenes
 Ergebnis bezeichnet der Text die Nutzung beziehungsweise die begonnene
 Auswahl; geplante Mengen gelten weiterhin nicht als ausgeführt.
 
-Wartungsfenster verwendet diesen Vertrag auch für Einzelaktionen. Vorrangrelais,
+Wartungsfenster verwendet diesen Vertrag auch für Einzelaktionen. Helix R-4,
 Vorschuss und Die Stadt schläft nie nennen Credit- beziehungsweise Ziehergebnisse.
 Wartungsoperationen veröffentlichen ihre tatsächlich wiederhergestellten
 Ziele mit historischem Fort, Bereich und Position in
@@ -385,7 +393,7 @@ Boxenteams `repairedCardCount` und `paidRepairCredits` stammen aus der
 ausgeführten Reparatur und werden durch `public-card-ability-context.ts`
 veröffentlicht. ICE-Stärkeänderungen veröffentlichen dort ihren tatsächlichen
 Wert, `encounter_end` und das bekannte Begegnungsziel; gewöhnliche private
-Aktionsziele werden dadurch nicht öffentlich. Nachbild und Schichtplaner
+Aktionsziele werden dadurch nicht öffentlich. Nachbild und Tessa Ried, Disposition
 unterscheiden Vorbereitung und Ergebnis. Die bestätigten Auswahlfolgen von
 Aktentresor und Kaltarchiv sowie Phantomsenders vorzeitiges Trace-Ende besitzen
 eigene Texte.
@@ -506,6 +514,19 @@ Referenz; die Zielkarte übernimmt keine Details der Quelle. Wiederholte
 Nennungen bleiben verknüpft, längere vollständige Namen haben Vorrang vor
 enthaltenen kürzeren Namen. Ohne eindeutige öffentliche Identität entsteht
 keine Kartenverknüpfung; redigierte Einträge erhalten keine Referenzen.
+
+Öffentlich identifizierte Kartenbadges bleiben während des Katalogabrufs
+bedienbar. Ihr Tooltip zeigt den Ladezustand oder einen ausdrücklichen
+Ladefehler in DE/EN/FR. Erneuter Zeigerkontakt, Tastaturfokus oder Anklicken
+fordert fehlgeschlagene Details erneut beim gemeinsamen Katalogkoordinator
+an; laufende und bereits erfolgreiche Abrufe werden nicht dupliziert.
+Der Koordinator lädt nur weiterhin benötigte Definitions-IDs und behält
+die Grenze von zwei gleichzeitigen Abrufen. Nach erfolgreichem Nachladen
+zeigt derselbe Tooltip die Kartenvorschau. Live-Spiel und Replay verwenden
+diesen Pfad; eine fehlgeschlagene Anfrage deaktiviert kein Badge dauerhaft.
+`chronicle-rd-agenda-tooltip.test.tsx` prüft den nummerierten R&D-Zugriff
+mit Agendadiebstahl, Ladezustände und Redaktionsgrenzen;
+`catalog-detail-loader.test.ts` prüft den erneuten Abruf ohne Doppelanfragen.
 
 Nur öffentliche oder für die Betrachtungsseite freigegebene Ereignisfelder
 sind Datenquellen. Texte aus `label`, Regeltexten oder KI-Begründungen werden

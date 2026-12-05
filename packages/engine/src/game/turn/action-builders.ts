@@ -203,6 +203,11 @@ export function makeActionId(
   if (payload?.selectedCardId) parts.push(String(payload.selectedCardId));
   if (payload?.selectedSubtype) parts.push(String(payload.selectedSubtype));
   if (payload?.cardId) parts.push(String(payload.cardId));
+  if (payload?.normalAdvanceSelectedSourceIds !== undefined)
+    parts.push(
+      "advance_rewards",
+      String(payload.normalAdvanceSelectedSourceIds) || "none",
+    );
   if (payload?.counterType) parts.push(String(payload.counterType));
   if (payload?.hostOnCardId) parts.push(String(payload.hostOnCardId));
   if (payload?.targetCardId) parts.push(String(payload.targetCardId));

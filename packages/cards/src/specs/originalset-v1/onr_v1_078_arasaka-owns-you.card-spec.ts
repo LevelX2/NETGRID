@@ -11,7 +11,14 @@ export const cardSpec = {
   text: {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
-      "Do not play Arasaka Owns You as a normal action; instead, play it when you would suffer enough damage to flatline you. Prevent all of that damage, trash Arasaka Owns You, remove any brain damage you have suffered, and then refresh your hand to its maximum size. Gain [10] and remove all tags, at no cost. You forgo your next four actions, and you forfeit the next 3 agenda points you score.",
+      "When damage would flatline you, play this instead of an action: prevent it, trash this card and remove all brain damage. Fill your hand to its maximum. Gain [10] and remove all tags at no cost. Forgo your next four actions; forfeit the next 3 agenda points you score.",
+    localizations: {
+      de: {
+        title: "Arasaka besitzt dich",
+        rulesText:
+          "Bei tödlichem Schaden statt als Aktion: Verhindere ihn, trashe diese Karte und entferne allen Hirnschaden. Fülle deine Hand bis zum Maximum auf. Erhalte kostenlos 10 Credits und entferne alle Tags. Setze deine nächsten 4 Aktionen aus; verwirke deine nächsten 3 Agendapunkte.",
+      },
+    },
   },
   rules: {
     schemaVersion: "card-rules-v1",

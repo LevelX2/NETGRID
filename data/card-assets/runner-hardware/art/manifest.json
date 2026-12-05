@@ -1,0 +1,814 @@
+{
+  "schemaVersion": "netgrid-runner-hardware-art-v1",
+  "scope": {
+    "type": "hardware",
+    "sourceSets": [
+      "originalset-v1",
+      "proteus",
+      "classic"
+    ],
+    "expectedCount": 40
+  },
+  "assets": [
+    {
+      "cardId": 331,
+      "printingId": "onr_v1_119_arasaka-portable-prototype",
+      "sourceSetId": "originalset-v1",
+      "title": {
+        "de": "Arasaka-Tragprototyp",
+        "en": "Arasaka Portable Prototype"
+      },
+      "file": "onr_v1_119_arasaka-portable-prototype.png",
+      "artPrompt": "Use case: illustration-story. Create one original painted cyberpunk hardware illustration for NETGRID, art only. Refined hand-painted science fiction, tactile physical machinery, noir atmosphere, expressive brushwork, strong recognisable device silhouette and believable materials. Scene: A rugged portable prototype cyberdeck lies open on a burgundy workshop mat, revealing three translucent memory chambers and three small copper reserve cells. Asymmetric hand-built casing, exposed braided leads, a cool diagnostic glow without a screen or writing. Intimate oblique device portrait. Composition: landscape 4:3 image with one coherent scene. Show the complete important device or vehicle within the central 65 percent width and middle 55 percent height, with generous real environmental breathing space on every side. The upper quarter should be quiet background because a separately typeset title will cover it. Any people are small full figures in middle distance; the hardware is the main subject. Distinct local colour palette, sharp focal detail and softer surroundings. All surfaces are physically textured but completely unlettered. No words, letters, digits, logos, signatures, watermarks, labels, UI, diagrams, card borders, frames or typography. No official card art and no existing franchise likenesses. Do not depict a finished card.",
+      "scene": "A rugged portable prototype cyberdeck lies open on a burgundy workshop mat, revealing three translucent memory chambers and three small copper reserve cells. Asymmetric hand-built casing, exposed braided leads, a cool diagnostic glow without a screen or writing. Intimate oblique device portrait.",
+      "generation": {
+        "method": "built-in image_gen",
+        "status": "complete",
+        "generatedAt": "2026-12-05"
+      },
+      "sha256": "7b170ae8fa349de1aec933a2bd315a11a1fad5a01405cb2d0154827121e53d91",
+      "width": 1448,
+      "height": 1086
+    },
+    {
+      "cardId": 332,
+      "printingId": "onr_v1_120_armadillo-armored-road-home",
+      "sourceSetId": "originalset-v1",
+      "title": {
+        "de": "„Armadillo“ Wohnpanzer",
+        "en": "“Armadillo” Armored Road Home"
+      },
+      "file": "onr_v1_120_armadillo-armored-road-home.png",
+      "artPrompt": "Use case: illustration-story. Create one original painted cyberpunk hardware illustration for NETGRID, art only. Refined hand-painted science fiction, tactile physical machinery, noir atmosphere, expressive brushwork, strong recognisable device silhouette and believable materials. Scene: A compact armoured mobile home with overlapping rounded steel plates stands beneath a rain-soaked elevated roadway. A warm open hatch reveals a tiny comfortable interior while two small reserve cells glow in its protected side bay. Entire vehicle visible, olive steel, amber shelter and cold blue rain. Composition: landscape 4:3 image with one coherent scene. Show the complete important device or vehicle within the central 65 percent width and middle 55 percent height, with generous real environmental breathing space on every side. The upper quarter should be quiet background because a separately typeset title will cover it. Any people are small full figures in middle distance; the hardware is the main subject. Distinct local colour palette, sharp focal detail and softer surroundings. All surfaces are physically textured but completely unlettered. No words, letters, digits, logos, signatures, watermarks, labels, UI, diagrams, card borders, frames or typography. No official card art and no existing franchise likenesses. Do not depict a finished card.",
+      "scene": "A compact armoured mobile home with overlapping rounded steel plates stands beneath a rain-soaked elevated roadway. A warm open hatch reveals a tiny comfortable interior while two small reserve cells glow in its protected side bay. Entire vehicle visible, olive steel, amber shelter and cold blue rain.",
+      "generation": {
+        "method": "built-in image_gen",
+        "status": "complete",
+        "generatedAt": "2026-12-05"
+      },
+      "sha256": "5dc714753424b8413516fc4d79b9a19a61ccf072e027994b4f212c8ff4016cc5",
+      "width": 1448,
+      "height": 1086
+    },
+    {
+      "cardId": 333,
+      "printingId": "onr_v1_121_armored-fridge",
+      "sourceSetId": "originalset-v1",
+      "title": {
+        "de": "Gepanzerter Kühlschrank",
+        "en": "Armored Fridge"
+      },
+      "file": "onr_v1_121_armored-fridge.png",
+      "artPrompt": "Use case: illustration-story. Create one original painted cyberpunk hardware illustration for NETGRID, art only. Refined hand-painted science fiction, tactile physical machinery, noir atmosphere, expressive brushwork, strong recognisable device silhouette and believable materials. Scene: An absurdly sturdy armoured refrigeration cabinet stands in a grimy safehouse, its thick ceramic door covered by seven overlapping sacrificial protection plates. Frost escapes through a narrow opening. Whole appliance visible, pale enamel, brass hinges and an icy green interior, no labels. Composition: landscape 4:3 image with one coherent scene. Show the complete important device or vehicle within the central 65 percent width and middle 55 percent height, with generous real environmental breathing space on every side. The upper quarter should be quiet background because a separately typeset title will cover it. Any people are small full figures in middle distance; the hardware is the main subject. Distinct local colour palette, sharp focal detail and softer surroundings. All surfaces are physically textured but completely unlettered. No words, letters, digits, logos, signatures, watermarks, labels, UI, diagrams, card borders, frames or typography. No official card art and no existing franchise likenesses. Do not depict a finished card.",
+      "scene": "An absurdly sturdy armoured refrigeration cabinet stands in a grimy safehouse, its thick ceramic door covered by seven overlapping sacrificial protection plates. Frost escapes through a narrow opening. Whole appliance visible, pale enamel, brass hinges and an icy green interior, no labels.",
+      "generation": {
+        "method": "built-in image_gen",
+        "status": "complete",
+        "generatedAt": "2026-12-05"
+      },
+      "sha256": "17d26c9cc5eafbb647f409183d4be5c55f92819d44bf9d9ede2411ff9c02e679",
+      "width": 1448,
+      "height": 1086
+    },
+    {
+      "cardId": 334,
+      "printingId": "onr_v1_122_artemis-2020",
+      "sourceSetId": "originalset-v1",
+      "title": {
+        "de": "Artemis 2020",
+        "en": "Artemis 2020"
+      },
+      "file": "onr_v1_122_artemis-2020.png",
+      "artPrompt": "Use case: illustration-story. Create one original painted cyberpunk hardware illustration for NETGRID, art only. Refined hand-painted science fiction, tactile physical machinery, noir atmosphere, expressive brushwork, strong recognisable device silhouette and believable materials. Scene: A sleek crescent-shaped portable cyberdeck rests on a dark rooftop workbench, with two sapphire memory wafers and two softly glowing reserve capsules beneath its open shell. Delicate silver struts evoke a lunar instrument. Moonlit blue, ivory ceramic and restrained copper. Composition: landscape 4:3 image with one coherent scene. Show the complete important device or vehicle within the central 65 percent width and middle 55 percent height, with generous real environmental breathing space on every side. The upper quarter should be quiet background because a separately typeset title will cover it. Any people are small full figures in middle distance; the hardware is the main subject. Distinct local colour palette, sharp focal detail and softer surroundings. All surfaces are physically textured but completely unlettered. No words, letters, digits, logos, signatures, watermarks, labels, UI, diagrams, card borders, frames or typography. No official card art and no existing franchise likenesses. Do not depict a finished card.",
+      "scene": "A sleek crescent-shaped portable cyberdeck rests on a dark rooftop workbench, with two sapphire memory wafers and two softly glowing reserve capsules beneath its open shell. Delicate silver struts evoke a lunar instrument. Moonlit blue, ivory ceramic and restrained copper.",
+      "generation": {
+        "method": "built-in image_gen",
+        "status": "complete",
+        "generatedAt": "2026-12-05"
+      },
+      "sha256": "875119d780dce648bfbebdec0d292daa62e078cb57728b5bcf5c3773c0301a8d",
+      "width": 1448,
+      "height": 1086
+    },
+    {
+      "cardId": 335,
+      "printingId": "onr_v1_123_bodyweight-data-creche",
+      "sourceSetId": "originalset-v1",
+      "title": {
+        "de": "Bodyweight-Datenwiege",
+        "en": "Bodyweight™ Data Crèche"
+      },
+      "file": "onr_v1_123_bodyweight-data-creche.png",
+      "artPrompt": "Use case: illustration-story. Create one original painted cyberpunk hardware illustration for NETGRID, art only. Refined hand-painted science fiction, tactile physical machinery, noir atmosphere, expressive brushwork, strong recognisable device silhouette and believable materials. Scene: An empty full-length neural recliner cradled in pressure-sensitive translucent membranes connects two interlocking loops of optical fibre. The entire chair sits small within a quiet dim loft, ready for an effortless second immersion. Pearl grey, warm amber floor light and pale violet signals. Composition: landscape 4:3 image with one coherent scene. Show the complete important device or vehicle within the central 65 percent width and middle 55 percent height, with generous real environmental breathing space on every side. The upper quarter should be quiet background because a separately typeset title will cover it. Any people are small full figures in middle distance; the hardware is the main subject. Distinct local colour palette, sharp focal detail and softer surroundings. All surfaces are physically textured but completely unlettered. No words, letters, digits, logos, signatures, watermarks, labels, UI, diagrams, card borders, frames or typography. No official card art and no existing franchise likenesses. Do not depict a finished card.",
+      "scene": "An empty full-length neural recliner cradled in pressure-sensitive translucent membranes connects two interlocking loops of optical fibre. The entire chair sits small within a quiet dim loft, ready for an effortless second immersion. Pearl grey, warm amber floor light and pale violet signals.",
+      "generation": {
+        "method": "built-in image_gen",
+        "status": "complete",
+        "generatedAt": "2026-12-05"
+      },
+      "sha256": "434b6583c8d1d045735e9d9f412de04c92b4d7711063c8fceb7efff229544a67",
+      "width": 1448,
+      "height": 1086
+    },
+    {
+      "cardId": 336,
+      "printingId": "onr_v1_124_corolla-speed-chip",
+      "sourceSetId": "originalset-v1",
+      "title": {
+        "de": "Corolla-Beschleunigerchip",
+        "en": "Corolla Speed Chip"
+      },
+      "file": "onr_v1_124_corolla-speed-chip.png",
+      "artPrompt": "Use case: illustration-story. Create one original painted cyberpunk hardware illustration for NETGRID, art only. Refined hand-painted science fiction, tactile physical machinery, noir atmosphere, expressive brushwork, strong recognisable device silhouette and believable materials. Scene: A tiny curved acceleration chip with a single luminous reserve bead is clamped in a jeweller's repair cradle. Fine copper fins open like flower petals around a ruby processor. Tactile close still life, cream workbench, dark cherry red and warm gold, generous empty space around the device. Composition: landscape 4:3 image with one coherent scene. Show the complete important device or vehicle within the central 65 percent width and middle 55 percent height, with generous real environmental breathing space on every side. The upper quarter should be quiet background because a separately typeset title will cover it. Any people are small full figures in middle distance; the hardware is the main subject. Distinct local colour palette, sharp focal detail and softer surroundings. All surfaces are physically textured but completely unlettered. No words, letters, digits, logos, signatures, watermarks, labels, UI, diagrams, card borders, frames or typography. No official card art and no existing franchise likenesses. Do not depict a finished card.",
+      "scene": "A tiny curved acceleration chip with a single luminous reserve bead is clamped in a jeweller's repair cradle. Fine copper fins open like flower petals around a ruby processor. Tactile close still life, cream workbench, dark cherry red and warm gold, generous empty space around the device.",
+      "generation": {
+        "method": "built-in image_gen",
+        "status": "complete",
+        "generatedAt": "2026-12-05"
+      },
+      "sha256": "f0e4666863692a803a783a12b6f255df4f23f89578a1b27835e2b9d25db63435",
+      "width": 1448,
+      "height": 1086
+    },
+    {
+      "cardId": 337,
+      "printingId": "onr_v1_125_dermatech-bodyplating",
+      "sourceSetId": "originalset-v1",
+      "title": {
+        "de": "Dermatech-Körperpanzerung",
+        "en": "Dermatech Bodyplating"
+      },
+      "file": "onr_v1_125_dermatech-bodyplating.png",
+      "artPrompt": "Use case: illustration-story. Create one original painted cyberpunk hardware illustration for NETGRID, art only. Refined hand-painted science fiction, tactile physical machinery, noir atmosphere, expressive brushwork, strong recognisable device silhouette and believable materials. Scene: Overlapping thin graphite body-armour plates are laid out on a plain torso-shaped fitting stand in an industrial dressing alcove. Flexible copper joints and a single fresh impact mark show their protective function. No human body or surgery, gunmetal, muted orange and cool mint light. Composition: landscape 4:3 image with one coherent scene. Show the complete important device or vehicle within the central 65 percent width and middle 55 percent height, with generous real environmental breathing space on every side. The upper quarter should be quiet background because a separately typeset title will cover it. Any people are small full figures in middle distance; the hardware is the main subject. Distinct local colour palette, sharp focal detail and softer surroundings. All surfaces are physically textured but completely unlettered. No words, letters, digits, logos, signatures, watermarks, labels, UI, diagrams, card borders, frames or typography. No official card art and no existing franchise likenesses. Do not depict a finished card.",
+      "scene": "Overlapping thin graphite body-armour plates are laid out on a plain torso-shaped fitting stand in an industrial dressing alcove. Flexible copper joints and a single fresh impact mark show their protective function. No human body or surgery, gunmetal, muted orange and cool mint light.",
+      "generation": {
+        "method": "built-in image_gen",
+        "status": "complete",
+        "generatedAt": "2026-12-05"
+      },
+      "sha256": "681cd6476a6b5448f1257c8776eeeb01ac2cdae31d4f070a43a1235256e06271",
+      "width": 1448,
+      "height": 1086
+    },
+    {
+      "cardId": 338,
+      "printingId": "onr_v1_126_drifter-mobile-environment",
+      "sourceSetId": "originalset-v1",
+      "title": {
+        "de": "„Drifter“ Mobilstation",
+        "en": "“Drifter” Mobile Environment"
+      },
+      "file": "onr_v1_126_drifter-mobile-environment.png",
+      "artPrompt": "Use case: illustration-story. Create one original painted cyberpunk hardware illustration for NETGRID, art only. Refined hand-painted science fiction, tactile physical machinery, noir atmosphere, expressive brushwork, strong recognisable device silhouette and believable materials. Scene: A weathered wheeled expedition cabin with a fold-out antenna shelter is parked alone beneath a huge concrete bridge. Two small power cells glow beside a discreet signal-scrubbing coil near its door. Complete vehicle, dusty blue metal, warm interior and a pale misty dawn. Composition: landscape 4:3 image with one coherent scene. Show the complete important device or vehicle within the central 65 percent width and middle 55 percent height, with generous real environmental breathing space on every side. The upper quarter should be quiet background because a separately typeset title will cover it. Any people are small full figures in middle distance; the hardware is the main subject. Distinct local colour palette, sharp focal detail and softer surroundings. All surfaces are physically textured but completely unlettered. No words, letters, digits, logos, signatures, watermarks, labels, UI, diagrams, card borders, frames or typography. No official card art and no existing franchise likenesses. Do not depict a finished card.",
+      "scene": "A weathered wheeled expedition cabin with a fold-out antenna shelter is parked alone beneath a huge concrete bridge. Two small power cells glow beside a discreet signal-scrubbing coil near its door. Complete vehicle, dusty blue metal, warm interior and a pale misty dawn.",
+      "generation": {
+        "method": "built-in image_gen",
+        "status": "complete",
+        "generatedAt": "2026-12-05"
+      },
+      "sha256": "c27b9d2249ee021abca7d2f9260959c474b2ff8b1ce84708fa1f30d0fe70736b",
+      "width": 1448,
+      "height": 1086
+    },
+    {
+      "cardId": 339,
+      "printingId": "onr_v1_127_full-body-conversion",
+      "sourceSetId": "originalset-v1",
+      "title": {
+        "de": "Vollkörper-Konversion",
+        "en": "Full Body Conversion"
+      },
+      "file": "onr_v1_127_full-body-conversion.png",
+      "artPrompt": "Use case: illustration-story. Create one original painted cyberpunk hardware illustration for NETGRID, art only. Refined hand-painted science fiction, tactile physical machinery, noir atmosphere, expressive brushwork, strong recognisable device silhouette and believable materials. Scene: A complete empty synthetic body frame of dark carbon and ivory ceramic stands suspended in a repair gantry, surrounded by detached protective outer panels. No person, skin or gore. Full figure entirely inside the central area, monumental quiet workshop, silver, deep petrol and warm orange edge light. Composition: landscape 4:3 image with one coherent scene. Show the complete important device or vehicle within the central 65 percent width and middle 55 percent height, with generous real environmental breathing space on every side. The upper quarter should be quiet background because a separately typeset title will cover it. Any people are small full figures in middle distance; the hardware is the main subject. Distinct local colour palette, sharp focal detail and softer surroundings. All surfaces are physically textured but completely unlettered. No words, letters, digits, logos, signatures, watermarks, labels, UI, diagrams, card borders, frames or typography. No official card art and no existing franchise likenesses. Do not depict a finished card.",
+      "scene": "A complete empty synthetic body frame of dark carbon and ivory ceramic stands suspended in a repair gantry, surrounded by detached protective outer panels. No person, skin or gore. Full figure entirely inside the central area, monumental quiet workshop, silver, deep petrol and warm orange edge light.",
+      "generation": {
+        "method": "built-in image_gen",
+        "status": "complete",
+        "generatedAt": "2026-12-05"
+      },
+      "sha256": "44a83bbf42abc279b516f64375a5c065c757d009a06bcf382e4b1ab410172fd0",
+      "width": 1448,
+      "height": 1086
+    },
+    {
+      "cardId": 340,
+      "printingId": "onr_v1_128_green-knight-surge-buffers",
+      "sourceSetId": "originalset-v1",
+      "title": {
+        "de": "„Grüner Ritter“ Schutzpuffer",
+        "en": "“Green Knight” Surge Buffers"
+      },
+      "file": "onr_v1_128_green-knight-surge-buffers.png",
+      "artPrompt": "Use case: illustration-story. Create one original painted cyberpunk hardware illustration for NETGRID, art only. Refined hand-painted science fiction, tactile physical machinery, noir atmosphere, expressive brushwork, strong recognisable device silhouette and believable materials. Scene: A pair of emerald ceramic surge-buffer modules shaped like overlapping shield plates intercept sharp red electrical spikes before they reach a fragile neural connector. Entire small assembly visible on a slate workbench, antique brass contacts, dark green glass and white sparks. Composition: landscape 4:3 image with one coherent scene. Show the complete important device or vehicle within the central 65 percent width and middle 55 percent height, with generous real environmental breathing space on every side. The upper quarter should be quiet background because a separately typeset title will cover it. Any people are small full figures in middle distance; the hardware is the main subject. Distinct local colour palette, sharp focal detail and softer surroundings. All surfaces are physically textured but completely unlettered. No words, letters, digits, logos, signatures, watermarks, labels, UI, diagrams, card borders, frames or typography. No official card art and no existing franchise likenesses. Do not depict a finished card.",
+      "scene": "A pair of emerald ceramic surge-buffer modules shaped like overlapping shield plates intercept sharp red electrical spikes before they reach a fragile neural connector. Entire small assembly visible on a slate workbench, antique brass contacts, dark green glass and white sparks.",
+      "generation": {
+        "method": "built-in image_gen",
+        "status": "complete",
+        "generatedAt": "2026-12-05"
+      },
+      "sha256": "4f0523e959d0876f172bfa3a62f96997d842d4b726f288852a07ca7e4ebe46be",
+      "width": 1448,
+      "height": 1086
+    },
+    {
+      "cardId": 341,
+      "printingId": "onr_v1_129_hq-interface",
+      "sourceSetId": "originalset-v1",
+      "title": {
+        "de": "HQ-Schnittstelle",
+        "en": "HQ Interface"
+      },
+      "file": "onr_v1_129_hq-interface.png",
+      "artPrompt": "Use case: illustration-story. Create one original painted cyberpunk hardware illustration for NETGRID, art only. Refined hand-painted science fiction, tactile physical machinery, noir atmosphere, expressive brushwork, strong recognisable device silhouette and believable materials. Scene: A compact brass interface hub on a dark executive-service bench extends two slender optical probes into adjacent sealed memory drawers. The probes retrieve additional translucent data wafers without any readable screen. Close architectural still life, honey light and midnight blue. Composition: landscape 4:3 image with one coherent scene. Show the complete important device or vehicle within the central 65 percent width and middle 55 percent height, with generous real environmental breathing space on every side. The upper quarter should be quiet background because a separately typeset title will cover it. Any people are small full figures in middle distance; the hardware is the main subject. Distinct local colour palette, sharp focal detail and softer surroundings. All surfaces are physically textured but completely unlettered. No words, letters, digits, logos, signatures, watermarks, labels, UI, diagrams, card borders, frames or typography. No official card art and no existing franchise likenesses. Do not depict a finished card.",
+      "scene": "A compact brass interface hub on a dark executive-service bench extends two slender optical probes into adjacent sealed memory drawers. The probes retrieve additional translucent data wafers without any readable screen. Close architectural still life, honey light and midnight blue.",
+      "generation": {
+        "method": "built-in image_gen",
+        "status": "complete",
+        "generatedAt": "2026-12-05"
+      },
+      "sha256": "9996267903d5b906fe88e6ee18018cbb3679e2a1bc1bcabdbf9bcaa34b351305",
+      "width": 1448,
+      "height": 1086
+    },
+    {
+      "cardId": 342,
+      "printingId": "onr_v1_130_lifesaver-nanosurgeons",
+      "sourceSetId": "originalset-v1",
+      "title": {
+        "de": "Lifesaver-Nanochirurgen",
+        "en": "Lifesaver™ Nanosurgeons"
+      },
+      "file": "onr_v1_130_lifesaver-nanosurgeons.png",
+      "artPrompt": "Use case: illustration-story. Create one original painted cyberpunk hardware illustration for NETGRID, art only. Refined hand-painted science fiction, tactile physical machinery, noir atmosphere, expressive brushwork, strong recognisable device silhouette and believable materials. Scene: Several tiny precise surgical maintenance robots made from silver and coral ceramic float around a glowing artificial neural crystal inside a clean glass cartridge. No wounds or living body. The cartridge is open on a dark repair table, opalescent white and soft red reflections. Composition: landscape 4:3 image with one coherent scene. Show the complete important device or vehicle within the central 65 percent width and middle 55 percent height, with generous real environmental breathing space on every side. The upper quarter should be quiet background because a separately typeset title will cover it. Any people are small full figures in middle distance; the hardware is the main subject. Distinct local colour palette, sharp focal detail and softer surroundings. All surfaces are physically textured but completely unlettered. No words, letters, digits, logos, signatures, watermarks, labels, UI, diagrams, card borders, frames or typography. No official card art and no existing franchise likenesses. Do not depict a finished card.",
+      "scene": "Several tiny precise surgical maintenance robots made from silver and coral ceramic float around a glowing artificial neural crystal inside a clean glass cartridge. No wounds or living body. The cartridge is open on a dark repair table, opalescent white and soft red reflections.",
+      "generation": {
+        "method": "built-in image_gen",
+        "status": "complete",
+        "generatedAt": "2026-12-05"
+      },
+      "sha256": "81a0b89c7ca5f46463ed42623d832e172f7b4910783943d41fcced3abea8aea6",
+      "width": 1448,
+      "height": 1086
+    },
+    {
+      "cardId": 343,
+      "printingId": "onr_v1_131_microtech-backup-drive",
+      "sourceSetId": "originalset-v1",
+      "title": {
+        "de": "Microtech-Sicherungslaufwerk",
+        "en": "Microtech Backup Drive"
+      },
+      "file": "onr_v1_131_microtech-backup-drive.png",
+      "artPrompt": "Use case: illustration-story. Create one original painted cyberpunk hardware illustration for NETGRID, art only. Refined hand-painted science fiction, tactile physical machinery, noir atmosphere, expressive brushwork, strong recognisable device silhouette and believable materials. Scene: A sturdy unbranded backup drive catches several falling program crystals on a raised rotating storage carousel, keeping them safely above a deep discarded-parts bin. Entire appliance central, cream metal, copper ribs and warm orange light in a cool grey workshop. Composition: landscape 4:3 image with one coherent scene. Show the complete important device or vehicle within the central 65 percent width and middle 55 percent height, with generous real environmental breathing space on every side. The upper quarter should be quiet background because a separately typeset title will cover it. Any people are small full figures in middle distance; the hardware is the main subject. Distinct local colour palette, sharp focal detail and softer surroundings. All surfaces are physically textured but completely unlettered. No words, letters, digits, logos, signatures, watermarks, labels, UI, diagrams, card borders, frames or typography. No official card art and no existing franchise likenesses. Do not depict a finished card.",
+      "scene": "A sturdy unbranded backup drive catches several falling program crystals on a raised rotating storage carousel, keeping them safely above a deep discarded-parts bin. Entire appliance central, cream metal, copper ribs and warm orange light in a cool grey workshop.",
+      "generation": {
+        "method": "built-in image_gen",
+        "status": "complete",
+        "generatedAt": "2026-12-05"
+      },
+      "sha256": "e8d168f5eafe5eec1063397f4bffdeb2482aab1ee7282b1fe540cc95b4732112",
+      "width": 1448,
+      "height": 1086
+    },
+    {
+      "cardId": 344,
+      "printingId": "onr_v1_132_microtech-trode-set",
+      "sourceSetId": "originalset-v1",
+      "title": {
+        "de": "Microtech-Elektrodensatz",
+        "en": "Microtech ’Trode Set"
+      },
+      "file": "onr_v1_132_microtech-trode-set.png",
+      "artPrompt": "Use case: illustration-story. Create one original painted cyberpunk hardware illustration for NETGRID, art only. Refined hand-painted science fiction, tactile physical machinery, noir atmosphere, expressive brushwork, strong recognisable device silhouette and believable materials. Scene: A delicate electrode crown of flexible silver fingers rests open around an unoccupied translucent head-shaped calibration form. Thick incoming red signal spikes split into much thinner harmless strands before reaching the contacts. Precise tactile still life, cobalt, silver and pale amber. Composition: landscape 4:3 image with one coherent scene. Show the complete important device or vehicle within the central 65 percent width and middle 55 percent height, with generous real environmental breathing space on every side. The upper quarter should be quiet background because a separately typeset title will cover it. Any people are small full figures in middle distance; the hardware is the main subject. Distinct local colour palette, sharp focal detail and softer surroundings. All surfaces are physically textured but completely unlettered. No words, letters, digits, logos, signatures, watermarks, labels, UI, diagrams, card borders, frames or typography. No official card art and no existing franchise likenesses. Do not depict a finished card.",
+      "scene": "A delicate electrode crown of flexible silver fingers rests open around an unoccupied translucent head-shaped calibration form. Thick incoming red signal spikes split into much thinner harmless strands before reaching the contacts. Precise tactile still life, cobalt, silver and pale amber.",
+      "generation": {
+        "method": "built-in image_gen",
+        "status": "complete",
+        "generatedAt": "2026-12-05"
+      },
+      "sha256": "4c731cba3aa39250a409adf31750cc4bd87f9f03640f3a67a5e0fef76c9fad4d",
+      "width": 1448,
+      "height": 1086
+    },
+    {
+      "cardId": 345,
+      "printingId": "onr_v1_133_militech-mram-chip",
+      "sourceSetId": "originalset-v1",
+      "title": {
+        "de": "Militech-MRAM-Chip",
+        "en": "Militech MRAM Chip"
+      },
+      "file": "onr_v1_133_militech-mram-chip.png",
+      "artPrompt": "Use case: illustration-story. Create one original painted cyberpunk hardware illustration for NETGRID, art only. Refined hand-painted science fiction, tactile physical machinery, noir atmosphere, expressive brushwork, strong recognisable device silhouette and believable materials. Scene: A broad graphite memory chip with three dense amber crystal layers sits in a heavy shock-resistant socket. Thick copper contacts and a reinforced ceramic carrier suggest expanded mental capacity. Macro industrial still life, rust-orange work light and deep charcoal, no writing. Composition: landscape 4:3 image with one coherent scene. Show the complete important device or vehicle within the central 65 percent width and middle 55 percent height, with generous real environmental breathing space on every side. The upper quarter should be quiet background because a separately typeset title will cover it. Any people are small full figures in middle distance; the hardware is the main subject. Distinct local colour palette, sharp focal detail and softer surroundings. All surfaces are physically textured but completely unlettered. No words, letters, digits, logos, signatures, watermarks, labels, UI, diagrams, card borders, frames or typography. No official card art and no existing franchise likenesses. Do not depict a finished card.",
+      "scene": "A broad graphite memory chip with three dense amber crystal layers sits in a heavy shock-resistant socket. Thick copper contacts and a reinforced ceramic carrier suggest expanded mental capacity. Macro industrial still life, rust-orange work light and deep charcoal, no writing.",
+      "generation": {
+        "method": "built-in image_gen",
+        "status": "complete",
+        "generatedAt": "2026-12-05"
+      },
+      "sha256": "65c19f5e0e0d47b68bde2820dca6e7f952aee83c1dd79bd34165878303b76410",
+      "width": 1448,
+      "height": 1086
+    },
+    {
+      "cardId": 346,
+      "printingId": "onr_v1_134_mram-chip",
+      "sourceSetId": "originalset-v1",
+      "title": {
+        "de": "MRAM-Chip",
+        "en": "MRAM Chip"
+      },
+      "file": "onr_v1_134_mram-chip.png",
+      "artPrompt": "Use case: illustration-story. Create one original painted cyberpunk hardware illustration for NETGRID, art only. Refined hand-painted science fiction, tactile physical machinery, noir atmosphere, expressive brushwork, strong recognisable device silhouette and believable materials. Scene: A compact paired memory wafer in a simple brushed-steel cartridge lies beside its open protective sleeve. Two delicate luminous layers are visible through dark smoked glass. Quiet overhead still life, cool violet, pale silver and a muted burgundy work surface. Composition: landscape 4:3 image with one coherent scene. Show the complete important device or vehicle within the central 65 percent width and middle 55 percent height, with generous real environmental breathing space on every side. The upper quarter should be quiet background because a separately typeset title will cover it. Any people are small full figures in middle distance; the hardware is the main subject. Distinct local colour palette, sharp focal detail and softer surroundings. All surfaces are physically textured but completely unlettered. No words, letters, digits, logos, signatures, watermarks, labels, UI, diagrams, card borders, frames or typography. No official card art and no existing franchise likenesses. Do not depict a finished card.",
+      "scene": "A compact paired memory wafer in a simple brushed-steel cartridge lies beside its open protective sleeve. Two delicate luminous layers are visible through dark smoked glass. Quiet overhead still life, cool violet, pale silver and a muted burgundy work surface.",
+      "generation": {
+        "method": "built-in image_gen",
+        "status": "complete",
+        "generatedAt": "2026-12-05"
+      },
+      "sha256": "9ec3d4fe626aa4968e1c2c552a69cc164dd75302629aee302c2d41b4c793c433",
+      "width": 1448,
+      "height": 1086
+    },
+    {
+      "cardId": 347,
+      "printingId": "onr_v1_135_nasuko-cycle",
+      "sourceSetId": "originalset-v1",
+      "title": {
+        "de": "Nasuko-Motorrad",
+        "en": "Nasuko Cycle"
+      },
+      "file": "onr_v1_135_nasuko-cycle.png",
+      "artPrompt": "Use case: illustration-story. Create one original painted cyberpunk hardware illustration for NETGRID, art only. Refined hand-painted science fiction, tactile physical machinery, noir atmosphere, expressive brushwork, strong recognisable device silhouette and believable materials. Scene: A nimble futuristic motorcycle leans into a wet elevated city turn, leaving a fading red tracking beam behind a compact signal-deflection coil on its tail. Entire motorcycle and fully helmeted rider in middle distance, no insignia or licence text, orange lacquer and storm blue. Composition: landscape 4:3 image with one coherent scene. Show the complete important device or vehicle within the central 65 percent width and middle 55 percent height, with generous real environmental breathing space on every side. The upper quarter should be quiet background because a separately typeset title will cover it. Any people are small full figures in middle distance; the hardware is the main subject. Distinct local colour palette, sharp focal detail and softer surroundings. All surfaces are physically textured but completely unlettered. No words, letters, digits, logos, signatures, watermarks, labels, UI, diagrams, card borders, frames or typography. No official card art and no existing franchise likenesses. Do not depict a finished card.",
+      "scene": "A nimble futuristic motorcycle leans into a wet elevated city turn, leaving a fading red tracking beam behind a compact signal-deflection coil on its tail. Entire motorcycle and fully helmeted rider in middle distance, no insignia or licence text, orange lacquer and storm blue.",
+      "generation": {
+        "method": "built-in image_gen",
+        "status": "complete",
+        "generatedAt": "2026-12-05"
+      },
+      "sha256": "4f82ff6b3002a8f9045db37172a27955620b1fc890f9cf8aa9fceff96f5710a6",
+      "width": 1448,
+      "height": 1086
+    },
+    {
+      "cardId": 348,
+      "printingId": "onr_v1_136_pandoras-deck",
+      "sourceSetId": "originalset-v1",
+      "title": {
+        "de": "Pandoras Deck",
+        "en": "Pandora’s Deck"
+      },
+      "file": "onr_v1_136_pandoras-deck.png",
+      "artPrompt": "Use case: illustration-story. Create one original painted cyberpunk hardware illustration for NETGRID, art only. Refined hand-painted science fiction, tactile physical machinery, noir atmosphere, expressive brushwork, strong recognisable device silhouette and believable materials. Scene: A small ornate mechanical cyberdeck opens like a secret casket, two crystal memory slots within and three luminous reserve beads feeding a rising coil of linked copper rings. Unlettered surfaces, dark purple workshop, warm brass and subtle green reflections. Composition: landscape 4:3 image with one coherent scene. Show the complete important device or vehicle within the central 65 percent width and middle 55 percent height, with generous real environmental breathing space on every side. The upper quarter should be quiet background because a separately typeset title will cover it. Any people are small full figures in middle distance; the hardware is the main subject. Distinct local colour palette, sharp focal detail and softer surroundings. All surfaces are physically textured but completely unlettered. No words, letters, digits, logos, signatures, watermarks, labels, UI, diagrams, card borders, frames or typography. No official card art and no existing franchise likenesses. Do not depict a finished card.",
+      "scene": "A small ornate mechanical cyberdeck opens like a secret casket, two crystal memory slots within and three luminous reserve beads feeding a rising coil of linked copper rings. Unlettered surfaces, dark purple workshop, warm brass and subtle green reflections.",
+      "generation": {
+        "method": "built-in image_gen",
+        "status": "complete",
+        "generatedAt": "2026-12-05"
+      },
+      "sha256": "9c4ab94e5f71ea18e23c148191c8b67b9c41dfe2779898b1dbaf4a502c27ac7d",
+      "width": 1448,
+      "height": 1086
+    },
+    {
+      "cardId": 349,
+      "printingId": "onr_v1_137_parraline-5750",
+      "sourceSetId": "originalset-v1",
+      "title": {
+        "de": "Parraline 5750",
+        "en": "Parraline 5750"
+      },
+      "file": "onr_v1_137_parraline-5750.png",
+      "artPrompt": "Use case: illustration-story. Create one original painted cyberpunk hardware illustration for NETGRID, art only. Refined hand-painted science fiction, tactile physical machinery, noir atmosphere, expressive brushwork, strong recognisable device silhouette and believable materials. Scene: A slim rectangular cyberdeck with one pale memory wafer and one bright reserve cell lies on a rain-damp folding table beside thick coiled interface leads. Strong recognisable low wedge silhouette, bone-white casing, slate blue and a single red status light, no markings. Composition: landscape 4:3 image with one coherent scene. Show the complete important device or vehicle within the central 65 percent width and middle 55 percent height, with generous real environmental breathing space on every side. The upper quarter should be quiet background because a separately typeset title will cover it. Any people are small full figures in middle distance; the hardware is the main subject. Distinct local colour palette, sharp focal detail and softer surroundings. All surfaces are physically textured but completely unlettered. No words, letters, digits, logos, signatures, watermarks, labels, UI, diagrams, card borders, frames or typography. No official card art and no existing franchise likenesses. Do not depict a finished card.",
+      "scene": "A slim rectangular cyberdeck with one pale memory wafer and one bright reserve cell lies on a rain-damp folding table beside thick coiled interface leads. Strong recognisable low wedge silhouette, bone-white casing, slate blue and a single red status light, no markings.",
+      "generation": {
+        "method": "built-in image_gen",
+        "status": "complete",
+        "generatedAt": "2026-12-05"
+      },
+      "sha256": "fca60992b96dcfe7287d9366b103dbc26b617a127550bc45f4f98dd807740d2a",
+      "width": 1448,
+      "height": 1086
+    },
+    {
+      "cardId": 350,
+      "printingId": "onr_v1_138_pk-6089a",
+      "sourceSetId": "originalset-v1",
+      "title": {
+        "de": "PK-6089a",
+        "en": "PK-6089a"
+      },
+      "file": "onr_v1_138_pk-6089a.png",
+      "artPrompt": "Use case: illustration-story. Create one original painted cyberpunk hardware illustration for NETGRID, art only. Refined hand-painted science fiction, tactile physical machinery, noir atmosphere, expressive brushwork, strong recognisable device silhouette and believable materials. Scene: A squat angular black cyberdeck unfolds a tiny tripod antenna from its centre, three reserve capsules arranged around the base and one slim memory module exposed at the rear. Worn practical hardware on an olive canvas mat, warm amber and dark graphite. Composition: landscape 4:3 image with one coherent scene. Show the complete important device or vehicle within the central 65 percent width and middle 55 percent height, with generous real environmental breathing space on every side. The upper quarter should be quiet background because a separately typeset title will cover it. Any people are small full figures in middle distance; the hardware is the main subject. Distinct local colour palette, sharp focal detail and softer surroundings. All surfaces are physically textured but completely unlettered. No words, letters, digits, logos, signatures, watermarks, labels, UI, diagrams, card borders, frames or typography. No official card art and no existing franchise likenesses. Do not depict a finished card.",
+      "scene": "A squat angular black cyberdeck unfolds a tiny tripod antenna from its centre, three reserve capsules arranged around the base and one slim memory module exposed at the rear. Worn practical hardware on an olive canvas mat, warm amber and dark graphite.",
+      "generation": {
+        "method": "built-in image_gen",
+        "status": "complete",
+        "generatedAt": "2026-12-05"
+      },
+      "sha256": "0c722799ea87a153cb3e43bdc55f7606c021c79a4b7f36773727e58919907a61",
+      "width": 1448,
+      "height": 1086
+    },
+    {
+      "cardId": 351,
+      "printingId": "onr_v1_139_r-and-d-interface",
+      "sourceSetId": "originalset-v1",
+      "title": {
+        "de": "R&D-Schnittstelle",
+        "en": "R&D Interface"
+      },
+      "file": "onr_v1_139_r-and-d-interface.png",
+      "artPrompt": "Use case: illustration-story. Create one original painted cyberpunk hardware illustration for NETGRID, art only. Refined hand-painted science fiction, tactile physical machinery, noir atmosphere, expressive brushwork, strong recognisable device silhouette and believable materials. Scene: An elegant twin-pronged optical interface slides beneath the top layers of a tall translucent research memory stack, gently separating an additional glowing wafer for inspection. Whole device visible in a quiet laboratory, aquamarine glass, brushed silver and warm copper. Composition: landscape 4:3 image with one coherent scene. Show the complete important device or vehicle within the central 65 percent width and middle 55 percent height, with generous real environmental breathing space on every side. The upper quarter should be quiet background because a separately typeset title will cover it. Any people are small full figures in middle distance; the hardware is the main subject. Distinct local colour palette, sharp focal detail and softer surroundings. All surfaces are physically textured but completely unlettered. No words, letters, digits, logos, signatures, watermarks, labels, UI, diagrams, card borders, frames or typography. No official card art and no existing franchise likenesses. Do not depict a finished card.",
+      "scene": "An elegant twin-pronged optical interface slides beneath the top layers of a tall translucent research memory stack, gently separating an additional glowing wafer for inspection. Whole device visible in a quiet laboratory, aquamarine glass, brushed silver and warm copper.",
+      "generation": {
+        "method": "built-in image_gen",
+        "status": "complete",
+        "generatedAt": "2026-12-05"
+      },
+      "sha256": "639ce6d4259865a70504ed4551d19439b2d521433130bdf1cfdadd218cc294fb",
+      "width": 1448,
+      "height": 1086
+    },
+    {
+      "cardId": 352,
+      "printingId": "onr_v1_140_raven-microcyb-eagle",
+      "sourceSetId": "originalset-v1",
+      "title": {
+        "de": "Raven Microcyb „Adler“",
+        "en": "Raven Microcyb Eagle"
+      },
+      "file": "onr_v1_140_raven-microcyb-eagle.png",
+      "artPrompt": "Use case: illustration-story. Create one original painted cyberpunk hardware illustration for NETGRID, art only. Refined hand-painted science fiction, tactile physical machinery, noir atmosphere, expressive brushwork, strong recognisable device silhouette and believable materials. Scene: A portable cyberdeck with broad eagle-wing-like metal heat sinks protects its single pale memory module beneath a curved surge shield. One reserve cell glows in the chest of the machine. Entire machine on a high window ledge, storm blue, dark bronze and soft white light, no bird logos. Composition: landscape 4:3 image with one coherent scene. Show the complete important device or vehicle within the central 65 percent width and middle 55 percent height, with generous real environmental breathing space on every side. The upper quarter should be quiet background because a separately typeset title will cover it. Any people are small full figures in middle distance; the hardware is the main subject. Distinct local colour palette, sharp focal detail and softer surroundings. All surfaces are physically textured but completely unlettered. No words, letters, digits, logos, signatures, watermarks, labels, UI, diagrams, card borders, frames or typography. No official card art and no existing franchise likenesses. Do not depict a finished card.",
+      "scene": "A portable cyberdeck with broad eagle-wing-like metal heat sinks protects its single pale memory module beneath a curved surge shield. One reserve cell glows in the chest of the machine. Entire machine on a high window ledge, storm blue, dark bronze and soft white light, no bird logos.",
+      "generation": {
+        "method": "built-in image_gen",
+        "status": "complete",
+        "generatedAt": "2026-12-05"
+      },
+      "sha256": "42a3604e53f6e83f443deb1bb400ef8423d1101cc6d3fc7d2c9f67cdeb4999f4",
+      "width": 1448,
+      "height": 1086
+    },
+    {
+      "cardId": 353,
+      "printingId": "onr_v1_141_raven-microcyb-owl",
+      "sourceSetId": "originalset-v1",
+      "title": {
+        "de": "Raven Microcyb „Eule“",
+        "en": "Raven Microcyb Owl"
+      },
+      "file": "onr_v1_141_raven-microcyb-owl.png",
+      "artPrompt": "Use case: illustration-story. Create one original painted cyberpunk hardware illustration for NETGRID, art only. Refined hand-painted science fiction, tactile physical machinery, noir atmosphere, expressive brushwork, strong recognisable device silhouette and believable materials. Scene: A rounded silent cyberdeck with two owl-eye-like blank optical lenses and soft layered baffles sits beneath a workbench lamp. Three small reserve cells glow dimly under a hidden panel beside one memory wafer. Quiet tactile device portrait, moss green, pewter and muted gold, no emblems. Composition: landscape 4:3 image with one coherent scene. Show the complete important device or vehicle within the central 65 percent width and middle 55 percent height, with generous real environmental breathing space on every side. The upper quarter should be quiet background because a separately typeset title will cover it. Any people are small full figures in middle distance; the hardware is the main subject. Distinct local colour palette, sharp focal detail and softer surroundings. All surfaces are physically textured but completely unlettered. No words, letters, digits, logos, signatures, watermarks, labels, UI, diagrams, card borders, frames or typography. No official card art and no existing franchise likenesses. Do not depict a finished card.",
+      "scene": "A rounded silent cyberdeck with two owl-eye-like blank optical lenses and soft layered baffles sits beneath a workbench lamp. Three small reserve cells glow dimly under a hidden panel beside one memory wafer. Quiet tactile device portrait, moss green, pewter and muted gold, no emblems.",
+      "generation": {
+        "method": "built-in image_gen",
+        "status": "complete",
+        "generatedAt": "2026-12-05"
+      },
+      "sha256": "f25e9e29c1613d6d80ea669396105f24c1f3b8e5f086bde0ce41180114e1c590",
+      "width": 1448,
+      "height": 1086
+    },
+    {
+      "cardId": 354,
+      "printingId": "onr_v1_142_record-reconstructor",
+      "sourceSetId": "originalset-v1",
+      "title": {
+        "de": "Datenrekonstruktor",
+        "en": "Record Reconstructor"
+      },
+      "file": "onr_v1_142_record-reconstructor.png",
+      "artPrompt": "Use case: illustration-story. Create one original painted cyberpunk hardware illustration for NETGRID, art only. Refined hand-painted science fiction, tactile physical machinery, noir atmosphere, expressive brushwork, strong recognisable device silhouette and believable materials. Scene: An ingenious restoration machine draws blank fragmented memory wafers from an archive scrap tray, shuffles them inside a rotating glass drum and feeds two restored wafers into a clean research stack. Wide physical workshop scene, pale cyan glass and warm orange copper. Composition: landscape 4:3 image with one coherent scene. Show the complete important device or vehicle within the central 65 percent width and middle 55 percent height, with generous real environmental breathing space on every side. The upper quarter should be quiet background because a separately typeset title will cover it. Any people are small full figures in middle distance; the hardware is the main subject. Distinct local colour palette, sharp focal detail and softer surroundings. All surfaces are physically textured but completely unlettered. No words, letters, digits, logos, signatures, watermarks, labels, UI, diagrams, card borders, frames or typography. No official card art and no existing franchise likenesses. Do not depict a finished card.",
+      "scene": "An ingenious restoration machine draws blank fragmented memory wafers from an archive scrap tray, shuffles them inside a rotating glass drum and feeds two restored wafers into a clean research stack. Wide physical workshop scene, pale cyan glass and warm orange copper.",
+      "generation": {
+        "method": "built-in image_gen",
+        "status": "complete",
+        "generatedAt": "2026-12-05"
+      },
+      "sha256": "e974e5753d4d393ce57bea859dfcb5db9cc4f9272ba078377745b796d75a0819",
+      "width": 1448,
+      "height": 1086
+    },
+    {
+      "cardId": 355,
+      "printingId": "onr_v1_143_techtronica-utility-suit",
+      "sourceSetId": "originalset-v1",
+      "title": {
+        "de": "Techtronica-Arbeitsanzug",
+        "en": "Techtronica™ Utility Suit"
+      },
+      "file": "onr_v1_143_techtronica-utility-suit.png",
+      "artPrompt": "Use case: illustration-story. Create one original painted cyberpunk hardware illustration for NETGRID, art only. Refined hand-painted science fiction, tactile physical machinery, noir atmosphere, expressive brushwork, strong recognisable device silhouette and believable materials. Scene: An empty practical utility suit hangs on a compact support frame, with a folded neural console at the collar, protective ceramic lining and five small reserve capsules on its belt. Full suit centrally visible, unbranded slate fabric, brass fittings and amber workshop light. Composition: landscape 4:3 image with one coherent scene. Show the complete important device or vehicle within the central 65 percent width and middle 55 percent height, with generous real environmental breathing space on every side. The upper quarter should be quiet background because a separately typeset title will cover it. Any people are small full figures in middle distance; the hardware is the main subject. Distinct local colour palette, sharp focal detail and softer surroundings. All surfaces are physically textured but completely unlettered. No words, letters, digits, logos, signatures, watermarks, labels, UI, diagrams, card borders, frames or typography. No official card art and no existing franchise likenesses. Do not depict a finished card.",
+      "scene": "An empty practical utility suit hangs on a compact support frame, with a folded neural console at the collar, protective ceramic lining and five small reserve capsules on its belt. Full suit centrally visible, unbranded slate fabric, brass fittings and amber workshop light.",
+      "generation": {
+        "method": "built-in image_gen",
+        "status": "complete",
+        "generatedAt": "2026-12-05"
+      },
+      "sha256": "f9a71dcaea7a2d07bf4290951dbe877ef5285948589f18a2be01a688b61dcf91",
+      "width": 1448,
+      "height": 1086
+    },
+    {
+      "cardId": 356,
+      "printingId": "onr_v1_144_tycho-mem-chip",
+      "sourceSetId": "originalset-v1",
+      "title": {
+        "de": "Tycho-Speicherchip",
+        "en": "Tycho Mem Chip"
+      },
+      "file": "onr_v1_144_tycho-mem-chip.png",
+      "artPrompt": "Use case: illustration-story. Create one original painted cyberpunk hardware illustration for NETGRID, art only. Refined hand-painted science fiction, tactile physical machinery, noir atmosphere, expressive brushwork, strong recognisable device silhouette and believable materials. Scene: A thick three-layer memory cartridge with three pale amber crystal slivers floats in a magnetic servicing cradle. A distinctive crescent-shaped copper heat sink surrounds its dark core. Macro device still life, warm cream, burnt gold and deep navy, no labels or numbers. Composition: landscape 4:3 image with one coherent scene. Show the complete important device or vehicle within the central 65 percent width and middle 55 percent height, with generous real environmental breathing space on every side. The upper quarter should be quiet background because a separately typeset title will cover it. Any people are small full figures in middle distance; the hardware is the main subject. Distinct local colour palette, sharp focal detail and softer surroundings. All surfaces are physically textured but completely unlettered. No words, letters, digits, logos, signatures, watermarks, labels, UI, diagrams, card borders, frames or typography. No official card art and no existing franchise likenesses. Do not depict a finished card.",
+      "scene": "A thick three-layer memory cartridge with three pale amber crystal slivers floats in a magnetic servicing cradle. A distinctive crescent-shaped copper heat sink surrounds its dark core. Macro device still life, warm cream, burnt gold and deep navy, no labels or numbers.",
+      "generation": {
+        "method": "built-in image_gen",
+        "status": "complete",
+        "generatedAt": "2026-12-05"
+      },
+      "sha256": "041046f28ad1607eb24333cfe971102563f5e7bb1dd02a79b72fc0572071f87a",
+      "width": 1448,
+      "height": 1086
+    },
+    {
+      "cardId": 357,
+      "printingId": "onr_v1_145_wutech-mem-chip",
+      "sourceSetId": "originalset-v1",
+      "title": {
+        "de": "WuTech-Speicherchip",
+        "en": "WuTech Mem Chip"
+      },
+      "file": "onr_v1_145_wutech-mem-chip.png",
+      "artPrompt": "Use case: illustration-story. Create one original painted cyberpunk hardware illustration for NETGRID, art only. Refined hand-painted science fiction, tactile physical machinery, noir atmosphere, expressive brushwork, strong recognisable device silhouette and believable materials. Scene: A tiny single-wafer memory chip rests on a white ceramic technician's tray, its bright jade core framed by a simple square copper contact lattice. Minimal precise macro still life, muted mint, ivory and a dark indigo background, all edges visible. Composition: landscape 4:3 image with one coherent scene. Show the complete important device or vehicle within the central 65 percent width and middle 55 percent height, with generous real environmental breathing space on every side. The upper quarter should be quiet background because a separately typeset title will cover it. Any people are small full figures in middle distance; the hardware is the main subject. Distinct local colour palette, sharp focal detail and softer surroundings. All surfaces are physically textured but completely unlettered. No words, letters, digits, logos, signatures, watermarks, labels, UI, diagrams, card borders, frames or typography. No official card art and no existing franchise likenesses. Do not depict a finished card.",
+      "scene": "A tiny single-wafer memory chip rests on a white ceramic technician's tray, its bright jade core framed by a simple square copper contact lattice. Minimal precise macro still life, muted mint, ivory and a dark indigo background, all edges visible.",
+      "generation": {
+        "method": "built-in image_gen",
+        "status": "complete",
+        "generatedAt": "2026-12-05"
+      },
+      "sha256": "84fcb942c82af56182fc617f074a8c15805412be16c1086a1bd75ff6bff9fe94",
+      "width": 1448,
+      "height": 1086
+    },
+    {
+      "cardId": 358,
+      "printingId": "onr_v1_146_zetatech-mem-chip",
+      "sourceSetId": "originalset-v1",
+      "title": {
+        "de": "Zetatech-Speicherchip",
+        "en": "Zetatech Mem Chip"
+      },
+      "file": "onr_v1_146_zetatech-mem-chip.png",
+      "artPrompt": "Use case: illustration-story. Create one original painted cyberpunk hardware illustration for NETGRID, art only. Refined hand-painted science fiction, tactile physical machinery, noir atmosphere, expressive brushwork, strong recognisable device silhouette and believable materials. Scene: A two-tier translucent blue memory chip sits upright in a narrow brushed-metal mounting bracket, two luminous glass layers separated by a copper spacer. An intimate close view in a dark workshop, electric blue, cool silver and a warm peach reflection. Composition: landscape 4:3 image with one coherent scene. Show the complete important device or vehicle within the central 65 percent width and middle 55 percent height, with generous real environmental breathing space on every side. The upper quarter should be quiet background because a separately typeset title will cover it. Any people are small full figures in middle distance; the hardware is the main subject. Distinct local colour palette, sharp focal detail and softer surroundings. All surfaces are physically textured but completely unlettered. No words, letters, digits, logos, signatures, watermarks, labels, UI, diagrams, card borders, frames or typography. No official card art and no existing franchise likenesses. Do not depict a finished card.",
+      "scene": "A two-tier translucent blue memory chip sits upright in a narrow brushed-metal mounting bracket, two luminous glass layers separated by a copper spacer. An intimate close view in a dark workshop, electric blue, cool silver and a warm peach reflection.",
+      "generation": {
+        "method": "built-in image_gen",
+        "status": "complete",
+        "generatedAt": "2026-12-05"
+      },
+      "sha256": "e131837e0189eab78847b483cf480c92390b5a023bde994d0e9214ddf6283c05",
+      "width": 1448,
+      "height": 1086
+    },
+    {
+      "cardId": 359,
+      "printingId": "onr_v1_147_zz22-speed-chip",
+      "sourceSetId": "originalset-v1",
+      "title": {
+        "de": "ZZ22-Beschleunigerchip",
+        "en": "ZZ22 Speed Chip"
+      },
+      "file": "onr_v1_147_zz22-speed-chip.png",
+      "artPrompt": "Use case: illustration-story. Create one original painted cyberpunk hardware illustration for NETGRID, art only. Refined hand-painted science fiction, tactile physical machinery, noir atmosphere, expressive brushwork, strong recognisable device silhouette and believable materials. Scene: A compact high-speed processor shaped like a short double-bladed turbine opens over two glowing reserve cells in a rugged dark socket. Tiny warm sparks trace the signal path through its copper fins. Steel, vermilion and midnight purple, entire device visible, no writing. Composition: landscape 4:3 image with one coherent scene. Show the complete important device or vehicle within the central 65 percent width and middle 55 percent height, with generous real environmental breathing space on every side. The upper quarter should be quiet background because a separately typeset title will cover it. Any people are small full figures in middle distance; the hardware is the main subject. Distinct local colour palette, sharp focal detail and softer surroundings. All surfaces are physically textured but completely unlettered. No words, letters, digits, logos, signatures, watermarks, labels, UI, diagrams, card borders, frames or typography. No official card art and no existing franchise likenesses. Do not depict a finished card.",
+      "scene": "A compact high-speed processor shaped like a short double-bladed turbine opens over two glowing reserve cells in a rugged dark socket. Tiny warm sparks trace the signal path through its copper fins. Steel, vermilion and midnight purple, entire device visible, no writing.",
+      "generation": {
+        "method": "built-in image_gen",
+        "status": "complete",
+        "generatedAt": "2026-12-05"
+      },
+      "sha256": "19ffafdfcf5f07e6f39e0e65d2116baadf615b48bd911c2aa245972ae3acc1d4",
+      "width": 1448,
+      "height": 1086
+    },
+    {
+      "cardId": 192,
+      "printingId": "onr_proteus_134_cortical-cybermodem",
+      "sourceSetId": "proteus",
+      "title": {
+        "de": "Kortikales Cybermodem",
+        "en": "Cortical Cybermodem"
+      },
+      "file": "onr_proteus_134_cortical-cybermodem.png",
+      "artPrompt": "Use case: illustration-story. Create one original painted cyberpunk hardware illustration for NETGRID, art only. Refined hand-painted science fiction, tactile physical machinery, noir atmosphere, expressive brushwork, strong recognisable device silhouette and believable materials. Scene: An unoccupied translucent cranial calibration shell holds a compact curved cybermodem with two blue memory wafers and two amber reserve cells. Fine silver branches reach toward empty neural connectors. Clean non-graphic laboratory still life, ivory, petrol blue and soft gold. Composition: landscape 4:3 image with one coherent scene. Show the complete important device or vehicle within the central 65 percent width and middle 55 percent height, with generous real environmental breathing space on every side. The upper quarter should be quiet background because a separately typeset title will cover it. Any people are small full figures in middle distance; the hardware is the main subject. Distinct local colour palette, sharp focal detail and softer surroundings. All surfaces are physically textured but completely unlettered. No words, letters, digits, logos, signatures, watermarks, labels, UI, diagrams, card borders, frames or typography. No official card art and no existing franchise likenesses. Do not depict a finished card.",
+      "scene": "An unoccupied translucent cranial calibration shell holds a compact curved cybermodem with two blue memory wafers and two amber reserve cells. Fine silver branches reach toward empty neural connectors. Clean non-graphic laboratory still life, ivory, petrol blue and soft gold.",
+      "generation": {
+        "method": "built-in image_gen",
+        "status": "complete",
+        "generatedAt": "2026-12-05"
+      },
+      "sha256": "4323d490cd08c862570fd1b5e00bebb25ae7283c9a8e07a7654387cf1b7e6b17",
+      "width": 1448,
+      "height": 1086
+    },
+    {
+      "cardId": 193,
+      "printingId": "onr_proteus_135_cortical-stimulators",
+      "sourceSetId": "proteus",
+      "title": {
+        "de": "Kortikale Stimulatoren",
+        "en": "Cortical Stimulators"
+      },
+      "file": "onr_proteus_135_cortical-stimulators.png",
+      "artPrompt": "Use case: illustration-story. Create one original painted cyberpunk hardware illustration for NETGRID, art only. Refined hand-painted science fiction, tactile physical machinery, noir atmosphere, expressive brushwork, strong recognisable device silhouette and believable materials. Scene: Two small polished cortical stimulation modules rest on either side of an artificial violet neural crystal, smoothing a jagged red signal into gentle pale ripples. No living brain or surgery. Minimal protective-device still life, silver, lavender and deep charcoal. Composition: landscape 4:3 image with one coherent scene. Show the complete important device or vehicle within the central 65 percent width and middle 55 percent height, with generous real environmental breathing space on every side. The upper quarter should be quiet background because a separately typeset title will cover it. Any people are small full figures in middle distance; the hardware is the main subject. Distinct local colour palette, sharp focal detail and softer surroundings. All surfaces are physically textured but completely unlettered. No words, letters, digits, logos, signatures, watermarks, labels, UI, diagrams, card borders, frames or typography. No official card art and no existing franchise likenesses. Do not depict a finished card.",
+      "scene": "Two small polished cortical stimulation modules rest on either side of an artificial violet neural crystal, smoothing a jagged red signal into gentle pale ripples. No living brain or surgery. Minimal protective-device still life, silver, lavender and deep charcoal.",
+      "generation": {
+        "method": "built-in image_gen",
+        "status": "complete",
+        "generatedAt": "2026-12-05"
+      },
+      "sha256": "c4a42ba929b38d5bfeb87a0cc8779ca22715a7dcaca16be5e0808096216504d8",
+      "width": 1448,
+      "height": 1086
+    },
+    {
+      "cardId": 196,
+      "printingId": "onr_proteus_138_deck-the",
+      "sourceSetId": "proteus",
+      "title": {
+        "de": "Das Deck",
+        "en": "Deck, The"
+      },
+      "file": "onr_proteus_138_deck-the.png",
+      "artPrompt": "Use case: illustration-story. Create one original painted cyberpunk hardware illustration for NETGRID, art only. Refined hand-painted science fiction, tactile physical machinery, noir atmosphere, expressive brushwork, strong recognisable device silhouette and believable materials. Scene: A monumental yet portable master cyberdeck rests alone on a broad black workbench, five elegant antenna-like arches rising behind one luminous memory wafer. Immaculate unlettered brass and dark steel, powerful restrained silhouette, warm champagne light against deep midnight blue. Composition: landscape 4:3 image with one coherent scene. Show the complete important device or vehicle within the central 65 percent width and middle 55 percent height, with generous real environmental breathing space on every side. The upper quarter should be quiet background because a separately typeset title will cover it. Any people are small full figures in middle distance; the hardware is the main subject. Distinct local colour palette, sharp focal detail and softer surroundings. All surfaces are physically textured but completely unlettered. No words, letters, digits, logos, signatures, watermarks, labels, UI, diagrams, card borders, frames or typography. No official card art and no existing franchise likenesses. Do not depict a finished card.",
+      "scene": "A monumental yet portable master cyberdeck rests alone on a broad black workbench, five elegant antenna-like arches rising behind one luminous memory wafer. Immaculate unlettered brass and dark steel, powerful restrained silhouette, warm champagne light against deep midnight blue.",
+      "generation": {
+        "method": "built-in image_gen",
+        "status": "complete",
+        "generatedAt": "2026-12-05"
+      },
+      "sha256": "33c917b857768722e99e382022af22346b90ec612706e83aa2e1b2d4ae5cc725",
+      "width": 1448,
+      "height": 1086
+    },
+    {
+      "cardId": 197,
+      "printingId": "onr_proteus_139_eurocorpse-tm-spin-chip",
+      "sourceSetId": "proteus",
+      "title": {
+        "de": "Eurocorpse-Spin-Chip",
+        "en": "Eurocorpse (TM) Spin Chip"
+      },
+      "file": "onr_proteus_139_eurocorpse-tm-spin-chip.png",
+      "artPrompt": "Use case: illustration-story. Create one original painted cyberpunk hardware illustration for NETGRID, art only. Refined hand-painted science fiction, tactile physical machinery, noir atmosphere, expressive brushwork, strong recognisable device silhouette and believable materials. Scene: A small rotating memory cradle contains one tiny icebreaker-shaped crystal within a suspended circular chip, two reserve lights feeding the central rotor. Physical gyroscopic mechanism, worn cream ceramic, copper bearings and burgundy shadows, no logo or lettering. Composition: landscape 4:3 image with one coherent scene. Show the complete important device or vehicle within the central 65 percent width and middle 55 percent height, with generous real environmental breathing space on every side. The upper quarter should be quiet background because a separately typeset title will cover it. Any people are small full figures in middle distance; the hardware is the main subject. Distinct local colour palette, sharp focal detail and softer surroundings. All surfaces are physically textured but completely unlettered. No words, letters, digits, logos, signatures, watermarks, labels, UI, diagrams, card borders, frames or typography. No official card art and no existing franchise likenesses. Do not depict a finished card.",
+      "scene": "A small rotating memory cradle contains one tiny icebreaker-shaped crystal within a suspended circular chip, two reserve lights feeding the central rotor. Physical gyroscopic mechanism, worn cream ceramic, copper bearings and burgundy shadows, no logo or lettering.",
+      "generation": {
+        "method": "built-in image_gen",
+        "status": "complete",
+        "generatedAt": "2026-12-05"
+      },
+      "sha256": "dca04131e320fad38c648dbae1d7ab01003b4487a988eac21b067ba01643d9ff",
+      "width": 1448,
+      "height": 1086
+    },
+    {
+      "cardId": 202,
+      "printingId": "onr_proteus_144_lucidrinetm-drip-feed",
+      "sourceSetId": "proteus",
+      "title": {
+        "de": "Lucidrine-Tropfinfusion",
+        "en": "Lucidrine™ Drip Feed"
+      },
+      "file": "onr_proteus_144_lucidrinetm-drip-feed.png",
+      "artPrompt": "Use case: illustration-story. Create one original painted cyberpunk hardware illustration for NETGRID, art only. Refined hand-painted science fiction, tactile physical machinery, noir atmosphere, expressive brushwork, strong recognisable device silhouette and believable materials. Scene: A small sealed fictional neural-fluid dispenser releases glowing drops through a transparent spiral tube into an artificial interface port; two dim reservoir beads hint at a dangerous repeating cycle. No person, injection or medical labels, lime green fluid, silver and dark plum. Composition: landscape 4:3 image with one coherent scene. Show the complete important device or vehicle within the central 65 percent width and middle 55 percent height, with generous real environmental breathing space on every side. The upper quarter should be quiet background because a separately typeset title will cover it. Any people are small full figures in middle distance; the hardware is the main subject. Distinct local colour palette, sharp focal detail and softer surroundings. All surfaces are physically textured but completely unlettered. No words, letters, digits, logos, signatures, watermarks, labels, UI, diagrams, card borders, frames or typography. No official card art and no existing franchise likenesses. Do not depict a finished card.",
+      "scene": "A small sealed fictional neural-fluid dispenser releases glowing drops through a transparent spiral tube into an artificial interface port; two dim reservoir beads hint at a dangerous repeating cycle. No person, injection or medical labels, lime green fluid, silver and dark plum.",
+      "generation": {
+        "method": "built-in image_gen",
+        "status": "complete",
+        "generatedAt": "2026-12-05"
+      },
+      "sha256": "f9e1b18b832ddb708e958058aad5cb92ec0a67100e8aa6c0af5cb21695ca0c8d",
+      "width": 1448,
+      "height": 1086
+    },
+    {
+      "cardId": 209,
+      "printingId": "onr_proteus_151_sunburst-cranial-interface",
+      "sourceSetId": "proteus",
+      "title": {
+        "de": "Sunburst-Schädelschnittstelle",
+        "en": "Sunburst Cranial Interface"
+      },
+      "file": "onr_proteus_151_sunburst-cranial-interface.png",
+      "artPrompt": "Use case: illustration-story. Create one original painted cyberpunk hardware illustration for NETGRID, art only. Refined hand-painted science fiction, tactile physical machinery, noir atmosphere, expressive brushwork, strong recognisable device silhouette and believable materials. Scene: An empty radial neural interface collar opens like a restrained sunburst around a translucent calibration shell, sheltering one memory wafer and one softly glowing reserve cell beneath sound-damping copper petals. No living body, warm gold, deep blue and quiet pearl light. Composition: landscape 4:3 image with one coherent scene. Show the complete important device or vehicle within the central 65 percent width and middle 55 percent height, with generous real environmental breathing space on every side. The upper quarter should be quiet background because a separately typeset title will cover it. Any people are small full figures in middle distance; the hardware is the main subject. Distinct local colour palette, sharp focal detail and softer surroundings. All surfaces are physically textured but completely unlettered. No words, letters, digits, logos, signatures, watermarks, labels, UI, diagrams, card borders, frames or typography. No official card art and no existing franchise likenesses. Do not depict a finished card.",
+      "scene": "An empty radial neural interface collar opens like a restrained sunburst around a translucent calibration shell, sheltering one memory wafer and one softly glowing reserve cell beneath sound-damping copper petals. No living body, warm gold, deep blue and quiet pearl light.",
+      "generation": {
+        "method": "built-in image_gen",
+        "status": "complete",
+        "generatedAt": "2026-12-05"
+      },
+      "sha256": "14cb4ba13ff3db3ccaf6bbaf27795bf32afcd81496291fc1ac833f25a5e9478d",
+      "width": 1448,
+      "height": 1086
+    },
+    {
+      "cardId": 51,
+      "printingId": "onr_classic_047_little-black-box",
+      "sourceSetId": "classic",
+      "title": {
+        "de": "Kleine schwarze Box",
+        "en": "Little Black Box"
+      },
+      "file": "onr_classic_047_little-black-box.png",
+      "artPrompt": "Use case: illustration-story. Create one original painted cyberpunk hardware illustration for NETGRID, art only. Refined hand-painted science fiction, tactile physical machinery, noir atmosphere, expressive brushwork, strong recognisable device silhouette and believable materials. Scene: A very small matte-black cyberdeck sits open on a scratched steel table, revealing one amber memory wafer, one reserve cell and an ingenious layered protective coil. A strong simple rectangular silhouette in a spacious dim safehouse, charcoal, warm copper and cool turquoise. Composition: landscape 4:3 image with one coherent scene. Show the complete important device or vehicle within the central 65 percent width and middle 55 percent height, with generous real environmental breathing space on every side. The upper quarter should be quiet background because a separately typeset title will cover it. Any people are small full figures in middle distance; the hardware is the main subject. Distinct local colour palette, sharp focal detail and softer surroundings. All surfaces are physically textured but completely unlettered. No words, letters, digits, logos, signatures, watermarks, labels, UI, diagrams, card borders, frames or typography. No official card art and no existing franchise likenesses. Do not depict a finished card.",
+      "scene": "A very small matte-black cyberdeck sits open on a scratched steel table, revealing one amber memory wafer, one reserve cell and an ingenious layered protective coil. A strong simple rectangular silhouette in a spacious dim safehouse, charcoal, warm copper and cool turquoise.",
+      "generation": {
+        "method": "built-in image_gen",
+        "status": "complete",
+        "generatedAt": "2026-12-05"
+      },
+      "sha256": "e34f109531d4907e9a6a12cb2ee2a2dc5704f92a85322e5e485b9a79e0e16a21",
+      "width": 1448,
+      "height": 1086
+    },
+    {
+      "cardId": 52,
+      "printingId": "onr_classic_048_omnitech-spinal-tap-cybermodem",
+      "sourceSetId": "classic",
+      "title": {
+        "de": "Omnitech „Spinal Tap“",
+        "en": "Omnitech \"Spinal Tap\" Cybermodem"
+      },
+      "file": "onr_classic_048_omnitech-spinal-tap-cybermodem.png",
+      "artPrompt": "Use case: illustration-story. Create one original painted cyberpunk hardware illustration for NETGRID, art only. Refined hand-painted science fiction, tactile physical machinery, noir atmosphere, expressive brushwork, strong recognisable device silhouette and believable materials. Scene: A risky-looking portable spinal cybermodem rests on an empty full-length calibration rack, with one memory wafer, two glowing reserve capsules and a tiny loose crystal die beside a visibly stressed safety coil. No person or surgery, dark red metal, violet glass and cold blue light. Composition: landscape 4:3 image with one coherent scene. Show the complete important device or vehicle within the central 65 percent width and middle 55 percent height, with generous real environmental breathing space on every side. The upper quarter should be quiet background because a separately typeset title will cover it. Any people are small full figures in middle distance; the hardware is the main subject. Distinct local colour palette, sharp focal detail and softer surroundings. All surfaces are physically textured but completely unlettered. No words, letters, digits, logos, signatures, watermarks, labels, UI, diagrams, card borders, frames or typography. No official card art and no existing franchise likenesses. Do not depict a finished card.",
+      "scene": "A risky-looking portable spinal cybermodem rests on an empty full-length calibration rack, with one memory wafer, two glowing reserve capsules and a tiny loose crystal die beside a visibly stressed safety coil. No person or surgery, dark red metal, violet glass and cold blue light.",
+      "generation": {
+        "method": "built-in image_gen",
+        "status": "complete",
+        "generatedAt": "2026-12-05"
+      },
+      "sha256": "218bb77d4889c74fe8d88d89beeab4846ea07da551f740b30e8087730f6f0953",
+      "width": 1448,
+      "height": 1086
+    },
+    {
+      "cardId": 53,
+      "printingId": "onr_classic_049_omnitech-wet-drive",
+      "sourceSetId": "classic",
+      "title": {
+        "de": "Omnitech-Nassspeicher",
+        "en": "Omnitech Wet Drive"
+      },
+      "file": "onr_classic_049_omnitech-wet-drive.png",
+      "artPrompt": "Use case: illustration-story. Create one original painted cyberpunk hardware illustration for NETGRID, art only. Refined hand-painted science fiction, tactile physical machinery, noir atmosphere, expressive brushwork, strong recognisable device silhouette and believable materials. Scene: A sealed transparent memory cartridge filled with luminous blue gel supports delicate branching organic-looking circuitry that expands toward a fan of blank memory wafers. No living tissue or gore, beautiful tactile laboratory still life, aquamarine, ivory and muted brass. Composition: landscape 4:3 image with one coherent scene. Show the complete important device or vehicle within the central 65 percent width and middle 55 percent height, with generous real environmental breathing space on every side. The upper quarter should be quiet background because a separately typeset title will cover it. Any people are small full figures in middle distance; the hardware is the main subject. Distinct local colour palette, sharp focal detail and softer surroundings. All surfaces are physically textured but completely unlettered. No words, letters, digits, logos, signatures, watermarks, labels, UI, diagrams, card borders, frames or typography. No official card art and no existing franchise likenesses. Do not depict a finished card.",
+      "scene": "A sealed transparent memory cartridge filled with luminous blue gel supports delicate branching organic-looking circuitry that expands toward a fan of blank memory wafers. No living tissue or gore, beautiful tactile laboratory still life, aquamarine, ivory and muted brass.",
+      "generation": {
+        "method": "built-in image_gen",
+        "status": "complete",
+        "generatedAt": "2026-12-05"
+      },
+      "sha256": "2b1756e5283443e52179e23198af77930c747cd7759221614c42a13726a26066",
+      "width": 1448,
+      "height": 1086
+    },
+    {
+      "cardId": 55,
+      "printingId": "onr_classic_051_vintage-camaro",
+      "sourceSetId": "classic",
+      "title": {
+        "de": "Camaro-Oldtimer",
+        "en": "Vintage Camaro"
+      },
+      "file": "onr_classic_051_vintage-camaro.png",
+      "artPrompt": "Use case: illustration-story. Create one original painted cyberpunk hardware illustration for NETGRID, art only. Refined hand-painted science fiction, tactile physical machinery, noir atmosphere, expressive brushwork, strong recognisable device silhouette and believable materials. Scene: An original unbranded vintage muscle car with a broad sculpted hood accelerates out of a wet city side street, its tracking reflection fading behind it. Entire car central, blank licence plate and no emblems, weathered burnt-orange paint, amber headlights and cool blue night. Composition: landscape 4:3 image with one coherent scene. Show the complete important device or vehicle within the central 65 percent width and middle 55 percent height, with generous real environmental breathing space on every side. The upper quarter should be quiet background because a separately typeset title will cover it. Any people are small full figures in middle distance; the hardware is the main subject. Distinct local colour palette, sharp focal detail and softer surroundings. All surfaces are physically textured but completely unlettered. No words, letters, digits, logos, signatures, watermarks, labels, UI, diagrams, card borders, frames or typography. No official card art and no existing franchise likenesses. Do not depict a finished card.",
+      "scene": "An original unbranded vintage muscle car with a broad sculpted hood accelerates out of a wet city side street, its tracking reflection fading behind it. Entire car central, blank licence plate and no emblems, weathered burnt-orange paint, amber headlights and cool blue night.",
+      "generation": {
+        "method": "built-in image_gen",
+        "status": "complete",
+        "generatedAt": "2026-12-05"
+      },
+      "sha256": "7a9284d2c9afa2895c29f65f38a73b3430d1cb06bccf5d03aeb81265999fcf12",
+      "width": 1448,
+      "height": 1086
+    },
+    {
+      "cardId": 56,
+      "printingId": "onr_classic_052_zetatech-portastation",
+      "sourceSetId": "classic",
+      "title": {
+        "de": "Zetatech-Tragestation",
+        "en": "Zetatech Portastation"
+      },
+      "file": "onr_classic_052_zetatech-portastation.png",
+      "artPrompt": "Use case: illustration-story. Create one original painted cyberpunk hardware illustration for NETGRID, art only. Refined hand-painted science fiction, tactile physical machinery, noir atmosphere, expressive brushwork, strong recognisable device silhouette and believable materials. Scene: A compact folding portable workstation opens on a traveller's narrow desk, its single reserve cell feeding a tiny mechanical planner that unfolds blank preparation tiles. No readable screen or keyboard legends, cream metal, dark teal fabric and warm lamplight. Composition: landscape 4:3 image with one coherent scene. Show the complete important device or vehicle within the central 65 percent width and middle 55 percent height, with generous real environmental breathing space on every side. The upper quarter should be quiet background because a separately typeset title will cover it. Any people are small full figures in middle distance; the hardware is the main subject. Distinct local colour palette, sharp focal detail and softer surroundings. All surfaces are physically textured but completely unlettered. No words, letters, digits, logos, signatures, watermarks, labels, UI, diagrams, card borders, frames or typography. No official card art and no existing franchise likenesses. Do not depict a finished card.",
+      "scene": "A compact folding portable workstation opens on a traveller's narrow desk, its single reserve cell feeding a tiny mechanical planner that unfolds blank preparation tiles. No readable screen or keyboard legends, cream metal, dark teal fabric and warm lamplight.",
+      "generation": {
+        "method": "built-in image_gen",
+        "status": "complete",
+        "generatedAt": "2026-12-05"
+      },
+      "sha256": "1dfe5720b263858fda62311e9b0cd23dc6f88e63137a02580a881e88adc7e8e5",
+      "width": 1448,
+      "height": 1086
+    }
+  ]
+}

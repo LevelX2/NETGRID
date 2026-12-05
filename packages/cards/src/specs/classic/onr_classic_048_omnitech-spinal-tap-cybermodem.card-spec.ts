@@ -3,9 +3,7 @@ import { capabilityKey, cardDefinitionId, type CardSpec } from "../..";
 export const cardSpec = {
   schemaVersion: "card-spec-v1",
   identity: {
-    cardDefinitionId: cardDefinitionId(
-      52,
-    ),
+    cardDefinitionId: cardDefinitionId(52),
     title: 'Omnitech "Spinal Tap" Cybermodem',
     side: "runner",
     cardType: "hardware",
@@ -13,7 +11,14 @@ export const cardSpec = {
   text: {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
-      'Provides +1 Mu. Put [2] from the bank on Omnitech "Spinal Tap" Cybermodem when it is installed. Use this bits only to pay for using icebreakers during runs or increasing your link. If you use any of these bits, replace them at the start of your next turn. At the start of each of your turns roll a die. On a 1, suffer 2 brain damage. This damage cannot be prevented. If Omnitech "Spinal Tap" Cyermodem leaves play suffer 2 brain damage. Only one deck can be in play at a time. Trash any older decks.',
+      "+1 MU.\nInstall with [2] from the bank, for icebreakers during runs or increasing link only. Refill used credits at your next turn’s start.\nTurn start: Roll a die; on a 1, take 2 unpreventable brain damage.\nWhen this leaves play: Take 2 brain damage.\n\n(Only one deck can be in play. Trash older decks.)",
+    localizations: {
+      de: {
+        title: "Omnitech „Spinal Tap“",
+        rulesText:
+          "+1 MU.\nInstalliere mit [2] aus der Bank. Nur für Icebreaker in Runs oder +Link; nach Verwendung zu deinem Zugbeginn auffüllen.\nZugbeginn: Würfle. Bei einer 1: 2 unverhinderbarer Hirnschaden.\nBei Verlassen des Spiels: 2 Hirnschaden.\n\n(Nur ein Deck im Spiel. Trashe ältere Decks.)",
+      },
+    },
   },
   rules: {
     schemaVersion: "card-rules-v1",

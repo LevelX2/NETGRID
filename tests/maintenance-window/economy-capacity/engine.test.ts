@@ -26,7 +26,7 @@ import {
 it.each([
   [638, "Wir nennen das Effizienz", "We Call It Efficiency"],
   [639, "Der Vorstand sagt Ja", "The Board Says Yes"],
-  [640, "Speicherbank", "Memory Bank"],
+  [640, "Morrow M-4", "Morrow M-4"],
   [641, "Vesper H-4", "Vesper H-4"],
 ])("projects native bilingual definition %s", (id, de, en) => {
   const view = getPublicCardView(Number(id))!,
@@ -146,8 +146,8 @@ it.each([
 it("keeps hidden prototype names out of the opposing views", () => {
   const corpView = JSON.stringify(getPlayerView(runnerStart(), "corp"));
   for (const name of [
-    "Memory Bank",
-    "Speicherbank",
+    "Morrow M-4",
+    "Morrow M-4",
     "Reserve Compartment",
     "Reservefach",
   ])

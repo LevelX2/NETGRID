@@ -19,6 +19,25 @@ const symbols = (text, options) =>
     .filter((i) => i.kind === "symbol")
     .map((i) => ({ symbol: i.symbol, amount: i.amount }));
 
+test("legacy program self-trash and mixed costs print every cost in either order", () => {
+  for (const [text, expected] of [
+    ["[T]: Prevent damage.", [{ symbol: "trash", amount: 1 }]],
+    ["A, [T]: Prevent damage.", [{ symbol: "action", amount: 1 }, { symbol: "trash", amount: 1 }]],
+    ["[T], A: Prevent damage.", [{ symbol: "trash", amount: 1 }, { symbol: "action", amount: 1 }]],
+    ["[1], A: Choose an ICE type.", [{ symbol: "gridmark", amount: 1 }, { symbol: "action", amount: 1 }]],
+    ["A + [2] + [T]: Install a program.", [{ symbol: "action", amount: 1 }, { symbol: "gridmark", amount: 2 }, { symbol: "trash", amount: 1 }]],
+  ]) {
+    const options = { cardType: "program", cardTitle: "Program" };
+    assert.deepEqual(symbols(text, options), expected);
+    assert.equal(ruleTextFromGroups(ruleTextGroups(text, options)), text);
+  }
+});
+
+test("letters and quoted legacy cost references remain ordinary body text", () => {
+  for (const text of ["The token [T]: is mentioned here.", 'A reference to "[T]: Prevent damage." is not a cost.', "Choose plan A, then inspect T: again."])
+    assert.deepEqual(symbols(text), []);
+});
+
 test("qualified credit costs keep their payment restriction and use a credit glyph", () => {
   for (const text of ["Bezahle 2 allgemein verfügbare Credits für 1 ICE.", "Pay 2 unrestricted credits to move 1 ice."]) {
     assert.deepEqual(symbols(text), [{ symbol: "gridmark", amount: 2 }]);

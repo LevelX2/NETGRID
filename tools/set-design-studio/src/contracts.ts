@@ -316,6 +316,8 @@ export type Command = {
 };
 // create_run: {name, limits:{concurrency:1..6,maxTasks:1..100,maxMinutes:1..2880,tokenBudget:null|positive integer}}
 // start_basic_design for additions: {setId, selection:{kind:'seeds', seeds:[{title,side,cardType,seed}]}, title?, directives?}.
+// Or {setId, selection:{kind:'additions', count:1..80, sideCounts:{runner,corp}}, directives:nonempty text}.
+// Side counts are nonnegative integers summing to count; card types remain open for design.
 // Creates new proposal cards in the existing set; existing cards and approvals keep their bindings.
 // start:{}; pause/cancel:{reason?:string}; enqueue:{roleId,cardId:null|string,objective,dependsOn?:string[]}
 // review:{taskId,decision:'accept'|'changes_requested',comment}; retry:{taskId,sessionId?:string,leadReason?:string}; comment:{cardId:null|string,text}

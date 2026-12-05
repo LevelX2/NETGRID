@@ -12,11 +12,13 @@ export const cardSpec = {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
       "1 credit: If this icebreaker's strength is sufficient, break 1 or 2 subroutines on the code gate you are encountering.\n2 credits: +1 strength for this encounter.",
+    flavorText: "One note. Two locks listened.",
     localizations: {
       de: {
         title: "Stimmgabel",
         rulesText:
           "1 Credit: Breche bei ausreichender Stärke 1 oder 2 Subroutinen des Code-Gates, dem du begegnest.\n2 Credits: +1 Stärke für diese Begegnung.",
+        flavorText: "Ein Ton. Zwei Schlösser hörten zu.",
       },
     },
   },

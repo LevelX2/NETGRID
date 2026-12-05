@@ -1,4 +1,8 @@
 import {
+  normalAdvanceActionPresentation,
+  normalAdvancePresentationActions,
+} from "./normal-advance-actions";
+import {
   optionBidAmount,
   optionPresentation,
   optionServer,
@@ -1221,7 +1225,7 @@ export function splitLegalActions(actions: LegalAction[]): {
 } {
   const primaryActions: LegalAction[] = [];
   const contextualActions: LegalAction[] = [];
-  for (const action of actions) {
+  for (const action of normalAdvancePresentationActions(actions)) {
     if (isContextualLegalAction(action)) {
       if (!hasSelectableActionContext(action)) {
         warnContextlessLegalAction(action);
@@ -1513,11 +1517,14 @@ export function cardActionModePresentation(
   cardPresentationsById?: PublicCardPresentationsById,
   locale: AppLocale = "de",
 ) {
-  return virusHandActionPresentation(
-    action,
-    cardPresentationsById,
-    locale,
-    (server) => localizedServerDisplayLabel(server, locale),
+  return (
+    normalAdvanceActionPresentation(action, cardPresentationsById, locale) ??
+    virusHandActionPresentation(
+      action,
+      cardPresentationsById,
+      locale,
+      (server) => localizedServerDisplayLabel(server, locale),
+    )
   );
 }
 
@@ -2495,7 +2502,7 @@ export function contextualCardActionLabel(
 export function orderedCardContextActions(
   actions: LegalAction[],
 ): LegalAction[] {
-  return actions
+  return normalAdvancePresentationActions(actions)
     .map((action, index) => ({ action, index }))
     .sort((left, right) => {
       const leftPriority = cardContextActionOrderPriority(left.action);
@@ -6301,6 +6308,24 @@ export function choicePromptPresentationLabel(
         locale,
         "choicePromptDelayedInstallDestination",
       );
+    case "run_start_exposure": {
+      const quote = choice.runnerRunStartExposure;
+      if (
+        !quote ||
+        quote.stateVersion !== choice.stateVersion ||
+        quote.maxTargets !== choice.maxSelections ||
+        !Number.isSafeInteger(quote.creditCost) ||
+        quote.creditCost <= 0
+      )
+        throw Error("choice_run_start_exposure_presentation_missing");
+      return actionPresentationText(locale, "choicePromptRunStartExposure", {
+        count:
+          quote.minTargets === quote.maxTargets
+            ? quote.maxTargets
+            : `${quote.minTargets}–${quote.maxTargets}`,
+        credits: quote.creditCost,
+      });
+    }
     case "generic_select_cards":
       return actionPresentationText(locale, "choicePromptGenericSelectCards");
     case "corp_draw_extra_then_bottom_one":

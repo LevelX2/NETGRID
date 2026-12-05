@@ -11,6 +11,13 @@ export const cardSpec = {
   text: {
     schemaVersion: "canonical-card-text-v1",
     rulesText: "The next time you access an agenda this turn, gain [6].",
+    localizations: {
+      de: {
+        title: "Vereinbarte Übergabe",
+        rulesText:
+          "Wenn du in diesem Zug das nächste Mal auf eine Agenda zugreifst, erhalte 6 Credits.",
+      },
+    },
   },
   rules: {
     schemaVersion: "card-rules-v1",

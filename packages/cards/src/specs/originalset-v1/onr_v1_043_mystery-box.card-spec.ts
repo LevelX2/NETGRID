@@ -18,10 +18,27 @@ export const cardSpec = {
       "[0]: Show the top five cards of your stack to the Corp. If any of those cards are programs, trash Mystery Box and then install one of those programs, at no cost. Shuffle your stack afterwards. Use this ability only during a run and only once each run.",
     capabilityText: [
       {
-        capabilityKey: revealAndInstallProgram,
-        actionLabel: "Mystery Box: Stack-Spitze zeigen",
+        capabilityKey: capabilityKey(
+          "abilities_activated_during_run_look_top_stack_show_to_corp_then_install_matching",
+        ),
+        actionLabel: "Show the top five cards of the stack",
       },
     ],
+    localizations: {
+      de: {
+        title: "Wundertüte",
+        rulesText:
+          "[0]: Zeige der Korp die obersten fünf Karten deines Stacks. Sind Programme darunter, trashe Wundertüte und installiere eines davon kostenlos. Mische danach deinen Stack. Nur während eines Runs, einmal pro Run.",
+        capabilityText: [
+          {
+            capabilityKey: capabilityKey(
+              "abilities_activated_during_run_look_top_stack_show_to_corp_then_install_matching",
+            ),
+            actionLabel: "Die obersten fünf Stack-Karten zeigen",
+          },
+        ],
+      },
+    },
   },
   rules: {
     schemaVersion: "card-rules-v1",

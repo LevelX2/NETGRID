@@ -116,7 +116,7 @@ it.each([635, 636] as const)(
   },
 );
 
-it("distinguishes Bandwidth Exchange's future income from immediate install/rez payout", () => {
+it("distinguishes South Ring Exchange's future income from immediate install/rez payout", () => {
   for (const state of [corpMain(), installExchange(corpMain())]) {
     const i = input(state),
       type = state.corp.hq.length ? "install_card" : "rez_card",

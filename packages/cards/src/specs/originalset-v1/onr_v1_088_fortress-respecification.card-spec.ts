@@ -12,6 +12,13 @@ export const cardSpec = {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
       "Play only if you made a successful run this turn. Rearrange the ice installed on the last fort on which you made a successful run. This does not expose any concealed ice.",
+    localizations: {
+      de: {
+        title: "Fort neu verdrahten",
+        rulesText:
+          "Spiele diese Karte nur, wenn du in diesem Zug einen erfolgreichen Run durchgeführt hast.\nOrdne die auf dem letzten Datenfort deines erfolgreichen Runs installierten ICE neu an.\nDies exponiert kein verdecktes ICE.",
+      },
+    },
   },
   rules: {
     schemaVersion: "card-rules-v1",

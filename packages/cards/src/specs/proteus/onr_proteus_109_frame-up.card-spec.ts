@@ -11,7 +11,14 @@ export const cardSpec = {
   text: {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
-      "Play only if you made a successful run on both HQ and R&D this turn. Give the Corp 1 Bad Publicity point. Give the Corp 1 additional Bad Publicity point if you liberated or trashed any Black Ops cards during those runs. If the Corp has 7 or more Bad Publicity points, it loses the game, even if it fulfills victory conditions at the same time.",
+      "Play only if you made a successful run on both HQ and R&D this turn. Give the Corp 1 Bad Publicity point. Give the Corp 1 additional Bad Publicity point if you liberated or trashed any Black Ops cards during those runs. \n\n(At 7 Bad Publicity, the Corp loses even if it meets victory conditions simultaneously.)",
+    localizations: {
+      de: {
+        title: "Untergeschoben",
+        rulesText:
+          "Nur nach erfolgreichen Runs auf HQ und R&D in diesem Zug. Gib der Korp 1 Schlechte Publicity; 1 weitere, falls du dabei Black-Ops-Karten gestohlen oder getrasht hast.\n\n(Ab 7 Schlechter Publicity verliert die Korp, auch bei gleichzeitigem Erfüllen anderer Siegbedingungen.)",
+      },
+    },
   },
   rules: {
     schemaVersion: "card-rules-v1",

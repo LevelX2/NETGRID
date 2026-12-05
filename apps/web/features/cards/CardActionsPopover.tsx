@@ -13,6 +13,7 @@ import {
   cardActionTooltipPosition,
 } from "../../app/card-action-menu-ui";
 import { cardActionModePresentation } from "../../app/action-board-ui";
+import { normalAdvancePresentationActions } from "../../app/normal-advance-actions";
 import type { LegalAction } from "../../lib/presented-player-view";
 import { useLocale } from "use-intl/react";
 import { localizedCardCapabilityActionHelp } from "../../i18n/card-capability-action-translations";
@@ -50,9 +51,10 @@ export function CardActionsPopover({
   } | null>(null);
   const locale = useLocale();
   const iceRepairSelection = useContext(IceCounterRepairSelectionContext);
+  const availableActions = normalAdvancePresentationActions(actions);
   const menuActions = iceRepairSelection
-    ? iceCounterRepairMenuActions(actions)
-    : actions;
+    ? iceCounterRepairMenuActions(availableActions)
+    : availableActions;
   const presentations = useCardDisplayPresentations();
   const showTooltip = (action: LegalAction, anchor: HTMLButtonElement) => {
     const text = anchor.dataset.tooltip;

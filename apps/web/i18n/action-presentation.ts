@@ -72,6 +72,10 @@ const EN_ACTION_PRESENTATION_MESSAGES = {
   actionVirusHandIceTarget: "{card} · {server}, ICE {position}",
   actionVirusHandIceTargetShort: "{server} · ICE {position}",
   actionAdvance: "Advance",
+  actionAdvanceOneCounter: "Advance: +1 advancement counter",
+  actionAdvanceWithSources:
+    "Advance with {sources}: +{amount} advancement counters",
+  actionAdvanceSourcePosition: "{source} (position {position})",
   actionScore: "Score",
   actionRez: "Rez",
   actionRezWithX: "Rez with X={amount}",
@@ -258,6 +262,8 @@ const EN_ACTION_PRESENTATION_MESSAGES = {
   choiceDecline: "Decline",
   choiceBid: "Bid {amount} {credits}",
   choicePromptRunnerDrawTax: "City Surveillance: pay 1 credit or take 1 tag?",
+  choicePromptRunStartExposure:
+    "Expose {count} unrezzed ice for {credits} credit(s) and put the source into maintenance, or decline",
   choicePromptGenericSelectCards: "Select cards",
   choicePromptOrderedCards: "Select the cards one by one in the desired order.",
   choicePromptCorpDrawBottomOne:
@@ -575,6 +581,10 @@ const DE_ACTION_PRESENTATION_MESSAGES: Record<
   actionVirusHandIceTarget: "{card} · {server}, ICE {position}",
   actionVirusHandIceTargetShort: "{server} · ICE {position}",
   actionAdvance: "Ausbauen",
+  actionAdvanceOneCounter: "Entwickeln: +1 Entwicklungsmarker",
+  actionAdvanceWithSources:
+    "Entwickeln mit {sources}: +{amount} Entwicklungsmarker",
+  actionAdvanceSourcePosition: "{source} (Position {position})",
   actionScore: "Scoren",
   actionRez: "Rezzen",
   actionRezWithX: "Mit X={amount} rezzen",
@@ -763,6 +773,8 @@ const DE_ACTION_PRESENTATION_MESSAGES: Record<
   choiceBid: "{amount} {credits} bieten",
   choicePromptRunnerDrawTax:
     "City Surveillance: 1 Credit zahlen oder 1 Tag nehmen?",
+  choicePromptRunStartExposure:
+    "{count} ungerezzte ICE für {credits} Credit(s) aufdecken und die Quelle in Wartung versetzen, oder verzichten",
   choicePromptGenericSelectCards: "Karten auswählen",
   choicePromptOrderedCards: "Wähle die Karten nacheinander in der gewünschten Reihenfolge.",
   choicePromptCorpDrawBottomOne:
@@ -1079,6 +1091,10 @@ const FR_ACTION_PRESENTATION_MESSAGES: Record<
   actionVirusHandIceTarget: "{card} · {server}, glace {position}",
   actionVirusHandIceTargetShort: "{server} · glace {position}",
   actionAdvance: "Avancer",
+  actionAdvanceOneCounter: "Développer : +1 marqueur de développement",
+  actionAdvanceWithSources:
+    "Développer avec {sources} : +{amount} marqueurs de développement",
+  actionAdvanceSourcePosition: "{source} (position {position})",
   actionScore: "Valider",
   actionRez: "Activer",
   actionRezWithX: "Activer avec X={amount}",
@@ -1268,6 +1284,8 @@ const FR_ACTION_PRESENTATION_MESSAGES: Record<
   choiceBid: "Miser {amount} {credits}",
   choicePromptRunnerDrawTax:
     "City Surveillance : payer 1 crédit ou prendre 1 tag ?",
+  choicePromptRunStartExposure:
+    "Exposer {count} glaces non activées pour {credits} crédit(s) et mettre la source en maintenance, ou renoncer",
   choicePromptGenericSelectCards: "Choisir des cartes",
   choicePromptOrderedCards: "Sélectionnez les cartes une par une dans l’ordre souhaité.",
   choicePromptCorpDrawBottomOne:

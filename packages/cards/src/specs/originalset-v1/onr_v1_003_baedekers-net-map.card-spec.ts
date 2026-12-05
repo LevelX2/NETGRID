@@ -11,21 +11,42 @@ export const cardSpec = {
   text: {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
-      "[0]: Base link 1. [1]: +1 link. Use only one base link card for each trace attempt made against you.",
+      "[0]: Base link 1.\n\n[1]: +1 link. Use only one base link card for each trace attempt made against you.",
     capabilityText: [
       {
         capabilityKey: capabilityKey(
           "abilities_activated_trace_base_link_window_use_base_link",
         ),
-        actionLabel: "Baedeker’s Net Map: Base Link 1 nutzen",
+        actionLabel: "Use base link 1",
       },
       {
         capabilityKey: capabilityKey(
           "abilities_activated_trace_post_bid_link_window_increase_trace_link",
         ),
-        actionLabel: "Baedeker’s Net Map: +1 Link",
+        actionLabel: "+1 link",
       },
     ],
+    localizations: {
+      de: {
+        title: "Baedekers Netzkarte",
+        rulesText:
+          "[0]: Basis-Link 1.\n\n[1]: +1 Link.\nVerwende bei jedem Trace-Versuch gegen dich nur eine einzige Basis-Link-Karte.",
+        capabilityText: [
+          {
+            capabilityKey: capabilityKey(
+              "abilities_activated_trace_base_link_window_use_base_link",
+            ),
+            actionLabel: "Basis-Link 1 nutzen",
+          },
+          {
+            capabilityKey: capabilityKey(
+              "abilities_activated_trace_post_bid_link_window_increase_trace_link",
+            ),
+            actionLabel: "+1 Link",
+          },
+        ],
+      },
+    },
   },
   rules: {
     schemaVersion: "card-rules-v1",

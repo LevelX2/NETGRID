@@ -122,7 +122,7 @@ it("obeys the Runner's normal finite-stack draw rule", () => {
   expect(after.runner.credits).toBe(0);
   replayMatches(state, after);
 });
-it("keeps ordinary end-turn hand-limit choices after Data Delivery", () => {
+it("keeps ordinary end-turn hand-limit choices after No Return Address", () => {
   const state = fixture(633, 2);
   for (let i = 0; i < 3; i++)
     moveToGrip(

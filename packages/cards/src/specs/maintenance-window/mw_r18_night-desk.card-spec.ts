@@ -12,6 +12,7 @@ export const cardSpec = {
   text: {
     schemaVersion: "canonical-card-text-v1",
     rulesText: "Spend an action: Draw 2 cards.",
+    flavorText: "Beneath every lit window, someone knew something.",
     capabilityText: [
       {
         capabilityKey: capabilityKey(
@@ -24,6 +25,7 @@ export const cardSpec = {
       de: {
         title: "Die Stadt schläft nie",
         rulesText: "Eine Aktion: Ziehe 2 Karten.",
+        flavorText: "Unter jedem beleuchteten Fenster wusste jemand etwas.",
         capabilityText: [
           {
             capabilityKey: capabilityKey(

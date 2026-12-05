@@ -2378,6 +2378,8 @@
       "card": "Karte: {title}",
       "effect": "Effekt: {text}",
       "imageAlt": "Kartenbild {title}",
+      "detailsLoading": "Kartendetails werden geladen …",
+      "detailsLoadFailed": "Kartendetails konnten nicht geladen werden. Zum erneuten Laden anklicken.",
       "stat": {
         "cost": "Kosten",
         "installCost": "Install",
@@ -2388,6 +2390,8 @@
       }
     },
     "details": {
+      "postPassDerezMaintained": "{subject}: mit {source} {target} für {amount} Credits derezzt. Die Quelle ist bis zur Wartung abgeschaltet; der Run läuft weiter.",
+      "postPassDerezTrashed": "{subject}: mit {source} {target} derezzt und die Quelle getrasht; der Run läuft weiter.",
       "fortIceSwapped": "{subject}: {source} vertauscht dauerhaft {ice} ({origin}, ICE {firstPosition}) und {other} ({destination}, ICE {secondPosition}) für {amount} Credits.",
       "fortIceSwapOffered": "{source} bietet bei Runbeginn auf {destination} einen optionalen Tausch zweier gerezzter ICE zwischen Forts an.",
       "fortIceSwapDeclined": "{subject}: verzichtet mit {source} auf den ICE-Tausch auf {destination}; keine Zahlung oder Positionsänderung.",
@@ -2410,7 +2414,7 @@
       "trashPrevention": "{source} verhindert das Trashen von {count} installierten Karten.",
       "trashPreventionWithTargets": "{source} verhindert das Trashen von {count} installierten Karten, darunter {targets}.",
       "normalAdvanceTarget": "{card} in {server}, Position {position}",
-      "normalAdvanceBasic": "{subject} entwickelt {target}: 1 Aktion und 1 Credit für 1 Entwicklungsmarker.",
+      "normalAdvanceBasic": "{subject} entwickelt {target}: 1 Aktion und {cost, plural, one {# Credit} other {# Credits}} für 1 Entwicklungsmarker.",
       "normalAdvanceOpened": "{source}: Korp wählt, ob sie {cost, plural, one {# Credit} other {# Credits}} für {amount, plural, one {# zusätzlichen Entwicklungsmarker} other {# zusätzliche Entwicklungsmarker}} auf {target} bezahlt.",
       "normalAdvancePaid": "{source}: Korp bezahlt {cost, plural, one {# Credit} other {# Credits}} und legt zusätzliche Entwicklungsmarker: {placements}.",
       "normalAdvanceDeclined": "{source}: Korp verzichtet auf zusätzliche Entwicklungsmarker auf {target}.",
@@ -2536,7 +2540,7 @@
       "scoreBuildInstalled": "{subject}: Durch {source} eine Karte aus HQ auf {server} für {amount} Credits ohne zusätzliche Aktion installiert.",
       "conditionalAccessAdded": "{subject}: {source} erhöht das Zugriffslimit auf gespeicherte Karten in {server} um {amount}.",
       "conditionalAccessNotAdded": "{subject}: {source} gewährt keine zusätzlichen Zugriffe auf {server}; die Bedingung wurde nicht erfüllt.",
-      "runStartExposeOffered": "{source}: Optionale Überlastung zum Aufdecken von ICE auf {server} wählen.",
+      "runStartExposeOffered": "{source}: Optional {count} ungerezzte ICE auf {server} für {amount} Credit(s) und Quellenwartung aufdecken.",
       "runStartExposePaid": "{source} überlastet; {amount, plural, one {1 Credit} other {# Credits}} bezahlt.",
       "runStartExposeDeclined": "{subject}: Auf Überlastung und ICE-Aufdeckung durch {source} auf {server} verzichtet.",
       "eventRun": "{subject}: {source} gespielt und einen Run auf {server} gestartet.",

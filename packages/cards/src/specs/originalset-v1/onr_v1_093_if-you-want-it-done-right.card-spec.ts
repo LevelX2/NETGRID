@@ -12,6 +12,13 @@ export const cardSpec = {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
       "Look through the top five cards of your stack. Bring one of those cards into your hand, and arrange the rest in any order you choose.",
+    localizations: {
+      de: {
+        title: "Wenn es richtig werden soll …",
+        rulesText:
+          "Sieh dir die obersten fünf Karten deines Stacks an.\nNimm eine dieser Karten auf deine Hand und ordne den Rest in beliebiger Reihenfolge an.",
+      },
+    },
   },
   rules: {
     schemaVersion: "card-rules-v1",

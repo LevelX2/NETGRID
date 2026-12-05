@@ -47,7 +47,7 @@ function renderScoreArea(
   );
 }
 
-describe("Startup Reserve in the scored agenda window", () => {
+describe("On Standby in the scored agenda window", () => {
   it("shows five coins after scoring and the actual remainder after paying for ICE", () => {
     const fixture = reserveFixture();
     const afterRez = apply(
