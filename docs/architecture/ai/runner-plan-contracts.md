@@ -2115,6 +2115,29 @@ Quellbindung, unveränderte Action/Ownership und exakte Optionszahlen.
 
 ## 5. `runner.develop_board_and_hand`
 
+Bekannte Anschlussgrenze bei Ziehaktivierungen mit Quellenwartung:
+Briefkasten Null 689 verwendet die gemeinsamen `draw_cards`-, `hand_size`-
+und Wartungsprimitive. Ihre Vierkarten-Draws erscheinen als garantierte
+aktuelle Angebote und werden von Development, Coverage beziehungsweise
+Defense als Ziehköpfe angeboten. `boundCurrentStepProjection` bindet jedoch
+den Zusatzpreis `maintenanceSourceCardId` dieser normalen Aktivierung nicht.
+Die Zugrestsuche verwirft die Köpfe deshalb mit `candidate_cost_not_exact`.
+Eine native Gegenprobe mit leerer Hand, zwei aktiven Kopien, zwölf Credits
+und einer Restaktion wählt stattdessen den einfachen Ein-Karten-Draw.
+Owner-Zuordnung und Hint-Status allein belegen hier keine ausführbare Linie.
+
+Beim Schließen dieses Anschlusses muss auch die bekannte Folge des Preises
+quotiert werden: Zwei aktive Kopien ergeben Handlimit sieben; der
+Wartungseintritt einer Kopie senkt es vor dem Draw auf sechs. Die aktuelle
+generische Handprojektion behält sieben und lässt bei drei Handkarten den
+Vierkarten-Draw als passend zu vier freien Plätzen zu. Die tatsächliche
+Engine-Ausführung endet mit sieben Karten bei Limit sechs. Die gemeinsame
+Engine-Quote für Aktivierungskosten und ihre Zustandsfolgen muss daher
+Quellenabschaltung und Handlimit nach Zahlung liefern; bestehende Fachowner,
+Zugprojektion und Cleanup-Bewertung konsumieren diese Fakten. Ein pauschales
+Zulassen des Zusatzpreises ohne diese Folge wäre unvollständig. Native
+Aktivierung, Kopiengrenzen, Handüberhang und Reparatur gehören zum Nachweis.
+
 Wartungspreise und ausschließlich zweckgebundenes Wartungsguthaben sind keine
 allgemeinen Einkommens- oder Aktionswirtschaftsprovider. Die persistente
 Funktionsbewertung trennt anhand der strukturierten Effekte tatsächliche
@@ -5933,6 +5956,39 @@ Quelleninstanz und Regelprojektion übernommen. Die bekannte Pfadprojektion
 verändert ausschließlich die Begegnungsquote dieser Route; sie erzeugt
 weder einen Spielzustand noch künftige Actions. Nach Runbeginn verwendet der
 Runwindow-Owner die tatsächlichen aktuellen Engine-Stärkewerte.
+
+Bekannte Projektionsgrenze dieses Run-Event-Pfads:
+`projectIceForRunEncounterStrengthDelta` in
+`run-analysis/visible-run-breaker-path.ts` addiert den Beitrag selbst und
+begrenzt die Begegnungsstärke auf null. Die native Engine behält hingegen
+vorzeichenbehaftete Stärke: Querverdrahtung 680 vor Deadeye 12 projiziert
+vorab null, während die ausgeführte Begegnung korrekt minus eins quotiert.
+Dies belegt eine Faktenabweichung, noch keinen falschen Runentscheid in
+diesem Gegenfall. Die gemeinsame Engine-Vorschau für den tatsächlichen
+Run-Event-Zustand muss denselben Stärkeowner einschließlich anderer Beiträge
+und Schutzregeln verwenden; die KI darf keine zweite Stärkeformel führen.
+Parameter-, Null-/Negativstärke- und Schutzgegenfälle sichern den Anschluss.
+
+Die Runbeginn-Aufklärung besitzt einen begrenzten gemeinsamen Vertrag:
+`min: 1` und `max: 2` sind in CardSpec-Typ und Validator ausdrücklich fixiert.
+Die separate Runstart-Sequenz verwendet die vorhandenen Expose-,
+Verhinderungs- und Betrachtungsowner weiter; sie ist keine eigene
+Aufdeckmechanik je Karte. Der Creditpreis ist dagegen ein freier positiver
+Parameter. Ein zulässiger Preis vier wird von Engine und KI-Fakten korrekt
+gebunden und bezahlt, während der Engine-Auswahltext weiter einen Credit
+behauptet. Die Preispräsentation benötigt denselben strukturierten Betrag.
+
+`bindRunnerOptionalRunChoice` bewertet bei dieser Aufklärung derzeit nur
+unbekannte Zielpositionen und wählt davon die maximale erlaubte Anzahl.
+Der Preis wird validiert, aber nicht mit dem Zweck und der Reserve des
+Runparents abgewogen. In einer nativen Front-Money-Fortsetzung mit vier
+Credits werden sowohl beim Kartenpreis eins als auch in der zulässigen
+Preisvariante vier zwei Ziele gewählt; die zweite Variante verbraucht das
+gesamte gerade erzeugte Einkommen. Parent und Executor bleiben dabei korrekt
+gebunden. Eine generische Erweiterung benötigt eine begrenzte Nutzen-/
+Zahlungsentscheidung im bestehenden Run-/Informationsowner samt Bezahlfall
+und begründetem Verzicht trotz Guthaben. Eine andere Aufdeckmenge erfordert
+zunächst eine bewusste Erweiterung des geschlossenen Mengenvertrags.
 
 ## Gebundene Wartungsreparatur und reaktive Verhinderung
 
