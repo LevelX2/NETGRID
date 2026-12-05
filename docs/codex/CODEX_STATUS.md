@@ -199,9 +199,12 @@ Argus besitzt die kurze Überlastungs-/Wartungsfassung zusätzlich auf
 Französisch. Die drei Fassungen nennen die Korp-Wahl und die Abschaltung der
 Subroutinen ausdrücklich und verwenden denselben kleinen kursiven Hinweis.
 Die eigenen Runnerkarten verwenden in beiden Sprachfassungen
-die am 04.12.2026 gewählten dunklen Typrahmen: Graphitmodule für Programme
-und Icebreaker, dunklen Stahl mit Messing für Hardware, olivfarbene Kabelzüge
-für Ressourcen und Aubergine mit kupfernen Impulslinien für Preps. Die
+die am 05.12.2026 gewählten Typrahmen: gebürstete Metallkonsolen für Programme
+und Icebreaker mit gleich großen, eingelassenen Technik- und Stärkeanzeigen,
+dunklen Stahl mit Messing und kräftiger Warnleiste für Hardware,
+olivgrüne runde Spangen und Kabelzüge für Ressourcen sowie Aubergine mit
+sichtbarem Kupfersteg und Kontaktmodul für Preps. Brechziele aus den nativen
+CardSpecs bestimmen Matrix-, Metallsegment- oder Radarprofil der Icebreaker. Die
 vollständigen Bilder erhalten Illustrationen, Werte und aktuelle CardSpec-Texte.
 Der normale Renderer verwendet dieselbe gemeinsame Rahmenquelle; Bestand und
 Galerie führt die [Runner-Bildübersicht](../ui-designsets/runner-frames/README.md).
