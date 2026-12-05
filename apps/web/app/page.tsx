@@ -1182,6 +1182,7 @@ export default function Page() {
     presentationIndexStatus,
     catalogCardPresentationsById,
     catalogDetailsById,
+    catalogDetailRequests,
     catalogPanelProps,
     deckCatalogCards,
     deckCatalogStatus,
@@ -7655,6 +7656,7 @@ export default function Page() {
                           turnContextEvents={payload.playerView.publicEvents}
                           side={payload.side}
                           cardDetailsById={catalogDetailsById}
+                          cardDetailRequests={catalogDetailRequests}
                           cardPresentationsById={catalogCardPresentationsById}
                           displayMode={cardDisplayMode}
                           detailMode={chronicleDetailMode}

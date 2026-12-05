@@ -60,6 +60,10 @@ import {
   type ChronicleGroupKind,
 } from "./ChronicleEntry";
 import { publicChronicleCardDefinitionIds } from "./chronicle-public-card-ids";
+import {
+  ChronicleCardDetailContext,
+  type ChronicleCardDetailRequests,
+} from "./chronicle-card-detail-context";
 
 type CatalogCardSummary = {
   catalogCardId: CardDefinitionId;
@@ -310,6 +314,7 @@ export function ChroniclePanel({
   turnContextEvents = events,
   side,
   cardDetailsById,
+  cardDetailRequests,
   cardPresentationsById,
   displayMode,
   detailMode,
@@ -320,6 +325,7 @@ export function ChroniclePanel({
   turnContextEvents?: PublicGameEvent[];
   side: Side;
   cardDetailsById: Record<string, CatalogCardDetail>;
+  cardDetailRequests?: ChronicleCardDetailRequests;
   cardPresentationsById?: PublicCardPresentationsById;
   displayMode: CardDisplayMode;
   detailMode: ChronicleDetailMode;
@@ -479,16 +485,20 @@ export function ChroniclePanel({
                 ) : null}
                 {!entriesCollapsed
                   ? group.entries.map((entry) => (
-                      <ChronicleEntry
+                      <ChronicleCardDetailContext.Provider
                         key={entry.item.id}
-                        item={entry.item}
-                        card={entry.card}
-                        cardReferences={entry.cardReferences}
-                        displayMode={displayMode}
-                        detailMode={detailMode}
-                        groupKind={entry.groupKind}
-                        onFocusCard={onFocusCard}
-                      />
+                        value={cardDetailRequests ?? null}
+                      >
+                        <ChronicleEntry
+                          item={entry.item}
+                          card={entry.card}
+                          cardReferences={entry.cardReferences}
+                          displayMode={displayMode}
+                          detailMode={detailMode}
+                          groupKind={entry.groupKind}
+                          onFocusCard={onFocusCard}
+                        />
+                      </ChronicleCardDetailContext.Provider>
                     ))
                   : null}
               </div>

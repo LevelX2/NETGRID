@@ -32,6 +32,12 @@ export class CatalogDetailRequestCoordinator {
     this.drain();
   }
 
+  retryFailedCard(cardId: CardDefinitionId): boolean {
+    if (!this.required.has(cardId) || !this.failed.delete(cardId)) return false;
+    this.drain();
+    return true;
+  }
+
   private drain(): void {
     for (const cardId of this.required) {
       // Leave browser connections available for card images and game traffic.

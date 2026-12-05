@@ -2454,6 +2454,8 @@
       "card": "Carte : {title}",
       "effect": "Effet : {text}",
       "imageAlt": "Image de la carte {title}",
+      "detailsLoading": "Chargement des détails de la carte …",
+      "detailsLoadFailed": "Impossible de charger les détails de la carte. Cliquez pour réessayer.",
       "stat": {
         "cost": "Coût",
         "installCost": "Installer",

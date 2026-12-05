@@ -2378,6 +2378,8 @@
       "card": "Karte: {title}",
       "effect": "Effekt: {text}",
       "imageAlt": "Kartenbild {title}",
+      "detailsLoading": "Kartendetails werden geladen …",
+      "detailsLoadFailed": "Kartendetails konnten nicht geladen werden. Zum erneuten Laden anklicken.",
       "stat": {
         "cost": "Kosten",
         "installCost": "Install",
