@@ -196,6 +196,10 @@ const EN_ACTION_PRESENTATION_MESSAGES = {
   tooltipIceTransmutation:
     "Ice Transmutation gives this ICE +{amount} strength. Each of its own subroutines appears {multiplier} times in succession.",
   tooltipSubroutineTotal: "The total number of subroutines is {total}.",
+  tooltipAdditionalSubroutine:
+    "{source}: additional subroutine {positions}: {effect}.",
+  tooltipAdditionalSubroutines:
+    "{source}: {amount} additional subroutines ({positions}): {effect}.",
   scoreIceTransmutationTrigger: "On score",
   scoreIceTransmutationEffect:
     "The chosen rezzed ICE gains +1 strength and one copy of each of its own subroutines.",
@@ -700,6 +704,10 @@ const DE_ACTION_PRESENTATION_MESSAGES: Record<
   tooltipIceTransmutation:
     "Ice Transmutation gibt diesem ICE +{amount} Stärke. Jede eigene Subroutine steht {multiplier}-mal direkt hintereinander.",
   tooltipSubroutineTotal: "Die Gesamtzahl der Subroutinen beträgt {total}.",
+  tooltipAdditionalSubroutine:
+    "{source}: zusätzliche Subroutine {positions}: {effect}.",
+  tooltipAdditionalSubroutines:
+    "{source}: {amount} zusätzliche Subroutinen ({positions}): {effect}.",
   scoreIceTransmutationTrigger: "Wertung",
   scoreIceTransmutationEffect:
     "Das gewählte gerezzte ICE erhält +1 Stärke und eine Kopie jeder eigenen Subroutine.",
@@ -1204,6 +1212,10 @@ const FR_ACTION_PRESENTATION_MESSAGES: Record<
   tooltipIceTransmutation:
     "Ice Transmutation donne +{amount} en force à cette glace. Chacune de ses propres routines apparaît {multiplier} fois de suite.",
   tooltipSubroutineTotal: "Le nombre total de routines est de {total}.",
+  tooltipAdditionalSubroutine:
+    "{source} : routine supplémentaire {positions} : {effect}.",
+  tooltipAdditionalSubroutines:
+    "{source} : {amount} routines supplémentaires ({positions}) : {effect}.",
   scoreIceTransmutationTrigger: "Score",
   scoreIceTransmutationEffect:
     "La glace activée choisie gagne +1 en force et une copie de chacune de ses propres routines.",

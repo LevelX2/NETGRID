@@ -2287,6 +2287,7 @@ describe("V1.0.5 action board UI helpers", () => {
     expect(iceModifierBadgesForServer(server)).toEqual([
       {
         key: "tesseract-additional-subroutine",
+        sourceDefinitionId: 582,
         shortLabel: "+Sub",
         ariaLabel:
           "Tesseract Fort Construction: zusätzliche Subroutine auf diesem ICE",
