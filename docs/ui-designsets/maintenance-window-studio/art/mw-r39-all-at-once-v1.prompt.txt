@@ -1,0 +1,18 @@
+Alles auf einmal / All at Once — Originalillustration v1
+
+Karte: card:f7597447-4637-43d4-9248-9b1f676b4197-idea-2343bb63-4081-4d96-afd2-78e9e59d9703
+Artefakthash: 78a41bae8d2d4629695a68776a3bc5a629d47f5a4ea55da9dd08e6037bcfa2b2
+Freigegebener Entwurf: 67906e01b68dbb066592419d7aaced2ae13930c7685dce31428a44d7fcdeb455
+Freigabe: 6f4059aa547b42e12dfaf7a11a364c9f5ff818d03423dac54e0652e51eb25c7f
+Printing: maintenance_window_mw-r39 (MW-R39), Definition 701
+Werkzeug: natives image_gen__imagegen; neue Originalillustration, keine Referenzbilder übergeben.
+Bildsprache: Gemeinsamer Setbrief und art-briefs.md; eigene Polymorph-Illustration zur Stilbeobachtung gesichtet.
+Bildziel: Rohillustration; Programm-Bildfenster 676 × 528, tatsächliche Rahmenprüfung folgt separat.
+
+Exakter Generierungsprompt:
+
+Create one original raw illustration for a cyberpunk card named All at Once (German: Alles auf einmal), a Runner program. Landscape composition, approximately 4:3, full bleed painted scene with no card frame, no lettering, no typography, no numbers, no logos or watermarks. Painterly acrylic and gouache with visible brush texture, corporate noir, worn ivory ceramic and copper industrial surfaces, deep indigo and petrol shadows, restrained amber light with pale mint data light. Rich tactile painting, not a clean 3D render and not a flat diagram.
+
+Scene: inside a surreal corporate central data archive, a single incoming luminous thread opens into an elegant fan of THREE parallel translucent folded ribbons, a fleeting software construct rather than a physical weapon. These three ribbons each lift one small opaque, unmarked luminous data leaf from adjacent slots of the SAME recessed central storage bank and stream together toward a single modest Runner connector in the foreground. All three parallel retrievals form one unified, immediately readable burst, with broad readable shapes and quieter industrial detail behind them. The program itself is evoked by a faceted smoky opalescent fan, suspended above the connector. A narrow amber heat seam, exhausted dark indicator and faint cooling vapor at the connector suggest the source has just overexerted and switched off while the paid data burst keeps travelling. Keep the installation intact: no explosion, fire, shattered components or malware growth. The scene depicts accessing information, not stealing money or physically tearing the archive apart. No humans. No readable data or recognizable other card art.
+
+Composition: intimate three-quarter view into one archive alcove, one common vanishing point; bold central fan silhouette with three separated luminous paths and three abstract data leaves, no extra glowing paths. Keep the complete fan, connector and data leaves within the central 70 percent of the picture, with genuine painted architecture and breathing room on every edge. Upper 18 percent and outer corners should be quieter archive atmosphere for later title/cost overlays. Design to survive a later 676 by 528 program art window crop without losing any key component. This is only the illustration, never a finished playing card.

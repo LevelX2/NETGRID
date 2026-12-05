@@ -47,7 +47,7 @@ gesetzt. Programm und Icebreaker verwenden verwandte Profile mit unterschiedlich
 Zusatzfeldern. Frühere Pilotstudien führen keine aktuellen Kartentexte.
 
 Programme und Upgrades verwenden ein Bildfenster von 676 × 528 Pixeln.
-Programmregeln beginnen bei y=694, Upgraderegeln bei y=720. Alle 99 Karten
+Programmregeln beginnen bei y=694, Upgraderegeln bei y=720. Alle 100 Karten
 behalten ihre typabhängigen Standardfenster in beiden Sprachen. Die zwölf
 längeren Texte sind in ihren CardSpecs gekürzt; feste kartenspezifische
 Vergrößerungen entfallen. Der vollständige Satz berücksichtigt Fettdruck,
@@ -57,6 +57,9 @@ führen die [Typkartenprofile](../maintenance-window-studio/type-card-previews.m
 Für die normalen DE-/EN-Drucke von Vorrangrelais / Priority Relay (671) gilt
 die Nutzerfreigabe vom 03.12.2026: feste 23,5 Pixel und das unverkleinerte
 Bildfenster. Der vollständige Text muss in dieses feste Profil passen.
+Prototypenwerk (721) verwendet im unveränderten Node-Fenster Arial Narrow;
+der vollständige freigegebene Text erreicht 28,5 Pixel auf Deutsch und
+29 Pixel auf Englisch.
 
 Der [gemeinsame Quellenkatalog](../../architecture/card-rules/card-authoring-sources.json)
 bindet diese Beschreibung, die Typkartenprofile, Text-/Symbolregeln und das

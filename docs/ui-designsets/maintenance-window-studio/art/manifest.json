@@ -1135,6 +1135,426 @@
       "sha256": "d1b0e41840d73b94f5b6835f527728f75654444d14fad9d05db7702f9a0c2b98",
       "promptFile": "mw-c34-security-pays-v1.prompt.txt",
       "brief": "Ein älterer Finanzdirektor mit silbernem Bart und dunkelgrünem Anzug zieht eine Messingschublade mit unbeschrifteten Keramik-Kupfer-Kreditwafern zu sich. Hinter der Innenscheibe steht ein fest installiertes, intaktes Sicherheitstor mit zurückgefalteten dunklen Abwehrsegmenten; es bleibt inaktiv. Die gewöhnliche Budgetauszahlung und vorbereitete Verteidigung veranschaulichen den selbstzufriedenen Konzernslogan ohne Aktivierung, Reparatur oder zusätzliche Spielregel. Sichtbarer Acryl-/Gouacheauftrag, Indigo- und Petroltiefen, abgenutzte helle Keramik und begrenztes Bernsteinlicht führen die eigene Bildsprache fort. Neue Originalillustration für Sicherheit zahlt sich aus / Security Pays, ausdrücklich an die aktuelle Kartenrevision gebunden. Rohillustration im Bildwerkzeug gesichtet und als PNG in den Checkout kopiert; unabhängige Bildabnahme und Prüfung im vollständigen Operationsrahmen stehen aus."
+    },
+    {
+      "id": "mw-c36-thanks-for-stopping-by-v1",
+      "cardId": "card:f7597447-4637-43d4-9248-9b1f676b4197-idea-edaaa79f-8677-4c24-838e-6a2df54bdde7",
+      "title": {
+        "de": "Danke für Ihren Besuch",
+        "en": "Thanks for Stopping By"
+      },
+      "artifactHash": "61d840c6466329d924fef01ad747534cd71f777605b7b20b4c36237ec81255d1",
+      "status": "draft",
+      "file": "mw-c36-thanks-for-stopping-by-v1.png",
+      "sha256": "1cf0c1e9c0ccc3156e71adfae0080249e1ddc7f52b43efbf6281b53c42c62e11",
+      "promptFile": "mw-c36-thanks-for-stopping-by-v1.prompt.txt",
+      "brief": "Eine Konzernempfangsdame mit schwarzem Flechtdutt, elfenbeinfarbener Jacke und höflich selbstzufriedenem Lächeln bedient einen kleinen Hebel am Empfangstresen. Ein junger Runner mit dunklen Locken und ockerfarbener Regenjacke blickt verärgert auf seine geöffnete Kreditbörse. Genau zwei unbeschriftete Keramik-Kupfer-Kreditwafer gleiten über eine durchgehende kupferne Führung von seiner Börse in den fest installierten Konzernempfänger. Der offene Ausgang zur regennassen Industriestadt und das geschulterte Cyberdeck zeigen den abziehenden Besucher; keine Festnahme, Tagfolge oder erfolgreicher Run werden vorausgesetzt. Sichtbarer Acryl-/Gouacheauftrag, Indigo-/Petroltiefen, helle Keramik und begrenztes Bernsteinlicht führen die eigene Bildsprache fort. Neue Originalillustration für Danke für Ihren Besuch / Thanks for Stopping By, ausdrücklich an die aktuelle Kartenrevision gebunden. Rohillustration und kopierte lokale PNG gesichtet; unabhängige Bildabnahme und Prüfung im vollständigen Operationsrahmen stehen aus."
+    },
+    {
+      "id": "mw-r37-back-online-v1",
+      "cardId": "card:f7597447-4637-43d4-9248-9b1f676b4197-idea-3d7edd54-6034-4e26-875d-cb7bbb6d6767",
+      "title": {
+        "de": "Wieder am Netz",
+        "en": "Back Online"
+      },
+      "artifactHash": "baccca42371ea6e8498e8d73714fc7aba42ddb9aed6145ae161555cd38b38139",
+      "status": "draft",
+      "file": "mw-r37-back-online-v1.png",
+      "sha256": "3f486d1f0c9e2cd6826fcb9374230949252272cbae79158606a2beffe04f366f",
+      "promptFile": "mw-r37-back-online-v1.prompt.txt",
+      "brief": "Ein älterer Werkstattfunker mit grauem Bart, runder Brille und olivfarbener Arbeitsweste meldet ein geschlossenes, wieder einsatzbereites Cyberdeck über ein kabelgebundenes Handmikrofon zurück. Die ruhige mintfarbene Geräteanzeige, beiseitegelegtes Werkzeug und Bauteilschale zeigen den Zustand nach abgeschlossener gewöhnlicher Wartung. Zwei kleine Empfangsbildschirme mit abstrakten Routen veranschaulichen neue Einsatzhinweise; die Ressource selbst repariert nichts und erzeugt kein Geld. Sichtbarer Acryl-/Gouacheauftrag, Indigo- und Petroltiefen, regennasse Stadtinfrastruktur und begrenztes Bernsteinlicht führen die eigene Bildsprache fort. Keine Beschriftungen, Logos oder Kartenrahmen. Neue Originalillustration für Wieder am Netz / Back Online, ausdrücklich an die aktuelle Kartenrevision gebunden. Rohillustration im Bildwerkzeug und nach dem Kopieren im Checkout gesichtet; unabhängige Bildabnahme und Prüfung im vollständigen Ressourcenrahmen stehen aus."
+    },
+    {
+      "id": "mw-c37-while-were-at-it-v1",
+      "cardId": "card:f7597447-4637-43d4-9248-9b1f676b4197-idea-10fd8490-22ff-4681-9d6b-105b708eee83",
+      "title": {
+        "de": "In einem Aufwasch",
+        "en": "While We're at It"
+      },
+      "artifactHash": "6fa286a7fd8c7c397be0a2c5b7e290bb0799fc16156dc711b50d1471f4a91731",
+      "status": "draft",
+      "file": "mw-c37-while-were-at-it-v1.png",
+      "sha256": "8a827dae19dd70b60fb5e47909a5aa4626e5022c058c0581e0442ac200e160d7",
+      "promptFile": "mw-c37-while-were-at-it-v1.prompt.txt",
+      "brief": "Ein älterer Techniker mit Glatze, silbernem Bart und ockerfarbenen Arbeitsärmeln wartet die Kupferkupplung einer fest montierten Keramik-Steuereinheit. Ein jüngerer dunkelhäutiger Techniker in salbeigrüner Arbeitsjacke schließt gleichzeitig die Wartungsklappe eines zweiten, schmalen Schaltturms. Beide Anlagen bleiben an die Gebäudeleitungen angeschlossen; ihre Hauptanzeigen bleiben dunkel. Ein gemeinsames elfenbeinfarbenes Diagnosefolio und getrennte Ersatzteilschalen auf dem Servicewagen verbinden gebündelte Wartung mit frischen Prüfunterlagen, ohne Creditrabatt, Neuinstallation oder automatischen Rez zu behaupten. Sichtbarer Acryl-/Gouacheauftrag, Indigo-/Petroltiefen, abgenutzte Keramik und begrenztes Bernsteinlicht führen die eigene Bildsprache fort. Neue Originalillustration für In einem Aufwasch / While We're at It, ausdrücklich an die aktuelle Kartenrevision gebunden. Rohillustration und kopierte lokale PNG gesichtet; Prüfung im vollständigen Operationsrahmen steht aus."
+    },
+    {
+      "id": "mw-r36-wrong-address-v1",
+      "cardId": "card:f7597447-4637-43d4-9248-9b1f676b4197-idea-4d96f1b8-936a-402d-8545-b13e3f0e1ea8",
+      "title": {
+        "de": "Falsch zugestellt",
+        "en": "Wrong Address"
+      },
+      "artifactHash": "9e033306d0c7e66d6605636457bb1f598f85df2bb784a01db50251edf9d1f0e0",
+      "status": "draft",
+      "file": "mw-r36-wrong-address-v1.png",
+      "sha256": "e6e5a7c069b18c92490be7e0a55b1250505150dab404d7f9ffa8711d5a18e8f4",
+      "promptFile": "mw-r36-wrong-address-v1.prompt.txt",
+      "brief": "Ein kleiner Konzern-Lieferautomat mit abgeplatzter elfenbeinfarbener Panzerung und Messingkapsel bietet an einem improvisierten Runnerzugang eine offene Zahlungsschublade an. Zwei unbeschriftete Keramik-Kupfer-Kreditwafer liegen darin; eine behandschuhte Hand im rostbraunen Ärmel greift danach. Das selbstgebaute Zahlungsterminal am Türrahmen und das neue dunkle Sicherheitstor hinter dem entfernten Bauzaun verbinden die fehlgeleitete Ausbauzahlung mit vorhandenen Konzernmitteln. Sichtbarer gemalter Farbauftrag, schieferblaue Regentiefe, abgenutzte Technik und begrenztes Bernstein- und Mintlicht führen die eigene Bildsprache fort. Keine Beschriftungen, Logos, Kartenrahmen oder zusätzliche Spielregel. Neue Originalillustration für Falsch zugestellt / Wrong Address, ausdrücklich an die aktuelle Kartenrevision gebunden. Rohillustration im Bildwerkzeug und kopierte lokale PNG gesichtet; Prüfung im vollständigen Prep-Rahmen steht aus."
+    },
+    {
+      "id": "mw-c38-made-to-measure-blueprint-v1",
+      "cardId": "card:f7597447-4637-43d4-9248-9b1f676b4197-idea-0d690edb-edca-471f-9bce-9e65beecfe47",
+      "title": {
+        "de": "Bauplan nach Maß",
+        "en": "Made-to-Measure Blueprint"
+      },
+      "artifactHash": "168def6d7193b91d311054b88d10ed005f1b3413656fc9c3c0cf382e36adc2ea",
+      "status": "draft",
+      "file": "mw-c38-made-to-measure-blueprint-v1.png",
+      "sha256": "2b6ccbe1cbc8d15c3c9c33545d12fc25f5b3cbe766308d2faccb6aa553070b5e",
+      "promptFile": "mw-c38-made-to-measure-blueprint-v1.prompt.txt",
+      "brief": "Ein maßgeschneiderter Infrastrukturplan liegt auf einem gebrauchten Zeichentisch im Konzernplanungsbüro. Helle axonometrische Linien auf indigoblauem Papier, austauschbare Transparentauflagen, Messschieber und Messingwinkel zeigen präzise Anpassung. Zusätzliche Planrollen und ein einzelnes, noch unverbautes Keramik-Kupfer-Modul in seiner Transportschale verbinden Unterlagennachschub und vorbereiteten Einbau als alternative nächste Arbeitsschritte. Sichtbarer gemalter Farbauftrag, kühle Indigo-/Petroltiefen und begrenztes warmes Messinglicht führen die eigene Bildsprache fort. Keine Personen, Logos, Kartenrahmen oder zusätzliche Spielregel. Neue Originalillustration für Bauplan nach Maß / Made-to-Measure Blueprint, ausdrücklich an die aktuelle Kartenrevision gebunden. Rohillustration im nativen Bildwerkzeug gesichtet; Prüfung im vollständigen Agendarahmen steht aus."
+    },
+    {
+      "id": "mw-r38-the-walls-have-ears-v1",
+      "cardId": "card:f7597447-4637-43d4-9248-9b1f676b4197-idea-2c1b1c1e-30b7-4f7a-9904-9807f0a90013",
+      "title": {
+        "de": "Die Wände haben Ohren",
+        "en": "The Walls Have Ears"
+      },
+      "artifactHash": "6994036c7d023519f10bed82ae8beae9a95e5b375c434c8e1ad5e668834f0a97",
+      "status": "draft",
+      "file": "mw-r38-the-walls-have-ears-v1.png",
+      "sha256": "dd24a3a329ca7216d5e2001590bcb5e806bc3c6eee39f1abee983b09c9eb144d",
+      "promptFile": "mw-r38-the-walls-have-ears-v1.prompt.txt",
+      "brief": "Ein älterer dunkelhäutiger Informationshändler mit grauem Bart, rostbrauner Strickmütze und abgenutztem ockerfarbenem Mantel lauscht an einer Archivwand. Eine Hand hält einen Keramik-Kupfer-Kontaktabnehmer an die Wand; dessen sichtbares Kabel führt zum privaten Datenslate in der anderen Hand. Mintfarbene Dokumentformen auf dem Slate zeigen heimlichen Informationsgewinn, während die Archivschubladen geschlossen bleiben. Der ohrähnliche Schatten des Abnehmers greift den Namen auf. Sichtbarer gemalter Farbauftrag, abgenutzte industrielle Materialien, Indigo-/Schieferblautiefen und begrenztes Bernsteinlicht führen die eigene Bildsprache fort. Keine Beschriftungen, Logos, Kartenrahmen, gestohlenen Unterlagen oder zusätzliche Spielregel. Neue Originalillustration für Die Wände haben Ohren / The Walls Have Ears, ausdrücklich an die aktuelle Kartenrevision gebunden. Rohillustration im nativen Bildwerkzeug gesichtet; Prüfung im vollständigen Ressourcenrahmen steht aus. Für das Standardbildfenster 676 × 528 sind Gesicht, Hände, Kontaktabnehmer und Datenslate gemeinsam mit Randumgebung angelegt; noch kein endgültiger Zuschnitt."
+    },
+    {
+      "id": "mw-c39-atlas-v1",
+      "cardId": "card:f7597447-4637-43d4-9248-9b1f676b4197-idea-58cb4d8e-f626-48d7-8bf7-c373b63e4166",
+      "title": {
+        "de": "Atlas",
+        "en": "Atlas"
+      },
+      "artifactHash": "c21712ee8df780f41f9d5f5d7ea0404ea25fe390d8eacff065f3719f9e9064b7",
+      "status": "draft",
+      "file": "mw-c39-atlas-v1.png",
+      "sha256": "c01ee0be193f3292120bf9f51af4cb7984e6e64f2e74c919f3b77ee8f664cee6",
+      "promptFile": "mw-c39-atlas-v1.prompt.txt",
+      "brief": "Ein monumentaler Atlas aus abgenutzter elfenbeinfarbener Keramik und Kupfer trägt mit beiden erhobenen Händen den Bogen einer Konzern-Netzfestung. Gesicht und eigener Durchgang bleiben dunkel; darüber stehen zwei getrennte, türkis- und cyanfarbene Verteidigungsgitter in räumlicher Tiefe. Kupferleitungen und eine begrenzte bernsteinfarbene Wärmenaht verbinden die aufgegebene eigene Sperre mit der gestärkten übrigen Verteidigung. Sichtbarer Acryl-/Gouacheauftrag, Indigo-/Petroltiefen und geordnete Industriearchitektur führen die eigene Bildsprache fort. Keine Personen, Beschriftungen, Logos, Kartenrahmen, Verschleißmarker oder zusätzliche Spielregel. Neue Originalillustration für Atlas, ausdrücklich an die aktuelle Kartenrevision gebunden. Mit dem nativen Bildwerkzeug erzeugt und für das schmale Wall-Bildfenster von 350 × 964 Pixeln kompositorisch überarbeitet; endgültige Rohillustration 756 × 2080 Pixel. Rohillustration im Bildwerkzeug gesichtet; Prüfung im vollständigen DE-/EN-Wall-Rahmen steht aus."
+    },
+    {
+      "id": "mw-r39-all-at-once-v1",
+      "cardId": "card:f7597447-4637-43d4-9248-9b1f676b4197-idea-2343bb63-4081-4d96-afd2-78e9e59d9703",
+      "title": {
+        "de": "Alles auf einmal",
+        "en": "All at Once"
+      },
+      "artifactHash": "78a41bae8d2d4629695a68776a3bc5a629d47f5a4ea55da9dd08e6037bcfa2b2",
+      "status": "draft",
+      "file": "mw-r39-all-at-once-v1.png",
+      "sha256": "93511edab127eefd88330cce89f96830cc3d5b6b987b6215f5ffe2889052d8b1",
+      "promptFile": "mw-r39-all-at-once-v1.prompt.txt",
+      "brief": "Ein opaleszenter Softwarefächer verbindet einen einzelnen Runneranschluss mit drei parallelen Lesewegen zum selben zentralen Speicher. Drei abstrakte Datenblätter fließen gemeinsam durch die transparenten Faltbänder. Dunkle Anzeigen, eine begrenzte bernsteinfarbene Wärmenaht und Kühlrauch am Anschluss deuten die eigene Überlastung an, während der gebundene Datenansturm weiterläuft. Die Anlage bleibt intakt; keine Virusmechanik, Geldentnahme oder automatische Reparatur. Sichtbarer Acryl-/Gouacheauftrag, abgenutzte elfenbeinfarbene Keramik und Kupfer, Indigo-/Petroltiefen und begrenztes Mint- und Bernsteinlicht führen die eigene Bildsprache fort. Keine Personen, Beschriftungen, Logos oder Kartenrahmen. Neue Originalillustration für Alles auf einmal / All at Once, ausdrücklich an die aktuelle Kartenrevision gebunden. Mit dem nativen Bildwerkzeug erzeugt, Rohillustration gesichtet und tatsächliche PNG in den Checkout kopiert. Originalformat 1448 × 1086 Pixel; Komposition für das Programm-Bildfenster 676 × 528 angelegt. Prüfung im vollständigen DE-/EN-Programmrahmen und endgültige Zuschnittabnahme stehen aus."
+    },
+    {
+      "id": "mw-c40-back-exit-v1",
+      "cardId": "card:f7597447-4637-43d4-9248-9b1f676b4197-idea-9fe78a1c-3383-45f0-93c0-fafd57970bb5",
+      "title": {
+        "de": "Hinterausgang",
+        "en": "Back Exit"
+      },
+      "artifactHash": "e51ab26ca9a853df1defe64552d0213c1d4a8f91514de698f5cd6452fe00ceac",
+      "status": "draft",
+      "file": "mw-c40-back-exit-v1.png",
+      "sha256": "5facf3e78d84289706b558c7ae4dc7d29c1bfa2573ccd6fd07d62c665f71def3",
+      "promptFile": "mw-c40-back-exit-v1.prompt.txt",
+      "brief": "Ein diskreter gepanzerter Serviceausgang in einer Konzernanlage führt eine einzelne versiegelte Keramik-Kupfer-Datenkapsel über eine durchgehende Schiene in einen geschützten Rückführungsgang zum HQ-Empfang. Die leere örtliche Halterung, der dunkle Antriebsbildschirm, der abgesenkte Nothebel und ein feiner Kühlrauch verbinden Rücknahme und eigene Überlastung. Der gewöhnliche Hauptkorridor bleibt offen. Sichtbarer Acryl-/Gouacheauftrag, abgenutzte elfenbeinfarbene Keramik und Kupfer, Indigo-/Schieferblautiefen und begrenztes Bernstein- und Mintlicht führen die eigene Bildsprache fort. Keine Personen, Beschriftungen, Logos oder Kartenrahmen. Neue Originalillustration für Hinterausgang / Back Exit, ausdrücklich an die aktuelle Kartenrevision gebunden. Mit dem nativen Bildwerkzeug erzeugt, Rohillustration im Werkzeugergebnis gesichtet und tatsächliche PNG in den Checkout kopiert. Originalformat 1419 × 1108 Pixel; Komposition für das Upgrade-Bildfenster 676 × 528 angelegt. Prüfung im vollständigen DE-/EN-Upgraderahmen und endgültige Zuschnittabnahme stehen aus."
+    },
+    {
+      "id": "mw-c42-sheet-pile-v1",
+      "cardId": "card:f7597447-4637-43d4-9248-9b1f676b4197-idea-97ae5a6f-8a98-43b2-bd95-e52cabbc403b",
+      "title": {
+        "de": "Spundwand",
+        "en": "Sheet Pile"
+      },
+      "artifactHash": "a515b0b59f74344f5bd741cf788e3bdd9f5c742f2dd686a8a03d70fb95269cca",
+      "status": "draft",
+      "file": "mw-c42-sheet-pile-v1.png",
+      "sha256": "7abad5f674bce34680b334adbdc667f8ca931dea3fb49d5ef0c677f269e247a1",
+      "promptFile": "mw-c42-sheet-pile-v1.prompt.txt",
+      "brief": "Eine geschlossene Sperre aus ineinandergreifenden Stahlprofilen füllt den schmalen Konzernkorridor. Ein kupferner Spannriegel mit keramischen Drucklagern versteift die zentrale Fuge; begrenztes Bernsteinlicht zeigt die Belastungsspitze. Bleibende Knicke und helle Scheuerspuren unterhalb der Klemme machen Materialverschleiß sichtbar, während die Wand funktionsfähig bleibt. Kühle Netzlinien enden vor ihrem Sockel. Sichtbarer Acryl-/Gouacheauftrag, Schieferblau, Indigo-/Petroltiefen, Kupfer und abgenutzte elfenbeinfarbene Keramik führen die eigene Bildsprache fort. Keine Personen, Beschriftungen, Logos oder Kartenrahmen. Neue Originalillustration für Spundwand / Sheet Pile, ausdrücklich an die aktuelle Kartenrevision gebunden. Mit dem nativen Bildwerkzeug erzeugt, Rohillustration im Werkzeugergebnis gesichtet und tatsächliche PNG unverändert in den Checkout kopiert. Originalformat 757 × 2078 Pixel; Komposition für das schmale Wall-Bildfenster 350 × 964 angelegt. Prüfung im vollständigen DE-/EN-Wall-Rahmen und endgültige Zuschnittabnahme stehen aus."
+    },
+    {
+      "id": "mw-c43-the-tollkeeper-v1",
+      "cardId": "card:f7597447-4637-43d4-9248-9b1f676b4197-idea-6b6597fc-8867-44f8-86dd-f989e2dca683",
+      "title": {
+        "de": "Der Zöllner",
+        "en": "The Tollkeeper"
+      },
+      "artifactHash": "5bc33e6430e3800f5086f0fd95e224f778ae1fde8bdb9232dc4b8a7817f107d6",
+      "status": "draft",
+      "file": "mw-c43-the-tollkeeper-v1.png",
+      "sha256": "7f26d140cc82f276be7ce6477fb0deaeb4cf194a4252561562621a059aae96d7",
+      "promptFile": "mw-c43-the-tollkeeper-v1.prompt.txt",
+      "brief": "Ein schlanker digitaler Zöllner mit elfenbeinfarbener Keramikmaske und dunklem Plattenmantel steht in einem schmalen Konzern-Netzportal. Unter seiner erhobenen Hand löst sich ein kleines bernsteinfarbenes Datenfragment auf; die andere Hand liegt auf der geschlossenen Kupferschranke. Die ankommende Cyanlinie endet vor der Sperre, das geschlossene türkise Netzgitter dahinter verhindert den Durchgang. Kleine automatische Ressourcenminderung und unabhängige Sperre bleiben gemeinsam erkennbar, ohne Geldvorrat oder Gutschrift an die Korp. Sichtbarer Acryl-/Gouacheauftrag, abgegriffene Keramik, Kupfer und Indigo-/Schieferblautiefen führen die eigene Bildsprache fort. Keine Beschriftungen, Logos oder Kartenrahmen. Neue Originalillustration für Der Zöllner / The Tollkeeper, ausdrücklich an die aktuelle Kartenrevision gebunden. Mit dem nativen Bildwerkzeug erzeugt, Rohillustration im Werkzeugergebnis gesichtet und tatsächliche PNG unverändert in den Checkout kopiert. Originalformat 756 × 2079 Pixel; Komposition für das schmale Code-Gate-Bildfenster 350 × 964 angelegt. Prüfung im vollständigen DE-/EN-Code-Gate-Rahmen und endgültige Zuschnittabnahme stehen aus."
+    },
+    {
+      "id": "mw-c41-running-on-borrowed-time-v1",
+      "cardId": "card:f7597447-4637-43d4-9248-9b1f676b4197-idea-a66a2c0d-4209-4f0e-9004-d073c6c26ad8",
+      "title": {
+        "de": "Betrieb auf Verschleiß",
+        "en": "Running on Borrowed Time"
+      },
+      "artifactHash": "02c995a27f2db6fbefeb4e9e30919ff9a5c874da08232d4a40064645f855aeca",
+      "status": "draft",
+      "file": "mw-c41-running-on-borrowed-time-v1.png",
+      "sha256": "c6442f4fc7bee071c58928e5d81bd340c1a54b7d61ad8bc5718ef87f3ecf08dd",
+      "promptFile": "mw-c41-running-on-borrowed-time-v1.prompt.txt",
+      "brief": "Eine sichtbar verschlissene Konzern-Sicherheitsanlage arbeitet trotz gerissener elfenbeinfarbener Keramik und verformter Kupferrippen weiter. Die aktive türkise Netzmembran und mintfarbene Anzeigen zeigen den fortgesetzten Betrieb; ein zusätzlicher kupferner Querriegel ergänzt die beschädigte Verteidigung um eine weitere Sperre. Kleinere verwandte Anlagen in der Hallentiefe vermitteln eine betriebliche Strategie. Ein unbenutztes Ersatzlager und eine geschlossene Werkzeugrolle auf dem Servicewagen deuten die mögliche, aufgeschobene Reparatur an. Sichtbarer Acryl-/Gouacheauftrag, Indigo-/Petroltiefen, abgegriffene Keramik, oxidiertes Kupfer und begrenztes Bernsteinlicht führen die eigene Bildsprache fort. Keine Personen, Beschriftungen, Logos, Kartenrahmen, Überlastungsabschaltung oder zusätzliche Spielregel. Neue Originalillustration für Betrieb auf Verschleiß / Running on Borrowed Time, ausdrücklich an die aktuelle Kartenrevision gebunden. Mit dem nativen Bildwerkzeug erzeugt, Rohillustration im Werkzeugergebnis gesichtet und tatsächliche PNG unverändert in den Checkout kopiert. Originalformat 1448 × 1086 Pixel; Komposition für das Agenda-Bildfenster 676 × 528 angelegt. Prüfung im vollständigen DE-/EN-Agendarahmen und endgültige Zuschnittabnahme stehen aus."
+    },
+    {
+      "id": "mw-c44-hourglass-v1",
+      "cardId": "card:f7597447-4637-43d4-9248-9b1f676b4197-idea-14ec1dd4-cb6e-44ef-b62f-91e752949af8",
+      "title": {
+        "de": "Sanduhr",
+        "en": "Hourglass"
+      },
+      "artifactHash": "0ca8990472485eac2ba5e9be2238f47713036c56f163a176859709cbd3061342",
+      "status": "draft",
+      "file": "mw-c44-hourglass-v1.png",
+      "sha256": "ead5aa8b355438e3b8a3a90f932420995989e71e0ae52482bde52c6f6cd95adc",
+      "promptFile": "mw-c44-hourglass-v1.prompt.txt",
+      "brief": "Eine monumentale Sanduhr bildet ein Konzern-Netztor: Bernsteinfarbene Lichtkörner fallen durch zwei rauchblaue Glaskammern, während türkise Datenbahnen um die Taille kreisen. Der geschlossene kupferne Notfallring mit begrenztem Lichtstoß, Kühlrauch und dunklem Servicepanel verbindet den Zeitentzug mit einer vollständigen Sperre auf Kosten des eigenen Betriebs. Abgegriffene elfenbeinfarbene Keramik, oxidiertes Kupfer, Indigo-/Petroltiefen und sichtbarer Acryl-/Gouacheauftrag führen die eigene Bildsprache fort. Keine Personen, Beschriftungen, Logos oder Kartenrahmen. Neue Originalillustration für Sanduhr / Hourglass, ausdrücklich an die aktuelle Kartenrevision gebunden. Mit dem nativen Bildwerkzeug erzeugt, tatsächliche PNG unverändert in den Checkout kopiert und dort als Rohillustration gesichtet; PNG-Signatur, Abmessungen und SHA-256 gelesen. Originalformat 880 × 1787 Pixel; die Erzeugung weicht vom im Prompt angestrebten Seitenverhältnis des Code-Gate-Fensters 350 × 964 ab. Beim späteren Zuschnitt die seitlichen Keramiküberstände beachten. Prüfung im vollständigen DE-/EN-Code-Gate-Rahmen und endgültige Zuschnittabnahme stehen aus."
+    },
+    {
+      "id": "mw-c46-assembly-yard-seven-v1",
+      "cardId": "card:f7597447-4637-43d4-9248-9b1f676b4197-idea-80f38f2d-75fc-4ff9-9bfe-6157109b872d",
+      "title": {
+        "de": "Bauhof Sieben",
+        "en": "Assembly Yard Seven"
+      },
+      "artifactHash": "d33ccc56eaac0663b1c943fb89d56620e4d6f14125202436e63c83fe53281d5d",
+      "status": "draft",
+      "file": "mw-c46-assembly-yard-seven-v1.png",
+      "sha256": "200a374c547a21e9632f784a2ce256ec27b07969dd64ec22796f3c4ea0c5920f",
+      "promptFile": "mw-c46-assembly-yard-seven-v1.prompt.txt",
+      "brief": "Ein überdachter Konzernbauhof bündelt vormontierte Sicherheitsmodule für den gemeinsamen Ausbau: Zwei unterschiedliche Keramik-Kupfer-Geräte stehen unversorgt und transportsicher auf demselben Schienenwagen vor einem gemeinsamen Empfangstor. Ein niedriger Regler mit Handrad und ein hohes geripptes Kalibriermodul bleiben als einzelne Upgrades erkennbar. Ein kleiner Ausgabeschlitz mit frischem Konstruktionsblatt und eine offene Mappe ergänzen den Handnachschub, ohne kostenlose Aktivierung, Reparatur oder Überlastung zu behaupten. Sichtbarer Acryl-/Gouacheauftrag, Indigo-/Petroltiefen, regennasse Industriearchitektur, abgegriffene elfenbeinfarbene Keramik, Kupfer und warmes Bernsteinlicht führen die eigene Bildsprache fort. Keine Personen, Beschriftungen, Logos oder Kartenrahmen. Im bestehenden Manifest war für diese Karte keine eigene Illustration vorhanden. Neue Originalillustration für Bauhof Sieben / Assembly Yard Seven, ausdrücklich an die aktuelle Kartenrevision gebunden. Mit dem nativen Bildwerkzeug erzeugt, tatsächliche PNG unverändert in den Checkout kopiert und dort als Rohillustration gesichtet; PNG-Signatur, Abmessungen und SHA-256 gelesen. Originalformat 1448 × 1086 Pixel; Komposition für das Node-Bildfenster 676 × 528 angelegt. Prüfung im vollständigen DE-/EN-Node-Rahmen und endgültige Zuschnittabnahme stehen aus."
+    },
+    {
+      "id": "mw-c47-mara-voss-field-service-v1",
+      "cardId": "card:f7597447-4637-43d4-9248-9b1f676b4197-idea-dd7818a7-6738-4f39-860a-2bd63ed8bc7e",
+      "title": {
+        "de": "Mara Voss, Außendienst",
+        "en": "Mara Voss, Field Service"
+      },
+      "artifactHash": "332e76ed669d5f9d96e78ebde28d5a6f3c4c95863dfd3f86ac3a8789466031fb",
+      "status": "draft",
+      "file": "mw-c47-mara-voss-field-service-v1.png",
+      "sha256": "a853f6355717b6e115ee6107f84c5d7b52ff45c8ab53be8019ec349bcb508595",
+      "promptFile": "mw-c47-mara-voss-field-service-v1.prompt.txt",
+      "brief": "Mara Voss als erfahrene mobile Technikerin mit graumeliertem langem Zopf und ockerfarbener Arbeitsjacke richtet mit einem mechanischen Werkzeug den verschlissenen Kupferleiter einer bestehenden Verteidigungsanlage. Das offene Servicepanel, beschädigte Keramik im tragbaren Werkzeugkoffer und ein zweites getrenntes Netztor hinter dem Wartungssteg vermitteln Reparatur und Außendienst an mehreren Forts. Beide Hände und der tatsächliche Werkzeugkontakt sind sichtbar; keine zusätzliche Regelwirkung wird dargestellt. Sichtbarer Acryl-/Gouacheauftrag, Schieferblau- und Petroltiefen, abgegriffene grüne Konzerntechnik, oxidiertes Kupfer und warmes Arbeitslicht führen die eigene Bildsprache fort. Eigenständige ältere Figur statt der früher wiederholten kurzhaarigen Frau in violetter Kleidung. Keine Beschriftungen, Logos oder Kartenrahmen. Im bestehenden Manifest war für diese Karte keine eigene Illustration vorhanden. Neue Originalillustration für Mara Voss, Außendienst / Mara Voss, Field Service, ausdrücklich an die aktuelle Kartenrevision gebunden. Mit dem nativen Bildwerkzeug erzeugt, tatsächliche PNG unverändert in den Checkout kopiert und dort mit view_image geöffnet; Rohillustration im Werkzeugergebnis gesichtet. PNG-Signatur, Abmessungen und SHA-256 gelesen. Originalformat 1448 × 1086 Pixel; Komposition für das Node-Bildfenster 676 × 528 angelegt. Prüfung im vollständigen DE-/EN-Node-Rahmen und endgültige Zuschnittabnahme stehen aus."
+    },
+    {
+      "id": "mw-c45-cycles-for-lease-v1",
+      "cardId": "card:f7597447-4637-43d4-9248-9b1f676b4197-idea-d3ed16c0-d271-4aca-802f-32c50d9259a1",
+      "title": {
+        "de": "Rechenzeit zu vermieten",
+        "en": "Cycles for Lease"
+      },
+      "artifactHash": "bee1542a94c9792481f0b7355520584acbdf32abac6d7571fef5b6e66919b9e5",
+      "status": "draft",
+      "file": "mw-c45-cycles-for-lease-v1.png",
+      "sha256": "68131ad7e079ffaee8b30f055594578266dd29ab77f1aada247fe0dd750c842b",
+      "promptFile": "mw-c45-cycles-for-lease-v1.prompt.txt",
+      "brief": "Drei aktive Keramik-Kupfer-Rechenschränke vermieten Kapazität an angeschlossene Mieterterminals hinter einer Glaswand. Bernsteinfarbene Prozessormodule, geordnete türkise Leitungen durch einen örtlichen Verteiler und eine einzelne unbeschriftete Zahlungskapsel in der kleinen Ausgabeschale vermitteln laufende Rechenleistung gegen regelmäßige Einnahmen. Ein geschlossenes örtliches Zugangstor verankert die geschützte Betriebsstätte. Sichtbarer Acryl-/Gouacheauftrag, Indigo-/Petroltiefen, regennasse Konzernarchitektur, abgegriffene helle Keramik und oxidiertes Kupfer führen die eigene Bildsprache fort. Keine Personen, Logos oder Kartenrahmen; Überlastung, Reparatur und ein endlicher Creditvorrat werden nicht dargestellt. Im bestehenden Manifest war für diese Karte keine eigene Illustration vorhanden. Neue Originalillustration für Rechenzeit zu vermieten / Cycles for Lease, ausdrücklich an die aktuelle Kartenrevision gebunden. Mit dem nativen Bildwerkzeug erzeugt, tatsächliche PNG unverändert in den Checkout kopiert und dort mit view_image geöffnet; Rohillustration im Werkzeugergebnis gesichtet. PNG-Signatur, Abmessungen und SHA-256 gelesen. Originalformat 1448 × 1086 Pixel; Komposition für das Node-Bildfenster 676 × 528 angelegt. Prüfung im vollständigen DE-/EN-Node-Rahmen und endgültige Zuschnittabnahme stehen aus."
+    },
+    {
+      "id": "mw-c48-cross-coupling-v1",
+      "cardId": "card:f7597447-4637-43d4-9248-9b1f676b4197-idea-71fa015a-44f6-4061-9d31-d0528679c924",
+      "title": {
+        "de": "Kreuzkupplung",
+        "en": "Cross Coupling"
+      },
+      "artifactHash": "c8d33dd94709ad58b707e13ce7fafedae2d6e5e8aa40f1d7b318b8da5e7dc8e5",
+      "status": "draft",
+      "file": "mw-c48-cross-coupling-v1.png",
+      "sha256": "af6df5630437bac8827040404964f0c7d2d63dba036dade6a6e6591ef3d919ac",
+      "promptFile": "mw-c48-cross-coupling-v1.prompt.txt",
+      "brief": "Eine verriegelte Keramik-Kupfer-Kreuzkupplung verbindet zwei räumlich getrennte Konzern-Netztore. Zwei kräftige Routingbrücken kreuzen sich mit Abstand in X-Form; ein bernsteinfarbenes polygonales und ein mintfarbenes geripptes Sicherheitsgitter bleiben getrennt und aktiv. Vier feste Anschlüsse und der mechanische Riegel machen die Umleitung bestehender Verteidigung zum Hauptmotiv, ohne Neuinstallation, Vervielfältigung oder Reparatur darzustellen. Sichtbarer Acryl-/Gouacheauftrag, Indigo-/Petroltiefen, regennasse Industriearchitektur, abgegriffene helle Keramik und oxidiertes Kupfer führen die eigene Bildsprache fort. Keine Personen, Beschriftungen, Logos oder Kartenrahmen. Im bestehenden Manifest war für diese Karte keine eigene Illustration vorhanden. Neue Originalillustration für Kreuzkupplung / Cross Coupling, ausdrücklich an die aktuelle Kartenrevision gebunden. Mit dem nativen Bildwerkzeug erzeugt, tatsächliche PNG unverändert in den Checkout kopiert und dort mit view_image geöffnet; Rohillustration im Werkzeugergebnis gesichtet. PNG-Signatur, Abmessungen und SHA-256 gelesen. Originalformat 1447 × 1087 Pixel; Komposition für das Upgrade-Bildfenster 676 × 528 angelegt. Prüfung im vollständigen DE-/EN-Upgraderahmen und endgültige Zuschnittabnahme stehen aus."
+    },
+    {
+      "id": "mw-r41-tuning-fork-v1",
+      "cardId": "card:f7597447-4637-43d4-9248-9b1f676b4197-idea-889b2171-ef4b-45a1-be3d-1fcebfb54354",
+      "title": {
+        "de": "Stimmgabel",
+        "en": "Tuning Fork"
+      },
+      "artifactHash": "fbe46d44c3e55ffff81c0da79fb572e2afee279e5d3f292cb7ccb7795c845b1c",
+      "status": "draft",
+      "file": "mw-r41-tuning-fork-v1.png",
+      "sha256": "af4869bc4b9148b9172c5b0b95cca1cd22615e097894c6cd4ef657c41d8582fc",
+      "promptFile": "mw-r41-tuning-fork-v1.prompt.txt",
+      "brief": "Ein frei schwebendes zweizinkiges Resonanzprogramm aus abgegriffenem Kupfer, heller Keramik und mintfarbenen Signallinien richtet beide Spitzen auf zwei getrennte Verriegelungen desselben Code-Gates. Paarige Resonanzbögen verbinden die Spitzen mit den hellen Kupfer-Keramik-Zungen; eine dritte dunkle Verriegelung und die massive Torstruktur bleiben bestehen. Die vollständig sichtbare Stimmgabelform vermittelt den gezielten gemeinsamen Doppelbruch. Sichtbarer Acryl-/Gouacheauftrag, Schieferblau- und Indigotiefen, oxidiertes Kupfer, petrolfarbene Industriearchitektur und warmes Kontaktlicht führen die eigene Bildsprache fort. Keine Personen, Beschriftungen, Logos oder Kartenrahmen. Im bestehenden Manifest und unter den Bilddateien war für diese Karte keine eigene Illustration vorhanden. Neue Originalillustration für Stimmgabel / Tuning Fork, ausdrücklich an die aktuelle Kartenrevision gebunden. Mit dem nativen Bildwerkzeug erzeugt, tatsächliche PNG unverändert in den Checkout kopiert und dort mit view_image geöffnet; Rohillustration im Werkzeugergebnis gesichtet. PNG-Signatur, Abmessungen und SHA-256 gelesen. Originalformat 1448 × 1086 Pixel; Komposition für das Programm-/Icebreaker-Bildfenster von 676 × 528 geplant. Prüfung im vollständigen DE-/EN-Icebreaker-Rahmen und endgültige Zuschnittabnahme stehen aus."
+    },
+    {
+      "id": "mw-r40-crowbar-v1",
+      "cardId": "card:f7597447-4637-43d4-9248-9b1f676b4197-idea-e0034d7d-d256-494f-8c71-bb45b3dbe9f3",
+      "title": {
+        "de": "Brechstange",
+        "en": "Crowbar"
+      },
+      "artifactHash": "8ed4f8d9f2ef55cfd515d42a28da14b348401fe9c3553631359ecba12db082df",
+      "status": "draft",
+      "file": "mw-r40-crowbar-v1.png",
+      "sha256": "7be0ab05a4bf53b58b96dcdaff614f7127ea3d1d4660bb756c537ae3b420c44a",
+      "promptFile": "mw-r40-crowbar-v1.prompt.txt",
+      "brief": "Ein frei schwebendes Brechprogramm mit vollständig sichtbarem Schaft und abgewinkelter Hakenklaue hebelt die gemeinsame Verriegelungsleiste eines einzelnen massiven Netz-Walls auf. Drei herausgezogene Riegel und der schmale geöffnete Durchgang vermitteln den gemeinsamen Bruch; glühende Kupferwicklungen, Funken und Kühlrauch am Werkzeug zeigen dessen eigene Überbeanspruchung. Abgegriffener dunkler Stahl, helle Keramik, mintfarbene Signallinien und bordeauxfarbene Reflexe stehen vor indigo- und petrolfarbener Industriearchitektur. Sichtbarer Acryl-/Gouacheauftrag führt die eigene Bildsprache fort. Keine Personen, Beschriftungen, Logos oder Kartenrahmen. Im bestehenden Manifest, in den Typvarianten und unter den Bilddateien war für diese Karte keine eigene Illustration vorhanden. Neue Originalillustration für Brechstange / Crowbar, ausdrücklich an die aktuelle Kartenrevision gebunden. Mit dem nativen Bildwerkzeug erzeugt, tatsächliche PNG unverändert in den Checkout kopiert und dort mit view_image geöffnet; Rohillustration im Werkzeugergebnis gesichtet. PNG-Signatur, Abmessungen und SHA-256 gelesen. Originalformat 1448 × 1086 Pixel; Komposition für das Programm-/Icebreaker-Bildfenster von 676 × 528 geplant. Prüfung im vollständigen DE-/EN-Icebreaker-Rahmen und endgültige Zuschnittabnahme stehen aus."
+    },
+    {
+      "id": "mw-r42-bodyguard-v1",
+      "cardId": "card:f7597447-4637-43d4-9248-9b1f676b4197-idea-3ef5466e-c86b-4682-92c8-bc5ee3085648",
+      "title": {
+        "de": "Leibwächter",
+        "en": "Bodyguard"
+      },
+      "artifactHash": "f745aecbfe7ec86fe5ed1dbeea055c6d08ccf4996196bc8c31ce51659fb99811",
+      "status": "draft",
+      "file": "mw-r42-bodyguard-v1.png",
+      "sha256": "494f6080fb95d0ef1f38394e037190db0a9e914d4130edb4fd5253b0ed4883b2",
+      "promptFile": "mw-r42-bodyguard-v1.prompt.txt",
+      "brief": "Ein frei schwebendes, gepanzertes Schutzprogramm hält seinen physischen Schild zwischen eine einzelne angreifende Löschklaue und ein separates kleineres Begleitprogramm. Der mintfarbene Kern des Begleitprogramms leuchtet unversehrt weiter; glühende Kupferwicklungen am Schildarm, Funken, Kühlrauch und weitgehend dunkle Rumpfleitungen zeigen die eigene Überlastung. Die abgesenkte Hakenklinge verweist auf die reguläre Killerfunktion. Abgegriffenes Graphit, helle Keramik, oxidiertes Kupfer und wenige mintfarbene Signale stehen vor indigo- und petrolfarbener Industriearchitektur mit bordeauxfarbenen Reflexen. Sichtbarer Acryl-/Gouacheauftrag führt die eigene Bildsprache fort. Keine Menschen, Beschriftungen, Logos oder Kartenrahmen. Im bestehenden Manifest, in den Typvarianten und unter den Bilddateien war für diese Karte keine eigene Illustration vorhanden. Neue Originalillustration für Leibwächter / Bodyguard, ausdrücklich an die aktuelle Kartenrevision gebunden. Mit dem nativen Bildwerkzeug erzeugt und die tatsächliche PNG unverändert in den Checkout kopiert. Rohillustration im vollständigen Werkzeugergebnis gesichtet; lokale Datei mit view_image geöffnet. PNG-Signatur, Abmessungen und SHA-256 gelesen. Originalformat 1448 × 1086 Pixel; Komposition für das Programm-/Icebreaker-Bildfenster von 676 × 528 geplant. Prüfung im vollständigen DE-/EN-Icebreaker-Rahmen und endgültige Zuschnittabnahme stehen aus."
+    },
+    {
+      "id": "mw-r43-dr-keens-diagnosis-v1",
+      "cardId": "card:f7597447-4637-43d4-9248-9b1f676b4197-idea-b5718873-bf5f-4186-b443-2bc5ab2023e0",
+      "title": {
+        "de": "Dr. Keens Diagnose",
+        "en": "Dr. Keen's Diagnosis"
+      },
+      "artifactHash": "e1c7be3b68824cdc13edcfa3bfbdc18a9bc4c3aff68a02bb185ab6f519190cc6",
+      "status": "draft",
+      "file": "mw-r43-dr-keens-diagnosis-v1.png",
+      "sha256": "6bb53fe2573cd57691cade5f2c245748029c9a9543039068501772d182b1ee66",
+      "promptFile": "mw-r43-dr-keens-diagnosis-v1.prompt.txt",
+      "brief": "Eine frei schwebende Diagnoselinse aus abgegriffenem Kupfer, heller Keramik und mintfarbenem Licht vergrößert eine bereits vorhandene Spannungsrissstelle an der Kupferverbindung einer geschlossenen Netzbarriere. Feine Lichtfäden verbinden die Analyse mit zwei getrennten kleinen Runnerwerkzeugen, einem Keil und einer Stimmgabel. Die Werkzeuge warten ohne Kontakt zur Barriere; die Software zeigt vorhandenen Verschleiß und bessere Angriffspunkte, statt selbst zu brechen, zu reparieren oder Marker zu erzeugen. Sichtbarer Acryl-/Gouacheauftrag, Indigo- und Petroltiefen, oxidiertes Kupfer und begrenztes Bernsteinlicht führen die eigene Bildsprache fort. Keine Personen, Beschriftungen, Logos oder Kartenrahmen. Für diese Karte war im bestehenden Bildmanifest, im Typvariantenmanifest und unter den Bilddateien keine eigene Illustration vorhanden. Neue Originalillustration für Dr. Keens Diagnose / Dr. Keen's Diagnosis, ausdrücklich an die aktuelle Kartenrevision gebunden. Mit dem nativen Bildwerkzeug erzeugt und die tatsächliche PNG unverändert in den Checkout kopiert. Rohillustration im Werkzeugergebnis gesichtet; lokale Datei mit view_image geöffnet. PNG-Signatur, Abmessungen und SHA-256 gelesen. Originalformat 1448 × 1086 Pixel; Komposition für das Programm-Bildfenster von 676 × 528 geplant. Prüfung im vollständigen DE-/EN-Programmrahmen und endgültige Zuschnittabnahme stehen aus."
+    },
+    {
+      "id": "mw-r45-for-the-next-breakdown-v1",
+      "cardId": "card:f7597447-4637-43d4-9248-9b1f676b4197-idea-dee62902-f780-4e74-a726-3f81531f9000",
+      "title": {
+        "de": "Für den nächsten Ausfall",
+        "en": "For the Next Breakdown"
+      },
+      "artifactHash": "c3f2a7d67aefa4c20a38e0135ce868659f6c9b953f09ad9c5a49cb10c4e59700",
+      "status": "draft",
+      "file": "mw-r45-for-the-next-breakdown-v1.png",
+      "sha256": "8c2a1b7356694f86309f0aa31ba2940e4b54ca58ec13fbd04408e4edb197462e",
+      "promptFile": "mw-r45-for-the-next-breakdown-v1.prompt.txt",
+      "brief": "Ein geöffneter olivgrüner Wartungskoffer hält drei getrennte versiegelte Verbrauchspakete mit Kupfergeflecht, Keramiksicherung und Wärmeleitpad bereit. Die endlichen, vorbereiteten Vorräte vermitteln zweckgebundene Finanzierung für spätere Wartung. Vollständig sichtbarer Koffer mit Tragegriff, Scharnieren und Messingverschlüssen auf einer abgegriffenen Werkbank; warmes Arbeitslicht, kühles Regenfenster, Graphitstahl und sichtbarer Acryl-/Gouacheauftrag führen die eigene industrielle Cyberpunk-Bildsprache fort. Keine Personen, Beschriftungen, Logos oder Kartenrahmen. Für diese Karte war im bestehenden Bildmanifest, im Typvariantenmanifest und unter den Bilddateien keine eigene Illustration vorhanden. Neue Originalillustration für Für den nächsten Ausfall / For the Next Breakdown, ausdrücklich an die aktuelle Kartenrevision gebunden. Mit dem nativen Bildwerkzeug erzeugt und die tatsächliche PNG unverändert in den Checkout kopiert. Rohillustration im Werkzeugergebnis gesichtet; lokale Datei mit view_image geöffnet. PNG-Signatur, Abmessungen und SHA-256 gelesen. Originalformat 1448 × 1086 Pixel; Komposition für das Hardware-Bildfenster von 676 × 528 geplant. Prüfung im vollständigen DE-/EN-Hardwarerahmen und endgültige Zuschnittabnahme stehen aus."
+    },
+    {
+      "id": "mw-r44-cavitation-v1",
+      "cardId": "card:f7597447-4637-43d4-9248-9b1f676b4197-idea-0a6833f7-cd44-455b-80e6-9b820d6e7ceb",
+      "title": {
+        "de": "Kavitation",
+        "en": "Cavitation"
+      },
+      "artifactHash": "c20bca613293073db504d2deaaaa3b0728d2f4d18a437f768b16c7fbb7e91e4a",
+      "status": "draft",
+      "file": "mw-r44-cavitation-v1.png",
+      "sha256": "93c3824277fb533445c5eb2614817e5c458df7637fb9125fed700bf7b44dbc5f",
+      "promptFile": "mw-r44-cavitation-v1.prompt.txt",
+      "brief": "Ein frei schwebendes Runnerprogramm aus gefalteten mintfarbenen Bändern und einem dunklen Kupferkern hinterlässt durch gerichtete Druckwellen zwei Gruppen kleiner Hohlräume in der Keramik-Kupfer-Struktur einer bereits passierten Netzverteidigung. Ein offenes Tor im Hintergrund und weiterhin leuchtende Signale zeigen den überwundenen, aber aktiven Schutz. Die aufrechte Struktur bleibt bestehen; Vertiefungen und feine Risse vermitteln dauerhafte Belastung statt Virusbefall, Reparatur oder Überlastung. Sichtbarer Acryl-/Gouacheauftrag, Indigo- und Petroltiefen, oxidiertes Kupfer und begrenztes Bernsteinlicht führen die eigene Bildsprache fort. Keine Personen, Beschriftungen, Logos oder Kartenrahmen. Für diese Karte war im bestehenden Bildmanifest, im Typvariantenmanifest und unter den Bilddateien keine eigene Illustration vorhanden. Neue Originalillustration für Kavitation / Cavitation, ausdrücklich an die aktuelle Kartenrevision gebunden. Mit dem nativen Bildwerkzeug erzeugt und die tatsächliche PNG unverändert in den Checkout kopiert. Rohillustration im vollständigen Werkzeugergebnis gesichtet; lokale Datei mit view_image geöffnet. PNG-Signatur, Abmessungen und SHA-256 gelesen. Originalformat 1448 × 1086 Pixel; Komposition für das Programm-Bildfenster von 676 × 528 geplant. Prüfung im vollständigen DE-/EN-Programmrahmen und endgültige Zuschnittabnahme stehen aus."
+    },
+    {
+      "id": "mw-r47-lena-pays-on-time-v1",
+      "cardId": "card:f7597447-4637-43d4-9248-9b1f676b4197-idea-d979af28-998a-4eb3-af01-0f33d14161bb",
+      "title": {
+        "de": "Lena zahlt pünktlich",
+        "en": "Lena Pays on Time"
+      },
+      "artifactHash": "08549b5de5099d09b992668cf7ffaf2fbe5f1c700e7f0e7cea816ef0a2fceedc",
+      "status": "draft",
+      "file": "mw-r47-lena-pays-on-time-v1.png",
+      "sha256": "d983f4c1024b29563d92b9e64e52081ccf8e02ea40e2ffce4300b31a3f13515f",
+      "promptFile": "mw-r47-lena-pays-on-time-v1.prompt.txt",
+      "brief": "Am Morgen nach einem Netzeinsatz reicht die ältere Auftraggeberin Lena mit silbernem Zopf, runder Brille und ockerfarbenem Mantel einem erschöpften Runner einen unbeschrifteten Creditwafer. Sein abgelegtes Cyberdeck und die nasse Umhängetasche vermitteln den vergangenen Einsatz; die Zahlung verlangt im Motiv weder Beute noch einen erfolgreichen Run. Abgegriffener Metalltresen, Regen auf Tramgleisen und kühles Morgenlicht mit begrenztem Bernsteinlicht führen die eigene gemalte Cyberpunk-Bildsprache fort. Sichtbarer Acryl-/Gouacheauftrag, Petrol, Indigo, Oliv und oxidiertes Kupfer; keine Beschriftungen, Logos oder Kartenrahmen. Im bestehenden Hauptmanifest, im Typvariantenmanifest und unter den Bilddateien war keine eigene Illustration dieser Karte vorhanden. Neue Originalillustration für Lena zahlt pünktlich / Lena Pays on Time, ausdrücklich an die aktuelle Kartenrevision gebunden. Mit dem nativen Bildwerkzeug erzeugt und die tatsächliche PNG unverändert in den Checkout kopiert. Das vollständige Werkzeugbild wurde gesichtet und die lokale Datei mit view_image geöffnet; PNG-Signatur, Abmessungen und SHA-256 wurden gelesen. Originalformat 1448 × 1086 Pixel. Komposition für das Ressourcen-Bildfenster von 676 × 528 geplant, mit Umgebung oberhalb der Köpfe und zentraler Geldübergabe. Prüfung im vollständigen DE-/EN-Ressourcenrahmen und endgültige Zuschnittabnahme stehen aus."
+    },
+    {
+      "id": "mw-r46-kestrel-m-2-v1",
+      "cardId": "card:f7597447-4637-43d4-9248-9b1f676b4197-idea-817b9046-bef8-4cb3-8203-720ecd84508f",
+      "title": {
+        "de": "Kestrel M-2",
+        "en": "Kestrel M-2"
+      },
+      "artifactHash": "1f13660888de6eabdac0cc1ff41f47b3189e2591b8b4aeb926a1aef2a5eca3a2",
+      "status": "draft",
+      "file": "mw-r46-kestrel-m-2-v1.png",
+      "sha256": "0713707bb68a766006f3cade525d569aae2982a9ff9f7acc18fde1dbf4aa0421",
+      "promptFile": "mw-r46-kestrel-m-2-v1.prompt.txt",
+      "brief": "Ein kompakter Rigrahmen aus abgegriffenem Graphitstahl verbindet zwei feste Keramik-Speicherbauteile mit einer offenen Programmkassetten-Wechselschnittstelle. Kupferbusse, Führungsschienen, Rückwandkontakte und Messingverschluss machen die Hardware erkennbar. Ein entnommenes helles Modul bleibt in einer Stoffhülle verwahrt; ein anderes petrolfarbenes Modul liegt vor dem Schacht zum Einsetzen bereit. Die ruhige Vorbereitung auf einer Werkbank vermittelt wiederholbaren Austausch außerhalb eines Runs und zusätzlichen Speicher. Kühles Fensterlicht, begrenzte warme Messingreflexe und sichtbarer Acryl-/Gouacheauftrag führen die eigene industrielle Cyberpunk-Bildsprache fort. Keine Personen, Beschriftungen, Logos oder Kartenrahmen. Im bestehenden Hauptmanifest, im Typvariantenmanifest und unter den Bilddateien war keine eigene Illustration dieser Karte vorhanden. Neue Originalillustration für Kestrel M-2, ausdrücklich an die aktuelle Kartenrevision gebunden. Mit dem nativen Bildwerkzeug erzeugt und die tatsächliche PNG unverändert in den Checkout kopiert. Das vollständige Werkzeugbild wurde gesichtet; die lokale Datei wurde mit view_image geöffnet. PNG-Signatur, Abmessungen und SHA-256 wurden gelesen. Originalformat 1448 × 1086 Pixel; Komposition für das Hardware-Bildfenster von 676 × 528 geplant. Prüfung im vollständigen DE-/EN-Hardwarerahmen und endgültige Zuschnittabnahme stehen aus."
+    },
+    {
+      "id": "mw-r48-just-a-small-favor-v1",
+      "cardId": "card:f7597447-4637-43d4-9248-9b1f676b4197-idea-d0c6cda0-47e2-448f-94c4-a3ca76700379",
+      "title": {
+        "de": "Nur eine Kleinigkeit",
+        "en": "Just a Small Favor"
+      },
+      "artifactHash": "e43c82432f7dd65353232ebf58af8115b1286e08ef5f52fabbfd7d1ba398f018",
+      "status": "draft",
+      "file": "mw-r48-just-a-small-favor-v1.png",
+      "sha256": "9b079c4d7add4f4c863b837b2f0390cb8d12e7fd1ef7e4a89b8b5b8429a7a863",
+      "promptFile": "mw-r48-just-a-small-favor-v1.prompt.txt",
+      "brief": "Ein älterer Kioskbesitzer mit grauem Bart und rostorangefarbener Schürze bezahlt einem jungen Runner mit langen Locs und heller, abgegriffener Jacke einen kleinen Botengang. Auf einem gefalteten Informationszettel liegt ein unbeschrifteter Creditwafer; die beiläufige Unterhaltung vermittelt den zusätzlichen Hinweis. Ein verschnürtes Paket, gebrauchte Stecker, Kabelzüge und die regennasse Hochbahn verorten den kleinen Gefallen in der improvisierten Nachbarschaft. Sichtbarer Acryl-/Gouacheauftrag, warme Bernsteinreflexe, Petrol und Indigo führen die eigene gemalte Cyberpunk-Bildsprache fort. Keine Kartenrahmen, Logos oder lesbaren Beschriftungen. Für diese Karte war im Hauptmanifest, im Typvariantenmanifest und unter den Bilddateien keine eigene Illustration vorhanden. Neue Originalillustration für Nur eine Kleinigkeit / Just a Small Favor, ausdrücklich an die aktuelle Kartenrevision gebunden. Mit dem nativen Bildwerkzeug erzeugt und die tatsächliche PNG in den Checkout kopiert. Das vollständige Werkzeugbild wurde gesichtet; die lokale Datei wurde mit view_image geöffnet, dessen Ausgabe nur eine kleine Vorschau zeigte. PNG-Signatur, Abmessungen und SHA-256 wurden gelesen. Originalformat 1448 × 1086 Pixel; Komposition für das Prep-Bildfenster von 676 × 528 geplant, mit Umgebung oberhalb der Köpfe und zentraler Übergabe. Prüfung im vollständigen DE-/EN-Preprahmen und endgültige Zuschnittabnahme stehen aus."
+    },
+    {
+      "id": "mw-r49-look-what-turned-up-v1",
+      "cardId": "card:f7597447-4637-43d4-9248-9b1f676b4197-idea-e83e0241-38e3-422a-98fe-9d7eebf8e648",
+      "title": {
+        "de": "Das lag hier noch",
+        "en": "Look What Turned Up"
+      },
+      "artifactHash": "8bb2ac0fdaeac189c28f66230e1f6aca1db804d28392b01ad8fcc5b0f3160922",
+      "status": "draft",
+      "file": "mw-r49-look-what-turned-up-v1.png",
+      "sha256": "23221b676593816b37888f333acdd0a72024ef35dc1cdab13afbc905ee1712be",
+      "promptFile": "mw-r49-look-what-turned-up-v1.prompt.txt",
+      "brief": "Beim Aufräumen seiner improvisierten Werkstatt entdeckt ein Runner mit graumelierten Locken und olivgrüner Strickjacke zwei unbeschriftete Datenträger unter einer alten Mappe. Ein wiedergefundenes türkisfarbenes Computermodul hält er neben den passenden offenen Steckplatz seines abgegriffenen Cyberdecks. Die beiläufige Fundszene verbindet neue Informationen mit der Gelegenheit zum direkten Einbau; sie zeigt weder Geldgewinn noch Rabatt oder eine zusätzliche Reparaturmechanik. Regennasse Industriestadt, Petrol und Schieferblau, oxidiertes Kupfer und begrenztes Bernsteinlicht führen die eigene gemalte Cyberpunk-Bildsprache mit sichtbarem Acryl-/Gouacheauftrag fort. Keine Kartenrahmen, Logos oder lesbaren Beschriftungen. Für diese Karte war im Hauptmanifest, im Typvariantenmanifest und unter den Bilddateien keine eigene Illustration vorhanden. Neue Originalillustration für Das lag hier noch / Look What Turned Up, ausdrücklich an die aktuelle Kartenrevision gebunden. Mit dem nativen Bildwerkzeug erzeugt und die tatsächliche PNG unverändert in den Checkout kopiert. Das vollständige Werkzeugbild wurde gesichtet; die lokale Datei wurde mit view_image geöffnet, dessen Ausgabe nur eine kleine Vorschau zeigte. PNG-Signatur, Abmessungen und SHA-256 wurden gelesen. Originalformat 1448 × 1086 Pixel; Komposition für das Prep-Bildfenster von 676 × 528 geplant. Kopf, Hände, Datenträger, Modul und Steckplatz beim späteren Zuschnitt gemeinsam erhalten. Prüfung im vollständigen DE-/EN-Preprahmen und endgültige Zuschnittabnahme stehen aus."
+    },
+    {
+      "id": "mw-c49-parallel-sign-off-v1",
+      "cardId": "card:f7597447-4637-43d4-9248-9b1f676b4197-idea-00f98ed2-6d66-4352-8d74-5a6c52122aac",
+      "title": {
+        "de": "Parallelfreigabe",
+        "en": "Parallel Sign-off"
+      },
+      "artifactHash": "8ec36949beaa3a94650448813273f58599a3fa0a8d1bd7df4f4e5eee52814a21",
+      "status": "draft",
+      "file": "mw-c49-parallel-sign-off-v1.png",
+      "sha256": "859502037dbdda08df63eba63fbedeae375efa674bbe692625ea975b8027726f",
+      "promptFile": "mw-c49-parallel-sign-off-v1.prompt.txt",
+      "brief": "Eine Hand im Konzernanzug betätigt eine gemeinsame Messingpresse über zwei getrennten Bauaufträgen. Zwei Keramik-Kupfer-Module im linken Versandfach und eines im rechten zeigen die ungleichen Materialkontingente für zwei parallele Vorhaben. Unterschiedliche technische Zeichnungen, abgegriffene Oberflächen und regennasse Konzerninfrastruktur verorten die Freigabe in der gemalten Cyberpunk-Welt. Indigo, Petrol, oxidiertes Kupfer und begrenztes Bernsteinlicht führen die eigene Bildsprache mit sichtbarem Acryl-/Gouacheauftrag fort. Keine Beschriftungen, Logos oder Kartenrahmen. Für diese Karte war im Hauptmanifest, im Typvariantenmanifest und unter den Bilddateien keine eigene Illustration vorhanden. Neue Originalillustration für Parallelfreigabe / Parallel Sign-off, ausdrücklich an die aktuelle Kartenrevision gebunden. Mit dem nativen Bildwerkzeug erzeugt und die tatsächliche PNG unverändert in den Checkout kopiert. Das vollständige Werkzeugbild wurde gesichtet; die lokale Datei wurde mit view_image geöffnet, dessen Ausgabe nur eine kleine Vorschau zeigte. PNG-Signatur, Abmessungen und SHA-256 wurden gelesen. Originalformat 1420 × 1108 Pixel; Komposition für das Operations-Bildfenster von 676 × 528 geplant. Beide Arbeitsaufträge, Presse, Hand und alle drei Module beim späteren Zuschnitt gemeinsam erhalten. Prüfung im vollständigen DE-/EN-Operationsrahmen und endgültige Zuschnittabnahme stehen aus."
+    },
+    {
+      "id": "mw-c50-prototype-works-v1",
+      "cardId": "card:f7597447-4637-43d4-9248-9b1f676b4197-idea-0b4bd54e-259c-462d-b7ef-60d3d736a6ea",
+      "title": {
+        "de": "Prototypenwerk",
+        "en": "Prototype Works"
+      },
+      "artifactHash": "7bc9e40dd9a93ca7b5ee983ebe6a93131b50db606c66bbd7fe1efacc7e213f35",
+      "status": "draft",
+      "file": "mw-c50-prototype-works-v1.png",
+      "sha256": "0a376c32260d530455575de64d4ddad1a5aede60b187595d58ffdaa4757c65f4",
+      "promptFile": "mw-c50-prototype-works-v1.prompt.txt",
+      "brief": "Eine industrielle Versuchspresse bündelt zwei Bearbeitungsköpfe auf ein einzelnes, bereits eingespanntes Keramik-Kupfer-Werkstück. Wiederverwendbare Messingschablonen zeigen die laufende Entwicklungsunterstützung; der konzentrierte warme Sonderlauf, feiner Dampf und die ausgekuppelte seitliche Zuführung deuten Belastungsgrenze und anschließenden Wartungsbedarf an. Dunkelgrünes Gussgehäuse, geordnete Konzernwerkstatt, Indigo-/Petroltiefen, abgegriffene Keramik, Kupfer und begrenztes Bernsteinlicht führen die eigene gemalte Cyberpunk-Bildsprache mit sichtbarem Acryl-/Gouacheauftrag fort. Keine Personen, Beschriftungen, Logos oder Kartenrahmen. Für diese Karte war im Hauptmanifest, im Typvariantenmanifest und unter den Bilddateien keine eigene Illustration vorhanden. Neue Originalillustration für Prototypenwerk / Prototype Works, ausdrücklich an die aktuelle Kartenrevision gebunden. Mit dem nativen Bildwerkzeug erzeugt und die tatsächliche PNG unverändert in den Checkout kopiert. Das vollständige Werkzeugbild wurde gesichtet; die lokale Datei wurde mit view_image geöffnet, dessen Ausgabe nur eine kleine Vorschau zeigte. PNG-Signatur, Abmessungen und SHA-256 wurden gelesen. Originalformat 1448 × 1086 Pixel; Komposition für das Node-Bildfenster von 676 × 528 geplant. Pressenbogen, beide Bearbeitungsköpfe, einzelnes Werkstück und Schablonen beim späteren Zuschnitt gemeinsam erhalten. Prüfung im vollständigen DE-/EN-Node-Rahmen und endgültige Zuschnittabnahme stehen aus."
+    },
+    {
+      "id": "mw-c51-prefabrication-line-v1",
+      "cardId": "card:f7597447-4637-43d4-9248-9b1f676b4197-idea-8a9f1987-2461-4676-96f5-866afc8a27dd",
+      "title": {
+        "de": "Vorfertigungslinie",
+        "en": "Prefabrication Line"
+      },
+      "artifactHash": "0286b995442e4590b49e5323bf8bbde94c56a791b970b35681c792b848be0507",
+      "status": "draft",
+      "file": "mw-c51-prefabrication-line-v1.png",
+      "sha256": "ddf4250a66e42c82fe60a5724726fe0e4dcd16a25fd5015b360f4ce18cee4b3f",
+      "promptFile": "mw-c51-prefabrication-line-v1.prompt.txt",
+      "brief": "Eine ortsfeste Vorfertigungslinie führt ein vorbereitetes Keramik-Kupfer-Bauteil in die passende offene Aufnahme eines einzelnen örtlichen Infrastrukturvorhabens ein. Rollenbahn, seitliche leere Bereitstellungswiege und mechanische Transfergabel zeigen den vorbereiteten Zusatzschritt. Die Illustration stellt keine kostenlose Dauerproduktion, zusätzlichen Aktionsgewinn oder Wartungsmechanik dar. Geordnete Konzernhalle, kühles Schieferblau und Indigo, abgegriffenes Petrolgrün, Kupfer und begrenztes Bernsteinlicht führen die eigene gemalte Cyberpunk-Bildsprache mit sichtbarem Acryl-/Gouacheauftrag fort. Keine Personen, Beschriftungen, Logos oder Kartenrahmen. Im Hauptmanifest war keine eigene Illustration dieser Karte vorhanden; auch das Typvariantenmanifest enthält keinen passenden Zuschnitt. Neue Originalillustration für Vorfertigungslinie / Prefabrication Line, ausdrücklich an die aktuelle Kartenrevision gebunden. Mit dem nativen Bildwerkzeug erzeugt und die tatsächliche PNG unverändert in den Checkout kopiert. Das vollständige Werkzeugbild wurde gesichtet; die lokale Datei wurde mit view_image geöffnet, dessen Ausgabe nur eine kleine Vorschau zeigte. PNG-Signatur, Abmessungen und SHA-256 wurden gelesen. Originalformat 1448 × 1086 Pixel; Komposition für das Upgrade-Bildfenster von 676 × 528 geplant. Transfergabel, Bauteil und passende Aufnahme beim späteren Zuschnitt gemeinsam erhalten. Prüfung im vollständigen DE-/EN-Upgraderahmen und endgültige Zuschnittabnahme stehen aus."
     }
   ]
 }
