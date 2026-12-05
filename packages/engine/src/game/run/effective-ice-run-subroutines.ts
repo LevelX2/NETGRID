@@ -7,6 +7,7 @@ import type {
 } from "@netgrid/shared";
 import {
   additionalSubroutinesForIce,
+  scoredConditionalSubroutinesForIce,
   copiedRunSubroutinesForIceAfterOriginal,
   currentEncounterAdditionalSubroutinesForIce,
   dynamicSubroutineAttributionFor,
@@ -80,12 +81,13 @@ export function effectiveIceRunSubroutines(
         : [subroutine],
     ),
     ...runDurationAdditionalSubroutinesForIce(state, iceId),
-    // External scored sources are sampled at entry, and are not ICE-owned copies.
     ...currentEncounterAdditionalSubroutinesForIce(
       state,
       iceId,
       "after_all_other",
     ),
+    // Scored sources depend continuously on current counters, not encounter entry.
+    ...scoredConditionalSubroutinesForIce(state, iceId),
   ];
   return orderedBaseSubroutines
     .flatMap((subroutine) =>

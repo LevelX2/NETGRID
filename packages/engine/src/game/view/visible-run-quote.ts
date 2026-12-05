@@ -12,10 +12,7 @@ import {
   type VisibleEffectiveIceRunQuote,
   type VisibleEffectiveSubroutine,
 } from "@netgrid/shared";
-import {
-  dynamicSubroutineAttributionFor,
-  scoredEncounterSubroutineSources,
-} from "../../ability-engine/additional-subroutine-modifiers";
+import { dynamicSubroutineAttributionFor } from "../../ability-engine/additional-subroutine-modifiers";
 import { quoteBreakSubroutineCostModifiers } from "../../ability-engine/break-subroutine-cost-modifiers";
 import { cardImplementationForDefinitionId } from "../../card-implementations/registry";
 import { effectiveIceRunSubroutines } from "../run/effective-ice-run-subroutines";
@@ -51,17 +48,6 @@ export function visibleEffectiveIceRunQuote(
         : {}),
     }),
   );
-  // Outside the current encounter these are conditional on the visible board
-  // remaining unchanged. During an encounter only its sampled records count.
-  if (state.run?.encounteredIceId !== iceId)
-    for (const source of scoredEncounterSubroutineSources(state, iceId))
-      subroutines.push({
-        id: `s${subroutines.length.toString(36)}`,
-        type: source.modifier.subroutine.kind,
-        sourceDefinitionId: source.sourceDefinitionId,
-        sourceTitle: source.sourceDefinition.title,
-        dynamicSourceKind: "additional_subroutine",
-      });
   const breakCostQuote = quoteBreakSubroutineCostModifiers(state, iceId, 1);
   const runBreakCost = iceIsOnCurrentRunServer(state, iceId)
     ? Math.max(0, Math.floor(state.run?.breakSubroutineAdditionalCost ?? 0))

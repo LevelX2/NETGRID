@@ -650,7 +650,7 @@ export function assertCardSpecContract(spec: CardSpec): void {
   assertVirusCounterScope(engine.virusCounter);
   assertIceStrengthModifierBindings(engine.modifiers);
   assertIcebreakerStrengthModifiers(engine.modifiers, identity.side);
-  assertEncounterSubroutineModifiers(
+  assertConditionalSubroutineModifiers(
     engine.modifiers,
     identity.side,
     identity.cardType,
@@ -2180,14 +2180,14 @@ function assertVirusCounterScope(value: unknown): void {
   );
 }
 
-function assertEncounterSubroutineModifiers(
+function assertConditionalSubroutineModifiers(
   value: unknown,
   side: unknown,
   cardType: unknown,
 ): void {
   if (value === undefined) return;
   denseArray(value, "$cardSpec.engine.modifiers").forEach((entry, index) => {
-    if ((entry as Record<string, unknown>).kind !== "encounter_subroutine")
+    if ((entry as Record<string, unknown>).kind !== "conditional_subroutine")
       return;
     const path = `$cardSpec.engine.modifiers[${index}]`;
     const rule = closedObject(
@@ -2196,12 +2196,10 @@ function assertEncounterSubroutineModifiers(
         "kind",
         "activeWhile",
         "sourceZone",
-        "timing",
         "target",
         "counterType",
         "minimumCounters",
         "append",
-        "expires",
         "subroutine",
         "visibility",
       ]),
@@ -2217,18 +2215,16 @@ function assertEncounterSubroutineModifiers(
       cardType !== "agenda" ||
       rule.activeWhile !== "scored" ||
       rule.sourceZone !== "corp_scored_agenda" ||
-      rule.timing !== "encounter_start_after_optional_abilities" ||
       rule.target !== "own_rezzed_active_ice" ||
       rule.counterType !== "strain" ||
       rule.minimumCounters !== 1 ||
       rule.append !== "after_all_other" ||
-      rule.expires !== "encounter_end" ||
       rule.visibility !== "public" ||
       subroutine.kind !== "end_the_run"
     )
       invalid(
         path,
-        "encounter subroutine requires a scored Corp agenda and an active rezzed strained ICE",
+        "conditional subroutine requires a scored Corp agenda and an active rezzed worn ICE",
       );
   });
 }

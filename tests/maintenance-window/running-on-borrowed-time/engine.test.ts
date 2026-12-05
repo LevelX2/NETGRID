@@ -31,24 +31,22 @@ it.each([
   [1, "use", 2],
   [1, "decline", 2],
 ] as const)(
-  "samples scored agendas after Sheet Pile's choice, before its delayed strain (%s, %s)",
+  "keeps the continuous bonus through Sheet Pile's choice without anticipating delayed strain (%s, %s)",
   (strain, option, count) => {
     const f = sheetPileFixture({ strain });
     const before = f.before;
     scored(before, 2);
     let s = encounterIce(before, "rd", 703);
-    expect(s.pendingChoice?.source).toBe("ice_encounter.optional_strength_counter");
+    expect(s.pendingChoice?.source).toBe(
+      "ice_encounter.optional_strength_counter",
+    );
     expect(
-      s.run!.encounterAdditionalSubroutines?.filter(
-        (subroutine) => subroutine.sourceDefinitionId === 702,
-      ) ?? [],
-    ).toHaveLength(0);
+      subs(s).filter((subroutine) => subroutine.provenance?.[1] === 702),
+    ).toHaveLength(count);
     s = choose(s, option);
     expect(s.cardInstances[f.ice]!.counters?.strain ?? 0).toBe(strain);
     expect(
-      s.run!.encounterAdditionalSubroutines?.filter(
-        (subroutine) => subroutine.sourceDefinitionId === 702,
-      ) ?? [],
+      subs(s).filter((subroutine) => subroutine.provenance?.[1] === 702),
     ).toHaveLength(count);
     assertReplay(before, s);
   },
@@ -76,13 +74,61 @@ it("binds the approved 5/3 Rare agenda, exact printing and Studio source", () =>
   });
 });
 
+it("derives the bonus outside encounters from current counters, source and activity", () => {
+  const f = repairFixture();
+  const target = f.state.cardInstances[f.ice]!;
+  const contributed = () =>
+    subs(f.state, f.ice).filter(
+      (subroutine) => subroutine.provenance?.[1] === 702,
+    );
+  expect(f.state.run).toBeUndefined();
+  const provenance = contributed()[0]!.provenance;
+  expect(contributed()).toHaveLength(1);
+  target.counters = { strain: 1 };
+  expect(contributed()).toHaveLength(1);
+  delete target.counters.strain;
+  expect(contributed()).toHaveLength(0);
+  target.counters.strain = 2;
+  expect(contributed()[0]!.provenance).toEqual(provenance);
+  target.rezzed = false;
+  expect(contributed()).toHaveLength(0);
+  target.rezzed = true;
+  target.maintenance = true;
+  expect(contributed()).toHaveLength(0);
+  delete target.maintenance;
+  expect(contributed()).toHaveLength(1);
+  f.state.corp.scoreArea = [];
+  expect(contributed()).toHaveLength(0);
+});
+
+it("recomputes the current encounter bonus without storing an encounter snapshot", () => {
+  const f = encounterFixture(2, 1);
+  const s = choose(encounterIce(f.state, "rd", 691), "decline");
+  const contributed = () =>
+    subs(s).filter((subroutine) => subroutine.provenance?.[1] === 702);
+  expect(contributed()).toHaveLength(2);
+  const printed = subs(s)
+    .slice(0, 2)
+    .map((subroutine) => subroutine.provenance);
+  s.cardInstances[f.ice]!.counters = { strain: 0 };
+  expect(contributed()).toHaveLength(0);
+  expect(subs(s).map((subroutine) => subroutine.provenance)).toEqual(printed);
+  s.cardInstances[f.ice]!.counters!.strain = 1;
+  expect(contributed()).toHaveLength(2);
+  expect(
+    s.run!.encounterAdditionalSubroutines?.some(
+      (source) => source.sourceDefinitionId === 702,
+    ),
+  ).not.toBe(true);
+});
+
 it.each([
   [1, 0, "use", 1],
   [1, 0, "decline", 0],
   [1, 1, "decline", 1],
   [2, 3, "use", 2],
 ] as const)(
-  "samples %s scored copies after the optional choice (strain %s, %s)",
+  "derives %s scored copies continuously around the optional choice (strain %s, %s)",
   (copies, strain, option, count) => {
     const f = encounterFixture(copies, strain);
     let s = encounterIce(f.state, "rd", 691);
@@ -90,17 +136,15 @@ it.each([
     s = choose(s, option);
     const list = subs(s);
     expect(
-      list.filter((x) => x.provenance?.[0] === "e" && x.type === "end_the_run"),
+      list.filter((x) => x.provenance?.[0] === "a" && x.provenance[1] === 702),
     ).toHaveLength(count);
     expect(
       list.slice(-count || list.length).every((x) => x.type === "end_the_run"),
     ).toBe(true);
     expect(
-      s
-        .run!.encounterAdditionalSubroutines?.filter(
-          (x) => x.sourceDefinitionId === 702,
-        )
-        .map((x) => x.sourceCardInstanceId) ?? [],
+      list
+        .filter((x) => x.provenance?.[0] === "a" && x.provenance[1] === 702)
+        .map((x) => x.provenance![2]),
     ).toEqual(f.sources.slice(0, count));
     expect(getPlayerView(s, "runner").run?.encounteredIce?.strength).toBe(
       Math.max(0, 4 - strain - (option === "use" ? 1 : 0)),
@@ -133,7 +177,7 @@ it("keeps ICE-owned transmutation copies adjacent and external agenda contributi
       (record) => record.sourceDefinitionId === 702,
     ),
   ).toBe(false);
-  expect(subs(s, f.ice)).toHaveLength(4);
+  expect(subs(s, f.ice)).toHaveLength(6);
   assertReplay(before, s);
 });
 
@@ -180,7 +224,7 @@ it("does not grant a contribution to unrezzed temporary ICE or from a stolen cop
   expect(repairs(stolen)).toEqual([]);
 });
 
-it("does not sample later encounter-end strain retroactively", () => {
+it("grants the continuous bonus immediately when encounter-end strain is actually added", () => {
   const f = encounterFixture(1, 0);
   const regulator = addRezzedCorpRootForTest(f.state, 624, "rd", "regulator");
   let s = choose(encounterIce(f.state, "rd", 691), "decline");
@@ -193,6 +237,7 @@ it("does not sample later encounter-end strain retroactively", () => {
   s = apply(s, offer(s, "runner", "continue_run"));
   expect(s.run).toBeUndefined();
   expect(s.cardInstances[f.ice]!.counters?.strain).toBe(1);
+  expect(subs(s, f.ice)).toHaveLength(3);
   s = apply(
     s,
     offer(s, "runner", "start_run", (a) => a.payload?.serverId === "rd"),
@@ -229,7 +274,7 @@ it.each([false, true])(
       s.run?.encounterAdditionalSubroutines?.filter(
         (x) => x.sourceDefinitionId === 702,
       ) ?? [],
-    ).toHaveLength(overloaded ? 0 : 1);
+    ).toHaveLength(0);
     if (!overloaded)
       expect(
         s.eventLog.at(-1)!.publicPayload.encounterAgendaSubroutineCount,
@@ -253,6 +298,11 @@ it.each(["rezzed", "unrezzed", "overloaded"] as const)(
     if (mode === "overloaded") target.maintenance = true;
     const before = structuredClone(f.state);
     expect(
+      subs(before, f.ice).filter(
+        (subroutine) => subroutine.provenance?.[1] === 702,
+      ),
+    ).toHaveLength(mode === "rezzed" ? 1 : 0);
+    expect(
       repairs(before)
         .map((a) => a.payload?.targetCardId)
         .sort(),
@@ -267,6 +317,9 @@ it.each(["rezzed", "unrezzed", "overloaded"] as const)(
     expect(s.cardInstances[f.ice]!.maintenance).toBe(target.maintenance);
     expect(s.corp.credits).toBe(before.corp.credits - 1);
     expect(s.corp.clicks).toBe(before.corp.clicks - 1);
+    expect(
+      subs(s, f.ice).filter((subroutine) => subroutine.provenance?.[1] === 702),
+    ).toHaveLength(0);
     assertReplay(before, s);
   },
 );

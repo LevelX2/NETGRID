@@ -198,17 +198,15 @@ export type CardAdditionalSubroutineModifierImplementation = {
   };
 };
 
-/** Sampled once after optional encounter-start abilities, then bound to that encounter. */
-export type CardEncounterSubroutineModifierImplementation = {
-  kind: "encounter_subroutine";
+/** Recomputed continuously from the scored source and current ICE counters. */
+export type CardConditionalSubroutineModifierImplementation = {
+  kind: "conditional_subroutine";
   activeWhile: "scored";
   sourceZone: "corp_scored_agenda";
-  timing: "encounter_start_after_optional_abilities";
   target: "own_rezzed_active_ice";
   counterType: "strain";
   minimumCounters: 1;
   append: "after_all_other";
-  expires: "encounter_end";
   subroutine: { kind: "end_the_run" };
   visibility: "public";
 };

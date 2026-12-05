@@ -15,6 +15,7 @@ import {
 import { canonicalSerialize } from "./serializable";
 import { minimalCardSpec } from "./test-fixtures";
 import type { CardSpec } from "./contracts";
+import { cardSpec as borrowedTimeSpec } from "./specs/maintenance-window/mw_c41_running-on-borrowed-time.card-spec";
 
 function untypedSpec(): Record<string, unknown> {
   return JSON.parse(JSON.stringify(minimalCardSpec())) as Record<
@@ -32,6 +33,22 @@ function validateUntyped(spec: Record<string, unknown>): void {
 }
 
 describe("CardSpec validation", () => {
+  it("binds continuous counter-dependent subroutines and rejects encounter snapshots", () => {
+    expect(() => assertCardSpecContract(borrowedTimeSpec)).not.toThrow();
+    for (const change of [
+      { minimumCounters: 0 },
+      { sourceZone: "corp_root" },
+      { activeWhile: "rezzed" },
+      { target: "own_ice" },
+      { timing: "encounter_start_after_optional_abilities" },
+      { expires: "encounter_end" },
+    ]) {
+      const spec = JSON.parse(JSON.stringify(borrowedTimeSpec));
+      Object.assign(spec.engine.modifiers[0], change);
+      expect(() => validateUntyped(spec)).toThrow(CardSpecValidationError);
+    }
+  });
+
   it("validates credit-pool thresholds inside conjunctions and rejects malformed conditions", () => {
     const condition = {
       kind: "all_of",
@@ -149,7 +166,10 @@ describe("CardSpec validation", () => {
     expect(() =>
       assertAbilityRefIdentity({
         sourceCardInstanceId: "source",
-        sourceAbilityId: canonicalCapabilityId(366, capabilityKey("store_credits")),
+        sourceAbilityId: canonicalCapabilityId(
+          366,
+          capabilityKey("store_credits"),
+        ),
       }),
     ).not.toThrow();
     for (const invalid of [
@@ -158,7 +178,10 @@ describe("CardSpec validation", () => {
       {
         sourceCardInstanceId: "source",
         abilityId: "legacy",
-        sourceAbilityId: canonicalCapabilityId(366, capabilityKey("store_credits")),
+        sourceAbilityId: canonicalCapabilityId(
+          366,
+          capabilityKey("store_credits"),
+        ),
       },
       { sourceCardInstanceId: "source", sourceAbilityId: "not-canonical" },
     ])
@@ -882,8 +905,12 @@ describe("identity and set contracts", () => {
   it("uses one capability key domain and canonical card-scoped IDs", () => {
     const key = capabilityKey("gain-credit");
     expect(abilityKey("gain-credit")).toBe(key);
-    expect(canonicalCapabilityId(366, capabilityKey("store_credits"))).toBe(440);
-    expect(() => canonicalCapabilityId(901, key)).toThrow(CapabilityIdentityError);
+    expect(canonicalCapabilityId(366, capabilityKey("store_credits"))).toBe(
+      440,
+    );
+    expect(() => canonicalCapabilityId(901, key)).toThrow(
+      CapabilityIdentityError,
+    );
     expect(() => capabilityKey("Bad/Key")).toThrow(CapabilityIdentityError);
   });
 
