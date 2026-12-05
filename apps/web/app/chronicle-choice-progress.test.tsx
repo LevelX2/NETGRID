@@ -268,9 +268,7 @@ const scenarios: Scenario[] = [
         eventCount: 2,
       };
     },
-    entries: 2,
-    removedPrompt: "rezSubtypeChoiceOpened",
-    parentAction: "rez_card",
+    entries: 1,
   },
   {
     name: "Module Swap, installation after memory replacement",

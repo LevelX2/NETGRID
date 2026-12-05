@@ -2696,6 +2696,7 @@
       "creditGainIntercepted": "{amount, plural, one {# crédit retenu} other {# crédits retenus}} pour rembourser la dette.",
       "rezSubtypeChoiceOpened": "{subject} : {source} activée ; choisit {wall}, {sentry} ou {codeGate}.",
       "rezSubtypeChosen": "{subject} : {source} réglée sur {subtype}.",
+      "rezSubtypeRezzed": "{subject} : {source} activée et réglée sur {subtype}.",
       "subtype_wall": "mur",
       "subtype_sentry": "sentinelle",
       "aujourdhui": "{subject} : {count} {count, select, 1 {programme} other {programmes}} parmi les 5 cartes du dessus de la pile ajoutés à la main avec Aujourd'Oui : {cards}.",

@@ -115,17 +115,44 @@ export function chronicleChoiceProgressProjection(
       removePrompt("encounterAugmentationOpened");
 
     if (
+      sameActor &&
+      progress.actor === "corp" &&
       progress.rezSubtypeChoiceOpened === true &&
       outcome.rezSubtypeChosen === true &&
+      typeof progress.rezSubtypeChoiceCardInstanceId === "string" &&
+      progress.rezSubtypeChoiceCardInstanceId ===
+        outcome.selectedSubtypeCardInstanceId &&
       sameSource(
         "rezSubtypeChoiceCardDefinitionId",
         "selectedSubtypeCardDefinitionId",
       )
-    )
+    ) {
       removePrompt(
         "rezSubtypeChoiceOpened",
         "rezSubtypeChoiceCardDefinitionId",
       );
+      if (
+        (progress.actionType ?? previous.type) === "rez_card" &&
+        ["wall", "sentry", "code_gate"].includes(
+          String(outcome.selectedSubtype),
+        ) &&
+        (progress.resolvedEffects?.length ?? 0) === 0 &&
+        outcome.rezSubtypeChoiceOpened !== true &&
+        !hasSeparateOutcome(outcome)
+      ) {
+        // Keep the completed entry at the choice, with the original rez's
+        // action, payment and run context. The engine events stay untouched.
+        eventOverridesById[result.eventId] = {
+          ...result,
+          publicPayload: {
+            ...eventOverridesById[previous.eventId]!.publicPayload,
+            ...outcome,
+            actionType: "rez_card",
+          },
+        };
+        supersededByEventId[previous.eventId] = result.eventId;
+      }
+    }
 
     if (
       (progress.actionType ?? previous.type) === "continue_run" &&

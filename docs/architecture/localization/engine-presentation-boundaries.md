@@ -75,6 +75,16 @@ prüft native Abläufe in DE/EN/FR aus beiden Sichten im einfachen und
 vollständigen Modus, offene Auswahlen, Verzicht, Kosten, MU-Fortsetzungen
 und unveränderte öffentliche Ereignisse.
 
+Bei einem normalen Rez mit anschließender öffentlicher ICE-Sortenwahl ersetzt
+das bestätigte Ergebnis beide Schritte durch eine Meldung mit Kartenname,
+Rez und gewählter Sorte. Die Projektion bindet dazu auch die Karteninstanz
+und übernimmt Aktion, Zahlung und Kontext des ursprünglichen Rez. Während
+eines Runs bleibt die Meldung in dessen eingerückter Gruppe; außerhalb eines
+Runs gehört sie zum Seitenzug. Offene Wahlen bleiben sichtbar. Eigenständige
+Zusatzfolgen und effektveranlasste Rezzes behalten ihre eigenen Einträge.
+`apps/web/app/calibration-station-chronicle.test.tsx` prüft alle drei Sorten,
+DE/EN/FR, beide Sichten, Kosten, Gruppierung und unveränderte Ereignisse.
+
 Der Kartenauswahldialog zeigt die bekannte Quellenkarte sowie Aufforderung
 und vorhandene Effekthinweise oberhalb der Karten. Die Auswahl nach dem
 zusätzlichen Corp-Ziehen durch Strategic Planning Group erhält in der

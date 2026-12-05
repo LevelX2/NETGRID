@@ -2620,6 +2620,7 @@
       "creditGainIntercepted": "{amount, plural, one {# Credit} other {# Credits}} zur Tilgung der Kreditschuld einbehalten.",
       "rezSubtypeChoiceOpened": "{subject}: {source} gerezzt; wählt jetzt {wall}, {sentry} oder {codeGate}.",
       "rezSubtypeChosen": "{subject}: {source} auf {subtype} eingestellt.",
+      "rezSubtypeRezzed": "{subject}: {source} gerezzt und auf {subtype} eingestellt.",
       "subtype_wall": "Wall",
       "subtype_sentry": "Sentry",
       "aujourdhui": "{subject}: mit Aujourd'Oui aus den obersten 5 Stack-Karten {count} {count, select, 1 {Programm} other {Programme}} auf die Hand genommen: {cards}.",

@@ -2612,6 +2612,7 @@
       "creditGainIntercepted": "{amount, plural, one {# credit} other {# credits}} withheld to repay credit debt.",
       "rezSubtypeChoiceOpened": "{subject}: rezzed {source}; choosing {wall}, {sentry}, or {codeGate}.",
       "rezSubtypeChosen": "{subject}: set {source} to {subtype}.",
+      "rezSubtypeRezzed": "{subject}: rezzed {source} and set it to {subtype}.",
       "subtype_wall": "Wall",
       "subtype_sentry": "Sentry",
       "aujourdhui": "{subject}: took {count} {count, select, 1 {program} other {programs}} from the top 5 stack cards into hand with Aujourd'Oui: {cards}.",

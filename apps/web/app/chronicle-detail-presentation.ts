@@ -566,7 +566,7 @@ export function chronicleEventDetail(
       const label = detail(`subtype_${subtype}`);
       return {
         ...say(
-          "rezSubtypeChosen",
+          action === "rez_card" ? "rezSubtypeRezzed" : "rezSubtypeChosen",
           { source: selectedSource, subtype: label },
           opened,
         ),
