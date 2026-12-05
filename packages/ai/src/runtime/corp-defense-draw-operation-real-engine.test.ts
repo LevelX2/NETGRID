@@ -12,6 +12,7 @@ import { buildActionSemanticCandidates } from "../action-semantic-candidate";
 import { exactCurrentCorpDrawAdmissionProjection } from "./corp-draw-action-facts";
 import { resetResidentPlanPortfolioMemory } from "../plans/resident-plan-portfolio-memory";
 import { buildAiDecisionInput } from "./ai-decision-input";
+import { beginCorpDevelopmentTurn } from "../../../engine/src/mechanics/corp-development";
 import {
   corpMissingConcreteDefenseDrawNeed,
   corpOptionalDrawCapacity,
@@ -66,6 +67,7 @@ function fixture(drawCard = DAY, extraCard = false, corpDeck = decks.corp!) {
     .withRunnerProgramInstalled(251);
   if (extraCard) f.withCorpCardInHq(509);
   state.turnSerial = 6;
+  beginCorpDevelopmentTurn(state);
   return state;
 }
 function input(state: GameState, corpDeck = decks.corp!) {
@@ -201,6 +203,7 @@ it("admits a net-one draw operation for the full-hand score-protection parent", 
     .withRunnerCredits(3)
     .withRunnerProgramInstalled(141);
   state.turnSerial = 4;
+  beginCorpDevelopmentTurn(state);
   const i = buildAiDecisionInput(state, "corp", {
     difficulty: "hard",
     ownDeckSnapshot: {
