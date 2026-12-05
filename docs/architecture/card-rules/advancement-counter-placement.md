@@ -8,9 +8,21 @@ Installation, Controller und kanonischer Entwickelbarkeit. Ohne ausdrückliche
 Effektbedingung erzeugen Installationsalter, Fort und Rezstatus keine zusätzliche
 Voraussetzung. `installedSinceTurnStart` begrenzt die Ziele auf seit Beginn
 des eigenen Zuges durchgehend installierte Karten; eine Neuinstallation oder
-erneute Installation erfüllt diese Bedingung nicht. Die Engine bindet diese
-Zielmenge bereits an das aktuelle Aktionsangebot und prüft sie bei der Auswahl
-erneut. Die vier Verteilungsmodi behalten ihre jeweilige Mengen- und Zielpflicht.
+erneute Installation erfüllt diese Bedingung nicht. On-play, Activated,
+Effektinterpreter und bezahlte Choice-Fortsetzung übergeben den vollständigen
+typisierten Effekt. `mechanics/advancement-distribution.ts` führt die gemeinsame
+Quote und erneute Ziel-/Mengenprüfung. Kein Aktionsflag ersetzt die mechanische
+Zielbedingung. Die privaten `advancementCounterEligibleTargetIds` werden aus
+derselben Quote abgeleitet.
+
+Die Auswahl hält einen privaten typisierten `advancementDistribution`-Beleg
+mit ursprünglicher Action-ID, kanonischer Capability, Effektindex und den
+gebundenen Parametern. Die Auflösung gleicht ihn mit der CardSpec ab und prüft
+die aktuelle Verteilung vor jeder Mutation. Der Beleg bleibt in Snapshot und
+StateHash und wird nicht in die PlayerView übernommen. Eine bereits bezahlte
+Wirkung bleibt nach Überlastung oder Ablage ihrer Quelle auflösbar. Ein
+Credit-Ersatzfenster erneuert weder Kosten noch Quellenaktivität. Die
+Fortsetzung bewahrt die ursprüngliche bezahlte Action-ID.
 
 `single_target` verwendet ein Ziel, `any_combination` eine beliebige
 vollständige Verteilung und `up_to_distinct_targets_one_each` die bestehende
@@ -33,8 +45,10 @@ Agenden nicht automatisch. Die Marker besitzen anschließend ihre gewöhnliche
 Funktion; weitere Kartenkopien dürfen im selben Zug erneut gespielt werden.
 
 Private Auswahloptionen enthalten pro Ziel Definition, Fort, Rootposition und
-Menge. Öffentliche `advancementPlacements` enthalten Menge und Ort sowie nur
-öffentlich bekannte Definitionen. Ungewählte Zielidentitäten und verdeckte
+Menge. Öffentliche `counter_change`-Effekte enthalten eine
+`PublicCounterMutation` mit Markertyp, Menge, Vorher-/Nachherstand und
+öffentlicher Fort-/Rootposition. `targetCardDefinitionId` wird nur für ein
+öffentlich bekanntes Ziel ergänzt. Ungewählte Zielidentitäten und verdeckte
 Namen bleiben privat. Die Chronik zeigt Auswahlbeginn und tatsächliche
 Verteilung in DE/EN/FR aus beiden Sichten.
 
@@ -76,14 +90,49 @@ nennen Fort und Position und nur bei öffentlicher Bekanntheit den Namen.
 Beginn, unabhängige Zahlung, Zusatzmarker und Verzicht erscheinen in DE/EN/FR.
 Snapshot, StateHash und Replay enthalten Historie und Restkopien regulär.
 
-`corp/normal-advance-choice.ts` bindet die aktuelle Entscheidung an bestehende
-Planowner: Score für Agenden und übertragbare Markervorräte, Ambush für
-Zugriffseffekte, Economy für übrige Ressourcenentwicklung. Die begrenzte
-Fensterentscheidung zahlt für zusätzlichen Fortschritt auf dem bereits
-gewählten Ziel; vollständige Agenden ohne Überentwicklungsnutzen lehnen ab.
-Der Resolver übernimmt nur die gebundene Option, ohne neue Ziel- oder
-Strategiewahl. Weitere Kopien erhalten frische Angebote im selben Plan.
-Die normale Advance-Planung behauptet keinen ungequoteten zukünftigen Bonus.
+Der Triggerowner ist parametrisiert über Quelle, Creditpreis und Markermenge.
+Seine Geschichte und geordnete Kopienfolge bleiben eigenständig. Die bezahlte
+Wirkung läuft über `game/counters/place-advancement-counters.ts`, dieselbe
+atomare Primitive wie die allgemeine Verteilung. Sie prüft die vollständige
+Platzierung vor jeder Mutation und erzeugt die gemeinsamen öffentlichen
+Markerfolgen. `normalAdvance*` führt Anlass, Zahlungsangebot, Zahlung oder
+Verzicht; Menge und Ziel der tatsächlichen Markeränderung kommen aus den
+aufgelösten Effekten. Der gemeinsame Chronikformatter stellt beide Pfade in
+DE/EN/FR dar, ohne zusätzliche Ergebnisfelder oder doppelte Einträge.
+
+Die Choice bewahrt den ursprünglichen `advance_card` über die bestehende
+`corp_advancement_counter`-Fortsetzung. `corp/normal-advance-choice.ts` liefert
+validierte Fensterfakten und Bindungen. Die bestehenden Fachowner bewerten
+die aktuellen Optionen in `score/score-normal-advance-choice.ts`,
+`ambush/ambush-normal-advance-choice.ts` und
+`economy/economy-normal-advance-choice.ts`:
+
+- Score bewertet fehlenden Fortschritt, konkrete Überentwicklungsgruppen und
+  gequotete Transferbedarfe abzüglich vorhandener Bankmarker. Vollständige
+  Agenden und bereits ausreichende Transferbestände ohne Mehrwert lehnen ab.
+- Ambush vergleicht den marginalen bekannten Zugriffsnutzen und erhält dessen
+  Aktivierungsbudget.
+- Economy bewertet tatsächliche Credit-/Aktionskonversion gegenüber Preis und
+  den nötigen Aktivierungskosten.
+
+Alle verwenden die vorhandenen Defense-Reserven, Score-Finanzierungsbedarfe
+und die aktuelle verpflichtende Creditquote. Bezahlbarkeit allein reicht nicht.
+Für einen einfachen terminalen Agendaabschluss gelten die Terminalprioritäten.
+Nur eine tatsächlich gewählte Zahlung darf ihren Zusatzfortschritt oder
+einen dadurch erreichbaren Abschluss behaupten.
+Der Engine-Owner quotiert im aktuellen bezahlten Markerzweig die Rezkosten
+eines ungerezzten Zieles. Nicht projizierte Rezfolgen bleiben ausdrücklich
+unvollständig; sie erhalten keinen angenommenen Nullpreis. Diese private
+Quote autorisiert keine spätere Rez-Aktion. Überlastete Ziele werden nicht als
+bereits verfügbare Ressourcenfunktion bewertet.
+
+Jede Quellenkopie wird nach dem Ergebnis ihrer Vorgängerin neu bewertet.
+Ein über Engine-Ursprung und aktuelle Execution Lease gebundener bestehender
+Executor behält seine Planidentität; weitere Kopien binden denselben Ursprung.
+Ein ohne KI-Voraktion geöffnetes Fenster wird regulär im zuständigen Owner
+entdeckt. Der Resolver übernimmt nur die bereits gebundene Option und prüft
+Plan, Action, Choice, Ziel, Version und Ursprung. Die normale Advance-Planung
+behauptet weiterhin keinen ungequoteten zukünftigen Bonus.
 Für vorhandene örtliche Quellen liefert `visible-corp-advance-plan-quote.ts`
 jetzt die aktuelle Korp-private `corpAdvancePlanQuote`: verbleibende
 Grundaktionskosten, noch verfügbare Kopien und exakte aktuelle Rez-Vorbereitungen.
@@ -96,3 +145,18 @@ Nachweise für diesen Vertrag: `tests/maintenance-window/prefabrication-line/`
 und `apps/web/app/prefabrication-line-presentation.test.tsx` für native
 Wirkung, Zug-/Fortgrenzen, Markerverbrauch, KI-Owner, Snapshot/Replay sowie
 native und nummerierte Auswahl und gerenderte Chronik aus beiden Sichten.
+
+## Gemeinsame Regressionen
+
+`packages/engine/src/mechanics/advancement-distribution.test.ts` prüft die
+vollständige Effektweitergabe, Parametervarianten, On-play-/Activated-Parität,
+neue und erneut installierte Ziele, vollständige Zielkombinationen, atomare
+Ablehnung und den privaten Capability-/Action-Beleg. Die drei nativen
+Kartenszenarien prüfen ihre konkreten Mechaniken einschließlich Replay und
+StateHash. `tests/maintenance-window/prefabrication-line/combined-advancement.test.ts`
+verbindet alle drei Karten: Rabattplätze zählen nur Grundaktionen;
+Markerwirkungen erneuern weder Grundaktionsplätze noch Fortanlässe.
+Die nativen KI-Fälle prüfen Bezahlen, Verzicht trotz Guthaben, wechselnden
+Kopiennutzen sowie den ursprünglichen Score-Executor bis zur tatsächlichen
+Wertung. Die Präsentationstests rendern Auswahl und Chronik aus beiden Sichten
+in DE/EN/FR auf dem gemeinsamen Ergebnisvertrag.

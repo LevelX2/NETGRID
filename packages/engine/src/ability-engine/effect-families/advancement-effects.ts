@@ -24,8 +24,7 @@ export function executeAdvancementEffect(
           "distribute_advancement_counters requires a host choice context.",
         );
       const choiceResult = context.startDistributeAdvancementCounters(
-        effect.amount,
-        effect.distribution,
+        effect,
       );
       runtime.mergePublicPayload(publicPayload, choiceResult.publicPayload);
       return true;

@@ -1,3 +1,6 @@
+import { scoreNormalAdvanceChoiceSignals } from "../corp/score/score-normal-advance-choice";
+import { economyNormalAdvanceChoiceSignals } from "../corp/economy/economy-normal-advance-choice";
+import { ambushNormalAdvanceChoiceSignals } from "../corp/ambush/ambush-normal-advance-choice";
 import {
   resolvePlanBoundRunnerOptionalRunChoice,
   bindRunnerOptionalRunChoice,
@@ -129,7 +132,6 @@ import {
 import { buildCorpAgendaTurnPlanningSlice } from "../corp/score/corp-agenda-turn-planning";
 import { bindSelectedCorpDeferredAdvanceWindow } from "../corp/score/score-deferred-advance-window";
 import {
-  normalAdvanceChoiceSignals,
   NORMAL_ADVANCE_CHOICE_SOURCE,
 } from "../corp/normal-advance-choice";
 import { bindSelectedCorpScoreChoiceContinuation } from "../corp/score/score-choice-continuation";
@@ -4091,18 +4093,61 @@ function buildCorpDomain(
       corpDefensiveUpgradePlacement(input, candidate, scoreProjects) !==
       undefined,
   );
-  const advanceRewards = normalAdvanceChoiceSignals(input, candidates);
+  const advanceRewards = {
+    score: scoreNormalAdvanceChoiceSignals(
+      input,
+      candidates,
+      scoreProjects,
+      previous,
+    ),
+    ambush: ambushNormalAdvanceChoiceSignals(
+      input,
+      candidates,
+      scoreProjects,
+      previous,
+    ),
+    economy: economyNormalAdvanceChoiceSignals(
+      input,
+      candidates,
+      scoreProjects,
+      previous,
+    ),
+  };
   return {
-    scoreProjects: [...scoreProjects, ...advanceRewards.score],
+    scoreProjects: [
+      ...scoreProjects.filter(
+        (project) =>
+          !advanceRewards.score.some(
+            (reward) => reward.projectId === project.projectId,
+          ),
+      ),
+      ...advanceRewards.score,
+    ],
     remoteProjects,
     defenseNeeds,
     centralDefenseAllocation,
     centralDefenseHqHoldCadence,
     ...(centralDefenseHqHoldSelection ? { centralDefenseHqHoldSelection } : {}),
-    economyNeeds: [...economyNeeds, ...advanceRewards.economy],
+    economyNeeds: [
+      ...economyNeeds.filter(
+        (need) =>
+          !advanceRewards.economy.some(
+            (reward) => reward.needId === need.needId,
+          ),
+      ),
+      ...advanceRewards.economy,
+    ],
     virusPressure,
     punishCampaigns,
-    ambushes: [...ambushes, ...advanceRewards.ambush],
+    ambushes: [
+      ...ambushes.filter(
+        (ambush) =>
+          !advanceRewards.ambush.some(
+            (reward) => reward.ambushId === ambush.ambushId,
+          ),
+      ),
+      ...advanceRewards.ambush,
+    ],
     handManagement: [
       ...handManagement,
       ...corpPunishHandDrawSignals(input, punishCampaigns),

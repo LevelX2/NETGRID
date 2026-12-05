@@ -1,3 +1,7 @@
+import type { DistributeAdvancementCountersEffectImplementation } from "../../ability-engine/definition-types";
+import { quoteAdvancementDistribution } from "../../mechanics/advancement-distribution";
+import { placeAdvancementCounters } from "../counters/place-advancement-counters";
+import { assertAdvancementDistributionBinding } from "../choices/advancement-distribution-binding";
 import {
   advancementTargetIds,
   isInstalledCorpCardAdvanceable,
@@ -18,12 +22,6 @@ export function createTurnCorpRuntime(
 ): import("./turn-corp-runtime-port").TurnCorpRuntimePort {
   const advanceableInstalledCardTargets = advancementTargetIds;
 
-  type AdvancementDistributionMode =
-    | "single_target"
-    | "any_combination"
-    | "exactly_two_targets"
-    | "up_to_distinct_targets_one_each";
-
   type AdvancementDistributionOption = {
     id: string;
     label: string;
@@ -31,17 +29,13 @@ export function createTurnCorpRuntime(
     value: string;
     metadata: NonNullable<ChoiceRequest["options"][number]["metadata"]>;
   };
-
   function advancementPlacementMetadata(
     state: GameState,
     targetId: CardInstanceId,
     amount: number,
   ) {
-    const server = state.corp.servers.find((entry) =>
-      entry.root.includes(targetId),
-    );
-    if (!server)
-      throw new Error("Advancement-Ziel hat keine installierte Position.");
+    const server = state.corp.servers.find((s) => s.root.includes(targetId));
+    if (!server) throw Error("advancement_placement_location_missing");
     const definition = deps.definitionFor(state, targetId);
     return {
       definitionId: definition.id,
@@ -54,140 +48,43 @@ export function createTurnCorpRuntime(
 
   function advancementDistributionOptions(
     state: GameState,
-    amount: number,
-    distribution: AdvancementDistributionMode,
-    installedSinceTurnStart = false,
-  ): AdvancementDistributionOption[] {
-    const targets = advancementTargetIds(state, installedSinceTurnStart);
-    if (amount <= 0) return [];
-    if (distribution === "single_target") {
-      return targets.map((targetId) => {
-        const title = deps.definitionFor(state, targetId).title;
-        const label = `${amount} Advancement-Counter auf ${title}`;
-        const zone = deps.mustInstance(state.cardInstances, targetId).zone;
-        if (zone.side !== "corp" || zone.zone !== "serverRoot")
-          throw new Error("advancement_placement_location_missing");
+    effect: DistributeAdvancementCountersEffectImplementation,
+  ) {
+    return quoteAdvancementDistribution(state, effect).placements.map(
+      (placements) => {
+        const label = placements.length
+          ? placements
+              .map(
+                ([id, n]) => `${n} auf ${deps.definitionFor(state, id).title}`,
+              )
+              .join(", ")
+          : "Keine Advancement-Counter legen";
         return {
-          id: `placement_${deps.sanitizeId(targetId)}_${amount}`,
+          id: placements.length
+            ? `placement_${placements.map(([id, n]) => `${deps.sanitizeId(id)}_${n}`).join("_")}`
+            : "placement_none",
           label,
           publicLabel: label,
-          value: `${targetId}:${amount}`,
+          value: placements.length
+            ? placements.map(([id, n]) => `${id}:${n}`).join("|")
+            : "none",
           metadata: {
-            targetServerId: zone.serverId,
-            placements: [advancementPlacementMetadata(state, targetId, amount)],
-          },
-        };
-      });
-    }
-    if (distribution === "up_to_distinct_targets_one_each") {
-      const options: AdvancementDistributionOption[] = [
-        {
-          id: "placement_none",
-          label: "Keine Advancement-Counter legen",
-          publicLabel: "Keine Advancement-Counter legen",
-          value: "none",
-          metadata: { placements: [] },
-        },
-      ];
-      for (let firstIndex = 0; firstIndex < targets.length; firstIndex += 1) {
-        const firstTargetId = deps.mustArrayValue(
-          targets,
-          firstIndex,
-          "Advancement-Ziel fehlt.",
-        );
-        const firstTitle = deps.definitionFor(state, firstTargetId).title;
-        const singleLabel = `1 Advancement-Counter auf ${firstTitle}`;
-        options.push({
-          id: `placement_${deps.sanitizeId(firstTargetId)}_one`,
-          label: singleLabel,
-          publicLabel: singleLabel,
-          value: `${firstTargetId}:1`,
-          metadata: {
-            placements: [advancementPlacementMetadata(state, firstTargetId, 1)],
-          },
-        });
-        for (
-          let secondIndex = firstIndex + 1;
-          secondIndex < targets.length;
-          secondIndex += 1
-        ) {
-          const secondTargetId = deps.mustArrayValue(
-            targets,
-            secondIndex,
-            "Advancement-Ziel fehlt.",
-          );
-          const secondTitle = deps.definitionFor(state, secondTargetId).title;
-          const label = `Je 1 Advancement-Counter auf ${firstTitle} und ${secondTitle}`;
-          options.push({
-            id: `placement_${deps.sanitizeId(firstTargetId)}_${deps.sanitizeId(
-              secondTargetId,
-            )}`,
-            label,
-            publicLabel: label,
-            value: `${firstTargetId}:1|${secondTargetId}:1`,
-            metadata: {
-              placements: [
-                advancementPlacementMetadata(state, firstTargetId, 1),
-                advancementPlacementMetadata(state, secondTargetId, 1),
-              ],
-            },
-          });
-        }
-      }
-      return options;
-    }
-    const options: AdvancementDistributionOption[] = [];
-    const build = (
-      targetIndex: number,
-      remaining: number,
-      placements: Array<[CardInstanceId, number]>,
-    ): void => {
-      if (distribution === "exactly_two_targets" && placements.length > 2)
-        return;
-      if (targetIndex >= targets.length) {
-        if (remaining !== 0 || placements.length === 0) return;
-        if (distribution === "exactly_two_targets" && placements.length !== 2)
-          return;
-        const label = placements
-          .map(([targetId, placed]) => {
-            const title = deps.definitionFor(state, targetId).title;
-            return `${placed} auf ${title}`;
-          })
-          .join(", ");
-        options.push({
-          id: `placement_${placements
-            .map(
-              ([targetId, placed]) => `${deps.sanitizeId(targetId)}_${placed}`,
-            )
-            .join("_")}`,
-          label,
-          publicLabel: label,
-          value: placements
-            .map(([targetId, placed]) => `${targetId}:${placed}`)
-            .join("|"),
-          metadata: {
-            placements: placements.map(([targetId, placed]) =>
-              advancementPlacementMetadata(state, targetId, placed),
+            ...(placements.length === 1
+              ? {
+                  targetServerId: advancementPlacementMetadata(
+                    state,
+                    placements[0]![0],
+                    placements[0]![1],
+                  ).serverId,
+                }
+              : {}),
+            placements: placements.map(([id, n]) =>
+              advancementPlacementMetadata(state, id, n),
             ),
           },
-        });
-        return;
-      }
-      const targetId = deps.mustArrayValue(
-        targets,
-        targetIndex,
-        "Advancement-Ziel fehlt.",
-      );
-      for (let placed = remaining; placed >= 0; placed -= 1) {
-        build(
-          targetIndex + 1,
-          remaining - placed,
-          placed > 0 ? [...placements, [targetId, placed]] : placements,
-        );
-      }
-    };
-    build(0, amount, []);
-    return options;
+        };
+      },
+    );
   }
 
   function startCardImplementationAdvancementDistributionChoice(
@@ -195,25 +92,17 @@ export function createTurnCorpRuntime(
     legalAction: LegalAction,
     sourceCardId: CardInstanceId,
     sourceDefinitionId: CardDefinitionId,
-    amount: number,
-    distribution: AdvancementDistributionMode,
+    effect: DistributeAdvancementCountersEffectImplementation,
+    sourceAbilityId: number,
+    effectIndex: number,
   ): { publicPayload?: Record<string, string | number | boolean> } {
-    const installedSinceTurnStart =
-      legalAction.payload?.advancementInstalledSinceTurnStart === true;
-    const options = advancementDistributionOptions(
-      state,
-      amount,
-      distribution,
-      installedSinceTurnStart,
-    );
-    if (options.length === 0)
-      throw new Error("Die Karte findet kein advancebares installiertes Ziel.");
-    if (state.pendingChoice)
-      throw new Error("Es ist bereits eine Choice offen.");
+    const options = advancementDistributionOptions(state, effect);
+    if (!options.length || state.pendingChoice)
+      throw Error("advancement_distribution_unavailable");
     state.pendingChoice = {
-      choiceId: `p3_34_advancement_distribution_${state.stateVersion + 1}`,
+      choiceId: `advancement_distribution_${state.stateVersion + 1}`,
       side: "corp",
-      source: `p3_34.distribute_advancement:${sourceDefinitionId}:${sourceCardId}:${amount}:${distribution}:${state.stateVersion + 1}:${installedSinceTurnStart ? "since_turn_start" : "any"}`,
+      source: `p3_34.distribute_advancement:${sourceDefinitionId}:${sourceCardId}`,
       prompt: "Advancement-Counter legen",
       presentationKey: "advancement_placement",
       sourceCardInstanceId: sourceCardId,
@@ -223,14 +112,27 @@ export function createTurnCorpRuntime(
       minSelections: 1,
       maxSelections: 1,
       stateVersion: state.stateVersion + 1,
-      visibility: installedSinceTurnStart ? "private_to_side" : "public",
+      visibility: effect.installedSinceTurnStart ? "private_to_side" : "public",
+      advancementDistribution: {
+        originActionId: legalAction.actionId,
+        sourceAbilityId,
+        effectIndex,
+        effect: {
+          amount: effect.amount,
+          distribution: effect.distribution,
+          ...(effect.installedSinceTurnStart
+            ? { installedSinceTurnStart: true }
+            : {}),
+        },
+      },
     };
+    assertAdvancementDistributionBinding(state, state.pendingChoice);
     legalAction.payload = {
-      ...(legalAction.payload ?? {}),
+      ...legalAction.payload,
       sourceDefinitionId,
       advancementCounterChoiceOpened: true,
-      advancementCounterChoiceMode: distribution,
-      advancementCounterAmount: amount,
+      advancementCounterChoiceMode: effect.distribution,
+      advancementCounterAmount: effect.amount,
       eligiblePlacementCount: options.length,
     };
     return { publicPayload: legalAction.payload };
@@ -240,102 +142,19 @@ export function createTurnCorpRuntime(
     value: string,
   ): Array<[CardInstanceId, number]> {
     if (value === "none") return [];
-    if (!value) throw new Error("Advancement-Choice hat keine Auswahl.");
+    if (!value) throw Error("advancement_distribution_value_missing");
     return value.split("|").map((entry) => {
-      const [targetId, rawAmount] = entry.split(":");
-      const amount = Number(rawAmount);
-      if (!targetId || !Number.isInteger(amount) || amount <= 0)
-        throw new Error(
-          "Advancement-Choice enthaelt ungueltige Placement-Daten.",
-        );
-      return [targetId as CardInstanceId, amount];
+      const parts = entry.split(":");
+      const amount = Number(parts[1]);
+      if (
+        parts.length !== 2 ||
+        !parts[0] ||
+        !Number.isSafeInteger(amount) ||
+        amount <= 0
+      )
+        throw Error("advancement_distribution_value_invalid");
+      return [parts[0] as CardInstanceId, amount];
     });
-  }
-
-  function sourcePartsForP334Choice(source: string): {
-    sourceDefinitionId: CardDefinitionId;
-    sourceCardId: CardInstanceId;
-    amount: number;
-    mode: AdvancementDistributionMode;
-    installedSinceTurnStart: boolean;
-  } {
-    const [
-      ,
-      sourceDefinitionIdToken,
-      sourceCardId,
-      rawAmount,
-      mode,
-      ,
-      targetScope,
-    ] = source.split(":");
-    const sourceDefinitionId = parseCardDefinitionIdToken(
-      sourceDefinitionIdToken,
-    );
-    const amount = Number(rawAmount);
-    if (
-      !sourceDefinitionId ||
-      !sourceCardId ||
-      !Number.isInteger(amount) ||
-      amount <= 0 ||
-      (targetScope !== "any" && targetScope !== "since_turn_start") ||
-      (mode !== "single_target" &&
-        mode !== "any_combination" &&
-        mode !== "exactly_two_targets" &&
-        mode !== "up_to_distinct_targets_one_each")
-    )
-      throw new Error("Advancement-Choice hat ungueltige Quelldaten.");
-    return {
-      sourceDefinitionId: sourceDefinitionId as CardDefinitionId,
-      sourceCardId: sourceCardId as CardInstanceId,
-      amount,
-      mode,
-      installedSinceTurnStart: targetScope === "since_turn_start",
-    };
-  }
-
-  function validateAdvancementDistribution(
-    state: GameState,
-    placements: Array<[CardInstanceId, number]>,
-    amount: number,
-    mode: AdvancementDistributionMode,
-    installedSinceTurnStart = false,
-  ): void {
-    const eligibleTargets = new Set(
-      advancementTargetIds(state, installedSinceTurnStart),
-    );
-    const seen = new Set<CardInstanceId>();
-    let total = 0;
-    for (const [targetId, placed] of placements) {
-      if (!eligibleTargets.has(targetId))
-        throw new Error(
-          "Advancement-Counter duerfen nur auf advancebare Ziele.",
-        );
-      if (!Number.isSafeInteger(placed) || placed <= 0 || seen.has(targetId))
-        throw new Error(
-          "Advancement-Verteilung braucht verschiedene Ziele und positive Mengen.",
-        );
-      seen.add(targetId);
-      total += placed;
-      if (mode === "up_to_distinct_targets_one_each") {
-        if (placed !== 1)
-          throw new Error("Team Restructuring legt nur je einen Counter.");
-      }
-    }
-    if (mode === "up_to_distinct_targets_one_each") {
-      if (total > amount)
-        throw new Error("Team Restructuring braucht bis zu zwei Ziele.");
-      return;
-    }
-    if (mode === "exactly_two_targets" && placements.length !== 2)
-      throw new Error(
-        "Advancement-Verteilung braucht genau zwei verschiedene Ziele.",
-      );
-    if (mode === "single_target" && placements.length !== 1)
-      throw new Error("advancement_distribution_single_target_required");
-    if (total !== amount)
-      throw new Error(
-        "Die Advancement-Verteilung hat die falsche Counterzahl.",
-      );
   }
 
   function resolveCardImplementationAdvancementDistributionChoice(
@@ -344,71 +163,48 @@ export function createTurnCorpRuntime(
     playerAction: PlayerAction,
   ): void {
     const choice = state.pendingChoice;
-    if (!choice || !choice.source.startsWith("p3_34.distribute_advancement"))
-      throw new Error("Es ist keine Advancement-Counter-Choice offen.");
-    const selectedOptionId = deps.selectedChoiceIds(
-      playerAction.selectedChoices,
-    )[0];
-    const selectedOption = choice.options.find(
-      (option) => option.id === selectedOptionId,
+    if (
+      !choice ||
+      choice.side !== "corp" ||
+      legalAction.side !== "corp" ||
+      choice.stateVersion !== state.stateVersion ||
+      legalAction.payload?.choiceId !== choice.choiceId
+    )
+      throw Error("advancement_distribution_choice_binding_invalid");
+    const effect = assertAdvancementDistributionBinding(state, choice);
+    const selected = deps.selectedChoiceIds(playerAction.selectedChoices);
+    const option = choice.options.find(
+      (o) => o.id === selected[0] && o.selectable !== false,
     );
-    if (!selectedOption || typeof selectedOption.value !== "string")
-      throw new Error("Die Advancement-Counter-Choice braucht eine Auswahl.");
-    const {
-      sourceDefinitionId,
-      sourceCardId,
-      amount,
-      mode,
-      installedSinceTurnStart,
-    } = sourcePartsForP334Choice(choice.source);
-    const placements = parseAdvancementDistributionValue(selectedOption.value);
-    validateAdvancementDistribution(
+    if (selected.length !== 1 || !option || typeof option.value !== "string")
+      throw Error("advancement_distribution_selection_invalid");
+    const placements = parseAdvancementDistributionValue(option.value);
+    const sourceCardId = choice.sourceCardInstanceId!;
+    const sourceDefinitionId = choice.sourceCardDefinitionId!;
+    placeAdvancementCounters(
       state,
+      legalAction,
+      { sourceCardId, sourceDefinitionId },
+      effect,
       placements,
-      amount,
-      mode,
-      installedSinceTurnStart,
     );
-    for (const [targetId, placed] of placements) {
-      deps.mustInstance(state.cardInstances, targetId).advancementCounters +=
-        placed;
-    }
-    const firstTargetId = placements[0]?.[0];
     legalAction.payload = {
-      ...(legalAction.payload ?? {}),
+      ...legalAction.payload,
       sourceDefinitionId,
       cardId: sourceCardId,
       v1919OperationAbility: "add_advancement_counters",
       advancementCounterChoiceResolved: true,
-      advancementCounterChoiceMode: mode,
-      advancementCountersAdded: placements.reduce(
-        (sum, [, placed]) => sum + placed,
-        0,
-      ),
-      addedAdvancementCounters: placements.reduce(
-        (sum, [, placed]) => sum + placed,
-        0,
-      ),
+      advancementCounterChoiceMode: effect.distribution,
+      advancementCountersAdded: placements.reduce((sum, [, n]) => sum + n, 0),
+      addedAdvancementCounters: placements.reduce((sum, [, n]) => sum + n, 0),
       targetCount: placements.length,
-      advancementCounterTargetCardIds: placements
-        .map(([targetId]) => targetId)
-        .join(","),
+      advancementCounterTargetCardIds: placements.map(([id]) => id).join(","),
       targetCardDefinitionIds: placements
-        .map(([targetId]) => deps.definitionFor(state, targetId).id)
+        .map(([id]) => deps.definitionFor(state, id).id)
         .join(","),
       advancementCounterDistribution: placements
-        .map(([targetId, placed]) => `${deps.sanitizeId(targetId)}:${placed}`)
+        .map(([id, n]) => `${deps.sanitizeId(id)}:${n}`)
         .join(","),
-      ...(firstTargetId
-        ? {
-            targetCardId: firstTargetId,
-            targetCardDefinitionId: deps.definitionFor(state, firstTargetId).id,
-            advancementCountersAfter: deps.mustInstance(
-              state.cardInstances,
-              firstTargetId,
-            ).advancementCounters,
-          }
-        : {}),
     };
     delete state.pendingChoice;
   }
@@ -696,8 +492,6 @@ export function createTurnCorpRuntime(
     advancementDistributionOptions,
     startCardImplementationAdvancementDistributionChoice,
     parseAdvancementDistributionValue,
-    sourcePartsForP334Choice,
-    validateAdvancementDistribution,
     resolveCardImplementationAdvancementDistributionChoice,
     movableAdvancementSourceIds,
     moveAdvancementOptions,

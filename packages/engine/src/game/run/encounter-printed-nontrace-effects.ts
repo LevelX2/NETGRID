@@ -1121,6 +1121,7 @@ function startTrashProgramChoice(
     }),
     prompt: `${input.definition.title}: installiertes Programm zum Trashing wählen.`,
     presentationKey: "trash_installed_program",
+    runnerProgramTrashProjection: true,
     kind: "select_cards",
     options: trashProgramTargets(host.state, input.subroutine).map(
       (cardId) => ({

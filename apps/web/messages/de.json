@@ -2412,7 +2412,7 @@
       "normalAdvanceTarget": "{card} in {server}, Position {position}",
       "normalAdvanceBasic": "{subject} entwickelt {target}: 1 Aktion und 1 Credit für 1 Entwicklungsmarker.",
       "normalAdvanceOpened": "{source}: Korp wählt, ob sie {cost, plural, one {# Credit} other {# Credits}} für {amount, plural, one {# zusätzlichen Entwicklungsmarker} other {# zusätzliche Entwicklungsmarker}} auf {target} bezahlt.",
-      "normalAdvancePaid": "{source}: Korp bezahlt {cost, plural, one {# Credit} other {# Credits}} und legt {amount, plural, one {# zusätzlichen Entwicklungsmarker} other {# zusätzliche Entwicklungsmarker}} auf {target}.",
+      "normalAdvancePaid": "{source}: Korp bezahlt {cost, plural, one {# Credit} other {# Credits}} und legt zusätzliche Entwicklungsmarker: {placements}.",
       "normalAdvanceDeclined": "{source}: Korp verzichtet auf zusätzliche Entwicklungsmarker auf {target}.",
       "normalMaintenanceDraw_opened": "Wartung an {target} abgeschlossen. {source}: Runner wählt, ob er {amount} Karten zieht.",
       "normalMaintenanceDraw_declined": "{source}: Nach der Wartung an {target} auf das Ziehen verzichtet.",

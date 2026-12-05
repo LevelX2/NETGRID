@@ -1,3 +1,5 @@
+import type { RunnerProgramTrashQuote } from "./runner-program-trash-quote";
+export type { RunnerProgramTrashQuote } from "./runner-program-trash-quote";
 export type { CorpIceRezDerezDiscount } from "./corp-ice-rez-payment";
 export type {
   CorpRootRezPreparationQuote,
@@ -629,6 +631,8 @@ export type ResolvedGameEffect<Id extends string | number = string> = {
   counterMutation?: PublicCounterMutation;
   /** Public recipient of a continuous strength contribution change. */
   targetCardInstanceId?: CardInstanceId;
+  /** Identity of the counter recipient, only when publicly known. */
+  targetCardDefinitionId?: CardDefinitionId;
   tagsAdded?: number;
   runnerTagsAfter?: number;
   redactedKind?: string;
@@ -1329,6 +1333,9 @@ export type ChoiceOption = {
     exchangedCardInstanceId?: CardInstanceId;
     exchangedDefinitionId?: CardDefinitionId;
     sourceRootPosition?: number;
+    /** Exact root-rez expense in this paid marker branch; not a future LegalAction. */
+    targetRezQuoteComplete?: boolean;
+    targetRezCredits?: number;
     sourceCardInstanceId?: CardInstanceId;
     targetCardInstanceId?: CardInstanceId;
   };
@@ -1368,6 +1375,7 @@ export type TemporaryProgramInstallReturn = {
 };
 
 export type VisibleChoiceOption = ChoiceOption & {
+  runnerProgramTrashQuote?: RunnerProgramTrashQuote;
   card?: VisibleCard;
   hqInstallRezOptionQuote?: CorpOptionalRezChoiceQuote;
   /** Public mode effects for UI presentation, without execution bindings. */
@@ -1378,7 +1386,26 @@ export type VisibleChoiceOption = ChoiceOption & {
   };
 };
 
+export type AdvancementDistributionParameters = {
+  amount: number;
+  distribution:
+    | "single_target"
+    | "any_combination"
+    | "exactly_two_targets"
+    | "up_to_distinct_targets_one_each";
+  installedSinceTurnStart?: true;
+};
+
 export type ChoiceRequest = {
+  /** Requests a conditional Engine projection of each selectable program removal. */
+  runnerProgramTrashProjection?: true;
+  /** Private receipt for the already paid, exactly bound distribution effect. */
+  advancementDistribution?: {
+    originActionId: string;
+    sourceAbilityId: number;
+    effectIndex: number;
+    effect: AdvancementDistributionParameters;
+  };
   corpScoredIceInstall?: {
     remaining: number;
     usedServerIds: Exclude<ServerId, "new_remote">[];
@@ -2785,6 +2812,7 @@ export type GameState = {
     serverIds: Array<Exclude<ServerId, "new_remote">>;
   };
   pendingNormalAdvanceRewards?: {
+    originActionId: string;
     turnSerial: number;
     serverId: Exclude<ServerId, "new_remote">;
     targetCardId: CardInstanceId;

@@ -17,6 +17,8 @@ export type CorpIceRezPaymentSource = {
   sourceCardInstanceId: CardInstanceId;
   sourceDefinitionId: CardDefinitionId;
   available: number;
+  /** Source eligibility is independent of the consequence at zero credits. */
+  availability: "corp_scored" | "corp_rezzed_root";
   onEmpty: "retain" | "trash_source";
   /** Exact compulsory contribution. This source is never a selectable option. */
   automaticAmount?: number;

@@ -81,11 +81,16 @@ export function allocateCurrentIceRezPayment(
     if (
       !source?.known ||
       source.definitionId !== s.sourceDefinitionId ||
+      source.controller !== "corp" ||
       source.maintenance ||
       (source.counters?.bit ?? 0) !== s.available ||
-      (s.onEmpty === "retain"
+      (s.availability === "corp_scored"
         ? !input.playerView.own.scoreArea.includes(source)
-        : source.rezzed !== true)
+        : s.availability !== "corp_rezzed_root" ||
+          source.rezzed !== true ||
+          !input.playerView.servers.some((server) =>
+            server.root.includes(source),
+          ))
     )
       return undefined;
   }
@@ -97,8 +102,8 @@ export function allocateCurrentIceRezPayment(
     .filter((s) => s.automaticAmount === undefined)
     .sort(
       (a, b) =>
-        Number(b.onEmpty === "trash_source") -
-          Number(a.onEmpty === "trash_source") ||
+        Number(b.availability === "corp_rezzed_root") -
+          Number(a.availability === "corp_rezzed_root") ||
         a.sourceCardInstanceId.localeCompare(b.sourceCardInstanceId),
     );
   for (const source of ordered) {

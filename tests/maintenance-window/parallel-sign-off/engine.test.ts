@@ -48,9 +48,11 @@ it.each([1, 2])(
       addedAdvancementCounters: 3,
       targetCount: 2,
       hiddenTargetCount: 2,
-      advancementPlacements: [
-        { amount: firstAmount, serverId: "r1", rootPosition: 1 },
-        { amount: 3 - firstAmount, serverId: "r2", rootPosition: 1 },
+      resolvedEffects: [
+        { kind: "counter_change", sourceDefinitionId: CARD, counterMutation: { counterType: "advancement", amount: firstAmount,
+          scope: { kind: "installed_corp_card", serverId: "r1", area: "root", positionKey: "root:0" } } },
+        { kind: "counter_change", sourceDefinitionId: CARD, counterMutation: { counterType: "advancement", amount: 3-firstAmount,
+          scope: { kind: "installed_corp_card", serverId: "r2", area: "root", positionKey: "root:0" } } },
       ],
     });
     for (const side of ["corp", "runner"] as const) {

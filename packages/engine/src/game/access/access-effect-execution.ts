@@ -1111,6 +1111,7 @@ export function startInstalledRunnerHardwareAndProgramTrashChoice(
     choiceId: `classic_shock_treatment_programs_${host.state.stateVersion + 1}`,
     side: "corp",
     source: `classic.shock_treatment_programs:${cardId}:${effectIndex}:${accessZone}:${host.state.stateVersion + 1}`,
+    runnerProgramTrashProjection: true,
     prompt: `${definition.title}: Zwei Runner-Programme zum Trashen wählen`,
     kind: "select_cards",
     minSelections: selections,
