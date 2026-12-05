@@ -38,24 +38,7 @@ export function workerTimeLimitMs(task: {
       basicDesignCapacity(task.basicDesign.targetIds.length).timeLimitMinutes *
       60000
     );
-  const review = task.workflow;
-  const fullSet =
-    review?.targetIds.length === 0 &&
-    [
-      "set-reviewer",
-      "balance-reviewer",
-      "rules-editor",
-      "naming-editor",
-    ].includes(task.roleId);
-  const sharedRules =
-    review?.targetIds.length === 1 &&
-    review.targetIds[0] === "set-rules" &&
-    ["balance-reviewer", "rules-editor"].includes(task.roleId);
-  return review &&
-    ["review", "final_review"].includes(review.kind) &&
-    (fullSet || sharedRules)
-    ? 45 * 60000
-    : 15 * 60000;
+  return 45 * 60000;
 }
 
 export class StudioController {
@@ -146,15 +129,16 @@ export class StudioController {
       const token = task.attemptToken!;
       const abort = new AbortController();
       this.active.set(task.id, abort);
+      const timeLimitMs = workerTimeLimitMs(task);
       const timeout = setTimeout(
         () =>
           abort.abort(
             new StudioError(
               "TASK_TIMEOUT",
-              "Zeitfenster des Agentenauftrags überschritten.",
+              `Zeitfenster des Agentenauftrags nach ${timeLimitMs / 60000} Minuten überschritten (Rolle: ${task.roleId}).`,
             ),
           ),
-        workerTimeLimitMs(task),
+        timeLimitMs,
       );
       const done = this.executeTask(task, input, token, abort)
         .catch((error) => {

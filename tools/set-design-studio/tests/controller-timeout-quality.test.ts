@@ -120,7 +120,7 @@ for (const roleId of [
   "naming-editor",
   "set-reviewer",
 ]) {
-  test(`${roleId}: vollständiger Setreview erhält das globale Zeitfenster`, () => {
+  test(`${roleId}: Karten-, Vertrags- und Setprüfungen erhalten 45 Minuten`, () => {
     assert.equal(
       workerTimeLimitMs({
         roleId,
@@ -133,20 +133,19 @@ for (const roleId of [
         roleId,
         workflow: { kind: "review", targetIds: ["set-rules"] },
       }),
-      (roleId === "balance-reviewer" || roleId === "rules-editor" ? 45 : 15) *
-        60000,
+      45 * 60000,
     );
     assert.equal(
       workerTimeLimitMs({
         roleId,
         workflow: { kind: "review", targetIds: ["card:mw-r04"] },
       }),
-      15 * 60000,
+      45 * 60000,
     );
   });
 }
 
-test("Schlussprüfung erhält das volle Setfenster, Autoren- und Metaaufträge werden nicht umklassifiziert", () => {
+test("Schlussprüfung, Autoren- und Metaaufträge erhalten jeweils 45 Minuten", () => {
   assert.equal(
     workerTimeLimitMs({
       roleId: "set-reviewer",
@@ -159,13 +158,86 @@ test("Schlussprüfung erhält das volle Setfenster, Autoren- und Metaaufträge w
       roleId: "designer-world",
       workflow: { kind: "design", targetIds: [] },
     }),
-    15 * 60000,
+    45 * 60000,
   );
   assert.equal(
     workerTimeLimitMs({
       roleId: "review-acceptance",
       workflow: { kind: "acceptance", targetIds: [] },
     }),
-    15 * 60000,
+    45 * 60000,
   );
+});
+
+for (const kind of ["elaboration", "specialist"])
+  test(`Kartenauftrag ${kind} erhält auch ohne Projektworkflow 45 Minuten`, () => {
+    assert.equal(
+      workerTimeLimitMs({
+        roleId: "rules-editor",
+        basicDesign: { kind, targetIds: ["card:vorfertigungslinie"] },
+      }),
+      45 * 60000,
+    );
+  });
+
+test("Die Regelprüfung einer Einzelkarte läuft über 15 Minuten und endet erst nach 45 Minuten", async (t) => {
+  t.mock.timers.enable({ apis: ["setTimeout"] });
+  const task = {
+    id: "card-rules-task",
+    roleId: "rules-editor",
+    attemptToken: "attempt",
+    status: "running",
+    basicDesign: {
+      kind: "specialist",
+      targetIds: ["card:vorfertigungslinie"],
+    },
+  };
+  let claimed = false;
+  let signal: AbortSignal | undefined;
+  let failure: unknown;
+  const store = {
+    heartbeat() {},
+    advanceProject() {},
+    closed: false,
+    executionState: () => ({
+      tasks: [task],
+      run: { limits: { concurrency: 1 } },
+    }),
+    snapshot: () => ({ events: [], tasks: [task] }),
+    claim: () => {
+      if (claimed) return null;
+      claimed = true;
+      return { task, input: {} };
+    },
+    fail: (_id: string, _token: string, error: unknown) => {
+      failure = error;
+    },
+  } as unknown as StudioStore;
+  const adapter = {
+    execute: async (_input, _session, _callbacks, abort) => {
+      signal = abort;
+      return await new Promise((_resolve, reject) =>
+        abort.addEventListener("abort", () => reject(abort.reason), {
+          once: true,
+        }),
+      );
+    },
+  } as AgentAdapter;
+  const controller = new StudioController(
+    store,
+    adapter,
+    fileURLToPath(new URL("../../..", import.meta.url)),
+  );
+  controller.tick();
+  assert.ok(signal);
+  t.mock.timers.tick(15 * 60000);
+  assert.equal(signal.aborted, false);
+  t.mock.timers.tick(30 * 60000 - 1);
+  assert.equal(signal.aborted, false);
+  t.mock.timers.tick(1);
+  assert.equal(signal.aborted, true);
+  await new Promise((resolve) => setImmediate(resolve));
+  assert.equal((failure as { code: string }).code, "TASK_TIMEOUT");
+  assert.match((failure as Error).message, /45 Minuten.*rules-editor/);
+  assert.equal(controller.active.size, 0);
 });
