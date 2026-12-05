@@ -4,6 +4,7 @@ import { requireVisibleCardDefinition } from "../runtime/visible-agenda-facts";
 import { quoteAgendaDefinitionScorePoints } from "@netgrid/engine";
 import { corpInstalledAdvancementPreparations } from "./corp-installed-advancement-preparation";
 import { planningCardFactsByDefinitionId } from "@netgrid/cards/planning";
+import { scoreNormalAdvanceCompletions } from "../corp/score/score-normal-advance-completion";
 import type { ActionSemanticCandidate } from "../action-semantic-candidate-types";
 import {
   type AiDecisionInput,
@@ -27,32 +28,8 @@ import {
 
 const AI_HINTS_BY_CARD = createAiHintsByCard();
 
-export type CorpScoreConversionStepKind =
-  | "rez_score_support"
-  | "recover_score_support"
-  | "gain_action_capacity"
-  | "install_score_target"
-  | "place_advancement"
-  | "move_advancement"
-  | "basic_advance"
-  | "score_ready";
-
-export type CorpScoreConversionStep = {
-  kind: CorpScoreConversionStepKind;
-  actionId?: string;
-  sourceCardId?: string;
-  recoveredCardId?: string;
-  targetCardId: string;
-  targetServerId: string;
-  advancementAmount: number;
-  offTargetAdvancementAmount?: number;
-  offTargetCardId?: string;
-  sourceOpportunityCost?: number;
-  clickCost: number;
-  creditCost: number;
-  generatedClicks: number;
-  evidence: string[];
-};
+import type { CorpScoreConversionStep } from "./corp-score-conversion-contracts";
+export type { CorpScoreConversionStep, CorpScoreConversionStepKind } from "./corp-score-conversion-contracts";
 
 export type CorpScoreConversionPath = {
   /** One exact current Economy step, before the projected score sequence. */
@@ -524,14 +501,14 @@ function visitCapabilityCombinations(params: {
   initialCounters: number;
   onCandidate: (candidate: CandidatePath) => void;
 }): void {
-  const basicAdvanceCount = Math.max(0, params.remaining);
-  if (
-    basicAdvanceCount <= params.clicks &&
-    basicAdvanceCount <= params.credits
-  ) {
-    const basicSteps = Array.from({ length: basicAdvanceCount }, () =>
-      basicAdvanceStep(params.target),
-    );
+  const quoted = scoreNormalAdvanceCompletions(params.input,
+    params.target.card.instanceId, params.target.serverId, Math.max(0,params.remaining), params.steps);
+  const completions = quoted === undefined
+    ? [Array.from({ length: Math.max(0,params.remaining) }, () => basicAdvanceStep(params.target))]
+    : quoted;
+  for (const basicSteps of completions) {
+    if (basicSteps.reduce((sum,s) => sum + s.clickCost,0) > params.clicks ||
+        basicSteps.reduce((sum,s) => sum + s.creditCost,0) > params.credits) continue;
     params.onCandidate(
       completedPath(
         params.input,

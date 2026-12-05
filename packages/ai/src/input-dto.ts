@@ -1228,6 +1228,10 @@ function sanitizePlayerView(
     servers: view.servers.map((server) => ({
       id: server.id,
       label: server.label,
+      ...(view.side === "corp" && server.corpAdvancePlanQuote ? {
+        corpAdvancePlanQuote: sanitizeCorpAdvancePlanQuote(
+          server.corpAdvancePlanQuote, server.id, view.stateVersion),
+      } : {}),
       ...(view.side === "runner" && server.runnerAgendaStealCostQuote
         ? {
             runnerAgendaStealCostQuote: sanitizeRunnerServerStealCostQuote(
@@ -1535,6 +1539,33 @@ export function sanitizeCorpPunishRouteQuoteSet(
 
 function sanitizeVisibleCard(card: VisibleCard): VisibleCard {
   return sanitizeVisibleCardWithOptions(card);
+}
+
+function sanitizeCorpAdvancePlanQuote(
+  quote: NonNullable<PlayerView["servers"][number]["corpAdvancePlanQuote"]>,
+  serverId: PlayerView["servers"][number]["id"],
+  stateVersion: number,
+) {
+  const integer = (n: number) => Number.isSafeInteger(n) && n >= 0;
+  if (quote.schemaVersion !== "corp-basic-advance-plan-v1" ||
+      quote.serverId !== serverId || quote.stateVersion !== stateVersion ||
+      !Array.isArray(quote.basicCreditCosts) || quote.basicCreditCosts.length !== 12 ||
+      !quote.basicCreditCosts.every(integer) ||
+      !Array.isArray(quote.assumedActiveSourceCardIds) ||
+      !quote.assumedActiveSourceCardIds.every(id => typeof id === "string" && id.length > 0) ||
+      !Array.isArray(quote.rewards) ||
+      new Set(quote.rewards.map(r => r.sourceCardId)).size !== quote.rewards.length ||
+      !quote.rewards.every(r => typeof r.sourceCardId === "string" && r.sourceCardId.length > 0 &&
+        integer(r.amount) && r.amount > 0 && integer(r.credits) &&
+        (!r.rez || (typeof r.rez.actionId === "string" && r.rez.actionId.length > 0 && integer(r.rez.credits)))))
+    throw Error("corp_basic_advance_plan_quote_invalid");
+  return {
+    schemaVersion: quote.schemaVersion, serverId, stateVersion,
+    basicCreditCosts: [...quote.basicCreditCosts],
+    assumedActiveSourceCardIds: [...quote.assumedActiveSourceCardIds],
+    rewards: quote.rewards.map(r => ({sourceCardId: r.sourceCardId, amount:r.amount,
+      credits:r.credits, ...(r.rez ? {rez:{actionId:r.rez.actionId, credits:r.rez.credits}} : {})})),
+  };
 }
 
 function sanitizeRunnerServerStealCostQuote(

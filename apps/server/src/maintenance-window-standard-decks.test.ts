@@ -41,7 +41,7 @@ describe("Maintenance Window standard decks", () => {
       for (const deck of decks) {
         const isWerkspreis =
           deck.standardDeckId === "standard_corp_mauerwerk_zum_werkspreis";
-        expect(deck.version).toBe("0.2.0");
+        expect(deck.version).toBe(isWerkspreis ? "0.3.0" : "0.2.0");
         const snapshot = service.standardSnapshot(deck.standardDeckId);
         expect(snapshot.validation).toMatchObject({ ok: true, totalCards: 45 });
         if (side === "corp") expect(snapshot.validation.agendaPoints).toBe(20);
@@ -52,7 +52,7 @@ describe("Maintenance Window standard decks", () => {
         const setCopies = deck.cards
           .filter((c) => cardsById[c.cardId]?.setId === "maintenance-window")
           .reduce((sum, c) => sum + c.quantity, 0);
-        expect(setCopies).toBe(isWerkspreis ? 28 : side === "runner" ? 43 : 45);
+        expect(setCopies).toBe(isWerkspreis ? 30 : side === "runner" ? 43 : 45);
         expect(
           deck.cards.every((c) =>
             ["originalset-v1", "maintenance-window"].includes(
@@ -122,7 +122,7 @@ describe("Maintenance Window standard decks", () => {
     const ice = deck.cards.filter(
       (entry) => cardsById[entry.cardId]!.type === "ice",
     );
-    expect(ice.reduce((sum, entry) => sum + entry.quantity, 0)).toBe(15);
+    expect(ice.reduce((sum, entry) => sum + entry.quantity, 0)).toBe(14);
     expect(
       ice.every((entry) => cardsById[entry.cardId]!.subtypes.includes("wall")),
     ).toBe(true);
@@ -131,17 +131,18 @@ describe("Maintenance Window standard decks", () => {
         (sum, entry) =>
           sum + cardsById[entry.cardId]!.numeric.rezCost! * entry.quantity,
         0,
-      ) / 15,
-    ).toBe(4);
+      ) / 14,
+    ).toBeCloseTo(55 / 14);
     expect(deck.cards).toEqual(
       expect.arrayContaining([
         { cardId: 444, quantity: 3 }, // Crystal Wall: fixed strength 3
-        { cardId: 457, quantity: 3 }, // Fire Wall: fixed strength 4
+        { cardId: 457, quantity: 2 }, // Fire Wall: fixed strength 4
         { cardId: 535, quantity: 2 }, // Experimental AI: program-trash ambush
         { cardId: 564, quantity: 3 }, // Chester Mix: local install discount
         { cardId: 406, quantity: 2 }, // Corporate Downsizing: 3/2 and HQ relief
         { cardId: 507, quantity: 2 }, // Night Shift: economy without hand growth
-        { cardId: 516, quantity: 2 }, // Systematic Layoffs: same-turn 3/x score
+        { cardId: 516, quantity: 1 }, // Systematic Layoffs: independent burst
+        { cardId: 722, quantity: 2 }, // Prefabrication Line: repeatable fast score
         { cardId: 622, quantity: 3 }, // Boreas: outermost strength bonus
         { cardId: 635, quantity: 3 }, // Composite Wall: two stopping subroutines
         { cardId: 672, quantity: 3 }, // Calibration Station: choose Wall
@@ -152,7 +153,7 @@ describe("Maintenance Window standard decks", () => {
     const guide = deck.guide!.contentByLocale;
     for (const locale of ["de", "en"] as const) {
       expect(guide[locale]!.keyCards.map((card) => card.cardId)).toEqual(
-        expect.arrayContaining([406, 516, 535, 564, 672]),
+        expect.arrayContaining([406, 516, 535, 564, 672, 722]),
       );
     }
     expect(deck.cards.filter((entry) => [572, 624, 628].includes(entry.cardId))).toEqual([]);

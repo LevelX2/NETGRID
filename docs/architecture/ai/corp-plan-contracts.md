@@ -37,6 +37,23 @@ Deckstrategie, Hand, Agendaexposition und erwarteter früher Run-Gefahr.
 
 ## 2. `corp.score_agenda`
 
+Normale Entwicklungen mit örtlichen Zusatzmarkern verwenden die aktuelle
+`corpAdvancePlanQuote` des Zielservers. Die Engine bestätigt die verbleibenden
+Grundaktionskosten, den noch unverbrauchten Fortanlass und aktive Quellen
+beziehungsweise exakte aktuelle Rez-Vorbereitungen. Score vergleicht vollständige
+Abschlüsse einschließlich unabhängiger Kopienzahlungen und vorheriger Rezkosten;
+der günstigere finanzierte Abschluss bleibt vor einer bloß kürzeren Linie.
+Quellenändernde Präfixe dürfen die Quote nicht weiterverwenden. Fehlende oder
+veraltete Quotes für vorhandene Markerquellen scheitern sichtbar. Installieren,
+Rezzen und Entwickeln werden an jedem echten Zustand mit aktuellen LegalActions
+neu gebunden; die tatsächliche Bonus-Choice bleibt beim bestehenden Scoreowner.
+Die Quote erscheint ausschließlich in der Korpansicht und wird im KI-DTO strikt
+projiziert. Native Regressionen in
+`corp/score/normal-advance-score-planning.native.test.ts` prüfen Wertungen aus HQ,
+Vorbereitung, Mehrfachkopien, Preisvergleich, verbrauchten Anlass, Budget und
+Sichtbarkeit. Eine Handinstallation als spätere Beschleunigung bleibt an den
+bestehenden zurückgestellten Scoreparent und dessen konkreten Fort gebunden.
+
 Bei der [Verteilung auf genau zwei Ziele](../card-rules/advancement-counter-placement.md)
 bindet die Konversionssuche beide Zielinstanzen und ihre Mengen aus aktuellen
 Engine-Entwicklungsangeboten. Sie zählt höchstens Gesamtmenge minus eins auf

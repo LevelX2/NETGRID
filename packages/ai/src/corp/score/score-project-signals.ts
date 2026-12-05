@@ -2037,7 +2037,10 @@ export function corpScoreAccelerationSetupBinding(
       return (
         source?.definitionId === candidate.sourceDefinitionId &&
         (scoreConversion?.movesAdvancementCounters === true ||
-          scoreConversion?.placesAdvancementCounters === true)
+          scoreConversion?.placesAdvancementCounters === true ||
+          (scoreConversion?.rewardsBasicAdvancement === true &&
+            parent.serverId !== undefined &&
+            candidateTargetIds(candidate).includes(parent.serverId)))
       );
     })
     .sort((left, right) =>
