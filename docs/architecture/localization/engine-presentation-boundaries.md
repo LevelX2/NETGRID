@@ -497,6 +497,19 @@ Nennungen bleiben verknüpft, längere vollständige Namen haben Vorrang vor
 enthaltenen kürzeren Namen. Ohne eindeutige öffentliche Identität entsteht
 keine Kartenverknüpfung; redigierte Einträge erhalten keine Referenzen.
 
+Öffentlich identifizierte Kartenbadges bleiben während des Katalogabrufs
+bedienbar. Ihr Tooltip zeigt den Ladezustand oder einen ausdrücklichen
+Ladefehler in DE/EN/FR. Erneuter Zeigerkontakt, Tastaturfokus oder Anklicken
+fordert fehlgeschlagene Details erneut beim gemeinsamen Katalogkoordinator
+an; laufende und bereits erfolgreiche Abrufe werden nicht dupliziert.
+Der Koordinator lädt nur weiterhin benötigte Definitions-IDs und behält
+die Grenze von zwei gleichzeitigen Abrufen. Nach erfolgreichem Nachladen
+zeigt derselbe Tooltip die Kartenvorschau. Live-Spiel und Replay verwenden
+diesen Pfad; eine fehlgeschlagene Anfrage deaktiviert kein Badge dauerhaft.
+`chronicle-rd-agenda-tooltip.test.tsx` prüft den nummerierten R&D-Zugriff
+mit Agendadiebstahl, Ladezustände und Redaktionsgrenzen;
+`catalog-detail-loader.test.ts` prüft den erneuten Abruf ohne Doppelanfragen.
+
 Nur öffentliche oder für die Betrachtungsseite freigegebene Ereignisfelder
 sind Datenquellen. Texte aus `label`, Regeltexten oder KI-Begründungen werden
 nicht als Mechanikergebnisse geparst. Verdeckte Bewegungen behalten ihre

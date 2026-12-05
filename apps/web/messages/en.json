@@ -2370,6 +2370,8 @@
       "card": "Card: {title}",
       "effect": "Effect: {text}",
       "imageAlt": "Card image {title}",
+      "detailsLoading": "Loading card details …",
+      "detailsLoadFailed": "Card details could not be loaded. Click to retry.",
       "stat": {
         "cost": "Cost",
         "installCost": "Install",

@@ -30,6 +30,7 @@ import { OpponentPanel, PlayerPanel } from "../game-board/SideStatusPanels";
 import { SpecialZonesStrip } from "../game-board/SpecialZonesStrip";
 import { ScoredAgendaOverlay } from "../game-board/ScoredAgendaOverlay";
 import { ChroniclePanel } from "../chronicle/ChroniclePanel";
+import type { ChronicleCardDetailRequests } from "../chronicle/chronicle-card-detail-context";
 import {
   CARD_SCALE_PERCENT_MIN,
   type CardDisplayMode,
@@ -52,6 +53,7 @@ export function ReplayBoard({
   showResourceStats,
   cardPresentationsById,
   cardDetailsById,
+  cardDetailRequests,
   cardDisplayMode,
   chronicleDetailMode,
 }: {
@@ -63,6 +65,7 @@ export function ReplayBoard({
   showResourceStats: boolean;
   cardPresentationsById: PublicCardPresentationsById;
   cardDetailsById: Record<string, CatalogCardDetail>;
+  cardDetailRequests?: ChronicleCardDetailRequests;
   cardDisplayMode: CardDisplayMode;
   chronicleDetailMode: ChronicleDetailMode;
 }) {
@@ -394,6 +397,7 @@ export function ReplayBoard({
             turnContextEvents={publicEvents}
             side={view.side}
             cardDetailsById={cardDetailsById}
+            {...(cardDetailRequests ? { cardDetailRequests } : {})}
             cardPresentationsById={cardPresentationsById}
             displayMode={cardDisplayMode}
             detailMode={chronicleDetailMode}
