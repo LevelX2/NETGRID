@@ -284,6 +284,12 @@ bestätigt die Ansicht lokal.
 
 ## Runner-Zugbeginnreihenfolge
 
+Runner- und Korp-Zugbeginnwahlen liefern `presentationKey: turn_start_order`.
+Aktionsfläche und nummerierte Angebote zeigen in DE/EN/FR den konkreten
+Auftrag zur Effektreihenfolge; die allgemeine Feldkartenauswahl ist dafür
+keine passende Beschriftung. Die lokalen Reihenfolgepräferenzen verändern
+nur die Einreichung derselben angebotenen Choice-Aktion.
+
 Die öffentliche Choice-Projektion kennzeichnet eine offene
 `runner_start.order` mit `runnerStartOrderOpened`, bekannten
 `runnerStartOrderSourceDefinitionIds` und der Zahl verdeckter Quellen.
@@ -296,7 +302,9 @@ Seite und die bekannten Quellen, auch wenn die Wahl aus dem Korp-Abwurf
 entsteht. Die Zeile bleibt nach der Chronikfilterung sichtbar. Die normalen
 Credit-Effekte nennen anschließend jede auszahlende Quelle und ihren
 tatsächlichen Ertrag. `lena-pays-on-time-chronicle.test.tsx` prüft Öffnung,
-Auflösung und ausbleibende Zahlung im gerenderten Panel aus beiden Sichten.
+Auflösung und ausbleibende Zahlung im gerenderten Panel aus beiden Sichten,
+einschließlich beider getrennt benannten Auszahlungen automatisch aufgelöster
+Lena-Kopien ohne zusätzliche Auswahlmeldung.
 
 ## Semantische Chronikdetails und Regressionen
 
