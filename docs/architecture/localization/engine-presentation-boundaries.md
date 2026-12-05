@@ -579,6 +579,18 @@ Trace-Sperren und Counter-Ziele ab. Social Engineering und weitere gemeinsame
 Pfade bleiben außerdem durch `chronicle-localization.test.ts` abgesichert.
 Tests ohne Translator allein belegen den produktiven Informationsgehalt nicht.
 
+Private F&E-Neuordnung mit anschließendem Draw veröffentlicht ausschließlich
+Quelle und Mengen: offener Sortierbeginn, nach der Sortierung noch laufender
+Ziehersatz und tatsächlich nach HQ gezogene Karten bleiben unterscheidbar.
+Der Abschluss übernimmt die Ergebniszahl des gemeinsamen Draw-Owners.
+Die Erfolgsalternative zwischen sämtlichen Zugriffen und Credits nennt beim
+Angebot Quelle, Fort und Betrag, danach die tatsächlich gewählte Alternative
+und den wirklichen Creditgewinn. Diese Ergebnisfelder passieren ausdrücklich
+die öffentliche Kontextprojektion und die Chronik-Unterdrückung;
+`draw-run-alternatives-chronicle.test.ts` prüft die nativen Schritte in
+DE/EN/FR aus beiden Sichten einschließlich Ziehersatz und beider Alternativen.
+Private Kartenidentitäten und Sortierreihenfolgen bleiben verborgen.
+
 Das I18N-Gate liest ICU-Parameter aus dem Parser-AST, einschließlich
 verschachtelter Auswahl- und Pluralzweige. Einfache Wörter in Zweigtexten
 (z. B. `1 {Credit}`) sind keine Parameter. Der Parser wird bereits von der

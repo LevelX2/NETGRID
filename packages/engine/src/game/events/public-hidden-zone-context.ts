@@ -61,6 +61,14 @@ export function applyPublicHiddenZoneContext(
   legalAction: LegalAction,
   context: Record<string, unknown>,
 ): void {
+  const p = legalAction.payload;
+  if (p?.corpRdReorderDrawResolved === true || p?.corpRdReorderDrawPending === true) {
+    if (!Number.isSafeInteger(p.corpRdReorderSourceDefinitionId))
+      throw Error("public_rd_reorder_source_unbound");
+    for (const key of ["corpRdReorderDrawResolved", "corpRdReorderDrawPending", "corpRdReorderSourceDefinitionId",
+      "corpRdReorderArrangedCount", "corpRdReorderDrawnCount", "arrangedCount"])
+      if (typeof p[key] === "number" || typeof p[key] === "boolean") context[key] = p[key];
+  }
   if (legalAction.payload?.hiddenZoneBarrier === true) {
     context.hiddenZoneBarrier = true;
     context.hiddenZoneAction = legalAction.payload.hiddenZoneAction;
