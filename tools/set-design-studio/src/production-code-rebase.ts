@@ -215,7 +215,6 @@ export async function rebaseProductionCode(
   const selected = generators.filter((generator) =>
     generator.outputs.some((file) => files.includes(file)),
   );
-  if (!selected.length) return;
   const scratch = mkdtempSync(path.join(root, "code-rebase-"));
   const index = path.join(scratch, "index");
   const checkout = path.join(scratch, "checkout");
