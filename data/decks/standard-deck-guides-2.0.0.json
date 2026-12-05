@@ -6628,7 +6628,7 @@
             "Ein passender Wallbreaker beantwortet alle 14 ICE. Schnelle Wertungen und angenommene Programmfallen sollen die daraus entstehenden Zeitfenster nutzen.",
             "Systematischer Stellenabbau bindet fünf Credits vor seinem Effekt. Bei fehlender Liquidität oder ohne passende Agenda ist er keine Wirtschaftskarte.",
             "Unkontrolliertes Ziehen kann HQ überfüllen. Personalabbau hilft erst nach seiner eigenen Wertung.",
-            "Die Fassung 0.2.0 ist ein freigegebener Testentwurf. Eine verbesserte Siegquote und die vollständige KI-Ausführung sind noch zu prüfen."
+            "Zwei Linien kosten zusammen sechs Rezkredits, bevor ihre Zusatzmarker bezahlt werden. Wiederholte Wertungen müssen diesen Aufbau rechtzeitig tragen."
           ]
         },
         "en": {
@@ -6677,14 +6677,14 @@
             "Without additional cost modifiers, Corporate Downsizing plus Systematic Layoffs needs six credits and three actions from HQ to scoring. Scoring costs no extra action.",
             "Keep Boreas outermost. Sheet Pile gains wear after its strength boost; repair only for a concrete protection benefit.",
             "Experimental AI must be installed, advanced, rezzed and actually accessed. One counter can threaten the critical breaker; the trap does not guarantee program removal.",
-            "System Housekeeping filters HQ or removes virus counters. Cycles for Lease requires timely rezzing and no successful run on its fort during the preceding Runner turn.",
+            "System Housekeeping filters HQ but does not free hand capacity: after playing it, drawing three and returning one, HQ grows by one card. Cycles for Lease requires timely rezzing and no successful run on its fort during the preceding Runner turn.",
             "The first successful basic advancement consumes the trigger per fort even without an active line. Rezzing later or changing targets does not renew it. Rez only the copies needed; a cheaper closeout can be better than a shorter one."
           ],
           "weaknesses": [
             "One efficient Wallbreaker covers all 14 ICE. Fast scores and accepted program ambushes must convert the available timing windows.",
             "Systematic Layoffs requires five credits before resolving. Without liquidity or a suitable agenda it is not an economy card.",
             "Excessive draw can crowd HQ. Corporate Downsizing helps only after scoring itself.",
-            "Version 0.3.0 is an approved test design. An improved win rate and complete AI execution remain to be tested."
+            "Two lines cost six credits to rez before paying for their extra counters. Repeated scores must justify this setup in time."
           ]
         }
       }

@@ -296,7 +296,16 @@ Kartenpool-Auswahl und Matchstart sind fokussiert geprüft. Die KI führt den
 schnellen Stellenabbau-Wertungsweg in echten Partien aus. Die Linienplanung
 verwendet jetzt eine aktuelle, Korp-private Engine-Quote einschließlich
 Kopienzahlungen, Fortgeschichte und vorbereitendem Rezzen; native Kontrollen
-sichern sofortige Gewinnwertungen und Gegenfälle. Die Investitionsplanung für das
+sichern sofortige Gewinnwertungen und Gegenfälle. Paarung 1013 umfasst 40
+fehlerfreie Spiele gegen die unveränderte Mobile Werkstatt: Runner 22, Korp 18,
+mit 12:8 und 10:10 in den beiden Hälften. Die Linien liefern 32 bezahlte
+Zusatzmarker und unterstützen 19 der 30 Wertungen im Installationszug.
+Alle 10.217 Entscheidungen sind gebunden geprüft; 40 native Replays
+bestätigen sämtliche 10.257 Ereignisse und beide Zufallsaudits.
+Der frühere Korpanteil von 11/40 steigt beschreibend auf 18/40; Kartentausch
+und KI-Erweiterung sind dabei nicht isoliert. Bericht und kompakte Nachweise
+werden lokal in Registry und stabilem Backup gesichert.
+Die Investitionsplanung für das
 bedingte Einkommen von Rechenzeit zu vermieten bleibt offen.
 
 „Salazar Toll Road“ 1.3.0 ersetzt beide Minotaur durch je einen Keeper und
