@@ -1,5 +1,11 @@
 # Wartungsfenster: vollständige Kartenproben
 
+Layoutprüfungen, Schriftmesswerte und Zuschnittabnahmen werden in dieser
+Layoutquelle dokumentiert. Die Illustrationsmanifeste unter `art/` binden
+die Bilddatei, ihren Prompt und die Kartenrevision aus der Illustrationsstufe;
+sie bleiben während der Layoutstufe unverändert. Auch ein reiner Prüfvermerk
+gehört deshalb hierher und wird nicht in das `brief`-Feld eines Bildes geschrieben.
+
 Die Kartenproben verwenden die zehn vorhandenen eigenen Typvorlagen aus
 `docs/ui-designsets/maintenance-window/frames.mjs`. Das Außenformat bleibt
 einheitlich; Rahmen und Textfelder werden pro Typ geführt.
@@ -28,7 +34,7 @@ Alle Kartentypen verwenden in beiden Sprachen durchgängig mattschwarze
 Credit-Münzen mit weißen, zentrierten Beträgen im Regeltext, einschließlich
 Programmen, Icebreakern, Zahlungen und Gewinnen. Die gemeinsame Symbolquelle
 enthält keine goldene Credit-Variante.
-Alle zehn ICE-Karten werden in beiden Sprachen über diese normalen Typrahmen
+Alle 15 ICE-Karten werden in beiden Sprachen über diese normalen Typrahmen
 veröffentlicht. Oben rechts steht die helle Rezkostenzahl
 direkt im grünen Kostenfeld. Wall, Code Gate und Sentry teilen sich dieselbe
 Stärkeanzeige: Mittelpunkt 116/946, Außenradius 64 und Zifferngröße 64 Pixel,
@@ -51,12 +57,10 @@ Bildfenster. `normalCardGeometry` führt diese Vorgabe unabhängig von den
 Studioentwürfen. Überlauf scheitert sichtbar; Schrift und Bildfenster werden
 bei dieser festen Vorgabe nicht automatisch verändert.
 
-Der kanonische Studioentwurf umfasst 65 Karten. Daraus
-entstehen 130 vollständige Proben, je eine deutsche und englische Fassung.
-Titel, Regeltext, gedruckte Werte, Untertypen, MU und Einzigartigkeit kommen
-aus den aktuellen Kartenartefakten. Die alten Pilottexte werden nicht benutzt.
-Alle Proben bleiben Entwürfe; ein vollständiger Satz ist kein Nachweis guter
-Lesbarkeit oder fertiger Druckdaten.
+Der normale Bestand umfasst 100 Karten mit 200 vollständigen deutschen und
+englischen Kartenbildern. Titel, Regeltext, Werte, Untertypen, MU und
+Einzigartigkeit kommen aus den aktuellen regulären CardSpecs. Die Satzmessung
+prüft beide Sprachfassungen vollständig einschließlich Fettdruck und Hinweisen.
 
 Mit `--normal-card-images` erzeugt derselbe Renderer vollständige normale
 Kartenbilder ohne Entwurfsfußzeile. Der Publisher
@@ -113,12 +117,12 @@ vor dem Umbruch, und der SVG-Satz verwendet dieselbe Gewichtung.
 
 Die [gemeinsame Fettschriftregel](../../architecture/card-rules/card-rule-text-formatting-spec.md#keywords-und-typen)
 hebt außerdem vollständige definierte Markernamen bei jeder Nennung hervor:
-Belastungsmarker, Überlastungsmarker und Wiederaufbaumarker sowie ihre
+Verschleißmarker, Überlastungsmarker, Wiederaufbaumarker und Chaos-Virusmarker sowie ihre
 festgelegten Sprachfassungen aus dem Produktglossar, einschließlich Plural-
 und gebeugter Formen.
 Zahlen und allgemeine Markerbezeichnungen bleiben regulär. Neue Mechanikmarker
 werden bei ihrer Definition entsprechend zugeordnet. Lastregler verwendet die
-Hervorhebung sowohl bei der Vergabe als auch bei der Reparatur seiner Belastung.
+Hervorhebung sowohl bei der Vergabe als auch bei der Reparatur seines Verschleißes.
 Agenden heben gezielt Node und Upgrade als Zieltypen hervor; Selbstbezüge auf
 die Agenda bleiben regulär. Wiederaufbauplan verwendet die gekürzte DE-/EN-
 Fassung in zwei Absätzen und passt mit 33,5 beziehungsweise 36 Pixeln in sein
@@ -132,10 +136,8 @@ Innenrand. Typzeile und Regeln beginnen im Standard bei y=669 und y=717;
 der vollständige Text darf bis y=957 reichen. Alle 38 deutschen Operations
 aus Originalset, Proteus und Classic passen mit mindestens 30 Pixeln in
 dieses Standardprofil. Die sieben Wartungsfenster-Operations verwenden
-denselben Rahmen in DE/EN. Für Systempflege wird das Bildfenster anhand
-der gemessenen vollständigen Regeln verkürzt; Papierfläche, Querträger und
-obere Metallteile folgen dem Inset, Kopfzeile und unteres rechtes Gehäuse
-bleiben fest. Der Standard wird nur bei gemessenem Bedarf erweitert.
+denselben Rahmen in DE/EN. Systempflege verwendet nach der Regeltextkürzung wie die übrigen
+Operations das Standardfenster; beide Sprachen erreichen 28,5 Pixel.
 
 Agenda- und
 Icebreakertexte nutzen den unteren Platz links neben ihrem runden Punkte-
@@ -155,17 +157,16 @@ Eine vergrößerte Textfläche ist dafür nicht mehr nötig. Die unveränderte
 Illustration zeigt wieder Steueranlage, Energieverbindung und ICE-Verteidiger
 im vollständigen Standardbildfenster.
 
-Auch Programme beginnen im Standardbildfenster mit 676 × 528 Pixeln und dem
-Regeltext bei y=694. Die Kurzfassung von Lichtbogenlampe / Arc Lamp folgt Argus:
-fette Überschriften `Überlastung:` und `Wartung:` beziehungsweise `Overload:`
-und `Maintenance:`, ausdrückliche Markerentfernung und ein kleiner kursiver
-Klammerhinweis zur Abschaltung. Nur bei gemessenem Platzbedarf vergrößert der
-Renderer wie bei Upgrades die Textfläche; der pauschale Programminset entfällt.
-Dasselbe Messverfahren gilt für Nodes, Hardware, Ressourcen und Operations. Vollständige
-Regeln und der kleinere Hinweis bleiben getrennt; längere Texte erhalten nur
-den tatsächlich benötigten zusätzlichen Platz statt einer Unterschreitung der
-Lesbarkeitsmarke. `Reparatur:` / `Repair:` für Belastungsabbau wird wie die
-Überlastungs- und Wartungsüberschrift fett gesetzt.
+Hinterausgang / Back Exit (700, MW-C40) verwendet nach der Textkürzung
+wieder das Standardbildfenster 676 × 528 Pixel und die Regelgrundlinie y=720.
+Die deutsche Fassung erreicht 32,5 Pixel, die englische 34 Pixel.
+
+Programme beginnen im Standardbildfenster mit 676 × 528 Pixeln und dem
+Regeltext bei y=694. Überlastung, Wartung und Reparatur verwenden die
+gemeinsamen fetten Überschriften. Die Wartungskurzform und der kleinere
+kursive Abschaltungshinweis folgen dem [Mechanikvertrag](../../architecture/card-rules/maintenance-state.md).
+Programme, Nodes, Hardware, Ressourcen und Operations erhalten keine größeren
+Textflächen; zu lange Regeln gehen zurück in die Redaktion.
 
 Einzigartige Karten erhalten bei freiem Platz unten eine kleinere
 Regelerinnerung in ihrer Bildsprache: „Einzigartig: Du darfst nur ein Exemplar
@@ -185,17 +186,17 @@ Das Regelfeld nennt linke Kante, erste Grundlinie, Breite und untere Grenze.
 
 | Typvorlage | Karten | Bildfenster x/y · Breite × Höhe | Regelfeld x/y · Breite · Untergrenze | Gedruckte Zusatzfelder                      |
 | ---------- | -----: | ------------------------------- | ------------------------------------ | ------------------------------------------- |
-| Agenda     |      5 | 40/42 · 676 × 528               | 103/708 · 563 · 977, Rundung rechts  | Entwicklungsbedarf, Agendapunkte            |
-| ICE Wall / Code Gate | 6 | 366/42 · 350 × 964          | 65/244 · 281 · 746                   | Rezkosten, Untertypen, Stärke               |
-| ICE Sentry |      4 | 40/42 · 676 × 522               | 82/676 · 606 · 982, Rundung links   | Rezkosten, Untertypen, Stärke               |
-| Node       |      6 | 40/42 · 676 × 528               | 96/694 · 580 · 977, Trashfeld rechts | Rezkosten, Trashkosten                      |
-| Upgrade    |      4 | 40/42 · 676 × 528               | 116/720 · 524 · 977, Trashgehäuse rechts | Rezkosten, Trashkosten                   |
-| Operation  |      7 | 40/42 · 676 × 528               | 72/694 · 606 · 977                   | Ausspielkosten                              |
-| Programm   |      6 | 40/42 · 676 × 528               | 72/694 · 606 · 977                   | Installationskosten, MU, Untertypen         |
-| Icebreaker |      6 | 40/42 · 676 × 528               | 72/694 · 606 · 977, Rundung rechts   | Installationskosten, MU, Untertypen, Stärke |
-| Hardware   |      6 | 40/42 · 676 × 528               | 72/694 · 606 · 977                   | Installationskosten                         |
-| Ressource  |      6 | 40/42 · 676 × 528               | 72/694 · 606 · 977                   | Installationskosten, Untertypen             |
-| Prep       |      9 | 40/42 · 676 × 528               | 72/694 · 606 · 977                   | Ausspielkosten                              |
+| Agenda     |      8 | 40/42 · 676 × 528               | 103/708 · 563 · 977, Rundung rechts  | Entwicklungsbedarf, Agendapunkte            |
+| ICE Wall / Code Gate | 10 | 366/42 · 350 × 964          | 65/244 · 281 · 746                   | Rezkosten, Untertypen, Stärke               |
+| ICE Sentry |      5 | 40/42 · 676 × 522               | 82/676 · 606 · 982, Rundung links   | Rezkosten, Untertypen, Stärke               |
+| Node       |     10 | 40/42 · 676 × 528               | 96/694 · 580 · 977, Trashfeld rechts | Rezkosten, Trashkosten                      |
+| Upgrade    |      7 | 40/42 · 676 × 528               | 116/720 · 524 · 977, Trashgehäuse rechts | Rezkosten, Trashkosten                   |
+| Operation  |     11 | 40/42 · 676 × 528               | 104/717 · 548 · 957                 | Ausspielkosten                              |
+| Programm   |      9 | 40/42 · 676 × 528               | 72/694 · 606 · 977                   | Installationskosten, MU, Untertypen         |
+| Icebreaker |      9 | 40/42 · 676 × 528               | 72/694 · 606 · 977, Rundung rechts   | Installationskosten, MU, Untertypen, Stärke |
+| Hardware   |      9 | 40/42 · 676 × 528               | 72/694 · 606 · 977                   | Installationskosten                         |
+| Ressource  |      9 | 40/42 · 676 × 528               | 72/694 · 606 · 977                   | Installationskosten, Untertypen             |
+| Prep       |     13 | 40/42 · 676 × 528               | 72/694 · 606 · 977                   | Ausspielkosten                              |
 
 Walls und Code Gates verwenden den geteilten Hochkantaufbau mit Regeln links
 und Illustration rechts. Sentrys und andere Typen zeigen Bild oben und Regeln unten.
@@ -235,33 +236,35 @@ kleineren Satz-/Motivbefunde sind neben der offenen Textlesbarkeit zu beachten.
 
 ## Satzbefund
 
-Der vollständige normale Satz umfasst **130 Sprachfassungen**. **91 Fassungen**
-verwenden mehr als die früheren 31 Pixel, davon **79 die Maximalgröße 36 Pixel**.
-**106 Fassungen** erreichen mindestens den Profilwert von **28 Pixeln**,
-entsprechend etwa **6,6 pt** bei 63 × 88 mm. **24 Fassungen** benötigen weiterhin
-einen kleineren Kompaktsatz. Alle 20 ICE-Sprachfassungen erreichen mindestens
-28 Pixel. Kein Wort wird ausgelassen, keine Mechanik gekürzt und keine
-abweichende Übersetzung als Ersatz benutzt.
+Alle 100 Karten und 200 DE-/EN-Fassungen sind gegen das Standardfenster
+vermessen. 198 Fassungen erreichen mindestens 28 Pixel. Nur Vorrangrelais
+behält die ausdrücklich freigegebenen festen 23,5 Pixel bei unverändertem
+Standardfenster. Kein normales Kartenbild verwendet eine vergrößerte Textbox.
 
-| Slot | DE / EN in px | Weiterer Bedarf |
-| --- | --- | --- |
-| C04 | 24 / 27,5 | Regeltext redaktionell verkürzen |
-| C18 | 24 / 25 | Regeltext redaktionell verkürzen |
-| C19 | 24 / 24,5 | Regeltext redaktionell verkürzen |
-| C20 | 22 / 24 | Regeltext redaktionell verkürzen |
-| C29 | 23,5 / 25 | Regeltext redaktionell verkürzen |
-| C32 | 22,5 / 23 | Regeltext redaktionell verkürzen |
-| R13 | 21 / 23 | Regeltext redaktionell verkürzen |
-| R15 | 21 / 22 | Regeltext redaktionell verkürzen |
-| R16 | 24,5 / 27,5 | Regeltext redaktionell verkürzen |
-| R20 | 26,5 / 26,5 | Regeltext redaktionell verkürzen |
-| R21 | 20,5 / 21 | Regeltext redaktionell verkürzen |
-| R29 | 25,5 / 26 | Regeltext redaktionell verkürzen |
+Zwölf Karten besitzen gekürzte, mechanisch unveränderte DE-/EN-Regeltexte.
+Alle anderen CardSpec-Felder bleiben erhalten. Die vollständigen gesetzten
+Texte einschließlich Symbole und Fettdruck sind gegen die Autorenquellen
+geprüft; die 24 neuen Bilder verwenden die bestehenden Illustrationen.
 
-Diese langen Texte bleiben eine redaktionelle Entwurfsaufgabe. Eine fachlich
-gleiche kürzere DE-/EN-Regelfassung muss in der kanonischen Kartenquelle
-entstehen; der Renderer entscheidet das nicht. Die folgenden Einzelkartenbindungen
-dokumentieren ihre erste Erzeugung vor dieser Satzanpassung.
+| Karte | DE / EN in px |
+| --- | --- |
+| Kaltarchiv | 29 / 31 |
+| Systempflege | 28,5 / 28,5 |
+| Hinterausgang | 32,5 / 34 |
+| Notfallwagen | 36 / 36 |
+| Wechselschacht | 32 / 32,5 |
+| Phantomsender | 35 / 35 |
+| Boxenteam | 29 / 29 |
+| Vorschuss | 32,5 / 35,5 |
+| Polymorph | 34,5 / 36 |
+| Störenfried | 31 / 31 |
+| Brechstange | 32 / 36 |
+| Leibwächter | 31,5 / 35 |
+
+Die normalen Bilder und ihre tatsächlichen SHA-256-Hashes führt
+data/card-assets/maintenance-window/cards.images.json. Die gegenübergestellten
+vorherigen und neuen Fassungen liegen als beauftragte lokale Bildausgabe unter
+docs/Berichte/Kartentexte-Wartungsfenster-2026-12-04/.
 
 ### Stellwerk / Switchyard als Region
 
@@ -310,11 +313,9 @@ Icebreaker bleiben Teil der Programmfamilie und tragen das eigene geometrische
 Stärkedial. Die normalen Kartenbilder und Studioansichten wählen dieselbe
 Quelle; die frühere nachträgliche Gestaltungsstudie ist abgelöst.
 
-Die 70 vorhandenen DE-/EN-Bilder der 35 Runnerkarten verwenden vollständige
-aktuelle CardSpec-Texte mit mindestens 28 Pixeln. Sieben längere Karten behalten
-ihre bestehenden größeren Textfelder als feste Sprachprofile in
-`normalCardGeometry`; neue Karten verwenden das Standardfenster. Die feste
-Profilwahl erweitert Textfelder nicht automatisch. Preps verwenden einen
+Die 98 DE-/EN-Bilder aller 49 Runnerkarten verwenden vollständige aktuelle
+CardSpec-Texte mit mindestens 28 Pixeln und Standardfenster. Die größeren
+Sprachprofile sind entfernt. Preps verwenden einen
 Zeilenabstand von 1,2. Schriftfarben,
 Titel-/Kostenfassungen und Stärkefeld gehören zur jeweiligen Materialpalette.
 Die Typ-Trennlinie bleibt oberhalb der ersten Regelzeile; das gemeinsame
@@ -352,6 +353,56 @@ Entwurfsfassungen werden ausdrücklich unterschieden. Live-Refresh und
 „Oberfläche neu laden“ lesen das Manifest neu, auch wenn die Studio-Datenbank
 unverändert bleibt. Fehlende Proben zeigen den Zustand „noch nicht gerendert“;
 kaputte vorhandene Quellen zeigen die konkrete Diagnose.
+
+## Verschleißmarker in regulären Kartenbildern
+
+Die sieben betroffenen Karten drucken auf Deutsch **Verschleißmarker**
+und auf Englisch **wear counter**, einschließlich ihrer gebeugten Formen
+und der zugehörigen Reparaturtexte. Der gemeinsame Satz hebt den vollständigen
+Markernamen fett hervor. Überlastungsmarker behalten ihre Bezeichnung und
+Hervorhebung. Englisch verwendet für den Zustand **wear** beziehungsweise **worn ICE**.
+
+Alle 14 deutschen und englischen Bilder sind mit 756 × 1056 Pixeln visuell geprüft;
+vollständiger Wortlaut, PNG-Hash und CardSpec-Quellenhash sind gebunden.
+Die festen Textflächen und ihre Mindestschriften bleiben erhalten:
+
+| Karte | Profilschrift (px) | Unterkante DE / EN / Satzgrenze (px) |
+| --- | ---: | ---: |
+| Lastregler | 28 | 972,68 / 972,68 / 977 |
+| Maultier | 36 | 974,44 / 974,44 / 982 |
+| Betrieb auf Verschleiß | 33,5 | 975,68 / 975,68 / 977 |
+| Spundwand | 36 | 718,84 / 636,04 / 746 |
+| Mara Voss, Außendienst | 36 | 968,32 / 879,76 / 977 |
+| Dr. Keens Diagnose | 36 | 835,48 / 791,20 / 977 |
+| Kavitation | 36 | 968,32 / 924,04 / 977 |
+
+Die Profilschrift bezeichnet den nominalen Satzwert des jeweiligen Rahmens.
+Normale Bilder verwenden die aktuellen CardSpecs; die Studio-Kartenrevision
+bindet weiterhin die Herkunft der Illustration.
+
+## Betrieb auf Verschleiß: Standard-Agendafenster
+
+Betrieb auf Verschleiß / Running on Borrowed Time (702, MW-C41) verwendet
+das unveränderte Standardprofil für Agenden: Bildfenster 676 × 528 Pixel,
+Typgrundlinie y=660 und Regelgrundlinie y=708. Der kurze aktuelle
+CardSpec-Text passt in beiden Sprachen mit 33,5 Pixeln in die
+feste Textbox. Das eigene Druckprofil mit verkleinertem Bildfenster und
+Arial Narrow entfällt.
+
+„Nach dem Werten“ / „Once scored“ bezeichnet die dauerhafte Agenda-Fähigkeit.
+Gerezztes ICE mit Verschleißmarkern hat die zusätzliche letzte Subroutine
+kontinuierlich, auch außerhalb einer Begegnung. Mit dem letzten entfernten
+Marker entfällt sie sofort. Der besondere Begegnungsbeginn und sein
+Klammerhinweis entfallen; Überlastung folgt der gemeinsamen Abschaltregel.
+Reparatur steht mit eigenem Absatz linksbündig und mit Abstand unter der
+Subroutine und nennt die Zielwahl ausdrücklich. Preise und Agendawerte
+bleiben unverändert.
+
+Beide vollständigen Sprachfassungen sind mit dem gemeinsamen Renderer aus
+der aktuellen CardSpec gesetzt, auf vollständigen Text und Mindestschrift
+geprüft und visuell gesichtet. Der mittige Zuschnitt erhält die gesamte
+Bildhöhe und etwa 96 Prozent der Bildbreite. Aktive Netzmembran,
+zusätzlicher Kupferriegel und Ersatzteil auf dem Servicewagen bleiben sichtbar.
 
 ## Vorrangrelais: Geräteporträt im Node-Rahmen
 
@@ -429,3 +480,645 @@ Bei erweitertem Regelraum folgen Papierfläche, Trennleiste und obere
 Schrauben derselben gemessenen Rahmengeometrie wie Bild und Text. Das gilt
 auch für Hardware, Nodes, Programme und Ressourcen; die Trennleiste darf
 keine gedruckte Typ- oder Regelzeile überdecken.
+
+## Sanduhr: mittiger Zuschnitt im Code-Gate-Rahmen
+
+Die Layoutprüfung zur Kartenrevision
+`0ca8990472485eac2ba5e9be2238f47713036c56f163a176859709cbd3061342`
+verwendet die Originalillustration `mw-c44-hourglass-v1.png` mit
+880 × 1787 Pixeln im Standardbildfenster 350 × 964. Der mittige Zuschnitt
+erhält die gesamte Bildhöhe und rund 73,7 Prozent der Breite. Beide
+Glaskammern, Sandstrom, Notfallring und Servicepanel bleiben sichtbar;
+seitliche Keramiküberstände dürfen am Bildrand angeschnitten sein.
+
+Die vollständig gerenderten DE-/EN-Karten wurden im Layoutauftrag am
+04.12.2026 gesichtet: Titel, Rez 3, Stärke 4, beide Wahlmodi, Wartung für
+1 Aktion und 2 Credits sowie der vollständige Überlastungshinweis bleiben
+lesbar und unbeschnitten. Die gemessene Hauptschrift beträgt 31,5 Pixel
+in Deutsch und 34 Pixel in Englisch. Bild, Standardrahmen und freigegebene
+Wirkung benötigen dafür keine Änderung.
+
+Der Wiederholungslauf mit der exakt gebundenen `layoutCommand` erzeugt beide
+756 × 1056-Pixel-PNGs unter `data/local/set-design-studio/produced-faces/`.
+Die erneute Sichtprüfung bestätigt den Befund. Das Ausgabemanifest bindet
+beide Bilder und ihre Illustration an die oben genannte Kartenrevision;
+PNG-Signaturen, Maße, Dateihashes, CardSpec-Quellenhash, vollständige Regeln
+und Satzgrenzen sind geprüft. Die PNG-SHA-256 lauten:
+
+- DE: `c7cac443d7f2970e1460cd7cde1339afdf708d08dce000f62e912c486e292640`
+- EN: `7d6e3cda1ef2024e7ff27c5c81c32ca9f0d7248d2e61ee0cf79314ee21d359dd`
+
+Der automatisch aus der Bildquelle übernommene Status `needs_visual_review`
+im Ausgabemanifest bleibt unverändert; die abgeschlossene Sichtprüfung
+steht hier in der Layoutquelle. Bildmanifest und Illustration wurden im
+Wiederholungslauf nicht verändert.
+
+## Mara Voss: Zuschnitt im Standard-Node-Rahmen
+
+Die Layoutprüfung zur Kartenrevision
+`332e76ed669d5f9d96e78ebde28d5a6f3c4c95863dfd3f86ac3a8789466031fb`
+verwendet die Originalillustration `mw-c47-mara-voss-field-service-v1.png`
+mit 1448 × 1086 Pixeln im Standardbildfenster 676 × 528. Der mittige
+Zuschnitt erhält die gesamte Bildhöhe und rund 96 Prozent der Breite.
+Gesicht, beide Hände, Werkzeugkontakt, Servicepanel, Werkzeugkoffer und
+zweites Netztor bleiben sichtbar.
+
+Die vollständig gerenderten DE-/EN-Karten wurden im Layoutauftrag am
+04.12.2026 gesichtet: Vollständige Regeln, Rez 2, Trash 3 und Sammelnummer
+MW-C47 sind lesbar und unbeschnitten. Beide Fassungen passen mit 36 Pixeln
+Regelschrift in die feste Standardtextbox einschließlich ihrer Aussparung
+für das Trashfeld. Rahmen, Illustration und freigegebene Wirkung benötigen
+dafür keine Änderung.
+
+Der Wiederholungslauf mit der exakt gebundenen `layoutCommand` erzeugt beide
+756 × 1056-Pixel-PNGs unter `data/local/set-design-studio/produced-faces/`.
+Beide fertigen Bilder wurden erneut mit `netgrid_production.view_image`
+gesichtet. Das Ausgabemanifest bindet beide Sprachfassungen und die Illustration
+an die oben genannte Kartenrevision. PNG-Signaturen, Maße, tatsächliche
+Dateihashes, CardSpec-Quellenhash, vollständiger DE-/EN-Regelwortlaut und
+Satzgrenzen sind geprüft. Die PNG-SHA-256 lauten:
+
+- DE: `056c2ca30095ef1d557c8bdd418734d35f03090a2dfa5549c88102905f4b9579`
+- EN: `d96e9430cd8a268783017ef45599d7fb5b6ee0e800f4231975f44054208b8330`
+
+Bildmanifest und Illustration bleiben gegenüber dem Layout-Eingangsstand
+bytegleich. Die abgeschlossene Sichtprüfung steht ausschließlich hier in
+der Layoutdokumentation; Bildquelle und freigegebene Wirkung bleiben erhalten.
+
+## Rechenzeit zu vermieten: Layoutprüfung
+
+Kartenrevision: `bee1542a94c9792481f0b7355520584acbdf32abac6d7571fef5b6e66919b9e5`.
+Bildquelle: `mw-c45-cycles-for-lease-v1.png`.
+
+Beide vollständigen DE-/EN-Kartenbilder mit dem gebundenen Produktionsbefehl gerendert und mit view_image geprüft: Titel, vollständige Regeln einschließlich der Anfangsausnahme, Rez 2 und Trash 3 sind lesbar und unbeschnitten. Der Standardzuschnitt erhält Rechenschränke, Mieterterminals, Zugangstor und Zahlungskapsel bei etwa 96 Prozent Bildbreite. Beide Fassungen verwenden 36 Pixel Regelschrift im unveränderten Node-Rahmen. PNG-Signaturen, 756 × 1056 Pixel, Bildprüfsummen, vollständige Satztexte sowie CardSpec- und Artefaktbindung geprüft; keine kartenspezifische Layoutausnahme erforderlich.
+
+Der Wiederholungslauf mit der exakt gebundenen `layoutCommand` bestätigt
+Satz und Sichtprüfung. Beide PNGs liegen unter
+`data/local/set-design-studio/produced-faces/`. Ihre SHA-256 lauten:
+
+- DE: `a1f5b520ab6e032440a6cbe369a70f07aca7500d9c36a703d592145272966290`
+- EN: `4127aaa66020da8c7c9e5e07878468c9a5fc525597a050e71927b1a06cba3100`
+
+Das Illustrationsmanifest bleibt zum Eingang dieser Layoutstufe bytegleich.
+Sein damaliger Hinweis auf die ausstehende Layoutprüfung beschreibt weiterhin
+den Stand der Illustrationserstellung; die aktuelle Abnahme steht hier.
+
+## Kreuzkupplung: Layoutprüfung im Standard-Upgrade-Rahmen
+
+Kartenrevision: `c8d33dd94709ad58b707e13ce7fafedae2d6e5e8aa40f1d7b318b8da5e7dc8e5`.
+Bildquelle: `mw-c48-cross-coupling-v1.png`, 1447 × 1087 Pixel.
+
+Die exakt gebundene `layoutCommand` erzeugt beide vollständigen DE-/EN-PNGs
+unter `data/local/set-design-studio/produced-faces/`. Beide fertigen Bilder
+wurden am 04.12.2026 mit `netgrid_production.view_image` gesichtet: Titel,
+vollständiger Regeltext, Rez 3, Trash 3, Austausch für 2 Credits und MW-C48
+sind lesbar und unbeschnitten. Die Regelschrift beträgt 33,5 Pixel auf Deutsch
+und 34 Pixel auf Englisch; der Text bleibt vollständig innerhalb der festen
+Textbox und außerhalb des Trashfelds. Der mittige Standardzuschnitt im
+676 × 528-Pixel-Bildfenster erhält die gesamte Bildhöhe und rund 96,2 Prozent
+der Breite. Gekreuzte Routingbrücken, vier Anschlüsse, mechanischer Riegel
+und beide Netztore bleiben sichtbar. Eine Layoutausnahme ist nicht nötig.
+
+PNG-Signaturen, 756 × 1056 Pixel, tatsächliche Dateihashes, vollständiger
+DE-/EN-Satztext, Satzgrenzen, CardSpec-Quellenhash und Bindung beider Bilder
+samt Illustration an die Kartenrevision sind geprüft. PNG-SHA-256:
+
+- DE: `eee718caed82804bf6d43e92b7ece41c34d2c4f2840462fada13fc38f1e773c5`
+- EN: `994287b76724773a42441c87308618d03c16b915a58268412821ba77d8c37f90`
+
+Illustration, Bildmanifest, Rahmen und freigegebene Wirkung bleiben erhalten.
+Der Hinweis auf eine ausstehende Layoutprüfung im Illustrationsmanifest
+beschreibt dessen Erstellungsstand; die abgeschlossene Sichtprüfung steht hier.
+
+## Stimmgabel: Layoutprüfung im Standard-Icebreaker-Rahmen
+
+Kartenrevision: `fbe46d44c3e55ffff81c0da79fb572e2afee279e5d3f292cb7ccb7795c845b1c`.
+Bildquelle: `mw-r41-tuning-fork-v1.png`, 1448 × 1086 Pixel.
+
+Die exakt gebundene `layoutCommand` erzeugt beide vollständigen DE-/EN-PNGs
+unter `data/local/set-design-studio/produced-faces/`. Beide fertigen Bilder
+wurden am 04.12.2026 mit `netgrid_production.view_image` gesichtet: Titel,
+Installation 3, 1 MU, Stärke 3, beide vollständigen Fähigkeiten und MW-R41
+sind lesbar und unbeschnitten. Der Doppelbruch für 1 Credit behält die
+Stärkevoraussetzung und das begegnete Code-Gate als Ziel; die zweite Fähigkeit
+kostet 2 Credits für +1 Stärke bis zum Begegnungsende. Beide Fassungen
+verwenden 36 Pixel Regelschrift, oberhalb der Mindestgröße von 28 Pixeln.
+Schwarze Credit-Münzen, Typzeile und Stärkedial bleiben klar voneinander
+getrennt; der vollständige Regeltext endet vor dem Stärkefeld.
+
+Der mittige Standardzuschnitt im 676 × 528-Pixel-Bildfenster erhält die gesamte
+Bildhöhe und rund 96 Prozent der Breite. Beide Zinken, Griff, Resonanzwellen
+und beide Verriegelungskontakte bleiben sichtbar. Eine kartenspezifische
+Layoutausnahme ist nicht nötig; der gemeinsame dunkle Icebreaker-Rahmen passt.
+
+PNG-Signaturen, 756 × 1056 Pixel, tatsächliche Dateihashes, vollständiger
+DE-/EN-Satztext sowie CardSpec-Quellenhash und Bindung beider Bilder samt
+Illustration an die Kartenrevision sind geprüft. PNG-SHA-256:
+
+- DE: `2a8429cee51999a41756b97b7091a9329f612e84fd944bd4b7ea415a5dd147a1`
+- EN: `618bb40a7b222bc322490a446cf01979f6aca8691b5b6261e53911b4cbdc9253`
+
+Illustrationsmanifeste und ihr `brief`-Feld bleiben unverändert. Der dortige
+Hinweis auf eine ausstehende Layoutprüfung beschreibt den Stand bei der
+Illustrationserstellung; die abgeschlossene Prüfung steht in dieser Layoutquelle.
+
+## Brechstange und Leibwächter im Standardfenster
+
+Beide Icebreaker verwenden das vollständige Bildfenster 676 × 528 Pixel und
+die Regelgrundlinie y=694. Brechstange erreicht 32 Pixel (DE) / 36 Pixel (EN),
+Leibwächter 31,5 Pixel (DE) / 35 Pixel (EN). Ihre vier Fähigkeiten, Kosten,
+Stärke und MU bleiben erhalten. Der normale Stärkenvergleich gilt auch für
+Brechstanges Gesamtbruch. Haupttext und kleine kursive Abschaltungshinweise
+bleiben außerhalb des Stärkefelds. Die Illustrationen bleiben unverändert;
+der Standardzuschnitt zeigt wieder mehr vom vorhandenen Motiv.
+
+## Dr. Keens Diagnose: Layoutprüfung im Standard-Programmrahmen
+
+Kartenrevision: `e1c7be3b68824cdc13edcfa3bfbdc18a9bc4c3aff68a02bb185ab6f519190cc6`.
+Bildquelle: `mw-r43-dr-keens-diagnosis-v1.png`, 1448 × 1086 Pixel.
+
+Die exakt gebundene `layoutCommand` erzeugt beide vollständigen DE-/EN-PNGs
+unter `data/local/set-design-studio/produced-faces/`. Beide fertigen Bilder
+wurden am 04.12.2026 mit `netgrid_production.view_image` gesichtet: Titel,
+Installation 2, Programm mit 1 MU, vollständige Begegnungsbedingung mit
+mindestens 1 Verschleißmarker, +2 Stärke für die eigenen aktiven installierten
+Icebreaker und MW-R43 sind lesbar und unbeschnitten. Die definierten
+Markernamen und Icebreakerreferenzen stehen fett; Zahlen und übriger
+Effekttext bleiben regulär. Die Karte erhält weder Icebreaker-Untertyp
+noch Stärkefeld oder Einzigartigkeitshinweis.
+
+Der gemeinsame dunkle Programmrahmen passt ohne kartenspezifische Ausnahme:
+Bildfenster 676 × 528 Pixel, Regelbeginn bei y=694. Beide Sprachfassungen
+verwenden nominal 36 Pixel Regelschrift; die tatsächlich gesetzten Textsegmente
+haben 33,12 Pixel und liegen damit ebenfalls über der Mindestschrift von
+28 Pixeln. Der vollständige deutsche Text umfasst vier Zeilen und endet
+bei y=835,48; Englisch umfasst drei Zeilen und endet bei y=791,20.
+Beide bleiben innerhalb der unteren Satzgrenze y=977 und der verfügbaren
+Zeilenbreite. Helle Schrift, dunkle Textfläche und grüne Typfassung bieten
+klaren Kontrast ohne Überschneidung mit Rahmen oder Illustration.
+
+Der mittige Standardzuschnitt erhält die gesamte Bildhöhe und rund
+96 Prozent der Breite. Diagnoselinse, vergrößerter Riss, Lichtverbindung
+zum tatsächlich beschädigten ICE und beide separaten Runnerwerkzeuge
+bleiben erkennbar. Die Titelleiste verdeckt keine zentrale Motivhandlung.
+
+PNG-Signaturen, 756 × 1056 Pixel, tatsächliche Dateihashes, vollständiger
+DE-/EN-Satztext, Satzgrenzen, aktueller CardSpec-Quellenhash und Bindung
+beider Bilder samt Illustration an die Kartenrevision sind geprüft.
+PNG-SHA-256:
+
+- DE: `918a28b5b18d6d5760f86fcd699660ef49352ee6281a73f82dc0102ce63023b4`
+- EN: `10774790c0fbce0ca52f81f5a42026b31c31e087f886413a620f2af8599f1465`
+
+Die Illustrationsmanifeste und ihr `brief`-Feld bleiben unverändert. Der
+dortige Hinweis auf eine ausstehende Layoutprüfung beschreibt den Stand
+bei der Illustrationserstellung. Die abgeschlossene Prüfung steht in dieser
+Layoutquelle; CardSpec, Illustration und freigegebene Wirkung bleiben erhalten.
+Keine Abweichung von den aktuellen Rahmen- und Satzvorgaben ist erforderlich.
+
+## Für den nächsten Ausfall: Layoutprüfung im Standard-Hardwarerahmen
+
+Kartenrevision: `c3f2a7d67aefa4c20a38e0135ce868659f6c9b953f09ad9c5a49cb10c4e59700`.
+Bildquelle: `mw-r45-for-the-next-breakdown-v1.png`, 1448 × 1086 Pixel.
+
+Die exakt gebundene `layoutCommand` erzeugt beide vollständigen DE-/EN-PNGs
+unter `data/local/set-design-studio/produced-faces/`. Beide fertigen Bilder
+wurden am 04.12.2026 mit `netgrid_production.view_image` gesichtet: Titel,
+Installation 1, Hardware-Typzeile und alle drei Regelabsätze sind vollständig
+lesbar und unbeschnitten. Der Installationsvorrat von 3 Credits erscheint
+als schwarze Münze mit weißem zentriertem Betrag. Bankherkunft, freiwillige
+Verwendung ausschließlich für normale Wartungsaktionen eigener installierter
+Karten und verpflichtender Selbsttrash bei leerem Vorrat bleiben in beiden
+Sprachen vollständig erhalten. Die Fußzeilen zeigen den jeweiligen Settitel
+und MW-R45; MU-, Stärke- und Einzigartigkeitsfelder werden nicht hinzugefügt.
+
+Der gemeinsame dunkle Hardware-Rahmen mit Stahl, Messingbeschlägen und
+Warnkerben benötigt keine kartenspezifische Anpassung. Das Standardbildfenster
+bleibt 676 × 528 Pixel groß. Beide Sprachfassungen verwenden nominal 33 Pixel
+Regelschrift; die tatsächlich gesetzten Textsegmente haben 30,36 Pixel und
+liegen ebenfalls über der Mindestschrift von 28 Pixeln. Je sieben Textzeilen
+enden mit ihrer gemessenen Unterkante bei y=972,82 innerhalb der Satzgrenze
+y=977. Alle Zeilen passen in die verfügbare Breite von 606 Pixeln. Die helle
+Schrift bleibt auf der dunklen Textfläche klar erkennbar, mit Abstand zu
+Rahmen und Fußzeile. Titelgrößen: 51 Pixel (DE), 53,5 Pixel (EN).
+
+Der mittige Standardzuschnitt erhält die gesamte Bildhöhe und rund
+96 Prozent der Breite. Geöffneter Koffer, alle drei Verbrauchspakete,
+Tragegriff, Scharniere und Messingverschlüsse bleiben erkennbar. Die
+Titelleiste verdeckt keine wesentlichen Teile des Koffers; Werkbank,
+Arbeitslicht und Regenfenster erhalten den räumlichen Zusammenhang.
+
+PNG-Signaturen, 756 × 1056 Pixel, tatsächliche Dateihashes, vollständiger
+DE-/EN-Satztext gegen die aktuelle CardSpec, Satzgrenzen und aktueller
+CardSpec-Quellenhash sind geprüft. Beide Ausgabeeinträge und die Illustration
+binden die oben genannte Kartenrevision. PNG-SHA-256:
+
+- DE: `ac4c80f089bc65c3a8bd2c4f63160d6a5313aea6a89681755962c2d087992210`
+- EN: `54f288a1072ad71a29a5fb98b2850adcba175eabe97e74247f6855804b71d732`
+
+Beide Illustrationsmanifeste bleiben gegenüber dem Eingang dieser
+Layoutstufe bytegleich, einschließlich aller `brief`-Felder. Der dortige
+Hinweis auf eine ausstehende Layoutprüfung beschreibt den Stand bei der
+Illustrationserstellung. Die abgeschlossene Prüfung steht in dieser
+Layoutquelle; CardSpec, Illustration und freigegebene Wirkung bleiben erhalten.
+Keine Abweichung von den aktuellen Rahmen- und Satzvorgaben ist erforderlich.
+
+## Kavitation: Layoutprüfung im Standard-Programmrahmen
+
+Kartenrevision: `c20bca613293073db504d2deaaaa3b0728d2f4d18a437f768b16c7fbb7e91e4a`.
+Bildquelle: `mw-r44-cavitation-v1.png`, 1448 × 1086 Pixel.
+
+Die exakt gebundene `layoutCommand` erzeugt beide vollständigen DE-/EN-PNGs
+unter `data/local/set-design-studio/produced-faces/`. Beide fertigen Bilder
+wurden am 04.12.2026 mit `netgrid_production.view_image` gesichtet: Titel,
+Installation 3, Programm mit 1 MU und vollständige Regeln sind lesbar und
+unbeschnitten. Einmal pro Run, unmittelbares Passierfenster, gerezztes ICE
+mit mindestens 1 Subroutine, vollständiges Brechen in derselben Begegnung,
+freiwillige Zahlung von 2 Credits und anschließende Vergabe von genau
+2 Verschleißmarkern bleiben in beiden Sprachen erhalten. Die schwarze
+Credit-Münze zeigt die weiße zentrierte 2; die definierten Markernamen
+stehen fett. Die Fußzeilen nennen den jeweiligen Settitel und MW-R44.
+Die Karte erhält weder Virus- oder Icebreaker-Untertyp noch Stärkefeld
+oder Einzigartigkeitshinweis.
+
+Der gemeinsame dunkle Programmrahmen benötigt keine kartenspezifische
+Anpassung. Bildfenster 676 × 528 Pixel und Regelbeginn bei y=694 bleiben
+im Standardprofil. Beide Sprachfassungen verwenden nominal 36 Pixel
+Regelschrift; die tatsächlich gesetzten Textsegmente haben 33,12 Pixel
+und liegen über der Mindestschrift von 28 Pixeln. Deutsch umfasst sieben
+Zeilen mit gemessener Unterkante y=968,32; Englisch umfasst sechs Zeilen
+mit Unterkante y=924,04. Alle Zeilen passen in die verfügbare Breite von
+606 Pixeln und bleiben innerhalb der unteren Satzgrenze y=977. Helle
+Schrift, dunkles Regelfeld und grüne Typfassung bieten klaren Kontrast;
+Rahmen und Fußzeile überdecken keinen Text.
+
+Der mittige Standardzuschnitt erhält die gesamte Bildhöhe und rund
+96 Prozent der Breite. Das schwebende mintfarbene Runnerprogramm mit
+Kupferkern, seine gerichteten Druckwellen, beide Hohlraumgruppen und das
+offene Tor bleiben sichtbar. Die beschädigte Keramik-Kupfer-Verteidigung
+steht weiterhin aufrecht und zeigt aktive Signale. Die Titelleiste verdeckt
+keine zentrale Motivhandlung.
+
+PNG-Signaturen, 756 × 1056 Pixel, tatsächliche Dateihashes, vollständiger
+DE-/EN-Satztext gegen die aktuelle CardSpec, Satzgrenzen und aktueller
+CardSpec-Quellenhash sind geprüft. Beide Ausgabeeinträge und die Illustration
+binden die oben genannte Kartenrevision. PNG-SHA-256:
+
+- DE: `cb41e74252da34c87b94d75c6b66d0b3585d35bee792e70dababd3f5595143f5`
+- EN: `9ee85b353cffadef08e10feeccda5ef2c10f0abae5192c57baa40d121b157c90`
+
+Beide Illustrationsmanifeste bleiben gegenüber dem Eingang dieser
+Layoutstufe bytegleich, einschließlich aller `brief`-Felder. Der dortige
+Hinweis auf eine ausstehende Layoutprüfung beschreibt den Stand bei der
+Illustrationserstellung. Die abgeschlossene Prüfung steht in dieser
+Layoutquelle; CardSpec, Illustration und freigegebene Wirkung bleiben erhalten.
+Keine Abweichung von den aktuellen Rahmen- und Satzvorgaben ist erforderlich.
+
+## Lena zahlt pünktlich: Layoutprüfung im Standard-Ressourcenrahmen
+
+Kartenrevision: `08549b5de5099d09b992668cf7ffaf2fbe5f1c700e7f0e7cea816ef0a2fceedc`.
+Bildquelle: `mw-r47-lena-pays-on-time-v1.png`, 1448 × 1086 Pixel.
+
+Die exakt gebundene `layoutCommand` erzeugt beide vollständigen DE-/EN-PNGs
+unter `data/local/set-design-studio/produced-faces/`. Beide fertigen Bilder
+wurden am 04.12.2026 mit `netgrid_production.view_image` gesichtet: Titel,
+Installation 1, Ressource ohne Untertypen und vollständiger Regeltext sind
+lesbar und unbeschnitten. Zugbeginn, Gewinn von 1 Credit und mindestens
+1 begonnener Run im letzten eigenen Zug bleiben in beiden Sprachen erhalten.
+Die schwarze Credit-Münze zeigt die weiße zentrierte 1. Die Fußzeilen nennen
+den jeweiligen Settitel und MW-R47. Ein Einzigartigkeitshinweis wird nicht
+hinzugefügt.
+
+Der gemeinsame dunkle Ressourcenrahmen mit olivfarbenen Kabelzügen benötigt
+keine kartenspezifische Anpassung. Bildfenster 676 × 528 Pixel und Regelbeginn
+bei y=694 bleiben im Standardprofil. Beide Sprachen verwenden nominal
+36 Pixel Regelschrift; die tatsächlich gesetzten Textsegmente haben
+33,12 Pixel und liegen über der Mindestschrift von 28 Pixeln. Je drei Zeilen
+bleiben innerhalb der verfügbaren Breite von 606 Pixeln; die gemessene
+Unterkante y=791,2 liegt deutlich vor der Satzgrenze y=977. Helle Schrift auf
+dunklem Grund, Typzeile, Installation und Fußzeile bleiben klar getrennt.
+
+Der mittige Standardzuschnitt erhält die gesamte Bildhöhe und rund
+96 Prozent der Breite. Beide Gesichter, Lenas ausgestreckte Hand mit der
+Zahlung, die empfangende Hand des Runners, Cyberdeck und nasse Tasche bleiben
+sichtbar. Die Titelleiste verdeckt keine zentrale Motivhandlung.
+
+PNG-Signaturen, 756 × 1056 Pixel, tatsächliche Dateihashes, vollständiger
+DE-/EN-Satztext gegen die aktuelle CardSpec, Satzgrenzen und aktueller
+CardSpec-Quellenhash sind geprüft. Beide Ausgabeeinträge und die Illustration
+binden die oben genannte Kartenrevision. PNG-SHA-256:
+
+- DE: `529168f6fd565f4c6cd0ed84e3a39ef14a33e133f113747f8862239e5d92a3cb`
+- EN: `b90d2b06ceea0a84dc6a80b6f3fa6f2d2c8c84bb322002cf5c49dbe37358ec0b`
+
+Die Illustrationsmanifeste einschließlich ihrer `brief`-Felder bleiben in
+dieser Layoutstufe unverändert. Der dortige Hinweis auf eine ausstehende
+Layoutprüfung beschreibt den Stand bei Illustrationserstellung; die
+abgeschlossene Prüfung steht hier. CardSpec, Illustration und freigegebene
+Wirkung bleiben erhalten. Keine Abweichung von den aktuellen Rahmen- und
+Satzvorgaben ist erforderlich.
+
+## Kestrel M-2: Layoutprüfung im Standard-Hardwarerahmen
+
+Kartenrevision: `1f13660888de6eabdac0cc1ff41f47b3189e2591b8b4aeb926a1aef2a5eca3a2`.
+Bildquelle: `mw-r46-kestrel-m-2-v1.png`, 1448 × 1086 Pixel.
+
+Die exakt gebundene `layoutCommand` erzeugt beide vollständigen DE-/EN-PNGs
+mit 756 × 1056 Pixeln unter `data/local/set-design-studio/produced-faces/`.
+Beide fertigen Bilder wurden am 04.12.2026 mit
+`netgrid_production.view_image` gesichtet: Titel, Installation 4, Hardware
+und vollständiger Regeltext sind lesbar und unbeschnitten. +2 MU, das
+Aktionssymbol für 1 Aktion, beide Programmziele, Legalität und Bezahlbarkeit
+nach der Rücknahme, normale Installationskosten und die entfallende weitere
+Installationsaktion bleiben in beiden Sprachen erhalten. Die Fußzeilen
+nennen den jeweiligen Settitel und MW-R46. Untertyp, MU-Verbrauch,
+Stärkefeld oder Einzigartigkeitshinweis werden nicht hinzugefügt.
+
+Der gemeinsame dunkle Stahl-/Messingrahmen benötigt keine kartenspezifische
+Anpassung. Bildfenster 676 × 528 Pixel und Regelbeginn bei y=694 bleiben
+im Standardprofil. Beide Sprachen verwenden 28,5 Pixel Regelschrift, oberhalb
+der Mindestschrift von 28 Pixeln. Die Textsegmente erben diese Größe aus der
+SVG-Regelgruppe; `items[].size` von 26,22 Pixeln bemisst die Symbole und ist
+keine abweichende Textschrift. Deutsch umfasst neun Zeilen mit gemessener
+Unterkante y=974,28, Englisch acht Zeilen mit Unterkante y=939,225. Alle
+Zeilen passen in die verfügbare Breite von 606 Pixeln und bleiben vor der
+unteren Satzgrenze y=977. Heller Text auf dunklem Grund, Typzeile, Querträger
+und Fußzeile bleiben klar getrennt.
+
+Der mittige Standardzuschnitt erhält die gesamte Bildhöhe und rund
+96 Prozent der Breite. Rigrahmen, beide Speicherbänke, offener Wechselschacht
+mit Kontakten sowie das ausgezogene und das bereitliegende Programmmodul
+bleiben erkennbar. Die Titelleiste verdeckt keine zentrale Gerätefunktion.
+
+PNG-Signaturen, Abmessungen, tatsächliche Dateihashes, vollständiger
+DE-/EN-Satztext gegen die aktuelle CardSpec, Satzgrenzen und aktueller
+CardSpec-Quellenhash sind geprüft. Beide Ausgabeeinträge und die Illustration
+binden die oben genannte Kartenrevision. PNG-SHA-256:
+
+- DE: `a4554933c19bda1df1659f4806ccda8c916729aeb6305a1f621a34ce10665db3`
+- EN: `7f06f5735835ea745a85ddf1b68955eee635b724a793c40f2fb93fde82e1e132`
+
+Beide Illustrationsmanifeste einschließlich ihrer `brief`-Felder bleiben
+gegenüber dem Eingang dieser Layoutstufe bytegleich. Der dortige Hinweis
+auf eine ausstehende Layoutprüfung beschreibt den Stand bei der
+Illustrationserstellung; die abgeschlossene Prüfung steht hier. CardSpec,
+Illustration und freigegebene Wirkung bleiben erhalten. Keine Abweichung
+von den aktuellen Rahmen- und Satzvorgaben ist erforderlich.
+
+## Nur eine Kleinigkeit: Layoutprüfung im Standard-Prep-Rahmen
+
+Kartenrevision: `e43c82432f7dd65353232ebf58af8115b1286e08ef5f52fabbfd7d1ba398f018`.
+Bildquelle: `mw-r48-just-a-small-favor-v1.png`, 1448 × 1086 Pixel.
+
+Die exakt gebundene `layoutCommand` erzeugt beide vollständigen DE-/EN-PNGs
+mit 756 × 1056 Pixeln unter `data/local/set-design-studio/produced-faces/`.
+Beide fertigen Bilder wurden am 04.12.2026 mit
+`netgrid_production.view_image` gesichtet: „Nur eine Kleinigkeit“ und
+„Just a Small Favor“, Spielkosten 0, Typ Prep und vollständiger Regeltext
+sind lesbar und unbeschnitten. Zuerst 2 Credits erhalten, anschließend
+1 Karte ziehen bleibt in beiden Sprachen erhalten. Die schwarze Credit-Münze
+zeigt eine weiße zentrierte 2. Die Fußzeilen nennen den jeweiligen Settitel
+und MW-R48. Zusätzliche Aktionskosten, Untertypen oder ein
+Einzigartigkeitshinweis werden nicht gedruckt.
+
+Der gemeinsame dunkle Prep-Rahmen mit auberginefarbenen Flächen und kupfernen
+Impulslinien benötigt keine kartenspezifische Anpassung. Bildfenster
+676 × 528 Pixel und Regelbeginn bei y=694 bleiben im Standardprofil.
+Beide Sprachen verwenden 36 Pixel Regelschrift, oberhalb der Mindestschrift
+von 28 Pixeln. Je eine Regelzeile passt in die verfügbare Breite von
+606 Pixeln: gemessen 459,39 Pixel DE und 397,32 Pixel EN. Die gemessene
+Unterkante y=702,64 liegt vor der Satzgrenze y=977. Helle Schrift auf dunklem
+Grund, Typ-Trennlinie, Kostenfeld und Fußzeile bleiben klar getrennt.
+
+Der mittige Standardzuschnitt erhält die gesamte Bildhöhe und rund
+96 Prozent der Breite. Beide Gesichter, die Übergabe von Zahlung und
+Information, das verschnürte Paket und die Werkstatttheke bleiben sichtbar.
+Die Titelleiste verdeckt keine zentrale Motivhandlung.
+
+PNG-Signaturen, Abmessungen, tatsächliche Dateihashes, vollständiger
+DE-/EN-Satztext gegen die aktuelle CardSpec, Satzgrenzen und aktueller
+CardSpec-Quellenhash sind geprüft. Beide Ausgabeeinträge und die Illustration
+binden die oben genannte Kartenrevision. PNG-SHA-256:
+
+- DE: `c7cf8a735bff2c8d081731a6f7f5c4065090a1b4e77a4f99246b9e8447372c3a`
+- EN: `488d7a961fe920f60c263f3b13da58c77352036cc173930418183e090d362e00`
+
+Die Illustrationsmanifeste einschließlich ihrer `brief`-Felder bleiben in
+dieser Layoutstufe unverändert. Der dortige Hinweis auf eine ausstehende
+Layoutprüfung beschreibt den Stand bei Illustrationserstellung; die
+abgeschlossene Prüfung steht hier. CardSpec, Illustration und freigegebene
+Wirkung bleiben erhalten. Keine Abweichung von den aktuellen Rahmen- und
+Satzvorgaben ist erforderlich.
+
+## Das lag hier noch: Layoutprüfung im Standard-Prep-Rahmen
+
+Kartenrevision: `8bb2ac0fdaeac189c28f66230e1f6aca1db804d28392b01ad8fcc5b0f3160922`.
+Definition 719, Printing `maintenance_window_mw-r49`, Sammelnummer MW-R49.
+Bildquelle: `mw-r49-look-what-turned-up-v1.png`, 1448 × 1086 Pixel.
+
+Die exakt gebundene `basicDesign.production.layoutCommand` erzeugt die
+vollständigen deutschen und englischen PNGs mit dem vorhandenen Renderer
+unter `data/local/set-design-studio/produced-faces/`. Beide Dateien haben
+756 × 1056 Pixel und wurden am 04.12.2026 mit
+`netgrid_production.view_image` vollständig gesichtet. Titel, Spielkosten 0,
+Typ Prep, beide vollständigen Regeltexte und die lokalisierten Setfußzeilen
+mit MW-R49 bleiben lesbar und unbeschnitten. Die Reihenfolge bleibt gleich:
+2 Karten ziehen, danach optional 1 Programm oder 1 Hardware aus der Hand
+zu normalen Installationskosten und ohne zusätzliche Aktion installieren.
+
+Der gemeinsame dunkle Prep-Rahmen benötigt keine kartenspezifische
+Geometrieänderung. Bildfenster 676 × 528 Pixel, Regelbeginn y=694 und
+Regelbreite 606 Pixel bleiben im Standardprofil. Beide Sprachen verwenden
+36 Pixel Regelschrift bei einer Mindestschrift von 28 Pixeln. Deutsch
+belegt sechs Zeilen mit höchstens 586,37 Pixeln Breite und Unterkante
+y=918,64; Englisch fünf Zeilen mit höchstens 602,35 Pixeln Breite und
+Unterkante y=875,44. Beide bleiben vor der Satzgrenze y=977. Helle Schrift,
+Typ-Trennlinie, Kostenfeld und Fußzeile überdecken einander nicht.
+
+Der mittige Standardzuschnitt erhält die gesamte Bildhöhe und rund
+96,02 Prozent der Breite. Gesicht, beide Hände, die zwei Datenträger,
+das türkisfarbene Modul und der offene Steckplatz bleiben sichtbar.
+Die Titelleiste verdeckt keine zentrale Motivhandlung. Illustration,
+Prompt und beide Illustrationsmanifeste einschließlich ihrer `brief`-Felder
+bleiben unverändert; die endgültige Zuschnittprüfung ist hier dokumentiert.
+
+Abweichender gemeinsamer Vorlagenstand: Das Kopfkostenfeld des ausgewählten
+Prep-Rahmens zeigt die helle 0 direkt über KOSTEN beziehungsweise COST,
+ohne Credit-Münze. Die allgemeine Coinvorgabe in der
+[Symbol- und Layoutspezifikation](../../architecture/card-rules/card-rule-text-formatting-spec.md#credit-symbol)
+nennt diese Runner-Kopfkosten nicht als Ausnahme. Dieser gemeinsame
+Rahmenbefund bleibt ausdrücklich ausgewiesen; der Kartenauftrag verändert
+weder die typübergreifende Kostenpräsentation noch die freigegebenen Werte.
+Der Regeltext dieser Karte enthält keinen bezifferten Creditbetrag.
+
+PNG-Signaturen, Abmessungen, Dateihashes, vollständiger DE-/EN-Satztext gegen
+die aktuelle CardSpec sowie horizontale und vertikale Satzgrenzen sind
+programmatisch geprüft. Beide Ausgabeeinträge und die Illustration binden
+die oben genannte Kartenrevision; der CardSpec-Quellenhash lautet
+`1873626282a3a43485af4541ae5800457565e32be82b03e0d7ec3d4f56879d3f`.
+PNG-SHA-256:
+
+- DE: `e401493fc206ed72398283f3f7f5a708801a92612ddb475767169b58f5cf8680`
+- EN: `c979f59cd03743018afb0003a5b6d9e48fad59c7366284851ee15cda017407e9`
+
+## Parallelfreigabe: Layoutprüfung im Standard-Operationsrahmen
+
+Kartenrevision: `8ec36949beaa3a94650448813273f58599a3fa0a8d1bd7df4f4e5eee52814a21`.
+Definition 720, Printing `maintenance_window_mw-c49`, Sammelnummer MW-C49.
+Bildquelle: `mw-c49-parallel-sign-off-v1.png`, 1420 × 1108 Pixel.
+
+Die exakt gebundene `basicDesign.production.layoutCommand` erzeugt beide
+vollständigen DE-/EN-PNGs mit 756 × 1056 Pixeln unter
+`data/local/set-design-studio/produced-faces/`. Beide fertigen Bilder wurden
+am 05.12.2026 mit `netgrid_production.view_image` gesichtet. Titel,
+Spielkosten 3, Typ Operation, vollständige Regeltexte und lokalisierte
+Setfußzeilen mit MW-C49 bleiben lesbar und unbeschnitten. Genau zwei
+verschiedene eigene installierte entwickelbare Karten und die feste
+Verteilung von 2 und 1 Entwicklungsmarkern bleiben in beiden Sprachen erhalten.
+
+Der gemeinsame asymmetrische Kupferrahmen benötigt keine kartenspezifische
+Anpassung. Bildfenster 676 × 528 Pixel und Regelbreite 548 Pixel bleiben
+im Standardprofil. Deutsch verwendet 34,5 Pixel Regelschrift, Englisch
+36 Pixel; beide liegen über der Mindestschrift von 28 Pixeln. Je sechs
+Zeilen passen vollständig: maximale Breite 544,59 Pixel DE beziehungsweise
+524,36 Pixel EN, Unterkante y=935,455 beziehungsweise y=947,04 vor der
+Satzgrenze y=957. Typ, Regeln, Kostenfeld und Fußzeile überdecken einander nicht.
+
+Der mittige Standardzuschnitt erhält die gesamte Bildhöhe und rund
+99,90 Prozent der Breite. Beide Baupläne, die gemeinsame Freigabepresse,
+die bedienende Hand und die Materialkontingente 2:1 bleiben sichtbar.
+Die Titelleiste verdeckt keine zentrale Motivhandlung. Illustration,
+Prompt und beide Illustrationsmanifeste einschließlich ihrer `brief`-Felder
+bleiben in dieser Layoutstufe unverändert.
+
+Abweichender gemeinsamer Vorlagenstand: Das Kopfkostenfeld des ausgewählten
+Operationsrahmens zeigt die helle 3 direkt über KOSTEN beziehungsweise COST,
+ohne Credit-Münze. Die allgemeine Coinvorgabe in der
+[Symbol- und Layoutspezifikation](../../architecture/card-rules/card-rule-text-formatting-spec.md#credit-symbol)
+nennt dieses Operations-Kopfkostenfeld nicht als Ausnahme. Dieser gemeinsame
+Rahmenbefund bleibt ausdrücklich ausgewiesen; die kartenspezifische
+Layoutprüfung verändert die gemeinsame Kostenpräsentation nicht.
+Der Regeltext dieser Karte enthält keinen bezifferten Creditbetrag.
+
+PNG-Signaturen, Abmessungen, Dateihashes, vollständiger DE-/EN-Satztext gegen
+das gebundene Kartenartefakt, Titel und horizontale/vertikale Satzgrenzen
+sind programmatisch geprüft. Beide Ausgabeeinträge und die Illustration
+binden die oben genannte Kartenrevision; der geprüfte aktuelle
+CardSpec-Quellenhash lautet
+`91a94d7a62f5124373e5e7993d665d23bdba9ec3cfa346f0946607cdc6edc2f4`.
+PNG-SHA-256:
+
+- DE: `dd08606b1101b82b4216d019299137ac0f9a7495bfd5153e3559c17b1503b893`
+- EN: `5a82b5a994ad515e3829ee18c1264f57a1162419f2b3b7a16d406374293aabf6`
+
+## Prototypenwerk: Layoutprüfung mit kartenspezifischer Schriftwahl
+
+Kartenrevision: `7bc9e40dd9a93ca7b5ee983ebe6a93131b50db606c66bbd7fe1efacc7e213f35`.
+Definition 721, Printing `maintenance_window_mw-c50`, Sammelnummer MW-C50.
+Bildquelle: `mw-c50-prototype-works-v1.png`, 1448 × 1086 Pixel.
+
+Die exakt gebundene `basicDesign.production.layoutCommand` erzeugt beide
+vollständigen DE-/EN-PNGs mit 756 × 1056 Pixeln unter
+`data/local/set-design-studio/produced-faces/`. Beide fertigen Bilder wurden
+am 05.12.2026 mit `netgrid_production.view_image` gesichtet. Titel, Rez 3,
+Trash 3, Typ Node, vollständige Regeln einschließlich des kleineren kursiven
+Abschaltungshinweises und lokalisierte Setfußzeilen mit MW-C50 sind lesbar
+und unbeschnitten. Die ersten zwei Grundaktionen Entwickeln, der Rabatt von
+1 Credit bis mindestens 0, genau zwei Entwicklungsmarker auf genau ein
+eigenes entwickelbares Ziel mit ununterbrochener Installation seit Zugbeginn
+sowie Überlastung und Wartung für jeweils eine Aktion plus 2 Credits bleiben
+in beiden Sprachen erhalten. Aktionssymbole, schwarze Credit-Münzen und
+fette Mechaniküberschriften beziehungsweise Markernamen sind klar erkennbar.
+
+Die Standardschrift Arial scheitert mit dem unveränderten vollständigen Text
+sichtbar an der Mindestschrift: Deutsch benötigt 24 Pixel, Englisch 25,5.
+Die bestehende Vorlage `normalCardGeometry` wählt deshalb ausschließlich für
+Definition 721 Arial Narrow, dieselbe Schriftfamilie wie die gemeinsamen
+Wall-/Code-Gate-Regeln. Eine falsche Rahmenfamilie scheitert ausdrücklich.
+Bildfenster 676 × 528 Pixel, Regelbeginn y=694, Regelbreite 580 Pixel,
+Zeilenabstand 1,23, Absatzabstand und Trashfeldaussparung bleiben im
+Standardprofil. Weder Textkürzung noch Vergrößerung des Textfensters oder
+Absenkung der Mindestschrift ist erforderlich.
+
+Deutsch erreicht 28,5 Pixel Regelschrift mit sechs Zeilen und Unterkante
+y=869,115; Englisch 29 Pixel mit sieben Zeilen und Unterkante y=908,98.
+Die größten Zeilenbreiten betragen 578,844 beziehungsweise 575,490 Pixel
+und passen in den verfügbaren Raum. Der vollständige gedruckte Hinweis
+verwendet 21,66 Pixel in zwei Zeilen (DE) beziehungsweise 22,04 Pixel in
+einer Zeile (EN); seine Unterkante liegt bei der Satzgrenze y=977.
+Beide Titel verwenden 57 Pixel. Kein Text überdeckt Rahmen oder Trashfeld.
+
+Der mittige Standardzuschnitt erhält die gesamte Bildhöhe und rund
+96,02 Prozent der Breite. Versuchspresse, beide Werkzeugköpfe, bearbeitetes
+Werkstück, wiederverwendbare Schablonen, Stellrad und Bedienhebel bleiben
+erkennbar. Die Titelleiste verdeckt keine zentrale Motivhandlung.
+Illustration, Prompt und beide Illustrationsmanifeste einschließlich ihrer
+`brief`-Felder bleiben gegenüber dem Eingang der Layoutstufe bytegleich.
+Der dortige damalige Hinweis auf eine ausstehende Layoutprüfung bleibt erhalten.
+
+Abweichender gemeinsamer Vorlagenstand: Das grüne Node-Kopfkostenfeld zeigt
+die helle 3 direkt über REZ, ohne Credit-Münze. Die allgemeine
+[Coinvorgabe](../../architecture/card-rules/card-rule-text-formatting-spec.md#credit-symbol)
+nennt nur ICE- und Upgrade-Kopfkostenfelder als Ausnahme. Dieser gemeinsame
+Rahmenbefund bleibt ausdrücklich ausgewiesen; die kartenspezifische
+Schriftanpassung verändert die gemeinsame Kostenpräsentation nicht.
+Die bezifferten Creditnennungen im Regeltext verwenden die vorgeschriebenen Münzen.
+
+PNG-Signaturen, Abmessungen, Dateihashes, vollständiger DE-/EN-Satztext gegen
+das gebundene Kartenartefakt, Titel und horizontale/vertikale Satzgrenzen
+sind programmatisch geprüft. Beide Ausgabeeinträge und die Illustration
+binden die oben genannte Kartenrevision; beide Bilder führen den aktuellen
+CardSpec-Quellenhash
+`944fb6c6de92861d15cf9e4caca0142209531e094afb7cbe6411325587475988`.
+PNG-SHA-256:
+
+- DE: `a13bb52cfb0370b5b31ef89c23ad31bf5efc6171669036cfa685f7de06f3f009`
+- EN: `4d94e2868aa59720e9163fcc5c05a60a16220f40b382f14439a726c0a4027877`
+
+## Vorfertigungslinie: Layoutprüfung im Upgrade-Standardrahmen
+
+Kartenrevision: `0286b995442e4590b49e5323bf8bbde94c56a791b970b35681c792b848be0507`.
+Definition 722, Printing `maintenance_window_mw-c51`, Sammelnummer MW-C51.
+Bildquelle: `mw-c51-prefabrication-line-v1.png`, 1448 × 1086 Pixel.
+
+Die exakt gebundene `basicDesign.production.layoutCommand` erzeugt beide
+vollständigen DE-/EN-PNGs mit 756 × 1056 Pixeln unter
+`data/local/set-design-studio/produced-faces/`. Beide fertigen Kartenbilder
+wurden am 05.12.2026 mit `netgrid_production.view_image` gesichtet. Titel,
+Typ Upgrade, Rez 3, Trash 3 und die lokalisierten Setfußzeilen mit MW-C51
+sind vollständig lesbar und unbeschnitten. Die vollständigen Regeln nennen
+in beiden Sprachen den ersten örtlichen Grundaktions-Entwicklungsschritt
+im eigenen Zug, ein eigenes Ziel im Inneren dieses Forts und die optionale
+Zahlung von 1 Credit für 1 zusätzlichen Entwicklungsmarker auf dasselbe Ziel.
+Die schwarze Credit-Münze zeigt die weiße 1 zentriert; die Markeranzahl bleibt
+als normale Zahl erhalten. Keine Region, Einzigartigkeit oder fremden Werte
+werden ergänzt. Der silberne Upgrade-Rahmen verwendet die ausdrücklich
+zugelassene helle Rezkostenziffer direkt im grünen Kopfkostenfeld.
+
+Der unveränderte Standardrahmen mit Bildfenster 676 × 528 Pixeln setzt je
+sieben Regelzeilen mit 33 Pixeln (DE) beziehungsweise 33,5 Pixeln (EN).
+Beide Fassungen bleiben über der Mindestschrift von 28 Pixeln.
+Die Satzunterkanten y=968,46 und y=972,27 bleiben innerhalb der Grenze y=977.
+Alle Zeilen passen in ihre verfügbare Breite; die Aussparung des Trashfelds
+bleibt frei. Titel mit 57 Pixeln und Typzeile mit 44 Pixeln passen vollständig.
+Es ist keine kartenspezifische Vorlagenänderung oder Abweichung erforderlich.
+
+Der mittige Standardzuschnitt erhält die gesamte Bildhöhe und rund
+96,02 Prozent der Breite. Greifer, vorgefertigtes geripptes Bauteil,
+aufnehmende Maschine und Förderstrecke bleiben erkennbar. Die Titelleiste
+verdeckt keine zentrale Motivhandlung. Illustration, Prompt und beide
+Illustrationsmanifeste einschließlich ihrer `brief`-Felder bleiben in dieser
+Layoutstufe unverändert; der historische Hinweis auf die damals ausstehende
+Layoutprüfung bleibt erhalten.
+
+PNG-Signaturen, Abmessungen, Dateihashes, vollständiger DE-/EN-Satztext gegen
+das gebundene Kartenartefakt, Titel und horizontale/vertikale Satzgrenzen
+sind programmatisch geprüft. Beide Ausgabeeinträge und die Illustration
+binden die oben genannte Kartenrevision; die Bilder führen den aktuellen
+CardSpec-Quellenhash
+`480ed898d2c238d56878ff3e331ca3a568de04a1c3b3bf9325df040f3212ccc2`.
+PNG-SHA-256:
+
+- DE: `cec4ac9b04ea3a41273af88e12c1d437669231d4813076b826067e150ed47da5`
+- EN: `9c4a38980c3628a5853c85ee669917d35442479c304d2b5ab8afcfe67c55a032`
+

@@ -31,8 +31,8 @@
       "bytes": 731390,
       "cardId": 627,
       "locale": "de",
-      "replacementPath": "data/local-assets/card-images/generated-maintenance-window/maintenance_window_627-de-cf9a484fd2c977d0.png",
-      "replacementSha256": "cf9a484fd2c977d0dbd7be488c3d7431dd333819e2314a3678fc12c21b226327",
+      "replacementPath": "data/local-assets/card-images/generated-maintenance-window/maintenance_window_627-de-1b3c4f69f3f7b360.png",
+      "replacementSha256": "1b3c4f69f3f7b3608b14f564277407527cd2b203cd0972a2d9417107f9f6b104",
       "referencePatterns": [
         "data/local-assets/card-images/generated-maintenance-window/maintenance_window_627-de-2fbf86a63350bd10.png",
         "maintenance_window_627-de-2fbf86a63350bd10.png"
@@ -46,8 +46,8 @@
       "bytes": 732463,
       "cardId": 627,
       "locale": "de",
-      "replacementPath": "data/local-assets/card-images/generated-maintenance-window/maintenance_window_627-de-cf9a484fd2c977d0.png",
-      "replacementSha256": "cf9a484fd2c977d0dbd7be488c3d7431dd333819e2314a3678fc12c21b226327",
+      "replacementPath": "data/local-assets/card-images/generated-maintenance-window/maintenance_window_627-de-1b3c4f69f3f7b360.png",
+      "replacementSha256": "1b3c4f69f3f7b3608b14f564277407527cd2b203cd0972a2d9417107f9f6b104",
       "referencePatterns": [
         "data/local-assets/card-images/generated-maintenance-window/maintenance_window_627-de-96102ba9915d67c4.png",
         "maintenance_window_627-de-96102ba9915d67c4.png"
@@ -61,8 +61,8 @@
       "bytes": 725155,
       "cardId": 627,
       "locale": "en",
-      "replacementPath": "data/local-assets/card-images/generated-maintenance-window/maintenance_window_627-en-f2f61f6e43b2597b.png",
-      "replacementSha256": "f2f61f6e43b2597be811e6f35401298e886fa166091a218c4b5ed8123d36a5a6",
+      "replacementPath": "data/local-assets/card-images/generated-maintenance-window/maintenance_window_627-en-9835b91ef03f2d63.png",
+      "replacementSha256": "9835b91ef03f2d631439ba66813ba9b57c13f781019064a56c36b6637d2670c2",
       "referencePatterns": [
         "data/local-assets/card-images/generated-maintenance-window/maintenance_window_627-en-2454ad19f4acd8d5.png",
         "maintenance_window_627-en-2454ad19f4acd8d5.png"
@@ -76,8 +76,8 @@
       "bytes": 725898,
       "cardId": 627,
       "locale": "en",
-      "replacementPath": "data/local-assets/card-images/generated-maintenance-window/maintenance_window_627-en-f2f61f6e43b2597b.png",
-      "replacementSha256": "f2f61f6e43b2597be811e6f35401298e886fa166091a218c4b5ed8123d36a5a6",
+      "replacementPath": "data/local-assets/card-images/generated-maintenance-window/maintenance_window_627-en-9835b91ef03f2d63.png",
+      "replacementSha256": "9835b91ef03f2d631439ba66813ba9b57c13f781019064a56c36b6637d2670c2",
       "referencePatterns": [
         "data/local-assets/card-images/generated-maintenance-window/maintenance_window_627-en-d82a99f90e0e0afa.png",
         "maintenance_window_627-en-d82a99f90e0e0afa.png"
@@ -91,8 +91,8 @@
       "bytes": 781477,
       "cardId": 631,
       "locale": "de",
-      "replacementPath": "data/local-assets/card-images/generated-maintenance-window/maintenance_window_basic_fencer-de-7202d849553d64d8.png",
-      "replacementSha256": "7202d849553d64d8d13ef33deb94fb958fe56a874f28863dddf9fffd1e055cfa",
+      "replacementPath": "data/local-assets/card-images/generated-maintenance-window/maintenance_window_basic_fencer-de-2fb8d3a5e5046644.png",
+      "replacementSha256": "2fb8d3a5e5046644a2d317e4bfd0834ef5ac02dd6f8349bd4ac9a013ed6a74f1",
       "referencePatterns": [
         "data/local-assets/card-images/generated-maintenance-window/maintenance_window_basic_fencer-de-1ec40488e9fc2ced.png",
         "maintenance_window_basic_fencer-de-1ec40488e9fc2ced.png"
@@ -106,8 +106,8 @@
       "bytes": 782378,
       "cardId": 631,
       "locale": "de",
-      "replacementPath": "data/local-assets/card-images/generated-maintenance-window/maintenance_window_basic_fencer-de-7202d849553d64d8.png",
-      "replacementSha256": "7202d849553d64d8d13ef33deb94fb958fe56a874f28863dddf9fffd1e055cfa",
+      "replacementPath": "data/local-assets/card-images/generated-maintenance-window/maintenance_window_basic_fencer-de-2fb8d3a5e5046644.png",
+      "replacementSha256": "2fb8d3a5e5046644a2d317e4bfd0834ef5ac02dd6f8349bd4ac9a013ed6a74f1",
       "referencePatterns": [
         "data/local-assets/card-images/generated-maintenance-window/maintenance_window_basic_fencer-de-e830587ab54e4aa1.png",
         "maintenance_window_basic_fencer-de-e830587ab54e4aa1.png"
@@ -121,8 +121,8 @@
       "bytes": 781646,
       "cardId": 631,
       "locale": "en",
-      "replacementPath": "data/local-assets/card-images/generated-maintenance-window/maintenance_window_basic_fencer-en-55d9eb1dac268390.png",
-      "replacementSha256": "55d9eb1dac268390286164080395b49fb57c79ffac7c7d8c8c0585b91bc1b44b",
+      "replacementPath": "data/local-assets/card-images/generated-maintenance-window/maintenance_window_basic_fencer-en-65eb51917be0d4a5.png",
+      "replacementSha256": "65eb51917be0d4a54a20515cd9dd488da347a5423f801636e9a4194b0ef349a9",
       "referencePatterns": [
         "data/local-assets/card-images/generated-maintenance-window/maintenance_window_basic_fencer-en-2d289464f7d4ae49.png",
         "maintenance_window_basic_fencer-en-2d289464f7d4ae49.png"
@@ -136,8 +136,8 @@
       "bytes": 780754,
       "cardId": 631,
       "locale": "en",
-      "replacementPath": "data/local-assets/card-images/generated-maintenance-window/maintenance_window_basic_fencer-en-55d9eb1dac268390.png",
-      "replacementSha256": "55d9eb1dac268390286164080395b49fb57c79ffac7c7d8c8c0585b91bc1b44b",
+      "replacementPath": "data/local-assets/card-images/generated-maintenance-window/maintenance_window_basic_fencer-en-65eb51917be0d4a5.png",
+      "replacementSha256": "65eb51917be0d4a54a20515cd9dd488da347a5423f801636e9a4194b0ef349a9",
       "referencePatterns": [
         "data/local-assets/card-images/generated-maintenance-window/maintenance_window_basic_fencer-en-3df615e5aa1316b3.png",
         "maintenance_window_basic_fencer-en-3df615e5aa1316b3.png"
@@ -151,8 +151,8 @@
       "bytes": 834597,
       "cardId": 629,
       "locale": "de",
-      "replacementPath": "data/local-assets/card-images/generated-maintenance-window/maintenance_window_basic_lattice-de-d0495fa631abca84.png",
-      "replacementSha256": "d0495fa631abca8426bf0ca44e2fa399c842ddaf08e013416524912b75555800",
+      "replacementPath": "data/local-assets/card-images/generated-maintenance-window/maintenance_window_basic_lattice-de-cbfeef63061133c0.png",
+      "replacementSha256": "cbfeef63061133c08593c86fb54cd1c8b451478a6e90656f7b4e03b654f8b4a9",
       "referencePatterns": [
         "data/local-assets/card-images/generated-maintenance-window/maintenance_window_basic_lattice-de-37d049c459b260ca.png",
         "maintenance_window_basic_lattice-de-37d049c459b260ca.png"
@@ -166,8 +166,8 @@
       "bytes": 835447,
       "cardId": 629,
       "locale": "de",
-      "replacementPath": "data/local-assets/card-images/generated-maintenance-window/maintenance_window_basic_lattice-de-d0495fa631abca84.png",
-      "replacementSha256": "d0495fa631abca8426bf0ca44e2fa399c842ddaf08e013416524912b75555800",
+      "replacementPath": "data/local-assets/card-images/generated-maintenance-window/maintenance_window_basic_lattice-de-cbfeef63061133c0.png",
+      "replacementSha256": "cbfeef63061133c08593c86fb54cd1c8b451478a6e90656f7b4e03b654f8b4a9",
       "referencePatterns": [
         "data/local-assets/card-images/generated-maintenance-window/maintenance_window_basic_lattice-de-83c0296ce4abb477.png",
         "maintenance_window_basic_lattice-de-83c0296ce4abb477.png"
@@ -181,8 +181,8 @@
       "bytes": 832299,
       "cardId": 629,
       "locale": "en",
-      "replacementPath": "data/local-assets/card-images/generated-maintenance-window/maintenance_window_basic_lattice-en-49d6be9fedba5d23.png",
-      "replacementSha256": "49d6be9fedba5d2372786b1b0c8b3b3d746675451dd510f23f7ff041d62180fd",
+      "replacementPath": "data/local-assets/card-images/generated-maintenance-window/maintenance_window_basic_lattice-en-25dcaa4c5893faa2.png",
+      "replacementSha256": "25dcaa4c5893faa235f151130f0858860403362e5218de5355fb0d8c212ca1d2",
       "referencePatterns": [
         "data/local-assets/card-images/generated-maintenance-window/maintenance_window_basic_lattice-en-b972206667ccace9.png",
         "maintenance_window_basic_lattice-en-b972206667ccace9.png"
@@ -196,8 +196,8 @@
       "bytes": 833172,
       "cardId": 629,
       "locale": "en",
-      "replacementPath": "data/local-assets/card-images/generated-maintenance-window/maintenance_window_basic_lattice-en-49d6be9fedba5d23.png",
-      "replacementSha256": "49d6be9fedba5d2372786b1b0c8b3b3d746675451dd510f23f7ff041d62180fd",
+      "replacementPath": "data/local-assets/card-images/generated-maintenance-window/maintenance_window_basic_lattice-en-25dcaa4c5893faa2.png",
+      "replacementSha256": "25dcaa4c5893faa235f151130f0858860403362e5218de5355fb0d8c212ca1d2",
       "referencePatterns": [
         "data/local-assets/card-images/generated-maintenance-window/maintenance_window_basic_lattice-en-cb34f467fb05b1f9.png",
         "maintenance_window_basic_lattice-en-cb34f467fb05b1f9.png"
@@ -211,8 +211,8 @@
       "bytes": 727008,
       "cardId": 630,
       "locale": "de",
-      "replacementPath": "data/local-assets/card-images/generated-maintenance-window/maintenance_window_basic_wedge-de-d8c678bcff76f425.png",
-      "replacementSha256": "d8c678bcff76f425d365523a8fe8a01a5c13645ff32529e3f370f665ee8189f5",
+      "replacementPath": "data/local-assets/card-images/generated-maintenance-window/maintenance_window_basic_wedge-de-ab3cde710def0c87.png",
+      "replacementSha256": "ab3cde710def0c878e1e807a7d987bd9adf4f4f749a70f2c45535fb85cf08418",
       "referencePatterns": [
         "data/local-assets/card-images/generated-maintenance-window/maintenance_window_basic_wedge-de-01fc505b64030b71.png",
         "maintenance_window_basic_wedge-de-01fc505b64030b71.png"
@@ -226,8 +226,8 @@
       "bytes": 726154,
       "cardId": 630,
       "locale": "de",
-      "replacementPath": "data/local-assets/card-images/generated-maintenance-window/maintenance_window_basic_wedge-de-d8c678bcff76f425.png",
-      "replacementSha256": "d8c678bcff76f425d365523a8fe8a01a5c13645ff32529e3f370f665ee8189f5",
+      "replacementPath": "data/local-assets/card-images/generated-maintenance-window/maintenance_window_basic_wedge-de-ab3cde710def0c87.png",
+      "replacementSha256": "ab3cde710def0c878e1e807a7d987bd9adf4f4f749a70f2c45535fb85cf08418",
       "referencePatterns": [
         "data/local-assets/card-images/generated-maintenance-window/maintenance_window_basic_wedge-de-598866d0e90a11f2.png",
         "maintenance_window_basic_wedge-de-598866d0e90a11f2.png"
@@ -241,8 +241,8 @@
       "bytes": 728635,
       "cardId": 630,
       "locale": "en",
-      "replacementPath": "data/local-assets/card-images/generated-maintenance-window/maintenance_window_basic_wedge-en-5d307a634d252e55.png",
-      "replacementSha256": "5d307a634d252e557b4848d09e784bd3deded41f92cecfd0c94c86da85eb81fe",
+      "replacementPath": "data/local-assets/card-images/generated-maintenance-window/maintenance_window_basic_wedge-en-a3280a2aaaa1eb44.png",
+      "replacementSha256": "a3280a2aaaa1eb44002fa818e93a637b57c433383cc48dbc8b4bfc44bf3d2269",
       "referencePatterns": [
         "data/local-assets/card-images/generated-maintenance-window/maintenance_window_basic_wedge-en-571064df4b523b2e.png",
         "maintenance_window_basic_wedge-en-571064df4b523b2e.png"
@@ -256,8 +256,8 @@
       "bytes": 727745,
       "cardId": 630,
       "locale": "en",
-      "replacementPath": "data/local-assets/card-images/generated-maintenance-window/maintenance_window_basic_wedge-en-5d307a634d252e55.png",
-      "replacementSha256": "5d307a634d252e557b4848d09e784bd3deded41f92cecfd0c94c86da85eb81fe",
+      "replacementPath": "data/local-assets/card-images/generated-maintenance-window/maintenance_window_basic_wedge-en-a3280a2aaaa1eb44.png",
+      "replacementSha256": "a3280a2aaaa1eb44002fa818e93a637b57c433383cc48dbc8b4bfc44bf3d2269",
       "referencePatterns": [
         "data/local-assets/card-images/generated-maintenance-window/maintenance_window_basic_wedge-en-e9a4011546352266.png",
         "maintenance_window_basic_wedge-en-e9a4011546352266.png"
@@ -481,8 +481,8 @@
       "bytes": 777348,
       "cardId": 658,
       "locale": "de",
-      "replacementPath": "data/local-assets/card-images/generated-maintenance-window/maintenance_window_mw-c11-de-fb22791405f81d35.png",
-      "replacementSha256": "fb22791405f81d351147be0a98929041ccf451ba181c1c8547c00985f2036ab6",
+      "replacementPath": "data/local-assets/card-images/generated-maintenance-window/maintenance_window_mw-c11-de-50fedad35f5acbd3.png",
+      "replacementSha256": "50fedad35f5acbd34ad4a9b1e5a6bde24245d0a8f02355eaaddf6127f469d5ca",
       "referencePatterns": [
         "data/local-assets/card-images/generated-maintenance-window/maintenance_window_mw-c11-de-0f9518e79c18c416.png",
         "maintenance_window_mw-c11-de-0f9518e79c18c416.png"
@@ -496,8 +496,8 @@
       "bytes": 752325,
       "cardId": 658,
       "locale": "de",
-      "replacementPath": "data/local-assets/card-images/generated-maintenance-window/maintenance_window_mw-c11-de-fb22791405f81d35.png",
-      "replacementSha256": "fb22791405f81d351147be0a98929041ccf451ba181c1c8547c00985f2036ab6",
+      "replacementPath": "data/local-assets/card-images/generated-maintenance-window/maintenance_window_mw-c11-de-50fedad35f5acbd3.png",
+      "replacementSha256": "50fedad35f5acbd34ad4a9b1e5a6bde24245d0a8f02355eaaddf6127f469d5ca",
       "referencePatterns": [
         "data/local-assets/card-images/generated-maintenance-window/maintenance_window_mw-c11-de-26d6b59b65d7fe05.png",
         "maintenance_window_mw-c11-de-26d6b59b65d7fe05.png"
@@ -511,8 +511,8 @@
       "bytes": 771132,
       "cardId": 658,
       "locale": "en",
-      "replacementPath": "data/local-assets/card-images/generated-maintenance-window/maintenance_window_mw-c11-en-1aeae81a2bfea8b4.png",
-      "replacementSha256": "1aeae81a2bfea8b417192ed75db9ac8776240587e806f5eee4526b54bff83804",
+      "replacementPath": "data/local-assets/card-images/generated-maintenance-window/maintenance_window_mw-c11-en-b0a02b3ee2c07f9f.png",
+      "replacementSha256": "b0a02b3ee2c07f9f0ca955b1f9a40f5e6d659745fed25801c94782904e6b6212",
       "referencePatterns": [
         "data/local-assets/card-images/generated-maintenance-window/maintenance_window_mw-c11-en-44bfc29e76d93ae9.png",
         "maintenance_window_mw-c11-en-44bfc29e76d93ae9.png"
@@ -526,8 +526,8 @@
       "bytes": 753336,
       "cardId": 658,
       "locale": "en",
-      "replacementPath": "data/local-assets/card-images/generated-maintenance-window/maintenance_window_mw-c11-en-1aeae81a2bfea8b4.png",
-      "replacementSha256": "1aeae81a2bfea8b417192ed75db9ac8776240587e806f5eee4526b54bff83804",
+      "replacementPath": "data/local-assets/card-images/generated-maintenance-window/maintenance_window_mw-c11-en-b0a02b3ee2c07f9f.png",
+      "replacementSha256": "b0a02b3ee2c07f9f0ca955b1f9a40f5e6d659745fed25801c94782904e6b6212",
       "referencePatterns": [
         "data/local-assets/card-images/generated-maintenance-window/maintenance_window_mw-c11-en-6a009509c6d48eca.png",
         "maintenance_window_mw-c11-en-6a009509c6d48eca.png"
@@ -541,8 +541,8 @@
       "bytes": 752728,
       "cardId": 658,
       "locale": "fr",
-      "replacementPath": "data/local-assets/card-images/generated-maintenance-window/maintenance_window_mw-c11-fr-e24b7e75b05b5bc6.png",
-      "replacementSha256": "e24b7e75b05b5bc67ed11e8100a55d5c12c8d90515708f2d136a83a9a76e090c",
+      "replacementPath": "data/local-assets/card-images/generated-maintenance-window/maintenance_window_mw-c11-fr-bf578c7f64b8c564.png",
+      "replacementSha256": "bf578c7f64b8c564bb7c3eb5256394c37d9f7ecab54b688e4b08d2aca14df30c",
       "referencePatterns": [
         "data/local-assets/card-images/generated-maintenance-window/maintenance_window_mw-c11-fr-20420698e0ce1998.png",
         "maintenance_window_mw-c11-fr-20420698e0ce1998.png"
@@ -556,8 +556,8 @@
       "bytes": 896052,
       "cardId": 659,
       "locale": "de",
-      "replacementPath": "data/local-assets/card-images/generated-maintenance-window/maintenance_window_mw-c12-de-2fdf19a20366ecc1.png",
-      "replacementSha256": "2fdf19a20366ecc19503339a00511b74d4531245e3c3a4612f7e5c3f38985ea1",
+      "replacementPath": "data/local-assets/card-images/generated-maintenance-window/maintenance_window_mw-c12-de-a50957523142b01d.png",
+      "replacementSha256": "a50957523142b01ddffaa303bd88ca809bfa36d5f44e4e6ccaf378192ceaf4a3",
       "referencePatterns": [
         "data/local-assets/card-images/generated-maintenance-window/maintenance_window_mw-c12-de-a55bc80ad5276e9c.png",
         "maintenance_window_mw-c12-de-a55bc80ad5276e9c.png"
@@ -571,8 +571,8 @@
       "bytes": 892518,
       "cardId": 659,
       "locale": "en",
-      "replacementPath": "data/local-assets/card-images/generated-maintenance-window/maintenance_window_mw-c12-en-27dc8077474e6bd4.png",
-      "replacementSha256": "27dc8077474e6bd4535527690b69ec057b8bd69d9b249c6d45ec814401fd20f8",
+      "replacementPath": "data/local-assets/card-images/generated-maintenance-window/maintenance_window_mw-c12-en-82a18fc49f646b10.png",
+      "replacementSha256": "82a18fc49f646b1020bbcbe402c92d91c4bb06c4d252825f57046c46c373c75b",
       "referencePatterns": [
         "data/local-assets/card-images/generated-maintenance-window/maintenance_window_mw-c12-en-8670a031751a6f9b.png",
         "maintenance_window_mw-c12-en-8670a031751a6f9b.png"
@@ -586,8 +586,8 @@
       "bytes": 788691,
       "cardId": 654,
       "locale": "de",
-      "replacementPath": "data/local-assets/card-images/generated-maintenance-window/maintenance_window_mw-c13-de-2daa17978eed834f.png",
-      "replacementSha256": "2daa17978eed834f19caa08e987c17b729f0a759193c741fe14eb81d3415da6c",
+      "replacementPath": "data/local-assets/card-images/generated-maintenance-window/maintenance_window_mw-c13-de-9bf2b1275eec1b70.png",
+      "replacementSha256": "9bf2b1275eec1b70107230e8b2d226d76359ca8ee605238b05306182aac3577d",
       "referencePatterns": [
         "data/local-assets/card-images/generated-maintenance-window/maintenance_window_mw-c13-de-0670639b906f27ca.png",
         "maintenance_window_mw-c13-de-0670639b906f27ca.png"
@@ -601,8 +601,8 @@
       "bytes": 800652,
       "cardId": 654,
       "locale": "en",
-      "replacementPath": "data/local-assets/card-images/generated-maintenance-window/maintenance_window_mw-c13-en-1920de297801fbda.png",
-      "replacementSha256": "1920de297801fbdaf9d4239e6b94f985629bd5d82f3995c43df05fb6c2991654",
+      "replacementPath": "data/local-assets/card-images/generated-maintenance-window/maintenance_window_mw-c13-en-aa7baa2d48afb5f2.png",
+      "replacementSha256": "aa7baa2d48afb5f231615695e92b519398a1c116947e8d1d13cfc68574c799e4",
       "referencePatterns": [
         "data/local-assets/card-images/generated-maintenance-window/maintenance_window_mw-c13-en-dd643dfd855a4421.png",
         "maintenance_window_mw-c13-en-dd643dfd855a4421.png"
@@ -736,8 +736,8 @@
       "bytes": 840884,
       "cardId": 674,
       "locale": "de",
-      "replacementPath": "data/local-assets/card-images/generated-maintenance-window/maintenance_window_mw-c19-de-fa75cbecfcc4bbb8.png",
-      "replacementSha256": "fa75cbecfcc4bbb8e7fd1565798fe2b194416682a0dbe6b8e7bc5144dc5c98d7",
+      "replacementPath": "data/local-assets/card-images/generated-maintenance-window/maintenance_window_mw-c19-de-7a2d725af4fc1103.png",
+      "replacementSha256": "7a2d725af4fc110309f08926ce64d0c16e2385850315f8f5f0a0195a9ffa1bf3",
       "referencePatterns": [
         "data/local-assets/card-images/generated-maintenance-window/maintenance_window_mw-c19-de-8634ff2c4f0b2140.png",
         "maintenance_window_mw-c19-de-8634ff2c4f0b2140.png"
@@ -751,8 +751,8 @@
       "bytes": 840615,
       "cardId": 674,
       "locale": "de",
-      "replacementPath": "data/local-assets/card-images/generated-maintenance-window/maintenance_window_mw-c19-de-fa75cbecfcc4bbb8.png",
-      "replacementSha256": "fa75cbecfcc4bbb8e7fd1565798fe2b194416682a0dbe6b8e7bc5144dc5c98d7",
+      "replacementPath": "data/local-assets/card-images/generated-maintenance-window/maintenance_window_mw-c19-de-7a2d725af4fc1103.png",
+      "replacementSha256": "7a2d725af4fc110309f08926ce64d0c16e2385850315f8f5f0a0195a9ffa1bf3",
       "referencePatterns": [
         "data/local-assets/card-images/generated-maintenance-window/maintenance_window_mw-c19-de-e1125c215d57f360.png",
         "maintenance_window_mw-c19-de-e1125c215d57f360.png"
@@ -766,8 +766,8 @@
       "bytes": 834688,
       "cardId": 674,
       "locale": "en",
-      "replacementPath": "data/local-assets/card-images/generated-maintenance-window/maintenance_window_mw-c19-en-72f039c0c5c9517a.png",
-      "replacementSha256": "72f039c0c5c9517afc0eef8831d236688df64d349b187459d3c8bbc74439480f",
+      "replacementPath": "data/local-assets/card-images/generated-maintenance-window/maintenance_window_mw-c19-en-6ca34e48d87736bc.png",
+      "replacementSha256": "6ca34e48d87736bc026556585a8a8faeffd52320976480b565b8894cbef4f503",
       "referencePatterns": [
         "data/local-assets/card-images/generated-maintenance-window/maintenance_window_mw-c19-en-1dbd5267ead8ad65.png",
         "maintenance_window_mw-c19-en-1dbd5267ead8ad65.png"
@@ -781,8 +781,8 @@
       "bytes": 834998,
       "cardId": 674,
       "locale": "en",
-      "replacementPath": "data/local-assets/card-images/generated-maintenance-window/maintenance_window_mw-c19-en-72f039c0c5c9517a.png",
-      "replacementSha256": "72f039c0c5c9517afc0eef8831d236688df64d349b187459d3c8bbc74439480f",
+      "replacementPath": "data/local-assets/card-images/generated-maintenance-window/maintenance_window_mw-c19-en-6ca34e48d87736bc.png",
+      "replacementSha256": "6ca34e48d87736bc026556585a8a8faeffd52320976480b565b8894cbef4f503",
       "referencePatterns": [
         "data/local-assets/card-images/generated-maintenance-window/maintenance_window_mw-c19-en-212794aca5089229.png",
         "maintenance_window_mw-c19-en-212794aca5089229.png"
@@ -796,8 +796,8 @@
       "bytes": 798592,
       "cardId": 675,
       "locale": "de",
-      "replacementPath": "data/local-assets/card-images/generated-maintenance-window/maintenance_window_mw-c20-de-02e5f4179c586b3d.png",
-      "replacementSha256": "02e5f4179c586b3dd0af632ed3d79c2d6617cdf1b67e9e03fb2c0adb2ae98fc5",
+      "replacementPath": "data/local-assets/card-images/generated-maintenance-window/maintenance_window_mw-c20-de-d4be8f1185c1b40e.png",
+      "replacementSha256": "d4be8f1185c1b40ef0adfd17425ca719c982f51bace55ddd7bad31c84768959c",
       "referencePatterns": [
         "data/local-assets/card-images/generated-maintenance-window/maintenance_window_mw-c20-de-4cc0ef97d56ed39b.png",
         "maintenance_window_mw-c20-de-4cc0ef97d56ed39b.png"
@@ -811,8 +811,8 @@
       "bytes": 799048,
       "cardId": 675,
       "locale": "de",
-      "replacementPath": "data/local-assets/card-images/generated-maintenance-window/maintenance_window_mw-c20-de-02e5f4179c586b3d.png",
-      "replacementSha256": "02e5f4179c586b3dd0af632ed3d79c2d6617cdf1b67e9e03fb2c0adb2ae98fc5",
+      "replacementPath": "data/local-assets/card-images/generated-maintenance-window/maintenance_window_mw-c20-de-d4be8f1185c1b40e.png",
+      "replacementSha256": "d4be8f1185c1b40ef0adfd17425ca719c982f51bace55ddd7bad31c84768959c",
       "referencePatterns": [
         "data/local-assets/card-images/generated-maintenance-window/maintenance_window_mw-c20-de-fd8a5e6dedfc62c5.png",
         "maintenance_window_mw-c20-de-fd8a5e6dedfc62c5.png"
@@ -826,8 +826,8 @@
       "bytes": 800134,
       "cardId": 675,
       "locale": "en",
-      "replacementPath": "data/local-assets/card-images/generated-maintenance-window/maintenance_window_mw-c20-en-74c597815d42ca7c.png",
-      "replacementSha256": "74c597815d42ca7c85814cbcc1cb33bb12e8b62d2622df2b76294e3071e78f3a",
+      "replacementPath": "data/local-assets/card-images/generated-maintenance-window/maintenance_window_mw-c20-en-9d1cf5d2d6e955d7.png",
+      "replacementSha256": "9d1cf5d2d6e955d7fa1a9f0137f4ac1af3d731a8e4043f86ceda8726bebb44c4",
       "referencePatterns": [
         "data/local-assets/card-images/generated-maintenance-window/maintenance_window_mw-c20-en-3d16d9bb09ea492f.png",
         "maintenance_window_mw-c20-en-3d16d9bb09ea492f.png"
@@ -841,8 +841,8 @@
       "bytes": 799535,
       "cardId": 675,
       "locale": "en",
-      "replacementPath": "data/local-assets/card-images/generated-maintenance-window/maintenance_window_mw-c20-en-74c597815d42ca7c.png",
-      "replacementSha256": "74c597815d42ca7c85814cbcc1cb33bb12e8b62d2622df2b76294e3071e78f3a",
+      "replacementPath": "data/local-assets/card-images/generated-maintenance-window/maintenance_window_mw-c20-en-9d1cf5d2d6e955d7.png",
+      "replacementSha256": "9d1cf5d2d6e955d7fa1a9f0137f4ac1af3d731a8e4043f86ceda8726bebb44c4",
       "referencePatterns": [
         "data/local-assets/card-images/generated-maintenance-window/maintenance_window_mw-c20-en-df35bd00ae6b68b7.png",
         "maintenance_window_mw-c20-en-df35bd00ae6b68b7.png"
@@ -856,8 +856,8 @@
       "bytes": 923817,
       "cardId": 652,
       "locale": "de",
-      "replacementPath": "data/local-assets/card-images/generated-maintenance-window/maintenance_window_mw-c23-de-ba9bfe20d8fe14ef.png",
-      "replacementSha256": "ba9bfe20d8fe14ef961c994234487c9fb806effa2b8d4304ee847709fcc8214c",
+      "replacementPath": "data/local-assets/card-images/generated-maintenance-window/maintenance_window_mw-c23-de-0037981aaea76d00.png",
+      "replacementSha256": "0037981aaea76d00b8c95db643918257612e73f36658eba8cc180e3b87f745e5",
       "referencePatterns": [
         "data/local-assets/card-images/generated-maintenance-window/maintenance_window_mw-c23-de-f53908fff6575dea.png",
         "maintenance_window_mw-c23-de-f53908fff6575dea.png"
@@ -871,8 +871,8 @@
       "bytes": 916541,
       "cardId": 652,
       "locale": "en",
-      "replacementPath": "data/local-assets/card-images/generated-maintenance-window/maintenance_window_mw-c23-en-0854f746e0ada843.png",
-      "replacementSha256": "0854f746e0ada843e823166c37441c7282882cb4cc2a40f5bfa50095fdc5bade",
+      "replacementPath": "data/local-assets/card-images/generated-maintenance-window/maintenance_window_mw-c23-en-64987a35117836d9.png",
+      "replacementSha256": "64987a35117836d9c758b2c55dba95fa310f8fae1b4ee44f7adb7da909da3f78",
       "referencePatterns": [
         "data/local-assets/card-images/generated-maintenance-window/maintenance_window_mw-c23-en-e07e68bd14dffd73.png",
         "maintenance_window_mw-c23-en-e07e68bd14dffd73.png"
@@ -886,8 +886,8 @@
       "bytes": 790588,
       "cardId": 672,
       "locale": "de",
-      "replacementPath": "data/local-assets/card-images/generated-maintenance-window/maintenance_window_mw-c24-de-df015bdac52c8522.png",
-      "replacementSha256": "df015bdac52c85220ed724c9ee176e45d5d0316167e2abeb01a0a390b210300e",
+      "replacementPath": "data/local-assets/card-images/generated-maintenance-window/maintenance_window_mw-c24-de-7301a14dec3487cb.png",
+      "replacementSha256": "7301a14dec3487cbe23bd8d360a1dacc037f77af0f2fc836224437237f91725c",
       "referencePatterns": [
         "data/local-assets/card-images/generated-maintenance-window/maintenance_window_mw-c24-de-78e1ed65d57a0b66.png",
         "maintenance_window_mw-c24-de-78e1ed65d57a0b66.png"
@@ -901,8 +901,8 @@
       "bytes": 788147,
       "cardId": 672,
       "locale": "en",
-      "replacementPath": "data/local-assets/card-images/generated-maintenance-window/maintenance_window_mw-c24-en-67f7a17cc3af176a.png",
-      "replacementSha256": "67f7a17cc3af176a226ccb3d7c05ef146338234c38150d426f55bdb3ecdeae6a",
+      "replacementPath": "data/local-assets/card-images/generated-maintenance-window/maintenance_window_mw-c24-en-cb22d1540df4cd88.png",
+      "replacementSha256": "cb22d1540df4cd880d455ff0654331b459746bebd032ceaa959c02c75e905c38",
       "referencePatterns": [
         "data/local-assets/card-images/generated-maintenance-window/maintenance_window_mw-c24-en-e818d3096e41b37b.png",
         "maintenance_window_mw-c24-en-e818d3096e41b37b.png"
@@ -916,8 +916,8 @@
       "bytes": 772061,
       "cardId": 649,
       "locale": "de",
-      "replacementPath": "data/local-assets/card-images/generated-maintenance-window/maintenance_window_mw-c25-de-c9dfddc0ada86fd5.png",
-      "replacementSha256": "c9dfddc0ada86fd57b3807b3d4c92c3360a970bbc3ec428b9f460c49c711b3f2",
+      "replacementPath": "data/local-assets/card-images/generated-maintenance-window/maintenance_window_mw-c25-de-e0037652b2ced983.png",
+      "replacementSha256": "e0037652b2ced98378ae81b4c1ee49224adab3b601040e54b4d84edbf403117d",
       "referencePatterns": [
         "data/local-assets/card-images/generated-maintenance-window/maintenance_window_mw-c25-de-0c19f69850dfd892.png",
         "maintenance_window_mw-c25-de-0c19f69850dfd892.png"
@@ -931,8 +931,8 @@
       "bytes": 771581,
       "cardId": 649,
       "locale": "de",
-      "replacementPath": "data/local-assets/card-images/generated-maintenance-window/maintenance_window_mw-c25-de-c9dfddc0ada86fd5.png",
-      "replacementSha256": "c9dfddc0ada86fd57b3807b3d4c92c3360a970bbc3ec428b9f460c49c711b3f2",
+      "replacementPath": "data/local-assets/card-images/generated-maintenance-window/maintenance_window_mw-c25-de-e0037652b2ced983.png",
+      "replacementSha256": "e0037652b2ced98378ae81b4c1ee49224adab3b601040e54b4d84edbf403117d",
       "referencePatterns": [
         "data/local-assets/card-images/generated-maintenance-window/maintenance_window_mw-c25-de-941cdd504a1263f2.png",
         "maintenance_window_mw-c25-de-941cdd504a1263f2.png"
@@ -946,8 +946,8 @@
       "bytes": 761309,
       "cardId": 649,
       "locale": "en",
-      "replacementPath": "data/local-assets/card-images/generated-maintenance-window/maintenance_window_mw-c25-en-9ca16aa807669166.png",
-      "replacementSha256": "9ca16aa8076691668a60da74427ff14c9cd23e052e264d7951edea94ce26d063",
+      "replacementPath": "data/local-assets/card-images/generated-maintenance-window/maintenance_window_mw-c25-en-a80b924fc576be61.png",
+      "replacementSha256": "a80b924fc576be61788fa8558371c3db847a7a73451a06c839770bb487161543",
       "referencePatterns": [
         "data/local-assets/card-images/generated-maintenance-window/maintenance_window_mw-c25-en-274813be99ca3bb3.png",
         "maintenance_window_mw-c25-en-274813be99ca3bb3.png"
@@ -961,8 +961,8 @@
       "bytes": 761761,
       "cardId": 649,
       "locale": "en",
-      "replacementPath": "data/local-assets/card-images/generated-maintenance-window/maintenance_window_mw-c25-en-9ca16aa807669166.png",
-      "replacementSha256": "9ca16aa8076691668a60da74427ff14c9cd23e052e264d7951edea94ce26d063",
+      "replacementPath": "data/local-assets/card-images/generated-maintenance-window/maintenance_window_mw-c25-en-a80b924fc576be61.png",
+      "replacementSha256": "a80b924fc576be61788fa8558371c3db847a7a73451a06c839770bb487161543",
       "referencePatterns": [
         "data/local-assets/card-images/generated-maintenance-window/maintenance_window_mw-c25-en-ee075865a047f4eb.png",
         "maintenance_window_mw-c25-en-ee075865a047f4eb.png"
@@ -976,8 +976,8 @@
       "bytes": 784252,
       "cardId": 639,
       "locale": "de",
-      "replacementPath": "data/local-assets/card-images/generated-maintenance-window/maintenance_window_mw-c28-de-354a22b795c3229a.png",
-      "replacementSha256": "354a22b795c3229acd482f942ec5e849c728be09705781121b80e3a52523aa43",
+      "replacementPath": "data/local-assets/card-images/generated-maintenance-window/maintenance_window_mw-c28-de-47f84dd994e0d164.png",
+      "replacementSha256": "47f84dd994e0d1645046aa736fcecfb82e34faa23c481a146b527fcc0d9d83c9",
       "referencePatterns": [
         "data/local-assets/card-images/generated-maintenance-window/maintenance_window_mw-c28-de-272742cf549d1923.png",
         "maintenance_window_mw-c28-de-272742cf549d1923.png"
@@ -991,8 +991,8 @@
       "bytes": 784686,
       "cardId": 639,
       "locale": "de",
-      "replacementPath": "data/local-assets/card-images/generated-maintenance-window/maintenance_window_mw-c28-de-354a22b795c3229a.png",
-      "replacementSha256": "354a22b795c3229acd482f942ec5e849c728be09705781121b80e3a52523aa43",
+      "replacementPath": "data/local-assets/card-images/generated-maintenance-window/maintenance_window_mw-c28-de-47f84dd994e0d164.png",
+      "replacementSha256": "47f84dd994e0d1645046aa736fcecfb82e34faa23c481a146b527fcc0d9d83c9",
       "referencePatterns": [
         "data/local-assets/card-images/generated-maintenance-window/maintenance_window_mw-c28-de-8de1d61e2e1acb7d.png",
         "maintenance_window_mw-c28-de-8de1d61e2e1acb7d.png"
@@ -1006,8 +1006,8 @@
       "bytes": 783539,
       "cardId": 639,
       "locale": "en",
-      "replacementPath": "data/local-assets/card-images/generated-maintenance-window/maintenance_window_mw-c28-en-5b93a821d5757d84.png",
-      "replacementSha256": "5b93a821d5757d846cd73b02fa8192903a7fc198d599e1100f87993d31b18cff",
+      "replacementPath": "data/local-assets/card-images/generated-maintenance-window/maintenance_window_mw-c28-en-a2c70329b684e24e.png",
+      "replacementSha256": "a2c70329b684e24ee798d162af0f61208923f3281d607b23e90294a07ac0f8cc",
       "referencePatterns": [
         "data/local-assets/card-images/generated-maintenance-window/maintenance_window_mw-c28-en-4681ec2ee857e6fa.png",
         "maintenance_window_mw-c28-en-4681ec2ee857e6fa.png"
@@ -1021,8 +1021,8 @@
       "bytes": 783947,
       "cardId": 639,
       "locale": "en",
-      "replacementPath": "data/local-assets/card-images/generated-maintenance-window/maintenance_window_mw-c28-en-5b93a821d5757d84.png",
-      "replacementSha256": "5b93a821d5757d846cd73b02fa8192903a7fc198d599e1100f87993d31b18cff",
+      "replacementPath": "data/local-assets/card-images/generated-maintenance-window/maintenance_window_mw-c28-en-a2c70329b684e24e.png",
+      "replacementSha256": "a2c70329b684e24ee798d162af0f61208923f3281d607b23e90294a07ac0f8cc",
       "referencePatterns": [
         "data/local-assets/card-images/generated-maintenance-window/maintenance_window_mw-c28-en-de2058473bc280e1.png",
         "maintenance_window_mw-c28-en-de2058473bc280e1.png"
@@ -1036,8 +1036,8 @@
       "bytes": 695798,
       "cardId": 683,
       "locale": "de",
-      "replacementPath": "data/local-assets/card-images/generated-maintenance-window/maintenance_window_mw-c31-de-62862647ae53e697.png",
-      "replacementSha256": "62862647ae53e697d23d1681d9d6419fa95e5b7917fa3daad3e38943389a3be1",
+      "replacementPath": "data/local-assets/card-images/generated-maintenance-window/maintenance_window_mw-c31-de-a194c6a85b096c75.png",
+      "replacementSha256": "a194c6a85b096c756cb0a1a64d1726f83d4ca28fed6db46e49c946480a9ab20b",
       "referencePatterns": [
         "data/local-assets/card-images/generated-maintenance-window/maintenance_window_mw-c31-de-05104eafe5f6b8c6.png",
         "maintenance_window_mw-c31-de-05104eafe5f6b8c6.png"
@@ -1051,8 +1051,8 @@
       "bytes": 688196,
       "cardId": 683,
       "locale": "en",
-      "replacementPath": "data/local-assets/card-images/generated-maintenance-window/maintenance_window_mw-c31-en-2556c16feeac357c.png",
-      "replacementSha256": "2556c16feeac357cc2c05956b1276c8ee6e97b8ce247d2c892c9ca4e0dd0b363",
+      "replacementPath": "data/local-assets/card-images/generated-maintenance-window/maintenance_window_mw-c31-en-d7b25beda1662d09.png",
+      "replacementSha256": "d7b25beda1662d093a7e7a5e815f55ff6042acd8a02309dea3f6bd4a078162cb",
       "referencePatterns": [
         "data/local-assets/card-images/generated-maintenance-window/maintenance_window_mw-c31-en-90f699712b3983c3.png",
         "maintenance_window_mw-c31-en-90f699712b3983c3.png"
@@ -1066,8 +1066,8 @@
       "bytes": 802393,
       "cardId": 664,
       "locale": "de",
-      "replacementPath": "data/local-assets/card-images/generated-maintenance-window/maintenance_window_mw-r05-de-fac54484569faf05.png",
-      "replacementSha256": "fac54484569faf05c9d4ff913cd39b374309aac8e1ce3ba66e612aeffc7d9162",
+      "replacementPath": "data/local-assets/card-images/generated-maintenance-window/maintenance_window_mw-r05-de-7d2c0ae6eef8f72c.png",
+      "replacementSha256": "7d2c0ae6eef8f72cefca2a7a4aee3c2c66c63af7580f1535efde9d6402ad1e35",
       "referencePatterns": [
         "data/local-assets/card-images/generated-maintenance-window/maintenance_window_mw-r05-de-1522631b02d4d6cd.png",
         "maintenance_window_mw-r05-de-1522631b02d4d6cd.png"
@@ -1081,8 +1081,8 @@
       "bytes": 801756,
       "cardId": 664,
       "locale": "de",
-      "replacementPath": "data/local-assets/card-images/generated-maintenance-window/maintenance_window_mw-r05-de-fac54484569faf05.png",
-      "replacementSha256": "fac54484569faf05c9d4ff913cd39b374309aac8e1ce3ba66e612aeffc7d9162",
+      "replacementPath": "data/local-assets/card-images/generated-maintenance-window/maintenance_window_mw-r05-de-7d2c0ae6eef8f72c.png",
+      "replacementSha256": "7d2c0ae6eef8f72cefca2a7a4aee3c2c66c63af7580f1535efde9d6402ad1e35",
       "referencePatterns": [
         "data/local-assets/card-images/generated-maintenance-window/maintenance_window_mw-r05-de-581152485a9c9ffb.png",
         "maintenance_window_mw-r05-de-581152485a9c9ffb.png"
@@ -1096,8 +1096,8 @@
       "bytes": 801911,
       "cardId": 664,
       "locale": "en",
-      "replacementPath": "data/local-assets/card-images/generated-maintenance-window/maintenance_window_mw-r05-en-5ac18b74b48fccac.png",
-      "replacementSha256": "5ac18b74b48fccacc3d434d1d572173a5245e6137347cf7fd50d84c74344a68a",
+      "replacementPath": "data/local-assets/card-images/generated-maintenance-window/maintenance_window_mw-r05-en-8ad158d5593530b6.png",
+      "replacementSha256": "8ad158d5593530b6b6e0d6186215d8d7636bfe6a37cd4aa5d1f7f7d61ff097dc",
       "referencePatterns": [
         "data/local-assets/card-images/generated-maintenance-window/maintenance_window_mw-r05-en-ad538107ca656f4f.png",
         "maintenance_window_mw-r05-en-ad538107ca656f4f.png"
@@ -1111,8 +1111,8 @@
       "bytes": 801199,
       "cardId": 664,
       "locale": "en",
-      "replacementPath": "data/local-assets/card-images/generated-maintenance-window/maintenance_window_mw-r05-en-5ac18b74b48fccac.png",
-      "replacementSha256": "5ac18b74b48fccacc3d434d1d572173a5245e6137347cf7fd50d84c74344a68a",
+      "replacementPath": "data/local-assets/card-images/generated-maintenance-window/maintenance_window_mw-r05-en-8ad158d5593530b6.png",
+      "replacementSha256": "8ad158d5593530b6b6e0d6186215d8d7636bfe6a37cd4aa5d1f7f7d61ff097dc",
       "referencePatterns": [
         "data/local-assets/card-images/generated-maintenance-window/maintenance_window_mw-r05-en-c42794e7d5453b89.png",
         "maintenance_window_mw-r05-en-c42794e7d5453b89.png"
@@ -1126,8 +1126,8 @@
       "bytes": 802118,
       "cardId": 665,
       "locale": "de",
-      "replacementPath": "data/local-assets/card-images/generated-maintenance-window/maintenance_window_mw-r06-de-b605a2c7e90db59b.png",
-      "replacementSha256": "b605a2c7e90db59b6f614ba7fa563f6389e319ad940a863e5b32a137d0798497",
+      "replacementPath": "data/local-assets/card-images/generated-maintenance-window/maintenance_window_mw-r06-de-3509b4777e528033.png",
+      "replacementSha256": "3509b4777e528033b449f1df074d60685289cad44738071aeae49171c6ebdadf",
       "referencePatterns": [
         "data/local-assets/card-images/generated-maintenance-window/maintenance_window_mw-r06-de-26b7c82c722b6dbf.png",
         "maintenance_window_mw-r06-de-26b7c82c722b6dbf.png"
@@ -1141,8 +1141,8 @@
       "bytes": 802963,
       "cardId": 665,
       "locale": "de",
-      "replacementPath": "data/local-assets/card-images/generated-maintenance-window/maintenance_window_mw-r06-de-b605a2c7e90db59b.png",
-      "replacementSha256": "b605a2c7e90db59b6f614ba7fa563f6389e319ad940a863e5b32a137d0798497",
+      "replacementPath": "data/local-assets/card-images/generated-maintenance-window/maintenance_window_mw-r06-de-3509b4777e528033.png",
+      "replacementSha256": "3509b4777e528033b449f1df074d60685289cad44738071aeae49171c6ebdadf",
       "referencePatterns": [
         "data/local-assets/card-images/generated-maintenance-window/maintenance_window_mw-r06-de-f15935a3262c165a.png",
         "maintenance_window_mw-r06-de-f15935a3262c165a.png"
@@ -1156,8 +1156,8 @@
       "bytes": 800873,
       "cardId": 665,
       "locale": "en",
-      "replacementPath": "data/local-assets/card-images/generated-maintenance-window/maintenance_window_mw-r06-en-e8ec216e68fae8f9.png",
-      "replacementSha256": "e8ec216e68fae8f927e17a104d431d95abf2048dba0b6d29fe9dcee46adb0c5a",
+      "replacementPath": "data/local-assets/card-images/generated-maintenance-window/maintenance_window_mw-r06-en-84ddaff042e49c65.png",
+      "replacementSha256": "84ddaff042e49c654c43a92efddb07ada97a140717e2cfb7445330e1b8b92b3f",
       "referencePatterns": [
         "data/local-assets/card-images/generated-maintenance-window/maintenance_window_mw-r06-en-6b5df6f93ad1fb21.png",
         "maintenance_window_mw-r06-en-6b5df6f93ad1fb21.png"
@@ -1171,8 +1171,8 @@
       "bytes": 800219,
       "cardId": 665,
       "locale": "en",
-      "replacementPath": "data/local-assets/card-images/generated-maintenance-window/maintenance_window_mw-r06-en-e8ec216e68fae8f9.png",
-      "replacementSha256": "e8ec216e68fae8f927e17a104d431d95abf2048dba0b6d29fe9dcee46adb0c5a",
+      "replacementPath": "data/local-assets/card-images/generated-maintenance-window/maintenance_window_mw-r06-en-84ddaff042e49c65.png",
+      "replacementSha256": "84ddaff042e49c654c43a92efddb07ada97a140717e2cfb7445330e1b8b92b3f",
       "referencePatterns": [
         "data/local-assets/card-images/generated-maintenance-window/maintenance_window_mw-r06-en-a5c953bbd56e59b4.png",
         "maintenance_window_mw-r06-en-a5c953bbd56e59b4.png"
@@ -1186,8 +1186,8 @@
       "bytes": 835877,
       "cardId": 676,
       "locale": "de",
-      "replacementPath": "data/local-assets/card-images/generated-maintenance-window/maintenance_window_mw-r13-de-6316f5d20e362cfb.png",
-      "replacementSha256": "6316f5d20e362cfb60d3934b26b0027b89570362123ecea476e2fd221b9e3707",
+      "replacementPath": "data/local-assets/card-images/generated-maintenance-window/maintenance_window_mw-r13-de-52818b43424120c5.png",
+      "replacementSha256": "52818b43424120c5944ae16101ad215175175b5107da898ffca64b579703d7e1",
       "referencePatterns": [
         "data/local-assets/card-images/generated-maintenance-window/maintenance_window_mw-r13-de-7b49438ee41f690b.png",
         "maintenance_window_mw-r13-de-7b49438ee41f690b.png"
@@ -1201,8 +1201,8 @@
       "bytes": 836559,
       "cardId": 676,
       "locale": "de",
-      "replacementPath": "data/local-assets/card-images/generated-maintenance-window/maintenance_window_mw-r13-de-6316f5d20e362cfb.png",
-      "replacementSha256": "6316f5d20e362cfb60d3934b26b0027b89570362123ecea476e2fd221b9e3707",
+      "replacementPath": "data/local-assets/card-images/generated-maintenance-window/maintenance_window_mw-r13-de-52818b43424120c5.png",
+      "replacementSha256": "52818b43424120c5944ae16101ad215175175b5107da898ffca64b579703d7e1",
       "referencePatterns": [
         "data/local-assets/card-images/generated-maintenance-window/maintenance_window_mw-r13-de-e191d6f898fcc250.png",
         "maintenance_window_mw-r13-de-e191d6f898fcc250.png"
@@ -1216,8 +1216,8 @@
       "bytes": 832962,
       "cardId": 676,
       "locale": "en",
-      "replacementPath": "data/local-assets/card-images/generated-maintenance-window/maintenance_window_mw-r13-en-efb76c2eca51957f.png",
-      "replacementSha256": "efb76c2eca51957fc3e026060aaa7d2e856da86d40dca248f03a874677b3fd28",
+      "replacementPath": "data/local-assets/card-images/generated-maintenance-window/maintenance_window_mw-r13-en-044d163a6dce6965.png",
+      "replacementSha256": "044d163a6dce6965ebff7f38a6be3ece9d52e415a83ee663d5cd1f573c490e2a",
       "referencePatterns": [
         "data/local-assets/card-images/generated-maintenance-window/maintenance_window_mw-r13-en-e1aaede7d9000fce.png",
         "maintenance_window_mw-r13-en-e1aaede7d9000fce.png"
@@ -1231,8 +1231,8 @@
       "bytes": 833523,
       "cardId": 676,
       "locale": "en",
-      "replacementPath": "data/local-assets/card-images/generated-maintenance-window/maintenance_window_mw-r13-en-efb76c2eca51957f.png",
-      "replacementSha256": "efb76c2eca51957fc3e026060aaa7d2e856da86d40dca248f03a874677b3fd28",
+      "replacementPath": "data/local-assets/card-images/generated-maintenance-window/maintenance_window_mw-r13-en-044d163a6dce6965.png",
+      "replacementSha256": "044d163a6dce6965ebff7f38a6be3ece9d52e415a83ee663d5cd1f573c490e2a",
       "referencePatterns": [
         "data/local-assets/card-images/generated-maintenance-window/maintenance_window_mw-r13-en-e94730d378514bef.png",
         "maintenance_window_mw-r13-en-e94730d378514bef.png"
@@ -1246,8 +1246,8 @@
       "bytes": 904380,
       "cardId": 677,
       "locale": "de",
-      "replacementPath": "data/local-assets/card-images/generated-maintenance-window/maintenance_window_mw-r20-de-4802a7e8a9bb27c5.png",
-      "replacementSha256": "4802a7e8a9bb27c527e0d924bdabd12106862577b7cf96b056ee02a538484529",
+      "replacementPath": "data/local-assets/card-images/generated-maintenance-window/maintenance_window_mw-r20-de-9cf03e7f92c0b1d3.png",
+      "replacementSha256": "9cf03e7f92c0b1d3001268d41362f857246c8e242387ac65dab7a67f071abe0e",
       "referencePatterns": [
         "data/local-assets/card-images/generated-maintenance-window/maintenance_window_mw-r20-de-361802fbcd52856b.png",
         "maintenance_window_mw-r20-de-361802fbcd52856b.png"
@@ -1261,8 +1261,8 @@
       "bytes": 903560,
       "cardId": 677,
       "locale": "de",
-      "replacementPath": "data/local-assets/card-images/generated-maintenance-window/maintenance_window_mw-r20-de-4802a7e8a9bb27c5.png",
-      "replacementSha256": "4802a7e8a9bb27c527e0d924bdabd12106862577b7cf96b056ee02a538484529",
+      "replacementPath": "data/local-assets/card-images/generated-maintenance-window/maintenance_window_mw-r20-de-9cf03e7f92c0b1d3.png",
+      "replacementSha256": "9cf03e7f92c0b1d3001268d41362f857246c8e242387ac65dab7a67f071abe0e",
       "referencePatterns": [
         "data/local-assets/card-images/generated-maintenance-window/maintenance_window_mw-r20-de-beae0b805e3343fa.png",
         "maintenance_window_mw-r20-de-beae0b805e3343fa.png"
@@ -1276,8 +1276,8 @@
       "bytes": 896793,
       "cardId": 677,
       "locale": "en",
-      "replacementPath": "data/local-assets/card-images/generated-maintenance-window/maintenance_window_mw-r20-en-0556094ff055f9ff.png",
-      "replacementSha256": "0556094ff055f9ff968d18d4f2cb2a84f57c3f2b0333657ac59bae1e0f8711cc",
+      "replacementPath": "data/local-assets/card-images/generated-maintenance-window/maintenance_window_mw-r20-en-6e27ad821c42a729.png",
+      "replacementSha256": "6e27ad821c42a729936406761e9f346a7b8c104fe70d7d86a9f0c251d1bbf852",
       "referencePatterns": [
         "data/local-assets/card-images/generated-maintenance-window/maintenance_window_mw-r20-en-89ba205172216969.png",
         "maintenance_window_mw-r20-en-89ba205172216969.png"
@@ -1291,8 +1291,8 @@
       "bytes": 897568,
       "cardId": 677,
       "locale": "en",
-      "replacementPath": "data/local-assets/card-images/generated-maintenance-window/maintenance_window_mw-r20-en-0556094ff055f9ff.png",
-      "replacementSha256": "0556094ff055f9ff968d18d4f2cb2a84f57c3f2b0333657ac59bae1e0f8711cc",
+      "replacementPath": "data/local-assets/card-images/generated-maintenance-window/maintenance_window_mw-r20-en-6e27ad821c42a729.png",
+      "replacementSha256": "6e27ad821c42a729936406761e9f346a7b8c104fe70d7d86a9f0c251d1bbf852",
       "referencePatterns": [
         "data/local-assets/card-images/generated-maintenance-window/maintenance_window_mw-r20-en-9d54a733fa0f1602.png",
         "maintenance_window_mw-r20-en-9d54a733fa0f1602.png"
@@ -1306,8 +1306,8 @@
       "bytes": 830008,
       "cardId": 651,
       "locale": "de",
-      "replacementPath": "data/local-assets/card-images/generated-maintenance-window/maintenance_window_mw-r21-de-49f0e8a5e4c0b4f0.png",
-      "replacementSha256": "49f0e8a5e4c0b4f00d6a16c8ebc2c2776072830af1b576c4b07f1c77ca52e686",
+      "replacementPath": "data/local-assets/card-images/generated-maintenance-window/maintenance_window_mw-r21-de-cd194e46f93ce51d.png",
+      "replacementSha256": "cd194e46f93ce51d369d81b1a0febcc58ddfe3aa76fadc32b1d2e10634d31e4a",
       "referencePatterns": [
         "data/local-assets/card-images/generated-maintenance-window/maintenance_window_mw-r21-de-5f090e5b0fb779b5.png",
         "maintenance_window_mw-r21-de-5f090e5b0fb779b5.png"
@@ -1321,8 +1321,8 @@
       "bytes": 829306,
       "cardId": 651,
       "locale": "de",
-      "replacementPath": "data/local-assets/card-images/generated-maintenance-window/maintenance_window_mw-r21-de-49f0e8a5e4c0b4f0.png",
-      "replacementSha256": "49f0e8a5e4c0b4f00d6a16c8ebc2c2776072830af1b576c4b07f1c77ca52e686",
+      "replacementPath": "data/local-assets/card-images/generated-maintenance-window/maintenance_window_mw-r21-de-cd194e46f93ce51d.png",
+      "replacementSha256": "cd194e46f93ce51d369d81b1a0febcc58ddfe3aa76fadc32b1d2e10634d31e4a",
       "referencePatterns": [
         "data/local-assets/card-images/generated-maintenance-window/maintenance_window_mw-r21-de-f08a74521041553d.png",
         "maintenance_window_mw-r21-de-f08a74521041553d.png"
@@ -1336,8 +1336,8 @@
       "bytes": 819584,
       "cardId": 651,
       "locale": "en",
-      "replacementPath": "data/local-assets/card-images/generated-maintenance-window/maintenance_window_mw-r21-en-d873b0f836ade524.png",
-      "replacementSha256": "d873b0f836ade52466c1714e643f66a7940cc7c985cedcb62bc80944f3f1c67d",
+      "replacementPath": "data/local-assets/card-images/generated-maintenance-window/maintenance_window_mw-r21-en-e52867d0eb790f3b.png",
+      "replacementSha256": "e52867d0eb790f3b6bd7386e89a0f8ef090456d566543125722ba5994c263b7e",
       "referencePatterns": [
         "data/local-assets/card-images/generated-maintenance-window/maintenance_window_mw-r21-en-1c4e79eac714dc07.png",
         "maintenance_window_mw-r21-en-1c4e79eac714dc07.png"
@@ -1351,8 +1351,8 @@
       "bytes": 820195,
       "cardId": 651,
       "locale": "en",
-      "replacementPath": "data/local-assets/card-images/generated-maintenance-window/maintenance_window_mw-r21-en-d873b0f836ade524.png",
-      "replacementSha256": "d873b0f836ade52466c1714e643f66a7940cc7c985cedcb62bc80944f3f1c67d",
+      "replacementPath": "data/local-assets/card-images/generated-maintenance-window/maintenance_window_mw-r21-en-e52867d0eb790f3b.png",
+      "replacementSha256": "e52867d0eb790f3b6bd7386e89a0f8ef090456d566543125722ba5994c263b7e",
       "referencePatterns": [
         "data/local-assets/card-images/generated-maintenance-window/maintenance_window_mw-r21-en-b7f207b3449dfb56.png",
         "maintenance_window_mw-r21-en-b7f207b3449dfb56.png"
@@ -1366,8 +1366,8 @@
       "bytes": 792363,
       "cardId": 632,
       "locale": "de",
-      "replacementPath": "data/local-assets/card-images/generated-maintenance-window/maintenance_window_mw-r25-de-f545b780c041e943.png",
-      "replacementSha256": "f545b780c041e9432df0b55cb48a61556a7e73212275f4b4590d12715c9ad2b1",
+      "replacementPath": "data/local-assets/card-images/generated-maintenance-window/maintenance_window_mw-r25-de-9649f94312a59178.png",
+      "replacementSha256": "9649f94312a591782d2d6dc8bb89b2f8d4a8a6e70020dd595b8081c2653e36ab",
       "referencePatterns": [
         "data/local-assets/card-images/generated-maintenance-window/maintenance_window_mw-r25-de-d401d732fcd1e25d.png",
         "maintenance_window_mw-r25-de-d401d732fcd1e25d.png"
@@ -1381,8 +1381,8 @@
       "bytes": 791909,
       "cardId": 632,
       "locale": "de",
-      "replacementPath": "data/local-assets/card-images/generated-maintenance-window/maintenance_window_mw-r25-de-f545b780c041e943.png",
-      "replacementSha256": "f545b780c041e9432df0b55cb48a61556a7e73212275f4b4590d12715c9ad2b1",
+      "replacementPath": "data/local-assets/card-images/generated-maintenance-window/maintenance_window_mw-r25-de-9649f94312a59178.png",
+      "replacementSha256": "9649f94312a591782d2d6dc8bb89b2f8d4a8a6e70020dd595b8081c2653e36ab",
       "referencePatterns": [
         "data/local-assets/card-images/generated-maintenance-window/maintenance_window_mw-r25-de-ed27164dca642679.png",
         "maintenance_window_mw-r25-de-ed27164dca642679.png"
@@ -1396,8 +1396,8 @@
       "bytes": 791217,
       "cardId": 632,
       "locale": "en",
-      "replacementPath": "data/local-assets/card-images/generated-maintenance-window/maintenance_window_mw-r25-en-d79fec0b1022ded4.png",
-      "replacementSha256": "d79fec0b1022ded4dace69ffae2de38ea880ff385e436032b3d3f0074b821194",
+      "replacementPath": "data/local-assets/card-images/generated-maintenance-window/maintenance_window_mw-r25-en-cfede5209c162d46.png",
+      "replacementSha256": "cfede5209c162d460fc330f3b4c951b6a3521a8398488251cc1550c5d89de989",
       "referencePatterns": [
         "data/local-assets/card-images/generated-maintenance-window/maintenance_window_mw-r25-en-1454b96ae86365bb.png",
         "maintenance_window_mw-r25-en-1454b96ae86365bb.png"
@@ -1411,8 +1411,8 @@
       "bytes": 791705,
       "cardId": 632,
       "locale": "en",
-      "replacementPath": "data/local-assets/card-images/generated-maintenance-window/maintenance_window_mw-r25-en-d79fec0b1022ded4.png",
-      "replacementSha256": "d79fec0b1022ded4dace69ffae2de38ea880ff385e436032b3d3f0074b821194",
+      "replacementPath": "data/local-assets/card-images/generated-maintenance-window/maintenance_window_mw-r25-en-cfede5209c162d46.png",
+      "replacementSha256": "cfede5209c162d460fc330f3b4c951b6a3521a8398488251cc1550c5d89de989",
       "referencePatterns": [
         "data/local-assets/card-images/generated-maintenance-window/maintenance_window_mw-r25-en-d32fd3310fb3ffe3.png",
         "maintenance_window_mw-r25-en-d32fd3310fb3ffe3.png"
@@ -1426,8 +1426,8 @@
       "bytes": 624906,
       "cardId": 686,
       "locale": "de",
-      "replacementPath": "data/local-assets/card-images/generated-maintenance-window/maintenance_window_mw-r32-de-5ad715865011a01e.png",
-      "replacementSha256": "5ad715865011a01e22afc6b4ee2c58e82dada5a02e7a5bd74a705e7b59ad0317",
+      "replacementPath": "data/local-assets/card-images/generated-maintenance-window/maintenance_window_mw-r32-de-09a3e2446ad35f23.png",
+      "replacementSha256": "09a3e2446ad35f23d3eb52365af77c4cb07e3975308a8fba235c6cc13cc39960",
       "referencePatterns": [
         "data/local-assets/card-images/generated-maintenance-window/maintenance_window_mw-r32-de-476a347f6a58f8a1.png",
         "maintenance_window_mw-r32-de-476a347f6a58f8a1.png"
@@ -1441,8 +1441,8 @@
       "bytes": 625767,
       "cardId": 686,
       "locale": "de",
-      "replacementPath": "data/local-assets/card-images/generated-maintenance-window/maintenance_window_mw-r32-de-5ad715865011a01e.png",
-      "replacementSha256": "5ad715865011a01e22afc6b4ee2c58e82dada5a02e7a5bd74a705e7b59ad0317",
+      "replacementPath": "data/local-assets/card-images/generated-maintenance-window/maintenance_window_mw-r32-de-09a3e2446ad35f23.png",
+      "replacementSha256": "09a3e2446ad35f23d3eb52365af77c4cb07e3975308a8fba235c6cc13cc39960",
       "referencePatterns": [
         "data/local-assets/card-images/generated-maintenance-window/maintenance_window_mw-r32-de-ece218f155b284af.png",
         "maintenance_window_mw-r32-de-ece218f155b284af.png"
@@ -1456,8 +1456,8 @@
       "bytes": 622647,
       "cardId": 686,
       "locale": "en",
-      "replacementPath": "data/local-assets/card-images/generated-maintenance-window/maintenance_window_mw-r32-en-df2fd7fb6ea394e3.png",
-      "replacementSha256": "df2fd7fb6ea394e353ab1189b3ec0a8e5831267ec743684e367f728f2b25385a",
+      "replacementPath": "data/local-assets/card-images/generated-maintenance-window/maintenance_window_mw-r32-en-d683d41d53af538d.png",
+      "replacementSha256": "d683d41d53af538dc46967a59a38bd6f93b9a298102274cd2e1490508b223bad",
       "referencePatterns": [
         "data/local-assets/card-images/generated-maintenance-window/maintenance_window_mw-r32-en-30a7b53bfa6b6b20.png",
         "maintenance_window_mw-r32-en-30a7b53bfa6b6b20.png"
@@ -1471,8 +1471,8 @@
       "bytes": 621741,
       "cardId": 686,
       "locale": "en",
-      "replacementPath": "data/local-assets/card-images/generated-maintenance-window/maintenance_window_mw-r32-en-df2fd7fb6ea394e3.png",
-      "replacementSha256": "df2fd7fb6ea394e353ab1189b3ec0a8e5831267ec743684e367f728f2b25385a",
+      "replacementPath": "data/local-assets/card-images/generated-maintenance-window/maintenance_window_mw-r32-en-d683d41d53af538d.png",
+      "replacementSha256": "d683d41d53af538dc46967a59a38bd6f93b9a298102274cd2e1490508b223bad",
       "referencePatterns": [
         "data/local-assets/card-images/generated-maintenance-window/maintenance_window_mw-r32-en-87d94c9a5e3faa17.png",
         "maintenance_window_mw-r32-en-87d94c9a5e3faa17.png"
@@ -1486,8 +1486,8 @@
       "bytes": 629879,
       "cardId": 687,
       "locale": "de",
-      "replacementPath": "data/local-assets/card-images/generated-maintenance-window/maintenance_window_mw-r33-de-88b84bdc7f6c4764.png",
-      "replacementSha256": "88b84bdc7f6c4764752782c274d551ff19edb7d63b68b089502976e77325b626",
+      "replacementPath": "data/local-assets/card-images/generated-maintenance-window/maintenance_window_mw-r33-de-e36be55624787174.png",
+      "replacementSha256": "e36be556247871741a68580af0d3d9df2d7782478ed22fb36d440812e168bfef",
       "referencePatterns": [
         "data/local-assets/card-images/generated-maintenance-window/maintenance_window_mw-r33-de-58891b359b54850c.png",
         "maintenance_window_mw-r33-de-58891b359b54850c.png"
@@ -1501,8 +1501,8 @@
       "bytes": 629477,
       "cardId": 687,
       "locale": "de",
-      "replacementPath": "data/local-assets/card-images/generated-maintenance-window/maintenance_window_mw-r33-de-88b84bdc7f6c4764.png",
-      "replacementSha256": "88b84bdc7f6c4764752782c274d551ff19edb7d63b68b089502976e77325b626",
+      "replacementPath": "data/local-assets/card-images/generated-maintenance-window/maintenance_window_mw-r33-de-e36be55624787174.png",
+      "replacementSha256": "e36be556247871741a68580af0d3d9df2d7782478ed22fb36d440812e168bfef",
       "referencePatterns": [
         "data/local-assets/card-images/generated-maintenance-window/maintenance_window_mw-r33-de-f41515872d818cd2.png",
         "maintenance_window_mw-r33-de-f41515872d818cd2.png"
@@ -1516,8 +1516,8 @@
       "bytes": 845496,
       "cardId": 624,
       "locale": "de",
-      "replacementPath": "data/local-assets/card-images/generated-maintenance-window/maintenance_window_pilot_004_pressure-valve-de-a63d32d7a734eec7.png",
-      "replacementSha256": "a63d32d7a734eec74ecfefa1ed23609105a2432fc4ee2ed235bd6606356224ff",
+      "replacementPath": "data/local-assets/card-images/generated-maintenance-window/maintenance_window_pilot_004_pressure-valve-de-6f2e08a981832517.png",
+      "replacementSha256": "6f2e08a9818325170d2e8ef5cf21d7b2453397aff53830358e5036663ce95f7a",
       "referencePatterns": [
         "data/local-assets/card-images/generated-maintenance-window/maintenance_window_pilot_004_pressure-valve-de-960a47a0742020fa.png",
         "maintenance_window_pilot_004_pressure-valve-de-960a47a0742020fa.png"
@@ -1531,8 +1531,8 @@
       "bytes": 843274,
       "cardId": 624,
       "locale": "de",
-      "replacementPath": "data/local-assets/card-images/generated-maintenance-window/maintenance_window_pilot_004_pressure-valve-de-a63d32d7a734eec7.png",
-      "replacementSha256": "a63d32d7a734eec74ecfefa1ed23609105a2432fc4ee2ed235bd6606356224ff",
+      "replacementPath": "data/local-assets/card-images/generated-maintenance-window/maintenance_window_pilot_004_pressure-valve-de-6f2e08a981832517.png",
+      "replacementSha256": "6f2e08a9818325170d2e8ef5cf21d7b2453397aff53830358e5036663ce95f7a",
       "referencePatterns": [
         "data/local-assets/card-images/generated-maintenance-window/maintenance_window_pilot_004_pressure-valve-de-b27435492bf784ad.png",
         "maintenance_window_pilot_004_pressure-valve-de-b27435492bf784ad.png"
@@ -1546,8 +1546,8 @@
       "bytes": 810418,
       "cardId": 624,
       "locale": "de",
-      "replacementPath": "data/local-assets/card-images/generated-maintenance-window/maintenance_window_pilot_004_pressure-valve-de-a63d32d7a734eec7.png",
-      "replacementSha256": "a63d32d7a734eec74ecfefa1ed23609105a2432fc4ee2ed235bd6606356224ff",
+      "replacementPath": "data/local-assets/card-images/generated-maintenance-window/maintenance_window_pilot_004_pressure-valve-de-6f2e08a981832517.png",
+      "replacementSha256": "6f2e08a9818325170d2e8ef5cf21d7b2453397aff53830358e5036663ce95f7a",
       "referencePatterns": [
         "data/local-assets/card-images/generated-maintenance-window/maintenance_window_pilot_004_pressure-valve-de-ba4801283d67ea84.png",
         "maintenance_window_pilot_004_pressure-valve-de-ba4801283d67ea84.png"
@@ -1561,8 +1561,8 @@
       "bytes": 843229,
       "cardId": 624,
       "locale": "de",
-      "replacementPath": "data/local-assets/card-images/generated-maintenance-window/maintenance_window_pilot_004_pressure-valve-de-a63d32d7a734eec7.png",
-      "replacementSha256": "a63d32d7a734eec74ecfefa1ed23609105a2432fc4ee2ed235bd6606356224ff",
+      "replacementPath": "data/local-assets/card-images/generated-maintenance-window/maintenance_window_pilot_004_pressure-valve-de-6f2e08a981832517.png",
+      "replacementSha256": "6f2e08a9818325170d2e8ef5cf21d7b2453397aff53830358e5036663ce95f7a",
       "referencePatterns": [
         "data/local-assets/card-images/generated-maintenance-window/maintenance_window_pilot_004_pressure-valve-de-e13b48f0fbb5fbfb.png",
         "maintenance_window_pilot_004_pressure-valve-de-e13b48f0fbb5fbfb.png"
@@ -1576,8 +1576,8 @@
       "bytes": 842342,
       "cardId": 624,
       "locale": "de",
-      "replacementPath": "data/local-assets/card-images/generated-maintenance-window/maintenance_window_pilot_004_pressure-valve-de-a63d32d7a734eec7.png",
-      "replacementSha256": "a63d32d7a734eec74ecfefa1ed23609105a2432fc4ee2ed235bd6606356224ff",
+      "replacementPath": "data/local-assets/card-images/generated-maintenance-window/maintenance_window_pilot_004_pressure-valve-de-6f2e08a981832517.png",
+      "replacementSha256": "6f2e08a9818325170d2e8ef5cf21d7b2453397aff53830358e5036663ce95f7a",
       "referencePatterns": [
         "data/local-assets/card-images/generated-maintenance-window/maintenance_window_pilot_004_pressure-valve-de-f0bc93c2f3182586.png",
         "maintenance_window_pilot_004_pressure-valve-de-f0bc93c2f3182586.png"
@@ -1591,8 +1591,8 @@
       "bytes": 841160,
       "cardId": 624,
       "locale": "en",
-      "replacementPath": "data/local-assets/card-images/generated-maintenance-window/maintenance_window_pilot_004_pressure-valve-en-dd4c205056b9877b.png",
-      "replacementSha256": "dd4c205056b9877ba41793af19fb8a454823802ba759b4c9d3a5511a4c56108c",
+      "replacementPath": "data/local-assets/card-images/generated-maintenance-window/maintenance_window_pilot_004_pressure-valve-en-129d4b8c88d5ed80.png",
+      "replacementSha256": "129d4b8c88d5ed80a4ff571361fcc2fc9c8082c43515fa829cabe46729834d18",
       "referencePatterns": [
         "data/local-assets/card-images/generated-maintenance-window/maintenance_window_pilot_004_pressure-valve-en-1811218a263557ba.png",
         "maintenance_window_pilot_004_pressure-valve-en-1811218a263557ba.png"
@@ -1606,8 +1606,8 @@
       "bytes": 840320,
       "cardId": 624,
       "locale": "en",
-      "replacementPath": "data/local-assets/card-images/generated-maintenance-window/maintenance_window_pilot_004_pressure-valve-en-dd4c205056b9877b.png",
-      "replacementSha256": "dd4c205056b9877ba41793af19fb8a454823802ba759b4c9d3a5511a4c56108c",
+      "replacementPath": "data/local-assets/card-images/generated-maintenance-window/maintenance_window_pilot_004_pressure-valve-en-129d4b8c88d5ed80.png",
+      "replacementSha256": "129d4b8c88d5ed80a4ff571361fcc2fc9c8082c43515fa829cabe46729834d18",
       "referencePatterns": [
         "data/local-assets/card-images/generated-maintenance-window/maintenance_window_pilot_004_pressure-valve-en-38d6675d79d65a5a.png",
         "maintenance_window_pilot_004_pressure-valve-en-38d6675d79d65a5a.png"
@@ -1621,8 +1621,8 @@
       "bytes": 838988,
       "cardId": 624,
       "locale": "en",
-      "replacementPath": "data/local-assets/card-images/generated-maintenance-window/maintenance_window_pilot_004_pressure-valve-en-dd4c205056b9877b.png",
-      "replacementSha256": "dd4c205056b9877ba41793af19fb8a454823802ba759b4c9d3a5511a4c56108c",
+      "replacementPath": "data/local-assets/card-images/generated-maintenance-window/maintenance_window_pilot_004_pressure-valve-en-129d4b8c88d5ed80.png",
+      "replacementSha256": "129d4b8c88d5ed80a4ff571361fcc2fc9c8082c43515fa829cabe46729834d18",
       "referencePatterns": [
         "data/local-assets/card-images/generated-maintenance-window/maintenance_window_pilot_004_pressure-valve-en-57b74a3b52562db2.png",
         "maintenance_window_pilot_004_pressure-valve-en-57b74a3b52562db2.png"
@@ -1636,8 +1636,8 @@
       "bytes": 804943,
       "cardId": 624,
       "locale": "en",
-      "replacementPath": "data/local-assets/card-images/generated-maintenance-window/maintenance_window_pilot_004_pressure-valve-en-dd4c205056b9877b.png",
-      "replacementSha256": "dd4c205056b9877ba41793af19fb8a454823802ba759b4c9d3a5511a4c56108c",
+      "replacementPath": "data/local-assets/card-images/generated-maintenance-window/maintenance_window_pilot_004_pressure-valve-en-129d4b8c88d5ed80.png",
+      "replacementSha256": "129d4b8c88d5ed80a4ff571361fcc2fc9c8082c43515fa829cabe46729834d18",
       "referencePatterns": [
         "data/local-assets/card-images/generated-maintenance-window/maintenance_window_pilot_004_pressure-valve-en-7b6b7e380eef2c3f.png",
         "maintenance_window_pilot_004_pressure-valve-en-7b6b7e380eef2c3f.png"
@@ -1651,8 +1651,8 @@
       "bytes": 840402,
       "cardId": 624,
       "locale": "en",
-      "replacementPath": "data/local-assets/card-images/generated-maintenance-window/maintenance_window_pilot_004_pressure-valve-en-dd4c205056b9877b.png",
-      "replacementSha256": "dd4c205056b9877ba41793af19fb8a454823802ba759b4c9d3a5511a4c56108c",
+      "replacementPath": "data/local-assets/card-images/generated-maintenance-window/maintenance_window_pilot_004_pressure-valve-en-129d4b8c88d5ed80.png",
+      "replacementSha256": "129d4b8c88d5ed80a4ff571361fcc2fc9c8082c43515fa829cabe46729834d18",
       "referencePatterns": [
         "data/local-assets/card-images/generated-maintenance-window/maintenance_window_pilot_004_pressure-valve-en-f9e5d78ed404aa41.png",
         "maintenance_window_pilot_004_pressure-valve-en-f9e5d78ed404aa41.png"
@@ -1666,8 +1666,8 @@
       "bytes": 814168,
       "cardId": 625,
       "locale": "de",
-      "replacementPath": "data/local-assets/card-images/generated-maintenance-window/maintenance_window_pilot_005_service-retainer-de-a1f364e7005132cd.png",
-      "replacementSha256": "a1f364e7005132cd9f6d1429c01ad7002ceb62517ddf63f0e779a405b112e786",
+      "replacementPath": "data/local-assets/card-images/generated-maintenance-window/maintenance_window_pilot_005_service-retainer-de-e861174b8550dfdd.png",
+      "replacementSha256": "e861174b8550dfddb31cb42275fcefcdc9503ee489de7fa820bf21a4142c635f",
       "referencePatterns": [
         "data/local-assets/card-images/generated-maintenance-window/maintenance_window_pilot_005_service-retainer-de-807b2e70b3de118c.png",
         "maintenance_window_pilot_005_service-retainer-de-807b2e70b3de118c.png"
@@ -1681,8 +1681,8 @@
       "bytes": 813690,
       "cardId": 625,
       "locale": "de",
-      "replacementPath": "data/local-assets/card-images/generated-maintenance-window/maintenance_window_pilot_005_service-retainer-de-a1f364e7005132cd.png",
-      "replacementSha256": "a1f364e7005132cd9f6d1429c01ad7002ceb62517ddf63f0e779a405b112e786",
+      "replacementPath": "data/local-assets/card-images/generated-maintenance-window/maintenance_window_pilot_005_service-retainer-de-e861174b8550dfdd.png",
+      "replacementSha256": "e861174b8550dfddb31cb42275fcefcdc9503ee489de7fa820bf21a4142c635f",
       "referencePatterns": [
         "data/local-assets/card-images/generated-maintenance-window/maintenance_window_pilot_005_service-retainer-de-f56e5c2e67b487d2.png",
         "maintenance_window_pilot_005_service-retainer-de-f56e5c2e67b487d2.png"
@@ -1696,8 +1696,8 @@
       "bytes": 810206,
       "cardId": 625,
       "locale": "en",
-      "replacementPath": "data/local-assets/card-images/generated-maintenance-window/maintenance_window_pilot_005_service-retainer-en-c5edba6269a84c7d.png",
-      "replacementSha256": "c5edba6269a84c7dc5d7a09020b72f90b806cc07243c757194c524245e533fd3",
+      "replacementPath": "data/local-assets/card-images/generated-maintenance-window/maintenance_window_pilot_005_service-retainer-en-d2d3e33292f5f5ce.png",
+      "replacementSha256": "d2d3e33292f5f5ce46f7f27fba0a96793f9631df7d21bca6db450a64e10b1f30",
       "referencePatterns": [
         "data/local-assets/card-images/generated-maintenance-window/maintenance_window_pilot_005_service-retainer-en-18677e263d109879.png",
         "maintenance_window_pilot_005_service-retainer-en-18677e263d109879.png"
@@ -1711,8 +1711,8 @@
       "bytes": 810666,
       "cardId": 625,
       "locale": "en",
-      "replacementPath": "data/local-assets/card-images/generated-maintenance-window/maintenance_window_pilot_005_service-retainer-en-c5edba6269a84c7d.png",
-      "replacementSha256": "c5edba6269a84c7dc5d7a09020b72f90b806cc07243c757194c524245e533fd3",
+      "replacementPath": "data/local-assets/card-images/generated-maintenance-window/maintenance_window_pilot_005_service-retainer-en-d2d3e33292f5f5ce.png",
+      "replacementSha256": "d2d3e33292f5f5ce46f7f27fba0a96793f9631df7d21bca6db450a64e10b1f30",
       "referencePatterns": [
         "data/local-assets/card-images/generated-maintenance-window/maintenance_window_pilot_005_service-retainer-en-5b5e27680b5fbefb.png",
         "maintenance_window_pilot_005_service-retainer-en-5b5e27680b5fbefb.png"
@@ -1726,8 +1726,8 @@
       "bytes": 806619,
       "cardId": 626,
       "locale": "de",
-      "replacementPath": "data/local-assets/card-images/generated-maintenance-window/maintenance_window_pilot_006_floodgate-de-78d98b86b50705ba.png",
-      "replacementSha256": "78d98b86b50705bafb42ca10dabee038e92107d7a18f8e4ceb50e8526deae330",
+      "replacementPath": "data/local-assets/card-images/generated-maintenance-window/maintenance_window_pilot_006_floodgate-de-f95373a1e75b8820.png",
+      "replacementSha256": "f95373a1e75b88206821511c2eeea225b9886183766f007548bda8567fe625d4",
       "referencePatterns": [
         "data/local-assets/card-images/generated-maintenance-window/maintenance_window_pilot_006_floodgate-de-80242885cce9daed.png",
         "maintenance_window_pilot_006_floodgate-de-80242885cce9daed.png"
@@ -1741,8 +1741,8 @@
       "bytes": 808334,
       "cardId": 626,
       "locale": "en",
-      "replacementPath": "data/local-assets/card-images/generated-maintenance-window/maintenance_window_pilot_006_floodgate-en-e88da6a176b8f0fe.png",
-      "replacementSha256": "e88da6a176b8f0fea377fa70c8f0b4ba4b4a057e399766a50b986bf6bbf14c82",
+      "replacementPath": "data/local-assets/card-images/generated-maintenance-window/maintenance_window_pilot_006_floodgate-en-9ff714c7bc9307d6.png",
+      "replacementSha256": "9ff714c7bc9307d680d165a4dcb7975674e9a920034efe85cf37fda0221e7714",
       "referencePatterns": [
         "data/local-assets/card-images/generated-maintenance-window/maintenance_window_pilot_006_floodgate-en-ae17e743ba235654.png",
         "maintenance_window_pilot_006_floodgate-en-ae17e743ba235654.png"
@@ -1816,8 +1816,8 @@
       "bytes": 783321,
       "cardId": 669,
       "locale": "de",
-      "replacementPath": "data/local-assets/card-images/generated-maintenance-window/mw_c29_overhaul-de-7a5fd28a1f01cef9.png",
-      "replacementSha256": "7a5fd28a1f01cef90131921004a4b00d6d284b607bb5c5e3e92c75d6e186cf99",
+      "replacementPath": "data/local-assets/card-images/generated-maintenance-window/mw_c29_overhaul-de-60b94e4f614879f4.png",
+      "replacementSha256": "60b94e4f614879f41bf179bb88bf867e0ae558de798443a62ec00a29aa72f7f0",
       "referencePatterns": [
         "data/local-assets/card-images/generated-maintenance-window/mw_c29_overhaul-de-004b18bbc882ad0a.png",
         "mw_c29_overhaul-de-004b18bbc882ad0a.png"
@@ -1831,8 +1831,8 @@
       "bytes": 783711,
       "cardId": 669,
       "locale": "de",
-      "replacementPath": "data/local-assets/card-images/generated-maintenance-window/mw_c29_overhaul-de-7a5fd28a1f01cef9.png",
-      "replacementSha256": "7a5fd28a1f01cef90131921004a4b00d6d284b607bb5c5e3e92c75d6e186cf99",
+      "replacementPath": "data/local-assets/card-images/generated-maintenance-window/mw_c29_overhaul-de-60b94e4f614879f4.png",
+      "replacementSha256": "60b94e4f614879f41bf179bb88bf867e0ae558de798443a62ec00a29aa72f7f0",
       "referencePatterns": [
         "data/local-assets/card-images/generated-maintenance-window/mw_c29_overhaul-de-40e59152d874556b.png",
         "mw_c29_overhaul-de-40e59152d874556b.png"
@@ -1846,8 +1846,8 @@
       "bytes": 778008,
       "cardId": 669,
       "locale": "en",
-      "replacementPath": "data/local-assets/card-images/generated-maintenance-window/mw_c29_overhaul-en-7e58173a3a698605.png",
-      "replacementSha256": "7e58173a3a698605df883379fa8c38b7ab4fb62519df75a6b212b47a65c8b0f2",
+      "replacementPath": "data/local-assets/card-images/generated-maintenance-window/mw_c29_overhaul-en-41cbe3717f46b20e.png",
+      "replacementSha256": "41cbe3717f46b20e2833b1e49aee43ff5c1481fc8e3df14bd4b93e1db8182982",
       "referencePatterns": [
         "data/local-assets/card-images/generated-maintenance-window/mw_c29_overhaul-en-8d0d38259530cbea.png",
         "mw_c29_overhaul-en-8d0d38259530cbea.png"
@@ -1861,8 +1861,8 @@
       "bytes": 777757,
       "cardId": 669,
       "locale": "en",
-      "replacementPath": "data/local-assets/card-images/generated-maintenance-window/mw_c29_overhaul-en-7e58173a3a698605.png",
-      "replacementSha256": "7e58173a3a698605df883379fa8c38b7ab4fb62519df75a6b212b47a65c8b0f2",
+      "replacementPath": "data/local-assets/card-images/generated-maintenance-window/mw_c29_overhaul-en-41cbe3717f46b20e.png",
+      "replacementSha256": "41cbe3717f46b20e2833b1e49aee43ff5c1481fc8e3df14bd4b93e1db8182982",
       "referencePatterns": [
         "data/local-assets/card-images/generated-maintenance-window/mw_c29_overhaul-en-8d5d6689eff8c5ac.png",
         "mw_c29_overhaul-en-8d5d6689eff8c5ac.png"
@@ -1876,8 +1876,8 @@
       "bytes": 832536,
       "cardId": 663,
       "locale": "de",
-      "replacementPath": "data/local-assets/card-images/generated-maintenance-window/mw_c30_forced_divestment-de-98cd1f0017c1786e.png",
-      "replacementSha256": "98cd1f0017c1786ebfb01e499a802eb1274e8f297c2cc162023d79157b7c22a8",
+      "replacementPath": "data/local-assets/card-images/generated-maintenance-window/mw_c30_forced_divestment-de-3031df099cd8170b.png",
+      "replacementSha256": "3031df099cd8170b01ec7aeee7e0346874c187801e5fa02d212464848531c43f",
       "referencePatterns": [
         "data/local-assets/card-images/generated-maintenance-window/mw_c30_forced_divestment-de-c81cfcb87e6415ed.png",
         "mw_c30_forced_divestment-de-c81cfcb87e6415ed.png"
@@ -1891,8 +1891,8 @@
       "bytes": 835332,
       "cardId": 663,
       "locale": "en",
-      "replacementPath": "data/local-assets/card-images/generated-maintenance-window/mw_c30_forced_divestment-en-e5b21b6fda31cda9.png",
-      "replacementSha256": "e5b21b6fda31cda92c74af7bb8830a1972bba45734e1019d55e669ec567fc6db",
+      "replacementPath": "data/local-assets/card-images/generated-maintenance-window/mw_c30_forced_divestment-en-d86aad3b091fe868.png",
+      "replacementSha256": "d86aad3b091fe868c81b5af6a1ebe1d1f8bc83a4d47db7498d251991aef11daf",
       "referencePatterns": [
         "data/local-assets/card-images/generated-maintenance-window/mw_c30_forced_divestment-en-b0cc177c3b2c54fa.png",
         "mw_c30_forced_divestment-en-b0cc177c3b2c54fa.png"
@@ -1906,8 +1906,8 @@
       "bytes": 700046,
       "cardId": 660,
       "locale": "de",
-      "replacementPath": "data/local-assets/card-images/generated-maintenance-window/mw_r04_nightjar-de-c326196f128d78da.png",
-      "replacementSha256": "c326196f128d78da1102534b3b4dbd7edb5940f7afbf6eb60e497a4ff19fd12e",
+      "replacementPath": "data/local-assets/card-images/generated-maintenance-window/mw_r04_nightjar-de-218c3e39da2f1372.png",
+      "replacementSha256": "218c3e39da2f1372bf996cda399148cb3b34e78296ac62a62bab127fbf60a181",
       "referencePatterns": [
         "data/local-assets/card-images/generated-maintenance-window/mw_r04_nightjar-de-09702bd8e9e3d8df.png",
         "mw_r04_nightjar-de-09702bd8e9e3d8df.png"
@@ -1921,8 +1921,8 @@
       "bytes": 701618,
       "cardId": 660,
       "locale": "de",
-      "replacementPath": "data/local-assets/card-images/generated-maintenance-window/mw_r04_nightjar-de-c326196f128d78da.png",
-      "replacementSha256": "c326196f128d78da1102534b3b4dbd7edb5940f7afbf6eb60e497a4ff19fd12e",
+      "replacementPath": "data/local-assets/card-images/generated-maintenance-window/mw_r04_nightjar-de-218c3e39da2f1372.png",
+      "replacementSha256": "218c3e39da2f1372bf996cda399148cb3b34e78296ac62a62bab127fbf60a181",
       "referencePatterns": [
         "data/local-assets/card-images/generated-maintenance-window/mw_r04_nightjar-de-66001c1e404ca6f3.png",
         "mw_r04_nightjar-de-66001c1e404ca6f3.png"
@@ -1936,8 +1936,8 @@
       "bytes": 690782,
       "cardId": 660,
       "locale": "en",
-      "replacementPath": "data/local-assets/card-images/generated-maintenance-window/mw_r04_nightjar-en-982f5f822ccfb20a.png",
-      "replacementSha256": "982f5f822ccfb20a89094e6d69aed79d01e1d15d6e5ad19fd3e0ab8923061a44",
+      "replacementPath": "data/local-assets/card-images/generated-maintenance-window/mw_r04_nightjar-en-49f5f71fa7692f06.png",
+      "replacementSha256": "49f5f71fa7692f0651a579a29ce6415f73e9937af752e25fe71dfab8af44d5d7",
       "referencePatterns": [
         "data/local-assets/card-images/generated-maintenance-window/mw_r04_nightjar-en-c8015ea58dbece38.png",
         "mw_r04_nightjar-en-c8015ea58dbece38.png"
@@ -1951,8 +1951,8 @@
       "bytes": 689189,
       "cardId": 660,
       "locale": "en",
-      "replacementPath": "data/local-assets/card-images/generated-maintenance-window/mw_r04_nightjar-en-982f5f822ccfb20a.png",
-      "replacementSha256": "982f5f822ccfb20a89094e6d69aed79d01e1d15d6e5ad19fd3e0ab8923061a44",
+      "replacementPath": "data/local-assets/card-images/generated-maintenance-window/mw_r04_nightjar-en-49f5f71fa7692f06.png",
+      "replacementSha256": "49f5f71fa7692f0651a579a29ce6415f73e9937af752e25fe71dfab8af44d5d7",
       "referencePatterns": [
         "data/local-assets/card-images/generated-maintenance-window/mw_r04_nightjar-en-f7a8d62b3c371f77.png",
         "mw_r04_nightjar-en-f7a8d62b3c371f77.png"
@@ -1966,8 +1966,8 @@
       "bytes": 558023,
       "cardId": 679,
       "locale": "de",
-      "replacementPath": "data/local-assets/card-images/generated-maintenance-window/mw_r08_arc_lamp-de-cfc02c3cab0fef08.png",
-      "replacementSha256": "cfc02c3cab0fef087ee8982d7408973d4997c46eacf09615bad63f15e316331b",
+      "replacementPath": "data/local-assets/card-images/generated-maintenance-window/mw_r08_arc_lamp-de-8600c9acb6a82ad6.png",
+      "replacementSha256": "8600c9acb6a82ad6b96c4de5fb6f5399989dc87db23c5c0bc4c2b1238eb239b2",
       "referencePatterns": [
         "data/local-assets/card-images/generated-maintenance-window/mw_r08_arc_lamp-de-5f17e36ac942713e.png",
         "mw_r08_arc_lamp-de-5f17e36ac942713e.png"
@@ -1981,8 +1981,8 @@
       "bytes": 559287,
       "cardId": 679,
       "locale": "de",
-      "replacementPath": "data/local-assets/card-images/generated-maintenance-window/mw_r08_arc_lamp-de-cfc02c3cab0fef08.png",
-      "replacementSha256": "cfc02c3cab0fef087ee8982d7408973d4997c46eacf09615bad63f15e316331b",
+      "replacementPath": "data/local-assets/card-images/generated-maintenance-window/mw_r08_arc_lamp-de-8600c9acb6a82ad6.png",
+      "replacementSha256": "8600c9acb6a82ad6b96c4de5fb6f5399989dc87db23c5c0bc4c2b1238eb239b2",
       "referencePatterns": [
         "data/local-assets/card-images/generated-maintenance-window/mw_r08_arc_lamp-de-eff5c5834fab9cee.png",
         "mw_r08_arc_lamp-de-eff5c5834fab9cee.png"
@@ -1996,8 +1996,8 @@
       "bytes": 550479,
       "cardId": 679,
       "locale": "en",
-      "replacementPath": "data/local-assets/card-images/generated-maintenance-window/mw_r08_arc_lamp-en-fb7ed550fcff356c.png",
-      "replacementSha256": "fb7ed550fcff356c3009b68c68df644c7d5d19947eb4db5827db057daa99dc74",
+      "replacementPath": "data/local-assets/card-images/generated-maintenance-window/mw_r08_arc_lamp-en-76b846063453c895.png",
+      "replacementSha256": "76b846063453c8950d7be42097cb3a0aebfe0427f07d95ef7a66b0426a858a40",
       "referencePatterns": [
         "data/local-assets/card-images/generated-maintenance-window/mw_r08_arc_lamp-en-1f31ed1af62561aa.png",
         "mw_r08_arc_lamp-en-1f31ed1af62561aa.png"
@@ -2011,8 +2011,8 @@
       "bytes": 551823,
       "cardId": 679,
       "locale": "en",
-      "replacementPath": "data/local-assets/card-images/generated-maintenance-window/mw_r08_arc_lamp-en-fb7ed550fcff356c.png",
-      "replacementSha256": "fb7ed550fcff356c3009b68c68df644c7d5d19947eb4db5827db057daa99dc74",
+      "replacementPath": "data/local-assets/card-images/generated-maintenance-window/mw_r08_arc_lamp-en-76b846063453c895.png",
+      "replacementSha256": "76b846063453c8950d7be42097cb3a0aebfe0427f07d95ef7a66b0426a858a40",
       "referencePatterns": [
         "data/local-assets/card-images/generated-maintenance-window/mw_r08_arc_lamp-en-2a4c4df68f22d4e5.png",
         "mw_r08_arc_lamp-en-2a4c4df68f22d4e5.png"
@@ -2026,8 +2026,8 @@
       "bytes": 576365,
       "cardId": 661,
       "locale": "de",
-      "replacementPath": "data/local-assets/card-images/generated-maintenance-window/mw_r09_tool_index-de-0d0fb48afbc92fc0.png",
-      "replacementSha256": "0d0fb48afbc92fc03b595ca594e529c558d451ca8e1c4e5018032d03139382a2",
+      "replacementPath": "data/local-assets/card-images/generated-maintenance-window/mw_r09_tool_index-de-b36aee132f3ccaef.png",
+      "replacementSha256": "b36aee132f3ccaef49be8f2ff1555e012282a6cfb15e7bcc22f9e8b02c46f32f",
       "referencePatterns": [
         "data/local-assets/card-images/generated-maintenance-window/mw_r09_tool_index-de-0741886b033019bc.png",
         "mw_r09_tool_index-de-0741886b033019bc.png"
@@ -2041,8 +2041,8 @@
       "bytes": 576925,
       "cardId": 661,
       "locale": "de",
-      "replacementPath": "data/local-assets/card-images/generated-maintenance-window/mw_r09_tool_index-de-0d0fb48afbc92fc0.png",
-      "replacementSha256": "0d0fb48afbc92fc03b595ca594e529c558d451ca8e1c4e5018032d03139382a2",
+      "replacementPath": "data/local-assets/card-images/generated-maintenance-window/mw_r09_tool_index-de-b36aee132f3ccaef.png",
+      "replacementSha256": "b36aee132f3ccaef49be8f2ff1555e012282a6cfb15e7bcc22f9e8b02c46f32f",
       "referencePatterns": [
         "data/local-assets/card-images/generated-maintenance-window/mw_r09_tool_index-de-0ab449dae96cbe02.png",
         "mw_r09_tool_index-de-0ab449dae96cbe02.png"
@@ -2056,8 +2056,8 @@
       "bytes": 571682,
       "cardId": 661,
       "locale": "en",
-      "replacementPath": "data/local-assets/card-images/generated-maintenance-window/mw_r09_tool_index-en-440cf816f3172912.png",
-      "replacementSha256": "440cf816f31729120d88050b4d5d28ea22e1618245ff7dfc7368fe7d92cb046f",
+      "replacementPath": "data/local-assets/card-images/generated-maintenance-window/mw_r09_tool_index-en-190e442a19a7fbfd.png",
+      "replacementSha256": "190e442a19a7fbfd1c2ef516e0481e2e6555d61909f6180789563ffa18c260d4",
       "referencePatterns": [
         "data/local-assets/card-images/generated-maintenance-window/mw_r09_tool_index-en-3549433461ad25f5.png",
         "mw_r09_tool_index-en-3549433461ad25f5.png"
@@ -2071,8 +2071,8 @@
       "bytes": 571343,
       "cardId": 661,
       "locale": "en",
-      "replacementPath": "data/local-assets/card-images/generated-maintenance-window/mw_r09_tool_index-en-440cf816f3172912.png",
-      "replacementSha256": "440cf816f31729120d88050b4d5d28ea22e1618245ff7dfc7368fe7d92cb046f",
+      "replacementPath": "data/local-assets/card-images/generated-maintenance-window/mw_r09_tool_index-en-190e442a19a7fbfd.png",
+      "replacementSha256": "190e442a19a7fbfd1c2ef516e0481e2e6555d61909f6180789563ffa18c260d4",
       "referencePatterns": [
         "data/local-assets/card-images/generated-maintenance-window/mw_r09_tool_index-en-93b934d00e088fc0.png",
         "mw_r09_tool_index-en-93b934d00e088fc0.png"
@@ -2086,8 +2086,8 @@
       "bytes": 529813,
       "cardId": 662,
       "locale": "de",
-      "replacementPath": "data/local-assets/card-images/generated-maintenance-window/mw_r10_afterimage-de-4f7f0d115d0fcbc1.png",
-      "replacementSha256": "4f7f0d115d0fcbc151cdd3701177b3d1c26b8d61ae47bd05dbb4e88d6905a9b1",
+      "replacementPath": "data/local-assets/card-images/generated-maintenance-window/mw_r10_afterimage-de-58140a700888e1e0.png",
+      "replacementSha256": "58140a700888e1e0da5f076f110fe3fe3f98482a2a8ca9401010815b11c17de9",
       "referencePatterns": [
         "data/local-assets/card-images/generated-maintenance-window/mw_r10_afterimage-de-b1764c90b46757a7.png",
         "mw_r10_afterimage-de-b1764c90b46757a7.png"
@@ -2101,8 +2101,8 @@
       "bytes": 530337,
       "cardId": 662,
       "locale": "de",
-      "replacementPath": "data/local-assets/card-images/generated-maintenance-window/mw_r10_afterimage-de-4f7f0d115d0fcbc1.png",
-      "replacementSha256": "4f7f0d115d0fcbc151cdd3701177b3d1c26b8d61ae47bd05dbb4e88d6905a9b1",
+      "replacementPath": "data/local-assets/card-images/generated-maintenance-window/mw_r10_afterimage-de-58140a700888e1e0.png",
+      "replacementSha256": "58140a700888e1e0da5f076f110fe3fe3f98482a2a8ca9401010815b11c17de9",
       "referencePatterns": [
         "data/local-assets/card-images/generated-maintenance-window/mw_r10_afterimage-de-d36631f769b9fa6e.png",
         "mw_r10_afterimage-de-d36631f769b9fa6e.png"
@@ -2116,8 +2116,8 @@
       "bytes": 535877,
       "cardId": 662,
       "locale": "en",
-      "replacementPath": "data/local-assets/card-images/generated-maintenance-window/mw_r10_afterimage-en-8bd12a10fdcad497.png",
-      "replacementSha256": "8bd12a10fdcad497fb3d378e550f78b0dfbdd128975a6f243ccda1ef2e2b6ad9",
+      "replacementPath": "data/local-assets/card-images/generated-maintenance-window/mw_r10_afterimage-en-be6e340c1af80e7a.png",
+      "replacementSha256": "be6e340c1af80e7a78c6e1d5f9c736f2a54c161d47b68e3a8b7af3c8fdf0840a",
       "referencePatterns": [
         "data/local-assets/card-images/generated-maintenance-window/mw_r10_afterimage-en-6214b5b9824130f0.png",
         "mw_r10_afterimage-en-6214b5b9824130f0.png"
@@ -2131,8 +2131,8 @@
       "bytes": 535385,
       "cardId": 662,
       "locale": "en",
-      "replacementPath": "data/local-assets/card-images/generated-maintenance-window/mw_r10_afterimage-en-8bd12a10fdcad497.png",
-      "replacementSha256": "8bd12a10fdcad497fb3d378e550f78b0dfbdd128975a6f243ccda1ef2e2b6ad9",
+      "replacementPath": "data/local-assets/card-images/generated-maintenance-window/mw_r10_afterimage-en-be6e340c1af80e7a.png",
+      "replacementSha256": "be6e340c1af80e7a78c6e1d5f9c736f2a54c161d47b68e3a8b7af3c8fdf0840a",
       "referencePatterns": [
         "data/local-assets/card-images/generated-maintenance-window/mw_r10_afterimage-en-7293c0b1240d8930.png",
         "mw_r10_afterimage-en-7293c0b1240d8930.png"
@@ -2146,8 +2146,8 @@
       "bytes": 818012,
       "cardId": 668,
       "locale": "de",
-      "replacementPath": "data/local-assets/card-images/generated-maintenance-window/mw_r11_buffer_core-de-8b1fac54bc51a3f9.png",
-      "replacementSha256": "8b1fac54bc51a3f9ef32792ac8608b27c2cb52cf742c146d588f2d7247b94e4e",
+      "replacementPath": "data/local-assets/card-images/generated-maintenance-window/mw_r11_buffer_core-de-bb5b7066e5801b0f.png",
+      "replacementSha256": "bb5b7066e5801b0ff64ed8a42f0ce459b2f123b76650c990658bb9069a41ae2a",
       "referencePatterns": [
         "data/local-assets/card-images/generated-maintenance-window/mw_r11_buffer_core-de-0f616328386b0fdd.png",
         "mw_r11_buffer_core-de-0f616328386b0fdd.png"
@@ -2161,8 +2161,8 @@
       "bytes": 818323,
       "cardId": 668,
       "locale": "de",
-      "replacementPath": "data/local-assets/card-images/generated-maintenance-window/mw_r11_buffer_core-de-8b1fac54bc51a3f9.png",
-      "replacementSha256": "8b1fac54bc51a3f9ef32792ac8608b27c2cb52cf742c146d588f2d7247b94e4e",
+      "replacementPath": "data/local-assets/card-images/generated-maintenance-window/mw_r11_buffer_core-de-bb5b7066e5801b0f.png",
+      "replacementSha256": "bb5b7066e5801b0ff64ed8a42f0ce459b2f123b76650c990658bb9069a41ae2a",
       "referencePatterns": [
         "data/local-assets/card-images/generated-maintenance-window/mw_r11_buffer_core-de-afe394332c034863.png",
         "mw_r11_buffer_core-de-afe394332c034863.png"
@@ -2176,8 +2176,8 @@
       "bytes": 815419,
       "cardId": 668,
       "locale": "en",
-      "replacementPath": "data/local-assets/card-images/generated-maintenance-window/mw_r11_buffer_core-en-e6de990389f4fadd.png",
-      "replacementSha256": "e6de990389f4fadd785908482fd1af87158c8d6cabff8b11fe3971476d0e2c60",
+      "replacementPath": "data/local-assets/card-images/generated-maintenance-window/mw_r11_buffer_core-en-63bd49355ec39584.png",
+      "replacementSha256": "63bd49355ec39584cdf6efbaf97778b06eb4d92975853365a68f91c14af6c563",
       "referencePatterns": [
         "data/local-assets/card-images/generated-maintenance-window/mw_r11_buffer_core-en-89707dcbe011d804.png",
         "mw_r11_buffer_core-en-89707dcbe011d804.png"
@@ -2191,8 +2191,8 @@
       "bytes": 815913,
       "cardId": 668,
       "locale": "en",
-      "replacementPath": "data/local-assets/card-images/generated-maintenance-window/mw_r11_buffer_core-en-e6de990389f4fadd.png",
-      "replacementSha256": "e6de990389f4fadd785908482fd1af87158c8d6cabff8b11fe3971476d0e2c60",
+      "replacementPath": "data/local-assets/card-images/generated-maintenance-window/mw_r11_buffer_core-en-63bd49355ec39584.png",
+      "replacementSha256": "63bd49355ec39584cdf6efbaf97778b06eb4d92975853365a68f91c14af6c563",
       "referencePatterns": [
         "data/local-assets/card-images/generated-maintenance-window/mw_r11_buffer_core-en-edfe91aede80f001.png",
         "mw_r11_buffer_core-en-edfe91aede80f001.png"
@@ -2206,8 +2206,8 @@
       "bytes": 855796,
       "cardId": 650,
       "locale": "de",
-      "replacementPath": "data/local-assets/card-images/generated-maintenance-window/mw_r15_hot_plug_bay-de-4f65aefa4515ffd4.png",
-      "replacementSha256": "4f65aefa4515ffd412caac151daae14ed98b6cf83a40ac340f0e1e5ffbce13ff",
+      "replacementPath": "data/local-assets/card-images/generated-maintenance-window/mw_r15_hot_plug_bay-de-24247d8782a66ff9.png",
+      "replacementSha256": "24247d8782a66ff996b7faee2c318e3ddae2f1a5d58d0d1dbab2fc7e79183338",
       "referencePatterns": [
         "data/local-assets/card-images/generated-maintenance-window/mw_r15_hot_plug_bay-de-943273650c912626.png",
         "mw_r15_hot_plug_bay-de-943273650c912626.png"
@@ -2221,8 +2221,8 @@
       "bytes": 855914,
       "cardId": 650,
       "locale": "de",
-      "replacementPath": "data/local-assets/card-images/generated-maintenance-window/mw_r15_hot_plug_bay-de-4f65aefa4515ffd4.png",
-      "replacementSha256": "4f65aefa4515ffd412caac151daae14ed98b6cf83a40ac340f0e1e5ffbce13ff",
+      "replacementPath": "data/local-assets/card-images/generated-maintenance-window/mw_r15_hot_plug_bay-de-24247d8782a66ff9.png",
+      "replacementSha256": "24247d8782a66ff996b7faee2c318e3ddae2f1a5d58d0d1dbab2fc7e79183338",
       "referencePatterns": [
         "data/local-assets/card-images/generated-maintenance-window/mw_r15_hot_plug_bay-de-fb42d64db3714cd1.png",
         "mw_r15_hot_plug_bay-de-fb42d64db3714cd1.png"
@@ -2236,8 +2236,8 @@
       "bytes": 845832,
       "cardId": 650,
       "locale": "en",
-      "replacementPath": "data/local-assets/card-images/generated-maintenance-window/mw_r15_hot_plug_bay-en-76f77a17f7f5e748.png",
-      "replacementSha256": "76f77a17f7f5e748b7e91ede0dec5722d9518db977ffa6788396a50e22200c24",
+      "replacementPath": "data/local-assets/card-images/generated-maintenance-window/mw_r15_hot_plug_bay-en-439b98ddbea46b33.png",
+      "replacementSha256": "439b98ddbea46b3364067bafc3902fd9a8d182f08a4232bf40050d9f6dfb41f9",
       "referencePatterns": [
         "data/local-assets/card-images/generated-maintenance-window/mw_r15_hot_plug_bay-en-166a545a79fae909.png",
         "mw_r15_hot_plug_bay-en-166a545a79fae909.png"
@@ -2251,8 +2251,8 @@
       "bytes": 845565,
       "cardId": 650,
       "locale": "en",
-      "replacementPath": "data/local-assets/card-images/generated-maintenance-window/mw_r15_hot_plug_bay-en-76f77a17f7f5e748.png",
-      "replacementSha256": "76f77a17f7f5e748b7e91ede0dec5722d9518db977ffa6788396a50e22200c24",
+      "replacementPath": "data/local-assets/card-images/generated-maintenance-window/mw_r15_hot_plug_bay-en-439b98ddbea46b33.png",
+      "replacementSha256": "439b98ddbea46b3364067bafc3902fd9a8d182f08a4232bf40050d9f6dfb41f9",
       "referencePatterns": [
         "data/local-assets/card-images/generated-maintenance-window/mw_r15_hot_plug_bay-en-cde7a74d3a1a193f.png",
         "mw_r15_hot_plug_bay-en-cde7a74d3a1a193f.png"
@@ -2266,8 +2266,8 @@
       "bytes": 808701,
       "cardId": 681,
       "locale": "de",
-      "replacementPath": "data/local-assets/card-images/generated-maintenance-window/mw_r24_cashout-de-d3843deddd923665.png",
-      "replacementSha256": "d3843deddd923665ff03a3b44d355dac3041f3117cabdc837d7498e627200dd3",
+      "replacementPath": "data/local-assets/card-images/generated-maintenance-window/mw_r24_cashout-de-a53f2628c53fe285.png",
+      "replacementSha256": "a53f2628c53fe285b92095df1731809bc7cfbc59217326eded0aa686fc2593ef",
       "referencePatterns": [
         "data/local-assets/card-images/generated-maintenance-window/mw_r24_cashout-de-1292a50a306ce009.png",
         "mw_r24_cashout-de-1292a50a306ce009.png"
@@ -2281,8 +2281,8 @@
       "bytes": 808281,
       "cardId": 681,
       "locale": "de",
-      "replacementPath": "data/local-assets/card-images/generated-maintenance-window/mw_r24_cashout-de-d3843deddd923665.png",
-      "replacementSha256": "d3843deddd923665ff03a3b44d355dac3041f3117cabdc837d7498e627200dd3",
+      "replacementPath": "data/local-assets/card-images/generated-maintenance-window/mw_r24_cashout-de-a53f2628c53fe285.png",
+      "replacementSha256": "a53f2628c53fe285b92095df1731809bc7cfbc59217326eded0aa686fc2593ef",
       "referencePatterns": [
         "data/local-assets/card-images/generated-maintenance-window/mw_r24_cashout-de-e40f9d4c1bf68870.png",
         "mw_r24_cashout-de-e40f9d4c1bf68870.png"
@@ -2296,8 +2296,8 @@
       "bytes": 799853,
       "cardId": 681,
       "locale": "en",
-      "replacementPath": "data/local-assets/card-images/generated-maintenance-window/mw_r24_cashout-en-51c6b5c5e3ce8cd6.png",
-      "replacementSha256": "51c6b5c5e3ce8cd6aff36d0dd2be9b2ff3e27144668cbaa637404a199a48046a",
+      "replacementPath": "data/local-assets/card-images/generated-maintenance-window/mw_r24_cashout-en-745c8df1f4563a81.png",
+      "replacementSha256": "745c8df1f4563a81d637e1b6c41869bcf5274b8d0f8909ed6acf33eb265fa626",
       "referencePatterns": [
         "data/local-assets/card-images/generated-maintenance-window/mw_r24_cashout-en-3dfe79efe963cce4.png",
         "mw_r24_cashout-en-3dfe79efe963cce4.png"
@@ -2311,8 +2311,8 @@
       "bytes": 799487,
       "cardId": 681,
       "locale": "en",
-      "replacementPath": "data/local-assets/card-images/generated-maintenance-window/mw_r24_cashout-en-51c6b5c5e3ce8cd6.png",
-      "replacementSha256": "51c6b5c5e3ce8cd6aff36d0dd2be9b2ff3e27144668cbaa637404a199a48046a",
+      "replacementPath": "data/local-assets/card-images/generated-maintenance-window/mw_r24_cashout-en-745c8df1f4563a81.png",
+      "replacementSha256": "745c8df1f4563a81d637e1b6c41869bcf5274b8d0f8909ed6acf33eb265fa626",
       "referencePatterns": [
         "data/local-assets/card-images/generated-maintenance-window/mw_r24_cashout-en-5e1fb3bed25b6857.png",
         "mw_r24_cashout-en-5e1fb3bed25b6857.png"
