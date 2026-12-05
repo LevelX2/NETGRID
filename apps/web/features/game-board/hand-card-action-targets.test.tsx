@@ -125,7 +125,7 @@ describe("shared installed ICE targets in hand-card menus", () => {
     const label = boardCardActionLabel(view, pair, presentations, locale);
     expect(label).toContain("ICE 1");
     expect(label).toContain("Iris");
-    expect(label).toContain(locale === "de" ? "Vorrangrelais" : "Priority Relay");
+    expect(label).toContain(locale === "de" ? "Helix R-4" : "Helix R-4");
     expect(label).not.toMatch(/In einem Aufwasch|While We're at It/);
     expect(menuLabels(renderHand(view, locale, f.source)).some((entry) => entry.includes(label))).toBe(true);
     const numbered = buildMatchPlayerOffer(view);
@@ -138,7 +138,7 @@ describe("shared installed ICE targets in hand-card menus", () => {
     expect(menuLabels(renderHand(numbered, locale, f.source)).some((entry) => entry.includes(label))).toBe(true);
   });
   it.each(APP_LOCALES)(
-    "renders real Work Order offers with target names and positions in %s",
+    "renders real Switch It On, Please offers with target names and positions in %s",
     (locale) => {
       let state = installCorp(initial(), definitionId("Wall of Static"), "hq");
       state = installCorp(state, definitionId("Cerberus"), "hq");

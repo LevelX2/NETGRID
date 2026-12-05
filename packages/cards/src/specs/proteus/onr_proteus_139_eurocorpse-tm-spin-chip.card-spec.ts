@@ -3,9 +3,7 @@ import { cardDefinitionId, type CardSpec } from "../..";
 export const cardSpec = {
   schemaVersion: "card-spec-v1",
   identity: {
-    cardDefinitionId: cardDefinitionId(
-      197,
-    ),
+    cardDefinitionId: cardDefinitionId(197),
     title: "Eurocorpse (TM) Spin Chip",
     side: "runner",
     cardType: "hardware",
@@ -14,6 +12,13 @@ export const cardSpec = {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
       "Put [2] from the bank on Spin Chip when it is installed. Spin Chip can have an icebreaker installed in it whose MU cost is no greater than 1. Use the bits on Spin Chip only to pay for using this icebreaker during runs. If you use any of these bits, replace them from the bank at the start of your next turn.",
+    localizations: {
+      de: {
+        title: "Eurocorpse-Spin-Chip",
+        rulesText:
+          "Lege beim Installieren [2] aus der Bank auf Eurocorpse-Spin-Chip. Ein Icebreaker mit höchstens 1 MU darf darin installiert sein. Nutze die Credits nur für diesen Icebreaker während Runs. Verwendete Credits werden zu Beginn deines nächsten Zuges aufgefüllt.",
+      },
+    },
   },
   rules: {
     schemaVersion: "card-rules-v1",

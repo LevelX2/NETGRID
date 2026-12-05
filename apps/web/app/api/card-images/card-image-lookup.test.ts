@@ -263,8 +263,8 @@ describe("card image lookup", () => {
     const root = await temporaryRoot();
     await expect(
       lookupCardImage(
-        "213",
-        "http://netgrid.local/api/card-images/213?skin=de&v=test",
+        "48",
+        "http://netgrid.local/api/card-images/48?skin=de&v=test",
         { personalStore: new CardImageStore({ root }) },
       ),
     ).resolves.toBeNull();
@@ -383,7 +383,7 @@ describe("card image lookup", () => {
     const root = await temporaryRoot();
 
     await expect(
-      lookupCardImage("213", "http://netgrid.local/api/card-images/213", {
+      lookupCardImage("48", "http://netgrid.local/api/card-images/48", {
         personalStore: new CardImageStore({ root }),
       }),
     ).resolves.toBeNull();

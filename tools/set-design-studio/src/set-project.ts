@@ -160,7 +160,10 @@ const WORK_KINDS = {
   playtest: true,
   implementation: true,
 } satisfies Record<WorkKind, true>;
-const CARD_TYPES: Record<"corp" | "runner", readonly SetDesignCardType[]> = {
+export const CARD_TYPES: Record<
+  "corp" | "runner",
+  readonly SetDesignCardType[]
+> = {
   corp: ["agenda", "ice", "asset", "upgrade", "operation"],
   runner: ["program", "hardware", "resource", "event"],
 };

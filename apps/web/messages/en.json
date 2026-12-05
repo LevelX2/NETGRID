@@ -2370,6 +2370,8 @@
       "card": "Card: {title}",
       "effect": "Effect: {text}",
       "imageAlt": "Card image {title}",
+      "detailsLoading": "Loading card details …",
+      "detailsLoadFailed": "Card details could not be loaded. Click to retry.",
       "stat": {
         "cost": "Cost",
         "installCost": "Install",
@@ -2380,6 +2382,8 @@
       }
     },
     "details": {
+      "postPassDerezMaintained": "{subject}: derezzed {target} with {source} for {amount} credits. The source is inactive until repaired; the run continues.",
+      "postPassDerezTrashed": "{subject}: derezzed {target} with {source} and trashed the source; the run continues.",
       "fortIceSwapped": "{subject}: used {source} to permanently swap {ice} ({origin}, ICE {firstPosition}) and {other} ({destination}, ICE {secondPosition}) for {amount} credits.",
       "fortIceSwapOffered": "At run start on {destination}, {source} offers an optional swap of two rezzed ice between forts.",
       "fortIceSwapDeclined": "{subject}: declined the ice swap on {destination} with {source}; paid nothing and changed no positions.",
@@ -2402,7 +2406,7 @@
       "trashPrevention": "{source} prevents {count} installed cards from being trashed.",
       "trashPreventionWithTargets": "{source} prevents {count} installed cards from being trashed, including {targets}.",
       "normalAdvanceTarget": "{card} in {server}, position {position}",
-      "normalAdvanceBasic": "{subject} advances {target}: 1 action and 1 credit for 1 advancement counter.",
+      "normalAdvanceBasic": "{subject} advances {target}: 1 action and {cost, plural, one {# credit} other {# credits}} for 1 advancement counter.",
       "normalAdvanceOpened": "{source}: the Corp chooses whether to pay {cost, plural, one {# credit} other {# credits}} for {amount, plural, one {# additional advancement counter} other {# additional advancement counters}} on {target}.",
       "normalAdvancePaid": "{source}: the Corp pays {cost, plural, one {# credit} other {# credits}} and places additional advancement counters: {placements}.",
       "normalAdvanceDeclined": "{source}: the Corp declines additional advancement counters on {target}.",
@@ -2528,7 +2532,7 @@
       "scoreBuildInstalled": "{subject}: A card from HQ installed on {server} through {source} for {amount} credits without an additional action.",
       "conditionalAccessAdded": "{subject}: {source} increases the stored-card access limit on {server} by {amount}.",
       "conditionalAccessNotAdded": "{subject}: {source} grants no additional accesses on {server}; its condition was not met.",
-      "runStartExposeOffered": "{source}: Choose whether to overload and expose ice on {server}.",
+      "runStartExposeOffered": "{source}: Optionally expose {count} unrezzed ice on {server} for {amount} credit(s) and source maintenance.",
       "runStartExposePaid": "Overloaded {source}; paid {amount, plural, one {1 credit} other {# credits}}.",
       "runStartExposeDeclined": "{subject}: Declined to overload {source} and expose ice on {server}.",
       "eventRun": "{subject}: played {source} and started a run on {server}.",

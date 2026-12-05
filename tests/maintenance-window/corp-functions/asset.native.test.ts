@@ -48,7 +48,7 @@ it("pays native install/rez costs, reveals only on rez, and grants no retroactiv
   expect(installed.corp.clicks).toBe(2);
   expect(
     JSON.stringify(installed.eventLog.at(-1)!.publicPayload),
-  ).not.toContain("Bandwidth Exchange");
+  ).not.toContain("South Ring Exchange");
   expect(
     JSON.stringify(installed.eventLog.at(-1)!.publicPayload),
   ).not.toContain('"cardDefinitionId":637');
@@ -69,7 +69,7 @@ it("pays native install/rez costs, reveals only on rez, and grants no retroactiv
   ).toMatchObject({
     known: true,
     definitionId: 637,
-    title: "Bandwidth Exchange",
+    title: "South Ring Exchange",
   });
   expect(after.cardInstances[assetId]).not.toHaveProperty("counters.bit");
   replay(state, after);

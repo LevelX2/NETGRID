@@ -1,3 +1,5 @@
+import { currentCorpRootToHqSelection } from "../corp/defense/root-to-hq";
+import { currentRunnerActivatedDrawFacts } from "../actions/runner-activated-draw-facts";
 import { currentOverloadAdvancementPlacementCost } from "./tactical-plan-corp-score-conversion";
 import { currentRunnerInformationRepairFacts } from "../actions/runner-information-repair-facts";
 import { currentPostBreakDerezRepairFacts } from "../actions/post-break-derez-repair-facts";
@@ -200,7 +202,8 @@ export function boundCurrentStepProjection(
       encounterStrengthAction &&
       (currentMaintenancePreventionSelection(input)?.action.actionId ===
         encounterStrengthAction.actionId ||
-        currentCorpHandArchiveChoicePrice(input, encounterStrengthAction))
+        currentCorpHandArchiveChoicePrice(input, encounterStrengthAction) ||
+        currentCorpRootToHqSelection(input)?.action.actionId === encounterStrengthAction.actionId)
     ) &&
     !input.legalActions.some(
       (a) =>
@@ -223,7 +226,8 @@ export function boundCurrentStepProjection(
     !input.legalActions.some(
       (a) =>
         a.actionId === candidate.actionId &&
-        (a.runnerMaintenanceHandRepairQuote !== undefined ||
+        (a.runnerActivatedDrawQuote !== undefined ||
+          a.runnerMaintenanceHandRepairQuote !== undefined ||
           currentRunnerBreakerRepairFacts(input, a) !== undefined ||
           currentRunnerInformationRepairFacts(input, a) !== undefined ||
           currentPostBreakDerezRepairFacts(input, a) !== undefined),
@@ -287,6 +291,20 @@ export function boundCurrentStepProjection(
   )
     return undefined;
 
+  const activatedDraw = currentRunnerActivatedDrawFacts(input, action);
+  if (
+    activatedDraw &&
+    (activatedDraw.cost.maintenanceSourceCardId
+      ? extras.length === 1 && extras[0] === "maintenanceSourceCardId"
+      : extras.length === 0)
+  )
+    return {
+      liquidCreditCost: activatedDraw.cost.credits,
+      boundaryKind: "private_observation",
+      handCapacityDelta:
+        activatedDraw.handLimitAfterCosts - activatedDraw.handLimitBefore,
+    };
+
   const overloadAdvancementCost = currentOverloadAdvancementPlacementCost(
     input,
     action,
@@ -310,12 +328,14 @@ export function boundCurrentStepProjection(
   const postPassDerez = currentContinuingPostPassDerezFacts(input, action);
   if (
     postPassDerez &&
-    extras.length === 1 &&
-    extras[0] === "maintenanceSourceCardId" &&
-    quoted.clickCost === 0
+    (postPassDerez.sourceTrashed ? extras.length === 0 :
+      extras.length === 1 && extras[0] === "maintenanceSourceCardId") &&
+    quoted.clickCost === 0 && postPassDerez.quote.complete &&
+    postPassDerez.quote.outcomes[0]?.complete
   )
     return {
       liquidCreditCost: postPassDerez.creditCost,
+      handCapacityDelta: postPassDerez.quote.outcomes[0].after.own.maxHandSize - input.playerView.own.maxHandSize,
       boundaryKind: "engine_continuation",
     };
   if (
@@ -345,6 +365,9 @@ export function boundCurrentStepProjection(
       liquidCreditCost: prevention.selected.poolCreditCost,
       boundaryKind: "engine_continuation",
     };
+  const rescue = currentCorpRootToHqSelection(input);
+  if (rescue?.action.actionId === action.actionId && extras.length === 0)
+    return { liquidCreditCost: rescue.paidCredits, boundaryKind: "engine_continuation" };
   const archiveChoicePrice = currentCorpHandArchiveChoicePrice(input, action);
   if (archiveChoicePrice && extras.length === 0)
     return {

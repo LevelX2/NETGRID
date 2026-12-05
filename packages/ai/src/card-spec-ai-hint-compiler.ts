@@ -1,3 +1,4 @@
+import { canonicalCapabilityId } from "@netgrid/cards/planning";
 import { cardSupportAiSupportedData as aiSupportScenarioData } from "@netgrid/runtime-data/card-support";
 import {
   KNOWN_HINT_LINE_SUPPORT,
@@ -612,6 +613,16 @@ function deriveGenericTypedHintOverlay(
     targetProfiles: [],
   };
   const engine = entry.planning.engine;
+  for (const followup of engine.successfulRunFollowups ?? []) {
+    if (followup.kind !== "corp_root_to_hq") continue;
+    const creditCost = followup.costs.find((c) => c.kind === "credit");
+    if (!creditCost) throw Error("card_spec_root_to_hq_credit_cost_missing");
+    overlay.effects.push({ kind: "remote_protection", scope: "fort", timing: "after_successful_run",
+      target: "remote.root_to_hq_rescue", amount: followup.amount, repeatable: true,
+      rootToHqRescue: { capabilityId: canonicalCapabilityId(entry.facts.id, followup.capabilityKey),
+        activationCredits: creditCost.amount, entersMaintenance: true, target: followup.target } });
+    overlay.functionSignals.push("remote.root_to_hq_rescue");
+  }
   const maintenance = deriveMaintenanceHintOverlay(entry);
   overlay.effects.push(...maintenance.effects);
   overlay.conditions.push(...maintenance.conditions);
@@ -4479,6 +4490,7 @@ function derivedMechanicalPlanRoles(
   if (!usesExtendedMechanicalSemantics(entry) && !closedExtended) return [];
   const engine = entry.planning.engine;
   const roles = new Set<string>();
+  if (engine.successfulRunFollowups?.some((f) => f.kind === "corp_root_to_hq")) roles.add("protect_remote");
   if (
     closedExtended
       ? engine.scoredAgenda !== undefined ||

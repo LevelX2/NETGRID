@@ -12,6 +12,7 @@ export const cardSpec = {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
       "1 action: Install 1 or 2 upgrades from HQ in the same data fort you control, paying their normal installation costs. Then draw 1 card.",
+    flavorText: "Gate seven was open. The rest of the city was not.",
     capabilityText: [
       {
         capabilityKey: capabilityKey(
@@ -25,6 +26,7 @@ export const cardSpec = {
         title: "Bauhof Sieben",
         rulesText:
           "1 Aktion: Installiere 1 oder 2 Upgrades aus HQ auf demselben eigenen Fort und bezahle ihre normalen Installationskosten. Ziehe danach 1 Karte.",
+        flavorText: "Tor sieben war offen. Der Rest der Stadt noch nicht.",
         capabilityText: [
           {
             capabilityKey: capabilityKey(

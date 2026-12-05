@@ -112,7 +112,12 @@ export default function ReplayPage() {
     () => (publicEvents ?? []).flatMap(publicChronicleCardDefinitionIds),
     [publicEvents],
   );
-  const { cardDetailsById } = useCatalogDetails(detailCardIds);
+  const { cardDetailsById, failedDetailIds, requestCardDetail } =
+    useCatalogDetails(detailCardIds);
+  const cardDetailRequests = useMemo(
+    () => ({ failedDetailIds, requestCardDetail }),
+    [failedDetailIds, requestCardDetail],
+  );
   const [boardSettings, setBoardSettings] = useState(
     DEFAULT_REPLAY_BOARD_SETTINGS,
   );
@@ -430,6 +435,7 @@ export default function ReplayPage() {
                   showResourceStats={!resourceStripVisible}
                   cardPresentationsById={cardPresentationsById}
                   cardDetailsById={cardDetailsById}
+                  cardDetailRequests={cardDetailRequests}
                   cardDisplayMode={boardSettings.cardDisplayMode}
                   chronicleDetailMode={boardSettings.chronicleDetailMode}
                 />

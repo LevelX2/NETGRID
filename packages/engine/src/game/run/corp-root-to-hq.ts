@@ -14,14 +14,10 @@ import { successfulRunServerId } from "./run-server-identities";
 
 const source = "successful_run.corp_root_to_hq";
 
-function quote(state: GameState, sourceId: string) {
-  const run = state.run;
-  const card = state.cardInstances[sourceId];
-  const rule =
-    card &&
-    cardImplementationForDefinitionId(
-      card.definitionId,
-    )?.successfulRunFollowups?.find((f) => f.kind === "corp_root_to_hq");
+export function corpRootToHqRule(definitionId: number) {
+  const rule = cardImplementationForDefinitionId(
+    definitionId,
+  )?.successfulRunFollowups?.find((f) => f.kind === "corp_root_to_hq");
   if (!rule) return;
   if (
     rule.timing !== "after_successful_run_before_first_access" ||
@@ -35,6 +31,35 @@ function quote(state: GameState, sourceId: string) {
     rule.costs[1].amount < 0
   )
     throw Error("corp_root_to_hq_contract_invalid");
+  return rule;
+}
+
+export function corpRootToHqTargetIds(
+  state: GameState,
+  sourceId: string,
+  serverId: string,
+): string[] {
+  const server = state.corp.servers.find((s) => s.id === serverId);
+  return (server?.root ?? []).filter((id) => {
+    const target = state.cardInstances[id];
+    const type = definitionFor(state, id).type;
+    return (
+      id !== sourceId &&
+      target?.owner === "corp" &&
+      target.controller === "corp" &&
+      isInstalledCorpRoot(state, id) &&
+      target.zone.zone === "serverRoot" &&
+      target.zone.serverId === serverId &&
+      (type === "agenda" || type === "asset")
+    );
+  });
+}
+
+function quote(state: GameState, sourceId: string) {
+  const run = state.run;
+  const card = state.cardInstances[sourceId];
+  const rule = card && corpRootToHqRule(card.definitionId);
+  if (!rule) return;
   if (
     !run?.successfulRunCounterTriggersApplied ||
     run.breach ||
@@ -52,19 +77,7 @@ function quote(state: GameState, sourceId: string) {
   if (!server?.root.includes(sourceId)) return;
   const credits = rule.costs[1].amount;
   if (corpGeneralCreditAvailability(state) < credits) return;
-  const targets = server.root.filter((id) => {
-    const target = state.cardInstances[id];
-    const type = definitionFor(state, id).type;
-    return (
-      id !== sourceId &&
-      target?.owner === "corp" &&
-      target.controller === "corp" &&
-      isInstalledCorpRoot(state, id) &&
-      target.zone.zone === "serverRoot" &&
-      target.zone.serverId === server.id &&
-      (type === "agenda" || type === "asset")
-    );
-  });
+  const targets = corpRootToHqTargetIds(state, sourceId, server.id);
   return { run, card, server, targets, credits };
 }
 function choiceId(q: NonNullable<ReturnType<typeof quote>>, id: string) {

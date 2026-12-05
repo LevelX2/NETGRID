@@ -413,6 +413,31 @@ ist `docs/source/Netrunner Errata 1.70.md`, Abschnitt „Dr. Dreff“.
 Breakaktionen und Wiederverwendung, beide Rückkehrmodi, Zahlungsgrenzen,
 falsche Seite/veraltete Aktion, Sichtbarkeit und deterministischen Replay.
 
+### Offene Geometrie positionsabhängiger Breakerstärke
+
+Die gemeinsame Ableitung `icebreakerEncounterStrengthFromFacts` unterstützt
+`per_outer_ice_on_target_fort` derzeit nur mit einer physischen ICE-Position.
+Der Runtime-Reader sucht diese in `server.ice`; für ein temporäres ICE in
+`set_aside` liefert er keine äußere ICE-Anzahl. Bei einem passenden Wall-Ziel
+bricht die Angebotserzeugung deshalb mit
+`encounter_breaker_strength_current_position_missing` ab, sobald Tiefenbohrer
+664 aktiv installiert ist. Die Brechzielauswahl wird noch nicht erreicht.
+Eine tatsächliche Dr.-Dreff-Wahl mit Wall of Static 491 reproduziert den Fehler.
+Dieselbe temporäre Wall-Begegnung mit Flechtwerk 629 sowie Tiefenbohrer gegen
+das temporäre Code Gate 100 funktionieren. Gegen eine regulär installierte
+innere Wall mit zwei verdeckten äußeren ICE verwendet Tiefenbohrer dagegen
+korrekt den Bonus zwei und der Run-Owner führt den nativen Ein-Credit-Bruch aus.
+Die funktionierenden Kontrollpfade sind durch Replay/StateHash geprüft.
+
+Die Korrektur gehört in die gemeinsame Engine-Geometrie und Stärkeableitung:
+Installierte Position, ausdrücklich temporäre Begegnung ohne installierte
+Position und tatsächlich fehlende Fakten müssen unterscheidbar sein. Die
+Regelanwendbarkeit liefert daraus den Beitrag für Angebote, Revalidierung,
+sichtbare Break-Quotes und die temporäre Optionsprojektion. Fehlende Fakten
+bleiben ein Fehler. Eine vorgetäuschte Installation oder ein pauschaler
+Null-Ersatz würde die Ursache verdecken; eine Karten-ID-Regel ist unnötig.
+Die vier genannten nativen Fälle bilden die nötigen Regressionsgrenzen.
+
 ## Öffentliche marginale Stärkequote
 
 `projectVisibleIceAfterPassiveRunnerInstall` projiziert den zusätzlichen

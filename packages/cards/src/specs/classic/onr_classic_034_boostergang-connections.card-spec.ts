@@ -3,9 +3,7 @@ import { capabilityKey, cardDefinitionId, type CardSpec } from "../..";
 export const cardSpec = {
   schemaVersion: "card-spec-v1",
   identity: {
-    cardDefinitionId: cardDefinitionId(
-      38,
-    ),
+    cardDefinitionId: cardDefinitionId(38),
     title: "Boostergang Connections",
     side: "runner",
     cardType: "event",
@@ -14,6 +12,13 @@ export const cardSpec = {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
       "Trash your hand. Search your stack for as many cards as were successfully trashed in this way and bring them into your hand. Shuffle your stack afterward.",
+    localizations: {
+      de: {
+        title: "Kontakte zur Boostergang",
+        rulesText:
+          "Trashe deine Hand. Suche im Stack so viele Karten, wie du tatsächlich getrasht hast, und nimm sie auf die Hand. Mische den Stack.",
+      },
+    },
   },
   rules: {
     schemaVersion: "card-rules-v1",

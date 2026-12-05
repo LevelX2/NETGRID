@@ -20,10 +20,18 @@
     {
       "id": "product_optional",
       "description": "Eigene redistribuierbare Anzeigeassets, die nur über einen ausdrücklichen Produktentscheid ausgeliefert werden.",
-      "paths": ["data/card-assets/maintenance-window/cards.images.json"],
+      "paths": [
+        "data/card-assets/maintenance-window/cards.images.json",
+        "data/card-assets/runner-preps/cards.images.json",
+        "data/card-assets/runner-programs/cards.images.json",
+        "data/card-assets/runner-hardware/cards.images.json"
+      ],
       "patterns": [
         "data/card-assets/localized/de/**",
-        "data/local-assets/card-images/generated-maintenance-window/*.png"
+        "data/local-assets/card-images/generated-maintenance-window/*.png",
+        "data/local-assets/card-images/generated-runner-preps/*.png",
+        "data/local-assets/card-images/generated-runner-programs/*.png",
+        "data/local-assets/card-images/generated-runner-hardware/*.png"
       ]
     },
     {
@@ -32,6 +40,9 @@
       "patterns": [
         "data/ai/**",
         "data/card-assets/*.json",
+        "data/card-assets/runner-preps/art/**",
+        "data/card-assets/runner-programs/art/**",
+        "data/card-assets/runner-hardware/art/**",
         "data/card-import/**",
         "data/decks/**",
         "data/local-assets/card-images/generated-*/**",

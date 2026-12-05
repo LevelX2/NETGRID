@@ -1,3 +1,4 @@
+import type { RunEncounterStrengthEffect } from "@netgrid/shared";
 import { runnerIceStrengthReductionsIgnored } from "../../ability-engine/encounter-ice-strength";
 import { CARD_DEFINITIONS_BY_ID } from "../../card-definitions";
 import { faceupRunnerControlledProgramIds } from "../../mechanics/runner-program-targets";
@@ -27,6 +28,7 @@ export function visibleEffectiveIceRunQuote(
   iceId: CardInstanceId,
   visibleIce: VisibleCard,
   conditionalEncounterStrength?: number,
+  prospectiveRunEffect?: RunEncounterStrengthEffect,
 ): VisibleEffectiveIceRunQuote | undefined {
   const definitionId = visibleIce.definitionId;
   if (!visibleIce.known || visibleIce.rezzed !== true || !definitionId)
@@ -78,16 +80,18 @@ export function visibleEffectiveIceRunQuote(
             state,
             iceId,
             conditionalEncounterStrength,
+            prospectiveRunEffect,
           ),
     ...(state.cardInstances[iceId]?.rezzed === true
       ? {
           encounterStrength:
             conditionalEncounterStrength === undefined
-              ? visibleIceEncounterStrength(state, iceId)
+              ? visibleIceEncounterStrength(state, iceId, prospectiveRunEffect)
               : visibleConditionalEncounterIceStrength(
                   state,
                   iceId,
                   conditionalEncounterStrength,
+                  prospectiveRunEffect,
                 ),
         }
       : {}),

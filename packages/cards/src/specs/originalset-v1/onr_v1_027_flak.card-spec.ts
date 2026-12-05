@@ -10,7 +10,13 @@ export const cardSpec = {
   },
   text: {
     schemaVersion: "canonical-card-text-v1",
-    rulesText: "[1]: Break AP subroutine. [1]: +1 strength.",
+    rulesText: "[1]: Break AP subroutine.\n\n[1]: +1 strength.",
+    localizations: {
+      de: {
+        title: "Flak",
+        rulesText: "[1]: Breche eine AP-Subroutine.\n\n[1]: +1 Stärke.",
+      },
+    },
   },
   rules: {
     schemaVersion: "card-rules-v1",

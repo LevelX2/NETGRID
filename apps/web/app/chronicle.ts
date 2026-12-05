@@ -6056,7 +6056,7 @@ export function formatChronicleEffectItems(
         translate &&
         isAdvancementPlacementEffect(effect) &&
         (payload.advancementCounterChoiceResolved === true ||
-          payload.normalAdvanceStatus === "paid")
+          payload.normalAdvanceOutcomes !== undefined)
       ) &&
       !(
         shownRunStartServer !== undefined &&
@@ -6846,7 +6846,7 @@ export function shouldSuppressChronicleEventItem(
     typeof payload.upgradeBuildStatus === "string" ||
     typeof payload.scoreBuildStatus === "string" ||
     payload.normalAdvanceOpenedSourceDefinitionId !== undefined ||
-    payload.normalAdvanceStatus !== undefined ||
+    payload.normalAdvanceOutcomes !== undefined ||
     payload.normalMaintenanceDrawOpenedSourceDefinitionId !== undefined ||
     payload.normalMaintenanceDrawStatus !== undefined ||
     payload.drawInstallStatus !== undefined ||

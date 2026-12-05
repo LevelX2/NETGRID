@@ -12,11 +12,13 @@ export const cardSpec = {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
       "1 credit: Break a code gate subroutine.\n\n2 credits: +3 strength for the current encounter.",
+    flavorText: "No knot is as tight as it looks.",
     localizations: {
       de: {
         title: "Flechtwerk",
         rulesText:
           "1 Credit: Brich eine Code-Gate-Subroutine.\n\n2 Credits: +3 Stärke für die aktuelle Begegnung.",
+        flavorText: "Kein Knoten ist so fest, wie er aussieht.",
       },
     },
   },

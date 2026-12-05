@@ -11,17 +11,34 @@ export const cardSpec = {
   text: {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
-      "[0]: Base link 5. [1]: +1 link. Provides +1 MU. Use only one base link card for each trace attempt made against you. Only one deck can be in play at a time. Trash any older decks.",
+      "+1 MU.\n\n[0]: Base link 5.\n\n[1]: +1 link.\n\n(Use only one base link card for each trace attempt made against you. Only one deck can be in play at a time. Trash any older decks.)",
     capabilityText: [
       {
         capabilityKey: capabilityKey("trace_base_link_five"),
-        actionLabel: "Deck, The: Base Link 5 nutzen",
+        actionLabel: "Use base link 5",
       },
       {
         capabilityKey: capabilityKey("trace_post_bid_link_plus_one"),
-        actionLabel: "Deck, The: +1 Link",
+        actionLabel: "+1 link",
       },
     ],
+    localizations: {
+      de: {
+        title: "Das Deck",
+        rulesText:
+          "+1 MU.\n\n[0]: Basis-Link 5.\n\n[1]: +1 Link.\n\n(Verwende pro Trace-Versuch gegen dich nur eine Basis-Link-Karte. Es darf nur ein Deck im Spiel sein. Trashe alle älteren Decks.)",
+        capabilityText: [
+          {
+            capabilityKey: capabilityKey("trace_base_link_five"),
+            actionLabel: "Basis-Link 5 nutzen",
+          },
+          {
+            capabilityKey: capabilityKey("trace_post_bid_link_plus_one"),
+            actionLabel: "+1 Link",
+          },
+        ],
+      },
+    },
   },
   rules: {
     schemaVersion: "card-rules-v1",
