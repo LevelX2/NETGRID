@@ -313,6 +313,7 @@ export type DistributeAdvancementCountersEffectImplementation = {
   kind: "distribute_advancement_counters";
   amount: number;
   target: "installed_advanceable_cards";
+  installedSinceTurnStart?: true;
   distribution:
     | "single_target"
     | "any_combination"

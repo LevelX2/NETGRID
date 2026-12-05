@@ -10,10 +10,34 @@ export function applyPublicAdvancementCardProjection(
 ): void {
   const payload = legalAction.payload;
   if (!payload) return;
+  if (legalAction.type === "advance_card") {
+    for (const key of [
+      "basicAdvanceOrdinal",
+      "basicAdvanceCreditCost",
+      "basicAdvanceDiscount",
+    ] as const) {
+      const value = payload[key];
+      if (!Number.isSafeInteger(value) || Number(value) < 0)
+        throw Error("public_basic_advance_quote_missing");
+      context[key] = value;
+    }
+    if (payload.basicAdvanceDiscountSourceDefinitionIds !== undefined)
+      context.basicAdvanceDiscountSourceDefinitionIds =
+        payload.basicAdvanceDiscountSourceDefinitionIds;
+  }
   if (payload.advancementCounterChoiceOpened === true) {
+    if (
+      !Number.isSafeInteger(payload.advancementCounterAmount) ||
+      Number(payload.advancementCounterAmount) <= 0 ||
+      !Number.isSafeInteger(payload.sourceDefinitionId)
+    )
+      throw Error("public_advancement_choice_binding_missing");
     context.advancementCounterChoiceOpened = true;
     context.advancementCounterAmount = payload.advancementCounterAmount;
     context.advancementCounterChoiceMode = payload.advancementCounterChoiceMode;
+    context.sourceDefinitionId = payload.sourceDefinitionId;
+    context.advancementSourceOverloaded =
+      payload.cardImplementationMaintenanceSourceCost === true;
   }
   const operationAbility = payload.v1919OperationAbility;
   const fortRunWindowAbility = payload.fortRunWindowAbility;
@@ -85,6 +109,18 @@ export function applyPublicAdvancementCardProjection(
       };
     });
   }
+  const targetServerIds = targetIds
+    .map((id) => state.cardInstances[id]?.zone)
+    .flatMap((zone) =>
+      zone?.side === "corp" &&
+      (zone.zone === "serverRoot" || zone.zone === "serverIce")
+        ? [zone.serverId]
+        : [],
+    );
+  if (targetServerIds.length)
+    context.advancementTargetServerIds = [...new Set(targetServerIds)].join(
+      ",",
+    );
   const targetCount = Math.max(
     targetIds.length,
     integerValue(payload.targetCount) ??

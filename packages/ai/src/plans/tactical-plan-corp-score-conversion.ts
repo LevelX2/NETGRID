@@ -119,6 +119,51 @@ type CandidatePath = CorpScoreConversionPath & {
   rewardedOveradvance: boolean;
 };
 
+/** Exact current payment only. The marker choice stays with the selected Score continuation. */
+export function currentOverloadAdvancementPlacementCost(
+  input: AiDecisionInput,
+  action: LegalAction,
+): number | undefined {
+  if (
+    input.side !== "corp" ||
+    action.side !== "corp" ||
+    action.type !== "activated_card_ability" ||
+    action.expiresAtStateVersion !== input.playerView.stateVersion ||
+    action.timingPoint !== "corp_action.main" ||
+    input.playerView.run ||
+    action.payload?.scoreConversionCapability !== "place_advancement" ||
+    action.payload.scoreConversionTiming !== "immediate" ||
+    action.payload.scoreConversionAdvancementMode !== "single_target" ||
+    !input.legalActions.some((a) => a.actionId === action.actionId)
+  )
+    return undefined;
+  const source = input.playerView.servers
+    .flatMap((s) => s.root)
+    .find((c) => c.instanceId === action.source);
+  const maintenance = action.costs.filter(
+    (c) => c.maintenanceSourceCardId !== undefined,
+  );
+  const targets = stringPayload(
+    action,
+    "advancementCounterEligibleTargetIds",
+  )?.split(",");
+  if (
+    !source?.known ||
+    !source.rezzed ||
+    source.maintenance ||
+    maintenance.length !== 1 ||
+    maintenance[0]!.maintenanceSourceCardId !== source.instanceId ||
+    !targets?.length ||
+    !targets.every((id) =>
+      input.playerView.servers.some((s) =>
+        s.root.some((c) => c.instanceId === id && c.known),
+      ),
+    )
+  )
+    return undefined;
+  return actionCost(action, "credits");
+}
+
 export function corpSameTurnScoreConversionPaths(
   input: AiDecisionInput,
   fundingCandidates: readonly ActionSemanticCandidate[] = [],
@@ -687,6 +732,15 @@ function conversionCapabilities(
       if (action.side !== "corp") return [];
       const capability = stringPayload(action, "scoreConversionCapability");
       if (capability === "place_advancement") {
+        const eligibleTargets = stringPayload(
+          action,
+          "advancementCounterEligibleTargetIds",
+        );
+        if (
+          eligibleTargets !== undefined &&
+          !eligibleTargets.split(",").includes(target.card.instanceId)
+        )
+          return [];
         const amount = numberPayload(
           action,
           "scoreConversionAdvancementAmount",

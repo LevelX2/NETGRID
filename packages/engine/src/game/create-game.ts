@@ -73,32 +73,12 @@ export function createGame(config: CreateGameConfig = {}): GameState {
   );
   const corpDeck = expandDeck("corp", corpDeckDefinition.cards, instances);
 
-  const runnerStack = shuffleIds(
-    runnerDeck,
-    seed,
-    [1],
-    random,
-  );
-  const corpRd = shuffleIds(
-    corpDeck,
-    seed,
-    [2],
-    random,
-  );
+  const runnerStack = shuffleIds(runnerDeck, seed, [1], random);
+  const corpRd = shuffleIds(corpDeck, seed, [2], random);
   const runnerGrip = runnerStack.splice(0, INITIAL_HAND_SIZE);
   const corpHq = corpRd.splice(0, INITIAL_HAND_SIZE);
-  recordRandomMarkers(
-    seed,
-    [3],
-    runnerGrip.length,
-    random,
-  );
-  recordRandomMarkers(
-    seed,
-    [4],
-    corpHq.length,
-    random,
-  );
+  recordRandomMarkers(seed, [3], runnerGrip.length, random);
+  recordRandomMarkers(seed, [4], corpHq.length, random);
 
   for (const id of runnerGrip)
     instances[id] = {
@@ -127,6 +107,11 @@ export function createGame(config: CreateGameConfig = {}): GameState {
     traceRulesProfile: config.traceRulesProfile ?? DEFAULT_TRACE_RULES_PROFILE,
     stateVersion: 0,
     turnSerial: 0,
+    corpDevelopment: {
+      turnSerial: 0,
+      basicAdvanceCount: 0,
+      continuouslyInstalledCardIds: [],
+    },
     seed,
     randomCounter: random.counter,
     randomDrawRecords: random.records,

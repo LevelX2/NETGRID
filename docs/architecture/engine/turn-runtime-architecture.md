@@ -118,6 +118,41 @@ Die Historie wird mit dem Zustand gespeichert und gehasht, aber nicht in
 PlayerViews projiziert. Fehlende Historie oder Quellenbindung scheitert
 mit strukturierter Diagnose, ohne eine einkommensberechtigende Annahme.
 
+## Grundentwicklung und durchgehende Installation
+
+`mechanics/corp-development.ts` führt `GameState.corpDevelopment`: die
+Korp-Zugseriennummer, die Zahl tatsächlich ausgeführter Grundaktionen
+Entwickeln und die seit Zugbeginn durchgehend installierten eigenen Karten.
+Der Korp-Zugstart eröffnet den Nachweis vor Startwirkungen. Der zentrale
+Zonenentferner entfernt eine Karte beim Verlassen der Installation; eine
+Neuinstallation derselben Instanz fügt sie nicht wieder hinzu. Installierte
+Ortswechsel sowie Rez/Derez lassen den Nachweis bestehen. Diese private
+Historie wird gespeichert und gehasht, aber nicht in PlayerViews veröffentlicht.
+
+Der generische Modifikator `basic_advance_cost` reduziert für die deklarierte
+Zahl `firstActionsPerTurn` den Grundpreis bis mindestens null. Alle aktiven
+Quellen teilen dieselbe Aktionszählung, auch nach späterem Rez, Quellenwechsel,
+Überlastung oder Wartung. Zusätzliche Aktionen eröffnen keine neuen Plätze.
+Angebot und Ausführung verwenden dieselbe Quote und prüfen Ressourcen erneut;
+ausschließlich die tatsächlich bezahlte Grundaktion erhöht den Zähler.
+
+`distribute_advancement_counters.installedSinceTurnStart` filtert die normalen
+eigenen entwickelbaren Ziele mit diesem Installationsnachweis. Der generische
+Abilityowner prüft die vollständige Zielbindung vor der Zahlung. Der bestehende
+Verteilungsowner bindet die Einschränkung an seine Choice und prüft das gewählte
+Ziel erneut. Diese Choice bleibt privat für die Korp; einzelne Ziele binden ihr
+Fort, damit auch gleichnamige Kopien im Menü unterscheidbar bleiben. Die Öffentlichkeit erhält
+Quelle, Markerzahl und Fort sowie ausschließlich bereits öffentliche Zielnamen.
+Markerlegen ist keine Grundaktion Entwickeln und löst deren zusätzliche
+Wirkungen nicht aus.
+
+Eine als Preis überlastete Quelle hält ihre bereits bezahlte Markerwirkung.
+Ein Credit-Ersatzfenster nach Überlastung setzt exakt dieselbe Verteilungschoice
+fort, ohne erneute Kosten oder erneute Überlastungsbelohnung. Die Engine- und
+nativen KI-Szenarien unter `tests/maintenance-window/prototype-works/` sowie
+`apps/web/app/prototype-works-chronicle.test.tsx` prüfen diese Grenzen,
+gewöhnlichen Markergebrauch, Replay und sichtbare DE/EN/FR-Einträge.
+
 ## Zusätzliche Aktionen und Zugbeginn
 
 Project Venice speichert seinen Overadvance-Wert beim Scoren und gewährt

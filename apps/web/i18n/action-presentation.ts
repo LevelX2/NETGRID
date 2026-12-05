@@ -46,6 +46,8 @@ const EN_ACTION_PRESENTATION_MESSAGES = {
   actionFinishAccess: "Finish access",
   actionStealAgenda: "Steal agenda",
   actionAdvanceCard: "Advance installation",
+  actionPlaceAdvancementOnOneCard:
+    "Place {amount} advancement counters on 1 card",
   actionEndTurn: "End turn",
   actionStopInstallSequence: "End installation sequence",
   actionConfirmDecision: "Confirm decision",
@@ -533,6 +535,8 @@ const DE_ACTION_PRESENTATION_MESSAGES: Record<
   actionFinishAccess: "Zugriff abschließen",
   actionStealAgenda: "Agenda stehlen",
   actionAdvanceCard: "Installation ausbauen",
+  actionPlaceAdvancementOnOneCard:
+    "{amount} Entwicklungsmarker auf 1 Karte legen",
   actionEndTurn: "Zug beenden",
   actionStopInstallSequence: "Installationssequenz beenden",
   actionConfirmDecision: "Entscheidung bestätigen",
@@ -1021,6 +1025,8 @@ const FR_ACTION_PRESENTATION_MESSAGES: Record<
   actionFinishAccess: "Terminer l'accès",
   actionStealAgenda: "Voler le projet",
   actionAdvanceCard: "Avancer l'installation",
+  actionPlaceAdvancementOnOneCard:
+    "Placer {amount} pions avancement sur 1 carte",
   actionEndTurn: "Terminer le tour",
   actionStopInstallSequence: "Terminer la séquence d'installation",
   actionConfirmDecision: "Confirmer la décision",

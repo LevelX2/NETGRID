@@ -22,6 +22,7 @@ import type {
   CardRunnerInstallCostModifierImplementation,
   CardMemoryUnitsModifierImplementation,
   CardMaintenanceRepairCostModifierImplementation,
+  CardBasicAdvanceCostModifierImplementation,
   CardNewDataFortCreationLockModifierImplementation,
   CardRezCostModifierImplementation,
   CardStealCostModifierImplementation,
@@ -29,6 +30,7 @@ import type {
 } from "./definition-modifier-contracts";
 
 export type CardModifierImplementation =
+  | CardBasicAdvanceCostModifierImplementation
   | CardMaintenanceRepairCostModifierImplementation
   | CardRezCostModifierImplementation
   | CardInstallCostModifierImplementation

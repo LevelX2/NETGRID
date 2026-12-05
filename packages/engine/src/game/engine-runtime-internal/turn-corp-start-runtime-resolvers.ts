@@ -25,6 +25,7 @@ import {
   spendCardCounter,
 } from "../state/turn-flags-counters";
 import { removeFromAllZones } from "../state/zone-mutation";
+import { beginCorpDevelopmentTurn } from "../../mechanics/corp-development";
 import {
   addCorpActionDebt,
   purgeableRunnerVirusCounterAmount,
@@ -394,6 +395,7 @@ export function createTurnCorpStartRuntimeResolvers(
     expireTurnBoundExtraActionGrants(state);
     state.turnSerial = currentTurnSerial(state) + 1;
     state.activeSide = "corp";
+    beginCorpDevelopmentTurn(state);
     state.phase = "corp_draw_phase";
     state.timingPoint = "corp_draw.mandatory_draw";
     state.corp.clicks = 3;
@@ -697,7 +699,12 @@ export function createTurnCorpStartRuntimeResolvers(
         let tagsAdded = 0;
         const dieRolls: number[] = [];
         for (let index = 0; index < runCount; index += 1) {
-          const randomPurpose: RandomPurpose = [26, state.stateVersion, cardId, index];
+          const randomPurpose: RandomPurpose = [
+            26,
+            state.stateVersion,
+            cardId,
+            index,
+          ];
           const dieRoll = rollDeterministicDie(state, randomPurpose);
           dieRolls.push(dieRoll);
           if (dieRoll === recurringTracePool.tagOn) tagsAdded += 1;
@@ -981,7 +988,12 @@ export function createTurnCorpStartRuntimeResolvers(
       const sourceTitle = links.publicCardTitle(sourceDefinitionId);
       if (start.kind === "roll_per_counter_add_bad_publicity") {
         for (let index = 0; index < counterAmount; index += 1) {
-          const randomPurpose: RandomPurpose = [24, sourceDefinitionId, state.stateVersion, index];
+          const randomPurpose: RandomPurpose = [
+            24,
+            sourceDefinitionId,
+            state.stateVersion,
+            index,
+          ];
           const dieRoll = rollDeterministicDie(state, randomPurpose);
           const badPublicityAdded = start.successDieValues.includes(
             dieRoll as 5 | 6,
@@ -1067,7 +1079,13 @@ export function createTurnCorpStartRuntimeResolvers(
         "corp_start_turn_random_restricted_optional_action"
       )
         continue;
-      const randomPurpose: RandomPurpose = [28, 1, definition.id, state.stateVersion, sourceId];
+      const randomPurpose: RandomPurpose = [
+        28,
+        1,
+        definition.id,
+        state.stateVersion,
+        sourceId,
+      ];
       const dieRoll = rollDeterministicDie(state, randomPurpose);
       const restriction = restrictedActionFamilyForRandomActionRoll(dieRoll);
       ensureActionEconomy(state).pendingOffer = {

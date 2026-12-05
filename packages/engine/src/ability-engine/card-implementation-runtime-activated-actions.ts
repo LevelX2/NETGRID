@@ -1,3 +1,4 @@
+import { advancementTargetIds } from "../mechanics/corp-development";
 import { searchToGripCardMatches } from "../mechanics/search-to-grip-filter";
 import type {
   CardDefinition,
@@ -466,7 +467,10 @@ export function pushActivatedCardImplementationActionsForTiming(
       distributeAdvancementCountersEffect(ability);
     if (
       distributeAdvancementEffect?.target === "installed_advanceable_cards" &&
-      deps.installedAdvanceableCorpCardTargetCount(state) === 0
+      advancementTargetIds(
+        state,
+        distributeAdvancementEffect.installedSinceTurnStart,
+      ).length === 0
     )
       continue;
     const moveAdvancementEffect = ability.effects.find(

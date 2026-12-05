@@ -57,6 +57,16 @@ export type CardRunnerInstallCostModifierImplementation = {
   visibility: Extract<EventVisibilityClass, "public">;
 };
 
+export type CardBasicAdvanceCostModifierImplementation = {
+  kind: "basic_advance_cost";
+  operation: "reduce";
+  amount: number;
+  firstActionsPerTurn: number;
+  activeWhile: "rezzed";
+  sourceZone: "corp_root";
+  visibility: "public";
+};
+
 export type CardMaintenanceRepairCostModifierImplementation = {
   kind: "maintenance_repair_cost";
   operation: "reduce";

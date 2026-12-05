@@ -440,6 +440,7 @@ const LEGAL_ACTION_PAYLOAD_KEYS = new Set<string>([
   "bonusRunSource",
   "scoreConversionCapability",
   "scoreConversionAdvancementAmount",
+  "advancementCounterEligibleTargetIds",
   "scoreConversionAdvancementMode",
   "scoreConversionAdvancementMaximum",
   "scoreConversionSourceMode",
@@ -3026,12 +3027,20 @@ function sanitizeVisibleChoiceRequest(
           throw Error("invalid_run_start_ice_move_metadata");
         metadata = { ...option.metadata };
       }
-      if (playerViewSide === "corp" && choice.side === "corp" &&
-          choice.source.startsWith("corp.start_of_run_redirect:") &&
-          option.id.startsWith("ice_strength_")) {
-        const context = /^corp\.start_of_run_redirect:\d+:([^:]+)$/.exec(choice.source);
-        if (choice.stateVersion !== playerViewStateVersion || !context ||
-            !currentRunStartIceStrengthTarget(servers, context[1]!, option))
+      if (
+        playerViewSide === "corp" &&
+        choice.side === "corp" &&
+        choice.source.startsWith("corp.start_of_run_redirect:") &&
+        option.id.startsWith("ice_strength_")
+      ) {
+        const context = /^corp\.start_of_run_redirect:\d+:([^:]+)$/.exec(
+          choice.source,
+        );
+        if (
+          choice.stateVersion !== playerViewStateVersion ||
+          !context ||
+          !currentRunStartIceStrengthTarget(servers, context[1]!, option)
+        )
           throw Error("invalid_run_start_ice_strength_metadata");
         metadata = { ...option.metadata };
       }
@@ -3123,27 +3132,38 @@ function sanitizeVisibleChoiceRequest(
             throw Error("score_build_draw_metadata_invalid");
           metadata = { ...metadata, amount: m!.amount! };
         } else if (m?.secondaryAmount !== undefined) {
-          if (
-            !Number.isSafeInteger(m.secondaryAmount) ||
-            m.secondaryAmount < 1
-          )
+          if (!Number.isSafeInteger(m.secondaryAmount) || m.secondaryAmount < 1)
             throw Error("score_build_replacement_metadata_invalid");
           metadata = { ...metadata, secondaryAmount: m.secondaryAmount };
         }
       }
-      if (playerViewSide === "corp" && choice.side === "corp" &&
-          choice.source === "corp.install_hq_upgrades_same_fort") {
+      if (
+        playerViewSide === "corp" &&
+        choice.side === "corp" &&
+        choice.source === "corp.install_hq_upgrades_same_fort"
+      ) {
         const m = option.metadata;
-        if (typeof value !== "string" || m?.targetCardInstanceId !== value ||
-            !isCardDefinitionId(m.targetDefinitionId) ||
-            !m.targetServerId || (m.targetServerId !== "new_remote" &&
-              !servers.some(s => s.id === m.targetServerId)) ||
-            !Number.isSafeInteger(m.creditCost) || m.creditCost! < 0 ||
-            !Number.isSafeInteger(m.secondaryAmount) || m.secondaryAmount! < 0)
+        if (
+          typeof value !== "string" ||
+          m?.targetCardInstanceId !== value ||
+          !isCardDefinitionId(m.targetDefinitionId) ||
+          !m.targetServerId ||
+          (m.targetServerId !== "new_remote" &&
+            !servers.some((s) => s.id === m.targetServerId)) ||
+          !Number.isSafeInteger(m.creditCost) ||
+          m.creditCost! < 0 ||
+          !Number.isSafeInteger(m.secondaryAmount) ||
+          m.secondaryAmount! < 0
+        )
           throw Error("hq_upgrade_install_metadata_invalid");
-        metadata = { ...metadata, targetCardInstanceId: value,
-          targetDefinitionId: m.targetDefinitionId, targetServerId: m.targetServerId,
-          creditCost: m.creditCost!, secondaryAmount: m.secondaryAmount! };
+        metadata = {
+          ...metadata,
+          targetCardInstanceId: value,
+          targetDefinitionId: m.targetDefinitionId,
+          targetServerId: m.targetServerId,
+          creditCost: m.creditCost!,
+          secondaryAmount: m.secondaryAmount!,
+        };
       }
       const scoredInstallServerId = option.metadata?.targetServerId;
       if (
@@ -3470,16 +3490,24 @@ function sanitizeVisibleChoiceRequest(
         metadata = { ...metadata, amount: option.metadata!.amount! };
       }
       let runnerInstallAction: LegalAction | undefined;
-      if (playerViewSide === "runner" && choice.side === "runner" &&
-          choice.source === "runner.draw_then_optional_grip_install") {
+      if (
+        playerViewSide === "runner" &&
+        choice.side === "runner" &&
+        choice.source === "runner.draw_then_optional_grip_install"
+      ) {
         const q = option.runnerInstallAction;
-        if (!q || choice.stateVersion !== playerViewStateVersion ||
-            q.expiresAtStateVersion !== playerViewStateVersion ||
-            q.side !== "runner" || q.type !== "install_card" ||
-            !option.card?.known || option.card.instanceId !== option.value ||
-            q.payload?.cardId !== option.value ||
-            !["program", "hardware"].includes(option.card.type ?? "") ||
-            q.costs.some(cost => (cost.clicks ?? 0) !== 0))
+        if (
+          !q ||
+          choice.stateVersion !== playerViewStateVersion ||
+          q.expiresAtStateVersion !== playerViewStateVersion ||
+          q.side !== "runner" ||
+          q.type !== "install_card" ||
+          !option.card?.known ||
+          option.card.instanceId !== option.value ||
+          q.payload?.cardId !== option.value ||
+          !["program", "hardware"].includes(option.card.type ?? "") ||
+          q.costs.some((cost) => (cost.clicks ?? 0) !== 0)
+        )
           throw Error("invalid_runner_optional_grip_install_quote");
         runnerInstallAction = sanitizeLegalAction(q);
       }

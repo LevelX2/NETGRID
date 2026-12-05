@@ -10,11 +10,11 @@ angepasst. Die technische Zustandsbezeichnung bleibt `maintenance`.
 
 ## Begriffe und Kartentext
 
-| Begriff | Bedeutung |
-| --- | --- |
-| **Überlastung / Overload** | Die stärkere Fähigkeit legt als Kosten einen Überlastungsmarker auf ihre eigene Quelle. |
-| **überlastet / overloaded** | Die Karte bleibt installiert, ist mit diesem Marker aber abgeschaltet. |
-| **Wartung / Maintenance** | Die gedruckte Zustandsaktion bezahlt die Wiederherstellung und entfernt den Überlastungsmarker. |
+| Begriff                     | Bedeutung                                                                                       |
+| --------------------------- | ----------------------------------------------------------------------------------------------- |
+| **Überlastung / Overload**  | Die stärkere Fähigkeit legt als Kosten einen Überlastungsmarker auf ihre eigene Quelle.         |
+| **überlastet / overloaded** | Die Karte bleibt installiert, ist mit diesem Marker aber abgeschaltet.                          |
+| **Wartung / Maintenance**   | Die gedruckte Zustandsaktion bezahlt die Wiederherstellung und entfernt den Überlastungsmarker. |
 
 Französisch verwendet wie Argus **Surcharge** und **Maintenance**. Alle regulären
 Wartungsfenster-Karten verwenden in Deutsch und Englisch diese Begriffe.
@@ -189,6 +189,12 @@ Bonus. Wartung kostet regulär eine Aktion und zwei Credits.
 Rabatt sowie Bankfortsetzung und Replay. `all-at-once.native.test.ts` prüft
 echte KI-Entscheidungen für den Run und seine Bankfortsetzung im selben
 Runplan; daraus folgt keine Aussage über strategische Bevorzugung oder Balance.
+
+Bezahlte Entwicklungsmarker-Verteilungen verwenden ebenfalls den bestehenden
+Choiceowner nach Abschaltung. Zugweite Grundaktionsrabatte und die Einschränkung
+auf seit Zugbeginn durchgehend installierte Ziele führt der
+[Turn-Vertrag](../engine/turn-runtime-architecture.md#grundentwicklung-und-durchgehende-installation);
+Quellenwartung setzt dessen Zugnachweise nicht zurück.
 
 Aktivierte Fähigkeiten, neue Lifecycle-Auslösungen und passive Modifikatoren
 im überlasteten Zustand sind inaktiv. Einzigartigkeit und Installation bleiben

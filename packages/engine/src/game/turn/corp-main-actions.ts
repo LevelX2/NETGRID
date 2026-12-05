@@ -1,3 +1,4 @@
+import { basicAdvanceQuote } from "../../mechanics/corp-development";
 import type {
   CardDefinition,
   CardDefinitionId,
@@ -800,11 +801,12 @@ export function buildCorpMainActions(
       }
     }
   }
+  const advanceQuote = basicAdvanceQuote(state);
   for (const server of state.corp.servers) {
     for (const id of server.root) {
       const definition = definitionFor(state, id);
       if (isInstalledCorpCardAdvanceable(state, id, definition)) {
-        if (corpGeneralCreditAvailability(state) >= 1)
+        if (corpGeneralCreditAvailability(state) >= advanceQuote.credits)
           actions.push(
             action(
               state,
@@ -812,8 +814,8 @@ export function buildCorpMainActions(
               "advance_card",
               `${definition.title} in ${server.label} advancen`,
               id,
-              [{ clicks: 1, credits: 1 }],
-              { cardId: id },
+              [{ clicks: 1, credits: advanceQuote.credits }],
+              { cardId: id, ...advanceQuote.payload },
             ),
           );
       }

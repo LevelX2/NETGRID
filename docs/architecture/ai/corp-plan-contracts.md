@@ -466,6 +466,17 @@ fertige Agenda umleiten. Fehlt die Verteilung im Parent oder in seiner
 Continuation, scheitert der Pfad mit `window_origin_missing` (Paarung 547,
 Runde 1, G12 D175/D176).
 
+Bei einer aktuellen aktivierten Markerplatzierung mit Überlastung verwendet
+derselbe Scoreowner ausschließlich die von der Engine angebotenen
+`advancementCounterEligibleTargetIds`. Eine gerade installierte Agenda wird
+dadurch nicht zum Ziel einer auf seit Zugbeginn installierte Karten begrenzten
+Wirkung. Der aktuelle Kostennachweis bestätigt Quelle, Wartungszustand,
+Aktionsversion, Credits und Abschaltung. Die Turnprojektion endet am
+`engine_continuation`-Fenster; sie erfindet weder eine wiederholte Aktivierung
+der abgeschalteten Quelle noch zukünftige Rabatte. Die native Auswahl läuft
+mit der bereits gebundenen Ziel-/Mengenverteilung im bestehenden
+`corp.score_agenda`-Executor weiter.
+
 Für eine installierte Agenda unterscheidet der Scoreowner die vollständigen
 Kosten der aktuellen Konversion von der bis zum nächsten Corp-Zug nötigen
 Reserve. Eine Engine-Quote mit `creditsRequiredBeforeNextCorpTurn: 0` bedeutet
@@ -4471,7 +4482,6 @@ Rezfinanzierung; solche Bewertungen bleiben beim Defense-Owner. Der folgende
 Draw endet an neuer privater Information. Die nativen Szenarien unter
 `tests/maintenance-window/assembly-yard-seven/` prüfen Aktivierung, beide
 Auswahlfenster, Ziehersatz, Executor-/Optionsbindung und Replay.
-
 
 Die verpflichtende Wertungswahl `score_draw_or_install_hq_non_agenda`
 gehört dem vorhandenen Hand-Owner (`score-draw-or-install.ts`). Er bindet

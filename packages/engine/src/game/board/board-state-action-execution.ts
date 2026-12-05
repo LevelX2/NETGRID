@@ -1,3 +1,8 @@
+import {
+  basicAdvanceQuote,
+  requireCorpDevelopment,
+  isInstalledCorpCardAdvanceable,
+} from "../../mechanics/corp-development";
 import type {
   CardInstance,
   CardInstanceId,
@@ -89,11 +94,21 @@ function executeAdvanceCardAction(
   host: BoardStateActionExecutionHost,
   legalAction: LegalAction,
 ): void {
-  if (corpGeneralCreditAvailability(host.state) < 1)
-    throw new Error("Advancement benötigt einen nicht zweckgebundenen Credit.");
-  host.payment.spendClick("corp");
-  host.payment.spendCredits("corp", 1);
+  const quote = basicAdvanceQuote(host.state);
   const advancedCardId = String(legalAction.payload?.cardId) as CardInstanceId;
+  if (
+    !isInstalledCorpCardAdvanceable(host.state, advancedCardId) ||
+    host.state.activeSide !== "corp" ||
+    host.state.phase !== "corp_action_phase" ||
+    host.state.run ||
+    host.state.corp.clicks < 1 ||
+    corpGeneralCreditAvailability(host.state) < quote.credits
+  )
+    throw new Error("basic_advance_target_timing_or_payment_invalid");
+  host.payment.spendClick("corp");
+  host.payment.spendCredits("corp", quote.credits);
+  requireCorpDevelopment(host.state).basicAdvanceCount += 1;
+  legalAction.payload = { ...legalAction.payload, ...quote.payload };
   const instance = mustInstance(host.state.cardInstances, advancedCardId);
   instance.advancementCounters += 1;
   const zone = instance.zone;
