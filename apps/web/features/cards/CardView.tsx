@@ -69,6 +69,10 @@ import {
 } from "./card-view-model";
 import { actionPresentationText } from "../../i18n/action-presentation";
 import { CardActionsPopover } from "./CardActionsPopover";
+import {
+  AdditionalIceEndRunBadges,
+  additionalIceEndRunBadgesForCard,
+} from "./AdditionalIceEndRunBadges";
 import { useCardTooltipHover } from "./useCardTooltipHover";
 import { useCatalogCardPresentations } from "../catalog/catalog-card-presentations";
 import {
@@ -540,6 +544,15 @@ export function CardView({
   const effectiveModifierBadges = variableSubtypeBadge
     ? [...modifierBadges, variableSubtypeBadge]
     : modifierBadges;
+  const additionalSubroutineBadges =
+    preview || forceCardBack || inactiveZone
+      ? []
+      : additionalIceEndRunBadgesForCard(
+          card,
+          locale,
+          cardPresentationsById,
+          effectiveModifierBadges,
+        );
   const tapped =
     card.known && card.tapped === true && !preview && !forceCardBack;
   const scoreStateBadges =
@@ -597,6 +610,7 @@ export function CardView({
     visibleStrengthAriaSuffix,
     strengthModifierAriaSuffix,
     agendaDifficultyBadge?.tooltip,
+    ...additionalSubroutineBadges.map((badge) => badge.ariaLabel),
     counterAriaSuffix,
     scoreStateAriaSuffix,
   ]
@@ -1120,6 +1134,12 @@ export function CardView({
           ) : null}
           {effectiveModifierBadges.length > 0 ? (
             <IceModifierBadges badges={effectiveModifierBadges} />
+          ) : null}
+          {additionalSubroutineBadges.length > 0 ? (
+            <AdditionalIceEndRunBadges
+              badges={additionalSubroutineBadges}
+              onHelpTooltipVisibilityChange={setCounterHelpTooltipActive}
+            />
           ) : null}
           {agendaDifficultyBadge ? (
             <AgendaDifficultyBadge

@@ -572,6 +572,7 @@ export type FieldCardChoiceInfo = {
 
 export type IceModifierBadgeView = {
   key: string;
+  sourceDefinitionId?: NonNullable<VisibleCard["definitionId"]>;
   shortLabel: string;
   ariaLabel: string;
   tooltip: string;
@@ -599,6 +600,7 @@ export function iceModifierBadgesForServer(
   return [
     {
       key: "tesseract-additional-subroutine",
+      sourceDefinitionId: TESSERACT_FORT_CONSTRUCTION_ID,
       shortLabel: "+Sub",
       ariaLabel: actionPresentationText(locale, "tooltipTesseractAria"),
       tooltip: actionPresentationText(locale, "tooltipTesseract"),

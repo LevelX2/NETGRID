@@ -72,6 +72,8 @@ describe("Ice Transmutation on the ICE card", () => {
           id: "4",
           type: "end_the_run",
           dynamicSourceKind: "additional_subroutine",
+          sourceDefinitionId: 702,
+          sourceTitle: "Running on Borrowed Time",
         },
       ],
     };
