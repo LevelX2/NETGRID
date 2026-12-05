@@ -6754,7 +6754,7 @@
     },
     {
       "standardDeckId": "standard_corp_mauerwerk_zum_werkspreis",
-      "version": "0.1.0",
+      "version": "0.2.0",
       "status": "active",
       "name": "Mauerwerk zum Werkspreis",
       "side": "corp",
@@ -6765,12 +6765,24 @@
       "formatProfileVersion": "1.3.0",
       "cards": [
         {
+          "cardId": 406,
+          "quantity": 2
+        },
+        {
           "cardId": 444,
           "quantity": 3
         },
         {
           "cardId": 457,
           "quantity": 3
+        },
+        {
+          "cardId": 507,
+          "quantity": 2
+        },
+        {
+          "cardId": 516,
+          "quantity": 2
         },
         {
           "cardId": 535,
@@ -6781,20 +6793,8 @@
           "quantity": 3
         },
         {
-          "cardId": 572,
-          "quantity": 1
-        },
-        {
           "cardId": 622,
           "quantity": 3
-        },
-        {
-          "cardId": 624,
-          "quantity": 1
-        },
-        {
-          "cardId": 628,
-          "quantity": 2
         },
         {
           "cardId": 635,
@@ -6822,7 +6822,7 @@
         },
         {
           "cardId": 697,
-          "quantity": 3
+          "quantity": 1
         },
         {
           "cardId": 702,
@@ -6840,7 +6840,7 @@
       "source": {
         "kind": "curated_local_deck",
         "sourceDeckId": "local_corp_mauerwerk_zum_werkspreis",
-        "sourceDeckVersion": "0.1.0"
+        "sourceDeckVersion": "0.2.0"
       }
     }
   ]
