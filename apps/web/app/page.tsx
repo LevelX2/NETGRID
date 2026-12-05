@@ -3,6 +3,7 @@
 import { importDeck } from "@netgrid/decks";
 import { type SelectionId } from "../lib/presented-player-view";
 import { useChronicleWidthPreference } from "../features/chronicle/useChronicleWidthPreference";
+import { useMatchPresentationDismissals } from "../features/match-session/useMatchPresentationDismissals";
 import {
   TurnStartOrderPreferencesContext,
   TurnStartOrderStorageError,
@@ -841,17 +842,16 @@ export default function Page() {
   const rightRailCollapsed = chronicleWidth === "off";
   const [undoPanelOpen, setUndoPanelOpen] = useState(false);
   const [focusedCard, setFocusedCard] = useState<FocusedCard | null>(null);
-  const [dismissedAccessEventIds, setDismissedAccessEventIds] = useState<
-    AccessPresentationId[]
-  >([]);
   const [pendingAccessPresentationEvents, setPendingAccessPresentationEvents] =
     useState<PublicGameEvent[]>([]);
-  const [dismissedExposeReviewEventId, setDismissedExposeReviewEventId] =
-    useState<MatchEventId | null>(null);
-  const [
+  const {
+    dismissedAccessEventIds,
+    dismissedExposeReviewEventId,
     dismissedSuccessfulRunOutcomeEventId,
-    setDismissedSuccessfulRunOutcomeEventId,
-  ] = useState<MatchEventId | null>(null);
+    dismissAccessEvent,
+    dismissExposeReview,
+    dismissSuccessfulRunOutcome,
+  } = useMatchPresentationDismissals(payload, pendingAccessPresentationEvents);
   const [diagnosticsOpen, setDiagnosticsOpen] = useState(false);
   const [matchDetailsOpen, setMatchDetailsOpen] = useState(false);
   const [colorScheme, setColorScheme] = useState<ColorScheme>("black");
@@ -3120,17 +3120,18 @@ export default function Page() {
     terminalAccessFlatline: accessRevealEvent?.publicPayload.flatline === true,
   });
   const showAccessReveal = overlayPresentation.showAccessReveal;
-  const dismissAccessPresentation = useCallback((eventId: AccessPresentationId) => {
-    setPendingAccessPresentationEvents((events) =>
-      dismissPendingAccessPresentationEvent(events, eventId),
-    );
-    setDismissedAccessEventIds((eventIds) =>
-      eventIds.includes(eventId) ? eventIds : [...eventIds, eventId].slice(-30),
-    );
-    setCurrentDamageImpact((current) =>
-      current?.eventId === eventId ? null : current,
-    );
-  }, []);
+  const dismissAccessPresentation = useCallback(
+    (eventId: AccessPresentationId) => {
+      dismissAccessEvent(eventId);
+      setPendingAccessPresentationEvents((events) =>
+        dismissPendingAccessPresentationEvent(events, eventId),
+      );
+      setCurrentDamageImpact((current) =>
+        current?.eventId === eventId ? null : current,
+      );
+    },
+    [dismissAccessEvent],
+  );
   const accessDamageImpact =
     currentDamageImpact &&
     accessReveal?.kind === "access" &&
@@ -3731,12 +3732,9 @@ export default function Page() {
   useEffect(() => {
     lastSeenAccessPresentationEventIdRef.current =
       payload?.playerView.publicEvents.at(-1)?.eventId ?? null;
-    setDismissedAccessEventIds([]);
-    setDismissedExposeReviewEventId(null);
     setPendingAccessPresentationEvents([]);
     pendingAccessContinuationRef.current = null;
-    setDismissedSuccessfulRunOutcomeEventId(null);
-  }, [payload?.matchId]);
+  }, [payload?.matchId, payload?.side]);
 
   const clearExposedCardHighlights = useCallback(() => {
     if (exposedCardHighlightTimerRef.current !== null) {
@@ -5052,17 +5050,7 @@ export default function Page() {
       latestAccessRevealEvent.eventId !== continuation.accessEventId
     ) {
       pendingAccessContinuationRef.current = null;
-      setPendingAccessPresentationEvents((events) =>
-        dismissPendingAccessPresentationEvent(
-          events,
-          continuation.accessEventId,
-        ),
-      );
-      setDismissedAccessEventIds((eventIds) =>
-        eventIds.includes(continuation.accessEventId)
-          ? eventIds
-          : [...eventIds, continuation.accessEventId].slice(-30),
-      );
+      dismissAccessPresentation(continuation.accessEventId);
       return;
     }
     if (continuation.nextAccessSubmitted) return;
@@ -5078,6 +5066,7 @@ export default function Page() {
   }, [
     actionPending,
     connection,
+    dismissAccessPresentation,
     latestAccessRevealEvent?.eventId,
     payload?.playerView.legalActions,
     payload?.playerView,
@@ -7895,9 +7884,7 @@ export default function Page() {
                   outcome={successfulRunOutcome}
                   displayMode={cardDisplayMode}
                   onDismiss={() =>
-                    setDismissedSuccessfulRunOutcomeEventId(
-                      successfulRunOutcome.eventId,
-                    )
+                    dismissSuccessfulRunOutcome(successfulRunOutcome.eventId)
                   }
                   {...(successfulRunOutcomeCard
                     ? {
@@ -7947,7 +7934,7 @@ export default function Page() {
                   review={exposeReview}
                   displayMode={cardDisplayMode}
                   onDismiss={() =>
-                    setDismissedExposeReviewEventId(exposeReview.eventId)
+                    dismissExposeReview(exposeReview.eventId)
                   }
                 />
               ) : null}
