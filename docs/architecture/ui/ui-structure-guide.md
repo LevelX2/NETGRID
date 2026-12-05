@@ -649,10 +649,23 @@ Markierung in der Leiste und die Überschrift „Flatline“.
 Multiaccess verwendet Ereignisidentitäten im jeweiligen Matchkontext,
 einschließlich Fortschritt `Zugriff n von m`. Zwei Kopien derselben Karte
 bleiben getrennte Zugriffe. Unbestätigte Zugriffe überleben nachfolgende
-Installations- oder Zugendeereignisse. Ein Matchwechsel setzt bestätigte
-Ereignisidentitäten zurück; redigierte Zugriffe offenbaren keine Karten.
+Installations- oder Zugendeereignisse. Bestätigte Ereignisidentitäten gehören
+zum jeweiligen Match und zur Spielerseite; redigierte Zugriffe offenbaren keine Karten.
 `access-presentation.test.ts` und `access-presentation-queue.test.ts` prüfen
 diese Präsentationsgrenzen.
+
+Bestätigte Zugriffs-, Anzeige-/Expose- und Run-Ergebnisfenster werden über
+`useMatchPresentationDismissals` im lokalen Browserspeicher pro Match und
+Spielerseite gehalten. Die Wiederaufnahme liest diese Bestätigungen vor der
+Ableitung der Fenster; ein erneuter Beitritt oder ein Neuladen setzt sie nicht
+zurück. Gespeichert werden ausschließlich Präsentationsidentitäten und bei
+öffentlichen Ereignissen deren `stateHashAfter`, keine Karten oder Credentials.
+Der Hash unterscheidet neue Ereignisse mit wiederverwendeter Nummer nach Undo.
+Unbestätigte und neue Ereignisse bleiben anzeigbar; offene Engine-Choices und
+LegalActions bleiben autoritativ. Speicherfehler werden mit Owner und Operation
+diagnostiziert, ohne eine Bestätigung nur im Arbeitsspeicher vorzutäuschen.
+`match-presentation-dismissals.test.ts` prüft Wiederaufnahme, Match-/Seitenwechsel,
+neue Ereignisse, Undo und die Persistenzgrenzen.
 
 Das Access-Start-Runfenster enthält passende angebotene HQ-/R&D-Mole-Aktionen
 und die Fortsetzung `Access beginnen`. Zugehörige Choices bleiben an die
