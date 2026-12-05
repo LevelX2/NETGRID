@@ -54,15 +54,11 @@ function Get-RepositoryPath([string]$RelativePath) {
   return $target
 }
 
-function Invoke-Git([string]$Directory, [string[]]$Arguments, [switch]$AllowFailure, [string[]]$InputLines) {
+function Invoke-Git([string]$Directory, [string[]]$Arguments, [switch]$AllowFailure) {
   $savedPreference = $ErrorActionPreference
   try {
     $ErrorActionPreference = 'Continue'
-    if ($null -ne $InputLines) {
-      $output = @($InputLines | & git -c core.quotepath=false -C $Directory @Arguments 2>&1)
-    } else {
-      $output = @(& git -c core.quotepath=false -C $Directory @Arguments 2>&1)
-    }
+    $output = @(& git -c core.quotepath=false -C $Directory @Arguments 2>&1)
     $code = $LASTEXITCODE
   } finally { $ErrorActionPreference = $savedPreference }
   $text = ($output | ForEach-Object { $_.ToString() }) -join "`n"
@@ -137,13 +133,18 @@ function Get-DependencyLinks([object[]]$Worktrees) {
   $node = Get-Command node.exe -CommandType Application -ErrorAction Stop | Select-Object -First 1
   $helper = Join-Path $PSScriptRoot 'lib/netgrid-cleanup-links.mjs'
   $inputJson = ConvertTo-Json -InputObject @($Worktrees | Select-Object worktree) -Compress
-  $inputJson = [regex]::Replace($inputJson, '[^\x00-\x7F]', { param($match) ('\u{0:x4}' -f [int][char]$match.Value) })
+  $inputFile = [IO.Path]::GetTempFileName()
   $savedPreference = $ErrorActionPreference
   try {
+    # Windows PowerShell kann stdin abhängig von Console.InputEncoding mit BOM öffnen.
+    [IO.File]::WriteAllText($inputFile, $inputJson, (New-Object Text.UTF8Encoding($false)))
     $ErrorActionPreference = 'Continue'
-    $output = @($inputJson | & $node.Source $helper 2>&1)
+    $output = @(& $node.Source $helper $inputFile 2>&1)
     $code = $LASTEXITCODE
-  } finally { $ErrorActionPreference = $savedPreference }
+  } finally {
+    $ErrorActionPreference = $savedPreference
+    [IO.File]::Delete($inputFile)
+  }
   if ($code -ne 0) { throw "NETGRID_CLEANUP_DEPENDENCY_LINK_SCAN_FAILED: $($output -join ' ')" }
   $decoded = ($output -join "`n") | ConvertFrom-Json
   foreach ($link in $decoded) {
@@ -154,9 +155,13 @@ function Get-DependencyLinks([object[]]$Worktrees) {
 
 function Get-ReferenceFiles([string[]]$Patterns) {
   if ($Patterns.Count -eq 0) { return @() }
-  $arguments = @('grep', '-l', '-I', '-F', '-f', '-', '--', '.')
-  foreach ($exception in $script:plan.referenceExceptions) { $arguments += ":(exclude)$exception" }
-  $found = Invoke-Git $script:repository $arguments -AllowFailure -InputLines $Patterns
+  $patternFile = [IO.Path]::GetTempFileName()
+  try {
+    [IO.File]::WriteAllText($patternFile, ($Patterns -join "`n") + "`n", (New-Object Text.UTF8Encoding($false)))
+    $arguments = @('grep', '-l', '-I', '-F', '-f', $patternFile, '--', '.')
+    foreach ($exception in $script:plan.referenceExceptions) { $arguments += ":(exclude)$exception" }
+    $found = Invoke-Git $script:repository $arguments -AllowFailure
+  } finally { [IO.File]::Delete($patternFile) }
   if ($found.code -gt 1) { throw "NETGRID_CLEANUP_REFERENCE_SCAN_FAILED: $($found.text)" }
   return @($found.lines | Where-Object { $_ -ne '' } | ForEach-Object {
     $file = Get-RepositoryPath $_

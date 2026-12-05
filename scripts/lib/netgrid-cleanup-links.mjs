@@ -8,7 +8,9 @@ import {
 } from "node:fs";
 import path from "node:path";
 
-const worktrees = JSON.parse(readFileSync(0, "utf8"));
+const inputFile = process.argv[2];
+if (!inputFile) throw new Error("NETGRID_CLEANUP_MISSING_INPUT_FILE");
+const worktrees = JSON.parse(readFileSync(inputFile, "utf8"));
 const normalize = (value) => path.resolve(value).toLowerCase();
 const roots = worktrees.map((tree) => normalize(tree.worktree));
 const inside = (value, root) =>
