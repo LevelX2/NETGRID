@@ -1,9 +1,9 @@
 # Maintenance Window: gemeinsamer Setbrief
 
-Stand: 2026-12-04
+Stand: 2026-12-05
 
 Führender Brief für Wartungsfenster und seinen spielbaren Kartenbestand.
-Die 97 aktiven CardSpecs führen die heutigen
+Die 100 aktiven CardSpecs führen die heutigen
 Kartenregeln; ältere Kandidaten sind Anregungen. Der
 [Kartenvertrag](../../../architecture/card-rules/maintenance-window-pilot-contract.md)
 und die gemeinsamen Mechanikregeln führen den aktuellen Umsetzungsstand.
@@ -16,7 +16,9 @@ ungefähr 150 Karten, mit 154 als Planungsziel und 140 bis 170 als Arbeitsrahmen
 Das Set soll zunehmend selbst eine breite Abdeckung der üblichen Funktionen
 bieten, besonders verlässliche Finanzierung auf beiden Seiten. Die 32 zusätzlichen
 Karten der beauftragten Ergänzungsrunde sind freigegeben
-und umgesetzt. Eine weitere Ausbaurunde ist nicht beauftragt.
+und umgesetzt. Zusätzlich sind die drei beauftragten Karten zur beschleunigten
+Entwicklung umgesetzt: Parallelfreigabe, Prototypenwerk und Vorfertigungslinie. Daraus
+folgt kein Auftrag für weitere Karten.
 
 Die strukturierte Zielvorgabe gehört zu diesem Setbrief. Der Controller
 bindet sie an dieselbe Briefrevision wie die fachlichen Erläuterungen;
@@ -29,7 +31,8 @@ einzelne Agentenaufträge und Browserbefehle überschreiben sie nicht.
 - Der bisherige Grundausbau mit ungefähr **60 unterschiedlichen Karten**
   und Spielraum **50 bis 70** ist mit **65 implementierten Karten** erreicht:
   32 Korp- und 33 Runnerkarten. Mit den 32 inzwischen freigegebenen und
-  umgesetzten Ergänzungen umfasst das Set jetzt **97 Karten**. Der
+  umgesetzten Ergänzungen sowie Parallelfreigabe, Prototypenwerk und
+  Vorfertigungslinie umfasst das Set jetzt **100 Karten**. Der
   generierte CardSpec-Importindex führt den tatsächlichen Bestand.
 - Das Set wird gemeinsam mit **Originalset, Proteus und Classic** betrachtet
   und ausbalanciert. Die üblichen Deckregeln bleiben bestehen.
@@ -61,7 +64,7 @@ geprüften Abläufe; sie sind keine gespielten Balancepartien. Änderungen
 werden an den aktiven CardSpecs und den gemeinsamen Mechanikownern geprüft.
 Aus dem mittelfristigen Ziel folgt kein selbstständiger weiterer Kartenauftrag.
 
-Überlastung/Wartung und Belastung/Reparatur bleiben prägende Mechanikfamilien.
+Überlastung/Wartung und Verschleiß/Reparatur bleiben prägende Mechanikfamilien.
 Träger, Unterstützung, Verbindungen und Antworten sollen auf beiden Seiten
 sinnvoll unterschiedliche Aufgaben erfüllen. Gute neutrale Funktionskarten
 bleiben erwünscht; eine Mechanik wird nicht allein für eine Quote ergänzt.
@@ -132,9 +135,9 @@ umgesetzt: Lastregler, Sicherheitszone, Stellwerk und Kalibrierstation.
 Die frühere Bezeichnung Integritätsanker und ihre Stärkesenkungsabschirmung
 beschreiben die heutige Kalibrierstation nicht.
 
-- **Lastregler (624):** örtlicher Begegnungsschub, anschließende Belastung
+- **Lastregler (624):** örtlicher Begegnungsschub, anschließender Verschleiß
   desselben ICE und gezielte Reparatur; führend ist der
-  [Belastungsvertrag](../../../architecture/card-rules/ice-strain.md).
+  [Verschleißvertrag](../../../architecture/card-rules/ice-strain.md).
 - **Kalibrierstation (672):** bei jedem tatsächlichen Rez erneute Wahl einer
   ICE-Sorte; zwei Credits örtlicher Rezrabatt je passender aktiver Kopie.
   Installation allein verlangt keine Wahl.
@@ -159,7 +162,7 @@ beschreiben die heutige Kalibrierstation nicht.
   Neuordnungs-, Bereinigungs-, Überlastungs- beziehungsweise Virusregeln
   stammen aus den jeweiligen CardSpecs.
 
-Die gemeinsamen Regeln für Überlastung/Wartung und Belastung/Reparatur
+Die gemeinsamen Regeln für Überlastung/Wartung und Verschleiß/Reparatur
 werden dem Studio vollständig und inhaltsgebunden übergeben. Neue Entwürfe
 verwenden diese Begriffe. Ältere Redline-/Override-Kandidaten belegen keine
 abweichende heutige Schlüsselwortregel. Bestehende Spielnachweise bleiben
@@ -202,8 +205,8 @@ verwandte Mechaniken mit jeweils eigenem Regelvertrag:
 - [Überlastung und Wartung](../../../architecture/card-rules/maintenance-state.md):
   Die eigene Karte schaltet für eine stärkere Wirkung vollständig ab und wird
   durch Wartung wiederhergestellt, etwa bei Argus und Lichtbogenlampe.
-- [Belastung und Reparatur](../../../architecture/card-rules/ice-strain.md):
-  ICE sammelt nach Mehrleistung Belastungsmarker, verliert je Marker Stärke
+- [Verschleiß und Reparatur](../../../architecture/card-rules/ice-strain.md):
+  ICE sammelt nach Mehrleistung Verschleißmarker, verliert je Marker Stärke
   und bleibt funktionsfähig. Reparatur entfernt die Marker, etwa beim Lastregler.
 
 Der Runner entscheidet, wann er ein Werkzeug für einen Angriff überlastet.
