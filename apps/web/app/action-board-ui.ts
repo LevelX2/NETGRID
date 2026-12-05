@@ -5405,13 +5405,15 @@ export function choiceOptionPresentationLabel(
       const placementTitle = (placement: (typeof placements)[number]) => {
         if (!isCardDefinitionId(placement.definitionId))
           throw new Error("choice_placement_presentation_missing_definition");
-        return (
+        const title =
           publicCardTitle(
             placement.definitionId,
             cardPresentationsById,
             normalizedLocale,
-          ) ?? placement.title
-        );
+          ) ?? placement.title;
+        return placement.serverId && placement.rootPosition
+          ? `${title} (${localizedServerDisplayLabel(placement.serverId, normalizedLocale)} · ${placement.rootPosition})`
+          : title;
       };
       if (placements.length === 0)
         return actionPresentationText(locale, "choiceNoAdvancementCounters");

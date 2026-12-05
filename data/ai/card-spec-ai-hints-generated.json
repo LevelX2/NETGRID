@@ -5,7 +5,7 @@
     "scenarioPackId": "card-support-ai-supported-current",
     "scenarioId": "active_card_support_ai_supported",
     "status": "ai_supported",
-    "fingerprint": "fnv1a64x2:card-spec-ai-hint-evidence-v2:261e31c8b35f01c4"
+    "fingerprint": "fnv1a64x2:card-spec-ai-hint-evidence-v2:98a39d89f939ef65"
   },
   "cardIds": [
     3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23,
@@ -54,7 +54,7 @@
     672, 673, 674, 675, 676, 677, 678, 679, 680, 681, 682, 683, 684, 685, 686,
     687, 688, 689, 690, 691, 692, 693, 694, 695, 696, 697, 698, 699, 700, 701,
     702, 703, 704, 705, 706, 707, 708, 709, 710, 711, 712, 713, 714, 715, 716,
-    717, 718, 719
+    717, 718, 719, 720
   ],
   "cards": [
     {
@@ -56940,6 +56940,87 @@
           "data/scenarios/card-support-ai-supported-current.json#active_card_support_ai_supported"
         ],
         "requiredMechanics": ["play_event"]
+      }
+    },
+    {
+      "cardId": 720,
+      "cardRulesFingerprint": "fnv1a64x2:card-rules-v1:a34d248f9c7a05a3",
+      "planningAnnotationsFingerprint": "fnv1a64x2:card-planning-annotations-v1:3ff37462c4629d16",
+      "hint": {
+        "cardId": 720,
+        "side": "corp",
+        "cardType": "operation",
+        "aiSupportStatus": "ai_supported",
+        "roles": [],
+        "planRoles": [],
+        "valueHints": {},
+        "strategicRole": ["scoring_tool"],
+        "lineSupport": ["corp.fast_advance"],
+        "actionPlanOwnerBindings": [
+          {
+            "capabilityKey": "abilities_on_play_distribute_advancement_counters",
+            "owner": "corp.score_agenda"
+          }
+        ],
+        "actionCapabilitySemantics": [
+          {
+            "capabilityKey": "abilities_on_play_distribute_advancement_counters",
+            "effects": [
+              {
+                "kind": "advance_burst",
+                "scope": "installed_card",
+                "timing": "action",
+                "resource": "advancement_counters",
+                "target": "advance.exactly_two_targets",
+                "amount": 3,
+                "finite": true
+              }
+            ],
+            "functionSignals": [
+              "advance.counter_manipulation",
+              "score.fast_advance_support"
+            ]
+          }
+        ],
+        "effects": [
+          {
+            "kind": "advance_burst",
+            "scope": "installed_card",
+            "timing": "action",
+            "resource": "advancement_counters",
+            "target": "advance.exactly_two_targets",
+            "amount": 3,
+            "finite": true
+          }
+        ],
+        "functionSignals": [
+          "advance.counter_manipulation",
+          "score.fast_advance_support"
+        ],
+        "tacticSignals": [
+          "advance.corp_counter_placement",
+          "advance.score_window_support"
+        ],
+        "actionTacticSignals": [
+          "effect:advance_burst",
+          "effect_scope:installed_card",
+          "effect_timing:action"
+        ],
+        "costProfile": { "clicks": 1, "credits": 3 },
+        "quality": {
+          "hintReviewed": true,
+          "needsHumanReview": false,
+          "strategyCovered": false
+        },
+        "scenarioRefs": [
+          "data/scenarios/card-support-ai-supported-current.json#active_card_support_ai_supported"
+        ],
+        "requiredMechanics": [
+          "abilities",
+          "distribute_advancement_counters",
+          "on_play",
+          "play_operation"
+        ]
       }
     }
   ]

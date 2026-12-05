@@ -316,6 +316,7 @@ export type DistributeAdvancementCountersEffectImplementation = {
   distribution:
     | "single_target"
     | "any_combination"
+    | "exactly_two_targets"
     | "up_to_distinct_targets_one_each";
   visibility: Extract<EventVisibilityClass, "public">;
 };

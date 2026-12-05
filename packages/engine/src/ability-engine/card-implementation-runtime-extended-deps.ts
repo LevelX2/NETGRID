@@ -270,6 +270,7 @@ export type CardImplementationRuntimeExtendedDependencies = {
     distribution:
       | "single_target"
       | "any_combination"
+      | "exactly_two_targets"
       | "up_to_distinct_targets_one_each",
   ) => CardEffectAdvancementChoiceResult;
   startMoveAdvancementCounters: (
