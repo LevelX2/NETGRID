@@ -57,9 +57,19 @@ function fixture(variant: "open" | "ice_in_hq" | "stopped_rnd") {
     runnerDeck,
     corpDeck,
   });
-  state.activeSide = "runner";
-  state.phase = "runner_action_phase";
-  state.timingPoint = "runner_action.main";
+  RealEngineFixtureBuilder.forState(state).withCorpHqSize(0);
+  // Enter the Runner turn natively so fort history and development records agree.
+  for (const type of ["mandatory_draw", "end_turn"] as const) {
+    const action = getLegalActions(state, "corp").find((a) => a.type === type)!;
+    const result = applyAction(state, {
+      side: "corp",
+      matchId: state.matchId,
+      actionId: action.actionId,
+      clientKnownStateVersion: state.stateVersion,
+    });
+    if (!result.ok) throw Error(result.error.message);
+    state = result.state;
+  }
   state.runner.clicks = 0;
 
   for (const [definitionId, side] of [
@@ -90,6 +100,7 @@ function fixture(variant: "open" | "ice_in_hq" | "stopped_rnd") {
   const start = getLegalActions(state, "runner").find(
     (action) => action.type === "end_turn",
   )!;
+  if (!start) throw Error("Expected the native Runner end-turn action");
   const transition = applyAction(state, {
     side: "runner",
     matchId: state.matchId,
