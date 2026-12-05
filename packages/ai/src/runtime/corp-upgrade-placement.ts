@@ -10,6 +10,7 @@ import { actionMatchesCurrentDecision } from "../actions/current-legal-action";
 import { createAiHintsByCard } from "../ai-hints";
 import { visibleCardDefinition } from "./card-definition-lookup";
 import { corpSameFortAgendaDiscountProfiles } from "./corp-canonical-card-facts";
+import { corpLocalAdvanceSupportPlacement } from "./corp-local-advance-support-placement";
 import { rolesMatch } from "../role-match";
 import type { SemanticRuntimeExclusion } from "./semantic-runtime-types";
 import { isRemoteServerTarget } from "./server-target";
@@ -39,6 +40,7 @@ export type CorpUpgradePlacementAssessment = {
     | "ice_support_without_ice"
     | "agenda_difficulty_requires_remote_scoring_fort"
     | "agenda_difficulty_without_eligible_agenda"
+    | "normal_advance_reward_without_eligible_target"
     | "region_replacement_without_marginal_value"
     | "region_replacement_adds_active_utility";
   candidateActiveUtility: string[];
@@ -59,6 +61,22 @@ export function corpUpgradePlacementAssessment(
   }
   const signals = semanticSignals(params.actionSemanticCandidate);
   const server = visibleServer(params.input, params.serverId);
+  const localAdvanceSupport = corpLocalAdvanceSupportPlacement(
+    params.input, params.sourceCard, server,
+  );
+  if (
+    localAdvanceSupport && localAdvanceSupport.eligibleTargetIds.length === 0 &&
+    activeUpgradeUtility(signals, params.serverId, server, params.input, params.sourceCard).length === 0
+  ) {
+    return placementAssessment({
+      recommendation: "defer",
+      reason: "normal_advance_reward_without_eligible_target",
+      evidence: [
+        "placement_contract:normal_root_advance_requires_useful_same_fort_target",
+        `server:${params.serverId ?? "none"}`,
+      ],
+    });
+  }
   if (
     (signals.has("remote.agenda_difficulty_discount") ||
       signals.has("score.agenda_difficulty_discount")) &&
@@ -124,7 +142,9 @@ export function corpUpgradePlacementExclusion(
           ? "Agenda-Unterstützung benötigt einen Score-Remote"
           : assessment.reason === "agenda_difficulty_without_eligible_agenda"
             ? "Regionsrabatt benötigt eine passende Agenda"
-          : "Regionsersatz ohne belegten Mehrwert",
+            : assessment.reason === "normal_advance_reward_without_eligible_target"
+              ? "Entwicklungsunterstützung benötigt ein passendes örtliches Ziel"
+              : "Regionsersatz ohne belegten Mehrwert",
     reason: assessment.evidence.join("|"),
   };
 }
@@ -152,6 +172,20 @@ export function corpUpgradeInstallPlacementComponent(
   );
   const server = visibleServer(params.input, params.serverId);
   const evidence = baseEvidence(params, meaningfulSignals);
+  const localAdvanceSupport = corpLocalAdvanceSupportPlacement(
+    params.input, params.sourceCard, server,
+  );
+  if (
+    localAdvanceSupport && localAdvanceSupport.eligibleTargetIds.length === 0 &&
+    activeUpgradeUtility(signals, params.serverId, server, params.input, params.sourceCard).length === 0
+  ) {
+    return {
+      key: "corp_upgrade_install_placement_defer",
+      label: "Entwicklungsunterstützung ohne örtlichen Nutzen",
+      value: -1700,
+      reason: [...evidence, "defer_reason:normal_advance_reward_without_eligible_target"].join("|"),
+    };
+  }
 
   if (
     signals.has("remote.agenda_difficulty_discount") ||
@@ -603,6 +637,9 @@ function activeUpgradeUtility(
 ): string[] {
   if (!serverId || !server) return [];
   const utility = new Set<string>();
+  if (corpLocalAdvanceSupportPlacement(input, sourceCard, server)?.eligibleTargetIds.length) {
+    utility.add("normal_root_advance_support");
+  }
   const agendas = server.root.filter(
     (card) =>
       card.known !== false &&
