@@ -2,6 +2,7 @@ import { hqUpgradeSource, selectedHqUpgradeChoice } from "../corp/hand-managemen
 import { selectedNormalMaintenanceDraw } from "../runner/hand-development/normal-maintenance-draw";
 import { selectedOptionalGripInstall } from "../runner/hand-development/optional-grip-install";
 import { selectedCorpLiquidGainOption } from "../corp/economy/liquid-gain-continuation";
+import { selectedNormalAdvanceChoice } from "../corp/normal-advance-choice";
 import { selectedCorpSubroutineModeOptionIds } from "./corp-subroutine-mode-choice";
 import { selectedCorpHandArchiveOptions } from "../corp/hand-management/hand-archive-owner";
 import {
@@ -615,6 +616,14 @@ export function selectedChoicesForDecision(
     return resolved(
       selectedNormalMaintenanceDraw(input, action, currentPortfolio),
       "resident_normal_maintenance_draw",
+    );
+  if (
+    input.side === "corp" &&
+    choice.source === "corp.normal_root_advance_reward"
+  )
+    return resolved(
+      selectedNormalAdvanceChoice(input, action, currentPortfolio),
+      "resident_normal_advance_reward",
     );
   if (input.side === "runner" && choice.source === "runner.draw_then_optional_grip_install")
     return resolved(selectedOptionalGripInstall(input, action, currentPortfolio), "resident_optional_grip_install");

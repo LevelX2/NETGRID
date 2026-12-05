@@ -1119,6 +1119,7 @@ export type ChoicePresentationKey =
   | "encounter_counter_subroutine"
   | "encounter_strength_counter"
   | "normal_maintenance_draw"
+  | "normal_advance_reward"
   | "runner_draw_install"
   | "printed_subroutine_mode"
   | "printed_subroutine_payment"
@@ -2778,6 +2779,22 @@ export type GameState = {
   maintenanceEntryThisTurn?: { turnSerial: number; controllers: Side[] };
   /** Completed normal maintenance, including turns with no reward source. */
   normalMaintenanceThisTurn?: { turnSerial: number; controllers: Side[] };
+  /** First actual basic Advance inside each fort, regardless of reward sources. */
+  normalRootAdvanceThisTurn?: {
+    turnSerial: number;
+    serverIds: Array<Exclude<ServerId, "new_remote">>;
+  };
+  pendingNormalAdvanceRewards?: {
+    turnSerial: number;
+    serverId: Exclude<ServerId, "new_remote">;
+    targetCardId: CardInstanceId;
+    remaining: Array<{
+      sourceCardId: CardInstanceId;
+      sourceDefinitionId: CardDefinitionId;
+      creditCost: number;
+      amount: number;
+    }>;
+  };
   /** Ordered draw, then one optional ordinary hand installation without another action. */
   pendingRunnerDrawInstall?: {
     sourceCardId: CardInstanceId;

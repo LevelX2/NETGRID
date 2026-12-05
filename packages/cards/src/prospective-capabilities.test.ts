@@ -42,6 +42,7 @@ const EXPECTED_FAMILIES = [
   "maintenance",
   "maintenanceEntryCreditReward",
   "normalMaintenanceReward",
+  "normalAdvanceReward",
   "modifiers",
   "printedSubroutines",
   "regionBaseline",
@@ -154,7 +155,7 @@ describe("compileProspectiveCapabilities", () => {
       Object.values(PROSPECTIVE_CLASS_BY_FAMILY).filter(
         (value) => value === "requires_engine_quote",
       ),
-    ).toHaveLength(37);
+    ).toHaveLength(38);
     expect(PROSPECTIVE_CLASS_BY_FAMILY.regionBaseline).toBe("unknown");
   });
 

@@ -61,6 +61,46 @@ export function applyPublicCardAbilityContext(
       context.drawInstallCredits = drawInstall.drawInstallCredits;
     }
   }
+  const advance = legalAction.payload;
+  if (
+    advance?.normalAdvanceOpenedSourceDefinitionId !== undefined ||
+    advance?.normalAdvanceStatus !== undefined
+  ) {
+    for (const key of [
+      "normalAdvanceOpenedSourceDefinitionId",
+      "normalAdvanceSourceDefinitionId",
+      "normalAdvanceTargetDefinitionId",
+    ] as const) {
+      const value = advance[key];
+      if (value !== undefined) {
+        if (!isCardDefinitionId(value))
+          throw Error("public_normal_advance_identity_invalid");
+        context[key] = value;
+      }
+    }
+    for (const key of [
+      "normalAdvanceRootPosition",
+      "normalAdvanceOfferedAmount",
+      "normalAdvanceCreditCost",
+      "normalAdvancePlacedAmount",
+      "normalAdvancePaidCredits",
+    ] as const) {
+      const value = advance[key];
+      if (value !== undefined) {
+        if (!Number.isSafeInteger(value) || Number(value) < 0)
+          throw Error("public_normal_advance_amount_invalid");
+        context[key] = value;
+      }
+    }
+    if (typeof advance.normalAdvanceServerId !== "string")
+      throw Error("public_normal_advance_fort_missing");
+    context.normalAdvanceServerId = advance.normalAdvanceServerId;
+    if (advance.normalAdvanceStatus !== undefined) {
+      if (!["paid", "declined"].includes(String(advance.normalAdvanceStatus)))
+        throw Error("public_normal_advance_status_invalid");
+      context.normalAdvanceStatus = advance.normalAdvanceStatus;
+    }
+  }
   const maintenance = legalAction.payload;
   if (
     maintenance?.normalMaintenanceDrawOpenedSourceDefinitionId !== undefined ||

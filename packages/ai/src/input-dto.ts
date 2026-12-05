@@ -3449,6 +3449,36 @@ function sanitizeVisibleChoiceRequest(
         choice.source === "corp.archives_root_install_rez"
           ? sanitizeCorpArchivesRootRezQuote(option, playerViewStateVersion)
           : undefined;
+      if (
+        playerViewSide === "corp" &&
+        choice.side === "corp" &&
+        choice.source === "corp.normal_root_advance_reward"
+      ) {
+        const m = option.metadata;
+        const server = servers.find((s) => s.id === m?.targetServerId);
+        const target = server?.root.find(
+          (c) => c.instanceId === m?.targetCardInstanceId,
+        );
+        if (
+          choice.stateVersion !== playerViewStateVersion ||
+          !m ||
+          !target?.known ||
+          !isNonNegativeSafeInteger(m.creditCost) ||
+          !isNonNegativeSafeInteger(m.amount) ||
+          m.amount === 0 ||
+          !isNonNegativeSafeInteger(m.sourceRootPosition) ||
+          server!.root.indexOf(target) + 1 !== m.sourceRootPosition
+        )
+          throw Error("invalid_normal_advance_reward_quote");
+        metadata = {
+          ...metadata,
+          targetCardInstanceId: target.instanceId,
+          targetServerId: server!.id,
+          sourceRootPosition: m.sourceRootPosition,
+          creditCost: m.creditCost,
+          amount: m.amount,
+        };
+      }
       const normalDraw =
         playerViewSide === "runner" &&
         choice.side === "runner" &&

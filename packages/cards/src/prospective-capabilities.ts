@@ -64,6 +64,7 @@ export const PROSPECTIVE_CLASS_BY_FAMILY = {
   maintenance: "requires_engine_quote",
   maintenanceEntryCreditReward: "requires_engine_quote",
   normalMaintenanceReward: "requires_engine_quote",
+  normalAdvanceReward: "requires_engine_quote",
   modifiers: "statically_compilable",
   printedSubroutines: "requires_engine_quote",
   regionBaseline: "unknown",

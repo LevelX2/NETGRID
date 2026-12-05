@@ -111,6 +111,7 @@ export type CorpScoreProjectSignal = {
     stateVersion: number;
     replacedAdvanceActionId: string;
   };
+  normalAdvanceChoice?: import("../corp/normal-advance-choice").NormalAdvanceChoiceBinding;
   projectId: string;
   agendaDefinitionId?: number;
   agendaPoints: number;

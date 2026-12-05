@@ -107,6 +107,15 @@ export type CardMechanicalDefinition = {
     effect: { kind: "draw_cards"; amount: number };
     visibility: "public";
   };
+  /** Per-copy paid placement after the first own basic Advance inside a fort. */
+  normalAdvanceReward?: {
+    availability: "corp_installed";
+    trigger: "first_own_root_basic_advance_per_fort";
+    optional: true;
+    creditCost: number;
+    amount: number;
+    visibility: "public";
+  };
   advanceable?: {
     while: "installed_before_and_after_rez";
   };
@@ -286,6 +295,7 @@ type AddressableMechanicalFamilyKey =
   | "rezTargetBinding"
   | "maintenanceEntryCreditReward"
   | "normalMaintenanceReward"
+  | "normalAdvanceReward"
   | "printedSubroutines"
   | "relativeIce"
   | "remainingReplacementLongtail"
@@ -333,6 +343,7 @@ type CanonicalMechanicalFamilies = Omit<
     | "maintenance"
     | "maintenanceEntryCreditReward"
     | "normalMaintenanceReward"
+    | "normalAdvanceReward"
     | "modifiers"
     | "selfStealCosts"
     | "agendaAccessReplacement"

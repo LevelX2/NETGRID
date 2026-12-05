@@ -128,6 +128,10 @@ import {
 } from "../corp/defense/subroutine-mode-trace-binding";
 import { buildCorpAgendaTurnPlanningSlice } from "../corp/score/corp-agenda-turn-planning";
 import { bindSelectedCorpDeferredAdvanceWindow } from "../corp/score/score-deferred-advance-window";
+import {
+  normalAdvanceChoiceSignals,
+  NORMAL_ADVANCE_CHOICE_SOURCE,
+} from "../corp/normal-advance-choice";
 import { bindSelectedCorpScoreChoiceContinuation } from "../corp/score/score-choice-continuation";
 import {
   discoverCorpDirectScoreProjects,
@@ -4087,17 +4091,18 @@ function buildCorpDomain(
       corpDefensiveUpgradePlacement(input, candidate, scoreProjects) !==
       undefined,
   );
+  const advanceRewards = normalAdvanceChoiceSignals(input, candidates);
   return {
-    scoreProjects,
+    scoreProjects: [...scoreProjects, ...advanceRewards.score],
     remoteProjects,
     defenseNeeds,
     centralDefenseAllocation,
     centralDefenseHqHoldCadence,
     ...(centralDefenseHqHoldSelection ? { centralDefenseHqHoldSelection } : {}),
-    economyNeeds,
+    economyNeeds: [...economyNeeds, ...advanceRewards.economy],
     virusPressure,
     punishCampaigns,
-    ambushes,
+    ambushes: [...ambushes, ...advanceRewards.ambush],
     handManagement: [
       ...handManagement,
       ...corpPunishHandDrawSignals(input, punishCampaigns),
@@ -4133,6 +4138,11 @@ function resolveEngineWindow(
     context.input.playerView.pendingChoice?.source.startsWith(
       "corp_hand_archive.",
     )
+  )
+    return undefined;
+  if (
+    context.input.playerView.pendingChoice?.source ===
+    NORMAL_ADVANCE_CHOICE_SOURCE
   )
     return undefined;
   if (context.input.playerView.pendingChoice?.source === hqUpgradeSource) return undefined;

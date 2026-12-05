@@ -53,6 +53,7 @@ export type CorpAmbushSignal = {
     accessId: string;
     targetCardInstanceId: string;
   };
+  normalAdvanceChoice?: import("../corp/normal-advance-choice").NormalAdvanceChoiceBinding;
   accessPaymentChoiceBinding?: {
     actionId: string;
     choiceId: string;

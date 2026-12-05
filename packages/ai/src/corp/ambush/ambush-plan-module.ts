@@ -143,6 +143,7 @@ export function ambushModule(): PlanModule {
             ),
             ...(current.signal.accessProgramBounceChoiceBinding ||
             current.signal.accessInstalledTrashChoiceBinding ||
+            current.signal.normalAdvanceChoice ||
             current.signal.accessPaymentChoiceBinding ||
             current.signal.maintenanceAccessBinding
               ? {}
@@ -161,6 +162,7 @@ export function ambushModule(): PlanModule {
           },
           ...(current.signal.accessProgramBounceChoiceBinding ||
           current.signal.accessInstalledTrashChoiceBinding ||
+          current.signal.normalAdvanceChoice ||
           current.signal.accessPaymentChoiceBinding ||
           current.signal.maintenanceAccessBinding
             ? {}

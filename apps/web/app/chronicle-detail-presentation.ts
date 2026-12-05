@@ -672,6 +672,64 @@ export function chronicleEventDetail(
       chips: [source, ...(target ? [target] : [])],
     };
   }
+  if (d("normalAdvanceOpenedSourceDefinitionId") || s("normalAdvanceStatus")) {
+    const openedId = d("normalAdvanceOpenedSourceDefinitionId");
+    const resultId = d("normalAdvanceSourceDefinitionId");
+    const targetServer = s("normalAdvanceServerId");
+    const position = n("normalAdvanceRootPosition");
+    if (!targetServer || position === undefined)
+      throw Error("chronicle_normal_advance_target_missing");
+    const target = t("details.normalAdvanceTarget", {
+      card:
+        name(d("normalAdvanceTargetDefinitionId")) ??
+        t("details.advancementHiddenTarget"),
+      server: chronicleServerLabel(targetServer, t),
+      position,
+    });
+    const parts: string[] = [];
+    if (action === "advance_card")
+      parts.push(t("details.normalAdvanceBasic", { subject, target }));
+    const status = s("normalAdvanceStatus");
+    if (status) {
+      const source = name(resultId),
+        amount = n("normalAdvancePlacedAmount"),
+        cost = n("normalAdvancePaidCredits");
+      if (
+        !source ||
+        amount === undefined ||
+        cost === undefined ||
+        !["paid", "declined"].includes(status)
+      )
+        throw Error("chronicle_normal_advance_result_missing");
+      parts.push(
+        t(
+          status === "paid"
+            ? "details.normalAdvancePaid"
+            : "details.normalAdvanceDeclined",
+          { source, target, amount, cost },
+        ),
+      );
+    }
+    if (openedId) {
+      const source = name(openedId),
+        amount = n("normalAdvanceOfferedAmount"),
+        cost = n("normalAdvanceCreditCost");
+      if (!source || amount === undefined || cost === undefined)
+        throw Error("chronicle_normal_advance_offer_missing");
+      parts.push(
+        t("details.normalAdvanceOpened", { source, target, amount, cost }),
+      );
+    }
+    const id = resultId ?? openedId!;
+    return {
+      title: parts.join(" "),
+      category: "agenda",
+      visibility: "public",
+      cardDefinitionId: id,
+      cardTitle: name(id)!,
+      chips: [name(id)!, target],
+    };
+  }
   if (
     d("normalMaintenanceDrawOpenedSourceDefinitionId") ||
     s("normalMaintenanceDrawStatus")

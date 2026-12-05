@@ -933,4 +933,5 @@ export const CARD_CAPABILITY_IDS: readonly (
   [719, "draw_then_optional_grip_install"],
   [720, "abilities_on_play_distribute_advancement_counters"],
   [721, "overload_place_advancement"],
+  [722, "first_root_advance_paid_counter"],
 ];

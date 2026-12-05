@@ -48,3 +48,44 @@ Nachweise: `tests/maintenance-window/parallel-sign-off/` für native Wirkung,
 Grenzen, Mehrfachkopien, normale Markernutzung, KI und Replay;
 `apps/web/app/parallel-sign-off-presentation.test.tsx` für native und
 nummerierte Auswahl sowie gerenderte Chronik.
+
+## Erster Grundaktionsschritt im Fort
+
+`normalAdvanceReward` ergänzt eine optionale bezahlte Markerplatzierung nach
+dem ersten erfolgreichen `advance_card` im Inneren eines Forts im eigenen
+Korpzug. `game/turn/normal-advance-rewards.ts` erfasst diesen Anlass in
+`normalRootAdvanceThisTurn` je Fort und `turnSerial`, auch ohne aktive Quelle.
+Schützendes ICE, fehlgeschlagene Aktionen und reine Markerplatzierungen
+verbrauchen ihn nicht. Verschwundene Forts werden aus der Historie entfernt,
+bevor ihre technische ID wiederverwendet werden kann.
+
+Alle dabei gerezzten, nicht überlasteten eigenen Quellen desselben Forts
+werden gemeinsam gebunden. `pendingNormalAdvanceRewards` hält Ziel, Fort,
+Zug und geordnete Restkopien. Jede Kopie entscheidet separat über ihren
+Creditpreis und ihre Markermenge; bei fehlendem Budget bleibt nur der
+ausdrückliche Verzicht. Zusätzliche Aktionen fallen nicht an. Es gibt keine
+neuen Rez- oder Wertungsfenster zwischen Kopien. Die Zahlung verwendet nur
+frei verfügbare Korpcredits, keinen Installations-/Rezvorrat. Ablehnen,
+späteres Rezzen, neue Kopien, Zielwechsel und aus Markern gewonnene Aktionen
+erneuern den Anlass nicht. Bereits platzierte Marker hängen nicht mehr von
+der Quelle ab.
+
+Die aktuelle Choice bindet ausschließlich das schon entwickelte Ziel.
+Korpansicht und KI erhalten die eigene Zielidentität; öffentliche Ergebnisse
+nennen Fort und Position und nur bei öffentlicher Bekanntheit den Namen.
+Beginn, unabhängige Zahlung, Zusatzmarker und Verzicht erscheinen in DE/EN/FR.
+Snapshot, StateHash und Replay enthalten Historie und Restkopien regulär.
+
+`corp/normal-advance-choice.ts` bindet die aktuelle Entscheidung an bestehende
+Planowner: Score für Agenden und übertragbare Markervorräte, Ambush für
+Zugriffseffekte, Economy für übrige Ressourcenentwicklung. Die begrenzte
+Fensterentscheidung zahlt für zusätzlichen Fortschritt auf dem bereits
+gewählten Ziel; vollständige Agenden ohne Überentwicklungsnutzen lehnen ab.
+Der Resolver übernimmt nur die gebundene Option, ohne neue Ziel- oder
+Strategiewahl. Weitere Kopien erhalten frische Angebote im selben Plan.
+Die normale Advance-Planung behauptet keinen ungequoteten zukünftigen Bonus.
+
+Nachweise für diesen Vertrag: `tests/maintenance-window/prefabrication-line/`
+und `apps/web/app/prefabrication-line-presentation.test.tsx` für native
+Wirkung, Zug-/Fortgrenzen, Markerverbrauch, KI-Owner, Snapshot/Replay sowie
+native und nummerierte Auswahl und gerenderte Chronik aus beiden Sichten.

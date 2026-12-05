@@ -105,6 +105,7 @@ const ENGINE_KEY_LIST = [
   "maintenance",
   "maintenanceEntryCreditReward",
   "normalMaintenanceReward",
+  "normalAdvanceReward",
   "modifiers",
   "printedSubroutines",
   "regionBaseline",
@@ -230,6 +231,7 @@ const ALWAYS_ADDRESSABLE_FAMILIES = new Set([
   "rezTargetBinding",
   "maintenanceEntryCreditReward",
   "normalMaintenanceReward",
+  "normalAdvanceReward",
   "printedSubroutines",
   "relativeIce",
   "remainingReplacementLongtail",
@@ -413,6 +415,39 @@ export function assertCardSpecContract(spec: CardSpec): void {
       invalid(
         path,
         "requires public first-entry income from a scored Corp agenda",
+      );
+  }
+  if (engine.normalAdvanceReward !== undefined) {
+    const path = "$cardSpec.engine.normalAdvanceReward";
+    const reward = closedObject(
+      engine.normalAdvanceReward,
+      new Set([
+        "capabilityKey",
+        "abilityKey",
+        "addressability",
+        "availability",
+        "trigger",
+        "optional",
+        "creditCost",
+        "amount",
+        "visibility",
+      ]),
+      path,
+    );
+    if (
+      identity.side !== "corp" ||
+      reward.availability !== "corp_installed" ||
+      reward.trigger !== "first_own_root_basic_advance_per_fort" ||
+      reward.optional !== true ||
+      reward.visibility !== "public" ||
+      !Number.isSafeInteger(reward.creditCost) ||
+      Number(reward.creditCost) < 0 ||
+      !Number.isSafeInteger(reward.amount) ||
+      Number(reward.amount) <= 0
+    )
+      invalid(
+        path,
+        "requires optional paid counters after first own root basic Advance per fort",
       );
   }
   if (engine.normalMaintenanceReward !== undefined) {

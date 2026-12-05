@@ -53,6 +53,7 @@ export const CORP_TURN_PLANNING_MODULE_COVERAGE: readonly CorpTurnPlanningModule
         "score.advance_card",
         "score.agenda",
         "score_conversion.*",
+        "choice.resolve",
         "card_ability.*",
         "corp_window.rez",
         "play.corp_operation",

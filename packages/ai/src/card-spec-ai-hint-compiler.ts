@@ -65,6 +65,8 @@ const CARD_SPEC_HINT_ENGINE_FIELDS = new Set([
   "maintenanceEntryCreditReward",
   // Conditional optional draw is not an unconditional hand-growth action.
   "normalMaintenanceReward",
+  // Conditional paid placement is quoted only in its actual basic-Advance window.
+  "normalAdvanceReward",
   "modifiers",
   "printedSubroutines",
   "relativeIce",
@@ -614,6 +616,9 @@ function deriveGenericTypedHintOverlay(
   overlay.effects.push(...maintenance.effects);
   overlay.conditions.push(...maintenance.conditions);
   overlay.functionSignals.push(...maintenance.functionSignals);
+
+  if (engine.normalAdvanceReward)
+    overlay.functionSignals.push("score.fast_advance_support");
 
   const maintenanceReward = engine.normalMaintenanceReward;
   if (maintenanceReward !== undefined) {
