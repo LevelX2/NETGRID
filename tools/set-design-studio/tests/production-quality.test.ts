@@ -226,6 +226,59 @@ test("Parallele Karten werden aus ihren Autorenquellen zusammengeführt und das 
   assert.equal(git(source, "diff", "--cached", "--name-only"), "");
 });
 
+test("Wiederaufnahme übernimmt einen Quellfix auch ohne geänderte generierte Register und erhält unfertige Autorenarbeit", async (t) => {
+  const root = mkdtempSync(
+    path.join(tmpdir(), "netgrid-production-source-fix-"),
+  );
+  t.after(() => {
+    assert.equal(path.dirname(path.resolve(root)), path.resolve(tmpdir()));
+    rmSync(root, { recursive: true });
+  });
+  const source = path.join(root, "source"),
+    workspace = path.join(root, "job/checkout");
+  mkdirSync(source);
+  const git = (cwd: string, ...args: string[]) =>
+    execFileSync("git", args, {
+      cwd,
+      encoding: "utf8",
+      windowsHide: true,
+    }).trim();
+  git(source, "init", "--quiet");
+  git(source, "config", "user.name", "NETGRID fixture");
+  git(source, "config", "user.email", "fixture@netgrid.invalid");
+  git(source, "config", "core.autocrlf", "false");
+  writeFileSync(
+    path.join(source, "shared.ts"),
+    "export const fixed = false;\n",
+  );
+  git(source, "add", ".");
+  git(source, "commit", "--quiet", "-m", "Base");
+  const base = git(source, "rev-parse", "HEAD");
+  git(source, "worktree", "add", "--quiet", "--detach", workspace);
+  const authored = "export const unfinishedCard = true;\n";
+  writeFileSync(path.join(workspace, "card.ts"), authored);
+  writeFileSync(
+    path.join(root, "job/job.json"),
+    JSON.stringify({ base, workspace }),
+  );
+  writeFileSync(path.join(source, "shared.ts"), "export const fixed = true;\n");
+  git(source, "add", "shared.ts");
+  git(source, "commit", "--quiet", "-m", "Canonical source fix");
+  const current = git(source, "rev-parse", "HEAD");
+  await rebaseProductionCode(
+    { sourceRepository: source, workspace } as CardProduction,
+    ["card.ts"],
+    { prepare: () => {}, remove: () => {} },
+  );
+  assert.equal(git(workspace, "rev-parse", "HEAD"), current);
+  assert.equal(
+    readFileSync(path.join(workspace, "shared.ts"), "utf8"),
+    "export const fixed = true;\n",
+  );
+  assert.equal(readFileSync(path.join(workspace, "card.ts"), "utf8"), authored);
+  assert.equal(existsSync(path.join(source, "card.ts")), false);
+});
+
 test("Die Szenariozusammenführung erhält unabhängige Kartenänderungen und weist widersprüchliche Prüfbehauptungen ab", () => {
   const base = {
     scenarios: [
