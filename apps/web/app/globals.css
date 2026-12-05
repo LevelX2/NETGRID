@@ -10382,19 +10382,19 @@ section[data-testid="legal-actions"].cueHighlight {
   font-size: calc(10px * var(--lane-card-scale, 1));
 }
 
+.lane .cardCreditCounterBadge {
+  --card-credit-chip-size: calc(13px * var(--lane-card-scale, 1));
+  --card-credit-chip-edge: calc(1px * var(--lane-card-scale, 1));
+  --card-credit-refresh-size: calc(17px * var(--lane-card-scale, 1));
+}
+
 .lane .recurringCreditBadge {
   min-height: calc(20px * var(--lane-card-scale, 1));
   gap: calc(3px * var(--lane-card-scale, 1));
   padding: calc(2px * var(--lane-card-scale, 1))
     calc(5px * var(--lane-card-scale, 1)) calc(2px * var(--lane-card-scale, 1))
     calc(4px * var(--lane-card-scale, 1));
-  border-radius: calc(6px * var(--lane-card-scale, 1));
-}
-
-.lane .recurringCreditBadge::before {
-  width: calc(8px * var(--lane-card-scale, 1));
-  height: calc(8px * var(--lane-card-scale, 1));
-  border-width: calc(1.5px * var(--lane-card-scale, 1));
+  border-radius: calc(4px * var(--lane-card-scale, 1));
 }
 
 .lane .cardCreditCounterBadge.counted {
@@ -10408,20 +10408,11 @@ section[data-testid="legal-actions"].cueHighlight {
 }
 
 .lane .cardCreditCounterIcons {
-  grid-template-columns: repeat(
-    var(--card-credit-columns, 3),
-    calc(8px * var(--lane-card-scale, 1))
-  );
   gap: calc(2px * var(--lane-card-scale, 1));
 }
 
-.lane .cardCreditCounterIcon {
-  width: calc(8px * var(--lane-card-scale, 1));
-  height: calc(8px * var(--lane-card-scale, 1));
-}
-
 .lane .cardCreditCounterAmount {
-  font-size: calc(10px * var(--lane-card-scale, 1));
+  font-size: calc(12px * var(--lane-card-scale, 1));
 }
 
 .card.playableHandCard {
@@ -11095,6 +11086,9 @@ section[data-testid="legal-actions"].cueHighlight {
 }
 
 .cardCreditCounterBadge {
+  --card-credit-chip-size: 13px;
+  --card-credit-chip-edge: 1px;
+  --card-credit-refresh-size: 17px;
   z-index: 45;
   display: inline-flex;
   align-items: center;
@@ -11107,98 +11101,87 @@ section[data-testid="legal-actions"].cueHighlight {
   filter: drop-shadow(0 2px 3px rgb(0 0 0 / 0.48));
 }
 
-.recurringCreditBadge {
-  min-height: 22px;
-  padding: 3px 6px 3px 5px;
-  border: 1px solid rgb(118 255 214 / 0.74);
-  border-radius: 7px;
-  background:
-    radial-gradient(
-      circle at 28% 18%,
-      rgb(255 248 198 / 0.22),
-      transparent 34%
-    ),
-    linear-gradient(135deg, rgb(8 61 48 / 0.95), rgb(8 21 31 / 0.96));
-  box-shadow:
-    0 4px 10px rgb(0 0 0 / 0.38),
-    0 0 0 1px rgb(255 230 142 / 0.24),
-    inset 0 1px 1px rgb(212 255 236 / 0.24);
-}
-
-.recurringCreditBadge::before {
-  content: "";
-  flex: 0 0 auto;
-  width: 9px;
-  height: 9px;
-  border: 2px solid rgb(126 255 218 / 0.88);
-  border-left-color: rgb(126 255 218 / 0.2);
-  border-radius: 999px;
-  box-shadow:
-    0 0 5px rgb(74 255 202 / 0.34),
-    inset 0 0 0 1px rgb(4 24 22 / 0.48);
-}
-
-.recurringCreditBadge.counted {
-  border-color: rgb(118 255 214 / 0.78);
-  background:
-    radial-gradient(
-      circle at 26% 20%,
-      rgb(255 250 215 / 0.34),
-      transparent 32%
-    ),
-    linear-gradient(135deg, rgb(10 67 51 / 0.96), rgb(22 19 14 / 0.96));
-}
-
+.recurringCreditBadge,
 .cardCreditCounterBadge.counted {
   gap: 4px;
-  padding: 2px 5px 2px 6px;
-  border: 1px solid rgb(232 191 79 / 0.82);
-  border-radius: 999px;
-  background:
-    radial-gradient(
-      circle at 26% 20%,
-      rgb(255 250 215 / 0.34),
-      transparent 32%
-    ),
-    linear-gradient(135deg, rgb(78 55 17 / 0.95), rgb(22 19 14 / 0.96));
-  color: #ffe8a5;
+  min-height: 22px;
+  padding: 3px 6px;
+  border: 1px solid #65eaff;
+  border-radius: 4px;
+  background: #0b1821;
+  color: #f0fbff;
   box-shadow:
     0 4px 9px rgb(0 0 0 / 0.34),
-    inset 0 1px 1px rgb(255 247 204 / 0.28);
-  font-size: 10px;
+    0 0 7px rgb(101 234 255 / 0.25);
+  font-size: 12px;
   font-weight: 900;
   line-height: 1;
   text-shadow: 0 1px 1px rgb(0 0 0 / 0.55);
 }
 
+.recurringCreditBadge::before {
+  content: "↻";
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1em;
+  height: 1em;
+  color: #a7f3d4;
+  font-size: var(--card-credit-refresh-size);
+  font-weight: 700;
+  line-height: 1;
+}
+
 .cardCreditCounterIcons {
   display: grid;
-  grid-template-columns: repeat(var(--card-credit-columns, 3), 8px);
-  gap: 2px;
+  grid-template-columns: repeat(
+    var(--card-credit-columns, 3),
+    var(--card-credit-chip-size)
+  );
+  gap: 3px;
 }
 
 .cardCreditCounterIcon {
-  width: 8px;
-  height: 8px;
-  border: 1px solid rgb(255 230 154 / 0.9);
-  border-radius: 50%;
-  background:
-    radial-gradient(
-      circle at 34% 28%,
-      rgb(255 255 255 / 0.74),
-      transparent 28%
-    ),
-    radial-gradient(circle at 64% 68%, rgb(116 72 12 / 0.44), transparent 36%),
-    linear-gradient(135deg, #ffe892 0%, var(--credit) 48%, #b8781b 100%);
-  box-shadow:
-    inset 0 0 0 1px rgb(106 68 14 / 0.36),
-    0 1px 2px rgb(0 0 0 / 0.36);
+  position: relative;
+  width: var(--card-credit-chip-size);
+  height: var(--card-credit-chip-size);
+  flex: 0 0 auto;
+  background: #65eaff;
+  clip-path: polygon(
+    25% 0,
+    75% 0,
+    100% 25%,
+    100% 75%,
+    75% 100%,
+    25% 100%,
+    0 75%,
+    0 25%
+  );
+}
+
+.cardCreditCounterIcon::before {
+  content: "";
+  position: absolute;
+  inset: var(--card-credit-chip-edge);
+  background: linear-gradient(145deg, #294252, #0b151f 70%);
+  clip-path: inherit;
+}
+
+.cardCreditCounterIcon::after {
+  content: "";
+  position: absolute;
+  inset: 30%;
+  border: var(--card-credit-chip-edge) solid #ddfaff;
+  border-right-color: transparent;
+  border-radius: 1px;
 }
 
 .cardCreditCounterAmount {
-  color: #ffe7a4;
-  font-size: 10px;
+  color: #f0fbff;
+  font-size: 12px;
   font-weight: 900;
+  font-variant-numeric: tabular-nums;
   line-height: 1;
   text-shadow: 0 1px 1px rgb(0 0 0 / 0.58);
 }
