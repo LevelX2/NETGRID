@@ -302,6 +302,9 @@ getrennt von `rulesText`. Die normale Kartenbildprojektion übernimmt ihn
 vollständig. Der gemeinsame Satz setzt ihn unter die Regeln in kleinerer,
 kursiver Serifenschrift und berücksichtigt Stärke-, Punkte- und Trashfelder.
 Bewusste Zeilenwechsel des Stimmungstexts bleiben erhalten.
+Der deutsche Kartenbildbestand liest den vollständigen Text aus
+`getPublicCardView`; `localizedFlavorText` im Bildmanifest bindet den Satz
+an diese CardSpec-Sprachfassung.
 Die Regelschrift bleibt unverändert. Gedruckte Regelhinweise behalten ihren
 eigenen Bereich; optionale Einzigartigkeitshinweise nutzen nur den übrigen Platz.
 Passt ein vorhandener Stimmungstext nicht vollständig, scheitert das Rendern
@@ -398,12 +401,13 @@ Die Mechaniküberschriften `Überlastung:`, `Wartung:` und `Reparatur:` sowie
 Überschrift am Absatz- oder Modusanfang; dieselben Wörter in normalen
 Effektsätzen erhalten dadurch keine Fettschreibung. Die Regelbedeutungen
 führen [Überlastung und Wartung](maintenance-state.md) sowie
-[Belastung und Reparatur](ice-strain.md).
+[Verschleiß und Reparatur](ice-strain.md).
 
 Fest definierte Mechanikmarker werden bei jeder Nennung mit ihrem vollständigen
-Namen fett gesetzt: `Belastungsmarker` / `strain counter` / `marqueur de tension`
+Namen fett gesetzt: `Verschleißmarker` / `wear counter` / `marqueur de tension`
 und `Überlastungsmarker` / `overload counter` / `pion Surcharge` sowie
-`Wiederaufbaumarker` / `rebuild counter`. Das gilt auch
+`Wiederaufbaumarker` / `rebuild counter` und
+`Chaos-Virusmarker` / `Chaos virus counter`. Das gilt auch
 für Plural- und gebeugte Formen sowie für ihre Entfernung im Wirkungstext.
 Die zugehörige Zahl bleibt regulär. Allgemeine Wörter wie „Marker“ oder
 „Counter“, normale Effektsätze und Kartenselbstnamen bleiben unverändert.
@@ -412,6 +416,8 @@ Glossar- und Satzzuordnung nach demselben Muster. Fettdruck kennzeichnet den
 Regelbegriff und erzeugt keine zusätzliche Fähigkeit oder Wechselwirkung.
 Die gemeinsame Satzmessung berücksichtigt die Hervorhebung vor dem Umbruch;
 kanonischer Plain Text und Engine-Vertrag erhalten keine Formatzeichen.
+Vollständige definierte Namen besitzen ihren gesamten Textbereich; enthaltene
+Untertypen wie „virus“ werden darin nicht ein zweites Mal tokenisiert.
 Das gilt auch in gedruckten Klammerhinweisen: Sie bleiben kleiner und kursiv,
 die definierten Markernamen werden darin zusätzlich fett gesetzt und vermessen.
 

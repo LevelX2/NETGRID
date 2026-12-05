@@ -55,9 +55,10 @@ frei geratener Ersatzname bleibt ein Fehler.
 | Overload (keyword)   | Überlastung                 | Surcharge                  |
 | overload counter     | Überlastungsmarker          | pion Surcharge             |
 | Maintenance (state action) | Wartung               | Maintenance                |
-| strain counter       | Belastungsmarker            | marqueur de tension        |
+| wear counter       | Verschleißmarker            | marqueur de tension        |
 | rebuild counter      | Wiederaufbaumarker          | noch nicht festgelegt      |
-| Repair (strain removal) | Reparatur                | Réparation                 |
+| Chaos virus counter  | Chaos-Virusmarker           | noch nicht festgelegt      |
+| Repair (wear removal) | Reparatur                | Réparation                 |
 | Net damage           | Netzwerkschaden             | dégâts réseau              |
 | brain damage         | Hirnschaden                 | dégâts cérébraux           |
 | meat damage          | Fleischschaden              | dégâts physiques           |

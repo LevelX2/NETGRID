@@ -11,7 +11,7 @@ export const cardSpec = {
   text: {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
-      "Overload: Immediately after passing rezzed ice whose subroutines (at least one) you broke in their entirety during that encounter, 2 credits: Derez that ice. The run continues. Bypassing or merely passing is not sufficient.\n\nMaintenance: 1 action + 1 credit: Remove the overload counter.\n\n(Overload: Put 1 overload counter on this card; no active abilities.)",
+      "Overload: Just after passing rezzed ice, if you broke all its subroutines (at least 1) during that encounter, 2 credits: Derez it. The run continues.\n\nMaintenance: 1 action + 1 credit.\n\n(Overload counter: no active abilities.)",
     capabilityText: [
       {
         capabilityKey: capabilityKey("derez_fully_broken_passed_ice"),
@@ -22,7 +22,7 @@ export const cardSpec = {
       de: {
         title: "Polymorph",
         rulesText:
-          "Überlastung: Unmittelbar nachdem du ein gerezztes ICE passiert hast, dessen sämtliche Subroutinen (mindestens eine) du in dieser Begegnung gebrochen hast, 2 Credits: Derezze dieses ICE. Der Run geht weiter. Umgehen oder bloßes Passieren genügt nicht.\n\nWartung: 1 Aktion + 1 Credit: Entferne den Überlastungsmarker.\n\n(Überlastung: 1 Überlastungsmarker auf diese Karte; keine aktiven Fähigkeiten.)",
+          "Überlastung: Direkt nach Passieren eines gerezzten ICE, dessen Subroutinen du in dieser Begegnung alle gebrochen hast (mindestens 1), 2 Credits: Derezze es. Der Run geht weiter.\n\nWartung: 1 Aktion + 1 Credit.\n\n(Überlastungsmarker: keine aktiven Fähigkeiten.)",
         capabilityText: [
           {
             capabilityKey: capabilityKey("derez_fully_broken_passed_ice"),

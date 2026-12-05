@@ -11,12 +11,12 @@ export const cardSpec = {
   text: {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
-      "1 credit: Break 1 wall subroutine.\n\n2 credits: +3 strength for this encounter.\n\nOverload: 1 credit: Break all remaining unbroken subroutines of the wall being encountered if Crowbar's strength is at least equal to that wall's strength.\n\nMaintenance: 1 action + 2 credits: Remove the overload counter.\n\n(Overload: Put 1 overload counter on this card; no active abilities.)",
+      "1 credit: Break 1 wall subroutine.\n\n2 credits: +3 strength for this encounter.\n\nOverload: 1 credit: Break all remaining wall subroutines.\n\nMaintenance: 1 action + 2 credits.\n\n(Overload counter: no active abilities.)",
     localizations: {
       de: {
         title: "Brechstange",
         rulesText:
-          "1 Credit: Breche 1 Wall-Subroutine.\n\n2 Credits: +3 Stärke für diese Begegnung.\n\nÜberlastung: 1 Credit: Breche alle noch ungebrochenen Subroutinen des begegneten Walls, falls Brechstanges Stärke mindestens dessen Stärke entspricht.\n\nWartung: 1 Aktion + 2 Credits: Entferne den Überlastungsmarker.\n\n(Überlastung: 1 Überlastungsmarker auf diese Karte; keine aktiven Fähigkeiten.)",
+          "1 Credit: Breche 1 Wall-Subroutine.\n\n2 Credits: +3 Stärke für diese Begegnung.\n\nÜberlastung: 1 Credit: Breche alle übrigen Wall-Subroutinen.\n\nWartung: 1 Aktion + 2 Credits.\n\n(Überlastungsmarker: keine aktiven Fähigkeiten.)",
       },
     },
   },

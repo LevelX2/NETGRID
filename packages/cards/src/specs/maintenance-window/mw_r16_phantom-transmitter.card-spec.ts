@@ -11,7 +11,7 @@ export const cardSpec = {
   text: {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
-      "When a trace begins during your own run, before any trace payments are made, you may trash Phantom Transmitter as a cost: End that trace with an unsuccessful final result.\n\nThis activation, including trashing Phantom Transmitter as its cost, is allowed even while Crash Space is active. For this trace, this effect takes precedence over Crash Space's automatic success. Crash Space's additional tag and all success effects of that trace do not occur.",
+      "At trace start during your run, before payments, you may trash Phantom Transmitter as a cost: End the trace with a final unsuccessful result.\n\nAllowed even with Crash Space active, overriding its automatic success and extra tag. No success effects of this trace occur.",
     localizations: {
       de: {
         title: "Phantomsender",
@@ -22,7 +22,7 @@ export const cardSpec = {
           },
         ],
         rulesText:
-          "Wenn während deines eigenen Runs ein Trace beginnt, bevor Tracezahlungen geleistet werden, darfst du Phantomsender als Kosten trashen: Beende diesen Trace mit dem endgültigen Ergebnis erfolglos.\n\nDiese Aktivierung einschließlich des Selbsttrashens ist auch bei aktivem Crash Space zulässig. Für diesen Trace hat dieser Effekt Vorrang vor Crash Spaces automatischem Erfolg. Crash Spaces zusätzlicher Tag und sämtliche Erfolgsfolgen dieses Traces treten nicht ein.",
+          "Bei Tracebeginn in deinem Run, vor Zahlungen, darfst du Phantomsender als Kosten trashen: Beende den Trace endgültig erfolglos.\n\nAuch bei aktivem Crash Space erlaubt; übergeht dessen automatischen Erfolg und zusätzlichen Tag. Keine Erfolgsfolgen dieses Traces.",
       },
     },
     capabilityText: [

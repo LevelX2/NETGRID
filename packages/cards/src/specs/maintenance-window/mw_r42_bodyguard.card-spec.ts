@@ -11,12 +11,12 @@ export const cardSpec = {
   text: {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
-      "1 credit: Break 1 sentry subroutine.\n2 credits: +2 strength for this encounter.\nOverload: During your run, 1 credit: Prevent the currently resolving ICE effect from trashing 1 other installed program of yours of your choice.\nMaintenance: 1 action + 2 credits: Remove the overload counter.\n\n(Overload: Put 1 overload counter on this card; no active abilities.)",
+      "1 credit: Break 1 sentry subroutine.\n2 credits: +2 strength for this encounter.\nOverload: During your run, 1 credit: Prevent the current ICE effect from trashing 1 other installed program you control.\nMaintenance: 1 action + 2 credits.\n\n(Overload counter: abilities inactive.)",
     localizations: {
       de: {
         title: "Leibwächter",
         rulesText:
-          "1 Credit: Breche 1 Sentry-Subroutine.\n2 Credits: +2 Stärke für diese Begegnung.\nÜberlastung: Während deines Runs, 1 Credit: Verhindere, dass der gerade auflösende ICE-Effekt 1 anderes eigenes installiertes Programm deiner Wahl trasht.\nWartung: 1 Aktion + 2 Credits: Entferne den Überlastungsmarker.\n\n(Überlastung: 1 Überlastungsmarker auf diese Karte; keine aktiven Fähigkeiten.)",
+          "1 Credit: Breche 1 Sentry-Subroutine.\n2 Credits: +2 Stärke für diese Begegnung.\nÜberlastung: In deinem Run, 1 Credit: Verhindere, dass der aktuelle ICE-Effekt 1 anderes eigenes installiertes Programm trasht.\nWartung: 1 Aktion + 2 Credits.\n\n(Überlastungsmarker: Fähigkeiten inaktiv.)",
       },
     },
   },

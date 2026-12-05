@@ -70,13 +70,14 @@ test("the shared Icebreaker dial localizes and safely prints its value", () => {
   assert.throws(() => runnerStrengthFieldSvg(4, "xx"), /Unsupported Runner strength locale/);
 });
 
-test("existing long Runner printings keep their language-bound picture/text boundaries", () => {
-  const de = normalCardGeometry(644, "hardware", "wall", "de");
-  const en = normalCardGeometry(644, "hardware", "wall", "en");
-  assert.equal(de.art.y + de.art.h, 450);
-  assert.equal(en.art.y + en.art.h, 510);
-  assert.equal(de.rules.y, 574);
-  assert.equal(en.rules.y, 634);
-  assert.throws(() => normalCardGeometry(644, "hardware"), /Missing fixed Runner printing profile/);
-  assert.throws(() => normalCardGeometry(644, "program", "wall", "de"), /Missing fixed Runner printing profile/);
+test("edited long printings retain their type's standard picture and text windows", () => {
+  for (const [id, family] of [
+    [644, "hardware"], [650, "hardware"], [651, "resource"],
+    [675, "node"], [676, "hardware"], [677, "resource"],
+    [684, "operation"], [686, "program"], [687, "program"],
+    [700, "upgrade"], [710, "icebreaker"], [712, "icebreaker"],
+  ]) {
+    for (const locale of ["de", "en"])
+      assert.deepEqual(normalCardGeometry(id, family, "wall", locale), geometry(family));
+  }
 });

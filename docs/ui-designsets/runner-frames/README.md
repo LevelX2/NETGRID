@@ -27,8 +27,8 @@ Rahmenzonen; die Leseflächen bleiben ruhig.
 
 ## Vorhandener Kartenbestand
 
-Die 35 eigenen Runnerkarten aus Wartungsfenster verwenden die Rahmen in
-beiden vorhandenen Sprachfassungen: 70 vollständige deutsche und englische
+Die 49 eigenen Runnerkarten aus Wartungsfenster verwenden die Rahmen in
+beiden vorhandenen Sprachfassungen: 98 vollständige deutsche und englische
 Kartenbilder. Illustrationen, gedruckte Werte und Kartentexte stammen aus dem
 vorhandenen Bestand beziehungsweise den aktuellen regulären CardSpecs.
 
@@ -53,12 +53,11 @@ führt das neue Rahmenmodul als Teil des gemeinsamen Renderbündels. Die
 die bestehenden Bild-/Textfenster und Schriftgrenzen.
 
 Titel, Kosten, Typ, Regeln und Stärke bleiben getrennte SVG-Gruppen.
-Die Mindestschrift von 28 Pixeln bleibt erhalten. Sieben bereits veröffentlichte
-Karten behalten ihre größeren Textfelder als feste Sprachprofile in
-`normalCardGeometry`: Phantomsender, Wechselschacht, Vorschuss, Notfallwagen,
-Boxenteam, Polymorph und Störenfried. Sie wurden aus den tatsächlich vorhandenen
-Bild-/Textgrenzen übernommen; es gibt keine automatische Textraumerweiterung.
-Die übrigen Karten verwenden das Standardfenster. Preps verwenden einen
+Die Mindestschrift von 28 Pixeln bleibt erhalten. Alle Runnerkarten
+verwenden das Standardfenster. Die neun längeren Regeltexte von
+Phantomsender, Wechselschacht, Vorschuss, Notfallwagen, Boxenteam, Polymorph,
+Störenfried, Brechstange und Leibwächter sind in ihren CardSpecs gekürzt;
+ihre bisherigen größeren Druckprofile sind entfernt. Preps verwenden einen
 Zeilenabstand von 1,2 für gut lesbaren Satz einschließlich Modulwechsel.
 Trennlinien enden oberhalb der ersten Regelzeile. Der Regeltext
 umfließt das Stärkefeld; vorhandene gedruckte Hinweise und der Hinweis zur

@@ -79,7 +79,7 @@ test("overload and restoration headings are bold without emphasizing maintenance
   );
 });
 
-test("strain repair headings use the same emphasis without marking repair prose", () => {
+test("wear repair headings use the same emphasis without marking repair prose", () => {
   for (const heading of ["Reparatur", "Repair", "Réparation"]) {
     const text = `${heading}: 1 action + 1 credit.\n\nNormal ${heading}: no extra effect.`;
     const groups = ruleTextGroups(text);
@@ -98,12 +98,12 @@ test("strain repair headings use the same emphasis without marking repair prose"
 test("defined counter names are bold in effects, including plural and inflected forms", () => {
   for (const [text, expected] of [
     [
-      "Lege 1 Belastungsmarker auf das ICE. Reparatur entfernt alle Belastungsmarker und hilft bei 3 Belastungsmarkern. Entferne den Überlastungsmarker; die Zahl des Überlastungsmarkers bleibt sichtbar.",
-      "Belastungsmarker Belastungsmarker Belastungsmarkern Überlastungsmarker Überlastungsmarkers",
+      "Lege 1 Verschleißmarker auf das ICE. Reparatur entfernt alle Verschleißmarker und hilft bei 3 Verschleißmarkern. Entferne den Überlastungsmarker; die Zahl des Überlastungsmarkers bleibt sichtbar.",
+      "Verschleißmarker Verschleißmarker Verschleißmarkern Überlastungsmarker Überlastungsmarkers",
     ],
     [
-      "Put 1 strain counter here. Remove 2 strain counters and 1 overload counter. Other overload counters remain.",
-      "strain counter strain counters overload counter overload counters",
+      "Put 1 wear counter here. Remove 2 wear counters and 1 overload counter. Other overload counters remain.",
+      "wear counter wear counters overload counter overload counters",
     ],
     [
       "Placez 1 marqueur de tension. Retirez 2 marqueurs de tension et 1 pion Surcharge. Les pions Surcharge restent.",
@@ -116,6 +116,14 @@ test("defined counter names are bold in effects, including plural and inflected 
     [
       "Put 3 rebuild counters here. Remove 1 rebuild counter.",
       "rebuild counters rebuild counter",
+    ],
+    [
+      "Lege 1 Chaos-Virusmarker auf die Korp. Mit 2 Chaos-Virusmarkern zahlt sie mehr; Chaos-Virusmarker bleiben Virusmarker.",
+      "Chaos-Virusmarker Chaos-Virusmarkern Chaos-Virusmarker",
+    ],
+    [
+      "Put 1 Chaos virus counter on the Corp. Remove pairs of Chaos virus counters. A virus remains a virus.",
+      "Chaos virus counter Chaos virus counters virus virus",
     ],
   ]) {
     const groups = ruleTextGroups(text);
@@ -132,12 +140,12 @@ test("defined counter names are bold in effects, including plural and inflected 
 test("counter emphasis preserves generic prose, whole-word boundaries and source names", () => {
   for (const [text, options] of [
     [
-      "1 Marker, 2 counters; Belastungsmarkeranzahl, Überlastungsmarkernummer, Wiederaufbaumarkeranzahl, strain countersign and rebuild countersign.",
+      "1 Marker, 2 counters; Verschleißmarkeranzahl, Überlastungsmarkernummer, Wiederaufbaumarkeranzahl, wear countersign and rebuild countersign.",
       {},
     ],
     [
-      "Belastungsmarker erhält 1 Belastungsmarker.",
-      { cardTitle: "Belastungsmarker" },
+      "Verschleißmarker erhält 1 Verschleißmarker.",
+      { cardTitle: "Verschleißmarker" },
     ],
   ]) {
     const groups = ruleTextGroups(text, options);

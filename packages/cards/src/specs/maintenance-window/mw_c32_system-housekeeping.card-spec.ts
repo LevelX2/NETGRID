@@ -11,12 +11,12 @@ export const cardSpec = {
   text: {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
-      "When you play this operation, choose exactly one of the following modes:\n\n• Choose exactly one location: yourself, one of your installed ice, or one of your data forts. Remove all Virus counters from that location. Then draw 1 card. You may choose a location with no Virus counters.\n\n• Draw 3 cards. Then choose exactly 1 card from your entire HQ and put it facedown on the bottom of R&D.",
+      "Choose 1:\n\n• Remove all Virus counters from 1 location: yourself, 1 of your installed ice, or 1 of your data forts (even with no counters). Draw 1 card.\n\n• Draw 3 cards, then put 1 card from HQ facedown under R&D.",
     localizations: {
       de: {
         title: "Systempflege",
         rulesText:
-          "Wähle beim Spielen genau einen der folgenden Modi:\n\n• Wähle genau eine Stelle: dich selbst, ein eigenes installiertes ICE oder einen eigenen Datenfort. Entferne dort alle Virusmarker. Ziehe anschließend 1 Karte. Du darfst eine Stelle ohne Virusmarker wählen.\n\n• Ziehe 3 Karten. Wähle danach genau 1 Karte aus deinem gesamten HQ und lege sie verdeckt ganz unter R&D.",
+          "Wähle 1:\n\n• Entferne alle Virusmarker von dir, 1 eigenen installierten ICE oder 1 eigenen Datenfort, auch wenn dort keine liegen. Ziehe 1 Karte.\n\n• Ziehe 3 Karten. Lege danach 1 Karte aus HQ verdeckt unter R&D.",
       },
     },
   },

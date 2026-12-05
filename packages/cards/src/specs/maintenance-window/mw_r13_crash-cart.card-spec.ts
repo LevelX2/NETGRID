@@ -11,12 +11,12 @@ export const cardSpec = {
   text: {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
-      "2 credits: Prevent 1 Net damage from the current damage packet.\n\nOverload: During your own run, 1 credit: Prevent up to 3 Net or meat damage from the current damage packet.\n\nMaintenance: 1 action + 2 credits: Remove the overload counter.\n\n(Overload: Put 1 overload counter on this card; no active abilities.)",
+      "2 credits: Prevent 1 Net damage.\n\nOverload: During your run, 1 credit: Prevent up to 3 Net or meat damage.\n\nMaintenance: 1 action + 2 credits.\n\n(Overload counter: no active abilities.)",
     localizations: {
       de: {
         title: "Notfallwagen",
         rulesText:
-          "2 Credits: Verhindere 1 Netzschaden aus dem aktuellen Schadenspaket.\n\nÜberlastung: Während deines eigenen Runs, 1 Credit: Verhindere bis zu 3 Netz- oder Fleischschaden aus dem aktuellen Schadenspaket.\n\nWartung: 1 Aktion + 2 Credits: Entferne den Überlastungsmarker.\n\n(Überlastung: 1 Überlastungsmarker auf diese Karte; keine aktiven Fähigkeiten.)",
+          "2 Credits: Verhindere 1 Netzschaden.\n\nÜberlastung: Während deines Runs, 1 Credit: Verhindere bis zu 3 Netz- oder Fleischschaden.\n\nWartung: 1 Aktion + 2 Credits.\n\n(Überlastungsmarker: keine aktiven Fähigkeiten.)",
       },
     },
   },

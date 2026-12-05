@@ -12,7 +12,7 @@ export const cardSpec = {
   text: {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
-      "1 action: Gain 2 credits.\n\nOverload: 1 action: Gain 4 credits and initiate a run. Use only if you can initiate a legal run after gaining the credits. Pay normal run initiation costs; you may use the credits gained to do so.\n\nMaintenance: 1 action + 3 credits: Remove the overload counter.\n\n(Overload: Put 1 overload counter on this card; no active abilities.)",
+      "1 action: Gain 2 credits.\n\nOverload: 1 action: Gain 4 credits, then initiate a run at normal cost. Use only if that run is legal and affordable after the gain.\n\nMaintenance: 1 action + 3 credits.\n\n(Overload counter: no active abilities.)",
     capabilityText: [
       {
         capabilityKey: capabilityKey(
@@ -31,7 +31,7 @@ export const cardSpec = {
       de: {
         title: "Vorschuss",
         rulesText:
-          "1 Aktion: Erhalte 2 Credits.\n\nÜberlastung: 1 Aktion: Erhalte 4 Credits und beginne einen Run. Nur wenn du nach dem Geldgewinn einen legalen Run beginnen kannst. Bezahle die normalen Runstartkosten; dafür darfst du die erhaltenen Credits verwenden.\n\nWartung: 1 Aktion + 3 Credits: Entferne den Überlastungsmarker.\n\n(Überlastung: 1 Überlastungsmarker auf diese Karte; keine aktiven Fähigkeiten.)",
+          "1 Aktion: Erhalte 2 Credits.\n\nÜberlastung: 1 Aktion: Erhalte 4 Credits, dann beginne einen Run zu normalen Kosten. Nur nutzbar, wenn der Run nach dem Gewinn legal und bezahlbar ist.\n\nWartung: 1 Aktion + 3 Credits.\n\n(Überlastungsmarker: keine aktiven Fähigkeiten.)",
         capabilityText: [
           {
             capabilityKey: capabilityKey(

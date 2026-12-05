@@ -1,6 +1,6 @@
 # Deutsche Operations
 
-Stand: 03.12.2026
+Stand: 04.12.2026
 
 Alle 38 Operations aus Originalset, Proteus und Classic liegen mit eigenen
 Illustrationen, vollständigen deutschen CardSpec-Texten und ursprünglichen
@@ -28,13 +28,23 @@ bleibt offen. Die gemeinsame Quelle ist
 [operation-card-frame.mjs](../../../scripts/lib/operation-card-frame.mjs),
 eingebunden in die führenden gemeinsamen Renderquellen.
 
-Die ersten zehn Illustrationen sind durch den am 03.12.2026 freigegebenen
-Bildsatz ersetzt. Die weiteren 28 Motive setzen dieselbe Bildregie fort:
-Operations bilden keine fortlaufende Geschichte mit derselben Hauptfigur.
+Die Operations besitzen eigenständige Bildmotive und bilden keine
+fortlaufende Geschichte mit derselben Hauptfigur.
 Geräte, Architektur, Beobachtung und Arbeitsteams tragen jeweils den Vorgang
 der Karte. Wo Personen auftreten, unterscheiden sie sich in Alter,
 Erscheinungsbild, Kleidung und Rolle. Die Galerie wird auf ähnliche Gesichter,
 Frisuren, Posen und Bildaufbauten geprüft.
+
+Forderungseinzug zeigt eine Pfändung beim Frühstück: Ein wohlhabender
+Geschäftsmann im Seidenmorgenmantel hält verdutzt seine kleine Espressotasse,
+während sein schwebender Sportwagen neben der Dachterrasse in einer roten
+Pfändungsklammer abtransportiert wird. Die Forderung wird am persönlichen
+Luxus des Schuldners sichtbar. Gesicht, Tasse, vollständiger Wagen und
+Klammer bleiben im fertigen Kartenausschnitt erkennbar.
+Der Stimmungstext „Den Kaffee dürfen Sie behalten. Vorerst.“ stammt aus
+der deutschen CardSpec-Fassung und steht vollständig in kleinerer, kursiver
+Serifenschrift unter den Regeln. Die lokalisierte Bildprojektion übernimmt
+ihn als `localizedFlavorText`; Bildfenster und Regelschrift bleiben erhalten.
 
 Gesichter, Hände und wichtige Bauteile erhalten schon im Bild echten Abstand
 zu Titelzeile und Bildrändern. Das gefüllte Bildfenster verwendet weiterhin
