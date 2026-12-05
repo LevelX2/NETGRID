@@ -263,17 +263,20 @@ Decks sind damit noch nicht abschließend balanciert. Bericht und kompakte
 Nachweise liegen lokal vor; die Kontrollserie wird getrennt von älteren
 KI-Ständen in Registry und stabilem Backup geführt.
 
-„Mauerwerk zum Werkspreis“ 0.1.0 ergänzt ein Corp-Standarddeck mit 45 Karten,
+„Mauerwerk zum Werkspreis“ 0.2.0 führt ein Corp-Standarddeck mit 45 Karten,
 20 Agendapunkten und 15 ICE ausschließlich der Sorte Wall. Drei
 Kalibrierstationen und drei Chester Mix tragen örtlichen Rez- beziehungsweise
-Installationsrabatt; Stadtnetz Jerusalem ergänzt Wall-Rabatt und Stärke.
+Installationsrabatt. Je zwei Personalabbau und Systematischer Stellenabbau
+ergänzen eine schnelle 3/x-Wertung aus HQ für sechs Credits und drei Aktionen;
+zwei Nachtschicht ersetzen den großen Handnachschub.
 Boreas, Spundwand und Verbundwall treffen auf Kristallwall und Feuerwall:
 gedruckt im Mittel vier Rezkosten, mit einer örtlichen Kalibrierstation zwei.
 Zwei entwickelte Experimentelle KI bedrohen beim Zugriff den Wallbreaker;
 der notwendige Zugriff und die zwei Rezcredits bleiben Voraussetzungen.
-33 Karten stammen aus Wartungsfenster. DE-/EN-Anleitung, Decklegalität,
-Kartenpool-Auswahl und Matchstart sind fokussiert geprüft. Eine Siegquote
-oder vollständige KI-Ausführung der neuen Kombination ist noch nicht belegt.
+28 Karten stammen aus Wartungsfenster. DE-/EN-Anleitung, Decklegalität,
+Kartenpool-Auswahl und Matchstart sind fokussiert geprüft. Die KI führt den
+schnellen Wertungsweg in echten Partien aus; die Investitionsplanung für das
+bedingte Einkommen von Rechenzeit zu vermieten bleibt offen.
 
 „Salazar Toll Road“ 1.3.0 ersetzt beide Minotaur durch je einen Keeper und
 einen Mazer. Die Code Gates liefern feste Run-Ende-Subroutinen ohne
