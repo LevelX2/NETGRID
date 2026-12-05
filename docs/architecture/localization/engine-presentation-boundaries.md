@@ -17,6 +17,20 @@ keine pauschale Migration technischer Texte.
 | Privilegierte KI-Diagnose | Debug-Fehler in `page.tsx` → `features/debug` | Zulässige Diagnoseprosa nach bestehender Ausnahmeregistry. Kein neuer normaler Nutzerpfad daraus ableiten. |
 | Match-/Snapshot-IDs, Hashes, technische Capability-Keys | Engine, Decks, Server → Diagnose bzw. technische Felder | Machine-Daten; unverändert und locale-neutral. |
 
+Verdeckte Runner-Ressourceninstallationen nennen in DE/EN/FR ausdrücklich
+den öffentlichen Kartentyp. Der gemeinsame Chronikformatter liest dafür
+`hiddenRunnerResourceInstall`; Namen und Definitionen bleiben aus beiden
+Spielersichten in öffentlichen Einträgen verborgen. Die eigene bekannte
+Kartenansicht des Runners bleibt davon unabhängig. Die native Regression
+`apps/web/app/runner-resource-card-images.test.tsx` prüft alle 18 verdeckten
+Ressourcen samt Replay, beiden Sichten und gerenderten Chroniktexten.
+Öffentliche Creditvorräte aus Installationsfolgen bleiben auch im einfachen
+Chronikmodus als tatsächlicher Zugang sichtbar. Ihre strukturierten
+`add_hosted_credits`-Ergebnisse werden bei `install_card` nicht durch die
+zusätzliche Vorratsanzeige im ausführlichen Modus unterdrückt. Die native
+Ressourcenregression prüft den Zugang von zwölf Credits bei Manipulierte
+Anlagen sowie die Auszahlung von Kredit aus Chiba in beiden Modi.
+
 Ein bezahlter Icebreaker-Überlastungsbruch veröffentlicht
 `breakerEnteredMaintenance` erst nach validierter Quellenzahlung. Der gemeinsame
 Chronikformatter nennt Quelle, ICE und gebrochene Subroutinennummern sowie die
@@ -24,6 +38,14 @@ Abschaltung bis zur Wartung. Gruppen stammen aus `subroutineIndexes`; ein
 gewöhnlicher Einzelbruch behauptet keine Überlastung. Die gerenderte Regression
 `apps/web/app/crowbar-chronicle.test.tsx` deckt DE/EN/FR, beide Spielersichten,
 Stärkeschub, Einzelbruch, Gesamt-/Restbruch und Wartung ab.
+
+Die fortgesetzte Post-Pass-Derez-Familie zeigt Quelle, gerade passiertes ICE,
+Derez und fortgesetzten Run aus dem nativen öffentlichen Ergebnis. Die
+Credit-/Wartungsvariante nennt den tatsächlichen Preis und die Abschaltung
+bis zur Wartung; Selbsttrash nennt den endlichen Quellenverlust.
+`apps/web/app/post-pass-derez-chronicle.test.ts` prüft DE/EN/FR und beide
+Spielersichten bis zum gerenderten Chronikeintrag. Private Nachherquotes
+werden dafür weder benötigt noch veröffentlicht.
 
 Die normale HQ-ICE-Installation nach einer Wertung, das optionale Rezzen nach
 Archives-Installation, die ICE-Rezzahlung aus Vorräten und der freiwillige
@@ -85,6 +107,15 @@ Zusatzfolgen und effektveranlasste Rezzes behalten ihre eigenen Einträge.
 `apps/web/app/calibration-station-chronicle.test.tsx` prüft alle drei Sorten,
 DE/EN/FR, beide Sichten, Kosten, Gruppierung und unveränderte Ereignisse.
 
+Live-Chronik, Replay-Chronik und Aktionshinweise warten auf den erfolgreichen
+Abruf des öffentlichen Titelkatalogs, bevor sie Ereignisse formatieren. Die
+Chronik zeigt währenddessen einen lokalisierten Ladestatus und bei einem
+fehlgeschlagenen Abruf einen sichtbaren Fehler. Ein noch fehlender Kartentitel
+ist keine fehlende Engine-Ergebnisbindung. Die Bindungsprüfung bleibt nach
+dem Laden unverändert streng. `chronicle-rez-catalog-readiness.test.tsx`
+prüft den Lade-, Fehler- und Erfolgszustand mit nativen Rez-Ereignissen in
+DE/EN/FR aus beiden Sichten und mit englischer Kartensprache.
+
 Der Kartenauswahldialog zeigt die bekannte Quellenkarte sowie Aufforderung
 und vorhandene Effekthinweise oberhalb der Karten. Die Auswahl nach dem
 zusätzlichen Corp-Ziehen durch Strategic Planning Group erhält in der
@@ -116,6 +147,16 @@ zusätzlichen Identitäten aus verdeckten Zonen. Besondere private Ansichten
 behalten ihre bestehenden Quellen- und Zonenprüfungen. Auch nummerierte
 Matchangebote behalten diese Kartendaten, etwa beim Abwerfen aus HQ, beim
 Unterlegen aus dem Archiv, bei Rezzielen und bei Zahlungsquellen.
+
+Die Zugriffsrücknahme nach HQ übernimmt den aktuellen Preis aus strukturierter
+Choice-Metadatenbindung. Der gemeinsame Optionstyp `recover` erhält die gleiche
+Präsentation im nativen und nummerierten Matchangebot. Beginn, bezahlte
+Rückholung und Verzicht nennen öffentliche Quelle, getrashtes Ziel, Preis und
+tatsächlichen Überlastungszustand. Normale Wartung und die Auswahl-/Ergebnisfolge
+der offenen Archiv-Rückführung bleiben ebenfalls sichtbar. Nur die bereits
+offene gewählte Archivkarte wird dabei benannt; andere HQ- oder F&E-Identitäten
+werden nicht veröffentlicht. `apps/web/app/cold-storage-chronicle.test.tsx`
+prüft DE/EN/FR aus beiden Sichten bis zur gerenderten Chronik.
 
 Verteilte Entwicklungsmarker führen je Ziel eine `definitionId`; das
 Verschieben führt `sourceDefinitionId` und `targetDefinitionId`. So können
@@ -369,7 +410,7 @@ der handelnden Seite werden nicht vorangestellt. Ohne abgeschlossenes
 Ergebnis bezeichnet der Text die Nutzung beziehungsweise die begonnene
 Auswahl; geplante Mengen gelten weiterhin nicht als ausgeführt.
 
-Wartungsfenster verwendet diesen Vertrag auch für Einzelaktionen. Vorrangrelais,
+Wartungsfenster verwendet diesen Vertrag auch für Einzelaktionen. Helix R-4,
 Vorschuss und Die Stadt schläft nie nennen Credit- beziehungsweise Ziehergebnisse.
 Wartungsoperationen veröffentlichen ihre tatsächlich wiederhergestellten
 Ziele mit historischem Fort, Bereich und Position in
@@ -385,7 +426,7 @@ Boxenteams `repairedCardCount` und `paidRepairCredits` stammen aus der
 ausgeführten Reparatur und werden durch `public-card-ability-context.ts`
 veröffentlicht. ICE-Stärkeänderungen veröffentlichen dort ihren tatsächlichen
 Wert, `encounter_end` und das bekannte Begegnungsziel; gewöhnliche private
-Aktionsziele werden dadurch nicht öffentlich. Nachbild und Schichtplaner
+Aktionsziele werden dadurch nicht öffentlich. Nachbild und Tessa Ried, Disposition
 unterscheiden Vorbereitung und Ergebnis. Die bestätigten Auswahlfolgen von
 Aktentresor und Kaltarchiv sowie Phantomsenders vorzeitiges Trace-Ende besitzen
 eigene Texte.
@@ -506,6 +547,19 @@ Referenz; die Zielkarte übernimmt keine Details der Quelle. Wiederholte
 Nennungen bleiben verknüpft, längere vollständige Namen haben Vorrang vor
 enthaltenen kürzeren Namen. Ohne eindeutige öffentliche Identität entsteht
 keine Kartenverknüpfung; redigierte Einträge erhalten keine Referenzen.
+
+Öffentlich identifizierte Kartenbadges bleiben während des Katalogabrufs
+bedienbar. Ihr Tooltip zeigt den Ladezustand oder einen ausdrücklichen
+Ladefehler in DE/EN/FR. Erneuter Zeigerkontakt, Tastaturfokus oder Anklicken
+fordert fehlgeschlagene Details erneut beim gemeinsamen Katalogkoordinator
+an; laufende und bereits erfolgreiche Abrufe werden nicht dupliziert.
+Der Koordinator lädt nur weiterhin benötigte Definitions-IDs und behält
+die Grenze von zwei gleichzeitigen Abrufen. Nach erfolgreichem Nachladen
+zeigt derselbe Tooltip die Kartenvorschau. Live-Spiel und Replay verwenden
+diesen Pfad; eine fehlgeschlagene Anfrage deaktiviert kein Badge dauerhaft.
+`chronicle-rd-agenda-tooltip.test.tsx` prüft den nummerierten R&D-Zugriff
+mit Agendadiebstahl, Ladezustände und Redaktionsgrenzen;
+`catalog-detail-loader.test.ts` prüft den erneuten Abruf ohne Doppelanfragen.
 
 Nur öffentliche oder für die Betrachtungsseite freigegebene Ereignisfelder
 sind Datenquellen. Texte aus `label`, Regeltexten oder KI-Begründungen werden

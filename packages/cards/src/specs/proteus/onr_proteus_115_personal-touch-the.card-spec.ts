@@ -11,6 +11,12 @@ export const cardSpec = {
   text: {
     schemaVersion: "canonical-card-text-v1",
     rulesText: "Put a +1 strength counter on an icebreaker.",
+    localizations: {
+      de: {
+        title: "Die persönliche Note",
+        rulesText: "Lege einen +1-Stärke-Marker auf einen Icebreaker.",
+      },
+    },
   },
   rules: {
     schemaVersion: "card-rules-v1",

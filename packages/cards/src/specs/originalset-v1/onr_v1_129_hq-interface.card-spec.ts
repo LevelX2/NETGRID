@@ -12,6 +12,13 @@ export const cardSpec = {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
       "Whenever you access cards from HQ, access one additional card from HQ.",
+    localizations: {
+      de: {
+        title: "HQ-Schnittstelle",
+        rulesText:
+          "Immer wenn du auf Karten in HQ zugreifst, greife auf eine zusätzliche Karte in HQ zu.",
+      },
+    },
   },
   rules: {
     schemaVersion: "card-rules-v1",

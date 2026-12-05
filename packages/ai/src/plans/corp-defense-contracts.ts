@@ -112,6 +112,7 @@ export type CorpGenericDefenseSignal = CorpDefenseSignalBase & {
   choiceResolution?:
     | {
         kind: "root_to_hq";
+        paidCredits: number;
         choiceId: string;
         choiceSource: "successful_run.corp_root_to_hq";
         sourceStateVersion: number;

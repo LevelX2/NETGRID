@@ -72,6 +72,10 @@ const EN_ACTION_PRESENTATION_MESSAGES = {
   actionVirusHandIceTarget: "{card} · {server}, ICE {position}",
   actionVirusHandIceTargetShort: "{server} · ICE {position}",
   actionAdvance: "Advance",
+  actionAdvanceOneCounter: "Advance: +1 advancement counter",
+  actionAdvanceWithSources:
+    "Advance with {sources}: +{amount} advancement counters",
+  actionAdvanceSourcePosition: "{source} (position {position})",
   actionScore: "Score",
   actionRez: "Rez",
   actionRezWithX: "Rez with X={amount}",
@@ -233,7 +237,7 @@ const EN_ACTION_PRESENTATION_MESSAGES = {
     "{card}: trash to avoid 1 tag, then draw {draw} cards",
 
   choiceCorpHandArchiveRecovery:
-    "Overload: Pay 1 credit to return the trashed card to HQ",
+    "Overload: Pay {credits} {creditUnit} to return the trashed card to HQ",
   choicePromptCorpRootToHq:
     "Overload and pay {credits} credits to return 1 other agenda or node from this fort to HQ. Select no card to decline for free.",
   choicePromptCorpHandArchiveDiscard:
@@ -253,11 +257,13 @@ const EN_ACTION_PRESENTATION_MESSAGES = {
   choiceHqBottomSelect: "Select {card} to put under R&D",
   choiceHqBottomUnselect: "Remove {card} from the selection (position {position})",
   choicePromptCorpHandArchiveRecovery:
-    "Overload the source and pay 1 credit to return this trashed card to HQ?",
+    "Overload the source and pay {credits} {creditUnit} to return this trashed card to HQ?",
 
   choiceDecline: "Decline",
   choiceBid: "Bid {amount} {credits}",
   choicePromptRunnerDrawTax: "City Surveillance: pay 1 credit or take 1 tag?",
+  choicePromptRunStartExposure:
+    "Expose {count} unrezzed ice for {credits} credit(s) and put the source into maintenance, or decline",
   choicePromptGenericSelectCards: "Select cards",
   choicePromptOrderedCards: "Select the cards one by one in the desired order.",
   choicePromptCorpDrawBottomOne:
@@ -575,6 +581,10 @@ const DE_ACTION_PRESENTATION_MESSAGES: Record<
   actionVirusHandIceTarget: "{card} · {server}, ICE {position}",
   actionVirusHandIceTargetShort: "{server} · ICE {position}",
   actionAdvance: "Ausbauen",
+  actionAdvanceOneCounter: "Entwickeln: +1 Entwicklungsmarker",
+  actionAdvanceWithSources:
+    "Entwickeln mit {sources}: +{amount} Entwicklungsmarker",
+  actionAdvanceSourcePosition: "{source} (Position {position})",
   actionScore: "Scoren",
   actionRez: "Rezzen",
   actionRezWithX: "Mit X={amount} rezzen",
@@ -737,7 +747,7 @@ const DE_ACTION_PRESENTATION_MESSAGES: Record<
     "{card}: trashen, um 1 Tag zu vermeiden, dann {draw} Karten ziehen",
 
   choiceCorpHandArchiveRecovery:
-    "Überlastung: 1 Credit zahlen, um die getrashte Karte nach HQ zu nehmen",
+    "Überlastung: {credits} {creditUnit} zahlen, um die getrashte Karte nach HQ zu nehmen",
   choicePromptCorpRootToHq:
     "Überlasten und {credits} Credits zahlen, um 1 andere Agenda oder 1 anderen Node aus diesem Fort nach HQ zurückzunehmen. Ohne Kartenauswahl kostenfrei verzichten.",
   choicePromptCorpHandArchiveDiscard:
@@ -757,12 +767,14 @@ const DE_ACTION_PRESENTATION_MESSAGES: Record<
   choiceHqBottomSelect: "{card} zum Unterlegen unter R&D auswählen",
   choiceHqBottomUnselect: "{card} aus der Auswahl entfernen (Position {position})",
   choicePromptCorpHandArchiveRecovery:
-    "Die Quelle überlasten und 1 Credit zahlen, um diese getrashte Karte nach HQ zu nehmen?",
+    "Die Quelle überlasten und {credits} {creditUnit} zahlen, um diese getrashte Karte nach HQ zu nehmen?",
 
   choiceDecline: "Ablehnen",
   choiceBid: "{amount} {credits} bieten",
   choicePromptRunnerDrawTax:
     "City Surveillance: 1 Credit zahlen oder 1 Tag nehmen?",
+  choicePromptRunStartExposure:
+    "{count} ungerezzte ICE für {credits} Credit(s) aufdecken und die Quelle in Wartung versetzen, oder verzichten",
   choicePromptGenericSelectCards: "Karten auswählen",
   choicePromptOrderedCards: "Wähle die Karten nacheinander in der gewünschten Reihenfolge.",
   choicePromptCorpDrawBottomOne:
@@ -1079,6 +1091,10 @@ const FR_ACTION_PRESENTATION_MESSAGES: Record<
   actionVirusHandIceTarget: "{card} · {server}, glace {position}",
   actionVirusHandIceTargetShort: "{server} · glace {position}",
   actionAdvance: "Avancer",
+  actionAdvanceOneCounter: "Développer : +1 marqueur de développement",
+  actionAdvanceWithSources:
+    "Développer avec {sources} : +{amount} marqueurs de développement",
+  actionAdvanceSourcePosition: "{source} (position {position})",
   actionScore: "Valider",
   actionRez: "Activer",
   actionRezWithX: "Activer avec X={amount}",
@@ -1242,7 +1258,7 @@ const FR_ACTION_PRESENTATION_MESSAGES: Record<
     "{card} : effacer pour éviter 1 tag, puis piocher {draw} cartes",
 
   choiceCorpHandArchiveRecovery:
-    "Surcharge : payer 1 crédit pour reprendre la carte effacée en QG",
+    "Surcharge : payer {credits} {creditUnit} pour reprendre la carte effacée en QG",
   choicePromptCorpRootToHq:
     "Surcharger et payer {credits} crédits pour reprendre 1 autre projet ou nœud de ce fort en QG. Ne sélectionner aucune carte pour renoncer gratuitement.",
   choicePromptCorpHandArchiveDiscard:
@@ -1262,12 +1278,14 @@ const FR_ACTION_PRESENTATION_MESSAGES: Record<
   choiceHqBottomSelect: "Sélectionner {card} pour la placer sous R&D",
   choiceHqBottomUnselect: "Retirer {card} de la sélection (position {position})",
   choicePromptCorpHandArchiveRecovery:
-    "Surcharger la source et payer 1 crédit pour reprendre cette carte effacée en QG ?",
+    "Surcharger la source et payer {credits} {creditUnit} pour reprendre cette carte effacée en QG ?",
 
   choiceDecline: "Refuser",
   choiceBid: "Miser {amount} {credits}",
   choicePromptRunnerDrawTax:
     "City Surveillance : payer 1 crédit ou prendre 1 tag ?",
+  choicePromptRunStartExposure:
+    "Exposer {count} glaces non activées pour {credits} crédit(s) et mettre la source en maintenance, ou renoncer",
   choicePromptGenericSelectCards: "Choisir des cartes",
   choicePromptOrderedCards: "Sélectionnez les cartes une par une dans l’ordre souhaité.",
   choicePromptCorpDrawBottomOne:

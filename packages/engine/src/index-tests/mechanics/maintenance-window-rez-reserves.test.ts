@@ -173,7 +173,7 @@ describe("finite hosted ICE rez reserves", () => {
     ).toBe(false);
     expect(f.state.cardInstances[f.station!]!.counters?.bit).toBe(5);
   });
-  it("retains Work Order's paid action and real three-credit reduction while its separate rez payment is chosen", () => {
+  it("retains Switch It On, Please's paid action and real three-credit reduction while its separate rez payment is chosen", () => {
     const f = reserveFixture({
       agendas: 1,
       station: true,

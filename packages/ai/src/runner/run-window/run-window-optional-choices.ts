@@ -16,20 +16,17 @@ import {
   unresolvedChoiceFailure,
   type PendingChoice,
 } from "../../runtime/plan-bound-choice-contract";
-import { runnerExposeInstalledOpportunity } from "../expose-information/expose-installed-card-choice";
 import { runnerPrefersSuccessfulRunCredits } from "../../run-analysis/successful-run-credit-payoff";
 
 function family(choice: PendingChoice | undefined) {
   if (choice?.source.startsWith("pre_access.top_rd_reorder_prefix:"))
     return "rd_reorder" as const;
-  return choice?.source.startsWith("runner_run_start.expose_ice:")
-    ? ("expose" as const)
-    : choice?.source.startsWith("successful_run.credit_gain_replacement:")
-      ? ("credit_gain" as const)
-      : undefined;
+  return choice?.source.startsWith("successful_run.credit_gain_replacement:")
+    ? ("credit_gain" as const)
+    : undefined;
 }
 
-function boundOwner(
+export function boundOwner(
   input: AiDecisionInput,
   previous: ResidentPlanPortfolio | undefined,
 ) {
@@ -196,81 +193,7 @@ export function bindRunnerOptionalRunChoice(
         ? "gain_credits"
         : "access",
     ];
-  } else {
-    if (
-      !choice.sourceCardInstanceId ||
-      choice.source !==
-        `runner_run_start.expose_ice:${run.runId}:${choice.sourceCardInstanceId}:${input.playerView.stateVersion}` ||
-      choice.minSelections !== 0 ||
-      choice.maxSelections < 1 ||
-      choice.maxSelections > 2 ||
-      run.phase !== "approach_ice"
-    )
-      throw unresolvedChoiceFailure(
-        input,
-        action,
-        "The run-start exposure owner requires the exact current source, attacked fort and optional target range.",
-      );
-    const source = input.playerView.own.rig?.find(
-      (c) =>
-        c.instanceId === choice.sourceCardInstanceId &&
-        c.definitionId === choice.sourceCardDefinitionId &&
-        c.maintenance !== true,
-    );
-    const rules =
-      typeof choice.sourceCardDefinitionId === "number"
-        ? planningCardByDefinitionId(
-            choice.sourceCardDefinitionId,
-          )?.engine.fortRunWindows?.filter(
-            (r) => r.kind === "expose_unrezzed_ice_at_run_start",
-          )
-        : undefined;
-    const quotedPrice = rules?.[0]?.costs[0]?.amount;
-    const currentServer = input.playerView.servers.find(
-      (s) => s.id === run.attackedServerId,
-    );
-    if (
-      !source ||
-      rules?.length !== 1 ||
-      typeof quotedPrice !== "number" ||
-      !Number.isSafeInteger(quotedPrice) ||
-      quotedPrice <= 0 ||
-      !currentServer ||
-      choice.options.some(
-        (o) =>
-          o.metadata?.targetServerId !== run.attackedServerId ||
-          typeof o.metadata.targetIcePosition !== "number" ||
-          !Number.isSafeInteger(o.metadata.targetIcePosition) ||
-          o.metadata.targetIcePosition < 0 ||
-          !currentServer.ice[o.metadata.targetIcePosition] ||
-          currentServer.ice[o.metadata.targetIcePosition]!.rezzed === true ||
-          o.metadata.creditCost !== quotedPrice,
-      ) ||
-      new Set(choice.options.map((o) => o.metadata?.targetIcePosition)).size !==
-        choice.options.length
-    )
-      throw unresolvedChoiceFailure(
-        input,
-        action,
-        "Run-start exposure requires its canonical current installed source, credit price and distinct public ICE positions on the attacked fort.",
-      );
-    const opportunity = runnerExposeInstalledOpportunity(input);
-    const ranked = choice.options
-      .map((option) => ({
-        option,
-        position: opportunity.unseenPositions.find(
-          (p) =>
-            p.serverId === run.attackedServerId &&
-            p.area === "ice" &&
-            p.index === option.metadata?.targetIcePosition,
-        ),
-      }))
-      .filter((entry) => entry.position !== undefined)
-      .sort((a, b) => b.position!.index - a.position!.index);
-    selectedOptionIds = ranked
-      .slice(0, choice.maxSelections)
-      .map((e) => e.option.id);
-  }
+  } else throw Error("runner_optional_run_choice_family_invalid");
   result.portfolio.stateVersion = input.playerView.stateVersion;
   result.portfolio.runnerOptionalRunChoice = {
     choiceId: choice.choiceId,

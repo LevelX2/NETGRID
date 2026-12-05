@@ -15,7 +15,7 @@ import { applyPublicTraceStartContext } from "./game/events/public-trace-context
 import { applyPublicDamageContext } from "./game/events/public-damage-context";
 import {
   applyPublicHiddenZoneContext,
-  applyPublicHqBottomChoiceContext,
+  applyPublicHandArchiveChoiceContext,
 } from "./game/events/public-hidden-zone-context";
 import { applyPublicCardAbilityContext } from "./game/events/public-card-ability-context";
 import { applyPublicAdvancementCardProjection } from "./game/events/public-advancement-context";
@@ -883,6 +883,6 @@ export function publicContextForAction(
 
   applyPublicAdvancementCardProjection(state, legalAction, context, deps);
 
-  applyPublicHqBottomChoiceContext(state, context);
+  applyPublicHandArchiveChoiceContext(state, context);
   return context;
 }

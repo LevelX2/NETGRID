@@ -12,6 +12,13 @@ export const cardSpec = {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
       "Search your stack for a program. Show that program to the Corp, and then bring it into your hand. Shuffle your stack afterwards.",
+    localizations: {
+      de: {
+        title: "Temple-Microcode-Verkauf",
+        rulesText:
+          "Durchsuche deinen Stack nach einem Programm.\nZeige dieses Programm der Korp und nimm es dann auf deine Hand.\nMische danach deinen Stack.",
+      },
+    },
   },
   rules: {
     schemaVersion: "card-rules-v1",

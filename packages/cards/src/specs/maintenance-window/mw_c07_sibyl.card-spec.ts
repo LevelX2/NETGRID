@@ -11,10 +11,12 @@ export const cardSpec = {
   text: {
     schemaVersion: "canonical-card-text-v1",
     rulesText: "→ End the run unless the Runner pays 2 credits.",
+    flavorText: "She knew the answer. She only wanted to know what it was worth to you.",
     localizations: {
       de: {
         title: "Sibyl",
         rulesText: "→ Beende den Run, es sei denn, der Runner zahlt 2 Credits.",
+        flavorText: "Sie kannte die Antwort. Sie wollte nur sehen, was sie dir wert war.",
       },
     },
   },

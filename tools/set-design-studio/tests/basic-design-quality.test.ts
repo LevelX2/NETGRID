@@ -2501,6 +2501,173 @@ test("Zusätzliche Vorschläge bleiben im bestehenden Set und erhalten dessen Ka
   );
 });
 
+test("Ergänzungsauftrag bindet 16 neue Karten mit acht Karten je Seite und offenen Typen, ohne bestehende Freigaben zu ändern", (t) => {
+  const { store, open } = fixture(t);
+  const original = existingProject(store, 6, 6);
+  command(store, "start_basic_design", {
+    setId: original.projectId,
+    selection: { kind: "cards", targetIds: ["card:s1"] },
+  });
+  drain(store);
+  approve(store);
+  drain(store);
+  const existingCard = structuredClone(store.snapshot().basicDesignCards[0]!);
+  const selection = {
+    kind: "additions",
+    count: 16,
+    sideCounts: { runner: 8, corp: 8 },
+  };
+  const directives =
+    "Tagging, Schaden und Traces mit vielseitigen Karten bereichern.";
+  command(store, "start_basic_design", {
+    setId: original.projectId,
+    selection,
+    directives,
+  });
+  const order = store.basicDesign()!;
+  assert.equal(order.set.id, original.projectId);
+  assert.deepEqual(order.scope.selector, selection);
+  assert.equal(order.directives, directives);
+  assert.equal(order.approval, null);
+  assert.equal(new Set(order.scope.targetIds).size, 16);
+  for (const side of ["runner", "corp"])
+    assert.equal(
+      order.scope.targets.filter((target) => target.side === side).length,
+      8,
+    );
+  assert.ok(order.scope.targets.every((target) => target.cardType === null));
+  assert.deepEqual(
+    store.projects.getProject(original.projectId).artifactHeads,
+    original.heads,
+  );
+  assert.deepEqual(
+    store
+      .snapshot()
+      .basicDesignCards.find((card) => card.targetId === "card:s1"),
+    existingCard,
+  );
+
+  const work = claim(store);
+  assert.equal(work.input.basicDesign!.scope.targets.length, 16);
+  assert.equal(work.input.basicDesign!.directives, directives);
+  assert.equal(work.input.setOverview.length, 22);
+  const sketches = order.scope.targets.map((target, index) => ({
+    targetId: target.id,
+    side: target.side,
+    cardType:
+      target.side === "runner"
+        ? index % 2
+          ? "program"
+          : "resource"
+        : index % 2
+          ? "ice"
+          : "operation",
+    workingTitle: `Neue Karte ${index + 1}`,
+    effect: "Eine eigenständige Wirkung.",
+    workingValues: "2 Credits",
+    function: "Unterstützt den beauftragten Bereich.",
+    strengths: "Vielseitig einsetzbar.",
+    weaknesses: "Benötigt Vorbereitung.",
+  }));
+  assert.equal(basicSketches(sketches, order.scope.targets).length, 16);
+  assert.throws(
+    () =>
+      basicSketches(
+        [{ ...sketches[0], side: "corp" }, ...sketches.slice(1)],
+        order.scope.targets,
+      ),
+    { code: "BASIC_DESIGN_SCOPE_MISMATCH" },
+  );
+  assert.throws(
+    () =>
+      basicSketches(
+        [{ ...sketches[0], cardType: "ice" }, ...sketches.slice(1)],
+        order.scope.targets,
+      ),
+    { code: "BASIC_DESIGN_SCOPE_MISMATCH" },
+  );
+  store.close();
+  const reopened = open();
+  assert.deepEqual(reopened.basicDesign()!.scope.selector, selection);
+  assert.equal(reopened.basicTargets(original.projectId).targets.length, 22);
+  assert.deepEqual(
+    reopened
+      .snapshot()
+      .basicDesignCards.find((card) => card.targetId === "card:s1"),
+    existingCard,
+  );
+});
+
+test("Ergänzungsaufträge erlauben einseitige und ungerade Aufteilungen und weisen ungültige Vorgaben atomar ab", (t) => {
+  const { store } = fixture(t);
+  const original = existingProject(store, 6, 6);
+  const selection = {
+    kind: "additions",
+    count: 16,
+    sideCounts: { runner: 8, corp: 8 },
+  };
+  const invalid = [
+    ...[0, 81, 1.5, "16", undefined].map((count) => ({
+      selection: { ...selection, count },
+      code: "BASIC_DESIGN_ADDITION_COUNT_INVALID",
+    })),
+    ...[
+      null,
+      undefined,
+      { runner: 8, corp: 7 },
+      { runner: -1, corp: 17 },
+      { runner: 7.5, corp: 8.5 },
+      { runner: "8", corp: 8 },
+    ].map((sideCounts) => ({
+      selection: { ...selection, sideCounts },
+      code: "BASIC_DESIGN_ADDITION_SPLIT_INVALID",
+    })),
+    ...[undefined, "   ", "x".repeat(12001)].map((directives) => ({
+      selection,
+      directives,
+      code: "INVALID_INPUT",
+    })),
+  ];
+  for (const entry of invalid) {
+    const { serverTime: beforeTime, ...before } = store.snapshot();
+    const { code, ...payload } = entry;
+    assert.throws(
+      () =>
+        command(store, "start_basic_design", {
+          setId: original.projectId,
+          directives: "Neue vielseitige Karten entwickeln.",
+          ...payload,
+        }),
+      { code },
+    );
+    const { serverTime: afterTime, ...after } = store.snapshot();
+    assert.deepEqual(after, before);
+  }
+  for (const sideCounts of [
+    { runner: 1, corp: 0 },
+    { runner: 0, corp: 1 },
+    { runner: 7, corp: 8 },
+    { runner: 40, corp: 40 },
+  ]) {
+    command(store, "start_basic_design", {
+      setId: original.projectId,
+      selection: {
+        kind: "additions",
+        count: sideCounts.runner + sideCounts.corp,
+        sideCounts,
+      },
+      directives: "Neue vielseitige Karten entwickeln.",
+    });
+    const order = store.basicDesign()!;
+    for (const side of ["runner", "corp"] as const)
+      assert.equal(
+        order.scope.targets.filter((target) => target.side === side).length,
+        sideCounts[side],
+      );
+    assert.equal(order.approval, null);
+  }
+});
+
 test("Zusätzliche Einzelfreigabe bindet nur ihren neuen Slot und startet nach Fachprüfung die Produktion", (t) => {
   const { store } = fixture(t, false, true);
   const original = existingProject(store, 2, 2);

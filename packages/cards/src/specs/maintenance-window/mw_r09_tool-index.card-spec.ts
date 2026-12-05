@@ -18,6 +18,7 @@ export const cardSpec = {
     ],
     rulesText:
       "Spend an action and 1 credit and trash Ariadne’s Thread: Search your stack. You may reveal 1 program without the icebreaker subtype from it and add it to your hand. Then shuffle your stack.",
+    flavorText: "No hero waited at the other end. Just the right tool.",
     localizations: {
       de: {
         capabilityText: [
@@ -29,6 +30,7 @@ export const cardSpec = {
         title: "Ariadnes Faden",
         rulesText:
           "Eine Aktion, 1 Credit, trashe Ariadnes Faden: Durchsuche deinen Stack. Du darfst daraus 1 Programm ohne den Subtyp Icebreaker vorzeigen und auf die Hand nehmen. Mische danach deinen Stack.",
+        flavorText: "Am anderen Ende wartete kein Held. Nur das richtige Werkzeug.",
       },
     },
   },

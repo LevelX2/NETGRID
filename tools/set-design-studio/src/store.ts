@@ -4,6 +4,7 @@ import { isDeepStrictEqual } from "node:util";
 import { performance } from "node:perf_hooks";
 import { mkdirSync } from "node:fs";
 import { approveDesignCard } from "./basic-design-release.ts";
+import { basicDesignAdditionScope } from "./basic-design-additions.ts";
 import {
   productionStages,
   type ProductionStage,
@@ -1766,7 +1767,10 @@ export class StudioStore {
           422,
         );
         const value = p.selection as Record<string, unknown>;
-        if (value.kind === "seeds") {
+        if (value.kind === "additions") {
+          ({ targets, selector } = basicDesignAdditionScope(set.id, value));
+          textValue(p.directives, "Auftragstext", 12000);
+        } else if (value.kind === "seeds") {
           ensure(
             Array.isArray(value.seeds) &&
               value.seeds.length > 0 &&
@@ -1874,9 +1878,11 @@ export class StudioStore {
         id: randomUUID(),
         title:
           p.title === undefined
-            ? targets.length === 1
-              ? `${targets[0]!.title} überarbeiten`
-              : `${set.title} · Grunddesign`
+            ? selector.kind === "additions"
+              ? `${set.title} · ${targets.length} neue Karten`
+              : targets.length === 1
+                ? `${targets[0]!.title} überarbeiten`
+                : `${set.title} · Grunddesign`
             : textValue(p.title, "Auftragstitel", 160),
         runId: "",
         set,

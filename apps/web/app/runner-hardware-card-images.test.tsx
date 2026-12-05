@@ -1,0 +1,223 @@
+import { createHash } from "node:crypto";
+import { readFileSync } from "node:fs";
+import { renderToStaticMarkup } from "react-dom/server";
+import { IntlProvider } from "use-intl/react";
+import { createTranslator } from "use-intl/core";
+import { describe, expect, it } from "vitest";
+import { createRuntimeCardsById } from "@netgrid/catalog";
+import { applyAction, getLegalActions, getPlayerView } from "@netgrid/engine";
+import type { PublicGameEvent } from "@netgrid/shared";
+import { runnerHardwareCardImageData } from "@netgrid/runtime-data/display-assets";
+import {
+  cardImageLanguage,
+  fullCardImageAsset,
+  localizedCardTitle,
+} from "./card-image-manifest";
+import { localCardImageUrl } from "../features/cards/card-image-service";
+import { CardView } from "../features/cards/CardView";
+import { DeckCardThumb } from "../features/decks/DeckCardThumb";
+import { CardImagePreferenceContext } from "../features/cards/card-display-settings";
+import { lookupCardImage } from "./api/card-images/card-image-lookup";
+import { formatChronicleEvent, type ChronicleTranslate } from "./chronicle";
+import { chronicleContextByEventId } from "../features/chronicle/ChroniclePanel";
+import de from "../messages/de.json";
+import en from "../messages/en.json";
+import fr from "../messages/fr.json";
+import {
+  fortFixture,
+  assertReplay,
+} from "../../../tests/maintenance-window/fort-strength-relay/fixture";
+import {
+  moveRunnerCardToGrip,
+  scoreRunnerAgendaForTest,
+} from "../../../packages/engine/src/test-fixtures/mechanic-smoke-fixtures";
+
+const cards = createRuntimeCardsById();
+const messages = { de, en, fr };
+
+function nativeInstallations(cardId: number) {
+  const fixture = fortFixture([], 622, [], [cardId]);
+  if (cardId === 331) {
+    const agenda = Object.values(fixture.state.cardInstances).find(
+      (instance) => cards[instance.definitionId]?.type === "agenda",
+    );
+    if (!agenda) throw Error("Missing agenda for additional install cost");
+    scoreRunnerAgendaForTest(fixture.state, agenda.definitionId);
+  }
+  const source = moveRunnerCardToGrip(fixture.state, cardId);
+  const offers = getLegalActions(fixture.state, "runner").filter(
+    (action) => action.type === "install_card" && action.source === source,
+  );
+  expect(offers.length).toBeGreaterThan(0);
+  return offers.map((action) => {
+    const result = applyAction(fixture.state, {
+      matchId: fixture.state.matchId,
+      side: "runner",
+      actionId: action.actionId,
+      clientKnownStateVersion: fixture.state.stateVersion,
+    });
+    if (!result.ok) throw Error(result.error.message);
+    expect(result.state.runner.rig.hardware).toContain(source);
+    assertReplay(fixture.state, result.state);
+    const visibleEvent = (viewer: "runner" | "corp"): PublicGameEvent => {
+      const event = getPlayerView(result.state, viewer).publicEvents.at(-1);
+      if (
+        event?.type !== "install_card" ||
+        event.publicPayload.cardDefinitionId !== cardId
+      )
+        throw Error(`Missing native installation event: ${cardId}/${viewer}`);
+      return event;
+    };
+    return { runner: visibleEvent("runner"), corp: visibleEvent("corp") };
+  });
+}
+describe("old-set Hardware cards are complete bilingual NETGRID faces", () => {
+  it("covers exactly the 40 registered Hardware cards and serves both actual image editions", async () => {
+    const expected = Object.values(cards).filter(
+      (c) =>
+        ["originalset-v1", "proteus", "classic"].includes(c.setId) &&
+        c.type === "hardware",
+    );
+    expect(
+      runnerHardwareCardImageData.cards
+        .map((c) => c.cardId)
+        .sort((a, b) => a - b),
+    ).toEqual(expected.map((c) => c.catalogCardId).sort((a, b) => a - b));
+    expect(expected).toHaveLength(40);
+    for (const entry of runnerHardwareCardImageData.cards) {
+      const card = cards[entry.cardId]!;
+      expect(entry.printingId).toBe(card.printingId);
+      expect(entry.subtypes).toEqual(card.subtypes);
+      expect(entry.header).toEqual({
+        installCost: card.numeric.installCost,
+      });
+      expect(entry.title).toEqual({
+        en: card.title,
+        de: card.localizations!.de!.title,
+      });
+      const artwork = readFileSync(
+        new URL(
+          `../../../data/card-assets/runner-hardware/${entry.artwork.file}`,
+          import.meta.url,
+        ),
+      );
+      expect(createHash("sha256").update(artwork).digest("hex")).toBe(
+        entry.artwork.sha256,
+      );
+      for (const language of ["de", "en"] as const) {
+        const face = entry[language];
+        expect(cardImageLanguage(entry.cardId, language)).toBe(language);
+        expect(fullCardImageAsset(entry.cardId, language)).toMatchObject({
+          printingId: entry.printingId,
+          file: face.file,
+          sha256: face.sha256,
+        });
+        const url = localCardImageUrl(entry.cardId, { language })!;
+        const result = await lookupCardImage(
+          String(entry.cardId),
+          new URL(url, "http://netgrid.local").href,
+        );
+        expect(result).toMatchObject({
+          kind: "generated",
+          printingId: entry.printingId,
+          relativePath: face.file,
+          contentHash: face.sha256,
+          versioned: true,
+        });
+        const bytes = readFileSync(result!.absolutePath);
+        expect(createHash("sha256").update(bytes).digest("hex")).toBe(
+          face.sha256,
+        );
+        expect([bytes.readUInt32BE(16), bytes.readUInt32BE(20)]).toEqual([
+          756, 1056,
+        ]);
+        expect(face.layout.ruleFont).toBeGreaterThanOrEqual(28);
+        expect(face.layout.bottom).toBeLessThanOrEqual(face.layout.limit);
+      }
+      expect(cardImageLanguage(entry.cardId, "fr")).toBe("en");
+      expect(localizedCardTitle(entry.cardId, "de")).toBe(entry.title.de);
+    }
+  });
+  it("keeps deck/game images free of a second printed frame, name or set badge", () => {
+    for (const entry of runnerHardwareCardImageData.cards)
+      for (const cardLanguage of ["de", "en"] as const) {
+        const html = renderToStaticMarkup(
+          <IntlProvider locale="de" messages={de} timeZone="UTC">
+            <CardImagePreferenceContext.Provider
+              value={{
+                cardLanguage,
+                cardImageSourcePreference: "netgrid",
+                showSetBadges: true,
+              }}
+            >
+              <DeckCardThumb
+                cardId={entry.cardId}
+                title={entry.title.en}
+                cardType="hardware"
+                rulesText="Already printed"
+              />
+              <CardView
+                card={{
+                  instanceId: "visible",
+                  definitionId: entry.cardId,
+                  title: entry.title.en,
+                  type: "hardware",
+                  known: true,
+                  setShortLabel: entry.sourceSetId,
+                  rulesText: "Already printed",
+                }}
+                displayMode="placeholder"
+              />
+            </CardImagePreferenceContext.Provider>
+          </IntlProvider>,
+        );
+        expect(html).toContain(`v=${entry[cardLanguage].sha256}`);
+        expect(
+          html.match(new RegExp(`v=${entry[cardLanguage].sha256}`, "g")),
+        ).toHaveLength(2);
+        expect(html).not.toContain('class="cardImageSetBadge"');
+        expect(html).not.toContain('class="cardTitle"');
+        expect(html).not.toContain('class="cardRulesPreview"');
+      }
+  });
+  it("uses native installation variants and displayed names in every UI language and both player views", () => {
+    for (const entry of runnerHardwareCardImageData.cards)
+      for (const installation of nativeInstallations(entry.cardId))
+        for (const locale of ["de", "en", "fr"] as const)
+          for (const cardLanguage of ["de", "en"] as const)
+            for (const viewer of ["runner", "corp"] as const) {
+              const event = installation[viewer];
+              const translate = createTranslator({
+                locale,
+                messages: messages[locale],
+                namespace: "Chronicle",
+              }) as unknown as ChronicleTranslate;
+              const localizations = cards[entry.cardId]?.localizations;
+              if (!localizations?.de)
+                throw Error(
+                  `Missing canonical Hardware translation: ${entry.cardId}`,
+                );
+              const context = chronicleContextByEventId(
+                [event],
+                {},
+                {
+                  cardLanguage,
+                  cardPresentationsById: {
+                    [entry.cardId]: {
+                      title: entry.title.en,
+                      type: "hardware",
+                      localizations,
+                    },
+                  },
+                  translate,
+                },
+              )[event.eventId]!;
+              const result = formatChronicleEvent(event, viewer, {
+                ...context,
+                translate,
+              });
+              expect(result.cardTitle).toBe(entry.title[cardLanguage]);
+              expect(result.title).toContain(entry.title[cardLanguage]);
+            }
+  }, 60000);
+});

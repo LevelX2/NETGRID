@@ -167,8 +167,20 @@ export function advanceRunnerRunStartExposure(
       kind: "select_cards",
       visibility: "hidden_info_barrier",
       stateVersion: state.stateVersion + 1,
-      prompt:
-        "Ein oder zwei ungerezzte ICE exposen (1 Credit und Quellenwartung), oder verzichten",
+      presentationKey: "run_start_exposure",
+      runnerRunStartExposure: {
+        schemaVersion: 1,
+        runId: run.runId,
+        stateVersion: state.stateVersion + 1,
+        sourceCardInstanceId: source.sourceCardId,
+        sourceDefinitionId: source.sourceDefinitionId,
+        sourceAbilityId: source.capabilityId,
+        serverId: server.id,
+        creditCost: rule.costs[0].amount,
+        minTargets: rule.min,
+        maxTargets: Math.min(rule.max, targets(state).length),
+      },
+      prompt: `${rule.min}–${Math.min(rule.max, targets(state).length)} ungerezzte ICE exposen (${rule.costs[0].amount} Credit(s) und Quellenwartung), oder verzichten`,
       minSelections: 0,
       maxSelections: Math.min(rule.max, targets(state).length),
       options: targets(state).map((id) => ({
@@ -188,6 +200,9 @@ export function advanceRunnerRunStartExposure(
       runStartExposeChoice: true,
       runStartExposeChoiceSourceDefinitionId: source.sourceDefinitionId,
       runStartExposeCapabilityId: source.capabilityId,
+      runStartExposeCreditCost: rule.costs[0].amount,
+      runStartExposeMinTargets: rule.min,
+      runStartExposeMaxTargets: Math.min(rule.max, targets(state).length),
       serverId: run.attackedServerId,
     };
     return true;
@@ -222,6 +237,19 @@ export function resolveRunnerRunStartExposureChoice(
     choice.stateVersion !== state.stateVersion ||
     choice.sourceCardInstanceId !== source.sourceCardId ||
     choice.sourceCardDefinitionId !== source.sourceDefinitionId ||
+    choice.runnerRunStartExposure?.schemaVersion !== 1 ||
+    choice.runnerRunStartExposure.sourceCardInstanceId !==
+      source.sourceCardId ||
+    choice.runnerRunStartExposure.sourceDefinitionId !==
+      source.sourceDefinitionId ||
+    choice.runnerRunStartExposure.serverId !== run.attackedServerId ||
+    choice.runnerRunStartExposure.sourceAbilityId !== source.capabilityId ||
+    choice.runnerRunStartExposure.creditCost !== rule.costs[0].amount ||
+    choice.runnerRunStartExposure.minTargets !== rule.min ||
+    choice.runnerRunStartExposure.maxTargets !==
+      Math.min(rule.max, targets(state).length) ||
+    choice.runnerRunStartExposure.runId !== run.runId ||
+    choice.runnerRunStartExposure.stateVersion !== state.stateVersion ||
     action.expiresAtStateVersion !== state.stateVersion ||
     action.payload?.choiceId !== choice.choiceId ||
     player.selectedChoices?.choiceId !== choice.choiceId ||

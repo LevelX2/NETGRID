@@ -1,3 +1,4 @@
+import { boundRunStartExposureProjection } from "../runner/run-window/run-window-start-exposure";
 import { currentRunnerProgramSwapFacts } from "../actions/runner-program-swap-facts";
 import { runnerInstallSourceInstanceId } from "../runtime/runner-action-source-facts";
 import { isRemoteServerId } from "@netgrid/shared";
@@ -828,10 +829,11 @@ function offersForHeads(params: {
       (entry) => entry.actionId === head.currentBinding.actionId,
     );
     if (!candidate) return [];
-    const currentStepProjection = boundCurrentStepProjection(
-      params.input,
-      candidate,
-    );
+    const currentStepProjection =
+      boundRunStartExposureProjection(
+        params.input,
+        record.route.instance.moduleState,
+      ) ?? boundCurrentStepProjection(params.input, candidate);
     const dependencyVariants =
       record.dependencyCandidateIds.length > 0
         ? [record.dependencyCandidateIds]

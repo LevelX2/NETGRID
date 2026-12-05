@@ -51,6 +51,7 @@ Hilfsfunktion und einem kurzfristig grünen Einzeltest vor.
 
 ## Daten- und Engine-Grenzen
 
+- Ein entdeckter Plan oder `ai_supported`-Hint belegt keine ausführbare Linie. Neue Zusatzpreise müssen den tatsächlichen Plan-Kopf durch Kostenprüfung und Zugrestsuche bis zur nativen Ausführung tragen. Quellenabschaltung und daraus folgende Kapazitätsverluste werden dabei aus aktuellen Engine-Fakten übernommen. Bedingte Engine-Stärken werden weder lokal addiert noch begrenzt. Optionale Ressourcenentscheidungen einschließlich Verzicht sind bewertete Steps des Fachowners; Ausführungsbinder reichen deren unveränderte Auswahl und tatsächliche Kosten weiter.
 - Die KI konsumiert nur side-sichere `PlayerView`, side-gefilterte
   `PublicEvents`, vorhandene `LegalActions` und ausdrücklich erlaubte
   Metadaten.
@@ -65,11 +66,34 @@ Hilfsfunktion und einem kurzfristig grünen Einzeltest vor.
   ohne behauptete Zahlenwerte. Unabhängige CardSpec-Parameter werden weder
   auseinander abgeleitet noch auf bisher vorkommende Kombinationen begrenzt.
   Dafür gilt der [gemeinsame Erweiterungsvertrag](../../docs/architecture/central-card-specification-and-registry-target-state-2026-08-09.md#generische-engine-primitive-bleiben-eigenständig).
+- Bei Brettänderungen alle betroffenen Empfänger nach vollständigen Kosten
+  neu quotieren: Ein lokales Zielprofil beweist keine Invarianz relativer ICE,
+  dynamischer Subroutinen oder passiver Rigbeiträge. Die Mechanikerkennung
+  umfasst die ganze Kostenunion; Wiederverwendung und Reparierbarkeit werden
+  getrennt bewertet. Aktuelle Aktion und bedingte Vorbereitung teilen den
+  Engine-Übergang, behalten aber getrennte Zeit- und Angebotsbindungen.
 - Timeout- oder ungültige Entscheidungen müssen sicher und sichtbar
   fail-closed behandelt werden; ein generischer Verhaltensfallback darf keine
   fehlende Plan- oder Domainlogik kaschieren.
 
+- Bei installierten Quellen mit späterer Reaktion den nativen Vorbereitungskopf
+  vor Installation sowie Rezzen und gegebenenfalls Reparatur prüfen. Typisierte
+  Hints bis durch Generat und gemeinsames Semantikprofil zum bestehenden Owner
+  verfolgen. Zugriffskosten, alternative Zahlungswege und zweckgebundene Mittel
+  aus Engine-Fakten lesen; Choice-Preis und Verzicht auch in der Zugprojektion
+  binden. Eine bedingte spätere Wirkung wird nicht vor ihrem Timing beansprucht.
+
 ## Pflichtnachweis für KI-Fixes
+
+- Ein erkannter fristgebundener Bedarf ist erst durch den tatsächlichen Plan-
+  und Zuglinienkopf belegt. Native Gegenfälle schließen konkurrierende Aufbau-
+  und Geldrouten sowie alle nötigen Folgeaktionen ein. Pflichtziehfehler und
+  andere irreversible Fristen erhalten ihren bestehenden Survival-Claim;
+  ein optionaler Puffer behält seine niedrigere Dringlichkeit.
+- Current-Step-Preise optionaler Choices konsumieren die kanonisch gebundene
+  Ownerwahl und den aktuellen Enginepreis. Sie treffen keine erneute Wahl.
+  Auslaufende Mittel sind kein künftiges Guthaben; Quellenwartung, Reparatur,
+  Kapazität und bekannte Pflichten gehören zum gemeinsamen Budgetnachweis.
 
 - Test mit realistischem `PlayerView` und echten beziehungsweise exakt
   nachgebildeten `LegalActions`.

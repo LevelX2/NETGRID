@@ -103,7 +103,7 @@ function render(
   );
 }
 
-describe("Restoration Blueprint as a normal main-phase action", () => {
+describe("From the Wreckage as a normal main-phase action", () => {
   beforeEach(() => renderedButtons.mockClear());
 
   it.each(["de", "en", "fr"] as const)(
@@ -311,7 +311,7 @@ describe("Restoration Blueprint as a normal main-phase action", () => {
           ];
           const text = items.map((item) => item.title).join("\n");
           expect(text).toContain(
-            locale === "de" ? "Wiederaufbauplan" : "Restoration Blueprint",
+            locale === "de" ? "Aus den Resten" : "From the Wreckage",
           );
           expect(text).toContain("Sterdroid");
           expect(text).not.toMatch(

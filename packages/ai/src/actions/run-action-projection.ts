@@ -1,3 +1,4 @@
+import { validateRunEncounterProjectionQuote } from "./run-encounter-projection-facts";
 import {
   canonicalCapabilityId,
   planningCardByDefinitionId,
@@ -1303,8 +1304,11 @@ function boundRunEncounterStrengthDelta(
     ability.effects[0].encounterIceStrengthDelta === raw &&
     action.payload?.cardImplementationAbilityId ===
       action.abilityRef?.sourceAbilityId;
+  const quote = validateRunEncounterProjectionQuote(action);
   if (
     canonical &&
+    quote &&
+    quote.stateVersion === input.playerView.stateVersion &&
     input.playerView.run === undefined &&
     action.type === "play_event" &&
     action.payload?.runnerEventRun === true &&

@@ -1,4 +1,8 @@
 import {
+  normalAdvanceActionPresentation,
+  normalAdvancePresentationActions,
+} from "./normal-advance-actions";
+import {
   optionBidAmount,
   optionPresentation,
   optionServer,
@@ -1221,7 +1225,7 @@ export function splitLegalActions(actions: LegalAction[]): {
 } {
   const primaryActions: LegalAction[] = [];
   const contextualActions: LegalAction[] = [];
-  for (const action of actions) {
+  for (const action of normalAdvancePresentationActions(actions)) {
     if (isContextualLegalAction(action)) {
       if (!hasSelectableActionContext(action)) {
         warnContextlessLegalAction(action);
@@ -1513,11 +1517,14 @@ export function cardActionModePresentation(
   cardPresentationsById?: PublicCardPresentationsById,
   locale: AppLocale = "de",
 ) {
-  return virusHandActionPresentation(
-    action,
-    cardPresentationsById,
-    locale,
-    (server) => localizedServerDisplayLabel(server, locale),
+  return (
+    normalAdvanceActionPresentation(action, cardPresentationsById, locale) ??
+    virusHandActionPresentation(
+      action,
+      cardPresentationsById,
+      locale,
+      (server) => localizedServerDisplayLabel(server, locale),
+    )
   );
 }
 
@@ -2495,7 +2502,7 @@ export function contextualCardActionLabel(
 export function orderedCardContextActions(
   actions: LegalAction[],
 ): LegalAction[] {
-  return actions
+  return normalAdvancePresentationActions(actions)
     .map((action, index) => ({ action, index }))
     .sort((left, right) => {
       const leftPriority = cardContextActionOrderPriority(left.action);
@@ -5349,10 +5356,13 @@ export function choiceOptionPresentationLabel(
     case "trace_corp_payment":
       return cardTitle ?? option.label;
     case "corp_hand_archive_recovery":
-      if (option.id === "pass")
+      if (optionPresentation(option) === "pass")
         return actionPresentationText(locale, "choicePass");
-      if (option.id === "recover")
-        return actionPresentationText(locale, "choiceCorpHandArchiveRecovery");
+      if (optionPresentation(option) === "recover")
+        return actionPresentationText(locale, "choiceCorpHandArchiveRecovery", {
+          credits: recoveryChoiceCreditCost(choice),
+          creditUnit: creditLabel(recoveryChoiceCreditCost(choice)),
+        });
       break;
     case "delayed_install_destination":
       if (optionPresentation(option) === "rig")
@@ -6217,6 +6227,26 @@ function encounterAugmentationAmount(
   return amount;
 }
 
+function recoveryChoiceCreditCost(
+  choice: NonNullable<PlayerView["pendingChoice"]>,
+): number {
+  const option = choice.options.find(
+      (o) => optionPresentation(o) === "recover",
+    ),
+    cost = option?.metadata?.creditCost;
+  if (
+    !option ||
+    !option.metadata ||
+    typeof cost !== "number" ||
+    !Number.isSafeInteger(cost) ||
+    cost < 0 ||
+    option.metadata.sourceCardInstanceId !== choice.sourceCardInstanceId ||
+    option.metadata.maintenanceSourceCardId !== choice.sourceCardInstanceId
+  )
+    throw Error("corp_access_recovery_presentation_price_unbound");
+  return cost;
+}
+
 export function choicePromptPresentationLabel(
   choice: NonNullable<PlayerView["pendingChoice"]>,
   locale: AppLocale | string = "de",
@@ -6295,12 +6325,38 @@ export function choicePromptPresentationLabel(
       return actionPresentationText(
         locale,
         "choicePromptCorpHandArchiveRecovery",
+        {
+          credits: recoveryChoiceCreditCost(choice),
+          creditUnit: actionPresentationNoun(
+            locale,
+            "credit",
+            recoveryChoiceCreditCost(choice),
+          ),
+        },
       );
     case "delayed_install_destination":
       return actionPresentationText(
         locale,
         "choicePromptDelayedInstallDestination",
       );
+    case "run_start_exposure": {
+      const quote = choice.runnerRunStartExposure;
+      if (
+        !quote ||
+        quote.stateVersion !== choice.stateVersion ||
+        quote.maxTargets !== choice.maxSelections ||
+        !Number.isSafeInteger(quote.creditCost) ||
+        quote.creditCost <= 0
+      )
+        throw Error("choice_run_start_exposure_presentation_missing");
+      return actionPresentationText(locale, "choicePromptRunStartExposure", {
+        count:
+          quote.minTargets === quote.maxTargets
+            ? quote.maxTargets
+            : `${quote.minTargets}–${quote.maxTargets}`,
+        credits: quote.creditCost,
+      });
+    }
     case "generic_select_cards":
       return actionPresentationText(locale, "choicePromptGenericSelectCards");
     case "corp_draw_extra_then_bottom_one":
