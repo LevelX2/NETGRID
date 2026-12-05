@@ -4,7 +4,7 @@ import { chromium } from "@playwright/test";
 import { cardSvg, geometry, normalCardGeometry, templateCard, WIDTH, HEIGHT } from "../../docs/ui-designsets/maintenance-window/frames.mjs";
 import { layoutCardFaces } from "./card-face-layout.mjs";
 import { ruleTextGroups } from "./card-rule-symbols.mjs";
-import { RUNNER_FRAME_PROFILES, runnerStrengthFieldSvg } from "./runner-card-frame.mjs";
+import { RUNNER_FRAME_PROFILES, runnerStrengthFieldSvg, runnerConsoleKindForCardSpec } from "./runner-card-frame.mjs";
 
 let browser;
 before(async () => { browser = await chromium.launch({ headless: true }); });
@@ -65,9 +65,66 @@ for (const family of Object.keys(RUNNER_FRAME_PROFILES)) {
 
 test("the shared Icebreaker dial localizes and safely prints its value", () => {
   for (const [locale, label] of Object.entries({ de: "STÄRKE", en: "STRENGTH", fr: "FORCE" }))
-    assert.ok(runnerStrengthFieldSvg(4, locale).includes(`>${label}</text>`));
-  assert.ok(runnerStrengthFieldSvg("<", "en").includes("&lt;"));
-  assert.throws(() => runnerStrengthFieldSvg(4, "xx"), /Unsupported Runner strength locale/);
+    assert.ok(runnerStrengthFieldSvg(4, locale, "decoder", "dial-test").includes(`>${label}</text>`));
+  assert.ok(runnerStrengthFieldSvg("<", "en", "wall", "dial-test").includes("&lt;"));
+  assert.throws(() => runnerStrengthFieldSvg(4, "xx", "sentry", "dial-test"), /Unsupported console locale/);
+  assert.throws(() => runnerStrengthFieldSvg(4, "en", undefined, "dial-test"), /Missing explicit console design binding/);
+});
+
+test("native breaking targets select the console independently of titles and translated type names", () => {
+  const spec = matches => ({
+    identity: { cardType: "program", title: "A deliberately unrelated title" },
+    engine: { characteristics: { subtypes: ["icebreaker", "killer"] },
+      icebreakerAbilities: matches.map(match => ({kind:"break_subroutine", matches:match})) },
+  });
+  for (const [subtype, profile] of [["code_gate","decoder"],["wall","wall"],["sentry","sentry"]])
+    assert.equal(runnerConsoleKindForCardSpec(spec([{kind:"ice_subtype",subtype}])),profile);
+  assert.equal(runnerConsoleKindForCardSpec(spec([{kind:"ice_subtype_any_of",subtypes:["wall","code_gate"]}])),"universal");
+  assert.equal(runnerConsoleKindForCardSpec(spec([{kind:"any"} ])),"universal");
+  assert.equal(runnerConsoleKindForCardSpec(spec([{kind:"selected_ice_subtype"}])),"universal");
+  assert.equal(runnerConsoleKindForCardSpec({identity:{cardType:"program"},engine:{characteristics:{subtypes:[]}}}),"program");
+  assert.throws(() => runnerConsoleKindForCardSpec(spec([])), /no native breaking ability/);
+  assert.throws(() => runnerConsoleKindForCardSpec(spec([{kind:"unknown"}])), /MATCHER_UNSUPPORTED/);
+  assert.throws(() => runnerConsoleKindForCardSpec(spec([{kind:"ice_subtype",subtype:"unknown"}])), /TARGET_UNSUPPORTED/);
+  assert.throws(() => runnerConsoleKindForCardSpec(spec([{kind:"ice_subtype_any_of",subtypes:[]}])), /nonempty target list/);
+});
+
+test("program and breaker displays are equal apertures integrated into the frame and keep all type and rule text clear", async () => {
+  const page = await browser.newPage({viewport:{width:WIDTH,height:HEIGHT}});
+  let aperture;
+  try {
+    for (const kind of ["program","decoder","wall","sentry","universal"]) {
+      const family = kind === "program" ? "program" : "icebreaker";
+      for (const locale of ["de","en","fr"]) {
+        await page.setContent("<html><body></body></html>");
+        const card = {...templateCard(family), id:`console-${kind}-${locale}`, locale,
+          consoleKind:kind, title:"Console", cost:2, strength:family==="program"?null:3,
+          rulesText:"2 Credits: Ziehe 1 Karte.", paragraphs:["2 Credits: Ziehe 1 Karte."],
+          ruleGroups:[ruleTextGroups("2 Credits: Ziehe 1 Karte.")], geometry:geometry(family)};
+        const layout = (await layoutCardFaces(page,[card]))[card.id];
+        await page.setContent(`<style>body{margin:0}svg{display:block}</style>${cardSvg(card,layout,{mode:"blueprint"})}`);
+        const result = await page.evaluate(() => {
+          const box=node=>{const b=node.getBoundingClientRect();return {x:b.x,y:b.y,right:b.right,bottom:b.bottom,width:b.width,height:b.height};};
+          return {aperture:box(document.querySelector("[data-console-aperture]")),
+            kind:document.querySelector("[data-console-display]").dataset.consoleDisplay,
+            seam:box(document.querySelector("[data-console-seam]")),type:box(document.querySelector('[id$="-field-type"]')),
+            text:[...document.querySelectorAll('[id$="-field-rules"] text')].map(box),
+            programText:document.querySelector('[id$="-field-console"]')?.textContent};
+        });
+        if (!aperture) aperture=result.aperture;
+        else assert.deepEqual(result.aperture,aperture);
+        assert.equal(result.kind,kind);
+        assert.equal(result.aperture.width,92);
+        assert.equal(result.aperture.height,92);
+        assert.ok(result.seam.bottom < result.type.y);
+        if (family === "program") assert.equal(result.programText,"");
+        for (const text of result.text) {
+          const x=Math.max(text.x,Math.min(654,text.right)),y=Math.max(text.y,Math.min(946,text.bottom));
+          assert.ok(Math.hypot(654-x,946-y)>51,"Rule text must clear the inset display.");
+        }
+      }
+    }
+  } finally {await page.close();}
 });
 
 test("edited long printings retain their type's standard picture and text windows", () => {
