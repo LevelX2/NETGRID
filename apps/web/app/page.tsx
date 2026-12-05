@@ -3,6 +3,13 @@
 import { importDeck } from "@netgrid/decks";
 import { type SelectionId } from "../lib/presented-player-view";
 import { useChronicleWidthPreference } from "../features/chronicle/useChronicleWidthPreference";
+import { useMatchPresentationDismissals } from "../features/match-session/useMatchPresentationDismissals";
+import {
+  TurnStartOrderPreferencesContext,
+  TurnStartOrderStorageError,
+  useAutomaticTurnStartOrder,
+  useTurnStartOrderPreferences,
+} from "../features/actions/TurnStartOrderPreferences";
 import {
   IceCounterRepairSelectionContext,
   useIceCounterRepairSelection,
@@ -835,17 +842,16 @@ export default function Page() {
   const rightRailCollapsed = chronicleWidth === "off";
   const [undoPanelOpen, setUndoPanelOpen] = useState(false);
   const [focusedCard, setFocusedCard] = useState<FocusedCard | null>(null);
-  const [dismissedAccessEventIds, setDismissedAccessEventIds] = useState<
-    AccessPresentationId[]
-  >([]);
   const [pendingAccessPresentationEvents, setPendingAccessPresentationEvents] =
     useState<PublicGameEvent[]>([]);
-  const [dismissedExposeReviewEventId, setDismissedExposeReviewEventId] =
-    useState<MatchEventId | null>(null);
-  const [
+  const {
+    dismissedAccessEventIds,
+    dismissedExposeReviewEventId,
     dismissedSuccessfulRunOutcomeEventId,
-    setDismissedSuccessfulRunOutcomeEventId,
-  ] = useState<MatchEventId | null>(null);
+    dismissAccessEvent,
+    dismissExposeReview,
+    dismissSuccessfulRunOutcome,
+  } = useMatchPresentationDismissals(payload, pendingAccessPresentationEvents);
   const [diagnosticsOpen, setDiagnosticsOpen] = useState(false);
   const [matchDetailsOpen, setMatchDetailsOpen] = useState(false);
   const [colorScheme, setColorScheme] = useState<ColorScheme>("black");
@@ -1981,6 +1987,10 @@ export default function Page() {
   }, []);
 
   const activeView = payload?.playerView;
+  const turnStartOrderSettings = useTurnStartOrderPreferences(
+    session?.matchId,
+    session?.side,
+  );
   const activeStandardDeck = activeView?.ownDeckGuideRef
     ? standardDecks.find(
         (deck) =>
@@ -3110,17 +3120,18 @@ export default function Page() {
     terminalAccessFlatline: accessRevealEvent?.publicPayload.flatline === true,
   });
   const showAccessReveal = overlayPresentation.showAccessReveal;
-  const dismissAccessPresentation = useCallback((eventId: AccessPresentationId) => {
-    setPendingAccessPresentationEvents((events) =>
-      dismissPendingAccessPresentationEvent(events, eventId),
-    );
-    setDismissedAccessEventIds((eventIds) =>
-      eventIds.includes(eventId) ? eventIds : [...eventIds, eventId].slice(-30),
-    );
-    setCurrentDamageImpact((current) =>
-      current?.eventId === eventId ? null : current,
-    );
-  }, []);
+  const dismissAccessPresentation = useCallback(
+    (eventId: AccessPresentationId) => {
+      dismissAccessEvent(eventId);
+      setPendingAccessPresentationEvents((events) =>
+        dismissPendingAccessPresentationEvent(events, eventId),
+      );
+      setCurrentDamageImpact((current) =>
+        current?.eventId === eventId ? null : current,
+      );
+    },
+    [dismissAccessEvent],
+  );
   const accessDamageImpact =
     currentDamageImpact &&
     accessReveal?.kind === "access" &&
@@ -3721,12 +3732,9 @@ export default function Page() {
   useEffect(() => {
     lastSeenAccessPresentationEventIdRef.current =
       payload?.playerView.publicEvents.at(-1)?.eventId ?? null;
-    setDismissedAccessEventIds([]);
-    setDismissedExposeReviewEventId(null);
     setPendingAccessPresentationEvents([]);
     pendingAccessContinuationRef.current = null;
-    setDismissedSuccessfulRunOutcomeEventId(null);
-  }, [payload?.matchId]);
+  }, [payload?.matchId, payload?.side]);
 
   const clearExposedCardHighlights = useCallback(() => {
     if (exposedCardHighlightTimerRef.current !== null) {
@@ -5042,17 +5050,7 @@ export default function Page() {
       latestAccessRevealEvent.eventId !== continuation.accessEventId
     ) {
       pendingAccessContinuationRef.current = null;
-      setPendingAccessPresentationEvents((events) =>
-        dismissPendingAccessPresentationEvent(
-          events,
-          continuation.accessEventId,
-        ),
-      );
-      setDismissedAccessEventIds((eventIds) =>
-        eventIds.includes(continuation.accessEventId)
-          ? eventIds
-          : [...eventIds, continuation.accessEventId].slice(-30),
-      );
+      dismissAccessPresentation(continuation.accessEventId);
       return;
     }
     if (continuation.nextAccessSubmitted) return;
@@ -5068,6 +5066,7 @@ export default function Page() {
   }, [
     actionPending,
     connection,
+    dismissAccessPresentation,
     latestAccessRevealEvent?.eventId,
     payload?.playerView.legalActions,
     payload?.playerView,
@@ -5377,6 +5376,18 @@ export default function Page() {
     selectedDiscardOptionIds,
     submitChoiceOptions,
   ]);
+
+  useAutomaticTurnStartOrder({
+    matchId: session?.matchId,
+    view: payload?.playerView,
+    settings: turnStartOrderSettings,
+    disabled:
+      actionInputDisabled ||
+      Boolean(confirmationDialog) ||
+      aiTurnPresentation?.activeAiSide === session?.side,
+    submit: (action, choiceId, ids) =>
+      submitChoiceOptions(action, choiceId, ids, { confirmationAudio: false }),
+  });
 
   const setReady = (ready: boolean) => {
     if (!session || !ensureSocketConnected()) return;
@@ -7019,7 +7030,11 @@ export default function Page() {
             <IceCounterRepairSelectionContext.Provider
               value={iceCounterRepairSelection}
             >
+            <TurnStartOrderPreferencesContext.Provider
+              value={turnStartOrderSettings}
+            >
             <main className={activeMatchClassName} data-theme={colorScheme}>
+              <TurnStartOrderStorageError settings={turnStartOrderSettings} />
               {audioLabEnabled ? (
                 <AudioLab
                   audioEnabled={audioEnabled}
@@ -7869,9 +7884,7 @@ export default function Page() {
                   outcome={successfulRunOutcome}
                   displayMode={cardDisplayMode}
                   onDismiss={() =>
-                    setDismissedSuccessfulRunOutcomeEventId(
-                      successfulRunOutcome.eventId,
-                    )
+                    dismissSuccessfulRunOutcome(successfulRunOutcome.eventId)
                   }
                   {...(successfulRunOutcomeCard
                     ? {
@@ -7921,7 +7934,7 @@ export default function Page() {
                   review={exposeReview}
                   displayMode={cardDisplayMode}
                   onDismiss={() =>
-                    setDismissedExposeReviewEventId(exposeReview.eventId)
+                    dismissExposeReview(exposeReview.eventId)
                   }
                 />
               ) : null}
@@ -8042,6 +8055,7 @@ export default function Page() {
                 />
               ) : null}
             </main>
+            </TurnStartOrderPreferencesContext.Provider>
             </IceCounterRepairSelectionContext.Provider>
           </CardTooltipSettingsContext.Provider>
         </CardImagePreferenceContext.Provider>

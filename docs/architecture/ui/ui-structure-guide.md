@@ -440,6 +440,28 @@ Die Korp-Auswahl und ihre Optionen behalten ihre bisherigen IDs und Kosten.
 
 ### Kartenauswahl und Reihenfolgen
 
+Zugbeginn-Reihenfolgen mit `presentationKey: turn_start_order` verwenden
+`TurnStartOrderChoicePanel`: Die Frage nennt das Timing und den nächsten
+Effekt; jede fällige Karte zeigt ihren lokalisierten Namen, ihren verfügbaren
+Regeltext und „Effekt auslösen“. Die Auswahl ist zusätzlich zu den
+Spielfeldmarkierungen direkt in der Aktionsfläche bedienbar.
+
+„Immer zuerst“, „Immer zuletzt“ und „Jedes Mal fragen“ sind dort und im
+Kartenmenü bekannt gebundener eigener Quellen verfügbar. Die Engine liefert
+dafür `VisibleCard.turnStartOrderSide`; auch eine Quelle ohne aktuelle Aktion
+oder heute erfüllte Bedingung behält ihr Präferenzmenü. Die Einstellung wird
+pro Partie, Spielerseite und Karteninstanz lokal im Browser gespeichert;
+sie gilt nicht für alle gleichnamigen Kopien oder andere Geräte.
+
+Die Präferenz ordnet zuerst → ohne Vorgabe → zuletzt. Nur ein eindeutig
+nächster Kandidat wird über die unveränderte aktuelle LegalAction und ihre
+gebundenen Choice-/Options-IDs übermittelt. Gleichstände bleiben manuell.
+Ziel-, Zahlungs- und Verzichtsauswahlen werden nie mitbeantwortet. Ein
+laufender oder bereits übermittelter Auftrag wird nicht doppelt gesendet.
+Lade-/Speicherfehler halten die automatische Wahl an und zeigen einen
+sichtbaren Hinweis samt ausdrücklichem Zurücksetzen. Die Regression liegt
+in `features/actions/turn-start-order.test.tsx`.
+
 Auch einfache Entscheidungen im `LegalActionsPanel` zeigen vor der Frage
 die auslösende Karte als „Ausgelöst durch“. Der Titel kommt ausschließlich
 aus `pendingChoice.sourceCardDefinitionId` und dem Präsentationsindex der
@@ -627,10 +649,23 @@ Markierung in der Leiste und die Überschrift „Flatline“.
 Multiaccess verwendet Ereignisidentitäten im jeweiligen Matchkontext,
 einschließlich Fortschritt `Zugriff n von m`. Zwei Kopien derselben Karte
 bleiben getrennte Zugriffe. Unbestätigte Zugriffe überleben nachfolgende
-Installations- oder Zugendeereignisse. Ein Matchwechsel setzt bestätigte
-Ereignisidentitäten zurück; redigierte Zugriffe offenbaren keine Karten.
+Installations- oder Zugendeereignisse. Bestätigte Ereignisidentitäten gehören
+zum jeweiligen Match und zur Spielerseite; redigierte Zugriffe offenbaren keine Karten.
 `access-presentation.test.ts` und `access-presentation-queue.test.ts` prüfen
 diese Präsentationsgrenzen.
+
+Bestätigte Zugriffs-, Anzeige-/Expose- und Run-Ergebnisfenster werden über
+`useMatchPresentationDismissals` im lokalen Browserspeicher pro Match und
+Spielerseite gehalten. Die Wiederaufnahme liest diese Bestätigungen vor der
+Ableitung der Fenster; ein erneuter Beitritt oder ein Neuladen setzt sie nicht
+zurück. Gespeichert werden ausschließlich Präsentationsidentitäten und bei
+öffentlichen Ereignissen deren `stateHashAfter`, keine Karten oder Credentials.
+Der Hash unterscheidet neue Ereignisse mit wiederverwendeter Nummer nach Undo.
+Unbestätigte und neue Ereignisse bleiben anzeigbar; offene Engine-Choices und
+LegalActions bleiben autoritativ. Speicherfehler werden mit Owner und Operation
+diagnostiziert, ohne eine Bestätigung nur im Arbeitsspeicher vorzutäuschen.
+`match-presentation-dismissals.test.ts` prüft Wiederaufnahme, Match-/Seitenwechsel,
+neue Ereignisse, Undo und die Persistenzgrenzen.
 
 Das Access-Start-Runfenster enthält passende angebotene HQ-/R&D-Mole-Aktionen
 und die Fortsetzung `Access beginnen`. Zugehörige Choices bleiben an die

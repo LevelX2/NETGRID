@@ -793,6 +793,7 @@ export function createTurnCorpStartRuntimeResolvers(
       choiceId: `corp_start_order_${nextStateVersion}`,
       side: "corp",
       source: `corp_start.order:${nextStateVersion}`,
+      presentationKey: "turn_start_order",
       prompt: "Wähle den nächsten Effekt am Beginn deines Zuges.",
       kind: "select_cards",
       options: sourceIds.map((sourceId) => ({

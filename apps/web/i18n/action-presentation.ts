@@ -259,6 +259,19 @@ const EN_ACTION_PRESENTATION_MESSAGES = {
   choiceBid: "Bid {amount} {credits}",
   choicePromptRunnerDrawTax: "City Surveillance: pay 1 credit or take 1 tag?",
   choicePromptGenericSelectCards: "Select cards",
+  choiceTurnStartOrderTitle: "Start-of-turn effects",
+  choicePromptTurnStartOrder:
+    "Several effects are due at the start of your turn. Which should resolve next?",
+  choiceTriggerNextEffect: "Resolve effect",
+  turnStartOrderPreferenceTitle: "Start-of-turn order",
+  turnStartOrderFirst: "Always first",
+  turnStartOrderLast: "Always last",
+  turnStartOrderAsk: "Ask each time",
+  turnStartOrderPreferenceHelp:
+    "Remembered for this copy in this game on this device. You choose the order when effects have the same priority. Targets and payments remain your choice.",
+  turnStartOrderStorageError:
+    "The order preference could not be loaded or saved. Automatic ordering is paused; you can choose effects manually.",
+  turnStartOrderReset: "Reset saved order",
   choicePromptOrderedCards: "Select the cards one by one in the desired order.",
   choicePromptCorpDrawBottomOne:
     "After drawing extra cards, choose one of the cards shown. The selected card goes on the bottom of R&D (Research and Development); all other cards shown go to HQ (your hand).",
@@ -764,6 +777,19 @@ const DE_ACTION_PRESENTATION_MESSAGES: Record<
   choicePromptRunnerDrawTax:
     "City Surveillance: 1 Credit zahlen oder 1 Tag nehmen?",
   choicePromptGenericSelectCards: "Karten auswählen",
+  choiceTurnStartOrderTitle: "Effekte am Zugbeginn",
+  choicePromptTurnStartOrder:
+    "Mehrere Effekte werden zu Beginn deines Zugs ausgelöst. Welcher soll als Nächstes aufgelöst werden?",
+  choiceTriggerNextEffect: "Effekt auslösen",
+  turnStartOrderPreferenceTitle: "Reihenfolge am Zugbeginn",
+  turnStartOrderFirst: "Immer zuerst",
+  turnStartOrderLast: "Immer zuletzt",
+  turnStartOrderAsk: "Jedes Mal fragen",
+  turnStartOrderPreferenceHelp:
+    "Gilt für diese Kopie in dieser Partie auf diesem Gerät. Bei gleichem Vorrang bestimmst du die Reihenfolge. Ziele und Zahlungen wählst du weiterhin selbst.",
+  turnStartOrderStorageError:
+    "Die Reihenfolge konnte nicht geladen oder gespeichert werden. Die automatische Auswahl ist angehalten; du kannst Effekte manuell wählen.",
+  turnStartOrderReset: "Gespeicherte Reihenfolge zurücksetzen",
   choicePromptOrderedCards: "Wähle die Karten nacheinander in der gewünschten Reihenfolge.",
   choicePromptCorpDrawBottomOne:
     "Nach dem zusätzlichen Kartenziehen wählst du eine der gezeigten Karten. Die gewählte Karte wird unter R&D (Research and Development) gelegt; alle übrigen gezeigten Karten kommen in HQ (deine Hand).",
@@ -1269,6 +1295,19 @@ const FR_ACTION_PRESENTATION_MESSAGES: Record<
   choicePromptRunnerDrawTax:
     "City Surveillance : payer 1 crédit ou prendre 1 tag ?",
   choicePromptGenericSelectCards: "Choisir des cartes",
+  choiceTurnStartOrderTitle: "Effets de début de tour",
+  choicePromptTurnStartOrder:
+    "Plusieurs effets se déclenchent au début de votre tour. Lequel résoudre ensuite ?",
+  choiceTriggerNextEffect: "Résoudre l’effet",
+  turnStartOrderPreferenceTitle: "Ordre de début de tour",
+  turnStartOrderFirst: "Toujours en premier",
+  turnStartOrderLast: "Toujours en dernier",
+  turnStartOrderAsk: "Demander à chaque fois",
+  turnStartOrderPreferenceHelp:
+    "Mémorisé pour cet exemplaire dans cette partie sur cet appareil. En cas de priorité identique, vous choisissez l’ordre. Vous choisissez toujours les cibles et les paiements.",
+  turnStartOrderStorageError:
+    "Impossible de charger ou d’enregistrer l’ordre. Le choix automatique est suspendu ; vous pouvez choisir les effets manuellement.",
+  turnStartOrderReset: "Réinitialiser l’ordre enregistré",
   choicePromptOrderedCards: "Sélectionnez les cartes une par une dans l’ordre souhaité.",
   choicePromptCorpDrawBottomOne:
     "Après avoir pioché des cartes supplémentaires, choisissez une des cartes présentées. La carte choisie est placée sous R&D (Recherche et Développement) ; toutes les autres cartes présentées rejoignent le QG (votre main).",

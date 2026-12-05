@@ -93,11 +93,24 @@ Lena zahlt pünktlich / Lena Pays on Time (717, MW-R47) verwendet die
 bestehende Bedingung `runner_attempted_run_last_turn` und den normalen
 `gain_credits`-Effekt am Runner-Zugbeginn. Jede aktive installierte Kopie
 zahlt einen Credit, unabhängig davon, ob sie beim damaligen Run installiert
-war. Installation zahlt nichts. Mehrere fällige Quellen verwenden die
-bestehende Reihenfolgeauswahl und deren `rules.window_resolution`-KI.
+war. Installation zahlt nichts. Sind ausschließlich mehrere Lena-Kopien
+fällig, weist ihre CardSpec `order_independent_between_copies` aus; die
+bestehende Automatik löst jede Kopie einzeln ohne Reihenfolgefrage auf.
+Gemischte Quellen verwenden weiterhin die Reihenfolgeauswahl und deren
+`rules.window_resolution`-KI. Beide Seiten kennzeichnen diese Auswahl mit
+`presentationKey: turn_start_order`.
 Die Szenarien unter `tests/maintenance-window/lena-pays-on-time/` prüfen
 Historie, Quellen, native Auswahl und Replay; die gerenderte Chronikregression
 liegt in `apps/web/app/lena-pays-on-time-chronicle.test.tsx`.
+
+`VisibleCard.turnStartOrderSide` beschreibt die Fähigkeit einer bekannten
+installierten beziehungsweise gewerteten Quelle, an ihrer eigenen
+Zugbeginnreihenfolge teilzunehmen. Der View-Owner leitet sie aus den
+mechanischen Lifecycle- und bestehenden Spezialpfaden ab, unabhängig davon,
+ob die konkrete Bedingung heute erfüllt ist. Sie ist keine Fälligkeitsquote
+und erweitert keine Legalität. Verdeckte unbekannte Karten erhalten den Fact
+nicht. Die Browserpräferenz wählt ausschließlich aus der aktuellen LegalAction;
+die normalen Aktionen bilden Reihenfolge, StateHash und Replay weiterhin ab.
 
 ## Örtliche Runerfolge des letzten Runnerzugs
 

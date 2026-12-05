@@ -25,6 +25,13 @@ export const cardSpec = {
         actionLabel: "Broker: Credits von Broker nehmen",
       },
     ],
+    localizations: {
+      de: {
+        title: "Makler",
+        rulesText:
+          "Du darfst pro Zug nur eine der folgenden Fähigkeiten und diese nur einmal nutzen.\n\nA: Lege [3] aus der Bank darauf.\n\nA: Nimm alle Credits darauf.",
+      },
+    },
   },
   rules: {
     schemaVersion: "card-rules-v1",

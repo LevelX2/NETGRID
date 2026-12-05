@@ -49,6 +49,7 @@ export const cardSpec = {
     lifecycle: {
       start_of_runner_turn: [
         {
+          simultaneousResolution: { kind: "order_independent_between_copies" },
           condition: { kind: "runner_attempted_run_last_turn", minimumRuns: 1 },
           effects: [
             {

@@ -1099,6 +1099,7 @@ export type ChoiceKind =
   | "confirm";
 
 export type ChoicePresentationKey =
+  | "turn_start_order"
   | "corp_scored_ice_install"
   | "corp_score_draw_or_install"
   | "corp_hq_upgrade_install"
@@ -5260,6 +5261,8 @@ export type VisibleAgendaStealCostQuote = {
 };
 
 export type VisibleCard = {
+  /** Engine fact: this installed/scored source can participate in its controller's turn-start ordering. */
+  turnStartOrderSide?: Side;
   /** Printed visibility of a known card, including own face-down Archives cards. */
   faceup?: boolean;
   instanceId: CardInstanceId;
