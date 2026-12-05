@@ -92,7 +92,8 @@ function Start-NetgridProcess {
 function Wait-Endpoint {
   param(
     [Parameter(Mandatory = $true)][string]$Url,
-    [int]$Seconds = 35
+    # Cold TypeScript loading and the first Next.js compilation can take over a minute.
+    [int]$Seconds = 120
   )
 
   $deadline = (Get-Date).AddSeconds($Seconds)

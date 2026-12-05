@@ -79,6 +79,52 @@ Describe "Test-NetgridLocalPortListener" {
   }
 }
 
+Describe "Bereitschaft beim Kaltstart" {
+  $starterAst = [System.Management.Automation.Language.Parser]::ParseFile((Join-Path $PSScriptRoot '..\start-netgrid.ps1'), [ref]$null, [ref]$null)
+  $waitDefinition = $starterAst.Find({ param($node) $node -is [System.Management.Automation.Language.FunctionDefinitionAst] -and $node.Name -eq 'Wait-Endpoint' }, $true)
+  Invoke-Expression $waitDefinition.Extent.Text
+  function Test-Endpoint { param($Url) throw 'Endpoint must be mocked' }
+
+  BeforeEach {
+    $script:startupClock = [datetime]'2026-12-04T15:00:00'
+    $script:serverReadyAt = $script:startupClock.AddSeconds(45)
+    $script:webReadyAt = $script:startupClock.AddSeconds(115)
+    Mock Get-Date { $script:startupClock }
+    Mock Start-Sleep { param($Seconds) $script:startupClock = $script:startupClock.AddSeconds($Seconds) }
+    Mock Test-Endpoint {
+      param($Url)
+      if ($Url.EndsWith('/health')) { return $script:startupClock -ge $script:serverReadyAt }
+      return $script:startupClock -ge $script:webReadyAt
+    }
+  }
+
+  It "führt nach 45 Sekunden Serverstart und 70 Sekunden Webkompilierung weiter" {
+    Wait-Endpoint -Url 'http://192.168.68.58:8787/health' | Should Be $true
+    $script:startupClock | Should Be $script:serverReadyAt
+    Wait-Endpoint -Url 'http://192.168.68.58:3100' | Should Be $true
+    $script:startupClock | Should Be $script:webReadyAt
+  }
+
+  It "verzögert einen bereits erreichbaren Server nicht" {
+    $script:serverReadyAt = $script:startupClock
+    Wait-Endpoint -Url 'http://192.168.68.58:8787/health' | Should Be $true
+    Assert-MockCalled Start-Sleep -Scope It -Times 0 -Exactly
+  }
+
+  It "bricht bei dauerhaft fehlender Antwort nach zwei Minuten ab" {
+    $script:serverReadyAt = $script:startupClock.AddMinutes(10)
+    $deadline = $script:startupClock.AddSeconds(120)
+    Wait-Endpoint -Url 'http://192.168.68.58:8787/health' | Should Be $false
+    $script:startupClock | Should Be $deadline
+  }
+
+  It "beachtet weiterhin die kürzere Frist für die abschließende Zielseite" {
+    $deadline = $script:startupClock.AddSeconds(10)
+    Wait-Endpoint -Url 'http://192.168.68.58:3100' -Seconds 10 | Should Be $false
+    $script:startupClock | Should Be $deadline
+  }
+}
+
 Describe "Browser-Verbindung vor Startfreigabe" {
   BeforeEach {
     $script:reply = [pscustomobject]@{
