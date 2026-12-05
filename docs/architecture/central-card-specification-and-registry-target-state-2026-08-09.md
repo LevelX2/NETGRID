@@ -235,6 +235,21 @@ zusätzlich die native, nummerierte und mehrsprachige Präsentation sowie
 die tatsächliche Chronik. Zulässige Preisvarianten und ein Verzicht trotz
 Bezahlbarkeit prüfen diesen gesamten Pfad.
 
+Ein gedruckter Preis wird als validierter numerischer Parameter geführt,
+einschließlich null, wenn die Mechanik dies erlaubt. Zufällig bisher gleiche
+Beträge werden nicht zu Literaltypen oder mehrfach gepflegten Konstanten.
+Current-Step-Preise konsumieren die kanonisch gebundene Ownerwahl; sie
+bewerten die Choice nicht erneut. Auslaufende Mittel gelten nicht als späteres
+Guthaben. Ein vorhandenes Fristsignal ist erst dann ausreichend angebunden,
+wenn der native Plankopf sein vollständiges Rettungsbudget auch gegen
+konkurrierende Aufbau- und Geldrouten rechtzeitig erhält.
+
+Geometrische Bedingungen unterscheiden eine echte installierte Position,
+eine ausdrücklich temporäre Begegnung ohne installierte Position und fehlende
+Fakten. Ein bekannter nicht anwendbarer Bonus ist etwas anderes als eine
+fehlende Ableitungsgrundlage. Aktuelle Ausführung, sichtbare Quotes und
+bedingte Optionsprojektionen verwenden dieselbe getaggte Geometrie.
+
 Installierte Quellen mit späterer Reaktion benötigen auch einen ausführbaren
 Vorbereitungskopf für Installation, Aktivierung und gegebenenfalls Reparatur.
 Der Nachweis beginnt deshalb vor der Installation. Neue typisierte Hintparameter

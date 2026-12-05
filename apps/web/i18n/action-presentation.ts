@@ -237,7 +237,7 @@ const EN_ACTION_PRESENTATION_MESSAGES = {
     "{card}: trash to avoid 1 tag, then draw {draw} cards",
 
   choiceCorpHandArchiveRecovery:
-    "Overload: Pay 1 credit to return the trashed card to HQ",
+    "Overload: Pay {credits} {creditUnit} to return the trashed card to HQ",
   choicePromptCorpRootToHq:
     "Overload and pay {credits} credits to return 1 other agenda or node from this fort to HQ. Select no card to decline for free.",
   choicePromptCorpHandArchiveDiscard:
@@ -257,7 +257,7 @@ const EN_ACTION_PRESENTATION_MESSAGES = {
   choiceHqBottomSelect: "Select {card} to put under R&D",
   choiceHqBottomUnselect: "Remove {card} from the selection (position {position})",
   choicePromptCorpHandArchiveRecovery:
-    "Overload the source and pay 1 credit to return this trashed card to HQ?",
+    "Overload the source and pay {credits} {creditUnit} to return this trashed card to HQ?",
 
   choiceDecline: "Decline",
   choiceBid: "Bid {amount} {credits}",
@@ -747,7 +747,7 @@ const DE_ACTION_PRESENTATION_MESSAGES: Record<
     "{card}: trashen, um 1 Tag zu vermeiden, dann {draw} Karten ziehen",
 
   choiceCorpHandArchiveRecovery:
-    "Überlastung: 1 Credit zahlen, um die getrashte Karte nach HQ zu nehmen",
+    "Überlastung: {credits} {creditUnit} zahlen, um die getrashte Karte nach HQ zu nehmen",
   choicePromptCorpRootToHq:
     "Überlasten und {credits} Credits zahlen, um 1 andere Agenda oder 1 anderen Node aus diesem Fort nach HQ zurückzunehmen. Ohne Kartenauswahl kostenfrei verzichten.",
   choicePromptCorpHandArchiveDiscard:
@@ -767,7 +767,7 @@ const DE_ACTION_PRESENTATION_MESSAGES: Record<
   choiceHqBottomSelect: "{card} zum Unterlegen unter R&D auswählen",
   choiceHqBottomUnselect: "{card} aus der Auswahl entfernen (Position {position})",
   choicePromptCorpHandArchiveRecovery:
-    "Die Quelle überlasten und 1 Credit zahlen, um diese getrashte Karte nach HQ zu nehmen?",
+    "Die Quelle überlasten und {credits} {creditUnit} zahlen, um diese getrashte Karte nach HQ zu nehmen?",
 
   choiceDecline: "Ablehnen",
   choiceBid: "{amount} {credits} bieten",
@@ -1258,7 +1258,7 @@ const FR_ACTION_PRESENTATION_MESSAGES: Record<
     "{card} : effacer pour éviter 1 tag, puis piocher {draw} cartes",
 
   choiceCorpHandArchiveRecovery:
-    "Surcharge : payer 1 crédit pour reprendre la carte effacée en QG",
+    "Surcharge : payer {credits} {creditUnit} pour reprendre la carte effacée en QG",
   choicePromptCorpRootToHq:
     "Surcharger et payer {credits} crédits pour reprendre 1 autre projet ou nœud de ce fort en QG. Ne sélectionner aucune carte pour renoncer gratuitement.",
   choicePromptCorpHandArchiveDiscard:
@@ -1278,7 +1278,7 @@ const FR_ACTION_PRESENTATION_MESSAGES: Record<
   choiceHqBottomSelect: "Sélectionner {card} pour la placer sous R&D",
   choiceHqBottomUnselect: "Retirer {card} de la sélection (position {position})",
   choicePromptCorpHandArchiveRecovery:
-    "Surcharger la source et payer 1 crédit pour reprendre cette carte effacée en QG ?",
+    "Surcharger la source et payer {credits} {creditUnit} pour reprendre cette carte effacée en QG ?",
 
   choiceDecline: "Refuser",
   choiceBid: "Miser {amount} {credits}",

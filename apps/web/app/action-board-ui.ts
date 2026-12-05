@@ -5356,10 +5356,13 @@ export function choiceOptionPresentationLabel(
     case "trace_corp_payment":
       return cardTitle ?? option.label;
     case "corp_hand_archive_recovery":
-      if (option.id === "pass")
+      if (optionPresentation(option) === "pass")
         return actionPresentationText(locale, "choicePass");
-      if (option.id === "recover")
-        return actionPresentationText(locale, "choiceCorpHandArchiveRecovery");
+      if (optionPresentation(option) === "recover")
+        return actionPresentationText(locale, "choiceCorpHandArchiveRecovery", {
+          credits: recoveryChoiceCreditCost(choice),
+          creditUnit: creditLabel(recoveryChoiceCreditCost(choice)),
+        });
       break;
     case "delayed_install_destination":
       if (optionPresentation(option) === "rig")
@@ -6224,6 +6227,26 @@ function encounterAugmentationAmount(
   return amount;
 }
 
+function recoveryChoiceCreditCost(
+  choice: NonNullable<PlayerView["pendingChoice"]>,
+): number {
+  const option = choice.options.find(
+      (o) => optionPresentation(o) === "recover",
+    ),
+    cost = option?.metadata?.creditCost;
+  if (
+    !option ||
+    !option.metadata ||
+    typeof cost !== "number" ||
+    !Number.isSafeInteger(cost) ||
+    cost < 0 ||
+    option.metadata.sourceCardInstanceId !== choice.sourceCardInstanceId ||
+    option.metadata.maintenanceSourceCardId !== choice.sourceCardInstanceId
+  )
+    throw Error("corp_access_recovery_presentation_price_unbound");
+  return cost;
+}
+
 export function choicePromptPresentationLabel(
   choice: NonNullable<PlayerView["pendingChoice"]>,
   locale: AppLocale | string = "de",
@@ -6302,6 +6325,14 @@ export function choicePromptPresentationLabel(
       return actionPresentationText(
         locale,
         "choicePromptCorpHandArchiveRecovery",
+        {
+          credits: recoveryChoiceCreditCost(choice),
+          creditUnit: actionPresentationNoun(
+            locale,
+            "credit",
+            recoveryChoiceCreditCost(choice),
+          ),
+        },
       );
     case "delayed_install_destination":
       return actionPresentationText(

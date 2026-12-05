@@ -125,17 +125,17 @@ Seine KI-Schutzwahl berücksichtigt bisher weder den angebotenen Verzicht noch
 den Verlust des eigenen aktuellen Brechpfads durch Quellenabschaltung;
 [der Runner-Planvertrag](../architecture/ai/runner-plan-contracts.md#offene-kosten--und-pfadbewertung-bezahlter-trashverhinderung)
 führt den nativen Runverlust-Gegenfall und die Korrekturrichtung.
-Tiefenbohrer 664 verwendet generische positionsabhängige Breakerstärke und
-den normalen Run-Owner. Eine temporäre Wall-Begegnung durch Dr. Dreff scheitert
-jedoch an der fehlenden physischen Position; der
-[Run-Laufzeitvertrag](../architecture/engine/run-runtime-architecture.md#offene-geometrie-positionsabhängiger-breakerstärke)
-führt Gegenfälle und die nötige gemeinsame Geometrieerweiterung.
-Kaltarchiv 675 verwendet den gemeinsamen Hand-/Archivowner. Offen bleiben
-die Folgenbewertung seiner Rücknahme und die rechtzeitige Ausführung des
-Recyclings gegen konkurrierende Geldrouten sowie der mehrfach fest eingebaute
-Ein-Credit-Preis; die
-[Corp-Planverträge](../architecture/ai/corp-plan-contracts.md#offene-folgenbewertung-und-dringlichkeit-der-zugriffsrücknahme)
-führen die nativen Gegenfälle und die Parametrisierungsgrenze.
+Tiefenbohrer 664 verwendet die gemeinsame getaggte ICE-Geometrie für
+installierte und temporäre Begegnungen. Native Dr.-Dreff-Wahl, KI-Pump und
+-Bruch, Positionsgrenzen, DTO und Replay sind geprüft; den Vertrag führt die
+[Run-Laufzeitarchitektur](../architecture/engine/run-runtime-architecture.md#gemeinsame-geometrie-positionsabhängiger-breakerstärke).
+Kaltarchiv 675 verwendet einen durchgehend parametrisierten Rückholpreis und
+die gemeinsame Runzahlung. Der Hand-Owner bewertet Quellenwartung,
+Reparatur-/Recyclingbudget, Verzicht und die echte Pflichtziehfrist. Gebundene
+Current-Step-Preise, mehrere Quellen und Pflichtziehungen, auslaufende Credits,
+native Rettung, Replay sowie DE-/EN-/FR-Chronik und nummerierte Auswahl sind
+geprüft; die [Corp-Planverträge](../architecture/ai/corp-plan-contracts.md#gebundene-zugriffsrücknahme-und-pflichtziehfrist)
+führen Fakten, Ownership und Prüfgrenzen.
 Die zusätzliche Prüfung von Aster B-3 668 und Betrieb auf Verschleiß 702
 bestätigt die bestehenden generischen Vorrats-/MU- beziehungsweise
 Counter-/Subroutinenpfade und ihre KI-Anschlüsse ohne neuen Befund.

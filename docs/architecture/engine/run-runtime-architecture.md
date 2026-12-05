@@ -413,30 +413,30 @@ ist `docs/source/Netrunner Errata 1.70.md`, Abschnitt „Dr. Dreff“.
 Breakaktionen und Wiederverwendung, beide Rückkehrmodi, Zahlungsgrenzen,
 falsche Seite/veraltete Aktion, Sichtbarkeit und deterministischen Replay.
 
-### Offene Geometrie positionsabhängiger Breakerstärke
+### Gemeinsame Geometrie positionsabhängiger Breakerstärke
 
-Die gemeinsame Ableitung `icebreakerEncounterStrengthFromFacts` unterstützt
-`per_outer_ice_on_target_fort` derzeit nur mit einer physischen ICE-Position.
-Der Runtime-Reader sucht diese in `server.ice`; für ein temporäres ICE in
-`set_aside` liefert er keine äußere ICE-Anzahl. Bei einem passenden Wall-Ziel
-bricht die Angebotserzeugung deshalb mit
-`encounter_breaker_strength_current_position_missing` ab, sobald Tiefenbohrer
-664 aktiv installiert ist. Die Brechzielauswahl wird noch nicht erreicht.
-Eine tatsächliche Dr.-Dreff-Wahl mit Wall of Static 491 reproduziert den Fehler.
-Dieselbe temporäre Wall-Begegnung mit Flechtwerk 629 sowie Tiefenbohrer gegen
-das temporäre Code Gate 100 funktionieren. Gegen eine regulär installierte
-innere Wall mit zwei verdeckten äußeren ICE verwendet Tiefenbohrer dagegen
-korrekt den Bonus zwei und der Run-Owner führt den nativen Ein-Credit-Bruch aus.
-Die funktionierenden Kontrollpfade sind durch Replay/StateHash geprüft.
+`game/run/ice-encounter-geometry.ts` liefert die öffentliche `iceGeometry`:
+`installed` mit `outerIceCount` oder eine ausdrücklich gebundene temporäre
+Begegnung ohne installierte Position. Der installierte Anteil zählt alle
+äußeren ICE einschließlich ungerezzter und überlasteter Karten, ohne deren
+verdeckte Identitäten zu lesen. Die temporäre Form verlangt dieselbe aktuelle
+Encounterinstanz in der öffentlichen `set_aside`-Zone; eine bloß fehlende
+Position ist keine temporäre Begegnung.
 
-Die Korrektur gehört in die gemeinsame Engine-Geometrie und Stärkeableitung:
-Installierte Position, ausdrücklich temporäre Begegnung ohne installierte
-Position und tatsächlich fehlende Fakten müssen unterscheidbar sein. Die
-Regelanwendbarkeit liefert daraus den Beitrag für Angebote, Revalidierung,
-sichtbare Break-Quotes und die temporäre Optionsprojektion. Fehlende Fakten
-bleiben ein Fehler. Eine vorgetäuschte Installation oder ein pauschaler
-Null-Ersatz würde die Ursache verdecken; eine Karten-ID-Regel ist unnötig.
-Die vier genannten nativen Fälle bilden die nötigen Regressionsgrenzen.
+`icebreakerEncounterStrengthFromFacts` leitet den Bonus für Angebote,
+Revalidierung und `visibleBreakerEncounterQuote` gemeinsam ab. Eine temporäre
+Begegnung erfüllt die installierte Außenbeziehung nicht; fehlende oder
+widersprüchliche Geometrie bleibt dagegen unbekannt beziehungsweise fehlerhaft.
+Auch Dr. Dreffs private Optionsprojektion konsumiert diese Ableitung. Die
+Actor-/DTO-Reader erhalten die getaggte Form und prüfen installierte Werte
+gegen die tatsächliche Fortreihenfolge. Es gibt keinen Null-Ersatz für fehlende
+Fakten und keine simulierte Installation.
+
+`tests/maintenance-window/breaker-trio/temporary-encounter.native.test.ts`
+prüft die wirkliche Dr.-Dreff-Wahl, temporäre Wall und Code Gate, gewöhnlichen
+Breaker, Tiefenbohrer-Pump und -Bruch im vorhandenen Run-Owner sowie Replay.
+Die Engine-Trio- und Floodgate-Entry-Regressionen prüfen innere/äußere Position,
+verdeckte äußere ICE, DTO-Bindung und fehlende oder ungültige Geometrie.
 
 ## Öffentliche marginale Stärkequote
 

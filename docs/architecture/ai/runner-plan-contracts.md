@@ -4099,8 +4099,10 @@ Encounter- und Accessbewertung sowie die exakte Phasenroute.
 Erhalt bereits ausführbarer Remote-Routen.
 
 Aktuelle positionsabhängige Breakerstärke konsumiert die öffentliche Engine-
-Geometrie `outerIceCount`, keine Identitäten verdeckter ICE und keinen
-erinnerten Runpfad. Ein Gruppenbruch mit frei wählbarer nichtleerer Teilmenge
+Geometrie `iceGeometry`, keine Identitäten verdeckter ICE und keinen
+erinnerten Runpfad. Die installierte Form trägt `outerIceCount`; eine
+gebundene temporäre Begegnung hat keine installierte Außenbeziehung.
+Fehlende Geometrie bleibt von beiden Fällen getrennt. Ein Gruppenbruch mit frei wählbarer nichtleerer Teilmenge
 behält die exakten aktuellen Subroutinen-IDs; der Fähigkeitspreis fällt pro
 Benutzung an, normale Zuschläge pro gebrochener Subroutine. ICE-Stärke ist
 vorzeichenbehaftet und wird auch in sichtbaren Quotes nicht auf null begrenzt.

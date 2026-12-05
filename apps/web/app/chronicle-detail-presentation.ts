@@ -1088,8 +1088,74 @@ export function chronicleEventDetail(
   }
   if (hidden === "draw_discard" && action === "resolve_choice")
     return say("handDiscarded", { count: known(n("movedCount")) });
-  if (hidden === "archives_bottom" && action === "resolve_choice")
-    return say("archivesBottom", { count: known(n("movedCount")) });
+  if (hidden === "archives_bottom" && action === "activated_card_ability")
+    return say("archivesBottomStarted");
+  if (
+    hidden === "access_recovery" ||
+    b("accessRecoverySelectionStarted") === true
+  ) {
+    const start =
+      b("accessRecoverySelectionStarted") === true
+        ? (() => {
+            const sourceId = d("accessRecoverySelectionSourceDefinitionId"),
+              source = name(sourceId),
+              target = name(d("accessRecoverySelectionTargetDefinitionId")),
+              cost = n("accessRecoverySelectionCreditCost");
+            if (
+              sourceId === undefined ||
+              !source ||
+              !target ||
+              cost === undefined
+            )
+              throw Error("chronicle_access_recovery_start_unbound");
+            return {
+              sourceId,
+              source,
+              target,
+              cost,
+              message: t("details.accessRecoveryStarted", {
+                source,
+                target,
+                cost,
+              }),
+            };
+          })()
+        : undefined;
+    if (hidden !== "access_recovery") {
+      if (!start) throw Error("chronicle_access_recovery_start_unbound");
+      return {
+        ...say(
+          "accessRecoveryStarted",
+          {
+            source: start.source,
+            target: start.target,
+            cost: start.cost,
+          },
+          undefined,
+          "run",
+        ),
+        cardDefinitionId: start.sourceId,
+        cardTitle: start.source,
+        chips: [start.source],
+      };
+    }
+    const used = b("accessRecoveryUsed"),
+      cost = n("accessRecoveryCreditsPaid"),
+      target = name(d("accessRecoveryTargetDefinitionId"));
+    if (used === undefined || cost === undefined || !sourceId || !target)
+      throw Error("chronicle_access_recovery_result_unbound");
+    return say(
+      used ? "accessRecoveryUsed" : "accessRecoveryPassed",
+      { target, cost },
+      start?.message,
+      "run",
+    );
+  }
+  if (hidden === "archives_bottom" && action === "resolve_choice") {
+    if (!sourceId || !targetId)
+      throw Error("chronicle_archives_bottom_result_unbound");
+    return say("archivesBottom", { count: known(n("movedCount")), target });
+  }
   if (hidden === "hq_before_access" && action === "resolve_choice") {
     const used = b("corpHqBottomUsed");
     const pending = b("corpHqBottomDrawPending");

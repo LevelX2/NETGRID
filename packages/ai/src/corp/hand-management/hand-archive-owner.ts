@@ -1,9 +1,7 @@
 import { corpZoneTransitionProjectionStatus } from "../../actions/action-economy-projection";
 import { actionMatchesCurrentDecision } from "../../actions/current-legal-action";
-import {
-  currentCorpHandArchiveChoiceFacts,
-  corpHandArchiveRecoveryDecision,
-} from "./hand-archive-choice-facts";
+import { currentCorpHandArchiveChoiceFacts } from "./hand-archive-choice-facts";
+import { assessCorpAccessRecovery } from "./hand-access-recovery";
 import type {
   AiDecisionInput,
   LegalAction,
@@ -68,6 +66,30 @@ export function corpHandArchiveCurrentNeed(
     return "restore_mandatory_draw_horizon" as const;
   return undefined;
 }
+/** An actual next-draw shortfall is survival; an optional buffer remains P3. */
+export function corpHandArchivePriority(
+  input: AiDecisionInput,
+  need: ReturnType<typeof corpHandArchiveCurrentNeed>,
+): "P2" | "P3" | "P5" {
+  return need === "restore_mandatory_draw_horizon"
+    ? input.playerView.own.stackOrRdCount <
+      corpHandArchiveMandatoryDrawCount(input)
+      ? "P2"
+      : "P3"
+    : "P5";
+}
+export function corpHandArchiveRequiredUses(
+  input: AiDecisionInput,
+  need: ReturnType<typeof corpHandArchiveCurrentNeed>,
+) {
+  return need === "restore_mandatory_draw_horizon"
+    ? Math.max(
+        1,
+        corpHandArchiveMandatoryDrawCount(input) -
+          input.playerView.own.stackOrRdCount,
+      )
+    : 1;
+}
 /** A recognized legal function stays hand-owned after its bounded need ends. */
 export function corpHandArchiveNoNeedDisposition(
   input: AiDecisionInput,
@@ -102,7 +124,11 @@ export function corpHandArchiveFunctionSignals(
         need = r && corpHandArchiveCurrentNeed(input, r.target);
       return r &&
         need &&
-        input.playerView.own.clicks >= r.cost.clicks + 1 &&
+        input.playerView.own.clicks >=
+          r.cost.clicks + corpHandArchiveRequiredUses(input, need) &&
+        (need !== "restore_mandatory_draw_horizon" ||
+          corpFaceupNonAgendaArchives(input).length >=
+            corpHandArchiveRequiredUses(input, need)) &&
         input.playerView.own.credits >= r.cost.credits &&
         candidates.some((c) => c.actionId === action.actionId)
         ? [{ action, r, need }]
@@ -134,7 +160,7 @@ export function corpHandArchiveFunctionSignals(
       exactActionRoute: true,
       routeAllowed: true,
       concretePurposeCode: `Restore the installed function for ${need}, using its exact current legal payment.`,
-      priorityClass: need === "restore_mandatory_draw_horizon" ? "P3" : "P5",
+      priorityClass: corpHandArchivePriority(input, need),
       value: 200 - r.cost.credits,
       evidenceCode: `corp_hand_archive_restoration:${need}:${r.mode}`,
     });
@@ -194,7 +220,7 @@ export function corpHandArchiveFunctionSignals(
       exactActionRoute: true,
       routeAllowed: true,
       concretePurposeCode: `Use the available installed function for ${need}, then observe the actual new hand/deck.`,
-      priorityClass: need === "restore_mandatory_draw_horizon" ? "P3" : "P5",
+      priorityClass: corpHandArchivePriority(input, need),
       value: 250,
       evidenceCode: `corp_hand_archive_current_function:${need}`,
     });
@@ -283,7 +309,7 @@ export function corpHandArchiveChoiceSignal(
     );
     selected = agendas.slice(0, count).map((x) => x.option.id);
   } else if (q.mode === "access_recovery") {
-    selected = [corpHandArchiveRecoveryDecision(input)];
+    selected = [assessCorpAccessRecovery(input, q, keep)];
   } else {
     selected = q.cards
       .slice()

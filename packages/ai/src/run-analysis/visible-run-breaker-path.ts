@@ -675,7 +675,7 @@ export function structuredBreakerAssessment(params: {
       : {}),
     ...(randomRunStrengthState ? { randomRunStrengthState } : {}),
     iceDefinitionId: params.ice.definitionId,
-    outerIceCount: params.ice.effectiveRunQuote?.outerIceCount,
+    iceGeometry: params.ice.effectiveRunQuote?.iceGeometry,
     ...(params.ice.instanceId ? { iceInstanceId: params.ice.instanceId } : {}),
     ...(params.ice.subtypes ? { iceSubtypes: params.ice.subtypes } : {}),
     ...(params.subroutines ? { subroutines: params.subroutines } : {}),
@@ -1013,7 +1013,7 @@ export function canVisibleBreakerBreakQuotedSubroutines(params: {
       ? { randomRunStrengthState: params.breaker.randomRunStrengthState }
       : {}),
     iceDefinitionId: params.ice.definitionId,
-    outerIceCount: params.ice.effectiveRunQuote?.outerIceCount,
+    iceGeometry: params.ice.effectiveRunQuote?.iceGeometry,
     ...(params.ice.instanceId ? { iceInstanceId: params.ice.instanceId } : {}),
     ...(params.ice.subtypes ? { iceSubtypes: params.ice.subtypes } : {}),
     subroutines: params.subroutines,
