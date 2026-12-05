@@ -41,7 +41,7 @@ describe("Maintenance Window standard decks", () => {
       for (const deck of decks) {
         const isWerkspreis =
           deck.standardDeckId === "standard_corp_mauerwerk_zum_werkspreis";
-        expect(deck.version).toBe(isWerkspreis ? "0.3.0" : "0.2.0");
+        expect(deck.version).toBe(isWerkspreis ? "0.4.0" : "0.2.0");
         const snapshot = service.standardSnapshot(deck.standardDeckId);
         expect(snapshot.validation).toMatchObject({ ok: true, totalCards: 45 });
         if (side === "corp") expect(snapshot.validation.agendaPoints).toBe(20);
@@ -52,7 +52,7 @@ describe("Maintenance Window standard decks", () => {
         const setCopies = deck.cards
           .filter((c) => cardsById[c.cardId]?.setId === "maintenance-window")
           .reduce((sum, c) => sum + c.quantity, 0);
-        expect(setCopies).toBe(isWerkspreis ? 30 : side === "runner" ? 43 : 45);
+        expect(setCopies).toBe(isWerkspreis ? 28 : side === "runner" ? 43 : 45);
         expect(
           deck.cards.every((c) =>
             ["originalset-v1", "maintenance-window"].includes(
@@ -139,8 +139,9 @@ describe("Maintenance Window standard decks", () => {
         { cardId: 457, quantity: 2 }, // Fire Wall: fixed strength 4
         { cardId: 535, quantity: 2 }, // Experimental AI: program-trash ambush
         { cardId: 564, quantity: 3 }, // Chester Mix: local install discount
-        { cardId: 406, quantity: 2 }, // Corporate Downsizing: 3/2 and HQ relief
-        { cardId: 507, quantity: 2 }, // Night Shift: economy without hand growth
+        { cardId: 406, quantity: 3 }, // Corporate Downsizing: 3/2 and HQ relief
+        { cardId: 507, quantity: 3 }, // Night Shift: economy without hand growth
+        { cardId: 684, quantity: 1 }, // System Housekeeping: flexible draw and purge
         { cardId: 516, quantity: 1 }, // Systematic Layoffs: independent burst
         { cardId: 722, quantity: 2 }, // Prefabrication Line: repeatable fast score
         { cardId: 622, quantity: 3 }, // Boreas: outermost strength bonus
@@ -157,7 +158,7 @@ describe("Maintenance Window standard decks", () => {
       );
     }
     expect(deck.cards.filter((entry) => [572, 624, 628].includes(entry.cardId))).toEqual([]);
-    expect(deck.cards.find((entry) => entry.cardId === 697)?.quantity).toBe(1);
+    expect(deck.cards.some((entry) => entry.cardId === 697)).toBe(false);
   });
 
   for (const runner of runners) {

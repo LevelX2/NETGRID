@@ -6559,10 +6559,10 @@
     },
     {
       "standardDeckId": "standard_corp_mauerwerk_zum_werkspreis",
-      "sourceDeckVersion": "0.3.0",
-      "sourceDeckHash": "standard-deck:e45acf5a",
-      "sourceAnalysisHash": "deck-analysis:ab2c450f",
-      "sourceAnalysisInputHash": "deck-analysis-input:79f2d133",
+      "sourceDeckVersion": "0.4.0",
+      "sourceDeckHash": "standard-deck:40c64b19",
+      "sourceAnalysisHash": "deck-analysis:0587a056",
+      "sourceAnalysisInputHash": "deck-analysis-input:e5cc3084",
       "reviewedAt": "2026-12-05",
       "analysis": {
         "primaryStrategyIds": [
@@ -6576,11 +6576,11 @@
       },
       "contentByLocale": {
         "de": {
-          "summary": "45 Karten, 20 Agendapunkte und 14 Walls. Örtliche ICE-Rabatte finanzieren wiederholte schnelle Wertungen mit zwei Vorfertigungslinien; 30 Karten stammen aus Wartungsfenster.",
+          "summary": "45 Karten, 20 Agendapunkte und 14 Walls. Örtliche ICE-Rabatte finanzieren schnelle Wertungen mit zwei Vorfertigungslinien; drei Personalabbau und drei Nachtschicht erleichtern den Spielfluss. 28 Karten stammen aus Wartungsfenster.",
           "deckIdea": "Kalibrierstation und Chester Mix bauen günstige Wall-Verteidigung auf. Das gesparte Geld ermöglicht schnelle Agenda-Wertungen: Personalabbau und Der nächste Großauftrag benötigen drei Entwicklungsmarker und können mit Systematischer Stellenabbau noch im Installationszug gewertet werden. Experimentelle KI bedroht den Wallbreaker als angenommener Zugriffsköder. Alle ICE bleiben Walls. Zwei Vorfertigungslinien beschleunigen normale Entwicklungen im Wertungsfort. Eine Linie ermöglicht eine 3/x-Agenda aus HQ in drei Aktionen, zwei aktive Linien schaffen sie in zwei Aktionen. Jede Linie kostet vorher drei Rezkredits; jeder Zusatzmarker kostet einen Credit.",
           "gamePlan": {
             "opening": "Wirtschaft und bezahlbare Walls halten. Bedrohte Zentralen zunächst knapp absichern und einen Wertungsfort mit Kalibrierstation oder Chester Mix aufbauen. Sicherheit zahlt sich aus bevorzugt nach einer ungerezzten ICE-Installation spielen; Nachtschicht liefert zwei Credits und eine Karte.",
-            "midgame": "Vorfertigungslinien im geschützten Wertungsfort aufbauen und vor dessen erster normaler Entwicklung rezzen. Eine 3/x-Agenda aus HQ benötigt mit einer aktiven Linie drei Aktionen und drei Entwicklungscredits, mit zwei aktiven Linien zwei Aktionen und drei Entwicklungscredits. Zwei Linien ermöglichen auch Bauplan nach Maß aus HQ für drei Aktionen und vier Entwicklungscredits. Die vorherigen Rezkosten kommen hinzu. Einen Systematischen Stellenabbau als unabhängigen Beschleuniger behalten. Die örtlichen ICE-Rabatte finanzieren den Aufbau.",
+            "midgame": "Vorfertigungslinien im geschützten Wertungsfort aufbauen und vor dessen erster normaler Entwicklung rezzen. Eine 3/x-Agenda aus HQ benötigt mit einer aktiven Linie drei Aktionen und drei Entwicklungscredits, mit zwei aktiven Linien zwei Aktionen und drei Entwicklungscredits. Zwei Linien ermöglichen auch Anlaufreserve aus HQ für drei Aktionen und vier Entwicklungscredits. Die vorherigen Rezkosten kommen hinzu. Drei Personalabbau erhöhen den Anteil schneller 3/2-Wertungen und können weitere HQ-Agenden für Geld nach R&D zurückmischen. Einen Systematischen Stellenabbau als unabhängigen Beschleuniger behalten. Die örtlichen ICE-Rabatte finanzieren den Aufbau.",
             "endgame": "Erreichbare Wertungen vor weiterem Ausbau priorisieren. Nach dem Verlust des passenden Runner-Breakers das Wiederaufbaufenster nutzen. Anlaufreserve finanziert Rezzes; Betrieb auf Verschleiß ergänzt Run-Ende-Subroutinen auf verschlissenem ICE. Wiederhergestellte Stärke und den Verlust dieser Zusatzsubroutine beim Reparieren abwägen."
           },
           "keyCards": [
@@ -6621,7 +6621,7 @@
             "Personalabbau plus Systematischer Stellenabbau benötigt ohne weitere Kostenänderungen sechs Credits und drei Aktionen vom HQ bis zur Wertung. Werten kostet keine zusätzliche Aktion.",
             "Boreas gehört nach außen. Spundwands Stärkeschub legt danach Verschleiß auf sie; Reparatur ist eine konkrete Schutzentscheidung.",
             "Experimentelle KI muss installiert, entwickelt, gerezzt und tatsächlich angegriffen werden. Ein Entwicklungsmarker kann den entscheidenden Breaker bedrohen; die Falle ist kein garantiertes Programmtrashen.",
-            "Systempflege filtert HQ oder entfernt Virusmarker. Rechenzeit zu vermieten benötigt einen rechtzeitigen Rez und einen Fort ohne erfolgreichen Run im vorherigen Runnerzug.",
+            "Systempflege als einzelne flexible Nachschub- und Virusantwort behalten. Im Ziehmodus drei Karten ziehen und eine unter R&D legen: Nach Verbrauch der Operation wächst HQ netto um eine Karte. Nur bei konkretem Kartenbedarf, passendem Handplatz und sicherem R&D-Horizont einsetzen. Rechenzeit zu vermieten benötigt rechtzeitiges Rezzen und einen Fort ohne erfolgreichen Run im vorherigen Runnerzug.",
             "Die erste erfolgreiche Grundaktion Entwickeln verbraucht den Anlass pro Fort auch ohne aktive Linie. Späteres Rezzen oder ein Zielwechsel erneuert ihn nicht. Nur benötigte Kopien rezzen; ein günstiger Abschluss kann besser als ein kürzerer sein."
           ],
           "weaknesses": [
@@ -6632,11 +6632,11 @@
           ]
         },
         "en": {
-          "summary": "45 cards, 20 agenda points and 14 Walls. Local ICE discounts fund repeated fast scores with two Prefabrication Lines; 30 cards come from Maintenance Window.",
+          "summary": "45 cards, 20 agenda points and 14 Walls. Local ICE discounts fund fast scores with two Prefabrication Lines; three Corporate Downsizing and three Night Shift improve access to scoring and economy. 28 cards come from Maintenance Window.",
           "deckIdea": "Calibration Station and Chester Mix build affordable Wall protection. Savings finance fast scores: Corporate Downsizing and The Next Big Contract require three advancement counters and can be scored on their installation turn with Systematic Layoffs. Experimental AI threatens the Wallbreaker as an access ambush. All ICE remain Walls. Two Prefabrication Lines accelerate basic advancement on the scoring fort. One line finishes a 3/x agenda from HQ in three actions; two active lines need two actions. Each line first costs three credits to rez, and each extra counter costs one credit.",
           "gamePlan": {
             "opening": "Keep economy and affordable Walls. Cover pressured centrals lightly and develop a scoring fort with Calibration Station or Chester Mix. Play Security Pays after installing unrezzed ICE when possible; Night Shift provides two credits and one card.",
-            "midgame": "Build Prefabrication Lines on the protected scoring fort and rez them before its first basic advancement. A 3/x agenda from HQ needs three actions and three advancement credits with one active line, or two actions and three advancement credits with two active lines. Two lines also finish Made-to-Measure Blueprint from HQ in three actions for four advancement credits. Earlier rez costs are additional. Keep one Systematic Layoffs as independent acceleration. Local ICE discounts fund the setup.",
+            "midgame": "Build Prefabrication Lines on the protected scoring fort and rez them before its first basic advancement. A 3/x agenda from HQ needs three actions and three advancement credits with one active line, or two actions and three advancement credits with two active lines. Two lines also finish Startup Reserve from HQ in three actions for four advancement credits. Earlier rez costs are additional. Three Corporate Downsizing increase access to fast 3/2 scores and can shuffle other HQ agendas into R&D for credits. Keep one Systematic Layoffs as independent acceleration. Local ICE discounts fund the setup.",
             "endgame": "Prioritize reachable scores over further construction. Use the rebuilding window after the Runner loses the relevant breaker. Startup Reserve funds ICE rezzes; Running on Borrowed Time adds stopping subroutines to worn ICE. Balance restored strength against losing that bonus subroutine before repairing."
           },
           "keyCards": [
@@ -6677,7 +6677,7 @@
             "Without additional cost modifiers, Corporate Downsizing plus Systematic Layoffs needs six credits and three actions from HQ to scoring. Scoring costs no extra action.",
             "Keep Boreas outermost. Sheet Pile gains wear after its strength boost; repair only for a concrete protection benefit.",
             "Experimental AI must be installed, advanced, rezzed and actually accessed. One counter can threaten the critical breaker; the trap does not guarantee program removal.",
-            "System Housekeeping filters HQ but does not free hand capacity: after playing it, drawing three and returning one, HQ grows by one card. Cycles for Lease requires timely rezzing and no successful run on its fort during the preceding Runner turn.",
+            "Keep one System Housekeeping as flexible draw and virus response. Draw three and return one to the bottom of R&D: including consumption of the operation, HQ grows by one. Use it for concrete card demand with sufficient hand capacity and a safe R&D horizon. Cycles for Lease requires timely rezzing and no successful run on its fort during the preceding Runner turn.",
             "The first successful basic advancement consumes the trigger per fort even without an active line. Rezzing later or changing targets does not renew it. Rez only the copies needed; a cheaper closeout can be better than a shorter one."
           ],
           "weaknesses": [
