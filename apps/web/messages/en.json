@@ -2107,6 +2107,8 @@
       "expand": "Expand game chronicle",
       "collapse": "Collapse game chronicle",
       "empty": "No entries yet.",
+      "catalogLoading": "Loading card titles for the game chronicle …",
+      "catalogLoadFailed": "The game chronicle could not be loaded: card titles are missing.",
       "expandGroup": "Expand {group}",
       "collapseGroup": "Collapse {group}"
     },

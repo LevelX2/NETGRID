@@ -85,6 +85,15 @@ Zusatzfolgen und effektveranlasste Rezzes behalten ihre eigenen Einträge.
 `apps/web/app/calibration-station-chronicle.test.tsx` prüft alle drei Sorten,
 DE/EN/FR, beide Sichten, Kosten, Gruppierung und unveränderte Ereignisse.
 
+Live-Chronik, Replay-Chronik und Aktionshinweise warten auf den erfolgreichen
+Abruf des öffentlichen Titelkatalogs, bevor sie Ereignisse formatieren. Die
+Chronik zeigt währenddessen einen lokalisierten Ladestatus und bei einem
+fehlgeschlagenen Abruf einen sichtbaren Fehler. Ein noch fehlender Kartentitel
+ist keine fehlende Engine-Ergebnisbindung. Die Bindungsprüfung bleibt nach
+dem Laden unverändert streng. `chronicle-rez-catalog-readiness.test.tsx`
+prüft den Lade-, Fehler- und Erfolgszustand mit nativen Rez-Ereignissen in
+DE/EN/FR aus beiden Sichten und mit englischer Kartensprache.
+
 Der Kartenauswahldialog zeigt die bekannte Quellenkarte sowie Aufforderung
 und vorhandene Effekthinweise oberhalb der Karten. Die Auswahl nach dem
 zusätzlichen Corp-Ziehen durch Strategic Planning Group erhält in der

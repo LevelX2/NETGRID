@@ -37,7 +37,10 @@ import {
 } from "../settings/settings-model";
 import type { OverlayPositionPreference } from "../../lib/overlay-position";
 import type { PublicCardPresentationsById } from "../../app/public-card-presentation";
-import type { CatalogCardDetail } from "../catalog/catalog-types";
+import type {
+  CatalogCardDetail,
+  CatalogLoadStatus,
+} from "../catalog/catalog-types";
 
 const EMPTY_ACTIONS: LegalAction[] = [];
 const EMPTY_IDS = new Set<string>();
@@ -51,6 +54,7 @@ export function ReplayBoard({
   actionCapacities,
   showResourceStats,
   cardPresentationsById,
+  cardPresentationStatus,
   cardDetailsById,
   cardDisplayMode,
   chronicleDetailMode,
@@ -62,6 +66,7 @@ export function ReplayBoard({
   actionCapacities: Record<Side, number>;
   showResourceStats: boolean;
   cardPresentationsById: PublicCardPresentationsById;
+  cardPresentationStatus: CatalogLoadStatus;
   cardDetailsById: Record<string, CatalogCardDetail>;
   cardDisplayMode: CardDisplayMode;
   chronicleDetailMode: ChronicleDetailMode;
@@ -395,6 +400,7 @@ export function ReplayBoard({
             side={view.side}
             cardDetailsById={cardDetailsById}
             cardPresentationsById={cardPresentationsById}
+            cardPresentationStatus={cardPresentationStatus}
             displayMode={cardDisplayMode}
             detailMode={chronicleDetailMode}
             cardLanguage={cardLanguage}
