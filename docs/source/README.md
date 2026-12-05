@@ -1,0 +1,15 @@
+# Netrunner-Quellen
+
+Die lesbaren Spoiler und Regelquellen in diesem Verzeichnis ergänzen die
+aktuellen CardSpecs. Für bereits umgesetzte Karten führen die aktuellen
+CardSpecs Regeln und Werte.
+
+Die [Erweiterungsquellenbibliothek](../runbooks/netrunner-expansion-sources.md)
+erschließt die am 05.12.2026 übernommenen Downloads zu Chrysalid Matrix,
+Repeat Intrusion Patterns, Netrunner Star Wars und Classic. Sie nennt
+Kartenanzahlen, erkennbare Schwerpunkte, Bildbestand, Lesbarkeit und die
+zugehörigen Originaldateien.
+
+Die Originale, entpackten Kartenbilder und Textextrakte liegen lokal unter
+[`PrivateScans/expansions/`](PrivateScans/expansions/). Dieser Bestand wird
+durch die bestehende Git-Regel für `docs/source/PrivateScans/` lokal gehalten.

@@ -107,7 +107,7 @@ it.each([635, 636] as const)(
 );
 
 it.each([0, 1])(
-  "leaves a real End the run after breaking only Composite Wall subroutine %s",
+  "leaves a real End the run after breaking only Bastion subroutine %s",
   (index) => {
     const before = encounter(635);
     let state = apply(before, offer(before, "runner", "pump_breaker", 286));
@@ -135,7 +135,7 @@ it.each([0, 1])(
   },
 );
 
-it("passes Composite Wall only after paying the pump and breaking both separate subroutines", () => {
+it("passes Bastion only after paying the pump and breaking both separate subroutines", () => {
   const before = encounter(635);
   let state = apply(before, offer(before, "runner", "pump_breaker", 286));
   for (const index of [0, 1])
@@ -156,7 +156,7 @@ it("passes Composite Wall only after paying the pump and breaking both separate 
 });
 
 it.each([0, 1, 2, 5])(
-  "resolves both independent Turnstile losses with credit floor zero at %s without a choice or End the run",
+  "resolves both independent Charon losses with credit floor zero at %s without a choice or End the run",
   (credits) => {
     const before = encounter(636, credits),
       after = continueRunThroughMovement(before);
@@ -169,7 +169,7 @@ it.each([0, 1, 2, 5])(
 );
 
 it.each([0, 1])(
-  "charges just one loss after breaking Turnstile subroutine %s",
+  "charges just one loss after breaking Charon subroutine %s",
   (index) => {
     const before = encounter(636, 5);
     let state = before;
@@ -214,7 +214,7 @@ it("keeps breaker subtype and current strength boundaries native", () => {
   ).toHaveLength(0);
 });
 
-it("resolves no Turnstile credit loss after both native Codecracker breaks", () => {
+it("resolves no Charon credit loss after both native Codecracker breaks", () => {
   const before = encounter(636, 5);
   let state = before;
   for (let i = 0; i < 2; i++)

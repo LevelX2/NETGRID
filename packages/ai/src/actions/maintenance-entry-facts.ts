@@ -191,7 +191,7 @@ export function validMaintenanceEntryFacts(
             "iceDefinitionId",
             "effectiveStrength",
             "encounterStrength",
-            "outerIceCount",
+            "iceGeometry",
             "subroutines",
           ].includes(k),
       ) ||
@@ -273,7 +273,7 @@ export function validMaintenanceEntryFacts(
               breakerStrength: c.strength,
               iceDefinitionId: run.iceDefinitionId,
               iceInstanceId: run.iceInstanceId,
-              outerIceCount: run.outerIceCount,
+              iceGeometry: run.iceGeometry,
               iceSubtypes,
               subroutines: run.subroutines,
             })?.effectiveStrength === b.effectiveStrength &&

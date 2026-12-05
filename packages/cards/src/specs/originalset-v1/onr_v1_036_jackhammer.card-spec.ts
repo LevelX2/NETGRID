@@ -11,7 +11,14 @@ export const cardSpec = {
   text: {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
-      "[0]: Break wall subroutine.\n[1]: +1 strength.\nWhenever you break a wall subroutine with Jackhammer, lose 1 credit, if you can, from a stealth card.",
+      "[0]: Break wall subroutine.\n\n[1]: +1 strength.\n\nWhenever you break a wall subroutine with Jackhammer, lose 1 credit, if you can, from a stealth card.",
+    localizations: {
+      de: {
+        title: "Presslufthammer",
+        rulesText:
+          "[0]: Breche eine Wall-Subroutine.\n\n[1]: +1 Stärke.\n\nImmer wenn du mit Presslufthammer eine Wall-Subroutine brichst, verliere, falls möglich, 1 Credit von einer Stealth-Karte.",
+      },
+    },
   },
   rules: {
     schemaVersion: "card-rules-v1",

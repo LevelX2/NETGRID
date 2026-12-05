@@ -227,7 +227,7 @@ export function corpVisibleSingleSubroutineIsUnbreakable(params: {
         ? { selectedSubtype: breaker.selectedSubtype }
         : {}),
       iceDefinitionId: ice.definitionId,
-      outerIceCount: quote.outerIceCount,
+      iceGeometry: quote.iceGeometry,
       iceInstanceId: ice.instanceId,
       iceSubtypes: ice.subtypes!,
       subroutines: quote.subroutines,
@@ -1356,7 +1356,7 @@ function randomBreakRiskProfileForEncounter(params: {
       ? { randomRunStrengthState: params.breaker.randomRunStrengthState }
       : {}),
     iceDefinitionId: params.ice.card.definitionId,
-    outerIceCount: params.ice.card.effectiveRunQuote?.outerIceCount,
+    iceGeometry: params.ice.card.effectiveRunQuote?.iceGeometry,
     iceInstanceId: params.ice.card.instanceId,
     iceSubtypes: params.ice.effectiveSubtypes,
     subroutines: params.requiredSubroutines,

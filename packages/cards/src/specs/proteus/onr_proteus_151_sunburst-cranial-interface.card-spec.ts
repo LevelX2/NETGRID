@@ -3,9 +3,7 @@ import { cardDefinitionId, type CardSpec } from "../..";
 export const cardSpec = {
   schemaVersion: "card-spec-v1",
   identity: {
-    cardDefinitionId: cardDefinitionId(
-      209,
-    ),
+    cardDefinitionId: cardDefinitionId(209),
     title: "Sunburst Cranial Interface",
     side: "runner",
     cardType: "hardware",
@@ -13,7 +11,14 @@ export const cardSpec = {
   text: {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
-      "Provides +1 MU and +1 hand size. Put [1] from the bank on Cranial Interface when it is installed. Use this bit only to pay for using icebreakers during runs, but not for using noisy icebreakers. If you use the bit, replace it from the bank at the start of your next turn. Only one deck can be in play at a time. Trash any older decks.",
+      "Provides +1 MU and +1 hand size.\n\nPut [1] from the bank on Cranial Interface when it is installed. Use this bit only to pay for using icebreakers during runs, but not for using noisy icebreakers. If you use the bit, replace it from the bank at the start of your next turn.\n\n(Only one deck can be in play at a time. Trash any older decks.)",
+    localizations: {
+      de: {
+        title: "Sunburst-Schädelschnittstelle",
+        rulesText:
+          "+1 MU und +1 Handgröße.\n\nLege beim Installieren [1] aus der Bank auf Sunburst-Schädelschnittstelle. Nutze ihn nur für Icebreaker während Runs, außer für Noisy-Icebreaker. Wird er verwendet, fülle ihn zu Beginn deines nächsten Zuges auf.\n\n(Es darf nur ein Deck im Spiel sein. Trashe alle älteren Decks.)",
+      },
+    },
   },
   rules: {
     schemaVersion: "card-rules-v1",

@@ -3,9 +3,7 @@ import { capabilityKey, cardDefinitionId, type CardSpec } from "../..";
 export const cardSpec = {
   schemaVersion: "card-spec-v1",
   identity: {
-    cardDefinitionId: cardDefinitionId(
-      378,
-    ),
+    cardDefinitionId: cardDefinitionId(378),
     title: "Karl de Veres, Corporate Stooge",
     side: "runner",
     cardType: "resource",
@@ -13,7 +11,14 @@ export const cardSpec = {
   text: {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
-      "Gain [1] after each successful run. Only one unique card of a particular name can be in play at a time. If for some reason more than one is in play, trash all but one.",
+      "Gain [1] after each successful run.\n\n(Only one unique card of each name may be in play. Trash all but one.)",
+    localizations: {
+      de: {
+        title: "Karl de Veres, Konzernlakei",
+        rulesText:
+          "Erhalte nach jedem erfolgreichen Run [1].\n\n(Nur eine einzigartige Karte je Name im Spiel. Bei mehreren: Trashe alle bis auf eine.)",
+      },
+    },
   },
   rules: {
     schemaVersion: "card-rules-v1",

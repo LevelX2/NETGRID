@@ -12,6 +12,13 @@ export const cardSpec = {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
       "[2]: Derez a piece of ice and end your run. Use this ability only when you have just broken all the subroutines of that piece of ice and have successfully passed it.",
+    localizations: {
+      de: {
+        title: "Desintegrator",
+        rulesText:
+          "[2]: Derezze ein ICE und beende den Run. Nur unmittelbar nachdem du sämtliche Subroutinen dieses ICE gebrochen und es erfolgreich passiert hast.",
+      },
+    },
   },
   rules: {
     schemaVersion: "card-rules-v1",

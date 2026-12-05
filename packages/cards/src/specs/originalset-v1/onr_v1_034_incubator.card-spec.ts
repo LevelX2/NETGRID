@@ -11,7 +11,14 @@ export const cardSpec = {
   text: {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
-      "Whenever you make a successful run, give the Corp an Incubate counter. Each Incubate counter necessitates a die roll at the start of each of your turns; on each 6, choose a Virus counter and exchange that counter for two counters of the same type. The Corp may remove all Virus counters by forgoing its next three actions.",
+      "Whenever you make a successful run, give the Corp an Incubate counter. Each Incubate counter necessitates a die roll at the start of each of your turns; on each 6, choose a Virus counter and exchange that counter for two counters of the same type.\n\n(The Corp may remove all Virus counters by forgoing its next three actions.)",
+    localizations: {
+      de: {
+        title: "Brutkasten",
+        rulesText:
+          "Nach jedem erfolgreichen Run erhält die Korp einen Incubate-Counter. Zu Beginn jedes deiner Züge würfelst du für jeden Incubate-Counter. Für jede 6 ersetzt du einen Virus-Counter deiner Wahl durch zwei desselben Typs.\n\n(Die Korp darf alle Virus-Counter entfernen; dafür setzt sie ihre nächsten drei Aktionen aus.)",
+      },
+    },
   },
   rules: {
     schemaVersion: "card-rules-v1",

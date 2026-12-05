@@ -1,3 +1,4 @@
+import { visibleCorpFutureFlexibleClicks } from "../turn/corp-future-action-budget";
 import { traceStartFailureQuote } from "../trace/trace-start-reaction";
 import { corpMandatoryBaseDrawQuote } from "../corp/score-mandatory-draw-horizon";
 import { accessProgressForBreach } from "../access/access-progress";
@@ -58,10 +59,7 @@ import {
   quoteCorpCentralAccesses,
   quoteCorpCurrentCentralAccess,
 } from "./corp-central-access-quotes";
-import {
-  visibleCorpFutureFlexibleClicks,
-  visibleCorpScoreContinuationQuote,
-} from "./visible-corp-score-continuation-quote";
+import { visibleCorpScoreContinuationQuote } from "./visible-corp-score-continuation-quote";
 import { visibleCorpCounterBankPreparationQuote } from "./visible-corp-counter-bank-preparation-quote";
 import { visibleCorpRestrictedCreditBankQuote } from "./visible-corp-restricted-credit-bank-quote";
 import { visibleOwnCorpScoredAgenda } from "./visible-corp-archives-install-abilities";

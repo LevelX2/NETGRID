@@ -51,7 +51,15 @@ unter der Typzeile; Text, Symbole und ausgesparte Zahlenfelder werden gemeinsam
 vermessen. Der Profilwert von 28 Pixeln bleibt die Lesbarkeitsmarke für die
 ausdrücklich ausgewiesenen kompakten Fassungen.
 
-Die normale Druckfassung von Vorrangrelais / Priority Relay (671) verwendet
+Vollständige Titel werden im unveränderten Titelfeld bis zur jeweiligen
+Mindestschriftgröße gesetzt. Bei knapp zu großer Breite darf der gemeinsame
+Satz Zeichen und Abstände um höchstens zehn Prozent horizontal verdichten.
+Schriftgröße und Feldgeometrie bleiben erhalten; größere Überläufe brechen
+sichtbar ab. Der englische Originaltitel von Omnitech „Spinal Tap“ verwendet
+diesen Satz mit 38 Pixeln. Die Layoutregression prüft vollständigen Namen,
+tatsächliche SVG-Breite und die feste Verdichtungsgrenze.
+
+Die normale Druckfassung von Helix R-4 / Helix R-4 (671) verwendet
 die am 03.12.2026 freigegebene Ausnahme: feste 23,5 Pixel und das normale
 Bildfenster. `normalCardGeometry` führt diese Vorgabe unabhängig von den
 Studioentwürfen. Überlauf scheitert sichtbar; Schrift und Bildfenster werden
@@ -124,7 +132,7 @@ Zahlen und allgemeine Markerbezeichnungen bleiben regulär. Neue Mechanikmarker
 werden bei ihrer Definition entsprechend zugeordnet. Lastregler verwendet die
 Hervorhebung sowohl bei der Vergabe als auch bei der Reparatur seines Verschleißes.
 Agenden heben gezielt Node und Upgrade als Zieltypen hervor; Selbstbezüge auf
-die Agenda bleiben regulär. Wiederaufbauplan verwendet die gekürzte DE-/EN-
+die Agenda bleiben regulär. Aus den Resten verwendet die gekürzte DE-/EN-
 Fassung in zwei Absätzen und passt mit 33,5 beziehungsweise 36 Pixeln in sein
 normales Textfenster.
 
@@ -136,7 +144,7 @@ Innenrand. Typzeile und Regeln beginnen im Standard bei y=669 und y=717;
 der vollständige Text darf bis y=957 reichen. Alle 38 deutschen Operations
 aus Originalset, Proteus und Classic passen mit mindestens 30 Pixeln in
 dieses Standardprofil. Die sieben Wartungsfenster-Operations verwenden
-denselben Rahmen in DE/EN. Systempflege verwendet nach der Regeltextkürzung wie die übrigen
+denselben Rahmen in DE/EN. Einmal durchwischen verwendet nach der Regeltextkürzung wie die übrigen
 Operations das Standardfenster; beide Sprachen erreichen 28,5 Pixel.
 
 Agenda-, Programm- und
@@ -216,8 +224,8 @@ Teil des Bildfensters; wichtige Gesichter gehören unter diese Überdeckung.
 | C06 Boreas                       | ursprüngliches Querbild                               | Wind und durchgehende Eiswand bleiben erkennbar.                                                          |
 | C07 Sibyl                        | `type-variants/mw-c07-sibyl-portrait-v1.png`          | Gesicht, empfangende Hand sowie menschliche Zahlung mit Kapsel bleiben zusammen.                          |
 | C08 Mungo / Mongoose             | `mw-c08-mongoose-v1.png`, breites Original              | Das breite Sentry-Fenster erhält das Tier mit Kopf, Pfoten und Schwanz.                                 |
-| C09 Verbundwall / Composite Wall | ursprüngliches Querbild                               | Das wiederholte Verbundplattenmotiv verträgt den schmalen Ausschnitt.                                     |
-| C10 Drehkreuz / Turnstile        | `type-variants/mw-c10-turnstile-portrait-v1.png`      | Hauptspindel, drei Dreharme und die Energielinie bleiben erkennbar.                                       |
+| C09 Bastion / Bastion | ursprüngliches Querbild                               | Das wiederholte Verbundplattenmotiv verträgt den schmalen Ausschnitt.                                     |
+| C10 Charon                      | `type-variants/mw-c10-turnstile-portrait-v1.png`      | Hauptspindel, drei Dreharme und die Energielinie bleiben erkennbar.                                       |
 | C11 Argus                        | `mw-c11-argus-v1.png`, breites Original                 | Hauptauge, verbundene Nebenaugen und Blickstrahl stehen im breiten Hallenmotiv.                           |
 | C12 Iris                         | `type-variants/mw-c12-iris-portrait-v1.png`           | Vollständiger Irisring, Lamellenöffnung und unterer Antrieb passen hinein.                                |
 | C13 Waran / Monitor Lizard       | `mw-c13-monitor-lizard-v1.png`, breites Original        | Das breite Sentry-Fenster zeigt das ursprüngliche Waranmotiv.                                           |
@@ -237,7 +245,7 @@ kleineren Satz-/Motivbefunde sind neben der offenen Textlesbarkeit zu beachten.
 ## Satzbefund
 
 Alle 100 Karten und 200 DE-/EN-Fassungen sind gegen das Standardfenster
-vermessen. 198 Fassungen erreichen mindestens 28 Pixel. Nur Vorrangrelais
+vermessen. 198 Fassungen erreichen mindestens 28 Pixel. Nur Helix R-4
 behält die ausdrücklich freigegebenen festen 23,5 Pixel bei unverändertem
 Standardfenster. Kein normales Kartenbild verwendet eine vergrößerte Textbox.
 
@@ -249,14 +257,14 @@ geprüft; die 24 neuen Bilder verwenden die bestehenden Illustrationen.
 | Karte | DE / EN in px |
 | --- | --- |
 | Kaltarchiv | 29 / 31 |
-| Systempflege | 28,5 / 28,5 |
+| Einmal durchwischen | 28,5 / 28,5 |
 | Hinterausgang | 32,5 / 34 |
 | Notfallwagen | 36 / 36 |
 | Wechselschacht | 32 / 32,5 |
 | Phantomsender | 35 / 35 |
 | Boxenteam | 29 / 29 |
 | Vorschuss | 32,5 / 35,5 |
-| Polymorph | 34,5 / 36 |
+| Narkose | 34,5 / 36 |
 | Störenfried | 31 / 31 |
 | Brechstange | 32 / 36 |
 | Leibwächter | 31,5 / 35 |
@@ -404,7 +412,7 @@ geprüft und visuell gesichtet. Der mittige Zuschnitt erhält die gesamte
 Bildhöhe und etwa 96 Prozent der Bildbreite. Aktive Netzmembran,
 zusätzlicher Kupferriegel und Ersatzteil auf dem Servicewagen bleiben sichtbar.
 
-## Vorrangrelais: Geräteporträt im Node-Rahmen
+## Helix R-4: Geräteporträt im Node-Rahmen
 
 Die Bildquelle darf eine explizite `framePlacement` mit oberem Abstand
 `topInset` und vertikalem SVG-Bildanker `fit` führen. Der Renderer setzt diese
@@ -412,7 +420,7 @@ Platzierung innerhalb des bestehenden Bildfensters um und hält sie im
 Bildnachweis fest. Rahmen, Titel, Kosten und Regeltext bewegen sich dadurch
 nicht. Ohne diese Einstellung gilt der normale mittige Bildausschnitt.
 
-Vorrangrelais verwendet seit der Nutzerfreigabe vom 01.12.2026 das große
+Helix R-4 verwendet seit der Nutzerfreigabe vom 01.12.2026 das große
 Geräteporträt `mw-c18-priority-relay-v2.png`. `topInset: 76` und
 `fit: xMidYMin slice` setzen das Bild bei y=118 unter die Titelzeile. Der
 charakteristische Kupferbügel bleibt vollständig sichtbar; der untere Sockel
@@ -433,14 +441,14 @@ asymmetrischen Busleisten und kantigen Anschlüssen. Die zwölf normalen
 Kartenbilder stammen aus den aktuellen CardSpecs und den vorhandenen
 eigenen Illustrationen. Vollständige Regeln und Hinweise bleiben erhalten;
 neue Fassungen müssen in die feste Standardtextbox passen.
-Vorrangrelais behält mit seiner freigegebenen kleineren Schrift das normale
+Helix R-4 behält mit seiner freigegebenen kleineren Schrift das normale
 Bildfenster; alle übrigen Nodes behalten die Lesbarkeitsmarke von 28 Pixeln.
 Papierfläche, Querträger und Anschlussmodule folgen derselben Geometrie.
 
 Die gemeinsame Quelle `scripts/lib/node-card-frame.mjs` ist Teil des
 Renderquellenhashs. Node-Hintergrund, Blueprint und Typvorschau verwenden
 dieselbe Quelle. Die Sichtprüfung umfasst alle zwölf Bilder einschließlich
-der langen Vorrangrelais-Fassungen; die gezielten Layout-, Bildplatzierungs-
+der langen Helix R-4-Fassungen; die gezielten Layout-, Bildplatzierungs-
 und Rahmenprüfungen bestehen.
 
 Aktentresor / Records Vault verwendet mit den knappen DE-/EN-Regeltexten
@@ -454,7 +462,7 @@ aktuellen CardSpec-Texte mit der gemeinsamen Schriftmessung.
 ## Geräteporträts und Figurenvariation
 
 Der Nutzerauftrag vom 02.12.2026 überarbeitet sechs gegenständliche Motive.
-Phantomsender, Pufferkern, Aktentresor, Reservestation und Stellwerk besitzen
+Phantomsender, Aster B-3, Aktentresor, Reservestation und Stellwerk besitzen
 neue eigene Geräteporträts ohne Personen. Antennenring, Wabengitter mit
 Pufferzellen, diagonale Tresorverriegelung, Kartuschenkarussell und
 Kreuzschlitten unterscheiden die Gegenstände auch in kleiner Darstellung.
@@ -676,7 +684,7 @@ bei der Illustrationserstellung. Die abgeschlossene Prüfung steht in dieser
 Layoutquelle; CardSpec, Illustration und freigegebene Wirkung bleiben erhalten.
 Keine Abweichung von den aktuellen Rahmen- und Satzvorgaben ist erforderlich.
 
-## Für den nächsten Ausfall: Layoutprüfung im Standard-Hardwarerahmen
+## Koffer für alle Fälle: Layoutprüfung im Standard-Hardwarerahmen
 
 Kartenrevision: `c3f2a7d67aefa4c20a38e0135ce868659f6c9b953f09ad9c5a49cb10c4e59700`.
 Bildquelle: `mw-r45-for-the-next-breakdown-v1.png`, 1448 × 1086 Pixel.
@@ -961,7 +969,7 @@ PNG-SHA-256:
 - DE: `e401493fc206ed72398283f3f7f5a708801a92612ddb475767169b58f5cf8680`
 - EN: `c979f59cd03743018afb0003a5b6d9e48fad59c7366284851ee15cda017407e9`
 
-## Parallelfreigabe: Layoutprüfung im Standard-Operationsrahmen
+## Ein Stempel reicht: Layoutprüfung im Standard-Operationsrahmen
 
 Kartenrevision: `8ec36949beaa3a94650448813273f58599a3fa0a8d1bd7df4f4e5eee52814a21`.
 Definition 720, Printing `maintenance_window_mw-c49`, Sammelnummer MW-C49.
@@ -1011,7 +1019,7 @@ PNG-SHA-256:
 - DE: `dd08606b1101b82b4216d019299137ac0f9a7495bfd5153e3559c17b1503b893`
 - EN: `5a82b5a994ad515e3829ee18c1264f57a1162419f2b3b7a16d406374293aabf6`
 
-## Prototypenwerk: Layoutprüfung mit kartenspezifischer Schriftwahl
+## Kern & Söhne: Layoutprüfung mit kartenspezifischer Schriftwahl
 
 Kartenrevision: `7bc9e40dd9a93ca7b5ee983ebe6a93131b50db606c66bbd7fe1efacc7e213f35`.
 Definition 721, Printing `maintenance_window_mw-c50`, Sammelnummer MW-C50.
@@ -1075,7 +1083,7 @@ PNG-SHA-256:
 - DE: `a13bb52cfb0370b5b31ef89c23ad31bf5efc6171669036cfa685f7de06f3f009`
 - EN: `4d94e2868aa59720e9163fcc5c05a60a16220f40b382f14439a726c0a4027877`
 
-## Vorfertigungslinie: Layoutprüfung im Upgrade-Standardrahmen
+## Linie Neun: Layoutprüfung im Upgrade-Standardrahmen
 
 Kartenrevision: `0286b995442e4590b49e5323bf8bbde94c56a791b970b35681c792b848be0507`.
 Definition 722, Printing `maintenance_window_mw-c51`, Sammelnummer MW-C51.

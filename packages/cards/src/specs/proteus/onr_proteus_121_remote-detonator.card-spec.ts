@@ -12,6 +12,13 @@ export const cardSpec = {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
       "Play only if you made a successful run on a data fort this turn. Trash all rezzed ice on that fort, and the Corp gives you three tags.",
+    localizations: {
+      de: {
+        title: "Fernzünder",
+        rulesText:
+          "Nur nach einem erfolgreichen Run in diesem Zug. Trashe alle gerezzten ICE des betreffenden Forts. Die Korp gibt dir 3 Tags.",
+      },
+    },
   },
   rules: {
     schemaVersion: "card-rules-v1",

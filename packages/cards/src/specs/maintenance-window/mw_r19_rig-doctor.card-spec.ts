@@ -11,11 +11,13 @@ export const cardSpec = {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
       "The installation cost of programs from your hand is reduced by 1 credit.",
+    flavorText: "Imani’s sign hung crooked. Her solder joints never did.",
     localizations: {
       de: {
         title: "Dr. Imanis Hinterhofwerkstatt",
         rulesText:
           "Die Installationskosten für Programme aus deiner Hand sind um 1 Credit reduziert.",
+        flavorText: "Imanis Schild hing schief. Ihre Lötstellen nie.",
       },
     },
   },

@@ -17,9 +17,24 @@ export const cardSpec = {
         capabilityKey: capabilityKey(
           "abilities_activated_runner_main_make_run",
         ),
-        actionLabel: "R&D-Protocol Files: Run auf R&D",
+        actionLabel: "Run R&D",
       },
     ],
+    localizations: {
+      de: {
+        title: "R&D-Protokolldateien",
+        rulesText:
+          "A: Führe einen Run auf R&D durch, aber sieh dir statt auf Karten zuzugreifen die obersten fünf Karten von R&D an.",
+        capabilityText: [
+          {
+            capabilityKey: capabilityKey(
+              "abilities_activated_runner_main_make_run",
+            ),
+            actionLabel: "Run auf R&D",
+          },
+        ],
+      },
+    },
   },
   rules: {
     schemaVersion: "card-rules-v1",

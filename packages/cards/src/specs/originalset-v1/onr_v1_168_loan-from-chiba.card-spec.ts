@@ -13,13 +13,26 @@ export const cardSpec = {
   text: {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
-      "Gain [12] when Loan from Chiba is installed. At the start of each of your turns, lose [1]. If Loan from Chiba leaves play, pay [10] or lose the game. You may trash Loan from Chiba at the end of any of your turns.",
+      "Gain [12] when Loan from Chiba is installed.\n\nAt the start of each of your turns, lose [1].\n\nIf Loan from Chiba leaves play, pay [10] or lose the game. You may trash Loan from Chiba at the end of any of your turns.",
     capabilityText: [
       {
-        capabilityKey: trashAtEndOfTurn,
-        actionLabel: "Loan from Chiba trashen",
+        capabilityKey: capabilityKey("trash_at_end_of_turn"),
+        actionLabel: "Trash",
       },
     ],
+    localizations: {
+      de: {
+        title: "Kredit aus Chiba",
+        rulesText:
+          "Erhalte beim Installieren [12].\n\nVerliere zu Beginn jedes deiner Züge [1].\n\nVerlässt diese Karte das Spiel, bezahle [10] oder verliere das Spiel.\n\nDu darfst diese Karte am Ende jedes deiner Züge trashen.",
+        capabilityText: [
+          {
+            capabilityKey: capabilityKey("trash_at_end_of_turn"),
+            actionLabel: "Trashen",
+          },
+        ],
+      },
+    },
   },
   rules: {
     schemaVersion: "card-rules-v1",

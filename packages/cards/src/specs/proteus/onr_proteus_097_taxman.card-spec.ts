@@ -11,7 +11,14 @@ export const cardSpec = {
   text: {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
-      "After each successful run on HQ, give the Corp a Tax counter. Every two Tax counters cause the Corp to lose [1] at the start of each of its turns. The Corp may remove all Virus counters at any time, but must then forgo its next three actions.",
+      "After each successful run on HQ, give the Corp a Tax counter. Every two Tax counters cause the Corp to lose [1] at the start of each of its turns.\n\n(The Corp may remove all Virus counters at any time, but must then forgo its next three actions.)",
+    localizations: {
+      de: {
+        title: "Steuereintreiber",
+        rulesText:
+          "Nach jedem erfolgreichen Run auf HQ erhält die Korp einen Tax-Counter. Für je zwei Tax-Counter verliert sie zu Beginn jedes ihrer Züge [1].\n\n(Die Korp darf jederzeit alle Virus-Counter entfernen; dafür setzt sie ihre nächsten drei Aktionen aus.)",
+      },
+    },
   },
   rules: {
     schemaVersion: "card-rules-v1",

@@ -11,10 +11,12 @@ export const cardSpec = {
   text: {
     schemaVersion: "canonical-card-text-v1",
     rulesText: "Gain 2 credits and draw 1 card.",
+    flavorText: "“Just a quick favor,” she had said. She had already paid for the coffee.",
     localizations: {
       de: {
         title: "Nur eine Kleinigkeit",
         rulesText: "Erhalte 2 Credits und ziehe 1 Karte.",
+        flavorText: "„Nur kurz helfen“, hatte sie gesagt. Den Kaffee hatte sie schon bezahlt.",
       },
     },
   },

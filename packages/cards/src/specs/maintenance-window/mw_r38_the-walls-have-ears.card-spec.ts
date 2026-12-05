@@ -12,6 +12,7 @@ export const cardSpec = {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
       "After a successful run on Archives, before the first access, you may forgo all accesses for that run. Instead, privately look at all cards currently stored in HQ.",
+    flavorText: "Head office kept talking.",
     capabilityText: [
       {
         capabilityKey: capabilityKey("replace_archives_access_with_hq_look"),
@@ -23,6 +24,7 @@ export const cardSpec = {
         title: "Die Wände haben Ohren",
         rulesText:
           "Nach einem erfolgreichen Run auf Archives, vor dem ersten Zugriff, darfst du auf sämtliche Zugriffe dieses Runs verzichten. Sieh dir stattdessen privat alle aktuellen Karten in HQ an.",
+        flavorText: "Die Zentrale sprach weiter.",
         capabilityText: [
           {
             capabilityKey: capabilityKey(

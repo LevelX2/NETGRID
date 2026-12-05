@@ -11,10 +11,12 @@ export const cardSpec = {
   text: {
     schemaVersion: "canonical-card-text-v1",
     rulesText: "Remove up to 2 tags.",
+    flavorText: "By morning, the camera remembered only rain.",
     localizations: {
       de: {
         title: "Spurenverwischung",
         rulesText: "Entferne bis zu 2 Tags.",
+        flavorText: "Am Morgen kannte die Kamera nur noch den Regen.",
       },
     },
   },

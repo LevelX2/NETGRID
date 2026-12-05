@@ -12,6 +12,13 @@ export const cardSpec = {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
       "Play only if you made a successful run on HQ this turn. Trash a piece of unrezzed ice.",
+    localizations: {
+      de: {
+        title: "Sicherheitscode auf WORM",
+        rulesText:
+          "Spiele diese Karte nur, wenn du in diesem Zug einen erfolgreichen Run auf HQ durchgeführt hast.\nTrashe ein ungerezztes ICE.",
+      },
+    },
   },
   rules: {
     schemaVersion: "card-rules-v1",

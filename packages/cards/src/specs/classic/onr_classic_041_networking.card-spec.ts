@@ -11,7 +11,14 @@ export const cardSpec = {
   text: {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
-      "Gain [9]. Playing a double prep costs two consecutive actions this turn instead of one.",
+      "Gain [9]. \n\n(Double prep: Playing this costs two consecutive actions instead of one.)",
+    localizations: {
+      de: {
+        title: "Beziehungen spielen lassen",
+        rulesText:
+          "Erhalte 9 Credits.\n\n(Doppel-Prep: Das Ausspielen kostet 2 aufeinanderfolgende Aktionen statt 1.)",
+      },
+    },
   },
   rules: {
     schemaVersion: "card-rules-v1",

@@ -31,7 +31,7 @@ Freigabe zuvor gebundener Konzernmittel: Eine Hand im Anzug zieht den mechanisch
 - Exakter finaler Prompt: [mw-c02-liquidity-release-v1.prompt.txt](mw-c02-liquidity-release-v1.prompt.txt)
 - SHA-256 des Prompts: `ca1df2329fd0a57c18eea80efc953802cf074e30939d96c923ffa67ec40b06b9`
 
-## Wiederaufbauplan / Restoration Blueprint
+## Aus den Resten / From the Wreckage
 
 Konkreter Wiederaufbau aus einem Komponentenarchiv: Eine Wartungstechnikerin hebt ein gebrauchtes Keramik-Kupfer-Modul aus einer gepolsterten Archivschublade und schiebt es in den passenden freien Steckplatz einer beschädigten Anlage. Offene Schublade, altes Bauteil und passender Anschluss machen Rückholung und Wiederverwendung sichtbar. Industrielles Archiv, oxidiertes Grün, indigoferne Tiefe und warmes Werkbanklicht. Kein abstrakter Bauplan und keine zusätzliche Spielmechanik.
 
@@ -114,7 +114,7 @@ Ein einzelner `image_gen`-Aufruf erfolgte im separaten Kontext von `pilot_prefli
 - Bild-SHA-256: `b6d0c5361455cd8580f4bac5cf7a921c9d147cd5aba3f2d00e827ca701bcf326`
 - Exakter Prompt: [mw-r17-service-retainer-v1.prompt.txt](mw-r17-service-retainer-v1.prompt.txt); SHA-256 `26d2f03cbf7966d9126f5b680afe263718de2ed4bb78ed60c7e5e015138deff4`
 
-## Parallel erzeugter Bildbatch: Wechselschacht, Stellwerk und Anlaufreserve
+## Parallel erzeugter Bildbatch: Wechselschacht, Stellwerk und Auf Abruf
 
 Diese drei eigenständigen Szenen wurden mit dem integrierten `image_gen` erzeugt und von `studio_qualitaet` unabhängig als Bildentwürfe angenommen. Sie ergänzen die gemeinsame Bildsprache um taktische Runner-Vorbereitung, räumlich verlagerte Konzernverteidigung und einen endlichen Infrastrukturvorrat. Helles Tageslicht ist eine zulässige Variante der Indigo-/Petrol- und Kupferpalette. Begrenzte Energieeinheiten werden als schwere Infrastruktur dargestellt; Geldwafer bleiben davon unterscheidbar. Keine endgültige Karten-, Balance-, Set- oder Layoutfreigabe.
 
@@ -140,7 +140,7 @@ Ein fester regionaler Netz-Schaltbezirk mit monumentaler Schaltwarte verbindet m
 - Exakter Prompt: [mw-c23-switchyard-region-v3.prompt.txt](mw-c23-switchyard-region-v3.prompt.txt); SHA-256 `2bf5ac51ee6a85c9182e1d90695e2ca6a7eff36802a9a0ad9a719533dfb87c68`
 - Bildplatzierung: `topInset: 76`, `fit: xMidYMin slice`; charakteristische Teile unterhalb der Titelzeile erhalten. DE/EN-Satz kommt aus den aktuellen CardSpecs.
 
-### Anlaufreserve / Startup Reserve
+### Auf Abruf / On Standby
 
 Ein klar begrenztes Reservegestell mit schweren, einzeln entnehmbaren keramischen Energieeinsätzen und sichtbaren leeren Buchsen hält Startenergie für eine noch ruhende Verteidigungsanlage bereit. Keine Bargeldkassette, automatische Auffüllung oder unbegrenzte Energiequelle.
 
@@ -151,13 +151,13 @@ Ein klar begrenztes Reservegestell mit schweren, einzeln entnehmbaren keramische
 - Exakter Prompt: [mw-c01-startup-reserve-v1.prompt.txt](mw-c01-startup-reserve-v1.prompt.txt); SHA-256 `8d882192c06574632776f7dd266fde0afad3220c1e89bc29fa3fd26ae02db744`
 - Ausschnitt: Stark begrenztes Gestell mit deutlich gefüllten und leeren Buchsen, schwere Keramikkassetten und gedockte Leitung klar erkennbar. Die ruhende Verteidigung steht kleiner im Hintergrund. Helle institutionelle Tageslichtvariante mit Indigo, Kupfer und warmem Speicherglühen; keine Geldsymbole, Schrift oder endlose Energiequelle. Rack, leere Buchsen und Hintergrundziel beim Beschnitt gemeinsam erhalten.
 
-## Pufferkern und Speicherbank: unterschiedliche Hardwarefunktionen
+## Aster B-3 und Morrow M-4: unterschiedliche Hardwarefunktionen
 
 Zwei weitere mit `image_gen` erzeugte und unabhängig als Entwurf angenommene Szenen unterscheiden begrenzte Pufferenergie von dauerhaftem Speicher. Speicher wird über feste Strukturen und kühle Datenlichter gezeigt, Verbrauchsvorräte über begrenzte warme Einsätze. Nicht jede funktionale Hardware erhält ein Wartungs- oder Reparaturmotiv. Beide Bilder binden die folgenden ursprünglichen Fassungen; sie sind keine Spiel- oder Balancefreigabe.
 
-### Pufferkern / Buffer Core
+### Aster B-3 / Aster B-3
 
-Der vertraute Pufferkern mit Wabengitter und drei Pufferzellen liegt etwas kleiner auf einer warm beleuchteten Werkbank. Bordeauxrotes Gehäuse und graue Metallkanten ergänzen türkisfarbenen Speicher und warme Zellen. Stoffkante, Schraubendreherspitze und Unterlegscheibe beleben die Ränder; keine Person.
+Der vertraute Aster B-3 mit Wabengitter und drei Pufferzellen liegt etwas kleiner auf einer warm beleuchteten Werkbank. Bordeauxrotes Gehäuse und graue Metallkanten ergänzen türkisfarbenen Speicher und warme Zellen. Stoffkante, Schraubendreherspitze und Unterlegscheibe beleben die Ränder; keine Person.
 
 - Am 02.12.2026 angenommene Bildvariante; generative Bearbeitung des eigenen bisherigen Motivs mit integriertem `image_gen`. Geräteform und charakteristische Teile bleiben erhalten.
 - Eingabe: `mw-r11-buffer-core-v2.png` / SHA-256 `441e04d03ad30274a5efa43be02a4cc4bf10615533de064b1a9d1802dadd194a` im Git-Stand `783331287`.
@@ -167,7 +167,7 @@ Der vertraute Pufferkern mit Wabengitter und drei Pufferzellen liegt etwas klein
 - Exakter Prompt: [mw-r11-buffer-core-v3.prompt.txt](mw-r11-buffer-core-v3.prompt.txt); SHA-256 `a2fa713a6879a0684dba438fd69fbf6914214c4c20210aa077d0965c4ee4d16f`
 - Bildplatzierung: `topInset: 76`, `fit: xMidYMin slice`. Der vorhandene Rahmen erhält das etwas weitere Motiv einschließlich der kleinen Randdetails.
 
-### Speicherbank / Memory Bank
+### Morrow M-4 / Morrow M-4
 
 Vier fest eingesetzte Speicherkassetten bilden einen großen gemeinsamen Erweiterungsblock im robusten Runner-Träger. Ein geordnetes Datenkabel verbindet ihn mit dem vorhandenen Deck; Stoffgurt und städtischer Arbeitsplatz geben Nutzungskontext. Dauerhafter markerfreier Speicher statt Energiereserve, Modulwechsel oder Reparatur.
 
@@ -215,11 +215,11 @@ Eine kleine unabhängige Nachtredaktion bereitet Informationsmappen für einen w
 - Exakter Prompt: [mw-r18-night-desk-v1.prompt.txt](mw-r18-night-desk-v1.prompt.txt); SHA-256 `a3cd96036a243f7c874e82384d378a9dfd145632e2630aaa1b2c173c5cdd1e1d`
 - Ausschnitt: Klare menschliche Hauptszene mit plausiblen Händen, warmem Redaktionslicht und vorbereiteten Mappen; Hintergrundarbeitsplatz bleibt sekundär. Dokumente und Monitor enthalten abstrakte Flächen ohne lesbaren Text. Keine Werkzeuge, Logos, Rahmen oder Kartenbilder. Editor, Runner und Mappen beim Zuschnitt zusammen erhalten.
 
-## Weitere unabhängig geprüfte originale Bildentwürfe: Verbundausbau, Generationenprojekt, Alibikontakt
+## Weitere unabhängig geprüfte originale Bildentwürfe: An allen Fronten, Generationenprojekt, Alibikontakt
 
 Die folgenden Szenen wurden mit `image_gen` tatsächlich erzeugt und unabhängig als Bildentwürfe angenommen. Sie binden genau die angegebenen angenommenen aktuellen Autoren-Vorschläge und behaupten keine kanonische Inhaltsübernahme oder Spiel-/Balancefreigabe. Wiederkehrende Keramik, Kupfer, Indigo/Petrol und sichtbarer Malauftrag verbinden unterschiedliche Aufgaben: Infrastrukturprojekte erhalten räumliche Szenen, Ressourcen konkrete menschliche Beziehungen, Programme eigenständige Netzmetaphern. Dies ist eine gestalterische Arbeitslinie, keine Pflicht auf jeder Karte.
 
-### Verbundausbau / Network Expansion
+### An allen Fronten / On All Fronts
 
 Zwei separate Transportgeräte bringen je ein geschlossenes Verteidigungsgehäuse an zwei unterschiedliche Datenfort-Eingänge. Der gemeinsame Versandbereich und die getrennten Montageplätze zeigen verteilten Ausbau. Beide Einheiten bleiben dunkel und anonym; Installation wird weder als kostenlos noch als bereits gerezzte Verteidigung dargestellt.
 
@@ -289,7 +289,7 @@ Eine schlanke digitale Fechtfigur aus Indigo- und Kupferfilamenten pariert mit e
 - Exakter Prompt: [mw-r03-fencer-v1.prompt.txt](mw-r03-fencer-v1.prompt.txt); SHA-256 `ebcf9ef1fd518d121cef3bb37f93c9d8c60938a06d36f41d30c9c714f7ecc4b2`
 - Ausschnitt: Zwei Arme, zwei geerdete Beine, eine Klinge und ein zentraler Kontaktpunkt bilden eine klare einzelne Parade. Die unbeschriftete Netzfigur trägt Setmaterialien und Farbe ohne fremdes Kostüm oder sichtbare Logos. Beide Füße und Paradepunkt beim Zuschnitt erhalten.
 
-## Weitere unabhängig geprüfte originale Bildentwürfe: Sibyl, Verbundwall, Drehkreuz
+## Weitere unabhängig geprüfte originale Bildentwürfe: Sibyl, Bastion, Charon
 
 Die folgenden Szenen wurden mit `image_gen` tatsächlich erzeugt und unabhängig als Bildentwürfe angenommen. Sie binden genau die angegebenen angenommenen aktuellen Autoren-Vorschläge und behaupten keine kanonische Inhaltsübernahme oder Spiel-/Balancefreigabe. Wiederkehrende Keramik, Kupfer, Indigo/Petrol und sichtbarer Malauftrag verbinden unterschiedliche Aufgaben: Infrastrukturprojekte erhalten räumliche Szenen, Ressourcen konkrete menschliche Beziehungen, Programme eigenständige Netzmetaphern. Dies ist eine gestalterische Arbeitslinie, keine Pflicht auf jeder Karte.
 
@@ -304,7 +304,7 @@ Ein ruhiger orakelhafter Code-Gate-Konstruktkopf ist mit einem geschlossenen ker
 - Exakter Prompt: [mw-c07-sibyl-v1.prompt.txt](mw-c07-sibyl-v1.prompt.txt); SHA-256 `7e93e2672d4a1bca9ea7ceffd81d1a4c55476c8caeef3d0e0b5beceec7a747bf`
 - Ausschnitt: Gesicht, wartende Hand, angebotene Kapsel und geschlossene Torfuge bilden eine klare einzelne Handlung. Keramik-/Kupfer-/Petrolformen und sichtbarer Malauftrag passen zur Netzmetaphorik; keine lesbare Schrift, Zahlen oder fremden Kennzeichen. Kapsel und beide Hände im Zuschnitt erhalten.
 
-### Verbundwall / Composite Wall
+### Bastion / Bastion
 
 Eine einzelne massive Netzbarriere verbindet versetzte keramische Platten, dichte Kupferverstärkung und dunkle Datenlagen in einem gemeinsamen Tragwerk. Die natürliche Schrägansicht zeigt gebundene Schichten derselben Wall, keine zwei separat installierten ICE oder Wartungstüren.
 
@@ -315,9 +315,11 @@ Eine einzelne massive Netzbarriere verbindet versetzte keramische Platten, dicht
 - Exakter Prompt: [mw-c09-composite-wall-v1.prompt.txt](mw-c09-composite-wall-v1.prompt.txt); SHA-256 `9881510f2211f6535bebc93d532622df40ce8cac1ccb403523d670ab9c8dca3b`
 - Ausschnitt: Schwerer gemeinsamer Rahmen und überlappende Materiallagen sind lesbar; kleine Runnerfigur liefert Maßstab. Keine zerstörte Öffnung oder eigenständigen weiteren Wächter. Vom luftigen Boreas durch dichte Materialstruktur abgegrenzt, ohne Schrift, Logos oder Rahmen. Für den Beschnitt Frontlage und gemeinsame Randverankerung zeigen.
 
-### Drehkreuz / Turnstile
+### Charon
 
 Ein gemeinsames zweistufiges virtuelles Drehkreuz streift kleine Lichtfragmente aus einem vorbeiziehenden Datenstrom, der danach weiterläuft. Die Route bleibt offen. Automatische begrenzte Ressourcenbelastung, keine Zahlungswahl, Run-Ende-Sperre oder Gutschrift an die Korp.
+
+Der aktuelle Kartenname ist in DE/EN **Charon**. Originale Revisionsbindung, Bilddateien und Generierungsprompt behalten ihre technische beziehungsweise ursprüngliche Schreibweise.
 
 - Karte / originale Revision: `card:mw-c10` / `904ef97c-454f-4d66-b7ed-d795b15c815d`
 - Originaler Artefakthash: `944b4a0366ed8a17e9e9a510081d51483019f47d87cd5a1e765c176b6747ca57`
@@ -419,7 +421,7 @@ Ein improvisierter medizinischer Notfallwagen fängt am Schutzmodul eine aktuell
 
 ### Reservefach / Reserve Compartment
 
-Ein ausziehbares Seitenfach am tragbaren Runnerdeck hält mehrere voneinander getrennte, noch unverbundene Datenkassetten bereit. Eine ruhige Auswahlhandlung zeigt aufbewahrte Optionen und zusätzlichen Vorratsraum, nicht MU, Ziehen, Credits oder kostenlose Installation. Vom leuchtenden Speicherbankraster und Pufferkern-Energievorrat klar abgegrenzt.
+Ein ausziehbares Seitenfach am tragbaren Runnerdeck hält mehrere voneinander getrennte, noch unverbundene Datenkassetten bereit. Eine ruhige Auswahlhandlung zeigt aufbewahrte Optionen und zusätzlichen Vorratsraum, nicht MU, Ziehen, Credits oder kostenlose Installation. Vom leuchtenden Speicherbankraster und Aster B-3-Energievorrat klar abgegrenzt.
 
 - Karte / originale Revision: `card:mw-r14` / `46afc3fa-85da-4957-92b0-edbc88defed0`
 - Originaler Artefakthash: `68c9da0e606c93cb5cd94c90eb4a912178d5d350a7b239141657624c8ab6d0bb`
@@ -518,11 +520,11 @@ Ein digitales Verzeichnis zieht aus geschlossenen Archivkapseln genau ein kleine
 - Exakter Prompt: [mw-r09-tool-index-v1.prompt.txt](mw-r09-tool-index-v1.prompt.txt); SHA-256 `6b427c68050127a417b6373b29a7be3bb1b5edabb0591390b2a00bfed263cbda`
 - Ausschnitt: Ein einziger geöffneter Archivbehälter, der klare transparente Messschieber und die wartenden Hände bilden eine lesbare Suchhandlung. Übrige Kapseln bleiben geschlossen. Helle Petroltiefe und warme Fundbeleuchtung passen zur Netzfamilie; Messstriche sind grafisch, keine sicher lesbare Beschriftung erkannt. Kein Schlüssel, Schwert oder installierter Schaltkreis. Quelle, Fund und Hände gemeinsam erhalten.
 
-## Weitere originale Bildentwürfe: Leitungsbörse, Vorrangrelais, Aktentresor
+## Weitere originale Bildentwürfe: Börse am Südring, Helix R-4, Aktentresor
 
-Die folgenden Szenen wurden mit `image_gen` tatsächlich erzeugt; ihre jeweilige Annahme ist am Motiv benannt. Sie binden genau die angegebene Kartenfassung und behaupten keine Spiel-/Balancefreigabe. Wiederkehrende Keramik, Kupfer, Indigo/Petrol und sichtbarer Malauftrag verbinden unterschiedliche Aufgaben. Bei gegenständlichen Karten trägt ein groß dargestelltes, charakteristisches Gerät die Wiedererkennbarkeit; der spätere Rahmen darf seine prägende Silhouette nicht verdecken (Nutzerauftrag zum Vorrangrelais vom 01.12.2026). Ressourcen können konkrete menschliche Beziehungen, Programme eigenständige Netzmetaphern zeigen. Dies ist eine gestalterische Arbeitslinie, keine Pflicht auf jeder Karte.
+Die folgenden Szenen wurden mit `image_gen` tatsächlich erzeugt; ihre jeweilige Annahme ist am Motiv benannt. Sie binden genau die angegebene Kartenfassung und behaupten keine Spiel-/Balancefreigabe. Wiederkehrende Keramik, Kupfer, Indigo/Petrol und sichtbarer Malauftrag verbinden unterschiedliche Aufgaben. Bei gegenständlichen Karten trägt ein groß dargestelltes, charakteristisches Gerät die Wiedererkennbarkeit; der spätere Rahmen darf seine prägende Silhouette nicht verdecken (Nutzerauftrag zum Helix R-4 vom 01.12.2026). Ressourcen können konkrete menschliche Beziehungen, Programme eigenständige Netzmetaphern zeigen. Dies ist eine gestalterische Arbeitslinie, keine Pflicht auf jeder Karte.
 
-### Leitungsbörse / Bandwidth Exchange
+### Börse am Südring / South Ring Exchange
 
 Eine helle Netzhandelsbörse betreibt bereits verbundene optische Mietleitungen über der Stadt. Eine ruhige routinemäßige Zahlung am Tresen begleitet den stetigen laufenden Dienst. Die Szene betont langfristigen allgemeinen Ertrag und eine angreifbare Einrichtung, nicht einen endlichen Rezvorrat oder eine Wartungsleistungsspitze.
 
@@ -533,9 +535,9 @@ Eine helle Netzhandelsbörse betreibt bereits verbundene optische Mietleitungen 
 - Exakter Prompt: [mw-c17-bandwidth-exchange-v1.prompt.txt](mw-c17-bandwidth-exchange-v1.prompt.txt); SHA-256 `789c1ce49438f84bc00a72fba04ecd1a7904d83dac30440b3719203be2b5080c`
 - Ausschnitt: Die ältere Börsenkraft, Kunde und eine kleine unmarkierte Zahlungskapsel stehen vor dauerhaft verbundenen optischen Leitungen. Luftige Tagesstadt variiert die Nachtszenen; keine Vorratsbatterie oder hektische Leistungszusage. Hände und Gesichter sind plausibel, keine lesbaren Zeichen oder Logos erkannt. Übergabe und sichtbare Leitungsreihe gemeinsam bewahren.
 
-### Vorrangrelais / Priority Relay
+### Helix R-4 / Helix R-4
 
-Am 01.12.2026 bestätigte der Nutzer das neue Geräteporträt und beauftragte die Übernahme in die vollständige Karte. Ein einzelnes großes Vorrangrelais mit hellem Keramikgehäuse und kupfernem Umschaltbügel prägt das Bild. Dunkler Eingang und türkis aktiver Ausgang deuten die Umschaltung an. Der ruhige Petrolgrund hält den Gegenstand auch in kleiner Darstellung lesbar.
+Am 01.12.2026 bestätigte der Nutzer das neue Geräteporträt und beauftragte die Übernahme in die vollständige Karte. Ein einzelnes großes Helix R-4 mit hellem Keramikgehäuse und kupfernem Umschaltbügel prägt das Bild. Dunkler Eingang und türkis aktiver Ausgang deuten die Umschaltung an. Der ruhige Petrolgrund hält den Gegenstand auch in kleiner Darstellung lesbar.
 
 - Karte / Regelrevision: `card:mw-c18` / `a0cac85c-0cc8-4508-a929-55bb5bae8871`
 - Aktueller Regelartefakthash: `ee5919d3ed76d87d7a0acf611f73b647f927acd45865b75d7a78f2686fbcbd6b`
@@ -592,7 +594,7 @@ Ein erfahrener Rig-Techniker richtet an einer improvisierten Werkbank einen effi
 - Exakter Prompt: [mw-r19-rig-doctor-v1.prompt.txt](mw-r19-rig-doctor-v1.prompt.txt); SHA-256 `0bdfd30048c6040891d8e45064259171fef19491d5c7e0d42ae01f49596cbbc7`
 - Ausschnitt: Zwei klar zugehörige Technikerhände richten Adapter und Port aus; die getrennte Hand des Runners reicht ein versiegeltes Modul. Freundliche Zusammenarbeit am gesunden beleuchteten Deck, kein Notfall oder Wartungsmarker. Keine lesbaren Zeichen, Logos oder medizinischen Embleme. Gesichter, angebotener Fund und normaler Installationsport gemeinsam erhalten.
 
-## Weitere unabhängig geprüfte originale Bildentwürfe: Integritätsanker, Arbeitsauftrag, Überbrückungszahlung
+## Weitere unabhängig geprüfte originale Bildentwürfe: Integritätsanker, Einmal einschalten, bitte, Überbrückungszahlung
 
 Die folgenden Szenen wurden mit `image_gen` tatsächlich erzeugt und unabhängig als Bildentwürfe angenommen. Sie binden genau die angegebenen angenommenen aktuellen Autoren-Vorschläge und behaupten keine kanonische Inhaltsübernahme oder Spiel-/Balancefreigabe. Wiederkehrende Keramik, Kupfer, Indigo/Petrol und sichtbarer Malauftrag verbinden unterschiedliche Aufgaben: Infrastrukturprojekte erhalten räumliche Szenen, Ressourcen konkrete menschliche Beziehungen, Programme eigenständige Netzmetaphern. Dies ist eine gestalterische Arbeitslinie, keine Pflicht auf jeder Karte.
 
@@ -607,7 +609,7 @@ Ein versiegelter Kalibrierkern hält eine einzige gerade Bezugsleitung durch die
 - Exakter Prompt: [mw-c24-integrity-anchor-v1.prompt.txt](mw-c24-integrity-anchor-v1.prompt.txt); SHA-256 `a415cd2c862fdba2e93043b26660701b165476ff8d594fc8dbad3cac7fda3859`
 - Ausschnitt: Ein kleiner versiegelter Kern und eine gerade Bezugsleitung halten die unveränderte Geometrie eines einzelnen großen Verteidigers. Der äußere Sicherungsring ist dunkel aufgebrochen, violette Störwellen bleiben außerhalb. Keine neue Subroutine, Größensteigerung oder fortweite Schutzkuppel. Ohne Schrift, Logos und Figuren; Kern, Leitung und Verteidiger im Ausschnitt zusammen erhalten.
 
-### Arbeitsauftrag / Work Order
+### Einmal einschalten, bitte / Switch It On, Please
 
 Eine Schichtleitung und eine Elektrikkraft nehmen eine bereits installierte Sperre in ihrem normalen Montageort vorzeitig in Betrieb. Ein kleiner unbeschrifteter Auftragsbaustein und ein lokaler Schalter tragen den abgeschlossenen Arbeitsvorgang. Keine neue Installation, dauerhafte Schuld, Verteidigungsverschiebung oder Wartungsreparatur.
 
@@ -620,7 +622,7 @@ Eine Schichtleitung und eine Elektrikkraft nehmen eine bereits installierte Sper
 
 ### Überbrückungszahlung / Bridge Funding
 
-Eine fast leere Firmenkasse erhält im normalen Tagesbetrieb ein kleines begrenztes Zahlungspaket. Der sichtbare knappe Rest macht die Liquiditätslücke deutlich, ohne Gesamtarmut oder das Fehlen anderer Zweckreserven zu behaupten. Einmalige freie Überbrückungszahlung statt großer Anlaufreserve, laufendem Ertrag oder Darlehenspflicht.
+Eine fast leere Firmenkasse erhält im normalen Tagesbetrieb ein kleines begrenztes Zahlungspaket. Der sichtbare knappe Rest macht die Liquiditätslücke deutlich, ohne Gesamtarmut oder das Fehlen anderer Zweckreserven zu behaupten. Einmalige freie Überbrückungszahlung statt großer Auf Abruf, laufendem Ertrag oder Darlehenspflicht.
 
 - Karte / originale Revision: `card:mw-c26` / `60dc1bd8-141e-4ffe-8484-3ddefa5c5101`
 - Originaler Artefakthash: `608078d12088258e82e9f64955db0a85f33d484765039d376072de005ddae4d6`
@@ -666,11 +668,11 @@ Vor einer fertiggestellten optischen Infrastruktur übergibt ein Kunde einen ein
 - Exakter Prompt: [mw-r25-project-settlement-v1.prompt.txt](mw-r25-project-settlement-v1.prompt.txt); SHA-256 `4fb780bb82582d5da119016e777a1b015fd92cffbb21e4c5e9af8b55e6758bb9`
 - Ausschnitt: Zwei nachvollziehbar getrennte Personen übergeben einen geschlossenen Abrechnungskoffer vor fertiger ruhiger Infrastruktur, kleine Arbeiter packen zusammen. Größerer einmaliger Projektkontext statt wiederholter Kleinzahlung. Plausible Hände, keine lesbaren Zeichen oder Logos. Die fertige Infrastruktur ist erzählerischer Kontext, keine zusätzliche Spielbedingung. Übergabe und längere fertige Kabeltrasse gemeinsam erhalten.
 
-## Weitere unabhängig geprüfte originale Bildentwürfe: Materialanforderung, Ausbaufinanzierung, Generalüberholung
+## Weitere unabhängig geprüfte originale Bildentwürfe: Nachschub für die Nachtschicht, Ausbaufinanzierung, Generalüberholung
 
 Die folgenden Szenen wurden mit `image_gen` tatsächlich erzeugt und unabhängig als Bildentwürfe angenommen. Sie binden genau die angegebenen angenommenen aktuellen Autoren-Vorschläge und behaupten keine kanonische Inhaltsübernahme oder Spiel-/Balancefreigabe. Wiederkehrende Keramik, Kupfer, Indigo/Petrol und sichtbarer Malauftrag verbinden unterschiedliche Aufgaben: Infrastrukturprojekte erhalten räumliche Szenen, Ressourcen konkrete menschliche Beziehungen, Programme eigenständige Netzmetaphern. Dies ist eine gestalterische Arbeitslinie, keine Pflicht auf jeder Karte.
 
-### Materialanforderung / Supply Requisition
+### Nachschub für die Nachtschicht / Night-Shift Supplies
 
 Im Korp-Wareneingang treffen vier getrennte geschlossene Materialkoffer für spätere Arbeit ein. Eine freie Bereitstellungsfläche und geordnete Logistik zeigen Kartennachschub, ohne bestimmte Inhalte zu suchen, offenzulegen, sofort zu installieren oder zu finanzieren. Neutrale Aufbaukarte mit eigener Alltagsszene.
 
@@ -703,13 +705,13 @@ Ein planmäßiger bezahlter Werkstatteingriff schließt genau eine weiterhin ins
 - Exakter Prompt: [mw-c29-overhaul-v1.prompt.txt](mw-c29-overhaul-v1.prompt.txt); SHA-256 `42f6e4e44d60e803381d3980b981ea2b55d04624b0cc30ed7dc0269a16db3a22`
 - Ausschnitt: Zwei Techniker bearbeiten nachvollziehbar eine einzige fest montierte Anlage. Die Hauptlinse bleibt dunkel, das abgeschlossene Arbeitsziel erzeugt keinen Gratisrez oder weiteren reparierten Apparat. Hände, Werkzeug und eingesetztes Aggregat plausibel, ohne Schrift oder Marken. Die lose neutrale Kennzeichnung liegt auf der Bank; Anlage und gezielte Arbeit gemeinsam im Ausschnitt halten.
 
-## Weitere unabhängig geprüfte originale Bildentwürfe: Datenlieferung, Spurenverwischung, Datenstichprobe
+## Weitere unabhängig geprüfte originale Bildentwürfe: Paket ohne Absender, Spurenverwischung, Datenstichprobe
 
 Die folgenden Szenen wurden mit `image_gen` tatsächlich erzeugt und unabhängig als Bildentwürfe angenommen. Sie binden genau die angegebenen angenommenen aktuellen Autoren-Vorschläge und behaupten keine kanonische Inhaltsübernahme oder Spiel-/Balancefreigabe. Wiederkehrende Keramik, Kupfer, Indigo/Petrol und sichtbarer Malauftrag verbinden unterschiedliche Aufgaben: Infrastrukturprojekte erhalten räumliche Szenen, Ressourcen konkrete menschliche Beziehungen, Programme eigenständige Netzmetaphern. Dies ist eine gestalterische Arbeitslinie, keine Pflicht auf jeder Karte.
 
-### Datenlieferung / Data Delivery
+### Paket ohne Absender / No Return Address
 
-Ein Fahrrad-Datenkurier bringt vier kleine versiegelte Datenhüllen an ein improvisiertes Runnerterminal. Ankunft neuer unbestimmter Optionen, keine gezielte Werkzeugsuche oder Sofortinstallation. Der informelle persönliche Weg grenzt die Szene vom geordneten Korp-Wareneingang der Materialanforderung ab.
+Ein Fahrrad-Datenkurier bringt vier kleine versiegelte Datenhüllen an ein improvisiertes Runnerterminal. Ankunft neuer unbestimmter Optionen, keine gezielte Werkzeugsuche oder Sofortinstallation. Der informelle persönliche Weg grenzt die Szene vom geordneten Korp-Wareneingang auf „Nachschub für die Nachtschicht“ ab.
 
 - Karte / originale Revision: `card:mw-r26` / `2bebc6dd-19b6-4c75-9a51-a61aa776b81c`
 - Originaler Artefakthash: `98377f3ca706e502653a6700b8c10db5cc7548b9c3ac411d09b4a3b19f1b763d`
@@ -740,7 +742,7 @@ Ein Runner zieht mit einer feinen Probenklemme einen einzigen zusätzlichen Date
 - Exakter Prompt: [mw-r28-data-sampling-v1.prompt.txt](mw-r28-data-sampling-v1.prompt.txt); SHA-256 `2fa418914039571219dd394209190fa236e65091e1bf0dc371d21968de9f8078`
 - Ausschnitt: Eine einzige leuchtende Probe wird mit einer klaren Klemme in einen opaken Träger geleitet. Der große übrige Speicher bleibt dicht und enthält keine lesbaren Identitäten. Zwei eigene Hände und ruhige Haltung plausibel, keine Schrift oder Logos. Probenstrang, Klemme und dichter Restbestand gemeinsam im Ausschnitt halten.
 
-### Datenlieferung: gezielte Mengenbereinigung des eigenen Entwurfs
+### Paket ohne Absender: gezielte Mengenbereinigung des eigenen Entwurfs
 
 Die ausgewählte V2 zeigt vier klar getrennte versiegelte Hüllen. Ein einzelner eigener Edit korrigiert das zu große Bündel der nicht veröffentlichten V1, während Übergabe und Kartenfassung unverändert bleiben. Der [vollständige erste Szenenprompt](mw-r26-data-delivery-v1.prompt.txt) bleibt zusätzlich erhalten (SHA-256 `347427664af29a64d45261baf75601aa9647910daca83ed774c0ca887be707b6`); der oben gebundene V2-Prompt bezeichnet den gezielten Edit. Das zurückgewiesene V1-PNG wurde nicht veröffentlicht.
 
@@ -800,7 +802,7 @@ Vorbehalt: Die Menge der dargestellten unbeschrifteten Wafer ist eine Bildmetaph
 - Unveränderter originaler Erzeugungsprompt: [mw-c02-liquidity-release-v1.prompt.txt](mw-c02-liquidity-release-v1.prompt.txt); SHA-256 `ca1df2329fd0a57c18eea80efc953802cf074e30939d96c923ffa67ec40b06b9`
 - Ausschnitt: Hebel, freigegebene Kassette und Zusammenhang mit Büroarbeitsplätzen bewahren.
 
-### Wiederaufbauplan / Restoration Blueprint: aktuelle Wiederverwendungsbindung
+### Aus den Resten / From the Wreckage: aktuelle Wiederverwendungsbindung
 
 Eine Technikerin setzt ein gebrauchtes Modul aus einer offenen gepolsterten Archivschublade in einen passenden freien Installationsplatz ein.
 

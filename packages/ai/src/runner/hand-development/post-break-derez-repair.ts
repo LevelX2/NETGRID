@@ -47,7 +47,7 @@ export function runnerPostBreakDerezRepairDevelopments(
         return [];
       const readiness = assessPostBreakDerezInvestment(
         input,
-        facts.sourceDefinitionId,
+        action,
         facts.cost.credits,
         targets,
         economy,

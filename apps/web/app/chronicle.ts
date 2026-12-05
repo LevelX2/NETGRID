@@ -897,6 +897,12 @@ function formatSemanticChronicleEvent(
     const installPlacement = stringValue(payload.installPlacement);
     if (installPlacement === "ice") titleKey = "event.corpIceInstalled";
     if (installPlacement === "root") titleKey = "event.corpRootInstalled";
+  } else if (
+    actionType === "install_card" &&
+    actor === "runner" &&
+    payload.hiddenRunnerResourceInstall === true
+  ) {
+    titleKey = "event.hiddenRunnerResourceInstalled";
   } else if (actionType === "advance_card" && actor === "corp") {
     const placement = stringValue(payload.installPlacement);
     const hiddenCard =
@@ -3667,6 +3673,17 @@ export function formatChronicleEvent(
               context.cardPresentationsById,
             ),
           );
+        } else if (
+          actor === "runner" &&
+          payload.hiddenRunnerResourceInstall === true
+        ) {
+          category = "hidden";
+          visibility = "redacted";
+          title = phrase(
+            subject,
+            `eine verdeckte Ressource installiert${installSuffix}`,
+          );
+          chips.push("Verdeckt", "Ressource", ...(installEffect?.chips ?? []));
         } else if (actor === "corp" && (redactedKind || !cardTitle)) {
           category = "hidden";
           visibility = "redacted";
@@ -6056,7 +6073,7 @@ export function formatChronicleEffectItems(
         translate &&
         isAdvancementPlacementEffect(effect) &&
         (payload.advancementCounterChoiceResolved === true ||
-          payload.normalAdvanceStatus === "paid")
+          payload.normalAdvanceOutcomes !== undefined)
       ) &&
       !(
         shownRunStartServer !== undefined &&
@@ -6846,7 +6863,7 @@ export function shouldSuppressChronicleEventItem(
     typeof payload.upgradeBuildStatus === "string" ||
     typeof payload.scoreBuildStatus === "string" ||
     payload.normalAdvanceOpenedSourceDefinitionId !== undefined ||
-    payload.normalAdvanceStatus !== undefined ||
+    payload.normalAdvanceOutcomes !== undefined ||
     payload.normalMaintenanceDrawOpenedSourceDefinitionId !== undefined ||
     payload.normalMaintenanceDrawStatus !== undefined ||
     payload.drawInstallStatus !== undefined ||
@@ -6891,6 +6908,9 @@ export function shouldSuppressChronicleEventItem(
       payload.rezSubtypeChosen === true ||
       payload.rezSubtypeChoiceOpened === true ||
       typeof payload.runStartExposePaid === "boolean" ||
+      typeof payload.accessRecoveryUsed === "boolean" ||
+      payload.accessRecoverySelectionStarted === true ||
+      payload.hiddenZoneAction === "archives_bottom" ||
       payload.runStartExposeChoice === true ||
       typeof payload.conditionalAccessBonusApplied === "boolean" ||
       payload.creditGainReplacement !== undefined

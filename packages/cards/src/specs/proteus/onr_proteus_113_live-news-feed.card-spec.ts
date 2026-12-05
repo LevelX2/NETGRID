@@ -11,7 +11,14 @@ export const cardSpec = {
   text: {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
-      "Make a run. If run is successful, the Corp gives you two tags, and you give the Corp 1 Bad Publicity point for each black ice you encountered during the run, 1 for each Black Ops card the Corp rezzed during the run, and 1 for each Black Ops agenda you liberated during the run. If the Corp has 7 or more Bad Publicity points, it loses the game, even if it fulfills victory conditions at the same time.",
+      "Make a run. If successful, take two tags and give the Corp 1 Bad Publicity per black ice encountered, 1 per Black Ops card it rezzed, and 1 per Black Ops agenda you liberated during the run.\n\n(At 7 Bad Publicity, the Corp loses even if it meets victory conditions simultaneously.)",
+    localizations: {
+      de: {
+        title: "Live auf Sendung",
+        rulesText:
+          "Führe einen Run durch. Bei Erfolg: Die Korp gibt dir 2 Tags und erhält je 1 Schlechte Publicity pro begegnetem Black ICE, dabei gerezzter Black-Ops-Karte und dabei gestohlener Black-Ops-Agenda.\n\n(Ab 7 Schlechter Publicity verliert die Korp, auch bei gleichzeitigem Erfüllen anderer Siegbedingungen.)",
+      },
+    },
   },
   rules: {
     schemaVersion: "card-rules-v1",

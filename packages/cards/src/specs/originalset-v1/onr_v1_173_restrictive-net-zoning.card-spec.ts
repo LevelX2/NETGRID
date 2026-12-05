@@ -12,6 +12,13 @@ export const cardSpec = {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
       "Choose a data fort when Restrictive Net Zoning is installed. The Corp must pay [2], in addition to the normal cost, to install ice on that fort.",
+    localizations: {
+      de: {
+        title: "Netzbauauflagen",
+        rulesText:
+          "Wähle beim Installieren ein Datenfort. Die Korp zahlt zusätzlich [2], um ICE an diesem Fort zu installieren.",
+      },
+    },
   },
   rules: {
     schemaVersion: "card-rules-v1",

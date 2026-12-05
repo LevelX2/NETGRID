@@ -55644,11 +55644,33 @@
         "cardType": "upgrade",
         "aiSupportStatus": "ai_supported",
         "roles": [],
-        "planRoles": [],
+        "planRoles": ["protect_remote"],
         "valueHints": {},
+        "effects": [
+          {
+            "kind": "remote_protection",
+            "scope": "fort",
+            "timing": "after_successful_run",
+            "target": "remote.root_to_hq_rescue",
+            "amount": 1,
+            "repeatable": true,
+            "rootToHqRescue": {
+              "capabilityId": 828,
+              "activationCredits": 1,
+              "entersMaintenance": true,
+              "target": "other_own_agenda_or_node_in_source_root"
+            }
+          }
+        ],
         "functionSignals": [
+          "remote.root_to_hq_rescue",
           "maintenance.cost_disables_source",
           "maintenance.explicit_paid_repair"
+        ],
+        "actionTacticSignals": [
+          "effect:remote_protection",
+          "effect_scope:fort",
+          "effect_timing:after_successful_run"
         ],
         "conditions": [
           { "kind": "requires_successful_run" },

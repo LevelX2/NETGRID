@@ -11,6 +11,12 @@ export const cardSpec = {
   text: {
     schemaVersion: "canonical-card-text-v1",
     rulesText: "Provides +3 MU.",
+    localizations: {
+      de: {
+        title: "Tycho-Speicherchip",
+        rulesText: "+3 MU.",
+      },
+    },
   },
   rules: {
     schemaVersion: "card-rules-v1",

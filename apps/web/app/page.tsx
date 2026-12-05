@@ -1182,6 +1182,7 @@ export default function Page() {
     presentationIndexStatus,
     catalogCardPresentationsById,
     catalogDetailsById,
+    catalogDetailRequests,
     catalogPanelProps,
     deckCatalogCards,
     deckCatalogStatus,
@@ -3876,7 +3877,7 @@ export default function Page() {
   ]);
 
   useEffect(() => {
-    if (!payload) return;
+    if (!payload || presentationIndexStatus !== "ready") return;
     const latestId = payload.playerView.publicEvents.at(-1)?.eventId ?? null;
     const lastSeen = lastSeenCueEventIdRef.current;
     if (lastSeen === null) {
@@ -4006,6 +4007,7 @@ export default function Page() {
     payload?.side,
     catalogDetailsById,
     catalogCardPresentationsById,
+    presentationIndexStatus,
     chronicleTranslate,
     locale,
   ]);
@@ -7655,7 +7657,9 @@ export default function Page() {
                           turnContextEvents={payload.playerView.publicEvents}
                           side={payload.side}
                           cardDetailsById={catalogDetailsById}
+                          cardDetailRequests={catalogDetailRequests}
                           cardPresentationsById={catalogCardPresentationsById}
+                          cardPresentationStatus={presentationIndexStatus}
                           displayMode={cardDisplayMode}
                           detailMode={chronicleDetailMode}
                           cardLanguage={cardLanguage}

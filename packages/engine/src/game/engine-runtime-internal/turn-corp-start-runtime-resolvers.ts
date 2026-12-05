@@ -1,3 +1,4 @@
+import { CORP_BASE_TURN_ACTIONS } from "../turn/corp-future-action-budget";
 import type { RandomPurpose } from "@netgrid/shared";
 import {
   type CardDefinitionId,
@@ -398,7 +399,7 @@ export function createTurnCorpStartRuntimeResolvers(
     beginCorpDevelopmentTurn(state);
     state.phase = "corp_draw_phase";
     state.timingPoint = "corp_draw.mandatory_draw";
-    state.corp.clicks = 3;
+    state.corp.clicks = CORP_BASE_TURN_ACTIONS;
     state.runner.clicks = 0;
     deps.clearValuPakProgramInstallFlags(state);
     clearActivityGatedFortRunMarkers(

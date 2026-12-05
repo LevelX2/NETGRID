@@ -1,6 +1,6 @@
 # Studiovertrag
 
-Stand: 2026-12-04
+Stand: 2026-12-05
 
 Dieser Vertrag gilt für die Agentenaufträge des lokalen NETGRID-Designstudios.
 Die globale AGENTS.md und bestehende Engine-, Karten-, KI- und
@@ -127,6 +127,9 @@ derselben Karte arbeiten oder sich auf mehrere Phasen verteilen; daraus
 entsteht keine Bruchangabe mit der Kartenanzahl. Bei Verbindungsverlust
 bleibt der gespeicherte Kartenbestand ausdrücklich als veraltet markiert,
 während die Workeraktivität als unbestätigt erscheint.
+Arbeitsideen vor dem ersten Entwurf verwenden denselben Kartenkopf wie
+Grundentwürfe. Die Markierung aktiver Bearbeitung wird auch in diesem
+Zustand am Kartenkopf angezeigt.
 
 Start, Pause, Abbruch und Auswahl eines konkreten Auftrags binden
 `expectedOrderHash` an Set, Auswahl, Direktiven, Entwurf und Freigabe. Die
@@ -210,6 +213,14 @@ zusätzliche Ideen unter derselben Setbindung anlegen. Jede Idee bindet Titel,
 Seite, Kartentyp und Skizze und erhält eine neue stabile Ziel-ID. Bestehende
 Karten und Freigaben bleiben erhalten; neue Ideen verändern weder das
 spielbare Setgerüst noch den Kartenpool.
+Die Dialogoption **Neue Karten ergänzen** verwendet stattdessen
+`selection: { kind: "additions", count, sideCounts: { runner, corp } }`.
+Eine bis 80 neue Karten, nicht negative ganze Seitenanzahlen mit passender
+Summe und ein nicht leerer Auftragstext in `directives` sind erforderlich.
+Der Controller speichert die Vorgaben und erzeugt neue stabile Kartenziele
+mit gebundener Seite und offenem Kartentyp. Die Designperspektiven bestimmen
+Typ, Name und Wirkung; ihre Ergebnisse müssen zur gebundenen Seite passen.
+Die Ergänzung erteilt keine Freigabe zur Ausarbeitung oder Produktion.
 `add_basic_design_cards` ergänzt die ersten Ideen eines Setauftrags ohne Karten.
 `iterate_basic_design`, `complete_basic_design_details` und
 `approve_basic_design` sprechen mit `sessionId` jeden offenen Auftrag an.

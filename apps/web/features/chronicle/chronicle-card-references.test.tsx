@@ -104,15 +104,16 @@ beforeEach(() => vi.clearAllMocks());
 
 describe("chronicle card references", () => {
   it.each(["de", "en", "fr"] as const)(
-    "links both Arc Lamp and the exposed Keeper in a %s interface",
+    "links Arc Lamp and Keeper by their German card names in a %s interface",
     (locale) => {
       const { html, triggers, onFocusCard } = render(exposeEvent(), locale);
       expect(html).toContain("Lichtbogenlampe");
+      expect(html).toContain("Hüter");
       expect(triggers.map((trigger) => trigger.title).sort()).toEqual([
-        "Keeper",
+        "Hüter",
         "Lichtbogenlampe",
       ]);
-      const keeper = triggers.find((trigger) => trigger.title === "Keeper")!;
+      const keeper = triggers.find((trigger) => trigger.title === "Hüter")!;
       expect(keeper.disabled).toBe(false);
       expect(keeper.card).toBe(details[464]);
       expect(keeper.item.cardDetailLines.join(" ")).toContain("ICE");
@@ -161,6 +162,7 @@ describe("chronicle card references", () => {
     });
     expect(triggers).toEqual([]);
     expect(html).not.toContain("Keeper");
+    expect(html).not.toContain("Hüter");
   });
 
   it("keeps public targets from resolved effects independently selectable", () => {
@@ -183,7 +185,7 @@ describe("chronicle card references", () => {
         ],
       },
     });
-    const keeper = triggers.find((trigger) => trigger.title === "Keeper");
+    const keeper = triggers.find((trigger) => trigger.title === "Hüter");
     expect(keeper).toBeDefined();
     keeper!.onClick();
     expect(onFocusCard).toHaveBeenCalledWith(
@@ -195,10 +197,10 @@ describe("chronicle card references", () => {
 describe("card name segments", () => {
   it("keeps repeated mentions and prefers a full longer title", () => {
     const segments = chronicleCardTextSegments(
-      "Drehkreuz 2.0, Drehkreuz und Drehkreuz 2.0.",
+      "Charon 2.0, Charon und Charon 2.0.",
       [
-        { cardDefinitionId: 636, title: "Drehkreuz" },
-        { cardDefinitionId: 11001, title: "Drehkreuz 2.0" },
+        { cardDefinitionId: 636, title: "Charon" },
+        { cardDefinitionId: 11001, title: "Charon 2.0" },
       ],
     );
     expect(
@@ -207,7 +209,7 @@ describe("card name segments", () => {
         .map((segment) => segment.reference!.cardDefinitionId),
     ).toEqual([11001, 636, 11001]);
     expect(segments.map((segment) => segment.text).join("")).toBe(
-      "Drehkreuz 2.0, Drehkreuz und Drehkreuz 2.0.",
+      "Charon 2.0, Charon und Charon 2.0.",
     );
   });
 

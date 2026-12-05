@@ -12,6 +12,13 @@ export const cardSpec = {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
       "Put [2] from the bank on Vewy Vewy Quiet when it is installed. Use these bits only to pay for using icebreakers during runs, but not for using noisy icebreakers. If you use any of these bits, replace them at the start of your next turn.",
+    localizations: {
+      de: {
+        title: "Ganz, ganz leise",
+        rulesText:
+          "Lege beim Installieren [2] aus der Bank auf Ganz, ganz leise. Nutze sie nur für Icebreaker während Runs, außer für Noisy-Icebreaker. Verwendete Credits werden zu Beginn deines nächsten Zuges aufgefüllt.",
+      },
+    },
   },
   rules: {
     schemaVersion: "card-rules-v1",

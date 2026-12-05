@@ -16,7 +16,7 @@ import {
   definitionFor,
   serverDifficultyIncreaseFromRunCounters,
 } from "../view/card-view";
-import { guaranteedNextCorpTurnFlexibleClicks } from "../view/visible-corp-score-continuation-quote";
+import { guaranteedNextCorpTurnFlexibleClicks } from "../turn/corp-future-action-budget";
 import { buildLegalAction } from "./action-builders";
 import {
   visibleCorpIcePostInstallRunQuote,
@@ -236,8 +236,10 @@ export function buildCorpServerRootInstallAction(
             replacedRootCardId: options.nodeToReplace,
             ...(options.replacementPosition !== undefined
               ? {
-                  replacedRootCardTitle: definitionFor(state, options.nodeToReplace)
-                    .title,
+                  replacedRootCardTitle: definitionFor(
+                    state,
+                    options.nodeToReplace,
+                  ).title,
                   replacedRootCardPosition: options.replacementPosition,
                 }
               : {}),
