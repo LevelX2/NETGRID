@@ -9,6 +9,7 @@
 - New shared card mechanics define and maintain their common terms, costs,
   timing and lifecycle in the [card-mechanics contracts](../../docs/architecture/card-rules/README.md#gemeinsame-kartenmechaniken).
   Individual cards supply their parameters; the engine remains rule authority.
+- New mechanical parameters follow the [generic-primitive contract](../../docs/architecture/central-card-specification-and-registry-target-state-2026-08-09.md#generische-engine-primitive-bleiben-eigenständig): preserve their meaning across all supported callers and prove the relevant parameter and entry-point variants.
 - Final CardSpecs must pass the serializability, planning-boundary, capability-
   identity, and deep-freeze guards before use.
 - Registry construction, projections and fingerprints remain pure, derived and

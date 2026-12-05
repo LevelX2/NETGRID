@@ -271,11 +271,10 @@ export function createPlayBoardRuntimeHosts(
           deps.installedAgendaOperationTarget(state),
         advanceableInstalledCardTargets: () =>
           deps.advanceableInstalledCardTargets(state),
-        advancementDistributionOptions: (amount, distribution) =>
+        advancementDistributionOptions: (effect) =>
           deps.advancementDistributionOptions(
             state,
-            amount,
-            distribution as never,
+            effect,
           ),
         moveAdvancementOptions: (
           sourceCardId,

@@ -137,8 +137,8 @@ Angebot und Ausführung verwenden dieselbe Quote und prüfen Ressourcen erneut;
 ausschließlich die tatsächlich bezahlte Grundaktion erhöht den Zähler.
 
 `distribute_advancement_counters.installedSinceTurnStart` filtert die normalen
-eigenen entwickelbaren Ziele mit diesem Installationsnachweis. Der generische
-Abilityowner prüft die vollständige Zielbindung vor der Zahlung. Der bestehende
+eigenen entwickelbaren Ziele mit diesem Installationsnachweis. On-play und Activated reichen den vollständigen Effekt an dieselbe Zielquote
+weiter. Der generische Abilityowner prüft die vollständige Zielbindung vor der Zahlung. Der bestehende
 Verteilungsowner bindet die Einschränkung an seine Choice und prüft das gewählte
 Ziel erneut. Diese Choice bleibt privat für die Korp; einzelne Ziele binden ihr
 Fort, damit auch gleichnamige Kopien im Menü unterscheidbar bleiben. Die Öffentlichkeit erhält

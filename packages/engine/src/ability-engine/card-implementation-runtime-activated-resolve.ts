@@ -455,14 +455,15 @@ export function resolveActivatedCardImplementationAbility(
         deps.trashSource(state, sourceCardId, legalAction),
       trashCorpInstalledCardToArchives: (targetCardId) =>
         deps.trashCorpInstalledCardToArchives(state, legalAction, targetCardId),
-      startDistributeAdvancementCounters: (amount, distribution) =>
+      startDistributeAdvancementCounters: (effect) =>
         deps.startDistributeAdvancementCounters(
           state,
           legalAction,
           match.cardId,
           match.definition.id,
-          amount,
-          distribution,
+          effect,
+          match.binding.sourceAbilityId,
+          match.ability.effects.indexOf(effect),
         ),
       startMoveAdvancementCounters: (source, maxAmount, minimumAmount) =>
         deps.startMoveAdvancementCounters(

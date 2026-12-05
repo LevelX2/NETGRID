@@ -1,3 +1,4 @@
+import type { DistributeAdvancementCountersEffectImplementation } from "./definition-types";
 import type {
   CardDefinition,
   CardInstanceId,
@@ -266,12 +267,9 @@ export type CardImplementationRuntimeExtendedDependencies = {
     legalAction: LegalAction,
     sourceCardId: CardInstanceId,
     sourceDefinitionId: CardDefinition["id"],
-    amount: number,
-    distribution:
-      | "single_target"
-      | "any_combination"
-      | "exactly_two_targets"
-      | "up_to_distinct_targets_one_each",
+    effect: DistributeAdvancementCountersEffectImplementation,
+    sourceAbilityId: number,
+    effectIndex: number,
   ) => CardEffectAdvancementChoiceResult;
   startMoveAdvancementCounters: (
     state: GameState,

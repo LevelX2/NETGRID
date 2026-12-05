@@ -47,8 +47,8 @@ export function ambushModule(): PlanModule {
           `${signal.evidenceCode}:${admission.reasonCode}`,
           { kind: "server", id: signal.serverId },
           "sticky_goal",
-          undefined,
-          undefined,
+          signal.normalAdvanceChoice?.parentInstanceId,
+          signal.normalAdvanceChoice?.parentNeedId,
           signal.phase === "install" && !rootNeed
             ? "corp_ambush_install_route_quote_unknown"
             : "ambush_support_step_required",

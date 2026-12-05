@@ -41,6 +41,13 @@ Hilfsfunktion und einem kurzfristig grünen Einzeltest vor.
   oder Strategiebewertung, wird diese im zuständigen Planmodul modelliert und
   über Continuation beziehungsweise `PlanExecutionOrigin` an die Choice
   gebunden. Ohne diese Bindung gilt fail-closed.
+- Die Zuordnung einer Choice zu einem Planowner ersetzt dessen fachliche
+  Bewertung nicht. Ein gemeinsam genutzter Choice-Faktenerzeuger legt keine
+  Ressourcen- oder Strategiewahl vor der Bewertung im zuständigen Fachplan
+  fest. Fachliche Bewertungshelfer gehören zum nachgewiesenen Bewertungsweg
+  dieses Owners; der Dateipfad allein entscheidet darüber nicht. Für fachlich
+  abwägbare optionale Zahlungen umfasst der Nachweis einen relevanten
+  Bezahlfall und einen Verzicht trotz grundsätzlich ausreichenden Guthabens.
 
 ## Daten- und Engine-Grenzen
 
@@ -52,6 +59,12 @@ Hilfsfunktion und einem kurzfristig grünen Einzeltest vor.
 - Die Engine bleibt alleinige Regelautorität. Die KI erzeugt keine
   `LegalActions`, verändert keine Legalität und führt keine Ersatzaction
   außerhalb der gewählten Action-ID aus.
+- Hypothetische Zustandsänderungen benötigen neu abgeleitete Engine-Fakten;
+  Quotes des Ausgangszustands werden nicht als Nachherbeweis wiederverwendet.
+  Annahme, Quelle, Option und StateVersion bleiben gebunden, `unknown` bleibt
+  ohne behauptete Zahlenwerte. Unabhängige CardSpec-Parameter werden weder
+  auseinander abgeleitet noch auf bisher vorkommende Kombinationen begrenzt.
+  Dafür gilt der [gemeinsame Erweiterungsvertrag](../../docs/architecture/central-card-specification-and-registry-target-state-2026-08-09.md#generische-engine-primitive-bleiben-eigenständig).
 - Timeout- oder ungültige Entscheidungen müssen sicher und sichtbar
   fail-closed behandelt werden; ein generischer Verhaltensfallback darf keine
   fehlende Plan- oder Domainlogik kaschieren.

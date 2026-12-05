@@ -23,6 +23,7 @@ export function validateNormalAdvanceState(
   if (!pending) return;
   const target = state.cardInstances[pending.targetCardId];
   if (
+    typeof pending.originActionId !== "string" || !pending.originActionId ||
     pending.turnSerial !== state.turnSerial ||
     history?.turnSerial !== pending.turnSerial ||
     !history.serverIds.includes(pending.serverId) ||

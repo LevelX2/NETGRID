@@ -2488,7 +2488,7 @@
       "normalAdvanceTarget": "{card} dans {server}, position {position}",
       "normalAdvanceBasic": "{subject} développe {target} : 1 action et 1 crédit pour 1 marqueur de développement.",
       "normalAdvanceOpened": "{source} : la Corpo choisit de payer ou non {cost, plural, one {# crédit} other {# crédits}} pour ajouter {amount, plural, one {# marqueur de développement} other {# marqueurs de développement}} sur {target}.",
-      "normalAdvancePaid": "{source} : la Corpo paie {cost, plural, one {# crédit} other {# crédits}} et place {amount, plural, one {# marqueur de développement supplémentaire} other {# marqueurs de développement supplémentaires}} sur {target}.",
+      "normalAdvancePaid": "{source} : la Corpo paie {cost, plural, one {# crédit} other {# crédits}} et place des marqueurs de développement supplémentaires : {placements}.",
       "normalAdvanceDeclined": "{source} : la Corpo renonce aux marqueurs de développement supplémentaires sur {target}.",
       "normalMaintenanceDraw_opened": "Maintenance de {target} terminée. {source} : le Runner choisit s’il pioche {amount} cartes.",
       "normalMaintenanceDraw_declined": "{source} : renonce à la pioche après la maintenance de {target}.",

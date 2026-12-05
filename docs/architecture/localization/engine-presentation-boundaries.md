@@ -114,8 +114,11 @@ oder codierte Auswahlwerte auszuwerten. Fehlende Identitätsbindungen werden
 als Präsentationsfehler sichtbar. Fehlende Übersetzungen verwenden weiterhin
 den originalen Kartentitel. Die Verteilungsoptionen führen außerdem Fort und
 Rootposition, sodass auch gleichnamige Kopien unterscheidbar bleiben.
-Öffentliche `advancementPlacements` binden je Ziel die tatsächliche Menge
-an diesen Ort und nur bei öffentlicher Bekanntheit an eine Definition.
+Öffentliche `counter_change`-Effekte binden Entwicklungsmarker über
+`PublicCounterMutation` an die tatsächliche Menge, den Vorher-/Nachherstand
+und die öffentliche Fort-/Rootposition. `targetCardDefinitionId` nennt nur
+öffentlich bekannte Ziele. Verteilung und bezahlter Fort-Bonus verwenden
+denselben Formatter; Angebots- und Zahlungsstatus bleiben separat gebunden.
 Auswahlbeginn und vollständige Verteilung werden in DE/EN/FR gerendert;
 die native und nummerierte Regression liegt in
 `apps/web/app/parallel-sign-off-presentation.test.tsx`.

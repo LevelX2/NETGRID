@@ -67,13 +67,17 @@ vollständige Renderbündel für normale Kartenaufträge und Studioarbeit.
 
 ## Runnerrahmen: eigene dunkle Materialfamilien
 
-Seit der Auswahl vom 04.12.2026 verwenden Programme, Icebreaker, Hardware,
+Seit der Auswahl vom 05.12.2026 verwenden Programme, Icebreaker, Hardware,
 Ressourcen und Preps die gemeinsamen dunklen Vektorrahmen aus
-`scripts/lib/runner-card-frame.mjs`. Programme besitzen Graphitgehäuse mit
-grünen Anschlüssen; Icebreaker ergänzen mintfarbene Signale und ein geometrisches
-Stärkedial. Hardware zeigt dunklen Stahl, Messingbeschläge und Warnkerben.
-Olivfarbene Kabelzüge unterscheiden Ressourcen, Aubergine und kupferne
-Impulslinien die offener gefassten Preps. Die gemeinsame Renderquelle wählt
+`scripts/lib/runner-card-frame.mjs`. Programme und Icebreaker verwenden
+gebürstete Metallkonsolen mit gleich großen, in die Rahmenecke eingelassenen
+Anzeigen. Programme zeigen eine technische Applikation ohne Stärkewert;
+Code-Gate-, Wall- und Sentry-Brecher besitzen eigene Bildtrenner und
+Matrix-, Metallsegment- beziehungsweise Radarmotive. Die Brechziele der
+aktuellen CardSpec führen die Profilwahl. Hardware zeigt dunklen Stahl,
+Messingbeschläge und eine kräftige gelb-schwarze Warnleiste rechts.
+Olivgrüne runde Spangen und Kabelzüge unterscheiden Ressourcen; Aubergine,
+Kupfersteg, Kontaktmodul und seitliche Kabel die Preps. Die gemeinsame Renderquelle wählt
 diese Profile regulär und bindet sie in den Quellenhash ein.
 
 Alle 49 eigenen Runnerkarten verwenden in Deutsch und Englisch diese

@@ -107,6 +107,7 @@ export function validateCorpIceRezPaymentFacts(
         "sourceCardInstanceId",
         "sourceDefinitionId",
         "available",
+        "availability",
         "onEmpty",
         "automaticAmount",
       ]) ||
@@ -114,6 +115,8 @@ export function validateCorpIceRezPaymentFacts(
       !isCardDefinitionId(source.sourceDefinitionId) ||
       !integer(source.available) ||
       source.available <= 0 ||
+      (source.availability !== "corp_scored" &&
+        source.availability !== "corp_rezzed_root") ||
       (source.onEmpty !== "retain" && source.onEmpty !== "trash_source") ||
       (source.automaticAmount !== undefined &&
         (!integer(source.automaticAmount) ||
@@ -124,6 +127,7 @@ export function validateCorpIceRezPaymentFacts(
       sourceCardInstanceId: source.sourceCardInstanceId,
       sourceDefinitionId: source.sourceDefinitionId,
       available: source.available,
+      availability: source.availability,
       onEmpty: source.onEmpty,
       ...(source.automaticAmount !== undefined
         ? { automaticAmount: source.automaticAmount }

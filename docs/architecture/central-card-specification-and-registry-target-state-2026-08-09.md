@@ -179,6 +179,46 @@ eine neue Karte mit den vorhandenen Primitiven nicht ausdrückbar, wird zuerst
 der generische Vertrag und seine Engine-Ausführung erweitert. Ein versteckter
 per-card Switch oder ein KI-Sonderfall ist kein zulässiger Ersatz.
 
+Neue mechanische Parameter müssen in allen vom Vertrag erlaubten Angebots-,
+Ausführungs- und Fortsetzungspfaden wirksam sein. Ein Aufrufpfad darf deklarierte
+Bedingungen nicht still verwerfen. Ein nicht unterstützter Pfad wird ausdrücklich
+zurückgewiesen oder durch den Vertrag ausgeschlossen. Für eine neue Bedingung
+sind ein wirksamer Gegenfall und die betroffenen unterschiedlichen Aufrufarten
+am gemeinsamen Effekt nachzuweisen. Ein bestandener Einzelkartentest allein
+belegt diese Wiederverwendbarkeit nicht.
+
+Unabhängig deklarierte Eigenschaften bleiben auch in Quotes und ihren Lesern
+unabhängig. Beispielsweise bestimmt `availability` den Quellenort eines
+Creditvorrats, `onEmpty` dagegen dessen Folge bei Leerstand. Aus einer bisher
+üblichen Kombination darf kein zweiter Parameter abgeleitet werden. Der
+gemeinsame Owner erhält Regressionen für die vom Vertrag erlaubten
+Kombinationen, einschließlich bisher ungenutzter Kombinationen.
+
+Eine hypothetische Zustandsänderung benötigt neu abgeleitete abhängige Fakten.
+Eine Quote des Ausgangszustands zertifiziert weder Stärke noch Kosten oder
+Antwortmöglichkeiten nach einer Rigänderung. Die Engine verwendet denselben
+Mutationsowner wie die Ausführung und quotiert den angenommenen Zustand neu;
+die KI bewertet diese Fakten im bestehenden Fachplan. Die Projektion bindet
+Annahme, Quelle, Option und StateVersion ausdrücklich. Nicht beweisbare
+Projektionen bleiben `unknown` ohne behauptete Zahlenwerte; fehlende oder
+widersprüchliche Bindungen scheitern geschlossen. Native Vorher-/Nachherfälle,
+Parametervarianten und Sichtbarkeitsgrenzen prüfen diesen Vertrag. Verhinderung
+und spätere Wirkungen gelten nur dann als enthalten, wenn sie ausdrücklich
+Teil der Projektion sind.
+
+Vor einem neuen Ablauf sind Auslöser, Zustandsnachweis, Kostenquote, Zielprüfung,
+Zustandsänderung und öffentliche Ergebnisprojektion den vorhandenen Ownern
+zuzuordnen. Ein neues Timing darf einen eigenen Ablauf benötigen; bereits
+vorhandene Wirkungen und Ergebnisverträge werden darin wiederverwendet oder am
+gemeinsamen Owner erweitert. Neutrale Modulnamen und fehlende Karten-ID-Abfragen
+sind allein kein Nachweis generischer Umsetzung.
+
+Eine reine Quellenbindung bei unveränderter Mechanik darf vorhandene passende
+Nachweise verwenden. Eine neue Effektbedingung oder ein neuer Aufrufpfad benötigt
+dagegen die betroffenen Verhaltensregressionen. Parametervarianten werden am
+gemeinsamen Owner geprüft; dafür entstehen keine produktiven Testkarten oder
+zusätzlichen Freigaberunden.
+
 ### Deterministische Registry-Erzeugung
 
 TypeScript entdeckt neue Dateien nicht automatisch. Laufzeit-Scanning des

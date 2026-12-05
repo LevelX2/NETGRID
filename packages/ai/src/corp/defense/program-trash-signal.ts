@@ -37,14 +37,14 @@ export function corpProgramTrashDefenseSignals(
     });
   }
   const options = choice.options.filter((o) => o.selectable !== false);
-  const selected = rankCorpProgramTrashChoiceOptionIds(
+  const ranking = rankCorpProgramTrashChoiceOptionIds(
     input,
     action,
     choice,
     options,
     (id) => (id ? (AI_HINTS_BY_CARD.get(id)?.roles ?? []) : []),
   );
-  const option = options.find((o) => o.id === selected?.[0]);
+  const option = options.find((o) => o.id === ranking?.optionIds[0]);
   const context = corpProgramTrashChoiceContext(input, choice);
   if (
     !option ||
@@ -72,7 +72,10 @@ export function corpProgramTrashDefenseSignals(
       actionIds: [action.actionId],
       urgent: true,
       value: 1000,
-      evidenceCode: "corp_program_trash_ranked_by_visible_coverage_loss",
+      evidenceCode:
+        ranking?.coverageStatus === "complete"
+          ? "corp_program_trash_ranked_by_visible_coverage_loss"
+          : "corp_program_trash_public_target_value_with_unknown_coverage",
       choiceResolution: {
         kind: "program_trash",
         choiceId: choice.choiceId,

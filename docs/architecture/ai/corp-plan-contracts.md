@@ -494,6 +494,18 @@ der abgeschalteten Quelle noch zukünftige Rabatte. Die native Auswahl läuft
 mit der bereits gebundenen Ziel-/Mengenverteilung im bestehenden
 `corp.score_agenda`-Executor weiter.
 
+
+Für den bezahlten Bonus nach einer Grundentwicklung liefern die gemeinsamen
+Choice-Helfer ausschließlich aktuelle Fakten und Bindungen. Score, Ambush und
+Economy bewerten ihre jeweiligen Ziele in ihren `*-normal-advance-choice.ts`-
+Modulen. Sie erhalten konkrete Defense-, Score- und Verpflichtungsbudgets,
+prüfen marginalen Fortschritt beziehungsweise Zugriff-/Konversionsnutzen und
+bewerten jede Quellenkopie neu. Ein Verzicht trotz Guthaben ist ein reguläres
+bewertetes Ergebnis. Der Engine-Ursprung bindet einen vorhandenen Executor über
+die aktuelle Lease beziehungsweise die vorausgegangene Kopie; der Resolver
+ändert diese Entscheidung nicht. Der gemeinsame Mechanikvertrag ist
+[Entwicklungsmarker platzieren](../card-rules/advancement-counter-placement.md).
+
 Für eine installierte Agenda unterscheidet der Scoreowner die vollständigen
 Kosten der aktuellen Konversion von der bis zum nächsten Corp-Zug nötigen
 Reserve. Eine Engine-Quote mit `creditsRequiredBeforeNextCorpTurn: 0` bedeutet
@@ -2196,6 +2208,18 @@ ihre eigenen Kosten. Score- und Centralreserven werden gegen den tatsächlich
 verbleibenden normalen Pool geprüft; dieselben Zweckcredits werden nicht
 nochmals für eine weitere ICE reserviert.
 
+Jede Quelle trägt ihre kanonische `availability` in der Engine-Zahlungsquote.
+`corp/defense/ice-rez-payment-current.ts` bindet diese unabhängig von `onEmpty`
+an den tatsächlichen Punktebereich beziehungsweise die gerezzte Root-Installation
+und den Corp-Controller. Auch der Vorrang angreifbarer optionaler Root-Vorräte
+folgt der `availability`. `onEmpty` beschreibt die Leerstandsfolge.
+Eine fehlende oder ungültige Verfügbarkeit wird nicht aus der Leerstandsfolge
+rekonstruiert. Die vier Kombinationen aus Root/Punktebereich und Behalten/Trash
+werden in `tests/maintenance-window/rez-credit-source-variants.native.test.ts`
+über Engine-Quote, Defense-Entscheidung, tatsächlichen Verbrauch und Replay
+geprüft, einschließlich der Root-Quelle mit `retain` und ihres Vorrangs vor
+einem optionalen Punktebereichsvorrat mit `trash_source`.
+
 Die Engine hält den gewählten Rez vor Zahlung und Offenlegung nur bei
 verbleibenden Kosten und freiwilligen Quellen für eine Quellen-/Mengen-Choice
 an. Pflichtquellen sind keine Optionen und werden vor Abschluss nicht
@@ -3266,10 +3290,10 @@ Trace-ID. Bei `trace_success_program_trash` hat die Engine den Run bereits
 beendet; die aktuelle öffentliche Trace-Fortsetzung samt Quelle und exakter
 Subroutine ist die Bindungsautorität. Sie benötigt keinen künstlich erhaltenen
 Run. Fehlende oder abweichende Trace-, Quellen-, Options- oder Statebindungen
-scheitern weiterhin fail-closed. Die beiden nativen Baselinezustände und ihre
-Engine-Replays in `baseline-trace-program-trash.test.ts` sichern diesen Pfad.
-Der
-Payload-Resolver liest nur diese Bindung; die einzelne Resolve-Action macht
+scheitern weiterhin fail-closed. Frisch erzeugte Engine-Fenster beider
+Trace-Profile und ihre Replays in `baseline-trace-program-trash.test.ts`
+sichern diesen Pfad. Der Payload-Resolver liest nur diese Bindung; die einzelne
+Resolve-Action macht
 die fachliche Zielwahl nicht zu einer automatischen Engine-Fensterentscheidung.
 
 `program-trash-coverage.ts` vergleicht pro bereits gerezztem, bekanntem ICE
@@ -3284,6 +3308,35 @@ Options-ID. Die Breaker-Rolle stammt exakt aus dem kompilierten Hint
 Vorrang nicht. Anders benannte Rollenfragmente ersetzen diesen aktuellen
 Quellvertrag nicht. Redundante und universelle Breaker bleiben im Vergleich
 enthalten.
+
+Programmtrash-Choices fordern über `runnerProgramTrashProjection` eine
+optionengebundene Engine-Projektion an. `runnerProgramTrashQuote` in der
+Actor-View bindet Choice, Quelle, Options-ID, Ziel und StateVersion. Ihre
+Annahme ist ausdrücklich `after_program_removal_before_followup`: erfolgreicher
+Trash eines einzelnen Ziels einschließlich gehosteter Programme, ohne eine
+Verhinderung oder spätere Wirkung vorwegzunehmen. Projektion und Ausführung
+verwenden denselben `state/runner-program-trash.ts`-Mutationsowner. Danach
+werden verbleibendes Rig, Fort-Roots und die Runquotes der bereits gerezzten
+ICE neu abgeleitet. Die KI übernimmt keine rigabhängige Stärkeformel und
+verwendet keine Quote des vorherigen Zustands als Nachherbeweis.
+
+DTO und Coverage-Vergleich prüfen die aktuelle Bindung und Boardidentitäten.
+Nicht vollständig offene installierte Runnerzustände erhalten ausdrücklich
+`unknown`; dieser Status enthält keine numerisch behaupteten Verluste. Dann
+bleibt die Zielbewertung im selben Fachplan bei den nachweisbaren öffentlichen
+Kartenwerten und kennzeichnet die unbekannte Abdeckungswirkung. Fehlende,
+veraltete oder widersprüchliche Projektionen scheitern geschlossen. Ambush
+verwendet denselben Vergleich für seine Programmtrash-Ziele, ohne die
+Defense-Ownership für ICE-Entscheidungen zu übernehmen.
+
+`tests/maintenance-window/fort-strength-relay/program-trash-projection.native.test.ts`
+prüft den nativen Tausendfüßler-Gegenfall: Codeslinger-Trash senkt die Stärke
+von 3 auf 2, Fencer kann mit vier Credits weiter beide Subroutinen brechen.
+Eine zweite Schwellen-/Betragskombination, rekursiver Host-Trash, verborgener
+installierter Zustand, manipulierte Bindungen, unveränderter Ausgangszustand,
+Defense-Step und tatsächliche Ausführung samt Replay sichern die generische
+Projektion ab. Einzelzielprojektionen behaupten keinen kombinierten Beweis
+für mehrere gleichzeitig gewählte Ziele.
 
 Bereits vorher blockierte ICE erzeugen keinen zusätzlichen Abdeckungsverlust.
 Unbekannte oder ungerezzte ICE und ausdrücklich bedingte Sonderpfade tragen

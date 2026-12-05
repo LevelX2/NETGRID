@@ -1,3 +1,4 @@
+import { isAdvancementPlacementEffect } from "./chronicle-advancement-placement";
 import {
   cardDefinitionIdValue,
   cardDefinitionIdsFromCsv,
@@ -6051,6 +6052,12 @@ export function formatChronicleEffectItems(
     recurringCreditPayoutCounterEffects(effects);
   const displayedEffects = effects.filter(
     (effect) =>
+      !(
+        translate &&
+        isAdvancementPlacementEffect(effect) &&
+        (payload.advancementCounterChoiceResolved === true ||
+          payload.normalAdvanceStatus === "paid")
+      ) &&
       !(
         shownRunStartServer !== undefined &&
         effect.kind === "start_run" &&

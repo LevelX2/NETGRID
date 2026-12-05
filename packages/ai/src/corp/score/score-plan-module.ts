@@ -43,6 +43,12 @@ export function scoreModule(): PlanModule {
           scoreCandidates(context, signal).length > 0;
         return proposal({
           moduleId: "corp.score_agenda",
+          ...(signal.normalAdvanceChoice?.parentInstanceId
+            ? { parentInstanceId: signal.normalAdvanceChoice.parentInstanceId }
+            : {}),
+          ...(signal.normalAdvanceChoice?.parentNeedId
+            ? { parentNeedId: signal.normalAdvanceChoice.parentNeedId }
+            : {}),
           dedupeKey: signal.projectId,
           moduleState: { kind: "score", signal } satisfies ScoreState,
           priorityClass: corpScorePriorityClass(signal),

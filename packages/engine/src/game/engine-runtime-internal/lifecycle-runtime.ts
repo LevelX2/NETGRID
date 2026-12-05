@@ -1,3 +1,8 @@
+import {
+  trashRunnerInstalledProgram,
+  runnerProgramUsesMemory,
+  runnerInstalledProgramMemoryCost,
+} from "../state/runner-program-trash";
 import type { RandomHqDiscardContext } from "@netgrid/shared";
 import type {
   CardDefinitionId,
@@ -50,93 +55,6 @@ export function createLifecycleRuntime(
       discarded.push(cardId);
     }
     return discarded;
-  }
-
-  function trashRunnerInstalledProgram(
-    state: GameState,
-    cardId: CardInstanceId,
-  ): void {
-    if (!state.runner.rig.programs.includes(cardId)) return;
-    const hostedIds = deps.hostedCardsOn(state, cardId);
-    for (const hostedId of hostedIds) {
-      trashRunnerInstalledProgram(state, hostedId);
-    }
-    deps.definitionFor(state, cardId);
-    const instance = deps.mustInstance(state.cardInstances, cardId);
-    const usesMemory = runnerProgramUsesMemory(state, cardId);
-    const memoryCost = runnerInstalledProgramMemoryCost(state, cardId);
-    const {
-      hostedOn: _hostedOn,
-      installedAsRunnerProgram: _installedAsRunnerProgram,
-      ...withoutHost
-    } = instance;
-    void _hostedOn;
-    void _installedAsRunnerProgram;
-    if (usesMemory) {
-      state.runner.memoryUsed = Math.max(
-        0,
-        state.runner.memoryUsed - memoryCost,
-      );
-    }
-    deps.removeFromAllZones(state, cardId);
-    if (instance.installedAsRunnerProgram?.removeFromGameOnLeavePlay) {
-      removedFromGameZone(state).push(cardId);
-      state.cardInstances[cardId] = {
-        ...withoutHost,
-        faceup: true,
-        rezzed: true,
-        zone: {
-          side: "special",
-          zone: "removed_from_game",
-          visibility: "public",
-        },
-      };
-      deps.clearCardCounters(state, cardId);
-      clearDepartedBreakerStrength(state, cardId);
-      return;
-    }
-    state.runner.heap.push(cardId);
-    state.cardInstances[cardId] = {
-      ...withoutHost,
-      faceup: true,
-      rezzed: true,
-      zone: { side: "runner", zone: "heap" },
-    };
-    deps.clearCardCounters(state, cardId);
-    clearDepartedBreakerStrength(state, cardId);
-  }
-
-  function runnerProgramUsesMemory(
-    state: GameState,
-    cardId: CardInstanceId,
-  ): boolean {
-    const instance = deps.mustInstance(state.cardInstances, cardId);
-    if (!instance.hostedOn) return true;
-    const hostDefinition = deps.definitionFor(state, instance.hostedOn);
-    if (
-      (hostDefinition.type === "program" &&
-        deps.cardHasSubtype(hostDefinition, "daemon")) ||
-      deps.runnerUtilityLongtailKindForDefinition(hostDefinition.id) ===
-        "replace_installed_program_trash_with_host_on_source"
-    )
-      return false;
-    return true;
-  }
-
-  function runnerInstalledProgramMemoryCost(
-    state: GameState,
-    cardId: CardInstanceId,
-  ): number {
-    const instance = deps.mustInstance(state.cardInstances, cardId);
-    if (instance.installedAsRunnerProgram)
-      return Math.max(
-        0,
-        Math.floor(instance.installedAsRunnerProgram.memoryCost ?? 0),
-      );
-    return Math.max(
-      0,
-      Math.floor(deps.definitionFor(state, cardId).memoryCost ?? 0),
-    );
   }
 
   function removedFromGameZone(state: GameState): CardInstanceId[] {

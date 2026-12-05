@@ -85,8 +85,6 @@ export let isInstalledCorpCardAdvanceable: RuntimePortGroups["corpRuntimeResolve
 export let advancementDistributionOptions: RuntimePortGroups["corpRuntimeResolvers"]["advancementDistributionOptions"];
 export let startCardImplementationAdvancementDistributionChoice: RuntimePortGroups["corpRuntimeResolvers"]["startCardImplementationAdvancementDistributionChoice"];
 export let parseAdvancementDistributionValue: RuntimePortGroups["corpRuntimeResolvers"]["parseAdvancementDistributionValue"];
-export let sourcePartsForP334Choice: RuntimePortGroups["corpRuntimeResolvers"]["sourcePartsForP334Choice"];
-export let validateAdvancementDistribution: RuntimePortGroups["corpRuntimeResolvers"]["validateAdvancementDistribution"];
 export let resolveCardImplementationAdvancementDistributionChoice: RuntimePortGroups["corpRuntimeResolvers"]["resolveCardImplementationAdvancementDistributionChoice"];
 export let movableAdvancementSourceIds: RuntimePortGroups["corpRuntimeResolvers"]["movableAdvancementSourceIds"];
 export let moveAdvancementOptions: RuntimePortGroups["corpRuntimeResolvers"]["moveAdvancementOptions"];
@@ -578,10 +576,6 @@ export function installRuntimePortBindings(ports: RuntimePortGroups): void {
       .startCardImplementationAdvancementDistributionChoice;
   parseAdvancementDistributionValue =
     ports.corpRuntimeResolvers.parseAdvancementDistributionValue;
-  sourcePartsForP334Choice =
-    ports.corpRuntimeResolvers.sourcePartsForP334Choice;
-  validateAdvancementDistribution =
-    ports.corpRuntimeResolvers.validateAdvancementDistribution;
   resolveCardImplementationAdvancementDistributionChoice =
     ports.corpRuntimeResolvers
       .resolveCardImplementationAdvancementDistributionChoice;
