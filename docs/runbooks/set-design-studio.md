@@ -928,7 +928,9 @@ zusammen. Nur das daraus entstehende neue Delta wird in die Arbeitskopie
 übertragen. Eigene Commits und fremde uncommittete Arbeit bleiben so erhalten;
 überlappende Änderungen benötigen weiterhin eine konkrete Zusammenführung.
 Bei inzwischen verändertem Quellstand werden die kanonischen Kartenquellen
-vor den Produktionsprüfungen zusammengeführt. Importindex, Capability-Register
+bei der Wiederaufnahme bereits vor dem Workerstart und erneut vor den
+Produktionsprüfungen zusammengeführt. So erreicht ein korrigierter Quellstand
+auch eine noch nicht fertig geprüfte Arbeitskopie. Importindex, Capability-Register
 und KI-Hints entstehen aus diesem gemeinsamen Stand neu; bestehende
 Capability-Slots beginnen beim aktuellen Gitstand. Die Szenarioliste erhält
 unabhängige Einträge und Kartenmengen durch eine strukturelle Dreiwegeprüfung;
@@ -941,7 +943,13 @@ asynchron: Dateiaufzählung, Blobvergleich und temporäre Indexbäume dürfen
 den Controller-Heartbeat nicht blockieren. Unmittelbar vor der Veröffentlichung
 wird die gebundene Freigabe erneut geprüft. Die abschließenden geprüften
 Dateiänderungen und der Commit bleiben ein zusammenhängender synchroner
-Abschnitt; fremde Arbeitskopien und der normale Gitindex bleiben erhalten.
+Abschnitt. Das Kartendelta wird getrennt mit `HEAD`, Arbeitskopie und dem
+vorhandenen Gitindex zusammengeführt. Unabhängige vorgemerkte Änderungen,
+auch andere Abschnitte derselben Datei, bleiben vorgemerkt und gehören nicht
+zum Kartencommit. Ein kurz gehaltener Indexlock und die erneute Prüfung von
+`HEAD` und ursprünglichem Index schützen die Veröffentlichung. Tatsächliche
+Überlappungen oder ein inzwischen geänderter Gitstand scheitern sichtbar;
+ein lediglich belegter Index außerhalb des Kartendeltas ist keine Sperre.
 Bereits übernommene Dateien werden anhand ihrer Git-Blobs erkannt, auch
 neu hinzugefügte Dateien. Eine Wiederholung prüft die tatsächliche CardSpec
 im Quellprojekt und veröffentlicht denselben Codestand ohne neuen Commit.
@@ -994,6 +1002,31 @@ belegen den hier geprüften Produktionspfad.
 Echte Spielserien bleiben eigene Aufträge mit Decks, Seeds, Regel-/KI-Stand und
 Ergebnissen aus der Engine. Weder ein Fachbericht noch eine Codeübernahme
 behauptet ausgeführte Partien oder eine belegte Balance.
+
+### Diagnose angehaltener Kartenproduktionen
+
+Die offene Umsetzungsliste umfasst auch Karten mit `attention`. Den aktuellen
+Kartenstatus, den zugehörigen Auftrag und seine fehlgeschlagene Aufgabe
+gemeinsam in `/api/state` prüfen. Ein aktiver Controller bestätigt keine
+Fortsetzung angehaltener Aufträge. Nach dem Ursachenfix folgt die gezielte
+Wiederaufnahme über **Umsetzung fortsetzen**; vorhandene Kartenarbeit und
+angenommene Fachprüfungen bleiben gebunden erhalten.
+
+`PRODUCTION_INTEGRATION_BUSY` bezeichnet einen gleichzeitig belegten
+Indexlock oder einen während der Zusammenführung geänderten Gitstand.
+Unabhängige vorgemerkte Arbeit ist zulässig; sie wird nicht mitcommittet.
+Ein Registry- oder Hintgeneratorfehler kann aus einer bestehenden anderen
+CardSpec stammen. Eine noch uncommittete Korrektur im Hauptcheckout erreicht
+die Produktionsbasis nicht. Den korrigierten kanonischen Quellstand zuerst
+integrieren; die Wiederaufnahme führt bestehende Kartencheckouts damit zusammen.
+
+`characteristics.strength` verlangt null, `{ "kind": "fixed", "value": 3 }`
+oder ein ausdrückliches variables Stärkemodell. Eine bloße Zahl wird mit
+`SET_PROJECT_INVALID_CHARACTERISTICS` und dem Feldpfad zurückgewiesen und
+kann im selben gebundenen Versuch technisch korrigiert werden. Es gibt keine
+stille Umdeutung des Werts. Die ursprüngliche abgewiesene Antwort bleibt im
+Einreichungsnachweis beziehungsweise bei gescheitertem Versuch unter
+`outputs.value.rejectedSdkSubmission.response` erhalten.
 
 ### Steuerung des Durchsatzes
 
