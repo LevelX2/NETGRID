@@ -5331,8 +5331,12 @@ export type VisibleCard = {
   /** Own scored Corp agenda only, including currently unavailable abilities. */
   corpArchivesRootInstallAbilities?: VisibleCorpArchivesRootInstallAbility[];
   effectiveRunQuote?: VisibleEffectiveIceRunQuote;
-  /** Corp-private except the Runner's exact exposed approach viewing ICE. */
+  /** Corp-private unless certified by runnerKnownIceRezQuotes or the exact
+   * currently exposed approach-viewing context. */
   effectivePostRezRunQuote?: VisibleCorpIcePostRezRunQuote;
+  /** Engine-certified public cost/run quotes for this known, unrezzed ICE.
+   * Never authorizes Corp-private action variants or resource exchanges. */
+  runnerKnownIceRezQuotes?: true;
   /** Corp-only projections for exact variable-rez legal actions. */
   effectivePostRezActionRunQuotes?: (VisibleCorpIcePostRezRunQuote & {
     actionId: string;

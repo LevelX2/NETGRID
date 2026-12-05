@@ -48,6 +48,19 @@ Der Plan endet, sobald:
 
 ## 2. `runner.pressure_central`
 
+Öffentlich aufgedecktes, weiterhin gebundenes ICE ist kein neuer unbekannter
+Informationskontakt. Die gemeinsame Runzielquote konsumiert die von der
+Engine freigegebenen `runnerKnownIceRezQuotes` durch das strenge KI-DTO.
+Ein bezahlbarer fester Rez wird als einzelne bedingte Antwort mit dem
+bekannten gerezzten Restpfad bewertet. Mehrere einzeln bezahlbare Antworten
+werden nicht zu einer angeblich gemeinsam finanzierten Corp-Linie addiert.
+Die gegnerische Rezentscheidung bleibt eine Informationsgrenze. Ohne aktuelle
+vollständige Quote lautet der Pfad `unknown_post_rez`; eine gedruckte Stärke
+oder ein Ersatzpreis beweist keinen freien Zugang. Reicht das öffentliche
+Corp-Guthaben für den bekannten Rez nicht, entsteht daraus keine belegte
+Sperre. Der native Aufdeck-/Run-Test prüft beide Geldgrenzen, Hidden Info,
+StateHash und Replay; Match 1364d7f8d93744eb D31 ist der historische Befund.
+
 Run-Metadaten behalten beschränkte Serverziele bei: Ein nur auf HQ oder R&D
 zulässiges Run-Event ist kein allgemeines Remote-Werkzeug. Bedingter
 Mehrfachzugriff bleibt als eigene, an die kanonische Fähigkeit gebundene
@@ -3688,6 +3701,17 @@ erzeugen. „Abwehr“ bezeichnet damit das Ziel, nicht nur eine aktuell
 verfügbare Abwehraktion.
 
 ## 8. `runner.convert_run_window`
+
+Der Vergleich vollständiger aktueller Encounterzahlungen erhält die aktive
+Breaker-Abdeckung vor weiterem unbekanntem ICE. Eine billigere Überlastung
+verdrängt keinen aktuell zulässigen normalen Gesamtbruch, wenn nur dieser
+die bisherige Abdeckung und den Reservevertrag desselben Runparents erhält.
+Der Owner bewertet die Engine-gequotete Quellenabschaltung und das danach
+verbleibende Rig; er errät keinen Typ des verdeckten Folge-ICE. Ohne eine
+finanzierte erhaltende Alternative entsteht keine pauschale Sperre. Am letzten
+ICE bleibt der günstigere Überlastungsbruch zulässig. Der gespeicherte
+Checkpoint aus Match ebcb61d943a3c309 D101 prüft Auswahl, Root, Executor und
+Route; der Gegenfall prüft die weiter zulässige letzte Überlastung.
 
 Beim Zugriff zählt eine kanonische, bedingungsfreie und unbegrenzt wiederholbare
 Korp-Hauptaktion mit genau einer Aktion als Kosten und ausschließlich

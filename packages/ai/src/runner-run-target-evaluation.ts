@@ -45,6 +45,7 @@ import type { RunnerStrategicIntentProfile } from "./runner-strategic-intent";
 import { runnerAgendaStealCreditRequirement } from "./run-analysis/runner-agenda-steal-cost";
 import {
   assessKnownRezzedIcePath,
+  assessEngineCertifiedPostRezIcePath,
   runnerRunPathCreditBudgetWithVisiblePools,
   type KnownRezzedIcePathAssessment,
   type VisibleIceRunHazard,
@@ -620,45 +621,101 @@ function evaluateRunnerRunTarget(
         liquidCredits: creditsAfterAction + extraFunding,
       },
     );
-  const quoteKnownPath = (allowRandomBreakAttempts = false, extraFunding = 0) =>
-    assessKnownRezzedIcePath(
-      projectedServerIce,
-      rig,
-      breakBudget(extraFunding),
-      server?.root ?? [],
-      params.input.playerView.opponent.credits,
-      {
-        ...visibleRunnerPathTraceContext(params.input),
-        quoteNextEncounterDamageForHandBudget: true,
-        requireCoreDamageProtection:
-          targetKind !== "remote" ||
-          !runnerTargetHasTerminalContestThreat(params.input, targetServerId),
-        visibleRemoteServerCount: params.input.playerView.servers.filter(
-          (candidate) => isRemoteServerId(candidate.id),
-        ).length,
-        additionalPassedIceCount: bypassedFirstIce ? 1 : 0,
-        allowRandomBreakAttempts,
-        visibleCorpCredits: params.input.playerView.opponent.credits,
-        netOrCoreDamagePreventionRemaining: Math.max(
-          0,
-          params.input.playerView.own.freeNetOrCoreDamagePreventionRemaining ??
-            0,
-        ),
-        runDamagePreventionRemaining: Math.max(
-          0,
-          projection.damagePreventionPool ?? 0,
-        ),
-        prohibitNoisyIcebreakers: projection.noNoisyBreakers,
-        availableRunnerClicks: Math.max(
-          0,
-          params.input.playerView.own.clicks - actionClickCost,
-        ),
-        ...(stealthCreditsBlocked ? { excludeStealthTraceCredits: true } : {}),
-        ...(projection.runTraceLinkBonus !== undefined
-          ? { runTraceLinkBonus: projection.runTraceLinkBonus }
-          : {}),
-      },
+  // Individually financed public rez threats are conditional Engine facts,
+  // not fresh unknown information and not a prediction of the Corp's choice.
+  const financedKnownIce = projectedServerIce.filter((ice) => {
+    const cost = ice.effectiveRezCostQuote;
+    return (
+      ice.runnerKnownIceRezQuotes === true &&
+      ice.known &&
+      !ice.rezzed &&
+      cost?.complete === true &&
+      cost.cardId === ice.instanceId &&
+      cost.targetServerId === targetServerId &&
+      cost.expiresAtStateVersion === params.input.playerView.stateVersion &&
+      cost.costKind === "fixed" &&
+      cost.finalCredits <= params.input.playerView.opponent.credits &&
+      cost.mandatoryAdditionalCosts.agendaPoints <=
+        params.input.playerView.opponent.agendaPoints
     );
+  });
+  const unquotedKnownRezThreat = projectedServerIce.some(
+    (ice) =>
+      ice.runnerKnownIceRezQuotes === true &&
+      !ice.rezzed &&
+      (ice.effectiveRezCostQuote?.complete !== true ||
+        ice.effectiveRezCostQuote.costKind !== "fixed" ||
+        (financedKnownIce.includes(ice) &&
+          ice.effectivePostRezRunQuote?.complete !== true)),
+  );
+  const quoteKnownPath = (
+    allowRandomBreakAttempts = false,
+    extraFunding = 0,
+  ) => {
+    const assess = (financed: ReadonlySet<string>) =>
+      assessEngineCertifiedPostRezIcePath(
+        projectedServerIce,
+        targetServerId,
+        params.input.playerView.stateVersion,
+        financed,
+        rig,
+        breakBudget(extraFunding),
+        server?.root ?? [],
+        params.input.playerView.opponent.credits,
+        {
+          ...visibleRunnerPathTraceContext(params.input),
+          quoteNextEncounterDamageForHandBudget: true,
+          requireCoreDamageProtection:
+            targetKind !== "remote" ||
+            !runnerTargetHasTerminalContestThreat(params.input, targetServerId),
+          visibleRemoteServerCount: params.input.playerView.servers.filter(
+            (candidate) => isRemoteServerId(candidate.id),
+          ).length,
+          additionalPassedIceCount: bypassedFirstIce ? 1 : 0,
+          allowRandomBreakAttempts,
+          visibleCorpCredits: params.input.playerView.opponent.credits,
+          netOrCoreDamagePreventionRemaining: Math.max(
+            0,
+            params.input.playerView.own
+              .freeNetOrCoreDamagePreventionRemaining ?? 0,
+          ),
+          runDamagePreventionRemaining: Math.max(
+            0,
+            projection.damagePreventionPool ?? 0,
+          ),
+          prohibitNoisyIcebreakers: projection.noNoisyBreakers,
+          availableRunnerClicks: Math.max(
+            0,
+            params.input.playerView.own.clicks - actionClickCost,
+          ),
+          ...(stealthCreditsBlocked
+            ? { excludeStealthTraceCredits: true }
+            : {}),
+          ...(projection.runTraceLinkBonus !== undefined
+            ? { runTraceLinkBonus: projection.runTraceLinkBonus }
+            : {}),
+        },
+      );
+    // Each branch proves only one current rez response. Never combine several
+    // independently affordable quotes into a supposedly financed Corp line.
+    const branches = financedKnownIce.length
+      ? financedKnownIce.map((ice) => assess(new Set([ice.instanceId])))
+      : [assess(new Set())];
+    const threat = branches.sort(
+      (left, right) =>
+        Number(left.canReachAccess) - Number(right.canReachAccess) ||
+        (right.visibleBreakCost ?? 0) - (left.visibleBreakCost ?? 0),
+    )[0]!;
+    return financedKnownIce.length && threat.canReachAccess
+      ? {
+          ...threat,
+          conditionalAccessReasons: [
+            ...(threat.conditionalAccessReasons ?? []),
+            "visible_known_ice_rez_response",
+          ],
+        }
+      : threat;
+  };
   const standardPath = quotedPath ?? quoteKnownPath();
   const probabilisticPath =
     !quotedPath &&
@@ -967,6 +1024,7 @@ function evaluateRunnerRunTarget(
   if (selfTagHandSafety && pathPassability === "reachable") {
     pathPassability = "blocked_by_visible_damage_hand_buffer";
   }
+  if (unquotedKnownRezThreat) pathPassability = "unknown_post_rez";
   const unknownUnrezzedIceCount = projectedServerIce.filter(
     (card) => card.rezzed !== true && card.known === false,
   ).length;
@@ -1354,6 +1412,9 @@ function evaluateRunnerRunTarget(
       `known_access_state:${payoff.knownAccessState}`,
       `central_access_novelty_ratio:${payoff.accessNoveltyRatio}`,
       `path_passability:${pathPassability}`,
+      ...(unquotedKnownRezThreat
+        ? ["runner_known_ice_post_rez_quote_unavailable"]
+        : []),
       ...(visibleDamageViolatesPrerunReserve
         ? [
             `runner_visible_damage_violates_prerun_reserve:${targetServerId}`,
@@ -2581,6 +2642,7 @@ function recommendationForRunTarget(params: {
   rankedAccessTarget?: RankedKnownRemoteAccessCandidate;
   randomBreakOrDamageRiskAssessment?: RandomBreakOrDamageRiskAssessment;
 }): RunnerRunTargetRecommendation {
+  if (params.pathPassability === "unknown_post_rez") return "do_not_run_now";
   if (params.knownAccessDamageSurvivable === false) {
     return "draw_for_damage_buffer";
   }
