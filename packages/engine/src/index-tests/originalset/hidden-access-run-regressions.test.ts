@@ -837,7 +837,7 @@ describe("Originalset Spotcheck 2026-05-15 Hidden/Access/Trace Nachtest", () => 
     });
     expect(revealView.servers.find(({ id }) => id === "r1")?.ice).toEqual([
       expect.objectContaining({ known: false, rezzed: false }),
-      expect.objectContaining({ known: false, rezzed: false }),
+      expect.objectContaining({ known: true, rezzed: false, definitionId: 601 }),
     ]);
     expect(serializedDefinitionReferences(JSON.stringify(revealView))).not.toContain(590);
     const revealReplay = replayEvents(

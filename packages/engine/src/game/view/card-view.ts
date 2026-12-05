@@ -50,6 +50,7 @@ import { quoteStealCostForKnownAgenda } from "../../ability-engine/steal-cost-mo
 import { damagePreventionUsedThisTurn } from "../state/turn-flags-counters";
 import { activatedAbilityBindingsForDefinition } from "../../ability-engine/card-capability-binding";
 import { persistentFortCounterExposureActive } from "../mechanics/fort-counter-exposure";
+import { runnerRemembersInstalledExposure } from "./installed-exposure-memory";
 
 const effectiveAgendaDifficultyDeps: EffectiveAgendaDifficultyDependencies = {
   definitionFor,
@@ -1327,6 +1328,8 @@ export function visibleCorpCard(
   const viewedInstalledExposeCard =
     viewer === "runner" &&
     pendingInstalledCorpExposeReviewCardIds(state).has(id);
+  const rememberedInstalledExposure =
+    viewer === "runner" && runnerRemembersInstalledExposure(state, id, area);
   const accessedInstalledRootDuringBreach =
     viewer === "runner" &&
     runnerAccessedInstalledRootDuringCurrentBreach(state, id, instance);
@@ -1344,6 +1347,7 @@ export function visibleCorpCard(
     accessedInstalledRootDuringBreach ||
     viewedApproachedIce ||
     viewedInstalledExposeCard ||
+    rememberedInstalledExposure ||
     state.corp.scoreArea.includes(id) ||
     (state.corp.archives.includes(id) && instance.faceup);
   if (!visible) {

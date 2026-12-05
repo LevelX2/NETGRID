@@ -1244,6 +1244,14 @@ function sanitizePlayerView(
         : {}),
       ice: server.ice.map((card) =>
         sanitizeVisibleCardWithOptions(card, {
+          allowRunnerKnownIceRezQuotes:
+            view.side === "runner" &&
+            card.runnerKnownIceRezQuotes === true &&
+            card.known &&
+            card.owner === "corp" &&
+            card.controller === "corp" &&
+            card.type === "ice" &&
+            card.rezzed === false,
           allowCorpRezCostQuote:
             view.side === "corp" &&
             card.known &&
@@ -1632,6 +1640,7 @@ function sanitizeVisibleCardWithOptions(
     expectedRunnerStealStateVersion?: number;
     allowCorpRezCostQuote?: boolean;
     allowCorpPostRezRunQuote?: boolean;
+    allowRunnerKnownIceRezQuotes?: boolean;
     expectedCorpRezServerId?: PlayerView["servers"][number]["id"];
     expectedCorpRezStateVersion?: number;
     allowCorpScoreContinuationQuote?: boolean;
@@ -1730,7 +1739,8 @@ function sanitizeVisibleCardWithOptions(
   const scoreContinuationQuote = card.scoreContinuationQuote;
   const counterBankPreparationQuote = card.counterBankPreparationQuote;
   const includeEffectiveRezCostQuote =
-    options.allowCorpRezCostQuote === true &&
+    (options.allowCorpRezCostQuote === true ||
+      options.allowRunnerKnownIceRezQuotes === true) &&
     effectiveRezCostQuote?.context === "installed" &&
     effectiveRezCostQuote.cardId === card.instanceId &&
     effectiveRezCostQuote.targetServerId === options.expectedCorpRezServerId &&
@@ -1739,7 +1749,8 @@ function sanitizeVisibleCardWithOptions(
     effectiveRezCostQuote.expiresAtStateVersion ===
       options.expectedCorpRezStateVersion;
   const includeEffectivePostRezRunQuote =
-    options.allowCorpPostRezRunQuote === true &&
+    (options.allowCorpPostRezRunQuote === true ||
+      options.allowRunnerKnownIceRezQuotes === true) &&
     effectivePostRezRunQuote?.context === "installed_post_rez" &&
     effectivePostRezRunQuote.cardId === card.instanceId &&
     effectivePostRezRunQuote.iceDefinitionId === card.definitionId &&
@@ -1886,7 +1897,8 @@ function sanitizeVisibleCardWithOptions(
     includeEffectivePostRezRunQuote && effectivePostRezRunQuote
       ? sanitizeVisibleCorpIcePostRezRunQuote(effectivePostRezRunQuote)
       : undefined;
-  const sanitizedPostRezActionQuotes = includeEffectivePostRezRunQuote
+  const sanitizedPostRezActionQuotes =
+    includeEffectivePostRezRunQuote && options.allowCorpPostRezRunQuote === true
     ? (card.effectivePostRezActionRunQuotes ?? []).flatMap((entry) => {
         const quote = sanitizeVisibleCorpIcePostRezRunQuote(entry);
         return quote &&
@@ -2089,6 +2101,9 @@ function sanitizeVisibleCardWithOptions(
       : {}),
     ...(sanitizedEffectivePostRezRunQuote
       ? { effectivePostRezRunQuote: sanitizedEffectivePostRezRunQuote }
+      : {}),
+    ...(options.allowRunnerKnownIceRezQuotes === true
+      ? { runnerKnownIceRezQuotes: true as const }
       : {}),
     ...(sanitizedPostRezActionQuotes.length > 0
       ? { effectivePostRezActionRunQuotes: sanitizedPostRezActionQuotes }

@@ -130,9 +130,11 @@ export function buildPlayerViewProjection(
         );
       }
       const effectiveRezCostQuote =
-        side === "corp" ? projectInstalledCorpIceRezCost(state, id) : undefined;
+        side === "corp" || visibleIce.known
+          ? projectInstalledCorpIceRezCost(state, id)
+          : undefined;
       const effectivePostRezRunQuote =
-        side === "corp"
+        side === "corp" || visibleIce.known
           ? visibleCorpIcePostRezRunQuote(state, id, visibleIce)
           : undefined;
       const effectiveRezResourceExchangeQuote =
@@ -208,6 +210,9 @@ export function buildPlayerViewProjection(
           : {}),
         ...(effectiveRunQuote ? { effectiveRunQuote } : {}),
         ...(effectivePostRezRunQuote ? { effectivePostRezRunQuote } : {}),
+        ...(side === "runner" && visibleIce.known && visibleIce.rezzed === false
+          ? { runnerKnownIceRezQuotes: true as const }
+          : {}),
         ...(effectivePostRezActionRunQuotes.length > 0
           ? { effectivePostRezActionRunQuotes }
           : {}),

@@ -61,6 +61,16 @@ zusätzlich ungerezztes ICE auf dem Fort ein. Mouse verwendet den ersten
 Bereich, SeeYa den zweiten; zusätzliche Kartentypfilter bleiben wirksam.
 Die Regression liegt in `index-tests/mechanics/expose-target-scope.test.ts`.
 
+Öffentliches Aufdecken erhält die bekannte Identität an ihrer nachgewiesenen
+installierten Position. `game/view/installed-exposure-memory.ts` liest dafür
+ausschließlich öffentliche Beobachtungs- und Brettänderungsdaten. Ersetzen,
+Verschieben oder Umordnen hebt die betroffene Positionsbindung auf; eine
+verdeckte Ersatzkarte erbt keine Identität. Die Karte bleibt ungerezzet.
+Bekanntes ungerezztes ICE erhält aktuelle, bedingte Rezpreis- und
+Begegnungsquotes mit `runnerKnownIceRezQuotes`. Dieser öffentliche Vertrag
+enthält keine privaten Corp-Aktionsvarianten oder Ressourcentauschpfade.
+Fehlende vollständige Quotes bleiben ausdrücklich unbekannt.
+
 ## Zufallsnachweise
 
 `RandomDrawRecord.purpose` ist ein Tupel aus dem festen numerischen Code in
