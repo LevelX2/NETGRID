@@ -338,8 +338,11 @@ Der Rohtext bleibt erhalten; ein Buchstabe A im Fließtext ist kein
 Aktionssymbol. Nodes führen im CardSpec den Kartentyp `asset` und verwenden
 denselben grünen Platinenrahmen wie die normalen Node-Kartenbilder.
 Mehrere `A` in derselben Kostenliste bleiben mehrere Aktionssymbole;
-`A, A, A:` druckt drei. Das ursprüngliche `T` in einer solchen Kostenzeile
-wird als Selbsttrash-Symbol gesetzt. Buchstaben im Fließtext bleiben Text.
+`A, A, A:` druckt drei. Die ursprünglichen Kürzel `T` und `[T]` in einer
+solchen Kostenzeile werden als Selbsttrash-Symbol gesetzt. Gemischte
+Kostenlisten mit Komma oder Plus erhalten jedes Symbol unabhängig von der
+Reihenfolge, etwa `[1], A:` oder `A + [2] + [T]:`. Buchstaben und zitierte
+Kostenkürzel im Fließtext bleiben Text; der kanonische Rohtext bleibt erhalten.
 
 Jede Subroutine beginnt links mit ihrem Marker in einer eigenen Symbolspalte.
 Die Marker stehen auf derselben linken Achse; der zugehörige Text ist

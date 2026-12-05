@@ -11,7 +11,14 @@ export const cardSpec = {
   text: {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
-      "Do not play Identity Donor as an action; instead, play it during the Corp's turn when you would suffer meat damage. Prevent that meat damage and give the Corp 2 Bad Publicity points. If the Corp has 7 or more Bad Publicity points, it loses the game, even if it fulfills victory conditions at the same time.",
+      "Do not play Identity Donor as an action; instead, play it during the Corp's turn when you would suffer meat damage. Prevent that meat damage and give the Corp 2 Bad Publicity points. \n\n(At 7 Bad Publicity, the Corp loses even if it meets victory conditions simultaneously.)",
+    localizations: {
+      de: {
+        title: "Identitätsspender",
+        rulesText:
+          "Spiele diese Karte im Korpzug bei drohendem Fleischschaden statt als Aktion. Verhindere ihn und gib der Korp 2 Schlechte Publicity.\n\n(Ab 7 Schlechter Publicity verliert die Korp, auch bei gleichzeitigem Erfüllen anderer Siegbedingungen.)",
+      },
+    },
   },
   rules: {
     schemaVersion: "card-rules-v1",

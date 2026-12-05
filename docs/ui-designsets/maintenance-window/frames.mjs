@@ -323,7 +323,7 @@ function trashBadge(x, y, value) {
 function fieldLayer(card, layout, id, p, mode) {
   if (mode === "background") return `<g id="${id}-fields"/>`;
   const g = card.geometry ?? geometry(card.family);
-  let out = `<g id="${id}-field-title"><text x="${g.title.x}" y="${g.title.y}" fill="#f5f4e6" font-family="Impact,Arial Narrow,Arial" font-size="${layout.titleFont}">${xml(card.title)}</text></g>`;
+  let out = `<g id="${id}-field-title"><text x="${g.title.x}" y="${g.title.y}" fill="#f5f4e6" font-family="Impact,Arial Narrow,Arial" font-size="${layout.titleFont}"${layout.titleFitWidth == null ? "" : ` textLength="${layout.titleFitWidth}" lengthAdjust="spacingAndGlyphs"`}>${xml(card.title)}</text></g>`;
   const runner = Object.hasOwn(RUNNER_FRAME_PROFILES, card.family);
   out += `<g id="${id}-field-cost"><text x="677" y="92" text-anchor="middle" fill="${runner ? p.ink : "#fbf9db"}" font-family="Impact,Arial Narrow,Arial" font-size="54">${xml(card.cost)}</text><text x="677" y="119" text-anchor="middle" fill="${runner ? p.ink : "#bbd295"}" font-family="Arial" font-size="15" font-weight="700">${xml(card.costLabel)}</text></g>`;
   out += `<g id="${id}-field-type"><text x="${g.type.x}" y="${g.type.y}" fill="${p.ink}" font-family="${xml(g.type.fontFamily)}" font-size="${layout.typeFont}" font-weight="700" letter-spacing="${g.type.letterSpacing}">${xml(card.typeLabel)}</text></g>`;

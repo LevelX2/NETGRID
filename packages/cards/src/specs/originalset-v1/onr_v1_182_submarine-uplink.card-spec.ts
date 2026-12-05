@@ -11,21 +11,42 @@ export const cardSpec = {
   text: {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
-      "[0]: Base link 4. [1]: +1 link. You may use Submarine Uplink only during a run. Using Submarine Uplink ends the run after the current encounter ends. Use only one base link card for each trace attempt made against you.",
+      "[0]: Base link 4.\n\n[1]: +1 link. You may use Submarine Uplink only during a run. Using Submarine Uplink ends the run after the current encounter ends.\n\n(Use only one base link card for each trace attempt made against you.)",
     capabilityText: [
       {
         capabilityKey: capabilityKey(
           "abilities_activated_trace_base_link_window_use_base_link",
         ),
-        actionLabel: "Submarine Uplink: Base Link 4 nutzen",
+        actionLabel: "Use base link 4",
       },
       {
         capabilityKey: capabilityKey(
           "abilities_activated_trace_post_bid_link_window_increase_trace_link",
         ),
-        actionLabel: "Submarine Uplink: +1 Link",
+        actionLabel: "+1 link",
       },
     ],
+    localizations: {
+      de: {
+        title: "U-Boot-Uplink",
+        rulesText:
+          "[0]: Basis-Link 4.\n\n[1]: +1 Link.\n\nNur während eines Runs nutzbar. Die Verwendung beendet den Run nach der aktuellen Begegnung.\n\n(Verwende pro Trace-Versuch gegen dich nur eine Basis-Link-Karte.)",
+        capabilityText: [
+          {
+            capabilityKey: capabilityKey(
+              "abilities_activated_trace_base_link_window_use_base_link",
+            ),
+            actionLabel: "Basis-Link 4 nutzen",
+          },
+          {
+            capabilityKey: capabilityKey(
+              "abilities_activated_trace_post_bid_link_window_increase_trace_link",
+            ),
+            actionLabel: "+1 Link",
+          },
+        ],
+      },
+    },
   },
   rules: {
     schemaVersion: "card-rules-v1",

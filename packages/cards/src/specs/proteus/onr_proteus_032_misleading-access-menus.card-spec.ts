@@ -3,9 +3,7 @@ import { capabilityKey, cardDefinitionId, type CardSpec } from "../..";
 export const cardSpec = {
   schemaVersion: "card-spec-v1",
   identity: {
-    cardDefinitionId: cardDefinitionId(
-      90,
-    ),
+    cardDefinitionId: cardDefinitionId(90),
     title: "Misleading Access Menus",
     side: "corp",
     cardType: "ice",
@@ -13,7 +11,7 @@ export const cardSpec = {
   text: {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
-      "*End the run unless Runner pays [1]. Gain [3] when you rez Misleading Access Menus.",
+      "*End the run unless Runner pays [1].\n\nGain [3] when you rez Misleading Access Menus.",
     localizations: {
       de: {
         title: "Trügerische Zugriffsmenüs",

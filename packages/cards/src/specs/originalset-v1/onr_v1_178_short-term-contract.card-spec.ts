@@ -15,13 +15,30 @@ export const cardSpec = {
   text: {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
-      "Put [12] from the bank on Short-Term Contract when it is installed. When all the bits have been removed, trash Short-Term Contract. A: Take [2] from Short-Term Contract.",
+      "Put [12] from the bank on Short-Term Contract when it is installed.\n\nWhen all the bits have been removed, trash Short-Term Contract.\n\nA: Take [2] from Short-Term Contract.",
     capabilityText: [
       {
-        capabilityKey: takeHostedCredits,
-        actionLabel: "Short-Term Contract: bis zu 2 gehostete Credits nehmen",
+        capabilityKey: capabilityKey(
+          "abilities_activated_runner_main_take_hosted_credits",
+        ),
+        actionLabel: "Take up to 2 stored credits",
       },
     ],
+    localizations: {
+      de: {
+        title: "Kurzzeitvertrag",
+        rulesText:
+          "Lege beim Installieren [12] aus der Bank darauf. Sind alle Credits entfernt, trashe diese Karte.\n\nA: Nimm [2] davon.",
+        capabilityText: [
+          {
+            capabilityKey: capabilityKey(
+              "abilities_activated_runner_main_take_hosted_credits",
+            ),
+            actionLabel: "Bis zu 2 gehostete Credits nehmen",
+          },
+        ],
+      },
+    },
   },
   rules: {
     schemaVersion: "card-rules-v1",

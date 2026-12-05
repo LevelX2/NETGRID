@@ -153,7 +153,14 @@ Auswahl. Mehrere Anlässe dürfen dieselbe Karte betreffen. Der neuere Auftrag
 Für die optionale Bedienung ohne Chat: **Grunddesign starten**
 öffnet die Auswahl eines bestehenden Sets mit einzelnen Karten, allen Karten
 eines Typs oder dem ganzen Set. **Neues Set** benötigt Namen und Motiv;
-erste Kartenideen können später im Chat ergänzt werden. Direktiven beschreiben die gewünschte Richtung, etwa mehr
+erste Kartenideen können später im Chat ergänzt werden. **Neue Karten ergänzen**
+bindet ein bestehendes Set, eine Kartenanzahl von 1 bis 80, die Seitenaufteilung
+und einen verbindlichen **Auftragstext**. Zur Wahl stehen **Je zur Hälfte**
+(gerade Kartenanzahl), **Nur Runner**, **Nur Corporation** und **Eigene
+Aufteilung** mit zwei Anzahlen. Deren Summe muss der Kartenanzahl entsprechen.
+Der Auftrag legt neue Grunddesignkarten an; ihre Kartentypen entwickeln die
+Designperspektiven. Bestehende Karten und Freigaben bleiben erhalten.
+Direktiven beschreiben bei Überarbeitungen die gewünschte Richtung, etwa mehr
 Spielstärke oder weniger Nebenregeln. Der Start fixiert die gewählten Karten.
 
 Systeme/Deckbau, Spielerlebnis und Welt/Setkohärenz arbeiten zunächst unabhängig;
@@ -233,8 +240,13 @@ sichtbar. Eine Agentenempfehlung kann diese menschliche Aktion nicht ersetzen.
 
 Zusätzliche Ideen für ein bestehendes Set werden ebenfalls mit
 `start_basic_design` angelegt: `setId` bleibt gleich,
+`selection: { kind: "additions", count: 16, sideCounts: { runner: 8, corp: 8 } }`
+bindet neue Karten mit festgelegter Seite und offenem Kartentyp. `directives`
+enthält den erforderlichen Auftragstext. Kartenanzahl und Seitenaufteilung
+werden vor der Anlage auch serverseitig geprüft und im Auftrag gespeichert.
+Für bereits konkrete Einzelideen verwendet der Auftrag
 `selection: { kind: "seeds", seeds: [{ title, side, cardType, seed }] }`
-bindet eine bis 80 neue Ideen. Seite und technischer Kartentyp sind Pflicht;
+für eine bis 80 neue Ideen. Seite und technischer Kartentyp sind dabei Pflicht;
 der Controller vergibt neue stabile Ziel-IDs. Bestehende Karten, Freigaben und
 das spielbare Setgerüst bleiben erhalten. Die Ideen erscheinen im gemeinsamen
 Grunddesign und können später gezielt wieder ausgewählt werden. Dieser

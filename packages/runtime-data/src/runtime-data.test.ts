@@ -16,6 +16,14 @@ import {
 import {
   localizedDeCardSkinData,
   maintenanceWindowCardImageData,
+  runnerPrepCardImageData,
+  runnerProgramCardImageData,
+  runnerHardwareCardImageData,
+  runnerResourceCardImageData,
+  corporationIceCardImageData,
+  corporationNodeCardImageData,
+  corporationAgendaCardImageData,
+  corporationUpgradeCardImageData,
 } from "./display-assets";
 import {
   PRODUCT_DEFAULT_CORP_SNAPSHOT_ID,
@@ -72,6 +80,62 @@ describe("product runtime data authority", () => {
     expect(maintenanceWindowCardImageData.schemaVersion).toBe(
       "generated-set-card-images-v1",
     );
+    expect(runnerPrepCardImageData.schemaVersion).toBe(
+      "generated-card-images-v1",
+    );
+    expect(runnerPrepCardImageData.assetDirectory).toBe(
+      "generated-runner-preps",
+    );
+    expect(runnerPrepCardImageData.cards).toHaveLength(80);
+    expect(runnerProgramCardImageData.schemaVersion).toBe(
+      "generated-card-images-v1",
+    );
+    expect(runnerProgramCardImageData.assetDirectory).toBe(
+      "generated-runner-programs",
+    );
+    expect(runnerProgramCardImageData.cards).toHaveLength(105);
+    expect(runnerHardwareCardImageData.schemaVersion).toBe(
+      "generated-card-images-v1",
+    );
+    expect(runnerHardwareCardImageData.assetDirectory).toBe(
+      "generated-runner-hardware",
+    );
+    expect(runnerHardwareCardImageData.cards).toHaveLength(40);
+    expect(runnerResourceCardImageData.schemaVersion).toBe(
+      "generated-card-images-v1",
+    );
+    expect(runnerResourceCardImageData.assetDirectory).toBe(
+      "generated-runner-resources",
+    );
+    expect(runnerResourceCardImageData.cards).toHaveLength(66);
+    expect(corporationIceCardImageData.schemaVersion).toBe(
+      "generated-card-images-v1",
+    );
+    expect(corporationIceCardImageData.assetDirectory).toBe(
+      "generated-corporation-ice",
+    );
+    expect(corporationIceCardImageData.cards).toHaveLength(106);
+    expect(corporationNodeCardImageData.schemaVersion).toBe(
+      "generated-card-images-v1",
+    );
+    expect(corporationNodeCardImageData.assetDirectory).toBe(
+      "generated-corporation-nodes",
+    );
+    expect(corporationNodeCardImageData.cards).toHaveLength(56);
+    expect(corporationAgendaCardImageData.schemaVersion).toBe(
+      "generated-card-images-v1",
+    );
+    expect(corporationAgendaCardImageData.assetDirectory).toBe(
+      "generated-corporation-agendas",
+    );
+    expect(corporationAgendaCardImageData.cards).toHaveLength(47);
+    expect(corporationUpgradeCardImageData.schemaVersion).toBe(
+      "generated-card-images-v1",
+    );
+    expect(corporationUpgradeCardImageData.assetDirectory).toBe(
+      "generated-corporation-upgrades",
+    );
+    expect(corporationUpgradeCardImageData.cards).toHaveLength(44);
   });
 
   it("binds both complete set-card faces to their printing and actual content hash", () => {

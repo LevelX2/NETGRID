@@ -35,7 +35,7 @@ function fixedIce(credits: number) {
   return definition.title;
 }
 
-describe("Startup Reserve compulsory ICE rez payment", () => {
+describe("On Standby compulsory ICE rez payment", () => {
   it.each([false, true])(
     "pays oldest first, with stable-ID ties (simultaneous=%s)",
     (simultaneous) => {
@@ -177,7 +177,7 @@ describe("Startup Reserve compulsory ICE rez payment", () => {
     expect(f.state.cardInstances[f.ice]!.rezzed).toBe(false);
   });
 
-  it("pays a fully funded Work Order immediately and keeps its later-run projection explicitly unknown", () => {
+  it("pays a fully funded Switch It On, Please immediately and keeps its later-run projection explicitly unknown", () => {
     const f = reserveFixture({
       agendas: 2,
       main: true,

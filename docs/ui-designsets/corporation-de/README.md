@@ -8,6 +8,16 @@ Die [Design- und Sprachübersicht](../card-design-inventory.md) führt zusätzli
 Runner-Karten, Wartungsfenster, Deutsch/Englisch/Französisch und die manuell
 geladenen Originalbilder. Sie unterscheidet den erstellten Bestand vom Hauptcheckout.
 
+Die [englische Agenda-Galerie](../corporation-agendas/gallery.html) zeigt alle
+47 Agenden mit den vorhandenen Illustrationen und Rahmen sowie den deutschen
+Fassungen zum Vergleich. Der [Satzvertrag](../corporation-agendas/README.md)
+führt Quellenbindung, Produktion und Einbindung.
+
+Die [englische Upgrade-Galerie](../corporation-upgrades/gallery.html) zeigt
+alle 44 Upgrades mit denselben Illustrationen und Rahmen. Der
+[Satzvertrag](../corporation-upgrades/README.md) führt vollständige Texte,
+Regionshinweise, Produktion und Einbindung.
+
 ## Die 32 ergänzten Agenden und Upgrades
 
 Die Ergänzungen schließen Proteus mit zehn Agenden und 13 Upgrades sowie Classic

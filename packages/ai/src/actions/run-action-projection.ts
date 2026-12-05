@@ -1,3 +1,5 @@
+import { validateRunEncounterProjectionQuote } from "./run-encounter-projection-facts";
+import { boundMakeRunEffect } from "./bound-make-run-effect";
 import {
   canonicalCapabilityId,
   planningCardByDefinitionId,
@@ -119,6 +121,7 @@ export function projectInternalRunnerRunActions(
         )
       : undefined;
     const successfulRunEffects = successfulRunCapability?.effects ?? [];
+    const makeRun = boundMakeRunEffect(params.input, action, sourceCardId);
     const conditionalAccessBonus =
       conditionalRunAccessBonus(successfulRunEffects);
     const encounterIceStrengthDelta = boundRunEncounterStrengthDelta(
@@ -129,18 +132,18 @@ export function projectInternalRunnerRunActions(
     );
 
     const successfulRunSelfTags =
-      successfulRunSelfTagsForRunAction(successfulRunEffects);
+      makeRun?.successfulRunRunnerTagGain ?? 0;
     const successfulRunRunnerCreditGain =
-      successfulRunRunnerCreditGainForRunAction(successfulRunEffects);
+      makeRun?.successfulRunRunnerCreditGain;
     const successfulRunRunnerCreditGainRequiresOpponentCredits =
       successfulRunRunnerCreditGain !== undefined &&
-      hint?.riskTags?.includes("corp_empty_credit_pool_whiff") === true;
+      makeRun?.successfulRunRequiresCorpCredits === true;
     const damagePreventionPool = numberPayloadValue(action, [
       "damagePreventionPool",
     ]);
     const corpRezCostSurcharge = corpRezCostSurchargeForRunAction(action);
-    const accessReplacement = runAccessReplacement(action, hint);
-    const accessReplacementLookCount = numberPayloadValue(action, [
+    const accessReplacement = runAccessReplacement(action, makeRun);
+    const accessReplacementLookCount = makeRun?.successfulRunPrivateLookCount ?? numberPayloadValue(action, [
       "successfulRunPrivateLookCount",
     ]);
     const baseProjection = {
@@ -577,26 +580,6 @@ function conditionalRunAccessBonus(
   return { kind: "runner_overloaded_before_success", amount };
 }
 
-function successfulRunRunnerCreditGainForRunAction(
-  effects: RunCapabilityEffects,
-): number | undefined {
-  const total = effects.reduce((sum, effect) => {
-    if (
-      effect.kind !== "economy" ||
-      effect.scope !== "runner" ||
-      effect.timing !== "successful_run" ||
-      effect.resource !== "credits" ||
-      typeof effect.amount !== "number" ||
-      !Number.isFinite(effect.amount) ||
-      effect.amount <= 0
-    ) {
-      return sum;
-    }
-    return sum + effect.amount;
-  }, 0);
-  return total > 0 ? total : undefined;
-}
-
 function effectTarget(
   effect: NonNullable<AiCardHint["effects"]>[number],
 ): string | undefined {
@@ -977,7 +960,7 @@ function structuredAccessReplacementSignals(action: LegalAction): string[] {
 
 function runAccessReplacement(
   action: LegalAction,
-  hint: AiCardHint | undefined,
+  effect: ReturnType<typeof boundMakeRunEffect>,
 ): Pick<
   RunActionProjection,
   | "accessReplacement"
@@ -988,42 +971,16 @@ function runAccessReplacement(
     action,
     "successfulRunAccessReplacement",
   );
-  // Printed-cost make-run capabilities carry replacement effects in the
-  // generated CardSpec hints, rather than duplicating them in event payloads.
-  const boundCapability = stringPayloadValue(
-    action,
-    "cardImplementationAbilityKey",
-  );
-  const replacements =
-    boundCapability === "abilities_on_play_make_run"
-      ? (hint?.effects?.filter(
-          (effect) =>
-            effect.kind === "access_replacement" &&
-            effect.timing === "successful_run" &&
-            (effect.target === "runner_spend_corp_lose_credits" ||
-              effect.target === "corp_lose_credits"),
-        ) ?? [])
-      : [];
-  if (replacements.length > 1)
-    throw new Error("run_access_replacement_source_ambiguous");
-  const replacement = replacements[0]?.target;
+  const replacement = effect?.successfulRunAccessReplacement;
   if (replacement) {
     if (payloadReplacement && payloadReplacement !== replacement) {
       throw new Error("run_access_replacement_source_conflict");
     }
-    if (replacement === "runner_spend_corp_lose_credits") {
+    if (replacement !== "corp_lose_credits") {
       return { accessReplacement: replacement };
     }
-    const losses = hint?.effects?.filter(
-      (effect) =>
-        effect.kind === "economy" &&
-        effect.scope === "corp" &&
-        effect.timing === "successful_run" &&
-        effect.target === "economy.corp_credit_loss",
-    );
-    const amount = losses?.[0]?.amount;
+    const amount = effect.successfulRunCreditLoss;
     if (
-      losses?.length !== 1 ||
       typeof amount !== "number" ||
       !Number.isFinite(amount) ||
       amount < 0
@@ -1036,7 +993,7 @@ function runAccessReplacement(
       accessReplacement: replacement,
       accessReplacementCreditLoss: amount,
       accessReplacementRequiresCorpCredits:
-        hint?.riskTags?.includes("corp_empty_credit_pool_whiff") === true,
+        effect.successfulRunRequiresCorpCredits === true,
     };
   }
   return payloadReplacement ? { accessReplacement: payloadReplacement } : {};
@@ -1133,26 +1090,6 @@ function tokensIncludePhrase(
       (phraseToken, offset) => tokens[index + offset] === phraseToken,
     ),
   );
-}
-
-function successfulRunSelfTagsForRunAction(
-  effects: RunCapabilityEffects,
-): number {
-  return effects.reduce((sum, effect) => {
-    if (
-      effect.kind !== "tag" ||
-      effect.scope !== "runner" ||
-      effect.timing !== "successful_run"
-    )
-      return sum;
-    if (
-      typeof effect.amount !== "number" ||
-      !Number.isSafeInteger(effect.amount) ||
-      effect.amount <= 0
-    )
-      throw new Error("run_successful_self_tag_amount_invalid");
-    return sum + effect.amount;
-  }, 0);
 }
 
 function riskSignalsForRunAction(
@@ -1303,8 +1240,11 @@ function boundRunEncounterStrengthDelta(
     ability.effects[0].encounterIceStrengthDelta === raw &&
     action.payload?.cardImplementationAbilityId ===
       action.abilityRef?.sourceAbilityId;
+  const quote = validateRunEncounterProjectionQuote(action);
   if (
     canonical &&
+    quote &&
+    quote.stateVersion === input.playerView.stateVersion &&
     input.playerView.run === undefined &&
     action.type === "play_event" &&
     action.payload?.runnerEventRun === true &&

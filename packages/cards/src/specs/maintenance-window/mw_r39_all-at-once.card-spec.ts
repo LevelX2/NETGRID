@@ -4,7 +4,7 @@ export const cardSpec = {
   schemaVersion: "card-spec-v1",
   identity: {
     cardDefinitionId: cardDefinitionId(701),
-    title: "All at Once",
+    title: "Panorama 2.0",
     side: "runner",
     cardType: "program",
   },
@@ -20,7 +20,7 @@ export const cardSpec = {
     ],
     localizations: {
       de: {
-        title: "Alles auf einmal",
+        title: "Panorama 2.0",
         rulesText:
           "Überlastung: 1 Aktion: Wähle HQ oder F&E und beginne einen Run auf diesem Fort. Ist dieser Run auf dem gewählten Fort erfolgreich, greife auf 2 zusätzliche dort gespeicherte Karten zu.\nWartung: 1 Aktion + 2 Credits: Entferne den Überlastungsmarker.\n\n(Überlastung: 1 Überlastungsmarker auf diese Karte; keine aktiven Fähigkeiten.)",
         capabilityText: [
