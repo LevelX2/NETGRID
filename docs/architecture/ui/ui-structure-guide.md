@@ -440,6 +440,15 @@ Die Korp-Auswahl und ihre Optionen behalten ihre bisherigen IDs und Kosten.
 
 ### Kartenauswahl und Reihenfolgen
 
+Auch einfache Entscheidungen im `LegalActionsPanel` zeigen vor der Frage
+die auslösende Karte als „Ausgelöst durch“. Der Titel kommt ausschließlich
+aus `pendingChoice.sourceCardDefinitionId` und dem Präsentationsindex der
+Oberflächensprache. Ohne Kartenbindung entfällt die Zeile; fehlt für eine
+gebundene Quelle die Präsentation, scheitert die Anzeige ausdrücklich.
+`features/actions/decision-source.test.tsx` prüft die native Wartungsentscheidung
+von Wieder am Netz und das nummerierte Matchangebot in DE/EN/FR unabhängig
+von der Kartensprache.
+
 `CardChoicePanel` zeigt die auslösende bekannte Karte prominent im gemeinsamen
 Kopf; eine Auswahl ohne Kartenquelle nennt die Spielregel. Darunter stehen
 der konkrete Auftrag und seine Wirkung in einem Infobereich vor den Karten.

@@ -60,6 +60,7 @@ import {
 import { type DisplayVisibleCard } from "../cards/card-view-model";
 import { useCardDisplayPresentations } from "../cards/card-display-settings";
 import { actionPresentationText } from "../../i18n/action-presentation";
+import { publicCardTitle } from "../../app/public-card-presentation";
 import {
   IceCounterRepairSelectionContext,
   IceCounterRepairSelectionPanel,
@@ -300,6 +301,12 @@ export function LegalActionsPanel({
         />
       );
     }
+    const sourceTitle = publicCardTitle(
+      genericChoice.sourceCardDefinitionId,
+      cardPresentationsById,
+    );
+    if (genericChoice.sourceCardDefinitionId !== undefined && !sourceTitle)
+      throw Error("choice_source_card_presentation_missing");
     return (
       <section
         className={`section setupPanel ${genericChoiceAmbienceClass} ${highlighted ? "cueHighlight" : ""}`}
@@ -319,6 +326,12 @@ export function LegalActionsPanel({
           <Check size={16} />
           {t("sideDecision", { side: t(`side.${genericChoice.side}`) })}
         </h2>
+        {sourceTitle ? (
+          <p className="cardChoiceSource" data-testid="choice-source-card">
+            <span>{cardChoiceT("sourceLabel")}</span>
+            <strong>{sourceTitle}</strong>
+          </p>
+        ) : null}
         <p className="meta">
           {choicePromptPresentationLabel(
             genericChoice,
