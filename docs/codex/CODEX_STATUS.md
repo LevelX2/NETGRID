@@ -1,6 +1,6 @@
 # CODEX_STATUS
 
-Stand: 2026-12-04
+Stand: 2026-12-05
 
 ## Einstieg
 
@@ -35,13 +35,19 @@ Das zusätzliche Set **Wartungsfenster / Maintenance Window** ist über die norm
 CardSpec-Discovery im Katalog, Deckbau und Spiel eingebunden. Den aktuellen
 implementierten Bestand führt der generierte
 [CardSpec-Importindex](../../packages/cards/src/generated/card-spec-import-index.ts).
-Wartungsfenster umfasst jetzt **97 reguläre Karten**. Die 32 freigegebenen
+Wartungsfenster umfasst jetzt **100 reguläre Karten**. Die 32 freigegebenen
 Ergänzungen einschließlich der zuletzt ausgewählten 18 Grunddesigns sind mit
 Code, eigener Illustration und vollständigen DE-/EN-Kartenbildern umgesetzt.
 Die Abschlussprüfung bestätigt für diese 18 Karten die genaue CardSpec-/
 Studioquellenbindung sowie alle 36 Kartenbilder in Studio und Spielmanifest.
 Die vorhandenen Produktionsprüfungen sind abgeschlossen; die Feinabstimmung
 der Spielbalance erfolgt anhand tatsächlicher Partien.
+Parallelfreigabe / Parallel Sign-off 720 (MW-C49), Prototypenwerk /
+Prototype Works 721 (MW-C50) und Vorfertigungslinie / Prefabrication Line 722
+(MW-C51) ergänzen die beschleunigte Entwicklung mit
+nativer Engine-Ausführung, KI-Anbindung, lokalisierter Chronik sowie eigenen
+Illustrationen und DE-/EN-Kartenbildern. Alle drei Karten dieses
+Zusatzauftrags sind im Studio als implementiert abgeschlossen.
 Nur eine Kleinigkeit / Just a Small Favor 718 (MW-R48) ergänzt einen Prep
 für null Spielcredits: zuerst zwei Credits, danach eine Karte. Sie verwendet
 die vorhandenen Gewinn- und Zieheffekte, einschließlich leerem Stapel und
@@ -57,12 +63,12 @@ gerenderte DE-/EN-/FR-Chronik und Zahlungsmenüs aus beiden Sichten sind
 fokussiert geprüft. Illustration und DE-/EN-Kartensatz sind vorhanden.
 Dr. Keens Diagnose / Dr. Keen's Diagnosis 713 (MW-R43) ergänzt einen
 kontinuierlichen, kopienweise stapelbaren Bonus von +2 Stärke für aktive
-installierte Icebreaker während Begegnungen mit belastetem ICE. Der gemeinsame
+installierte Icebreaker während Begegnungen mit verschlissenem ICE. Der gemeinsame
 Modifier bindet aktuelle Marker und Aktivität einschließlich gehosteter
 Programme und temporärer Begegnungen. Native Brech- und Reparaturaktionen,
 KI-Ausführung, Replay sowie die gerenderte DE-/EN-/FR-Chronik sind fokussiert
 geprüft; Illustration und DE-/EN-Kartensatz sind vorhanden. Den Regelvertrag führt
-[Belastung und Reparatur](../architecture/card-rules/ice-strain.md).
+[Verschleiß und Reparatur](../architecture/card-rules/ice-strain.md).
 Brechstange / Crowbar 710 (MW-R40) ergänzt den Wall-Gesamtbruch mit
 Überlastung und normalem Stärkenvergleich. Sie verwendet generische
 Breaker- und Wartungsfähigkeiten. Wirkung, Grenzen, Replay, native KI samt
@@ -83,7 +89,7 @@ bedingtes Zugbeginn-Einkommen nach dem letzten Runnerzug. Fortgeschichte,
 Auszahlungsgrenzen, native KI-Reihenfolge, Snapshot/Replay und gerenderte
 DE-/EN-/FR-Chronik sind fokussiert geprüft. Illustration und DE-/EN-Kartensatz sind vorhanden; der Karten- und Zuglaufzeitvertrag führen die Mechanik.
 Mara Voss, Außendienst / Field Service 708 (MW-C47) ergänzt die wiederholbare
-fortübergreifende Reparatur von einem oder zwei belasteten ICE für insgesamt
+fortübergreifende Reparatur von einem oder zwei verschlissenen ICE für insgesamt
 eine Aktion und zwei Credits. Einzel-/Doppelziel, ungerezzte und überlastete
 Ziele, native Defense-KI, Replay sowie gemeinsame Zielmenüs und gerenderte
 DE-/EN-/FR-Chronik sind fokussiert geprüft. Illustration und DE-/EN-Kartensatz sind vorhanden.
@@ -93,7 +99,7 @@ direktem Runende. Native Defense-Auswahl beider Modi, Runner-Bruch, Wartung,
 unterbrochene Überlastungseinnahme, Replay und öffentliche DE-/EN-/FR-Chronik
 sind fokussiert geprüft; Illustration und DE-/EN-Kartensatz sind vorhanden.
 Spundwand / Sheet Pile 703 (MW-C42) ergänzt die freiwillige eigene
-Begegnungsstärke mit verzögerter Belastung. Sie verwendet die bestehenden
+Begegnungsstärke mit verzögertem Verschleiß. Sie verwendet die bestehenden
 Stärke-/Counterowner, einschließlich temporärer HQ-Begegnung. Native
 Defense-Auswahl, Wiederbegegnung, Replay und öffentliche DE-/EN-/FR-Chronik
 sind fokussiert geprüft; Illustration und DE-/EN-Kartensatz sind vorhanden.
@@ -103,8 +109,8 @@ eigenen Agenda oder Node nach Runerfolg und vor dem ersten Zugriff.
 DE-/EN-/FR-Chronik sind fokussiert geprüft. Illustration und DE-/EN-Kartensatz sind vorhanden.
 Betrieb auf Verschleiß / Running on Borrowed Time 702 (MW-C41) ergänzt eine
 5/3-Agenda mit je gewerteter Kopie einer zusätzlichen letzten ETR-Subroutine
-für belastetes, gerezztes, aktives ICE. Die Prüfung folgt freiwilligen
-Begegnungsfähigkeiten. Ihre Reparatur entfernt fortübergreifend Belastung
+für verschlissenes, gerezztes, aktives ICE. Der Bonus gilt kontinuierlich mit dem
+aktuellen Markerstand, auch außerhalb von Begegnungen. Ihre Reparatur entfernt fortübergreifend Verschleiß
 für eine Aktion und einen Credit; die Defense-KI berücksichtigt dabei auch
 wegfallende Subroutinen. Native Entscheidungen, Replay, Grenzen und gerenderte
 DE-/EN-/FR-Chronik samt Zielmenüs sind fokussiert geprüft. Illustration und DE-/EN-Kartensatz sind vorhanden.
@@ -120,17 +126,17 @@ Der nächste Großauftrag 688 und Briefkasten Null 689 sind über dieselbe
 normale Discovery und mit eigenen DE-/EN-Kartenbildern eingebunden.
 Sicherheit zahlt sich aus 690 und Bis es raucht 692 sind einschließlich
 Regelumsetzung, Illustration und vollständiger DE-/EN-Kartenbilder umgesetzt.
-Maultier / Mule 691 (MW-C35) ergänzt die freiwillige sofortige Belastung bei
+Maultier / Mule 691 (MW-C35) ergänzt den freiwilligen sofortigen Verschleiß bei
 Begegnungsbeginn für eine zusätzliche erste Programmtrash-Subroutine.
 Die reguläre CardSpec bindet die freigegebene Studiofassung; native
 Defense-Auswahl, Zielwahl, Trashverhinderung, Replay und öffentliche Chronik
 in DE/EN/FR sind fokussiert geprüft. Illustration und vollständige
 DE-/EN-Kartenbilder sind ebenfalls vorhanden.
 Lastregler 624 ist auch an die vorhandene Defense-KI angebunden: bedingte
-Installation/Rezvorbereitung, aktueller Stärkeschub mit Begegnungsend-Belastung
+Installation/Rezvorbereitung, aktueller Stärkeschub mit Begegnungsend-Verschleiß
 und gezielte Reparatur aktiven gerezzten ICE. Native Auswahl, echte
 Ausführung, private Fact-Grenzen und Replay sind fokussiert geprüft. Bonusende
-und Belastung werden am selben Begegnungsabschluss aufgelöst; Derezzen
+und Verschleiß werden am selben Begegnungsabschluss aufgelöst; Derezzen
 entfernt die Marker nicht, und ungerezztes örtliches ICE bleibt reparierbar.
 Kalibrierstation / Calibration Station ersetzt Integritätsanker 672 bei
 unverändertem Printing. Bei jedem tatsächlichen Rez wird die ICE-Sorte neu
@@ -206,12 +212,21 @@ passt wieder in das normale Bild- und Textfenster. Die gemeinsame
 erhalten entsprechend einen aktuellen zentralen Regelvertrag.
 Alle übrigen betroffenen Kartentexte verwenden nun ebenfalls Überlastung und
 Wartung in Deutsch und Englisch; Boxenteam und Generalüberholung entfernen
-Überlastungsmarker. Belastungsmarker und Reparatur bleiben die eigene
-Lastregler-Mechanik. Aktions-/Wahltexte, Statusanzeigen und Wartungsereignisse
-verwenden dieselben Begriffe; Mechaniken, Kosten und Fähigkeits-IDs bleiben
-unverändert. Neue Bilder setzen die vollständigen Regeln mit getrennten kleinen
+Überlastungsmarker. Verschleißmarker und Reparatur bilden die eigene Mechanik
+für stapelbaren Stärkeverlust auf ICE. Deutsche Kartentexte, Kartenbilder,
+Aktions-/Wahltexte, Tooltips und Chronik verwenden einheitlich Verschleiß;
+Englisch verwendet `wear counter` und `wear`; der technische Markertyp bleibt
+`strain`. Statusanzeigen und Wartungsereignisse verwenden dieselben Begriffe;
+Mechaniken, Kosten und Fähigkeits-IDs bleiben unverändert. Neue Bilder setzen
+die vollständigen Regeln mit getrennten kleinen
 Hinweisen in der festen Standardtextbox. Zu lange Texte werden redaktionell
 gekürzt; eine automatische Vergrößerung ist nicht mehr vorgesehen.
+Alle 97 Karten und 194 DE-/EN-Fassungen sind gegen das Standardfenster geprüft.
+Die zwölf längeren Karten sind in ihren CardSpecs gekürzt und neu gesetzt;
+auch ihre bisherigen festen Textboxvergrößerungen sind entfernt. Mechanik,
+Werte und Illustrationen bleiben erhalten. Die Wartungskurzform nennt nur
+ihre Kosten; die Markerentfernung führt der gemeinsame Mechanikvertrag.
+Chaos-Virusmarker werden als vollständiger Regelbegriff fett gesetzt.
 Alle zehn ICE-Karten verwenden nun den freigegebenen Typaufbau in Deutsch und
 Englisch: Wall und Code Gate mit weich eingeblendeten Technikbereichen links,
 Sentrys mit breitem Bild oben und vollständigem Regeltext darunter. Schwarze
@@ -237,7 +252,7 @@ führt Quellen und fokussierte Prüfungen. Wartungsfenster besitzt je ein
 Standarddeck pro Seite in Version 0.2.0 mit 45 Karten und DE-/EN-Anleitung;
 ein weiteres Corp-Standarddeck ergänzt den unten beschriebenen Wall-Plan.
 „Mobile Werkstatt“ enthält 43 Setkarten und zwei Temple Microcode Outlet
-für die Programmsuche. Kavitation und Dr. Keens Diagnose verbinden Belastung
+für die Programmsuche. Kavitation und Dr. Keens Diagnose verbinden Verschleiß
 mit der neuen Breaker-Ausstattung; Alles auf einmal, Boxenteam und Wieder am
 Netz tragen Mehrfachzugriffe mit normaler Wartung. Das lag hier noch
 (719, MW-R49) ist dreimal enthalten. „Geplanter Verschleiß“ enthält 45
