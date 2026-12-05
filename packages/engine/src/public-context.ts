@@ -15,7 +15,7 @@ import { applyPublicTraceStartContext } from "./game/events/public-trace-context
 import { applyPublicDamageContext } from "./game/events/public-damage-context";
 import {
   applyPublicHiddenZoneContext,
-  applyPublicHqBottomChoiceContext,
+  applyPublicHandArchiveChoiceContext,
 } from "./game/events/public-hidden-zone-context";
 import { applyPublicCardAbilityContext } from "./game/events/public-card-ability-context";
 import { applyPublicAdvancementCardProjection } from "./game/events/public-advancement-context";
@@ -802,6 +802,21 @@ export function publicContextForAction(
     context.scoredAgendaPointValue = legalAction.payload.scoredAgendaPointValue;
   if (typeof legalAction.payload?.runnerMemoryUsedAfter === "number")
     context.runnerMemoryUsedAfter = legalAction.payload.runnerMemoryUsedAfter;
+  if (legalAction.payload?.installedAsRunnerProgram === true) {
+    const memoryCost = legalAction.payload.installedRunnerProgramMemoryCost;
+    if (
+      legalAction.payload.agendaAccessReplacement !==
+        "install_as_runner_program" ||
+      typeof memoryCost !== "number" ||
+      !Number.isSafeInteger(memoryCost) ||
+      memoryCost < 0
+    )
+      throw Error("public_agenda_program_install_result_invalid");
+    context.installedAsRunnerProgram = true;
+    context.agendaAccessReplacement =
+      legalAction.payload.agendaAccessReplacement;
+    context.installedRunnerProgramMemoryCost = memoryCost;
+  }
   if (
     typeof legalAction.payload?.cardImplementationSourceCounterType === "string"
   )
@@ -883,6 +898,6 @@ export function publicContextForAction(
 
   applyPublicAdvancementCardProjection(state, legalAction, context, deps);
 
-  applyPublicHqBottomChoiceContext(state, context);
+  applyPublicHandArchiveChoiceContext(state, context);
   return context;
 }

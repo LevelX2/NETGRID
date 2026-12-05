@@ -12,11 +12,13 @@ export const cardSpec = {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
       "Layered Wall has +1 strength for each other piece of ice installed outside it on the same data fort.\n\n→ End the run.\n\n→ End the run.",
+    flavorText: "What stood outside kept the pressure off the inside.",
     localizations: {
       de: {
         title: "Schichtwall",
         rulesText:
           "Schichtwall hat +1 Stärke für jedes andere ICE, das auf demselben Datenfort außerhalb von Schichtwall installiert ist.\n\n→ Beende den Run.\n\n→ Beende den Run.",
+        flavorText: "Was draußen stand, hielt hier drinnen den Druck aus.",
       },
     },
   },

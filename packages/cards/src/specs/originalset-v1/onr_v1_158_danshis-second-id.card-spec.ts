@@ -16,9 +16,23 @@ export const cardSpec = {
         capabilityKey: capabilityKey(
           "abilities_activated_runner_main_remove_tags",
         ),
-        actionLabel: "Danshi’s Second ID: bis zu 3 Tags entfernen",
+        actionLabel: "Remove up to three tags",
       },
     ],
+    localizations: {
+      de: {
+        title: "Danshis Zweitidentität",
+        rulesText: "A, [T]: Entferne kostenlos bis zu drei Tags.",
+        capabilityText: [
+          {
+            capabilityKey: capabilityKey(
+              "abilities_activated_runner_main_remove_tags",
+            ),
+            actionLabel: "Bis zu drei Tags entfernen",
+          },
+        ],
+      },
+    },
   },
   rules: {
     schemaVersion: "card-rules-v1",

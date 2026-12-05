@@ -12,6 +12,13 @@ export const cardSpec = {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
       "Play only if you made a successful run on HQ this turn. For each card stored in HQ, the Corp either pays [2] or discards that card.",
+    localizations: {
+      de: {
+        title: "Koordinierter HQ-Angriff",
+        rulesText:
+          "Spiele diese Karte nur, wenn du in diesem Zug einen erfolgreichen Run auf HQ durchgeführt hast.\nFür jede in HQ gelagerte Karte bezahlt die Korp 2 Credits oder wirft diese Karte ab.",
+      },
+    },
   },
   rules: {
     schemaVersion: "card-rules-v1",

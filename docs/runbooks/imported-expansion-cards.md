@@ -1,0 +1,324 @@
+# Chrysalid Matrix und Repeat Intrusion Patterns: Kartenübernahme
+
+Stand: 2026-12-05
+
+Beide Sets sind reguläre Zusatzsets in der gemeinsamen Set-Auswahl für Katalog,
+Deckbau und Matchkonfiguration. Übernommen wurden **13 Karten** mit vorhandenen
+Engine-Bausteinen: **1 aus Chrysalid Matrix und 12 aus Repeat Intrusion Patterns**.
+Die Engine-Regeln und die KI-Planlogik wurden dafür nicht erweitert. Die normalen
+CardSpecs und daraus erzeugten Katalog-, Capability- und Hintdaten führen den
+spielbaren Stand.
+
+Die Quellen umfassen 74 beziehungsweise 154 Karten. Die übrigen **215 Karten**
+sind unten mit dem Ergebnis des statischen Mechanikabgleichs aufgeführt; sie sind
+noch keine spielbaren Katalogeinträge.
+
+## Übernommene Karten
+
+| Quelle   | App-ID | Karte                                                                                                                             | Typ       | Vorhandener Anschluss                                                                                               | Kartenbild                                      |
+| -------- | -----: | --------------------------------------------------------------------------------------------------------------------------------- | --------- | ------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------- |
+| CM-C023  |   1023 | [Accounting Firewall](../../packages/cards/src/specs/chrysalid-matrix/cm_c023_accounting-firewall.card-spec.ts)                   | ICE       | Zwei normale corp_gain_credit-Subroutinen mit je 2 Credits; vollständig im gedruckten Subroutinenvertrag.           | Englisches Original als persönliches Kartenbild |
+| RIP-C002 |   1102 | [Beneficial Merger](../../packages/cards/src/specs/repeat-intrusion-patterns/rip_c002_beneficial-merger.card-spec.ts)             | Agenda    | Fester zusätzlicher Agendapunkt beim Werten ist als fixed_bonus_agenda_points_on_score vorhanden.                   | Nur Regeln; kein Bild importiert                |
+| RIP-C008 |   1108 | [Research Technology](../../packages/cards/src/specs/repeat-intrusion-patterns/rip_c008_research-technology.card-spec.ts)         | Agenda    | Optionale Ziehwahl beim Werten ist mit maximum: 5 im bestehenden Scored-Agenda-Owner ausdrückbar.                   | Nur Regeln; kein Bild importiert                |
+| RIP-C019 |   1119 | [Electric Tripwire](../../packages/cards/src/specs/repeat-intrusion-patterns/rip_c019_electric-tripwire.card-spec.ts)             | ICE       | Zwei normale Net-Schaden-Subroutinen mit je 1 Schaden passen vollständig.                                           | Nur Regeln; kein Bild importiert                |
+| RIP-C026 |   1126 | [Legionnaire](../../packages/cards/src/specs/repeat-intrusion-patterns/rip_c026_legionnaire.card-spec.ts)                         | ICE       | Drei Traces mit gedruckten Grenzen 3/4/5, je 1 Netzschaden und eine normale Runende-Subroutine.                     | Nur Regeln; kein Bild importiert                |
+| RIP-C033 |   1133 | [Padlock](../../packages/cards/src/specs/repeat-intrusion-patterns/rip_c033_padlock.card-spec.ts)                                 | ICE       | Feste ICE-Werte und eine normale ETR-Subroutine; kein neuer Regelbaustein.                                          | Nur Regeln; kein Bild importiert                |
+| RIP-C039 |   1139 | [Pretty Boy](../../packages/cards/src/specs/repeat-intrusion-patterns/rip_c039_pretty-boy.card-spec.ts)                           | ICE       | Programmtrash, 1 Net-Schaden und Runende als drei vorhandene gedruckte Subroutinen.                                 | Nur Regeln; kein Bild importiert                |
+| RIP-C053 |   1153 | [Short Development Cycle](../../packages/cards/src/specs/repeat-intrusion-patterns/rip_c053_short-development-cycle.card-spec.ts) | Operation | Normale Operation mit gain_actions: 1, danach draw_cards: 1; vorhandene Effektsequenz.                              | Nur Regeln; kein Bild importiert                |
+| RIP-C064 |   1164 | [Microkernal](../../packages/cards/src/specs/repeat-intrusion-patterns/rip_c064_microkernal.card-spec.ts)                         | Node      | Vor/nach Rez entwickelbar; advancement_counter-Kosten plus draw_cards: 2 in corp_paid sind vorhanden.               | Nur Regeln; kein Bild importiert                |
+| RIP-R005 |   1182 | [Code-Net™ Prototype](../../packages/cards/src/specs/repeat-intrusion-patterns/rip_r005_code-net-prototype.card-spec.ts)          | Programm  | Installationscredit und Einziel-Programmschutz gegen kostenlose Quellenrückgabe passen zu vorhandenen Verträgen.    | Nur Regeln; kein Bild importiert                |
+| RIP-R006 |   1183 | [Encryption Algorithm](../../packages/cards/src/specs/repeat-intrusion-patterns/rip_r006_encryption-algorithm.card-spec.ts)       | Programm  | Code-Gate-Bruch, bezahlter Basislink und Linksteigerung sind vorhandene aktivierte Bausteine.                       | Nur Regeln; kein Bild importiert                |
+| RIP-R011 |   1188 | [Misdirection](../../packages/cards/src/specs/repeat-intrusion-patterns/rip_r011_misdirection.card-spec.ts)                       | Programm  | on_install lädt 2 Bits, on_runner_run_start lädt 1; endlicher nicht verrauschender Breakervorrat kann akkumulieren. | Nur Regeln; kein Bild importiert                |
+| RIP-R038 |   1215 | [Bio-Status Implants](../../packages/cards/src/specs/repeat-intrusion-patterns/rip_r038_bio-status-implants.card-spec.ts)         | Hardware  | T: Draw 2 ist Quellen-Trash als Aktivierungskosten plus normaler Draw; keine Aktionskosten hineinlesen.             | Nur Regeln; kein Bild importiert                |
+
+Originaltitel und vorhandene Untertypen bleiben in der kanonischen Untertypen-Schreibweise erhalten. Die CardSpecs führen
+den englischen Regeltext und eine deutsche Fassung. Microkernal behält die
+Schreibweise des Originals. Code-Net™ Prototype schützt genau ein Programm, auch
+sich selbst, und kehrt für null Credits auf die Hand zurück. Misdirection erhält
+einen endlichen, anwachsenden Vorrat; es wird weder auf eine feste Kapazität
+aufgefüllt noch als freie allgemeine Credits behandelt. Die Tracekarten nutzen
+die vorhandenen wählbaren Traceprofile. Für klassische Traces gelten die
+gedruckten Gebotsgrenzen und die bezahlten Verbindungsschritte.
+
+## Bildzuordnung
+
+Accounting Firewall wurde aus Seite 3, Zeile 2, Spalte 2 des illustrierten
+Chrysalid-Matrix-Korp-PDFs als vollständige Karte ausgeschnitten und geprüft.
+Es ist unter `chrysalid_matrix_cm-c023` an die lokale persönliche Collection
+gebunden (`kind: personal`). Die Quelle und die wiederverwendbare CSV-Zuordnung
+liegen unter
+[`docs/source/PrivateScans/expansions/chrysalid-matrix/`](../source/PrivateScans/expansions/chrysalid-matrix/).
+Das Originalbild gehört weder zum NETGRID-Bildmanifest noch zum ausgelieferten
+Assetbestand. Die vorhandenen Credits und Urheberangaben bleiben im Bild.
+
+Die zwölf übernommenen RIP-Karten enthalten keine Illustration. Bildplatzhalter
+und Playtest-Regelkarten werden nicht als Kartenillustrationen registriert.
+Ohne Bild verwenden Katalog, Deckbau und Spiel die vorhandene Textdarstellung.
+
+## Prüfstand
+
+- 38 native Engineprüfungen decken alle 13 Karten ab, einschließlich Kosten,
+  Auswahlvarianten, erfolgreicher und erfolgloser Traces, begrenzter Zahlungen,
+  Schutz des eigenen oder eines anderen Programms, stale Actions und Replay.
+- 33 UI-Prüfungen decken die gemeinsame Set-Auswahl und die tatsächlich
+  gerenderte Chronik in DE/EN/FR aus beiden Spielersichten ab. Dazu gehören
+  alle sechs Research-Technology-Ziehwahlen und die mehrstufigen Schutz- und
+  Basisverbindungsabläufe.
+- CardSpecs, Capability-IDs, Importindex und Hintartefakt sind validiert;
+  Kartenquellen-Strukturprüfung und KI-Hint-Metadatenprüfung bestehen.
+  Die Typechecks von Cards, Shared und AI bestehen.
+- Das Originalbild ist im aktiven persönlichen Speicher gebunden. Alle 582
+  vorherigen Bindungen bleiben unverändert. Die Bildauflösung liefert bei
+  beiden Quellenpräferenzen und in allen drei Sprachen `personal`; für die
+  zwölf RIP-Karten existiert keine Bildbindung.
+
+Unabhängig von der Übernahme bleiben zwei bereits bestehende Coverage-Assertions
+zur alten Karte **The Tollkeeper (704, MW-C43)** offen: Sie fehlt
+in der expliziten Liste der Karten ohne eigene CardImplementation in
+`packages/engine/src/card-implementations/coverage.test.ts`.
+Der breite Web-Typecheck meldet außerdem in der parallelen Änderung von
+`apps/web/app/chronicle-detail-presentation.ts:791` einen optionalen Titel
+(`string | undefined` statt `string`). Diese bestehenden Änderungen wurden
+bei der Setübernahme unverändert gelassen.
+
+## Nummerierung für spätere Übernahmen
+
+Die Quellpositionen bleiben stabil: Chrysalid Matrix verwendet App-IDs
+`1000 + Quellindex` (Korp 1–37, Runner 38–74), RIP `1100 + Quellindex`
+(Korp 1–77, Runner 78–154). Die Bereiche 1001–1074 und 1101–1254 bleiben
+diesen Sets zugeordnet. Quellkennungen wie `CM-C023` und `RIP-R005` binden
+CardSpec, Druckkennung und Originalposition.
+
+## Noch offene Karten
+
+**E** bedeutet gezielte Engine-Erweiterung, **G** einen größeren Ablauf oder
+Zustandsvertrag. Diese Gründe stammen aus dem dokumentierten statischen Abgleich;
+sie behaupten keine native Umsetzung oder durchgeführten Partien.
+Die [Originalquellen und Quellenprüfung](netrunner-expansion-sources.md) sowie
+die [vollständige lokale Matrix](../source/PrivateScans/expansions/implementation-review-20261205/card-matrix.json)
+enthalten die Seitenpositionen und den Vergleich mit eigenen Karten.
+
+### Chrysalid Matrix: 73 offen
+
+| Quelle  | Karte                                 | Klasse | Fehlender Anschluss                                                                                                      |
+| ------- | ------------------------------------- | ------ | ------------------------------------------------------------------------------------------------------------------------ |
+| CM-C001 | Project Metaframe                     | E      | Fortwahl vorhanden; bezahlter Endzug-Schub mit ICE-Anzahlpreis und Dauer bis Ende des nächsten Runnerzugs fehlt.         |
+| CM-C002 | Critical Path Maintenance             | G      | Wahlkosten, Agendapunkt, Zufallsdiscard und dauerhafte Handgrößenreduktion atomar vor R&D-Suche verbinden.               |
+| CM-C003 | Contingency Plans Storage Vault       | G      | Operationen aus HQ/Archives auf gewerteter Agenda hosten und aus dieser Zone ausspielen.                                 |
+| CM-C004 | Lobe Yank                             | E      | Runner-Marker erzeugt Runbeginn-Kernschaden und verfällt am Zugende; eigener Markerlebenszyklus fehlt.                   |
+| CM-C005 | Tangled Web                           | E      | Wie Lobe Yank, mit Net-Schaden; Runbeginnfolge und zugweiter Markerabbau ergänzen.                                       |
+| CM-C006 | Targeted Obsolescence                 | E      | Runner-MU nach Markerpaaren sowie bezahlte einzelne Markerentfernung ergänzen.                                           |
+| CM-C007 | Background Profiler                   | E      | Rez nur bei Tag, bedingte Tag-Aktivierung und gezieltes Expose einer Hidden-Ressource ergänzen.                          |
+| CM-C008 | Golden Master Security                | G      | Korp-Rez-/Prevention-Fenster beim ICE-Trash; Schutz eigener ICE statt vorhandener Runner-Prevention.                     |
+| CM-C009 | Interleaved Data Integrity            | E      | Globaler Node-Trashaufschlag einschließlich der Quelle; aktueller Trashmodifier ist örtlich und schließt die Quelle aus. |
+| CM-C010 | Figure in the Shadows                 | G      | Sysop aus HQ bei Runbeginn installieren und rezzen; anderes Sysop derezzen, bewegen und optional neu rezzen.             |
+| CM-C011 | A Fist in the Jar                     | E      | Fortmarker erzwingt künftige Runziele bis zu einem Erfolg auf genau diesem Fort.                                         |
+| CM-C012 | Bride of Krumz                        | E      | Trace-Vorrat vorhanden; Stärkeprädikat für ausschließlich traceführendes ICE ergänzen.                                   |
+| CM-C013 | Word on the Street                    | E      | Runner-Ressourceninstallation bei Tag verteuern; vorhandener Runner-Installmodifier reduziert nur Programmkosten.        |
+| CM-C014 | Department of Plausible Deniability   | G      | Bad-Publicity-Rezfenster mit Sonderpreis und Prevention gegen gewähltes gerezztes Sysop als Preis.                       |
+| CM-C015 | Mother Hen                            | E      | Örtlicher Trashbonus muss Quelle einschließen und nach ihrem Trash bis Runende bleiben; HQ/R&D-Bindung vorhanden.        |
+| CM-C016 | lady@butterfield.bm                   | E      | Gegnerischen Creditverlust spiegeln; variable Vorratsbildung nach eigenem Guthaben und begrenzte Zugbeginn-Auszahlung.   |
+| CM-C017 | Remote Retinal Scan                   | E      | Nach Zugriff dieses Fort für weitere Runs desselben Zuges sperren.                                                       |
+| CM-C018 | Berlin City Grid                      | E      | Beliebige eigene Karte auf/im Fort als gewählten Preis trashen und Entwicklungsmarker dort platzieren.                   |
+| CM-C019 | Deus Ex Machina                       | G      | Variabler Rez-Vorrat, Würfelzahl aus diesem Vorrat, Begegnungsbeginn-Runende und zwingender Vorratsabbau.                |
+| CM-C020 | Hecate                                | E      | ICE-Subtype bei jeder Begegnung würfeln; vorhandener alternativer Subtype ist anders ausgelöst.                          |
+| CM-C021 | Chinese Finger Puzzle                 | E      | Eigene −1-Stärkemarker auf benutzten Breaker übertragen; Zahlung/Aktionsschuld als Alternative und Selbsttrash.          |
+| CM-C022 | Turnstile                             | E      | Positive Eigenstärke ignorieren, Mehrfach-Subtype und Credit bei vollständigem Bruch plus Passage ergänzen.              |
+| CM-C024 | Voicemail                             | E      | Bezahlte Subroutine mit zufälligem anderem Fort und Jack-out-Alternative; normaler Deflect wählt das Fort.               |
+| CM-C025 | Acid Wall                             | E      | Wie Chinese Finger Puzzle; Marker auf ICE und Breaker, Wahlkosten und nicht verhinderbarer Selbsttrash.                  |
+| CM-C026 | Juniper Samurai                       | E      | Halbe Summe Programme/Hardware bei Begegnungsbeginn fixieren; Stärke und ETR-Anzahl daraus ableiten.                     |
+| CM-C027 | Little Blinking Light                 | E      | Einzelnen Breaker mit −1-Stärkemarker aus ICE-Subroutine belegen; globaler Pattel-Effekt reicht nicht.                   |
+| CM-C028 | Gargoyle                              | E      | Mobile-ICE-Owner vorhanden; Zielfort muss zusätzlich einen gerezzten Wall enthalten.                                     |
+| CM-C029 | Leech                                 | E      | Wie Chinese Finger Puzzle mit eigenem Markernamen und Sentry; kein bestehender Verschleißmarker.                         |
+| CM-C030 | Perpetual Motion Machine              | E      | Freiwillig bezahlte Entwicklungsplatzierung während ICE-Subroutine mit örtlicher Zielwahl ergänzen.                      |
+| CM-C031 | Quick and Dirty Media Wipe            | G      | Bis zwei einzelne Virusmarker; alternativer Operationsspielpfad bei Zugbeginn ohne Aktion gegen 6 Credits.               |
+| CM-C032 | Top-Down Micromanagement              | E      | Beliebige zwei ICE tauschen, auch ungerezzt/auf demselben Fort; anschließend getrennte optionale Rezzes.                 |
+| CM-C033 | Isolated Partition Scheme             | E      | Variable Zahlung bis 2, persistente Zielmarker und Trashpreis pro Marker; kein bloßer aktiver Quellbonus.                |
+| CM-C034 | Voluntary Recall                      | E      | Variable Agendapunktzahlung gegen Bad-Publicity-Abbau; zusätzliche Aktionsschuld.                                        |
+| CM-C035 | Outsourced Multicompile               | G      | Bis fünf gleichnamige HQ-Karten mit vollständiger Installations-/Rez-Zahlbarkeit als zusammenhängende Sequenz.           |
+| CM-C036 | Forced Recall                         | E      | Titelgebundene Mehrfachrückgabe von Programmen/Hardware mit Ausschlussfiltern, Variablenpreis und Spielhistorie.         |
+| CM-C037 | Selective Power Spike                 | G      | Nach bezahltem Bruch Trace einschieben, ersten Bruch verhindern, Wiederholungsaufschlag und spätere ICE-Vernichtung.     |
+| CM-R001 | AI Template                           | E      | Bypass vorhanden; Entfernen der Quelle plus gewählte installierte Ressource als atomaren Preis ergänzen.                 |
+| CM-R002 | Diagnostic Agent                      | E      | Zugbeginnwürfel lädt nur für Hardware nutzbaren Vorrat, ungenutzter Rest verfällt am Zugende.                            |
+| CM-R003 | Infinity Jest                         | E      | Passive Begegnungsschwächung vorhanden; absolutes Trashverbot und Stückfunktion nach verschiedenen Breakern fehlen.      |
+| CM-R004 | Patience                              | E      | Stealth-only-Zahlung, wachsender Eigenvorrat und Credit je erfolgreichem Bruch am Runende ergänzen.                      |
+| CM-R005 | Muzzle-to-Puzzle                      | E      | Nach quellengebundenem vollständigem Bruch und Passage ICE-Subtype bis Installationsende ersetzen.                       |
+| CM-R006 | Rainmaker                             | E      | Einmalige Wahl eines beliebigen Nebenkeywords als dauerhaftes Break-Matching ergänzen.                                   |
+| CM-R007 | Snowball in Beta                      | E      | Snowball-Grundregel vorhanden; Stealth-only und Bit-Vorrat aus erfolgreicher Nutzung ergänzen.                           |
+| CM-R008 | Looking Glass                         | E      | Exakte Stärkegleichheit, bezahlte Senkung sowie Stealth-only-Eigenvorrat statt normalem Mindeststärkenvergleich.         |
+| CM-R009 | One Hand Clapping                     | E      | Normaler Universalbruch und auffüllbarer Vorrat vorhanden; verpflichtende ausschließliche Stealth-Zahlung fehlt.         |
+| CM-R010 | Martyr                                | E      | Kernschaden verhindern mit einmaligem Runend-Stärkeverlust; Trashschutz auf andere Breaker und Begegnungen eingrenzen.   |
+| CM-R011 | Dumpster Cam                          | E      | Viruszähler auf Korp vorhanden; ab Schwelle alle HQ-Discards offen statt bisheriger anderer Discardwirkung.              |
+| CM-R012 | Surge Suppressor                      | G      | Net-Schaden aus Korpquellen automatisch stunden und am Zugende aus eigener Quelle gesammelt nachholen.                   |
+| CM-R013 | Hardwired Customization               | G      | Pflichtaktion nur für Runs je Zug und dauerhaftes Verbot, beim Zugriff Korp-Karten zu trashen.                           |
+| CM-R014 | TENEBRUM Roundhouse                   | G      | Zwei Deck-Hosts mit Face-up-/Face-down-Aktivität und verpflichtendem Wechsel statt normaler Deckersetzung.               |
+| CM-R015 | TENEBRUM Jukebox                      | G      | Geordneter Programmhost mit nur einem aktiven Programm und bezahlter/erzwungener Rotation.                               |
+| CM-R016 | TENEBRUM Runabout                     | E      | MU und zweckgebundener Vorrat vorhanden; pro Run laden und Rest am Runende gezielt löschen.                              |
+| CM-R017 | TENEBRUM Sidecar                      | G      | Automatische Tagvermeidung mit Korp-Gegenzahlung; Connection plus Quelle als Net-Schadenschutzpreis.                     |
+| CM-R018 | Private Kelp Tank                     | E      | Alternierendes Laden/Auszahlen und Selbsttrash beim Verlassen einer anderen Ressource ergänzen.                          |
+| CM-R019 | Archive Storage Service               | G      | Leeres Archives prüfen; fortbestehender Archives-Marker ändert alle Korp-Trashvorgänge und zahlt Runnercredits.          |
+| CM-R020 | Beta-of-the-Month Club                | E      | Drei beschränkte Programminstallationen statt festem Valu-Pak-Profil; verzögerter Rückgabewurf.                          |
+| CM-R021 | Aubrey, Apprentice Cowboy             | G      | Zwei aufeinanderfolgende Runs am Zugende, danach erfolgsabhängige Aktionsschuld.                                         |
+| CM-R022 | Markus, Apprentice Sysop              | G      | Stärkemarker als Preis; Run ohne Stehlen/Trashen, Zugriff-ICE durch Korp gratis installieren/rezzen.                     |
+| CM-R023 | Pug Underwood, Rogue Mechanic         | E      | Bezahlte zusätzliche Aktion ausschließlich für Hardwareinstallation mit echter Aktionsbindung.                           |
+| CM-R024 | Headmaster, Wilson Memorial Academy   | G      | Drei Runs auf drei verschiedenen Forts und Connection-Unterhalt als gemeinsame fortsetzbare Sequenz.                     |
+| CM-R025 | Jayne, Apprentice Cynic               | E      | Ressourcentrash als Runpreis, Remote-only und Nichttrashen; bedingten HQ-Blick anbinden.                                 |
+| CM-R026 | Madame Rousseau's House of Constructs | E      | Trace-Abwehrauszahlung ist vorhanden; gewürfelten statt festen Basislink im Tracefenster ergänzen.                       |
+| CM-R027 | Mateo, Apprentice Incompetent         | E      | Hardware als Runpreis und gezieltes Verbot von Schaden-Subroutinenbrüchen; Leavetrigger mit zwei Schadensarten.          |
+| CM-R028 | Rusty, Apprentice Vandal              | G      | Permanente Handgrößenreduktion als Preis und gebundener Gratis-Trash einschließlich normalerweise untrashbarer Karten.   |
+| CM-R029 | Lars Dali, Consumer Advocate          | E      | Agenda-Schwierigkeit nach bereits gewerteten Titeln; laufende Kosten und tagabhängiger Endzug-Selbsttrash.               |
+| CM-R030 | Insider Trading                       | E      | Asset-Agenda-Historie, Punktesumme des letzten Korpzugs und globales Zwei-Kopien-Limit ergänzen.                         |
+| CM-R031 | Recombinant Source Code               | E      | Zwei Programme ins Stack zurück, anschließend Programmsuche/Installation mit 2 zweckgebundenen Credits.                  |
+| CM-R032 | Vid Rights                            | E      | Frei wählbaren Bad-Publicity-Abbau mit 3 Credits pro tatsächlich entferntem Punkt quotieren.                             |
+| CM-R033 | Sympathetic Vibrations                | G      | Gleichnamige ICE-Gruppe bis Zugende derezzen, Rez sperren und dann getrennte kostenlose Rezzes anbieten.                 |
+| CM-R034 | What You Don't Know                   | E      | Vollständige ICE-Zielmenge eines Forts aufdecken; bestehende Mehrzielwahl hat keinen ICE-only-All-Filter.                |
+| CM-R035 | Requisition Form Rebuild              | E      | Archives-Erfolgsbedingung und bis fünf unterschiedliche Forts mit genau einem Aufdeckziel je Fort.                       |
+| CM-R036 | Friend of a Friend of a Friend        | E      | Vorhandene temporäre Programmsuche auf Connection-Ressource erweitern: gratis installieren, am Zugende zurück.           |
+| CM-R037 | Spite or Malice?                      | G      | Zugriff durch Markerabbau oder gegenläufige Entwicklungsmarkerwahl mit Korp-Zielentscheidung ersetzen.                   |
+
+### Repeat Intrusion Patterns: 142 offen
+
+| Quelle   | Karte                        | Klasse | Fehlender Anschluss                                                                                                           |
+| -------- | ---------------------------- | ------ | ----------------------------------------------------------------------------------------------------------------------------- |
+| RIP-C001 | Admission of Guilt           | E      | Bei Installation offenlegen und Bad Publicity bei Zugriff vollständig entfernen; BP-Grundregel allein genügt nicht.           |
+| RIP-C003 | Brazen AI                    | E      | Offene Installation und optionale Nichtwertung beim Zugriff mit anschließender Runner-Auszahlung.                             |
+| RIP-C004 | Employee-Owned Franchise     | E      | Scored-Marker gegen Auslassen genau des Pflichtziehens tauschen; Wahlfenster vor Pflichtziehen fehlt.                         |
+| RIP-C005 | Malicious AI                 | E      | Zahlung macht sonst unverhinderbaren Zugriffsschaden verhinderbar; kein normales optionales Korp-Zahlen.                      |
+| RIP-C006 | Net Matrix Technology        | E      | Gewertete Quelle für Runstart-Zahlung pro Tag oder Runende; vorhandene Tax ist enger gebunden.                                |
+| RIP-C007 | Pattern Development          | E      | RIP-Marker auf alle installierten Breaker aus Agenda-Zugriff plus individuelle Runner-Entfernaktion.                          |
+| RIP-C009 | RIP Technology               | E      | RIP-Subtype kann beschrieben werden; Rez-Rabatt aus gewerteter Agenda statt gerezzter Root-Quelle ergänzen.                   |
+| RIP-C010 | Synthetic Intelligence       | E      | Werten im Installationszug verbieten; bestehende Installationshistorie als Score-Legalitätsbedingung anbinden.                |
+| RIP-C011 | Think Outside the Box        | E      | Rez-Rabatt aus Score-Zone nur ohne bereits gerezzte Namenskopie; neue dynamische Kostenbedingung.                             |
+| RIP-C012 | Arena                        | G      | ICE während Begegnungsbeginn aus R&D ersetzen und gratis rezzen; andernfalls oberste Karte offen belassen.                    |
+| RIP-C013 | Arena Champion               | E      | Trash und Schaden vorhanden; gedruckte Net-/Kernschaden-Subroutinen sind derzeit nur preventable: true.                       |
+| RIP-C014 | Barbed Wire Fence            | E      | RIP-Gesamtzahl erhöht Stärke; jeder benutzte Breaker erhält nach Begegnung einen Marker.                                      |
+| RIP-C015 | Beagle                       | E      | Trace-Grenze aus allen RIP-Markern und Marker an benutzten Breakern ergänzen.                                                 |
+| RIP-C016 | Combination Lock             | E      | RIP-Stärke und quellenunabhängige individuelle Markerentfernung ergänzen.                                                     |
+| RIP-C017 | Concentric Walls             | E      | Zusätzliche ETR-Subroutine je RIP-Marker im Rig, mit stabilen Subroutinenherkünften.                                          |
+| RIP-C018 | Disassembler                 | E      | RIP-Stärke und Begegnungsnutzung einzelner Breaker protokollieren.                                                            |
+| RIP-C020 | Gladiator                    | E      | Basis-ICE vorhanden; RIP-Stärke und nachträgliche Markerbelastung fehlen.                                                     |
+| RIP-C021 | Gladiator 2.0                | E      | Net-Schaden aus RIP-Summe; Selbstreferenz nennt im Original fälschlich Gladiator.                                             |
+| RIP-C022 | House of Mirrors             | G      | Begegnungsprofil eines anderen ICE kopieren: Stärke, Keywords und Subroutinen, ohne dessen Nebenfähigkeiten.                  |
+| RIP-C023 | House of Wax                 | E      | Bezahlte Stärkeübernahme von gewähltem gerezztem ICE für genau eine Begegnung ergänzen.                                       |
+| RIP-C024 | Jack the Ripper              | E      | Net- und Kernschaden nach RIP-Gesamtzahl sowie Markervergabe nach Begegnung.                                                  |
+| RIP-C025 | Labyrinth                    | E      | Bedingte ETRs und Subroutinenbruchpreis aus allen RIP-Markern ergänzen.                                                       |
+| RIP-C027 | Magnetic Grapple             | E      | Nicht verhinderbaren Net-Schaden als gedruckte ICE-Subroutine zulassen; Schadenskern bereits vorhanden.                       |
+| RIP-C028 | Maze of Contortions          | E      | Runweiter Bruchaufschlag nur bei vorhandenem RIP-Marker plus Begegnungsmarker.                                                |
+| RIP-C029 | Maze of Deceptions           | E      | Bedingtes Runende und Stärke nach RIP-Gesamtzahl.                                                                             |
+| RIP-C030 | Maze of Thorns               | E      | Runweiter Zusatzschaden bei jeder nicht gebrochenen aufzulösenden Subroutine; neuer Auflösungshook.                           |
+| RIP-C031 | Observed Doorway             | E      | ETR nur bei mindestens einem RIP-Marker im Rig; Nutzung erzeugt später Marker.                                                |
+| RIP-C032 | Oral Exam                    | E      | Wie Observed Doorway mit anderen Grundwerten; eigener RIP-Owner nötig.                                                        |
+| RIP-C034 | Palisade                     | E      | RIP-Stärkeskalierung und Begegnungsmarker ergänzen.                                                                           |
+| RIP-C035 | Picket Fence                 | E      | Markerabhängiges Runende und RIP-Verteilung nach Begegnung ergänzen.                                                          |
+| RIP-C036 | Poodle                       | E      | RIP-Stärke; Stealth-Vorratsverlust aus ICE-Subroutine statt vorhandenem Breaker-Nutzungseffekt.                               |
+| RIP-C037 | Pop Quiz                     | E      | Markerabhängiges Runende und RIP-Verteilung nach Begegnung ergänzen.                                                          |
+| RIP-C038 | Possibility Vortex           | E      | RIP-Marker aus Subroutine nur bei bestehendem RIP im Rig, zusätzlich normale Begegnungsmarkierung.                            |
+| RIP-C040 | Signal Lock                  | E      | Jack-out-Preis aus aktueller RIP-Gesamtzahl statt fester Runstrafe.                                                           |
+| RIP-C041 | Sparticus                    | E      | RIP-Stärke sowie kombinierte Kernschaden-plus-Runende-Subroutine ergänzen.                                                    |
+| RIP-C042 | Variable Access Code         | E      | Bruchpreis pro Subroutine aus RIP-Summe; neue Marker-Preisquote.                                                              |
+| RIP-C043 | Virtual Firestorm            | E      | Anzahl zu trashender Programme aus RIP-Summe, mit gemeinsamer Zielwahl und Revalidierung.                                     |
+| RIP-C044 | Wall of Electrons            | E      | Runende bei Würfelergebnis unter RIP-Gesamtzahl; RNG vorhanden, Vergleichsfamilie neu.                                        |
+| RIP-C045 | Bio-Feedback                 | E      | Bis zwei Cybernetics-Hardwareziele als Trash vor unverhinderbarem Meat-Schaden; Zielfilter/Sequenz ergänzen.                  |
+| RIP-C046 | Corporate Bribery            | G      | Agendapunkt anbieten, Runner-Annahme abwarten, danach vereinbarte Nichtagenden entfernen.                                     |
+| RIP-C047 | Corporate Payoff             | G      | Credits anbieten und nur nach Runner-Annahme mit Entfernung einer Karte austauschen.                                          |
+| RIP-C048 | Cyber-Psychosis              | E      | Statusmarker würfelt beim Runstart Zielwechsel oder vorzeitiges Jack-out; eigene Entfernkosten.                               |
+| RIP-C049 | Fortress Restructuring       | E      | Innere HQ-ICE-Installation gratis aus Operation statt nur am bisherigen Erfolgsfenster.                                       |
+| RIP-C050 | Net-Psychosis                | E      | Endzugschaden aus Verhältnis Runs/Statusmarker; Marker mit Programmtrash entfernen.                                           |
+| RIP-C051 | Public Knowledge             | G      | Spezifische Aufdeckziele anbieten; erst nach Runner-Zustimmung aufdecken und pro Ziel auszahlen.                              |
+| RIP-C052 | Selective Recall             | G      | Korp durchsucht gegnerischen Stack und entfernt alle gewählten Namenskopien aus Stack und Installation.                       |
+| RIP-C054 | Statistical Analysis         | E      | Nach Draw 3 zwei beliebige HQ-Karten geordnet oben auf R&D legen; anderer Owner als R&D-Neuordnung.                           |
+| RIP-C055 | Technology Sell-Off          | E      | Bis fünf obere R&D-Karten trashen und Credits nach tatsächlich gewählter Menge zahlen.                                        |
+| RIP-C056 | Underworld Resources         | E      | Moduswahl: Unique-Nichthidden-Ressource trashen oder Heap-Karte entfernen; Filter und RFG-Zielwahl ergänzen.                  |
+| RIP-C057 | Damage Control Center        | G      | Korp-ICE-Trashschutz, gegnerische Viruswahl, Installationsbündel und Bad-Publicity-Abbau beim Runnertrash.                    |
+| RIP-C058 | ESA Quality Organization     | E      | Frei auszahlbaren Korp-Vorrat mit verbrauchsabhängiger Auffüllung ergänzen; vorhandener Korp-Recurringpool ist tracegebunden. |
+| RIP-C059 | Falsified Debit              | E      | Rez nur bei Tag, Entwickeln nur gerezzter Quelle und Zugbeginnzahlung pro Entwicklungsmarker.                                 |
+| RIP-C060 | Gravekeeper                  | E      | Zugriff legt pro Entwicklungsmarker RIP auf gewählten Breaker; RIP-Ziel-/Mengenbindung ergänzen.                              |
+| RIP-C061 | Insidious Software House     | E      | Auf gegnerische Programminstallation bezahlt reagieren; später markiertes Programm bei Tag trashen.                           |
+| RIP-C062 | LDL Router                   | E      | Eigenes Rezfenster beim Runstart und speicherbare, frei auszahlbare Zähler pro begonnenem Run.                                |
+| RIP-C063 | Lingering Brain-Death        | E      | Variabel viele Pakete aus 4 Credits zu 1 Kernschaden im Zugriff quotieren; bisheriger Accesspreis ist fest.                   |
+| RIP-C065 | Murphy                       | E      | Auf bezahlte Programmaktivierungen vor deren Wirkung würfeln und gegebenenfalls die Quelle trashen.                           |
+| RIP-C066 | Remote Development Station   | E      | Leavetrigger muss Überschreiben und gegnerischen Trash samt alter Markerzahl unterscheiden.                                   |
+| RIP-C067 | Remote Research Center       | E      | Draw vom unteren statt oberen R&D-Ende; Ziehowner um explizite Richtung erweitern.                                            |
+| RIP-C068 | Resource Control             | E      | Pro tatsächlich gezogener Runnerkarte würfeln und ggf. Tag-abhängigen Handdiscard auslösen.                                   |
+| RIP-C069 | RIP Database                 | E      | Statischer RIP-ICE-Bonus passt; Zugriffsmärker auf einen Breaker und dessen Entfernung ergänzen.                              |
+| RIP-C070 | Bender Harlow                | E      | Örtlicher Aufschlag nur auf Trace-Subroutinen; bisheriger Bruchkostentarget hat keinen Trace-Filter.                          |
+| RIP-C071 | Ghost                        | E      | Zugriffstrash auf Programme mit RIP-Marker beschränken; aktives/gerezztes Source-Gating vorhanden.                            |
+| RIP-C072 | JI3                          | E      | Einzelnen Virusmarker mit örtlich unbeschränkter Zielwahl entfernen statt vollständigem Location-Purge.                       |
+| RIP-C073 | Long Island City Grid        | E      | Rezrabatt auch für Nodes/Upgrades statt nur ICE; Quote und Root-Rez-Pfad erweitern.                                           |
+| RIP-C074 | Roanoke City Grid            | E      | Örtliche Installation mit anschließender Würfel-Entwicklung oder Quellenverlust als eine Sequenz.                             |
+| RIP-C075 | Scalper Mattison             | G      | Runlang fortbestehendes absolutes Trashverbot und Rückgabe entwickelter Root-Karten beim Source-Trash.                        |
+| RIP-C076 | Shanghai City Grid           | E      | Nach Passage des letzten ICE würfeln, Run am ersten ICE fortsetzen und Jack-out-Preis binden.                                 |
+| RIP-C077 | Simon Graves                 | E      | Bei Zugriff auf gerezzte Quelle allen Breakern RIP geben; neue RIP-Familie wiederverwenden.                                   |
+| RIP-R001 | AutoCyph Prototype           | E      | Normaler Decoder vorhanden; on_install besitzt keinen startRun-/Runzielkontext für den verpflichtenden Run.                   |
+| RIP-R002 | AutoGrynd Prototype          | E      | Wie AutoCyph; Stealth-Verlust des Noisy-Breakers ist bereits beschreibbar.                                                    |
+| RIP-R003 | AutoPing Prototype           | E      | Normaler Killer vorhanden; verpflichtenden Run nach Installation mit Unterbrechung/Rückkehr ergänzen.                         |
+| RIP-R004 | Camouflage                   | E      | Stärkegebundener Bypass eines Nichtbreakers und verpflichtende Stealth-Zahlung ergänzen.                                      |
+| RIP-R007 | Icepick Prototype            | E      | Nach erfolgreichem Bruch Quelle auf die Hand zurück; dieser Break-Nebeneffekt fehlt.                                          |
+| RIP-R008 | Insidious Bug                | E      | Passage ungerezzter ICE vergibt Virusmarker, die ab zwei Markern Rez blockieren; neue Viruswirkung.                           |
+| RIP-R009 | Invalidator                  | E      | Bei nicht wertbarer Agenda eine optionale Trashroute anbieten statt normalem Steal-/Access-Abschluss.                         |
+| RIP-R010 | Kamikaze                     | E      | Quellentrash als Preis eines Gesamtbruchs plus Verlust aller Stealth-Bits; nicht vorhandene Überlastungskosten.               |
+| RIP-R012 | Ninja                        | E      | Gewählte Stealth-Karte als Trashpreis und stärkegebundener ICE-Trash während Begegnung; Stealth-only-Zahlung.                 |
+| RIP-R013 | Programmer's Toolkit         | E      | RIP-Entfernaktion und aktivierte gezielte positive Breaker-Stärkemarker ergänzen.                                             |
+| RIP-R014 | Perpetual Access             | G      | Alle RIP-Vergaben auf eine Nichtbreaker-Quelle umleiten, anschließend Schwellen-Selbsttrash am Runende.                       |
+| RIP-R015 | Redirector                   | E      | Mehrfach-Subtype-Bruch passt; ausschließliche Zahlung aus Stealth-Quellen fehlt.                                              |
+| RIP-R016 | Rifle                        | E      | Stärkegebundener Würfel-Bypass eines Nichtbreakers mit Kernschadenalternative und vollständigem Stealthverlust.               |
+| RIP-R017 | Surveillance                 | E      | Endzug-Einkommen nach tatsächlicher Zahl eigener Runs als neue Historienformel.                                               |
+| RIP-R018 | Amateur Hack                 | E      | Drei Stärkemarker mit runweisem Abbau und Ziel darf keine Hackmarker haben; eigener Markerlebenszyklus.                       |
+| RIP-R019 | Bypass Code                  | E      | Gezieltes ICE darf im gestarteten Run nicht gerezzt werden; Bypass einer Karte ist eine andere Wirkung.                       |
+| RIP-R020 | Celeritine Booster           | E      | 6 Credits geben und nach Run volle 6 zurückfordern plus Meat-Schaden; kein bloßer ungenutzter Temporärrest.                   |
+| RIP-R021 | Charity Work                 | E      | Guthabenabhängige Runner-Auszahlung 6 oder 2; bisherige Schwellenbedingung ist keine solche Wenn-sonst-Wirkung.               |
+| RIP-R022 | Data Fort Technical Readouts | E      | Fester +1-Rezaufschlag während Run; bestehender Surcharge-Vertrag kennt nur andere Formeln.                                   |
+| RIP-R023 | Electronic Interference      | E      | Gekoppelte private Discardwahlen beider Seiten nach tatsächlicher Runner-Auswahl, mit HQ-Erfolgsbedingung.                    |
+| RIP-R024 | Electronic Registration      | E      | Dasselbe Programm gratis zurückgeben/neu installieren, dann Tag; vorhandener Swap bindet zwei unterschiedliche Karten.        |
+| RIP-R025 | Exposure Run                 | E      | Remote-Run mit Auszahlung pro AP-Begegnung/Ambush-Zugriff nach Media-/Rockerboy-Zahl.                                         |
+| RIP-R026 | Hidden Information           | G      | Korp-Annahme eines konkreten Virusabbau-/Creditangebots als gebundene zweiseitige Wahl.                                       |
+| RIP-R027 | Hit on HQ                    | E      | Multiaccess nach Cop-Zahl und Gratis-Trashbudget nach Solo-Zahl, einschließlich sonst untrashbarer Karten.                    |
+| RIP-R028 | Hit on R&D                   | E      | Wie Hit on HQ, mit Tech-Zahl und R&D-Ziel; dynamische Access-/Trashbudgets ergänzen.                                          |
+| RIP-R029 | Insider Negotiations         | G      | Runner-Agendapunkte gegen angenommenen verdeckten R&D-Mill tauschen.                                                          |
+| RIP-R030 | Raldo's Request              | E      | HQ-Zugriff ersetzen durch Offenlegung und einzeln bezahlte Operations-Trashwahl.                                              |
+| RIP-R031 | Retraction Offer             | G      | Bad-Publicity-Abbau nur gegen vereinbarte Korp-Zahlung und echte Annahme.                                                     |
+| RIP-R032 | Soft Reset                   | E      | Stealth-Vorräte außerhalb des Zugbeginns wie beim Zugbeginn auffüllen; eigener expliziter Effekteinstieg.                     |
+| RIP-R033 | Status Report Request        | E      | HQ-Erfolg ohne Zugriff, danach R&D-ICE für den Restzug schwächen; anderer Ziel-/Dauerumfang als Runbonus.                     |
+| RIP-R034 | Teamwork                     | E      | Creditmenge aus installierten Cyberpunk-Ressourcen ableiten statt festem Betrag.                                              |
+| RIP-R035 | True-Value Hardware Bundle   | E      | Bis fünf Hardwareinstallationen und genau ein individueller 2-Credit-Rabatt; kein festes Valu-Pak-Profil.                     |
+| RIP-R036 | Word on the Street           | E      | Bis drei Cyberpunk-Ressourcen suchen, zeigen und auf Hand nehmen; bisherige Suchfilter/-mengen sind enger.                    |
+| RIP-R037 | Adaptekt 2100                | E      | Deck/+1 MU vorhanden; Hardware-Installrabatt mit Chip- und Nicht-Cybernetic-Filter ergänzen.                                  |
+| RIP-R039 | Celeritine Auto-Inject       | E      | Runstartkredit mit voller späterer Rückzahlung und Schaden ab dem zweiten Run des Zuges.                                      |
+| RIP-R040 | HQ Access Shunt              | G      | Persistente Umleitung zentraler Stapelzugriffe aus installierter Hardware; Mehrfach-Shunts brauchen klare Ersatzreihenfolge.  |
+| RIP-R041 | Interface Upgrade            | E      | Recurring Credits nur für Deckinstallation und selektiver Hardware-Trash beim Trash der Quelle.                               |
+| RIP-R042 | R&D Access Shunt             | G      | Wie HQ Access Shunt in Gegenrichtung; logischer Erfolg, tatsächlicher Stapel und Root-Zugriffe sauber trennen.                |
+| RIP-R043 | Remote Video Interface       | E      | Agenda freiwillig nicht werten und ungewerteten Agenda-Zugriff als Bedingung für Creditaktion festhalten.                     |
+| RIP-R044 | Skin Inductance 'Trodes      | E      | Run mit ignorierten AP-Subroutinen/Net-/Kernschaden und +2 ICE-Stärke; aktueller Event-Stärkedelta ist nur negativ.           |
+| RIP-R045 | WuTech Memory Prototype      | E      | +2 MU und Installationscredit passen; Selbsttrash bei Abgang anderer Programme/Hardware als neuer Fremdtrigger.               |
+| RIP-R046 | ZZ37 Speed Chip Prototype    | E      | Killer-Vorrat und Installationscredit passen; Fremdabgangs-Trigger wie bei WuTech ergänzen.                                   |
+| RIP-R047 | Angel Gibson, Police Chief   | E      | Eigene Handkarte als Preis, Kostenwert bestimmt gegnerische HQ-Auswahl; Korp-Rückgabeaktion statt nur Trash.                  |
+| RIP-R048 | Arasaka License              | E      | Lizenzexklusivität, gewählte Basisstärke 0 und Korp-Trashfolge; erster −1-Run wiederverwendet vorhandenen Kern.               |
+| RIP-R049 | Blackball, Major Rocker      | E      | Zugbeginn-Einkommen nach gerezzten Nodes/Upgrades und explizite Korp-Rückgabeaktion.                                          |
+| RIP-R050 | Bootstrap, Rogue Sysop       | E      | Discardkostenwert gegen Black-ICE-Rezpreis vergleichen; Korp darf Quelle auf Hand zurückgeben.                                |
+| RIP-R051 | Chuck Lie, Police Detective  | E      | Zugbeginn-HQ-Offenlegung nach eigener Kopienzahl; normale Korp-Quellentrashaktion ist vorhanden.                              |
+| RIP-R052 | Clyton, Elite Solo           | E      | Discardpreis gegen Trashpreis einer gerezzten/aufgedeckten Root-Karte; Korp-Rückgabe ergänzen.                                |
+| RIP-R053 | Danshi License               | E      | Lizenzexklusivität, alle Tags gegen Aktion plus 4 Credits und Draw nur bei Trash durch Korp; Einzel-Tagabbau vorhanden.       |
+| RIP-R054 | Derek, Street Ronin          | E      | Runnerseitiger globaler negativer Trashpreis-Modifikator; bisheriger Modifier erhöht örtliche Korp-Trashpreise.               |
+| RIP-R055 | EBM License                  | G      | Hardware-Trash durch Handrückgabe ersetzen; nach gegnerischem Lizenztrash sofort kostenlose Hardwareinstallation.             |
+| RIP-R056 | Gwen Pyro, Media Personality | E      | Korp-Operationsspielkosten aus Runner-Ressource erhöhen und gegnerischen Bounce als eigene Aktion anbieten.                   |
+| RIP-R057 | Hardwired, Ripperdoc         | E      | Kernschaden rückgängig machen und Cybernetics-Hardware billiger installieren; neue Heil-/Filterparameter.                     |
+| RIP-R058 | Hollow Victory               | G      | Korp-Bonus einer gerade gewerteten Agenda unterbrechen/unterdrücken; Umfang des Begriffs Bonus vorab klären.                  |
+| RIP-R059 | Infocomp License             | E      | Lizenzgruppe und wählbarer Agenda-Subtype mit dauerhaftem Steal-Punktebonus.                                                  |
+| RIP-R060 | Inside Information           | G      | Beliebige ICE-Subroutinenwirkung verhindern; weder Bruch noch bloße Schadens-/Programmtrash-Prevention genügt.                |
+| RIP-R061 | Life is Good                 | E      | Stack mischen und nur oberste Karte anschauen sowie Heap gezielt mischen; neue Such-/Shuffle-Effektvarianten.                 |
+| RIP-R062 | Linc, Patchman               | E      | Ersten Meat-Schadenspunkt durchlassen und danach drei pro Zug verhindern; genaue gedruckte Zählregel klären.                  |
+| RIP-R063 | Lylewood, Private Operator   | E      | Absolutes Korp-Trashverbot für Hardware statt freiwilliger bezahlter Prevention.                                              |
+| RIP-R064 | Microtech License            | E      | Lizenzgruppe, bedingter verdeckter R&D-Mill und optionales Archives-Recycling durch Korp beim Lizenztrash.                    |
+| RIP-R065 | Nash, Nomad Scout            | E      | Korp darf andere Ressourcen nicht trashen; Ausnahme für alle Nash-Kopien als Legalitätsregel.                                 |
+| RIP-R066 | Poppy, Concert Rocker        | E      | Sofortiger Runner-Gewinn nach tatsächlichem Node-/Upgrade-Trash; eigener Ereignishook.                                        |
+| RIP-R067 | Roberto, Obvious Hacker      | E      | −2 Basislink und generelles Tracebruchverbot; Einkommen und Korp-Quellentrash passen bereits.                                 |
+| RIP-R068 | Sev Lotrim, Crime Boss       | G      | Oberste Heap-Karte direkt wie aus der Hand spielen; Prep danach entfernen statt trashen.                                      |
+| RIP-R069 | Thane Kent, Senior Engineer  | E      | Hardware-Discard als Preis mit halbem aufgerundetem Kostenwert als Einkommen; Korp-Bounce ergänzen.                           |
+| RIP-R070 | The EuroTheater              | E      | Territory-Ersetzung/Immunität und Ressourcensuche; Unterhalt bei Zugbeginn mit Selbsttrashalternative.                        |
+| RIP-R071 | The Rustbelt                 | E      | Wie EuroTheater mit Hardware-Suchfilter statt Ressourcen.                                                                     |
+| RIP-R072 | The Wasteland                | E      | Territory-Ersetzung und absolute Korp-Trashimmunität; erste zwei Meat-Schadenspunkte pro Zug verhindern.                      |
+| RIP-R073 | Tokyo-Chiba                  | E      | Draw 3 einmal pro Zug passt; Territory-Exklusivität mit Ersetzung und Korp-Trashimmunität fehlt.                              |
+| RIP-R074 | Weasel, Street Punk          | E      | Private Stack-Vorschau nach eigener Kopienzahl ohne Neuordnung; Korp-Quellentrash vorhanden.                                  |
+| RIP-R075 | WNS License                  | G      | Agenda-Siegbedingung sperren, Steals in Bad Publicity umsetzen und Korp-Trashfolge; neuer Sieg-Eligibility-Owner.             |
+| RIP-R076 | WorldSat License             | E      | Gesamtbruch aus Ressource gegen zukünftige Aktionsschuld, einmal pro Zug; andere Kosten als Überlastung.                      |
+| RIP-R077 | Wu, Staff Reporter           | E      | R&D-Vorschau nach Kopienzahl mit anschließender bezahlter Korp-Mischreaktion.                                                 |

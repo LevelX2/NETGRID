@@ -28,7 +28,7 @@ const messages = { de, en, fr };
 const cards = listPublicCardViews();
 
 describe.each(["de", "en", "fr"] as const)(
-  "All at Once chronicle: %s",
+  "Panorama 2.0 chronicle: %s",
   (locale) => {
     const translate = createTranslator({
       locale,

@@ -1,4 +1,6 @@
 import { planningCardByDefinitionId } from "@netgrid/cards/planning";
+import { canonicalCapabilityId } from "@netgrid/cards/planning";
+import { validateCorpAccessRecoveryQuote } from "../../actions/corp-access-recovery-facts";
 import type { AiDecisionInput, LegalAction } from "@netgrid/shared";
 import {
   corpFaceupNonAgendaArchives,
@@ -56,6 +58,13 @@ export function currentCorpHandArchiveChoiceFacts(
   )
     return fail();
   if (mode === "access_recovery") {
+    const hooks = engine.accessHooks?.filter(
+      (h) =>
+        h.kind ===
+        "recover_other_node_or_upgrade_trashed_by_runner_during_access",
+    );
+    const hook = hooks?.length === 1 ? hooks[0] : undefined;
+    const quote = validateCorpAccessRecoveryQuote(action);
     if (
       !input.playerView.run ||
       c.kind !== "select_option" ||
@@ -80,7 +89,18 @@ export function currentCorpHandArchiveChoiceFacts(
       c.options.length !== 2 ||
       !target?.known ||
       !target.definitionId ||
-      m?.creditCost !== 1 ||
+      !hook ||
+      !quote ||
+      quote.stateVersion !== input.playerView.stateVersion ||
+      quote.runId !== input.playerView.run?.runId ||
+      quote.sourceCardInstanceId !== source.instanceId ||
+      quote.sourceDefinitionId !== source.definitionId ||
+      quote.capabilityId !==
+        canonicalCapabilityId(source.definitionId, hook.capabilityKey) ||
+      quote.targetCardInstanceId !== target.instanceId ||
+      quote.targetDefinitionId !== target.definitionId ||
+      quote.creditCost !== hook.cost.credits ||
+      m?.creditCost !== quote.creditCost ||
       m.maintenanceSourceCardId !== source.instanceId ||
       m.sourceCardInstanceId !== source.instanceId ||
       target.instanceId !== m.targetCardInstanceId ||
@@ -94,6 +114,7 @@ export function currentCorpHandArchiveChoiceFacts(
       source,
       mode,
       cards: [{ option: recover, card: target }],
+      recoveryQuote: quote,
     };
   }
   const ability = corpHandArchiveFunction(source.definitionId),
@@ -183,15 +204,10 @@ export function currentCorpHandArchiveChoiceFacts(
     return fail();
   return { choice: c, source, mode, cards };
 }
-export function corpHandArchiveRecoveryDecision(input: AiDecisionInput) {
-  return input.playerView.own.gripOrHq.length <
-    input.playerView.own.maxHandSize && input.playerView.own.credits >= 1
-    ? "recover"
-    : "pass";
-}
 export function currentCorpHandArchiveChoicePrice(
   input: AiDecisionInput,
   action: LegalAction,
+  selectedOptionIds?: readonly string[],
 ) {
   if (
     input.side !== "corp" ||
@@ -199,11 +215,23 @@ export function currentCorpHandArchiveChoicePrice(
   )
     return;
   const q = currentCorpHandArchiveChoiceFacts(input, action);
+  if (q.mode === "access_recovery") {
+    if (!selectedOptionIds) return;
+    if (
+      selectedOptionIds.length !== 1 ||
+      !["recover", "pass"].includes(selectedOptionIds[0]!)
+    )
+      throw unresolvedChoiceFailure(
+        input,
+        action,
+        "Price only the exact Hand-bound optional recovery decision.",
+      );
+    return {
+      credits:
+        selectedOptionIds[0] === "recover" ? q.recoveryQuote!.creditCost : 0,
+    };
+  }
   return {
-    credits:
-      q.mode === "access_recovery" &&
-      corpHandArchiveRecoveryDecision(input) === "recover"
-        ? 1
-        : 0,
+    credits: 0,
   };
 }

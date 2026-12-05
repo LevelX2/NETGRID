@@ -17,6 +17,7 @@ import {
 import {
   type RunnerInformationBoundaryReassessmentSignal,
   type RunnerPlanDomain,
+  type RunnerRunWindowSignal,
   type RunnerPressureSignal,
   type RunnerRemoteContestSignal,
   type RunnerRunAccessCommitmentSignal,
@@ -50,7 +51,26 @@ export function activeRunRootPlan(
     runnerRunExposeViewingBinding(input, previous, undefined);
     return undefined;
   }
+  const selectedExecutor = previous.instances.find(
+    (p) => p.instanceId === previous.executorInstanceId,
+  );
+  const selectedWindow = selectedExecutor?.moduleState as
+    | { kind?: string; signal?: RunnerRunWindowSignal }
+    | undefined;
+  const boundRunRoot =
+    selectedExecutor?.moduleId === "runner.convert_run_window" &&
+    selectedWindow?.kind === "run_window" &&
+    selectedWindow.signal?.windowId === `run:${input.playerView.run?.runId}` &&
+    selectedWindow.signal.serverId === serverId &&
+    selectedWindow.signal.leafPlanInstanceId === selectedExecutor.instanceId &&
+    selectedWindow.signal.rootPlanInstanceId ===
+      previous.rootForegroundInstanceId
+      ? previous.instances.find(
+          (p) => p.instanceId === previous.rootForegroundInstanceId,
+        )
+      : undefined;
   const candidates = [
+    boundRunRoot,
     previous.instances.find(
       (instance) =>
         instance.instanceId === previous.executorInstanceId &&

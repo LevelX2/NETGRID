@@ -50,11 +50,11 @@ describe("card image lookup", () => {
   it.each(["netgrid", "personal"] as const)(
     "uses the other source only when the preferred %s face is absent",
     async (source) => {
-      const store = await personalFace("onr_v1_188_ai-chief-financial-officer");
+      const store = await personalFace("onr_v1_281_accounts-receivable");
       await expect(
         lookupCardImage(
-          "400",
-          `http://netgrid.local/api/card-images/400?source=${source}`,
+          "493",
+          `http://netgrid.local/api/card-images/493?source=${source}`,
           { personalStore: store },
         ),
       ).resolves.toMatchObject({ kind: "personal" });
@@ -263,8 +263,8 @@ describe("card image lookup", () => {
     const root = await temporaryRoot();
     await expect(
       lookupCardImage(
-        "213",
-        "http://netgrid.local/api/card-images/213?skin=de&v=test",
+        "2",
+        "http://netgrid.local/api/card-images/2?skin=de&v=test",
         { personalStore: new CardImageStore({ root }) },
       ),
     ).resolves.toBeNull();
@@ -290,7 +290,7 @@ describe("card image lookup", () => {
 
     const image = await lookupCardImage(
       "400",
-      "http://netgrid.local/api/card-images/400?variant=preview&collectionRevision=1",
+      "http://netgrid.local/api/card-images/400?variant=preview&collectionRevision=1&source=personal",
       { personalStore: new CardImageStore({ root }) },
     );
 
@@ -306,14 +306,14 @@ describe("card image lookup", () => {
     await expect(
       lookupCardImage(
         "400",
-        "http://netgrid.local/api/card-images/400?skin=de&variant=preview&collectionRevision=1",
+        "http://netgrid.local/api/card-images/400?skin=de&variant=preview&collectionRevision=1&source=personal",
         { personalStore: new CardImageStore({ root }) },
       ),
     ).resolves.toMatchObject({ kind: "localized_de" });
     await expect(
       lookupCardImage(
         "400",
-        "http://netgrid.local/api/card-images/400?skin=fr&variant=preview&collectionRevision=1",
+        "http://netgrid.local/api/card-images/400?skin=fr&variant=preview&collectionRevision=1&source=personal",
         { personalStore: new CardImageStore({ root }) },
       ),
     ).resolves.toMatchObject({ kind: "personal", collectionRevision: 1 });
@@ -351,7 +351,7 @@ describe("card image lookup", () => {
     await expect(
       lookupCardImage(
         "400",
-        "http://netgrid.local/api/card-images/400?variant=thumb&collectionRevision=0",
+        "http://netgrid.local/api/card-images/400?variant=thumb&collectionRevision=0&source=personal",
         { personalStore: store },
       ),
     ).resolves.toMatchObject({
@@ -383,7 +383,7 @@ describe("card image lookup", () => {
     const root = await temporaryRoot();
 
     await expect(
-      lookupCardImage("213", "http://netgrid.local/api/card-images/213", {
+      lookupCardImage("493", "http://netgrid.local/api/card-images/493", {
         personalStore: new CardImageStore({ root }),
       }),
     ).resolves.toBeNull();

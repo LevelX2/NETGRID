@@ -11,13 +11,26 @@ export const cardSpec = {
   text: {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
-      "[4], [T]: Access two additional cards from R&D. Use this ability only when accessing cards from R&D. Hidden resources are installed face down, but are put into the heap face up.",
+      "[4], [T]: Access two additional cards from R&D. Use this ability only when accessing cards from R&D.\n\n(Hidden resources are installed face down and enter the heap face up.)",
     capabilityText: [
       {
         capabilityKey: capabilityKey("rd_access_start_add_two_accesses"),
-        actionLabel: "R&D Mole: zwei zusaetzliche R&D-Karten accessen",
+        actionLabel: "Access two additional cards from R&D",
       },
     ],
+    localizations: {
+      de: {
+        title: "R&D-Maulwurf",
+        rulesText:
+          "[4], [T]: Greife auf zwei zusätzliche R&D-Karten zu. Nur beim Zugriff auf R&D nutzbar.\n\n(Verdeckte Ressourcen werden verdeckt installiert und offen in den Heap gelegt.)",
+        capabilityText: [
+          {
+            capabilityKey: capabilityKey("rd_access_start_add_two_accesses"),
+            actionLabel: "Auf zwei weitere R&D-Karten zugreifen",
+          },
+        ],
+      },
+    },
   },
   rules: {
     schemaVersion: "card-rules-v1",

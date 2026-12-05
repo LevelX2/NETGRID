@@ -12,6 +12,13 @@ export const cardSpec = {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
       "Suffer any amount of brain damage, but not enough to flatline you or to reduce your hand size to less than 0. Gain [4] for each point of brain damage you suffer in this way. This damage cannot be prevented.",
+    localizations: {
+      de: {
+        title: "Her mit dem ’Drine",
+        rulesText:
+          "Erleide beliebig viel unverhinderbaren Hirnschaden, ohne zu flatlinen oder deine maximale Handgröße unter 0 zu senken. Erhalte dafür je Schadenspunkt 4 Credits.",
+      },
+    },
   },
   rules: {
     schemaVersion: "card-rules-v1",

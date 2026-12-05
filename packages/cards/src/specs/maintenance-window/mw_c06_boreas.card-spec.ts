@@ -11,11 +11,13 @@ export const cardSpec = {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
       "While Boreas is the outermost piece of ice on its data fort, it has +2 strength.\n\n→ End the run.",
+    flavorText: "A wind whistled outside the gate that no forecast had predicted.",
     localizations: {
       de: {
         title: "Boreas",
         rulesText:
           "Solange Boreas das äußerste ICE seines Datenforts ist, hat es +2 Stärke.\n\n→ Beende den Run.",
+        flavorText: "Vor dem Tor pfiff ein Wind, der auf keinem Wetterplan stand.",
       },
     },
   },

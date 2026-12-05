@@ -113,7 +113,7 @@ export function visibleBreakerEncounterQuote(params: {
   selectedSubtype?: string;
   iceDefinitionId: CardDefinitionId;
   iceInstanceId?: string;
-  outerIceCount?: number | undefined;
+  iceGeometry?: import("@netgrid/shared").IceEncounterGeometry | undefined;
   iceSubtypes?: readonly string[];
   subroutines?: readonly VisibleEffectiveSubroutine[];
   randomRunStrengthState?:
@@ -298,7 +298,7 @@ function effectiveStrength(params: {
   selectedTargetCardId?: CardInstanceId;
   iceInstanceId?: string;
   iceSubtypes?: readonly string[];
-  outerIceCount?: number | undefined;
+  iceGeometry?: import("@netgrid/shared").IceEncounterGeometry | undefined;
 }): number | undefined {
   const bonus = icebreakerEncounterStrengthFromFacts(
     params.breakerDefinitionId,

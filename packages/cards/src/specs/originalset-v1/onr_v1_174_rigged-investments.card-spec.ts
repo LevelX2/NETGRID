@@ -11,7 +11,14 @@ export const cardSpec = {
   text: {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
-      "Put [12] from the bank on Rigged Investments when it is installed. At the start of each of your turns, take [1] from Rigged Investments. When all the bits have been removed, trash Rigged Investments.",
+      "Put [12] from the bank on Rigged Investments when it is installed.\n\nAt the start of each of your turns, take [1] from Rigged Investments.\n\nWhen all the bits have been removed, trash Rigged Investments.",
+    localizations: {
+      de: {
+        title: "Manipulierte Anlagen",
+        rulesText:
+          "Lege beim Installieren [12] aus der Bank darauf.\n\nNimm zu Beginn jedes deiner Züge [1] davon.\n\nSind alle Credits entfernt, trashe diese Karte.",
+      },
+    },
   },
   rules: {
     schemaVersion: "card-rules-v1",

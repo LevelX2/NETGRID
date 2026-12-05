@@ -1,0 +1,94 @@
+import { capabilityKey, cardDefinitionId, type CardSpec } from "../..";
+
+export const cardSpec = {
+  schemaVersion: "card-spec-v1",
+  identity: {
+    cardDefinitionId: cardDefinitionId(1188),
+    title: "Misdirection",
+    side: "runner",
+    cardType: "program",
+  },
+  text: {
+    schemaVersion: "canonical-card-text-v1",
+    rulesText:
+      "Put [2] from the bank on Misdirection when it is installed. Use these bits only to pay for using icebreakers during runs, but not for using noisy icebreakers. At the start of each run, place [1] on Misdirection from the bit bank.",
+    localizations: {
+      de: {
+        title: "Misdirection",
+        rulesText:
+          "Lege bei der Installation von Misdirection [2] aus der Bank darauf. Verwende diese Credits nur für Icebreaker während eines Runs, jedoch nicht für verrauschte Icebreaker. Lege zu Beginn jedes Runs [1] aus der Bank darauf.",
+      },
+    },
+  },
+  rules: {
+    schemaVersion: "card-rules-v1",
+    references: [
+      {
+        source: "card_text",
+        reference:
+          "docs/source/PrivateScans/expansions/repeat-intrusion-patterns/originals/NR_v2.24.RepeatIntrusionPatterns-R.pdf#page=2",
+        note: "RIP-R011; Repeat Intrusion Patterns V0.5; R. G. Flack, 1999. Values and rules visually verified against the original PDF.",
+      },
+    ],
+  },
+  engine: {
+    schemaVersion: "card-mechanical-spec-v1",
+    characteristics: {
+      faction: "onr1996_neutral",
+      subtypes: ["stealth"],
+      numeric: {
+        installCost: 4,
+        memoryCost: 1,
+        rezCost: null,
+        trashCost: null,
+        advancementRequirement: null,
+        agendaPoints: null,
+      },
+      playCost: null,
+      strength: {
+        kind: "not_applicable",
+      },
+    },
+    lifecycle: {
+      on_install: [
+        {
+          kind: "add_hosted_credits",
+          target: "source",
+          amount: 2,
+          visibility: "public",
+        },
+      ],
+      on_runner_run_start: [
+        {
+          effects: [
+            {
+              kind: "add_hosted_credits",
+              target: "source",
+              amount: 1,
+              visibility: "public",
+            },
+          ],
+        },
+      ],
+    },
+    restrictedHostedCreditSource: {
+      counterType: "bit",
+      usableFor: ["using_icebreaker_during_run_non_noisy"],
+      availability: "runner_installed",
+      onEmpty: "retain",
+    },
+  },
+  printings: [
+    {
+      schemaVersion: "printing-spec-v1",
+      printingId: "repeat_intrusion_patterns_rip-r011",
+      setId: "repeat-intrusion-patterns",
+      collectorNumber: "RIP-R011",
+      rarity: "common",
+    },
+  ],
+  publication: {
+    schemaVersion: "card-publication-v1",
+    status: "active",
+  },
+} satisfies CardSpec;

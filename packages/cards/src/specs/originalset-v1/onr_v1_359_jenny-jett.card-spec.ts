@@ -11,7 +11,7 @@ export const cardSpec = {
   text: {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
-      "Whenever the Runner passes the last piece of ice on this fort or declares a run on it when it has no ice, you may choose an ice card stored in HQ. Install that piece of ice on this fort in the innermost position, paying an installation cost of [1] for each piece of ice already on the fort. Runner is now considered to be approaching that piece of ice. Use this ability only once during each run on this fort.",
+      "Once per run on this fort, when Runner passes its last ice or starts a run on it with no ice, you may install ice from HQ in its innermost position. Pay [1] per ice already on the fort. Runner is now approaching the new ice.",
     localizations: {
       de: {
         title: "Jenny Jett",

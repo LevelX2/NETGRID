@@ -12,6 +12,13 @@ export const cardSpec = {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
       "Make a run on HQ. If run is successful, do not access cards from HQ; instead, pay any number of bits to force the Corp to lose that many bits.",
+    localizations: {
+      de: {
+        title: "Priorität: Totalschaden",
+        rulesText:
+          "Führe einen Run auf HQ durch.\nGreife bei einem erfolgreichen Run nicht auf Karten von HQ zu; bezahle stattdessen beliebig viele Credits, damit die Korp ebenso viele Credits verliert.",
+      },
+    },
   },
   rules: {
     schemaVersion: "card-rules-v1",

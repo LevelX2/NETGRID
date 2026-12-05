@@ -16,10 +16,23 @@ export const cardSpec = {
         capabilityKey: capabilityKey(
           "abilities_activated_runner_main_gain_credits",
         ),
-        actionLabel:
-          "Silicon Saloon Franchise: 1 Credit nehmen und 1 Karte ziehen",
+        actionLabel: "Gain 1 credit and draw a card",
       },
     ],
+    localizations: {
+      de: {
+        title: "Silicon-Saloon-Filiale",
+        rulesText: "A: Erhalte [1] und ziehe eine Karte.",
+        capabilityText: [
+          {
+            capabilityKey: capabilityKey(
+              "abilities_activated_runner_main_gain_credits",
+            ),
+            actionLabel: "1 Credit erhalten und eine Karte ziehen",
+          },
+        ],
+      },
+    },
   },
   rules: {
     schemaVersion: "card-rules-v1",

@@ -11,7 +11,14 @@ export const cardSpec = {
   text: {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
-      "After the turn in which you install Viacox, you gain an action during each of your turns, which you must take if possible. Roll a die at the start of each of your turns to find out what the action is. On a 1, draw a card. On a 2, gain [1]. On a 3, make a run on R&D. On a 4, make a run on HQ. On a 5, make a run on a subsidiary data fort. On a 6, reveal a card to the Corp at random from your hand, and play or install that card.",
+      "Starting on your next turn, gain an extra action each turn, which you must use if possible. Roll a die at turn start for its type:\n1: Draw a card. 2: Gain [1].\n3: Run R&D. 4: Run HQ.\n5: Run a subsidiary data fort.\n6: Reveal a random card from your hand to the Corp and play or install it.",
+    localizations: {
+      de: {
+        title: "Pakt mit Viacox",
+        rulesText:
+          "Ab deinem nächsten Zug erhältst du je Zug eine zusätzliche Aktion, die du nach Möglichkeit nutzen musst. Würfle zu Zugbeginn für ihre Art:\n1: Karte ziehen. 2: [1] erhalten.\n3: Run auf R&D. 4: Run auf HQ.\n5: Run auf ein Neben-Datenfort.\n6: Zeige der Korp eine zufällige Handkarte und spiele oder installiere sie.",
+      },
+    },
   },
   rules: {
     schemaVersion: "card-rules-v1",

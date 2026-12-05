@@ -27,6 +27,8 @@ import type {
 export type RuntimeEffectCollector = ResolvedGameEffect[];
 
 export type CardImplementationRuntimeCoreDependencies = {
+  /** Required when emitting a count-only activated draw cost quote. */
+  cloneStateForQuote?: (state: GameState) => GameState;
   quotePrepaidRunRoutes?: (
     state: GameState,
     sourceId: CardInstanceId,

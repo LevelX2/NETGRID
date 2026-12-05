@@ -135,8 +135,8 @@ export function sanitizeVisibleEffectiveIceRunQuote(
     !isSignedSafeInteger(value.effectiveStrength) ||
     (value.encounterStrength !== undefined &&
       !isSignedSafeInteger(value.encounterStrength)) ||
-    (value.outerIceCount !== undefined &&
-      !isNonNegativeSafeInteger(value.outerIceCount)) ||
+    (value.iceGeometry !== undefined &&
+      !validIceEncounterGeometry(value.iceGeometry)) ||
     !subroutines ||
     subroutines.some((subroutine) => subroutine === undefined) ||
     (value.breakSubroutineAdditionalCostPerSubroutine !== undefined &&
@@ -161,8 +161,11 @@ export function sanitizeVisibleEffectiveIceRunQuote(
       ? { runnerStrengthReductionsIgnored: true as const }
       : {}),
     effectiveStrength: value.effectiveStrength,
-    ...(value.outerIceCount !== undefined
-      ? { outerIceCount: value.outerIceCount }
+    ...(value.iceGeometry !== undefined
+      ? {
+          iceGeometry:
+            value.iceGeometry as import("@netgrid/shared").IceEncounterGeometry,
+        }
       : {}),
     ...(value.encounterStrength !== undefined
       ? { encounterStrength: value.encounterStrength }
@@ -538,6 +541,18 @@ function sanitizeCardDefinitionIds(value: unknown): number[] | undefined {
 
 function isPlainObjectRecord(value: unknown): value is Record<string, unknown> {
   return Boolean(value) && typeof value === "object" && !Array.isArray(value);
+}
+
+function validIceEncounterGeometry(
+  value: unknown,
+): value is import("@netgrid/shared").IceEncounterGeometry {
+  if (!isPlainObjectRecord(value)) return false;
+  if (value.kind === "temporary") return Object.keys(value).length === 1;
+  return (
+    value.kind === "installed" &&
+    Object.keys(value).length === 2 &&
+    isNonNegativeSafeInteger(value.outerIceCount)
+  );
 }
 
 function isNonEmptyString(value: unknown): value is string {

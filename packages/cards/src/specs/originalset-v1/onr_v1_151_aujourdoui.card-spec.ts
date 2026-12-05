@@ -17,9 +17,24 @@ export const cardSpec = {
         capabilityKey: capabilityKey(
           "abilities_activated_runner_main_look_top_stack_take_matching",
         ),
-        actionLabel: "Aujourd’Oui: Top 5 nach Programmen prüfen",
+        actionLabel: "Inspect the top five cards for programs",
       },
     ],
+    localizations: {
+      de: {
+        title: "Aujourd’Oui",
+        rulesText:
+          "A: Sieh dir die obersten fünf Karten deines Stacks an. Du darfst beliebig viele Programme darunter auf die Hand nehmen. Bezahle je [1] und zeige sie der Korp. Mische deinen Stack.",
+        capabilityText: [
+          {
+            capabilityKey: capabilityKey(
+              "abilities_activated_runner_main_look_top_stack_take_matching",
+            ),
+            actionLabel: "Oberste fünf Karten nach Programmen durchsuchen",
+          },
+        ],
+      },
+    },
   },
   rules: {
     schemaVersion: "card-rules-v1",

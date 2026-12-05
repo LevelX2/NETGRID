@@ -20,10 +20,28 @@
     {
       "id": "product_optional",
       "description": "Eigene redistribuierbare Anzeigeassets, die nur über einen ausdrücklichen Produktentscheid ausgeliefert werden.",
-      "paths": ["data/card-assets/maintenance-window/cards.images.json"],
+      "paths": [
+        "data/card-assets/maintenance-window/cards.images.json",
+        "data/card-assets/runner-preps/cards.images.json",
+        "data/card-assets/runner-programs/cards.images.json",
+        "data/card-assets/runner-hardware/cards.images.json",
+        "data/card-assets/runner-resources/cards.images.json",
+        "data/card-assets/corporation-ice/cards.images.json",
+        "data/card-assets/corporation-nodes/cards.images.json",
+        "data/card-assets/corporation-agendas/cards.images.json",
+        "data/card-assets/corporation-upgrades/cards.images.json"
+      ],
       "patterns": [
         "data/card-assets/localized/de/**",
-        "data/local-assets/card-images/generated-maintenance-window/*.png"
+        "data/local-assets/card-images/generated-maintenance-window/*.png",
+        "data/local-assets/card-images/generated-runner-preps/*.png",
+        "data/local-assets/card-images/generated-runner-programs/*.png",
+        "data/local-assets/card-images/generated-runner-hardware/*.png",
+        "data/local-assets/card-images/generated-runner-resources/*.png",
+        "data/local-assets/card-images/generated-corporation-ice/*.png",
+        "data/local-assets/card-images/generated-corporation-nodes/*.png",
+        "data/local-assets/card-images/generated-corporation-agendas/*.png",
+        "data/local-assets/card-images/generated-corporation-upgrades/*.png"
       ]
     },
     {
@@ -32,6 +50,10 @@
       "patterns": [
         "data/ai/**",
         "data/card-assets/*.json",
+        "data/card-assets/runner-preps/art/**",
+        "data/card-assets/runner-programs/art/**",
+        "data/card-assets/runner-hardware/art/**",
+        "data/card-assets/runner-resources/art/**",
         "data/card-import/**",
         "data/decks/**",
         "data/local-assets/card-images/generated-*/**",

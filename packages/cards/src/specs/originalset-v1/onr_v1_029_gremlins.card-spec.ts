@@ -11,7 +11,14 @@ export const cardSpec = {
   text: {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
-      "Whenever you make a successful run on HQ, give the Corp a Gremlin counter. Every two Gremlin counters decrease the Corp’s hand size by 1. The Corp may remove all Virus counters by forgoing its next three actions.",
+      "Whenever you make a successful run on HQ, give the Corp a Gremlin counter. Every two Gremlin counters decrease the Corp’s hand size by 1.\n\n(The Corp may remove all Virus counters by forgoing its next three actions.)",
+    localizations: {
+      de: {
+        title: "Gremlins",
+        rulesText:
+          "Nach jedem erfolgreichen Run auf HQ erhält die Korp einen Gremlin-Counter. Für je zwei Gremlin-Counter hat sie 1 weniger Handgröße.\n\n(Die Korp darf alle Virus-Counter entfernen; dafür setzt sie ihre nächsten drei Aktionen aus.)",
+      },
+    },
   },
   rules: {
     schemaVersion: "card-rules-v1",

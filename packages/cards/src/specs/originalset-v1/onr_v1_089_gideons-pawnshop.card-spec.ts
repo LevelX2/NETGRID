@@ -11,6 +11,13 @@ export const cardSpec = {
   text: {
     schemaVersion: "canonical-card-text-v1",
     rulesText: "Search your heap for a card and bring it into your hand.",
+    localizations: {
+      de: {
+        title: "Gideons Pfandhaus",
+        rulesText:
+          "Durchsuche deinen Heap nach einer Karte und nimm sie auf deine Hand.",
+      },
+    },
   },
   rules: {
     schemaVersion: "card-rules-v1",

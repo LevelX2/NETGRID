@@ -70,10 +70,10 @@ Identität bleibt verborgen. Beim neu entworfenen Wall-ICE genügt die
 | K3 | Sibyl | Korp, ICE: Code Gate | Rez 1, Stärke 3, Zahlungsalternative 2 |
 | K4 | Reserve Substation | Korp, Node, einzigartig | Rez 2, Trash 3, Vorrat 5 |
 | K5 | Pressure Valve | Korp, Upgrade, einzigartig | Rez 1, Trash 2, Aktivierung 1 plus Selbsttrash |
-| K6 | Work Order | Korp, Operation | Spielen 0, sofortiger Rezrabatt 3 |
+| K6 | Switch It On, Please | Korp, Operation | Spielen 0, sofortiger Rezrabatt 3 |
 | R1 | Lattice | Runner, Programm: Icebreaker | Installation 3, MU 1, Stärke 1 |
 | R2 | Faultline | Runner, Programm | Installation 2, MU 1, Selbsttrash für ICE-Stärke minus 3 |
-| R3 | Buffer Core | Runner, Hardware | Installation 3, MU plus 1, Vorrat 3 |
+| R3 | Aster B-3 | Runner, Hardware | Installation 3, MU plus 1, Vorrat 3 |
 | R4 | Dr. Imani’s Backstreet Workshop | Runner, Ressource, einzigartig | Installation 2, Programminstallation aus der Hand minus 1 |
 | R5 | Crosswire | Runner, Prep | Spielen 2, ein Run mit ICE-Stärke minus 1 |
 | R6 | Cashout | Runner, Prep | Spielen 1, optionaler vollständiger Zugriffsersatz gegen 4 Credits |
@@ -170,7 +170,7 @@ passenden Breaker kann der Runner für zwei freie Credits passieren.
 Ein passender Breaker kann günstiger sein. Die Entscheidung wird direkt
 bei der Subroutine getroffen; es bleibt kein Zusatzstatus zurück.
 
-Eine Subroutinengebühr ist keine Icebreaker-Fähigkeit. Buffer Core darf
+Eine Subroutinengebühr ist keine Icebreaker-Fähigkeit. Aster B-3 darf
 sie nicht bezahlen. Lattice benötigt an Sibyl drei Breaker-Credits für
 Pumpen und Brechen; die Alternative benötigt zwei frei verwendbare Credits.
 
@@ -249,7 +249,7 @@ Gebrochene Subroutinen werden nicht wiederhergestellt.
 **Schwach:** Der Runnerbreaker ist ohnehin stark genug oder kann die
 Mehrkosten problemlos zahlen.
 
-## K6 Work Order
+## K6 Switch It On, Please
 
 **Operation. Spielkosten 0. Eine normale Spielaktion.**
 
@@ -268,7 +268,7 @@ liefert sofort zwei freie Credits und eine Karte.
 
 ### Balancing und Merklast
 
-Work Order spart höchstens drei Credits und erlaubt den Rez sofort bei
+Switch It On, Please spart höchstens drei Credits und erlaubt den Rez sofort bei
 Auflösung der Operation. Übrige Rezkosten müssen bezahlt werden.
 Nicht-Credit-Kosten werden durch den Rabatt nicht reduziert. Danach
 bleiben weder Frist noch Auftrag oder zusätzlicher Marker zurück.
@@ -361,7 +361,7 @@ Negative ICE-Stärke bleibt nach den vorhandenen Regeln möglich.
 **Schwach:** Mehrere passende Hindernisse oder ein schon ausreichend
 starker Breaker. Rückholen und mehrere Kopien benötigen eigene Gegenproben.
 
-## R3 Buffer Core
+## R3 Aster B-3
 
 **Hardware. Installation 3. +1 MU. Kein Deck-Subtyp.**
 
@@ -369,7 +369,7 @@ starker Breaker. Rückholen und mehrere Kopien benötigen eigene Gegenproben.
 
 > Du hast +1 MU.
 >
-> Wenn du Buffer Core installierst, lege 3 Credits aus der Bank darauf.
+> Wenn du Aster B-3 installierst, lege 3 Credits aus der Bank darauf.
 >
 > Du darfst diese Credits zum Bezahlen der Fähigkeiten deiner Icebreaker
 > verwenden.
@@ -529,10 +529,10 @@ Zugriff machen die Prämie unattraktiv.
 | Sibyl | Keiner | Entscheidung bei Auflösung der Subroutine |
 | Reserve Substation | Verbleibende Credits auf der Node | Keiner |
 | Pressure Valve | Keiner | +2 am aktuellen ICE bis Begegnungsende |
-| Work Order | Keiner | Sofortige Auflösung |
+| Switch It On, Please | Keiner | Sofortige Auflösung |
 | Lattice | Keiner | Aktuelle Pumpstärke wie bei bestehenden Breakern |
 | Faultline | Keiner | −3 am aktuellen ICE bis Begegnungsende |
-| Buffer Core | Verbleibende Credits auf der Hardware | Keiner |
+| Aster B-3 | Verbleibende Credits auf der Hardware | Keiner |
 | Dr. Imani’s Backstreet Workshop | Keiner; installierte Quelle ist sichtbar | Rabatt beim aktuellen Installieren |
 | Crosswire | Keiner | −1 für die Begegnungen des laufenden Runs |
 | Cashout | Keiner | Entscheidung vor den Zugriffen des laufenden Runs |
@@ -546,14 +546,14 @@ Aufräumaufgabe am Beginn des nächsten Zugs.
 ## Wichtige gemeinsame Balancingfragen
 
 **Korp-Reserve und sofortiger Rabatt.** Contingency Reserve kann drei,
-Reserve Substation fünf und Work Order drei Credits zu einer passenden
+Reserve Substation fünf und Switch It On, Please drei Credits zu einer passenden
 Finanzierung beitragen. Bei einem ICE mit zehn Credit-Rezkosten kann
-Work Order drei sparen; drei Agenda-Credits und vier Node-Credits bezahlen
+Switch It On, Please drei sparen; drei Agenda-Credits und vier Node-Credits bezahlen
 die restlichen sieben. Der eine nicht benötigte Node-Credit bleibt liegen.
 Diese Konzentration ist erlaubt und muss gegen die zuvor bezahlten
 Installationen, Node-Rezkosten, Agenda-Wertung und Karten bewertet werden.
 
-**Work Order und Rezerträge.** Ein ohnehin kostenloses Misleading Access
+**Switch It On, Please und Rezerträge.** Ein ohnehin kostenloses Misleading Access
 Menus erhält durch den Rabatt kein Geld. Seine eigene Rezfähigkeit kann
 trotzdem drei Credits liefern. Der Effekt ist getrennt von der
 Kostenreduktion zu zählen und darf nicht doppelt berechnet werden.
@@ -570,7 +570,7 @@ mehrere Karten und Installationen. Lockjaw und Clown bilden wichtige
 bestehende Alternativen; pauschale Wertvergleiche ohne konkrete Begegnung
 reichen nicht.
 
-**Buffer Core und Installationseffekte.** Es gibt drei Credits pro
+**Aster B-3 und Installationseffekte.** Es gibt drei Credits pro
 Installation, keine turnusmäßige Erneuerung. Neuinstallation verliert
 vorheriges Restguthaben und zahlt ihre normalen Kosten. Gratisinstallation
 und Wiederverwendung werden ausdrücklich mit vorhandenen Karten geprüft.

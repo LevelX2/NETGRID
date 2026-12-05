@@ -16,6 +16,13 @@ export const cardSpec = {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
       "Play only if you made a successful run on HQ this turn. Pay the rez cost of a piece of rezzed ice to trash it.",
+    localizations: {
+      de: {
+        title: "Kernbefehl: ICE abwerfen",
+        rulesText:
+          "Spiele diese Karte nur, wenn du in diesem Zug einen erfolgreichen Run auf HQ durchgeführt hast.\nBezahle die Rez-Kosten eines gerezzten ICE, um es zu trashen.",
+      },
+    },
   },
   rules: {
     schemaVersion: "card-rules-v1",

@@ -1,0 +1,1724 @@
+<!doctype html>
+<html lang="de">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>44 Upgrades – NETGRID</title>
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        background: #111b26;
+        color: #f0f3f5;
+        font:
+          16px/1.5 Arial,
+          sans-serif;
+      }
+      main {
+        max-width: 1700px;
+        margin: auto;
+        padding: 26px;
+      }
+      h1 {
+        font-size: 30px;
+        margin: 0 0 8px;
+      }
+      p,
+      small {
+        color: #b6c8d6;
+      }
+      .controls {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        margin: 12px 0;
+      }
+      button,
+      input {
+        font: inherit;
+        border: 1px solid #6c899d;
+        border-radius: 6px;
+        padding: 8px 13px;
+        background: #23364f;
+        color: #f5f7f8;
+      }
+      button {
+        cursor: pointer;
+      }
+      button[aria-pressed="true"] {
+        background: #b3d4ed;
+        color: #112b42;
+      }
+      input {
+        min-width: 0;
+        max-width: 100%;
+        width: 310px;
+      }
+      .cards {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+        gap: 22px;
+      }
+      article[hidden] {
+        display: none;
+      }
+      h2 {
+        font-size: 17px;
+        line-height: 1.3;
+        min-height: 44px;
+        margin: 0 0 7px;
+      }
+      article button {
+        padding: 0;
+        border: 0;
+        background: none;
+        width: 100%;
+      }
+      img {
+        display: block;
+        width: 100%;
+        height: auto;
+      }
+      dialog {
+        border: 1px solid #91afc3;
+        border-radius: 9px;
+        padding: 16px;
+        background: #192d43;
+        color: #f0f3f5;
+        max-width: 95vw;
+        max-height: 97vh;
+      }
+      dialog::backdrop {
+        background: #000c;
+      }
+      .lightbox {
+        display: grid;
+        justify-items: center;
+        gap: 10px;
+      }
+      dialog img {
+        width: auto;
+        max-width: 85vw;
+        height: auto;
+        max-height: 81vh;
+      }
+      a {
+        color: #b9daf5;
+      }
+      :focus-visible {
+        outline: 3px solid #edba88;
+        outline-offset: 3px;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1>Die 44 Upgrades der alten Sets</h1>
+      <p>
+        26 Originalset · 13 Proteus · 5 Classic.<br />Englische Vollkarten mit
+        den vorhandenen Illustrationen und Rahmen. Deutsche Fassungen zum
+        direkten Vergleich. Karte anklicken zum Vergrößern.
+      </p>
+      <div class="controls" aria-label="Kartensprache">
+        <button data-lang="en" aria-pressed="true">English</button
+        ><button data-lang="de" aria-pressed="false">Deutsch</button>
+      </div>
+      <div class="controls" aria-label="Set">
+        <button data-set-filter="all" aria-pressed="true">Alle Sets</button
+        ><button data-set-filter="originalset-v1" aria-pressed="false">
+          Originalset</button
+        ><button data-set-filter="proteus" aria-pressed="false">Proteus</button
+        ><button data-set-filter="classic" aria-pressed="false">Classic</button>
+      </div>
+      <div class="controls" aria-label="Namenssuche">
+        <input
+          id="search"
+          type="search"
+          placeholder="Deutscher oder englischer Name"
+          aria-label="Kartennamen suchen"
+        />
+      </div>
+      <p id="count" role="status" aria-live="polite"></p>
+      <section class="cards">
+        <article
+          data-language="en"
+          data-set="originalset-v1"
+          data-search="Aardvark Erdferkel"
+        >
+          <h2>Aardvark</h2>
+          <button class="open" aria-label="Aardvark groß ansehen">
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-corporation-upgrades/onr_v1_349_aardvark-en-b10888daa3402b50.png"
+              alt="Aardvark"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Originalset · 349 · EN</small>
+        </article>
+        <article
+          data-language="de"
+          data-set="originalset-v1"
+          data-search="Aardvark Erdferkel"
+          hidden
+        >
+          <h2>Erdferkel</h2>
+          <button class="open" aria-label="Erdferkel groß ansehen">
+            <img
+              loading="lazy"
+              src="../../../data/card-assets/localized/de/rendered/full/onr_v1_349_aardvark.png"
+              alt="Erdferkel"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Originalset · 349 · DE</small>
+        </article>
+        <article
+          data-language="en"
+          data-set="originalset-v1"
+          data-search="Antiquated Interface Routines Veraltete Schnittstellenroutinen"
+        >
+          <h2>Antiquated Interface Routines</h2>
+          <button
+            class="open"
+            aria-label="Antiquated Interface Routines groß ansehen"
+          >
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-corporation-upgrades/onr_v1_350_antiquated-interface-routines-en-a1acad787a57827a.png"
+              alt="Antiquated Interface Routines"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Originalset · 350 · EN</small>
+        </article>
+        <article
+          data-language="de"
+          data-set="originalset-v1"
+          data-search="Antiquated Interface Routines Veraltete Schnittstellenroutinen"
+          hidden
+        >
+          <h2>Veraltete Schnittstellenroutinen</h2>
+          <button
+            class="open"
+            aria-label="Veraltete Schnittstellenroutinen groß ansehen"
+          >
+            <img
+              loading="lazy"
+              src="../../../data/card-assets/localized/de/rendered/full/onr_v1_350_antiquated-interface-routines.png"
+              alt="Veraltete Schnittstellenroutinen"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Originalset · 350 · DE</small>
+        </article>
+        <article
+          data-language="en"
+          data-set="originalset-v1"
+          data-search="Bizarre Encryption Scheme Bizarre Verschlüsselung"
+        >
+          <h2>Bizarre Encryption Scheme</h2>
+          <button
+            class="open"
+            aria-label="Bizarre Encryption Scheme groß ansehen"
+          >
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-corporation-upgrades/onr_v1_351_bizarre-encryption-scheme-en-109991c671b0dda0.png"
+              alt="Bizarre Encryption Scheme"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Originalset · 351 · EN</small>
+        </article>
+        <article
+          data-language="de"
+          data-set="originalset-v1"
+          data-search="Bizarre Encryption Scheme Bizarre Verschlüsselung"
+          hidden
+        >
+          <h2>Bizarre Verschlüsselung</h2>
+          <button
+            class="open"
+            aria-label="Bizarre Verschlüsselung groß ansehen"
+          >
+            <img
+              loading="lazy"
+              src="../../../data/card-assets/localized/de/rendered/full/onr_v1_351_bizarre-encryption-scheme.png"
+              alt="Bizarre Verschlüsselung"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Originalset · 351 · DE</small>
+        </article>
+        <article
+          data-language="en"
+          data-set="originalset-v1"
+          data-search="Chester Mix Chester Mix"
+        >
+          <h2>Chester Mix</h2>
+          <button class="open" aria-label="Chester Mix groß ansehen">
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-corporation-upgrades/onr_v1_352_chester-mix-en-61be4a354e73449d.png"
+              alt="Chester Mix"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Originalset · 352 · EN</small>
+        </article>
+        <article
+          data-language="de"
+          data-set="originalset-v1"
+          data-search="Chester Mix Chester Mix"
+          hidden
+        >
+          <h2>Chester Mix</h2>
+          <button class="open" aria-label="Chester Mix groß ansehen">
+            <img
+              loading="lazy"
+              src="../../../data/card-assets/localized/de/rendered/full/onr_v1_352_chester-mix.png"
+              alt="Chester Mix"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Originalset · 352 · DE</small>
+        </article>
+        <article
+          data-language="en"
+          data-set="originalset-v1"
+          data-search="Chimera Chimäre"
+        >
+          <h2>Chimera</h2>
+          <button class="open" aria-label="Chimera groß ansehen">
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-corporation-upgrades/onr_v1_353_chimera-en-7f6c92a2448c296c.png"
+              alt="Chimera"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Originalset · 353 · EN</small>
+        </article>
+        <article
+          data-language="de"
+          data-set="originalset-v1"
+          data-search="Chimera Chimäre"
+          hidden
+        >
+          <h2>Chimäre</h2>
+          <button class="open" aria-label="Chimäre groß ansehen">
+            <img
+              loading="lazy"
+              src="../../../data/card-assets/localized/de/rendered/full/onr_v1_353_chimera.png"
+              alt="Chimäre"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Originalset · 353 · DE</small>
+        </article>
+        <article
+          data-language="en"
+          data-set="originalset-v1"
+          data-search="Crybaby Heulsuse"
+        >
+          <h2>Crybaby</h2>
+          <button class="open" aria-label="Crybaby groß ansehen">
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-corporation-upgrades/onr_v1_354_crybaby-en-4e97ff11c417e8f7.png"
+              alt="Crybaby"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Originalset · 354 · EN</small>
+        </article>
+        <article
+          data-language="de"
+          data-set="originalset-v1"
+          data-search="Crybaby Heulsuse"
+          hidden
+        >
+          <h2>Heulsuse</h2>
+          <button class="open" aria-label="Heulsuse groß ansehen">
+            <img
+              loading="lazy"
+              src="../../../data/card-assets/localized/de/rendered/full/onr_v1_354_crybaby.png"
+              alt="Heulsuse"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Originalset · 354 · DE</small>
+        </article>
+        <article
+          data-language="en"
+          data-set="originalset-v1"
+          data-search="Crystal Palace Station Grid Stationsnetz Crystal Palace"
+        >
+          <h2>Crystal Palace Station Grid</h2>
+          <button
+            class="open"
+            aria-label="Crystal Palace Station Grid groß ansehen"
+          >
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-corporation-upgrades/onr_v1_355_crystal-palace-station-grid-en-04d6fed61ca057d2.png"
+              alt="Crystal Palace Station Grid"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Originalset · 355 · EN</small>
+        </article>
+        <article
+          data-language="de"
+          data-set="originalset-v1"
+          data-search="Crystal Palace Station Grid Stationsnetz Crystal Palace"
+          hidden
+        >
+          <h2>Stationsnetz Crystal Palace</h2>
+          <button
+            class="open"
+            aria-label="Stationsnetz Crystal Palace groß ansehen"
+          >
+            <img
+              loading="lazy"
+              src="../../../data/card-assets/localized/de/rendered/full/onr_v1_355_crystal-palace-station-grid.png"
+              alt="Stationsnetz Crystal Palace"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Originalset · 355 · DE</small>
+        </article>
+        <article
+          data-language="en"
+          data-set="originalset-v1"
+          data-search="Dedicated Response Team Eingreifteam"
+        >
+          <h2>Dedicated Response Team</h2>
+          <button
+            class="open"
+            aria-label="Dedicated Response Team groß ansehen"
+          >
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-corporation-upgrades/onr_v1_356_dedicated-response-team-en-981422a01a821753.png"
+              alt="Dedicated Response Team"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Originalset · 356 · EN</small>
+        </article>
+        <article
+          data-language="de"
+          data-set="originalset-v1"
+          data-search="Dedicated Response Team Eingreifteam"
+          hidden
+        >
+          <h2>Eingreifteam</h2>
+          <button class="open" aria-label="Eingreifteam groß ansehen">
+            <img
+              loading="lazy"
+              src="../../../data/card-assets/localized/de/rendered/full/onr_v1_356_dedicated-response-team.png"
+              alt="Eingreifteam"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Originalset · 356 · DE</small>
+        </article>
+        <article
+          data-language="en"
+          data-set="originalset-v1"
+          data-search="Dieter Esslin Dieter Esslin"
+        >
+          <h2>Dieter Esslin</h2>
+          <button class="open" aria-label="Dieter Esslin groß ansehen">
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-corporation-upgrades/onr_v1_357_dieter-esslin-en-0253444a0b94b6fb.png"
+              alt="Dieter Esslin"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Originalset · 357 · EN</small>
+        </article>
+        <article
+          data-language="de"
+          data-set="originalset-v1"
+          data-search="Dieter Esslin Dieter Esslin"
+          hidden
+        >
+          <h2>Dieter Esslin</h2>
+          <button class="open" aria-label="Dieter Esslin groß ansehen">
+            <img
+              loading="lazy"
+              src="../../../data/card-assets/localized/de/rendered/full/onr_v1_357_dieter-esslin.png"
+              alt="Dieter Esslin"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Originalset · 357 · DE</small>
+        </article>
+        <article
+          data-language="en"
+          data-set="originalset-v1"
+          data-search="Dr. Dreff Dr. Dreff"
+        >
+          <h2>Dr. Dreff</h2>
+          <button class="open" aria-label="Dr. Dreff groß ansehen">
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-corporation-upgrades/onr_v1_358_dr-dreff-en-f36f779d4fb01ca6.png"
+              alt="Dr. Dreff"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Originalset · 358 · EN</small>
+        </article>
+        <article
+          data-language="de"
+          data-set="originalset-v1"
+          data-search="Dr. Dreff Dr. Dreff"
+          hidden
+        >
+          <h2>Dr. Dreff</h2>
+          <button class="open" aria-label="Dr. Dreff groß ansehen">
+            <img
+              loading="lazy"
+              src="../../../data/card-assets/localized/de/rendered/full/onr_v1_358_dr-dreff.png"
+              alt="Dr. Dreff"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Originalset · 358 · DE</small>
+        </article>
+        <article
+          data-language="en"
+          data-set="originalset-v1"
+          data-search="Jenny Jett Jenny Jett"
+        >
+          <h2>Jenny Jett</h2>
+          <button class="open" aria-label="Jenny Jett groß ansehen">
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-corporation-upgrades/onr_v1_359_jenny-jett-en-bee20f69851ddc5f.png"
+              alt="Jenny Jett"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Originalset · 359 · EN</small>
+        </article>
+        <article
+          data-language="de"
+          data-set="originalset-v1"
+          data-search="Jenny Jett Jenny Jett"
+          hidden
+        >
+          <h2>Jenny Jett</h2>
+          <button class="open" aria-label="Jenny Jett groß ansehen">
+            <img
+              loading="lazy"
+              src="../../../data/card-assets/localized/de/rendered/full/onr_v1_359_jenny-jett.png"
+              alt="Jenny Jett"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Originalset · 359 · DE</small>
+        </article>
+        <article
+          data-language="en"
+          data-set="originalset-v1"
+          data-search="Jerusalem City Grid Stadtnetz Jerusalem"
+        >
+          <h2>Jerusalem City Grid</h2>
+          <button class="open" aria-label="Jerusalem City Grid groß ansehen">
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-corporation-upgrades/onr_v1_360_jerusalem-city-grid-en-24c02263dc6adaf7.png"
+              alt="Jerusalem City Grid"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Originalset · 360 · EN</small>
+        </article>
+        <article
+          data-language="de"
+          data-set="originalset-v1"
+          data-search="Jerusalem City Grid Stadtnetz Jerusalem"
+          hidden
+        >
+          <h2>Stadtnetz Jerusalem</h2>
+          <button class="open" aria-label="Stadtnetz Jerusalem groß ansehen">
+            <img
+              loading="lazy"
+              src="../../../data/card-assets/localized/de/rendered/full/onr_v1_360_jerusalem-city-grid.png"
+              alt="Stadtnetz Jerusalem"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Originalset · 360 · DE</small>
+        </article>
+        <article
+          data-language="en"
+          data-set="originalset-v1"
+          data-search="Namatoki Plaza Namatoki Plaza"
+        >
+          <h2>Namatoki Plaza</h2>
+          <button class="open" aria-label="Namatoki Plaza groß ansehen">
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-corporation-upgrades/onr_v1_361_namatoki-plaza-en-86bcf13f059436d3.png"
+              alt="Namatoki Plaza"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Originalset · 361 · EN</small>
+        </article>
+        <article
+          data-language="de"
+          data-set="originalset-v1"
+          data-search="Namatoki Plaza Namatoki Plaza"
+          hidden
+        >
+          <h2>Namatoki Plaza</h2>
+          <button class="open" aria-label="Namatoki Plaza groß ansehen">
+            <img
+              loading="lazy"
+              src="../../../data/card-assets/localized/de/rendered/full/onr_v1_361_namatoki-plaza.png"
+              alt="Namatoki Plaza"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Originalset · 361 · DE</small>
+        </article>
+        <article
+          data-language="en"
+          data-set="originalset-v1"
+          data-search="New Galveston City Grid Stadtnetz New Galveston"
+        >
+          <h2>New Galveston City Grid</h2>
+          <button
+            class="open"
+            aria-label="New Galveston City Grid groß ansehen"
+          >
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-corporation-upgrades/onr_v1_362_new-galveston-city-grid-en-7ea7f03c613479e7.png"
+              alt="New Galveston City Grid"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Originalset · 362 · EN</small>
+        </article>
+        <article
+          data-language="de"
+          data-set="originalset-v1"
+          data-search="New Galveston City Grid Stadtnetz New Galveston"
+          hidden
+        >
+          <h2>Stadtnetz New Galveston</h2>
+          <button
+            class="open"
+            aria-label="Stadtnetz New Galveston groß ansehen"
+          >
+            <img
+              loading="lazy"
+              src="../../../data/card-assets/localized/de/rendered/full/onr_v1_362_new-galveston-city-grid.png"
+              alt="Stadtnetz New Galveston"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Originalset · 362 · DE</small>
+        </article>
+        <article
+          data-language="en"
+          data-set="originalset-v1"
+          data-search="Olivia Salazar Olivia Salazar"
+        >
+          <h2>Olivia Salazar</h2>
+          <button class="open" aria-label="Olivia Salazar groß ansehen">
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-corporation-upgrades/onr_v1_363_olivia-salazar-en-f54527a13d3db039.png"
+              alt="Olivia Salazar"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Originalset · 363 · EN</small>
+        </article>
+        <article
+          data-language="de"
+          data-set="originalset-v1"
+          data-search="Olivia Salazar Olivia Salazar"
+          hidden
+        >
+          <h2>Olivia Salazar</h2>
+          <button class="open" aria-label="Olivia Salazar groß ansehen">
+            <img
+              loading="lazy"
+              src="../../../data/card-assets/localized/de/rendered/full/onr_v1_363_olivia-salazar.png"
+              alt="Olivia Salazar"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Originalset · 363 · DE</small>
+        </article>
+        <article
+          data-language="en"
+          data-set="originalset-v1"
+          data-search="Omni Kismet, Ph.D. Omni Kismet, Ph.D."
+        >
+          <h2>Omni Kismet, Ph.D.</h2>
+          <button class="open" aria-label="Omni Kismet, Ph.D. groß ansehen">
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-corporation-upgrades/onr_v1_364_omni-kismet-ph-d-en-ea3b098851050dda.png"
+              alt="Omni Kismet, Ph.D."
+              width="756"
+              height="1056"
+            /></button
+          ><small>Originalset · 364 · EN</small>
+        </article>
+        <article
+          data-language="de"
+          data-set="originalset-v1"
+          data-search="Omni Kismet, Ph.D. Omni Kismet, Ph.D."
+          hidden
+        >
+          <h2>Omni Kismet, Ph.D.</h2>
+          <button class="open" aria-label="Omni Kismet, Ph.D. groß ansehen">
+            <img
+              loading="lazy"
+              src="../../../data/card-assets/localized/de/rendered/full/onr_v1_364_omni-kismet-ph-d.png"
+              alt="Omni Kismet, Ph.D."
+              width="756"
+              height="1056"
+            /></button
+          ><small>Originalset · 364 · DE</small>
+        </article>
+        <article
+          data-language="en"
+          data-set="originalset-v1"
+          data-search="Paris City Grid Stadtnetz Paris"
+        >
+          <h2>Paris City Grid</h2>
+          <button class="open" aria-label="Paris City Grid groß ansehen">
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-corporation-upgrades/onr_v1_365_paris-city-grid-en-bb901204c6de7a08.png"
+              alt="Paris City Grid"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Originalset · 365 · EN</small>
+        </article>
+        <article
+          data-language="de"
+          data-set="originalset-v1"
+          data-search="Paris City Grid Stadtnetz Paris"
+          hidden
+        >
+          <h2>Stadtnetz Paris</h2>
+          <button class="open" aria-label="Stadtnetz Paris groß ansehen">
+            <img
+              loading="lazy"
+              src="../../../data/card-assets/localized/de/rendered/full/onr_v1_365_paris-city-grid.png"
+              alt="Stadtnetz Paris"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Originalset · 365 · DE</small>
+        </article>
+        <article
+          data-language="en"
+          data-set="originalset-v1"
+          data-search="Red Herrings Falsche Fährten"
+        >
+          <h2>Red Herrings</h2>
+          <button class="open" aria-label="Red Herrings groß ansehen">
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-corporation-upgrades/onr_v1_366_red-herrings-en-4793a914ea4e021b.png"
+              alt="Red Herrings"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Originalset · 366 · EN</small>
+        </article>
+        <article
+          data-language="de"
+          data-set="originalset-v1"
+          data-search="Red Herrings Falsche Fährten"
+          hidden
+        >
+          <h2>Falsche Fährten</h2>
+          <button class="open" aria-label="Falsche Fährten groß ansehen">
+            <img
+              loading="lazy"
+              src="../../../data/card-assets/localized/de/rendered/full/onr_v1_366_red-herrings.png"
+              alt="Falsche Fährten"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Originalset · 366 · DE</small>
+        </article>
+        <article
+          data-language="en"
+          data-set="originalset-v1"
+          data-search="Rio de Janeiro City Grid Stadtnetz Rio de Janeiro"
+        >
+          <h2>Rio de Janeiro City Grid</h2>
+          <button
+            class="open"
+            aria-label="Rio de Janeiro City Grid groß ansehen"
+          >
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-corporation-upgrades/onr_v1_367_rio-de-janeiro-city-grid-en-99d3d9b58947455f.png"
+              alt="Rio de Janeiro City Grid"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Originalset · 367 · EN</small>
+        </article>
+        <article
+          data-language="de"
+          data-set="originalset-v1"
+          data-search="Rio de Janeiro City Grid Stadtnetz Rio de Janeiro"
+          hidden
+        >
+          <h2>Stadtnetz Rio de Janeiro</h2>
+          <button
+            class="open"
+            aria-label="Stadtnetz Rio de Janeiro groß ansehen"
+          >
+            <img
+              loading="lazy"
+              src="../../../data/card-assets/localized/de/rendered/full/onr_v1_367_rio-de-janeiro-city-grid.png"
+              alt="Stadtnetz Rio de Janeiro"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Originalset · 367 · DE</small>
+        </article>
+        <article
+          data-language="en"
+          data-set="originalset-v1"
+          data-search="Roving Submarine Mobiles U-Boot"
+        >
+          <h2>Roving Submarine</h2>
+          <button class="open" aria-label="Roving Submarine groß ansehen">
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-corporation-upgrades/onr_v1_368_roving-submarine-en-fe093f196c7ff3e8.png"
+              alt="Roving Submarine"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Originalset · 368 · EN</small>
+        </article>
+        <article
+          data-language="de"
+          data-set="originalset-v1"
+          data-search="Roving Submarine Mobiles U-Boot"
+          hidden
+        >
+          <h2>Mobiles U-Boot</h2>
+          <button class="open" aria-label="Mobiles U-Boot groß ansehen">
+            <img
+              loading="lazy"
+              src="../../../data/card-assets/localized/de/rendered/full/onr_v1_368_roving-submarine.png"
+              alt="Mobiles U-Boot"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Originalset · 368 · DE</small>
+        </article>
+        <article
+          data-language="en"
+          data-set="originalset-v1"
+          data-search="Singapore City Grid Stadtnetz Singapur"
+        >
+          <h2>Singapore City Grid</h2>
+          <button class="open" aria-label="Singapore City Grid groß ansehen">
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-corporation-upgrades/onr_v1_369_singapore-city-grid-en-edd2d8e8ef5ede99.png"
+              alt="Singapore City Grid"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Originalset · 369 · EN</small>
+        </article>
+        <article
+          data-language="de"
+          data-set="originalset-v1"
+          data-search="Singapore City Grid Stadtnetz Singapur"
+          hidden
+        >
+          <h2>Stadtnetz Singapur</h2>
+          <button class="open" aria-label="Stadtnetz Singapur groß ansehen">
+            <img
+              loading="lazy"
+              src="../../../data/card-assets/localized/de/rendered/full/onr_v1_369_singapore-city-grid.png"
+              alt="Stadtnetz Singapur"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Originalset · 369 · DE</small>
+        </article>
+        <article
+          data-language="en"
+          data-set="originalset-v1"
+          data-search="Tesseract Fort Construction Tesserakt-Fortbau"
+        >
+          <h2>Tesseract Fort Construction</h2>
+          <button
+            class="open"
+            aria-label="Tesseract Fort Construction groß ansehen"
+          >
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-corporation-upgrades/onr_v1_370_tesseract-fort-construction-en-2afabac8d6a453f3.png"
+              alt="Tesseract Fort Construction"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Originalset · 370 · EN</small>
+        </article>
+        <article
+          data-language="de"
+          data-set="originalset-v1"
+          data-search="Tesseract Fort Construction Tesserakt-Fortbau"
+          hidden
+        >
+          <h2>Tesserakt-Fortbau</h2>
+          <button class="open" aria-label="Tesserakt-Fortbau groß ansehen">
+            <img
+              loading="lazy"
+              src="../../../data/card-assets/localized/de/rendered/full/onr_v1_370_tesseract-fort-construction.png"
+              alt="Tesserakt-Fortbau"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Originalset · 370 · DE</small>
+        </article>
+        <article
+          data-language="en"
+          data-set="originalset-v1"
+          data-search="Tokyo-Chiba Infighting Machtkampf Tokio–Chiba"
+        >
+          <h2>Tokyo-Chiba Infighting</h2>
+          <button class="open" aria-label="Tokyo-Chiba Infighting groß ansehen">
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-corporation-upgrades/onr_v1_371_tokyo-chiba-infighting-en-6bcac658e69c705c.png"
+              alt="Tokyo-Chiba Infighting"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Originalset · 371 · EN</small>
+        </article>
+        <article
+          data-language="de"
+          data-set="originalset-v1"
+          data-search="Tokyo-Chiba Infighting Machtkampf Tokio–Chiba"
+          hidden
+        >
+          <h2>Machtkampf Tokio–Chiba</h2>
+          <button class="open" aria-label="Machtkampf Tokio–Chiba groß ansehen">
+            <img
+              loading="lazy"
+              src="../../../data/card-assets/localized/de/rendered/full/onr_v1_371_tokyo-chiba-infighting.png"
+              alt="Machtkampf Tokio–Chiba"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Originalset · 371 · DE</small>
+        </article>
+        <article
+          data-language="en"
+          data-set="originalset-v1"
+          data-search="Turbeau Delacroix Turbeau Delacroix"
+        >
+          <h2>Turbeau Delacroix</h2>
+          <button class="open" aria-label="Turbeau Delacroix groß ansehen">
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-corporation-upgrades/onr_v1_372_turbeau-delacroix-en-c03c6387a512f8db.png"
+              alt="Turbeau Delacroix"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Originalset · 372 · EN</small>
+        </article>
+        <article
+          data-language="de"
+          data-set="originalset-v1"
+          data-search="Turbeau Delacroix Turbeau Delacroix"
+          hidden
+        >
+          <h2>Turbeau Delacroix</h2>
+          <button class="open" aria-label="Turbeau Delacroix groß ansehen">
+            <img
+              loading="lazy"
+              src="../../../data/card-assets/localized/de/rendered/full/onr_v1_372_turbeau-delacroix.png"
+              alt="Turbeau Delacroix"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Originalset · 372 · DE</small>
+        </article>
+        <article
+          data-language="en"
+          data-set="originalset-v1"
+          data-search="Twenty-Four-Hour Surveillance 24-Stunden-Überwachung"
+        >
+          <h2>Twenty-Four-Hour Surveillance</h2>
+          <button
+            class="open"
+            aria-label="Twenty-Four-Hour Surveillance groß ansehen"
+          >
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-corporation-upgrades/onr_v1_373_twenty-four-hour-surveillance-en-74d4ce417f954418.png"
+              alt="Twenty-Four-Hour Surveillance"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Originalset · 373 · EN</small>
+        </article>
+        <article
+          data-language="de"
+          data-set="originalset-v1"
+          data-search="Twenty-Four-Hour Surveillance 24-Stunden-Überwachung"
+          hidden
+        >
+          <h2>24-Stunden-Überwachung</h2>
+          <button class="open" aria-label="24-Stunden-Überwachung groß ansehen">
+            <img
+              loading="lazy"
+              src="../../../data/card-assets/localized/de/rendered/full/onr_v1_373_twenty-four-hour-surveillance.png"
+              alt="24-Stunden-Überwachung"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Originalset · 373 · DE</small>
+        </article>
+        <article
+          data-language="en"
+          data-set="originalset-v1"
+          data-search="Washington, D.C., City Grid Stadtnetz Washington, D.C."
+        >
+          <h2>Washington, D.C., City Grid</h2>
+          <button
+            class="open"
+            aria-label="Washington, D.C., City Grid groß ansehen"
+          >
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-corporation-upgrades/onr_v1_374_washington-d-c-city-grid-en-0b614e36e303d057.png"
+              alt="Washington, D.C., City Grid"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Originalset · 374 · EN</small>
+        </article>
+        <article
+          data-language="de"
+          data-set="originalset-v1"
+          data-search="Washington, D.C., City Grid Stadtnetz Washington, D.C."
+          hidden
+        >
+          <h2>Stadtnetz Washington, D.C.</h2>
+          <button
+            class="open"
+            aria-label="Stadtnetz Washington, D.C. groß ansehen"
+          >
+            <img
+              loading="lazy"
+              src="../../../data/card-assets/localized/de/rendered/full/onr_v1_374_washington-d-c-city-grid.png"
+              alt="Stadtnetz Washington, D.C."
+              width="756"
+              height="1056"
+            /></button
+          ><small>Originalset · 374 · DE</small>
+        </article>
+        <article
+          data-language="en"
+          data-set="proteus"
+          data-search="Herman Revista Herman Revista"
+        >
+          <h2>Herman Revista</h2>
+          <button class="open" aria-label="Herman Revista groß ansehen">
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-corporation-upgrades/onr_proteus_060_herman-revista-en-4bf3fe9c6fadf0ea.png"
+              alt="Herman Revista"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Proteus · P060 · EN</small>
+        </article>
+        <article
+          data-language="de"
+          data-set="proteus"
+          data-search="Herman Revista Herman Revista"
+          hidden
+        >
+          <h2>Herman Revista</h2>
+          <button class="open" aria-label="Herman Revista groß ansehen">
+            <img
+              loading="lazy"
+              src="../../../data/card-assets/localized/de/rendered/full/onr_proteus_060_herman-revista.png"
+              alt="Herman Revista"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Proteus · P060 · DE</small>
+        </article>
+        <article
+          data-language="en"
+          data-set="proteus"
+          data-search="Lesley Major Lesley Major"
+        >
+          <h2>Lesley Major</h2>
+          <button class="open" aria-label="Lesley Major groß ansehen">
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-corporation-upgrades/onr_proteus_062_lesley-major-en-261c49c84fc5b3e4.png"
+              alt="Lesley Major"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Proteus · P062 · EN</small>
+        </article>
+        <article
+          data-language="de"
+          data-set="proteus"
+          data-search="Lesley Major Lesley Major"
+          hidden
+        >
+          <h2>Lesley Major</h2>
+          <button class="open" aria-label="Lesley Major groß ansehen">
+            <img
+              loading="lazy"
+              src="../../../data/card-assets/localized/de/rendered/full/onr_proteus_062_lesley-major.png"
+              alt="Lesley Major"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Proteus · P062 · DE</small>
+        </article>
+        <article
+          data-language="en"
+          data-set="proteus"
+          data-search="Lisa Blight Lisa Blight"
+        >
+          <h2>Lisa Blight</h2>
+          <button class="open" aria-label="Lisa Blight groß ansehen">
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-corporation-upgrades/onr_proteus_063_lisa-blight-en-85153b1a4128c853.png"
+              alt="Lisa Blight"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Proteus · P063 · EN</small>
+        </article>
+        <article
+          data-language="de"
+          data-set="proteus"
+          data-search="Lisa Blight Lisa Blight"
+          hidden
+        >
+          <h2>Lisa Blight</h2>
+          <button class="open" aria-label="Lisa Blight groß ansehen">
+            <img
+              loading="lazy"
+              src="../../../data/card-assets/localized/de/rendered/full/onr_proteus_063_lisa-blight.png"
+              alt="Lisa Blight"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Proteus · P063 · DE</small>
+        </article>
+        <article
+          data-language="en"
+          data-set="proteus"
+          data-search="Marcel DeSoleil Marcel DeSoleil"
+        >
+          <h2>Marcel DeSoleil</h2>
+          <button class="open" aria-label="Marcel DeSoleil groß ansehen">
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-corporation-upgrades/onr_proteus_064_marcel-desoleil-en-8a1734dcacbf5339.png"
+              alt="Marcel DeSoleil"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Proteus · P064 · EN</small>
+        </article>
+        <article
+          data-language="de"
+          data-set="proteus"
+          data-search="Marcel DeSoleil Marcel DeSoleil"
+          hidden
+        >
+          <h2>Marcel DeSoleil</h2>
+          <button class="open" aria-label="Marcel DeSoleil groß ansehen">
+            <img
+              loading="lazy"
+              src="../../../data/card-assets/localized/de/rendered/full/onr_proteus_064_marcel-desoleil.png"
+              alt="Marcel DeSoleil"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Proteus · P064 · DE</small>
+        </article>
+        <article
+          data-language="en"
+          data-set="proteus"
+          data-search="Networked Center Vernetzte Zentrale"
+        >
+          <h2>Networked Center</h2>
+          <button class="open" aria-label="Networked Center groß ansehen">
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-corporation-upgrades/onr_proteus_065_networked-center-en-6110fc339f870baf.png"
+              alt="Networked Center"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Proteus · P065 · EN</small>
+        </article>
+        <article
+          data-language="de"
+          data-set="proteus"
+          data-search="Networked Center Vernetzte Zentrale"
+          hidden
+        >
+          <h2>Vernetzte Zentrale</h2>
+          <button class="open" aria-label="Vernetzte Zentrale groß ansehen">
+            <img
+              loading="lazy"
+              src="../../../data/card-assets/localized/de/rendered/full/onr_proteus_065_networked-center.png"
+              alt="Vernetzte Zentrale"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Proteus · P065 · DE</small>
+        </article>
+        <article
+          data-language="en"
+          data-set="proteus"
+          data-search="Obfuscated Fortress Verschleierte Festung"
+        >
+          <h2>Obfuscated Fortress</h2>
+          <button class="open" aria-label="Obfuscated Fortress groß ansehen">
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-corporation-upgrades/onr_proteus_066_obfuscated-fortress-en-e65c7b12634fd024.png"
+              alt="Obfuscated Fortress"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Proteus · P066 · EN</small>
+        </article>
+        <article
+          data-language="de"
+          data-set="proteus"
+          data-search="Obfuscated Fortress Verschleierte Festung"
+          hidden
+        >
+          <h2>Verschleierte Festung</h2>
+          <button class="open" aria-label="Verschleierte Festung groß ansehen">
+            <img
+              loading="lazy"
+              src="../../../data/card-assets/localized/de/rendered/full/onr_proteus_066_obfuscated-fortress.png"
+              alt="Verschleierte Festung"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Proteus · P066 · DE</small>
+        </article>
+        <article
+          data-language="en"
+          data-set="proteus"
+          data-search="Panic Button Alarmknopf"
+        >
+          <h2>Panic Button</h2>
+          <button class="open" aria-label="Panic Button groß ansehen">
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-corporation-upgrades/onr_proteus_067_panic-button-en-e734aea51f9a79ca.png"
+              alt="Panic Button"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Proteus · P067 · EN</small>
+        </article>
+        <article
+          data-language="de"
+          data-set="proteus"
+          data-search="Panic Button Alarmknopf"
+          hidden
+        >
+          <h2>Alarmknopf</h2>
+          <button class="open" aria-label="Alarmknopf groß ansehen">
+            <img
+              loading="lazy"
+              src="../../../data/card-assets/localized/de/rendered/full/onr_proteus_067_panic-button.png"
+              alt="Alarmknopf"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Proteus · P067 · DE</small>
+        </article>
+        <article
+          data-language="en"
+          data-set="proteus"
+          data-search="Pavit Bharat Pavit Bharat"
+        >
+          <h2>Pavit Bharat</h2>
+          <button class="open" aria-label="Pavit Bharat groß ansehen">
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-corporation-upgrades/onr_proteus_069_pavit-bharat-en-f361b08519fd5bfb.png"
+              alt="Pavit Bharat"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Proteus · P069 · EN</small>
+        </article>
+        <article
+          data-language="de"
+          data-set="proteus"
+          data-search="Pavit Bharat Pavit Bharat"
+          hidden
+        >
+          <h2>Pavit Bharat</h2>
+          <button class="open" aria-label="Pavit Bharat groß ansehen">
+            <img
+              loading="lazy"
+              src="../../../data/card-assets/localized/de/rendered/full/onr_proteus_069_pavit-bharat.png"
+              alt="Pavit Bharat"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Proteus · P069 · DE</small>
+        </article>
+        <article
+          data-language="en"
+          data-set="proteus"
+          data-search="Rasmin Bridger Rasmin Bridger"
+        >
+          <h2>Rasmin Bridger</h2>
+          <button class="open" aria-label="Rasmin Bridger groß ansehen">
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-corporation-upgrades/onr_proteus_070_rasmin-bridger-en-5cc62ccf1e900b01.png"
+              alt="Rasmin Bridger"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Proteus · P070 · EN</small>
+        </article>
+        <article
+          data-language="de"
+          data-set="proteus"
+          data-search="Rasmin Bridger Rasmin Bridger"
+          hidden
+        >
+          <h2>Rasmin Bridger</h2>
+          <button class="open" aria-label="Rasmin Bridger groß ansehen">
+            <img
+              loading="lazy"
+              src="../../../data/card-assets/localized/de/rendered/full/onr_proteus_070_rasmin-bridger.png"
+              alt="Rasmin Bridger"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Proteus · P070 · DE</small>
+        </article>
+        <article
+          data-language="en"
+          data-set="proteus"
+          data-search="Raymond Ellison Raymond Ellison"
+        >
+          <h2>Raymond Ellison</h2>
+          <button class="open" aria-label="Raymond Ellison groß ansehen">
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-corporation-upgrades/onr_proteus_071_raymond-ellison-en-9e49add6b953ad85.png"
+              alt="Raymond Ellison"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Proteus · P071 · EN</small>
+        </article>
+        <article
+          data-language="de"
+          data-set="proteus"
+          data-search="Raymond Ellison Raymond Ellison"
+          hidden
+        >
+          <h2>Raymond Ellison</h2>
+          <button class="open" aria-label="Raymond Ellison groß ansehen">
+            <img
+              loading="lazy"
+              src="../../../data/card-assets/localized/de/rendered/full/onr_proteus_071_raymond-ellison.png"
+              alt="Raymond Ellison"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Proteus · P071 · DE</small>
+        </article>
+        <article
+          data-language="en"
+          data-set="proteus"
+          data-search="Research Bunker Forschungsbunker"
+        >
+          <h2>Research Bunker</h2>
+          <button class="open" aria-label="Research Bunker groß ansehen">
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-corporation-upgrades/onr_proteus_072_research-bunker-en-36164ff15f3483b2.png"
+              alt="Research Bunker"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Proteus · P072 · EN</small>
+        </article>
+        <article
+          data-language="de"
+          data-set="proteus"
+          data-search="Research Bunker Forschungsbunker"
+          hidden
+        >
+          <h2>Forschungsbunker</h2>
+          <button class="open" aria-label="Forschungsbunker groß ansehen">
+            <img
+              loading="lazy"
+              src="../../../data/card-assets/localized/de/rendered/full/onr_proteus_072_research-bunker.png"
+              alt="Forschungsbunker"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Proteus · P072 · DE</small>
+        </article>
+        <article
+          data-language="en"
+          data-set="proteus"
+          data-search="Simon Francisco Simon Francisco"
+        >
+          <h2>Simon Francisco</h2>
+          <button class="open" aria-label="Simon Francisco groß ansehen">
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-corporation-upgrades/onr_proteus_073_simon-francisco-en-1c548e4ca88fd553.png"
+              alt="Simon Francisco"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Proteus · P073 · EN</small>
+        </article>
+        <article
+          data-language="de"
+          data-set="proteus"
+          data-search="Simon Francisco Simon Francisco"
+          hidden
+        >
+          <h2>Simon Francisco</h2>
+          <button class="open" aria-label="Simon Francisco groß ansehen">
+            <img
+              loading="lazy"
+              src="../../../data/card-assets/localized/de/rendered/full/onr_proteus_073_simon-francisco.png"
+              alt="Simon Francisco"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Proteus · P073 · DE</small>
+        </article>
+        <article
+          data-language="en"
+          data-set="proteus"
+          data-search="Weapons Depot Waffendepot"
+        >
+          <h2>Weapons Depot</h2>
+          <button class="open" aria-label="Weapons Depot groß ansehen">
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-corporation-upgrades/onr_proteus_077_weapons-depot-en-431be2f6a2c26d3c.png"
+              alt="Weapons Depot"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Proteus · P077 · EN</small>
+        </article>
+        <article
+          data-language="de"
+          data-set="proteus"
+          data-search="Weapons Depot Waffendepot"
+          hidden
+        >
+          <h2>Waffendepot</h2>
+          <button class="open" aria-label="Waffendepot groß ansehen">
+            <img
+              loading="lazy"
+              src="../../../data/card-assets/localized/de/rendered/full/onr_proteus_077_weapons-depot.png"
+              alt="Waffendepot"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Proteus · P077 · DE</small>
+        </article>
+        <article
+          data-language="en"
+          data-set="classic"
+          data-search="London City Grid Stadtnetz London"
+        >
+          <h2>London City Grid</h2>
+          <button class="open" aria-label="London City Grid groß ansehen">
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-corporation-upgrades/onr_classic_020_london-city-grid-en-b1ad0c68229259e4.png"
+              alt="London City Grid"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Classic · C020 · EN</small>
+        </article>
+        <article
+          data-language="de"
+          data-set="classic"
+          data-search="London City Grid Stadtnetz London"
+          hidden
+        >
+          <h2>Stadtnetz London</h2>
+          <button class="open" aria-label="Stadtnetz London groß ansehen">
+            <img
+              loading="lazy"
+              src="../../../data/card-assets/localized/de/rendered/full/onr_classic_020_london-city-grid.png"
+              alt="Stadtnetz London"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Classic · C020 · DE</small>
+        </article>
+        <article
+          data-language="en"
+          data-set="classic"
+          data-search="Self-Destruct Selbstzerstörung"
+        >
+          <h2>Self-Destruct</h2>
+          <button class="open" aria-label="Self-Destruct groß ansehen">
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-corporation-upgrades/onr_classic_022_self-destruct-en-d870dfda328d57f2.png"
+              alt="Self-Destruct"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Classic · C022 · EN</small>
+        </article>
+        <article
+          data-language="de"
+          data-set="classic"
+          data-search="Self-Destruct Selbstzerstörung"
+          hidden
+        >
+          <h2>Selbstzerstörung</h2>
+          <button class="open" aria-label="Selbstzerstörung groß ansehen">
+            <img
+              loading="lazy"
+              src="../../../data/card-assets/localized/de/rendered/full/onr_classic_022_self-destruct.png"
+              alt="Selbstzerstörung"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Classic · C022 · DE</small>
+        </article>
+        <article
+          data-language="en"
+          data-set="classic"
+          data-search="Shock Treatment Schocktherapie"
+        >
+          <h2>Shock Treatment</h2>
+          <button class="open" aria-label="Shock Treatment groß ansehen">
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-corporation-upgrades/onr_classic_023_shock-treatment-en-511a391fd20ec757.png"
+              alt="Shock Treatment"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Classic · C023 · EN</small>
+        </article>
+        <article
+          data-language="de"
+          data-set="classic"
+          data-search="Shock Treatment Schocktherapie"
+          hidden
+        >
+          <h2>Schocktherapie</h2>
+          <button class="open" aria-label="Schocktherapie groß ansehen">
+            <img
+              loading="lazy"
+              src="../../../data/card-assets/localized/de/rendered/full/onr_classic_023_shock-treatment.png"
+              alt="Schocktherapie"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Classic · C023 · DE</small>
+        </article>
+        <article
+          data-language="en"
+          data-set="classic"
+          data-search="Sterdroid Sterdroid"
+        >
+          <h2>Sterdroid</h2>
+          <button class="open" aria-label="Sterdroid groß ansehen">
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-corporation-upgrades/onr_classic_024_sterdroid-en-7a1a82adabfabb05.png"
+              alt="Sterdroid"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Classic · C024 · EN</small>
+        </article>
+        <article
+          data-language="de"
+          data-set="classic"
+          data-search="Sterdroid Sterdroid"
+          hidden
+        >
+          <h2>Sterdroid</h2>
+          <button class="open" aria-label="Sterdroid groß ansehen">
+            <img
+              loading="lazy"
+              src="../../../data/card-assets/localized/de/rendered/full/onr_classic_024_sterdroid.png"
+              alt="Sterdroid"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Classic · C024 · DE</small>
+        </article>
+        <article
+          data-language="en"
+          data-set="classic"
+          data-search="Street Enforcer Straßen-Vollstrecker"
+        >
+          <h2>Street Enforcer</h2>
+          <button class="open" aria-label="Street Enforcer groß ansehen">
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-corporation-upgrades/onr_classic_026_street-enforcer-en-a3c88a4308fce0b1.png"
+              alt="Street Enforcer"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Classic · C026 · EN</small>
+        </article>
+        <article
+          data-language="de"
+          data-set="classic"
+          data-search="Street Enforcer Straßen-Vollstrecker"
+          hidden
+        >
+          <h2>Straßen-Vollstrecker</h2>
+          <button class="open" aria-label="Straßen-Vollstrecker groß ansehen">
+            <img
+              loading="lazy"
+              src="../../../data/card-assets/localized/de/rendered/full/onr_classic_026_street-enforcer.png"
+              alt="Straßen-Vollstrecker"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Classic · C026 · DE</small>
+        </article>
+      </section>
+      <dialog id="face">
+        <div class="lightbox">
+          <div>
+            <button id="previous" aria-label="Vorherige Karte">←</button>
+            <button id="close">Schließen</button>
+            <button id="next" aria-label="Nächste Karte">→</button>
+          </div>
+          <img id="large" alt="" /><a
+            id="original"
+            target="_blank"
+            rel="noopener"
+            >Bilddatei öffnen</a
+          >
+        </div>
+      </dialog>
+    </main>
+    <script>
+      let language = "en",
+        set = "all",
+        active = 0;
+      const items = [...document.querySelectorAll("article")],
+        dialog = document.querySelector("dialog");
+      const normalize = (s) =>
+        s
+          .toLowerCase()
+          .normalize("NFKD")
+          .replace(/\p{M}/gu, "")
+          .replaceAll("ß", "ss");
+      const visible = () => items.filter((c) => !c.hidden);
+      function update() {
+        const query = normalize(document.querySelector("#search").value);
+        for (const c of items)
+          c.hidden =
+            c.dataset.language !== language ||
+            (set !== "all" && c.dataset.set !== set) ||
+            !normalize(c.dataset.search).includes(query);
+        for (const [attr, value] of [
+          ["lang", language],
+          ["setFilter", set],
+        ])
+          for (const b of document.querySelectorAll("button"))
+            if (b.dataset[attr])
+              b.setAttribute("aria-pressed", String(b.dataset[attr] === value));
+        const n = visible().length;
+        document.querySelector("#count").textContent =
+          n + " " + (n === 1 ? "Karte" : "Karten");
+      }
+      function show(index) {
+        const rows = visible();
+        active = (index + rows.length) % rows.length;
+        const img = rows[active].querySelector("img");
+        document.querySelector("#large").src = img.src;
+        document.querySelector("#large").alt = img.alt;
+        document.querySelector("#original").href = img.src;
+      }
+      for (const b of document.querySelectorAll("[data-lang]"))
+        b.onclick = () => {
+          language = b.dataset.lang;
+          update();
+        };
+      for (const b of document.querySelectorAll("[data-set-filter]"))
+        b.onclick = () => {
+          set = b.dataset.setFilter;
+          update();
+        };
+      document.querySelector("#search").oninput = update;
+      for (const b of document.querySelectorAll(".open"))
+        b.onclick = () => {
+          show(visible().indexOf(b.closest("article")));
+          dialog.showModal();
+        };
+      document.querySelector("#close").onclick = () => dialog.close();
+      document.querySelector("#next").onclick = () => show(active + 1);
+      document.querySelector("#previous").onclick = () => show(active - 1);
+      dialog.onkeydown = (e) => {
+        if (e.key === "ArrowRight") show(active + 1);
+        if (e.key === "ArrowLeft") show(active - 1);
+      };
+      update();
+    </script>
+  </body>
+</html>

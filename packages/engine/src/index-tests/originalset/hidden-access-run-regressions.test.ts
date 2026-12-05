@@ -4863,7 +4863,7 @@ describe("Originalset spotcheck: reorder, counters and run-lock hardening", () =
         action.type === "activated_card_ability" &&
         action.payload?.cardId === vaporId &&
         action.payload?.cardImplementationAbilityLabel ===
-          "Vapor Ops: Advancement-Counter für 1 Credit ausgeben",
+          "Spend an advancement counter to gain 1 credit",
     );
     expect(state.cardInstances[vaporId]?.advancementCounters).toBe(0);
     expect(state.eventLog.at(-1)?.publicPayload).toMatchObject({
@@ -4933,7 +4933,7 @@ describe("Originalset spotcheck: reorder, counters and run-lock hardening", () =
         action.type === "activated_card_ability" &&
         action.payload?.cardId === vaporId &&
         action.payload?.cardImplementationAbilityLabel ===
-          "Vapor Ops: Advancement-Counter für 1 Credit ausgeben",
+          "Spend an advancement counter to gain 1 credit",
     );
     expect(vaporAction).toBeDefined();
 
@@ -5053,9 +5053,9 @@ describe("Originalset spotcheck: reorder, counters and run-lock hardening", () =
         action.type === "activated_card_ability" &&
         action.payload?.cardId === vaporId &&
         action.payload?.cardImplementationAbilityLabel ===
-          "Vapor Ops: Advancement-Counter bewegen",
+          "Move advancement counters",
     );
-    expect(moveAction.label).toBe("Vapor Ops: Advancement-Counter bewegen");
+    expect(moveAction.label).toBe("Move advancement counters");
 
     state = apply(
       state,
@@ -5139,7 +5139,7 @@ describe("Originalset spotcheck: reorder, counters and run-lock hardening", () =
           action.type === "activated_card_ability" &&
           action.payload?.cardId === vaporId &&
           action.payload?.cardImplementationAbilityLabel ===
-            "Vapor Ops: Advancement-Counter bewegen",
+            "Move advancement counters",
       ),
     ).toBe(false);
   });

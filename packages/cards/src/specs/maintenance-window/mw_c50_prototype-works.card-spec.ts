@@ -4,7 +4,7 @@ export const cardSpec = {
   schemaVersion: "card-spec-v1",
   identity: {
     cardDefinitionId: cardDefinitionId(721),
-    title: "Prototype Works",
+    title: "Kern & Sons",
     side: "corp",
     cardType: "asset",
   },
@@ -20,7 +20,7 @@ export const cardSpec = {
       "Your first 2 basic advance actions each turn of yours cost 1 credit less each, to a minimum of 0 credits.\nOverload: 1 action + 2 credits: Place 2 advancement counters on 1 card you control that can be advanced and has been continuously installed since the start of your turn.\nMaintenance: 1 action + 2 credits: Remove the overload counter.\n\n(Overload: 1 overload counter on this card; no active abilities.)",
     localizations: {
       de: {
-        title: "Prototypenwerk",
+        title: "Kern & Söhne",
         capabilityText: [
           {
             capabilityKey: capabilityKey("overload_place_advancement"),
