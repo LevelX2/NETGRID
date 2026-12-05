@@ -41,13 +41,33 @@ export function validateTurnState(errors: string[], state: GameState): void {
   try {
     requireRunnerTurnRunHistory(state);
   } catch {
-    errors.push("runner_turn_run_history_invalid: runnerTurnRunHistory must contain current and previous fort histories.");
+    errors.push(
+      "runner_turn_run_history_invalid: runnerTurnRunHistory must contain current and previous fort histories.",
+    );
   }
   for (const key of ["installedIceThisTurn", "installedIceLastTurn"] as const) {
     const value = state.corpTurnFlags?.[key];
     if (typeof value !== "boolean")
       errors.push(`corpTurnFlags.${key} must be a boolean.`);
   }
+  const development = state.corpDevelopment;
+  if (
+    !development ||
+    !Number.isSafeInteger(development.turnSerial) ||
+    development.turnSerial < 0 ||
+    !Number.isSafeInteger(development.basicAdvanceCount) ||
+    development.basicAdvanceCount < 0 ||
+    !Array.isArray(development.continuouslyInstalledCardIds) ||
+    new Set(development.continuouslyInstalledCardIds).size !==
+      development.continuouslyInstalledCardIds.length ||
+    development.continuouslyInstalledCardIds.some(
+      (id) =>
+        !state.corp.servers.some(
+          (server) => server.root.includes(id) || server.ice.includes(id),
+        ),
+    )
+  )
+    errors.push("corp_development_turn_record_invalid");
   const completed = state.normalMaintenanceThisTurn;
   if (
     completed &&

@@ -15,7 +15,7 @@ import {
 const ADVANCED_CARD_ID = "advanced_1" as CardInstanceId;
 const RESOURCE_ID = "resource_1" as CardInstanceId;
 const HIDDEN_RESOURCE_SLOT_ID = "hidden_resource_slot_1" as CardInstanceId;
-const ADVANCED_CARD_DEFINITION_ID = 520;
+const ADVANCED_CARD_DEFINITION_ID = 546;
 const RESOURCE_DEFINITION_ID = 363;
 
 function baseState(): GameState {
@@ -28,6 +28,12 @@ function baseState(): GameState {
   };
   return {
     stateVersion: 7,
+    turnSerial: 1,
+    corpDevelopment: {
+      turnSerial: 1,
+      basicAdvanceCount: 0,
+      continuouslyInstalledCardIds: [ADVANCED_CARD_ID],
+    },
     activeSide: "corp",
     phase: "corp_action_phase",
     timingPoint: "corp_action.main",
@@ -237,7 +243,7 @@ describe("board-state-action-execution", () => {
         hostFor(targetState, calls),
         legalAction("advance_card", { cardId: ADVANCED_CARD_ID }),
       ),
-    ).toThrow("Advancement benötigt einen nicht zweckgebundenen Credit");
+    ).toThrow("basic_advance_target_timing_or_payment_invalid");
     expect(calls).toEqual([]);
     expect(targetState.corp.credits).toBe(3);
     expect(
@@ -245,7 +251,7 @@ describe("board-state-action-execution", () => {
     ).toBe(0);
   });
 
-  it("marks Fort-Run-Gate activity when an authorized advance action targets ICE", () => {
+  it("rejects a root-card advancement offer after its target leaves the root", () => {
     const calls: string[] = [];
     const targetState = baseState();
     const remote = targetState.corp.servers[0]!;
@@ -257,12 +263,15 @@ describe("board-state-action-execution", () => {
       serverId: "r1",
     };
 
-    handleBoardStateActionExecution(
-      hostFor(targetState, calls),
-      legalAction("advance_card", { cardId: ADVANCED_CARD_ID }),
-    );
+    expect(() =>
+      handleBoardStateActionExecution(
+        hostFor(targetState, calls),
+        legalAction("advance_card", { cardId: ADVANCED_CARD_ID }),
+      ),
+    ).toThrow("basic_advance_target_timing_or_payment_invalid");
 
-    expect(calls).toContain("fortRunGate:r1:advance_card");
+    expect(calls).toEqual([]);
+    expect(targetState.corpDevelopment.basicAdvanceCount).toBe(0);
   });
 
   it("trashes a hidden runner resource through the stable payload contract", () => {

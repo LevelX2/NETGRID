@@ -33,6 +33,8 @@ Aktuelle gemeinsame Mechaniken:
 
 - [Entwicklungsmarker platzieren](advancement-counter-placement.md): vollständige
   Verteilungen einschließlich genau zweier Ziele, getrennt von der Grundaktion Entwickeln.
+- [Grundentwicklung und durchgehende Installation](../engine/turn-runtime-architecture.md#grundentwicklung-und-durchgehende-installation):
+  zugweite Rabatte auf tatsächliche Grundaktionen und eingeschränkte Markerplatzierung.
 
 - [Ziehen, danach freiwillig installieren](draw-optional-grip-install.md):
   vollständiger Ziehvorgang vor einer normalen Installation aus der aktuellen Hand.

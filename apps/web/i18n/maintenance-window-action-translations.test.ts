@@ -2,6 +2,7 @@ import {
   canonicalCapabilityId,
   listPublicCardViews,
 } from "@netgrid/cards/server";
+import { engineCardByDefinitionId } from "@netgrid/cards/engine";
 import {
   buildMatchPlayerOffer,
   createGameAfterSetup,
@@ -56,6 +57,69 @@ describe("Maintenance Window action languages", () => {
         german,
         `${card.title} must publish a German action label`,
       ).toBeTruthy();
+      const ability = engineCardByDefinitionId(card.cardDefinitionId)
+        ?.engine.abilities?.filter((ability) => ability.kind === "activated")
+        .find((ability) => ability.capabilityKey === entry.capabilityKey);
+      const placement = ability?.effects.find(
+        (effect) =>
+          effect.kind === "distribute_advancement_counters" &&
+          effect.distribution === "single_target",
+      );
+      if (placement?.kind === "distribute_advancement_counters") {
+        // Structured effect labels do not require another per-card translation row.
+        const source = `card:${card.cardDefinitionId}`;
+        const overload = ability!.costs.some(
+          (cost) => cost.kind === "enter_maintenance",
+        );
+        const action: LegalAction = {
+          actionId: `capability:${capabilityId}`,
+          side: card.side,
+          type: "activated_card_ability",
+          label: entry.actionLabel,
+          source,
+          timingPoint: "corp_action.main",
+          costs: overload ? [{ maintenanceSourceCardId: source }] : [],
+          targetRequirements: [],
+          visibility: "public",
+          expiresAtStateVersion: 7,
+          abilityRef: {
+            sourceCardInstanceId: source,
+            sourceAbilityId: capabilityId,
+          },
+          payload: {
+            cardImplementationAbilityId: capabilityId,
+            cardImplementationEffectKind: placement.kind,
+            advancementCounterChoiceMode: placement.distribution,
+            advancementCounterAmount: placement.amount,
+          },
+        };
+        const before = structuredClone(action);
+        for (const [locale, prefix, label] of [
+          [
+            "de",
+            "Überlasten: ",
+            `${placement.amount} Entwicklungsmarker auf 1 Karte legen`,
+          ],
+          [
+            "en",
+            "Overload: ",
+            `Place ${placement.amount} advancement counters on 1 card`,
+          ],
+          [
+            "fr",
+            "Surcharger: ",
+            `Placer ${placement.amount} pions avancement sur 1 carte`,
+          ],
+        ] as const) {
+          const expected = (overload ? prefix : "") + label;
+          expect(actionButtonLabel(action, undefined, locale)).toBe(expected);
+          expect(contextualCardActionLabel(action, undefined, locale)).toBe(
+            expected,
+          );
+        }
+        expect(action).toEqual(before);
+        return;
+      }
       expect(CARD_CAPABILITY_ACTION_TRANSLATION_CATALOGS.de[capabilityId]).toBe(
         german,
       );

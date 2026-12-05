@@ -51,22 +51,28 @@ export function removeFromAllZones(state: GameState, cardId: string): void {
     (id) => id !== cardId,
   );
   if (wasInstalledCard) {
+    state.corpDevelopment.continuouslyInstalledCardIds =
+      state.corpDevelopment.continuouslyInstalledCardIds.filter(
+        (id) => id !== cardId,
+      );
     if (instanceBeforeMove) delete instanceBeforeMove.hostedCreditsReserved;
     clearCardCounters(state, cardId);
     // Installation-bound effects cannot follow this object through a leave/reinstall.
     // Source-bound uses and aftermath on OTHER targets intentionally survive.
     if (state.run?.encounterEndIceCounters) {
-      state.run.encounterEndIceCounters = state.run.encounterEndIceCounters.filter(
-        (record) => record.targetIceId !== cardId,
-      );
+      state.run.encounterEndIceCounters =
+        state.run.encounterEndIceCounters.filter(
+          (record) => record.targetIceId !== cardId,
+        );
       if (state.run.encounterEndIceCounters.length === 0)
         delete state.run.encounterEndIceCounters;
     }
     if (state.run?.runIceStrengthBonuses) {
       state.run.runIceStrengthBonuses = state.run.runIceStrengthBonuses.filter(
-        record => record.targetIceId !== cardId,
+        (record) => record.targetIceId !== cardId,
       );
-      if (!state.run.runIceStrengthBonuses.length) delete state.run.runIceStrengthBonuses;
+      if (!state.run.runIceStrengthBonuses.length)
+        delete state.run.runIceStrengthBonuses;
     }
     if (state.run?.encounterIceStrengthBonuses) {
       state.run.encounterIceStrengthBonuses =

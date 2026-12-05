@@ -1,3 +1,4 @@
+import { advancementTargetIds } from "../mechanics/corp-development";
 import type {
   CardDefinition,
   CardInstanceId,
@@ -127,6 +128,23 @@ export function validateActivatedCardImplementationAbility(
     throw new Error(
       "Diese aktivierte Kartenfaehigkeit gehoert der anderen Seite.",
     );
+  const distribution = ability.effects.find(
+    (effect) => effect.kind === "distribute_advancement_counters",
+  );
+  if (distribution?.kind === "distribute_advancement_counters") {
+    const targets = advancementTargetIds(
+      state,
+      distribution.installedSinceTurnStart,
+    );
+    if (
+      !targets.length ||
+      (distribution.installedSinceTurnStart &&
+        (legalAction.payload?.advancementInstalledSinceTurnStart !== true ||
+          legalAction.payload?.advancementCounterEligibleTargetIds !==
+            targets.join(",")))
+    )
+      throw Error("advancement_distribution_target_binding_invalid");
+  }
   validateActivatedAbilityCosts(ability, legalAction);
   const counterRemoval = iceCounterRemovalEffect(ability);
   if (counterRemoval)

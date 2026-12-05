@@ -1006,7 +1006,10 @@ type CostModifierGroup = [
 ];
 type ServerStatusPresentation =
   | VisibleServerStatus
-  | Pick<VisibleServerCostModifierStatus, "kind" | "operation" | "amount" | "sourceTitle">;
+  | Pick<
+      VisibleServerCostModifierStatus,
+      "kind" | "operation" | "amount" | "sourceTitle"
+    >;
 
 function combinedServerCostModifier(
   modifiers: CostModifierGroup,
@@ -1524,7 +1527,11 @@ export function actionButtonLabel(
 ): string {
   if (isCorpEncounterPassAction(action))
     return actionPresentationText(locale, "actionCorpEncounterPass");
-  const mode = cardActionModePresentation(action, cardPresentationsById, locale);
+  const mode = cardActionModePresentation(
+    action,
+    cardPresentationsById,
+    locale,
+  );
   if (mode) return mode.label;
   const postPassLabel = postPassActionButtonLabel(
     action,
@@ -1538,7 +1545,12 @@ export function actionButtonLabel(
     action.type === "repair_card" ||
     action.type === "set_hosted_credit_reservation"
   )
-    return localizedActionButtonLabel(action, locale, cardPresentationsById, actionCard);
+    return localizedActionButtonLabel(
+      action,
+      locale,
+      cardPresentationsById,
+      actionCard,
+    );
   const capabilityLabel = localizedCardCapabilityActionLabel(action, locale);
   if (capabilityLabel)
     return capabilityActionRunTargetLabel(action, capabilityLabel, locale);
@@ -1618,12 +1630,14 @@ function postPassActionButtonLabel(
 ): string | null {
   const payload = action.payload;
   if (action.type !== "continue_run" || !payload) return null;
-  const returnsIce = payload.corpPostPassIceAbility === "return_passed_ice_to_hq";
+  const returnsIce =
+    payload.corpPostPassIceAbility === "return_passed_ice_to_hq";
   const paysPassTax =
     payload.fortRunWindowAbility ===
     "runner_pay_or_end_run_after_passing_ice_on_this_fort";
   const cancelsStrength =
-    payload.postPassFutureStrengthAbility === "cancel_future_ice_strength_bonus";
+    payload.postPassFutureStrengthAbility ===
+    "cancel_future_ice_strength_bonus";
   if (!returnsIce && !paysPassTax && !cancelsStrength) return null;
   if (paysPassTax) {
     if (payload.decision === "end_run") {
@@ -1667,7 +1681,10 @@ function postPassActionButtonLabel(
   if (payload.decision === "decline") {
     return actionPresentationText(locale, "actionPostPassKeepIce", { card });
   }
-  if (payload.decision === "return_to_hq" && payload.gainCredits === undefined) {
+  if (
+    payload.decision === "return_to_hq" &&
+    payload.gainCredits === undefined
+  ) {
     return actionPresentationText(locale, "actionPostPassReturnIce", { card });
   }
   if (payload.decision !== "pay" && payload.decision !== "return_to_hq") {
@@ -1724,8 +1741,14 @@ function localizedActionButtonLabel(
     }
   }
   const title =
-    (action.type === "repair_card" && actionCard?.known && actionCard.instanceId === action.source
-      ? publicCardTitle(actionCard.definitionId, cardPresentationsById, locale) ?? actionCard.title
+    (action.type === "repair_card" &&
+    actionCard?.known &&
+    actionCard.instanceId === action.source
+      ? (publicCardTitle(
+          actionCard.definitionId,
+          cardPresentationsById,
+          locale,
+        ) ?? actionCard.title)
       : null) ??
     visibleRezCardTitle(action, actionCard, cardPresentationsById) ??
     localizedActionCardTitle(action, cardPresentationsById);
@@ -1765,7 +1788,10 @@ function localizedActionButtonLabel(
     case "set_hosted_credit_reservation":
       return action.payload?.reserveHostedCredits === true
         ? named("actionReserveNamedHostedCredits", "actionReserveHostedCredits")
-        : named("actionReleaseNamedHostedCredits", "actionReleaseHostedCredits");
+        : named(
+            "actionReleaseNamedHostedCredits",
+            "actionReleaseHostedCredits",
+          );
     case "mandatory_draw":
       return actionPresentationText(locale, "actionMandatoryDraw");
     case "gain_credit": {
@@ -1816,7 +1842,11 @@ function localizedActionButtonLabel(
     case "decline_maintenance":
       return actionPresentationText(locale, "actionDeclineMaintenance");
     case "repair_card": {
-      const payment = maintenancePaymentLabel(action, cardPresentationsById, locale);
+      const payment = maintenancePaymentLabel(
+        action,
+        cardPresentationsById,
+        locale,
+      );
       const base = named("actionMaintainCard", "actionRepairCard");
       return payment ? `${base} (${payment})` : base;
     }
@@ -1838,13 +1868,18 @@ function localizedActionButtonLabel(
     case "break_subroutine": {
       const indexes = selectedSubroutineIndexes(action);
       if (indexes.length > 1)
-        return actionPresentationText(locale, "actionBreakNumberedSubroutines", {
-          numbers: indexes.map((index) => index + 1).join(", "),
-        });
+        return actionPresentationText(
+          locale,
+          "actionBreakNumberedSubroutines",
+          {
+            numbers: indexes.map((index) => index + 1).join(", "),
+          },
+        );
       const count = Number(action.payload?.breakSubroutineCount ?? 1);
       const subroutineIndex = indexes[0];
       return subroutineIndex !== undefined &&
-        Number.isInteger(subroutineIndex) && subroutineIndex >= 0
+        Number.isInteger(subroutineIndex) &&
+        subroutineIndex >= 0
         ? actionPresentationText(locale, "actionBreakSubroutine", {
             number: subroutineIndex + 1,
           })
@@ -2082,33 +2117,68 @@ export function boardCardActionLabel(
     locale,
   );
   if (breaker) return breaker;
-  const repair = iceCounterRepairActionLabel(view, action, cardPresentationsById, locale);
+  const repair = iceCounterRepairActionLabel(
+    view,
+    action,
+    cardPresentationsById,
+    locale,
+  );
   if (repair) return repair;
-  if (action.type === "play_operation" && action.payload?.cardImplementationEffectKind === "repair_maintained_cards") {
-    const ids = [action.payload.targetCardId, action.payload.maintenanceRepairSecondTargetId]
-      .filter((id) => id !== undefined);
+  if (
+    action.type === "play_operation" &&
+    action.payload?.cardImplementationEffectKind === "repair_maintained_cards"
+  ) {
+    const ids = [
+      action.payload.targetCardId,
+      action.payload.maintenanceRepairSecondTargetId,
+    ].filter((id) => id !== undefined);
     if (ids.length < 1 || ids.some((id) => typeof id !== "string"))
       throw new Error("card_action_maintenance_targets_missing");
     const targets = ids.map((id) => {
-      const targetAction = { ...action, payload: { ...action.payload, targetCardId: id } };
-      const ice = installedIceActionTargetDetail(view, targetAction, cardPresentationsById, locale, "");
+      const targetAction = {
+        ...action,
+        payload: { ...action.payload, targetCardId: id },
+      };
+      const ice = installedIceActionTargetDetail(
+        view,
+        targetAction,
+        cardPresentationsById,
+        locale,
+        "",
+      );
       if (ice) return ice;
-      const fort = view.servers.find((s) => s.root.some((c) => c.instanceId === id));
+      const fort = view.servers.find((s) =>
+        s.root.some((c) => c.instanceId === id),
+      );
       const index = fort?.root.findIndex((c) => c.instanceId === id);
       if (!fort || index === undefined || index < 0)
         throw new Error("card_action_maintenance_target_missing");
       const card = fort.root[index]!;
-      if (!card.known) throw new Error("card_action_maintenance_target_not_owned");
-      const title = publicCardTitle(card.definitionId, cardPresentationsById, locale) ?? card.title;
-      if (!title) throw new Error("card_action_maintenance_target_title_missing");
+      if (!card.known)
+        throw new Error("card_action_maintenance_target_not_owned");
+      const title =
+        publicCardTitle(card.definitionId, cardPresentationsById, locale) ??
+        card.title;
+      if (!title)
+        throw new Error("card_action_maintenance_target_title_missing");
       return `${localizedServerDisplayLabel(fort.id, locale)} · ${index + 1} · ${title}`;
     });
     return `${actionPresentationText(locale, "actionRepairCard")} (${targets.join("; ")})`;
   }
-  const mode = cardActionModePresentation(action, cardPresentationsById, locale);
+  const mode = cardActionModePresentation(
+    action,
+    cardPresentationsById,
+    locale,
+  );
   if (mode) return mode.label;
-  const archivesTarget = archivesRootInstallActionTargetDetail(view, action, cardPresentationsById, locale);
-  if (archivesTarget) return `${actionButtonLabel(action, cardPresentationsById, locale)} (${archivesTarget})`;
+  const archivesTarget = archivesRootInstallActionTargetDetail(
+    view,
+    action,
+    cardPresentationsById,
+    locale,
+  );
+  if (archivesTarget)
+    return `${actionButtonLabel(action, cardPresentationsById, locale)} (${archivesTarget})`;
   const operationRezLabel = operationIceRezActionLabel(
     view,
     action,
@@ -2125,7 +2195,12 @@ export function boardCardActionLabel(
     rezCardForAction(view, action),
   );
   const target =
-    programSwapActionTargetDetail(view, action, cardPresentationsById, locale) ??
+    programSwapActionTargetDetail(
+      view,
+      action,
+      cardPresentationsById,
+      locale,
+    ) ??
     installedIceActionTargetDetail(
       view,
       action,
@@ -2197,8 +2272,10 @@ function programSwapActionTargetDetail(
     if (!card?.known)
       throw new Error("card_action_program_swap_target_missing");
     const title =
-      publicCardTitle(card.definitionId, cardPresentationsById, locale) ?? card.title;
-    if (!title) throw new Error("card_action_program_swap_target_title_missing");
+      publicCardTitle(card.definitionId, cardPresentationsById, locale) ??
+      card.title;
+    if (!title)
+      throw new Error("card_action_program_swap_target_title_missing");
     return title;
   };
   const targets = `${targetTitle(action.payload.targetCardId)} → ${targetTitle(action.payload.secondTargetCardId)}`;
@@ -2210,7 +2287,9 @@ function programSwapActionTargetDetail(
       }),
     );
   if (action.payload.runnerProgramTrashBeforeInstall === true)
-    routes.push(actionPresentationText(locale, "actionInstallWithProgramTrash"));
+    routes.push(
+      actionPresentationText(locale, "actionInstallWithProgramTrash"),
+    );
   return [targets, ...routes].join(" · ");
 }
 
@@ -2247,8 +2326,12 @@ function installedIceTargetPresentation(
   title: string | null | undefined,
   locale: AppLocale,
 ): string {
-  return [`${localizedServerDisplayLabel(serverId, locale)} ICE ${iceIndex + 1}`, title]
-    .filter(Boolean).join(" · ");
+  return [
+    `${localizedServerDisplayLabel(serverId, locale)} ICE ${iceIndex + 1}`,
+    title,
+  ]
+    .filter(Boolean)
+    .join(" · ");
 }
 
 function installedIceActionTargetDetail(
@@ -2258,16 +2341,24 @@ function installedIceActionTargetDetail(
   locale: AppLocale,
   label: string,
 ): string | null {
-  const installTarget = action.type === "install_card" &&
+  const installTarget =
+    action.type === "install_card" &&
     action.payload?.selectedCardId !== undefined;
-  let targetCardId = action.type === "break_subroutine"
-    ? action.payload?.iceId : action.payload?.targetCardId;
+  let targetCardId =
+    action.type === "break_subroutine"
+      ? action.payload?.iceId
+      : action.payload?.targetCardId;
   if (installTarget) {
     const serverId = action.payload?.selectedTargetServerId;
     const position = action.payload?.selectedTargetIcePosition;
-    const server = view.servers.find(s => s.id === serverId);
-    if (!server || typeof position !== "number" || !Number.isInteger(position) ||
-        position < 1 || !server.ice[position - 1])
+    const server = view.servers.find((s) => s.id === serverId);
+    if (
+      !server ||
+      typeof position !== "number" ||
+      !Number.isInteger(position) ||
+      position < 1 ||
+      !server.ice[position - 1]
+    )
       throw Error("card_action_install_ice_position_missing");
     targetCardId = server.ice[position - 1]!.instanceId;
   }
@@ -2304,8 +2395,12 @@ function installedIceActionTargetDetail(
             number: subroutineIndex + 1,
           })
         : null;
-    return [installedIceTargetPresentation(server.id, iceIndex, target, locale), subroutine]
-      .filter(Boolean).join(" · ");
+    return [
+      installedIceTargetPresentation(server.id, iceIndex, target, locale),
+      subroutine,
+    ]
+      .filter(Boolean)
+      .join(" · ");
   }
   return null;
 }
@@ -2316,7 +2411,11 @@ export function contextualCardActionLabel(
   locale: AppLocale = "de",
   actionCard?: VisibleCard,
 ): string {
-  const mode = cardActionModePresentation(action, cardPresentationsById, locale);
+  const mode = cardActionModePresentation(
+    action,
+    cardPresentationsById,
+    locale,
+  );
   if (mode) return mode.label;
   if (isRunnerProgramInstallContextAction(action))
     return runnerProgramInstallContextLabel(action, locale);
@@ -2328,7 +2427,13 @@ export function contextualCardActionLabel(
     action.type === "repair_card" ||
     action.type === "set_hosted_credit_reservation"
   )
-    return localizedActionButtonLabel(action, locale, cardPresentationsById, actionCard, true);
+    return localizedActionButtonLabel(
+      action,
+      locale,
+      cardPresentationsById,
+      actionCard,
+      true,
+    );
   const capabilityLabel = localizedCardCapabilityActionLabel(action, locale);
   if (capabilityLabel)
     return capabilityActionRunTargetLabel(
@@ -2500,7 +2605,16 @@ function scoredAgendaAbilityContextLabel(action: LegalAction): string | null {
     : "Credits nehmen";
 }
 
-function stripActionSourcePrefix(label: string, locale: AppLocale = "de"): string {
+function stripActionSourcePrefix(
+  label: string,
+  locale: AppLocale = "de",
+): string {
+  if (
+    label.startsWith(
+      actionPresentationText(locale, "actionEnterMaintenance") + ":",
+    )
+  )
+    return label;
   const stripped = /^[^:]+:\s*(.+)$/.exec(label.trim())?.[1] ?? label;
   return locale === "de" ? normalizeVisibleTerms(stripped) : stripped;
 }
@@ -3685,7 +3799,8 @@ export function cardChoiceIsReadonlyPrivateLook(
   )
     return false;
   const doneOptions = choice.options.filter(
-    (option) => optionPresentation(option) === "done" && option.selectable !== false,
+    (option) =>
+      optionPresentation(option) === "done" && option.selectable !== false,
   );
   const cardOptions = choice.options.filter(
     (option) => optionPresentation(option) !== "done",
@@ -3705,7 +3820,8 @@ export function cardChoiceReadonlyConfirmationOptionId(
   if (!cardChoiceIsReadonlyPrivateLook(choice)) return null;
   return (
     choice.options.find(
-      (option) => optionPresentation(option) === "done" && option.selectable !== false,
+      (option) =>
+        optionPresentation(option) === "done" && option.selectable !== false,
     )?.id ?? null
   );
 }
@@ -3714,8 +3830,7 @@ export function cardChoiceUsesOrderedSelection(
   choice: NonNullable<PlayerView["pendingChoice"]>,
 ): boolean {
   if (choice.kind !== "select_cards") return false;
-  if (choice.selectionOrdering)
-    return choice.selectionOrdering === "ordered";
+  if (choice.selectionOrdering) return choice.selectionOrdering === "ordered";
   const minSelections = Math.max(0, Math.floor(choice.minSelections));
   const maxSelections = Math.max(
     minSelections,
@@ -3839,7 +3954,8 @@ export function fieldCardChoiceAuxiliaryOptions(
   if (!choice.source.startsWith("card_implementation.scored_agenda_free_rez:"))
     return [];
   return choice.options.filter(
-    (option) => option.selectable !== false && optionPresentation(option) === "skip",
+    (option) =>
+      option.selectable !== false && optionPresentation(option) === "skip",
   );
 }
 
@@ -4198,10 +4314,21 @@ export function runAwareActionButtonLabel(
     locale,
   );
   if (breaker) return breaker;
-  const repair = iceCounterRepairActionLabel(view, action, cardPresentationsById, locale);
+  const repair = iceCounterRepairActionLabel(
+    view,
+    action,
+    cardPresentationsById,
+    locale,
+  );
   if (repair) return repair;
-  const archivesTarget = archivesRootInstallActionTargetDetail(view, action, cardPresentationsById, locale);
-  if (archivesTarget) return `${actionButtonLabel(action, cardPresentationsById, locale)} (${archivesTarget})`;
+  const archivesTarget = archivesRootInstallActionTargetDetail(
+    view,
+    action,
+    cardPresentationsById,
+    locale,
+  );
+  if (archivesTarget)
+    return `${actionButtonLabel(action, cardPresentationsById, locale)} (${archivesTarget})`;
   const postPassLabel = postPassActionButtonLabel(
     action,
     cardPresentationsById,
@@ -4245,12 +4372,20 @@ export function runAwareActionButtonLabel(
         : "actionContinueToAccess",
     );
   }
-  const maintenanceCard = action.type === "repair_card"
-    ? visibleActionCards(view).find((card) => card.instanceId === action.source)
-    : undefined;
+  const maintenanceCard =
+    action.type === "repair_card"
+      ? visibleActionCards(view).find(
+          (card) => card.instanceId === action.source,
+        )
+      : undefined;
   if (action.type === "repair_card" && !maintenanceCard?.known)
     throw new Error("card_action_maintenance_source_missing");
-  const base = actionButtonLabel(action, cardPresentationsById, locale, maintenanceCard);
+  const base = actionButtonLabel(
+    action,
+    cardPresentationsById,
+    locale,
+    maintenanceCard,
+  );
   const target = installedIceActionTargetDetail(
     view,
     action,
@@ -4258,8 +4393,7 @@ export function runAwareActionButtonLabel(
     locale,
     base,
   );
-  if (target)
-    return `${base} (${target})`;
+  if (target) return `${base} (${target})`;
   if (action.type === "repair_card") return base;
   if (locale !== "de")
     return localizedRunAwareActionButtonLabel(
@@ -4362,10 +4496,13 @@ function viewRezActionLabel(
       (candidate) => candidate.instanceId === instanceId && candidate.known,
     );
     const name = card
-      ? (publicCardTitle(card.definitionId, cardPresentationsById) ?? card.title)
+      ? (publicCardTitle(card.definitionId, cardPresentationsById) ??
+        card.title)
       : undefined;
     if (!name)
-      throw new Error("rez_action_presentation_invalid: missing visible source");
+      throw new Error(
+        "rez_action_presentation_invalid: missing visible source",
+      );
     return name;
   };
   const donorId = payload?.iceRezDerezDonorIceId;
@@ -4681,8 +4818,11 @@ export function runBreakerActionHint(
             .slice(0, 2)
             .map(
               (card) =>
-                publicCardTitle(card.definitionId, cardPresentationsById, locale) ??
-                card.title,
+                publicCardTitle(
+                  card.definitionId,
+                  cardPresentationsById,
+                  locale,
+                ) ?? card.title,
             )
             .join(", ")}${visibleBreakers.length > 2 ? " …" : ""}`,
         },
@@ -5026,7 +5166,8 @@ export function choiceOptionPresentationTooltip(
   option: VisibleChoiceOption,
   locale: AppLocale | string = "de",
 ): string | undefined {
-  if (choice.presentationKey !== "encounter_counter_subroutine") return undefined;
+  if (choice.presentationKey !== "encounter_counter_subroutine")
+    return undefined;
   switch (optionPresentation(option)) {
     case "use":
       return actionPresentationText(
@@ -5160,9 +5301,9 @@ export function choiceOptionPresentationLabel(
         return choice.presentationKey !== "corp_hq_upgrade_install" &&
           metadata?.secondaryAmount !== undefined
           ? label +
-            actionPresentationText(locale, "choiceReplaceRootPosition", {
-              position: metadata.secondaryAmount,
-            })
+              actionPresentationText(locale, "choiceReplaceRootPosition", {
+                position: metadata.secondaryAmount,
+              })
           : label;
       }
       return `[missing choice option: corp_scored_ice_install/${option.id}]`;
@@ -5193,10 +5334,14 @@ export function choiceOptionPresentationLabel(
         Number.isSafeInteger(numericValue) &&
         numericValue > 0
       )
-        return actionPresentationText(locale, "choiceGainCreditsInsteadOfAccess", {
-          amount: numericValue,
-          credits: creditLabel(numericValue),
-        });
+        return actionPresentationText(
+          locale,
+          "choiceGainCreditsInsteadOfAccess",
+          {
+            amount: numericValue,
+            credits: creditLabel(numericValue),
+          },
+        );
       return `[missing choice option: successful_run_credit_replacement/${option.id}]`;
     case "corp_ice_rez_payment":
     case "trace_corp_payment":
@@ -5423,7 +5568,9 @@ export function choiceOptionPresentationLabel(
           "choicePlaceAdvancementCounters",
           {
             amount: placements[0]!.amount,
-            target: placementTitle(placements[0]!),
+            target: metadata?.targetServerId
+              ? `${placementTitle(placements[0]!)} (${localizedServerDisplayLabel(metadata.targetServerId, normalizedLocale)})`
+              : placementTitle(placements[0]!),
           },
         );
       if (placements.length === 2)
@@ -5456,13 +5603,23 @@ export function choiceOptionPresentationLabel(
           !isCardDefinitionId(metadata.sourceDefinitionId) ||
           !isCardDefinitionId(metadata.targetDefinitionId)
         )
-          throw new Error("choice_advancement_move_presentation_missing_definition");
+          throw new Error(
+            "choice_advancement_move_presentation_missing_definition",
+          );
         return actionPresentationText(locale, "choiceMoveAdvancementCounters", {
           amount: numericValue,
           source:
-            publicCardTitle(metadata.sourceDefinitionId, cardPresentationsById, normalizedLocale) ?? metadata.sourceTitle,
+            publicCardTitle(
+              metadata.sourceDefinitionId,
+              cardPresentationsById,
+              normalizedLocale,
+            ) ?? metadata.sourceTitle,
           target:
-            publicCardTitle(metadata.targetDefinitionId, cardPresentationsById, normalizedLocale) ?? metadata.targetTitle,
+            publicCardTitle(
+              metadata.targetDefinitionId,
+              cardPresentationsById,
+              normalizedLocale,
+            ) ?? metadata.targetTitle,
         });
       }
       return actionPresentationText(locale, "choiceNoAdvancementCounters");
@@ -5490,42 +5647,97 @@ export function choiceOptionPresentationLabel(
         });
       break;
     case "start_run_redirect":
-      if (metadata?.optionKind === "swap_rezzed_ice_between_forts_at_run_start") {
-        const source = publicCardTitle(metadata.sourceDefinitionId, cardPresentationsById, normalizedLocale);
-        const first = publicCardTitle(metadata.targetDefinitionId, cardPresentationsById, normalizedLocale);
-        const second = publicCardTitle(metadata.exchangedDefinitionId, cardPresentationsById, normalizedLocale);
-        if (!source || !first || !second || !metadata.sourceServerId || !metadata.targetServerId ||
-            !Number.isSafeInteger(metadata.sourceIcePosition) || Number(metadata.sourceIcePosition) < 0 ||
-            !Number.isSafeInteger(metadata.targetIcePosition) || Number(metadata.targetIcePosition) < 0 ||
-            !Number.isSafeInteger(metadata.sourceRootPosition) || Number(metadata.sourceRootPosition) < 0 ||
-            !Number.isSafeInteger(metadata.creditCost) || Number(metadata.creditCost) < 0)
+      if (
+        metadata?.optionKind === "swap_rezzed_ice_between_forts_at_run_start"
+      ) {
+        const source = publicCardTitle(
+          metadata.sourceDefinitionId,
+          cardPresentationsById,
+          normalizedLocale,
+        );
+        const first = publicCardTitle(
+          metadata.targetDefinitionId,
+          cardPresentationsById,
+          normalizedLocale,
+        );
+        const second = publicCardTitle(
+          metadata.exchangedDefinitionId,
+          cardPresentationsById,
+          normalizedLocale,
+        );
+        if (
+          !source ||
+          !first ||
+          !second ||
+          !metadata.sourceServerId ||
+          !metadata.targetServerId ||
+          !Number.isSafeInteger(metadata.sourceIcePosition) ||
+          Number(metadata.sourceIcePosition) < 0 ||
+          !Number.isSafeInteger(metadata.targetIcePosition) ||
+          Number(metadata.targetIcePosition) < 0 ||
+          !Number.isSafeInteger(metadata.sourceRootPosition) ||
+          Number(metadata.sourceRootPosition) < 0 ||
+          !Number.isSafeInteger(metadata.creditCost) ||
+          Number(metadata.creditCost) < 0
+        )
           throw Error("run_start_ice_swap_presentation_binding_missing");
         return actionPresentationText(locale, "choiceRunStartIceSwap", {
-          source, sourcePosition: metadata.sourceRootPosition! + 1,
-          first: installedIceTargetPresentation(metadata.sourceServerId, metadata.sourceIcePosition!, first, normalizedLocale),
-          second: installedIceTargetPresentation(metadata.targetServerId, metadata.targetIcePosition!, second, normalizedLocale),
+          source,
+          sourcePosition: metadata.sourceRootPosition! + 1,
+          first: installedIceTargetPresentation(
+            metadata.sourceServerId,
+            metadata.sourceIcePosition!,
+            first,
+            normalizedLocale,
+          ),
+          second: installedIceTargetPresentation(
+            metadata.targetServerId,
+            metadata.targetIcePosition!,
+            second,
+            normalizedLocale,
+          ),
           amount: metadata.creditCost!,
         });
       }
       if (metadata?.optionKind === "boost_other_fort_ice_at_run_start") {
-        if (typeof metadata.sourceDefinitionId !== "number" ||
-            typeof metadata.targetIceCount !== "number" || typeof metadata.strengthBonus !== "number" ||
-            !metadata.targetServerId || typeof metadata.sourceIcePosition !== "number")
+        if (
+          typeof metadata.sourceDefinitionId !== "number" ||
+          typeof metadata.targetIceCount !== "number" ||
+          typeof metadata.strengthBonus !== "number" ||
+          !metadata.targetServerId ||
+          typeof metadata.sourceIcePosition !== "number"
+        )
           throw Error("run_start_strength_option_presentation_missing");
-        const sourceTitle = publicCardTitle(metadata.sourceDefinitionId, cardPresentationsById, normalizedLocale);
-        if (!sourceTitle) throw Error("run_start_strength_source_presentation_missing");
+        const sourceTitle = publicCardTitle(
+          metadata.sourceDefinitionId,
+          cardPresentationsById,
+          normalizedLocale,
+        );
+        if (!sourceTitle)
+          throw Error("run_start_strength_source_presentation_missing");
         return actionPresentationText(locale, "choiceRunStartOverload", {
           card: sourceTitle,
-          count: metadata.targetIceCount, amount: metadata.strengthBonus,
-          server: localizedServerDisplayLabel(metadata.targetServerId, normalizedLocale),
+          count: metadata.targetIceCount,
+          amount: metadata.strengthBonus,
+          server: localizedServerDisplayLabel(
+            metadata.targetServerId,
+            normalizedLocale,
+          ),
           position: metadata.sourceIcePosition + 1,
         });
       }
       if (optionPresentation(option) === "pass")
-        return actionPresentationText(locale,
-          choice.options.some(o => o.metadata?.optionKind === "boost_other_fort_ice_at_run_start" ||
-            o.metadata?.optionKind === "swap_rezzed_ice_between_forts_at_run_start")
-            ? "choiceFinishRunStart" : "choiceDoNotRedirectRun");
+        return actionPresentationText(
+          locale,
+          choice.options.some(
+            (o) =>
+              o.metadata?.optionKind === "boost_other_fort_ice_at_run_start" ||
+              o.metadata?.optionKind ===
+                "swap_rezzed_ice_between_forts_at_run_start",
+          )
+            ? "choiceFinishRunStart"
+            : "choiceDoNotRedirectRun",
+        );
       if (cardTitle && optionPresentation(option) === "redirect")
         return actionPresentationText(locale, "choiceRedirectRunWithCard", {
           card: cardTitle,
@@ -5720,9 +5932,16 @@ export function choiceOptionPresentationLabel(
       if (!view || !option.runnerInstallAction || !cardTitle)
         throw Error("runner_draw_install_presentation_binding_missing");
       const action = option.runnerInstallAction;
-      const label = boardCardActionLabel(view, action, cardPresentationsById, normalizedLocale);
+      const label = boardCardActionLabel(
+        view,
+        action,
+        cardPresentationsById,
+        normalizedLocale,
+      );
       const credits = action.costs.reduce((n, c) => n + (c.credits ?? 0), 0);
-      const parts = [`${cardTitle}: ${label} · ${credits} ${creditLabel(credits)}`];
+      const parts = [
+        `${cardTitle}: ${label} · ${credits} ${creditLabel(credits)}`,
+      ];
       const ids = action.payload?.runnerInstallPaymentSourceIds;
       const amounts = action.payload?.runnerInstallPaymentSourceAmounts;
       if (ids !== undefined || amounts !== undefined) {
@@ -5730,14 +5949,25 @@ export function choiceOptionPresentationLabel(
           throw Error("runner_install_payment_presentation_missing");
         const sources = ids.length ? ids.split(",") : [];
         const values = amounts.length ? amounts.split(",").map(Number) : [];
-        if (sources.length !== values.length || values.some(v => !Number.isSafeInteger(v) || v < 0))
+        if (
+          sources.length !== values.length ||
+          values.some((v) => !Number.isSafeInteger(v) || v < 0)
+        )
           throw Error("runner_install_payment_presentation_invalid");
         for (const [index, id] of sources.entries()) {
-          const card = view.own.rig?.find(c => c.instanceId === id);
-          if (!card?.known) throw Error("runner_install_payment_source_missing");
-          const title = publicCardTitle(card.definitionId, cardPresentationsById, normalizedLocale);
-          if (!title) throw Error("runner_install_payment_source_title_missing");
-          parts.push(`${title} #${index + 1}: ${values[index]} ${creditLabel(values[index]!)}`);
+          const card = view.own.rig?.find((c) => c.instanceId === id);
+          if (!card?.known)
+            throw Error("runner_install_payment_source_missing");
+          const title = publicCardTitle(
+            card.definitionId,
+            cardPresentationsById,
+            normalizedLocale,
+          );
+          if (!title)
+            throw Error("runner_install_payment_source_title_missing");
+          parts.push(
+            `${title} #${index + 1}: ${values[index]} ${creditLabel(values[index]!)}`,
+          );
         }
       }
       return parts.join(" · ");
@@ -5970,8 +6200,12 @@ export function choicePromptPresentationLabel(
     return actionPresentationText(locale, "choicePromptOrderedCards");
   switch (choice.presentationKey) {
     case "corp_hq_upgrade_install":
-      return actionPresentationText(locale, choice.minSelections === 0
-        ? "choicePromptCorpHqUpgradeNext" : "choicePromptCorpHqUpgradeFirst");
+      return actionPresentationText(
+        locale,
+        choice.minSelections === 0
+          ? "choicePromptCorpHqUpgradeNext"
+          : "choicePromptCorpHqUpgradeFirst",
+      );
     case "corp_score_draw_or_install":
       return actionPresentationText(locale, "choicePromptCorpScoreBuild");
     case "corp_scored_ice_install":
@@ -6224,12 +6458,21 @@ export function choicePromptPresentationLabel(
         normalizeActionPresentationLocale(locale),
       );
       if (!card) return "[missing choice source: shuffle_grip]";
-      return actionPresentationText(locale, "choicePromptShuffleGrip", { card });
+      return actionPresentationText(locale, "choicePromptShuffleGrip", {
+        card,
+      });
     }
     case "start_run_redirect":
-      return actionPresentationText(locale,
-        choice.options.some(o => o.metadata?.optionKind === "swap_rezzed_ice_between_forts_at_run_start")
-          ? "choicePromptRunStartEffects" : "choicePromptStartRunRedirect");
+      return actionPresentationText(
+        locale,
+        choice.options.some(
+          (o) =>
+            o.metadata?.optionKind ===
+            "swap_rezzed_ice_between_forts_at_run_start",
+        )
+          ? "choicePromptRunStartEffects"
+          : "choicePromptStartRunRedirect",
+      );
     case "trace_base_link":
       return actionPresentationText(locale, "choicePromptTraceBaseLink");
     case "trace_start_reaction":
@@ -6331,9 +6574,13 @@ function sourceCardTitleForAction(
     (card) => card.instanceId === sourceId,
   );
   return sourceCard?.known
-    ? (publicCardTitle(sourceCard.definitionId, cardPresentationsById, locale) ??
-      sourceCard.title ??
-      null)
+    ? (publicCardTitle(
+        sourceCard.definitionId,
+        cardPresentationsById,
+        locale,
+      ) ??
+        sourceCard.title ??
+        null)
     : null;
 }
 

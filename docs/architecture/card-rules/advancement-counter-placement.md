@@ -4,8 +4,13 @@ Der generische Effekt `distribute_advancement_counters` platziert seine
 deklarierte Gesamtmenge auf eigene installierte, aktuell entwickelbare
 Korp-Karten. Der Engineowner
 `game/engine-runtime-internal/turn-corp-runtime.ts` bestimmt die Ziele aus
-Installation, Controller und kanonischer Entwickelbarkeit. Installationsalter,
-Fort und Rezstatus erzeugen keine zusätzliche Voraussetzung.
+Installation, Controller und kanonischer Entwickelbarkeit. Ohne ausdrückliche
+Effektbedingung erzeugen Installationsalter, Fort und Rezstatus keine zusätzliche
+Voraussetzung. `installedSinceTurnStart` begrenzt die Ziele auf seit Beginn
+des eigenen Zuges durchgehend installierte Karten; eine Neuinstallation oder
+erneute Installation erfüllt diese Bedingung nicht. Die Engine bindet diese
+Zielmenge bereits an das aktuelle Aktionsangebot und prüft sie bei der Auswahl
+erneut. Die vier Verteilungsmodi behalten ihre jeweilige Mengen- und Zielpflicht.
 
 `single_target` verwendet ein Ziel, `any_combination` eine beliebige
 vollständige Verteilung und `up_to_distinct_targets_one_each` die bestehende

@@ -2768,6 +2768,12 @@ export type GameState = {
   stateVersion: number;
   turnSerial?: number;
   seed: string;
+  /** Actual basic advances and uninterrupted installations since the Corp turn began. */
+  corpDevelopment: {
+    turnSerial: number;
+    basicAdvanceCount: number;
+    continuouslyInstalledCardIds: CardInstanceId[];
+  };
   /** First maintenance entry is tracked even before a reward agenda is scored. */
   maintenanceEntryThisTurn?: { turnSerial: number; controllers: Side[] };
   /** Completed normal maintenance, including turns with no reward source. */

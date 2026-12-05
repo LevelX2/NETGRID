@@ -1,3 +1,4 @@
+import { advancementTargetIds } from "../mechanics/corp-development";
 /** Bind hidden ICE by its public fort position; never export its private instance ID. */
 export function boundExposeIceTarget(
   state: GameState,
@@ -306,6 +307,19 @@ export function activatedAbilityPayload(
           cardImplementationEffectKind: "distribute_advancement_counters",
           advancementCounterAmount: advancementDistribution.amount,
           advancementCounterChoiceMode: advancementDistribution.distribution,
+          ...(advancementDistribution.installedSinceTurnStart
+            ? {
+                advancementInstalledSinceTurnStart: true,
+                ...(state
+                  ? {
+                      advancementCounterEligibleTargetIds: advancementTargetIds(
+                        state,
+                        true,
+                      ).join(","),
+                    }
+                  : {}),
+              }
+            : {}),
         }
       : {}),
     ...(advancementMove
@@ -433,7 +447,9 @@ function makeRunLegalActionProjectionPayload(
       ? { successfulRunPrivateLookCount: effect.successfulRunPrivateLookCount }
       : {}),
     ...(effect.successfulRunRdTopReorderCount !== undefined
-      ? { successfulRunRdTopReorderCount: effect.successfulRunRdTopReorderCount }
+      ? {
+          successfulRunRdTopReorderCount: effect.successfulRunRdTopReorderCount,
+        }
       : {}),
     ...(effect.accessCount !== undefined
       ? { runAccessCount: effect.accessCount }

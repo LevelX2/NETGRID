@@ -1,0 +1,114 @@
+import type { CardInstanceId, GameState } from "@netgrid/shared";
+import { cardImplementationForDefinitionId } from "../card-implementations/registry";
+import {
+  activeCardImplementationModifiersForCorpRoot,
+  cardDefinitionForInstance,
+} from "../ability-engine/card-implementation-modifiers";
+
+export function beginCorpDevelopmentTurn(state: GameState): void {
+  if (!Number.isSafeInteger(state.turnSerial))
+    throw Error("corp_development_turn_serial_missing");
+  state.corpDevelopment = {
+    turnSerial: state.turnSerial!,
+    basicAdvanceCount: 0,
+    continuouslyInstalledCardIds: state.corp.servers
+      .flatMap((server) => [...server.root, ...server.ice])
+      .sort(),
+  };
+}
+
+export function requireCorpDevelopment(state: GameState) {
+  const record = state.corpDevelopment;
+  if (
+    !record ||
+    record.turnSerial !== state.turnSerial ||
+    !Number.isSafeInteger(record.basicAdvanceCount) ||
+    record.basicAdvanceCount < 0 ||
+    !Array.isArray(record.continuouslyInstalledCardIds)
+  )
+    throw Error("corp_development_turn_record_invalid");
+  return record;
+}
+
+export function isInstalledCorpCardAdvanceable(
+  state: GameState,
+  cardId: CardInstanceId,
+): boolean {
+  const instance = state.cardInstances[cardId];
+  if (
+    !instance ||
+    instance.controller !== "corp" ||
+    instance.zone.side !== "corp" ||
+    instance.zone.zone !== "serverRoot" ||
+    !state.corp.servers.some((server) => server.root.includes(cardId))
+  )
+    return false;
+  const definition = cardDefinitionForInstance(state, cardId);
+  return (
+    definition.type === "agenda" ||
+    cardImplementationForDefinitionId(definition.id)?.advanceable?.while ===
+      "installed_before_and_after_rez"
+  );
+}
+
+export function advancementTargetIds(
+  state: GameState,
+  installedSinceTurnStart = false,
+): CardInstanceId[] {
+  const eligibleSinceStart = installedSinceTurnStart
+    ? requireCorpDevelopment(state).continuouslyInstalledCardIds
+    : undefined;
+  return state.corp.servers
+    .slice()
+    .sort((a, b) => a.id.localeCompare(b.id))
+    .flatMap((server) => server.root.slice().sort())
+    .filter(
+      (id) =>
+        isInstalledCorpCardAdvanceable(state, id) &&
+        (!eligibleSinceStart || eligibleSinceStart.includes(id)),
+    );
+}
+
+export function basicAdvanceQuote(state: GameState) {
+  const record = requireCorpDevelopment(state);
+  const active = activeCardImplementationModifiersForCorpRoot(
+    state,
+    "basic_advance_cost",
+  );
+  for (const { modifier } of active)
+    if (
+      !Number.isSafeInteger(modifier.amount) ||
+      modifier.amount < 0 ||
+      !Number.isSafeInteger(modifier.firstActionsPerTurn) ||
+      modifier.firstActionsPerTurn < 1
+    )
+      throw Error("basic_advance_cost_modifier_invalid");
+  const sources = active.filter(
+    ({ sourceCardInstanceId, modifier }) =>
+      state.activeSide === "corp" &&
+      state.cardInstances[sourceCardInstanceId]?.controller === "corp" &&
+      record.basicAdvanceCount < modifier.firstActionsPerTurn,
+  );
+  const credits = Math.max(
+    0,
+    1 - sources.reduce((sum, source) => sum + source.modifier.amount, 0),
+  );
+  return {
+    credits,
+    payload: {
+      basicAdvanceOrdinal: record.basicAdvanceCount + 1,
+      basicAdvanceCreditCost: credits,
+      basicAdvanceDiscount: 1 - credits,
+      ...(sources.length
+        ? {
+            basicAdvanceDiscountSourceDefinitionIds: sources
+              .map((s) => s.sourceDefinitionId)
+              .join(","),
+            basicAdvanceDiscountSourceCardIds: sources
+              .map((s) => s.sourceCardInstanceId)
+              .join(","),
+          }
+        : {}),
+    },
+  };
+}

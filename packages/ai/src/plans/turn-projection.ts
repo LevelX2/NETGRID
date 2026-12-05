@@ -1,3 +1,4 @@
+import { currentOverloadAdvancementPlacementCost } from "./tactical-plan-corp-score-conversion";
 import { currentRunnerInformationRepairFacts } from "../actions/runner-information-repair-facts";
 import { currentPostBreakDerezRepairFacts } from "../actions/post-break-derez-repair-facts";
 import { currentCentralMultiaccessRepairFacts } from "../actions/central-multiaccess-repair-facts";
@@ -286,6 +287,19 @@ export function boundCurrentStepProjection(
   )
     return undefined;
 
+  const overloadAdvancementCost = currentOverloadAdvancementPlacementCost(
+    input,
+    action,
+  );
+  if (
+    overloadAdvancementCost !== undefined &&
+    extras.length === 1 &&
+    extras[0] === "maintenanceSourceCardId"
+  )
+    return {
+      liquidCreditCost: overloadAdvancementCost,
+      boundaryKind: "engine_continuation",
+    };
   const maintenanceRepair = currentMaintenanceRepairEffectFacts(input, action);
   const postPassCounters = currentPostPassCounterFacts(input, action);
   if (postPassCounters && extras.length === 0 && quoted.clickCost === 0)

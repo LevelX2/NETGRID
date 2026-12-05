@@ -1,3 +1,7 @@
+import {
+  advancementTargetIds,
+  isInstalledCorpCardAdvanceable,
+} from "../../mechanics/corp-development";
 import { parseCardDefinitionIdToken } from "../choices/card-definition-id-token";
 import type {
   RuntimeDeps,
@@ -12,43 +16,7 @@ import type {
 export function createTurnCorpRuntime(
   deps: RuntimeDeps,
 ): import("./turn-corp-runtime-port").TurnCorpRuntimePort {
-  function advanceableInstalledCardTargets(state: GameState): CardInstanceId[] {
-    return state.corp.servers
-      .slice()
-      .sort((left, right) => left.id.localeCompare(right.id))
-      .flatMap((server) =>
-        server.root
-          .slice()
-          .sort()
-          .filter((cardId) => {
-            const definition = deps.definitionFor(state, cardId);
-            return isInstalledCorpCardAdvanceable(state, cardId, definition);
-          }),
-      );
-  }
-
-  function isInstalledCorpCardAdvanceable(
-    state: GameState,
-    cardId: CardInstanceId,
-    definition = deps.definitionFor(state, cardId),
-  ): boolean {
-    const instance = state.cardInstances[cardId];
-    if (
-      !instance ||
-      instance.controller !== "corp" ||
-      instance.zone.side !== "corp" ||
-      instance.zone.zone !== "serverRoot" ||
-      !state.corp.servers.some((server) => server.root.includes(cardId))
-    )
-      return false;
-    if (definition.type === "agenda") return true;
-    if (
-      deps.cardImplementationForDefinitionId(definition.id)?.advanceable
-        ?.while === "installed_before_and_after_rez"
-    )
-      return true;
-    return false;
-  }
+  const advanceableInstalledCardTargets = advancementTargetIds;
 
   type AdvancementDistributionMode =
     | "single_target"
@@ -88,19 +56,24 @@ export function createTurnCorpRuntime(
     state: GameState,
     amount: number,
     distribution: AdvancementDistributionMode,
+    installedSinceTurnStart = false,
   ): AdvancementDistributionOption[] {
-    const targets = advanceableInstalledCardTargets(state);
+    const targets = advancementTargetIds(state, installedSinceTurnStart);
     if (amount <= 0) return [];
     if (distribution === "single_target") {
       return targets.map((targetId) => {
         const title = deps.definitionFor(state, targetId).title;
         const label = `${amount} Advancement-Counter auf ${title}`;
+        const zone = deps.mustInstance(state.cardInstances, targetId).zone;
+        if (zone.side !== "corp" || zone.zone !== "serverRoot")
+          throw new Error("advancement_placement_location_missing");
         return {
           id: `placement_${deps.sanitizeId(targetId)}_${amount}`,
           label,
           publicLabel: label,
           value: `${targetId}:${amount}`,
           metadata: {
+            targetServerId: zone.serverId,
             placements: [advancementPlacementMetadata(state, targetId, amount)],
           },
         };
@@ -225,7 +198,14 @@ export function createTurnCorpRuntime(
     amount: number,
     distribution: AdvancementDistributionMode,
   ): { publicPayload?: Record<string, string | number | boolean> } {
-    const options = advancementDistributionOptions(state, amount, distribution);
+    const installedSinceTurnStart =
+      legalAction.payload?.advancementInstalledSinceTurnStart === true;
+    const options = advancementDistributionOptions(
+      state,
+      amount,
+      distribution,
+      installedSinceTurnStart,
+    );
     if (options.length === 0)
       throw new Error("Die Karte findet kein advancebares installiertes Ziel.");
     if (state.pendingChoice)
@@ -233,7 +213,7 @@ export function createTurnCorpRuntime(
     state.pendingChoice = {
       choiceId: `p3_34_advancement_distribution_${state.stateVersion + 1}`,
       side: "corp",
-      source: `p3_34.distribute_advancement:${sourceDefinitionId}:${sourceCardId}:${amount}:${distribution}:${state.stateVersion + 1}`,
+      source: `p3_34.distribute_advancement:${sourceDefinitionId}:${sourceCardId}:${amount}:${distribution}:${state.stateVersion + 1}:${installedSinceTurnStart ? "since_turn_start" : "any"}`,
       prompt: "Advancement-Counter legen",
       presentationKey: "advancement_placement",
       sourceCardInstanceId: sourceCardId,
@@ -243,7 +223,7 @@ export function createTurnCorpRuntime(
       minSelections: 1,
       maxSelections: 1,
       stateVersion: state.stateVersion + 1,
-      visibility: "public",
+      visibility: installedSinceTurnStart ? "private_to_side" : "public",
     };
     legalAction.payload = {
       ...(legalAction.payload ?? {}),
@@ -277,9 +257,17 @@ export function createTurnCorpRuntime(
     sourceCardId: CardInstanceId;
     amount: number;
     mode: AdvancementDistributionMode;
+    installedSinceTurnStart: boolean;
   } {
-    const [, sourceDefinitionIdToken, sourceCardId, rawAmount, mode] =
-      source.split(":");
+    const [
+      ,
+      sourceDefinitionIdToken,
+      sourceCardId,
+      rawAmount,
+      mode,
+      ,
+      targetScope,
+    ] = source.split(":");
     const sourceDefinitionId = parseCardDefinitionIdToken(
       sourceDefinitionIdToken,
     );
@@ -289,6 +277,7 @@ export function createTurnCorpRuntime(
       !sourceCardId ||
       !Number.isInteger(amount) ||
       amount <= 0 ||
+      (targetScope !== "any" && targetScope !== "since_turn_start") ||
       (mode !== "single_target" &&
         mode !== "any_combination" &&
         mode !== "exactly_two_targets" &&
@@ -300,6 +289,7 @@ export function createTurnCorpRuntime(
       sourceCardId: sourceCardId as CardInstanceId,
       amount,
       mode,
+      installedSinceTurnStart: targetScope === "since_turn_start",
     };
   }
 
@@ -308,8 +298,11 @@ export function createTurnCorpRuntime(
     placements: Array<[CardInstanceId, number]>,
     amount: number,
     mode: AdvancementDistributionMode,
+    installedSinceTurnStart = false,
   ): void {
-    const eligibleTargets = new Set(advanceableInstalledCardTargets(state));
+    const eligibleTargets = new Set(
+      advancementTargetIds(state, installedSinceTurnStart),
+    );
     const seen = new Set<CardInstanceId>();
     let total = 0;
     for (const [targetId, placed] of placements) {
@@ -338,7 +331,7 @@ export function createTurnCorpRuntime(
         "Advancement-Verteilung braucht genau zwei verschiedene Ziele.",
       );
     if (mode === "single_target" && placements.length !== 1)
-      throw new Error("Advancement-Verteilung braucht genau ein Ziel.");
+      throw new Error("advancement_distribution_single_target_required");
     if (total !== amount)
       throw new Error(
         "Die Advancement-Verteilung hat die falsche Counterzahl.",
@@ -361,11 +354,21 @@ export function createTurnCorpRuntime(
     );
     if (!selectedOption || typeof selectedOption.value !== "string")
       throw new Error("Die Advancement-Counter-Choice braucht eine Auswahl.");
-    const { sourceDefinitionId, amount, mode } = sourcePartsForP334Choice(
-      choice.source,
-    );
+    const {
+      sourceDefinitionId,
+      sourceCardId,
+      amount,
+      mode,
+      installedSinceTurnStart,
+    } = sourcePartsForP334Choice(choice.source);
     const placements = parseAdvancementDistributionValue(selectedOption.value);
-    validateAdvancementDistribution(state, placements, amount, mode);
+    validateAdvancementDistribution(
+      state,
+      placements,
+      amount,
+      mode,
+      installedSinceTurnStart,
+    );
     for (const [targetId, placed] of placements) {
       deps.mustInstance(state.cardInstances, targetId).advancementCounters +=
         placed;
@@ -374,6 +377,7 @@ export function createTurnCorpRuntime(
     legalAction.payload = {
       ...(legalAction.payload ?? {}),
       sourceDefinitionId,
+      cardId: sourceCardId,
       v1919OperationAbility: "add_advancement_counters",
       advancementCounterChoiceResolved: true,
       advancementCounterChoiceMode: mode,
