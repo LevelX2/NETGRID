@@ -1,8 +1,8 @@
-# Belastung und Reparatur
+# Verschleiß und Reparatur
 
 Stand: 04.12.2026
 
-Dieser Vertrag definiert die gemeinsame Bedeutung von Belastungsmarkern auf
+Dieser Vertrag definiert die gemeinsame Bedeutung von Verschleißmarkern auf
 ICE. Die erste Anwendung ist
 [Lastregler / Load Regulator](maintenance-window-pilot-contract.md#lastregler).
 Einzelkarten bestimmen Schub, Nutzungsfenster, Markerzeitpunkt, Ziele und
@@ -11,18 +11,19 @@ bleibt die ausführbare Regelautorität.
 
 ## Gemeinsame Grundidee und Erweiterungen
 
-Belastung ist eine stapelbare Beeinträchtigung einer weiterhin
-funktionsfähigen Karte. Reparatur baut diese Belastung durch ausdrückliche
+Verschleiß ist eine stapelbare Beeinträchtigung einer weiterhin
+funktionsfähigen Karte. Reparatur baut diesen Verschleiß durch ausdrückliche
 Markerentfernung ab. Das unterscheidet die Mechanik von der vollständigen
 Abschaltung durch Überlastung und ihrer Wiederherstellung durch Wartung.
 
-Der bisher umgesetzte Markertyp `strain` betrifft ICE und bedeutet je
-Marker −1 Stärke. Andere Kartentypen oder Nachteile werden bei ihrer
+Der technische Markertyp `strain` heißt auf Deutsch **Verschleißmarker**,
+auf Englisch `wear counter` und auf Französisch `marqueur de tension`.
+Er betrifft ICE und bedeutet je Marker −1 Stärke. Andere Kartentypen oder Nachteile werden bei ihrer
 Ausarbeitung ausdrücklich definiert und in Vertrag und Engine ergänzt;
 der Begriff allein führt keine zusätzliche Wirkung ein.
 
 Die jeweilige Reparatur legt Kosten, Ziele und entfernte Markerzahl fest.
-Lastregler entfernt alle Belastungsmarker eines zulässigen ICE. Eine spätere
+Lastregler entfernt alle Verschleißmarker eines zulässigen ICE. Eine spätere
 Karte darf ausdrücklich eine begrenzte Anzahl entfernen; das ist eine
 mögliche Erweiterung, keine bereits vorhandene allgemeine Reparaturaktion.
 
@@ -30,29 +31,29 @@ mögliche Erweiterung, keine bereits vorhandene allgemeine Reparaturaktion.
 
 | Deutsch          | Englisch       | Bedeutung                                                                                                                 |
 | ---------------- | -------------- | ------------------------------------------------------------------------------------------------------------------------- |
-| Belastungsmarker | strain counter | Stapelbarer Marker auf installiertem ICE oder einem ausdrücklich gebundenen temporär begegneten ICE; je Marker −1 Stärke. |
-| Reparatur        | Repair         | Der ausdrücklich beschriebene Effekt entfernt Belastungsmarker von seinem zulässigen Ziel.                                |
+| Verschleißmarker | wear counter | Stapelbarer Marker auf installiertem ICE oder einem ausdrücklich gebundenen temporär begegneten ICE; je Marker −1 Stärke. |
+| Reparatur        | Repair         | Der ausdrücklich beschriebene Effekt entfernt Verschleißmarker von seinem zulässigen Ziel.                                |
 
 Die Gesamtstärke beträgt nach allen Beiträgen mindestens null. Die Markerzahl
-ist nicht durch diese Untergrenze begrenzt: Weitere Belastung bleibt liegen
+ist nicht durch diese Untergrenze begrenzt: Weiterer Verschleiß bleibt liegen
 und wird bei einem späteren Stärkeschub vollständig berücksichtigt. Mehrere
 Quellen erzeugen denselben Markertyp; jeder Marker wird genau einmal gezählt,
 unabhängig von noch vorhandenen oder aktiven Erzeugerquellen.
 
-Belastung schwächt ICE, schaltet es aber nicht ab. Ob seine Fähigkeiten und
+Verschleiß schwächt ICE, schaltet es aber nicht ab. Ob seine Fähigkeiten und
 Subroutinen aktiv sind, richtet sich weiter nach Rez und anderen Zuständen.
-Sie gehört mit [Überlastung und Wartung](maintenance-state.md) zum Motiv der
+Er gehört mit [Überlastung und Wartung](maintenance-state.md) zum Motiv der
 Leistungsspitze mit Folgekosten. Die Mechaniken haben unterschiedliche Regeln:
 Überlastung schaltet die eigene Quelle durch einen einzelnen Zustandsmarker
-ab; Belastung kann sich auf einem anderen ICE ansammeln. Belastungsmarker
+ab; Verschleiß kann sich auf einem anderen ICE ansammeln. Verschleißmarker
 erzeugen keinen Überlastungszustand (`maintenance`) und lösen allein keine
 Reaktion auf Überlastung aus.
 
 ## Markerzeitpunkt und Dauer
 
-Bei einem Stärkeschub mit vorgemerkter Begegnungsend-Belastung bindet die
+Bei einem Stärkeschub mit vorgemerktem Begegnungsend-Verschleiß bindet die
 Aktivierung das tatsächlich verstärkte ICE. Am Ende genau dieser Begegnung
-endet der Bonus und die vorgemerkte Belastung wird einmalig vergeben, auch bei vorzeitigem
+endet der Bonus und der vorgemerkte Verschleiß wird einmalig vergeben, auch bei vorzeitigem
 Runende. Eine erneute Begegnung im selben Run berücksichtigt diese Marker
 bereits. Der Verlust der Quelle hebt die bezahlte Wirkung und ihre Folge
 nicht auf. Verlässt das Ziel zuvor die Installation, verfällt seine Bindung;
@@ -62,18 +63,18 @@ Vergebene Marker bleiben beim Derezzen und erneuten Rezzen liegen. Sie
 verfallen weder bei Run- noch bei Zugende und bleiben bei Bewegung des
 weiterhin installierten ICE erhalten. Beim Verlassen der Installation
 entfernt der normale Zonenwechsel die Marker. Eine neue Installation beginnt
-ohne alte Belastung.
+ohne alten Verschleiß.
 
-## Sofortige Begegnungsbelastung
+## Sofortiger Verschleiß bei Begegnungsbeginn
 
 Maultier / Mule (691) verwendet `iceEncounter.optional_counter_for_subroutine`.
 Bei jedem tatsächlichen Begegnungsbeginn öffnet die Engine vor dem Brechen
-eine öffentliche Korp-Wahl. Annahme legt sofort einen Belastungsmarker und
+eine öffentliche Korp-Wahl. Annahme legt sofort einen Verschleißmarker und
 bindet eine erste Programmtrash-Subroutine ausschließlich an diese Begegnung;
 Ablehnung tut beides nicht. Die Stärke sinkt sofort, auch bei später vollständig
 gebrochenen Subroutinen. Weitere Marker bleiben bei Stärke null zulässig.
 Die Korp wählt erst bei Auflösung ein offen installiertes Runnerprogramm.
-Fehlende Ziele und gewöhnliche Trashverhinderung erstatten die Belastung nicht.
+Fehlende Ziele und gewöhnliche Trashverhinderung machen den Verschleiß nicht rückgängig.
 
 `game/run/encounter-augmentation.ts` besitzt Eintritt und Auflösung,
 `effective-ice-run-subroutines.ts` die Reihenfolge samt Herkunft. Der gemeinsame
@@ -90,14 +91,14 @@ Brechen, Zielwahl, Schutz, Stärkeuntergrenze, Wiederbegegnung, Replay und den
 bestehenden Defense-Owner. `apps/web/app/mule-chronicle.test.ts` prüft die
 öffentlichen Nachrichten in DE/EN/FR aus beiden Sichten.
 
-## Freiwillige Begegnungsstärke mit verzögerter Belastung
+## Freiwillige Begegnungsstärke mit verzögertem Verschleiß
 
 Spundwand / Sheet Pile (703, MW-C42) verwendet
 `iceEncounter.optional_strength_with_encounter_end_counter`. Der bestehende
 Begegnungswahl-Owner führt den darin deklarierten
 `add_current_encounter_ice_strength`-Effekt aus: Bei jedem tatsächlichen
 Begegnungsbeginn darf die Korp +4 Stärke für diese Begegnung wählen; erst
-an deren Ende folgt ein Belastungsmarker. Ablehnung erzeugt weder Bonus
+an deren Ende folgt ein Verschleißmarker. Ablehnung erzeugt weder Bonus
 noch Marker. Die Wahl ist keine Subroutine und öffnet vor dem Brechen.
 Eine native Vortex-Wiederbegegnung im selben Run eröffnet sie erneut.
 
@@ -109,7 +110,7 @@ Zielverlust verwirft Bonus und Vormerkung; ein Derez allein entfernt keine
 bereits erhaltenen Marker.
 
 Auch Dr. Dreffs öffentliche temporäre HQ-Begegnung verwendet dieselbe
-Wahl, Stärkeauflösung und Begegnungsend-Belastung. Ihre Bindung ist ausdrücklich
+Wahl, Stärkeauflösung und Begegnungsend-Verschleiß. Ihre Bindung ist ausdrücklich
 temporär; die Engine simuliert weder Installation noch Rez. Der anschließende
 Zonenwechsel entfernt ihre Marker. Öffentliche Counter-Effekte nennen Quelle,
 Ziel, beendeten Bonus und tatsächliche Markerfolge.
@@ -126,13 +127,13 @@ DE/EN/FR aus beiden Sichten einschließlich nummerierter Matchangebote.
 `Reparatur:` / `Repair:` ist eine beschreibende Fähigkeitsüberschrift. Der
 folgende Kartentext legt Zahlung, Ziel und entfernte Marker ausdrücklich fest.
 Sie bezeichnet keine allgemeine Zustandsaktion und verwendet keine normalen
-Wartungsrabatte. Eine normale Wartung entfernt ihrerseits keine Belastung.
+Wartungsrabatte. Eine normale Wartung entfernt ihrerseits keinen Verschleiß.
 
 Lastregler gibt einmal je Exemplar und Run dem gerade auf seinem Fort
 begegneten ICE +4 Stärke für diese Begegnung und bei deren Ende einen
-Belastungsmarker. Seine Reparatur kostet eine Aktion und einen Credit im
+Verschleißmarker. Seine Reparatur kostet eine Aktion und einen Credit im
 eigenen Hauptaktionsfenster außerhalb eines Runs und entfernt alle
-Belastungsmarker genau eines eigenen belasteten ICE auf demselben Fort.
+Verschleißmarker genau eines eigenen verschlissenen ICE auf demselben Fort.
 Die Upgradequelle muss aktiv und gerezzt sein; das Ziel darf ungerezzt oder
 überlastet sein. Die Reparatur rezzt das Ziel nicht und entfernt weder andere
 Marker noch einen Überlastungszustand. Ein anderes aktives Lastregler-Exemplar
@@ -141,35 +142,41 @@ auf diesem Fort kann die angesammelten Marker ebenfalls entfernen.
 ## Betrieb auf Verschleiß / Running on Borrowed Time
 
 Die Agenda 702 (MW-C41, Rare, 5 Entwicklung / 3 Punkte) wirkt ausschließlich
-im Korp-Punktebereich. Bei tatsächlichem Begegnungsbeginn prüft die Engine
-nach freiwilligen Begegnungsfähigkeiten das eigene installierte Ziel-ICE:
-gerezzt, nicht überlastet und mindestens ein Belastungsmarker. Je gewertetem
-Exemplar erhält es genau eine zusätzliche letzte „Beende den Run“-Subroutine
-für diese Begegnung. Mehr Marker vervielfachen den Beitrag nicht. Spätere
-Marker lösen keine erneute Prüfung aus; jede neue Begegnung prüft neu.
-Die ungerezzte temporäre Dr.-Dreff-Begegnung erfüllt die Bedingung nicht.
+im Korp-Punktebereich. Je gewertetem Exemplar hat eigenes installiertes,
+gerezztes ICE mit mindestens einem Verschleißmarker genau eine zusätzliche
+letzte „Beende den Run“-Subroutine. Der Bonus gilt kontinuierlich, auch
+außerhalb von Begegnungen: Der erste Marker aktiviert ihn sofort, der letzte
+entfernte Marker beendet ihn sofort. Mehr Marker vervielfachen den Beitrag
+nicht. Überlastung schaltet die Subroutinen wie gewöhnlich ab. Die ungerezzte
+temporäre Dr.-Dreff-Begegnung erfüllt die Bedingung nicht.
 
-Der deklarative Modifier `encounter_subroutine` bindet Quelle und Ziel beim
-Eintritt als Snapshot in `encounterAdditionalSubroutines`. Die Position
+Der deklarative Modifier `conditional_subroutine` wird von
+`effectiveIceRunSubroutines` aus aktuellem Quellenzustand und Markerstand
+abgeleitet. Es gibt keinen Begegnungssnapshot und keinen besonderen
+Prüfzeitpunkt nach freiwilligen Fähigkeiten. Die Position
 `after_all_other` folgt gedruckten, ICE-eigenen und sonstigen zusätzlichen
 Subroutinen. Ice Transmutation vervielfacht diesen fremden Agenda-Beitrag
-nicht. Gewöhnliches Brechen, Bypass und Abschaltung gelten weiter; der
-Begegnungsabschluss entfernt den Beitrag. Öffentliche Ereignisse nennen
-Agenda, Ziel-ICE, Anzahl und bei Auflösung das tatsächliche Runende.
+nicht. Gewöhnliches Brechen, Bypass und Abschaltung gelten weiter.
+Begegnungsende entfernt den Bonus nicht; nur eine nicht mehr erfüllte
+Bedingung beendet ihn. Ausführung und sichtbare ICE-Quotes lesen dieselbe
+Subroutinenfolge. Öffentliche Ereignisse nennen Agenda, Ziel-ICE, den aktuell
+bestehenden Bonus und bei Auflösung das tatsächliche Runende.
 
 Die Reparatur kostet eine Aktion und einen Credit im eigenen Hauptaktionsfenster
 außerhalb eines Runs. `remove_all_counters_from_own_ice` verwendet denselben
 Counterowner wie Lastregler, erlaubt jedoch Ziele auf allen eigenen Forts
 und verlangt die Quelle im Korp-Punktebereich. Ungerezzte und überlastete
-ICE bleiben zulässig; nur Belastung wird entfernt. Wartungsrabatte gelten
+ICE bleiben zulässig; nur Verschleiß wird entfernt. Wartungsrabatte gelten
 nicht. Die Engine-Reparaturquote berechnet Stärke und Subroutinen vor und
 nach der Entfernung getrennt: Mit dem letzten Marker entfällt der bedingte
-Agenda-Beitrag für die nächste Begegnung. Die vorhandene Defense-KI
+Agenda-Beitrag sofort. Der gedruckte Text nennt die Wahl eines verschlissenen ICE
+ausdrücklich. Die vorhandene Defense-KI
 verwendet diese Fakten, ohne eigene Regeln oder einen weiteren Chooser.
 
 `tests/maintenance-window/running-on-borrowed-time/` prüft Stapelung,
-Maultier-Reihenfolge, Transmutation, Brechen und Auflösen, temporäres ICE,
-gestohlene Quellen, verzögerte Belastung, Reparaturgrenzen, native
+Maultier-Reihenfolge, kontinuierliche Wirkung innerhalb und außerhalb von
+Begegnungen, Transmutation, Brechen und Auflösen, temporäres ICE,
+gestohlene Quellen, tatsächlichen Eintritt verzögerten Verschleißes, Reparaturgrenzen, native
 KI-Entscheidungen und Replay. `apps/web/app/borrowed-time-chronicle.test.tsx`
 prüft die gerenderte Chronik in DE/EN/FR aus beiden Sichten und die gemeinsamen
 ICE-Zielmenüs einschließlich nummerierter Matchangebote.
@@ -180,10 +187,10 @@ Mara Voss 708 (MW-C47, Uncommon, Rez 2 / Trash 3) verwendet
 `remove_all_counters_from_own_ice` mit `maxTargets: 2`. Die eigene
 installierte, gerezzte und aktive Node repariert im eigenen Hauptaktionsfenster
 außerhalb eines Runs genau ein oder zwei verschiedene eigene installierte ICE
-mit Belastung. Beide Ziele dürfen dasselbe oder verschiedene Forts schützen,
+mit Verschleiß. Beide Ziele dürfen dasselbe oder verschiedene Forts schützen,
 unabhängig vom Standort der Quelle. Ungerezzte und überlastete Ziele bleiben
 zulässig. Je Aktivierung werden einmal eine Aktion und zwei Credits bezahlt;
-alle Belastungsmarker der gewählten Ziele werden entfernt. Andere Marker,
+alle Verschleißmarker der gewählten Ziele werden entfernt. Andere Marker,
 Rezstatus und Überlastung bleiben unverändert. Wartungsrabatte gelten nicht.
 
 Der gemeinsame Counterowner erzeugt deterministisch Einzelziele und ungeordnete
@@ -196,14 +203,20 @@ Choice-Dialog ist nicht erforderlich.
 Die Engine projiziert die gesamte bezahlte Auswahl einmal und liefert je Ziel
 eine private Vorher-/Nachherquote. Der bestehende Defense-Owner bewertet diese
 gebundene Route einschließlich entfallender Agenda-Subroutinen und bestehender
-Reserven. Zielmenüs und Aktionslisten teilen den lokalisierten Reparaturtext und
-den gemeinsamen ICE-Zielformatter. Öffentliche Counter-Effekte nennen je Ziel die
+Reserven. Kartenmenü und Aktionsliste bündeln die Kombinationen in einem
+Reparatureintrag. Die lokale Auswahl markiert ein oder zwei ICE direkt auf dem
+Brett mit Plus/Häkchen und bezahlt erst nach Bestätigung. Sie sendet genau die
+passende angebotene LegalAction; ihre Zielbeschriftung verwendet weiterhin den
+gemeinsamen ICE-Zielformatter. Öffentliche Counter-Effekte nennen je Ziel die
 tatsächliche Markerentfernung; unbekannte ICE bleiben auf Fort und Position begrenzt.
 
 `tests/maintenance-window/mara-voss/` prüft Wirkung, Grenzen, Quellenbindung,
 native KI-Auswahl mit erfolgreicher Engine-Ausführung und Replay.
-`apps/web/app/mara-voss-chronicle.test.tsx` rendert native und nummerierte Menüs
-sowie die Chronik in DE/EN/FR aus beiden Sichten.
+`apps/web/app/mara-voss-chronicle.test.tsx` rendert den gemeinsamen
+Reparatureintrag sowie die Chronik in DE/EN/FR aus beiden Sichten.
+`apps/web/features/actions/ice-counter-repair-selection.test.tsx` prüft die
+direkte Brettauswahl einschließlich Zweiergrenze, Abbruch, Zustandswechsel und
+unveränderter nativer/nummerierter Ausführung.
 
 ## Kavitation / Cavitation
 
@@ -211,7 +224,7 @@ Kavitation 714 (MW-R44, Rare, Installation 3 / MU 1) verwendet
 `runnerUtilityLongtail.add_counters_to_fully_broken_passed_ice`. Unmittelbar
 nach dem Passieren eines gerezzten ICE mit mindestens einer Subroutine darf
 jedes aktive Exemplar einmal pro Run zwei Credits zahlen und zwei
-Belastungsmarker auf genau dieses ICE legen. Alle effektiven Subroutinen
+Verschleißmarker auf genau dieses ICE legen. Alle effektiven Subroutinen
 müssen in dieser Begegnung tatsächlich gebrochen worden sein, einschließlich
 hinzugefügter Subroutinen. Bypass, leere Subroutinenlisten und frühere
 Begegnungen begründen kein Angebot. Ablehnung verbraucht die Nutzung nicht.
@@ -220,7 +233,7 @@ Der gemeinsame Post-Pass-Beleg hält das historische gerezzte, vollständig
 gebrochene ICE fest. Ein anschließendes Derez durch Polymorph schließt das
 Counterangebot nicht; beide Reihenfolgen sind zulässig. Die Quelle bleibt
 aktiv, der Run wird fortgesetzt. Weitergehen, Runende oder Zielverlust
-schließen das Fenster. Die normalen Belastungsregeln führen Lebensdauer,
+schließen das Fenster. Die normalen Verschleißregeln führen Lebensdauer,
 Stärkeuntergrenze und Reparatur, ohne zusätzliche Markerart.
 
 `game/run/fully-broken-pass-counters.ts` bindet Quelle, Capability, Ziel,
@@ -241,7 +254,7 @@ nummerierter Matchangebote.
 Das Runnerprogramm 713 (MW-R43, Uncommon, Installation 2 / MU 1) besitzt
 keine Untertypen, eigene Stärke oder Einzigartigkeit. Jede aktive installierte
 Kopie gibt allen eigenen aktiven installierten Icebreakern +2 Stärke, solange
-das gerade begegnete ICE mindestens einen Belastungsmarker trägt. Gehostete
+das gerade begegnete ICE mindestens einen Verschleißmarker trägt. Gehostete
 Programme zählen als installiert. Zusätzliche Marker vervielfachen den Beitrag
 nicht; mehrere Diagnosen addieren ihre Beiträge. Die normale Stärkesenkung
 des ICE bleibt unabhängig wirksam, auch bei Gesamtstärke null.
@@ -251,8 +264,8 @@ Der deklarative Modifier `icebreaker_strength` mit
 Zustand abgeleitet. Er friert keine Begegnungsbedingungen ein. Letzter
 entfernter Marker, Quellenverlust, Inaktivität eines Empfängers oder der Quelle
 und Begegnungsende entfernen den jeweiligen Beitrag sofort. Maultiers
-sofortige Belastung zählt bereits in derselben Begegnung; Spundwands oder
-Lastreglers erst am Begegnungsende vergebene Belastung hilft erst später.
+sofortiger Verschleiß zählt bereits in derselben Begegnung; Spundwands oder
+Lastreglers erst am Begegnungsende vergebener Verschleiß hilft erst später.
 Eine ausdrückliche temporäre Begegnung zählt ohne Installations- oder
 Rezvoraussetzung am ICE. Virusmarker und Überlastung erfüllen die Bedingung
 nicht. Die Diagnose erzeugt oder entfernt selbst keine Marker.

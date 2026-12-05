@@ -11,7 +11,7 @@ import type {
 import type {
   CardAccessCountModifierImplementation,
   CardAdditionalSubroutineModifierImplementation,
-  CardEncounterSubroutineModifierImplementation,
+  CardConditionalSubroutineModifierImplementation,
   CardAgendaDifficultyModifierImplementation,
   CardBreakAbilityUseCostModifierImplementation,
   CardBreakSubroutineCostModifierImplementation,
@@ -40,7 +40,7 @@ export type CardModifierImplementation =
   | CardIceStrengthModifierImplementation
   | CardIcebreakerStrengthModifierImplementation
   | CardAdditionalSubroutineModifierImplementation
-  | CardEncounterSubroutineModifierImplementation
+  | CardConditionalSubroutineModifierImplementation
   | CardHandSizeModifierImplementation
   | CardMemoryUnitsModifierImplementation
   | CardAgendaDifficultyModifierImplementation

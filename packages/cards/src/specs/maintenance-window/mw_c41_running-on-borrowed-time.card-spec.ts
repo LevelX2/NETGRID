@@ -11,7 +11,7 @@ export const cardSpec = {
   text: {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
-      "While this agenda is in your score area:\nAt the start of an encounter with one of your ice with at least 1 strain counter, it gains an additional last subroutine for this encounter:\n-> End the run.\nThe ice must be rezzed and must not be overloaded. Resolve optional encounter abilities before checking these conditions. Each scored copy adds 1 subroutine.\nRepair: 1 action + 1 credit: Remove all strain counters from 1 of your installed ice with at least 1 strain counter.",
+      "Once scored, rezzed ice with wear counters has an additional last subroutine:\n-> End the run.\n\nRepair: 1 action + 1 credit: Choose 1 worn ice and remove all its wear counters.",
     capabilityText: [
       {
         capabilityKey: capabilityKey("repair_ice_strain"),
@@ -22,7 +22,7 @@ export const cardSpec = {
       de: {
         title: "Betrieb auf Verschleiß",
         rulesText:
-          "Solange diese Agenda in deinem Punktebereich liegt:\nZu Beginn einer Begegnung mit einem deiner ICE mit mindestens 1 Belastungsmarker erhält es für diese Begegnung eine zusätzliche letzte Subroutine:\n-> Beende den Run.\nDas ICE muss gerezzt sein und darf nicht überlastet sein. Freiwillige Begegnungsfähigkeiten werden vor dieser Prüfung aufgelöst. Mehrere gewertete Exemplare geben je 1 zusätzliche Subroutine.\nReparatur: 1 Aktion + 1 Credit: Entferne alle Belastungsmarker von 1 deiner installierten ICE mit mindestens 1 Belastungsmarker.",
+          "Nach dem Werten hat gerezztes ICE mit Verschleißmarkern eine zusätzliche letzte Subroutine:\n-> Beende den Run.\n\nReparatur: 1 Aktion + 1 Credit: Wähle 1 verschlissenes ICE und entferne alle seine Verschleißmarker.",
         capabilityText: [
           {
             capabilityKey: capabilityKey("repair_ice_strain"),
@@ -64,15 +64,13 @@ export const cardSpec = {
     },
     modifiers: [
       {
-        kind: "encounter_subroutine",
+        kind: "conditional_subroutine",
         activeWhile: "scored",
         sourceZone: "corp_scored_agenda",
-        timing: "encounter_start_after_optional_abilities",
         target: "own_rezzed_active_ice",
         counterType: "strain",
         minimumCounters: 1,
         append: "after_all_other",
-        expires: "encounter_end",
         subroutine: { kind: "end_the_run" },
         visibility: "public",
       },

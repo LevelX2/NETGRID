@@ -27,10 +27,12 @@ import {
 } from "./card-implementation-modifiers";
 import type {
   CardAdditionalSubroutineModifierImplementation,
+  CardConditionalSubroutineModifierImplementation,
   CardSubroutineImplementation,
 } from "./definition-types";
 import { sameSubroutineProvenance } from "./subroutine-provenance";
 import { isInstalledCorpIce } from "../mechanics/maintenance-state";
+import { cardImplementationForDefinitionId } from "../card-implementations/registry";
 
 export type DynamicSubroutineAttribution = {
   sourceCardInstanceId: CardInstanceId;
@@ -90,8 +92,14 @@ function additionalSubroutineModifierAppliesToIce(
  * source instance attribution for revalidation.
  */
 function subroutineDefinitionForImplementation(
-  match: ActiveCardImplementationModifier<CardAdditionalSubroutineModifierImplementation>,
-  subroutine: CardSubroutineImplementation,
+  match: Pick<
+    ActiveCardImplementationModifier,
+    "sourceCardInstanceId" | "sourceDefinitionId" | "sourceDefinition"
+  >,
+  subroutine:
+    | CardSubroutineImplementation
+    | (CardConditionalSubroutineModifierImplementation["subroutine"] &
+        Pick<CardConditionalSubroutineModifierImplementation, "visibility">),
   index: number,
   repeatIndex?: number,
 ): DynamicSubroutineDefinition {
@@ -376,8 +384,8 @@ export function dynamicSubroutineAttributionFor(
     ?.dynamicSubroutine;
 }
 
-/** Current public conditions shared by actual entry and conditional next-encounter quotes. */
-export function scoredEncounterSubroutineSources(
+/** Current conditions for continuous, scored-agenda subroutine modifiers. */
+export function scoredConditionalSubroutineSources(
   state: GameState,
   iceId: CardInstanceId,
 ) {
@@ -391,7 +399,7 @@ export function scoredEncounterSubroutineSources(
     return [];
   return activeCardImplementationModifiersForScoredCorpAgendas(
     state,
-    "encounter_subroutine",
+    "conditional_subroutine",
   ).filter(({ sourceCardInstanceId, modifier }) => {
     const source = state.cardInstances[sourceCardInstanceId];
     return (
@@ -399,6 +407,25 @@ export function scoredEncounterSubroutineSources(
       source.zone.side === "corp" &&
       source.zone.zone === "scoreArea" &&
       (ice.counters?.[modifier.counterType] ?? 0) >= modifier.minimumCounters
+    );
+  });
+}
+
+/** The same current bonus belongs to the ICE both inside and outside encounters. */
+export function scoredConditionalSubroutinesForIce(
+  state: GameState,
+  iceId: CardInstanceId,
+): SubroutineDefinition[] {
+  return scoredConditionalSubroutineSources(state, iceId).map((match) => {
+    const index = cardImplementationForDefinitionId(
+      match.sourceDefinitionId,
+    )?.modifiers?.indexOf(match.modifier);
+    if (index === undefined || index < 0)
+      throw Error("conditional_subroutine_source_binding_invalid");
+    return subroutineDefinitionForImplementation(
+      match,
+      { ...match.modifier.subroutine, visibility: match.modifier.visibility },
+      index,
     );
   });
 }

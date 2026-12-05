@@ -45,6 +45,7 @@ describe("effective ICE run subroutines", () => {
         },
       },
       corp: {
+        scoreArea: [],
         servers: [
           {
             id: "rd",
@@ -159,6 +160,7 @@ describe("effective ICE run subroutines", () => {
         },
       },
       corp: {
+        scoreArea: [],
         servers: [
           {
             id: "rd",
