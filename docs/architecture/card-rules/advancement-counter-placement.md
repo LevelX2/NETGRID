@@ -84,6 +84,13 @@ gewählten Ziel; vollständige Agenden ohne Überentwicklungsnutzen lehnen ab.
 Der Resolver übernimmt nur die gebundene Option, ohne neue Ziel- oder
 Strategiewahl. Weitere Kopien erhalten frische Angebote im selben Plan.
 Die normale Advance-Planung behauptet keinen ungequoteten zukünftigen Bonus.
+Für vorhandene örtliche Quellen liefert `visible-corp-advance-plan-quote.ts`
+jetzt die aktuelle Korp-private `corpAdvancePlanQuote`: verbleibende
+Grundaktionskosten, noch verfügbare Kopien und exakte aktuelle Rez-Vorbereitungen.
+Die Quote gilt nur bei unveränderten Quellen; sie erneuert keinen verbrauchten
+Fortanlass. Der bestehende Scoreowner vergleicht daraus vollständige
+Wertungswege aus HQ einschließlich aller Zahlungen und revalidiert nach jedem
+Engine-Schritt. Diese Vorschau verändert weder LegalActions noch Markerwirkung.
 
 Nachweise für diesen Vertrag: `tests/maintenance-window/prefabrication-line/`
 und `apps/web/app/prefabrication-line-presentation.test.tsx` für native

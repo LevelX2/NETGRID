@@ -278,19 +278,34 @@ Decks sind damit noch nicht abschließend balanciert. Bericht und kompakte
 Nachweise liegen lokal vor; die Kontrollserie wird getrennt von älteren
 KI-Ständen in Registry und stabilem Backup geführt.
 
-„Mauerwerk zum Werkspreis“ 0.2.0 führt ein Corp-Standarddeck mit 45 Karten,
-20 Agendapunkten und 15 ICE ausschließlich der Sorte Wall. Drei
+„Mauerwerk zum Werkspreis“ 0.3.0 führt ein Corp-Standarddeck mit 45 Karten,
+20 Agendapunkten und 14 ICE ausschließlich der Sorte Wall. Drei
 Kalibrierstationen und drei Chester Mix tragen örtlichen Rez- beziehungsweise
-Installationsrabatt. Je zwei Personalabbau und Systematischer Stellenabbau
-ergänzen eine schnelle 3/x-Wertung aus HQ für sechs Credits und drei Aktionen;
+Installationsrabatt. Zwei Vorfertigungslinien ersetzen je einen Feuerwall und
+Systematischen Stellenabbau. Mit einer aktiven Linie benötigt eine 3/x-Agenda
+aus HQ drei Aktionen und drei Entwicklungscredits, mit zwei Linien zwei
+Aktionen. Die vorherigen Rezkosten betragen je drei Credits. Ein Stellenabbau
+bleibt als unabhängige Beschleunigung erhalten;
 zwei Nachtschicht ersetzen den großen Handnachschub.
 Boreas, Spundwand und Verbundwall treffen auf Kristallwall und Feuerwall:
-gedruckt im Mittel vier Rezkosten, mit einer örtlichen Kalibrierstation zwei.
+gedruckt insgesamt 55 Rezkosten, mit einer örtlichen Kalibrierstation 27.
 Zwei entwickelte Experimentelle KI bedrohen beim Zugriff den Wallbreaker;
 der notwendige Zugriff und die zwei Rezcredits bleiben Voraussetzungen.
-28 Karten stammen aus Wartungsfenster. DE-/EN-Anleitung, Decklegalität,
+30 Karten stammen aus Wartungsfenster. DE-/EN-Anleitung, Decklegalität,
 Kartenpool-Auswahl und Matchstart sind fokussiert geprüft. Die KI führt den
-schnellen Wertungsweg in echten Partien aus; die Investitionsplanung für das
+schnellen Stellenabbau-Wertungsweg in echten Partien aus. Die Linienplanung
+verwendet jetzt eine aktuelle, Korp-private Engine-Quote einschließlich
+Kopienzahlungen, Fortgeschichte und vorbereitendem Rezzen; native Kontrollen
+sichern sofortige Gewinnwertungen und Gegenfälle. Paarung 1013 umfasst 40
+fehlerfreie Spiele gegen die unveränderte Mobile Werkstatt: Runner 22, Korp 18,
+mit 12:8 und 10:10 in den beiden Hälften. Die Linien liefern 32 bezahlte
+Zusatzmarker und unterstützen 19 der 30 Wertungen im Installationszug.
+Alle 10.217 Entscheidungen sind gebunden geprüft; 40 native Replays
+bestätigen sämtliche 10.257 Ereignisse und beide Zufallsaudits.
+Der frühere Korpanteil von 11/40 steigt beschreibend auf 18/40; Kartentausch
+und KI-Erweiterung sind dabei nicht isoliert. Bericht und kompakte Nachweise
+werden lokal in Registry und stabilem Backup gesichert.
+Die Investitionsplanung für das
 bedingte Einkommen von Rechenzeit zu vermieten bleibt offen.
 
 „Salazar Toll Road“ 1.3.0 ersetzt beide Minotaur durch je einen Keeper und

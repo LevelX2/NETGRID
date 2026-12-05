@@ -5482,6 +5482,20 @@ export type PlayerView = {
     };
     counterDisplays?: CounterDisplay[];
     statuses?: VisibleServerStatus[];
+    /** Corp-private current-turn quote; assumes unchanged installed sources. */
+    corpAdvancePlanQuote?: {
+      schemaVersion: "corp-basic-advance-plan-v1";
+      stateVersion: number;
+      serverId: Exclude<ServerId, "new_remote">;
+      basicCreditCosts: number[];
+      assumedActiveSourceCardIds: CardInstanceId[];
+      rewards: Array<{
+        sourceCardId: CardInstanceId;
+        amount: number;
+        credits: number;
+        rez?: { actionId: string; credits: number };
+      }>;
+    };
   }>;
   specialZones?: {
     setAside: VisibleCard[];
