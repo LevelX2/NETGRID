@@ -29,6 +29,7 @@ import { cleanupUninstalledMaintenance } from "./state/maintenance-state";
 import { trashEmptyRunnerCreditSources } from "./payment/runner-hosted-credit-lifecycle";
 import { resolveMaintenanceEntryCreditRewards } from "./economy/maintenance-entry-credit-rewards";
 import { resumeNormalMaintenanceRewards } from "./turn/normal-maintenance-rewards";
+import { resumeNormalAdvanceRewards } from "./turn/normal-advance-rewards";
 import { refreshPrintedSubroutinePaymentChoice } from "./run/printed-subroutine-modes";
 import { configureCorpRepairOperationQuoteExecutor } from "./corp-repair-operation-quote-projection";
 
@@ -175,6 +176,7 @@ function applyLegalAction(
       host.actions.afterPerformAction?.(next, legalAction);
       trashEmptyRunnerCreditSources(next, legalAction);
       resumeNormalMaintenanceRewards(next, legalAction);
+      resumeNormalAdvanceRewards(next, legalAction);
       resumeRunnerDrawInstall(next, legalAction);
       cleanupUninstalledMaintenance(next);
       finishPreEncounterInstallation(next);

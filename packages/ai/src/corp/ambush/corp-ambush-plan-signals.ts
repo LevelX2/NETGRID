@@ -769,6 +769,7 @@ function continuedAmbushSignals(params: {
         `Resident ambush plan ${instance.instanceId} has an incomplete sequence commitment.`,
       );
     }
+    if (signal.normalAdvanceChoice) return []; // Rediscover each exact paid-bonus window.
     if (signal.patternKind === "rd_recycle") return []; // Rediscover the exact current source/zone and legal route.
     const sourceInstanceId = signal.sourceInstanceId;
     const sourceDefinitionId = signal.sourceDefinitionId;

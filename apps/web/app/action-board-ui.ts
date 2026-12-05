@@ -5972,6 +5972,33 @@ export function choiceOptionPresentationLabel(
       }
       return parts.join(" · ");
     }
+    case "normal_advance_reward": {
+      if (
+        !cardTitle ||
+        !metadata?.targetServerId ||
+        !Number.isSafeInteger(metadata.sourceRootPosition) ||
+        !Number.isSafeInteger(metadata.amount) ||
+        !Number.isSafeInteger(metadata.creditCost)
+      )
+        throw Error("choice_normal_advance_presentation_missing");
+      return actionPresentationText(
+        locale,
+        optionPresentation(option) === "pay"
+          ? "choiceNormalAdvancePay"
+          : "choiceNormalAdvanceDecline",
+        {
+          card: cardTitle,
+          server: localizedServerDisplayLabel(
+            metadata.targetServerId,
+            normalizedLocale,
+          ),
+          position: metadata.sourceRootPosition!,
+          amount: metadata.amount!,
+          cost: metadata.creditCost!,
+          credits: creditLabel(metadata.creditCost!),
+        },
+      );
+    }
     case "normal_maintenance_draw":
       if (optionPresentation(option) === "draw")
         return actionPresentationText(locale, "choiceNormalMaintenanceDraw", {
@@ -6306,6 +6333,8 @@ export function choicePromptPresentationLabel(
       return actionPresentationText(locale, "choicePromptGenericSelectOption");
     case "runner_draw_install":
       return actionPresentationText(locale, "choicePromptRunnerDrawInstall");
+    case "normal_advance_reward":
+      return actionPresentationText(locale, "choicePromptNormalAdvance");
     case "normal_maintenance_draw":
       return actionPresentationText(
         locale,

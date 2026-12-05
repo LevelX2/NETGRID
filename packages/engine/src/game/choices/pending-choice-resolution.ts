@@ -1,3 +1,7 @@
+import {
+  NORMAL_ADVANCE_REWARD_SOURCE,
+  resolveNormalAdvanceReward,
+} from "../turn/normal-advance-rewards";
 import { isEncounterAugmentationSource, resolveEncounterAugmentation } from "../run/encounter-augmentation";
 import { resolveRunnerRunStartExposureChoice } from "../run/run-start-exposure";
 import type {
@@ -66,6 +70,10 @@ function resolvePendingChoiceDomain(
     if (!host.hiddenZone.resolveRunnerDrawInstall)
       throw new MissingChoiceResolverError(state.pendingChoice.source);
     host.hiddenZone.resolveRunnerDrawInstall(state, legalAction, playerAction);
+    return;
+  }
+  if (state.pendingChoice.source === NORMAL_ADVANCE_REWARD_SOURCE) {
+    resolveNormalAdvanceReward(state, legalAction, playerAction);
     return;
   }
   if (state.pendingChoice.source === "maintenance.normal_completion_draw") {

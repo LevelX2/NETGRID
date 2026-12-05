@@ -48,6 +48,14 @@ export function economyCandidates(
   context: PlanSchedulerContext,
   signal: CorpEconomyNeedSignal,
 ): PlanMaterialization["candidates"] {
+  if (signal.kind === "resolve_normal_advance_reward")
+    return context.actionCandidates
+      .filter(
+        (c) =>
+          c.actionId === signal.normalAdvanceChoice.actionId &&
+          c.semanticActionType === "choice.resolve",
+      )
+      .map((candidate) => ({ candidate, stepValue: 100 }));
   if (signal.kind === "restore_income") {
     if (signal.status !== "restore_income") return [];
     return context.actionCandidates.flatMap((candidate) => {

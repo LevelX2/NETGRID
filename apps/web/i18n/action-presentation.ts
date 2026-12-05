@@ -335,6 +335,12 @@ const EN_ACTION_PRESENTATION_MESSAGES = {
   choicePromptTraceStartReaction: "React before either trace bid?",
   choiceNormalMaintenanceDraw: "Draw {amount} cards",
   choiceNormalMaintenanceDecline: "Decline the draw",
+  choicePromptNormalAdvance:
+    "Pay for additional advancement counters on the card just advanced?",
+  choiceNormalAdvancePay:
+    "{card} · {server}, position {position}: additional advancement counters: {amount} · pay {cost} {credits}",
+  choiceNormalAdvanceDecline:
+    "{card} · {server}, position {position}: decline the additional counters",
   choicePromptRunnerDrawInstall: "Install up to 1 program or hardware from your hand at its normal cost, without another action?",
   choicePromptNormalMaintenanceDraw:
     "Draw {amount} cards after the first normal maintenance of your turn?",
@@ -827,6 +833,12 @@ const DE_ACTION_PRESENTATION_MESSAGES: Record<
   choicePromptTraceStartReaction: "Vor den beiden Trace-Geboten reagieren?",
   choiceNormalMaintenanceDraw: "{amount} Karten ziehen",
   choiceNormalMaintenanceDecline: "Auf das Ziehen verzichten",
+  choicePromptNormalAdvance:
+    "Für zusätzliche Entwicklungsmarker auf der gerade entwickelten Karte bezahlen?",
+  choiceNormalAdvancePay:
+    "{card} · {server}, Position {position}: Zusatzmarker: {amount} · {cost} {credits} bezahlen",
+  choiceNormalAdvanceDecline:
+    "{card} · {server}, Position {position}: auf die Zusatzmarker verzichten",
   choicePromptRunnerDrawInstall: "Bis zu 1 Programm oder Hardware aus deiner Hand zu normalen Kosten ohne weitere Aktion installieren?",
   choicePromptNormalMaintenanceDraw:
     "Nach der ersten normalen Wartung deines Zugs {amount} Karten ziehen?",
@@ -1322,6 +1334,12 @@ const FR_ACTION_PRESENTATION_MESSAGES: Record<
   choicePromptTraceStartReaction: "Réagir avant les deux mises de traque ?",
   choiceNormalMaintenanceDraw: "Piocher {amount} cartes",
   choiceNormalMaintenanceDecline: "Renoncer à la pioche",
+  choicePromptNormalAdvance:
+    "Payer pour ajouter des marqueurs de développement sur la carte qui vient d’être développée ?",
+  choiceNormalAdvancePay:
+    "{card} · {server}, position {position} : marqueurs de développement supplémentaires : {amount} · payer {cost} {credits}",
+  choiceNormalAdvanceDecline:
+    "{card} · {server}, position {position} : renoncer aux marqueurs supplémentaires",
   choicePromptRunnerDrawInstall: "Installer jusqu’à 1 programme ou matériel de votre main à son coût normal, sans action supplémentaire ?",
   choicePromptNormalMaintenanceDraw:
     "Piocher {amount} cartes après la première maintenance normale de votre tour ?",

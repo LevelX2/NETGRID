@@ -303,7 +303,14 @@ export type CorpEconomyOptionalActionCapacitySignal = CorpEconomySignalBase & {
   };
 };
 
+export type CorpEconomyNormalAdvanceSignal = CorpEconomySignalBase & {
+  kind: "resolve_normal_advance_reward";
+  normalAdvanceChoice: import("../normal-advance-choice").NormalAdvanceChoiceBinding;
+  actionIds: [string];
+};
+
 export type CorpEconomyNeedSignal =
+  | CorpEconomyNormalAdvanceSignal
   | CorpEconomyIncomeRepairSignal
   | CorpEconomyParentFundingSignal
   | CorpEconomyReserveSignal

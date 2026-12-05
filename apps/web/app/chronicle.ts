@@ -6838,6 +6838,8 @@ export function shouldSuppressChronicleEventItem(
     payload.runnerStartOrderOpened === true ||
     typeof payload.upgradeBuildStatus === "string" ||
     typeof payload.scoreBuildStatus === "string" ||
+    payload.normalAdvanceOpenedSourceDefinitionId !== undefined ||
+    payload.normalAdvanceStatus !== undefined ||
     payload.normalMaintenanceDrawOpenedSourceDefinitionId !== undefined ||
     payload.normalMaintenanceDrawStatus !== undefined ||
     payload.drawInstallStatus !== undefined ||

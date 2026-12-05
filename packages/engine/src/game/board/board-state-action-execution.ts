@@ -22,6 +22,8 @@ import {
 import { corpGeneralCreditAvailability } from "../payment/corp-general-credit-availability";
 import { setRunnerHostedCreditReservation } from "../payment/runner-hosted-credit-reservation";
 
+import { recordNormalRootAdvance } from "../turn/normal-advance-rewards";
+
 type NonSpecialZone = Exclude<CardInstance["zone"], { side: "special" }>;
 
 export type BoardStateActionExecutionHost = {
@@ -117,6 +119,7 @@ function executeAdvanceCardAction(
     (zone.zone === "serverRoot" || zone.zone === "serverIce")
   )
     host.fort.markFortActivityForRunGate(zone.serverId, legalAction);
+  recordNormalRootAdvance(host.state, advancedCardId);
 }
 
 function trashResource(
