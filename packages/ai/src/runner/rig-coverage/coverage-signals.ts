@@ -19,7 +19,10 @@ import type {
 import { type RunnerHandRotationAssessment } from "../../runtime/runner-hand-rotation-assessment";
 import type { RunnerStrategicIntentProfile } from "../../runner-strategic-intent";
 import { type PriorityClass } from "../../plans/plan-assessment";
-import { type RunnerCoverageGapSignal } from "../../plans/runner-coverage-contracts";
+import {
+  runnerRolesCoverCoverageGap,
+  type RunnerCoverageGapSignal,
+} from "../../plans/runner-coverage-contracts";
 import { runnerCardRunHasVisibleDifferentialPayoff } from "../../plans/runner-run-payoff";
 import { planInstanceIdForProposal } from "../../plans/plan-instance";
 import {
@@ -372,7 +375,11 @@ export function uniqueCoverageGaps(
       terminalContestThreat?.remoteServerIds.includes(
         evaluation.targetServerId,
       ) === true;
-    if (installedRoles.has(requiredRole) && !coverageDevelopment) continue;
+    if (
+      runnerRolesCoverCoverageGap([...installedRoles], requiredRole) &&
+      !coverageDevelopment
+    )
+      continue;
     const installActionValues = runnerCoverageInstallActionValues(
       input,
       candidates,
@@ -713,7 +720,7 @@ export function uniqueCoverageGaps(
       if (
         !state ||
         state.installed ||
-        installedRoles.has(role) ||
+        runnerRolesCoverCoverageGap([...installedRoles], role) ||
         pendingSelectionRole === role ||
         (!state.inDeckKnown && !state.inHand)
       ) {

@@ -107,6 +107,7 @@ export const KNOWN_HINT_EFFECT_TIMINGS = [
   "encounter_resolution",
   "successful_run",
   "after_successful_run",
+  "after_normal_maintenance",
   "trace_success",
   "corp_turn",
   "runner_turn",
@@ -243,6 +244,8 @@ export const KNOWN_HINT_ACTION_CAPACITY_EXPIRATIONS = [
 ] as const;
 
 export const KNOWN_HINT_CONDITION_KINDS = [
+  "requires_normal_maintenance_completed",
+  "requires_runner_overloaded_before_run_success",
   "requires_runner_tagged",
   "requires_successful_run",
   "requires_passed_ice",

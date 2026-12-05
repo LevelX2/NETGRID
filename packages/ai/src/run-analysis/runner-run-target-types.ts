@@ -113,6 +113,10 @@ export type RunActionProjection = {
   successfulRunSelfTags?: number;
   successfulRunRunnerCreditGain?: number;
   successfulRunRunnerCreditGainRequiresOpponentCredits?: boolean;
+  conditionalAccessBonus?: {
+    kind: "runner_overloaded_before_success";
+    amount: number;
+  };
   damagePreventionPool?: number;
   eventApproachIceExposeBeforeRez?: boolean;
   spendLimit?: number;

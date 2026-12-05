@@ -103,6 +103,7 @@ export type RunnerPersistentInstallDuplicateRole =
 export type RunnerPersistentEngineKind =
   | "none"
   | "delayed_install_engine"
+  | "repeatable_income_engine"
   | "multi_output_action_engine"
   | "successful_run_followup_engine";
 
