@@ -8,7 +8,7 @@ import { iceStrengthFieldSvg } from "../../../scripts/lib/ice-strength-field.mjs
 import { SENTRY_GEOMETRY, sentryCardSvg } from "../../../scripts/lib/sentry-card-renderer.mjs";
 import { nodeFrameBase, nodeFrameOverlay } from "../../../scripts/lib/node-card-frame.mjs";
 import { operationFrameBase, operationFrameOverlay } from "../../../scripts/lib/operation-card-frame.mjs";
-import { RUNNER_FRAME_PROFILES, runnerFrameBase, runnerFrameOverlay, runnerStrengthFieldSvg } from "../../../scripts/lib/runner-card-frame.mjs";
+import { RUNNER_FRAME_PROFILES, runnerFrameBase, runnerFrameOverlay, runnerStrengthFieldSvg, runnerProgramConsoleSvg } from "../../../scripts/lib/runner-card-frame.mjs";
 
 export { WIDTH, HEIGHT, xml };
 export const FAMILIES = [
@@ -65,7 +65,7 @@ export function geometry(family, iceKind = "wall", { rulesInset: requestedRulesI
       y: operation ? 717 - rulesInset : agenda ? 708 - rulesInset : upgrade ? 720 - rulesInset : 694 - rulesInset,
       width: operation ? 548 : agenda ? 563 : upgrade ? 524 : node ? 580 : 606,
       bottom: operation ? 957 : 977,
-      exclusions: ["agenda", "icebreaker"].includes(family)
+      exclusions: ["agenda", "program", "icebreaker"].includes(family)
         ? [{ shape: "circle", cx: 654, cy: 946, radius: 53, padding: 10 }]
         : ["node", "upgrade"].includes(family)
           ? [
@@ -109,6 +109,7 @@ export function templateCard(family) {
   if (!FAMILIES.includes(family)) throw new Error(`Unknown template: ${family}`);
   return {
     id: `template-${family}`, title: "CARD NAME", family,
+    ...(family === "icebreaker" ? { consoleKind: "universal" } : {}),
     ...(family === "ice" ? { iceKind: "wall" } : {}),
     side: ["agenda", "ice", "node", "upgrade", "operation"].includes(family) ? "corp" : "runner",
     cost: "#", costLabel: family === "agenda" ? "ADV" : ["ice", "node", "upgrade"].includes(family) ? "REZ" : "COST",
@@ -205,7 +206,7 @@ function iceLowerPanel(card, id) {
 }
 
 function frameBase(card, id, p) {
-  if (Object.hasOwn(RUNNER_FRAME_PROFILES, card.family)) return runnerFrameBase(id, card.family, card.geometry ?? geometry(card.family));
+  if (Object.hasOwn(RUNNER_FRAME_PROFILES, card.family)) return runnerFrameBase(id, card.family, card.geometry ?? geometry(card.family), card.consoleKind);
   if (card.family === "node") return nodeFrameBase(id, card.geometry ?? geometry("node"));
   if (card.family === "operation") return operationFrameBase(id, card.geometry ?? geometry("operation"));
   if (card.family === "upgrade") {
@@ -273,7 +274,7 @@ function upgradeSideAttachments(id, inset) {
 }
 
 function frameOverlay(card, id, p) {
-  if (Object.hasOwn(RUNNER_FRAME_PROFILES, card.family)) return runnerFrameOverlay(id, card.family, card.geometry ?? geometry(card.family));
+  if (Object.hasOwn(RUNNER_FRAME_PROFILES, card.family)) return runnerFrameOverlay(id, card.family, card.geometry ?? geometry(card.family), card.consoleKind);
   if (card.family === "node") return nodeFrameOverlay(id, card.geometry ?? geometry("node"));
   if (card.family === "operation") return operationFrameOverlay(id, card.geometry ?? geometry("operation"));
   let content = "";
@@ -345,7 +346,9 @@ function fieldLayer(card, layout, id, p, mode) {
   }
   out += flavorTextSvg(layout.flavor, g.rules.color);
   if (card.strength !== null && card.strength !== undefined)
-    out += `<g id="${id}-field-strength">${card.family === "ice" ? iceStrengthFieldSvg(card.strength, id) : card.family === "icebreaker" ? runnerStrengthFieldSvg(card.strength, card.locale) : badge(654, 946, "STR", card.strength, id)}</g>`;
+    out += `<g id="${id}-field-strength">${card.family === "ice" ? iceStrengthFieldSvg(card.strength, id) : card.family === "icebreaker" ? runnerStrengthFieldSvg(card.strength, card.locale, card.consoleKind, id) : badge(654, 946, "STR", card.strength, id)}</g>`;
+  if (card.family === "program" && (card.strength === null || card.strength === undefined))
+    out += `<g id="${id}-field-console">${runnerProgramConsoleSvg(id, card.locale)}</g>`;
   if (card.points !== null && card.points !== undefined)
     out += `<g id="${id}-field-points">${badge(654, 946, card.pointsLabel ?? "POINTS", card.points, id)}</g>`;
   if (card.trash !== null && card.trash !== undefined)

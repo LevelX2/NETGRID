@@ -1,10 +1,10 @@
-# Dunkle Runner-Kartenrahmen
+# Runner-Kartenrahmen
 
-Stand: 04.12.2026
+Stand: 05.12.2026
 
 Die vom Nutzer gewählte Gestaltung unterscheidet Programme, Icebreaker,
 Hardware, Ressourcen und Preps durch Material, Kontur und Applikationen.
-Die gemeinsame dunkle Runner-Atmosphäre steht der helleren Korp-Seite gegenüber.
+Die dunklen Leseflächen und typgebundenen Materialien unterscheiden die Runner-Seite.
 Die eigenen Vektoren aus
 [`scripts/lib/runner-card-frame.mjs`](../../../scripts/lib/runner-card-frame.mjs)
 sind regulär in
@@ -13,17 +13,41 @@ separaten Proben- oder Nachbearbeitungspfad für veröffentlichte Runnerrahmen.
 
 | Typ | Material und Erkennungsmerkmale |
 | --- | --- |
-| Programm | Graphitgehäuse, abgestufte Traverse, grüner Anschluss und digitale Signalbahnen |
-| Icebreaker | Verwandtes Modul mit mintfarbenen Signalen und geometrischem Stärkedial |
-| Hardware | Dunkler gebürsteter Stahl, Messingquerträger, große Schrauben und Warnkerben |
-| Ressource | Mattes Oliv, gerundete Textfassung und geschwungene Kabelzüge |
-| Prep | Schwarzes Aubergine, unterbrochene diagonale Bildkante und kupferne Impulslinien |
+| Programm | Gebürstete Metallkonsole, grüner Bildtrenner und eingelassenes Technikfenster ohne Stärkewert |
+| Icebreaker | Dieselbe Metallkonsole; Code Gate mit cyanfarbener Matrix, Wall mit Messingsegmenten, Sentry mit korallfarbenem Radar; jeweils eigener Bildtrenner |
+| Hardware | Dunkler gebürsteter Stahl, Messingquerträger, große Schrauben und kräftige gelb-schwarze Warnleiste rechts |
+| Ressource | Olivgrüne Fassung, gerundetes Textfenster, Kabel und runde Spangen an Bildtrenner und Seiten |
+| Prep | Aubergine, sichtbarer Kupfersteg mit Kontaktmodul, Kabel links und Kontaktkassette unten rechts |
 
 Die privaten Originalbilder von Afreet, Codecracker, Arasaka Portable Prototype,
 Access to Kiribati und All-Nighter dienten als Formreferenz. Es werden keine
 Originalbilder oder Rahmenbestandteile daraus übernommen. Programme und
-Icebreaker bleiben eine gemeinsame Familie. Muster und Kabel liegen in den
+Icebreaker bleiben eine gemeinsame Familie. Die gleich großen runden Anzeigen
+sind bei beiden aus der durchgehenden unteren und rechten Metallecke geformt.
+Muster und Kabel liegen in den
 Rahmenzonen; die Leseflächen bleiben ruhig.
+
+Die am 05.12.2026 gewählte Ressourcenfassung verwendet die runden Spangen;
+Grün bleibt der Ressourcenfamilie vorbehalten, Preps bleiben Aubergine.
+Die Hardware-Warnleiste ist 26 statt zuvor 21 Pixel breit und verwendet
+kräftiges Gelb mit dunklen Zwischenräumen.
+
+## Programm- und Brecherprofile
+
+[`runner-program-console.mjs`](../../../scripts/lib/runner-program-console.mjs)
+führt die gemeinsame Metallkonsole, die fünf Bildtrenner und die technischen
+Anzeigen. Die normale Produktion leitet das Profil aus den tatsächlichen
+`engine.icebreakerAbilities[].matches` der gebundenen CardSpec ab, unabhängig
+von Kartentitel, Übersetzung oder optionalem Rollensubtyp. Mehrere oder
+wechselnde Brechziele verwenden das violette Universalprofil. Fehlende oder
+unbekannte Bindungen scheitern mit einer konkreten Diagnose. Unimplementierte
+Studioentwürfe verwenden ausdrücklich die neutrale Universalvorlage; daraus
+folgt keine Aussage über ihre spätere Mechanik.
+
+Programm- und Stärkeanzeigen besitzen dieselbe Öffnung mit Mittelpunkt
+654/946 und Radius 46 Pixel. Programme zeigen darin eine technische
+Applikation ohne Zahl und ohne Stärkebezeichnung. Der Textumfluss spart
+bei beiden Familien die Ecke aus; Bildfenster und übrige Textbox bleiben gleich.
 
 ## Vorhandener Kartenbestand
 
@@ -52,6 +76,12 @@ führt das neue Rahmenmodul als Teil des gemeinsamen Renderbündels. Die
 [Typkartenprofile](../maintenance-window-studio/type-card-previews.md) führen
 die bestehenden Bild-/Textfenster und Schriftgrenzen.
 
+Nach dem normalen Publishing aktualisiert
+`node --import tsx scripts/build-runner-frame-gallery.mjs` die Galerie und
+beide Typübersichten aus dem veröffentlichten Bildmanifest. Das Werkzeug
+prüft Zuordnung, Dateihash und Maße der DE-/EN-Bilder und ordnet ausschließlich
+fertige Kartenbilder an; es besitzt keinen eigenen Kartenrenderer.
+
 Titel, Kosten, Typ, Regeln und Stärke bleiben getrennte SVG-Gruppen.
 Die Mindestschrift von 28 Pixeln bleibt erhalten. Alle Runnerkarten
 verwenden das Standardfenster. Die neun längeren Regeltexte von
@@ -60,7 +90,7 @@ Störenfried, Brechstange und Leibwächter sind in ihren CardSpecs gekürzt;
 ihre bisherigen größeren Druckprofile sind entfernt. Preps verwenden einen
 Zeilenabstand von 1,2 für gut lesbaren Satz einschließlich Modulwechsel.
 Trennlinien enden oberhalb der ersten Regelzeile. Der Regeltext
-umfließt das Stärkefeld; vorhandene gedruckte Hinweise und der Hinweis zur
+umfließt das Technik- beziehungsweise Stärkefenster; vorhandene gedruckte Hinweise und der Hinweis zur
 Einzigartigkeit bleiben erhalten. Aktions-, Credit- und Selbsttrash-Symbole
 kommen aus derselben gemeinsamen Symbolquelle wie auf Korp-Karten.
 
@@ -68,4 +98,5 @@ Die Regression in
 [`runner-card-frame.test.mjs`](../../../scripts/lib/runner-card-frame.test.mjs)
 prüft die tatsächliche Wahl aller fünf Rahmen im normalen Renderer,
 aufgelöste SVG-Referenzen, eindeutige Ebenen, gültige Rahmenmaße und freie
-Regeltextbereiche. Das Stärkefeld unterstützt Deutsch, Englisch und Französisch.
+Regeltextbereiche sowie die native Brecherprofilwahl und gleich großen
+Programm-/Stärkeöffnungen. Das Stärkefeld unterstützt Deutsch, Englisch und Französisch.
