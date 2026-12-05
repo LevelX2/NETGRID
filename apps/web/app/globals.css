@@ -19364,3 +19364,52 @@ select,
     grid-template-columns: 1fr;
   }
 }
+.turnStartOrderOptions {
+  display: grid;
+  gap: 0.75rem;
+  margin-block: 0.75rem;
+}
+
+.turnStartOrderOption {
+  display: grid;
+  gap: 0.5rem;
+  padding: 0.65rem;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+}
+
+.turnStartOrderOption.selected {
+  border-color: var(--accent);
+}
+
+.turnStartOrderRules {
+  margin: 0;
+  white-space: pre-line;
+}
+
+.turnStartOrderPreferences {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem;
+}
+
+.turnStartOrderPreferences > .button {
+  flex: 1 1 5rem;
+  font-size: 0.75rem;
+  padding: 0.4rem;
+  white-space: normal;
+}
+
+.turnStartOrderPreferences.inCardMenu {
+  border-top: 1px solid var(--line);
+  padding-top: 0.5rem;
+}
+
+.turnStartOrderPreferences.inCardMenu > .meta {
+  flex-basis: 100%;
+  margin: 0 0 0.3rem;
+}
+
+.turnStartOrderPreferences.inCardMenu > .button {
+  flex-basis: 100%;
+}

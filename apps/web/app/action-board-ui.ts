@@ -4041,7 +4041,11 @@ export function fieldCardChoiceInfo(
   return {
     title: actionPresentationText(
       locale,
-      maxSelections === 1 ? "choiceSelectFieldCard" : "choiceSelectFieldCards",
+      choice.presentationKey === "turn_start_order"
+        ? "choiceTurnStartOrderTitle"
+        : maxSelections === 1
+          ? "choiceSelectFieldCard"
+          : "choiceSelectFieldCards",
     ),
     prompt: choicePromptPresentationLabel(choice, locale),
     counterLabel: exactSelection
@@ -4050,9 +4054,11 @@ export function fieldCardChoiceInfo(
     canSubmit,
     canClear: selectedCount > 0,
     submitLabel:
-      selectedCount === 0 && minSelections === 0
-        ? actionPresentationText(locale, "choiceApplyWithoutSelection")
-        : actionPresentationText(locale, "choiceApplySelection"),
+      choice.presentationKey === "turn_start_order"
+        ? actionPresentationText(locale, "choiceTriggerNextEffect")
+        : selectedCount === 0 && minSelections === 0
+          ? actionPresentationText(locale, "choiceApplyWithoutSelection")
+          : actionPresentationText(locale, "choiceApplySelection"),
     clearLabel: actionPresentationText(locale, "choiceClearSelection"),
   };
 }
@@ -6303,6 +6309,8 @@ export function choicePromptPresentationLabel(
       );
     case "generic_select_cards":
       return actionPresentationText(locale, "choicePromptGenericSelectCards");
+    case "turn_start_order":
+      return actionPresentationText(locale, "choicePromptTurnStartOrder");
     case "corp_draw_extra_then_bottom_one":
       return actionPresentationText(locale, "choicePromptCorpDrawBottomOne");
     case "scored_agenda_hq_shuffle_credits": {
