@@ -125,6 +125,16 @@ behalten ihre bestehenden Quellen- und Zonenprüfungen. Auch nummerierte
 Matchangebote behalten diese Kartendaten, etwa beim Abwerfen aus HQ, beim
 Unterlegen aus dem Archiv, bei Rezzielen und bei Zahlungsquellen.
 
+Die Zugriffsrücknahme nach HQ übernimmt den aktuellen Preis aus strukturierter
+Choice-Metadatenbindung. Der gemeinsame Optionstyp `recover` erhält die gleiche
+Präsentation im nativen und nummerierten Matchangebot. Beginn, bezahlte
+Rückholung und Verzicht nennen öffentliche Quelle, getrashtes Ziel, Preis und
+tatsächlichen Überlastungszustand. Normale Wartung und die Auswahl-/Ergebnisfolge
+der offenen Archiv-Rückführung bleiben ebenfalls sichtbar. Nur die bereits
+offene gewählte Archivkarte wird dabei benannt; andere HQ- oder F&E-Identitäten
+werden nicht veröffentlicht. `apps/web/app/cold-storage-chronicle.test.tsx`
+prüft DE/EN/FR aus beiden Sichten bis zur gerenderten Chronik.
+
 Verteilte Entwicklungsmarker führen je Ziel eine `definitionId`; das
 Verschieben führt `sourceDefinitionId` und `targetDefinitionId`. So können
 auch zusammengesetzte Auswahltexte Namen übersetzen, ohne gedruckte Titel

@@ -1,4 +1,8 @@
 import type { RunnerPostPassDerezQuote } from "./runner-post-pass-derez-quote";
+export type {
+  CorpAccessRecoveryQuote,
+  CorpArchivesRecyclingBudget,
+} from "./corp-access-recovery-quote";
 export type { RunnerPostPassDerezQuote, RunnerPostPassDerezBoard, RunnerPostPassDerezOutcome } from "./runner-post-pass-derez-quote";
 import type { RunnerProgramTrashQuote } from "./runner-program-trash-quote";
 export type { RunnerProgramTrashQuote } from "./runner-program-trash-quote";
@@ -3391,6 +3395,7 @@ export type LegalAction = EncounterActionTargets & {
   runnerPostPassDerezQuote?: RunnerPostPassDerezQuote;
   /** Corp-private current access cost projection; never a public offer field. */
   corpRootToHqQuote?: import("./corp-root-to-hq-quote").CorpRootToHqQuote;
+  corpAccessRecoveryQuote?: import("./corp-access-recovery-quote").CorpAccessRecoveryQuote;
   corpMaintenanceAccessQuote?: import("./maintenance-access-quote").CorpMaintenanceAccessQuote;
   corpMaintenancePreparationQuote?: import("./maintenance-preparation-quote").CorpMaintenancePreparationQuote;
   runnerPrepaidRunQuote?: import("./runner-prepaid-run-quote").RunnerPrepaidRunQuote;
@@ -4196,14 +4201,19 @@ export type VisibleConditionalEncounterEffect =
       maxStrengthBonus: number;
     };
 
+/** Public geometry bound to the quoted ICE, without hidden outer ICE identities. */
+export type IceEncounterGeometry =
+  | { kind: "installed"; outerIceCount: number }
+  | { kind: "temporary" };
+
 export type VisibleEffectiveIceRunQuote = {
   /** Exact current-encounter rule, never carried into a later encounter. */
   runnerStrengthReductionsIgnored?: true;
   iceInstanceId: CardInstanceId;
   iceDefinitionId: CardDefinitionId;
   effectiveStrength: number;
-  /** Public current fort geometry; unrezzed and maintained outer ICE still count. */
-  outerIceCount?: number;
+  /** Unrezzed and maintained outer ICE count; temporary encounters have no installed position. */
+  iceGeometry?: IceEncounterGeometry;
   /** Public current-board strength with encounter-only modifiers applied; no lifecycle simulation. */
   encounterStrength?: number;
   subroutines: VisibleEffectiveSubroutine[];

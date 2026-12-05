@@ -3141,7 +3141,9 @@ function sanitizeVisibleChoiceRequest(
           if (
             m.sourceCardInstanceId !== choice.sourceCardInstanceId ||
             m.maintenanceSourceCardId !== choice.sourceCardInstanceId ||
-            m.creditCost !== 1 ||
+            typeof m.creditCost !== "number" ||
+            !Number.isSafeInteger(m.creditCost) ||
+            m.creditCost < 0 ||
             !servers.some((s) =>
               s.root.some(
                 (c) =>
@@ -3156,7 +3158,7 @@ function sanitizeVisibleChoiceRequest(
             ...metadata,
             sourceCardInstanceId: m.sourceCardInstanceId!,
             maintenanceSourceCardId: m.maintenanceSourceCardId!,
-            creditCost: 1,
+            creditCost: m.creditCost,
           };
         }
       }
@@ -3984,6 +3986,7 @@ const OPTIONAL_REZ_COMPLETE_QUOTE_FIELDS = [
 ] as const;
 
 import { validateCorpRootToHqQuote } from "./actions/corp-root-to-hq-facts";
+import { validateCorpAccessRecoveryQuote } from "./actions/corp-access-recovery-facts";
 import { validateMaintenanceAccessQuote } from "./actions/maintenance-access-facts";
 import { validateMaintenancePreparationQuote } from "./actions/maintenance-preparation-facts";
 import { validateRunnerProgramSwapQuote } from "./actions/runner-program-swap-facts";
@@ -4033,6 +4036,7 @@ function sanitizeLegalAction(action: LegalAction): LegalAction {
   const runEncounter = validateRunEncounterProjectionQuote(action);
   const programSwapQuote = validateRunnerProgramSwapQuote(action);
   const rootRescueQuote = validateCorpRootToHqQuote(action);
+  const accessRecoveryQuote = validateCorpAccessRecoveryQuote(action);
   const maintenanceAccessQuote = validateMaintenanceAccessQuote(action);
   const prepaidRunQuote = validateRunnerPrepaidRunQuote(action);
   const incomeRepairQuote = validateIncomeRepairQuote(action);
@@ -4048,10 +4052,30 @@ function sanitizeLegalAction(action: LegalAction): LegalAction {
       : undefined;
   return {
     actionId: action.actionId,
-    ...(postPassDerez ? { runnerPostPassDerezQuote: postPassDerez.complete ? {
-      ...postPassDerez, prepared: sanitizePostPassDerezBoard(postPassDerez.prepared, postPassDerez.stateVersion),
-      outcomes: postPassDerez.outcomes.map(o => o.complete ? { ...o, after: sanitizePostPassDerezBoard(o.after, postPassDerez.stateVersion) } : o),
-    } : postPassDerez } : {}),
+    ...(postPassDerez
+      ? {
+          runnerPostPassDerezQuote: postPassDerez.complete
+            ? {
+                ...postPassDerez,
+                prepared: sanitizePostPassDerezBoard(
+                  postPassDerez.prepared,
+                  postPassDerez.stateVersion,
+                ),
+                outcomes: postPassDerez.outcomes.map((o) =>
+                  o.complete
+                    ? {
+                        ...o,
+                        after: sanitizePostPassDerezBoard(
+                          o.after,
+                          postPassDerez.stateVersion,
+                        ),
+                      }
+                    : o,
+                ),
+              }
+            : postPassDerez,
+        }
+      : {}),
     ...(encounterStrength
       ? {
           runnerEncounterIceStrengthQuote: {
@@ -4094,6 +4118,9 @@ function sanitizeLegalAction(action: LegalAction): LegalAction {
       ? { corpIceMaintenanceRepairQuote: iceMaintenanceRepair }
       : {}),
     ...(rootRescueQuote ? { corpRootToHqQuote: rootRescueQuote } : {}),
+    ...(accessRecoveryQuote
+      ? { corpAccessRecoveryQuote: accessRecoveryQuote }
+      : {}),
     ...(maintenanceAccessQuote
       ? { corpMaintenanceAccessQuote: maintenanceAccessQuote }
       : {}),

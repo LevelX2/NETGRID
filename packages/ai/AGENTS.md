@@ -85,6 +85,16 @@ Hilfsfunktion und einem kurzfristig grünen Einzeltest vor.
 
 ## Pflichtnachweis für KI-Fixes
 
+- Ein erkannter fristgebundener Bedarf ist erst durch den tatsächlichen Plan-
+  und Zuglinienkopf belegt. Native Gegenfälle schließen konkurrierende Aufbau-
+  und Geldrouten sowie alle nötigen Folgeaktionen ein. Pflichtziehfehler und
+  andere irreversible Fristen erhalten ihren bestehenden Survival-Claim;
+  ein optionaler Puffer behält seine niedrigere Dringlichkeit.
+- Current-Step-Preise optionaler Choices konsumieren die kanonisch gebundene
+  Ownerwahl und den aktuellen Enginepreis. Sie treffen keine erneute Wahl.
+  Auslaufende Mittel sind kein künftiges Guthaben; Quellenwartung, Reparatur,
+  Kapazität und bekannte Pflichten gehören zum gemeinsamen Budgetnachweis.
+
 - Test mit realistischem `PlayerView` und echten beziehungsweise exakt
   nachgebildeten `LegalActions`.
 - Nachweis des zuständigen Plans, Steps und der Route.

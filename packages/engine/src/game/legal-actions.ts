@@ -1,6 +1,7 @@
 import { visibleRunnerPostPassDerezQuote } from "./view/runner-post-pass-derez-quote";
 import type { EncounterSpecialWindowHost } from "./run/encounter-special-windows";
 import { visibleCorpRootToHqQuote } from "./view/visible-corp-root-to-hq-quote";
+import { quoteCorpAccessRecovery } from "./hidden-zone/corp-access-recovery";
 import { bindRunEncounterProjectionQuote } from "./view/run-encounter-projection-quote";
 import { visibleRunnerMaintenanceHandRepairQuote } from "./view/runner-maintenance-hand-repair-quote";
 import { visibleRootRezPreparationQuote } from "./view/visible-root-rez-preparation-quote";
@@ -451,15 +452,25 @@ export function buildLegalActions(
   )
     actions.push(...runnerHostedCreditReservationActions(host.state));
   for (const action of actions) {
-    const postPassDerez = visibleRunnerPostPassDerezQuote(host.state, action,
-      state => {
-        if (!defaultHostFactory) throw Error("post_pass_derez_quote_host_missing");
+    const accessRecovery = quoteCorpAccessRecovery(host.state, action);
+    if (accessRecovery) action.corpAccessRecoveryQuote = accessRecovery;
+    const postPassDerez = visibleRunnerPostPassDerezQuote(
+      host.state,
+      action,
+      (state) => {
+        if (!defaultHostFactory)
+          throw Error("post_pass_derez_quote_host_missing");
         return defaultHostFactory(state).hosts.encounterSpecialWindowHost();
-      }, () => projectCurrentCardPreparationForQuote(host.state, action));
+      },
+      () => projectCurrentCardPreparationForQuote(host.state, action),
+    );
     if (postPassDerez) action.runnerPostPassDerezQuote = postPassDerez;
-    const rootRescue = visibleCorpRootToHqQuote(host.state, action,
+    const rootRescue = visibleCorpRootToHqQuote(
+      host.state,
+      action,
       () => host.hosts.runnerAccessActionHost(),
-      () => projectCurrentCardPreparationForQuote(host.state, action));
+      () => projectCurrentCardPreparationForQuote(host.state, action),
+    );
     if (rootRescue) action.corpRootToHqQuote = rootRescue;
     const rootPreparation = visibleRootRezPreparationQuote(host.state, action);
     if (rootPreparation)

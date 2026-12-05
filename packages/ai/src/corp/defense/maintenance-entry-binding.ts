@@ -61,9 +61,10 @@ export function maintenanceEntryMatchesActor(
     const visible = fort?.ice.find((c) => c.instanceId === ice.instanceId);
     if (
       !visible?.known ||
-      (ice.runQuote.outerIceCount !== undefined &&
-        ice.runQuote.outerIceCount !==
-          fort!.ice.length - fort!.ice.indexOf(visible) - 1) ||
+      (ice.runQuote.iceGeometry !== undefined &&
+        (ice.runQuote.iceGeometry.kind !== "installed" ||
+          ice.runQuote.iceGeometry.outerIceCount !==
+            fort!.ice.length - fort!.ice.indexOf(visible) - 1)) ||
       (visible.rezzed === true) !== ice.currentRezzed ||
       visible.definitionId !== ice.definitionId ||
       !sameStructure(visible.subtypes ?? [], ice.subtypes) ||
@@ -92,7 +93,7 @@ export function maintenanceEntryMatchesActor(
         breakerInstanceId: card.instanceId,
         breakerStrength: card.strength,
         iceDefinitionId: ice.definitionId,
-        outerIceCount: ice.runQuote.outerIceCount,
+        iceGeometry: ice.runQuote.iceGeometry,
         iceInstanceId: ice.instanceId,
         iceSubtypes: ice.subtypes,
         subroutines: ice.runQuote.subroutines,

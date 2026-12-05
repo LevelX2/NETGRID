@@ -97,7 +97,7 @@ export function runnerRigAfterPumpAndEncounter(
             : {}),
           iceDefinitionId: ice.definitionId,
           iceInstanceId: ice.instanceId,
-          outerIceCount: ice.effectiveRunQuote?.outerIceCount,
+          iceGeometry: ice.effectiveRunQuote?.iceGeometry,
           ...(ice.subtypes !== undefined ? { iceSubtypes: ice.subtypes } : {}),
         })
       : undefined;

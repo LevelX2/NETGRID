@@ -1599,11 +1599,12 @@ Access-Count-Modifikatoren beweisen keinen Fort-Eintritt; unbekannte Formen oder
 zusätzliche verschachtelte Felder verhindern die Preisquote. Es wird kein Run
 simuliert und keine verdeckte HQ-Wahl einer Fortfähigkeit eingesehen.
 
-Der Entry-Reader erhält den optionalen `outerIceCount` unverändert und
-validiert dessen Zahlenform im bestehenden Runquote-Sanitizer. Ist der Wert
-vorhanden, bindet der Actor-Owner ihn zusätzlich an die tatsächliche
-Fortreihenfolge einschließlich ungerezzter äußerer ICE. Fehlende Positionswerte
-werden nicht durch `0` ersetzt. Die Begegnungsstärke
+Der Entry-Reader erhält die optionale getaggte `iceGeometry` unverändert und
+validiert sie im bestehenden Runquote-Sanitizer. Installierte Geometrie bindet
+der Actor-Owner zusätzlich mit `outerIceCount` an die tatsächliche
+Fortreihenfolge einschließlich ungerezzter äußerer ICE. Temporäre Begegnungen
+haben ausdrücklich keine installierte Position. Fehlende Geometrie wird nicht
+durch eine Anzahl null ersetzt. Die Begegnungsstärke
 eines Breakers stammt aus dem öffentlichen Engineprojektor
 `visibleBreakerEncounterQuote`, mit unveränderter sichtbarer Rig-Stärke und
 der exakt gebundenen ICE-Zeile. Rig-Stärke und positionsabhängige
@@ -5014,13 +5015,13 @@ abbrechen. Fehlende Quellen-/Kostenfakten oder ein benötigter, aber nicht
 materialisierter Funktionspfad werden dadurch nicht verdeckt.
 
 Die geordnete HQ-Reaktion schützt aktuell sichtbare eigene Agendas bei
-vorhandenem Ersatz-Ziehvorrat. Die Zugriffsrücknahme nutzt verfügbaren
-Handplatz; Discard verwendet die vorhandene sichere Handbewertung. Das sind
+vorhandenem Ersatz-Ziehvorrat. Die Zugriffsrücknahme bewertet vollständige Quellenfolgen, Pflichtziehbudget
+und Zielwert; Discard verwendet die vorhandene sichere Handbewertung. Das sind
 begrenzte aktuelle Policies, keine optimale Bewertung zukünftiger Deckreihenfolge
 oder sämtlicher Archivkombinationen. Der Hand-Executor bindet die konkreten
 Options-IDs; der Payloadresolver überträgt diese nur. CurrentStep quotiert die
-gewählte kostenpflichtige Rücknahme mit einem Credit und fordert danach einen
-frischen Engine-Frame.
+gebundene Rücknahme oder ihren Verzicht mit dem jeweiligen Enginepreis und
+fordert danach einen frischen Engine-Frame.
 
 Die eigene Nullkarten-Option der HQ-Reaktion ist eine quellgebundene
 Überlastungszahlung, kein HQ-Kartenziel. DTO und Hand-Facts prüfen ihre aktuelle
@@ -5042,62 +5043,57 @@ Deck- oder Zugriffsfolge wird damit nicht behauptet. Der bestehende Executor
 bindet die exakten Options-IDs an Choice, Quelle und StateVersion; der
 Payloadresolver trifft keine weitere Auswahl.
 
-### Offene Folgenbewertung und Dringlichkeit der Zugriffsrücknahme
+### Gebundene Zugriffsrücknahme und Pflichtziehfrist
 
-Die aktuelle Rücknahmepolicy prüft in `corpHandArchiveRecoveryDecision` nur
-freien HQ-Platz und mindestens einen Credit. Der Verlust der aktiven
-Quellenfunktion durch Wartung, ihr Reparaturbudget und der Pflichtziehhorizont
-gehen nicht ein. Der korrekte Choice-/Executoranschluss allein belegt deshalb
-keine vollständige Preisbewertung.
+Der Rücknahmepreis ist ein validierter nichtnegativer ganzer CardSpec-Parameter;
+null ist zulässig. Die bestehende Sequenz verwendet denselben Quellenpreis für
+Angebot, erneute Zahlungsprüfung, tatsächliche Zahlung und Ergebnis. Die
+Corp-private `corpAccessRecoveryQuote` bindet Action, Choice, Run, Quelle,
+Capability, Ziel und StateVersion. Die Engine verwendet
+`recoverCorpAccessTrash` sowohl nativ als auch auf dem isolierten Quotezustand.
+Die normale Runzahlung verbraucht auslaufende Run-Credits korrekt; reine
+Installations-/Rezcredits bezahlen diese Rücknahme nicht.
 
-Ein nativer Gegenfall mit Kaltarchiv 675 und der beim Zugriff getrashten Node
-674 beginnt mit einem Credit und einer verbleibenden F&E-Karte. Die KI wählt
-im Hand-Owner die Rücknahme, bezahlt den letzten Credit und schaltet ihr
-einziges aktives Recycling ab. Nach dem folgenden Pflichtdraw bleiben null
-Credits, drei Aktionen und leeres F&E. Zwei Einkommensaktionen und die echte
-Wartung für eine Aktion plus zwei Credits verbrauchen alle Aktionen; die
-Recyclingaktivierung fehlt. Bei anschließend passierendem Runner endet der
-nächste Pflichtdraw nativ mit `corp_deck_empty`. Die kostenlose Passwahl im
-ursprünglichen Fenster erhält dagegen die aktive Quelle und eine angebotene
-Ein-Aktions-Rückführung. Diese tatsächliche Aktivierung samt privater
-Kartenwahl legt wieder eine Karte unter F&E. Beide Alternativen sind durch
-Engineaktionen und Replay/StateHash belegt; dies ist kein Selbstspielnachweis.
+Die Vorher-/Nachherfakten enthalten den bekannten Pflichtdraw-Untergrenzwert,
+F&E und offene Archivziele, bleibende Credits, Handgröße und Handkapazität,
+bekannte Creditpflichten sowie bereits gerezzte unbedingte Recyclingfunktionen
+mit tatsächlicher normaler Wartung und Aktivierungskosten. Die nächste freie
+Aktionskapazität kommt aus `game/turn/corp-future-action-budget.ts`, denselben
+Fakten wie Score und Installation. Basis-Einkommen wird über den vorhandenen
+Creditowner quotiert. Erforderliche Einkommens-, Wartungs- und sämtliche
+Recyclingaktionen müssen gemeinsam in dieses Budget passen. Temporäre
+Run-Credits sind kein künftiges Reparaturguthaben. Offene Zahlungs-/
+Einkommensfortsetzungen bleiben ausdrücklich unvollständig. Diese bedingte
+Current-Board-Quote zertifiziert weder andere Einkommens-/Reparaturkarten,
+unbekannte gezogene Identitäten noch einen ungestörten Gegnerzug oder alle
+zusätzlichen Draw-Replacements.
 
-Derselbe Passzweig zeigt zusätzlich eine Prioritätslücke: Trotz leerem F&E und
-vorhandener legaler Rückführung erzeugt der Hand-Owner nur P3 mit Wert 250.
-Die vollständige KI wählt stattdessen dreimal Einkommen für eine
-Defense-Finanzierungsroute zur Installation des gezogenen ICE in Archives.
-Der erkannte Recyclingbedarf bleibt dabei bestehen; weder Timeout noch
-Fallback sind beteiligt. Auch dieser native Zweig verliert beim nächsten
-Pflichtdraw, wenn der Runner passt. Die Existenz des Bedarfssignals sichert
-die rechtzeitige Ausführung somit noch nicht.
+`hand-access-recovery.ts` bewertet beim bestehenden Hand-Owner die Rücknahme
+gegen Verzicht. Eine sonst noch finanzierbare Recyclinglinie darf durch die
+Quellenzahlung nicht verloren gehen; Handkapazität und der vorhandene
+Handhaltewert des konkreten Ziels bleiben maßgeblich. Die Policy bindet die
+exakten Options-IDs vor der Ausführung. Die Current-Step-Preisableitung liest
+nur diese in der kanonischen Invocation gebundene Wahl und den Enginepreis;
+sie entscheidet nicht erneut. Der Payloadresolver überträgt unverändert die
+Bindung desselben Hand-Executors. Nach Zahlung oder Verzicht endet die
+Projektion an der frischen Engine-Fortsetzung.
 
-Der Ursachen-Fix gehört in den vorhandenen Hand-Owner und dessen gemeinsame
-Bedarfs-/Budgetübergabe: Enginebelegte vollständige Zahlung und verbleibende
-Quellenfunktion, gleichwertiger Vergleich mit Verzicht sowie eine vor Payload
-gebundene Wahl. Der vorhandene Pflichtdraw-Quote bestimmt die konkrete
-Frist. Eine finanzierbare Rettung muss ihre nötigen Aktions- und Creditbudgets
-gegen konkurrierende Aufbau- und Geldrouten behalten. Eine neue Kartenregel,
-ein zusätzlicher Chooser oder ein synthetischer zukünftiger Actionpfad wäre
-dafür keine passende Lösung.
+Für aktuelle Wiederverwertung, Rezvorbereitung und Reparatur unterscheidet der
+Hand-Owner einen fehlenden nächsten Pflichtdraw von einem optionalen Puffer.
+Der echte Fehlbetrag beantragt P2 mit bestehendem Threat-Witness; P3 bleibt
+für den Puffer. Mehrere erforderliche Rückführungen zählen einzeln zum Budget.
+Die native Ausführung belegt dadurch die rechtzeitige Rettung gegen eine
+konkurrierende Defense-Geldroute. Ein bloßes Bedarfssignal oder ein hoher
+lokaler Aktionswert reicht als Nachweis nicht.
 
-### Offene Parametrisierung des Rücknahmepreises
-
-Die aktuelle Karte ist mit einem Credit regelrichtig umgesetzt. Ihre
-Vertragsfamilie ist jedoch unnötig eng: `CardAccessHookImplementation.cost`
-erlaubt für diese Rücknahme nur den Literaltyp `credits: 1`. Angebot und Zahlung
-in `game/hidden-zone/corp-hand-archive.ts`, der Choice-Faktenreader, die
-Current-Step-Preisableitung und die lokalisierten UI-Texte wiederholen diesen
-festen Betrag. Der CardSpec-Preis ist dadurch keine gemeinsam konsumierte
-Parameterquelle. Ein anderer Preis ist derzeit nicht unterstützt; dies ist
-eine Erweiterungsgrenze und kein nachgewiesener Fehler der gedruckten Karte.
-
-Eine generische Erweiterung muss den validierten Quellenpreis vom CardSpec
-über ein gebundenes Engineangebot und dessen erneute Zahlung bis zu
-Handbewertung, Current Step und Präsentation führen. Quellenwartung bleibt
-eine eigene bezahlte Zustandsfolge. Unterschiedliche Preise derselben
-Mechanik benötigen dann lediglich andere Parameter und dieselben nativen
-Regressionsfälle, keine wiederholten Betragsänderungen in mehreren Schichten.
+`tests/maintenance-window/cold-storage/` prüft Rückholung und Verzicht trotz
+Bezahlbarkeit, Reparatur und Recycling bis zum nächsten wirklichen Pflichtdraw,
+mehrere Quellen, zwei Pflichtziehungen, auslaufende Credits, Handkapazität,
+Creditpflichten, veraltete/fehlende Bindungen sowie Replay und Sichtbarkeit.
+CardSpec-Varianten mit null, einem und drei Credits werden durch die regulären
+Engine-/Planning-Projektionen geführt. Die gerenderte Chronik und native sowie
+nummerierte Auswahl in DE/EN/FR sind durch
+`apps/web/app/cold-storage-chronicle.test.tsx` abgesichert.
 
 ### Aktuelle Rez-Zahlung mit zusätzlichen Zustandskosten
 

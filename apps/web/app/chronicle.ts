@@ -6891,6 +6891,9 @@ export function shouldSuppressChronicleEventItem(
       payload.rezSubtypeChosen === true ||
       payload.rezSubtypeChoiceOpened === true ||
       typeof payload.runStartExposePaid === "boolean" ||
+      typeof payload.accessRecoveryUsed === "boolean" ||
+      payload.accessRecoverySelectionStarted === true ||
+      payload.hiddenZoneAction === "archives_bottom" ||
       payload.runStartExposeChoice === true ||
       typeof payload.conditionalAccessBonusApplied === "boolean" ||
       payload.creditGainReplacement !== undefined
