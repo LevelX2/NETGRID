@@ -49,7 +49,7 @@ const DE_CARD_CAPABILITY_ACTION_TRANSLATIONS = {
   801: "Oberste F&E-Karten ordnen, dann 1 ziehen",
   803: "Run auf F&E und vor Zugriffen die obersten 3 Karten ordnen",
   804: "Polymorph: Das gerade passierte ICE derezzen",
-  806: "Lastregler: alle Belastung eines örtlichen ICE entfernen",
+  806: "Lastregler: allen Verschleiß eines örtlichen ICE entfernen",
   807: "Gerezztes ICE von einem anderen Fort verschieben",
 } as const satisfies CardCapabilityActionTranslationCatalog;
 
@@ -125,7 +125,7 @@ const EN_CARD_CAPABILITY_ACTION_TRANSLATIONS = {
   801: "Arrange the top R&D cards, then draw 1",
   803: "Run on R&D and arrange its top 3 cards before accessing",
   804: "Polymorph: Derez the just-passed ice",
-  806: "Load Regulator: remove all strain from one local ice",
+  806: "Load Regulator: remove all wear from one local ice",
   807: "Move rezzed ice from another fort",
 } as const satisfies CardCapabilityActionTranslationCatalog;
 

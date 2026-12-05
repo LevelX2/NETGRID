@@ -2506,7 +2506,7 @@
       "corpRootToHqOpened": "{source} : la Corpo choisit de reprendre ou non une carte en QG avant le premier accès.",
       "corpRootToHqReturned": "{source} : {target} reprise depuis la position {position} à la racine de {server} en QG ; avancement retiré. {credits} crédits payés et source surchargée ; le piratage continue.",
       "corpRootToHqDeclined": "{source} : reprise en QG refusée ; aucun coût payé.",
-      "encounterAgendaSubroutines": "{source} : {target} gagne {amount, plural, one {1 sous-programme final supplémentaire} other {# sous-programmes finaux supplémentaires}} « Terminez le piratage » pour cette rencontre.",
+      "encounterAgendaSubroutines": "{source} : {target} possède {amount, plural, one {1 sous-programme final supplémentaire} other {# sous-programmes finaux supplémentaires}} « Terminez le piratage » grâce à ses marqueurs de tension.",
       "encounterAugmentationOpened": "{source} : la Corpo choisit si elle ajoute de la tension pour une première routine de destruction de programme.",
       "encounterAugmentationAccepted": "{source} : ajout de {amount} marqueur de tension (total : {total} ; −1 en force chacun) et d’une première routine de destruction de programme pour cette rencontre.",
       "encounterAugmentationDeclined": "{source} : la Corpo renonce à la tension et à la routine supplémentaires.",

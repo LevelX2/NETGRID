@@ -11,7 +11,7 @@ export const cardSpec = {
   text: {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
-      "Repair: 1 action + 2 credits: Remove all strain counters from 1 or 2 different installed ice you control, each with at least 1 strain counter. The ice may be on different forts.",
+      "Repair: 1 action + 2 credits: Remove all wear counters from 1 or 2 different installed ice you control, each with at least 1 wear counter. The ice may be on different forts.",
     capabilityText: [
       {
         capabilityKey: capabilityKey("repair_ice_strain"),
@@ -22,7 +22,7 @@ export const cardSpec = {
       de: {
         title: "Mara Voss, Außendienst",
         rulesText:
-          "Reparatur: 1 Aktion + 2 Credits: Entferne alle Belastungsmarker von 1 oder 2 verschiedenen eigenen installierten ICE mit jeweils mindestens 1 Belastungsmarker. Die ICE dürfen auf unterschiedlichen Forts liegen.",
+          "Reparatur: 1 Aktion + 2 Credits: Entferne alle Verschleißmarker von 1 oder 2 verschiedenen eigenen installierten ICE mit jeweils mindestens 1 Verschleißmarker. Die ICE dürfen auf unterschiedlichen Forts liegen.",
         capabilityText: [
           {
             capabilityKey: capabilityKey("repair_ice_strain"),

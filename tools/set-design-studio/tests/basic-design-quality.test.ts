@@ -68,7 +68,7 @@ function fixture(t: TestContext, withReferences = false, production = false) {
       {
         group: "rules",
         sourcePath: "docs/architecture/card-rules/fixture-mechanic.md",
-        body: "AKTUELLE MECHANIK: Überlastung schaltet ab; Belastung senkt Stärke.",
+        body: "AKTUELLE MECHANIK: Überlastung schaltet ab; Verschleiß senkt Stärke.",
         hash: hash("fixture-mechanic"),
       },
     ],

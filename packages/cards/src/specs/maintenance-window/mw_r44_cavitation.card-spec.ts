@@ -11,23 +11,23 @@ export const cardSpec = {
   text: {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
-      "Once per run: Immediately after you pass a piece of rezzed ice with at least 1 subroutine, if you broke all its subroutines during that encounter, you may pay 2 credits. If you do, put 2 strain counters on that ice.",
+      "Once per run: Immediately after you pass a piece of rezzed ice with at least 1 subroutine, if you broke all its subroutines during that encounter, you may pay 2 credits. If you do, put 2 wear counters on that ice.",
     capabilityText: [
       {
         capabilityKey: capabilityKey("strain_fully_broken_passed_ice"),
-        actionLabel: "Put 2 strain counters on the just-passed ice",
+        actionLabel: "Put 2 wear counters on the just-passed ice",
       },
     ],
     localizations: {
       de: {
         title: "Kavitation",
         rulesText:
-          "Einmal pro Run: Unmittelbar nachdem du ein gerezztes ICE mit mindestens 1 Subroutine passiert und in dieser Begegnung alle seine Subroutinen gebrochen hast, darfst du 2 Credits bezahlen. Lege dann 2 Belastungsmarker auf dieses ICE.",
+          "Einmal pro Run: Unmittelbar nachdem du ein gerezztes ICE mit mindestens 1 Subroutine passiert und in dieser Begegnung alle seine Subroutinen gebrochen hast, darfst du 2 Credits bezahlen. Lege dann 2 Verschleißmarker auf dieses ICE.",
         capabilityText: [
           {
             capabilityKey: capabilityKey("strain_fully_broken_passed_ice"),
             actionLabel:
-              "2 Belastungsmarker auf das gerade passierte ICE legen",
+              "2 Verschleißmarker auf das gerade passierte ICE legen",
           },
         ],
       },

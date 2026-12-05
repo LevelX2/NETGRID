@@ -796,6 +796,8 @@ export function counterDisplayTooltipText(
   }
   if (display.counterType === "remap")
     return actionPresentationText(locale, "tooltipRemap", { amount });
+  if (display.counterType === "strain")
+    return actionPresentationText(locale, "tooltipIceStrain", { amount });
   if (display.id === "pattel")
     return actionPresentationText(locale, "tooltipPattel");
   if (display.counterType === "thought")

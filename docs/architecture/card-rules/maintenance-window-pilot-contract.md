@@ -224,7 +224,7 @@ ungebrochenen Subroutine. „Überlastung / Overload / Surcharge“ bezeichnet d
 Abschaltung als Preis des stärkeren Trace-Modus; „Wartung / Maintenance“
 bezeichnet die spätere Wiederherstellung. Der Überlastungsmarker kennzeichnet
 denselben vorhandenen Zustand `CardInstance.maintenance`, keinen neuen
-zählbaren Vorrat und keine Belastung des Lastreglers.
+zählbaren Vorrat und keinen Verschleiß des Lastreglers.
 
 Mit Marker hat Argus keine aktiven Subroutinen. Der bereits bezahlte Trace
 wird dennoch abgewickelt; Wartung entfernt den Marker nur im eigenen
@@ -271,7 +271,7 @@ die erste tatsächliche Abschaltung je Controller und `turnSerial`, auch ohne
 bereits gewertete Quelle. Korp- und Runnerzüge zählen getrennt. Mehrere Kopien
 zahlen jeweils; spätere Abschaltungen und Wartung mit erneuter Abschaltung
 im selben Zug zahlen nicht erneut. Runnerkarten, gestohlene Agenden, Derez und
-Belastungsmarker ohne Wartung erzeugen keinen Korpbonus.
+Verschleißmarker ohne Wartung erzeugen keinen Korpbonus.
 
 Vor der nächsten angebotenen Aktion zahlt der normale Credit-Gain-Owner den
 gebundenen Gewinn. Creditverzichtsschulden und Investment Firm bleiben wirksam.
@@ -387,7 +387,7 @@ sich keinen weiteren bestehenden Untertyp.
 
 Lastregler / Load Regulator (624, unverändertes Printing
 `maintenance_window_pilot_004_pressure-valve`) verwendet die freigegebene
-Begegnungsend-Belastung. Die Studioherkunft von Entwurf und Illustration bleibt
+Begegnungsend-Verschleiß. Die Studioherkunft von Entwurf und Illustration bleibt
 `studio:card:mw-c21:1c68f3daea0564dfcbd4aedd0ec514a694fe1f5008a7277e45a69fd31e8a5796`;
 dieser Vertrag führt die aktuelle Timingregel.
 Das nicht einzigartige Common-Upgrade hat Rez 2 und Trash 3. Sein kostenloser
@@ -397,7 +397,7 @@ Die Wendung „dem der Runner auf diesem Fort gerade begegnet“ bezeichnet die
 bereits laufende Begegnung. Im vorherigen Annäherungs-/Rezfenster ist der
 Stärkeschub noch nicht aktivierbar.
 Der Bonus endet mit genau dieser Begegnung; derselbe gemeinsame Abschluss
-vergibt dabei je Nutzung einen Belastungsmarker am tatsächlich verstärkten
+vergibt dabei je Nutzung einen Verschleißmarker am tatsächlich verstärkten
 ICE, auch bei vorzeitigem Runende und nach Quellenverlust. Die an die aktuelle
 Begegnung gebundene `encounterEndIceCounters`-Liste wird dabei genau einmal
 verbraucht. Ein erneuter Encounter im selben Run beginnt bereits mit dem
@@ -406,18 +406,18 @@ Zonenwechselpfad entfernt ausschließlich Bindungen an ein ausscheidendes
 Ziel. Eine Neuinstallation oder ein Ersatz erbt sie nicht.
 
 Die deklarierte Counterwirkung senkt die Stärke installierter ICE um einen
-Punkt je Belastungsmarker, unabhängig von vorhandenen Upgradeexemplaren.
+Punkt je Verschleißmarker, unabhängig von vorhandenen Upgradeexemplaren.
 Ihre Untergrenze null wird erst nach sämtlichen Beiträgen berechnet; die
-Markerzahl bleibt unbeschränkt. [Belastung und Reparatur](ice-strain.md) haben
-einen eigenen Mechanikvertrag: Belastung erzeugt keinen Überlastungszustand.
+Markerzahl bleibt unbeschränkt. [Verschleiß und Reparatur](ice-strain.md) haben
+einen eigenen Mechanikvertrag: Verschleiß erzeugt keinen Überlastungszustand.
 Die mit „Reparatur:“ / „Repair:“ bezeichnete zweite
-Hauptzugfähigkeit entfernt für eine Aktion und einen Credit alle Belastung
+Hauptzugfähigkeit entfernt für eine Aktion und einen Credit allen Verschleiß
 genau eines eigenen örtlichen installierten ICE, einschließlich ungerezzter
 und überlasteter Ziele. Andere Marker und Überlastungszustände bleiben erhalten.
-Allgemeine Wartungsquellen erhalten dadurch keine Belastungsreparatur.
+Allgemeine Wartungsquellen erhalten dadurch keine Verschleißreparatur.
 
-Derezzen entfernt keine Belastungsmarker: Das ICE bleibt installiert, und
-erneutes Rezzen setzt seine Belastung nicht zurück. Die Originalerrata
+Derezzen entfernt keine Verschleißmarker: Das ICE bleibt installiert, und
+erneutes Rezzen setzt seinen Verschleiß nicht zurück. Die Originalerrata
 bestätigen den Fortbestand externer ICE-Modifikationen unter „Ice &
 Icebreakers“ und ausdrücklich den Fortbestand von Kludge-Markern unter
 „Emergency Rig“ ([Netrunner Errata 1.70](../../source/Netrunner%20Errata%201.70.md)).
@@ -443,7 +443,7 @@ Sterdroid-Fenster bleiben erhalten; beide Rechenreihenfolgen und das Ablaufende
 sind zusätzlich am tatsächlichen Effektresolver geprüft. Statische Hints
 beschreiben Schub, bleibenden dynamischen Nachteil und Reparatur. Die
 KI-Vorbereitungs-/Encounterquotes unterstützen den wiederverwendbaren
-Stärkeschub mit ausdrücklicher Begegnungsend-Belastung und erhaltener Quelle.
+Stärkeschub mit ausdrücklichem Begegnungsend-Verschleiß und erhaltener Quelle.
 `corp.defend_servers` installiert und rezzt diese Unterstützung für einen
 belegten bedingten Break-Stopp und aktiviert sie, wenn sie einen aktuell
 bezahlbaren sichtbaren Break verhindert. Ohne solchen Gewinn bleibt der
@@ -622,13 +622,13 @@ Spielplan:
 | Deck | Seite | Karten aus Wartungsfenster | Unterschiedliche Setkarten | Schwerpunkt |
 | --- | --- | ---: | ---: | --- |
 | Mobile Werkstatt | Runner | 43 von 45 | 22 | Kavitation und Diagnose, vollständige Breaker-Ausstattung, Wartung und zentrale Mehrfachzugriffe |
-| Geplanter Verschleiß | Corp | 45 von 45 | 25 | Belastungsagenda mit Maultier und Spundwand, gezielte Reparatur, Überlastung und geschützte Wertung |
+| Geplanter Verschleiß | Corp | 45 von 45 | 25 | Verschleißagenda mit Maultier und Spundwand, gezielte Reparatur, Überlastung und geschützte Wertung |
 
 „Mobile Werkstatt“ enthält Brechstange, Stimmgabel und Leibwächter je zweimal.
 Zwei Temple Microcode Outlet aus dem Originalset finden fehlende Programme;
 Ariadnes Faden ergänzt die Suche nach Hilfsprogrammen. Kavitation erzeugt
-Belastung nach vollständigem Brechen, Dr. Keens Diagnose verstärkt Breaker
-gegen belastetes ICE. Zwei Kestrel M-2 und zwei Pufferkerne tragen den Speicher.
+Verschleiß nach vollständigem Brechen, Dr. Keens Diagnose verstärkt Breaker
+gegen verschlissenes ICE. Zwei Kestrel M-2 und zwei Pufferkerne tragen den Speicher.
 Alles auf einmal liefert zentrale Mehrfachzugriffe; normale Wartung mit
 Boxenteam und Für den nächsten Ausfall löst Wieder am Netz aus. Bis es raucht
 nutzt Überlastung während seines Runs, etwa durch Brechstange. Die vor dem
@@ -636,9 +636,9 @@ Run bezahlte Überlastung von Alles auf einmal erfüllt diese Bedingung nicht.
 Das lag hier noch (719, MW-R49) ist dreimal enthalten.
 
 „Geplanter Verschleiß“ hat 15 ICE und 20 Agendapunkte auf neun Agenden.
-Betrieb auf Verschleiß ergänzt belastetes ICE um Runende-Subroutinen;
-Maultiers sofortige Belastung zählt schon in derselben Begegnung,
-Spundwands verzögerte Belastung erst danach. Lastregler und Mara Voss
+Betrieb auf Verschleiß ergänzt verschlissenes ICE um Runende-Subroutinen;
+Maultiers sofortiger Verschleiß zählt schon in derselben Begegnung,
+Spundwands verzögerter Verschleiß erst danach. Lastregler und Mara Voss
 ermöglichen gezielte Reparaturen. Beim Entfernen des letzten Markers entfällt
 der bedingte Agenda-Beitrag. Sanduhr, Atlas, Hinterausgang und Vorrangrelais
 verbinden Überlastung mit Wir nennen das Effizienz und Generalüberholung.

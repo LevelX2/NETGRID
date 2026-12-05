@@ -1458,7 +1458,7 @@ Ausführung gebunden. Der DTO prüft die Fakten gegen das aktuelle eigene Brett
 und die CardSpec; er erzeugt keine Ersatzwirkung. Atlas' native Aktivierungs-
 und Ablehnungsfälle liegen in `tests/maintenance-window/atlas/ai.native.test.ts`.
 
-Die optionale Begegnungsbelastung für eine zusätzliche erste Subroutine
+Der optionale Verschleiß bei Begegnungsbeginn für eine zusätzliche erste Subroutine
 gehört diesem Owner (`encounter-augmentation.ts`). Der aktuelle Zuschnitt
 wählt die Zusatzbedrohung bei einem öffentlich offenen Runnerprogramm und
 erhält sonst die Stärke durch ausdrückliche Ablehnung. Das ist eine begrenzte
@@ -4990,13 +4990,13 @@ Anschluss an die Rückgewinnung nicht.
 
 ### Quellengebundener Encounter-Stärkeschutz
 
-Wiederverwendbare Stärkeschübe mit anschließendem ICE-Belastungsmarker
+Wiederverwendbare Stärkeschübe mit anschließendem ICE-Verschleißmarker
 verwenden denselben Defense-Owner und dieselben aktuellen Break-Quotes.
 Die Engine bindet die erhaltene Quelle, die Nutzung je Run und den exakt
 vorgemerkten Marker am Ziel-ICE; vollständige Quotes enthalten die
 deklarierte `encounterEndCounter`-Folge statt eines erfundenen Selbsttrashs.
-Bonusende und Belastung gehören zum selben Encounterabschluss; weitere
-Begegnungen desselben ICE im Run sehen dessen bereits belastete Stärke.
+Bonusende und Verschleiß gehören zum selben Encounterabschluss; weitere
+Begegnungen desselben ICE im Run sehen dessen bereits durch Verschleiß verringerte Stärke.
 Installations-/Rezvorbereitung bleibt bedingt auf unverändertem sichtbarem
 Board und Runnerbudget. Die Installation bleibt auf einen belegbaren lokalen
 Ein-ICE-Pfad begrenzt. Ein tatsächlicher aktueller Approach kann dagegen das
@@ -5005,12 +5005,12 @@ der aktuelle Engine-Austausch ersetzt dabei keine Prognose anderer Begegnungen.
 Der aktuelle Schub wird für einen neu verhinderten
 bezahlbaren Break eingesetzt, nicht pauschal wegen seines Creditpreises null.
 
-Die optionale eigene Begegnungsstärke mit verzögerter Belastung verwendet
+Die optionale eigene Begegnungsstärke mit verzögertem Verschleiß verwendet
 denselben Vergleich in `assessEncounterStrengthExchange`.
 `encounter-augmentation.ts` bindet die öffentliche Entscheidung an
 `resolve_encounter_augmentation` des bestehenden Defense-Plans. Die Engine
 projiziert beide echten Choice-Optionen in privaten Zustandsklonen; Quelle,
-Capability, Fort, ICE, Run, StateVersion und Belastungsfolge bleiben gebunden.
+Capability, Fort, ICE, Run, StateVersion und Verschleißfolge bleiben gebunden.
 `beforeChoice` bindet das aktuelle Board. `before` und `after` vergleichen
 Ablehnung und Annahme nach den jeweiligen Pflichtfolgen: bedingte letzte
 Agenda-Subroutinen zählen in beiden Optionen, nicht nur nach Annahme. Der
@@ -5045,7 +5045,7 @@ inaktive Ziele werden ausdrücklich aufgeschoben. Diese Entscheidung
 behauptet keinen Wert null für spätere Runs. Native Nachweise stehen in
 `current-encounter-strength.native.test.ts` und
 `encounter-strength-preparation.native.test.ts`. Die Vorher-/Nachhervergleiche
-verwenden jeweils ihre eigene tatsächliche ETR-Anzahl: Entfernte Belastung
+verwenden jeweils ihre eigene tatsächliche ETR-Anzahl: Entfernter Verschleiß
 kann zugleich Stärke zurückgeben und den nächsten bedingten Agenda-Beitrag
 entfernen. Die Quote darf diesen Verlust nicht als zusätzlichen Schutz zählen.
 `tests/maintenance-window/running-on-borrowed-time/ai.native.test.ts` belegt

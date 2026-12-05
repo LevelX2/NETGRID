@@ -106,7 +106,10 @@ const EN_ACTION_PRESENTATION_MESSAGES = {
   tooltipNormalMaintenanceCredits: "{amount} hosted credits. You may spend them on normal maintenance actions of installed cards you control, after discounts. Trash the source when it is empty.",
   maintenancePaymentSource: "{amount} credits from {card}",
   actionRepairIce: "Repair ice",
-  actionAddIceStrain: "Add {amount} strain counters",
+  iceRepairChooseTargets: "Select ice directly on the board (maximum {max}).",
+  iceRepairSelectTarget: "Select ice for repair",
+  iceRepairUnselectTarget: "Remove ice from repair selection",
+  actionAddIceStrain: "Add {amount} wear counters",
   actionReserveHostedCredits: "Keep credits in reserve",
   actionReleaseHostedCredits: "Release credits",
   actionReserveNamedHostedCredits: "{card}: keep credits in reserve",
@@ -178,6 +181,11 @@ const EN_ACTION_PRESENTATION_MESSAGES = {
   tooltipUnknownCounter: "{countLabel}: card-dependent counter.",
   tooltipUnknownStatus: "{source}: active server status.",
   tooltipRemap: "{amount} Remap: Spend 1 Remap counter to end the run.",
+  tooltipIceStrain:
+    "Wear counters: {amount}. Each counter reduces this ICE's strength by 1 (minimum total strength 0). Repair removes wear counters as specified on the card.",
+  badgeEncounterStrength: "{amount} this encounter",
+  tooltipEncounterStrength:
+    "Temporary strength modifier: {amount} for this encounter. Already included in the current strength; ends when this encounter ends.",
   tooltipPattel:
     "Pattel’s Virus: Each Pattel counter reduces the strength of this ICE by 1. Pattel counters count as virus counters and are removed by a virus purge.",
   tooltipThought:
@@ -345,22 +353,22 @@ const EN_ACTION_PRESENTATION_MESSAGES = {
   choicePromptNormalMaintenanceDraw:
     "Draw {amount} cards after the first normal maintenance of your turn?",
   choiceEncounterAugmentationAdd:
-    "Add subroutine for {amount} strain counter",
+    "Add subroutine for {amount} wear counter",
   choiceEncounterAugmentationDecline:
     "Leave unchanged",
   choiceEncounterAugmentationAddHint:
-    "Put {amount} strain counter on this ice (−1 strength per counter, minimum strength 0). For this encounter only, add before its other subroutines: “Trash 1 face-up installed Runner program of your choice.” Choose the program when this subroutine resolves.",
+    "Put {amount} wear counter on this ice (−1 strength per counter, minimum strength 0). For this encounter only, add before its other subroutines: “Trash 1 face-up installed Runner program of your choice.” Choose the program when this subroutine resolves.",
   choiceEncounterAugmentationDeclineHint:
-    "Add neither a subroutine nor strain counters. Keep the existing subroutines.",
+    "Add neither a subroutine nor wear counters. Keep the existing subroutines.",
   choicePromptEncounterAugmentation:
     "For this encounter, add a subroutine before the others that trashes a Runner program?",
   runBreakerActionsHint: "Icebreakers: {actions}",
   runMatchingBreakerHint: "Matching icebreaker: {cards}",
   runMatchingBreakersHint: "Matching icebreakers: {cards}",
   runNoMatchingBreakerHint: "No matching icebreaker available for this ice.",
-  choiceEncounterStrengthAdd: "Gain +{strength} strength for this encounter; add {amount} strain counter at its end",
-  choiceEncounterStrengthDecline: "Decline the strength bonus and strain",
-  choicePromptEncounterStrength: "Give this ice +{strength} strength for this encounter and {amount} strain counter at its end?",
+  choiceEncounterStrengthAdd: "Gain +{strength} strength for this encounter; add {amount} wear counter at its end",
+  choiceEncounterStrengthDecline: "Decline the strength bonus and wear",
+  choicePromptEncounterStrength: "Give this ice +{strength} strength for this encounter and {amount} wear counter at its end?",
   choicePrintedNormalMode: "Normal mode",
   choicePrintedMaintenanceMode: "Overload mode",
   choicePrintedRunnerLosesCredits: "The Runner loses {amount} {credits}.",
@@ -601,7 +609,10 @@ const DE_ACTION_PRESENTATION_MESSAGES: Record<
   tooltipNormalMaintenanceCredits: "{amount} Credits auf dieser Karte. Du darfst sie nach Rabatten für normale Wartungsaktionen eigener installierter Karten ausgeben. Die Quelle wird getrasht, sobald sie leer ist.",
   maintenancePaymentSource: "{amount} Credits von {card}",
   actionRepairIce: "ICE reparieren",
-  actionAddIceStrain: "{amount} Belastungsmarker legen",
+  iceRepairChooseTargets: "Wähle ICE direkt auf dem Brett aus (höchstens {max}).",
+  iceRepairSelectTarget: "ICE zur Reparatur auswählen",
+  iceRepairUnselectTarget: "ICE aus der Reparaturauswahl entfernen",
+  actionAddIceStrain: "{amount} Verschleißmarker legen",
   actionReserveHostedCredits: "Vorrat aufbewahren",
   actionReleaseHostedCredits: "Vorrat freigeben",
   actionReserveNamedHostedCredits: "{card}: Vorrat aufbewahren",
@@ -674,6 +685,11 @@ const DE_ACTION_PRESENTATION_MESSAGES: Record<
   tooltipUnknownStatus: "{source}: aktiver Serverstatus.",
   tooltipRemap:
     "{amount} Remap: Gib 1 Remap-Counter aus, um den Run zu beenden.",
+  tooltipIceStrain:
+    "{amount} Verschleißmarker. Je Marker −1 Stärke für dieses ICE (Gesamtstärke mindestens 0). Reparatur entfernt Verschleißmarker gemäß Kartentext.",
+  badgeEncounterStrength: "{amount} diese Begegnung",
+  tooltipEncounterStrength:
+    "Temporärer Stärkemodifikator: {amount} für diese Begegnung. In der aktuellen Stärke bereits enthalten; endet mit dieser Begegnung.",
   tooltipPattel:
     "Pattel’s Virus: Jeder Pattel-Counter reduziert die Stärke dieses ICE um 1. Die Pattel-Counter gelten technisch als Virus-Counter und werden durch Virus-Purge entfernt.",
   tooltipThought:
@@ -843,22 +859,22 @@ const DE_ACTION_PRESENTATION_MESSAGES: Record<
   choicePromptNormalMaintenanceDraw:
     "Nach der ersten normalen Wartung deines Zugs {amount} Karten ziehen?",
   choiceEncounterAugmentationAdd:
-    "Subroutine für {amount} Belastungsmarker",
+    "Subroutine für {amount} Verschleißmarker",
   choiceEncounterAugmentationDecline:
     "Unverändert lassen",
   choiceEncounterAugmentationAddHint:
-    "Lege {amount} Belastungsmarker auf dieses ICE (je −1 Stärke, mindestens Stärke 0). Füge nur für diese Begegnung vor seinen übrigen Subroutinen hinzu: „Trashe 1 offen installiertes Runnerprogramm deiner Wahl.“ Wähle das Programm erst bei Auflösung dieser Subroutine.",
+    "Lege {amount} Verschleißmarker auf dieses ICE (je −1 Stärke, mindestens Stärke 0). Füge nur für diese Begegnung vor seinen übrigen Subroutinen hinzu: „Trashe 1 offen installiertes Runnerprogramm deiner Wahl.“ Wähle das Programm erst bei Auflösung dieser Subroutine.",
   choiceEncounterAugmentationDeclineHint:
-    "Füge weder eine Subroutine noch Belastungsmarker hinzu. Die vorhandenen Subroutinen bleiben erhalten.",
+    "Füge weder eine Subroutine noch Verschleißmarker hinzu. Die vorhandenen Subroutinen bleiben erhalten.",
   choicePromptEncounterAugmentation:
     "Für diese Begegnung eine Subroutine voranstellen, die ein Runnerprogramm trasht?",
   runBreakerActionsHint: "Eisbrecher: {actions}",
   runMatchingBreakerHint: "Passender Eisbrecher: {cards}",
   runMatchingBreakersHint: "Passende Eisbrecher: {cards}",
   runNoMatchingBreakerHint: "Kein passender Eisbrecher für dieses ICE verfügbar.",
-  choiceEncounterStrengthAdd: "Für diese Begegnung +{strength} Stärke erhalten; an ihrem Ende {amount} Belastungsmarker erhalten",
-  choiceEncounterStrengthDecline: "Auf Stärkeschub und Belastung verzichten",
-  choicePromptEncounterStrength: "Diesem ICE für diese Begegnung +{strength} Stärke und an ihrem Ende {amount} Belastungsmarker geben?",
+  choiceEncounterStrengthAdd: "Für diese Begegnung +{strength} Stärke erhalten; an ihrem Ende {amount} Verschleißmarker erhalten",
+  choiceEncounterStrengthDecline: "Auf Stärkeschub und Verschleiß verzichten",
+  choicePromptEncounterStrength: "Diesem ICE für diese Begegnung +{strength} Stärke und an ihrem Ende {amount} Verschleißmarker geben?",
   choicePrintedNormalMode: "Grundmodus",
   choicePrintedMaintenanceMode: "Überlastungsmodus",
   choicePrintedRunnerLosesCredits: "Der Runner verliert {amount} {credits}.",
@@ -1097,6 +1113,9 @@ const FR_ACTION_PRESENTATION_MESSAGES: Record<
   tooltipNormalMaintenanceCredits: "{amount} crédits hébergés. Vous pouvez les dépenser pour les actions normales de maintenance de vos cartes installées, après les réductions. Effacez la source quand elle est vide.",
   maintenancePaymentSource: "{amount} crédits de {card}",
   actionRepairIce: "Réparer la glace",
+  iceRepairChooseTargets: "Choisissez les glaces sur le plateau (maximum {max}).",
+  iceRepairSelectTarget: "Sélectionner la glace à réparer",
+  iceRepairUnselectTarget: "Retirer la glace de la sélection de réparation",
   actionAddIceStrain: "Ajouter {amount} marqueurs de tension",
   actionReserveHostedCredits: "Conserver les crédits",
   actionReleaseHostedCredits: "Libérer les crédits",
@@ -1170,6 +1189,11 @@ const FR_ACTION_PRESENTATION_MESSAGES: Record<
   tooltipUnknownStatus: "{source} : état actif du serveur.",
   tooltipRemap:
     "{amount} Remap : Dépensez 1 compteur Remap pour mettre fin au piratage.",
+  tooltipIceStrain:
+    "Pions Tension : {amount}. Chaque pion réduit de 1 la force de cette glace (force totale minimale : 0). La réparation retire les pions Tension selon le texte de la carte.",
+  badgeEncounterStrength: "{amount} cette rencontre",
+  tooltipEncounterStrength:
+    "Modificateur temporaire de force : {amount} pour cette rencontre. Déjà inclus dans la force actuelle ; prend fin avec cette rencontre.",
   tooltipPattel:
     "Pattel’s Virus : chaque pion Pattel réduit de 1 la force de cette glace. Les pions Pattel comptent comme des pions Virus et sont retirés par une purge de virus.",
   tooltipThought:

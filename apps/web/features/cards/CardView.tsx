@@ -67,6 +67,7 @@ import {
   strengthModifierBadgeValue,
   type DisplayVisibleCard,
 } from "./card-view-model";
+import { actionPresentationText } from "../../i18n/action-presentation";
 import { CardActionsPopover } from "./CardActionsPopover";
 import { useCardTooltipHover } from "./useCardTooltipHover";
 import { useCatalogCardPresentations } from "../catalog/catalog-card-presentations";
@@ -75,6 +76,7 @@ import {
   AgendaDifficultyBadge,
   CardBadgeLayout,
   CounterDisplayBadge,
+  EncounterStrengthBadge,
   IceModifierBadges,
   IcePositionBadge,
   IceStrengthBadge,
@@ -258,7 +260,8 @@ export function CardView({
     ? {
         ...previewCard,
         counterDisplays: previewCard.counterDisplays.filter(
-          (display) => display.id !== "ice_mark_modifier",
+          (display) =>
+            display.id !== "ice_mark_modifier" && display.counterType !== "strain",
         ),
       }
     : previewCard;
@@ -519,6 +522,10 @@ export function CardView({
     preview,
     forceCardBack: Boolean(forceCardBack),
   });
+  const encounterStrengthModifier =
+    card.known && !preview && !forceCardBack
+      ? card.encounterStrengthModifier
+      : undefined;
   const iceStrength = iceStrengthBadgeValue(card, {
     preview,
     forceCardBack: Boolean(forceCardBack),
@@ -553,7 +560,7 @@ export function CardView({
   const effectiveSubroutineCount = card.effectiveRunQuote?.subroutines.length;
   const counterAriaSuffix = renderedCounterDisplays
     .map((display) =>
-      display.id === "ice_mark_modifier"
+      display.id === "ice_mark_modifier" || display.counterType === "strain"
         ? counterDisplayTooltipText(display, locale, effectiveSubroutineCount)
         : display.ariaLabel,
     )
@@ -570,11 +577,15 @@ export function CardView({
         ? t("strength", { value: iceStrength })
         : "";
   const strengthModifierAriaSuffix =
-    strengthModifier !== null
-      ? t("strengthModifier", {
-          value: signedStrengthModifier(strengthModifier),
+    encounterStrengthModifier !== undefined
+      ? actionPresentationText(locale, "tooltipEncounterStrength", {
+          amount: signedStrengthModifier(encounterStrengthModifier),
         })
-      : "";
+      : strengthModifier !== null
+        ? t("strengthModifier", {
+            value: signedStrengthModifier(strengthModifier),
+          })
+        : "";
   const concealedRunnerResourceAriaSuffix = knownConcealedRunnerResource
     ? t("concealedRunnerResource")
     : "";
@@ -1122,7 +1133,13 @@ export function CardView({
           {aiBoonRunStrength !== null ? (
             <RunStrengthBadge strength={aiBoonRunStrength} />
           ) : null}
-          {strengthModifier !== null ? (
+          {encounterStrengthModifier !== undefined ? (
+            <EncounterStrengthBadge
+              amount={encounterStrengthModifier}
+              onHelpTooltipVisibilityChange={setCounterHelpTooltipActive}
+            />
+          ) : null}
+          {strengthModifier !== null && encounterStrengthModifier === undefined ? (
             <StrengthModifierBadge amount={strengthModifier} />
           ) : null}
           {renderedCounterDisplays.map((display) => (

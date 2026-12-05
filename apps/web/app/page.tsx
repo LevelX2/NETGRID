@@ -3,6 +3,10 @@
 import { importDeck } from "@netgrid/decks";
 import { type SelectionId } from "../lib/presented-player-view";
 import { useChronicleWidthPreference } from "../features/chronicle/useChronicleWidthPreference";
+import {
+  IceCounterRepairSelectionContext,
+  useIceCounterRepairSelection,
+} from "../features/actions/IceCounterRepairSelection";
 import { localizedDeckValidationIssues } from "../i18n/deck-validation";
 
 import {
@@ -2086,6 +2090,14 @@ export default function Page() {
           action.payload?.choiceId === activeFieldCardChoice.choiceId,
       )
     : undefined;
+  const iceCounterRepairSelection = useIceCounterRepairSelection({
+    view: activeView,
+    matchId: payload?.matchId,
+    disabled: actionInputDisabled,
+    locale,
+    onBegin: () => setSelectedActionContext(null),
+    onAction: (action) => submitAction(action),
+  });
   const latestEventId = payload?.playerView.publicEvents.at(-1)?.eventId;
   const canReconnect = Boolean(session?.reconnectToken);
   const cardSetsById = useMemo(
@@ -2871,6 +2883,8 @@ export default function Page() {
     });
   };
   const fieldChoiceCardProps = (card: VisibleCard): FieldChoiceCardProps => {
+    if (iceCounterRepairSelection.active)
+      return iceCounterRepairSelection.cardProps(card);
     const options = fieldChoiceOptionsForCard(card);
     const option = options[0] ?? null;
     if (!option) return {};
@@ -7002,6 +7016,9 @@ export default function Page() {
               language: cardTooltipLanguage,
             }}
           >
+            <IceCounterRepairSelectionContext.Provider
+              value={iceCounterRepairSelection}
+            >
             <main className={activeMatchClassName} data-theme={colorScheme}>
               {audioLabEnabled ? (
                 <AudioLab
@@ -8025,6 +8042,7 @@ export default function Page() {
                 />
               ) : null}
             </main>
+            </IceCounterRepairSelectionContext.Provider>
           </CardTooltipSettingsContext.Provider>
         </CardImagePreferenceContext.Provider>
       </CatalogCardPresentationsProvider>

@@ -42,7 +42,7 @@ Aktuelle gemeinsame Mechaniken:
 - [Überlastung und Wartung](maintenance-state.md): Leistungsspitze mit
   Abschaltung als Preis, Überlastungsmarker und bezahlte Wiederherstellung bei
   Runner und Korp; Kurzfassung nach Argus und Lichtbogenlampe.
-- [Belastung und Reparatur](ice-strain.md): stapelbarer Stärkeverlust auf ICE
+- [Verschleiß und Reparatur](ice-strain.md): stapelbarer Stärkeverlust auf ICE
   und ausdrückliche Markerentfernung, erstmals bei Lastregler; die betroffene
   Karte bleibt funktionsfähig.
 

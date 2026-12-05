@@ -95,7 +95,7 @@ export function fullyBrokenPassedIceCounterActions(
           state,
           "runner",
           "trigger_ability",
-          "Belastungsmarker auf das gerade passierte ICE legen",
+          "Verschleißmarker auf das gerade passierte ICE legen",
           sourceId,
           [{ credits: mechanic.cost.amount }],
           {
