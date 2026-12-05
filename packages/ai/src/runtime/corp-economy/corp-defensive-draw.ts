@@ -1,4 +1,6 @@
 import { buildActionSemanticCandidates } from "../../action-semantic-candidate";
+import { corpZoneTransitionProjectionStatus } from "../../actions/action-economy-projection";
+import { PlanResolutionFailure } from "../../plans/plan-resolution-failure";
 import { type AiDecisionInput, type LegalAction } from "@netgrid/shared";
 import { buildCorpIceDensityProfile } from "./corp-ice-density";
 import { corpScoreDefenseEffectSuitableIceDensity } from "./corp-score-defense-draw-density";
@@ -246,6 +248,23 @@ export function corpMissingConcreteScoreDefenseDrawNeed(
 }
 
 function exactLegalActionDrawCount(action: LegalAction): number | undefined {
+  const [candidate] = buildActionSemanticCandidates({ legalActions: [action] });
+  if (!candidate) throw Error("corp_defense_draw_semantics_missing");
+  const transition = corpZoneTransitionProjectionStatus(candidate, action);
+  if (transition.status === "malformed")
+    throw new PlanResolutionFailure("engine_quote_contract_failed", {
+      side: action.side,
+      stateVersion: action.expiresAtStateVersion,
+      timingPoint: action.timingPoint,
+      legalActionTypes: [action.type],
+      owner: "rules_contract",
+      removalCondition:
+        "Supply the complete current source/action/version-bound Engine zone-transition quote for defensive draw.",
+    });
+  if (transition.status !== "not_applicable")
+    return transition.status === "guaranteed"
+      ? transition.projection.grossDrawCount
+      : undefined;
   for (const key of ["drawCardsAmount", "drawAmount", "drawCount"] as const) {
     const value = action.payload?.[key];
     if (positiveSafeInteger(value)) return value;

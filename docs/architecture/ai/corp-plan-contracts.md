@@ -2534,6 +2534,18 @@ Deckout-Horizont bleiben getrennte Grenzen. Weder diese Zuordnung noch der
 Routenvergleich erzeugen einen zusätzlichen Ziehbedarf oder überstimmen einen
 terminalen Score.
 
+Auch zusammengesetzte Ziehoperationen liefern diese Fakten aus ihrer
+vollständigen, aktuellen Engine-Zonentransitionsquote: Brutto-Ziehzahl,
+Verbrauch der ausgespielten Karte und anschließende Rücklage bleiben getrennt.
+Fehlende alte `drawCardsAmount`-Felder dürfen eine vorhandene Quote nicht zu
+null gezogenen Karten machen. Der Defense-Zugadapter bindet dieselben
+zugelassenen Ziehoperationen wie das Planmodul und endet vor der neuen
+Karteninformation. Die anschließende Pflichtauswahl verwendet die bestehende
+exakte Hand-Choice-Bindung. Eine Virusentfernung mit beiläufigem Kartenziehen
+bleibt beim Virusowner und begründet keine Defense-Ziehroute. Reproduktion:
+`tests/maintenance-window/system-housekeeping/defense.native.test.ts`, nativer
+Paarungszustand 1013/G6/D37; kein karten-ID-spezifischer Auswahlbonus.
+
 Terminale Rez-Reservebedarfe werden aus den aktuellen typisierten
 Bedrohungsfakten beider Zentralen entdeckt. Weder ein Abstand von mehr als
 einem Agendapunkt zum Runner-Sieg noch die nominelle Auswahl der anderen

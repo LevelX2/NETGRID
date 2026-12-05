@@ -20,6 +20,7 @@ import { compactCampaignId, defenseCampaignIdentity } from "../../plans/compact-
 import { PlanResolutionFailure } from "../../plans/plan-resolution-failure";
 import { assessFundingOnlyIceStaging } from "./corp-defense-staging-policy";
 import { hasExactNonNegativeCostProfile } from "../../runtime/exact-action-cost-facts";
+import { corpDefenseCandidateProjectsCardDraw } from "./defense-discovery-support";
 export { assessFundingOnlyIceStaging } from "./corp-defense-staging-policy";
 import {
   buildCanonicalLegalActionInvocation,
@@ -258,7 +259,7 @@ export function buildCorpDefenseTurnPlanningSlice(params: {
     const drawCandidate = params.candidates.find(
       (candidate) =>
         signal.actionIds?.includes(candidate.actionId) &&
-        candidate.semanticActionType === "draw.card" &&
+        corpDefenseCandidateProjectsCardDraw(candidate) &&
         candidate.costProfile.costKnownStatus === "known" &&
         hasExactNonNegativeCostProfile(candidate),
     );
@@ -484,8 +485,7 @@ function exactScoreProtectionDrawCandidate(
   return candidates.find(
     (candidate) =>
       candidate.actionId === signal.actionId &&
-      (candidate.semanticActionType === "draw.card" ||
-        (candidate.economyProjection?.cardsDrawn ?? 0) > 0),
+      corpDefenseCandidateProjectsCardDraw(candidate),
   );
 }
 

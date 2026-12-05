@@ -1,4 +1,5 @@
 import { corpEncounterAugmentationSignal } from "./encounter-augmentation";
+import { corpDefenseCandidateProjectsCardDraw } from "./defense-discovery-support";
 import { corpRootToHqSignal } from "./root-to-hq";
 import { corpRezSubtypeChoiceSignal } from "./rez-subtype";
 import { candidateTargetIds } from "../../actions/action-candidate-facts";
@@ -489,7 +490,7 @@ function defenseCandidates(
           context.input.legalActions.some(
             (action) => action.actionId === candidate.actionId,
           ) &&
-          corpCandidateProjectsCardDraw(candidate),
+          corpDefenseCandidateProjectsCardDraw(candidate),
       )
       .map((candidate) => ({ candidate, stepValue: 1 }));
   }
@@ -786,7 +787,7 @@ function defenseCandidates(
           : candidate.semanticActionType === "install.card" &&
               candidateTargetIds(candidate).includes(signal.serverId);
       if (signal.phase === "draw_for_ice")
-        return corpCandidateProjectsCardDraw(candidate);
+        return corpDefenseCandidateProjectsCardDraw(candidate);
       if (signal.phase === "pass_encounter")
         return (
           candidate.semanticActionType === "run.continue" &&
@@ -1506,8 +1507,8 @@ function selectedDirectDefenseRoute(
     .sort(
       (left, right) =>
         right.stepValue - left.stepValue ||
-        (corpCandidateProjectsCardDraw(left.candidate) &&
-        corpCandidateProjectsCardDraw(right.candidate)
+        (corpDefenseCandidateProjectsCardDraw(left.candidate) &&
+        corpDefenseCandidateProjectsCardDraw(right.candidate)
           ? compareDefenseDrawRoutes(left, right)
           : 0) ||
         technicalCompare(left.candidate.actionId, right.candidate.actionId),
@@ -2623,16 +2624,4 @@ function exactRezWindowAlternatives(
     }
     return true;
   });
-}
-
-function corpCandidateProjectsCardDraw(
-  candidate: ActionSemanticCandidate,
-): boolean {
-  if (candidate.semanticActionType === "draw.card") return true;
-  const cardsDrawn = candidate.economyProjection?.cardsDrawn;
-  return (
-    typeof cardsDrawn === "number" &&
-    Number.isFinite(cardsDrawn) &&
-    cardsDrawn > 0
-  );
 }

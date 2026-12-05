@@ -32,6 +32,22 @@ import { archivesHasVisibleKnownAgenda } from "../../runtime/visible-server-agen
 import { assessCorpSpendAgainstScoreFundingMilestones } from "../score/corp-score-funding";
 import { validateCorpIceRezReservePreparation } from "../../actions/corp-ice-rez-reserve-preparation-facts";
 import { corpInstalledIceHasFreeFullBreak } from "./corp-free-full-break";
+import { corpCandidateProjectsCardDraw } from "../../runtime/corp-draw-action-facts";
+
+/** Draw intent belongs to Defense; a purge with incidental draw stays with Virus. */
+export function corpDefenseCandidateProjectsCardDraw(
+  candidate: ActionSemanticCandidate,
+): boolean {
+  return (
+    [
+      "draw.card",
+      "play.corp_operation",
+      "card_ability.trigger",
+      "economy.gain_credit",
+    ].includes(candidate.semanticActionType) &&
+    corpCandidateProjectsCardDraw(candidate)
+  );
+}
 
 export const CORP_DEFENSE_DOMAIN_SIGNAL_FACTS = {
   hasExactNonNegativeCostProfile,
@@ -58,9 +74,7 @@ export function corpResidentDelayedSuccessDefenseSignals(
 ): CorpDefenseSignal[] {
   return input.playerView.servers.flatMap((server) =>
     server.root.flatMap((card) =>
-      card.known &&
-      card.rezzed === true &&
-      card.definitionId === 570
+      card.known && card.rezzed === true && card.definitionId === 570
         ? [
             {
               kind: "generic" as const,

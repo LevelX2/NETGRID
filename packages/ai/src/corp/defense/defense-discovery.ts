@@ -23,7 +23,6 @@ import { type CorpDefenseSignal } from "../../plans/corp-defense-contracts";
 import { type CorpPlanDomain } from "../../plans/corp-tactical-plan-contracts";
 import { type ResidentPlanPortfolio } from "../../plans/resident-plan-portfolio";
 import {
-  corpCandidateProjectsCardDraw,
   exactCurrentBasicCorpDrawCandidate,
 } from "../../runtime/corp-draw-action-facts";
 import {
@@ -78,6 +77,7 @@ import { corpIceRezPaymentChoiceSignal } from "./ice-rez-payment";
 import { corpIceRezReserveSupportSignals } from "./ice-rez-reserve-preparation";
 import {
   CORP_DEFENSE_DOMAIN_SIGNAL_FACTS,
+  corpDefenseCandidateProjectsCardDraw,
   corpLayeredIceStagingParent,
   corpResidentDelayedSuccessDefenseSignals,
   corpSelectedCentralDirectInstallRouteState,
@@ -940,7 +940,7 @@ export function buildCorpDefenseProtectionSignals({
     const protectionNeed = project.protectionNeed;
     if (!protectionNeed) continue;
     const drawSignals: CorpDefenseSignal[] = candidates.flatMap((candidate) => {
-      if (!corpCandidateProjectsCardDraw(candidate)) return [];
+      if (!corpDefenseCandidateProjectsCardDraw(candidate)) return [];
       // The exact draw need and admission own follow-up capacity, including
       // a bounded overflow that a subsequent ICE installation can release.
       // Rejecting an operation here would bypass its net source consumption.
@@ -1052,7 +1052,7 @@ export function buildCorpDefenseProtectionSignals({
   const defenseDrawSignals: CorpDefenseSignal[] = candidates.flatMap(
     (candidate) => {
       if (defenseDrawAttemptConsumed || optionalStartDrawTaken) return [];
-      if (!corpCandidateProjectsCardDraw(candidate)) return [];
+      if (!corpDefenseCandidateProjectsCardDraw(candidate)) return [];
       const action = input.legalActions.find(
         (legalAction) => legalAction.actionId === candidate.actionId,
       );
