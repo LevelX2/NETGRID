@@ -289,7 +289,7 @@ Eine schlanke digitale Fechtfigur aus Indigo- und Kupferfilamenten pariert mit e
 - Exakter Prompt: [mw-r03-fencer-v1.prompt.txt](mw-r03-fencer-v1.prompt.txt); SHA-256 `ebcf9ef1fd518d121cef3bb37f93c9d8c60938a06d36f41d30c9c714f7ecc4b2`
 - Ausschnitt: Zwei Arme, zwei geerdete Beine, eine Klinge und ein zentraler Kontaktpunkt bilden eine klare einzelne Parade. Die unbeschriftete Netzfigur trägt Setmaterialien und Farbe ohne fremdes Kostüm oder sichtbare Logos. Beide Füße und Paradepunkt beim Zuschnitt erhalten.
 
-## Weitere unabhängig geprüfte originale Bildentwürfe: Sibyl, Verbundwall, Drehkreuz
+## Weitere unabhängig geprüfte originale Bildentwürfe: Sibyl, Verbundwall, Charon
 
 Die folgenden Szenen wurden mit `image_gen` tatsächlich erzeugt und unabhängig als Bildentwürfe angenommen. Sie binden genau die angegebenen angenommenen aktuellen Autoren-Vorschläge und behaupten keine kanonische Inhaltsübernahme oder Spiel-/Balancefreigabe. Wiederkehrende Keramik, Kupfer, Indigo/Petrol und sichtbarer Malauftrag verbinden unterschiedliche Aufgaben: Infrastrukturprojekte erhalten räumliche Szenen, Ressourcen konkrete menschliche Beziehungen, Programme eigenständige Netzmetaphern. Dies ist eine gestalterische Arbeitslinie, keine Pflicht auf jeder Karte.
 
@@ -315,9 +315,11 @@ Eine einzelne massive Netzbarriere verbindet versetzte keramische Platten, dicht
 - Exakter Prompt: [mw-c09-composite-wall-v1.prompt.txt](mw-c09-composite-wall-v1.prompt.txt); SHA-256 `9881510f2211f6535bebc93d532622df40ce8cac1ccb403523d670ab9c8dca3b`
 - Ausschnitt: Schwerer gemeinsamer Rahmen und überlappende Materiallagen sind lesbar; kleine Runnerfigur liefert Maßstab. Keine zerstörte Öffnung oder eigenständigen weiteren Wächter. Vom luftigen Boreas durch dichte Materialstruktur abgegrenzt, ohne Schrift, Logos oder Rahmen. Für den Beschnitt Frontlage und gemeinsame Randverankerung zeigen.
 
-### Drehkreuz / Turnstile
+### Charon
 
 Ein gemeinsames zweistufiges virtuelles Drehkreuz streift kleine Lichtfragmente aus einem vorbeiziehenden Datenstrom, der danach weiterläuft. Die Route bleibt offen. Automatische begrenzte Ressourcenbelastung, keine Zahlungswahl, Run-Ende-Sperre oder Gutschrift an die Korp.
+
+Der aktuelle Kartenname ist in DE/EN **Charon**. Originale Revisionsbindung, Bilddateien und Generierungsprompt behalten ihre technische beziehungsweise ursprüngliche Schreibweise.
 
 - Karte / originale Revision: `card:mw-c10` / `904ef97c-454f-4d66-b7ed-d795b15c815d`
 - Originaler Artefakthash: `944b4a0366ed8a17e9e9a510081d51483019f47d87cd5a1e765c176b6747ca57`

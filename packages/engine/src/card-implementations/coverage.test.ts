@@ -34,7 +34,7 @@ const runtimeDefinitionIds = Object.values(CARD_DEFINITIONS_BY_ID).map(
 const definitionOnlyCardSpecIds = [
   3, 11, 14, 17, 19, 69, 73, 99, 432, 587, 588, 589, 590, 599, 601,
   602, 603, 605, 606, 613, 614, 617, 619, 620,
-  // Composite Wall, Turnstile, Sibyl, Mongoose: printed ICE subroutines.
+  // Composite Wall, Charon, Sibyl, Mongoose: printed ICE subroutines.
   635, 636, 642, 645,
 ];
 

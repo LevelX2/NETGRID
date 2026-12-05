@@ -217,7 +217,7 @@ Teil des Bildfensters; wichtige Gesichter gehören unter diese Überdeckung.
 | C07 Sibyl                        | `type-variants/mw-c07-sibyl-portrait-v1.png`          | Gesicht, empfangende Hand sowie menschliche Zahlung mit Kapsel bleiben zusammen.                          |
 | C08 Mungo / Mongoose             | `mw-c08-mongoose-v1.png`, breites Original              | Das breite Sentry-Fenster erhält das Tier mit Kopf, Pfoten und Schwanz.                                 |
 | C09 Verbundwall / Composite Wall | ursprüngliches Querbild                               | Das wiederholte Verbundplattenmotiv verträgt den schmalen Ausschnitt.                                     |
-| C10 Drehkreuz / Turnstile        | `type-variants/mw-c10-turnstile-portrait-v1.png`      | Hauptspindel, drei Dreharme und die Energielinie bleiben erkennbar.                                       |
+| C10 Charon                      | `type-variants/mw-c10-turnstile-portrait-v1.png`      | Hauptspindel, drei Dreharme und die Energielinie bleiben erkennbar.                                       |
 | C11 Argus                        | `mw-c11-argus-v1.png`, breites Original                 | Hauptauge, verbundene Nebenaugen und Blickstrahl stehen im breiten Hallenmotiv.                           |
 | C12 Iris                         | `type-variants/mw-c12-iris-portrait-v1.png`           | Vollständiger Irisring, Lamellenöffnung und unterer Antrieb passen hinein.                                |
 | C13 Waran / Monitor Lizard       | `mw-c13-monitor-lizard-v1.png`, breites Original        | Das breite Sentry-Fenster zeigt das ursprüngliche Waranmotiv.                                           |

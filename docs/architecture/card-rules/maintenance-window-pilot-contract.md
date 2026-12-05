@@ -355,7 +355,7 @@ nicht eingeführt.
 Der Abgleich vom 01.12.2026 umfasst die zehn Wartungsfenster-ICE und die
 106 Original-ICE aus Originalset, Proteus und Classic. Die bestehenden
 Grundtypen passen: Boreas, Verbundwall und Schichtwall sind Walls; Sibyl,
-Drehkreuz und Iris sind Code Gates; Mungo, Waran, Argus und Tausendfüßler sind
+Charon und Iris sind Code Gates; Mungo, Waran, Argus und Tausendfüßler sind
 Sentries. Tausendfüßler trägt mit seiner unmittelbaren Programmzerstörung
 bereits passend den Zusatz Killer. Selbstverstärkung bei Boreas, Schichtwall
 und Waran verlangt keinen Watchdog-Untertyp: Original-Watchdogs wie Canis

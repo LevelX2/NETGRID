@@ -195,10 +195,10 @@ describe("chronicle card references", () => {
 describe("card name segments", () => {
   it("keeps repeated mentions and prefers a full longer title", () => {
     const segments = chronicleCardTextSegments(
-      "Drehkreuz 2.0, Drehkreuz und Drehkreuz 2.0.",
+      "Charon 2.0, Charon und Charon 2.0.",
       [
-        { cardDefinitionId: 636, title: "Drehkreuz" },
-        { cardDefinitionId: 11001, title: "Drehkreuz 2.0" },
+        { cardDefinitionId: 636, title: "Charon" },
+        { cardDefinitionId: 11001, title: "Charon 2.0" },
       ],
     );
     expect(
@@ -207,7 +207,7 @@ describe("card name segments", () => {
         .map((segment) => segment.reference!.cardDefinitionId),
     ).toEqual([11001, 636, 11001]);
     expect(segments.map((segment) => segment.text).join("")).toBe(
-      "Drehkreuz 2.0, Drehkreuz und Drehkreuz 2.0.",
+      "Charon 2.0, Charon und Charon 2.0.",
     );
   });
 

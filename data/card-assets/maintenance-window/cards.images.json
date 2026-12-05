@@ -229,17 +229,17 @@
       "cardId": 636,
       "printingId": "maintenance_window_mw-c10",
       "title": {
-        "de": "Drehkreuz",
-        "en": "Turnstile"
+        "de": "Charon",
+        "en": "Charon"
       },
       "artifactHash": "944b4a0366ed8a17e9e9a510081d51483019f47d87cd5a1e765c176b6747ca57",
       "en": {
-        "file": "generated-maintenance-window/maintenance_window_mw-c10-en-c57c4f2939246ac4.png",
-        "sha256": "c57c4f2939246ac4fb7597ec398d9374724bd4ae2d8f543816dcd02222c7319e"
+        "file": "generated-maintenance-window/maintenance_window_mw-c10-en-0d081ae4e2c8a638.png",
+        "sha256": "0d081ae4e2c8a638374b55ef9b19540dcdaf439d9033a4d8bf4b874fe5f99a14"
       },
       "de": {
-        "file": "generated-maintenance-window/maintenance_window_mw-c10-de-50fb587104170197.png",
-        "sha256": "50fb5871041701973c2e2b5406039ff7301d8fd44169a6ed39b23834fe4c8151"
+        "file": "generated-maintenance-window/maintenance_window_mw-c10-de-438af8b089ea8816.png",
+        "sha256": "438af8b089ea8816e1d4ecfdf6f3cf4a53019216028a13dc1f39738bc8352aa0"
       }
     },
     {
