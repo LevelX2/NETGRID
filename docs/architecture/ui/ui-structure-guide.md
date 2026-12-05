@@ -38,6 +38,15 @@ Titel im Inhaltsfluss. Tooltip-Auslöser bleiben bedienbar. Setangaben,
 Instanz-/Lebenszyklusmarkierungen, ICE-Position und Run-/Ansichtsmarker behalten
 ihre eigenen semantischen Plätze.
 
+Credits auf Karten erscheinen zentral als kantige Credit-Chips mit
+Graphitkern, Cyanrand und weißem Creditsymbol. Bis neun Credits sind einzeln
+sichtbar; ab zehn zeigt ein Chip den genauen Betrag als helle Zahl daneben.
+Wiederkehrende Credits und zweckgebundene Vorräte mit `creditPool.refresh`
+tragen zusätzlich das Nachfüllsymbol `↻` auf einem dunklen Badge. Die
+Zuordnung stammt aus den `counterDisplays` der Spieleransicht. Die gemeinsame
+Darstellung gilt auch für gewertete Agenden und Replays und skaliert mit der
+Kartengröße.
+
 Eine gewählte ICE-Sorte aus `VisibleCard.selectedSubtypeLabel` erscheint als
 eigenes Badge in derselben Fläche, etwa bei der Kalibrierstation. Das Badge
 zeigt die aktuelle Einstellung direkt und erklärt sie über den lokalisierten
