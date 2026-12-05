@@ -119,6 +119,8 @@ export function projectInternalRunnerRunActions(
         )
       : undefined;
     const successfulRunEffects = successfulRunCapability?.effects ?? [];
+    const conditionalAccessBonus =
+      conditionalRunAccessBonus(successfulRunEffects);
     const encounterIceStrengthDelta = boundRunEncounterStrengthDelta(
       params.input,
       action,
@@ -182,6 +184,7 @@ export function projectInternalRunnerRunActions(
         ? { encounterIceStrengthDelta }
         : {}),
       ...(damagePreventionPool !== undefined ? { damagePreventionPool } : {}),
+      ...(conditionalAccessBonus ? { conditionalAccessBonus } : {}),
       ...(booleanPayloadValue(action, "eventApproachIceExposeBeforeRez")
         ? { eventApproachIceExposeBeforeRez: true }
         : {}),
@@ -354,6 +357,11 @@ function runActionProjectionEvidence(
     ...(projection.damagePreventionPool !== undefined
       ? [
           `run_action_projection_damage_prevention_pool:${projection.damagePreventionPool}`,
+        ]
+      : []),
+    ...(projection.conditionalAccessBonus
+      ? [
+          `run_action_projection_conditional_access_bonus:${projection.conditionalAccessBonus.kind}:${projection.conditionalAccessBonus.amount}`,
         ]
       : []),
     ...(projection.eventApproachIceExposeBeforeRez
@@ -542,6 +550,32 @@ function runActionSignals(
 type RunCapabilityEffects = NonNullable<
   NonNullable<AiCardHint["actionCapabilitySemantics"]>[number]["effects"]
 >;
+
+function isConditionalRunAccessBonus(
+  effect: NonNullable<AiCardHint["effects"]>[number],
+): boolean {
+  return (
+    effect.kind === "multiaccess" &&
+    effect.target ===
+      "run.additional_access_if_runner_overloaded_before_success"
+  );
+}
+
+function conditionalRunAccessBonus(
+  effects: RunCapabilityEffects,
+): RunActionProjection["conditionalAccessBonus"] {
+  const bonuses = effects.filter(isConditionalRunAccessBonus);
+  if (bonuses.length === 0) return undefined;
+  const amount = bonuses[0]!.amount;
+  if (
+    typeof amount !== "number" ||
+    !Number.isSafeInteger(amount) ||
+    amount <= 0 ||
+    bonuses.some((effect) => effect.amount !== amount)
+  )
+    throw new Error("conditional_run_access_bonus_missing_or_ambiguous");
+  return { kind: "runner_overloaded_before_success", amount };
+}
 
 function successfulRunRunnerCreditGainForRunAction(
   effects: RunCapabilityEffects,
@@ -894,20 +928,29 @@ function accessPayoffSignalsForRunAction(
   hint: AiCardHint | undefined,
   signals: readonly string[],
 ): string[] {
+  // Flattened card/candidate signals cannot distinguish a conditional bonus
+  // from ordinary multiaccess. Rebuild that claim from the typed effects;
+  // retain the exact conditional fact separately on the action projection.
+  const hasConditionalBonus = (hint?.effects ?? []).some(
+    isConditionalRunAccessBonus,
+  );
+  const guaranteedPayoffSignal = (signal: string) =>
+    signalShowsRunAccessPayoff(signal) &&
+    !(hasConditionalBonus && runActionSignalHasTerm(signal, "multiaccess"));
   const directSignals = payloadStringArray(action, [
     "accessPayoffSignals",
     "runPayoffSignals",
     "payoffSignals",
   ]);
   const accessReplacementSignals = structuredAccessReplacementSignals(action);
-  const semanticSignals = signals.filter(signalShowsRunAccessPayoff);
+  const semanticSignals = signals.filter(guaranteedPayoffSignal);
   const candidateSignals = [
     ...(candidate?.cardContextSignals ?? []),
     ...(candidate?.actionTacticSignals ?? []),
-  ].filter(signalShowsRunAccessPayoff);
-  const effectSignals = (hint?.effects ?? []).flatMap(
-    accessSignalsForHintEffect,
-  );
+  ].filter(guaranteedPayoffSignal);
+  const effectSignals = (hint?.effects ?? [])
+    .filter((effect) => !isConditionalRunAccessBonus(effect))
+    .flatMap(accessSignalsForHintEffect);
   return uniqueStrings([
     ...directSignals,
     ...accessReplacementSignals,

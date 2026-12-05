@@ -481,6 +481,11 @@ function compareKnownPathAssessments(
       .length -
       (right.visibleIceRunHazards ?? []).filter((hazard) => hazard.unavoidable)
         .length ||
+    // A source-consuming dead end cannot establish missing coverage when an
+    // intact-source branch instead proves a credit shortfall. Preserve that
+    // branch's real payment need before comparing incomplete prefix prices.
+    Number(runnerKnownPathAssessmentIsCostNoAccess(right)) -
+      Number(runnerKnownPathAssessmentIsCostNoAccess(left)) ||
     (left.visibleBreakCost ?? 0) - (right.visibleBreakCost ?? 0) ||
     right.creditsAfterPath - left.creditsAfterPath
   );

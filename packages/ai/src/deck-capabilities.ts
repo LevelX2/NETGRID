@@ -547,6 +547,18 @@ function breakerCapabilityFromRecord(
 ): BreakerCapability | undefined {
   if (record.side !== "runner") return undefined;
   const breakerProfile = getStructuredBreakerProfileForCard(record.cardId);
+  if (
+    !breakerProfile &&
+    !rolesMatch(
+      [...record.roles, ...record.planRoles],
+      ["icebreaker", "breaker_", "universal_breaker"],
+    ) &&
+    !record.subtypes.includes("icebreaker") &&
+    !deckCapabilityTokensLookLikeBreakSubroutine(
+      deckCapabilityTextTokens(normalizedRecordText(record)),
+    )
+  )
+    return undefined;
   const costProfile = estimateBreakerCostProfileFromOntology(record.cardId);
   const coverage = breakerCoverageForRecord(record);
   if (coverage.length === 0) return undefined;

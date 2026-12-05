@@ -352,6 +352,9 @@ export function persistentFunctionalProfileForCard(
     persistentEngineCapabilities: persistentEngine.outputCapabilities,
     persistentEngineRepeatable: persistentEngine.repeatable,
     persistentEngineConsumptionBlockers: persistentEngine.consumptionBlockers,
+    ...(persistentEngine.incomePerClick !== undefined
+      ? { persistentIncomePerClick: persistentEngine.incomePerClick }
+      : {}),
     ...(persistentEngine.coverage
       ? { persistentEngineCoverage: persistentEngine.coverage }
       : {}),
@@ -490,6 +493,7 @@ type PersistentEngineProfile = {
   repeatable: boolean;
   consumptionBlockers: RunnerPersistentEngineConsumptionBlocker[];
   coverage?: string;
+  incomePerClick?: number;
 };
 
 export function persistentEngineProfileForCard(
@@ -503,6 +507,19 @@ export function persistentEngineProfileForCard(
   }
   const hint = AI_HINTS_BY_CARD.get(card.definitionId);
   if (!hint) return emptyPersistentEngineProfile();
+  // The canonical quote proves one unlimited, unconditional one-action income
+  // ability. A separate overload/trash mode does not consume this ordinary mode.
+  const incomePerClick = visibleRunnerPreparationIncomePerClick([card]);
+  if (incomePerClick > 1) {
+    return {
+      kind: "repeatable_income_engine",
+      outputCapabilities: ["credits"],
+      repeatable: true,
+      consumptionBlockers: [],
+      coverage: "persistent_engine:repeatable_income",
+      incomePerClick,
+    };
+  }
   const consumptionBlockers = sortedUnique([
     ...(hint.roles.some((role) => role === "self_trash")
       ? ["role:self_trash"]
@@ -644,11 +661,21 @@ export function persistentEngineAssessmentForInstall(params: {
   installedSameFunctionalGroupCount: number;
 }): RunnerPersistentEngineAssessment {
   const { profile } = params;
+  if (
+    profile.persistentEngineKind === "repeatable_income_engine" &&
+    (!Number.isSafeInteger(profile.persistentIncomePerClick) ||
+      profile.persistentIncomePerClick! <= 1)
+  )
+    throw Error("repeatable_income_engine_missing_canonical_income");
   const alreadySatisfied =
-    profile.persistentEngineKind !== "none" &&
-    profile.persistentEngineKind !== "delayed_install_engine" &&
-    (params.installedSameDefinitionCount > 0 ||
-      params.installedSameFunctionalGroupCount > 0);
+    profile.persistentEngineKind === "repeatable_income_engine"
+      ? visibleRunnerPreparationIncomePerClick(
+          params.params.input.playerView.own.rig ?? [],
+        ) >= profile.persistentIncomePerClick!
+      : profile.persistentEngineKind !== "none" &&
+        profile.persistentEngineKind !== "delayed_install_engine" &&
+        (params.installedSameDefinitionCount > 0 ||
+          params.installedSameFunctionalGroupCount > 0);
   const setupEngine = new Set(params.params.strategicIntent?.setupEngine ?? []);
   const delayedInstallDoctrine = runnerHasDelayedInstallDoctrine(params.params);
   const delayedInstallVisibleDemand = runnerDelayedInstallDemandCount(
@@ -662,15 +689,17 @@ export function persistentEngineAssessmentForInstall(params: {
       ? delayedInstallDoctrine ||
         delayedInstallVisibleDemand > 0 ||
         delayedInstallStagedShellCounters > 0
-      : profile.persistentEngineKind === "multi_output_action_engine"
-        ? setupEngine.has("runner.economy_setup_before_pressure") ||
-          setupEngine.has("runner.draw_or_search_setup") ||
-          setupEngine.has("runner.search_breaker_setup")
-        : profile.persistentEngineKind === "successful_run_followup_engine"
-          ? intentHasPressure(params.params.strategicIntent) ||
-            params.params.strategicIntent?.executionStyle ===
-              "runner.run_event_tempo"
-          : false;
+      : profile.persistentEngineKind === "repeatable_income_engine"
+        ? !alreadySatisfied
+        : profile.persistentEngineKind === "multi_output_action_engine"
+          ? setupEngine.has("runner.economy_setup_before_pressure") ||
+            setupEngine.has("runner.draw_or_search_setup") ||
+            setupEngine.has("runner.search_breaker_setup")
+          : profile.persistentEngineKind === "successful_run_followup_engine"
+            ? intentHasPressure(params.params.strategicIntent) ||
+              params.params.strategicIntent?.executionStyle ===
+                "runner.run_event_tempo"
+            : false;
   const readiness =
     profile.persistentEngineKind === "none"
       ? "not_applicable"
@@ -1561,7 +1590,15 @@ export function persistentIncomeInstallRecovery(
     !input.legalActions.some((a) => a.actionId === action.actionId) ||
     action.payload?.runnerProgramTrashBeforeInstall ||
     action.payload?.hostOnCardId ||
-    action.targetRequirements.length > 0 ||
+    action.targetRequirements.length > 1 ||
+    action.targetRequirements.some(
+      (target) =>
+        target.kind !== "card" ||
+        target.side !== "runner" ||
+        target.zoneScope?.length !== 1 ||
+        target.zoneScope[0] !== "runner.grip" ||
+        target.visibility !== "known_to_actor",
+    ) ||
     (action.choiceRequirements?.length ?? 0) > 0 ||
     action.costs.some((c) =>
       Object.keys(c).some((k) => k !== "clicks" && k !== "credits"),
