@@ -35,6 +35,11 @@ Sie wird durch einen einmaligen, deckstrategischen Opening-Resolver mit
 eigenen LegalActions und Abschlussbedingungen getroffen. Dessen Ergebnis fließt in die normale Portfolio-Discovery ein. Ein eigener
 Opening-Plan ist nicht implementiert.
 
+Die Startbewertung zählt die aktuellen Rollen `build_rig` und
+`memory_support` als Setup. Sie verwendet damit dieselbe Rollensprache wie
+die Kartenmetadaten; eine vorhandene Aufbau- oder Speicherkarte wird nicht
+wegen einer älteren Rollenbezeichnung übersehen.
+
 Der Plan endet, sobald:
 
 - die deckstrategisch notwendige Startfähigkeit vorhanden ist;
@@ -42,6 +47,14 @@ Der Plan endet, sobald:
 - oder die Opening-Phase ausdrücklich abgebrochen wird.
 
 ## 2. `runner.pressure_central`
+
+Run-Metadaten behalten beschränkte Serverziele bei: Ein nur auf HQ oder R&D
+zulässiges Run-Event ist kein allgemeines Remote-Werkzeug. Bedingter
+Mehrfachzugriff bleibt als eigene, an die kanonische Fähigkeit gebundene
+`conditionalAccessBonus`-Tatsache erhalten. Eine erst während des Runs zu
+erfüllende Überlastungsbedingung ist kein bereits verfügbarer Mehrfachzugriff;
+abgeflachte Kartensignale dürfen daraus keinen sicheren unmittelbaren
+Zugriffsertrag machen. Ein normaler unbedingter Mehrfachzugriff bleibt erhalten.
 
 Die gemeinsame Runzielquote reicht das aktuelle `traceRulesProfile` an die
 bekannte ICE-Pfadanalyse weiter. Classic darf dort weder die gedruckte
@@ -1333,6 +1346,13 @@ Registry, Live-Runtime oder Central-Implementierung zurück.
 
 ## 4. `runner.rig_and_coverage`
 
+Eine bekannte, mit den vorhandenen Quellen technisch brechbare Pfadvariante
+behält ihren vollständigen Finanzierungsbedarf. Eine billigere unvollständige
+Variante, die zuvor eine benötigte Quelle verbraucht, darf diese Geldlücke
+nicht als fehlenden Breakertyp ausgeben. Vorhandene Coverage wird über die
+gemeinsamen Rollenfamilien geprüft, einschließlich `breaker_fracter` für
+`breaker_wall`; eine identische Zweitinstallation schließt keine Geldlücke.
+
 Eine konkrete, durch bekanntes gerezztes ICE blockierte Route darf eine
 weitere Basiskarte als Antwortsuche begründen, auch nach einem Draw bei voller
 Hand. Eine passende Antwort muss im eigenen Stack möglich und ihr bekannter
@@ -2104,6 +2124,24 @@ bereits abgedecktes Duplikat sperren. Die API-gebundenen D118-/D119-Checkpoints
 von `match_ecf106d324087122` sichern die wieder zugelassenen Installationen
 mit Plan, Step und aktueller LegalAction ab.
 
+Unbegrenztes, bedingungsloses Ein-Klick-Einkommen oberhalb der Basisaktion
+wird aus der kanonischen Enginequote als `repeatable_income_engine` bewertet.
+Der normale Modus bleibt von einem zusätzlichen verbrauchenden
+Überlastungsmodus getrennt. Bereits installiertes gleichwertiges oder besseres
+Einkommen erfüllt denselben Bedarf. Eine native Installation darf ihre eigene
+bekannte Handkarte als Ziel binden; echte zusätzliche Ziel- oder Choice-Bedarfe
+bleiben von der begrenzten Einkommens-Erholungsquote ausgeschlossen.
+Verbleibende Klicks und Mindestreserven begrenzen diese Quote weiterhin.
+Fehlt die sichere Anlaufliquidität, finanziert der Economy-Child den konkreten
+Development-Parent. Zukünftiges Einkommen wird nicht zu aktuell ausgebbaren
+Credits. Die API-Checkpoints D47/D50 von `match_8b16da2cabe9c885` prüfen
+Installation beziehungsweise gebundene Finanzierung nach einer fachlichen
+Neubewertung; ein historisch erhaltener Live-Step ist davon zu unterscheiden.
+
+Die Deckprojektion verlangt vor der Aufnahme als Breaker eine strukturierte
+Breakerfunktion oder tatsächliche Breakermerkmale. Reine Schadensprävention
+wird nicht durch ein erwähntes Schadenswort zur AP-Coverage.
+
 Normale Wartung kann mehrere Engine-gequotete Zahlungsrouten besitzen.
 Die Zahlungsbeträge bleiben durch die Input-DTO-Grenze erhalten und werden
 als routenbestimmende Choices an den TurnPlan gebunden. Die Action-Semantik
@@ -2118,6 +2156,10 @@ Wartungszustand und mögliche Ziehwahl erst im nächsten Frame weitergeplant
 werden. `tests/maintenance-window/for-the-next-breakdown/ai.native.test.ts`
 belegt die native gebundene Zahlungsroute mit Selbsttrash und die anschließende
 Development-Ziehwahl einschließlich erfolgreicher Engine-Anwendung.
+
+Die Kartenprojektion führt den optionalen Wartungsnachschub mit dem Timing
+`after_normal_maintenance` und der Bedingung eines abgeschlossenen normalen
+Wartungsvorgangs. Die Metadaten behaupten keinen sofortigen Kartenzuwachs.
 
 Die optionale Ziehwahl nach dem ersten normalen Wartungsabschluss gehört
 diesem Owner. `hand-development/normal-maintenance-draw.ts` übernimmt das

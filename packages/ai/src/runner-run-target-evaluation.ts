@@ -1557,6 +1557,10 @@ function runActionPayoffForTarget(
 ): RunnerInstalledRunPayoff {
   const values = emptyRunPayoffValues();
   const evidence = new Set<string>();
+  if (projection.conditionalAccessBonus)
+    evidence.add(
+      `run_action_payoff:${targetKind}:conditional_access_bonus_requires_overload_before_success:${projection.conditionalAccessBonus.amount}`,
+    );
   const surcharge = projection.corpRezCostSurcharge;
   const taxServer = input.playerView.servers.find(
     (s) => s.id === projection.targetServerId,

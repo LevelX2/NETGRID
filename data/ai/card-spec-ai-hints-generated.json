@@ -54184,7 +54184,14 @@
             "effects": [
               {
                 "kind": "future_run_effect",
-                "scope": "runner",
+                "scope": "hq",
+                "timing": "action",
+                "target": "make_run",
+                "finite": true
+              },
+              {
+                "kind": "future_run_effect",
+                "scope": "rnd",
                 "timing": "action",
                 "target": "make_run",
                 "finite": true
@@ -54244,7 +54251,14 @@
           },
           {
             "kind": "future_run_effect",
-            "scope": "runner",
+            "scope": "hq",
+            "timing": "action",
+            "target": "make_run",
+            "finite": true
+          },
+          {
+            "kind": "future_run_effect",
+            "scope": "rnd",
             "timing": "action",
             "target": "make_run",
             "finite": true
@@ -54271,6 +54285,8 @@
           "effect:access_replacement",
           "effect:economy",
           "effect:future_run_effect",
+          "effect_scope:hq",
+          "effect_scope:rnd",
           "effect_scope:runner",
           "effect_scope:server",
           "effect_timing:action",
@@ -54312,7 +54328,14 @@
             "effects": [
               {
                 "kind": "future_run_effect",
-                "scope": "runner",
+                "scope": "hq",
+                "timing": "action",
+                "target": "make_run",
+                "finite": true
+              },
+              {
+                "kind": "future_run_effect",
+                "scope": "rnd",
                 "timing": "action",
                 "target": "make_run",
                 "finite": true
@@ -54353,7 +54376,14 @@
         "effects": [
           {
             "kind": "future_run_effect",
-            "scope": "runner",
+            "scope": "hq",
+            "timing": "action",
+            "target": "make_run",
+            "finite": true
+          },
+          {
+            "kind": "future_run_effect",
+            "scope": "rnd",
             "timing": "action",
             "target": "make_run",
             "finite": true
@@ -54373,6 +54403,8 @@
           "access.rnd_multiaccess",
           "effect:future_run_effect",
           "effect:multiaccess",
+          "effect_scope:hq",
+          "effect_scope:rnd",
           "effect_scope:runner",
           "effect_timing:action",
           "effect_timing:successful_run"
@@ -55033,13 +55065,42 @@
             "effects": [
               {
                 "kind": "future_run_effect",
-                "scope": "runner",
+                "scope": "hq",
                 "timing": "action",
                 "target": "make_run",
+                "finite": true
+              },
+              {
+                "kind": "future_run_effect",
+                "scope": "rnd",
+                "timing": "action",
+                "target": "make_run",
+                "finite": true
+              },
+              {
+                "kind": "multiaccess",
+                "scope": "hq",
+                "timing": "successful_run",
+                "resource": "cards",
+                "target": "run.additional_access_if_runner_overloaded_before_success",
+                "amount": 2,
+                "finite": true
+              },
+              {
+                "kind": "multiaccess",
+                "scope": "rnd",
+                "timing": "successful_run",
+                "resource": "cards",
+                "target": "run.additional_access_if_runner_overloaded_before_success",
+                "amount": 2,
                 "finite": true
               }
             ],
             "functionSignals": ["run.hq", "run.make_run", "run.rnd"],
+            "conditions": [
+              { "kind": "requires_successful_run" },
+              { "kind": "requires_runner_overloaded_before_run_success" }
+            ],
             "targetProfiles": [
               {
                 "schemaVersion": "target-profile-v1",
@@ -55065,17 +55126,51 @@
         "effects": [
           {
             "kind": "future_run_effect",
-            "scope": "runner",
+            "scope": "hq",
             "timing": "action",
             "target": "make_run",
+            "finite": true
+          },
+          {
+            "kind": "future_run_effect",
+            "scope": "rnd",
+            "timing": "action",
+            "target": "make_run",
+            "finite": true
+          },
+          {
+            "kind": "multiaccess",
+            "scope": "hq",
+            "timing": "successful_run",
+            "resource": "cards",
+            "target": "run.additional_access_if_runner_overloaded_before_success",
+            "amount": 2,
+            "finite": true
+          },
+          {
+            "kind": "multiaccess",
+            "scope": "rnd",
+            "timing": "successful_run",
+            "resource": "cards",
+            "target": "run.additional_access_if_runner_overloaded_before_success",
+            "amount": 2,
             "finite": true
           }
         ],
         "functionSignals": ["run.make_run", "run.hq", "run.rnd"],
         "actionTacticSignals": [
+          "access.hq_multiaccess",
+          "access.rnd_multiaccess",
           "effect:future_run_effect",
-          "effect_scope:runner",
-          "effect_timing:action"
+          "effect:multiaccess",
+          "effect_scope:hq",
+          "effect_scope:rnd",
+          "effect_timing:action",
+          "effect_timing:successful_run"
+        ],
+        "conditions": [
+          { "kind": "requires_successful_run" },
+          { "kind": "requires_runner_overloaded_before_run_success" }
         ],
         "costProfile": { "clicks": 1, "credits": 1 },
         "riskTags": ["run"],
@@ -55172,6 +55267,24 @@
         "roles": [],
         "planRoles": [],
         "valueHints": {},
+        "effects": [
+          {
+            "kind": "draw",
+            "scope": "runner",
+            "timing": "after_normal_maintenance",
+            "resource": "cards",
+            "target": "maintenance.first_completion_optional_draw",
+            "amount": 2,
+            "repeatable": true
+          }
+        ],
+        "functionSignals": ["draw.controller_draw", "setup.draw"],
+        "actionTacticSignals": [
+          "effect:draw",
+          "effect_scope:runner",
+          "effect_timing:after_normal_maintenance"
+        ],
+        "conditions": [{ "kind": "requires_normal_maintenance_completed" }],
         "costProfile": { "clicks": 1, "credits": 2 },
         "quality": {
           "hintReviewed": true,
@@ -55583,7 +55696,14 @@
             "effects": [
               {
                 "kind": "future_run_effect",
-                "scope": "runner",
+                "scope": "hq",
+                "timing": "action",
+                "target": "make_run",
+                "finite": true
+              },
+              {
+                "kind": "future_run_effect",
+                "scope": "rnd",
                 "timing": "action",
                 "target": "make_run",
                 "finite": true
@@ -55631,7 +55751,14 @@
           },
           {
             "kind": "future_run_effect",
-            "scope": "runner",
+            "scope": "hq",
+            "timing": "action",
+            "target": "make_run",
+            "finite": true
+          },
+          {
+            "kind": "future_run_effect",
+            "scope": "rnd",
             "timing": "action",
             "target": "make_run",
             "finite": true
@@ -55658,6 +55785,8 @@
           "access.rnd_multiaccess",
           "effect:future_run_effect",
           "effect:multiaccess",
+          "effect_scope:hq",
+          "effect_scope:rnd",
           "effect_scope:runner",
           "effect_timing:action",
           "effect_timing:successful_run"

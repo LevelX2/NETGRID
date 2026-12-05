@@ -330,6 +330,8 @@ export function evaluateRunnerOpeningHand(
       role === "setup_runner" ||
       role === "setup_hardware" ||
       role === "runner_resource" ||
+      role === "build_rig" ||
+      role === "memory_support" ||
       role === "memory",
   );
   const pressureCount = countOpeningCardsWithRole(
