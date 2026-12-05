@@ -823,7 +823,9 @@ export function corpGuaranteedOnPlayAdvancementCountersPerTarget(
     return 0;
   return effect.distribution === "up_to_distinct_targets_one_each"
     ? 1
-    : effect.amount;
+    : effect.distribution === "exactly_two_targets"
+      ? Math.max(0, effect.amount - 1)
+      : effect.amount;
 }
 
 export function corpScoreConversionProfile(

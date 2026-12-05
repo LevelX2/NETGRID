@@ -112,7 +112,13 @@ Verschieben führt `sourceDefinitionId` und `targetDefinitionId`. So können
 auch zusammengesetzte Auswahltexte Namen übersetzen, ohne gedruckte Titel
 oder codierte Auswahlwerte auszuwerten. Fehlende Identitätsbindungen werden
 als Präsentationsfehler sichtbar. Fehlende Übersetzungen verwenden weiterhin
-den originalen Kartentitel.
+den originalen Kartentitel. Die Verteilungsoptionen führen außerdem Fort und
+Rootposition, sodass auch gleichnamige Kopien unterscheidbar bleiben.
+Öffentliche `advancementPlacements` binden je Ziel die tatsächliche Menge
+an diesen Ort und nur bei öffentlicher Bekanntheit an eine Definition.
+Auswahlbeginn und vollständige Verteilung werden in DE/EN/FR gerendert;
+die native und nummerierte Regression liegt in
+`apps/web/app/parallel-sign-off-presentation.test.tsx`.
 
 Leere Auswahlen werden nur bei `minSelections = 0` als Verzicht beschrieben.
 Eine ausdrücklich angebotene Pass-/Ablehnungsoption bleibt auch dann gültig,

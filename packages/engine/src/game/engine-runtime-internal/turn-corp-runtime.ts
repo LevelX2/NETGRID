@@ -53,6 +53,7 @@ export function createTurnCorpRuntime(
   type AdvancementDistributionMode =
     | "single_target"
     | "any_combination"
+    | "exactly_two_targets"
     | "up_to_distinct_targets_one_each";
 
   type AdvancementDistributionOption = {
@@ -62,6 +63,26 @@ export function createTurnCorpRuntime(
     value: string;
     metadata: NonNullable<ChoiceRequest["options"][number]["metadata"]>;
   };
+
+  function advancementPlacementMetadata(
+    state: GameState,
+    targetId: CardInstanceId,
+    amount: number,
+  ) {
+    const server = state.corp.servers.find((entry) =>
+      entry.root.includes(targetId),
+    );
+    if (!server)
+      throw new Error("Advancement-Ziel hat keine installierte Position.");
+    const definition = deps.definitionFor(state, targetId);
+    return {
+      definitionId: definition.id,
+      title: definition.title,
+      amount,
+      serverId: server.id,
+      rootPosition: server.root.indexOf(targetId) + 1,
+    };
+  }
 
   function advancementDistributionOptions(
     state: GameState,
@@ -79,7 +100,9 @@ export function createTurnCorpRuntime(
           label,
           publicLabel: label,
           value: `${targetId}:${amount}`,
-          metadata: { placements: [{ definitionId: deps.definitionFor(state, targetId).id, title, amount }] },
+          metadata: {
+            placements: [advancementPlacementMetadata(state, targetId, amount)],
+          },
         };
       });
     }
@@ -106,7 +129,9 @@ export function createTurnCorpRuntime(
           label: singleLabel,
           publicLabel: singleLabel,
           value: `${firstTargetId}:1`,
-          metadata: { placements: [{ definitionId: deps.definitionFor(state, firstTargetId).id, title: firstTitle, amount: 1 }] },
+          metadata: {
+            placements: [advancementPlacementMetadata(state, firstTargetId, 1)],
+          },
         });
         for (
           let secondIndex = firstIndex + 1;
@@ -129,8 +154,8 @@ export function createTurnCorpRuntime(
             value: `${firstTargetId}:1|${secondTargetId}:1`,
             metadata: {
               placements: [
-                { definitionId: deps.definitionFor(state, firstTargetId).id, title: firstTitle, amount: 1 },
-                { definitionId: deps.definitionFor(state, secondTargetId).id, title: secondTitle, amount: 1 },
+                advancementPlacementMetadata(state, firstTargetId, 1),
+                advancementPlacementMetadata(state, secondTargetId, 1),
               ],
             },
           });
@@ -144,8 +169,12 @@ export function createTurnCorpRuntime(
       remaining: number,
       placements: Array<[CardInstanceId, number]>,
     ): void => {
+      if (distribution === "exactly_two_targets" && placements.length > 2)
+        return;
       if (targetIndex >= targets.length) {
         if (remaining !== 0 || placements.length === 0) return;
+        if (distribution === "exactly_two_targets" && placements.length !== 2)
+          return;
         const label = placements
           .map(([targetId, placed]) => {
             const title = deps.definitionFor(state, targetId).title;
@@ -164,11 +193,9 @@ export function createTurnCorpRuntime(
             .map(([targetId, placed]) => `${targetId}:${placed}`)
             .join("|"),
           metadata: {
-            placements: placements.map(([targetId, placed]) => ({
-              definitionId: deps.definitionFor(state, targetId).id,
-              title: deps.definitionFor(state, targetId).title,
-              amount: placed,
-            })),
+            placements: placements.map(([targetId, placed]) =>
+              advancementPlacementMetadata(state, targetId, placed),
+            ),
           },
         });
         return;
@@ -209,6 +236,8 @@ export function createTurnCorpRuntime(
       source: `p3_34.distribute_advancement:${sourceDefinitionId}:${sourceCardId}:${amount}:${distribution}:${state.stateVersion + 1}`,
       prompt: "Advancement-Counter legen",
       presentationKey: "advancement_placement",
+      sourceCardInstanceId: sourceCardId,
+      sourceCardDefinitionId: sourceDefinitionId,
       kind: "select_option",
       options,
       minSelections: 1,
@@ -262,6 +291,7 @@ export function createTurnCorpRuntime(
       amount <= 0 ||
       (mode !== "single_target" &&
         mode !== "any_combination" &&
+        mode !== "exactly_two_targets" &&
         mode !== "up_to_distinct_targets_one_each")
     )
       throw new Error("Advancement-Choice hat ungueltige Quelldaten.");
@@ -287,13 +317,15 @@ export function createTurnCorpRuntime(
         throw new Error(
           "Advancement-Counter duerfen nur auf advancebare Ziele.",
         );
+      if (!Number.isSafeInteger(placed) || placed <= 0 || seen.has(targetId))
+        throw new Error(
+          "Advancement-Verteilung braucht verschiedene Ziele und positive Mengen.",
+        );
+      seen.add(targetId);
       total += placed;
       if (mode === "up_to_distinct_targets_one_each") {
         if (placed !== 1)
           throw new Error("Team Restructuring legt nur je einen Counter.");
-        if (seen.has(targetId))
-          throw new Error("Team Restructuring braucht verschiedene Ziele.");
-        seen.add(targetId);
       }
     }
     if (mode === "up_to_distinct_targets_one_each") {
@@ -301,6 +333,12 @@ export function createTurnCorpRuntime(
         throw new Error("Team Restructuring braucht bis zu zwei Ziele.");
       return;
     }
+    if (mode === "exactly_two_targets" && placements.length !== 2)
+      throw new Error(
+        "Advancement-Verteilung braucht genau zwei verschiedene Ziele.",
+      );
+    if (mode === "single_target" && placements.length !== 1)
+      throw new Error("Advancement-Verteilung braucht genau ein Ziel.");
     if (total !== amount)
       throw new Error(
         "Die Advancement-Verteilung hat die falsche Counterzahl.",

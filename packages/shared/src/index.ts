@@ -1299,6 +1299,8 @@ export type ChoiceOption = {
       definitionId: CardDefinitionId;
       title: string;
       amount: number;
+      serverId?: ServerId;
+      rootPosition?: number;
     }>;
     traceCorpPaymentSource?: TraceCorpPaymentSourceOffer;
     corpIceRezPaymentSource?: import("./corp-ice-rez-payment").CorpIceRezPaymentSource;

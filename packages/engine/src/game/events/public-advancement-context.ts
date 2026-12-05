@@ -10,6 +10,11 @@ export function applyPublicAdvancementCardProjection(
 ): void {
   const payload = legalAction.payload;
   if (!payload) return;
+  if (payload.advancementCounterChoiceOpened === true) {
+    context.advancementCounterChoiceOpened = true;
+    context.advancementCounterAmount = payload.advancementCounterAmount;
+    context.advancementCounterChoiceMode = payload.advancementCounterChoiceMode;
+  }
   const operationAbility = payload.v1919OperationAbility;
   const fortRunWindowAbility = payload.fortRunWindowAbility;
   const placesAdvancementCounters =
@@ -50,6 +55,36 @@ export function applyPublicAdvancementCardProjection(
   delete context.targetCardDefinitionIds;
 
   const targetIds = advancementTargetCardIds(payload);
+  if (payload.advancementCounterChoiceResolved === true) {
+    const distribution = stringValue(payload.advancementCounterDistribution);
+    const amounts =
+      distribution
+        ?.split(",")
+        .map((entry) => Number(entry.split(":").at(-1))) ?? [];
+    if (
+      amounts.length !== targetIds.length ||
+      amounts.some((amount) => !Number.isSafeInteger(amount) || amount <= 0)
+    )
+      throw new Error("advancement_public_distribution_invalid");
+    context.advancementPlacements = targetIds.map((targetId, index) => {
+      const server = state.corp.servers.find((entry) =>
+        entry.root.includes(targetId),
+      );
+      if (!server)
+        throw new Error("advancement_public_target_location_missing");
+      const definitionId = publicInstalledCorpCardDefinitionId(
+        state,
+        targetId,
+        deps,
+      );
+      return {
+        amount: amounts[index],
+        serverId: server.id,
+        rootPosition: server.root.indexOf(targetId) + 1,
+        ...(definitionId !== undefined ? { definitionId } : {}),
+      };
+    });
+  }
   const targetCount = Math.max(
     targetIds.length,
     integerValue(payload.targetCount) ??

@@ -37,6 +37,15 @@ Deckstrategie, Hand, Agendaexposition und erwarteter früher Run-Gefahr.
 
 ## 2. `corp.score_agenda`
 
+Bei der [Verteilung auf genau zwei Ziele](../card-rules/advancement-counter-placement.md)
+bindet die Konversionssuche beide Zielinstanzen und ihre Mengen aus aktuellen
+Engine-Entwicklungsangeboten. Sie zählt höchstens Gesamtmenge minus eins auf
+dem Scoreziel. Ohne Nebenziel entsteht keine Route; eine spätere Installation
+darf das gebundene Nebenziel nicht ersetzen. Die Choice übernimmt die
+vollständige Verteilung desselben Score-Executors, ohne neue Zielbewertung.
+`tests/maintenance-window/parallel-sign-off/ai.native.test.ts` prüft native
+Actionwahl, Fortsetzung, Anwendung, Replay und die fehlende Zweitzielroute.
+
 Statische Markerfakten unterscheiden die Erzeugung eines Vorrats von dessen
 tatsächlichem Verbraucher. `add_counters_on_score` allein begründet weder
 Run-Ende-Schutz noch zusätzliche Aktionen. Eine Run-Ende-Bank verlangt eine

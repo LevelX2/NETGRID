@@ -31,6 +31,9 @@ Nachweisen abgeglichen. Die Engine bleibt die ausführbare Regelautorität.
 
 Aktuelle gemeinsame Mechaniken:
 
+- [Entwicklungsmarker platzieren](advancement-counter-placement.md): vollständige
+  Verteilungen einschließlich genau zweier Ziele, getrennt von der Grundaktion Entwickeln.
+
 - [Ziehen, danach freiwillig installieren](draw-optional-grip-install.md):
   vollständiger Ziehvorgang vor einer normalen Installation aus der aktuellen Hand.
 

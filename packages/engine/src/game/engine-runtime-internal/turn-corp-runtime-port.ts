@@ -11,6 +11,7 @@ import type {
 export type AdvancementDistributionMode =
   | "single_target"
   | "any_combination"
+  | "exactly_two_targets"
   | "up_to_distinct_targets_one_each";
 
 export type MoveAdvancementSourceMode = "chosen_card" | "source_card";

@@ -1705,6 +1705,48 @@ export function chronicleEventDetail(
       undefined,
       "turn",
     );
+  if (b("advancementCounterChoiceOpened") === true)
+    return say(
+      "advancementDistributionOpened",
+      {
+        amount: known(n("advancementCounterAmount")),
+      },
+      undefined,
+      "agenda",
+    );
+  if (Array.isArray(p.advancementPlacements)) {
+    if (p.advancementPlacements.length === 0)
+      return say("advancementDistributionDeclined", {}, undefined, "agenda");
+    const placements = p.advancementPlacements.map((entry) => {
+      if (!entry || typeof entry !== "object")
+        throw Error("chronicle_advancement_placement_invalid");
+      const value = entry as Record<string, unknown>;
+      if (
+        typeof value.amount !== "number" ||
+        !Number.isSafeInteger(value.amount) ||
+        value.amount <= 0 ||
+        typeof value.serverId !== "string" ||
+        typeof value.rootPosition !== "number" ||
+        !Number.isSafeInteger(value.rootPosition) ||
+        value.rootPosition <= 0
+      )
+        throw Error("chronicle_advancement_placement_invalid");
+      return detail("advancementPlacement", {
+        amount: value.amount,
+        card:
+          name(cardDefinitionIdValue(value.definitionId)) ??
+          detail("advancementHiddenTarget"),
+        server: chronicleServerLabel(value.serverId, t),
+        position: value.rootPosition,
+      });
+    });
+    return say(
+      "advancementDistributionCompleted",
+      { placements: placements.join("; ") },
+      undefined,
+      "agenda",
+    );
+  }
   if (ability === "add_advancement_counters")
     return say(
       "advancementDistributed",

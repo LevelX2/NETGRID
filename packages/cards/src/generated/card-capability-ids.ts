@@ -850,4 +850,5 @@ export const CARD_CAPABILITY_IDS: readonly (readonly [number, string] | null)[] 
   [716, "swap_program"],
   [718, "abilities_on_play_gain_credits"],
   [719, "draw_then_optional_grip_install"],
+  [720, "abilities_on_play_distribute_advancement_counters"],
 ];

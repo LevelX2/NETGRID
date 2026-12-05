@@ -95,6 +95,7 @@ type ConversionCapability = {
   clickCost: number;
   creditCost: number;
   projected: boolean;
+  offTargetCardId?: string;
   repeatable?: true;
   recoveredFromArchives?: boolean;
   rezPreparation?: {
@@ -426,7 +427,7 @@ function replacementRouteDestroysPlanProgress(
   const laterSourceIds = new Set(
     path.steps
       .slice(installIndex + 1)
-      .map((step) => step.sourceCardId)
+      .flatMap((step) => [step.sourceCardId, step.offTargetCardId])
       .filter((cardId): cardId is string => cardId !== undefined),
   );
   const replacedAssets = server.root.filter((card) => card.type === "asset");
@@ -549,7 +550,11 @@ function visitCapabilityCombinations(params: {
         ].sort()
       : [];
   const offTargetBranches: Array<string | undefined> =
-    offTargetSourceIds.length > 0 ? offTargetSourceIds : [undefined];
+    capability.offTargetCardId
+      ? [capability.offTargetCardId]
+      : offTargetSourceIds.length > 0
+        ? offTargetSourceIds
+        : [undefined];
   for (const offTargetCardId of offTargetBranches) {
     const branchSourceCounters = { ...nextSourceCounters };
     if (offTargetCardId) {
@@ -627,6 +632,52 @@ function scoreTargets(input: AiDecisionInput): ScoreTarget[] {
   return [...installed, ...installTargets];
 }
 
+/** Bind mandatory secondary targets at the Score owner, from current Engine
+ * advance offers. The choice resolver only consumes this exact allocation. */
+function advancementAllocations(
+  input: AiDecisionInput,
+  target: ScoreTarget,
+  amount: number,
+  mode: string | undefined,
+): Array<
+  Pick<
+    ConversionCapability,
+    "amount" | "offTargetAdvancementAmount" | "offTargetCardId"
+  >
+> {
+  if (mode !== "exactly_two_targets") {
+    const targetAmount =
+      mode === "up_to_distinct_targets_one_each" ? 1 : amount;
+    return [
+      {
+        amount: targetAmount,
+        ...(amount > targetAmount
+          ? { offTargetAdvancementAmount: amount - targetAmount }
+          : {}),
+      },
+    ];
+  }
+  const secondaryIds = [
+    ...new Set(
+      input.legalActions.flatMap((action) =>
+        action.side === "corp" &&
+        action.type === "advance_card" &&
+        action.source &&
+        action.source !== target.card.instanceId
+          ? [action.source]
+          : [],
+      ),
+    ),
+  ].sort();
+  return secondaryIds.flatMap((offTargetCardId) =>
+    Array.from({ length: Math.max(0, amount - 1) }, (_, index) => ({
+      amount: amount - index - 1,
+      offTargetAdvancementAmount: index + 1,
+      offTargetCardId,
+    })),
+  );
+}
+
 function conversionCapabilities(
   input: AiDecisionInput,
   target: ScoreTarget,
@@ -642,21 +693,12 @@ function conversionCapabilities(
         );
         const mode = stringPayload(action, "scoreConversionAdvancementMode");
         if (!amount || amount <= 0) return [];
-        const targetAmount =
-          mode === "up_to_distinct_targets_one_each" ? 1 : amount;
-        const offTargetAdvancementAmount =
-          mode === "up_to_distinct_targets_one_each"
-            ? Math.max(0, amount - targetAmount)
-            : 0;
-        return [
-          {
+        return advancementAllocations(input, target, amount, mode).map(
+          (allocation) => ({
             kind: "place_advancement" as const,
             action,
             capabilityId: action.actionId,
-            amount: targetAmount,
-            ...(offTargetAdvancementAmount > 0
-              ? { offTargetAdvancementAmount }
-              : {}),
+            ...allocation,
             clickCost: actionCost(action, "clicks"),
             creditCost: actionCost(action, "credits"),
             projected: false,
@@ -665,8 +707,8 @@ function conversionCapabilities(
             actionCost(action, "clicks") > 0
               ? { repeatable: true as const }
               : {}),
-          },
-        ];
+          }),
+        );
       }
       if (capability !== "move_advancement") return [];
       const sourceMode = stringPayload(action, "scoreConversionSourceMode");
@@ -828,23 +870,36 @@ function conversionCapabilities(
       if (amount <= 0) return [];
       const creditCost = visibleCardCost(card);
       if (creditCost === undefined) return [];
-      return [
-        {
-          kind: "place_advancement",
-          capabilityId: `projected:${card.instanceId}:place_advancement`,
-          amount,
-          ...(placement && placement.offTargetAdvancementAmount > 0
-            ? {
-                offTargetAdvancementAmount:
-                  placement.offTargetAdvancementAmount,
-              }
-            : {}),
-          sourceCardId: card.instanceId,
-          clickCost: 1,
-          creditCost,
-          projected: true,
-        },
-      ];
+      const exactTwo = (hint.effects ?? []).find(
+        (effect) => effect.target === "advance.exactly_two_targets",
+      );
+      const allocations = exactTwo
+        ? advancementAllocations(
+            input,
+            target,
+            exactTwo.amount ?? 0,
+            "exactly_two_targets",
+          )
+        : [
+            {
+              amount,
+              ...(placement && placement.offTargetAdvancementAmount > 0
+                ? {
+                    offTargetAdvancementAmount:
+                      placement.offTargetAdvancementAmount,
+                  }
+                : {}),
+            },
+          ];
+      return allocations.map((allocation) => ({
+        kind: "place_advancement",
+        capabilityId: `projected:${card.instanceId}:place_advancement`,
+        ...allocation,
+        sourceCardId: card.instanceId,
+        clickCost: 1,
+        creditCost,
+        projected: true,
+      }));
     });
   return [...legalCapabilities, ...projectedCapabilities].sort(
     compareConversionCapabilities,
@@ -1384,7 +1439,8 @@ function advancementRequirement(card: VisibleCard): number | undefined {
   }
   return card.definitionId
     ? positiveInteger(
-        planningCardFactsByDefinitionId(card.definitionId)?.advancementRequirement,
+        planningCardFactsByDefinitionId(card.definitionId)
+          ?.advancementRequirement,
       )
     : undefined;
 }
