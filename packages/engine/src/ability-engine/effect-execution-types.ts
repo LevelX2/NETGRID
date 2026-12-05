@@ -1,3 +1,4 @@
+import type { DistributeAdvancementCountersEffectImplementation } from "./definition-types";
 import type {
   CardToGripSearchFilter,
   CardDefinitionId,
@@ -197,12 +198,7 @@ export type CardEffectExecutionContext = {
   startCorpChoiceRezOrTrashIceChoice?: () => CardEffectHiddenInfoResult;
   startCorpChoiceDerezLastRezzedBlackIceOrBadPublicityChoice?: () => CardEffectHiddenInfoResult;
   startDistributeAdvancementCounters?: (
-    amount: number,
-    distribution:
-      | "single_target"
-      | "any_combination"
-      | "exactly_two_targets"
-      | "up_to_distinct_targets_one_each",
+    effect: DistributeAdvancementCountersEffectImplementation,
   ) => CardEffectAdvancementChoiceResult;
   startMoveAdvancementCounters?: (
     source: "chosen_card" | "source_card",

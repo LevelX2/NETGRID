@@ -1,3 +1,4 @@
+import type { AdvancementDistributionParameters } from "@netgrid/shared";
 /**
  * Defines serializable effect commands interpreted by the Rules Engine.
  *
@@ -309,16 +310,9 @@ export type StartRunnerProgramInstallActionBundleEffectImplementation = {
   visibility: Extract<EventVisibilityClass, "public">;
 };
 
-export type DistributeAdvancementCountersEffectImplementation = {
+export type DistributeAdvancementCountersEffectImplementation = AdvancementDistributionParameters & {
   kind: "distribute_advancement_counters";
-  amount: number;
   target: "installed_advanceable_cards";
-  installedSinceTurnStart?: true;
-  distribution:
-    | "single_target"
-    | "any_combination"
-    | "exactly_two_targets"
-    | "up_to_distinct_targets_one_each";
   visibility: Extract<EventVisibilityClass, "public">;
 };
 

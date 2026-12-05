@@ -42,8 +42,6 @@ export function createCorpRuntimeResolvers(
     advancementDistributionOptions,
     startCardImplementationAdvancementDistributionChoice,
     parseAdvancementDistributionValue,
-    sourcePartsForP334Choice,
-    validateAdvancementDistribution,
     resolveCardImplementationAdvancementDistributionChoice,
     movableAdvancementSourceIds,
     moveAdvancementOptions,
@@ -361,6 +359,10 @@ export function createCorpRuntimeResolvers(
       choiceId: `runner_installed_multi_trash_${state.stateVersion + 1}`,
       side: "corp",
       source: "card_implementation.runner_installed_multi_trash",
+      ...(input.targetCardType === "program" ||
+      input.targetCardType === "daemon"
+        ? { runnerProgramTrashProjection: true as const }
+        : {}),
       sourceCardInstanceId,
       sourceCardDefinitionId: sourceDefinitionId,
       prompt:
@@ -1046,8 +1048,6 @@ export function createCorpRuntimeResolvers(
     advancementDistributionOptions,
     startCardImplementationAdvancementDistributionChoice,
     parseAdvancementDistributionValue,
-    sourcePartsForP334Choice,
-    validateAdvancementDistribution,
     resolveCardImplementationAdvancementDistributionChoice,
     movableAdvancementSourceIds,
     moveAdvancementOptions,

@@ -1,3 +1,6 @@
+import { quoteCorpRootRezCost } from "../payment/corp-rez-cost";
+import { cardDefinitionForInstance } from "../../ability-engine/card-implementation-modifiers";
+import { placeAdvancementCounters } from "../counters/place-advancement-counters";
 import type {
   CardInstanceId,
   GameState,
@@ -18,6 +21,7 @@ type Reward = Pending["remaining"][number];
 export function recordNormalRootAdvance(
   state: GameState,
   targetCardId: CardInstanceId,
+  originActionId: string,
 ): void {
   const target = state.cardInstances[targetCardId];
   if (
@@ -72,6 +76,7 @@ export function recordNormalRootAdvance(
   if (state.pendingChoice || state.pendingNormalAdvanceRewards)
     throw Error("normal_root_advance_window_occupied");
   state.pendingNormalAdvanceRewards = {
+    originActionId,
     turnSerial: turnSerial!,
     serverId: server.id,
     targetCardId,
@@ -115,6 +120,51 @@ function publicTarget(state: GameState, pending: Pending) {
   };
 }
 
+/** Cost of restoring this fixed target in the current paid branch; no future action is authorized. */
+function targetRezProjection(
+  state: GameState,
+  pending: Pending,
+  reward: Reward,
+) {
+  const card = state.cardInstances[pending.targetCardId]!;
+  const definition = cardDefinitionForInstance(state, pending.targetCardId);
+  if (definition.type === "agenda" || card.rezzed)
+    return { targetRezQuoteComplete: true, targetRezCredits: 0 };
+  if (
+    corpGeneralCreditAvailability(state) < reward.creditCost ||
+    cardImplementationForDefinitionId(card.definitionId)?.lifecycle?.on_rez
+      ?.length
+  )
+    return { targetRezQuoteComplete: false };
+  const projected: GameState = {
+    ...state,
+    corp: { ...state.corp, credits: state.corp.credits - reward.creditCost },
+    cardInstances: {
+      ...state.cardInstances,
+      [pending.targetCardId]: {
+        ...card,
+        advancementCounters: card.advancementCounters + reward.amount,
+      },
+    },
+  };
+  const quote = quoteCorpRootRezCost(projected, pending.targetCardId);
+  if (
+    quote.costs.some(
+      (c) =>
+        Object.keys(c).some((k) => k !== "credits") ||
+        !Number.isSafeInteger(c.credits) ||
+        c.credits! < 0,
+    ) ||
+    (quote.publicPayload?.agendaPointCost !== undefined &&
+      quote.publicPayload.agendaPointCost !== 0)
+  )
+    return { targetRezQuoteComplete: false };
+  return {
+    targetRezQuoteComplete: true,
+    targetRezCredits: quote.costs.reduce((sum, c) => sum + c.credits!, 0),
+  };
+}
+
 /** Finish one copy before quoting the next. No extra rez/score window is opened. */
 export function resumeNormalAdvanceRewards(
   state: GameState,
@@ -137,6 +187,15 @@ export function resumeNormalAdvanceRewards(
     delete state.pendingNormalAdvanceRewards;
     return;
   }
+  const contract = cardImplementationForDefinitionId(
+    reward.sourceDefinitionId,
+  )?.normalAdvanceReward;
+  if (
+    !contract ||
+    contract.creditCost !== reward.creditCost ||
+    contract.amount !== reward.amount
+  )
+    throw Error("normal_root_advance_reward_contract_drift");
   target(state, pending);
   const canPay = corpGeneralCreditAvailability(state) >= reward.creditCost;
   const metadata = {
@@ -145,10 +204,16 @@ export function resumeNormalAdvanceRewards(
     sourceRootPosition: target(state, pending).rootPosition,
     creditCost: reward.creditCost,
     amount: reward.amount,
+    ...targetRezProjection(state, pending, reward),
   };
   state.pendingChoice = {
     choiceId: `normal_root_advance_${pending.turnSerial}_${reward.sourceCardId}_${state.stateVersion + 1}`,
     source: NORMAL_ADVANCE_REWARD_SOURCE,
+    continuation: {
+      family: "corp_advancement_counter",
+      originActionId: pending.originActionId,
+      createdAtStateVersion: state.stateVersion + 1,
+    },
     sourceCardInstanceId: reward.sourceCardId,
     sourceCardDefinitionId: reward.sourceDefinitionId,
     presentationKey: "normal_advance_reward",
@@ -193,6 +258,8 @@ export function resolveNormalAdvanceReward(
     choice.source !== NORMAL_ADVANCE_REWARD_SOURCE ||
     !pending ||
     !reward ||
+    choice.continuation?.family !== "corp_advancement_counter" ||
+    choice.continuation.originActionId !== pending.originActionId ||
     choice.side !== "corp" ||
     action.side !== "corp" ||
     playerAction.side !== "corp" ||
@@ -207,7 +274,16 @@ export function resolveNormalAdvanceReward(
     !choice.options.some((o) => o.id === selected[0] && o.selectable !== false)
   )
     throw Error("normal_root_advance_choice_binding_invalid");
-  const { card } = target(state, pending);
+  target(state, pending);
+  const contract = cardImplementationForDefinitionId(
+    reward.sourceDefinitionId,
+  )?.normalAdvanceReward;
+  if (
+    !contract ||
+    contract.creditCost !== reward.creditCost ||
+    contract.amount !== reward.amount
+  )
+    throw Error("normal_root_advance_reward_contract_drift");
   const pay = selected[0] === "pay";
   if (pay && corpGeneralCreditAvailability(state) < reward.creditCost)
     throw Error("normal_root_advance_payment_unavailable");
@@ -216,12 +292,23 @@ export function resolveNormalAdvanceReward(
     ...publicTarget(state, pending),
     normalAdvanceSourceDefinitionId: reward.sourceDefinitionId,
     normalAdvanceStatus: pay ? "paid" : "declined",
-    normalAdvancePlacedAmount: pay ? reward.amount : 0,
     normalAdvancePaidCredits: pay ? reward.creditCost : 0,
   };
   if (pay) {
     spendCredits(state, "corp", reward.creditCost);
-    card.advancementCounters += reward.amount;
+    placeAdvancementCounters(
+      state,
+      action,
+      reward,
+      {
+        kind: "distribute_advancement_counters",
+        amount: reward.amount,
+        target: "installed_advanceable_cards",
+        distribution: "single_target",
+        visibility: "public",
+      },
+      [[pending.targetCardId, reward.amount]],
+    );
   }
   pending.remaining.shift();
   delete state.pendingChoice;

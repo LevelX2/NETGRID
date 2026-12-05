@@ -115,7 +115,7 @@ export function rankCorpProgramTrashChoiceOptionIds(
   choice: PendingChoice,
   selectableOptions: readonly PendingChoiceOption[],
   rolesForCardId: (cardId: CardDefinitionId | undefined) => readonly string[],
-): string[] | undefined {
+): { optionIds: string[]; coverageStatus: "complete" | "unknown" } | undefined {
   const context = corpProgramTrashChoiceContext(input, choice);
   const requirement = action.choiceRequirements?.[0];
   if (
@@ -177,31 +177,44 @@ export function rankCorpProgramTrashChoiceOptionIds(
   const losses = programTrashCoverageLosses(input, [
     ...visiblePrograms.values(),
   ]);
-  return [
-    optionBindings
-      .map((binding) => {
-        const card = visiblePrograms.get(binding.cardId!);
-        if (!card?.definitionId)
-          throw new Error(
-            "A bound public Runner program lacks a definition id.",
+  const complete = [...losses.values()].every(
+    (loss) => loss.status === "complete",
+  );
+  return {
+    coverageStatus: complete ? "complete" : "unknown",
+    optionIds: [
+      optionBindings
+        .map((binding) => {
+          const card = visiblePrograms.get(binding.cardId!);
+          if (!card?.definitionId)
+            throw new Error(
+              "A bound public Runner program lacks a definition id.",
+            );
+          return {
+            optionId: binding.optionId,
+            loss: losses.get(card.instanceId)!,
+            score: programTrashTargetScore(
+              card,
+              rolesForCardId(card.definitionId),
+            ),
+          };
+        })
+        .sort((left, right) => {
+          const coverage =
+            complete &&
+            left.loss.status === "complete" &&
+            right.loss.status === "complete"
+              ? right.loss.lostAffordableIce - left.loss.lostAffordableIce ||
+                right.loss.additionalCredits - left.loss.additionalCredits
+              : 0;
+          return (
+            coverage ||
+            right.score - left.score ||
+            left.optionId.localeCompare(right.optionId)
           );
-        return {
-          optionId: binding.optionId,
-          loss: losses.get(card.instanceId)!,
-          score: programTrashTargetScore(
-            card,
-            rolesForCardId(card.definitionId),
-          ),
-        };
-      })
-      .sort(
-        (left, right) =>
-          right.loss.lostAffordableIce - left.loss.lostAffordableIce ||
-          right.loss.additionalCredits - left.loss.additionalCredits ||
-          right.score - left.score ||
-          left.optionId.localeCompare(right.optionId),
-      )[0]!.optionId,
-  ];
+        })[0]!.optionId,
+    ],
+  };
 }
 
 function parseProgramTrashChoiceSource(

@@ -822,14 +822,22 @@ Je nach Änderungsscope sind insbesondere relevant:
 
 Vollständige Testshards werden nach Wirkung und vereinbartem Integrationscheckpoint eingesetzt; kleine Diagnosefixes beginnen mit dem engsten reproduzierenden Test.
 
-Die zusätzlichen Snapshot-Regressionen
-`packages/engine/src/game/run/trace-run-end-action.native.test.ts` (3/4 rot)
-und `packages/engine/src/game/access/bizarre-rez-regression.test.ts` (2/2 rot)
-verwenden bereits ungültige Fixtures: `corpTurnFlags.installedIceThisTurn`
-und `installedIceLastTurn` fehlen. Der Vergleich mit dem unveränderten
-bisherigen Turnvalidator reproduziert dieselben fünf Fehler. Eine spätere
-Erneuerung dieser Fixtures muss auch die nun erforderliche Runnerzug-Historie
-führen; die fokussierten Prüfungen für Cycles for Lease bestehen.
+Die breiten Gates sind derzeit nicht durchgehend grün. Der Vergleich mit dem
+unveränderten Ausgangsstand bestätigt 77 vorbestehende Engine-Testfehler und
+1.065 vorbestehende KI-Testfehler in 236 KI-Testdateien. Häufige Ursachen sind
+unvollständige Testzustände für `corpDevelopment`, `runnerTurnRunHistory` sowie
+`corpTurnFlags.installedIceThisTurn` und `installedIceLastTurn`. Daneben bestehen
+abweichende Registry-/Resolver-Erwartungen und weitere ältere Verhaltensfälle.
+Die betroffenen Zustände und Erwartungen benötigen eine eigene Ursachenpflege.
+
+Konkrete Einstiege sind
+`packages/engine/src/game/run/trace-run-end-action.native.test.ts`,
+`packages/engine/src/game/access/bizarre-rez-regression.test.ts`,
+`packages/engine/src/game/corp/scored-agenda/sequence-contract.test.ts` und
+`packages/ai/src/evaluation/decision-checkpoints/maintenance-window-floodgate.entry-budget.native.test.ts`.
+Die fokussierten Regressionen des
+[Markerplatzierungsvertrags](../architecture/card-rules/advancement-counter-placement.md)
+sowie die betroffenen Typ-, Struktur-, Hint- und Lokalisierungsgates bestehen.
 
 ## Dokumentationsregel
 

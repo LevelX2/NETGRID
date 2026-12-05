@@ -1,45 +1,26 @@
-import { readFileSync } from "node:fs";
 import { afterEach, expect, it } from "vitest";
 import { chooseAiAction } from "../../ai-runtime-public-entrypoints";
-import { buildAiDecisionInputDto } from "../../input-dto";
-import type { AiDecisionInputWithDeckCapabilities } from "../../runtime/ai-decision-input";
-import {
-  restoreAiRuntimeCheckpoint,
-  type AiRuntimeCheckpointV1,
-} from "./runtime-checkpoint";
 import {
   resetResidentPlanPortfolioMemory,
   residentPlanPortfolioSnapshot,
 } from "../../plans/resident-plan-portfolio-memory";
 import { selectedCorpAccessInstalledTrashOptionIdsFromResidentAmbushPlan } from "../../corp/ambush/ambush-choice-binding";
+import { fixture as nativeFixture } from "../../corp/ambush/corp-access-installed-trash-choice.test-support";
+import { apply } from "../../corp/ambush/corp-access-installed-trash-choice.test-support";
+import { hashState, replayEvents } from "@netgrid/engine";
 
-function fixture(name: string) {
-  const cp = JSON.parse(
-    readFileSync(
-      new URL(
-        `../../../../../data/scenarios/ai-decision-checkpoints/cp-meta-461-r8-${name}.json`,
-        import.meta.url,
-      ),
-      "utf8",
-    ),
-  ) as {
-    input: AiDecisionInputWithDeckCapabilities;
-    runtime: AiRuntimeCheckpointV1;
-  };
-  const input = { ...cp.input, ...buildAiDecisionInputDto(cp.input) };
-  restoreAiRuntimeCheckpoint(
-    input,
-    input.ownDeckSnapshot!.deckSnapshotId,
-    cp.runtime,
-  );
-  return input;
+function fixture() {
+  return nativeFixture().input;
 }
 afterEach(resetResidentPlanPortfolioMemory);
 it.each([
-  ["g21-d110", "c76"],
-  ["g31-d75", "c7m"],
-])("owns the original program-trash choice %s", (name, target) => {
-  const input = fixture(name!);
+  [444, 710],
+  [464, 711],
+])("owns the native program-trash choice against ICE %s", (ice, expected) => {
+  const { input, installed } = nativeFixture({ ice });
+  const target = installed.find(
+    (card) => card.definitionId === expected,
+  )!.instanceId;
   const decision = chooseAiAction(input);
   expect(decision.actionId).toBe(input.legalActions[0]!.actionId);
   expect(decision.fallbackUsed).toBe(false);
@@ -88,10 +69,9 @@ it.each([
 it.each(["source", "server", "target", "cardinality"])(
   "fails closed for a corrupted %s binding",
   (kind) => {
-    const input = fixture("g21-d110");
+    const input = fixture();
     const choice = input.playerView.pendingChoice!;
-    if (kind === "source")
-      choice.sourceCardDefinitionId = 524;
+    if (kind === "source") choice.sourceCardDefinitionId = 524;
     if (kind === "server") input.playerView.run!.attackedServerId = "rd";
     if (kind === "target") choice.options[0]!.value = "not-a-visible-program";
     if (kind === "cardinality") choice.minSelections = 2;
@@ -99,18 +79,27 @@ it.each(["source", "server", "target", "cardinality"])(
   },
 );
 it("binds every required target once when two programs must be trashed", () => {
-  const input = fixture("g21-d110");
+  const { input, state } = nativeFixture({ trashCount: 2 });
   const choice = input.playerView.pendingChoice!;
-  const source = input.playerView.servers
-    .flatMap((s) => s.root)
-    .find((c) => c.instanceId === choice.sourceCardInstanceId)!;
-  source.advancementCounters = 2;
-  input.playerView.run!.accessedCard!.advancementCounters = 2;
-  choice.minSelections = choice.maxSelections = 2;
-  const requirement = input.legalActions[0]!.choiceRequirements![0]!;
-  requirement.minSelections = requirement.maxSelections = 2;
-  expect(chooseAiAction(input).selectedChoices).toEqual({
-    choiceId: choice.choiceId,
-    selectedOptionIds: choice.options.map((o) => o.id),
-  });
+  const decision = chooseAiAction(input);
+  const selected = decision.selectedChoices?.selectedOptionIds;
+  if (!Array.isArray(selected) || selected.some((id) => typeof id !== "string"))
+    throw Error("Expected bound program option IDs");
+  expect(decision.selectedChoices!.choiceId).toBe(choice.choiceId);
+  expect(selected).toHaveLength(2);
+  expect(new Set(selected).size).toBe(2);
+  expect(selected.every((id) => choice.options.some((o) => o.id === id))).toBe(
+    true,
+  );
+  const after = apply(state, input.legalActions[0]!, decision.selectedChoices);
+  for (const id of selected)
+    expect(after.runner.heap).toContain(
+      choice.options.find((o) => o.id === id)!.value,
+    );
+  const replay = replayEvents(
+    state,
+    after.eventLog.slice(state.eventLog.length),
+  );
+  expect(replay.ok).toBe(true);
+  expect(hashState(replay.state)).toBe(hashState(after));
 });

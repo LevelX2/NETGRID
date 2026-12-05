@@ -1,3 +1,4 @@
+import { sanitizeRunnerProgramTrashQuote } from "./actions/runner-program-trash-quote";
 import { RUNNER_DRAW_PROJECTION_SCHEMA_VERSION } from "@netgrid/shared";
 import { validateRunnerMaintenanceHandRepairQuote } from "./actions/runner-maintenance-hand-repair-facts";
 import { validateRunnerEncounterIceStrengthQuote } from "./actions/runner-encounter-ice-strength-facts";
@@ -3497,6 +3498,9 @@ function sanitizeVisibleChoiceRequest(
           !isNonNegativeSafeInteger(m.creditCost) ||
           !isNonNegativeSafeInteger(m.amount) ||
           m.amount === 0 ||
+          typeof m.targetRezQuoteComplete !== "boolean" ||
+          (m.targetRezQuoteComplete === true &&
+            !isNonNegativeSafeInteger(m.targetRezCredits)) ||
           !isNonNegativeSafeInteger(m.sourceRootPosition) ||
           server!.root.indexOf(target) + 1 !== m.sourceRootPosition
         )
@@ -3508,6 +3512,10 @@ function sanitizeVisibleChoiceRequest(
           sourceRootPosition: m.sourceRootPosition,
           creditCost: m.creditCost,
           amount: m.amount,
+          targetRezQuoteComplete: m.targetRezQuoteComplete,
+          ...(m.targetRezQuoteComplete === true
+            ? { targetRezCredits: m.targetRezCredits }
+            : {}),
         };
       }
       const normalDraw =
@@ -3577,8 +3585,20 @@ function sanitizeVisibleChoiceRequest(
         choice.source === "printed_subroutine.payment"
           ? sanitizeSubroutineModeQuote(option.subroutineModeQuote)
           : undefined;
+      const runnerProgramTrashQuote = sanitizeRunnerProgramTrashQuote(
+        option.runnerProgramTrashQuote,
+        {
+          side: playerViewSide,
+          stateVersion: playerViewStateVersion,
+          choice,
+          optionId: option.id,
+          target: value,
+        },
+        sanitizeVisibleCard,
+      );
       return {
         id: option.id,
+        ...(runnerProgramTrashQuote ? { runnerProgramTrashQuote } : {}),
         label: option.label,
         ...(option.publicLabel !== undefined
           ? { publicLabel: option.publicLabel }

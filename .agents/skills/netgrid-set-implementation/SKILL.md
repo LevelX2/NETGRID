@@ -24,9 +24,13 @@ und bewirkt keine Kartenfreischaltung.
 
 Ordne die konkret benötigte Fähigkeit den verantwortlichen Schichten zu: CardSpec als kartenspezifische Autorenquelle, Engine als Regelautorität, Views als Sichtbarkeitsprojektion und KI als Nutzer legaler Angebote. Vermeide kartennamengebundene Sonderpfade und zweite manuelle Autorenregistries.
 
+Für Wiederverwendung und Erweiterung gilt der [generische Primitivvertrag](../../../docs/architecture/central-card-specification-and-registry-target-state-2026-08-09.md#generische-engine-primitive-bleiben-eigenständig). Benenne im vorhandenen Umsetzungs-/Prüfplan den gemeinsamen Vertrag, den fachlichen Owner und die betroffenen Aufrufpfade. Neue Parameter müssen auch bei anderen erlaubten Aufrufarten wirksam bleiben; prüfe einen passenden Parameter- und Gegenfall am gemeinsamen Owner. Ein neuer Auslöser rechtfertigt keine zweite Umsetzung einer bereits vorhandenen Wirkung oder Ergebnisprojektion. Die Ausnahme für reine Quellenbindung gilt nur bei unveränderter Mechanik und weiterhin passenden Nachweisen.
+
 Benenne Timing, Kostenquote, Ziele, Choices, Quellenbindung und Zustandsübergänge, die implementiert oder verifiziert werden müssen. Plane LegalAction-Revalidierung, Replay, StateHash, deterministischen Zufall und Hidden-Info-Gegenfälle im tatsächlich betroffenen Pfad.
 
 Für produktive KI-Verhaltensänderungen gilt der Preflight in packages/ai/AGENTS.md vor dem ersten Verhaltenspatch. Ein plausibles Kartenmodell belegt weder die zuständige KI-Planung noch deren Spielstärke.
+
+Eine formal an einen Fachplan gebundene Auswahl belegt noch nicht dessen Bewertung. Gemeinsame Choice-Helfer liefern Fakten und Bindungen; Ressourcen- und Strategieentscheidungen entstehen im Bewertungsweg des zuständigen Owners. Für eine abwägbare Zahlung prüfe auch einen fachlich begründeten Verzicht trotz Guthaben. Der Resolver übernimmt anschließend nur die bereits gebundene Entscheidung.
 
 Beschreibe den kleinsten Ursachen-Fix und eine belastbare Prüfung. Fehlende Daten oder Zuständigkeiten bleiben sichtbar; plane keine Ersatzwerte, stillen Überspringungen oder catch-and-continue-Pfade. Die private Version-0-Umgebung benötigt ohne aktuellen Nutzen keine Legacy-Adapter oder Datenmigrationen.
 

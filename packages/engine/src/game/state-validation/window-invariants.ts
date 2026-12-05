@@ -1,3 +1,4 @@
+import { assertAdvancementDistributionBinding } from "../choices/advancement-distribution-binding";
 import {
   isDamageRandomSource,
   isEventWindowId,
@@ -203,6 +204,10 @@ export function validateChoiceContinuations(
   state: GameState,
 ): void {
   if (state.pendingChoice) {
+    if (state.pendingChoice.source.startsWith("p3_34.distribute_advancement:") || state.pendingChoice.advancementDistribution) {
+      try { assertAdvancementDistributionBinding(state, state.pendingChoice); }
+      catch (error) { errors.push(`Pending advancement receipt is invalid: ${error instanceof Error ? error.message : String(error)}`); }
+    }
     if (
       state.pendingChoice.side !== "corp" &&
       state.pendingChoice.side !== "runner"
