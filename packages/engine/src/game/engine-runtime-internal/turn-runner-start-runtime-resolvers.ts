@@ -457,6 +457,7 @@ export function createTurnRunnerStartRuntimeResolvers(
       choiceId: `runner_start_order_${nextStateVersion}`,
       side: "runner",
       source: `runner_start.order:${nextStateVersion}`,
+      presentationKey: "turn_start_order",
       prompt: "Wähle den nächsten Effekt am Beginn deines Zuges.",
       kind: "select_cards",
       options: sourceIds.map((sourceId) => ({
