@@ -4,6 +4,12 @@ import { importDeck } from "@netgrid/decks";
 import { type SelectionId } from "../lib/presented-player-view";
 import { useChronicleWidthPreference } from "../features/chronicle/useChronicleWidthPreference";
 import {
+  TurnStartOrderPreferencesContext,
+  TurnStartOrderStorageError,
+  useAutomaticTurnStartOrder,
+  useTurnStartOrderPreferences,
+} from "../features/actions/TurnStartOrderPreferences";
+import {
   IceCounterRepairSelectionContext,
   useIceCounterRepairSelection,
 } from "../features/actions/IceCounterRepairSelection";
@@ -1981,6 +1987,10 @@ export default function Page() {
   }, []);
 
   const activeView = payload?.playerView;
+  const turnStartOrderSettings = useTurnStartOrderPreferences(
+    session?.matchId,
+    session?.side,
+  );
   const activeStandardDeck = activeView?.ownDeckGuideRef
     ? standardDecks.find(
         (deck) =>
@@ -5378,6 +5388,18 @@ export default function Page() {
     submitChoiceOptions,
   ]);
 
+  useAutomaticTurnStartOrder({
+    matchId: session?.matchId,
+    view: payload?.playerView,
+    settings: turnStartOrderSettings,
+    disabled:
+      actionInputDisabled ||
+      Boolean(confirmationDialog) ||
+      aiTurnPresentation?.activeAiSide === session?.side,
+    submit: (action, choiceId, ids) =>
+      submitChoiceOptions(action, choiceId, ids, { confirmationAudio: false }),
+  });
+
   const setReady = (ready: boolean) => {
     if (!session || !ensureSocketConnected()) return;
     sendSocketMessage("set_ready", { ready });
@@ -7019,7 +7041,11 @@ export default function Page() {
             <IceCounterRepairSelectionContext.Provider
               value={iceCounterRepairSelection}
             >
+            <TurnStartOrderPreferencesContext.Provider
+              value={turnStartOrderSettings}
+            >
             <main className={activeMatchClassName} data-theme={colorScheme}>
+              <TurnStartOrderStorageError settings={turnStartOrderSettings} />
               {audioLabEnabled ? (
                 <AudioLab
                   audioEnabled={audioEnabled}
@@ -8042,6 +8068,7 @@ export default function Page() {
                 />
               ) : null}
             </main>
+            </TurnStartOrderPreferencesContext.Provider>
             </IceCounterRepairSelectionContext.Provider>
           </CardTooltipSettingsContext.Provider>
         </CardImagePreferenceContext.Provider>

@@ -14,6 +14,11 @@ import {
 } from "../../app/card-action-menu-ui";
 import { cardActionModePresentation } from "../../app/action-board-ui";
 import type { LegalAction } from "../../lib/presented-player-view";
+import type { VisibleCard } from "@netgrid/shared";
+import {
+  TurnStartOrderPreferenceControls,
+  useCardTurnStartOrderSettings,
+} from "../actions/TurnStartOrderPreferences";
 import { useLocale } from "use-intl/react";
 import { localizedCardCapabilityActionHelp } from "../../i18n/card-capability-action-translations";
 import { actionPresentationText } from "../../i18n/action-presentation";
@@ -27,12 +32,14 @@ import {
 } from "../actions/ice-counter-repair-selection";
 
 export function CardActionsPopover({
+  card,
   actions,
   anchorRef,
   disabled,
   actionLabelForAction,
   onAction,
 }: {
+  card?: VisibleCard;
   actions: LegalAction[];
   anchorRef: RefObject<HTMLButtonElement | null>;
   disabled: boolean;
@@ -49,6 +56,7 @@ export function CardActionsPopover({
     text: string;
   } | null>(null);
   const locale = useLocale();
+  const turnStartSettings = useCardTurnStartOrderSettings(card);
   const iceRepairSelection = useContext(IceCounterRepairSelectionContext);
   const menuActions = iceRepairSelection
     ? iceCounterRepairMenuActions(actions)
@@ -198,6 +206,9 @@ export function CardActionsPopover({
             />
           );
         })}
+        {card && turnStartSettings ? (
+          <TurnStartOrderPreferenceControls sourceId={card.instanceId} menu />
+        ) : null}
       </div>
       {tooltip ? (
         <div
