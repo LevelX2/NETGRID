@@ -1,0 +1,5748 @@
+{
+  "schemaVersion": "meta557-current-window-model-v1",
+  "actorSide": "runner",
+  "purpose": "Current authored install-income-order position from declared side-safe board facts",
+  "assumptions": {
+    "capturedGameStateAvailable": false,
+    "visibleBoardSource": "Captured side-safe known cards and public zone counts",
+    "hiddenZones": "Declared hidden Corp deck/order and opaque ICE 89; observed remaining R&D top 508 bound explicitly at version 319",
+    "installedBeforeCurrentCorpTurn": true,
+    "basicAdvanceCount": 0,
+    "runnerTurnRunHistory": {
+      "current": [],
+      "previous": [
+        "hq"
+      ]
+    }
+  },
+  "contextScope": "Recorded side-safe decision context only; not a historical Engine replay prefix",
+  "replayScope": "Native suffix from this validated authored position",
+  "publicDecisionContext": [
+    {
+      "eventId": 1,
+      "type": "game_created",
+      "stateVersionBefore": 0,
+      "stateVersionAfter": 0,
+      "stateHashAfter": "fnv1a:a577d453",
+      "publicPayload": {
+        "setupStatus": "mulligan_runner",
+        "agendaPointsToWin": 7,
+        "runnerDeckId": "standard_standard_runner_last_call_at_rd_1.0.0",
+        "corpDeckId": "standard_standard_corp_salazar_toll_road_1.1.0",
+        "baseline": {
+          "rulesVersion": "26.03",
+          "engineSchemaVersion": "0.99.0",
+          "playerViewSchemaVersion": "0.99.0",
+          "aiControllerSchemaVersion": "0.99.0",
+          "simulationSchemaVersion": "0.99.0",
+          "multiplayerSchemaVersion": "0.99.0",
+          "cardTextSnapshotId": "mvp-0.99-demo",
+          "cardTextSource": "manual",
+          "cardImplementationVersion": "0.99.0",
+          "deviationRegistryVersion": "0.99.0"
+        },
+        "runnerDeck": {
+          "deckName": "Last Call at R&D",
+          "deckHash": "fnv1a:c5c9136c",
+          "side": "runner",
+          "identityCardId": 587,
+          "formatProfileId": "netgrid_private_local_v1",
+          "cardPoolSnapshotId": "card-snapshot-0.8"
+        },
+        "corpDeck": {
+          "deckName": "Salazar Toll Road",
+          "deckHash": "fnv1a:9bff40f8",
+          "side": "corp",
+          "identityCardId": 3,
+          "formatProfileId": "netgrid_private_local_classic_proteus_playtest_v1",
+          "cardPoolSnapshotId": "card-snapshot-0.8"
+        }
+      }
+    },
+    {
+      "eventId": 2,
+      "type": "resolve_choice",
+      "stateVersionBefore": 0,
+      "stateVersionAfter": 1,
+      "turnSerial": 0,
+      "stateHashAfter": "fnv1a:fa2d4324",
+      "visibilityClass": "hidden_info_barrier",
+      "publicPayload": {
+        "actor": "runner",
+        "actionType": "resolve_choice",
+        "label": "Setup-Entscheidung wurde beantwortet.",
+        "choiceVisibility": "hidden_info_barrier",
+        "redactedKind": "hidden_zone",
+        "hiddenZoneAction": "setup_mulligan",
+        "abilityFamily": "hidden-zone",
+        "abilityId": "setup_mulligan",
+        "effectKind": "hidden_zone",
+        "hiddenZoneBarrier": true,
+        "setupStatus": "mulligan_corp",
+        "targets": {
+          "choiceVisibility": "hidden_info_barrier",
+          "redactedKind": "hidden_zone"
+        },
+        "visibility": {
+          "class": "hidden_info_barrier",
+          "hiddenZoneBarrier": true,
+          "redactedKind": "hidden_zone"
+        }
+      }
+    },
+    {
+      "eventId": 3,
+      "type": "resolve_choice",
+      "stateVersionBefore": 1,
+      "stateVersionAfter": 2,
+      "turnSerial": 0,
+      "stateHashAfter": "fnv1a:b19d0583",
+      "visibilityClass": "hidden_info_barrier",
+      "publicPayload": {
+        "actor": "corp",
+        "actionType": "resolve_choice",
+        "label": "Setup-Entscheidung wurde beantwortet.",
+        "choiceVisibility": "hidden_info_barrier",
+        "redactedKind": "hidden_zone",
+        "hiddenZoneAction": "setup_mulligan",
+        "abilityFamily": "hidden-zone",
+        "abilityId": "setup_mulligan",
+        "effectKind": "hidden_zone",
+        "hiddenZoneBarrier": true,
+        "setupStatus": "complete",
+        "targets": {
+          "choiceVisibility": "hidden_info_barrier",
+          "redactedKind": "hidden_zone"
+        },
+        "visibility": {
+          "class": "hidden_info_barrier",
+          "hiddenZoneBarrier": true,
+          "redactedKind": "hidden_zone"
+        }
+      }
+    },
+    {
+      "eventId": 4,
+      "type": "mandatory_draw",
+      "stateVersionBefore": 2,
+      "stateVersionAfter": 3,
+      "turnSerial": 0,
+      "stateHashAfter": "fnv1a:a2bd9291",
+      "visibilityClass": "private_to_side",
+      "publicPayload": {
+        "actor": "corp",
+        "actionType": "mandatory_draw",
+        "label": "Korp Pflichtkarte ziehen",
+        "corpMandatoryDraw": true,
+        "corpMandatoryDrawCompleted": true,
+        "corpMandatoryCardCount": 1,
+        "corpMandatoryAdditionalCardCount": 0,
+        "corpMandatoryTotalBaseDrawCount": 1,
+        "corpMandatoryAgendaCardCount": 0,
+        "corpMandatoryOptionalAgendaCardCount": 0,
+        "corpMandatorySkivvissCardCount": 0,
+        "corpMandatoryAdditionalSourceCount": 0,
+        "corpMandatoryAdditionalSourceDefinitionIds": "",
+        "visibility": {
+          "class": "private_to_side"
+        }
+      }
+    },
+    {
+      "eventId": 5,
+      "type": "install_card",
+      "stateVersionBefore": 3,
+      "stateVersionAfter": 4,
+      "turnSerial": 0,
+      "stateHashAfter": "fnv1a:2fdcfb2a",
+      "visibilityClass": "private_to_side",
+      "publicPayload": {
+        "actor": "corp",
+        "actionType": "install_card",
+        "label": "Korp installiert eine Karte.",
+        "serverId": "hq",
+        "serverLabel": "HQ",
+        "installPlacement": "ice",
+        "redactedKind": "installed_card",
+        "installedPositionKey": "installed-position-v1:131ec83a",
+        "effectKind": "install_card",
+        "targets": {
+          "serverLabel": "HQ",
+          "redactedKind": "installed_card"
+        },
+        "visibility": {
+          "class": "private_to_side",
+          "redactedKind": "installed_card"
+        }
+      }
+    },
+    {
+      "eventId": 6,
+      "type": "install_card",
+      "stateVersionBefore": 4,
+      "stateVersionAfter": 5,
+      "turnSerial": 0,
+      "stateHashAfter": "fnv1a:8d6ffbab",
+      "visibilityClass": "private_to_side",
+      "publicPayload": {
+        "actor": "corp",
+        "actionType": "install_card",
+        "label": "Korp installiert eine Karte.",
+        "serverId": "rd",
+        "serverLabel": "R&D",
+        "installPlacement": "ice",
+        "redactedKind": "installed_card",
+        "installedPositionKey": "installed-position-v1:5faab844",
+        "effectKind": "install_card",
+        "targets": {
+          "serverLabel": "R&D",
+          "redactedKind": "installed_card"
+        },
+        "visibility": {
+          "class": "private_to_side",
+          "redactedKind": "installed_card"
+        }
+      }
+    },
+    {
+      "eventId": 7,
+      "type": "draw_card",
+      "stateVersionBefore": 5,
+      "stateVersionAfter": 6,
+      "turnSerial": 0,
+      "stateHashAfter": "fnv1a:e128b8e4",
+      "visibilityClass": "private_to_side",
+      "publicPayload": {
+        "actor": "corp",
+        "actionType": "draw_card",
+        "label": "Karte ziehen",
+        "amount": 1,
+        "amounts": {
+          "amount": 1
+        },
+        "visibility": {
+          "class": "private_to_side"
+        }
+      }
+    },
+    {
+      "eventId": 8,
+      "type": "end_turn",
+      "stateVersionBefore": 6,
+      "stateVersionAfter": 7,
+      "turnSerial": 1,
+      "stateHashAfter": "fnv1a:08485768",
+      "visibilityClass": "private_to_side",
+      "publicPayload": {
+        "actor": "corp",
+        "actionType": "end_turn",
+        "label": "Zug beenden",
+        "visibility": {
+          "class": "private_to_side"
+        }
+      }
+    },
+    {
+      "eventId": 9,
+      "type": "install_card",
+      "stateVersionBefore": 7,
+      "stateVersionAfter": 8,
+      "turnSerial": 1,
+      "stateHashAfter": "fnv1a:cacc2501",
+      "visibilityClass": "public",
+      "publicPayload": {
+        "actor": "runner",
+        "actionType": "install_card",
+        "label": "Top Runners' Conference installieren",
+        "title": "Top Runners' Conference",
+        "cardDefinitionId": 396,
+        "effectKind": "install_card",
+        "runnerCreditsAfter": 5,
+        "amounts": {
+          "runnerCreditsAfter": 5
+        },
+        "visibility": {
+          "class": "public"
+        }
+      }
+    },
+    {
+      "eventId": 10,
+      "type": "install_card",
+      "stateVersionBefore": 8,
+      "stateVersionAfter": 9,
+      "turnSerial": 1,
+      "stateHashAfter": "fnv1a:d58abb5e",
+      "visibilityClass": "public",
+      "publicPayload": {
+        "actor": "runner",
+        "actionType": "install_card",
+        "label": "Short-Term Contract installieren",
+        "title": "Short-Term Contract",
+        "cardDefinitionId": 390,
+        "sourceDefinitionId": 390,
+        "abilityFamily": "hosting-counters",
+        "effectKind": "install_card",
+        "addedCounterAmount": 12,
+        "remainingCounters": 12,
+        "runnerCreditsAfter": 4,
+        "amounts": {
+          "addedCounterAmount": 12,
+          "remainingCounters": 12,
+          "runnerCreditsAfter": 4
+        },
+        "targets": {
+          "sourceDefinitionId": 390
+        },
+        "visibility": {
+          "class": "public"
+        },
+        "resolvedEffects": [
+          {
+            "effectId": 0,
+            "kind": "add_hosted_credits",
+            "visibility": "public",
+            "side": "runner",
+            "amount": 12,
+            "reason": "card_resolver",
+            "counterType": "bit",
+            "remainingCounters": 12,
+            "addedCounterAmount": 12,
+            "sourceDefinitionId": 390,
+            "sourceTitle": "Short-Term Contract"
+          }
+        ]
+      }
+    },
+    {
+      "eventId": 11,
+      "type": "activated_card_ability",
+      "stateVersionBefore": 9,
+      "stateVersionAfter": 10,
+      "turnSerial": 1,
+      "stateHashAfter": "fnv1a:4e061520",
+      "visibilityClass": "public",
+      "publicPayload": {
+        "actor": "runner",
+        "actionType": "activated_card_ability",
+        "label": "Short-Term Contract: bis zu 2 gehostete Credits nehmen",
+        "title": "Short-Term Contract",
+        "cardDefinitionId": 390,
+        "sourceCardInstanceId": "c2er",
+        "sourceDefinitionId": 390,
+        "abilityFamily": "hosting-counters",
+        "effectKind": "gain_credits",
+        "amount": 2,
+        "gainedCredits": 2,
+        "gainCreditsAmount": 2,
+        "removedCounterAmount": 2,
+        "remainingCounters": 10,
+        "runnerCreditsAfter": 6,
+        "amounts": {
+          "amount": 2,
+          "gainedCredits": 2,
+          "gainCreditsAmount": 2,
+          "removedCounterAmount": 2,
+          "remainingCounters": 10,
+          "runnerCreditsAfter": 6
+        },
+        "targets": {
+          "sourceDefinitionId": 390
+        },
+        "visibility": {
+          "class": "public"
+        },
+        "resolvedEffects": [
+          {
+            "effectId": 0,
+            "kind": "take_hosted_credits",
+            "visibility": "public",
+            "side": "runner",
+            "amount": 2,
+            "reason": "card_resolver",
+            "counterType": "bit",
+            "removedCounterAmount": 2,
+            "remainingCounters": 10,
+            "sourceDefinitionId": 390,
+            "sourceTitle": "Short-Term Contract"
+          }
+        ]
+      }
+    },
+    {
+      "eventId": 12,
+      "type": "activated_card_ability",
+      "stateVersionBefore": 10,
+      "stateVersionAfter": 11,
+      "turnSerial": 1,
+      "stateHashAfter": "fnv1a:99603b02",
+      "visibilityClass": "public",
+      "publicPayload": {
+        "actor": "runner",
+        "actionType": "activated_card_ability",
+        "label": "Short-Term Contract: bis zu 2 gehostete Credits nehmen",
+        "title": "Short-Term Contract",
+        "cardDefinitionId": 390,
+        "sourceCardInstanceId": "c2er",
+        "sourceDefinitionId": 390,
+        "abilityFamily": "hosting-counters",
+        "effectKind": "gain_credits",
+        "amount": 2,
+        "gainedCredits": 2,
+        "gainCreditsAmount": 2,
+        "removedCounterAmount": 2,
+        "remainingCounters": 8,
+        "runnerCreditsAfter": 8,
+        "amounts": {
+          "amount": 2,
+          "gainedCredits": 2,
+          "gainCreditsAmount": 2,
+          "removedCounterAmount": 2,
+          "remainingCounters": 8,
+          "runnerCreditsAfter": 8
+        },
+        "targets": {
+          "sourceDefinitionId": 390
+        },
+        "visibility": {
+          "class": "public"
+        },
+        "resolvedEffects": [
+          {
+            "effectId": 0,
+            "kind": "take_hosted_credits",
+            "visibility": "public",
+            "side": "runner",
+            "amount": 2,
+            "reason": "card_resolver",
+            "counterType": "bit",
+            "removedCounterAmount": 2,
+            "remainingCounters": 8,
+            "sourceDefinitionId": 390,
+            "sourceTitle": "Short-Term Contract"
+          }
+        ]
+      }
+    },
+    {
+      "eventId": 13,
+      "type": "end_turn",
+      "stateVersionBefore": 11,
+      "stateVersionAfter": 12,
+      "turnSerial": 2,
+      "stateHashAfter": "fnv1a:c110fbb5",
+      "visibilityClass": "private_to_side",
+      "publicPayload": {
+        "actor": "runner",
+        "actionType": "end_turn",
+        "label": "Zug beenden",
+        "visibility": {
+          "class": "private_to_side"
+        }
+      }
+    },
+    {
+      "eventId": 14,
+      "type": "mandatory_draw",
+      "stateVersionBefore": 12,
+      "stateVersionAfter": 13,
+      "turnSerial": 2,
+      "stateHashAfter": "fnv1a:c5a913de",
+      "visibilityClass": "private_to_side",
+      "publicPayload": {
+        "actor": "corp",
+        "actionType": "mandatory_draw",
+        "label": "Korp Pflichtkarte ziehen",
+        "corpMandatoryDraw": true,
+        "corpMandatoryDrawCompleted": true,
+        "corpMandatoryCardCount": 1,
+        "corpMandatoryAdditionalCardCount": 0,
+        "corpMandatoryTotalBaseDrawCount": 1,
+        "corpMandatoryAgendaCardCount": 0,
+        "corpMandatoryOptionalAgendaCardCount": 0,
+        "corpMandatorySkivvissCardCount": 0,
+        "corpMandatoryAdditionalSourceCount": 0,
+        "corpMandatoryAdditionalSourceDefinitionIds": "",
+        "visibility": {
+          "class": "private_to_side"
+        }
+      }
+    },
+    {
+      "eventId": 15,
+      "type": "install_card",
+      "stateVersionBefore": 13,
+      "stateVersionAfter": 14,
+      "turnSerial": 2,
+      "stateHashAfter": "fnv1a:b0a296ca",
+      "visibilityClass": "private_to_side",
+      "publicPayload": {
+        "actor": "corp",
+        "actionType": "install_card",
+        "label": "Korp installiert eine Karte.",
+        "serverId": "r1",
+        "serverLabel": "Remote 1",
+        "installPlacement": "ice",
+        "redactedKind": "installed_card",
+        "installedPositionKey": "installed-position-v1:cb6751f4",
+        "effectKind": "install_card",
+        "targets": {
+          "serverLabel": "Remote 1",
+          "redactedKind": "installed_card"
+        },
+        "visibility": {
+          "class": "private_to_side",
+          "redactedKind": "installed_card"
+        }
+      }
+    },
+    {
+      "eventId": 16,
+      "type": "draw_card",
+      "stateVersionBefore": 14,
+      "stateVersionAfter": 15,
+      "turnSerial": 2,
+      "stateHashAfter": "fnv1a:2f1bfd0f",
+      "visibilityClass": "private_to_side",
+      "publicPayload": {
+        "actor": "corp",
+        "actionType": "draw_card",
+        "label": "Karte ziehen",
+        "amount": 1,
+        "amounts": {
+          "amount": 1
+        },
+        "visibility": {
+          "class": "private_to_side"
+        }
+      }
+    },
+    {
+      "eventId": 17,
+      "type": "install_card",
+      "stateVersionBefore": 15,
+      "stateVersionAfter": 16,
+      "turnSerial": 2,
+      "stateHashAfter": "fnv1a:8ad9e6e9",
+      "visibilityClass": "private_to_side",
+      "publicPayload": {
+        "actor": "corp",
+        "actionType": "install_card",
+        "label": "Korp installiert eine Karte.",
+        "serverId": "hq",
+        "serverLabel": "HQ",
+        "installPlacement": "root",
+        "redactedKind": "installed_card",
+        "installedPositionKey": "installed-position-v1:ccd7df91",
+        "effectKind": "install_card",
+        "targets": {
+          "serverLabel": "HQ",
+          "redactedKind": "installed_card"
+        },
+        "visibility": {
+          "class": "private_to_side",
+          "redactedKind": "installed_card"
+        }
+      }
+    },
+    {
+      "eventId": 18,
+      "type": "end_turn",
+      "stateVersionBefore": 16,
+      "stateVersionAfter": 17,
+      "turnSerial": 3,
+      "stateHashAfter": "fnv1a:5d159c44",
+      "visibilityClass": "private_to_side",
+      "publicPayload": {
+        "actor": "corp",
+        "actionType": "end_turn",
+        "label": "Zug beenden",
+        "visibility": {
+          "class": "private_to_side"
+        },
+        "resolvedEffects": [
+          {
+            "effectId": 0,
+            "kind": "gain_credits",
+            "visibility": "public",
+            "side": "runner",
+            "amount": 2,
+            "reason": "start_of_turn",
+            "sourceDefinitionId": 396,
+            "sourceTitle": "Top Runners' Conference"
+          }
+        ]
+      }
+    },
+    {
+      "eventId": 19,
+      "type": "draw_card",
+      "stateVersionBefore": 17,
+      "stateVersionAfter": 18,
+      "turnSerial": 3,
+      "stateHashAfter": "fnv1a:37f51937",
+      "visibilityClass": "private_to_side",
+      "publicPayload": {
+        "actor": "runner",
+        "actionType": "draw_card",
+        "label": "Karte ziehen",
+        "amount": 1,
+        "amounts": {
+          "amount": 1
+        },
+        "visibility": {
+          "class": "private_to_side"
+        }
+      }
+    },
+    {
+      "eventId": 20,
+      "type": "play_event",
+      "stateVersionBefore": 18,
+      "stateVersionAfter": 19,
+      "turnSerial": 3,
+      "stateHashAfter": "fnv1a:793b955d",
+      "visibilityClass": "public",
+      "publicPayload": {
+        "actor": "runner",
+        "actionType": "play_event",
+        "label": "Livewire’s Contacts spielen",
+        "title": "Livewire’s Contacts",
+        "cardDefinitionId": 309,
+        "abilityFamily": "payment-costs",
+        "effectKind": "gain_credits",
+        "gainedCredits": 3,
+        "gainCreditsAmount": 3,
+        "runnerCreditsAfter": 13,
+        "amounts": {
+          "gainedCredits": 3,
+          "gainCreditsAmount": 3,
+          "runnerCreditsAfter": 13
+        },
+        "visibility": {
+          "class": "public"
+        },
+        "resolvedEffects": [
+          {
+            "effectId": 0,
+            "kind": "gain_credits",
+            "visibility": "public",
+            "side": "runner",
+            "amount": 3,
+            "reason": "card_resolver",
+            "sourceDefinitionId": 309,
+            "sourceTitle": "Livewire’s Contacts"
+          }
+        ]
+      }
+    },
+    {
+      "eventId": 21,
+      "type": "draw_card",
+      "stateVersionBefore": 19,
+      "stateVersionAfter": 20,
+      "turnSerial": 3,
+      "stateHashAfter": "fnv1a:5ceb4ac1",
+      "visibilityClass": "private_to_side",
+      "publicPayload": {
+        "actor": "runner",
+        "actionType": "draw_card",
+        "label": "Karte ziehen",
+        "amount": 1,
+        "amounts": {
+          "amount": 1
+        },
+        "visibility": {
+          "class": "private_to_side"
+        }
+      }
+    },
+    {
+      "eventId": 22,
+      "type": "play_event",
+      "stateVersionBefore": 20,
+      "stateVersionAfter": 21,
+      "turnSerial": 3,
+      "stateHashAfter": "fnv1a:e02b5b33",
+      "visibilityClass": "public",
+      "publicPayload": {
+        "actor": "runner",
+        "actionType": "play_event",
+        "label": "Livewire’s Contacts spielen",
+        "title": "Livewire’s Contacts",
+        "cardDefinitionId": 309,
+        "abilityFamily": "payment-costs",
+        "effectKind": "gain_credits",
+        "gainedCredits": 3,
+        "gainCreditsAmount": 3,
+        "runnerCreditsAfter": 16,
+        "amounts": {
+          "gainedCredits": 3,
+          "gainCreditsAmount": 3,
+          "runnerCreditsAfter": 16
+        },
+        "visibility": {
+          "class": "public"
+        },
+        "resolvedEffects": [
+          {
+            "effectId": 0,
+            "kind": "gain_credits",
+            "visibility": "public",
+            "side": "runner",
+            "amount": 3,
+            "reason": "card_resolver",
+            "sourceDefinitionId": 309,
+            "sourceTitle": "Livewire’s Contacts"
+          }
+        ]
+      }
+    },
+    {
+      "eventId": 23,
+      "type": "end_turn",
+      "stateVersionBefore": 21,
+      "stateVersionAfter": 22,
+      "turnSerial": 4,
+      "stateHashAfter": "fnv1a:434dc104",
+      "visibilityClass": "private_to_side",
+      "publicPayload": {
+        "actor": "runner",
+        "actionType": "end_turn",
+        "label": "Zug beenden",
+        "visibility": {
+          "class": "private_to_side"
+        }
+      }
+    },
+    {
+      "eventId": 24,
+      "type": "mandatory_draw",
+      "stateVersionBefore": 22,
+      "stateVersionAfter": 23,
+      "turnSerial": 4,
+      "stateHashAfter": "fnv1a:3781e827",
+      "visibilityClass": "private_to_side",
+      "publicPayload": {
+        "actor": "corp",
+        "actionType": "mandatory_draw",
+        "label": "Korp Pflichtkarte ziehen",
+        "corpMandatoryDraw": true,
+        "corpMandatoryDrawCompleted": true,
+        "corpMandatoryCardCount": 1,
+        "corpMandatoryAdditionalCardCount": 0,
+        "corpMandatoryTotalBaseDrawCount": 1,
+        "corpMandatoryAgendaCardCount": 0,
+        "corpMandatoryOptionalAgendaCardCount": 0,
+        "corpMandatorySkivvissCardCount": 0,
+        "corpMandatoryAdditionalSourceCount": 0,
+        "corpMandatoryAdditionalSourceDefinitionIds": "",
+        "visibility": {
+          "class": "private_to_side"
+        }
+      }
+    },
+    {
+      "eventId": 25,
+      "type": "install_card",
+      "stateVersionBefore": 23,
+      "stateVersionAfter": 24,
+      "turnSerial": 4,
+      "stateHashAfter": "fnv1a:7176d5ad",
+      "visibilityClass": "private_to_side",
+      "publicPayload": {
+        "actor": "corp",
+        "actionType": "install_card",
+        "label": "Korp installiert eine Karte.",
+        "serverId": "hq",
+        "serverLabel": "HQ",
+        "installPlacement": "root",
+        "redactedKind": "installed_card",
+        "installedPositionKey": "installed-position-v1:4c6d005e",
+        "effectKind": "install_card",
+        "targets": {
+          "serverLabel": "HQ",
+          "redactedKind": "installed_card"
+        },
+        "visibility": {
+          "class": "private_to_side",
+          "redactedKind": "installed_card"
+        }
+      }
+    },
+    {
+      "eventId": 26,
+      "type": "draw_card",
+      "stateVersionBefore": 24,
+      "stateVersionAfter": 25,
+      "turnSerial": 4,
+      "stateHashAfter": "fnv1a:bf54cd52",
+      "visibilityClass": "private_to_side",
+      "publicPayload": {
+        "actor": "corp",
+        "actionType": "draw_card",
+        "label": "Karte ziehen",
+        "amount": 1,
+        "amounts": {
+          "amount": 1
+        },
+        "visibility": {
+          "class": "private_to_side"
+        }
+      }
+    },
+    {
+      "eventId": 27,
+      "type": "install_card",
+      "stateVersionBefore": 25,
+      "stateVersionAfter": 26,
+      "turnSerial": 4,
+      "stateHashAfter": "fnv1a:9a1964f7",
+      "visibilityClass": "private_to_side",
+      "publicPayload": {
+        "actor": "corp",
+        "actionType": "install_card",
+        "label": "Korp installiert eine Karte.",
+        "serverId": "hq",
+        "serverLabel": "HQ",
+        "installPlacement": "root",
+        "redactedKind": "installed_card",
+        "installedPositionKey": "installed-position-v1:4b6cfecb",
+        "effectKind": "install_card",
+        "targets": {
+          "serverLabel": "HQ",
+          "redactedKind": "installed_card"
+        },
+        "visibility": {
+          "class": "private_to_side",
+          "redactedKind": "installed_card"
+        }
+      }
+    },
+    {
+      "eventId": 28,
+      "type": "end_turn",
+      "stateVersionBefore": 26,
+      "stateVersionAfter": 27,
+      "turnSerial": 5,
+      "stateHashAfter": "fnv1a:1d7d9d7f",
+      "visibilityClass": "private_to_side",
+      "publicPayload": {
+        "actor": "corp",
+        "actionType": "end_turn",
+        "label": "Zug beenden",
+        "visibility": {
+          "class": "private_to_side"
+        },
+        "resolvedEffects": [
+          {
+            "effectId": 0,
+            "kind": "gain_credits",
+            "visibility": "public",
+            "side": "runner",
+            "amount": 2,
+            "reason": "start_of_turn",
+            "sourceDefinitionId": 396,
+            "sourceTitle": "Top Runners' Conference"
+          }
+        ]
+      }
+    },
+    {
+      "eventId": 29,
+      "type": "start_run",
+      "stateVersionBefore": 27,
+      "stateVersionAfter": 28,
+      "turnSerial": 5,
+      "stateHashAfter": "fnv1a:85d395c7",
+      "visibilityClass": "hidden_info_barrier",
+      "publicPayload": {
+        "actor": "runner",
+        "actionType": "start_run",
+        "label": "Run auf R&D",
+        "serverId": "rd",
+        "serverLabel": "R&D",
+        "baseAccessCount": 1,
+        "installedAccessBonus": 0,
+        "effectiveAccessCount": 1,
+        "abilityFamily": "run-access",
+        "effectKind": "run",
+        "damageResolved": true,
+        "damageAmount": 0,
+        "amounts": {
+          "damageAmount": 0
+        },
+        "targets": {
+          "serverLabel": "R&D"
+        },
+        "visibility": {
+          "class": "hidden_info_barrier"
+        },
+        "resolvedEffects": [
+          {
+            "effectId": 0,
+            "kind": "trash_source",
+            "visibility": "public",
+            "side": "runner",
+            "amount": 1,
+            "reason": "run_start",
+            "sourceDefinitionId": 396,
+            "sourceTitle": "Top Runners' Conference"
+          }
+        ]
+      }
+    },
+    {
+      "eventId": 30,
+      "type": "rez_ice",
+      "stateVersionBefore": 28,
+      "stateVersionAfter": 29,
+      "turnSerial": 5,
+      "stateHashAfter": "fnv1a:3dd148f6",
+      "visibilityClass": "hidden_info_barrier",
+      "publicPayload": {
+        "actor": "corp",
+        "actionType": "rez_ice",
+        "label": "Misleading Access Menus rezzen",
+        "title": "Misleading Access Menus",
+        "cardDefinitionId": 90,
+        "sourceDefinitionId": 90,
+        "serverId": "rd",
+        "serverLabel": "R&D",
+        "installPlacement": "ice",
+        "installedPositionKey": "installed-position-v1:5faab844",
+        "abilityFamily": "run-access",
+        "effectKind": "gain_credits",
+        "gainedCredits": 3,
+        "corpCreditsAfter": 8,
+        "amounts": {
+          "gainedCredits": 3,
+          "corpCreditsAfter": 8
+        },
+        "targets": {
+          "sourceDefinitionId": 90,
+          "serverLabel": "R&D"
+        },
+        "visibility": {
+          "class": "hidden_info_barrier"
+        },
+        "resolvedEffects": [
+          {
+            "effectId": 0,
+            "kind": "gain_credits",
+            "visibility": "public",
+            "side": "corp",
+            "amount": 3,
+            "reason": "card_resolver",
+            "sourceDefinitionId": 90,
+            "sourceTitle": "Misleading Access Menus"
+          }
+        ]
+      }
+    },
+    {
+      "eventId": 31,
+      "type": "rez_card",
+      "stateVersionBefore": 29,
+      "stateVersionAfter": 30,
+      "turnSerial": 5,
+      "stateHashAfter": "fnv1a:a8950f28",
+      "visibilityClass": "hidden_info_barrier",
+      "publicPayload": {
+        "actor": "corp",
+        "actionType": "rez_card",
+        "label": "Olivia Salazar in HQ rezzen",
+        "title": "Olivia Salazar",
+        "cardDefinitionId": 575,
+        "serverId": "hq",
+        "serverLabel": "HQ",
+        "installPlacement": "root",
+        "installedPositionKey": "installed-position-v1:4c6d005e",
+        "targets": {
+          "serverLabel": "HQ"
+        },
+        "visibility": {
+          "class": "hidden_info_barrier"
+        }
+      }
+    },
+    {
+      "eventId": 32,
+      "type": "rez_card",
+      "stateVersionBefore": 30,
+      "stateVersionAfter": 31,
+      "turnSerial": 5,
+      "stateHashAfter": "fnv1a:01c0ab2d",
+      "visibilityClass": "hidden_info_barrier",
+      "publicPayload": {
+        "actor": "corp",
+        "actionType": "rez_card",
+        "label": "Olivia Salazar in HQ rezzen",
+        "title": "Olivia Salazar",
+        "cardDefinitionId": 575,
+        "serverId": "hq",
+        "serverLabel": "HQ",
+        "installPlacement": "root",
+        "installedPositionKey": "installed-position-v1:4b6cfecb",
+        "targets": {
+          "serverLabel": "HQ"
+        },
+        "visibility": {
+          "class": "hidden_info_barrier"
+        }
+      }
+    },
+    {
+      "eventId": 33,
+      "type": "decline_rez",
+      "stateVersionBefore": 31,
+      "stateVersionAfter": 32,
+      "turnSerial": 5,
+      "stateHashAfter": "fnv1a:b25cc70f",
+      "visibilityClass": "public",
+      "publicPayload": {
+        "actor": "corp",
+        "actionType": "decline_rez",
+        "label": "Keine weitere Karte rezzen / Begegnung beginnen",
+        "visibility": {
+          "class": "public"
+        }
+      }
+    },
+    {
+      "eventId": 34,
+      "type": "continue_run",
+      "stateVersionBefore": 32,
+      "stateVersionAfter": 33,
+      "turnSerial": 5,
+      "stateHashAfter": "fnv1a:95774548",
+      "visibilityClass": "private_to_side",
+      "publicPayload": {
+        "result": "continued",
+        "encounterContinue": true,
+        "encounterWillEndRun": false,
+        "actor": "runner",
+        "actionType": "continue_run",
+        "label": "Subroutinen auslösen (Runner zahlt 1 Credit)",
+        "sourceDefinitionId": 90,
+        "serverId": "rd",
+        "serverLabel": "R&D",
+        "abilityFamily": "run-access",
+        "targets": {
+          "sourceDefinitionId": 90,
+          "serverLabel": "R&D"
+        },
+        "visibility": {
+          "class": "private_to_side"
+        },
+        "resolvedEffects": [
+          {
+            "effectId": 0,
+            "kind": "resolve_subroutine",
+            "visibility": "public",
+            "side": "runner",
+            "amount": 1,
+            "reason": "ice_subroutine",
+            "sourceDefinitionId": 90,
+            "sourceTitle": "Misleading Access Menus"
+          }
+        ]
+      }
+    },
+    {
+      "eventId": 35,
+      "type": "continue_run",
+      "stateVersionBefore": 33,
+      "stateVersionAfter": 34,
+      "turnSerial": 5,
+      "stateHashAfter": "fnv1a:a30e46f4",
+      "visibilityClass": "private_to_side",
+      "publicPayload": {
+        "result": "continued",
+        "actor": "runner",
+        "actionType": "continue_run",
+        "label": "Run fortsetzen",
+        "serverId": "rd",
+        "serverLabel": "R&D",
+        "abilityFamily": "run-access",
+        "targets": {
+          "serverLabel": "R&D"
+        },
+        "visibility": {
+          "class": "private_to_side"
+        }
+      }
+    },
+    {
+      "eventId": 36,
+      "type": "decline_rez",
+      "stateVersionBefore": 34,
+      "stateVersionAfter": 35,
+      "turnSerial": 5,
+      "stateHashAfter": "fnv1a:918506dd",
+      "visibilityClass": "public",
+      "publicPayload": {
+        "actor": "corp",
+        "actionType": "decline_rez",
+        "label": "Nichts rezzen / Weiter",
+        "serverLabel": "R&D",
+        "baseAccessCount": 1,
+        "installedAccessBonus": 0,
+        "effectiveAccessCount": 1,
+        "targets": {
+          "serverLabel": "R&D"
+        },
+        "visibility": {
+          "class": "public"
+        }
+      }
+    },
+    {
+      "eventId": 37,
+      "type": "access_card",
+      "stateVersionBefore": 35,
+      "stateVersionAfter": 36,
+      "turnSerial": 5,
+      "stateHashAfter": "fnv1a:24939101",
+      "visibilityClass": "hidden_info_barrier",
+      "publicPayload": {
+        "actor": "runner",
+        "actionType": "access_card",
+        "label": "Karte accessen",
+        "title": "Misleading Access Menus",
+        "cardDefinitionId": 90,
+        "serverLabel": "R&D",
+        "accessIndex": 0,
+        "baseAccessCount": 1,
+        "installedAccessBonus": 0,
+        "effectiveAccessCount": 1,
+        "abilityFamily": "run-access",
+        "targets": {
+          "serverLabel": "R&D"
+        },
+        "visibility": {
+          "class": "hidden_info_barrier"
+        }
+      }
+    },
+    {
+      "eventId": 38,
+      "type": "start_run",
+      "stateVersionBefore": 36,
+      "stateVersionAfter": 37,
+      "turnSerial": 5,
+      "stateHashAfter": "fnv1a:509c4174",
+      "visibilityClass": "hidden_info_barrier",
+      "publicPayload": {
+        "actor": "runner",
+        "actionType": "start_run",
+        "label": "Run auf HQ",
+        "serverId": "hq",
+        "serverLabel": "HQ",
+        "baseAccessCount": 1,
+        "installedAccessBonus": 0,
+        "effectiveAccessCount": 1,
+        "abilityFamily": "run-access",
+        "effectKind": "run",
+        "damageResolved": true,
+        "damageAmount": 0,
+        "amounts": {
+          "damageAmount": 0
+        },
+        "targets": {
+          "serverLabel": "HQ"
+        },
+        "visibility": {
+          "class": "hidden_info_barrier"
+        }
+      }
+    },
+    {
+      "eventId": 39,
+      "type": "rez_ice",
+      "stateVersionBefore": 37,
+      "stateVersionAfter": 38,
+      "turnSerial": 5,
+      "stateHashAfter": "fnv1a:f7b4b9e2",
+      "visibilityClass": "hidden_info_barrier",
+      "publicPayload": {
+        "actor": "corp",
+        "actionType": "rez_ice",
+        "label": "Mastermind rezzen",
+        "title": "Mastermind",
+        "cardDefinitionId": 88,
+        "serverId": "hq",
+        "serverLabel": "HQ",
+        "installPlacement": "ice",
+        "installedPositionKey": "installed-position-v1:131ec83a",
+        "abilityFamily": "run-access",
+        "targets": {
+          "serverLabel": "HQ"
+        },
+        "visibility": {
+          "class": "hidden_info_barrier"
+        }
+      }
+    },
+    {
+      "eventId": 40,
+      "type": "rez_card",
+      "stateVersionBefore": 38,
+      "stateVersionAfter": 39,
+      "turnSerial": 5,
+      "stateHashAfter": "fnv1a:1826da07",
+      "visibilityClass": "hidden_info_barrier",
+      "publicPayload": {
+        "actor": "corp",
+        "actionType": "rez_card",
+        "label": "Red Herrings in HQ rezzen",
+        "title": "Red Herrings",
+        "cardDefinitionId": 578,
+        "serverId": "hq",
+        "serverLabel": "HQ",
+        "installPlacement": "root",
+        "installedPositionKey": "installed-position-v1:ccd7df91",
+        "targets": {
+          "serverLabel": "HQ"
+        },
+        "visibility": {
+          "class": "hidden_info_barrier"
+        }
+      }
+    },
+    {
+      "eventId": 41,
+      "type": "continue_run",
+      "stateVersionBefore": 39,
+      "stateVersionAfter": 40,
+      "turnSerial": 5,
+      "stateHashAfter": "fnv1a:ee0d79f1",
+      "visibilityClass": "private_to_side",
+      "publicPayload": {
+        "result": "ended",
+        "encounterContinue": true,
+        "encounterWillEndRun": true,
+        "actor": "runner",
+        "actionType": "continue_run",
+        "label": "Subroutinen auslösen (Run endet)",
+        "sourceDefinitionId": 88,
+        "abilityFamily": "run-access",
+        "targets": {
+          "sourceDefinitionId": 88
+        },
+        "visibility": {
+          "class": "private_to_side"
+        },
+        "resolvedEffects": [
+          {
+            "effectId": 0,
+            "kind": "resolve_subroutine",
+            "visibility": "public",
+            "side": "runner",
+            "amount": 0,
+            "reason": "ice_subroutine",
+            "sourceDefinitionId": 88,
+            "sourceTitle": "Mastermind"
+          },
+          {
+            "effectId": 1,
+            "kind": "resolve_subroutine",
+            "visibility": "public",
+            "side": "runner",
+            "reason": "ice_subroutine",
+            "sourceDefinitionId": 88,
+            "sourceTitle": "Mastermind"
+          }
+        ]
+      }
+    },
+    {
+      "eventId": 42,
+      "type": "play_event",
+      "stateVersionBefore": 40,
+      "stateVersionAfter": 41,
+      "turnSerial": 5,
+      "stateHashAfter": "fnv1a:991a5533",
+      "visibilityClass": "hidden_info_barrier",
+      "publicPayload": {
+        "actor": "runner",
+        "actionType": "play_event",
+        "label": "Inside Job auf HQ",
+        "title": "Inside Job",
+        "cardDefinitionId": 306,
+        "serverLabel": "HQ",
+        "baseAccessCount": 1,
+        "installedAccessBonus": 0,
+        "effectiveAccessCount": 1,
+        "abilityFamily": "damage-prevention",
+        "effectKind": "damage",
+        "damageResolved": true,
+        "damageAmount": 0,
+        "runnerCreditsAfter": 15,
+        "amounts": {
+          "damageAmount": 0,
+          "runnerCreditsAfter": 15
+        },
+        "targets": {
+          "serverLabel": "HQ"
+        },
+        "visibility": {
+          "class": "hidden_info_barrier"
+        }
+      }
+    },
+    {
+      "eventId": 43,
+      "type": "continue_run",
+      "stateVersionBefore": 41,
+      "stateVersionAfter": 42,
+      "turnSerial": 5,
+      "stateHashAfter": "fnv1a:999543aa",
+      "visibilityClass": "private_to_side",
+      "publicPayload": {
+        "result": "continued",
+        "actor": "runner",
+        "actionType": "continue_run",
+        "label": "Run fortsetzen",
+        "serverId": "hq",
+        "serverLabel": "HQ",
+        "baseAccessCount": 4,
+        "installedAccessBonus": 0,
+        "effectiveAccessCount": 4,
+        "abilityFamily": "run-access",
+        "targets": {
+          "serverLabel": "HQ"
+        },
+        "visibility": {
+          "class": "private_to_side"
+        }
+      }
+    },
+    {
+      "eventId": 44,
+      "type": "access_card",
+      "stateVersionBefore": 42,
+      "stateVersionAfter": 43,
+      "turnSerial": 5,
+      "stateHashAfter": "fnv1a:7884e817",
+      "visibilityClass": "hidden_info_barrier",
+      "publicPayload": {
+        "actor": "runner",
+        "actionType": "access_card",
+        "label": "Karte accessen",
+        "title": "Red Herrings",
+        "cardDefinitionId": 578,
+        "serverId": "hq",
+        "serverLabel": "HQ",
+        "installPlacement": "root",
+        "accessedCardPositionKey": "root:0",
+        "installedPositionKey": "installed-position-v1:ccd7df91",
+        "accessedArea": "root",
+        "accessedIndex": 0,
+        "accessIndex": 0,
+        "baseAccessCount": 4,
+        "installedAccessBonus": 0,
+        "effectiveAccessCount": 4,
+        "abilityFamily": "run-access",
+        "targets": {
+          "serverLabel": "HQ"
+        },
+        "visibility": {
+          "class": "hidden_info_barrier"
+        }
+      }
+    },
+    {
+      "eventId": 45,
+      "type": "trash_accessed_card",
+      "stateVersionBefore": 43,
+      "stateVersionAfter": 44,
+      "turnSerial": 5,
+      "stateHashAfter": "fnv1a:55e78af3",
+      "visibilityClass": "hidden_info_barrier",
+      "publicPayload": {
+        "actor": "runner",
+        "actionType": "trash_accessed_card",
+        "label": "Red Herrings trashen",
+        "title": "Red Herrings",
+        "cardDefinitionId": 578,
+        "serverId": "hq",
+        "serverLabel": "HQ",
+        "installPlacement": "root",
+        "installedPositionKey": "installed-position-v1:ccd7df91",
+        "accessIndex": 0,
+        "stealCostSourceDefinitionIds": "578",
+        "stealCostSourceTitles": "Red Herrings",
+        "stealCostPersistedForCurrentAccess": true,
+        "abilityFamily": "run-access",
+        "effectKind": "trash_card",
+        "accessTrashBaseCost": 1,
+        "accessTrashCostModifier": 0,
+        "accessTrashTotalCost": 1,
+        "targets": {
+          "serverLabel": "HQ"
+        },
+        "visibility": {
+          "class": "hidden_info_barrier"
+        }
+      }
+    },
+    {
+      "eventId": 46,
+      "type": "access_card",
+      "stateVersionBefore": 44,
+      "stateVersionAfter": 45,
+      "turnSerial": 5,
+      "stateHashAfter": "fnv1a:41e5c83b",
+      "visibilityClass": "hidden_info_barrier",
+      "publicPayload": {
+        "actor": "runner",
+        "actionType": "access_card",
+        "label": "Karte accessen",
+        "title": "Olivia Salazar",
+        "cardDefinitionId": 575,
+        "serverId": "hq",
+        "serverLabel": "HQ",
+        "installPlacement": "root",
+        "accessedCardPositionKey": "root:0",
+        "installedPositionKey": "installed-position-v1:4c6d005e",
+        "accessedArea": "root",
+        "accessedIndex": 0,
+        "accessIndex": 1,
+        "baseAccessCount": 4,
+        "installedAccessBonus": 0,
+        "effectiveAccessCount": 4,
+        "abilityFamily": "run-access",
+        "targets": {
+          "serverLabel": "HQ"
+        },
+        "visibility": {
+          "class": "hidden_info_barrier"
+        }
+      }
+    },
+    {
+      "eventId": 47,
+      "type": "trash_accessed_card",
+      "stateVersionBefore": 45,
+      "stateVersionAfter": 46,
+      "turnSerial": 5,
+      "stateHashAfter": "fnv1a:5f988fe7",
+      "visibilityClass": "hidden_info_barrier",
+      "publicPayload": {
+        "actor": "runner",
+        "actionType": "trash_accessed_card",
+        "label": "Olivia Salazar trashen",
+        "title": "Olivia Salazar",
+        "cardDefinitionId": 575,
+        "serverId": "hq",
+        "serverLabel": "HQ",
+        "installPlacement": "root",
+        "installedPositionKey": "installed-position-v1:4c6d005e",
+        "accessIndex": 1,
+        "abilityFamily": "run-access",
+        "effectKind": "trash_card",
+        "accessTrashBaseCost": 1,
+        "accessTrashCostModifier": 0,
+        "accessTrashTotalCost": 1,
+        "targets": {
+          "serverLabel": "HQ"
+        },
+        "visibility": {
+          "class": "hidden_info_barrier"
+        }
+      }
+    },
+    {
+      "eventId": 48,
+      "type": "access_card",
+      "stateVersionBefore": 46,
+      "stateVersionAfter": 47,
+      "turnSerial": 5,
+      "stateHashAfter": "fnv1a:49649582",
+      "visibilityClass": "hidden_info_barrier",
+      "publicPayload": {
+        "actor": "runner",
+        "actionType": "access_card",
+        "label": "Karte accessen",
+        "title": "Olivia Salazar",
+        "cardDefinitionId": 575,
+        "serverId": "hq",
+        "serverLabel": "HQ",
+        "installPlacement": "root",
+        "accessedCardPositionKey": "root:0",
+        "installedPositionKey": "installed-position-v1:4b6cfecb",
+        "accessedArea": "root",
+        "accessedIndex": 0,
+        "accessIndex": 2,
+        "baseAccessCount": 4,
+        "installedAccessBonus": 0,
+        "effectiveAccessCount": 4,
+        "abilityFamily": "run-access",
+        "targets": {
+          "serverLabel": "HQ"
+        },
+        "visibility": {
+          "class": "hidden_info_barrier"
+        }
+      }
+    },
+    {
+      "eventId": 49,
+      "type": "trash_accessed_card",
+      "stateVersionBefore": 47,
+      "stateVersionAfter": 48,
+      "turnSerial": 5,
+      "stateHashAfter": "fnv1a:89e25b5a",
+      "visibilityClass": "hidden_info_barrier",
+      "publicPayload": {
+        "actor": "runner",
+        "actionType": "trash_accessed_card",
+        "label": "Olivia Salazar trashen",
+        "title": "Olivia Salazar",
+        "cardDefinitionId": 575,
+        "serverId": "hq",
+        "serverLabel": "HQ",
+        "installPlacement": "root",
+        "installedPositionKey": "installed-position-v1:4b6cfecb",
+        "accessIndex": 2,
+        "abilityFamily": "run-access",
+        "effectKind": "trash_card",
+        "accessTrashBaseCost": 1,
+        "accessTrashCostModifier": 0,
+        "accessTrashTotalCost": 1,
+        "targets": {
+          "serverLabel": "HQ"
+        },
+        "visibility": {
+          "class": "hidden_info_barrier"
+        }
+      }
+    },
+    {
+      "eventId": 50,
+      "type": "access_card",
+      "stateVersionBefore": 48,
+      "stateVersionAfter": 49,
+      "turnSerial": 5,
+      "stateHashAfter": "fnv1a:e273c92b",
+      "visibilityClass": "hidden_info_barrier",
+      "publicPayload": {
+        "actor": "runner",
+        "actionType": "access_card",
+        "label": "Karte accessen",
+        "title": "Tesseract Fort Construction",
+        "cardDefinitionId": 582,
+        "serverLabel": "HQ",
+        "accessIndex": 3,
+        "baseAccessCount": 4,
+        "installedAccessBonus": 0,
+        "effectiveAccessCount": 4,
+        "abilityFamily": "run-access",
+        "targets": {
+          "serverLabel": "HQ"
+        },
+        "visibility": {
+          "class": "hidden_info_barrier"
+        }
+      }
+    },
+    {
+      "eventId": 51,
+      "type": "trash_accessed_card",
+      "stateVersionBefore": 49,
+      "stateVersionAfter": 50,
+      "turnSerial": 5,
+      "stateHashAfter": "fnv1a:ae74dcdd",
+      "visibilityClass": "hidden_info_barrier",
+      "publicPayload": {
+        "actor": "runner",
+        "actionType": "trash_accessed_card",
+        "label": "Tesseract Fort Construction trashen",
+        "title": "Tesseract Fort Construction",
+        "cardDefinitionId": 582,
+        "serverLabel": "HQ",
+        "accessIndex": 3,
+        "abilityFamily": "run-access",
+        "effectKind": "trash_card",
+        "accessTrashBaseCost": 3,
+        "accessTrashCostModifier": 0,
+        "accessTrashTotalCost": 3,
+        "targets": {
+          "serverLabel": "HQ"
+        },
+        "visibility": {
+          "class": "hidden_info_barrier"
+        }
+      }
+    },
+    {
+      "eventId": 52,
+      "type": "activated_card_ability",
+      "stateVersionBefore": 50,
+      "stateVersionAfter": 51,
+      "turnSerial": 5,
+      "stateHashAfter": "fnv1a:744a790b",
+      "visibilityClass": "public",
+      "publicPayload": {
+        "actor": "runner",
+        "actionType": "activated_card_ability",
+        "label": "Short-Term Contract: bis zu 2 gehostete Credits nehmen",
+        "title": "Short-Term Contract",
+        "cardDefinitionId": 390,
+        "sourceCardInstanceId": "c2er",
+        "sourceDefinitionId": 390,
+        "abilityFamily": "hosting-counters",
+        "effectKind": "gain_credits",
+        "amount": 2,
+        "gainedCredits": 2,
+        "gainCreditsAmount": 2,
+        "removedCounterAmount": 2,
+        "remainingCounters": 6,
+        "runnerCreditsAfter": 11,
+        "amounts": {
+          "amount": 2,
+          "gainedCredits": 2,
+          "gainCreditsAmount": 2,
+          "removedCounterAmount": 2,
+          "remainingCounters": 6,
+          "runnerCreditsAfter": 11
+        },
+        "targets": {
+          "sourceDefinitionId": 390
+        },
+        "visibility": {
+          "class": "public"
+        },
+        "resolvedEffects": [
+          {
+            "effectId": 0,
+            "kind": "take_hosted_credits",
+            "visibility": "public",
+            "side": "runner",
+            "amount": 2,
+            "reason": "card_resolver",
+            "counterType": "bit",
+            "removedCounterAmount": 2,
+            "remainingCounters": 6,
+            "sourceDefinitionId": 390,
+            "sourceTitle": "Short-Term Contract"
+          }
+        ]
+      }
+    },
+    {
+      "eventId": 53,
+      "type": "end_turn",
+      "stateVersionBefore": 51,
+      "stateVersionAfter": 52,
+      "turnSerial": 6,
+      "stateHashAfter": "fnv1a:b8c5a566",
+      "visibilityClass": "private_to_side",
+      "publicPayload": {
+        "actor": "runner",
+        "actionType": "end_turn",
+        "label": "Zug beenden",
+        "visibility": {
+          "class": "private_to_side"
+        }
+      }
+    },
+    {
+      "eventId": 54,
+      "type": "mandatory_draw",
+      "stateVersionBefore": 52,
+      "stateVersionAfter": 53,
+      "turnSerial": 6,
+      "stateHashAfter": "fnv1a:a36114ab",
+      "visibilityClass": "private_to_side",
+      "publicPayload": {
+        "actor": "corp",
+        "actionType": "mandatory_draw",
+        "label": "Korp Pflichtkarte ziehen",
+        "corpMandatoryDraw": true,
+        "corpMandatoryDrawCompleted": true,
+        "corpMandatoryCardCount": 1,
+        "corpMandatoryAdditionalCardCount": 0,
+        "corpMandatoryTotalBaseDrawCount": 1,
+        "corpMandatoryAgendaCardCount": 0,
+        "corpMandatoryOptionalAgendaCardCount": 0,
+        "corpMandatorySkivvissCardCount": 0,
+        "corpMandatoryAdditionalSourceCount": 0,
+        "corpMandatoryAdditionalSourceDefinitionIds": "",
+        "visibility": {
+          "class": "private_to_side"
+        }
+      }
+    },
+    {
+      "eventId": 55,
+      "type": "gain_credit",
+      "stateVersionBefore": 53,
+      "stateVersionAfter": 54,
+      "turnSerial": 6,
+      "stateHashAfter": "fnv1a:13c8134a",
+      "visibilityClass": "private_to_side",
+      "publicPayload": {
+        "actor": "corp",
+        "actionType": "gain_credit",
+        "label": "1 Credit nehmen",
+        "abilityFamily": "payment-costs",
+        "effectKind": "gain_credits",
+        "amount": 1,
+        "gainCreditsAmount": 1,
+        "amounts": {
+          "amount": 1,
+          "gainCreditsAmount": 1
+        },
+        "visibility": {
+          "class": "private_to_side"
+        }
+      }
+    },
+    {
+      "eventId": 56,
+      "type": "install_card",
+      "stateVersionBefore": 54,
+      "stateVersionAfter": 55,
+      "turnSerial": 6,
+      "stateHashAfter": "fnv1a:44d0cffa",
+      "visibilityClass": "private_to_side",
+      "publicPayload": {
+        "actor": "corp",
+        "actionType": "install_card",
+        "label": "Korp installiert eine Karte.",
+        "serverId": "rd",
+        "serverLabel": "R&D",
+        "installPlacement": "ice",
+        "redactedKind": "installed_card",
+        "installedPositionKey": "installed-position-v1:62aabcfd",
+        "effectKind": "install_card",
+        "targets": {
+          "serverLabel": "R&D",
+          "redactedKind": "installed_card"
+        },
+        "visibility": {
+          "class": "private_to_side",
+          "redactedKind": "installed_card"
+        }
+      }
+    },
+    {
+      "eventId": 57,
+      "type": "gain_credit",
+      "stateVersionBefore": 55,
+      "stateVersionAfter": 56,
+      "turnSerial": 6,
+      "stateHashAfter": "fnv1a:0dc940a7",
+      "visibilityClass": "private_to_side",
+      "publicPayload": {
+        "actor": "corp",
+        "actionType": "gain_credit",
+        "label": "1 Credit nehmen",
+        "abilityFamily": "payment-costs",
+        "effectKind": "gain_credits",
+        "amount": 1,
+        "gainCreditsAmount": 1,
+        "amounts": {
+          "amount": 1,
+          "gainCreditsAmount": 1
+        },
+        "visibility": {
+          "class": "private_to_side"
+        }
+      }
+    },
+    {
+      "eventId": 58,
+      "type": "end_turn",
+      "stateVersionBefore": 56,
+      "stateVersionAfter": 57,
+      "turnSerial": 7,
+      "stateHashAfter": "fnv1a:e74c2f26",
+      "visibilityClass": "private_to_side",
+      "publicPayload": {
+        "actor": "corp",
+        "actionType": "end_turn",
+        "label": "Zug beenden",
+        "visibility": {
+          "class": "private_to_side"
+        }
+      }
+    },
+    {
+      "eventId": 59,
+      "type": "play_event",
+      "stateVersionBefore": 57,
+      "stateVersionAfter": 58,
+      "turnSerial": 7,
+      "stateHashAfter": "fnv1a:c8d7e518",
+      "visibilityClass": "public",
+      "publicPayload": {
+        "actor": "runner",
+        "actionType": "play_event",
+        "label": "Bodyweight™ Synthetic Blood spielen",
+        "title": "Bodyweight™ Synthetic Blood",
+        "cardDefinitionId": 291,
+        "runnerCreditsAfter": 9,
+        "amounts": {
+          "runnerCreditsAfter": 9
+        },
+        "visibility": {
+          "class": "public"
+        },
+        "resolvedEffects": [
+          {
+            "effectId": 0,
+            "kind": "draw_cards",
+            "visibility": "public",
+            "side": "runner",
+            "amount": 5,
+            "reason": "card_resolver",
+            "sourceDefinitionId": 291,
+            "sourceTitle": "Bodyweight™ Synthetic Blood"
+          }
+        ]
+      }
+    },
+    {
+      "eventId": 60,
+      "type": "activated_card_ability",
+      "stateVersionBefore": 58,
+      "stateVersionAfter": 59,
+      "turnSerial": 7,
+      "stateHashAfter": "fnv1a:254eec58",
+      "visibilityClass": "public",
+      "publicPayload": {
+        "actor": "runner",
+        "actionType": "activated_card_ability",
+        "label": "Short-Term Contract: bis zu 2 gehostete Credits nehmen",
+        "title": "Short-Term Contract",
+        "cardDefinitionId": 390,
+        "sourceCardInstanceId": "c2er",
+        "sourceDefinitionId": 390,
+        "abilityFamily": "hosting-counters",
+        "effectKind": "gain_credits",
+        "amount": 2,
+        "gainedCredits": 2,
+        "gainCreditsAmount": 2,
+        "removedCounterAmount": 2,
+        "remainingCounters": 4,
+        "runnerCreditsAfter": 11,
+        "amounts": {
+          "amount": 2,
+          "gainedCredits": 2,
+          "gainCreditsAmount": 2,
+          "removedCounterAmount": 2,
+          "remainingCounters": 4,
+          "runnerCreditsAfter": 11
+        },
+        "targets": {
+          "sourceDefinitionId": 390
+        },
+        "visibility": {
+          "class": "public"
+        },
+        "resolvedEffects": [
+          {
+            "effectId": 0,
+            "kind": "take_hosted_credits",
+            "visibility": "public",
+            "side": "runner",
+            "amount": 2,
+            "reason": "card_resolver",
+            "counterType": "bit",
+            "removedCounterAmount": 2,
+            "remainingCounters": 4,
+            "sourceDefinitionId": 390,
+            "sourceTitle": "Short-Term Contract"
+          }
+        ]
+      }
+    },
+    {
+      "eventId": 61,
+      "type": "install_card",
+      "stateVersionBefore": 59,
+      "stateVersionAfter": 60,
+      "turnSerial": 7,
+      "stateHashAfter": "fnv1a:bbbd13b2",
+      "visibilityClass": "public",
+      "publicPayload": {
+        "actor": "runner",
+        "actionType": "install_card",
+        "label": "Raptor installieren",
+        "title": "Raptor",
+        "cardDefinitionId": 266,
+        "effectKind": "install_card",
+        "runnerCreditsAfter": 10,
+        "amounts": {
+          "runnerCreditsAfter": 10
+        },
+        "visibility": {
+          "class": "public"
+        }
+      }
+    },
+    {
+      "eventId": 62,
+      "type": "draw_card",
+      "stateVersionBefore": 60,
+      "stateVersionAfter": 61,
+      "turnSerial": 7,
+      "stateHashAfter": "fnv1a:6eedcbeb",
+      "visibilityClass": "private_to_side",
+      "publicPayload": {
+        "actor": "runner",
+        "actionType": "draw_card",
+        "label": "Karte ziehen",
+        "amount": 1,
+        "amounts": {
+          "amount": 1
+        },
+        "visibility": {
+          "class": "private_to_side"
+        }
+      }
+    },
+    {
+      "eventId": 63,
+      "type": "end_turn",
+      "stateVersionBefore": 61,
+      "stateVersionAfter": 62,
+      "turnSerial": 7,
+      "stateHashAfter": "fnv1a:07218c92",
+      "visibilityClass": "private_to_side",
+      "publicPayload": {
+        "actor": "runner",
+        "actionType": "end_turn",
+        "label": "Zug beenden",
+        "visibility": {
+          "class": "private_to_side"
+        }
+      }
+    },
+    {
+      "eventId": 64,
+      "type": "resolve_choice",
+      "stateVersionBefore": 62,
+      "stateVersionAfter": 63,
+      "turnSerial": 8,
+      "stateHashAfter": "fnv1a:d7d9f67c",
+      "visibilityClass": "hidden_info_barrier",
+      "publicPayload": {
+        "actor": "runner",
+        "actionType": "resolve_choice",
+        "label": "Discard wurde abgeschlossen.",
+        "choiceVisibility": "hidden_info_barrier",
+        "redactedKind": "hidden_zone",
+        "hiddenZoneAction": "discard_phase",
+        "discardResolved": true,
+        "abilityFamily": "hidden-zone",
+        "abilityId": "discard_phase",
+        "effectKind": "hidden_zone",
+        "hiddenZoneBarrier": true,
+        "targets": {
+          "choiceVisibility": "hidden_info_barrier",
+          "redactedKind": "hidden_zone"
+        },
+        "visibility": {
+          "class": "hidden_info_barrier",
+          "hiddenZoneBarrier": true,
+          "redactedKind": "hidden_zone"
+        }
+      }
+    },
+    {
+      "eventId": 65,
+      "type": "mandatory_draw",
+      "stateVersionBefore": 63,
+      "stateVersionAfter": 64,
+      "turnSerial": 8,
+      "stateHashAfter": "fnv1a:b2df7e2d",
+      "visibilityClass": "private_to_side",
+      "publicPayload": {
+        "actor": "corp",
+        "actionType": "mandatory_draw",
+        "label": "Korp Pflichtkarte ziehen",
+        "corpMandatoryDraw": true,
+        "corpMandatoryDrawCompleted": true,
+        "corpMandatoryCardCount": 1,
+        "corpMandatoryAdditionalCardCount": 0,
+        "corpMandatoryTotalBaseDrawCount": 1,
+        "corpMandatoryAgendaCardCount": 0,
+        "corpMandatoryOptionalAgendaCardCount": 0,
+        "corpMandatorySkivvissCardCount": 0,
+        "corpMandatoryAdditionalSourceCount": 0,
+        "corpMandatoryAdditionalSourceDefinitionIds": "",
+        "visibility": {
+          "class": "private_to_side"
+        }
+      }
+    },
+    {
+      "eventId": 66,
+      "type": "play_operation",
+      "stateVersionBefore": 64,
+      "stateVersionAfter": 65,
+      "turnSerial": 8,
+      "stateHashAfter": "fnv1a:415ba116",
+      "visibilityClass": "hidden_info_barrier",
+      "publicPayload": {
+        "actor": "corp",
+        "actionType": "play_operation",
+        "label": "Night Shift spielen",
+        "title": "Night Shift",
+        "cardDefinitionId": 507,
+        "abilityFamily": "payment-costs",
+        "effectKind": "gain_credits",
+        "gainedCredits": 2,
+        "gainCreditsAmount": 2,
+        "corpCreditsAfter": 3,
+        "amounts": {
+          "gainedCredits": 2,
+          "gainCreditsAmount": 2,
+          "corpCreditsAfter": 3
+        },
+        "visibility": {
+          "class": "hidden_info_barrier"
+        },
+        "resolvedEffects": [
+          {
+            "effectId": 0,
+            "kind": "gain_credits",
+            "visibility": "public",
+            "side": "corp",
+            "amount": 2,
+            "reason": "card_resolver",
+            "sourceDefinitionId": 507,
+            "sourceTitle": "Night Shift"
+          },
+          {
+            "effectId": 1,
+            "kind": "draw_cards",
+            "visibility": "public",
+            "side": "corp",
+            "amount": 1,
+            "reason": "card_resolver",
+            "sourceDefinitionId": 507,
+            "sourceTitle": "Night Shift"
+          }
+        ]
+      }
+    },
+    {
+      "eventId": 67,
+      "type": "play_operation",
+      "stateVersionBefore": 65,
+      "stateVersionAfter": 66,
+      "turnSerial": 8,
+      "stateHashAfter": "fnv1a:873aa165",
+      "visibilityClass": "hidden_info_barrier",
+      "publicPayload": {
+        "actor": "corp",
+        "actionType": "play_operation",
+        "label": "Night Shift spielen",
+        "title": "Night Shift",
+        "cardDefinitionId": 507,
+        "abilityFamily": "payment-costs",
+        "effectKind": "gain_credits",
+        "gainedCredits": 2,
+        "gainCreditsAmount": 2,
+        "corpCreditsAfter": 5,
+        "amounts": {
+          "gainedCredits": 2,
+          "gainCreditsAmount": 2,
+          "corpCreditsAfter": 5
+        },
+        "visibility": {
+          "class": "hidden_info_barrier"
+        },
+        "resolvedEffects": [
+          {
+            "effectId": 0,
+            "kind": "gain_credits",
+            "visibility": "public",
+            "side": "corp",
+            "amount": 2,
+            "reason": "card_resolver",
+            "sourceDefinitionId": 507,
+            "sourceTitle": "Night Shift"
+          },
+          {
+            "effectId": 1,
+            "kind": "draw_cards",
+            "visibility": "public",
+            "side": "corp",
+            "amount": 1,
+            "reason": "card_resolver",
+            "sourceDefinitionId": 507,
+            "sourceTitle": "Night Shift"
+          }
+        ]
+      }
+    },
+    {
+      "eventId": 68,
+      "type": "install_card",
+      "stateVersionBefore": 66,
+      "stateVersionAfter": 67,
+      "turnSerial": 8,
+      "stateHashAfter": "fnv1a:66a6b0bb",
+      "visibilityClass": "private_to_side",
+      "publicPayload": {
+        "actor": "corp",
+        "actionType": "install_card",
+        "label": "Korp installiert eine Karte.",
+        "serverId": "hq",
+        "serverLabel": "HQ",
+        "installPlacement": "ice",
+        "redactedKind": "installed_card",
+        "installedPositionKey": "installed-position-v1:cc675387",
+        "effectKind": "install_card",
+        "targets": {
+          "serverLabel": "HQ",
+          "redactedKind": "installed_card"
+        },
+        "visibility": {
+          "class": "private_to_side",
+          "redactedKind": "installed_card"
+        }
+      }
+    },
+    {
+      "eventId": 69,
+      "type": "end_turn",
+      "stateVersionBefore": 67,
+      "stateVersionAfter": 68,
+      "turnSerial": 9,
+      "stateHashAfter": "fnv1a:065708ff",
+      "visibilityClass": "private_to_side",
+      "publicPayload": {
+        "actor": "corp",
+        "actionType": "end_turn",
+        "label": "Zug beenden",
+        "visibility": {
+          "class": "private_to_side"
+        }
+      }
+    },
+    {
+      "eventId": 70,
+      "type": "gain_credit",
+      "stateVersionBefore": 68,
+      "stateVersionAfter": 69,
+      "turnSerial": 9,
+      "stateHashAfter": "fnv1a:544efd83",
+      "visibilityClass": "private_to_side",
+      "publicPayload": {
+        "actor": "runner",
+        "actionType": "gain_credit",
+        "label": "1 Credit nehmen",
+        "abilityFamily": "payment-costs",
+        "effectKind": "gain_credits",
+        "amount": 1,
+        "gainCreditsAmount": 1,
+        "amounts": {
+          "amount": 1,
+          "gainCreditsAmount": 1
+        },
+        "visibility": {
+          "class": "private_to_side"
+        }
+      }
+    },
+    {
+      "eventId": 71,
+      "type": "start_run",
+      "stateVersionBefore": 69,
+      "stateVersionAfter": 70,
+      "turnSerial": 9,
+      "stateHashAfter": "fnv1a:04f3d83d",
+      "visibilityClass": "hidden_info_barrier",
+      "publicPayload": {
+        "actor": "runner",
+        "actionType": "start_run",
+        "label": "Run auf R&D",
+        "serverId": "rd",
+        "serverLabel": "R&D",
+        "baseAccessCount": 1,
+        "installedAccessBonus": 0,
+        "effectiveAccessCount": 1,
+        "abilityFamily": "run-access",
+        "effectKind": "run",
+        "damageResolved": true,
+        "damageAmount": 0,
+        "amounts": {
+          "damageAmount": 0
+        },
+        "targets": {
+          "serverLabel": "R&D"
+        },
+        "visibility": {
+          "class": "hidden_info_barrier"
+        }
+      }
+    },
+    {
+      "eventId": 72,
+      "type": "rez_ice",
+      "stateVersionBefore": 70,
+      "stateVersionAfter": 71,
+      "turnSerial": 9,
+      "stateHashAfter": "fnv1a:bde3cbb0",
+      "visibilityClass": "hidden_info_barrier",
+      "publicPayload": {
+        "actor": "corp",
+        "actionType": "rez_ice",
+        "label": "Misleading Access Menus rezzen",
+        "title": "Misleading Access Menus",
+        "cardDefinitionId": 90,
+        "sourceDefinitionId": 90,
+        "serverId": "rd",
+        "serverLabel": "R&D",
+        "installPlacement": "ice",
+        "installedPositionKey": "installed-position-v1:62aabcfd",
+        "abilityFamily": "run-access",
+        "effectKind": "gain_credits",
+        "gainedCredits": 3,
+        "corpCreditsAfter": 7,
+        "amounts": {
+          "gainedCredits": 3,
+          "corpCreditsAfter": 7
+        },
+        "targets": {
+          "sourceDefinitionId": 90,
+          "serverLabel": "R&D"
+        },
+        "visibility": {
+          "class": "hidden_info_barrier"
+        },
+        "resolvedEffects": [
+          {
+            "effectId": 0,
+            "kind": "gain_credits",
+            "visibility": "public",
+            "side": "corp",
+            "amount": 3,
+            "reason": "card_resolver",
+            "sourceDefinitionId": 90,
+            "sourceTitle": "Misleading Access Menus"
+          }
+        ]
+      }
+    },
+    {
+      "eventId": 73,
+      "type": "continue_run",
+      "stateVersionBefore": 71,
+      "stateVersionAfter": 72,
+      "turnSerial": 9,
+      "stateHashAfter": "fnv1a:3b3c3b5e",
+      "visibilityClass": "private_to_side",
+      "publicPayload": {
+        "result": "continued",
+        "encounterContinue": true,
+        "encounterWillEndRun": false,
+        "actor": "runner",
+        "actionType": "continue_run",
+        "label": "Subroutinen auslösen (Runner zahlt 1 Credit)",
+        "sourceDefinitionId": 90,
+        "serverId": "rd",
+        "serverLabel": "R&D",
+        "abilityFamily": "run-access",
+        "targets": {
+          "sourceDefinitionId": 90,
+          "serverLabel": "R&D"
+        },
+        "visibility": {
+          "class": "private_to_side"
+        },
+        "resolvedEffects": [
+          {
+            "effectId": 0,
+            "kind": "resolve_subroutine",
+            "visibility": "public",
+            "side": "runner",
+            "amount": 1,
+            "reason": "ice_subroutine",
+            "sourceDefinitionId": 90,
+            "sourceTitle": "Misleading Access Menus"
+          }
+        ]
+      }
+    },
+    {
+      "eventId": 74,
+      "type": "continue_run",
+      "stateVersionBefore": 72,
+      "stateVersionAfter": 73,
+      "turnSerial": 9,
+      "stateHashAfter": "fnv1a:1160dbe4",
+      "visibilityClass": "private_to_side",
+      "publicPayload": {
+        "result": "continued",
+        "actor": "runner",
+        "actionType": "continue_run",
+        "label": "Run fortsetzen",
+        "serverId": "rd",
+        "serverLabel": "R&D",
+        "abilityFamily": "run-access",
+        "targets": {
+          "serverLabel": "R&D"
+        },
+        "visibility": {
+          "class": "private_to_side"
+        }
+      }
+    },
+    {
+      "eventId": 75,
+      "type": "continue_run",
+      "stateVersionBefore": 73,
+      "stateVersionAfter": 74,
+      "turnSerial": 9,
+      "stateHashAfter": "fnv1a:31d441f6",
+      "visibilityClass": "private_to_side",
+      "publicPayload": {
+        "result": "continued",
+        "encounterContinue": true,
+        "encounterWillEndRun": false,
+        "actor": "runner",
+        "actionType": "continue_run",
+        "label": "Subroutinen auslösen (Runner zahlt 1 Credit)",
+        "sourceDefinitionId": 90,
+        "serverId": "rd",
+        "serverLabel": "R&D",
+        "abilityFamily": "run-access",
+        "targets": {
+          "sourceDefinitionId": 90,
+          "serverLabel": "R&D"
+        },
+        "visibility": {
+          "class": "private_to_side"
+        },
+        "resolvedEffects": [
+          {
+            "effectId": 0,
+            "kind": "resolve_subroutine",
+            "visibility": "public",
+            "side": "runner",
+            "amount": 1,
+            "reason": "ice_subroutine",
+            "sourceDefinitionId": 90,
+            "sourceTitle": "Misleading Access Menus"
+          }
+        ]
+      }
+    },
+    {
+      "eventId": 76,
+      "type": "continue_run",
+      "stateVersionBefore": 74,
+      "stateVersionAfter": 75,
+      "turnSerial": 9,
+      "stateHashAfter": "fnv1a:e732aa47",
+      "visibilityClass": "private_to_side",
+      "publicPayload": {
+        "result": "continued",
+        "actor": "runner",
+        "actionType": "continue_run",
+        "label": "Run fortsetzen",
+        "serverId": "rd",
+        "serverLabel": "R&D",
+        "baseAccessCount": 1,
+        "installedAccessBonus": 0,
+        "effectiveAccessCount": 1,
+        "abilityFamily": "run-access",
+        "targets": {
+          "serverLabel": "R&D"
+        },
+        "visibility": {
+          "class": "private_to_side"
+        }
+      }
+    },
+    {
+      "eventId": 77,
+      "type": "access_card",
+      "stateVersionBefore": 75,
+      "stateVersionAfter": 76,
+      "turnSerial": 9,
+      "stateHashAfter": "fnv1a:f0b07cf3",
+      "visibilityClass": "hidden_info_barrier",
+      "publicPayload": {
+        "actor": "runner",
+        "actionType": "access_card",
+        "label": "Karte accessen",
+        "title": "Minotaur",
+        "cardDefinitionId": 89,
+        "serverLabel": "R&D",
+        "accessIndex": 0,
+        "baseAccessCount": 1,
+        "installedAccessBonus": 0,
+        "effectiveAccessCount": 1,
+        "abilityFamily": "run-access",
+        "targets": {
+          "serverLabel": "R&D"
+        },
+        "visibility": {
+          "class": "hidden_info_barrier"
+        }
+      }
+    },
+    {
+      "eventId": 78,
+      "type": "activated_card_ability",
+      "stateVersionBefore": 76,
+      "stateVersionAfter": 77,
+      "turnSerial": 9,
+      "stateHashAfter": "fnv1a:c033ea29",
+      "visibilityClass": "public",
+      "publicPayload": {
+        "actor": "runner",
+        "actionType": "activated_card_ability",
+        "label": "Short-Term Contract: bis zu 2 gehostete Credits nehmen",
+        "title": "Short-Term Contract",
+        "cardDefinitionId": 390,
+        "sourceCardInstanceId": "c2er",
+        "sourceDefinitionId": 390,
+        "abilityFamily": "hosting-counters",
+        "effectKind": "gain_credits",
+        "amount": 2,
+        "gainedCredits": 2,
+        "gainCreditsAmount": 2,
+        "removedCounterAmount": 2,
+        "remainingCounters": 2,
+        "runnerCreditsAfter": 11,
+        "amounts": {
+          "amount": 2,
+          "gainedCredits": 2,
+          "gainCreditsAmount": 2,
+          "removedCounterAmount": 2,
+          "remainingCounters": 2,
+          "runnerCreditsAfter": 11
+        },
+        "targets": {
+          "sourceDefinitionId": 390
+        },
+        "visibility": {
+          "class": "public"
+        },
+        "resolvedEffects": [
+          {
+            "effectId": 0,
+            "kind": "take_hosted_credits",
+            "visibility": "public",
+            "side": "runner",
+            "amount": 2,
+            "reason": "card_resolver",
+            "counterType": "bit",
+            "removedCounterAmount": 2,
+            "remainingCounters": 2,
+            "sourceDefinitionId": 390,
+            "sourceTitle": "Short-Term Contract"
+          }
+        ]
+      }
+    },
+    {
+      "eventId": 79,
+      "type": "draw_card",
+      "stateVersionBefore": 77,
+      "stateVersionAfter": 78,
+      "turnSerial": 9,
+      "stateHashAfter": "fnv1a:0b9584ad",
+      "visibilityClass": "private_to_side",
+      "publicPayload": {
+        "actor": "runner",
+        "actionType": "draw_card",
+        "label": "Karte ziehen",
+        "amount": 1,
+        "amounts": {
+          "amount": 1
+        },
+        "visibility": {
+          "class": "private_to_side"
+        }
+      }
+    },
+    {
+      "eventId": 80,
+      "type": "end_turn",
+      "stateVersionBefore": 78,
+      "stateVersionAfter": 79,
+      "turnSerial": 9,
+      "stateHashAfter": "fnv1a:ea0bce64",
+      "visibilityClass": "private_to_side",
+      "publicPayload": {
+        "actor": "runner",
+        "actionType": "end_turn",
+        "label": "Zug beenden",
+        "visibility": {
+          "class": "private_to_side"
+        }
+      }
+    },
+    {
+      "eventId": 81,
+      "type": "resolve_choice",
+      "stateVersionBefore": 79,
+      "stateVersionAfter": 80,
+      "turnSerial": 10,
+      "stateHashAfter": "fnv1a:d9b9cc38",
+      "visibilityClass": "hidden_info_barrier",
+      "publicPayload": {
+        "actor": "runner",
+        "actionType": "resolve_choice",
+        "label": "Discard wurde abgeschlossen.",
+        "choiceVisibility": "hidden_info_barrier",
+        "redactedKind": "hidden_zone",
+        "hiddenZoneAction": "discard_phase",
+        "discardResolved": true,
+        "abilityFamily": "hidden-zone",
+        "abilityId": "discard_phase",
+        "effectKind": "hidden_zone",
+        "hiddenZoneBarrier": true,
+        "targets": {
+          "choiceVisibility": "hidden_info_barrier",
+          "redactedKind": "hidden_zone"
+        },
+        "visibility": {
+          "class": "hidden_info_barrier",
+          "hiddenZoneBarrier": true,
+          "redactedKind": "hidden_zone"
+        }
+      }
+    },
+    {
+      "eventId": 82,
+      "type": "mandatory_draw",
+      "stateVersionBefore": 80,
+      "stateVersionAfter": 81,
+      "turnSerial": 10,
+      "stateHashAfter": "fnv1a:7deb5b91",
+      "visibilityClass": "private_to_side",
+      "publicPayload": {
+        "actor": "corp",
+        "actionType": "mandatory_draw",
+        "label": "Korp Pflichtkarte ziehen",
+        "corpMandatoryDraw": true,
+        "corpMandatoryDrawCompleted": true,
+        "corpMandatoryCardCount": 1,
+        "corpMandatoryAdditionalCardCount": 0,
+        "corpMandatoryTotalBaseDrawCount": 1,
+        "corpMandatoryAgendaCardCount": 0,
+        "corpMandatoryOptionalAgendaCardCount": 0,
+        "corpMandatorySkivvissCardCount": 0,
+        "corpMandatoryAdditionalSourceCount": 0,
+        "corpMandatoryAdditionalSourceDefinitionIds": "",
+        "visibility": {
+          "class": "private_to_side"
+        }
+      }
+    },
+    {
+      "eventId": 83,
+      "type": "install_card",
+      "stateVersionBefore": 81,
+      "stateVersionAfter": 82,
+      "turnSerial": 10,
+      "stateHashAfter": "fnv1a:bc437901",
+      "visibilityClass": "private_to_side",
+      "publicPayload": {
+        "actor": "corp",
+        "actionType": "install_card",
+        "label": "Korp installiert eine Karte.",
+        "serverId": "r1",
+        "serverLabel": "Remote 1",
+        "installPlacement": "ice",
+        "redactedKind": "installed_card",
+        "installedPositionKey": "installed-position-v1:5b7ce508",
+        "effectKind": "install_card",
+        "targets": {
+          "serverLabel": "Remote 1",
+          "redactedKind": "installed_card"
+        },
+        "visibility": {
+          "class": "private_to_side",
+          "redactedKind": "installed_card"
+        }
+      }
+    },
+    {
+      "eventId": 84,
+      "type": "draw_card",
+      "stateVersionBefore": 82,
+      "stateVersionAfter": 83,
+      "turnSerial": 10,
+      "stateHashAfter": "fnv1a:c7f901ca",
+      "visibilityClass": "private_to_side",
+      "publicPayload": {
+        "actor": "corp",
+        "actionType": "draw_card",
+        "label": "Karte ziehen",
+        "amount": 1,
+        "amounts": {
+          "amount": 1
+        },
+        "visibility": {
+          "class": "private_to_side"
+        }
+      }
+    },
+    {
+      "eventId": 85,
+      "type": "gain_credit",
+      "stateVersionBefore": 83,
+      "stateVersionAfter": 84,
+      "turnSerial": 10,
+      "stateHashAfter": "fnv1a:24b5a05d",
+      "visibilityClass": "private_to_side",
+      "publicPayload": {
+        "actor": "corp",
+        "actionType": "gain_credit",
+        "label": "1 Credit nehmen",
+        "abilityFamily": "payment-costs",
+        "effectKind": "gain_credits",
+        "amount": 1,
+        "gainCreditsAmount": 1,
+        "amounts": {
+          "amount": 1,
+          "gainCreditsAmount": 1
+        },
+        "visibility": {
+          "class": "private_to_side"
+        }
+      }
+    },
+    {
+      "eventId": 86,
+      "type": "end_turn",
+      "stateVersionBefore": 84,
+      "stateVersionAfter": 85,
+      "turnSerial": 11,
+      "stateHashAfter": "fnv1a:cf1806f1",
+      "visibilityClass": "private_to_side",
+      "publicPayload": {
+        "actor": "corp",
+        "actionType": "end_turn",
+        "label": "Zug beenden",
+        "visibility": {
+          "class": "private_to_side"
+        }
+      }
+    },
+    {
+      "eventId": 87,
+      "type": "gain_credit",
+      "stateVersionBefore": 85,
+      "stateVersionAfter": 86,
+      "turnSerial": 11,
+      "stateHashAfter": "fnv1a:da3f1df5",
+      "visibilityClass": "private_to_side",
+      "publicPayload": {
+        "actor": "runner",
+        "actionType": "gain_credit",
+        "label": "1 Credit nehmen",
+        "abilityFamily": "payment-costs",
+        "effectKind": "gain_credits",
+        "amount": 1,
+        "gainCreditsAmount": 1,
+        "amounts": {
+          "amount": 1,
+          "gainCreditsAmount": 1
+        },
+        "visibility": {
+          "class": "private_to_side"
+        }
+      }
+    },
+    {
+      "eventId": 88,
+      "type": "start_run",
+      "stateVersionBefore": 86,
+      "stateVersionAfter": 87,
+      "turnSerial": 11,
+      "stateHashAfter": "fnv1a:45d52bcf",
+      "visibilityClass": "hidden_info_barrier",
+      "publicPayload": {
+        "actor": "runner",
+        "actionType": "start_run",
+        "label": "Run auf HQ",
+        "serverId": "hq",
+        "serverLabel": "HQ",
+        "baseAccessCount": 1,
+        "installedAccessBonus": 0,
+        "effectiveAccessCount": 1,
+        "abilityFamily": "run-access",
+        "effectKind": "run",
+        "damageResolved": true,
+        "damageAmount": 0,
+        "amounts": {
+          "damageAmount": 0
+        },
+        "targets": {
+          "serverLabel": "HQ"
+        },
+        "visibility": {
+          "class": "hidden_info_barrier"
+        }
+      }
+    },
+    {
+      "eventId": 89,
+      "type": "rez_ice",
+      "stateVersionBefore": 87,
+      "stateVersionAfter": 88,
+      "turnSerial": 11,
+      "stateHashAfter": "fnv1a:269215c5",
+      "visibilityClass": "hidden_info_barrier",
+      "publicPayload": {
+        "actor": "corp",
+        "actionType": "rez_ice",
+        "label": "Washed-Up Solo Construct rezzen",
+        "title": "Washed-Up Solo Construct",
+        "cardDefinitionId": 103,
+        "sourceDefinitionId": 103,
+        "serverId": "hq",
+        "serverLabel": "HQ",
+        "installPlacement": "ice",
+        "installedPositionKey": "installed-position-v1:cc675387",
+        "abilityFamily": "run-access",
+        "effectKind": "gain_credits",
+        "gainedCredits": 3,
+        "corpCreditsAfter": 10,
+        "amounts": {
+          "gainedCredits": 3,
+          "corpCreditsAfter": 10
+        },
+        "targets": {
+          "sourceDefinitionId": 103,
+          "serverLabel": "HQ"
+        },
+        "visibility": {
+          "class": "hidden_info_barrier"
+        },
+        "resolvedEffects": [
+          {
+            "effectId": 0,
+            "kind": "gain_credits",
+            "visibility": "public",
+            "side": "corp",
+            "amount": 3,
+            "reason": "card_resolver",
+            "sourceDefinitionId": 103,
+            "sourceTitle": "Washed-Up Solo Construct"
+          }
+        ]
+      }
+    },
+    {
+      "eventId": 90,
+      "type": "continue_run",
+      "stateVersionBefore": 88,
+      "stateVersionAfter": 89,
+      "turnSerial": 11,
+      "stateHashAfter": "fnv1a:be95e443",
+      "visibilityClass": "private_to_side",
+      "publicPayload": {
+        "result": "continued",
+        "encounterContinue": true,
+        "encounterWillEndRun": false,
+        "actor": "runner",
+        "actionType": "continue_run",
+        "label": "Subroutinen auslösen (Runner zahlt 1 Credit)",
+        "sourceDefinitionId": 103,
+        "serverId": "hq",
+        "serverLabel": "HQ",
+        "abilityFamily": "run-access",
+        "targets": {
+          "sourceDefinitionId": 103,
+          "serverLabel": "HQ"
+        },
+        "visibility": {
+          "class": "private_to_side"
+        },
+        "resolvedEffects": [
+          {
+            "effectId": 0,
+            "kind": "resolve_subroutine",
+            "visibility": "public",
+            "side": "runner",
+            "amount": 1,
+            "reason": "ice_subroutine",
+            "sourceDefinitionId": 103,
+            "sourceTitle": "Washed-Up Solo Construct"
+          }
+        ]
+      }
+    },
+    {
+      "eventId": 91,
+      "type": "continue_run",
+      "stateVersionBefore": 89,
+      "stateVersionAfter": 90,
+      "turnSerial": 11,
+      "stateHashAfter": "fnv1a:d3ddee96",
+      "visibilityClass": "private_to_side",
+      "publicPayload": {
+        "result": "continued",
+        "actor": "runner",
+        "actionType": "continue_run",
+        "label": "Run fortsetzen",
+        "serverId": "hq",
+        "serverLabel": "HQ",
+        "abilityFamily": "run-access",
+        "targets": {
+          "serverLabel": "HQ"
+        },
+        "visibility": {
+          "class": "private_to_side"
+        }
+      }
+    },
+    {
+      "eventId": 92,
+      "type": "break_subroutine",
+      "stateVersionBefore": 90,
+      "stateVersionAfter": 91,
+      "turnSerial": 11,
+      "stateHashAfter": "fnv1a:791c0538",
+      "visibilityClass": "private_to_side",
+      "publicPayload": {
+        "actor": "runner",
+        "actionType": "break_subroutine",
+        "label": "Raptor: Subroutine 1 brechen",
+        "title": "Raptor",
+        "cardDefinitionId": 266,
+        "targetIceDefinitionId": 88,
+        "targets": {
+          "targetIceDefinitionId": 88
+        },
+        "visibility": {
+          "class": "private_to_side"
+        }
+      }
+    },
+    {
+      "eventId": 93,
+      "type": "break_subroutine",
+      "stateVersionBefore": 91,
+      "stateVersionAfter": 92,
+      "turnSerial": 11,
+      "stateHashAfter": "fnv1a:702d1d9e",
+      "visibilityClass": "private_to_side",
+      "publicPayload": {
+        "actor": "runner",
+        "actionType": "break_subroutine",
+        "label": "Raptor: Subroutine 2 brechen",
+        "title": "Raptor",
+        "cardDefinitionId": 266,
+        "targetIceDefinitionId": 88,
+        "targets": {
+          "targetIceDefinitionId": 88
+        },
+        "visibility": {
+          "class": "private_to_side"
+        }
+      }
+    },
+    {
+      "eventId": 94,
+      "type": "continue_run",
+      "stateVersionBefore": 92,
+      "stateVersionAfter": 93,
+      "turnSerial": 11,
+      "stateHashAfter": "fnv1a:ef7f0541",
+      "visibilityClass": "private_to_side",
+      "publicPayload": {
+        "result": "continued",
+        "encounterContinue": true,
+        "encounterWillEndRun": false,
+        "actor": "runner",
+        "actionType": "continue_run",
+        "label": "ICE passieren",
+        "sourceDefinitionId": 88,
+        "serverId": "hq",
+        "serverLabel": "HQ",
+        "abilityFamily": "run-access",
+        "targets": {
+          "sourceDefinitionId": 88,
+          "serverLabel": "HQ"
+        },
+        "visibility": {
+          "class": "private_to_side"
+        }
+      }
+    },
+    {
+      "eventId": 95,
+      "type": "continue_run",
+      "stateVersionBefore": 93,
+      "stateVersionAfter": 94,
+      "turnSerial": 11,
+      "stateHashAfter": "fnv1a:e2b0f2e5",
+      "visibilityClass": "private_to_side",
+      "publicPayload": {
+        "result": "continued",
+        "actor": "runner",
+        "actionType": "continue_run",
+        "label": "Run fortsetzen",
+        "serverId": "hq",
+        "serverLabel": "HQ",
+        "baseAccessCount": 1,
+        "installedAccessBonus": 0,
+        "effectiveAccessCount": 1,
+        "abilityFamily": "run-access",
+        "targets": {
+          "serverLabel": "HQ"
+        },
+        "visibility": {
+          "class": "private_to_side"
+        }
+      }
+    },
+    {
+      "eventId": 96,
+      "type": "access_card",
+      "stateVersionBefore": 94,
+      "stateVersionAfter": 95,
+      "turnSerial": 11,
+      "stateHashAfter": "fnv1a:4b7e9077",
+      "visibilityClass": "hidden_info_barrier",
+      "publicPayload": {
+        "actor": "runner",
+        "actionType": "access_card",
+        "label": "Karte accessen",
+        "title": "Data Fort Reclamation",
+        "cardDefinitionId": 409,
+        "serverLabel": "HQ",
+        "accessIndex": 0,
+        "baseAccessCount": 1,
+        "installedAccessBonus": 0,
+        "effectiveAccessCount": 1,
+        "abilityFamily": "run-access",
+        "targets": {
+          "serverLabel": "HQ"
+        },
+        "visibility": {
+          "class": "hidden_info_barrier"
+        }
+      }
+    },
+    {
+      "eventId": 97,
+      "type": "steal_agenda",
+      "stateVersionBefore": 95,
+      "stateVersionAfter": 96,
+      "turnSerial": 11,
+      "stateHashAfter": "fnv1a:338bbc98",
+      "visibilityClass": "hidden_info_barrier",
+      "publicPayload": {
+        "actor": "runner",
+        "actionType": "steal_agenda",
+        "label": "Data Fort Reclamation stehlen",
+        "title": "Data Fort Reclamation",
+        "cardDefinitionId": 409,
+        "serverLabel": "HQ",
+        "accessIndex": 0,
+        "abilityFamily": "agenda-scoring",
+        "targets": {
+          "serverLabel": "HQ"
+        },
+        "visibility": {
+          "class": "hidden_info_barrier"
+        }
+      }
+    },
+    {
+      "eventId": 98,
+      "type": "activated_card_ability",
+      "stateVersionBefore": 96,
+      "stateVersionAfter": 97,
+      "turnSerial": 11,
+      "stateHashAfter": "fnv1a:973f2b99",
+      "visibilityClass": "public",
+      "publicPayload": {
+        "actor": "runner",
+        "actionType": "activated_card_ability",
+        "label": "Short-Term Contract: bis zu 2 gehostete Credits nehmen",
+        "title": "Short-Term Contract",
+        "cardDefinitionId": 390,
+        "sourceCardInstanceId": "c2er",
+        "sourceDefinitionId": 390,
+        "trashedCardDefinitionId": 390,
+        "abilityFamily": "hosting-counters",
+        "effectKind": "gain_credits",
+        "amount": 2,
+        "gainedCredits": 2,
+        "gainCreditsAmount": 2,
+        "removedCounterAmount": 2,
+        "remainingCounters": 0,
+        "runnerCreditsAfter": 9,
+        "amounts": {
+          "amount": 2,
+          "gainedCredits": 2,
+          "gainCreditsAmount": 2,
+          "removedCounterAmount": 2,
+          "remainingCounters": 0,
+          "runnerCreditsAfter": 9
+        },
+        "targets": {
+          "sourceDefinitionId": 390,
+          "trashedCardDefinitionId": 390
+        },
+        "visibility": {
+          "class": "public"
+        },
+        "resolvedEffects": [
+          {
+            "effectId": 0,
+            "kind": "take_hosted_credits",
+            "visibility": "public",
+            "side": "runner",
+            "amount": 2,
+            "reason": "card_resolver",
+            "counterType": "bit",
+            "removedCounterAmount": 2,
+            "remainingCounters": 0,
+            "sourceDefinitionId": 390,
+            "sourceTitle": "Short-Term Contract"
+          },
+          {
+            "effectId": 1,
+            "kind": "trash_source_when_empty",
+            "visibility": "public",
+            "side": "runner",
+            "amount": 1,
+            "reason": "card_resolver",
+            "sourceDefinitionId": 390,
+            "sourceTitle": "Short-Term Contract"
+          }
+        ]
+      }
+    },
+    {
+      "eventId": 99,
+      "type": "install_card",
+      "stateVersionBefore": 97,
+      "stateVersionAfter": 98,
+      "turnSerial": 11,
+      "stateHashAfter": "fnv1a:0ceee464",
+      "visibilityClass": "public",
+      "publicPayload": {
+        "actor": "runner",
+        "actionType": "install_card",
+        "label": "Rigged Investments installieren",
+        "title": "Rigged Investments",
+        "cardDefinitionId": 386,
+        "sourceDefinitionId": 386,
+        "abilityFamily": "hosting-counters",
+        "effectKind": "install_card",
+        "addedCounterAmount": 12,
+        "remainingCounters": 12,
+        "runnerCreditsAfter": 5,
+        "amounts": {
+          "addedCounterAmount": 12,
+          "remainingCounters": 12,
+          "runnerCreditsAfter": 5
+        },
+        "targets": {
+          "sourceDefinitionId": 386
+        },
+        "visibility": {
+          "class": "public"
+        },
+        "resolvedEffects": [
+          {
+            "effectId": 0,
+            "kind": "add_hosted_credits",
+            "visibility": "public",
+            "side": "runner",
+            "amount": 12,
+            "reason": "card_resolver",
+            "counterType": "bit",
+            "remainingCounters": 12,
+            "addedCounterAmount": 12,
+            "sourceDefinitionId": 386,
+            "sourceTitle": "Rigged Investments"
+          }
+        ]
+      }
+    },
+    {
+      "eventId": 100,
+      "type": "end_turn",
+      "stateVersionBefore": 98,
+      "stateVersionAfter": 99,
+      "turnSerial": 12,
+      "stateHashAfter": "fnv1a:a7b5c91b",
+      "visibilityClass": "private_to_side",
+      "publicPayload": {
+        "actor": "runner",
+        "actionType": "end_turn",
+        "label": "Zug beenden",
+        "visibility": {
+          "class": "private_to_side"
+        }
+      }
+    },
+    {
+      "eventId": 101,
+      "type": "mandatory_draw",
+      "stateVersionBefore": 99,
+      "stateVersionAfter": 100,
+      "turnSerial": 12,
+      "stateHashAfter": "fnv1a:4ca78fa8",
+      "visibilityClass": "private_to_side",
+      "publicPayload": {
+        "actor": "corp",
+        "actionType": "mandatory_draw",
+        "label": "Korp Pflichtkarte ziehen",
+        "corpMandatoryDraw": true,
+        "corpMandatoryDrawCompleted": true,
+        "corpMandatoryCardCount": 1,
+        "corpMandatoryAdditionalCardCount": 0,
+        "corpMandatoryTotalBaseDrawCount": 1,
+        "corpMandatoryAgendaCardCount": 0,
+        "corpMandatoryOptionalAgendaCardCount": 0,
+        "corpMandatorySkivvissCardCount": 0,
+        "corpMandatoryAdditionalSourceCount": 0,
+        "corpMandatoryAdditionalSourceDefinitionIds": "",
+        "visibility": {
+          "class": "private_to_side"
+        }
+      }
+    },
+    {
+      "eventId": 102,
+      "type": "draw_card",
+      "stateVersionBefore": 100,
+      "stateVersionAfter": 101,
+      "turnSerial": 12,
+      "stateHashAfter": "fnv1a:365d1ef3",
+      "visibilityClass": "private_to_side",
+      "publicPayload": {
+        "actor": "corp",
+        "actionType": "draw_card",
+        "label": "Karte ziehen",
+        "amount": 1,
+        "amounts": {
+          "amount": 1
+        },
+        "visibility": {
+          "class": "private_to_side"
+        }
+      }
+    },
+    {
+      "eventId": 103,
+      "type": "install_card",
+      "stateVersionBefore": 101,
+      "stateVersionAfter": 102,
+      "turnSerial": 12,
+      "stateHashAfter": "fnv1a:f73e2dc9",
+      "visibilityClass": "private_to_side",
+      "publicPayload": {
+        "actor": "corp",
+        "actionType": "install_card",
+        "label": "Korp installiert eine Karte.",
+        "serverId": "r1",
+        "serverLabel": "Remote 1",
+        "installPlacement": "ice",
+        "redactedKind": "installed_card",
+        "installedPositionKey": "installed-position-v1:b93dfeda",
+        "effectKind": "install_card",
+        "targets": {
+          "serverLabel": "Remote 1",
+          "redactedKind": "installed_card"
+        },
+        "visibility": {
+          "class": "private_to_side",
+          "redactedKind": "installed_card"
+        }
+      }
+    },
+    {
+      "eventId": 104,
+      "type": "install_card",
+      "stateVersionBefore": 102,
+      "stateVersionAfter": 103,
+      "turnSerial": 12,
+      "stateHashAfter": "fnv1a:95cbda40",
+      "visibilityClass": "private_to_side",
+      "publicPayload": {
+        "actor": "corp",
+        "actionType": "install_card",
+        "label": "Korp installiert eine Karte.",
+        "serverId": "hq",
+        "serverLabel": "HQ",
+        "installPlacement": "ice",
+        "redactedKind": "installed_card",
+        "installedPositionKey": "installed-position-v1:ce6756ad",
+        "effectKind": "install_card",
+        "targets": {
+          "serverLabel": "HQ",
+          "redactedKind": "installed_card"
+        },
+        "visibility": {
+          "class": "private_to_side",
+          "redactedKind": "installed_card"
+        }
+      }
+    },
+    {
+      "eventId": 105,
+      "type": "end_turn",
+      "stateVersionBefore": 103,
+      "stateVersionAfter": 104,
+      "turnSerial": 13,
+      "stateHashAfter": "fnv1a:bd5bb7b7",
+      "visibilityClass": "private_to_side",
+      "publicPayload": {
+        "actor": "corp",
+        "actionType": "end_turn",
+        "label": "Zug beenden",
+        "visibility": {
+          "class": "private_to_side"
+        },
+        "resolvedEffects": [
+          {
+            "effectId": 0,
+            "kind": "take_hosted_credits",
+            "visibility": "public",
+            "side": "runner",
+            "amount": 1,
+            "reason": "start_of_turn",
+            "counterType": "bit",
+            "removedCounterAmount": 1,
+            "remainingCounters": 11,
+            "sourceDefinitionId": 386,
+            "sourceTitle": "Rigged Investments"
+          }
+        ]
+      }
+    }
+  ],
+  "state": {
+    "matchId": "current-meta557-104",
+    "baseline": {
+      "rulesVersion": "26.03",
+      "cardTextSource": "manual",
+      "cardTextSnapshotId": "mvp-0.99-demo",
+      "engineSchemaVersion": "0.99.0",
+      "cardImplementationVersion": "0.99.0",
+      "deviationRegistryVersion": "0.99.0",
+      "playerViewSchemaVersion": "0.99.0",
+      "multiplayerSchemaVersion": "0.99.0",
+      "aiControllerSchemaVersion": "0.99.0",
+      "simulationSchemaVersion": "0.99.0"
+    },
+    "traceRulesProfile": "modern_open",
+    "stateVersion": 104,
+    "turnSerial": 13,
+    "corpDevelopment": {
+      "turnSerial": 12,
+      "basicAdvanceCount": 0,
+      "continuouslyInstalledCardIds": [
+        "c3jx",
+        "c3jy",
+        "c3km",
+        "c3lh",
+        "cjq",
+        "ck5",
+        "ck6",
+        "cn3",
+        "hhq.i2",
+        "hr1.i0",
+        "hr1.i1",
+        "hr1.i2"
+      ]
+    },
+    "seed": "current-meta557-104",
+    "randomCounter": 111,
+    "randomDrawRecords": [
+      {
+        "counter": 0,
+        "purpose": [
+          1
+        ],
+        "value": 0.3201872034509735
+      },
+      {
+        "counter": 1,
+        "purpose": [
+          1
+        ],
+        "value": 0.1305617277821629
+      },
+      {
+        "counter": 2,
+        "purpose": [
+          1
+        ],
+        "value": 0.9789636622147421
+      },
+      {
+        "counter": 3,
+        "purpose": [
+          1
+        ],
+        "value": 0.9648694277486131
+      },
+      {
+        "counter": 4,
+        "purpose": [
+          1
+        ],
+        "value": 0.3669805797240373
+      },
+      {
+        "counter": 5,
+        "purpose": [
+          1
+        ],
+        "value": 0.7632252040115719
+      },
+      {
+        "counter": 6,
+        "purpose": [
+          1
+        ],
+        "value": 0.08145516216434179
+      },
+      {
+        "counter": 7,
+        "purpose": [
+          1
+        ],
+        "value": 0.642001342672441
+      },
+      {
+        "counter": 8,
+        "purpose": [
+          1
+        ],
+        "value": 0.5810316947075013
+      },
+      {
+        "counter": 9,
+        "purpose": [
+          1
+        ],
+        "value": 0.8035424504588219
+      },
+      {
+        "counter": 10,
+        "purpose": [
+          1
+        ],
+        "value": 0.4066477382049788
+      },
+      {
+        "counter": 11,
+        "purpose": [
+          1
+        ],
+        "value": 0.640542760329086
+      },
+      {
+        "counter": 12,
+        "purpose": [
+          1
+        ],
+        "value": 0.8304343779533978
+      },
+      {
+        "counter": 13,
+        "purpose": [
+          1
+        ],
+        "value": 0.08925933924003582
+      },
+      {
+        "counter": 14,
+        "purpose": [
+          1
+        ],
+        "value": 0.7558063128104447
+      },
+      {
+        "counter": 15,
+        "purpose": [
+          1
+        ],
+        "value": 0.48251406261946805
+      },
+      {
+        "counter": 16,
+        "purpose": [
+          1
+        ],
+        "value": 0.06803911177048239
+      },
+      {
+        "counter": 17,
+        "purpose": [
+          1
+        ],
+        "value": 0.5222537452774938
+      },
+      {
+        "counter": 18,
+        "purpose": [
+          1
+        ],
+        "value": 0.5592543058298474
+      },
+      {
+        "counter": 19,
+        "purpose": [
+          1
+        ],
+        "value": 0.9918482833592734
+      },
+      {
+        "counter": 20,
+        "purpose": [
+          1
+        ],
+        "value": 0.2741971767776573
+      },
+      {
+        "counter": 21,
+        "purpose": [
+          1
+        ],
+        "value": 0.6364305514496984
+      },
+      {
+        "counter": 22,
+        "purpose": [
+          1
+        ],
+        "value": 0.9208552236125719
+      },
+      {
+        "counter": 23,
+        "purpose": [
+          1
+        ],
+        "value": 0.3584510173478974
+      },
+      {
+        "counter": 24,
+        "purpose": [
+          1
+        ],
+        "value": 0.9147034994557692
+      },
+      {
+        "counter": 25,
+        "purpose": [
+          1
+        ],
+        "value": 0.0995492907027411
+      },
+      {
+        "counter": 26,
+        "purpose": [
+          1
+        ],
+        "value": 0.6341369867194339
+      },
+      {
+        "counter": 27,
+        "purpose": [
+          1
+        ],
+        "value": 0.37824602458653633
+      },
+      {
+        "counter": 28,
+        "purpose": [
+          1
+        ],
+        "value": 0.4281259765724478
+      },
+      {
+        "counter": 29,
+        "purpose": [
+          1
+        ],
+        "value": 0.669744869307725
+      },
+      {
+        "counter": 30,
+        "purpose": [
+          1
+        ],
+        "value": 0.8786861731443666
+      },
+      {
+        "counter": 31,
+        "purpose": [
+          1
+        ],
+        "value": 0.42088354911736103
+      },
+      {
+        "counter": 32,
+        "purpose": [
+          1
+        ],
+        "value": 0.8990737827384573
+      },
+      {
+        "counter": 33,
+        "purpose": [
+          1
+        ],
+        "value": 0.1016315094802267
+      },
+      {
+        "counter": 34,
+        "purpose": [
+          1
+        ],
+        "value": 0.1410252883732358
+      },
+      {
+        "counter": 35,
+        "purpose": [
+          1
+        ],
+        "value": 0.8098842917234074
+      },
+      {
+        "counter": 36,
+        "purpose": [
+          1
+        ],
+        "value": 0.7868088695255805
+      },
+      {
+        "counter": 37,
+        "purpose": [
+          1
+        ],
+        "value": 0.7135072449112468
+      },
+      {
+        "counter": 38,
+        "purpose": [
+          1
+        ],
+        "value": 0.9715477372654818
+      },
+      {
+        "counter": 39,
+        "purpose": [
+          1
+        ],
+        "value": 0.05423377886214997
+      },
+      {
+        "counter": 40,
+        "purpose": [
+          1
+        ],
+        "value": 0.9402694495044694
+      },
+      {
+        "counter": 41,
+        "purpose": [
+          1
+        ],
+        "value": 0.6532988666206458
+      },
+      {
+        "counter": 42,
+        "purpose": [
+          1
+        ],
+        "value": 0.37784005255944286
+      },
+      {
+        "counter": 43,
+        "purpose": [
+          1
+        ],
+        "value": 0.1150217575824296
+      },
+      {
+        "counter": 44,
+        "purpose": [
+          2
+        ],
+        "value": 0.051258549954834476
+      },
+      {
+        "counter": 45,
+        "purpose": [
+          2
+        ],
+        "value": 0.8359652819371188
+      },
+      {
+        "counter": 46,
+        "purpose": [
+          2
+        ],
+        "value": 0.8462423000913215
+      },
+      {
+        "counter": 47,
+        "purpose": [
+          2
+        ],
+        "value": 0.15011916490555588
+      },
+      {
+        "counter": 48,
+        "purpose": [
+          2
+        ],
+        "value": 0.6779745915627298
+      },
+      {
+        "counter": 49,
+        "purpose": [
+          2
+        ],
+        "value": 0.9583583071174495
+      },
+      {
+        "counter": 50,
+        "purpose": [
+          2
+        ],
+        "value": 0.38592624228755934
+      },
+      {
+        "counter": 51,
+        "purpose": [
+          2
+        ],
+        "value": 0.7351929145458137
+      },
+      {
+        "counter": 52,
+        "purpose": [
+          2
+        ],
+        "value": 0.532563213222505
+      },
+      {
+        "counter": 53,
+        "purpose": [
+          2
+        ],
+        "value": 0.12076697128205904
+      },
+      {
+        "counter": 54,
+        "purpose": [
+          2
+        ],
+        "value": 0.700195239768416
+      },
+      {
+        "counter": 55,
+        "purpose": [
+          2
+        ],
+        "value": 0.8794253639176561
+      },
+      {
+        "counter": 56,
+        "purpose": [
+          2
+        ],
+        "value": 0.4428870468992563
+      },
+      {
+        "counter": 57,
+        "purpose": [
+          2
+        ],
+        "value": 0.1526102666447111
+      },
+      {
+        "counter": 58,
+        "purpose": [
+          2
+        ],
+        "value": 0.06197517842420697
+      },
+      {
+        "counter": 59,
+        "purpose": [
+          2
+        ],
+        "value": 0.8751139349774891
+      },
+      {
+        "counter": 60,
+        "purpose": [
+          2
+        ],
+        "value": 0.9058440613321838
+      },
+      {
+        "counter": 61,
+        "purpose": [
+          2
+        ],
+        "value": 0.3663588732125288
+      },
+      {
+        "counter": 62,
+        "purpose": [
+          2
+        ],
+        "value": 0.9420683420476292
+      },
+      {
+        "counter": 63,
+        "purpose": [
+          2
+        ],
+        "value": 0.4740670903326746
+      },
+      {
+        "counter": 64,
+        "purpose": [
+          2
+        ],
+        "value": 0.6715066555528397
+      },
+      {
+        "counter": 65,
+        "purpose": [
+          2
+        ],
+        "value": 0.17432906147572258
+      },
+      {
+        "counter": 66,
+        "purpose": [
+          2
+        ],
+        "value": 0.0686393928246265
+      },
+      {
+        "counter": 67,
+        "purpose": [
+          2
+        ],
+        "value": 0.2827371736965837
+      },
+      {
+        "counter": 68,
+        "purpose": [
+          2
+        ],
+        "value": 0.0917657839938254
+      },
+      {
+        "counter": 69,
+        "purpose": [
+          2
+        ],
+        "value": 0.9941518705063835
+      },
+      {
+        "counter": 70,
+        "purpose": [
+          2
+        ],
+        "value": 0.43141257754942874
+      },
+      {
+        "counter": 71,
+        "purpose": [
+          2
+        ],
+        "value": 0.6217733321070997
+      },
+      {
+        "counter": 72,
+        "purpose": [
+          2
+        ],
+        "value": 0.5880569590183884
+      },
+      {
+        "counter": 73,
+        "purpose": [
+          2
+        ],
+        "value": 0.9134903638123169
+      },
+      {
+        "counter": 74,
+        "purpose": [
+          2
+        ],
+        "value": 0.6685819507143563
+      },
+      {
+        "counter": 75,
+        "purpose": [
+          2
+        ],
+        "value": 0.7567939588505566
+      },
+      {
+        "counter": 76,
+        "purpose": [
+          2
+        ],
+        "value": 0.6634762185385876
+      },
+      {
+        "counter": 77,
+        "purpose": [
+          2
+        ],
+        "value": 0.22997443712116283
+      },
+      {
+        "counter": 78,
+        "purpose": [
+          2
+        ],
+        "value": 0.4841394965435908
+      },
+      {
+        "counter": 79,
+        "purpose": [
+          2
+        ],
+        "value": 0.85813382700538
+      },
+      {
+        "counter": 80,
+        "purpose": [
+          2
+        ],
+        "value": 0.9650448478555423
+      },
+      {
+        "counter": 81,
+        "purpose": [
+          2
+        ],
+        "value": 0.34941172171608426
+      },
+      {
+        "counter": 82,
+        "purpose": [
+          2
+        ],
+        "value": 0.3817220397201836
+      },
+      {
+        "counter": 83,
+        "purpose": [
+          2
+        ],
+        "value": 0.24630462098889183
+      },
+      {
+        "counter": 84,
+        "purpose": [
+          2
+        ],
+        "value": 0.22528689962167625
+      },
+      {
+        "counter": 85,
+        "purpose": [
+          2
+        ],
+        "value": 0.16441826663386594
+      },
+      {
+        "counter": 86,
+        "purpose": [
+          2
+        ],
+        "value": 0.17233809566224412
+      },
+      {
+        "counter": 87,
+        "purpose": [
+          2
+        ],
+        "value": 0.16627332535287576
+      },
+      {
+        "counter": 88,
+        "purpose": [
+          2
+        ],
+        "value": 0.45974060167920194
+      },
+      {
+        "counter": 89,
+        "purpose": [
+          2
+        ],
+        "value": 0.7060849292440253
+      },
+      {
+        "counter": 90,
+        "purpose": [
+          2
+        ],
+        "value": 0.5746816938095044
+      },
+      {
+        "counter": 91,
+        "purpose": [
+          2
+        ],
+        "value": 0.6501453428080799
+      },
+      {
+        "counter": 92,
+        "purpose": [
+          2
+        ],
+        "value": 0.6542872882546547
+      },
+      {
+        "counter": 93,
+        "purpose": [
+          2
+        ],
+        "value": 0.9545647951075493
+      },
+      {
+        "counter": 94,
+        "purpose": [
+          2
+        ],
+        "value": 0.4998894026987647
+      },
+      {
+        "counter": 95,
+        "purpose": [
+          2
+        ],
+        "value": 0.2091983468631362
+      },
+      {
+        "counter": 96,
+        "purpose": [
+          2
+        ],
+        "value": 0.5789858425043909
+      },
+      {
+        "counter": 97,
+        "purpose": [
+          2
+        ],
+        "value": 0.2645227611445512
+      },
+      {
+        "counter": 98,
+        "purpose": [
+          2
+        ],
+        "value": 0.151135285810995
+      },
+      {
+        "counter": 99,
+        "purpose": [
+          2
+        ],
+        "value": 0.26862585088936775
+      },
+      {
+        "counter": 100,
+        "purpose": [
+          2
+        ],
+        "value": 0.3242965218630799
+      },
+      {
+        "counter": 101,
+        "purpose": [
+          3
+        ],
+        "value": 0.3404610933859299
+      },
+      {
+        "counter": 102,
+        "purpose": [
+          3
+        ],
+        "value": 0.7443094079351259
+      },
+      {
+        "counter": 103,
+        "purpose": [
+          3
+        ],
+        "value": 0.9291332044967578
+      },
+      {
+        "counter": 104,
+        "purpose": [
+          3
+        ],
+        "value": 0.4126155566690213
+      },
+      {
+        "counter": 105,
+        "purpose": [
+          3
+        ],
+        "value": 0.5453475281124389
+      },
+      {
+        "counter": 106,
+        "purpose": [
+          4
+        ],
+        "value": 0.7929944272556755
+      },
+      {
+        "counter": 107,
+        "purpose": [
+          4
+        ],
+        "value": 0.130294926871805
+      },
+      {
+        "counter": 108,
+        "purpose": [
+          4
+        ],
+        "value": 0.6139010512112532
+      },
+      {
+        "counter": 109,
+        "purpose": [
+          4
+        ],
+        "value": 0.2468618441658461
+      },
+      {
+        "counter": 110,
+        "purpose": [
+          4
+        ],
+        "value": 0.42853893221111283
+      }
+    ],
+    "aiTurnPlanRandomCounter": 0,
+    "aiTurnPlanRandomDrawRecords": [],
+    "activeSide": "runner",
+    "phase": "runner_action_phase",
+    "timingPoint": "runner_action.main",
+    "corp": {
+      "identity": "cs",
+      "credits": 6,
+      "clicks": 0,
+      "maxHandSize": 5,
+      "badPublicity": 0,
+      "hq": [
+        "c3mt",
+        "c3mu",
+        "c3mv",
+        "cwp_4"
+      ],
+      "rd": [
+        "cwp_5",
+        "cwp_6",
+        "cwp_7",
+        "cwp_8",
+        "cwp_9",
+        "cwp_a",
+        "cwp_b",
+        "cwp_c",
+        "cwp_d",
+        "cwp_e",
+        "cwp_f",
+        "cwp_g",
+        "cwp_h",
+        "cwp_i",
+        "cwp_j",
+        "cwp_k",
+        "cwp_l",
+        "cwp_m",
+        "cwp_n",
+        "cwp_o",
+        "cwp_p",
+        "cwp_q",
+        "cwp_r",
+        "cwp_s",
+        "cwp_t",
+        "cwp_u"
+      ],
+      "archives": [
+        "c34u",
+        "c34t"
+      ],
+      "scoreArea": [],
+      "servers": [
+        {
+          "id": "hq",
+          "kind": "hq",
+          "label": "hq",
+          "ice": [
+            "cjq",
+            "cn3",
+            "hhq.i2"
+          ],
+          "root": []
+        },
+        {
+          "id": "rd",
+          "kind": "rd",
+          "label": "rd",
+          "ice": [
+            "ck5",
+            "ck6"
+          ],
+          "root": []
+        },
+        {
+          "id": "archives",
+          "kind": "archives",
+          "label": "archives",
+          "ice": [],
+          "root": [
+            "c3km",
+            "c3jx",
+            "c3jy",
+            "c3lh"
+          ]
+        },
+        {
+          "id": "r1",
+          "kind": "remote",
+          "label": "r1",
+          "ice": [
+            "hr1.i0",
+            "hr1.i1",
+            "hr1.i2"
+          ],
+          "root": []
+        }
+      ]
+    },
+    "runner": {
+      "identity": "c3mg",
+      "credits": 6,
+      "clicks": 4,
+      "maxHandSize": 5,
+      "coreDamage": 0,
+      "tags": 0,
+      "memoryUsed": 1,
+      "memoryLimit": 4,
+      "grip": [
+        "c1w3",
+        "c1l5",
+        "c27d",
+        "c2eq"
+      ],
+      "stack": [
+        "c1e9",
+        "c1ea",
+        "c1ex",
+        "c1n6",
+        "c1rl",
+        "c1rm",
+        "c1rt",
+        "c1ru",
+        "c1s1",
+        "c1sq",
+        "c1sr",
+        "c1u9",
+        "c1w2",
+        "c1w9",
+        "c1wa",
+        "c1wb",
+        "c1wq",
+        "c1z5",
+        "c1z6",
+        "c1z7",
+        "c261",
+        "c262",
+        "c2a1",
+        "c2bt",
+        "c2du",
+        "c2eh",
+        "c2ep",
+        "c2ex",
+        "c2ey",
+        "c2g1",
+        "c2g3"
+      ],
+      "heap": [
+        "c1wp",
+        "c1wr",
+        "c2g2",
+        "c1w1",
+        "c1sp",
+        "c22h",
+        "c22i",
+        "c2er"
+      ],
+      "scoreArea": [
+        "c2j1"
+      ],
+      "rig": {
+        "programs": [
+          "c1n5"
+        ],
+        "hardware": [],
+        "resources": [
+          "c2dt"
+        ]
+      }
+    },
+    "specialZones": {
+      "setAside": [],
+      "removedFromGame": []
+    },
+    "cardInstances": {
+      "c1e9": {
+        "instanceId": "c1e9",
+        "definitionId": 226,
+        "owner": "runner",
+        "controller": "runner",
+        "zone": {
+          "side": "runner",
+          "zone": "stack"
+        },
+        "faceup": false,
+        "rezzed": false,
+        "advancementCounters": 0,
+        "strengthModifier": 0
+      },
+      "c1ea": {
+        "instanceId": "c1ea",
+        "definitionId": 226,
+        "owner": "runner",
+        "controller": "runner",
+        "zone": {
+          "side": "runner",
+          "zone": "stack"
+        },
+        "faceup": false,
+        "rezzed": false,
+        "advancementCounters": 0,
+        "strengthModifier": 0
+      },
+      "c1ex": {
+        "instanceId": "c1ex",
+        "definitionId": 229,
+        "owner": "runner",
+        "controller": "runner",
+        "zone": {
+          "side": "runner",
+          "zone": "stack"
+        },
+        "faceup": false,
+        "rezzed": false,
+        "advancementCounters": 0,
+        "strengthModifier": 0
+      },
+      "c1l5": {
+        "instanceId": "c1l5",
+        "definitionId": 257,
+        "owner": "runner",
+        "controller": "runner",
+        "zone": {
+          "side": "runner",
+          "zone": "grip"
+        },
+        "faceup": true,
+        "rezzed": false,
+        "advancementCounters": 0,
+        "strengthModifier": 0,
+        "counters": {}
+      },
+      "c1n5": {
+        "instanceId": "c1n5",
+        "definitionId": 266,
+        "owner": "runner",
+        "controller": "runner",
+        "zone": {
+          "side": "runner",
+          "zone": "rig"
+        },
+        "faceup": true,
+        "rezzed": true,
+        "advancementCounters": 0,
+        "strengthModifier": 0,
+        "counters": {}
+      },
+      "c1n6": {
+        "instanceId": "c1n6",
+        "definitionId": 266,
+        "owner": "runner",
+        "controller": "runner",
+        "zone": {
+          "side": "runner",
+          "zone": "stack"
+        },
+        "faceup": false,
+        "rezzed": false,
+        "advancementCounters": 0,
+        "strengthModifier": 0
+      },
+      "c1rl": {
+        "instanceId": "c1rl",
+        "definitionId": 286,
+        "owner": "runner",
+        "controller": "runner",
+        "zone": {
+          "side": "runner",
+          "zone": "stack"
+        },
+        "faceup": false,
+        "rezzed": false,
+        "advancementCounters": 0,
+        "strengthModifier": 0
+      },
+      "c1rm": {
+        "instanceId": "c1rm",
+        "definitionId": 286,
+        "owner": "runner",
+        "controller": "runner",
+        "zone": {
+          "side": "runner",
+          "zone": "stack"
+        },
+        "faceup": false,
+        "rezzed": false,
+        "advancementCounters": 0,
+        "strengthModifier": 0
+      },
+      "c1rt": {
+        "instanceId": "c1rt",
+        "definitionId": 287,
+        "owner": "runner",
+        "controller": "runner",
+        "zone": {
+          "side": "runner",
+          "zone": "stack"
+        },
+        "faceup": false,
+        "rezzed": false,
+        "advancementCounters": 0,
+        "strengthModifier": 0
+      },
+      "c1ru": {
+        "instanceId": "c1ru",
+        "definitionId": 287,
+        "owner": "runner",
+        "controller": "runner",
+        "zone": {
+          "side": "runner",
+          "zone": "stack"
+        },
+        "faceup": false,
+        "rezzed": false,
+        "advancementCounters": 0,
+        "strengthModifier": 0
+      },
+      "c1s1": {
+        "instanceId": "c1s1",
+        "definitionId": 288,
+        "owner": "runner",
+        "controller": "runner",
+        "zone": {
+          "side": "runner",
+          "zone": "stack"
+        },
+        "faceup": false,
+        "rezzed": false,
+        "advancementCounters": 0,
+        "strengthModifier": 0
+      },
+      "c1sp": {
+        "instanceId": "c1sp",
+        "definitionId": 291,
+        "owner": "runner",
+        "controller": "runner",
+        "zone": {
+          "side": "runner",
+          "zone": "heap"
+        },
+        "faceup": true,
+        "rezzed": true,
+        "advancementCounters": 0,
+        "strengthModifier": 0,
+        "counters": {}
+      },
+      "c1sq": {
+        "instanceId": "c1sq",
+        "definitionId": 291,
+        "owner": "runner",
+        "controller": "runner",
+        "zone": {
+          "side": "runner",
+          "zone": "stack"
+        },
+        "faceup": false,
+        "rezzed": false,
+        "advancementCounters": 0,
+        "strengthModifier": 0
+      },
+      "c1sr": {
+        "instanceId": "c1sr",
+        "definitionId": 291,
+        "owner": "runner",
+        "controller": "runner",
+        "zone": {
+          "side": "runner",
+          "zone": "stack"
+        },
+        "faceup": false,
+        "rezzed": false,
+        "advancementCounters": 0,
+        "strengthModifier": 0
+      },
+      "c1u9": {
+        "instanceId": "c1u9",
+        "definitionId": 298,
+        "owner": "runner",
+        "controller": "runner",
+        "zone": {
+          "side": "runner",
+          "zone": "stack"
+        },
+        "faceup": false,
+        "rezzed": false,
+        "advancementCounters": 0,
+        "strengthModifier": 0
+      },
+      "c1w1": {
+        "instanceId": "c1w1",
+        "definitionId": 306,
+        "owner": "runner",
+        "controller": "runner",
+        "zone": {
+          "side": "runner",
+          "zone": "heap"
+        },
+        "faceup": true,
+        "rezzed": true,
+        "advancementCounters": 0,
+        "strengthModifier": 0,
+        "counters": {}
+      },
+      "c1w2": {
+        "instanceId": "c1w2",
+        "definitionId": 306,
+        "owner": "runner",
+        "controller": "runner",
+        "zone": {
+          "side": "runner",
+          "zone": "stack"
+        },
+        "faceup": false,
+        "rezzed": false,
+        "advancementCounters": 0,
+        "strengthModifier": 0
+      },
+      "c1w3": {
+        "instanceId": "c1w3",
+        "definitionId": 306,
+        "owner": "runner",
+        "controller": "runner",
+        "zone": {
+          "side": "runner",
+          "zone": "grip"
+        },
+        "faceup": true,
+        "rezzed": false,
+        "advancementCounters": 0,
+        "strengthModifier": 0,
+        "counters": {}
+      },
+      "c1w9": {
+        "instanceId": "c1w9",
+        "definitionId": 307,
+        "owner": "runner",
+        "controller": "runner",
+        "zone": {
+          "side": "runner",
+          "zone": "stack"
+        },
+        "faceup": false,
+        "rezzed": false,
+        "advancementCounters": 0,
+        "strengthModifier": 0
+      },
+      "c1wa": {
+        "instanceId": "c1wa",
+        "definitionId": 307,
+        "owner": "runner",
+        "controller": "runner",
+        "zone": {
+          "side": "runner",
+          "zone": "stack"
+        },
+        "faceup": false,
+        "rezzed": false,
+        "advancementCounters": 0,
+        "strengthModifier": 0
+      },
+      "c1wb": {
+        "instanceId": "c1wb",
+        "definitionId": 307,
+        "owner": "runner",
+        "controller": "runner",
+        "zone": {
+          "side": "runner",
+          "zone": "stack"
+        },
+        "faceup": false,
+        "rezzed": false,
+        "advancementCounters": 0,
+        "strengthModifier": 0
+      },
+      "c1wp": {
+        "instanceId": "c1wp",
+        "definitionId": 309,
+        "owner": "runner",
+        "controller": "runner",
+        "zone": {
+          "side": "runner",
+          "zone": "heap"
+        },
+        "faceup": true,
+        "rezzed": true,
+        "advancementCounters": 0,
+        "strengthModifier": 0,
+        "counters": {}
+      },
+      "c1wq": {
+        "instanceId": "c1wq",
+        "definitionId": 309,
+        "owner": "runner",
+        "controller": "runner",
+        "zone": {
+          "side": "runner",
+          "zone": "stack"
+        },
+        "faceup": false,
+        "rezzed": false,
+        "advancementCounters": 0,
+        "strengthModifier": 0
+      },
+      "c1wr": {
+        "instanceId": "c1wr",
+        "definitionId": 309,
+        "owner": "runner",
+        "controller": "runner",
+        "zone": {
+          "side": "runner",
+          "zone": "heap"
+        },
+        "faceup": true,
+        "rezzed": true,
+        "advancementCounters": 0,
+        "strengthModifier": 0,
+        "counters": {}
+      },
+      "c1z5": {
+        "instanceId": "c1z5",
+        "definitionId": 320,
+        "owner": "runner",
+        "controller": "runner",
+        "zone": {
+          "side": "runner",
+          "zone": "stack"
+        },
+        "faceup": false,
+        "rezzed": false,
+        "advancementCounters": 0,
+        "strengthModifier": 0
+      },
+      "c1z6": {
+        "instanceId": "c1z6",
+        "definitionId": 320,
+        "owner": "runner",
+        "controller": "runner",
+        "zone": {
+          "side": "runner",
+          "zone": "stack"
+        },
+        "faceup": false,
+        "rezzed": false,
+        "advancementCounters": 0,
+        "strengthModifier": 0
+      },
+      "c1z7": {
+        "instanceId": "c1z7",
+        "definitionId": 320,
+        "owner": "runner",
+        "controller": "runner",
+        "zone": {
+          "side": "runner",
+          "zone": "stack"
+        },
+        "faceup": false,
+        "rezzed": false,
+        "advancementCounters": 0,
+        "strengthModifier": 0
+      },
+      "c22h": {
+        "instanceId": "c22h",
+        "definitionId": 335,
+        "owner": "runner",
+        "controller": "runner",
+        "zone": {
+          "side": "runner",
+          "zone": "heap"
+        },
+        "faceup": true,
+        "rezzed": true,
+        "advancementCounters": 0,
+        "strengthModifier": 0,
+        "counters": {}
+      },
+      "c22i": {
+        "instanceId": "c22i",
+        "definitionId": 335,
+        "owner": "runner",
+        "controller": "runner",
+        "zone": {
+          "side": "runner",
+          "zone": "heap"
+        },
+        "faceup": true,
+        "rezzed": true,
+        "advancementCounters": 0,
+        "strengthModifier": 0,
+        "counters": {}
+      },
+      "c261": {
+        "instanceId": "c261",
+        "definitionId": 351,
+        "owner": "runner",
+        "controller": "runner",
+        "zone": {
+          "side": "runner",
+          "zone": "stack"
+        },
+        "faceup": false,
+        "rezzed": false,
+        "advancementCounters": 0,
+        "strengthModifier": 0
+      },
+      "c262": {
+        "instanceId": "c262",
+        "definitionId": 351,
+        "owner": "runner",
+        "controller": "runner",
+        "zone": {
+          "side": "runner",
+          "zone": "stack"
+        },
+        "faceup": false,
+        "rezzed": false,
+        "advancementCounters": 0,
+        "strengthModifier": 0
+      },
+      "c27d": {
+        "instanceId": "c27d",
+        "definitionId": 357,
+        "owner": "runner",
+        "controller": "runner",
+        "zone": {
+          "side": "runner",
+          "zone": "grip"
+        },
+        "faceup": true,
+        "rezzed": false,
+        "advancementCounters": 0,
+        "strengthModifier": 0,
+        "counters": {}
+      },
+      "c2a1": {
+        "instanceId": "c2a1",
+        "definitionId": 369,
+        "owner": "runner",
+        "controller": "runner",
+        "zone": {
+          "side": "runner",
+          "zone": "stack"
+        },
+        "faceup": false,
+        "rezzed": false,
+        "advancementCounters": 0,
+        "strengthModifier": 0
+      },
+      "c2bt": {
+        "instanceId": "c2bt",
+        "definitionId": 377,
+        "owner": "runner",
+        "controller": "runner",
+        "zone": {
+          "side": "runner",
+          "zone": "stack"
+        },
+        "faceup": false,
+        "rezzed": false,
+        "advancementCounters": 0,
+        "strengthModifier": 0
+      },
+      "c2dt": {
+        "instanceId": "c2dt",
+        "definitionId": 386,
+        "owner": "runner",
+        "controller": "runner",
+        "zone": {
+          "side": "runner",
+          "zone": "rig"
+        },
+        "faceup": true,
+        "rezzed": true,
+        "advancementCounters": 0,
+        "strengthModifier": 0,
+        "counters": {
+          "bit": 11
+        }
+      },
+      "c2du": {
+        "instanceId": "c2du",
+        "definitionId": 386,
+        "owner": "runner",
+        "controller": "runner",
+        "zone": {
+          "side": "runner",
+          "zone": "stack"
+        },
+        "faceup": false,
+        "rezzed": false,
+        "advancementCounters": 0,
+        "strengthModifier": 0
+      },
+      "c2eh": {
+        "instanceId": "c2eh",
+        "definitionId": 389,
+        "owner": "runner",
+        "controller": "runner",
+        "zone": {
+          "side": "runner",
+          "zone": "stack"
+        },
+        "faceup": false,
+        "rezzed": false,
+        "advancementCounters": 0,
+        "strengthModifier": 0
+      },
+      "c2ep": {
+        "instanceId": "c2ep",
+        "definitionId": 390,
+        "owner": "runner",
+        "controller": "runner",
+        "zone": {
+          "side": "runner",
+          "zone": "stack"
+        },
+        "faceup": false,
+        "rezzed": false,
+        "advancementCounters": 0,
+        "strengthModifier": 0
+      },
+      "c2eq": {
+        "instanceId": "c2eq",
+        "definitionId": 390,
+        "owner": "runner",
+        "controller": "runner",
+        "zone": {
+          "side": "runner",
+          "zone": "grip"
+        },
+        "faceup": true,
+        "rezzed": false,
+        "advancementCounters": 0,
+        "strengthModifier": 0,
+        "counters": {}
+      },
+      "c2er": {
+        "instanceId": "c2er",
+        "definitionId": 390,
+        "owner": "runner",
+        "controller": "runner",
+        "zone": {
+          "side": "runner",
+          "zone": "heap"
+        },
+        "faceup": true,
+        "rezzed": true,
+        "advancementCounters": 0,
+        "strengthModifier": 0,
+        "counters": {}
+      },
+      "c2ex": {
+        "instanceId": "c2ex",
+        "definitionId": 391,
+        "owner": "runner",
+        "controller": "runner",
+        "zone": {
+          "side": "runner",
+          "zone": "stack"
+        },
+        "faceup": false,
+        "rezzed": false,
+        "advancementCounters": 0,
+        "strengthModifier": 0
+      },
+      "c2ey": {
+        "instanceId": "c2ey",
+        "definitionId": 391,
+        "owner": "runner",
+        "controller": "runner",
+        "zone": {
+          "side": "runner",
+          "zone": "stack"
+        },
+        "faceup": false,
+        "rezzed": false,
+        "advancementCounters": 0,
+        "strengthModifier": 0
+      },
+      "c2g1": {
+        "instanceId": "c2g1",
+        "definitionId": 396,
+        "owner": "runner",
+        "controller": "runner",
+        "zone": {
+          "side": "runner",
+          "zone": "stack"
+        },
+        "faceup": false,
+        "rezzed": false,
+        "advancementCounters": 0,
+        "strengthModifier": 0
+      },
+      "c2g2": {
+        "instanceId": "c2g2",
+        "definitionId": 396,
+        "owner": "runner",
+        "controller": "runner",
+        "zone": {
+          "side": "runner",
+          "zone": "heap"
+        },
+        "faceup": true,
+        "rezzed": true,
+        "advancementCounters": 0,
+        "strengthModifier": 0,
+        "counters": {}
+      },
+      "c2g3": {
+        "instanceId": "c2g3",
+        "definitionId": 396,
+        "owner": "runner",
+        "controller": "runner",
+        "zone": {
+          "side": "runner",
+          "zone": "stack"
+        },
+        "faceup": false,
+        "rezzed": false,
+        "advancementCounters": 0,
+        "strengthModifier": 0
+      },
+      "c3mt": {
+        "instanceId": "c3mt",
+        "definitionId": 588,
+        "owner": "corp",
+        "controller": "corp",
+        "zone": {
+          "side": "corp",
+          "zone": "hq"
+        },
+        "faceup": false,
+        "rezzed": false,
+        "advancementCounters": 0,
+        "strengthModifier": 0
+      },
+      "c3mu": {
+        "instanceId": "c3mu",
+        "definitionId": 588,
+        "owner": "corp",
+        "controller": "corp",
+        "zone": {
+          "side": "corp",
+          "zone": "hq"
+        },
+        "faceup": false,
+        "rezzed": false,
+        "advancementCounters": 0,
+        "strengthModifier": 0
+      },
+      "c3mv": {
+        "instanceId": "c3mv",
+        "definitionId": 588,
+        "owner": "corp",
+        "controller": "corp",
+        "zone": {
+          "side": "corp",
+          "zone": "hq"
+        },
+        "faceup": false,
+        "rezzed": false,
+        "advancementCounters": 0,
+        "strengthModifier": 0
+      },
+      "cwp_4": {
+        "instanceId": "cwp_4",
+        "definitionId": 588,
+        "owner": "corp",
+        "controller": "corp",
+        "zone": {
+          "side": "corp",
+          "zone": "hq"
+        },
+        "faceup": false,
+        "rezzed": false,
+        "advancementCounters": 0,
+        "strengthModifier": 0
+      },
+      "cwp_5": {
+        "instanceId": "cwp_5",
+        "definitionId": 588,
+        "owner": "corp",
+        "controller": "corp",
+        "zone": {
+          "side": "corp",
+          "zone": "rd"
+        },
+        "faceup": false,
+        "rezzed": false,
+        "advancementCounters": 0,
+        "strengthModifier": 0
+      },
+      "cwp_6": {
+        "instanceId": "cwp_6",
+        "definitionId": 588,
+        "owner": "corp",
+        "controller": "corp",
+        "zone": {
+          "side": "corp",
+          "zone": "rd"
+        },
+        "faceup": false,
+        "rezzed": false,
+        "advancementCounters": 0,
+        "strengthModifier": 0
+      },
+      "cwp_7": {
+        "instanceId": "cwp_7",
+        "definitionId": 588,
+        "owner": "corp",
+        "controller": "corp",
+        "zone": {
+          "side": "corp",
+          "zone": "rd"
+        },
+        "faceup": false,
+        "rezzed": false,
+        "advancementCounters": 0,
+        "strengthModifier": 0
+      },
+      "cwp_8": {
+        "instanceId": "cwp_8",
+        "definitionId": 588,
+        "owner": "corp",
+        "controller": "corp",
+        "zone": {
+          "side": "corp",
+          "zone": "rd"
+        },
+        "faceup": false,
+        "rezzed": false,
+        "advancementCounters": 0,
+        "strengthModifier": 0
+      },
+      "cwp_9": {
+        "instanceId": "cwp_9",
+        "definitionId": 588,
+        "owner": "corp",
+        "controller": "corp",
+        "zone": {
+          "side": "corp",
+          "zone": "rd"
+        },
+        "faceup": false,
+        "rezzed": false,
+        "advancementCounters": 0,
+        "strengthModifier": 0
+      },
+      "cwp_a": {
+        "instanceId": "cwp_a",
+        "definitionId": 588,
+        "owner": "corp",
+        "controller": "corp",
+        "zone": {
+          "side": "corp",
+          "zone": "rd"
+        },
+        "faceup": false,
+        "rezzed": false,
+        "advancementCounters": 0,
+        "strengthModifier": 0
+      },
+      "cwp_b": {
+        "instanceId": "cwp_b",
+        "definitionId": 588,
+        "owner": "corp",
+        "controller": "corp",
+        "zone": {
+          "side": "corp",
+          "zone": "rd"
+        },
+        "faceup": false,
+        "rezzed": false,
+        "advancementCounters": 0,
+        "strengthModifier": 0
+      },
+      "cwp_c": {
+        "instanceId": "cwp_c",
+        "definitionId": 588,
+        "owner": "corp",
+        "controller": "corp",
+        "zone": {
+          "side": "corp",
+          "zone": "rd"
+        },
+        "faceup": false,
+        "rezzed": false,
+        "advancementCounters": 0,
+        "strengthModifier": 0
+      },
+      "cwp_d": {
+        "instanceId": "cwp_d",
+        "definitionId": 588,
+        "owner": "corp",
+        "controller": "corp",
+        "zone": {
+          "side": "corp",
+          "zone": "rd"
+        },
+        "faceup": false,
+        "rezzed": false,
+        "advancementCounters": 0,
+        "strengthModifier": 0
+      },
+      "cwp_e": {
+        "instanceId": "cwp_e",
+        "definitionId": 588,
+        "owner": "corp",
+        "controller": "corp",
+        "zone": {
+          "side": "corp",
+          "zone": "rd"
+        },
+        "faceup": false,
+        "rezzed": false,
+        "advancementCounters": 0,
+        "strengthModifier": 0
+      },
+      "cwp_f": {
+        "instanceId": "cwp_f",
+        "definitionId": 588,
+        "owner": "corp",
+        "controller": "corp",
+        "zone": {
+          "side": "corp",
+          "zone": "rd"
+        },
+        "faceup": false,
+        "rezzed": false,
+        "advancementCounters": 0,
+        "strengthModifier": 0
+      },
+      "cwp_g": {
+        "instanceId": "cwp_g",
+        "definitionId": 588,
+        "owner": "corp",
+        "controller": "corp",
+        "zone": {
+          "side": "corp",
+          "zone": "rd"
+        },
+        "faceup": false,
+        "rezzed": false,
+        "advancementCounters": 0,
+        "strengthModifier": 0
+      },
+      "cwp_h": {
+        "instanceId": "cwp_h",
+        "definitionId": 588,
+        "owner": "corp",
+        "controller": "corp",
+        "zone": {
+          "side": "corp",
+          "zone": "rd"
+        },
+        "faceup": false,
+        "rezzed": false,
+        "advancementCounters": 0,
+        "strengthModifier": 0
+      },
+      "cwp_i": {
+        "instanceId": "cwp_i",
+        "definitionId": 588,
+        "owner": "corp",
+        "controller": "corp",
+        "zone": {
+          "side": "corp",
+          "zone": "rd"
+        },
+        "faceup": false,
+        "rezzed": false,
+        "advancementCounters": 0,
+        "strengthModifier": 0
+      },
+      "cwp_j": {
+        "instanceId": "cwp_j",
+        "definitionId": 588,
+        "owner": "corp",
+        "controller": "corp",
+        "zone": {
+          "side": "corp",
+          "zone": "rd"
+        },
+        "faceup": false,
+        "rezzed": false,
+        "advancementCounters": 0,
+        "strengthModifier": 0
+      },
+      "cwp_k": {
+        "instanceId": "cwp_k",
+        "definitionId": 588,
+        "owner": "corp",
+        "controller": "corp",
+        "zone": {
+          "side": "corp",
+          "zone": "rd"
+        },
+        "faceup": false,
+        "rezzed": false,
+        "advancementCounters": 0,
+        "strengthModifier": 0
+      },
+      "cwp_l": {
+        "instanceId": "cwp_l",
+        "definitionId": 588,
+        "owner": "corp",
+        "controller": "corp",
+        "zone": {
+          "side": "corp",
+          "zone": "rd"
+        },
+        "faceup": false,
+        "rezzed": false,
+        "advancementCounters": 0,
+        "strengthModifier": 0
+      },
+      "cwp_m": {
+        "instanceId": "cwp_m",
+        "definitionId": 588,
+        "owner": "corp",
+        "controller": "corp",
+        "zone": {
+          "side": "corp",
+          "zone": "rd"
+        },
+        "faceup": false,
+        "rezzed": false,
+        "advancementCounters": 0,
+        "strengthModifier": 0
+      },
+      "cwp_n": {
+        "instanceId": "cwp_n",
+        "definitionId": 588,
+        "owner": "corp",
+        "controller": "corp",
+        "zone": {
+          "side": "corp",
+          "zone": "rd"
+        },
+        "faceup": false,
+        "rezzed": false,
+        "advancementCounters": 0,
+        "strengthModifier": 0
+      },
+      "cwp_o": {
+        "instanceId": "cwp_o",
+        "definitionId": 588,
+        "owner": "corp",
+        "controller": "corp",
+        "zone": {
+          "side": "corp",
+          "zone": "rd"
+        },
+        "faceup": false,
+        "rezzed": false,
+        "advancementCounters": 0,
+        "strengthModifier": 0
+      },
+      "cwp_p": {
+        "instanceId": "cwp_p",
+        "definitionId": 588,
+        "owner": "corp",
+        "controller": "corp",
+        "zone": {
+          "side": "corp",
+          "zone": "rd"
+        },
+        "faceup": false,
+        "rezzed": false,
+        "advancementCounters": 0,
+        "strengthModifier": 0
+      },
+      "cwp_q": {
+        "instanceId": "cwp_q",
+        "definitionId": 588,
+        "owner": "corp",
+        "controller": "corp",
+        "zone": {
+          "side": "corp",
+          "zone": "rd"
+        },
+        "faceup": false,
+        "rezzed": false,
+        "advancementCounters": 0,
+        "strengthModifier": 0
+      },
+      "cwp_r": {
+        "instanceId": "cwp_r",
+        "definitionId": 588,
+        "owner": "corp",
+        "controller": "corp",
+        "zone": {
+          "side": "corp",
+          "zone": "rd"
+        },
+        "faceup": false,
+        "rezzed": false,
+        "advancementCounters": 0,
+        "strengthModifier": 0
+      },
+      "cwp_s": {
+        "instanceId": "cwp_s",
+        "definitionId": 588,
+        "owner": "corp",
+        "controller": "corp",
+        "zone": {
+          "side": "corp",
+          "zone": "rd"
+        },
+        "faceup": false,
+        "rezzed": false,
+        "advancementCounters": 0,
+        "strengthModifier": 0
+      },
+      "cwp_t": {
+        "instanceId": "cwp_t",
+        "definitionId": 588,
+        "owner": "corp",
+        "controller": "corp",
+        "zone": {
+          "side": "corp",
+          "zone": "rd"
+        },
+        "faceup": false,
+        "rezzed": false,
+        "advancementCounters": 0,
+        "strengthModifier": 0
+      },
+      "cwp_u": {
+        "instanceId": "cwp_u",
+        "definitionId": 588,
+        "owner": "corp",
+        "controller": "corp",
+        "zone": {
+          "side": "corp",
+          "zone": "rd"
+        },
+        "faceup": false,
+        "rezzed": false,
+        "advancementCounters": 0,
+        "strengthModifier": 0
+      },
+      "c3mg": {
+        "instanceId": "c3mg",
+        "definitionId": 587,
+        "owner": "runner",
+        "controller": "runner",
+        "zone": {
+          "side": "runner",
+          "zone": "grip"
+        },
+        "faceup": true,
+        "rezzed": false,
+        "advancementCounters": 0,
+        "strengthModifier": 0,
+        "counters": {}
+      },
+      "cs": {
+        "instanceId": "cs",
+        "definitionId": 3,
+        "owner": "corp",
+        "controller": "corp",
+        "zone": {
+          "side": "corp",
+          "zone": "hq"
+        },
+        "faceup": true,
+        "rezzed": false,
+        "advancementCounters": 0,
+        "strengthModifier": 0,
+        "counters": {}
+      },
+      "c2j1": {
+        "instanceId": "c2j1",
+        "definitionId": 409,
+        "owner": "corp",
+        "controller": "corp",
+        "zone": {
+          "side": "runner",
+          "zone": "scoreArea"
+        },
+        "faceup": true,
+        "rezzed": true,
+        "advancementCounters": 0,
+        "strengthModifier": 0,
+        "counters": {}
+      },
+      "cjq": {
+        "instanceId": "cjq",
+        "definitionId": 88,
+        "owner": "corp",
+        "controller": "corp",
+        "zone": {
+          "side": "corp",
+          "zone": "serverIce",
+          "serverId": "hq"
+        },
+        "faceup": true,
+        "rezzed": true,
+        "advancementCounters": 0,
+        "strengthModifier": 1,
+        "counters": {}
+      },
+      "cn3": {
+        "instanceId": "cn3",
+        "definitionId": 103,
+        "owner": "corp",
+        "controller": "corp",
+        "zone": {
+          "side": "corp",
+          "zone": "serverIce",
+          "serverId": "hq"
+        },
+        "faceup": true,
+        "rezzed": true,
+        "advancementCounters": 0,
+        "strengthModifier": 0,
+        "counters": {}
+      },
+      "hhq.i2": {
+        "instanceId": "hhq.i2",
+        "definitionId": 89,
+        "owner": "corp",
+        "controller": "corp",
+        "zone": {
+          "side": "corp",
+          "zone": "serverIce",
+          "serverId": "hq"
+        },
+        "faceup": false,
+        "rezzed": false,
+        "advancementCounters": 0,
+        "strengthModifier": 0,
+        "counters": {}
+      },
+      "ck5": {
+        "instanceId": "ck5",
+        "definitionId": 90,
+        "owner": "corp",
+        "controller": "corp",
+        "zone": {
+          "side": "corp",
+          "zone": "serverIce",
+          "serverId": "rd"
+        },
+        "faceup": true,
+        "rezzed": true,
+        "advancementCounters": 0,
+        "strengthModifier": 0,
+        "counters": {}
+      },
+      "ck6": {
+        "instanceId": "ck6",
+        "definitionId": 90,
+        "owner": "corp",
+        "controller": "corp",
+        "zone": {
+          "side": "corp",
+          "zone": "serverIce",
+          "serverId": "rd"
+        },
+        "faceup": true,
+        "rezzed": true,
+        "advancementCounters": 0,
+        "strengthModifier": 0,
+        "counters": {}
+      },
+      "c3km": {
+        "instanceId": "c3km",
+        "definitionId": 578,
+        "owner": "corp",
+        "controller": "corp",
+        "zone": {
+          "side": "corp",
+          "zone": "serverRoot",
+          "serverId": "archives"
+        },
+        "faceup": true,
+        "rezzed": true,
+        "advancementCounters": 0,
+        "strengthModifier": 0,
+        "counters": {}
+      },
+      "c3jx": {
+        "instanceId": "c3jx",
+        "definitionId": 575,
+        "owner": "corp",
+        "controller": "corp",
+        "zone": {
+          "side": "corp",
+          "zone": "serverRoot",
+          "serverId": "archives"
+        },
+        "faceup": true,
+        "rezzed": true,
+        "advancementCounters": 0,
+        "strengthModifier": 0,
+        "counters": {}
+      },
+      "c3jy": {
+        "instanceId": "c3jy",
+        "definitionId": 575,
+        "owner": "corp",
+        "controller": "corp",
+        "zone": {
+          "side": "corp",
+          "zone": "serverRoot",
+          "serverId": "archives"
+        },
+        "faceup": true,
+        "rezzed": true,
+        "advancementCounters": 0,
+        "strengthModifier": 0,
+        "counters": {}
+      },
+      "c3lh": {
+        "instanceId": "c3lh",
+        "definitionId": 582,
+        "owner": "corp",
+        "controller": "corp",
+        "zone": {
+          "side": "corp",
+          "zone": "serverRoot",
+          "serverId": "archives"
+        },
+        "faceup": true,
+        "rezzed": true,
+        "advancementCounters": 0,
+        "strengthModifier": 0,
+        "counters": {}
+      },
+      "c34u": {
+        "instanceId": "c34u",
+        "definitionId": 507,
+        "owner": "corp",
+        "controller": "corp",
+        "zone": {
+          "side": "corp",
+          "zone": "archives"
+        },
+        "faceup": true,
+        "rezzed": true,
+        "advancementCounters": 0,
+        "strengthModifier": 0,
+        "counters": {}
+      },
+      "c34t": {
+        "instanceId": "c34t",
+        "definitionId": 507,
+        "owner": "corp",
+        "controller": "corp",
+        "zone": {
+          "side": "corp",
+          "zone": "archives"
+        },
+        "faceup": true,
+        "rezzed": true,
+        "advancementCounters": 0,
+        "strengthModifier": 0,
+        "counters": {}
+      },
+      "hr1.i0": {
+        "instanceId": "hr1.i0",
+        "definitionId": 89,
+        "owner": "corp",
+        "controller": "corp",
+        "zone": {
+          "side": "corp",
+          "zone": "serverIce",
+          "serverId": "r1"
+        },
+        "faceup": false,
+        "rezzed": false,
+        "advancementCounters": 0,
+        "strengthModifier": 0,
+        "counters": {}
+      },
+      "hr1.i1": {
+        "instanceId": "hr1.i1",
+        "definitionId": 89,
+        "owner": "corp",
+        "controller": "corp",
+        "zone": {
+          "side": "corp",
+          "zone": "serverIce",
+          "serverId": "r1"
+        },
+        "faceup": false,
+        "rezzed": false,
+        "advancementCounters": 0,
+        "strengthModifier": 0,
+        "counters": {}
+      },
+      "hr1.i2": {
+        "instanceId": "hr1.i2",
+        "definitionId": 89,
+        "owner": "corp",
+        "controller": "corp",
+        "zone": {
+          "side": "corp",
+          "zone": "serverIce",
+          "serverId": "r1"
+        },
+        "faceup": false,
+        "rezzed": false,
+        "advancementCounters": 0,
+        "strengthModifier": 0,
+        "counters": {}
+      }
+    },
+    "eventLog": [],
+    "winner": null,
+    "agendaPointsToWin": 7,
+    "activeObligationDebtCount": 0,
+    "corpBonusAgendaPoints": 0,
+    "setup": {
+      "status": "complete",
+      "initialHandSize": 5,
+      "resolved": {
+        "runner": "keep",
+        "corp": "keep"
+      },
+      "mulligansTaken": {}
+    },
+    "deckMetadata": {
+      "runner": {
+        "side": "runner",
+        "identityCardId": 587,
+        "deckName": "Declared current Runner model",
+        "cardPoolSnapshotId": "card-snapshot-0.94",
+        "formatProfileId": "local-demo-v0.94",
+        "deckHash": "legacy:standard_standard_runner_last_call_at_rd_1.0.0"
+      },
+      "corp": {
+        "side": "corp",
+        "identityCardId": 3,
+        "deckName": "Korp Test Fixture 01 – Build & Score",
+        "cardPoolSnapshotId": "card-snapshot-0.94",
+        "formatProfileId": "local-demo-v0.94",
+        "deckHash": "legacy:demo_corp_001"
+      }
+    },
+    "runnerTurnRunHistory": {
+      "current": [],
+      "previous": [
+        "hq"
+      ]
+    },
+    "runnerTurnFlags": {
+      "stoleAgendaThisTurn": false,
+      "stoleAgendaLastTurn": false,
+      "stolenAgendaAdvancementCountersThisTurn": 0,
+      "stolenAgendaAdvancementCountersLastTurn": 0,
+      "runnerReceivedTagThisTurn": false,
+      "stoleResearchAgendaThisTurn": false,
+      "stoleGrayOpsAgendaThisTurn": false,
+      "stoleBlackOpsAgendaThisTurn": false,
+      "runAttemptsThisTurn": 0,
+      "runAttemptsLastTurn": 0,
+      "runAttemptsThisGame": 0,
+      "trashedAdvertisementThisTurn": false,
+      "trashedTransactionsThisTurn": false,
+      "successfulHqRunThisTurn": false,
+      "successfulRunThisTurn": false,
+      "damagePreventionUsage": {},
+      "runnerActionOrdinal": 0
+    },
+    "corpTurnFlags": {
+      "installedIceThisTurn": false,
+      "installedIceLastTurn": false,
+      "scoredBlackOpsAgendaThisTurn": false,
+      "scoredBlackOpsAgendaLastTurn": false,
+      "counterPreventionUsedSourceIdsThisTurn": []
+    }
+  },
+  "actorContext": {
+    "ownDeckSnapshot": {
+      "deckSnapshotId": "standard_standard_runner_last_call_at_rd_1.0.0",
+      "sourceDeckId": "standard_runner_last_call_at_rd",
+      "deckVersion": "1",
+      "name": "Last Call at R&D",
+      "side": "runner",
+      "identityCardId": 587,
+      "cardPoolSnapshotId": "card-snapshot-0.8",
+      "cardPoolVersion": "private-local-onr-v1",
+      "formatProfileId": "netgrid_private_local_v1",
+      "formatProfileVersion": "1.3.0",
+      "rulesBaselineId": "rules-baseline-mvp-0.1",
+      "immutable": true,
+      "cards": [
+        {
+          "cardId": 226,
+          "quantity": 2
+        },
+        {
+          "cardId": 229,
+          "quantity": 1
+        },
+        {
+          "cardId": 257,
+          "quantity": 1
+        },
+        {
+          "cardId": 266,
+          "quantity": 2
+        },
+        {
+          "cardId": 286,
+          "quantity": 2
+        },
+        {
+          "cardId": 287,
+          "quantity": 2
+        },
+        {
+          "cardId": 288,
+          "quantity": 1
+        },
+        {
+          "cardId": 291,
+          "quantity": 3
+        },
+        {
+          "cardId": 298,
+          "quantity": 1
+        },
+        {
+          "cardId": 306,
+          "quantity": 3
+        },
+        {
+          "cardId": 307,
+          "quantity": 3
+        },
+        {
+          "cardId": 309,
+          "quantity": 3
+        },
+        {
+          "cardId": 320,
+          "quantity": 3
+        },
+        {
+          "cardId": 335,
+          "quantity": 2
+        },
+        {
+          "cardId": 351,
+          "quantity": 2
+        },
+        {
+          "cardId": 357,
+          "quantity": 1
+        },
+        {
+          "cardId": 369,
+          "quantity": 1
+        },
+        {
+          "cardId": 377,
+          "quantity": 1
+        },
+        {
+          "cardId": 386,
+          "quantity": 2
+        },
+        {
+          "cardId": 389,
+          "quantity": 1
+        },
+        {
+          "cardId": 390,
+          "quantity": 3
+        },
+        {
+          "cardId": 391,
+          "quantity": 2
+        },
+        {
+          "cardId": 396,
+          "quantity": 3
+        }
+      ],
+      "validation": {
+        "ok": true,
+        "errors": [],
+        "warnings": [],
+        "issues": [],
+        "totalCards": 45,
+        "agendaPoints": null,
+        "influenceSpent": 0
+      },
+      "publicMetadata": {
+        "side": "runner",
+        "identityCardId": 587,
+        "deckName": "Last Call at R&D",
+        "cardPoolSnapshotId": "card-snapshot-0.8",
+        "cardPoolVersion": "private-local-onr-v1",
+        "formatProfileId": "netgrid_private_local_v1",
+        "formatProfileVersion": "1.3.0",
+        "deckHash": "fnv1a:c5c9136c"
+      },
+      "deckHash": "fnv1a:c5c9136c"
+    },
+    "difficulty": "hard",
+    "profileId": "runner-ai-v0.9-hard"
+  }
+}

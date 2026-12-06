@@ -6,7 +6,7 @@ import type { RunnerRunWindowSignal } from "../../plans/runner-tactical-plan-con
 import type { RunnerEconomyPosture } from "../../runner-run-target-evaluation";
 import { unresolvedChoiceFailure } from "../../runtime/plan-bound-choice-contract";
 import { runnerExposeInstalledOpportunity } from "../expose-information/expose-installed-card-choice";
-import { boundOwner } from "./run-window-optional-choices";
+import { boundOwner } from "./run-window-choice-origin";
 import { exactCurrentChoiceAction } from "../../runtime/plan-bound-choice-contract";
 import type {
   EngineWindowResolution,

@@ -16,12 +16,16 @@ import {
 } from "../maintenance-window/fort-strength-relay/fixture";
 
 /** Premised presentation fixture; subsequent plays and choices use native actions. */
-export function corporationOperationFixture(cardId: number) {
+export function corporationOperationFixture(
+  cardId: number,
+  hiddenResources = false,
+) {
+  const resourceIds = hiddenResources ? [190, 191] : [360, 361];
   let state = fortFixture(
     [],
     491,
     [cardId, 400, 415, 444],
-    [360, 361],
+    resourceIds,
   ).corpMainState;
   state.corp.credits = 100;
   state.corp.clicks = 30;
@@ -39,9 +43,14 @@ export function corporationOperationFixture(cardId: number) {
     ),
   );
   moveCorpCardToArchives(state, 444);
-  const resources = [360, 361].map((id) =>
+  const resources = resourceIds.map((id) =>
     installRunnerResourceForTest(state, id),
   );
+  if (hiddenResources)
+    for (const id of resources) {
+      state.cardInstances[id]!.faceup = false;
+      state.cardInstances[id]!.rezzed = false;
+    }
   for (const id of [629, 630, 631, 664, 665, 666])
     moveRunnerCardToGrip(state, id);
   state.runnerTurnFlags = {

@@ -18,6 +18,7 @@ import {
 } from "@netgrid/shared";
 import type { PublicContextForActionDependencies } from "../../public-context";
 import { publicInstalledPositionContext } from "./public-installed-position-context";
+import { publicHostedCreditWithdrawalContext } from "./public-hosted-credit-withdrawal-context";
 import { publicCreditGainContext } from "./public-credit-gain-context";
 import {
   buildPublicAbilitySchemaContext,
@@ -25,6 +26,7 @@ import {
 } from "../../mechanics/public-payload-schema";
 import { publicIcebreakerStrengthChanges } from "./public-icebreaker-strength-changes";
 import { publicCounterMutationsForEvent } from "../counters/public-counter-mutations";
+import { publicResolvedTurnStartOrder } from "./public-choice-context";
 
 export type BuildEventHost = {
   publicContext: {
@@ -96,6 +98,12 @@ export function buildEventWithHost(
     legalAction,
     host.publicContext.deps,
   );
+  const turnStartOrderResolved = publicResolvedTurnStartOrder(
+    previousState,
+    legalAction,
+  );
+  if (turnStartOrderResolved)
+    actionContext.turnStartOrderResolved = turnStartOrderResolved;
   if (legalAction.type === "set_hosted_credit_reservation") {
     const source = state.cardInstances[legalAction.source];
     if (!source)
@@ -225,6 +233,7 @@ export function buildEventWithHost(
     ...runnerCostPenaltySupportEventContext(state, legalAction),
     ...actionContext,
     ...publicCreditGainContext(previousState, state, legalAction),
+    ...publicHostedCreditWithdrawalContext(previousState, state, legalAction),
     ...installedPositionContext,
     ...publicCorpZoneObservations(
       previousState,

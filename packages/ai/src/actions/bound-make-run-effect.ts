@@ -1,7 +1,4 @@
-import {
-  canonicalCapabilityId,
-  planningCardByDefinitionId,
-} from "@netgrid/cards/planning";
+import { planningCardByDefinitionId } from "@netgrid/cards/planning";
 import type { AiDecisionInput, LegalAction } from "@netgrid/shared";
 import { PlanResolutionFailure } from "../plans/plan-resolution-failure";
 
@@ -25,21 +22,33 @@ export function boundMakeRunEffect(
         "Bind the exact canonical Make-Run capability and its independent replacement parameters.",
     });
   };
-  const abilities =
+  const card =
     definitionId && typeof key === "string"
-      ? planningCardByDefinitionId(definitionId)?.engine.abilities?.filter(
-          (a) => a.capabilityKey === key,
-        )
+      ? planningCardByDefinitionId(definitionId)
       : undefined;
+  const capabilities = card?.prospectiveCapabilities.capabilities.filter(
+    (capability) =>
+      capability.identity.kind === "keyed" &&
+      capability.identity.capabilityKey === key,
+  );
+  const capability = capabilities?.[0];
   if (
-    abilities?.length !== 1 ||
-    typeof key !== "string" ||
-    !definitionId ||
+    !card ||
+    capabilities?.length !== 1 ||
+    !capability ||
+    capability.identity.kind !== "keyed" ||
     (action.payload?.cardImplementationAbilityId !== undefined &&
       action.payload.cardImplementationAbilityId !==
-        canonicalCapabilityId(definitionId, abilities[0]!.capabilityKey))
+        capability.identity.canonicalCapabilityId)
   )
     return fail();
+  // Deferred and other domain capabilities have their own run contract;
+  // a verified identity does not make them an ordinary Make-Run ability.
+  if (capability.family !== "abilities") return undefined;
+  const abilities = card.engine.abilities?.filter(
+    (a) => a.capabilityKey === key,
+  );
+  if (abilities?.length !== 1) return fail();
   const effects = abilities[0]!.effects.filter((e) => e.kind === "make_run");
   if (effects.length > 1) return fail();
   const e = effects[0];

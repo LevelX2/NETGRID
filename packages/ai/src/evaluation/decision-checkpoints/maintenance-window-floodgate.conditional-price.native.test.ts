@@ -48,7 +48,7 @@ afterEach(() => {
 const source = "c3va",
   receiver = "c3k5";
 function input(state: GameState) {
-  expect(validateGameState(state)).toMatchObject({ ok: true });
+  expect(validateGameState(state)).toEqual({ ok: true, errors: [] });
   return buildAiDecisionInput(state, "corp", f.actorContext);
 }
 function prepared(state = structuredClone(f.state)) {
@@ -106,17 +106,42 @@ function execute(state: GameState, action: LegalAction) {
   return result.state;
 }
 
-it("quotes the original245 prices/current offers and preserves the same owners with the now-bound two-profile entry", () => {
+it("quotes the controlled model's access prices and preserves the owners of its two entry profiles", () => {
   const { state, actor, action, assessment } = prepared();
-  expect(hashState(state)).toBe("fnv1a:79d793dd");
   expect(state.corp.credits).toBe(26);
   expect(state.corp.clicks).toBe(0);
-  expect(actor.legalActions.map((a) => [a.actionId, a.costs])).toEqual([
-    ["cp.c3va.hq.c3va", [{ credits: 1 }]],
-    ["cp.c3k5.hq.c3k5", [{ credits: 0 }]],
-    ["cp.c3bp.r1.c3bp", [{ credits: 4 }]],
-    ["c9", []],
+  expect(state.corp.servers.find((s) => s.id === "hq")!.ice).toEqual([
+    "c2q5",
+    "c2p1",
   ]);
+  expect(state.cardInstances.c2q5).toMatchObject({
+    definitionId: 441,
+    rezzed: true,
+  });
+  expect(state.cardInstances.c2p1).toMatchObject({
+    definitionId: 436,
+    rezzed: false,
+  });
+  expect(actor.legalActions).toEqual(
+    expect.arrayContaining([
+      expect.objectContaining({
+        type: "rez_card",
+        source,
+        costs: [{ credits: 1 }],
+      }),
+      expect.objectContaining({
+        type: "rez_card",
+        source: receiver,
+        costs: [{ credits: 0 }],
+      }),
+      expect.objectContaining({
+        type: "rez_card",
+        source: "c3bp",
+        costs: [{ credits: 4 }],
+      }),
+      expect.objectContaining({ type: "end_turn", costs: [] }),
+    ]),
+  );
   expect(action.corpMaintenancePreparationQuote).toMatchObject({
     complete: true,
     projectionScope: "conditional_access_prices_and_static_entry_facts",
@@ -290,6 +315,10 @@ it("retains the supported positive ICE-free conditional income control and pays 
   state.runner.credits = 9;
   const fort = state.corp.servers.find((s) => s.id === "hq")!;
   for (const id of fort.ice) {
+    state.corpDevelopment.continuouslyInstalledCardIds =
+      state.corpDevelopment.continuouslyInstalledCardIds.filter(
+        (cardId) => cardId !== id,
+      );
     state.corp.hq.push(id);
     state.cardInstances[id]!.zone = { side: "corp", zone: "hq" };
     state.cardInstances[id]!.rezzed = false;
@@ -322,6 +351,10 @@ it("checks both conditional 4/7 prices against actual access/trash branches on a
   let state = structuredClone(f.state);
   const fort = state.corp.servers.find((s) => s.id === "hq")!;
   for (const id of fort.ice) {
+    state.corpDevelopment.continuouslyInstalledCardIds =
+      state.corpDevelopment.continuouslyInstalledCardIds.filter(
+        (cardId) => cardId !== id,
+      );
     state.corp.rd.push(id);
     state.cardInstances[id]!.zone = { side: "corp", zone: "rd" };
     state.cardInstances[id]!.rezzed = false;

@@ -24,6 +24,8 @@ export type CorpUpgradePlacementParams = {
   actionSemanticCandidate: ActionSemanticCandidate | undefined;
   sourceCard: VisibleCard | undefined;
   serverId: string | undefined;
+  /** Actual Engine root-install choice; no synthetic install action. */
+  installOptionId?: string;
 };
 
 const BASIC_INSTALL_SIGNALS = new Set([
@@ -52,21 +54,26 @@ export type CorpUpgradePlacementAssessment = {
 export function corpUpgradePlacementAssessment(
   params: CorpUpgradePlacementParams,
 ): CorpUpgradePlacementAssessment | undefined {
-  if (
-    params.action.type !== "install_card" ||
-    params.action.payload?.placement !== "root" ||
-    !sourceLooksLikeUpgrade(params)
-  ) {
+  if (!isCurrentRootInstallation(params) || !sourceLooksLikeUpgrade(params)) {
     return undefined;
   }
-  const signals = semanticSignals(params.actionSemanticCandidate);
+  const signals = semanticSignals(params);
   const server = visibleServer(params.input, params.serverId);
   const localAdvanceSupport = corpLocalAdvanceSupportPlacement(
-    params.input, params.sourceCard, server,
+    params.input,
+    params.sourceCard,
+    server,
   );
   if (
-    localAdvanceSupport && localAdvanceSupport.eligibleTargetIds.length === 0 &&
-    activeUpgradeUtility(signals, params.serverId, server, params.input, params.sourceCard).length === 0
+    localAdvanceSupport &&
+    localAdvanceSupport.eligibleTargetIds.length === 0 &&
+    activeUpgradeUtility(
+      signals,
+      params.serverId,
+      server,
+      params.input,
+      params.sourceCard,
+    ).length === 0
   ) {
     return placementAssessment({
       recommendation: "defer",
@@ -111,7 +118,7 @@ export function corpUpgradePlacementAssessment(
       ],
     });
   }
-  if (params.action.payload?.regionReplacementWarning === true) {
+  if (replacesRegion(params)) {
     return regionReplacementAssessment(params, signals, server);
   }
   return placementAssessment({
@@ -142,7 +149,8 @@ export function corpUpgradePlacementExclusion(
           ? "Agenda-Unterstützung benötigt einen Score-Remote"
           : assessment.reason === "agenda_difficulty_without_eligible_agenda"
             ? "Regionsrabatt benötigt eine passende Agenda"
-            : assessment.reason === "normal_advance_reward_without_eligible_target"
+            : assessment.reason ===
+                "normal_advance_reward_without_eligible_target"
               ? "Entwicklungsunterstützung benötigt ein passendes örtliches Ziel"
               : "Regionsersatz ohne belegten Mehrwert",
     reason: assessment.evidence.join("|"),
@@ -152,38 +160,47 @@ export function corpUpgradePlacementExclusion(
 export function corpUpgradeInstallPlacementComponent(
   params: CorpUpgradePlacementParams,
 ): AiDecisionScoreComponent | undefined {
-  if (
-    params.action.type !== "install_card" ||
-    params.action.payload?.placement !== "root"
-  ) {
+  if (!isCurrentRootInstallation(params)) {
     return undefined;
   }
   if (!sourceLooksLikeUpgrade(params)) return undefined;
 
   // Region replacement is governed by the placement contract. Applying the
   // generic upgrade score as well would mix semantic eligibility with ranking.
-  if (params.action.payload?.regionReplacementWarning === true) {
+  if (replacesRegion(params)) {
     return undefined;
   }
 
-  const signals = semanticSignals(params.actionSemanticCandidate);
+  const signals = semanticSignals(params);
   const meaningfulSignals = [...signals].filter(
     (signal) => !BASIC_INSTALL_SIGNALS.has(signal),
   );
   const server = visibleServer(params.input, params.serverId);
   const evidence = baseEvidence(params, meaningfulSignals);
   const localAdvanceSupport = corpLocalAdvanceSupportPlacement(
-    params.input, params.sourceCard, server,
+    params.input,
+    params.sourceCard,
+    server,
   );
   if (
-    localAdvanceSupport && localAdvanceSupport.eligibleTargetIds.length === 0 &&
-    activeUpgradeUtility(signals, params.serverId, server, params.input, params.sourceCard).length === 0
+    localAdvanceSupport &&
+    localAdvanceSupport.eligibleTargetIds.length === 0 &&
+    activeUpgradeUtility(
+      signals,
+      params.serverId,
+      server,
+      params.input,
+      params.sourceCard,
+    ).length === 0
   ) {
     return {
       key: "corp_upgrade_install_placement_defer",
       label: "Entwicklungsunterstützung ohne örtlichen Nutzen",
       value: -1700,
-      reason: [...evidence, "defer_reason:normal_advance_reward_without_eligible_target"].join("|"),
+      reason: [
+        ...evidence,
+        "defer_reason:normal_advance_reward_without_eligible_target",
+      ].join("|"),
     };
   }
 
@@ -319,8 +336,7 @@ function agendaStealTaxPlacementComponent(
 export function corpRegionReplacementComponent(
   params: CorpUpgradePlacementParams,
 ): AiDecisionScoreComponent | undefined {
-  if (params.action.payload?.regionReplacementWarning !== true)
-    return undefined;
+  if (!replacesRegion(params)) return undefined;
   const assessment = corpUpgradePlacementAssessment(params);
   if (!assessment) return undefined;
   return {
@@ -360,7 +376,10 @@ function agendaDifficultyPlacementComponent(
       key: "corp_upgrade_install_placement_defer",
       label: "Regionsrabatt benötigt eine passende Agenda",
       value: -1700,
-      reason: [...evidence, "defer_reason:agenda_difficulty_without_eligible_agenda"].join("|"),
+      reason: [
+        ...evidence,
+        "defer_reason:agenda_difficulty_without_eligible_agenda",
+      ].join("|"),
     };
   }
   if (serverHasScorelineRoot(server)) {
@@ -637,7 +656,10 @@ function activeUpgradeUtility(
 ): string[] {
   if (!serverId || !server) return [];
   const utility = new Set<string>();
-  if (corpLocalAdvanceSupportPlacement(input, sourceCard, server)?.eligibleTargetIds.length) {
+  if (
+    corpLocalAdvanceSupportPlacement(input, sourceCard, server)
+      ?.eligibleTargetIds.length
+  ) {
     utility.add("normal_root_advance_support");
   }
   const agendas = server.root.filter(
@@ -732,25 +754,38 @@ function hasEligibleRestrictedAgenda(
   server: VisibleCorpServer | undefined,
 ): boolean {
   const profiles = corpSameFortAgendaDiscountProfiles(sourceCard?.definitionId);
-  if (profiles.length === 0 || profiles.some((profile) => profile.requiredSubtype === undefined))
+  if (
+    profiles.length === 0 ||
+    profiles.some((profile) => profile.requiredSubtype === undefined)
+  )
     return true;
   if (!server) return false;
   const compatible = (card: VisibleCard): boolean => {
     if (card.known !== true || card.type !== "agenda") return false;
-    const subtypes = new Set([
-      ...(card.subtypes ?? []),
-      ...(visibleCardDefinition(card)?.subtypes ?? []),
-    ].map(normalizedToken));
-    return profiles.some((profile) => subtypes.has(normalizedToken(profile.requiredSubtype!)));
+    const subtypes = new Set(
+      [
+        ...(card.subtypes ?? []),
+        ...(visibleCardDefinition(card)?.subtypes ?? []),
+      ].map(normalizedToken),
+    );
+    return profiles.some((profile) =>
+      subtypes.has(normalizedToken(profile.requiredSubtype!)),
+    );
   };
   if (server.root.some(compatible)) return true;
   if (!isRemoteServerId(server.id) || server.ice.length === 0) return false;
-  return (input.playerView.own.gripOrHq ?? []).some((card) =>
-    compatible(card) && input.legalActions.some((action) =>
-      actionMatchesCurrentDecision(input, action) && action.type === "install_card" &&
-      action.source === card.instanceId && action.payload?.cardId === card.instanceId &&
-      action.payload?.serverId === server.id && action.payload?.placement === "root",
-    ),
+  return (input.playerView.own.gripOrHq ?? []).some(
+    (card) =>
+      compatible(card) &&
+      input.legalActions.some(
+        (action) =>
+          actionMatchesCurrentDecision(input, action) &&
+          action.type === "install_card" &&
+          action.source === card.instanceId &&
+          action.payload?.cardId === card.instanceId &&
+          action.payload?.serverId === server.id &&
+          action.payload?.placement === "root",
+      ),
   );
 }
 
@@ -781,9 +816,22 @@ function sourceLooksLikeUpgrade(params: CorpUpgradePlacementParams): boolean {
 }
 
 function semanticSignals(
-  candidate: ActionSemanticCandidate | undefined,
+  params: CorpUpgradePlacementParams,
 ): ReadonlySet<string> {
-  if (!candidate) return new Set();
+  const candidate = params.actionSemanticCandidate;
+  const hint =
+    params.sourceCard?.definitionId === undefined
+      ? undefined
+      : AI_HINTS_BY_CARD.get(params.sourceCard.definitionId);
+  if (!candidate)
+    return new Set([
+      ...(hint?.functionSignals ?? []),
+      ...(hint?.planRoles ?? []),
+      ...(hint?.effects ?? []).flatMap((e) => [
+        e.kind,
+        ...(typeof e.target === "string" ? [e.target] : []),
+      ]),
+    ]);
   return new Set([
     ...candidate.cardContextSignals,
     ...candidate.actionTacticSignals,
@@ -802,6 +850,35 @@ function semanticSignals(
       ...support.evidence.split("|").filter((entry) => entry.length > 0),
     ]),
   ]);
+}
+
+function isCurrentRootInstallation(
+  params: CorpUpgradePlacementParams,
+): boolean {
+  if (params.installOptionId === undefined)
+    return (
+      params.action.type === "install_card" &&
+      params.action.payload?.placement === "root"
+    );
+  const choice = params.input.playerView.pendingChoice;
+  const option = choice?.options.find((o) => o.id === params.installOptionId);
+  return (
+    params.action.type === "resolve_choice" &&
+    choice?.side === "corp" &&
+    choice.stateVersion === params.input.playerView.stateVersion &&
+    params.action.choiceRequirements?.some(
+      (r) => r.choiceId === choice.choiceId,
+    ) === true &&
+    option?.value === params.sourceCard?.instanceId &&
+    option?.metadata?.targetServerId === params.serverId
+  );
+}
+function replacesRegion(params: CorpUpgradePlacementParams): boolean {
+  return params.installOptionId === undefined
+    ? params.action.payload?.regionReplacementWarning === true
+    : (params.input.playerView.pendingChoice?.options.find(
+        (o) => o.id === params.installOptionId,
+      )?.metadata?.secondaryAmount ?? 0) > 0;
 }
 
 function hasIceSupportSignal(signals: ReadonlySet<string>): boolean {

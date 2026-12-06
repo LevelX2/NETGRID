@@ -40,6 +40,36 @@ export function validateIdentityAbilityUsage(
 
 export function validateTurnState(errors: string[], state: GameState): void {
   validateNormalAdvanceState(errors, state);
+  const receiptSerial = state.runnerTagReceiptTurnSerial;
+  if (
+    receiptSerial !== undefined &&
+    (!Number.isSafeInteger(receiptSerial) ||
+      receiptSerial < 0 ||
+      !Number.isSafeInteger(state.turnSerial) ||
+      receiptSerial > state.turnSerial!)
+  )
+    errors.push("runner_tag_receipt_turn_serial_invalid");
+  const runRestrictions = state.turnServerRunRestrictions;
+  if (
+    runRestrictions &&
+    (!Array.isArray(runRestrictions) ||
+      runRestrictions.some(
+        (entry) =>
+          !Number.isSafeInteger(entry.turnSerial) ||
+          entry.turnSerial !== state.turnSerial ||
+          !state.corp.servers.some((server) => server.id === entry.serverId) ||
+          state.cardInstances[entry.sourceCardInstanceId]?.definitionId !==
+            entry.sourceDefinitionId ||
+          !entry.sourceAbilityId,
+      ) ||
+      new Set(
+        runRestrictions.map(
+          (entry) =>
+            `${entry.serverId}:${entry.sourceCardInstanceId}:${entry.sourceAbilityId}`,
+        ),
+      ).size !== runRestrictions.length)
+  )
+    errors.push("turn_server_run_restrictions_invalid");
   try {
     requireRunnerTurnRunHistory(state);
   } catch {

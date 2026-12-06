@@ -211,15 +211,14 @@ describe("V1.6.2 Mechanikpaket B", () => {
         /hosting|daemon|stealth|unique_card|uninstall_runner_program|subtype_noisy/,
       );
     }
-    expect(
-      CARD_DEFINITIONS_BY_ID[424],
-    ).toMatchObject({
+    expect(CARD_DEFINITIONS_BY_ID[424]).toMatchObject({
       advancementRequirement: 5,
       agendaPoints: 3,
     });
-    expect(
-      CARD_DEFINITIONS_BY_ID[427],
-    ).toMatchObject({ advancementRequirement: 5, agendaPoints: 3 });
+    expect(CARD_DEFINITIONS_BY_ID[427]).toMatchObject({
+      advancementRequirement: 5,
+      agendaPoints: 3,
+    });
     expect(CARD_DEFINITIONS_BY_ID[529]).toMatchObject({
       rezCost: 1,
       trashCost: 1,
@@ -229,12 +228,11 @@ describe("V1.6.2 Mechanikpaket B", () => {
       trashCost: 1,
       rulesText: expect.stringContaining("cost [1] less to rez"),
     });
-    expect(
-      CARD_DEFINITIONS_BY_ID[532]?.rulesText,
-    ).toContain("additional");
-    expect(
-      CARD_DEFINITIONS_BY_ID[553],
-    ).toMatchObject({ rezCost: 0, trashCost: 2 });
+    expect(CARD_DEFINITIONS_BY_ID[532]?.rulesText).toContain("additional");
+    expect(CARD_DEFINITIONS_BY_ID[553]).toMatchObject({
+      rezCost: 0,
+      trashCost: 2,
+    });
   });
 
   it("validates V1.6.2 smoke decks and keeps previous card releases available", () => {
@@ -262,10 +260,7 @@ describe("V1.6.2 Mechanikpaket B", () => {
     );
     state.corp.credits = 10;
     state.corp.clicks = 5;
-    const departmentId = putCorpRootInRemote(
-      state,
-      530,
-    );
+    const departmentId = putCorpRootInRemote(state, 530);
     state.cardInstances[departmentId] = {
       ...state.cardInstances[departmentId]!,
       faceup: true,
@@ -300,9 +295,9 @@ describe("V1.6.2 Mechanikpaket B", () => {
       "corp",
       (action) =>
         action.type === "activated_card_ability" &&
-        sourceDefinition(state, action) ===
-          530 &&
-        action.label.includes("3 Credits"),
+        sourceDefinition(state, action) === 530 &&
+        action.payload?.cardImplementationAbilityKey ===
+          "abilities_activated_corp_main_add_hosted_credits",
     );
 
     const loadedCard = getPlayerView(state, "corp")
@@ -327,8 +322,7 @@ describe("V1.6.2 Mechanikpaket B", () => {
       "corp",
       (action) =>
         action.type === "activated_card_ability" &&
-        sourceDefinition(state, action) ===
-          530 &&
+        sourceDefinition(state, action) === 530 &&
         action.payload?.cardImplementationAbilityKey ===
           "abilities_activated_corp_main_take_hosted_credits",
     );
@@ -564,14 +558,23 @@ describe("V1.6.2 Mechanikpaket B", () => {
   });
 
   it("executes typed lose_credits card effects", () => {
-    const state = createGameAfterSetup({ seed: "card-effect-lose-credits" });
+    const state = createGameAfterSetup({
+      seed: "card-effect-lose-credits",
+      corpDeck: {
+        ...DEMO_DECKS.demo_corp_001,
+        cards: [...DEMO_DECKS.demo_corp_001.cards, { id: 497, quantity: 1 }],
+      },
+    });
+    const source = Object.values(state.cardInstances).find(
+      (card) => card.definitionId === 497,
+    )!.instanceId;
     state.runner.credits = 7;
     state.corp.credits = 5;
 
     const runnerResult = executeCardImplementationEffects(
       state,
       {
-        sourceCardId: state.corp.identity,
+        sourceCardId: source,
         sourceDefinitionId: 497,
         sourceTitle: "Closed Accounts",
         controller: "corp",
@@ -839,7 +842,7 @@ describe("V1.6.2 Mechanikpaket B", () => {
           },
         ],
       ),
-    ).toThrow(/positive integer/);
+    ).toThrow("hosted_credit_amount_invalid");
     expect(() =>
       executeCardImplementationEffects(
         state,
@@ -1123,15 +1126,8 @@ describe("V1.6.2 Mechanikpaket B", () => {
     );
     dataMasons.corp.credits = 30;
     dataMasons.corp.maxHandSize = 100;
-    const dataMasonsId = putCorpRootInRemote(
-      dataMasons,
-      529,
-    );
-    const dataMasonsWallId = putCorpIceOnServer(
-      dataMasons,
-      "rd",
-      444,
-    );
+    const dataMasonsId = putCorpRootInRemote(dataMasons, 529);
+    const dataMasonsWallId = putCorpIceOnServer(dataMasons, "rd", 444);
     dataMasons = apply(
       dataMasons,
       "corp",
@@ -1198,8 +1194,7 @@ describe("V1.6.2 Mechanikpaket B", () => {
       "corp",
       (action) =>
         action.type === "install_card" &&
-        sourceDefinition(securityNet, action) ===
-          427,
+        sourceDefinition(securityNet, action) === 427,
     );
     putCorpIceOnServer(securityNet, "rd", 444);
     for (let index = 0; index < 5; index += 1) {
@@ -1208,8 +1203,7 @@ describe("V1.6.2 Mechanikpaket B", () => {
         "corp",
         (action) =>
           action.type === "advance_card" &&
-          sourceDefinition(securityNet, action) ===
-            427,
+          sourceDefinition(securityNet, action) === 427,
       );
     }
     const securityNetAgendaId = Object.entries(securityNet.cardInstances).find(
@@ -1230,8 +1224,7 @@ describe("V1.6.2 Mechanikpaket B", () => {
     const securityNetScoreActions = getLegalActions(securityNet, "corp").filter(
       (action) =>
         action.type === "score_agenda" &&
-        sourceDefinition(securityNet, action) ===
-          427,
+        sourceDefinition(securityNet, action) === 427,
     );
     expect(securityNetScoreActions).toHaveLength(
       securityNet.corp.servers.length,
@@ -1244,8 +1237,7 @@ describe("V1.6.2 Mechanikpaket B", () => {
       "corp",
       (action) =>
         action.type === "score_agenda" &&
-        sourceDefinition(securityNet, action) ===
-          427 &&
+        sourceDefinition(securityNet, action) === 427 &&
         action.payload?.selectedServerId === "rd",
     );
     expect(
@@ -1322,56 +1314,31 @@ describe("V1.6.2 Mechanikpaket B", () => {
 
     expect(
       getPlayerView(
-        approachIce(
-          "v162-data-masons-rd-wall-strength",
-          "rd",
-          444,
-          true,
-        ),
+        approachIce("v162-data-masons-rd-wall-strength", "rd", 444, true),
         "runner",
       ).run?.encounteredIce?.strength,
-    ).toBe(
-      (CARD_DEFINITIONS_BY_ID[444]?.strength ?? 0) + 1,
-    );
+    ).toBe((CARD_DEFINITIONS_BY_ID[444]?.strength ?? 0) + 1);
     expect(
       getPlayerView(
-        approachIce(
-          "v162-data-masons-hq-wall-strength",
-          "hq",
-          444,
-          true,
-        ),
+        approachIce("v162-data-masons-hq-wall-strength", "hq", 444, true),
         "runner",
       ).run?.encounteredIce?.strength,
-    ).toBe(
-      (CARD_DEFINITIONS_BY_ID[444]?.strength ?? 0) + 1,
-    );
+    ).toBe((CARD_DEFINITIONS_BY_ID[444]?.strength ?? 0) + 1);
     expect(
       getPlayerView(
-        approachIce(
-          "v162-data-masons-non-wall-strength",
-          "rd",
-          442,
-          true,
-        ),
+        approachIce("v162-data-masons-non-wall-strength", "rd", 442, true),
         "runner",
       ).run?.encounteredIce?.strength,
     ).toBe(CARD_DEFINITIONS_BY_ID[442]?.strength);
     expect(
       getPlayerView(
-        approachIce(
-          "v162-data-masons-unrezzed-strength",
-          "rd",
-          444,
-          false,
-        ),
+        approachIce("v162-data-masons-unrezzed-strength", "rd", 444, false),
         "runner",
       ).run?.encounteredIce?.strength,
     ).toBe(CARD_DEFINITIONS_BY_ID[444]?.strength);
-    expect(
-      cardImplementationCoverageForDefinitionId(529)
-        ?.status,
-    ).toBe("implemented");
+    expect(cardImplementationCoverageForDefinitionId(529)?.status).toBe(
+      "implemented",
+    );
   });
 
   it("reduces code-gate and black-ice rez costs and resolves Priority Requisition free rez deterministically", () => {
@@ -1384,17 +1351,12 @@ describe("V1.6.2 Mechanikpaket B", () => {
     encoder.corp.credits = 30;
     encoder.corp.maxHandSize = 100;
     const encoderId = putCorpRootInRemote(encoder, 532);
-    const codeGateId = putCorpIceOnServer(
-      encoder,
-      "rd",
-      442,
-    );
+    const codeGateId = putCorpIceOnServer(encoder, "rd", 442);
     encoder = apply(
       encoder,
       "corp",
       (action) =>
-        action.type === "rez_card" &&
-        sourceDefinition(encoder, action) === 532,
+        action.type === "rez_card" && sourceDefinition(encoder, action) === 532,
     );
     encoder = apply(encoder, "corp", (action) => action.type === "end_turn");
     encoder = apply(
@@ -1407,8 +1369,7 @@ describe("V1.6.2 Mechanikpaket B", () => {
       encoder,
       "corp",
       (action) =>
-        action.type === "rez_ice" &&
-        sourceDefinition(encoder, action) === 442,
+        action.type === "rez_ice" && sourceDefinition(encoder, action) === 442,
     );
     expect(codeGateRez.costs[0]?.credits).toBe(6);
     expect(quoteCorpRezCost(encoder, codeGateId).modifiers).toEqual([
@@ -1428,22 +1389,14 @@ describe("V1.6.2 Mechanikpaket B", () => {
     );
     skalderviken.corp.credits = 30;
     skalderviken.corp.maxHandSize = 100;
-    const skaldervikenId = putCorpRootInRemote(
-      skalderviken,
-      553,
-    );
-    const blackIceId = putCorpIceOnServer(
-      skalderviken,
-      "hq",
-      443,
-    );
+    const skaldervikenId = putCorpRootInRemote(skalderviken, 553);
+    const blackIceId = putCorpIceOnServer(skalderviken, "hq", 443);
     skalderviken = apply(
       skalderviken,
       "corp",
       (action) =>
         action.type === "rez_card" &&
-        sourceDefinition(skalderviken, action) ===
-          553,
+        sourceDefinition(skalderviken, action) === 553,
     );
     skalderviken = apply(
       skalderviken,
@@ -1483,23 +1436,14 @@ describe("V1.6.2 Mechanikpaket B", () => {
     priority.corp.clicks = 10;
     priority.corp.maxHandSize = 100;
     moveCorpCardToHq(priority, 424);
-    const highCostIceId = putCorpIceOnServer(
-      priority,
-      "rd",
-      442,
-    );
-    const lowerCostIceId = putCorpIceOnServer(
-      priority,
-      "hq",
-      444,
-    );
+    const highCostIceId = putCorpIceOnServer(priority, "rd", 442);
+    const lowerCostIceId = putCorpIceOnServer(priority, "hq", 444);
     priority = apply(
       priority,
       "corp",
       (action) =>
         action.type === "install_card" &&
-        sourceDefinition(priority, action) ===
-          424,
+        sourceDefinition(priority, action) === 424,
     );
     for (let index = 0; index < 5; index += 1) {
       priority = apply(
@@ -1507,8 +1451,7 @@ describe("V1.6.2 Mechanikpaket B", () => {
         "corp",
         (action) =>
           action.type === "advance_card" &&
-          sourceDefinition(priority, action) ===
-            424,
+          sourceDefinition(priority, action) === 424,
       );
     }
     priority = apply(
@@ -1516,8 +1459,7 @@ describe("V1.6.2 Mechanikpaket B", () => {
       "corp",
       (action) =>
         action.type === "score_agenda" &&
-        sourceDefinition(priority, action) ===
-          424,
+        sourceDefinition(priority, action) === 424,
     );
     expect(priority.pendingChoice).toMatchObject({
       side: "corp",
@@ -1548,10 +1490,7 @@ describe("V1.6.2 Mechanikpaket B", () => {
         seed,
         runnerDeck: {
           ...ONR_V1_6_2_RUNNER_DECK,
-          cards: [
-            ...ONR_V1_6_2_RUNNER_DECK.cards,
-            { id: 591, quantity: 1 },
-          ],
+          cards: [...ONR_V1_6_2_RUNNER_DECK.cards, { id: 591, quantity: 1 }],
         },
         corpDeck: ONR_V1_6_2_CORP_DECK,
         agendaPointsToWin: 7,
@@ -1808,10 +1747,7 @@ describe("V1.6.2 Mechanikpaket B", () => {
         seed,
         runnerDeck: {
           ...ONR_V1_6_2_RUNNER_DECK,
-          cards: [
-            ...ONR_V1_6_2_RUNNER_DECK.cards,
-            { id: 591, quantity: 1 },
-          ],
+          cards: [...ONR_V1_6_2_RUNNER_DECK.cards, { id: 591, quantity: 1 }],
         },
         corpDeck: {
           ...ONR_V1_6_2_CORP_DECK,
@@ -1832,10 +1768,7 @@ describe("V1.6.2 Mechanikpaket B", () => {
       );
       state.corp.credits = 30;
       state.runner.credits = 20;
-      const tesseractId = putCorpRootInRemote(
-        state,
-        582,
-      );
+      const tesseractId = putCorpRootInRemote(state, 582);
       state.cardInstances[tesseractId] = {
         ...state.cardInstances[tesseractId]!,
         faceup: rezzedTesseract,
@@ -1913,10 +1846,12 @@ describe("V1.6.2 Mechanikpaket B", () => {
         action.costs[0]?.credits === 1 &&
         action.payload?.encounterWillEndRun === false,
     );
-    expect(payContinue).toMatchObject({payOrEndRunSubroutineIndexes: [3], payload: { payOrEndRunSubroutinePayment: 1 }});
+    expect(payContinue).toMatchObject({
+      payOrEndRunSubroutineIndexes: [3],
+      payload: { payOrEndRunSubroutinePayment: 1 },
+    });
     const publicTesseractId = Object.entries(withTesseract.cardInstances).find(
-      ([, instance]) =>
-        instance.definitionId === 582,
+      ([, instance]) => instance.definitionId === 582,
     )?.[0];
     expect(publicTesseractId).toBeDefined();
     expect(JSON.stringify(payContinue.payload)).not.toContain(
@@ -1954,7 +1889,10 @@ describe("V1.6.2 Mechanikpaket B", () => {
         action.costs.length === 0 &&
         action.payload?.encounterWillEndRun === true,
     );
-    expect(refuseContinue).toMatchObject({encounterSubroutineIds: ["3"], payload: { unbrokenSubroutineCount: 1 }});
+    expect(refuseContinue).toMatchObject({
+      encounterSubroutineIds: ["3"],
+      payload: { unbrokenSubroutineCount: 1 },
+    });
     const refused = apply(
       refusing,
       "runner",
@@ -1992,8 +1930,7 @@ describe("V1.6.2 Mechanikpaket B", () => {
 
     const stale = structuredClone(withTesseract);
     const tesseractId = Object.entries(stale.cardInstances).find(
-      ([, instance]) =>
-        instance.definitionId === 582,
+      ([, instance]) => instance.definitionId === 582,
     )?.[0] as CardInstanceId | undefined;
     expect(tesseractId).toBeDefined();
     stale.cardInstances[tesseractId!] = {
@@ -2023,10 +1960,7 @@ describe("V1.6.2 Mechanikpaket B", () => {
           { id: 567, quantity: 1 },
           { id: 582, quantity: 1 },
           ...ONR_V1_6_2_CORP_DECK.cards.filter(
-            (card) =>
-              card.id !== 444 &&
-              card.id !== 567 &&
-              card.id !== 582,
+            (card) => card.id !== 444 && card.id !== 567 && card.id !== 582,
           ),
         ],
       },
@@ -2045,11 +1979,7 @@ describe("V1.6.2 Mechanikpaket B", () => {
         rezzed: true,
       };
     }
-    const crystalWallId = putCorpIceOnServer(
-      state,
-      "r1",
-      444,
-    );
+    const crystalWallId = putCorpIceOnServer(state, "r1", 444);
     state.cardInstances[crystalWallId] = {
       ...state.cardInstances[crystalWallId]!,
       faceup: true,

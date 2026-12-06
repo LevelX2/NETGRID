@@ -1,0 +1,282 @@
+import {
+  CORP_AGENDA_INSTALL_RISK_VERSION,
+  type AiDecisionInput,
+  type CorpAgendaInstallRiskProjection,
+  type LegalAction,
+  type PlayerView,
+} from "@netgrid/shared";
+import { actionMatchesCurrentDecision } from "../../actions/current-legal-action";
+import { PlanResolutionFailure } from "../../plans/plan-resolution-failure";
+import {
+  assessBestFundedCorpScoreProtection,
+  type CorpFundedRemoteAccessRiskNeed,
+  type CorpScoreReserve,
+} from "../../runtime/corp-funded-score-protection";
+import { visibleRunnerNextTurnPreparationCreditGain } from "@netgrid/engine";
+import { visibleRunnerHeapBreakerPreparations } from "../../runtime/corp-public-heap-breaker-preparation";
+import { corpFundedCentralProtectionReserve } from "./corp-server-protection-reserve";
+import { corpRunnerWindowProjectionIsBound } from "./corp-action-risk-projection";
+
+export function readCorpAgendaInstallRiskProjection(
+  input: AiDecisionInput,
+  action: LegalAction,
+): CorpAgendaInstallRiskProjection {
+  const raw = action.payload?.corpAgendaInstallRiskProjectionJson;
+  const fail = (): never => {
+    throw new PlanResolutionFailure("engine_quote_contract_failed", {
+      side: input.side,
+      stateVersion: input.playerView.stateVersion,
+      timingPoint: input.playerView.timingPoint,
+      legalActionTypes: [action.type],
+      unresolvedActionIds: [action.actionId],
+      owner: "rules_contract",
+      removalCondition:
+        "Provide a current native Corp agenda-install risk projection bound to this exact action, agenda and target.",
+    });
+  };
+  if (
+    input.side !== "corp" ||
+    !actionMatchesCurrentDecision(input, action) ||
+    action.type !== "install_card" ||
+    action.payload?.placement !== "root" ||
+    typeof raw !== "string"
+  )
+    return fail();
+  let value: CorpAgendaInstallRiskProjection;
+  try {
+    value = JSON.parse(raw);
+  } catch {
+    return fail();
+  }
+  if (
+    !value ||
+    value.schemaVersion !== CORP_AGENDA_INSTALL_RISK_VERSION ||
+    value.actionId !== action.actionId ||
+    value.stateVersion !== input.playerView.stateVersion ||
+    value.agendaCardId !== action.source ||
+    value.targetServerId !== action.payload.serverId ||
+    typeof value.complete !== "boolean"
+  )
+    return fail();
+  if (
+    value.complete &&
+    (value.projectedView?.side !== "corp" ||
+      value.projectedView.stateVersion !== value.stateVersion + 1 ||
+      !corpRunnerWindowProjectionIsBound(
+        value.runnerWindow,
+        value.stateVersion + 1,
+      ) ||
+      value.projectedView.own.gripOrHq.some(
+        (card) => card.instanceId === action.source,
+      ) ||
+      !value.projectedView.servers.some(
+        (server) =>
+          server.id === value.projectedServerId &&
+          server.root.some((card) => card.instanceId === action.source),
+      ))
+  )
+    return fail();
+  return value;
+}
+
+/** Conditional interpretation for Score. Defense's executable support quotes
+ * continue to use need.baseline and its unchanged current-frame reserves. */
+export function corpScoringProtectionAssessment(
+  need: CorpFundedRemoteAccessRiskNeed | undefined,
+) {
+  if (!need) return undefined;
+  if (need.agendaInstallProtection)
+    return need.agendaInstallProtection.assessment;
+  return need.baseline;
+}
+
+export function corpScoringFactView(
+  input: AiDecisionInput,
+  need: CorpFundedRemoteAccessRiskNeed,
+) {
+  if (!need.agendaInstallProtection) return input.playerView;
+  const action = input.legalActions.find(
+    (item) => item.actionId === need.agendaInstallProtection!.actionId,
+  );
+  if (!action)
+    throw new PlanResolutionFailure("engine_quote_contract_failed", {
+      side: input.side,
+      stateVersion: input.playerView.stateVersion,
+      timingPoint: input.playerView.timingPoint,
+      legalActionTypes: input.legalActions.map((item) => item.type),
+      owner: "rules_contract",
+      removalCondition:
+        "Bind the conditional scoring fact view to its current installation action.",
+    });
+  const projection = readCorpAgendaInstallRiskProjection(input, action);
+  if (!projection.complete) return undefined;
+  return projection.runnerWindow.complete
+    ? projection.runnerWindow.projectedView
+    : undefined;
+}
+
+export function assessCorpAgendaInstallProtection(
+  input: AiDecisionInput,
+  action: LegalAction,
+  scoreReserve: CorpScoreReserve,
+  maximumRunnerAccessSuccessProbability: {
+    numerator: number;
+    denominator: number;
+  },
+): NonNullable<CorpFundedRemoteAccessRiskNeed["agendaInstallProtection"]> {
+  const projection = readCorpAgendaInstallRiskProjection(input, action);
+  const binding = {
+    actionId: action.actionId,
+    observedAtStateVersion: input.playerView.stateVersion,
+  };
+  if (!projection.complete || !projection.runnerWindow.complete)
+    return {
+      ...binding,
+      assessment: {
+        knowledge: "unknown",
+        fundedProtection: false,
+        unknownReason: "agenda_install_projection_unknown",
+        availableCorpCredits: input.playerView.own.credits,
+        availableCorpClicks: input.playerView.own.clicks,
+        availableCorpAgendaPoints: input.playerView.own.agendaPoints,
+        totalScoreReserveCredits: scoreReserve.creditBreakdown.reduce(
+          (sum, item) => sum + item.credits,
+          0,
+        ),
+        hardClickReserve: scoreReserve.hardClickReserve,
+        evidence: [
+          "native_agenda_install_projection_incomplete",
+          !projection.complete
+            ? projection.reason
+            : projection.runnerWindow.complete === false
+              ? projection.runnerWindow.reason
+              : "runner_window_unknown",
+        ],
+      },
+    };
+  const view = projection.runnerWindow.projectedView;
+  const server = view.servers.find(
+    (item) => item.id === projection.projectedServerId,
+  )!;
+  const agenda = server.root.find((card) => card.instanceId === action.source)!;
+  if (
+    !Number.isSafeInteger(agenda.advancementRequirement) ||
+    agenda.advancementRequirement! < 0
+  )
+    throw new PlanResolutionFailure("engine_quote_contract_failed", {
+      side: "corp",
+      stateVersion: input.playerView.stateVersion,
+      timingPoint: input.playerView.timingPoint,
+      legalActionTypes: [action.type],
+      owner: "rules_contract",
+      removalCondition:
+        "Provide the native installed agenda advancement requirement.",
+    });
+  const remainingAdvances = Math.max(
+    0,
+    agenda.advancementRequirement! - (agenda.advancementCounters ?? 0),
+  );
+  // Read-only native fact frame, never handed to a chooser or executor.
+  const projectedInput: AiDecisionInput = {
+    ...input,
+    playerView: { ...view, legalActions: [], publicEvents: [] },
+    legalActions: [],
+  };
+  const reserve: CorpScoreReserve = {
+    creditBreakdown: scoreReserve.creditBreakdown.map((item) => ({
+      ...item,
+      credits:
+        item.reserveId === `score_action:${action.actionId}`
+          ? 0
+          : item.reserveId === `remaining_advancement:${action.source}`
+            ? remainingAdvances
+            : item.reserveId === "defense_central_protection"
+              ? corpFundedCentralProtectionReserve(
+                  projectedInput,
+                  undefined,
+                  agenda.agendaPoints,
+                )
+              : item.credits,
+    })),
+    hardClickReserve: Math.max(
+      0,
+      scoreReserve.hardClickReserve -
+        action.costs.reduce((sum, cost) => sum + (cost.clicks ?? 0), 0),
+    ),
+  };
+  return {
+    ...binding,
+    assessment: assessCorpAgendaProtectionWindow(
+      input,
+      view,
+      projection.projectedServerId,
+      reserve,
+      maximumRunnerAccessSuccessProbability,
+      projection.projectedView.own.clicks,
+    ),
+  };
+}
+
+/** Both installation and custody revalidation consume the native Runner frame. */
+export function assessCorpAgendaProtectionWindow(
+  input: AiDecisionInput,
+  view: Omit<PlayerView, "legalActions" | "publicEvents">,
+  serverId: string,
+  reserve: CorpScoreReserve,
+  maximumRunnerAccessSuccessProbability: {
+    numerator: number;
+    denominator: number;
+  },
+  availableCorpClicks: number,
+) {
+  const server = view.servers.find((item) => item.id === serverId);
+  if (!server)
+    throw new PlanResolutionFailure("step_target_mismatch", {
+      side: input.side,
+      stateVersion: input.playerView.stateVersion,
+      timingPoint: input.playerView.timingPoint,
+      legalActionTypes: [],
+      owner: "rules_contract",
+      removalCondition:
+        "Bind the custody protection frame to its actual native fort.",
+    });
+  const projectedInput: AiDecisionInput = {
+    ...input,
+    playerView: { ...view, legalActions: [], publicEvents: [] },
+    legalActions: [],
+  };
+  return assessBestFundedCorpScoreProtection({
+    serverIce: server.ice,
+    serverRoot: server.root,
+    runnerRig: view.opponent.rig ?? [],
+    runnerDeckCount: view.opponent.deckCount,
+    runnerSetAside: view.specialZones?.setAside ?? [],
+    ...(view.opponent.memoryUsed === undefined
+      ? {}
+      : { runnerMemoryUsed: view.opponent.memoryUsed }),
+    ...(view.opponent.memoryLimit === undefined
+      ? {}
+      : { runnerMemoryLimit: view.opponent.memoryLimit }),
+    runnerCredits: view.opponent.credits,
+    runnerRunOnlyCredits: view.runnerNextRunBadPublicityCredits ?? 0,
+    runnerCreditPoolHorizon: "current",
+    runnerPublicPreparedBreakers: visibleRunnerHeapBreakerPreparations(
+      projectedInput,
+      Math.max(0, view.opponent.clicks - 1),
+      { atRunnerTurnStart: true },
+    ),
+    ...{
+      runnerPreparationCreditClicks: visibleRunnerNextTurnPreparationCreditGain(
+        view.opponent.rig ?? [],
+        Math.max(0, view.opponent.clicks - 1),
+      ),
+    },
+    targetServerId: serverId as "hq" | "rd" | "archives" | `r${number}`,
+    observedAtStateVersion: view.stateVersion,
+    availableCorpCredits: view.own.credits,
+    availableCorpClicks,
+    availableCorpAgendaPoints: view.own.agendaPoints,
+    scoreReserve: reserve,
+    maximumRunnerAccessSuccessProbability,
+  });
+}

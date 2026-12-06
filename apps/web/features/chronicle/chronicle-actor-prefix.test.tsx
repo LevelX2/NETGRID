@@ -13,6 +13,7 @@ import type { AppLocale } from "../../i18n/locale";
 import de from "../../messages/de.json";
 import en from "../../messages/en.json";
 import fr from "../../messages/fr.json";
+import { accessibleCreditMarkup } from "../../test-utils/credit-markup";
 import { ChroniclePanel } from "./ChroniclePanel";
 
 const messages = { de, en, fr };
@@ -204,7 +205,7 @@ describe.each(["de", "en", "fr"] as const)(
         const titleMarkup = (title: string) =>
           renderToStaticMarkup(<strong>{title}</strong>);
 
-        expect(html).toContain(titleMarkup(creditTitles[locale]));
+        expect(accessibleCreditMarkup(html)).toContain(titleMarkup(creditTitles[locale]));
         expect(html).toContain(titleMarkup(expectedCorpTitle));
         expect(html).toContain("chronicleGroup run");
         expect(events).toEqual(before);

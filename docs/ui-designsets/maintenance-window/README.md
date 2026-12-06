@@ -26,6 +26,15 @@ Offizielle Originalbilder und Kartenrahmen werden nicht übernommen. Die
 normalen Kartenbilder werden über das Designstudio erzeugt und veröffentlicht;
 die Musterdateien dieses Ordners sind keine zusätzliche Regelquelle.
 
+Die [Bildregel für Format, Titelzone und Motivlesbarkeit](../../set-design/knowledge/set-design-defaults.md#titelzone-und-motivlesbarkeit)
+gilt auch für neue Illustrationen bestehender Karten: normale Rohbilder im
+Querformat 16:9, Walls und Code Gates passend zum schmalen Hochformatfenster.
+Die vollständige Szene setzt sich mit natürlichen Umgebungsdetails bis zum
+oberen Bildrand fort; es entsteht kein freigehaltener oder flächiger
+Querstreifen. Hauptmotiv und entscheidende Handlung liegen unterhalb der
+Titelüberlagerung. Der endgültige Zuschnitt wird im tatsächlichen Typrahmen
+geprüft.
+
 ## Quellen und Wiederverwendung
 
 - Die aktuellen regulären CardSpecs führen Namen, Werte, Untertypen und vollständige Regeln.
@@ -34,7 +43,7 @@ die Musterdateien dieses Ordners sind keine zusätzliche Regelquelle.
 - Die weiteren gemeinsamen Module führen Schriftmessung, Textflächen, ICE-Stärke,
   Sentry-Aufbau und den Node-Platinenrahmen. Ihre vollständige Liste steht im
   [gemeinsamen Quellenkatalog](../../architecture/card-rules/card-authoring-sources.json).
-- `tools/set-design-studio/scripts/render-type-card-previews.mjs` setzt Studioentwürfe
+- `studio/app/scripts/render-type-card-previews.mjs` setzt Studioentwürfe
   oder mit `--normal-card-images` die aktuellen CardSpec-Texte. Derselbe Renderer
   wird für normale Kartenaufträge und Studioarbeit verwendet.
 - Die eigenen Illustrationen und ihr Zuschnitt kommen aus
@@ -127,7 +136,7 @@ Renderquelle bindet das neue Rahmenmodul in ihren Quellenhash ein.
 Der Renderer setzt die vollständigen Regeln mit denselben Symbolen,
 Schriftmaßen, Zahlenfeldern und Bildfenstern in allen unterstützten Sprachen.
 Normale Bilder werden durch
-`tools/set-design-studio/scripts/publish-normal-card-images.mjs` unter ihren
+`studio/app/scripts/publish-normal-card-images.mjs` unter ihren
 regulären Printing-IDs übernommen. Die normale Oberfläche skaliert das fertige
 PNG; sie setzt Rahmen und Regeln nicht erneut zusammen.
 

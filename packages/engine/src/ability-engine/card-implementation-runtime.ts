@@ -18,7 +18,7 @@ export {
 export {
   cardImplementationStartOfRunnerTurnAbilities,
   cardImplementationRunnerRunStartSourceIds,
-  hasCopyOrderIndependentDueCardImplementationStartOfRunnerTurnAbilities,
+  hasCopyOrderIndependentDueCardImplementationStartOfTurnAbilities,
   hasDueCardImplementationStartOfCorpTurnAbility,
   hasDueCardImplementationStartOfRunnerTurnAbility,
   hasDueCardImplementationRunnerRunStartAbility,
@@ -38,6 +38,7 @@ export {
   resolveActivatedCardImplementationAbility,
   resumeActivatedCardImplementationAfterDraw,
   resumeActivatedCardImplementationAfterCreditGain,
+  resumeActivatedCardImplementationAfterPaidCostCleanup,
 } from "./card-implementation-runtime-activated-resolve";
 export {
   executeOnPlayCardImplementationAbility,

@@ -13,13 +13,13 @@ import type {
 } from "@netgrid/shared";
 import { isDamageRandomSource, RandomPurposeCode } from "@netgrid/shared";
 import { selectedChoiceIds } from "../choices/choice-validation";
+import { recordRunnerReceivedTags } from "./tag-receipt";
 import { maxHandSize } from "../../ability-engine/effective-values";
 import { cardImplementationForDefinitionId } from "../../card-implementations/registry";
 import {
   assertPositiveIntegerAmount,
   damageTypePayload,
   definitionFor,
-  ensureRunnerTurnFlags,
   mustArrayValue,
   mustInstance,
   nextRandom,
@@ -460,13 +460,6 @@ export function resolveAddTagImminentEvent(
     ...(preventedTags > 0 ? { preventedTags } : {}),
     runnerTagsAfter: state.runner.tags,
   };
-}
-
-export function recordRunnerReceivedTags(
-  state: GameState,
-  amount: number,
-): void {
-  if (amount > 0) ensureRunnerTurnFlags(state).runnerReceivedTagThisTurn = true;
 }
 
 export function resolveDamageImminentEvent(

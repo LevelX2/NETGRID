@@ -1,7 +1,7 @@
 # Runner-Planowner: Aufgaben und Grenzen
 
 Status: **aktuelle fachliche Verträge mit ausdrücklich offenen Fähigkeiten**  
-Stand: 2026-12-04
+Stand: 2026-12-06
 
 Die [Ownerkarte](README.md#planowner-und-implementierungen) verbindet jede
 registrierte Modul-ID mit ihrer Implementierung. Diese Seite definiert die
@@ -48,6 +48,20 @@ Der Plan endet, sobald:
 
 ## 2. `runner.pressure_central`
 
+Ein vollständig bekannter, bereits finanzierter Zugriffspfad ohne offene
+ICE-Folgen darf seine laufende Entwicklungsreserve verwenden. Nach den
+Engine-gequoteten Zahlungen bleiben der Mindestkreditboden, die aktuelle
+Notfallreserve, eine ausdrücklich gebundene Routenreserve und die Prerun-Quote
+maßgeblich. Das gewünschte spätere Auffüllziel wird nicht als zweite Zahlung
+verlangt. HQ und R&D erhalten für eine so zugelassene aktuelle Zugriffsroute
+dieselbe Ausführungszulassung; ein bezahlbarer HQ-Pfad wird nicht pauschal
+auf einen kostenlosen Run zurückgestuft. Ein nur möglicher künftiger
+Remote-Scorepfad sperrt normalen R&D-Druck nicht über eine zusätzliche
+Runwayreserve. Sichtbare und akute Fristen behalten ihren bestehenden Vertrag.
+Die API-Checkpoints und nativen Gegenfälle in `human-1bb4-planning.test.ts`
+und `human-1bb4-native.test.ts` prüfen Zulassung, tatsächlich bezahlten Bruch,
+Mindestliquidität, unbekanntes ICE und Replay.
+
 Öffentlich aufgedecktes, weiterhin gebundenes ICE ist kein neuer unbekannter
 Informationskontakt. Die gemeinsame Runzielquote konsumiert die von der
 Engine freigegebenen `runnerKnownIceRezQuotes` durch das strenge KI-DTO.
@@ -60,6 +74,13 @@ oder ein Ersatzpreis beweist keinen freien Zugang. Reicht das öffentliche
 Corp-Guthaben für den bekannten Rez nicht, entsteht daraus keine belegte
 Sperre. Der native Aufdeck-/Run-Test prüft beide Geldgrenzen, Hidden Info,
 StateHash und Replay; Match 1364d7f8d93744eb D31 ist der historische Befund.
+
+Die gemeinsame Run-Projektion validiert gebundene Fähigkeiten über den
+vollständigen kanonischen Fähigkeitskatalog. Nur die Familie `abilities`
+liefert dabei gewöhnliche `make_run`-Effekte. Verzögerte Runs anderer Familien
+behalten ihren Fachowner und ihre Choice-/Zielbindung; eine gültige solche
+Fähigkeit ist keine fehlende Aktionssemantik. Unbekannte oder widersprüchliche
+Fähigkeitsbindungen scheitern weiterhin geschlossen.
 
 Run-Metadaten behalten beschränkte Serverziele bei: Ein nur auf HQ oder R&D
 zulässiges Run-Event ist kein allgemeines Remote-Werkzeug. Bedingter
@@ -122,6 +143,37 @@ Mehrfachzugriffe bleiben eigenständige Angebote. Die gewöhnliche Zulassung
 für Handpuffer, Deckung und Zugriffskadenz gilt auch für den bevorzugten Pfad.
 Match 5a983612 D60 und D77 prüfen Direktzugriff und Bypass über die gespeicherten
 Engine-Quotes.
+
+### Passagebedingung installierter Runerträge
+
+Engine und Runzielbewertung verwenden `successfulRunVirusTriggerMatches`
+aus dem gemeinsamen CardSpec-Vertrag. Serversektor und `requiresPassedIce`
+bleiben an die konkrete Virusquelle gebunden. Die Runbewertung berücksichtigt
+die Passage des bewerteten Erfolgspfads; im laufenden Run erhält sie
+zusätzlich den öffentlichen Engine-Beleg `hasPassedIce` durch den strengen
+DTO. Der Beleg bleibt gültig, wenn passiertes ICE später das Spiel verlässt.
+Unbekannte künftige ICE-Bewegungen begründen keinen sicheren Passagebonus.
+Counteraufbau und davon abhängiger Purgedruck teilen dieselbe Zulässigkeit.
+
+`central-pressure/successful-run-passage.native.test.ts` prüft den vollständigen
+Run ohne ICE mit null Bonus und null Chaos sowie den echten unrezzten
+ICE-Pass mit anschließendem Counter. PlayerView, DTO, native Anwendung,
+Replay und Hash gehören zum Nachweis; eine bloße Hintbedingung genügt nicht.
+
+Die persistente Corp-Pool-Rezregel verwendet positive ganzzahlige
+`perCounters` und unabhängig davon nichtnegative ganzzahlige
+`creditsPerGroup`. CardSpec-Validator, Engine und Hintcompiler teilen
+`isCorpVirusRezCostRule`; es gibt keine Begrenzung auf 2:1. Der Pool behält
+eine eindeutige kanonische Regel unabhängig von installierten Quellen.
+Vollständige Gruppen werden einmal beim Rez verbraucht, auch bei Preis null;
+der Rest bleibt erhalten. Reguläre Cards- und Engine-Regressionen sowie die
+Hintprüfung decken andere Gruppengrößen, Preise und null ab.
+
+Die native Kombination mit Code Viral Cache führt echte Seitenzüge und die
+Purge-Aktionsschuld fort. Das vorübergehende Runner-Auswahlfenster speichert
+den ursprünglichen Actor in `virusPurgePreservation` und stellt ihn nach der
+Counter-Erhaltung wieder her. Eine Fixture darf diesen Übergang nicht durch
+manuelles Umschalten der Phase oder aktiven Seite ersetzen.
 
 ### Projektion optionaler Erfolgsalternativen
 
@@ -717,6 +769,20 @@ konsumieren dieselbe korrigierte Tatsache. Reale Bankausgaben, Coverage-,
 Schadens-, Handpuffer- und Prerun-Reserven bleiben verbindlich; unbekannte ICE
 erhalten dadurch keine Zugriffsgarantie.
 
+Eine öffentlich belegte Corp-Wertung aus einem weiterhin tief geschützten
+Remote begründet dessen vorausschauende Liquiditätsreserve auch ohne
+laufenden Einkommensmotor oder aktuell installierte Agenda. Der Fort muss
+weiterhin einen legalen Run und einen technisch erreichbaren bekannten Pfad
+besitzen; die bestehenden Kosten- und Risikoschwellen bleiben maßgeblich.
+Ein leerer geschützter Fort allein belegt diese frühere Wertung nicht.
+Unterhalb dieser Reserve stellt Central einen bloßen Informationsrun hinter
+eine tatsächlich angebotene freie Geldaktion zurück. Mehrfachzugriff,
+konkrete Zugriffsvorbereitung, bekannte Beute und zugelassene terminale
+Zentralchancen behalten ihre eigenen Verträge. Dies erklärt auch den
+R&D-Vorrang bei finanzierter Schnittstelle, ohne eine feste Serverreihenfolge
+einzuführen. D184 aus Match c0b46 und
+`scoring-remote-reserve.native.test.ts` prüfen diese Abwägung.
+
 Ein bekannter Trace-Effekt, der den Zugriff verhindert, ist bei unbezahlbarer
 Basisstärke und ohne bezahlbare Break- oder Abbruchantwort kein bedingt
 erreichbarer Zugriff. Die gemeinsame Runquote weist diesen Pfad als
@@ -936,6 +1002,19 @@ müssen auch die ursprüngliche Aktions-ID und die Fenster-ID übereinstimmen.
 
 ## 3. `runner.contest_remote`
 
+Die gemeinsame Trashbewertung für bekannte erneuerbare Einkommensquellen
+verwendet den aktuellen Mindestkreditboden anstelle des gewünschten späteren
+Wirtschaftsaufbaus. Das gilt für passives Zugbeginneinkommen und profitables
+wiederholbares Aktionseinkommen aus kanonischen Kartenfunktionen. Der reale
+Trashpreis, unsichere Wirkung und eine konkret gebundene Parent-Verpflichtung
+bleiben entscheidend. Ein positiver Nutzen erlaubt weder unbezahlbare Kosten
+noch das Unterschreiten dieser tatsächlichen Reserven. Endliche gespeicherte
+Pools erhalten dadurch keinen erneuerbaren Ertrag. Vorab bewertetes Runziel
+und tatsächlicher Access verwenden denselben Mindestboden aus der aktuellen
+Economy Posture; ein bekannter Einkommens-Root bleibt damit auch vor dem
+Run ein ausführbares Denial-Ziel. Match 1bb4 D12/D139 sowie generische
+Kosten-/Reservegegenfälle prüfen beide Owner und den nativen Trash.
+
 Eine bekannte aktive, ungewartete und unbegrenzte Ein-Aktions-Rückführung
 offener Nichtagenden aus den Archives unter F&E ist bei nur einer oder zwei
 verbleibenden F&E-Karten ein konkretes Denial-Ziel. Der gemeinsame
@@ -1011,6 +1090,18 @@ Nach diesem Schritt wird die Route erneut mit den tatsächlichen Ressourcen
 bewertet. Ein Run-Window revalidiert die öffentliche Frist vor der weiteren
 Ressourcenquote. Entfällt sie, gilt wieder die gewöhnliche Reservepolitik.
 Bekannte neue Sperren bleiben unabhängig davon beim zuständigen Run-Owner.
+
+Ist der terminale Remote-Pfad wegen unbekannten ICE nur bedingt erreichbar,
+darf sein Owner freie Klicks vor dem Angriff für zusätzliche liquide Credits
+verwenden. Voraussetzung sind eine aktuell zulässige terminale Route und eine
+exakte freie Basis-Geldaktion vor einem normalen Basisrun. Die bestehende Funding-Suche finanziert höchstens
+die allgemeine Zielreserve beziehungsweise den mit den übrigen Klicks
+erreichbaren Betrag; ein Run-Klick bleibt reserviert. Dieser Bedarf behauptet
+keinen Preis für verdecktes ICE. Economy bindet ihn an denselben Remote-Parent
+und quotiert nach jedem echten Schritt erneut. Ein vollständig bekannter Pfad,
+eine erfüllte Zielreserve oder der letzte Klick erzeugen diese zusätzliche
+Vorbereitung nicht. D243 sowie die native Folge aus Geldaufnahme und Run
+sichern diese Grenze einschließlich deterministischem Replay ab.
 
 Die nativen Zustände und Gegenfälle in
 `terminal-remote-reserve-policy.test.ts` prüfen die gemeinsame Budgetfreigabe,
@@ -1395,6 +1486,48 @@ Registry, Live-Runtime oder Central-Implementierung zurück.
 
 ## 4. `runner.rig_and_coverage`
 
+Ein von der aktuellen Runquote belegter bekannter Coverage-Blocker mit eigener
+Antwort begründet bereits während der Suche ein P4-Projekt. Allgemeine
+Standardrollen ohne konkreten Runpfad bleiben P5, auch wenn ihre Antwort schon
+auf der Hand liegt. Beim öffentlichen gegnerischen Matchpoint entsteht aus
+einer solchen rein vorsorglichen Rolle kein neuer Such- oder Installationskopf;
+konkrete Run-, Recovery- und terminale Projekte behalten ihren eigenen Vertrag.
+Die historischen Checkpoints aus Match 1364 D25 und D43 sichern die Wall-Suche
+und -Installation gegenüber ungebundenem Code-Gate-Aufbau ab.
+
+Die vorsorgliche Vollständigkeit des Rigs ist kein unabhängiger Kaufgrund,
+wenn alle aktuell installierten ICE bekannt sind und der betreffende Typ
+darunter fehlt. Ebenso bleibt sie hinter einer bestehenden Run-Finanzierung
+zurück und darf bei der Installation den Mindestkreditboden nicht aufbrauchen.
+Konkrete Coverage-Projekte werden zuvor aus ihren eigenen Runquoten erzeugt
+und behalten ihre Zulassung. Unbekanntes ICE ist keine Aussage über den
+gegnerischen Deckinhalt. D105 und D178 aus Match c0b46 prüfen die unterlassene
+vorsorgliche Installation zugunsten der Finanzierung.
+
+Beim vorab gebundenen MU-Opfer unterscheiden die vorhandenen
+`runner-program-install-trash-*`-Helfer aktuell benötigte Breaker-Abdeckung
+von einer nur vorsorglichen Rolle. Eine einzigartige aktive Root-Aufklärung
+erhält bei verdeckten installierten Roots einen eigenen Erhaltungswert, der
+aus ihrer kanonischen Fähigkeit stammt. Tatsächlich benötigte Coverage bleibt
+geschützt; Aufklärung ist kein absolutes Opferverbot. Host samt mitverlorenen
+Programmen und verbleibende gleichwertige Quellen werden gemeinsam bewertet.
+Diese Abwägung erfolgt vor der Installation. Eine bereits gebundene Choice
+wird anschließend nicht neu entschieden.
+`runner-development.native.test.ts` prüft Installation, gebundenes Opfer,
+erhaltene Maus beziehungsweise benötigten Sentry-Brecher sowie Replay.
+
+Eine aktuell angebotene garantierte, unbeschränkte Soforteinnahme kann vor
+der eigenen gehaltenen Breakerantwort vorbereitet werden, wenn erst deren
+Installationspreis die Einstiegsschwelle dieser profitableren Einnahme
+unterschreiten würde. `coverage-pre-install-income.ts` bindet Quelle, Ziel,
+LegalAction und StateVersion, verlangt Platz für beide Aktionen und erhält den
+aktuellen Handpuffer. Die Einnahme muss das gewöhnliche aktuelle Einkommen
+übertreffen und darf keine Zieh-, Zufalls- oder Zusatzkostenfolge enthalten.
+P2 und zertifizierte Konversionen im selben Zug werden nicht verzögert.
+Coverage besitzt diesen Vorbereitungskopf; nach der echten Engine-Ausführung
+werden Installation und Run frisch bewertet. D61 sowie der ausdrücklich
+konstruierte native Gegenpart prüfen Reihenfolge, Ownership und Replay.
+
 Eine bekannte, mit den vorhandenen Quellen technisch brechbare Pfadvariante
 behält ihren vollständigen Finanzierungsbedarf. Eine billigere unvollständige
 Variante, die zuvor eine benötigte Quelle verbraucht, darf diese Geldlücke
@@ -1403,19 +1536,29 @@ gemeinsamen Rollenfamilien geprüft, einschließlich `breaker_fracter` für
 `breaker_wall`; eine identische Zweitinstallation schließt keine Geldlücke.
 
 Eine konkrete, durch bekanntes gerezztes ICE blockierte Route darf eine
-weitere Basiskarte als Antwortsuche begründen, auch nach einem Draw bei voller
-Hand. Eine passende Antwort muss im eigenen Stack möglich und ihr bekannter
+Basiskarte als Antwortsuche trotz voller Hand begründen. Eine passende Antwort
+muss im eigenen Stack möglich und ihr bekannter
 Einbaupreis zusätzlich zum Mindestkreditboden gedeckt sein. Eine passende
 Handantwort, ein leerer Stack, ein bereits erreichbarer Pfad oder ausschließlich
 unbekanntes ICE rechtfertigen diese Ausnahme nicht. Sie bleibt an den
 Coverage-Owner und dessen aktuelle Draw-Action gebunden; nach jeder privaten
-Beobachtung werden Bedarf und Angebote neu bewertet. Die allgemeine
-Vollhandrotation und die normale Zugkadenz erhalten dadurch keine Ausnahme.
+Beobachtung werden Bedarf und Angebote neu bewertet. Die normale Zugkadenz
+gilt auch für diesen finanzierten bekannten Coverage-Pfad: Ohne akute
+terminale Coverage-Frist entsteht daraus kein zweiter Draw desselben Zugs.
+Die allgemeine Vollhandrotation erhält dadurch keine Ausnahme.
 Die nativen Regressionen in `coverage-credit-draw-real-engine.test.ts`
 prüfen Engine-Ausführung, Gegenfälle und Replay.
 
 Eine normale Reparatur kann die bestehende Phase `prepare_coverage` erfüllen,
 wenn die installierte gewartete Quelle die konkrete Breaker-Lücke schließt.
+Die vorgeschaltete Rollenermittlung zählt nur aktuell aktive Rigkarten als
+Abdeckung. Eine gewartete Breakerquelle bleibt installiert, erfüllt aber
+keine aktive Coverage-Rolle; sonst würde ihre Lücke bereits vor der
+Reparaturbewertung verschwinden. Der native Matchpoint-Nachweis bindet den
+öffentlichen Scoring-Verlauf desselben Forts, den Remote-Parent und dessen
+Coverage-Child und führt Reparatur, Run, Break und Steal tatsächlich aus.
+Eine bereits aktive Antwort und eine bezahlbare Reparatur ohne Geld für den
+anschließenden ETR-Break bleiben getrennte Gegenfälle.
 Der Owner bindet das aktuelle Engine-Angebot mit vollem Preis und quotiert den
 bekannten Zielpfad erneut nach dieser Zahlung und Wiederherstellung.
 Bei einem bereits gebundenen Remote-Parent darf zusätzliches unbekanntes ICE
@@ -2163,6 +2306,21 @@ Auswahl. Der gespeicherte Zustand 471/R3/G5/D135 und Gegenfälle sichern
 Quellbindung, unveränderte Action/Ownership und exakte Optionszahlen.
 
 ## 5. `runner.develop_board_and_hand`
+
+Der gedruckte Creditwortlaut eines einmaligen Events zertifiziert kein
+aktuelles Einkommen. Ohne garantierte positive allgemeine Liquiditätsquote
+erhält es keinen akuten Economy-Engine-Bedarf aus der Handentwicklung.
+Zufällige oder unquotierte Einnahmen verdrängen so keinen belegten Aufbau.
+Economy besitzt die Finanzierung gebundener Bedarfe; die reguläre
+Handentwicklung darf eine aktuell legale Handkarte mit garantierter positiver
+Liquiditätsquote direkt ausspielen. Ein gedruckter Preis allein begründet
+keinen speziellen Vorfinanzierungsplan für ein noch unquotiertes Ereignis.
+Der native Gegenfall prüft fehlenden aktuellen Bedarf bei vier Credits und
+das echte Ausspielen von Score! nach einem tatsächlichen Basiscredit: fünf
+Credits vor dem Spiel, neun danach, mit vollständiger Zahlung und Replay.
+Er schreibt keine ungeprüfte KI-Vorfinanzierung oder freie zukünftige Action
+fest. Match 1364 D10
+sichert die Abgrenzung anhand von Playful AI und Livewire’s Contacts ab.
 
 Bezahlte Post-Pass-Counter verwenden die kanonische Mechanikerkennung
 `postPassCounterProfile`. Die funktionale Abdeckung lautet
@@ -2931,6 +3089,32 @@ Nicht zulässig bleiben:
 `play_best_hand_card` entfällt als pauschaler strategischer Fallback. Seine
 berechtigten Funktionen werden entweder durch Domainrouten oder durch
 Admission-geprüfte kartenbezogene Planinstanzen ersetzt.
+
+### Bewertungsintegration freiwilliger Handinstallationen
+
+`currentRunnerInstallOption` erschließt eingebettete Engine-Installationsquotes
+für dieselbe normale Hand- und Installationsbewertung. Choice, Option, Karte,
+Version und echte Resolve-Action bleiben gebunden; es entstehen keine
+zusätzlichen LegalActions. Die Zielkarte beansprucht die Resolve-Action nicht
+als eigene `legalActionId`, damit eine abgelehnte Einzelroute nicht die gesamte
+Choice sperrt. Die Runtime bewertet jede tatsächliche Host-/Installationsvariante
+mit frischem Kontext statt einem für eine andere Option vorbereiteten Cache.
+
+Development konsumiert den konkreten Bedarf des bestehenden Coverage-Owners.
+Der passende Breaker erhält im gemeinsamen abschließenden Rig-Fit den Wert
+des aktuellen Auswahlfensters; allgemeiner neuer Rigaufbau ist damit kein
+fachlicher Gleichstand. Preise und Reserven stammen aus der jeweiligen
+Enginequote. Für eine MU-Fortsetzung bewertet der vorhandene Opferowner zuerst
+die akzeptable Auswahl; deren gebundene Freigabe erreicht die gemeinsame
+Installationsbewertung. Der Payloadresolver übernimmt nur die gewählte Bindung.
+
+`hand-development/optional-grip-install.native.test.ts` prüft die Auswahl des
+passenden Wallbreakers trotz günstigerem Decoder und vertauschter Instanz-IDs
+bis zum echten Zugriff, einen realen Installationsrabatt bei knappen Credits
+sowie normale und MU-Fortsetzungen nach der letzten Aktion. Die Engine bietet
+die Optionen weiterhin aus der vollständig beobachteten Hand nach allen
+Ziehreaktionen an. Source- und Zielkarte bleiben getrennt gebunden; der neue
+Draw ist eine Informationsgrenze.
 
 ### Passive Stärkeinvestition
 
@@ -3759,6 +3943,15 @@ separate Erhaltungsgründe. Match 757024a15fb8ef47 D69 prüft die native
 Defense-Choice einschließlich unveränderter Action-, Choice- und
 StateVersion-Bindung; der Keep-Score-Gegenfall erhält die einzelne Geldkarte.
 
+Sofort nutzbare Liquidität berücksichtigt dagegen das Einstiegskapital der
+konkreten Geldkarte: Maßgeblich ist der Bestand nach ihren Kosten, nicht allein
+der heutige Kontostand. Bei fünf Credits und einer spielbaren Einnahme mit
+fünf Credits Kosten greift deshalb der bestehende Liquiditätsbonus. Der
+historische D43 aus Match c0b46 verlor zuvor beide Kopien dieses Bonus durch
+die pauschale Vier-Credit-Schwelle; der Defense-Owner behält nun die
+finanzierbare Einnahme vor nachrangiger Technik. Unbezahlbare Einnahmen und
+bereits ausreichende Liquidität erhalten dadurch keinen Sofortbonus.
+
 Mögliche Phasen:
 
 ```text
@@ -3806,6 +3999,24 @@ erzeugen. „Abwehr“ bezeichnet damit das Ziel, nicht nur eine aktuell
 verfügbare Abwehraktion.
 
 ## 8. `runner.convert_run_window`
+
+Freiwillige Abwehr tragbaren Net-/Meatschadens muss die vollständige aktuelle
+Begegnung und den gebundenen Restpfad finanziert lassen. Die gemeinsame
+Festzahlungsquote umfasst harte End-the-Run-Routinen und gequotete
+„zahlen oder Run beenden“-Routinen über alle Auflösungsgruppen. Sie
+unterscheidet eine nachgewiesene Finanzierungslücke von einer nicht
+zertifizierbaren Quote. Eine fehlende Unknown-ICE-Reserve bestätigt keinen
+bezahlbaren bekannten Pfad. Der Owner verwirft die freiwillige Ausgabe bei
+aktueller Unterfinanzierung oder verlorenem bekannten Vollpfad; bei genügend
+Geld bleibt die Schadensabwehr zulässig. Normale Pump-/Breakaktionen vor
+gemischten harten und zahlbaren End-the-Run-Routinen quotieren die tatsächliche
+Action samt günstigster vollständiger Restzahlung; ein unnötiger Vollbruch
+der zahlbaren Routine darf keine bezahlbare Fortsetzung sperren. Die
+Pump-Projektion erhält die Engine-gequotete Encounter-Grenze.
+Die nativen D153-Fortsetzungen prüfen Bank, Runstart, tatsächlichen Zugriff,
+Handverlust, Ownerbindung und Replay am letzten ICE. Ein ausdrücklich
+kontrollierter Budgetverlust nach finanziertem Runstart prüft denselben
+Parent vor weiterem bekannten ICE und Replay ab diesem aktuellen Snapshot.
 
 Der Vergleich vollständiger aktueller Encounterzahlungen erhält die aktive
 Breaker-Abdeckung vor weiterem unbekanntem ICE. Eine billigere Überlastung
@@ -3900,8 +4111,9 @@ und tatsächlicher Engine-Anwendung.
 
 Eine normal gewährte Hand-Programminstallation unmittelbar vor dem aktuellen
 Encounter gehört diesem Run-Owner. Er bindet die installierte Wartungsquelle
-getrennt vom tatsächlichen Handziel, bewertet den vollständig sichtbaren
-bekannten Restpfad und erhält einen vorhandenen Runreservevertrag. Der
+getrennt vom tatsächlichen Handziel und bewertet den sichtbaren Restpfad.
+Die [native Nachherprojektion](#nachherprojektion-der-vorbegegnungsinstallation)
+berechnet sämtliche abhängigen ICE- und Rigfakten neu. Der
 aktuelle Step-Projektor bindet Sourcepreis, Handverbrauch und Handlimitverlust
 und verlangt danach einen frischen Engine-Frame. Unbelegte Installationsfolgen
 oder Choices erhalten keinen erfundenen Pfadnachweis. Die Engine unterstützt
@@ -4880,6 +5092,24 @@ Zwischenschritten ist kein fachlicher Herkunftsnachweis. Zusätzliche
 Ereignistypen, Lücken oder ein abweichendes Quell-ICE invalidieren die
 Fortsetzung weiterhin fail-closed.
 
+Die verpflichtende örtliche Zahlung-oder-Tag-Wahl nach Runerfolg bleibt beim
+bereits gewählten Run-Owner. `run-window-optional-choices.ts` erhält Root,
+Executor, Step und die zusammenhängende Engine-Fortsetzung. Der fachliche
+Helfer `successful-run-tag-toll.ts` bindet Quelle, Run, aktuelle Optionswerte
+und die unabhängigen CardSpec-Beträge. Der DTO erhält diese öffentlichen
+Beträge und das Fort ausdrücklich; verdeckte Zugriffskarten sind keine
+Bewertungsquelle.
+
+Der Owner bezahlt die angebotene Zahlung, sofern keine günstigere
+installierte Tagvermeidung vollständig gequotet ist. Eine ausschließlich
+zur Tagvermeidung dienende Wegwerfquelle trägt dabei einen Ersatzwert von
+einem Credit; Quellen mit weiteren Fähigkeiten werden nicht auf diesen Wert
+reduziert. Ohne angebotene Zahlung bleibt die verpflichtende Tagalternative.
+Die Choice-Ausführung übernimmt nur diese gebundene Auswahl. Die nativen
+Szenarien in `tests/maintenance-window/identification-please/ai.native.test.ts`
+belegen Zahlung und Verzicht trotz Guthaben mit anschließend erfolgreicher
+Engine-Vermeidung; sie behaupten keine umfassende Tagstrategie.
+
 ## 9. `runner.expose_information`
 
 Bei _Ice and Data Special Report_ kann die Runner-KI das Event ausspielen und
@@ -5378,6 +5608,17 @@ handeln. Zusätzliche Handkarten oberhalb des Bodens bleiben konvertierbar;
 es entsteht weder ein Kartenname-Verbot noch ein neuer Safety-Owner.
 
 ## 11. `runner.credit_bank` und `runner.recurring_economy`
+
+Beim öffentlichen gegnerischen Matchpoint rechtfertigt ein bloß späterer
+Ertrag keine neue freiwillige Bankinvestition. Eine manuelle Quelle mit
+gemeinsamem Einmal-pro-Zug-Limit wird dann nicht geladen; automatische
+Auszahlungen erhalten keinen unterstellten weiteren eigenen Zug. Eine neue
+Bankinstallation benötigt zumindest ein im Restzug mögliches Auszahlungsfenster
+aus ihren kanonischen Lade-, Auszahlungs- und Aktionskosten. Dies ist eine
+bedingte Projektion, keine zukünftige LegalAction. Bereits gebundene konkrete
+Auszahlungen bleiben verfügbar. D65/D68 aus Match 1364 prüfen aktuelle
+Liquidität statt verzögertem Broker-Aufbau; vorgefüllte manuelle Quellen mit
+passendem Restfenster bleiben von dieser Zurückstellung getrennt.
 
 Die Bankinstallation verwendet den wirksamen Handpuffer des Defense-Owners,
 einschließlich eines für den nächsten Corp-Zug ermittelten Puffers. Verbraucht
@@ -6119,7 +6360,7 @@ führt keine zweite Stärkeaddition oder Nullbegrenzung. Ungerezzte und
 verdeckte ICE behalten ihre Rez-/Informationsgrenze; diese Quote behauptet
 keinen späteren Corp-Zug. Nach tatsächlichem Rez liefert der aktuelle
 Begegnungsowner die neue vollständige Quote. Die nativen Gegenfälle
-in `tests/maintenance-window/generic-runner-contracts/crosswire.native.test.ts`
+in `packages/ai/src/runner/run-window/crosswire-encounter-quotes.native.test.ts`
 prüfen Querverdrahtung 680 mit Beiträgen minus eins und minus zwei,
 vorzeichenbehaftete Nullstärke, weitere Beiträge, Schutz und Quellenbindung.
 
@@ -6141,6 +6382,87 @@ Runparent bleibt durch beide Betrachtungen und die folgende Bewegung erhalten.
 Die nativen Run-Event-Tests prüfen Lichtbogenlampe 679 im Front-Money-Run mit
 Preis eins (bezahlen), Preis vier bei vier Credits (verzichten), bekannter
 Information (verzichten), tatsächlicher teurer Engine-Zahlung und Replay.
+
+### Nachherprojektion der Vorbegegnungsinstallation
+
+`runner.convert_run_window` besitzt die taktische Hand-Programminstallation
+von Wechselschacht 650. Die Engine verwendet den normalen Installer mit
+Wartungszahlung, MU, Hosting und gegebenenfalls Zahlungsfortsetzungen.
+Der private `runnerPreEncounterInstallQuote` führt die angebotene aktuelle
+Installation auf einem isolierten Zustand durch denselben Übergangs- und
+Nachaktionsowner wie `applyAction` aus. Die gemeinsame Brettprojektion
+berechnet anschließend alle Forts, ICE, Rigempfänger und Ressourcen neu.
+[`runnerPreEncounterInstallAssessment`](../../../packages/ai/src/runner/run-window/run-window-grip-install.ts)
+bewertet diesen vollständigen Nachherzustand mit dem vorhandenen Runpfadowner.
+Es gibt keinen lokal nachgebauten Rigzustand und keine Übernahme alter
+ICE-Fakten als Nachherbeweis. Die aktuelle Step-Projektion bindet tatsächlichen
+Geldverbrauch und Handlimitänderung und endet an der Engine-Fortsetzung.
+Die Reserveprüfung übernimmt auch den tatsächlichen Handabgang und das frische
+Brett. Sie erhält das Budget vor dem schon bewerteten Gesamtpfad sowie dessen
+Ergebnis; der Restpfad wird nicht erneut vom bereits verbrauchten Geld bezahlt.
+
+Der kontrollierte native Gegenfall installiert Codecracker 226, Cyfermaster
+228 und Wizard’s Book 285 und öffnet das echte Wechselschachtfenster vor
+Tausendfüßler 670. Die Installation des vierten offenen Programms erhöht die
+ICE-Stärke von eins auf zwei. Bei fünf Runnercredits lehnt die KI die
+weiterhin legale Raptor-Installation ab, weil vier Restcredits den Brechpfad
+nicht finanzieren. Mit zwei installierten Programmen und fünf Credits oder
+mit drei Programmen und sechs Credits installiert sie dagegen und führt den
+finanzierten Brechpfad nativ aus. Ein weiterer Fortempfänger wird ebenfalls
+neu berechnet. Die Regression liegt in
+`packages/ai/src/runner/run-window/hot-plug-bay.native.test.ts`.
+
+Die gemeinsame Engine-Projektion folgt vollständiger Quellen- und
+Creditbezahlung. Run, Quelle, Handziel, Hosting,
+Capability, Action und StateVersion bleiben gebunden. Offene MU-, Zahlungs-
+oder Lifecycle-Fenster behaupten keine fertigen Nachherwerte. Neue private
+Informationen, Zufall und veränderte Fortgeometrie begrenzen diese Quote
+ausdrücklich. Die Quote publiziert keine zukünftigen Angebote oder neu
+aufgedeckten Identitäten; nummerierte Spielerangebote entfernen sie.
+Deterministische bekannte Installationsfolgen werden über die gemeinsamen
+Owner unterstützt, statt Karten wegen eines Lifecycle-Tags auszuschließen.
+
+### Zugriffsbewertung der privaten F&E-Neuordnung
+
+In dieser Reihenfolge 685 verwendet den parametrisierten Make-Run-Vertrag
+`successfulRunRdTopReorderCount`. Die Engine öffnet vor der Breach-Queue eine
+private vollständige Präfixpermutation und erhält danach normale Zusatz-
+und Root-Zugriffe. Runursprung, Root, Executor und aktuelle Choice sind
+gebunden. Der Run-Window-Owner bewertet die legitim bekannten Optionen in
+[`runnerRdReorderWindow`](../../../packages/ai/src/runner/run-window/run-window-rd-reorder-choice.ts).
+Gemeinsame Choice-Helfer lesen Fakten; der Binder kopiert ausschließlich die
+bereits im tatsächlichen Planexecutor bewertete vollständige Ordnung.
+
+Der kontrollierte native Gegenfall spielt das Event aus einer Hand mit nur
+dieser Karte und erreicht die private Choice über den gebundenen Zentral-
+Run-Owner. Der bekannte Präfix enthält Embryonale KI / Fetal AI 62 mit drei
+Punkten und zwei Netzschaden sowie Feindliche Übernahme / Hostile Takeover
+415 mit einem Punkt. Bei leerer Runnerhand ordnet die KI die sichere Agenda
+zuerst ein. Mit tatsächlich installierter ausreichender Prävention wählt sie
+die höherwertige Agenda. Native Varianten unter
+`packages/ai/src/runner/run-window/private-rd-order.native.test.ts` prüfen
+zusätzlich Selbst-Stealpreise einschließlich null, verbrauchte Prävention,
+gemeinsames Mehrzugriffsbudget und Präfixgrößen eins, zwei und vier.
+
+`runnerPrivateRdOrderQuote` projiziert die tatsächliche Breach-Queue,
+Zugriffswirkungen, Steals, Preise und Präventionschoices durch denselben
+nativen Übergangsowner. Runnerchoices bleiben steuerbare Äste; zufällige
+Schadensabwürfe bleiben sämtliche möglichen Chanceäste, ohne den Seed
+vorherzusagen. Der Fachowner bewertet Überleben, Sieg, gesicherte Punkte,
+Zugriffsreihenfolge und Restressourcen; er behält den schlechtesten möglichen
+Chanceausgang bei. Eine einzelne mögliche Permutation benötigt keine
+Zukunftsbewertung. Die Pflichtwahl bindet nur ihre aktuelle kostenfreie
+Ausführung, keine hypothetischen Stealzahlungen.
+
+Die bedingte Quote endet vor unbekannten Zugriffen, neuer Information oder
+einem nicht aufgelösten Antwortfenster. Sie veröffentlicht weder verdeckte
+Folgekarten noch hypothetische Action-IDs. Ein Budget von 4096 nativen
+Übergängen begrenzt die Enumeration; bei Erschöpfung entsteht kein teilweise
+optimierter oder scheinbar vollständiger Preis. Ohne bewertbaren Ausgang
+mehrerer Ordnungen scheitert der Planpfad sichtbar mit strukturierter
+Diagnose. Quellen-, Options-, Preis- und Versionsdrift werden zurückgewiesen;
+nummerierte Angebote enthalten die private Quote nicht. Alle nativen
+Regressionen halten Root/Step/Route, Sichtbarkeit und Replay fest.
 
 ## Gebundene Wartungsreparatur und reaktive Verhinderung
 
@@ -6187,10 +6509,11 @@ Tagvermeidungs-Ziehfolge gehören während des eigenen Runs zum vorhandenen
 `runner.convert_run_window`. Der Owner bindet aktuelle Quelle, Modus,
 StateVersion, Options-ID und vollständigen Creditpreis vor der Ausführung.
 Ohne vorangehenden KI-Run-Root kann er das bereits tatsächlich laufende
-Enginefenster als eigenen aktuellen Plan übernehmen. Die Policy verhindert
-möglichst viel des gegenwärtigen Pakets; bei Gleichstand erhält sie die aktive
-Quelle, bevorzugt Ziehen und dann geringere Kosten. Sie optimiert weder
-zukünftige Pakete noch beliebige Kombinationen mit anderen Präventionskarten.
+Enginefenster als eigenen aktuellen Plan übernehmen. Schadens- und
+Tagverhinderung vergleicht alle angebotenen Quellen und Verzicht mit ihrem
+verbleibenden Runbudget und den bekannten unmittelbaren Folgen; den Vertrag
+führt der Abschnitt zur Verhinderungsbewertung weiter unten. Sie optimiert
+keine beliebigen Kombinationen zukünftiger Verhinderungsfenster.
 Der Payloadtransfer darf diese Wahl nicht erneut bewerten. Normale Prävention
 außerhalb eines Runs behält ihren bestehenden Owner.
 
@@ -6244,6 +6567,53 @@ abgewogen. Quellenwahl bleibt bis zur tatsächlichen Zielzahlung unbezahlt;
 Bank- und zweckgebundene Zahlungsfortsetzungen behalten ihre exakten Bindungen.
 Ein zusätzlicher Chooser oder eine Karten-ID-Regel ist dafür nicht nötig.
 
+### Bewertung von Verzicht und Verhinderungsfolgen
+
+Alle angebotenen Schadens- und Tagverhinderungen im eigenen Run gehören zum
+bestehenden `runner.convert_run_window`, einschließlich normaler Quellen und
+Verzicht. Die Engine liefert `runnerPreventionQuote` pro aktueller Option.
+`game/view/runner-prevention-option-quote.ts` bezahlt die Quelle auf einem
+isolierten Zustand durch dieselben Kostenowner wie die Ausführung. Danach
+leitet er Rig, Handkapazität, Trace-Unterstützung und sichtbare ICE-Fakten neu
+ab. Die bereits gebrochenen oder aufgelösten Subroutinen fehlen im aktuellen
+Restencounter. Verdecktes ICE erhält weiterhin keine Identität oder Laufquote.
+
+Die Quote bindet Choice, Option, Quelle, Modus, den vollständigen aktuellen
+Quellenzustand vor Zahlung und StateVersion unter der
+Annahme `current_board_sources_only`. Sie enthält das verbleibende Paket und
+den geordneten Brutto-/Nettoziehbedarf samt bekannten Steuerquellen. Sie
+führt weder zufällige Schadensabwürfe noch zukünftige Ziehidentitäten,
+weitere Verhinderungsfenster oder neue Corp-Antworten aus. Unterbrochene
+Quellenzahlungen bleiben ausdrücklich unvollständig. Die actor-private Quote
+erscheint nicht im nummerierten Spielerangebot, gegnerischen View oder Event.
+
+`prevention-choice-facts.ts` normalisiert alle angebotenen Alternativen samt
+Pass. DTO und Owner verwenden denselben positiven Quote-Validator; fehlende,
+veraltete oder widersprüchliche Bindungen scheitern sichtbar. Der fachliche
+Vergleich in `prevention-choice-assessment.ts` priorisiert das Überleben des
+aktuellen Pakets, den finanzierbaren bekannten Runpfad und die tatsächlichen
+Tags nach bekannten Ziehsteuern. Danach konkurrieren verbleibende Handkarten
+bis zur aktuellen Kapazität, Credits und verlorene Quellen. Ein Credit und
+eine abgeschaltete/verlorene Quelle kosten in diesem begrenzten Vergleich
+je eine halbe Handkarteneinheit. Unbekannte Pfade bleiben von belegter
+Erreichbarkeit und belegter Blockade getrennt; dies zertifiziert keinen
+vollständigen Run gegen unbekannte Antworten.
+
+Der Owner bindet die gewählte Option vor der Ausführung. Der Payloadresolver
+und `boundMaintenancePreventionOption` für den aktuellen Zugschritt übernehmen
+nur diese Invocation; sie bewerten nicht erneut. Ein Draw endet an der
+Beobachtungsgrenze. Die anschließend tatsächlich angebotenen Steuer- und
+Ziehchoices bleiben normale Engine-Fortsetzungen.
+
+`packages/ai/src/runner/run-window/prevention-outcomes.native.test.ts` belegt
+Notfallwagen 676 bei einem und zwei Credits bis zum echten verbleibenden
+Runende-Bruch, tödlichen Schaden trotz verlorenen Runs, eine normale
+konkurrierende Quelle sowie Du warst nie hier 678 mit und ohne finanzierte
+Ziehsteuer. Sichtbarkeit, unveränderter Ausgangszustand, fehlende/veraltete
+Bindings, echte Plan-/Step-/Routenwahl und Replay/StateHash gehören dazu.
+Die oben beschriebene zweistufige Trashverhinderung besitzt weiterhin ihren
+separaten offenen Kosten-/Pfadbefund; dieser Auftrag ändert sie nicht.
+
 ### Bedingter aktueller Zweck eines Rezaufschlag-Runs
 
 Die normale Runprojektion erhält den Engine-Aufschlagtyp und seinen festen
@@ -6295,7 +6665,7 @@ Es entstehen weder kartenspezifische Bewertung noch ein zusätzlicher Chooser.
 
 Die nativen Regressionen unter
 `tests/maintenance-window/dr-keens-diagnosis/path-quotes.native.test.ts` und
-`tests/maintenance-window/just-a-small-favor/ordered-draw-tax.native.test.ts`
+`packages/ai/src/runtime/maintenance-window-ordered-draw-tax.native.test.ts`
 prüfen gemischte ICE-Pfade in beiden Richtungen, Parameter und Abschaltung,
 Hostbeiträge, tatsächliche Run-Window-/Coverage-Köpfe, Gewinn vor/nach Draw,
 mehrere Steuerquellen, abgefangenen Gewinn und aktivierte Aufrufer. Sie

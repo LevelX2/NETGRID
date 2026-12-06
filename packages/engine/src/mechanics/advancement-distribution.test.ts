@@ -1,3 +1,4 @@
+import { beginCorpDevelopmentTurn } from "./corp-development";
 import { expect, it, vi } from "vitest";
 import {
   fixture,
@@ -214,4 +215,100 @@ it("keeps the paid receipt private and rejects a tampered capability or amount a
     expect(result.ok).toBe(false);
     expect(hashGameState(bad)).toBe(before);
   }
+});
+
+it("combines fort scope and installation age independently for every distribution and amount", () => {
+  const f = fixture();
+  for (const id of [f.agenda, f.bank]) {
+    removeFromAllZones(f.state, id);
+    f.state.corp.servers.find((s) => s.id === "r1")!.root.push(id);
+    f.state.cardInstances[id]!.zone = {
+      side: "corp",
+      zone: "serverRoot",
+      serverId: "r1",
+    };
+  }
+  const foreign = installNew(f.state, 432);
+  f.state = foreign.state;
+  beginCorpDevelopmentTurn(f.state);
+  const fresh = installNew(f.state, 432);
+  f.state = fresh.state;
+  removeFromAllZones(f.state, fresh.id);
+  f.state.corp.servers.find((s) => s.id === "r1")!.root.push(fresh.id);
+  f.state.cardInstances[fresh.id]!.zone = {
+    side: "corp",
+    zone: "serverRoot",
+    serverId: "r1",
+  };
+  for (const amount of [2, 4])
+    for (const sameFort of [false, true])
+      for (const oldOnly of [false, true])
+        for (const distribution of [
+          "single_target",
+          "exactly_two_targets",
+          "any_combination",
+          "up_to_distinct_targets_one_each",
+        ] as const) {
+          const e = {
+            ...effect(amount, oldOnly ? true : undefined),
+            distribution,
+            ...(sameFort ? { sameServerAsSource: true as const } : {}),
+          };
+          const context = { sourceServerId: "r1" as const };
+          const quote = quoteAdvancementDistribution(f.state, e, context);
+          expect(quote.targetIds.includes(foreign.id)).toBe(!sameFort);
+          expect(quote.targetIds.includes(fresh.id)).toBe(!oldOnly);
+          expect(quote.targetIds).toEqual(
+            expect.arrayContaining([f.agenda, f.bank]),
+          );
+          for (const allocation of quote.placements)
+            expect(() =>
+              validateAdvancementPlacements(f.state, e, allocation, context),
+            ).not.toThrow();
+          const ability = {
+            kind: "activated" as const,
+            timing: "corp_main" as const,
+            costs: [],
+            effects: [e],
+          };
+          expect(
+            canResolveActivatedCardImplementationAbility(
+              {} as CardImplementationRuntimeDependencies,
+              f.state,
+              ability,
+              f.source,
+            ),
+          ).toBe(true);
+          const after = structuredClone(f.state);
+          const action = overload(f.state, f.source);
+          const chosen = quote.placements.find((p) => p.length > 0)!;
+          placeAdvancementCounters(
+            after,
+            action,
+            {
+              sourceCardId: f.source,
+              sourceDefinitionId: 721,
+              sourceServerId: "r1",
+            },
+            e,
+            chosen,
+          );
+          for (const [id, n] of chosen)
+            expect(after.cardInstances[id]!.advancementCounters).toBe(
+              f.state.cardInstances[id]!.advancementCounters + n,
+            );
+          if (sameFort) {
+            expect(() => quoteAdvancementDistribution(f.state, e)).toThrow(
+              "source_fort_missing",
+            );
+            expect(() =>
+              validateAdvancementPlacements(
+                f.state,
+                e,
+                [[foreign.id, amount]],
+                context,
+              ),
+            ).toThrow();
+          }
+        }
 });

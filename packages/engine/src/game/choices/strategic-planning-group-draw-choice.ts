@@ -55,12 +55,16 @@ export function applyCorpDrawReplacementAfterDraw(
 
 export function strategicPlanningGroupDrawReplacementProjection(
   state: GameState,
+  baseDrawCount: number,
 ): {
   sourceCount: number;
   extraDrawCount: number;
   postDrawDispositionCount: number;
 } {
-  const replacement = currentCorpDrawReplacement(state);
+  if (!Number.isSafeInteger(baseDrawCount) || baseDrawCount < 0)
+    throw Error("corp_draw_counts_invalid");
+  const replacement =
+    baseDrawCount === 0 ? undefined : currentCorpDrawReplacement(state);
   if (!replacement) {
     return {
       sourceCount: 0,
@@ -88,7 +92,10 @@ function currentCorpDrawReplacement(state: GameState) {
       "Strategic Planning Group hat keine gueltige Draw-Ersetzung.",
     );
   }
-  if (!Number.isSafeInteger(implementation.extraDraw) || implementation.extraDraw < 0)
+  if (
+    !Number.isSafeInteger(implementation.extraDraw) ||
+    implementation.extraDraw < 0
+  )
     throw Error("corp_draw_replacement_amount_invalid");
   return { sourceId, sourceDefinitionId, extraDraw: implementation.extraDraw };
 }
@@ -114,7 +121,8 @@ export function resolveStrategicPlanningGroupDrawChoice(
   if (
     sourceId === undefined ||
     transaction.replacementSourceCardInstanceId !== sourceId ||
-    choice.source !== `card_implementation.strategic_planning_group_draw:${sourceId}:${transaction.transactionId}` ||
+    choice.source !==
+      `card_implementation.strategic_planning_group_draw:${sourceId}:${transaction.transactionId}` ||
     !strategicPlanningGroupSourceIds(state).includes(sourceId)
   )
     throw new Error("Strategic Planning Group ist nicht mehr aktiv.");

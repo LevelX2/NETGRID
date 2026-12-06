@@ -25,6 +25,31 @@ import type { CardImplementationRuntimeDependencies } from "./card-implementatio
 
 type PublicEffectPayload = Record<string, string | number | boolean>;
 
+/** Shared bank-to-card mutation for lifecycle, activation and forced-loss recovery. */
+export function addHostedCreditsForEffect(
+  host: Pick<
+    CardImplementationEffectAdapterHost,
+    "addCardCounter" | "cardCounter"
+  >,
+  state: GameState,
+  sourceCardId: CardInstanceId,
+  amount: number,
+): CardEffectHostedCreditsResult {
+  host.addCardCounter(state, sourceCardId, "bit", amount);
+  const hostedCreditsAfter = host.cardCounter(state, sourceCardId, "bit");
+  return {
+    amount,
+    hostedCreditsAfter,
+    publicPayload: {
+      counterType: "bit",
+      hostedCreditsAdded: amount,
+      hostedCreditsAfter,
+      addedCounterAmount: amount,
+      remainingCounters: hostedCreditsAfter,
+    },
+  };
+}
+
 type RunnerDrawSummaryForCardImplementation = {
   drawnCount: number;
   drawTaxSourceCount: number;
@@ -148,21 +173,7 @@ export function createCardImplementationEffectAdapters(
     sourceCardId: CardInstanceId,
     amount: number,
   ): CardEffectHostedCreditsResult {
-    // Hosted credits are public bit counters on the source card; this adapter
-    // does not generalize them into a named-counter engine.
-    host.addCardCounter(state, sourceCardId, "bit", amount);
-    const hostedCreditsAfter = host.cardCounter(state, sourceCardId, "bit");
-    return {
-      amount,
-      hostedCreditsAfter,
-      publicPayload: {
-        counterType: "bit",
-        hostedCreditsAdded: amount,
-        hostedCreditsAfter,
-        addedCounterAmount: amount,
-        remainingCounters: hostedCreditsAfter,
-      },
-    };
+    return addHostedCreditsForEffect(host, state, sourceCardId, amount);
   }
 
   function addCountersToSourceForCardImplementationEffect(

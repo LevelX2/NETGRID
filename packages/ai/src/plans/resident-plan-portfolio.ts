@@ -114,6 +114,7 @@ export type ResidentCorpCampaign = {
     targetServerId?: string;
     targetCardInstanceId?: string;
     openingRushOpportunityKey?: string;
+    agendaSafekeeping?: true;
   };
   milestoneId: string;
   createdAtStateVersion: number;

@@ -1,3 +1,4 @@
+import { validateFullCardImage } from "../../packages/card-images/src/full-card-encoding.ts";
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { readFile } from "node:fs/promises";
@@ -128,13 +129,10 @@ test("published German faces retain every rule and visibly enclose the text in b
         face.layout.lines.every((line) => line.width <= line.availableWidth),
       );
       const png = await readFile(new URL(card.rendered.full, skinRoot));
-      assert.deepEqual(
-        [png.readUInt32BE(16), png.readUInt32BE(20)],
-        [756, 1056],
-      );
+      await validateFullCardImage(png);
       const pixels = await page.evaluate(async (base64) => {
         const image = new Image();
-        image.src = `data:image/png;base64,${base64}`;
+        image.src = `data:image/webp;base64,${base64}`;
         await image.decode();
         const canvas = document.createElement("canvas");
         canvas.width = image.width;

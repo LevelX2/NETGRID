@@ -1,21 +1,21 @@
 # Präsentation an Engine- und Servergrenzen
 
-Stand: 2026-12-01. Klassifikation des verbleibenden Präsentationsvertrags,
+Stand: 2026-12-06. Klassifikation des verbleibenden Präsentationsvertrags,
 keine pauschale Migration technischer Texte.
 
-| Familie | Erzeuger und Consumer | Einordnung und Entscheidung |
-| --- | --- | --- |
-| Deckvalidierung | `packages/decks/src/index.ts` → `apps/web/features/decks/DeckValidationSummary.tsx` | Echte Nutzerpräsentation, inzwischen auf strukturierte `issues` mit Codes, Schweregrad und Parametern umgestellt. Rohe Diagnosen werden nicht gerendert. |
-| Deck-Matchstartprüfung | `apps/web/app/page.tsx`, `validateDeckForMatch` → Fehlerzustand | Deckname und lokalisierte Issue-Details verwenden denselben Formatter wie die Summary; keine zweite Satz-/Regexautorität. |
-| API-Spielerfehler | `ApiUserErrorCode` → `i18n/presentation.ts` → `localizedUserError` / `applyServerMessage` | Bereits lokalisierte Codes. Englische Serverdiagnose ist keine zusätzliche normale Textautorität. Kein pauschales Ersetzen oder Übersetzen von Codes. |
-| LegalAction-Labels | z. B. `game/turn/runner-draw-actions.ts` → Action-Präsentation | Technische Engine-Labels neben den semantischen Action-Fakten. Normale Buttons konsumieren die lokalisierte Actiondarstellung. Keine Locale in Engine, Action-ID oder Replay einführen. |
-| Choice-Prompts | `game/view/choice-view.ts` → `choicePromptPresentationLabel` | Lokalisierte Deskriptoren; Select-option-Erzeuger besitzen ein bestehendes Source-Gate. Raw-Return allein ist ohne erreichbaren und unklassifizierten Producer noch kein belegtes Migrationspaket. |
-| Choice-Kartentitel | bekannte `option.card.definitionId` → Präsentationskatalog → lokalisierter Formatter | Aktions- und Auswahlnamen folgen der Oberflächensprache. Kartenbilder und Regeltext-Tooltips behalten ihre getrennte Sprachwahl. Unbekannte Karten lösen keine Titelauflösung aus. Für fehlende Übersetzungen gilt der vorhandene englische Karteninhalt. |
-| Choice-Beträge | `generic_bid_amount` → `choiceOptionPresentationLabel` | Generische Zahlenoptionen werden aus dem side-sicheren numerischen `option.value` nach Locale formatiert, auch bei `hide_…` und `guess_…` von Social Engineering. Explizite `bid_…`-Optionen behalten ihren Gebotstext. Rohe Labels werden nicht als Zahlenquelle geparst. |
-| Social-Engineering-Chronik | öffentliche `amounts`-/`targets`-Ergebnisdaten → semantischer Chronikformatter | DE/EN/FR zeigen nach dem Korp-Guess beide Beträge, richtig/falsch und Creditverlust beziehungsweise Zielwahl/fehlendes ICE. Die anschließende Zielwahl nennt Server und ICE-Position. Die vorangehende geheime Betragswahl bleibt unterdrückt; fehlende Ergebnisdaten werden ausdrücklich benannt. |
-| Rez-oder-Trash-Chronik | öffentliches Ausspielen und unmittelbar anschließende ICE-Zielwahl → Chronikprojektion | Forged Activation Orders erscheint nach der Zielwahl einmal mit ICE-Position, Quellenkarte und Aktionsverbrauch. Die spätere Korp-Entscheidung bleibt eigenständig. Nur direkt aufeinanderfolgende Ereignisse derselben Fähigkeit ohne zusätzliche Wahleffekte werden zusammengefasst; Engine-Log und Replay bleiben unverändert. |
-| Privilegierte KI-Diagnose | Debug-Fehler in `page.tsx` → `features/debug` | Zulässige Diagnoseprosa nach bestehender Ausnahmeregistry. Kein neuer normaler Nutzerpfad daraus ableiten. |
-| Match-/Snapshot-IDs, Hashes, technische Capability-Keys | Engine, Decks, Server → Diagnose bzw. technische Felder | Machine-Daten; unverändert und locale-neutral. |
+| Familie                                                 | Erzeuger und Consumer                                                                     | Einordnung und Entscheidung                                                                                                                                                                                                                                                                                                       |
+| ------------------------------------------------------- | ----------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Deckvalidierung                                         | `packages/decks/src/index.ts` → `apps/web/features/decks/DeckValidationSummary.tsx`       | Echte Nutzerpräsentation, inzwischen auf strukturierte `issues` mit Codes, Schweregrad und Parametern umgestellt. Rohe Diagnosen werden nicht gerendert.                                                                                                                                                                          |
+| Deck-Matchstartprüfung                                  | `apps/web/app/page.tsx`, `validateDeckForMatch` → Fehlerzustand                           | Deckname und lokalisierte Issue-Details verwenden denselben Formatter wie die Summary; keine zweite Satz-/Regexautorität.                                                                                                                                                                                                         |
+| API-Spielerfehler                                       | `ApiUserErrorCode` → `i18n/presentation.ts` → `localizedUserError` / `applyServerMessage` | Bereits lokalisierte Codes. Englische Serverdiagnose ist keine zusätzliche normale Textautorität. Kein pauschales Ersetzen oder Übersetzen von Codes.                                                                                                                                                                             |
+| LegalAction-Labels                                      | z. B. `game/turn/runner-draw-actions.ts` → Action-Präsentation                            | Technische Engine-Labels neben den semantischen Action-Fakten. Normale Buttons konsumieren die lokalisierte Actiondarstellung. Keine Locale in Engine, Action-ID oder Replay einführen.                                                                                                                                           |
+| Choice-Prompts                                          | `game/view/choice-view.ts` → `choicePromptPresentationLabel`                              | Lokalisierte Deskriptoren; Select-option-Erzeuger besitzen ein bestehendes Source-Gate. Raw-Return allein ist ohne erreichbaren und unklassifizierten Producer noch kein belegtes Migrationspaket.                                                                                                                                |
+| Choice-Kartentitel                                      | bekannte `option.card.definitionId` → Präsentationskatalog → lokalisierter Formatter      | Aktions- und Auswahlnamen folgen der Oberflächensprache. Kartenbilder und Regeltext-Tooltips behalten ihre getrennte Sprachwahl. Unbekannte Karten lösen keine Titelauflösung aus. Für fehlende Übersetzungen gilt der vorhandene englische Karteninhalt.                                                                         |
+| Choice-Beträge                                          | `generic_bid_amount` → `choiceOptionPresentationLabel`                                    | Generische Zahlenoptionen werden aus dem side-sicheren numerischen `option.value` nach Locale formatiert, auch bei `hide_…` und `guess_…` von Social Engineering. Explizite `bid_…`-Optionen behalten ihren Gebotstext. Rohe Labels werden nicht als Zahlenquelle geparst.                                                        |
+| Social-Engineering-Chronik                              | öffentliche `amounts`-/`targets`-Ergebnisdaten → semantischer Chronikformatter            | DE/EN/FR zeigen nach dem Korp-Guess beide Beträge, richtig/falsch und Creditverlust beziehungsweise Zielwahl/fehlendes ICE. Die anschließende Zielwahl nennt Server und ICE-Position. Die vorangehende geheime Betragswahl bleibt unterdrückt; fehlende Ergebnisdaten werden ausdrücklich benannt.                                |
+| Rez-oder-Trash-Chronik                                  | öffentliches Ausspielen und unmittelbar anschließende ICE-Zielwahl → Chronikprojektion    | Forged Activation Orders erscheint nach der Zielwahl einmal mit ICE-Position, Quellenkarte und Aktionsverbrauch. Die spätere Korp-Entscheidung bleibt eigenständig. Nur direkt aufeinanderfolgende Ereignisse derselben Fähigkeit ohne zusätzliche Wahleffekte werden zusammengefasst; Engine-Log und Replay bleiben unverändert. |
+| Privilegierte KI-Diagnose                               | Debug-Fehler in `page.tsx` → `features/debug`                                             | Zulässige Diagnoseprosa nach bestehender Ausnahmeregistry. Kein neuer normaler Nutzerpfad daraus ableiten.                                                                                                                                                                                                                        |
+| Match-/Snapshot-IDs, Hashes, technische Capability-Keys | Engine, Decks, Server → Diagnose bzw. technische Felder                                   | Machine-Daten; unverändert und locale-neutral.                                                                                                                                                                                                                                                                                    |
 
 Verdeckte Runner-Ressourceninstallationen nennen in DE/EN/FR ausdrücklich
 den öffentlichen Kartentyp. Der gemeinsame Chronikformatter liest dafür
@@ -41,6 +41,16 @@ scheitern mit einer konkreten Diagnose. Die native Node-Regression
 Loan sowie verdeckte Installationen und Sirens sofortigen öffentlichen Rez
 in DE/EN/FR aus beiden Sichten; die ICE-Regression erfasst Gletscher.
 
+Das Öffnen einer Schadensmodifikation veröffentlicht den aktuellen Betrag
+und Typ als `imminentDamageAmount` und `imminentDamageType` zusammen mit
+Quelle und betroffener Seite. Diese Ankündigung ist noch kein erlittener
+Schaden: `damageResolved` und die tatsächliche Schadensmenge entstehen erst
+bei der Auflösung. Der gemeinsame Chronikformatter nennt in DE/EN/FR
+Quelle, Ziel, Betrag und offene Auswahl. Handkartenidentitäten bleiben
+privat. `field-operations-budget-presentation.test.tsx` prüft beide Sichten,
+alle Spielmodi, offene, teilweise und vollständig verhinderte Pakete sowie
+die native und nummerierte Aktionsdarstellung.
+
 Ein bezahlter Icebreaker-Überlastungsbruch veröffentlicht
 `breakerEnteredMaintenance` erst nach validierter Quellenzahlung. Der gemeinsame
 Chronikformatter nennt Quelle, ICE und gebrochene Subroutinennummern sowie die
@@ -56,6 +66,15 @@ bis zur Wartung; Selbsttrash nennt den endlichen Quellenverlust.
 `apps/web/app/post-pass-derez-chronicle.test.ts` prüft DE/EN/FR und beide
 Spielersichten bis zum gerenderten Chronikeintrag. Private Nachherquotes
 werden dafür weder benötigt noch veröffentlicht.
+
+Ein optionaler Rezrabatt mit Derez und Quellenabschaltung veröffentlicht seine
+gebundenen Quellen- und Zieldefinitionen nach Zahlung, Fort/ICE-Position, tatsächlichen
+Preis und Rabatt. Direkte Zahlung und verzögerte Vorratswahl teilen dieselbe
+öffentliche Ergebnisprojektion. Die Fortsetzung entfernt den alten Öffnungsmarker,
+sodass der abgeschlossene Rez weder als offene Wahl noch ohne seine Zustandskosten
+erscheint. Private Nachhermodelle sind keine Präsentationsquelle.
+`apps/web/app/rez-state-cost-chronicle.test.tsx` prüft beide Zahlungswege in
+DE/EN/FR, aus beiden Sichten und im einfachen wie vollständigen Chronikmodus.
 
 Die normale HQ-ICE-Installation nach einer Wertung, das optionale Rezzen nach
 Archives-Installation, die ICE-Rezzahlung aus Vorräten und der freiwillige
@@ -106,6 +125,16 @@ Die gerenderte Regression `apps/web/app/chronicle-choice-progress.test.tsx`
 prüft native Abläufe in DE/EN/FR aus beiden Sichten im einfachen und
 vollständigen Modus, offene Auswahlen, Verzicht, Kosten, MU-Fortsetzungen
 und unveränderte öffentliche Ereignisse.
+
+Bei der normalen Programminstallation mit vorgeschaltetem Programmtrash
+ersetzt das gebundene Ergebnis den unmittelbar vorangehenden MU-Auswahlhinweis.
+Der Haupteintrag nennt das installierte Programm und alle dafür getrashten
+Programme mit dem Zweck, genügend MU freizumachen; dies gilt auch im einfachen
+Chronikmodus. Offene Wahlen bleiben sichtbar. Ein Abbruch oder eine Installation
+ohne Trash wird als tatsächliches Ergebnis benannt. Aktionsnummern bleiben
+erhalten, Engine-Journal und Replay unverändert. Die native Regression
+`apps/web/app/program-install-memory-chronicle.test.tsx` prüft DE/EN/FR aus
+beiden Sichten, Einzel-/Mehrfachtrash, Verzicht und offene Wahlen.
 
 Bei einem normalen Rez mit anschließender öffentlicher ICE-Sortenwahl ersetzt
 das bestätigte Ergebnis beide Schritte durch eine Meldung mit Kartenname,
@@ -249,6 +278,21 @@ Chronik nennt Ziel, Quellenzahlung und Trashfolge bereits im einfachen Modus
 in DE/EN/FR. Die gerenderte Regression liegt in
 `apps/web/app/for-the-next-breakdown-presentation.test.tsx`.
 
+Optionale bezahlte Zugriffseffekte veröffentlichen im gemeinsamen Accesspfad
+die Zahlungsfähigkeit und den geforderten Betrag. Die Chronik nennt die
+bekannte Quelle, die noch offene Korpentscheidung oder die nicht mögliche
+Zahlung. Zahlung, Verzicht und tatsächlicher Schaden behalten ihre bisherigen
+Ergebnisowner. Ein Selbsttrash als Aktivierungskosten erscheint auch im
+einfachen Chronikmodus als Ergebnis neben dem tatsächlichen Nachzug.
+
+Reine aktivierte Zieheffekte führen `cardImplementationEffectKind: draw_cards`
+und ihre Ziehzahl im LegalAction-Angebot. Zusammengesetzte Effekte erhalten
+diese Kennung nicht. Die gemeinsame Aktionspräsentation verwendet daraus
+einen DE-/EN-/FR-Ziehtext und nennt gegebenenfalls den Selbsttrash;
+native und nummerierte Angebote verwenden denselben Pfad. Die gerenderte
+Regression `apps/web/app/sealed-shipment-presentation.test.tsx` prüft diese
+Darstellung und die Zugriffsergebnisse aus beiden Spielersichten.
+
 ## Bezahlter Mehrfachbruch
 
 Die Chronik liest Einzel- und Mehrfachbruch aus den öffentlichen
@@ -333,7 +377,7 @@ Spielbrett werden die öffentlichen Positionen nur während der offenen Ansicht
 und in der zum Ereignis gehörenden Zustandsversion aufgedeckt. „Gesehen“
 bestätigt die Ansicht lokal.
 
-## Runner-Zugbeginnreihenfolge
+## Zugbeginnreihenfolge
 
 Runner- und Korp-Zugbeginnwahlen liefern `presentationKey: turn_start_order`.
 Aktionsfläche und nummerierte Angebote zeigen in DE/EN/FR den konkreten
@@ -348,16 +392,46 @@ Nur offenliegende Quellen veröffentlichen ihre Definition; insbesondere
 private verzögerte Agenden behalten ihre verdeckte Identität. Fehlende
 Quellen- oder StateVersion-Bindungen scheitern sichtbar.
 
-Der gemeinsame Chronikformatter zeigt in DE/EN/FR den Runner als wählende
-Seite und die bekannten Quellen, auch wenn die Wahl aus dem Korp-Abwurf
-entsteht. Die Zeile bleibt nach der Chronikfilterung sichtbar. Die normalen
-Credit-Effekte nennen anschließend jede auszahlende Quelle und ihren
-tatsächlichen Ertrag. `lena-pays-on-time-chronicle.test.tsx` prüft Öffnung,
+Der gemeinsame Chronikformatter erzeugt für beide Seiten einen eigenen
+öffentlichen Auswahleintrag mit der wählenden Seite und den bekannten Quellen.
+Dieser gehört am Zugwechsel bereits zum beginnenden Zug, auch wenn die Wahl
+im vorherigen Zugende oder Abwurfereignis entsteht. Die eigentliche Zugende-
+beziehungsweise Abwurfmeldung bleibt beim abgeschlossenen Zug. Die native
+Regression `turn-start-order-chronicle.test.tsx` prüft DE/EN/FR aus beiden
+Sichten, offene und aufgelöste Wahlen sowie einen begrenzten Ereignisausschnitt
+mit gespeichertem Zugkontext. Die öffentliche Öffnung bindet
+`turnStartOrderOpened` an Seite und StateVersion; `turnStartOrderResolved`
+bestätigt genau diese Auswahl. Die Chronikprojektion entfernt danach deren
+Frage, auch wenn dasselbe Ereignis bereits eine neue Reihenfolgefrage trägt.
+Andere Ergebnisse desselben Ereignisses bleiben sichtbar. Die normalen
+Credit-Effekte nennen jede auszahlende Quelle und ihren tatsächlichen Ertrag.
+`lena-pays-on-time-chronicle.test.tsx` prüft Öffnung,
 Auflösung und ausbleibende Zahlung im gerenderten Panel aus beiden Sichten,
 einschließlich beider getrennt benannten Auszahlungen automatisch aufgelöster
 Lena-Kopien ohne zusätzliche Auswahlmeldung.
 
+Benachbarte, vollständig öffentliche Zugbeginn-Gewinne verschiedener Kopien
+derselben Definition erscheinen als eine Summenzeile mit aufklappbaren
+Einzelereignissen. Die Zusammenfassung liest Beträge und Fortbindungen aus
+`resolvedEffects`, nie aus dem aktuellen Kartenbestand. Sie überschreitet
+weder Zahlungen und andere Wirkungen noch Zug- oder Ereignislücken. Zwischen
+zwei Ereignissen ist zusätzlich die aktuelle gebundene Reihenfolgeauflösung
+erforderlich. Die normale Pflichtziehung bleibt ein eigener Eintrag.
+
 ## Semantische Chronikdetails und Regressionen
+
+Zufallsbasierte Brechversuche verwenden ausschließlich den aktuellen
+`randomBreakOutcomeKind`-/`randomBreakOutcomeRoll`-/
+`randomBreakOutcomeSuccess`-/`randomBreakOutcomeDamageAmount`-Vertrag.
+Der gemeinsame Chronikleser validiert das Ergebnis für beide Formatter;
+fehlende Ergebnisdaten werden nicht als erfolgreicher Bruch ausgegeben.
+Die Chronik nennt die lokalisierte Quelle, Zielsubroutine und Würfelzahl.
+Bei einem Fehlschlag steht der tatsächlich aufgelöste Netzwerkschaden aus
+`damageAmount` bereits im Titel; `cardsTrashed` liefert die ergänzende
+Anzahl verschobener Karten. Der einfache Chronikmodus behält damit die
+Schadensfolge. `blink-chronicle.test.tsx` prüft alle sechs nativen Würfe,
+die jeweils tatsächlich auslösende Bastion-Subroutine, Replay und die
+gerenderte DE-/EN-/FR-Chronik aus beiden Spielersichten.
 
 `set_hosted_credit_reservation` veröffentlicht die bekannte Quellenkarte,
 `hostedCreditsReserved` und `hostedCreditsAfter` aus dem ausgeführten Zustand.
@@ -626,3 +700,29 @@ verschachtelter Auswahl- und Pluralzweige. Einfache Wörter in Zweigtexten
 (z. B. `1 {Credit}`) sind keine Parameter. Der Parser wird bereits von der
 Übersetzungslaufzeit verwendet und ist für das Gate explizit deklariert;
 `node --test scripts/lib/icu-parameters.test.mjs` prüft diesen Vertrag.
+
+Ziehersatz und anschließend fortgesetzte Installations-/Wartungsfolgen führen
+die öffentliche `drawReplacementSourceDefinitionId` getrennt von der Quelle
+der äußeren Folge. Der normale Chronikformatter löst darüber den lokalisierten
+Kartentitel auf. Ein englischer Quelltitel ist kein Ersatz für diese Bindung.
+Die native Regression für Das lag hier noch prüft die Darstellung in
+DE/EN/FR aus beiden Sichten auch nach der Ersatzwahl.
+
+Schadens- und Tagverhinderung veröffentlichen die bekannte öffentliche Ursache
+getrennt von einer bezahlten Präventionsquelle. Verzicht nennt die tatsächlich
+aufgelöste Folge. Ein ursprüngliches Subroutinenfenster kündigt Schaden an,
+bevor die Verhinderungsentscheidung dessen tatsächliche Menge festlegt;
+es ist kein zweiter Schadenseintritt. Bezahlte Verhinderung nennt Preis,
+Quellenabschaltung bis zur Wartung und tatsächlichen Selbsttrash bereits im
+einfachen Chronikmodus. Die Publisher übernehmen nur die tatsächlich
+bezahlten Ergebnisfelder, keine privaten Optionsquotes.
+
+Ein anschließender Tagvermeidungsdraw erhält den an die tatsächliche
+Ziehsequenz gebundenen Fortschritt, auch bei Steuern, Ziehersatz und
+verschachtelten Reaktionen. Nach Abschluss erzeugt er den gemeinsamen
+öffentlichen `draw_cards`-Ergebnisrecord mit der tatsächlich gezogenen Menge;
+Deck- und Handidentitäten werden dafür nicht ausgewertet oder veröffentlicht.
+`apps/web/app/prevention-draw-outcomes-chronicle.test.tsx` prüft native Zahlung,
+Verzicht, unterbrochenen Nachschub und normale Nachschuboperationen in DE/EN/FR
+aus beiden Spielersichten. Die AI-Paketregression prüft außerdem unveränderte
+Vorgängerzustände, die Fortschrittsinvariante und Replay/StateHash.

@@ -1,4 +1,15 @@
+import type { CorpStartIncomeQuote } from "./corp-start-income-quote";
+export type { CorpStartIncomeQuote } from "./corp-start-income-quote";
+import type { CorpRunStartOptionQuote } from "./corp-board-run-projection";
+export type { CorpBoardRunProjection, CorpRunStartOptionQuote } from "./corp-board-run-projection";
 export type { RunnerRunContinuationBoard } from "./runner-run-continuation-board";
+export type { RunnerPreEncounterInstallQuote } from "./runner-pre-encounter-install-quote";
+export type {
+  RunnerPrivateRdOrderQuote,
+  RunnerPrivateRdOrderOutcome,
+  RunnerKnownAccessTree,
+  RunnerKnownAccessOutcome,
+} from "./runner-private-rd-order-quote";
 export type { ConditionalIcebreakerStrengthQuote } from "./conditional-icebreaker-strength-quote";
 export type { RunnerDrawTaxQuote } from "./runner-draw-tax-quote";
 import type { RunnerRunActionQuote } from "./runner-run-action-quote";
@@ -19,8 +30,22 @@ export type {
   RunnerPostPassDerezOutcome,
 } from "./runner-post-pass-derez-quote";
 import type { RunnerProgramTrashQuote } from "./runner-program-trash-quote";
+import type { RunnerPreventionOptionQuote } from "./runner-prevention-option-quote";
+export type { RunnerPreventionOptionQuote } from "./runner-prevention-option-quote";
+export {
+  CORP_ACTION_RISK_VERSION,
+  type CorpActionRiskProjection,
+  type CorpAgendaRiskContinuation,
+  type CorpRunnerWindowRiskProjection,
+} from "./corp-action-risk-projection";
+export {
+  CORP_AGENDA_INSTALL_RISK_VERSION,
+  type CorpAgendaInstallRiskProjection,
+} from "./corp-agenda-install-risk";
 export type { RunnerProgramTrashQuote } from "./runner-program-trash-quote";
 export type { CorpIceRezDerezDiscount } from "./corp-ice-rez-payment";
+export type { CorpRezStateCostQuote } from "./corp-rez-state-cost-quote";
+export type { CorpTrashProtectionQuote } from "./corp-trash-protection-quote";
 export type {
   CorpRootRezPreparationQuote,
   CorpRootRezPreparationReceiver,
@@ -613,6 +638,7 @@ export function isRunnerPaymentWindowId(
 }
 
 export type ResolvedGameEffectKind =
+  | "prohibit_server_run"
   | "start_run"
   | "gain_credits"
   | "add_bad_publicity"
@@ -630,6 +656,7 @@ export type ResolvedGameEffectKind =
   | "remove_tags"
   | "bad_publicity"
   | "damage"
+  | "damage_pending"
   | "add_hosted_credits"
   | "take_hosted_credits"
   | "trash_source_when_empty"
@@ -658,6 +685,8 @@ export type ResolvedGameEffect<Id extends string | number = string> = {
   redactedKind?: string;
   subroutineIndex?: number;
   subroutineType?: SubroutineType;
+  /** Printed Trace N of the resolved subroutine, before profile-specific bids. */
+  traceLimit?: number;
   dieRoll?: number;
   dieSize?: number;
   dieRolls?: string;
@@ -826,6 +855,9 @@ export type PublicEventPayload = Partial<AccessProgress> & {
   targets?: Record<string, string | number | boolean>;
   visibility?: PublicAbilityVisibility;
   resolvedEffects?: PublicResolvedGameEffect[];
+  /** Public progress of a turn-start ordering; contains no private source identities. */
+  turnStartOrderOpened?: { side: Side; stateVersion: number };
+  turnStartOrderResolved?: { side: Side; stateVersion: number };
   /** Completed credit replacement and/or the next still-open gain; no ICE targets. */
   creditGainReplacement?: {
     opened?: PublicCreditGainWindow;
@@ -836,6 +868,19 @@ export type PublicEventPayload = Partial<AccessProgress> & {
       interceptedCredits: number;
       targetCardInstanceId?: CardInstanceId;
       targetDefinitionId?: CardDefinitionId;
+    };
+  };
+  hostedCreditWithdrawal?: {
+    opened?: {
+      sourceDefinitionId: CardDefinitionId;
+      maximum: number;
+      storedCredits: number;
+    };
+    resolved?: {
+      sourceDefinitionId: CardDefinitionId;
+      amount: number;
+      storedCredits: number;
+      poolCredits: number;
     };
   };
   /** Actual changes to the players' public credit pools over this transition. */
@@ -1121,6 +1166,7 @@ export type ChoiceKind =
   | "confirm";
 
 export type ChoicePresentationKey =
+  | "hosted_credit_withdrawal"
   | "turn_start_order"
   | "corp_scored_ice_install"
   | "corp_score_draw_or_install"
@@ -1128,6 +1174,7 @@ export type ChoicePresentationKey =
   | "corp_archives_root_rez"
   | "corp_ice_rez_payment"
   | "successful_run_credit_replacement"
+  | "successful_run_tag_toll"
   | "corp_hand_archive_discard"
   | "corp_hand_archive_bottom"
   | "corp_hand_archive_hq"
@@ -1193,6 +1240,7 @@ export type ChoicePresentationKey =
   | "trace_corp_payment"
   | "trace_post_bid_link"
   | "trace_start_reaction"
+  | "trace_start_boost"
   | "trace_success_cancel"
   | "vacuum_link";
 
@@ -1399,15 +1447,36 @@ export type TemporaryProgramInstallReturn = {
 };
 
 export type VisibleChoiceOption = ChoiceOption & {
+  corpRunStartOptionQuote?: CorpRunStartOptionQuote;
+  runnerPreventionQuote?: RunnerPreventionOptionQuote;
   runnerProgramTrashQuote?: RunnerProgramTrashQuote;
   card?: VisibleCard;
   hqInstallRezOptionQuote?: CorpOptionalRezChoiceQuote;
+  corpIceInstallQuote?: CorpIceInstallChoiceQuote;
   /** Public mode effects for UI presentation, without execution bindings. */
   subroutineModePresentation?: {
     subroutineIndex: number;
     costs: readonly MaintenanceEntryCostDefinition[];
     subroutine: VisibleEffectiveSubroutine;
   };
+};
+
+/** Actor-private current choice binding for the same post-install facts used
+ * by ordinary ICE installations. Projection contains only postInstall fields,
+ * never a hypothetical LegalAction or a promise of future affordability. */
+export type CorpIceInstallChoiceQuote = {
+  schemaVersion: 1;
+  actionId: string;
+  stateVersion: number;
+  choiceId: string;
+  optionId: string;
+  sourceCardInstanceId: CardInstanceId;
+  sourceDefinitionId: CardDefinitionId;
+  cardId: CardInstanceId;
+  definitionId: CardDefinitionId;
+  targetServerId: ServerId;
+  installCredits: number;
+  projection: LegalActionPayload;
 };
 
 export type AdvancementDistributionParameters = {
@@ -1418,9 +1487,17 @@ export type AdvancementDistributionParameters = {
     | "exactly_two_targets"
     | "up_to_distinct_targets_one_each";
   installedSinceTurnStart?: true;
+  /** Restricts targets to the source fort captured before costs. */
+  sameServerAsSource?: true;
 };
 
 export type ChoiceRequest = {
+  /** Exact actor receipt for the temporary Runner purge-preservation window. */
+  virusPurgePreservation?: {
+    originActionId: string;
+    createdAtStateVersion: number;
+    returnActiveSide: Side;
+  };
   /** Requests a conditional Engine projection of each selectable program removal. */
   runnerProgramTrashProjection?: true;
   /** Private receipt for the already paid, exactly bound distribution effect. */
@@ -1429,6 +1506,7 @@ export type ChoiceRequest = {
     sourceAbilityId: number;
     effectIndex: number;
     effect: AdvancementDistributionParameters;
+    sourceServerId?: Exclude<ServerId, "new_remote">;
   };
   corpScoredIceInstall?: {
     remaining: number;
@@ -1507,6 +1585,10 @@ export type ChoiceContinuation =
     }
   | {
       family: "corp_fort_capacity_cleanup";
+      paidActivatedAbility?: Extract<
+        CardCreditGainContinuation,
+        { kind: "card_effect_activated" }
+      > & { sourceServerId?: Exclude<ServerId, "new_remote"> };
       originActionId: string;
       sourceCardDefinitionId: CardDefinitionId;
       serverId: Exclude<ServerId, "new_remote">;
@@ -1515,6 +1597,7 @@ export type ChoiceContinuation =
     }
   | {
       family: "corp_advancement_counter";
+      sourceServerId?: Exclude<ServerId, "new_remote">;
       originActionId: string;
       createdAtStateVersion: number;
     }
@@ -1895,6 +1978,20 @@ export type AccessStealCostModifierSnapshot = {
   visibility: EventVisibilityClass;
 };
 
+/** A previously active contribution, bound to the run and its former fort.
+ * Target membership is evaluated at quotation time, never frozen on trash. */
+export type RunTrashCostModifierSnapshot = {
+  runId: RunId;
+  sourceCardInstanceId: CardInstanceId;
+  sourceDefinitionId: CardDefinitionId;
+  sourceTitle: string;
+  serverId: Exclude<ServerId, "new_remote">;
+  amount: number;
+  appliesToCardType: Extract<CardType, "asset" | "upgrade">;
+  targetScope: "installed" | "stored_and_installed";
+  includeSource: boolean;
+};
+
 export type MultiServerSuccessSequenceState = {
   kind: "multi_server_success_sequence";
   sequence: "run_each_data_fort";
@@ -1943,6 +2040,14 @@ export type RunState = {
   };
   corpHqBeforeAccessDecidedSourceIds?: CardInstanceId[];
   corpRootToHqDecidedSourceIds?: CardInstanceId[];
+  /** Active local sources captured at success; each obligation survives its source. */
+  successfulRunTagTolls?: Array<{
+    sourceCardId: CardInstanceId;
+    sourceDefinitionId: CardDefinitionId;
+    serverId: Exclude<ServerId, "new_remote">;
+    creditCost: number;
+    tags: number;
+  }>;
   accessTrashContributions?: Array<{
     accessId: string;
     sourceCardInstanceId: CardInstanceId;
@@ -2290,6 +2395,7 @@ export type RunState = {
   accessStealCostModifierSnapshotsByServer?: Partial<
     Record<Exclude<ServerId, "new_remote">, AccessStealCostModifierSnapshot[]>
   >;
+  trashCostModifierSnapshots?: RunTrashCostModifierSnapshot[];
   hqIceSwapUsedSourceIdsThisRun?: CardInstanceId[];
   iceRepositionUsedSourceIdsThisRun?: CardInstanceId[];
   /** Present only before the first encounter/pass of the current run. */
@@ -2488,9 +2594,19 @@ export type TraceState = {
   fortTraceBitPoolServerId?: Exclude<ServerId, "new_remote">;
   encounterTemporaryTraceCreditSourceIceId?: CardInstanceId;
   encounterTemporaryTraceCreditSourceDefinitionId?: CardDefinitionId;
+  /** Sources captured at initiation; each pays or declines exactly once. */
+  startBoostSources?: Array<{
+    sourceCardInstanceId: CardInstanceId;
+    sourceDefinitionId: CardDefinitionId;
+    abilityIndex: number;
+    amount: number;
+  }>;
+  /** Paid strength, retained even after loss of its source. Not a bid-limit increase. */
+  baseStrengthBonus?: number;
   /** Bound only while the current pre-payment reaction is offered. */
   startReactionRunId?: RunId;
   status:
+    | "corp_start_reaction"
     | "start_reaction"
     | "corp_bid"
     | "base_link"
@@ -2598,6 +2714,7 @@ export type TagAvoidanceDrawFrame = {
   event: ImminentEvent;
   preventedTags: number;
   decisionPayload: Record<string, string | number | boolean>;
+  drawing: { drawnCount: number; drawSequenceId?: number };
   parentDrawSequence?: RunnerDrawSequence;
   parentTagContinuation?: PendingAddTagContinuation;
 };
@@ -2764,6 +2881,15 @@ export type PendingAddTagContinuation =
       runnerTagsBefore: number;
     }
   | {
+      kind: "successful_run_tag_toll";
+      runId: RunId;
+      sourceCardId: CardInstanceId;
+      sourceDefinitionId: CardDefinitionId;
+      serverId: Exclude<ServerId, "new_remote">;
+      tags: number;
+      runnerTagsBefore: number;
+    }
+  | {
       kind: "run_end_cleanup";
       runId: RunId;
       successful: boolean;
@@ -2831,6 +2957,30 @@ export type GameState = {
     basicAdvanceCount: number;
     continuouslyInstalledCardIds: CardInstanceId[];
   };
+  /** Actual positive receipt, even when no scored reaction source exists yet. */
+  runnerTagReceiptTurnSerial?: number;
+  pendingTagDamageReactions?: {
+    remaining: Array<{
+      sourceCardId: CardInstanceId;
+      sourceDefinitionId: CardDefinitionId;
+      damageType: "net";
+      amount: number;
+    }>;
+    resolving?: {
+      sourceCardId: CardInstanceId;
+      sourceDefinitionId: CardDefinitionId;
+      damageType: "net";
+      amount: number;
+    };
+  };
+  /** Paid/resolved fort restrictions survive their source, but never their turn. */
+  turnServerRunRestrictions?: Array<{
+    turnSerial: number;
+    serverId: Exclude<ServerId, "new_remote">;
+    sourceCardInstanceId: CardInstanceId;
+    sourceDefinitionId: CardDefinitionId;
+    sourceAbilityId: string;
+  }>;
   /** First maintenance entry is tracked even before a reward agenda is scored. */
   maintenanceEntryThisTurn?: { turnSerial: number; controllers: Side[] };
   /** Completed normal maintenance, including turns with no reward source. */
@@ -3339,6 +3489,7 @@ export type GameState = {
 };
 
 export type Cost = {
+  trashInstalledCardId?: CardInstanceId;
   derezCardId?: CardInstanceId;
   maintenanceSourceCardId?: CardInstanceId;
   returnProgramToGripCardId?: CardInstanceId;
@@ -3399,7 +3550,32 @@ export type RunnerProgramSwapQuote = {
   installCredits: number;
 };
 
+export { corpInstalledCardCostQuote } from "./corp-installed-card-cost";
+export {
+  corpAdvancementSacrificeQuote,
+  type CorpAdvancementSacrificeQuote,
+  type CorpAdvancementSacrificeStep,
+} from "./corp-advancement-sacrifice-quote";
+
+export type CorpInstalledCardCostQuote = {
+  schemaVersion: "corp-installed-card-cost-v1";
+  actionId: string;
+  stateVersion: number;
+  sourceCardId: CardInstanceId;
+  sacrificedCardId: CardInstanceId;
+  sourceServerId: Exclude<ServerId, "new_remote">;
+  /** Only the paid-cost state is certified; effect choices remain boundaries. */
+  assumption: "after_full_activation_costs_before_effect";
+  targets: Array<{ cardId: CardInstanceId; advancementRequirement?: number }>;
+  removedInstalledCardIds: CardInstanceId[];
+  handLimitBefore: number;
+  handLimitAfter: number | null;
+  cleanupOptionIds?: string[];
+};
+
 export type LegalAction = EncounterActionTargets & {
+  corpDrawHorizonQuote?: import("./corp-draw-horizon").CorpDrawHorizonQuote;
+  corpRootInstallOptionQuotes?: import("./corp-root-rez-preparation").CorpRootRezPreparationQuote[];
   runnerDrawTaxQuote?: import("./runner-draw-tax-quote").RunnerDrawTaxQuote;
   normalAdvanceOutcomes?: Array<{
     sourceDefinitionId: CardDefinitionId;
@@ -3407,14 +3583,19 @@ export type LegalAction = EncounterActionTargets & {
     paidCredits: number;
     placementEffectId?: string;
   }>;
+  corpAdvancementSacrificeQuote?: import("./corp-advancement-sacrifice-quote").CorpAdvancementSacrificeQuote;
+  corpInstalledCardCostQuote?: CorpInstalledCardCostQuote;
   runnerEncounterIceStrengthQuote?: import("./runner-encounter-ice-strength-quote").RunnerEncounterIceStrengthQuote;
   runnerProgramSwapQuote?: RunnerProgramSwapQuote;
   corpIceRezReservePreparationQuote?: import("./corp-ice-rez-payment").CorpIceRezReservePreparationQuote;
   corpIceRezPaymentQuote?: import("./corp-ice-rez-payment").CorpIceRezPaymentQuote;
+  corpRezStateCostQuote?: import("./corp-rez-state-cost-quote").CorpRezStateCostQuote;
   runEncounterProjectionQuote?: import("./run-encounter-projection-quote").RunEncounterProjectionQuote;
   runnerActivatedDrawQuote?: import("./runner-activated-draw-quote").RunnerActivatedDrawQuote;
   runnerMaintenanceHandRepairQuote?: RunnerMaintenanceHandRepairQuote;
   runnerPostPassDerezQuote?: RunnerPostPassDerezQuote;
+  runnerPreEncounterInstallQuote?: import("./runner-pre-encounter-install-quote").RunnerPreEncounterInstallQuote;
+  runnerPrivateRdOrderQuote?: import("./runner-private-rd-order-quote").RunnerPrivateRdOrderQuote;
   runnerRunActionQuote?: RunnerRunActionQuote;
   /** Corp-private current access cost projection; never a public offer field. */
   corpRootToHqQuote?: import("./corp-root-to-hq-quote").CorpRootToHqQuote;
@@ -3661,6 +3842,7 @@ export type CorpZoneTransitionProjection = {
   timingPoint: TimingPointId;
   actionId: string;
   kind:
+    | "draw_cards"
     | "draw_then_shuffle_one_hq_into_rd"
     | "draw_then_bottom_one_hq_into_rd"
     | "purge_location_then_draw"
@@ -3677,7 +3859,14 @@ export type CorpZoneTransitionProjection = {
   netRdDelta: number;
   netRdConsumption: number;
   visibleDrawReplacementSourceCount: number;
+  /** Required lower bound after all preceding deterministic effects. */
+  mandatoryBaseDrawCountAfter: number;
+  /** Required gross draw before any replacement return at the next mandatory draw. */
+  mandatoryGrossDrawCountAfter: number;
+  mandatoryVirusDrawCountAfter: number;
 };
+
+export type { CorpDrawHorizonQuote } from "./corp-draw-horizon";
 
 export type LegalActionPayload = Record<string, string | number | boolean> &
   AbilityPayloadDiscriminators & {
@@ -3732,6 +3921,9 @@ export type LegalActionPayload = Record<string, string | number | boolean> &
     corpZoneTransitionProjectionNetRdDelta?: number;
     corpZoneTransitionProjectionNetRdConsumption?: number;
     corpZoneTransitionProjectionVisibleDrawReplacementSourceCount?: number;
+    corpZoneTransitionProjectionMandatoryBaseDrawCountAfter?: number;
+    corpZoneTransitionProjectionMandatoryGrossDrawCountAfter?: number;
+    corpZoneTransitionProjectionMandatoryVirusDrawCountAfter?: number;
     /**
      * Engine-certified actor-private quote for an action that transfers the
      * Runner's currently eligible agenda points to the Corp.
@@ -4123,9 +4315,13 @@ export type VisibleServerRunProhibitedStatus = {
   id: string;
   kind: "run_prohibited";
   scope: "target_server";
-  reason: "required_corp_activity_during_latest_corp_turn_missing";
+  reason:
+    | "required_corp_activity_during_latest_corp_turn_missing"
+    | "access_prohibition_until_turn_end";
   targetServerId: Exclude<ServerId, "new_remote">;
-  sourceCardInstanceId: CardInstanceId;
+  /** Central access effects disclose their definition, never a hidden zone handle. */
+  sourceCardInstanceId?: CardInstanceId;
+  sourceDefinitionId?: CardDefinitionId;
   sourceAbilityId: string;
   sourceTitle: string;
   sourceSide: "corp";
@@ -5312,6 +5508,7 @@ export type VisibleAgendaStealCostQuote = {
 };
 
 export type VisibleCard = {
+  corpStartIncomeQuote?: CorpStartIncomeQuote;
   /** Engine fact: this installed/scored source can participate in its controller's turn-start ordering. */
   turnStartOrderSide?: Side;
   /** Printed visibility of a known card, including own face-down Archives cards. */
@@ -5444,6 +5641,20 @@ export type VisibleTraceStartFailureQuote = {
 };
 
 export type VisibleTraceState = {
+  startBoostQuote?: {
+    stateVersion: number;
+    actionId: string;
+    choiceId: string;
+    traceId: TraceId;
+    sourceCardInstanceId: CardInstanceId;
+    sourceDefinitionId: CardDefinitionId;
+    amount: number;
+    baseBefore: number;
+    baseAfter: number;
+    automaticSuccess: boolean;
+    successEffect: TraceSuccessEffect;
+    maximumVisibleRunnerStrength?: number;
+  };
   startFailureQuote?: VisibleTraceStartFailureQuote;
   traceId: TraceId;
   sourceRunId?: RunId;
@@ -5459,6 +5670,7 @@ export type VisibleTraceState = {
   profile: TraceRulesProfile;
   phase: TraceState["status"];
   printedTrace: number;
+  baseStrengthBonus?: number;
   effectiveTraceLimit: number;
   corpBidMax?: number;
   bidsRevealed: boolean;
@@ -5632,6 +5844,8 @@ export type PlayerView = {
     pendingAutoPassIceId?: CardInstanceId;
     /** Public run effect: skip the first actual rezzed encounter, not an unrezzed pass. */
     bypassFirstIceRemaining?: boolean;
+    /** Public Engine receipt; retained even if the passed ICE subsequently leaves. */
+    hasPassedIce?: true;
     breach?: {
       breachId: string;
       serverId: Exclude<ServerId, "new_remote">;
@@ -6002,6 +6216,9 @@ export type AiTurnPlanningDebug = {
     executorPlanInstanceId?: string;
     actionId: string;
     semanticActionType: string;
+    scoreWindow?: "same_turn_closeout" | "after_runner_response";
+    ownsCurrentTurnScoreBudget?: true;
+    currentObservationQuote?: true;
     invocationKey: string;
     witnessValid: boolean;
     selectedInLine?: boolean;
@@ -6020,6 +6237,7 @@ export type AiTurnPlanningDebug = {
         minimum: number;
         available: number;
         deadline: string;
+        requirement?: "optional";
       }>;
       blockers: Array<{
         code: string;
@@ -6143,6 +6361,7 @@ export type AiTurnPlanningDebug = {
   agendaComparison?: {
     opportunityKey: string;
     selectedFamily?:
+      | "safekeeping"
       | "pure_rush"
       | "combined_rush"
       | "score_continuation"
@@ -6153,6 +6372,7 @@ export type AiTurnPlanningDebug = {
     lines: Array<{
       lineId: string;
       family:
+        | "safekeeping"
         | "pure_rush"
         | "combined_rush"
         | "score_continuation"
@@ -6165,6 +6385,26 @@ export type AiTurnPlanningDebug = {
       risk: number;
       worstCaseFloor: number;
       expectedValue: number;
+      windowRisk?: {
+        knowledge: "known" | "unknown";
+        stateVersion: number;
+        horizon?: "next_runner_turn";
+        maximumAccessiblePoints?: number;
+        conditionalPointExposure?: number;
+        terminalAccessPossible?: boolean;
+        runnerClicks?: number;
+        runnerCredits?: number;
+        reservedScoreCredits?: number;
+        jointRezCredits?: number;
+        servers?: Array<{
+          serverId: string;
+          accessProbability: { numerator: number; denominator: number };
+          conditionalExpectedPoints: number;
+          maximumPoints: number;
+        }>;
+        uncertainties?: string[];
+        reason?: string;
+      };
     }>;
   };
   defenseComparison?: {
@@ -7750,6 +7990,7 @@ function isAiTurnPlanningAgendaComparison(value: unknown): boolean {
     typeof candidate.opportunityKey === "string" &&
     (candidate.selectedFamily === undefined ||
       [
+        "safekeeping",
         "pure_rush",
         "combined_rush",
         "score_continuation",
@@ -7774,9 +8015,11 @@ function isAiTurnPlanningAgendaComparison(value: unknown): boolean {
           "risk",
           "worstCaseFloor",
           "expectedValue",
+          "windowRisk",
         ]) &&
         typeof line.lineId === "string" &&
         [
+          "safekeeping",
           "pure_rush",
           "combined_rush",
           "score_continuation",
@@ -7794,7 +8037,92 @@ function isAiTurnPlanningAgendaComparison(value: unknown): boolean {
         ].every(
           (field) =>
             typeof line[field] === "number" && Number.isFinite(line[field]),
+        ) &&
+        (line.windowRisk === undefined ||
+          isAiAgendaWindowRiskDebug(line.windowRisk))
+      );
+    })
+  );
+}
+
+function isAiAgendaWindowRiskDebug(value: unknown): boolean {
+  if (!value || typeof value !== "object" || Array.isArray(value)) return false;
+  const risk = value as Record<string, unknown>;
+  if (
+    !hasOnlyAiPlanFirstFields(risk, [
+      "knowledge",
+      "stateVersion",
+      "horizon",
+      "maximumAccessiblePoints",
+      "conditionalPointExposure",
+      "terminalAccessPossible",
+      "runnerClicks",
+      "runnerCredits",
+      "reservedScoreCredits",
+      "jointRezCredits",
+      "servers",
+      "uncertainties",
+      "reason",
+    ]) ||
+    !Number.isSafeInteger(risk.stateVersion) ||
+    Number(risk.stateVersion) < 0
+  )
+    return false;
+  if (risk.knowledge === "unknown") return typeof risk.reason === "string";
+  return (
+    risk.knowledge === "known" &&
+    risk.horizon === "next_runner_turn" &&
+    [
+      "maximumAccessiblePoints",
+      "conditionalPointExposure",
+      "runnerClicks",
+      "runnerCredits",
+      "reservedScoreCredits",
+      "jointRezCredits",
+    ].every(
+      (field) =>
+        typeof risk[field] === "number" &&
+        Number.isFinite(risk[field]) &&
+        Number(risk[field]) >= 0,
+    ) &&
+    typeof risk.terminalAccessPossible === "boolean" &&
+    Array.isArray(risk.uncertainties) &&
+    risk.uncertainties.every((item) => typeof item === "string") &&
+    Array.isArray(risk.servers) &&
+    risk.servers.every((entry) => {
+      if (!entry || typeof entry !== "object" || Array.isArray(entry))
+        return false;
+      const server = entry as Record<string, unknown>;
+      if (
+        !hasOnlyAiPlanFirstFields(server, [
+          "serverId",
+          "accessProbability",
+          "conditionalExpectedPoints",
+          "maximumPoints",
+        ]) ||
+        typeof server.serverId !== "string" ||
+        !["conditionalExpectedPoints", "maximumPoints"].every(
+          (field) =>
+            typeof server[field] === "number" &&
+            Number.isFinite(server[field]) &&
+            Number(server[field]) >= 0,
         )
+      )
+        return false;
+      if (
+        !server.accessProbability ||
+        typeof server.accessProbability !== "object" ||
+        Array.isArray(server.accessProbability)
+      )
+        return false;
+      const probability = server.accessProbability as Record<string, unknown>;
+      return (
+        hasOnlyAiPlanFirstFields(probability, ["numerator", "denominator"]) &&
+        Number.isSafeInteger(probability.numerator) &&
+        Number.isSafeInteger(probability.denominator) &&
+        Number(probability.numerator) >= 0 &&
+        Number(probability.denominator) > 0 &&
+        Number(probability.numerator) <= Number(probability.denominator)
       );
     })
   );
@@ -7817,6 +8145,9 @@ function isAiTurnPlanningDebugHead(value: unknown): boolean {
       "rootEligible",
       "dependencyCandidateIds",
       "assessment",
+      "scoreWindow",
+      "ownsCurrentTurnScoreBudget",
+      "currentObservationQuote",
     ]) &&
     [
       "candidateId",
@@ -7828,6 +8159,13 @@ function isAiTurnPlanningDebugHead(value: unknown): boolean {
     ].every((field) => typeof candidate[field] === "string") &&
     (candidate.executorPlanInstanceId === undefined ||
       typeof candidate.executorPlanInstanceId === "string") &&
+    (candidate.scoreWindow === undefined ||
+      candidate.scoreWindow === "same_turn_closeout" ||
+      candidate.scoreWindow === "after_runner_response") &&
+    (candidate.ownsCurrentTurnScoreBudget === undefined ||
+      candidate.ownsCurrentTurnScoreBudget === true) &&
+    (candidate.currentObservationQuote === undefined ||
+      candidate.currentObservationQuote === true) &&
     typeof candidate.witnessValid === "boolean" &&
     (candidate.selectedInLine === undefined ||
       typeof candidate.selectedInLine === "boolean") &&
@@ -7881,7 +8219,9 @@ function isAiTurnPlanningHeadAssessment(value: unknown): boolean {
           "minimum",
           "available",
           "deadline",
+          "requirement",
         ]) &&
+        (gap.requirement === undefined || gap.requirement === "optional") &&
         ["needId", "capability", "deadline"].every(
           (field) => typeof gap[field] === "string",
         ) &&

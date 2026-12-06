@@ -75,7 +75,7 @@ for (const card of cards) {
     );
   if (
     card.art !== `art/${card.printingId}.png` ||
-    card.rendered?.full !== `rendered/full/${card.printingId}.png`
+    card.rendered?.full !== `rendered/full/${card.printingId}.webp`
   )
     throw Error(`Invalid localized card image paths: ${card.printingId}`);
 }

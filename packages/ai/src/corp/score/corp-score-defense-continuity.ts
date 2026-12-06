@@ -2,6 +2,7 @@ import { isRemoteServerId } from "@netgrid/shared";
 import type { AiDecisionInput, VisibleCard } from "@netgrid/shared";
 
 import type { ResidentPlanPortfolio } from "../../plans/resident-plan-portfolio";
+import { PlanResolutionFailure } from "../../plans/plan-resolution-failure";
 
 export type CorpVisibleAgendaPredicate = (
   input: AiDecisionInput,
@@ -9,9 +10,83 @@ export type CorpVisibleAgendaPredicate = (
 ) => boolean;
 
 export type CorpResidentScoreDefenseBinding = Readonly<{
+  projectId: string;
   agendaInstanceId: string;
   serverId: string;
 }>;
+
+export function corpScoreRouteIdentityKey(
+  agendaId: string | number,
+  serverId: string | undefined,
+): string {
+  return JSON.stringify([agendaId, serverId]);
+}
+
+/** Identity lookup only. Each campaign is re-assessed by Score after the
+ * opponent's turn; a retained identity does not retain its old admission. */
+export function corpResidentScoreProjectIdentities(
+  previous: ResidentPlanPortfolio | undefined,
+  input: AiDecisionInput,
+): ReadonlyMap<string, string> {
+  const projectsByRoute = new Map<string, Set<string>>();
+  for (const campaign of previous?.campaigns ?? []) {
+    const origin = campaign.origin;
+    if (
+      origin.moduleId !== "corp.score_agenda" ||
+      campaign.status === "completed" ||
+      campaign.status === "abandoned" ||
+      !origin.targetCardInstanceId ||
+      !origin.targetServerId ||
+      !input.playerView.servers.some(
+        (server) =>
+          server.id === origin.targetServerId &&
+          [...server.root, ...input.playerView.own.gripOrHq].some(
+            (card) =>
+              card.known &&
+              card.type === "agenda" &&
+              card.instanceId === origin.targetCardInstanceId,
+          ),
+      )
+    )
+      continue;
+    const key = corpScoreRouteIdentityKey(
+      origin.targetCardInstanceId,
+      origin.targetServerId,
+    );
+    const projects = projectsByRoute.get(key) ?? new Set<string>();
+    projects.add(campaign.identity.objectiveKey);
+    projectsByRoute.set(key, projects);
+  }
+  const identities = new Map<string, string>();
+  const binding = corpResidentScoreDefenseBinding(
+    previous,
+    input,
+    (_input, card) => card.known && card.type === "agenda",
+  );
+  for (const [key, projects] of projectsByRoute) {
+    // The executing Score root owns its exact agenda/fort binding. Other
+    // draft campaigns are retired by campaign reconciliation after install.
+    const boundProject =
+      binding &&
+      corpScoreRouteIdentityKey(binding.agendaInstanceId, binding.serverId) ===
+        key &&
+      projects.has(binding.projectId)
+        ? binding.projectId
+        : undefined;
+    if (projects.size !== 1 && boundProject === undefined)
+      throw new PlanResolutionFailure("invalid_plan_identity", {
+        side: input.side,
+        stateVersion: input.playerView.stateVersion,
+        timingPoint: input.playerView.timingPoint,
+        legalActionTypes: input.legalActions.map((action) => action.type),
+        owner: "plan_module",
+        removalCondition:
+          "Bind a single score campaign identity or an exact resident Score owner to the visible agenda and fort.",
+      });
+    identities.set(key, boundProject ?? [...projects][0]!);
+  }
+  return identities;
+}
 
 /**
  * A concrete, empty remote with an Engine-quoted ICE interaction is never a
@@ -195,7 +270,8 @@ export function corpResidentScoreDefenseBinding(
       input.playerView.stateVersion - 1
       ? residentDefenseState.signals?.find(
           (signal) =>
-            signal.kind === "score_protection_staging_install" &&
+            (signal.kind === "score_protection_staging_install" ||
+              signal.kind === "score_protection_install") &&
             signal.serverId === residentScoreServerId &&
             signal.parentProjectId === root?.dedupeKey,
         )
@@ -259,11 +335,16 @@ export function corpResidentScoreDefenseBinding(
       : [];
   const residentConcreteScoreReceipt =
     residentConcreteScoreServers.length === 1 &&
-    input.playerView.own.gripOrHq.some(
+    (input.playerView.own.gripOrHq.some(
       (card) =>
         card.instanceId === residentScoreAgendaCardInstanceId &&
         visibleCardIsAgenda(input, card),
-    );
+    ) ||
+      residentConcreteScoreServers[0]!.root.some(
+        (card) =>
+          card.instanceId === residentScoreAgendaCardInstanceId &&
+          visibleCardIsAgenda(input, card),
+      ));
   if (
     !exactImmediateStagingReceipt &&
     !residentScoreStagingReceipt &&
@@ -277,28 +358,30 @@ export function corpResidentScoreDefenseBinding(
       ? residentScoreStagingServers[0]!.id
       : exactImmediateStagingServers[0]!.id;
   if (
+    root !== undefined &&
     residentScoreAgendaCardInstanceId !== undefined &&
-    input.playerView.own.gripOrHq.some(
+    (input.playerView.own.gripOrHq.some(
       (card) =>
         card.instanceId === residentScoreAgendaCardInstanceId &&
         visibleCardIsAgenda(input, card),
-    )
+    ) ||
+      input.playerView.servers.some(
+        (server) =>
+          server.id === resolvedServerId &&
+          server.root.some(
+            (card) =>
+              card.instanceId === residentScoreAgendaCardInstanceId &&
+              visibleCardIsAgenda(input, card),
+          ),
+      ))
   ) {
     return {
+      projectId: root.dedupeKey,
       agendaInstanceId: residentScoreAgendaCardInstanceId,
       serverId: resolvedServerId,
     };
   }
-  if (!root) return undefined;
-  const agendaInstanceId = input.playerView.own.gripOrHq.find(
-    (card) =>
-      card.definitionId !== undefined &&
-      root.dedupeKey.includes(`:${card.instanceId}:`) &&
-      visibleCardIsAgenda(input, card),
-  )?.instanceId;
-  return agendaInstanceId
-    ? { agendaInstanceId, serverId: resolvedServerId }
-    : undefined;
+  return undefined;
 }
 
 export function corpResidentScoreAgendaInstanceId(

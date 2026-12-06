@@ -14,6 +14,12 @@
 - Final CardSpecs must pass the serializability, planning-boundary, capability-
   identity, and deep-freeze guards before use.
 - Numeric target ranges remain parameters through hints, owner assessment and bound choices. Variable outputs are represented as variable; neither a cost word nor a point multiplier is a fixed income amount.
+- Counter group size and credit price are independent validated parameters.
+  Engine and hint compiler share their positive shape validator; persistent
+  pools require one unambiguous canonical rule, independent of installed copies.
+  Test another group size, price and zero price when the contract permits zero.
 - Registry construction, projections and fingerprints remain pure, derived and
   deterministic. Runtime execution, GameState, LegalActions and AI decisions
   stay with their owning packages.
+
+- Conditional lifecycle income keeps its condition beside the independent numeric amount in generated Planning effects. Shared fixed-credit profile readers accept the neutral condition/effect fields used by Engine and Planning; they do not depend on presentation text or erase unsupported terms. Prove another amount, mixed independent terms and the normal preparation caller.

@@ -1,8 +1,17 @@
 import type { CorpScoreProjectSignal } from "../../plans/corp-score-contracts";
+import type { CorpAgendaWindowRisk } from "../defense/corp-agenda-window-risk";
+import { corpScoringProtectionAssessment } from "../defense/agenda-install-risk-projection";
 import {
   compareExactProbabilities,
   type ExactProbability,
 } from "../../runtime/corp-score-protection-assessment";
+
+/** Score-owned utility, not a probability or a protection certificate. */
+export function scoreAgendaWindowRiskCost(risk: CorpAgendaWindowRisk): number {
+  if (risk.knowledge === "unknown") return 400;
+  return Math.round(risk.conditionalPointExposure * 24) +
+    (risk.terminalAccessPossible ? 240 : 0);
+}
 
 /** Score-owned interpretation of the exact Defense quote, never an ICE-count proxy. */
 export function scoreRouteExposure(
@@ -33,7 +42,7 @@ export function scoreRouteExposure(
   ) {
     return { knowledge: "unknown", reason: "missing_or_unbound_protection" };
   }
-  const baseline = need.baseline;
+  const baseline = corpScoringProtectionAssessment(need)!;
   if (
     baseline?.knowledge !== "known" ||
     !Number.isSafeInteger(
@@ -64,6 +73,11 @@ export function scoreInstallExposurePenalty(
     project.sameTurnCloseout
   )
     return 0;
+  const comparison = project.agendaWindowComparison;
+  if (comparison && comparison.stateVersion === stateVersion) {
+    if (comparison.knowledge === "unknown") return 400;
+    return scoreAgendaWindowRiskCost(comparison.after) - scoreAgendaWindowRiskCost(comparison.before);
+  }
   const exposure = scoreRouteExposure(project, stateVersion);
   const stake = project.conversion?.runnerStealIsMatchpoint ? 2 : 1;
   // Unknown is explicitly charged at the conservative risk ceiling. It is not

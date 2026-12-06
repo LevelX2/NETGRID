@@ -35,7 +35,10 @@ function assertEffect(effect: Effect): void {
     throw Error("hq_upgrade_install_effect_invalid");
 }
 
-function offers(host: InstallCardHost, sequence?: Sequence): ChoiceOption[] {
+export function hqUpgradeInstallOptions(
+  host: InstallCardHost,
+  sequence?: Sequence,
+): ChoiceOption[] {
   const { state, cards, servers, payment } = host;
   const destinations: Array<{ id: ServerId; server: CorpServer }> =
     state.corp.servers
@@ -131,7 +134,7 @@ export function canStartHqUpgradeInstall(
     source.zone.side === "corp" &&
     source.zone.zone === "serverRoot" &&
     state.corp.servers.some((s) => s.root.includes(sourceId)) &&
-    offers(host).length > 0
+    hqUpgradeInstallOptions(host).length > 0
   );
 }
 
@@ -194,7 +197,10 @@ export function resumeHqUpgradeInstall(
     delete state.hqUpgradeInstallSequence;
     return;
   }
-  const options = s.installedCardIds.length < s.maxCards ? offers(host, s) : [];
+  const options =
+    s.installedCardIds.length < s.maxCards
+      ? hqUpgradeInstallOptions(host, s)
+      : [];
   if (!options.length) {
     finishDraw(host, action, s);
     return;
@@ -269,7 +275,7 @@ export function resolveHqUpgradeInstall(
   }
   if (ids.length !== 1) throw Error("hq_upgrade_install_selection_invalid");
   const selected = c.options.find((o) => o.id === ids[0]);
-  const current = offers(host, s).find((o) => o.id === ids[0]);
+  const current = hqUpgradeInstallOptions(host, s).find((o) => o.id === ids[0]);
   if (
     !selected ||
     !current ||

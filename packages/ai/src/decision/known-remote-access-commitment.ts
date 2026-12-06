@@ -154,6 +154,9 @@ export function projectKnownRemoteTrashCommitment(
     dedicatedTrashCredits: params.trashCost - generalTrashCost,
     runnerCredits: params.creditsAfterPath,
     economyReserve: desiredCreditReserve,
+    ...(reserveQuote.minimumCreditFloor !== undefined
+      ? { minimumCreditFloor: reserveQuote.minimumCreditFloor }
+      : {}),
     decisionContext: input,
   });
   if (!impact) {

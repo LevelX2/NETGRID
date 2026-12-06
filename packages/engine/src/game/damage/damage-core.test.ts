@@ -113,7 +113,11 @@ describe("damage core", () => {
     expect(left.runner.heap).toEqual(right.runner.heap);
     expect(left.randomDrawRecords).toEqual(right.randomDrawRecords);
     expect(left.randomDrawRecords.at(-1)?.purpose).toEqual([
-      11, 0, ["c", syntheticCardDefinitionId("source_def")], 1, 0,
+      11,
+      0,
+      ["c", syntheticCardDefinitionId("source_def")],
+      1,
+      0,
     ]);
   });
 
@@ -314,7 +318,13 @@ describe("damage core", () => {
     configureDamageCoreHost(testHost());
     const action = actionFor("corp", "play_operation");
 
-    resolveDamageOperation(state, action, "net", 1, syntheticCardDefinitionId("damage_source"));
+    resolveDamageOperation(
+      state,
+      action,
+      "net",
+      1,
+      syntheticCardDefinitionId("damage_source"),
+    );
 
     expect(state.pendingChoice).toMatchObject({
       source: "v120.event_modification.prevent",
@@ -503,7 +513,13 @@ describe("damage core", () => {
     configureDamageCoreHost(testHost());
     const action = actionFor("corp", "play_operation");
 
-    resolveDamageOperation(state, action, "net", 3, syntheticCardDefinitionId("weefle_damage"));
+    resolveDamageOperation(
+      state,
+      action,
+      "net",
+      3,
+      syntheticCardDefinitionId("weefle_damage"),
+    );
 
     const preventionOptions = state.pendingChoice?.options.filter((option) =>
       option.id.includes("run_damage_prevent_"),
@@ -784,7 +800,13 @@ describe("damage core", () => {
     configureDamageCoreHost(testHost());
     const action = actionFor("corp", "play_operation");
 
-    resolveDamageOperation(state, action, "net", 1, syntheticCardDefinitionId("damage_source"));
+    resolveDamageOperation(
+      state,
+      action,
+      "net",
+      1,
+      syntheticCardDefinitionId("damage_source"),
+    );
 
     expect(state.pendingChoice).toMatchObject({
       source: "v121.replacement.damage",
@@ -840,6 +862,7 @@ function minimalState(input: {
   return {
     matchId: "match_1",
     stateVersion: 1,
+    turnSerial: 0,
     randomCounter: 0,
     randomDrawRecords: [],
     activeSide: "corp",

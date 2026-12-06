@@ -38,7 +38,12 @@ export function assertAdvancementDistributionBinding(
     effect?.kind !== "distribute_advancement_counters" ||
     effect.amount !== receipt.effect.amount ||
     effect.distribution !== receipt.effect.distribution ||
-    effect.installedSinceTurnStart !== receipt.effect.installedSinceTurnStart
+    effect.installedSinceTurnStart !== receipt.effect.installedSinceTurnStart ||
+    effect.sameServerAsSource !== receipt.effect.sameServerAsSource ||
+    (effect.sameServerAsSource &&
+      (!receipt.sourceServerId ||
+        choice.continuation?.family !== "corp_advancement_counter" ||
+        choice.continuation.sourceServerId !== receipt.sourceServerId))
   )
     throw Error("advancement_distribution_capability_binding_invalid");
   assertAdvancementDistributionEffect(effect);

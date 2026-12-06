@@ -1,0 +1,3527 @@
+{
+  "schemaVersion": "meta557-current-window-model-v1",
+  "actorSide": "corp",
+  "purpose": "Current root preparation financing an otherwise unaffordable defensive ICE",
+  "assumptions": {
+    "runnerTurnRunHistory": {
+      "current": [],
+      "previous": null
+    },
+    "corpDevelopment": {
+      "turnSerial": 0,
+      "basicAdvanceCount": 0,
+      "continuouslyInstalledCardIds": []
+    },
+    "installedIceThisTurn": false,
+    "installedIceLastTurn": true,
+    "runnerActionOrdinal": 3,
+    "newlyInstalledCardIds": [
+      "c3jx",
+      "cjq"
+    ]
+  },
+  "contextScope": "Retained recorded decision context; not a current-rules replay prefix. The model tests the current timing window.",
+  "replayScope": "Native continuations start at this validated current position",
+  "state": {
+    "matchId": "match_6398906e76535a7f",
+    "baseline": {
+      "rulesVersion": "26.03",
+      "cardTextSource": "manual",
+      "cardTextSnapshotId": "mvp-0.99-demo",
+      "engineSchemaVersion": "0.99.0",
+      "cardImplementationVersion": "0.99.0",
+      "deviationRegistryVersion": "0.99.0",
+      "playerViewSchemaVersion": "0.99.0",
+      "multiplayerSchemaVersion": "0.99.0",
+      "aiControllerSchemaVersion": "0.99.0",
+      "simulationSchemaVersion": "0.99.0"
+    },
+    "traceRulesProfile": "modern_open",
+    "stateVersion": 10,
+    "seed": "meta-ten-20261025-557-r4-029",
+    "randomCounter": 147,
+    "randomDrawRecords": [
+      {
+        "counter": 0,
+        "purpose": [
+          1
+        ],
+        "value": 0.1484854091732094
+      },
+      {
+        "counter": 1,
+        "purpose": [
+          1
+        ],
+        "value": 0.6496953894285851
+      },
+      {
+        "counter": 2,
+        "purpose": [
+          1
+        ],
+        "value": 0.4066980756133557
+      },
+      {
+        "counter": 3,
+        "purpose": [
+          1
+        ],
+        "value": 0.9492201763877295
+      },
+      {
+        "counter": 4,
+        "purpose": [
+          1
+        ],
+        "value": 0.868195477735516
+      },
+      {
+        "counter": 5,
+        "purpose": [
+          1
+        ],
+        "value": 0.5397828442256748
+      },
+      {
+        "counter": 6,
+        "purpose": [
+          1
+        ],
+        "value": 0.46531240596418477
+      },
+      {
+        "counter": 7,
+        "purpose": [
+          1
+        ],
+        "value": 0.8221935083498781
+      },
+      {
+        "counter": 8,
+        "purpose": [
+          1
+        ],
+        "value": 0.48212682038240684
+      },
+      {
+        "counter": 9,
+        "purpose": [
+          1
+        ],
+        "value": 0.8138579301666964
+      },
+      {
+        "counter": 10,
+        "purpose": [
+          1
+        ],
+        "value": 0.06723727242325328
+      },
+      {
+        "counter": 11,
+        "purpose": [
+          1
+        ],
+        "value": 0.41068803315131863
+      },
+      {
+        "counter": 12,
+        "purpose": [
+          1
+        ],
+        "value": 0.6774782798127209
+      },
+      {
+        "counter": 13,
+        "purpose": [
+          1
+        ],
+        "value": 0.3922755891310685
+      },
+      {
+        "counter": 14,
+        "purpose": [
+          1
+        ],
+        "value": 0.9510365899104543
+      },
+      {
+        "counter": 15,
+        "purpose": [
+          1
+        ],
+        "value": 0.08921303595283092
+      },
+      {
+        "counter": 16,
+        "purpose": [
+          1
+        ],
+        "value": 0.060885609622432724
+      },
+      {
+        "counter": 17,
+        "purpose": [
+          1
+        ],
+        "value": 0.35240432696634605
+      },
+      {
+        "counter": 18,
+        "purpose": [
+          1
+        ],
+        "value": 0.3653055866814714
+      },
+      {
+        "counter": 19,
+        "purpose": [
+          1
+        ],
+        "value": 0.9292410381623067
+      },
+      {
+        "counter": 20,
+        "purpose": [
+          1
+        ],
+        "value": 0.76764913014729
+      },
+      {
+        "counter": 21,
+        "purpose": [
+          1
+        ],
+        "value": 0.6821242268500705
+      },
+      {
+        "counter": 22,
+        "purpose": [
+          1
+        ],
+        "value": 0.8163340690677505
+      },
+      {
+        "counter": 23,
+        "purpose": [
+          1
+        ],
+        "value": 0.6941752596862341
+      },
+      {
+        "counter": 24,
+        "purpose": [
+          1
+        ],
+        "value": 0.615975864931028
+      },
+      {
+        "counter": 25,
+        "purpose": [
+          1
+        ],
+        "value": 0.6107477806392136
+      },
+      {
+        "counter": 26,
+        "purpose": [
+          1
+        ],
+        "value": 0.13373497891418928
+      },
+      {
+        "counter": 27,
+        "purpose": [
+          1
+        ],
+        "value": 0.659633238361662
+      },
+      {
+        "counter": 28,
+        "purpose": [
+          1
+        ],
+        "value": 0.09429514653438675
+      },
+      {
+        "counter": 29,
+        "purpose": [
+          1
+        ],
+        "value": 0.2604253344848412
+      },
+      {
+        "counter": 30,
+        "purpose": [
+          1
+        ],
+        "value": 0.9333056873460754
+      },
+      {
+        "counter": 31,
+        "purpose": [
+          1
+        ],
+        "value": 0.06485056230756914
+      },
+      {
+        "counter": 32,
+        "purpose": [
+          1
+        ],
+        "value": 0.22559362284369844
+      },
+      {
+        "counter": 33,
+        "purpose": [
+          1
+        ],
+        "value": 0.5346929821831725
+      },
+      {
+        "counter": 34,
+        "purpose": [
+          1
+        ],
+        "value": 0.44993238074321185
+      },
+      {
+        "counter": 35,
+        "purpose": [
+          1
+        ],
+        "value": 0.4601535833788154
+      },
+      {
+        "counter": 36,
+        "purpose": [
+          1
+        ],
+        "value": 0.5002807855763721
+      },
+      {
+        "counter": 37,
+        "purpose": [
+          1
+        ],
+        "value": 0.5454008571384857
+      },
+      {
+        "counter": 38,
+        "purpose": [
+          1
+        ],
+        "value": 0.2843119023861359
+      },
+      {
+        "counter": 39,
+        "purpose": [
+          1
+        ],
+        "value": 0.48281416918397313
+      },
+      {
+        "counter": 40,
+        "purpose": [
+          1
+        ],
+        "value": 0.062089701061922464
+      },
+      {
+        "counter": 41,
+        "purpose": [
+          1
+        ],
+        "value": 0.0909812685672392
+      },
+      {
+        "counter": 42,
+        "purpose": [
+          1
+        ],
+        "value": 0.13818946151998568
+      },
+      {
+        "counter": 43,
+        "purpose": [
+          1
+        ],
+        "value": 0.5704033557851533
+      },
+      {
+        "counter": 44,
+        "purpose": [
+          2
+        ],
+        "value": 0.18712051921811668
+      },
+      {
+        "counter": 45,
+        "purpose": [
+          2
+        ],
+        "value": 0.1301265543998229
+      },
+      {
+        "counter": 46,
+        "purpose": [
+          2
+        ],
+        "value": 0.931740746442629
+      },
+      {
+        "counter": 47,
+        "purpose": [
+          2
+        ],
+        "value": 0.44638764697442745
+      },
+      {
+        "counter": 48,
+        "purpose": [
+          2
+        ],
+        "value": 0.5703595664170479
+      },
+      {
+        "counter": 49,
+        "purpose": [
+          2
+        ],
+        "value": 0.5159651887050926
+      },
+      {
+        "counter": 50,
+        "purpose": [
+          2
+        ],
+        "value": 0.9575159549869654
+      },
+      {
+        "counter": 51,
+        "purpose": [
+          2
+        ],
+        "value": 0.3394698879690832
+      },
+      {
+        "counter": 52,
+        "purpose": [
+          2
+        ],
+        "value": 0.7420518064891287
+      },
+      {
+        "counter": 53,
+        "purpose": [
+          2
+        ],
+        "value": 0.9857301661485136
+      },
+      {
+        "counter": 54,
+        "purpose": [
+          2
+        ],
+        "value": 0.46799736187927055
+      },
+      {
+        "counter": 55,
+        "purpose": [
+          2
+        ],
+        "value": 0.30582813225911165
+      },
+      {
+        "counter": 56,
+        "purpose": [
+          2
+        ],
+        "value": 0.449669341045005
+      },
+      {
+        "counter": 57,
+        "purpose": [
+          2
+        ],
+        "value": 0.12677661217587965
+      },
+      {
+        "counter": 58,
+        "purpose": [
+          2
+        ],
+        "value": 0.9356918867085591
+      },
+      {
+        "counter": 59,
+        "purpose": [
+          2
+        ],
+        "value": 0.06832988710045984
+      },
+      {
+        "counter": 60,
+        "purpose": [
+          2
+        ],
+        "value": 0.18875503077847533
+      },
+      {
+        "counter": 61,
+        "purpose": [
+          2
+        ],
+        "value": 0.563628067939018
+      },
+      {
+        "counter": 62,
+        "purpose": [
+          2
+        ],
+        "value": 0.2011157374045669
+      },
+      {
+        "counter": 63,
+        "purpose": [
+          2
+        ],
+        "value": 0.483015475899478
+      },
+      {
+        "counter": 64,
+        "purpose": [
+          2
+        ],
+        "value": 0.2333023932223316
+      },
+      {
+        "counter": 65,
+        "purpose": [
+          2
+        ],
+        "value": 0.6431968889630649
+      },
+      {
+        "counter": 66,
+        "purpose": [
+          2
+        ],
+        "value": 0.5067134016938393
+      },
+      {
+        "counter": 67,
+        "purpose": [
+          2
+        ],
+        "value": 0.5650120177590534
+      },
+      {
+        "counter": 68,
+        "purpose": [
+          2
+        ],
+        "value": 0.6706320428874217
+      },
+      {
+        "counter": 69,
+        "purpose": [
+          2
+        ],
+        "value": 0.6262549748684754
+      },
+      {
+        "counter": 70,
+        "purpose": [
+          2
+        ],
+        "value": 0.9774828168704603
+      },
+      {
+        "counter": 71,
+        "purpose": [
+          2
+        ],
+        "value": 0.6958423517592935
+      },
+      {
+        "counter": 72,
+        "purpose": [
+          2
+        ],
+        "value": 0.6957832950896619
+      },
+      {
+        "counter": 73,
+        "purpose": [
+          2
+        ],
+        "value": 0.6302393255052984
+      },
+      {
+        "counter": 74,
+        "purpose": [
+          2
+        ],
+        "value": 0.3683098570258736
+      },
+      {
+        "counter": 75,
+        "purpose": [
+          2
+        ],
+        "value": 0.9680154944949494
+      },
+      {
+        "counter": 76,
+        "purpose": [
+          2
+        ],
+        "value": 0.8589067835236542
+      },
+      {
+        "counter": 77,
+        "purpose": [
+          2
+        ],
+        "value": 0.5802519922311526
+      },
+      {
+        "counter": 78,
+        "purpose": [
+          2
+        ],
+        "value": 0.1326791866003011
+      },
+      {
+        "counter": 79,
+        "purpose": [
+          2
+        ],
+        "value": 0.0273347466881384
+      },
+      {
+        "counter": 80,
+        "purpose": [
+          2
+        ],
+        "value": 0.35019199995724737
+      },
+      {
+        "counter": 81,
+        "purpose": [
+          2
+        ],
+        "value": 0.6367091710292816
+      },
+      {
+        "counter": 82,
+        "purpose": [
+          2
+        ],
+        "value": 0.9986977164181823
+      },
+      {
+        "counter": 83,
+        "purpose": [
+          2
+        ],
+        "value": 0.6584013265933256
+      },
+      {
+        "counter": 84,
+        "purpose": [
+          2
+        ],
+        "value": 0.3136094820098486
+      },
+      {
+        "counter": 85,
+        "purpose": [
+          2
+        ],
+        "value": 0.6629021758894161
+      },
+      {
+        "counter": 86,
+        "purpose": [
+          2
+        ],
+        "value": 0.7730179042970043
+      },
+      {
+        "counter": 87,
+        "purpose": [
+          2
+        ],
+        "value": 0.8806857410654488
+      },
+      {
+        "counter": 88,
+        "purpose": [
+          3
+        ],
+        "value": 0.10150529134971553
+      },
+      {
+        "counter": 89,
+        "purpose": [
+          3
+        ],
+        "value": 0.8504500288890477
+      },
+      {
+        "counter": 90,
+        "purpose": [
+          3
+        ],
+        "value": 0.003851834119366182
+      },
+      {
+        "counter": 91,
+        "purpose": [
+          3
+        ],
+        "value": 0.6848750886195258
+      },
+      {
+        "counter": 92,
+        "purpose": [
+          3
+        ],
+        "value": 0.6929975935826048
+      },
+      {
+        "counter": 93,
+        "purpose": [
+          4
+        ],
+        "value": 0.45653651236674264
+      },
+      {
+        "counter": 94,
+        "purpose": [
+          4
+        ],
+        "value": 0.38550683809480923
+      },
+      {
+        "counter": 95,
+        "purpose": [
+          4
+        ],
+        "value": 0.47514129711180686
+      },
+      {
+        "counter": 96,
+        "purpose": [
+          4
+        ],
+        "value": 0.0383862601629642
+      },
+      {
+        "counter": 97,
+        "purpose": [
+          4
+        ],
+        "value": 0.4113917059563802
+      },
+      {
+        "counter": 98,
+        "purpose": [
+          5
+        ],
+        "value": 0.45747531678927433
+      },
+      {
+        "counter": 99,
+        "purpose": [
+          5
+        ],
+        "value": 0.8467298253696115
+      },
+      {
+        "counter": 100,
+        "purpose": [
+          5
+        ],
+        "value": 0.038339880517885394
+      },
+      {
+        "counter": 101,
+        "purpose": [
+          5
+        ],
+        "value": 0.22428297548776
+      },
+      {
+        "counter": 102,
+        "purpose": [
+          5
+        ],
+        "value": 0.6077832617497622
+      },
+      {
+        "counter": 103,
+        "purpose": [
+          5
+        ],
+        "value": 0.6697004692294874
+      },
+      {
+        "counter": 104,
+        "purpose": [
+          5
+        ],
+        "value": 0.981582782324732
+      },
+      {
+        "counter": 105,
+        "purpose": [
+          5
+        ],
+        "value": 0.9916243227495871
+      },
+      {
+        "counter": 106,
+        "purpose": [
+          5
+        ],
+        "value": 0.4979038147130088
+      },
+      {
+        "counter": 107,
+        "purpose": [
+          5
+        ],
+        "value": 0.21049903647744628
+      },
+      {
+        "counter": 108,
+        "purpose": [
+          5
+        ],
+        "value": 0.6223859691752079
+      },
+      {
+        "counter": 109,
+        "purpose": [
+          5
+        ],
+        "value": 0.7697499219252666
+      },
+      {
+        "counter": 110,
+        "purpose": [
+          5
+        ],
+        "value": 0.6930288181817073
+      },
+      {
+        "counter": 111,
+        "purpose": [
+          5
+        ],
+        "value": 0.6213496487789245
+      },
+      {
+        "counter": 112,
+        "purpose": [
+          5
+        ],
+        "value": 0.2202166729621453
+      },
+      {
+        "counter": 113,
+        "purpose": [
+          5
+        ],
+        "value": 0.3310135550528044
+      },
+      {
+        "counter": 114,
+        "purpose": [
+          5
+        ],
+        "value": 0.8530407483054174
+      },
+      {
+        "counter": 115,
+        "purpose": [
+          5
+        ],
+        "value": 0.46361664845811923
+      },
+      {
+        "counter": 116,
+        "purpose": [
+          5
+        ],
+        "value": 0.38697623917295376
+      },
+      {
+        "counter": 117,
+        "purpose": [
+          5
+        ],
+        "value": 0.9496197017750334
+      },
+      {
+        "counter": 118,
+        "purpose": [
+          5
+        ],
+        "value": 0.16643495297383892
+      },
+      {
+        "counter": 119,
+        "purpose": [
+          5
+        ],
+        "value": 0.6277159874933573
+      },
+      {
+        "counter": 120,
+        "purpose": [
+          5
+        ],
+        "value": 0.38930479748840163
+      },
+      {
+        "counter": 121,
+        "purpose": [
+          5
+        ],
+        "value": 0.005994678879106652
+      },
+      {
+        "counter": 122,
+        "purpose": [
+          5
+        ],
+        "value": 0.09895643957291411
+      },
+      {
+        "counter": 123,
+        "purpose": [
+          5
+        ],
+        "value": 0.32912042007743036
+      },
+      {
+        "counter": 124,
+        "purpose": [
+          5
+        ],
+        "value": 0.6688364640389465
+      },
+      {
+        "counter": 125,
+        "purpose": [
+          5
+        ],
+        "value": 0.35209992727880446
+      },
+      {
+        "counter": 126,
+        "purpose": [
+          5
+        ],
+        "value": 0.6234013752862911
+      },
+      {
+        "counter": 127,
+        "purpose": [
+          5
+        ],
+        "value": 0.38986779153738094
+      },
+      {
+        "counter": 128,
+        "purpose": [
+          5
+        ],
+        "value": 0.09535913193867185
+      },
+      {
+        "counter": 129,
+        "purpose": [
+          5
+        ],
+        "value": 0.0078115070116944185
+      },
+      {
+        "counter": 130,
+        "purpose": [
+          5
+        ],
+        "value": 0.5793000215800438
+      },
+      {
+        "counter": 131,
+        "purpose": [
+          5
+        ],
+        "value": 0.5818831972263696
+      },
+      {
+        "counter": 132,
+        "purpose": [
+          5
+        ],
+        "value": 0.8594119393431661
+      },
+      {
+        "counter": 133,
+        "purpose": [
+          5
+        ],
+        "value": 0.401199276912487
+      },
+      {
+        "counter": 134,
+        "purpose": [
+          5
+        ],
+        "value": 0.3749552865572916
+      },
+      {
+        "counter": 135,
+        "purpose": [
+          5
+        ],
+        "value": 0.23926046468911077
+      },
+      {
+        "counter": 136,
+        "purpose": [
+          5
+        ],
+        "value": 0.9088566820828611
+      },
+      {
+        "counter": 137,
+        "purpose": [
+          5
+        ],
+        "value": 0.15850490263518646
+      },
+      {
+        "counter": 138,
+        "purpose": [
+          5
+        ],
+        "value": 0.36249764863693235
+      },
+      {
+        "counter": 139,
+        "purpose": [
+          5
+        ],
+        "value": 0.1938262730587359
+      },
+      {
+        "counter": 140,
+        "purpose": [
+          5
+        ],
+        "value": 0.8637739658248464
+      },
+      {
+        "counter": 141,
+        "purpose": [
+          5
+        ],
+        "value": 0.3635593128787552
+      },
+      {
+        "counter": 142,
+        "purpose": [
+          7
+        ],
+        "value": 0.7593290057423984
+      },
+      {
+        "counter": 143,
+        "purpose": [
+          7
+        ],
+        "value": 0.501021430597146
+      },
+      {
+        "counter": 144,
+        "purpose": [
+          7
+        ],
+        "value": 0.698303459918354
+      },
+      {
+        "counter": 145,
+        "purpose": [
+          7
+        ],
+        "value": 0.30392791682998443
+      },
+      {
+        "counter": 146,
+        "purpose": [
+          7
+        ],
+        "value": 0.7956666062158342
+      }
+    ],
+    "aiTurnPlanRandomCounter": 0,
+    "aiTurnPlanRandomDrawRecords": [],
+    "activeSide": "corp",
+    "phase": "run",
+    "timingPoint": "run.approach_ice",
+    "corp": {
+      "identity": "cs",
+      "credits": 5,
+      "clicks": 0,
+      "maxHandSize": 5,
+      "badPublicity": 0,
+      "hq": [
+        "c2ke",
+        "c2kf",
+        "cgl",
+        "c3lp",
+        "ck5"
+      ],
+      "rd": [
+        "c2if",
+        "c2it",
+        "c33h",
+        "ck7",
+        "cjx",
+        "c2iu",
+        "c3km",
+        "clj",
+        "c351",
+        "cgn",
+        "clh",
+        "ck6",
+        "c34u",
+        "cn2",
+        "chp",
+        "c339",
+        "cli",
+        "c352",
+        "c34v",
+        "c2ie",
+        "cn1",
+        "c2id",
+        "c33a",
+        "chq",
+        "c3lq",
+        "cjy",
+        "cn3",
+        "c34t",
+        "c2iv",
+        "c2j1",
+        "c2kd",
+        "c3lh",
+        "c3jz",
+        "c3jy",
+        "cjp",
+        "c3kl",
+        "cgm",
+        "c33i"
+      ],
+      "archives": [],
+      "scoreArea": [],
+      "servers": [
+        {
+          "id": "hq",
+          "kind": "hq",
+          "label": "HQ",
+          "ice": [],
+          "root": []
+        },
+        {
+          "id": "rd",
+          "kind": "rd",
+          "label": "R&D",
+          "ice": [
+            "cjq"
+          ],
+          "root": [
+            "c3jx"
+          ]
+        },
+        {
+          "id": "archives",
+          "kind": "archives",
+          "label": "Archives",
+          "ice": [],
+          "root": []
+        }
+      ]
+    },
+    "runner": {
+      "identity": "c3mg",
+      "credits": 4,
+      "clicks": 1,
+      "maxHandSize": 5,
+      "coreDamage": 0,
+      "tags": 0,
+      "memoryUsed": 0,
+      "memoryLimit": 4,
+      "grip": [
+        "c1w1",
+        "c2ey",
+        "c1sp"
+      ],
+      "stack": [
+        "c1e9",
+        "c27d",
+        "c1s1",
+        "c1ru",
+        "c1w3",
+        "c2dt",
+        "c1w2",
+        "c2bt",
+        "c2er",
+        "c1w9",
+        "c1wr",
+        "c1ea",
+        "c1rl",
+        "c2g2",
+        "c1z5",
+        "c1wb",
+        "c1z6",
+        "c1n6",
+        "c2eh",
+        "c1ex",
+        "c2g1",
+        "c22i",
+        "c22h",
+        "c1rm",
+        "c1wq",
+        "c1l5",
+        "c1u9",
+        "c2g3",
+        "c2ep",
+        "c2eq",
+        "c1sq",
+        "c2ex",
+        "c1wa",
+        "c2a1",
+        "c2du",
+        "c261",
+        "c1n5",
+        "c1sr",
+        "c1z7",
+        "c1rt"
+      ],
+      "heap": [
+        "c1wp"
+      ],
+      "scoreArea": [],
+      "rig": {
+        "programs": [],
+        "hardware": [
+          "c262"
+        ],
+        "resources": []
+      }
+    },
+    "specialZones": {
+      "setAside": [],
+      "removedFromGame": []
+    },
+    "cardInstances": {
+      "c3mg": {
+        "instanceId": "c3mg",
+        "definitionId": 587,
+        "owner": "runner",
+        "controller": "runner",
+        "zone": {
+          "side": "runner",
+          "zone": "rig"
+        },
+        "faceup": true,
+        "rezzed": true,
+        "advancementCounters": 0,
+        "strengthModifier": 0
+      },
+      "cs": {
+        "instanceId": "cs",
+        "definitionId": 3,
+        "owner": "corp",
+        "controller": "corp",
+        "zone": {
+          "side": "corp",
+          "zone": "scoreArea"
+        },
+        "faceup": true,
+        "rezzed": true,
+        "advancementCounters": 0,
+        "strengthModifier": 0
+      },
+      "c1e9": {
+        "instanceId": "c1e9",
+        "definitionId": 226,
+        "owner": "runner",
+        "controller": "runner",
+        "zone": {
+          "side": "runner",
+          "zone": "stack"
+        },
+        "faceup": true,
+        "rezzed": true,
+        "advancementCounters": 0,
+        "strengthModifier": 0
+      },
+      "c1ea": {
+        "instanceId": "c1ea",
+        "definitionId": 226,
+        "owner": "runner",
+        "controller": "runner",
+        "zone": {
+          "side": "runner",
+          "zone": "stack"
+        },
+        "faceup": true,
+        "rezzed": true,
+        "advancementCounters": 0,
+        "strengthModifier": 0
+      },
+      "c1ex": {
+        "instanceId": "c1ex",
+        "definitionId": 229,
+        "owner": "runner",
+        "controller": "runner",
+        "zone": {
+          "side": "runner",
+          "zone": "stack"
+        },
+        "faceup": true,
+        "rezzed": true,
+        "advancementCounters": 0,
+        "strengthModifier": 0
+      },
+      "c1l5": {
+        "instanceId": "c1l5",
+        "definitionId": 257,
+        "owner": "runner",
+        "controller": "runner",
+        "zone": {
+          "side": "runner",
+          "zone": "stack"
+        },
+        "faceup": true,
+        "rezzed": true,
+        "advancementCounters": 0,
+        "strengthModifier": 0
+      },
+      "c1n5": {
+        "instanceId": "c1n5",
+        "definitionId": 266,
+        "owner": "runner",
+        "controller": "runner",
+        "zone": {
+          "side": "runner",
+          "zone": "stack"
+        },
+        "faceup": true,
+        "rezzed": true,
+        "advancementCounters": 0,
+        "strengthModifier": 0
+      },
+      "c1n6": {
+        "instanceId": "c1n6",
+        "definitionId": 266,
+        "owner": "runner",
+        "controller": "runner",
+        "zone": {
+          "side": "runner",
+          "zone": "stack"
+        },
+        "faceup": true,
+        "rezzed": true,
+        "advancementCounters": 0,
+        "strengthModifier": 0
+      },
+      "c1rl": {
+        "instanceId": "c1rl",
+        "definitionId": 286,
+        "owner": "runner",
+        "controller": "runner",
+        "zone": {
+          "side": "runner",
+          "zone": "stack"
+        },
+        "faceup": true,
+        "rezzed": true,
+        "advancementCounters": 0,
+        "strengthModifier": 0
+      },
+      "c1rm": {
+        "instanceId": "c1rm",
+        "definitionId": 286,
+        "owner": "runner",
+        "controller": "runner",
+        "zone": {
+          "side": "runner",
+          "zone": "stack"
+        },
+        "faceup": true,
+        "rezzed": true,
+        "advancementCounters": 0,
+        "strengthModifier": 0
+      },
+      "c1rt": {
+        "instanceId": "c1rt",
+        "definitionId": 287,
+        "owner": "runner",
+        "controller": "runner",
+        "zone": {
+          "side": "runner",
+          "zone": "stack"
+        },
+        "faceup": true,
+        "rezzed": true,
+        "advancementCounters": 0,
+        "strengthModifier": 0
+      },
+      "c1ru": {
+        "instanceId": "c1ru",
+        "definitionId": 287,
+        "owner": "runner",
+        "controller": "runner",
+        "zone": {
+          "side": "runner",
+          "zone": "stack"
+        },
+        "faceup": true,
+        "rezzed": true,
+        "advancementCounters": 0,
+        "strengthModifier": 0
+      },
+      "c1s1": {
+        "instanceId": "c1s1",
+        "definitionId": 288,
+        "owner": "runner",
+        "controller": "runner",
+        "zone": {
+          "side": "runner",
+          "zone": "stack"
+        },
+        "faceup": true,
+        "rezzed": true,
+        "advancementCounters": 0,
+        "strengthModifier": 0
+      },
+      "c1sp": {
+        "instanceId": "c1sp",
+        "definitionId": 291,
+        "owner": "runner",
+        "controller": "runner",
+        "zone": {
+          "side": "runner",
+          "zone": "grip"
+        },
+        "faceup": true,
+        "rezzed": true,
+        "advancementCounters": 0,
+        "strengthModifier": 0
+      },
+      "c1sq": {
+        "instanceId": "c1sq",
+        "definitionId": 291,
+        "owner": "runner",
+        "controller": "runner",
+        "zone": {
+          "side": "runner",
+          "zone": "stack"
+        },
+        "faceup": true,
+        "rezzed": true,
+        "advancementCounters": 0,
+        "strengthModifier": 0
+      },
+      "c1sr": {
+        "instanceId": "c1sr",
+        "definitionId": 291,
+        "owner": "runner",
+        "controller": "runner",
+        "zone": {
+          "side": "runner",
+          "zone": "stack"
+        },
+        "faceup": true,
+        "rezzed": true,
+        "advancementCounters": 0,
+        "strengthModifier": 0
+      },
+      "c1u9": {
+        "instanceId": "c1u9",
+        "definitionId": 298,
+        "owner": "runner",
+        "controller": "runner",
+        "zone": {
+          "side": "runner",
+          "zone": "stack"
+        },
+        "faceup": true,
+        "rezzed": true,
+        "advancementCounters": 0,
+        "strengthModifier": 0
+      },
+      "c1w1": {
+        "instanceId": "c1w1",
+        "definitionId": 306,
+        "owner": "runner",
+        "controller": "runner",
+        "zone": {
+          "side": "runner",
+          "zone": "grip"
+        },
+        "faceup": true,
+        "rezzed": true,
+        "advancementCounters": 0,
+        "strengthModifier": 0
+      },
+      "c1w2": {
+        "instanceId": "c1w2",
+        "definitionId": 306,
+        "owner": "runner",
+        "controller": "runner",
+        "zone": {
+          "side": "runner",
+          "zone": "stack"
+        },
+        "faceup": true,
+        "rezzed": true,
+        "advancementCounters": 0,
+        "strengthModifier": 0
+      },
+      "c1w3": {
+        "instanceId": "c1w3",
+        "definitionId": 306,
+        "owner": "runner",
+        "controller": "runner",
+        "zone": {
+          "side": "runner",
+          "zone": "stack"
+        },
+        "faceup": true,
+        "rezzed": true,
+        "advancementCounters": 0,
+        "strengthModifier": 0
+      },
+      "c1w9": {
+        "instanceId": "c1w9",
+        "definitionId": 307,
+        "owner": "runner",
+        "controller": "runner",
+        "zone": {
+          "side": "runner",
+          "zone": "stack"
+        },
+        "faceup": true,
+        "rezzed": true,
+        "advancementCounters": 0,
+        "strengthModifier": 0
+      },
+      "c1wa": {
+        "instanceId": "c1wa",
+        "definitionId": 307,
+        "owner": "runner",
+        "controller": "runner",
+        "zone": {
+          "side": "runner",
+          "zone": "stack"
+        },
+        "faceup": true,
+        "rezzed": true,
+        "advancementCounters": 0,
+        "strengthModifier": 0
+      },
+      "c1wb": {
+        "instanceId": "c1wb",
+        "definitionId": 307,
+        "owner": "runner",
+        "controller": "runner",
+        "zone": {
+          "side": "runner",
+          "zone": "stack"
+        },
+        "faceup": true,
+        "rezzed": true,
+        "advancementCounters": 0,
+        "strengthModifier": 0
+      },
+      "c1wp": {
+        "instanceId": "c1wp",
+        "definitionId": 309,
+        "owner": "runner",
+        "controller": "runner",
+        "zone": {
+          "side": "runner",
+          "zone": "heap"
+        },
+        "faceup": true,
+        "rezzed": true,
+        "advancementCounters": 0,
+        "strengthModifier": 0
+      },
+      "c1wq": {
+        "instanceId": "c1wq",
+        "definitionId": 309,
+        "owner": "runner",
+        "controller": "runner",
+        "zone": {
+          "side": "runner",
+          "zone": "stack"
+        },
+        "faceup": true,
+        "rezzed": true,
+        "advancementCounters": 0,
+        "strengthModifier": 0
+      },
+      "c1wr": {
+        "instanceId": "c1wr",
+        "definitionId": 309,
+        "owner": "runner",
+        "controller": "runner",
+        "zone": {
+          "side": "runner",
+          "zone": "stack"
+        },
+        "faceup": true,
+        "rezzed": true,
+        "advancementCounters": 0,
+        "strengthModifier": 0
+      },
+      "c1z5": {
+        "instanceId": "c1z5",
+        "definitionId": 320,
+        "owner": "runner",
+        "controller": "runner",
+        "zone": {
+          "side": "runner",
+          "zone": "stack"
+        },
+        "faceup": true,
+        "rezzed": true,
+        "advancementCounters": 0,
+        "strengthModifier": 0
+      },
+      "c1z6": {
+        "instanceId": "c1z6",
+        "definitionId": 320,
+        "owner": "runner",
+        "controller": "runner",
+        "zone": {
+          "side": "runner",
+          "zone": "stack"
+        },
+        "faceup": true,
+        "rezzed": true,
+        "advancementCounters": 0,
+        "strengthModifier": 0
+      },
+      "c1z7": {
+        "instanceId": "c1z7",
+        "definitionId": 320,
+        "owner": "runner",
+        "controller": "runner",
+        "zone": {
+          "side": "runner",
+          "zone": "stack"
+        },
+        "faceup": true,
+        "rezzed": true,
+        "advancementCounters": 0,
+        "strengthModifier": 0
+      },
+      "c22h": {
+        "instanceId": "c22h",
+        "definitionId": 335,
+        "owner": "runner",
+        "controller": "runner",
+        "zone": {
+          "side": "runner",
+          "zone": "stack"
+        },
+        "faceup": true,
+        "rezzed": true,
+        "advancementCounters": 0,
+        "strengthModifier": 0
+      },
+      "c22i": {
+        "instanceId": "c22i",
+        "definitionId": 335,
+        "owner": "runner",
+        "controller": "runner",
+        "zone": {
+          "side": "runner",
+          "zone": "stack"
+        },
+        "faceup": true,
+        "rezzed": true,
+        "advancementCounters": 0,
+        "strengthModifier": 0
+      },
+      "c261": {
+        "instanceId": "c261",
+        "definitionId": 351,
+        "owner": "runner",
+        "controller": "runner",
+        "zone": {
+          "side": "runner",
+          "zone": "stack"
+        },
+        "faceup": true,
+        "rezzed": true,
+        "advancementCounters": 0,
+        "strengthModifier": 0
+      },
+      "c262": {
+        "instanceId": "c262",
+        "definitionId": 351,
+        "owner": "runner",
+        "controller": "runner",
+        "zone": {
+          "side": "runner",
+          "zone": "rig"
+        },
+        "faceup": true,
+        "rezzed": true,
+        "advancementCounters": 0,
+        "strengthModifier": 0
+      },
+      "c27d": {
+        "instanceId": "c27d",
+        "definitionId": 357,
+        "owner": "runner",
+        "controller": "runner",
+        "zone": {
+          "side": "runner",
+          "zone": "stack"
+        },
+        "faceup": true,
+        "rezzed": true,
+        "advancementCounters": 0,
+        "strengthModifier": 0
+      },
+      "c2a1": {
+        "instanceId": "c2a1",
+        "definitionId": 369,
+        "owner": "runner",
+        "controller": "runner",
+        "zone": {
+          "side": "runner",
+          "zone": "stack"
+        },
+        "faceup": true,
+        "rezzed": true,
+        "advancementCounters": 0,
+        "strengthModifier": 0
+      },
+      "c2bt": {
+        "instanceId": "c2bt",
+        "definitionId": 377,
+        "owner": "runner",
+        "controller": "runner",
+        "zone": {
+          "side": "runner",
+          "zone": "stack"
+        },
+        "faceup": true,
+        "rezzed": true,
+        "advancementCounters": 0,
+        "strengthModifier": 0
+      },
+      "c2dt": {
+        "instanceId": "c2dt",
+        "definitionId": 386,
+        "owner": "runner",
+        "controller": "runner",
+        "zone": {
+          "side": "runner",
+          "zone": "stack"
+        },
+        "faceup": true,
+        "rezzed": true,
+        "advancementCounters": 0,
+        "strengthModifier": 0
+      },
+      "c2du": {
+        "instanceId": "c2du",
+        "definitionId": 386,
+        "owner": "runner",
+        "controller": "runner",
+        "zone": {
+          "side": "runner",
+          "zone": "stack"
+        },
+        "faceup": true,
+        "rezzed": true,
+        "advancementCounters": 0,
+        "strengthModifier": 0
+      },
+      "c2eh": {
+        "instanceId": "c2eh",
+        "definitionId": 389,
+        "owner": "runner",
+        "controller": "runner",
+        "zone": {
+          "side": "runner",
+          "zone": "stack"
+        },
+        "faceup": true,
+        "rezzed": true,
+        "advancementCounters": 0,
+        "strengthModifier": 0
+      },
+      "c2ep": {
+        "instanceId": "c2ep",
+        "definitionId": 390,
+        "owner": "runner",
+        "controller": "runner",
+        "zone": {
+          "side": "runner",
+          "zone": "stack"
+        },
+        "faceup": true,
+        "rezzed": true,
+        "advancementCounters": 0,
+        "strengthModifier": 0
+      },
+      "c2eq": {
+        "instanceId": "c2eq",
+        "definitionId": 390,
+        "owner": "runner",
+        "controller": "runner",
+        "zone": {
+          "side": "runner",
+          "zone": "stack"
+        },
+        "faceup": true,
+        "rezzed": true,
+        "advancementCounters": 0,
+        "strengthModifier": 0
+      },
+      "c2er": {
+        "instanceId": "c2er",
+        "definitionId": 390,
+        "owner": "runner",
+        "controller": "runner",
+        "zone": {
+          "side": "runner",
+          "zone": "stack"
+        },
+        "faceup": true,
+        "rezzed": true,
+        "advancementCounters": 0,
+        "strengthModifier": 0
+      },
+      "c2ex": {
+        "instanceId": "c2ex",
+        "definitionId": 391,
+        "owner": "runner",
+        "controller": "runner",
+        "zone": {
+          "side": "runner",
+          "zone": "stack"
+        },
+        "faceup": true,
+        "rezzed": true,
+        "advancementCounters": 0,
+        "strengthModifier": 0
+      },
+      "c2ey": {
+        "instanceId": "c2ey",
+        "definitionId": 391,
+        "owner": "runner",
+        "controller": "runner",
+        "zone": {
+          "side": "runner",
+          "zone": "grip"
+        },
+        "faceup": true,
+        "rezzed": true,
+        "advancementCounters": 0,
+        "strengthModifier": 0
+      },
+      "c2g1": {
+        "instanceId": "c2g1",
+        "definitionId": 396,
+        "owner": "runner",
+        "controller": "runner",
+        "zone": {
+          "side": "runner",
+          "zone": "stack"
+        },
+        "faceup": true,
+        "rezzed": true,
+        "advancementCounters": 0,
+        "strengthModifier": 0
+      },
+      "c2g2": {
+        "instanceId": "c2g2",
+        "definitionId": 396,
+        "owner": "runner",
+        "controller": "runner",
+        "zone": {
+          "side": "runner",
+          "zone": "stack"
+        },
+        "faceup": true,
+        "rezzed": true,
+        "advancementCounters": 0,
+        "strengthModifier": 0
+      },
+      "c2g3": {
+        "instanceId": "c2g3",
+        "definitionId": 396,
+        "owner": "runner",
+        "controller": "runner",
+        "zone": {
+          "side": "runner",
+          "zone": "stack"
+        },
+        "faceup": true,
+        "rezzed": true,
+        "advancementCounters": 0,
+        "strengthModifier": 0
+      },
+      "cgl": {
+        "instanceId": "cgl",
+        "definitionId": 74,
+        "owner": "corp",
+        "controller": "corp",
+        "zone": {
+          "side": "corp",
+          "zone": "hq"
+        },
+        "faceup": false,
+        "rezzed": false,
+        "advancementCounters": 0,
+        "strengthModifier": 0
+      },
+      "cgm": {
+        "instanceId": "cgm",
+        "definitionId": 74,
+        "owner": "corp",
+        "controller": "corp",
+        "zone": {
+          "side": "corp",
+          "zone": "rd"
+        },
+        "faceup": false,
+        "rezzed": false,
+        "advancementCounters": 0,
+        "strengthModifier": 0
+      },
+      "cgn": {
+        "instanceId": "cgn",
+        "definitionId": 74,
+        "owner": "corp",
+        "controller": "corp",
+        "zone": {
+          "side": "corp",
+          "zone": "rd"
+        },
+        "faceup": false,
+        "rezzed": false,
+        "advancementCounters": 0,
+        "strengthModifier": 0
+      },
+      "chp": {
+        "instanceId": "chp",
+        "definitionId": 79,
+        "owner": "corp",
+        "controller": "corp",
+        "zone": {
+          "side": "corp",
+          "zone": "rd"
+        },
+        "faceup": false,
+        "rezzed": false,
+        "advancementCounters": 0,
+        "strengthModifier": 0
+      },
+      "chq": {
+        "instanceId": "chq",
+        "definitionId": 79,
+        "owner": "corp",
+        "controller": "corp",
+        "zone": {
+          "side": "corp",
+          "zone": "rd"
+        },
+        "faceup": false,
+        "rezzed": false,
+        "advancementCounters": 0,
+        "strengthModifier": 0
+      },
+      "cjp": {
+        "instanceId": "cjp",
+        "definitionId": 88,
+        "owner": "corp",
+        "controller": "corp",
+        "zone": {
+          "side": "corp",
+          "zone": "rd"
+        },
+        "faceup": false,
+        "rezzed": false,
+        "advancementCounters": 0,
+        "strengthModifier": 0
+      },
+      "cjq": {
+        "instanceId": "cjq",
+        "definitionId": 88,
+        "owner": "corp",
+        "controller": "corp",
+        "zone": {
+          "side": "corp",
+          "zone": "serverIce",
+          "serverId": "rd"
+        },
+        "faceup": false,
+        "rezzed": false,
+        "advancementCounters": 0,
+        "strengthModifier": 0
+      },
+      "cjx": {
+        "instanceId": "cjx",
+        "definitionId": 89,
+        "owner": "corp",
+        "controller": "corp",
+        "zone": {
+          "side": "corp",
+          "zone": "rd"
+        },
+        "faceup": false,
+        "rezzed": false,
+        "advancementCounters": 0,
+        "strengthModifier": 0
+      },
+      "cjy": {
+        "instanceId": "cjy",
+        "definitionId": 89,
+        "owner": "corp",
+        "controller": "corp",
+        "zone": {
+          "side": "corp",
+          "zone": "rd"
+        },
+        "faceup": false,
+        "rezzed": false,
+        "advancementCounters": 0,
+        "strengthModifier": 0
+      },
+      "ck5": {
+        "instanceId": "ck5",
+        "definitionId": 90,
+        "owner": "corp",
+        "controller": "corp",
+        "zone": {
+          "side": "corp",
+          "zone": "hq"
+        },
+        "faceup": false,
+        "rezzed": false,
+        "advancementCounters": 0,
+        "strengthModifier": 0
+      },
+      "ck6": {
+        "instanceId": "ck6",
+        "definitionId": 90,
+        "owner": "corp",
+        "controller": "corp",
+        "zone": {
+          "side": "corp",
+          "zone": "rd"
+        },
+        "faceup": false,
+        "rezzed": false,
+        "advancementCounters": 0,
+        "strengthModifier": 0
+      },
+      "ck7": {
+        "instanceId": "ck7",
+        "definitionId": 90,
+        "owner": "corp",
+        "controller": "corp",
+        "zone": {
+          "side": "corp",
+          "zone": "rd"
+        },
+        "faceup": false,
+        "rezzed": false,
+        "advancementCounters": 0,
+        "strengthModifier": 0
+      },
+      "clh": {
+        "instanceId": "clh",
+        "definitionId": 96,
+        "owner": "corp",
+        "controller": "corp",
+        "zone": {
+          "side": "corp",
+          "zone": "rd"
+        },
+        "faceup": false,
+        "rezzed": false,
+        "advancementCounters": 0,
+        "strengthModifier": 0
+      },
+      "cli": {
+        "instanceId": "cli",
+        "definitionId": 96,
+        "owner": "corp",
+        "controller": "corp",
+        "zone": {
+          "side": "corp",
+          "zone": "rd"
+        },
+        "faceup": false,
+        "rezzed": false,
+        "advancementCounters": 0,
+        "strengthModifier": 0
+      },
+      "clj": {
+        "instanceId": "clj",
+        "definitionId": 96,
+        "owner": "corp",
+        "controller": "corp",
+        "zone": {
+          "side": "corp",
+          "zone": "rd"
+        },
+        "faceup": false,
+        "rezzed": false,
+        "advancementCounters": 0,
+        "strengthModifier": 0
+      },
+      "cn1": {
+        "instanceId": "cn1",
+        "definitionId": 103,
+        "owner": "corp",
+        "controller": "corp",
+        "zone": {
+          "side": "corp",
+          "zone": "rd"
+        },
+        "faceup": false,
+        "rezzed": false,
+        "advancementCounters": 0,
+        "strengthModifier": 0
+      },
+      "cn2": {
+        "instanceId": "cn2",
+        "definitionId": 103,
+        "owner": "corp",
+        "controller": "corp",
+        "zone": {
+          "side": "corp",
+          "zone": "rd"
+        },
+        "faceup": false,
+        "rezzed": false,
+        "advancementCounters": 0,
+        "strengthModifier": 0
+      },
+      "cn3": {
+        "instanceId": "cn3",
+        "definitionId": 103,
+        "owner": "corp",
+        "controller": "corp",
+        "zone": {
+          "side": "corp",
+          "zone": "rd"
+        },
+        "faceup": false,
+        "rezzed": false,
+        "advancementCounters": 0,
+        "strengthModifier": 0
+      },
+      "c2id": {
+        "instanceId": "c2id",
+        "definitionId": 406,
+        "owner": "corp",
+        "controller": "corp",
+        "zone": {
+          "side": "corp",
+          "zone": "rd"
+        },
+        "faceup": false,
+        "rezzed": false,
+        "advancementCounters": 0,
+        "strengthModifier": 0
+      },
+      "c2ie": {
+        "instanceId": "c2ie",
+        "definitionId": 406,
+        "owner": "corp",
+        "controller": "corp",
+        "zone": {
+          "side": "corp",
+          "zone": "rd"
+        },
+        "faceup": false,
+        "rezzed": false,
+        "advancementCounters": 0,
+        "strengthModifier": 0
+      },
+      "c2if": {
+        "instanceId": "c2if",
+        "definitionId": 406,
+        "owner": "corp",
+        "controller": "corp",
+        "zone": {
+          "side": "corp",
+          "zone": "rd"
+        },
+        "faceup": false,
+        "rezzed": false,
+        "advancementCounters": 0,
+        "strengthModifier": 0
+      },
+      "c2it": {
+        "instanceId": "c2it",
+        "definitionId": 408,
+        "owner": "corp",
+        "controller": "corp",
+        "zone": {
+          "side": "corp",
+          "zone": "rd"
+        },
+        "faceup": false,
+        "rezzed": false,
+        "advancementCounters": 0,
+        "strengthModifier": 0
+      },
+      "c2iu": {
+        "instanceId": "c2iu",
+        "definitionId": 408,
+        "owner": "corp",
+        "controller": "corp",
+        "zone": {
+          "side": "corp",
+          "zone": "rd"
+        },
+        "faceup": false,
+        "rezzed": false,
+        "advancementCounters": 0,
+        "strengthModifier": 0
+      },
+      "c2iv": {
+        "instanceId": "c2iv",
+        "definitionId": 408,
+        "owner": "corp",
+        "controller": "corp",
+        "zone": {
+          "side": "corp",
+          "zone": "rd"
+        },
+        "faceup": false,
+        "rezzed": false,
+        "advancementCounters": 0,
+        "strengthModifier": 0
+      },
+      "c2j1": {
+        "instanceId": "c2j1",
+        "definitionId": 409,
+        "owner": "corp",
+        "controller": "corp",
+        "zone": {
+          "side": "corp",
+          "zone": "rd"
+        },
+        "faceup": false,
+        "rezzed": false,
+        "advancementCounters": 0,
+        "strengthModifier": 0
+      },
+      "c2kd": {
+        "instanceId": "c2kd",
+        "definitionId": 415,
+        "owner": "corp",
+        "controller": "corp",
+        "zone": {
+          "side": "corp",
+          "zone": "rd"
+        },
+        "faceup": false,
+        "rezzed": false,
+        "advancementCounters": 0,
+        "strengthModifier": 0
+      },
+      "c2ke": {
+        "instanceId": "c2ke",
+        "definitionId": 415,
+        "owner": "corp",
+        "controller": "corp",
+        "zone": {
+          "side": "corp",
+          "zone": "hq"
+        },
+        "faceup": false,
+        "rezzed": false,
+        "advancementCounters": 0,
+        "strengthModifier": 0
+      },
+      "c2kf": {
+        "instanceId": "c2kf",
+        "definitionId": 415,
+        "owner": "corp",
+        "controller": "corp",
+        "zone": {
+          "side": "corp",
+          "zone": "hq"
+        },
+        "faceup": false,
+        "rezzed": false,
+        "advancementCounters": 0,
+        "strengthModifier": 0
+      },
+      "c339": {
+        "instanceId": "c339",
+        "definitionId": 500,
+        "owner": "corp",
+        "controller": "corp",
+        "zone": {
+          "side": "corp",
+          "zone": "rd"
+        },
+        "faceup": false,
+        "rezzed": false,
+        "advancementCounters": 0,
+        "strengthModifier": 0
+      },
+      "c33a": {
+        "instanceId": "c33a",
+        "definitionId": 500,
+        "owner": "corp",
+        "controller": "corp",
+        "zone": {
+          "side": "corp",
+          "zone": "rd"
+        },
+        "faceup": false,
+        "rezzed": false,
+        "advancementCounters": 0,
+        "strengthModifier": 0
+      },
+      "c33h": {
+        "instanceId": "c33h",
+        "definitionId": 501,
+        "owner": "corp",
+        "controller": "corp",
+        "zone": {
+          "side": "corp",
+          "zone": "rd"
+        },
+        "faceup": false,
+        "rezzed": false,
+        "advancementCounters": 0,
+        "strengthModifier": 0
+      },
+      "c33i": {
+        "instanceId": "c33i",
+        "definitionId": 501,
+        "owner": "corp",
+        "controller": "corp",
+        "zone": {
+          "side": "corp",
+          "zone": "rd"
+        },
+        "faceup": false,
+        "rezzed": false,
+        "advancementCounters": 0,
+        "strengthModifier": 0
+      },
+      "c34t": {
+        "instanceId": "c34t",
+        "definitionId": 507,
+        "owner": "corp",
+        "controller": "corp",
+        "zone": {
+          "side": "corp",
+          "zone": "rd"
+        },
+        "faceup": false,
+        "rezzed": false,
+        "advancementCounters": 0,
+        "strengthModifier": 0
+      },
+      "c34u": {
+        "instanceId": "c34u",
+        "definitionId": 507,
+        "owner": "corp",
+        "controller": "corp",
+        "zone": {
+          "side": "corp",
+          "zone": "rd"
+        },
+        "faceup": false,
+        "rezzed": false,
+        "advancementCounters": 0,
+        "strengthModifier": 0
+      },
+      "c34v": {
+        "instanceId": "c34v",
+        "definitionId": 507,
+        "owner": "corp",
+        "controller": "corp",
+        "zone": {
+          "side": "corp",
+          "zone": "rd"
+        },
+        "faceup": false,
+        "rezzed": false,
+        "advancementCounters": 0,
+        "strengthModifier": 0
+      },
+      "c351": {
+        "instanceId": "c351",
+        "definitionId": 508,
+        "owner": "corp",
+        "controller": "corp",
+        "zone": {
+          "side": "corp",
+          "zone": "rd"
+        },
+        "faceup": false,
+        "rezzed": false,
+        "advancementCounters": 0,
+        "strengthModifier": 0
+      },
+      "c352": {
+        "instanceId": "c352",
+        "definitionId": 508,
+        "owner": "corp",
+        "controller": "corp",
+        "zone": {
+          "side": "corp",
+          "zone": "rd"
+        },
+        "faceup": false,
+        "rezzed": false,
+        "advancementCounters": 0,
+        "strengthModifier": 0
+      },
+      "c3jx": {
+        "instanceId": "c3jx",
+        "definitionId": 575,
+        "owner": "corp",
+        "controller": "corp",
+        "zone": {
+          "side": "corp",
+          "zone": "serverRoot",
+          "serverId": "rd"
+        },
+        "faceup": false,
+        "rezzed": false,
+        "advancementCounters": 0,
+        "strengthModifier": 0
+      },
+      "c3jy": {
+        "instanceId": "c3jy",
+        "definitionId": 575,
+        "owner": "corp",
+        "controller": "corp",
+        "zone": {
+          "side": "corp",
+          "zone": "rd"
+        },
+        "faceup": false,
+        "rezzed": false,
+        "advancementCounters": 0,
+        "strengthModifier": 0
+      },
+      "c3jz": {
+        "instanceId": "c3jz",
+        "definitionId": 575,
+        "owner": "corp",
+        "controller": "corp",
+        "zone": {
+          "side": "corp",
+          "zone": "rd"
+        },
+        "faceup": false,
+        "rezzed": false,
+        "advancementCounters": 0,
+        "strengthModifier": 0
+      },
+      "c3kl": {
+        "instanceId": "c3kl",
+        "definitionId": 578,
+        "owner": "corp",
+        "controller": "corp",
+        "zone": {
+          "side": "corp",
+          "zone": "rd"
+        },
+        "faceup": false,
+        "rezzed": false,
+        "advancementCounters": 0,
+        "strengthModifier": 0
+      },
+      "c3km": {
+        "instanceId": "c3km",
+        "definitionId": 578,
+        "owner": "corp",
+        "controller": "corp",
+        "zone": {
+          "side": "corp",
+          "zone": "rd"
+        },
+        "faceup": false,
+        "rezzed": false,
+        "advancementCounters": 0,
+        "strengthModifier": 0
+      },
+      "c3lh": {
+        "instanceId": "c3lh",
+        "definitionId": 582,
+        "owner": "corp",
+        "controller": "corp",
+        "zone": {
+          "side": "corp",
+          "zone": "rd"
+        },
+        "faceup": false,
+        "rezzed": false,
+        "advancementCounters": 0,
+        "strengthModifier": 0
+      },
+      "c3lp": {
+        "instanceId": "c3lp",
+        "definitionId": 583,
+        "owner": "corp",
+        "controller": "corp",
+        "zone": {
+          "side": "corp",
+          "zone": "hq"
+        },
+        "faceup": false,
+        "rezzed": false,
+        "advancementCounters": 0,
+        "strengthModifier": 0
+      },
+      "c3lq": {
+        "instanceId": "c3lq",
+        "definitionId": 583,
+        "owner": "corp",
+        "controller": "corp",
+        "zone": {
+          "side": "corp",
+          "zone": "rd"
+        },
+        "faceup": false,
+        "rezzed": false,
+        "advancementCounters": 0,
+        "strengthModifier": 0
+      }
+    },
+    "eventLog": [
+      {
+        "eventId": 1,
+        "type": "game_created",
+        "stateVersionBefore": 0,
+        "stateVersionAfter": 0,
+        "stateHashAfter": "fnv1a:f4fb7f75",
+        "publicPayload": {
+          "baseline": {
+            "rulesVersion": "26.03",
+            "cardTextSource": "manual",
+            "cardTextSnapshotId": "mvp-0.99-demo",
+            "engineSchemaVersion": "0.99.0",
+            "cardImplementationVersion": "0.99.0",
+            "deviationRegistryVersion": "0.99.0",
+            "playerViewSchemaVersion": "0.99.0",
+            "multiplayerSchemaVersion": "0.99.0",
+            "aiControllerSchemaVersion": "0.99.0",
+            "simulationSchemaVersion": "0.99.0"
+          },
+          "traceRulesProfile": "modern_open",
+          "runnerDeckId": "standard_standard_runner_last_call_at_rd_1.0.0",
+          "corpDeckId": "standard_standard_corp_salazar_toll_road_1.1.0",
+          "runnerDeck": {
+            "side": "runner",
+            "identityCardId": 587,
+            "deckName": "Last Call at R&D",
+            "cardPoolSnapshotId": "card-snapshot-0.8",
+            "cardPoolVersion": "private-local-onr-v1",
+            "formatProfileId": "netgrid_private_local_v1",
+            "formatProfileVersion": "1.3.0",
+            "deckHash": "fnv1a:c5c9136c"
+          },
+          "corpDeck": {
+            "side": "corp",
+            "identityCardId": 3,
+            "deckName": "Salazar Toll Road",
+            "cardPoolSnapshotId": "card-snapshot-0.8",
+            "cardPoolVersion": "private-local-onr-v1-plus-classic-proteus-playtest",
+            "formatProfileId": "netgrid_private_local_classic_proteus_playtest_v1",
+            "formatProfileVersion": "1.0.0",
+            "deckHash": "fnv1a:9bff40f8"
+          },
+          "agendaPointsToWin": 7,
+          "setupStatus": "mulligan_runner"
+        }
+      },
+      {
+        "eventId": 2,
+        "type": "resolve_choice",
+        "stateVersionBefore": 0,
+        "stateVersionAfter": 1,
+        "turnSerial": 0,
+        "stateHashAfter": "fnv1a:8bc9d99d",
+        "visibilityClass": "hidden_info_barrier",
+        "publicPayload": {
+          "actor": "runner",
+          "actionType": "resolve_choice",
+          "label": "Setup-Entscheidung wurde beantwortet.",
+          "choiceKind": "select_option",
+          "setupStep": "mulligan",
+          "setupSide": "runner",
+          "setupDecision": "mulligan",
+          "setupStatus": "mulligan_corp",
+          "redactedKind": "hidden_zone",
+          "hiddenZoneBarrier": true,
+          "hiddenZoneAction": "setup_mulligan",
+          "choiceVisibility": "hidden_info_barrier",
+          "abilityFamily": "hidden-zone",
+          "abilityId": "setup_mulligan",
+          "effectKind": "hidden_zone",
+          "targets": {
+            "choiceVisibility": "hidden_info_barrier",
+            "redactedKind": "hidden_zone"
+          },
+          "visibility": {
+            "class": "hidden_info_barrier",
+            "hiddenZoneBarrier": true,
+            "redactedKind": "hidden_zone"
+          }
+        },
+        "privatePayload": {
+          "runner": {
+            "action": {
+              "matchId": "match_6398906e76535a7f",
+              "side": "runner",
+              "actionId": "rn",
+              "clientKnownStateVersion": 0,
+              "selectedChoices": {
+                "choiceId": "setup_mulligan_runner_0",
+                "selectedOptionIds": [
+                  "mulligan"
+                ]
+              }
+            },
+            "legalAction": {
+              "actionId": "rn",
+              "side": "runner",
+              "type": "resolve_choice",
+              "label": "Runner-Starthand",
+              "source": "game_rule",
+              "timingPoint": "setup.mulligan.runner",
+              "costs": [],
+              "targetRequirements": [],
+              "visibility": "private_to_actor",
+              "expiresAtStateVersion": 0,
+              "choiceRequirements": [
+                {
+                  "choiceId": "setup_mulligan_runner_0",
+                  "minSelections": 1,
+                  "maxSelections": 1,
+                  "optionIds": [
+                    "keep",
+                    "mulligan"
+                  ]
+                }
+              ],
+              "payload": {
+                "choiceId": "setup_mulligan_runner_0",
+                "choiceVisibility": "hidden_info_barrier",
+                "choiceKind": "select_option",
+                "setupStep": "mulligan",
+                "setupSide": "runner",
+                "setupDecision": "mulligan",
+                "setupDecisionPublic": "resolved",
+                "hiddenZoneBarrier": true,
+                "hiddenZoneAction": "setup_mulligan"
+              }
+            }
+          }
+        }
+      },
+      {
+        "eventId": 3,
+        "type": "resolve_choice",
+        "stateVersionBefore": 1,
+        "stateVersionAfter": 2,
+        "turnSerial": 0,
+        "stateHashAfter": "fnv1a:b1943976",
+        "visibilityClass": "hidden_info_barrier",
+        "publicPayload": {
+          "actor": "corp",
+          "actionType": "resolve_choice",
+          "label": "Setup-Entscheidung wurde beantwortet.",
+          "choiceKind": "select_option",
+          "setupStep": "mulligan",
+          "setupSide": "corp",
+          "setupDecision": "keep",
+          "setupStatus": "complete",
+          "redactedKind": "hidden_zone",
+          "hiddenZoneBarrier": true,
+          "hiddenZoneAction": "setup_mulligan",
+          "choiceVisibility": "hidden_info_barrier",
+          "abilityFamily": "hidden-zone",
+          "abilityId": "setup_mulligan",
+          "effectKind": "hidden_zone",
+          "targets": {
+            "choiceVisibility": "hidden_info_barrier",
+            "redactedKind": "hidden_zone"
+          },
+          "visibility": {
+            "class": "hidden_info_barrier",
+            "hiddenZoneBarrier": true,
+            "redactedKind": "hidden_zone"
+          }
+        },
+        "privatePayload": {
+          "corp": {
+            "action": {
+              "matchId": "match_6398906e76535a7f",
+              "side": "corp",
+              "actionId": "cn",
+              "clientKnownStateVersion": 1,
+              "selectedChoices": {
+                "choiceId": "setup_mulligan_corp_1",
+                "selectedOptionIds": [
+                  "keep"
+                ]
+              }
+            },
+            "legalAction": {
+              "actionId": "cn",
+              "side": "corp",
+              "type": "resolve_choice",
+              "label": "Korp-Starthand",
+              "source": "game_rule",
+              "timingPoint": "setup.mulligan.corp",
+              "costs": [],
+              "targetRequirements": [],
+              "visibility": "private_to_actor",
+              "expiresAtStateVersion": 1,
+              "choiceRequirements": [
+                {
+                  "choiceId": "setup_mulligan_corp_1",
+                  "minSelections": 1,
+                  "maxSelections": 1,
+                  "optionIds": [
+                    "keep",
+                    "mulligan"
+                  ]
+                }
+              ],
+              "payload": {
+                "choiceId": "setup_mulligan_corp_1",
+                "choiceVisibility": "hidden_info_barrier",
+                "choiceKind": "select_option",
+                "setupStep": "mulligan",
+                "setupSide": "corp",
+                "setupDecision": "keep",
+                "setupDecisionPublic": "resolved",
+                "hiddenZoneBarrier": true,
+                "hiddenZoneAction": "setup_mulligan"
+              }
+            }
+          }
+        }
+      },
+      {
+        "eventId": 4,
+        "type": "mandatory_draw",
+        "stateVersionBefore": 2,
+        "stateVersionAfter": 3,
+        "turnSerial": 0,
+        "stateHashAfter": "fnv1a:a2d7e2d6",
+        "visibilityClass": "private_to_side",
+        "publicPayload": {
+          "actor": "corp",
+          "actionType": "mandatory_draw",
+          "label": "Korp Pflichtkarte ziehen",
+          "corpMandatoryDraw": true,
+          "corpMandatoryDrawCompleted": true,
+          "corpMandatoryCardCount": 1,
+          "corpMandatoryAdditionalCardCount": 0,
+          "corpMandatoryTotalBaseDrawCount": 1,
+          "corpMandatoryAgendaCardCount": 0,
+          "corpMandatoryOptionalAgendaCardCount": 0,
+          "corpMandatorySkivvissCardCount": 0,
+          "corpMandatoryAdditionalSourceCount": 0,
+          "corpMandatoryAdditionalSourceDefinitionIds": "",
+          "visibility": {
+            "class": "private_to_side"
+          }
+        },
+        "privatePayload": {
+          "corp": {
+            "action": {
+              "matchId": "match_6398906e76535a7f",
+              "side": "corp",
+              "actionId": "ce",
+              "clientKnownStateVersion": 2
+            },
+            "legalAction": {
+              "actionId": "ce",
+              "side": "corp",
+              "type": "mandatory_draw",
+              "label": "Korp Pflichtkarte ziehen",
+              "source": "game_rule",
+              "timingPoint": "corp_draw.mandatory_draw",
+              "costs": [],
+              "targetRequirements": [],
+              "visibility": "private_to_actor",
+              "expiresAtStateVersion": 2,
+              "payload": {
+                "corpMandatoryDraw": true,
+                "corpMandatoryCardCount": 1,
+                "corpMandatoryAdditionalCardCount": 0,
+                "corpMandatoryTotalBaseDrawCount": 1,
+                "corpMandatoryAgendaCardCount": 0,
+                "corpMandatoryOptionalAgendaCardCount": 0,
+                "corpMandatorySkivvissCardCount": 0,
+                "corpMandatoryAdditionalSourceCount": 0,
+                "corpMandatoryAdditionalSourceDefinitionIds": "",
+                "drawnCards": 1,
+                "corpMandatoryDrawCompleted": true
+              }
+            }
+          }
+        }
+      },
+      {
+        "eventId": 5,
+        "type": "install_card",
+        "stateVersionBefore": 3,
+        "stateVersionAfter": 4,
+        "turnSerial": 0,
+        "stateHashAfter": "fnv1a:75f6912f",
+        "visibilityClass": "private_to_side",
+        "publicPayload": {
+          "actor": "corp",
+          "actionType": "install_card",
+          "label": "Korp installiert eine Karte.",
+          "actionCostClicks": 1,
+          "turnActionOrdinalStart": 1,
+          "turnActionOrdinalEnd": 1,
+          "serverLabel": "R&D",
+          "installPlacement": "ice",
+          "zoneLabel": "ICE",
+          "iceInstallBaseCost": 0,
+          "iceInstallAdditionalCost": 0,
+          "iceInstallReduction": 0,
+          "iceInstallTotalCost": 0,
+          "redactedKind": "installed_card",
+          "serverId": "rd",
+          "installedPositionKey": "installed-position-v1:131ec83a",
+          "effectKind": "install_card",
+          "targets": {
+            "serverLabel": "R&D",
+            "redactedKind": "installed_card"
+          },
+          "visibility": {
+            "class": "private_to_side",
+            "redactedKind": "installed_card"
+          }
+        },
+        "privatePayload": {
+          "corp": {
+            "action": {
+              "matchId": "match_6398906e76535a7f",
+              "side": "corp",
+              "actionId": "cc.cjq.rd.cjq.0",
+              "clientKnownStateVersion": 3
+            },
+            "legalAction": {
+              "actionId": "cc.cjq.rd.cjq.0",
+              "side": "corp",
+              "type": "install_card",
+              "label": "ICE vor R&D installieren",
+              "source": "cjq",
+              "timingPoint": "corp_action.main",
+              "costs": [
+                {
+                  "clicks": 1
+                }
+              ],
+              "targetRequirements": [],
+              "visibility": "private_to_actor",
+              "expiresAtStateVersion": 3,
+              "payload": {
+                "cardId": "cjq",
+                "serverId": "rd",
+                "placement": "ice",
+                "iceInstallBaseCost": 0,
+                "iceInstallAdditionalCost": 0,
+                "iceInstallReduction": 0,
+                "iceInstallTotalCost": 0,
+                "postInstallRezQuoteCardId": "cjq",
+                "postInstallRezQuoteTargetServerId": "rd",
+                "postInstallRezQuoteExpiresAtStateVersion": 3,
+                "postInstallRezQuoteComplete": true,
+                "postInstallRezQuoteProjectedServerId": "rd",
+                "postInstallRezQuoteCostKind": "fixed",
+                "postInstallRezQuoteBaseCredits": 7,
+                "postInstallRezQuoteFinalCredits": 7,
+                "postInstallRezQuoteMandatoryAgendaPointCost": 0,
+                "postInstallEffectiveRunQuoteJson": "{\"iceInstanceId\":\"cjq\",\"iceDefinitionId\":88,\"effectiveStrength\":0,\"encounterStrength\":0,\"subroutines\":[{\"id\":\"0\",\"type\":\"do_damage\",\"amount\":0,\"damageType\":\"core\",\"sourceDefinitionId\":88,\"sourceTitle\":\"Mastermind\",\"unbrokenRunEffect\":{\"causesDamageOrProgramTrash\":true}},{\"id\":\"1\",\"type\":\"end_the_run\",\"sourceDefinitionId\":88,\"sourceTitle\":\"Mastermind\"}]}",
+                "effectKind": "install_card"
+              }
+            }
+          }
+        }
+      },
+      {
+        "eventId": 6,
+        "type": "draw_card",
+        "stateVersionBefore": 4,
+        "stateVersionAfter": 5,
+        "turnSerial": 0,
+        "stateHashAfter": "fnv1a:6ea53f98",
+        "visibilityClass": "private_to_side",
+        "publicPayload": {
+          "actor": "corp",
+          "actionType": "draw_card",
+          "label": "Karte ziehen",
+          "actionCostClicks": 1,
+          "turnActionOrdinalStart": 2,
+          "turnActionOrdinalEnd": 2,
+          "amount": 1,
+          "amounts": {
+            "amount": 1
+          },
+          "visibility": {
+            "class": "private_to_side"
+          }
+        },
+        "privatePayload": {
+          "corp": {
+            "action": {
+              "matchId": "match_6398906e76535a7f",
+              "side": "corp",
+              "actionId": "c8",
+              "clientKnownStateVersion": 4
+            },
+            "legalAction": {
+              "actionId": "c8",
+              "side": "corp",
+              "type": "draw_card",
+              "label": "Karte ziehen",
+              "source": "basic_action",
+              "timingPoint": "corp_action.main",
+              "costs": [
+                {
+                  "clicks": 1
+                }
+              ],
+              "targetRequirements": [],
+              "visibility": "private_to_actor",
+              "expiresAtStateVersion": 4
+            }
+          }
+        }
+      },
+      {
+        "eventId": 7,
+        "type": "install_card",
+        "stateVersionBefore": 5,
+        "stateVersionAfter": 6,
+        "turnSerial": 0,
+        "stateHashAfter": "fnv1a:b788a3fe",
+        "visibilityClass": "private_to_side",
+        "publicPayload": {
+          "actor": "corp",
+          "actionType": "install_card",
+          "label": "Korp installiert eine Karte.",
+          "actionCostClicks": 1,
+          "turnActionOrdinalStart": 3,
+          "turnActionOrdinalEnd": 3,
+          "serverLabel": "R&D",
+          "installPlacement": "root",
+          "zoneLabel": "Remote",
+          "redactedKind": "installed_card",
+          "serverId": "rd",
+          "installedPositionKey": "installed-position-v1:4c6d005e",
+          "effectKind": "install_card",
+          "targets": {
+            "serverLabel": "R&D",
+            "redactedKind": "installed_card"
+          },
+          "visibility": {
+            "class": "private_to_side",
+            "redactedKind": "installed_card"
+          }
+        },
+        "privatePayload": {
+          "corp": {
+            "action": {
+              "matchId": "match_6398906e76535a7f",
+              "side": "corp",
+              "actionId": "cc.c3jx.rd.c3jx",
+              "clientKnownStateVersion": 5
+            },
+            "legalAction": {
+              "actionId": "cc.c3jx.rd.c3jx",
+              "side": "corp",
+              "type": "install_card",
+              "label": "Karte in R&D installieren",
+              "source": "c3jx",
+              "timingPoint": "corp_action.main",
+              "costs": [
+                {
+                  "clicks": 1
+                }
+              ],
+              "targetRequirements": [],
+              "visibility": "private_to_actor",
+              "expiresAtStateVersion": 5,
+              "payload": {
+                "cardId": "c3jx",
+                "serverId": "rd",
+                "placement": "root",
+                "effectKind": "install_card"
+              }
+            }
+          }
+        }
+      },
+      {
+        "eventId": 8,
+        "type": "end_turn",
+        "stateVersionBefore": 6,
+        "stateVersionAfter": 7,
+        "turnSerial": 1,
+        "stateHashAfter": "fnv1a:bcebeb7e",
+        "visibilityClass": "private_to_side",
+        "publicPayload": {
+          "actor": "corp",
+          "actionType": "end_turn",
+          "label": "Zug beenden",
+          "visibility": {
+            "class": "private_to_side"
+          }
+        },
+        "privatePayload": {
+          "corp": {
+            "action": {
+              "matchId": "match_6398906e76535a7f",
+              "side": "corp",
+              "actionId": "c9",
+              "clientKnownStateVersion": 6
+            },
+            "legalAction": {
+              "actionId": "c9",
+              "side": "corp",
+              "type": "end_turn",
+              "label": "Zug beenden",
+              "source": "game_rule",
+              "timingPoint": "corp_action.main",
+              "costs": [],
+              "targetRequirements": [],
+              "visibility": "private_to_actor",
+              "expiresAtStateVersion": 6
+            }
+          }
+        }
+      },
+      {
+        "eventId": 9,
+        "type": "play_event",
+        "stateVersionBefore": 7,
+        "stateVersionAfter": 8,
+        "turnSerial": 1,
+        "stateHashAfter": "fnv1a:05bc88f4",
+        "visibilityClass": "public",
+        "publicPayload": {
+          "actor": "runner",
+          "actionType": "play_event",
+          "label": "Livewire’s Contacts spielen",
+          "actionCostClicks": 1,
+          "turnActionOrdinalStart": 1,
+          "turnActionOrdinalEnd": 1,
+          "resolvedEffects": [
+            {
+              "effectId": 0,
+              "kind": "gain_credits",
+              "visibility": "public",
+              "side": "runner",
+              "amount": 3,
+              "reason": "card_resolver",
+              "sourceDefinitionId": 309,
+              "sourceTitle": "Livewire’s Contacts"
+            }
+          ],
+          "gainedCredits": 3,
+          "runnerCreditsAfter": 8,
+          "normalCreditsSpent": 0,
+          "gainCreditsAmount": 3,
+          "abilityFamily": "payment-costs",
+          "effectKind": "gain_credits",
+          "amounts": {
+            "gainedCredits": 3,
+            "gainCreditsAmount": 3,
+            "runnerCreditsAfter": 8
+          },
+          "visibility": {
+            "class": "public"
+          },
+          "cardDefinitionId": 309,
+          "title": "Livewire’s Contacts"
+        },
+        "privatePayload": {
+          "runner": {
+            "action": {
+              "matchId": "match_6398906e76535a7f",
+              "side": "runner",
+              "actionId": "rh.c1wp.c1wp.393",
+              "clientKnownStateVersion": 7
+            },
+            "legalAction": {
+              "actionId": "rh.c1wp.c1wp.393",
+              "side": "runner",
+              "type": "play_event",
+              "label": "Livewire’s Contacts spielen",
+              "source": "c1wp",
+              "timingPoint": "runner_action.main",
+              "costs": [
+                {
+                  "clicks": 1,
+                  "credits": 0
+                }
+              ],
+              "targetRequirements": [],
+              "visibility": "private_to_actor",
+              "expiresAtStateVersion": 7,
+              "abilityRef": {
+                "sourceCardInstanceId": "c1wp",
+                "sourceAbilityId": 393
+              },
+              "payload": {
+                "cardId": "c1wp",
+                "gainCreditsAmount": 3,
+                "cardImplementationCapabilityBindingKind": "card_spec_capability_key",
+                "cardImplementationAbilityKey": "abilities_on_play_gain_credits",
+                "cardImplementationAbilityId": 393,
+                "effectKind": "gain_credits",
+                "normalCreditsSpent": 0,
+                "runnerCreditsAfter": 8,
+                "gainedCredits": 3
+              },
+              "resolvedEffects": [
+                {
+                  "effectId": "309.effect.0.gain_credits",
+                  "kind": "gain_credits",
+                  "visibility": "public",
+                  "side": "runner",
+                  "amount": 3,
+                  "reason": "card_resolver",
+                  "sourceDefinitionId": 309,
+                  "sourceTitle": "Livewire’s Contacts"
+                }
+              ]
+            }
+          }
+        }
+      },
+      {
+        "eventId": 10,
+        "type": "install_card",
+        "stateVersionBefore": 8,
+        "stateVersionAfter": 9,
+        "turnSerial": 1,
+        "stateHashAfter": "fnv1a:2b889ab9",
+        "visibilityClass": "public",
+        "publicPayload": {
+          "actor": "runner",
+          "actionType": "install_card",
+          "label": "R&D Interface installieren",
+          "actionCostClicks": 1,
+          "turnActionOrdinalStart": 2,
+          "turnActionOrdinalEnd": 2,
+          "zoneLabel": "Rig",
+          "installCostPaid": 4,
+          "runnerInstallNormalCreditsPaid": 4,
+          "runnerInstallHostedCreditsPaid": 0,
+          "runnerInstallRecurringCreditsPaid": 0,
+          "runnerInstallTemporaryCreditsPaid": 0,
+          "runnerCreditsAfter": 4,
+          "effectKind": "install_card",
+          "amounts": {
+            "runnerCreditsAfter": 4
+          },
+          "visibility": {
+            "class": "public"
+          },
+          "cardDefinitionId": 351,
+          "title": "R&D Interface"
+        },
+        "privatePayload": {
+          "runner": {
+            "action": {
+              "matchId": "match_6398906e76535a7f",
+              "side": "runner",
+              "actionId": "rc.c262.c262",
+              "clientKnownStateVersion": 8
+            },
+            "legalAction": {
+              "actionId": "rc.c262.c262",
+              "side": "runner",
+              "type": "install_card",
+              "label": "R&D Interface installieren",
+              "source": "c262",
+              "timingPoint": "runner_action.main",
+              "costs": [
+                {
+                  "clicks": 1,
+                  "credits": 4
+                }
+              ],
+              "targetRequirements": [],
+              "visibility": "public",
+              "expiresAtStateVersion": 8,
+              "payload": {
+                "cardId": "c262",
+                "effectKind": "install_card",
+                "installCostPaid": 4,
+                "runnerInstallNormalCreditsPaid": 4,
+                "runnerInstallHostedCreditsPaid": 0,
+                "runnerInstallRecurringCreditsPaid": 0,
+                "runnerInstallTemporaryCreditsPaid": 0,
+                "runnerCreditsAfter": 4
+              }
+            }
+          }
+        }
+      },
+      {
+        "eventId": 11,
+        "type": "start_run",
+        "stateVersionBefore": 9,
+        "stateVersionAfter": 10,
+        "turnSerial": 1,
+        "stateHashAfter": "fnv1a:38b7e1f6",
+        "visibilityClass": "hidden_info_barrier",
+        "publicPayload": {
+          "actor": "runner",
+          "actionType": "start_run",
+          "label": "Run auf R&D",
+          "actionCostClicks": 1,
+          "turnActionOrdinalStart": 3,
+          "turnActionOrdinalEnd": 3,
+          "serverLabel": "R&D",
+          "serverId": "rd",
+          "baseAccessCount": 1,
+          "installedAccessBonus": 1,
+          "effectiveAccessCount": 2,
+          "installedAccessBonusSourceDefinitionIds": "351",
+          "damageResolved": true,
+          "damageAmount": 0,
+          "cardsTrashed": 0,
+          "runPhase": "approach_ice",
+          "abilityFamily": "run-access",
+          "effectKind": "run",
+          "amounts": {
+            "damageAmount": 0
+          },
+          "targets": {
+            "serverLabel": "R&D"
+          },
+          "visibility": {
+            "class": "hidden_info_barrier"
+          }
+        },
+        "privatePayload": {
+          "runner": {
+            "action": {
+              "matchId": "match_6398906e76535a7f",
+              "side": "runner",
+              "actionId": "rs.rd",
+              "clientKnownStateVersion": 9
+            },
+            "legalAction": {
+              "actionId": "rs.rd",
+              "side": "runner",
+              "type": "start_run",
+              "label": "Run auf R&D",
+              "source": "basic_action",
+              "timingPoint": "runner_action.main",
+              "costs": [
+                {
+                  "clicks": 1
+                }
+              ],
+              "targetRequirements": [],
+              "visibility": "private_to_actor",
+              "expiresAtStateVersion": 9,
+              "payload": {
+                "serverId": "rd",
+                "abilityFamily": "run-access",
+                "effectKind": "run",
+                "damageResolved": true,
+                "damageAmount": 0,
+                "cardsTrashed": 0,
+                "baseAccessCount": 1,
+                "installedAccessBonus": 1,
+                "effectiveAccessCount": 2,
+                "installedAccessBonusSourceDefinitionIds": "351"
+              }
+            }
+          }
+        }
+      }
+    ],
+    "winner": null,
+    "agendaPointsToWin": 7,
+    "activeObligationDebtCount": 0,
+    "corpBonusAgendaPoints": 0,
+    "setup": {
+      "status": "complete",
+      "initialHandSize": 5,
+      "resolved": {
+        "runner": "mulligan",
+        "corp": "keep"
+      },
+      "mulligansTaken": {
+        "runner": 1
+      }
+    },
+    "deckMetadata": {
+      "runner": {
+        "side": "runner",
+        "identityCardId": 587,
+        "deckName": "Last Call at R&D",
+        "cardPoolSnapshotId": "card-snapshot-0.8",
+        "cardPoolVersion": "private-local-onr-v1",
+        "formatProfileId": "netgrid_private_local_v1",
+        "formatProfileVersion": "1.3.0",
+        "deckHash": "fnv1a:c5c9136c"
+      },
+      "corp": {
+        "side": "corp",
+        "identityCardId": 3,
+        "deckName": "Salazar Toll Road",
+        "cardPoolSnapshotId": "card-snapshot-0.8",
+        "cardPoolVersion": "private-local-onr-v1-plus-classic-proteus-playtest",
+        "formatProfileId": "netgrid_private_local_classic_proteus_playtest_v1",
+        "formatProfileVersion": "1.0.0",
+        "deckHash": "fnv1a:9bff40f8"
+      }
+    },
+    "runnerTurnFlags": {
+      "stoleAgendaThisTurn": false,
+      "stoleAgendaLastTurn": false,
+      "stolenAgendaAdvancementCountersThisTurn": 0,
+      "stolenAgendaAdvancementCountersLastTurn": 0,
+      "runnerReceivedTagThisTurn": false,
+      "stoleResearchAgendaThisTurn": false,
+      "stoleGrayOpsAgendaThisTurn": false,
+      "stoleBlackOpsAgendaThisTurn": false,
+      "runAttemptsThisTurn": 1,
+      "runAttemptsLastTurn": 0,
+      "trashedAdvertisementThisTurn": false,
+      "trashedTransactionsThisTurn": false,
+      "successfulHqRunThisTurn": false,
+      "successfulRunThisTurn": false,
+      "damagePreventionUsage": {},
+      "runnerActionOrdinal": 3,
+      "stolenAgendaIdsThisTurn": [],
+      "runAttemptsThisGame": 1,
+      "trashedNodeThisTurn": false,
+      "trashedNodeLastTurn": false,
+      "installedResourceIdsThisTurn": [],
+      "installedResourceIdsLastTurn": [],
+      "abilityUsedSourceIdsByLimitKey": {},
+      "startOfTurnFloatingCreditsApplied": true,
+      "bonusRunPending": false,
+      "forgoNextActionPending": false,
+      "forgoNextActionsPending": 0,
+      "runLockActionsPending": 0,
+      "runnerRunLockCreditCost": 0,
+      "valuPakProgramInstallActionsRemaining": 0,
+      "valuPakTemporaryProgramInstallCredits": 0,
+      "delayedInstallStartTurnResolvedSourceIds": [],
+      "successfulRunExtraRunPending": false,
+      "successfulRunExtraRunUsedThisTurn": false,
+      "delayedEndTurnEffects": [],
+      "corpRezzedIceThisTurn": 0,
+      "successfulRdRunThisTurn": false,
+      "blackOpsLiberatedOrTrashedDuringSuccessfulHqOrRdRunThisTurn": false,
+      "runnerStartOfTurnResolvedSourceIds": [],
+      "runOnlyActionUsedSourceIdsThisTurn": [],
+      "incubatorPendingTransforms": 0
+    },
+    "corpTurnFlags": {
+      "scoredBlackOpsAgendaThisTurn": false,
+      "scoredBlackOpsAgendaLastTurn": false,
+      "counterPreventionUsedSourceIdsThisTurn": [],
+      "edgerunnerTempsInstallActionsRemaining": 0,
+      "scoredAgendaStartDrawChoiceResolvedSourceIds": [],
+      "scoredAgendaStartDrawChoiceSelectedSourceIds": [],
+      "fortActivityServerIdsSinceCorpTurnStart": [
+        "rd"
+      ],
+      "installedIceThisTurn": false,
+      "installedIceLastTurn": true
+    },
+    "turnSerial": 1,
+    "run": {
+      "runId": 10,
+      "runnerActionOrdinal": 3,
+      "attackedServerId": "rd",
+      "phase": "approach_ice",
+      "startOfRunIceRepositionOpen": true,
+      "position": {
+        "kind": "ice",
+        "serverId": "rd",
+        "iceIndex": 0
+      },
+      "brokenSubroutineIndexes": [],
+      "resolvedSubroutineIndexes": [],
+      "ignoredSubroutineIndexes": [],
+      "bartmossUsedBreakerIdsThisEncounter": [],
+      "blinkUsedSubroutinesByBreakerThisEncounter": {},
+      "successful": false,
+      "accessCount": 2,
+      "badPublicityCredits": 0,
+      "approachedIceId": "cjq"
+    },
+    "runnerTurnRunHistory": {
+      "current": [],
+      "previous": null
+    },
+    "corpDevelopment": {
+      "turnSerial": 0,
+      "basicAdvanceCount": 0,
+      "continuouslyInstalledCardIds": []
+    }
+  },
+  "actorContext": {
+    "difficulty": "hard",
+    "profileId": "corp-ai-v0.9-hard",
+    "ownDeckSnapshot": {
+      "deckSnapshotId": "standard_standard_corp_salazar_toll_road_1.1.0",
+      "sourceDeckId": "standard_corp_salazar_toll_road",
+      "deckVersion": "1",
+      "name": "Salazar Toll Road",
+      "side": "corp",
+      "identityCardId": 3,
+      "cardPoolSnapshotId": "card-snapshot-0.8",
+      "cardPoolVersion": "private-local-onr-v1-plus-classic-proteus-playtest",
+      "formatProfileId": "netgrid_private_local_classic_proteus_playtest_v1",
+      "formatProfileVersion": "1.0.0",
+      "rulesBaselineId": "rules-baseline-mvp-0.1",
+      "immutable": true,
+      "cards": [
+        {
+          "cardId": 74,
+          "quantity": 3
+        },
+        {
+          "cardId": 79,
+          "quantity": 2
+        },
+        {
+          "cardId": 88,
+          "quantity": 2
+        },
+        {
+          "cardId": 89,
+          "quantity": 2
+        },
+        {
+          "cardId": 90,
+          "quantity": 3
+        },
+        {
+          "cardId": 96,
+          "quantity": 3
+        },
+        {
+          "cardId": 103,
+          "quantity": 3
+        },
+        {
+          "cardId": 406,
+          "quantity": 3
+        },
+        {
+          "cardId": 408,
+          "quantity": 3
+        },
+        {
+          "cardId": 409,
+          "quantity": 1
+        },
+        {
+          "cardId": 415,
+          "quantity": 3
+        },
+        {
+          "cardId": 500,
+          "quantity": 2
+        },
+        {
+          "cardId": 501,
+          "quantity": 2
+        },
+        {
+          "cardId": 507,
+          "quantity": 3
+        },
+        {
+          "cardId": 508,
+          "quantity": 2
+        },
+        {
+          "cardId": 575,
+          "quantity": 3
+        },
+        {
+          "cardId": 578,
+          "quantity": 2
+        },
+        {
+          "cardId": 582,
+          "quantity": 1
+        },
+        {
+          "cardId": 583,
+          "quantity": 2
+        }
+      ],
+      "validation": {
+        "ok": true,
+        "errors": [],
+        "warnings": [],
+        "issues": [],
+        "totalCards": 45,
+        "agendaPoints": 20,
+        "influenceSpent": 0
+      },
+      "publicMetadata": {
+        "side": "corp",
+        "identityCardId": 3,
+        "deckName": "Salazar Toll Road",
+        "cardPoolSnapshotId": "card-snapshot-0.8",
+        "cardPoolVersion": "private-local-onr-v1-plus-classic-proteus-playtest",
+        "formatProfileId": "netgrid_private_local_classic_proteus_playtest_v1",
+        "formatProfileVersion": "1.0.0",
+        "deckHash": "fnv1a:9bff40f8"
+      },
+      "deckHash": "fnv1a:9bff40f8"
+    }
+  }
+}

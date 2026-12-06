@@ -1,4 +1,8 @@
-import { isGrantedGripInstall, finishGrantedGripInstall } from "./runner-draw-install-state";
+import { placeCorpRoot } from "./corp-root-placement";
+import {
+  isGrantedGripInstall,
+  finishGrantedGripInstall,
+} from "./runner-draw-install-state";
 import { runnerInstallCapabilitiesMet } from "./runner-install-capabilities";
 import { ensureCorpTurnFlags } from "../state/turn-flags-counters";
 import { isPaidRunnerProgramSwapInstall } from "./runner-program-swap-state";
@@ -195,7 +199,9 @@ export function installCard(
   );
   const grantedGripInstall = isGrantedGripInstall(host.state, legalAction);
   const noAdditionalAction =
-    payPreEncounterInstallCost(host.state, legalAction) || programSwapInstall || grantedGripInstall;
+    payPreEncounterInstallCost(host.state, legalAction) ||
+    programSwapInstall ||
+    grantedGripInstall;
   if (
     legalAction.side === "runner" &&
     definition.type === "program" &&
@@ -648,24 +654,21 @@ function installCorpCard(
     legalAction,
     nodeToReplace,
   );
-  delete host.cards.mustInstance(cardId).maintenance;
-  server.root.push(cardId);
   const rootRezOnInstall = host.servers.rootInstallRezzesOnInstall(definition);
-  if (rootRezOnInstall) {
-    host.payment.spendCredits(
-      "corp",
-      legalAction.costs[0]?.credits ?? host.payment.rezCostForCard(cardId),
-    );
-  }
-  state.cardInstances[cardId] = {
-    ...host.cards.mustInstance(cardId),
-    faceup: rootRezOnInstall,
-    rezzed: rootRezOnInstall,
-    zone: { side: "corp", zone: "serverRoot", serverId: server.id },
-  };
+  const rootRezCredits = rootRezOnInstall ? (legalAction.costs[0]?.credits ?? host.payment.rezCostForCard(cardId)) : 0;
+  placeCorpRoot(state, cardId, server, rootRezOnInstall, () => {
+    if (rootRezOnInstall) host.payment.spendCredits("corp", rootRezCredits);
+  });
   host.corp.expireScoredAgendaInstallRezCreditAbilities();
   if (rootRezOnInstall) {
-    appendRootRezOnInstallEffect(host, server, cardId, definition, legalAction);
+    appendRootRezOnInstallEffect(
+      host,
+      server,
+      cardId,
+      definition,
+      legalAction,
+      rootRezCredits,
+    );
   }
   if (rootRezOnInstall && host.corp.isFortTraceBitPoolSource(cardId)) {
     const capacity = host.corp.fortTraceBitPoolCapacityForCard(cardId);
@@ -759,14 +762,7 @@ export function finalizeCorpRootInstallAfterExternalPayment(
     );
   replaceCorpRootNodesForInstall(host, definition, server, legalAction);
   host.zones.removeFromAllZones(cardId);
-  delete host.cards.mustInstance(cardId).maintenance;
-  server.root.push(cardId);
-  host.state.cardInstances[cardId] = {
-    ...host.cards.mustInstance(cardId),
-    faceup: false,
-    rezzed: false,
-    zone: { side: "corp", zone: "serverRoot", serverId: server.id },
-  };
+  placeCorpRoot(host.state, cardId, server, false);
   host.corp.expireScoredAgendaInstallRezCreditAbilities();
   host.lifecycle.executeOnInstall(legalAction, definition, cardId);
   if (host.corp.isRegionUpgrade(definition))
@@ -783,7 +779,13 @@ function replaceCorpRootNodesForInstall(
   legalAction: LegalAction,
   nodeToReplace?: CardInstanceId,
 ): void {
-  if (!host.servers.canInstallCorpRootCardInServer(definition, server, nodeToReplace))
+  if (
+    !host.servers.canInstallCorpRootCardInServer(
+      definition,
+      server,
+      nodeToReplace,
+    )
+  )
     throw new Error(
       "In diesem Server darf diese Karte nicht im Root installiert sein.",
     );
@@ -818,10 +820,12 @@ function appendRootRezOnInstallEffect(
   cardId: CardInstanceId,
   definition: CardDefinition,
   legalAction: LegalAction,
+  paidCredits: number,
 ): void {
   const effect: ResolvedGameEffect = {
     effectId: `corp.root_rez_on_install.${server.id}.${cardId}`,
     kind: "rez_card",
+    paidCredits,
     visibility: "public",
     side: "corp",
     reason: host.corp.isRegionUpgrade(definition)

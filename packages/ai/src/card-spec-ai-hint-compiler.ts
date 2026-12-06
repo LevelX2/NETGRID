@@ -1,4 +1,8 @@
-import { canonicalCapabilityId } from "@netgrid/cards/planning";
+import { corpStartCreditProfile } from "@netgrid/cards/planning";
+import {
+  canonicalCapabilityId,
+  isCorpVirusRezCostRule,
+} from "@netgrid/cards/planning";
 import { cardSupportAiSupportedData as aiSupportScenarioData } from "@netgrid/runtime-data/card-support";
 import {
   KNOWN_HINT_LINE_SUPPORT,
@@ -68,6 +72,7 @@ const CARD_SPEC_HINT_ENGINE_FIELDS = new Set([
   "normalMaintenanceReward",
   // Conditional paid placement is quoted only in its actual basic-Advance window.
   "normalAdvanceReward",
+  "creditLossRecovery",
   "modifiers",
   "printedSubroutines",
   "relativeIce",
@@ -641,8 +646,45 @@ function deriveGenericTypedHintOverlay(
   overlay.conditions.push(...maintenance.conditions);
   overlay.functionSignals.push(...maintenance.functionSignals);
 
+  if (engine.creditLossRecovery) {
+    overlay.effects.push({
+      kind: "counter_economy",
+      scope: "corp",
+      timing: "persistent",
+      resource: "credits",
+      target: "economy.opponent_loss_reserve",
+      amountKind: "dynamic",
+      economyMode: "bank_load",
+    });
+    overlay.functionSignals.push("economy.hosted_credit_bank");
+  }
+
   if (engine.normalAdvanceReward)
     overlay.functionSignals.push("score.fast_advance_support");
+
+  for (const modifier of engine.modifiers ?? []) {
+    if (
+      modifier.kind !== "trash_cost" ||
+      modifier.targetScope !== "stored_and_installed"
+    )
+      continue;
+    overlay.effects.push({
+      kind: "global_modifier",
+      scope: "fort",
+      timing: "persistent",
+      resource: "credits",
+      target: "access.fort_trash_cost",
+      amount: modifier.amount,
+      trashProtection: {
+        cardType: modifier.appliesTo.cardType,
+        targetScope: modifier.targetScope,
+        includeSource: modifier.includeSource === true,
+        persistsUntilRunEndIfSourceTrashed:
+          modifier.persistsUntilRunEndIfSourceTrashed === true,
+      },
+    });
+    overlay.functionSignals.push("access.fort_trash_cost");
+  }
 
   const maintenanceReward = engine.normalMaintenanceReward;
   if (maintenanceReward !== undefined) {
@@ -936,11 +978,7 @@ function deriveGenericTypedHintOverlay(
   if (virus?.iceRezCost !== undefined) {
     const cost = virus.iceRezCost;
     if (
-      cost.kind !== "pay_per_counter_group_then_remove_groups" ||
-      cost.counterSource !== "corp_purgeable_runner_virus_counter" ||
-      cost.perCounters !== 2 ||
-      cost.creditsPerGroup !== 1 ||
-      cost.visibility !== "public" ||
+      !isCorpVirusRezCostRule(cost) ||
       virus.addOnSuccessfulRun?.counterScope.kind !== "shared_corp_pool"
     )
       throw new Error("card_spec_unknown_virus_rez_cost_shape");
@@ -1404,6 +1442,7 @@ function deriveGenericTypedHintOverlay(
     const punishingAccess = access.effects.some((effect) =>
       [
         "add_runner_counter",
+        "prohibit_accessed_fort_runs_until_turn_end",
         "damage",
         "damage_from_source_advancement_counters",
         "trace",
@@ -1776,30 +1815,27 @@ function deriveGenericTypedHintOverlay(
         effect,
         "start_of_turn",
       );
-      if (
-        trigger.condition === undefined &&
-        effect.kind === "gain_credits" &&
-        effect.recipient === "controller" &&
-        entry.facts.side === "corp"
-      ) {
-        if (
-          !Number.isSafeInteger(effect.amount) ||
-          effect.amount <= 0 ||
-          effect.visibility !== "public"
-        )
-          throw new Error("card_spec_unknown_corp_start_credit_shape");
-        overlay.effects.push({
-          kind: "start_of_turn_economy",
-          scope: "corp",
-          timing: "start_of_turn",
-          resource: "credits",
-          target: "economy.turn_start_credit",
-          amount: effect.amount,
-          repeatable: true,
-        });
-        overlay.functionSignals.push("economy.turn_start_credit");
-      }
     }
+  }
+  for (const term of (entry.facts.side === "corp"
+    ? corpStartCreditProfile(engine)
+    : undefined) ?? []) {
+    overlay.effects.push({
+      kind:
+        term.condition === "always"
+          ? "start_of_turn_economy"
+          : "conditional_start_of_turn_economy",
+      scope: "corp",
+      timing: "start_of_turn",
+      resource: "credits",
+      target: "economy.turn_start_credit",
+      amount: term.credits,
+      ...(term.condition !== "always"
+        ? { incomeCondition: { kind: term.condition } }
+        : {}),
+      repeatable: true,
+    });
+    overlay.functionSignals.push("economy.turn_start_credit");
   }
   for (const trigger of engine.lifecycle?.start_of_runner_turn ?? []) {
     appendTypedCondition(overlay.conditions, trigger.condition);
@@ -1928,8 +1964,15 @@ function appendHostedCreditLifecycleEffect(
       timing,
       resource: "credits",
       target: "economy.hosted_credit_bank",
-      amount: effect.amount,
-      amountKind: "fixed",
+      ...(effect.perControllerCredits === undefined
+        ? { amount: effect.amount, amountKind: "fixed" as const }
+        : {
+            amountKind: "dynamic" as const,
+            creditPoolGroups: {
+              creditsPerGroup: effect.perControllerCredits,
+              creditsPerGroupGained: effect.amount,
+            },
+          }),
       economyMode: "fixed_pool",
       finite: true,
     });
@@ -1947,6 +1990,9 @@ function appendHostedCreditLifecycleEffect(
       resource: "credits",
       target: "economy.hosted_credit_cashout",
       amountKind: effect.mode === "all" ? "all_available" : "dynamic",
+      ...(effect.amount === undefined
+        ? {}
+        : { withdrawalMaximum: effect.amount }),
       economyMode: "bank_cashout",
     });
     overlay.functionSignals.push("economy.hosted_credit_cashout");
@@ -2745,6 +2791,18 @@ function appendGenericAbilityEffect(
       timing,
       resource: "advancement_counters",
       target: `advance.${effect.distribution}`,
+      ...(effect.sameServerAsSource
+        ? { sameServerAsSource: true as const }
+        : {}),
+      ...(ability.kind === "activated" &&
+      ability.costs.some((c) => c.kind === "trash_installed_card")
+        ? {
+            installedCardSacrifice: {
+              amount: 1 as const,
+              scope: "source_fort" as const,
+            },
+          }
+        : {}),
       amount: effect.amount,
       finite: true,
     });
@@ -2833,6 +2891,17 @@ function appendGenericAbilityEffect(
     });
     overlay.functionSignals.push("defense.trace_defense", "trace.base_link");
   }
+  if (effect.kind === "increase_trace_base_strength") {
+    overlay.effects.push({
+      kind: "global_modifier",
+      scope: "trace",
+      timing: "trace_window",
+      target: "trace.base_strength",
+      amount: effect.amount,
+      finite: true,
+    });
+    overlay.conditions.push({ kind: "requires_trace_attempt" });
+  }
   if (effect.kind === "increase_trace_link") {
     overlay.effects.push({
       kind: "link",
@@ -2852,8 +2921,15 @@ function appendGenericAbilityEffect(
       timing,
       resource: "credits",
       target: "economy.bank_load",
-      amount: effect.amount,
-      amountKind: "fixed",
+      ...(effect.perControllerCredits === undefined
+        ? { amount: effect.amount, amountKind: "fixed" as const }
+        : {
+            amountKind: "dynamic" as const,
+            creditPoolGroups: {
+              creditsPerGroup: effect.perControllerCredits,
+              creditsPerGroupGained: effect.amount,
+            },
+          }),
       economyMode: "bank_load",
     });
     overlay.functionSignals.push(
@@ -4890,6 +4966,13 @@ function deriveExtendedRequiredMechanics(
         for (const token of ["paid_tap_ability", "tap_source"])
           mechanics.add(token);
       if (cost.kind === "trash_source") mechanics.add("trash_source");
+      if (cost.kind === "trash_installed_card")
+        for (const token of [
+          "trash_installed_card_cost",
+          "source_fort_cost",
+          "trash_source",
+        ])
+          mechanics.add(token);
       if (cost.kind === "source_counter") mechanics.add("source_counter_cost");
     }
     for (const effect of ability.effects ?? []) {
@@ -6399,6 +6482,8 @@ function deriveClosedExtendedRiskTags(
       if (cost.kind === "credit") risks.add("credit_cost");
       if (cost.kind === "tap_source" || cost.kind === "trash_source")
         risks.add("tap_source");
+      if (cost.kind === "trash_installed_card")
+        risks.add("board_or_hand_sacrifice");
     }
     for (const effect of ability.effects ?? []) {
       if (effect.kind === "make_run") risks.add("run_success_dependency");
@@ -8643,7 +8728,11 @@ function deriveMechanicalValueHints(
   const result: AiRuntimeValueHints = {};
   for (const ability of engine.abilities ?? [])
     for (const effect of ability.effects ?? [])
-      if (effect.kind === "add_hosted_credits") result.economy = effect.amount;
+      if (
+        effect.kind === "add_hosted_credits" &&
+        effect.perControllerCredits === undefined
+      )
+        result.economy = effect.amount;
   for (const effect of engine.lifecycle?.on_install ?? [])
     if (effect.kind === "gain_credits")
       result.installCreditGain = effect.amount;
@@ -13055,6 +13144,7 @@ function derivedStrategyEvidence(
   }
   if (strategyId === "corp.asset_economy") {
     if (
+      corpStartCreditProfile(engine) !== undefined ||
       abilityEffects.some((effect) =>
         [
           "add_hosted_credits",
@@ -13090,6 +13180,7 @@ function derivedStrategyEvidence(
           "damage",
           "damage_from_source_advancement_counters",
           "add_runner_counter",
+          "prohibit_accessed_fort_runs_until_turn_end",
         ].includes(effect.kind),
       )
     )

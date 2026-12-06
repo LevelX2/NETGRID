@@ -12,7 +12,7 @@ import {
   X,
 } from "lucide-react";
 import { useTranslations } from "use-intl/react";
-import { useContext } from "react";
+import { useContext, type ReactNode } from "react";
 
 import {
   type ChronicleCategory,
@@ -20,6 +20,7 @@ import {
   type ChronicleItem,
 } from "../../app/chronicle";
 import { TurnActionBadge } from "../actions/TurnActionBadge";
+import { CreditText } from "../credits/CreditAmount";
 import {
   visibleCardFromCatalogDetail,
   type DisplayVisibleCard,
@@ -55,6 +56,7 @@ export function ChronicleEntry({
   detailMode,
   groupKind,
   onFocusCard,
+  details,
 }: {
   item: ChronicleItem;
   card: ChronicleEntryCard | null;
@@ -63,6 +65,7 @@ export function ChronicleEntry({
   detailMode: ChronicleDetailMode;
   groupKind: ChronicleGroupKind;
   onFocusCard(card: DisplayVisibleCard): void;
+  details?: ReactNode;
 }) {
   const t = useTranslations("Chronicle.entry");
   const cardDetailRequests = useContext(ChronicleCardDetailContext);
@@ -123,7 +126,7 @@ export function ChronicleEntry({
             </span>
           ) : null}
         </div>
-        {showSupportingText && item.description ? (
+        {(showSupportingText || details) && item.description ? (
           <p className="chronicleDescription">
             <ChronicleText
               text={item.description}
@@ -137,7 +140,9 @@ export function ChronicleEntry({
         {showChips && item.chips.length > 0 ? (
           <div className="chronicleChips">
             {item.chips.map((chip) => (
-              <span key={chip}>{chip}</span>
+              <span key={chip}>
+                <CreditText text={chip} />
+              </span>
             ))}
           </div>
         ) : null}
@@ -161,9 +166,16 @@ export function ChronicleEntry({
         ) : null}
         {showRuleText && item.cardText ? (
           <p className="chronicleEffect">
-            {t("effect", { text: item.cardText })}
+            <ChronicleText
+              text={t("effect", { text: item.cardText })}
+              itemId={`${item.id}-effect`}
+              cardReferences={references}
+              displayMode={displayMode}
+              onFocusCard={onFocusCard}
+            />
           </p>
         ) : null}
+        {details}
       </div>
     </article>
   );
@@ -187,7 +199,7 @@ function ChronicleText({
     <>
       {chronicleCardTextSegments(text, cardReferences).map((segment, index) => {
         const reference = segment.reference;
-        if (!reference) return segment.text;
+        if (!reference) return <CreditText key={index} text={segment.text} />;
         const previewCard = reference.card
           ? visibleCardFromCatalogDetail(reference.card)
           : null;

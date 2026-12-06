@@ -1,4 +1,5 @@
 import { getPlayerView, buildMatchPlayerOffer } from "@netgrid/engine";
+import { corporationOperationFixture } from "../../../../tests/card-images/corporation-operation-fixture";
 import { fixture as repairOperationFixture, operations as repairOperations } from "../../../../tests/maintenance-window/while-were-at-it/fixture";
 import { renderToStaticMarkup } from "react-dom/server";
 import { IntlProvider } from "use-intl/react";
@@ -292,6 +293,52 @@ describe("shared installed ICE targets in hand-card menus", () => {
       }
     },
   );
+
+  it.each(APP_LOCALES)(
+    "renders distinct trace resource targets in native and numbered hand menus in %s",
+    (locale) => {
+      for (const hidden of [false, true]) {
+        const fixture = corporationOperationFixture(111, hidden);
+        const native = getPlayerView(fixture.state, "corp");
+        for (const view of [native, buildMatchPlayerOffer(native)]) {
+          const actions = view.legalActions.filter(
+            (action) => action.source === fixture.source,
+          );
+          expect(actions).toHaveLength(2);
+          const labels = menuLabels(renderHand(view, locale, fixture.source));
+          expect(labels).toHaveLength(2);
+          actions.forEach((action, index) => {
+            expect(labels[index]).toContain(
+              boardCardActionLabel(view, action, presentations, locale),
+            );
+          });
+          expect(new Set(labels).size).toBe(2);
+          const list = actions.map((action) =>
+            runAwareActionButtonLabel(view, action, presentations, locale),
+          );
+          expect(new Set(list).size).toBe(2);
+          if (hidden)
+            for (const label of [...labels, ...list]) {
+              expect(label).toMatch(/#1|#2|n°1|n°2/u);
+              for (const id of fixture.resources)
+                expect(label).not.toContain(id);
+            }
+        }
+      }
+    },
+  );
+
+  it("rejects an unbound trace resource target", () => {
+    const fixture = corporationOperationFixture(111);
+    const view = getPlayerView(fixture.state, "corp");
+    view.opponent.rig = [];
+    expect(() => boardCardActionLabel(view, fixture.plays[0]!)).toThrow(
+      "card_action_trace_target_missing",
+    );
+    expect(() => runAwareActionButtonLabel(view, fixture.plays[0]!)).toThrow(
+      "card_action_trace_target_missing",
+    );
+  });
 
   it("rejects a known ICE target without a visible name", () => {
     const view = getPlayerView(rezFixture("Wall of Static"), "corp");

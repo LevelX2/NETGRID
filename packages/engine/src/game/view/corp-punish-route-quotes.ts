@@ -584,12 +584,16 @@ function certifyExactDirectTagResponse(
     );
   }
   if (!currentHeadAction) return undefined;
-  const played = applyAction(simulationState, {
-    matchId: simulationState.matchId,
-    side: "corp",
-    actionId: currentHeadAction.actionId,
-    clientKnownStateVersion: simulationState.stateVersion,
-  }, { publicEventsMode: "latest" });
+  const played = applyAction(
+    simulationState,
+    {
+      matchId: simulationState.matchId,
+      side: "corp",
+      actionId: currentHeadAction.actionId,
+      clientKnownStateVersion: simulationState.stateVersion,
+    },
+    { publicEventsMode: "latest" },
+  );
   if (!played.ok) return undefined;
   const outcomes = exactTagApplicationOutcomes(played.state);
   if (!outcomes || outcomes.states.length === 0) return undefined;
@@ -684,12 +688,16 @@ function certifyExactTraceTagResponse(
     );
   }
   if (!currentHeadAction) return undefined;
-  const played = applyAction(simulationState, {
-    matchId: simulationState.matchId,
-    side: "corp",
-    actionId: currentHeadAction.actionId,
-    clientKnownStateVersion: simulationState.stateVersion,
-  }, { publicEventsMode: "latest" });
+  const played = applyAction(
+    simulationState,
+    {
+      matchId: simulationState.matchId,
+      side: "corp",
+      actionId: currentHeadAction.actionId,
+      clientKnownStateVersion: simulationState.stateVersion,
+    },
+    { publicEventsMode: "latest" },
+  );
   if (
     !played.ok ||
     played.state.trace?.status !== "corp_bid" ||
@@ -710,19 +718,26 @@ function certifyExactTraceTagResponse(
   ) {
     const fundedSimulationState = {
       ...simulationState,
-      corp: { ...simulationState.corp, credits: traceStep.quote.credits + requiredCorpBid },
+      corp: {
+        ...simulationState.corp,
+        credits: traceStep.quote.credits + requiredCorpBid,
+      },
     };
     const fundedHeadAction = exactCurrentHeadAction(
       fundedSimulationState,
       traceStep.quote,
     );
     if (!fundedHeadAction) return undefined;
-    const fundedHead = applyAction(fundedSimulationState, {
-      matchId: fundedSimulationState.matchId,
-      side: "corp",
-      actionId: fundedHeadAction.actionId,
-      clientKnownStateVersion: fundedSimulationState.stateVersion,
-    }, { publicEventsMode: "latest" });
+    const fundedHead = applyAction(
+      fundedSimulationState,
+      {
+        matchId: fundedSimulationState.matchId,
+        side: "corp",
+        actionId: fundedHeadAction.actionId,
+        clientKnownStateVersion: fundedSimulationState.stateVersion,
+      },
+      { publicEventsMode: "latest" },
+    );
     if (
       !fundedHead.ok ||
       fundedHead.state.trace?.status !== "corp_bid" ||
@@ -757,11 +772,7 @@ function certifyExactTraceTagResponse(
   for (const bid of corpBidOptions
     .filter((option) => !automaticSuccess || option.value === 0)
     .sort((left, right) => left.value - right.value)) {
-    const corpChoice = applyExactChoice(
-      verifiedAfterHead,
-      "corp",
-      bid.id,
-    );
+    const corpChoice = applyExactChoice(verifiedAfterHead, "corp", bid.id);
     if (!corpChoice) return undefined;
     const afterBid = corpChoice.state;
     if (
@@ -775,11 +786,7 @@ function certifyExactTraceTagResponse(
     const maximumBid = runnerOptions.sort((a, b) => b.value - a.value)[0];
     const zeroBid = runnerOptions.find((option) => option.value === 0);
     if (!maximumBid || !zeroBid) return undefined;
-    const zeroResponse = applyExactChoice(
-      afterBid,
-      "runner",
-      zeroBid.id,
-    );
+    const zeroResponse = applyExactChoice(afterBid, "runner", zeroBid.id);
     const maximumResponse =
       maximumBid.id === zeroBid.id
         ? zeroResponse
@@ -1677,7 +1684,17 @@ function exactCurrentHeadAction(
           action.payload?.v1920AssetAbility === "tagged_meat_damage" &&
           action.payload.damageRecipient === "runner" &&
           action.payload.agendaPointCost === step.agendaPointCost
-        : action.type === "play_operation" ||
+        : (action.type === "play_operation" &&
+            (onPlayCapability(
+              CARD_DEFINITIONS_BY_ID[step.sourceCardDefinitionId]!,
+              step.sourceCapabilityBindingKind,
+              step.sourceCapabilityId,
+            ) === undefined ||
+              (action.abilityRef?.sourceAbilityId === step.sourceCapabilityId &&
+                action.abilityRef.sourceCardInstanceId ===
+                  step.sourceCardInstanceId &&
+                action.payload?.cardImplementationAbilityId ===
+                  step.sourceCapabilityId))) ||
           (action.type === "activated_card_ability" &&
             action.payload?.cardImplementationAbilityId ===
               step.sourceCapabilityId &&
@@ -1733,7 +1750,10 @@ function exactFundingOnlyHeadAvailable(
   ) {
     return false;
   }
-  const fundedProbe = { ...state, corp: { ...state.corp, credits: step.credits } };
+  const fundedProbe = {
+    ...state,
+    corp: { ...state.corp, credits: step.credits },
+  };
   return exactCurrentHeadAction(fundedProbe, step) !== undefined;
 }
 
@@ -1899,7 +1919,11 @@ function quoteOneShotDamagePrevention(
                   damageType: effect.damageType,
                   amount: effect.amount,
                   source: step.quote.sourceCardInstanceId,
-                  randomSource: ["c", step.quote.sourceCardDefinitionId, step.quote.sourceCardInstanceId],
+                  randomSource: [
+                    "c",
+                    step.quote.sourceCardDefinitionId,
+                    step.quote.sourceCardInstanceId,
+                  ],
                 }),
               },
             ]

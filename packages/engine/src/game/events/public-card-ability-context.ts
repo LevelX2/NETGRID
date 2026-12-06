@@ -1,3 +1,4 @@
+import { applyPublicRezStateCostContext } from "./public-rez-state-cost-context";
 import {
   isCardDefinitionId,
   isRandomPurposeCode,
@@ -12,6 +13,7 @@ export function applyPublicCardAbilityContext(
 ): void {
   applyPublicRunStartIceMoveContext(legalAction, context);
   applyPublicRunStartIceStrengthContext(legalAction, context);
+  applyPublicRezStateCostContext(legalAction, context);
   const replacement = legalAction.payload;
   if (replacement?.accessReplacementDecision !== undefined) {
     const ids = replacement.accessReplacementSourceDefinitionIds;

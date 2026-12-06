@@ -17,27 +17,43 @@ export type CorpRezDiscountSubtypeOption = {
  */
 export type CorpRootRezPreparationQuote = {
   schemaVersion: "corp-root-rez-preparation-v1";
-  condition: "same_board_after_source_rez";
-  stage: "prepare_source_rez" | "select_rez_subtype";
+  condition:
+    | "same_board_after_source_rez"
+    | "same_board_after_source_install_and_rez";
+  stage: "prepare_source_install" | "prepare_source_rez" | "select_rez_subtype";
   actionId: string;
   stateVersion: number;
+  /** Current private installation option; absent for direct installation/rez. */
+  choiceId?: string;
+  optionId?: string;
   sourceCardInstanceId: CardInstanceId;
   sourceDefinitionId: CardDefinitionId;
   sourceServerId: Exclude<ServerId, "new_remote">;
-  sourceRezCredits: number;
+  sourceInstallCost?: { clicks: number; credits: number };
   rootOrder: CardInstanceId[];
   iceOrder: CardInstanceId[];
 } & (
   | {
+      kind: "unavailable";
+      sourceRezCredits: null;
+      reason:
+        | "installation_choice_required"
+        | "unsupported_install_costs"
+        | "installation_not_payable";
+    }
+  | {
       kind: "local_ice_rez_discount";
+      sourceRezCredits: number;
       subtypeOptions: CorpRezDiscountSubtypeOption[];
     }
   | {
       kind: "local_root_trash_tax";
+      sourceRezCredits: number;
       receivers: CorpRootRezPreparationReceiver[];
     }
   | {
       kind: "run_start_ice_move";
+      sourceRezCredits: number;
       capabilityKey: string;
       activationCredits: number;
       donors: Array<{

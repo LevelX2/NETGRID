@@ -1,6 +1,6 @@
 # Kartenbestand nach Design und Sprache
 
-Stand: 05.12.2026
+Stand: 06.12.2026
 
 ## Was gezählt wird
 
@@ -10,35 +10,36 @@ Sprache. Pro Printing-ID und Sprache zählt eine Vollkarte. Rohillustrationen,
 Kontaktbögen, übersetzte Tooltips und eine englische Ersatzanzeige erhöhen
 keine Sprachabdeckung.
 
-Grundgesamtheit sind die 682 regulären Karten aus Originalset, Proteus,
+Grundgesamtheit sind die 689 regulären Karten aus Originalset, Proteus,
 Classic und Wartungsfenster. Systemidentitäten und interne Testkarten sind
 ausgeschlossen. Die gezählten Sprachfassungen sind im aktuellen Checkout
-gebunden.
+gebunden. Die regulären Vollkarten werden verlustfrei als WebP mit
+756 × 1056 px gespeichert; die getrennten Originalillustrationen bleiben PNG.
 
 ## Sprachabdeckung
 
 | Sprache     | Vorhanden | Fehlt | Gesamt |
 | ----------- | --------: | ----: | -----: |
-| Deutsch     |       682 |     0 |    682 |
-| Englisch    |       644 |    38 |    682 |
-| Französisch |         1 |   681 |    682 |
+| Deutsch     |       689 |     0 |    689 |
+| Englisch    |       689 |     0 |    689 |
+| Französisch |         1 |   688 |    689 |
 
-Zusammen sind 1327 vollständige Sprachfassungen vorhanden. Die französische
+Zusammen sind 1379 vollständige Sprachfassungen vorhanden. Die französische
 Fassung ist Argus aus Wartungsfenster, Definition 658, Printing MW-C11.
 
 ## Sets und Seiten
 
 | Set             | Seite       | Karten | Deutsch | Englisch | Französisch |
 | --------------- | ----------- | -----: | ------: | -------: | ----------: |
-| Originalset     | Corporation |    187 |     187 |      160 |           0 |
+| Originalset     | Corporation |    187 |     187 |      187 |           0 |
 | Originalset     | Runner      |    187 |     187 |      187 |           0 |
-| Proteus         | Corporation |     77 |      77 |       69 |           0 |
+| Proteus         | Corporation |     77 |      77 |       77 |           0 |
 | Proteus         | Runner      |     77 |      77 |       77 |           0 |
-| Classic         | Corporation |     27 |      27 |       24 |           0 |
+| Classic         | Corporation |     27 |      27 |       27 |           0 |
 | Classic         | Runner      |     27 |      27 |       27 |           0 |
-| Wartungsfenster | Corporation |     51 |      51 |       51 |           1 |
+| Wartungsfenster | Corporation |     58 |      58 |       58 |           1 |
 | Wartungsfenster | Runner      |     49 |      49 |       49 |           0 |
-| Gesamt          |             |    682 |     682 |      644 |           1 |
+| Gesamt          |             |    689 |     689 |      689 |           1 |
 
 Die 80 Preps aus den drei alten Sets besitzen jeweils eine neue eigene
 Illustration und deutsche sowie englische Vollbilder. Die
@@ -57,26 +58,32 @@ im eigenen Design vorhanden.
 Die 106 ICE der alten Sets besitzen zusätzlich englische Vollbilder mit den
 vorhandenen Illustrationen und Rahmen: Originalset 60, Proteus 35 und Classic 11.
 Die [ICE-Galerie](corporation-ice/gallery.html) zeigt englische und vorhandene
-deutsche Fassungen mit Sprach-, Set- und Typfilter. Damit sind alle 121
+deutsche Fassungen mit Sprach-, Set- und Typfilter. Damit sind alle 123
 regulären ICE in Deutsch und Englisch vollständig.
 
 Auch die 56 Nodes der alten Sets besitzen englische Vollbilder mit den
 vorhandenen Illustrationen und Rahmen: Originalset 41, Proteus elf und
 Classic vier. Die [Node-Galerie](corporation-nodes/gallery.html) zeigt die
-englischen und bestehenden deutschen Fassungen. Damit sind alle 66
+englischen und bestehenden deutschen Fassungen. Damit sind alle 68
 regulären Nodes in Deutsch und Englisch vollständig.
 
 Auch die 47 Agenden der alten Sets besitzen englische Vollbilder mit den
 vorhandenen Illustrationen und Rahmen: Originalset 33, Proteus zehn und
 Classic vier. Die [Agenda-Galerie](corporation-agendas/gallery.html) zeigt die
-englischen und bestehenden deutschen Fassungen. Damit sind alle 55
+englischen und bestehenden deutschen Fassungen. Damit sind alle 56
 regulären Agenden in Deutsch und Englisch vollständig.
 
 Auch die 44 Upgrades der alten Sets besitzen englische Vollbilder mit den
 vorhandenen Illustrationen und Rahmen: Originalset 26, Proteus 13 und
 Classic fünf. Die [Upgrade-Galerie](corporation-upgrades/gallery.html) zeigt
-englische und bestehende deutsche Fassungen. Damit sind alle 51 regulären
+englische und bestehende deutsche Fassungen. Damit sind alle 52 regulären
 Upgrades in Deutsch und Englisch vollständig.
+
+Auch die 38 Operations der alten Sets besitzen englische Vollbilder mit den
+vorhandenen Illustrationen und Rahmen: Originalset 27, Proteus acht und
+Classic drei. Die [Operations-Galerie](corporation-operations/gallery.html)
+zeigt englische und bestehende deutsche Fassungen. Damit sind alle 50
+regulären Operations in Deutsch und Englisch vollständig.
 
 ## Kartentypen
 
@@ -85,18 +92,16 @@ Upgrades in Deutsch und Englisch vollständig.
 | Agenden                              |     55 |      55 |       55 |           0 |
 | ICE                                  |    121 |     121 |      121 |           1 |
 | Nodes                                |     66 |      66 |       66 |           0 |
-| Operations                           |     49 |      49 |       11 |           0 |
+| Operations                           |     49 |      49 |       49 |           0 |
 | Upgrades                             |     51 |      51 |       51 |           0 |
 | Programme einschließlich Icebreakern |    123 |     123 |      123 |           0 |
 | Preps                                |     93 |      93 |       93 |           0 |
 | Ressourcen                           |     75 |      75 |       75 |           0 |
 | Hardware                             |     49 |      49 |       49 |           0 |
-| Gesamt                               |    682 |     682 |      644 |           1 |
+| Gesamt                               |    689 |     689 |      689 |           1 |
 
-Deutsch sind alle 682 regulären Karten vollständig. Englisch fehlen noch die
-38 Operations der alten Sets. Alle Runnerkarten, ICE, Nodes, Agenden,
-Upgrades und Wartungsfenster sind deutsch
-und englisch vollständig.
+Alle 689 regulären Karten dieser vier Sets sind deutsch und englisch
+vollständig. Damit fehlen in diesen beiden Sprachen keine Kartenbilder mehr.
 
 ## Persönliche Sammlung
 
@@ -128,6 +133,10 @@ folgen dem [gemeinsamen Anzeigevertrag](../architecture/card-images/personal-car
   [cards.images.json](../../data/card-assets/corporation-upgrades/cards.images.json),
   44 Fassungen mit unveränderten Illustrationen und Rahmen;
   [Bild- und Satzvertrag](corporation-upgrades/README.md).
+- Englische Operations der alten Sets:
+  [cards.images.json](../../data/card-assets/corporation-operations/cards.images.json),
+  38 Fassungen mit unveränderten Illustrationen und Rahmen;
+  [Bild- und Satzvertrag](corporation-operations/README.md).
 - Zweisprachige Preps der alten Sets:
   [cards.images.json](../../data/card-assets/runner-preps/cards.images.json),
   80 Karten und 160 Fassungen; [Bild- und Satzvertrag](runner-preps/README.md).

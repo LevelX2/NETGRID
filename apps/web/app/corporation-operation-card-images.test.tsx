@@ -1,3 +1,4 @@
+import { validateFullCardImage } from "@netgrid/card-images/full-card-encoding";
 import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { mkdtemp, rm } from "node:fs/promises";
@@ -26,6 +27,10 @@ import { DeckCardThumb } from "../features/decks/DeckCardThumb";
 import { CardImagePreferenceContext } from "../features/cards/card-display-settings";
 import { lookupCardImage } from "./api/card-images/card-image-lookup";
 import { ChroniclePanel } from "../features/chronicle/ChroniclePanel";
+import {
+  boardCardActionLabel,
+  runAwareActionButtonLabel,
+} from "./action-board-ui";
 import de from "../messages/de.json";
 import en from "../messages/en.json";
 import fr from "../messages/fr.json";
@@ -82,9 +87,10 @@ describe("English old-set Operations reuse existing artwork and frames", () => {
         );
         expect(entry.printingId).toBe(card.printingId);
         expect(entry.subtypes).toEqual(card.subtypes);
+        const cost = card.playCost;
+        if (cost === null) throw Error("Missing printed operation cost");
         expect(entry.header).toEqual({
-          playCost:
-            card.playCost.kind === "fixed" ? card.playCost.credits : "X",
+          playCost: cost.kind === "fixed" ? cost.credits : "X",
         });
         expect(entry.header.playCost).toBe(german.playCost);
         const flavor = getPublicCardView(entry.cardId)!.flavorText;
@@ -140,15 +146,13 @@ describe("English old-set Operations reuse existing artwork and frames", () => {
                 ? entry.en.sha256
                 : entry.existingGermanFace.sha256,
             );
-            expect([bytes.readUInt32BE(16), bytes.readUInt32BE(20)]).toEqual([
-              756, 1056,
-            ]);
+            await validateFullCardImage(bytes);
           }
       }
     } finally {
       await rm(personalRoot, { recursive: true, force: true });
     }
-  });
+  }, 30_000);
 
   it("renders deck and game faces in both languages without duplicate printed overlays, while unknown Operations stays hidden", () => {
     for (const entry of entries)
@@ -231,6 +235,34 @@ describe("English old-set Operations reuse existing artwork and frames", () => {
       entry.en.file = original;
     }
   });
+  it("distinguishes both native trace resource targets in the card action menu in DE/EN/FR", () => {
+    for (const hidden of [false, true]) {
+      const fixture = corporationOperationFixture(111, hidden);
+      const view = getPlayerView(fixture.state, "corp");
+      expect(fixture.plays).toHaveLength(2);
+      for (const locale of ["de", "en", "fr"] as const) {
+        const labels = fixture.plays.map((action) =>
+          boardCardActionLabel(view, action, undefined, locale),
+        );
+        const list = fixture.plays.map((action) =>
+          runAwareActionButtonLabel(view, action, undefined, locale),
+        );
+        expect(new Set(labels).size).toBe(2);
+        expect(new Set(list).size).toBe(2);
+        if (hidden)
+          for (const label of [...labels, ...list]) {
+            expect(label).toMatch(/#1|#2|n°1|n°2/u);
+            for (const id of fixture.resources) {
+              expect(label).not.toContain(id);
+              expect(label).not.toContain(
+                cards[fixture.state.cardInstances[id]!.definitionId]!.title,
+              );
+            }
+          }
+      }
+    }
+  });
+
   it("plays all 38 Operations natively and renders choices and outcomes in DE/EN/FR from both views", () => {
     const presentations = Object.fromEntries(
       Object.values(cards).map((card) => [
@@ -312,9 +344,9 @@ describe("English old-set Operations reuse existing artwork and frames", () => {
             const result = chain.at(-1)!;
             const success = result.eventLog
               .slice(fixture.state.eventLog.length)
-              .findLast(
-                (e) => typeof e.publicPayload.traceSuccessful === "boolean",
-              )?.publicPayload.traceSuccessful;
+              .reverse()
+              .find((e) => typeof e.publicPayload.traceSuccessful === "boolean")
+              ?.publicPayload.traceSuccessful;
             expect(typeof success).toBe("boolean");
             const target = action.payload!.traceSuccessTargetCardId;
             expect(

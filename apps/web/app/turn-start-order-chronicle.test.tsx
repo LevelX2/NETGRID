@@ -1,0 +1,199 @@
+import { getPlayerView } from "@netgrid/engine";
+import { listPublicCardViews } from "@netgrid/cards/server";
+import type { GameState, PublicGameEvent } from "@netgrid/shared";
+import { renderToStaticMarkup } from "react-dom/server";
+import { createTranslator } from "use-intl/core";
+import { IntlProvider } from "use-intl/react";
+import { expect, it } from "vitest";
+import * as cycles from "../../../tests/maintenance-window/cycles-for-lease/fixture";
+import * as lena from "../../../tests/maintenance-window/lena-pays-on-time/fixture";
+import { ChroniclePanel } from "../features/chronicle/ChroniclePanel";
+import { accessibleCreditMarkup } from "../test-utils/credit-markup";
+import de from "../messages/de.json";
+import en from "../messages/en.json";
+import fr from "../messages/fr.json";
+import {
+  chronicleTurnGroupLabel,
+  formatChronicleEffectItems,
+  formatChronicleEvent,
+  type ChronicleTranslate,
+} from "./chronicle";
+
+const messages = { de, en, fr };
+const scenarios = [
+  { side: "corp", discard: false, turn: 3 },
+  { side: "corp", discard: true, turn: 3 },
+  { side: "runner", discard: true, turn: 4 },
+] as const;
+
+function corpStart(discard: boolean): GameState {
+  const f = cycles.fixture([cycles.CARD, 637]);
+  let state = cycles.runnerTurn(f.state);
+  if (discard)
+    state = cycles.apply(
+      state,
+      cycles.offer(state, "runner", (action) => action.type === "draw_card"),
+    );
+  state = cycles.endRunnerTurn(state);
+  if (discard) {
+    const choice = state.pendingChoice!;
+    expect(choice.source).toBe("discard_phase");
+    state = cycles.apply(
+      state,
+      cycles.offer(
+        state,
+        "runner",
+        (action) => action.type === "resolve_choice",
+      ),
+      {
+        choiceId: choice.choiceId,
+        selectedOptionIds: choice.options
+          .slice(0, choice.minSelections)
+          .map((option) => option.id),
+      },
+    );
+  }
+  return state;
+}
+
+it.each(["de", "en", "fr"] as const)(
+  "keeps native turn-start ordering in the new turn and turn-end actions in the old turn in %s",
+  (locale) => {
+    const translate = createTranslator({
+      locale,
+      messages: messages[locale],
+      namespace: "Chronicle",
+      onError: (error) => {
+        throw error;
+      },
+    }) as unknown as ChronicleTranslate;
+    const presentations = Object.fromEntries(
+      listPublicCardViews().map((card) => [
+        card.cardDefinitionId,
+        { title: card.localizations?.[locale]?.title ?? card.title },
+      ]),
+    );
+    for (const scenario of scenarios) {
+      const state =
+        scenario.side === "corp"
+          ? corpStart(scenario.discard)
+          : lena.paidTurn([lena.CARD, lena.CLIENTS]).state;
+      expect(state.pendingChoice?.source).toMatch(
+        new RegExp(`^${scenario.side}_start\\.order:`),
+      );
+      const resolved =
+        scenario.side === "corp"
+          ? cycles.choose(state, state.pendingChoice!.options[0]!.id)
+          : lena.resolveIncomeOrder(state);
+      const stages = [state, resolved];
+      if (scenario.side === "corp")
+        stages.push(
+          cycles.apply(
+            resolved,
+            cycles.offer(
+              resolved,
+              "corp",
+              (action) => action.type === "mandatory_draw",
+            ),
+          ),
+        );
+      for (const viewer of ["corp", "runner"] as const) {
+        const opening = getPlayerView(state, viewer).publicEvents.at(-1)!;
+        expect(opening.publicPayload.actionType).toBe(
+          scenario.discard ? "resolve_choice" : "end_turn",
+        );
+        const prompts = [
+          formatChronicleEvent(opening, viewer, {
+            cardPresentationsById: presentations,
+            translate,
+          }),
+          ...formatChronicleEffectItems(
+            opening,
+            viewer,
+            presentations,
+            translate,
+          ),
+        ].filter((item) => /wählt|chooses|choisit/u.test(item.title));
+        expect(prompts).toHaveLength(1);
+        const nextLabel = chronicleTurnGroupLabel(
+          scenario.side,
+          scenario.turn,
+          translate,
+        );
+        const previousSide = scenario.side === "corp" ? "runner" : "corp";
+        const previousLabel = chronicleTurnGroupLabel(
+          previousSide,
+          scenario.turn - 1,
+          translate,
+        );
+        const render = (events: PublicGameEvent[]) =>
+          renderToStaticMarkup(
+            <IntlProvider
+              locale={locale}
+              messages={messages[locale]}
+              timeZone="UTC"
+            >
+              <ChroniclePanel
+                events={events}
+                side={viewer}
+                cardDetailsById={{}}
+                cardPresentationsById={presentations}
+                displayMode="text-card"
+                detailMode="simple"
+                cardLanguage="en"
+                onFocusCard={() => {}}
+              />
+            </IntlProvider>,
+          );
+        const histories = stages.map(
+          (stage) => getPlayerView(stage, viewer).publicEvents,
+        );
+        histories.push([
+          {
+            ...opening,
+            publicPayload: {
+              ...opening.publicPayload,
+              chronicleTurnNumber: scenario.turn - 1,
+              chronicleTurnSide: previousSide,
+            },
+          },
+        ]);
+        for (const events of histories) {
+          const groups = render(events)
+            .split('<div class="chronicleGroupBlock ')
+            .slice(1)
+            .map((html) =>
+              accessibleCreditMarkup(html).replace(/<[^>]*>/g, ""),
+            );
+          const nextGroup = groups.find((group) => group.includes(nextLabel));
+          const previousGroup = groups.find((group) =>
+            group.includes(previousLabel),
+          );
+          expect(
+            nextGroup,
+            `${scenario.side}/${scenario.discard}/${viewer}`,
+          ).toBeDefined();
+          const stillOpen =
+            events.at(-1)!.publicPayload.turnStartOrderOpened?.stateVersion ===
+            opening.stateVersionAfter;
+          if (stillOpen) expect(nextGroup).toContain(prompts[0]!.title);
+          else expect(nextGroup).not.toContain(prompts[0]!.title);
+          expect(previousGroup).toBeDefined();
+          expect(previousGroup).not.toContain(prompts[0]!.title);
+          expect(
+            groups.filter((group) => group.includes(prompts[0]!.title)),
+          ).toHaveLength(stillOpen ? 1 : 0);
+          expect(groups.indexOf(nextGroup!)).toBeLessThan(
+            groups.indexOf(previousGroup!),
+          );
+          if (!scenario.discard)
+            expect(previousGroup!.toLocaleLowerCase(locale)).toContain(
+              translate("event.turnEnded", { subject: "" })
+                .replace(/^[\s:]+/u, "")
+                .toLocaleLowerCase(locale),
+            );
+        }
+      }
+    }
+  },
+);

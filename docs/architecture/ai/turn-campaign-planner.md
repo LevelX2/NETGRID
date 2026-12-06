@@ -1398,6 +1398,17 @@ Eine Agenda-Kampagne wird mindestens gebunden an:
 - Credits, Klicks, Advancement- und Schutzbedarf;
 - erwartetes nächstes Scorefenster.
 
+Die Bindung an eine konkrete Agenda und ein bereits erzeugtes Fort bleibt
+auch während eines unterbrochenen HQ-Aufenthalts erhalten. Rediscovery verwendet
+dieselbe Identität; die aktuelle Zulassung und Finanzierung werden neu geprüft.
+Bei konkurrierenden Entwürfen belegt ausschließlich die exakte bestehende
+Score-/Defense-Ausführungsbindung den zuständigen Parent. Nach Installation
+beendet die Kampagnen-Reconciliation die übrigen Entwürfe derselben Agenda
+mit `campaign_agenda_installed_by_another_score_plan`. Ohne eindeutige Bindung
+bleibt ein Identitätskonflikt ein strukturierter Fehler. Die API-Checkpoints in
+`corp/score/score-campaign-identity.replay.test.ts` prüfen Unterbrechung,
+Installation, erste Entwicklung, Neustart und den ungebundenen Gegenfall.
+
 ### 5.2 Meilensteine
 
 ```text
@@ -1450,11 +1461,29 @@ Credit für Rezreserve
 → Scorefenster einen Zug später, aber besserer Worst-Case-Floor
 ```
 
-Die Corp-Agenda-Zuglinie liest außerhalb des ausdrücklich gequoteten Opening-Rush
-ihre Zugriffswahrscheinlichkeit aus dem aktuellen gebundenen Defense-Bedarf.
-Verbleibende Runner-Credits unterscheiden auch zwei erreichbare Notfall-Remotes.
-Eine fehlende oder veraltete Quote wird als unbekannte Exposition mit konservativer
-Risikogrenze ausgewiesen; eine feste 50-Prozent-Ersatzwahrscheinlichkeit entfällt.
+Die Corp-Agenda-Zuglinie vergleicht außerhalb des ausdrücklich gequoteten
+Opening-Rush die nativen Nachher- und Runnerfensterfakten von Installation,
+HQ-Verbleib und konkreter Vorbereitung. Defense liefert Zugriffsexposition
+unter einem gemeinsamen Runnerbudget; Score interpretiert diese Fakten für
+das Wertungsfenster. Zugriff ist weder tatsächlicher Steal noch Scorechance.
+Fehlende oder veraltete technische Pflichtquotes scheitern strukturiert.
+Eine ausdrücklich unbekannte Modellgrenze bleibt als solche sichtbar und
+erhält nur eine konservative Utilitygrenze, keine Ersatzwahrscheinlichkeit.
+Den Faktenvertrag und seine nativen Grenzfälle führt
+[Corp-Agenda-Risikoprojektion](corp-agenda-risk-projection.md).
+
+Ein Agenda-Ziel und die Exposition desselben Runnerfensters werden je Linie
+einmal über exklusive Claims gebucht. Native Vorbereitung bindet den vorhandenen
+Scoreparent, Need und Defense-/Economy-Provider. Ein ResourceGap mit
+requirement=optional lässt den Parent ausführbar und den Provider als
+Verbesserung vergleichbar; erforderliche Lücken bleiben blockierend.
+currentObservationQuote beendet die Projektion nach dem aktuellen Kopf an
+der vorhandenen Beobachtungsgrenze. scoreWindow unterscheidet den sofortigen
+Abschluss von einer Wertung nach Runnerantwort. Zusätzlich bindet
+ownsCurrentTurnScoreBudget ein durch Score aktuell revalidiertes, bereits
+finanziertes Zugbudget. Seine fälligen Advances und verbleibenden Credits
+bleiben an denselben Owner gebunden; höhere aktuelle Überlebenspflichten
+dürfen vorgehen. Kampagnen werden danach frisch materialisiert.
 
 Der Scheduler vergleicht nicht „Install“ gegen „Credit“, sondern die
 projizierten Linien:
@@ -1657,8 +1686,8 @@ eingerechnet.
 
 Eine zulässige längerfristige Vorfinanzierung wird zwischen erster und zweiter
 Schutzschicht nicht asymmetrisch behandelt: Hat ein vorhandenes Remote genau
-eine Schicht und verlangt das konkrete Scoreprojekt die übliche zweite
-Reifeschicht, darf diese unter denselben makrostrategischen Sicherungen vor der
+eine Schicht und verlangt das konkrete längerfristige Zertifikat eine zweite
+Schicht, darf diese unter denselben makrostrategischen Sicherungen vor der
 vollständigen Rez-/Score-Finanzierung gelegt werden. Das ist eine begrenzte
 Projektfortsetzung, kein Freibrief für weitere Layer und keine dauerhafte
 Festlegung eines bestimmten Remotes als Score- oder Asset-Remote.

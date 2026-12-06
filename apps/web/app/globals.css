@@ -7730,8 +7730,7 @@ select {
   background: color-mix(in srgb, var(--credit), var(--section-bg) 89%);
 }
 
-.creditCoin,
-.costCreditIcon {
+.creditCoin {
   width: 18px;
   height: 18px;
   flex: 0 0 auto;
@@ -7749,12 +7748,6 @@ select {
   box-shadow:
     inset 0 0 0 2px color-mix(in srgb, var(--credit-deep), transparent 42%),
     0 0 0 1px color-mix(in srgb, var(--credit), var(--bg) 42%);
-}
-
-.costCreditIcon {
-  width: 12px;
-  height: 12px;
-  border-width: 1px;
 }
 
 .costChips {
@@ -7801,9 +7794,10 @@ select {
 }
 
 .costChip.credit {
-  border-radius: 999px;
-  border-color: color-mix(in srgb, var(--credit), var(--line) 34%);
-  background: color-mix(in srgb, var(--credit), var(--section-bg) 88%);
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
 }
 
 .costChip.maintenance {
@@ -10804,10 +10798,6 @@ section[data-testid="legal-actions"].cueHighlight {
   margin-left: 6px;
 }
 
-.cardActionButton .costChip.credit {
-  background: color-mix(in srgb, var(--panel), var(--primary-bg) 44%);
-}
-
 @media (pointer: coarse) {
   .cardActionMarker {
     bottom: 6px;
@@ -11679,12 +11669,13 @@ section[data-testid="legal-actions"].cueHighlight {
   outline-offset: 2px;
 }
 
-.chronicleGroup.run::before {
-  content: "";
-  width: 10px;
-  height: 1px;
-  margin-left: -2px;
-  background: color-mix(in srgb, var(--chronicle-run), white 16%);
+.chronicleGroup .chronicleRunServerIcon {
+  flex: 0 0 auto;
+  width: 14px;
+  height: 14px;
+  border: 0;
+  background: none;
+  color: inherit;
 }
 
 .chronicleGroup svg {
@@ -12039,7 +12030,7 @@ section[data-testid="legal-actions"].cueHighlight {
   gap: 5px;
 }
 
-.chronicleChips span {
+.chronicleChips > span {
   display: inline-flex;
   align-items: center;
   min-width: 0;
@@ -19388,8 +19379,8 @@ select,
 }
 
 .turnStartOrderPreferences {
-  display: flex;
-  flex-wrap: wrap;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 0.3rem;
 }
 
@@ -19401,6 +19392,8 @@ select,
 }
 
 .turnStartOrderPreferences.inCardMenu {
+  display: flex;
+  flex-wrap: wrap;
   border-top: 1px solid var(--line);
   padding-top: 0.5rem;
 }
@@ -19412,4 +19405,20 @@ select,
 
 .turnStartOrderPreferences.inCardMenu > .button {
   flex-basis: 100%;
+}
+
+.chronicleIncomeDetails {
+  margin-top: 0.5rem;
+  font-size: 0.85rem;
+}
+
+.chronicleIncomeDetails > summary {
+  cursor: pointer;
+  color: var(--muted);
+}
+
+.chronicleIncomeDetailsList {
+  display: grid;
+  gap: 0.45rem;
+  margin-top: 0.5rem;
 }

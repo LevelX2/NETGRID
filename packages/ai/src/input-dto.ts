@@ -1,15 +1,29 @@
-import type { RunnerRunContinuationBoard } from "@netgrid/shared";
+import { sanitizeCorpStartIncomeQuote } from "./actions/corp-start-income-quote";
+import { sanitizeCorpRunStartOptionQuote } from "./actions/corp-run-start-option-quote";
+import type {
+  RunnerRunContinuationBoard,
+  CorpIceInstallChoiceQuote,
+} from "@netgrid/shared";
+import { sanitizeCorpRezStateCostQuote } from "./actions/corp-rez-state-cost-facts";
 import { validateRunnerDrawTaxQuote } from "./actions/runner-draw-tax-quote";
 import { conditionalBreakerStrengthsForIce } from "./actions/conditional-icebreaker-strength-quote";
 import { validatePostPassDerezQuote } from "./actions/post-pass-derez-quote";
+import { validatePreEncounterInstallQuote } from "./actions/pre-encounter-install-quote";
+import { validatePrivateRdOrderQuote } from "./actions/private-rd-order-quote";
 import { validateRunnerRunActionQuote } from "./actions/runner-run-action-quote";
 import { validPostPassCounterPreparation } from "./actions/post-pass-counter-preparation";
 import { sanitizeRunnerProgramTrashQuote } from "./actions/runner-program-trash-quote";
+import { sanitizeRunnerTraceSupportQuote } from "./actions/runner-trace-support-quote";
+import { sanitizeRunnerPreventionOptionQuote } from "./actions/runner-prevention-option-quote";
 import { deferredNormalAdvanceActions } from "./actions/normal-advance-actions";
-import { RUNNER_DRAW_PROJECTION_SCHEMA_VERSION } from "@netgrid/shared";
 import { validateRunnerRunStartExposureQuote } from "./actions/runner-run-start-exposure-facts";
 import { validateRunEncounterProjectionQuote } from "./actions/run-encounter-projection-facts";
 import { validateRunnerActivatedDrawQuote } from "./actions/runner-activated-draw-facts";
+import {
+  RUNNER_DRAW_PROJECTION_SCHEMA_VERSION,
+  corpInstalledCardCostQuote,
+  corpAdvancementSacrificeQuote,
+} from "@netgrid/shared";
 import { validateRunnerMaintenanceHandRepairQuote } from "./actions/runner-maintenance-hand-repair-facts";
 import { validateRunnerEncounterIceStrengthQuote } from "./actions/runner-encounter-ice-strength-facts";
 import { sanitizeVisibleEffectiveIceRunQuote } from "./actions/visible-effective-ice-run-quote";
@@ -21,6 +35,7 @@ import { currentTraceStartFailureQuote } from "./actions/trace-start-failure-fac
 import type { VisibleTraceStartFailureQuote } from "@netgrid/shared";
 import { validCorpInstalledDrawQuote } from "./actions/corp-installed-draw-quote";
 import { validCorpScoreCreditGainQuote } from "./actions/corp-score-credit-gain";
+import { currentCorpDrawHorizonQuote } from "./actions/corp-draw-horizon-facts";
 import {
   sanitizeCorpArchivesRootInstallQuote,
   sanitizeCorpArchivesRootRezQuote,
@@ -44,6 +59,8 @@ import {
 } from "./runtime/forced-ice-rez-choice-quote";
 import {
   ABILITY_PAYLOAD_DISCRIMINATOR_FIELDS,
+  CORP_AGENDA_INSTALL_RISK_VERSION,
+  CORP_ACTION_RISK_VERSION,
   CORP_COUNTER_BANK_PREPARATION_QUOTE_SCHEMA_VERSION,
   CORP_OPTIONAL_REZ_CHOICE_QUOTE_KIND,
   CORP_OPTIONAL_REZ_CHOICE_QUOTE_SCHEMA_VERSION,
@@ -52,6 +69,9 @@ import {
   type AiDecisionInput,
   type AiDifficulty,
   type CorpOptionalRezChoiceQuote,
+  type CorpAgendaInstallRiskProjection,
+  type CorpActionRiskProjection,
+  type CorpRunnerWindowRiskProjection,
   type CorpPunishRouteQuoteSet,
   type CounterType,
   type CounterDisplay,
@@ -219,6 +239,8 @@ const LEGAL_ACTION_PAYLOAD_KEYS = new Set<string>([
   "postInstallRezQuoteProjectedServerId",
   "postInstallEffectiveRunQuoteJson",
   "postInstallFortRunQuoteJson",
+  "corpAgendaInstallRiskProjectionJson",
+  "corpActionRiskProjectionJson",
   "postInstallSourceRezBranchesQuoteJson",
   "corpMobileIceMoveQuoteJson",
   "corpPostPassIceMoveQuoteJson",
@@ -264,6 +286,7 @@ const LEGAL_ACTION_PAYLOAD_KEYS = new Set<string>([
   "rootRezDelaysAgendaAccess",
   "rootRezDiscountedIceQuoteJson",
   "corpRootRezPreparationQuoteJson",
+  "corpTrashProtectionQuoteJson",
   "discountedRezSourceDefinitionId",
   "discountedRezCostBase",
   "temporaryDerezAfterRun",
@@ -335,6 +358,9 @@ const LEGAL_ACTION_PAYLOAD_KEYS = new Set<string>([
   "corpZoneTransitionProjectionNetRdDelta",
   "corpZoneTransitionProjectionNetRdConsumption",
   "corpZoneTransitionProjectionVisibleDrawReplacementSourceCount",
+  "corpZoneTransitionProjectionMandatoryBaseDrawCountAfter",
+  "corpZoneTransitionProjectionMandatoryGrossDrawCountAfter",
+  "corpZoneTransitionProjectionMandatoryVirusDrawCountAfter",
   "cardImplementationFortRunRezSupportQuoteSchemaVersion",
   "cardImplementationFortRunRezSupportQuoteKind",
   "cardImplementationFortRunRezSupportQuoteComplete",
@@ -406,6 +432,19 @@ const LEGAL_ACTION_PAYLOAD_KEYS = new Set<string>([
   "cardImplementationAdvancementCounterCost",
   "cardImplementationAddsHostedCredits",
   "hostedCreditAddAmount",
+  "hostedCreditPoolGroupSize",
+  "reserveQuoteComplete",
+  "reserveQuoteActionId",
+  "reserveQuoteStateVersion",
+  "reserveQuoteSourceDefinitionId",
+  "reserveQuotePhase",
+  "reserveQuoteAssumption",
+  "reserveQuoteServerId",
+  "reserveQuoteSetupCredits",
+  "reserveQuotePoolAfterSetup",
+  "reserveQuoteLoadAmount",
+  "reserveQuoteStoredCredits",
+  "reserveQuotePayoutCap",
   "cardImplementationTakesHostedCredits",
   "hostedCreditTakeAmount",
   "hostedCreditTakeMode",
@@ -456,6 +495,7 @@ const LEGAL_ACTION_PAYLOAD_KEYS = new Set<string>([
   "scoreConversionCapability",
   "scoreConversionAdvancementAmount",
   "advancementCounterEligibleTargetIds",
+  "sacrificeCardId",
   "scoreConversionAdvancementMode",
   "scoreConversionAdvancementMaximum",
   "scoreConversionSourceMode",
@@ -1324,25 +1364,9 @@ function sanitizePlayerView(
         : {}),
       ...(view.own.runnerTraceSupportQuote
         ? {
-            runnerTraceSupportQuote: {
-              traceCreditPool: view.own.runnerTraceSupportQuote.traceCreditPool,
-              traceCreditSources:
-                view.own.runnerTraceSupportQuote.traceCreditSources.map(
-                  (source) => ({ ...source }),
-                ),
-              baseLinkOptions:
-                view.own.runnerTraceSupportQuote.baseLinkOptions.map(
-                  (option) => ({ ...option }),
-                ),
-              postBidLinkOptions:
-                view.own.runnerTraceSupportQuote.postBidLinkOptions.map(
-                  (option) => ({ ...option }),
-                ),
-              traceSuccessCancelOptions:
-                view.own.runnerTraceSupportQuote.traceSuccessCancelOptions.map(
-                  (option) => ({ ...option }),
-                ),
-            },
+            runnerTraceSupportQuote: sanitizeRunnerTraceSupportQuote(
+              view.own.runnerTraceSupportQuote,
+            ),
           }
         : {}),
       ...(view.own.availableBadPublicityRunCredits !== undefined
@@ -1539,6 +1563,9 @@ function sanitizePlayerView(
               : {}),
             ...(view.run.bypassFirstIceRemaining !== undefined
               ? { bypassFirstIceRemaining: view.run.bypassFirstIceRemaining }
+              : {}),
+            ...(view.run.hasPassedIce === true
+              ? { hasPassedIce: true as const }
               : {}),
             ...(view.run.accessServerOverride !== undefined
               ? { accessServerOverride: view.run.accessServerOverride }
@@ -2127,6 +2154,10 @@ function sanitizeVisibleCardWithOptions(
     throw new Error("Invalid public installed-as-Runner-program projection.");
   }
   return {
+    ...(() => {
+      const q = sanitizeCorpStartIncomeQuote(card);
+      return q ? { corpStartIncomeQuote: q } : {};
+    })(),
     instanceId: card.instanceId,
     ...(stealQuote ? { effectiveStealCostQuote: { ...stealQuote } } : {}),
     known: card.known,
@@ -3122,6 +3153,10 @@ function sanitizeAgendaPurgeArchivesProtectionQuote(
   };
 }
 
+const CORP_ICE_INSTALL_PROJECTION_KEYS = new Set(
+  [...LEGAL_ACTION_PAYLOAD_KEYS].filter((key) => key.startsWith("postInstall")),
+);
+
 function sanitizeVisibleChoiceRequest(
   choice: VisibleChoiceRequest,
   playerViewStateVersion: number,
@@ -3412,6 +3447,31 @@ function sanitizeVisibleChoiceRequest(
           secondaryAmount: m.secondaryAmount!,
         };
       }
+      if (choice.source === "successful_run.tag_toll") {
+        const m = option.metadata;
+        if (
+          playerViewSide !== "runner" ||
+          choice.side !== "runner" ||
+          choice.stateVersion !== playerViewStateVersion ||
+          !isCardDefinitionId(choice.sourceCardDefinitionId) ||
+          !choice.sourceCardInstanceId ||
+          !["pay", "take_tag"].includes(option.id) ||
+          value !== option.id ||
+          typeof m?.creditCost !== "number" ||
+          !Number.isSafeInteger(m.creditCost) ||
+          m.creditCost < 0 ||
+          typeof m.amount !== "number" ||
+          !Number.isSafeInteger(m.amount) ||
+          m.amount <= 0 ||
+          !servers.some((s) => s.id === m.targetServerId)
+        )
+          throw Error("successful_run_tag_toll_metadata_invalid");
+        metadata = {
+          creditCost: m.creditCost,
+          amount: m.amount,
+          targetServerId: m.targetServerId!,
+        };
+      }
       const scoredInstallServerId = option.metadata?.targetServerId;
       if (
         playerViewSide === "corp" &&
@@ -3674,6 +3734,51 @@ function sanitizeVisibleChoiceRequest(
           servers,
         },
       );
+      const offeredIceInstall = option.corpIceInstallQuote;
+      if (
+        offeredIceInstall &&
+        (playerViewSide !== "corp" ||
+          choice.side !== "corp" ||
+          offeredIceInstall.schemaVersion !== 1 ||
+          offeredIceInstall.stateVersion !== playerViewStateVersion ||
+          choice.stateVersion !== playerViewStateVersion ||
+          offeredIceInstall.choiceId !== choice.choiceId ||
+          offeredIceInstall.optionId !== option.id ||
+          offeredIceInstall.sourceCardInstanceId !==
+            choice.sourceCardInstanceId ||
+          offeredIceInstall.sourceDefinitionId !==
+            choice.sourceCardDefinitionId ||
+          offeredIceInstall.cardId !== option.value ||
+          offeredIceInstall.targetServerId !==
+            option.metadata?.targetServerId ||
+          offeredIceInstall.installCredits !== option.metadata?.creditCost ||
+          typeof offeredIceInstall.actionId !== "string" ||
+          !Number.isSafeInteger(offeredIceInstall.definitionId) ||
+          offeredIceInstall.definitionId <= 0 ||
+          !Number.isSafeInteger(offeredIceInstall.installCredits) ||
+          offeredIceInstall.installCredits < 0 ||
+          !offeredIceInstall.projection)
+      )
+        throw Error("corp_ice_install_choice_quote_invalid");
+      const corpIceInstallQuote = offeredIceInstall
+        ? ({
+            schemaVersion: offeredIceInstall.schemaVersion,
+            actionId: offeredIceInstall.actionId,
+            stateVersion: offeredIceInstall.stateVersion,
+            choiceId: offeredIceInstall.choiceId,
+            optionId: offeredIceInstall.optionId,
+            sourceCardInstanceId: offeredIceInstall.sourceCardInstanceId,
+            sourceDefinitionId: offeredIceInstall.sourceDefinitionId,
+            cardId: offeredIceInstall.cardId,
+            definitionId: offeredIceInstall.definitionId,
+            targetServerId: offeredIceInstall.targetServerId,
+            installCredits: offeredIceInstall.installCredits,
+            projection: sanitizeAllowedPrimitiveRecord(
+              offeredIceInstall.projection,
+              CORP_ICE_INSTALL_PROJECTION_KEYS,
+            ),
+          } satisfies CorpIceInstallChoiceQuote)
+        : undefined;
       const forcedIceRezQuote =
         playerViewSide === "corp" && choice.side === "corp"
           ? sanitizeForcedIceRezChoiceQuote(
@@ -3813,6 +3918,29 @@ function sanitizeVisibleChoiceRequest(
       );
       return {
         id: option.id,
+        ...(() => {
+          const q = sanitizeCorpRunStartOptionQuote(
+            option,
+            choice,
+            playerViewSide,
+            playerViewStateVersion,
+            sanitizeVisibleCard,
+          );
+          return q ? { corpRunStartOptionQuote: q } : {};
+        })(),
+        ...(() => {
+          const q = sanitizeRunnerPreventionOptionQuote(
+            option.runnerPreventionQuote,
+            {
+              side: playerViewSide,
+              stateVersion: playerViewStateVersion,
+              choice,
+              optionId: option.id,
+            },
+            sanitizeVisibleCard,
+          );
+          return q ? { runnerPreventionQuote: q } : {};
+        })(),
         ...(runnerProgramTrashQuote ? { runnerProgramTrashQuote } : {}),
         label: option.label,
         ...(option.publicLabel !== undefined
@@ -3825,6 +3953,7 @@ function sanitizeVisibleChoiceRequest(
         ...(metadata ? { metadata } : {}),
         ...(option.card ? { card: sanitizeVisibleCard(option.card) } : {}),
         ...(hqInstallRezOptionQuote ? { hqInstallRezOptionQuote } : {}),
+        ...(corpIceInstallQuote ? { corpIceInstallQuote } : {}),
         ...(forcedIceRezQuote ? { forcedIceRezQuote } : {}),
         ...(archivesRezQuote
           ? { corpArchivesRootRezQuote: archivesRezQuote }
@@ -4267,8 +4396,14 @@ function sanitizeRunnerRunContinuationBoard(
 }
 
 function sanitizeLegalAction(action: LegalAction): LegalAction {
+  const drawHorizon = currentCorpDrawHorizonQuote(action);
+  const rezStateCost = sanitizeCorpRezStateCostQuote(action, (c) =>
+    sanitizeVisibleCardWithOptions(c, { allowEncounteredIceRunQuote: true }),
+  );
   const drawTax = validateRunnerDrawTaxQuote(action);
   const postPassDerez = validatePostPassDerezQuote(action);
+  const preEncounterInstall = validatePreEncounterInstallQuote(action);
+  const privateRdOrder = validatePrivateRdOrderQuote(action);
   const runActionQuote = validateRunnerRunActionQuote(action);
   const encounterStrength = validateRunnerEncounterIceStrengthQuote(action);
   const reservePreparation = validateCorpIceRezReservePreparation(action);
@@ -4294,6 +4429,13 @@ function sanitizeLegalAction(action: LegalAction): LegalAction {
       : undefined;
   return {
     actionId: action.actionId,
+    ...(drawHorizon ? { corpDrawHorizonQuote: { ...drawHorizon } } : {}),
+    ...(action.corpRootInstallOptionQuotes
+      ? {
+          corpRootInstallOptionQuotes:
+            sanitizeCorpRootInstallOptionQuotes(action),
+        }
+      : {}),
     ...(runActionQuote
       ? {
           runnerRunActionQuote: runActionQuote.complete
@@ -4305,6 +4447,20 @@ function sanitizeLegalAction(action: LegalAction): LegalAction {
                 ),
               }
             : runActionQuote,
+        }
+      : {}),
+    ...(privateRdOrder ? { runnerPrivateRdOrderQuote: privateRdOrder } : {}),
+    ...(preEncounterInstall
+      ? {
+          runnerPreEncounterInstallQuote: preEncounterInstall.complete
+            ? {
+                ...preEncounterInstall,
+                after: sanitizeRunnerRunContinuationBoard(
+                  preEncounterInstall.after,
+                  preEncounterInstall.stateVersion,
+                ),
+              }
+            : preEncounterInstall,
         }
       : {}),
     ...(postPassDerez
@@ -4348,6 +4504,7 @@ function sanitizeLegalAction(action: LegalAction): LegalAction {
       ? { corpIceRezReservePreparationQuote: reservePreparation }
       : {}),
     ...(iceRezPayment ? { corpIceRezPaymentQuote: iceRezPayment } : {}),
+    ...(rezStateCost ? { corpRezStateCostQuote: rezStateCost } : {}),
     ...(runEncounter
       ? {
           runEncounterProjectionQuote: {
@@ -4366,6 +4523,45 @@ function sanitizeLegalAction(action: LegalAction): LegalAction {
       ? { runnerMaintenanceHandRepairQuote: handRepairQuote }
       : {}),
     ...(programSwapQuote ? { runnerProgramSwapQuote: programSwapQuote } : {}),
+    ...(corpAdvancementSacrificeQuote(action)
+      ? {
+          corpAdvancementSacrificeQuote: structuredClone(
+            corpAdvancementSacrificeQuote(action)!,
+          ),
+        }
+      : {}),
+    ...(corpInstalledCardCostQuote(action)
+      ? {
+          corpInstalledCardCostQuote: {
+            schemaVersion: action.corpInstalledCardCostQuote!.schemaVersion,
+            actionId: action.actionId,
+            stateVersion: action.expiresAtStateVersion,
+            sourceCardId: action.corpInstalledCardCostQuote!.sourceCardId,
+            sacrificedCardId:
+              action.corpInstalledCardCostQuote!.sacrificedCardId,
+            sourceServerId: action.corpInstalledCardCostQuote!.sourceServerId,
+            assumption: action.corpInstalledCardCostQuote!.assumption,
+            targets: action.corpInstalledCardCostQuote!.targets.map((t) => ({
+              cardId: t.cardId,
+              ...(t.advancementRequirement !== undefined
+                ? { advancementRequirement: t.advancementRequirement }
+                : {}),
+            })),
+            removedInstalledCardIds: [
+              ...action.corpInstalledCardCostQuote!.removedInstalledCardIds,
+            ],
+            handLimitBefore: action.corpInstalledCardCostQuote!.handLimitBefore,
+            handLimitAfter: action.corpInstalledCardCostQuote!.handLimitAfter,
+            ...(action.corpInstalledCardCostQuote!.cleanupOptionIds
+              ? {
+                  cleanupOptionIds: [
+                    ...action.corpInstalledCardCostQuote!.cleanupOptionIds!,
+                  ],
+                }
+              : {}),
+          },
+        }
+      : {}),
     ...(prepaidRunQuote ? { runnerPrepaidRunQuote: prepaidRunQuote } : {}),
     ...(incomeRepairQuote
       ? { maintenanceIncomeRepairQuote: incomeRepairQuote }
@@ -4464,6 +4660,12 @@ function sanitizeSubroutineTargets(
 
 function sanitizeCost(cost: Cost): Cost {
   if (
+    cost.trashInstalledCardId !== undefined &&
+    (typeof cost.trashInstalledCardId !== "string" ||
+      !cost.trashInstalledCardId.length)
+  )
+    throw Error("invalid_installed_card_sacrifice_cost");
+  if (
     cost.derezCardId !== undefined &&
     (typeof cost.derezCardId !== "string" || !cost.derezCardId.length)
   )
@@ -4481,6 +4683,9 @@ function sanitizeCost(cost: Cost): Cost {
   )
     throw Error("invalid_maintenance_cost_source");
   return {
+    ...(cost.trashInstalledCardId
+      ? { trashInstalledCardId: cost.trashInstalledCardId }
+      : {}),
     ...(cost.derezCardId !== undefined
       ? { derezCardId: cost.derezCardId }
       : {}),
@@ -4696,6 +4901,40 @@ function sanitizePublicPayload(
   return result;
 }
 
+function sanitizeCorpRunnerWindowRisk(
+  quote: CorpRunnerWindowRiskProjection,
+  baseVersion: number,
+): CorpRunnerWindowRiskProjection {
+  if (!quote || typeof quote.complete !== "boolean")
+    throw new Error("Missing Corp native Runner-window risk quote.");
+  if (!quote.complete) {
+    if (typeof quote.reason !== "string")
+      throw new Error("Invalid Corp Runner-window risk boundary.");
+    return { complete: false, reason: quote.reason };
+  }
+  if (
+    (quote.additionalActions !== 0 && quote.additionalActions !== 1) ||
+    quote.projectedView?.side !== "corp" ||
+    quote.projectedView.activeSide !== "runner" ||
+    quote.projectedView.timingPoint !== "runner_action.main" ||
+    quote.projectedView.stateVersion !== baseVersion + quote.additionalActions
+  )
+    throw new Error("Invalid Corp native Runner-window risk binding.");
+  const {
+    legalActions: _actions,
+    publicEvents: _events,
+    ...projectedView
+  } = sanitizePlayerView(
+    { ...quote.projectedView, legalActions: [], publicEvents: [] },
+    [],
+  );
+  return {
+    complete: true,
+    additionalActions: quote.additionalActions,
+    projectedView,
+  };
+}
+
 function sanitizeLegalActionPayload(
   action: LegalAction,
 ): NonNullable<LegalAction["payload"]> {
@@ -4730,6 +4969,180 @@ function sanitizeLegalActionPayload(
   const result: NonNullable<LegalAction["payload"]> = {
     ...sanitizeAllowedPrimitiveRecord(payload, LEGAL_ACTION_PAYLOAD_KEYS),
   };
+  if (payload.corpActionRiskProjectionJson !== undefined) {
+    if (
+      action.side !== "corp" ||
+      action.timingPoint !== "corp_action.main" ||
+      typeof payload.corpActionRiskProjectionJson !== "string"
+    )
+      throw new Error("Invalid Corp current-action risk quote surface.");
+    const quote = JSON.parse(
+      payload.corpActionRiskProjectionJson,
+    ) as CorpActionRiskProjection;
+    if (
+      quote?.schemaVersion !== CORP_ACTION_RISK_VERSION ||
+      quote.actionId !== action.actionId ||
+      quote.stateVersion !== action.expiresAtStateVersion ||
+      typeof quote.complete !== "boolean"
+    )
+      throw new Error("Invalid Corp current-action risk quote binding.");
+    const binding = {
+      schemaVersion: quote.schemaVersion,
+      stateVersion: quote.stateVersion,
+      actionId: quote.actionId,
+    };
+    if (quote.complete) {
+      if (
+        quote.projectedView?.side !== "corp" ||
+        quote.projectedView.stateVersion !== quote.stateVersion + 1
+      )
+        throw new Error("Invalid Corp current-action risk quote projection.");
+      const {
+        legalActions: _actions,
+        publicEvents: _events,
+        ...projectedView
+      } = sanitizePlayerView(
+        { ...quote.projectedView, legalActions: [], publicEvents: [] },
+        [],
+      );
+      const runnerWindow = sanitizeCorpRunnerWindowRisk(
+        quote.runnerWindow,
+        quote.stateVersion + 1,
+      );
+      const agendaInstallContinuations = quote.agendaInstallContinuations?.map(
+        (continuation) => {
+          if (
+            typeof continuation.agendaCardId !== "string" ||
+            typeof continuation.targetServerId !== "string" ||
+            !Number.isSafeInteger(continuation.clickCost) ||
+            continuation.clickCost < 0 ||
+            !Number.isSafeInteger(continuation.creditCost) ||
+            continuation.creditCost < 0 ||
+            !projectedView.own.gripOrHq.some(
+              (card) =>
+                card.instanceId === continuation.agendaCardId &&
+                card.type === "agenda",
+            )
+          )
+            throw new Error("Invalid Corp agenda risk continuation binding.");
+          const continuationBinding = {
+            agendaCardId: continuation.agendaCardId,
+            targetServerId: continuation.targetServerId,
+            clickCost: continuation.clickCost,
+            creditCost: continuation.creditCost,
+          };
+          if (!continuation.complete)
+            return {
+              ...continuationBinding,
+              complete: false as const,
+              reason: continuation.reason,
+            };
+          if (
+            continuation.projectedView?.side !== "corp" ||
+            continuation.projectedView.stateVersion !== quote.stateVersion + 2
+          )
+            throw new Error("Invalid Corp agenda risk continuation frame.");
+          const {
+            legalActions: _nextActions,
+            publicEvents: _nextEvents,
+            ...nextView
+          } = sanitizePlayerView(
+            {
+              ...continuation.projectedView,
+              legalActions: [],
+              publicEvents: [],
+            },
+            [],
+          );
+          return {
+            ...continuationBinding,
+            complete: true as const,
+            projectedView: nextView,
+            runnerWindow: sanitizeCorpRunnerWindowRisk(
+              continuation.runnerWindow,
+              quote.stateVersion + 2,
+            ),
+          };
+        },
+      );
+      result.corpActionRiskProjectionJson = JSON.stringify({
+        ...binding,
+        complete: true,
+        projectedView,
+        runnerWindow,
+        ...(agendaInstallContinuations ? { agendaInstallContinuations } : {}),
+      });
+    } else {
+      if (typeof quote.reason !== "string")
+        throw new Error("Missing Corp current-action risk boundary.");
+      result.corpActionRiskProjectionJson = JSON.stringify({
+        ...binding,
+        complete: false,
+        reason: quote.reason,
+      });
+    }
+  }
+  if (payload.corpAgendaInstallRiskProjectionJson !== undefined) {
+    if (
+      action.side !== "corp" ||
+      action.type !== "install_card" ||
+      action.payload?.placement !== "root" ||
+      typeof payload.corpAgendaInstallRiskProjectionJson !== "string"
+    )
+      throw new Error("Invalid Corp agenda-install risk quote surface.");
+    const quote = JSON.parse(
+      payload.corpAgendaInstallRiskProjectionJson,
+    ) as CorpAgendaInstallRiskProjection;
+    if (
+      quote?.schemaVersion !== CORP_AGENDA_INSTALL_RISK_VERSION ||
+      quote.actionId !== action.actionId ||
+      quote.stateVersion !== action.expiresAtStateVersion ||
+      quote.agendaCardId !== action.source ||
+      quote.targetServerId !== payload.serverId ||
+      typeof quote.complete !== "boolean"
+    )
+      throw new Error("Invalid Corp agenda-install risk quote binding.");
+    const binding = {
+      schemaVersion: quote.schemaVersion,
+      stateVersion: quote.stateVersion,
+      actionId: quote.actionId,
+      agendaCardId: quote.agendaCardId,
+      targetServerId: quote.targetServerId,
+    };
+    if (quote.complete) {
+      if (
+        quote.projectedView?.side !== "corp" ||
+        quote.projectedView.stateVersion !== quote.stateVersion + 1
+      )
+        throw new Error("Invalid Corp agenda-install risk quote projection.");
+      const {
+        legalActions: _actions,
+        publicEvents: _events,
+        ...projectedView
+      } = sanitizePlayerView(
+        { ...quote.projectedView, legalActions: [], publicEvents: [] },
+        [],
+      );
+      result.corpAgendaInstallRiskProjectionJson = JSON.stringify({
+        ...binding,
+        complete: true,
+        projectedServerId: quote.projectedServerId,
+        projectedView,
+        runnerWindow: sanitizeCorpRunnerWindowRisk(
+          quote.runnerWindow,
+          quote.stateVersion + 1,
+        ),
+      });
+    } else {
+      if (typeof quote.reason !== "string")
+        throw new Error("Missing Corp agenda-install risk boundary.");
+      result.corpAgendaInstallRiskProjectionJson = JSON.stringify({
+        ...binding,
+        complete: false,
+        reason: quote.reason,
+      });
+    }
+  }
   if (
     action.side === "corp" &&
     action.type === "trigger_ability" &&
@@ -4976,4 +5389,75 @@ function sanitizeCardSearchPresentation(
       ? { temporaryReturnAtEndOfTurn: value.temporaryReturnAtEndOfTurn }
       : {}),
   };
+}
+
+function sanitizeCorpRootInstallOptionQuotes(action: LegalAction) {
+  const keys = [
+    "schemaVersion",
+    "condition",
+    "stage",
+    "actionId",
+    "stateVersion",
+    "choiceId",
+    "optionId",
+    "sourceCardInstanceId",
+    "sourceDefinitionId",
+    "sourceServerId",
+    "sourceInstallCost",
+    "sourceRezCredits",
+    "rootOrder",
+    "iceOrder",
+    "kind",
+  ];
+  const closed = (v: object, allowed: string[]) =>
+    Object.keys(v).every((k) => allowed.includes(k));
+  return action.corpRootInstallOptionQuotes!.map((q) => {
+    const receiver = (r: object) =>
+      closed(r, [
+        "cardInstanceId",
+        "definitionId",
+        "beforeCredits",
+        "afterCredits",
+      ]);
+    if (
+      !closed(q, [
+        ...keys,
+        ...(q.kind === "unavailable"
+          ? ["reason"]
+          : q.kind === "local_ice_rez_discount"
+            ? ["subtypeOptions"]
+            : q.kind === "local_root_trash_tax"
+              ? ["receivers"]
+              : ["activationCredits", "capabilityKey", "donors"]),
+      ]) ||
+      q.actionId !== action.actionId ||
+      q.stateVersion !== action.expiresAtStateVersion ||
+      action.type !== "resolve_choice" ||
+      !q.choiceId ||
+      !q.optionId ||
+      q.stage !== "prepare_source_install" ||
+      !q.sourceInstallCost ||
+      !closed(q.sourceInstallCost, ["clicks", "credits"]) ||
+      (q.kind === "local_ice_rez_discount" &&
+        q.subtypeOptions.some(
+          (o) =>
+            !closed(o, ["subtype", "receivers"]) ||
+            o.receivers.some((r) => !receiver(r)),
+        )) ||
+      (q.kind === "local_root_trash_tax" &&
+        q.receivers.some((r) => !receiver(r))) ||
+      (q.kind === "run_start_ice_move" &&
+        q.donors.some(
+          (d) =>
+            !closed(d, [
+              "cardInstanceId",
+              "definitionId",
+              "serverId",
+              "icePosition",
+            ]),
+        ))
+    )
+      throw Error("corp_root_install_option_quote_invalid");
+    return structuredClone(q);
+  });
 }

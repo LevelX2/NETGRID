@@ -8,6 +8,8 @@ import {
   isCanonicalCapabilityId,
   ORIGINALSET_DEFAULT_DECKS,
   CORP_AGENDA_INSTALL_SCORE_HORIZON_QUOTE_SCHEMA_VERSION,
+  CORP_AGENDA_INSTALL_RISK_VERSION,
+  CORP_ACTION_RISK_VERSION,
   type AiDecisionInput,
   type AiDifficulty,
   type LegalAction,
@@ -169,13 +171,29 @@ export function bindSyntheticAgendaInstallQuotes(
   const stateVersion = input.playerView.stateVersion;
 
   for (const action of input.legalActions) {
+    // These structural unit inputs have no native after-state. Declare that
+    // boundary for current Corp main actions instead of inventing future facts.
+    if (
+      input.playerView.timingPoint === "corp_action.main" &&
+      action.side === "corp" &&
+      action.expiresAtStateVersion === stateVersion &&
+      (action.payload?.corpActionRiskProjectionJson === undefined || options.refreshExisting)
+    ) {
+      action.payload = {
+        ...action.payload,
+        corpActionRiskProjectionJson: JSON.stringify({
+          schemaVersion: CORP_ACTION_RISK_VERSION,
+          stateVersion,
+          actionId: action.actionId,
+          complete: false,
+          reason: "information_boundary",
+        }),
+      };
+    }
     if (
       action.side !== "corp" ||
       action.type !== "install_card" ||
-      action.payload?.placement !== "root" ||
-      (action.payload?.agendaInstallScoreHorizonQuoteSchemaVersion !==
-        undefined &&
-        !options.refreshExisting)
+      action.payload?.placement !== "root"
     ) {
       continue;
     }
@@ -206,6 +224,23 @@ export function bindSyntheticAgendaInstallQuotes(
     ) {
       action.expiresAtStateVersion = stateVersion;
     }
+
+    // This hand-built unit model does not declare a native after-state. Keep
+    // that information boundary explicit; complete routes are proven by the
+    // real-Engine fixtures, never by copying current quotes into a fake future.
+    if (action.payload.corpAgendaInstallRiskProjectionJson === undefined || options.refreshExisting) {
+      action.payload.corpAgendaInstallRiskProjectionJson = JSON.stringify({
+        schemaVersion: CORP_AGENDA_INSTALL_RISK_VERSION,
+        stateVersion,
+        actionId: action.actionId,
+        agendaCardId: agenda.instanceId,
+        targetServerId: serverId,
+        complete: false,
+        reason: "information_boundary",
+      });
+    }
+    if (action.payload.agendaInstallScoreHorizonQuoteSchemaVersion !== undefined && !options.refreshExisting)
+      continue;
 
     const actionClicks = action.costs.reduce(
       (sum, cost) => sum + (cost.clicks ?? 0),

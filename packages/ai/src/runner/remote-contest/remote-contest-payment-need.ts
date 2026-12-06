@@ -138,6 +138,7 @@ function projectCoverageGapForPayment(
     );
   // Historical preparation quotes are not current payment authority.
   delete gap.installCreditPreparation;
+  delete gap.preInstallIncome;
   delete gap.heapRecoveryPreparation;
   return gap;
 }

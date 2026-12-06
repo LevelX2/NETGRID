@@ -126,7 +126,12 @@ export function assessTraceBidCandidates(
     effect !== undefined &&
     effect.type !== "none" &&
     effect.type !== "add_tags_by_trace_margin_over_runner_link"
-      ? maximumRunnerStrength + (profile === "classic_blind_corp_ties" ? 0 : 1)
+      ? Math.max(
+          0,
+          maximumRunnerStrength +
+            (profile === "classic_blind_corp_ties" ? 0 : 1) -
+            (trace.baseStrengthBonus ?? 0),
+        )
       : undefined;
   // Once every public response loses to a fixed effect, additional spend has
   // no outcome delta. Blind variation must not reintroduce dominated bids.
@@ -309,7 +314,10 @@ function corpSuccessProbability(input: {
         );
   const tieAdjustment = input.profile === "classic_blind_corp_ties" ? 0 : -1;
   const maximumDefeatedRunnerBid =
-    input.bid - input.currentLink + tieAdjustment;
+    input.bid +
+    (input.input.playerView.trace?.baseStrengthBonus ?? 0) -
+    input.currentLink +
+    tieAdjustment;
   return clamp01(
     (maximumDefeatedRunnerBid + 1) / (visibleRunnerBidCapacity + 1),
   );
@@ -367,7 +375,10 @@ function runnerPreventionProbability(input: {
       Math.floor(input.input.playerView.trace!.visibleOpponentBidCapacity),
     ),
   );
-  const runnerStrength = input.currentLink + input.runnerLinkDelta;
+  const runnerStrength =
+    input.currentLink +
+    input.runnerLinkDelta -
+    (input.input.playerView.trace?.baseStrengthBonus ?? 0);
   const maximumPreventedCorpBid =
     input.profile === "classic_blind_corp_ties"
       ? runnerStrength - 1
@@ -788,6 +799,7 @@ function runnerMinimumSafeStrength(input: {
   if (dangerousCorpBidCapacity === undefined) return undefined;
   const strengthNeeded =
     dangerousCorpBidCapacity +
+    (input.input.playerView.trace?.baseStrengthBonus ?? 0) +
     (input.profile === "classic_blind_corp_ties" ? 1 : 0);
   return strengthNeeded;
 }

@@ -118,6 +118,18 @@ vollständigen Effekt. Einmal durchwischen verwendet „Ziehe 3 Karten“ bezieh
 Darstellungsangaben stammen aus der eigenen Engine-Aktionsprojektion;
 verdeckte ICE-Namen bleiben auf die Korp-Ansicht begrenzt.
 
+Die Sprache der Aktionslabels folgt der Oberflächensprache, unabhängig von
+der gewählten Kartenbild- und Regeltextsprache. Kartenspezifische Zuordnungen
+verwenden die kanonische Capability-ID in der gemeinsamen Aktionspräsentation.
+`app/card-context-action-labels.test.tsx` prüft dafür die beiden Makler-Aktionen
+mit echten nativen und nummerierten Angeboten im gerenderten Kartenmenü und
+in der Aktionsdarstellung in DE/EN/FR bei englischer Kartensprache.
+Die deutsche Capability-Zuordnung enthält alle veröffentlichten
+`capabilityText.actionLabel`-Einträge. Die katalogweite Regression in
+`i18n/card-capability-action-translations.test.ts` bindet jeden Eintrag an
+seinen deutschen CardSpec-Text; strukturierte Mengen und Ziele behalten
+ihre vorrangige gemeinsame Darstellung.
+
 Alle aktiven Zonen einschließlich HQ, Grip, Heap und Archives binden ihre
 Kartenmenüs über `useBoardCardActionLabel(view)` an `boardCardActionLabel`.
 `runAwareActionButtonLabel` verwendet für die Aktionsliste denselben
@@ -134,6 +146,13 @@ Unbekanntes ICE erhält nur seine öffentliche Position, ohne Titelauflösung.
 Bekanntem ICE muss ein sichtbarer Name zugeordnet sein; eine fehlende Bindung
 scheitert ausdrücklich. Strukturierte Rezvarianten bleiben auch bei identischem
 Ziel unterscheidbar. Autorenlabels werden dafür nicht als Datenquelle geparst.
+Operationen mit `traceSuccessTargetCardId` verwenden in Handkartenmenüs und
+Aktionslisten denselben Ressourcenziel-Formatter. Bekannte Ziele zeigen ihren
+lokalisierten Namen und bei gleichen Kopien den vorhandenen Instanzmarker.
+Verdeckte Ressourcen zeigen nur ihre nummerierte öffentliche Slotposition.
+Fehlende Ziele oder Slotbindungen scheitern ausdrücklich. Die Menüregression
+prüft beide nativen Angebote und das nummerierte Matchangebot in DE/EN/FR;
+private Ressourcenidentitäten werden dafür nicht aufgelöst.
 Operationen mit der strukturierten Effektkennung
 `rez_installed_ice_with_credit_reduction` benennen unmittelbar den ausgeführten
 Rez, beispielsweise „Rezzen: HQ ICE 1 · Bastion“. Die Aktionsliste verwendet
@@ -315,6 +334,23 @@ Beträge und angebotene variable Kosten wie `X`. Maßgeblich ist die gemeinsame
 [Credit-Layoutvorgabe](../card-rules/card-rule-text-formatting-spec.md#credit-symbol)
 für UI, Kartenbilder, Textkarten, Tooltips und Kostenbuttons.
 
+Chronik und Aktionsknöpfe verwenden gemeinsam
+`features/credits/CreditAmount.tsx`: eine schwarze Münze mit hellem gezacktem
+Rand und dem vollständigen Betrag als weißer Zahl. In der Chronik gilt dies
+für Titel, Beschreibung, Chips und eingeblendeten Kartentext; erhalten,
+bezahlt und verloren bleiben ausdrücklich sichtbar. Die Einheit erscheint
+im Tooltip und im zugänglichen Namen der Münze. Die lokalisierten
+Ausgangstexte bleiben vollständig erhalten. Öffentlich gebundene Kartennamen
+werden vor der Betragsdarstellung abgetrennt und unverändert angezeigt.
+Kostenknöpfe setzen den Betrag in die Münze, ohne goldene Münze oder weitere
+Betragszahl daneben; Aktions- und Wartungskosten behalten ihre eigenen Symbole.
+
+Gerenderte Regressionen prüfen die Münzbeträge, ihre zugänglichen Namen und
+den sichtbaren Text getrennt. Semantische Satzvergleiche verwenden
+`test-utils/credit-markup.ts`, um Münzen als ihre zugänglichen Namen zu lesen.
+`features/credits/CreditAmount.test.tsx` sichert DE/EN/FR, alle Chronikstufen,
+unveränderte Kartennamen und gemeinsame Kostenknöpfe ab.
+
 [Subroutinen](../card-rules/card-rule-text-formatting-spec.md#ice-subroutines)
 beginnen links mit einer eigenen Symbolspalte. Der Text ist linksbündig;
 umgebrochene Folgezeilen stehen unter dem Text der ersten Zeile.
@@ -351,6 +387,22 @@ mit dem Multiplikator aus seinem sichtbaren `ice_mark_modifier`. Ein Marker
 ergibt ×2, zwei Marker ergeben ×3. Der Tooltip erklärt die Wiederholung der
 eigenen Subroutinen und nennt die Gesamtzahl aus `effectiveRunQuote`, wenn
 sie vorliegt. Unter der gewerteten Korp-Agenda steht der Effekt der Wertung.
+
+Zusätzlich gewährte Run-Ende-Subroutinen erscheinen mit Subroutinensymbol und
+additiver Anzahl („+1“, „+2“) in derselben Badgefläche. Quelle, aktuelle
+Subroutinenpositionen und Wirkung im lokalisierten Tooltip stammen aus den
+attribuierten Subroutinen der `effectiveRunQuote`; die UI leitet keine
+Kartenbedingungen nach. Gleichartige Beiträge derselben Quellenkarte werden
+gezählt. So zeigt Betrieb auf Verschleiß je gewerteter Kopie einen Beitrag,
+unabhängig von der Verschleißmenge. Reparatur, Derezzen und Überlastung
+aktualisieren die Anzeige mit der Spieleransicht. Bereits über Serverbadges
+angezeigte Quellen binden ihre `sourceDefinitionId` und erscheinen nicht
+doppelt. Multiplikatoren wie Ice Transmutation bleiben getrennt. Verdeckte
+Karten, Vorschauen und Ablagezonen zeigen keinen solchen Zustandsbonus.
+`features/cards/AdditionalIceEndRunBadges.test.tsx` prüft die native
+Agenda- und Reparaturfolge, Stapelung, Kombinationen und DE/EN/FR aus beiden
+Spielersichten. Die gemeinsamen Tooltip-Auslöser unterstützen Zeigerkontakt,
+Tastaturfokus und Anheften.
 
 Während eines Runs verwendet die Kartenanzeige für bekanntes, gerezztes ICE
 an der aktuellen oder einer noch kommenden Position die `encounterStrength`
@@ -411,6 +463,11 @@ Ansicht oder außerhalb sowie Escape schließen sie. Das gilt auch für die
 Tisch-Bibliothek; Karten werden dort per Drag-and-drop hinzugefügt.
 Chronikgruppen behalten beim Voranstellen neuer Einträge den ältesten
 Eintrag als Teil ihres React-Schlüssels.
+Run-Gruppen zeigen vor dem Text dasselbe Fort-Symbol wie das Spielbrett für
+HQ, F&E, Archiv oder Zusatz-Fort. Die Identität stammt aus der öffentlichen
+`serverId` beziehungsweise bei Umleitung aus `selectedServerId` und bleibt
+für alle Einträge der Gruppe gebunden; Beschriftungen werden dafür nicht
+geparst. Ein- und Ausklappen bleibt über die gesamte Überschrift möglich.
 
 Die aktuelle Stufe hebt ihren Namen mit fetter Schrift und ihre Symbole
 mit höherer Deckkraft und Strichstärke hervor. Die zusätzliche Umrandung
@@ -458,21 +515,36 @@ Effekt; jede fällige Karte zeigt ihren lokalisierten Namen, ihren verfügbaren
 Regeltext und „Effekt auslösen“. Die Auswahl ist zusätzlich zu den
 Spielfeldmarkierungen direkt in der Aktionsfläche bedienbar.
 
-„Immer zuerst“, „Immer zuletzt“ und „Jedes Mal fragen“ sind dort und im
+„Vorher“, „Egal“, „Jedes Mal fragen“ und „Nachher“ sind dort und im
 Kartenmenü bekannt gebundener eigener Quellen verfügbar. Die Engine liefert
 dafür `VisibleCard.turnStartOrderSide`; auch eine Quelle ohne aktuelle Aktion
 oder heute erfüllte Bedingung behält ihr Präferenzmenü. Die Einstellung wird
 pro Partie, Spielerseite und Karteninstanz lokal im Browser gespeichert;
 sie gilt nicht für alle gleichnamigen Kopien oder andere Geräte.
 
-Die Präferenz ordnet zuerst → ohne Vorgabe → zuletzt. Nur ein eindeutig
-nächster Kandidat wird über die unveränderte aktuelle LegalAction und ihre
-gebundenen Choice-/Options-IDs übermittelt. Gleichstände bleiben manuell.
+Die Präferenz ordnet Vorher → Egal → Jedes Mal fragen → Nachher. Die drei
+automatischen Gruppen wählen bei mehreren Quellen die kleinste gebundene
+Karteninstanz-ID in fester Zeichenreihenfolge. „Egal“ ist eine ausdrückliche
+Erlaubnis zur automatischen Reihenfolge; eine fehlende Einstellung bedeutet
+„Jedes Mal fragen“. Auch eine einzelne solche Quelle bleibt bei einer
+angebotenen Reihenfolgefrage manuell. Die Auswahl verwendet ausschließlich
+die unveränderte aktuelle LegalAction und ihre gebundenen Choice-/Options-IDs.
 Ziel-, Zahlungs- und Verzichtsauswahlen werden nie mitbeantwortet. Ein
 laufender oder bereits übermittelter Auftrag wird nicht doppelt gesendet.
 Lade-/Speicherfehler halten die automatische Wahl an und zeigen einen
 sichtbaren Hinweis samt ausdrücklichem Zurücksetzen. Die Regression liegt
 in `features/actions/turn-start-order.test.tsx`.
+
+Die Chronik bündelt benachbarte öffentliche Zugbeginn-Auszahlungen
+verschiedener Kopien derselben Quelle in einer Summenzeile. Die Anzahl,
+der tatsächliche Gesamtbetrag und bekannte Fortbeträge stehen bereits im
+einfachen Modus; native `details`/`summary` öffnen die einzelnen Ereignisse
+in ihrer Auflösungsreihenfolge. Eine Zahlung, andere Quelle, Zuggrenze,
+Ereignislücke oder private Wirkung unterbricht die Zusammenfassung.
+`features/chronicle/turn-start-income.test.tsx` prüft tatsächliche Auszahlungen,
+eine ausgefallene Kopie und die geschlossene Detailansicht in DE/EN/FR aus
+beiden Sichten. Offene Reihenfolgefragen verschwinden nach ihrer gebundenen
+Auflösung aus der normalen Ergebnisanzeige.
 
 Auch einfache Entscheidungen im `LegalActionsPanel` zeigen vor der Frage
 die auslösende Karte als „Ausgelöst durch“. Der Titel kommt ausschließlich
@@ -482,6 +554,15 @@ gebundene Quelle die Präsentation, scheitert die Anzeige ausdrücklich.
 `features/actions/decision-source.test.tsx` prüft die native Wartungsentscheidung
 von Wieder am Netz und das nummerierte Matchangebot in DE/EN/FR unabhängig
 von der Kartensprache.
+
+Auswahlaufforderungen und Antwortoptionen verwenden ebenfalls die
+Oberflächensprache. Feste deutsche Dialogtexte folgen dem Produktglossar und
+den deutschen CardSpec-Titeln. Bekannte Kartenziele in einfachen Entscheidungen
+und beim Trashen für Credits verwenden die gemeinsame Titelauflösung;
+gebundene Quellenvarianten bleiben erhalten, unbekannte Identitäten werden
+nicht aufgelöst. `i18n/choice-dialog-german.test.tsx` prüft die festen Texte
+sowie echte Pfandleih- und Pattel-Auswahlen im gerenderten Dialog mit nativen
+und nummerierten Angeboten bei englischer Kartensprache.
 
 `CardChoicePanel` zeigt die auslösende bekannte Karte prominent im gemeinsamen
 Kopf; eine Auswahl ohne Kartenquelle nennt die Spielregel. Darunter stehen

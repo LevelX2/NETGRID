@@ -52,7 +52,10 @@ function facts(input: AiDecisionInput) {
 export function optionalGripInstallDevelopments(
   input: AiDecisionInput,
   candidates: readonly ActionSemanticCandidate[],
-  hand: readonly RunnerHandDevelopmentEvaluation[],
+  evaluateOption: (
+    optionId: string,
+    memory?: import("../../runtime/runner-program-install-trash-policy").RunnerProgramInstallTrashAssessment,
+  ) => readonly RunnerHandDevelopmentEvaluation[],
   assess: RunnerDevelopmentInstallServices["assessCard"],
 ): RunnerDevelopmentSignal[] {
   const f = facts(input);
@@ -67,9 +70,6 @@ export function optionalGripInstallDevelopments(
     throw Error("runner_optional_grip_install_semantics_missing");
   const ranked = f.choice.options
     .flatMap((option) => {
-      const evaluation = hand.find((e) => e.cardInstanceId === option.value);
-      if (!evaluation)
-        throw Error("runner_optional_grip_install_hand_evaluation_missing");
       const quote = option.runnerInstallAction!;
       const memory = quote.payload?.runnerProgramTrashBeforeInstall === true;
       const assessment = memory ? assess(input, option.card!) : undefined;
@@ -82,9 +82,16 @@ export function optionalGripInstallDevelopments(
             assessment.requiredMemoryToFree)
       )
         return [];
-      const fit =
-        evaluation.persistentInstallEvaluation?.finalInstallFit ??
-        evaluation.priority;
+      const evaluation = evaluateOption(option.id, assessment).find(
+        (e) => e.cardInstanceId === option.value,
+      );
+      if (!evaluation)
+        throw Error("runner_optional_grip_install_hand_evaluation_missing");
+      if (!evaluation.persistentInstallEvaluation)
+        throw Error(
+          "runner_optional_grip_install_persistent_evaluation_missing",
+        );
+      const fit = evaluation.persistentInstallEvaluation.finalInstallFit;
       if (fit <= 0) return [];
       return [
         {

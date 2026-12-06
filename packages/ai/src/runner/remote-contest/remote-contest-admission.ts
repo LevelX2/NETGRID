@@ -1,5 +1,8 @@
 import { type AiDecisionInput } from "@netgrid/shared";
 import type { RunnerRunTargetEvaluation } from "../../runner-run-target-evaluation";
+import type { RunnerEconomyPosture } from "../../runner-run-target-evaluation";
+import type { ActionSemanticCandidate } from "../../action-semantic-candidate-types";
+import { exactBasicLiquidCreditCandidate } from "../../actions/action-candidate-facts";
 import {
   runnerHasCurrentBasicProbeAction,
   runnerObservedFreeStopEventId,
@@ -14,6 +17,38 @@ import {
   type RunnerDamageThreatAssessment,
 } from "../../runner-damage-threat-assessment";
 import { terminalRandomBreakRescueForRun } from "./remote-contest-random-break-rescue";
+
+/** More cash before the last uncertain attack, without pricing hidden ICE. */
+export function runnerTerminalRemoteLiquidityPreparationTarget(
+  input: AiDecisionInput,
+  economy: RunnerEconomyPosture,
+  evaluation: RunnerRunTargetEvaluation,
+  candidates: readonly ActionSemanticCandidate[],
+): number | undefined {
+  if (
+    input.playerView.own.clicks <= 1 ||
+    evaluation.runActionProjection.sourceKind !== "basic_action" ||
+    evaluation.runActionProjection.structure !== "direct_start_run" ||
+    !runnerTerminalRemoteContestIsDirectlyMandatory(input, evaluation) ||
+    evaluation.pathPassability !== "reachable" ||
+    evaluation.routeQuote?.reachability !== "conditional_access" ||
+    evaluation.routeQuote.unknownIceCount <= 0 ||
+    evaluation.creditsAfterRun < 0 ||
+    !candidates.some(
+      (candidate) =>
+        candidate.actorSide === "runner" &&
+        candidate.stateVersion === input.playerView.stateVersion &&
+        exactBasicLiquidCreditCandidate(candidate),
+    )
+  )
+    return undefined;
+  const credits = input.playerView.own.credits;
+  const target = Math.min(
+    economy.desiredCreditReserve,
+    credits + input.playerView.own.clicks - 1,
+  );
+  return target > credits ? target : undefined;
+}
 
 export function runnerRemoteRepeatedFreeStopEvidence(
   input: AiDecisionInput,

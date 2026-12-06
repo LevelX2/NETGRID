@@ -22,6 +22,7 @@ import {
 import de from "../../messages/de.json";
 import en from "../../messages/en.json";
 import fr from "../../messages/fr.json";
+import { accessibleCreditMarkup } from "../../test-utils/credit-markup";
 import { ChroniclePanel } from "./ChroniclePanel";
 
 const messages = { de, en, fr };
@@ -135,7 +136,7 @@ describe.each(["de", "en", "fr"] as const)(
         );
         expect(html.match(/class="chronicleEntry /g)).toHaveLength(1);
         expect(html.match(/class="chronicleCardName/g)).toHaveLength(1);
-        expect(html).toContain(expectedTitles[locale].split(" · ")[1]);
+        expect(accessibleCreditMarkup(html)).toContain(expectedTitles[locale].split(" · ")[1]);
         expect(operation).toEqual(before);
       },
     );

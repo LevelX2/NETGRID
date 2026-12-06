@@ -1,4 +1,11 @@
 import { isRemoteServerId } from "@netgrid/shared";
+import { compareCorpAgendaInstallWindow } from "./score-agenda-window-comparison";
+import type { CorpResidentScoreDefenseBinding } from "./corp-score-defense-continuity";
+import { corpScoreRouteIdentityKey } from "./corp-score-defense-continuity";
+import {
+  corpScoringProtectionAssessment,
+  corpScoringFactView,
+} from "../defense/agenda-install-risk-projection";
 import { candidateTargetIds } from "../../actions/action-candidate-facts";
 import {
   CORP_AGENDA_INSTALL_SCORE_HORIZON_QUOTE_SCHEMA_VERSION,
@@ -150,6 +157,8 @@ export function corpRemoteCreationLockRemovalAction(
 export function corpNextTurnScoreContinuationProjects(
   input: AiDecisionInput,
   candidates: readonly ActionSemanticCandidate[],
+  residentScoreDefenseBinding?: CorpResidentScoreDefenseBinding,
+  residentProjectIdentities?: ReadonlyMap<string, string>,
 ): CorpScoreProjectSignal[] {
   const scoreline = corpScorelineFeasibilityForDecisionInput(input);
   return input.playerView.servers.flatMap((server) =>
@@ -236,7 +245,12 @@ export function corpNextTurnScoreContinuationProjects(
             continuationFundingGap <= input.playerView.own.clicks));
       return [
         {
-          projectId: corpScoreProjectId(agenda.instanceId, server.id),
+          projectId: corpScoreProjectId(
+            agenda.instanceId,
+            server.id,
+            residentScoreDefenseBinding,
+            residentProjectIdentities,
+          ),
           agendaDefinitionId: requireVisibleCardDefinition(
             input,
             agenda,
@@ -329,11 +343,9 @@ export function scoreProjectForCandidate(
   centralDefenseAllocation: CorpCentralDefenseAllocation | undefined,
   preferredDeckoutAgendaRecycleRouteAvailable: boolean,
   preparedScoreContinuationAvailable: boolean,
-  residentScoreDefenseBinding?: Readonly<{
-    agendaInstanceId: string;
-    serverId: string;
-  }>,
+  residentScoreDefenseBinding?: CorpResidentScoreDefenseBinding,
   recentlyCompromisedRemoteIds: ReadonlySet<string> = new Set(),
+  residentProjectIdentities?: ReadonlyMap<string, string>,
 ): CorpScoreProjectSignal[] {
   const obligationRemovalAction = input.legalActions.find(
     (action) =>
@@ -436,6 +448,8 @@ export function scoreProjectForCandidate(
     const projectId = corpScoreProjectId(
       candidate.sourceCardInstanceId ?? agendaDefinitionId,
       serverId,
+      residentScoreDefenseBinding,
+      residentProjectIdentities,
     );
     const sameTurnCloseout = corpScorelineActionCanCloseThisTurn(
       scorelineFeasibility,
@@ -460,6 +474,7 @@ export function scoreProjectForCandidate(
               scorelineFeasibility?.deadline === "current_turn_only",
           )
         : undefined;
+    const installProtection = corpScoringProtectionAssessment(protectionNeed);
     // A forced agenda discard creates a new, publicly accessible scoring
     // source in Archives. A legal remote target keeps the same card concealed
     // and preserves a bounded score attempt. An occupied remote requires a
@@ -651,6 +666,9 @@ export function scoreProjectForCandidate(
     const matureRemoteScoreHorizonCertification =
       !sameTurnCloseout &&
       !fundedProtectionSupportsExtendedScoreHorizon &&
+      installProtection?.knowledge === "known" &&
+      installProtection.fundedProtection &&
+      installProtection.protection.protectsScore &&
       serverId !== undefined
         ? corpMatureRemoteAffordableDefenseLayerCertification(
             input,
@@ -669,18 +687,6 @@ export function scoreProjectForCandidate(
       lastViableDeckoutMatchpointWindow ||
       lastDrawAgendaRecycleWindow ||
       deckoutAgendaFloodScoreWindow;
-    const remoteRequiresNearMatchpointMaturity =
-      !forcedAgendaDiscardRelief &&
-      !sameTurnCloseout &&
-      !lastViableDeckoutMatchpointWindow &&
-      !lastDrawAgendaRecycleWindow &&
-      !deckoutAgendaFloodScoreWindow &&
-      serverId !== undefined &&
-      serverId !== "new_remote" &&
-      input.playerView.opponent.agendaPoints + agendaPoints >=
-        input.playerView.agendaPointsToWin - 1 &&
-      (input.playerView.servers.find((server) => server.id === serverId)?.ice
-        .length ?? 0) < 2;
     const protectedNearTermScoreWindow =
       certifiedNearTermScoreHorizon &&
       corpScoreProtectionNeedIsSatisfied(
@@ -689,10 +695,34 @@ export function scoreProjectForCandidate(
         projectId,
         serverId,
       ) &&
-      protectionNeed?.baseline.knowledge === "known" &&
+      installProtection?.knowledge === "known" &&
       (!matchpointTarget ||
-        protectionNeed.baseline.agendaPointsAfterDefense + agendaPoints >=
+        installProtection.agendaPointsAfterDefense + agendaPoints >=
           input.playerView.agendaPointsToWin);
+    const installAction = input.legalActions.find(
+      (action) => action.actionId === candidate.actionId,
+    )!;
+    const agendaWindowComparison =
+      !sameTurnCloseout && scoreActionSemanticsKnown
+        ? compareCorpAgendaInstallWindow(
+            input,
+            installAction,
+            protectionNeed?.scoreReserve.creditBreakdown
+              .filter((reserve) =>
+                reserve.reserveId.startsWith("post_score_floor:"),
+              )
+              .reduce((sum, reserve) => sum + reserve.credits, 0) ?? 0,
+          )
+        : undefined;
+    const comparableContestedScoreWindow =
+      certifiedNearTermScoreHorizon &&
+      agendaWindowComparison?.knowledge === "known" &&
+      agendaWindowComparison.disposition !== "increases_access_exposure" &&
+      installProtection?.knowledge === "known" &&
+      installProtection.creditsAfterDefense >= 0 &&
+      installProtection.agendaPointsAfterDefense >= 0 &&
+      installProtection.preservesScoreCreditReserve &&
+      installProtection.preservesHardClickReserve;
     const continuedCampaignSlotRelease =
       certifiedNearTermScoreHorizon &&
       serverId !== undefined &&
@@ -702,6 +732,7 @@ export function scoreProjectForCandidate(
       input.playerView.own.clicks >=
         (boundedStagedScoreWindow ||
         protectedNearTermScoreWindow ||
+        comparableContestedScoreWindow ||
         continuedCampaignSlotRelease
           ? 1
           : 2) || deadlinePressure;
@@ -721,6 +752,8 @@ export function scoreProjectForCandidate(
       ) ||
       certifiedMatureRemoteScoreHorizon ||
       boundedStagedScoreWindow;
+    const admittedScoreWindow =
+      protectedScoreWindow || comparableContestedScoreWindow;
     const recentlyCompromisedTarget =
       !forcedAgendaDiscardRelief &&
       serverId !== undefined &&
@@ -728,6 +761,7 @@ export function scoreProjectForCandidate(
       recentlyCompromisedRemoteIds.has(serverId) &&
       !sameTurnCloseout &&
       !deckoutAgendaFloodScoreWindow &&
+      !comparableContestedScoreWindow &&
       !corpScoreProjectHasCurrentProtectionRequote(input, {
         ...(protectionNeed ? { protectionNeed } : {}),
         projectId,
@@ -743,10 +777,11 @@ export function scoreProjectForCandidate(
       lastDrawAgendaRecycleWindow ||
       deckoutAgendaFloodScoreWindow ||
       certifiedMatureRemoteScoreHorizon ||
-      accessPunishingScoreDeceptionWindow
+      accessPunishingScoreDeceptionWindow ||
+      comparableContestedScoreWindow
         ? 0
-        : protectionNeed?.baseline.knowledge === "known"
-          ? protectionNeed.baseline.minimumAdditionalCreditsToSatisfy
+        : installProtection?.knowledge === "known"
+          ? installProtection.minimumAdditionalCreditsToSatisfy
           : undefined;
     const feasible =
       sameTurnCloseout ||
@@ -755,9 +790,8 @@ export function scoreProjectForCandidate(
         scoreActionSemanticsKnown &&
         boundedScoreHorizon &&
         !recentlyCompromisedTarget &&
-        !remoteRequiresNearMatchpointMaturity &&
         developmentClickAvailable &&
-        protectedScoreWindow &&
+        admittedScoreWindow &&
         (fundingGap ?? 0) === 0);
     const routeAssessment: NonNullable<
       CorpScoreProjectSignal["routeAssessment"]
@@ -781,18 +815,19 @@ export function scoreProjectForCandidate(
                       ? "corp_score_protection_assessment_unknown"
                       : !developmentClickAvailable
                         ? "corp_last_click_score_install_deferred"
-                        : protectionNeed?.baseline.knowledge === "unknown"
+                        : installProtection?.knowledge === "unknown"
                           ? "corp_score_protection_assessment_unknown"
                           : fundingGap !== undefined && fundingGap > 0
                             ? "corp_score_protection_funding_gap"
-                            : remoteRequiresNearMatchpointMaturity
-                              ? "corp_near_matchpoint_remote_maturity_required"
-                              : lastViableDeckoutMatchpointWindow
-                                ? "corp_last_viable_deckout_matchpoint_install"
-                                : certifiedMatureRemoteScoreHorizon
-                                  ? "corp_engine_certified_mature_remote_score_install"
-                                  : boundedStagedScoreWindow
-                                    ? "corp_bounded_staged_score_install"
+                            : lastViableDeckoutMatchpointWindow
+                              ? "corp_last_viable_deckout_matchpoint_install"
+                              : certifiedMatureRemoteScoreHorizon
+                                ? "corp_engine_certified_mature_remote_score_install"
+                                : boundedStagedScoreWindow
+                                  ? "corp_bounded_staged_score_install"
+                                  : comparableContestedScoreWindow &&
+                                      !protectedNearTermScoreWindow
+                                    ? "corp_comparable_contested_score_window"
                                     : !protectedScoreWindow
                                       ? "corp_score_protection_required"
                                       : !boundedScoreHorizon
@@ -819,6 +854,7 @@ export function scoreProjectForCandidate(
           ? { lastDrawScoreSurvival: true }
           : {}),
         ...(protectionNeed ? { protectionNeed } : {}),
+        ...(agendaWindowComparison ? { agendaWindowComparison } : {}),
         ...(matureRemoteScoreHorizonCertification
           ? {
               scoreHorizonCertification: matureRemoteScoreHorizonCertification,
@@ -847,7 +883,7 @@ export function scoreProjectForCandidate(
         routeAssessment,
         evidenceCode: `${routeAssessment}:${serverId ?? "unbound"}${
           routeAssessment === "corp_score_protection_assessment_unknown"
-            ? `:${!scoreActionSemanticsKnown ? "missing_action_semantics" : protectionNeed?.baseline.knowledge === "unknown" ? protectionNeed.baseline.unknownReason : ""}`
+            ? `:${!scoreActionSemanticsKnown ? "missing_action_semantics" : installProtection?.knowledge === "unknown" ? installProtection.unknownReason : ""}`
             : routeAssessment === "corp_score_protection_funding_gap"
               ? `:${fundingGap}`
               : ""
@@ -884,7 +920,12 @@ export function scoreProjectForCandidate(
       return [];
     }
     const serverId = serverForInstalledCard(input, target);
-    const projectId = corpScoreProjectId(target, serverId);
+    const projectId = corpScoreProjectId(
+      target,
+      serverId,
+      residentScoreDefenseBinding,
+      residentProjectIdentities,
+    );
     const completeScoreCost = corpInstalledScoreResourceCost(
       input,
       installedCard,
@@ -1283,10 +1324,10 @@ function corpFundedProtectionSupportsExtendedScoreHorizon(
   serverId: string | undefined,
 ): boolean {
   if (!need || !serverId || serverId === "new_remote") return false;
-  const server = input.playerView.servers.find(
+  const server = corpScoringFactView(input, need)?.servers.find(
     (candidate) => candidate.id === serverId,
   );
-  const baseline = need.baseline;
+  const baseline = corpScoringProtectionAssessment(need)!;
   if (!server || baseline.knowledge !== "known") {
     return false;
   }
@@ -1634,7 +1675,7 @@ function candidateMatchesScoreConversionStep(
   candidate: ActionSemanticCandidate,
   step: CorpScoreConversionStep,
 ): boolean {
-  if (step.actionId === candidate.actionId) return true;
+  if (step.actionId !== undefined) return step.actionId === candidate.actionId;
   if (step.kind === "basic_advance")
     return (
       candidate.semanticActionType === "score.advance_card" &&
@@ -1724,7 +1765,8 @@ export function corpScoreProjectAssessmentIsUnknown(
 ): boolean {
   return (
     project.routeAssessment === "corp_score_protection_assessment_unknown" ||
-    project.protectionNeed?.baseline.knowledge === "unknown"
+    corpScoringProtectionAssessment(project.protectionNeed)?.knowledge ===
+      "unknown"
   );
 }
 
@@ -1830,7 +1872,18 @@ export function corpScoreHorizonCertificationIsCurrent(
 export function corpScoreProjectId(
   agendaInstanceOrDefinitionId: string | CardDefinitionId,
   serverId: string | undefined,
+  residentBinding?: CorpResidentScoreDefenseBinding,
+  residentProjectIdentities?: ReadonlyMap<string, string>,
 ): string {
+  if (
+    residentBinding?.agendaInstanceId === agendaInstanceOrDefinitionId &&
+    residentBinding.serverId === serverId
+  )
+    return residentBinding.projectId;
+  const residentIdentity = residentProjectIdentities?.get(
+    corpScoreRouteIdentityKey(agendaInstanceOrDefinitionId, serverId),
+  );
+  if (residentIdentity !== undefined) return residentIdentity;
   return `agenda:${agendaInstanceOrDefinitionId}:${serverId ?? "unbound"}`;
 }
 
@@ -1862,6 +1915,8 @@ function sameScoreProjectMergeFacts(
     project.protectionNeed?.objective,
     project.protectionNeed?.scoreReserve,
     project.protectionNeed?.baseline.knowledge,
+    project.protectionNeed?.agendaInstallProtection,
+    project.agendaWindowComparison,
     project.protectionNeed?.baseline.knowledge === "unknown"
       ? project.protectionNeed.baseline.unknownReason
       : undefined,
@@ -1894,6 +1949,7 @@ export function uniqueScoreProjects(
     rez_counter_bank_for_liquidation: 4,
     liquidate_counter_bank: 5,
     install_agenda: 1,
+    hold_safekept_agenda: 1,
     advance_agenda: 2,
     convert_agenda: 3,
     score_agenda: 4,

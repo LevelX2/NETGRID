@@ -1,4 +1,7 @@
-import { quoteAdvancementDistribution } from "../mechanics/advancement-distribution";
+import {
+  advancementSourceContext,
+  quoteAdvancementDistribution,
+} from "../mechanics/advancement-distribution";
 import type {
   CardDefinition,
   CardInstanceId,
@@ -44,6 +47,8 @@ import {
   bindPrepaidRunQuote,
   currentPrepaidRunRoutes,
 } from "./prepaid-run-profile";
+
+import { quoteInstalledCardActivationCost } from "./activated-installed-card-cost";
 
 export type ActivatedAbilityLegalActionMatch = {
   cardId: CardInstanceId;
@@ -132,7 +137,28 @@ export function validateActivatedCardImplementationAbility(
     (effect) => effect.kind === "distribute_advancement_counters",
   );
   if (distribution?.kind === "distribute_advancement_counters") {
-    const quote = quoteAdvancementDistribution(state, distribution);
+    const paid = quoteInstalledCardActivationCost(
+      deps,
+      state,
+      cardId,
+      ability,
+      legalAction,
+    );
+    if (
+      JSON.stringify(paid) !==
+      JSON.stringify(legalAction.corpInstalledCardCostQuote)
+    )
+      throw Error("installed_card_sacrifice_quote_binding_invalid");
+    const quote = paid
+      ? {
+          targetIds: paid.targets.map((t) => t.cardId),
+          placements: paid.targets,
+        }
+      : quoteAdvancementDistribution(
+          state,
+          distribution,
+          advancementSourceContext(state, cardId),
+        );
     if (
       !quote.placements.length ||
       legalAction.payload?.advancementCounterEligibleTargetIds !==

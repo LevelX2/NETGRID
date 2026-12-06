@@ -375,8 +375,9 @@ describe("Maintenance Window ability chronicle", () => {
     assertReplay(before, after);
     expect(event.publicPayload.iceStrengthBonusApplied).toBe(-3);
     expect(event.publicPayload.targetCardDefinitionId).toBe(635);
+    expect(after.runner.heap).toContain(fixture.ids[0]);
     expect(formatChronicleEvent(event, "runner", context("de")).title).toBe(
-      "Du: mit Bruchlinie die Stärke von Bastion für diese Begegnung um 3 gesenkt.",
+      "Du: mit Bruchlinie die Stärke von Bastion für diese Begegnung um 3 gesenkt. Bruchlinie wurde getrasht.",
     );
   });
 
@@ -427,8 +428,10 @@ describe("Maintenance Window ability chronicle", () => {
       expect(opened.title).toBe(
         definitionId === 674
           ? "Du: Aktentresor genutzt."
-          : "Du: Kaltarchiv genutzt.",
+          : "Mit Kaltarchiv eine offene Nichtagenda aus dem Archiv zum Unterlegen unter F&E auswählen.",
       );
+      if (definitionId === 675)
+        expect(activated.state.corp.archives).toEqual(state.corp.archives);
       const choice = activated.state.pendingChoice;
       if (!choice) throw new Error("Actual Corp card choice missing");
       const action = getLegalActions(activated.state, "corp").find(
@@ -450,8 +453,18 @@ describe("Maintenance Window ability chronicle", () => {
       expect(formatChronicleEvent(completed, "corp", context("de")).title).toBe(
         definitionId === 674
           ? "Du: mit Aktentresor 1 Karte aus HQ abgeworfen."
-          : "Du: mit Kaltarchiv 1 offene Karte aus dem Archiv unter F&E gelegt.",
+          : `Du: mit Kaltarchiv ${context("de").cardPresentationsById[28]!.title} offen aus dem Archiv unter F&E gelegt.`,
       );
+      if (definitionId === 675) {
+        expect(result.state.corp.archives).toHaveLength(
+          state.corp.archives.length - 1,
+        );
+        expect(result.state.corp.rd.at(-1)).toBe(
+          state.corp.archives.find(
+            (id) => state.cardInstances[id]!.definitionId === 28,
+          ),
+        );
+      }
       for (const locale of ["en", "fr"] as const)
         expect(
           formatChronicleEvent(completed, "corp", context(locale)).title,

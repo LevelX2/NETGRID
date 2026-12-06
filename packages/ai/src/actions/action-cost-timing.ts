@@ -1,4 +1,5 @@
 import { validateRunnerRunActionQuote } from "./runner-run-action-quote";
+import { corpInstalledCardCostQuote } from "@netgrid/shared";
 import { exactCostDimension } from "../runtime/action-cost";
 import { operationIceRezCreditCost } from "./operation-ice-rez-cost";
 import {
@@ -141,6 +142,7 @@ export function costProfileForAction(action: LegalAction): ActionCostProfile {
     additionalCosts: [
       ...additionalCostFields(action, grossCreditCost),
       ...maintenanceCostFields(action),
+      ...(corpInstalledCardCostQuote(action) ? ["trashInstalledCardId"] : []),
       ...derezCostFields(action),
       ...programReturnCostFields(action),
     ],

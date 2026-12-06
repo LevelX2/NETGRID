@@ -3611,7 +3611,7 @@ describe("Runner RunTargetEvaluation + EconomyPosture", () => {
     );
   });
 
-  it("spends the matchpoint R&D budget while preserving the safety floor without a remote threat", () => {
+  it("spends a known R&D path budget at and below matchpoint while preserving the safety floor", () => {
     const fracter = visibleCard("runner-efficient-fracter", {
       definitionId: 4,
       title: "Efficient Fracter",
@@ -3650,11 +3650,11 @@ describe("Runner RunTargetEvaluation + EconomyPosture", () => {
     );
     input.playerView.own.agendaPoints = 3;
     expect(evaluateRunnerRunTargets({ input })[0]).toMatchObject({
-      recommendation: "gain_credits_first",
+      recommendation: "run_now",
       fundingNeed: {
-        reason: "post_run_floor_gap",
-        postRunFloorGap: 2,
-        protectedLiquidReserve: 10,
+        reason: "none",
+        postRunFloorGap: 0,
+        protectedLiquidReserve: 2,
       },
     });
   });
@@ -3733,7 +3733,7 @@ describe("Runner RunTargetEvaluation + EconomyPosture", () => {
     });
   });
 
-  it("builds a remote-contest buffer before spending on central pressure", () => {
+  it("keeps speculative remote-contest savings separate from executable central pressure", () => {
     const input = pressureReserveInput(12);
     input.playerView.servers.push(server("hq"));
     input.legalActions.push(runAction("run-hq", "hq"));
@@ -3770,7 +3770,8 @@ describe("Runner RunTargetEvaluation + EconomyPosture", () => {
       ]),
     );
     expect(rd).toMatchObject({
-      recommendation: "gain_credits_first",
+      recommendation: "run_now",
+      fundingNeed: { reason: "none", protectedLiquidReserve: 2 },
     });
   });
 
@@ -3923,7 +3924,7 @@ describe("Runner RunTargetEvaluation + EconomyPosture", () => {
     });
   });
 
-  it("turns a reachable deep remote into an active contest reserve", () => {
+  it("keeps an unadvanced deep Remote as a savings target without excluding funded central pressure", () => {
     const input = pressureReserveInput(20);
 
     const posture = buildRunnerEconomyPosture({ input });
@@ -3944,7 +3945,8 @@ describe("Runner RunTargetEvaluation + EconomyPosture", () => {
     expect(rd).toMatchObject({
       pathCost: 4,
       creditsAfterRun: 16,
-      recommendation: "gain_credits_first",
+      recommendation: "run_now",
+      fundingNeed: { reason: "none", protectedLiquidReserve: 2 },
     });
     expect(rd?.evidence.join("\n")).toContain(
       "rd_preserves_remote_pressure_reserve:",
@@ -3996,7 +3998,7 @@ describe("Runner RunTargetEvaluation + EconomyPosture", () => {
     );
   });
 
-  it("counts a structured Broker payout as convertible threat-reserve liquidity", () => {
+  it("counts a structured Broker payout separately from liquid credits without hardening a speculative reserve", () => {
     const broker = visibleCard("runner-bank-source", {
       definitionId: 366,
       title: "Broker",
@@ -4031,7 +4033,8 @@ describe("Runner RunTargetEvaluation + EconomyPosture", () => {
     });
     expect(rd).toMatchObject({
       creditsAfterRun: 5,
-      recommendation: "gain_credits_first",
+      recommendation: "run_now",
+      fundingNeed: { reason: "none", protectedLiquidReserve: 2 },
     });
   });
 

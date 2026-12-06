@@ -1,7 +1,6 @@
 import type { CorpInstalledDrawQuote, GameState } from "@netgrid/shared";
 import { engineCardByDefinitionId } from "@netgrid/cards/engine";
-import { strategicPlanningGroupDrawReplacementProjection } from "../choices/strategic-planning-group-draw-choice";
-import { corpMandatoryBaseDrawQuote } from "../corp/score-mandatory-draw-horizon";
+import { corpDrawCounts } from "../hidden-zone/corp-draw-counts";
 
 /** Counts use the same replacement owner as execution; no deck identities are read. */
 export function visibleCorpInstalledDrawQuotes(
@@ -31,13 +30,15 @@ export function visibleCorpInstalledDrawQuotes(
           ...state,
           cardInstances: { ...state.cardInstances, [id]: assumedSource },
         };
-        const replacement =
-          strategicPlanningGroupDrawReplacementProjection(assumed);
-        const base = corpMandatoryBaseDrawQuote(assumed).baseCount;
-        const gross = effect.drawCount + replacement.extraDrawCount;
+        const {
+          replacement,
+          mandatory,
+          grossDrawCount: gross,
+          mandatoryGrossDrawCount: mandatoryGross,
+        } = corpDrawCounts(assumed, effect.drawCount);
+        const base = mandatory.baseCount;
         const returned = replacement.postDrawDispositionCount;
         const net = gross - returned;
-        const mandatoryGross = base + replacement.extraDrawCount;
         const required = Math.max(gross, net + mandatoryGross);
         if (
           ![effect.drawCount, gross, base, mandatoryGross, required].every(

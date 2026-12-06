@@ -37,6 +37,7 @@ import {
   runnerCreditBankRunFundingClickCapacity,
 } from "./credit-bank-basic-run-funding";
 import { creditBankFloorRecoveryWindow } from "./credit-bank-floor-recovery";
+import { creditBankInstallHasSameTurnWindow } from "./credit-bank-investment-window";
 import { creditBankFundsKnownUrgentRun } from "./credit-bank-known-run-funding";
 import { finiteBankTurnLiquiditySupport } from "./credit-bank-turn-liquidity";
 import type { RunnerFundingNeedSignal } from "../../plans/runner-funding-contracts";
@@ -86,6 +87,9 @@ export function runnerCreditBankSignals(
   minimumHandBuffer: number,
   services: RunnerCreditBankServices,
 ): RunnerCreditBankSignal[] {
+  const publicMatchpoint =
+    input.playerView.opponent.agendaPoints >=
+    input.playerView.agendaPointsToWin - 1;
   const tools = (deckCapabilities.runner?.economyBankTools ?? []).filter(
     (tool) =>
       tool.status === "in_hand" ||
@@ -193,13 +197,18 @@ export function runnerCreditBankSignals(
         prospectivePlan?.install.remainingActions === 0 &&
         input.playerView.own.gripOrHq.length - 1 <
           Math.min(input.playerView.own.gripOrHq.length, minimumHandBuffer);
+      const deferredReturnAtMatchpoint =
+        publicMatchpoint &&
+        prospectivePlan !== undefined &&
+        !creditBankInstallHasSameTurnWindow(prospectivePlan);
       if (
         prospectivePlan === undefined ||
         prospectivePlan.install.projection !== "feasible_in_projection" ||
         unsatisfiedActivationPrerequisites.length > 0 ||
         delayedInstallWithoutFundingNeed ||
         portfolioBudgetAlreadyFunded ||
-        lastActionInstallBreaksHandBuffer
+        lastActionInstallBreaksHandBuffer ||
+        deferredReturnAtMatchpoint
       )
         return [
           {
@@ -212,6 +221,9 @@ export function runnerCreditBankSignals(
             estimatedPayout,
             value: 0,
             evidenceCodes: [
+              ...(deferredReturnAtMatchpoint
+                ? ["runner_credit_bank_install_deferred_at_public_matchpoint"]
+                : []),
               ...(portfolioBudgetAlreadyFunded
                 ? [
                     "runner_credit_bank_install_deferred_portfolio_budget_funded",
@@ -359,10 +371,9 @@ export function runnerCreditBankSignals(
               installedBankProjection.cashOut.creditsPerTrigger,
             // A conditional development window, shortened by public Corp deckout.
             // Future automatic payouts never pay for a current action.
-            horizonTurns: Math.max(
-              0,
-              Math.min(3, input.playerView.opponent.deckCount),
-            ),
+            horizonTurns: publicMatchpoint
+              ? 0
+              : Math.max(0, Math.min(3, input.playerView.opponent.deckCount)),
             alternativeCreditsPerAction:
               bankAlternativeIncomePerAction(candidates),
           })
@@ -527,6 +538,7 @@ export function runnerCreditBankSignals(
     const alreadyBuiltThisTurn = creditBankBuiltThisTurn(input, tool);
     const shouldBuild =
       buildActionLegal &&
+      !(publicMatchpoint && bankProfile?.sharedTurnLimit) &&
       !alreadyBuiltThisTurn &&
       !convertibleRunFundingNeed &&
       !convertibleDevelopmentFundingNeed &&
@@ -555,6 +567,9 @@ export function runnerCreditBankSignals(
           ...(investment ? { investment } : {}),
           value: 0,
           evidenceCodes: [
+            ...(publicMatchpoint && bankProfile?.sharedTurnLimit
+              ? ["runner_credit_bank_build_deferred_at_public_matchpoint"]
+              : []),
             developmentCashOutAdmission.admitted &&
             !convertibleDevelopmentFundingNeed
               ? `runner_credit_bank_cashout_delegation_missing_exact_route:${developmentCashOutAdmission.route?.targetCardInstanceId ?? "unknown"}`
@@ -1079,7 +1094,10 @@ function runnerCreditBankRunFundingRoute(params: {
         ...(fundedTerminalTarget || remoteFundingRoute
           ? {
               runFunding: {
-                parentPlanInstanceId: planInstanceIdForProposal({ moduleId: "runner.contest_remote", dedupeKey: `remote:${evaluation.targetServerId}` }),
+                parentPlanInstanceId: planInstanceIdForProposal({
+                  moduleId: "runner.contest_remote",
+                  dedupeKey: `remote:${evaluation.targetServerId}`,
+                }),
                 needId: `run-support:remote:${evaluation.targetServerId}`,
                 runActionId: evaluation.actionId,
                 stateVersion: params.input.playerView.stateVersion,

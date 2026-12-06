@@ -1,0 +1,285 @@
+import { visibleRunnerNextTurnPreparationCreditGain } from "@netgrid/engine";
+import type { AiDecisionInput } from "@netgrid/shared";
+import { assessBestFundedCorpScoreProtection } from "../../runtime/corp-funded-score-protection";
+import type { ExactProbability } from "../../runtime/corp-score-protection-assessment";
+import { visibleRunnerHeapBreakerPreparations } from "../../runtime/corp-public-heap-breaker-preparation";
+import { corpServerAgendaExposure } from "./corp-server-protection-reserve";
+import { readCorpCentralAgendaPointTotal } from "./corp-central-defense-facts-adapter";
+import { readCorpActionRiskProjection } from "./corp-action-risk-projection";
+
+export type CorpAgendaWindowRisk =
+  | {
+      knowledge: "unknown";
+      stateVersion: number;
+      reason: string;
+    }
+  | {
+      knowledge: "known";
+      stateVersion: number;
+      horizon: "next_runner_turn";
+      /** Upper bounds on access exposure, never a steal or win probability. */
+      maximumAccessiblePoints: number;
+      conditionalPointExposure: number;
+      terminalAccessPossible: boolean;
+      runnerClicks: number;
+      runnerCredits: number;
+      reservedScoreCredits: number;
+      jointRezCredits: number;
+      servers: Array<{
+        serverId: string;
+        accessProbability: ExactProbability;
+        conditionalExpectedPoints: number;
+        maximumPoints: number;
+      }>;
+      uncertainties: string[];
+    };
+
+type AccessAttack = {
+  serverId: string;
+  cost: number;
+  maximumPoints: number;
+  pointExposure: number;
+  inventoryTotal: number;
+  repeatable: boolean;
+};
+
+/** Defense-owned finite access bound. Distinct runs share one cash and click
+ * budget. Central inventory and installed agendas cap repeat-access payoff.
+ * It deliberately does not predict the opponent's chosen target or steals. */
+export function assessCorpAgendaWindowRisk(
+  input: AiDecisionInput,
+  reservedScoreCredits = 0,
+): CorpAgendaWindowRisk {
+  const view = input.playerView;
+  const unknown = (reason: string): CorpAgendaWindowRisk => ({
+    knowledge: "unknown",
+    stateVersion: view.stateVersion,
+    reason,
+  });
+  if (view.activeSide === "corp") {
+    const end = input.legalActions.find((action) => action.type === "end_turn");
+    if (!end) return unknown("missing_native_wait_window");
+    const closing = readCorpActionRiskProjection(input, end);
+    if (!closing.complete) return unknown(`wait_window:${closing.reason}`);
+    if (!closing.runnerWindow.complete)
+      return unknown(`wait_window:${closing.runnerWindow.reason}`);
+    return assessCorpAgendaWindowRisk(
+      {
+        ...input,
+        playerView: {
+          ...closing.runnerWindow.projectedView,
+          legalActions: [],
+          publicEvents: [],
+        },
+        legalActions: [],
+      },
+      reservedScoreCredits,
+    );
+  }
+  if (view.activeSide !== "runner" || view.timingPoint !== "runner_action.main")
+    return unknown("not_a_native_runner_window");
+  const creditClicks = Math.max(0, view.opponent.clicks - 1);
+  if (
+    input.side !== "corp" ||
+    !Number.isSafeInteger(creditClicks) ||
+    creditClicks! < 0 ||
+    !Number.isSafeInteger(reservedScoreCredits) ||
+    reservedScoreCredits < 0 ||
+    reservedScoreCredits > view.own.credits ||
+    !view.opponent.rig
+  )
+    return unknown("invalid_window_budget");
+  const targets = [];
+  for (const server of view.servers) {
+    const exposure = corpServerAgendaExposure(input, server.id);
+    if (!exposure) return unknown(`missing_agenda_exposure:${server.id}`);
+    if (exposure.maximumPoints === 0) continue;
+    const inventoryTotal =
+      server.id === "hq" || server.id === "rd"
+        ? readCorpCentralAgendaPointTotal(input, server.id)
+        : exposure.maximumPoints;
+    if (inventoryTotal === undefined)
+      return unknown(`missing_inventory:${server.id}`);
+    targets.push({ server, exposure, inventoryTotal });
+  }
+  const runnerClicks = creditClicks! + 1;
+  const rig = view.opponent.rig;
+  const publicPreparations = visibleRunnerHeapBreakerPreparations(
+    input,
+    creditClicks,
+    { atRunnerTurnStart: true },
+  );
+  // Finite pools and prepared installs are included by each single-run quote.
+  // Their cross-run state is deliberately relaxed to a zero cash lower bound;
+  // this can increase the exposure bound, never certify additional protection.
+  const relaxedCashCost =
+    publicPreparations.length > 0 ||
+    rig.some((card) =>
+      card.counterDisplays?.some((display) => display.creditPool !== undefined),
+    );
+  const rezCosts = new Map<string, number>();
+  const serverFacts = new Map<
+    string,
+    Extract<CorpAgendaWindowRisk, { knowledge: "known" }>["servers"][number]
+  >();
+  let maximumAccessiblePoints = 0;
+  let conditionalPointExposure = 0;
+  for (
+    let preparationClicks = 0;
+    preparationClicks < runnerClicks;
+    preparationClicks += 1
+  ) {
+    const cash =
+      view.opponent.credits +
+      visibleRunnerNextTurnPreparationCreditGain(rig, preparationClicks);
+    const runSlots = runnerClicks - preparationClicks;
+    const attacks: AccessAttack[] = [];
+    for (const { server, exposure, inventoryTotal } of targets) {
+      const quote = assessBestFundedCorpScoreProtection({
+        serverIce: server.ice,
+        serverRoot: server.root,
+        runnerRig: rig,
+        runnerDeckCount: view.opponent.deckCount,
+        runnerSetAside: view.specialZones?.setAside ?? [],
+        ...(view.opponent.memoryUsed === undefined
+          ? {}
+          : { runnerMemoryUsed: view.opponent.memoryUsed }),
+        ...(view.opponent.memoryLimit === undefined
+          ? {}
+          : { runnerMemoryLimit: view.opponent.memoryLimit }),
+        runnerCredits: cash,
+        runnerRunOnlyCredits: view.runnerNextRunBadPublicityCredits ?? 0,
+        runnerCreditPoolHorizon: "current",
+        runnerPublicPreparedBreakers: visibleRunnerHeapBreakerPreparations(
+          input,
+          preparationClicks,
+          { atRunnerTurnStart: true },
+        ),
+        targetServerId: server.id,
+        observedAtStateVersion: view.stateVersion,
+        availableCorpCredits: view.own.credits,
+        availableCorpClicks: view.own.clicks,
+        availableCorpAgendaPoints: view.own.agendaPoints,
+        scoreReserve: {
+          creditBreakdown: [
+            { reserveId: "score_window", credits: reservedScoreCredits },
+          ],
+          hardClickReserve: 0,
+        },
+        maximumRunnerAccessSuccessProbability: { numerator: 0, denominator: 1 },
+      });
+      if (quote.knowledge !== "known")
+        return unknown(
+          `unknown_protection:${server.id}:${quote.unknownReason}`,
+        );
+      for (const cost of quote.selectedRezCosts) {
+        if ((cost.agendaPoints ?? 0) > 0)
+          return unknown("agenda_point_rez_cost_changes_window");
+        rezCosts.set(
+          cost.iceInstanceId,
+          Math.max(rezCosts.get(cost.iceInstanceId) ?? 0, cost.credits),
+        );
+      }
+      const probability = quote.protection.runnerAccessSuccessProbability;
+      const previous = serverFacts.get(server.id);
+      if (
+        !previous ||
+        probability.numerator / probability.denominator >
+          previous.accessProbability.numerator /
+            previous.accessProbability.denominator
+      )
+        serverFacts.set(server.id, {
+          serverId: server.id,
+          accessProbability: probability,
+          conditionalExpectedPoints: exposure.expectedPoints,
+          maximumPoints: exposure.maximumPoints,
+        });
+      if (probability.numerator === 0) continue;
+      const remaining = quote.protection.runnerCreditsRemainingOnBestAccessPath;
+      if (!Number.isSafeInteger(remaining) || remaining < 0)
+        return unknown("invalid_runner_path_balance");
+      attacks.push({
+        serverId: server.id,
+        cost:
+          relaxedCashCost || probability.numerator !== probability.denominator
+            ? 0
+            : Math.max(0, cash - remaining),
+        maximumPoints: exposure.maximumPoints,
+        pointExposure:
+          (exposure.expectedPoints * probability.numerator) /
+          probability.denominator,
+        inventoryTotal,
+        repeatable: server.id === "hq" || server.id === "rd",
+      });
+    }
+    let visited = 0;
+    const visit = (
+      index: number,
+      slots: number,
+      credits: number,
+      points: number,
+      conditional: number,
+    ) => {
+      visited += 1;
+      if (visited > 4096) return;
+      maximumAccessiblePoints = Math.max(maximumAccessiblePoints, points);
+      conditionalPointExposure = Math.max(
+        conditionalPointExposure,
+        conditional,
+      );
+      if (slots === 0 || index === attacks.length) return;
+      const attack = attacks[index]!;
+      visit(index + 1, slots, credits, points, conditional);
+      for (
+        let count = 1;
+        count <= (attack.repeatable ? slots : Math.min(1, slots));
+        count += 1
+      ) {
+        if (attack.cost * count > credits) break;
+        const gain = Math.min(
+          attack.maximumPoints * count,
+          attack.inventoryTotal,
+        );
+        visit(
+          index + 1,
+          slots - count,
+          credits - attack.cost * count,
+          points + gain,
+          conditional + Math.min(gain, attack.pointExposure * count),
+        );
+      }
+    };
+    visit(0, runSlots, cash, 0, 0);
+    if (visited > 4096)
+      return unknown("access_combination_search_bound_exceeded");
+  }
+  const jointRezCredits = [...rezCosts.values()].reduce(
+    (sum, cost) => sum + cost,
+    0,
+  );
+  if (jointRezCredits + reservedScoreCredits > view.own.credits)
+    return unknown("joint_defense_and_score_budget_unfunded");
+  return {
+    knowledge: "known",
+    stateVersion: view.stateVersion,
+    horizon: "next_runner_turn",
+    maximumAccessiblePoints,
+    conditionalPointExposure,
+    terminalAccessPossible:
+      maximumAccessiblePoints >=
+      view.agendaPointsToWin - view.opponent.agendaPoints,
+    runnerClicks,
+    runnerCredits: view.opponent.credits,
+    reservedScoreCredits,
+    jointRezCredits,
+    servers: [...serverFacts.values()],
+    uncertainties: [
+      "access_exposure_bound_not_steal_or_score_probability",
+      "unseen_hand_and_future_draws_not_simulated",
+      "central_repeat_access_uses_inventory_bound",
+      ...(relaxedCashCost
+        ? ["cross_run_pools_and_preparation_cash_cost_relaxed"]
+        : []),
+    ],
+  };
+}

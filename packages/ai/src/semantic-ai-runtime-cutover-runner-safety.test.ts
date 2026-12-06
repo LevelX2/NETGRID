@@ -1,5 +1,4 @@
 import { syntheticCardDefinitionId } from "@netgrid/engine/test-fixtures/synthetic-card-definition-id";
-import { planInstanceIdForProposal } from "./plans/plan-instance";
 import { afterEach, describe, expect, it } from "vitest";
 import { bindSyntheticAgendaStealQuotes } from "./agenda-steal-quotes.test-support";
 import { chooseRunnerAction } from "./index";
@@ -782,33 +781,7 @@ describe("Semantic AI runtime cutover — Runner safety contracts", () => {
     );
   });
 
-  it("builds toward an unaffordable economy payout card in hand", () => {
-    const input = aiInput("runner", [
-      legalAction("draw", "runner", "draw_card", "Draw 1", { credits: 0 }),
-      legalAction("gain-credit", "runner", "gain_credit", "Gain 1", {
-        credits: 0,
-      }),
-    ]);
-    input.playerView.own.credits = 4;
-    input.playerView.own.gripOrHq = [
-      visibleCard(320, "runner", "event"),
-      visibleCard("filler-1", "runner", "event"),
-      visibleCard("filler-2", "runner", "event"),
-      visibleCard("filler-3", "runner", "event"),
-      visibleCard("filler-4", "runner", "event"),
-    ];
-
-    const decision = chooseRunnerAction(input);
-
-    expect(decision.actionId).toBe("gain-credit");
-    expect(decision.evidence).toEqual(
-      expect.arrayContaining([
-        "plan_module:runner.economy",
-        "plan_step_capability:gain_general_liquid_credits",
-        `plan_priority_delegated_from:${planInstanceIdForProposal({moduleId: "runner.develop_board_and_hand", dedupeKey: "card:320"})}`,
-      ]),
-    );
-  });
+  // Held-income quote boundaries use native states in runner/economy/held-income-event.native.test.ts.
 
   it("uses survival defense before a generic R&D probe after visible damage", () => {
     const input = aiInput("runner", [
