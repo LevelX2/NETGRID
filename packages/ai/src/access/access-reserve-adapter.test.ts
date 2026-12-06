@@ -10,6 +10,7 @@ describe("access reserve adapter", () => {
         input: aiInput(),
         remotePhaseReserve,
         economyPosture: {
+          minimumCreditFloor: 2,
           desiredCreditReserve: 8,
           creditReservePolicy: {
             reserveDrivers: ["visible_remote_score_threat"],
