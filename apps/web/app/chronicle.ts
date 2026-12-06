@@ -6980,7 +6980,8 @@ export function shouldSuppressChronicleEventItem(
       payload.hiddenZoneAction === "archives_bottom" ||
       payload.runStartExposeChoice === true ||
       typeof payload.conditionalAccessBonusApplied === "boolean" ||
-      payload.creditGainReplacement !== undefined
+      payload.creditGainReplacement !== undefined ||
+      payload.flatlineReplacementAbility === "installed_flatline_prevention"
     )
       return false;
     if (payload.classicIndiscriminateResponseTeam === true) return false;

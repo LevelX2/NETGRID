@@ -3612,10 +3612,21 @@ Meat-Schadensersetzung mit Bad-Publicity-Konversion während des Corpzugs,
 auch wenn der aktuelle Schaden noch nicht tödlich wäre. Die side-sichere
 DTO-Projektion erhält deren semantischen Optionstyp; der Defense-Owner
 verifiziert die eigene Quellinstanz und die kanonischen Präventions- und
-Konversionshints, bevor er `replace_damage_from_grip` materialisiert.
+Konversionshints, bevor er `replace_damage` materialisiert.
 Der Resolver übernimmt nur diese aktuelle Bindung. Eine angebotene kostenlose
 vollständige Ersatzwirkung benötigt keinen geratenen Schadenswert aus einem
 technischen Choice-Namen. Unbekannte Ersatzwirkungen bleiben fail-closed.
+
+Die gleiche Phase bindet angebotenen installierten Flatline-Schutz an die
+bekannte eigene Rigquelle. Der DTO erhält dafür den semantischen Optionstyp
+`flatline_replacement_installed`; das aktuelle Engine-Angebot belegt die
+unmittelbare Flatline. Überleben hat Vorrang vor den dauerhaften Hand- und
+Aktionsnachteilen. Gleichzeitige bekannte Grip-Ersatzwirkungen werden vor
+installiertem Schutz gewählt, damit dessen dauerhafte Nachteile vermeidbar
+bleiben. Der bestehende Defense-Owner bewertet und bindet die Option vor
+Auswahl von Step und Route; der Payloadresolver revalidiert ausschließlich
+Quelle, Optionsmenge, Action-ID und StateVersion. Native Prüfungen umfassen
+auch Selbstschaden aus einem Prep, Ausführung, Replay und ungültige Quellen.
 
 Ein angebotenes Backup für installierte, zum Trash bestimmte Programme
 öffnet eine eigene Phase im bestehenden Defense-Owner. Die Engine markiert

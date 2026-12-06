@@ -57,6 +57,7 @@ import {
   resumeActivatedCardImplementationAfterPaidCostCleanup,
   resumeCardImplementationLifecycleAfterCreditGain,
   resumeOnPlayCardImplementationAfterDraw,
+  resumeOnPlayCardImplementationAfterDamage,
   resumeOnPlayCardImplementationAfterCreditGain,
   resumeOnPlayCardImplementationAfterTagPrevention,
 } from "../../ability-engine/card-implementation-runtime";
@@ -1270,6 +1271,12 @@ export function createPendingChoiceRuntimeHosts(
             state,
             action,
             deps.selectedChoiceIds(playerAction.selectedChoices),
+          ),
+        resumeOnPlayAfterDamage: (state, legalAction) =>
+          resumeOnPlayCardImplementationAfterDamage(
+            deps.cardImplementationRuntimeDeps,
+            state,
+            legalAction,
           ),
         resumePreventableTrashCostContinuation,
         resolveCardImplementationAccessPaymentChoice,

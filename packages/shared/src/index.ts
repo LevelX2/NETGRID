@@ -3201,6 +3201,13 @@ export type GameState = {
     totalDamageAmount: number;
     totalCardsTrashed: number;
   };
+  pendingOnPlayDamageContinuation?: {
+    sourceCardId: CardInstanceId;
+    sourceDefinitionId: CardDefinitionId;
+    damageEffectIndex: number;
+    nextEffectIndex: number;
+    creditGainOrdinal: number;
+  };
   pendingDamageFollowup?: {
     kind: "trash_corp_source";
     sourceCardInstanceId: CardInstanceId;

@@ -71,17 +71,14 @@ it("binds the native reactive grip replacement to the existing defense owner", (
   });
   expect(decision.selectedChoices).toEqual({
     choiceId: input.playerView.pendingChoice.choiceId,
-    selectedOptionIds: [
-      "grip_meat_damage_replacement_c11t",
-    ],
+    selectedOptionIds: ["grip_meat_damage_replacement_c11t"],
   });
   expect(decision.decisionDebug?.planFirstDecision).toMatchObject({
     selectedPlan: { moduleId: "runner.defense_and_recovery" },
     rootPlanInstanceId: "p1gzjb6yfcv4zbzow512kexs33",
     leafExecutorInstanceId: "p1gzjb6yfcv4zbzow512kexs33",
     route: {
-      stepId:
-        "p1gzjb6yfcv4zbzow512kexs33:replace_damage_from_grip",
+      stepId: "p1gzjb6yfcv4zbzow512kexs33:replace_damage",
     },
   });
 });
@@ -134,19 +131,13 @@ it.each([1, 7])(
       .withRunnerCardInGrip(170)
       .withRunnerTags(1)
       .withCorpCardInHq(514);
-    for (const id of [
-      155,
-      142,
-      147,
-      148,
-      152,
-      156,
-    ].slice(0, handSize - 1))
+    for (const id of [155, 142, 147, 148, 152, 156].slice(0, handSize - 1))
       builder.withRunnerCardInGrip(id);
     expect(state.runner.grip).toHaveLength(handSize);
     const operation = getLegalActions(state, "corp").find(
       (a) =>
-        a.type === "play_operation" && state.cardInstances[a.source]?.definitionId === 514,
+        a.type === "play_operation" &&
+        state.cardInstances[a.source]?.definitionId === 514,
     )!;
     const damage = applyAction(state, {
       matchId: state.matchId,
@@ -165,7 +156,9 @@ it.each([1, 7])(
       (option) => option.metadata?.optionKind === "play_identity_donor",
     )?.metadata?.sourceCardInstanceId;
     expect(replacementSource).toBe(
-      damage.state.runner.grip.find((id) => damage.state.cardInstances[id]?.definitionId === 170),
+      damage.state.runner.grip.find(
+        (id) => damage.state.cardInstances[id]?.definitionId === 170,
+      ),
     );
     const decision = chooseAiAction(input);
     const action = {

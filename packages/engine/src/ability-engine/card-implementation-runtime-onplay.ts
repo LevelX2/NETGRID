@@ -64,6 +64,7 @@ export function executeOnPlayCardImplementationAbility(
   }
   let effectSuspended = false;
   let runnerDrawSuspended = false;
+  let damageSuspended = false;
   const effectPayload =
     continuation?.originalActionPayload ?? legalAction.payload;
   let runnerTagsBeforeSuspendedEffect = state.runner.tags;
@@ -106,6 +107,7 @@ export function executeOnPlayCardImplementationAbility(
         return effectSuspended;
       },
       isEffectSuspended: () =>
+        damageSuspended ||
         effectSuspended ||
         runnerDrawSuspended ||
         Boolean(state.pendingCorpDraw) ||
@@ -119,14 +121,18 @@ export function executeOnPlayCardImplementationAbility(
           runnerDrawSuspended = true;
         return drawn;
       },
-      damageRunner: (damageType, amount) =>
-        deps.damageRunner(
+      damageRunner: (damageType, amount) => {
+        const damage = deps.damageRunner(
           state,
           legalAction,
           definition.id,
           damageType,
           amount,
-        ),
+          deps.mustInstance(state.cardInstances, cardId).controller,
+        );
+        damageSuspended = !damage.resolved;
+        return damage;
+      },
       unpreventableDamageRunner: (damageType, amount) =>
         deps.unpreventableDamageRunner(
           state,
@@ -454,6 +460,18 @@ export function executeOnPlayCardImplementationAbility(
   };
   deps.appendResolvedEffectsToPayload(legalAction, result.resolvedEffects);
   if (result.suspendedAtEffectIndex !== undefined) {
+    if (damageSuspended) {
+      if (state.pendingOnPlayDamageContinuation)
+        throw new Error("on_play_damage_continuation_already_pending");
+      state.pendingOnPlayDamageContinuation = {
+        sourceCardId: cardId,
+        sourceDefinitionId: definition.id,
+        damageEffectIndex: result.suspendedAtEffectIndex,
+        nextEffectIndex: result.suspendedAtEffectIndex + 1,
+        creditGainOrdinal: result.creditGainOrdinal,
+      };
+      return;
+    }
     if (effectSuspended) {
       state.pendingAddTagContinuation = {
         kind: "card_effect_on_play",

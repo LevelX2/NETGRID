@@ -128,6 +128,7 @@ export type CardImplementationRuntimeCoreDependencies = {
     sourceDefinitionId: CardDefinition["id"],
     damageType: Extract<DamageType, "meat" | "net" | "core">,
     amount: number,
+    sourceController: Side,
   ) => CardEffectDamageResult;
   unpreventableDamageRunner: (
     state: GameState,

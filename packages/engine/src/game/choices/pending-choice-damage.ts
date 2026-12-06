@@ -94,11 +94,28 @@ function resumeTagDamageBeforeContinuations(
 ): boolean {
   const state = host.state;
   const suspended = resumeTagDamageReactions(state, legalAction);
+  if (suspended) return true;
+  resumeOnPlayDamageIfReady(host, state, legalAction);
   // The access owner records the completed damage and clears its continuation
   // even when that damage already ended the run. It never executes later steps
   // after a winner, so terminal finalization must still reach that owner.
   if (state.winner) resumeAccessDamageIfReady(host, state, legalAction);
   return suspended || Boolean(state.winner);
+}
+
+function resumeOnPlayDamageIfReady(
+  host: PendingChoiceResolutionHost,
+  state: GameState,
+  legalAction: LegalAction,
+): void {
+  if (
+    !state.pendingOnPlayDamageContinuation ||
+    state.pendingChoice ||
+    state.eventModificationWindow ||
+    state.replacementWindow
+  )
+    return;
+  host.cardImplementation.resumeOnPlayAfterDamage(state, legalAction);
 }
 
 function resumeDamageFollowupIfReady(

@@ -32,7 +32,7 @@ import {
 import { runnerRemoteRunDispositions } from "../runner/remote-contest/remote-contest-dispositions";
 import { runnerCentralRunDispositions } from "../runner/central-pressure/central-pressure-dispositions";
 import { bindRunnerCentralSelfTagProtection } from "../runner/central-pressure/self-tag-protection-preparation";
-import { isRunnerGripDamageReplacementWindow } from "../runner/defense-recovery/grip-damage-replacement";
+import { isRunnerDamageReplacementWindow } from "../runner/defense-recovery/grip-damage-replacement";
 import { isRunnerProgramTrashBackupWindow } from "../runner/defense-recovery/program-trash-backup";
 import { corpOptionalStartDrawSignal } from "../corp/hand-management/hand-start-draw";
 import {
@@ -1432,7 +1432,7 @@ function runnerTransientPlanSignals(
     defense.handSize < defense.minimumHandBuffer ||
     defense.forgoUnsafeRunCapacity ||
     defense.discardChoiceBinding !== undefined ||
-    defense.gripDamageReplacementBinding !== undefined ||
+    defense.damageReplacementBinding !== undefined ||
     defense.maintenancePreventionChoice !== undefined ||
     defense.programTrashBackupBinding !== undefined ||
     defense.reactionReserveNeed !== undefined ||
@@ -2668,8 +2668,8 @@ export function runnerActionDispositions(
     ...(domain.defense.programTrashBackupBinding
       ? [domain.defense.programTrashBackupBinding.actionId]
       : []),
-    ...(domain.defense.gripDamageReplacementBinding
-      ? [domain.defense.gripDamageReplacementBinding.actionId]
+    ...(domain.defense.damageReplacementBinding
+      ? [domain.defense.damageReplacementBinding.actionId]
       : []),
     ...(domain.defense.maintenancePreventionChoice
       ? [domain.defense.maintenancePreventionChoice.actionId]
@@ -4275,7 +4275,7 @@ function resolveEngineWindow(
   )
     return undefined;
   if (
-    isRunnerGripDamageReplacementWindow(context.input) ||
+    isRunnerDamageReplacementWindow(context.input) ||
     isRunnerProgramTrashBackupWindow(context.input)
   )
     return undefined;

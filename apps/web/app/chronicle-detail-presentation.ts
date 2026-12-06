@@ -1901,6 +1901,42 @@ export function chronicleEventDetail(
       temporary: known(n("temporaryCreditsSpent")),
       normal: known(n("corpCreditsSpent")),
     });
+  if (s("flatlineReplacementAbility") === "installed_flatline_prevention") {
+    const prevented = n("preventedAmount");
+    const grip = n("gripCardsLost");
+    const core = n("coreDamageRemoved");
+    const handSize = n("runnerMaxHandSizeAfter");
+    const actions = n("runnerActionsPerTurnOverride");
+    const damageType = s("damageType");
+    if (
+      !sourceId ||
+      !name(sourceId) ||
+      prevented === undefined ||
+      grip === undefined ||
+      core === undefined ||
+      handSize === undefined ||
+      actions === undefined ||
+      b("permanentMeatDamagePrevention") !== true ||
+      !["net", "meat", "core", "brain"].includes(damageType ?? "")
+    )
+      throw Error("chronicle_installed_flatline_replacement_binding_missing");
+    return {
+      ...say(
+        "installedFlatlinePrevention",
+        {
+          prevented,
+          grip,
+          core,
+          handSize,
+          actions,
+          damage: t(`damageType.${damageType}`),
+        },
+        undefined,
+        "danger",
+      ),
+      importance: "critical",
+    };
+  }
   if (ability === "arasaka_owns_you_flatline_replacement")
     return {
       ...say(
@@ -3185,6 +3221,29 @@ export function chronicleEventSupplement(
           destination,
         },
       ),
+    );
+  }
+  if (
+    boolean(p, "replacementWindowOpened") === true &&
+    p.damagePreventionCauseDefinitionId !== undefined
+  ) {
+    const cause = name(
+      firstDefinitionId(p, ["damagePreventionCauseDefinitionId"]),
+    );
+    const amount = n("damagePreventionAmount");
+    const damageType = s("damagePreventionType");
+    if (
+      !cause ||
+      amount === undefined ||
+      !["net", "meat", "core", "brain"].includes(damageType ?? "")
+    )
+      throw Error("chronicle_damage_prevention_opening_binding_missing");
+    outcomes.push(
+      t("details.damageReplacementOpened", {
+        source: cause,
+        amount,
+        damage: t(`damageType.${damageType}`),
+      }),
     );
   }
   for (const effect of mergedEffects) {

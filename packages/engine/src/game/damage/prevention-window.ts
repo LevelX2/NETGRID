@@ -146,6 +146,13 @@ export function openEventModificationWindow(
     ...(legalAction.payload ?? {}),
     ...trashPreventionPublicContext(state, event),
     ...damagePreventionPublicContext(state, event, window),
+    ...(event.eventType === "damage" && event.source.definitionId !== undefined
+      ? {
+          damagePreventionCauseDefinitionId: event.source.definitionId,
+          damagePreventionType: damageTypePayload(event),
+          damagePreventionAmount: numberPayload(event, "amount"),
+        }
+      : {}),
     eventModificationWindowOpened: true,
     eventModificationKind: window.kind,
     eventModificationWindowId: window.windowId,

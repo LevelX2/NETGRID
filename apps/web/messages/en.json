@@ -2724,6 +2724,8 @@
       "damagePreventionDeclined": "The Runner declines prevention with {sources}; {amount} {damage} remains.",
       "damagePreventionOverloaded": "{source} overloaded: prevented {prevented} {damage} to the Runner; {final} remains.",
       "damagePreventionPending": "Further prevention is pending; the remaining damage resolves afterwards.",
+      "damageReplacementOpened": "{source}: replacement choice open for {amount} {damage} to the Runner.",
+      "installedFlatlinePrevention": "{subject}: trashed {source}; prevented {prevented} {damage}, trashed {grip} cards from grip and removed {core} core damage. Maximum hand size: {handSize}; {actions} actions per turn. Meat damage is permanently prevented.",
       "damagePrevention": "{subject}: prevented {prevented} damage with {source}; {final} damage remains.",
       "programPendingMu": "{subject}: selected {program} for installation; MU must be freed first.",
       "programInstalledAfterTrash": "{subject}: installed {program} in the rig and trashed {cards} to free enough MU.",

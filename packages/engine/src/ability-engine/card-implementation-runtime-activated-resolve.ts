@@ -318,6 +318,7 @@ export function resolveActivatedCardImplementationAbility(
           match.definition.id,
           damageType,
           amount,
+          sourceBeforeCosts.controller,
         ),
       unpreventableDamageRunner: (damageType, amount) =>
         deps.unpreventableDamageRunner(

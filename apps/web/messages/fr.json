@@ -2728,6 +2728,8 @@
       "damagePreventionDeclined": "Le Runner renonce à la prévention avec {sources} ; il reste {amount} {damage}.",
       "damagePreventionOverloaded": "{source} en surcharge : {prevented} {damage} au Runner prévenus ; il en reste {final}.",
       "damagePreventionPending": "Une autre prévention est encore possible ; les dégâts restants seront ensuite résolus.",
+      "damageReplacementOpened": "{source} : choix de remplacement ouvert pour {amount} {damage} infligés au Runner.",
+      "installedFlatlinePrevention": "{subject} : {source} effacé ; {prevented} {damage} évités, {grip} cartes de la main effacées et {core} dégâts cérébraux retirés. Taille maximale de la main : {handSize} ; {actions} actions par tour. Les dégâts physiques sont prévenus définitivement.",
       "damagePrevention": "{subject} : {prevented} dégâts évités avec {source} ; il reste {final} dégâts.",
       "programPendingMu": "{subject} : {program} choisi pour installation ; des UM doivent d'abord être libérées.",
       "programInstalledAfterTrash": "{subject} : {program} installé dans la station après avoir effacé {cards} pour libérer suffisamment d’UM.",
