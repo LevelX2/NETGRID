@@ -1,6 +1,6 @@
 # Lokales NETGRID-Designstudio
 
-Stand: 2026-12-05
+Stand: 2026-12-06
 
 ## Start und Isolation
 
@@ -73,6 +73,14 @@ eines anderen Auftrags setzt sie nicht zurück. Ein Neustart übernimmt nur die
 letzte gemessene Onlinezeit. Unter dem Schreiblock wird die unveränderte
 Ownerbindung nach dem Datenschreiben mit weiterhin 15 Sekunden erneuert.
 Ein übernehmender Controller entzieht dem alten unverändert die Schreibrechte.
+
+Die Workerfristen begrenzen die Bearbeitungszeit: Codeproduktion erhält
+90 Minuten, Illustration und Layout jeweils 20 Minuten. Das Warten hinter
+einem anderen Auftrag am gemeinsamen Quellenplatz verbraucht diese Frist
+nicht. Der native Warteschlangen-Lifecycle hält dafür die verbleibende Zeit
+an und setzt genau diesen Rest bei der Übernahme des Platzes fort. Bereits
+verbrauchte Arbeitszeit wird nicht zurückgesetzt. Die gemessene Onlinezeit,
+Aufgabenleases und die übrigen Laufgrenzen bleiben davon unabhängig.
 
 Auch Layout-Snapshots (`read-tree`, `add --all`, `write-tree`) und ihre
 Git-Differenzen laufen asynchron. Ein großer Bildbestand darf weder bei der
@@ -982,6 +990,17 @@ Die Sperrprüfung vergleicht vorgemerkte Dateiinhalte und Indexflags;
 eine reine Git-Indexauffrischung ohne geänderte Absicht entwertet die
 Zusammenführung nicht.
 
+Bei einer manuellen Wiederaufnahme nach einem kanonischen Quellenkonflikt
+werden ursprünglicher Autorenbaum, alter Basisstand, aktueller Gitstand und
+Konfliktdateien vollständig gebunden erhalten. Eine aufgelöste Einzeldatei
+allein aktualisiert die Auftragsbasis nicht: Erst die vollständige
+Dreiwegezusammenführung und das gebundene Fortschreiben des privaten
+Produktionscheckouts verhindern dieselbe Konfliktschleife beim nächsten Start.
+Offene Konflikte dürfen dem Kartenworker in diesem privaten Checkout mit den
+konkreten Eingängen übergeben werden. Nach ihrer Auflösung entstehen Register
+und Hints neu; die regulären Produktionsprüfungen bleiben erforderlich.
+Eine solche Vorbereitung ist noch keine angenommene Kartenumsetzung.
+
 Enthält die Hauptarbeitskopie weitere uncommittete Quellen, wird zusätzlich
 eine separate, gebundene Integrationsarbeitskopie innerhalb des
 Produktionscheckouts aufgebaut. Sie enthält die aktuellen ausführbaren
@@ -1002,7 +1021,7 @@ und KI-Hints entstehen aus den zusammengeführten Autorenquellen neu, statt
 generierte Zeilen gegeneinander zu mergen. Die Szenarioliste verwendet
 dieselbe strukturelle Dreiwegeprüfung wie die kanonische Codevorbereitung.
 
-Echte Quellkonflikte werden ausschließlich in dieser privaten Kopie als
+Konflikte mit der tatsächlichen Hauptarbeitskopie werden in dieser privaten Kopie als
 diff3-Konflikte vorgelegt. `PRODUCTION_SOURCE_CONFLICT` hält die Übernahme
 an; eine neue ausdrücklich gebundene Wiederaufnahme erhält Pfad, Quellen-
 und Baumhashes sowie Konfliktdateien unter
