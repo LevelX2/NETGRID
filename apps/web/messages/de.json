@@ -2522,6 +2522,8 @@
       "securityPurgeTargets": "Die Korp wählt jetzt die Zielserver für die gefundenen ICE.",
       "securityPurgeReview": "Der Runner sieht die aufgedeckten Karten an; erst nach seiner Bestätigung wird der Effekt fortgesetzt.",
       "securityPurgeResolved": "Installiert und gerezzt: {cards}. Offen getrasht: {trash}.",
+      "ambushPaymentUnavailable": "{subject}: Zugriff auf {source}; der Korp fehlen die nötigen {amount} Credits. Kein Zugriffseffekt.",
+      "ambushPaymentOffered": "{subject}: Zugriff auf {source}; {corp} entscheidet über {amount} Credits für den Zugriffseffekt.",
       "ambushPaid": "{subject}: {amount} {amount, select, 1 {Credit} other {Credits}} für den Zugriffseffekt von {source} bezahlt.",
       "ambushDeclined": "{subject}: auf den bezahlten Zugriffseffekt von {source} verzichtet.",
       "findersKeepers": "{subject}: mit {source} {rolls} gewürfelt und {amount} {amount, select, 1 {Credit} other {Credits}} erhalten.",

@@ -312,6 +312,7 @@ const EN_ACTION_PRESENTATION_MESSAGES = {
     "Install one upgrade from HQ at normal cost, without another action. This chooses the fort for this activation.",
   choicePromptCorpHqUpgradeNext:
     "You may install another upgrade from HQ in the same fort at normal cost. Then draw 1 card.",
+  actionTrashSourceAndDraw: "Trash this card: Draw {amount} cards",
   choiceDrawCards: "Draw {amount} cards",
   choiceReplaceRootPosition: " (replace root card {position})",
   choicePromptCorpArchivesRootRez:
@@ -855,6 +856,7 @@ const DE_ACTION_PRESENTATION_MESSAGES: Record<
     "Installiere ein Upgrade aus HQ zu normalen Kosten ohne weitere Aktion. Damit legst du das Fort für diese Aktivierung fest.",
   choicePromptCorpHqUpgradeNext:
     "Du darfst ein weiteres Upgrade aus HQ auf demselben Fort zu normalen Kosten installieren. Ziehe danach 1 Karte.",
+  actionTrashSourceAndDraw: "Diese Karte trashen: {amount} Karten ziehen",
   choiceDrawCards: "{amount} Karten ziehen",
   choiceReplaceRootPosition: " (Karte an Root-Position {position} ersetzen)",
   choicePromptCorpArchivesRootRez:
@@ -1400,6 +1402,7 @@ const FR_ACTION_PRESENTATION_MESSAGES: Record<
     "Installez une extension du QG au coût normal, sans action supplémentaire. Cela fixe le fort pour cette activation.",
   choicePromptCorpHqUpgradeNext:
     "Vous pouvez installer une autre extension du QG dans le même fort au coût normal. Puis piochez 1 carte.",
+  actionTrashSourceAndDraw: "Effacer cette carte : piocher {amount} cartes",
   choiceDrawCards: "Piocher {amount} cartes",
   choiceReplaceRootPosition: " (remplacer la carte à la position {position})",
   choicePromptCorpArchivesRootRez:

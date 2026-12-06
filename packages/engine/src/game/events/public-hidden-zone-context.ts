@@ -39,12 +39,16 @@ export function applyPublicHiddenZoneContext(
     context.hiddenZoneAction = legalAction.payload.hiddenZoneAction;
     if (legalAction.payload.hiddenZoneAction === "hq_upgrade_install") {
       for (const key of [
-        "upgradeBuildSourceDefinitionId", "upgradeBuildStatus",
-        "upgradeBuildInstalledCount", "upgradeBuildCreditsPaid",
-        "upgradeBuildDrawCount", "upgradeBuildServerId",
+        "upgradeBuildSourceDefinitionId",
+        "upgradeBuildStatus",
+        "upgradeBuildInstalledCount",
+        "upgradeBuildCreditsPaid",
+        "upgradeBuildDrawCount",
+        "upgradeBuildServerId",
       ]) {
         const value = legalAction.payload[key];
-        if (typeof value === "number" || typeof value === "string") context[key] = value;
+        if (typeof value === "number" || typeof value === "string")
+          context[key] = value;
       }
     }
     if (legalAction.payload.hiddenZoneAction === "score_draw_or_install") {
@@ -126,6 +130,9 @@ export function applyPublicHiddenZoneContext(
     if (typeof legalAction.payload.eligibleConnectionCount === "number")
       context.eligibleConnectionCount =
         legalAction.payload.eligibleConnectionCount;
+    if (typeof legalAction.payload.ambushPaymentAvailable === "boolean")
+      context.ambushPaymentAvailable =
+        legalAction.payload.ambushPaymentAvailable;
     if (typeof legalAction.payload.ambushPaymentChoiceOpened === "boolean")
       context.ambushPaymentChoiceOpened =
         legalAction.payload.ambushPaymentChoiceOpened;

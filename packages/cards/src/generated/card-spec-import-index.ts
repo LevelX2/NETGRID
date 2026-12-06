@@ -721,13 +721,14 @@ import { cardSpec as cardSpec716 } from "../specs/maintenance-window/mw_r49_look
 import { cardSpec as cardSpec717 } from "../specs/maintenance-window/mw_c49_parallel-sign-off.card-spec";
 import { cardSpec as cardSpec718 } from "../specs/maintenance-window/mw_c50_prototype-works.card-spec";
 import { cardSpec as cardSpec719 } from "../specs/maintenance-window/mw_c51_prefabrication-line.card-spec";
-import { cardSpec as cardSpec720 } from "../specs/maintenance-window/mw_c53_emergency-mandate.card-spec";
-import { cardSpec as cardSpec721 } from "../specs/maintenance-window/mw_c55_direction-finding-hub.card-spec";
-import { cardSpec as cardSpec722 } from "../specs/maintenance-window/mw_c58_barn_owl.card-spec";
-import { cardSpec as cardSpec723 } from "../specs/chrysalid-matrix/cm_c016_lady-butterfield.card-spec";
-import { cardSpec as cardSpec724 } from "../specs/chrysalid-matrix/chrysalid_matrix_cm-c017_remote-retinal-scan.card-spec";
-import { cardSpec as cardSpec725 } from "../specs/chrysalid-matrix/cm_c018_berlin-city-grid.card-spec";
-import { cardSpec as cardSpec726 } from "../specs/maintenance-window/mw_c59_hot-wire.card-spec";
+import { cardSpec as cardSpec720 } from "../specs/maintenance-window/mw_c52_sealed-shipment.card-spec";
+import { cardSpec as cardSpec721 } from "../specs/maintenance-window/mw_c53_emergency-mandate.card-spec";
+import { cardSpec as cardSpec722 } from "../specs/maintenance-window/mw_c55_direction-finding-hub.card-spec";
+import { cardSpec as cardSpec723 } from "../specs/maintenance-window/mw_c58_barn_owl.card-spec";
+import { cardSpec as cardSpec724 } from "../specs/chrysalid-matrix/cm_c016_lady-butterfield.card-spec";
+import { cardSpec as cardSpec725 } from "../specs/chrysalid-matrix/chrysalid_matrix_cm-c017_remote-retinal-scan.card-spec";
+import { cardSpec as cardSpec726 } from "../specs/chrysalid-matrix/cm_c018_berlin-city-grid.card-spec";
+import { cardSpec as cardSpec727 } from "../specs/maintenance-window/mw_c59_hot-wire.card-spec";
 import { setSpec as setSpec0 } from "../sets/chrysalid-matrix.set-spec";
 import { setSpec as setSpec1 } from "../sets/classic.set-spec";
 import { setSpec as setSpec2 } from "../sets/maintenance-window.set-spec";
@@ -1464,6 +1465,7 @@ export const GENERATED_CARD_SPECS = [
   cardSpec724,
   cardSpec725,
   cardSpec726,
+  cardSpec727,
 ] as const satisfies readonly CardSpec[];
 export const GENERATED_CARD_SPEC_SOURCE_REFS = [
   {
@@ -5056,6 +5058,11 @@ export const GENERATED_CARD_SPEC_SOURCE_REFS = [
     cardDefinitionId: 722,
     sourcePath:
       "packages/cards/src/specs/maintenance-window/mw_c51_prefabrication-line.card-spec.ts",
+  },
+  {
+    cardDefinitionId: 723,
+    sourcePath:
+      "packages/cards/src/specs/maintenance-window/mw_c52_sealed-shipment.card-spec.ts",
   },
   {
     cardDefinitionId: 724,
