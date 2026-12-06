@@ -39,6 +39,7 @@
     "frames": "docs/ui-designsets/maintenance-window/frames.mjs",
     "renderer": "studio/app/scripts/render-type-card-previews.mjs",
     "dependencies": [
+      "packages/card-images/src/full-card-encoding.ts",
       "scripts/lib/card-rule-symbols.mjs",
       "scripts/lib/card-face-layout.mjs",
       "scripts/lib/card-frame-format.mjs",

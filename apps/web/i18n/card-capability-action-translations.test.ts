@@ -205,19 +205,24 @@ describe("card capability action translations", () => {
   it("renders Broker store and cash-out actions distinctly in every locale", () => {
     const store = brokerAction(
       "store_credits",
-      "Broker: 3 Credits auf Broker legen",
+      "Store 3 credits",
     );
     const withdraw = brokerAction(
       "withdraw_credits",
-      "Broker: Credits von Broker nehmen",
+      "Withdraw all stored credits",
     );
 
     expect(
       [store, withdraw].map((action) => actionButtonLabel(action)),
     ).toEqual([
-      "Broker: 3 Credits auf Broker legen",
-      "Broker: Credits von Broker nehmen",
+      "3 Credits hinterlegen",
+      "Alle hinterlegten Credits nehmen",
     ]);
+    expect(
+      [store, withdraw].map((action) =>
+        contextualCardActionLabel(action, undefined, "de"),
+      ),
+    ).toEqual(["3 Credits hinterlegen", "Alle hinterlegten Credits nehmen"]);
     expect(
       [store, withdraw].map((action) =>
         actionButtonLabel(action, undefined, "en"),
@@ -282,6 +287,18 @@ describe("card capability action translations", () => {
       de: ["Ungerezztes ICE exposen", "Bis zu zwei ICE beim Runstart exposen"],
       en: ["Expose an unrezzed piece of ice", "Expose up to two ice at run start"],
       fr: ["Exposer une glace non activée", "Exposer jusqu’à deux glaces au début du piratage"],
+    },
+    {
+      cardId: 726,
+      de: ["Erhalte 2 Credits", "Überlastung für +3 Trace-Basisstärke"],
+      en: ["Gain 2 credits", "Overload for +3 trace base strength"],
+      fr: ["Gagner 2 crédits", "Surcharger pour +3 à la force de base de la Trace"],
+    },
+    {
+      cardId: 1183,
+      de: ["Basisverbindung 2 verwenden", "Verbindung um 1 erhöhen"],
+      en: ["Use base link 2", "Increase link by 1"],
+      fr: ["Utiliser le Link de base 2", "+1 Link"],
     },
   ])(
     "keeps card $cardId's published capabilities distinct in DE/EN/FR",

@@ -25,6 +25,8 @@ const DE_CARD_CAPABILITY_ACTION_TRANSLATIONS = {
   171: "Subroutine kopieren",
   173: "Karte ziehen",
   176: "Entwicklungsmarker in Run-Credits umwandeln",
+  440: "3 Credits hinterlegen",
+  441: "Alle hinterlegten Credits nehmen",
   731: "Lastregler: +4 Stärke für diese Begegnung",
   742: "Ziehe 2 Karten",
   751: "Trace endgültig erfolglos beenden",
@@ -51,6 +53,10 @@ const DE_CARD_CAPABILITY_ACTION_TRANSLATIONS = {
   804: "Narkose: Das gerade passierte ICE derezzen",
   806: "Lastregler: allen Verschleiß eines örtlichen ICE entfernen",
   807: "Gerezztes ICE von einem anderen Fort verschieben",
+  871: "Verbindung um 1 erhöhen",
+  872: "Basisverbindung 2 verwenden",
+  877: "Erhalte 2 Credits",
+  878: "Überlastung für +3 Trace-Basisstärke",
 } as const satisfies CardCapabilityActionTranslationCatalog;
 
 const EN_CARD_CAPABILITY_ACTION_TRANSLATIONS = {
@@ -127,6 +133,10 @@ const EN_CARD_CAPABILITY_ACTION_TRANSLATIONS = {
   804: "Narcosis: Derez the just-passed ice",
   806: "Load Regulator: remove all wear from one local ice",
   807: "Move rezzed ice from another fort",
+  871: "Increase link by 1",
+  872: "Use base link 2",
+  877: "Gain 2 credits",
+  878: "Overload for +3 trace base strength",
 } as const satisfies CardCapabilityActionTranslationCatalog;
 
 const FR_CARD_CAPABILITY_ACTION_TRANSLATIONS = {
@@ -203,6 +213,10 @@ const FR_CARD_CAPABILITY_ACTION_TRANSLATIONS = {
   804: "Narcosis : Désactiver la glace qui vient d’être franchie",
   806: "Load Regulator : retirer tous les marqueurs de tension d’une glace locale",
   807: "Déplacer une glace activée depuis un autre serveur",
+  871: "+1 Link",
+  872: "Utiliser le Link de base 2",
+  877: "Gagner 2 crédits",
+  878: "Surcharger pour +3 à la force de base de la Trace",
 } as const satisfies CardCapabilityActionTranslationCatalog;
 
 export const CARD_CAPABILITY_ACTION_TRANSLATION_CATALOGS: Readonly<
