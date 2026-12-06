@@ -3746,6 +3746,24 @@ verfügbare Abwehraktion.
 
 ## 8. `runner.convert_run_window`
 
+Freiwillige Abwehr tragbaren Net-/Meatschadens muss die vollständige aktuelle
+Begegnung und den gebundenen Restpfad finanziert lassen. Die gemeinsame
+Festzahlungsquote umfasst harte End-the-Run-Routinen und gequotete
+„zahlen oder Run beenden“-Routinen über alle Auflösungsgruppen. Sie
+unterscheidet eine nachgewiesene Finanzierungslücke von einer nicht
+zertifizierbaren Quote. Eine fehlende Unknown-ICE-Reserve bestätigt keinen
+bezahlbaren bekannten Pfad. Der Owner verwirft die freiwillige Ausgabe bei
+aktueller Unterfinanzierung oder verlorenem bekannten Vollpfad; bei genügend
+Geld bleibt die Schadensabwehr zulässig. Normale Pump-/Breakaktionen vor
+gemischten harten und zahlbaren End-the-Run-Routinen quotieren die tatsächliche
+Action samt günstigster vollständiger Restzahlung; ein unnötiger Vollbruch
+der zahlbaren Routine darf keine bezahlbare Fortsetzung sperren. Die
+Pump-Projektion erhält die Engine-gequotete Encounter-Grenze.
+Die nativen D153-Fortsetzungen prüfen Bank, Runstart, tatsächlichen Zugriff,
+Handverlust, Ownerbindung und Replay am letzten ICE. Ein ausdrücklich
+kontrollierter Budgetverlust nach finanziertem Runstart prüft denselben
+Parent vor weiterem bekannten ICE und Replay ab diesem aktuellen Snapshot.
+
 Der Vergleich vollständiger aktueller Encounterzahlungen erhält die aktive
 Breaker-Abdeckung vor weiterem unbekanntem ICE. Eine billigere Überlastung
 verdrängt keinen aktuell zulässigen normalen Gesamtbruch, wenn nur dieser
