@@ -22,6 +22,36 @@ const MINIMUM_MULTI_CAPABILITY_CARD_COUNT = 23;
 const MINIMUM_MULTI_CAPABILITY_LABEL_COUNT = 50;
 
 describe("card capability action translations", () => {
+  it("binds every authored German capability label to its canonical translation", () => {
+    const differences: {
+      card: string;
+      capabilityId: number;
+      source: string | undefined;
+      translated: string | undefined;
+    }[] = [];
+    for (const card of listPublicCardViews()) {
+      for (const entry of card.capabilityText ?? []) {
+        const capabilityId = canonicalCapabilityId(
+          card.cardDefinitionId,
+          entry.capabilityKey,
+        );
+        const source = card.localizations?.de.capabilityText?.find(
+          (text) => text.capabilityKey === entry.capabilityKey,
+        )?.actionLabel;
+        const translated =
+          CARD_CAPABILITY_ACTION_TRANSLATION_CATALOGS.de[capabilityId];
+        if (!source || translated !== source)
+          differences.push({
+            card: card.title,
+            capabilityId,
+            source,
+            translated,
+          });
+      }
+    }
+    expect(differences).toEqual([]);
+  });
+
   it("uses the German capability texts of the completed expansion cards in menus and action lists", () => {
     let checked = 0;
     for (const card of listPublicCardViews().filter((card) =>
