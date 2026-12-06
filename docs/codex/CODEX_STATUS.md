@@ -1269,13 +1269,21 @@ und Bedingungen ausdrücklich. Der Kartenstand für Kavitation, Großauftrag
 und Wir kennen deine Freunde besteht die gezielten nativen Regressionen,
 die Typprüfungen von Shared, Engine und KI sowie die Struktur-/Hint-Gates.
 
-Eine aktuelle thematische Runner-Prüfung bestätigt zusätzlich den unveränderten
-Fehler im nativen Test `meta-592-sequential-trace-continuation.native.test.ts`
-(„executes the full second-trace, Chiba and exact original bid sequence twice
-through the Engine“, `r.ok` an Zeile 203). Derselbe Einzeltest scheitert im
-Hauptcheckout ohne die neuen Runner-Quote-/Aufklärungsänderungen. Die übrigen
-264 Tests dieses thematischen Laufs sowie die fokussierten Kartenregressionen
-bestehen; dies ist keine neue vollständige Baseline-Messung.
+Der bekannte native Fehler in
+`runner/run-window/meta-592-sequential-trace-continuation.native.test.ts`
+ist durch einen aktuellen kleinen Engine-Aufbau ersetzt. Dem alten
+Spielzustand fehlten Runhistorie, ICE-Installationsflags und Corp-Entwicklung;
+seine historischen Validierungsclaims und der feste Endhash wurden entfernt.
+Die Datei besteht mit 20 Fällen: 17 vorhandenen Ursprungskontrollen und drei
+nativen Varianten mit jeweils zwei deterministischen Durchläufen. Zwei
+Pocket-Traces behalten den tatsächlichen residenten Run-Parent; Chiba finanziert
+die zweite Originalzahlung nur bei Bedarf. Eigenes ausreichendes Guthaben
+erhält die Quelle. Seed und unbeteiligtes HQ-ICE variieren zusätzlich.
+Die niedrigere Liquidität nach dem echten KI-Runstart ist eine ausdrückliche
+Kontrollannahme; die Replay-Fortsetzung beginnt an diesem aktuellen Fenster.
+Ein erzwungenes Engine-Fenster darf einen eigenen Ausführungsursprung haben,
+ohne den residenten Parent zu ersetzen. Produktives KI-Verhalten wurde dafür
+nicht geändert. Ausgeführt wurde ausschließlich die betroffene Testdatei.
 Der isolierte Runner-Umsetzungsstand besteht die Typprüfungen von Shared,
 Engine, KI und Web sowie 68 fokussierte Engine-/KI- und 71 UI-/Chroniktests.
 Im aktuellen Hauptcheckout bestehen die 68 Kartenregressionen ebenfalls.
