@@ -25,6 +25,22 @@ export function agendaLineWindowFacts(
   family: string,
   actionId: string,
 ): AgendaLineWindowFacts | undefined {
+  if (project.safekeeping && project.phase === "hold_safekept_agenda") {
+    const action = input.legalActions.find(
+      (action) => action.actionId === actionId,
+    )!;
+    const projection = readCorpActionRiskProjection(input, action);
+    return {
+      risk:
+        projection.complete && projection.runnerWindow.complete
+          ? riskForView(input, projection.runnerWindow.projectedView, 0)
+          : {
+              knowledge: "unknown",
+              stateVersion: input.playerView.stateVersion,
+              reason: "custody_funding_window_incomplete",
+            },
+    };
+  }
   const comparison = project.agendaWindowComparison;
   if (!comparison) return undefined;
   if (family === "combined_rush")

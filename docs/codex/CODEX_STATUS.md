@@ -703,6 +703,11 @@ Wirksamer Schutz ersetzt die pauschale Zwei-ICE-Sperre; begründetes Restrisiko
 bleibt als solches sichtbar. Native Engine-Projektionen berücksichtigen
 Zugende, verbleibende Agenden, gemeinsame Runnerbudgets und vollständige
 Reserven. Defense-Aufbau und spätere Wertung bewahren denselben Scoreparent.
+Die Corp kann eine Agenda auch vor vollständiger Scorefinanzierung vorsorglich
+in ein nachweislich sichereres vorhandenes Fort auslagern. Aktuelle Rezmittel
+bleiben gebunden; Halten, weiches Funding und ein frisch finanzierter
+Scoreabschluss folgen unter derselben Kampagne. Öffentliche Breaker und reale
+Rezzahlungen lösen eine erneute Bewertung aus.
 Verträge und Abnahmegrenzen führt die
 [Corp-Agenda-Risikoprojektion](../architecture/ai/corp-agenda-risk-projection.md).
 

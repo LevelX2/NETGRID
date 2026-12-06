@@ -48,6 +48,7 @@ export function compareCorpAgendaInstallWindow(
   input: AiDecisionInput,
   action: LegalAction,
   conditionalPostScoreCredits: number,
+  purpose: "score" | "safekeeping" = "score",
 ): CorpAgendaWindowComparison {
   const binding = {
     stateVersion: input.playerView.stateVersion,
@@ -67,16 +68,19 @@ export function compareCorpAgendaInstallWindow(
     .find((server) => server.id === projection.projectedServerId)!
     .root.find((card) => card.instanceId === action.source)!;
   const continuation = agenda.scoreContinuationQuote;
-  if (
-    continuation?.complete !== true ||
-    continuation.expiresAtStateVersion !== view.stateVersion ||
-    continuation.agendaCardId !== agenda.instanceId ||
-    continuation.serverId !== projection.projectedServerId
-  )
-    return unknown("native_score_continuation_not_bounded");
-  const reservedScoreCredits =
-    continuation.creditsRequiredBeforeNextCorpTurn +
-    conditionalPostScoreCredits;
+  let reservedScoreCredits = 0;
+  if (purpose === "score") {
+    if (
+      continuation?.complete !== true ||
+      continuation.expiresAtStateVersion !== view.stateVersion ||
+      continuation.agendaCardId !== agenda.instanceId ||
+      continuation.serverId !== projection.projectedServerId
+    )
+      return unknown("native_score_continuation_not_bounded");
+    reservedScoreCredits =
+      continuation.creditsRequiredBeforeNextCorpTurn +
+      conditionalPostScoreCredits;
+  }
   const before = assessCorpAgendaWindowRisk(input);
   const after = assessCorpAgendaWindowRisk(
     {

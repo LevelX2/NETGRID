@@ -13,6 +13,7 @@ import {
 
 describe("plan-first AI decision display", () => {
   it.each([
+    ["safekeeping", "Agenda vorsorglich sichern"],
     ["pure_rush", "Reiner Rush"],
     ["combined_rush", "Kombinierter Rush"],
     ["score_continuation", "Score fortsetzen"],

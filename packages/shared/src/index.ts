@@ -6344,6 +6344,7 @@ export type AiTurnPlanningDebug = {
   agendaComparison?: {
     opportunityKey: string;
     selectedFamily?:
+      | "safekeeping"
       | "pure_rush"
       | "combined_rush"
       | "score_continuation"
@@ -6354,6 +6355,7 @@ export type AiTurnPlanningDebug = {
     lines: Array<{
       lineId: string;
       family:
+        | "safekeeping"
         | "pure_rush"
         | "combined_rush"
         | "score_continuation"
@@ -7971,6 +7973,7 @@ function isAiTurnPlanningAgendaComparison(value: unknown): boolean {
     typeof candidate.opportunityKey === "string" &&
     (candidate.selectedFamily === undefined ||
       [
+        "safekeeping",
         "pure_rush",
         "combined_rush",
         "score_continuation",
@@ -7999,6 +8002,7 @@ function isAiTurnPlanningAgendaComparison(value: unknown): boolean {
         ]) &&
         typeof line.lineId === "string" &&
         [
+          "safekeeping",
           "pure_rush",
           "combined_rush",
           "score_continuation",
