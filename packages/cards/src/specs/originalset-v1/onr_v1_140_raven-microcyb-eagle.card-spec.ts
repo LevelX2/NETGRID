@@ -11,7 +11,14 @@ export const cardSpec = {
   text: {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
-      "Provides +1 MU. Prevents up to 1 Net damage each turn. Put [1] from the bank on Microcyb Eagle when it is installed. Use this bit only to pay for using icebreakers during runs. If you use the bit, replace it from the bank at the start of your next turn. Only one deck can be in play at a time. Trash any older decks.",
+      "Provides +1 MU.\n\nPrevents up to 1 Net damage each turn.\n\nPut [1] from the bank on Microcyb Eagle when it is installed. Use this bit only to pay for using icebreakers during runs. If you use the bit, replace it from the bank at the start of your next turn.\n\n(Only one deck can be in play at a time. Trash any older decks.)",
+    localizations: {
+      de: {
+        title: "Raven Microcyb „Adler“",
+        rulesText:
+          "+1 MU.\n\nVerhindert pro Zug bis zu 1 Netzwerkschaden.\n\nLege beim Installieren [1] aus der Bank auf Raven Microcyb „Adler“. Nutze ihn nur für Icebreaker während Runs. Wird er verwendet, fülle ihn zu Beginn deines nächsten Zuges aus der Bank auf.\n\n(Es darf nur ein Deck im Spiel sein. Trashe alle älteren Decks.)",
+      },
+    },
   },
   rules: {
     schemaVersion: "card-rules-v1",

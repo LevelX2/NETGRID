@@ -3,9 +3,7 @@ import { capabilityKey, cardDefinitionId, type CardSpec } from "../..";
 export const cardSpec = {
   schemaVersion: "card-spec-v1",
   identity: {
-    cardDefinitionId: cardDefinitionId(
-      217,
-    ),
+    cardDefinitionId: cardDefinitionId(217),
     title: "Bartmoss Memorial Icebreaker",
     side: "runner",
     cardType: "program",
@@ -13,7 +11,14 @@ export const cardSpec = {
   text: {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
-      "[1]: Break ice subroutine.\n[1]: +1 strength.\nAfter passing each piece of ice, roll a die if you used Bartmoss Memorial Icebreaker to break any subroutines of that ice. On a 1, trash Bartmoss Memorial Icebreaker.",
+      "[1]: Break ice subroutine.\n\n[1]: +1 strength.\n\nAfter passing each piece of ice, roll a die if you used Bartmoss Memorial Icebreaker to break any subroutines of that ice. On a 1, trash Bartmoss Memorial Icebreaker.",
+    localizations: {
+      de: {
+        title: "Bartmoss' Gedenkbrecher",
+        rulesText:
+          "[1]: Breche eine ICE-Subroutine.\n\n[1]: +1 Stärke.\n\nWürfle nach jedem passierten ICE, dessen Subroutinen du mit Bartmoss' Gedenkbrecher gebrochen hast. Bei einer 1 trashe Bartmoss' Gedenkbrecher.",
+      },
+    },
   },
   rules: {
     schemaVersion: "card-rules-v1",

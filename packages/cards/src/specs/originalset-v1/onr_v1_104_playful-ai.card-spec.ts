@@ -12,6 +12,13 @@ export const cardSpec = {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
       "Roll a die. On a 1, 2, or 3, gain that many bits, set aside that many dice to roll again, or choose some combination thereof. Repeat until you have rolled all the dice you set aside.",
+    localizations: {
+      de: {
+        title: "Verspielte KI",
+        rulesText:
+          "Wirf einen Würfel.\nErhalte bei einer 1, 2 oder 3 so viele Credits, lege so viele Würfel für einen weiteren Wurf beiseite oder kombiniere beides.\nWiederhole dies, bis du alle beiseitegelegten Würfel geworfen hast.",
+      },
+    },
   },
   rules: {
     schemaVersion: "card-rules-v1",

@@ -16,9 +16,23 @@ export const cardSpec = {
         capabilityKey: capabilityKey(
           "abilities_activated_runner_main_private_look",
         ),
-        actionLabel: "Technician Lover: R&D-Spitze ansehen",
+        actionLabel: "Look at the top card of R&D",
       },
     ],
+    localizations: {
+      de: {
+        title: "Technikerliebschaft",
+        rulesText: "A: Sieh dir die oberste Karte von R&D an.",
+        capabilityText: [
+          {
+            capabilityKey: capabilityKey(
+              "abilities_activated_runner_main_private_look",
+            ),
+            actionLabel: "Oberste R&D-Karte ansehen",
+          },
+        ],
+      },
+    },
   },
   rules: {
     schemaVersion: "card-rules-v1",

@@ -29,7 +29,7 @@ const cases = [
   },
   {
     id: 646,
-    title: "Restoration Blueprint",
+    title: "From the Wreckage",
     timing: "corp_main",
     effectKind: "install_corp_root_from_faceup_archives",
     endsRun: false,

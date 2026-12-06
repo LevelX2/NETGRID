@@ -4,17 +4,19 @@ export const cardSpec = {
   schemaVersion: "card-spec-v1",
   identity: {
     cardDefinitionId: cardDefinitionId(640),
-    title: "Memory Bank",
+    title: "Morrow M-4",
     side: "runner",
     cardType: "hardware",
   },
   text: {
     schemaVersion: "canonical-card-text-v1",
     rulesText: "You have +4 MU.",
+    flavorText: "Morrow sells space. What you hide in it is your business.",
     localizations: {
       de: {
-        title: "Speicherbank",
+        title: "Morrow M-4",
         rulesText: "Du hast +4 MU.",
+        flavorText: "Morrow verkauft Platz. Was du darin versteckst, geht sie nichts an.",
       },
     },
   },

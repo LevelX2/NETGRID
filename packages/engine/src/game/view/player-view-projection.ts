@@ -1,5 +1,9 @@
+import { visibleCorpFutureFlexibleClicks } from "../turn/corp-future-action-budget";
 import { traceStartFailureQuote } from "../trace/trace-start-reaction";
 import { corpMandatoryBaseDrawQuote } from "../corp/score-mandatory-draw-horizon";
+import { visibleCorpInstalledDrawQuotes } from "./visible-corp-installed-draw-quote";
+import { visibleCorpScoreCreditGainQuotes } from "./visible-corp-score-credit-gain-quote";
+import { visibleRunnerPostPassCounterPreparations } from "./runner-post-pass-counter-preparation";
 import { accessProgressForBreach } from "../access/access-progress";
 // ARCH-5R extracts only the read-only PlayerView projection.
 // This module creates no LegalActions, executes no actions, and mutates no
@@ -58,10 +62,7 @@ import {
   quoteCorpCentralAccesses,
   quoteCorpCurrentCentralAccess,
 } from "./corp-central-access-quotes";
-import {
-  visibleCorpFutureFlexibleClicks,
-  visibleCorpScoreContinuationQuote,
-} from "./visible-corp-score-continuation-quote";
+import { visibleCorpScoreContinuationQuote } from "./visible-corp-score-continuation-quote";
 import { visibleCorpCounterBankPreparationQuote } from "./visible-corp-counter-bank-preparation-quote";
 import { visibleCorpRestrictedCreditBankQuote } from "./visible-corp-restricted-credit-bank-quote";
 import { visibleOwnCorpScoredAgenda } from "./visible-corp-archives-install-abilities";
@@ -109,8 +110,10 @@ export function buildPlayerViewProjection(
       : undefined;
   const visibleServers = state.corp.servers.map((server) => {
     const statuses = visibleServerStatuses(state, server.id);
-    const advancePlanQuote = side === "corp"
-      ? visibleCorpAdvancePlanQuote(state, server.id, legalActions) : undefined;
+    const advancePlanQuote =
+      side === "corp"
+        ? visibleCorpAdvancePlanQuote(state, server.id, legalActions)
+        : undefined;
     const ice = server.ice.map((id) => {
       const rezIceActions = rezIceActionsBySource.get(id) ?? [];
       const visibleIce = visibleCorpCard(state, id, side, "ice");
@@ -382,11 +385,12 @@ export function buildPlayerViewProjection(
                 ...encounteredIce,
                 ...(side === "corp"
                   ? {
-                      currentEncounterDefenseQuotes: visibleCorpEncounterDefenseQuotes(
-                        state,
-                        encounteredIce,
-                        legalActions,
-                      ),
+                      currentEncounterDefenseQuotes:
+                        visibleCorpEncounterDefenseQuotes(
+                          state,
+                          encounteredIce,
+                          legalActions,
+                        ),
                     }
                   : {}),
                 ...(encounteredIceRunQuote
@@ -748,8 +752,18 @@ export function buildPlayerViewProjection(
           memoryLimit: runnerMemoryLimit(state),
         },
     servers: visibleServers,
+    ...(side === "runner"
+      ? {
+          runnerPostPassCounterPreparations:
+            visibleRunnerPostPassCounterPreparations(state, visibleServers),
+        }
+      : {}),
     ...(side === "corp"
-      ? { corpMandatoryBaseDrawQuote: corpMandatoryBaseDrawQuote(state) }
+      ? {
+          corpMandatoryBaseDrawQuote: corpMandatoryBaseDrawQuote(state),
+          corpInstalledDrawQuotes: visibleCorpInstalledDrawQuotes(state),
+          corpScoreCreditGainQuotes: visibleCorpScoreCreditGainQuotes(state),
+        }
       : {}),
     ...(corpCentralAccessQuotes
       ? { corpCentralAccessQuotes: [...corpCentralAccessQuotes] }

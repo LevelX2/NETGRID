@@ -1,3 +1,4 @@
+import { selectedRunnerRunStartExposure } from "../runner/run-window/run-window-start-exposure";
 import { hqUpgradeSource, selectedHqUpgradeChoice } from "../corp/hand-management/hq-upgrade-install";
 import { selectedNormalMaintenanceDraw } from "../runner/hand-development/normal-maintenance-draw";
 import { selectedOptionalGripInstall } from "../runner/hand-development/optional-grip-install";
@@ -1626,6 +1627,13 @@ export function selectedChoicesForDecision(
     );
     if (remoteExpose)
       return resolved(remoteExpose, "bound_runner_remote_expose");
+    const runStartExposure = selectedRunnerRunStartExposure(
+      input,
+      action,
+      currentPortfolio,
+    );
+    if (runStartExposure)
+      return resolved(runStartExposure, "resident_run_start_exposure");
     const optionalRunChoice = selectedRunnerOptionalRunChoice(
       input,
       action,

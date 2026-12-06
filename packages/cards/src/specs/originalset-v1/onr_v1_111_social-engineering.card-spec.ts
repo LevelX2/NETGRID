@@ -11,7 +11,14 @@ export const cardSpec = {
   text: {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
-      "Hide at least 2 from your pool in your hand; the Corp then guesses how many bits you hid. If the Corp guesses correctly, lose that many bits. Otherwise, choose a data fort and a piece of ice on that fort. Then make a run on that fort, during which you automatically pass that piece of ice.",
+      "Hide at least 2 of your credits. The Corp guesses how many. If correct, lose those credits. Otherwise choose a fort and a piece of ice on it. Run that fort, automatically passing that ice.",
+    localizations: {
+      de: {
+        title: "Social Engineering",
+        rulesText:
+          "Verstecke mindestens 2 deiner Credits. Die Korp rät ihre Anzahl. Rät sie richtig, verliere diese Credits. Sonst wähle ein Fort und ein ICE darauf. Führe dort einen Run durch und passiere dieses ICE automatisch.",
+      },
+    },
   },
   rules: {
     schemaVersion: "card-rules-v1",

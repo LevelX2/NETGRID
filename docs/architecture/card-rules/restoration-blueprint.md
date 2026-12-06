@@ -1,6 +1,6 @@
-# Wiederaufbauplan im Zusatzset Wartungsfenster
+# Aus den Resten im Zusatzset Wartungsfenster
 
-Die Implementierung setzt die Rare-Agenda **Wiederaufbauplan / Restoration
+Die Implementierung setzt die Rare-Agenda **Aus den Resten / Restoration
 Blueprint**, Slot `mw-c04`, Definition `646`, um. Die ursprüngliche Designbindung ist Setfassung 7,
 Revision `4f59afb1-372c-45c2-a693-235dbfacfd74`, Hash
 `c722c78070cf047c8b6e78df125aa3889789017fc1589d4b276c3a6b94044d33`.

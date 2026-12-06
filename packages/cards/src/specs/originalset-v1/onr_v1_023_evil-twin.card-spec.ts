@@ -11,7 +11,14 @@ export const cardSpec = {
   text: {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
-      "[3]: Break sentry subroutine.\n[1]: +1 strength.\nPrevents up to 2 net and/or brain damage total each turn.",
+      "[3]: Break sentry subroutine.\n\n[1]: +1 strength.\n\nPrevents up to 2 net and/or brain damage total each turn.",
+    localizations: {
+      de: {
+        title: "Böser Zwilling",
+        rulesText:
+          "[3]: Breche eine Sentry-Subroutine.\n\n[1]: +1 Stärke.\n\nVerhindert pro Zug insgesamt bis zu 2 Netzwerk- und/oder Hirnschaden.",
+      },
+    },
   },
   rules: {
     schemaVersion: "card-rules-v1",

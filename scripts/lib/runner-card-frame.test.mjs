@@ -80,6 +80,10 @@ test("native breaking targets select the console independently of titles and tra
   for (const [subtype, profile] of [["code_gate","decoder"],["wall","wall"],["sentry","sentry"]])
     assert.equal(runnerConsoleKindForCardSpec(spec([{kind:"ice_subtype",subtype}])),profile);
   assert.equal(runnerConsoleKindForCardSpec(spec([{kind:"ice_subtype_any_of",subtypes:["wall","code_gate"]}])),"universal");
+  for (const subtype of ["pit_bull", "hellhound", "bloodhound", "watchdog"])
+    assert.equal(runnerConsoleKindForCardSpec(spec([{kind:"ice_subtype",subtype}])),"sentry");
+  assert.equal(runnerConsoleKindForCardSpec(spec([{kind:"ice_subtype_any_of",subtypes:["pit_bull","hellhound","bloodhound","watchdog"]}])),"sentry");
+  assert.equal(runnerConsoleKindForCardSpec(spec([{kind:"ice_subtype_any_of",subtypes:["wall","pit_bull"]}])),"universal");
   assert.equal(runnerConsoleKindForCardSpec(spec([{kind:"any"} ])),"universal");
   assert.equal(runnerConsoleKindForCardSpec(spec([{kind:"selected_ice_subtype"}])),"universal");
   assert.equal(runnerConsoleKindForCardSpec({identity:{cardType:"program"},engine:{characteristics:{subtypes:[]}}}),"program");

@@ -3,7 +3,7 @@ export const cardSpec = {
   schemaVersion: "card-spec-v1",
   identity: {
     cardDefinitionId: cardDefinitionId(649),
-    title: "Work Order",
+    title: "Switch It On, Please",
     side: "corp",
     cardType: "operation",
   },
@@ -11,11 +11,13 @@ export const cardSpec = {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
       "Rez an installed, unrezzed piece of ice you control. Reduce the credit cost of that rez by 3 credits, to a minimum of 0.",
+    flavorText: "“We’ll argue with the lights on.”",
     localizations: {
       de: {
-        title: "Arbeitsauftrag",
+        title: "Einmal einschalten, bitte",
         rulesText:
           "Rezze ein installiertes, ungerezztes ICE unter deiner Kontrolle. Verringere die Rezkosten um 3 Credits, jedoch nicht unter 0 Credits.",
+        flavorText: "„Wir diskutieren im Hellen.“",
       },
     },
   },

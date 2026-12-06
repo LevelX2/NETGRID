@@ -18,6 +18,7 @@ export const cardSpec = {
     ],
     rulesText:
       "Spend an action and 1 credit and remove Afterimage from the game: Add 1 face-up program of your choice from your heap to your hand.",
+    flavorText: "One last trace remained in the glass after the light went out.",
     localizations: {
       de: {
         capabilityText: [
@@ -29,6 +30,7 @@ export const cardSpec = {
         title: "Nachbild",
         rulesText:
           "Eine Aktion, 1 Credit, entferne Nachbild aus dem Spiel: Nimm 1 offenliegendes Programm deiner Wahl aus deinem Heap auf die Hand.",
+        flavorText: "Ein letzter Rest blieb im Glas, als das Licht schon aus war.",
       },
     },
   },

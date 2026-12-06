@@ -4,8 +4,10 @@ import { isDeepStrictEqual } from "node:util";
 import { performance } from "node:perf_hooks";
 import { mkdirSync } from "node:fs";
 import { approveDesignCard } from "./basic-design-release.ts";
+import { basicDesignAdditionScope } from "./basic-design-additions.ts";
 import {
   productionStages,
+  stagesForProduction,
   type ProductionStage,
 } from "./production-contract.ts";
 import { layoutCommand } from "./production-runtime.ts";
@@ -13,8 +15,9 @@ import { sourceIntegrationContext } from "./production-source-integration.ts";
 import {
   normalCardImplementations,
   registeredCardDefinitionIds,
-  registeredMaintenanceWindowPrintings,
+  registeredSetPrintings,
 } from "./normal-card-implementations.ts";
+import { sourceSetProduction } from "./source-set-production.ts";
 import {
   designCards,
   linkDesignCards,
@@ -1114,9 +1117,40 @@ export class StudioStore {
   bindProductionDefinition(session: BasicDesignSession): void {
     const production = session.production!;
     const data = this.basicDesignState();
-    const existing = normalCardImplementations(production.sourceRepository, [
-      production.artifact,
-    ]).records[0];
+    const sourceCard = session.set.production?.cards.find(
+      (card) => card.targetId === production.artifact.artifactId,
+    );
+    if (!production.setId) {
+      const sets = new Set(
+        normalCardImplementations(
+          production.sourceRepository,
+          this.projects
+            .catalog()
+            .find((entry) => entry.project.id === session.set.id)?.artifacts ??
+            [],
+          { kind: "all_studio_sets" },
+        ).records.map((card) => card.setId),
+      );
+      ensure(
+        session.set.production || sets.size === 1,
+        "PRODUCTION_SET_UNBOUND",
+        "Produktion benötigt eine eindeutige registrierte Setbindung.",
+        409,
+      );
+      production.setId = session.set.production?.setId ?? [...sets][0]!;
+    }
+    ensure(
+      !session.set.production ||
+        (sourceCard && production.setId === session.set.production.setId),
+      "PRODUCTION_SET_UNBOUND",
+      "Originalkarte gehört nicht zur gebundenen Setdruckfassung.",
+      409,
+    );
+    const existing = normalCardImplementations(
+      production.sourceRepository,
+      [production.artifact],
+      { kind: "set", setId: production.setId },
+    ).records[0];
     const reserved = data.sessions
       .filter(
         (other) =>
@@ -1133,6 +1167,7 @@ export class StudioStore {
     if (production.definitionId === undefined)
       production.definitionId =
         existing?.cardDefinitionId ??
+        sourceCard?.definitionId ??
         Math.max(
           ...registeredCardDefinitionIds(production.sourceRepository),
           ...reserved,
@@ -1141,13 +1176,19 @@ export class StudioStore {
       Number.isSafeInteger(production.definitionId) &&
         production.definitionId > 0 &&
         !reserved.includes(production.definitionId) &&
+        (!sourceCard || sourceCard.definitionId === production.definitionId) &&
+        (existing ||
+          !registeredCardDefinitionIds(production.sourceRepository).includes(
+            production.definitionId,
+          )) &&
         (!existing || existing.cardDefinitionId === production.definitionId),
       "PRODUCTION_DEFINITION_CONFLICT",
       `Definition-ID ${production.definitionId} ist nicht eindeutig an diese Karte gebunden.`,
       409,
     );
-    const printings = registeredMaintenanceWindowPrintings(
+    const printings = registeredSetPrintings(
       production.sourceRepository,
+      production.setId,
     );
     const registeredPrinting = printings.find(
       (printing) => printing.definitionId === existing?.cardDefinitionId,
@@ -1169,7 +1210,15 @@ export class StudioStore {
           printingId: registeredPrinting.printingId,
           collectorNumber: registeredPrinting.collectorNumber,
         };
+      else if (sourceCard)
+        production.printing = structuredClone(sourceCard.printing);
       else {
+        ensure(
+          production.setId === "maintenance-window",
+          "PRODUCTION_PRINTING_UNBOUND",
+          "Neue Karten anderer Sets benötigen eine ausdrücklich gebundene Druckfassung.",
+          409,
+        );
         ensure(
           production.artifact.content.kind === "card",
           "PRODUCTION_BINDING_MISSING",
@@ -1214,6 +1263,7 @@ export class StudioStore {
     )!.production!;
     storedProduction.definitionId = production.definitionId;
     storedProduction.printing = production.printing;
+    storedProduction.setId = production.setId;
     this.writeMeta("basic-design", data);
   }
   productionCleanupProblem(sessionId: string, message: string): void {
@@ -1271,7 +1321,7 @@ export class StudioStore {
     let dependencies = state.tasks
       .filter((task) => task.runId === session.runId)
       .map((task) => task.id);
-    for (const stage of productionStages) {
+    for (const stage of stagesForProduction(production)) {
       const task = this.basicTask(
         state,
         session,
@@ -1284,8 +1334,9 @@ export class StudioStore {
       dependencies = [task.id];
     }
     session.status = "producing";
-    session.reason =
-      "Regelumsetzung, Illustration und Kartenlayout laufen automatisch weiter.";
+    session.reason = production.personalImage
+      ? "Regelumsetzung einschließlich KI und persönlichem Originalbild läuft automatisch weiter."
+      : "Regelumsetzung, Illustration und Kartenlayout laufen automatisch weiter.";
     run.status = "running";
     run.name = `${session.set.title} · Umsetzung`;
     state.chargedAt = this.now();
@@ -1752,6 +1803,42 @@ export class StudioStore {
           seed: textValue(seed, "Arbeitsidee", 6000),
           sourceHash: null,
         }));
+        if (value.production !== undefined) {
+          ensure(
+            this.production && this.designDefaults,
+            "PRODUCTION_UNAVAILABLE",
+            "Originalkartenimport benötigt den aktiven Produktionscontroller.",
+            409,
+          );
+          const production = sourceSetProduction(
+            value.production,
+            this.bundle.repository,
+            targets.length,
+          );
+          set.production = production;
+          targets = targets.map((target, index) => {
+            const card = production.cards[index]!;
+            return {
+              ...target,
+              id: card.targetId,
+              title: card.title,
+              side: card.side,
+              cardType: card.cardType,
+              sourceHash: hash(target.seed),
+            };
+          });
+          this.projects.createProject(set.id, {
+            title: { de: set.title, en: set.title },
+            goal: set.brief,
+            binding: {
+              setBriefHash: hash(set.brief),
+              defaultsHash: this.designDefaults.hash,
+              sourceRevision: this.semanticSourceRevision(),
+            },
+            allowedKinds: ["theory", "documentation", "implementation"],
+            phase: "cards",
+          });
+        }
         selector = { kind: "seeds" };
       } else {
         const catalog = this.basicTargets(
@@ -1767,7 +1854,10 @@ export class StudioStore {
           422,
         );
         const value = p.selection as Record<string, unknown>;
-        if (value.kind === "seeds") {
+        if (value.kind === "additions") {
+          ({ targets, selector } = basicDesignAdditionScope(set.id, value));
+          textValue(p.directives, "Auftragstext", 12000);
+        } else if (value.kind === "seeds") {
           ensure(
             Array.isArray(value.seeds) &&
               value.seeds.length > 0 &&
@@ -1875,9 +1965,11 @@ export class StudioStore {
         id: randomUUID(),
         title:
           p.title === undefined
-            ? targets.length === 1
-              ? `${targets[0]!.title} überarbeiten`
-              : `${set.title} · Grunddesign`
+            ? selector.kind === "additions"
+              ? `${set.title} · ${targets.length} neue Karten`
+              : targets.length === 1
+                ? `${targets[0]!.title} überarbeiten`
+                : `${set.title} · Grunddesign`
             : textValue(p.title, "Auftragstitel", 160),
         runId: "",
         set,
@@ -2496,9 +2588,10 @@ export class StudioStore {
               "Neue Kartenplätze müssen exakt die freigegebenen IDs, Seiten und Kartentypen verwenden.",
               422,
             );
-            const skeleton = this.projects.getArtifactRevision(
-              project.artifactHeads["set-skeleton"]!,
-            ).content;
+            const skeletonId = project.artifactHeads["set-skeleton"];
+            const skeleton = skeletonId
+              ? this.projects.getArtifactRevision(skeletonId).content
+              : { kind: "set_skeleton" as const, slots: [] };
             ensure(
               skeleton.kind === "set_skeleton",
               "BASIC_DESIGN_OUTPUT_INVALID",
@@ -2506,7 +2599,7 @@ export class StudioStore {
             );
             skeletonRevision = this.projects.proposeArtifact(project.id, {
               expectedSetRevision: project.setRevision,
-              predecessorRevisionId: project.artifactHeads["set-skeleton"],
+              predecessorRevisionId: skeletonId ?? null,
               author,
               content: {
                 kind: "set_skeleton",
@@ -2528,6 +2621,18 @@ export class StudioStore {
             skeletonRevision?.id,
           );
           session.production = {
+            // The built-in project is Wartungsfenster; imported source sets
+            // carry their own explicit canonical binding from project creation.
+            setId: session.set.production?.setId ?? "maintenance-window",
+            ...(session.set.production
+              ? {
+                  personalImage: structuredClone(
+                    session.set.production.cards.find(
+                      (card) => card.targetId === artifact.artifactId,
+                    )!.personalImage,
+                  ),
+                }
+              : {}),
             artifact: structuredClone(artifact),
             ...(skeletonRevision ? { skeletonRevision } : {}),
             workspace: path.join(
@@ -2641,13 +2746,29 @@ export class StudioStore {
         if (["designing", "elaborating", "producing"].includes(session.status))
           changed = this.advanceBasicSession(state, data, session) || changed;
       }
+      // The first reviewed slot creates a new set's skeleton. Further cards may
+      // elaborate in parallel once that real common base has been committed.
+      const canElaborate = (order: BasicDesignSession) =>
+        !order.set.production ||
+        Boolean(
+          this.projects.getProject(order.set.id).artifactHeads["set-skeleton"],
+        ) ||
+        !data.sessions.some(
+          (other) =>
+            other.id !== order.id &&
+            other.set.id === order.set.id &&
+            other.status === "elaborating",
+        );
       const queued =
         data.sessions.find((order) => order.resumeRequested) ??
         data.sessions.find(
           (order) => order.status === "design_queued" && order.needsIteration,
         ) ??
         data.sessions.find(
-          (order) => order.status === "queued" && order.needsElaboration,
+          (order) =>
+            order.status === "queued" &&
+            order.needsElaboration &&
+            canElaborate(order),
         );
       if (
         queued &&
@@ -2757,7 +2878,9 @@ export class StudioStore {
           session.status === "awaiting_approval"
             ? "Konkreter Basisentwurf liegt zur menschlichen Freigabe vor. Ausarbeitung bleibt gesperrt."
             : session.status === "implemented"
-              ? "Regelumsetzung geprüft und lokal integriert; Illustration und vollständige DE/EN-Kartenbilder vorhanden. Karte ist regulär im Kartenpool registriert."
+              ? session.production?.personalImage
+                ? "Regelumsetzung einschließlich KI geprüft und lokal integriert; Originalbild in der persönlichen Collection hinterlegt. Karte ist regulär im Kartenpool registriert."
+                : "Regelumsetzung geprüft und lokal integriert; Illustration und vollständige DE/EN-Kartenbilder vorhanden. Karte ist regulär im Kartenpool registriert."
               : "Ausarbeitung und beauftragte Fachberichte liegen vor.";
         run.reason = session.reason;
         this.event("basic_design.checkpoint", null, session.reason);
@@ -8673,12 +8796,13 @@ export class StudioStore {
       if (
         this.production &&
         basic.purpose === "card_elaboration" &&
-        basic.set.kind === "existing"
+        (basic.set.kind === "existing" || basic.set.production)
       ) {
         const project = this.projects.getProject(basic.set.id);
-        const skeleton = this.projects.getArtifactRevision(
-          project.artifactHeads["set-skeleton"]!,
-        ).content;
+        const skeletonId = project.artifactHeads["set-skeleton"];
+        const skeleton = skeletonId
+          ? this.projects.getArtifactRevision(skeletonId).content
+          : { kind: "set_skeleton" as const, slots: [] };
         ensure(
           skeleton.kind === "set_skeleton",
           "BASIC_DESIGN_INPUT_MISSING",

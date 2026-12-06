@@ -1,3 +1,9 @@
+import { visibleRunnerPostPassDerezQuote } from "./view/runner-post-pass-derez-quote";
+import { runnerDrawTaxQuote } from "./view/runner-draw-tax-quote";
+import type { EncounterSpecialWindowHost } from "./run/encounter-special-windows";
+import { visibleCorpRootToHqQuote } from "./view/visible-corp-root-to-hq-quote";
+import { quoteCorpAccessRecovery } from "./hidden-zone/corp-access-recovery";
+import { bindRunEncounterProjectionQuote } from "./view/run-encounter-projection-quote";
 import { visibleRunnerMaintenanceHandRepairQuote } from "./view/runner-maintenance-hand-repair-quote";
 import { visibleRootRezPreparationQuote } from "./view/visible-root-rez-preparation-quote";
 import { visibleRunnerEncounterIceStrengthQuote } from "./view/runner-encounter-ice-strength-quote";
@@ -81,11 +87,13 @@ export type LegalActionGenerationHost = {
     corpRunnerActionPaidWindowActions: HostFn<LegalAction[]>;
     runnerRunSpecialEffectActions: HostFn<LegalAction[]>;
     resolveActivatedAbilityForQuote: (action: LegalAction) => boolean;
+    cardPreparationForQuote: (action: LegalAction) => void;
   };
   counters: {
     purgeableRunnerVirusCounterTotal: HostFn<number>;
   };
   hosts: {
+    encounterSpecialWindowHost: HostFn<EncounterSpecialWindowHost>;
     corpMainActionGenerationHost: HostFn<CorpMainActionGenerationHost>;
     runnerMainActionGenerationHost: HostFn<RunnerMainActionGenerationHost>;
     runnerEncounterActionHost: HostFn<RunnerEncounterActionHost>;
@@ -110,6 +118,18 @@ export function runnerGripInstallActionsForEffect(
     ...buildRunnerGripProgramInstallActions(host, id, { spendAction: false }),
     ...buildRunnerGripHardwareInstallActions(host, id, false),
   ]);
+}
+
+function projectCurrentCardPreparationForQuote(
+  state: GameState,
+  action: LegalAction,
+): GameState {
+  if (!defaultHostFactory) throw Error("card_preparation_quote_host_missing");
+  const projected = cloneGameStateForAction(state);
+  defaultHostFactory(projected).actions.cardPreparationForQuote(
+    structuredClone(action),
+  );
+  return projected;
 }
 
 let defaultHostFactory:
@@ -433,6 +453,28 @@ export function buildLegalActions(
   )
     actions.push(...runnerHostedCreditReservationActions(host.state));
   for (const action of actions) {
+    const drawTax = runnerDrawTaxQuote(host.state, action);
+    if (drawTax) action.runnerDrawTaxQuote = drawTax;
+    const accessRecovery = quoteCorpAccessRecovery(host.state, action);
+    if (accessRecovery) action.corpAccessRecoveryQuote = accessRecovery;
+    const postPassDerez = visibleRunnerPostPassDerezQuote(
+      host.state,
+      action,
+      (state) => {
+        if (!defaultHostFactory)
+          throw Error("post_pass_derez_quote_host_missing");
+        return defaultHostFactory(state).hosts.encounterSpecialWindowHost();
+      },
+      () => projectCurrentCardPreparationForQuote(host.state, action),
+    );
+    if (postPassDerez) action.runnerPostPassDerezQuote = postPassDerez;
+    const rootRescue = visibleCorpRootToHqQuote(
+      host.state,
+      action,
+      () => host.hosts.runnerAccessActionHost(),
+      () => projectCurrentCardPreparationForQuote(host.state, action),
+    );
+    if (rootRescue) action.corpRootToHqQuote = rootRescue;
     const rootPreparation = visibleRootRezPreparationQuote(host.state, action);
     if (rootPreparation)
       action.payload = {
@@ -469,6 +511,7 @@ export function buildLegalActions(
     );
     if (reservePreparation)
       action.corpIceRezReservePreparationQuote = reservePreparation;
+    bindRunEncounterProjectionQuote(host.state, action);
     const handRepair = visibleRunnerMaintenanceHandRepairQuote(
       host.state,
       action,

@@ -188,7 +188,7 @@ Auch ein Verbund ohne Creditgewinn verwendet diesen Owner. Er erhält die
 deklarierten Zielserver, das Zugriffslimit und die Bindung an das ursprünglich
 gewählte Fort über das Zahlungsfenster hinweg.
 
-**Alles auf einmal / All at Once (701, MW-R39)** nutzt diesen Vertrag für
+**Panorama 2.0 / Panorama 2.0 (701, MW-R39)** nutzt diesen Vertrag für
 einen Run auf HQ oder F&E mit zwei zusätzlichen gespeicherten Zugriffen bei
 Erfolg auf dem gewählten Fort. Die Abschaltung liegt vor dem Run und zählt
 nicht als Überlastungsereignis innerhalb dieses Runs. Der bezahlte Run behält
@@ -249,7 +249,7 @@ verwendet unverändert den Runwindow-Owner.
 
 ## Endliche Finanzierung normaler Wartung
 
-**Für den nächsten Ausfall / For the Next Breakdown (715, MW-R45)** kostet
+**Koffer für alle Fälle / Just-in-Case Kit (715, MW-R45)** kostet
 1 Installationscredit und erhält bei Installation 3 Bankcredits. Die
 CardSpec bindet die freigegebene Studiofassung. Der generische Zweck
 `normal_maintenance` finanziert ausschließlich den Creditanteil einer

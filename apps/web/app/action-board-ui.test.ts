@@ -943,7 +943,7 @@ describe("localized action presentation", () => {
         source: "corp.ice_rez_payment",
         presentationKey: "corp_ice_rez_payment" as const,
         prompt: "RAW ENGINE PROMPT",
-        options: [{ id: "ice_rez_credit:reserve", label: "Startup Reserve" }],
+        options: [{ id: "ice_rez_credit:reserve", label: "On Standby" }],
       };
       const cashout: NonNullable<PlayerView["pendingChoice"]> = {
         ...choice("runner"),
@@ -982,7 +982,7 @@ describe("localized action presentation", () => {
       expect(choiceOptionPresentationLabel(archives, archives.options[0]!, locale))
         .toContain("Sterdroid");
       expect(choiceOptionPresentationLabel(payment, payment.options[0]!, locale))
-        .toBe("Startup Reserve");
+        .toBe("On Standby");
       const gain = choiceOptionPresentationLabel(cashout, cashout.options[1]!, locale);
       expect(gain).toContain("4");
       expect(gain).toContain(locale === "de" ? "Credits" : locale === "en" ? "credits" : "crédits");

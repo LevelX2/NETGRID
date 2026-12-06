@@ -54,7 +54,10 @@ it.each([-1, 0.5, Infinity, NaN, Number.MAX_SAFE_INTEGER + 1])(
   "rejects the actual packet's invalid outer count %s",
   (count) => {
     const p = packet();
-    p.facts.ice[0]!.runQuote.outerIceCount = count;
+    p.facts.ice[0]!.runQuote.iceGeometry = {
+      kind: "installed",
+      outerIceCount: count,
+    };
     expect(validMaintenanceEntryFacts(p.facts)).toBe(false);
     expect(() => buildAiDecisionInputDto(p.input)).toThrow(
       "invalid_corp_maintenance_preparation_quote",
@@ -63,9 +66,9 @@ it.each([-1, 0.5, Infinity, NaN, Number.MAX_SAFE_INTEGER + 1])(
 );
 it("preserves genuine optionality, without replacing a missing position with zero at the Actor fence", () => {
   const p = packet();
-  Reflect.deleteProperty(p.facts.ice[0]!.runQuote, "outerIceCount");
+  Reflect.deleteProperty(p.facts.ice[0]!.runQuote, "iceGeometry");
   expect(validMaintenanceEntryFacts(p.facts)).toBe(true);
-  expect(p.facts.ice[0]!.runQuote.outerIceCount).toBeUndefined();
+  expect(p.facts.ice[0]!.runQuote.iceGeometry).toBeUndefined();
   expect(maintenanceEntryMatchesActor(p.input, p.quote)).toBe(false);
 });
 it("rejects a jointly changed quote and visible count against the actual fort order", () => {
@@ -74,14 +77,17 @@ it("rejects a jointly changed quote and visible count against the actual fort or
     visible = p.input.playerView.servers
       .find((s) => s.id === p.quote.targetServerId)!
       .ice.find((c) => c.instanceId === row.instanceId)!;
-  row.runQuote.outerIceCount = 1;
-  visible.effectiveRunQuote!.outerIceCount = 1;
+  row.runQuote.iceGeometry = { kind: "installed", outerIceCount: 1 };
+  visible.effectiveRunQuote!.iceGeometry = {
+    kind: "installed",
+    outerIceCount: 1,
+  };
   expect(validMaintenanceEntryFacts(p.facts)).toBe(true);
   expect(maintenanceEntryMatchesActor(p.input, p.quote)).toBe(false);
 });
 it("still rejects an unknown nested position alias", () => {
   const p = packet();
-  Reflect.set(p.facts.ice[0]!.runQuote, "outerIceCountAlias", 0);
+  Reflect.set(p.facts.ice[0]!.runQuote, "iceGeometryAlias", 0);
   expect(validMaintenanceEntryFacts(p.facts)).toBe(false);
 });
 it("validates real inner and outer Deep Bore encounter strengths through the existing Engine projector", () => {
@@ -180,19 +186,27 @@ it("validates real inner and outer Deep Bore encounter strengths through the exi
   expect(
     facts.ice.map((c) => ({
       id: c.instanceId,
-      outer: c.runQuote.outerIceCount,
+      geometry: c.runQuote.iceGeometry,
       strength: c.breakers.find((b) => b.instanceId === deep)
         ?.effectiveStrength,
     })),
   ).toEqual([
-    { id: outer, outer: 0, strength: 1 },
-    { id: inner, outer: 1, strength: 2 },
+    {
+      id: outer,
+      geometry: { kind: "installed", outerIceCount: 0 },
+      strength: 1,
+    },
+    {
+      id: inner,
+      geometry: { kind: "installed", outerIceCount: 1 },
+      strength: 2,
+    },
   ]);
   expect(validMaintenanceEntryFacts(facts)).toBe(true);
   const row = facts.ice.find((c) => c.instanceId === inner)!;
-  Reflect.deleteProperty(row.runQuote, "outerIceCount");
+  Reflect.deleteProperty(row.runQuote, "iceGeometry");
   expect(validMaintenanceEntryFacts(facts)).toBe(false);
-  row.runQuote.outerIceCount = 1;
+  row.runQuote.iceGeometry = { kind: "installed", outerIceCount: 1 };
   row.breakers.find((b) => b.instanceId === deep)!.effectiveStrength = 1;
   expect(validMaintenanceEntryFacts(facts)).toBe(false);
   const replay = replayEvents(

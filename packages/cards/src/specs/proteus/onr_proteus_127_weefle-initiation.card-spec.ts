@@ -11,6 +11,13 @@ export const cardSpec = {
   text: {
     schemaVersion: "canonical-card-text-v1",
     rulesText: "Make a run. Prevent up to 7 damage during that run.",
+    localizations: {
+      de: {
+        title: "Weefle-Taufe",
+        rulesText:
+          "Führe einen Run durch. Verhindere während dieses Runs bis zu 7 Schaden.",
+      },
+    },
   },
   rules: {
     schemaVersion: "card-rules-v1",

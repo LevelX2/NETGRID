@@ -4,7 +4,7 @@ export const cardSpec = {
   schemaVersion: "card-spec-v1",
   identity: {
     cardDefinitionId: cardDefinitionId(685),
-    title: "Index Tampering",
+    title: "In This Order",
     side: "runner",
     cardType: "event",
   },
@@ -20,7 +20,7 @@ export const cardSpec = {
     ],
     localizations: {
       de: {
-        title: "Indexmanipulation",
+        title: "In dieser Reihenfolge",
         rulesText:
           "Führe einen Run auf F&E durch. Wenn dieser Run auf F&E erfolgreich ist, sieh dir vor dem ersten Zugriff privat die obersten bis zu 3 Karten von F&E an und lege sie in beliebiger Reihenfolge oben auf F&E zurück. Danach finden die normalen Zugriffe einschließlich zusätzlicher Zugriffe und Root-Zugriffe statt. Diese Karte gewährt keinen zusätzlichen Zugriff.",
         capabilityText: [

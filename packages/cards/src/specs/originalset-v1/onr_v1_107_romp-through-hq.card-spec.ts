@@ -12,6 +12,13 @@ export const cardSpec = {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
       "Make a run on HQ; you may trash, at no cost, any cards you access that were stored in HQ, even if the cards cannot normally be trashed.",
+    localizations: {
+      de: {
+        title: "Einmal quer durchs HQ",
+        rulesText:
+          "Führe einen Run auf HQ durch. Du darfst kostenlos alle Karten trashen, auf die du zugreifst und die in HQ gelagert waren, selbst wenn diese Karten normalerweise nicht getrasht werden können.",
+      },
+    },
   },
   rules: {
     schemaVersion: "card-rules-v1",
