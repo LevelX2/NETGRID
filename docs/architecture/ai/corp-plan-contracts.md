@@ -4374,6 +4374,17 @@ Der Root bleibt
 `corp.punish_campaign`; Funding-Need, Execution-Need und Plan-IDs ändern sich
 durch diese Quellcodestruktur nicht.
 
+Bei Operationen mit mehreren exklusiven On-Play-Modi bindet der aktuelle
+Head die kanonische Capability zusätzlich zur Karteninstanz. Anfrageadapter
+und Engine-Quote dürfen einen Creditmodus derselben Karte nicht als
+Schadensaktion verwenden. Jeder Semantikkandidat trägt ausschließlich die
+Ressourcenwirkung seiner gebundenen Capability; ausgehender Schaden nennt
+den Runner als Empfänger. Die bestehenden Economy- und Punish-Owner wählen
+zwischen diesen realen Angeboten. Prävention und Credit-Ersatz werden über
+ihre bestehenden Fensterowner aufgelöst. Die native Regression
+`tests/maintenance-window/field-operations-budget/ai.native.test.ts` prüft
+Economy, Einzel- und Zweikopien-Flatline sowie beide Fortsetzungsfenster.
+
 Bei einem Trace-Head enthält die vollständige Engine-Quote das Gebot für
 genau diesen Step. Das Budget der Route verwendet den Betrag an regulären
 Corp-Credits aus der Zahlungsauflösung. In Classic Blind wird der Betrag

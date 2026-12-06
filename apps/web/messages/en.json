@@ -2384,6 +2384,7 @@
       "traceBoostOffered": "As {target} starts its trace, the Corp may overload {source} before payments for +{amount} base strength.",
       "traceBoostUsed": "{subject}: overloaded {source}; the trace from {target} gains +{amount} base strength ({before} → {after}). The source has no active abilities until maintenance.",
       "traceBoostDeclined": "{subject}: kept {source} active; the trace from {target} receives no boost (base strength {after}).",
+      "damageModificationOpened": "{source}: {target} is about to take {amount} {damage}. Damage resolution awaits the choice.",
       "fortIceSwapped": "{subject}: used {source} to permanently swap {ice} ({origin}, ICE {firstPosition}) and {other} ({destination}, ICE {secondPosition}) for {amount} credits.",
       "fortIceSwapOffered": "At run start on {destination}, {source} offers an optional swap of two rezzed ice between forts.",
       "fortIceSwapDeclined": "{subject}: declined the ice swap on {destination} with {source}; paid nothing and changed no positions.",
