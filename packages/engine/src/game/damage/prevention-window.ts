@@ -8,6 +8,7 @@ import type {
   LegalAction,
   PlayerAction,
 } from "@netgrid/shared";
+import { isCardDefinitionId } from "@netgrid/shared";
 import { cardImplementationForDefinitionId } from "../../card-implementations/registry";
 import { selectedChoiceIds } from "../choices/choice-validation";
 import {
@@ -57,15 +58,19 @@ const SELECTABLE_PREVENT_AMOUNT_CHOICE_SEPARATOR = "__prevent_amount_";
 const SELECTABLE_TRASH_TARGET_CHOICE_PREFIX =
   "v120.event_modification.trash_targets";
 
-function trashPreventionPublicContext(
+function eventModificationPublicContext(
   state: GameState,
   event: ImminentEvent,
 ): Record<string, unknown> {
-  if (event.eventType !== "runner_installed_trash") return {};
-  const ids = String(event.payload.targetCardIds).split(",").filter(Boolean);
   const source = event.source.instanceId
     ? state.cardInstances[event.source.instanceId]
     : undefined;
+  if (event.eventType !== "runner_installed_trash")
+    return source?.faceup === true &&
+      event.source.definitionId === source.definitionId
+      ? { eventModificationCauseDefinitionId: source.definitionId }
+      : {};
+  const ids = String(event.payload.targetCardIds).split(",").filter(Boolean);
   return {
     ...(source?.faceup === true &&
     event.source.definitionId === source.definitionId
@@ -122,7 +127,7 @@ export function openEventModificationWindow(
     return true;
   legalAction.payload = {
     ...(legalAction.payload ?? {}),
-    ...trashPreventionPublicContext(state, event),
+    ...eventModificationPublicContext(state, event),
     eventModificationWindowOpened: true,
     eventModificationKind: window.kind,
     eventModificationWindowId: window.windowId,
@@ -223,115 +228,119 @@ export function eventModificationChoice(
                 : "do_not_prevent",
       },
     },
-    ...stageCandidates.flatMap<ChoiceRequest["options"][number]>((stageCandidate) => {
-      if (
-        event.eventType === "runner_installed_trash" &&
-        stageCandidate.kind === "interrupt" &&
-        stageCandidate.sourceRef.instanceId &&
-        stageCandidate.microtechBackupTargetIds?.length
-      ) {
-        return [{
-          id: stageCandidate.candidateId,
-          label: `${stageCandidate.sourceRef.label}: Programme sichern`,
-          publicLabel: "Event Modification",
-          metadata: {
-            optionKind: "backup_trashed_programs",
-            sourceCardInstanceId: stageCandidate.sourceRef.instanceId,
-            amount: stageCandidate.microtechBackupTargetIds.length,
-          },
-        }];
-      }
-      if (
-        event.eventType === "damage" &&
-        stageCandidate.kind === "prevent" &&
-        stageCandidate.selectablePreventAmount === true
-      ) {
-        const maximum = Math.min(
-          amount,
-          Math.max(0, Math.floor(stageCandidate.preventAmount ?? 0)),
-        );
-        if (maximum <= 0)
-          throw new Error(
-            "Die wählbare Damage-Prevention hat kein positives Maximum.",
+    ...stageCandidates.flatMap<ChoiceRequest["options"][number]>(
+      (stageCandidate) => {
+        if (
+          event.eventType === "runner_installed_trash" &&
+          stageCandidate.kind === "interrupt" &&
+          stageCandidate.sourceRef.instanceId &&
+          stageCandidate.microtechBackupTargetIds?.length
+        ) {
+          return [
+            {
+              id: stageCandidate.candidateId,
+              label: `${stageCandidate.sourceRef.label}: Programme sichern`,
+              publicLabel: "Event Modification",
+              metadata: {
+                optionKind: "backup_trashed_programs",
+                sourceCardInstanceId: stageCandidate.sourceRef.instanceId,
+                amount: stageCandidate.microtechBackupTargetIds.length,
+              },
+            },
+          ];
+        }
+        if (
+          event.eventType === "damage" &&
+          stageCandidate.kind === "prevent" &&
+          stageCandidate.selectablePreventAmount === true
+        ) {
+          const maximum = Math.min(
+            amount,
+            Math.max(0, Math.floor(stageCandidate.preventAmount ?? 0)),
           );
-        return Array.from({ length: maximum }, (_, index) => {
-          const preventedAmount = index + 1;
-          return {
-            id: `${stageCandidate.candidateId}${SELECTABLE_PREVENT_AMOUNT_CHOICE_SEPARATOR}${preventedAmount}`,
-            label: `${stageCandidate.sourceRef.label}: ${preventedAmount} Schaden verhindern`,
+          if (maximum <= 0)
+            throw new Error(
+              "Die wählbare Damage-Prevention hat kein positives Maximum.",
+            );
+          return Array.from({ length: maximum }, (_, index) => {
+            const preventedAmount = index + 1;
+            return {
+              id: `${stageCandidate.candidateId}${SELECTABLE_PREVENT_AMOUNT_CHOICE_SEPARATOR}${preventedAmount}`,
+              label: `${stageCandidate.sourceRef.label}: ${preventedAmount} Schaden verhindern`,
+              publicLabel: "Event Modification",
+              value: preventedAmount,
+              metadata: {
+                optionKind: "prevent_damage",
+                ...currentMaintenancePreventionMetadata(state, stageCandidate),
+                ...(stageCandidate.sourceRef.kind === "card"
+                  ? {
+                      cardTitle: stageCandidate.sourceRef.label,
+                      sourceCardInstanceId: stageCandidate.sourceRef.instanceId,
+                    }
+                  : {}),
+                amount: preventedAmount,
+              },
+            };
+          });
+        }
+        return [
+          {
+            id: stageCandidate.candidateId,
+            label: corpDamagePreventionCancel
+              ? "Prevention wirken lassen"
+              : event.eventType === "add_tag"
+                ? `${stageCandidate.sourceRef.label}: ${stageCandidate.preventedTags ?? 1} Tag vermeiden`
+                : event.eventType === "runner_installed_trash"
+                  ? stageCandidate.selectablePreventTrashTargets === true
+                    ? `${stageCandidate.sourceRef.label}: geschützte Karten auswählen`
+                    : `${stageCandidate.sourceRef.label}: ${stageCandidate.preventedTrashTargetIds?.length ?? 1} Trash verhindern`
+                  : window.kind === "increase"
+                    ? `${stageCandidate.sourceRef.label}: Schaden um ${stageCandidate.increaseAmount ?? 1} erhöhen`
+                    : stageCandidate.sourceRef.kind === "card"
+                      ? `${stageCandidate.sourceRef.label}: ${stageCandidate.preventAmount ?? amount} Schaden verhindern`
+                      : `${stageCandidate.preventAmount ?? amount} Schaden verhindern`,
             publicLabel: "Event Modification",
-            value: preventedAmount,
             metadata: {
-              optionKind: "prevent_damage",
               ...currentMaintenancePreventionMetadata(state, stageCandidate),
+              optionKind: corpDamagePreventionCancel
+                ? "allow_prevention"
+                : event.eventType === "add_tag"
+                  ? "prevent_tag"
+                  : event.eventType === "runner_installed_trash"
+                    ? stageCandidate.selectablePreventTrashTargets === true
+                      ? "select_protected_cards"
+                      : "prevent_trash"
+                    : window.kind === "increase"
+                      ? "increase_damage"
+                      : "prevent_damage",
               ...(stageCandidate.sourceRef.kind === "card"
                 ? {
                     cardTitle: stageCandidate.sourceRef.label,
                     sourceCardInstanceId: stageCandidate.sourceRef.instanceId,
                   }
                 : {}),
-              amount: preventedAmount,
+              ...(event.eventType === "add_tag" &&
+              tagAvoidanceSpendsMeatProtectionWhileTagged(
+                state,
+                window,
+                stageCandidate,
+                amount,
+              )
+                ? { tagAvoidanceSpendsMeatProtectionWhileTagged: true as const }
+                : {}),
+              amount:
+                event.eventType === "add_tag"
+                  ? (stageCandidate.preventedTags ?? 1)
+                  : event.eventType === "runner_installed_trash"
+                    ? (stageCandidate.preventedTrashTargetIds?.length ?? 1)
+                    : window.kind === "increase"
+                      ? (stageCandidate.increaseAmount ?? 1)
+                      : (stageCandidate.preventAmount ?? amount),
             },
-          };
-        });
-      }
-      return [
-        {
-          id: stageCandidate.candidateId,
-          label: corpDamagePreventionCancel
-            ? "Prevention wirken lassen"
-            : event.eventType === "add_tag"
-              ? `${stageCandidate.sourceRef.label}: ${stageCandidate.preventedTags ?? 1} Tag vermeiden`
-              : event.eventType === "runner_installed_trash"
-                ? stageCandidate.selectablePreventTrashTargets === true
-                  ? `${stageCandidate.sourceRef.label}: geschützte Karten auswählen`
-                  : `${stageCandidate.sourceRef.label}: ${stageCandidate.preventedTrashTargetIds?.length ?? 1} Trash verhindern`
-                : window.kind === "increase"
-                  ? `${stageCandidate.sourceRef.label}: Schaden um ${stageCandidate.increaseAmount ?? 1} erhöhen`
-                  : stageCandidate.sourceRef.kind === "card"
-                    ? `${stageCandidate.sourceRef.label}: ${stageCandidate.preventAmount ?? amount} Schaden verhindern`
-                    : `${stageCandidate.preventAmount ?? amount} Schaden verhindern`,
-          publicLabel: "Event Modification",
-          metadata: {
-            ...currentMaintenancePreventionMetadata(state, stageCandidate),
-            optionKind: corpDamagePreventionCancel
-              ? "allow_prevention"
-              : event.eventType === "add_tag"
-                ? "prevent_tag"
-                : event.eventType === "runner_installed_trash"
-                  ? stageCandidate.selectablePreventTrashTargets === true
-                    ? "select_protected_cards"
-                    : "prevent_trash"
-                  : window.kind === "increase"
-                    ? "increase_damage"
-                    : "prevent_damage",
-            ...(stageCandidate.sourceRef.kind === "card"
-              ? {
-                  cardTitle: stageCandidate.sourceRef.label,
-                  sourceCardInstanceId: stageCandidate.sourceRef.instanceId,
-                }
-              : {}),
-            ...(event.eventType === "add_tag" &&
-            tagAvoidanceSpendsMeatProtectionWhileTagged(
-              state,
-              window,
-              stageCandidate,
-              amount,
-            )
-              ? { tagAvoidanceSpendsMeatProtectionWhileTagged: true as const }
-              : {}),
-            amount:
-              event.eventType === "add_tag"
-                ? (stageCandidate.preventedTags ?? 1)
-                : event.eventType === "runner_installed_trash"
-                  ? (stageCandidate.preventedTrashTargetIds?.length ?? 1)
-                  : window.kind === "increase"
-                    ? (stageCandidate.increaseAmount ?? 1)
-                    : (stageCandidate.preventAmount ?? amount),
           },
-        },
-      ];
-    }),
+        ];
+      },
+    ),
   ];
   return {
     choiceId: `v120_choice_${window.windowId}`,
@@ -368,7 +377,7 @@ export function resolveEventModificationChoice(
   const basePayload = {
     ...(legalAction.payload ?? {}),
     ...addTagPublicContextFromPayload(event.payload),
-    ...trashPreventionPublicContext(state, event),
+    ...eventModificationPublicContext(state, event),
     eventModificationWindowId: window.windowId,
     eventModificationKind: window.kind,
     imminentEventId: event.eventId,
@@ -1233,6 +1242,21 @@ export function resumeTagAvoidanceDraws(
 ): void {
   const frame = takeCompletedTagAvoidanceDraw(state);
   if (!frame) return;
+  const sourceDefinitionId = frame.decisionPayload.sourceDefinitionId;
+  if (!isCardDefinitionId(sourceDefinitionId))
+    throw Error("tag_avoidance_draw_result_source_missing");
+  legalAction.resolvedEffects = [
+    ...(legalAction.resolvedEffects ?? []),
+    {
+      effectId: `tag_avoidance_draw:${frame.event.eventId}:${legalAction.resolvedEffects?.length ?? 0}`,
+      kind: "draw_cards",
+      visibility: "public",
+      side: "runner",
+      amount: frame.drawing.drawnCount,
+      reason: "card_resolver",
+      sourceDefinitionId,
+    },
+  ];
   const originalAmount = numberPayload(frame.event, "amount"),
     remainingTags = originalAmount - frame.preventedTags;
   if (remainingTags > 0) {

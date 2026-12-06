@@ -15,6 +15,7 @@ import { projectHqInstallRezOptionQuote } from "../payment";
 import { isBlindTraceProfile } from "../trace/trace-rules-profile";
 import { corpPrintedSubroutineFollowupQuote } from "./printed-subroutine-followup-quote";
 import { runnerProgramTrashQuote } from "./runner-program-trash-quote";
+import { runnerPreventionOptionQuote } from "./runner-prevention-option-quote";
 import { corpIceInstallChoiceQuote } from "./corp-ice-install-choice-quote";
 
 export function visibleChoice(
@@ -120,6 +121,15 @@ export function visibleChoice(
         const value = visibleChoiceOptionValue(state, choice, option);
         return {
           id: option.id,
+          ...(() => {
+            const quote = runnerPreventionOptionQuote(
+              state,
+              choice,
+              option,
+              actorView,
+            );
+            return quote ? { runnerPreventionQuote: quote } : {};
+          })(),
           ...(iceInstallQuote ? { corpIceInstallQuote: iceInstallQuote } : {}),
           ...(programTrashQuote
             ? { runnerProgramTrashQuote: programTrashQuote }
