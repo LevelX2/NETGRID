@@ -27,7 +27,7 @@ const scenarios = [
 ] as const;
 
 function corpStart(discard: boolean): GameState {
-  const f = cycles.fixture([cycles.CARD, cycles.CARD]);
+  const f = cycles.fixture([cycles.CARD, 637]);
   let state = cycles.runnerTurn(f.state);
   if (discard)
     state = cycles.apply(
@@ -172,12 +172,17 @@ it.each(["de", "en", "fr"] as const)(
           expect(
             nextGroup,
             `${scenario.side}/${scenario.discard}/${viewer}`,
-          ).toContain(prompts[0]!.title);
+          ).toBeDefined();
+          const stillOpen =
+            events.at(-1)!.publicPayload.turnStartOrderOpened?.stateVersion ===
+            opening.stateVersionAfter;
+          if (stillOpen) expect(nextGroup).toContain(prompts[0]!.title);
+          else expect(nextGroup).not.toContain(prompts[0]!.title);
           expect(previousGroup).toBeDefined();
           expect(previousGroup).not.toContain(prompts[0]!.title);
           expect(
             groups.filter((group) => group.includes(prompts[0]!.title)),
-          ).toHaveLength(1);
+          ).toHaveLength(stillOpen ? 1 : 0);
           expect(groups.indexOf(nextGroup!)).toBeLessThan(
             groups.indexOf(previousGroup!),
           );

@@ -8,6 +8,7 @@ import { sourceFortHadNoSuccessfulRunLastRunnerTurn } from "../../../packages/en
 import {
   cleanupEmptyRemotes,
   createRemote,
+  removeFromAllZones,
 } from "../../../packages/engine/src/game/state/zone-mutation";
 import { cardSpec } from "../../../packages/cards/src/specs/maintenance-window/mw_c45_cycles-for-lease.card-spec";
 import { putCorpIceOnServer } from "../../../packages/engine/src/test-fixtures/mechanic-smoke-fixtures";
@@ -105,7 +106,7 @@ it("counts a local success before rez and pays nothing while inactive", () => {
     if (inactive === "unrezzed")
       next.cardInstances[f.sources[0]!]!.rezzed = false;
     else {
-      next.corp.servers.find((s) => s.id === f.servers[0])!.root = [];
+      removeFromAllZones(next, f.sources[0]!);
       next.corp.archives.push(f.sources[0]!);
       next.cardInstances[f.sources[0]!]!.zone = {
         side: "corp",
@@ -122,13 +123,11 @@ it("counts a local success before rez and pays nothing while inactive", () => {
   }
 });
 
-it("resolves each due source once and keeps turn income outside Investment Firm replacement", () => {
+it("automatically resolves independent copies once and keeps income outside Investment Firm replacement", () => {
   const f = fixture([CARD, CARD, 541]);
   const before = runnerTurn(f.state);
   const credits = before.corp.credits;
   let state = endRunnerTurn(before);
-  expect(state.pendingChoice?.source).toMatch(/^corp_start.order:/);
-  state = choose(state, "source_" + f.sources[1]);
   expect(state.corp.credits).toBe(credits + 4);
   expect(state.pendingChoice).toBeUndefined();
   expect(state.pendingCorpCreditGainReplacement).toBeUndefined();
@@ -138,6 +137,46 @@ it("resolves each due source once and keeps turn income outside Investment Firm 
   );
   expect(state.corp.credits).toBe(credits + 4);
   assertReplay(before, state);
+});
+
+it.each([2, 3])(
+  "automatically pays %i independent copies with distinct public source records",
+  (count) => {
+    const f = fixture(Array<number>(count).fill(CARD));
+    const before = runnerTurn(f.state);
+    const after = endRunnerTurn(before);
+    expect(after.pendingChoice).toBeUndefined();
+    expect(after.corp.credits).toBe(before.corp.credits + 2 * count);
+    for (const side of ["corp", "runner"] as const) {
+      const event = getPlayerView(after, side).publicEvents.at(-1)!;
+      const incomes = event.publicPayload.resolvedEffects!.filter(
+        (effect) =>
+          effect.sourceDefinitionId === CARD && effect.kind === "gain_credits",
+      );
+      expect(incomes).toHaveLength(count);
+      expect(
+        incomes.map((effect) => effect.sourceCardInstanceId).sort(),
+      ).toEqual([...f.sources].sort());
+      expect(incomes.every((effect) => effect.amount === 2)).toBe(true);
+      expect(event.publicPayload.turnStartOrderOpened).toBeUndefined();
+    }
+    assertReplay(before, after);
+  },
+);
+
+it("asks for mixed sources and resumes independent copies after the selected other effect", () => {
+  const f = fixture([CARD, CARD, 637]);
+  const before = runnerTurn(f.state);
+  const opened = endRunnerTurn(before);
+  expect(opened.pendingChoice?.options).toHaveLength(3);
+  const after = choose(opened, "source_" + f.sources[2]);
+  expect(after.pendingChoice).toBeUndefined();
+  expect(after.corp.credits).toBe(before.corp.credits + 5);
+  expect(
+    getPlayerView(after, "runner").publicEvents.at(-1)!.publicPayload
+      .turnStartOrderResolved,
+  ).toEqual({ side: "corp", stateVersion: opened.stateVersion });
+  assertReplay(before, after);
 });
 
 it("uses the current source fort and removes a collapsed fort's history before ID reuse", () => {

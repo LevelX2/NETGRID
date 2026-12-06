@@ -117,6 +117,16 @@ Replay und gerenderte DE-/EN-/FR-Einträge aus beiden Sichten.
 
 ## Auswahlbeginn und Effektergebnis
 
+Zugbeginn-Reihenfolgen veröffentlichen `turnStartOrderOpened` mit Seite und
+aktueller StateVersion. Der Ereignisowner leitet `turnStartOrderResolved`
+aus der tatsächlich aufgelösten vorherigen Choice und der aktuellen
+LegalAction ab. Er prüft Seite, Choice-ID und StateVersion erneut. Die
+Bindung enthält keine privaten Quellenidentitäten und bleibt bei einer im
+gleichen Ereignis neu geöffneten Reihenfolge oder anderen Folgechoice
+eigenständig. Die Chronik entfernt damit abgeschlossene Zwischenfragen,
+während Engine-Journal, Replay und öffentliche Einzelwirkungen vollständig
+bleiben.
+
 Öffentliche ICE-Sortenwahlen beim Rezzen führen Wahlbeginn und Ergebnis mit
 getrennten Karteninstanz- und Definitionsbindungen. Ein bereits gewählter
 Subtyp bleibt dadurch seiner Quelle zugeordnet, auch wenn dieselbe Aktion

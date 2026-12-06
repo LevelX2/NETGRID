@@ -849,6 +849,9 @@ export type PublicEventPayload = Partial<AccessProgress> & {
   targets?: Record<string, string | number | boolean>;
   visibility?: PublicAbilityVisibility;
   resolvedEffects?: PublicResolvedGameEffect[];
+  /** Public progress of a turn-start ordering; contains no private source identities. */
+  turnStartOrderOpened?: { side: Side; stateVersion: number };
+  turnStartOrderResolved?: { side: Side; stateVersion: number };
   /** Completed credit replacement and/or the next still-open gain; no ICE targets. */
   creditGainReplacement?: {
     opened?: PublicCreditGainWindow;
