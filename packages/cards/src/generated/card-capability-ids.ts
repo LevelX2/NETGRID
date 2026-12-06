@@ -934,4 +934,7 @@ export const CARD_CAPABILITY_IDS: readonly (
   [720, "abilities_on_play_distribute_advancement_counters"],
   [721, "overload_place_advancement"],
   [722, "first_root_advance_paid_counter"],
+  [1218, "encounter_strength_with_strain"],
+  [1218, "subroutine_damage_net"],
+  [1218, "subroutine_end_the_run"],
 ];

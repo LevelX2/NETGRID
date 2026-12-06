@@ -15,6 +15,7 @@ import {
 } from "node:fs";
 import { createHash, randomUUID } from "node:crypto";
 import path from "node:path";
+import { pathToFileURL } from "node:url";
 import { artworkCatalog, validateArtworkPng } from "./art-assets.ts";
 import { cardPreviewCatalog } from "./card-preview-assets.ts";
 import {
@@ -29,6 +30,7 @@ import {
 import {
   sourceIntegrationPath,
   sourceIntegrationContext,
+  carryConcurrentTaskProgress,
   captureWorkingSource,
   prepareWorkingIntegration,
   cleanupWorkingIntegration,
@@ -603,15 +605,6 @@ export async function prepareProduction(input: AgentInput): Promise<void> {
       "Die Integrationsgrundlage des Workerinputs stimmt nicht mehr mit der gebundenen Arbeitskopie überein.",
       409,
     );
-    if (integration)
-      ensure(
-        (
-          await gitAsync(production.sourceRepository, ["rev-parse", "HEAD"])
-        ).trim() === integration.sourceHead,
-        "PRODUCTION_SOURCE_INTEGRATION_CHANGED",
-        "Der Quellcommit der Integrationsgrundlage wurde vor dem Workerstart geändert.",
-        409,
-      );
   }
   atomicJson(snapshotFile(production), {
     sourceRepository: production.workspace,
@@ -952,18 +945,6 @@ export async function integrateProductionCode(
         ["apply", "--cached", "--3way", "-"],
         headPatch,
       );
-    const commit = headPatch
-      ? (
-          await gitAsync(production.sourceRepository, [
-            "commit-tree",
-            headAfter,
-            "-p",
-            head,
-            "-m",
-            `feat(cards): implement approved studio card ${sessionId}`,
-          ])
-        ).trim()
-      : null;
     // Only the new committed delta belongs in the working copy. Reapplying
     // the whole old patch would also remerge context already on current HEAD.
     const combined =
@@ -1000,6 +981,26 @@ export async function integrateProductionCode(
       "Die Hauptarbeitskopie wurde während der Integrationsprüfung geändert.",
       409,
     );
+    const publication = await carryConcurrentTaskProgress(
+      production,
+      files,
+      { head, tree: headAfter, indexSignature },
+      headPatch,
+      { head: indexes[0]!, staged: indexes[2]!, source: sourceIndex },
+      combined?.proof,
+    );
+    const commit = headPatch
+      ? (
+          await gitAsync(production.sourceRepository, [
+            "commit-tree",
+            publication.tree,
+            "-p",
+            publication.head,
+            "-m",
+            `feat(cards): implement approved studio card ${sessionId}`,
+          ])
+        ).trim()
+      : null;
     // Keep the expensive read/merge phase off the controller event loop. The
     // final guarded publication remains synchronous so revocation cannot run
     // between its source writes and commit.
@@ -1017,13 +1018,14 @@ export async function integrateProductionCode(
       throw error;
     }
     ensure(
-      git(production.sourceRepository, ["rev-parse", "HEAD"]).trim() === head &&
+      git(production.sourceRepository, ["rev-parse", "HEAD"]).trim() ===
+        publication.head &&
         git(production.sourceRepository, [
           "ls-files",
           "--stage",
           "-v",
           "-z",
-        ]) === indexSignature,
+        ]) === publication.indexSignature,
       "PRODUCTION_INTEGRATION_BUSY",
       "Git-Stand wurde während der Zusammenführung verändert.",
       409,
@@ -1040,7 +1042,7 @@ export async function integrateProductionCode(
           `commit: implement approved studio card ${sessionId}`,
           "HEAD",
           commit,
-          head,
+          publication.head,
         ]);
     } catch (error) {
       if (workingPatch)
@@ -1168,6 +1170,53 @@ function publishArt(production: CardProduction): string[] {
   }
   return [...new Set(published)];
 }
+export async function publishProductionImageManifest(
+  sourceRepository: string,
+  manifest: { cards: unknown[] },
+  assertCurrent: () => void,
+) {
+  const imageManifest = path.join(
+    sourceRepository,
+    "data/card-assets/maintenance-window/cards.images.json",
+  );
+  const configurationFile = path.join(
+    sourceRepository,
+    "scripts/card-image-manifests.json",
+  );
+  const previous = JSON.parse(readFileSync(imageManifest, "utf8"));
+  const configuration = JSON.parse(readFileSync(configurationFile, "utf8"));
+  ensure(
+    Array.isArray(configuration.families) && Array.isArray(manifest.cards),
+    "PRODUCTION_IMAGE_FAMILY_INVALID",
+    "Bildfamilien und vollständige Kartenbilder müssen deklariert sein.",
+    422,
+  );
+  const families = configuration.families.filter(
+    (family: { id: string }) => family.id === "maintenance-window",
+  );
+  ensure(
+    families.length === 1 &&
+      Array.isArray(previous.cards) &&
+      families[0].cardCount === previous.cards.length &&
+      manifest.cards.length >= previous.cards.length &&
+      manifest.cards.length <= previous.cards.length + 1,
+    "PRODUCTION_IMAGE_FAMILY_CHANGED",
+    "Der deklarierte Kartenumfang in scripts/card-image-manifests.json stimmt nicht mit dem bestehenden Wartungsfenster-Bildmanifest überein. Vor der Veröffentlichung den konkreten Bestand prüfen.",
+    409,
+  );
+  assertCurrent();
+  families[0].cardCount = manifest.cards.length;
+  atomicJson(imageManifest, manifest);
+  atomicJson(configurationFile, configuration);
+  const { activateCardImageManifests } = await import(
+    pathToFileURL(
+      path.join(sourceRepository, "scripts/activate-card-image-manifests.mjs"),
+    ).href
+  );
+  await activateCardImageManifests({ root: sourceRepository });
+  assertCurrent();
+}
+
 async function publishFaces(
   production: CardProduction,
   assertCurrent: () => void,
@@ -1262,7 +1311,15 @@ async function publishFaces(
     entry,
   ].sort((a: { cardId: number }, b: { cardId: number }) => a.cardId - b.cardId);
   current.frameSHA256 = manifest.frames.sha256;
-  atomicJson(imageManifest, current);
+  await publishProductionImageManifest(
+    production.sourceRepository,
+    current,
+    assertCurrent,
+  );
+  files.push(
+    "data/card-assets/maintenance-window/cards.images.json",
+    "scripts/card-image-manifests.json",
+  );
   const previewDir = path.join(
     production.runtimeRepository,
     "data/local/set-design-studio/card-previews",
@@ -1407,7 +1464,10 @@ export async function verifyProduction(
     files = publishArt(production);
   } else {
     assertCurrent();
-    ({ files, faces } = await publishFaces(production, assertCurrent));
+    ({ files, faces } = await withProductionSource(
+      production.sourceRepository,
+      () => publishFaces(production, assertCurrent),
+    ));
   }
   return {
     stage: production.stage,

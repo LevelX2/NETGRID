@@ -4,6 +4,8 @@ import {
   readFileSync,
   writeFileSync,
   mkdirSync,
+  mkdtempSync,
+  copyFileSync,
   renameSync,
   unlinkSync,
 } from "node:fs";
@@ -47,6 +49,11 @@ export type SourceIntegrationProof = {
   sourceTree: string;
   verifiedTree: string;
   resolvedFiles: string[];
+  publication?: {
+    sourceHead: string;
+    commitTree: string;
+    carriedForwardPaths: string[];
+  };
 };
 type Dependencies = {
   prepare(production: CardProduction): void;
@@ -209,6 +216,207 @@ function save(production: CardProduction, context: SourceIntegrationContext) {
   renameSync(file + ".tmp", file);
 }
 
+/** Git-based gates must enumerate this copy, including new card sources.
+ * Its private index and refs never change the user's repository. Tests that
+ * create their own repositories inherit no overriding Git environment. */
+export async function prepareIntegrationRepository(
+  production: CardProduction,
+  context: SourceIntegrationContext,
+  verifiedTree?: string,
+): Promise<void> {
+  const workspace = candidatePath(production);
+  const destination = path.join(workspace, ".git");
+  const creating = !existsSync(destination);
+  const staging = creating
+    ? mkdtempSync(
+        path.join(path.dirname(production.workspace), "verification-git-"),
+      )
+    : destination;
+  const repository = production.sourceRepository;
+  ensure(
+    path.dirname(path.resolve(staging)) ===
+      path.resolve(creating ? path.dirname(production.workspace) : workspace),
+    "PRODUCTION_CLEANUP_PATH",
+    "Private Git-Metadaten liegen außerhalb des Produktionsauftrags.",
+    409,
+  );
+  try {
+    if (creating) await git(repository, ["init", "--bare", "--quiet", staging]);
+    else
+      ensure(
+        path.resolve(
+          (await git(workspace, ["rev-parse", "--show-toplevel"])).trim(),
+        ) === path.resolve(workspace),
+        "PRODUCTION_SOURCE_INTEGRATION_GIT_INVALID",
+        "Die Git-Metadaten der Prüfkopie verweisen auf eine andere Arbeitskopie.",
+        409,
+      );
+    const common = path.resolve(
+      repository,
+      (await git(repository, ["rev-parse", "--git-common-dir"])).trim(),
+    );
+    mkdirSync(path.join(staging, "objects/info"), { recursive: true });
+    writeFileSync(
+      path.join(staging, "objects/info/alternates"),
+      path.join(common, "objects").replaceAll("\\", "/") + "\n",
+    );
+    const argumentsForCopy = ["--git-dir", staging, "--work-tree", workspace];
+    await git(repository, [
+      ...argumentsForCopy,
+      "config",
+      "core.bare",
+      "false",
+    ]);
+    await git(repository, [
+      ...argumentsForCopy,
+      "config",
+      "core.worktree",
+      workspace,
+    ]);
+    await git(repository, [
+      ...argumentsForCopy,
+      "config",
+      "core.longpaths",
+      "true",
+    ]);
+    const base = (
+      await git(repository, [
+        "-c",
+        "user.name=NETGRID integration",
+        "-c",
+        "user.email=integration@netgrid.invalid",
+        ...argumentsForCopy,
+        "commit-tree",
+        context.sourceTree,
+        "-p",
+        context.sourceHead,
+        "-m",
+        "Private integration verification basis",
+      ])
+    ).trim();
+    await git(repository, [...argumentsForCopy, "update-ref", "HEAD", base]);
+    await git(repository, [
+      ...argumentsForCopy,
+      "read-tree",
+      verifiedTree ?? context.sourceTree,
+    ]);
+    if (!verifiedTree)
+      await git(repository, [...argumentsForCopy, "add", "--all"]);
+    if (creating) renameSync(staging, destination);
+  } finally {
+    if (creating && existsSync(staging)) await rm(staging, { recursive: true });
+  }
+}
+
+/** Activity bookkeeping is independent of the tested card. Carry its exact
+ * new HEAD/index baseline forward; all other staged entries remain identical. */
+export async function carryConcurrentTaskProgress(
+  production: CardProduction,
+  files: string[],
+  basis: { head: string; tree: string; indexSignature: string },
+  headPatch: string,
+  indexes: { head: string; staged: string; source: string },
+  proof?: SourceIntegrationProof,
+): Promise<typeof basis> {
+  const repository = production.sourceRepository;
+  const head = (await git(repository, ["rev-parse", "HEAD"])).trim();
+  if (head === basis.head) return basis;
+  const changed = (
+    await git(repository, [
+      "diff",
+      "--no-renames",
+      "--name-only",
+      "-z",
+      basis.head,
+      head,
+    ])
+  )
+    .split("\0")
+    .filter(Boolean);
+  ensure(
+    changed.every(
+      (file) => file.startsWith("docs/activities/") && !files.includes(file),
+    ),
+    "PRODUCTION_INTEGRATION_BUSY",
+    `Quellcommit während der Prüfung außerhalb unabhängiger Activities geändert: ${changed.join(", ")}.`,
+    409,
+  );
+  const signature = await git(repository, ["ls-files", "--stage", "-v", "-z"]);
+  const changedPaths = new Set(changed);
+  const entries = (value: string) => value.split("\0").filter(Boolean);
+  const unchanged = (value: string) =>
+    entries(value)
+      .filter(
+        (entry) => !changedPaths.has(entry.slice(entry.indexOf("\t") + 1)),
+      )
+      .join("\0");
+  const indexEntries = (value: string) =>
+    new Map(
+      entries(value).map((entry) => [
+        entry.slice(entry.indexOf("\t") + 1),
+        entry,
+      ]),
+    );
+  const treeEntries = async (tree: string) =>
+    new Map(
+      (changed.length
+        ? await git(repository, ["ls-tree", "-r", "-z", tree, "--", ...changed])
+        : ""
+      )
+        .split("\0")
+        .filter(Boolean)
+        .map((entry) => {
+          const tab = entry.indexOf("\t"),
+            file = entry.slice(tab + 1);
+          const [mode, , blob] = entry.slice(0, tab).split(" ");
+          return [file, `H ${mode} ${blob} 0\t${file}`];
+        }),
+    );
+  const [beforeTree, afterTree] = await Promise.all([
+    treeEntries(basis.head),
+    treeEntries(head),
+  ]);
+  const beforeIndex = indexEntries(basis.indexSignature),
+    afterIndex = indexEntries(signature);
+  ensure(
+    unchanged(basis.indexSignature) === unchanged(signature) &&
+      changed.every(
+        (file) =>
+          beforeIndex.get(file) === beforeTree.get(file) &&
+          afterIndex.get(file) === afterTree.get(file),
+      ),
+    "PRODUCTION_INTEGRATION_BUSY",
+    "Vorgemerkte Inhalte oder Indexflags wurden zusätzlich zum unabhängigen Activity-Commit verändert.",
+    409,
+  );
+  copyFileSync(indexes.source, indexes.staged);
+  await git(repository, ["read-tree", head], indexes.head);
+  if (headPatch) {
+    await git(
+      repository,
+      ["apply", "--cached", "--3way", "-"],
+      indexes.head,
+      undefined,
+      headPatch,
+    );
+    await git(
+      repository,
+      ["apply", "--cached", "--3way", "-"],
+      indexes.staged,
+      undefined,
+      headPatch,
+    );
+  }
+  const tree = (await git(repository, ["write-tree"], indexes.head)).trim();
+  if (proof)
+    proof.publication = {
+      sourceHead: head,
+      commitTree: tree,
+      carriedForwardPaths: changed,
+    };
+  return { head, tree, indexSignature: signature };
+}
+
 /** Merge only authored sources; generated registries are derived from the
  * combined sources. A real conflict remains in a private candidate, never in
  * the main checkout. A new bound attempt receives that candidate explicitly. */
@@ -239,18 +447,22 @@ export async function prepareWorkingIntegration(
   const selected = generators.filter((g) =>
     g.outputs.some((file) => files.includes(file)),
   );
+  const treeEntries = async (tree: string, paths = canonical) =>
+    new Map(
+      (paths.length
+        ? await git(repository, ["ls-tree", "-r", "-z", tree, "--", ...paths])
+        : ""
+      )
+        .split("\0")
+        .filter(Boolean)
+        .map((entry) => {
+          const tab = entry.indexOf("\t");
+          return [entry.slice(tab + 1), entry.slice(0, tab)] as const;
+        }),
+    );
   const previous = sourceIntegrationContext(production);
   let context: SourceIntegrationContext;
   if (previous) {
-    ensure(
-      previous.sourceHead === head &&
-        previous.sourceTree === sourceTree &&
-        previous.authoredTree === authoredTree &&
-        JSON.stringify(previous.files) === JSON.stringify(files),
-      "PRODUCTION_SOURCE_INTEGRATION_CHANGED",
-      "Die Quellen der gespeicherten Zusammenführung haben sich geändert. Die vorhandene Konfliktauflösung bleibt erhalten und muss gegen den neuen Stand zusammengeführt werden.",
-      409,
-    );
     ensure(
       existsSync(workspace),
       "PRODUCTION_SOURCE_INTEGRATION_MISSING",
@@ -258,6 +470,119 @@ export async function prepareWorkingIntegration(
       409,
     );
     context = previous;
+    if (
+      previous.sourceHead !== head ||
+      previous.sourceTree !== sourceTree ||
+      previous.authoredTree !== authoredTree
+    ) {
+      const inputs = await Promise.all(
+        [
+          [previous.sourceHead, head],
+          [previous.sourceTree, sourceTree],
+          [previous.authoredTree, authoredTree],
+        ].map(async ([before, after]) =>
+          Promise.all([treeEntries(before!), treeEntries(after!)]),
+        ),
+      );
+      const changedInputs = canonical.filter((file) =>
+        inputs.some(([before, after]) => before.get(file) !== after.get(file)),
+      );
+      ensure(
+        JSON.stringify(previous.files) === JSON.stringify(files) &&
+          changedInputs.length === 0,
+        "PRODUCTION_SOURCE_INTEGRATION_CHANGED",
+        `Kartenquellen oder Merge-Eingänge geändert: ${changedInputs.length ? changedInputs.join(", ") : "Dateimenge der Kartenumsetzung"}. Die vorhandene Konfliktauflösung bleibt erhalten und muss gegen den neuen Stand zusammengeführt werden.`,
+        409,
+      );
+      const outputs = selected.flatMap((g) => g.outputs);
+      const owned = [...new Set([...files, ...outputs])];
+      await git(repository, ["read-tree", previous.sourceTree], index);
+      if (owned.length)
+        await git(repository, ["add", "-A", "--", ...owned], index, workspace);
+      ensure(
+        !(
+          await git(repository, ["diff", "--name-only"], index, workspace)
+        ).trim() &&
+          !(
+            await git(
+              repository,
+              ["ls-files", "--others", "--exclude-standard"],
+              index,
+              workspace,
+            )
+          ).trim(),
+        "PRODUCTION_SOURCE_INTEGRATION_SCOPE",
+        "Die gespeicherte Integrationsarbeitskopie enthält weitere geänderte Quellen und wird nicht überschrieben.",
+        409,
+      );
+      const resolvedTree = (
+        await git(repository, ["write-tree"], index)
+      ).trim();
+      const scenarios = files.includes(scenarioPath)
+        ? mergeAiSupportScenarios(
+            ...((await Promise.all(
+              [previous.sourceTree, sourceTree, resolvedTree].map(
+                async (tree) =>
+                  JSON.parse(
+                    await git(repository, ["show", `${tree}:${scenarioPath}`]),
+                  ),
+              ),
+            )) as [unknown, unknown, unknown]),
+          )
+        : undefined;
+      const changed = (
+        await git(repository, [
+          "diff",
+          "--no-renames",
+          "--name-only",
+          "-z",
+          previous.sourceTree,
+          sourceTree,
+        ])
+      )
+        .split("\0")
+        .filter((file) => file && !files.includes(file));
+      const refresh = [...new Set([...changed, ...outputs])];
+      const entries = await treeEntries(sourceTree, refresh);
+      await git(repository, ["read-tree", sourceTree], index);
+      const present = refresh.filter((file) => entries.has(file));
+      if (present.length)
+        await git(
+          repository,
+          [
+            "checkout-index",
+            "--force",
+            "--stdin",
+            "-z",
+            `--prefix=${workspace.replaceAll("\\", "/")}/`,
+          ],
+          index,
+          undefined,
+          present.join("\0") + "\0",
+        );
+      for (const file of refresh.filter((file) => !entries.has(file)))
+        if (existsSync(path.join(workspace, file)))
+          unlinkSync(path.join(workspace, file));
+      if (scenarios)
+        writeFileSync(
+          path.join(workspace, scenarioPath),
+          await format(JSON.stringify(scenarios), { parser: "json" }),
+        );
+      context = {
+        ...previous,
+        sourceHead: head,
+        sourceTree,
+        authoredTree,
+        files,
+      };
+      save(production, context);
+    }
+    ensure(
+      JSON.stringify(previous.files) === JSON.stringify(files),
+      "PRODUCTION_SOURCE_INTEGRATION_CHANGED",
+      "Die Dateimenge der Kartenumsetzung hat sich seit der Konfliktauflösung geändert.",
+      409,
+    );
     await git(repository, ["read-tree", sourceTree], index);
     if (files.length)
       await git(repository, ["add", "-A", "--", ...files], index, workspace);
@@ -277,26 +602,6 @@ export async function prepareWorkingIntegration(
       conflictFiles: [],
     };
     await git(repository, ["read-tree", sourceTree], index);
-    const treeEntries = async (tree: string) =>
-      new Map(
-        (canonical.length
-          ? await git(repository, [
-              "ls-tree",
-              "-r",
-              "-z",
-              tree,
-              "--",
-              ...canonical,
-            ])
-          : ""
-        )
-          .split("\0")
-          .filter(Boolean)
-          .map((entry) => {
-            const tab = entry.indexOf("\t");
-            return [entry.slice(tab + 1), entry.slice(0, tab)] as const;
-          }),
-      );
     const [existing, authored] = await Promise.all([
       treeEntries(sourceTree),
       treeEntries(authoredTree),
@@ -396,6 +701,7 @@ export async function prepareWorkingIntegration(
         readFileSync(path.join(workspace, file), "utf8"),
       ),
   );
+  await prepareIntegrationRepository(production, context);
   dependencies.prepare(candidate);
   ensure(
     unresolved.length === 0,
@@ -470,6 +776,7 @@ export async function prepareWorkingIntegration(
     verifiedTree: tree,
     resolvedFiles: context.conflictFiles,
   };
+  await prepareIntegrationRepository(production, context, tree);
   if (validate) {
     await validate(candidate, proof);
     ensure(
