@@ -5,6 +5,7 @@ import {
   writeFileSync,
   mkdirSync,
   mkdtempSync,
+  copyFileSync,
   renameSync,
   unlinkSync,
 } from "node:fs";
@@ -48,6 +49,11 @@ export type SourceIntegrationProof = {
   sourceTree: string;
   verifiedTree: string;
   resolvedFiles: string[];
+  publication?: {
+    sourceHead: string;
+    commitTree: string;
+    carriedForwardPaths: string[];
+  };
 };
 type Dependencies = {
   prepare(production: CardProduction): void;
@@ -300,6 +306,115 @@ export async function prepareIntegrationRepository(
   } finally {
     if (creating && existsSync(staging)) await rm(staging, { recursive: true });
   }
+}
+
+/** Activity bookkeeping is independent of the tested card. Carry its exact
+ * new HEAD/index baseline forward; all other staged entries remain identical. */
+export async function carryConcurrentTaskProgress(
+  production: CardProduction,
+  files: string[],
+  basis: { head: string; tree: string; indexSignature: string },
+  headPatch: string,
+  indexes: { head: string; staged: string; source: string },
+  proof?: SourceIntegrationProof,
+): Promise<typeof basis> {
+  const repository = production.sourceRepository;
+  const head = (await git(repository, ["rev-parse", "HEAD"])).trim();
+  if (head === basis.head) return basis;
+  const changed = (
+    await git(repository, [
+      "diff",
+      "--no-renames",
+      "--name-only",
+      "-z",
+      basis.head,
+      head,
+    ])
+  )
+    .split("\0")
+    .filter(Boolean);
+  ensure(
+    changed.every(
+      (file) => file.startsWith("docs/activities/") && !files.includes(file),
+    ),
+    "PRODUCTION_INTEGRATION_BUSY",
+    `Quellcommit während der Prüfung außerhalb unabhängiger Activities geändert: ${changed.join(", ")}.`,
+    409,
+  );
+  const signature = await git(repository, ["ls-files", "--stage", "-v", "-z"]);
+  const changedPaths = new Set(changed);
+  const entries = (value: string) => value.split("\0").filter(Boolean);
+  const unchanged = (value: string) =>
+    entries(value)
+      .filter(
+        (entry) => !changedPaths.has(entry.slice(entry.indexOf("\t") + 1)),
+      )
+      .join("\0");
+  const indexEntries = (value: string) =>
+    new Map(
+      entries(value).map((entry) => [
+        entry.slice(entry.indexOf("\t") + 1),
+        entry,
+      ]),
+    );
+  const treeEntries = async (tree: string) =>
+    new Map(
+      (changed.length
+        ? await git(repository, ["ls-tree", "-r", "-z", tree, "--", ...changed])
+        : ""
+      )
+        .split("\0")
+        .filter(Boolean)
+        .map((entry) => {
+          const tab = entry.indexOf("\t"),
+            file = entry.slice(tab + 1);
+          const [mode, , blob] = entry.slice(0, tab).split(" ");
+          return [file, `H ${mode} ${blob} 0\t${file}`];
+        }),
+    );
+  const [beforeTree, afterTree] = await Promise.all([
+    treeEntries(basis.head),
+    treeEntries(head),
+  ]);
+  const beforeIndex = indexEntries(basis.indexSignature),
+    afterIndex = indexEntries(signature);
+  ensure(
+    unchanged(basis.indexSignature) === unchanged(signature) &&
+      changed.every(
+        (file) =>
+          beforeIndex.get(file) === beforeTree.get(file) &&
+          afterIndex.get(file) === afterTree.get(file),
+      ),
+    "PRODUCTION_INTEGRATION_BUSY",
+    "Vorgemerkte Inhalte oder Indexflags wurden zusätzlich zum unabhängigen Activity-Commit verändert.",
+    409,
+  );
+  copyFileSync(indexes.source, indexes.staged);
+  await git(repository, ["read-tree", head], indexes.head);
+  if (headPatch) {
+    await git(
+      repository,
+      ["apply", "--cached", "--3way", "-"],
+      indexes.head,
+      undefined,
+      headPatch,
+    );
+    await git(
+      repository,
+      ["apply", "--cached", "--3way", "-"],
+      indexes.staged,
+      undefined,
+      headPatch,
+    );
+  }
+  const tree = (await git(repository, ["write-tree"], indexes.head)).trim();
+  if (proof)
+    proof.publication = {
+      sourceHead: head,
+      commitTree: tree,
+      carriedForwardPaths: changed,
+    };
+  return { head, tree, indexSignature: signature };
 }
 
 /** Merge only authored sources; generated registries are derived from the
