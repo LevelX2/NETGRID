@@ -3,6 +3,7 @@ import {
   isAdvancementPlacementEffect,
 } from "./chronicle-advancement-placement";
 import { trashProtectionOutcomes } from "./chronicle-trash-protection";
+import { chronicleRandomBreakOutcome } from "./chronicle-random-break";
 import {
   cardDefinitionIdValue,
   cardDefinitionIdsFromCsv,
@@ -1555,31 +1556,30 @@ export function chronicleEventDetail(
       detail("iceNotPassed"),
       "run",
     );
-  if (
-    action === "break_subroutine" &&
-    typeof p.blinkBreakSuccess === "boolean"
-  ) {
+  const randomBreak =
+    action === "break_subroutine" ? chronicleRandomBreakOutcome(p) : undefined;
+  if (randomBreak) {
+    const result = say(
+      randomBreak.success ? "randomBreakSuccess" : "randomBreakFailure",
+      {
+        roll: randomBreak.roll,
+        number: randomBreak.subroutineIndex + 1,
+        ice:
+          name(d("targetIceDefinitionId")) ??
+          s("targetIceTitle") ??
+          t("card.unknown"),
+      },
+      randomBreak.success
+        ? undefined
+        : detail("randomBreakTrashed", { count: randomBreak.cardsTrashed }),
+      "run",
+    );
     return {
-      ...say(
-        p.blinkBreakSuccess ? "blinkSuccess" : "blinkFailure",
-        {
-          roll: known(n("blinkDieRoll")),
-          number: known(
-            n("subroutineIndex") === undefined
-              ? undefined
-              : n("subroutineIndex")! + 1,
-          ),
-          ice:
-            name(d("targetIceDefinitionId")) ??
-            s("targetIceTitle") ??
-            t("card.unknown"),
-        },
-        p.blinkBreakSuccess
-          ? undefined
-          : detail("blinkDamage", { amount: known(n("blinkDamageAmount")) }),
-        "run",
-      ),
-      importance: p.blinkBreakSuccess ? "normal" : "critical",
+      ...result,
+      title: randomBreak.success
+        ? result.title
+        : `${result.title} ${detail("randomBreakDamage", { amount: randomBreak.damageAmount })}`,
+      importance: randomBreak.success ? "normal" : "critical",
     };
   }
   if (
