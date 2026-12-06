@@ -854,11 +854,23 @@ unvollständige Testzustände für `corpDevelopment`, `runnerTurnRunHistory` sow
 abweichende Registry-/Resolver-Erwartungen und weitere ältere Verhaltensfälle.
 Die betroffenen Zustände und Erwartungen benötigen eine eigene Ursachenpflege.
 
+Die erste gezielte KI-Testbereinigung aktualisiert drei kontrollierte
+Maintenance-/Rez-Finanzierungsmodelle samt Run-, Installations- und
+Entwicklungsrecords. Sie ersetzt historische Gesamthashes und vollständige
+Angebotsreihenfolgen durch die relevanten Brett-, Kosten- und Ownerbedingungen.
+Die fünf betroffenen Consumer bestehen im aktuellen Hauptcheckout mit
+136 Tests; darunter sind 102 Fehlfälle des zuvor ausgewerteten AI-Shard-Laufs.
+Dies ist kein neuer Gesamtzähler der noch offenen Suite. Insbesondere die
+Breaker-Reparatur im terminalen Remote und die unquotierte Vorfinanzierung
+eines Runner-Ereignisses bleiben gesondert zu klären. Der
+[Testvertrag](../architecture/test-tiers-and-package-boundaries-2026-07-10.md)
+führt die Anforderungen an aktuelle Modelle und native Fortsetzungen.
+
 Konkrete Einstiege sind
 `packages/engine/src/game/run/trace-run-end-action.native.test.ts`,
 `packages/engine/src/game/access/bizarre-rez-regression.test.ts`,
 `packages/engine/src/game/corp/scored-agenda/sequence-contract.test.ts` und
-`packages/ai/src/evaluation/decision-checkpoints/maintenance-window-floodgate.entry-budget.native.test.ts`.
+`packages/ai/src/run-analysis/finite-breaker-credit-loss.native.test.ts`.
 Die fokussierten Regressionen des
 [Markerplatzierungsvertrags](../architecture/card-rules/advancement-counter-placement.md)
 sowie die betroffenen Typ-, Struktur-, Hint- und Lokalisierungsgates bestehen.
