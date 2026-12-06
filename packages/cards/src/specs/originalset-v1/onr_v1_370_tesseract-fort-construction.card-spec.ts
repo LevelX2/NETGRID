@@ -13,7 +13,7 @@ export const cardSpec = {
   text: {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
-      'All ice on this fort has an additional subroutine, "*End the run unless Runner pays [1]," after all other subroutines.',
+      "All ice on this fort has the following additional subroutine after all other subroutines:\n\n→ End the run unless Runner pays [1].",
     localizations: {
       de: {
         title: "Tesserakt-Fortbau",

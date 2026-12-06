@@ -11,6 +11,12 @@ export const cardSpec = {
   text: {
     schemaVersion: "canonical-card-text-v1",
     rulesText: "Provides +1 MU.",
+    localizations: {
+      de: {
+        title: "WuTech-Speicherchip",
+        rulesText: "+1 MU.",
+      },
+    },
   },
   rules: {
     schemaVersion: "card-rules-v1",

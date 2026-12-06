@@ -13,3 +13,10 @@ zugehörigen Originaldateien.
 Die Originale, entpackten Kartenbilder und Textextrakte liegen lokal unter
 [`PrivateScans/expansions/`](PrivateScans/expansions/). Dieser Bestand wird
 durch die bestehende Git-Regel für `docs/source/PrivateScans/` lokal gehalten.
+
+Die [Zeitschriftenbibliothek Top Runners’ Quarterly](../runbooks/netrunner-periodical-sources.md)
+erschließt alle 25 nummerierten Ausgaben und die AI-Advisor-Sonderausgabe.
+Der lokale Bestand enthält vollständige PDFs, Suchtexte, Onlineartikel und
+einen Strategieindex. Die Einordnung unterscheidet historische
+Unlimited-, Revised-, 1/15- und Highlander-Listen von den aktuellen
+NETGRID-Deckprofilen.

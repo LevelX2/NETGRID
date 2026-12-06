@@ -1,12 +1,13 @@
 import { afterEach, expect, it } from "vitest";
-import record from "./fixtures/meta1013-g06-d37.json";
 import {
-  createGame,
-  replayEvents,
   getLegalActions,
   applyAction,
+  validateGameState,
 } from "../../../packages/engine/src/index";
-import { buildAiDecisionInput } from "../../../packages/ai/src/runtime/ai-decision-input";
+import { fixture } from "./fixture";
+import { exactHq } from "../repair-reactive-group/ai-fixture";
+import { nativeInput } from "../final-support/fixture";
+import { moveCorpCardToHq } from "../../../packages/engine/src/test-fixtures/mechanic-smoke-fixtures";
 import { chooseCorpAction } from "../../../packages/ai/src/index";
 import {
   corpOptionalDrawCapacity,
@@ -15,23 +16,20 @@ import {
 import { resetResidentPlanPortfolioMemory } from "../../../packages/ai/src/plans/resident-plan-portfolio-memory";
 afterEach(resetResidentPlanPortfolioMemory);
 function nativeState() {
-  const replay = replayEvents(
-    createGame(record.creationConfig as Parameters<typeof createGame>[0]),
-    record.events as Parameters<typeof replayEvents>[1],
-  );
-  if (!replay.ok) throw Error("Original decision reconstruction failed");
-  expect(replay.state.stateVersion).toBe(36);
-  return replay.state;
-}
-function nativeInput(state: ReturnType<typeof nativeState>) {
-  return buildAiDecisionInput(state, "corp", {
-    difficulty: "hard",
-    ownDeckSnapshot: { ...record.ownDeckSnapshot, side: "corp" },
-  });
+  const { state, source } = fixture();
+  const second = Object.values(state.cardInstances).find(
+    (c) => c.definitionId === 684 && c.instanceId !== source,
+  )!;
+  const planning = moveCorpCardToHq(state, 29);
+  exactHq(state, [source, second.instanceId, planning]);
+  state.corp.credits = 4;
+  state.corp.clicks = 3;
+  expect(validateGameState(state).ok).toBe(true);
+  return state;
 }
 it("keeps gross draw and net HQ growth from the same complete Engine quote", () => {
   const state = nativeState(),
-    input = nativeInput(state);
+    input = nativeInput(state, "corp");
   const action = input.legalActions.find(
     (a) => a.payload?.virusHandMode === "draw_bottom",
   )!;
@@ -51,7 +49,7 @@ it("keeps gross draw and net HQ growth from the same complete Engine quote", () 
 it("binds the real operation to the existing Defense search and resolves its actual bottom choice", () => {
   let state = nativeState();
   const before = state.corp.hq.length;
-  const input = nativeInput(state);
+  const input = nativeInput(state, "corp");
   const decision = chooseCorpAction(input);
   expect(decision).toMatchObject({ fallbackUsed: false, timeoutUsed: false });
   const action = getLegalActions(state, "corp").find(
@@ -88,7 +86,7 @@ it("binds the real operation to the existing Defense search and resolves its act
     "corp_hand_archive.draw_bottom",
   );
   const choiceId = state.pendingChoice!.choiceId;
-  const next = chooseCorpAction(nativeInput(state));
+  const next = chooseCorpAction(nativeInput(state, "corp"));
   expect(next.fallbackUsed || next.timeoutUsed).toBe(false);
   expect(next.selectedChoices?.choiceId).toBe(choiceId);
   const selected = getLegalActions(state, "corp").find(
@@ -105,7 +103,7 @@ it("keeps full HQ blocked and rejects a malformed quote without legacy-field sub
     state.corp.hq.push(id);
     state.cardInstances[id]!.zone = { side: "corp", zone: "hq" };
   }
-  const input = nativeInput(state);
+  const input = nativeInput(state, "corp");
   const action = input.legalActions.find(
     (a) => a.payload?.virusHandMode === "draw_bottom",
   )!;

@@ -1,3 +1,7 @@
+import {
+  canonicalCapabilityId,
+  isCorpVirusRezCostRule,
+} from "@netgrid/cards/planning";
 import { cardSupportAiSupportedData as aiSupportScenarioData } from "@netgrid/runtime-data/card-support";
 import {
   KNOWN_HINT_LINE_SUPPORT,
@@ -613,6 +617,29 @@ function deriveGenericTypedHintOverlay(
     targetProfiles: [],
   };
   const engine = entry.planning.engine;
+  for (const followup of engine.successfulRunFollowups ?? []) {
+    if (followup.kind !== "corp_root_to_hq") continue;
+    const creditCost = followup.costs.find((c) => c.kind === "credit");
+    if (!creditCost) throw Error("card_spec_root_to_hq_credit_cost_missing");
+    overlay.effects.push({
+      kind: "remote_protection",
+      scope: "fort",
+      timing: "after_successful_run",
+      target: "remote.root_to_hq_rescue",
+      amount: followup.amount,
+      repeatable: true,
+      rootToHqRescue: {
+        capabilityId: canonicalCapabilityId(
+          entry.facts.id,
+          followup.capabilityKey,
+        ),
+        activationCredits: creditCost.amount,
+        entersMaintenance: true,
+        target: followup.target,
+      },
+    });
+    overlay.functionSignals.push("remote.root_to_hq_rescue");
+  }
   const maintenance = deriveMaintenanceHintOverlay(entry);
   overlay.effects.push(...maintenance.effects);
   overlay.conditions.push(...maintenance.conditions);
@@ -950,11 +977,7 @@ function deriveGenericTypedHintOverlay(
   if (virus?.iceRezCost !== undefined) {
     const cost = virus.iceRezCost;
     if (
-      cost.kind !== "pay_per_counter_group_then_remove_groups" ||
-      cost.counterSource !== "corp_purgeable_runner_virus_counter" ||
-      cost.perCounters !== 2 ||
-      cost.creditsPerGroup !== 1 ||
-      cost.visibility !== "public" ||
+      !isCorpVirusRezCostRule(cost) ||
       virus.addOnSuccessfulRun?.counterScope.kind !== "shared_corp_pool"
     )
       throw new Error("card_spec_unknown_virus_rez_cost_shape");
@@ -3487,6 +3510,22 @@ function appendScoredAgendaProjection(
     });
     overlay.functionSignals.push("economy.burst_credit", "score.credit_gain");
   }
+  if (scored.kind === "gain_credits_per_scored_agenda_point_on_score") {
+    if (
+      !Number.isSafeInteger(scored.creditPerPoint) ||
+      scored.creditPerPoint < 0
+    )
+      throw new Error("card_spec_invalid_score_credit_per_point");
+    overlay.effects.push({
+      kind: "economy",
+      scope: "corp",
+      timing: "when_scored",
+      resource: "credits",
+      target: "score.credit_gain_per_scored_agenda_point",
+      finite: true,
+    });
+    overlay.functionSignals.push("economy.burst_credit", "score.credit_gain");
+  }
   if (scored.kind === "score_credit_swing_if_corp_credit_threshold_met") {
     if (
       !Number.isInteger(scored.threshold) ||
@@ -3963,9 +4002,13 @@ function deriveClosedMechanicalHintOverlay(
   if (corpUtility?.kind === "trash_runner_resources") {
     if (
       !Number.isSafeInteger(corpUtility.minimumRunsLastTurn) ||
-      corpUtility.minimumRunsLastTurn < 1 ||
-      corpUtility.min !== 1 ||
-      corpUtility.max !== 1 ||
+      corpUtility.minimumRunsLastTurn < 0 ||
+      !Number.isSafeInteger(corpUtility.min) ||
+      corpUtility.min < 0 ||
+      !Number.isSafeInteger(corpUtility.max) ||
+      corpUtility.max < 1 ||
+      corpUtility.max < corpUtility.min ||
+      corpUtility.selectionOrdering !== "unordered" ||
       corpUtility.visibility !== "public"
     )
       throw new Error("card_spec_unknown_resource_trash_after_runs_shape");
@@ -3974,7 +4017,7 @@ function deriveClosedMechanicalHintOverlay(
       scope: "installed_card",
       timing: "action",
       target: "runner.resource",
-      amount: 1,
+      amount: corpUtility.max,
       finite: true,
     });
     overlay.functionSignals.push("target.runner_resource_trash");
@@ -4567,6 +4610,8 @@ function derivedMechanicalPlanRoles(
   if (!usesExtendedMechanicalSemantics(entry) && !closedExtended) return [];
   const engine = entry.planning.engine;
   const roles = new Set<string>();
+  if (engine.successfulRunFollowups?.some((f) => f.kind === "corp_root_to_hq"))
+    roles.add("protect_remote");
   if (
     closedExtended
       ? engine.scoredAgenda !== undefined ||

@@ -12,11 +12,13 @@ export const cardSpec = {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
       "2 credits: Break a sentry subroutine.\n\n2 credits: +3 strength for the current encounter.",
+    flavorText: "A polite bow. Then the line was clear.",
     localizations: {
       de: {
         title: "Fechter",
         rulesText:
           "2 Credits: Brich eine Sentry-Subroutine.\n\n2 Credits: +3 Stärke für die aktuelle Begegnung.",
+        flavorText: "Eine höfliche Verbeugung. Dann war die Linie frei.",
       },
     },
   },

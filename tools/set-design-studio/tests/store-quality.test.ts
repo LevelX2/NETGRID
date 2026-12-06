@@ -171,6 +171,33 @@ function command(
   });
 }
 
+test("Ein automatischer SQLite-Rollback erhält die ursprüngliche Fehlerdiagnose und lässt den Zustand unverändert", (t) => {
+  const { store } = fixture(t);
+  store.db.exec(
+    "CREATE TEMP TABLE abort_probe(id INTEGER PRIMARY KEY); INSERT INTO abort_probe VALUES(1)",
+  );
+  const before = store.snapshot().revision;
+  assert.throws(
+    () =>
+      store.transaction(() => {
+        store.db.exec("INSERT OR ROLLBACK INTO abort_probe VALUES(1)");
+      }),
+    /UNIQUE constraint failed: abort_probe.id/,
+  );
+  assert.equal(store.db.isTransaction, false);
+  assert.equal(store.snapshot().revision, before);
+  store.transaction(() =>
+    store.event(
+      "test.after_abort",
+      null,
+      "Nach dem SQLite-Abbruch bleibt ein neuer Auftrag möglich.",
+    ),
+  );
+  assert.ok(
+    store.snapshot().events.some((event) => event.type === "test.after_abort"),
+  );
+});
+
 test("Leere Transaktionen schreiben keinen Gesamtzustand; Metadaten, Änderungen und Ereignisrevisionen bleiben dauerhaft", (t) => {
   const { store } = fixture(t);
   store.db.exec(`
@@ -747,6 +774,50 @@ test("Die konkurrierende Controllerübernahme wird während der Lease verweigert
   assert.throws(() => open(), { code: "CONTROLLER_OWNED" });
   assert.equal(store.snapshot().run?.status, "ready");
 });
+
+for (const kind of ["mutation", "heartbeat"] as const)
+  test(`Die Owner-Lease bleibt bei langsamen Mutationen und leichtem Heartbeat frisch: ${kind}`, (t) => {
+    const { store, open, advance } = fixture(t);
+    create(store);
+    enqueue(store);
+    command(store, "start");
+    const before = store.readMeta<{ generation: string; expiresAt: number }>(
+      "owner",
+    )!;
+    let stateWrites = 0;
+    store.db.function("slow_state_write", () => {
+      stateWrites++;
+      advance(16000);
+      return 0;
+    });
+    store.db.exec(`CREATE TEMP TRIGGER slow_state AFTER UPDATE ON main.meta
+      WHEN NEW.key='state' BEGIN SELECT slow_state_write(); END;`);
+    advance(1000);
+    if (kind === "heartbeat") store.heartbeat();
+    else
+      store.transaction((state) => {
+        state.run!.name = "Langsame Zustandsänderung";
+      });
+    const after = store.readMeta<{
+      generation: string;
+      expiresAt: number;
+      heartbeatAt: string;
+    }>("owner")!;
+    assert.equal(after.generation, before.generation);
+    assert.equal(stateWrites, kind === "mutation" ? 1 : 0);
+    if (kind === "mutation")
+      assert.ok(after.expiresAt > before.expiresAt + 16000);
+    else assert.equal(after.expiresAt, before.expiresAt + 1000);
+    assert.equal(after.expiresAt, Date.parse(after.heartbeatAt) + 15000);
+    assert.doesNotThrow(() => store.transaction(() => {}));
+    assert.throws(() => open(), { code: "CONTROLLER_OWNED" });
+    store.close();
+    const replacement = open();
+    assert.notEqual(
+      replacement.readMeta<{ generation: string }>("owner")!.generation,
+      after.generation,
+    );
+  });
 
 test("Eine langsame Heartbeat-Commitphase entzieht dem unveränderten Owner nicht seine nächste Mutation", (t) => {
   const { store, advance } = fixture(t);

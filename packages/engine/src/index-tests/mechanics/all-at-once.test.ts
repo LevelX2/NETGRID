@@ -42,7 +42,7 @@ function offers(state: GameState, source = "all_at_once") {
   );
 }
 
-describe("All at Once: a paid central run survives its source's overload", () => {
+describe("Panorama 2.0: a paid central run survives its source's overload", () => {
   it.each(["hq", "rd"] as const)(
     "pays installation and one activation, accesses three stored %s cards plus the root, and replays without leaks",
     (server) => {

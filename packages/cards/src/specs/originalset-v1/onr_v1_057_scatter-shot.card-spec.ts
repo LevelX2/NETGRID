@@ -12,6 +12,13 @@ export const cardSpec = {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
       "Put [2] from the bank on Scatter Shot when it is installed. Use these bits only to pay for trashing upgrades. If you use any of these bits, replace them at the start of your next turn.",
+    localizations: {
+      de: {
+        title: "Streuschuss",
+        rulesText:
+          "Lege beim Installieren [2] aus der Bank auf Streuschuss. Nutze sie nur, um Upgrades zu trashen. Verwendete Credits werden zu Beginn deines nächsten Zuges aufgefüllt.",
+      },
+    },
   },
   rules: {
     schemaVersion: "card-rules-v1",

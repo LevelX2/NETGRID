@@ -97,6 +97,18 @@ function executeAdvanceCardAction(
   legalAction: LegalAction,
 ): void {
   const quote = basicAdvanceQuote(host.state);
+  const selection = legalAction.payload?.normalAdvanceSelectedSourceIds;
+  const additionalCredits =
+    selection === undefined
+      ? 0
+      : legalAction.payload?.normalAdvanceAdditionalCredits;
+  if (
+    typeof additionalCredits !== "number" ||
+    !Number.isSafeInteger(additionalCredits) ||
+    additionalCredits < 0 ||
+    (selection !== undefined && typeof selection !== "string")
+  )
+    throw Error("normal_root_advance_selection_quote_invalid");
   const advancedCardId = String(legalAction.payload?.cardId) as CardInstanceId;
   if (
     !isInstalledCorpCardAdvanceable(host.state, advancedCardId) ||
@@ -104,7 +116,8 @@ function executeAdvanceCardAction(
     host.state.phase !== "corp_action_phase" ||
     host.state.run ||
     host.state.corp.clicks < 1 ||
-    corpGeneralCreditAvailability(host.state) < quote.credits
+    corpGeneralCreditAvailability(host.state) <
+      quote.credits + additionalCredits
   )
     throw new Error("basic_advance_target_timing_or_payment_invalid");
   host.payment.spendClick("corp");
@@ -119,7 +132,16 @@ function executeAdvanceCardAction(
     (zone.zone === "serverRoot" || zone.zone === "serverIce")
   )
     host.fort.markFortActivityForRunGate(zone.serverId, legalAction);
-  recordNormalRootAdvance(host.state, advancedCardId, legalAction.actionId);
+  recordNormalRootAdvance(
+    host.state,
+    advancedCardId,
+    legalAction.actionId,
+    typeof selection === "string"
+      ? selection
+        ? selection.split(",")
+        : []
+      : undefined,
+  );
 }
 
 function trashResource(

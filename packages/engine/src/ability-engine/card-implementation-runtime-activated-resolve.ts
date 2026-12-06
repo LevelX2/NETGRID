@@ -8,6 +8,7 @@ import type {
   SubroutineDefinition,
 } from "@netgrid/shared";
 import { executeCardImplementationEffects } from "./effect-interpreter";
+import { bindCardEffectDrawContinuation } from "./card-effect-draw-continuation";
 import type { CardImplementationRuntimeDependencies } from "./card-implementation-runtime-dependency-types";
 import { payActivatedCardImplementationCosts } from "./card-implementation-runtime-activated-costs";
 import {
@@ -256,6 +257,7 @@ export function resolveActivatedCardImplementationAbility(
     return true;
   }
   const startEffectIndex = continuation?.nextEffectIndex ?? 0;
+  let runnerDrawSuspended = false;
   const result = executeCardImplementationEffects(
     state,
     {
@@ -279,6 +281,7 @@ export function resolveActivatedCardImplementationAbility(
       effectIndexOffset: startEffectIndex,
       creditGainOrdinalOffset: continuation?.creditGainOrdinal ?? 0,
       isEffectSuspended: () =>
+        runnerDrawSuspended ||
         Boolean(state.pendingCorpDraw) ||
         Boolean(state.pendingCorpCreditGainReplacement),
       gainCredits: (side, amount, gainOrdinal, kind) =>
@@ -298,7 +301,15 @@ export function resolveActivatedCardImplementationAbility(
           sourceDefinitionId: match.definition.id,
           amount,
         }),
-      drawCards: (side, amount) => deps.drawCards(state, side, amount),
+      drawCards: (side, amount) => {
+        const drawn = deps.drawCards(state, side, amount);
+        if (
+          side === "runner" &&
+          (state.runnerDrawSequence || state.pendingChoice)
+        )
+          runnerDrawSuspended = true;
+        return drawn;
+      },
       damageRunner: (damageType, amount) =>
         deps.damageRunner(
           state,
@@ -631,19 +642,23 @@ export function resolveActivatedCardImplementationAbility(
   deps.appendResolvedEffectsToPayload(legalAction, result.resolvedEffects);
   if (
     result.suspendedAtEffectIndex !== undefined &&
-    state.pendingCorpDraw &&
+    (state.pendingCorpDraw || runnerDrawSuspended) &&
     result.suspendedAtEffectIndex + 1 < match.ability.effects.length
   )
-    state.pendingCorpDraw.continuation = {
-      kind: "card_effect_activated",
-      sourceCardId: match.cardId,
-      sourceDefinitionId: match.definition.id,
-      sourceAbilityId: match.binding.sourceAbilityId,
-      drawEffectIndex: result.suspendedAtEffectIndex,
-      nextEffectIndex: result.suspendedAtEffectIndex + 1,
-      creditGainOrdinal: result.creditGainOrdinal,
-      originalActionPayload: effectPayload,
-    };
+    bindCardEffectDrawContinuation(
+      state,
+      {
+        kind: "card_effect_activated",
+        sourceCardId: match.cardId,
+        sourceDefinitionId: match.definition.id,
+        sourceAbilityId: match.binding.sourceAbilityId,
+        drawEffectIndex: result.suspendedAtEffectIndex,
+        nextEffectIndex: result.suspendedAtEffectIndex + 1,
+        creditGainOrdinal: result.creditGainOrdinal,
+        originalActionPayload: effectPayload,
+      },
+      runnerDrawSuspended,
+    );
   if (
     result.suspendedAtEffectIndex !== undefined &&
     state.pendingCorpCreditGainReplacement &&
@@ -741,7 +756,7 @@ export function resumeActivatedCardImplementationAfterCreditGain(
   );
 }
 
-export function resumeActivatedCardImplementationAfterCorpDraw(
+export function resumeActivatedCardImplementationAfterDraw(
   deps: CardImplementationRuntimeDependencies,
   state: GameState,
   legalAction: LegalAction,
@@ -750,8 +765,8 @@ export function resumeActivatedCardImplementationAfterCorpDraw(
     { kind: "card_effect_activated" }
   >,
 ): void {
-  if (state.pendingChoice || state.pendingCorpDraw)
-    throw new Error("Der Corp-Draw ist noch nicht abgeschlossen.");
+  if (state.pendingChoice || state.pendingCorpDraw || state.runnerDrawSequence)
+    throw new Error("Der Karten-Draw ist noch nicht abgeschlossen.");
   resolveActivatedCardImplementationAbility(
     deps,
     state,

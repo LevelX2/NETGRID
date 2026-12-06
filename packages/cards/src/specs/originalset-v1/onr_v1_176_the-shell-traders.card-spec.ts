@@ -11,7 +11,14 @@ export const cardSpec = {
   text: {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
-      "A: Choose a program or hardware card from your hand. Set that card aside face up, and put a number of Shell counters on it equal to its installation cost. When the last Shell counter on that card has been removed, install that card, at no cost. Remove one Shell counter from one card at the start of each of your turns. [1]: Remove one Shell counter from a card.",
+      "A: Set aside a program or hardware card from your hand face up, with Shell counters equal to its install cost.\n\nWhen the last counter is removed, install it at no cost.\nTurn start: Remove one Shell counter from a card.\n\n[1]: Remove one Shell counter from a card.",
+    localizations: {
+      de: {
+        title: "Die Muschelhändler",
+        rulesText:
+          "A: Lege ein Programm oder eine Hardwarekarte aus deiner Hand offen beiseite, mit Shell-Countern gleich den Installationskosten.\nLetzter Counter entfernt: Kostenlos installieren.\nZugbeginn: Entferne einen Shell-Counter von einer Karte.\n[1]: Entferne einen Shell-Counter von einer Karte.",
+      },
+    },
   },
   rules: {
     schemaVersion: "card-rules-v1",

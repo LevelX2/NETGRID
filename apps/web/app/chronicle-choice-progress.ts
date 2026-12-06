@@ -4,6 +4,7 @@ import {
   type PublicEventPayload,
   type PublicGameEvent,
 } from "@netgrid/shared";
+import { payloadAbilityId } from "./action-payload";
 
 export type ChronicleChoiceProgressProjection = {
   eventOverridesById: Record<MatchEventId, PublicGameEvent>;
@@ -37,6 +38,28 @@ export function chronicleChoiceProgressProjection(
       for (const key of keys) delete publicPayload[key];
       eventOverridesById[previous.eventId] = { ...current, publicPayload };
     };
+
+    const pendingProgramId =
+      progress.installedProgramDefinitionId ??
+      progress.targets?.installedProgramDefinitionId;
+    const installedProgramId =
+      outcome.installedProgramDefinitionId ??
+      outcome.targets?.installedProgramDefinitionId;
+    if (
+      sameActor &&
+      progress.actor === "runner" &&
+      (progress.actionType ?? previous.type) === "install_card" &&
+      (outcome.actionType ?? result.type) === "resolve_choice" &&
+      payloadAbilityId(progress) === "runner_program_trash_before_install" &&
+      payloadAbilityId(outcome) === "runner_program_trash_before_install" &&
+      (progress.installDeferredForMemory ??
+        progress.targets?.installDeferredForMemory) === true &&
+      isCardDefinitionId(pendingProgramId) &&
+      pendingProgramId === installedProgramId &&
+      typeof (outcome.installed ?? outcome.targets?.installed) === "boolean" &&
+      !hasSeparateOutcome(progress)
+    )
+      supersededByEventId[previous.eventId] = result.eventId;
 
     if (
       sameActor &&

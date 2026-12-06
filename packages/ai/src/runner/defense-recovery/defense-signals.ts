@@ -67,24 +67,29 @@ export function runnerDefenseSupportSignals(
     own.clicks === 1 &&
     own.tags > 0 &&
     own.gripOrHq.length <= own.maxHandSize &&
-    candidates.some((candidate) =>
-      candidate.actionType === "remove_tag" &&
-      candidate.semanticActionType === "tag.remove" &&
-      currentRunnerTagReduction(candidate, own.tags) === own.tags,
+    candidates.some(
+      (candidate) =>
+        candidate.actionType === "remove_tag" &&
+        candidate.semanticActionType === "tag.remove" &&
+        currentRunnerTagReduction(candidate, own.tags) === own.tags,
     );
   const capacityOnlyInstalls = new Set(
     canClearTagsOnLastClick
-      ? candidates.filter((candidate) =>
-          candidate.actionType === "install_card" &&
-          candidate.costProfile.clickCost === own.clicks &&
-          candidate.functionalEffects?.length &&
-          candidate.functionalEffects.every((effect) =>
-            effect.kind === "hand_size_modifier" &&
-            effect.scope === "runner" &&
-            effect.timing === "persistent" &&
-            (effect.amount ?? 0) > 0,
-          ),
-        ).map((candidate) => candidate.actionId)
+      ? candidates
+          .filter(
+            (candidate) =>
+              candidate.actionType === "install_card" &&
+              candidate.costProfile.clickCost === own.clicks &&
+              candidate.functionalEffects?.length &&
+              candidate.functionalEffects.every(
+                (effect) =>
+                  effect.kind === "hand_size_modifier" &&
+                  effect.scope === "runner" &&
+                  effect.timing === "persistent" &&
+                  (effect.amount ?? 0) > 0,
+              ),
+          )
+          .map((candidate) => candidate.actionId)
       : [],
   );
   const defenseSupportInstallEvaluationActionIds = new Set(
@@ -334,10 +339,15 @@ export function buildRunnerDefenseSignals(params: {
             const legalAction = input.legalActions.find(
               (action) => action.actionId === candidate.actionId,
             );
+            if (!legalAction) return false;
+            const liability = runnerDrawTaxLiabilityProjection(
+              input,
+              legalAction,
+              candidate,
+            );
             return (
-              legalAction !== undefined &&
-              runnerDrawTaxLiabilityProjection(input, legalAction, candidate)
-                .projectedTagsAdded > 0
+              liability.knowledge === "unknown" ||
+              liability.projectedTagsAdded > 0
             );
           })
           .map((candidate) => candidate.actionId)
@@ -497,7 +507,10 @@ export function buildRunnerDefenseSignals(params: {
     damageThreat.flatlineRisk.activeDamagePayoffCount === 0 &&
     handSize < handFloor &&
     handFloor - handSize <=
-      Math.min(input.playerView.own.clicks, input.playerView.own.stackOrRdCount) &&
+      Math.min(
+        input.playerView.own.clicks,
+        input.playerView.own.stackOrRdCount,
+      ) &&
     defenseSupportInstallActionIds.length === 0 &&
     !candidates.some(
       (candidate) =>
@@ -611,8 +624,7 @@ export function buildRunnerDefenseSignals(params: {
             {
               needId:
                 "runner-defense-persistent-hazard-counter-funding" as const,
-              parentPlanInstanceId:
-                "p1gzjb6yfcv4zbzow512kexs33" as const,
+              parentPlanInstanceId: "p1gzjb6yfcv4zbzow512kexs33" as const,
               counterType: quote.counterType,
               observedAmount: quote.observedAmount,
               targetCredits: quote.credits,
@@ -952,7 +964,8 @@ function nextCorpTurnTagProtectionActions(
       (!confirmedDamage && (credits > 0 || clicks > 1)) ||
       (drawsNeeded > 0 &&
         (!basicDraw ||
-          clicks + drawsNeeded * currentLegalActionResourceCost(basicDraw, "clicks") >
+          clicks +
+            drawsNeeded * currentLegalActionResourceCost(basicDraw, "clicks") >
             own.clicks ||
           own.stackOrRdCount < drawsNeeded ||
           runnerDrawTaxLiabilityProjection(input, basicDraw).sourceCount >
@@ -997,6 +1010,7 @@ function bindVisibleDrawTaxPreparation(
   )
     return;
   const liability = runnerDrawTaxLiabilityProjection(input, draw);
+  if (liability.knowledge === "unknown") return;
   if (liability.projectedTagsAdded <= 0) return;
   const targetCredits =
     liability.projectedCreditsPaid + liability.projectedTagsAdded;
