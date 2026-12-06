@@ -145,6 +145,49 @@ Owner, kein globaler Risikomanager. Finale Feldnamen entstehen im ersten Paket.
 AI erhält weiterhin nur zulässige PlayerViews, PublicEvents, LegalActions und
 erlaubte Metadaten; niemals einen GameState oder gegnerische Privatkarten.
 
+### Architekturentscheidung: vorhandene Planungsebene erweitern
+
+Ein zusätzliches übergeordnetes Planmodul ist für diesen Scope nicht nötig.
+Der produktive Corp-TurnPlanner sammelt bereits Agenda-, Defense- und
+Economy-Beiträge, vergleicht ihre Zuglinien und bindet anschließend den
+aktuellen Executor. Residente Kampagnen erhalten das Wertungsziel über den
+Runnerzug. Die benötigte Hierarchie existiert damit bereits:
+
+- TurnPlanner: verfügbare kohärente Linien und ihre Ressourcenkonflikte vergleichen;
+- Scorekampagne: konkrete Agenda, Wertungsfenster, Ziel und Bedarfe führen;
+- Defense-/Economy-Support: exakt gebundene aktuelle Vorbereitung ausführen.
+
+Der wiederverwendbare Risikovertrag aus P1 darf in einem gemeinsamen
+Bewertungshelfer umgesetzt werden. Er erhält weder Modulregistrierung noch
+Portfolioinstanz, eigenen Executor oder Befugnis, eine gewählte Action zu
+ersetzen. ICE-Allokation bleibt bei Defense; fachliche Risikozulassung für die
+Agenda bleibt bei Score. Karten- und Schutzregeln wandern nicht in den Kernel.
+
+### Kritischer Anschluss: Kandidaten vor der Linienwahl erhalten
+
+Aktuell koppelt scoreModule die Route an signal.feasible; die
+[Scheduler-Enumeration](../../packages/ai/src/plans/plan-scheduler.ts) sieht nur
+ausführbare Heads oder Heads nach exakt gebundenem aktuellem Support. Der
+[Corp-Adapter](../../packages/ai/src/plans/corp-turn-planner-shadow.ts) führt die
+Agenda-Zuglinien in diese vorhandene Planung ein. P2 und P4 müssen daher
+technische Ausführbarkeit und fachliche Risikoabwägung sauber unterscheiden:
+
+1. Eine illegale, unbezahlbare oder technisch ungequotete aktuelle Aktion
+   bleibt gesperrt. Bloßes Zukunftspotenzial ist kein aktueller Head.
+2. Ein legaler, finanzierbarer aktueller Head darf nicht allein wegen einer
+   noch ausstehenden Risikoabwägung vor deren Vergleich verschwinden.
+3. Fehlt vor der Agenda noch Schutz oder Geld, repräsentiert ausschließlich
+   ein exakt gebundener ausführbarer Provider den aktuellen Vorbereitungskopf.
+4. Score und Defense veröffentlichen die passenden Fakten und Bewertungen;
+   der vorhandene TurnPlanner wählt die Linie und den Leaf-Executor. Danach
+   werden unveränderte LegalAction und aktuelle StateVersion erneut gebunden.
+
+Ein nativer Anschlussnachweis muss zeigen, dass der relevante Rush- und der
+Vorbereitungsweg tatsächlich in denselben Vergleich gelangen. Ein nachträglicher
+Override, ein zweiter Selector oder allein das Heraufsetzen von feasible
+erfüllt diese Anforderung nicht. Das präzisiert P2/P4, ohne den Paketumfang um
+eine neue Planungsschicht zu erweitern.
+
 ## Sequenzielle Pakete
 
 | Paket | Konkretes Ergebnis | Abhängigkeit |
