@@ -94,7 +94,7 @@ it.each([
         (p: any) => p.instanceId === previous.rootForegroundInstanceId,
       ),
       event = input.eventTail.find((e: any) => e.stateVersionBefore === 122);
-    if (variant === "wrong_run") input.playerView.run.runId = "foreign-run";
+    if (variant === "wrong_run") input.playerView.run.runId += 1;
     if (variant === "wrong_server")
       input.playerView.run.attackedServerId = "hq";
     if (variant === "wrong_target") root.target.id = "hq";
