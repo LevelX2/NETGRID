@@ -216,7 +216,8 @@ export function actionEconomyProjectionFor(
   const timing =
     grossLiquidCreditGain !== undefined
       ? "immediate"
-      : cardsDrawn > 0 ||
+      : payloadCardsDrawn !== undefined ||
+          cardsDrawn > 0 ||
           topHeapReturn === "guaranteed" ||
           handSetAside === "guaranteed" ||
           recycleDraw.status === "guaranteed"
