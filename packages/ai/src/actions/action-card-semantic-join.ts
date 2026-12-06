@@ -383,6 +383,14 @@ function uniqueFunctionalEffects(
         : null,
       effect.installedCardSacrifice ?? null,
       effect.sameServerAsSource ?? null,
+      effect.trashProtection
+        ? [
+            effect.trashProtection.cardType,
+            effect.trashProtection.targetScope,
+            effect.trashProtection.includeSource,
+            effect.trashProtection.persistsUntilRunEndIfSourceTrashed,
+          ]
+        : null,
       effect.repeatable ?? null,
       effect.finite ?? null,
     ]);

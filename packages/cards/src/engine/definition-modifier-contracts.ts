@@ -258,6 +258,11 @@ export type CardTrashCostModifierImplementation = {
     cardType: Extract<CardType, "asset" | "upgrade">;
   };
   sameServerAsSource: true;
+  /** Omitted: other installed cards only. Stored cards retain their physical
+   * HQ/R&D/Archives origin; the attacked fort is not a substitute. */
+  targetScope?: "installed" | "stored_and_installed";
+  includeSource?: boolean;
+  persistsUntilRunEndIfSourceTrashed?: boolean;
 };
 
 export type CardBreakSubroutineCostModifierImplementation = {

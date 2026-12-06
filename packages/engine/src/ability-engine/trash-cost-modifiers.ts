@@ -2,8 +2,8 @@
  * Quotes access trash costs from CardImplementation modifiers.
  *
  * The helper reads current server/root state and returns a public quote for the
- * existing access-trash action path. It does not trash cards or persist costs
- * after a source leaves play.
+ * existing access-trash action path, including run-bound contributions left
+ * by an active source. Mutation remains in the trash lifecycle owner.
  */
 import type {
   CardDefinition,
@@ -34,6 +34,22 @@ export type AccessTrashCostQuote = {
   modifiers: TrashCostModifierQuote[];
 };
 
+/** A stored card keeps its actual zone during access. Never infer its origin
+ * from the attacked fort (redirected/additional accesses can differ). */
+export function trashCostTargetServerId(
+  state: GameState,
+  targetCardInstanceId: CardInstanceId,
+  scope: CardTrashCostModifierImplementation["targetScope"],
+) {
+  const zone = state.cardInstances[targetCardInstanceId]?.zone;
+  if (scope === "stored_and_installed" && zone?.side === "corp") {
+    if (zone.zone === "hq") return "hq";
+    if (zone.zone === "rd") return "rd";
+    if (zone.zone === "archives") return "archives";
+  }
+  return corpServerIdForInstalledCard(state, targetCardInstanceId);
+}
+
 function trashCostModifierAppliesToCard(
   state: GameState,
   modifier: CardTrashCostModifierImplementation,
@@ -55,9 +71,10 @@ function trashCostModifierAppliesToCard(
   )
     return false;
   if (!modifier.sameServerAsSource) return true;
-  const targetServerId = corpServerIdForInstalledCard(
+  const targetServerId = trashCostTargetServerId(
     state,
     targetCardInstanceId,
+    modifier.targetScope,
   );
   return (
     Boolean(targetServerId) &&
@@ -116,7 +133,11 @@ export function quoteTrashCostWithResolvedContributions(
     state,
     "trash_cost",
   )) {
-    if (match.sourceCardInstanceId === targetCardInstanceId) continue;
+    if (
+      match.sourceCardInstanceId === targetCardInstanceId &&
+      match.modifier.includeSource !== true
+    )
+      continue;
     if (
       !trashCostModifierAppliesToCard(
         state,
@@ -132,6 +153,27 @@ export function quoteTrashCostWithResolvedContributions(
       sourceDefinitionId: match.sourceDefinitionId,
       sourceTitle: match.sourceDefinition.title,
       amount: match.modifier.amount,
+    });
+  }
+  for (const snapshot of state.run?.trashCostModifierSnapshots ?? []) {
+    if (snapshot.runId !== state.run?.runId)
+      throw Error("trash_cost_snapshot_run_mismatch");
+    if (
+      snapshot.appliesToCardType !== targetDefinition.type ||
+      (!snapshot.includeSource &&
+        snapshot.sourceCardInstanceId === targetCardInstanceId) ||
+      trashCostTargetServerId(
+        state,
+        targetCardInstanceId,
+        snapshot.targetScope,
+      ) !== snapshot.serverId
+    )
+      continue;
+    modifiers.push({
+      sourceCardInstanceId: snapshot.sourceCardInstanceId,
+      sourceDefinitionId: snapshot.sourceDefinitionId,
+      sourceTitle: snapshot.sourceTitle,
+      amount: snapshot.amount,
     });
   }
   for (const contribution of contributions) {

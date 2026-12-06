@@ -3,6 +3,8 @@ import { handleRezActionExecution } from "../rez/rez-action-execution";
 import { handleBoardStateActionExecution } from "../board/board-state-action-execution";
 import { resolvePendingChoice } from "../choices/pending-choice-resolution";
 import { resumeHqUpgradeInstall } from "../install/hq-upgrade-install-sequence";
+import { installCard } from "../install/install-card";
+import { rezCard } from "../rez/rez-card";
 import * as runtimePorts from "./runtime-port-bindings";
 import {
   quoteCorpRootRezCost,
@@ -409,6 +411,13 @@ export function configureActionRuntimeBootstrap({
           )
             throw Error("corp_projection_activation_owner_missing");
         } else throw Error("corp_projection_action_not_supported");
+      },
+      installCorpRootForQuote: (state, action) =>
+        installCard(runtimePorts.installCardHost(state), action),
+      rezCorpRootForQuote: (state, sourceId) => {
+        rezCard(runtimePorts.rezCardHost(state), sourceId, true, undefined, {
+          runContinuation: "none",
+        });
       },
       resolveActivatedAbilityForQuote: (state, action) =>
         runtimePorts

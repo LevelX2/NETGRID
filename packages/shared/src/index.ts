@@ -11,6 +11,7 @@ export {
 } from "./corp-agenda-install-risk";
 export type { RunnerProgramTrashQuote } from "./runner-program-trash-quote";
 export type { CorpIceRezDerezDiscount } from "./corp-ice-rez-payment";
+export type { CorpTrashProtectionQuote } from "./corp-trash-protection-quote";
 export type {
   CorpRootRezPreparationQuote,
   CorpRootRezPreparationReceiver,
@@ -1908,6 +1909,20 @@ export type AccessStealCostModifierSnapshot = {
   visibility: EventVisibilityClass;
 };
 
+/** A previously active contribution, bound to the run and its former fort.
+ * Target membership is evaluated at quotation time, never frozen on trash. */
+export type RunTrashCostModifierSnapshot = {
+  runId: RunId;
+  sourceCardInstanceId: CardInstanceId;
+  sourceDefinitionId: CardDefinitionId;
+  sourceTitle: string;
+  serverId: Exclude<ServerId, "new_remote">;
+  amount: number;
+  appliesToCardType: Extract<CardType, "asset" | "upgrade">;
+  targetScope: "installed" | "stored_and_installed";
+  includeSource: boolean;
+};
+
 export type MultiServerSuccessSequenceState = {
   kind: "multi_server_success_sequence";
   sequence: "run_each_data_fort";
@@ -2303,6 +2318,7 @@ export type RunState = {
   accessStealCostModifierSnapshotsByServer?: Partial<
     Record<Exclude<ServerId, "new_remote">, AccessStealCostModifierSnapshot[]>
   >;
+  trashCostModifierSnapshots?: RunTrashCostModifierSnapshot[];
   hqIceSwapUsedSourceIdsThisRun?: CardInstanceId[];
   iceRepositionUsedSourceIdsThisRun?: CardInstanceId[];
   /** Present only before the first encounter/pass of the current run. */

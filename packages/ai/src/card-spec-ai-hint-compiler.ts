@@ -634,6 +634,30 @@ function deriveGenericTypedHintOverlay(
   if (engine.normalAdvanceReward)
     overlay.functionSignals.push("score.fast_advance_support");
 
+  for (const modifier of engine.modifiers ?? []) {
+    if (
+      modifier.kind !== "trash_cost" ||
+      modifier.targetScope !== "stored_and_installed"
+    )
+      continue;
+    overlay.effects.push({
+      kind: "global_modifier",
+      scope: "fort",
+      timing: "persistent",
+      resource: "credits",
+      target: "access.fort_trash_cost",
+      amount: modifier.amount,
+      trashProtection: {
+        cardType: modifier.appliesTo.cardType,
+        targetScope: modifier.targetScope,
+        includeSource: modifier.includeSource === true,
+        persistsUntilRunEndIfSourceTrashed:
+          modifier.persistsUntilRunEndIfSourceTrashed === true,
+      },
+    });
+    overlay.functionSignals.push("access.fort_trash_cost");
+  }
+
   const maintenanceReward = engine.normalMaintenanceReward;
   if (maintenanceReward !== undefined) {
     if (

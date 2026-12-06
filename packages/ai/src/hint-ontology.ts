@@ -694,6 +694,7 @@ export type AiHintStructuredEffect = {
   withdrawalMaximum?: number;
   installedCardSacrifice?: { amount: 1; scope: "source_fort" };
   sameServerAsSource?: true;
+  trashProtection?: { cardType: "asset" | "upgrade"; targetScope: "installed" | "stored_and_installed"; includeSource: boolean; persistsUntilRunEndIfSourceTrashed: boolean; };
   counterRemoval?: {
     counterType: string;
     credits: number;
@@ -1314,6 +1315,11 @@ function validateEffects(
     }
     if (effect.sameServerAsSource !== undefined && effect.sameServerAsSource !== true)
       addIssue(issues, "error", "invalid_shape", `${effectPath}.sameServerAsSource`, "Expected true.");
+    if (effect.trashProtection !== undefined) {
+      const protection = effect.trashProtection;
+      if (!isRecord(protection) || Object.keys(protection).length !== 4 || !["asset", "upgrade"].includes(String(protection.cardType)) || !["installed", "stored_and_installed"].includes(String(protection.targetScope)) || typeof protection.includeSource !== "boolean" || typeof protection.persistsUntilRunEndIfSourceTrashed !== "boolean" || effect.kind !== "global_modifier" || effect.scope !== "fort" || effect.timing !== "persistent" || effect.target !== "access.fort_trash_cost")
+        addIssue(issues, "error", "invalid_shape", `${effectPath}.trashProtection`, "Expected the complete independent fort trash-cost parameters.");
+    }
     if (effect.counterRemoval !== undefined) {
       const removal = effect.counterRemoval;
       if (
