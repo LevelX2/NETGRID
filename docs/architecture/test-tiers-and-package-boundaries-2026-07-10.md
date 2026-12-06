@@ -212,6 +212,12 @@ Für KI-Checkpoints gelten zusätzlich folgende Fixture-Verträge:
   der residenten Planung einer inzwischen anders gewählten Aktion kombiniert
   werden. Zielwechsel müssen Parent, Step und Route konsistent neu binden;
   Engine-Legalität und Replay bleiben eigene Assertions.
+  Die vollständige Komposition erfolgt über `buildAiDecisionInput`; ein alter
+  Input mit separat erneuerter `PlayerView` und `LegalActions` übernimmt
+  noch keine aktuellen KI-spezifischen Risiko- und Ressourcenprojektionen.
+  Native Riggegenfälle verwenden die Engine-Zustandsänderung einschließlich
+  Speicher-, Host- und Zonenfolgen vor der neuen Quotenbildung. Assertions
+  über vorhandene Planungszeilen belegen zuerst eine nicht leere Ergebnismenge.
 - Ein Nachweis für eine vollständig gebundene Run-Fortsetzung lässt die KI
   den Run selbst beginnen und trägt den residenten Parent samt Risikovertrag
   durch die Folgeschritte. Ein manuell begonnenes Fenster ohne diesen Parent

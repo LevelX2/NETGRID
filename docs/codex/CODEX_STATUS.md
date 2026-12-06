@@ -889,6 +889,19 @@ zugelassener unbekannter Schutzrouten bleibt ein deklarierter Unit-Fall;
 eine frische native Position mit unbekanntem Schutz erhält dadurch keine
 neue Zulassung. Mit den verwandten Score-Consumern bestehen 37 thematische
 Prüfungen. Auch dafür wurde kein produktives KI-Verhalten geändert.
+Die Vorbereitung-/Schutzgruppe aktualisiert vier weitere kontrollierte
+Positionen für Installationsguthaben, punktbezahltes ICE-Staging, globale
+ICE-Unterstützung und kostenfreies Brechen. Die 14 aktuellen Fehlfälle
+innerhalb von 21 Tests entstehen aus fehlenden Zugrecords und ungültigen
+nativen Fortsetzungen. Die Modelle deklarieren die Records einschließlich
+des ersten Runner-Zugs ausdrücklich; vollständige KI-Inputs entstehen vor
+jeder Entscheidung aus dem aktuellen Zustand. Punkte- und Riggegenfälle
+erzeugen ihre abhängigen Quoten neu. Positive Gegenkontrollen und nicht
+leere Planungszeilen verhindern beiläufig grüne Ablehnungsprüfungen. Die
+21 Tests bestehen; mit der nativen Punktzahlungsgruppe bestehen 48
+thematische Prüfungen. Historische Eingaben, Runtime-Pläne, Sollhashes und
+Ereignispräfixe wurden durch die aktuellen Modelle ersetzt; produktives
+KI-Verhalten wurde dafür nicht geändert.
 Die Coverage-Ermittlung zählt gewartete Rigkarten inzwischen nicht mehr als
 aktive Breaker-Abdeckung. Ihr konkreter Bedarf erreicht damit den vorhandenen
 Reparatur-Owner. Der native Matchpoint-Fall bindet das öffentliche Scoring
