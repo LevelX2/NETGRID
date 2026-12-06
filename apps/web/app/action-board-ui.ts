@@ -5481,6 +5481,28 @@ export function choiceOptionPresentationLabel(
         });
       return `[missing choice option: corp_archives_root_rez/${option.id}]`;
     }
+    case "successful_run_tags_for_credits": {
+      if (optionPresentation(option) === "decline")
+        return actionPresentationText(locale, "choicePass");
+      const tags = option.metadata?.tagAmount,
+        credits = option.metadata?.creditAmount;
+      if (
+        optionPresentation(option) !== "take_tags" ||
+        typeof tags !== "number" ||
+        typeof credits !== "number" ||
+        !Number.isSafeInteger(tags) ||
+        tags <= 0 ||
+        !Number.isSafeInteger(credits) ||
+        credits <= 0
+      )
+        throw Error("choice_tag_credit_amount_missing");
+      return actionPresentationText(locale, "choiceTakeTagsForCredits", {
+        tags,
+        credits,
+        tagNoun: actionPresentationNoun(locale, "tag", tags),
+        creditNoun: actionPresentationNoun(locale, "credit", credits),
+      });
+    }
     case "successful_run_credit_replacement":
       if (optionPresentation(option) === "access")
         return actionPresentationText(locale, "choiceAccessNormally");
@@ -6487,6 +6509,8 @@ export function choicePromptPresentationLabel(
       return actionPresentationText(locale, "choicePromptCorpArchivesRootRez");
     case "corp_ice_rez_payment":
       return actionPresentationText(locale, "choicePromptCorpIceRezPayment");
+    case "successful_run_tags_for_credits":
+      return actionPresentationText(locale, "choicePromptTagsForCredits");
     case "successful_run_credit_replacement":
       return actionPresentationText(
         locale,

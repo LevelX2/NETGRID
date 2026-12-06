@@ -977,4 +977,5 @@ export const CARD_CAPABILITY_IDS: readonly (
   [1219, "icebreaker_abilities_increase_strength"],
   [1219, "trace_start_link"],
   [728, "abilities_on_play_gain_credits_trace"],
+  [734, "successful_run_optional_tags_for_credits"],
 ];

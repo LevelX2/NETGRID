@@ -1151,6 +1151,44 @@ export function chronicleEventDetail(
       chips: [name(id)!, target],
     };
   }
+  if (d("tagCreditOpenedSourceDefinitionId") || s("tagCreditStatus")) {
+    const opened = d("tagCreditOpenedSourceDefinitionId");
+    const result = d("tagCreditSourceDefinitionId");
+    const status = s("tagCreditStatus");
+    const parts: string[] = [];
+    if (status) {
+      const source = name(result);
+      if (
+        !source ||
+        !["declined", "pending", "received", "avoided"].includes(status)
+      )
+        throw Error("chronicle_tag_credit_result_missing");
+      if (status === "received" || status === "avoided") {
+        const tags = n("tagCreditReceivedTags"),
+          credits = n("tagCreditGainedCredits");
+        if (tags === undefined || credits === undefined)
+          throw Error("chronicle_tag_credit_amount_missing");
+        parts.push(t(`details.tagCredit_${status}`, { source, tags, credits }));
+      } else parts.push(t(`details.tagCredit_${status}`, { source }));
+    }
+    if (opened) {
+      const source = name(opened),
+        tags = n("tagCreditOfferedTags"),
+        credits = n("tagCreditOfferedCredits");
+      if (!source || tags === undefined || credits === undefined)
+        throw Error("chronicle_tag_credit_offer_missing");
+      parts.push(t("details.tagCredit_opened", { source, tags, credits }));
+    }
+    const cardDefinitionId = result ?? opened!;
+    return {
+      title: parts.join(" "),
+      category: "card",
+      visibility: "public",
+      cardDefinitionId,
+      cardTitle: name(cardDefinitionId)!,
+      chips: [name(cardDefinitionId)!],
+    };
+  }
   if (
     d("normalMaintenanceDrawOpenedSourceDefinitionId") ||
     s("normalMaintenanceDrawStatus")

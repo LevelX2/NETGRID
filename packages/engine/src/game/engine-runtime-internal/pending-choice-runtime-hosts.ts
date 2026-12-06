@@ -1,4 +1,5 @@
 import { resolveHostedCreditWithdrawal } from "../../ability-engine/hosted-credit-withdrawal";
+import { resolveSuccessfulRunTagCredits, resumeSuccessfulRunTagCredits } from "../run/successful-run-tag-credits";
 import { resolveRunnerDrawInstall } from "../install/runner-draw-install";
 import { resolveHqUpgradeInstall } from "../install/hq-upgrade-install-sequence";
 import { parseRunIdToken } from "@netgrid/shared";
@@ -600,6 +601,11 @@ export function createPendingChoiceRuntimeHosts(
           legalAction,
           corpHandArchiveResumeHost(state, legalAction).beforeAccess,
         );
+        return;
+      case "successful_run_tag_credit":
+        resumeSuccessfulRunTagCredits(state, legalAction, () => {
+          enterAccessFromSuccessfulRun(deps.runAccessTransitionHost(state), legalAction);
+        });
         return;
       case "successful_run_access_replacement":
         resumeSuccessfulRunAccessReplacementAfterTagPrevention(
@@ -1222,6 +1228,10 @@ export function createPendingChoiceRuntimeHosts(
             playerAction,
           );
         },
+        resolveSuccessfulRunTagCredits: (state, legalAction, playerAction) =>
+          resolveSuccessfulRunTagCredits(state, legalAction, playerAction, () => {
+            enterAccessFromSuccessfulRun(deps.runAccessTransitionHost(state), legalAction);
+          }),
         resolveSuccessfulRunCreditReplacementChoice: (
           state,
           legalAction,

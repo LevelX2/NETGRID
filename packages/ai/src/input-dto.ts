@@ -3273,6 +3273,29 @@ function sanitizeVisibleChoiceRequest(
         servers,
       );
       if (
+        playerViewSide === "runner" &&
+        choice.side === "runner" &&
+        choice.source === "successful_run.tags_for_credits" &&
+        option.id === "take_tags"
+      ) {
+        const tagAmount = option.metadata?.tagAmount;
+        const creditAmount = option.metadata?.creditAmount;
+        if (
+          choice.stateVersion !== playerViewStateVersion ||
+          !isNonEmptyString(choice.sourceCardInstanceId) ||
+          !isCardDefinitionId(choice.sourceCardDefinitionId) ||
+          value !== "take_tags" ||
+          typeof tagAmount !== "number" ||
+          !Number.isSafeInteger(tagAmount) ||
+          tagAmount <= 0 ||
+          typeof creditAmount !== "number" ||
+          !Number.isSafeInteger(creditAmount) ||
+          creditAmount <= 0
+        )
+          throw Error("invalid_successful_run_tag_credit_metadata");
+        metadata = { tagAmount, creditAmount };
+      }
+      if (
         playerViewSide === "corp" &&
         choice.side === "corp" &&
         (choice.source === "ice_encounter.optional_counter_subroutine" ||

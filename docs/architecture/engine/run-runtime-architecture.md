@@ -54,6 +54,43 @@ Tagvermeidung, Zugriffe, Revalidierung und Replay. Der Webtest
 `app/identification-please-chronicle.test.tsx` prüft die gerenderte
 DE-/EN-/FR-Chronik aus beiden Spielersichten.
 
+## Freiwillige Tags gegen Credits beim ersten Runerfolg
+
+`successfulRunFollowups.optional_tags_for_credits` bindet unabhängig
+`tagAmount` und `creditAmount` an den ersten erfolgreichen Run des gesamten
+eigenen Runnerzugs. `run/successful-run-tag-credits.ts` erfasst die damals
+aktiven, offenen eigenen Installationen vor allen Erfolgsreaktionen. Die
+bestehende `runnerTurnRunHistory` führt den Anlass auch ohne Quelle.
+Erfolglose Runs verbrauchen ihn nicht; spätere Installation, erneute
+Installation, Verzicht und Vermeidung eröffnen ihn nicht erneut.
+Runs außerhalb des Runnerzugs erhalten keine Angebote.
+
+Jede erfasste Fähigkeit erhält ihre eigene optionale Auswahl. Tagaufnahme
+verwendet den normalen Vermeidungsowner. Dessen tatsächliche Mutation schreibt
+einen einmaligen, an die Tagquelle gebundenen Empfangsbeleg in die persistierte
+Fortsetzung. Der gesamte aktuelle Tagbestand ist kein Beleg. Erst vollständig
+erhaltene Tags begründen den normalen Creditgewinn; spätere Tagentfernung
+widerruft ihn nicht. Quelle, Run, Seitenzug, Beträge und offene Kopien bleiben
+über Vermeidung, verschachteltes Ziehen und Snapshot/Replay gebunden. Ein
+fehlender Beleg scheitert sichtbar. Spielende beendet weitere Auflösungen.
+Zugriffe und sonstige Erfolgsreaktionen werden anschließend normal fortgesetzt.
+
+Die öffentliche Chronik nennt je Kopie Angebot, Annahme mit noch offener
+Auflösung, Verzicht sowie tatsächliche Tags und Credits. Eine gewählte Tagaufnahme
+behauptet weder ein weiterhin offenes Vermeidungsfenster noch bereits erhaltene
+Credits, wenn eine Schadensreaktion die Auszahlung unterbricht oder das Spiel beendet.
+`runner.convert_run_window` beziehungsweise sein gebundener Runursprung
+bewertet die freiwillige Auszahlung mit aktueller Bereinigungskapazität und
+öffentlichem Schadensrisiko. Die Option erhält keine eigene Handlungsautorität.
+Die Szenarien unter `tests/maintenance-window/an-open-tab/` und der Webtest
+`app/an-open-tab-presentation.test.tsx` führen die fokussierten Nachweise.
+Die Kombinationstests in `tests/maintenance-window/an-open-tab/integration.test.ts`
+prüfen die anschließende örtliche Zahlung und den gemeinsamen Empfangsowner
+`damage/tag-receipt.ts` mit dessen Schadensreaktionen. Der Empfangsbeleg bleibt
+über eine Schadensersatzwahl mit fremden Tags erhalten. Ein bereits durch die
+Tagreaktion eingetretenes Spielende beendet die Ausführung vor Creditgewinn und
+Zugriff; die vom Schadensowner entfernte Fortsetzung wird nicht erneut aufgerufen.
+
 ## Örtliche Rücknahme vor dem Zugriff
 
 `successfulRunFollowups.corp_root_to_hq` verbindet das bestehende Erfolgsfenster

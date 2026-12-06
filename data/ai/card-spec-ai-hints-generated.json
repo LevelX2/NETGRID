@@ -5,7 +5,7 @@
     "scenarioPackId": "card-support-ai-supported-current",
     "scenarioId": "active_card_support_ai_supported",
     "status": "ai_supported",
-    "fingerprint": "fnv1a64x2:card-spec-ai-hint-evidence-v2:3d006c181574bc14"
+    "fingerprint": "fnv1a64x2:card-spec-ai-hint-evidence-v2:81e2338e04d505b2"
   },
   "cardIds": [
     3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23,
@@ -55,7 +55,7 @@
     687, 688, 689, 690, 691, 692, 693, 694, 695, 696, 697, 698, 699, 700, 701,
     702, 703, 704, 705, 706, 707, 708, 709, 710, 711, 712, 713, 714, 715, 716,
     717, 718, 719, 720, 721, 722, 723, 724, 725, 726, 727, 728, 729, 731, 733,
-    1015, 1016, 1017, 1018, 1023, 1102, 1108, 1119, 1126, 1133, 1139, 1153,
+    734, 1015, 1016, 1017, 1018, 1023, 1102, 1108, 1119, 1126, 1133, 1139, 1153,
     1164, 1182, 1183, 1188, 1215, 1218, 1219
   ],
   "cards": [
@@ -58014,6 +58014,32 @@
           "repair_card",
           "source_text_disable"
         ]
+      }
+    },
+    {
+      "cardId": 734,
+      "cardRulesFingerprint": "fnv1a64x2:card-rules-v1:998c7210670a1d84",
+      "planningAnnotationsFingerprint": "fnv1a64x2:card-planning-annotations-v1:358013217a049ee5",
+      "hint": {
+        "cardId": 734,
+        "side": "runner",
+        "cardType": "resource",
+        "aiSupportStatus": "ai_supported",
+        "roles": ["resource"],
+        "planRoles": ["recover_economy"],
+        "valueHints": {},
+        "conditions": [{ "kind": "requires_successful_run" }],
+        "costProfile": { "clicks": 1, "credits": 2 },
+        "riskTags": ["successful_run"],
+        "quality": {
+          "hintReviewed": true,
+          "needsHumanReview": false,
+          "strategyCovered": false
+        },
+        "scenarioRefs": [
+          "data/scenarios/card-support-ai-supported-current.json#active_card_support_ai_supported"
+        ],
+        "requiredMechanics": ["install_resource", "successful_run_trigger"]
       }
     },
     {

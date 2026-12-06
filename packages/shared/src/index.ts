@@ -1166,6 +1166,7 @@ export type ChoicePresentationKey =
   | "corp_ice_rez_payment"
   | "successful_run_credit_replacement"
   | "successful_run_tag_toll"
+  | "successful_run_tags_for_credits"
   | "corp_hand_archive_discard"
   | "corp_hand_archive_bottom"
   | "corp_hand_archive_hq"
@@ -1349,6 +1350,9 @@ export type ChoiceOption = {
     /** Current pool debit if this paid trash-prevention target is confirmed; hosted/run credits and payment-support boundaries are already accounted for. */
     preventionPoolCreditCost?: number;
     tagAvoidanceDrawAmount?: number;
+    /** Optional successful-run exchange, both independently Engine-bound. */
+    tagAmount?: number;
+    creditAmount?: number;
     /** Corp-private certificate: this exact paid access effect has no target or other effect. False makes no optimality claim. */
     accessPaymentNoOpCertified?: boolean;
     /** Runner-private fact on an offered tag reaction. This choice trashes a usable meat-prevention source and cannot leave the Runner untagged. */
@@ -2301,6 +2305,13 @@ export type RunState = {
   }>;
   /** True only after actually passing existing ICE during this run. */
   hasPassedIce?: true;
+  /** Snapshot at the first successful-run event, before any success reactions. */
+  successfulRunTagCreditSources?: Array<{
+    sourceCardId: CardInstanceId;
+    sourceDefinitionId: CardDefinitionId;
+    tagAmount: number;
+    creditAmount: number;
+  }>;
   successfulRunCounterTriggersApplied?: true;
   successfulRunCounterPreventionPending?: true;
   lastPassedIceId?: CardInstanceId;
@@ -2880,6 +2891,18 @@ export type PendingAddTagContinuation =
       sourceDefinitionId: CardDefinitionId;
       counterType: CounterType;
       counterAmount: number;
+    }
+  | {
+      kind: "successful_run_tag_credit";
+      tagSource: string;
+      runId: RunId;
+      turnSerial: number;
+      sourceCardId: CardInstanceId;
+      sourceDefinitionId: CardDefinitionId;
+      tagAmount: number;
+      creditAmount: number;
+      /** Written by the tag mutation owner, never inferred from total tags. */
+      receivedTags?: number;
     }
   | {
       kind: "successful_run_access_replacement";
