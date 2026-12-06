@@ -916,9 +916,21 @@ günstigste vollständige Zahlung nach der tatsächlichen Action. Zwei native
 Bank-/Run-/Access-Ketten und ein ausdrücklich kontrollierter Budgetverlust
 nach Runstart prüfen Owner, Handverlust, Zahlung und Replay. Mit den
 verwandten Budget-, Reserve-, Preparations- und Score-Tests bestehen 124
-thematische Prüfungen in zehn Dateien. Neun unabhängige ältere Fehler in den
-beiden Meta557-Fixture-Dateien sind gegen unverändertes `main` bestätigt und
-bleiben eine eigene Gruppe; dies ist kein neuer Gesamtzähler der KI-Suite.
+thematische Prüfungen in zehn Dateien; dies ist kein neuer Gesamtzähler der
+KI-Suite.
+Die anschließende Meta557-Gruppe beseitigt die neun separat bestätigten
+Fehler der gemischten und gestaffelten ETR-Zahlung. Zwei aktuelle kontrollierte
+Modelle deklarieren die fehlende Runhistorie, Corp-Entwicklung und
+Installationsflags; Brett, Guthaben und öffentlicher Beobachtungskontext
+bleiben erhalten. Die acht nativen Entscheidungsfolgen durchlaufen DTO und
+Wiederaufnahme mit einem im aktuellen Frame erzeugten Checkpoint. Jede
+Fortsetzung erzeugt den vollständigen Input neu, validiert die Engine-Aktion
+und prüft Kosten, Owner und Replay. Budgetgegenfälle ändern den Spielzustand
+vor der Quotenbildung; beschädigte Quotes erhalten positive Gegenkontrollen.
+Die 21 Fälle bestehen, mit den verwandten Budget- und D153-Prüfungen sind es
+56 thematische Tests in fünf Dateien. In dieser Gruppe war keine Änderung
+produktiver KI-Entscheidungen nötig. Die gespeicherten alten KI-Eingaben,
+Runtime-Pläne und historischen Validierungsclaims wurden entfernt.
 Die Coverage-Ermittlung zählt gewartete Rigkarten inzwischen nicht mehr als
 aktive Breaker-Abdeckung. Ihr konkreter Bedarf erreicht damit den vorhandenen
 Reparatur-Owner. Der native Matchpoint-Fall bindet das öffentliche Scoring
