@@ -42,6 +42,10 @@ konkretes Wertungsfenster öffnen, auch nahe der Runner-Siegschwelle.
   dieselben fachlichen Risikofakten ersetzen. Keine neue Prozentpauschale.
 - Zulassung, aktuelle Ausführbarkeit und noch abzuwägendes Restrisiko typisiert
   unterscheiden. Ein nicht abschließend bewerteter Weg wird nicht ausgeführt.
+- Den Anschluss an die vorhandene Planning-Head-Enumeration belegen: Ein
+  finanzierbarer legaler Head bleibt für die anstehende Risikoabwägung sichtbar;
+  ein benötigter Schutz-/Fundingkopf bleibt exakt an seinen Provider gebunden.
+  signal.feasible nicht pauschal auf true setzen, um die Prüfung zu umgehen.
 - Bisherige Same-Turn-, Last-Click-, Flood-, Discard- und Survival-Fälle nach
   ihrer fachlichen Begründung erhalten; konkurrierende Ausnahmen nicht addieren.
 - Ebenfalls consumers von scoreHorizonCertification und Remote-Reife prüfen.
@@ -60,6 +64,7 @@ konkretes Wertungsfenster öffnen, auch nahe der Runner-Siegschwelle.
 - [ ] Derselbe Fall bleibt bei erreichbarem passenden Breaker ausdrücklich exponiert; keine Schichtzählung erklärt ihn für sicher.
 - [ ] Zwei überwindbare ICE liefern keinen Schutzbeweis.
 - [ ] Fehlende Rez-/Scorefinanzierung oder technische Quote lässt keinen ungesicherten Installationskopf durch.
+- [ ] Der fachlich zu vergleichende Head erreicht den vorhandenen Planungsweg vor der Executorwahl, ohne zusätzliche Autorität oder erfundene Bereitschaft.
 - [ ] Tatsächlicher Same-Turn-Sieg und geschützter letzter Installationsklick bleiben ausführbar.
 - [ ] Plan, Step, Route, Executor, Action-ID und StateVersion sind im nativen Nachweis gebunden.
 
