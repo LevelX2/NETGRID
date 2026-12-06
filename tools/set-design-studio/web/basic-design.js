@@ -199,6 +199,7 @@ window.NetgridBasicDesign = {
           ["cards", "Einzelne Karten"],
           ["type", "Alle Karten eines Typs"],
           ["all", "Ganzes Set"],
+          ["additions", "Neue Karten ergänzen"],
           ["new", "Neues Set"],
         ],
         options.mode ?? (choices.length ? "cards" : "new"),
@@ -216,6 +217,46 @@ window.NetgridBasicDesign = {
         options.directives ?? "",
         "basic-design-directives",
       );
+      directives.maxLength = 12000;
+      const additionCount = input(
+        "number",
+        "",
+        16,
+        "basic-design-addition-count",
+      );
+      additionCount.min = "1";
+      additionCount.max = "80";
+      additionCount.step = "1";
+      additionCount.setAttribute("aria-label", "Kartenanzahl");
+      const sideAllocation = select(
+        [
+          ["balanced", "Je zur Hälfte"],
+          ["runner", "Nur Runner"],
+          ["corp", "Nur Corporation"],
+          ["custom", "Eigene Aufteilung"],
+        ],
+        "balanced",
+        "basic-design-side-allocation",
+      );
+      const runnerCount = input("number", "", 8, "basic-design-runner-count");
+      const corpCount = input("number", "", 8, "basic-design-corp-count");
+      for (const control of [runnerCount, corpCount]) {
+        control.min = "0";
+        control.max = "80";
+        control.step = "1";
+      }
+      function additionSideCounts() {
+        const total = additionCount.valueAsNumber;
+        if (sideAllocation.value === "balanced")
+          return { runner: total / 2, corp: total / 2 };
+        if (sideAllocation.value === "runner")
+          return { runner: total, corp: 0 };
+        if (sideAllocation.value === "corp") return { runner: 0, corp: total };
+        return {
+          runner: runnerCount.valueAsNumber,
+          corp: corpCount.valueAsNumber,
+        };
+      }
       const newTitle = input(
         "text",
         "Name des neuen Sets",
@@ -228,6 +269,23 @@ window.NetgridBasicDesign = {
       const count = el("p", "task-subtitle");
       let boxes = [];
       function updateCount() {
+        if (mode.value === "additions") {
+          const total = additionCount.valueAsNumber;
+          const { runner, corp } = additionSideCounts();
+          const valid =
+            Number.isInteger(total) &&
+            total >= 1 &&
+            total <= 80 &&
+            Number.isInteger(runner) &&
+            runner >= 0 &&
+            Number.isInteger(corp) &&
+            corp >= 0 &&
+            runner + corp === total;
+          count.textContent = valid
+            ? `${cardCount(total)} neu: ${runner} Runner, ${corp} Corporation. Kartentypen werden im Grunddesign gewählt.`
+            : "Bitte Kartenanzahl und Seitenaufteilung passend festlegen.";
+          return;
+        }
         const selected =
           mode.value === "cards"
             ? boxes.filter((x) => x.node.checked).length
@@ -277,8 +335,27 @@ window.NetgridBasicDesign = {
         seeds,
         "Optional: eine Idee pro Zeile. Ein neuer Setauftrag kann zunächst ohne Karten beginnen.",
       );
+      const additionCountField = field(
+        "Kartenanzahl",
+        additionCount,
+        "1 bis 80 neue Karten.",
+      );
+      const sideAllocationField = field("Seitenaufteilung", sideAllocation);
+      const customCounts = el(
+        "div",
+        "form-grid",
+        field("Runnerkarten", runnerCount),
+        field("Corporation-Karten", corpCount),
+      );
+      const directivesField = field(
+        "Direktiven",
+        directives,
+        "Zum Beispiel: konkurrenzfähiger machen, weniger Nebenregeln oder eine bestimmte Deckidee unterstützen.",
+      );
       function updateMode() {
         const isNew = mode.value === "new";
+        const isAddition = mode.value === "additions";
+        const isCustom = isAddition && sideAllocation.value === "custom";
         setField.hidden = isNew;
         selectionList.hidden = mode.value !== "cards";
         typeField.hidden = mode.value !== "type";
@@ -286,11 +363,27 @@ window.NetgridBasicDesign = {
         titleField.hidden = !isNew;
         briefField.hidden = !isNew;
         seedsField.hidden = !isNew;
+        additionCountField.hidden = !isAddition;
+        sideAllocationField.hidden = !isAddition;
+        customCounts.hidden = !isCustom;
+        additionCount.disabled = !isAddition;
+        sideAllocation.disabled = !isAddition;
+        runnerCount.disabled = !isCustom;
+        corpCount.disabled = !isCustom;
+        directivesField.querySelector("span").textContent = isAddition
+          ? "Auftragstext"
+          : "Direktiven";
+        directivesField.querySelector("small").textContent = isAddition
+          ? "Beschreibe die gewünschten Funktionen, Schwerpunkte und Grenzen der neuen Karten."
+          : "Zum Beispiel: konkurrenzfähiger machen, weniger Nebenregeln oder eine bestimmte Deckidee unterstützen.";
         updateCount();
       }
       mode.addEventListener("change", updateMode);
       setControl.addEventListener("change", fillCards);
       type.addEventListener("change", updateCount);
+      sideAllocation.addEventListener("change", updateMode);
+      for (const control of [additionCount, runnerCount, corpCount])
+        control.addEventListener("input", updateCount);
       fillCards();
       updateMode();
       formDialog(
@@ -303,15 +396,14 @@ window.NetgridBasicDesign = {
           setField,
           typeField,
           selectionList,
+          additionCountField,
+          sideAllocationField,
+          customCounts,
           count,
           titleField,
           briefField,
           seedsField,
-          field(
-            "Direktiven",
-            directives,
-            "Zum Beispiel: konkurrenzfähiger machen, weniger Nebenregeln oder eine bestimmte Deckidee unterstützen.",
-          ),
+          directivesField,
         ),
         "Grunddesign starten",
         async () => {
@@ -328,6 +420,38 @@ window.NetgridBasicDesign = {
                 brief: newBrief.value.trim(),
                 seeds: ideas,
               },
+              directives: directives.value.trim(),
+            });
+          } else if (mode.value === "additions") {
+            if (!setControl.value)
+              throw new Error("Bitte ein bestehendes Set auswählen.");
+            const total = additionCount.valueAsNumber;
+            const sideCounts = additionSideCounts();
+            if (!Number.isInteger(total) || total < 1 || total > 80)
+              throw new Error(
+                "Bitte eine ganze Kartenanzahl zwischen 1 und 80 angeben.",
+              );
+            if (sideAllocation.value === "balanced" && total % 2 !== 0)
+              throw new Error(
+                "Für gleiche Hälften bitte eine gerade Kartenanzahl wählen oder die Seitenaufteilung ändern.",
+              );
+            if (
+              !Number.isInteger(sideCounts.runner) ||
+              sideCounts.runner < 0 ||
+              !Number.isInteger(sideCounts.corp) ||
+              sideCounts.corp < 0 ||
+              sideCounts.runner + sideCounts.corp !== total
+            )
+              throw new Error(
+                "Runner- und Corporation-Anzahl müssen zusammen der Kartenanzahl entsprechen.",
+              );
+            if (!directives.value.trim())
+              throw new Error(
+                "Bitte einen Auftragstext für die neuen Karten eintragen.",
+              );
+            await command("start_basic_design", {
+              setId: setControl.value,
+              selection: { kind: "additions", count: total, sideCounts },
               directives: directives.value.trim(),
             });
           } else {
@@ -782,7 +906,15 @@ window.NetgridBasicDesign = {
         : el(
             "details",
             "basic-sketch",
-            el("summary", "", record.target.title),
+            el(
+              "summary",
+              "basic-sketch-heading",
+              el(
+                "span",
+                "basic-card-title",
+                el("strong", "", record.target.title),
+              ),
+            ),
             el(
               "p",
               "",
@@ -904,6 +1036,11 @@ window.NetgridBasicDesign = {
         );
       }
       if (record.approval && currentOrder) {
+        const personalImage =
+          record.production?.personalImage ||
+          currentOrder.set.production?.cards.find(
+            (card) => card.targetId === record.targetId,
+          )?.personalImage;
         const reports = currentOrder.specialistReports.filter(
           (report) => report.draftHash === currentOrder.latestDraft?.hash,
         );
@@ -1064,16 +1201,27 @@ window.NetgridBasicDesign = {
                       "Regelumsetzung und Tests · " +
                         productionStage("implementation"),
                     ),
-                    el(
-                      "li",
-                      "",
-                      "Illustration · " + productionStage("illustration"),
-                    ),
-                    el(
-                      "li",
-                      "",
-                      "Kartenlayout DE/EN · " + productionStage("layout"),
-                    ),
+                    personalImage
+                      ? el(
+                          "li",
+                          "",
+                          "Persönliches Originalbild · " +
+                            (record.status === "implemented"
+                              ? "Hinterlegt"
+                              : "Zur Übernahme gebunden"),
+                        )
+                      : [
+                          el(
+                            "li",
+                            "",
+                            "Illustration · " + productionStage("illustration"),
+                          ),
+                          el(
+                            "li",
+                            "",
+                            "Kartenlayout DE/EN · " + productionStage("layout"),
+                          ),
+                        ],
                   ),
                   record.status === "implemented"
                     ? button("Im Kartenpool ansehen", () => navigate("cards"))
@@ -1083,7 +1231,9 @@ window.NetgridBasicDesign = {
             el(
               "p",
               "task-subtitle",
-              "Regelumsetzung, Illustration und Kartenlayout laufen nach der Ausarbeitung automatisch weiter. Passende vorhandene Bilder werden verwendet; bei Bedarf entsteht ein neues Bild.",
+              personalImage
+                ? "Regelumsetzung einschließlich KI und persönlichem Originalbild läuft nach der Ausarbeitung automatisch weiter."
+                : "Regelumsetzung, Illustration und Kartenlayout laufen nach der Ausarbeitung automatisch weiter. Passende vorhandene Bilder werden verwendet; bei Bedarf entsteht ein neues Bild.",
             ),
             reports.length
               ? el(

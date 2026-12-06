@@ -675,7 +675,7 @@ export function structuredBreakerAssessment(params: {
       : {}),
     ...(randomRunStrengthState ? { randomRunStrengthState } : {}),
     iceDefinitionId: params.ice.definitionId,
-    outerIceCount: params.ice.effectiveRunQuote?.outerIceCount,
+    iceGeometry: params.ice.effectiveRunQuote?.iceGeometry,
     ...(params.ice.instanceId ? { iceInstanceId: params.ice.instanceId } : {}),
     ...(params.ice.subtypes ? { iceSubtypes: params.ice.subtypes } : {}),
     ...(params.subroutines ? { subroutines: params.subroutines } : {}),
@@ -1013,7 +1013,7 @@ export function canVisibleBreakerBreakQuotedSubroutines(params: {
       ? { randomRunStrengthState: params.breaker.randomRunStrengthState }
       : {}),
     iceDefinitionId: params.ice.definitionId,
-    outerIceCount: params.ice.effectiveRunQuote?.outerIceCount,
+    iceGeometry: params.ice.effectiveRunQuote?.iceGeometry,
     ...(params.ice.instanceId ? { iceInstanceId: params.ice.instanceId } : {}),
     ...(params.ice.subtypes ? { iceSubtypes: params.ice.subtypes } : {}),
     subroutines: params.subroutines,
@@ -1072,35 +1072,4 @@ function compareBreakAssessments(
       (leftPayment?.creditsAfterPath ?? 0) ||
     left.breakerInstanceId.localeCompare(right.breakerInstanceId)
   );
-}
-
-/** An explicit projection of this current event, never a mutation of the public view. */
-export function projectIceForRunEncounterStrengthDelta<T extends IceCardLike>(
-  ice: T,
-  delta: number,
-): T {
-  if (!Number.isSafeInteger(delta) || delta >= 0)
-    throw new Error(
-      "Run encounter strength projection requires an explicit negative integer.",
-    );
-  if (
-    !ice.known ||
-    (ice.rezzed !== true && ice.authoritativePostRezRunProjection !== true)
-  )
-    return ice;
-  const quote = requireEffectiveRunQuoteForKnownRezzedIce(ice);
-  if (!quote)
-    throw new Error(
-      "The run strength projection requires a current Engine ICE quote.",
-    );
-  return {
-    ...ice,
-    effectiveRunQuote: {
-      ...quote,
-      encounterStrength: Math.max(
-        0,
-        (quote.encounterStrength ?? quote.effectiveStrength) + delta,
-      ),
-    },
-  };
 }

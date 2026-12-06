@@ -5,6 +5,7 @@ import type {
   CorpDrawContinuation,
   GameState,
   LegalAction,
+  LegalActionPayload,
   ServerId,
 } from "@netgrid/shared";
 import { executeCardImplementationEffects } from "./effect-interpreter";
@@ -13,6 +14,7 @@ import { assertOnPlayCardImplementationAbilityCanResolve } from "./card-implemen
 import { printedCostOnPlayImplementation } from "./card-implementation-runtime-shared";
 import { onPlayAbilityBindingForDefinition } from "./card-capability-binding";
 import { selectedOnPlayTagRemovalAmount } from "./card-implementation-tag-selection";
+import { bindCardEffectDrawContinuation } from "./card-effect-draw-continuation";
 
 /**
  * Resolves a printed-cost on-play CardImplementation ability after the host has
@@ -29,6 +31,7 @@ export function executeOnPlayCardImplementationAbility(
     startEffectIndex: number;
     creditGainOrdinal: number;
     skipLegalityCheck: true;
+    originalActionPayload?: LegalActionPayload;
   },
 ): void {
   const binding = onPlayAbilityBindingForDefinition(definition);
@@ -40,6 +43,9 @@ export function executeOnPlayCardImplementationAbility(
   if (!continuation)
     assertOnPlayCardImplementationAbilityCanResolve(deps, state, ability);
   let effectSuspended = false;
+  let runnerDrawSuspended = false;
+  const effectPayload =
+    continuation?.originalActionPayload ?? legalAction.payload;
   let runnerTagsBeforeSuspendedEffect = state.runner.tags;
   const startEffectIndex = continuation?.startEffectIndex ?? 0;
   const result = executeCardImplementationEffects(
@@ -81,9 +87,18 @@ export function executeOnPlayCardImplementationAbility(
       },
       isEffectSuspended: () =>
         effectSuspended ||
+        runnerDrawSuspended ||
         Boolean(state.pendingCorpDraw) ||
         Boolean(state.pendingCorpCreditGainReplacement),
-      drawCards: (side, amount) => deps.drawCards(state, side, amount),
+      drawCards: (side, amount) => {
+        const drawn = deps.drawCards(state, side, amount);
+        if (
+          side === "runner" &&
+          (state.runnerDrawSequence || state.pendingChoice)
+        )
+          runnerDrawSuspended = true;
+        return drawn;
+      },
       damageRunner: (damageType, amount) =>
         deps.damageRunner(
           state,
@@ -113,7 +128,7 @@ export function executeOnPlayCardImplementationAbility(
       startRun: (serverId, options) =>
         deps.startRun(state, legalAction, serverId, options),
       chosenRunServerId: () =>
-        String(legalAction.payload?.serverId ?? "") as Exclude<
+        String(effectPayload?.serverId ?? "") as Exclude<
           ServerId,
           "new_remote"
         >,
@@ -129,7 +144,7 @@ export function executeOnPlayCardImplementationAbility(
         ),
       exposeInstalledCard: (scope) => {
         const targetId = String(
-          legalAction.payload?.cardImplementationExposeTargetId ?? "",
+          effectPayload?.cardImplementationExposeTargetId ?? "",
         );
         return targetId
           ? deps.exposeInstalledCorpCard(
@@ -341,7 +356,14 @@ export function executeOnPlayCardImplementationAbility(
           ? deps.removeRunnerTags(
               state,
               "amount",
-              selectedOnPlayTagRemovalAmount(state, legalAction, amount),
+              selectedOnPlayTagRemovalAmount(
+                state,
+                {
+                  ...legalAction,
+                  ...(effectPayload ? { payload: effectPayload } : {}),
+                },
+                amount,
+              ),
             )
           : deps.removeRunnerTags(state, mode, amount),
       avoidNextTag: (amount) => deps.avoidNextTag(state, amount),
@@ -412,17 +434,22 @@ export function executeOnPlayCardImplementationAbility(
       return;
     }
     if (
-      state.pendingCorpDraw &&
+      (state.pendingCorpDraw || runnerDrawSuspended) &&
       result.suspendedAtEffectIndex + 1 < ability.effects.length
     )
-      state.pendingCorpDraw.continuation = {
-        kind: "card_effect_on_play",
-        sourceCardId: cardId,
-        sourceDefinitionId: definition.id,
-        drawEffectIndex: result.suspendedAtEffectIndex,
-        nextEffectIndex: result.suspendedAtEffectIndex + 1,
-        creditGainOrdinal: result.creditGainOrdinal,
-      };
+      bindCardEffectDrawContinuation(
+        state,
+        {
+          kind: "card_effect_on_play",
+          sourceCardId: cardId,
+          sourceDefinitionId: definition.id,
+          drawEffectIndex: result.suspendedAtEffectIndex,
+          nextEffectIndex: result.suspendedAtEffectIndex + 1,
+          creditGainOrdinal: result.creditGainOrdinal,
+          originalActionPayload: structuredClone(effectPayload ?? {}),
+        },
+        runnerDrawSuspended,
+      );
     if (
       state.pendingCorpCreditGainReplacement &&
       result.suspendedAtEffectIndex + 1 < ability.effects.length
@@ -465,14 +492,16 @@ export function resumeOnPlayCardImplementationAfterCreditGain(
   );
 }
 
-export function resumeOnPlayCardImplementationAfterCorpDraw(
+export function resumeOnPlayCardImplementationAfterDraw(
   deps: CardImplementationRuntimeDependencies,
   state: GameState,
   legalAction: LegalAction,
   continuation: Extract<CorpDrawContinuation, { kind: "card_effect_on_play" }>,
 ): void {
-  if (state.pendingChoice || state.pendingCorpDraw)
-    throw new Error("Der Corp-Draw ist noch nicht abgeschlossen.");
+  if (state.pendingChoice || state.pendingCorpDraw || state.runnerDrawSequence)
+    throw new Error("Der Karten-Draw ist noch nicht abgeschlossen.");
+  if (!continuation.originalActionPayload)
+    throw Error("card_effect_draw_original_binding_missing");
   const definition = deps.definitionFor(state, continuation.sourceCardId);
   if (definition.id !== continuation.sourceDefinitionId)
     throw new Error("Die On-Play-Draw-Quelle ist veraltet.");
@@ -491,6 +520,7 @@ export function resumeOnPlayCardImplementationAfterCorpDraw(
       startEffectIndex: continuation.nextEffectIndex,
       creditGainOrdinal: continuation.creditGainOrdinal,
       skipLegalityCheck: true,
+      originalActionPayload: continuation.originalActionPayload,
     },
   );
 }

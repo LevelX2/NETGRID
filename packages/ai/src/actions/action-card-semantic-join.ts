@@ -381,6 +381,7 @@ function uniqueFunctionalEffects(
             effect.counterRemoval.amount,
           ]
         : null,
+      effect.rootToHqRescue ?? null,
       effect.repeatable ?? null,
       effect.finite ?? null,
     ]);

@@ -11,11 +11,13 @@ export const cardSpec = {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
       "Play this operation only if you have no more than 1 credit. Gain 4 credits.",
+    flavorText: "Head office still had its lights on. Tonight, that was good news.",
     localizations: {
       de: {
         title: "Die Zentrale springt ein",
         rulesText:
           "Spiele diese Operation nur, wenn du höchstens 1 Credit hast. Erhalte 4 Credits.",
+        flavorText: "Im Hauptbüro brannte noch Licht. Das war heute eine gute Nachricht.",
       },
     },
   },

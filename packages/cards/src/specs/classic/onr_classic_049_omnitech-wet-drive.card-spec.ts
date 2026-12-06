@@ -12,6 +12,13 @@ export const cardSpec = {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
       "Your base MU is equal to the number of cards in your hand instead of 4.",
+    localizations: {
+      de: {
+        title: "Omnitech-Nassspeicher",
+        rulesText:
+          "Deine Basis-MU entsprechen deiner Handkartenanzahl statt 4.",
+      },
+    },
   },
   rules: {
     schemaVersion: "card-rules-v1",

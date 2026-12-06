@@ -15,6 +15,7 @@ import {
   localizedDeCardImagePath,
   fullCardImageAsset,
   isFullCardImageId,
+  hasFullCardImageEdition,
   cardImageLanguage,
 } from "../../card-image-manifest";
 import { PERSONAL_CARD_IMAGE_STORE } from "../../../server/card-image-runtime";
@@ -81,7 +82,7 @@ export async function lookupCardImage(
   );
   // A requested, available edition wins over the personal English base image.
   if (language !== "en") {
-    if (isFullCardImageId(cardId)) {
+    if (hasFullCardImageEdition(cardId, language)) {
       const asset = fullCardImageAsset(cardId, language);
       if (!asset || asset.printingId !== printingId) return null;
       return imageResult(

@@ -17,9 +17,24 @@ export const cardSpec = {
         capabilityKey: capabilityKey(
           "abilities_activated_during_run_trash_source",
         ),
-        actionLabel: "Self-Modifying Code: Programm aus Stack installieren",
+        actionLabel: "Install a program from the stack",
       },
     ],
+    localizations: {
+      de: {
+        title: "Selbständernder Code",
+        rulesText:
+          "[T]: Durchsuche deinen Stack nach einem Programm und installiere dieses Programm, falls möglich.\nMische danach deinen Stack.\nVerwende diese Fähigkeit nur während eines Runs.",
+        capabilityText: [
+          {
+            capabilityKey: capabilityKey(
+              "abilities_activated_during_run_trash_source",
+            ),
+            actionLabel: "Programm aus dem Stack installieren",
+          },
+        ],
+      },
+    },
   },
   rules: {
     schemaVersion: "card-rules-v1",

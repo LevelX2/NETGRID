@@ -10,7 +10,14 @@ export const cardSpec = {
   },
   text: {
     schemaVersion: "canonical-card-text-v1",
-    rulesText: "2 credits: Break ice subroutine.\n2 credits: +1 strength.",
+    rulesText: "2 credits: Break ice subroutine.\n\n2 credits: +1 strength.",
+    localizations: {
+      de: {
+        title: "Krash",
+        rulesText:
+          "2 Credits: Breche eine ICE-Subroutine.\n2 Credits: +1 Stärke.",
+      },
+    },
   },
   rules: {
     schemaVersion: "card-rules-v1",

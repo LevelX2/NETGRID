@@ -1,0 +1,108 @@
+{
+  "families": [
+    {
+      "id": "maintenance-window",
+      "exportName": "maintenanceWindowCardImageData",
+      "schemaVersion": "generated-set-card-images-v1",
+      "cardCount": 103,
+      "languages": [
+        "de",
+        "en"
+      ]
+    },
+    {
+      "id": "runner-preps",
+      "exportName": "runnerPrepCardImageData",
+      "schemaVersion": "generated-card-images-v1",
+      "cardCount": 80,
+      "languages": [
+        "de",
+        "en"
+      ],
+      "renderer": "scripts/render-runner-prep-card-assets.mjs"
+    },
+    {
+      "id": "runner-programs",
+      "exportName": "runnerProgramCardImageData",
+      "schemaVersion": "generated-card-images-v1",
+      "cardCount": 105,
+      "languages": [
+        "de",
+        "en"
+      ],
+      "renderer": "scripts/render-runner-program-card-assets.mjs"
+    },
+    {
+      "id": "runner-hardware",
+      "exportName": "runnerHardwareCardImageData",
+      "schemaVersion": "generated-card-images-v1",
+      "cardCount": 40,
+      "languages": [
+        "de",
+        "en"
+      ],
+      "renderer": "scripts/render-runner-hardware-card-assets.mjs"
+    },
+    {
+      "id": "runner-resources",
+      "exportName": "runnerResourceCardImageData",
+      "schemaVersion": "generated-card-images-v1",
+      "cardCount": 66,
+      "languages": [
+        "de",
+        "en"
+      ],
+      "renderer": "scripts/render-runner-resource-card-assets.mjs"
+    },
+    {
+      "id": "corporation-ice",
+      "exportName": "corporationIceCardImageData",
+      "schemaVersion": "generated-card-images-v1",
+      "cardCount": 106,
+      "languages": [
+        "en"
+      ],
+      "renderer": "scripts/render-corporation-ice-card-assets.mjs"
+    },
+    {
+      "id": "corporation-nodes",
+      "exportName": "corporationNodeCardImageData",
+      "schemaVersion": "generated-card-images-v1",
+      "cardCount": 56,
+      "languages": [
+        "en"
+      ],
+      "renderer": "scripts/render-corporation-node-card-assets.mjs"
+    },
+    {
+      "id": "corporation-agendas",
+      "exportName": "corporationAgendaCardImageData",
+      "schemaVersion": "generated-card-images-v1",
+      "cardCount": 47,
+      "languages": [
+        "en"
+      ],
+      "renderer": "scripts/render-corporation-agenda-card-assets.mjs"
+    },
+    {
+      "id": "corporation-upgrades",
+      "exportName": "corporationUpgradeCardImageData",
+      "schemaVersion": "generated-card-images-v1",
+      "cardCount": 44,
+      "languages": [
+        "en"
+      ],
+      "renderer": "scripts/render-corporation-upgrade-card-assets.mjs"
+    },
+    {
+      "id": "corporation-operations",
+      "exportName": "corporationOperationCardImageData",
+      "schemaVersion": "generated-card-images-v1",
+      "cardCount": 38,
+      "languages": [
+        "en"
+      ],
+      "renderer": "scripts/render-corporation-operation-card-assets.mjs"
+    }
+  ]
+}

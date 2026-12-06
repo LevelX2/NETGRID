@@ -57,6 +57,13 @@ export function visibleChoice(
             },
           }
         : {}),
+      ...(choice.runnerRunStartExposure
+        ? {
+            runnerRunStartExposure: structuredClone(
+              choice.runnerRunStartExposure,
+            ),
+          }
+        : {}),
       ...(choice.corpStartDrawQuote
         ? { corpStartDrawQuote: { ...choice.corpStartDrawQuote } }
         : {}),

@@ -1,11 +1,38 @@
 import type { GameState, LegalAction } from "@netgrid/shared";
 
-export function applyPublicHqBottomChoiceContext(
+export function applyPublicHandArchiveChoiceContext(
   state: GameState,
   context: Record<string, unknown>,
 ): void {
   const sequence = state.corpHandArchiveSequence;
   const choice = state.pendingChoice;
+  if (
+    sequence?.kind === "access_recovery" &&
+    choice?.source ===
+      `corp_hand_archive.access_recovery:${sequence.sourceId}` &&
+    choice.stateVersion === state.stateVersion
+  ) {
+    const option = choice.options.find((o) => o.id === "recover"),
+      source = state.cardInstances[sequence.sourceId],
+      target = sequence.targets[0];
+    if (
+      !source ||
+      !target ||
+      !source.rezzed ||
+      source.maintenance ||
+      choice.side !== "corp" ||
+      choice.sourceCardInstanceId !== sequence.sourceId ||
+      choice.sourceCardDefinitionId !== source.definitionId ||
+      option?.value !== target.cardId ||
+      !Number.isSafeInteger(option.metadata?.creditCost) ||
+      option.metadata!.creditCost! < 0
+    )
+      throw Error("public_access_recovery_choice_binding_invalid");
+    context.accessRecoverySelectionStarted = true;
+    context.accessRecoverySelectionSourceDefinitionId = source.definitionId;
+    context.accessRecoverySelectionTargetDefinitionId = target.definitionId;
+    context.accessRecoverySelectionCreditCost = option.metadata!.creditCost;
+  }
   if (
     sequence?.kind === "hq_before_access" &&
     sequence.stage === "choose" &&
@@ -34,17 +61,58 @@ export function applyPublicHiddenZoneContext(
   legalAction: LegalAction,
   context: Record<string, unknown>,
 ): void {
+  const p = legalAction.payload;
+  if (p?.corpRdReorderDrawResolved === true || p?.corpRdReorderDrawPending === true) {
+    if (!Number.isSafeInteger(p.corpRdReorderSourceDefinitionId))
+      throw Error("public_rd_reorder_source_unbound");
+    for (const key of ["corpRdReorderDrawResolved", "corpRdReorderDrawPending", "corpRdReorderSourceDefinitionId",
+      "corpRdReorderArrangedCount", "corpRdReorderDrawnCount", "arrangedCount"])
+      if (typeof p[key] === "number" || typeof p[key] === "boolean") context[key] = p[key];
+  }
   if (legalAction.payload?.hiddenZoneBarrier === true) {
     context.hiddenZoneBarrier = true;
     context.hiddenZoneAction = legalAction.payload.hiddenZoneAction;
+    if (legalAction.payload.hiddenZoneAction === "archives_bottom") {
+      if (!Number.isSafeInteger(legalAction.payload.sourceDefinitionId))
+        throw Error("public_archives_bottom_source_unbound");
+      context.sourceDefinitionId = legalAction.payload.sourceDefinitionId;
+      if (legalAction.type === "resolve_choice") {
+        if (!Number.isSafeInteger(legalAction.payload.targetCardDefinitionId))
+          throw Error("public_archives_bottom_target_unbound");
+        context.targetCardDefinitionId =
+          legalAction.payload.targetCardDefinitionId;
+      }
+    }
+    if (legalAction.payload.hiddenZoneAction === "access_recovery") {
+      if (
+        typeof legalAction.payload.accessRecoveryUsed !== "boolean" ||
+        !Number.isSafeInteger(legalAction.payload.accessRecoveryCreditsPaid) ||
+        !Number.isSafeInteger(
+          legalAction.payload.accessRecoveryTargetDefinitionId,
+        ) ||
+        !Number.isSafeInteger(legalAction.payload.sourceDefinitionId)
+      )
+        throw Error("public_access_recovery_result_invalid");
+      for (const key of [
+        "sourceDefinitionId",
+        "accessRecoveryUsed",
+        "accessRecoveryCreditsPaid",
+        "accessRecoveryTargetDefinitionId",
+      ])
+        context[key] = legalAction.payload[key];
+    }
     if (legalAction.payload.hiddenZoneAction === "hq_upgrade_install") {
       for (const key of [
-        "upgradeBuildSourceDefinitionId", "upgradeBuildStatus",
-        "upgradeBuildInstalledCount", "upgradeBuildCreditsPaid",
-        "upgradeBuildDrawCount", "upgradeBuildServerId",
+        "upgradeBuildSourceDefinitionId",
+        "upgradeBuildStatus",
+        "upgradeBuildInstalledCount",
+        "upgradeBuildCreditsPaid",
+        "upgradeBuildDrawCount",
+        "upgradeBuildServerId",
       ]) {
         const value = legalAction.payload[key];
-        if (typeof value === "number" || typeof value === "string") context[key] = value;
+        if (typeof value === "number" || typeof value === "string")
+          context[key] = value;
       }
     }
     if (legalAction.payload.hiddenZoneAction === "score_draw_or_install") {

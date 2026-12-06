@@ -11,7 +11,14 @@ export const cardSpec = {
   text: {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
-      "[T]: Trash, at no cost, all cards installed in a subsidiary data fort, even if they cannot normally be trashed. Use this ability only when you have just successfully made a run on that fort, and before accessing cards from that fort. Hidden resources are installed face down, but are put into the heap face up.",
+      "[T]: Immediately after a successful run on a subsidiary data fort, before access, trash all cards in that fort’s root at no cost, even if they cannot normally be trashed.\n\n(Hidden resources are installed face down and enter the heap face up.)",
+    localizations: {
+      de: {
+        title: "Tod von oben",
+        rulesText:
+          "[T]: Unmittelbar nach einem erfolgreichen Run auf ein Neben-Datenfort, vor dem Zugriff: Trashe kostenlos alle Karten in dessen Root, auch normalerweise untrashbare.\n\n(Verdeckte Ressourcen werden verdeckt installiert und offen in den Heap gelegt.)",
+      },
+    },
   },
   rules: {
     schemaVersion: "card-rules-v1",

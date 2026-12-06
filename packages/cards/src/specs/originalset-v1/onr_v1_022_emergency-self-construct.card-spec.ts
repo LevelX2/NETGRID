@@ -12,6 +12,13 @@ export const cardSpec = {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
       "[T]: Prevent yourself from being flatlined, though you still lose all cards in your hand. Remove all brain damage. For the remainder of the game, you have only three actions per turn, instead of four; your hand size is reduced by 1; and all meat damage is automatically prevented.",
+    localizations: {
+      de: {
+        title: "Notfall-Selbstkonstrukt",
+        rulesText:
+          "[T]: Verhindere, dass du flatlinest; du verlierst dennoch alle Handkarten. Entferne sämtlichen Hirnschaden. Für den Rest des Spiels hast du pro Zug drei statt vier Aktionen, 1 weniger Handgröße und verhinderst automatisch sämtlichen Fleischschaden.",
+      },
+    },
   },
   rules: {
     schemaVersion: "card-rules-v1",

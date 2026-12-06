@@ -696,6 +696,12 @@ export type AiHintStructuredEffect = {
     clicks: 1;
     amount: 1;
   };
+  rootToHqRescue?: {
+    capabilityId: number;
+    activationCredits: number;
+    entersMaintenance: true;
+    target: "other_own_agenda_or_node_in_source_root";
+  };
   repeatable?: boolean;
   finite?: boolean;
 };
@@ -1294,6 +1300,16 @@ function validateEffects(
         addIssue(issues, "error", "invalid_shape", `${effectPath}.counterRemoval`,
           "Expected the canonical one-counter, one-click Runner removal quote with a nonnegative integer credit cost.");
       }
+    }
+    if (effect.rootToHqRescue !== undefined) {
+      const rescue = effect.rootToHqRescue;
+      if (!isRecord(rescue) || Object.keys(rescue).length !== 4 ||
+          !Number.isSafeInteger(rescue.capabilityId) || (rescue.capabilityId as number) <= 0 ||
+          !Number.isSafeInteger(rescue.activationCredits) || (rescue.activationCredits as number) < 0 ||
+          rescue.entersMaintenance !== true || rescue.target !== "other_own_agenda_or_node_in_source_root" ||
+          effect.kind !== "remote_protection" || effect.scope !== "fort" || effect.timing !== "after_successful_run" ||
+          effect.target !== "remote.root_to_hq_rescue" || effect.amount !== 1)
+        addIssue(issues, "error", "invalid_shape", `${effectPath}.rootToHqRescue`, "Expected the bound root-to-HQ rescue and its activation cost.");
     }
     validateOptionalBoolean(
       effect.repeatable,

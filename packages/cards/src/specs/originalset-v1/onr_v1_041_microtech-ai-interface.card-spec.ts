@@ -12,6 +12,13 @@ export const cardSpec = {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
       "Whenever you are about to access cards from R&D, you may first choose to cut any number of cards from the top of R&D to the bottom of R&D.",
+    localizations: {
+      de: {
+        title: "Microtech-KI-Schnittstelle",
+        rulesText:
+          "Vor jedem Zugriff auf R&D darfst du beliebig viele Karten von der Oberseite von R&D an die Unterseite verschieben.",
+      },
+    },
   },
   rules: {
     schemaVersion: "card-rules-v1",

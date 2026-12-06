@@ -1,5 +1,8 @@
 import type { GuaranteeLevel } from "../../plans/plan-assessment";
-import { compactCampaignId, type CampaignIdentity } from "../../plans/compact-plan-identity";
+import {
+  compactCampaignId,
+  type CampaignIdentity,
+} from "../../plans/compact-plan-identity";
 
 export const PUNISH_PAYOFF_CAMPAIGN_ID = compactCampaignId({
   ownerModuleId: "corp.punish_campaign",
@@ -50,7 +53,7 @@ export type CorpPunishCampaignSignal = {
     selectedAtStateVersion: number;
     sourceCardInstanceId: string;
     sourceDefinitionId: number;
-    targetSlotId: string;
+    targetSlotIds: string[];
   };
   routeContract?: {
     contractVersion: "corp_punish_route_signal_v1";

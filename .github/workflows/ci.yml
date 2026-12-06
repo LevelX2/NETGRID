@@ -44,6 +44,9 @@ jobs:
       - name: Typecheck
         run: pnpm typecheck
 
+      - name: Card image manifest activation
+        run: pnpm test:display-assets && pnpm check:display-assets
+
       - name: AI architecture checks
         run: pnpm check:ai
 

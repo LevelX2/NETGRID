@@ -10,6 +10,24 @@ Nur gerezzte installierte Corp-Rootquellen zählen als sichtbare Drawsteuer.
 Eine weitere separate Ziehsequenz hinter einer noch offenen Rücklegewahl
 erhält keine erfundene exakte Gesamtquote und scheitert strukturiert.
 
+Gemischte Geld-/Ziehfolgen erhalten zusätzlich `runnerDrawTaxQuote`, gebunden
+an Aktion, Quelle, Kosten und StateVersion. Der gemeinsame Ability-Producer
+verwendet injizierte Ausführungsports für Zahlung und Creditgewinn und zählt
+nur die aktuelle direkte Ziehfolge. Spätere Corp-Rez- und Tagantworten sind
+nicht vorweggenommen; nicht geschlossene Effektfolgen bleiben ausdrücklich
+unbekannt. Event und aktivierte Fähigkeit teilen diesen Producer. Private
+Quotes werden aus nummerierten öffentlichen Angeboten entfernt.
+
+`CardEffectDrawContinuation` bindet bei unterbrochenen On-play- und
+Aktivierungseffekten Quelle, Effektposition, ursprünglichen Payload und
+Creditgewinnordinal. Corp-Ziehen nutzt die bestehende Corp-Drawtransaktion;
+Runner-Ziehen hält `pendingCardEffectDrawContinuation`, bis Draw und
+verschachtelte Choices abgeschlossen sind. Der bestehende After-Action-Hook
+setzt den Rest genau einmal durch denselben Interpreter fort. Kosten werden
+nicht erneut bezahlt. Eine dabei neu gestartete Runner-Ziehfolge erhält ihre
+Origin-Action erst nach diesem Hook. Zustandsvalidierung und deterministisches
+Replay prüfen die Bindungen.
+
 `runnerVirusCounterEffectThreshold` veröffentlicht als statischen öffentlichen
 Regelfact die kleinste positive Wirkungsschwelle eines nativen Countertyps.
 Die Quelle sind die aktuellen mechanischen CardSpec-Projektionen, einschließlich

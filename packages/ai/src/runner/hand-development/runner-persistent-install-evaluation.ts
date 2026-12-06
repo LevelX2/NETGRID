@@ -25,6 +25,7 @@ import { runnerRestrictedRunCreditProfile } from "../../runtime/runner-canonical
 import { runnerReactiveDefenseOutputFacts } from "./reactive-defense-role-facts";
 import { runnerTraceDefenseFunctionalCoverage } from "./runner-trace-defense-facts";
 import { persistentEconomicFunctions } from "./persistent-economic-functions";
+import { postPassCounterProfile } from "../../run-analysis/post-pass-counter-profile";
 import {
   runnerEffectsProvideCorpForcedDraw,
   runnerEffectsHaveOnlyTagClearCreditPool,
@@ -272,7 +273,9 @@ export function persistentFunctionalProfileForCard(
     (reactiveOutputs === undefined || reactiveOutputs.actionEconomy) &&
     runnerHandTextHasActionEconomySignal(text);
   const corpForcedDraw = runnerEffectsProvideCorpForcedDraw(hint?.effects);
+  const postPassCounter = postPassCounterProfile(card.definitionId);
   const accessSupport =
+    postPassCounter !== undefined ||
     corpForcedDraw ||
     postBreakIceTrash ||
     encounterIceDerez ||
@@ -338,6 +341,7 @@ export function persistentFunctionalProfileForCard(
     ...(corpIceInstallTax ? ["corp_ice_install_tax"] : []),
     ...(actionEconomy ? ["action_economy"] : []),
     ...(accessSupport ? ["access_support"] : []),
+    ...(postPassCounter ? ["post_pass_counter_pressure"] : []),
     ...(searchSupport ? ["search_support"] : []),
     ...(absoluteNonStackable ? ["absolute_link"] : []),
   ]);

@@ -177,10 +177,24 @@ for (const commitOther of [true, false])
       path.join(workspace, "packages/cards/src/specs/c.card-spec.ts"),
       "utf8",
     );
-    await assert.rejects(() =>
-      integrateProductionCode(production, "registry-fixture", () => {
-        if (!commitOther) throw new Error("diagnosis_only_no_publication");
-      }),
+    await assert.rejects(
+      () =>
+        integrateProductionCode(
+          production,
+          "registry-fixture",
+          () => {
+            if (!commitOther) throw new Error("diagnosis_only_no_publication");
+          },
+          {
+            verifiedHead: base,
+            prepare: () => {},
+            remove: () => {},
+            validate: async () => {},
+          },
+        ),
+      commitOther
+        ? { code: "PRODUCTION_SOURCE_HEAD_CHANGED" }
+        : { message: "diagnosis_only_no_publication" },
     );
     assert.equal(git(source, "rev-parse", "HEAD"), current);
     if (!commitOther) {
@@ -789,6 +803,90 @@ test("Die Szenariozusammenführung erhält unabhängige Kartenänderungen und we
   );
 });
 
+for (const mode of ["rename", "conflict"] as const)
+  test(`Quellabgleich verwendet die echte gemeinsame Basis und sichert Autorenarbeit bei ${mode}`, async (t) => {
+    const root = mkdtempSync(
+      path.join(tmpdir(), "netgrid-production-tree-merge-"),
+    );
+    t.after(() => rmSync(root, { recursive: true, force: true }));
+    const source = path.join(root, "source"),
+      workspace = path.join(root, "job/checkout");
+    mkdirSync(path.join(source, "packages/cards/src"), { recursive: true });
+    const git = (cwd: string, ...args: string[]) =>
+      execFileSync("git", args, {
+        cwd,
+        encoding: "utf8",
+        windowsHide: true,
+        stdio: "pipe",
+      }).trim();
+    git(source, "init", "--quiet");
+    git(source, "config", "user.name", "Production fixture");
+    git(source, "config", "user.email", "fixture@netgrid.invalid");
+    const old = "packages/cards/src/old-choice.ts",
+      next = "packages/cards/src/current-choice.ts";
+    const original =
+      "export const value = 1;\n" +
+      Array.from(
+        { length: 12 },
+        (_, i) => `// unchanged source contract ${i}\n`,
+      ).join("");
+    writeFileSync(path.join(source, old), original);
+    git(source, "add", ".");
+    git(source, "commit", "--quiet", "-m", "Base");
+    const base = git(source, "rev-parse", "HEAD");
+    git(source, "worktree", "add", "--quiet", "--detach", workspace);
+    writeFileSync(
+      path.join(workspace, old),
+      original.replace("value = 1", "value = 2"),
+    );
+    if (mode === "rename") git(source, "mv", old, next);
+    else
+      writeFileSync(
+        path.join(source, old),
+        original.replace("value = 1", "value = 3"),
+      );
+    git(source, "add", ".");
+    git(source, "commit", "--quiet", "-m", "Current shared source");
+    const current = git(source, "rev-parse", "HEAD");
+    const record = path.join(root, "job/job.json");
+    writeFileSync(record, JSON.stringify({ base, workspace }));
+    const production = {
+      sourceRepository: source,
+      runtimeRepository: source,
+      workspace,
+      results: [],
+    } as unknown as CardProduction;
+    const execute = () =>
+      rebaseProductionCode(production, [old], {
+        prepare: () => {},
+        remove: () => {},
+      });
+    if (mode === "rename") {
+      await execute();
+      assert.equal(git(workspace, "rev-parse", "HEAD"), current);
+      assert.equal(existsSync(path.join(workspace, old)), false);
+      assert.match(
+        readFileSync(path.join(workspace, next), "utf8"),
+        /value = 2/,
+      );
+      assert.match(readFileSync(path.join(source, next), "utf8"), /value = 1/);
+    } else {
+      await assert.rejects(execute, { code: "PRODUCTION_REBASE_CONFLICT" });
+      assert.equal(git(workspace, "rev-parse", "HEAD"), base);
+      assert.match(
+        readFileSync(path.join(workspace, old), "utf8"),
+        /value = 2/,
+      );
+      const saved = JSON.parse(readFileSync(record, "utf8"));
+      assert.deepEqual(saved.headMergeConflict.files, [old]);
+      assert.match(
+        git(source, "show", saved.headMergeConflict.conflictTree + ":" + old),
+        /<<<<<<< /,
+      );
+    }
+    assert.equal(git(source, "rev-parse", "HEAD"), current);
+  });
+
 test("Prüfung und Übernahme verschiedener Karten benutzen denselben seriellen Integrationsplatz", async () => {
   let release!: () => void;
   const gate = new Promise<void>((resolve) => {
@@ -831,11 +929,18 @@ test("Beim Anlegen eines echten Produktionscheckouts läuft der Controller-Heart
   writeFileSync(path.join(source, "README.md"), "Bound fixture source.\n");
   git("add", "README.md");
   git("commit", "--quiet", "-m", "Production fixture");
+  const setPath = "packages/cards/src/sets/chrysalid-matrix.set-spec.ts";
+  const setSource =
+    'export const setSpec = { setId: "chrysalid-matrix", code: "CM", cardPoolRole: "addon" };\n';
+  mkdirSync(path.dirname(path.join(source, setPath)), { recursive: true });
+  writeFileSync(path.join(source, setPath), setSource);
+  assert.equal(git("ls-tree", "HEAD", "--", setPath).trim(), "");
   mkdirSync(path.join(source, "node_modules"));
   mkdirSync(path.join(source, "tools/set-design-studio/node_modules"), {
     recursive: true,
   });
   const production = {
+    setId: "chrysalid-matrix",
     artifact: {
       projectId: "fixture-project",
       baseSetRevision: 0,
@@ -865,6 +970,11 @@ test("Beim Anlegen eines echten Produktionscheckouts läuft der Controller-Heart
     "Checkout preparation must not block heartbeat timers",
   );
   assert.equal(existsSync(path.join(workspace, "README.md")), true);
+  assert.equal(
+    readFileSync(path.join(workspace, setPath), "utf8"),
+    setSource,
+    "The existing registered addon definition must reach the production checkout before the author starts.",
+  );
   assert.equal(
     JSON.parse(readFileSync(path.join(root, "job/job.json"), "utf8"))
       .artifactHash,

@@ -17,9 +17,24 @@ export const cardSpec = {
         capabilityKey: capabilityKey(
           "abilities_activated_runner_main_make_run",
         ),
-        actionLabel: "Shredder Uplink Protocol: Run auf Archive",
+        actionLabel: "Run Archives",
       },
     ],
+    localizations: {
+      de: {
+        title: "Schredder-Uplink",
+        rulesText:
+          "A: Führe einen Run auf Archive durch. Ist er erfolgreich, greife nicht auf Karten in Archive zu; behandle ihn stattdessen als erfolgreichen Run auf HQ.",
+        capabilityText: [
+          {
+            capabilityKey: capabilityKey(
+              "abilities_activated_runner_main_make_run",
+            ),
+            actionLabel: "Run auf Archive",
+          },
+        ],
+      },
+    },
   },
   rules: {
     schemaVersion: "card-rules-v1",

@@ -17,8 +17,7 @@ export const cardSpec = {
         capabilityKey: capabilityKey(
           "abilities_activated_corp_main_gain_actions",
         ),
-        actionLabel:
-          "Pacifica Regional AI: Advancement-Counter für Aktion ausgeben",
+        actionLabel: "Spend an advancement counter to gain an action",
       },
     ],
     localizations: {

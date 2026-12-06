@@ -12,11 +12,13 @@ export const cardSpec = {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
       "Play only if the Corp installed at least 1 ICE during its last turn and has at least 2 credits.\nThe Corp loses 2 credits. You gain 2 credits.",
+    flavorText: "The address was right. The recipient was someone else.",
     localizations: {
       de: {
         title: "Falsch zugestellt",
         rulesText:
           "Nur spielbar, wenn die Korp in ihrem letzten Zug mindestens 1 ICE installiert hat und mindestens 2 Credits besitzt.\nDie Korp verliert 2 Credits. Du erhältst 2 Credits.",
+        flavorText: "Die Lieferadresse stimmte. Nur der Empfänger war ein anderer.",
       },
     },
   },

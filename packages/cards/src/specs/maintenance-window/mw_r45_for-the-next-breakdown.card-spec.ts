@@ -4,7 +4,7 @@ export const cardSpec = {
   schemaVersion: "card-spec-v1",
   identity: {
     cardDefinitionId: cardDefinitionId(715),
-    title: "For the Next Breakdown",
+    title: "Just-in-Case Kit",
     side: "runner",
     cardType: "hardware",
   },
@@ -14,7 +14,7 @@ export const cardSpec = {
       "When you install this hardware, put 3 credits from the bank on it.\n\nYou may use these credits only to pay the credit costs of normal maintenance actions of installed cards you control.\n\nTrash this hardware as soon as it has no credits left on it.",
     localizations: {
       de: {
-        title: "Für den nächsten Ausfall",
+        title: "Koffer für alle Fälle",
         rulesText:
           "Wenn du diese Hardware installierst, lege 3 Credits aus der Bank darauf.\n\nDu darfst diese Credits nur für die Creditkosten normaler Wartungsaktionen deiner installierten Karten verwenden.\n\nTrashe diese Hardware, sobald keine Credits mehr darauf liegen.",
       },

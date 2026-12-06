@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { randomUUID } from "node:crypto";
+import { createHash, randomUUID } from "node:crypto";
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
@@ -2501,6 +2501,173 @@ test("Zusätzliche Vorschläge bleiben im bestehenden Set und erhalten dessen Ka
   );
 });
 
+test("Ergänzungsauftrag bindet 16 neue Karten mit acht Karten je Seite und offenen Typen, ohne bestehende Freigaben zu ändern", (t) => {
+  const { store, open } = fixture(t);
+  const original = existingProject(store, 6, 6);
+  command(store, "start_basic_design", {
+    setId: original.projectId,
+    selection: { kind: "cards", targetIds: ["card:s1"] },
+  });
+  drain(store);
+  approve(store);
+  drain(store);
+  const existingCard = structuredClone(store.snapshot().basicDesignCards[0]!);
+  const selection = {
+    kind: "additions",
+    count: 16,
+    sideCounts: { runner: 8, corp: 8 },
+  };
+  const directives =
+    "Tagging, Schaden und Traces mit vielseitigen Karten bereichern.";
+  command(store, "start_basic_design", {
+    setId: original.projectId,
+    selection,
+    directives,
+  });
+  const order = store.basicDesign()!;
+  assert.equal(order.set.id, original.projectId);
+  assert.deepEqual(order.scope.selector, selection);
+  assert.equal(order.directives, directives);
+  assert.equal(order.approval, null);
+  assert.equal(new Set(order.scope.targetIds).size, 16);
+  for (const side of ["runner", "corp"])
+    assert.equal(
+      order.scope.targets.filter((target) => target.side === side).length,
+      8,
+    );
+  assert.ok(order.scope.targets.every((target) => target.cardType === null));
+  assert.deepEqual(
+    store.projects.getProject(original.projectId).artifactHeads,
+    original.heads,
+  );
+  assert.deepEqual(
+    store
+      .snapshot()
+      .basicDesignCards.find((card) => card.targetId === "card:s1"),
+    existingCard,
+  );
+
+  const work = claim(store);
+  assert.equal(work.input.basicDesign!.scope.targets.length, 16);
+  assert.equal(work.input.basicDesign!.directives, directives);
+  assert.equal(work.input.setOverview.length, 22);
+  const sketches = order.scope.targets.map((target, index) => ({
+    targetId: target.id,
+    side: target.side,
+    cardType:
+      target.side === "runner"
+        ? index % 2
+          ? "program"
+          : "resource"
+        : index % 2
+          ? "ice"
+          : "operation",
+    workingTitle: `Neue Karte ${index + 1}`,
+    effect: "Eine eigenständige Wirkung.",
+    workingValues: "2 Credits",
+    function: "Unterstützt den beauftragten Bereich.",
+    strengths: "Vielseitig einsetzbar.",
+    weaknesses: "Benötigt Vorbereitung.",
+  }));
+  assert.equal(basicSketches(sketches, order.scope.targets).length, 16);
+  assert.throws(
+    () =>
+      basicSketches(
+        [{ ...sketches[0], side: "corp" }, ...sketches.slice(1)],
+        order.scope.targets,
+      ),
+    { code: "BASIC_DESIGN_SCOPE_MISMATCH" },
+  );
+  assert.throws(
+    () =>
+      basicSketches(
+        [{ ...sketches[0], cardType: "ice" }, ...sketches.slice(1)],
+        order.scope.targets,
+      ),
+    { code: "BASIC_DESIGN_SCOPE_MISMATCH" },
+  );
+  store.close();
+  const reopened = open();
+  assert.deepEqual(reopened.basicDesign()!.scope.selector, selection);
+  assert.equal(reopened.basicTargets(original.projectId).targets.length, 22);
+  assert.deepEqual(
+    reopened
+      .snapshot()
+      .basicDesignCards.find((card) => card.targetId === "card:s1"),
+    existingCard,
+  );
+});
+
+test("Ergänzungsaufträge erlauben einseitige und ungerade Aufteilungen und weisen ungültige Vorgaben atomar ab", (t) => {
+  const { store } = fixture(t);
+  const original = existingProject(store, 6, 6);
+  const selection = {
+    kind: "additions",
+    count: 16,
+    sideCounts: { runner: 8, corp: 8 },
+  };
+  const invalid = [
+    ...[0, 81, 1.5, "16", undefined].map((count) => ({
+      selection: { ...selection, count },
+      code: "BASIC_DESIGN_ADDITION_COUNT_INVALID",
+    })),
+    ...[
+      null,
+      undefined,
+      { runner: 8, corp: 7 },
+      { runner: -1, corp: 17 },
+      { runner: 7.5, corp: 8.5 },
+      { runner: "8", corp: 8 },
+    ].map((sideCounts) => ({
+      selection: { ...selection, sideCounts },
+      code: "BASIC_DESIGN_ADDITION_SPLIT_INVALID",
+    })),
+    ...[undefined, "   ", "x".repeat(12001)].map((directives) => ({
+      selection,
+      directives,
+      code: "INVALID_INPUT",
+    })),
+  ];
+  for (const entry of invalid) {
+    const { serverTime: beforeTime, ...before } = store.snapshot();
+    const { code, ...payload } = entry;
+    assert.throws(
+      () =>
+        command(store, "start_basic_design", {
+          setId: original.projectId,
+          directives: "Neue vielseitige Karten entwickeln.",
+          ...payload,
+        }),
+      { code },
+    );
+    const { serverTime: afterTime, ...after } = store.snapshot();
+    assert.deepEqual(after, before);
+  }
+  for (const sideCounts of [
+    { runner: 1, corp: 0 },
+    { runner: 0, corp: 1 },
+    { runner: 7, corp: 8 },
+    { runner: 40, corp: 40 },
+  ]) {
+    command(store, "start_basic_design", {
+      setId: original.projectId,
+      selection: {
+        kind: "additions",
+        count: sideCounts.runner + sideCounts.corp,
+        sideCounts,
+      },
+      directives: "Neue vielseitige Karten entwickeln.",
+    });
+    const order = store.basicDesign()!;
+    for (const side of ["runner", "corp"] as const)
+      assert.equal(
+        order.scope.targets.filter((target) => target.side === side).length,
+        sideCounts[side],
+      );
+    assert.equal(order.approval, null);
+  }
+});
+
 test("Zusätzliche Einzelfreigabe bindet nur ihren neuen Slot und startet nach Fachprüfung die Produktion", (t) => {
   const { store } = fixture(t, false, true);
   const original = existingProject(store, 2, 2);
@@ -3293,4 +3460,108 @@ test("Agentenvergleich übernimmt gedruckte Quellen und lehnt doppelte oder erfu
   assert.throws(() => basicSketches([raw], [target], []), {
     code: "BASIC_DESIGN_COMPARISON_UNBOUND",
   });
+});
+
+test("Originalset importiert echte Projektbindung, reservierte CM-Identität und ausschließlich persönliche Bilder", (t) => {
+  const { store } = fixture(t, true, true);
+  const repository = store.snapshot().sourceRepository;
+  const spec = path.join(
+    repository,
+    "packages/cards/src/sets/chrysalid-matrix.set-spec.ts",
+  );
+  mkdirSync(path.dirname(spec), { recursive: true });
+  writeFileSync(spec, 'export const setSpec = { setId: "chrysalid-matrix" };');
+  const image = Buffer.from(
+    "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAusB9Wl6wS8AAAAASUVORK5CYII=",
+    "base64",
+  );
+  writeFileSync(path.join(repository, "original.png"), image);
+  const original = {
+    setId: "chrysalid-matrix",
+    cards: [
+      {
+        targetId: "card:cm-c015",
+        title: "Mother Hen",
+        side: "corp",
+        cardType: "upgrade",
+        definitionId: 1015,
+        printing: {
+          printingId: "chrysalid_matrix_cm-c015",
+          collectorNumber: "CM-C015",
+        },
+        personalImage: {
+          sourcePath: "original.png",
+          sha256: createHash("sha256").update(image).digest("hex"),
+        },
+      },
+    ],
+  };
+  const start = (production: unknown) =>
+    command(store, "start_basic_design", {
+      newSet: {
+        title: "Chrysalid Matrix",
+        brief:
+          "Die freigegebenen Originalkarten einschließlich KI umsetzen; Regeln beibehalten.",
+        seeds: ["Mother Hen: Originaltext und Werte beibehalten."],
+        production,
+      },
+    });
+  const revision = store.snapshot().revision;
+  assert.throws(() => start({ ...original, setId: "unknown-set" }), {
+    code: "SOURCE_SET_BINDING_INVALID",
+  });
+  assert.throws(
+    () =>
+      start({
+        ...original,
+        cards: [
+          {
+            ...original.cards[0],
+            personalImage: {
+              sourcePath: "original.png",
+              sha256: "0".repeat(64),
+            },
+          },
+        ],
+      }),
+    { code: "SOURCE_IMAGE_CHANGED" },
+  );
+  assert.equal(store.snapshot().revision, revision);
+  assert.equal(store.projects.catalog().length, 0);
+  start(original);
+  const projectId = store.basicDesign()!.set.id;
+  assert.deepEqual(store.basicDesign()!.scope.targetIds, ["card:cm-c015"]);
+  assert.equal(
+    store.projects.getProject(projectId).title.en,
+    "Chrysalid Matrix",
+  );
+  drain(store);
+  const approved = approveCard(store, 0, "Originalwerte und KI verbindlich.");
+  const author = claim(store);
+  assert.deepEqual(author.input.basicDesign!.newSlotTargets, ["card:cm-c015"]);
+  finish(store, author);
+  assert.deepEqual(store.projects.getProject(projectId).artifactHeads, {});
+  for (let count = 0; count < 4; count++) finish(store, claim(store));
+  store.advanceProject();
+  assert.equal(store.basicDesign()!.status, "producing");
+  const productionTasks = store
+    .snapshot()
+    .tasks.filter(
+      (task) =>
+        task.runId === approved.runId &&
+        task.basicDesign?.kind === "production",
+    );
+  assert.deepEqual(
+    productionTasks.map((task) => task.basicDesign!.productionStage),
+    ["implementation"],
+  );
+  const production = claim(store);
+  const bound = production.input.basicDesign!.production!;
+  assert.equal(bound.setId, "chrysalid-matrix");
+  assert.equal(bound.definitionId, 1015);
+  assert.deepEqual(bound.printing, original.cards[0]!.printing);
+  assert.deepEqual(bound.personalImage, original.cards[0]!.personalImage);
+  const project = store.projects.getProject(projectId);
+  assert.ok(project.artifactHeads["set-skeleton"]);
+  assert.ok(project.artifactHeads["card:cm-c015"]);
 });

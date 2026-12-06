@@ -43,6 +43,15 @@ Die gemeinsame Auflösung liegt in
 Präferenz ausdrücklich als `source=netgrid|personal`, damit unterschiedliche
 Quellenwahlen keine Cacheeinträge teilen. Ohne Parameter gilt `netgrid`;
 ungültige Werte werden mit `card_image_source_invalid` abgelehnt.
+
+Die Sprachfassung wird unabhängig vom Registrierungsort aufgelöst. Die
+englischen ICE-Vollbilder der alten Sets verwenden das normale Vollbildmanifest;
+ihre bestehenden deutschen Fassungen bleiben im lokalisierten Bildbestand.
+`hasFullCardImageEdition` unterscheidet die deklarierte Vollbildfassung von
+einer anderen, separat gebundenen Sprache. Eine ungültige deklarierte Fassung
+bleibt ein Fehler und weicht nicht auf eine andere Registrierung aus.
+`apps/web/app/corporation-ice-card-images.test.tsx` prüft beide Bildpfade,
+Quellenpräferenzen, tatsächliche Dateien und den beschädigten Gegenfall.
 Ein NETGRID-Bild als Ersatz für einen noch fehlenden bevorzugten Import wird
 revalidiert, statt die fehlende Importbindung dauerhaft zu cachen. Persönliche
 Bilder behalten die Bindung an ihre Collectionrevision.

@@ -12,6 +12,13 @@ export const cardSpec = {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
       "Make a run on HQ. If run is successful, access three additional cards from HQ. You cannot use noisy icebreakers during the run.",
+    localizations: {
+      de: {
+        title: "Alle an Deck",
+        rulesText:
+          "Führe einen Run auf HQ durch. Greife bei Erfolg auf 3 zusätzliche Karten zu. Während dieses Runs darfst du keine lauten Icebreaker verwenden.",
+      },
+    },
   },
   rules: {
     schemaVersion: "card-rules-v1",

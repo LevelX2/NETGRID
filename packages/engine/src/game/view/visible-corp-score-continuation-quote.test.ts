@@ -1,11 +1,9 @@
+import { visibleCorpFutureFlexibleClicks } from "../turn/corp-future-action-budget";
 import type { CardInstance, CardInstanceId } from "@netgrid/shared";
 import { describe, expect, it } from "vitest";
 import { createGame } from "../create-game";
 import { addCorpActionDebt } from "../turn/turn-basic-execution";
-import {
-  visibleCorpFutureFlexibleClicks,
-  visibleCorpScoreContinuationQuote,
-} from "./visible-corp-score-continuation-quote";
+import { visibleCorpScoreContinuationQuote } from "./visible-corp-score-continuation-quote";
 
 describe("visible Corp score continuation quote", () => {
   it("carries known debt and expires one-turn action grants before the second turn", () => {

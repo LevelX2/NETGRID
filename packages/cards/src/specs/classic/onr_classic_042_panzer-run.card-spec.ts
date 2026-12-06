@@ -11,7 +11,14 @@ export const cardSpec = {
   text: {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
-      "Gain [4] and draw two cards. Playing a double prep costs two consecutive actions this turn instead of one.",
+      "Gain [4] and draw two cards. \n\n(Double prep: Playing this costs two consecutive actions instead of one.)",
+    localizations: {
+      de: {
+        title: "Panzer-Run",
+        rulesText:
+          "Erhalte 4 Credits und ziehe 2 Karten.\n\n(Doppel-Prep: Das Ausspielen kostet 2 aufeinanderfolgende Aktionen statt 1.)",
+      },
+    },
   },
   rules: {
     schemaVersion: "card-rules-v1",
