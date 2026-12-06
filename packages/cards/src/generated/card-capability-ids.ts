@@ -945,4 +945,6 @@ export const CARD_CAPABILITY_IDS: readonly (
   [1016, "load_credit_reserve"],
   [1017, "access_fort_run_prohibition"],
   [1018, "sacrifice_local_card_place_advancement"],
+  [723, "abilities_activated_corp_main_draw_cards"],
+  [723, "installed_access_paid_net_damage"],
 ];

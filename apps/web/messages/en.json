@@ -2514,6 +2514,8 @@
       "securityPurgeTargets": "The Corp now chooses destination servers for the ICE found.",
       "securityPurgeReview": "The Runner reviews the revealed cards; the effect continues after confirmation.",
       "securityPurgeResolved": "Installed and rezzed: {cards}. Trashed face up: {trash}.",
+      "ambushPaymentUnavailable": "{subject}: accessed {source}; the Corp cannot afford the required {amount} credits. No access effect.",
+      "ambushPaymentOffered": "{subject}: accessed {source}; {corp} decides whether to pay {amount} credits for its access effect.",
       "ambushPaid": "{subject}: paid {amount} {amount, select, 1 {credit} other {credits}} for the access effect of {source}.",
       "ambushDeclined": "{subject}: declined the paid access effect of {source}.",
       "findersKeepers": "{subject}: rolled {rolls} with {source} and gained {amount} {amount, select, 1 {credit} other {credits}}.",

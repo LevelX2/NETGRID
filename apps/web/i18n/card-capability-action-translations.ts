@@ -302,6 +302,25 @@ export function localizedCardCapabilityActionLabel(
       })
     );
   }
+  if (
+    action.type === "activated_card_ability" &&
+    action.payload?.cardImplementationEffectKind === "draw_cards"
+  ) {
+    const amount = action.payload.drawCardsAmount;
+    if (
+      typeof amount !== "number" ||
+      !Number.isSafeInteger(amount) ||
+      amount < 0
+    )
+      throw new Error("card_action_draw_amount_missing");
+    return actionPresentationText(
+      locale,
+      action.payload.cardImplementationTrashSourceCost === true
+        ? "actionTrashSourceAndDraw"
+        : "choiceDrawCards",
+      { amount },
+    );
+  }
   const capabilityId = cardCapabilityIdForAction(action);
   if (
     action.type === "activated_card_ability" &&

@@ -234,6 +234,11 @@ export function activatedAbilityPayload(
           gainCreditsAmount: totalImmediateCreditGain,
         }
       : {}),
+    ...(ability.effects.length === 1 &&
+    ability.effects[0]?.kind === "draw_cards" &&
+    directCardDraw > 0
+      ? { cardImplementationEffectKind: "draw_cards" }
+      : {}),
     ...(directCardDraw > 0
       ? {
           drawCardsAmount:

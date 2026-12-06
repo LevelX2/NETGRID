@@ -2325,6 +2325,31 @@ export function chronicleEventDetail(
       "agenda",
     );
   if (
+    action === "access_card" &&
+    ((b("ambushPaymentChoiceOpened") === true &&
+      n("ambushPaymentAmount") !== undefined) ||
+      b("ambushPaymentAvailable") === false)
+  ) {
+    const accessSourceId = d(
+      "ambushDefinitionId",
+      "accessEffectSourceDefinitionId",
+    );
+    if (!accessSourceId || n("ambushPaymentAmount") === undefined)
+      throw Error("chronicle_access_payment_binding_missing");
+    return say(
+      b("ambushPaymentAvailable") === false
+        ? "ambushPaymentUnavailable"
+        : "ambushPaymentOffered",
+      {
+        source: name(accessSourceId) ?? source,
+        corp: t("side.corp"),
+        amount: n("ambushPaymentAmount")!,
+      },
+      undefined,
+      "run",
+    );
+  }
+  if (
     action === "resolve_choice" &&
     (d("ambushDefinitionId", "accessEffectSourceDefinitionId") ||
       n("ambushPaidCost") !== undefined)
@@ -2656,8 +2681,11 @@ export function chronicleEventSupplement(
     !mergedEffects.some(
       (e) => e.kind === "trash_source" || e.kind === "trash_source_when_empty",
     )
-  )
-    add("sourceTrashed", { source });
+  ) {
+    if (action === "activated_card_ability")
+      outcomes.push(t("details.sourceTrashed", { source }));
+    else add("sourceTrashed", { source });
+  }
   if (
     s("hiddenZoneAction") === "successful_run_temporary_encounter" &&
     n("rezCostPaid") !== undefined

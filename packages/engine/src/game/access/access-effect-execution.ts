@@ -397,6 +397,7 @@ export function startCardImplementationAccessPaymentChoice(
     legalAction.payload = {
       ...(legalAction.payload ?? {}),
       ambushPaymentAvailable: false,
+      ambushPaymentAmount: cost.amount,
       ambushPaidCost: 0,
       corpCreditsAfter: host.state.corp.credits,
     };
