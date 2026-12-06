@@ -866,8 +866,8 @@ aktive Breaker-Abdeckung. Ihr konkreter Bedarf erreicht damit den vorhandenen
 Reparatur-Owner. Der native Matchpoint-Fall bindet das öffentliche Scoring
 desselben Forts und führt Reparatur, Run, Break und Steal aus. Eine aktive
 Antwort und eine legale, danach aber nicht mehr finanzierbare Reparaturlinie
-sichern die Grenzen ab. 74 thematische Runner-Prüfungen in acht Dateien
-bestehen.
+sichern die Grenzen ab. Im aktuellen Hauptcheckout bestehen 76 thematische
+Runner-Prüfungen in acht Dateien.
 Der überholte synthetische Ereignisfall ist durch native Kontrollen ersetzt:
 Ohne aktuelle garantierte Einnahmequote entsteht kein spezieller
 Vorfinanzierungsbedarf; nach tatsächlicher Finanzierung spielt der gebundene
