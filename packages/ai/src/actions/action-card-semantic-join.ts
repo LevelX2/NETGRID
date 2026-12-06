@@ -381,6 +381,8 @@ function uniqueFunctionalEffects(
             effect.counterRemoval.amount,
           ]
         : null,
+      effect.installedCardSacrifice ?? null,
+      effect.sameServerAsSource ?? null,
       effect.repeatable ?? null,
       effect.finite ?? null,
     ]);
@@ -445,7 +447,9 @@ function actionBoundFunctionalEffects(
   return [];
 }
 
-const HINT_EFFECT_KINDS_BY_ENGINE_EFFECT: Readonly<Record<string, readonly string[]>> = {
+const HINT_EFFECT_KINDS_BY_ENGINE_EFFECT: Readonly<
+  Record<string, readonly string[]>
+> = {
   search_stack_to_grip: ["search"],
   move_top_trash_to_grip: ["card_recovery", "search"],
   make_run: ["future_run_effect"],
@@ -464,5 +468,9 @@ function engineEffectKindMatchesHintEffect(
 ): boolean {
   if (engineEffectKind === hintEffectKind) return true;
 
-  return HINT_EFFECT_KINDS_BY_ENGINE_EFFECT[engineEffectKind]?.includes(hintEffectKind) === true;
+  return (
+    HINT_EFFECT_KINDS_BY_ENGINE_EFFECT[engineEffectKind]?.includes(
+      hintEffectKind,
+    ) === true
+  );
 }

@@ -3121,6 +3121,24 @@ export function chronicleEffectDetail(
           }
         : {}),
     };
+  if (effect.kind === "trash_card" && n("paidCredits") !== undefined) {
+    const price = n("paidCredits")!;
+    const card =
+      publicCardTitle(d("cardDefinitionId"), catalog) ?? s("cardTitle");
+    if (
+      !sourceId ||
+      !card ||
+      !Number.isSafeInteger(price) ||
+      price < 0 ||
+      !effect.serverId
+    )
+      throw Error("chronicle_installed_card_cost_binding_missing");
+    return say(
+      "installedCardSacrificePaid",
+      { card, amount: price, server: chronicleServerLabel(effect.serverId, t) },
+      "card",
+    );
+  }
   if (access && effect.kind === "trash_card")
     return say(
       "accessTrash",
@@ -3204,8 +3222,17 @@ export function chronicleEffectDetail(
       publicCardTitle(d("cardDefinitionId"), catalog) ??
       s("cardTitle") ??
       t("card.unknown");
-    if (effect.kind === "rez_card")
+    if (effect.kind === "rez_card") {
+      if (n("paidCredits") !== undefined) {
+        if (!s("serverId")) throw Error("automatic_rez_fort_missing");
+        return say("automaticRezPaid", {
+          source: card,
+          amount: n("paidCredits")!,
+          server: chronicleServerLabel(s("serverId")!, t),
+        });
+      }
       return say("automaticRez", { source: card });
+    }
     return {
       ...say(
         effect.kind === "score_agenda" ? "automaticScore" : "automaticSteal",

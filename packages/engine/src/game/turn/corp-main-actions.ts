@@ -441,6 +441,14 @@ export function buildCorpMainActions(
         if (rezAction) actions.push(rezAction);
       }
     }
+    // Paid abilities retain their ordinary window after the final action.
+    // The common ability owner independently checks every printed cost.
+    const pushPaidAbilities = host.abilities.bindTraceDamageActions(state);
+    for (const id of [
+      ...host.cards.rezzedCorpRootCardIds(state),
+      ...state.corp.scoreArea,
+    ].sort())
+      pushPaidAbilities(actions, id);
     actions.push(buildCorpEndTurnAction(state));
     return actions;
   }

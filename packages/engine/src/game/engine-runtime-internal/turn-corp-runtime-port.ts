@@ -30,6 +30,7 @@ export type TurnCorpRuntimePort = {
     effect: DistributeAdvancementCountersEffectImplementation,
     sourceAbilityId: number,
     effectIndex: number,
+    sourceServerId?: Exclude<import("@netgrid/shared").ServerId, "new_remote">,
   ) => { publicPayload?: Record<string, string | number | boolean> };
   parseAdvancementDistributionValue: (
     value: string,

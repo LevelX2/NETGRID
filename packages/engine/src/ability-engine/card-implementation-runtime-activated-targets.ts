@@ -1,5 +1,5 @@
 import { hostedCreditAdditionAmount } from "./hosted-credit-amount";
-import { quoteAdvancementDistribution } from "../mechanics/advancement-distribution";
+import { advancementSourceContext, quoteAdvancementDistribution } from "../mechanics/advancement-distribution";
 /** Bind hidden ICE by its public fort position; never export its private instance ID. */
 export function boundExposeIceTarget(
   state: GameState,
@@ -327,6 +327,7 @@ export function activatedAbilityPayload(
                   quoteAdvancementDistribution(
                     state,
                     advancementDistribution,
+                    advancementSourceContext(state, cardId),
                   ).targetIds.join(","),
               }
             : {}),

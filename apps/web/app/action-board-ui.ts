@@ -2105,12 +2105,65 @@ function installedIcebreakerActionLabel(
   return `${prefix}${label} (${target})`;
 }
 
+function installedCardSacrificeActionLabel(
+  view: PlayerView,
+  action: LegalAction,
+  presentations: PublicCardPresentationsById | undefined,
+  locale: AppLocale,
+): string | null {
+  const id = action.payload?.sacrificeCardId;
+  if (id === undefined) return null;
+  const amount = action.payload?.scoreConversionAdvancementAmount;
+  if (
+    typeof id !== "string" ||
+    typeof amount !== "number" ||
+    !Number.isSafeInteger(amount) ||
+    amount <= 0 ||
+    !action.costs.some((c) => c.trashInstalledCardId === id)
+  )
+    throw Error("card_action_installed_sacrifice_binding_invalid");
+  let target = installedIceActionTargetDetail(
+    view,
+    action,
+    presentations,
+    locale,
+    "",
+  );
+  if (!target) {
+    const fort = view.servers.find((s) =>
+      s.root.some((c) => c.instanceId === id),
+    );
+    const index = fort?.root.findIndex((c) => c.instanceId === id);
+    if (!fort || index === undefined || index < 0 || !fort.root[index]!.known)
+      throw Error("card_action_installed_sacrifice_target_missing");
+    const card = fort.root[index]!;
+    const title =
+      id === action.source
+        ? actionPresentationText(locale, "actionThisCard")
+        : (publicCardTitle(card.definitionId, presentations, locale) ??
+          card.title);
+    if (!title) throw Error("card_action_installed_sacrifice_title_missing");
+    target = `${localizedServerDisplayLabel(fort.id, locale)} · ${index + 1} · ${title}`;
+  }
+  return actionPresentationText(locale, "actionTrashForAdvancement", {
+    target,
+    amount,
+  });
+}
+
 export function boardCardActionLabel(
   view: PlayerView,
   action: LegalAction,
   cardPresentationsById?: PublicCardPresentationsById,
   locale: AppLocale = "de",
 ): string {
+  const sacrifice = installedCardSacrificeActionLabel(
+    view,
+    action,
+    cardPresentationsById,
+    locale,
+  );
+  if (sacrifice) return sacrifice;
   const postPassCounters = postPassCounterActionLabel(
     view,
     action,
@@ -4314,6 +4367,13 @@ export function runAwareActionButtonLabel(
   cardPresentationsById?: PublicCardPresentationsById,
   locale: AppLocale = "de",
 ): string {
+  const sacrifice = installedCardSacrificeActionLabel(
+    view,
+    action,
+    cardPresentationsById,
+    locale,
+  );
+  if (sacrifice) return sacrifice;
   const postPassCounters = postPassCounterActionLabel(
     view,
     action,

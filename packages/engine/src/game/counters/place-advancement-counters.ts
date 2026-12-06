@@ -24,11 +24,16 @@ export function placeAdvancementCounters(
   source: {
     sourceCardId: CardInstanceId;
     sourceDefinitionId: CardDefinitionId;
+    sourceServerId?: import("@netgrid/shared").ServerId;
   },
   effect: DistributeAdvancementCountersEffectImplementation,
   placements: readonly AdvancementPlacement[],
 ): void {
-  validateAdvancementPlacements(state, effect, placements);
+  validateAdvancementPlacements(state, effect, placements, {
+    ...(source.sourceServerId && source.sourceServerId !== "new_remote"
+      ? { sourceServerId: source.sourceServerId }
+      : {}),
+  });
   if (
     state.cardInstances[source.sourceCardId]?.definitionId !==
     source.sourceDefinitionId
