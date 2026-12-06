@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, it } from "vitest";
 import {
   applyAction,
+  CARD_DEFINITIONS_BY_ID,
   createGameAfterSetup,
   getLegalActions,
   hashState,
@@ -13,6 +14,7 @@ import {
   putCorpIceCopyOnServer,
   scoreCorpAgendaForTest,
   toRunnerTurn,
+  toRunnerTurnFromCorpMain,
 } from "../../../engine/src/test-fixtures/mechanic-smoke-fixtures";
 import { RealEngineFixtureBuilder } from "../evaluation/real-engine-fixture-builder";
 import decks from "../runner/hand-development/fixtures/wartungsfenster-test-decks.json";
@@ -24,6 +26,7 @@ import {
   runnerRunPathCreditBudgetWithVisiblePools,
 } from "../visible-run-analysis";
 import { visibleRunnerPathTraceContext } from "./trace-rules-profile-planning";
+import { runnerTerminalContestThreat } from "../runtime/runner-terminal-contest-threat";
 
 const matches = new Set<string>();
 afterEach(() => {
@@ -57,6 +60,8 @@ function fixture(
     secondIce?: boolean;
     secondBreaker?: boolean;
     badPublicity?: number;
+    publiclyScoredRemote?: boolean;
+    clicks?: number;
   } = {},
 ) {
   const runnerDeck: DeckDefinition = {
@@ -66,20 +71,39 @@ function fixture(
       c.id === 660 && options.secondBreaker ? { ...c, quantity: 2 } : c,
     ),
   };
-  let state = toRunnerTurn(
-    createGameAfterSetup({
-      seed: "finite-breaker-credit-loss",
-      matchId: `finite-breaker-credit-loss-${matches.size}-${options.credits ?? 17}-${!!options.secondIce}-${!!options.secondBreaker}`,
-      runnerDeck,
-      corpDeck: {
-        ...decks.decks.corp,
-        side: "corp",
-        cards: decks.decks.corp.cards.map((c) =>
-          c.id === 646 ? { ...c, quantity: 3 } : c,
-        ),
-      },
-    }),
-  );
+  let state = createGameAfterSetup({
+    seed: "finite-breaker-credit-loss",
+    matchId: `finite-breaker-credit-loss-${matches.size}-${options.credits ?? 17}-${!!options.secondIce}-${!!options.secondBreaker}`,
+    runnerDeck,
+    corpDeck: {
+      ...decks.decks.corp,
+      side: "corp",
+      cards: decks.decks.corp.cards.map((c) =>
+        c.id === 646 ? { ...c, quantity: 3 } : c,
+      ),
+    },
+  });
+  if (options.publiclyScoredRemote) {
+    state = nativeStep(
+      state,
+      getLegalActions(state, "corp").find((a) => a.type === "mandatory_draw")!,
+    );
+    RealEngineFixtureBuilder.forState(state).withCorpRemoteRoot(
+      "r2",
+      646,
+      CARD_DEFINITIONS_BY_ID[646]!.advancementRequirement!,
+    );
+    const agendaId = state.corp.servers.find((s) => s.id === "r2")!.root[0]!;
+    state = nativeStep(
+      state,
+      getLegalActions(state, "corp").find(
+        (a) => a.type === "score_agenda" && a.source === agendaId,
+      )!,
+    );
+    state = toRunnerTurnFromCorpMain(state);
+  } else {
+    state = toRunnerTurn(state);
+  }
   matches.add(state.matchId);
   const setup = RealEngineFixtureBuilder.forState(state);
   setup
@@ -91,7 +115,8 @@ function fixture(
     .withRunnerProgramInstalled(660)
     .withCorpRemoteRoot("r2", 667, 2)
     .withRezzedCorpIceOnServer("r2", 654);
-  for (let n = 0; n < 3; n++) scoreCorpAgendaForTest(state, 646);
+  for (let n = options.publiclyScoredRemote ? 1 : 0; n < 3; n++)
+    scoreCorpAgendaForTest(state, 646);
   state.corp.badPublicity = options.badPublicity ?? 0;
   if (options.secondIce) {
     const id = putCorpIceCopyOnServer(state, "r2", 654);
@@ -107,7 +132,7 @@ function fixture(
     state = nativeStep(state, install);
   }
   state.runner.credits = options.credits ?? 17;
-  state.runner.clicks = 4;
+  state.runner.clicks = options.clicks ?? 4;
   state.runner.memoryUsed = state.runner.rig.programs.length;
   if (options.maintained !== false)
     state.cardInstances[nightjar]!.maintenance = true;
@@ -186,7 +211,7 @@ function passToInnerEncounter(state: GameState) {
 
 describe("finite breaker sources before optional credit losses (SP-961)", () => {
   it("repairs for the terminal remote through its Coverage child, then really runs, breaks ETR, takes the loss and steals", () => {
-    const f = fixture();
+    const f = fixture({ publiclyScoredRemote: true });
     let state = f.state;
     const original = structuredClone(state);
     const before = f.input(state),
@@ -197,6 +222,19 @@ describe("finite breaker sources before optional credit losses (SP-961)", () => 
     });
     expect(remote.root[0]).not.toHaveProperty("definitionId");
     expect(before.playerView.opponent.agendaPoints).toBe(6);
+    expect(before.playerView.publicEvents).toContainEqual(
+      expect.objectContaining({
+        type: "score_agenda",
+        publicPayload: expect.objectContaining({
+          actor: "corp",
+          targets: expect.objectContaining({ scoredFromServerId: "r2" }),
+        }),
+      }),
+    );
+    expect(runnerTerminalContestThreat(before)).toMatchObject({
+      kind: "opponent_matchpoint",
+      remoteServerIds: ["r2"],
+    });
     const repairDecision = chooseAiAction(before);
     const first = repairDecision.decisionDebug?.planFirstDecision;
     const repair = before.legalActions.find(
@@ -212,6 +250,14 @@ describe("finite breaker sources before optional credit losses (SP-961)", () => 
       timeoutUsed: false,
     });
     expect(first?.selectedPlan?.moduleId).toBe("runner.rig_and_coverage");
+    expect(
+      first?.portfolio.find((p) => p.instanceId === first?.rootPlanInstanceId)
+        ?.moduleId,
+    ).toBe("runner.contest_remote");
+    expect(first?.selectedPlan?.parentInstanceId).toBe(
+      first?.rootPlanInstanceId,
+    );
+    expect(first?.priority?.effectiveClass).toBe("P2");
     expect(first?.route).toMatchObject({
       actionId: repair.actionId,
       stateVersion: state.stateVersion,
@@ -280,6 +326,60 @@ describe("finite breaker sources before optional credit losses (SP-961)", () => 
     );
     expect(replay.ok).toBe(true);
     expect(replay.actualFinalStateHash).toBe(hashState(state));
+  });
+
+  it("does not infer this terminal remote solely from Corp score totals", () => {
+    const f = fixture();
+    const input = f.input();
+    expect(input.playerView.opponent.agendaPoints).toBe(6);
+    expect(
+      input.playerView.servers.find((s) => s.id === "r2")!.root[0],
+    ).toMatchObject({
+      known: false,
+      advancementCounters: 2,
+    });
+    expect(runnerTerminalContestThreat(input)).toMatchObject({
+      kind: "opponent_matchpoint",
+      remoteServerIds: [],
+    });
+  });
+
+  it("runs directly with the active installed answer instead of creating another coverage preparation", () => {
+    const f = fixture({ publiclyScoredRemote: true, maintained: false });
+    const input = f.input();
+    expect(pathFor(f)).toMatchObject({ blocked: false, canReachAccess: true });
+    const decision = chooseAiAction(input);
+    const action = input.legalActions.find(
+      (a) => a.actionId === decision.actionId,
+    )!;
+    expect(action).toMatchObject({
+      type: "start_run",
+      payload: { serverId: "r2" },
+    });
+    const pf = decision.decisionDebug!.planFirstDecision!;
+    expect(pf.selectedPlan?.moduleId).toBe("runner.contest_remote");
+    expect(pf.rootPlanInstanceId).toBe(pf.leafExecutorInstanceId);
+    expect(nativeStep(f.state, action).run?.attackedServerId).toBe("r2");
+  });
+
+  it("does not repair for an immediate terminal run when the legal repair leaves no payable ETR break", () => {
+    const f = fixture({ publiclyScoredRemote: true, credits: 2, clicks: 2 });
+    const input = f.input();
+    const repair = input.legalActions.find(
+      (a) => a.type === "repair_card" && a.source === f.nightjar,
+    )!;
+    expect(repair).toBeDefined();
+    expect(repair.costs).toEqual([{ clicks: 1, credits: 2 }]);
+    expect(runnerTerminalContestThreat(input)).toMatchObject({
+      remoteServerIds: ["r2"],
+    });
+    const repaired = nativeStep(f.state, repair);
+    expect(repaired.runner).toMatchObject({ credits: 0, clicks: 1 });
+    expect(pathFor(f, repaired)).toMatchObject({
+      blocked: true,
+      canReachAccess: false,
+    });
+    expect(chooseAiAction(input).actionId).not.toBe(repair.actionId);
   });
 
   it("pays the ETR break before clamping a loss to the remaining actual money", () => {

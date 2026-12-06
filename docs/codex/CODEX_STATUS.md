@@ -860,9 +860,20 @@ Entwicklungsrecords. Sie ersetzt historische Gesamthashes und vollständige
 Angebotsreihenfolgen durch die relevanten Brett-, Kosten- und Ownerbedingungen.
 Die fünf betroffenen Consumer bestehen im aktuellen Hauptcheckout mit
 136 Tests; darunter sind 102 Fehlfälle des zuvor ausgewerteten AI-Shard-Laufs.
-Dies ist kein neuer Gesamtzähler der noch offenen Suite. Insbesondere die
-Breaker-Reparatur im terminalen Remote und die unquotierte Vorfinanzierung
-eines Runner-Ereignisses bleiben gesondert zu klären. Der
+Dies ist kein neuer Gesamtzähler der noch offenen Suite.
+Die Coverage-Ermittlung zählt gewartete Rigkarten inzwischen nicht mehr als
+aktive Breaker-Abdeckung. Ihr konkreter Bedarf erreicht damit den vorhandenen
+Reparatur-Owner. Der native Matchpoint-Fall bindet das öffentliche Scoring
+desselben Forts und führt Reparatur, Run, Break und Steal aus. Eine aktive
+Antwort und eine legale, danach aber nicht mehr finanzierbare Reparaturlinie
+sichern die Grenzen ab. 74 thematische Runner-Prüfungen in acht Dateien
+bestehen.
+Der überholte synthetische Ereignisfall ist durch native Kontrollen ersetzt:
+Ohne aktuelle garantierte Einnahmequote entsteht kein spezieller
+Vorfinanzierungsbedarf; nach tatsächlicher Finanzierung spielt der gebundene
+Handplan die nun legal angebotene Karte mit vollständiger Zahlung und Replay.
+Das ist kein Nachweis einer eigenständigen KI-Vorfinanzierung unquotierter
+Ereignisse. Der
 [Testvertrag](../architecture/test-tiers-and-package-boundaries-2026-07-10.md)
 führt die Anforderungen an aktuelle Modelle und native Fortsetzungen.
 
