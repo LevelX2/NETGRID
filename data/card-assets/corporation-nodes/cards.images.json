@@ -7,7 +7,7 @@
   "sourceSetIds": ["originalset-v1", "proteus", "classic"],
   "sourceRegistry": "@netgrid/catalog#createRuntimeCardsById",
   "frameSHA256": "cc9811da1b2e2b3a187a59ecb35cbc5126cbc315b4de5df0e9c63abbb0656642",
-  "rendererSHA256": "eba7d1c45d9024a783abde917e7305cf9255978e62a8cef2f90f982ac63374c7",
+  "rendererSHA256": "35299e20958b8121223a07adfa3a24d8899a0abc61ea7860294ae0cac89ced77",
   "cards": [
     {
       "cardId": 520,
