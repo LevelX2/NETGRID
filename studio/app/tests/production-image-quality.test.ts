@@ -13,6 +13,7 @@ import path from "node:path";
 import { test } from "node:test";
 import { crc32, deflateSync } from "node:zlib";
 import { publishProductionImageManifest } from "../src/production-runtime.ts";
+import { encodeFullCardImage } from "../../../packages/card-images/src/full-card-encoding.ts";
 
 const configuration = "scripts/card-image-manifests.json";
 const manifestFile = "data/card-assets/maintenance-window/cards.images.json";
@@ -36,7 +37,8 @@ const png = Buffer.concat([
   chunk("IDAT", deflateSync(Buffer.alloc((756 * 4 + 1) * 1056))),
   chunk("IEND", Buffer.alloc(0)),
 ]);
-const sha256 = createHash("sha256").update(png).digest("hex");
+const webp = await encodeFullCardImage(png);
+const sha256 = createHash("sha256").update(webp).digest("hex");
 
 for (const mode of ["grow", "replace", "missing-image", "wrong-count"] as const)
   test(`Kartenbildveröffentlichung verwendet die gemeinsame Aktivierung und erhält andere Familien: ${mode}`, async (t) => {
@@ -56,13 +58,22 @@ for (const mode of ["grow", "replace", "missing-image", "wrong-count"] as const)
     ])
       put(
         "scripts/" + script,
-        readFileSync(new URL("../../../scripts/" + script, import.meta.url)),
+        readFileSync(
+          new URL("../../../scripts/" + script, import.meta.url),
+          "utf8",
+        ).replace(
+          "../packages/card-images/src/full-card-encoding.ts",
+          new URL(
+            "../../../packages/card-images/src/full-card-encoding.ts",
+            import.meta.url,
+          ).href,
+        ),
       );
     const card = (family: string, id: number) => {
       const printingId = `${family}_${id}`;
       const face = (language: string) => {
-        const file = `generated-${family}/${printingId}-${language}-${sha256.slice(0, 16)}.png`;
-        put(`data/local-assets/card-images/${file}`, png);
+        const file = `generated-${family}/${printingId}-${language}-${sha256.slice(0, 16)}.webp`;
+        put(`data/local-assets/card-images/${file}`, webp);
         return { file, sha256 };
       };
       return {
