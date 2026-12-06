@@ -416,6 +416,11 @@ Ansicht oder außerhalb sowie Escape schließen sie. Das gilt auch für die
 Tisch-Bibliothek; Karten werden dort per Drag-and-drop hinzugefügt.
 Chronikgruppen behalten beim Voranstellen neuer Einträge den ältesten
 Eintrag als Teil ihres React-Schlüssels.
+Run-Gruppen zeigen vor dem Text dasselbe Fort-Symbol wie das Spielbrett für
+HQ, F&E, Archiv oder Zusatz-Fort. Die Identität stammt aus der öffentlichen
+`serverId` beziehungsweise bei Umleitung aus `selectedServerId` und bleibt
+für alle Einträge der Gruppe gebunden; Beschriftungen werden dafür nicht
+geparst. Ein- und Ausklappen bleibt über die gesamte Überschrift möglich.
 
 Die aktuelle Stufe hebt ihren Namen mit fetter Schrift und ihre Symbole
 mit höherer Deckkraft und Strichstärke hervor. Die zusätzliche Umrandung

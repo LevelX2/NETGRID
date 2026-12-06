@@ -11669,12 +11669,13 @@ section[data-testid="legal-actions"].cueHighlight {
   outline-offset: 2px;
 }
 
-.chronicleGroup.run::before {
-  content: "";
-  width: 10px;
-  height: 1px;
-  margin-left: -2px;
-  background: color-mix(in srgb, var(--chronicle-run), white 16%);
+.chronicleGroup .chronicleRunServerIcon {
+  flex: 0 0 auto;
+  width: 14px;
+  height: 14px;
+  border: 0;
+  background: none;
+  color: inherit;
 }
 
 .chronicleGroup svg {
