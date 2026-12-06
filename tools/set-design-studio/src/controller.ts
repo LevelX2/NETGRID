@@ -10,6 +10,7 @@ import { observeSdkUsage } from "./execution.ts";
 import { StudioStore } from "./store.ts";
 import { StudioError } from "./validation.ts";
 import { basicDesignCapacity } from "./basic-design-capacity.ts";
+import { stagesForProduction } from "./production-contract.ts";
 import { WorkerDeadline } from "./worker-deadline.ts";
 import type { ProductionSourceWait } from "./production-code-rebase.ts";
 import {
@@ -258,7 +259,11 @@ export class StudioController {
               sourceWait,
             );
           this.store.finish(task.id, token, output);
-          if (production && input.basicDesign!.production!.stage === "layout") {
+          if (
+            production &&
+            stagesForProduction(input.basicDesign!.production!).at(-1) ===
+              input.basicDesign!.production!.stage
+          ) {
             try {
               cleanupProduction(
                 input.basicDesign!.production!,

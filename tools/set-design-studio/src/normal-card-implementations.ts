@@ -109,12 +109,10 @@ export function registeredCardDefinitionIds(repository: string): number[] {
   return ids;
 }
 
-export function registeredMaintenanceWindowPrintings(repository: string) {
+export function registeredSetPrintings(repository: string, setId: string) {
   return registeredSources(repository)
     .filter((entry) =>
-      entry.sourcePath.startsWith(
-        "packages/cards/src/specs/maintenance-window/",
-      ),
+      entry.sourcePath.startsWith(`packages/cards/src/specs/${setId}/`),
     )
     .map((entry) => {
       const printed = readPrintedCardSpecBinding(
@@ -135,6 +133,10 @@ export function registeredMaintenanceWindowPrintings(repository: string) {
         collectorNumber: printings[0]!.collectorNumber!,
       };
     });
+}
+
+export function registeredMaintenanceWindowPrintings(repository: string) {
+  return registeredSetPrintings(repository, setId);
 }
 
 /** Current code presence only. This endpoint makes no test or game claim. */
@@ -163,7 +165,9 @@ export function normalCardImplementations(
     );
     const bytes = readFileSync(path.join(repository, ref.sourcePath));
     const body = new TextDecoder("utf-8", { fatal: true }).decode(bytes);
-    if (scope.kind === "all_studio_sets") {
+    // A registered set can contain both original imports and Studio cards.
+    // Only the latter claim a Studio revision, regardless of query scope.
+    {
       const syntax = ts.createSourceFile(
         ref.sourcePath,
         body,
@@ -184,6 +188,21 @@ export function normalCardImplementations(
           const source = fields.get("source"),
             reference = fields.get("reference");
           if (
+            reference &&
+            ts.isStringLiteralLike(reference) &&
+            reference.text.startsWith("studio:")
+          ) {
+            ensure(
+              source &&
+                ts.isStringLiteralLike(source) &&
+                source.text === "project_ruling",
+              "PRODUCTION_STUDIO_REFERENCE_INVALID",
+              `${ref.sourcePath}: Die Studiofreigabe ${reference.text} benötigt rules.references mit source: "project_ruling"; erhalten: ${source && ts.isStringLiteralLike(source) ? JSON.stringify(source.text) : "keine literale Quellenart"}. Korrigiere nur die Quellenklassifikation und erhalte die freigegebenen Druckfelder.`,
+              422,
+            );
+            studio = true;
+          }
+          if (
             source &&
             ts.isStringLiteralLike(source) &&
             source.text === "project_ruling"
@@ -192,7 +211,6 @@ export function normalCardImplementations(
               reference && ts.isStringLiteralLike(reference),
               `${ref.sourcePath}: Projektquellenreferenz ist kein Literal.`,
             );
-            if (reference.text.startsWith("studio:")) studio = true;
           }
         }
         ts.forEachChild(node, visit);
