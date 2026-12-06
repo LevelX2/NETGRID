@@ -205,6 +205,8 @@ const EN_ACTION_PRESENTATION_MESSAGES = {
   tooltipVariableSubtypeAria: "{card} is currently rezzed as {current}",
   tooltipVariableSubtype:
     "{card} is currently rezzed as {current}. Printed subtypes: {printed}.",
+  statusRunProhibitedUntilTurnEnd:
+    "{source}: No new runs on this fort until the end of this turn. The current run continues.",
   statusRunProhibited:
     "{source}: Runs on this server are currently prohibited because the Corp neither installed a card in or protecting this server nor advanced a card there during the relevant Corp turn. A suitable install or advancement allows runs again.",
   statusCostIncrease:
@@ -741,6 +743,8 @@ const DE_ACTION_PRESENTATION_MESSAGES: Record<
   tooltipVariableSubtypeAria: "{card} ist aktuell als {current} gerezzt",
   tooltipVariableSubtype:
     "{card} ist aktuell als {current} gerezzt. Gedruckte Subtypen: {printed}.",
+  statusRunProhibitedUntilTurnEnd:
+    "{source}: Bis Zugende sind keine neuen Runs auf dieses Fort erlaubt. Der laufende Run geht weiter.",
   statusRunProhibited:
     "{source}: Runs auf diesen Server sind derzeit gesperrt, weil die Korp im maßgeblichen Korpzug keine Karte in oder vor diesem Server installiert und dort keine Karte entwickelt hat. Nach einer passenden Installation oder Entwicklung ist der Run wieder erlaubt.",
   statusCostIncrease:
@@ -1281,6 +1285,8 @@ const FR_ACTION_PRESENTATION_MESSAGES: Record<
     "{card} est actuellement activée en tant que {current}",
   tooltipVariableSubtype:
     "{card} est actuellement activée en tant que {current}. Sous-types imprimés : {printed}.",
+  statusRunProhibitedUntilTurnEnd:
+    "{source} : aucun nouveau piratage de ce fort jusqu’à la fin du tour. Le piratage en cours continue.",
   statusRunProhibited:
     "{source} : les piratages de ce serveur sont interdits, car la Corpo n’a ni installé de carte dans ou devant ce serveur, ni avancé de carte là-bas pendant le tour concerné. Une installation ou un avancement approprié autorise à nouveau les piratages.",
   statusCostIncrease:

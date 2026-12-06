@@ -504,6 +504,10 @@ export type CardAccessEffectImplementation = {
 export type CardAccessEffectStepImplementation =
   | CardEffectImplementation
   | {
+      kind: "prohibit_accessed_fort_runs_until_turn_end";
+      visibility: Extract<EventVisibilityClass, "hidden_info_barrier">;
+    }
+  | {
       kind: "add_runner_counter";
       counterType: Extract<
         CounterType,
