@@ -14340,7 +14340,9 @@
           "visibility": "private_to_actor",
           "expiresAtStateVersion": 391
         }
-      ]
+      ],
+      "rulesFormatId": "unlimited",
+      "rulesFormatRevision": "classic-2026-12-06"
     },
     "eventTail": [
       {
@@ -17075,7 +17077,7 @@
     },
     "planningStateIdentity": {
       "stateVersion": 391,
-      "sideSafePlanningFingerprint": "fnv1a:7bd0a458"
+      "sideSafePlanningFingerprint": "fnv1a:ca476e55"
     },
     "ownDeckSnapshot": {
       "deckSnapshotId": "standard_standard_corp_salazar_toll_road_1.1.0",

@@ -3381,14 +3381,16 @@
       "accessCount": 2,
       "badPublicityCredits": 0,
       "approachedIceId": "cjq"
-    }
+    },
+    "rulesFormatId": "unlimited",
+    "rulesFormatRevision": "classic-2026-12-06"
   },
   "native": {
     "schemaVersion": "netgrid-ai-decision-checkpoint-replay-v1",
     "provenance": "reconstructed_from_persisted_decision_sources",
     "actor": "corp",
     "stateVersion": 10,
-    "stateHash": "fnv1a:ea2cddce",
+    "stateHash": "fnv1a:cbc0e325",
     "input": {
       "matchId": "match_6398906e76535a7f",
       "side": "corp",
@@ -4117,7 +4119,9 @@
               "cardId": "c3jx"
             }
           }
-        ]
+        ],
+        "rulesFormatId": "unlimited",
+        "rulesFormatRevision": "classic-2026-12-06"
       },
       "eventTail": [
         {
@@ -4519,7 +4523,7 @@
       },
       "planningStateIdentity": {
         "stateVersion": 10,
-        "sideSafePlanningFingerprint": "fnv1a:c7cb665c"
+        "sideSafePlanningFingerprint": "fnv1a:983f02d5"
       },
       "ownDeckSnapshot": {
         "deckSnapshotId": "standard_standard_corp_salazar_toll_road_1.1.0",
@@ -10898,5 +10902,6 @@
       "deckConsumersMatchPersistedProjection": true,
       "humanPrivateHandExcluded": true
     }
-  }
+  },
+  "testModel": {"kind":"controlled_current_rules_position","formatRevision":"classic-2026-12-06","sourceStateHashes":["fnv1a:ea2cddce"],"replayScope":"Native continuations start at this current-format position. provenance and sourceStateHashes refer to the unchanged original source; its prefix is not a replay of this position."}
 }

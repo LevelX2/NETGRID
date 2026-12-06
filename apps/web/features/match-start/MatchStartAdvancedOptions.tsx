@@ -1,4 +1,5 @@
 "use client";
+import type { RulesFormatId } from "@netgrid/shared";
 
 import { SlidersHorizontal } from "lucide-react";
 import type { TraceRulesProfile } from "@netgrid/shared";
@@ -32,10 +33,12 @@ type DeckSlotSource = "snapshot" | "local" | "random_standard";
 type MatchStartLocalDeck = {
   deckId: string;
   name: string;
+  formatReports?: import("@netgrid/decks").DeckFormatReport[];
   side: "runner" | "corp";
 };
 
 export function MatchStartAdvancedOptions({
+  rulesFormatId,
   useSecondaryDeckSlots,
   isHumanVsHuman,
   isHumanVsAi,
@@ -88,6 +91,7 @@ export function MatchStartAdvancedOptions({
   onOpenStandardDeck,
   onOpenLocalDeck,
 }: {
+  rulesFormatId: RulesFormatId | undefined;
   isHumanVsHuman: boolean;
   useSecondaryDeckSlots: boolean;
   isHumanVsAi: boolean;
@@ -375,6 +379,8 @@ export function MatchStartAdvancedOptions({
         <div className="deckSlotGrid advancedDeckSlots">
           <>
             <DeckSlotSelect
+              rulesFormatId={rulesFormatId}
+              requireAiSupported={hasAiOpponent}
               label={
                 isAiVsAiSeries
                   ? t("aiBRunnerDeck")
@@ -396,6 +402,8 @@ export function MatchStartAdvancedOptions({
               onOpenLocalDeck={onOpenLocalDeck}
             />
             <DeckSlotSelect
+              rulesFormatId={rulesFormatId}
+              requireAiSupported={hasAiOpponent}
               label={
                 isAiVsAiSeries
                   ? t("aiBCorpDeck")

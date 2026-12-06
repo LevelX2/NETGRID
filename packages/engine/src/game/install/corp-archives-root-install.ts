@@ -1,5 +1,6 @@
 import type {
   CardInstanceId,
+  ChoiceRequest,
   CorpArchivesRootInstallQuote,
   CorpServer,
   GameState,
@@ -57,11 +58,7 @@ export function corpArchivesRootInstallOptions(
       continue;
     const definition = host.cards.definitionFor(cardId);
     if (definition.type !== "asset" && definition.type !== "upgrade") continue;
-    if (
-      host.cards.isUniqueCard(definition) &&
-      host.cards.hasInstalledUniqueCardDefinition("corp", definition.id)
-    )
-      continue;
+
     const mandatoryRezOnInstall =
       host.servers.rootInstallRezzesOnInstall(definition);
     const normalInstallCredits = mandatoryRezOnInstall
@@ -220,7 +217,8 @@ export function installCorpRootFromFaceupArchives(
   return {
     publicPayload: {
       archivesRootInstalled: true,
-      sourceDefinitionId: definitionFor(host.state, quote.sourceCardInstanceId).id,
+      sourceDefinitionId: definitionFor(host.state, quote.sourceCardInstanceId)
+        .id,
       targetCardDefinitionId: quote.targetDefinitionId,
       targetCardInstanceId: quote.targetCardInstanceId,
       serverId: installedServer.id,
@@ -321,6 +319,25 @@ export function openCorpArchivesRootRezChoice(
       { id: "decline", label: "Ungerezzt lassen", value: "decline" },
     ],
   };
+}
+
+/** Unique resolves before this optional rez. Requote the actual surviving target. */
+export function resumeCorpArchivesRootRezAfterUnique(
+  state: GameState,
+  choice: ChoiceRequest,
+  originAction: LegalAction,
+  trashedIds: readonly CardInstanceId[],
+): void {
+  const continuation = choice.continuation;
+  if (
+    choice.source !== "corp.archives_root_install_rez" ||
+    continuation?.family !== "corp_archives_root_install_rez" ||
+    !archivesRootRezOriginMatches(state, originAction, continuation)
+  )
+    throw Error("ARCHIVES_UNIQUE_CONTINUATION_BINDING_INVALID");
+  // Its installation succeeded, then Unique legally trashed this exact copy.
+  if (trashedIds.includes(continuation.targetCardInstanceId)) return;
+  openCorpArchivesRootRezChoice(state, continuation);
 }
 
 export type CorpArchivesRootRezHost = {

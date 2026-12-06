@@ -67,6 +67,8 @@ function makeState(
           iceIndex: options.positionIceIndex ?? iceIds.length - 1,
         };
   return {
+    rulesFormatId: "unlimited",
+    rulesFormatRevision: "classic-2026-12-06",
     stateVersion: 12,
     activeSide: "runner",
     phase: "run",

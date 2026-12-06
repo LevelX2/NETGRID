@@ -272,6 +272,10 @@ const EN_ACTION_PRESENTATION_MESSAGES = {
   choiceBid: "Bid {amount} {credits}",
   choicePromptRunnerDrawTax: "City Surveillance: pay 1 credit or take 1 tag?",
   choicePromptGenericSelectCards: "Select cards",
+  choicePromptUniqueCleanup: "Choose the Unique copy to keep; trash the others",
+  choiceUniqueKeepCopy: "{card}: keep copy {amount}",
+  choiceUniqueKeepNew: "{card}: keep newly installed copy {amount}",
+  choiceUniqueKeepExisting: "{card}: keep existing copy {amount}",
   choiceTurnStartOrderTitle: "Start-of-turn effects",
   choicePromptTurnStartOrder:
     "Several effects are due at the start of your turn. Which should resolve next?",
@@ -819,6 +823,11 @@ const DE_ACTION_PRESENTATION_MESSAGES: Record<
   choicePromptRunnerDrawTax:
     "City Surveillance: 1 Credit zahlen oder 1 Tag nehmen?",
   choicePromptGenericSelectCards: "Karten auswählen",
+  choicePromptUniqueCleanup:
+    "Unique-Kopie zum Behalten wählen; die übrigen werden getrasht",
+  choiceUniqueKeepCopy: "{card}: Kopie {amount} behalten",
+  choiceUniqueKeepNew: "{card}: neu installierte Kopie {amount} behalten",
+  choiceUniqueKeepExisting: "{card}: vorhandene Kopie {amount} behalten",
   choiceTurnStartOrderTitle: "Effekte am Zugbeginn",
   choicePromptTurnStartOrder:
     "Mehrere Effekte werden zu Beginn deines Zugs ausgelöst. Welcher soll als Nächstes aufgelöst werden?",
@@ -1369,6 +1378,11 @@ const FR_ACTION_PRESENTATION_MESSAGES: Record<
   choicePromptRunnerDrawTax:
     "City Surveillance : payer 1 crédit ou prendre 1 tag ?",
   choicePromptGenericSelectCards: "Choisir des cartes",
+  choicePromptUniqueCleanup:
+    "Choisir l’exemplaire Unique à conserver ; détruire les autres",
+  choiceUniqueKeepCopy: "{card} : conserver l’exemplaire {amount}",
+  choiceUniqueKeepNew: "{card} : conserver le nouvel exemplaire {amount}",
+  choiceUniqueKeepExisting: "{card} : conserver l’exemplaire existant {amount}",
   choiceTurnStartOrderTitle: "Effets de début de tour",
   choicePromptTurnStartOrder:
     "Plusieurs effets se déclenchent au début de votre tour. Lequel résoudre ensuite ?",

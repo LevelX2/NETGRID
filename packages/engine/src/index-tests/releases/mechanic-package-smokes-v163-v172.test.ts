@@ -206,12 +206,14 @@ describe("V1.6.3 Mechanikpaket C", () => {
       rezCost: 7,
       strength: 3,
     });
-    expect(
-      CARD_DEFINITIONS_BY_ID[562],
-    ).toMatchObject({ rezCost: 2, trashCost: 1 });
-    expect(
-      CARD_DEFINITIONS_BY_ID[583],
-    ).toMatchObject({ rezCost: 0, trashCost: 6 });
+    expect(CARD_DEFINITIONS_BY_ID[562]).toMatchObject({
+      rezCost: 2,
+      trashCost: 1,
+    });
+    expect(CARD_DEFINITIONS_BY_ID[583]).toMatchObject({
+      rezCost: 0,
+      trashCost: 6,
+    });
   });
 
   it("validates V1.6.3 smoke decks and keeps previous card releases available", () => {
@@ -228,17 +230,11 @@ describe("V1.6.3 Mechanikpaket C", () => {
     expect(corpValidation.ok).toBe(true);
     expect(corpValidation.errors).toEqual([]);
     expect(state.baseline.engineSchemaVersion).toBe("0.99.0");
-    expect(
-      CARD_DEFINITIONS_BY_ID[553],
-    ).toBeDefined();
+    expect(CARD_DEFINITIONS_BY_ID[553]).toBeDefined();
   });
 
   it("resolves trash-program ICE subroutines deterministically and replay-safe", () => {
-    const cases = [
-      445,
-      479,
-      485,
-    ] as const;
+    const cases = [445, 479, 485] as const;
 
     for (const iceDefinitionId of cases) {
       let state = toRunnerTurn(
@@ -246,8 +242,7 @@ describe("V1.6.3 Mechanikpaket C", () => {
       );
       installRunnerProgramForTest(state, 226);
       const installedProgramId = state.runner.rig.programs.find(
-        (id) =>
-          state.cardInstances[id]?.definitionId === 226,
+        (id) => state.cardInstances[id]?.definitionId === 226,
       );
       expect(installedProgramId).toBeDefined();
       putCorpIceOnServer(state, "rd", iceDefinitionId);
@@ -314,10 +309,7 @@ describe("V1.6.3 Mechanikpaket C", () => {
     state.corp.credits = 40;
     state.corp.clicks = 3;
     state.corp.maxHandSize = 100;
-    const upgradeId = moveCorpCardToHq(
-      state,
-      562,
-    );
+    const upgradeId = moveCorpCardToHq(state, 562);
     const agendaId = moveCorpCardToHq(state, 588);
     const assetId = moveCorpCardToHq(state, 594);
     const upgradeTargets = getLegalActions(state, "corp")
@@ -420,10 +412,7 @@ describe("V1.6.3 Mechanikpaket C", () => {
     );
     rdState.corp.credits = 40;
     rdState.corp.clicks = 3;
-    const rdUpgradeId = moveCorpCardToHq(
-      rdState,
-      562,
-    );
+    const rdUpgradeId = moveCorpCardToHq(rdState, 562);
     rdState = apply(
       rdState,
       "corp",
@@ -447,10 +436,7 @@ describe("V1.6.3 Mechanikpaket C", () => {
     );
     strengthState.corp.credits = 40;
     strengthState.corp.maxHandSize = 100;
-    putCorpRootInRemote(
-      strengthState,
-      562,
-    );
+    putCorpRootInRemote(strengthState, 562);
     putCorpIceOnServer(strengthState, "r1", 444);
     putCorpIceOnServer(strengthState, "rd", 445);
     strengthState = apply(
@@ -458,8 +444,7 @@ describe("V1.6.3 Mechanikpaket C", () => {
       "corp",
       (action) =>
         action.type === "rez_card" &&
-        sourceDefinition(strengthState, action) ===
-          562,
+        sourceDefinition(strengthState, action) === 562,
     );
     strengthState = apply(
       strengthState,
@@ -519,16 +504,11 @@ describe("V1.6.3 Mechanikpaket C", () => {
       "corp",
       (action) =>
         action.type === "install_card" &&
-        sourceDefinition(tokyoState, action) ===
-          583,
+        sourceDefinition(tokyoState, action) === 583,
     );
     const firstRegionId = tokyoState.corp.servers
       .find((server) => server.id === "r1")
-      ?.root.find(
-        (id) =>
-          tokyoState.cardInstances[id]?.definitionId ===
-          583,
-      );
+      ?.root.find((id) => tokyoState.cardInstances[id]?.definitionId === 583);
     expect(firstRegionId).toBeDefined();
     if (firstRegionId) {
       expect(tokyoState.cardInstances[firstRegionId]?.rezzed).toBe(true);
@@ -536,9 +516,7 @@ describe("V1.6.3 Mechanikpaket C", () => {
     }
     const secondRegionId =
       Object.entries(tokyoState.cardInstances).find(
-        ([id, card]) =>
-          card.definitionId === 583 &&
-          id !== firstRegionId,
+        ([id, card]) => card.definitionId === 583 && id !== firstRegionId,
       )?.[0] ?? "";
     expect(secondRegionId).not.toBe("");
     if (secondRegionId) {
@@ -556,8 +534,7 @@ describe("V1.6.3 Mechanikpaket C", () => {
       "corp",
       (action) =>
         action.type === "install_card" &&
-        sourceDefinition(tokyoState, action) ===
-          583 &&
+        sourceDefinition(tokyoState, action) === 583 &&
         action.payload?.serverId === "r1",
     );
     if (firstRegionId) {
@@ -566,9 +543,7 @@ describe("V1.6.3 Mechanikpaket C", () => {
     const regionCountInRemote = tokyoState.corp.servers
       .find((server) => server.id === "r1")
       ?.root.filter(
-        (id) =>
-          tokyoState.cardInstances[id]?.definitionId ===
-          583,
+        (id) => tokyoState.cardInstances[id]?.definitionId === 583,
       ).length;
     expect(regionCountInRemote).toBe(1);
     putCorpIceOnServer(tokyoState, "r1", 445);
@@ -642,20 +617,12 @@ describe("V1.7.0 Mechanikpaket D", () => {
       installCost: 3,
       memoryCost: 1,
     });
-    expect(
-      CARD_DEFINITIONS_BY_ID[375],
-    ).toMatchObject({
+    expect(CARD_DEFINITIONS_BY_ID[375]).toMatchObject({
       installCost: 6,
     });
-    expect(
-      CARD_DEFINITIONS_BY_ID[392]?.subtypes,
-    ).toContain("unique");
-    expect(CARD_DEFINITIONS_BY_ID[233]?.subtypes).toContain(
-      "worm",
-    );
-    expect(CARD_DEFINITIONS_BY_ID[286]?.subtypes).toContain(
-      "worm",
-    );
+    expect(CARD_DEFINITIONS_BY_ID[392]?.subtypes).toContain("unique");
+    expect(CARD_DEFINITIONS_BY_ID[233]?.subtypes).toContain("worm");
+    expect(CARD_DEFINITIONS_BY_ID[286]?.subtypes).toContain("worm");
   });
 
   it("validates V1.7.0 smoke decks and keeps previous releases available", () => {
@@ -672,9 +639,7 @@ describe("V1.7.0 Mechanikpaket D", () => {
     expect(corpValidation.ok).toBe(true);
     expect(corpValidation.errors).toEqual([]);
     expect(state.baseline.engineSchemaVersion).toBe("0.99.0");
-    expect(
-      CARD_DEFINITIONS_BY_ID[583],
-    ).toBeDefined();
+    expect(CARD_DEFINITIONS_BY_ID[583]).toBeDefined();
   });
 
   it("hosts programs on Succubus without MU cost and trashes hosted programs when the daemon is trashed", () => {
@@ -729,8 +694,7 @@ describe("V1.7.0 Mechanikpaket D", () => {
       state,
       "corp",
       (action) =>
-        action.type === "rez_ice" &&
-        sourceDefinition(state, action) === 445,
+        action.type === "rez_ice" && sourceDefinition(state, action) === 445,
     );
     state = apply(state, "runner", (action) => action.type === "continue_run");
     state = applyChoice(state, "corp", `card_${succubusId}`);
@@ -772,8 +736,7 @@ describe("V1.7.0 Mechanikpaket D", () => {
         sourceDefinition(noisyState, action) === 248,
     );
     const jackhammerId = noisyState.runner.rig.programs.find(
-      (id) =>
-        noisyState.cardInstances[id]?.definitionId === 248,
+      (id) => noisyState.cardInstances[id]?.definitionId === 248,
     );
     noisyState.runner.credits = 0;
     putCorpIceOnServer(noisyState, "rd", 444);
@@ -820,12 +783,10 @@ describe("V1.7.0 Mechanikpaket D", () => {
         sourceDefinition(nonNoisyState, action) === 233,
     );
     const cloakId = nonNoisyState.runner.rig.programs.find(
-      (id) =>
-        nonNoisyState.cardInstances[id]?.definitionId === 223,
+      (id) => nonNoisyState.cardInstances[id]?.definitionId === 223,
     );
     const dwarfId = nonNoisyState.runner.rig.programs.find(
-      (id) =>
-        nonNoisyState.cardInstances[id]?.definitionId === 233,
+      (id) => nonNoisyState.cardInstances[id]?.definitionId === 233,
     );
     nonNoisyState.runner.credits = 0;
     putCorpIceOnServer(nonNoisyState, "rd", 444);
@@ -865,7 +826,7 @@ describe("V1.7.0 Mechanikpaket D", () => {
     }
   });
 
-  it("enforces unique deck/install rules and resolves Smith's Pawnshop start-of-turn choice with Floating Runner BBS income", () => {
+  it("allows duplicate Unique deck cards, resolves installation cleanup and Smith's Pawnshop with Floating Runner BBS income", () => {
     const invalidUniqueDeck: DeckDefinition = {
       id: "onr_v1_runner_v170_unique_invalid",
       name: "O:NR V1.7.0 Unique Invalid",
@@ -879,8 +840,7 @@ describe("V1.7.0 Mechanikpaket D", () => {
     const invalidValidation = validateDeckDefinition(invalidUniqueDeck, {
       expectedSide: "runner",
     });
-    expect(invalidValidation.ok).toBe(false);
-    expect(invalidValidation.errors.join(" ")).toMatch(/unique card/i);
+    expect(invalidValidation.ok).toBe(true);
 
     const runtimeUniqueDeck: DeckDefinition = {
       id: "onr_v1_runner_v170_unique_runtime",
@@ -910,12 +870,26 @@ describe("V1.7.0 Mechanikpaket D", () => {
         action.type === "install_card" &&
         sourceDefinition(uniqueState, action) === 392,
     );
+    moveRunnerCardCopyToGrip(uniqueState, 392);
     const duplicateInstall = getLegalActions(uniqueState, "runner").find(
       (action) =>
         action.type === "install_card" &&
         sourceDefinition(uniqueState, action) === 392,
     );
-    expect(duplicateInstall).toBeUndefined();
+    expect(duplicateInstall).toBeDefined();
+    uniqueState = apply(
+      uniqueState,
+      "runner",
+      (action) => action.actionId === duplicateInstall!.actionId,
+    );
+    expect(uniqueState.pendingChoice?.source).toBe("rules.unique_cleanup");
+    const keepOption = uniqueState.pendingChoice!.options[0]!;
+    uniqueState = applyChoice(uniqueState, "runner", keepOption.id);
+    expect(
+      uniqueState.runner.rig.resources.filter(
+        (id) => uniqueState.cardInstances[id]!.definitionId === 392,
+      ),
+    ).toHaveLength(1);
 
     let smithState = toRunnerTurn(
       createGameAfterSetup({
@@ -923,10 +897,7 @@ describe("V1.7.0 Mechanikpaket D", () => {
         baseline: CURRENT_RULES_BASELINE,
         runnerDeck: {
           ...ONR_V1_7_0_RUNNER_DECK,
-          cards: [
-            { id: 384, quantity: 1 },
-            ...ONR_V1_7_0_RUNNER_DECK.cards,
-          ],
+          cards: [{ id: 384, quantity: 1 }, ...ONR_V1_7_0_RUNNER_DECK.cards],
         },
         corpDeck: ONR_V1_7_0_CORP_DECK,
         agendaPointsToWin: 7,
@@ -942,8 +913,7 @@ describe("V1.7.0 Mechanikpaket D", () => {
       "runner",
       (action) =>
         action.type === "install_card" &&
-        sourceDefinition(smithState, action) ===
-          375,
+        sourceDefinition(smithState, action) === 375,
     );
     smithState = apply(
       smithState,
@@ -964,8 +934,7 @@ describe("V1.7.0 Mechanikpaket D", () => {
       "runner",
       (action) =>
         action.type === "install_card" &&
-        sourceDefinition(smithState, action) ===
-          384,
+        sourceDefinition(smithState, action) === 384,
     );
     const creditsBeforeStartTurn = smithState.runner.credits;
     const randomCounterBeforeStartTurn = smithState.randomCounter;
@@ -998,8 +967,7 @@ describe("V1.7.0 Mechanikpaket D", () => {
     const smithOrderOption = smithState.pendingChoice?.options.find(
       (option) =>
         typeof option.value === "string" &&
-        smithState.cardInstances[option.value]?.definitionId ===
-          392,
+        smithState.cardInstances[option.value]?.definitionId === 392,
     )?.id;
     if (!smithOrderOption) throw new Error("Smith-Startzugoption fehlt.");
     smithState = applyChoice(smithState, "runner", smithOrderOption);
@@ -1014,15 +982,12 @@ describe("V1.7.0 Mechanikpaket D", () => {
       smithState.pendingChoice?.options.find(
         (option) =>
           typeof option.value === "string" &&
-          smithState.cardInstances[option.value]?.definitionId ===
-            384,
+          smithState.cardInstances[option.value]?.definitionId === 384,
       )?.id ?? "pass";
     smithState = applyChoice(smithState, "runner", questOption);
     expect(
       smithState.runner.heap.some(
-        (id) =>
-          smithState.cardInstances[id]?.definitionId ===
-          384,
+        (id) => smithState.cardInstances[id]?.definitionId === 384,
       ),
     ).toBe(true);
     expect(smithState.randomCounter).toBe(randomCounterBeforeStartTurn);
@@ -1048,20 +1013,12 @@ describe("V1.7.1 Mechanikpaket E", () => {
         "playable_mvp",
       );
     }
-    expect(
-      CARD_DEFINITIONS_BY_ID[326],
-    ).toMatchObject({ cost: 1 });
-    expect(
-      CARD_DEFINITIONS_BY_ID[318],
-    ).toMatchObject({
+    expect(CARD_DEFINITIONS_BY_ID[326]).toMatchObject({ cost: 1 });
+    expect(CARD_DEFINITIONS_BY_ID[318]).toMatchObject({
       cost: 0,
     });
-    expect(
-      CARD_DEFINITIONS_BY_ID[330],
-    ).toMatchObject({ cost: 0 });
-    expect(
-      CARD_DEFINITIONS_BY_ID[296],
-    ).toMatchObject({ cost: 1 });
+    expect(CARD_DEFINITIONS_BY_ID[330]).toMatchObject({ cost: 0 });
+    expect(CARD_DEFINITIONS_BY_ID[296]).toMatchObject({ cost: 1 });
     expect(CARD_DEFINITIONS_BY_ID[341]).toMatchObject({
       installCost: 4,
     });
@@ -1087,14 +1044,8 @@ describe("V1.7.1 Mechanikpaket E", () => {
   it("resolves Temple Microcode Outlet as hidden-zone stack search and deterministic shuffle", () => {
     let state = toRunnerTurn(v171CardReleaseGame("v171-temple-search"));
     state.runner.credits = 20;
-    const templeId = moveRunnerCardToGrip(
-      state,
-      326,
-    );
-    const selectedProgram = putRunnerCardOnTopOfStack(
-      state,
-      248,
-    );
+    const templeId = moveRunnerCardToGrip(state, 326);
+    const selectedProgram = putRunnerCardOnTopOfStack(state, 248);
     const randomBefore = state.randomDrawRecords.length;
 
     state = apply(
@@ -1103,8 +1054,7 @@ describe("V1.7.1 Mechanikpaket E", () => {
       (action) =>
         action.type === "play_event" &&
         String(action.payload?.cardId) === templeId &&
-        sourceDefinition(state, action) ===
-          326,
+        sourceDefinition(state, action) === 326,
     );
     expect(
       state.pendingChoice?.source.startsWith("p3_37.search_stack_to_grip"),
@@ -1231,8 +1181,7 @@ describe("V1.7.1 Mechanikpaket E", () => {
       "runner",
       (action) =>
         action.type === "play_event" &&
-        sourceDefinition(weatherState, action) ===
-          330 &&
+        sourceDefinition(weatherState, action) === 330 &&
         action.payload?.serverId === "hq",
     );
     expect(weatherState.run).toBeUndefined();
@@ -1280,8 +1229,7 @@ describe("V1.7.1 Mechanikpaket E", () => {
       "runner",
       (action) =>
         action.type === "play_event" &&
-        sourceDefinition(weatherIceState, action) ===
-          330,
+        sourceDefinition(weatherIceState, action) === 330,
     );
     expect(weatherIceState.timingPoint).toBe("run.approach_ice");
     weatherIceState = apply(
@@ -1326,17 +1274,13 @@ describe("V1.7.1 Mechanikpaket E", () => {
     );
     weatherLowCreditsState.runner.credits = 20;
     weatherLowCreditsState.corp.credits = 2;
-    moveRunnerCardToGrip(
-      weatherLowCreditsState,
-      330,
-    );
+    moveRunnerCardToGrip(weatherLowCreditsState, 330);
     weatherLowCreditsState = apply(
       weatherLowCreditsState,
       "runner",
       (action) =>
         action.type === "play_event" &&
-        sourceDefinition(weatherLowCreditsState, action) ===
-          330,
+        sourceDefinition(weatherLowCreditsState, action) === 330,
     );
     expect(weatherLowCreditsState.corp.credits).toBe(0);
     expect(weatherLowCreditsState.eventLog.at(-1)?.publicPayload).toMatchObject(
@@ -1354,10 +1298,7 @@ describe("V1.7.1 Mechanikpaket E", () => {
     );
     failedWeatherState.runner.credits = 20;
     failedWeatherState.corp.credits = 10;
-    moveRunnerCardToGrip(
-      failedWeatherState,
-      330,
-    );
+    moveRunnerCardToGrip(failedWeatherState, 330);
     const failedWeatherIceId = putCorpIceOnServer(
       failedWeatherState,
       "hq",
@@ -1369,8 +1310,7 @@ describe("V1.7.1 Mechanikpaket E", () => {
       "runner",
       (action) =>
         action.type === "play_event" &&
-        sourceDefinition(failedWeatherState, action) ===
-          330,
+        sourceDefinition(failedWeatherState, action) === 330,
     );
     failedWeatherState = apply(
       failedWeatherState,
@@ -1403,10 +1343,7 @@ describe("V1.7.1 Mechanikpaket E", () => {
         runnerDeck: {
           ...ONR_V1_7_1_RUNNER_DECK,
           id: "v171_edited_shipping_fall_guy_runner",
-          cards: [
-            { id: 373, quantity: 1 },
-            ...ONR_V1_7_1_RUNNER_DECK.cards,
-          ],
+          cards: [{ id: 373, quantity: 1 }, ...ONR_V1_7_1_RUNNER_DECK.cards],
         },
         corpDeck: ONR_V1_7_1_CORP_DECK,
         agendaPointsToWin: 7,
@@ -1418,10 +1355,7 @@ describe("V1.7.1 Mechanikpaket E", () => {
       manifestsState,
       373,
     );
-    moveRunnerCardToGrip(
-      manifestsState,
-      296,
-    );
+    moveRunnerCardToGrip(manifestsState, 296);
     const runnerCreditsBefore = manifestsState.runner.credits;
     const corpHqBefore = manifestsState.corp.hq.length;
     const corpRdBefore = manifestsState.corp.rd.length;
@@ -1432,8 +1366,7 @@ describe("V1.7.1 Mechanikpaket E", () => {
       "runner",
       (action) =>
         action.type === "play_event" &&
-        sourceDefinition(manifestsState, action) ===
-          296 &&
+        sourceDefinition(manifestsState, action) === 296 &&
         action.payload?.serverId === "hq",
     );
     expect(manifestsState.run).toBeDefined();
@@ -1494,22 +1427,15 @@ describe("V1.7.1 Mechanikpaket E", () => {
     );
     noCreditsState.runner.credits = 20;
     noCreditsState.corp.credits = 0;
-    moveRunnerCardToGrip(
-      noCreditsState,
-      296,
-    );
-    const hqCardId = moveCorpCardToHq(
-      noCreditsState,
-      596,
-    );
+    moveRunnerCardToGrip(noCreditsState, 296);
+    const hqCardId = moveCorpCardToHq(noCreditsState, 596);
     keepOnlyCorpHqCard(noCreditsState, hqCardId);
     noCreditsState = apply(
       noCreditsState,
       "runner",
       (action) =>
         action.type === "play_event" &&
-        sourceDefinition(noCreditsState, action) ===
-          296 &&
+        sourceDefinition(noCreditsState, action) === 296 &&
         action.payload?.serverId === "hq",
     );
     expect(noCreditsState.run?.breach?.serverId).toBe("hq");
@@ -1530,8 +1456,7 @@ describe("V1.7.1 Mechanikpaket E", () => {
       "runner",
       (action) =>
         action.type === "play_event" &&
-        sourceDefinition(kilroyState, action) ===
-          308 &&
+        sourceDefinition(kilroyState, action) === 308 &&
         action.payload?.serverId === "rd",
     );
     kilroyState = apply(
@@ -1613,27 +1538,17 @@ describe("V1.7.2 Mechanikpaket F", () => {
         "playable_mvp",
       );
     }
-    expect(
-      CARD_DEFINITIONS_BY_ID[495],
-    ).toMatchObject({
+    expect(CARD_DEFINITIONS_BY_ID[495]).toMatchObject({
       cost: 0,
     });
-    expect(
-      CARD_DEFINITIONS_BY_ID[496],
-    ).toMatchObject({
+    expect(CARD_DEFINITIONS_BY_ID[496]).toMatchObject({
       cost: 2,
     });
-    expect(
-      CARD_DEFINITIONS_BY_ID[498],
-    ).toMatchObject({ cost: 1 });
-    expect(
-      CARD_DEFINITIONS_BY_ID[370],
-    ).toMatchObject({
+    expect(CARD_DEFINITIONS_BY_ID[498]).toMatchObject({ cost: 1 });
+    expect(CARD_DEFINITIONS_BY_ID[370]).toMatchObject({
       installCost: 0,
     });
-    expect(
-      CARD_DEFINITIONS_BY_ID[391],
-    ).toMatchObject({ installCost: 8 });
+    expect(CARD_DEFINITIONS_BY_ID[391]).toMatchObject({ installCost: 8 });
   });
 
   it("validates V1.7.2 smoke decks and keeps previous releases available", () => {
@@ -1793,8 +1708,7 @@ describe("V1.7.2 Mechanikpaket F", () => {
       state,
       "corp",
       (action) =>
-        action.type === "rez_ice" &&
-        sourceDefinition(state, action) === 444,
+        action.type === "rez_ice" && sourceDefinition(state, action) === 444,
     );
     state = apply(state, "runner", (action) => action.type === "continue_run");
     state = apply(
@@ -1863,8 +1777,7 @@ describe("V1.7.2 Mechanikpaket F", () => {
       "runner",
       (action) =>
         action.type === "install_card" &&
-        sourceDefinition(state, action) ===
-          391,
+        sourceDefinition(state, action) === 391,
     );
     state = apply(
       state,
@@ -1884,8 +1797,7 @@ describe("V1.7.2 Mechanikpaket F", () => {
       "corp",
       (action) =>
         action.type === "play_operation" &&
-        sourceDefinition(state, action) ===
-          498,
+        sourceDefinition(state, action) === 498,
     );
     expect(state.pendingChoice).toMatchObject({
       side: "corp",
@@ -1923,14 +1835,8 @@ describe("V1.7.2 Mechanikpaket F", () => {
     state.runner.credits = 30;
     state.runner.tags = 5;
     state.runner.clicks = 10;
-    const danshiId = moveRunnerCardToGrip(
-      state,
-      370,
-    );
-    const siliconId = moveRunnerCardToGrip(
-      state,
-      391,
-    );
+    const danshiId = moveRunnerCardToGrip(state, 370);
+    const siliconId = moveRunnerCardToGrip(state, 391);
     state = apply(
       state,
       "runner",

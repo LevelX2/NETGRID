@@ -53,12 +53,6 @@ export function buildRunnerGripHardwareInstallActions(
     definition.type !== "hardware" ||
     (spendAction && state.runner.clicks < 1) ||
     !runnerInstallCapabilitiesMet(state, definition) ||
-    (host.cards.isUniqueCard(definition) &&
-      host.cards.hasInstalledUniqueCardDefinition(
-        state,
-        "runner",
-        definition.id,
-      )) ||
     state.runner.credits +
       host.runner.runnerCostPenaltySupportCreditCapacity(state) <
       runnerInstallCreditCost(state, id)

@@ -15534,5 +15534,7 @@
     "corp": {
       "thought": 2
     }
-  }
+  },
+  "rulesFormatId": "unlimited",
+  "rulesFormatRevision": "classic-2026-12-06"
 }

@@ -18,6 +18,8 @@ function stateAtServer(
 ): GameState {
   const attackedServerId = input.attackedServerId ?? "r1";
   return {
+    rulesFormatId: "unlimited",
+    rulesFormatRevision: "classic-2026-12-06",
     matchId: "match_1",
     stateVersion: 1,
     activeSide: "corp",

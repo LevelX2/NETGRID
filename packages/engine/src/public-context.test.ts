@@ -190,6 +190,8 @@ describe("publicContextForAction", () => {
 
   it("publishes the aggregate Runner agenda total after a steal", () => {
     const state = {
+      rulesFormatId: "unlimited",
+      rulesFormatRevision: "classic-2026-12-06",
       corp: { servers: [], scoreArea: [] },
       runner: { scoreArea: ["previous-agenda", "stolen-agenda"] },
       cardInstances: {},

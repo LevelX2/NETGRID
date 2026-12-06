@@ -68,18 +68,8 @@ describe("hidden resource payment preselection", () => {
       card: card("swiss-a", [ability]),
       ability,
     })!;
-    const lowerAbility = supportAction(
-      "support-0",
-      "swiss-a",
-      "withdraw-0",
-      1,
-    );
-    const exactAbility = supportAction(
-      "support-1",
-      "swiss-a",
-      "withdraw-1",
-      1,
-    );
+    const lowerAbility = supportAction("support-0", "swiss-a", "withdraw-0", 1);
+    const exactAbility = supportAction("support-1", "swiss-a", "withdraw-1", 1);
 
     expect(
       resolveHiddenResourcePaymentPreselection(selection, [
@@ -170,12 +160,7 @@ describe("hidden resource payment preselection", () => {
   });
 
   it("continues the original action only after bank support reached a fresh state", () => {
-    const support = supportAction(
-      "support-1",
-      "swiss-a",
-      "withdraw-1",
-      1,
-    );
+    const support = supportAction("support-1", "swiss-a", "withdraw-1", 1);
     const pending = pendingPaymentSupportContinuation("match-1", support, 12);
     expect(pending).toEqual({
       matchId: "match-1",
@@ -183,16 +168,8 @@ describe("hidden resource payment preselection", () => {
       supportSubmittedAtStateVersion: 12,
     });
 
-    const staleContinuation = continuation(
-      "running-interference",
-      1,
-      12,
-    );
-    const freshContinuation = continuation(
-      "running-interference",
-      1,
-      13,
-    );
+    const staleContinuation = continuation("running-interference", 1, 12);
+    const freshContinuation = continuation("running-interference", 1, 13);
     expect(
       resolvePaymentSupportContinuation(pending!, 12, [staleContinuation]),
     ).toEqual({ kind: "waiting" });
@@ -204,13 +181,7 @@ describe("hidden resource payment preselection", () => {
     ).toEqual({ kind: "match", action: freshContinuation });
     expect(
       resolvePaymentSupportContinuation(pending!, 13, [
-        supportAction(
-          "more-support-needed",
-          "chiba-a",
-          "withdraw-0",
-          1,
-          13,
-        ),
+        supportAction("more-support-needed", "chiba-a", "withdraw-0", 1, 13),
       ]),
     ).toEqual({ kind: "invalid" });
   });
@@ -291,6 +262,8 @@ function view(
 ): PlayerView {
   return {
     side: "runner",
+    rulesFormatId: "unlimited",
+    rulesFormatRevision: "classic-2026-12-06",
     stateVersion: 12,
     turnSerial: 7,
     timingPoint: "run.encounter_ice",

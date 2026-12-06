@@ -71,12 +71,7 @@ function offers(host: InstallCardHost, sequence?: Sequence): ChoiceOption[] {
     )
       continue;
     const definition = cards.definitionFor(cardId);
-    if (
-      definition.type !== "upgrade" ||
-      (cards.isUniqueCard(definition) &&
-        cards.hasInstalledUniqueCardDefinition("corp", definition.id))
-    )
-      continue;
+    if (definition.type !== "upgrade") continue;
     const credits = servers.rootInstallRezzesOnInstall(definition)
       ? payment.rezCostForCard(cardId)
       : 0;

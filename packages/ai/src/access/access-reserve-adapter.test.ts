@@ -63,6 +63,8 @@ function aiInput(): AiDecisionInput {
 
 function playerView(): PlayerView {
   return {
+    rulesFormatId: "unlimited",
+    rulesFormatRevision: "classic-2026-12-06",
     stateVersion: 12,
     side: "runner",
     activeSide: "runner",

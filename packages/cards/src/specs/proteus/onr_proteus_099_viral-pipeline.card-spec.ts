@@ -26,10 +26,21 @@ export const cardSpec = {
         source: "card_text",
         reference: "onr_proteus_099_viral-pipeline",
       },
+      {
+        source: "project_ruling",
+        reference:
+          "docs/architecture/deck-library/format-validation.md#quellengebundene-regeln",
+        note: "Classic rule revision classic-2026-12-06, sourced from TRQ 9: https://www.arasaka.de/content/articles/trq/trq09/article1.html. Format restrictions and general errata remain distinct.",
+      },
     ],
   },
   engine: {
     schemaVersion: "card-mechanical-spec-v1",
+    unique: {
+      kind: "unique_by_title",
+      controller: "runner",
+      onlyInFormats: ["revised_constructed"],
+    },
     characteristics: {
       faction: "onr_proteus",
       subtypes: ["virus"],

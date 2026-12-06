@@ -4388,7 +4388,9 @@
           "expiresAtStateVersion": 148,
           "payload": {}
         }
-      ]
+      ],
+      "rulesFormatId": "unlimited",
+      "rulesFormatRevision": "classic-2026-12-06"
     },
     "eventTail": [
       {
@@ -6516,7 +6518,7 @@
     },
     "planningStateIdentity": {
       "stateVersion": 148,
-      "sideSafePlanningFingerprint": "fnv1a:d78c3ceb"
+      "sideSafePlanningFingerprint": "fnv1a:1b939574"
     },
     "ownDeckSnapshot": {
       "deckSnapshotId": "standard_standard_runner_inside_forgery_loop_1.0.0",

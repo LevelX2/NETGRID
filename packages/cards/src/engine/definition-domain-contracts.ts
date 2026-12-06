@@ -298,6 +298,7 @@ export type CardHiddenReplacementLongtailImplementation =
     };
 
 export type CardCorpTrashInstalledRunnerSourceImplementation = {
+  trashCannotBePrevented: true;
   kind: "corp_trash_installed_runner_resource";
   timing: "corp_main";
   cost: { clicks: 1; credits: number };

@@ -1339,7 +1339,9 @@
           "visibility": "private_to_actor",
           "expiresAtStateVersion": 21
         }
-      ]
+      ],
+      "rulesFormatId": "unlimited",
+      "rulesFormatRevision": "classic-2026-12-06"
     },
     "eventTail": [
       {
@@ -2358,7 +2360,7 @@
     },
     "planningStateIdentity": {
       "stateVersion": 21,
-      "sideSafePlanningFingerprint": "fnv1a:737de002"
+      "sideSafePlanningFingerprint": "fnv1a:1c6d30e5"
     },
     "ownDeckSnapshot": {
       "deckSnapshotId": "standard_standard_runner_mp48400s_1.0.0",
@@ -9699,11 +9701,11 @@
         "runtimeInstanceId": "runner-turn-planner-runtime-v1",
         "createdAtStateIdentity": {
           "stateVersion": 21,
-          "sideSafePlanningFingerprint": "fnv1a:737de002"
+          "sideSafePlanningFingerprint": "fnv1a:1c6d30e5"
         },
         "lastValidatedStateIdentity": {
           "stateVersion": 21,
-          "sideSafePlanningFingerprint": "fnv1a:737de002"
+          "sideSafePlanningFingerprint": "fnv1a:1c6d30e5"
         },
         "phases": [
           {
@@ -9794,7 +9796,7 @@
         "routeKey": "fnv1a:8b071c26",
         "stateIdentity": {
           "stateVersion": 21,
-          "sideSafePlanningFingerprint": "fnv1a:737de002"
+          "sideSafePlanningFingerprint": "fnv1a:1c6d30e5"
         },
         "currentBinding": {
           "actionId": "rh.c1y9.c1y9",

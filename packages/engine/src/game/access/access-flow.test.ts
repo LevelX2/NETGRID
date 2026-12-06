@@ -103,6 +103,8 @@ function makeHost(
       } as CardInstance["zone"]),
     } satisfies Record<string, CardInstance>);
   const state = {
+    rulesFormatId: "unlimited",
+    rulesFormatRevision: "classic-2026-12-06",
     stateVersion: 1,
     timingPoint: "access.resolve_card",
     activeSide: "runner",

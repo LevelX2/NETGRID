@@ -53,7 +53,6 @@ describe("hidden-zone search/install intents", () => {
       availableInstallCredits: 3,
       runnerMemoryUsed: 0,
       runnerMemoryLimit: 4,
-      uniqueBlocked: false,
       sourceDefinitionId,
     });
 
@@ -69,7 +68,6 @@ describe("hidden-zone search/install intents", () => {
       freeInstall: false,
       temporaryReturnNeeded: false,
       canPay: true,
-      uniqueBlocked: false,
       needsMemory: false,
       shouldOpenMemoryChoice: false,
       canAttemptInstall: true,
@@ -105,7 +103,6 @@ describe("hidden-zone search/install intents", () => {
       availableInstallCredits: 2,
       runnerMemoryUsed: 2,
       runnerMemoryLimit: 4,
-      uniqueBlocked: false,
       sourceDefinitionId,
     });
 
@@ -141,7 +138,6 @@ describe("hidden-zone search/install intents", () => {
         availableInstallCredits: 0,
         runnerMemoryUsed: 0,
         runnerMemoryLimit: 4,
-        uniqueBlocked: false,
         sourceDefinitionId,
       }),
     ).toThrow("Die gewählte Karte liegt nicht im Stack.");
@@ -158,7 +154,6 @@ describe("hidden-zone search/install intents", () => {
       availableInstallCredits: 1,
       runnerMemoryUsed: 0,
       runnerMemoryLimit: 4,
-      uniqueBlocked: false,
       sourceDefinitionId,
     });
 

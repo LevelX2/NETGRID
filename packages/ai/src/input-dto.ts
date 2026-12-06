@@ -1102,6 +1102,8 @@ function sanitizePlayerView(
   return {
     side: view.side,
     stateVersion: view.stateVersion,
+    rulesFormatId: view.rulesFormatId,
+    rulesFormatRevision: view.rulesFormatRevision,
     ...(mandatoryDraw
       ? {
           corpMandatoryBaseDrawQuote: {

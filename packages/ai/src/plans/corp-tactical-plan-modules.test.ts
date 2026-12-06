@@ -11,7 +11,10 @@ import { describe, expect, it } from "vitest";
 import type { ActionSemanticCandidate } from "../action-semantic-candidate-types";
 
 import { createCorpTacticalPlanModules } from "./corp-tactical-plan-modules";
-import { instantiatePlanProposal, planInstanceIdForProposal } from "./plan-instance";
+import {
+  instantiatePlanProposal,
+  planInstanceIdForProposal,
+} from "./plan-instance";
 import type { ResidentPlanPortfolio } from "./resident-plan-portfolio";
 import type { PlanSchedulerContext } from "./plan-scheduler";
 
@@ -224,7 +227,10 @@ describe("Corp tactical plan modules", () => {
     const instance = instantiatePlanProposal(proposal, 10);
 
     expect(proposal.parentInstanceId).toBe(
-      planInstanceIdForProposal({ moduleId: "corp.punish_campaign", dedupeKey: punishSignal("trace").campaignId }),
+      planInstanceIdForProposal({
+        moduleId: "corp.punish_campaign",
+        dedupeKey: punishSignal("trace").campaignId,
+      }),
     );
     expect(proposal.parentNeedId).toBe("punish-execution:campaign:route");
     expect(
@@ -338,7 +344,9 @@ describe("Corp tactical plan modules", () => {
           recycleRoute: {
             actionId: "recycle-trap",
             recyclerSourceInstanceId: "recycler-instance",
-            recyclerSourceDefinitionId: syntheticCardDefinitionId("recycler-definition"),
+            recyclerSourceDefinitionId: syntheticCardDefinitionId(
+              "recycler-definition",
+            ),
             targetCardInstanceId: "ambush-instance",
           },
         },
@@ -354,7 +362,9 @@ describe("Corp tactical plan modules", () => {
     expect(materialization.step).toMatchObject({
       capability: {
         semanticActionTypes: ["corp_board.return_installed_card_to_hq"],
-        requiredSourceDefinitionIds: [syntheticCardDefinitionId("recycler-definition")],
+        requiredSourceDefinitionIds: [
+          syntheticCardDefinitionId("recycler-definition"),
+        ],
       },
       target: { kind: "card", id: "ambush-instance" },
     });
@@ -478,11 +488,7 @@ describe("Corp tactical plan modules", () => {
 
   it("materializes an exact mixed economy action only when it projects a draw", () => {
     const mixedDraw = {
-      ...cardAction(
-        "night-shift",
-        "economy.gain_credit",
-        507,
-      ),
+      ...cardAction("night-shift", "economy.gain_credit", 507),
       economyProjection: { cardsDrawn: 1 } as never,
     };
     const noDraw = {
@@ -637,8 +643,14 @@ function tacticalModule(moduleId: string) {
 
 function punishSignal(phase: "prepare" | "trace" | "tag" | "damage" | "kill") {
   return {
-    campaignId: compactCampaignId({ ownerModuleId: "corp.punish_campaign", objectiveKey: "fixture-punish-campaign" }),
-    identity: { ownerModuleId: "corp.punish_campaign" as const, objectiveKey: "fixture-punish-campaign" },
+    campaignId: compactCampaignId({
+      ownerModuleId: "corp.punish_campaign",
+      objectiveKey: "fixture-punish-campaign",
+    }),
+    identity: {
+      ownerModuleId: "corp.punish_campaign" as const,
+      objectiveKey: "fixture-punish-campaign",
+    },
     phase,
     sourceDefinitionIds: [syntheticCardDefinitionId("punish-card")],
     feasible: true,
@@ -725,6 +737,8 @@ function context(
         type: value.actionType,
       })),
       playerView: {
+        rulesFormatId: "unlimited",
+        rulesFormatRevision: "classic-2026-12-06",
         stateVersion: 10,
         timingPoint: "corp_action.main",
         own: {
@@ -775,9 +789,10 @@ function cardAction(
   semanticActionType: string,
   definition: number | string,
 ): ActionSemanticCandidate {
-  const sourceDefinitionId = typeof definition === "string"
-    ? syntheticCardDefinitionId(definition)
-    : definition;
+  const sourceDefinitionId =
+    typeof definition === "string"
+      ? syntheticCardDefinitionId(definition)
+      : definition;
   return {
     ...candidate(actionId, actionId, semanticActionType),
     sourceKind: "card",

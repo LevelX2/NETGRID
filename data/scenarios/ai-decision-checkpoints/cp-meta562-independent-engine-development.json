@@ -7634,7 +7634,9 @@
                 "visibility": "private_to_actor",
                 "expiresAtStateVersion": 226
               }
-            ]
+            ],
+            "rulesFormatId": "unlimited",
+            "rulesFormatRevision": "classic-2026-12-06"
           },
           "eventTail": [
             {
@@ -10267,7 +10269,7 @@
           },
           "planningStateIdentity": {
             "stateVersion": 226,
-            "sideSafePlanningFingerprint": "fnv1a:93f407ef"
+            "sideSafePlanningFingerprint": "fnv1a:792241fa"
           },
           "ownDeckSnapshot": {
             "deckSnapshotId": "standard_standard_runner_mit_ansage_der_perfekte_coup_2026_07_09_1.0.0",
@@ -24230,7 +24232,9 @@
                 "visibility": "private_to_actor",
                 "expiresAtStateVersion": 213
               }
-            ]
+            ],
+            "rulesFormatId": "unlimited",
+            "rulesFormatRevision": "classic-2026-12-06"
           },
           "eventTail": [
             {
@@ -26681,7 +26685,7 @@
           },
           "planningStateIdentity": {
             "stateVersion": 213,
-            "sideSafePlanningFingerprint": "fnv1a:1a944051"
+            "sideSafePlanningFingerprint": "fnv1a:e1e3cf4a"
           },
           "ownDeckSnapshot": {
             "deckSnapshotId": "standard_standard_runner_mit_ansage_der_perfekte_coup_2026_07_09_1.0.0",
@@ -47219,7 +47223,9 @@
                 "visibility": "private_to_actor",
                 "expiresAtStateVersion": 497
               }
-            ]
+            ],
+            "rulesFormatId": "unlimited",
+            "rulesFormatRevision": "classic-2026-12-06"
           },
           "eventTail": [
             {
@@ -49643,7 +49649,7 @@
           },
           "planningStateIdentity": {
             "stateVersion": 497,
-            "sideSafePlanningFingerprint": "fnv1a:fb41f020"
+            "sideSafePlanningFingerprint": "fnv1a:cc2ea97b"
           },
           "ownDeckSnapshot": {
             "deckSnapshotId": "standard_standard_runner_mit_ansage_der_perfekte_coup_2026_07_09_1.0.0",

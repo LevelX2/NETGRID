@@ -623,6 +623,8 @@ export function buildPlayerViewProjection(
     : undefined;
 
   const view: PlayerView = {
+    rulesFormatId: state.rulesFormatId,
+    rulesFormatRevision: state.rulesFormatRevision,
     side,
     runnerNextTurnCreditClicks: Math.max(
       0,

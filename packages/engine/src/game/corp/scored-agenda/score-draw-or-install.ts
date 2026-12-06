@@ -72,12 +72,7 @@ function installOffers(host: ScoreDrawOrInstallHost): InstallOffer[] {
   const result: InstallOffer[] = [];
   for (const cardId of [...state.corp.hq].sort()) {
     const definition = cards.definitionFor(cardId);
-    if (
-      !["ice", "asset", "upgrade"].includes(definition.type) ||
-      (cards.isUniqueCard(definition) &&
-        cards.hasInstalledUniqueCardDefinition("corp", definition.id))
-    )
-      continue;
+    if (!["ice", "asset", "upgrade"].includes(definition.type)) continue;
     for (const { serverId, server } of destinations) {
       const ice = definition.type === "ice";
       if (ice && !canInstallCorpIceInServer(definition, server)) continue;

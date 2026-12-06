@@ -578,13 +578,7 @@ describe("plan portfolio", () => {
     const firstInput = decisionInput("corp", 92);
     firstInput.playerView.own.credits = 0;
     firstInput.legalActions = [legalAction("corp", "bbs-credit")];
-    const scorePlan = plan(
-      "corp.create_score_window",
-      950,
-      "server",
-      "r1",
-      92,
-    );
+    const scorePlan = plan("corp.create_score_window", 950, "server", "r1", 92);
     scorePlan.creditDemands = [
       createCorpCreditDemand({
         demandId: "corp:bbs-demand",
@@ -816,12 +810,24 @@ describe("plan portfolio", () => {
         id: "r1",
         label: "Remote 1",
         ice: [],
-        root: [{ instanceId: "capacity-source", known: true, advancementCounters: 2 }],
+        root: [
+          {
+            instanceId: "capacity-source",
+            known: true,
+            advancementCounters: 2,
+          },
+        ],
       },
     ];
     const actionIds = ["first-ability", "second-ability"];
     input.legalActions = actionIds.map(actionCapacityLegalAction);
-    const foreground = plan("corp.create_score_window", 980, "card", "agenda", 97);
+    const foreground = plan(
+      "corp.create_score_window",
+      980,
+      "card",
+      "agenda",
+      97,
+    );
     foreground.actionDemands = [corpActionDemand(foreground.planId, 2, 4)];
     const candidates = actionIds.map((id) => ({
       ...actionCapacityCandidate(id, 1, {
@@ -831,7 +837,11 @@ describe("plan portfolio", () => {
       }),
       actionType: "activated_card_ability" as const,
     }));
-    const portfolio = buildPlanPortfolio({ input, tacticalPlans: [foreground], candidates });
+    const portfolio = buildPlanPortfolio({
+      input,
+      tacticalPlans: [foreground],
+      candidates,
+    });
     expect(portfolio.foreground?.resourceReservation.sourceCounters).toEqual({
       "capacity-source:advancement": 2,
     });
@@ -923,6 +933,8 @@ function decisionInput(
   return {
     side,
     playerView: {
+      rulesFormatId: "unlimited",
+      rulesFormatRevision: "classic-2026-12-06",
       side,
       stateVersion,
       timingPoint: side === "corp" ? "corp_action.main" : "runner_action.main",

@@ -3,7 +3,7 @@
   "provenance": "reconstructed_from_persisted_decision_sources",
   "actor": "runner",
   "stateVersion": 445,
-  "stateHash": "fnv1a:f00a475f",
+  "stateHash": "fnv1a:0aa8e4c4",
   "input": {
     "matchId": "match_f81e00f89b013612",
     "side": "runner",
@@ -14758,7 +14758,9 @@
             "7"
           ]
         }
-      ]
+      ],
+      "rulesFormatId": "unlimited",
+      "rulesFormatRevision": "classic-2026-12-06"
     },
     "eventTail": [
       {
@@ -17233,7 +17235,7 @@
     },
     "planningStateIdentity": {
       "stateVersion": 445,
-      "sideSafePlanningFingerprint": "fnv1a:881deb42"
+      "sideSafePlanningFingerprint": "fnv1a:109f0f69"
     },
     "ownDeckSnapshot": {
       "deckSnapshotId": "standard_standard_runner_deep_market_engine_1.0.0",
@@ -24278,5 +24280,6 @@
     "publicEventPrefixComplete": true,
     "deckConsumersMatchPersistedProjection": true,
     "humanPrivateHandExcluded": true
-  }
+  },
+  "testModel": {"kind":"controlled_current_rules_position","formatRevision":"classic-2026-12-06","sourceStateHashes":["fnv1a:f00a475f"],"sourceStateFiles":["packages/ai/src/evaluation/decision-checkpoints/fixtures/meta-512-causes/g22d446-engine-state.json"],"replayScope":"Native continuations start at this current-format position. provenance and sourceStateHashes refer to the unchanged original source; its prefix is not a replay of this position."}
 }

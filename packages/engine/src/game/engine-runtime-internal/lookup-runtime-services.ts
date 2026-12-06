@@ -51,7 +51,7 @@ export function createLookupRuntimeServices(): import("./lookup-runtime-port").L
   function effectiveSubtypesForCard(
     state: GameState,
     cardId: CardInstanceId,
-    definition = definitionFor(state, cardId),
+    definition: CardDefinition = definitionFor(state, cardId),
   ): string[] {
     const instance = state.cardInstances[cardId];
     const selectedSubtypes = instance?.variableIceState?.selectedSubtypes;
@@ -95,8 +95,10 @@ export function createLookupRuntimeServices(): import("./lookup-runtime-port").L
   function isUniqueCard(definition: CardDefinition): boolean {
     return (
       cardHasSubtype(definition, "unique") ||
-      cardImplementationForDefinitionId(definition.id)?.unique?.kind ===
-        "unique_by_title"
+      (cardImplementationForDefinitionId(definition.id)?.unique?.kind ===
+        "unique_by_title" &&
+        !cardImplementationForDefinitionId(definition.id)?.unique
+          ?.onlyInFormats)
     );
   }
 

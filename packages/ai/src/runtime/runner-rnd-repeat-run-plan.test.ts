@@ -18,12 +18,7 @@ describe("R&D repeat-run planning", () => {
       legalActions: [runRd, gain, end],
       events: [
         runnerRunStartEvent("evt_rd_run", 0, "rd"),
-        rdLabelOnlyAccessEvent(
-          "evt_rd_access",
-          1,
-          493,
-          "Accounts Receivable",
-        ),
+        rdLabelOnlyAccessEvent("evt_rd_access", 1, 493, "Accounts Receivable"),
       ],
     });
 
@@ -60,6 +55,8 @@ function runnerInput(params: {
 }): AiDecisionInput {
   const stateVersion = params.events.at(-1)?.stateVersionAfter ?? 1;
   const playerView: PlayerView = {
+    rulesFormatId: "unlimited",
+    rulesFormatRevision: "classic-2026-12-06",
     side: "runner",
     stateVersion,
     turnSerial: 0,

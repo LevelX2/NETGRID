@@ -27,8 +27,7 @@ describe("SpectatorProjectionV1 leakscan harness", () => {
     expect(projection.kind).toBe("private_spectator_live_v1");
     expect(projection.cursor).toEqual({ eventCursor: 2, stateVersion: 2 });
     expect(
-      projection.board.servers.find((server) => server.id === "r1")
-        ?.rootSlots,
+      projection.board.servers.find((server) => server.id === "r1")?.rootSlots,
     ).toEqual([{ slot: 0, visibility: "hidden" }]);
     expect(leakFindings(projection, secrets)).toEqual([]);
   });
@@ -47,9 +46,9 @@ describe("SpectatorProjectionV1 leakscan harness", () => {
 
     expect(JSON.stringify(delayed)).not.toContain("r2");
     expect(JSON.stringify(delayed)).not.toContain("future_public_marker");
-    expect(
-      current.board.servers.some((server) => server.id === "r2"),
-    ).toBe(true);
+    expect(current.board.servers.some((server) => server.id === "r2")).toBe(
+      true,
+    );
     expect(
       current.events.some((event) => event.type === "future_public_marker"),
     ).toBe(true);
@@ -104,11 +103,7 @@ function spectatorFixture(): { record: StoredMatch; secrets: string[] } {
   const initial = structuredClone(base);
   const hiddenState = structuredClone(base);
   hiddenState.stateVersion = 2;
-  const hiddenAgendaId = putCorpRootInRemote(
-    hiddenState,
-    "r1",
-    588,
-  );
+  const hiddenAgendaId = putCorpRootInRemote(hiddenState, "r1", 588);
   hiddenState.pendingChoice = {
     choiceId: "choice_spectator_hidden",
     side: "runner",
@@ -198,6 +193,7 @@ function spectatorFixture(): { record: StoredMatch; secrets: string[] } {
       seed: "spectator-projection-v1",
       baseline: futureState.baseline,
       settings: {
+        rulesFormatId: "unlimited",
         agendaPointsToWin: 7,
         matchFormat: "single_game",
       },
@@ -339,7 +335,10 @@ function putCorpRootInRemote(
   return cardId;
 }
 
-function findCard(state: GameState, definitionId: CardDefinitionId): CardInstanceId {
+function findCard(
+  state: GameState,
+  definitionId: CardDefinitionId,
+): CardInstanceId {
   const entry = Object.entries(state.cardInstances).find(
     ([, card]) => card.definitionId === definitionId,
   );

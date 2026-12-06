@@ -3,7 +3,7 @@
   "provenance": "reconstructed_from_persisted_decision_sources",
   "actor": "runner",
   "stateVersion": 174,
-  "stateHash": "fnv1a:ad7cee2d",
+  "stateHash": "fnv1a:004c1d16",
   "input": {
     "matchId": "match_0c06a3c7b6b2c5c0",
     "side": "runner",
@@ -5892,7 +5892,9 @@
           "visibility": "private_to_actor",
           "expiresAtStateVersion": 174
         }
-      ]
+      ],
+      "rulesFormatId": "unlimited",
+      "rulesFormatRevision": "classic-2026-12-06"
     },
     "eventTail": [
       {
@@ -8444,7 +8446,7 @@
     },
     "planningStateIdentity": {
       "stateVersion": 174,
-      "sideSafePlanningFingerprint": "fnv1a:9dd8cc01"
+      "sideSafePlanningFingerprint": "fnv1a:1cd24d7a"
     },
     "ownDeckSnapshot": {
       "deckSnapshotId": "standard_standard_runner_last_call_at_rd_1.0.0",
@@ -16126,5 +16128,6 @@
     "publicEventPrefixComplete": true,
     "deckConsumersMatchPersistedProjection": true,
     "humanPrivateHandExcluded": true
-  }
+  },
+  "testModel": {"kind":"controlled_current_rules_position","formatRevision":"classic-2026-12-06","sourceStateHashes":["fnv1a:ad7cee2d"],"sourceStateFiles":["packages/ai/src/evaluation/decision-checkpoints/fixtures/meta-515-core-rez/g33d175-engine-state.json"],"replayScope":"Native continuations start at this current-format position. provenance and sourceStateHashes refer to the unchanged original source; its prefix is not a replay of this position."}
 }

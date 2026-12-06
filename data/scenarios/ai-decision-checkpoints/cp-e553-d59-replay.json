@@ -3112,7 +3112,9 @@
           "visibility": "private_to_actor",
           "expiresAtStateVersion": 90
         }
-      ]
+      ],
+      "rulesFormatId": "unlimited",
+      "rulesFormatRevision": "classic-2026-12-06"
     },
     "eventTail": [
       {
@@ -5500,7 +5502,7 @@
     },
     "planningStateIdentity": {
       "stateVersion": 90,
-      "sideSafePlanningFingerprint": "fnv1a:4cb05572"
+      "sideSafePlanningFingerprint": "fnv1a:7cbcd40f"
     },
     "ownDeckSnapshot": {
       "deckSnapshotId": "standard_standard_runner_skivviss_mill_pressure_1.0.0",

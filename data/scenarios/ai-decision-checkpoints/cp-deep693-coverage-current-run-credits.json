@@ -4031,7 +4031,9 @@
               "visibility": "private_to_actor",
               "expiresAtStateVersion": 97
             }
-          ]
+          ],
+          "rulesFormatId": "unlimited",
+          "rulesFormatRevision": "classic-2026-12-06"
         },
         "eventTail": [
           {
@@ -6793,7 +6795,7 @@
         },
         "planningStateIdentity": {
           "stateVersion": 97,
-          "sideSafePlanningFingerprint": "fnv1a:c88bfc27"
+          "sideSafePlanningFingerprint": "fnv1a:0b00d6dc"
         },
         "observedTurnPlanAction": {
           "matchId": "match_cd60c2d20ba4346d",
@@ -18539,7 +18541,9 @@
               "visibility": "private_to_actor",
               "expiresAtStateVersion": 99
             }
-          ]
+          ],
+          "rulesFormatId": "unlimited",
+          "rulesFormatRevision": "classic-2026-12-06"
         },
         "eventTail": [
           {
@@ -21238,7 +21242,7 @@
         },
         "planningStateIdentity": {
           "stateVersion": 99,
-          "sideSafePlanningFingerprint": "fnv1a:7cf4ba09"
+          "sideSafePlanningFingerprint": "fnv1a:21c2a1f6"
         },
         "observedTurnPlanAction": {
           "matchId": "match_cd60c2d20ba4346d",

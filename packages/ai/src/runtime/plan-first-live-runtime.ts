@@ -397,6 +397,8 @@ import { addRunnerRunWindowDispositions } from "../runner/run-window/run-window-
 import { resolvePlanBoundRunnerHiddenDrawChoice } from "../runner/run-window/run-window-hidden-draw-continuation";
 import { normalMaintenanceDrawDevelopments } from "../runner/hand-development/normal-maintenance-draw";
 import { optionalGripInstallDevelopments } from "../runner/hand-development/optional-grip-install";
+import { runnerUniqueCleanupDevelopments } from "../runner/hand-development/unique-cleanup";
+import { corpUniqueCleanupSignal } from "../corp/hand-management/unique-cleanup";
 import { bindRunnerCoverageRepairPreparations } from "../runner/rig-coverage/maintenance-breaker-repair";
 import { resolvePlanBoundRunnerSubroutinePayment } from "../runner/run-window/run-window-subroutine-payment";
 import {
@@ -3605,6 +3607,7 @@ function prepareRunnerDomain(
         (need) => need.needId,
       );
       const developments = [
+        ...runnerUniqueCleanupDevelopments(input, candidates),
         ...normalMaintenanceDrawDevelopments(input, candidates),
         ...optionalGripInstallDevelopments(
           input,
@@ -3725,6 +3728,7 @@ function corpContext(
     ],
   };
   const forcedHandChoiceSignal =
+    corpUniqueCleanupSignal(input, sourceBoundCandidates) ??
     hqUpgradeChoiceSignal(input, sourceBoundCandidates) ??
     corpScoreBuildChoiceSignal(input, sourceBoundCandidates) ??
     corpHandArchiveChoiceSignal(
@@ -4195,6 +4199,8 @@ function recentServerAccessCount(
 function resolveEngineWindow(
   context: PlanSchedulerContext,
 ): EngineWindowResolution | undefined {
+  if (context.input.playerView.pendingChoice?.source === "rules.unique_cleanup")
+    return undefined;
   if (isPaidLocalAdvancementChoice(context.input)) return undefined;
   if (
     context.input.side === "corp" &&

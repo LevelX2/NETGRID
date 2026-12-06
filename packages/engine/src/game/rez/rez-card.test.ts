@@ -369,6 +369,8 @@ function minimalState(input: {
     .filter((card) => card.zone.zone === "serverRoot")
     .map((card) => card.instanceId);
   return {
+    rulesFormatId: "unlimited",
+    rulesFormatRevision: "classic-2026-12-06",
     stateVersion: 1,
     randomCounter: 0,
     activeSide: ice.length > 0 ? "runner" : "corp",

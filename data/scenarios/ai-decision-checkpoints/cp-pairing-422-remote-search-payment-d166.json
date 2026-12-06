@@ -5735,7 +5735,9 @@
             "visibility": "private_to_actor",
             "expiresAtStateVersion": 165
           }
-        ]
+        ],
+        "rulesFormatId": "unlimited",
+        "rulesFormatRevision": "classic-2026-12-06"
       },
       "eventTail": [
         {
@@ -8249,7 +8251,7 @@
       },
       "planningStateIdentity": {
         "stateVersion": 165,
-        "sideSafePlanningFingerprint": "fnv1a:ecfc0c8f"
+        "sideSafePlanningFingerprint": "fnv1a:4fcd2206"
       },
       "ownDeckSnapshot": {
         "deckSnapshotId": "standard_standard_runner_rent_i_con_shellspiel_2026_07_17_1.0.0",
@@ -22219,7 +22221,9 @@
               "cardImplementationAbilityKey": "install_program_from_stack_or_trash"
             }
           }
-        ]
+        ],
+        "rulesFormatId": "unlimited",
+        "rulesFormatRevision": "classic-2026-12-06"
       },
       "eventTail": [
         {
@@ -24503,7 +24507,7 @@
       },
       "planningStateIdentity": {
         "stateVersion": 166,
-        "sideSafePlanningFingerprint": "fnv1a:9f8a8bf2"
+        "sideSafePlanningFingerprint": "fnv1a:38e89da5"
       },
       "ownDeckSnapshot": {
         "deckSnapshotId": "standard_standard_runner_rent_i_con_shellspiel_2026_07_17_1.0.0",
@@ -35095,7 +35099,9 @@
               "cardImplementationAbilityKey": "install_program_from_stack_or_trash"
             }
           }
-        ]
+        ],
+        "rulesFormatId": "unlimited",
+        "rulesFormatRevision": "classic-2026-12-06"
       },
       "eventTail": [
         {
@@ -37361,7 +37367,7 @@
       },
       "planningStateIdentity": {
         "stateVersion": 167,
-        "sideSafePlanningFingerprint": "fnv1a:9eb523c6"
+        "sideSafePlanningFingerprint": "fnv1a:28caad31"
       },
       "ownDeckSnapshot": {
         "deckSnapshotId": "standard_standard_runner_rent_i_con_shellspiel_2026_07_17_1.0.0",

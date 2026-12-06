@@ -34,6 +34,7 @@ export const USER_ERROR_MESSAGE_KEYS = {
   invalid_token: "invalidToken",
   join_corp_deck_missing: "joinDeckMissing",
   join_deck_invalid: "joinDeckInvalid",
+  deck_format_invalid: "deckFormatInvalid",
   join_runner_deck_missing: "joinDeckMissing",
   leave_requires_joiner: "leaveRequiresJoiner",
   lobby_not_available: "lobbyNotAvailable",

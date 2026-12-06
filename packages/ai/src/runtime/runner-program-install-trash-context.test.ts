@@ -44,6 +44,8 @@ describe("selectedRunnerMemoryCheckpointTrashOptionIds", () => {
       profileId: "runner-baseline",
       legalActions: [],
       playerView: {
+        rulesFormatId: "unlimited",
+        rulesFormatRevision: "classic-2026-12-06",
         stateVersion: 2,
         timingPoint: "runner_action.main",
         own: {
@@ -170,7 +172,9 @@ describe("selectedRunnerMemoryCheckpointTrashOptionIds", () => {
       visibleBreakerRoles: (card) =>
         card.instanceId === "only_fracter" ? ["breaker_fracter"] : [],
       rolesForCardId: (definitionId) =>
-        definitionId === syntheticCardDefinitionId("only_fracter") ? ["breaker_fracter"] : [],
+        definitionId === syntheticCardDefinitionId("only_fracter")
+          ? ["breaker_fracter"]
+          : [],
       isRunnerPressureRole: () => false,
       isRunnerEconomyRole: () => false,
       visibleCounterValue: () => 0,
@@ -344,8 +348,7 @@ describe("installed program loss with hosted descendants", () => {
     const roles = (card: VisibleCard) =>
       card.definitionId === 259 ||
       card.definitionId === 233 ||
-      (card.definitionId === 150 &&
-        card.selectedSubtype === "wall")
+      (card.definitionId === 150 && card.selectedSubtype === "wall")
         ? ["breaker_wall"]
         : card.definitionId === 235
           ? ["breaker_sentry"]
@@ -365,8 +368,7 @@ describe("installed program loss with hosted descendants", () => {
         return result;
       },
       visibleBreakerRoles: roles,
-      rolesForCardId: (id) =>
-        id === 287 ? ["build_rig"] : [],
+      rolesForCardId: (id) => (id === 287 ? ["build_rig"] : []),
       isRunnerPressureRole: () => false,
       isRunnerEconomyRole: () => false,
       visibleCounterValue: (card) => card?.counters?.virus ?? 0,
@@ -387,6 +389,8 @@ describe("installed program loss with hosted descendants", () => {
       side: "runner",
       legalActions: [],
       playerView: {
+        rulesFormatId: "unlimited",
+        rulesFormatRevision: "classic-2026-12-06",
         stateVersion: 7,
         timingPoint: "runner_action.main",
         own: { rig, memoryUsed, memoryLimit: memoryUsed, gripOrHq: [] },
@@ -399,63 +403,94 @@ describe("installed program loss with hosted descendants", () => {
   it("counts the exact incoming copy when replacing an installed breaker", () => {
     const wall = ownProgram("wall", 259);
     const installer = ownProgram("installer", 287);
-    const rig = [wall, installer], input = inputFor(rig);
+    const rig = [wall, installer],
+      input = inputFor(rig);
     const incoming = ownProgram("incoming", wall.definitionId!);
-    const assessment = contextFor(rig).runnerProgramInstallTrashAssessmentForCard(input, incoming);
-    expect(assessment.candidates.find(c => c.card?.instanceId === "wall")).toMatchObject({
+    const assessment = contextFor(
+      rig,
+    ).runnerProgramInstallTrashAssessmentForCard(input, incoming);
+    expect(
+      assessment.candidates.find((c) => c.card?.instanceId === "wall"),
+    ).toMatchObject({
       protectedRole: false,
       reasonCategories: expect.arrayContaining(["redundant_or_replaceable"]),
     });
-    expect(assessment.selectedCandidates.map(c => c.card?.instanceId)).toEqual(["wall"]);
+    expect(
+      assessment.selectedCandidates.map((c) => c.card?.instanceId),
+    ).toEqual(["wall"]);
   });
 
   it("does not treat a different incoming breaker as an identical replacement", () => {
     const wall = ownProgram("wall", 259);
     const installer = ownProgram("installer", 287);
-    const rig = [wall, installer], input = inputFor(rig);
-    const assessment = contextFor(rig).runnerProgramInstallTrashAssessmentForCard(
-      input, ownProgram("incoming", 233),
+    const rig = [wall, installer],
+      input = inputFor(rig);
+    const assessment = contextFor(
+      rig,
+    ).runnerProgramInstallTrashAssessmentForCard(
+      input,
+      ownProgram("incoming", 233),
     );
-    expect(assessment.candidates.find(c => c.card?.instanceId === "wall")).toMatchObject({
+    expect(
+      assessment.candidates.find((c) => c.card?.instanceId === "wall"),
+    ).toMatchObject({
       protectedRole: true,
     });
-    expect(assessment.selectedCandidates.map(c => c.card?.instanceId)).toEqual(["installer"]);
+    expect(
+      assessment.selectedCandidates.map((c) => c.card?.instanceId),
+    ).toEqual(["installer"]);
   });
 
   it("preserves a configured installed role when the incoming copy has no matching mode", () => {
     const wall = { ...ownProgram("wall", 150), selectedSubtype: "wall" };
     const installer = ownProgram("installer", 287);
-    const rig = [wall, installer], input = inputFor(rig);
-    const assessment = contextFor(rig).runnerProgramInstallTrashAssessmentForCard(
-      input, ownProgram("incoming", wall.definitionId!),
+    const rig = [wall, installer],
+      input = inputFor(rig);
+    const assessment = contextFor(
+      rig,
+    ).runnerProgramInstallTrashAssessmentForCard(
+      input,
+      ownProgram("incoming", wall.definitionId!),
     );
-    expect(assessment.candidates.find(c => c.card?.instanceId === "wall")).toMatchObject({
+    expect(
+      assessment.candidates.find((c) => c.card?.instanceId === "wall"),
+    ).toMatchObject({
       protectedRole: true,
     });
-    expect(assessment.selectedCandidates.map(c => c.card?.instanceId)).toEqual(["installer"]);
+    expect(
+      assessment.selectedCandidates.map((c) => c.card?.instanceId),
+    ).toEqual(["installer"]);
   });
 
   it("does not replace hosted children merely by installing another copy of their host", () => {
     const host = ownProgram("host", 213);
     const child = ownProgram("child", 235, host.instanceId);
     const installer = ownProgram("installer", 287);
-    const rig = [host, child, installer], input = inputFor(rig);
-    const assessment = contextFor(rig).runnerProgramInstallTrashAssessmentForCard(
-      input, ownProgram("incoming", host.definitionId!),
+    const rig = [host, child, installer],
+      input = inputFor(rig);
+    const assessment = contextFor(
+      rig,
+    ).runnerProgramInstallTrashAssessmentForCard(
+      input,
+      ownProgram("incoming", host.definitionId!),
     );
-    expect(assessment.candidates.find(c => c.card?.instanceId === "host")).toMatchObject({
+    expect(
+      assessment.candidates.find((c) => c.card?.instanceId === "host"),
+    ).toMatchObject({
       protectedRole: true,
-      reasonCategories: expect.arrayContaining(["unique_breaker_coverage", "hosted_programs_lost"]),
+      reasonCategories: expect.arrayContaining([
+        "unique_breaker_coverage",
+        "hosted_programs_lost",
+      ]),
     });
-    expect(assessment.selectedCandidates.map(c => c.card?.instanceId)).toEqual(["installer"]);
+    expect(
+      assessment.selectedCandidates.map((c) => c.card?.instanceId),
+    ).toEqual(["installer"]);
   });
 
   it("preserves a daemon's actual hosted coverage instead of preferring its cheap printed host", () => {
     const host = ownProgram("host", 213);
-    const installer = ownProgram(
-      "installer",
-      287,
-    );
+    const installer = ownProgram("installer", 287);
     const wall = ownProgram("wall", 259, "host");
     const sentry = ownProgram("sentry", 235, "host");
     const rig = [host, installer, wall, sentry];
@@ -548,11 +583,7 @@ describe("installed program loss with hosted descendants", () => {
 
   it("keeps printed MU for a program hosted on a non-daemon", () => {
     const host = ownProgram("ordinary-host", 215);
-    const child = ownProgram(
-      "child",
-      259,
-      host.instanceId,
-    );
+    const child = ownProgram("child", 259, host.instanceId);
     const rig = [host, child],
       input = inputFor(rig);
     expect(

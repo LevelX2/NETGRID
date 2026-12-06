@@ -4299,7 +4299,9 @@
           "visibility": "private_to_actor",
           "expiresAtStateVersion": 108
         }
-      ]
+      ],
+      "rulesFormatId": "unlimited",
+      "rulesFormatRevision": "classic-2026-12-06"
     },
     "eventTail": [
       {
@@ -7060,7 +7062,7 @@
     },
     "planningStateIdentity": {
       "stateVersion": 108,
-      "sideSafePlanningFingerprint": "fnv1a:5bbbb7aa"
+      "sideSafePlanningFingerprint": "fnv1a:9dfaff7b"
     },
     "ownDeckSnapshot": {
       "deckSnapshotId": "standard_standard_corp_rent_to_own_war_engine_1.1.0",

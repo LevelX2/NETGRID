@@ -4,7 +4,7 @@
     "provenance": "reconstructed_from_persisted_decision_sources",
     "actor": "runner",
     "stateVersion": 597,
-    "stateHash": "fnv1a:e9fe308e",
+    "stateHash": "fnv1a:b80f731c",
     "input": {
       "matchId": "match_dc8b20f89c2cb521",
       "side": "runner",
@@ -17901,7 +17901,9 @@
             "visibility": "private_to_actor",
             "expiresAtStateVersion": 597
           }
-        ]
+        ],
+        "rulesFormatId": "unlimited",
+        "rulesFormatRevision": "classic-2026-12-06"
       },
       "eventTail": [
         {
@@ -20399,7 +20401,7 @@
       },
       "planningStateIdentity": {
         "stateVersion": 597,
-        "sideSafePlanningFingerprint": "fnv1a:15d5a682"
+        "sideSafePlanningFingerprint": "fnv1a:af709311"
       },
       "ownDeckSnapshot": {
         "deckSnapshotId": "standard_standard_proteus_runner_hidden_sabotage_2026_05_25_1.0.0",
@@ -72581,7 +72583,9 @@
       ],
       "pdcaUsedSourceIdsThisTurn": []
     },
-    "turnSerial": 73
+    "turnSerial": 73,
+    "rulesFormatId": "unlimited",
+    "rulesFormatRevision": "classic-2026-12-06"
   },
   "provenance": {
     "sourceCommit": "742a7de9230a94e249140c9cad0d168386d32c81",
@@ -72922,5 +72926,6 @@
         }
       ]
     }
-  }
+  },
+  "testModel": {"kind":"controlled_current_rules_position","formatRevision":"classic-2026-12-06","sourceStateHashes":["fnv1a:e9fe308e"],"replayScope":"Native continuations start at this current-format position. provenance and sourceStateHashes refer to the unchanged original source; its prefix is not a replay of this position."}
 }

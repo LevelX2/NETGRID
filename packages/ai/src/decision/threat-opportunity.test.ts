@@ -250,7 +250,10 @@ function runTarget(params: {
   const pathPassability = params.pathPassability ?? "reachable";
   return {
     schemaVersion: "runner-run-target-evaluation-v1",
-    accessFacts: { knownTargetDefinitionIds: [], trashBudget: "unknown" as const },
+    accessFacts: {
+      knownTargetDefinitionIds: [],
+      trashBudget: "unknown" as const,
+    },
     targetServerId: params.targetServerId,
     targetKind: params.targetKind,
     accessServerId: params.targetServerId,
@@ -418,6 +421,8 @@ function inputFor(
   return {
     side,
     playerView: {
+      rulesFormatId: "unlimited",
+      rulesFormatRevision: "classic-2026-12-06",
       side,
       stateVersion: 3,
       timingPoint:

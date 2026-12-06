@@ -108,7 +108,7 @@
   },
   "engine": {
     "stateVersion": 86,
-    "stateHash": "fnv1a:4609c643",
+    "stateHash": "fnv1a:5473e19e",
     "testOnlyGameState": {
       "matchId": "match_10311b60ca1364f6",
       "baseline": {
@@ -2830,7 +2830,9 @@
       },
       "turnSerial": 9,
       "aiTurnPlanRandomCounter": 0,
-      "aiTurnPlanRandomDrawRecords": []
+      "aiTurnPlanRandomDrawRecords": [],
+      "rulesFormatId": "unlimited",
+      "rulesFormatRevision": "classic-2026-12-06"
     },
     "eventPrefix": [
       {
@@ -6374,5 +6376,6 @@
         "runner_damage_locked_hand_reaction_reserve"
       ]
     }
-  }
+  },
+  "testModel": {"kind":"controlled_current_rules_position","formatRevision":"classic-2026-12-06","sourceStateHashes":["fnv1a:4609c643"],"replayScope":"Native continuations start at this current-format position. provenance and sourceStateHashes refer to the unchanged original source; its prefix is not a replay of this position."}
 }

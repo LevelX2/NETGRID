@@ -3582,7 +3582,9 @@
           "visibility": "private_to_actor",
           "expiresAtStateVersion": 103
         }
-      ]
+      ],
+      "rulesFormatId": "unlimited",
+      "rulesFormatRevision": "classic-2026-12-06"
     },
     "eventTail": [
       {
@@ -6018,7 +6020,7 @@
     },
     "planningStateIdentity": {
       "stateVersion": 103,
-      "sideSafePlanningFingerprint": "fnv1a:18adbcde"
+      "sideSafePlanningFingerprint": "fnv1a:69dfb895"
     },
     "observedTurnPlanAction": {
       "matchId": "match_b8153849cd312718",

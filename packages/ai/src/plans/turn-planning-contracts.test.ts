@@ -190,7 +190,10 @@ describe("turn planning contracts", () => {
       sourceCardInstanceId: "corp_ice_1",
       sourceAbilityBinding: {
         kind: "card_spec_capability_key",
-        sourceAbilityId: canonicalCapabilityId(14, capabilityKey("subroutine_paid_deflect_to_data_fort")),
+        sourceAbilityId: canonicalCapabilityId(
+          14,
+          capabilityKey("subroutine_paid_deflect_to_data_fort"),
+        ),
       },
       boundTargets: [
         {
@@ -649,6 +652,8 @@ function decisionInput(): AiDecisionInput {
   return {
     side: "corp",
     playerView: {
+      rulesFormatId: "unlimited",
+      rulesFormatRevision: "classic-2026-12-06",
       side: "corp",
       stateVersion: 10,
       activeSide: "corp",

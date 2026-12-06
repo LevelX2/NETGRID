@@ -154,43 +154,46 @@ describe("known remote access commitment", () => {
   it.each([
     { amount: 1, expectedGeneralCost: 3 },
     { amount: 0, expectedGeneralCost: 4 },
-  ])("prices a remote trash with only $amount remaining restricted credits", ({ amount, expectedGeneralCost }) => {
-    const projection = projectKnownRemoteTrashCommitment(
-      aiInput({
-        credits: 4,
-        rig: [
-          visibleCard("poltergeist", {
-            definitionId: 260,
-            type: "program",
-            counterDisplays: [
-              {
-                id: "restricted_pool",
-                amount,
-                displayKind: "restricted_pool",
-                label: "Trash-Credits",
-                ariaLabel: "Trash-Credits",
-                counterType: "bit",
-                usageHint: "spendable",
-                creditPool: {
-                  kind: "restricted_credit",
-                  capacity: 2,
-                  uses: ["trash_nodes"],
+  ])(
+    "prices a remote trash with only $amount remaining restricted credits",
+    ({ amount, expectedGeneralCost }) => {
+      const projection = projectKnownRemoteTrashCommitment(
+        aiInput({
+          credits: 4,
+          rig: [
+            visibleCard("poltergeist", {
+              definitionId: 260,
+              type: "program",
+              counterDisplays: [
+                {
+                  id: "restricted_pool",
+                  amount,
+                  displayKind: "restricted_pool",
+                  label: "Trash-Credits",
+                  ariaLabel: "Trash-Credits",
+                  counterType: "bit",
+                  usageHint: "spendable",
+                  creditPool: {
+                    kind: "restricted_credit",
+                    capacity: 2,
+                    uses: ["trash_nodes"],
+                  },
                 },
-              },
-            ],
-          }),
-        ],
-      }),
-      {
-        serverId: "r1",
-        definitionId: 538,
-        rootType: "asset",
-        trashCost: 4,
-        creditsAfterPath: 4,
-      },
-    );
-    expect(projection.generalTrashCost).toBe(expectedGeneralCost);
-  });
+              ],
+            }),
+          ],
+        }),
+        {
+          serverId: "r1",
+          definitionId: 538,
+          rootType: "asset",
+          trashCost: 4,
+          creditsAfterPath: 4,
+        },
+      );
+      expect(projection.generalTrashCost).toBe(expectedGeneralCost);
+    },
+  );
 
   it("uses supplied runner economy posture as access reserve basis", () => {
     const projection = projectKnownRemoteTrashCommitment(
@@ -305,6 +308,8 @@ function aiInput(params: {
   rig?: VisibleCard[];
 }): AiDecisionInput {
   const playerView: PlayerView = {
+    rulesFormatId: "unlimited",
+    rulesFormatRevision: "classic-2026-12-06",
     stateVersion: 1,
     side: "runner",
     activeSide: "runner",

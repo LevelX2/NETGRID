@@ -14,7 +14,11 @@ import {
 } from "@netgrid/shared";
 import { selectedChoiceIds } from "../choices/choice-validation";
 import { definitionFor, mustInstance } from "../state/card-server-lookup";
-import { rollDeterministicDie, mustArrayValue, nextRandom } from "../state/draw-random";
+import {
+  rollDeterministicDie,
+  mustArrayValue,
+  nextRandom,
+} from "../state/draw-random";
 import { credits } from "../state/economy-mutation";
 import { creditGainPublicPayload } from "../economy/credit-gain";
 import { hasSuccessfulRunThisTurn } from "../state/turn-flags-counters";
@@ -31,7 +35,10 @@ import {
 } from "../hidden-zone/search-choice-activations";
 import { startSuccessfulRunFortIceReorderChoice } from "../hidden-zone/arrange-choice-handlers";
 import { startSecretSpendGuessThenTargetedBypassRunHideChoice } from "../hidden-zone/nonsearch-choice-handlers";
-import { maxHandSize, runnerMemoryLimit } from "../../ability-engine/effective-values";
+import {
+  maxHandSize,
+  runnerMemoryLimit,
+} from "../../ability-engine/effective-values";
 import { cardImplementationForDefinitionId } from "../../card-implementations/registry";
 import { isPrintedCostOnPlayAbility } from "../../ability-engine/card-implementation-runtime-shared";
 import type {
@@ -41,10 +48,7 @@ import type {
   CardVariableRezImplementation,
   MakeRunEffectImplementation,
 } from "../../ability-engine/definition-types";
-import type {
-  RunnerDrawSummary,
-  RuntimeDeps,
-} from "./runtime-shared";
+import type { RunnerDrawSummary, RuntimeDeps } from "./runtime-shared";
 import type { RunnerEventResolver } from "../play/runner-event-contract";
 import {
   runnerInstalledProgramMemoryCost,
@@ -166,11 +170,11 @@ export function createCardRuntimeResolvers(
       candidate.cardId,
     );
     deps.trashRunnerInstalledCardToHeap(state, candidate.cardId, legalAction);
-    const discardedIds = randomCorpHqDiscard(
-      state,
-      candidate.amount,
-      [52, candidate.definitionId, choice.stateVersion],
-    );
+    const discardedIds = randomCorpHqDiscard(state, candidate.amount, [
+      52,
+      candidate.definitionId,
+      choice.stateVersion,
+    ]);
     delete state.pendingChoice;
     legalAction.payload = {
       ...(legalAction.payload ?? {}),
@@ -267,11 +271,7 @@ export function createCardRuntimeResolvers(
       if (definition.type !== "program" && definition.type !== "hardware")
         return false;
       if (!longtail.allowedTypes.includes(definition.type)) return false;
-      if (
-        deps.isUniqueCard(definition) &&
-        deps.hasInstalledUniqueCardDefinition(state, "runner", definition.id)
-      )
-        return false;
+
       if (definition.type === "program") {
         const trashableMemoryCosts = state.runner.rig.programs
           .filter((installedId) =>
@@ -473,11 +473,18 @@ export function createCardRuntimeResolvers(
         case "draw_then_optional_grip_install":
           return {
             name: "draw_then_optional_grip_install",
-            actionPayload: ({ state }) => runnerDirectDrawProjectionPayload(state, [longtail.drawCount]),
-            resolve: (state, action) => startRunnerDrawInstall(
-              state, action, String(action.payload?.cardId),
-              { drawRunnerCards: deps.drawRunnerCards, applyRunnerDrawSummaryPayload },
-            ),
+            actionPayload: ({ state }) =>
+              runnerDirectDrawProjectionPayload(state, [longtail.drawCount]),
+            resolve: (state, action) =>
+              startRunnerDrawInstall(
+                state,
+                action,
+                String(action.payload?.cardId),
+                {
+                  drawRunnerCards: deps.drawRunnerCards,
+                  applyRunnerDrawSummaryPayload,
+                },
+              ),
           };
         case "random_dice_loop":
           return {
@@ -735,10 +742,7 @@ export function createCardRuntimeResolvers(
         },
       );
     } else {
-      deps.shuffleRunnerStack(
-        state,
-        [50, sourceDefinitionId],
-      );
+      deps.shuffleRunnerStack(state, [50, sourceDefinitionId]);
     }
     legalAction.payload = {
       ...(legalAction.payload ?? {}),
@@ -974,10 +978,7 @@ export function createCardRuntimeResolvers(
     sourceDefinitionId: CardDefinitionId,
   ): void {
     const rolls = [0, 1, 2].map((index) =>
-      rollDeterministicDie(
-        state,
-        [23, sourceDefinitionId, index + 1],
-      ),
+      rollDeterministicDie(state, [23, sourceDefinitionId, index + 1]),
     );
     const gainedCredits = rolls.reduce((sum, roll) => sum + roll, 0);
     const gain = gainRunnerEventCredits(

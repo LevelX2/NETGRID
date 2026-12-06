@@ -2220,6 +2220,8 @@
       "turnSerial": 18,
       "basicAdvanceCount": 0,
       "continuouslyInstalledCardIds": ["c2ol", "c2q5", "c2r1", "c2vh"]
-    }
+    },
+    "rulesFormatId": "unlimited",
+    "rulesFormatRevision": "classic-2026-12-06"
   }
 }

@@ -108,7 +108,7 @@
   },
   "engine": {
     "stateVersion": 106,
-    "stateHash": "fnv1a:7f24adce",
+    "stateHash": "fnv1a:242780c3",
     "testOnlyGameState": {
       "matchId": "match_b0b0bffec6715028",
       "baseline": {
@@ -2742,7 +2742,9 @@
         "fortActivityServerIdsSinceCorpTurnStart": [],
         "pdcaUsedSourceIdsThisTurn": []
       },
-      "turnSerial": 15
+      "turnSerial": 15,
+      "rulesFormatId": "unlimited",
+      "rulesFormatRevision": "classic-2026-12-06"
     },
     "eventPrefix": [
       {
@@ -8833,5 +8835,6 @@
         "type": "gain_credit"
       }
     ]
-  }
+  },
+  "testModel": {"kind":"controlled_current_rules_position","formatRevision":"classic-2026-12-06","sourceStateHashes":["fnv1a:7f24adce"],"replayScope":"Native continuations start at this current-format position. provenance and sourceStateHashes refer to the unchanged original source; its prefix is not a replay of this position."}
 }

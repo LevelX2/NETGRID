@@ -937,7 +937,9 @@
           "visibility": "private_to_actor",
           "expiresAtStateVersion": 9
         }
-      ]
+      ],
+      "rulesFormatId": "unlimited",
+      "rulesFormatRevision": "classic-2026-12-06"
     },
     "eventTail": [
       {
@@ -1640,7 +1642,7 @@
     },
     "planningStateIdentity": {
       "stateVersion": 9,
-      "sideSafePlanningFingerprint": "fnv1a:9e95bf28"
+      "sideSafePlanningFingerprint": "fnv1a:1393f09d"
     },
     "ownDeckSnapshot": {
       "deckSnapshotId": "standard_standard_classic_runner_prep_economy_pressure_2026_07_01_1.0.0",

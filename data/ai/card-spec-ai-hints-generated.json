@@ -13359,7 +13359,7 @@
     },
     {
       "cardId": 152,
-      "cardRulesFingerprint": "fnv1a64x2:card-rules-v1:1fd63aef4505e1d3",
+      "cardRulesFingerprint": "fnv1a64x2:card-rules-v1:b2be677a29be742e",
       "planningAnnotationsFingerprint": "fnv1a64x2:card-planning-annotations-v1:45e80637566e82ab",
       "hint": {
         "cardId": 152,
@@ -13444,7 +13444,8 @@
           "install_program",
           "subtype_bad_publicity",
           "subtype_random",
-          "subtype_virus"
+          "subtype_virus",
+          "unique"
         ]
       }
     },
@@ -13728,7 +13729,7 @@
     },
     {
       "cardId": 157,
-      "cardRulesFingerprint": "fnv1a64x2:card-rules-v1:5dfccb41451c30bd",
+      "cardRulesFingerprint": "fnv1a64x2:card-rules-v1:bfdb40fc80f8caa8",
       "planningAnnotationsFingerprint": "fnv1a64x2:card-planning-annotations-v1:8d2a97dfb216e8f3",
       "hint": {
         "cardId": 157,
@@ -13842,7 +13843,8 @@
         "requiredMechanics": [
           "activated_ability",
           "install_program",
-          "subtype_virus"
+          "subtype_virus",
+          "unique"
         ]
       }
     },
@@ -17551,7 +17553,7 @@
     },
     {
       "cardId": 204,
-      "cardRulesFingerprint": "fnv1a64x2:card-rules-v1:fa660a760cb552a2",
+      "cardRulesFingerprint": "fnv1a64x2:card-rules-v1:379efe7c8f1cb060",
       "planningAnnotationsFingerprint": "fnv1a64x2:card-planning-annotations-v1:399f6c1fa5df88c3",
       "hint": {
         "cardId": 204,
@@ -29230,7 +29232,7 @@
     },
     {
       "cardId": 367,
-      "cardRulesFingerprint": "fnv1a64x2:card-rules-v1:8ebd2ffba51eb67f",
+      "cardRulesFingerprint": "fnv1a64x2:card-rules-v1:30923e865f18b322",
       "planningAnnotationsFingerprint": "fnv1a64x2:card-planning-annotations-v1:e18be3dc25fa2928",
       "hint": {
         "cardId": 367,

@@ -15667,7 +15667,9 @@
             "0"
           ]
         }
-      ]
+      ],
+      "rulesFormatId": "unlimited",
+      "rulesFormatRevision": "classic-2026-12-06"
     },
     "eventTail": [
       {
@@ -18062,7 +18064,7 @@
     },
     "planningStateIdentity": {
       "stateVersion": 502,
-      "sideSafePlanningFingerprint": "fnv1a:78f1ad41"
+      "sideSafePlanningFingerprint": "fnv1a:deecba28"
     },
     "ownDeckSnapshot": {
       "deckSnapshotId": "standard_standard_runner_deep_market_engine_1.0.0",

@@ -6,9 +6,7 @@ import { corpVisibleMeatDamagePayoff } from "./corp-tag-punish-visible-payoff";
 describe("corpVisibleMeatDamagePayoff", () => {
   it("does not count brain damage in HQ as a meat damage payoff", () => {
     const input = corpInput();
-    input.playerView.own.gripOrHq = [
-      card("scrub", 443),
-    ];
+    input.playerView.own.gripOrHq = [card("scrub", 443)];
 
     expect(corpVisibleMeatDamagePayoff(input)).toBe(false);
   });
@@ -47,6 +45,8 @@ function corpInput(): AiDecisionInput {
     legalActions: [],
     eventTail: [],
     playerView: {
+      rulesFormatId: "unlimited",
+      rulesFormatRevision: "classic-2026-12-06",
       side: "corp",
       stateVersion: 1,
       timingPoint: "corp_action.main",

@@ -1122,6 +1122,8 @@ function corpInput(params: {
   return {
     side: "corp",
     playerView: {
+      rulesFormatId: "unlimited",
+      rulesFormatRevision: "classic-2026-12-06",
       side: "corp",
       stateVersion: 1,
       timingPoint: "corp_action.main",

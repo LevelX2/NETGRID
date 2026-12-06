@@ -39,7 +39,8 @@ export function handModule(): PlanModule {
               : { kind: "player", id: "corp" },
             signal.parentPlanInstanceId && signal.parentNeedId
               ? "flexible_support"
-              : signal.phase === "discard_window" ||
+              : signal.phase === "unique_cleanup" ||
+                  signal.phase === "discard_window" ||
                   signal.phase === "draw_filter_window" ||
                   signal.phase === "hq_shuffle_window" ||
                   signal.phase === "rd_reorder_window" ||

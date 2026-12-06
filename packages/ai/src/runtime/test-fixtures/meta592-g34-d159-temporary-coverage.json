@@ -5090,7 +5090,9 @@
           "visibility": "private_to_actor",
           "expiresAtStateVersion": 158
         }
-      ]
+      ],
+      "rulesFormatId": "unlimited",
+      "rulesFormatRevision": "classic-2026-12-06"
     },
     "eventTail": [
       {
@@ -7454,7 +7456,7 @@
     },
     "planningStateIdentity": {
       "stateVersion": 158,
-      "sideSafePlanningFingerprint": "fnv1a:b6905b57"
+      "sideSafePlanningFingerprint": "fnv1a:b76c84de"
     },
     "ownDeckSnapshot": {
       "deckSnapshotId": "standard_standard_runner_rent_i_con_shellspiel_2026_07_17_1.0.0",

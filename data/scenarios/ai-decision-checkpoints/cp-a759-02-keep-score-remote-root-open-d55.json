@@ -132,7 +132,7 @@
   },
   "engine": {
     "stateVersion": 124,
-    "stateHash": "fnv1a:e57a72cf",
+    "stateHash": "fnv1a:a8a13856",
     "testOnlyGameState": {
       "matchId": "match_a7593a9bf8632052",
       "baseline": {
@@ -3052,7 +3052,9 @@
       },
       "turnSerial": 18,
       "aiTurnPlanRandomCounter": 0,
-      "aiTurnPlanRandomDrawRecords": []
+      "aiTurnPlanRandomDrawRecords": [],
+      "rulesFormatId": "unlimited",
+      "rulesFormatRevision": "classic-2026-12-06"
     },
     "eventPrefix": [
       {
@@ -7664,5 +7666,6 @@
         "score_plan_requires_effective_ice_draw:agenda:c2kd:r1:r1"
       ]
     }
-  }
+  },
+  "testModel": {"kind":"controlled_current_rules_position","formatRevision":"classic-2026-12-06","sourceStateHashes":["fnv1a:e57a72cf"],"replayScope":"Native continuations start at this current-format position. provenance and sourceStateHashes refer to the unchanged original source; its prefix is not a replay of this position."}
 }

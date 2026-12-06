@@ -56,8 +56,8 @@ describe("AI input DTO effective ICE run quote contract", () => {
       effectiveStrength: -1,
     };
     expect(
-      buildInput(playerView("runner", rezzedIce(effectiveRunQuote)))
-        .playerView.servers[0]!.ice[0]!.effectiveRunQuote?.effectiveStrength,
+      buildInput(playerView("runner", rezzedIce(effectiveRunQuote))).playerView
+        .servers[0]!.ice[0]!.effectiveRunQuote?.effectiveStrength,
     ).toBe(-1);
     const postRez: VisibleCorpIcePostRezRunQuote = {
       context: "installed_post_rez",
@@ -70,8 +70,8 @@ describe("AI input DTO effective ICE run quote contract", () => {
       effectiveRunQuote,
     };
     expect(
-      buildInput(playerView("corp", unrezzedIce(postRez)))
-        .playerView.servers[0]!.ice[0]!.effectivePostRezRunQuote,
+      buildInput(playerView("corp", unrezzedIce(postRez))).playerView
+        .servers[0]!.ice[0]!.effectivePostRezRunQuote,
     ).toMatchObject({
       complete: true,
       effectiveRunQuote: { effectiveStrength: -1 },
@@ -357,7 +357,9 @@ function validEffectiveRunQuote(): VisibleEffectiveIceRunQuote {
         deflectorCost: 2,
         deflectorAutoBreakIfNoTarget: true,
         breakTags: ["trace", "end_the_run"],
-        sourceDefinitionId: syntheticCardDefinitionId("dynamic-source-definition"),
+        sourceDefinitionId: syntheticCardDefinitionId(
+          "dynamic-source-definition",
+        ),
         sourceTitle: "Dynamic Source",
         dynamicSourceKind: "additional_subroutine",
         unbrokenRunEffect: {
@@ -373,7 +375,10 @@ function validEffectiveRunQuote(): VisibleEffectiveIceRunQuote {
       },
     ],
     breakSubroutineAdditionalCostPerSubroutine: 2,
-    breakSubroutineCostSourceDefinitionIds: [syntheticCardDefinitionId("modifier-z"), syntheticCardDefinitionId("modifier-a")],
+    breakSubroutineCostSourceDefinitionIds: [
+      syntheticCardDefinitionId("modifier-z"),
+      syntheticCardDefinitionId("modifier-a"),
+    ],
     breakSubroutineCostSourceTitles: ["Modifier Z", "Modifier A"],
     encounterTemporaryTraceCredits: 3,
     conditionalEncounterEffects: [
@@ -639,6 +644,8 @@ function baseIce(): VisibleCard {
 
 function playerView(side: "corp" | "runner", ice: VisibleCard): PlayerView {
   return {
+    rulesFormatId: "unlimited",
+    rulesFormatRevision: "classic-2026-12-06",
     side,
     stateVersion: STATE_VERSION,
     timingPoint: side === "corp" ? "corp_action.main" : "runner_action.main",

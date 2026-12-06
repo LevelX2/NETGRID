@@ -148,6 +148,8 @@ function view(side: Side, overrides: Partial<PlayerView> = {}): PlayerView {
   const opponent = side === "corp" ? "runner" : "corp";
   return {
     side,
+    rulesFormatId: "unlimited",
+    rulesFormatRevision: "classic-2026-12-06",
     stateVersion: 1,
     timingPoint: side === "corp" ? "corp_action.main" : "runner_action.main",
     activeSide: side,

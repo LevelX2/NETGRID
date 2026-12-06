@@ -3,6 +3,8 @@ import {
   selectedHqUpgradeChoice,
 } from "../corp/hand-management/hq-upgrade-install";
 import { selectedNormalMaintenanceDraw } from "../runner/hand-development/normal-maintenance-draw";
+import { selectedRunnerUniqueCleanup } from "../runner/hand-development/unique-cleanup";
+import { selectedCorpUniqueCleanup } from "../corp/hand-management/unique-cleanup";
 import { selectedOptionalGripInstall } from "../runner/hand-development/optional-grip-install";
 import { selectedCorpLiquidGainOption } from "../corp/economy/liquid-gain-continuation";
 import { selectedReserveWithdrawal } from "../corp/hosted-credit-withdrawal-choice";
@@ -925,6 +927,14 @@ export function selectedChoicesForDecision(
         currentPortfolio,
       ),
       "resident_corp_corporate_shuffle_hq",
+    );
+  }
+  if (choice.source === "rules.unique_cleanup") {
+    return resolved(
+      input.side === "runner"
+        ? selectedRunnerUniqueCleanup(input, action, currentPortfolio)
+        : selectedCorpUniqueCleanup(input, action, currentPortfolio),
+      `resident_${input.side}_unique_cleanup`,
     );
   }
   if (choice.kind === "select_cards" && choice.source === "discard_phase") {

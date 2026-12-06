@@ -2665,7 +2665,9 @@
           "expiresAtStateVersion": 64,
           "payload": {}
         }
-      ]
+      ],
+      "rulesFormatId": "unlimited",
+      "rulesFormatRevision": "classic-2026-12-06"
     },
     "eventTail": [
       {
@@ -4637,7 +4639,7 @@
     },
     "planningStateIdentity": {
       "stateVersion": 64,
-      "sideSafePlanningFingerprint": "fnv1a:cf42963a"
+      "sideSafePlanningFingerprint": "fnv1a:9a0a56e3"
     },
     "ownDeckSnapshot": {
       "deckSnapshotId": "standard_standard_corp_neon_escrow_1.1.0",

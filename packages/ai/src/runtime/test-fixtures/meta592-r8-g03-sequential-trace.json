@@ -4166,7 +4166,9 @@
                   "1"
                 ]
               }
-            ]
+            ],
+            "rulesFormatId": "unlimited",
+            "rulesFormatRevision": "classic-2026-12-06"
           },
           "eventTail": [
             {
@@ -6337,7 +6339,7 @@
           },
           "planningStateIdentity": {
             "stateVersion": 123,
-            "sideSafePlanningFingerprint": "fnv1a:9206b768"
+            "sideSafePlanningFingerprint": "fnv1a:be797e87"
           },
           "ownDeckSnapshot": {
             "deckSnapshotId": "standard_standard_runner_rent_i_con_shellspiel_2026_07_17_1.0.0",
@@ -19167,7 +19169,9 @@
                 "expiresAtStateVersion": 125,
                 "payload": {}
               }
-            ]
+            ],
+            "rulesFormatId": "unlimited",
+            "rulesFormatRevision": "classic-2026-12-06"
           },
           "eventTail": [
             {
@@ -21370,7 +21374,7 @@
           },
           "planningStateIdentity": {
             "stateVersion": 125,
-            "sideSafePlanningFingerprint": "fnv1a:8ebcacc2"
+            "sideSafePlanningFingerprint": "fnv1a:c0741127"
           },
           "ownDeckSnapshot": {
             "deckSnapshotId": "standard_standard_runner_rent_i_con_shellspiel_2026_07_17_1.0.0",
@@ -34229,7 +34233,9 @@
                   "cardImplementationAbilityKey": "pay_and_trash_source_gain_four_credits"
                 }
               }
-            ]
+            ],
+            "rulesFormatId": "unlimited",
+            "rulesFormatRevision": "classic-2026-12-06"
           },
           "eventTail": [
             {
@@ -36444,7 +36450,7 @@
           },
           "planningStateIdentity": {
             "stateVersion": 126,
-            "sideSafePlanningFingerprint": "fnv1a:c3a16791"
+            "sideSafePlanningFingerprint": "fnv1a:f6059ace"
           },
           "ownDeckSnapshot": {
             "deckSnapshotId": "standard_standard_runner_rent_i_con_shellspiel_2026_07_17_1.0.0",
@@ -56096,10 +56102,12 @@
           "usableFor": "this_ice_printed_trace_subroutines"
         },
         "traceAttemptedThisRun": true
-      }
+      },
+      "rulesFormatId": "unlimited",
+      "rulesFormatRevision": "classic-2026-12-06"
     },
     "checkedStates": 124,
-    "stateHash": "fnv1a:3c37150e",
+    "stateHash": "fnv1a:9e3dbbfb",
     "sourceCommit": "1f396f63fbc71c5fca8b8cb1c2d73597317efcd5"
   },
   "corpDeck": {
@@ -56291,5 +56299,6 @@
         "quantity": 1
       }
     ]
-  }
+  },
+  "testModel": {"kind":"controlled_current_rules_position","formatRevision":"classic-2026-12-06","sourceStateHashes":["fnv1a:3c37150e"],"replayScope":"Native continuations start at this current-format position. provenance and sourceStateHashes refer to the unchanged original source; its prefix is not a replay of this position."}
 }

@@ -3567,7 +3567,9 @@
             "corpActionDebtTotalBefore": 1
           }
         }
-      ]
+      ],
+      "rulesFormatId": "unlimited",
+      "rulesFormatRevision": "classic-2026-12-06"
     },
     "eventTail": [
       {
@@ -5620,7 +5622,7 @@
     },
     "planningStateIdentity": {
       "stateVersion": 107,
-      "sideSafePlanningFingerprint": "fnv1a:b3b60d0e"
+      "sideSafePlanningFingerprint": "fnv1a:403fcf51"
     },
     "ownDeckSnapshot": {
       "deckSnapshotId": "standard_standard_corp_rent_to_own_war_engine_1.1.0",

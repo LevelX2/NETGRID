@@ -1,4 +1,3 @@
-import { installCard } from "../install/install-card";
 import { handleRezActionExecution } from "../rez/rez-action-execution";
 import { handleBoardStateActionExecution } from "../board/board-state-action-execution";
 import { resolvePendingChoice } from "../choices/pending-choice-resolution";
@@ -12,6 +11,7 @@ import {
   rezCostReductionSourceDefinitionIdsFor,
 } from "../payment";
 import { startRunnerMemoryCheckpointChoice } from "../checkpoints/runner-memory-checkpoint";
+import { startUniqueCheckpoint } from "../checkpoints/unique-checkpoint";
 import {
   refreshCorpBidPaymentChoice,
   refreshCorpTraceBidChoice,
@@ -459,6 +459,7 @@ export function configureActionRuntimeBootstrap({
             state,
             legalAction,
           );
+        startUniqueCheckpoint(state, legalAction);
         startRunnerMemoryCheckpointChoice({
           state,
           runnerMemoryLimit: () => runnerMemoryLimit(state),

@@ -42,7 +42,10 @@ import {
   type StrategicIntentState,
 } from "../strategic-intent-state";
 import { getStrategicIntentMemorySnapshot } from "../strategic-intent-memory";
-import { buildAiDecisionInputDto, type AiDecisionChronicle } from "../input-dto";
+import {
+  buildAiDecisionInputDto,
+  type AiDecisionChronicle,
+} from "../input-dto";
 import {
   strategicIntentRevalidationFromCurrentPublicEvents,
   strategicIntentRevalidationPublicEventFacts,
@@ -159,7 +162,8 @@ function buildAiDecisionInputInFrame(
   if (options.chronicle)
     playerView.publicEvents = options.chronicle.project(state, side);
   const legalActions = collectCorpAgendaInstallRiskQuotes(playerView, {
-    action: (action) => quoteCorpActionRisk(state, action, { includeAgendaContinuations: true }),
+    action: (action) =>
+      quoteCorpActionRisk(state, action, { includeAgendaContinuations: true }),
     agenda: (action) => quoteCorpAgendaInstallRisk(state, action),
   });
   playerView.legalActions = legalActions;
@@ -294,10 +298,8 @@ function buildAiDecisionInputInFrame(
     ...input,
     planningRulesContext: buildPlanningRulesContext({
       rulesBaseline: state.baseline,
-      formatProfileId:
-        playerView.deckMetadata?.own.formatProfileId ??
-        ownDeckSnapshot.formatProfileId ??
-        "unknown-format",
+      formatProfileId: state.rulesFormatId,
+      formatProfileVersion: state.rulesFormatRevision,
       cardPoolSnapshotId:
         playerView.deckMetadata?.own.cardPoolSnapshotId ??
         ownDeckSnapshot.cardPoolSnapshotId ??

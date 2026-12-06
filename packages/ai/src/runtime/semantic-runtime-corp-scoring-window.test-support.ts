@@ -32,6 +32,8 @@ export function corpInput(overrides: {
     legalActions: [],
     eventTail: overrides.eventTail ?? [],
     playerView: {
+      rulesFormatId: "unlimited",
+      rulesFormatRevision: "classic-2026-12-06",
       stateVersion: 1,
       timingPoint: "corp_action.main",
       traceRulesProfile: "modern_open",

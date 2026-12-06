@@ -2344,6 +2344,140 @@ select {
   color: var(--muted);
 }
 
+/* Format identity stays compact in the real start slots, beside strategy/editor controls. */
+.deckFormatBadges {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: nowrap;
+  gap: 3px;
+  vertical-align: middle;
+}
+.deckSlotTrigger > .deckFormatBadges,
+.deckSlotOption > .deckFormatBadges {
+  flex: 0 0 auto;
+  overflow: visible;
+}
+.deckFormatBadge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-width: 22px;
+  padding: 2px 4px;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  color: var(--muted);
+  background: var(--field-bg);
+  font-size: 10px;
+  line-height: 1.4;
+}
+.deckFormatBadge.valid {
+  color: var(--text);
+  border-color: color-mix(in srgb, #57c9a1, var(--line) 55%);
+}
+.deckFormatBadge.invalid {
+  color: #ea9393;
+}
+.deckFormatBadge.pending,
+.deckFormatBadge.unverifiable {
+  opacity: 0.6;
+  border-style: dashed;
+}
+.deckFormatBadge.preferred {
+  outline: 2px solid var(--focus);
+  outline-offset: 1px;
+}
+.deckFormatBadges.detailed {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 8px 0;
+}
+.deckFormatBadges.detailed .deckFormatBadge {
+  padding: 5px 8px;
+  font-size: 12px;
+  text-align: left;
+}
+.deckFormatBadge > span {
+  display: grid;
+}
+.deckFormatBadge small {
+  color: var(--muted);
+  font-size: 10px;
+}
+.deckFormatReview {
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+}
+.deckFormatReview > small,
+.deckFormatReview summary {
+  color: var(--muted);
+  font-size: 12px;
+}
+.deckFormatReview summary {
+  cursor: pointer;
+}
+.deckFormatReasons {
+  margin: 10px 0;
+  font-size: 12px;
+}
+.deckFormatReasons p {
+  margin: 4px 0;
+}
+.deckSlotName {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.deckSlotOption .deckSlotName {
+  white-space: normal;
+}
+.deckSlotName > small {
+  display: block;
+  color: var(--muted);
+  font-size: 11px;
+}
+.deckSlotOption:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+.deckSlotFilter {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 6px 8px 10px;
+  font-size: 11px;
+}
+.deckSlotFilter input {
+  width: auto;
+  margin: 0;
+}
+.deckSlotProblem {
+  display: block;
+  color: #ea9393;
+  font-size: 11px;
+  padding-top: 4px;
+}
+.matchRulesFormatRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.matchRulesFormatRow > label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+}
+.matchRulesFormatRow select {
+  width: auto;
+  min-height: 32px;
+  padding: 4px 8px;
+}
+
 .deckSlotControlRow {
   min-width: 0;
   display: flex;
@@ -2354,6 +2488,33 @@ select {
 
 .deckSlotControlRow .deckSlotControl {
   flex: 1 1 260px;
+}
+
+.deckSlotSelect {
+  container-type: inline-size;
+  container-name: deck-slot;
+}
+@container deck-slot (max-width: 500px) {
+  .deckSlotActionText {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  .deckSlotControlRow .deckGuideButton,
+  .deckSlotControlRow .deckTablePreviewButton {
+    width: 34px;
+    min-width: 34px;
+    padding: 7px;
+    justify-content: center;
+  }
+  .deckSlotControlRow .deckSlotControl {
+    flex: 1 1 0;
+  }
+  .deckSlotMenu {
+    width: 100cqw;
+  }
 }
 
 .deckGuideButton {
@@ -12272,9 +12433,17 @@ section[data-testid="legal-actions"].cueHighlight {
 }
 
 .accessProgressGroup.is-active {
-  border-color: color-mix(in srgb, var(--interaction-ambience-accent) 55%, transparent);
+  border-color: color-mix(
+    in srgb,
+    var(--interaction-ambience-accent) 55%,
+    transparent
+  );
   color: var(--text);
-  background: color-mix(in srgb, var(--interaction-ambience-accent) 13%, var(--access-modal-bg));
+  background: color-mix(
+    in srgb,
+    var(--interaction-ambience-accent) 13%,
+    var(--access-modal-bg)
+  );
 }
 
 .accessProgressGroup.is-active > svg {
@@ -13656,10 +13825,26 @@ section[data-testid="legal-actions"].cueHighlight {
   --chronicle-hidden: #7a8491;
   --cue: #a87918;
   --cue-soft: #fff8dd;
-  --board-corp-zone-bg: color-mix(in srgb, var(--corp-status-accent) 7%, var(--panel));
-  --board-corp-lane-bg: color-mix(in srgb, var(--corp-status-accent) 4%, var(--panel));
-  --board-runner-zone-bg: color-mix(in srgb, var(--runner-zone-accent) 7%, var(--panel));
-  --board-runner-lane-bg: color-mix(in srgb, var(--runner-zone-accent) 4%, var(--panel));
+  --board-corp-zone-bg: color-mix(
+    in srgb,
+    var(--corp-status-accent) 7%,
+    var(--panel)
+  );
+  --board-corp-lane-bg: color-mix(
+    in srgb,
+    var(--corp-status-accent) 4%,
+    var(--panel)
+  );
+  --board-runner-zone-bg: color-mix(
+    in srgb,
+    var(--runner-zone-accent) 7%,
+    var(--panel)
+  );
+  --board-runner-lane-bg: color-mix(
+    in srgb,
+    var(--runner-zone-accent) 4%,
+    var(--panel)
+  );
 }
 
 html,
@@ -14801,19 +14986,35 @@ select,
 }
 
 @media (min-width: 1181px) {
-  .main.chronicle-wide { --chronicle-width: 360px; }
-  .main.chronicle-medium { --chronicle-width: 300px; }
-  .main.chronicle-narrow { --chronicle-width: 240px; }
+  .main.chronicle-wide {
+    --chronicle-width: 360px;
+  }
+  .main.chronicle-medium {
+    --chronicle-width: 300px;
+  }
+  .main.chronicle-narrow {
+    --chronicle-width: 240px;
+  }
   .main.chronicle-wide,
   .main.chronicle-medium,
   .main.chronicle-narrow {
-    grid-template-columns: minmax(250px, 300px) minmax(0, 1fr) var(--chronicle-width);
+    grid-template-columns: minmax(250px, 300px) minmax(0, 1fr) var(
+        --chronicle-width
+      );
   }
 }
 
 :root[data-theme="white"] .chronicleEntry {
-  background: color-mix(in srgb, var(--panel) 88%, var(--chronicle-surface-accent));
-  border-color: color-mix(in srgb, var(--line) 80%, var(--chronicle-surface-accent));
+  background: color-mix(
+    in srgb,
+    var(--panel) 88%,
+    var(--chronicle-surface-accent)
+  );
+  border-color: color-mix(
+    in srgb,
+    var(--line) 80%,
+    var(--chronicle-surface-accent)
+  );
 }
 
 :root[data-theme="white"] .runnerRigStrip {

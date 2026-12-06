@@ -13208,7 +13208,9 @@
           "expiresAtStateVersion": 407,
           "payload": {}
         }
-      ]
+      ],
+      "rulesFormatId": "unlimited",
+      "rulesFormatRevision": "classic-2026-12-06"
     },
     "eventTail": [
       {
@@ -15525,7 +15527,7 @@
     },
     "planningStateIdentity": {
       "stateVersion": 407,
-      "sideSafePlanningFingerprint": "fnv1a:c492e71c"
+      "sideSafePlanningFingerprint": "fnv1a:cfa13287"
     },
     "ownDeckSnapshot": {
       "deckSnapshotId": "standard_standard_runner_deep_market_engine_1.0.0",

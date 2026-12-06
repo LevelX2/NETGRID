@@ -9294,7 +9294,9 @@
             "cardImplementationAbilityKey": "pump_strength_one"
           }
         }
-      ]
+      ],
+      "rulesFormatId": "unlimited",
+      "rulesFormatRevision": "classic-2026-12-06"
     },
     "eventTail": [
       {
@@ -11652,7 +11654,7 @@
     },
     "planningStateIdentity": {
       "stateVersion": 277,
-      "sideSafePlanningFingerprint": "fnv1a:3b2c9ce1"
+      "sideSafePlanningFingerprint": "fnv1a:a39e868a"
     },
     "ownDeckSnapshot": {
       "deckSnapshotId": "standard_standard_runner_rent_i_con_shellspiel_2026_07_17_1.0.0",

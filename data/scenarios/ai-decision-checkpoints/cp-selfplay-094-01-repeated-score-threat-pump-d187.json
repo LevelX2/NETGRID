@@ -96,7 +96,7 @@
   },
   "engine": {
     "stateVersion": 186,
-    "stateHash": "fnv1a:c4446d09",
+    "stateHash": "fnv1a:1665f95d",
     "testOnlyGameState": {
       "matchId": "match_54f4b62322306be2",
       "baseline": {
@@ -3112,7 +3112,9 @@
         "jackOutLockedUntilEncounterEnds": false,
         "fatalDamageActiveForEncounter": false,
         "nextEncounterFatalDamage": 0
-      }
+      },
+      "rulesFormatId": "unlimited",
+      "rulesFormatRevision": "classic-2026-12-06"
     },
     "eventPrefix": [
       {
@@ -11156,5 +11158,6 @@
         "convert_active_run_window"
       ]
     }
-  }
+  },
+  "testModel": {"kind":"controlled_current_rules_position","formatRevision":"classic-2026-12-06","sourceStateHashes":["fnv1a:c4446d09"],"replayScope":"Native continuations start at this current-format position. provenance and sourceStateHashes refer to the unchanged original source; its prefix is not a replay of this position."}
 }

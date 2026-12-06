@@ -43,6 +43,8 @@ describe("Runner start-of-turn order choice", () => {
       decisionId: "runner-start-order-test:89",
       profileId: "runner-start-order-test",
       playerView: {
+        rulesFormatId: "unlimited",
+        rulesFormatRevision: "classic-2026-12-06",
         stateVersion: 89,
         timingPoint: "runner_action.main",
         winner: null,
@@ -129,6 +131,8 @@ describe("Runner start-of-turn order choice", () => {
       decisionId: "runner-start-order-shell-test:175",
       profileId: "runner-start-order-shell-test",
       playerView: {
+        rulesFormatId: "unlimited",
+        rulesFormatRevision: "classic-2026-12-06",
         stateVersion: 175,
         timingPoint: "runner_action.main",
         winner: null,
@@ -196,10 +200,7 @@ describe("Runner start-of-turn order choice", () => {
   it("settles an accessed agenda before due hosted credits in the native start window", () => {
     const runnerDeck = {
       ...ONR_V1_9_9_RUNNER_DECK,
-      cards: [
-        ...ONR_V1_9_9_RUNNER_DECK.cards,
-        { id: 386, quantity: 1 },
-      ],
+      cards: [...ONR_V1_9_9_RUNNER_DECK.cards, { id: 386, quantity: 1 }],
     };
     let state = toRunnerTurn(
       createGameAfterSetup({
@@ -255,7 +256,9 @@ describe("Runner start-of-turn order choice", () => {
     });
     const choice = input.playerView.pendingChoice!;
     const action = input.legalActions[0]!;
-    const agendaOption = choice.options.find((option) => option.value === agendaId);
+    const agendaOption = choice.options.find(
+      (option) => option.value === agendaId,
+    );
     expect(choice.source).toBe("runner_start.order:" + state.stateVersion);
     expect(input.legalActions.map((offer) => offer.actionId)).toEqual(["rn"]);
     expect(choice.options.map((option) => option.value)).toEqual(
@@ -283,7 +286,8 @@ describe("Runner start-of-turn order choice", () => {
     });
 
     const unquotedChoice = structuredClone(choice);
-    delete unquotedChoice.options.find((option) => option.value === agendaId)!.metadata;
+    delete unquotedChoice.options.find((option) => option.value === agendaId)!
+      .metadata;
     expect(
       selectedRunnerStartOfTurnOrderChoiceOptionId(
         input,

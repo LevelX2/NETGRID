@@ -3,7 +3,7 @@
   "provenance": "reconstructed_from_persisted_decision_sources",
   "actor": "runner",
   "stateVersion": 67,
-  "stateHash": "fnv1a:c24954a7",
+  "stateHash": "fnv1a:2f03fb74",
   "input": {
     "matchId": "match_98bad4e6b142eb74",
     "side": "runner",
@@ -2436,7 +2436,9 @@
           "visibility": "private_to_actor",
           "expiresAtStateVersion": 67
         }
-      ]
+      ],
+      "rulesFormatId": "unlimited",
+      "rulesFormatRevision": "classic-2026-12-06"
     },
     "eventTail": [
       {
@@ -4485,7 +4487,7 @@
     },
     "planningStateIdentity": {
       "stateVersion": 67,
-      "sideSafePlanningFingerprint": "fnv1a:d1a05e85"
+      "sideSafePlanningFingerprint": "fnv1a:0a737316"
     },
     "ownDeckSnapshot": {
       "deckSnapshotId": "standard_standard_proteus_runner_breaker_lab_2026_05_25_1.1.0",
@@ -18581,6 +18583,9 @@
       "corpStartOfTurnResolvedSourceIds": [],
       "pdcaUsedSourceIdsThisTurn": []
     },
-    "turnSerial": 9
-  }
+    "turnSerial": 9,
+    "rulesFormatId": "unlimited",
+    "rulesFormatRevision": "classic-2026-12-06"
+  },
+  "testModel": {"kind":"controlled_current_rules_position","formatRevision":"classic-2026-12-06","sourceStateHashes":["fnv1a:c24954a7"],"sourceStateFiles":["data/scenarios/ai-decision-checkpoints/cp-meta590-coverage-funding-hand-buffer.json"],"replayScope":"Native continuations start at this current-format position. provenance and sourceStateHashes refer to the unchanged original source; its prefix is not a replay of this position."}
 }

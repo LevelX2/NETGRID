@@ -6,7 +6,9 @@
 
 - `local-file-deck-library-2026-05-07.md`
 - `standard-deck-guide-validation.md`
-- `format-validation.md`: gemeinsame Profil- und Corp-Agenda-Validierung
+- [Klassische Formate und Validierung](format-validation.md): Unlimited, Revised
+  Constructed und 1/15, eigene Agenda-Policies, Unique, gemeinsame Prüfung in
+  beiden Editoren und verbindlicher Format-/Poolkontext im Match.
 
 ## Zweck und Kuration der Standarddecks
 
