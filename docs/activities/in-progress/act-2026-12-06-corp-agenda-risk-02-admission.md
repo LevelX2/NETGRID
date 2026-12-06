@@ -1,15 +1,16 @@
 ---
 activityId: act-2026-12-06-corp-agenda-risk-02-admission
-status: inbox
+status: in_progress
 kind: fix
 area: ai
 priority: high
 primaryAgent: release-implementation-agent
 requiresImplementation: true
 createdAt: 2026-12-06
-startedAt:
+startedAt: 2026-12-06
 completedAt:
-branch:
+branch: codex/corp-agenda-risk-20261206
+claimOwner: corp-agenda-risk-20261206-root-8f1c
 releaseTarget: V1 private KI – situationsabhängiges Agenda-Risiko
 blockedBy:
   - act-2026-12-06-corp-agenda-risk-01-facts
@@ -42,6 +43,10 @@ konkretes Wertungsfenster öffnen, auch nahe der Runner-Siegschwelle.
   dieselben fachlichen Risikofakten ersetzen. Keine neue Prozentpauschale.
 - Zulassung, aktuelle Ausführbarkeit und noch abzuwägendes Restrisiko typisiert
   unterscheiden. Ein nicht abschließend bewerteter Weg wird nicht ausgeführt.
+- Den Anschluss an die vorhandene Planning-Head-Enumeration belegen: Ein
+  finanzierbarer legaler Head bleibt für die anstehende Risikoabwägung sichtbar;
+  ein benötigter Schutz-/Fundingkopf bleibt exakt an seinen Provider gebunden.
+  signal.feasible nicht pauschal auf true setzen, um die Prüfung zu umgehen.
 - Bisherige Same-Turn-, Last-Click-, Flood-, Discard- und Survival-Fälle nach
   ihrer fachlichen Begründung erhalten; konkurrierende Ausnahmen nicht addieren.
 - Ebenfalls consumers von scoreHorizonCertification und Remote-Reife prüfen.
@@ -60,6 +65,7 @@ konkretes Wertungsfenster öffnen, auch nahe der Runner-Siegschwelle.
 - [ ] Derselbe Fall bleibt bei erreichbarem passenden Breaker ausdrücklich exponiert; keine Schichtzählung erklärt ihn für sicher.
 - [ ] Zwei überwindbare ICE liefern keinen Schutzbeweis.
 - [ ] Fehlende Rez-/Scorefinanzierung oder technische Quote lässt keinen ungesicherten Installationskopf durch.
+- [ ] Der fachlich zu vergleichende Head erreicht den vorhandenen Planungsweg vor der Executorwahl, ohne zusätzliche Autorität oder erfundene Bereitschaft.
 - [ ] Tatsächlicher Same-Turn-Sieg und geschützter letzter Installationsklick bleiben ausführbar.
 - [ ] Plan, Step, Route, Executor, Action-ID und StateVersion sind im nativen Nachweis gebunden.
 

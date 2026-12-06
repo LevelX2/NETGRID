@@ -148,6 +148,10 @@ async function captureSourceTree(
     ...new Set([
       ...sourceRoots.filter((file) => existsSync(path.join(directory, file))),
       ...known.filter((file) => !file.includes("/")),
+      ...known.filter(
+        (file) =>
+          file.startsWith("data/card-assets/") && file.endsWith(".json"),
+      ),
       ...files.filter(
         (file) => tracked.has(file) || existsSync(path.join(directory, file)),
       ),
@@ -235,18 +239,22 @@ export async function prepareWorkingIntegration(
   const selected = generators.filter((g) =>
     g.outputs.some((file) => files.includes(file)),
   );
+  const treeEntries = async (tree: string, paths = canonical) =>
+    new Map(
+      (paths.length
+        ? await git(repository, ["ls-tree", "-r", "-z", tree, "--", ...paths])
+        : ""
+      )
+        .split("\0")
+        .filter(Boolean)
+        .map((entry) => {
+          const tab = entry.indexOf("\t");
+          return [entry.slice(tab + 1), entry.slice(0, tab)] as const;
+        }),
+    );
   const previous = sourceIntegrationContext(production);
   let context: SourceIntegrationContext;
   if (previous) {
-    ensure(
-      previous.sourceHead === head &&
-        previous.sourceTree === sourceTree &&
-        previous.authoredTree === authoredTree &&
-        JSON.stringify(previous.files) === JSON.stringify(files),
-      "PRODUCTION_SOURCE_INTEGRATION_CHANGED",
-      "Die Quellen der gespeicherten Zusammenführung haben sich geändert. Die vorhandene Konfliktauflösung bleibt erhalten und muss gegen den neuen Stand zusammengeführt werden.",
-      409,
-    );
     ensure(
       existsSync(workspace),
       "PRODUCTION_SOURCE_INTEGRATION_MISSING",
@@ -254,6 +262,118 @@ export async function prepareWorkingIntegration(
       409,
     );
     context = previous;
+    if (
+      previous.sourceHead !== head ||
+      previous.sourceTree !== sourceTree ||
+      previous.authoredTree !== authoredTree
+    ) {
+      const inputs = await Promise.all(
+        [
+          [previous.sourceHead, head],
+          [previous.sourceTree, sourceTree],
+          [previous.authoredTree, authoredTree],
+        ].map(async ([before, after]) =>
+          Promise.all([treeEntries(before!), treeEntries(after!)]),
+        ),
+      );
+      const changedInputs = canonical.filter((file) =>
+        inputs.some(([before, after]) => before.get(file) !== after.get(file)),
+      );
+      ensure(
+        JSON.stringify(previous.files) === JSON.stringify(files) &&
+          changedInputs.length === 0,
+        "PRODUCTION_SOURCE_INTEGRATION_CHANGED",
+        `Kartenquellen oder Merge-Eingänge geändert: ${changedInputs.length ? changedInputs.join(", ") : "Dateimenge der Kartenumsetzung"}. Die vorhandene Konfliktauflösung bleibt erhalten und muss gegen den neuen Stand zusammengeführt werden.`,
+        409,
+      );
+      const outputs = selected.flatMap((g) => g.outputs);
+      const owned = [...new Set([...files, ...outputs])];
+      await git(repository, ["read-tree", previous.sourceTree], index);
+      if (owned.length)
+        await git(repository, ["add", "-A", "--", ...owned], index, workspace);
+      ensure(
+        !(
+          await git(repository, ["diff", "--name-only"], index, workspace)
+        ).trim() &&
+          !(
+            await git(
+              repository,
+              ["ls-files", "--others", "--exclude-standard"],
+              index,
+              workspace,
+            )
+          ).trim(),
+        "PRODUCTION_SOURCE_INTEGRATION_SCOPE",
+        "Die gespeicherte Integrationsarbeitskopie enthält weitere geänderte Quellen und wird nicht überschrieben.",
+        409,
+      );
+      const resolvedTree = (
+        await git(repository, ["write-tree"], index)
+      ).trim();
+      const scenarios = files.includes(scenarioPath)
+        ? mergeAiSupportScenarios(
+            ...((await Promise.all(
+              [previous.sourceTree, sourceTree, resolvedTree].map(
+                async (tree) =>
+                  JSON.parse(
+                    await git(repository, ["show", `${tree}:${scenarioPath}`]),
+                  ),
+              ),
+            )) as [unknown, unknown, unknown]),
+          )
+        : undefined;
+      const changed = (
+        await git(repository, [
+          "diff",
+          "--name-only",
+          "-z",
+          previous.sourceTree,
+          sourceTree,
+        ])
+      )
+        .split("\0")
+        .filter((file) => file && !files.includes(file));
+      const refresh = [...new Set([...changed, ...outputs])];
+      const entries = await treeEntries(sourceTree, refresh);
+      await git(repository, ["read-tree", sourceTree], index);
+      const present = refresh.filter((file) => entries.has(file));
+      if (present.length)
+        await git(
+          repository,
+          [
+            "checkout-index",
+            "--force",
+            "--stdin",
+            "-z",
+            `--prefix=${workspace.replaceAll("\\", "/")}/`,
+          ],
+          index,
+          undefined,
+          present.join("\0") + "\0",
+        );
+      for (const file of refresh.filter((file) => !entries.has(file)))
+        if (existsSync(path.join(workspace, file)))
+          unlinkSync(path.join(workspace, file));
+      if (scenarios)
+        writeFileSync(
+          path.join(workspace, scenarioPath),
+          await format(JSON.stringify(scenarios), { parser: "json" }),
+        );
+      context = {
+        ...previous,
+        sourceHead: head,
+        sourceTree,
+        authoredTree,
+        files,
+      };
+      save(production, context);
+    }
+    ensure(
+      JSON.stringify(previous.files) === JSON.stringify(files),
+      "PRODUCTION_SOURCE_INTEGRATION_CHANGED",
+      "Die Dateimenge der Kartenumsetzung hat sich seit der Konfliktauflösung geändert.",
+      409,
+    );
     await git(repository, ["read-tree", sourceTree], index);
     if (files.length)
       await git(repository, ["add", "-A", "--", ...files], index, workspace);
@@ -273,26 +393,6 @@ export async function prepareWorkingIntegration(
       conflictFiles: [],
     };
     await git(repository, ["read-tree", sourceTree], index);
-    const treeEntries = async (tree: string) =>
-      new Map(
-        (canonical.length
-          ? await git(repository, [
-              "ls-tree",
-              "-r",
-              "-z",
-              tree,
-              "--",
-              ...canonical,
-            ])
-          : ""
-        )
-          .split("\0")
-          .filter(Boolean)
-          .map((entry) => {
-            const tab = entry.indexOf("\t");
-            return [entry.slice(tab + 1), entry.slice(0, tab)] as const;
-          }),
-      );
     const [existing, authored] = await Promise.all([
       treeEntries(sourceTree),
       treeEntries(authoredTree),

@@ -957,7 +957,12 @@ Zusammenführung nicht.
 Enthält die Hauptarbeitskopie weitere uncommittete Quellen, wird zusätzlich
 eine separate, gebundene Integrationsarbeitskopie innerhalb des
 Produktionscheckouts aufgebaut. Sie enthält die aktuellen ausführbaren
-Hauptquellen, betroffene Dokumente und das Kartendelta. Die eigenen Dateien
+Hauptquellen, betroffene Dokumente und das Kartendelta.
+Bildmanifest-JSONs werden einschließlich unversionierter aktueller Familien
+aus derselben Hauptarbeitskopie gebunden; Bilddateien bleiben beim vorhandenen
+Assetstand. Lokale Produktionskopien unter `data/local/` sind von der
+Vitest-Discovery ausgeschlossen, damit ein kanonischer Testlauf keine Tests
+der getrennt geprüften Integrationskopie mit ausführt. Die eigenen Dateien
 bleiben der alleinige Inhalt des Kartencommits; fremde Änderungen bleiben
 in der Hauptarbeitskopie beziehungsweise ihrem Index erhalten. Kartenregister
 und KI-Hints entstehen aus den zusammengeführten Autorenquellen neu, statt
@@ -973,6 +978,14 @@ keine technische Umdeutung einer alten Autorenantwort. Der Worker verbindet
 beide Änderungsabsichten in den benannten Dateien; die ursprüngliche
 Kartenumsetzung wird dabei nicht durch die Hauptarbeitskopie ersetzt.
 Nicht beauftragte Änderungen werden vor der Prüfung abgewiesen.
+Fortschritt außerhalb der Kartenquellen entwertet eine bestehende Auflösung
+nicht: Der Controller vergleicht für jede kanonische Kartendatei alle drei
+Merge-Eingänge per Git-Blob und Modus. Sind diese unverändert, aktualisiert
+er ausschließlich unangetastete übrige Quellen auf den aktuellen Stand,
+verbindet Szenarien erneut strukturell und erzeugt Register neu. Beide
+Quellstände werden anschließend geprüft. Geänderte Kartenquellen oder
+zusätzliche Änderungen in der privaten Kopie bleiben konkrete Sperren;
+vorhandene Auflösungen werden dabei nicht überschrieben.
 
 Vor der Veröffentlichung laufen die angegebenen fokussierten Prüfungen sowohl
 auf der ursprünglichen Kartenumsetzung als auch auf der tatsächlichen
