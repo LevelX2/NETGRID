@@ -37,6 +37,7 @@ import {
 import {
   corpRemoteHasEngineQuotedReusableScoreFriction,
   corpResidentScoreDefenseBinding,
+  corpResidentScoreProjectIdentities,
 } from "./corp-score-defense-continuity";
 import {
   corpKnownDeferredLastClickScoreProject,
@@ -77,13 +78,22 @@ export function discoverCorpDirectScoreProjects({
   );
   const residentScoreAgendaInstanceId =
     residentScoreDefenseBinding?.agendaInstanceId;
+  const residentProjectIdentities = corpResidentScoreProjectIdentities(
+    previous,
+    input,
+  );
   const recentlyCompromisedRemoteIds = new Set(
     recentlyCompromisedCorpRemoteIds(input, previous?.stateVersion),
   );
   const preferredDeckoutAgendaRecycleRouteAvailable =
     corpPreferredDeckoutAgendaRecycleRouteAvailable(input, candidates);
   const nextTurnScoreContinuationProjects =
-    corpNextTurnScoreContinuationProjects(input, candidates);
+    corpNextTurnScoreContinuationProjects(
+      input,
+      candidates,
+      residentScoreDefenseBinding,
+      residentProjectIdentities,
+    );
   const preparedScoreContinuationAvailable =
     nextTurnScoreContinuationProjects.some((project) => {
       // An installed agenda that can finish now also dominates opening an
@@ -115,6 +125,7 @@ export function discoverCorpDirectScoreProjects({
       preparedScoreContinuationAvailable,
       residentScoreDefenseBinding,
       recentlyCompromisedRemoteIds,
+      residentProjectIdentities,
     ),
   );
   return {
@@ -441,8 +452,11 @@ export function reconcileCorpScoreProjects({
       return {
         ...project,
         feasible: false,
-        routeAssessment: "corp_forced_agenda_lower_exposure_sibling_dominates" as const,
-        evidenceCode: "corp_forced_agenda_lower_exposure_sibling_dominates:" + lessExposed.projectId,
+        routeAssessment:
+          "corp_forced_agenda_lower_exposure_sibling_dominates" as const,
+        evidenceCode:
+          "corp_forced_agenda_lower_exposure_sibling_dominates:" +
+          lessExposed.projectId,
       };
     const shorter = concreteScoreProjects.find((alternative) =>
       corpShorterTerminalScoreRouteDominates(
@@ -559,7 +573,11 @@ export function reconcileCorpScoreProjects({
   // mandatory draw will expose fresh scoring material at its normal cadence.
   const scoreProjects = continuityBoundScoreProjects
     .map((project) =>
-      withCorpTerminalAgendaDefense(input, project, continuityBoundScoreProjects),
+      withCorpTerminalAgendaDefense(
+        input,
+        project,
+        continuityBoundScoreProjects,
+      ),
     )
     .map((project) =>
       withCorpDistributedCounterCashout(

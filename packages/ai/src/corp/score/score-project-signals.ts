@@ -1,4 +1,6 @@
 import { isRemoteServerId } from "@netgrid/shared";
+import type { CorpResidentScoreDefenseBinding } from "./corp-score-defense-continuity";
+import { corpScoreRouteIdentityKey } from "./corp-score-defense-continuity";
 import {
   corpScoringProtectionAssessment,
   corpScoringFactView,
@@ -154,6 +156,8 @@ export function corpRemoteCreationLockRemovalAction(
 export function corpNextTurnScoreContinuationProjects(
   input: AiDecisionInput,
   candidates: readonly ActionSemanticCandidate[],
+  residentScoreDefenseBinding?: CorpResidentScoreDefenseBinding,
+  residentProjectIdentities?: ReadonlyMap<string, string>,
 ): CorpScoreProjectSignal[] {
   const scoreline = corpScorelineFeasibilityForDecisionInput(input);
   return input.playerView.servers.flatMap((server) =>
@@ -240,7 +244,12 @@ export function corpNextTurnScoreContinuationProjects(
             continuationFundingGap <= input.playerView.own.clicks));
       return [
         {
-          projectId: corpScoreProjectId(agenda.instanceId, server.id),
+          projectId: corpScoreProjectId(
+            agenda.instanceId,
+            server.id,
+            residentScoreDefenseBinding,
+            residentProjectIdentities,
+          ),
           agendaDefinitionId: requireVisibleCardDefinition(
             input,
             agenda,
@@ -333,11 +342,9 @@ export function scoreProjectForCandidate(
   centralDefenseAllocation: CorpCentralDefenseAllocation | undefined,
   preferredDeckoutAgendaRecycleRouteAvailable: boolean,
   preparedScoreContinuationAvailable: boolean,
-  residentScoreDefenseBinding?: Readonly<{
-    agendaInstanceId: string;
-    serverId: string;
-  }>,
+  residentScoreDefenseBinding?: CorpResidentScoreDefenseBinding,
   recentlyCompromisedRemoteIds: ReadonlySet<string> = new Set(),
+  residentProjectIdentities?: ReadonlyMap<string, string>,
 ): CorpScoreProjectSignal[] {
   const obligationRemovalAction = input.legalActions.find(
     (action) =>
@@ -440,6 +447,8 @@ export function scoreProjectForCandidate(
     const projectId = corpScoreProjectId(
       candidate.sourceCardInstanceId ?? agendaDefinitionId,
       serverId,
+      residentScoreDefenseBinding,
+      residentProjectIdentities,
     );
     const sameTurnCloseout = corpScorelineActionCanCloseThisTurn(
       scorelineFeasibility,
@@ -877,7 +886,12 @@ export function scoreProjectForCandidate(
       return [];
     }
     const serverId = serverForInstalledCard(input, target);
-    const projectId = corpScoreProjectId(target, serverId);
+    const projectId = corpScoreProjectId(
+      target,
+      serverId,
+      residentScoreDefenseBinding,
+      residentProjectIdentities,
+    );
     const completeScoreCost = corpInstalledScoreResourceCost(
       input,
       installedCard,
@@ -1823,7 +1837,18 @@ export function corpScoreHorizonCertificationIsCurrent(
 export function corpScoreProjectId(
   agendaInstanceOrDefinitionId: string | CardDefinitionId,
   serverId: string | undefined,
+  residentBinding?: CorpResidentScoreDefenseBinding,
+  residentProjectIdentities?: ReadonlyMap<string, string>,
 ): string {
+  if (
+    residentBinding?.agendaInstanceId === agendaInstanceOrDefinitionId &&
+    residentBinding.serverId === serverId
+  )
+    return residentBinding.projectId;
+  const residentIdentity = residentProjectIdentities?.get(
+    corpScoreRouteIdentityKey(agendaInstanceOrDefinitionId, serverId),
+  );
+  if (residentIdentity !== undefined) return residentIdentity;
   return `agenda:${agendaInstanceOrDefinitionId}:${serverId ?? "unbound"}`;
 }
 
