@@ -159,6 +159,9 @@ Ein historischer Input mit Engine-Zustand wird für den positiven Nachweis
 neu aus PlayerView und LegalActions aufgebaut. Fehlt der Zustand, bleibt der
 historische Input ein Test des geschlossenen Fehlerpfads. Ein passender mit
 der Engine erzeugter Gegenfall belegt die produktive Fähigkeit.
+Aus ausschließlich sichtbaren Brettfakten neu verfasste Zustandsmodelle
+deklarieren verdeckte Zonen und ihre Reihenfolge als eigene Testannahmen.
+Sie behaupten keine Wiederherstellung des historischen Spielzustands.
 
 Browserregressionen prüfen sichtbare Inhalte, Rollen und Verhalten an
 der Oberfläche. Quelltextvergleiche auf Tag-Namen oder JSX-Form ersetzen
@@ -196,6 +199,11 @@ Für KI-Checkpoints gelten zusätzlich folgende Fixture-Verträge:
   bereits unbrauchbarer Ausgangsinput darf keine grüne Ablehnungsprüfung
   erzeugen. Gespeicherte Owner-Service-Annahmen ersetzen dabei keine frisch
   erzeugten Engine-Angebote oder einen nativen Ausführungsnachweis.
+  Ein Wirkungsprofil belegt noch keine globale Priorität. Ein positiver
+  Auswahltest bindet den tatsächlichen fachlichen Bedarf, lässt konkurrierende
+  legale Aktionen bestehen und führt den gewählten Kopf nativ aus. Ein
+  separater Faktenfall prüft die angebotene und tatsächlich installierte
+  Wirkung, ohne dafür eine unbewiesene Prioritätsregel einzuführen.
 - Native Budgetgegenfälle ändern den Spielzustand vor der Quotenbildung.
   Eine isoliert geänderte Creditangabe in der `PlayerView` aktualisiert keine
   bereits erzeugten Preis-, Schutz- oder Risikoprojektionen. Die gewählte

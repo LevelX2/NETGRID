@@ -1318,6 +1318,24 @@ die tatsächliche Finanzierungsgrenze. Aktuelle Checkpoints, DTO, positive
 Mutationskontrollen und Replay bleiben geprüft. Es bestehen 27 Fälle der
 Gruppe sowie insgesamt 67 thematische KI- und zehn Engine-Prüfungen. Auch
 hierfür war keine Änderung produktiver KI-Entscheidungen nötig.
+Die nächste Meta557-Gruppe beseitigt 13 weitere bestätigte Fehler in den
+Corp-Installations- und Runner-Vorbereitungstests. Sieben gespeicherte reine
+KI-Eingaben werden durch gültige aktuelle Zustandsmodelle ersetzt. Bekannte
+Karten und öffentlicher Entscheidungskontext bleiben gebunden; verdeckte
+Zonen sind ausdrücklich verfasste Testannahmen und keine rekonstruierte
+Historie. Frische Inputs und aktuelle Checkpoints ersetzen alte Quotes und
+fest codierte Plan-IDs. Leere ICE-Angebote werden mit nicht leerem
+Ausgangsangebot geprüft; Tesseracts tatsächliche Tax bleibt nach der
+Installation in der Engine-Quote für den Zustand nach dem Rezzen erhalten.
+Masterminds Schutzprofil erhält einen eigenen nativen Wirkungsnachweis;
+der positive KI-Auswahlfall bindet zusätzlich eine tatsächlich gefährdete
+Agenda in HQ. Zwei native Einkommensketten bezahlen erst die Installation
+und danach beide Aktivierungen: Bedingtes Einkommen ist davor kein aktuelles
+Guthaben. Die beiden Dateien bestehen mit 32 Tests; die sieben verwandten
+Speicheropfer-Fälle waren bereits grün. Produktives KI-Verhalten wurde dafür
+nicht geändert.
+Mit den verwandten Meta557-Fortsetzungen bestehen 87 thematische Prüfungen
+in sieben Dateien; dies ist keine neue vollständige KI-Baseline.
 Die Coverage-Ermittlung zählt gewartete Rigkarten inzwischen nicht mehr als
 aktive Breaker-Abdeckung. Ihr konkreter Bedarf erreicht damit den vorhandenen
 Reparatur-Owner. Der native Matchpoint-Fall bindet das öffentliche Scoring

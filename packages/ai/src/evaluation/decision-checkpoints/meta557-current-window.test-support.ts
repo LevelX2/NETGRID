@@ -10,12 +10,14 @@ import type {
   GameState,
   LegalAction,
   PlayerAction,
+  PublicGameEvent,
   Side,
 } from "@netgrid/shared";
 import { expect } from "vitest";
 import { buildAiDecisionInput } from "../../runtime/ai-decision-input";
 import { releaseAiMatchRuntime } from "../../runtime/match-runtime-memory";
 import { chooseAiAction } from "../../ai-runtime-public-entrypoints";
+import { AiDecisionChronicle } from "../../input-dto";
 import {
   exportAiRuntimeCheckpoint,
   restoreAiRuntimeCheckpoint,
@@ -26,6 +28,7 @@ type CurrentWindowModel = {
   actorSide: Side;
   state: GameState;
   actorContext: Parameters<typeof buildAiDecisionInput>[2];
+  publicDecisionContext?: PublicGameEvent[];
 };
 
 const matches = new Set<string>();
@@ -40,7 +43,14 @@ export function meta557Window(
     | "mixed-etr"
     | "staged-codebreaker"
     | "staged-encounter"
-    | "root-discount",
+    | "root-discount"
+    | "empty-install"
+    | "empty-install-second-half"
+    | "tesseract-install"
+    | "hard-stop-install"
+    | "unowned-funded-liquidity"
+    | "install-income-order"
+    | "install-income-order-tight",
 ) {
   const model = JSON.parse(
     readFileSync(
@@ -57,14 +67,22 @@ export function meta557Window(
   assert.ok(model.actorSide === "runner" || model.actorSide === "corp");
   expect(validateGameState(model.state)).toEqual({ ok: true, errors: [] });
   matches.add(model.state.matchId);
+  const context = model.publicDecisionContext;
+  const chronicle = context
+    ? new (class extends AiDecisionChronicle {
+        override project(state: GameState, side: Side): PublicGameEvent[] {
+          assert.equal(side, model.actorSide);
+          return structuredClone(context).concat(super.project(state, side));
+        }
+      })()
+    : undefined;
   const inputFor = (state: GameState) => {
     expect(validateGameState(state)).toEqual({ ok: true, errors: [] });
     const before = hashGameState(state);
-    const input = buildAiDecisionInput(
-      state,
-      model.actorSide,
-      model.actorContext,
-    );
+    const input = buildAiDecisionInput(state, model.actorSide, {
+      ...model.actorContext,
+      ...(chronicle ? { chronicle } : {}),
+    });
     expect(hashGameState(state)).toBe(before);
     return input;
   };
