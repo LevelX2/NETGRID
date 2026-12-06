@@ -22,7 +22,7 @@ import { writeCardFace } from "./lib/corp-card-renderer.mjs";
 import {
   readAuthoringCatalog,
   renderingSourcePaths,
-} from "../tools/set-design-studio/src/authoring-sources.ts";
+} from "../studio/app/src/authoring-sources.ts";
 
 const root = fileURLToPath(new URL("../", import.meta.url));
 const assetRoot = path.join(root, "data/card-assets/runner-programs");

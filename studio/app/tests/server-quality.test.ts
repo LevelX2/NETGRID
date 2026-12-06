@@ -245,7 +245,7 @@ async function fixture(
   );
   const server = createStudioServer(
     controller,
-    path.join(repository, "tools/set-design-studio/web"),
+    path.join(repository, "studio/app/web"),
     logicalPort,
     { evidenceFile, ...options },
   );

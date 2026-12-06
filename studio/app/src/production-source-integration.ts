@@ -18,6 +18,7 @@ import {
 } from "./production-code-rebase.ts";
 import type { CardProduction } from "./production-contract.ts";
 import { ensure, StudioError } from "./validation.ts";
+import { productionJobDirectory } from "./paths.ts";
 
 export const sourceIntegrationPath =
   "data/local/set-design-studio/source-integration";
@@ -60,7 +61,7 @@ type Dependencies = {
   remove(production: CardProduction): void;
 };
 const recordPath = (production: CardProduction) =>
-  path.join(path.dirname(production.workspace), "source-integration.json");
+  path.join(productionJobDirectory(production), "source-integration.json");
 const candidatePath = (production: CardProduction) =>
   path.join(production.workspace, sourceIntegrationPath);
 
@@ -335,13 +336,13 @@ export async function prepareIntegrationRepository(
   const creating = !existsSync(destination);
   const staging = creating
     ? mkdtempSync(
-        path.join(path.dirname(production.workspace), "verification-git-"),
+        path.join(productionJobDirectory(production), "verification-git-"),
       )
     : destination;
   const repository = production.sourceRepository;
   ensure(
     path.dirname(path.resolve(staging)) ===
-      path.resolve(creating ? path.dirname(production.workspace) : workspace),
+      path.resolve(creating ? productionJobDirectory(production) : workspace),
     "PRODUCTION_CLEANUP_PATH",
     "Private Git-Metadaten liegen außerhalb des Produktionsauftrags.",
     409,

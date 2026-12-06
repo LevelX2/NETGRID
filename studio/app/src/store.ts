@@ -5,6 +5,8 @@ import { performance } from "node:perf_hooks";
 import { mkdirSync } from "node:fs";
 import { approveDesignCard } from "./basic-design-release.ts";
 import { basicDesignAdditionScope } from "./basic-design-additions.ts";
+import { rebindProductionRepository } from "./production-repository.ts";
+import { relocateStudioStorage } from "./storage-relocation.ts";
 import {
   productionStages,
   stagesForProduction,
@@ -207,6 +209,7 @@ export class StudioStore {
   pid: number;
   closed = false;
   production: { runtimeRepository: string; workspaceRoot: string } | null;
+  dataDirectory: string;
   projects: SetProjectRepository;
   designDefaults: { body: string; hash: string; sourcePath: string } | null;
   projectTarget: {
@@ -240,6 +243,7 @@ export class StudioStore {
   ) {
     this.bundle = bundle;
     this.production = options.production ?? null;
+    this.dataDirectory = path.dirname(path.resolve(file));
     this.loadedRoleRevisions = new Map(
       roles.map((role) => [role.id, role.revision]),
     );
@@ -2637,9 +2641,10 @@ export class StudioStore {
             ...(skeletonRevision ? { skeletonRevision } : {}),
             workspace: path.join(
               this.production.workspaceRoot,
-              session.id,
-              "checkout",
+              `studio-production-${session.id}`,
             ),
+            dataDirectory: this.dataDirectory,
+            jobDirectory: path.join(this.dataDirectory, "jobs", session.id),
             sourceRepository: this.bundle.repository,
             runtimeRepository: this.production.runtimeRepository,
             results: [],
@@ -7289,7 +7294,43 @@ export class StudioStore {
         this.basicDesignState().sessions.some(
           (session) => session.id === p.sessionId,
         );
-      if (
+      if (input.command === "relocate_studio_storage") {
+        ensure(
+          this.production,
+          "PRODUCTION_NOT_CONFIGURED",
+          "Produktionspfade fehlen.",
+          409,
+        );
+        const data = this.basicDesignState();
+        const result = relocateStudioStorage(
+          data,
+          state.tasks,
+          { ...this.production, dataDirectory: this.dataDirectory },
+          p,
+          this.iso(),
+        );
+        this.writeMeta("basic-design", data);
+        this.event(
+          "studio.storage_relocated",
+          null,
+          `${result.orders} Produktionsbindungen umgezogen: ${result.reason}`,
+        );
+      } else if (input.command === "rebind_production_repository") {
+        const data = this.basicDesignState();
+        const rebound = rebindProductionRepository(
+          data,
+          state.tasks,
+          this.bundle.repository,
+          p,
+          this.iso(),
+        );
+        this.writeMeta("basic-design", data);
+        this.event(
+          "production.repository_rebound",
+          null,
+          `${rebound.orders.length} Kartenproduktionen → ${rebound.repository}: ${rebound.reason}`,
+        );
+      } else if (
         [
           "start_basic_design",
           "reconcile_basic_design",

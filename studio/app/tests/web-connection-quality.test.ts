@@ -151,7 +151,7 @@ async function fixture(t: TestContext, basicDesign = false) {
     const controller = new StudioController(store, adapter, repository);
     server = createStudioServer(
       controller,
-      path.join(repository, "tools/set-design-studio/web"),
+      path.join(repository, "studio/app/web"),
       port,
       { artDirectory, evidenceFile },
     );

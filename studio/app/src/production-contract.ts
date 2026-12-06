@@ -37,6 +37,9 @@ export type CardProduction = {
     reviewTaskId: string;
   }[];
   workspace: string;
+  /** Durable metadata and evidence, independent of the temporary worktree. */
+  jobDirectory: string;
+  dataDirectory: string;
   sourceRepository: string;
   runtimeRepository: string;
   results: {

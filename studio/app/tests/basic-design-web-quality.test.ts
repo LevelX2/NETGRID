@@ -153,7 +153,7 @@ test(
     assert.ok(![3100, 8787, 4891].includes(port));
     const server = createStudioServer(
       controller,
-      path.join(repository, "tools/set-design-studio/web"),
+      path.join(repository, "studio/app/web"),
       port,
       { artDirectory, evidenceFile },
     );

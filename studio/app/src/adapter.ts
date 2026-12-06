@@ -243,8 +243,13 @@ export class WorkerFailure extends StudioError {
 }
 export class CodexAdapter implements AgentAdapter {
   repository: string;
-  constructor(repository: string) {
+  dataDirectory: string;
+  constructor(
+    repository: string,
+    dataDirectory = path.join(repository, "studio/data"),
+  ) {
     this.repository = repository;
+    this.dataDirectory = dataDirectory;
   }
   async execute(
     input: AgentInput,
@@ -285,7 +290,7 @@ export class CodexAdapter implements AgentAdapter {
       if (sessionId) checkpoint = captureUsageCheckpoint(sessionId);
       checkpointReady = true;
       afterByteOffset = checkpoint?.afterByteOffset ?? 0;
-      const inputSource = materializeInputSource(this.repository, input);
+      const inputSource = materializeInputSource(this.dataDirectory, input);
       const basicOutput = ["perspective", "integration"].includes(
         input.basicDesign?.stage ?? "",
       )
@@ -335,7 +340,7 @@ export class CodexAdapter implements AgentAdapter {
           args: [
             path.join(
               this.repository,
-              "tools/set-design-studio/src/production-tools-server.mjs",
+              "studio/app/src/production-tools-server.mjs",
             ),
             inputSource.sourceFile,
             inputSource.fileSHA256,

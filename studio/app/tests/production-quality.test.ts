@@ -50,6 +50,18 @@ import {
   type SourceIntegrationProof,
 } from "../src/production-source-integration.ts";
 
+function fixtureAuthoringCatalog(repository: string) {
+  const file = path.join(repository, authoringCatalogPath);
+  mkdirSync(path.dirname(file), { recursive: true });
+  copyFileSync(
+    new URL(
+      "../../../docs/architecture/card-rules/card-authoring-sources.json",
+      import.meta.url,
+    ),
+    file,
+  );
+}
+
 test("Originalbildzuordnung wird vom echten CSV-Parser mit vier Nullrändern unverändert gelesen", () => {
   const row = {
     printingId: "chrysalid_matrix_cm-c016",
@@ -101,6 +113,7 @@ for (const commitOther of [true, false])
     const source = path.join(root, "source"),
       workspace = path.join(root, "job/checkout");
     mkdirSync(path.join(source, "scripts"), { recursive: true });
+    fixtureAuthoringCatalog(source);
     copyFileSync(
       new URL(
         "../../../scripts/generate-card-spec-import-index.mjs",
@@ -198,6 +211,11 @@ for (const commitOther of [true, false])
     const approvalHash = "a".repeat(64);
     const production = {
       sourceRepository: source,
+      jobDirectory: path.resolve(path.dirname(workspace)),
+      dataDirectory: path.join(
+        realpathSync(new URL("../../..", import.meta.url)),
+        "data/local/set-design-studio",
+      ),
       workspace,
       runtimeRepository: realpathSync(new URL("../../..", import.meta.url)),
       stage: "implementation",
@@ -426,7 +444,12 @@ test("Echte Arbeitskopiekonflikte bleiben außerhalb von main, erhalten beide Ab
   writeFileSync(path.join(source, "notes.txt"), "Fremde vorgemerkte Arbeit\n");
   git(source, "add", "notes.txt");
   const staged = git(source, "diff", "--cached", "--binary");
-  const production = { workspace, sourceRepository: source } as CardProduction;
+  const production = {
+    jobDirectory: path.resolve(path.dirname(workspace)),
+    dataDirectory: path.join(workspace, "data/local/set-design-studio"),
+    workspace,
+    sourceRepository: source,
+  } as CardProduction;
   await assert.rejects(
     () => integrateProductionCode(production, "resolution-fixture", () => {}),
     { code: "PRODUCTION_SOURCE_CONFLICT" },
@@ -653,7 +676,12 @@ for (const concurrent of ["source", "staged"] as const)
     await assert.rejects(
       () =>
         integrateProductionCode(
-          { workspace, sourceRepository: source } as CardProduction,
+          {
+            jobDirectory: path.resolve(path.dirname(workspace)),
+            dataDirectory: path.join(workspace, "data/local/set-design-studio"),
+            workspace,
+            sourceRepository: source,
+          } as CardProduction,
           "activity-boundary",
           () => {},
           {
@@ -734,7 +762,12 @@ test("Eine reine Indexauffrischung verändert keine vorgemerkte Absicht und verh
   git(source, "worktree", "add", "--quiet", "--detach", workspace);
   writeFileSync(path.join(workspace, "card.ts"), "export const card = 2;\n");
   await integrateProductionCode(
-    { workspace, sourceRepository: source } as CardProduction,
+    {
+      jobDirectory: path.resolve(path.dirname(workspace)),
+      dataDirectory: path.join(workspace, "data/local/set-design-studio"),
+      workspace,
+      sourceRepository: source,
+    } as CardProduction,
     "refresh-fixture",
     () => {
       writeFileSync(
@@ -788,7 +821,12 @@ test("Wiederaufnahme übernimmt einen Quellfix auch ohne geänderte generierte R
   git(source, "commit", "--quiet", "-m", "Canonical source fix");
   const current = git(source, "rev-parse", "HEAD");
   await rebaseProductionCode(
-    { sourceRepository: source, workspace } as CardProduction,
+    {
+      sourceRepository: source,
+      jobDirectory: path.resolve(path.dirname(workspace)),
+      dataDirectory: path.join(workspace, "data/local/set-design-studio"),
+      workspace,
+    } as CardProduction,
     ["card.ts"],
     { prepare: () => {}, remove: () => {} },
   );
@@ -903,6 +941,8 @@ for (const mode of ["rename", "conflict"] as const)
     const production = {
       sourceRepository: source,
       runtimeRepository: source,
+      jobDirectory: path.resolve(path.dirname(workspace)),
+      dataDirectory: path.join(source, "data/local/set-design-studio"),
       workspace,
       results: [],
     } as unknown as CardProduction;
@@ -964,9 +1004,10 @@ for (const mode of [
     git(source, "init", "--quiet");
     git(source, "config", "user.name", "Integration fixture");
     git(source, "config", "user.email", "fixture@netgrid.invalid");
+    fixtureAuthoringCatalog(source);
     git(source, "config", "core.autocrlf", "false");
     mkdirSync(path.join(source, "node_modules"), { recursive: true });
-    mkdirSync(path.join(source, "tools/set-design-studio/node_modules"), {
+    mkdirSync(path.join(source, "studio/app/node_modules"), {
       recursive: true,
     });
     writeFileSync(path.join(source, ".gitignore"), "node_modules\n");
@@ -991,6 +1032,8 @@ for (const mode of [
       'export const cards = ["base", "card"];\n',
     );
     const production = {
+      jobDirectory: path.resolve(path.dirname(workspace)),
+      dataDirectory: path.join(source, "data/local/set-design-studio"),
       workspace,
       sourceRepository: source,
       runtimeRepository: source,
@@ -1212,6 +1255,7 @@ test("Beim Anlegen eines echten Produktionscheckouts läuft der Controller-Heart
   git("init", "--quiet");
   git("config", "user.name", "Production fixture");
   git("config", "user.email", "production-fixture@localhost");
+  fixtureAuthoringCatalog(source);
   writeFileSync(path.join(source, "README.md"), "Bound fixture source.\n");
   git("add", "README.md");
   git("commit", "--quiet", "-m", "Production fixture");
@@ -1222,7 +1266,7 @@ test("Beim Anlegen eines echten Produktionscheckouts läuft der Controller-Heart
   writeFileSync(path.join(source, setPath), setSource);
   assert.equal(git("ls-tree", "HEAD", "--", setPath).trim(), "");
   mkdirSync(path.join(source, "node_modules"));
-  mkdirSync(path.join(source, "tools/set-design-studio/node_modules"), {
+  mkdirSync(path.join(source, "studio/app/node_modules"), {
     recursive: true,
   });
   const production = {
@@ -1235,6 +1279,8 @@ test("Beim Anlegen eines echten Produktionscheckouts läuft der Controller-Heart
     },
     sourceRepository: source,
     runtimeRepository: source,
+    jobDirectory: path.resolve(path.dirname(workspace)),
+    dataDirectory: path.join(source, "data/local/set-design-studio"),
     workspace,
     stage: "implementation",
     results: [],
@@ -1311,11 +1357,9 @@ test("Produktionscheckout erhält paketlokale Werkzeuge und externe Abhängigkei
     mkdirSync(path.dirname(file), { recursive: true });
     writeFileSync(file, text);
   };
-  for (const relative of [
-    "node_modules",
-    "tools/set-design-studio/node_modules",
-  ])
+  for (const relative of ["node_modules", "studio/app/node_modules"])
     mkdirSync(path.join(source, relative), { recursive: true });
+  fixtureAuthoringCatalog(source);
   write(
     workspace,
     "apps/web/package.json",
@@ -1353,6 +1397,8 @@ test("Produktionscheckout erhält paketlokale Werkzeuge und externe Abhängigkei
   const production = {
     sourceRepository: source,
     runtimeRepository: source,
+    jobDirectory: path.resolve(path.dirname(workspace)),
+    dataDirectory: path.join(source, "data/local/set-design-studio"),
     workspace,
   } as CardProduction;
   prepareProductionDependencies(production);
@@ -1394,6 +1440,7 @@ test("Ein fehlendes lokales Workspace-Paket wird nicht durch Code aus dem Hauptc
   const source = path.join(root, "source"),
     workspace = path.join(root, "checkout");
   mkdirSync(path.join(workspace, "apps/web"), { recursive: true });
+  fixtureAuthoringCatalog(source);
   writeFileSync(
     path.join(workspace, "apps/web/package.json"),
     JSON.stringify({
@@ -1406,6 +1453,8 @@ test("Ein fehlendes lokales Workspace-Paket wird nicht durch Code aus dem Hauptc
       prepareProductionDependencies({
         sourceRepository: source,
         runtimeRepository: source,
+        jobDirectory: path.resolve(path.dirname(workspace)),
+        dataDirectory: path.join(source, "data/local/set-design-studio"),
         workspace,
       } as CardProduction),
     /lokales Workspace-Paket @netgrid\/absent fehlt/,
@@ -1497,7 +1546,7 @@ test("Angenommene Textrevision bindet CardSpec, vorhandene Illustration und Layo
   );
   write(authoringCatalogPath, JSON.stringify(catalog));
   for (const file of [
-    "tools/set-design-studio/src/authoring-sources.ts",
+    "studio/app/src/authoring-sources.ts",
     ...renderingSourcePaths(catalog),
     ...catalog.documents
       .filter((entry) => entry.group === "layout")
@@ -1518,13 +1567,15 @@ test("Angenommene Textrevision bindet CardSpec, vorhandene Illustration und Layo
     "AKTUELLER PLATINENRAHMEN AUS DEM QUELLCHECKOUT.",
   );
   mkdirSync(path.join(source, "node_modules"));
-  mkdirSync(path.join(source, "tools/set-design-studio/node_modules"), {
+  mkdirSync(path.join(source, "studio/app/node_modules"), {
     recursive: true,
   });
   const production = {
     artifact: next,
     sourceRepository: source,
     runtimeRepository: source,
+    jobDirectory: path.resolve(path.dirname(workspace)),
+    dataDirectory: path.join(source, "data/local/set-design-studio"),
     workspace,
     stage: "layout",
     results: [
@@ -1560,7 +1611,7 @@ test("Angenommene Textrevision bindet CardSpec, vorhandene Illustration und Layo
   const input = {
     basicDesign: { approval: { decisionHash: "c".repeat(64) }, production },
   } as unknown as AgentInput;
-  mkdirSync(path.join(workspace, "tools/set-design-studio"), {
+  mkdirSync(path.join(workspace, "studio/app"), {
     recursive: true,
   });
   await prepareProduction(input);
@@ -1678,6 +1729,8 @@ for (const conflict of [false, true])
     writeFileSync(path.join(workspace, relative), copied);
     writeFileSync(path.join(source, relative), copied);
     const production = {
+      jobDirectory: path.resolve(path.dirname(workspace)),
+      dataDirectory: path.join(workspace, "data/local/set-design-studio"),
       workspace,
       sourceRepository: source,
     } as CardProduction;
@@ -1783,7 +1836,12 @@ test("Layout übernimmt den gebundenen Renderer und seine gemeinsamen Satzquelle
   git("add", ".");
   git("commit", "--quiet", "-m", "Layout fixture");
   git("worktree", "add", "--quiet", "--detach", workspace);
-  const production = { workspace, sourceRepository: source } as CardProduction;
+  const production = {
+    jobDirectory: path.resolve(path.dirname(workspace)),
+    dataDirectory: path.join(workspace, "data/local/set-design-studio"),
+    workspace,
+    sourceRepository: source,
+  } as CardProduction;
   writeFileSync(
     path.join(root, "job.json"),
     JSON.stringify({
@@ -1848,6 +1906,8 @@ for (const conflict of [false, true])
       ),
     );
     const production = {
+      jobDirectory: path.resolve(path.dirname(workspace)),
+      dataDirectory: path.join(workspace, "data/local/set-design-studio"),
       workspace,
       sourceRepository: source,
     } as CardProduction;
@@ -1942,6 +2002,8 @@ for (const staged of ["unrelated", "same_file", "conflict"] as const)
     writeFileSync(path.join(source, "cards.md"), working);
     const head = git(source, "rev-parse", "HEAD");
     const production = {
+      jobDirectory: path.resolve(path.dirname(workspace)),
+      dataDirectory: path.join(workspace, "data/local/set-design-studio"),
       workspace,
       sourceRepository: source,
     } as CardProduction;
@@ -2012,7 +2074,12 @@ for (const concurrent of ["index_changed", "index_locked"] as const)
     await assert.rejects(
       () =>
         integrateProductionCode(
-          { workspace, sourceRepository: source } as CardProduction,
+          {
+            jobDirectory: path.resolve(path.dirname(workspace)),
+            dataDirectory: path.join(workspace, "data/local/set-design-studio"),
+            workspace,
+            sourceRepository: source,
+          } as CardProduction,
           "concurrent-fixture",
           () => {
             if (concurrent === "index_locked")
@@ -2078,7 +2145,12 @@ test("Codeübernahme verbindet geänderten Patchkontext mit eigener Änderung un
   const working = current.replace("Karte B: alt", "Karte B: fremde Arbeit");
   writeFileSync(path.join(source, "cards.md"), working);
   writeFileSync(path.join(workspace, "added.ts"), "export const value = 1;\n");
-  const production = { workspace, sourceRepository: source } as CardProduction;
+  const production = {
+    jobDirectory: path.resolve(path.dirname(workspace)),
+    dataDirectory: path.join(workspace, "data/local/set-design-studio"),
+    workspace,
+    sourceRepository: source,
+  } as CardProduction;
   assert.deepEqual(
     (await integrateProductionCode(production, "fixture", () => {})).sort(),
     ["added.ts", "cards.md"],
@@ -2127,6 +2199,8 @@ for (const revoke of [false, true])
     writeFileSync(path.join(workspace, "card.ts"), "export const value = 2;\n");
     const before = git(source, "rev-parse", "HEAD");
     const production = {
+      jobDirectory: path.resolve(path.dirname(workspace)),
+      dataDirectory: path.join(workspace, "data/local/set-design-studio"),
       workspace,
       sourceRepository: source,
     } as CardProduction;

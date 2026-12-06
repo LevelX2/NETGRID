@@ -40,7 +40,7 @@ und sein Renderpfad sind entfernt.
 
 Die Familie aus zehn Typrahmen liegt in
 `docs/ui-designsets/maintenance-window/frames.mjs`; der zugehörige Vollkarten-
-Renderer ist `tools/set-design-studio/scripts/render-type-card-previews.mjs`.
+Renderer ist `studio/app/scripts/render-type-card-previews.mjs`.
 `scripts/lib/card-face-layout.mjs` misst den vollständigen Text für Studio
 und Agenda-Kartenbilder gemeinsam. Der Asset-Einstieg führt die gezielten
 Generierungs- und Renderkommandos.

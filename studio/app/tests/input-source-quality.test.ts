@@ -331,7 +331,7 @@ test("echter stdio-MCP-Handshake liefert nur die gebundene Quelle und weist frem
 
 test("der ausführbare Quellenserver gehört zum Runtime-Fingerprint", (t) => {
   const f = fixture(t);
-  const base = path.join(f.repository, "tools/set-design-studio");
+  const base = path.join(f.repository, "studio/app");
   mkdirSync(path.join(base, "src"), { recursive: true });
   writeFileSync(path.join(base, "package-lock.json"), "{}");
   writeFileSync(path.join(base, "src/adapter.ts"), "export const adapter = 1;");

@@ -79,7 +79,7 @@ von KI-Segen / AI Boon aus dessen nativem Stärkemodell ab.
 ## Render- und Satzvertrag
 
 Die normale Kartenproduktion verwendet weiterhin den gemeinsamen Renderer
-[`render-type-card-previews.mjs`](../../../tools/set-design-studio/scripts/render-type-card-previews.mjs)
+[`render-type-card-previews.mjs`](../../../studio/app/scripts/render-type-card-previews.mjs)
 mit `--normal-card-images`. Der
 [Quellenkatalog](../../architecture/card-rules/card-authoring-sources.json)
 führt das neue Rahmenmodul als Teil des gemeinsamen Renderbündels. Die

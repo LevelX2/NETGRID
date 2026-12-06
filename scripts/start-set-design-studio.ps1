@@ -1,26 +1,41 @@
 param(
   [int]$Port = 4891,
   [string]$SourceRepository,
+  [string]$StudioRoot,
+  [string]$WorkspaceRoot,
+  [switch]$Development,
   [switch]$Lan,
   [string]$LanAddress,
   [switch]$Background,
   [switch]$OpenBrowser
 )
 $ErrorActionPreference = 'Stop'
-$studioRepository = [IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..'))
-if ([string]::IsNullOrWhiteSpace($SourceRepository)) { $SourceRepository = $studioRepository }
+$studioProject = [IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..'))
+if ([string]::IsNullOrWhiteSpace($StudioRoot)) {
+  $StudioRoot = if ($Development) { Join-Path $studioProject 'studio/cache/development' } else { Join-Path $studioProject 'studio' }
+}
+$studioHome = [IO.Path]::GetFullPath($StudioRoot)
+$studioRepository = if ($Development) { $studioProject } else { Join-Path $studioHome 'runtime/active' }
+if ($Development -and $Port -eq 4891) { throw 'Studioentwicklung verwendet einen eigenen Testport, beispielsweise 4893.' }
+if (-not $Development -and -not (Test-Path -LiteralPath (Join-Path $studioRepository 'studio-runtime.json'))) { throw 'Geprüfte Studiofassung fehlt. Zuerst scripts/deploy-set-design-studio.ps1 ausführen.' }
+if ([string]::IsNullOrWhiteSpace($WorkspaceRoot)) { $WorkspaceRoot = if ($Development) { Join-Path $studioHome 'worktrees' } else { Join-Path (Split-Path $studioProject -Parent) 'NETGRID-worktrees' } }
+$studioWorkspaces = [IO.Path]::GetFullPath($WorkspaceRoot)
+if ([string]::IsNullOrWhiteSpace($SourceRepository)) { $SourceRepository = $studioProject }
 $studioSource = (Resolve-Path -LiteralPath $SourceRepository).Path
 if ($Port -lt 1024 -or $Port -gt 65535 -or $Port -in @(3100,8787)) { throw 'Freier Studioport erforderlich; 3100 und 8787 bleiben NETGRID vorbehalten.' }
 $studioListener = Get-NetTCPConnection -State Listen -LocalPort $Port -ErrorAction SilentlyContinue
 if ($studioListener) { throw "Port $Port ist bereits belegt. Vorhandene Prozesse werden nicht beendet." }
-$studioPackage = Join-Path $studioRepository 'tools/set-design-studio'
+$studioPackage = Join-Path $studioRepository 'studio/app'
 if (-not (Test-Path -LiteralPath (Join-Path $studioPackage 'node_modules/@openai/codex-sdk'))) { throw "Abhängigkeiten fehlen. Im Verzeichnis $studioPackage zuerst npm ci --ignore-scripts --workspaces=false ausführen." }
-$studioRuntime = Join-Path $studioRepository 'data/local/set-design-studio'
+$studioRuntime = Join-Path $studioHome 'data'
 New-Item -ItemType Directory -Force -Path $studioRuntime | Out-Null
+$studioLogs = Join-Path $studioHome 'logs'
+New-Item -ItemType Directory -Force -Path $studioLogs | Out-Null
+New-Item -ItemType Directory -Force -Path (Join-Path $studioHome 'runtime') | Out-Null
 $studioDatabase = Join-Path $studioRuntime 'studio.sqlite'
 $studioEntry = Join-Path $studioPackage 'src/cli.ts'
 $studioNode = (Get-Command node -ErrorAction Stop).Source
-$studioArgs = @($studioEntry,'serve','--source-repository',$studioSource,'--database',$studioDatabase,'--port',"$Port")
+$studioArgs = @($studioEntry,'serve','--source-repository',$studioSource,'--studio-root',$studioHome,'--database',$studioDatabase,'--workspace-root',$studioWorkspaces,'--port',"$Port")
 $studioLanEnabled = $Lan -or -not [string]::IsNullOrWhiteSpace($LanAddress)
 $studioLanUrl = $null
 if ($studioLanEnabled) {
@@ -40,12 +55,12 @@ if ($studioLanEnabled) {
 $studioBrowserUrl = if ($studioLanEnabled) { $studioLanUrl } else { "http://localhost:$Port" }
 if ($Background) {
   $studioQuotedArgs = $studioArgs | ForEach-Object { '"' + $_ + '"' }
-  $studioProcess = Start-Process -FilePath $studioNode -ArgumentList $studioQuotedArgs -WorkingDirectory $studioRepository -WindowStyle Hidden -PassThru -RedirectStandardOutput (Join-Path $studioRuntime 'controller.log') -RedirectStandardError (Join-Path $studioRuntime 'controller-error.log')
-  $studioRecord = @{ pid=$studioProcess.Id; repository=$studioRepository; sourceRepository=$studioSource; port=$Port; database=$studioDatabase; startedAt=[DateTimeOffset]::Now.ToString('o'); lanAddress=$studioLanAddress; lanPrefixLength=$studioLanPrefix; lanUrl=$studioLanUrl }
-  $studioRecord | ConvertTo-Json | Set-Content -LiteralPath (Join-Path $studioRuntime 'process.json') -Encoding utf8
+  $studioProcess = Start-Process -FilePath $studioNode -ArgumentList $studioQuotedArgs -WorkingDirectory $studioRepository -WindowStyle Hidden -PassThru -RedirectStandardOutput (Join-Path $studioLogs 'controller.log') -RedirectStandardError (Join-Path $studioLogs 'controller-error.log')
+  $studioRecord = @{ pid=$studioProcess.Id; repository=$studioRepository; studioRoot=$studioHome; sourceRepository=$studioSource; workspaceRoot=$studioWorkspaces; port=$Port; database=$studioDatabase; startedAt=[DateTimeOffset]::Now.ToString('o'); lanAddress=$studioLanAddress; lanPrefixLength=$studioLanPrefix; lanUrl=$studioLanUrl }
+  $studioRecord | ConvertTo-Json | Set-Content -LiteralPath (Join-Path $studioHome 'runtime/process.json') -Encoding utf8
   $studioReady=$false
   for($studioAttempt=0;$studioAttempt -lt 40;$studioAttempt++) {
-    if($studioProcess.HasExited){throw "Studiostart fehlgeschlagen. Diagnose: $(Join-Path $studioRuntime 'controller-error.log')"}
+    if($studioProcess.HasExited){throw "Studiostart fehlgeschlagen. Diagnose: $(Join-Path $studioLogs 'controller-error.log')"}
     try { $studioResponse=Invoke-WebRequest -Uri "http://localhost:$Port/" -UseBasicParsing; if($studioResponse.StatusCode -eq 200){$studioReady=$true;break} } catch [System.Net.Http.HttpRequestException] { Start-Sleep -Milliseconds 250 }
   }
   if(-not $studioReady){throw 'Der eigene Studioprozess hat noch keine erfolgreiche Bereitschaftsmeldung geliefert. Prozessstand und Diagnose prüfen.'}

@@ -43,7 +43,7 @@ geprüft.
 - Die weiteren gemeinsamen Module führen Schriftmessung, Textflächen, ICE-Stärke,
   Sentry-Aufbau und den Node-Platinenrahmen. Ihre vollständige Liste steht im
   [gemeinsamen Quellenkatalog](../../architecture/card-rules/card-authoring-sources.json).
-- `tools/set-design-studio/scripts/render-type-card-previews.mjs` setzt Studioentwürfe
+- `studio/app/scripts/render-type-card-previews.mjs` setzt Studioentwürfe
   oder mit `--normal-card-images` die aktuellen CardSpec-Texte. Derselbe Renderer
   wird für normale Kartenaufträge und Studioarbeit verwendet.
 - Die eigenen Illustrationen und ihr Zuschnitt kommen aus
@@ -136,7 +136,7 @@ Renderquelle bindet das neue Rahmenmodul in ihren Quellenhash ein.
 Der Renderer setzt die vollständigen Regeln mit denselben Symbolen,
 Schriftmaßen, Zahlenfeldern und Bildfenstern in allen unterstützten Sprachen.
 Normale Bilder werden durch
-`tools/set-design-studio/scripts/publish-normal-card-images.mjs` unter ihren
+`studio/app/scripts/publish-normal-card-images.mjs` unter ihren
 regulären Printing-IDs übernommen. Die normale Oberfläche skaliert das fertige
 PNG; sie setzt Rahmen und Regeln nicht erneut zusammen.
 

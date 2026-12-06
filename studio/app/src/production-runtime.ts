@@ -17,6 +17,12 @@ import { createHash, randomUUID } from "node:crypto";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
 import { artworkCatalog, validateArtworkPng } from "./art-assets.ts";
+import { removeTemporaryProductionDependencies } from "./production-dependency-cleanup.ts";
+import {
+  productionJobDirectory,
+  sourceStudioPackageDirectory,
+  studioApplicationPath,
+} from "./paths.ts";
 import { cardPreviewCatalog } from "./card-preview-assets.ts";
 import {
   normalCardImplementations,
@@ -93,7 +99,7 @@ function atomicJson(file: string, data: unknown) {
   renameSync(tmp, file);
 }
 const rootOf = (production: CardProduction) =>
-  path.dirname(production.workspace);
+  productionJobDirectory(production);
 const snapshotFile = (production: CardProduction) =>
   path.join(rootOf(production), "card.snapshot.json");
 const artDirectory = (production: CardProduction) =>
@@ -108,10 +114,11 @@ function productionDependencyLinks(
   const links: [string, string][] = [
     ["node_modules", path.join(production.sourceRepository, "node_modules")],
     [
-      "tools/set-design-studio/node_modules",
+      `${sourceStudioPackageDirectory(production.sourceRepository)}/node_modules`,
       path.join(
         production.runtimeRepository,
-        "tools/set-design-studio/node_modules",
+        studioApplicationPath,
+        "node_modules",
       ),
     ],
   ];
@@ -213,7 +220,7 @@ export function layoutCommand(production: CardProduction): string[] {
     process.execPath,
     path.join(
       production.workspace,
-      "tools/set-design-studio/scripts/render-type-card-previews.mjs",
+      readAuthoringCatalog(production.sourceRepository).rendering.renderer,
     ),
     "--snapshot",
     snapshotFile(production),
@@ -325,7 +332,6 @@ function rebindProductionEditorial(
   if (production.results.some((result) => result.stage === "illustration"))
     for (const repo of new Set([
       production.sourceRepository,
-      production.runtimeRepository,
       production.workspace,
     ])) {
       for (const suffix of ["", "type-variants"]) {
@@ -469,13 +475,7 @@ async function refreshProductionCode(
     try {
       await rebaseProductionCode(production, await codeFiles(production), {
         prepare: prepareProductionDependencies,
-        remove: (copy) => {
-          for (const [relative] of productionDependencyLinks(copy)) {
-            const link = path.join(copy.workspace, relative);
-            if (existsSync(link) && lstatSync(link).isSymbolicLink())
-              unlinkSync(link);
-          }
-        },
+        remove: removeTemporaryProductionDependencies,
       });
       return;
     } catch (error) {
@@ -618,7 +618,7 @@ export async function prepareProduction(
     const catalog = readAuthoringCatalog(production.sourceRepository);
     for (const relative of [
       authoringCatalogPath,
-      "tools/set-design-studio/src/authoring-sources.ts",
+      `${sourceStudioPackageDirectory(production.sourceRepository)}/src/authoring-sources.ts`,
       ...renderingSourcePaths(catalog),
       ...catalog.documents
         .filter((entry) => entry.group === "layout")
@@ -845,7 +845,8 @@ async function codeFiles(production: CardProduction): Promise<string[]> {
   ensure(
     files.every(
       (file) =>
-        !file.startsWith("tools/set-design-studio/") &&
+        !file.startsWith("studio/") &&
+        !file.startsWith("tools/") &&
         !file.startsWith(".codex/") &&
         !file.startsWith(".agents/") &&
         !file.startsWith("data/local") &&
@@ -1229,10 +1230,7 @@ function publishArt(production: CardProduction): string[] {
         )
       : [entry];
     if (!entries.length) continue;
-    for (const repository of new Set([
-      production.runtimeRepository,
-      production.sourceRepository,
-    ])) {
+    for (const repository of [production.sourceRepository]) {
       const targetDir = path.join(
         repository,
         "docs/ui-designsets/maintenance-window-studio/art",
@@ -1423,10 +1421,7 @@ async function publishFaces(
     "data/card-assets/maintenance-window/cards.images.json",
     "scripts/card-image-manifests.json",
   );
-  const previewDir = path.join(
-    production.runtimeRepository,
-    "data/local/set-design-studio/card-previews",
-  );
+  const previewDir = path.join(production.dataDirectory, "card-previews");
   mkdirSync(previewDir, { recursive: true });
   const previewManifest = path.join(previewDir, "manifest.json");
   const previous = existsSync(previewManifest)
@@ -1572,13 +1567,7 @@ export async function verifyProduction(
       assertCurrent,
       {
         prepare: prepareProductionDependencies,
-        remove: (copy) => {
-          for (const [relative] of productionDependencyLinks(copy)) {
-            const link = path.join(copy.workspace, relative);
-            if (existsSync(link) && lstatSync(link).isSymbolicLink())
-              unlinkSync(link);
-          }
-        },
+        remove: removeTemporaryProductionDependencies,
         validate: async (copy, proof) => {
           assertCurrent();
           progress(
@@ -1656,7 +1645,7 @@ export async function verifyProduction(
         "tsx",
         path.join(
           production.runtimeRepository,
-          "tools/set-design-studio/scripts/import-personal-image.ts",
+          "studio/app/scripts/import-personal-image.ts",
         ),
         production.sourceRepository,
         mapping,
@@ -1712,7 +1701,7 @@ export function cleanupProduction(
   sessionId: string,
 ): void {
   ensure(
-    path.basename(production.workspace) === "checkout" &&
+    path.basename(production.workspace) === `studio-production-${sessionId}` &&
       production.workspace !== production.sourceRepository &&
       production.workspace !== production.runtimeRepository,
     "PRODUCTION_CLEANUP_PATH",

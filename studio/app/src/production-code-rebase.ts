@@ -7,6 +7,7 @@ import { isDeepStrictEqual } from "node:util";
 import { format } from "prettier";
 import type { CardProduction } from "./production-contract.ts";
 import { ensure } from "./validation.ts";
+import { productionJobDirectory } from "./paths.ts";
 
 const execFileAsync = promisify(execFile);
 const scenarioPath = "data/scenarios/card-support-ai-supported-current.json";
@@ -174,7 +175,7 @@ export async function rebaseProductionCode(
     remove: (production: CardProduction) => void;
   },
 ): Promise<void> {
-  const root = path.dirname(production.workspace);
+  const root = productionJobDirectory(production);
   const recordFile = path.join(root, "job.json");
   const job = JSON.parse(readFileSync(recordFile, "utf8"));
   const git = (

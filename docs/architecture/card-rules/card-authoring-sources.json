@@ -37,7 +37,7 @@
   ],
   "rendering": {
     "frames": "docs/ui-designsets/maintenance-window/frames.mjs",
-    "renderer": "tools/set-design-studio/scripts/render-type-card-previews.mjs",
+    "renderer": "studio/app/scripts/render-type-card-previews.mjs",
     "dependencies": [
       "scripts/lib/card-rule-symbols.mjs",
       "scripts/lib/card-face-layout.mjs",
