@@ -2,6 +2,7 @@ import {
   captureTraceStartBoostSources,
   openTraceStartBoost,
 } from "./trace-start-boost";
+import { payMaintenanceEntryCost } from "../../mechanics/maintenance-state";
 import { traceAutoSuccessSource } from "./trace-auto-success";
 import type { ActivatedCardAbilityImplementation } from "../../ability-engine/definition-types";
 import { activatedAbilityAtTiming } from "../../ability-engine/definition-types";
@@ -14,7 +15,7 @@ import type {
   PlayerAction,
   TraceState,
   Side,
-  VisibleTraceStartFailureQuote,
+  VisibleTraceStartReactionQuote,
 } from "@netgrid/shared";
 import {
   definitionFor,
@@ -22,12 +23,11 @@ import {
 } from "../state/card-server-lookup";
 import { selectedChoiceIds } from "../choices/choice-validation";
 
-export function traceStartFailureCandidates(state: GameState) {
+function traceStartCandidates(state: GameState) {
   const trace = state.trace,
     run = state.run;
   if (
     !trace ||
-    !run ||
     (trace.status !== "corp_bid" && trace.status !== "start_reaction") ||
     trace.corpBid !== undefined ||
     trace.runnerBid !== undefined ||
@@ -36,16 +36,23 @@ export function traceStartFailureCandidates(state: GameState) {
     trace.corpBidPaymentSelection ||
     trace.runnerBidPaymentSelection ||
     trace.bidsRevealed ||
-    (trace.sourceRunId !== undefined && trace.sourceRunId !== run.runId) ||
+    (trace.sourceRunId !== undefined && trace.sourceRunId !== run?.runId) ||
     (trace.status === "start_reaction" &&
-      trace.startReactionRunId !== run.runId)
+      trace.startReactionRunId !== run?.runId)
   )
     return [];
-  return installedTraceStartFailureSources(state);
+  return installedTraceStartSources(state).filter(
+    (candidate) => candidate.kind === "link_bonus" || run !== undefined,
+  );
 }
 
 /** Eligibility shared by the real trace window and public pre-resolution quotes. */
 export function installedTraceStartFailureSources(state: GameState) {
+  return installedTraceStartSources(state).filter(
+    (c) => c.kind === "final_failure",
+  );
+}
+function installedTraceStartSources(state: GameState) {
   return runnerInstalledCardIds(state)
     .slice()
     .sort()
@@ -66,7 +73,8 @@ export function installedTraceStartFailureSources(state: GameState) {
           ability.kind !== "activated" ||
           activatedAbilityAtTiming(ability, "trace_start_window") ===
             undefined ||
-          !exactTraceStartFailureAbility(ability) ||
+          (!exactTraceStartFailureAbility(ability) &&
+            !exactTraceStartLinkAbility(ability)) ||
           !canPayActivatedCardImplementationCosts(
             state,
             "runner",
@@ -82,6 +90,13 @@ export function installedTraceStartFailureSources(state: GameState) {
             index,
             title: definition.title,
             ability,
+            kind: exactTraceStartFailureAbility(ability)
+              ? ("final_failure" as const)
+              : ("link_bonus" as const),
+            amount:
+              ability.effects[0]?.kind === "increase_trace_link"
+                ? ability.effects[0].amount
+                : 0,
           },
         ];
       });
@@ -119,6 +134,47 @@ function exactTraceStartFailureAbility(
     Object.keys(effect).length === 3
   );
 }
+function exactTraceStartLinkAbility(
+  a: ActivatedCardAbilityImplementation,
+): boolean {
+  const cost = a.costs[0],
+    effect = a.effects[0];
+  return (
+    Object.keys(a).every((key) =>
+      [
+        "kind",
+        "timing",
+        "costs",
+        "effects",
+        "label",
+        "capabilityKey",
+        "addressability",
+      ].includes(key),
+    ) &&
+    a.timing === "trace_start_window" &&
+    a.costs.length === 1 &&
+    cost?.kind === "enter_maintenance" &&
+    cost.amount === 1 &&
+    Object.keys(cost).length === 2 &&
+    a.effects.length === 1 &&
+    effect?.kind === "increase_trace_link" &&
+    Number.isSafeInteger(effect.amount) &&
+    effect.amount > 0 &&
+    effect.visibility === "public" &&
+    Object.keys(effect).length === 3
+  );
+}
+export function traceStartLinkBonus(trace: TraceState | undefined): number {
+  return (trace?.startLinkBonuses ?? []).reduce(
+    (sum, contribution) => sum + contribution.amount,
+    0,
+  );
+}
+function optionId(
+  c: ReturnType<typeof installedTraceStartSources>[number],
+): string {
+  return `trace_start_${c.kind === "final_failure" ? "failure" : "link"}_${c.cardId}_${c.index}`;
+}
 /** Called only after the canonical trace initializer, before either payment. */
 export function openTraceStartReaction(
   state: GameState,
@@ -131,11 +187,11 @@ export function openTraceStartReaction(
 }
 
 export function openRunnerTraceStartReaction(state: GameState): boolean {
-  const candidates = traceStartFailureCandidates(state);
+  const candidates = traceStartCandidates(state);
   if (!candidates.length) return false;
   const trace = state.trace!;
   trace.status = "start_reaction";
-  trace.startReactionRunId = state.run!.runId;
+  if (state.run) trace.startReactionRunId = state.run.runId;
   state.pendingChoice = {
     choiceId: `${trace.traceId}.start_reaction.${state.stateVersion + 1}`,
     side: "runner",
@@ -146,11 +202,23 @@ export function openRunnerTraceStartReaction(state: GameState): boolean {
     options: [
       { id: "pass", label: "Quelle behalten; Trace regulär fortsetzen" },
       ...candidates.map((c) => ({
-        id: `trace_start_failure_${c.cardId}_${c.index}`,
-        label: `${c.title}: trashen und Trace endgültig erfolglos beenden`,
-        publicLabel: "Trace endgültig erfolglos beenden",
+        id: optionId(c),
+        label:
+          c.kind === "final_failure"
+            ? `${c.title}: trashen und Trace endgültig erfolglos beenden`
+            : `${c.title}: überlasten für +${c.amount} Link für diesen Trace`,
+        publicLabel:
+          c.kind === "final_failure"
+            ? "Trace endgültig erfolglos beenden"
+            : "Link für diesen Trace erhöhen",
         value: c.cardId,
-        metadata: { cardTitle: c.title },
+        metadata: {
+          cardTitle: c.title,
+          sourceCardInstanceId: c.cardId,
+          sourceDefinitionId: c.definitionId,
+          optionKind: c.kind,
+          amount: c.amount,
+        },
       })),
     ],
     minSelections: 1,
@@ -179,8 +247,7 @@ export function resolveTraceStartReaction(
   if (
     !trace ||
     trace.status !== "start_reaction" ||
-    !state.run ||
-    trace.startReactionRunId !== state.run.runId ||
+    trace.startReactionRunId !== state.run?.runId ||
     choice?.side !== "runner" ||
     choice.source !== `trace_start_reaction:${trace.traceId}` ||
     choice.stateVersion !== state.stateVersion ||
@@ -189,14 +256,21 @@ export function resolveTraceStartReaction(
     throw Error("trace_start_reaction_binding_invalid");
   const selected = selectedChoiceIds(player.selectedChoices)[0];
   if (selected === "pass") {
+    action.payload = {
+      ...(action.payload ?? {}),
+      traceStep: "start_reaction",
+      traceStartReactionPassed: true,
+      traceId: trace.traceId,
+      traceReactionTargetDefinitionId: trace.sourceDefinitionId,
+    };
     trace.status = "corp_bid";
     delete trace.startReactionRunId;
     delete state.pendingChoice;
     host.resumeCorpBid();
     return;
   }
-  const candidate = traceStartFailureCandidates(state).find(
-    (c) => selected === `trace_start_failure_${c.cardId}_${c.index}`,
+  const candidate = traceStartCandidates(state).find(
+    (c) => selected === optionId(c),
   );
   if (
     !candidate ||
@@ -205,6 +279,33 @@ export function resolveTraceStartReaction(
     )
   )
     throw Error("trace_start_reaction_source_invalid");
+  if (candidate.kind === "link_bonus") {
+    payMaintenanceEntryCost(state, candidate.cardId);
+    (trace.startLinkBonuses ??= []).push({
+      sourceCardInstanceId: candidate.cardId,
+      sourceDefinitionId: candidate.definitionId,
+      abilityIndex: candidate.index,
+      amount: candidate.amount,
+    });
+    action.payload = {
+      ...(action.payload ?? {}),
+      traceStep: "start_reaction",
+      traceId: trace.traceId,
+      traceStartLinkSourceCardId: candidate.cardId,
+      traceStartLinkSourceDefinitionId: candidate.definitionId,
+      traceReactionTargetDefinitionId: trace.sourceDefinitionId,
+      traceStartLinkAmount: candidate.amount,
+      traceStartLinkTotal: traceStartLinkBonus(trace),
+      sourceEnteredMaintenance: true,
+    };
+    delete state.pendingChoice;
+    if (!openRunnerTraceStartReaction(state)) {
+      trace.status = "corp_bid";
+      delete trace.startReactionRunId;
+      host.resumeCorpBid();
+    }
+    return;
+  }
   const cost = host.trashSource(candidate.cardId, action);
   // Source leave is a paid cost; the original, exact current trace remains the
   // effect's target. No installed-source condition is applied after its cost.
@@ -222,11 +323,11 @@ export function resolveTraceStartReaction(
 }
 
 /** Current Runner-only capability/choice facts, not a strategic promise. */
-export function traceStartFailureQuote(
+export function traceStartReactionQuote(
   state: GameState,
   actions: readonly LegalAction[],
   side: Side,
-): VisibleTraceStartFailureQuote | undefined {
+): VisibleTraceStartReactionQuote | undefined {
   const trace = state.trace,
     choice = state.pendingChoice,
     run = state.run;
@@ -234,8 +335,7 @@ export function traceStartFailureQuote(
     side !== "runner" ||
     trace?.status !== "start_reaction" ||
     !choice ||
-    !run ||
-    trace.startReactionRunId !== run.runId
+    trace.startReactionRunId !== run?.runId
   )
     return;
   if (
@@ -256,7 +356,7 @@ export function traceStartFailureQuote(
     definitionFor: (id) => definitionFor(state, id),
   });
   const effect = trace.successEffect;
-  const successExposure: VisibleTraceStartFailureQuote["successExposure"] =
+  const successExposure: VisibleTraceStartReactionQuote["successExposure"] =
     effect.type === "net_damage"
       ? { kind: "net_damage", amount: effect.amount }
       : effect.type === "add_tag" || effect.type === "add_tags_and_lose_credits"
@@ -268,9 +368,9 @@ export function traceStartFailureQuote(
           }
         : { kind: "not_evaluated" };
   return {
-    schemaVersion: "trace-start-final-failure-v1",
+    schemaVersion: "trace-start-reaction-v1",
     stateVersion: state.stateVersion,
-    runId: run.runId,
+    runId: run?.runId ?? null,
     traceId: trace.traceId,
     traceSourceCardInstanceId: trace.sourceCardInstanceId,
     traceSourceDefinitionId: trace.sourceDefinitionId,
@@ -278,16 +378,22 @@ export function traceStartFailureQuote(
     actionId: action.actionId,
     choiceId: choice.choiceId,
     beforeBothPayments: true,
-    finalResult: "unsuccessful",
+    paidLinkBonus: traceStartLinkBonus(trace),
     automaticSuccess: automatic !== undefined,
     successExposure,
-    options: traceStartFailureCandidates(state).map((c) => ({
-      optionId: `trace_start_failure_${c.cardId}_${c.index}`,
+    options: traceStartCandidates(state).map((c) => ({
+      optionId: optionId(c),
       sourceCardInstanceId: c.cardId,
       sourceDefinitionId: c.definitionId,
       abilityIndex: c.index,
       creditCost: 0,
-      trashSource: true,
+      ...(c.kind === "final_failure"
+        ? { kind: "final_failure" as const, trashSource: true as const }
+        : {
+            kind: "link_bonus" as const,
+            enterMaintenance: true as const,
+            amount: c.amount,
+          }),
     })),
   };
 }

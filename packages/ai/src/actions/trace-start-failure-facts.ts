@@ -4,7 +4,7 @@ import {
   isTraceId,
   type LegalAction,
   type PlayerView,
-  type VisibleTraceStartFailureQuote,
+  type VisibleTraceStartReactionQuote,
 } from "@netgrid/shared";
 
 function closed(
@@ -31,9 +31,9 @@ function integer(value: unknown): value is number {
 export function currentTraceStartFailureQuote(
   view: PlayerView,
   legalActions: readonly LegalAction[],
-): VisibleTraceStartFailureQuote | undefined {
+): VisibleTraceStartReactionQuote | undefined {
   const trace = view.trace,
-    q: unknown = trace?.startFailureQuote;
+    q: unknown = trace?.startReactionQuote;
   const choice = view.pendingChoice,
     run = view.run;
   if (view.side !== "runner") {
@@ -58,14 +58,13 @@ export function currentTraceStartFailureQuote(
       "actionId",
       "choiceId",
       "beforeBothPayments",
-      "finalResult",
+      "paidLinkBonus",
       "automaticSuccess",
       "successExposure",
       "options",
     ]) ||
     view.side !== "runner" ||
     view.activeSide !== "runner" ||
-    !run ||
     trace.phase !== "start_reaction" ||
     trace.corpBidCommitted ||
     trace.runnerBidCommitted ||
@@ -73,10 +72,10 @@ export function currentTraceStartFailureQuote(
     trace.corpBid !== undefined ||
     trace.runnerBid !== undefined ||
     trace.ownCommittedPayment !== undefined ||
-    q.schemaVersion !== "trace-start-final-failure-v1" ||
+    q.schemaVersion !== "trace-start-reaction-v1" ||
     q.stateVersion !== view.stateVersion ||
-    !isRunId(q.runId) ||
-    q.runId !== run.runId ||
+    (q.runId !== null && !isRunId(q.runId)) ||
+    q.runId !== (run?.runId ?? null) ||
     !isTraceId(q.traceId) ||
     q.traceId !== trace.traceId ||
     (trace.sourceRunId !== undefined && trace.sourceRunId !== q.runId) ||
@@ -89,7 +88,7 @@ export function currentTraceStartFailureQuote(
     !text(q.actionId) ||
     !text(q.choiceId) ||
     q.beforeBothPayments !== true ||
-    q.finalResult !== "unsuccessful" ||
+    !integer(q.paidLinkBonus) ||
     typeof q.automaticSuccess !== "boolean" ||
     !choice ||
     choice.choiceId !== q.choiceId ||
@@ -145,22 +144,31 @@ export function currentTraceStartFailureQuote(
     sources = new Set<string>();
   for (const option of q.options) {
     if (
+      !option ||
+      typeof option !== "object" ||
       !closed(option, [
         "optionId",
         "sourceCardInstanceId",
         "sourceDefinitionId",
         "abilityIndex",
         "creditCost",
-        "trashSource",
+        ...(option.kind === "final_failure"
+          ? ["kind", "trashSource"]
+          : ["kind", "enterMaintenance", "amount"]),
       ]) ||
       !text(option.optionId) ||
       !text(option.sourceCardInstanceId) ||
       !isCardDefinitionId(option.sourceDefinitionId) ||
       !integer(option.abilityIndex) ||
       option.creditCost !== 0 ||
-      option.trashSource !== true ||
+      !(option.kind === "final_failure"
+        ? option.trashSource === true && run !== undefined
+        : option.kind === "link_bonus" &&
+          option.enterMaintenance === true &&
+          integer(option.amount) &&
+          (option.amount as number) > 0) ||
       option.optionId !==
-        `trace_start_failure_${option.sourceCardInstanceId}_${option.abilityIndex}` ||
+        `trace_start_${option.kind === "final_failure" ? "failure" : "link"}_${option.sourceCardInstanceId}_${option.abilityIndex}` ||
       ids.has(option.optionId) ||
       sources.has(option.sourceCardInstanceId)
     )
@@ -176,7 +184,8 @@ export function currentTraceStartFailureQuote(
       !source?.known ||
       source.definitionId !== option.sourceDefinitionId ||
       source.controller !== "runner" ||
-      source.owner !== "runner"
+      source.owner !== "runner" ||
+      source.maintenance === true
     )
       return fail();
     ids.add(option.optionId);
@@ -189,5 +198,5 @@ export function currentTraceStartFailureQuote(
     !choice.options.every((o) => o.id === "pass" || ids.has(o.id))
   )
     return fail();
-  return structuredClone(q) as VisibleTraceStartFailureQuote;
+  return structuredClone(q) as VisibleTraceStartReactionQuote;
 }

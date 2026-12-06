@@ -1423,6 +1423,34 @@ export function chronicleEventDetail(
       undefined,
       "run",
     );
+  if (n("traceStartLinkAmount") !== undefined) {
+    const sourceId = d("traceStartLinkSourceDefinitionId");
+    const source = name(sourceId);
+    const target = name(d("traceReactionTargetDefinitionId"));
+    if (!sourceId || !source || !target)
+      throw Error("chronicle_trace_link_source_missing");
+    return {
+      ...say(
+        "traceStartLink",
+        {
+          source,
+          target,
+          amount: n("traceStartLinkAmount")!,
+          total: n("traceStartLinkTotal")!,
+        },
+        undefined,
+        "run",
+      ),
+      cardDefinitionId: sourceId,
+      cardTitle: source,
+      chips: [source, target],
+    };
+  }
+  if (b("traceStartReactionPassed") === true) {
+    const target = name(d("traceReactionTargetDefinitionId"));
+    if (!target) throw Error("chronicle_trace_reaction_target_missing");
+    return say("traceStartPassed", { target }, undefined, "run");
+  }
   if (b("traceResolvedBeforePayments") === true) {
     const sourceId = d("traceFinalFailureSourceDefinitionId");
     const source = name(sourceId);
@@ -2550,7 +2578,9 @@ export function chronicleEventDetail(
     );
   if (b("traceStarted") === true)
     return say(
-      "traceStarted",
+      b("traceStartReactionOpened") === true
+        ? "traceStartedWithReaction"
+        : "traceStarted",
       { strength: known(n("traceLimit", "traceValue")) },
       undefined,
       "danger",

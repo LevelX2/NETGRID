@@ -411,6 +411,7 @@ import {
   resolvePlanBoundRunnerRunStartOrderChoice,
 } from "../runner/run-window/run-window-start-continuation";
 import {
+  boundRulesRunnerTraceStartChoices,
   resolvePlanBoundRunnerTraceBaseLinkChoice,
   resolvePlanBoundRunnerTraceStartFailureChoice,
   resolvePlanBoundRunnerTraceSuccessCancelChoice,
@@ -4510,7 +4511,8 @@ function decisionFromScheduler(
   const pendingChoice = input.playerView.pendingChoice;
   const boundTraceChoices =
     result.lane === "engine_window"
-      ? (boundCorpSubroutineModeTraceChoices(
+      ? (boundRulesRunnerTraceStartChoices(input, action, result.origin) ??
+        boundCorpSubroutineModeTraceChoices(
           input,
           action,
           result.origin,

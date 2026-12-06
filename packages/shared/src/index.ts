@@ -2594,6 +2594,13 @@ export type TraceState = {
   baseStrengthBonus?: number;
   /** Bound only while the current pre-payment reaction is offered. */
   startReactionRunId?: RunId;
+  /** Paid additive contributions survive source shutdown until this trace ends. */
+  startLinkBonuses?: Array<{
+    sourceCardInstanceId: CardInstanceId;
+    sourceDefinitionId: CardDefinitionId;
+    abilityIndex: number;
+    amount: number;
+  }>;
   status:
     | "corp_start_reaction"
     | "start_reaction"
@@ -5595,10 +5602,10 @@ export type VisibleCard = {
   effectiveStealCostQuote?: VisibleAgendaStealCostQuote;
 };
 
-export type VisibleTraceStartFailureQuote = {
-  schemaVersion: "trace-start-final-failure-v1";
+export type VisibleTraceStartReactionQuote = {
+  schemaVersion: "trace-start-reaction-v1";
   stateVersion: number;
-  runId: RunId;
+  runId: RunId | null;
   traceId: TraceId;
   traceSourceCardInstanceId: CardInstanceId;
   traceSourceDefinitionId: CardDefinitionId;
@@ -5606,21 +5613,25 @@ export type VisibleTraceStartFailureQuote = {
   actionId: string;
   choiceId: string;
   beforeBothPayments: true;
-  finalResult: "unsuccessful";
+  paidLinkBonus: number;
   automaticSuccess: boolean;
   /** Exact public fixed effect; all other payoffs deliberately remain open. */
   successExposure:
     | { kind: "net_damage"; amount: number }
     | { kind: "tags"; amount: number }
     | { kind: "not_evaluated" };
-  options: Array<{
-    optionId: string;
-    sourceCardInstanceId: CardInstanceId;
-    sourceDefinitionId: CardDefinitionId;
-    abilityIndex: number;
-    creditCost: 0;
-    trashSource: true;
-  }>;
+  options: Array<
+    {
+      optionId: string;
+      sourceCardInstanceId: CardInstanceId;
+      sourceDefinitionId: CardDefinitionId;
+      abilityIndex: number;
+      creditCost: 0;
+    } & (
+      | { kind: "final_failure"; trashSource: true }
+      | { kind: "link_bonus"; enterMaintenance: true; amount: number }
+    )
+  >;
 };
 
 export type VisibleTraceState = {
@@ -5638,7 +5649,7 @@ export type VisibleTraceState = {
     successEffect: TraceSuccessEffect;
     maximumVisibleRunnerStrength?: number;
   };
-  startFailureQuote?: VisibleTraceStartFailureQuote;
+  startReactionQuote?: VisibleTraceStartReactionQuote;
   traceId: TraceId;
   sourceRunId?: RunId;
   sourceCardInstanceId?: CardInstanceId;

@@ -6963,6 +6963,8 @@ export function shouldSuppressChronicleEventItem(
     return payload.accessReplacement !== "private_look";
   if (actionType === "resolve_choice") {
     if (
+      typeof payload.traceStartLinkAmount === "number" ||
+      payload.traceStartReactionPassed === true ||
       typeof payload.subroutineModeSelected === "string" ||
       typeof payload.payOrEndRunSubroutinePayment === "number" ||
       payload.rezSubtypeChosen === true ||

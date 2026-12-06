@@ -57,6 +57,7 @@ import {
   openTraceStartReaction,
   resolveTraceStartReaction,
   openRunnerTraceStartReaction,
+  traceStartLinkBonus,
 } from "./trace-start-reaction";
 import {
   openTraceStartBoost,
@@ -250,6 +251,7 @@ export function startTraceFromOperation(
   }
   const publicPayload = {
     traceStarted: true,
+    traceStartReactionOpened: state.trace?.status === "start_reaction",
     traceId,
     sourceCardId: sourceCardInstanceId,
     sourceDefinitionId,
@@ -845,7 +847,11 @@ function resolveTraceBaseLinkChoice(
       candidate.sourceCardInstanceId,
       legalAction,
     );
-  const runnerLink = calculateRunnerLinkCore(host) + candidate.baseLinkValue;
+  const runnerLink =
+    calculateRunnerLinkCore(host) +
+    candidate.baseLinkValue +
+    (state.run?.runTraceLinkBonus ?? 0) +
+    traceStartLinkBonus(trace);
   const nextTrace = {
     ...trace,
     baseLinkSourceId: candidate.sourceCardInstanceId,
@@ -1972,7 +1978,8 @@ export function calculateRunnerLink(host: TraceOrchestrationHost): number {
     0,
     Math.floor(state.run?.runTraceLinkBonus ?? 0),
   );
-  const effectiveLink = link + runTraceLinkBonus;
+  const effectiveLink =
+    link + runTraceLinkBonus + traceStartLinkBonus(state.trace);
   if (!Number.isInteger(effectiveLink) || effectiveLink < 0)
     throw new Error("Runner-Link ist ungueltig.");
   return effectiveLink;

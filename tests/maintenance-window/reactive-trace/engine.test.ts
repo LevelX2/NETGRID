@@ -276,9 +276,9 @@ it("keeps the current source quote Runner-private and publishes only the real in
     runner = getPlayerView(state, "runner"),
     corp = getPlayerView(state, "corp");
   expect(
-    runner.trace?.startFailureQuote?.options[0]?.sourceCardInstanceId,
+    runner.trace?.startReactionQuote?.options[0]?.sourceCardInstanceId,
   ).toBe(f.transmitter);
-  expect(corp.trace?.startFailureQuote).toBeUndefined();
+  expect(corp.trace?.startReactionQuote).toBeUndefined();
   const hidden = f.other;
   expect(JSON.stringify(corp)).not.toContain(`trace_start_failure_${hidden}`);
   const after = select(
@@ -328,7 +328,7 @@ it("does not derive current quotes from unrelated concealed opponent identities"
   expect(after.trace).toEqual(before.trace);
   expect(before.opponent.handCount).toBe(state.corp.hq.length);
   expect(after.opponent).toEqual(before.opponent);
-  expect(after.trace!.startFailureQuote).toEqual(
-    before.trace!.startFailureQuote,
+  expect(after.trace!.startReactionQuote).toEqual(
+    before.trace!.startReactionQuote,
   );
 });

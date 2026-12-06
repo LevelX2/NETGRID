@@ -18,6 +18,8 @@ export function applyPublicTraceStartContext(
       if (legalAction.payload[key] !== undefined)
         context[key] = legalAction.payload[key];
     context.traceStarted = true;
+    if (legalAction.payload.traceStartReactionOpened === true)
+      context.traceStartReactionOpened = true;
     context.traceRulesProfile =
       state.trace?.traceRulesProfile ??
       state.traceRulesProfile ??

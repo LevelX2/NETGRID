@@ -5397,15 +5397,26 @@ nicht rekonstruiert, wenn nur eine Bankaktivierung legal ist. Paarung 561
 prüft die vollständige native Folge Gebot sieben → Swiss-Auszahlung →
 derselbe bezahlte Gebotskopf sowie fremde Trace-/Optionsbindungen.
 
-Der isolierte [frühe Trace-Failure-Prototyp](../card-rules/reactive-trace-final-failure-prototype.md)
-ergänzt im eigenen Run ein optionales Fenster vor beiden Zahlungen. Der bereits
-aktive Run-Executor bindet die aktuelle Engine-Quote, Action und Choice an seine
-Root-/Executor-Kette. Er bewertet zunächst ausschließlich mindestens zwei
-automatisch erfolgreiche feste Tags auf einem ungetaggten Runner und erhält
-kostenlose installierte Vermeidung ohne Quellverlust. Andere Folgen und unsichere
-Gebote bleiben strategisch offen. Der Resolver reicht nur die zuvor gebundene
-Option weiter; eine fehlende Ursprungsbindung eröffnet keinen zweiten Chooser.
-Die vier Testkataloghooks sind keine normale Support- oder Poolpromotion.
+Das gemeinsame [Trace-Startfenster](../card-rules/reactive-trace-final-failure-prototype.md)
+bietet endgültiges Scheitern und bezahlte Linkboni vor beiden Zahlungen an.
+Der bereits aktive Run-Executor bindet `startReactionQuote`, Action und Choice
+an seine Root-/Executor-Kette. Außerhalb eines Runs bindet der bestehende
+Ursprung `rules` / `rules.window_resolution` dieselbe Trace-Auswertung.
+Die geschlossene Quote unterscheidet die Kostenarten Selbsttrash und
+Überlastung und enthält bereits bezahlte Linkbeiträge. Endgültiges Scheitern
+wird weiterhin gegen mindestens zwei automatisch erfolgreiche feste Tags
+auf einem ungetaggten Runner eingesetzt; kostenlose installierte Vermeidung
+ohne Quellverlust bleibt erhalten. Linkboni werden nur eingesetzt, wenn sie
+gegen feste Tags oder Net-Schaden die aktuelle sichtbare Linkkapazität über
+die erforderliche Grenze gegen das maximale sichtbare Korpgebot heben.
+Traceprofil, bereits bezahlte Beiträge und noch angebotene Kopien zählen mit;
+automatischer Erfolg und fehlender zusätzlicher Nutzen erhalten die Quelle.
+Unbekannte Erfolgsfolgen bleiben strategisch offen. Der Resolver reicht nur
+die zuvor gebundene Option weiter; eine fehlende Ursprungsbindung eröffnet
+keinen zweiten Chooser. Native Nachweise unter
+`tests/maintenance-window/ventriloquist/` prüfen Nutzung, Verzicht, mehrfache
+Choicefortsetzung, Rules-Ursprung und bestehenden Run-Executor mit Replay.
+Sie belegen keine allgemeine Installationsstrategie oder Balancepartien.
 
 Im Regelfenster zum Beginn des Runner-Zugs kann neben Effekten des Rigs
 eine zuvor im Zugriff verzögerte Agenda-Wertung fällig sein. Die Engine
