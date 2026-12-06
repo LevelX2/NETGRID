@@ -93,10 +93,7 @@ describe("discard keep score", () => {
 
   it("ranks agenda score efficiency and redundancy only under real Corp overflow", () => {
     const tycho = corpCard(432, "agenda");
-    const firstCfo = corpCard(
-      400,
-      "agenda",
-    );
+    const firstCfo = corpCard(400, "agenda");
     const secondCfo = { ...firstCfo, instanceId: "cfo-duplicate" };
     const ice = corpCard("overflow-ice", "ice");
     const moreIce = [
@@ -150,10 +147,7 @@ describe("discard keep score", () => {
   });
 
   it("preserves a reviewed advancement burst while a visible agenda can use it", () => {
-    const systematicLayoffs = corpCard(
-      516,
-      "operation",
-    );
+    const systematicLayoffs = corpCard(516, "operation");
     const agenda = corpCard(588, "agenda");
     const burst = score(
       systematicLayoffs,
@@ -181,10 +175,7 @@ describe("discard keep score", () => {
   });
 
   it("does not count counter movement as new advancement without an installed donor", () => {
-    const transfer = corpCard(
-      503,
-      "operation",
-    );
+    const transfer = corpCard(503, "operation");
     const agenda = corpCard(588, "agenda");
     const donor = {
       ...corpCard(559, "asset"),
@@ -239,10 +230,7 @@ describe("discard keep score", () => {
   });
 
   it("does not retain movement for a sole agenda that would have to donate to itself", () => {
-    const transfer = corpCard(
-      503,
-      "operation",
-    );
+    const transfer = corpCard(503, "operation");
     const agenda = {
       ...corpCard(588, "agenda"),
       owner: "corp" as const,
@@ -319,10 +307,7 @@ describe("discard keep score", () => {
   });
 
   it("recognizes an access-tag agenda through reviewed action/function signals", () => {
-    const markedAccounts = corpCard(
-      63,
-      "agenda",
-    );
+    const markedAccounts = corpCard(63, "agenda");
     const payoff = corpCard(539, "asset");
     const result = score(
       markedAccounts,
@@ -439,7 +424,9 @@ describe("discard keep score", () => {
       "runner",
       [runnerCard("installed-fracter", "program")],
       {
-        [syntheticCardDefinitionId("installed-fracter")]: ["support_breaker_fracter"],
+        [syntheticCardDefinitionId("installed-fracter")]: [
+          "support_breaker_fracter",
+        ],
       },
     ).baseValue;
     const installedNoise = score(
@@ -448,7 +435,9 @@ describe("discard keep score", () => {
       "runner",
       [runnerCard("installed-noise", "program")],
       {
-        [syntheticCardDefinitionId("installed-noise")]: ["breaker_fracterish_noise"],
+        [syntheticCardDefinitionId("installed-noise")]: [
+          "breaker_fracterish_noise",
+        ],
       },
     ).baseValue;
     const supportBreaker = score(
@@ -517,6 +506,54 @@ describe("discard keep score", () => {
       "discard_score:runner_immediate_liquidity",
     );
   });
+
+  it.each([5, 6, 8])(
+    "retains both funded payout copies when %i credits barely cover their entry capital",
+    (credits) => {
+      const payout = runnerCard(320, "event");
+      const retained = score(
+        payout,
+        ["economy"],
+        "runner",
+        [],
+        {},
+        {
+          credits,
+          cardCost: 5,
+          extraGrip: [{ ...payout, instanceId: "second-funded-payout" }],
+        },
+      );
+      const support = score(
+        runnerCard(270, "program"),
+        ["setup"],
+        "runner",
+        [],
+        {},
+        { credits },
+      );
+      expect(retained.evidence).toContain(
+        "discard_score:runner_immediate_liquidity",
+      );
+      expect(retained.total).toBeGreaterThan(support.total);
+    },
+  );
+
+  it.each([4, 9, 25])(
+    "does not protect a payout as immediate liquidity at %i credits when unaffordable or already funded beyond its entry capital",
+    (credits) => {
+      const payout = score(
+        runnerCard(320, "event"),
+        ["economy"],
+        "runner",
+        [],
+        {},
+        { credits, cardCost: 5 },
+      );
+      expect(payout.evidence).not.toContain(
+        "discard_score:runner_immediate_liquidity",
+      );
+    },
+  );
 
   it("protects one unaffordable recovery payout without protecting its redundant copies over a path tool", () => {
     const payout = runnerCard(320, "event");
@@ -888,10 +925,7 @@ describe("discard keep score", () => {
   });
 
   it("protects a unique HQ-success ICE-trash follow-up while rezzed ICE is visible", () => {
-    const jettison = runnerCard(
-      292,
-      "event",
-    );
+    const jettison = runnerCard(292, "event");
     const neutral = runnerCard("runner-neutral-event", "event");
     const icedServer = {
       id: "rd",
@@ -960,10 +994,7 @@ describe("discard keep score", () => {
   });
 
   it("keeps Streetware over redundant Krash copies despite persisted breaker-search intent", () => {
-    const streetware = runnerCard(
-      208,
-      "resource",
-    );
+    const streetware = runnerCard(208, "resource");
     const firstKrash = runnerCard(251, "program");
     const secondKrash = {
       ...runnerCard(251, "program"),
@@ -976,12 +1007,10 @@ describe("discard keep score", () => {
       instanceId: "krash-installed-instance",
     };
     const rolesByCardId = Object.fromEntries(
-      [
-        251,
-        258,
-        223,
-        208,
-      ].map((id) => [id, AI_HINTS_BY_CARD.get(id)!.roles ?? []]),
+      [251, 258, 223, 208].map((id) => [
+        id,
+        AI_HINTS_BY_CARD.get(id)!.roles ?? [],
+      ]),
     );
     const redundantKrash = score(
       firstKrash,
@@ -1200,7 +1229,10 @@ function input(
 function corpCard(definition: number | string, type: string): VisibleCard {
   return {
     instanceId: `${definition}-instance`,
-    definitionId: typeof definition === "number" ? definition : syntheticCardDefinitionId(definition),
+    definitionId:
+      typeof definition === "number"
+        ? definition
+        : syntheticCardDefinitionId(definition),
     title: String(definition),
     side: "corp",
     type,
@@ -1213,7 +1245,10 @@ function corpCard(definition: number | string, type: string): VisibleCard {
 function runnerCard(definition: number | string, type: string): VisibleCard {
   return {
     instanceId: `${definition}-instance`,
-    definitionId: typeof definition === "number" ? definition : syntheticCardDefinitionId(definition),
+    definitionId:
+      typeof definition === "number"
+        ? definition
+        : syntheticCardDefinitionId(definition),
     title: String(definition),
     side: "runner",
     type,
