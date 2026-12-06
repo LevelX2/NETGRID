@@ -3216,14 +3216,14 @@ export function actionCostChips(
     chips.push({
       kind: "action",
       amount: totals.clicks,
-      label: `${totals.clicks} ${totals.clicks === 1 ? "Aktion" : "Aktionen"}`,
+      label: `${totals.clicks} ${actionPresentationNoun(locale, "action", totals.clicks)}`,
     });
   }
   if (totals.credits > 0) {
     chips.push({
       kind: "credit",
       amount: totals.credits,
-      label: `${totals.credits} ${totals.credits === 1 ? "Credit" : "Credits"}`,
+      label: `${totals.credits} ${actionPresentationNoun(locale, "credit", totals.credits)}`,
     });
   }
   const maintenanceSources = new Set(
@@ -3251,6 +3251,7 @@ export function actionCostChips(
 
 export function choiceOptionCostChips(
   option: Pick<VisibleChoiceOption, "metadata">,
+  locale: AppLocale | string = "de",
 ): CostChipView[] {
   const creditCost = option.metadata?.creditCost;
   if (
@@ -3263,7 +3264,7 @@ export function choiceOptionCostChips(
     {
       kind: "credit",
       amount: creditCost,
-      label: `${creditCost} ${creditCost === 1 ? "Credit" : "Credits"}`,
+      label: `${creditCost} ${actionPresentationNoun(locale, "credit", creditCost)}`,
     },
   ];
 }
