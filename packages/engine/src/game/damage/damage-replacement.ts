@@ -9,6 +9,7 @@ import type {
   ReplacementWindow,
 } from "@netgrid/shared";
 import { selectedChoiceIds } from "../choices/choice-validation";
+import { recordRunnerReceivedTags } from "./tag-receipt";
 import { cardImplementationForDefinitionId } from "../../card-implementations/registry";
 import { maxHandSize } from "../../ability-engine/effective-values";
 import type { CardFlatlineReplacementSourceImplementation } from "../../ability-engine/definition-types";
@@ -419,6 +420,7 @@ export function resolveReplacementChoice(
   window.consumedCandidateIds.push(candidate.candidateId);
   const tagAmount = candidate.tagAmount ?? 1;
   state.runner.tags += tagAmount;
+  recordRunnerReceivedTags(state, tagAmount);
   legalAction.payload = {
     ...basePayload,
     replacementDecision: "apply",

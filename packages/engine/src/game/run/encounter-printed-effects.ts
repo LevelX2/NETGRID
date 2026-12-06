@@ -847,6 +847,7 @@ export function applyPrintedTraceSuccessFollowups(
         )
       : false;
   if (
+    !state.winner &&
     successful &&
     trace.successEffect.type === "add_tag_and_counter" &&
     !tagPreventionWindowOpened
@@ -859,6 +860,7 @@ export function applyPrintedTraceSuccessFollowups(
     };
   }
   if (
+    !state.winner &&
     successful &&
     trace.successEffect.type === "add_tags_and_lose_credits" &&
     !tagPreventionWindowOpened

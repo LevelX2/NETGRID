@@ -204,9 +204,17 @@ export function validateChoiceContinuations(
   state: GameState,
 ): void {
   if (state.pendingChoice) {
-    if (state.pendingChoice.source.startsWith("p3_34.distribute_advancement:") || state.pendingChoice.advancementDistribution) {
-      try { assertAdvancementDistributionBinding(state, state.pendingChoice); }
-      catch (error) { errors.push(`Pending advancement receipt is invalid: ${error instanceof Error ? error.message : String(error)}`); }
+    if (
+      state.pendingChoice.source.startsWith("p3_34.distribute_advancement:") ||
+      state.pendingChoice.advancementDistribution
+    ) {
+      try {
+        assertAdvancementDistributionBinding(state, state.pendingChoice);
+      } catch (error) {
+        errors.push(
+          `Pending advancement receipt is invalid: ${error instanceof Error ? error.message : String(error)}`,
+        );
+      }
     }
     if (
       state.pendingChoice.side !== "corp" &&
@@ -289,8 +297,32 @@ export function validateChoiceContinuations(
       "Data Fort Reclamation rez choice requires its sequence state.",
     );
   }
+  const tagDamage = state.pendingTagDamageReactions;
+  if (tagDamage) {
+    const current = tagDamage.resolving;
+    if (
+      !current ||
+      state.imminentEvent?.eventType !== "damage" ||
+      state.imminentEvent.source.instanceId !== current.sourceCardId ||
+      state.imminentEvent.source.definitionId !== current.sourceDefinitionId ||
+      !state.pendingChoice ||
+      state.runnerTagReceiptTurnSerial !== state.turnSerial ||
+      [current, ...tagDamage.remaining].some(
+        (reaction) =>
+          reaction.damageType !== "net" ||
+          !Number.isSafeInteger(reaction.amount) ||
+          reaction.amount <= 0 ||
+          state.cardInstances[reaction.sourceCardId]?.definitionId !==
+            reaction.sourceDefinitionId,
+      )
+    )
+      errors.push(
+        "Tag damage reactions require their bound damage window and receipt.",
+      );
+  }
   if (
     state.pendingAddTagContinuation &&
+    !tagDamage &&
     state.pendingAddTagContinuation.kind !== "corp_start_turn_satellite_choice"
   ) {
     if (state.imminentEvent?.eventType !== "add_tag")

@@ -17,14 +17,18 @@ import {
   resolveDamageImminentEvent,
   setDamagePayload,
 } from "./damage-event-resolution";
-import {
-  openEventModificationWindow,
-} from "./prevention-window";
+import { openEventModificationWindow } from "./prevention-window";
 import { simultaneousInstalledProgramTrashIds } from "../state/microtech-backup";
-import {
-  openReplacementWindow,
-} from "./damage-replacement";
+import { openReplacementWindow } from "./damage-replacement";
 import { runnerInstalledCardIds } from "./damage-runtime-context";
+import { resolveTagDamageReactions } from "./tag-damage-reactions";
+
+export function resumeTagDamageReactions(
+  state: GameState,
+  action: LegalAction,
+): boolean {
+  return resolveTagDamageReactions(state, action, openDamageResolutionWindow);
+}
 
 export function openDamageResolutionWindow(
   state: GameState,
@@ -127,7 +131,7 @@ export function addRunnerTagsWithPrevention(
     if (openEventModificationWindow(state, remainingEvent, legalAction))
       return true;
     resolveAddTagImminentEvent(state, remainingEvent, legalAction);
-    return false;
+    return resumeTagDamageReactions(state, legalAction);
   }
   const event = createAddTagImminentEvent(
     state,
@@ -137,7 +141,7 @@ export function addRunnerTagsWithPrevention(
   );
   if (openEventModificationWindow(state, event, legalAction)) return true;
   resolveAddTagImminentEvent(state, event, legalAction);
-  return false;
+  return resumeTagDamageReactions(state, legalAction);
 }
 
 export function openRunnerInstalledTrashPreventionWindow(
