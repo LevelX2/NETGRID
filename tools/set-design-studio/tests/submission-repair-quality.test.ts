@@ -755,61 +755,72 @@ for (const corruption of [
     assert.equal(blocked.attempt, 0);
   });
 
-test("Korrektur bleibt auf demselben Input/Versuch/Sitzung und erhält alle Turns für die unabhängige Abnahme", async (t) => {
-  const { store, enqueue } = fixture(t);
-  const task = enqueue();
-  command(store, "start");
-  const calls: {
-    input: AgentInput;
-    session: string | null;
-    repair?: SubmissionRepair;
-  }[] = [];
-  const session = randomUUID();
-  const adapter: AgentAdapter = {
-    async execute(input, sessionId, callbacks, _signal, repair) {
-      calls.push({
-        input: structuredClone(input),
-        session: sessionId,
-        ...(repair ? { repair } : {}),
-      });
-      callbacks.session(session);
-      return output(calls.length > 1);
-    },
-  };
-  const controller = new StudioController(store, adapter, repository);
-  controller.tick();
-  await settle(controller);
-  assert.equal(calls.length, 2);
-  assert.equal(calls[0]!.session, null);
-  assert.equal(calls[1]!.session, session);
-  assert.deepEqual(calls[0]!.input, calls[1]!.input);
-  assert.equal(
-    calls[1]!.repair!.rejection.diagnostic.code,
-    "INVALID_WORKER_RESULT",
-  );
-  assert.equal(calls[1]!.repair!.rejection.response, output(false).rawResponse);
-  const stored = store.snapshot().tasks.find((entry) => entry.id === task.id)!;
-  assert.equal(stored.attempt, 1);
-  assert.equal(stored.status, "submitted");
-  assert.equal(stored.acceptance, null);
-  assert.deepEqual(stored.usage, { input: 40, cached: 10, output: 16 });
-  assert.deepEqual(store.snapshot().run!.usage, stored.usage);
-  assert.equal(store.rejectedSubmissions(task.id, 1).length, 1);
-  assert.equal(store.snapshot().usageCoverage.complete, true);
-  const acceptance = store.claim({});
-  assert.equal(acceptance?.task.roleId, "review-acceptance");
-  const dependency = (
-    acceptance!.input.dependencies as {
-      id: string;
-      submissionRejections: unknown[];
-    }[]
-  ).find((entry) => entry.id === task.id)!;
-  assert.equal(dependency.submissionRejections.length, 1);
-  assert.equal(
-    acceptance!.input.reviewEvidence!.targets[0]!.inputHash,
-    stored.inputHash,
-  );
-});
+for (const rejectionCode of [
+  "INVALID_WORKER_RESULT",
+  "PRODUCTION_STUDIO_REFERENCE_INVALID",
+])
+  test(`Korrektur bleibt auf demselben Input/Versuch/Sitzung und erhält alle Turns für die unabhängige Abnahme: ${rejectionCode}`, async (t) => {
+    const { store, enqueue } = fixture(t);
+    const task = enqueue();
+    command(store, "start");
+    const calls: {
+      input: AgentInput;
+      session: string | null;
+      repair?: SubmissionRepair;
+    }[] = [];
+    const session = randomUUID();
+    const adapter: AgentAdapter = {
+      async execute(input, sessionId, callbacks, _signal, repair) {
+        calls.push({
+          input: structuredClone(input),
+          session: sessionId,
+          ...(repair ? { repair } : {}),
+        });
+        callbacks.session(session);
+        if (
+          calls.length === 1 &&
+          rejectionCode === "PRODUCTION_STUDIO_REFERENCE_INVALID"
+        )
+          throw rejected(rejectionCode);
+        return output(calls.length > 1);
+      },
+    };
+    const controller = new StudioController(store, adapter, repository);
+    controller.tick();
+    await settle(controller);
+    assert.equal(calls.length, 2);
+    assert.equal(calls[0]!.session, null);
+    assert.equal(calls[1]!.session, session);
+    assert.deepEqual(calls[0]!.input, calls[1]!.input);
+    assert.equal(calls[1]!.repair!.rejection.diagnostic.code, rejectionCode);
+    assert.equal(
+      calls[1]!.repair!.rejection.response,
+      output(false).rawResponse,
+    );
+    const stored = store
+      .snapshot()
+      .tasks.find((entry) => entry.id === task.id)!;
+    assert.equal(stored.attempt, 1);
+    assert.equal(stored.status, "submitted");
+    assert.equal(stored.acceptance, null);
+    assert.deepEqual(stored.usage, { input: 40, cached: 10, output: 16 });
+    assert.deepEqual(store.snapshot().run!.usage, stored.usage);
+    assert.equal(store.rejectedSubmissions(task.id, 1).length, 1);
+    assert.equal(store.snapshot().usageCoverage.complete, true);
+    const acceptance = store.claim({});
+    assert.equal(acceptance?.task.roleId, "review-acceptance");
+    const dependency = (
+      acceptance!.input.dependencies as {
+        id: string;
+        submissionRejections: unknown[];
+      }[]
+    ).find((entry) => entry.id === task.id)!;
+    assert.equal(dependency.submissionRejections.length, 1);
+    assert.equal(
+      acceptance!.input.reviewEvidence!.targets[0]!.inputHash,
+      stored.inputHash,
+    );
+  });
 
 test("Nach zwei Korrekturen blockiert nur der fehlerhafte Auftrag samt abhängiger Queue", async (t) => {
   const { store, enqueue } = fixture(t);
