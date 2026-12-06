@@ -9,7 +9,12 @@ import {
   quoteRandomizedTraceBidSelection,
   quoteCorpPunishRoute,
 } from "@netgrid/engine";
-import { DEMO_DECKS, type LegalAction, type Side } from "@netgrid/shared";
+import {
+  DEMO_DECKS,
+  type GameState,
+  type LegalAction,
+  type Side,
+} from "@netgrid/shared";
 import { expect } from "vitest";
 import { buildAiDecisionInput } from "../../runtime/ai-decision-input";
 import { chooseAiAction } from "../../ai-runtime-public-entrypoints";
@@ -22,32 +27,48 @@ export function agendaRiskFixture(options: {
   credits?: number;
   agendasInHq?: number;
   agendaCount?: number;
+  agendaDefinitionId?: number;
   handIceCount?: number;
   runnerScoreAgendas?: number;
   corpScoreAgendas?: number;
   iceDefinitionId?: number;
   runnerProgramId?: number;
+  runnerDeckCards?: readonly { id: number; quantity: number }[];
+  initializeRunner?: (state: GameState) => void;
+  additionalCorpCards?: readonly {
+    definitionId: number;
+    zone: "hq" | "scoreArea";
+  }[];
 }) {
   const iceDefinitionId = options.iceDefinitionId ?? RISK_ICE;
+  const agendaDefinitionId = options.agendaDefinitionId ?? RISK_AGENDA;
+  const inventory = new Map([
+    [agendaDefinitionId, options.agendaCount ?? 10],
+    [iceDefinitionId, 38],
+  ]);
+  for (const card of options.additionalCorpCards ?? [])
+    inventory.set(
+      card.definitionId,
+      (inventory.get(card.definitionId) ?? 0) + 1,
+    );
   const deck = {
     ...DEMO_DECKS.demo_corp_001,
     id: options.name,
-    cards: [
-      { id: RISK_AGENDA, quantity: options.agendaCount ?? 10 },
-      { id: iceDefinitionId, quantity: 38 },
-    ],
+    cards: [...inventory].map(([id, quantity]) => ({ id, quantity })),
   };
   let state = createGameAfterSetup({
     matchId: options.name,
     seed: options.name,
     corpDeck: deck,
-    ...(options.runnerProgramId === undefined
+    ...(options.runnerProgramId === undefined && !options.runnerDeckCards
       ? {}
       : {
           runnerDeck: {
             ...DEMO_DECKS.demo_runner_001,
             id: `${options.name}-runner`,
-            cards: [{ id: options.runnerProgramId, quantity: 40 }],
+            cards: options.runnerDeckCards
+              ? [...options.runnerDeckCards]
+              : [{ id: options.runnerProgramId!, quantity: 40 }],
           },
         }),
   });
@@ -56,14 +77,28 @@ export function agendaRiskFixture(options: {
   state.corp.credits = options.credits ?? 12;
   const cards = [...state.corp.hq, ...state.corp.rd];
   const agendas = cards.filter(
-    (id) => state.cardInstances[id]!.definitionId === RISK_AGENDA,
+    (id) => state.cardInstances[id]!.definitionId === agendaDefinitionId,
   );
   const ice = cards.filter(
     (id) => state.cardInstances[id]!.definitionId === iceDefinitionId,
   );
+  const additionalIds = new Set<string>();
+  const additional = (options.additionalCorpCards ?? []).map((card) => {
+    const id = cards.find(
+      (candidate) =>
+        state.cardInstances[candidate]!.definitionId === card.definitionId &&
+        !agendas.includes(candidate) &&
+        !ice.includes(candidate) &&
+        !additionalIds.has(candidate),
+    );
+    if (!id) throw new Error(`Missing additional card ${card.definitionId}`);
+    additionalIds.add(id);
+    return { ...card, id };
+  });
   state.corp.hq = [
     ...agendas.slice(0, options.agendasInHq ?? 1),
     ...ice.slice(0, options.handIceCount ?? 3),
+    ...additional.filter((card) => card.zone === "hq").map((card) => card.id),
   ];
   const hq = new Set(state.corp.hq);
   state.corp.rd = [...ice, ...agendas].filter((id) => !hq.has(id));
@@ -94,9 +129,20 @@ export function agendaRiskFixture(options: {
     state.corp.rd = state.corp.rd.filter((id) => !ownScored.includes(id));
     for (const id of ownScored)
       Object.assign(state.cardInstances[id]!, {
-        controller: "corp", zone: { side: "corp", zone: "scoreArea" },
-        faceup: true, rezzed: true,
+        controller: "corp",
+        zone: { side: "corp", zone: "scoreArea" },
+        faceup: true,
+        rezzed: true,
       });
+  }
+  for (const card of additional.filter((entry) => entry.zone === "scoreArea")) {
+    state.corp.scoreArea.push(card.id);
+    Object.assign(state.cardInstances[card.id]!, {
+      controller: "corp",
+      zone: { side: "corp", zone: "scoreArea" },
+      faceup: true,
+      rezzed: true,
+    });
   }
 
   function apply(
@@ -125,8 +171,8 @@ export function agendaRiskFixture(options: {
     apply(action);
     return action;
   }
-  function input() {
-    return buildAiDecisionInput(state, "corp", {
+  function input(observedState: GameState = state) {
+    return buildAiDecisionInput(observedState, "corp", {
       ownDeckSnapshot: {
         deckSnapshotId: deck.id,
         side: "corp",
@@ -137,19 +183,22 @@ export function agendaRiskFixture(options: {
       },
     });
   }
-  function decision() {
-    const currentInput = input();
-    const before = hashState(state);
+  function decision(observedState: GameState = state) {
+    const before = hashState(observedState);
+    const currentInput = input(observedState);
+    const inputBefore = JSON.stringify(currentInput);
     const decision = chooseAiAction(currentInput, {
       quoteRandomizedIceInstallSelection: (request) =>
-        quoteRandomizedIceInstallSelection(state, request),
+        quoteRandomizedIceInstallSelection(observedState, request),
       quoteRandomizedTurnPlanSelection: (request) =>
-        quoteRandomizedTurnPlanSelection(state, request),
+        quoteRandomizedTurnPlanSelection(observedState, request),
       quoteRandomizedTraceBidSelection: (request) =>
-        quoteRandomizedTraceBidSelection(state, request),
-      quoteCorpPunishRoute: (request) => quoteCorpPunishRoute(state, request),
+        quoteRandomizedTraceBidSelection(observedState, request),
+      quoteCorpPunishRoute: (request) =>
+        quoteCorpPunishRoute(observedState, request),
     });
-    expect(hashState(state)).toBe(before);
+    expect(hashState(observedState)).toBe(before);
+    expect(JSON.stringify(currentInput) === inputBefore).toBe(true);
     expect(decision).toMatchObject({ fallbackUsed: false, timeoutUsed: false });
     return {
       input: currentInput,
@@ -184,6 +233,7 @@ export function agendaRiskFixture(options: {
     perform("end_turn", () => true, "runner");
     perform("mandatory_draw");
   }
+  options.initializeRunner?.(state);
   perform("mandatory_draw");
   return {
     get state() {

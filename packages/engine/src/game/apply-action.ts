@@ -1,4 +1,5 @@
 import { resumeRunnerDrawInstall } from "./install/runner-draw-install";
+import { invalidateEngineFactFrame } from "./engine-fact-frame";
 import { archivesRootRezOriginMatches } from "./install/corp-archives-root-install";
 import { finishPreEncounterInstallation } from "./run/pre-encounter-install-window";
 import type {
@@ -51,6 +52,7 @@ export function configureApplyActionCoreHost(
 ): ApplyActionCoreHost | undefined {
   const previous = defaultApplyActionCoreHost;
   defaultApplyActionCoreHost = host;
+  invalidateEngineFactFrame();
   configureCorpRepairOperationQuoteExecutor(host?.actions.performAction);
   return previous;
 }

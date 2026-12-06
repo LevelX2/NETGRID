@@ -344,9 +344,7 @@ describe("shared plan scheduler", () => {
       return result.state;
     }
     const deck = (
-      buildRealEngineDecisionCorpusScenarios().find(
-        (entry) => entry.scenarioId === "corp_real_basic_economy_draw",
-      )?.input as AiDecisionInputWithDeckCapabilities | undefined
+      plannerNativeInput("corp_real_basic_economy_draw")
     )?.ownDeckSnapshot;
     if (!deck) throw new Error("Expected a real Corp deck snapshot.");
     const inputFor = (state: typeof initial) =>
@@ -1956,6 +1954,19 @@ describe("shared plan scheduler", () => {
   });
 });
 
+let plannerNativeInputs: Map<string, AiDecisionInputWithDeckCapabilities> | undefined;
+
+/** These tests modify independent copies of native inputs, not the native
+ * scenario states. Build the unchanged 53-scenario source once per file. */
+function plannerNativeInput(scenarioId: string): AiDecisionInputWithDeckCapabilities {
+  plannerNativeInputs ??= new Map(
+    buildRealEngineDecisionCorpusScenarios().map((entry) => [entry.scenarioId, entry.input]),
+  );
+  const input = plannerNativeInputs.get(scenarioId);
+  if (!input) throw new Error(`Missing native planner fixture ${scenarioId}.`);
+  return structuredClone(input);
+}
+
 function turnPlannerFixture(
   side: Side,
   actionType: "gain_credit" | "draw_card",
@@ -1970,9 +1981,7 @@ function turnPlannerFixture(
         : "runner_real_empty_hand_draw";
   const inputForCase =
     sourceInput ??
-    buildRealEngineDecisionCorpusScenarios().find(
-      (entry) => entry.scenarioId === scenarioId,
-    )?.input;
+    plannerNativeInput(scenarioId);
   const action = inputForCase?.legalActions.find(
     (entry) => entry.type === actionType,
   );

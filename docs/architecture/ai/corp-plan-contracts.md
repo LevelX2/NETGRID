@@ -1,7 +1,7 @@
 # Corp-Planowner: Aufgaben und Grenzen
 
 Status: **aktuelle fachliche Verträge mit ausdrücklich offenen Fähigkeiten**  
-Stand: 2026-09-10
+Stand: 2026-12-06
 
 Die [Ownerkarte](README.md#planowner-und-implementierungen) verbindet jede
 registrierte Modul-ID mit ihrer Implementierung. Diese Seite definiert die
@@ -36,6 +36,22 @@ Der Plan darf nicht pauschal jedes Central mit einem ICE versehen. Er folgt
 Deckstrategie, Hand, Agendaexposition und erwarteter früher Run-Gefahr.
 
 ## 2. `corp.score_agenda`
+
+Für kurze Agendawege vergleicht Score die native Installation mit HQ-Verbleib
+und konkreter ICE-/Creditvorbereitung über das nächste Runnerfenster.
+Wirksamer finanzierter Schutz hängt nicht von einer ICE-Mindestzahl ab.
+Ein vollständig finanzierter Versuch mit Nichtnull Zugriff bleibt vergleichbar,
+wenn seine bekannte Gesamtexposition gegenüber HQ nicht steigt. Ein sicherer
+HQ-Verbleib wird dabei ebenso berücksichtigt wie weitere gehaltene Agenden,
+gemeinsame Runnerbudgets und die nach dem Zugende verbleibenden Corp-Mittel.
+Zugriffsexposition ist keine Diebstahls- oder Siegwahrscheinlichkeit.
+
+Engine-Fakten, Defense-Bewertung, Score-Zulassung und der bestehende TurnPlanner
+teilen sich diesen Weg gemäß dem [Risikoprojektionsvertrag](corp-agenda-risk-projection.md).
+Es gibt keinen zusätzlichen übergeordneten Planowner. Gebundene optionale
+Schutzverbesserungen dürfen neben einer bereits ausführbaren Scorelinie
+konkurrieren. Kampagnenidentität und konkrete Fortbindung bleiben über
+Defense-Aufbau und Runnerantworten erhalten; jede Fortsetzung wird neu quotiert.
 
 Normale Entwicklungen mit örtlichen Zusatzmarkern verwenden die aktuelle
 `corpAdvancePlanQuote` des Zielservers. Die Engine bestätigt die verbleibenden
@@ -183,9 +199,11 @@ Eine bereits als `sameTurnCloseout` belegte Konversion erhält keinen
 zusätzlichen generischen Advancement-Suffix. Ihre zertifizierte Vollroute
 enthält den benötigten Fortschritt bereits; eine weitere Projektion würde
 eine andere Klick-/Creditfolge erfinden und den Fortschritt doppelt bewerten.
-Nicht abgeschlossene Installationslinien behalten ihre zulässige generische
-Advancement-Projektion. Die ursprüngliche Paarung-422-Konversionsentscheidung
-und beide Zustände im vertikalen Zugplanungstest sichern diese Grenze ab.
+Auch andere Installationslinien erhalten keinen ungequoteten Advance-Suffix.
+Native ICE-/Credit-plus-Agenda-Präfixe tragen ihre wirklichen Kosten und
+Nachherfakten; nach dem aktuellen Kopf folgen Beobachtung und erneute
+Materialisierung. Eine alte Nachherquote wird nicht hinter anderen Suchköpfen
+weiterverwendet oder als zweiter Fortschrittsgewinn gebucht.
 
 Bei vollständig gequoteten festen Same-Turn-Pfaden vergleichen Score-Assessment
 und autoritative Agenda-Zuglinie die gesamten verbleibenden Aktionen und Credits
@@ -1139,8 +1157,9 @@ Ein möglicher terminaler Steal erhöht das Gewicht der Exposition. Unbekannte o
 veraltete Quotes bleiben unbekannt und tragen eine konservative Risikogrenze;
 sie werden weder als sicher noch pauschal als 50-Prozent-Chance behandelt.
 Die Zuglinien übernehmen dieselbe Exposition einschließlich des höheren Gewichts
-eines terminalen Steals. Funding-/Defense-Setup exponiert die Agenda noch nicht
-und erhält diesen Aufschlag nicht. Gleiche Zugriffschancen dürfen beim Vergleich
+einer terminalen Zugriffsmöglichkeit. Funding-/Defense-Setup trägt die während
+seiner tatsächlichen Folge verbleibende HQ- und Remote-Exposition; eine verzögerte
+Installation erhält kein pauschal kostenloses Wartefenster. Gleiche Zugriffschancen dürfen beim Vergleich
 gehaltener Agenden nicht die unmittelbare Verlustfolge unterschlagen (Regression:
 Pairing 432, D464; Coup und Security Net bei sechs Corp-/vier Runnerpunkten).
 
@@ -2767,7 +2786,7 @@ Die Vorfinanzierungsregel bleibt symmetrisch und begrenzt: Wenn die erste
 Schutzschicht eines langfristigen Scoreprojekts unter den makrostrategischen
 Sicherungen bereits vor vollständiger Rez-/Score-Finanzierung gelegt werden
 darf, darf eine vorhandene Ein-Schicht-Remote unter denselben Sicherungen auch
-mit genau der zweiten, zur üblichen Remote-Reife fehlenden Schicht fortgeführt
+mit genau der zweiten, für dieses längerfristige Zertifikat fehlenden Schicht fortgeführt
 werden. Sie darf deshalb nicht zugunsten einer neuen leeren Schwester-Remote
 verworfen werden. Diese Regel rechtfertigt keine dritte oder weitere Schicht
 ohne neuen exakten Bedarf und weist keinem Remote dauerhaft eine feste Rolle
@@ -4822,12 +4841,13 @@ Scoreprojekt keine gewöhnliche Schutzfinanzierung nachträglich hinzufügen.
 Nicht terminale oder unvollständig gequotete Fenster behalten die reguläre
 Schutzprüfung.
 
-Ein bereits zertifiziertes Deckout-Scorefenster bleibt auch gegenüber der
-gewöhnlichen Mindestzahl an ICE nahe dem gegnerischen Matchpoint gültig.
+Ein bereits zertifiziertes Deckout-Scorefenster behält seine eigenständige
+Zulassung auch nahe dem gegnerischen Matchpoint.
 Dies gilt für das letzte Matchpointfenster, die gebundene Agenda-Rückführung
-und den bestehenden Agenda-Flood-Deckoutpfad. Außerhalb dieser Fenster bleibt
-die normale Remote-Reifeprüfung bestehen; die Prioritätswahl erfolgt weiter
-im Scheduler aus den zugelassenen Planrouten.
+und den bestehenden Agenda-Flood-Deckoutpfad. Andere Wege verwenden aktuellen
+wirksamen Schutz beziehungsweise den gebundenen Vergleich mit HQ; eine allgemeine
+Zwei-ICE-Sperre besteht nicht. Die Prioritätswahl erfolgt weiter im vorhandenen
+TurnPlanner aus den zugelassenen Planrouten.
 
 Der aktuelle Agenda-Flood-Deckoutdruck gilt gleichermaßen für Installation
 und Fortschritt bereits installierter Agenden. Ausreichender Remote-Schutz

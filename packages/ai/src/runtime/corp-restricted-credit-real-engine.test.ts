@@ -670,7 +670,7 @@ describe("Corp restricted install/rez credit real-Engine capability", () => {
     expect(funded.corpTemporaryInstallRezCredits?.remaining).toBe(3);
   });
 
-  it("selects a bound payout and permits a higher-priority interruption after the economic rez", () => {
+  it("selects bound restricted funding, rezzes its economic consumer and uses the new income", () => {
     const state = preparedEconomyWindow();
     state.cardInstances[contractId(state)]!.advancementCounters = 2;
     const input = decisionInput(state);
@@ -748,20 +748,27 @@ describe("Corp restricted install/rez credit real-Engine capability", () => {
     const cashout = cashoutInput.legalActions.find(
       (action) => action.actionId === cashoutDecision.actionId,
     )!;
-    // Higher-priority score protection can interrupt the economy lifecycle;
-    // accepting the economic rez does not authorize overriding that need.
-    expect(cashout.type).toBe("draw_card");
+    // Future scoring is not an immediate closeout obligation. The actual
+    // income remains a legal economic continuation while Score needs support.
+    expect(cashout).toMatchObject({ type: "activated_card_ability", source: rez.source });
     expect(
       cashoutDecision.decisionDebug?.planFirstDecision?.portfolio.find(
         (instance) => instance.instanceId === cashoutDecision.decisionDebug?.planFirstDecision?.rootPlanInstanceId,
       )?.moduleId,
-    ).toBe("corp.score_agenda");
+    ).toBe("corp.economy");
     const availablePayout = cashoutInput.legalActions.find(
       (action) =>
         action.source === rez.source &&
         action.type === "activated_card_ability",
     )!;
     expect(apply(rezzed, availablePayout).corp.credits).toBe(3);
+    const paid = apply(rezzed, cashout);
+    expect(paid.corp.credits).toBe(3);
+    expect(paid.corpTemporaryInstallRezCredits?.remaining ?? 0).toBe(0);
+    expect(cashoutDecision.decisionDebug?.planFirstDecision?.route).toMatchObject({
+      actionId: cashout.actionId,
+      stateVersion: rezzed.stateVersion,
+    });
   });
 
   it("quotes a currently unaffordable economic root rez with mixed payment", () => {

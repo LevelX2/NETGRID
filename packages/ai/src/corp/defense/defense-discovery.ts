@@ -1068,6 +1068,25 @@ export function buildCorpDefenseProtectionSignals({
         terminalRezPreparations,
       );
       if (!need) return [];
+      // The exact funded winning install removes this draw's agenda target
+      // without increasing total exposure. Drawing unknown protection for the
+      // vacated central is no longer an independent survival obligation.
+      if (
+        scoreProjects.some((project) => {
+          const comparison = project.agendaWindowComparison;
+          return (
+            project.terminalScore &&
+            corpScoreHasCurrentContestedInstallAdmission(input, project) &&
+            comparison?.knowledge === "known" &&
+            comparison.before.servers.some(
+              (server) => server.serverId === need.serverId && server.maximumPoints > 0,
+            ) &&
+            !comparison.after.servers.some(
+              (server) => server.serverId === need.serverId && server.maximumPoints > 0,
+            )
+          );
+        })
+      ) return [];
       return [
         {
           kind: "generic",

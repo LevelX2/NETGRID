@@ -1,4 +1,5 @@
 import { visibleRunnerMaintenanceHandRepairQuote } from "./view/runner-maintenance-hand-repair-quote";
+import { invalidateEngineFactFrame, readEngineFactInFrame } from "./engine-fact-frame";
 import { visibleRootRezPreparationQuote } from "./view/visible-root-rez-preparation-quote";
 import { visibleRunnerEncounterIceStrengthQuote } from "./view/runner-encounter-ice-strength-quote";
 import { buildPreEncounterInstallActions } from "./run/pre-encounter-install-actions";
@@ -120,12 +121,16 @@ export function configureLegalActionGenerationHost(
   hostFactory: (state: GameState) => LegalActionGenerationHost,
 ): void {
   defaultHostFactory = hostFactory;
+  invalidateEngineFactFrame();
 }
 
 export function getLegalActions(state: GameState, side: Side): LegalAction[] {
   if (!defaultHostFactory)
     throw new Error("LegalAction-Host ist nicht initialisiert.");
-  return buildLegalActions(defaultHostFactory(state), side);
+  const hostFactory = defaultHostFactory;
+  return readEngineFactInFrame(state, JSON.stringify(["legal", typeof side, side]), () =>
+    buildLegalActions(hostFactory(state), side),
+  );
 }
 
 export function legalActionsFor(state: GameState, side: Side): LegalAction[] {
