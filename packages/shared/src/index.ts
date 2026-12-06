@@ -1,4 +1,8 @@
 import type { RunnerProgramTrashQuote } from "./runner-program-trash-quote";
+export {
+  CORP_AGENDA_INSTALL_RISK_VERSION,
+  type CorpAgendaInstallRiskProjection,
+} from "./corp-agenda-install-risk";
 export type { RunnerProgramTrashQuote } from "./runner-program-trash-quote";
 export type { CorpIceRezDerezDiscount } from "./corp-ice-rez-payment";
 export type {

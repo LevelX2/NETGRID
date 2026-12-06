@@ -3,7 +3,9 @@ import {
   getPlayerView,
   quoteAgendaPurgeArchivesProtection,
   quoteCorpRestrictedCreditRoute,
+  quoteCorpAgendaInstallRisk,
 } from "@netgrid/engine";
+import { collectCorpAgendaInstallRiskQuotes } from "./corp-agenda-risk-quote-input";
 import { collectCorpRestrictedCreditInstalledQuotes } from "./corp-restricted-credit-quote-input";
 import {
   type AiDecisionInput,
@@ -148,7 +150,10 @@ export function buildAiDecisionInput(
   );
   if (options.chronicle)
     playerView.publicEvents = options.chronicle.project(state, side);
-  const legalActions = playerView.legalActions;
+  const legalActions = collectCorpAgendaInstallRiskQuotes(playerView, (action) =>
+    quoteCorpAgendaInstallRisk(state, action),
+  );
+  playerView.legalActions = legalActions;
   if (side === "corp" && playerView.pendingChoice) {
     const choice = playerView.pendingChoice;
     const resolution = legalActions.find(
