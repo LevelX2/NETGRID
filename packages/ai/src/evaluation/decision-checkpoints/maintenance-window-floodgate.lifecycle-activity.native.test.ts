@@ -192,14 +192,19 @@ it("binds current prices and inactive stolen-agenda lifecycle eligibility throug
       ),
     }),
   );
-  for (const id of ["cp.c3k5.hq.c3k5", "cp.c3bp.r1.c3bp"])
+  for (const source of ["c3k5", "c3bp"]) {
+    const offered = p.input.legalActions.find(
+      (action) => action.type === "rez_card" && action.source === source,
+    )!;
+    expect(offered).toBeDefined();
     expect(observed).toContainEqual(
       expect.objectContaining({
-        actionId: id,
+        actionId: offered.actionId,
         ownerModuleId: "corp.economy",
         disposition: "explicitly_nonproductive",
       }),
     );
+  }
   expect(decision.fallbackUsed).toBe(false);
   expect(decision.timeoutUsed).toBe(false);
   const after = execute(p.state, selected);
@@ -401,7 +406,7 @@ it("rechecks background eligibility after an actual rez instead of retaining the
   const p = prepared();
   expect(p.action.corpMaintenancePreparationQuote?.complete).toBe(true);
   const background = p.input.legalActions.find(
-    (a) => a.actionId === "cp.c3bp.r1.c3bp",
+    (a) => a.type === "rez_card" && a.source === "c3bp",
   )!;
   const after = execute(p.state, background);
   expect(after.corp.credits).toBe(18);
