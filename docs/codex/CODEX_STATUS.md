@@ -854,12 +854,17 @@ unvollständige Testzustände für `corpDevelopment`, `runnerTurnRunHistory` sow
 abweichende Registry-/Resolver-Erwartungen und weitere ältere Verhaltensfälle.
 Die betroffenen Zustände und Erwartungen benötigen eine eigene Ursachenpflege.
 
-Die erste gezielte KI-Testbereinigung aktualisiert drei kontrollierte
+Die gezielte KI-Testbereinigung aktualisiert sechs kontrollierte
 Maintenance-/Rez-Finanzierungsmodelle samt Run-, Installations- und
 Entwicklungsrecords. Sie ersetzt historische Gesamthashes und vollständige
 Angebotsreihenfolgen durch die relevanten Brett-, Kosten- und Ownerbedingungen.
-Die fünf betroffenen Consumer bestehen im aktuellen Hauptcheckout mit
-136 Tests; darunter sind 102 Fehlfälle des zuvor ausgewerteten AI-Shard-Laufs.
+Die neun betroffenen Consumer bestehen mit 191 Tests; darunter sind
+154 Fehlfälle des zuvor ausgewerteten AI-Shard-Laufs. Die letzten 52 Fälle
+scheiterten im aktuellen Kontrolllauf an fehlenden Zugrecords. Aktuelle
+Angebote, Kosten, Lebenszyklusbedingungen, HQ-Abbau, Quellenbindung und native
+Fortsetzungen bleiben geprüft. Quotenbildung darf den aktuellen Ausgangshash
+nicht ändern; gespeicherte historische Sollhashes und Angebotsreihenfolgen
+ersetzen diese fachlichen Nachweise nicht.
 Dies ist kein neuer Gesamtzähler der noch offenen Suite.
 Die Coverage-Ermittlung zählt gewartete Rigkarten inzwischen nicht mehr als
 aktive Breaker-Abdeckung. Ihr konkreter Bedarf erreicht damit den vorhandenen

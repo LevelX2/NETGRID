@@ -176,6 +176,10 @@ Für KI-Checkpoints gelten zusätzlich folgende Fixture-Verträge:
   Zahlungsprüfung und Replay-Hashvergleich. Ein alter Gesamthash ersetzt
   keine Assertions auf die für das Verhalten notwendigen Karten, Kosten und
   öffentlichen Fakten.
+  Ein Unverändertheitsnachweis per `StateHash` vergleicht denselben aktuellen
+  Ausgangszustand vor und nach der Projektion; er verwendet keinen
+  historischen Sollhash. Aktions- und StateVersion-Bindungen beziehen sich
+  auf das aktuelle Angebot statt auf dessen frühere Serialisierung.
 - Erwartungsfelder sind geschlossen und unbekannte Schlüssel scheitern als
   `fixture_invalid`. Exakte Aktionsbindungen verwenden
   `acceptableActions: [{ actionId: ... }]`; Plan- und Capability-Erwartungen
