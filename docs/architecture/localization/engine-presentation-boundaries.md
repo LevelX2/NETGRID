@@ -1,5 +1,14 @@
 # Präsentation an Engine- und Servergrenzen
 
+Schadensprävention mit Überlastung nennt Auswahlbeginn, bekannte Quellen,
+Schadensart, tatsächliche Prävention, Rest und Abschaltung. Noch offene
+Prävention ersetzt die vorgezogene Schadensbehauptung eines Subroutineneintrags;
+weitere unabhängige Effekte bleiben sichtbar. Quelle und lokalisierter
+Kartenname stammen aus strukturierten öffentlichen Fakten beziehungsweise dem
+Präsentationskatalog. Kostenfreie Überlastung zeigt keinen fiktiven Creditpreis.
+Die native gerenderte Regression in DE/EN/FR und beiden Sichten führt
+`apps/web/app/fragment-catcher-presentation.test.tsx`.
+
 Stand: 2026-12-01. Klassifikation des verbleibenden Präsentationsvertrags,
 keine pauschale Migration technischer Texte.
 

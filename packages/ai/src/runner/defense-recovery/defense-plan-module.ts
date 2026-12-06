@@ -41,20 +41,25 @@ export function createRunnerDefenseModule(): PlanModule {
           } satisfies DefenseState,
           priorityClass: defensePriorityClass(signals, phase),
           target: { kind: "player", id: "runner" },
-          routeExists: candidates.length > 0 ||
-            (phase === "fund_tag_clear" && !invalidTagClearFundingContract &&
+          routeExists:
+            candidates.length > 0 ||
+            (phase === "fund_tag_clear" &&
+              !invalidTagClearFundingContract &&
               signals.tagClearFundingNeed?.bankFunding !== undefined),
           blockerCode: invalidTagClearFundingContract
             ? "invalid_tag_clear_funding_need"
-            : phase === "fund_persistent_hazard_counter" && candidates.length === 0
+            : phase === "fund_persistent_hazard_counter" &&
+                candidates.length === 0
               ? "invalid_persistent_hazard_counter_funding_need"
-            : invalidReactionReserveContract
-              ? "invalid_reaction_reserve_need"
-              : `no_${phase}_route`,
+              : invalidReactionReserveContract
+                ? "invalid_reaction_reserve_need"
+                : `no_${phase}_route`,
           evidenceCode: signals.evidenceCodes[0] ?? phase,
-          ...(phase === "install_defense_support" && signals.selfTagPreventionNeed
+          ...(phase === "install_defense_support" &&
+          signals.selfTagPreventionNeed
             ? {
-                parentInstanceId: signals.selfTagPreventionNeed.parentPlanInstanceId,
+                parentInstanceId:
+                  signals.selfTagPreventionNeed.parentPlanInstanceId,
                 parentNeedId: signals.selfTagPreventionNeed.needId,
               }
             : {}),
@@ -63,21 +68,41 @@ export function createRunnerDefenseModule(): PlanModule {
     },
     assess: (instance, context, portfolio) => {
       const current = instance.moduleState as DefenseState;
-      const prevention = current.phase === "install_defense_support"
-        ? current.signals.selfTagPreventionNeed : undefined;
-      const parent = prevention ? portfolio.instances.find((p) =>
-        p.instanceId === prevention.parentPlanInstanceId &&
-        p.moduleId === "runner.pressure_central") : undefined;
-      const parentSignal = (parent?.moduleState as {
-        signal?: { selfTagPreventionNeed?: { needId: string; installActionId: string } };
-      } | undefined)?.signal;
-      const preventionCurrent = !prevention || (
-        prevention.stateVersion === context.input.playerView.stateVersion &&
-        parentSignal?.selfTagPreventionNeed?.needId === prevention.needId &&
-        parentSignal.selfTagPreventionNeed.installActionId === prevention.installActionId &&
-        context.input.legalActions.some((a) => a.actionId === prevention.installActionId &&
-          a.source === prevention.sourceCardInstanceId &&
-          a.expiresAtStateVersion === prevention.stateVersion));
+      const prevention =
+        current.phase === "install_defense_support"
+          ? current.signals.selfTagPreventionNeed
+          : undefined;
+      const parent = prevention
+        ? portfolio.instances.find(
+            (p) =>
+              p.instanceId === prevention.parentPlanInstanceId &&
+              p.moduleId === "runner.pressure_central",
+          )
+        : undefined;
+      const parentSignal = (
+        parent?.moduleState as
+          | {
+              signal?: {
+                selfTagPreventionNeed?: {
+                  needId: string;
+                  installActionId: string;
+                };
+              };
+            }
+          | undefined
+      )?.signal;
+      const preventionCurrent =
+        !prevention ||
+        (prevention.stateVersion === context.input.playerView.stateVersion &&
+          parentSignal?.selfTagPreventionNeed?.needId === prevention.needId &&
+          parentSignal.selfTagPreventionNeed.installActionId ===
+            prevention.installActionId &&
+          context.input.legalActions.some(
+            (a) =>
+              a.actionId === prevention.installActionId &&
+              a.source === prevention.sourceCardInstanceId &&
+              a.expiresAtStateVersion === prevention.stateVersion,
+          ));
       const tagClearFundingContractValid =
         current.phase !== "fund_tag_clear" ||
         (current.signals.tagClearFundingNeed !== undefined &&
@@ -88,24 +113,44 @@ export function createRunnerDefenseModule(): PlanModule {
       const candidates = preventionCurrent
         ? revalidatedDefenseCandidates(context, current)
         : [];
-      const priorityClass = defensePriorityClass(current.signals, current.phase);
-      const bankNeed = current.phase === "fund_tag_clear" && tagClearFundingContractValid
-        ? current.signals.tagClearFundingNeed?.bankFunding : undefined;
-      const result = assessment(
-        instance, priorityClass, candidates.length > 0,
-        prevention?.parentValue ?? defensePhaseValue(current.phase, current.signals),
-        portfolio.executorInstanceId,
-        bankNeed ? [{
-          needId: current.signals.tagClearFundingNeed!.needId,
-          capability: "economy.bank_cashout_all",
-          minimum: current.signals.tagClearFundingNeed!.targetCredits,
-          available: context.input.playerView.own.credits, deadline: "current_turn",
-        }] : [],
+      const priorityClass = defensePriorityClass(
+        current.signals,
+        current.phase,
       );
-      if (bankNeed) result.blockers = [{
-        code: "waiting_for_bound_funding_support", owner: "plan_module", removable: true,
-        resumeCondition: { code: current.signals.tagClearFundingNeed!.needId },
-      }];
+      const bankNeed =
+        current.phase === "fund_tag_clear" && tagClearFundingContractValid
+          ? current.signals.tagClearFundingNeed?.bankFunding
+          : undefined;
+      const result = assessment(
+        instance,
+        priorityClass,
+        candidates.length > 0,
+        prevention?.parentValue ??
+          defensePhaseValue(current.phase, current.signals),
+        portfolio.executorInstanceId,
+        bankNeed
+          ? [
+              {
+                needId: current.signals.tagClearFundingNeed!.needId,
+                capability: "economy.bank_cashout_all",
+                minimum: current.signals.tagClearFundingNeed!.targetCredits,
+                available: context.input.playerView.own.credits,
+                deadline: "current_turn",
+              },
+            ]
+          : [],
+      );
+      if (bankNeed)
+        result.blockers = [
+          {
+            code: "waiting_for_bound_funding_support",
+            owner: "plan_module",
+            removable: true,
+            resumeCondition: {
+              code: current.signals.tagClearFundingNeed!.needId,
+            },
+          },
+        ];
       return result;
     },
     materialize: (instance, _assessment, context) => {
@@ -253,18 +298,23 @@ function defensePhase(
   if (signals.programTrashBackupBinding)
     openPhases.push("back_up_trashed_programs");
   if (signals.discardChoiceBinding) openPhases.push("discard_window");
-  if (signals.pendingDamage > 0 && signals.damagePreventionNeeded)
+  if (
+    signals.maintenancePreventionChoice ||
+    (signals.pendingDamage > 0 && signals.damagePreventionNeeded)
+  )
     openPhases.push("prevent_damage");
   if (
     signals.preserveHandBeforeIncompleteTagClear &&
     (signals.handBufferActionIds?.length ?? 0) > 0 &&
     signals.handSize < signals.minimumHandBuffer
-  ) openPhases.push("build_hand_buffer");
+  )
+    openPhases.push("build_hand_buffer");
   if (
     signals.nextCorpTurnBufferTarget !== undefined &&
     signals.handSize < signals.nextCorpTurnBufferTarget &&
     (signals.nextCorpTurnTagProtectionActionIds?.length ?? 0) === 0
-  ) openPhases.push("build_hand_buffer");
+  )
+    openPhases.push("build_hand_buffer");
   if (
     signals.nextCorpTurnCapacityInstallActionIds?.length ||
     signals.defenseSupportInstallActionIds?.length
@@ -278,7 +328,10 @@ function defensePhase(
     openPhases.push("fund_tag_clear");
   if (signals.persistentHazardCounterRemovalAvailable)
     openPhases.push("clear_persistent_hazard_counter");
-  if (signals.persistentHazardCounterFundingNeed?.revalidation.stateVersion === stateVersion)
+  if (
+    signals.persistentHazardCounterFundingNeed?.revalidation.stateVersion ===
+    stateVersion
+  )
     openPhases.push("fund_persistent_hazard_counter");
   if (
     (signals.handBufferActionIds?.length ?? 0) > 0 &&
@@ -298,7 +351,8 @@ function defensePhase(
   return (
     openPhases.find(
       (phase) =>
-        (phase === "fund_tag_clear" && signals.tagClearFundingNeed?.bankFunding !== undefined) ||
+        (phase === "fund_tag_clear" &&
+          signals.tagClearFundingNeed?.bankFunding !== undefined) ||
         defenseCandidates(actionCandidates, phase, signals, actionDispositions)
           .length > 0,
     ) ?? openPhases[0]
@@ -310,13 +364,36 @@ function revalidatedDefenseCandidates(
   { phase, signals }: DefenseState,
 ): PlanMaterialization["candidates"] {
   const stateVersion = context.input.playerView.stateVersion;
+  const prevention = signals.maintenancePreventionChoice;
+  if (
+    phase === "prevent_damage" &&
+    prevention &&
+    (prevention.stateVersion !== stateVersion ||
+      prevention.choiceId !==
+        context.input.playerView.pendingChoice?.choiceId ||
+      !context.input.playerView.pendingChoice.options.some(
+        (o) => o.id === prevention.optionId && o.selectable !== false,
+      ) ||
+      !context.input.legalActions.some(
+        (a) =>
+          a.actionId === prevention.actionId &&
+          a.expiresAtStateVersion === stateVersion,
+      ))
+  )
+    return [];
   if (
     (phase === "fund_tag_clear" &&
       (!signals.tagClearFundingNeed ||
-        !validRunnerTagClearFundingNeed(signals.tagClearFundingNeed, stateVersion))) ||
+        !validRunnerTagClearFundingNeed(
+          signals.tagClearFundingNeed,
+          stateVersion,
+        ))) ||
     (phase === "build_reaction_reserve" &&
       (!signals.reactionReserveNeed ||
-        !validRunnerDefenseFundingNeed(signals.reactionReserveNeed, stateVersion))) ||
+        !validRunnerDefenseFundingNeed(
+          signals.reactionReserveNeed,
+          stateVersion,
+        ))) ||
     (phase === "fund_persistent_hazard_counter" &&
       (!signals.persistentHazardCounterFundingNeed ||
         !validPersistentHazardCounterFundingNeed(
@@ -374,7 +451,9 @@ function defenseCandidates(
     signals.tagClearFundingNeed?.actionIds ?? [],
   );
   const handBufferActionIds = new Set(signals.handBufferActionIds ?? []);
-  const persistentCounterFundingActionIds = new Set(signals.persistentHazardCounterFundingNeed?.actionIds ?? []);
+  const persistentCounterFundingActionIds = new Set(
+    signals.persistentHazardCounterFundingNeed?.actionIds ?? [],
+  );
   const defenseSupportInstallActionIds = new Set(
     signals.nextCorpTurnTagProtectionActionIds ??
       signals.nextCorpTurnCapacityInstallActionIds ??
@@ -389,7 +468,9 @@ function defenseCandidates(
       if (confirmedDamageTaxedDrawActionIds.has(candidate.actionId))
         return false;
       if (
-        (phase === "fund_tag_clear" || phase === "build_reaction_reserve" || phase === "fund_persistent_hazard_counter") &&
+        (phase === "fund_tag_clear" ||
+          phase === "build_reaction_reserve" ||
+          phase === "fund_persistent_hazard_counter") &&
         (actionDispositions ?? []).some(
           (entry) => entry.actionId === candidate.actionId,
         )
@@ -404,8 +485,7 @@ function defenseCandidates(
         );
       if (phase === "replace_damage_from_grip")
         return (
-          signals.gripDamageReplacementBinding?.actionId ===
-          candidate.actionId
+          signals.gripDamageReplacementBinding?.actionId === candidate.actionId
         );
       if (
         phase === "forgo_unsafe_run" ||
@@ -419,7 +499,10 @@ function defenseCandidates(
       if (phase === "clear_tags")
         return candidate.semanticActionType === "tag.remove";
       if (phase === "fund_tag_clear")
-        return !signals.tagClearFundingNeed?.bankFunding && tagClearFundingActionIds.has(candidate.actionId);
+        return (
+          !signals.tagClearFundingNeed?.bankFunding &&
+          tagClearFundingActionIds.has(candidate.actionId)
+        );
       if (phase === "fund_persistent_hazard_counter")
         return persistentCounterFundingActionIds.has(candidate.actionId);
       if (phase === "clear_persistent_hazard_counter")
@@ -429,6 +512,8 @@ function defenseCandidates(
         );
       if (phase === "prevent_damage")
         return (
+          signals.maintenancePreventionChoice?.actionId ===
+            candidate.actionId ||
           candidate.semanticActionType.startsWith("damage.prevent") ||
           runnerEffectsProvideDamagePrevention(candidate.functionalEffects)
         );
@@ -438,7 +523,8 @@ function defenseCandidates(
           !(actionDispositions ?? []).some(
             (entry) =>
               entry.actionId === candidate.actionId &&
-              entry.evidenceCode === "runner_last_action_would_lose_next_corp_turn_hand_buffer",
+              entry.evidenceCode ===
+                "runner_last_action_would_lose_next_corp_turn_hand_buffer",
           )
         );
       if (phase === "build_reaction_reserve")
@@ -454,7 +540,8 @@ function defenseCandidates(
             ? (signals.defenseSupportInstallValues?.[candidate.actionId] ?? 50)
             : phase === "clear_tags"
               ? 80 * currentRunnerTagReduction(candidate, signals.activeTags)
-              : phase === "fund_tag_clear" || phase === "fund_persistent_hazard_counter"
+              : phase === "fund_tag_clear" ||
+                  phase === "fund_persistent_hazard_counter"
                 ? 85
                 : phase === "clear_persistent_hazard_counter"
                   ? 90
@@ -507,8 +594,13 @@ export function runnerDefensePersistentCounterFundingIsCurrentPhase(params: {
   stateVersion: number;
   signals: RunnerDefenseSignals;
 }): boolean {
-  return defensePhase(params.actionCandidates, params.stateVersion, params.signals) ===
-    "fund_persistent_hazard_counter";
+  return (
+    defensePhase(
+      params.actionCandidates,
+      params.stateVersion,
+      params.signals,
+    ) === "fund_persistent_hazard_counter"
+  );
 }
 
 export function runnerDefenseDeferredHandBufferDispositions(params: {
@@ -532,12 +624,17 @@ export function runnerDefenseDeferredHandBufferDispositions(params: {
 
       const supportInstallDeferred =
         (params.signals.defenseSupportInstallActionIds?.includes(actionId) ||
-          params.signals.nextCorpTurnCapacityInstallActionIds?.includes(actionId)) &&
+          params.signals.nextCorpTurnCapacityInstallActionIds?.includes(
+            actionId,
+          )) &&
         !params.independentlyOwnedActionIds.has(actionId) &&
-        !params.actionDispositions?.some((entry) => entry.actionId === actionId);
+        !params.actionDispositions?.some(
+          (entry) => entry.actionId === actionId,
+        );
       let evidenceCode: string | undefined;
       if (supportInstallDeferred) {
-        evidenceCode = "runner_defense_support_install_deferred_until_survival_buffer";
+        evidenceCode =
+          "runner_defense_support_install_deferred_until_survival_buffer";
       } else if (params.signals.preserveHandBeforeIncompleteTagClear) {
         if (semanticActionType === "tag.remove") {
           evidenceCode = "runner_tag_clear_deferred_until_survival_buffer";
@@ -545,16 +642,19 @@ export function runnerDefenseDeferredHandBufferDispositions(params: {
           semanticActionType === "counter.remove_trace_tag" ||
           semanticActionType === "counter.remove_runner_hazard"
         ) {
-          evidenceCode = "runner_persistent_hazard_counter_deferred_until_survival_buffer";
+          evidenceCode =
+            "runner_persistent_hazard_counter_deferred_until_survival_buffer";
         }
       }
       return evidenceCode
-        ? [{
-            actionId,
-            disposition: "explicitly_nonproductive" as const,
-            ownerModuleId: "runner.defense_and_recovery" as const,
-            evidenceCode,
-          }]
+        ? [
+            {
+              actionId,
+              disposition: "explicitly_nonproductive" as const,
+              ownerModuleId: "runner.defense_and_recovery" as const,
+              evidenceCode,
+            },
+          ]
         : [];
     });
   }
@@ -625,7 +725,11 @@ function defenseCapability(
   if (phase === "fund_persistent_hazard_counter")
     return {
       capabilityId: "fund_persistent_runner_hazard_counter",
-      semanticActionTypes: [...new Set(candidates.map(entry => entry.candidate.semanticActionType))],
+      semanticActionTypes: [
+        ...new Set(
+          candidates.map((entry) => entry.candidate.semanticActionType),
+        ),
+      ],
     };
   if (phase === "clear_persistent_hazard_counter")
     return {
@@ -642,6 +746,7 @@ function defenseCapability(
         "damage.prevent",
         "damage.prevent_net",
         "damage.prevent_meat",
+        "choice.resolve",
       ],
     };
   if (phase === "install_defense_support")
@@ -711,7 +816,11 @@ function defensePriorityClass(
   signals: RunnerDefenseSignals,
   phase: DefenseState["phase"],
 ): "P2" | "P3" | "P4" | "P5" {
-  if (signals.gripDamageReplacementBinding || signals.programTrashBackupBinding)
+  if (
+    signals.gripDamageReplacementBinding ||
+    signals.programTrashBackupBinding ||
+    signals.maintenancePreventionChoice
+  )
     return "P2";
   if (signals.discardChoiceBinding) return "P2";
   if (
@@ -760,7 +869,10 @@ function validRunnerTagClearFundingNeed(
 }
 
 function validRunnerDefenseCreditNeed(
-  need: NonNullable<RunnerDefenseSignals["reactionReserveNeed"] | RunnerDefenseSignals["tagClearFundingNeed"]>,
+  need: NonNullable<
+    | RunnerDefenseSignals["reactionReserveNeed"]
+    | RunnerDefenseSignals["tagClearFundingNeed"]
+  >,
   needId: string,
   stateVersion: number,
 ): boolean {
@@ -787,18 +899,33 @@ function validPersistentHazardCounterFundingNeed(
   input: AiDecisionInput,
   candidates: readonly ActionSemanticCandidate[],
 ): boolean {
-  const quote = runnerPersistentHazardCounterFundingQuotes(input).find(q => q.counterType === need.counterType);
-  return need.needId === "runner-defense-persistent-hazard-counter-funding" &&
+  const quote = runnerPersistentHazardCounterFundingQuotes(input).find(
+    (q) => q.counterType === need.counterType,
+  );
+  return (
+    need.needId === "runner-defense-persistent-hazard-counter-funding" &&
     need.parentPlanInstanceId === "p1gzjb6yfcv4zbzow512kexs33" &&
-    quote !== undefined && quote.observedAmount === need.observedAmount &&
+    quote !== undefined &&
+    quote.observedAmount === need.observedAmount &&
     quote.credits === need.targetCredits &&
-    Number.isSafeInteger(need.targetCredits) && Number.isSafeInteger(need.gap) &&
+    Number.isSafeInteger(need.targetCredits) &&
+    Number.isSafeInteger(need.gap) &&
     need.currentCreditsAtRevalidation === input.playerView.own.credits &&
-    need.gap > 0 && need.gap === need.targetCredits - need.currentCreditsAtRevalidation &&
+    need.gap > 0 &&
+    need.gap === need.targetCredits - need.currentCreditsAtRevalidation &&
     need.revalidation.stateVersion === input.playerView.stateVersion &&
-    need.revalidation.status === "defense_parent_open" && input.playerView.own.clicks > 0 &&
-    need.actionIds.length > 0 && new Set(need.actionIds).size === need.actionIds.length &&
-    need.actionIds.every(id => input.legalActions.some(action => action.actionId === id &&
-      action.side === "runner" && action.expiresAtStateVersion === input.playerView.stateVersion) &&
-      candidates.some(candidate => candidate.actionId === id));
+    need.revalidation.status === "defense_parent_open" &&
+    input.playerView.own.clicks > 0 &&
+    need.actionIds.length > 0 &&
+    new Set(need.actionIds).size === need.actionIds.length &&
+    need.actionIds.every(
+      (id) =>
+        input.legalActions.some(
+          (action) =>
+            action.actionId === id &&
+            action.side === "runner" &&
+            action.expiresAtStateVersion === input.playerView.stateVersion,
+        ) && candidates.some((candidate) => candidate.actionId === id),
+    )
+  );
 }

@@ -5664,7 +5664,9 @@ export function choiceOptionPresentationLabel(
         return actionPresentationText(
           locale,
           metadata.maintenanceSourceCardId
-            ? "choicePreventDamageMaintenance"
+            ? metadata.creditCost === 0
+              ? "choicePreventDamageMaintenanceFree"
+              : "choicePreventDamageMaintenance"
             : "choicePreventDamagePaid",
           {
             card: cardTitle ?? "Card",

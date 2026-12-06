@@ -11,7 +11,10 @@ import type { RunnerDevelopmentSignal } from "../runner/hand-development/develop
 import type { RunnerTerminalWinSignal } from "../runner/terminal-win/terminal-win-types";
 import type { RunnerTargetedBypassCommitment } from "../runner/run-window/runner-targeted-bypass-plan";
 import type { RunnerTargetedIceTrashCommitment } from "../runtime/runner-targeted-ice-trash-plan";
-import type { RunnerSelfTagPreventionNeed } from "../runner/defense-recovery/defense-types";
+import type {
+  RunnerPreventionChoiceBinding,
+  RunnerSelfTagPreventionNeed,
+} from "../runner/defense-recovery/defense-types";
 
 export type RunnerRunRiskContractSignal = {
   schemaVersion: "runner-run-risk-contract-v1";
@@ -223,18 +226,7 @@ export type RunnerRunWindowSignal = {
     reserve: number;
     selectedOptionIds: string[];
   };
-  maintenancePreventionChoice?: {
-    actionId: string;
-    choiceId: string;
-    stateVersion: number;
-    optionId: string;
-    sourceId: string;
-    sourceIndex: number;
-    creditCost: number;
-    poolCreditCost: number;
-    entersMaintenance: boolean;
-    drawAmount: number;
-  };
+  maintenancePreventionChoice?: RunnerPreventionChoiceBinding;
   postBreakTrashCommitment?: RunnerPressureSignal["postBreakTrashCommitment"];
   windowId: string;
   serverId?: string;
