@@ -5396,6 +5396,18 @@ export function choiceOptionPresentationLabel(
   };
 
   switch (choice.presentationKey) {
+    case "generic_select_option":
+      if (
+        option.card?.known &&
+        option.value === option.card.instanceId &&
+        cardTitle
+      ) {
+        return metadata?.sourceCardInstanceId &&
+          metadata.targetCardInstanceId === option.card.instanceId
+          ? `${cardTitle} (${metadata.sourceCardInstanceId})`
+          : cardTitle;
+      }
+      break;
     case "corp_hq_upgrade_install":
     case "corp_score_draw_or_install":
     case "corp_scored_ice_install": {
@@ -6268,7 +6280,8 @@ export function choiceOptionPresentationLabel(
         });
       break;
     case "resource_trash_for_credits":
-      if (optionPresentation(option) === "card") return option.label;
+      if (optionPresentation(option) === "card")
+        return cardTitle ?? option.label;
       break;
     case "free_rez_ice":
       if (cardTitle) return rezVariantLabel(cardTitle);
