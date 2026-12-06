@@ -25,7 +25,7 @@ Alle **33 Originalset-Agenden** sind im gemeinsamen Wartungsfenster-Rahmen
 neu gesetzt, Definitions-IDs 400–432. Der
 [Asset-Einstieg](../../data/card-assets/localized/de/README.md) führt die
 vollständige Tabelle aus Originaltiteln, deutschen Namen und gedruckten Werten.
-Sie verwenden unveränderte eigene Illustrationen und die breite kobaltblaue
+Sie verwenden eigene Illustrationen und die breite kobaltblaue
 Einfassung um ein opakes helles Textfenster. Die vollständigen deutschen
 Namen und Regeln stammen aus `text.localizations.de` der jeweiligen CardSpec.
 Entwicklungsbedarf und Punkte entsprechen den Originalkarten. Setidentität

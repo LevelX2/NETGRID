@@ -71,6 +71,11 @@ Konzernputsch lädt beim Werten 15 Credits. Eine Aktion entnimmt drei Credits
 oder den kleineren Rest. Die Fähigkeit setzt einen positiven Restvorrat voraus.
 Diese Bedingungen stehen vollständig auf den Karten und im deutschen Tooltip.
 
+Personalabbau verwendet das ausgewählte Motiv mit dem Mitarbeiter, der einen
+Karton persönlicher Dinge aus dem Konzerngebäude trägt; die deutsche und
+englische Vollkarte verwenden dieselbe Illustration. Die tatsächlichen
+Erzeugungs- und Kompositionsprompts sowie den Bildhash führt `cards.de.json`.
+
 „Personalabbau“ übersetzt Corporate Downsizing in natürliches Deutsch.
 Corporate Retreat meint nach Originalmotiv und Flavortext eine Firmenauszeit;
 die Karte heißt deshalb „Betriebsausflug“. Dessen Creditfähigkeit geht nach
@@ -481,8 +486,8 @@ führen den vollständigen Bestand und seine Bildherkunft.
   `localizedTypeLabel` führen den Kartentyp. Gedruckte Werte stammen aus
   dem CardSpec-Katalog; Operationskosten binden das feste `playCost`-Modell
   und müssen mit `numeric.cost` übereinstimmen.
-- `art/`: 259 eigene Illustrationen ohne Rahmen und Beschriftung; die 33
-  Agenda-Illustrationen bleiben unverändert.
+- `art/`: eigene Illustrationen ohne Rahmen und Beschriftung; aktuelle
+  Erzeugungsprompts und Bildprüfsummen stehen in `cards.de.json`.
 - `rendered/full/`: einzige versionierte Laufzeitbilder.
 - `scripts/lib/card-face-layout.mjs`: gemeinsame Messung und vollständiger
   Textumbruch für Studio und Corp-Kartenbilder.
