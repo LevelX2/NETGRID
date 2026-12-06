@@ -135,6 +135,35 @@ Der technische Profilvertrag führt deshalb die Achse `runnerLinkSpendMode`:
 Damit bleiben Payment-Betrag und regelwirksamer Linkzuwachs im Classic-Profil
 getrennte Größen.
 
+## Bedingter freiwilliger Trace nach vorangehenden Effekten
+
+Ein Corp-Traceeffekt in einer On-Play- oder aktivierten Fähigkeit kann
+`condition: { kind: "runner_attempted_run_last_turn", minimumRuns }` tragen.
+Diese Bedingung wird erst an diesem Effekt geprüft. Sie beschränkt weder
+die Spielbarkeit noch vorhergehende Effekte derselben Fähigkeit. Der
+vorhandene Zähler führt begonnene Runs im letzten abgeschlossenen Runnerzug,
+einschließlich erfolgloser und abgebrochener Runs.
+
+`optional: true` öffnet vor dem eigentlichen Tracestart genau eine öffentliche
+Corp-Auswahl `card_effect.optional_trace`. Vorherige Auszahlungen sind zu
+diesem Zeitpunkt abgeschlossen und normal verfügbar. Ablehnen startet keinen
+Trace und löst keine Tracebeginn-Reaktionen aus. Annehmen startet denselben
+generischen Lifecycle mit allen Profil-, Zahlungs-, Link- und Tagregeln.
+Mehrere qualifizierende Runs vervielfachen den einzelnen Traceeffekt nicht.
+
+Die serialisierbare Fortsetzung bindet Quelle, Erfolgsfolge, Tracewert,
+ursprüngliche Aktion und aktuelle StateVersion. Derzeit muss ein freiwilliger
+Trace der letzte Effekt seiner Fähigkeit sein; ungebundene Folgeeffekte werden
+im CardSpec-Vertrag und Interpreter sichtbar abgewiesen. Die Auswahl ist kein
+Gebot. KI-Policy liegt im vorhandenen Punish-Owner; die tatsächliche Gebotswahl
+verwendet anschließend das neue Enginefenster.
+
+Native Szenarien einschließlich Replay, Ablehnen, Profilgleichständen und
+KI-Ausführung: `tests/maintenance-window/incident-log/`. Die gerenderte
+DE-/EN-/FR-Prüfung führt
+`apps/web/app/incident-log-presentation.test.tsx`: native und nummerierte
+Auswahlangebote, Auszahlung, Ablehnen, Start und Ergebnis aus beiden Sichten.
+
 ## Trace Limit, Strength und Payment-Quellen
 
 `printedTrace`, `effectiveTraceLimit`, `corpBidMax`, `corpBid`,

@@ -237,6 +237,16 @@ gebunden.
 
 Die gebundene Classic-Runner-Tracewahl ohne gewählte Base-Link-Karte und mit einzigem Betrag 0 erhält in der Engine-Projektion die Kennung `classic_runner_bid_without_base_link`. DE/EN/FR erklären direkt bei der Wahl, warum vorhandene Credits allein keine Linkausgabe ermöglichen. Modern, Corp-Gebote, andere Betragswahlen und gewählte Base-Link-Karten erhalten diesen Hinweis nicht. Die Projektion verändert weder Choices noch GameState oder Replay.
 
+Freiwillige Traces verwenden `optional_trace` als Promptkey und die
+strukturierten Optionspräsentationen `trace` und `decline`. Der Tracewert
+bleibt als öffentliche Metadaten auch im nummerierten Matchangebot erhalten.
+Der Dialog erklärt in DE/EN/FR, dass erst nach Zustimmung Gebote folgen.
+Die Chronik zeigt Angebot samt bereits erfolgter Auszahlung, ausdrückliche
+Ablehnung, tatsächlichen Tracestart und reguläres Ergebnis. Der gemeinsame
+Filter darf die Entscheidung nicht als allgemeines Auswahlereignis ausblenden.
+Die native Renderprüfung aus beiden Sichten liegt in
+`apps/web/app/incident-log-presentation.test.tsx`.
+
 Die HQ-Agenda-Auswahl von Corporate Downsizing verwendet den Deskriptor
 `scored_agenda_hq_shuffle_credits`. Die Engine projiziert den Creditfaktor aus
 der gebundenen Fortsetzung als `hqAgendaShuffleCreditsPresentation` in die

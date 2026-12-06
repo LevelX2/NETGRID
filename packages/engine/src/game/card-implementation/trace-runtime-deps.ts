@@ -7,6 +7,8 @@ import {
   type TraceOrchestrationHost,
 } from "../trace/trace-orchestration";
 
+import { offerOptionalTrace } from "../trace/optional-trace";
+
 export type TraceRuntimeDepsKey = "startTrace";
 
 export type TraceCardImplementationRuntimeDeps = Pick<
@@ -64,6 +66,7 @@ export function createTraceCardImplementationRuntimeDeps(
       sourceDefinitionId,
       traceLimit,
       successEffect,
+      initiation,
     ) => {
       legalAction.payload = {
         ...(legalAction.payload ?? {}),
@@ -75,6 +78,15 @@ export function createTraceCardImplementationRuntimeDeps(
         successEffect,
         String(legalAction.payload?.traceSuccessTargetCardId ?? ""),
       );
+      if (initiation?.optional)
+        return offerOptionalTrace(
+          state,
+          legalAction,
+          sourceCardId,
+          sourceDefinitionId,
+          traceLimit,
+          targetedSuccessEffect,
+        );
       return startTraceFromOperation(
         host.trace.orchestrationHost(state),
         sourceDefinitionId,

@@ -3,12 +3,7 @@ import type { CardEffectFamilyInput } from "./family-runtime";
 export function executeEncounterTraceMovementEffect(
   input: CardEffectFamilyInput,
 ): boolean {
-  const {
-    context,
-    effect,
-    publicPayload,
-    runtime,
-  } = input;
+  const { context, effect, publicPayload, runtime } = input;
   const {
     assertPositiveIntegerAmount,
     assertPublicVisibility,
@@ -172,6 +167,10 @@ export function executeEncounterTraceMovementEffect(
         context.sourceCardId,
         effect.traceLimit,
         effect.onSuccess,
+        {
+          ...(effect.condition ? { condition: effect.condition } : {}),
+          ...(effect.optional ? { optional: effect.optional } : {}),
+        },
       );
       mergePublicPayload(publicPayload, traceResult.publicPayload);
       return true;

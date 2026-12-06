@@ -6915,6 +6915,9 @@ export function shouldSuppressChronicleEventItem(
     payload.hostedCreditWithdrawal !== undefined ||
     payload.corpStartOrderSourceDefinitionIds !== undefined ||
     payload.runnerStartOrderOpened === true ||
+    payload.optionalTraceOffered === true ||
+    payload.optionalTraceDecision === "trace" ||
+    payload.optionalTraceDecision === "decline" ||
     typeof payload.upgradeBuildStatus === "string" ||
     typeof payload.scoreBuildStatus === "string" ||
     payload.normalAdvanceOpenedSourceDefinitionId !== undefined ||

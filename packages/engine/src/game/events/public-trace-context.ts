@@ -5,6 +5,21 @@ export function applyPublicTraceStartContext(
   legalAction: LegalAction,
   context: Record<string, unknown>,
 ): void {
+  if (
+    legalAction.payload?.optionalTraceOffered === true ||
+    typeof legalAction.payload?.optionalTraceDecision === "string"
+  ) {
+    for (const key of [
+      "optionalTraceOffered",
+      "optionalTraceDecision",
+      "sourceCardId",
+      "sourceDefinitionId",
+      "traceLimit",
+    ] as const) {
+      const value = legalAction.payload[key];
+      if (value !== undefined) context[key] = value;
+    }
+  }
   if (legalAction.payload?.traceStarted === true) {
     // Trace contexts are public bidding state. This layer only forwards the
     // fields emitted by trace execution and does not infer hidden choices.

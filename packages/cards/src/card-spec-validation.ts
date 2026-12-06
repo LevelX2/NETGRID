@@ -875,6 +875,7 @@ export function assertCardSpecContract(spec: CardSpec): void {
   assertActivatedMaintenanceCosts(engine);
   assertTraceSuccessCancelEffects(engine.abilities);
   assertTraceStartFailureEffects(engine.abilities);
+  assertTraceInitiationEffects(engine.abilities, identity.side);
   assertCurrentEncounterIceStrengthEffects(engine.abilities, identity.side);
   if (engine.relativeIce !== undefined) {
     const relative = engine.relativeIce as Record<string, unknown>;
@@ -2020,6 +2021,55 @@ function assertTraceSuccessCancelEffects(value: unknown): void {
       const amount = (effect as Record<string, unknown>).amount;
       if (!Number.isInteger(amount) || (amount as number) <= 0)
         invalid(`${effectPath}.amount`, "must be a positive integer");
+    }
+  }
+}
+
+function assertTraceInitiationEffects(value: unknown, side: unknown): void {
+  if (value === undefined) return;
+  for (const [index, ability] of denseArray(
+    value,
+    "$cardSpec.engine.abilities",
+  ).entries()) {
+    const a = ability as Record<string, unknown>;
+    const effects = Array.isArray(a.effects) ? a.effects : [];
+    for (const [effectIndex, raw] of effects.entries()) {
+      const effect = raw as Record<string, unknown>;
+      if (
+        effect.kind !== "trace" ||
+        (effect.optional === undefined && effect.condition === undefined)
+      )
+        continue;
+      const path = `$cardSpec.engine.abilities[${index}].effects[${effectIndex}]`;
+      if (side !== "corp" || !["on_play", "activated"].includes(String(a.kind)))
+        invalid(
+          path,
+          "trace initiation options require a Corp on-play or activated ability",
+        );
+      if (
+        effect.optional !== undefined &&
+        (effect.optional !== true || effectIndex !== effects.length - 1)
+      )
+        invalid(
+          path,
+          "optional trace must be the final effect; continuation after a trace is not supported",
+        );
+      if (effect.condition !== undefined) {
+        const condition = closedObject(
+          effect.condition,
+          new Set(["kind", "minimumRuns"]),
+          `${path}.condition`,
+        );
+        if (
+          condition.kind !== "runner_attempted_run_last_turn" ||
+          !Number.isSafeInteger(condition.minimumRuns) ||
+          Number(condition.minimumRuns) <= 0
+        )
+          invalid(
+            `${path}.condition`,
+            "requires a positive run count in the last Runner turn",
+          );
+      }
     }
   }
 }

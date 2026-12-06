@@ -1232,6 +1232,7 @@ export type ChoicePresentationKey =
   | "trace_post_bid_link"
   | "trace_start_reaction"
   | "trace_start_boost"
+  | "optional_trace"
   | "trace_success_cancel"
   | "vacuum_link";
 
@@ -1547,6 +1548,16 @@ export type ChoiceRequest = {
 };
 
 export type ChoiceContinuation =
+  | {
+      family: "optional_trace";
+      originActionId: string;
+      sourceCardInstanceId: CardInstanceId;
+      sourceCardDefinitionId: CardDefinitionId;
+      traceLimit: number;
+      successEffect: TraceSuccessEffect;
+      returnActiveSide: Side;
+      createdAtStateVersion: number;
+    }
   | {
       family: "corp_rez_subtype";
       sourceCardInstanceId: CardInstanceId;

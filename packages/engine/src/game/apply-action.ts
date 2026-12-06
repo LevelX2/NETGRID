@@ -297,6 +297,22 @@ function choiceContinuation(
   state: GameState,
 ): NonNullable<GameState["pendingChoice"]>["continuation"] | undefined {
   const archives = choice.continuation;
+  if (choice.source === "card_effect.optional_trace") {
+    if (
+      archives?.family !== "optional_trace" ||
+      archives.originActionId !== legalAction.actionId ||
+      archives.createdAtStateVersion !== choice.stateVersion ||
+      archives.sourceCardInstanceId !== choice.sourceCardInstanceId ||
+      archives.sourceCardDefinitionId !== choice.sourceCardDefinitionId ||
+      state.cardInstances[archives.sourceCardInstanceId]?.definitionId !==
+        archives.sourceCardDefinitionId ||
+      choice.side !== "corp" ||
+      choice.kind !== "select_option" ||
+      choice.visibility !== "public"
+    )
+      throw Error("optional_trace_continuation_invalid");
+    return archives;
+  }
   if (choice.source === "corp.rez_ice_subtype") {
     const instance =
       choice.sourceCardInstanceId &&

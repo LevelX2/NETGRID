@@ -275,7 +275,10 @@ function resolvePendingChoiceDomain(
       );
     return;
   }
-  if (state.trace) {
+  if (
+    state.trace ||
+    state.pendingChoice.source === "card_effect.optional_trace"
+  ) {
     host.trace.resolveTraceChoice(state, legalAction, playerAction);
     return;
   }

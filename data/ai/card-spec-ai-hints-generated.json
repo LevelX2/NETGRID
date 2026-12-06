@@ -5,7 +5,7 @@
     "scenarioPackId": "card-support-ai-supported-current",
     "scenarioId": "active_card_support_ai_supported",
     "status": "ai_supported",
-    "fingerprint": "fnv1a64x2:card-spec-ai-hint-evidence-v2:284fcf07605fa7a3"
+    "fingerprint": "fnv1a64x2:card-spec-ai-hint-evidence-v2:3d006c181574bc14"
   },
   "cardIds": [
     3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23,
@@ -54,9 +54,9 @@
     672, 673, 674, 675, 676, 677, 678, 679, 680, 681, 682, 683, 684, 685, 686,
     687, 688, 689, 690, 691, 692, 693, 694, 695, 696, 697, 698, 699, 700, 701,
     702, 703, 704, 705, 706, 707, 708, 709, 710, 711, 712, 713, 714, 715, 716,
-    717, 718, 719, 720, 721, 722, 723, 724, 725, 726, 727, 729, 731, 733, 1015,
-    1016, 1017, 1018, 1023, 1102, 1108, 1119, 1126, 1133, 1139, 1153, 1164,
-    1182, 1183, 1188, 1215, 1218, 1219
+    717, 718, 719, 720, 721, 722, 723, 724, 725, 726, 727, 728, 729, 731, 733,
+    1015, 1016, 1017, 1018, 1023, 1102, 1108, 1119, 1126, 1133, 1139, 1153,
+    1164, 1182, 1183, 1188, 1215, 1218, 1219
   ],
   "cards": [
     {
@@ -57603,6 +57603,132 @@
           "data/scenarios/card-support-ai-supported-current.json#active_card_support_ai_supported"
         ],
         "requiredMechanics": ["damage", "play_operation"]
+      }
+    },
+    {
+      "cardId": 728,
+      "cardRulesFingerprint": "fnv1a64x2:card-rules-v1:fdd58325460fcc21",
+      "planningAnnotationsFingerprint": "fnv1a64x2:card-planning-annotations-v1:30c12475c5d013c9",
+      "hint": {
+        "cardId": 728,
+        "side": "corp",
+        "cardType": "operation",
+        "aiSupportStatus": "ai_supported",
+        "roles": ["economy", "operation", "economy_operation"],
+        "planRoles": [],
+        "valueHints": {},
+        "actionCapabilitySemantics": [
+          {
+            "capabilityKey": "abilities_on_play_gain_credits_trace",
+            "effects": [
+              {
+                "kind": "economy",
+                "scope": "corp",
+                "timing": "action",
+                "resource": "credits",
+                "target": "economy.burst_credit",
+                "amount": 3,
+                "finite": true
+              },
+              {
+                "kind": "trace",
+                "scope": "trace",
+                "timing": "action",
+                "target": "trace.source",
+                "finite": true
+              },
+              {
+                "kind": "tag_source",
+                "scope": "runner",
+                "timing": "action",
+                "resource": "tags",
+                "target": "trace.trace_tag",
+                "amount": 1,
+                "finite": true
+              }
+            ],
+            "functionSignals": [
+              "economy.burst_credit",
+              "economy.generic",
+              "tag.source",
+              "trace.source"
+            ],
+            "conditions": [
+              { "kind": "requires_trace_attempt" },
+              { "kind": "requires_trace_success" }
+            ]
+          }
+        ],
+        "effects": [
+          {
+            "kind": "economy",
+            "scope": "corp",
+            "timing": "action",
+            "amount": 3,
+            "finite": true
+          },
+          {
+            "kind": "economy",
+            "scope": "corp",
+            "timing": "action",
+            "resource": "credits",
+            "target": "economy.burst_credit",
+            "amount": 3,
+            "finite": true
+          },
+          {
+            "kind": "trace",
+            "scope": "trace",
+            "timing": "action",
+            "target": "trace.source",
+            "finite": true
+          },
+          {
+            "kind": "tag_source",
+            "scope": "runner",
+            "timing": "action",
+            "resource": "tags",
+            "target": "trace.trace_tag",
+            "amount": 1,
+            "finite": true
+          }
+        ],
+        "functionSignals": [
+          "economy.controller_credit_burst",
+          "economy.generic",
+          "economy.burst_credit",
+          "trace.source",
+          "tag.source"
+        ],
+        "tacticSignals": ["economy.controller_credit_burst"],
+        "actionTacticSignals": [
+          "effect:economy",
+          "effect:tag_source",
+          "effect:trace",
+          "effect_scope:corp",
+          "effect_scope:runner",
+          "effect_scope:trace",
+          "effect_timing:action"
+        ],
+        "conditions": [
+          { "kind": "requires_trace_attempt" },
+          { "kind": "requires_trace_success" }
+        ],
+        "costProfile": { "clicks": 1, "credits": 1 },
+        "quality": {
+          "hintReviewed": true,
+          "needsHumanReview": false,
+          "strategyCovered": false
+        },
+        "scenarioRefs": [
+          "data/scenarios/card-support-ai-supported-current.json#active_card_support_ai_supported"
+        ],
+        "requiredMechanics": [
+          "add_tags",
+          "play_operation",
+          "runner_attempted_run_last_turn",
+          "trace"
+        ]
       }
     },
     {

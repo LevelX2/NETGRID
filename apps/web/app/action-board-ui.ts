@@ -6194,6 +6194,17 @@ export function choiceOptionPresentationLabel(
         },
       );
     }
+    case "optional_trace":
+      if (
+        optionPresentation(option) === "trace" &&
+        typeof metadata?.amount === "number"
+      )
+        return actionPresentationText(locale, "choiceOptionalTraceStart", {
+          amount: metadata.amount,
+        });
+      if (optionPresentation(option) === "decline")
+        return actionPresentationText(locale, "choiceOptionalTraceDecline");
+      break;
     case "normal_maintenance_draw":
       if (optionPresentation(option) === "draw")
         return actionPresentationText(locale, "choiceNormalMaintenanceDraw", {
@@ -6618,6 +6629,8 @@ export function choicePromptPresentationLabel(
       return actionPresentationText(locale, "choicePromptHostedWithdrawal");
     case "normal_advance_reward":
       return actionPresentationText(locale, "choicePromptNormalAdvance");
+    case "optional_trace":
+      return actionPresentationText(locale, "choicePromptOptionalTrace");
     case "normal_maintenance_draw":
       return actionPresentationText(
         locale,

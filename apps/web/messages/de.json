@@ -280,10 +280,7 @@
       "closeOptions": "Optionen schließen",
       "close": "Schließen"
     },
-    "confirmationDialog": {
-      "eyebrow": "Bestätigung",
-      "cancel": "Abbrechen"
-    },
+    "confirmationDialog": { "eyebrow": "Bestätigung", "cancel": "Abbrechen" },
     "topbar": {
       "answerUndo": "Zurücknahme beantworten",
       "requestUndo": "Zurücknahme anfragen",
@@ -1240,9 +1237,7 @@
     "activeSpecialFilters": "{count, plural, one {# Spezialfilter aktiv} other {# Spezialfilter aktiv}}",
     "noSpecialFilters": "Keine Spezialfilter aktiv",
     "resetSpecialFilters": "Spezialfilter zurücksetzen",
-    "setPicker": {
-      "withoutSet": "Ohne {set}"
-    },
+    "setPicker": { "withoutSet": "Ohne {set}" },
     "side": "Seite",
     "all": "Alle",
     "none": "Keine",
@@ -1318,10 +1313,7 @@
       "cost": "Kosten: {cost}",
       "newRemote": "Neues Remote"
     },
-    "choices": {
-      "discardTitle": "Abwerfen",
-      "discard": "Abwerfen"
-    },
+    "choices": { "discardTitle": "Abwerfen", "discard": "Abwerfen" },
     "panel": {
       "setup": "Setup",
       "choicePaused": "Die Kartenwahl wird wieder geöffnet, sobald die Verbindung steht.",
@@ -2207,9 +2199,7 @@
         "agendaPoints": "Agenda {value}"
       }
     },
-    "access": {
-      "cardPosition": "Karte {number} von {total}"
-    },
+    "access": { "cardPosition": "Karte {number} von {total}" },
     "socialEngineering": {
       "result": "Social Engineering: Runner {hidden} Credits, Korp {guess} Credits geraten – {outcome}.",
       "correct": "richtig geraten",
@@ -2895,7 +2885,9 @@
       "counter_spy": "Spy-Counter",
       "counter_bit": "Bit-Counter",
       "counter_doppelganger": "Doppelganger-Counter",
-      "counter_data_raven": "Data-Raven-Counter"
+      "counter_data_raven": "Data-Raven-Counter",
+      "optionalTraceOffered": "{subject}: {source} bietet einen freiwilligen Trace {strength} gegen den Runner an.",
+      "optionalTraceDeclined": "{subject}: durch {source} auf den Trace verzichtet."
     }
   },
   "Errors": {
