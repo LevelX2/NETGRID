@@ -176,7 +176,7 @@ describe("card image lookup", () => {
         kind: "generated",
         relativePath: asset.file,
         absolutePath: path.resolve(imageDir(), asset.file),
-        mediaType: "image/png",
+        mediaType: "image/webp",
         contentHash: asset.sha256,
         versioned: true,
       });
@@ -221,7 +221,7 @@ describe("card image lookup", () => {
       cardId: 400,
       printingId: "onr_v1_188_ai-chief-financial-officer",
       kind: "localized_de",
-      relativePath: "rendered/full/onr_v1_188_ai-chief-financial-officer.png",
+      relativePath: "rendered/full/onr_v1_188_ai-chief-financial-officer.webp",
       versioned: true,
     });
     expect(image?.absolutePath).toContain("data");
@@ -253,8 +253,8 @@ describe("card image lookup", () => {
         cardId: id,
         printingId,
         kind: "localized_de",
-        relativePath: `rendered/full/${printingId}.png`,
-        mediaType: "image/png",
+        relativePath: `rendered/full/${printingId}.webp`,
+        mediaType: "image/webp",
       });
     },
   );
@@ -376,7 +376,7 @@ describe("card image lookup", () => {
       lookupCardImage("588", "http://netgrid.local/api/card-images/588", {
         personalStore: new CardImageStore({ root }),
       }),
-    ).resolves.toMatchObject({ kind: "generated", mediaType: "image/png" });
+    ).resolves.toMatchObject({ kind: "generated", mediaType: "image/webp" });
   });
 
   it("does not use the retired direct ONR directory without a personal binding", async () => {
