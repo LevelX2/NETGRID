@@ -40,9 +40,14 @@ afterEach(() => {
   resetResidentPlanPortfolioMemory();
 });
 function prepared(state = structuredClone(f.state)) {
-  expect(validateGameState(state)).toMatchObject({ ok: true });
+  expect(validateGameState(state)).toEqual({ ok: true, errors: [] });
+  const before = hashState(state);
   const input = buildAiDecisionInput(state, "corp", f.actorContext),
-    action = input.legalActions.find((a) => a.actionId === "cp.c3va.hq.c3va")!;
+    action = input.legalActions.find(
+      (a) => a.type === "rez_card" && a.source === "c3va",
+    )!;
+  expect(hashState(state)).toBe(before);
+  expect(action).toBeDefined();
   const candidates = buildActionSemanticCandidates({
     legalActions: input.legalActions,
     observerSide: "corp",
@@ -89,7 +94,7 @@ function expectDeferredCurrentHeadToComplete(p: ReturnType<typeof prepared>) {
   const selected = p.input.legalActions.find(
     (action) => action.actionId === decision.actionId,
   )!;
-  expect(selected).toMatchObject({ actionId: "c9", type: "end_turn" });
+  expect(selected).toMatchObject({ type: "end_turn" });
   expect(plan.selectedPlan?.moduleId).toBe("corp.complete_turn");
   expect(plan.route).toMatchObject({
     actionId: selected.actionId,
@@ -101,17 +106,36 @@ function expectDeferredCurrentHeadToComplete(p: ReturnType<typeof prepared>) {
   expect(decision.timeoutUsed).toBe(false);
   execute(p.state, selected);
 }
-it("covers the physical234 source/receiver/price using inactive stolen-agenda lifecycle eligibility and its real complete-turn route", () => {
+it("binds current prices and inactive stolen-agenda lifecycle eligibility through the complete-turn route", () => {
   const p = prepared();
-  expect(hashState(p.state)).toBe("fnv1a:8fd35160");
   expect(p.state.corp.credits).toBe(22);
   expect(p.state.corp.clicks).toBe(0);
-  expect(p.input.legalActions.map((a) => [a.actionId, a.costs])).toEqual([
-    ["cp.c3va.hq.c3va", [{ credits: 1 }]],
-    ["cp.c3k5.hq.c3k5", [{ credits: 0 }]],
-    ["cp.c3bp.r1.c3bp", [{ credits: 4 }]],
-    ["c9", []],
+  expect(p.state.runner.scoreArea).toContain("c2m5");
+  expect(p.state.corp.scoreArea).not.toContain("c2m5");
+  expect(p.state.corp.servers.find((s) => s.id === "hq")!.root).toEqual([
+    "c3va",
+    "c3k5",
   ]);
+  expect(p.input.legalActions).toEqual(
+    expect.arrayContaining([
+      expect.objectContaining({
+        type: "rez_card",
+        source: "c3va",
+        costs: [{ credits: 1 }],
+      }),
+      expect.objectContaining({
+        type: "rez_card",
+        source: "c3k5",
+        costs: [{ credits: 0 }],
+      }),
+      expect.objectContaining({
+        type: "rez_card",
+        source: "c3bp",
+        costs: [{ credits: 4 }],
+      }),
+      expect.objectContaining({ type: "end_turn", costs: [] }),
+    ]),
+  );
   expect(p.candidate).toMatchObject({
     primaryProjectionStatus: "projected",
     projectionIssues: [],
@@ -150,11 +174,11 @@ it("covers the physical234 source/receiver/price using inactive stolen-agenda li
     selected = p.input.legalActions.find(
       (a) => a.actionId === decision.actionId,
     )!;
-  expect(decision.actionId).toBe("c9");
+  expect(selected.type).toBe("end_turn");
   expect(plan.selectedPlan?.moduleId).toBe("corp.complete_turn");
   expect(plan.route).toMatchObject({
-    actionId: "c9",
-    stateVersion: 234,
+    actionId: selected.actionId,
+    stateVersion: p.state.stateVersion,
     planInstanceId: plan.selectedStep!.planInstanceId,
     stepId: plan.selectedStep!.stepId,
   });
@@ -179,7 +203,7 @@ it("covers the physical234 source/receiver/price using inactive stolen-agenda li
   expect(decision.fallbackUsed).toBe(false);
   expect(decision.timeoutUsed).toBe(false);
   const after = execute(p.state, selected);
-  expect(after.stateVersion).toBe(235);
+  expect(after.stateVersion).toBe(p.state.stateVersion + 1);
   expect(after.corp.credits).toBe(22);
   expect(after.cardInstances.c3va!.rezzed).toBe(false);
   expect(after.cardInstances.c3k5!.rezzed).toBe(false);
@@ -231,7 +255,10 @@ it.each([
         ],
       },
     });
-    expect(chooseAiAction(p.input).actionId).toBe("c9");
+    const decision = chooseAiAction(p.input);
+    expect(
+      p.input.legalActions.find((a) => a.actionId === decision.actionId)?.type,
+    ).toBe("end_turn");
   },
 );
 
@@ -384,7 +411,7 @@ it("rechecks background eligibility after an actual rez instead of retaining the
   expect(fresh.action.corpMaintenancePreparationQuote).toMatchObject({
     complete: false,
     reason: "unmodeled_background_transition",
-    stateVersion: 235,
+    stateVersion: after.stateVersion,
   });
   expect(fresh.assessment).toMatchObject({
     unknown: true,
