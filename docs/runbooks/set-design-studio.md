@@ -948,8 +948,18 @@ vorhandenen Gitindex zusammengeführt. Unabhängige vorgemerkte Änderungen,
 auch andere Abschnitte derselben Datei, bleiben vorgemerkt und gehören nicht
 zum Kartencommit. Ein kurz gehaltener Indexlock und die erneute Prüfung von
 `HEAD` und ursprünglichem Index schützen die Veröffentlichung. Tatsächliche
-Überlappungen oder ein inzwischen geänderter Gitstand scheitern sichtbar;
+Überlappungen sowie Änderungen an geprüften Quellen oder sonstigen
+Indexinhalten scheitern sichtbar;
 ein lediglich belegter Index außerhalb des Kartendeltas ist keine Sperre.
+Ein während der Prüfungen fortgeschriebener, vom Kartendelta unabhängiger
+Activity-Commit wird in den Veröffentlichungskopf übernommen. Alle übrigen
+Indexeinträge einschließlich Flags müssen identisch bleiben; die betroffenen
+Activity-Pfade müssen vorher und nachher ihrem jeweiligen HEAD entsprechen.
+Der Kartencommit erhält dadurch auch umbenannte Activities unverändert.
+Änderungen an anderen Quellpfaden bleiben eine sichtbare Sperre.
+`sourceIntegration.publication` benennt den tatsächlichen Veröffentlichungskopf,
+seinen Commitbaum und die übernommenen Activity-Pfade; der ursprünglich
+geprüfte Quellbaum bleibt als Prüfbeleg erhalten.
 Die Sperrprüfung vergleicht vorgemerkte Dateiinhalte und Indexflags;
 eine reine Git-Indexauffrischung ohne geänderte Absicht entwertet die
 Zusammenführung nicht.
