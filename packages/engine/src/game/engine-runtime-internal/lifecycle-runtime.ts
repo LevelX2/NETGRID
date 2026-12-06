@@ -967,7 +967,7 @@ export function createLifecycleRuntime(
       drawTaxTags: tagsAdded,
       runnerCreditsAfter: state.runner.credits,
       runnerTagsAfter: state.runner.tags,
-      ...runnerDrawContinuationPayload(continuationSummary),
+      ...runnerDrawContinuationPayload(state, continuationSummary),
     };
   }
 
@@ -1004,18 +1004,28 @@ export function createLifecycleRuntime(
       drawTaxTags: tagsAdded,
       runnerCreditsAfter: state.runner.credits,
       runnerTagsAfter: state.runner.tags,
-      ...runnerDrawContinuationPayload(continuationSummary),
+      ...runnerDrawContinuationPayload(state, continuationSummary),
     };
   }
 
   function runnerDrawContinuationPayload(
+    state: GameState,
     summary: RunnerDrawSummary,
   ): Record<string, string | number | boolean> {
+    if (summary.crashEverettChoiceOpened && !summary.crashEverettSourceCardId)
+      throw Error("runner_draw_replacement_source_missing");
     return {
       ...(summary.drawnCount > 0 ? { drawnCount: summary.drawnCount } : {}),
       ...(summary.crashEverettChoiceOpened
         ? {
-            drawReplacementSourceTitle: "Crash Everett, Inventive Fixer",
+            drawReplacementSourceDefinitionId: deps.definitionFor(
+              state,
+              summary.crashEverettSourceCardId!,
+            ).id,
+            drawReplacementSourceTitle: deps.definitionFor(
+              state,
+              summary.crashEverettSourceCardId!,
+            ).title,
             drawReplacementExtraDrawn: 1,
             crashEverettChoiceOpened: true,
           }
@@ -1045,7 +1055,7 @@ export function createLifecycleRuntime(
       const continuationSummary = continueRunnerDrawSequence(state);
       legalAction.payload = {
         ...(legalAction.payload ?? {}),
-        ...runnerDrawContinuationPayload(continuationSummary),
+        ...runnerDrawContinuationPayload(state, continuationSummary),
       };
       return;
     }
@@ -1083,7 +1093,7 @@ export function createLifecycleRuntime(
     const continuationSummary = continueRunnerDrawSequence(state);
     legalAction.payload = {
       ...(legalAction.payload ?? {}),
-      ...runnerDrawContinuationPayload(continuationSummary),
+      ...runnerDrawContinuationPayload(state, continuationSummary),
     };
   }
 
@@ -1145,7 +1155,14 @@ export function createLifecycleRuntime(
     legalAction.payload = {
       ...(legalAction.payload ?? {}),
       choiceVisibility: "hidden_info_barrier",
-      drawReplacementSourceTitle: "Crash Everett, Inventive Fixer",
+      drawReplacementSourceDefinitionId: deps.definitionFor(
+        state,
+        sourceCardId as CardInstanceId,
+      ).id,
+      drawReplacementSourceTitle: deps.definitionFor(
+        state,
+        sourceCardId as CardInstanceId,
+      ).title,
       sourceDefinitionId: deps.definitionFor(
         state,
         sourceCardId as CardInstanceId,

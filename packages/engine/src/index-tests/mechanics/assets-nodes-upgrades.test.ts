@@ -278,9 +278,9 @@ describe("V1.9.17 Generic Asset/Node WIP", () => {
         action.payload?.cardId === assetId,
     );
     expect(esaDrawAction).toMatchObject({
-      label: "ESA Contract: 2 Karten ziehen",
+      label: "Draw two cards",
       payload: {
-        cardImplementationAbilityLabel: "ESA Contract: 2 Karten ziehen",
+        cardImplementationAbilityLabel: "Draw two cards",
       },
     });
     state = apply(
@@ -1511,7 +1511,7 @@ describe("V1.9.17 Generic Asset/Node WIP", () => {
         action.type === "activated_card_ability" &&
         action.payload?.cardId === soloSquadId,
     );
-    expect(legal.label).toBe("Solo Squad: Dem Runner 1 Meat Damage zufügen");
+    expect(legal.label).toBe("Do 1 meat damage");
     const tagDrift = structuredClone(state);
     tagDrift.runner.tags = 0;
     const driftResult = applyAction(tagDrift, {

@@ -11,11 +11,13 @@ export const cardSpec = {
   text: {
     schemaVersion: "canonical-card-text-v1",
     rulesText: "→ The Runner loses 1 credit, if able.\n→ End the run.",
+    flavorText: "He kept the coin and closed the gate.",
     localizations: {
       de: {
         title: "Der Zöllner",
         rulesText:
           "→ Der Runner verliert 1 Credit, falls möglich.\n→ Beende den Run.",
+        flavorText: "Er behielt die Münze und schloss das Tor.",
       },
     },
   },

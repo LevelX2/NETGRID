@@ -1,4 +1,5 @@
 import { assessVisibleRunnerServerPath } from "./run-analysis/visible-run-server-path";
+import { scoreForPayoff } from "./run-analysis/access-payoff-value";
 import type { RunnerAccessFacts } from "./access/runner-access-facts";
 import { planningCardFactsByDefinitionId } from "@netgrid/cards/planning";
 import { type AiDecisionInput } from "@netgrid/shared";
@@ -53,7 +54,7 @@ export function knownCentralAccessCreditAlternativeFacts(
             (typeof card.trashCost === "number" &&
               card.trashCost <= input.playerView.own.credits)),
       ),
-    netAccessValue: Math.max(0, payoff.score - payoff.penalty),
+    netAccessValue: Math.max(0, scoreForPayoff(payoff.payoff) + (payoff.bonus ?? 0) - payoff.penalty),
   };
 }
 

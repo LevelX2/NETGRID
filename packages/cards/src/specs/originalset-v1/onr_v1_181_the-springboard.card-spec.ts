@@ -17,9 +17,24 @@ export const cardSpec = {
         capabilityKey: capabilityKey(
           "abilities_activated_trace_post_bid_link_window_increase_trace_link",
         ),
-        actionLabel: "The Springboard: +1 Link",
+        actionLabel: "+1 link",
       },
     ],
+    localizations: {
+      de: {
+        title: "Das Sprungbrett",
+        rulesText:
+          "[1]: +1 Link. Nur einmal pro Trace, nachdem beide Seiten ihre Gebote aufgedeckt haben.",
+        capabilityText: [
+          {
+            capabilityKey: capabilityKey(
+              "abilities_activated_trace_post_bid_link_window_increase_trace_link",
+            ),
+            actionLabel: "+1 Link",
+          },
+        ],
+      },
+    },
   },
   rules: {
     schemaVersion: "card-rules-v1",

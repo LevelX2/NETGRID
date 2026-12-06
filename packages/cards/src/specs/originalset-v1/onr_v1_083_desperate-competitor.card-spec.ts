@@ -12,6 +12,13 @@ export const cardSpec = {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
       "Play only if you liberated any Gray Ops agendas this turn. Score 1 agenda point.",
+    localizations: {
+      de: {
+        title: "Verzweifelter Konkurrent",
+        rulesText:
+          "Spiele diese Karte nur, wenn du in diesem Zug eine Gray-Ops-Agenda befreit hast.\nErziele 1 Agendapunkt.",
+      },
+    },
   },
   rules: {
     schemaVersion: "card-rules-v1",

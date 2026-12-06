@@ -17,11 +17,59 @@ export const NORMAL_ADVANCE_REWARD_SOURCE = "corp.normal_root_advance_reward";
 type Pending = NonNullable<GameState["pendingNormalAdvanceRewards"]>;
 type Reward = Pending["remaining"][number];
 
+/** Current first-advance sources, shared by menu quotes and execution. */
+export function normalRootAdvanceRewardSources(
+  state: GameState,
+  targetCardId: CardInstanceId,
+): Reward[] {
+  const card = state.cardInstances[targetCardId];
+  if (card?.zone.side !== "corp" || card.zone.zone !== "serverRoot") return [];
+  const serverId = card.zone.serverId;
+  const server = state.corp.servers.find((s) => s.id === serverId);
+  if (!server?.root.includes(targetCardId))
+    throw Error("normal_root_advance_target_binding_invalid");
+  const history = state.normalRootAdvanceThisTurn;
+  if (
+    history &&
+    history.turnSerial === state.turnSerial &&
+    history.serverIds.includes(server.id)
+  )
+    return [];
+  return server.root
+    .slice()
+    .sort()
+    .flatMap((sourceCardId): Reward[] => {
+      const source = state.cardInstances[sourceCardId]!;
+      if (source.controller !== "corp" || !source.rezzed || source.maintenance)
+        return [];
+      const reward = cardImplementationForDefinitionId(
+        source.definitionId,
+      )?.normalAdvanceReward;
+      if (!reward) return [];
+      if (
+        !Number.isSafeInteger(reward.creditCost) ||
+        reward.creditCost < 0 ||
+        !Number.isSafeInteger(reward.amount) ||
+        reward.amount < 1
+      )
+        throw Error("normal_root_advance_reward_contract_invalid");
+      return [
+        {
+          sourceCardId,
+          sourceDefinitionId: source.definitionId,
+          creditCost: reward.creditCost,
+          amount: reward.amount,
+        },
+      ];
+    });
+}
+
 /** Only the successfully paid basic Advance calls this owner. Marker effects do not. */
 export function recordNormalRootAdvance(
   state: GameState,
   targetCardId: CardInstanceId,
   originActionId: string,
+  selectedSourceCardIds?: CardInstanceId[],
 ): void {
   const target = state.cardInstances[targetCardId];
   if (
@@ -49,30 +97,26 @@ export function recordNormalRootAdvance(
       serverIds: [],
     };
   const entry = state.normalRootAdvanceThisTurn!;
-  if (entry.serverIds.includes(server.id)) return;
+  if (entry.serverIds.includes(server.id)) {
+    if (selectedSourceCardIds !== undefined)
+      throw Error("normal_root_advance_selection_consumed");
+    return;
+  }
+  const remaining = normalRootAdvanceRewardSources(state, targetCardId);
   entry.serverIds.push(server.id);
-  const remaining = server.root
-    .slice()
-    .sort()
-    .flatMap((sourceCardId): Reward[] => {
-      const source = state.cardInstances[sourceCardId]!;
-      if (source.controller !== "corp" || !source.rezzed || source.maintenance)
-        return [];
-      const reward = cardImplementationForDefinitionId(
-        source.definitionId,
-      )?.normalAdvanceReward;
-      return reward
-        ? [
-            {
-              sourceCardId,
-              sourceDefinitionId: source.definitionId,
-              creditCost: reward.creditCost,
-              amount: reward.amount,
-            },
-          ]
-        : [];
-    });
-  if (!remaining.length) return;
+  if (
+    selectedSourceCardIds &&
+    (new Set(selectedSourceCardIds).size !== selectedSourceCardIds.length ||
+      selectedSourceCardIds.some(
+        (id) => !remaining.some((r) => r.sourceCardId === id),
+      ))
+  )
+    throw Error("normal_root_advance_selection_invalid");
+  if (!remaining.length) {
+    if (selectedSourceCardIds !== undefined)
+      throw Error("normal_root_advance_selection_without_sources");
+    return;
+  }
   if (state.pendingChoice || state.pendingNormalAdvanceRewards)
     throw Error("normal_root_advance_window_occupied");
   state.pendingNormalAdvanceRewards = {
@@ -81,6 +125,7 @@ export function recordNormalRootAdvance(
     serverId: server.id,
     targetCardId,
     remaining,
+    ...(selectedSourceCardIds ? { selectedSourceCardIds } : {}),
   };
 }
 
@@ -181,7 +226,36 @@ export function resumeNormalAdvanceRewards(
     delete state.pendingNormalAdvanceRewards;
     return;
   }
-  if (state.pendingChoice || state.eventModificationWindow) return;
+  if (state.pendingChoice || state.eventModificationWindow) {
+    // A new decision/reaction invalidates the advance-menu commitment. The
+    // remaining rewards are decided from the resulting state instead.
+    delete pending.selectedSourceCardIds;
+    return;
+  }
+  if (pending.selectedSourceCardIds) {
+    while (pending.remaining.length) {
+      const current = pending.remaining[0]!;
+      completeNormalAdvanceReward(
+        state,
+        action,
+        pending,
+        current,
+        pending.selectedSourceCardIds.includes(current.sourceCardId),
+      );
+      pending.remaining.shift();
+      if (
+        state.pendingChoice ||
+        state.eventModificationWindow ||
+        state.winner
+      ) {
+        delete pending.selectedSourceCardIds;
+        if (!pending.remaining.length) delete state.pendingNormalAdvanceRewards;
+        return;
+      }
+    }
+    delete state.pendingNormalAdvanceRewards;
+    return;
+  }
   const reward = pending.remaining[0];
   if (!reward) {
     delete state.pendingNormalAdvanceRewards;
@@ -275,6 +349,25 @@ export function resolveNormalAdvanceReward(
   )
     throw Error("normal_root_advance_choice_binding_invalid");
   target(state, pending);
+  completeNormalAdvanceReward(
+    state,
+    action,
+    pending,
+    reward,
+    selected[0] === "pay",
+  );
+  pending.remaining.shift();
+  delete state.pendingChoice;
+}
+
+function completeNormalAdvanceReward(
+  state: GameState,
+  action: LegalAction,
+  pending: Pending,
+  reward: Reward,
+  pay: boolean,
+): void {
+  target(state, pending);
   const contract = cardImplementationForDefinitionId(
     reward.sourceDefinitionId,
   )?.normalAdvanceReward;
@@ -284,16 +377,13 @@ export function resolveNormalAdvanceReward(
     contract.amount !== reward.amount
   )
     throw Error("normal_root_advance_reward_contract_drift");
-  const pay = selected[0] === "pay";
   if (pay && corpGeneralCreditAvailability(state) < reward.creditCost)
     throw Error("normal_root_advance_payment_unavailable");
   action.payload = {
     ...action.payload,
     ...publicTarget(state, pending),
-    normalAdvanceSourceDefinitionId: reward.sourceDefinitionId,
-    normalAdvanceStatus: pay ? "paid" : "declined",
-    normalAdvancePaidCredits: pay ? reward.creditCost : 0,
   };
+  const effectOffset = action.resolvedEffects?.length ?? 0;
   if (pay) {
     spendCredits(state, "corp", reward.creditCost);
     placeAdvancementCounters(
@@ -310,6 +400,15 @@ export function resolveNormalAdvanceReward(
       [[pending.targetCardId, reward.amount]],
     );
   }
-  pending.remaining.shift();
-  delete state.pendingChoice;
+  action.normalAdvanceOutcomes = [
+    ...(action.normalAdvanceOutcomes ?? []),
+    {
+      sourceDefinitionId: reward.sourceDefinitionId,
+      status: pay ? "paid" : "declined",
+      paidCredits: pay ? reward.creditCost : 0,
+      ...(pay
+        ? { placementEffectId: action.resolvedEffects![effectOffset]!.effectId }
+        : {}),
+    },
+  ];
 }

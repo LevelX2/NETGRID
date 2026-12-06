@@ -285,6 +285,11 @@ export function createCorpRuntimeResolvers(
     selectionOrdering: "ordered" | "unordered",
     effectKind: "trash_runner_resources" | "trash_runner_resources_if_tagged",
   ): void {
+    if (!Number.isSafeInteger(minimumTargets) || minimumTargets < 0 ||
+        !Number.isSafeInteger(maximumTargets) || maximumTargets < 1 ||
+        maximumTargets < minimumTargets ||
+        (selectionOrdering !== "ordered" && selectionOrdering !== "unordered"))
+      throw new Error("corp_resource_trash_target_range_invalid");
     const resourceIds = state.runner.rig.resources.filter(
       (id) =>
         state.cardInstances[id]?.controller === "runner" &&

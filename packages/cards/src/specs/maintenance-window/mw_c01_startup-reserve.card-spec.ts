@@ -4,19 +4,19 @@ export const cardSpec = {
   schemaVersion: "card-spec-v1",
   identity: {
     cardDefinitionId: cardDefinitionId(656),
-    title: "Startup Reserve",
+    title: "On Standby",
     side: "corp",
     cardType: "agenda",
   },
   text: {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
-      "When you score Startup Reserve, put 5 credits from the bank on this agenda.\n\nPay the rez costs of your ice using as many credits from this agenda as possible before using other sources. Use multiple scored Startup Reserves in scoring order, oldest first.",
+      "When you score this agenda, put 5 credits from the bank on it.\n\nPay the rez costs of your ice using as many credits from this agenda as possible before using other sources. Use multiple scored copies in scoring order, oldest first.",
     localizations: {
       de: {
-        title: "Anlaufreserve",
+        title: "Auf Abruf",
         rulesText:
-          "Wenn du Anlaufreserve wertest, lege 5 Credits aus der Bank auf diese Agenda.\n\nBezahle die Rezkosten deiner ICE zuerst mit so vielen Credits von dieser Agenda wie möglich. Verwende mehrere gewertete Anlaufreserven in Wertungsreihenfolge, älteste zuerst.",
+          "Wenn du diese Agenda wertest, lege 5 Credits aus der Bank darauf.\n\nBezahle ICE-Rezkosten zuerst mit so vielen Credits dieser Agenda wie möglich. Verwende mehrere gewertete Exemplare in Wertungsreihenfolge, älteste zuerst.",
       },
     },
   },

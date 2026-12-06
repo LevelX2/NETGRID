@@ -296,7 +296,8 @@ describe("V1.6.2 Mechanikpaket B", () => {
       (action) =>
         action.type === "activated_card_ability" &&
         sourceDefinition(state, action) === 530 &&
-        action.label.includes("3 Credits"),
+        action.payload?.cardImplementationAbilityKey ===
+          "abilities_activated_corp_main_add_hosted_credits",
     );
 
     const loadedCard = getPlayerView(state, "corp")

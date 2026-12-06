@@ -12,6 +12,7 @@ export type LegalActionHostCompositionHost = {
     buildChoiceAction: (state: GameState, choice: ChoiceRequest) => LegalAction;
     corpRunnerActionPaidWindowActions: StateHostFn<LegalAction[]>;
     runnerRunSpecialEffectActions: StateHostFn<LegalAction[]>;
+    cardPreparationForQuote: (state: GameState, action: LegalAction) => void;
     executeCorpProjectionAction?: (
       state: GameState,
       action: LegalAction,
@@ -29,6 +30,14 @@ export type LegalActionHostCompositionHost = {
     purgeableRunnerVirusCounterTotal: StateHostFn<number>;
   };
   hosts: {
+    installCardHost: StateHostFn<
+      ReturnType<LegalActionGenerationHost["hosts"]["installCardHost"]>
+    >;
+    encounterSpecialWindowHost: StateHostFn<
+      ReturnType<
+        LegalActionGenerationHost["hosts"]["encounterSpecialWindowHost"]
+      >
+    >;
     corpMainActionGenerationHost: StateHostFn<
       ReturnType<
         LegalActionGenerationHost["hosts"]["corpMainActionGenerationHost"]
@@ -139,6 +148,8 @@ export function createLegalActionHostComposition(
           actions.corpRunnerActionPaidWindowActions(state),
         runnerRunSpecialEffectActions: () =>
           actions.runnerRunSpecialEffectActions(state),
+        cardPreparationForQuote: (action) =>
+          actions.cardPreparationForQuote(state, action),
         ...(actions.executeCorpProjectionAction
           ? {
               executeCorpProjectionAction: (
@@ -159,6 +170,9 @@ export function createLegalActionHostComposition(
           counters.purgeableRunnerVirusCounterTotal(state),
       },
       hosts: {
+        installCardHost: () => hosts.installCardHost(state),
+        encounterSpecialWindowHost: () =>
+          hosts.encounterSpecialWindowHost(state),
         corpMainActionGenerationHost: () =>
           hosts.corpMainActionGenerationHost(state),
         runnerMainActionGenerationHost: () =>

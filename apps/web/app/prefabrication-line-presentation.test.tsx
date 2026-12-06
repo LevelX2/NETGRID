@@ -23,6 +23,7 @@ import {
 import de from "../messages/de.json";
 import en from "../messages/en.json";
 import fr from "../messages/fr.json";
+import { accessibleCreditMarkup } from "../test-utils/credit-markup";
 
 vi.mock("react-dom", async (original) => ({
   ...(await original<typeof import("react-dom")>()),
@@ -137,7 +138,7 @@ it.each(["de", "en", "fr"] as const)(
               />
             </IntlProvider>,
           );
-          const text = html.replace(/<[^>]*>/g, "");
+          const text = accessibleCreditMarkup(html).replace(/<[^>]*>/g, "");
           expect(text).toContain(cards[CARD]!.title);
           expect(text).toContain(locale === "fr" ? "À distance 1" : "Remote 1");
           expect(text.includes(cards[BANK]!.title)).toBe(publicTarget);

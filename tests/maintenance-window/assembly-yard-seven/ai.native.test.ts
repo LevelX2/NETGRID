@@ -3,6 +3,10 @@ import { chooseAiAction } from "../../../packages/ai/src/index";
 import { resetResidentPlanPortfolioMemory } from "../../../packages/ai/src/plans/resident-plan-portfolio-memory";
 import { selectedHqUpgradeChoice } from "../../../packages/ai/src/corp/hand-management/hq-upgrade-install";
 import {
+  moveCorpCardToHq,
+  putCorpIceOnServer,
+} from "../../../packages/engine/src/test-fixtures/mechanic-smoke-fixtures";
+import {
   fixture,
   activation,
   apply,
@@ -15,8 +19,12 @@ afterEach(resetResidentPlanPortfolioMemory);
 it.each([false, true])(
   "selects the native activation, both private installs and draw replacement (%s) with Hand ownership",
   (replacement) => {
-    const f = fixture([672, 624], replacement),
-      before = structuredClone(f.state);
+    const f = fixture([672, 624], replacement);
+    // Both upgrades have a real shared HQ purpose: a current agenda and an
+    // installed Sentry that benefits from rez discount and encounter support.
+    moveCorpCardToHq(f.state, 588);
+    putCorpIceOnServer(f.state, "hq", 601);
+    const before = structuredClone(f.state);
     let state = before;
     const firstAction = activation(state, f.source);
     const initial = nativeInput(state, "corp");
@@ -71,7 +79,7 @@ it.each([false, true])(
     }
     expect(installs).toBe(2);
     expect(state.corp.clicks).toBe(2);
-    expect(state.corp.hq).toHaveLength(1);
+    expect(state.corp.hq).toHaveLength(2);
     expect(state.hqUpgradeInstallSequence).toBeUndefined();
     expect(f.targets.map((id) => state.cardInstances[id]!.zone)).toEqual([
       expect.objectContaining({ zone: "serverRoot" }),

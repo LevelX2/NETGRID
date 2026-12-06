@@ -15,11 +15,11 @@ export const cardSpec = {
     capabilityText: [
       {
         capabilityKey: capabilityKey("corp_main_double_chosen_ice_strength"),
-        actionLabel: "Sterdroid: ICE-Stärke verdoppeln",
+        actionLabel: "Double the chosen ICE's strength",
       },
       {
         capabilityKey: capabilityKey("during_run_double_chosen_ice_strength"),
-        actionLabel: "Sterdroid: ICE-Stärke verdoppeln",
+        actionLabel: "Double the chosen ICE's strength",
       },
     ],
     localizations: {

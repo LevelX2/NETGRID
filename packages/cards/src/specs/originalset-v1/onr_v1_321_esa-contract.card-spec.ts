@@ -16,7 +16,7 @@ export const cardSpec = {
         capabilityKey: capabilityKey(
           "abilities_activated_corp_main_draw_cards",
         ),
-        actionLabel: "ESA Contract: 2 Karten ziehen",
+        actionLabel: "Draw two cards",
       },
     ],
     localizations: {

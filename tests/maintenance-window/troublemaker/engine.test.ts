@@ -12,6 +12,7 @@ import {
   putCorpIceCopyOnServer,
   putCorpRootInRemote,
   toRunnerTurn,
+  toRunnerTurnFromCorpMain,
 } from "../../../packages/engine/src/test-fixtures/mechanic-smoke-fixtures";
 import { quoteCorpRezCost } from "../../../packages/engine/src/game/payment/corp-rez-cost";
 import { purgeVirusCounters } from "../../../packages/engine/src/game/turn/turn-basic-execution";
@@ -357,10 +358,14 @@ describe("Troublemaker through normal CardSpec discovery and engine actions", ()
       const agenda = putCorpRootInRemote(state, 424);
       state.cardInstances[agenda]!.advancementCounters = 5;
       state.purgeableRunnerVirusCounters = { corp: { chaos: 5 } };
-      state.phase = "corp_action_phase";
-      state.timingPoint = "corp_action.main";
-      state.activeSide = "corp";
-      state.corp.clicks = 3;
+      state = apply(
+        state,
+        offer(state, "runner", (a) => a.type === "end_turn"),
+      );
+      state = apply(
+        state,
+        offer(state, "corp", (a) => a.type === "mandatory_draw"),
+      );
       const before = structuredClone(state);
       state = apply(
         state,
@@ -398,10 +403,14 @@ describe("Troublemaker through normal CardSpec discovery and engine actions", ()
       ),
     );
     state.purgeableRunnerVirusCounters = { corp: { chaos: 5, tax: 3 } };
-    state.phase = "corp_action_phase";
-    state.timingPoint = "corp_action.main";
-    state.activeSide = "corp";
-    state.corp.clicks = 3;
+    state = apply(
+      state,
+      offer(state, "runner", (a) => a.type === "end_turn"),
+    );
+    state = apply(
+      state,
+      offer(state, "corp", (a) => a.type === "mandatory_draw"),
+    );
     const before = structuredClone(state);
     state = apply(
       state,
@@ -424,16 +433,23 @@ describe("Troublemaker through normal CardSpec discovery and engine actions", ()
     expect(state.purgeableRunnerVirusCounters?.corp?.tax).toBeUndefined();
     expect(state.runner.rig.programs).toContain(f.sources[0]);
     expect(state.runner.rig.resources).toContain(cache);
+    expect(state.activeSide).toBe("corp");
     assertReplay(before, state);
     // A later run consumes Cache-protected counters as a rez consequence.
-    state.phase = "runner_action_phase";
-    state.timingPoint = "runner_action.main";
-    state.activeSide = "runner";
+    for (let n = 0; n < 4 && state.activeSide === "corp"; n++) {
+      const forgo = getLegalActions(state, "corp").find(
+        (a) => a.type === "forgo_action",
+      );
+      if (!forgo) break;
+      state = apply(state, forgo);
+    }
+    if (state.activeSide === "corp") state = toRunnerTurnFromCorpMain(state);
     let next = start(state);
     const rez = offer(next, "corp", (a) => a.type === "rez_ice");
     expect(rez.costs[0]?.credits).toBe(2);
     next = apply(next, rez);
     expect(counters(next)).toBe(0);
+    assertReplay(before, next);
   });
 
   it("resolves incoming counters individually through Superserum and Disinfectant, then resumes the same success", () => {

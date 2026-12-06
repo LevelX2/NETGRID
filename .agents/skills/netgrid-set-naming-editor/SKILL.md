@@ -15,6 +15,10 @@ Lies den [Lokalisierungsvertrag](../../../docs/set-design/knowledge/localization
 
 Beurteile den Titel zusätzlich im gemeinsamen Setbrief und im vollständigen Kandidatenpool: Passt er zum sprachlichen Gesamtbild, ergänzt er eine Motivfamilie sinnvoll oder erzeugt er eine überflüssige Dopplung? Unterscheidbare Karten dürfen eigene Namensrichtungen besitzen; sprachliche Kohärenz verlangt keine gleichförmigen Titel.
 
+Wende die verbindliche Namenspalette aus „Namen und Evidenz“ an: technische Motive, Figuren, Orte, Firmen, konkrete fiktive Marken und Modelle, Softwarepakete und natürliche Aussprüche sollen im Set erkennbar vorkommen. Besonders Hardware und Programme brauchen auch eigene Produktidentitäten. Prüfe Vielfalt nach Form, Klang und Perspektive; technische Komposita, Versionssuffixe oder gleich gebaute Sätze allein erfüllen sie nicht. Es gibt keine feste Quote. Bewahre passende bestehende Namen.
+
+Leite neue Namen aus der tatsächlichen Funktion und einer konkreten Vorstellung in der Spielwelt her. Begründe Motiv, Wortwahl und Beitrag zur Gesamtpalette. Der Name muss die Regeln nicht nacherzählen, soll aber keine andere zentrale Funktion nahelegen. Diese Prüfung gehört zur vorhandenen Namensarbeit und erzeugt keine zusätzliche Abnahmerunde.
+
 Verwende bereitgestellte Registrytitel und Kandidatennamen für die Kollisionsprüfung. Beachte neben identischen Titeln auffällig ähnliche Schreibweisen, Worttrennung und Klang. Dokumentiere den tatsächlich geprüften Bestand und seine Bindung. Ohne vollständige Vergleichsquelle bleibt dieser Teil offen.
 
 ICE sollen nach dem bestehenden Setrahmen bevorzugt als Sicherheitsprogramme, Wesen, Rätsel oder Hindernisse vorstellbar sein. Prozessbezeichnungen passen eher zu Operationen. Motivfamilien des Bestands sind Beobachtungen, sofern keine ausdrückliche Regel sie bindend macht.

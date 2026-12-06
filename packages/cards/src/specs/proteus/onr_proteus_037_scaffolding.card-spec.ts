@@ -11,7 +11,7 @@ export const cardSpec = {
   text: {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
-      "*End the run. If Runner passes Scaffolding, you may choose to uninstall it, store it in HQ, and gain [1].",
+      "*End the run.\n\nIf Runner passes Scaffolding, you may choose to uninstall it, store it in HQ, and gain [1].",
     localizations: {
       de: {
         title: "Baugerüst",

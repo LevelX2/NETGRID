@@ -11,6 +11,12 @@ export const cardSpec = {
   text: {
     schemaVersion: "canonical-card-text-v1",
     rulesText: "Gain [9] and the Corp gives you a tag.",
+    localizations: {
+      de: {
+        title: "Ein Tag als Drohne",
+        rulesText: "Erhalte 9 Credits. Die Korp gibt dir einen Tag.",
+      },
+    },
   },
   rules: {
     schemaVersion: "card-rules-v1",

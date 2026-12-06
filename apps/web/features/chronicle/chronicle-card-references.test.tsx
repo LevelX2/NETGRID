@@ -104,15 +104,16 @@ beforeEach(() => vi.clearAllMocks());
 
 describe("chronicle card references", () => {
   it.each(["de", "en", "fr"] as const)(
-    "links both Arc Lamp and the exposed Keeper in a %s interface",
+    "links Arc Lamp and Keeper by their German card names in a %s interface",
     (locale) => {
       const { html, triggers, onFocusCard } = render(exposeEvent(), locale);
       expect(html).toContain("Lichtbogenlampe");
+      expect(html).toContain("Hüter");
       expect(triggers.map((trigger) => trigger.title).sort()).toEqual([
-        "Keeper",
+        "Hüter",
         "Lichtbogenlampe",
       ]);
-      const keeper = triggers.find((trigger) => trigger.title === "Keeper")!;
+      const keeper = triggers.find((trigger) => trigger.title === "Hüter")!;
       expect(keeper.disabled).toBe(false);
       expect(keeper.card).toBe(details[464]);
       expect(keeper.item.cardDetailLines.join(" ")).toContain("ICE");
@@ -161,6 +162,7 @@ describe("chronicle card references", () => {
     });
     expect(triggers).toEqual([]);
     expect(html).not.toContain("Keeper");
+    expect(html).not.toContain("Hüter");
   });
 
   it("keeps public targets from resolved effects independently selectable", () => {
@@ -183,7 +185,7 @@ describe("chronicle card references", () => {
         ],
       },
     });
-    const keeper = triggers.find((trigger) => trigger.title === "Keeper");
+    const keeper = triggers.find((trigger) => trigger.title === "Hüter");
     expect(keeper).toBeDefined();
     keeper!.onClick();
     expect(onFocusCard).toHaveBeenCalledWith(

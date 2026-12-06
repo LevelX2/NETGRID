@@ -209,7 +209,9 @@ test(
         designNotes: "Nur Fixturetext für einen Bedienungsnachweis.",
       };
     }
-    function drain() {
+    function drain(
+      initialClaim?: NonNullable<ReturnType<StudioStore["claim"]>>,
+    ) {
       for (let i = 0; i < 25; i++) {
         store.advanceProject();
         const session = store.basicDesign()!;
@@ -217,7 +219,10 @@ test(
           controller.onChange();
           return;
         }
-        const selected = store.claim({ fixture: "basic-web" });
+        const selected =
+          i === 0 && initialClaim
+            ? initialClaim
+            : store.claim({ fixture: "basic-web" });
         assert.ok(selected, JSON.stringify(store.snapshot().run));
         const input = selected.input.basicDesign!;
         const cards: BasicSketch[] = input.scope.targets
@@ -363,7 +368,26 @@ test(
       .click();
     await expect(dialog).toHaveCount(0);
     assert.equal(store.basicDesign()!.scope.targetIds.length, 5);
-    drain();
+    const pendingDesign = store.claim({ fixture: "active-working-ideas" });
+    assert.ok(pendingDesign);
+    assert.equal(pendingDesign.task.roleId, "designer-systems");
+    assert.equal(
+      store.snapshot().basicDesignCards.filter((card) => card.current === null)
+        .length,
+      5,
+    );
+    controller.onChange();
+    await expect(
+      page.locator("#main .basic-sketch.is-active .basic-active-badge"),
+    ).toHaveCount(5);
+    await expect(
+      page.locator("#main .basic-sketch > summary .basic-card-title"),
+    ).toHaveCount(5);
+    await expect(page.locator("#connection-status")).toHaveText(
+      "Live verbunden",
+    );
+    await expect(page.locator("#alert-banner")).toBeHidden();
+    drain(pendingDesign);
     await openControls(store.basicDesign()!.id);
     await expect(
       page.getByRole("button", {
@@ -947,6 +971,130 @@ test(
         )!.approval,
       null,
     );
+    const cardsBeforeAddition = structuredClone(
+      store.snapshot().basicDesignCards,
+    );
+    const ordersBeforeAddition = store.snapshot().basicDesignOrders.length;
+    await page.locator("#new-basic-design-button").click();
+    await dialog
+      .getByLabel("Umfang")
+      .selectOption({ label: "Neue Karten ergänzen" });
+    await dialog
+      .getByLabel("Set", { exact: true })
+      .selectOption(approved.set.id);
+    await expect(
+      dialog.getByLabel("Kartenanzahl", { exact: true }),
+    ).toHaveValue("16");
+    await expect(dialog.getByLabel("Seitenaufteilung")).toHaveValue("balanced");
+    await expect(dialog).toContainText(
+      "16 Karten neu: 8 Runner, 8 Corporation.",
+    );
+    await expect(dialog.getByLabel("Erste Kartenideen")).toBeHidden();
+    await expect(dialog.getByLabel("Kartentyp", { exact: true })).toBeHidden();
+    await expect(
+      dialog.getByLabel("Runnerkarten", { exact: true }),
+    ).toBeHidden();
+    const submitAddition = dialog.getByRole("button", {
+      name: "Grunddesign starten",
+      exact: true,
+    });
+    await submitAddition.click();
+    await expect(dialog.getByRole("alert")).toContainText("Auftragstext");
+    assert.equal(
+      store.snapshot().basicDesignOrders.length,
+      ordersBeforeAddition,
+    );
+    const assignment =
+      "Tagging, Schaden und Traces mit vielseitigen Karten bereichern.";
+    await dialog.getByLabel("Auftragstext").fill(assignment);
+    await dialog.getByLabel("Kartenanzahl", { exact: true }).fill("15");
+    await submitAddition.click();
+    await expect(dialog.getByRole("alert")).toContainText(
+      "gerade Kartenanzahl",
+    );
+    await dialog.getByLabel("Seitenaufteilung").selectOption("custom");
+    await expect(
+      dialog.getByLabel("Runnerkarten", { exact: true }),
+    ).toBeVisible();
+    await submitAddition.click();
+    await expect(dialog.getByRole("alert")).toContainText(
+      "zusammen der Kartenanzahl",
+    );
+    assert.equal(
+      store.snapshot().basicDesignOrders.length,
+      ordersBeforeAddition,
+    );
+    await dialog.getByLabel("Runnerkarten", { exact: true }).fill("7");
+    await expect(dialog).toContainText(
+      "15 Karten neu: 7 Runner, 8 Corporation.",
+    );
+    await dialog.getByLabel("Seitenaufteilung").selectOption("runner");
+    await expect(dialog).toContainText(
+      "15 Karten neu: 15 Runner, 0 Corporation.",
+    );
+    await dialog.getByLabel("Seitenaufteilung").selectOption("corp");
+    await expect(dialog).toContainText(
+      "15 Karten neu: 0 Runner, 15 Corporation.",
+    );
+    await dialog.getByLabel("Kartenanzahl", { exact: true }).fill("16");
+    await dialog.getByLabel("Seitenaufteilung").selectOption("balanced");
+    assert.equal(
+      await page.evaluate(
+        "document.querySelector('dialog').scrollWidth > document.querySelector('dialog').clientWidth",
+      ),
+      false,
+    );
+    await submitAddition.click();
+    await expect(dialog).toHaveCount(0);
+    const addition = store.basicDesign()!;
+    assert.equal(addition.set.id, approved.set.id);
+    assert.equal(addition.directives, assignment);
+    assert.deepEqual(addition.scope.selector, {
+      kind: "additions",
+      count: 16,
+      sideCounts: { runner: 8, corp: 8 },
+    });
+    assert.equal(
+      addition.scope.targets.filter((target) => target.side === "runner")
+        .length,
+      8,
+    );
+    assert.equal(
+      addition.scope.targets.filter((target) => target.side === "corp").length,
+      8,
+    );
+    assert.ok(
+      addition.scope.targets.every((target) => target.cardType === null),
+    );
+    assert.equal(addition.approval, null);
+    for (const card of cardsBeforeAddition)
+      assert.deepEqual(
+        store
+          .snapshot()
+          .basicDesignCards.find(
+            (current) => current.targetId === card.targetId,
+          ),
+        card,
+      );
+    await page.locator("#new-basic-design-button").click();
+    await dialog.getByLabel("Umfang").selectOption("additions");
+    await dialog
+      .getByLabel("Set", { exact: true })
+      .selectOption(approved.set.id);
+    await dialog.getByLabel("Kartenanzahl", { exact: true }).fill("5");
+    await dialog.getByLabel("Seitenaufteilung").selectOption("custom");
+    await dialog.getByLabel("Runnerkarten", { exact: true }).fill("2");
+    await dialog.getByLabel("Corporation-Karten", { exact: true }).fill("3");
+    await dialog
+      .getByLabel("Auftragstext")
+      .fill("Eine weitere kleine Ergänzungsrunde.");
+    await submitAddition.click();
+    await expect(dialog).toHaveCount(0);
+    assert.deepEqual(store.basicDesign()!.scope.selector, {
+      kind: "additions",
+      count: 5,
+      sideCounts: { runner: 2, corp: 3 },
+    });
     assert.deepEqual(errors, []);
   },
 );

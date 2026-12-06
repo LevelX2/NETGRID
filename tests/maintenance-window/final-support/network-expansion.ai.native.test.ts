@@ -11,9 +11,24 @@ import {
   hashState,
   replayEvents,
 } from "../../../packages/engine/src/index";
-import { apply, nativeInput, networkExpansionFixture } from "./fixture";
+import { apply, nativeInput, networkExpansionFixture as sequenceFixture, offered } from "./fixture";
 import { moveCorpCardToHq } from "../../../packages/engine/src/test-fixtures/mechanic-smoke-fixtures";
+import { removeFromAllZones } from "../../../packages/engine/src/game/state/zone-mutation";
 import type { AiDecision } from "../../../packages/shared/src/index";
+
+/** Both centrals need new, provable protection; existing sequence fixtures
+ * also contain an unmodeled compound rez board and remain in Engine tests. */
+function networkExpansionFixture() {
+  const f = sequenceFixture();
+  for (const id of f.before.corp.servers.flatMap((s) => s.ice)) {
+    removeFromAllZones(f.before, id);
+    f.before.corp.archives.push(id);
+    Object.assign(f.before.cardInstances[id]!, { zone: { side: "corp", zone: "archives" }, faceup: true, rezzed: false });
+  }
+  f.before.corp.credits = 4;
+  f.state = apply(f.before, offered(f.before, "corp", (a) => a.type === "score_agenda" && a.source === f.agenda));
+  return f;
+}
 
 function optionIds(decision: AiDecision): string[] {
   const ids = decision.selectedChoices?.selectedOptionIds;

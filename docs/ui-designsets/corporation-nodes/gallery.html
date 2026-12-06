@@ -1,0 +1,2132 @@
+<!doctype html>
+<html lang="de">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>56 Nodes – NETGRID</title>
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        background: #131d19;
+        color: #f0f3f5;
+        font:
+          16px/1.5 Arial,
+          sans-serif;
+      }
+      main {
+        max-width: 1700px;
+        margin: auto;
+        padding: 26px;
+      }
+      h1 {
+        font-size: 30px;
+        margin: 0 0 8px;
+      }
+      p,
+      small {
+        color: #b6c8d6;
+      }
+      .controls {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        margin: 12px 0;
+      }
+      button,
+      input {
+        font: inherit;
+        border: 1px solid #6c899d;
+        border-radius: 6px;
+        padding: 8px 13px;
+        background: #22372b;
+        color: #f5f7f8;
+      }
+      button {
+        cursor: pointer;
+      }
+      button[aria-pressed="true"] {
+        background: #bad9b9;
+        color: #172c1c;
+      }
+      input {
+        min-width: 0;
+        max-width: 100%;
+        width: 310px;
+      }
+      .cards {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+        gap: 22px;
+      }
+      article[hidden] {
+        display: none;
+      }
+      h2 {
+        font-size: 17px;
+        line-height: 1.3;
+        min-height: 44px;
+        margin: 0 0 7px;
+      }
+      article button {
+        padding: 0;
+        border: 0;
+        background: none;
+        width: 100%;
+      }
+      img {
+        display: block;
+        width: 100%;
+        height: auto;
+      }
+      dialog {
+        border: 1px solid #91afc3;
+        border-radius: 9px;
+        padding: 16px;
+        background: #192b21;
+        color: #f0f3f5;
+        max-width: 95vw;
+        max-height: 97vh;
+      }
+      dialog::backdrop {
+        background: #000c;
+      }
+      .lightbox {
+        display: grid;
+        justify-items: center;
+        gap: 10px;
+      }
+      dialog img {
+        width: auto;
+        max-width: 85vw;
+        height: auto;
+        max-height: 81vh;
+      }
+      a {
+        color: #b9daf5;
+      }
+      :focus-visible {
+        outline: 3px solid #edba88;
+        outline-offset: 3px;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1>Die 56 Nodes der alten Sets</h1>
+      <p>
+        41 Originalset · 11 Proteus · 4 Classic.<br />Englische Vollkarten mit
+        den vorhandenen Illustrationen und Rahmen. Deutsche Fassungen zum
+        direkten Vergleich. Karte anklicken zum Vergrößern.
+      </p>
+      <div class="controls" aria-label="Kartensprache">
+        <button data-lang="en" aria-pressed="true">English</button
+        ><button data-lang="de" aria-pressed="false">Deutsch</button>
+      </div>
+      <div class="controls" aria-label="Set">
+        <button data-set-filter="all" aria-pressed="true">Alle Sets</button
+        ><button data-set-filter="originalset-v1" aria-pressed="false">
+          Originalset</button
+        ><button data-set-filter="proteus" aria-pressed="false">Proteus</button
+        ><button data-set-filter="classic" aria-pressed="false">Classic</button>
+      </div>
+      <div class="controls" aria-label="Namenssuche">
+        <input
+          id="search"
+          type="search"
+          placeholder="Deutscher oder englischer Name"
+          aria-label="Kartennamen suchen"
+        />
+      </div>
+      <p id="count" role="status" aria-live="polite"></p>
+      <section class="cards">
+        <article
+          data-language="en"
+          data-set="originalset-v1"
+          data-search="ACME Savings and Loan ACME Spar- und Kreditbank"
+        >
+          <h2>ACME Savings and Loan</h2>
+          <button class="open" aria-label="ACME Savings and Loan groß ansehen">
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-corporation-nodes/onr_v1_308_acme-savings-and-loan-en-54af756e3d88fe6e.png"
+              alt="ACME Savings and Loan"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Originalset · 308 · EN</small>
+        </article>
+        <article
+          data-language="de"
+          data-set="originalset-v1"
+          data-search="ACME Savings and Loan ACME Spar- und Kreditbank"
+          hidden
+        >
+          <h2>ACME Spar- und Kreditbank</h2>
+          <button
+            class="open"
+            aria-label="ACME Spar- und Kreditbank groß ansehen"
+          >
+            <img
+              loading="lazy"
+              src="../../../data/card-assets/localized/de/rendered/full/onr_v1_308_acme-savings-and-loan.png"
+              alt="ACME Spar- und Kreditbank"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Originalset · 308 · DE</small>
+        </article>
+        <article
+          data-language="en"
+          data-set="originalset-v1"
+          data-search="BBS Whispering Campaign BBS-Flüsterkampagne"
+        >
+          <h2>BBS Whispering Campaign</h2>
+          <button
+            class="open"
+            aria-label="BBS Whispering Campaign groß ansehen"
+          >
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-corporation-nodes/onr_v1_309_bbs-whispering-campaign-en-87c96f55d1fb1f03.png"
+              alt="BBS Whispering Campaign"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Originalset · 309 · EN</small>
+        </article>
+        <article
+          data-language="de"
+          data-set="originalset-v1"
+          data-search="BBS Whispering Campaign BBS-Flüsterkampagne"
+          hidden
+        >
+          <h2>BBS-Flüsterkampagne</h2>
+          <button class="open" aria-label="BBS-Flüsterkampagne groß ansehen">
+            <img
+              loading="lazy"
+              src="../../../data/card-assets/localized/de/rendered/full/onr_v1_309_bbs-whispering-campaign.png"
+              alt="BBS-Flüsterkampagne"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Originalset · 309 · DE</small>
+        </article>
+        <article
+          data-language="en"
+          data-set="originalset-v1"
+          data-search="Blood Cat Blutkatze"
+        >
+          <h2>Blood Cat</h2>
+          <button class="open" aria-label="Blood Cat groß ansehen">
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-corporation-nodes/onr_v1_310_blood-cat-en-a1e0d9d18660e9fc.png"
+              alt="Blood Cat"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Originalset · 310 · EN</small>
+        </article>
+        <article
+          data-language="de"
+          data-set="originalset-v1"
+          data-search="Blood Cat Blutkatze"
+          hidden
+        >
+          <h2>Blutkatze</h2>
+          <button class="open" aria-label="Blutkatze groß ansehen">
+            <img
+              loading="lazy"
+              src="../../../data/card-assets/localized/de/rendered/full/onr_v1_310_blood-cat.png"
+              alt="Blutkatze"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Originalset · 310 · DE</small>
+        </article>
+        <article
+          data-language="en"
+          data-set="originalset-v1"
+          data-search="Braindance Campaign Braindance-Kampagne"
+        >
+          <h2>Braindance Campaign</h2>
+          <button class="open" aria-label="Braindance Campaign groß ansehen">
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-corporation-nodes/onr_v1_311_braindance-campaign-en-6514440340136595.png"
+              alt="Braindance Campaign"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Originalset · 311 · EN</small>
+        </article>
+        <article
+          data-language="de"
+          data-set="originalset-v1"
+          data-search="Braindance Campaign Braindance-Kampagne"
+          hidden
+        >
+          <h2>Braindance-Kampagne</h2>
+          <button class="open" aria-label="Braindance-Kampagne groß ansehen">
+            <img
+              loading="lazy"
+              src="../../../data/card-assets/localized/de/rendered/full/onr_v1_311_braindance-campaign.png"
+              alt="Braindance-Kampagne"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Originalset · 311 · DE</small>
+        </article>
+        <article
+          data-language="en"
+          data-set="originalset-v1"
+          data-search="Chicago Branch Niederlassung Chicago"
+        >
+          <h2>Chicago Branch</h2>
+          <button class="open" aria-label="Chicago Branch groß ansehen">
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-corporation-nodes/onr_v1_312_chicago-branch-en-df26797a17479ca9.png"
+              alt="Chicago Branch"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Originalset · 312 · EN</small>
+        </article>
+        <article
+          data-language="de"
+          data-set="originalset-v1"
+          data-search="Chicago Branch Niederlassung Chicago"
+          hidden
+        >
+          <h2>Niederlassung Chicago</h2>
+          <button class="open" aria-label="Niederlassung Chicago groß ansehen">
+            <img
+              loading="lazy"
+              src="../../../data/card-assets/localized/de/rendered/full/onr_v1_312_chicago-branch.png"
+              alt="Niederlassung Chicago"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Originalset · 312 · DE</small>
+        </article>
+        <article
+          data-language="en"
+          data-set="originalset-v1"
+          data-search="City Surveillance Stadtüberwachung"
+        >
+          <h2>City Surveillance</h2>
+          <button class="open" aria-label="City Surveillance groß ansehen">
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-corporation-nodes/onr_v1_313_city-surveillance-en-bc601f3770b659d6.png"
+              alt="City Surveillance"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Originalset · 313 · EN</small>
+        </article>
+        <article
+          data-language="de"
+          data-set="originalset-v1"
+          data-search="City Surveillance Stadtüberwachung"
+          hidden
+        >
+          <h2>Stadtüberwachung</h2>
+          <button class="open" aria-label="Stadtüberwachung groß ansehen">
+            <img
+              loading="lazy"
+              src="../../../data/card-assets/localized/de/rendered/full/onr_v1_313_city-surveillance.png"
+              alt="Stadtüberwachung"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Originalset · 313 · DE</small>
+        </article>
+        <article
+          data-language="en"
+          data-set="originalset-v1"
+          data-search="Corporate Negotiating Center Konzernverhandlungszentrum"
+        >
+          <h2>Corporate Negotiating Center</h2>
+          <button
+            class="open"
+            aria-label="Corporate Negotiating Center groß ansehen"
+          >
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-corporation-nodes/onr_v1_314_corporate-negotiating-center-en-1cf6049a25df73e4.png"
+              alt="Corporate Negotiating Center"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Originalset · 314 · EN</small>
+        </article>
+        <article
+          data-language="de"
+          data-set="originalset-v1"
+          data-search="Corporate Negotiating Center Konzernverhandlungszentrum"
+          hidden
+        >
+          <h2>Konzernverhandlungszentrum</h2>
+          <button
+            class="open"
+            aria-label="Konzernverhandlungszentrum groß ansehen"
+          >
+            <img
+              loading="lazy"
+              src="../../../data/card-assets/localized/de/rendered/full/onr_v1_314_corporate-negotiating-center.png"
+              alt="Konzernverhandlungszentrum"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Originalset · 314 · DE</small>
+        </article>
+        <article
+          data-language="en"
+          data-set="originalset-v1"
+          data-search="Corprunner's Shattered Remains Corprunner-Überreste"
+        >
+          <h2>Corprunner's Shattered Remains</h2>
+          <button
+            class="open"
+            aria-label="Corprunner's Shattered Remains groß ansehen"
+          >
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-corporation-nodes/onr_v1_315_corprunners-shattered-remains-en-0735fa7f8fabc854.png"
+              alt="Corprunner's Shattered Remains"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Originalset · 315 · EN</small>
+        </article>
+        <article
+          data-language="de"
+          data-set="originalset-v1"
+          data-search="Corprunner's Shattered Remains Corprunner-Überreste"
+          hidden
+        >
+          <h2>Corprunner-Überreste</h2>
+          <button class="open" aria-label="Corprunner-Überreste groß ansehen">
+            <img
+              loading="lazy"
+              src="../../../data/card-assets/localized/de/rendered/full/onr_v1_315_corprunners-shattered-remains.png"
+              alt="Corprunner-Überreste"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Originalset · 315 · DE</small>
+        </article>
+        <article
+          data-language="en"
+          data-set="originalset-v1"
+          data-search="Cowboy Sysop Cowboy-Sysop"
+        >
+          <h2>Cowboy Sysop</h2>
+          <button class="open" aria-label="Cowboy Sysop groß ansehen">
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-corporation-nodes/onr_v1_316_cowboy-sysop-en-314eb7223c048c77.png"
+              alt="Cowboy Sysop"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Originalset · 316 · EN</small>
+        </article>
+        <article
+          data-language="de"
+          data-set="originalset-v1"
+          data-search="Cowboy Sysop Cowboy-Sysop"
+          hidden
+        >
+          <h2>Cowboy-Sysop</h2>
+          <button class="open" aria-label="Cowboy-Sysop groß ansehen">
+            <img
+              loading="lazy"
+              src="../../../data/card-assets/localized/de/rendered/full/onr_v1_316_cowboy-sysop.png"
+              alt="Cowboy-Sysop"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Originalset · 316 · DE</small>
+        </article>
+        <article
+          data-language="en"
+          data-set="originalset-v1"
+          data-search="Data Masons Datenmaurer"
+        >
+          <h2>Data Masons</h2>
+          <button class="open" aria-label="Data Masons groß ansehen">
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-corporation-nodes/onr_v1_317_data-masons-en-586ed2d551b33cb4.png"
+              alt="Data Masons"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Originalset · 317 · EN</small>
+        </article>
+        <article
+          data-language="de"
+          data-set="originalset-v1"
+          data-search="Data Masons Datenmaurer"
+          hidden
+        >
+          <h2>Datenmaurer</h2>
+          <button class="open" aria-label="Datenmaurer groß ansehen">
+            <img
+              loading="lazy"
+              src="../../../data/card-assets/localized/de/rendered/full/onr_v1_317_data-masons.png"
+              alt="Datenmaurer"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Originalset · 317 · DE</small>
+        </article>
+        <article
+          data-language="en"
+          data-set="originalset-v1"
+          data-search="Department of Truth Enhancement Wahrheitsoptimierung"
+        >
+          <h2>Department of Truth Enhancement</h2>
+          <button
+            class="open"
+            aria-label="Department of Truth Enhancement groß ansehen"
+          >
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-corporation-nodes/onr_v1_318_department-of-truth-enhancement-en-6129996895dad115.png"
+              alt="Department of Truth Enhancement"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Originalset · 318 · EN</small>
+        </article>
+        <article
+          data-language="de"
+          data-set="originalset-v1"
+          data-search="Department of Truth Enhancement Wahrheitsoptimierung"
+          hidden
+        >
+          <h2>Wahrheitsoptimierung</h2>
+          <button class="open" aria-label="Wahrheitsoptimierung groß ansehen">
+            <img
+              loading="lazy"
+              src="../../../data/card-assets/localized/de/rendered/full/onr_v1_318_department-of-truth-enhancement.png"
+              alt="Wahrheitsoptimierung"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Originalset · 318 · DE</small>
+        </article>
+        <article
+          data-language="en"
+          data-set="originalset-v1"
+          data-search="Disinfectant, Inc. Desinfektion AG"
+        >
+          <h2>Disinfectant, Inc.</h2>
+          <button class="open" aria-label="Disinfectant, Inc. groß ansehen">
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-corporation-nodes/onr_v1_319_disinfectant-inc-en-13795e5d23a27563.png"
+              alt="Disinfectant, Inc."
+              width="756"
+              height="1056"
+            /></button
+          ><small>Originalset · 319 · EN</small>
+        </article>
+        <article
+          data-language="de"
+          data-set="originalset-v1"
+          data-search="Disinfectant, Inc. Desinfektion AG"
+          hidden
+        >
+          <h2>Desinfektion AG</h2>
+          <button class="open" aria-label="Desinfektion AG groß ansehen">
+            <img
+              loading="lazy"
+              src="../../../data/card-assets/localized/de/rendered/full/onr_v1_319_disinfectant-inc.png"
+              alt="Desinfektion AG"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Originalset · 319 · DE</small>
+        </article>
+        <article
+          data-language="en"
+          data-set="originalset-v1"
+          data-search="Encoder, Inc. Encoder AG"
+        >
+          <h2>Encoder, Inc.</h2>
+          <button class="open" aria-label="Encoder, Inc. groß ansehen">
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-corporation-nodes/onr_v1_320_encoder-inc-en-a9c77f4999682046.png"
+              alt="Encoder, Inc."
+              width="756"
+              height="1056"
+            /></button
+          ><small>Originalset · 320 · EN</small>
+        </article>
+        <article
+          data-language="de"
+          data-set="originalset-v1"
+          data-search="Encoder, Inc. Encoder AG"
+          hidden
+        >
+          <h2>Encoder AG</h2>
+          <button class="open" aria-label="Encoder AG groß ansehen">
+            <img
+              loading="lazy"
+              src="../../../data/card-assets/localized/de/rendered/full/onr_v1_320_encoder-inc.png"
+              alt="Encoder AG"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Originalset · 320 · DE</small>
+        </article>
+        <article
+          data-language="en"
+          data-set="originalset-v1"
+          data-search="ESA Contract ESA-Vertrag"
+        >
+          <h2>ESA Contract</h2>
+          <button class="open" aria-label="ESA Contract groß ansehen">
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-corporation-nodes/onr_v1_321_esa-contract-en-124963c79f61eff4.png"
+              alt="ESA Contract"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Originalset · 321 · EN</small>
+        </article>
+        <article
+          data-language="de"
+          data-set="originalset-v1"
+          data-search="ESA Contract ESA-Vertrag"
+          hidden
+        >
+          <h2>ESA-Vertrag</h2>
+          <button class="open" aria-label="ESA-Vertrag groß ansehen">
+            <img
+              loading="lazy"
+              src="../../../data/card-assets/localized/de/rendered/full/onr_v1_321_esa-contract.png"
+              alt="ESA-Vertrag"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Originalset · 321 · DE</small>
+        </article>
+        <article
+          data-language="en"
+          data-set="originalset-v1"
+          data-search="Euromarket Consortium Euromarkt-Konsortium"
+        >
+          <h2>Euromarket Consortium</h2>
+          <button class="open" aria-label="Euromarket Consortium groß ansehen">
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-corporation-nodes/onr_v1_322_euromarket-consortium-en-8392150956bbb4c9.png"
+              alt="Euromarket Consortium"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Originalset · 322 · EN</small>
+        </article>
+        <article
+          data-language="de"
+          data-set="originalset-v1"
+          data-search="Euromarket Consortium Euromarkt-Konsortium"
+          hidden
+        >
+          <h2>Euromarkt-Konsortium</h2>
+          <button class="open" aria-label="Euromarkt-Konsortium groß ansehen">
+            <img
+              loading="lazy"
+              src="../../../data/card-assets/localized/de/rendered/full/onr_v1_322_euromarket-consortium.png"
+              alt="Euromarkt-Konsortium"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Originalset · 322 · DE</small>
+        </article>
+        <article
+          data-language="en"
+          data-set="originalset-v1"
+          data-search="Experimental AI Experimentelle KI"
+        >
+          <h2>Experimental AI</h2>
+          <button class="open" aria-label="Experimental AI groß ansehen">
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-corporation-nodes/onr_v1_323_experimental-ai-en-fa1d321515011e9d.png"
+              alt="Experimental AI"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Originalset · 323 · EN</small>
+        </article>
+        <article
+          data-language="de"
+          data-set="originalset-v1"
+          data-search="Experimental AI Experimentelle KI"
+          hidden
+        >
+          <h2>Experimentelle KI</h2>
+          <button class="open" aria-label="Experimentelle KI groß ansehen">
+            <img
+              loading="lazy"
+              src="../../../data/card-assets/localized/de/rendered/full/onr_v1_323_experimental-ai.png"
+              alt="Experimentelle KI"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Originalset · 323 · DE</small>
+        </article>
+        <article
+          data-language="en"
+          data-set="originalset-v1"
+          data-search="Fortress Architects Festungsarchitekten"
+        >
+          <h2>Fortress Architects</h2>
+          <button class="open" aria-label="Fortress Architects groß ansehen">
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-corporation-nodes/onr_v1_324_fortress-architects-en-3a45adfa0fc49fcf.png"
+              alt="Fortress Architects"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Originalset · 324 · EN</small>
+        </article>
+        <article
+          data-language="de"
+          data-set="originalset-v1"
+          data-search="Fortress Architects Festungsarchitekten"
+          hidden
+        >
+          <h2>Festungsarchitekten</h2>
+          <button class="open" aria-label="Festungsarchitekten groß ansehen">
+            <img
+              loading="lazy"
+              src="../../../data/card-assets/localized/de/rendered/full/onr_v1_324_fortress-architects.png"
+              alt="Festungsarchitekten"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Originalset · 324 · DE</small>
+        </article>
+        <article
+          data-language="en"
+          data-set="originalset-v1"
+          data-search="Hacker Tracker Central Hacker-Ortungszentrale"
+        >
+          <h2>Hacker Tracker Central</h2>
+          <button class="open" aria-label="Hacker Tracker Central groß ansehen">
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-corporation-nodes/onr_v1_325_hacker-tracker-central-en-d258cbd521f3f59d.png"
+              alt="Hacker Tracker Central"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Originalset · 325 · EN</small>
+        </article>
+        <article
+          data-language="de"
+          data-set="originalset-v1"
+          data-search="Hacker Tracker Central Hacker-Ortungszentrale"
+          hidden
+        >
+          <h2>Hacker-Ortungszentrale</h2>
+          <button class="open" aria-label="Hacker-Ortungszentrale groß ansehen">
+            <img
+              loading="lazy"
+              src="../../../data/card-assets/localized/de/rendered/full/onr_v1_325_hacker-tracker-central.png"
+              alt="Hacker-Ortungszentrale"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Originalset · 325 · DE</small>
+        </article>
+        <article
+          data-language="en"
+          data-set="originalset-v1"
+          data-search="Holovid Campaign Holovid-Kampagne"
+        >
+          <h2>Holovid Campaign</h2>
+          <button class="open" aria-label="Holovid Campaign groß ansehen">
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-corporation-nodes/onr_v1_326_holovid-campaign-en-673b34e010c42de4.png"
+              alt="Holovid Campaign"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Originalset · 326 · EN</small>
+        </article>
+        <article
+          data-language="de"
+          data-set="originalset-v1"
+          data-search="Holovid Campaign Holovid-Kampagne"
+          hidden
+        >
+          <h2>Holovid-Kampagne</h2>
+          <button class="open" aria-label="Holovid-Kampagne groß ansehen">
+            <img
+              loading="lazy"
+              src="../../../data/card-assets/localized/de/rendered/full/onr_v1_326_holovid-campaign.png"
+              alt="Holovid-Kampagne"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Originalset · 326 · DE</small>
+        </article>
+        <article
+          data-language="en"
+          data-set="originalset-v1"
+          data-search="I Got a Rock Ich hab einen Stein"
+        >
+          <h2>I Got a Rock</h2>
+          <button class="open" aria-label="I Got a Rock groß ansehen">
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-corporation-nodes/onr_v1_327_i-got-a-rock-en-27fc824779d8af21.png"
+              alt="I Got a Rock"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Originalset · 327 · EN</small>
+        </article>
+        <article
+          data-language="de"
+          data-set="originalset-v1"
+          data-search="I Got a Rock Ich hab einen Stein"
+          hidden
+        >
+          <h2>Ich hab einen Stein</h2>
+          <button class="open" aria-label="Ich hab einen Stein groß ansehen">
+            <img
+              loading="lazy"
+              src="../../../data/card-assets/localized/de/rendered/full/onr_v1_327_i-got-a-rock.png"
+              alt="Ich hab einen Stein"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Originalset · 327 · DE</small>
+        </article>
+        <article
+          data-language="en"
+          data-set="originalset-v1"
+          data-search="Information Laundering Informationswäsche"
+        >
+          <h2>Information Laundering</h2>
+          <button class="open" aria-label="Information Laundering groß ansehen">
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-corporation-nodes/onr_v1_328_information-laundering-en-ccbcb3ddc8c3cb63.png"
+              alt="Information Laundering"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Originalset · 328 · EN</small>
+        </article>
+        <article
+          data-language="de"
+          data-set="originalset-v1"
+          data-search="Information Laundering Informationswäsche"
+          hidden
+        >
+          <h2>Informationswäsche</h2>
+          <button class="open" aria-label="Informationswäsche groß ansehen">
+            <img
+              loading="lazy"
+              src="../../../data/card-assets/localized/de/rendered/full/onr_v1_328_information-laundering.png"
+              alt="Informationswäsche"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Originalset · 328 · DE</small>
+        </article>
+        <article
+          data-language="en"
+          data-set="originalset-v1"
+          data-search="Investment Firm Investmentgesellschaft"
+        >
+          <h2>Investment Firm</h2>
+          <button class="open" aria-label="Investment Firm groß ansehen">
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-corporation-nodes/onr_v1_329_investment-firm-en-20ff59ccc4da5b36.png"
+              alt="Investment Firm"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Originalset · 329 · EN</small>
+        </article>
+        <article
+          data-language="de"
+          data-set="originalset-v1"
+          data-search="Investment Firm Investmentgesellschaft"
+          hidden
+        >
+          <h2>Investmentgesellschaft</h2>
+          <button class="open" aria-label="Investmentgesellschaft groß ansehen">
+            <img
+              loading="lazy"
+              src="../../../data/card-assets/localized/de/rendered/full/onr_v1_329_investment-firm.png"
+              alt="Investmentgesellschaft"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Originalset · 329 · DE</small>
+        </article>
+        <article
+          data-language="en"
+          data-set="originalset-v1"
+          data-search="Krumz Krumz"
+        >
+          <h2>Krumz</h2>
+          <button class="open" aria-label="Krumz groß ansehen">
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-corporation-nodes/onr_v1_330_krumz-en-e7efff22d56ea1fe.png"
+              alt="Krumz"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Originalset · 330 · EN</small>
+        </article>
+        <article
+          data-language="de"
+          data-set="originalset-v1"
+          data-search="Krumz Krumz"
+          hidden
+        >
+          <h2>Krumz</h2>
+          <button class="open" aria-label="Krumz groß ansehen">
+            <img
+              loading="lazy"
+              src="../../../data/card-assets/localized/de/rendered/full/onr_v1_330_krumz.png"
+              alt="Krumz"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Originalset · 330 · DE</small>
+        </article>
+        <article
+          data-language="en"
+          data-set="originalset-v1"
+          data-search="Nevinyrral Nevinyrral"
+        >
+          <h2>Nevinyrral</h2>
+          <button class="open" aria-label="Nevinyrral groß ansehen">
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-corporation-nodes/onr_v1_331_nevinyrral-en-1de3ae18b98db07e.png"
+              alt="Nevinyrral"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Originalset · 331 · EN</small>
+        </article>
+        <article
+          data-language="de"
+          data-set="originalset-v1"
+          data-search="Nevinyrral Nevinyrral"
+          hidden
+        >
+          <h2>Nevinyrral</h2>
+          <button class="open" aria-label="Nevinyrral groß ansehen">
+            <img
+              loading="lazy"
+              src="../../../data/card-assets/localized/de/rendered/full/onr_v1_331_nevinyrral.png"
+              alt="Nevinyrral"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Originalset · 331 · DE</small>
+        </article>
+        <article
+          data-language="en"
+          data-set="originalset-v1"
+          data-search="Newsgroup Taunting Newsgroup-Provokation"
+        >
+          <h2>Newsgroup Taunting</h2>
+          <button class="open" aria-label="Newsgroup Taunting groß ansehen">
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-corporation-nodes/onr_v1_332_newsgroup-taunting-en-a0b919a35ebfc25e.png"
+              alt="Newsgroup Taunting"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Originalset · 332 · EN</small>
+        </article>
+        <article
+          data-language="de"
+          data-set="originalset-v1"
+          data-search="Newsgroup Taunting Newsgroup-Provokation"
+          hidden
+        >
+          <h2>Newsgroup-Provokation</h2>
+          <button class="open" aria-label="Newsgroup-Provokation groß ansehen">
+            <img
+              loading="lazy"
+              src="../../../data/card-assets/localized/de/rendered/full/onr_v1_332_newsgroup-taunting.png"
+              alt="Newsgroup-Provokation"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Originalset · 332 · DE</small>
+        </article>
+        <article
+          data-language="en"
+          data-set="originalset-v1"
+          data-search="Omniscience Foundation Allwissenheitsstiftung"
+        >
+          <h2>Omniscience Foundation</h2>
+          <button class="open" aria-label="Omniscience Foundation groß ansehen">
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-corporation-nodes/onr_v1_333_omniscience-foundation-en-12e21a7cad03323b.png"
+              alt="Omniscience Foundation"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Originalset · 333 · EN</small>
+        </article>
+        <article
+          data-language="de"
+          data-set="originalset-v1"
+          data-search="Omniscience Foundation Allwissenheitsstiftung"
+          hidden
+        >
+          <h2>Allwissenheitsstiftung</h2>
+          <button class="open" aria-label="Allwissenheitsstiftung groß ansehen">
+            <img
+              loading="lazy"
+              src="../../../data/card-assets/localized/de/rendered/full/onr_v1_333_omniscience-foundation.png"
+              alt="Allwissenheitsstiftung"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Originalset · 333 · DE</small>
+        </article>
+        <article
+          data-language="en"
+          data-set="originalset-v1"
+          data-search="Pacifica Regional AI Pacifica-Regional-KI"
+        >
+          <h2>Pacifica Regional AI</h2>
+          <button class="open" aria-label="Pacifica Regional AI groß ansehen">
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-corporation-nodes/onr_v1_334_pacifica-regional-ai-en-4c7a1db44bc680d9.png"
+              alt="Pacifica Regional AI"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Originalset · 334 · EN</small>
+        </article>
+        <article
+          data-language="de"
+          data-set="originalset-v1"
+          data-search="Pacifica Regional AI Pacifica-Regional-KI"
+          hidden
+        >
+          <h2>Pacifica-Regional-KI</h2>
+          <button class="open" aria-label="Pacifica-Regional-KI groß ansehen">
+            <img
+              loading="lazy"
+              src="../../../data/card-assets/localized/de/rendered/full/onr_v1_334_pacifica-regional-ai.png"
+              alt="Pacifica-Regional-KI"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Originalset · 334 · DE</small>
+        </article>
+        <article
+          data-language="en"
+          data-set="originalset-v1"
+          data-search="Remote Facility Außenanlage"
+        >
+          <h2>Remote Facility</h2>
+          <button class="open" aria-label="Remote Facility groß ansehen">
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-corporation-nodes/onr_v1_335_remote-facility-en-a22fb8e595bbfc3d.png"
+              alt="Remote Facility"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Originalset · 335 · EN</small>
+        </article>
+        <article
+          data-language="de"
+          data-set="originalset-v1"
+          data-search="Remote Facility Außenanlage"
+          hidden
+        >
+          <h2>Außenanlage</h2>
+          <button class="open" aria-label="Außenanlage groß ansehen">
+            <img
+              loading="lazy"
+              src="../../../data/card-assets/localized/de/rendered/full/onr_v1_335_remote-facility.png"
+              alt="Außenanlage"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Originalset · 335 · DE</small>
+        </article>
+        <article
+          data-language="en"
+          data-set="originalset-v1"
+          data-search="Rescheduler Terminplaner"
+        >
+          <h2>Rescheduler</h2>
+          <button class="open" aria-label="Rescheduler groß ansehen">
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-corporation-nodes/onr_v1_336_rescheduler-en-ee1dd8480a61290c.png"
+              alt="Rescheduler"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Originalset · 336 · EN</small>
+        </article>
+        <article
+          data-language="de"
+          data-set="originalset-v1"
+          data-search="Rescheduler Terminplaner"
+          hidden
+        >
+          <h2>Terminplaner</h2>
+          <button class="open" aria-label="Terminplaner groß ansehen">
+            <img
+              loading="lazy"
+              src="../../../data/card-assets/localized/de/rendered/full/onr_v1_336_rescheduler.png"
+              alt="Terminplaner"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Originalset · 336 · DE</small>
+        </article>
+        <article
+          data-language="en"
+          data-set="originalset-v1"
+          data-search="Rockerboy Promotion Rockerboy-Promotion"
+        >
+          <h2>Rockerboy Promotion</h2>
+          <button class="open" aria-label="Rockerboy Promotion groß ansehen">
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-corporation-nodes/onr_v1_337_rockerboy-promotion-en-776878a211ee3671.png"
+              alt="Rockerboy Promotion"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Originalset · 337 · EN</small>
+        </article>
+        <article
+          data-language="de"
+          data-set="originalset-v1"
+          data-search="Rockerboy Promotion Rockerboy-Promotion"
+          hidden
+        >
+          <h2>Rockerboy-Promotion</h2>
+          <button class="open" aria-label="Rockerboy-Promotion groß ansehen">
+            <img
+              loading="lazy"
+              src="../../../data/card-assets/localized/de/rendered/full/onr_v1_337_rockerboy-promotion.png"
+              alt="Rockerboy-Promotion"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Originalset · 337 · DE</small>
+        </article>
+        <article
+          data-language="en"
+          data-set="originalset-v1"
+          data-search="Rustbelt HQ Branch Rustbelt-HQ-Niederlassung"
+        >
+          <h2>Rustbelt HQ Branch</h2>
+          <button class="open" aria-label="Rustbelt HQ Branch groß ansehen">
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-corporation-nodes/onr_v1_338_rustbelt-hq-branch-en-b4e687d020b88ccb.png"
+              alt="Rustbelt HQ Branch"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Originalset · 338 · EN</small>
+        </article>
+        <article
+          data-language="de"
+          data-set="originalset-v1"
+          data-search="Rustbelt HQ Branch Rustbelt-HQ-Niederlassung"
+          hidden
+        >
+          <h2>Rustbelt-HQ-Niederlassung</h2>
+          <button
+            class="open"
+            aria-label="Rustbelt-HQ-Niederlassung groß ansehen"
+          >
+            <img
+              loading="lazy"
+              src="../../../data/card-assets/localized/de/rendered/full/onr_v1_338_rustbelt-hq-branch.png"
+              alt="Rustbelt-HQ-Niederlassung"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Originalset · 338 · DE</small>
+        </article>
+        <article
+          data-language="en"
+          data-set="originalset-v1"
+          data-search="Schlaghund Schlaghund"
+        >
+          <h2>Schlaghund</h2>
+          <button class="open" aria-label="Schlaghund groß ansehen">
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-corporation-nodes/onr_v1_339_schlaghund-en-986c45d3d7634c8a.png"
+              alt="Schlaghund"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Originalset · 339 · EN</small>
+        </article>
+        <article
+          data-language="de"
+          data-set="originalset-v1"
+          data-search="Schlaghund Schlaghund"
+          hidden
+        >
+          <h2>Schlaghund</h2>
+          <button class="open" aria-label="Schlaghund groß ansehen">
+            <img
+              loading="lazy"
+              src="../../../data/card-assets/localized/de/rendered/full/onr_v1_339_schlaghund.png"
+              alt="Schlaghund"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Originalset · 339 · DE</small>
+        </article>
+        <article
+          data-language="en"
+          data-set="originalset-v1"
+          data-search="Setup! Abgekartetes Spiel!"
+        >
+          <h2>Setup!</h2>
+          <button class="open" aria-label="Setup! groß ansehen">
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-corporation-nodes/onr_v1_340_setup-en-8616866b375daac9.png"
+              alt="Setup!"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Originalset · 340 · EN</small>
+        </article>
+        <article
+          data-language="de"
+          data-set="originalset-v1"
+          data-search="Setup! Abgekartetes Spiel!"
+          hidden
+        >
+          <h2>Abgekartetes Spiel!</h2>
+          <button class="open" aria-label="Abgekartetes Spiel! groß ansehen">
+            <img
+              loading="lazy"
+              src="../../../data/card-assets/localized/de/rendered/full/onr_v1_340_setup.png"
+              alt="Abgekartetes Spiel!"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Originalset · 340 · DE</small>
+        </article>
+        <article
+          data-language="en"
+          data-set="originalset-v1"
+          data-search="Skälderviken SA Beta Test Site Skälderviken SA – Betatest"
+        >
+          <h2>Skälderviken SA Beta Test Site</h2>
+          <button
+            class="open"
+            aria-label="Skälderviken SA Beta Test Site groß ansehen"
+          >
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-corporation-nodes/onr_v1_341_skalderviken-sa-beta-test-site-en-28217de3843eac0f.png"
+              alt="Skälderviken SA Beta Test Site"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Originalset · 341 · EN</small>
+        </article>
+        <article
+          data-language="de"
+          data-set="originalset-v1"
+          data-search="Skälderviken SA Beta Test Site Skälderviken SA – Betatest"
+          hidden
+        >
+          <h2>Skälderviken SA – Betatest</h2>
+          <button
+            class="open"
+            aria-label="Skälderviken SA – Betatest groß ansehen"
+          >
+            <img
+              loading="lazy"
+              src="../../../data/card-assets/localized/de/rendered/full/onr_v1_341_skalderviken-sa-beta-test-site.png"
+              alt="Skälderviken SA – Betatest"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Originalset · 341 · DE</small>
+        </article>
+        <article
+          data-language="en"
+          data-set="originalset-v1"
+          data-search="Solo Squad Solo-Trupp"
+        >
+          <h2>Solo Squad</h2>
+          <button class="open" aria-label="Solo Squad groß ansehen">
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-corporation-nodes/onr_v1_342_solo-squad-en-e19a73934d58c400.png"
+              alt="Solo Squad"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Originalset · 342 · EN</small>
+        </article>
+        <article
+          data-language="de"
+          data-set="originalset-v1"
+          data-search="Solo Squad Solo-Trupp"
+          hidden
+        >
+          <h2>Solo-Trupp</h2>
+          <button class="open" aria-label="Solo-Trupp groß ansehen">
+            <img
+              loading="lazy"
+              src="../../../data/card-assets/localized/de/rendered/full/onr_v1_342_solo-squad.png"
+              alt="Solo-Trupp"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Originalset · 342 · DE</small>
+        </article>
+        <article
+          data-language="en"
+          data-set="originalset-v1"
+          data-search="South African Mining Corp Südafrika-Bergbaukonzern"
+        >
+          <h2>South African Mining Corp</h2>
+          <button
+            class="open"
+            aria-label="South African Mining Corp groß ansehen"
+          >
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-corporation-nodes/onr_v1_343_south-african-mining-corp-en-f773ce095568462c.png"
+              alt="South African Mining Corp"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Originalset · 343 · EN</small>
+        </article>
+        <article
+          data-language="de"
+          data-set="originalset-v1"
+          data-search="South African Mining Corp Südafrika-Bergbaukonzern"
+          hidden
+        >
+          <h2>Südafrika-Bergbaukonzern</h2>
+          <button
+            class="open"
+            aria-label="Südafrika-Bergbaukonzern groß ansehen"
+          >
+            <img
+              loading="lazy"
+              src="../../../data/card-assets/localized/de/rendered/full/onr_v1_343_south-african-mining-corp.png"
+              alt="Südafrika-Bergbaukonzern"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Originalset · 343 · DE</small>
+        </article>
+        <article
+          data-language="en"
+          data-set="originalset-v1"
+          data-search="Spinn® Public Relations Spinn®-PR-Agentur"
+        >
+          <h2>Spinn® Public Relations</h2>
+          <button
+            class="open"
+            aria-label="Spinn® Public Relations groß ansehen"
+          >
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-corporation-nodes/onr_v1_344_spinn-public-relations-en-0d5d9c7e0ba1fbfd.png"
+              alt="Spinn® Public Relations"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Originalset · 344 · EN</small>
+        </article>
+        <article
+          data-language="de"
+          data-set="originalset-v1"
+          data-search="Spinn® Public Relations Spinn®-PR-Agentur"
+          hidden
+        >
+          <h2>Spinn®-PR-Agentur</h2>
+          <button class="open" aria-label="Spinn®-PR-Agentur groß ansehen">
+            <img
+              loading="lazy"
+              src="../../../data/card-assets/localized/de/rendered/full/onr_v1_344_spinn-public-relations.png"
+              alt="Spinn®-PR-Agentur"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Originalset · 344 · DE</small>
+        </article>
+        <article
+          data-language="en"
+          data-set="originalset-v1"
+          data-search="TRAP! FALLE!"
+        >
+          <h2>TRAP!</h2>
+          <button class="open" aria-label="TRAP! groß ansehen">
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-corporation-nodes/onr_v1_345_trap-en-b5b0fc0c8e9c253a.png"
+              alt="TRAP!"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Originalset · 345 · EN</small>
+        </article>
+        <article
+          data-language="de"
+          data-set="originalset-v1"
+          data-search="TRAP! FALLE!"
+          hidden
+        >
+          <h2>FALLE!</h2>
+          <button class="open" aria-label="FALLE! groß ansehen">
+            <img
+              loading="lazy"
+              src="../../../data/card-assets/localized/de/rendered/full/onr_v1_345_trap.png"
+              alt="FALLE!"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Originalset · 345 · DE</small>
+        </article>
+        <article
+          data-language="en"
+          data-set="originalset-v1"
+          data-search="Vacant Soulkiller Leerer Seelenkiller"
+        >
+          <h2>Vacant Soulkiller</h2>
+          <button class="open" aria-label="Vacant Soulkiller groß ansehen">
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-corporation-nodes/onr_v1_346_vacant-soulkiller-en-4376e883153b3983.png"
+              alt="Vacant Soulkiller"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Originalset · 346 · EN</small>
+        </article>
+        <article
+          data-language="de"
+          data-set="originalset-v1"
+          data-search="Vacant Soulkiller Leerer Seelenkiller"
+          hidden
+        >
+          <h2>Leerer Seelenkiller</h2>
+          <button class="open" aria-label="Leerer Seelenkiller groß ansehen">
+            <img
+              loading="lazy"
+              src="../../../data/card-assets/localized/de/rendered/full/onr_v1_346_vacant-soulkiller.png"
+              alt="Leerer Seelenkiller"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Originalset · 346 · DE</small>
+        </article>
+        <article
+          data-language="en"
+          data-set="originalset-v1"
+          data-search="Vapor Ops Scheinoperationen"
+        >
+          <h2>Vapor Ops</h2>
+          <button class="open" aria-label="Vapor Ops groß ansehen">
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-corporation-nodes/onr_v1_347_vapor-ops-en-d072d0e82c915c5b.png"
+              alt="Vapor Ops"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Originalset · 347 · EN</small>
+        </article>
+        <article
+          data-language="de"
+          data-set="originalset-v1"
+          data-search="Vapor Ops Scheinoperationen"
+          hidden
+        >
+          <h2>Scheinoperationen</h2>
+          <button class="open" aria-label="Scheinoperationen groß ansehen">
+            <img
+              loading="lazy"
+              src="../../../data/card-assets/localized/de/rendered/full/onr_v1_347_vapor-ops.png"
+              alt="Scheinoperationen"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Originalset · 347 · DE</small>
+        </article>
+        <article
+          data-language="en"
+          data-set="originalset-v1"
+          data-search="Virus Test Site Virustestgelände"
+        >
+          <h2>Virus Test Site</h2>
+          <button class="open" aria-label="Virus Test Site groß ansehen">
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-corporation-nodes/onr_v1_348_virus-test-site-en-9700f43ba6243b59.png"
+              alt="Virus Test Site"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Originalset · 348 · EN</small>
+        </article>
+        <article
+          data-language="de"
+          data-set="originalset-v1"
+          data-search="Virus Test Site Virustestgelände"
+          hidden
+        >
+          <h2>Virustestgelände</h2>
+          <button class="open" aria-label="Virustestgelände groß ansehen">
+            <img
+              loading="lazy"
+              src="../../../data/card-assets/localized/de/rendered/full/onr_v1_348_virus-test-site.png"
+              alt="Virustestgelände"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Originalset · 348 · DE</small>
+        </article>
+        <article
+          data-language="en"
+          data-set="proteus"
+          data-search="Bel-Digmo Antibody Bel-Digmo-Antikörper"
+        >
+          <h2>Bel-Digmo Antibody</h2>
+          <button class="open" aria-label="Bel-Digmo Antibody groß ansehen">
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-corporation-nodes/onr_proteus_054_bel-digmo-antibody-en-2dd81cee32255963.png"
+              alt="Bel-Digmo Antibody"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Proteus · P054 · EN</small>
+        </article>
+        <article
+          data-language="de"
+          data-set="proteus"
+          data-search="Bel-Digmo Antibody Bel-Digmo-Antikörper"
+          hidden
+        >
+          <h2>Bel-Digmo-Antikörper</h2>
+          <button class="open" aria-label="Bel-Digmo-Antikörper groß ansehen">
+            <img
+              loading="lazy"
+              src="../../../data/card-assets/localized/de/rendered/full/onr_proteus_054_bel-digmo-antibody.png"
+              alt="Bel-Digmo-Antikörper"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Proteus · P054 · DE</small>
+        </article>
+        <article
+          data-language="en"
+          data-set="proteus"
+          data-search="Cybertech Think Tank Cybertech-Denkfabrik"
+        >
+          <h2>Cybertech Think Tank</h2>
+          <button class="open" aria-label="Cybertech Think Tank groß ansehen">
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-corporation-nodes/onr_proteus_055_cybertech-think-tank-en-94556994fd2d7e58.png"
+              alt="Cybertech Think Tank"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Proteus · P055 · EN</small>
+        </article>
+        <article
+          data-language="de"
+          data-set="proteus"
+          data-search="Cybertech Think Tank Cybertech-Denkfabrik"
+          hidden
+        >
+          <h2>Cybertech-Denkfabrik</h2>
+          <button class="open" aria-label="Cybertech-Denkfabrik groß ansehen">
+            <img
+              loading="lazy"
+              src="../../../data/card-assets/localized/de/rendered/full/onr_proteus_055_cybertech-think-tank.png"
+              alt="Cybertech-Denkfabrik"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Proteus · P055 · DE</small>
+        </article>
+        <article
+          data-language="en"
+          data-set="proteus"
+          data-search="Department of Misinformation Desinformationsabteilung"
+        >
+          <h2>Department of Misinformation</h2>
+          <button
+            class="open"
+            aria-label="Department of Misinformation groß ansehen"
+          >
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-corporation-nodes/onr_proteus_056_department-of-misinformation-en-3a6fa4c384aa71df.png"
+              alt="Department of Misinformation"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Proteus · P056 · EN</small>
+        </article>
+        <article
+          data-language="de"
+          data-set="proteus"
+          data-search="Department of Misinformation Desinformationsabteilung"
+          hidden
+        >
+          <h2>Desinformationsabteilung</h2>
+          <button
+            class="open"
+            aria-label="Desinformationsabteilung groß ansehen"
+          >
+            <img
+              loading="lazy"
+              src="../../../data/card-assets/localized/de/rendered/full/onr_proteus_056_department-of-misinformation.png"
+              alt="Desinformationsabteilung"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Proteus · P056 · DE</small>
+        </article>
+        <article
+          data-language="en"
+          data-set="proteus"
+          data-search="Doppelganger Antibody Doppelgänger-Antikörper"
+        >
+          <h2>Doppelganger Antibody</h2>
+          <button class="open" aria-label="Doppelganger Antibody groß ansehen">
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-corporation-nodes/onr_proteus_057_doppelganger-antibody-en-f718c23bd10577d0.png"
+              alt="Doppelganger Antibody"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Proteus · P057 · EN</small>
+        </article>
+        <article
+          data-language="de"
+          data-set="proteus"
+          data-search="Doppelganger Antibody Doppelgänger-Antikörper"
+          hidden
+        >
+          <h2>Doppelgänger-Antikörper</h2>
+          <button
+            class="open"
+            aria-label="Doppelgänger-Antikörper groß ansehen"
+          >
+            <img
+              loading="lazy"
+              src="../../../data/card-assets/localized/de/rendered/full/onr_proteus_057_doppelganger-antibody.png"
+              alt="Doppelgänger-Antikörper"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Proteus · P057 · DE</small>
+        </article>
+        <article
+          data-language="en"
+          data-set="proteus"
+          data-search="Executive Boot Camp Führungskräfte-Drill"
+        >
+          <h2>Executive Boot Camp</h2>
+          <button class="open" aria-label="Executive Boot Camp groß ansehen">
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-corporation-nodes/onr_proteus_058_executive-boot-camp-en-546caf6bd6f8e1ef.png"
+              alt="Executive Boot Camp"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Proteus · P058 · EN</small>
+        </article>
+        <article
+          data-language="de"
+          data-set="proteus"
+          data-search="Executive Boot Camp Führungskräfte-Drill"
+          hidden
+        >
+          <h2>Führungskräfte-Drill</h2>
+          <button class="open" aria-label="Führungskräfte-Drill groß ansehen">
+            <img
+              loading="lazy"
+              src="../../../data/card-assets/localized/de/rendered/full/onr_proteus_058_executive-boot-camp.png"
+              alt="Führungskräfte-Drill"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Proteus · P058 · DE</small>
+        </article>
+        <article
+          data-language="en"
+          data-set="proteus"
+          data-search="Government Contract Staatsauftrag"
+        >
+          <h2>Government Contract</h2>
+          <button class="open" aria-label="Government Contract groß ansehen">
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-corporation-nodes/onr_proteus_059_government-contract-en-bbf47fc9dea09958.png"
+              alt="Government Contract"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Proteus · P059 · EN</small>
+        </article>
+        <article
+          data-language="de"
+          data-set="proteus"
+          data-search="Government Contract Staatsauftrag"
+          hidden
+        >
+          <h2>Staatsauftrag</h2>
+          <button class="open" aria-label="Staatsauftrag groß ansehen">
+            <img
+              loading="lazy"
+              src="../../../data/card-assets/localized/de/rendered/full/onr_proteus_059_government-contract.png"
+              alt="Staatsauftrag"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Proteus · P059 · DE</small>
+        </article>
+        <article
+          data-language="en"
+          data-set="proteus"
+          data-search="LDL Traffic Analyzers LDL-Verkehrsanalyse"
+        >
+          <h2>LDL Traffic Analyzers</h2>
+          <button class="open" aria-label="LDL Traffic Analyzers groß ansehen">
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-corporation-nodes/onr_proteus_061_ldl-traffic-analyzers-en-8979d97fcc5a52fe.png"
+              alt="LDL Traffic Analyzers"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Proteus · P061 · EN</small>
+        </article>
+        <article
+          data-language="de"
+          data-set="proteus"
+          data-search="LDL Traffic Analyzers LDL-Verkehrsanalyse"
+          hidden
+        >
+          <h2>LDL-Verkehrsanalyse</h2>
+          <button class="open" aria-label="LDL-Verkehrsanalyse groß ansehen">
+            <img
+              loading="lazy"
+              src="../../../data/card-assets/localized/de/rendered/full/onr_proteus_061_ldl-traffic-analyzers.png"
+              alt="LDL-Verkehrsanalyse"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Proteus · P061 · DE</small>
+        </article>
+        <article
+          data-language="en"
+          data-set="proteus"
+          data-search="Pattel Antibody Pattel-Antikörper"
+        >
+          <h2>Pattel Antibody</h2>
+          <button class="open" aria-label="Pattel Antibody groß ansehen">
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-corporation-nodes/onr_proteus_068_pattel-antibody-en-e0d01c68183370ef.png"
+              alt="Pattel Antibody"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Proteus · P068 · EN</small>
+        </article>
+        <article
+          data-language="de"
+          data-set="proteus"
+          data-search="Pattel Antibody Pattel-Antikörper"
+          hidden
+        >
+          <h2>Pattel-Antikörper</h2>
+          <button class="open" aria-label="Pattel-Antikörper groß ansehen">
+            <img
+              loading="lazy"
+              src="../../../data/card-assets/localized/de/rendered/full/onr_proteus_068_pattel-antibody.png"
+              alt="Pattel-Antikörper"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Proteus · P068 · DE</small>
+        </article>
+        <article
+          data-language="en"
+          data-set="proteus"
+          data-search="Siren Sirene"
+        >
+          <h2>Siren</h2>
+          <button class="open" aria-label="Siren groß ansehen">
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-corporation-nodes/onr_proteus_074_siren-en-6ccb10f86f258459.png"
+              alt="Siren"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Proteus · P074 · EN</small>
+        </article>
+        <article
+          data-language="de"
+          data-set="proteus"
+          data-search="Siren Sirene"
+          hidden
+        >
+          <h2>Sirene</h2>
+          <button class="open" aria-label="Sirene groß ansehen">
+            <img
+              loading="lazy"
+              src="../../../data/card-assets/localized/de/rendered/full/onr_proteus_074_siren.png"
+              alt="Sirene"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Proteus · P074 · DE</small>
+        </article>
+        <article
+          data-language="en"
+          data-set="proteus"
+          data-search="Stereogram Antibody Stereogramm-Antikörper"
+        >
+          <h2>Stereogram Antibody</h2>
+          <button class="open" aria-label="Stereogram Antibody groß ansehen">
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-corporation-nodes/onr_proteus_075_stereogram-antibody-en-369d7e4b9085bf7b.png"
+              alt="Stereogram Antibody"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Proteus · P075 · EN</small>
+        </article>
+        <article
+          data-language="de"
+          data-set="proteus"
+          data-search="Stereogram Antibody Stereogramm-Antikörper"
+          hidden
+        >
+          <h2>Stereogramm-Antikörper</h2>
+          <button class="open" aria-label="Stereogramm-Antikörper groß ansehen">
+            <img
+              loading="lazy"
+              src="../../../data/card-assets/localized/de/rendered/full/onr_proteus_075_stereogram-antibody.png"
+              alt="Stereogramm-Antikörper"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Proteus · P075 · DE</small>
+        </article>
+        <article
+          data-language="en"
+          data-set="proteus"
+          data-search="Syd Meyer Superstores Syd-Meyer-Megamärkte"
+        >
+          <h2>Syd Meyer Superstores</h2>
+          <button class="open" aria-label="Syd Meyer Superstores groß ansehen">
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-corporation-nodes/onr_proteus_076_syd-meyer-superstores-en-ed4543cc036e595c.png"
+              alt="Syd Meyer Superstores"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Proteus · P076 · EN</small>
+        </article>
+        <article
+          data-language="de"
+          data-set="proteus"
+          data-search="Syd Meyer Superstores Syd-Meyer-Megamärkte"
+          hidden
+        >
+          <h2>Syd-Meyer-Megamärkte</h2>
+          <button class="open" aria-label="Syd-Meyer-Megamärkte groß ansehen">
+            <img
+              loading="lazy"
+              src="../../../data/card-assets/localized/de/rendered/full/onr_proteus_076_syd-meyer-superstores.png"
+              alt="Syd-Meyer-Megamärkte"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Proteus · P076 · DE</small>
+        </article>
+        <article
+          data-language="en"
+          data-set="classic"
+          data-search="Indiscriminate Response Team Rücksichtsloses Einsatzteam"
+        >
+          <h2>Indiscriminate Response Team</h2>
+          <button
+            class="open"
+            aria-label="Indiscriminate Response Team groß ansehen"
+          >
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-corporation-nodes/onr_classic_019_indiscriminate-response-team-en-b758c3601223a90e.png"
+              alt="Indiscriminate Response Team"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Classic · C019 · EN</small>
+        </article>
+        <article
+          data-language="de"
+          data-set="classic"
+          data-search="Indiscriminate Response Team Rücksichtsloses Einsatzteam"
+          hidden
+        >
+          <h2>Rücksichtsloses Einsatzteam</h2>
+          <button
+            class="open"
+            aria-label="Rücksichtsloses Einsatzteam groß ansehen"
+          >
+            <img
+              loading="lazy"
+              src="../../../data/card-assets/localized/de/rendered/full/onr_classic_019_indiscriminate-response-team.png"
+              alt="Rücksichtsloses Einsatzteam"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Classic · C019 · DE</small>
+        </article>
+        <article
+          data-language="en"
+          data-set="classic"
+          data-search="Satellite Monitors Satellitenüberwachung"
+        >
+          <h2>Satellite Monitors</h2>
+          <button class="open" aria-label="Satellite Monitors groß ansehen">
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-corporation-nodes/onr_classic_021_satellite-monitors-en-1921eb243c04c177.png"
+              alt="Satellite Monitors"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Classic · C021 · EN</small>
+        </article>
+        <article
+          data-language="de"
+          data-set="classic"
+          data-search="Satellite Monitors Satellitenüberwachung"
+          hidden
+        >
+          <h2>Satellitenüberwachung</h2>
+          <button class="open" aria-label="Satellitenüberwachung groß ansehen">
+            <img
+              loading="lazy"
+              src="../../../data/card-assets/localized/de/rendered/full/onr_classic_021_satellite-monitors.png"
+              alt="Satellitenüberwachung"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Classic · C021 · DE</small>
+        </article>
+        <article
+          data-language="en"
+          data-set="classic"
+          data-search="Strategic Planning Group Strategieplanungsgruppe"
+        >
+          <h2>Strategic Planning Group</h2>
+          <button
+            class="open"
+            aria-label="Strategic Planning Group groß ansehen"
+          >
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-corporation-nodes/onr_classic_025_strategic-planning-group-en-493135b518d60500.png"
+              alt="Strategic Planning Group"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Classic · C025 · EN</small>
+        </article>
+        <article
+          data-language="de"
+          data-set="classic"
+          data-search="Strategic Planning Group Strategieplanungsgruppe"
+          hidden
+        >
+          <h2>Strategieplanungsgruppe</h2>
+          <button
+            class="open"
+            aria-label="Strategieplanungsgruppe groß ansehen"
+          >
+            <img
+              loading="lazy"
+              src="../../../data/card-assets/localized/de/rendered/full/onr_classic_025_strategic-planning-group.png"
+              alt="Strategieplanungsgruppe"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Classic · C025 · DE</small>
+        </article>
+        <article
+          data-language="en"
+          data-set="classic"
+          data-search="Protected Resources Geschützte Reserven"
+        >
+          <h2>Protected Resources</h2>
+          <button class="open" aria-label="Protected Resources groß ansehen">
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-corporation-nodes/onr_classic_053_protected-resources-en-b07ecc50ae3e5be1.png"
+              alt="Protected Resources"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Classic · C053 · EN</small>
+        </article>
+        <article
+          data-language="de"
+          data-set="classic"
+          data-search="Protected Resources Geschützte Reserven"
+          hidden
+        >
+          <h2>Geschützte Reserven</h2>
+          <button class="open" aria-label="Geschützte Reserven groß ansehen">
+            <img
+              loading="lazy"
+              src="../../../data/card-assets/localized/de/rendered/full/onr_classic_053_protected-resources.png"
+              alt="Geschützte Reserven"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Classic · C053 · DE</small>
+        </article>
+      </section>
+      <dialog id="face">
+        <div class="lightbox">
+          <div>
+            <button id="previous" aria-label="Vorherige Karte">←</button>
+            <button id="close">Schließen</button>
+            <button id="next" aria-label="Nächste Karte">→</button>
+          </div>
+          <img id="large" alt="" /><a
+            id="original"
+            target="_blank"
+            rel="noopener"
+            >Bilddatei öffnen</a
+          >
+        </div>
+      </dialog>
+    </main>
+    <script>
+      let language = "en",
+        set = "all",
+        active = 0;
+      const items = [...document.querySelectorAll("article")],
+        dialog = document.querySelector("dialog");
+      const normalize = (s) =>
+        s
+          .toLowerCase()
+          .normalize("NFKD")
+          .replace(/\p{M}/gu, "")
+          .replaceAll("ß", "ss");
+      const visible = () => items.filter((c) => !c.hidden);
+      function update() {
+        const query = normalize(document.querySelector("#search").value);
+        for (const c of items)
+          c.hidden =
+            c.dataset.language !== language ||
+            (set !== "all" && c.dataset.set !== set) ||
+            !normalize(c.dataset.search).includes(query);
+        for (const [attr, value] of [
+          ["lang", language],
+          ["setFilter", set],
+        ])
+          for (const b of document.querySelectorAll("button"))
+            if (b.dataset[attr])
+              b.setAttribute("aria-pressed", String(b.dataset[attr] === value));
+        const n = visible().length;
+        document.querySelector("#count").textContent =
+          n + " " + (n === 1 ? "Karte" : "Karten");
+      }
+      function show(index) {
+        const rows = visible();
+        active = (index + rows.length) % rows.length;
+        const img = rows[active].querySelector("img");
+        document.querySelector("#large").src = img.src;
+        document.querySelector("#large").alt = img.alt;
+        document.querySelector("#original").href = img.src;
+      }
+      for (const b of document.querySelectorAll("[data-lang]"))
+        b.onclick = () => {
+          language = b.dataset.lang;
+          update();
+        };
+      for (const b of document.querySelectorAll("[data-set-filter]"))
+        b.onclick = () => {
+          set = b.dataset.setFilter;
+          update();
+        };
+      document.querySelector("#search").oninput = update;
+      for (const b of document.querySelectorAll(".open"))
+        b.onclick = () => {
+          show(visible().indexOf(b.closest("article")));
+          dialog.showModal();
+        };
+      document.querySelector("#close").onclick = () => dialog.close();
+      document.querySelector("#next").onclick = () => show(active + 1);
+      document.querySelector("#previous").onclick = () => show(active - 1);
+      dialog.onkeydown = (e) => {
+        if (e.key === "ArrowRight") show(active + 1);
+        if (e.key === "ArrowLeft") show(active - 1);
+      };
+      update();
+    </script>
+  </body>
+</html>

@@ -11,20 +11,13 @@ import {
   compareDefenseNeed,
   currentScoredAgendaServerDefenseNeeds,
 } from "./scored-agenda-free-rez-defense-target";
+import { scoredIceInstallProtection } from "./scored-ice-install-protection";
+import { compareExactProbabilities } from "../../runtime/corp-score-protection-assessment";
+import type { ScoredIceInstallSelection } from "./scored-ice-install-types";
+export type { ScoredIceInstallSelection } from "./scored-ice-install-types";
 
 export const scoredIceInstallSource =
   "card_implementation.score_install_hq_ice_on_distinct_forts:";
-export type ScoredIceInstallSelection = Readonly<
-  | { kind: "decline" }
-  | {
-      kind: "install";
-      optionId: string;
-      cardId: string;
-      definitionId: number;
-      serverId: string;
-      credits: number;
-    }
->;
 
 /** Exact current private Engine offers; no hypothetical install action is made. */
 export function scoredIceInstallFacts(
@@ -93,8 +86,8 @@ export function scoredIceInstallFacts(
   return { source, options };
 }
 
-/** The existing Defense need service allocates these optional installations.
- * This stages ICE at current agenda exposure; it does not certify a later rez. */
+/** Defense allocates only current, Engine-quoted funded progress or explicitly
+ * minimum-funded staging; it never promises the later rez will be performed. */
 export function currentScoredIceInstallSelection(
   input: AiDecisionInput,
 ): ScoredIceInstallSelection | undefined {
@@ -130,19 +123,50 @@ export function selectScoredHqIceInstall(
   );
   const selected = existing
     .filter((o) => needs.get(o.serverId)!.numerator > 0)
+    .map((option) => ({
+      option,
+      route: scoredIceInstallProtection(input, sourceId, option),
+    }))
+    .filter(
+      (
+        entry,
+      ): entry is typeof entry & {
+        route: Extract<typeof entry.route, { knowledge: "known" }>;
+      } =>
+        entry.route.knowledge === "known" &&
+        (entry.route.effect !== "no_progress" ||
+          (entry.route.before.knowledge === "known" &&
+            !entry.route.before.fundedProtection &&
+            entry.route.after.minimumSatisfyingProtection !== undefined)),
+    )
     .sort(
       (a, b) =>
-        compareDefenseNeed(needs.get(b.serverId)!, needs.get(a.serverId)!) ||
-        a.credits - b.credits ||
-        a.cardId.localeCompare(b.cardId),
-    )[0];
+        Number(b.route.effect !== "no_progress") -
+          Number(a.route.effect !== "no_progress") ||
+        compareDefenseNeed(
+          needs.get(b.option.serverId)!,
+          needs.get(a.option.serverId)!,
+        ) ||
+        Number(b.route.funded) - Number(a.route.funded) ||
+        compareExactProbabilities(
+          a.route.after.protection.runnerAccessSuccessProbability,
+          b.route.after.protection.runnerAccessSuccessProbability,
+        )! ||
+        a.route.after.protection.runnerCreditsRemainingOnBestAccessPath -
+          b.route.after.protection.runnerCreditsRemainingOnBestAccessPath ||
+        (a.route.after.minimumAdditionalCreditsToSatisfy ?? 0) -
+          (b.route.after.minimumAdditionalCreditsToSatisfy ?? 0) ||
+        a.route.installCredits +
+          a.route.after.totalSelectedRezCost -
+          (b.route.installCredits + b.route.after.totalSelectedRezCost) ||
+        a.option.cardId.localeCompare(b.option.cardId),
+    )[0]?.option;
   if (selected) return selected;
   // When the alternative is a losing mandatory draw, conserving R&D is itself
   // the exact present purpose. No future protection or rez is certified.
   if (avoidMandatoryDeckout)
     return [...options].sort(
-      (a, b) =>
-        a.credits - b.credits || a.optionId.localeCompare(b.optionId),
+      (a, b) => a.credits - b.credits || a.optionId.localeCompare(b.optionId),
     )[0];
   return undefined;
 }

@@ -694,12 +694,23 @@ export type AiHintStructuredEffect = {
   withdrawalMaximum?: number;
   installedCardSacrifice?: { amount: 1; scope: "source_fort" };
   sameServerAsSource?: true;
-  trashProtection?: { cardType: "asset" | "upgrade"; targetScope: "installed" | "stored_and_installed"; includeSource: boolean; persistsUntilRunEndIfSourceTrashed: boolean; };
+  trashProtection?: {
+    cardType: "asset" | "upgrade";
+    targetScope: "installed" | "stored_and_installed";
+    includeSource: boolean;
+    persistsUntilRunEndIfSourceTrashed: boolean;
+  };
   counterRemoval?: {
     counterType: string;
     credits: number;
     clicks: 1;
     amount: 1;
+  };
+  rootToHqRescue?: {
+    capabilityId: number;
+    activationCredits: number;
+    entersMaintenance: true;
+    target: "other_own_agenda_or_node_in_source_root";
   };
   repeatable?: boolean;
   finite?: boolean;
@@ -1317,8 +1328,27 @@ function validateEffects(
       addIssue(issues, "error", "invalid_shape", `${effectPath}.sameServerAsSource`, "Expected true.");
     if (effect.trashProtection !== undefined) {
       const protection = effect.trashProtection;
-      if (!isRecord(protection) || Object.keys(protection).length !== 4 || !["asset", "upgrade"].includes(String(protection.cardType)) || !["installed", "stored_and_installed"].includes(String(protection.targetScope)) || typeof protection.includeSource !== "boolean" || typeof protection.persistsUntilRunEndIfSourceTrashed !== "boolean" || effect.kind !== "global_modifier" || effect.scope !== "fort" || effect.timing !== "persistent" || effect.target !== "access.fort_trash_cost")
-        addIssue(issues, "error", "invalid_shape", `${effectPath}.trashProtection`, "Expected the complete independent fort trash-cost parameters.");
+      if (
+        !isRecord(protection) ||
+        Object.keys(protection).length !== 4 ||
+        !["asset", "upgrade"].includes(String(protection.cardType)) ||
+        !["installed", "stored_and_installed"].includes(
+          String(protection.targetScope),
+        ) ||
+        typeof protection.includeSource !== "boolean" ||
+        typeof protection.persistsUntilRunEndIfSourceTrashed !== "boolean" ||
+        effect.kind !== "global_modifier" ||
+        effect.scope !== "fort" ||
+        effect.timing !== "persistent" ||
+        effect.target !== "access.fort_trash_cost"
+      )
+        addIssue(
+          issues,
+          "error",
+          "invalid_shape",
+          `${effectPath}.trashProtection`,
+          "Expected the complete independent fort trash-cost parameters.",
+        );
     }
     if (effect.counterRemoval !== undefined) {
       const removal = effect.counterRemoval;
@@ -1343,6 +1373,31 @@ function validateEffects(
           "Expected the canonical one-counter, one-click Runner removal quote with a nonnegative integer credit cost.",
         );
       }
+    }
+    if (effect.rootToHqRescue !== undefined) {
+      const rescue = effect.rootToHqRescue;
+      if (
+        !isRecord(rescue) ||
+        Object.keys(rescue).length !== 4 ||
+        !Number.isSafeInteger(rescue.capabilityId) ||
+        (rescue.capabilityId as number) <= 0 ||
+        !Number.isSafeInteger(rescue.activationCredits) ||
+        (rescue.activationCredits as number) < 0 ||
+        rescue.entersMaintenance !== true ||
+        rescue.target !== "other_own_agenda_or_node_in_source_root" ||
+        effect.kind !== "remote_protection" ||
+        effect.scope !== "fort" ||
+        effect.timing !== "after_successful_run" ||
+        effect.target !== "remote.root_to_hq_rescue" ||
+        effect.amount !== 1
+      )
+        addIssue(
+          issues,
+          "error",
+          "invalid_shape",
+          `${effectPath}.rootToHqRescue`,
+          "Expected the bound root-to-HQ rescue and its activation cost.",
+        );
     }
     validateOptionalBoolean(
       effect.repeatable,

@@ -11,7 +11,14 @@ export const cardSpec = {
   text: {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
-      "Provides +1 MU. Once per turn, right after making a successful run, you can choose to make another run without taking an action to do so. Only one deck can be in play at a time. Trash any older decks.",
+      "Provides +1 MU.\n\nOnce per turn, right after making a successful run, you can choose to make another run without taking an action to do so.\n\n(Only one deck can be in play at a time. Trash any older decks.)",
+    localizations: {
+      de: {
+        title: "Bodyweight-Datenwiege",
+        rulesText:
+          "+1 MU.\n\nEinmal pro Zug darfst du unmittelbar nach einem erfolgreichen Run einen weiteren Run durchführen, ohne eine Aktion dafür auszugeben.\n\n(Es darf nur ein Deck im Spiel sein. Trashe alle älteren Decks.)",
+      },
+    },
   },
   rules: {
     schemaVersion: "card-rules-v1",

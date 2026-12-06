@@ -1,4 +1,8 @@
 import type { CardDefinitionId } from "@netgrid/shared";
+export {
+  isCorpVirusRezCostRule,
+  successfulRunVirusTriggerMatches,
+} from "../engine/virus-counter-rules";
 import {
   assertCardRegistryPlanningContext,
   assertCardRegistryRulesContext,

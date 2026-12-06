@@ -267,3 +267,167 @@ Die Grenzfallsuite bestätigt die fehlende Pflichtquote ausdrücklich. Es gibt
 keine SQLite-Ersatzlektüre, nachträglich erfundene Projektion oder Änderung
 historischer Matchdaten. Die aktuellen nativen Leitfälle belegen den neuen
 allgemeinen Entscheidungsweg unabhängig davon.
+
+## Vorschlag: Agenda vorsorglich sichern, Wertung später finanzieren
+
+Status: **untersuchter Vorschlag, noch nicht implementiert**, Auftrag vom
+06.12.2026. Dieser Abschnitt ändert den heutigen Zulassungsvertrag nicht.
+Der zusätzliche aktuelle Zweck ist die sicherere Unterbringung einer
+konkreten Agenda, obwohl ihre spätere Wertung noch nicht vollständig
+finanziert oder zeitlich gebunden ist. Zuständig bleibt `corp.score_agenda`.
+
+### Befund und native Untersuchung
+
+Die bestehende native Einbau-/Runnerfensterquote liefert die benötigte
+Nachhergrundlage bereits. Die wesentliche Lücke liegt in der Zweck- und
+Budgetbindung der KI:
+
+- `compareCorpAgendaInstallWindow` verlangt eine vollständige aktuelle
+  `scoreContinuationQuote` und reserviert deren Scorebetrag vor der
+  Nachherbewertung.
+- `corpScoreReserveForCandidate` und `assessCorpAgendaInstallProtection`
+  halten verbleibende Advances und gegebenenfalls Mittel nach der Wertung
+  neben den aktuellen Schutzmitteln zurück.
+- Die zusätzliche risikobasierte Installationszulassung in
+  `score-project-signals.ts` verlangt einen kurzen zertifizierten Scorehorizont
+  und erhaltene Score-/Aktionsreserven.
+- `corpScoreFundingMilestone`, `scoreResourceGaps`, aktuelle Kandidaten und
+  Zuglinien tragen diese Bindung weiter. Ein einzelnes gelockertes
+  Installations-Gate genügt deshalb nicht.
+- Der konsumierte Scope `exact_install_only` ist keine belegte allgemeine
+  Quelle dieses Sicherungszwecks. Fehlende Scorefakten sind kein Ersatzbeleg.
+
+Zwei temporäre Untersuchungstests mit dem vorhandenen `agendaRiskFixture`
+prüften sieben deklarierte Guthabenvarianten und drei echte Run-/Rezfolgen.
+Das sind native Funktionsproben, keine Selbstspielpartien. Die abschließende
+Vergleichsprobe installierte Remote-ICE nativ, erreichte den nächsten
+regulären Corp-Zug und installierte weiteres ICE vor R&D. Alle folgenden
+Quotes wurden frisch erzeugt. Agendagegenstand 406 benötigt drei Advances;
+das bereits vorhandene ICE 473 kostet in diesem Zustand zwei Rezcredits.
+
+| Corp-Credits | Aktueller Schutz ohne spätere Advances finanziert | Schutz plus drei Advances finanziert | Zugriffsexposition bei HQ-Verbleib / beim reinen Sicherungseinbau |
+| --- | --- | --- | --- |
+| 1 | nein | nein | 2 / 2 Punkte |
+| 2 | ja, Rez 2 | nein, Gesamtlücke 3 | 2 / 0 Punkte |
+| 3 | ja, Rez 2 | nein, Gesamtlücke 2 | 2 / 0 Punkte |
+| 4 | ja, Rez 2 | nein, Gesamtlücke 1 | 2 / 0 Punkte |
+| 5 | ja, Rez 2 | ja | 2 / 0 Punkte |
+
+Die Sicherungsspalte untersucht dieselbe native Nachherquote ohne eine
+behauptete spätere Scoreverpflichtung. Sie ist kein produktiver Budget-
+Override. Die heutige Scorevergleichsfunktion meldet beim Zwei-Credit-Fall
+`agenda_install:invalid_window_budget`, weil sie schon drei Scorecredits
+zurückhalten will. Das ist innerhalb ihres heutigen Zwecks konsistent.
+Andere ausgewählte Defense- oder Economy-Heads sind damit nicht pauschal
+als falsch bewiesen. Nach nativ ausgeführtem Agendaeinbau wählt die bestehende
+Defense-KI in den Zwei-/Drei-/Vier-Credit-Proben bereits den echten
+`rez_ice`-Head. Ein neuer Rez-Chooser ist hier nicht begründet.
+
+### Empfohlener Entscheidungsvertrag
+
+1. **Expliziter Sicherungszweck im vorhandenen Scoreprojekt.** Finanzierte
+   Scorekonversion und aktuelle Agendasicherung typisiert unterscheiden.
+   Agenda, Fort und Kampagnenidentität bleiben dieselben. Die vorhandene
+   Phase `install_agenda` kann den Einbau ausführen; eine eigene fachliche
+   Haltephase kennzeichnet danach die noch nicht zugesagte Wertung.
+   Der Produzent liefert den Zweck ausdrücklich; weder Evidence-Strings noch
+   das Fehlen einer Finanzierung dürfen ihn nachträglich erzeugen.
+2. **Nur aktuell fällige Mittel hart binden.** Einbaukosten, angenommene
+   Rez-/Schutzmittel und bekannte Pflichtzahlungen beziehungsweise andere
+   Schutzverpflichtungen gemeinsam finanzieren. Auslaufende Credits werden
+   im echten Runnerfenster nicht mehr gerechnet. Spätere Advances und
+   wertungsbedingte Creditböden bleiben ein getrenntes, gegebenenfalls noch
+   unbekanntes oder ungedecktes Scoreziel. Sie sperren weder den zulässigen
+   Sicherungs-Head noch seine nötigen Rezzes. Fehlende Pflichtpreise bleiben
+   Fehler; ein unbekannter späterer Wertungsweg bleibt unbekannt.
+3. **Strikte bekannte Gesamtverbesserung verlangen.** Defense vergleicht
+   HQ-Verbleib und nativen Einbau für dasselbe nächste Runnerfenster mit den
+   jeweils tatsächlich fälligen Reserven. Gesamtpunktzugriff und bedingte
+   Punktexposition dürfen nicht steigen; mindestens eine Größe muss sinken
+   oder eine bisher mögliche terminale Zugriffsexposition muss entfallen.
+   Ein neuer terminaler Zugriff sperrt die Route. Weitere Agenden, gemeinsame
+   Runnerbudgets und die veränderte HQ-Zusammensetzung bleiben enthalten.
+   Gleiche Exposition allein rechtfertigt keinen zusätzlichen Sicherungsklick.
+   Nichtnull Restrisiko bleibt ausgewiesen und erfüllt keinen unverändert
+   auf null gerichteten Score-Schutzbedarf.
+4. **Eine kurze aktuelle Sicherungsroute anbieten.** Der erste Schnitt nutzt
+   ein bestehendes legales Remoteziel und dessen tatsächlich finanzierbaren
+   Schutz. Fehlender Scorehorizont allein sperrt diese Route nicht; unbekannte
+   Nachherschutzwirkung oder fehlende Pflichtbelege weiterhin schon.
+   Root-/Assetersetzung benötigt ihre vollständigen Verlust- und Folgekosten
+   und wird nicht ungeprüft Teil des ersten Leitfalls. Vorsorglicher
+   Fortneubau bleibt beim bestehenden Remote-/Defense-Aufbau.
+5. **Im bestehenden TurnPlanner vergleichen.** Eine gebundene Sicherungslinie
+   neben HQ-Verbleib, Credit- und ICEvorbereitung bewerten. Ihr Nutzen entsteht
+   aus aktueller Expositionssenkung und realen Kosten. Sie erhält weder
+   Agendapunkte noch Advancement- oder garantierten späteren Scoreertrag.
+   Exklusive Agenda-/Fensterclaims verhindern doppelte Zurechnung. Die
+   vorhandene Risikodimension verwenden, keinen lokalen Mutbonus hinzufügen.
+   Eine bessere aktuell finanzierbare HQ-Härtung muss ebenfalls vergleichbar
+   bleiben; Sicherung ist keine automatische Aktionspräferenz.
+6. **Priorität aus dem realen Bedarf ableiten.** Gewöhnliche Sicherung beginnt
+   im P4-Vergleich. Sie ist weder P1-Konversion noch finanzierter aktueller
+   Scoreabschluss. Eine konkrete bestehende Überlebenspflicht darf nur mit
+   einem dazu passenden aktuellen Sicherungsbeleg gedeckt werden.
+   Spekulative HQ-Schutz-/Ziehbedarfe dürfen nach dem tatsächlichen Wegzug
+   ihrer letzten gefährdeten Agenda nicht blind fortbestehen. Andere Agenden
+   und wirkende Schutzmöglichkeiten bleiben relevant.
+7. **Nach dem Einbau bewusst halten und revalidieren.** Defense erhält den
+   gebundenen Schutzauftrag. Andere freiwillige Ausgaben und Advances dürfen
+   seine nötigen Reserven nicht verbrauchen, wenn die angenommene Sicherung
+   dadurch entfiele. Economy darf ein konkret neu geprüftes späteres Scoreziel
+   als weiches mehrzügiges Funding verfolgen. Daraus entsteht kein aktueller
+   Sicherungsblocker und keine erfundene harte Wertungsfrist. Neue Breaker,
+   tatsächliche Rezzahlungen, Zielverlust und jedes eigene Zugbeginnfenster
+   verlangen frische Bewertung. Erst eine neu nachgewiesene Scorelinie
+   aktiviert die vorhandenen Scorebudget-/Advancepflichten.
+
+Der Sicherungsmeilenstein ist erst nach Einbau und beobachtetem Nachherzustand
+erfüllt. Die bestehende Agendakampagne darf bis zur Wertung weiterbestehen,
+besitzt aber keinen dauerhaften exklusiven Executor. Halten benötigt die
+vorhandene typisierte Waiting-/Replan-Bindung mit erneuter Prüfung am nächsten
+eigenen Zug. Ein aktiver blockierter Root ohne Head, Provider oder gültige
+Waiting Condition bleibt unzulässig. Wird die Agenda gestohlen, gewertet oder
+entfernt, endet beziehungsweise ändert sich die gebundene Kampagne regulär.
+
+### Umsetzungsschnitt innerhalb der bestehenden KI
+
+| Anschluss | Vorgesehene Änderung |
+| --- | --- |
+| Engine-Fakten und `agenda-install-risk-projection.ts` | Native Einbau-/Runnerfensterquote wiederverwenden. Fehlende neutrale Pflichtfakten am Engine-Produzenten ergänzen; keine lokale Regelkopie oder neue LegalAction. |
+| `corp-score-contracts.ts`, `score-project-signals.ts`, `score-discovery.ts` | Sicherungszweck und eigener Budget-/Fensternachweis typisieren; ursprüngliche Scorezulassung erhalten. Nach Einbau dieselbe Agenda-/Fortidentität mit Haltezweck entdecken. |
+| `score-agenda-window-comparison.ts` und Defense-Risikobewertung | Vergleichszweck und tatsächlich fällige Reserven ausdrücklich übergeben. Vollständige Scorefinanzierung nur beim Scorezweck verlangen. Fehlende Daten nicht durch leere Reserven ersetzen. |
+| Defense-Bedarfe und Reserveconsumer | Aktuell angenommene Sicherung und ausgewählte Rezmittel erhalten. Ein unerfülltes höheres Schutzziel darf die bereits zulässige Sicherung nicht wieder als zwingenden Score-Fundingbedarf sperren. |
+| `score-plan-module.ts`, `corp-score-funding.ts` | Kandidaten- und ResourceGap-Bindung nach Zweck führen. Späterer Scorebedarf ist kein aktueller Einbau-/Rezblocker. Bestehende harte Scorefristen unverändert erhalten. |
+| `corp-agenda-turn-planning.ts`, `agenda-line-window-facts.ts`, Corp-TurnPlanner | Sicherungslinie mit aktuellem Expositionsdelta und beobachtungsgebundenem Head ergänzen; weder `same_turn_closeout` noch `ownsCurrentTurnScoreBudget` oder einen angeblichen Abschluss nach Runnerantwort setzen. Claims und Diagnose um den echten Zweck ergänzen. |
+| Kampagnenkontinuität und bestehende Diagnose | Zweck, Agenda, tatsächlichen Server und Reserven über Einbau, Runnerantwort und neuen Corp-Zug erhalten; Wechsel zur Wertung ausdrücklich revalidieren. |
+
+Neue Feld- und Phasenbezeichnungen sind in die bestehenden Typverträge
+einzupassen; dieser Vorschlag behauptet keine bereits vorhandene API.
+Ein Kernelumbau oder zusätzlicher übergeordneter Strategieplan ist nicht
+begründet.
+
+### Abnahmefälle für eine spätere Implementierung
+
+| Fall | Erforderliches Ergebnis |
+| --- | --- |
+| 2 Credits, Rez 2, drei ungedeckte Advances, offenes HQ | Sicherung erreicht den echten TurnPlanner-Vergleich; bei schlechteren konkurrierenden Routen wird die aktuelle Agenda installiert, ohne einen Scoreabschluss zu behaupten. |
+| Einbau bezahlbar, Rez kostet 2, nur 1 Credit verfügbar | Kein finanzierter Sicherungsbeleg; bloßes Entfernen der Advancereserve gibt die Route nicht frei. |
+| Passender öffentlicher Breaker oder erreichbare öffentliche Vorbereitung | Frische Quote senkt oder beseitigt den Sicherungsnutzen; unbekannte Antworten bleiben unbekannt. |
+| Gleich sicherer oder besser geschützter HQ-Verbleib beziehungsweise wirkende HQ-Härtung | Kein künstlicher Sicherungsbonus; beide tatsächlich möglichen Wege bleiben vergleichbar. |
+| Weitere HQ-/Remote-Agenden und mehrere Runs | Restexposition und gemeinsames Runnerbudget bleiben erhalten. |
+| Verbleibendes Restrisiko | Nur strikte belegte Gesamtverbesserung zulassen, Restrisiko erhalten und keinen erfüllten Nullschutz behaupten. |
+| Rezzahlung nach Sicherungseinbau | Tatsächlich angebotenen Defense-Rez nativ ausführen; Quelle, Parent und Mittel bleiben gebunden. Auch Verzicht bei verändertem Nutzen prüfen. |
+| Nächster eigener Zug, noch keine Scorefinanzierung | Halten/Funding oder bessere Fachroute zulassen; kein Advance verbraucht nötige Sicherungs-Rezmittel. |
+| Später vollständige Scorefinanzierung | Unter derselben Kampagne frisch in den gewöhnlichen Scoreweg wechseln und bis zur echten Wertung ausführen. |
+| Aktueller Sieg oder akute andere Überlebenspflicht | Vorhandene Prioritätsverträge erhalten; die Haltephase beansprucht keinen dauerhaften exklusiven Zug. |
+| Auslaufende Credits, Pflichtzahlung, Rootersetzung oder Verlust einer Quelle | Reale native Nachherkosten verwenden; weggefallene Sicherung trägt keine alte Zulassung weiter. |
+| Runnerantwort, Zielverlust oder fehlende/veraltete Pflichtquote | Revalidierung, Replan oder strukturierte Diagnose; keine Ersatzroute und kein Hidden-Info-Leak. |
+
+Die Nachweise sollen im regulären AI-Paketpfad liegen und konkurrierende
+Geld-, ICE- und Drawrouten tatsächlich angeboten lassen. Installation allein
+genügt nicht: ein vollständiger Sicherungs-/Run-/Rezzyklus und der nächste
+eigene Zug vor und nach Finanzierung gehören zur Abnahme. Plan, Step,
+LegalAction, Choices, Kampagnenbindung, tatsächliche Kosten, StateHash und
+Replay sind zu prüfen. Nach Umsetzung ersetzt der erreichte Vertrag diesen
+Vorschlagsabschnitt; es entsteht keine historische Planarchivkopie.

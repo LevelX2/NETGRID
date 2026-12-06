@@ -1,20 +1,17 @@
 import type { RunnerRunOrigin } from "../../plans/runner-run-origin-contract";
 import type { RunnerRunContinuationPayment } from "./run-window-services";
 import { currentPreEncounterInstallFacts } from "../../actions/pre-encounter-install-facts";
-import { planningCardByDefinitionId } from "@netgrid/cards/planning";
-import type {
-  AiDecisionInput,
-  LegalAction,
-  VisibleCard,
-} from "@netgrid/shared";
+import type { AiDecisionInput, LegalAction } from "@netgrid/shared";
 import { actionMatchesCurrentDecision } from "../../actions/current-legal-action";
 import type { RunnerRunWindowActionAssessment } from "../../plans/runner-tactical-plan-contracts";
 import { currentRunPathContext } from "../../run-analysis/current-run-path-context";
 import {
   assessKnownRezzedIcePath,
   runnerRunPathCreditBudgetWithVisiblePools,
+  type KnownRezzedIcePathAssessment,
 } from "../../visible-run-analysis";
 import { visibleRunnerRunOnlyCredits } from "../../run-analysis/visible-run-credit-budget";
+import { inputWithRunContinuationBoard } from "../../actions/runner-run-continuation-board";
 
 export function isRunnerPreEncounterInstallAction(
   action: LegalAction,
@@ -30,7 +27,11 @@ export function runnerPreEncounterInstallAssessment(
   input: AiDecisionInput,
   action: LegalAction,
   origin: RunnerRunOrigin | undefined,
-  preservesReserve: (payment: RunnerRunContinuationPayment) => boolean,
+  preservesReserve: (
+    payment: RunnerRunContinuationPayment,
+    afterInstall: AiDecisionInput,
+    completePath: KnownRezzedIcePathAssessment,
+  ) => boolean,
 ): RunnerRunWindowActionAssessment | undefined {
   const isContinue =
     action.type === "continue_run" &&
@@ -69,18 +70,8 @@ export function runnerPreEncounterInstallAssessment(
     };
   const facts = currentPreEncounterInstallFacts(input, action);
   if (!facts) return reject("source_program_or_cost_binding_missing");
-  const { source, sourceCard, target } = facts;
-  // These legal normal installations remain playable; this closed current-path
-  // assessment does not invent their choice, lifecycle or payment outcome.
-  const targetCard = planningCardByDefinitionId(facts.targetDefinitionId);
-  if (
-    action.payload?.runnerProgramTrashBeforeInstall === true ||
-    action.payload?.selectedSubtype !== undefined ||
-    Number(action.payload?.runnerInstallPaymentHostedCredits ?? 0) !== 0 ||
-    targetCard?.engine.lifecycle?.on_install?.length ||
-    targetCard?.engine.virusCounter ||
-    targetCard?.engine.installCapabilities?.length
-  )
+  const { sourceCard, target } = facts;
+  if (!facts.quote.complete)
     return reject(
       "installation_outcome_requires_separate_choice_or_projection",
     );
@@ -88,53 +79,48 @@ export function runnerPreEncounterInstallAssessment(
     (sum, c) => sum + (c.credits ?? 0),
     0,
   );
-  if (
-    !Number.isSafeInteger(installCost) ||
-    installCost < 0 ||
-    installCost > input.playerView.own.credits
-  )
+  if (!Number.isSafeInteger(installCost) || installCost < 0)
     return reject("normal_credit_payment_not_bound");
   const rig = input.playerView.own.rig ?? [];
-  const installed: VisibleCard = {
-    ...target,
-    rezzed: true,
-    ...(typeof action.payload?.hostOnCardId === "string"
-      ? { hostedOn: action.payload.hostOnCardId }
-      : {}),
-  };
-  const preparedRig = [
-    ...rig.map((c) =>
-      c.instanceId === source.instanceId
-        ? { ...c, maintenance: true as const }
-        : c,
-    ),
-    installed,
-  ];
+  const projected = inputWithRunContinuationBoard(input, facts.quote.after);
+  projected.playerView.run = { ...run, ...facts.quote.runAfter };
+  projected.playerView.own.gripOrHq = projected.playerView.own.gripOrHq.filter(
+    (c) => c.instanceId !== target.instanceId,
+  );
+  const preparedRig = projected.playerView.own.rig!;
+  const afterServer = projected.playerView.servers.find(
+    (s) => s.id === server!.id,
+  )!;
   const path = server!.ice.slice(0, run.position.iceIndex + 1);
   if (path.some((c) => !c.known || c.rezzed !== true || !c.effectiveRunQuote))
     return reject("remaining_path_is_not_fully_public_and_rezzed");
   const runCredits = visibleRunnerRunOnlyCredits(run);
   const context = currentRunPathContext(input);
-  const budget = (credits: number, cards: VisibleCard[]) =>
-    runnerRunPathCreditBudgetWithVisiblePools(credits + runCredits, cards, {
+  const budget = (credits: number, cards: typeof rig, runOnlyCredits: number) =>
+    runnerRunPathCreditBudgetWithVisiblePools(credits + runOnlyCredits, cards, {
       liquidCredits: credits,
       excludeStealthCredits: context.excludeStealthTraceCredits === true,
     });
   const before = assessKnownRezzedIcePath(
     path,
     rig,
-    budget(input.playerView.own.credits, rig),
+    budget(input.playerView.own.credits, rig, runCredits),
     server!.root,
     input.playerView.opponent.credits,
     context,
   );
-  const after = assessKnownRezzedIcePath(
-    path,
+  const afterInstallBudget = budget(
+    projected.playerView.own.credits,
     preparedRig,
-    budget(input.playerView.own.credits - installCost, preparedRig),
-    server!.root,
-    input.playerView.opponent.credits,
-    context,
+    visibleRunnerRunOnlyCredits(projected.playerView.run),
+  );
+  const after = assessKnownRezzedIcePath(
+    afterServer.ice.slice(0, run.position.iceIndex + 1),
+    preparedRig,
+    afterInstallBudget,
+    afterServer.root,
+    projected.playerView.opponent.credits,
+    currentRunPathContext(projected),
   );
   if (
     !after.canReachAccess ||
@@ -147,11 +133,15 @@ export function runnerPreEncounterInstallAssessment(
   if (
     origin?.runRiskContract &&
     (!after.creditBudgetAfterPath ||
-      !preservesReserve({
-        cost: installCost + after.visibleBreakCost,
-        rig: preparedRig,
-        budget: after.creditBudgetAfterPath,
-      }))
+      !preservesReserve(
+        {
+          cost: installCost + after.visibleBreakCost,
+          rig: preparedRig,
+          budget: afterInstallBudget,
+        },
+        projected,
+        after,
+      ))
   )
     return reject("bound_run_reserve_is_not_preserved");
   const repairCredits = sourceCard!.engine.maintenance?.repair.credits;

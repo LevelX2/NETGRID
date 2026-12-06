@@ -1,7 +1,7 @@
 "use client";
 
 import { type CardDefinitionId } from "@netgrid/shared";
-import { useEffect, useId, useRef, useState } from "react";
+import { useContext, useEffect, useId, useRef, useState } from "react";
 import type { CSSProperties, ReactNode } from "react";
 import { useTranslations } from "use-intl/react";
 
@@ -31,6 +31,7 @@ import {
 } from "../cards/card-display-settings";
 import { useCardTooltipHover } from "../cards/useCardTooltipHover";
 import { chronicleCardTooltipContentMode } from "./chronicle-card-tooltip-model";
+import { ChronicleCardDetailContext } from "./chronicle-card-detail-context";
 
 type ChronicleTriggerCard = {
   catalogCardId: CardDefinitionId;
@@ -56,6 +57,7 @@ type ChronicleTriggerItem = {
 export function ChronicleCardTrigger({
   className,
   card,
+  cardDefinitionId,
   item,
   displayMode,
   disabled,
@@ -65,6 +67,7 @@ export function ChronicleCardTrigger({
 }: {
   className: string;
   card: ChronicleTriggerCard | null;
+  cardDefinitionId?: CardDefinitionId;
   item: ChronicleTriggerItem;
   displayMode: CardDisplayMode;
   disabled: boolean;
@@ -73,6 +76,12 @@ export function ChronicleCardTrigger({
   children: ReactNode;
 }) {
   const t = useTranslations("Chronicle.entry");
+  const cardDetailRequests = useContext(ChronicleCardDetailContext);
+  const catalogCardId = card?.catalogCardId ?? cardDefinitionId;
+  const detailsPending = Boolean(!card && catalogCardId && cardDetailRequests);
+  const detailFailed =
+    catalogCardId !== undefined &&
+    cardDetailRequests?.failedDetailIds.has(catalogCardId);
   const {
     hoverOpenDelayMs,
     mode: tooltipMode,
@@ -116,13 +125,14 @@ export function ChronicleCardTrigger({
   );
   const showImageTooltip = tooltipContentMode === "image";
   const tooltipEnabled =
-    Boolean(card) && !disabled && tooltipContentMode !== null;
+    !disabled &&
+    ((Boolean(card) && tooltipContentMode !== null) || detailsPending);
   const nativeTitle = tooltipEnabled ? undefined : title;
   const showTooltip = tooltipEnabled && (hover.visible || tooltipFocusVisible);
   const cardType = card?.type ?? "";
   const tooltipId =
-    tooltipEnabled && card
-      ? `chronicle-card-tooltip-${`${card.catalogCardId}-${item.id}`.replace(/[^A-Za-z0-9_-]/g, "-")}`
+    tooltipEnabled && catalogCardId
+      ? `chronicle-card-tooltip-${`${catalogCardId}-${item.id}`.replace(/[^A-Za-z0-9_-]/g, "-")}`
       : undefined;
   const tooltipOwnerId = `chronicle-card-tooltip-${tooltipViewId}`;
   const hasGeneratedImage = hasGeneratedCardArt(card?.catalogCardId);
@@ -254,8 +264,17 @@ export function ChronicleCardTrigger({
     );
   };
 
+  const requestMissingDetail = () => {
+    if (!card && catalogCardId !== undefined)
+      cardDetailRequests?.requestCardDetail(catalogCardId);
+  };
+
   const activateCardPreview = () => {
     if (disabled) return;
+    if (!card) {
+      requestMissingDetail();
+      return;
+    }
     onClick();
   };
 
@@ -268,7 +287,7 @@ export function ChronicleCardTrigger({
   useEffect(() => {
     if (!showTooltip) return;
     updateTooltipPlacement();
-  }, [showTooltip, tooltipMode]);
+  }, [showTooltip, tooltipMode, tooltipContentMode]);
 
   useEffect(() => {
     const closeWhenOtherTooltipOpens = (event: Event) => {
@@ -320,8 +339,10 @@ export function ChronicleCardTrigger({
       aria-describedby={tooltipId}
       onFocus={(event) => {
         updateTooltipPlacement();
-        if (tooltipEnabled && event.currentTarget.matches(":focus-visible"))
+        if (tooltipEnabled && event.currentTarget.matches(":focus-visible")) {
+          requestMissingDetail();
           setTooltipFocusVisible(true);
+        }
       }}
       onBlur={() => setTooltipFocusVisible(false)}
       onDoubleClick={(event) => {
@@ -330,13 +351,17 @@ export function ChronicleCardTrigger({
         activateCardPreview();
       }}
       onPointerEnter={(event) => {
-        if (tooltipEnabled) hover.open(event);
+        if (tooltipEnabled) {
+          requestMissingDetail();
+          hover.open(event);
+        }
       }}
       onPointerMove={(event) => {
         if (tooltipEnabled) hover.open(event);
       }}
       onPointerUp={(event) => {
         if (event.pointerType !== "touch" || disabled) return;
+        requestMissingDetail();
         updateTooltipPlacement();
         if (tooltipEnabled) openTouchTooltip();
         const now = Date.now();
@@ -350,7 +375,7 @@ export function ChronicleCardTrigger({
       onPointerLeave={hover.leave}
     >
       {children}
-      {showTooltip && tooltipId && card ? (
+      {showTooltip && tooltipId ? (
         <span
           ref={tooltipRef}
           className={`chronicleCardTooltip ${tooltipPlacement} mode-${tooltipMode}${showImageTooltip ? " imageOnly" : ""}${showTooltip ? " visible" : ""}`}
@@ -359,7 +384,14 @@ export function ChronicleCardTrigger({
           style={tooltipPositionStyle}
           onPointerEnter={(event) => hover.open(event, true)}
         >
-          {showImageTooltip ? (
+          {!card ? (
+            <>
+              <strong>{title}</strong>
+              <span role={detailFailed ? "alert" : "status"}>
+                {t(detailFailed ? "detailsLoadFailed" : "detailsLoading")}
+              </span>
+            </>
+          ) : showImageTooltip ? (
             <span
               className={`chronicleCardImageFrame ${showHardwareOverlay || showOperationOverlay ? "withOverlay" : ""}`}
             >

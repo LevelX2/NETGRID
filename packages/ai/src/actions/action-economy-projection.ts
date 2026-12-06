@@ -507,6 +507,29 @@ export function corpZoneTransitionProjectionStatus(
   candidate: ActionSemanticCandidate,
   action: LegalAction,
 ): CorpZoneTransitionProjectionStatus {
+  const result = corpActionZoneTransitionProjectionStatus(action);
+  if (result.status === "not_applicable") return result;
+  if (
+    candidate.sourceCardInstanceId !== action.source ||
+    candidate.actionId !== action.actionId ||
+    candidate.legalActionRef.actionId !== action.actionId ||
+    (candidate.stateVersion !== undefined &&
+      candidate.stateVersion !== action.expiresAtStateVersion) ||
+    (candidate.sourceDefinitionId !== undefined &&
+      candidate.sourceDefinitionId !==
+        action.payload?.corpZoneTransitionProjectionSourceDefinitionId)
+  )
+    return {
+      status: "malformed",
+      evidenceCode: "corp_zone_transition_projection_malformed_or_stale",
+    };
+  return result;
+}
+
+/** Same Engine fact validation for callers that have no semantic candidate. */
+export function corpActionZoneTransitionProjectionStatus(
+  action: LegalAction,
+): CorpZoneTransitionProjectionStatus {
   const payload = action.payload;
   const fields = [
     payload?.corpZoneTransitionProjectionSchemaVersion,
@@ -528,6 +551,8 @@ export function corpZoneTransitionProjectionStatus(
     payload?.corpZoneTransitionProjectionNetRdDelta,
     payload?.corpZoneTransitionProjectionNetRdConsumption,
     payload?.corpZoneTransitionProjectionVisibleDrawReplacementSourceCount,
+    payload?.corpZoneTransitionProjectionMandatoryBaseDrawCountAfter,
+    payload?.corpZoneTransitionProjectionMandatoryVirusDrawCountAfter,
   ];
   if (fields.every((value) => value === undefined)) {
     return { status: "not_applicable" };
@@ -549,6 +574,10 @@ export function corpZoneTransitionProjectionStatus(
     payload?.corpZoneTransitionProjectionNetRdConsumption;
   const visibleDrawReplacementSourceCount =
     payload?.corpZoneTransitionProjectionVisibleDrawReplacementSourceCount;
+  const mandatoryBaseDrawCountAfter =
+    payload?.corpZoneTransitionProjectionMandatoryBaseDrawCountAfter;
+  const mandatoryVirusDrawCountAfter =
+    payload?.corpZoneTransitionProjectionMandatoryVirusDrawCountAfter;
   const sourceCardInstanceId =
     payload?.corpZoneTransitionProjectionSourceCardInstanceId;
   const sourceDefinitionId =
@@ -558,10 +587,6 @@ export function corpZoneTransitionProjectionStatus(
   const actionId = payload?.corpZoneTransitionProjectionActionId;
   const kind = payload?.corpZoneTransitionProjectionKind;
   const resolution = payload?.corpZoneTransitionProjectionResolution;
-  const exactCandidateStateVersion =
-    candidate.stateVersion === undefined ||
-    candidate.stateVersion ===
-      payload?.corpZoneTransitionProjectionStateVersion;
   const validKind =
     kind === "draw_then_shuffle_one_hq_into_rd" ||
     kind === "draw_then_bottom_one_hq_into_rd" ||
@@ -574,16 +599,10 @@ export function corpZoneTransitionProjectionStatus(
     typeof payload.corpZoneTransitionProjectionComplete === "boolean" &&
     typeof sourceCardInstanceId === "string" &&
     sourceCardInstanceId === action.source &&
-    sourceCardInstanceId === candidate.sourceCardInstanceId &&
     typeof sourceDefinitionId === "number" &&
-    (candidate.sourceDefinitionId === undefined ||
-      sourceDefinitionId === candidate.sourceDefinitionId) &&
     stateVersion === action.expiresAtStateVersion &&
-    exactCandidateStateVersion &&
     timingPoint === action.timingPoint &&
     actionId === action.actionId &&
-    actionId === candidate.actionId &&
-    candidate.legalActionRef.actionId === action.actionId &&
     validKind &&
     (resolution === "guaranteed" ||
       resolution === "corp_deckout_before_completion") &&
@@ -597,6 +616,9 @@ export function corpZoneTransitionProjectionStatus(
     isExactInteger(netRdDelta) &&
     isExactNonNegativeInteger(netRdConsumption) &&
     isExactNonNegativeInteger(visibleDrawReplacementSourceCount) &&
+    isExactPositiveInteger(mandatoryBaseDrawCountAfter) &&
+    isExactNonNegativeInteger(mandatoryVirusDrawCountAfter) &&
+    mandatoryVirusDrawCountAfter < mandatoryBaseDrawCountAfter &&
     netHqDelta ===
       grossDrawCount -
         sourceHqConsumptionCount -
@@ -645,6 +667,8 @@ export function corpZoneTransitionProjectionStatus(
       netRdDelta,
       netRdConsumption,
       visibleDrawReplacementSourceCount,
+      mandatoryBaseDrawCountAfter,
+      mandatoryVirusDrawCountAfter,
     },
     evidenceCode: "corp_zone_transition_projection_engine_certified",
   };

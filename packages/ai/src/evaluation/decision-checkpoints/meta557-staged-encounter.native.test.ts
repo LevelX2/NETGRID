@@ -1,126 +1,151 @@
-import { readFileSync } from "node:fs";
-import { beforeEach, describe, expect, it } from "vitest";
-import {
-  applyAction,
-  getLegalActions,
-  getPlayerView,
-  hashGameState,
-} from "@netgrid/engine";
+import assert from "node:assert/strict";
+import { afterEach, describe, expect, it } from "vitest";
+import { hashGameState } from "@netgrid/engine";
 import { chooseAiAction } from "../../ai-runtime-public-entrypoints";
 import { buildAiDecisionInputDto } from "../../input-dto";
-import { resetResidentPlanPortfolioMemory } from "../../plans/resident-plan-portfolio-memory";
-import { buildPlanningStateIdentity } from "../../plans/turn-planning-contracts";
-import { restoreAiRuntimeCheckpoint } from "./runtime-checkpoint";
-import { toPublicEventForSide } from "../../../../engine/src/game/view/public-event-view";
 import { paidBreakPrecedesHarmlessResolution } from "../../runner/run-window/run-window-harmless-resolution";
 import { completeEncounterBreakerPayment } from "../../runner/run-window/run-window-encounter-payment";
-function original() {
-  return JSON.parse(
-    readFileSync(
-      new URL(
-        "../../../../../data/scenarios/ai-decision-checkpoints/cp-meta557-staged-encounter-original.json",
-        import.meta.url,
-      ),
-      "utf8",
-    ),
-  );
+import {
+  applyMeta557Step,
+  expectMeta557Replay,
+  meta557Window,
+  releaseMeta557Windows,
+  restoreMeta557Window,
+} from "./meta557-current-window.test-support";
+
+function current() {
+  return meta557Window("staged-encounter");
 }
-beforeEach(resetResidentPlanPortfolioMemory);
+afterEach(releaseMeta557Windows);
+
 describe("pairing557 staged harmless encounter resolution", () => {
   it.each([
     [false, false],
     [true, false],
     [false, true],
     [true, true],
-  ])("requotes real next group through DTO=%s resident=%s", (dto, resident) => {
-    const f = original();
+  ])("requotes real next group through DTO=%s restored=%s", (dto, restored) => {
+    const f = current();
     let state = f.state;
-    let input = f.native.input;
-    if (dto) input = { ...input, ...buildAiDecisionInputDto(input) };
-    input.planningStateIdentity = buildPlanningStateIdentity(input);
-    if (resident)
-      restoreAiRuntimeCheckpoint(
-        input,
-        input.ownDeckSnapshot.deckSnapshotId,
-        f.native.runtime,
-      );
-    const initialHash = hashGameState(state);
-    let selectedRoot: string | undefined;
+    const initial = structuredClone(state),
+      initialHash = hashGameState(state);
+    let root: string | undefined;
     for (let step = 0; step < 2; step++) {
+      let input = f.inputFor(state);
+      if (dto) input = { ...input, ...buildAiDecisionInputDto(input) };
+      const warm =
+        restored && step === 0 ? restoreMeta557Window(input) : undefined;
       const before = JSON.stringify(input),
-        r = chooseAiAction(input),
-        a = input.legalActions.find((a: any) => a.actionId === r.actionId);
-      expect(r.fallbackUsed).toBe(false);
-      expect(r.timeoutUsed).toBe(false);
+        decision = chooseAiAction(input);
+      expect(decision).toMatchObject({
+        fallbackUsed: false,
+        timeoutUsed: false,
+      });
       expect(JSON.stringify(input)).toBe(before);
-      expect(a?.type).toBe("continue_run");
-      expect(a?.costs).toEqual(step === 0 ? [] : [{ credits: 1 }]);
-      const pf = r.decisionDebug!.planFirstDecision!;
-      expect(pf.selectedPlan?.moduleId).toBe("runner.convert_run_window");
-      expect(pf.route).toMatchObject({
-        actionId: a.actionId,
+      const action = input.legalActions.find(
+        (a) => a.actionId === decision.actionId,
+      );
+      assert.ok(action);
+      expect(action.type).toBe("continue_run");
+      expect(action.costs).toEqual(step === 0 ? [] : [{ credits: 1 }]);
+      const trace = decision.decisionDebug?.planFirstDecision;
+      assert.ok(trace);
+      expect(trace.selectedPlan?.moduleId).toBe("runner.convert_run_window");
+      expect(trace.route).toMatchObject({
+        actionId: action.actionId,
         stateVersion: state.stateVersion,
       });
-      if (step === 0) selectedRoot = pf.rootPlanInstanceId;
-      else expect(pf.rootPlanInstanceId).toBe(selectedRoot);
-      if (!r.actionId) throw Error("Missing selected action");
-      const applied = applyAction(state, {
-        matchId: state.matchId,
-        side: "runner",
-        actionId: r.actionId,
-        clientKnownStateVersion: state.stateVersion,
+      expect(trace.executionOrigin).toMatchObject({
+        leafPlanInstanceId: trace.leafExecutorInstanceId,
+        stateVersion: state.stateVersion,
+        timingPoint: state.timingPoint,
       });
-      if (!applied.ok) throw Error(JSON.stringify(applied.error));
-      state = applied.state;
-      input = {
-        ...input,
-        playerView: { ...input.playerView, ...getPlayerView(state, "runner") },
-        legalActions: getLegalActions(state, "runner"),
-        eventTail: state.eventLog.map((e: any) =>
-          toPublicEventForSide(e, "runner"),
-        ),
-        decisionId: input.decisionId.split(":")[0] + ":" + state.stateVersion,
-        actionNumber: input.actionNumber + 1,
-      };
-      if (dto) input = { ...input, ...buildAiDecisionInputDto(input) };
-      input.planningStateIdentity = buildPlanningStateIdentity(input);
+      if (root === undefined) root = trace.rootPlanInstanceId;
+      else expect(trace.rootPlanInstanceId).toBe(root);
+      if (warm) {
+        expect(decision.actionId).toBe(warm.actionId);
+        expect(trace.rootPlanInstanceId).toBe(
+          warm.decisionDebug?.planFirstDecision?.rootPlanInstanceId,
+        );
+        expect(trace.leafExecutorInstanceId).toBe(
+          warm.decisionDebug?.planFirstDecision?.leafExecutorInstanceId,
+        );
+        expect(trace.route?.stepId).toBe(
+          warm.decisionDebug?.planFirstDecision?.route?.stepId,
+        );
+      }
+      state = applyMeta557Step(state, action, decision.selectedChoices);
     }
-    expect(state.runner.credits).toBe(8);
-    expect(state.runner.coreDamage).toBe(0);
-    expect(state.run.phase).toBe("movement");
-    expect(state.run.runId).toBe(f.state.run.runId);
-    expect(hashGameState(f.state)).toBe(initialHash);
+    expect(initial.runner.credits - state.runner.credits).toBe(1);
+    expect(state.runner.coreDamage).toBe(initial.runner.coreDamage);
+    expect(state.runner.grip).toEqual(initial.runner.grip);
+    expect(state.randomCounter).toBe(initial.randomCounter);
+    expect(state.run?.phase).toBe("movement");
+    expect(state.run?.runId).toBe(initial.run?.runId);
+    expect(hashGameState(initial)).toBe(initialHash);
+    expectMeta557Replay(initial, state);
   });
-  it("does not label a later-group action as a complete payment for this group", () => {
-    const f = original();
-    const a = f.native.input.legalActions.find(
-      (a: any) =>
-        a.type === "break_subroutine" && a.payload?.subroutineIndex === 2,
+  it("keeps a complete break quote separate from the current harmless resolution", () => {
+    const f = current();
+    const action = f.input.legalActions.find(
+      (a) => a.type === "break_subroutine" && a.payload?.subroutineIndex === 2,
     );
-    expect(completeEncounterBreakerPayment(f.native.input, a)).toBeUndefined();
+    assert.ok(action);
+    expect(paidBreakPrecedesHarmlessResolution(f.input, action)).toBe(true);
+    expect(completeEncounterBreakerPayment(f.input, action)).toMatchObject({
+      cost: 4,
+      cashCost: 4,
+    });
+    const decision = chooseAiAction(f.input);
+    const free = f.input.legalActions.find(
+      (a) => a.actionId === decision.actionId,
+    );
+    assert.ok(free);
+    expect(free).toMatchObject({ type: "continue_run", costs: [] });
+    const next = applyMeta557Step(f.state, free, decision.selectedChoices);
+    const input = f.inputFor(next);
+    const later = input.legalActions.find(
+      (a) => a.type === "break_subroutine" && a.payload?.subroutineIndex === 2,
+    );
+    assert.ok(later);
+    expect(paidBreakPrecedesHarmlessResolution(input, later)).toBe(false);
+    expect(completeEncounterBreakerPayment(input, later)).toMatchObject({
+      cost: 2,
+      cashCost: 2,
+    });
+    expectMeta557Replay(f.state, next);
   });
-  it.each(["certificate", "full-break", "paid-continue", "ends-run", "stale-certificate"])(
-    "preserves other obligations: %s",
-    (kind) => {
-      const f = original(),
-        i = f.native.input,
-        a = i.legalActions.find(
-          (a: any) =>
-            a.type === "break_subroutine" && a.payload?.subroutineIndex === 2,
-        ),
-        co = i.legalActions.find((a: any) => a.type === "continue_run");
-      expect(paidBreakPrecedesHarmlessResolution(i, a)).toBe(true);
-      if (kind === "certificate")
-        for (const b of i.legalActions)
-          delete b.payload?.breakSubroutinePurpose;
-      if (kind === "stale-certificate")
-        for (const b of i.legalActions)
-          if (b.payload?.breakSubroutinePurpose === "zero_damage_no_secondary_effect")
-            b.expiresAtStateVersion -= 1;
-      if (kind === "full-break") co.payload.encounterFullBreakDamage = 1;
-      if (kind === "paid-continue") co.costs = [{ credits: 1 }];
-      if (kind === "ends-run") co.payload.encounterWillEndRun = true;
-      expect(paidBreakPrecedesHarmlessResolution(i, a)).toBe(false);
-    },
-  );
+  it.each([
+    "certificate",
+    "full-break",
+    "paid-continue",
+    "ends-run",
+    "stale-certificate",
+  ])("preserves other obligations: %s", (kind) => {
+    const { input } = current();
+    const action = input.legalActions.find(
+      (a) => a.type === "break_subroutine" && a.payload?.subroutineIndex === 2,
+    );
+    const continuation = input.legalActions.find(
+      (a) => a.type === "continue_run",
+    );
+    assert.ok(action);
+    assert.ok(continuation?.payload);
+    expect(paidBreakPrecedesHarmlessResolution(input, action)).toBe(true);
+    if (kind === "certificate")
+      for (const offer of input.legalActions)
+        delete offer.payload?.breakSubroutinePurpose;
+    if (kind === "stale-certificate")
+      for (const offer of input.legalActions)
+        if (
+          offer.payload?.breakSubroutinePurpose ===
+          "zero_damage_no_secondary_effect"
+        )
+          offer.expiresAtStateVersion--;
+    if (kind === "full-break")
+      continuation.payload.encounterFullBreakDamage = 1;
+    if (kind === "paid-continue") continuation.costs = [{ credits: 1 }];
+    if (kind === "ends-run") continuation.payload.encounterWillEndRun = true;
+    expect(paidBreakPrecedesHarmlessResolution(input, action)).toBe(false);
+  });
 });

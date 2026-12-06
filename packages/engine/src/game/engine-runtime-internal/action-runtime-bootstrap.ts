@@ -1,9 +1,11 @@
+import { rezCard } from "../rez/rez-card";
+import { resumePendingCardEffectDraw } from "../card-implementation/resume-card-effect-draw";
+import { executeMaintenanceAction } from "../access/maintenance-access-protection";
 import { installCard } from "../install/install-card";
 import { handleRezActionExecution } from "../rez/rez-action-execution";
 import { handleBoardStateActionExecution } from "../board/board-state-action-execution";
 import { resolvePendingChoice } from "../choices/pending-choice-resolution";
 import { resumeHqUpgradeInstall } from "../install/hq-upgrade-install-sequence";
-import { rezCard } from "../rez/rez-card";
 import * as runtimePorts from "./runtime-port-bindings";
 import {
   quoteCorpRootRezCost,
@@ -367,6 +369,23 @@ export function configureActionRuntimeBootstrap({
   const legalActionHostComposition = configureLegalActionHostComposition({
     actions: {
       buildChoiceAction: runtimePorts.choiceAction,
+      cardPreparationForQuote: (state, action) => {
+        if (action.type === "install_card")
+          installCard(runtimePorts.installCardHost(state), action);
+        else if (action.type === "rez_card")
+          rezCard(
+            runtimePorts.rezCardHost(state),
+            action.source,
+            true,
+            action,
+            {
+              runContinuation: "none",
+            },
+          );
+        else if (action.type === "repair_card")
+          executeMaintenanceAction(state, action);
+        else throw Error("card_preparation_quote_action_unsupported");
+      },
       corpRunnerActionPaidWindowActions:
         runtimePorts.corpRunnerActionPaidWindowActions,
       runnerRunSpecialEffectActions: runtimePorts.runnerRunSpecialEffectActions,
@@ -428,6 +447,9 @@ export function configureActionRuntimeBootstrap({
       purgeableRunnerVirusCounterTotal,
     },
     hosts: {
+      installCardHost: runtimePorts.installCardHost,
+      encounterSpecialWindowHost:
+        runtimePorts.encounterSpecialWindowHostForState,
       corpMainActionGenerationHost:
         mainActionHostComposition.corpMainActionGenerationHost,
       runnerMainActionGenerationHost:
@@ -446,6 +468,11 @@ export function configureActionRuntimeBootstrap({
     actions: {
       applyAction: applyActionFromGame,
       afterPerformAction: (state, legalAction) => {
+        resumePendingCardEffectDraw(
+          cardImplementationRuntimeDeps,
+          state,
+          legalAction,
+        );
         if (
           state.trace?.status === "corp_bid" &&
           state.pendingChoice?.kind === "bid_amount" &&

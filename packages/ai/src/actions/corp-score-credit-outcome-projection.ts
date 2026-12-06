@@ -32,12 +32,14 @@ export function corpScoreCreditOutcomeProjection(
     typeof before === "number" &&
     Number.isSafeInteger(before) &&
     before >= 0 &&
-    typeof after === "number" &&
-    Number.isSafeInteger(after) &&
-    after >= 0 &&
-    typeof delta === "number" &&
-    Number.isSafeInteger(delta) &&
-    after - before === delta &&
+    (payload.corpScoreCreditOutcomeQuoteComplete === false ||
+      (payload.corpScoreCreditOutcomeQuoteComplete === true &&
+        typeof after === "number" &&
+        Number.isSafeInteger(after) &&
+        after >= 0 &&
+        typeof delta === "number" &&
+        Number.isSafeInteger(delta) &&
+        after - before === delta)) &&
     action.costs.every(
       (cost) => (cost.credits ?? 0) === 0 && (cost.clicks ?? 0) === 0,
     ) &&
@@ -51,6 +53,38 @@ export function corpScoreCreditOutcomeProjection(
       owner: "actions/corp-score-credit-outcome-projection",
     });
   }
+  if (payload.corpScoreCreditOutcomeQuoteComplete === false) {
+    const reason = payload.corpScoreCreditOutcomeQuoteUnknownReason;
+    if (
+      typeof reason !== "string" ||
+      ![
+        "compound_score_effect",
+        "credit_gain_replacement",
+        "engine_continuation",
+      ].includes(reason) ||
+      after !== undefined ||
+      delta !== undefined
+    )
+      throw new Error("corp_score_credit_outcome_unknown_reason_missing");
+    return {
+      schemaVersion: "action-economy-projection-v1",
+      kind: "immediate_liquid",
+      timing: "unknown",
+      creditRestriction: "general",
+      clickCost: 0,
+      creditCost: 0,
+      cardsDrawn: 0,
+      cardsConsumed: 0,
+      netHandDelta: 0,
+      repeatable: false,
+      reliability: "unknown",
+      source: "legal_action_payload",
+      confidence: "high",
+      evidence: ["corp_score_credit_outcome_unknown", reason],
+    };
+  }
+  if (typeof after !== "number" || typeof delta !== "number")
+    throw new Error("corp_score_credit_outcome_values_missing");
   return {
     schemaVersion: "action-economy-projection-v1",
     kind: "immediate_liquid",

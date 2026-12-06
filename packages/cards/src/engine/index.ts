@@ -1,4 +1,8 @@
 import type { CardDefinitionId } from "@netgrid/shared";
+export {
+  isCorpVirusRezCostRule,
+  successfulRunVirusTriggerMatches,
+} from "./virus-counter-rules";
 export type * from "./definition-types";
 export {
   activatedAbilityAtTiming,

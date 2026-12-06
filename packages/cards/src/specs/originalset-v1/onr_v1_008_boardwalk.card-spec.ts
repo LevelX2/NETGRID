@@ -11,7 +11,14 @@ export const cardSpec = {
   text: {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
-      "Whenever you make a successful run on HQ, give the Corp a Boardwalk counter. At the start of each of your turns, every two Boardwalk counters require the Corp to show you, at random, a card stored in HQ. If the Corp does not have enough cards stored in HQ, the Corp shows you as many cards as it has. The Corp may remove all Virus counters by forgoing its next three actions.",
+      "After each successful run on HQ, give the Corp a Boardwalk counter.\n\nAt the start of each of your turns, the Corp shows you one random HQ card for every two Boardwalk counters, or all cards in HQ if there are not enough.\n\n(The Corp may remove all Virus counters by forgoing its next three actions.)",
+    localizations: {
+      de: {
+        title: "Flaniermeile",
+        rulesText:
+          "Nach jedem erfolgreichen Run auf HQ erhält die Korp einen Boardwalk-Counter. Zu Beginn jedes deiner Züge zeigt sie dir für je zwei Boardwalk-Counter eine zufällige Karte aus HQ, höchstens alle dortigen Karten.\n\n(Die Korp darf alle Virus-Counter entfernen; dafür setzt sie ihre nächsten drei Aktionen aus.)",
+      },
+    },
   },
   rules: {
     schemaVersion: "card-rules-v1",
