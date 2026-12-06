@@ -60,9 +60,12 @@ try {
     if (card.type !== "operation") continue;
     const printing = getPublicPrintingView(entry.printingId);
     if (!printing?.collectorNumber?.trim() || printing.setId !== manifest.setId)
-      throw Error(`Missing or invalid printed collector number: ${entry.cardId}`);
+      throw Error(
+        `Missing or invalid printed collector number: ${entry.cardId}`,
+      );
     const printedCard = getPublicCardView(entry.cardId);
-    if (!printedCard) throw Error(`Missing canonical card text: ${entry.cardId}`);
+    if (!printedCard)
+      throw Error(`Missing canonical card text: ${entry.cardId}`);
     if (
       card.playCost?.kind !== "fixed" ||
       card.playCost.credits !== card.numeric.cost
@@ -100,11 +103,11 @@ try {
       );
       const temporary = path.join(
         assetRoot,
-        `generated-maintenance-window/${entry.printingId}-${locale}.render.png`,
+        `generated-maintenance-window/${entry.printingId}-${locale}.render.webp`,
       );
       await writeCardFace(page, face, temporary);
       const hash = sha(await readFile(temporary));
-      const file = `generated-maintenance-window/${entry.printingId}-${locale}-${hash.slice(0, 16)}.png`;
+      const file = `generated-maintenance-window/${entry.printingId}-${locale}-${hash.slice(0, 16)}.webp`;
       await writeFile(path.join(assetRoot, file), await readFile(temporary));
       await unlink(temporary);
       oldFiles.push(entry[locale].file);
@@ -149,7 +152,7 @@ const retained = new Set(
 );
 for (const old of oldFiles) {
   if (retained.has(old)) continue;
-  if (!/^generated-maintenance-window\/[a-z0-9_-]+\.png$/.test(old))
+  if (!/^generated-maintenance-window\/[a-z0-9_-]+\.webp$/.test(old))
     throw Error(`Unexpected old image path: ${old}`);
   await unlink(path.join(assetRoot, old));
 }

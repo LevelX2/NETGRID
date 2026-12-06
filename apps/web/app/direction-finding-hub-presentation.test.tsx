@@ -24,13 +24,16 @@ import { ChroniclePanel } from "../features/chronicle/ChroniclePanel";
 import { publicChronicleCardDefinitionIds } from "../features/chronicle/chronicle-public-card-ids";
 
 const messages = { de, en, fr };
-const presentations = {
-  726: { title: "Direction-Finding Hub" },
-  419: { title: "Netwatch Operations Office" },
-};
 it.each(["de", "en", "fr"] as const)(
   "renders native trace choices, income, overload and maintenance in %s for both sides",
   (locale) => {
+    const sourceName = locale === "de" ? "Peilzentrale" : "Direction-Finding Hub";
+    const traceSourceName =
+      locale === "de" ? "Netwatch-Einsatzzentrale" : "Netwatch Operations Office";
+    const presentations = {
+      726: { title: sourceName },
+      419: { title: traceSourceName },
+    };
     const f = startAgenda(main(2));
     const paid = select(f.state, "boost"),
       declined = select(f.state, "pass");
@@ -57,7 +60,7 @@ it.each(["de", "en", "fr"] as const)(
       ).toContain("+3");
       expect(
         choiceOptionPresentationLabel(choice, boost, locale, presentations),
-      ).toContain("Direction-Finding Hub");
+      ).toContain(sourceName);
       const pass = choice.options.find((o) => o.value === "pass")!;
       expect(
         choiceOptionPresentationLabel(choice, pass, locale, presentations),
@@ -106,11 +109,11 @@ it.each(["de", "en", "fr"] as const)(
             />
           </IntlProvider>,
         );
-        expect(html, kind + ":" + side).toContain("Direction-Finding Hub");
+        expect(html, kind + ":" + side).toContain(sourceName);
         expect(html.match(/class="chronicleEntry /g)).toHaveLength(1);
         expect(html).not.toContain(f.sources[0]!);
         if (kind === "offered" || kind === "paid" || kind === "declined")
-          expect(item.title).toContain("Netwatch Operations Office");
+          expect(item.title).toContain(traceSourceName);
         if (kind === "paid") {
           expect(item.title).toContain("+3");
           expect(item.title).toContain("2 → 5");
