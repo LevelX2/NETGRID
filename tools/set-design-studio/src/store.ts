@@ -6816,18 +6816,34 @@ export class StudioStore {
     kind: "mutation" | "heartbeat",
   ): T {
     const started = performance.now();
+    let phaseStarted = started;
+    type Phase = "lock" | "work" | "commit";
+    let phase: Phase = "lock";
+    const timings: Partial<Record<Phase, number>> = {};
+    const mark = (next: Phase) => {
+      const time = performance.now();
+      timings[phase] = Math.round(time - phaseStarted);
+      phaseStarted = time;
+      phase = next;
+    };
+    let renewedExpiry: number | null = null;
+    let committed = false;
     let begun = false;
     try {
       this.db.exec("BEGIN IMMEDIATE");
       begun = true;
+      mark("work");
       const owner = this.readMeta<Owner>("owner");
       ensure(
-        owner?.generation === this.generation &&
-          (kind === "heartbeat" || owner.expiresAt > this.now()),
+        owner?.generation === this.generation && owner.expiresAt > 0,
         "LOST_CONTROLLER_LEASE",
         "Controller-Lease verloren; Mutation verweigert.",
         409,
       );
+      // Expiration lets a successor contend; it does not replace this
+      // generation. Reacquire under the writer lock before domain work.
+      // A slow COMMIT must not revoke an owner that nobody has replaced.
+      if (owner.expiresAt <= this.now()) this.writeMeta("owner", this.owner());
       const result = operation();
       const currentOwner = this.readMeta<Owner>("owner");
       ensure(
@@ -6838,24 +6854,41 @@ export class StudioStore {
       );
       // The write lock fences successors. Stamp liveness after the potentially
       // large data write, preserving an explicit close's released owner.
-      if (currentOwner.expiresAt !== 0) this.writeMeta("owner", this.owner());
+      if (currentOwner.expiresAt !== 0) {
+        const renewed = this.owner();
+        renewedExpiry = renewed.expiresAt;
+        this.writeMeta("owner", renewed);
+      }
+      mark("commit");
       this.db.exec("COMMIT");
+      timings.commit = Math.round(performance.now() - phaseStarted);
+      committed = true;
       return result;
     } catch (error) {
       if (begun && this.db.isTransaction) this.db.exec("ROLLBACK");
       throw error;
     } finally {
       const durationMs = Math.round(performance.now() - started);
-      if (durationMs >= 1000)
+      if (durationMs >= 1000) {
+        if (timings[phase] === undefined)
+          timings[phase] = Math.round(performance.now() - phaseStarted);
         console.error(
           JSON.stringify({
             code: "STUDIO_SYNC_TRANSACTION_SLOW",
             pid: this.pid,
             durationMs,
+            kind,
+            timings,
+            committed,
+            leaseRemainingMsAfterCommit:
+              committed && renewedExpiry !== null
+                ? renewedExpiry - this.now()
+                : null,
             callsite: new Error().stack?.split("\n").slice(1, 5),
             heapUsed: process.memoryUsage().heapUsed,
           }),
         );
+      }
     }
   }
   /** Internal execution state; no card, project or history projections. */
@@ -8120,9 +8153,8 @@ export class StudioStore {
     );
   }
   heartbeat(): void {
-    // Expiration lets a successor contend. Renewal is still owned by this
-    // generation until a successor actually replaces it under the same lock.
-    // Ordinary data mutations continue to require a fresh lease.
+    // Both renewal and mutations reacquire an unchanged generation under the
+    // writer lock. A successor's generation always fences the previous owner.
     this.ownedDatabaseTransaction(() => {}, "heartbeat");
   }
   claim(environment: unknown): { task: Task; input: AgentInput } | null {
