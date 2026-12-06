@@ -972,10 +972,9 @@ der [Studiovertrag](../set-design/studio-contract.md) und das
   zu frühe Angebot ab; das zulässige Runfenster funktioniert. Die gemeinsame
   Angebotsprojektion muss die vorhandene Lifecycle-Bedingung berücksichtigen.
 - Die fortlaufende Stichprobe zur Engine-/KI-Generik hat bislang die Karten
-  627, 629, 633, 637, 642, 657, 661, 663, 664, 666, 668, 670, 675, 679, 680,
-  681, 683, 686, 688, 689, 696, 700, 702, 703, 708, 710, 711, 712, 713, 714,
-  717, 718, 720, 721 und
-  722 erfasst. Weitere
+  627, 629, 633, 637, 638, 642, 649, 657, 661, 663, 664, 666, 668, 670,
+  671, 672, 675, 679, 680, 681, 682, 683, 686, 688, 689, 696, 700, 702,
+  703, 708, 710, 711, 712, 713, 714, 717, 718, 720, 721 und 722 erfasst. Weitere
   zufällige Ziehungen schließen diese IDs aus; offene Befunde führen die
   jeweiligen aktuellen Planverträge.
   Kavitation verwendet die gemeinsame Runzahlung, frische Restpfadfakten und
@@ -993,6 +992,17 @@ der [Studiovertrag](../set-design/studio-contract.md) und das
   Der Brechstangen-Negativtest verwendet einen echten ICE-Wechsel.
   Mechanik, Grenzen und native Nachweise führt der
   [Runner-Planvertrag](../architecture/ai/runner-plan-contracts.md#zielgebundene-begegnungsstärke-und-geordnete-ziehsteuer).
+  Die nächste zufällige Fünferstichprobe umfasst Kalibrierstation 672,
+  Helix R-4 671, Wir nennen das Effizienz 638, Nur noch eine Datei 682 und
+  Einmal einschalten, bitte 649. Alle fünf verwenden deklarative CardSpecs
+  und gemeinsame Engine-Owner. Offen sind die funktionale HQ-Installation
+  des sortengebundenen Rezrabatts und die Bewertung unterschiedlicher
+  Spenderverluste bei Helix; native Gegenfälle und Korrekturgrenzen führt der
+  [Corp-Planvertrag](../architecture/ai/corp-plan-contracts.md#offener-installationspfad-für-sortengebundene-rezrabatte).
+  Bei den übrigen drei Karten ergibt sich kein neuer funktionaler Befund.
+  Ein mitgelaufener Test der mobilen Verteidigung 652 wählt schon im
+  unveränderten Eingabestand `end_turn` statt des erwarteten Rez; dieser
+  unabhängige Baselinefehler bleibt getrennt.
 - [Planung für GitHub-Fehlermeldungen aus NETGRID](../architecture/live-match/github-bug-reporting-plan.md)
   mit lokalem ZIP-Fehlerbericht auf Basis der kompakten Laufzeit-IDs und
   manuell eingereichtem GitHub-Issue als Meldeweg für V1.0.
