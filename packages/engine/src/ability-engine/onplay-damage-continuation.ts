@@ -11,7 +11,7 @@ export function resumeOnPlayCardImplementationAfterDamage(
   const continuation = state.pendingOnPlayDamageContinuation;
   if (!continuation) throw new Error("on_play_damage_continuation_missing");
   if (
-    state.pendingChoice ||
+    (state.pendingChoice && !state.pendingFirstDamageRewards) ||
     state.eventModificationWindow ||
     state.replacementWindow
   )
@@ -29,38 +29,42 @@ export function resumeOnPlayCardImplementationAfterDamage(
 
   // The damage owner already resolved prevention/replacement and randomness.
   // A replacement is not an actual damage result.
-  if (legalAction.payload?.damageResolved === true) {
-    const { damageAmount, cardsTrashed, damageType } = legalAction.payload;
-    if (
-      typeof damageAmount !== "number" ||
-      !Number.isInteger(damageAmount) ||
-      damageAmount < 0 ||
-      typeof cardsTrashed !== "number" ||
-      !Number.isInteger(cardsTrashed) ||
-      cardsTrashed < 0 ||
-      damageType !== effect.damageType
+  if (!continuation.damageResolved) {
+    if (legalAction.payload?.damageResolved === true) {
+      const { damageAmount, cardsTrashed, damageType } = legalAction.payload;
+      if (
+        typeof damageAmount !== "number" ||
+        !Number.isInteger(damageAmount) ||
+        damageAmount < 0 ||
+        typeof cardsTrashed !== "number" ||
+        !Number.isInteger(cardsTrashed) ||
+        cardsTrashed < 0 ||
+        damageType !== effect.damageType
+      )
+        throw new Error("on_play_damage_result_invalid");
+      deps.appendResolvedEffectsToPayload(legalAction, [
+        {
+          effectId: `${definition.id}.effect.${continuation.damageEffectIndex}.damage`,
+          kind: "damage",
+          visibility: effect.visibility,
+          side: "runner",
+          amount: damageAmount,
+          cardsTrashed,
+          damageType: effect.damageType,
+          preventable: true,
+          reason: "card_resolver",
+          sourceDefinitionId: definition.id,
+          sourceTitle: definition.title,
+        },
+      ]);
+    } else if (
+      legalAction.payload?.originalEventType !== "damage" ||
+      legalAction.payload.replacementOutcome !== "replaced"
     )
-      throw new Error("on_play_damage_result_invalid");
-    deps.appendResolvedEffectsToPayload(legalAction, [
-      {
-        effectId: `${definition.id}.effect.${continuation.damageEffectIndex}.damage`,
-        kind: "damage",
-        visibility: effect.visibility,
-        side: "runner",
-        amount: damageAmount,
-        cardsTrashed,
-        damageType: effect.damageType,
-        preventable: true,
-        reason: "card_resolver",
-        sourceDefinitionId: definition.id,
-        sourceTitle: definition.title,
-      },
-    ]);
-  } else if (
-    legalAction.payload?.originalEventType !== "damage" ||
-    legalAction.payload.replacementOutcome !== "replaced"
-  )
-    throw new Error("on_play_damage_completion_missing");
+      throw new Error("on_play_damage_completion_missing");
+    continuation.damageResolved = true;
+  }
+  if (state.pendingFirstDamageRewards && !state.winner) return;
   delete state.pendingOnPlayDamageContinuation;
   if (state.winner) return;
   executeOnPlayCardImplementationAbility(

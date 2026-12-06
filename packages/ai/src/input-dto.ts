@@ -3874,7 +3874,8 @@ function sanitizeVisibleChoiceRequest(
       const normalDraw =
         playerViewSide === "runner" &&
         choice.side === "runner" &&
-        choice.source === "maintenance.normal_completion_draw" &&
+        (choice.source === "maintenance.normal_completion_draw" ||
+          choice.source === "damage.first_suffered_draw") &&
         option.id === "draw";
       let runnerDrawProjection: typeof option.runnerDrawProjection;
       if (normalDraw) {

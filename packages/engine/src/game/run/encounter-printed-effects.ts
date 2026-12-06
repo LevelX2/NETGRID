@@ -234,6 +234,7 @@ export function resolvePrintedDamageSubroutine(
   return {
     handled: true,
     damageSummary: summary,
+    suspended: !!host.state.pendingChoice,
     damageType,
     damageAmount,
     stateChanged: true,
@@ -361,6 +362,7 @@ export function resolvePrintedRandomDamageSubroutine(
   return {
     handled: true,
     damageSummary: summary,
+    suspended: !!host.state.pendingChoice,
     dieRoll,
     damageType,
     damageAmount,

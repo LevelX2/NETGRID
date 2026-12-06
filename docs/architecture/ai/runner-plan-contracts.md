@@ -2346,8 +2346,11 @@ Die Kartenprojektion führt den optionalen Wartungsnachschub mit dem Timing
 `after_normal_maintenance` und der Bedingung eines abgeschlossenen normalen
 Wartungsvorgangs. Die Metadaten behaupten keinen sofortigen Kartenzuwachs.
 
-Die optionale Ziehwahl nach dem ersten normalen Wartungsabschluss gehört
-diesem Owner. `hand-development/normal-maintenance-draw.ts` übernimmt das
+Die optionale Ziehwahl nach dem ersten normalen Wartungsabschluss sowie nach
+dem ersten tatsächlich erlittenen Schaden eines Seitenzuges gehört diesem Owner.
+Der Schadensauslöser und seine Quellenbindung bleiben ausschließlich bei der
+Engine; der Plan konsumiert das aktuelle Fenster auch während eines Runs oder
+im Korpzug. `hand-development/normal-maintenance-draw.ts` übernimmt das
 tatsächlich geöffnete Enginefenster mit Quelle, vollständiger Optionsmenge,
 Action-ID und StateVersion als aktuelle Development-Route. Es bindet Ziehen
 bei positivem Engine-gequotetem Handzuwachs und finanzierbaren sichtbaren

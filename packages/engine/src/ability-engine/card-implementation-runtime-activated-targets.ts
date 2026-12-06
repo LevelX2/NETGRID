@@ -1,5 +1,8 @@
 import { hostedCreditAdditionAmount } from "./hosted-credit-amount";
-import { advancementSourceContext, quoteAdvancementDistribution } from "../mechanics/advancement-distribution";
+import {
+  advancementSourceContext,
+  quoteAdvancementDistribution,
+} from "../mechanics/advancement-distribution";
 /** Bind hidden ICE by its public fort position; never export its private instance ID. */
 export function boundExposeIceTarget(
   state: GameState,
@@ -237,7 +240,10 @@ export function activatedAbilityPayload(
     ...(ability.effects.length === 1 &&
     ability.effects[0]?.kind === "draw_cards" &&
     directCardDraw > 0
-      ? { cardImplementationEffectKind: "draw_cards" }
+      ? {
+          cardImplementationEffectKind: "draw_cards",
+          drawCardsRequestedAmount: directCardDraw,
+        }
       : {}),
     ...(directCardDraw > 0
       ? {

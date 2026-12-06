@@ -1186,6 +1186,7 @@ export type ChoicePresentationKey =
   | "encounter_counter_subroutine"
   | "encounter_strength_counter"
   | "normal_maintenance_draw"
+  | "first_damage_draw"
   | "normal_advance_reward"
   | "runner_draw_install"
   | "printed_subroutine_mode"
@@ -3012,6 +3013,26 @@ export type GameState = {
   }>;
   /** First maintenance entry is tracked even before a reward agenda is scored. */
   maintenanceEntryThisTurn?: { turnSerial: number; controllers: Side[] };
+  /** First actual damage event, including turns without an active reward source. */
+  firstRunnerDamageThisTurn?: { turnSerial: number; damageId: string };
+  pendingFirstDamageRewards?: {
+    turnSerial: number;
+    damageId: string;
+    returnActiveSide: Side;
+    resumeTurn?: "runner_start" | "runner_end";
+    remaining: Array<{
+      sourceCardId: CardInstanceId;
+      sourceDefinitionId: CardDefinitionId;
+      amount: number;
+    }>;
+    drawing?: {
+      sourceCardId: CardInstanceId;
+      sourceDefinitionId: CardDefinitionId;
+      amount: number;
+      drawnCount: number;
+      drawSequenceId?: number;
+    };
+  };
   /** Completed normal maintenance, including turns with no reward source. */
   normalMaintenanceThisTurn?: { turnSerial: number; controllers: Side[] };
   /** First actual basic Advance inside each fort, regardless of reward sources. */
@@ -3174,6 +3195,8 @@ export type GameState = {
     effectIndex: number;
     damageStepIndex: number;
     nextStepIndex: number;
+    /** Damage was published before a post-damage reaction suspended the steps. */
+    damageResolved?: true;
     accessZone: "installed" | "hq" | "rd" | "archives";
   };
   pendingTraceProgramTrashContinuation?: {
@@ -3207,6 +3230,7 @@ export type GameState = {
     damageEffectIndex: number;
     nextEffectIndex: number;
     creditGainOrdinal: number;
+    damageResolved?: true;
   };
   pendingDamageFollowup?: {
     kind: "trash_corp_source";

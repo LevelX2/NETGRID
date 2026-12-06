@@ -1,5 +1,8 @@
 import { resolveHostedCreditWithdrawal } from "../../ability-engine/hosted-credit-withdrawal";
-import { resolveSuccessfulRunTagCredits, resumeSuccessfulRunTagCredits } from "../run/successful-run-tag-credits";
+import {
+  resolveSuccessfulRunTagCredits,
+  resumeSuccessfulRunTagCredits,
+} from "../run/successful-run-tag-credits";
 import { resolveRunnerDrawInstall } from "../install/runner-draw-install";
 import { resolveHqUpgradeInstall } from "../install/hq-upgrade-install-sequence";
 import { parseRunIdToken } from "@netgrid/shared";
@@ -9,6 +12,7 @@ import {
   resumeSuccessfulRunTagToll,
 } from "../run/successful-run-tag-toll";
 import { resolveNormalMaintenanceDrawChoice } from "../turn/normal-maintenance-rewards";
+import { resolveFirstDamageDrawChoice } from "../damage/first-damage-rewards";
 import {
   finishCorpHandArchiveDraw,
   resolveCorpHandArchiveChoice,
@@ -86,6 +90,7 @@ import {
   applyCorpStartOfTurnEffects,
   openCorpStartTurnRestrictedActionOffers,
   resumeEndTurnAfterTagPrevention,
+  resumeRunnerEndTurnAfterDamage,
   resumeRunnerDrawSequenceAfterTagPrevention,
   resumeStartOfTurnAfterTagPrevention,
   resolveFortCapacityCleanupChoice,
@@ -605,7 +610,10 @@ export function createPendingChoiceRuntimeHosts(
         return;
       case "successful_run_tag_credit":
         resumeSuccessfulRunTagCredits(state, legalAction, () => {
-          enterAccessFromSuccessfulRun(deps.runAccessTransitionHost(state), legalAction);
+          enterAccessFromSuccessfulRun(
+            deps.runAccessTransitionHost(state),
+            legalAction,
+          );
         });
         return;
       case "successful_run_access_replacement":
@@ -897,6 +905,11 @@ export function createPendingChoiceRuntimeHosts(
         resolveStrategicPlanningGroupDrawChoice,
         resolveCrashEverettDrawChoice: deps.resolveCrashEverettDrawChoice,
         resolveRunnerDrawSequenceChoice: deps.resolveRunnerDrawSequenceChoice,
+        resolveFirstDamageDrawChoice: (state, action, playerAction) =>
+          resolveFirstDamageDrawChoice(state, action, playerAction, {
+            drawRunnerCards: deps.drawRunnerCards,
+            applyRunnerDrawSummaryPayload: deps.applyRunnerDrawSummaryPayload,
+          }),
         resolveNormalMaintenanceDrawChoice: (state, action, playerAction) =>
           resolveNormalMaintenanceDrawChoice(state, action, playerAction, {
             drawRunnerCards: deps.drawRunnerCards,
@@ -1230,9 +1243,17 @@ export function createPendingChoiceRuntimeHosts(
           );
         },
         resolveSuccessfulRunTagCredits: (state, legalAction, playerAction) =>
-          resolveSuccessfulRunTagCredits(state, legalAction, playerAction, () => {
-            enterAccessFromSuccessfulRun(deps.runAccessTransitionHost(state), legalAction);
-          }),
+          resolveSuccessfulRunTagCredits(
+            state,
+            legalAction,
+            playerAction,
+            () => {
+              enterAccessFromSuccessfulRun(
+                deps.runAccessTransitionHost(state),
+                legalAction,
+              );
+            },
+          ),
         resolveSuccessfulRunCreditReplacementChoice: (
           state,
           legalAction,
@@ -1286,6 +1307,7 @@ export function createPendingChoiceRuntimeHosts(
           deps.resolveCardImplementationMoveAdvancementChoice,
       },
       turn: {
+        resumeRunnerEndTurnAfterDamage,
         resolveCorpStartOfTurnOrderChoice:
           deps.resolveCorpStartOfTurnOrderChoice,
         resolveCorpStartOfTurnRezChoice: deps.resolveCorpStartOfTurnRezChoice,

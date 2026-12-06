@@ -624,8 +624,10 @@ export function executeCardImplementationAccessEffectStep(
           damageStepIndex: index,
           nextStepIndex: index + 1,
           accessZone: cardImplementationAccessZone(host, cardId),
+          ...(legalAction.payload?.damageResolved === true
+            ? { damageResolved: true as const }
+            : {}),
         };
-        return;
       }
       if (legalAction.payload?.damageResolved === true) {
         resolvedEffects.push({
@@ -670,8 +672,10 @@ export function executeCardImplementationAccessEffectStep(
           damageStepIndex: index,
           nextStepIndex: index + 1,
           accessZone: cardImplementationAccessZone(host, cardId),
+          ...(legalAction.payload?.damageResolved === true
+            ? { damageResolved: true as const }
+            : {}),
         };
-        return;
       }
       if (legalAction.payload?.damageResolved === true) {
         resolvedEffects.push({

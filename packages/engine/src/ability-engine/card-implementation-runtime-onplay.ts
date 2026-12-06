@@ -65,6 +65,7 @@ export function executeOnPlayCardImplementationAbility(
   let effectSuspended = false;
   let runnerDrawSuspended = false;
   let damageSuspended = false;
+  let damageResolved = false;
   const effectPayload =
     continuation?.originalActionPayload ?? legalAction.payload;
   let runnerTagsBeforeSuspendedEffect = state.runner.tags;
@@ -130,7 +131,9 @@ export function executeOnPlayCardImplementationAbility(
           amount,
           deps.mustInstance(state.cardInstances, cardId).controller,
         );
-        damageSuspended = !damage.resolved;
+        damageResolved = damage.resolved;
+        damageSuspended =
+          !damage.resolved || Boolean(state.pendingFirstDamageRewards);
         return damage;
       },
       unpreventableDamageRunner: (damageType, amount) =>
@@ -469,6 +472,7 @@ export function executeOnPlayCardImplementationAbility(
         damageEffectIndex: result.suspendedAtEffectIndex,
         nextEffectIndex: result.suspendedAtEffectIndex + 1,
         creditGainOrdinal: result.creditGainOrdinal,
+        ...(damageResolved ? { damageResolved: true as const } : {}),
       };
       return;
     }

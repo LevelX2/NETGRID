@@ -134,6 +134,45 @@ export function applyPublicCardAbilityContext(
       );
     }
   }
+  const damageDraw = legalAction.payload;
+  if (
+    damageDraw?.firstDamageDrawOpenedSourceDefinitionId !== undefined ||
+    damageDraw?.firstDamageDrawStatus !== undefined
+  ) {
+    for (const key of [
+      "firstDamageDrawOpenedSourceDefinitionId",
+      "firstDamageDrawSourceDefinitionId",
+    ] as const) {
+      const value = damageDraw[key];
+      if (value !== undefined) {
+        if (!isCardDefinitionId(value))
+          throw Error("public_first_damage_identity_invalid");
+        context[key] = value;
+      }
+    }
+    for (const key of [
+      "firstDamageDrawOfferedAmount",
+      "firstDamageDrawnCount",
+    ] as const) {
+      const value = damageDraw[key];
+      if (value !== undefined) {
+        if (!Number.isSafeInteger(value) || Number(value) < 0)
+          throw Error("public_first_damage_count_invalid");
+        context[key] = value;
+      }
+    }
+    if (damageDraw.firstDamageDrawDecision === true)
+      context.firstDamageDrawDecision = true;
+    if (damageDraw.firstDamageDrawStatus !== undefined) {
+      if (
+        !["declined", "pending", "completed"].includes(
+          String(damageDraw.firstDamageDrawStatus),
+        )
+      )
+        throw Error("public_first_damage_status_invalid");
+      context.firstDamageDrawStatus = damageDraw.firstDamageDrawStatus;
+    }
+  }
   const maintenance = legalAction.payload;
   if (
     maintenance?.normalMaintenanceDrawOpenedSourceDefinitionId !== undefined ||

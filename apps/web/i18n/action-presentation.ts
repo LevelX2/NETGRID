@@ -412,6 +412,8 @@ const EN_ACTION_PRESENTATION_MESSAGES = {
     "Install up to 1 program or hardware from your hand at its normal cost, without another action?",
   choicePromptNormalMaintenanceDraw:
     "Draw {amount} cards after the first normal maintenance of your turn?",
+  choicePromptFirstDamageDraw:
+    "Draw {amount} cards after the first damage suffered this turn?",
   choiceEncounterAugmentationAdd: "Add subroutine for {amount} wear counter",
   choiceEncounterAugmentationDecline: "Leave unchanged",
   choiceEncounterAugmentationAddHint:
@@ -984,6 +986,8 @@ const DE_ACTION_PRESENTATION_MESSAGES: Record<
     "Bis zu 1 Programm oder Hardware aus deiner Hand zu normalen Kosten ohne weitere Aktion installieren?",
   choicePromptNormalMaintenanceDraw:
     "Nach der ersten normalen Wartung deines Zugs {amount} Karten ziehen?",
+  choicePromptFirstDamageDraw:
+    "Nach dem ersten erlittenen Schaden dieses Zugs {amount} Karten ziehen?",
   choiceEncounterAugmentationAdd: "Subroutine für {amount} Verschleißmarker",
   choiceEncounterAugmentationDecline: "Unverändert lassen",
   choiceEncounterAugmentationAddHint:
@@ -1562,6 +1566,8 @@ const FR_ACTION_PRESENTATION_MESSAGES: Record<
     "Installer jusqu’à 1 programme ou matériel de votre main à son coût normal, sans action supplémentaire ?",
   choicePromptNormalMaintenanceDraw:
     "Piocher {amount} cartes après la première maintenance normale de votre tour ?",
+  choicePromptFirstDamageDraw:
+    "Piocher {amount} cartes après les premiers dégâts subis ce tour-ci ?",
   choiceEncounterAugmentationAdd:
     "Ajouter la routine pour {amount} marqueur de tension",
   choiceEncounterAugmentationDecline: "Ne rien changer",

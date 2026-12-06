@@ -3,6 +3,7 @@ import {
   isAdvancementPlacementEffect,
 } from "./chronicle-advancement-placement";
 import { trashProtectionOutcomes } from "./chronicle-trash-protection";
+import { firstDamageDrawPresentation } from "./chronicle-first-damage-draw";
 import {
   cardDefinitionIdValue,
   cardDefinitionIdsFromCsv,
@@ -70,6 +71,22 @@ export function chronicleEventDetail(
     return { title: parts.join(" · "), category: "card", visibility: "public" };
   }
   const action = string(p.actionType) ?? event.type;
+  if (p.firstDamageDrawDecision === true) {
+    const result = firstDamageDrawPresentation(
+      p,
+      context.cardPresentationsById,
+      t,
+    ).result;
+    if (!result) throw Error("chronicle_first_damage_draw_result_missing");
+    return {
+      title: result.text,
+      category: "card",
+      visibility: "public",
+      cardDefinitionId: result.id,
+      cardTitle: result.source,
+      chips: [result.source],
+    };
+  }
   const ability = payloadAbilityId(p);
   const hidden = string(p.hiddenZoneAction);
   const n = (...keys: string[]) => firstNumber(p, keys);
@@ -83,6 +100,8 @@ export function chronicleEventDetail(
     "encounterAugmentationSourceDefinitionId",
     "sourceDefinitionId",
     "cardDefinitionId",
+    "accessEffectSourceDefinitionId",
+    "ambushDefinitionId",
   );
   const name = (id: CardDefinitionId | undefined) =>
     publicCardTitle(id, context.cardPresentationsById);
@@ -2056,27 +2075,47 @@ export function chronicleEventDetail(
     )
       throw Error("chronicle_damage_window_binding_missing");
     const sources = titles("damagePreventionSourceDefinitionIds").join(", ");
-    if (s("eventModificationKind") === "prevent" && sources)
-      return say(
-        "damagePreventionOpened",
-        {
-          amount,
-          damage: t(`damageType.${damageType}`),
-          sources,
-        },
-        undefined,
-        "danger",
-      );
-    return say(
-      "damageModificationOpened",
-      {
-        amount,
-        damage: t(`damageType.${damageType}`),
-        target: t(`side.${affectedSide}`),
-      },
-      undefined,
-      "danger",
+    const opening =
+      s("eventModificationKind") === "prevent" && sources
+        ? say(
+            "damagePreventionOpened",
+            {
+              amount,
+              damage: t(`damageType.${damageType}`),
+              sources,
+            },
+            undefined,
+            "danger",
+          )
+        : say(
+            "damageModificationOpened",
+            {
+              amount,
+              damage: t(`damageType.${damageType}`),
+              target: t(`side.${affectedSide}`),
+            },
+            undefined,
+            "danger",
+          );
+    if (
+      action !== "resolve_choice" ||
+      s("actor") !== "corp" ||
+      !Object.hasOwn(p, "ambushPaidCost")
+    )
+      return opening;
+    const accessSource = name(
+      d("accessEffectSourceDefinitionId", "ambushDefinitionId"),
     );
+    const paid = n("ambushPaidCost");
+    if (
+      !accessSource ||
+      paid === undefined ||
+      !Number.isSafeInteger(paid) ||
+      paid < 0
+    )
+      throw Error("chronicle_access_damage_payment_binding_missing");
+    const payment = say("ambushPaid", { source: accessSource, amount: paid });
+    return { ...opening, title: payment.title + " · " + opening.title };
   }
   if (s("imminentEventType") === "add_tag" && s("eventModificationDecision")) {
     const preventionId =
@@ -3104,6 +3143,14 @@ export function chronicleEventSupplement(
   const lines: string[] = [];
   const outcomes: string[] = trashProtectionOutcomes(p, context);
   let hasCompactOutcomes = false;
+  const damageDraw = firstDamageDrawPresentation(
+    p,
+    context.cardPresentationsById,
+    t,
+  );
+  if (damageDraw.result && p.firstDamageDrawDecision !== true)
+    outcomes.push(damageDraw.result.text);
+  if (damageDraw.opened) outcomes.push(damageDraw.opened.text);
   const add = (key: string, values: Record<string, string | number>) =>
     lines.push(t(`details.${key}`, values));
   const known = (v: number | undefined) => v ?? t("details.unknown");

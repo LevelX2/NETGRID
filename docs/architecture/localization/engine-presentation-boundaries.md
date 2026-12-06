@@ -105,6 +105,13 @@ eine Reaktion an, sofern weiterhin eine zulässige Fähigkeit vorhanden ist.
 Die Darstellung liest die strukturierten Aktionsdaten auch im nummerierten
 Matchangebot und verändert weder die Aktion noch ihre Auflösung.
 
+Reine aktivierte Ziehfähigkeiten projizieren `cardImplementationEffectKind: draw_cards`
+und `drawCardsRequestedAmount` aus ihrem einzelnen deklarativen Effekt. Die gemeinsame
+Aktionspräsentation nennt diese Ziehzahl in DE/EN/FR ohne eigene Karten-ID oder
+zusätzliche Kartenübersetzung. Kleine Stapel und Ziehersatz verändern die Quote,
+nicht die beschriebene Fähigkeit; zusammengesetzte Effekte erhalten kein reines
+Ziehlabel. Native und nummerierte Angebote behalten denselben Vertrag.
+
 Die freiwillige Handinstallation nach dem Ziehen verwendet
 `runner_draw_install` und actor-private normale Installationsangebote.
 `CardChoicePanel` zeigt jede Route mit der gemeinsamen
@@ -263,6 +270,14 @@ diese Karte. Indiscriminate Response Teams abgeschlossene Wahl veröffentlicht
 `interventionDecision`; ihre Chronik bleibt sichtbar und nennt die tatsächlich
 eingemischte und nachgezogene Kartenanzahl oder den ausdrücklichen Verzicht.
 Verdeckte Runner-Kartenidentitäten werden dabei nicht veröffentlicht.
+
+Die optionale Ziehfolge nach dem ersten erlittenen Schaden verwendet
+`first_damage_draw` für Prompt und Optionen. `firstDamageDraw*` bindet
+öffentliche Quelle, Auswahlbeginn, tatsächliche Ziehzahl und Verzicht.
+Die Chronik ergänzt diese Ergebnisse zum auslösenden Schaden und zu
+unterbrechenden Ziehsteuern oder Ziehersatz; deren Folgen bleiben sichtbar.
+`first-damage-draw-presentation.test.tsx` prüft native Abläufe und nummerierte
+Choices in DE/EN/FR sowie das gerenderte Panel aus beiden Spielersichten.
 
 Die optionale Ziehfolge nach normaler Wartung verwendet
 `normal_maintenance_draw` für Prompt und beide Optionen. Native und nummerierte

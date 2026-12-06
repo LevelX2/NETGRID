@@ -373,8 +373,17 @@ export function validateChoiceContinuations(
       errors.push(
         "On-play damage continuation has an invalid source or effect binding.",
       );
-    if (!state.pendingChoice || state.imminentEvent?.eventType !== "damage")
-      errors.push("On-play damage continuation requires its damage choice.");
+    if (
+      !state.pendingChoice ||
+      (onPlayDamage.damageResolved === true
+        ? !state.pendingFirstDamageRewards
+        : state.imminentEvent?.eventType !== "damage") ||
+      (onPlayDamage.damageResolved !== undefined &&
+        onPlayDamage.damageResolved !== true)
+    )
+      errors.push(
+        "On-play damage continuation requires its damage choice or completed-damage reward.",
+      );
   }
   if (
     state.pendingAddTagContinuation &&

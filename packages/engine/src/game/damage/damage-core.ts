@@ -98,7 +98,7 @@ export function resolveDamageOperation(
     payload.baseDamageAmount = event.payload.baseDamageAmount;
   if (typeof event.payload.damageAmountModifier === "number")
     payload.damageAmountModifier = event.payload.damageAmountModifier;
-  return false;
+  return !!state.pendingChoice;
 }
 
 export function addRunnerTagsWithPrevention(

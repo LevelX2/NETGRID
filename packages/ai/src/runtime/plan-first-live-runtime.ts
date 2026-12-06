@@ -4390,6 +4390,8 @@ function resolveEngineWindow(
     context.input.playerView.pendingChoice?.source ===
       "card_effect.optional_trace" ||
     context.input.playerView.pendingChoice?.source ===
+      "damage.first_suffered_draw" ||
+    context.input.playerView.pendingChoice?.source ===
       "runner.draw_then_optional_grip_install"
   ) {
     return undefined;
