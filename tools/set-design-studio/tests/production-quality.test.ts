@@ -69,9 +69,9 @@ test("Originalbildzuordnung wird vom echten CSV-Parser mit vier Nullrändern unv
         "tsx",
         "--input-type=module",
         "--eval",
-          'import {parseCardImageMappingCsv} from "./packages/card-images/src/csv.ts"; process.stdout.write(JSON.stringify(parseCardImageMappingCsv(process.argv[1], [JSON.parse(process.argv[2])])));',
+        'import {parseCardImageMappingCsv} from "./packages/card-images/src/csv.ts"; process.stdout.write(JSON.stringify(parseCardImageMappingCsv(process.argv[1], [JSON.parse(process.argv[2])])));',
         csv,
-          JSON.stringify(row),
+        JSON.stringify(row),
       ],
       {
         cwd: realpathSync(new URL("../../..", import.meta.url)),
@@ -943,6 +943,8 @@ for (const mode of [
   "committed",
   "authored",
   "conflict",
+  "prepared-working",
+  "prepared-committed",
 ] as const)
   test(`Geprüft wird der tatsächliche Integrationsstand; Quellenfortschritt bleibt im selben Auftrag: ${mode}`, async (t) => {
     const root = mkdtempSync(
@@ -1024,20 +1026,37 @@ for (const mode of [
     }
     const seen: string[] = [];
     const progress: string[] = [];
+    const changedDuringPreparation = mode.startsWith("prepared-");
+    let preparedSourceChanged = false;
     const run = () =>
       integrateCurrentProductionCode(
         production,
         "current-fixture",
         () => {},
         {
-          prepare: () => {},
+          prepare: () => {
+            if (!changedDuringPreparation || preparedSourceChanged) return;
+            preparedSourceChanged = true;
+            writeFileSync(path.join(source, "contract.ts"), contract(2, 1));
+            if (mode === "prepared-committed")
+              git(
+                source,
+                "commit",
+                "--quiet",
+                "--only",
+                "contract.ts",
+                "-m",
+                "Source advanced while preparing the integration copy",
+              );
+          },
           remove: () => {},
-          validate: async (copy) => {
+          validate: async (copy, proof) => {
             assert.notEqual(
               copy.workspace,
               workspace,
               "Die native Prüfung muss den tatsächlichen Integrationsstand lesen.",
             );
+            assert.equal(proof.sourceHead, git(source, "rev-parse", "HEAD"));
             const content = readFileSync(
               path.join(copy.workspace, "contract.ts"),
               "utf8",
@@ -1045,9 +1064,11 @@ for (const mode of [
             seen.push(content);
             assert.equal(
               readFileSync(path.join(source, "contract.ts"), "utf8"),
-              seen.length === 1 ? contract(1, 1) : contract(2, 1),
+              seen.length === 1 && !changedDuringPreparation
+                ? contract(1, 1)
+                : contract(2, 1),
             );
-            if (seen.length === 1) {
+            if (seen.length === 1 && !changedDuringPreparation) {
               writeFileSync(
                 path.join(source, "contract.ts"),
                 mode === "conflict" ? contract(1, 3) : contract(2, 1),
@@ -1108,7 +1129,12 @@ for (const mode of [
       );
     } else {
       await run();
-      assert.deepEqual(seen, [contract(1, feature), contract(2, feature)]);
+      assert.deepEqual(
+        seen,
+        changedDuringPreparation
+          ? [contract(2, feature)]
+          : [contract(1, feature), contract(2, feature)],
+      );
       assert.equal(
         readFileSync(path.join(source, "contract.ts"), "utf8"),
         contract(2, feature),
