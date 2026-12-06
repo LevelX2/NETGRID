@@ -56,6 +56,14 @@ geprüft, bevor ein Worker startet. Ein synchroner Git-Checkout kann die
 in `production-quality.test.ts` prüft laufende Heartbeats während einer echten
 Checkout-Anlage; die Lease wird dafür nicht verlängert.
 
+SQLite kann eine fehlgeschlagene Transaktion selbst zurückrollen. Die
+Fehlerbehandlung prüft deshalb `isTransaction`, bevor sie einen Rollback
+ausführt; ursprünglicher Fehler und vollständig zurückgerollter Zustand
+bleiben erhalten. Ein Controllerfehler stoppt die betroffenen Worker mit
+`CONTROLLER_FAILED` und der konkreten Ursache. Das Controllerlog führt dazu
+Fehlercode, SQLite-Code und Stack; ein allgemeines `AbortError` darf diesen
+Befund nicht ersetzen. Eine fehlerhafte Datenbankoperation wird nicht fortgesetzt.
+
 Auch Layout-Snapshots (`read-tree`, `add --all`, `write-tree`) und ihre
 Git-Differenzen laufen asynchron. Ein großer Bildbestand darf weder bei der
 Vorbereitung noch bei der späteren Layoutübernahme den Heartbeat anhalten.
