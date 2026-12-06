@@ -603,15 +603,6 @@ export async function prepareProduction(input: AgentInput): Promise<void> {
       "Die Integrationsgrundlage des Workerinputs stimmt nicht mehr mit der gebundenen Arbeitskopie überein.",
       409,
     );
-    if (integration)
-      ensure(
-        (
-          await gitAsync(production.sourceRepository, ["rev-parse", "HEAD"])
-        ).trim() === integration.sourceHead,
-        "PRODUCTION_SOURCE_INTEGRATION_CHANGED",
-        "Der Quellcommit der Integrationsgrundlage wurde vor dem Workerstart geändert.",
-        409,
-      );
   }
   atomicJson(snapshotFile(production), {
     sourceRepository: production.workspace,
