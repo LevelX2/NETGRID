@@ -642,7 +642,9 @@ export type CardFortRunWindowImplementation =
   | (AddressableCapabilityContract & {
       kind: "boost_other_fort_ice_at_run_start";
       timing: "run_start_before_first_approach";
-      costs: readonly [Extract<CardAbilityCostImplementation, { kind: "enter_maintenance" }>];
+      costs: readonly [
+        Extract<CardAbilityCostImplementation, { kind: "enter_maintenance" }>,
+      ];
       target: "all_other_ice_on_source_fort";
       minimumTargets: 1;
       amount: number;
@@ -1227,6 +1229,12 @@ export type CardScoredAgendaImplementation =
       kind: "shuffle_hq_archives_into_rd_then_draw";
       drawCount: 5;
       visibility: Extract<EventVisibilityClass, "hidden_info_barrier">;
+    }
+  | {
+      kind: "first_runner_tag_each_turn_damage";
+      damageType: "net";
+      amount: number;
+      visibility: Extract<EventVisibilityClass, "public">;
     }
   | {
       kind: "meat_damage_bonus";
