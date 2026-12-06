@@ -187,6 +187,19 @@ sind ein wirksamer Gegenfall und die betroffenen unterschiedlichen Aufrufarten
 am gemeinsamen Effekt nachzuweisen. Ein bestandener Einzelkartentest allein
 belegt diese Wiederverwendbarkeit nicht.
 
+Änderungen gemeinsamer Quote- und Quellentypen werden entlang aller Consumer
+verfolgt, auch wenn sie in Folgequotes verschachtelt sind: Engine-Produzent,
+positive DTO-Validierung, aktuelle relationale Bindung, Fachowner, Step und
+native Ausführung. Dieselbe Quellenform verwendet einen gemeinsamen positiven
+Validator; dessen geschlossene Feldliste wird gegen `keyof` des Shared-Typs
+auf Vollständigkeit geprüft. Neue Pflichtfelder werden validiert und erhalten,
+nicht entfernt oder durch Standardwerte ersetzt. Die relationale Bindung
+prüft Quellenidentität, aktuelle Zone und CardSpec-Parameter; Verfügbarkeit,
+Leerungsfolge und automatische Zahlung werden nicht voneinander abgeleitet.
+Ein nativer Kombinationsfall der betroffenen Mechaniken samt ungültiger
+Quellenbindung liegt im regulären AI-Pakettestpfad. Direkte Quellentests oder
+ein bestandener Typecheck allein belegen den verschachtelten Weg nicht.
+
 Numerische Zielgrenzen reichen unverändert durch Compiler, Funktionsprofil,
 Planbewertung und Choice-Bindung. Eine bisherige Einzelzielkarte begrenzt
 keinen Mengenvertrag auf eins. Der Fachplan bindet die vollständige bewertete

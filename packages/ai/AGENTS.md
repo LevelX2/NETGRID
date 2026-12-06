@@ -66,6 +66,13 @@ Hilfsfunktion und einem kurzfristig grünen Einzeltest vor.
   ohne behauptete Zahlenwerte. Unabhängige CardSpec-Parameter werden weder
   auseinander abgeleitet noch auf bisher vorkommende Kombinationen begrenzt.
   Dafür gilt der [gemeinsame Erweiterungsvertrag](../../docs/architecture/central-card-specification-and-registry-target-state-2026-08-09.md#generische-engine-primitive-bleiben-eigenständig).
+- Änderungen gemeinsamer Quote-Typen bis in verschachtelte DTO-Leser,
+  aktuelle relationale Bindung und native Ownerausführung verfolgen.
+  Dieselbe Quellenform verwendet einen gemeinsamen positiven Validator mit
+  typvollständiger Feldliste. Pflichtfelder bleiben erhalten; Verfügbarkeit,
+  Zone, Leerungsfolge und automatische Zahlung sind unabhängige Bindungen.
+  Eine native Kombination der betroffenen Mechaniken gehört in den regulären
+  AI-Paketlauf; Einzeltests des direkten Zahlwegs ersetzen sie nicht.
 - Bei Brettänderungen alle betroffenen Empfänger nach vollständigen Kosten
   neu quotieren: Ein lokales Zielprofil beweist keine Invarianz relativer ICE,
   dynamischer Subroutinen oder passiver Rigbeiträge. Die Mechanikerkennung

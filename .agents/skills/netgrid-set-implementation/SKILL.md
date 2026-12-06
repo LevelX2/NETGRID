@@ -26,6 +26,12 @@ Ordne die konkret benötigte Fähigkeit den verantwortlichen Schichten zu: CardS
 
 Für Wiederverwendung und Erweiterung gilt der [generische Primitivvertrag](../../../docs/architecture/central-card-specification-and-registry-target-state-2026-08-09.md#generische-engine-primitive-bleiben-eigenständig). Benenne im vorhandenen Umsetzungs-/Prüfplan den gemeinsamen Vertrag, den fachlichen Owner und die betroffenen Aufrufpfade. Neue Parameter müssen auch bei anderen erlaubten Aufrufarten wirksam bleiben; prüfe einen passenden Parameter- und Gegenfall am gemeinsamen Owner. Ein neuer Auslöser rechtfertigt keine zweite Umsetzung einer bereits vorhandenen Wirkung oder Ergebnisprojektion. Die Ausnahme für reine Quellenbindung gilt nur bei unveränderter Mechanik und weiterhin passenden Nachweisen.
 
+Bei gemeinsamen Quote-Typen auch verschachtelte DTO-Leser und aktuelle
+Quellenbindungen nachführen. Verwende für dieselbe Quellenform einen
+gemeinsamen positiven Validator mit typvollständiger Feldliste. Belege die
+betroffene Mechanikkombination nativ bis zur Ownerausführung; ein grüner
+Einzeltest des direkten Zahlwegs genügt für einen verschachtelten Consumer nicht.
+
 Benenne Timing, Kostenquote, Ziele, Choices, Quellenbindung und Zustandsübergänge, die implementiert oder verifiziert werden müssen. Plane LegalAction-Revalidierung, Replay, StateHash, deterministischen Zufall und Hidden-Info-Gegenfälle im tatsächlich betroffenen Pfad.
 
 Bei zielabhängigen Begegnungswerten vor dem Run, am aktuellen Ziel und nach

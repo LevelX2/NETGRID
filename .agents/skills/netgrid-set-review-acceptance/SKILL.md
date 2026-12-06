@@ -67,6 +67,12 @@ müssen vom regulären AI-Paketlauf entdeckt werden; ein ausschließlich
 manueller Root-Testlauf ist kein regelmäßiger Regressionsschutz. Die vorhandene Abnahme
 bleibt der Ort dieser Prüfung; daraus entsteht keine weitere Abnahmekette.
 
+Bei Änderungen gemeinsamer Quote-Typen prüfe nach dem
+[generischen Primitivvertrag](../../../docs/architecture/central-card-specification-and-registry-target-state-2026-08-09.md#generische-engine-primitive-bleiben-eigenständig)
+auch verschachtelte positive DTO-Leser, Quellenbindungen und den nativen
+Kombinationsnachweis im regulären AI-Paketlauf. Ein gültiges Pflichtfeld darf
+nicht verworfen werden; gleiche Quellenformen benötigen dieselbe Validierung.
+
 Ein korrekt begrenztes not_evaluated kann eine gute Prüfleistung sein:
 Nimm es an, wenn die fehlende Voraussetzung tatsächlich fehlt, der verfügbare
 Teil sinnvoll bearbeitet wurde und der nächste Prüfschritt konkret ist.

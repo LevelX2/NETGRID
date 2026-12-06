@@ -2,6 +2,7 @@ import { planningCardByDefinitionId } from "@netgrid/cards/planning";
 import type {
   AiDecisionInput,
   ChoiceOption,
+  CorpIceRezPaymentSource,
   CorpPrintedModeFollowupRoute,
   CorpPrintedModeSourceState,
   VisibleCard,
@@ -13,7 +14,8 @@ type Repair = { actions: number; credits: number };
 type Pool = {
   card: VisibleCard;
   available: number;
-  onEmpty: "retain" | "trash_source";
+  availability: CorpIceRezPaymentSource["availability"];
+  onEmpty: CorpIceRezPaymentSource["onEmpty"];
   automatic: boolean;
 };
 const same = (left: unknown, right: unknown) =>
@@ -287,6 +289,7 @@ function routeMatchesOriginals(
     return (
       !!pool &&
       source.sourceDefinitionId === pool.card.definitionId &&
+      source.availability === pool.availability &&
       source.onEmpty === pool.onEmpty &&
       source.available ===
         pool.available - (paid.get(source.sourceCardInstanceId) ?? 0) &&
@@ -303,10 +306,8 @@ function currentRezPools(
 ): Map<string, Pool> | undefined {
   const result = new Map<string, Pool>();
   const scored = input.playerView.own.scoreArea;
-  for (const card of [
-    ...scored,
-    ...input.playerView.servers.flatMap((server) => server.root),
-  ]) {
+  const root = input.playerView.servers.flatMap((server) => server.root);
+  for (const card of [...scored, ...root]) {
     if (!ownKnown(card) || card.maintenance) continue;
     const profile = planningCardByDefinitionId(card.definitionId!)?.engine
       .restrictedHostedCreditSource;
@@ -319,7 +320,7 @@ function currentRezPools(
     if (
       profile.availability === "corp_scored"
         ? !scored.includes(card)
-        : card.rezzed !== true
+        : !root.includes(card) || card.rezzed !== true
     )
       continue;
     if (
@@ -339,6 +340,7 @@ function currentRezPools(
     result.set(card.instanceId, {
       card,
       available: amount,
+      availability: profile.availability,
       onEmpty: profile.onEmpty,
       automatic:
         "spendPolicy" in profile &&
