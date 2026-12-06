@@ -12,6 +12,13 @@ export const cardSpec = {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
       "Make a run on HQ. If run is successful, do not access cards from HQ; instead, treat run as a successful run on R&D.",
+    localizations: {
+      de: {
+        title: "Privater LDL-Zugang",
+        rulesText:
+          "Führe einen Run auf HQ durch.\nGreife bei einem erfolgreichen Run nicht auf Karten von HQ zu; behandle den Run stattdessen als erfolgreichen Run auf R&D.",
+      },
+    },
   },
   rules: {
     schemaVersion: "card-rules-v1",

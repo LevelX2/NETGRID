@@ -51,6 +51,7 @@ Hilfsfunktion und einem kurzfristig grünen Einzeltest vor.
 
 ## Daten- und Engine-Grenzen
 
+- Ein entdeckter Plan oder `ai_supported`-Hint belegt keine ausführbare Linie. Neue Zusatzpreise müssen den tatsächlichen Plan-Kopf durch Kostenprüfung und Zugrestsuche bis zur nativen Ausführung tragen. Quellenabschaltung und daraus folgende Kapazitätsverluste werden dabei aus aktuellen Engine-Fakten übernommen. Bedingte Engine-Stärken werden weder lokal addiert noch begrenzt. Optionale Ressourcenentscheidungen einschließlich Verzicht sind bewertete Steps des Fachowners; Ausführungsbinder reichen deren unveränderte Auswahl und tatsächliche Kosten weiter.
 - Die KI konsumiert nur side-sichere `PlayerView`, side-gefilterte
   `PublicEvents`, vorhandene `LegalActions` und ausdrücklich erlaubte
   Metadaten.
@@ -65,17 +66,67 @@ Hilfsfunktion und einem kurzfristig grünen Einzeltest vor.
   ohne behauptete Zahlenwerte. Unabhängige CardSpec-Parameter werden weder
   auseinander abgeleitet noch auf bisher vorkommende Kombinationen begrenzt.
   Dafür gilt der [gemeinsame Erweiterungsvertrag](../../docs/architecture/central-card-specification-and-registry-target-state-2026-08-09.md#generische-engine-primitive-bleiben-eigenständig).
+- Bei Brettänderungen alle betroffenen Empfänger nach vollständigen Kosten
+  neu quotieren: Ein lokales Zielprofil beweist keine Invarianz relativer ICE,
+  dynamischer Subroutinen oder passiver Rigbeiträge. Die Mechanikerkennung
+  umfasst die ganze Kostenunion; Wiederverwendung und Reparierbarkeit werden
+  getrennt bewertet. Aktuelle Aktion und bedingte Vorbereitung teilen den
+  Engine-Übergang, behalten aber getrennte Zeit- und Angebotsbindungen.
 - Timeout- oder ungültige Entscheidungen müssen sicher und sichtbar
   fail-closed behandelt werden; ein generischer Verhaltensfallback darf keine
   fehlende Plan- oder Domainlogik kaschieren.
 
+- Bei installierten Quellen mit späterer Reaktion den nativen Vorbereitungskopf
+  vor Installation sowie Rezzen und gegebenenfalls Reparatur prüfen. Typisierte
+  Hints bis durch Generat und gemeinsames Semantikprofil zum bestehenden Owner
+  verfolgen. Zugriffskosten, alternative Zahlungswege und zweckgebundene Mittel
+  aus Engine-Fakten lesen; Choice-Preis und Verzicht auch in der Zugprojektion
+  binden. Eine bedingte spätere Wirkung wird nicht vor ihrem Timing beansprucht.
+- Funktionsrollen folgen strukturierten Ergebnissen: Creditpreise erzeugen
+  kein Einkommen, unabhängige echte Erträge und Rabatte bleiben erhalten.
+  Vollständige Aktivierungsprofile tragen diese Unterscheidung; partielle
+  passive Hints beweisen nicht das Fehlen anderer Funktionen. Dynamische
+  Ertragsfunktionen sind keine garantierten aktuellen Geldbeträge.
+  Punktabhängige Wertungserträge kommen aus aktuellen Engine-Fakten statt
+  lokaler Punkteformeln. Runkosten konsumieren die tatsächliche Zahlungsteilung
+  und den frischen Nachherzustand aller verbleibenden Mittel.
+- Numerische Zielgrenzen reichen durch Hintcompiler, Funktionsprofil und
+  Ownerbewertung bis zur vollständigen gebundenen Zielmenge. Ein Resolver
+  kopiert nur deren aktuelle Options-IDs; er verkleinert weder die deklarierte
+  Mindestzahl noch wählt er Ersatz für fehlende Ziele.
+
 ## Pflichtnachweis für KI-Fixes
+
+- Ein erkannter fristgebundener Bedarf ist erst durch den tatsächlichen Plan-
+  und Zuglinienkopf belegt. Native Gegenfälle schließen konkurrierende Aufbau-
+  und Geldrouten sowie alle nötigen Folgeaktionen ein. Pflichtziehfehler und
+  andere irreversible Fristen erhalten ihren bestehenden Survival-Claim;
+  ein optionaler Puffer behält seine niedrigere Dringlichkeit.
+- Current-Step-Preise optionaler Choices konsumieren die kanonisch gebundene
+  Ownerwahl und den aktuellen Enginepreis. Sie treffen keine erneute Wahl.
+  Auslaufende Mittel sind kein künftiges Guthaben; Quellenwartung, Reparatur,
+  Kapazität und bekannte Pflichten gehören zum gemeinsamen Budgetnachweis.
+
+- Freiwilliges Ziehen und seine Vorbereitung verwenden Engine-quotierten
+  Ziehverbrauch und die vollständige bekannte Pflichtziehreserve. Ziehersatz
+  muss sowohl den Verbrauch vor einer Rückführung als auch den verbleibenden
+  Vorrat abbilden. Eine pauschal reservierte Karte oder ein nur lokaler
+  Aktivierungstest genügt nicht; der native Nachweis reicht bis zur Frist.
+- Capability-Keys identifizieren Fähigkeiten, keine erlaubten Mechaniken.
+  Ersatzwirkungen und Beträge stammen aus genau der gebundenen Fähigkeit.
+  Gegenseitig ausschließende Ergebnisse verwenden bei Runstart und Choice
+  dieselbe Bewertungsbasis und werden nie addiert. Ein nicht gewählter
+  Alternativertrag begründet keinen Zusatznutzen gegenüber einer Basisaktion;
+  spätere Einnahmen bezahlen keine früheren Kosten.
 
 - Test mit realistischem `PlayerView` und echten beziehungsweise exakt
   nachgebildeten `LegalActions`.
 - Nachweis des zuständigen Plans, Steps und der Route.
 - Bei Choices: unveränderte `actionId`, Planinstanz und Executor sowie exakte
   StateVersion-/Optionsbindung.
+- Neue Engine-Fakten auch in betroffenen gespeicherten Testinputs nachführen.
+  Aktuelle Testmodelle deklarieren ihre Annahmen und Zustandsrecords; fehlende
+  Quotes rechtfertigen weder produktive Altformatleser noch lokale Regelkopien.
 - Keine zweite Entscheidungsautorität, keine illegalen Actions und kein
   Hidden-Info-Leak.
 - Während Diagnose und iterativer Umsetzung läuft zunächst nur der kleinste

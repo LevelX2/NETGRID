@@ -11,7 +11,14 @@ export const cardSpec = {
   text: {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
-      "Whenever you make a successful run on HQ, give the Corp a Cockroach counter. Two or more Cockroach counters cause all discards from HQ to become random. The Corp may remove all Virus counters by forgoing its next three actions.",
+      "Whenever you make a successful run on HQ, give the Corp a Cockroach counter. Two or more Cockroach counters cause all discards from HQ to become random.\n\n(The Corp may remove all Virus counters by forgoing its next three actions.)",
+    localizations: {
+      de: {
+        title: "Kakerlake",
+        rulesText:
+          "Nach jedem erfolgreichen Run auf HQ erhält die Korp einen Cockroach-Counter. Ab zwei Cockroach-Countern werden alle aus HQ abgeworfenen Karten zufällig bestimmt.\n\n(Die Korp darf alle Virus-Counter entfernen; dafür setzt sie ihre nächsten drei Aktionen aus.)",
+      },
+    },
   },
   rules: {
     schemaVersion: "card-rules-v1",

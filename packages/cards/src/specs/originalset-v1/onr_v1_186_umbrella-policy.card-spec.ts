@@ -12,6 +12,13 @@ export const cardSpec = {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
       "[T]: Prevent an installed program or hardware card from being trashed.",
+    localizations: {
+      de: {
+        title: "Rundumversicherung",
+        rulesText:
+          "[T]: Verhindere, dass ein installiertes Programm oder eine installierte Hardwarekarte getrasht wird.",
+      },
+    },
   },
   rules: {
     schemaVersion: "card-rules-v1",

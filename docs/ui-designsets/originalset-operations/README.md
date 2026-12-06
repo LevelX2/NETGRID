@@ -70,7 +70,7 @@ Galeriebedienung ab. Alle fertigen Kartenausschnitte wurden als Galerie
 visuell kontrolliert.
 
 Der gemeinsame Rahmen gilt auch für die sieben Wartungsfenster-Operations
-in DE/EN. Für Systempflege erweitert der gemeinsame Satzalgorithmus den
+in DE/EN. Für Einmal durchwischen erweitert der gemeinsame Satzalgorithmus den
 Textraum nach Messung, sodass beide Modi vollständig bei mindestens
 28 Pixeln lesbar bleiben.
 

@@ -11,13 +11,26 @@ export const cardSpec = {
   text: {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
-      "[3], [T]: Look at the top three cards stored in R&D. Hidden resources are installed face down, but are put into the heap face up.",
+      "[3], [T]: Look at the top three cards stored in R&D.\n\n(Hidden resources are installed face down and enter the heap face up.)",
     capabilityText: [
       {
         capabilityKey: capabilityKey("trash_source_look_at_rd_top_three"),
-        actionLabel: "Sandbox Dig: R&D-Spitze ansehen",
+        actionLabel: "Look at the top three cards of R&D",
       },
     ],
+    localizations: {
+      de: {
+        title: "Sandbox-Schürfung",
+        rulesText:
+          "[3], [T]: Sieh dir die obersten drei Karten von R&D an.\n\n(Verdeckte Ressourcen werden verdeckt installiert und offen in den Heap gelegt.)",
+        capabilityText: [
+          {
+            capabilityKey: capabilityKey("trash_source_look_at_rd_top_three"),
+            actionLabel: "Oberste drei R&D-Karten ansehen",
+          },
+        ],
+      },
+    },
   },
   rules: {
     schemaVersion: "card-rules-v1",

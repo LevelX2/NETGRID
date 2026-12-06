@@ -16,7 +16,7 @@ import { runnerStrategicExchangeKinds } from "../runtime/runner-strategic-exchan
 
 // SP-969: consume the real CardSpec and Engine offer, without injected roles.
 describe("finite memory-bank semantic metadata", () => {
-  it("keeps Buffer Core on its actual memory and restricted-credit contract", () => {
+  it("keeps Aster B-3 on its actual memory and restricted-credit contract", () => {
     const state = toRunnerTurn(
       createGameAfterSetup({
         seed: "SP-969-canonical-buffer-core",

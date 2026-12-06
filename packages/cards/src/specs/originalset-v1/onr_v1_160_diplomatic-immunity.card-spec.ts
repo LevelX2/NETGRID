@@ -11,7 +11,14 @@ export const cardSpec = {
   text: {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
-      "Prevents all meat damage. The Corp may pay 1 agenda point to cancel this effect until end of turn. Only one unique card of a particular name can be in play at a time. If for some reason more than one is in play, trash all but one.",
+      "Prevents all meat damage. The Corp may pay 1 agenda point to cancel this effect until end of turn.\n\n(Only one unique card of each name may be in play. Trash all but one.)",
+    localizations: {
+      de: {
+        title: "Diplomatische Immunität",
+        rulesText:
+          "Verhindert sämtlichen Fleischschaden. Die Korp darf 1 Agendapunkt bezahlen, um diesen Effekt bis Zugende aufzuheben.\n\n(Nur eine einzigartige Karte je Name im Spiel. Bei mehreren: Trashe alle bis auf eine.)",
+      },
+    },
   },
   rules: {
     schemaVersion: "card-rules-v1",

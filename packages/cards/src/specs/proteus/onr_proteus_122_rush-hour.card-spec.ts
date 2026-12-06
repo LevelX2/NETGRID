@@ -12,6 +12,13 @@ export const cardSpec = {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
       "Make a run on R&D. If run is successful, access three additional cards from R&D. You cannot use noisy icebreakers during the run.",
+    localizations: {
+      de: {
+        title: "Rushhour",
+        rulesText:
+          "Führe einen Run auf R&D durch. Greife bei Erfolg auf 3 zusätzliche Karten zu. Während dieses Runs darfst du keine lauten Icebreaker verwenden.",
+      },
+    },
   },
   rules: {
     schemaVersion: "card-rules-v1",

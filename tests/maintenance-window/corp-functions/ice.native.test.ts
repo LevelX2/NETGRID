@@ -107,7 +107,7 @@ it.each([635, 636] as const)(
 );
 
 it.each([0, 1])(
-  "leaves a real End the run after breaking only Composite Wall subroutine %s",
+  "leaves a real End the run after breaking only Bastion subroutine %s",
   (index) => {
     const before = encounter(635);
     let state = apply(before, offer(before, "runner", "pump_breaker", 286));
@@ -135,7 +135,7 @@ it.each([0, 1])(
   },
 );
 
-it("passes Composite Wall only after paying the pump and breaking both separate subroutines", () => {
+it("passes Bastion only after paying the pump and breaking both separate subroutines", () => {
   const before = encounter(635);
   let state = apply(before, offer(before, "runner", "pump_breaker", 286));
   for (const index of [0, 1])

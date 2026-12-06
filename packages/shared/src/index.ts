@@ -1,3 +1,21 @@
+export type { RunnerRunContinuationBoard } from "./runner-run-continuation-board";
+import type { RunnerRunActionQuote } from "./runner-run-action-quote";
+export type { RunnerRunActionQuote } from "./runner-run-action-quote";
+import type { RunnerPostPassCounterPreparation } from "./runner-post-pass-counter-preparation";
+export type { RunnerPostPassCounterPreparation } from "./runner-post-pass-counter-preparation";
+import type { RunnerPostPassDerezQuote } from "./runner-post-pass-derez-quote";
+import type { CorpInstalledDrawQuote } from "./corp-installed-draw-quote";
+export type { CorpInstalledDrawQuote } from "./corp-installed-draw-quote";
+import type { CorpScoreCreditGainQuote } from "./corp-score-credit-gain-quote";
+export type { CorpScoreCreditGainQuote } from "./corp-score-credit-gain-quote";
+export type {
+  CorpAccessRecoveryQuote,
+  CorpArchivesRecyclingBudget,
+} from "./corp-access-recovery-quote";
+export type {
+  RunnerPostPassDerezQuote,
+  RunnerPostPassDerezOutcome,
+} from "./runner-post-pass-derez-quote";
 import type { RunnerProgramTrashQuote } from "./runner-program-trash-quote";
 export type { RunnerProgramTrashQuote } from "./runner-program-trash-quote";
 export type { CorpIceRezDerezDiscount } from "./corp-ice-rez-payment";
@@ -902,6 +920,8 @@ export function isCanonicalCapabilityId(
   return typeof value === "number" && Number.isSafeInteger(value) && value > 0;
 }
 
+export type { RunEncounterStrengthEffect } from "./run-encounter-projection-quote";
+
 export type AbilityRef = {
   sourceCardInstanceId: CardInstanceId;
   sourceAbilityId: CanonicalCapabilityId;
@@ -1116,6 +1136,7 @@ export type ChoicePresentationKey =
   | "generic_bid_amount"
   | "classic_runner_bid_without_base_link"
   | "generic_confirm"
+  | "run_start_exposure"
   | "generic_select_cards"
   | "corp_draw_extra_then_bottom_one"
   | "scored_agenda_hq_shuffle_credits"
@@ -1430,6 +1451,7 @@ export type ChoiceRequest = {
   sourceCardDefinitionId?: CardDefinitionId;
   continuation?: ChoiceContinuation;
   prompt: string;
+  runnerRunStartExposure?: import("./runner-run-start-exposure").RunnerRunStartExposureQuote;
   presentationKey?: ChoicePresentationKey;
   kind: ChoiceKind;
   options: ChoiceOption[];
@@ -2817,6 +2839,8 @@ export type GameState = {
     turnSerial: number;
     serverId: Exclude<ServerId, "new_remote">;
     targetCardId: CardInstanceId;
+    /** Optional advance-menu decision, valid until an intervening choice or reaction. */
+    selectedSourceCardIds?: CardInstanceId[];
     remaining: Array<{
       sourceCardId: CardInstanceId;
       sourceDefinitionId: CardDefinitionId;
@@ -3368,12 +3392,24 @@ export type RunnerProgramSwapQuote = {
 };
 
 export type LegalAction = EncounterActionTargets & {
+  normalAdvanceOutcomes?: Array<{
+    sourceDefinitionId: CardDefinitionId;
+    status: "paid" | "declined";
+    paidCredits: number;
+    placementEffectId?: string;
+  }>;
   runnerEncounterIceStrengthQuote?: import("./runner-encounter-ice-strength-quote").RunnerEncounterIceStrengthQuote;
   runnerProgramSwapQuote?: RunnerProgramSwapQuote;
   corpIceRezReservePreparationQuote?: import("./corp-ice-rez-payment").CorpIceRezReservePreparationQuote;
   corpIceRezPaymentQuote?: import("./corp-ice-rez-payment").CorpIceRezPaymentQuote;
+  runEncounterProjectionQuote?: import("./run-encounter-projection-quote").RunEncounterProjectionQuote;
+  runnerActivatedDrawQuote?: import("./runner-activated-draw-quote").RunnerActivatedDrawQuote;
   runnerMaintenanceHandRepairQuote?: RunnerMaintenanceHandRepairQuote;
+  runnerPostPassDerezQuote?: RunnerPostPassDerezQuote;
+  runnerRunActionQuote?: RunnerRunActionQuote;
   /** Corp-private current access cost projection; never a public offer field. */
+  corpRootToHqQuote?: import("./corp-root-to-hq-quote").CorpRootToHqQuote;
+  corpAccessRecoveryQuote?: import("./corp-access-recovery-quote").CorpAccessRecoveryQuote;
   corpMaintenanceAccessQuote?: import("./maintenance-access-quote").CorpMaintenanceAccessQuote;
   corpMaintenancePreparationQuote?: import("./maintenance-preparation-quote").CorpMaintenancePreparationQuote;
   runnerPrepaidRunQuote?: import("./runner-prepaid-run-quote").RunnerPrepaidRunQuote;
@@ -4179,14 +4215,19 @@ export type VisibleConditionalEncounterEffect =
       maxStrengthBonus: number;
     };
 
+/** Public geometry bound to the quoted ICE, without hidden outer ICE identities. */
+export type IceEncounterGeometry =
+  | { kind: "installed"; outerIceCount: number }
+  | { kind: "temporary" };
+
 export type VisibleEffectiveIceRunQuote = {
   /** Exact current-encounter rule, never carried into a later encounter. */
   runnerStrengthReductionsIgnored?: true;
   iceInstanceId: CardInstanceId;
   iceDefinitionId: CardDefinitionId;
   effectiveStrength: number;
-  /** Public current fort geometry; unrezzed and maintained outer ICE still count. */
-  outerIceCount?: number;
+  /** Unrezzed and maintained outer ICE count; temporary encounters have no installed position. */
+  iceGeometry?: IceEncounterGeometry;
   /** Public current-board strength with encounter-only modifiers applied; no lifecycle simulation. */
   encounterStrength?: number;
   subroutines: VisibleEffectiveSubroutine[];
@@ -5547,6 +5588,10 @@ export type PlayerView = {
     baseCount: number;
     virusDrawCount: number;
   };
+  /** Corp-only installed draw functions, assuming the source is operational. */
+  corpInstalledDrawQuotes?: CorpInstalledDrawQuote[];
+  corpScoreCreditGainQuotes?: CorpScoreCreditGainQuote[];
+  runnerPostPassCounterPreparations?: RunnerPostPassCounterPreparation[];
   /** Present only in the Corp's own PlayerView; never a Runner-information surface. */
   corpPunishRouteQuoteSet?: CorpPunishRouteQuoteSet;
   run?: {
@@ -8401,3 +8446,8 @@ export type {
   VisiblePrintedTraceResponseFrontier,
   VisiblePrintedTraceResponse,
 } from "./printed-subroutine-mode-quote";
+
+export type {
+  CorpRootToHqQuote,
+  CorpRootAccessRemovalBudget,
+} from "./corp-root-to-hq-quote";

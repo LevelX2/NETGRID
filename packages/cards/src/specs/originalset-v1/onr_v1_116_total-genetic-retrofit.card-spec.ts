@@ -12,6 +12,13 @@ export const cardSpec = {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
       "Remove all tags, at no cost, and automatically avoid receiving your next tag.",
+    localizations: {
+      de: {
+        title: "Genetische Rundumerneuerung",
+        rulesText:
+          "Entferne kostenlos alle Tags und vermeide automatisch deinen nächsten Tag.",
+      },
+    },
   },
   rules: {
     schemaVersion: "card-rules-v1",

@@ -36,6 +36,7 @@ import {
   type EffectiveAgendaDifficultyDependencies,
 } from "../../ability-engine/effective-values";
 import { applyIceCounterStrengthMinimum } from "../../ability-engine/installed-ice-counters";
+import type { RunEncounterStrengthEffect } from "@netgrid/shared";
 import { iceStrengthModifierBonusFor } from "../../ability-engine/ice-strength-modifiers";
 import { icebreakerAbilitiesForDefinition } from "../../ability-engine/icebreaker-abilities";
 import {
@@ -1560,8 +1561,9 @@ function hostedProgramStrengthModifier(
 export function visibleIceEncounterStrength(
   state: GameState,
   iceId: CardInstanceId,
+  prospectiveRunEffect?: RunEncounterStrengthEffect,
 ): number {
-  return iceStrengthFor(state, iceId, true);
+  return iceStrengthFor(state, iceId, true, 0, prospectiveRunEffect);
 }
 
 /** A conditional encounter contribution uses the same pre-clamp strength sum.
@@ -1570,10 +1572,17 @@ export function visibleConditionalEncounterIceStrength(
   state: GameState,
   iceId: CardInstanceId,
   additionalStrength: number,
+  prospectiveRunEffect?: RunEncounterStrengthEffect,
 ): number {
   if (!Number.isSafeInteger(additionalStrength) || additionalStrength < 0)
     throw new Error("Invalid conditional encounter strength contribution.");
-  return iceStrengthFor(state, iceId, true, additionalStrength);
+  return iceStrengthFor(
+    state,
+    iceId,
+    true,
+    additionalStrength,
+    prospectiveRunEffect,
+  );
 }
 
 function iceStrengthFor(
@@ -1581,6 +1590,7 @@ function iceStrengthFor(
   iceId: CardInstanceId,
   assumeEncounter = false,
   additionalEncounterStrength = 0,
+  prospectiveRunEffect?: RunEncounterStrengthEffect,
 ): number {
   const definition = definitionFor(state, iceId);
   const instance = mustInstance(state.cardInstances, iceId);
@@ -1605,7 +1615,7 @@ function iceStrengthFor(
   const total =
     baseStrength +
     instance.strengthModifier +
-    iceStrengthBonusFor(state, iceId, assumeEncounter) +
+    iceStrengthBonusFor(state, iceId, assumeEncounter, prospectiveRunEffect) +
     relativeIceStrengthBonusFor(state, iceId) +
     additionalEncounterStrength +
     runEncounterBonus -
@@ -1637,6 +1647,7 @@ function iceStrengthBonusFor(
   state: GameState,
   iceId: CardInstanceId,
   assumeEncounter = false,
+  prospectiveRunEffect?: RunEncounterStrengthEffect,
 ): number {
   const iceServerId = corpServerIdForInstalledCard(state, iceId);
   let bonus = 0;
@@ -1659,6 +1670,7 @@ function iceStrengthBonusFor(
     state,
     iceId,
     assumeEncounter ? iceId : state.run?.encounteredIceId,
+    prospectiveRunEffect,
   );
   bonus += cardCounter(state, iceId, "mark");
   return bonus;

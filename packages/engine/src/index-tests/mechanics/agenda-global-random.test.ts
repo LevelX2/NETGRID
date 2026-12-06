@@ -2907,7 +2907,7 @@ describe("V1.9.20 Global Modifier/Special-State WIP", () => {
           555,
     );
     expect(legal.costs).toEqual([{ clicks: 3 }]);
-    expect(legal.label).toBe("6 Credits nehmen");
+    expect(legal.label).toBe("Gain 6 credits");
     for (const remainingClicks of [0, 1, 2]) {
       const lowClickLegalState = structuredClone(state);
       lowClickLegalState.corp.clicks = remainingClicks;
