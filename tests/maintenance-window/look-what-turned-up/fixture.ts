@@ -39,8 +39,8 @@ export function fixture() {
   }
   state.runner.clicks = 1;
   state.runner.credits = 20;
-  add(state, "Look What Turned Up", "prep");
-  add(state, "Data Delivery", "draw_filler", "stack");
+  add(state, 719, "prep");
+  add(state, 633, "draw_filler", "stack");
   return state;
 }
 export function taxedFixture(crash = false, rezzed = true) {

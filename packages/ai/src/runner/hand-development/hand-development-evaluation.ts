@@ -1,4 +1,9 @@
 import { nonNegativeActionCreditCost } from "../../runtime/action-cost";
+import { currentRunnerInstallOption } from "../../actions/current-runner-install-option";
+import {
+  runnerVisibleSearchCoverageNeed,
+  visibleCardCoversRequiredCoverage,
+} from "../rig-coverage/runner-search-coverage-need";
 import type {
   AiDecisionInput,
   LegalAction,
@@ -469,6 +474,7 @@ function evaluateHandCard(
       : params.rigDemandProjection &&
           runnerRigDemandScopedCard(context.card, developmentRole) &&
           (rigDemandBinding?.boundDemandIds.length ?? 0) === 0 &&
+          !context.answersVisibleCoverageNeed &&
           // The projection owns MU need, not an independent ready engine.
           !(
             developmentRole === "memory_support" &&
@@ -554,7 +560,7 @@ function evaluateHandCard(
     ...(fundingNeed ? { fundingNeed } : {}),
     activationPrerequisites,
     deferReason,
-    ...(context.legalAction
+    ...(context.legalAction && !context.installChoiceActionId
       ? { legalActionId: context.legalAction.actionId }
       : {}),
     ...(rigDemandBinding ? { rigDemandBinding } : {}),
@@ -620,6 +626,14 @@ function buildCardContext(
   params: EvaluateRunnerHandDevelopmentParams,
   card: VisibleCard,
 ): CardContext {
+  const installOption = currentRunnerInstallOption(
+    params.input,
+    card,
+    params.installChoiceOptionId,
+  );
+  const coverageNeed = installOption
+    ? runnerVisibleSearchCoverageNeed(params.input)
+    : undefined;
   const matchingCandidates = (params.actionCandidates ?? []).filter(
     (candidate) => candidateMatchesCard(candidate, card),
   );
@@ -627,6 +641,7 @@ function buildCardContext(
     actionMatchesCard(action, card),
   );
   const legalAction =
+    installOption?.quote ??
     matchingLegalActions.reduce<LegalAction | undefined>(
       (preferred, action) => {
         if (!preferred) return action;
@@ -662,7 +677,23 @@ function buildCardContext(
     visibleOrRuntimeNumber(card, "installCost") ??
     visibleOrRuntimeNumber(card, "cost");
   const memoryCost = visibleOrRuntimeNumber(card, "memoryCost");
-  const memoryAvailable = memoryAvailableFor(params);
+  const memory =
+    installOption && params.installChoiceOptionId === installOption.optionId
+      ? params.installMemoryAssessment
+      : undefined;
+  if (
+    memory &&
+    (installOption?.quote.payload?.runnerProgramTrashBeforeInstall !== true ||
+      !memory.canFreeRequiredMemory ||
+      memory.selectedCandidates.some((c) => !c.acceptable) ||
+      memory.memoryFreedBySelectedCandidates < memory.requiredMemoryToFree)
+  )
+    throw Error("runner_install_choice_memory_projection_unbound");
+  const currentMemoryAvailable = memoryAvailableFor(params);
+  const memoryAvailable =
+    currentMemoryAvailable === undefined
+      ? undefined
+      : currentMemoryAvailable + (memory?.memoryFreedBySelectedCandidates ?? 0);
   const duplicateInstalled =
     card.definitionId !== undefined &&
     (params.input.playerView.own.rig ?? []).some(
@@ -678,6 +709,15 @@ function buildCardContext(
 
   return {
     card,
+    ...(installOption ? { installChoiceActionId: installOption.actionId } : {}),
+    ...(coverageNeed
+      ? {
+          answersVisibleCoverageNeed: visibleCardCoversRequiredCoverage(
+            card,
+            coverageNeed.requiredCoverage,
+          ),
+        }
+      : {}),
     ...(legalAction ? { legalAction } : {}),
     matchingCandidates,
     signals,
@@ -903,6 +943,7 @@ function currentNeedForCard(
   if (removesCurrentTags) {
     return params.input.playerView.own.tags > 0 ? "acute" : "none";
   }
+  if (context.answersVisibleCoverageNeed) return "useful_now";
   const rigDemandNeed = runnerRigDemandNeedForCard(params, context.card, role);
   if (rigDemandNeed !== undefined) return rigDemandNeed;
   if (
@@ -1433,7 +1474,17 @@ function evaluateRunnerPersistentInstall(
     (action.payload?.runnerProgramTrashBeforeInstall === true ? -1200 : 0) +
     (replacementAssessment.status === "blocked_unvalued_loss" ? -1600 : 0);
   const rigDemandBinding = runnerRigDemandBindingForCard(params, context.card);
-  const rigDemandFitScore = runnerRigDemandFitScore(params, rigDemandBinding);
+  const rigDemandFitScore = Math.max(
+    runnerRigDemandFitScore(params, rigDemandBinding),
+    context.answersVisibleCoverageNeed
+      ? runnerRigDemandFitForDemand({
+          sourceKind: "visible_threat",
+          horizon: "current_step",
+          requirement: "required_simultaneously",
+          capabilityId: "breaker_coverage",
+        })
+      : 0,
+  );
   const finalInstallFit =
     marginalUtilityScore +
     opportunityPenalty +
@@ -1617,7 +1668,12 @@ function runnerRigDemandFitScore(
   return Math.max(...demands.map(runnerRigDemandFitForDemand));
 }
 
-function runnerRigDemandFitForDemand(demand: RunnerRigRoleDemand): number {
+function runnerRigDemandFitForDemand(
+  demand: Pick<
+    RunnerRigRoleDemand,
+    "sourceKind" | "horizon" | "requirement" | "capabilityId"
+  >,
+): number {
   if (demand.sourceKind === "deck_doctrine") return 0;
   if (
     demand.capabilityId.startsWith("restricted_run_credit:") &&

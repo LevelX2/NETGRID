@@ -149,7 +149,8 @@ Hilfsfunktion und einem kurzfristig grünen Einzeltest vor.
 - Freiwilliges Ziehen und seine Vorbereitung verwenden Engine-quotierten
   Ziehverbrauch und die vollständige bekannte Pflichtziehreserve. Ziehersatz
   muss sowohl den Verbrauch vor einer Rückführung als auch den verbleibenden
-  Vorrat abbilden. Eine pauschal reservierte Karte oder ein nur lokaler
+  Vorrat abbilden, einschließlich des eigenen Ziehersatzes der folgenden
+  Pflichtziehung. Eine pauschal reservierte Karte oder ein nur lokaler
   Aktivierungstest genügt nicht; der native Nachweis reicht bis zur Frist.
 - Andere Aufrufarten einer bestehenden Mechanik teilen auch ihre fachliche
   Bewertung. Eine Wertungs-Choice für ICE verwendet dieselben gebundenen
@@ -167,6 +168,21 @@ Hilfsfunktion und einem kurzfristig grünen Einzeltest vor.
   dieselbe Bewertungsbasis und werden nie addiert. Ein nicht gewählter
   Alternativertrag begründet keinen Zusatznutzen gegenüber einer Basisaktion;
   spätere Einnahmen bezahlen keine früheren Kosten.
+- Eingebettete Installationsquotes sind aktuelle Choice-Optionen, keine
+  zusätzlichen LegalActions. Bewerte jede Route mit ihrem Enginepreis,
+  Coverage-Bedarf, Host und gebundenem MU-Opfer. Die Zielkarte darf nicht die
+  ganze Resolve-Action als eigene `legalActionId` beanspruchen. Der fachliche
+  Bedarf muss im abschließenden Fit wirksam bleiben; ein korrektes Bedarfsfeld
+  neben einem unverändert pauschalen Installationswert genügt nicht.
+- Bedingte Runerträge verwenden die kanonische Auslöseprüfung und passende
+  aktuelle beziehungsweise projizierte Passagefakten. Abhängige Setup-,
+  Economy- und Purgekomponenten teilen dieselbe Zulässigkeit. Prüfe den
+  unerfüllten Gegenfall bis zum tatsächlichen Engineergebnis.
+- Gebündelte Ziehfolgen mit vorgelagerten Choices benötigen bereits vor
+  Aktivierung belastbare gemeinsame Verbrauchs- und Pflichtziehgrenzen.
+  Unvollständige Zweige bleiben ausdrücklich unbekannt. Tests behalten
+  konkurrierende legale Aktionen und führen native Zug-/Seitenwechsel aus;
+  direkte Phasenumschaltungen dürfen fehlende Fortsetzungen nicht verdecken.
 
 - Test mit realistischem `PlayerView` und echten beziehungsweise exakt
   nachgebildeten `LegalActions`.

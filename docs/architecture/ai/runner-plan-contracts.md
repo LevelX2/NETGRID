@@ -123,37 +123,36 @@ für Handpuffer, Deckung und Zugriffskadenz gilt auch für den bevorzugten Pfad.
 Match 5a983612 D60 und D77 prüfen Direktzugriff und Bypass über die gespeicherten
 Engine-Quotes.
 
-### Offene Passagebedingung installierter Runerträge
+### Passagebedingung installierter Runerträge
 
-Die Sonderprüfung vom 06.12.2026 belegt eine fehlende Bedingungsprüfung im
-gemeinsamen `runner-run-target-evaluation.ts`. Störenfried 687 deklariert
-`requiresPassedIce: true`; der Hintcompiler bewahrt dies als
-`requires_passed_ice`. `installedRunPayoffContributionForHint` wertet beim
-Erfolgs-Counter jedoch nur Timing und Serverbereich aus. Ohne irgendein
-installiertes ICE erhalten HQ, R&D und Archives deshalb 24 Setup- plus
-10 Purge-Druckpunkte. Ein tatsächlich ausgeführter erfolgreicher Run auf
-Archives erzeugt in demselben nativen Zustand null Chaos-Counter. Sicht,
-LegalActions, native Ausführung, Replay und Hash wurden dabei geprüft.
+Engine und Runzielbewertung verwenden `successfulRunVirusTriggerMatches`
+aus dem gemeinsamen CardSpec-Vertrag. Serversektor und `requiresPassedIce`
+bleiben an die konkrete Virusquelle gebunden. Die Runbewertung berücksichtigt
+die Passage des bewerteten Erfolgspfads; im laufenden Run erhält sie
+zusätzlich den öffentlichen Engine-Beleg `hasPassedIce` durch den strengen
+DTO. Der Beleg bleibt gültig, wenn passiertes ICE später das Spiel verlässt.
+Unbekannte künftige ICE-Bewegungen begründen keinen sicheren Passagebonus.
+Counteraufbau und davon abhängiger Purgedruck teilen dieselbe Zulässigkeit.
 
-Die gemeinsame Ertragsbewertung benötigt dieselbe quellengebundene
-Auslösebedingung wie die Engine und die zum bewerteten Pfad passende
-Passageevidenz. Das betrifft die Setup- und Purgekomponente sowie die
-jeweilige Runstart-/Fortsetzungsbewertung. Unbekannte spätere ICE-Bewegung
-liefert keinen bereits gesicherten Ertrag. Der Korrekturschutz muss einen
-Run ohne ICE-Passage und einen tatsächlich erfüllten Passagefall unterscheiden;
-eine kartenspezifische Bonusausnahme behebt den gemeinsamen Informationsverlust
-nicht.
+`central-pressure/successful-run-passage.native.test.ts` prüft den vollständigen
+Run ohne ICE mit null Bonus und null Chaos sowie den echten unrezzten
+ICE-Pass mit anschließendem Counter. PlayerView, DTO, native Anwendung,
+Replay und Hash gehören zum Nachweis; eine bloße Hintbedingung genügt nicht.
 
-Die aktuelle Chaos-Rezregel selbst ist korrekt gemeinsam angebunden:
-persistent gespeicherter Corp-Pool, vollständige Gruppen und einmalige
-Zahlung pro Rez. Ihre Wiederverwendung ist aber unnötig begrenzt:
-`definition-domain-contracts.ts` typisiert `perCounters` und
-`creditsPerGroup` wörtlich als 2 und 1; CardSpec-Validator,
-`corp-virus-rez-cost.ts` und Hintcompiler verlangen dieselben Konstanten.
-Das ist kein aktueller Regelfehler dieser Karte. Für weitere Parameter braucht
-die gemeinsame Regel positive validierte Gruppenparameter und eine eindeutige
-kanonische Definition je persistentem Pool, die Engine und KI gemeinsam
-konsumieren. Widersprüchliche Regeln desselben Pools bleiben unzulässig.
+Die persistente Corp-Pool-Rezregel verwendet positive ganzzahlige
+`perCounters` und unabhängig davon nichtnegative ganzzahlige
+`creditsPerGroup`. CardSpec-Validator, Engine und Hintcompiler teilen
+`isCorpVirusRezCostRule`; es gibt keine Begrenzung auf 2:1. Der Pool behält
+eine eindeutige kanonische Regel unabhängig von installierten Quellen.
+Vollständige Gruppen werden einmal beim Rez verbraucht, auch bei Preis null;
+der Rest bleibt erhalten. Reguläre Cards- und Engine-Regressionen sowie die
+Hintprüfung decken andere Gruppengrößen, Preise und null ab.
+
+Die native Kombination mit Code Viral Cache führt echte Seitenzüge und die
+Purge-Aktionsschuld fort. Das vorübergehende Runner-Auswahlfenster speichert
+den ursprünglichen Actor in `virusPurgePreservation` und stellt ihn nach der
+Counter-Erhaltung wieder her. Eine Fixture darf diesen Übergang nicht durch
+manuelles Umschalten der Phase oder aktiven Seite ersetzen.
 
 ### Projektion optionaler Erfolgsalternativen
 
@@ -3008,41 +3007,31 @@ Nicht zulässig bleiben:
 berechtigten Funktionen werden entweder durch Domainrouten oder durch
 Admission-geprüfte kartenbezogene Planinstanzen ersetzt.
 
-### Offene Bewertungsintegration freiwilliger Handinstallationen
+### Bewertungsintegration freiwilliger Handinstallationen
 
-Die Sonderprüfung vom 06.12.2026 belegt bei Das lag hier noch 719 eine Lücke
-zwischen korrektem Engineangebot und strategischer Installationsbewertung.
-Die parameterisierte Folge `draw_then_optional_grip_install` verwendet nach
-vollständigem Ziehen die normalen Installations-, Kosten-, Host- und MU-Owner.
-Ihre privaten Optionen enthalten jeweils die aktuelle `runnerInstallAction`.
-`hand-development/optional-grip-install.ts` bindet diese Angebote korrekt,
-vergleicht aber überwiegend die allgemeine Handkartenpriorität. Die normale
-Handbewertung sucht Installationsaktionen in den tatsächlichen LegalActions;
-im Choice-Fenster steht dort ausschließlich `resolve_choice`. Die eingebetteten
-Installationsquotes erreichen ihren Kosten- und Bedarfsvergleich nicht.
+`currentRunnerInstallOption` erschließt eingebettete Engine-Installationsquotes
+für dieselbe normale Hand- und Installationsbewertung. Choice, Option, Karte,
+Version und echte Resolve-Action bleiben gebunden; es entstehen keine
+zusätzlichen LegalActions. Die Zielkarte beansprucht die Resolve-Action nicht
+als eigene `legalActionId`, damit eine abgelehnte Einzelroute nicht die gesamte
+Choice sperrt. Die Runtime bewertet jede tatsächliche Host-/Installationsvariante
+mit frischem Kontext statt einem für eine andere Option vorbereiteten Cache.
 
-Im nativen Gegenfall ist Data Wall 449 das einzige bekannte gerezzte ICE.
-Nach dem Draw werden Corrosion für drei und Codecracker für zwei Credits
-angeboten; Geld und MU reichen für beide. Die ungefilterte KI bewertet beide
-mit Priorität 720 und `timing_blocked` und wählt den günstigeren Decoder.
-Ihr echter späterer R&D-Run endet an der Wall. Die gleichfalls native
-Kontrollauswahl von Corrosion bricht dieselbe Wall und erreicht
-`access.resolve_card`; für beide Zweige reproduziert der Replay den jeweiligen
-StateHash.
-Mit einem aktuellen Installationsrabatt weist die Handbewertung außerdem
-`missing_credits` anhand des Druckpreises aus, obwohl die Engine die bezahlbare
-Installation anbietet. Dies beweist den Faktenbruch, nicht einen in diesem
-Rabattfall beobachteten Installationsverzicht.
+Development konsumiert den konkreten Bedarf des bestehenden Coverage-Owners.
+Der passende Breaker erhält im gemeinsamen abschließenden Rig-Fit den Wert
+des aktuellen Auswahlfensters; allgemeiner neuer Rigaufbau ist damit kein
+fachlicher Gleichstand. Preise und Reserven stammen aus der jeweiligen
+Enginequote. Für eine MU-Fortsetzung bewertet der vorhandene Opferowner zuerst
+die akzeptable Auswahl; deren gebundene Freigabe erreicht die gemeinsame
+Installationsbewertung. Der Payloadresolver übernimmt nur die gewählte Bindung.
 
-Die normale Installationsbewertung muss aktuelle choicegebundene Quotes
-verarbeiten können, ohne künstliche LegalActions zu erzeugen. Konkreter
-Breakerbedarf gehört zur vorhandenen Coverage-Bewertung; Development behält
-den beobachteten Hand-/Drawauftrag und die bestehende MU-Opferbewertung.
-Preis, Host, MU und Reserven sind pro angebotener Route zu bewerten. Die
-Korrektur benötigt reguläre native AI-Regressionen mit konkurrierenden
-Breakertypen, aktuellen Rabatten, Verzicht und MU-Folgefenstern; Quellenkarte
-und Installationsziel bleiben getrennt gebunden. Ein weiterer Resolver mit
-eigener strategischer Auswahl würde den fehlenden Anschluss nicht beheben.
+`hand-development/optional-grip-install.native.test.ts` prüft die Auswahl des
+passenden Wallbreakers trotz günstigerem Decoder und vertauschter Instanz-IDs
+bis zum echten Zugriff, einen realen Installationsrabatt bei knappen Credits
+sowie normale und MU-Fortsetzungen nach der letzten Aktion. Die Engine bietet
+die Optionen weiterhin aus der vollständig beobachteten Hand nach allen
+Ziehreaktionen an. Source- und Zielkarte bleiben getrennt gebunden; der neue
+Draw ist eine Informationsgrenze.
 
 ### Passive Stärkeinvestition
 

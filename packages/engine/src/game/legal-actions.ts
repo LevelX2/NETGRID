@@ -8,8 +8,16 @@ import { visibleCorpRootToHqQuote } from "./view/visible-corp-root-to-hq-quote";
 import { quoteCorpAccessRecovery } from "./hidden-zone/corp-access-recovery";
 import { bindRunEncounterProjectionQuote } from "./view/run-encounter-projection-quote";
 import { visibleRunnerMaintenanceHandRepairQuote } from "./view/runner-maintenance-hand-repair-quote";
-import { invalidateEngineFactFrame, readEngineFactInFrame } from "./engine-fact-frame";
+import {
+  invalidateEngineFactFrame,
+  readEngineFactInFrame,
+} from "./engine-fact-frame";
 import { visibleRootRezPreparationQuote } from "./view/visible-root-rez-preparation-quote";
+import { quoteCorpInstallDrawHorizon } from "./install/corp-install-draw-projection";
+import {
+  installCorpRootCardFromEffect,
+  type InstallCardHost,
+} from "./install/install-card";
 import { visibleCorpRezStateCostQuote } from "./view/visible-corp-rez-state-cost-quote";
 import { visibleRunnerEncounterIceStrengthQuote } from "./view/runner-encounter-ice-strength-quote";
 import { buildPreEncounterInstallActions } from "./run/pre-encounter-install-actions";
@@ -98,6 +106,7 @@ export type LegalActionGenerationHost = {
     purgeableRunnerVirusCounterTotal: HostFn<number>;
   };
   hosts: {
+    installCardHost: HostFn<InstallCardHost>;
     encounterSpecialWindowHost: HostFn<EncounterSpecialWindowHost>;
     corpMainActionGenerationHost: HostFn<CorpMainActionGenerationHost>;
     runnerMainActionGenerationHost: HostFn<RunnerMainActionGenerationHost>;
@@ -152,8 +161,10 @@ export function getLegalActions(state: GameState, side: Side): LegalAction[] {
   if (!defaultHostFactory)
     throw new Error("LegalAction-Host ist nicht initialisiert.");
   const hostFactory = defaultHostFactory;
-  return readEngineFactInFrame(state, JSON.stringify(["legal", typeof side, side]), () =>
-    buildLegalActions(hostFactory(state), side),
+  return readEngineFactInFrame(
+    state,
+    JSON.stringify(["legal", typeof side, side]),
+    () => buildLegalActions(hostFactory(state), side),
   );
 }
 
@@ -462,6 +473,48 @@ export function buildLegalActions(
   )
     actions.push(...runnerHostedCreditReservationActions(host.state));
   for (const action of actions) {
+    const installHostForState = (state: GameState) => {
+      if (!defaultHostFactory) throw Error("install_projection_host_missing");
+      return defaultHostFactory(state).hosts.installCardHost();
+    };
+    const drawHorizon = quoteCorpInstallDrawHorizon(
+      host.state,
+      action,
+      installHostForState,
+      () => projectCurrentActivatedAbilityForQuote(host.state, action),
+    );
+    if (drawHorizon) action.corpDrawHorizonQuote = drawHorizon;
+    if (
+      action.type === "resolve_choice" &&
+      host.state.pendingChoice?.source === "corp.install_hq_upgrades_same_fort"
+    ) {
+      action.corpRootInstallOptionQuotes =
+        host.state.pendingChoice.options.flatMap((option) => {
+          const q = visibleRootRezPreparationQuote(
+            host.state,
+            action,
+            () => {
+              const clone = cloneGameStateForAction(host.state);
+              delete clone.pendingChoice;
+              installCorpRootCardFromEffect(
+                installHostForState(clone),
+                structuredClone(action),
+                String(option.value),
+                option.metadata!.targetServerId!,
+              );
+              return clone;
+            },
+            {
+              cardId: String(option.value),
+              serverId: option.metadata!.targetServerId!,
+              cost: { clicks: 0, credits: option.metadata!.creditCost! },
+              choiceId: host.state.pendingChoice!.choiceId,
+              optionId: option.id,
+            },
+          );
+          return q ? [q] : [];
+        });
+    }
     const rdOrder = visibleRunnerPrivateRdOrderQuote(
       host.state,
       action,

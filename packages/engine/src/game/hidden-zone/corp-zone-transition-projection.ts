@@ -6,8 +6,7 @@ import {
   type GameState,
   type LegalAction,
 } from "@netgrid/shared";
-import { strategicPlanningGroupDrawReplacementProjection } from "../choices/strategic-planning-group-draw-choice";
-import { corpMandatoryBaseDrawQuote } from "../corp/score-mandatory-draw-horizon";
+import { corpDrawCounts } from "./corp-draw-counts";
 
 export function quoteCorporateShuffleZoneTransition(
   state: GameState,
@@ -39,9 +38,10 @@ export function quoteCorpOperationDrawZoneTransition(
     | "purge_location_then_draw",
   stateBeforeDraw: GameState,
 ): CorpZoneTransitionProjection {
-  const replacement = strategicPlanningGroupDrawReplacementProjection(stateBeforeDraw);
-  const mandatory = corpMandatoryBaseDrawQuote(stateBeforeDraw);
-  const grossDrawCount = baseDrawCount + replacement.extraDrawCount;
+  const { replacement, mandatory, grossDrawCount } = corpDrawCounts(
+    stateBeforeDraw,
+    baseDrawCount,
+  );
   const complete = state.corp.rd.length >= grossDrawCount;
   const sourceHqConsumptionCount = 1;
   const postDrawDispositionCount =
@@ -125,11 +125,10 @@ function quoteRecycledCorpZonesThenDraw(params: {
   hqCardsRecycledBeforeDrawCount: number;
   archivesCardsRecycledBeforeDrawCount: number;
 }): CorpZoneTransitionProjection {
-  const mandatory = corpMandatoryBaseDrawQuote(params.state);
-  const replacement = strategicPlanningGroupDrawReplacementProjection(
+  const { replacement, mandatory, grossDrawCount } = corpDrawCounts(
     params.state,
+    params.baseDrawCount,
   );
-  const grossDrawCount = params.baseDrawCount + replacement.extraDrawCount;
   const postDrawDispositionCount = replacement.postDrawDispositionCount;
   const availableBeforeDraw =
     params.state.corp.rd.length +

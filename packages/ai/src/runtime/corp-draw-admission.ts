@@ -79,6 +79,7 @@ export function assessCorpDrawAdmission(params: {
     safeDiscardCandidateCount: number;
     remainingDeckCardsBeforeDraw: number;
     mandatoryBaseDrawCount?: number | undefined;
+    mandatoryGrossDrawCount?: number | undefined;
     terminalNeedBeforeMandatoryDraw: boolean;
   };
   allowFinalClickScoreMaterialReplacement?: boolean;
@@ -149,6 +150,7 @@ export function assessCorpDrawAdmission(params: {
     remainingDeckCardsBeforeDraw,
     netDeckConsumption,
     mandatoryBaseDrawCount: params.consequenceFacts.mandatoryBaseDrawCount,
+    mandatoryGrossDrawCount: params.consequenceFacts.mandatoryGrossDrawCount,
     terminalNeedBeforeMandatoryDraw,
   });
   const punishSearch = params.punishSearch;
@@ -209,7 +211,11 @@ export function assessCorpDrawAdmission(params: {
   let disposition: CorpDrawAdmissionAssessment["disposition"];
   if (params.remainingAttempts !== 1) {
     disposition = "blocked_attempt_budget";
-  } else if (!validProjection || !consequenceFactsKnown || clickCost > params.currentClicks) {
+  } else if (
+    !validProjection ||
+    !consequenceFactsKnown ||
+    clickCost > params.currentClicks
+  ) {
     disposition = "blocked_unknown_projection";
   } else if (
     params.currentFundingHeadActionId &&
@@ -353,13 +359,18 @@ export function corpVoluntaryDrawLeavesUnsafeMandatoryHorizon(params: {
   remainingDeckCardsBeforeDraw: number;
   netDeckConsumption: number;
   mandatoryBaseDrawCount?: number | undefined;
+  mandatoryGrossDrawCount?: number | undefined;
   terminalNeedBeforeMandatoryDraw: boolean;
 }): boolean {
   return (
     nonNegativeSafeInteger(params.remainingDeckCardsBeforeDraw) &&
     Number.isSafeInteger(params.netDeckConsumption) &&
     params.remainingDeckCardsBeforeDraw - params.netDeckConsumption <
-      Math.max(3, params.mandatoryBaseDrawCount ?? 0) &&
+      Math.max(
+        3,
+        params.mandatoryBaseDrawCount ?? 0,
+        params.mandatoryGrossDrawCount ?? 0,
+      ) &&
     !params.terminalNeedBeforeMandatoryDraw
   );
 }

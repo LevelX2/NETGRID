@@ -1,3 +1,4 @@
+import { isCorpVirusRezCostRule } from "./engine/virus-counter-rules";
 import {
   abilityKey,
   assertAbilityKeyAlias,
@@ -2173,11 +2174,7 @@ function assertVirusCounterScope(value: unknown): void {
       path,
     );
     if (
-      cost.kind !== "pay_per_counter_group_then_remove_groups" ||
-      cost.counterSource !== "corp_purgeable_runner_virus_counter" ||
-      cost.perCounters !== 2 ||
-      cost.creditsPerGroup !== 1 ||
-      cost.visibility !== "public" ||
+      !isCorpVirusRezCostRule(cost) ||
       (
         virusCounter.addOnSuccessfulRun as
           | { counterScope?: { kind?: string } }
@@ -2186,7 +2183,7 @@ function assertVirusCounterScope(value: unknown): void {
     )
       invalid(
         path,
-        "must consume complete pairs from one shared Corp virus pool",
+        "must consume positive complete counter groups at a nonnegative credit price from one shared Corp virus pool",
       );
   }
   if (virusCounter.addOnSuccessfulRun === undefined) return;

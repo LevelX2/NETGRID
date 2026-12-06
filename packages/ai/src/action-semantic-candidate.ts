@@ -1,4 +1,5 @@
 import { applyCorpRootToHqFacts } from "./actions/corp-root-to-hq-facts";
+import { currentCorpDrawHorizonQuote } from "./actions/corp-draw-horizon-facts";
 import { applyCorpVirusHandModeFacts } from "./actions/corp-virus-hand-mode-facts";
 import { applyRunnerHandRepairFacts } from "./actions/runner-maintenance-hand-repair-facts";
 import { applyRunnerBreakerRepairFacts } from "./actions/maintenance-breaker-repair-facts";
@@ -183,7 +184,10 @@ function projectActionSemanticCandidate(
     cardSemanticCandidate,
     action,
   );
-  const rootRescueCandidate = applyCorpRootToHqFacts(repairedIceCandidate, action);
+  const rootRescueCandidate = applyCorpRootToHqFacts(
+    repairedIceCandidate,
+    action,
+  );
   const runAccessCandidate = applyRunAccessDecisionModel(
     applyMaintenancePreparationFacts(
       applyMaintenanceAccessFacts(
@@ -229,6 +233,9 @@ export function buildNeutralActionSemanticCandidate(
 
   return {
     actionId: action.actionId,
+    ...(action.corpDrawHorizonQuote
+      ? { corpDrawHorizonQuote: currentCorpDrawHorizonQuote(action)! }
+      : {}),
     actionType: action.type,
     actorSide: action.side,
     ...(options.observerSide !== undefined

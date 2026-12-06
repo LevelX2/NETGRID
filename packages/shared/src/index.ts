@@ -1477,6 +1477,12 @@ export type AdvancementDistributionParameters = {
 };
 
 export type ChoiceRequest = {
+  /** Exact actor receipt for the temporary Runner purge-preservation window. */
+  virusPurgePreservation?: {
+    originActionId: string;
+    createdAtStateVersion: number;
+    returnActiveSide: Side;
+  };
   /** Requests a conditional Engine projection of each selectable program removal. */
   runnerProgramTrashProjection?: true;
   /** Private receipt for the already paid, exactly bound distribution effect. */
@@ -3490,6 +3496,8 @@ export type RunnerProgramSwapQuote = {
 };
 
 export type LegalAction = EncounterActionTargets & {
+  corpDrawHorizonQuote?: import("./corp-draw-horizon").CorpDrawHorizonQuote;
+  corpRootInstallOptionQuotes?: import("./corp-root-rez-preparation").CorpRootRezPreparationQuote[];
   runnerDrawTaxQuote?: import("./runner-draw-tax-quote").RunnerDrawTaxQuote;
   normalAdvanceOutcomes?: Array<{
     sourceDefinitionId: CardDefinitionId;
@@ -3774,6 +3782,8 @@ export type CorpZoneTransitionProjection = {
   mandatoryBaseDrawCountAfter: number;
   mandatoryVirusDrawCountAfter: number;
 };
+
+export type { CorpDrawHorizonQuote } from "./corp-draw-horizon";
 
 export type LegalActionPayload = Record<string, string | number | boolean> &
   AbilityPayloadDiscriminators & {
@@ -5749,6 +5759,8 @@ export type PlayerView = {
     pendingAutoPassIceId?: CardInstanceId;
     /** Public run effect: skip the first actual rezzed encounter, not an unrezzed pass. */
     bypassFirstIceRemaining?: boolean;
+    /** Public Engine receipt; retained even if the passed ICE subsequently leaves. */
+    hasPassedIce?: true;
     breach?: {
       breachId: string;
       serverId: Exclude<ServerId, "new_remote">;

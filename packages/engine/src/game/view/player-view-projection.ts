@@ -424,6 +424,7 @@ export function buildPlayerViewProjection(
         ...(state.run.bypassFirstIceRemaining !== undefined
           ? { bypassFirstIceRemaining: state.run.bypassFirstIceRemaining }
           : {}),
+        ...(state.run.hasPassedIce ? { hasPassedIce: true as const } : {}),
         ...(state.run.breach
           ? {
               breach: {

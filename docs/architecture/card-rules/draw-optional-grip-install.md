@@ -34,6 +34,11 @@ erst im neuen Enginefenster. Positiver Installationsnutzen und ein akzeptables
 MU-Opfer binden die konkrete Option an Plan, Step, Aktion und StateVersion.
 Der Payloadresolver übernimmt ausschließlich diese Bindung. Ablehnen ist eine
 begründete Entwicklungsentscheidung, kein Ersatz für fehlende Daten.
+Die normale Installationsbewertung konsumiert pro Option den tatsächlichen
+Preis und Host sowie den bestehenden Coverage- und MU-Opferbedarf. Die
+eingebettete Quote erzeugt keine neue LegalAction; die Zielkarte erhält nicht
+die gesamte Resolve-Action als eigene Aktion. Ein konkreter Breakerbedarf
+verändert auch den abschließenden Rig-Fit gegenüber allgemeinem Aufbau.
 
 Der Choice-Key `runner_draw_install` zeigt normale Installationsvarianten
 über die gemeinsame Aktionsdarstellung. Die öffentliche Chronik nennt Quelle,
