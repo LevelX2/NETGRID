@@ -3,6 +3,7 @@ import {
   isAdvancementPlacementEffect,
 } from "./chronicle-advancement-placement";
 import { trashProtectionOutcomes } from "./chronicle-trash-protection";
+import { accessInstalledTrashDetail } from "./chronicle-access-trash";
 import { chronicleRandomBreakOutcome } from "./chronicle-random-break";
 import {
   cardDefinitionIdValue,
@@ -46,6 +47,8 @@ export function chronicleEventDetail(
 ): ChronicleDetail | undefined {
   const t = context.translate!;
   const p = event.publicPayload;
+  const accessTrash = accessInstalledTrashDetail(event, context, server);
+  if (accessTrash) return accessTrash;
   if (p.hostedCreditWithdrawal) {
     const { opened, resolved } = p.hostedCreditWithdrawal;
     const sourceName = (id: number) =>

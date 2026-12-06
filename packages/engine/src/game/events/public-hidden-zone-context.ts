@@ -164,6 +164,12 @@ export function applyPublicHiddenZoneContext(
     if (legalAction.payload.reorderNoOp === true) context.reorderNoOp = true;
     if (typeof legalAction.payload.trashedCount === "number")
       context.trashedCount = legalAction.payload.trashedCount;
+    if (
+      legalAction.payload.trashedCardType === "program" ||
+      legalAction.payload.trashedCardType === "hardware" ||
+      legalAction.payload.trashedCardType === "daemon"
+    )
+      context.trashedCardType = legalAction.payload.trashedCardType;
     for (const key of [
       "publicRevealKind",
       "publicRevealDefinitionIds",

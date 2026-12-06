@@ -11,8 +11,13 @@ import {
   getLegalActions,
 } from "../../../packages/engine/src/index";
 import { CARD_DEFINITIONS } from "../../../packages/engine/src/card-definitions";
-export function hotPlugFixture(doctor = false, iceTitle = "Hunter", supportBank = false) {
-  const programDefinition = CARD_DEFINITIONS.find((d) => d.title === "Raptor")!;
+export function hotPlugFixture(
+  doctor = false,
+  iceTitle = "Hunter",
+  supportBank = false,
+  programTitle = "Raptor",
+) {
+  const programDefinition = CARD_DEFINITIONS.find((d) => d.title === programTitle)!;
   const iceDefinition = CARD_DEFINITIONS.find((d) => d.title === iceTitle)!;
   let state = createGameAfterSetup({
     seed: "hot-plug-bay",
