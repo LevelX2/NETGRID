@@ -695,3 +695,13 @@ der äußeren Folge. Der normale Chronikformatter löst darüber den lokalisiert
 Kartentitel auf. Ein englischer Quelltitel ist kein Ersatz für diese Bindung.
 Die native Regression für Das lag hier noch prüft die Darstellung in
 DE/EN/FR aus beiden Sichten auch nach der Ersatzwahl.
+
+Zugriffsfallen mit installiertem Runner-Trash veröffentlichen tatsächliche
+Zieldefinitionen, Anzahl und Kartentyp sowohl bei automatischer Auflösung
+als auch nach einer Korp-Auswahl. `chronicle-access-trash.ts` zeigt Quelle,
+veröffentlichte Entwicklungsmarker und sämtliche getrashten Kartennamen im
+Haupteintrag. Offene Wahlen und Auflösungen ohne Ziel bleiben unterscheidbar.
+Das spätere Trashen der Zugriffsquelle darf diesen Effekt weder unterdrücken
+noch doppelt darstellen. `access-program-trash-chronicle.test.tsx` prüft die
+native Experimentelle-KI-Kette mit einem, mehreren und keinen Zielen, beide
+Sichten, DE/EN/FR, einfachen und vollständigen Modus sowie Replay/StateHash.
