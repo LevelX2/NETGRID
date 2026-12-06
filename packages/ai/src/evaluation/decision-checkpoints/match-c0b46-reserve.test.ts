@@ -41,6 +41,15 @@ function capture(index: number, preserveLiveCommitment = true) {
 }
 
 describe("human match c0b46: funded Runner development", () => {
+  it("funds the same terminal Remote parent before its last uncertain attack in D243", () => {
+    const input = capture(243);
+    const decision = chooseAiAction(input);
+    expect(decision.actionId).toBe("rb");
+    const plan = decision.decisionDebug?.planFirstDecision;
+    expect(plan?.selectedPlan?.moduleId).toBe("runner.economy");
+    expect(plan?.rootPlanInstanceId).toBe("p1p4xezjcxov79rno40lq3f7rv");
+    expect(decision.fallbackUsed || decision.timeoutUsed).toBe(false);
+  });
   it.each([105, 178])(
     "funds current run projects instead of speculative coverage in D%i",
     (index) => {
