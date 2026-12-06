@@ -679,6 +679,7 @@ export function applyRuntimeDamagePreventionCost(
       return {
         paidCredits: implementationSource.cost.amount,
         runnerCreditsAfter: state.runner.credits,
+        enteredMaintenance: true,
         maintenanceSourceCardId: sourceCardId,
       };
     }

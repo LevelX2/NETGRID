@@ -7,8 +7,8 @@ import { hashStateSnapshot } from "../../../packages/engine/src/state-hash";
 import { sourceFortHadNoSuccessfulRunLastRunnerTurn } from "../../../packages/engine/src/mechanics/runner-turn-run-history";
 import {
   cleanupEmptyRemotes,
-  createRemote,
   removeFromAllZones,
+  createRemote,
 } from "../../../packages/engine/src/game/state/zone-mutation";
 import { cardSpec } from "../../../packages/cards/src/specs/maintenance-window/mw_c45_cycles-for-lease.card-spec";
 import { putCorpIceOnServer } from "../../../packages/engine/src/test-fixtures/mechanic-smoke-fixtures";
@@ -207,14 +207,15 @@ it("uses the current source fort and removes a collapsed fort's history before I
     false,
   );
   state.runnerTurnRunHistory.previous = [b.id];
-  for (const id of b.root) {
+  for (const id of [...b.root]) {
+    removeFromAllZones(state, id);
     state.corp.archives.push(id);
     state.cardInstances[id]!.zone = { side: "corp", zone: "archives" };
   }
-  b.root = [];
   cleanupEmptyRemotes(state);
   expect(createRemote(state).id).toBe(b.id);
   expect(state.runnerTurnRunHistory.previous).toEqual([]);
+  expect(validateGameState(state).ok).toBe(true);
 });
 
 it("does not grant missed turn income when rezzed after the start window", () => {

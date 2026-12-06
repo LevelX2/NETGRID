@@ -1,3 +1,8 @@
+export { corpStartCreditProfile } from "./corp-start-credit-profile";
+export type {
+  CorpStartCreditProfile,
+  CorpStartCreditCondition,
+} from "./corp-start-credit-profile";
 import type { CardDefinitionId } from "@netgrid/shared";
 export {
   isCorpVirusRezCostRule,
