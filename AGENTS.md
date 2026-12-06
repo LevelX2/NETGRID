@@ -155,6 +155,11 @@ Bedarf zurückgesetzt oder auf den aktuellen Stand gebracht.
 - Arbeiten auf `main` ist erlaubt, wenn die Änderung klein und nicht kollisionskritisch ist.
 - Neue oder ergänzte Activity-Pakete unter `docs/activities/` werden direkt im primären `main`-Checkout angelegt und committed. Dafür wird kein Worktree verwendet, außer der Nutzer verlangt für genau diese Activity-Arbeit ausdrücklich einen Worktree.
 - Bei erwarteter Parallelität auf derselben Datei oder potenziellen Kollisionen arbeitet der Thread mit einem separaten Branch mit Präfix `codex/` (z. B. für mehrere aktive Änderungsstränge).
+- Neue NETGRID-Worktrees werden immer unter
+  `C:\Projekte\NETGRID-worktrees\<Arbeitsname>` angelegt. Der Zielpfad ist
+  vor jedem manuellen oder toolgestützten Anlegen ausdrücklich zu setzen;
+  das gilt auch für Worker- und Produktions-Worktrees. Ein abweichender
+  Ablageort erfordert einen ausdrücklichen Nutzerauftrag.
 - Andere Threads dürfen bereits eigene Commit-Stände haben; wir richten den Fokus auf Konflikte gezielt im Integrationspunkt (`main`) aus.
 - Remote `origin` ist konfiguriert; Pushes, Pull Requests und Remote-Integrationen erfolgen nur auf Nutzerwunsch oder über die dafür vorgesehenen Abschluss-/GitHub-Workflows.
 - Lokale Laufzeitdaten, SQLite-Dateien, temporäre Daten, Build-Artefakte, Caches und Secrets werden nicht versioniert.

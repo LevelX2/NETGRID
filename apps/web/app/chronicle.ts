@@ -31,6 +31,7 @@ import {
 import { lowercaseInitial } from "../i18n/format";
 import { maintenancePaymentChronicle } from "./maintenance-payment-chronicle";
 import { chronicleTurnNarration } from "./chronicle-narration";
+import { chronicleRandomBreakOutcome } from "./chronicle-random-break";
 import { chronicleChoiceProgressProjection } from "./chronicle-choice-progress";
 import { chronicleServerLabel as semanticServerLabel } from "./chronicle-public-location";
 import {
@@ -134,7 +135,6 @@ const SHELL_TRADERS_ID = 388;
 const SKIVVISS_ID = 276;
 const QUEST_FOR_CATTEKIN_ID = 384;
 const VACUUM_LINK_ID = 487;
-const BLINK_ID = 219;
 const INSIDE_JOB_ID = 306;
 const SOCIAL_ENGINEERING_ID = 323;
 const BALL_AND_CHAIN_ID = 434;
@@ -4323,49 +4323,30 @@ export function formatChronicleEvent(
         const targetIceTitle = stringValue(payload.targetIceTitle);
         const targetIceSuffix = targetIceTitle ? ` auf ${targetIceTitle}` : "";
         const endsRunAfterBreak = payload.breakerEndsRunAfterBreak === true;
-        const sourceDefinitionId = cardDefinitionIdValue(
-          payload.sourceDefinitionId,
-        );
-        const blinkDieRoll = numberValue(payload.blinkDieRoll);
-        const blinkBreakSuccess =
-          payload.blinkBreakSuccess === true
-            ? true
-            : payload.blinkBreakSuccess === false
-              ? false
-              : undefined;
-        const blinkDamageAmount = numberValue(payload.blinkDamageAmount);
-        const isBlinkBreak =
-          sourceDefinitionId === BLINK_ID ||
-          cardDefinitionId === BLINK_ID ||
-          cardTitle === "Blink";
-        if (
-          isBlinkBreak &&
-          blinkDieRoll !== undefined &&
-          blinkBreakSuccess !== undefined
-        ) {
-          const damageAmount =
-            blinkDamageAmount ?? (blinkBreakSuccess ? 0 : blinkDieRoll);
-          cardDefinitionId = BLINK_ID;
-          cardTitle = "Blink";
-          importance = blinkBreakSuccess ? "important" : "critical";
-          description = blinkBreakSuccess
-            ? `Blink würfelt eine ${blinkDieRoll}: ${subroutineLabel}${targetIceSuffix} wurde gebrochen.`
-            : `Blink würfelt eine ${blinkDieRoll}: ${subroutineLabel}${targetIceSuffix} wurde nicht gebrochen; der Runner erleidet ${damageAmount} Net Damage.`;
+        const randomBreak = chronicleRandomBreakOutcome(payload);
+        if (randomBreak) {
+          if (!cardTitle)
+            throw new Error("chronicle_random_break_source_missing");
+          const { roll, success, damageAmount } = randomBreak;
+          importance = success ? "important" : "critical";
+          description = success
+            ? `${cardTitle} würfelt eine ${roll}: ${subroutineLabel}${targetIceSuffix} wurde gebrochen.`
+            : `${cardTitle} würfelt eine ${roll}: ${subroutineLabel}${targetIceSuffix} wurde nicht gebrochen; der Runner erleidet ${damageAmount} Netzwerkschaden.`;
           chips.push(
-            "Blink",
-            `Wurf ${blinkDieRoll}`,
-            blinkBreakSuccess ? "Gebrochen" : "Nicht gebrochen",
-            ...(blinkBreakSuccess ? [] : [`${damageAmount} Net Damage`]),
+            cardTitle,
+            `Wurf ${roll}`,
+            success ? "Gebrochen" : "Nicht gebrochen",
+            ...(success ? [] : [`${damageAmount} Netzwerkschaden`]),
             ...(targetIceTitle ? [targetIceTitle] : []),
           );
-          title = blinkBreakSuccess
+          title = success
             ? phrase(
                 subject,
-                `mit Blink ${subroutineLabel}${targetIceSuffix} nach Wurf ${blinkDieRoll} gebrochen`,
+                `mit ${cardTitle} ${subroutineLabel}${targetIceSuffix} nach Wurf ${roll} gebrochen`,
               )
             : phrase(
                 subject,
-                `mit Blink ${subroutineLabel}${targetIceSuffix} nach Wurf ${blinkDieRoll} nicht gebrochen`,
+                `mit ${cardTitle} ${subroutineLabel}${targetIceSuffix} nach Wurf ${roll} nicht gebrochen; der Runner erleidet ${damageAmount} Netzwerkschaden`,
               );
           break;
         }

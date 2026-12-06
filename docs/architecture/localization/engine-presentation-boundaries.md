@@ -1,6 +1,6 @@
 # Präsentation an Engine- und Servergrenzen
 
-Stand: 2026-12-01. Klassifikation des verbleibenden Präsentationsvertrags,
+Stand: 2026-12-06. Klassifikation des verbleibenden Präsentationsvertrags,
 keine pauschale Migration technischer Texte.
 
 | Familie                                                 | Erzeuger und Consumer                                                                     | Einordnung und Entscheidung                                                                                                                                                                                                                                                                                                       |
@@ -402,6 +402,19 @@ einschließlich beider getrennt benannten Auszahlungen automatisch aufgelöster
 Lena-Kopien ohne zusätzliche Auswahlmeldung.
 
 ## Semantische Chronikdetails und Regressionen
+
+Zufallsbasierte Brechversuche verwenden ausschließlich den aktuellen
+`randomBreakOutcomeKind`-/`randomBreakOutcomeRoll`-/
+`randomBreakOutcomeSuccess`-/`randomBreakOutcomeDamageAmount`-Vertrag.
+Der gemeinsame Chronikleser validiert das Ergebnis für beide Formatter;
+fehlende Ergebnisdaten werden nicht als erfolgreicher Bruch ausgegeben.
+Die Chronik nennt die lokalisierte Quelle, Zielsubroutine und Würfelzahl.
+Bei einem Fehlschlag steht der tatsächlich aufgelöste Netzwerkschaden aus
+`damageAmount` bereits im Titel; `cardsTrashed` liefert die ergänzende
+Anzahl verschobener Karten. Der einfache Chronikmodus behält damit die
+Schadensfolge. `blink-chronicle.test.tsx` prüft alle sechs nativen Würfe,
+die jeweils tatsächlich auslösende Bastion-Subroutine, Replay und die
+gerenderte DE-/EN-/FR-Chronik aus beiden Spielersichten.
 
 `set_hosted_credit_reservation` veröffentlicht die bekannte Quellenkarte,
 `hostedCreditsReserved` und `hostedCreditsAfter` aus dem ausgeführten Zustand.
