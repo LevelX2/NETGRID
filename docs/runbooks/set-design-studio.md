@@ -73,6 +73,12 @@ eines anderen Auftrags setzt sie nicht zurück. Ein Neustart übernimmt nur die
 letzte gemessene Onlinezeit. Unter dem Schreiblock wird die unveränderte
 Ownerbindung nach dem Datenschreiben mit weiterhin 15 Sekunden erneuert.
 Ein übernehmender Controller entzieht dem alten unverändert die Schreibrechte.
+Ein abgelaufenes Lease-Datum erlaubt einem Nachfolger die Übernahme. Solange
+die Generation unverändert und nicht ausdrücklich freigegeben ist, erwirbt
+auch eine verspätete Mutation die Bindung unter demselben Schreiblock erneut.
+Ein langsamer SQLite-COMMIT entzieht dem alleinigen Owner dadurch nicht seine
+nächste Mutation. Die Langsamkeitsdiagnose trennt Lock-, Arbeits- und Commitzeit
+und nennt die nach dem Commit verbleibende Leasezeit.
 
 Die Workerfristen begrenzen die Bearbeitungszeit: Codeproduktion erhält
 90 Minuten, Illustration und Layout jeweils 20 Minuten. Das Warten hinter
