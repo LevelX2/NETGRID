@@ -1061,13 +1061,13 @@ describe("semantic chronicle localization", () => {
         });
         const expected = {
           de: take
-            ? "Die Runner-KI: alle Credits (6) von Broker genommen."
+            ? "Die Runner-KI: alle 6 Credits von Broker genommen."
             : "Die Runner-KI: 3 Credits auf Broker gelegt.",
           en: take
-            ? "The Runner AI: took all credits (6) from Broker."
+            ? "The Runner AI: took all 6 credits from Broker."
             : "The Runner AI: placed 3 credits on Broker.",
           fr: take
-            ? "L'IA Runner : a pris tous les crédits (6) de Broker."
+            ? "L'IA Runner : a pris les 6 crédits de Broker en totalité."
             : "L'IA Runner : a placé 3 crédits sur Broker.",
         };
         expect(item).toMatchObject({

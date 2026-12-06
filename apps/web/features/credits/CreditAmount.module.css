@@ -1,0 +1,14 @@
+.coin {
+  display: inline-block;
+  width: 1.6em;
+  height: 1.6em;
+  flex: 0 0 auto;
+  vertical-align: -0.35em;
+  line-height: 1;
+}
+
+.coin > svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}

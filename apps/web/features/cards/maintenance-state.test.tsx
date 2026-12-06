@@ -105,7 +105,8 @@ describe.each(locales)("maintenance presentation in $locale", (language) => {
     const crewMarkup = renderMenu(crew);
     expect(crewMarkup).toContain(language.crew);
     expect(crewMarkup).toContain(language.cost);
-    expect(crewMarkup).toContain(`aria-description="${language.messages.Actions.controls.cost.replace("{cost}", language.cost)}"`);
+    const crewCosts = actionCostChips(crew, language.locale).map((chip) => chip.label).join(" + ");
+    expect(crewMarkup).toContain(`aria-description="${language.messages.Actions.controls.cost.replace("{cost}", crewCosts)}"`);
     expect(normal.costs.reduce((sum, cost) => sum + (cost.credits ?? 0), 0)).toBe(2);
     expect(crew.costs.reduce((sum, cost) => sum + (cost.credits ?? 0), 0)).toBe(3);
     expect(crew.costs.reduce((sum, cost) => sum + (cost.clicks ?? 0), 0)).toBe(1);
@@ -219,7 +220,7 @@ describe.each(locales)("maintenance presentation in $locale", (language) => {
     );
     expect(markup).toContain('class="costChip maintenance"');
     expect(markup).toContain(language.cost);
-    expect(markup).toContain('class="costCreditIcon"');
+    expect(markup).toContain('data-credit-amount="2"');
     expect(markup).toContain('class="costActionIcon"');
     const badge = markup.match(/<span class="costChip maintenance"[^>]*>([\s\S]*?)<\/span>/);
     expect(badge?.[0]).toContain(`aria-label="${language.cost}"`);
@@ -248,9 +249,11 @@ describe.each(locales)("maintenance presentation in $locale", (language) => {
     );
     const costDescription = language.messages.Actions.controls.cost.replace("{cost}", language.cost);
     expect(markup).toContain(`data-tooltip="Existing effect explanation. ${costDescription}"`);
-    expect(markup).toContain(`aria-description="${costDescription}"`);
+    const allCosts = actionCostChips(current, language.locale).map((chip) => chip.label).join(" + ");
+    const allCostDescription = language.messages.Actions.controls.cost.replace("{cost}", allCosts);
+    expect(markup).toContain(`aria-description="${allCostDescription}"`);
     expect(markup).toContain('aria-label="Full action"');
-    expect(markup).toContain('class="costCreditIcon"');
+    expect(markup).toContain('data-credit-amount="2"');
     expect(current).toEqual(before);
   });
 });
@@ -266,7 +269,7 @@ it("keeps state costs visible when a choice overrides the monetary cost display"
     </IntlProvider>,
   );
   expect(markup).toContain("Overload source");
-  expect(markup).toContain('class="costCreditIcon"');
+  expect(markup).toContain('data-credit-amount="3"');
 });
 
 it("reads maintenance costs only from the legal cost contract and counts each source once", () => {
@@ -317,7 +320,7 @@ it("keeps existing tooltips and cost badges for actions without overload costs",
     </IntlProvider>,
   );
   expect(markup).toContain('data-tooltip="Existing effect explanation"');
-  expect(markup).not.toContain("aria-description");
+  expect(markup).toContain('aria-description="Cost: 2 credits"');
   expect(markup).not.toContain('class="costChip maintenance"');
-  expect(markup).toContain('class="costCreditIcon"');
+  expect(markup).toContain('data-credit-amount="2"');
 });
