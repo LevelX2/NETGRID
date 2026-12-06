@@ -1,4 +1,5 @@
 import { advancementPlacementDetails } from "./chronicle-advancement-placement";
+import { trashProtectionOutcomes } from "./chronicle-trash-protection";
 import {
   cardDefinitionIdValue,
   cardDefinitionIdsFromCsv,
@@ -2480,7 +2481,7 @@ export function chronicleEventSupplement(
   const name = (id: CardDefinitionId | undefined) =>
     publicCardTitle(id, context.cardPresentationsById);
   const lines: string[] = [];
-  const outcomes: string[] = [];
+  const outcomes: string[] = trashProtectionOutcomes(p, context);
   let hasCompactOutcomes = false;
   const add = (key: string, values: Record<string, string | number>) =>
     lines.push(t(`details.${key}`, values));

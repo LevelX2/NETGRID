@@ -437,6 +437,10 @@ export function publicContextForAction(
     context.stealCostSourceTitles = legalAction.payload.stealCostSourceTitles;
   if (legalAction.payload?.stealCostPersistedForCurrentAccess === true)
     context.stealCostPersistedForCurrentAccess = true;
+  for (const key of ["runTrashCostPersistedJson", "runTrashCostExpiredJson"]) {
+    if (typeof legalAction.payload?.[key] === "string")
+      context[key] = legalAction.payload[key];
+  }
   if (legalAction.payload?.publicRevealKind)
     context.revealKind = legalAction.payload.publicRevealKind;
   if (typeof legalAction.payload?.publicRevealKind === "string")

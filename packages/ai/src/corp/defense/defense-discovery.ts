@@ -1,6 +1,7 @@
 import { isRemoteServerId } from "@netgrid/shared";
 import { corpScoreHasCurrentContestedInstallAdmission } from "../score/score-agenda-window-comparison";
 import { corpFortSupportRezPreparationSignals } from "./fort-support-rez-preparation";
+import { corpFortTrashProtectionSignals } from "./fort-trash-protection";
 import { encounterStrengthInstallSignal } from "./encounter-strength-preparation";
 import { iceCounterRepairSignal } from "./ice-counter-repair";
 import { iceMaintenanceRepairSignal } from "./ice-maintenance-repair";
@@ -161,6 +162,12 @@ export function buildCorpDefenseNeeds({
 
   const mergedDefenseNeeds: CorpCorePlanDomain["defenseNeeds"] =
     mergeDefenseSignals([
+      ...corpFortTrashProtectionSignals(
+        input,
+        candidates,
+        scoreProjects,
+        centralDefenseAllocation,
+      ),
       ...corpFortSupportRezPreparationSignals(
         input,
         candidates,

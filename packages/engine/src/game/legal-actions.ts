@@ -5,6 +5,7 @@ import {
   readEngineFactInFrame,
 } from "./engine-fact-frame";
 import { visibleRootRezPreparationQuote } from "./view/visible-root-rez-preparation-quote";
+import { visibleTrashProtectionQuote } from "./view/visible-trash-protection-quote";
 import { visibleRunnerEncounterIceStrengthQuote } from "./view/runner-encounter-ice-strength-quote";
 import { buildPreEncounterInstallActions } from "./run/pre-encounter-install-actions";
 import type {
@@ -90,6 +91,8 @@ export type LegalActionGenerationHost = {
       action: LegalAction,
       selectedChoices?: string[],
     ) => void;
+    installCorpRootForQuote: (action: LegalAction) => void;
+    rezCorpRootForQuote: (sourceId: string) => void;
   };
   counters: {
     purgeableRunnerVirusCounterTotal: HostFn<number>;
@@ -470,6 +473,23 @@ export function buildLegalActions(
       },
     );
     if (sacrifice) action.corpAdvancementSacrificeQuote = sacrifice;
+    const trashProtection = visibleTrashProtectionQuote(host.state, action, {
+      install: (projected, offer) => {
+        if (!defaultHostFactory)
+          throw Error("trash_protection_projection_host_missing");
+        defaultHostFactory(projected).actions.installCorpRootForQuote(offer);
+      },
+      rez: (projected, sourceId) => {
+        if (!defaultHostFactory)
+          throw Error("trash_protection_projection_host_missing");
+        defaultHostFactory(projected).actions.rezCorpRootForQuote(sourceId);
+      },
+    });
+    if (trashProtection)
+      action.payload = {
+        ...action.payload,
+        corpTrashProtectionQuoteJson: JSON.stringify(trashProtection),
+      };
     const rootPreparation = visibleRootRezPreparationQuote(host.state, action);
     if (rootPreparation)
       action.payload = {

@@ -620,7 +620,6 @@ export function effectiveAccessTrashCost(
   const zone = host.cards.cardInstanceFor(cardId).zone;
   if (
     zone.side === "corp" &&
-    zone.zone === "serverRoot" &&
     (definition.type === "asset" || definition.type === "upgrade")
   ) {
     const quote = quoteAccessTrashCost(
