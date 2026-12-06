@@ -12,7 +12,10 @@ import { describe, expect, it } from "vitest";
 
 import {
   apply,
+  installRunnerResourceForTest,
+  MECHANIC_SMOKE_GAMES,
   putCorpRootInRemote,
+  toRunnerTurn,
 } from "../../../packages/engine/src/test-fixtures/mechanic-smoke-fixtures";
 import { APP_LOCALES, type AppLocale } from "../i18n/locale";
 import de from "../messages/de.json";
@@ -20,6 +23,7 @@ import en from "../messages/en.json";
 import fr from "../messages/fr.json";
 import { CatalogCardPresentationsProvider } from "../features/catalog/catalog-card-presentations";
 import { CardView } from "../features/cards/CardView";
+import { useBoardCardActionLabel } from "../features/cards/use-board-card-action-label";
 import {
   CardImagePreferenceContext,
   useCardDisplayPresentations,
@@ -117,7 +121,108 @@ function StandaloneAction({
   );
 }
 
+function NativeCardMenu({
+  view,
+  card,
+  actions,
+}: {
+  view: PlayerView;
+  card: VisibleCard;
+  actions: LegalAction[];
+}) {
+  const actionLabel = useBoardCardActionLabel(view);
+  return (
+    <CardView
+      card={card}
+      displayMode="text-card"
+      selected
+      actions={actions}
+      actionLabelForAction={actionLabel}
+      onAction={() => {}}
+    />
+  );
+}
+
 describe("shared card-context action labels", () => {
+  it.each(APP_LOCALES)(
+    "localizes native and numbered Broker menus in %s with English cards",
+    (locale) => {
+      const state = toRunnerTurn(
+        MECHANIC_SMOKE_GAMES.traceTags("broker-localized-menu"),
+      );
+      const source = installRunnerResourceForTest(state, 366);
+      state.cardInstances[source]!.counters = { bit: 3 };
+      const nativeView = getPlayerView(state, "runner");
+      const definition = publicCards.find(
+        (entry) => entry.cardDefinitionId === 366,
+      )!;
+      const expected = {
+        de: ["3 Credits hinterlegen", "Alle hinterlegten Credits nehmen"],
+        en: ["place 3 credits on Broker", "take all credits from Broker"],
+        fr: ["placer 3 crédits sur Broker", "prendre tous les crédits de Broker"],
+      }[locale];
+      for (const view of [nativeView, buildMatchPlayerOffer(nativeView)]) {
+        const before = structuredClone(view);
+        const actions = view.legalActions.filter(
+          (action) =>
+            action.type === "activated_card_ability" && action.source === source,
+        );
+        expect(actions).toHaveLength(2);
+        const card = view.own.rig!.find((entry) => entry.instanceId === source)!;
+        const html = renderToStaticMarkup(
+          <IntlProvider
+            locale={locale}
+            messages={messages[locale]}
+            timeZone="UTC"
+          >
+            <CatalogCardPresentationsProvider
+              value={{
+                366: {
+                  title: definition.title,
+                  ...(definition.localizations
+                    ? { localizations: definition.localizations }
+                    : {}),
+                },
+              }}
+            >
+              <CardImagePreferenceContext.Provider
+                value={{
+                  cardImageSourcePreference: "netgrid",
+                  cardLanguage: "en",
+                  showSetBadges: true,
+                }}
+              >
+                <NativeCardMenu view={view} card={card} actions={actions} />
+                {actions.map((action) => (
+                  <StandaloneAction
+                    key={action.actionId}
+                    view={view}
+                    action={action}
+                    locale={locale}
+                  />
+                ))}
+              </CardImagePreferenceContext.Provider>
+            </CatalogCardPresentationsProvider>
+          </IntlProvider>,
+        );
+        const menuLabels = [
+          ...html.matchAll(
+            /<button[^>]*data-testid="card-action-button"[^>]*aria-label="([^"]*)"/g,
+          ),
+        ].map((match) => match[1]);
+        expect(menuLabels).toEqual(expected);
+        for (const label of expected) expect(html).toContain(label);
+        if (locale === "de") {
+          for (const label of expected)
+            expect(html).toContain(`<output>${label}</output>`);
+          expect(html).not.toContain('aria-label="Store');
+          expect(html).not.toContain('aria-label="Withdraw');
+        }
+        expect(view).toEqual(before);
+      }
+    },
+  );
+
   it.each(APP_LOCALES)(
     "omits the source title for every public ICE, asset and upgrade in %s",
     (locale) => {
