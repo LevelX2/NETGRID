@@ -3,17 +3,19 @@ export const cardSpec = {
   schemaVersion: "card-spec-v1",
   identity: {
     cardDefinitionId: cardDefinitionId(628),
-    title: "Supply Requisition",
+    title: "Night-Shift Supplies",
     side: "corp",
     cardType: "operation",
   },
   text: {
     schemaVersion: "canonical-card-text-v1",
     rulesText: "Draw 4 cards.",
+    flavorText: "The delivery note said tools. The crates said: by morning.",
     localizations: {
       de: {
-        title: "Materialanforderung",
+        title: "Nachschub für die Nachtschicht",
         rulesText: "Ziehe 4 Karten.",
+        flavorText: "Auf dem Lieferschein stand Werkzeug. Auf den Kisten stand: bis morgen.",
       },
     },
   },

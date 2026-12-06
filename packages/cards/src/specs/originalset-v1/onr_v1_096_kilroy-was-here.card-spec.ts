@@ -12,6 +12,13 @@ export const cardSpec = {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
       "Make a run on R&D; you may trash, at no cost, any cards you access that were stored in R&D, even if the cards cannot normally be trashed.",
+    localizations: {
+      de: {
+        title: "Kilroy war hier",
+        rulesText:
+          "Führe einen Run auf R&D durch. Du darfst kostenlos alle Karten trashen, auf die du zugreifst und die in R&D gelagert waren, selbst wenn diese Karten normalerweise nicht getrasht werden können.",
+      },
+    },
   },
   rules: {
     schemaVersion: "card-rules-v1",

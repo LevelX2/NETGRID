@@ -1,4 +1,5 @@
 import { basicAdvanceQuote } from "../../mechanics/corp-development";
+import { normalAdvanceMenuActions } from "./normal-advance-menu-actions";
 import type {
   CardDefinition,
   CardDefinitionId,
@@ -814,18 +815,18 @@ export function buildCorpMainActions(
     for (const id of server.root) {
       const definition = definitionFor(state, id);
       if (isInstalledCorpCardAdvanceable(state, id, definition)) {
-        if (corpGeneralCreditAvailability(state) >= advanceQuote.credits)
-          actions.push(
-            action(
-              state,
-              "corp",
-              "advance_card",
-              `${definition.title} in ${server.label} advancen`,
-              id,
-              [{ clicks: 1, credits: advanceQuote.credits }],
-              { cardId: id, ...advanceQuote.payload },
-            ),
+        if (corpGeneralCreditAvailability(state) >= advanceQuote.credits) {
+          const basic = action(
+            state,
+            "corp",
+            "advance_card",
+            `${definition.title} in ${server.label} advancen`,
+            id,
+            [{ clicks: 1, credits: advanceQuote.credits }],
+            { cardId: id, ...advanceQuote.payload },
           );
+          actions.push(basic, ...normalAdvanceMenuActions(state, basic));
+        }
       }
       const rezAction = rootRezAction(id, server.label, definition);
       if (rezAction) actions.push(rezAction);

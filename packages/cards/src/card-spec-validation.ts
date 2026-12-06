@@ -1,3 +1,4 @@
+import { isCorpVirusRezCostRule } from "./engine/virus-counter-rules";
 import {
   abilityKey,
   assertAbilityKeyAlias,
@@ -389,6 +390,35 @@ export function assertCardSpecContract(spec: CardSpec): void {
     characteristics.strength,
     "$cardSpec.engine.characteristics.strength",
   );
+  if (engine.accessHooks !== undefined) {
+    denseArray(engine.accessHooks, "$cardSpec.engine.accessHooks").forEach(
+      (value, index) => {
+        const hook = value as Record<string, unknown>;
+        if (
+          hook.kind !==
+          "recover_other_node_or_upgrade_trashed_by_runner_during_access"
+        )
+          return;
+        const path = `$cardSpec.engine.accessHooks[${index}]`;
+        const cost = closedObject(
+          hook.cost,
+          new Set(["credits", "enterMaintenance"]),
+          path + ".cost",
+        );
+        if (
+          !Number.isSafeInteger(cost.credits) ||
+          Number(cost.credits) < 0 ||
+          cost.enterMaintenance !== true ||
+          hook.destination !== "hq" ||
+          hook.visibility !== "public"
+        )
+          invalid(
+            path,
+            "requires a non-negative safe credit price, source maintenance and public HQ recovery",
+          );
+      },
+    );
+  }
   if (engine.maintenanceEntryCreditReward !== undefined) {
     const path = "$cardSpec.engine.maintenanceEntryCreditReward";
     const reward = closedObject(
@@ -2144,11 +2174,7 @@ function assertVirusCounterScope(value: unknown): void {
       path,
     );
     if (
-      cost.kind !== "pay_per_counter_group_then_remove_groups" ||
-      cost.counterSource !== "corp_purgeable_runner_virus_counter" ||
-      cost.perCounters !== 2 ||
-      cost.creditsPerGroup !== 1 ||
-      cost.visibility !== "public" ||
+      !isCorpVirusRezCostRule(cost) ||
       (
         virusCounter.addOnSuccessfulRun as
           | { counterScope?: { kind?: string } }
@@ -2157,7 +2183,7 @@ function assertVirusCounterScope(value: unknown): void {
     )
       invalid(
         path,
-        "must consume complete pairs from one shared Corp virus pool",
+        "must consume positive complete counter groups at a nonnegative credit price from one shared Corp virus pool",
       );
   }
   if (virusCounter.addOnSuccessfulRun === undefined) return;

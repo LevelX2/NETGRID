@@ -42,6 +42,13 @@ ausführbare Gates als führend.
   `docs/architecture/card-rules/card-authoring-sources.json`. Die zur Phase
   passenden Originalquellen lesen; Regeln und Werte führen die aktuellen
   CardSpecs, Rahmen und Satz die dort benannten gemeinsamen Renderquellen.
+- Neue Bildfamilien über `scripts/card-image-manifests.json` deklarieren und
+  mit `corepack pnpm assets:render <Bildfamilie>` vollständig erzeugen, prüfen
+  und einbinden. Nach separater Produktion `corepack pnpm assets:activate`
+  verwenden. `packages/runtime-data/src/display-assets.ts` wird dabei erst
+  nach erfolgreicher Vollständigkeitsprüfung atomar erzeugt; keine manuellen
+  Bildmanifest-Importe ergänzen. Den Ablauf führt
+  `docs/architecture/card-asset-retention-2026-07-10.md`.
 
 ## Coordinator und Rollenrouting
 

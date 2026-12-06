@@ -31,10 +31,13 @@ export async function layoutCardFaces(page, cards) {
           titleFont > g.title.min
         )
           titleFont -= 0.5;
-        if (
-          width(card.title, 'Impact, "Arial Black", sans-serif', titleFont) >
-          g.title.width
-        )
+        const titleWidth = width(
+          card.title,
+          'Impact, "Arial Black", sans-serif',
+          titleFont,
+        );
+        const titleFitWidth = titleWidth > g.title.width ? g.title.width : null;
+        if (titleFitWidth !== null && titleFitWidth / titleWidth < 0.9)
           throw Error(`Title does not fit: ${card.id}`);
         let typeFont = g.type.max;
         const typeWidth = (font) =>
@@ -383,6 +386,7 @@ export async function layoutCardFaces(page, cards) {
           card.id,
           {
             titleFont,
+            ...(titleFitWidth !== null ? { titleFitWidth } : {}),
             typeFont,
             ruleFont,
             lines: measured.lines,

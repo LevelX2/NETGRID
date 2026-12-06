@@ -230,6 +230,7 @@ const routeMutations: Array<
         sourceCardInstanceId: route.reserveClaims[0]!.sourceCardInstanceId,
         sourceDefinitionId: 656,
         available: 1,
+        availability: "corp_scored",
         onEmpty: "retain",
         automaticAmount: 1,
       });

@@ -10,7 +10,14 @@ export const cardSpec = {
   },
   text: {
     schemaVersion: "canonical-card-text-v1",
-    rulesText: "[1]: Prevent 1 meat damage. [T]: Avoid receiving a tag.",
+    rulesText: "[1]: Prevent 1 meat damage.\n\n[T]: Avoid receiving a tag.",
+    localizations: {
+      de: {
+        title: "Leland, Konzernleibwächter",
+        rulesText:
+          "[1]: Verhindere 1 Fleischschaden.\n\n[T]: Vermeide einen Tag.",
+      },
+    },
   },
   rules: {
     schemaVersion: "card-rules-v1",

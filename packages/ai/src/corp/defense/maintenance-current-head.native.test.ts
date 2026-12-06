@@ -13,6 +13,7 @@ import {
 } from "@netgrid/engine";
 import { moveCorpCardToHq } from "../../../../engine/src/test-fixtures/mechanic-smoke-fixtures";
 import * as registry from "../../../../engine/src/card-implementations/registry";
+import { beginCorpDevelopmentTurn } from "../../../../engine/src/mechanics/corp-development";
 import { buildAiDecisionInput } from "../../runtime/ai-decision-input";
 import { chooseAiAction } from "../../ai-runtime-public-entrypoints";
 import { buildActionSemanticCandidates } from "../../action-semantic-candidate";
@@ -36,7 +37,19 @@ afterEach(() => {
   resetResidentPlanPortfolioMemory();
 });
 function state() {
-  return structuredClone(fixture.state) as GameState;
+  const model = structuredClone(fixture.state) as GameState;
+  // Current receiver model: no successful prior Runner run or new ICE in
+  // either turn; the installed board is present at this Corp turn's start.
+  // These are explicit test conditions, not repairs in the runtime path.
+  beginCorpDevelopmentTurn(model);
+  model.runnerTurnRunHistory = { current: null, previous: [] };
+  if (!model.corpTurnFlags) throw Error("fixture_corp_turn_flags_missing");
+  model.corpTurnFlags = {
+    ...model.corpTurnFlags,
+    installedIceThisTurn: false,
+    installedIceLastTurn: false,
+  };
+  return model;
 }
 function inspect(
   s: GameState,
@@ -101,8 +114,9 @@ function activeIncome() {
 
 it("re-evaluates the real271 receiver prerequisites, obtains a normal completion route, applies only that actual chosen action and replays", () => {
   const s = state(),
+    before = hashState(s),
     p = inspect(s);
-  expect(hashState(s)).toBe("fnv1a:84e289cc");
+  expect(hashState(s)).toBe(before);
   expect(p.action.corpMaintenancePreparationQuote).toMatchObject({
     currentReceiverFunctions: [
       {
@@ -149,7 +163,7 @@ it("re-evaluates the real271 receiver prerequisites, obtains a normal completion
   );
   expect(replay.ok).toBe(true);
   expect(replay.actualFinalStateHash).toBe(hashState(result.state));
-  expect(hashState(s)).toBe("fnv1a:84e289cc");
+  expect(hashState(s)).toBe(before);
   const evidence = process.env.NETGRID_CURRENT_HEAD_EVIDENCE_DIR;
   if (evidence) {
     mkdirSync(evidence, { recursive: true });

@@ -444,6 +444,31 @@ ist `docs/source/Netrunner Errata 1.70.md`, Abschnitt „Dr. Dreff“.
 Breakaktionen und Wiederverwendung, beide Rückkehrmodi, Zahlungsgrenzen,
 falsche Seite/veraltete Aktion, Sichtbarkeit und deterministischen Replay.
 
+### Gemeinsame Geometrie positionsabhängiger Breakerstärke
+
+`game/run/ice-encounter-geometry.ts` liefert die öffentliche `iceGeometry`:
+`installed` mit `outerIceCount` oder eine ausdrücklich gebundene temporäre
+Begegnung ohne installierte Position. Der installierte Anteil zählt alle
+äußeren ICE einschließlich ungerezzter und überlasteter Karten, ohne deren
+verdeckte Identitäten zu lesen. Die temporäre Form verlangt dieselbe aktuelle
+Encounterinstanz in der öffentlichen `set_aside`-Zone; eine bloß fehlende
+Position ist keine temporäre Begegnung.
+
+`icebreakerEncounterStrengthFromFacts` leitet den Bonus für Angebote,
+Revalidierung und `visibleBreakerEncounterQuote` gemeinsam ab. Eine temporäre
+Begegnung erfüllt die installierte Außenbeziehung nicht; fehlende oder
+widersprüchliche Geometrie bleibt dagegen unbekannt beziehungsweise fehlerhaft.
+Auch Dr. Dreffs private Optionsprojektion konsumiert diese Ableitung. Die
+Actor-/DTO-Reader erhalten die getaggte Form und prüfen installierte Werte
+gegen die tatsächliche Fortreihenfolge. Es gibt keinen Null-Ersatz für fehlende
+Fakten und keine simulierte Installation.
+
+`tests/maintenance-window/breaker-trio/temporary-encounter.native.test.ts`
+prüft die wirkliche Dr.-Dreff-Wahl, temporäre Wall und Code Gate, gewöhnlichen
+Breaker, Tiefenbohrer-Pump und -Bruch im vorhandenen Run-Owner sowie Replay.
+Die Engine-Trio- und Floodgate-Entry-Regressionen prüfen innere/äußere Position,
+verdeckte äußere ICE, DTO-Bindung und fehlende oder ungültige Geometrie.
+
 ## Öffentliche marginale Stärkequote
 
 `projectVisibleIceAfterPassiveRunnerInstall` projiziert den zusätzlichen

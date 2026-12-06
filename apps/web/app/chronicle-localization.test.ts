@@ -56,10 +56,13 @@ describe("semantic chronicle localization", () => {
       });
       const scoredItem = formatChronicleEvent(scored, "corp", context);
       expect(scoredItem.title).toBe(
-        t("event.agendaScored", {
-          subject: t("actor.you"),
-          card: "Corporate Downsizing",
-        }),
+        [
+          t("event.agendaScored", {
+            subject: t("actor.you"),
+            card: "Corporate Downsizing",
+          }),
+          t("details.agendaPoints", { amount: 2 }),
+        ].join(" "),
       );
       expect(scoredItem.title).not.toMatch(/unbekannt|unknown|inconnu/);
 

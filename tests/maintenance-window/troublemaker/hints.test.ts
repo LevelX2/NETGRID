@@ -6,6 +6,25 @@ import { deriveCardSpecAiHint } from "../../../packages/ai/src/card-spec-ai-hint
 import { runnerVirusCounterEffectThreshold } from "../../../packages/engine/src/index";
 import artifact from "../../../data/ai/card-spec-ai-hints-generated.json";
 
+it.each([
+  { perCounters: 3, creditsPerGroup: 2 },
+  { perCounters: 4, creditsPerGroup: 0 },
+])(
+  "accepts and compiles independent counter-group parameters %o",
+  (parameters) => {
+    const spec = structuredClone(cardSpec);
+    Object.assign(spec.engine.virusCounter!.iceRezCost!, parameters);
+    expect(() => assertCardSpecContract(spec)).not.toThrow();
+    const entry = structuredClone(
+      listPlanningCardsWithFacts().find((c) => c.facts.id === 687)!,
+    );
+    Object.assign(entry.planning.engine.virusCounter!.iceRezCost!, parameters);
+    expect(deriveCardSpecAiHint(entry).functionSignals).toContain(
+      "virus.ice_rez_cost_consumes_counter_groups",
+    );
+  },
+);
+
 it("rejects malformed passage and shared-pool rez contracts", () => {
   for (const mutate of [
     (s: any) => {

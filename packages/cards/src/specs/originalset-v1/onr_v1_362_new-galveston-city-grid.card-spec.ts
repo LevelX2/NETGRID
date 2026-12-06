@@ -11,7 +11,7 @@ export const cardSpec = {
   text: {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
-      "All nodes and other upgrades installed inside this fort cost [2] to trash, in addition to the normal cost.\nRez a region when you install it. Install a region only if you can pay to rez it. Only one region may be installed in each fort. Trash older ones.",
+      "All nodes and other upgrades installed inside this fort cost [2] to trash, in addition to the normal cost.\n\nRez a region when you install it. Install a region only if you can pay to rez it. Only one region may be installed in each fort. Trash older ones.",
     localizations: {
       de: {
         title: "Stadtnetz New Galveston",

@@ -12,6 +12,13 @@ export const cardSpec = {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
       "Play only if you scored any agendas this turn. Lose all agenda points you scored this turn, and the Corp scores that many agenda points. Gain [10] per agenda point lost in this way, and the Corp gives you a tag.",
+    localizations: {
+      de: {
+        title: "Bestechlich",
+        rulesText:
+          "Nur wenn du in diesem Zug Agendapunkte erzielt hast. Verliere alle so erzielten Punkte; die Korp erhält ebenso viele. Erhalte je verlorenem Punkt 10 Credits. Die Korp gibt dir einen Tag.",
+      },
+    },
   },
   rules: {
     schemaVersion: "card-rules-v1",

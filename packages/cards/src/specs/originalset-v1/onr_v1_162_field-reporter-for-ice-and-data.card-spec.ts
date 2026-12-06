@@ -3,9 +3,7 @@ import { capabilityKey, cardDefinitionId, type CardSpec } from "../..";
 export const cardSpec = {
   schemaVersion: "card-spec-v1",
   identity: {
-    cardDefinitionId: cardDefinitionId(
-      374,
-    ),
+    cardDefinitionId: cardDefinitionId(374),
     title: "Field Reporter for Ice and Data",
     side: "runner",
     cardType: "resource",
@@ -14,6 +12,13 @@ export const cardSpec = {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
       "At the end of each of your turns, gain [1] for each piece of ice the Corp rezzed during that turn.",
+    localizations: {
+      de: {
+        title: "Ice-and-Data-Reporter",
+        rulesText:
+          "Erhalte am Ende jedes deiner Züge [1] pro ICE, das die Korp in diesem Zug gerezzt hat.",
+      },
+    },
   },
   rules: {
     schemaVersion: "card-rules-v1",

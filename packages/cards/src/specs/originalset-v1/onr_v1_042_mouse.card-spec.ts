@@ -16,9 +16,23 @@ export const cardSpec = {
         capabilityKey: capabilityKey(
           "abilities_activated_runner_main_expose_installed_card",
         ),
-        actionLabel: "Mouse: installierte Korp-Karte exposen",
+        actionLabel: "Expose an installed Corp card",
       },
     ],
+    localizations: {
+      de: {
+        title: "Maus",
+        rulesText: "A: Exponiere eine in einem Datenfort installierte Karte.",
+        capabilityText: [
+          {
+            capabilityKey: capabilityKey(
+              "abilities_activated_runner_main_expose_installed_card",
+            ),
+            actionLabel: "Installierte Korp-Karte exponieren",
+          },
+        ],
+      },
+    },
   },
   rules: {
     schemaVersion: "card-rules-v1",
