@@ -11,7 +11,14 @@ export const cardSpec = {
   text: {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
-      "Whenever you make a successful run on R&D, give the Corp a Skivviss counter. Each Skivviss counter requires the Corp to draw one extra card at the start of each of its turns. The Corp may remove all Virus counters by forgoing its next three actions.",
+      "Whenever you make a successful run on R&D, give the Corp a Skivviss counter. Each Skivviss counter requires the Corp to draw one extra card at the start of each of its turns.\n\n(The Corp may remove all Virus counters by forgoing its next three actions.)",
+    localizations: {
+      de: {
+        title: "Skivviss",
+        rulesText:
+          "Nach jedem erfolgreichen Run auf R&D erhält die Korp einen Skivviss-Counter. Für jeden Skivviss-Counter zieht sie zu Beginn jedes ihrer Züge eine zusätzliche Karte.\n\n(Die Korp darf alle Virus-Counter entfernen; dafür setzt sie ihre nächsten drei Aktionen aus.)",
+      },
+    },
   },
   rules: {
     schemaVersion: "card-rules-v1",

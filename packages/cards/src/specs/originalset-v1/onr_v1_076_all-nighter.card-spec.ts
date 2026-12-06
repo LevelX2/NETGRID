@@ -12,6 +12,13 @@ export const cardSpec = {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
       "Make a run; whether or not that run is successful, you may then make another run.",
+    localizations: {
+      de: {
+        title: "Die Nacht durch",
+        rulesText:
+          "Führe einen Run durch; unabhängig davon, ob dieser Run erfolgreich ist, darfst du anschließend einen weiteren Run durchführen.",
+      },
+    },
   },
   rules: {
     schemaVersion: "card-rules-v1",

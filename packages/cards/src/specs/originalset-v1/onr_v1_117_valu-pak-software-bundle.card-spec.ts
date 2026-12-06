@@ -12,6 +12,13 @@ export const cardSpec = {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
       "Gain up to five consecutive actions, which you may use only to install programs, and gain [1]. If you do not spend the bit during these actions, return it to the bank afterwards.",
+    localizations: {
+      de: {
+        title: "Valu-Pak-Softwarepaket",
+        rulesText:
+          "Erhalte bis zu fünf aufeinanderfolgende Aktionen, die du nur zum Installieren von Programmen verwenden darfst, und erhalte 1 Credit.\nFalls du diesen Credit während dieser Aktionen nicht ausgibst, gib ihn anschließend an die Bank zurück.",
+      },
+    },
   },
   rules: {
     schemaVersion: "card-rules-v1",

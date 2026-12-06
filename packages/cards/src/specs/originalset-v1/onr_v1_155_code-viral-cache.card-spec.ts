@@ -11,7 +11,14 @@ export const cardSpec = {
   text: {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
-      "Play only if you made a successful run on HQ this turn. If the Corp forgoes actions to lose Virus counters, two counters of your choice are not removed. The Corp may trash Code Viral Cache by taking an action to pay [5].",
+      "Play only if you made a successful run on HQ this turn. If the Corp forgoes actions to lose Virus counters, two counters of your choice are not removed.\n\nThe Corp may trash Code Viral Cache by taking an action to pay [5].",
+    localizations: {
+      de: {
+        title: "Viruscode-Cache",
+        rulesText:
+          "Installiere diese Karte nur nach einem erfolgreichen HQ-Run in diesem Zug.\n\nSetzt die Korp Aktionen aus, um Virus-Counter zu entfernen, bleiben zwei Counter deiner Wahl liegen.\n\nDie Korp darf diese Karte mit einer Aktion und [5] trashen.",
+      },
+    },
   },
   rules: {
     schemaVersion: "card-rules-v1",

@@ -205,6 +205,16 @@ export type RunnerRunAccessCommitmentSignal = {
 };
 
 export type RunnerRunWindowSignal = {
+  runStartExposureChoice?: {
+    actionId: string;
+    choiceId: string;
+    stateVersion: number;
+    sourceId: string;
+    sourceAbilityId: number;
+    creditCost: number;
+    reserve: number;
+    selectedOptionIds: string[];
+  };
   maintenancePreventionChoice?: {
     actionId: string;
     choiceId: string;

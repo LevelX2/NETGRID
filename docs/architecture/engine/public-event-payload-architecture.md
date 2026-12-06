@@ -78,6 +78,15 @@ Die für Action-IDs relevante Teilmenge heißt
 `ACTION_ID_ABILITY_PAYLOAD_DISCRIMINATOR_FIELDS`. Ihre Reihenfolge bleibt
 deterministisch, enthält aber ebenfalls nur aktuelle Producer.
 
+Ein vor dem Ausspielen gebundenes Trace-Erfolgsziel gehört ebenfalls zur
+Aktionsidentität: `makeActionId` berücksichtigt `traceSuccessTargetCardId`.
+Mehrere Ressourcenziele derselben Operation erhalten damit unterschiedliche
+IDs. Sichtbare Karten verwenden ihre bestehende Kartenreferenz, verdeckte
+Ressourcen ihren side-sicheren Slot; die ID-Bildung führt keine private
+Definition oder zusätzliche Identität ein. Die Regression prüft bekannte
+Ziele und Slots am ID-Owner sowie beide nativen Angebote von Underworld Mole
+samt Trace-Ausgang, Replay und gerenderter DE-/EN-/FR-Chronik.
+
 Variable Rez-Varianten und der Pflichttrash vor einer Runner-Installation
 werden anhand der LegalAction-Felder `variableRezKind`, `variableRezValue`
 und `runnerProgramTrashBeforeInstall` ausgewertet. Bei Playful AI bindet die

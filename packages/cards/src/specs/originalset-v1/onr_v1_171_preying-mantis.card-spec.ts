@@ -12,6 +12,13 @@ export const cardSpec = {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
       "Each of your turns, you may choose to gain an action. If you do, suffer 1 brain damage at the end of the turn. This damage cannot be prevented.",
+    localizations: {
+      de: {
+        title: "Gottesanbeterin",
+        rulesText:
+          "Einmal in jedem deiner Züge darfst du eine zusätzliche Aktion erhalten. Falls du dies tust, erleide am Zugende 1 unverhinderbaren Hirnschaden.",
+      },
+    },
   },
   rules: {
     schemaVersion: "card-rules-v1",

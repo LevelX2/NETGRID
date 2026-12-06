@@ -46,10 +46,10 @@ import {
   resumeAccessEffectAfterTagPrevention,
 } from "../access/access-effect-handlers";
 import {
-  resumeActivatedCardImplementationAfterCorpDraw,
+  resumeActivatedCardImplementationAfterDraw,
   resumeActivatedCardImplementationAfterCreditGain,
   resumeCardImplementationLifecycleAfterCreditGain,
-  resumeOnPlayCardImplementationAfterCorpDraw,
+  resumeOnPlayCardImplementationAfterDraw,
   resumeOnPlayCardImplementationAfterCreditGain,
   resumeOnPlayCardImplementationAfterTagPrevention,
 } from "../../ability-engine/card-implementation-runtime";
@@ -64,7 +64,10 @@ import {
   resolveRunStartOtherFortIceMove,
   runStartOtherFortIceMoveOptions,
 } from "../run/run-start-other-fort-ice-move";
-import { recordRunStartIceStrengthWindow, resolveRunStartIceStrength } from "../run/run-start-ice-strength";
+import {
+  recordRunStartIceStrengthWindow,
+  resolveRunStartIceStrength,
+} from "../run/run-start-ice-strength";
 import { resumePreventableTrashCostContinuation } from "../abilities/trigger-ability-execution";
 import {
   resumeRunEndCleanupAfterTagPrevention,
@@ -667,7 +670,7 @@ export function createPendingChoiceRuntimeHosts(
         );
         return;
       case "card_effect_on_play":
-        resumeOnPlayCardImplementationAfterCorpDraw(
+        resumeOnPlayCardImplementationAfterDraw(
           deps.cardImplementationRuntimeDeps,
           state,
           legalAction,
@@ -675,7 +678,7 @@ export function createPendingChoiceRuntimeHosts(
         );
         return;
       case "card_effect_activated":
-        resumeActivatedCardImplementationAfterCorpDraw(
+        resumeActivatedCardImplementationAfterDraw(
           deps.cardImplementationRuntimeDeps,
           state,
           legalAction,

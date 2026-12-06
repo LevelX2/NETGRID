@@ -11,7 +11,14 @@ export const cardSpec = {
   text: {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
-      "[1]: Break wall subroutine. [2]: +1 strength. If Bulldozer breaks all the subroutines of a wall, and the next piece of ice encountered during this run is a sentry, break one of the subroutines of that sentry, at no cost. Whenever you break a wall subroutine with Bulldozer, lose a total of [2] from stealth cards.",
+      "[1]: Break wall subroutine.\n\n[2]: +1 strength.\n\nIf Bulldozer breaks all subroutines of a wall and the next ice this run is a sentry, break one of its subroutines for free.\n\nWhenever Bulldozer breaks a wall subroutine, lose a total of [2] from stealth cards.",
+    localizations: {
+      de: {
+        title: "Planierraupe",
+        rulesText:
+          "[1]: Breche eine Wall-Subroutine.\n\n[2]: +1 Stärke.\n\nBricht Planierraupe alle Subroutinen einer Wall und ist das nächste ICE dieses Runs ein Sentry, breche kostenlos eine seiner Subroutinen.\n\nFür jede mit Planierraupe gebrochene Wall-Subroutine verlierst du insgesamt [2] von Stealth-Karten.",
+      },
+    },
   },
   rules: {
     schemaVersion: "card-rules-v1",

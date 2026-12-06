@@ -12,11 +12,13 @@ export const cardSpec = {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
       "Make a run. During that run, the credit cost to rez ice on the data fort currently being run on is increased by 1 for each other data fort with at least one rezzed piece of ice.",
+    flavorText: "They had all turned toward the wrong door.",
     localizations: {
       de: {
         title: "Flankenangriff",
         rulesText:
           "Führe einen Run durch. Während dieses Runs erhöht sich der Creditpreis zum Rezzen von ICE auf dem gerade angegriffenen Datenfort um 1 für jeden anderen Datenfort mit mindestens einem gerezzten ICE.",
+        flavorText: "Sie hatten sich alle der falschen Tür zugewandt.",
       },
     },
   },

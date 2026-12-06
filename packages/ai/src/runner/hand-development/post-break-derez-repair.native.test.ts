@@ -146,7 +146,7 @@ it("reserves exact repair, full break, activation and the credit floor at full M
     expect(
       assessPostBreakDerezInvestment(
         input,
-        facts.sourceDefinitionId,
+        action,
         facts.cost.credits,
         [],
         { minimumCreditFloor: 3 },

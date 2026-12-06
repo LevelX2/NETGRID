@@ -12,6 +12,13 @@ export const cardSpec = {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
       "[T]: Give one of your icebreakers +2 strength for the remainder of this run. Use this ability only during an encounter with a piece of ice.",
+    localizations: {
+      de: {
+        title: "Kiefersperre",
+        rulesText:
+          "[T]: Einer deiner Icebreaker erhält für den Rest dieses Runs +2 Stärke. Nur während einer Begegnung mit einem ICE.",
+      },
+    },
   },
   rules: {
     schemaVersion: "card-rules-v1",

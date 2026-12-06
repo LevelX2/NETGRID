@@ -90,9 +90,18 @@ function nextCorpTurnBufferDraws(
       return [];
     }
     const tax = runnerDrawTaxLiabilityProjection(input, action, candidate);
+    if (tax.knowledge === "unknown") return [];
+    // The ordered quote binds the current paid frame, not a budget after a
+    // hypothetical installation or another draw. Requote in the next frame.
+    if (
+      tax.liquidCreditCost !== undefined &&
+      (afterInstall || budget.credits !== input.playerView.own.credits)
+    )
+      return [];
     const credits =
+      tax.liquidCreditCost ??
       currentLegalActionResourceCost(action, "credits") +
-      tax.projectedCreditsPaid;
+        tax.projectedCreditsPaid;
     const clicks = currentLegalActionResourceCost(action, "clicks");
     const stackUsed = projection.drawPileCardsConsumed ?? tax.drawCount;
     if (
@@ -176,8 +185,7 @@ export function nextCorpTurnCapacityInstalls(
       (entry) => entry.instanceId === install.source,
     );
     if (!card?.known || !card.definitionId) return [];
-    const engine = planningCardByDefinitionId(card.definitionId)
-      ?.engine;
+    const engine = planningCardByDefinitionId(card.definitionId)?.engine;
     if (
       !engine ||
       (engine.lifecycle?.on_install?.length ?? 0) > 0 ||
@@ -185,7 +193,8 @@ export function nextCorpTurnCapacityInstalls(
         own.rig?.some(
           (installed) =>
             installed.definitionId &&
-            planningCardByDefinitionId(installed.definitionId)?.engine.hardwareDeck,
+            planningCardByDefinitionId(installed.definitionId)?.engine
+              .hardwareDeck,
         ))
     )
       return [];

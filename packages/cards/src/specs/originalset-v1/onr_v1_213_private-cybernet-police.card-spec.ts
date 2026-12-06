@@ -14,7 +14,7 @@ export const cardSpec = {
     capabilityText: [
       {
         capabilityKey: capabilityKey("abilities_activated_corp_main_trace"),
-        actionLabel: "Private Cybernet Police: Trace 5 starten",
+        actionLabel: "Start trace 5",
       },
     ],
     localizations: {

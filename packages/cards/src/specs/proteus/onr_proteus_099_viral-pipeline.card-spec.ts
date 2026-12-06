@@ -11,13 +11,26 @@ export const cardSpec = {
   text: {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
-      "After each successful run on Archives, HQ, or R&D, put a Socket counter in that data fort. Socket counter from Archives, Socket counter from HQ, and Socket counter from R&D: Give the Corp a Pipe counter. Each Pipe counter causes the Corp to forgo an action at the start of each of its turns. The Corp may remove all Virus counters at any time, but must then forgo its next three actions.",
+      "After each successful run on Archives, HQ, or R&D, put a Socket counter in that data fort. Socket counter from Archives, Socket counter from HQ, and Socket counter from R&D: Give the Corp a Pipe counter. Each Pipe counter causes the Corp to forgo an action at the start of each of its turns.\n\n(The Corp may remove all Virus counters at any time, but must then forgo its next three actions.)",
     capabilityText: [
       {
         capabilityKey: capabilityKey("convert_socket_set_to_pipe_counter"),
-        actionLabel: "Viral Pipeline: Socket-Counter in Pipe umwandeln",
+        actionLabel: "Convert Socket counters into a Pipe counter",
       },
     ],
+    localizations: {
+      de: {
+        title: "Virenpipeline",
+        rulesText:
+          "Nach jedem erfolgreichen Run auf Archive, HQ oder R&D: Lege dort einen Socket-Counter ab.\n\nJe ein Socket-Counter aus Archive, HQ und R&D: Die Korp erhält einen Pipe-Counter. Für jeden Pipe-Counter setzt sie zu Beginn jedes ihrer Züge eine Aktion aus.\n\n(Die Korp darf jederzeit alle Virus-Counter entfernen; dafür setzt sie ihre nächsten drei Aktionen aus.)",
+        capabilityText: [
+          {
+            capabilityKey: capabilityKey("convert_socket_set_to_pipe_counter"),
+            actionLabel: "Socket-Counter in einen Pipe-Counter umwandeln",
+          },
+        ],
+      },
+    },
   },
   rules: {
     schemaVersion: "card-rules-v1",

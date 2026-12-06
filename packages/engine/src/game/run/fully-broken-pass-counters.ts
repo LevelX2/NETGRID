@@ -8,8 +8,57 @@ import {
 } from "../../ability-engine/installed-ice-counters";
 import { buildLegalAction } from "../turn/action-builders";
 import type { EncounterSpecialWindowHost } from "./encounter-special-windows";
+import {
+  availableRunnerRunCreditPool,
+  spendRunnerRunCredits,
+} from "./run-duration-payment";
+import { cloneGameStateForAction } from "../apply-action-state";
+import { visibleRunnerRunContinuationBoard } from "../view/runner-run-continuation-board";
 
 const KIND = "add_counters_to_fully_broken_passed_ice";
+type CounterRule = Extract<
+  NonNullable<
+    ReturnType<typeof cardImplementationForDefinitionId>
+  >["runnerUtilityLongtail"],
+  { kind: typeof KIND }
+>;
+
+/** Timing and pass receipts belong to the caller; payment/effect mutation is shared. */
+export function applyPostPassCounterTransition(
+  state: GameState,
+  sourceId: string,
+  targetId: string,
+  rule: CounterRule,
+  action: LegalAction,
+) {
+  if (!state.run) throw Error("POST_PASS_COUNTER_RUN_MISSING");
+  if (!Number.isSafeInteger(rule.amount) || rule.amount <= 0)
+    throw Error("POST_PASS_COUNTER_AMOUNT_INVALID");
+  const payment = spendRunnerRunCredits(
+    { state },
+    rule.cost.amount,
+    undefined,
+    action,
+  );
+  if (payment.paid !== true) {
+    if (!state.runnerCostPenaltySupportWindow)
+      throw Error("POST_PASS_COUNTER_PAYMENT_OUTCOME_MISSING");
+    return { payment };
+  }
+  const mutation = addInstalledIceCounters(
+    state,
+    targetId,
+    rule.counterType,
+    rule.amount,
+  );
+  const run = state.run;
+  if (!run) throw Error("POST_PASS_COUNTER_RUN_MISSING");
+  run.fullyBrokenPassCounterUsedSourceIdsThisRun = [
+    ...(run.fullyBrokenPassCounterUsedSourceIdsThisRun ?? []),
+    sourceId,
+  ].sort();
+  return { payment, mutation };
+}
 
 /** The movement marker records the actual rezzed, fully broken encounter.
  * Derez after passing does not erase that history; leaving installation does.
@@ -73,64 +122,121 @@ export function fullyBrokenPassedIceCounterActions(
         mechanic.limit !== "once_per_run_per_source"
       )
         throw Error("POST_PASS_COUNTER_CONTRACT_INVALID");
-      if (state.runner.credits < mechanic.cost.amount) return [];
+      if (availableRunnerRunCreditPool({ state }) < mechanic.cost.amount)
+        return [];
       if (!host.callbacks?.iceStrengthFor)
         throw Error("POST_PASS_COUNTER_STRENGTH_OWNER_MISSING");
-      const projected: GameState = {
-        ...state,
-        cardInstances: { ...state.cardInstances, [targetId]: { ...target } },
-      };
-      addInstalledIceCounters(
-        projected,
-        targetId,
-        mechanic.counterType,
-        mechanic.amount,
-      );
       const abilityId = canonicalCapabilityId(
         source.definitionId,
         mechanic.capabilityKey,
       );
-      return [
-        buildLegalAction(
-          state,
-          "runner",
-          "trigger_ability",
-          "Verschleißmarker auf das gerade passierte ICE legen",
-          sourceId,
-          [{ credits: mechanic.cost.amount }],
-          {
-            cardId: sourceId,
-            sourceDefinitionId: source.definitionId,
-            cardImplementationCapabilityBindingKind: "card_spec_capability_key",
-            cardImplementationAbilityKey: mechanic.capabilityKey,
-            cardImplementationAbilityId: abilityId,
-            runnerUtilityAbility: KIND,
-            abilityKind: KIND,
-            runId: run.runId,
-            targetIceId: targetId,
-            targetIceDefinitionId: target.definitionId,
-            ...iceCounterTargetPayload(state, [targetId]),
-            serverId: server.id,
-            serverLabel: server.label,
-            targetIceIndex: server.ice.indexOf(targetId),
-            paymentAmount: mechanic.cost.amount,
-            counterType: mechanic.counterType,
-            addedCounterAmount: mechanic.amount,
-            iceStrengthBefore: host.callbacks.iceStrengthFor(state, targetId),
-            iceStrengthAfter: host.callbacks.iceStrengthFor(
-              projected,
-              targetId,
-            ),
+      const action = buildLegalAction(
+        state,
+        "runner",
+        "trigger_ability",
+        "Verschleißmarker auf das gerade passierte ICE legen",
+        sourceId,
+        [{ credits: mechanic.cost.amount }],
+        {
+          cardId: sourceId,
+          sourceDefinitionId: source.definitionId,
+          cardImplementationCapabilityBindingKind: "card_spec_capability_key",
+          cardImplementationAbilityKey: mechanic.capabilityKey,
+          cardImplementationAbilityId: abilityId,
+          runnerUtilityAbility: KIND,
+          abilityKind: KIND,
+          runId: run.runId,
+          targetIceId: targetId,
+          targetIceDefinitionId: target.definitionId,
+          ...iceCounterTargetPayload(state, [targetId]),
+          serverId: server.id,
+          serverLabel: server.label,
+          targetIceIndex: server.ice.indexOf(targetId),
+          paymentAmount: mechanic.cost.amount,
+          counterType: mechanic.counterType,
+          addedCounterAmount: mechanic.amount,
+          iceStrengthBefore: host.callbacks.iceStrengthFor(state, targetId),
+        },
+        {
+          abilityRef: {
+            sourceCardInstanceId: sourceId,
+            sourceAbilityId: abilityId,
           },
-          {
-            abilityRef: {
-              sourceCardInstanceId: sourceId,
-              sourceAbilityId: abilityId,
-            },
-            effectRef: `effect.${abilityId}`,
+          effectRef: `effect.${abilityId}`,
+        },
+      );
+      const projected = cloneGameStateForAction(state);
+      const { payment } = applyPostPassCounterTransition(
+        projected,
+        sourceId,
+        targetId,
+        mechanic,
+        structuredClone(action),
+      );
+      const binding = {
+        schemaVersion: "runner-run-action-quote-v1" as const,
+        visibility: "runner_private" as const,
+        actionId: action.actionId,
+        actionType: action.type,
+        stateVersion: state.stateVersion,
+        timingPoint: action.timingPoint,
+        runId: run.runId,
+        sourceCardInstanceId: sourceId,
+        sourceDefinitionId: source.definitionId,
+        capabilityKey: mechanic.capabilityKey,
+        capabilityId: abilityId,
+        price: mechanic.cost.amount,
+        condition: "after_current_action_costs_and_effects" as const,
+      };
+      if (payment.paid !== true) {
+        action.runnerRunActionQuote = {
+          ...binding,
+          complete: false,
+          reason: "payment_support_choice",
+        };
+      } else if (projected.run!.runCreditSpendCap) {
+        // The current payment is valid, but the generic continuation board
+        // does not model this limit's later payments and run-end shortfall.
+        action.runnerRunActionQuote = {
+          ...binding,
+          complete: false,
+          reason: "run_spend_limit",
+        };
+      } else {
+        const parts = {
+          normalCreditsSpent: payment.normalCreditsSpent!,
+          hostedCreditsSpent: payment.hostedCreditsSpent!,
+          badPublicityCreditsSpent: payment.badPublicityCreditsSpent!,
+          temporaryRunCreditsSpent: payment.temporaryRunCreditsSpent!,
+        };
+        if (
+          Object.values(parts).some((n) => !Number.isSafeInteger(n) || n < 0) ||
+          Object.values(parts).reduce((a, b) => a + b, 0) !==
+            mechanic.cost.amount
+        )
+          throw Error("POST_PASS_COUNTER_PAYMENT_PARTS_INVALID");
+        action.runnerRunActionQuote = {
+          ...binding,
+          complete: true,
+          payment: parts,
+          after: visibleRunnerRunContinuationBoard(projected),
+          runAfter: {
+            badPublicityCredits: projected.run!.badPublicityCredits ?? 0,
+            ...(projected.run!.runnerRunTemporaryCredits
+              ? {
+                  runnerRunTemporaryCredits: {
+                    ...projected.run!.runnerRunTemporaryCredits,
+                  },
+                }
+              : {}),
           },
-        ),
-      ];
+        };
+        action.payload = {
+          ...action.payload,
+          iceStrengthAfter: host.callbacks.iceStrengthFor(projected, targetId),
+        };
+      }
+      return [action];
     });
 }
 
@@ -152,29 +258,30 @@ export function resolveFullyBrokenPassedIceCounters(
     JSON.stringify(action.costs) !== JSON.stringify(expected.costs) ||
     JSON.stringify(action.abilityRef) !== JSON.stringify(expected.abilityRef) ||
     action.effectRef !== expected.effectRef ||
+    JSON.stringify(action.runnerRunActionQuote) !==
+      JSON.stringify(expected.runnerRunActionQuote) ||
     Object.entries(expected.payload!).some(
       ([key, value]) => action.payload?.[key] !== value,
     )
   )
     throw Error("POST_PASS_COUNTER_BINDING_INVALID");
-  if (!host.callbacks?.spendCredits)
-    throw Error("POST_PASS_COUNTER_PAYMENT_OWNER_MISSING");
   const sourceId = action.source as CardInstanceId;
   const targetId = expected.payload!.targetIceId as CardInstanceId;
   const paid = expected.payload!.paymentAmount as number;
-  // Everything, including the complete counter mutation, was checked by the quote.
-  host.callbacks.spendCredits("runner", paid);
-  const mutation = addInstalledIceCounters(
+  const rule = cardImplementationForDefinitionId(
+    state.cardInstances[sourceId]!.definitionId,
+  )?.runnerUtilityLongtail;
+  if (rule?.kind !== KIND) throw Error("POST_PASS_COUNTER_CONTRACT_MISSING");
+  const { payment, mutation } = applyPostPassCounterTransition(
     state,
-    targetId,
-    "strain",
-    expected.payload!.addedCounterAmount as number,
-  );
-  const run = state.run!;
-  run.fullyBrokenPassCounterUsedSourceIdsThisRun = [
-    ...(run.fullyBrokenPassCounterUsedSourceIdsThisRun ?? []),
     sourceId,
-  ].sort();
+    targetId,
+    rule,
+    action,
+  );
+  if (payment.paid !== true) return;
+  if (!mutation) throw Error("POST_PASS_COUNTER_RESULT_INVALID");
+  const run = state.run!;
   const source =
     CARD_DEFINITIONS_BY_ID[state.cardInstances[sourceId]!.definitionId]!;
   const target =
@@ -183,6 +290,10 @@ export function resolveFullyBrokenPassedIceCounters(
     ...action.payload,
     paidCredits: paid,
     runnerCreditsAfter: state.runner.credits,
+    normalCreditsSpent: payment.normalCreditsSpent!,
+    hostedCreditsSpent: payment.hostedCreditsSpent!,
+    badPublicityCreditsSpent: payment.badPublicityCreditsSpent!,
+    temporaryRunCreditsSpent: payment.temporaryRunCreditsSpent!,
   };
   action.resolvedEffects = [
     ...(action.resolvedEffects ?? []),

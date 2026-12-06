@@ -17,6 +17,19 @@ export function applyPublicRunStartAndAccessContext(
     "v1915InstalledAccessBonus" | "runnerHqAccessBonus"
   >,
 ): void {
+  const p = legalAction.payload;
+  if (p?.creditAccessReplacementChoiceOpened === true || p?.creditAccessReplacementDeclined === true ||
+      (p?.accessReplacement === "optional_runner_gain_credits" && p.accessSkipped === true)) {
+    const serverLabel = publicServerLabel(state, p.serverId);
+    if (!isCardDefinitionId(p.sourceDefinitionId) || typeof p.serverId !== "string" || !serverLabel)
+      throw Error("public_credit_access_replacement_unbound");
+    context.sourceDefinitionId = p.sourceDefinitionId;
+    context.serverId = p.serverId;
+    context.serverLabel = serverLabel;
+    for (const key of ["creditAccessReplacementChoiceOpened", "creditAccessReplacementAmount",
+      "creditAccessReplacementDeclined", "accessReplacement", "accessSkipped", "gainedCredits"])
+      if (["number", "boolean", "string"].includes(typeof p[key])) context[key] = p[key];
+  }
   if (
     legalAction.type === "access_card" &&
     cardId &&
@@ -81,6 +94,9 @@ export function applyPublicRunStartAndAccessContext(
     "runStartExposePaid",
     "runStartExposeSourceDefinitionId",
     "runStartExposeCreditsPaid",
+    "runStartExposeCreditCost",
+    "runStartExposeMinTargets",
+    "runStartExposeMaxTargets",
     "accessIndex",
     "serverCardsAccessed",
     "serverCardsTotal",

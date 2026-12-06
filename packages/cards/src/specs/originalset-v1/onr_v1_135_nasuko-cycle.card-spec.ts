@@ -11,6 +11,12 @@ export const cardSpec = {
   text: {
     schemaVersion: "canonical-card-text-v1",
     rulesText: "[3]: Avoid receiving a tag.",
+    localizations: {
+      de: {
+        title: "Nasuko-Motorrad",
+        rulesText: "[3]: Vermeide einen Tag.",
+      },
+    },
   },
   rules: {
     schemaVersion: "card-rules-v1",

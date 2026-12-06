@@ -15,7 +15,7 @@ export const cardSpec = {
     capabilityText: [
       {
         capabilityKey: capabilityKey("during_run_discard_and_copy_subroutine"),
-        actionLabel: "Lisa Blight: Subroutine kopieren",
+        actionLabel: "Discard a random card to copy a subroutine",
       },
     ],
     localizations: {

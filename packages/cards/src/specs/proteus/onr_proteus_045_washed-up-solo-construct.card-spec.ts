@@ -3,9 +3,7 @@ import { capabilityKey, cardDefinitionId, type CardSpec } from "../..";
 export const cardSpec = {
   schemaVersion: "card-spec-v1",
   identity: {
-    cardDefinitionId: cardDefinitionId(
-      103,
-    ),
+    cardDefinitionId: cardDefinitionId(103),
     title: "Washed-Up Solo Construct",
     side: "corp",
     cardType: "ice",
@@ -13,7 +11,7 @@ export const cardSpec = {
   text: {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
-      "*Trash a program unless Runner pays [1]. Gain [3] when you rez Washed-Up Solo Construct.",
+      "*Trash a program unless Runner pays [1].\n\nGain [3] when you rez Washed-Up Solo Construct.",
     localizations: {
       de: {
         title: "Ausgedientes Solo-Konstrukt",

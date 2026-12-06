@@ -6,13 +6,13 @@ import { createRuntimeCardSnapshot } from "../../packages/catalog/src/index";
 describe("canonical normal ICE rez reserve cards", () => {
   it("keeps the original bilingual score reserve, common 4/2 values and normal publication", () => {
     const s = authoredCardSpecByDefinitionId(cardDefinitionId(656))!;
-    expect(s.identity.title).toBe("Startup Reserve");
-    expect(s.text?.localizations?.de?.title).toBe("Anlaufreserve");
+    expect(s.identity.title).toBe("On Standby");
+    expect(s.text?.localizations?.de?.title).toBe("Auf Abruf");
     expect(s.text?.rulesText).toBe(
-      "When you score Startup Reserve, put 5 credits from the bank on this agenda.\n\nPay the rez costs of your ice using as many credits from this agenda as possible before using other sources. Use multiple scored Startup Reserves in scoring order, oldest first.",
+      "When you score this agenda, put 5 credits from the bank on it.\n\nPay the rez costs of your ice using as many credits from this agenda as possible before using other sources. Use multiple scored copies in scoring order, oldest first.",
     );
     expect(s.text?.localizations?.de?.rulesText).toBe(
-      "Wenn du Anlaufreserve wertest, lege 5 Credits aus der Bank auf diese Agenda.\n\nBezahle die Rezkosten deiner ICE zuerst mit so vielen Credits von dieser Agenda wie möglich. Verwende mehrere gewertete Anlaufreserven in Wertungsreihenfolge, älteste zuerst.",
+      "Wenn du diese Agenda wertest, lege 5 Credits aus der Bank darauf.\n\nBezahle ICE-Rezkosten zuerst mit so vielen Credits dieser Agenda wie möglich. Verwende mehrere gewertete Exemplare in Wertungsreihenfolge, älteste zuerst.",
     );
     expect(s.engine.characteristics.numeric).toMatchObject({
       advancementRequirement: 4,

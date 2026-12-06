@@ -3,9 +3,7 @@ import { capabilityKey, cardDefinitionId, type CardSpec } from "../..";
 export const cardSpec = {
   schemaVersion: "card-spec-v1",
   identity: {
-    cardDefinitionId: cardDefinitionId(
-      324,
-    ),
+    cardDefinitionId: cardDefinitionId(324),
     title: "Stumble through Wilderspace",
     side: "runner",
     cardType: "event",
@@ -14,6 +12,13 @@ export const cardSpec = {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
       "Make a run. You have +9 link for every trace attempt made during that run.",
+    localizations: {
+      de: {
+        title: "Durch den Wilderspace",
+        rulesText:
+          "Führe einen Run durch. Du hast bei jedem Trace-Versuch während dieses Runs +9 Link.",
+      },
+    },
   },
   rules: {
     schemaVersion: "card-rules-v1",

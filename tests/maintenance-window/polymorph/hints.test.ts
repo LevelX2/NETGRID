@@ -7,7 +7,7 @@ it("projects maintenance-based derez without a tap, trash or run-end cost", () =
   const entry = listPlanningCardsWithFacts().find(
     (card) => card.facts.id === 686,
   );
-  if (!entry) throw Error("Polymorph missing from normal planning discovery");
+  if (!entry) throw Error("Narkose missing from normal planning discovery");
   const hint = deriveCardSpecAiHint(entry);
   expect(hint.functionSignals).toEqual(
     expect.arrayContaining([

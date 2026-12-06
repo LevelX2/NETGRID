@@ -12,6 +12,13 @@ export const cardSpec = {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
       "Make a run on each data fort. Score 1 agenda point if all the runs are successful. Forgo your next action if any of the runs are not successful.",
+    localizations: {
+      de: {
+        title: "Piratensender",
+        rulesText:
+          "Führe auf jedes Fort einen Run durch. Erziele 1 Agendapunkt, wenn alle Runs erfolgreich sind. Falls ein Run nicht erfolgreich ist, setze deine nächste Aktion aus.",
+      },
+    },
   },
   rules: {
     schemaVersion: "card-rules-v1",

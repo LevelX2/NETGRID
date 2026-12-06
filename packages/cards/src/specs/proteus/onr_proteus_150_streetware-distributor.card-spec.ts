@@ -3,9 +3,7 @@ import { capabilityKey, cardDefinitionId, type CardSpec } from "../..";
 export const cardSpec = {
   schemaVersion: "card-spec-v1",
   identity: {
-    cardDefinitionId: cardDefinitionId(
-      208,
-    ),
+    cardDefinitionId: cardDefinitionId(208),
     title: "Streetware Distributor",
     side: "runner",
     cardType: "resource",
@@ -13,13 +11,28 @@ export const cardSpec = {
   text: {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
-      "Take [1] from Streetware Distributor, if it has any bits, at the start of each of your turns. A: Put [3] from the bank on Streetware Distributor.",
+      "Take [1] from Streetware Distributor, if it has any bits, at the start of each of your turns.\n\nA: Put [3] from the bank on Streetware Distributor.",
     capabilityText: [
       {
         capabilityKey: capabilityKey("runner_main_add_three_hosted_credits"),
-        actionLabel: "Streetware Distributor: 3 Credits auflegen",
+        actionLabel: "Store 3 credits",
       },
     ],
+    localizations: {
+      de: {
+        title: "Streetware-Vertrieb",
+        rulesText:
+          "Nimm zu Beginn jedes deiner Züge [1] von dieser Karte, falls Credits darauf liegen.\n\nA: Lege [3] aus der Bank darauf.",
+        capabilityText: [
+          {
+            capabilityKey: capabilityKey(
+              "runner_main_add_three_hosted_credits",
+            ),
+            actionLabel: "3 Credits auflegen",
+          },
+        ],
+      },
+    },
   },
   rules: {
     schemaVersion: "card-rules-v1",

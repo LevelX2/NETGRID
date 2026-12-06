@@ -357,7 +357,7 @@ Für Bankauszahlung und Abwurf führen die aktuellen
 und [Keep-Score-Gegenfälle](../../../packages/ai/src/runtime/discard-keep-score.test.ts)
 den ausführbaren Nachweis.
 
-## 5. Arbeitsauftrag für eine folgende Verbesserung
+## 5. Einmal einschalten, bitte für eine folgende Verbesserung
 
 1. Das betroffene Muster benennen. Festhalten, ob Daten, Quote, Zielbindung,
    Linienvergleich oder Ausführung den Zusammenhang verlieren.

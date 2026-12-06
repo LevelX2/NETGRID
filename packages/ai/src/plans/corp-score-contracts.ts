@@ -77,6 +77,7 @@ export type CorpScoreProjectSignal = {
     | "corp_bounded_staged_score_install"
     | "corp_score_protection_required"
     | "corp_score_horizon_unbounded"
+    | "corp_score_credit_horizon_unknown"
     | "corp_same_turn_score_consumes_funded_defense_reserve"
     | "corp_funded_protected_score_install"
     | "corp_shorter_terminal_score_route_dominates"

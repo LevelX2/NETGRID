@@ -1,0 +1,4740 @@
+<!doctype html>
+<html lang="de">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>105 Programme – NETGRID</title>
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        background: #111c1f;
+        color: #e5f0ec;
+        font:
+          16px/1.5 Arial,
+          sans-serif;
+      }
+      main {
+        max-width: 1700px;
+        padding: 26px;
+        margin: auto;
+      }
+      h1 {
+        margin: 0 0 7px;
+        font-size: 30px;
+      }
+      p {
+        color: #b0c9c4;
+        margin: 0 0 18px;
+      }
+      .controls {
+        display: flex;
+        gap: 8px;
+        flex-wrap: wrap;
+        margin: 12px 0;
+      }
+      button,
+      input {
+        font: inherit;
+        border: 1px solid #507a72;
+        border-radius: 6px;
+        padding: 8px 13px;
+        background: #203634;
+        color: #f7ecf2;
+      }
+      button {
+        cursor: pointer;
+      }
+      button[aria-pressed="true"] {
+        background: #e8c1ad;
+        color: #271c23;
+      }
+      input {
+        min-width: 240px;
+      }
+      #count {
+        margin: 18px 0;
+      }
+      .cards {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+        gap: 22px;
+      }
+      article[hidden] {
+        display: none;
+      }
+      h2 {
+        font-size: 17px;
+        line-height: 1.3;
+        min-height: 44px;
+        margin: 0 0 7px;
+      }
+      article button {
+        padding: 0;
+        border: 0;
+        background: none;
+        width: 100%;
+      }
+      img {
+        display: block;
+        width: 100%;
+        height: auto;
+      }
+      small {
+        color: #b6a4b2;
+      }
+      dialog {
+        border: 1px solid #936d86;
+        border-radius: 9px;
+        padding: 16px;
+        background: #211624;
+        color: #f7ecf2;
+        max-width: 95vw;
+        max-height: 97vh;
+      }
+      dialog::backdrop {
+        background: #000c;
+      }
+      .lightbox {
+        display: grid;
+        justify-items: center;
+        gap: 10px;
+      }
+      dialog img {
+        width: auto;
+        max-width: 85vw;
+        height: auto;
+        max-height: 81vh;
+      }
+      a {
+        color: #ebc0a9;
+      }
+      :focus-visible {
+        outline: 3px solid #edba88;
+        outline-offset: 3px;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1>Die 105 Programme der alten Sets</h1>
+      <p>
+        75 Originalset · 23 Proteus · 7 Classic · 105 neue Illustrationen · 210
+        vollständige Kartenbilder.<br />58 Programme · 47 Icebreaker mit ihrem
+        nativen Brechprofil. Karte anklicken zum Vergrößern.
+      </p>
+      <div class="controls" aria-label="Kartensprache">
+        <button data-lang="de" aria-pressed="true">Deutsch</button
+        ><button data-lang="en" aria-pressed="false">English</button>
+      </div>
+      <div class="controls" aria-label="Set">
+        <button data-set-filter="all" aria-pressed="true">Alle Sets</button
+        ><button data-set-filter="originalset-v1" aria-pressed="false">
+          Originalset</button
+        ><button data-set-filter="proteus" aria-pressed="false">Proteus</button
+        ><button data-set-filter="classic" aria-pressed="false">Classic</button
+        ><input
+          id="search"
+          type="search"
+          placeholder="Deutscher oder englischer Name"
+          aria-label="Kartennamen suchen"
+        />
+      </div>
+      <div class="controls" aria-label="Programmprofil">
+        <button data-profile-filter="all" aria-pressed="true">
+          Alle Programme</button
+        ><button data-profile-filter="program" aria-pressed="false">
+          Programme ohne Brechfähigkeit</button
+        ><button data-profile-filter="decoder" aria-pressed="false">
+          Code Gate</button
+        ><button data-profile-filter="wall" aria-pressed="false">Wall</button
+        ><button data-profile-filter="sentry" aria-pressed="false">
+          Sentry</button
+        ><button data-profile-filter="universal" aria-pressed="false">
+          Universal / Spezial
+        </button>
+      </div>
+      <p id="count" role="status" aria-live="polite"></p>
+      <section class="cards">
+        <article
+          data-language="de"
+          data-set="originalset-v1"
+          data-profile="program"
+          data-search="Afrit Afreet"
+        >
+          <h2>Afrit</h2>
+          <button
+            class="open"
+            data-title="Afrit"
+            aria-label="Afrit groß ansehen"
+          >
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-runner-programs/onr_v1_001_afreet-de-4e81939df1c5693a.png"
+              alt="Afrit"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Originalset · 001 · DE</small>
+        </article>
+        <article
+          data-language="en"
+          data-set="originalset-v1"
+          data-profile="program"
+          data-search="Afrit Afreet"
+          hidden
+        >
+          <h2>Afreet</h2>
+          <button
+            class="open"
+            data-title="Afreet"
+            aria-label="Afreet groß ansehen"
+          >
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-runner-programs/onr_v1_001_afreet-en-739064790da43950.png"
+              alt="Afreet"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Originalset · 001 · EN</small>
+        </article>
+        <article
+          data-language="de"
+          data-set="originalset-v1"
+          data-profile="sentry"
+          data-search="KI-Segen AI Boon"
+        >
+          <h2>KI-Segen</h2>
+          <button
+            class="open"
+            data-title="KI-Segen"
+            aria-label="KI-Segen groß ansehen"
+          >
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-runner-programs/onr_v1_002_ai-boon-de-4730455a0808bd1b.png"
+              alt="KI-Segen"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Originalset · 002 · DE</small>
+        </article>
+        <article
+          data-language="en"
+          data-set="originalset-v1"
+          data-profile="sentry"
+          data-search="KI-Segen AI Boon"
+          hidden
+        >
+          <h2>AI Boon</h2>
+          <button
+            class="open"
+            data-title="AI Boon"
+            aria-label="AI Boon groß ansehen"
+          >
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-runner-programs/onr_v1_002_ai-boon-en-973658b53763577f.png"
+              alt="AI Boon"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Originalset · 002 · EN</small>
+        </article>
+        <article
+          data-language="de"
+          data-set="originalset-v1"
+          data-profile="program"
+          data-search="Baedekers Netzkarte Baedeker’s Net Map"
+        >
+          <h2>Baedekers Netzkarte</h2>
+          <button
+            class="open"
+            data-title="Baedekers Netzkarte"
+            aria-label="Baedekers Netzkarte groß ansehen"
+          >
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-runner-programs/onr_v1_003_baedekers-net-map-de-fb22e8c096a49b89.png"
+              alt="Baedekers Netzkarte"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Originalset · 003 · DE</small>
+        </article>
+        <article
+          data-language="en"
+          data-set="originalset-v1"
+          data-profile="program"
+          data-search="Baedekers Netzkarte Baedeker’s Net Map"
+          hidden
+        >
+          <h2>Baedeker’s Net Map</h2>
+          <button
+            class="open"
+            data-title="Baedeker’s Net Map"
+            aria-label="Baedeker’s Net Map groß ansehen"
+          >
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-runner-programs/onr_v1_003_baedekers-net-map-en-9fd77900434b5c3e.png"
+              alt="Baedeker’s Net Map"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Originalset · 003 · EN</small>
+        </article>
+        <article
+          data-language="de"
+          data-set="originalset-v1"
+          data-profile="program"
+          data-search="Hintertür Bakdoor™"
+        >
+          <h2>Hintertür</h2>
+          <button
+            class="open"
+            data-title="Hintertür"
+            aria-label="Hintertür groß ansehen"
+          >
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-runner-programs/onr_v1_004_bakdoor-de-b3d401996f5996f2.png"
+              alt="Hintertür"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Originalset · 004 · DE</small>
+        </article>
+        <article
+          data-language="en"
+          data-set="originalset-v1"
+          data-profile="program"
+          data-search="Hintertür Bakdoor™"
+          hidden
+        >
+          <h2>Bakdoor™</h2>
+          <button
+            class="open"
+            data-title="Bakdoor™"
+            aria-label="Bakdoor™ groß ansehen"
+          >
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-runner-programs/onr_v1_004_bakdoor-en-cbd3e001be07e423.png"
+              alt="Bakdoor™"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Originalset · 004 · EN</small>
+        </article>
+        <article
+          data-language="de"
+          data-set="originalset-v1"
+          data-profile="universal"
+          data-search="Bartmoss' Gedenkbrecher Bartmoss Memorial Icebreaker"
+        >
+          <h2>Bartmoss' Gedenkbrecher</h2>
+          <button
+            class="open"
+            data-title="Bartmoss' Gedenkbrecher"
+            aria-label="Bartmoss' Gedenkbrecher groß ansehen"
+          >
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-runner-programs/onr_v1_005_bartmoss-memorial-icebreaker-de-1b394ccf51fd3407.png"
+              alt="Bartmoss' Gedenkbrecher"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Originalset · 005 · DE</small>
+        </article>
+        <article
+          data-language="en"
+          data-set="originalset-v1"
+          data-profile="universal"
+          data-search="Bartmoss' Gedenkbrecher Bartmoss Memorial Icebreaker"
+          hidden
+        >
+          <h2>Bartmoss Memorial Icebreaker</h2>
+          <button
+            class="open"
+            data-title="Bartmoss Memorial Icebreaker"
+            aria-label="Bartmoss Memorial Icebreaker groß ansehen"
+          >
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-runner-programs/onr_v1_005_bartmoss-memorial-icebreaker-en-06a1adebd5c50bda.png"
+              alt="Bartmoss Memorial Icebreaker"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Originalset · 005 · EN</small>
+        </article>
+        <article
+          data-language="de"
+          data-set="originalset-v1"
+          data-profile="sentry"
+          data-search="Schwarze Dahlie Black Dahlia"
+        >
+          <h2>Schwarze Dahlie</h2>
+          <button
+            class="open"
+            data-title="Schwarze Dahlie"
+            aria-label="Schwarze Dahlie groß ansehen"
+          >
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-runner-programs/onr_v1_006_black-dahlia-de-2006d3784853cbbd.png"
+              alt="Schwarze Dahlie"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Originalset · 006 · DE</small>
+        </article>
+        <article
+          data-language="en"
+          data-set="originalset-v1"
+          data-profile="sentry"
+          data-search="Schwarze Dahlie Black Dahlia"
+          hidden
+        >
+          <h2>Black Dahlia</h2>
+          <button
+            class="open"
+            data-title="Black Dahlia"
+            aria-label="Black Dahlia groß ansehen"
+          >
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-runner-programs/onr_v1_006_black-dahlia-en-8ed99aad35b5f247.png"
+              alt="Black Dahlia"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Originalset · 006 · EN</small>
+        </article>
+        <article
+          data-language="de"
+          data-set="originalset-v1"
+          data-profile="universal"
+          data-search="Blinzeln Blink"
+        >
+          <h2>Blinzeln</h2>
+          <button
+            class="open"
+            data-title="Blinzeln"
+            aria-label="Blinzeln groß ansehen"
+          >
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-runner-programs/onr_v1_007_blink-de-21658de6d0ae768d.png"
+              alt="Blinzeln"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Originalset · 007 · DE</small>
+        </article>
+        <article
+          data-language="en"
+          data-set="originalset-v1"
+          data-profile="universal"
+          data-search="Blinzeln Blink"
+          hidden
+        >
+          <h2>Blink</h2>
+          <button
+            class="open"
+            data-title="Blink"
+            aria-label="Blink groß ansehen"
+          >
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-runner-programs/onr_v1_007_blink-en-0580daa9bee9209a.png"
+              alt="Blink"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Originalset · 007 · EN</small>
+        </article>
+        <article
+          data-language="de"
+          data-set="originalset-v1"
+          data-profile="program"
+          data-search="Flaniermeile Boardwalk"
+        >
+          <h2>Flaniermeile</h2>
+          <button
+            class="open"
+            data-title="Flaniermeile"
+            aria-label="Flaniermeile groß ansehen"
+          >
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-runner-programs/onr_v1_008_boardwalk-de-b82e3f943aaf1d90.png"
+              alt="Flaniermeile"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Originalset · 008 · DE</small>
+        </article>
+        <article
+          data-language="en"
+          data-set="originalset-v1"
+          data-profile="program"
+          data-search="Flaniermeile Boardwalk"
+          hidden
+        >
+          <h2>Boardwalk</h2>
+          <button
+            class="open"
+            data-title="Boardwalk"
+            aria-label="Boardwalk groß ansehen"
+          >
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-runner-programs/onr_v1_008_boardwalk-en-1b4a5fa6e34aaa48.png"
+              alt="Boardwalk"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Originalset · 008 · EN</small>
+        </article>
+        <article
+          data-language="de"
+          data-set="originalset-v1"
+          data-profile="program"
+          data-search="Metzgerbursche Butcher Boy"
+        >
+          <h2>Metzgerbursche</h2>
+          <button
+            class="open"
+            data-title="Metzgerbursche"
+            aria-label="Metzgerbursche groß ansehen"
+          >
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-runner-programs/onr_v1_009_butcher-boy-de-e888f033eba353ff.png"
+              alt="Metzgerbursche"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Originalset · 009 · DE</small>
+        </article>
+        <article
+          data-language="en"
+          data-set="originalset-v1"
+          data-profile="program"
+          data-search="Metzgerbursche Butcher Boy"
+          hidden
+        >
+          <h2>Butcher Boy</h2>
+          <button
+            class="open"
+            data-title="Butcher Boy"
+            aria-label="Butcher Boy groß ansehen"
+          >
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-runner-programs/onr_v1_009_butcher-boy-en-3eba9db4c49753e4.png"
+              alt="Butcher Boy"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Originalset · 009 · EN</small>
+        </article>
+        <article
+          data-language="de"
+          data-set="originalset-v1"
+          data-profile="program"
+          data-search="Kaskade Cascade"
+        >
+          <h2>Kaskade</h2>
+          <button
+            class="open"
+            data-title="Kaskade"
+            aria-label="Kaskade groß ansehen"
+          >
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-runner-programs/onr_v1_010_cascade-de-83f50c82f109b5f1.png"
+              alt="Kaskade"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Originalset · 010 · DE</small>
+        </article>
+        <article
+          data-language="en"
+          data-set="originalset-v1"
+          data-profile="program"
+          data-search="Kaskade Cascade"
+          hidden
+        >
+          <h2>Cascade</h2>
+          <button
+            class="open"
+            data-title="Cascade"
+            aria-label="Cascade groß ansehen"
+          >
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-runner-programs/onr_v1_010_cascade-en-1b012e1fc007377a.png"
+              alt="Cascade"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Originalset · 010 · EN</small>
+        </article>
+        <article
+          data-language="de"
+          data-set="originalset-v1"
+          data-profile="program"
+          data-search="Tarnmantel Cloak"
+        >
+          <h2>Tarnmantel</h2>
+          <button
+            class="open"
+            data-title="Tarnmantel"
+            aria-label="Tarnmantel groß ansehen"
+          >
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-runner-programs/onr_v1_011_cloak-de-8e9cbc5048a4fb51.png"
+              alt="Tarnmantel"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Originalset · 011 · DE</small>
+        </article>
+        <article
+          data-language="en"
+          data-set="originalset-v1"
+          data-profile="program"
+          data-search="Tarnmantel Cloak"
+          hidden
+        >
+          <h2>Cloak</h2>
+          <button
+            class="open"
+            data-title="Cloak"
+            aria-label="Cloak groß ansehen"
+          >
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-runner-programs/onr_v1_011_cloak-en-718b223cbc6e3fb4.png"
+              alt="Cloak"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Originalset · 011 · EN</small>
+        </article>
+        <article
+          data-language="de"
+          data-set="originalset-v1"
+          data-profile="program"
+          data-search="Clown Clown"
+        >
+          <h2>Clown</h2>
+          <button
+            class="open"
+            data-title="Clown"
+            aria-label="Clown groß ansehen"
+          >
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-runner-programs/onr_v1_012_clown-de-4b02513049b6904c.png"
+              alt="Clown"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Originalset · 012 · DE</small>
+        </article>
+        <article
+          data-language="en"
+          data-set="originalset-v1"
+          data-profile="program"
+          data-search="Clown Clown"
+          hidden
+        >
+          <h2>Clown</h2>
+          <button
+            class="open"
+            data-title="Clown"
+            aria-label="Clown groß ansehen"
+          >
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-runner-programs/onr_v1_012_clown-en-202354ebb48396a0.png"
+              alt="Clown"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Originalset · 012 · EN</small>
+        </article>
+        <article
+          data-language="de"
+          data-set="originalset-v1"
+          data-profile="program"
+          data-search="Kakerlake Cockroach"
+        >
+          <h2>Kakerlake</h2>
+          <button
+            class="open"
+            data-title="Kakerlake"
+            aria-label="Kakerlake groß ansehen"
+          >
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-runner-programs/onr_v1_013_cockroach-de-6375dd4c20b951ab.png"
+              alt="Kakerlake"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Originalset · 013 · DE</small>
+        </article>
+        <article
+          data-language="en"
+          data-set="originalset-v1"
+          data-profile="program"
+          data-search="Kakerlake Cockroach"
+          hidden
+        >
+          <h2>Cockroach</h2>
+          <button
+            class="open"
+            data-title="Cockroach"
+            aria-label="Cockroach groß ansehen"
+          >
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-runner-programs/onr_v1_013_cockroach-en-59eae5f5a4c4b8a2.png"
+              alt="Cockroach"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Originalset · 013 · EN</small>
+        </article>
+        <article
+          data-language="de"
+          data-set="originalset-v1"
+          data-profile="decoder"
+          data-search="Codeknacker Codecracker"
+        >
+          <h2>Codeknacker</h2>
+          <button
+            class="open"
+            data-title="Codeknacker"
+            aria-label="Codeknacker groß ansehen"
+          >
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-runner-programs/onr_v1_014_codecracker-de-2fa2bd8843ac5c0f.png"
+              alt="Codeknacker"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Originalset · 014 · DE</small>
+        </article>
+        <article
+          data-language="en"
+          data-set="originalset-v1"
+          data-profile="decoder"
+          data-search="Codeknacker Codecracker"
+          hidden
+        >
+          <h2>Codecracker</h2>
+          <button
+            class="open"
+            data-title="Codecracker"
+            aria-label="Codecracker groß ansehen"
+          >
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-runner-programs/onr_v1_014_codecracker-en-07eed9c56e7c5213.png"
+              alt="Codecracker"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Originalset · 014 · EN</small>
+        </article>
+        <article
+          data-language="de"
+          data-set="originalset-v1"
+          data-profile="sentry"
+          data-search="Codeschütze Codeslinger"
+        >
+          <h2>Codeschütze</h2>
+          <button
+            class="open"
+            data-title="Codeschütze"
+            aria-label="Codeschütze groß ansehen"
+          >
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-runner-programs/onr_v1_015_codeslinger-de-29e8a7e65b181ca5.png"
+              alt="Codeschütze"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Originalset · 015 · DE</small>
+        </article>
+        <article
+          data-language="en"
+          data-set="originalset-v1"
+          data-profile="sentry"
+          data-search="Codeschütze Codeslinger"
+          hidden
+        >
+          <h2>Codeslinger</h2>
+          <button
+            class="open"
+            data-title="Codeslinger"
+            aria-label="Codeslinger groß ansehen"
+          >
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-runner-programs/onr_v1_015_codeslinger-en-b1561f1a08aa7223.png"
+              alt="Codeslinger"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Originalset · 015 · EN</small>
+        </article>
+        <article
+          data-language="de"
+          data-set="originalset-v1"
+          data-profile="decoder"
+          data-search="Chiffriermeister Cyfermaster™"
+        >
+          <h2>Chiffriermeister</h2>
+          <button
+            class="open"
+            data-title="Chiffriermeister"
+            aria-label="Chiffriermeister groß ansehen"
+          >
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-runner-programs/onr_v1_016_cyfermaster-de-c3d8c1b95ada6ce1.png"
+              alt="Chiffriermeister"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Originalset · 016 · DE</small>
+        </article>
+        <article
+          data-language="en"
+          data-set="originalset-v1"
+          data-profile="decoder"
+          data-search="Chiffriermeister Cyfermaster™"
+          hidden
+        >
+          <h2>Cyfermaster™</h2>
+          <button
+            class="open"
+            data-title="Cyfermaster™"
+            aria-label="Cyfermaster™ groß ansehen"
+          >
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-runner-programs/onr_v1_016_cyfermaster-en-c7ef4ec5999c5622.png"
+              alt="Cyfermaster™"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Originalset · 016 · EN</small>
+        </article>
+        <article
+          data-language="de"
+          data-set="originalset-v1"
+          data-profile="program"
+          data-search="Tiefgedanke Deep Thought"
+        >
+          <h2>Tiefgedanke</h2>
+          <button
+            class="open"
+            data-title="Tiefgedanke"
+            aria-label="Tiefgedanke groß ansehen"
+          >
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-runner-programs/onr_v1_017_deep-thought-de-01f2e2bdc19da756.png"
+              alt="Tiefgedanke"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Originalset · 017 · DE</small>
+        </article>
+        <article
+          data-language="en"
+          data-set="originalset-v1"
+          data-profile="program"
+          data-search="Tiefgedanke Deep Thought"
+          hidden
+        >
+          <h2>Deep Thought</h2>
+          <button
+            class="open"
+            data-title="Deep Thought"
+            aria-label="Deep Thought groß ansehen"
+          >
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-runner-programs/onr_v1_017_deep-thought-en-8c3d2dda54bdb1ea.png"
+              alt="Deep Thought"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Originalset · 017 · EN</small>
+        </article>
+        <article
+          data-language="de"
+          data-set="originalset-v1"
+          data-profile="sentry"
+          data-search="Hundefänger Dogcatcher"
+        >
+          <h2>Hundefänger</h2>
+          <button
+            class="open"
+            data-title="Hundefänger"
+            aria-label="Hundefänger groß ansehen"
+          >
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-runner-programs/onr_v1_018_dogcatcher-de-009cd6e588e16e7f.png"
+              alt="Hundefänger"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Originalset · 018 · DE</small>
+        </article>
+        <article
+          data-language="en"
+          data-set="originalset-v1"
+          data-profile="sentry"
+          data-search="Hundefänger Dogcatcher"
+          hidden
+        >
+          <h2>Dogcatcher</h2>
+          <button
+            class="open"
+            data-title="Dogcatcher"
+            aria-label="Dogcatcher groß ansehen"
+          >
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-runner-programs/onr_v1_018_dogcatcher-en-aaf0380b637938e7.png"
+              alt="Dogcatcher"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Originalset · 018 · EN</small>
+        </article>
+        <article
+          data-language="de"
+          data-set="originalset-v1"
+          data-profile="universal"
+          data-search="Absprung Dropp™"
+        >
+          <h2>Absprung</h2>
+          <button
+            class="open"
+            data-title="Absprung"
+            aria-label="Absprung groß ansehen"
+          >
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-runner-programs/onr_v1_019_dropp-de-39341f37211c909f.png"
+              alt="Absprung"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Originalset · 019 · DE</small>
+        </article>
+        <article
+          data-language="en"
+          data-set="originalset-v1"
+          data-profile="universal"
+          data-search="Absprung Dropp™"
+          hidden
+        >
+          <h2>Dropp™</h2>
+          <button
+            class="open"
+            data-title="Dropp™"
+            aria-label="Dropp™ groß ansehen"
+          >
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-runner-programs/onr_v1_019_dropp-en-a4872ccd214658b2.png"
+              alt="Dropp™"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Originalset · 019 · EN</small>
+        </article>
+        <article
+          data-language="de"
+          data-set="originalset-v1"
+          data-profile="decoder"
+          data-search="Dupré Dupré"
+        >
+          <h2>Dupré</h2>
+          <button
+            class="open"
+            data-title="Dupré"
+            aria-label="Dupré groß ansehen"
+          >
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-runner-programs/onr_v1_020_dupre-de-5014ce5441e4a417.png"
+              alt="Dupré"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Originalset · 020 · DE</small>
+        </article>
+        <article
+          data-language="en"
+          data-set="originalset-v1"
+          data-profile="decoder"
+          data-search="Dupré Dupré"
+          hidden
+        >
+          <h2>Dupré</h2>
+          <button
+            class="open"
+            data-title="Dupré"
+            aria-label="Dupré groß ansehen"
+          >
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-runner-programs/onr_v1_020_dupre-en-af0caef0c8949f75.png"
+              alt="Dupré"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Originalset · 020 · EN</small>
+        </article>
+        <article
+          data-language="de"
+          data-set="originalset-v1"
+          data-profile="wall"
+          data-search="Zwerg Dwarf"
+        >
+          <h2>Zwerg</h2>
+          <button
+            class="open"
+            data-title="Zwerg"
+            aria-label="Zwerg groß ansehen"
+          >
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-runner-programs/onr_v1_021_dwarf-de-d2e406c1d81be053.png"
+              alt="Zwerg"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Originalset · 021 · DE</small>
+        </article>
+        <article
+          data-language="en"
+          data-set="originalset-v1"
+          data-profile="wall"
+          data-search="Zwerg Dwarf"
+          hidden
+        >
+          <h2>Dwarf</h2>
+          <button
+            class="open"
+            data-title="Dwarf"
+            aria-label="Dwarf groß ansehen"
+          >
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-runner-programs/onr_v1_021_dwarf-en-dedbfefd966c48cb.png"
+              alt="Dwarf"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Originalset · 021 · EN</small>
+        </article>
+        <article
+          data-language="de"
+          data-set="originalset-v1"
+          data-profile="program"
+          data-search="Notfall-Selbstkonstrukt Emergency Self-Construct"
+        >
+          <h2>Notfall-Selbstkonstrukt</h2>
+          <button
+            class="open"
+            data-title="Notfall-Selbstkonstrukt"
+            aria-label="Notfall-Selbstkonstrukt groß ansehen"
+          >
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-runner-programs/onr_v1_022_emergency-self-construct-de-bcc083763172b39a.png"
+              alt="Notfall-Selbstkonstrukt"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Originalset · 022 · DE</small>
+        </article>
+        <article
+          data-language="en"
+          data-set="originalset-v1"
+          data-profile="program"
+          data-search="Notfall-Selbstkonstrukt Emergency Self-Construct"
+          hidden
+        >
+          <h2>Emergency Self-Construct</h2>
+          <button
+            class="open"
+            data-title="Emergency Self-Construct"
+            aria-label="Emergency Self-Construct groß ansehen"
+          >
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-runner-programs/onr_v1_022_emergency-self-construct-en-ff3972f6997e5efe.png"
+              alt="Emergency Self-Construct"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Originalset · 022 · EN</small>
+        </article>
+        <article
+          data-language="de"
+          data-set="originalset-v1"
+          data-profile="sentry"
+          data-search="Böser Zwilling Evil Twin"
+        >
+          <h2>Böser Zwilling</h2>
+          <button
+            class="open"
+            data-title="Böser Zwilling"
+            aria-label="Böser Zwilling groß ansehen"
+          >
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-runner-programs/onr_v1_023_evil-twin-de-3f02b074a072fc01.png"
+              alt="Böser Zwilling"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Originalset · 023 · DE</small>
+        </article>
+        <article
+          data-language="en"
+          data-set="originalset-v1"
+          data-profile="sentry"
+          data-search="Böser Zwilling Evil Twin"
+          hidden
+        >
+          <h2>Evil Twin</h2>
+          <button
+            class="open"
+            data-title="Evil Twin"
+            aria-label="Evil Twin groß ansehen"
+          >
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-runner-programs/onr_v1_023_evil-twin-en-ba2767e1717c170e.png"
+              alt="Evil Twin"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Originalset · 023 · EN</small>
+        </article>
+        <article
+          data-language="de"
+          data-set="originalset-v1"
+          data-profile="program"
+          data-search="Terminplan-Experte Expert Schedule Analyzer"
+        >
+          <h2>Terminplan-Experte</h2>
+          <button
+            class="open"
+            data-title="Terminplan-Experte"
+            aria-label="Terminplan-Experte groß ansehen"
+          >
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-runner-programs/onr_v1_024_expert-schedule-analyzer-de-625bb7476cff6624.png"
+              alt="Terminplan-Experte"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Originalset · 024 · DE</small>
+        </article>
+        <article
+          data-language="en"
+          data-set="originalset-v1"
+          data-profile="program"
+          data-search="Terminplan-Experte Expert Schedule Analyzer"
+          hidden
+        >
+          <h2>Expert Schedule Analyzer</h2>
+          <button
+            class="open"
+            data-title="Expert Schedule Analyzer"
+            aria-label="Expert Schedule Analyzer groß ansehen"
+          >
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-runner-programs/onr_v1_024_expert-schedule-analyzer-en-4e445404e0a1cb23.png"
+              alt="Expert Schedule Analyzer"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Originalset · 024 · EN</small>
+        </article>
+        <article
+          data-language="de"
+          data-set="originalset-v1"
+          data-profile="program"
+          data-search="Vollendete Tatsachen Fait Accompli"
+        >
+          <h2>Vollendete Tatsachen</h2>
+          <button
+            class="open"
+            data-title="Vollendete Tatsachen"
+            aria-label="Vollendete Tatsachen groß ansehen"
+          >
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-runner-programs/onr_v1_025_fait-accompli-de-f84d8374b42312c2.png"
+              alt="Vollendete Tatsachen"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Originalset · 025 · DE</small>
+        </article>
+        <article
+          data-language="en"
+          data-set="originalset-v1"
+          data-profile="program"
+          data-search="Vollendete Tatsachen Fait Accompli"
+          hidden
+        >
+          <h2>Fait Accompli</h2>
+          <button
+            class="open"
+            data-title="Fait Accompli"
+            aria-label="Fait Accompli groß ansehen"
+          >
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-runner-programs/onr_v1_025_fait-accompli-en-1c093f04ac826f17.png"
+              alt="Fait Accompli"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Originalset · 025 · EN</small>
+        </article>
+        <article
+          data-language="de"
+          data-set="originalset-v1"
+          data-profile="program"
+          data-search="Falsches Echo False Echo"
+        >
+          <h2>Falsches Echo</h2>
+          <button
+            class="open"
+            data-title="Falsches Echo"
+            aria-label="Falsches Echo groß ansehen"
+          >
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-runner-programs/onr_v1_026_false-echo-de-dbb65e1e7a4b700a.png"
+              alt="Falsches Echo"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Originalset · 026 · DE</small>
+        </article>
+        <article
+          data-language="en"
+          data-set="originalset-v1"
+          data-profile="program"
+          data-search="Falsches Echo False Echo"
+          hidden
+        >
+          <h2>False Echo</h2>
+          <button
+            class="open"
+            data-title="False Echo"
+            aria-label="False Echo groß ansehen"
+          >
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-runner-programs/onr_v1_026_false-echo-en-7cfff8810f1740b9.png"
+              alt="False Echo"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Originalset · 026 · EN</small>
+        </article>
+        <article
+          data-language="de"
+          data-set="originalset-v1"
+          data-profile="universal"
+          data-search="Flak Flak"
+        >
+          <h2>Flak</h2>
+          <button class="open" data-title="Flak" aria-label="Flak groß ansehen">
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-runner-programs/onr_v1_027_flak-de-5e17428b0f4e0733.png"
+              alt="Flak"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Originalset · 027 · DE</small>
+        </article>
+        <article
+          data-language="en"
+          data-set="originalset-v1"
+          data-profile="universal"
+          data-search="Flak Flak"
+          hidden
+        >
+          <h2>Flak</h2>
+          <button class="open" data-title="Flak" aria-label="Flak groß ansehen">
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-runner-programs/onr_v1_027_flak-en-f2c56017b173f1c2.png"
+              alt="Flak"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Originalset · 027 · EN</small>
+        </article>
+        <article
+          data-language="de"
+          data-set="originalset-v1"
+          data-profile="program"
+          data-search="Kraftschild Force Shield"
+        >
+          <h2>Kraftschild</h2>
+          <button
+            class="open"
+            data-title="Kraftschild"
+            aria-label="Kraftschild groß ansehen"
+          >
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-runner-programs/onr_v1_028_force-shield-de-44346d9ba625f10e.png"
+              alt="Kraftschild"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Originalset · 028 · DE</small>
+        </article>
+        <article
+          data-language="en"
+          data-set="originalset-v1"
+          data-profile="program"
+          data-search="Kraftschild Force Shield"
+          hidden
+        >
+          <h2>Force Shield</h2>
+          <button
+            class="open"
+            data-title="Force Shield"
+            aria-label="Force Shield groß ansehen"
+          >
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-runner-programs/onr_v1_028_force-shield-en-f9456c7af50e98cd.png"
+              alt="Force Shield"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Originalset · 028 · EN</small>
+        </article>
+        <article
+          data-language="de"
+          data-set="originalset-v1"
+          data-profile="program"
+          data-search="Gremlins Gremlins"
+        >
+          <h2>Gremlins</h2>
+          <button
+            class="open"
+            data-title="Gremlins"
+            aria-label="Gremlins groß ansehen"
+          >
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-runner-programs/onr_v1_029_gremlins-de-7a86dc74be7c5899.png"
+              alt="Gremlins"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Originalset · 029 · DE</small>
+        </article>
+        <article
+          data-language="en"
+          data-set="originalset-v1"
+          data-profile="program"
+          data-search="Gremlins Gremlins"
+          hidden
+        >
+          <h2>Gremlins</h2>
+          <button
+            class="open"
+            data-title="Gremlins"
+            aria-label="Gremlins groß ansehen"
+          >
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-runner-programs/onr_v1_029_gremlins-en-34fc8a9fc1041330.png"
+              alt="Gremlins"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Originalset · 029 · EN</small>
+        </article>
+        <article
+          data-language="de"
+          data-set="originalset-v1"
+          data-profile="wall"
+          data-search="Grubb Grubb"
+        >
+          <h2>Grubb</h2>
+          <button
+            class="open"
+            data-title="Grubb"
+            aria-label="Grubb groß ansehen"
+          >
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-runner-programs/onr_v1_030_grubb-de-61ca7b666ef1291e.png"
+              alt="Grubb"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Originalset · 030 · DE</small>
+        </article>
+        <article
+          data-language="en"
+          data-set="originalset-v1"
+          data-profile="wall"
+          data-search="Grubb Grubb"
+          hidden
+        >
+          <h2>Grubb</h2>
+          <button
+            class="open"
+            data-title="Grubb"
+            aria-label="Grubb groß ansehen"
+          >
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-runner-programs/onr_v1_030_grubb-en-b9aca47e925bbcbd.png"
+              alt="Grubb"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Originalset · 030 · EN</small>
+        </article>
+        <article
+          data-language="de"
+          data-set="originalset-v1"
+          data-profile="wall"
+          data-search="Hammer Hammer"
+        >
+          <h2>Hammer</h2>
+          <button
+            class="open"
+            data-title="Hammer"
+            aria-label="Hammer groß ansehen"
+          >
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-runner-programs/onr_v1_031_hammer-de-4a3029d139009412.png"
+              alt="Hammer"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Originalset · 031 · DE</small>
+        </article>
+        <article
+          data-language="en"
+          data-set="originalset-v1"
+          data-profile="wall"
+          data-search="Hammer Hammer"
+          hidden
+        >
+          <h2>Hammer</h2>
+          <button
+            class="open"
+            data-title="Hammer"
+            aria-label="Hammer groß ansehen"
+          >
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-runner-programs/onr_v1_031_hammer-en-93e5b514c84b12e6.png"
+              alt="Hammer"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Originalset · 031 · EN</small>
+        </article>
+        <article
+          data-language="de"
+          data-set="originalset-v1"
+          data-profile="program"
+          data-search="Ich sehe was I Spy"
+        >
+          <h2>Ich sehe was</h2>
+          <button
+            class="open"
+            data-title="Ich sehe was"
+            aria-label="Ich sehe was groß ansehen"
+          >
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-runner-programs/onr_v1_032_i-spy-de-df4c6335cec92b0c.png"
+              alt="Ich sehe was"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Originalset · 032 · DE</small>
+        </article>
+        <article
+          data-language="en"
+          data-set="originalset-v1"
+          data-profile="program"
+          data-search="Ich sehe was I Spy"
+          hidden
+        >
+          <h2>I Spy</h2>
+          <button
+            class="open"
+            data-title="I Spy"
+            aria-label="I Spy groß ansehen"
+          >
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-runner-programs/onr_v1_032_i-spy-en-5deb9cbfa06493d2.png"
+              alt="I Spy"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Originalset · 032 · EN</small>
+        </article>
+        <article
+          data-language="de"
+          data-set="originalset-v1"
+          data-profile="program"
+          data-search="Wicht Imp"
+        >
+          <h2>Wicht</h2>
+          <button
+            class="open"
+            data-title="Wicht"
+            aria-label="Wicht groß ansehen"
+          >
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-runner-programs/onr_v1_033_imp-de-d65afad2ed9e3a48.png"
+              alt="Wicht"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Originalset · 033 · DE</small>
+        </article>
+        <article
+          data-language="en"
+          data-set="originalset-v1"
+          data-profile="program"
+          data-search="Wicht Imp"
+          hidden
+        >
+          <h2>Imp</h2>
+          <button class="open" data-title="Imp" aria-label="Imp groß ansehen">
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-runner-programs/onr_v1_033_imp-en-8b79d9057c32e4ea.png"
+              alt="Imp"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Originalset · 033 · EN</small>
+        </article>
+        <article
+          data-language="de"
+          data-set="originalset-v1"
+          data-profile="program"
+          data-search="Brutkasten Incubator"
+        >
+          <h2>Brutkasten</h2>
+          <button
+            class="open"
+            data-title="Brutkasten"
+            aria-label="Brutkasten groß ansehen"
+          >
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-runner-programs/onr_v1_034_incubator-de-d1af200cf9883202.png"
+              alt="Brutkasten"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Originalset · 034 · DE</small>
+        </article>
+        <article
+          data-language="en"
+          data-set="originalset-v1"
+          data-profile="program"
+          data-search="Brutkasten Incubator"
+          hidden
+        >
+          <h2>Incubator</h2>
+          <button
+            class="open"
+            data-title="Incubator"
+            aria-label="Incubator groß ansehen"
+          >
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-runner-programs/onr_v1_034_incubator-en-a90ee754dab2d79a.png"
+              alt="Incubator"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Originalset · 034 · EN</small>
+        </article>
+        <article
+          data-language="de"
+          data-set="originalset-v1"
+          data-profile="program"
+          data-search="Unsichtbarkeit Invisibility"
+        >
+          <h2>Unsichtbarkeit</h2>
+          <button
+            class="open"
+            data-title="Unsichtbarkeit"
+            aria-label="Unsichtbarkeit groß ansehen"
+          >
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-runner-programs/onr_v1_035_invisibility-de-697b64b83178f2da.png"
+              alt="Unsichtbarkeit"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Originalset · 035 · DE</small>
+        </article>
+        <article
+          data-language="en"
+          data-set="originalset-v1"
+          data-profile="program"
+          data-search="Unsichtbarkeit Invisibility"
+          hidden
+        >
+          <h2>Invisibility</h2>
+          <button
+            class="open"
+            data-title="Invisibility"
+            aria-label="Invisibility groß ansehen"
+          >
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-runner-programs/onr_v1_035_invisibility-en-b404018931aaec8a.png"
+              alt="Invisibility"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Originalset · 035 · EN</small>
+        </article>
+        <article
+          data-language="de"
+          data-set="originalset-v1"
+          data-profile="wall"
+          data-search="Presslufthammer Jackhammer"
+        >
+          <h2>Presslufthammer</h2>
+          <button
+            class="open"
+            data-title="Presslufthammer"
+            aria-label="Presslufthammer groß ansehen"
+          >
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-runner-programs/onr_v1_036_jackhammer-de-a346e3862fc18257.png"
+              alt="Presslufthammer"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Originalset · 036 · DE</small>
+        </article>
+        <article
+          data-language="en"
+          data-set="originalset-v1"
+          data-profile="wall"
+          data-search="Presslufthammer Jackhammer"
+          hidden
+        >
+          <h2>Jackhammer</h2>
+          <button
+            class="open"
+            data-title="Jackhammer"
+            aria-label="Jackhammer groß ansehen"
+          >
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-runner-programs/onr_v1_036_jackhammer-en-256662912954636e.png"
+              alt="Jackhammer"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Originalset · 036 · EN</small>
+        </article>
+        <article
+          data-language="de"
+          data-set="originalset-v1"
+          data-profile="wall"
+          data-search="Steter Tropfen Japanese Water Torture"
+        >
+          <h2>Steter Tropfen</h2>
+          <button
+            class="open"
+            data-title="Steter Tropfen"
+            aria-label="Steter Tropfen groß ansehen"
+          >
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-runner-programs/onr_v1_037_japanese-water-torture-de-76650591af152066.png"
+              alt="Steter Tropfen"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Originalset · 037 · DE</small>
+        </article>
+        <article
+          data-language="en"
+          data-set="originalset-v1"
+          data-profile="wall"
+          data-search="Steter Tropfen Japanese Water Torture"
+          hidden
+        >
+          <h2>Japanese Water Torture</h2>
+          <button
+            class="open"
+            data-title="Japanese Water Torture"
+            aria-label="Japanese Water Torture groß ansehen"
+          >
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-runner-programs/onr_v1_037_japanese-water-torture-en-33654698c4fd9ac3.png"
+              alt="Japanese Water Torture"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Originalset · 037 · EN</small>
+        </article>
+        <article
+          data-language="de"
+          data-set="originalset-v1"
+          data-profile="program"
+          data-search="Jeanne d'Arc Joan of Arc"
+        >
+          <h2>Jeanne d'Arc</h2>
+          <button
+            class="open"
+            data-title="Jeanne d'Arc"
+            aria-label="Jeanne d'Arc groß ansehen"
+          >
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-runner-programs/onr_v1_038_joan-of-arc-de-15328871ed24e3d5.png"
+              alt="Jeanne d'Arc"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Originalset · 038 · DE</small>
+        </article>
+        <article
+          data-language="en"
+          data-set="originalset-v1"
+          data-profile="program"
+          data-search="Jeanne d'Arc Joan of Arc"
+          hidden
+        >
+          <h2>Joan of Arc</h2>
+          <button
+            class="open"
+            data-title="Joan of Arc"
+            aria-label="Joan of Arc groß ansehen"
+          >
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-runner-programs/onr_v1_038_joan-of-arc-en-44d926b5e8c39b5b.png"
+              alt="Joan of Arc"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Originalset · 038 · EN</small>
+        </article>
+        <article
+          data-language="de"
+          data-set="originalset-v1"
+          data-profile="universal"
+          data-search="Krash Krash"
+        >
+          <h2>Krash</h2>
+          <button
+            class="open"
+            data-title="Krash"
+            aria-label="Krash groß ansehen"
+          >
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-runner-programs/onr_v1_039_krash-de-a9d749ad53f26eb7.png"
+              alt="Krash"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Originalset · 039 · DE</small>
+        </article>
+        <article
+          data-language="en"
+          data-set="originalset-v1"
+          data-profile="universal"
+          data-search="Krash Krash"
+          hidden
+        >
+          <h2>Krash</h2>
+          <button
+            class="open"
+            data-title="Krash"
+            aria-label="Krash groß ansehen"
+          >
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-runner-programs/onr_v1_039_krash-en-87ba22d8edbbace4.png"
+              alt="Krash"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Originalset · 039 · EN</small>
+        </article>
+        <article
+          data-language="de"
+          data-set="originalset-v1"
+          data-profile="sentry"
+          data-search="Irrer Schläger Loony Goon"
+        >
+          <h2>Irrer Schläger</h2>
+          <button
+            class="open"
+            data-title="Irrer Schläger"
+            aria-label="Irrer Schläger groß ansehen"
+          >
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-runner-programs/onr_v1_040_loony-goon-de-8e5f19743911dea7.png"
+              alt="Irrer Schläger"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Originalset · 040 · DE</small>
+        </article>
+        <article
+          data-language="en"
+          data-set="originalset-v1"
+          data-profile="sentry"
+          data-search="Irrer Schläger Loony Goon"
+          hidden
+        >
+          <h2>Loony Goon</h2>
+          <button
+            class="open"
+            data-title="Loony Goon"
+            aria-label="Loony Goon groß ansehen"
+          >
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-runner-programs/onr_v1_040_loony-goon-en-58043216b43a7163.png"
+              alt="Loony Goon"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Originalset · 040 · EN</small>
+        </article>
+        <article
+          data-language="de"
+          data-set="originalset-v1"
+          data-profile="program"
+          data-search="Microtech-KI-Schnittstelle Microtech AI Interface"
+        >
+          <h2>Microtech-KI-Schnittstelle</h2>
+          <button
+            class="open"
+            data-title="Microtech-KI-Schnittstelle"
+            aria-label="Microtech-KI-Schnittstelle groß ansehen"
+          >
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-runner-programs/onr_v1_041_microtech-ai-interface-de-02cd329db590734c.png"
+              alt="Microtech-KI-Schnittstelle"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Originalset · 041 · DE</small>
+        </article>
+        <article
+          data-language="en"
+          data-set="originalset-v1"
+          data-profile="program"
+          data-search="Microtech-KI-Schnittstelle Microtech AI Interface"
+          hidden
+        >
+          <h2>Microtech AI Interface</h2>
+          <button
+            class="open"
+            data-title="Microtech AI Interface"
+            aria-label="Microtech AI Interface groß ansehen"
+          >
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-runner-programs/onr_v1_041_microtech-ai-interface-en-29bf7a8ff9ede5d4.png"
+              alt="Microtech AI Interface"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Originalset · 041 · EN</small>
+        </article>
+        <article
+          data-language="de"
+          data-set="originalset-v1"
+          data-profile="program"
+          data-search="Maus Mouse"
+        >
+          <h2>Maus</h2>
+          <button class="open" data-title="Maus" aria-label="Maus groß ansehen">
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-runner-programs/onr_v1_042_mouse-de-e5360cf8e318438c.png"
+              alt="Maus"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Originalset · 042 · DE</small>
+        </article>
+        <article
+          data-language="en"
+          data-set="originalset-v1"
+          data-profile="program"
+          data-search="Maus Mouse"
+          hidden
+        >
+          <h2>Mouse</h2>
+          <button
+            class="open"
+            data-title="Mouse"
+            aria-label="Mouse groß ansehen"
+          >
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-runner-programs/onr_v1_042_mouse-en-57e49b124d06dd07.png"
+              alt="Mouse"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Originalset · 042 · EN</small>
+        </article>
+        <article
+          data-language="de"
+          data-set="originalset-v1"
+          data-profile="program"
+          data-search="Wundertüte Mystery Box"
+        >
+          <h2>Wundertüte</h2>
+          <button
+            class="open"
+            data-title="Wundertüte"
+            aria-label="Wundertüte groß ansehen"
+          >
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-runner-programs/onr_v1_043_mystery-box-de-3222ecba68c49d6a.png"
+              alt="Wundertüte"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Originalset · 043 · DE</small>
+        </article>
+        <article
+          data-language="en"
+          data-set="originalset-v1"
+          data-profile="program"
+          data-search="Wundertüte Mystery Box"
+          hidden
+        >
+          <h2>Mystery Box</h2>
+          <button
+            class="open"
+            data-title="Mystery Box"
+            aria-label="Mystery Box groß ansehen"
+          >
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-runner-programs/onr_v1_043_mystery-box-en-f3bb35c2c2b2a9b8.png"
+              alt="Mystery Box"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Originalset · 043 · EN</small>
+        </article>
+        <article
+          data-language="de"
+          data-set="originalset-v1"
+          data-profile="program"
+          data-search="Netzraum-Inverter Netspace Inverter"
+        >
+          <h2>Netzraum-Inverter</h2>
+          <button
+            class="open"
+            data-title="Netzraum-Inverter"
+            aria-label="Netzraum-Inverter groß ansehen"
+          >
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-runner-programs/onr_v1_044_netspace-inverter-de-592b98458faf348a.png"
+              alt="Netzraum-Inverter"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Originalset · 044 · DE</small>
+        </article>
+        <article
+          data-language="en"
+          data-set="originalset-v1"
+          data-profile="program"
+          data-search="Netzraum-Inverter Netspace Inverter"
+          hidden
+        >
+          <h2>Netspace Inverter</h2>
+          <button
+            class="open"
+            data-title="Netspace Inverter"
+            aria-label="Netspace Inverter groß ansehen"
+          >
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-runner-programs/onr_v1_044_netspace-inverter-en-09e757098446d2b3.png"
+              alt="Netspace Inverter"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Originalset · 044 · EN</small>
+        </article>
+        <article
+          data-language="de"
+          data-set="originalset-v1"
+          data-profile="program"
+          data-search="Newsgroup-Filter Newsgroup Filter"
+        >
+          <h2>Newsgroup-Filter</h2>
+          <button
+            class="open"
+            data-title="Newsgroup-Filter"
+            aria-label="Newsgroup-Filter groß ansehen"
+          >
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-runner-programs/onr_v1_045_newsgroup-filter-de-cf174209d9bb15b9.png"
+              alt="Newsgroup-Filter"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Originalset · 045 · DE</small>
+        </article>
+        <article
+          data-language="en"
+          data-set="originalset-v1"
+          data-profile="program"
+          data-search="Newsgroup-Filter Newsgroup Filter"
+          hidden
+        >
+          <h2>Newsgroup Filter</h2>
+          <button
+            class="open"
+            data-title="Newsgroup Filter"
+            aria-label="Newsgroup Filter groß ansehen"
+          >
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-runner-programs/onr_v1_045_newsgroup-filter-en-ee9a0c5a4d4bd7e6.png"
+              alt="Newsgroup Filter"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Originalset · 045 · EN</small>
+        </article>
+        <article
+          data-language="de"
+          data-set="originalset-v1"
+          data-profile="program"
+          data-search="Pattels Virus Pattel’s Virus"
+        >
+          <h2>Pattels Virus</h2>
+          <button
+            class="open"
+            data-title="Pattels Virus"
+            aria-label="Pattels Virus groß ansehen"
+          >
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-runner-programs/onr_v1_046_pattels-virus-de-8cae4fb7cb2bfb5a.png"
+              alt="Pattels Virus"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Originalset · 046 · DE</small>
+        </article>
+        <article
+          data-language="en"
+          data-set="originalset-v1"
+          data-profile="program"
+          data-search="Pattels Virus Pattel’s Virus"
+          hidden
+        >
+          <h2>Pattel’s Virus</h2>
+          <button
+            class="open"
+            data-title="Pattel’s Virus"
+            aria-label="Pattel’s Virus groß ansehen"
+          >
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-runner-programs/onr_v1_046_pattels-virus-en-c9755d35be5300bb.png"
+              alt="Pattel’s Virus"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Originalset · 046 · EN</small>
+        </article>
+        <article
+          data-language="de"
+          data-set="originalset-v1"
+          data-profile="wall"
+          data-search="Pfahlramme Pile Driver"
+        >
+          <h2>Pfahlramme</h2>
+          <button
+            class="open"
+            data-title="Pfahlramme"
+            aria-label="Pfahlramme groß ansehen"
+          >
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-runner-programs/onr_v1_047_pile-driver-de-b3d24f122352852b.png"
+              alt="Pfahlramme"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Originalset · 047 · DE</small>
+        </article>
+        <article
+          data-language="en"
+          data-set="originalset-v1"
+          data-profile="wall"
+          data-search="Pfahlramme Pile Driver"
+          hidden
+        >
+          <h2>Pile Driver</h2>
+          <button
+            class="open"
+            data-title="Pile Driver"
+            aria-label="Pile Driver groß ansehen"
+          >
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-runner-programs/onr_v1_047_pile-driver-en-9bcf6fa57d038b51.png"
+              alt="Pile Driver"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Originalset · 047 · EN</small>
+        </article>
+        <article
+          data-language="de"
+          data-set="originalset-v1"
+          data-profile="program"
+          data-search="Poltergeist Poltergeist"
+        >
+          <h2>Poltergeist</h2>
+          <button
+            class="open"
+            data-title="Poltergeist"
+            aria-label="Poltergeist groß ansehen"
+          >
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-runner-programs/onr_v1_048_poltergeist-de-413e9562accc82fb.png"
+              alt="Poltergeist"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Originalset · 048 · DE</small>
+        </article>
+        <article
+          data-language="en"
+          data-set="originalset-v1"
+          data-profile="program"
+          data-search="Poltergeist Poltergeist"
+          hidden
+        >
+          <h2>Poltergeist</h2>
+          <button
+            class="open"
+            data-title="Poltergeist"
+            aria-label="Poltergeist groß ansehen"
+          >
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-runner-programs/onr_v1_048_poltergeist-en-d1c5539c278e4ce0.png"
+              alt="Poltergeist"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Originalset · 048 · EN</small>
+        </article>
+        <article
+          data-language="de"
+          data-set="originalset-v1"
+          data-profile="program"
+          data-search="Pocken Pox"
+        >
+          <h2>Pocken</h2>
+          <button
+            class="open"
+            data-title="Pocken"
+            aria-label="Pocken groß ansehen"
+          >
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-runner-programs/onr_v1_049_pox-de-f40284cbde71a07a.png"
+              alt="Pocken"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Originalset · 049 · DE</small>
+        </article>
+        <article
+          data-language="en"
+          data-set="originalset-v1"
+          data-profile="program"
+          data-search="Pocken Pox"
+          hidden
+        >
+          <h2>Pox</h2>
+          <button class="open" data-title="Pox" aria-label="Pox groß ansehen">
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-runner-programs/onr_v1_049_pox-en-e78b00746b3ce031.png"
+              alt="Pox"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Originalset · 049 · EN</small>
+        </article>
+        <article
+          data-language="de"
+          data-set="originalset-v1"
+          data-profile="program"
+          data-search="R&amp;D-Protokolldateien R&amp;D-Protocol Files"
+        >
+          <h2>R&amp;D-Protokolldateien</h2>
+          <button
+            class="open"
+            data-title="R&amp;D-Protokolldateien"
+            aria-label="R&amp;D-Protokolldateien groß ansehen"
+          >
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-runner-programs/onr_v1_050_r-and-d-protocol-files-de-e9dcc9a8964cdade.png"
+              alt="R&amp;D-Protokolldateien"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Originalset · 050 · DE</small>
+        </article>
+        <article
+          data-language="en"
+          data-set="originalset-v1"
+          data-profile="program"
+          data-search="R&amp;D-Protokolldateien R&amp;D-Protocol Files"
+          hidden
+        >
+          <h2>R&amp;D-Protocol Files</h2>
+          <button
+            class="open"
+            data-title="R&amp;D-Protocol Files"
+            aria-label="R&amp;D-Protocol Files groß ansehen"
+          >
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-runner-programs/onr_v1_050_r-and-d-protocol-files-en-e03126c972017896.png"
+              alt="R&amp;D-Protocol Files"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Originalset · 050 · EN</small>
+        </article>
+        <article
+          data-language="de"
+          data-set="originalset-v1"
+          data-profile="program"
+          data-search="Kaninchen Rabbit"
+        >
+          <h2>Kaninchen</h2>
+          <button
+            class="open"
+            data-title="Kaninchen"
+            aria-label="Kaninchen groß ansehen"
+          >
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-runner-programs/onr_v1_051_rabbit-de-fe143d2085f147a2.png"
+              alt="Kaninchen"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Originalset · 051 · DE</small>
+        </article>
+        <article
+          data-language="en"
+          data-set="originalset-v1"
+          data-profile="program"
+          data-search="Kaninchen Rabbit"
+          hidden
+        >
+          <h2>Rabbit</h2>
+          <button
+            class="open"
+            data-title="Rabbit"
+            aria-label="Rabbit groß ansehen"
+          >
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-runner-programs/onr_v1_051_rabbit-en-54228699bd372ba3.png"
+              alt="Rabbit"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Originalset · 051 · EN</small>
+        </article>
+        <article
+          data-language="de"
+          data-set="originalset-v1"
+          data-profile="decoder"
+          data-search="Raffles Raffles"
+        >
+          <h2>Raffles</h2>
+          <button
+            class="open"
+            data-title="Raffles"
+            aria-label="Raffles groß ansehen"
+          >
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-runner-programs/onr_v1_052_raffles-de-9ddf780609e78c12.png"
+              alt="Raffles"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Originalset · 052 · DE</small>
+        </article>
+        <article
+          data-language="en"
+          data-set="originalset-v1"
+          data-profile="decoder"
+          data-search="Raffles Raffles"
+          hidden
+        >
+          <h2>Raffles</h2>
+          <button
+            class="open"
+            data-title="Raffles"
+            aria-label="Raffles groß ansehen"
+          >
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-runner-programs/onr_v1_052_raffles-en-afce02aa12cc31fd.png"
+              alt="Raffles"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Originalset · 052 · EN</small>
+        </article>
+        <article
+          data-language="de"
+          data-set="originalset-v1"
+          data-profile="wall"
+          data-search="Rammkolben Ramming Piston"
+        >
+          <h2>Rammkolben</h2>
+          <button
+            class="open"
+            data-title="Rammkolben"
+            aria-label="Rammkolben groß ansehen"
+          >
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-runner-programs/onr_v1_053_ramming-piston-de-51183a6cdfb69ae7.png"
+              alt="Rammkolben"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Originalset · 053 · DE</small>
+        </article>
+        <article
+          data-language="en"
+          data-set="originalset-v1"
+          data-profile="wall"
+          data-search="Rammkolben Ramming Piston"
+          hidden
+        >
+          <h2>Ramming Piston</h2>
+          <button
+            class="open"
+            data-title="Ramming Piston"
+            aria-label="Ramming Piston groß ansehen"
+          >
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-runner-programs/onr_v1_053_ramming-piston-en-ce76258ccae2015b.png"
+              alt="Ramming Piston"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Originalset · 053 · EN</small>
+        </article>
+        <article
+          data-language="de"
+          data-set="originalset-v1"
+          data-profile="sentry"
+          data-search="Raptor Raptor"
+        >
+          <h2>Raptor</h2>
+          <button
+            class="open"
+            data-title="Raptor"
+            aria-label="Raptor groß ansehen"
+          >
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-runner-programs/onr_v1_054_raptor-de-28c4036732d34d5b.png"
+              alt="Raptor"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Originalset · 054 · DE</small>
+        </article>
+        <article
+          data-language="en"
+          data-set="originalset-v1"
+          data-profile="sentry"
+          data-search="Raptor Raptor"
+          hidden
+        >
+          <h2>Raptor</h2>
+          <button
+            class="open"
+            data-title="Raptor"
+            aria-label="Raptor groß ansehen"
+          >
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-runner-programs/onr_v1_054_raptor-en-0e7b673361ef22a6.png"
+              alt="Raptor"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Originalset · 054 · EN</small>
+        </article>
+        <article
+          data-language="de"
+          data-set="originalset-v1"
+          data-profile="universal"
+          data-search="Reflektor Reflector"
+        >
+          <h2>Reflektor</h2>
+          <button
+            class="open"
+            data-title="Reflektor"
+            aria-label="Reflektor groß ansehen"
+          >
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-runner-programs/onr_v1_055_reflector-de-84dd859e9197641b.png"
+              alt="Reflektor"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Originalset · 055 · DE</small>
+        </article>
+        <article
+          data-language="en"
+          data-set="originalset-v1"
+          data-profile="universal"
+          data-search="Reflektor Reflector"
+          hidden
+        >
+          <h2>Reflector</h2>
+          <button
+            class="open"
+            data-title="Reflector"
+            aria-label="Reflector groß ansehen"
+          >
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-runner-programs/onr_v1_055_reflector-en-e83008dd3992e5e5.png"
+              alt="Reflector"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Originalset · 055 · EN</small>
+        </article>
+        <article
+          data-language="de"
+          data-set="originalset-v1"
+          data-profile="universal"
+          data-search="Replikator Replicator"
+        >
+          <h2>Replikator</h2>
+          <button
+            class="open"
+            data-title="Replikator"
+            aria-label="Replikator groß ansehen"
+          >
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-runner-programs/onr_v1_056_replicator-de-1c69fad709879eb8.png"
+              alt="Replikator"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Originalset · 056 · DE</small>
+        </article>
+        <article
+          data-language="en"
+          data-set="originalset-v1"
+          data-profile="universal"
+          data-search="Replikator Replicator"
+          hidden
+        >
+          <h2>Replicator</h2>
+          <button
+            class="open"
+            data-title="Replicator"
+            aria-label="Replicator groß ansehen"
+          >
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-runner-programs/onr_v1_056_replicator-en-b8d37e86481338e5.png"
+              alt="Replicator"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Originalset · 056 · EN</small>
+        </article>
+        <article
+          data-language="de"
+          data-set="originalset-v1"
+          data-profile="program"
+          data-search="Streuschuss Scatter Shot"
+        >
+          <h2>Streuschuss</h2>
+          <button
+            class="open"
+            data-title="Streuschuss"
+            aria-label="Streuschuss groß ansehen"
+          >
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-runner-programs/onr_v1_057_scatter-shot-de-4dd66189ca22cbdf.png"
+              alt="Streuschuss"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Originalset · 057 · DE</small>
+        </article>
+        <article
+          data-language="en"
+          data-set="originalset-v1"
+          data-profile="program"
+          data-search="Streuschuss Scatter Shot"
+          hidden
+        >
+          <h2>Scatter Shot</h2>
+          <button
+            class="open"
+            data-title="Scatter Shot"
+            aria-label="Scatter Shot groß ansehen"
+          >
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-runner-programs/onr_v1_057_scatter-shot-en-6e67ea623f1ee7e6.png"
+              alt="Scatter Shot"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Originalset · 057 · EN</small>
+        </article>
+        <article
+          data-language="de"
+          data-set="originalset-v1"
+          data-profile="program"
+          data-search="Bis gleich SeeYa"
+        >
+          <h2>Bis gleich</h2>
+          <button
+            class="open"
+            data-title="Bis gleich"
+            aria-label="Bis gleich groß ansehen"
+          >
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-runner-programs/onr_v1_058_seeya-de-35f00ad47a690442.png"
+              alt="Bis gleich"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Originalset · 058 · DE</small>
+        </article>
+        <article
+          data-language="en"
+          data-set="originalset-v1"
+          data-profile="program"
+          data-search="Bis gleich SeeYa"
+          hidden
+        >
+          <h2>SeeYa</h2>
+          <button
+            class="open"
+            data-title="SeeYa"
+            aria-label="SeeYa groß ansehen"
+          >
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-runner-programs/onr_v1_058_seeya-en-67c8ab064e17c3c2.png"
+              alt="SeeYa"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Originalset · 058 · EN</small>
+        </article>
+        <article
+          data-language="de"
+          data-set="originalset-v1"
+          data-profile="program"
+          data-search="Selbständernder Code Self-Modifying Code"
+        >
+          <h2>Selbständernder Code</h2>
+          <button
+            class="open"
+            data-title="Selbständernder Code"
+            aria-label="Selbständernder Code groß ansehen"
+          >
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-runner-programs/onr_v1_059_self-modifying-code-de-7d1c407d8efd008a.png"
+              alt="Selbständernder Code"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Originalset · 059 · DE</small>
+        </article>
+        <article
+          data-language="en"
+          data-set="originalset-v1"
+          data-profile="program"
+          data-search="Selbständernder Code Self-Modifying Code"
+          hidden
+        >
+          <h2>Self-Modifying Code</h2>
+          <button
+            class="open"
+            data-title="Self-Modifying Code"
+            aria-label="Self-Modifying Code groß ansehen"
+          >
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-runner-programs/onr_v1_059_self-modifying-code-en-e60c855b6761fd37.png"
+              alt="Self-Modifying Code"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Originalset · 059 · EN</small>
+        </article>
+        <article
+          data-language="de"
+          data-set="originalset-v1"
+          data-profile="sentry"
+          data-search="Shaka Shaka"
+        >
+          <h2>Shaka</h2>
+          <button
+            class="open"
+            data-title="Shaka"
+            aria-label="Shaka groß ansehen"
+          >
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-runner-programs/onr_v1_060_shaka-de-bf5721b8f1f62fdf.png"
+              alt="Shaka"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Originalset · 060 · DE</small>
+        </article>
+        <article
+          data-language="en"
+          data-set="originalset-v1"
+          data-profile="sentry"
+          data-search="Shaka Shaka"
+          hidden
+        >
+          <h2>Shaka</h2>
+          <button
+            class="open"
+            data-title="Shaka"
+            aria-label="Shaka groß ansehen"
+          >
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-runner-programs/onr_v1_060_shaka-en-3322960e9fb4b303.png"
+              alt="Shaka"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Originalset · 060 · EN</small>
+        </article>
+        <article
+          data-language="de"
+          data-set="originalset-v1"
+          data-profile="program"
+          data-search="Schutzschild Shield"
+        >
+          <h2>Schutzschild</h2>
+          <button
+            class="open"
+            data-title="Schutzschild"
+            aria-label="Schutzschild groß ansehen"
+          >
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-runner-programs/onr_v1_061_shield-de-556c0fbd0cd0d879.png"
+              alt="Schutzschild"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Originalset · 061 · DE</small>
+        </article>
+        <article
+          data-language="en"
+          data-set="originalset-v1"
+          data-profile="program"
+          data-search="Schutzschild Shield"
+          hidden
+        >
+          <h2>Shield</h2>
+          <button
+            class="open"
+            data-title="Shield"
+            aria-label="Shield groß ansehen"
+          >
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-runner-programs/onr_v1_061_shield-en-d3f789fb86b9272e.png"
+              alt="Shield"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Originalset · 061 · EN</small>
+        </article>
+        <article
+          data-language="de"
+          data-set="originalset-v1"
+          data-profile="program"
+          data-search="Schredder-Uplink Shredder Uplink Protocol"
+        >
+          <h2>Schredder-Uplink</h2>
+          <button
+            class="open"
+            data-title="Schredder-Uplink"
+            aria-label="Schredder-Uplink groß ansehen"
+          >
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-runner-programs/onr_v1_062_shredder-uplink-protocol-de-b4e1eff100d37394.png"
+              alt="Schredder-Uplink"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Originalset · 062 · DE</small>
+        </article>
+        <article
+          data-language="en"
+          data-set="originalset-v1"
+          data-profile="program"
+          data-search="Schredder-Uplink Shredder Uplink Protocol"
+          hidden
+        >
+          <h2>Shredder Uplink Protocol</h2>
+          <button
+            class="open"
+            data-title="Shredder Uplink Protocol"
+            aria-label="Shredder Uplink Protocol groß ansehen"
+          >
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-runner-programs/onr_v1_062_shredder-uplink-protocol-en-df7cda3856412812.png"
+              alt="Shredder Uplink Protocol"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Originalset · 062 · EN</small>
+        </article>
+        <article
+          data-language="de"
+          data-set="originalset-v1"
+          data-profile="program"
+          data-search="Wegweiser Signpost"
+        >
+          <h2>Wegweiser</h2>
+          <button
+            class="open"
+            data-title="Wegweiser"
+            aria-label="Wegweiser groß ansehen"
+          >
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-runner-programs/onr_v1_063_signpost-de-ee14a17543c2fab9.png"
+              alt="Wegweiser"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Originalset · 063 · DE</small>
+        </article>
+        <article
+          data-language="en"
+          data-set="originalset-v1"
+          data-profile="program"
+          data-search="Wegweiser Signpost"
+          hidden
+        >
+          <h2>Signpost</h2>
+          <button
+            class="open"
+            data-title="Signpost"
+            aria-label="Signpost groß ansehen"
+          >
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-runner-programs/onr_v1_063_signpost-en-f61f9117005f212b.png"
+              alt="Signpost"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Originalset · 063 · EN</small>
+        </article>
+        <article
+          data-language="de"
+          data-set="originalset-v1"
+          data-profile="program"
+          data-search="Skivviss Skivviss"
+        >
+          <h2>Skivviss</h2>
+          <button
+            class="open"
+            data-title="Skivviss"
+            aria-label="Skivviss groß ansehen"
+          >
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-runner-programs/onr_v1_064_skivviss-de-bef967d1356cda2a.png"
+              alt="Skivviss"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Originalset · 064 · DE</small>
+        </article>
+        <article
+          data-language="en"
+          data-set="originalset-v1"
+          data-profile="program"
+          data-search="Skivviss Skivviss"
+          hidden
+        >
+          <h2>Skivviss</h2>
+          <button
+            class="open"
+            data-title="Skivviss"
+            aria-label="Skivviss groß ansehen"
+          >
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-runner-programs/onr_v1_064_skivviss-en-5b12ec1ca03b57a0.png"
+              alt="Skivviss"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Originalset · 064 · EN</small>
+        </article>
+        <article
+          data-language="de"
+          data-set="originalset-v1"
+          data-profile="program"
+          data-search="Scharfauge Smarteye"
+        >
+          <h2>Scharfauge</h2>
+          <button
+            class="open"
+            data-title="Scharfauge"
+            aria-label="Scharfauge groß ansehen"
+          >
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-runner-programs/onr_v1_065_smarteye-de-282afd1465bb1d2b.png"
+              alt="Scharfauge"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Originalset · 065 · DE</small>
+        </article>
+        <article
+          data-language="en"
+          data-set="originalset-v1"
+          data-profile="program"
+          data-search="Scharfauge Smarteye"
+          hidden
+        >
+          <h2>Smarteye</h2>
+          <button
+            class="open"
+            data-title="Smarteye"
+            aria-label="Smarteye groß ansehen"
+          >
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-runner-programs/onr_v1_065_smarteye-en-bdf297a832c36ae2.png"
+              alt="Smarteye"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Originalset · 065 · EN</small>
+        </article>
+        <article
+          data-language="de"
+          data-set="originalset-v1"
+          data-profile="sentry"
+          data-search="Schneeball Snowball"
+        >
+          <h2>Schneeball</h2>
+          <button
+            class="open"
+            data-title="Schneeball"
+            aria-label="Schneeball groß ansehen"
+          >
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-runner-programs/onr_v1_066_snowball-de-e5bd5c5089ea597e.png"
+              alt="Schneeball"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Originalset · 066 · DE</small>
+        </article>
+        <article
+          data-language="en"
+          data-set="originalset-v1"
+          data-profile="sentry"
+          data-search="Schneeball Snowball"
+          hidden
+        >
+          <h2>Snowball</h2>
+          <button
+            class="open"
+            data-title="Snowball"
+            aria-label="Snowball groß ansehen"
+          >
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-runner-programs/onr_v1_066_snowball-en-1a49c09d0a436905.png"
+              alt="Snowball"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Originalset · 066 · EN</small>
+        </article>
+        <article
+          data-language="de"
+          data-set="originalset-v1"
+          data-profile="program"
+          data-search="Tempofalle Speed Trap"
+        >
+          <h2>Tempofalle</h2>
+          <button
+            class="open"
+            data-title="Tempofalle"
+            aria-label="Tempofalle groß ansehen"
+          >
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-runner-programs/onr_v1_067_speed-trap-de-67892838585beee6.png"
+              alt="Tempofalle"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Originalset · 067 · DE</small>
+        </article>
+        <article
+          data-language="en"
+          data-set="originalset-v1"
+          data-profile="program"
+          data-search="Tempofalle Speed Trap"
+          hidden
+        >
+          <h2>Speed Trap</h2>
+          <button
+            class="open"
+            data-title="Speed Trap"
+            aria-label="Speed Trap groß ansehen"
+          >
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-runner-programs/onr_v1_067_speed-trap-en-8416c0bff09bfedb.png"
+              alt="Speed Trap"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Originalset · 067 · EN</small>
+        </article>
+        <article
+          data-language="de"
+          data-set="originalset-v1"
+          data-profile="program"
+          data-search="Startbrand Startup Immolator"
+        >
+          <h2>Startbrand</h2>
+          <button
+            class="open"
+            data-title="Startbrand"
+            aria-label="Startbrand groß ansehen"
+          >
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-runner-programs/onr_v1_068_startup-immolator-de-7dd9465561585a80.png"
+              alt="Startbrand"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Originalset · 068 · DE</small>
+        </article>
+        <article
+          data-language="en"
+          data-set="originalset-v1"
+          data-profile="program"
+          data-search="Startbrand Startup Immolator"
+          hidden
+        >
+          <h2>Startup Immolator</h2>
+          <button
+            class="open"
+            data-title="Startup Immolator"
+            aria-label="Startup Immolator groß ansehen"
+          >
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-runner-programs/onr_v1_068_startup-immolator-en-72d03d370cb7dbbd.png"
+              alt="Startup Immolator"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Originalset · 068 · EN</small>
+        </article>
+        <article
+          data-language="de"
+          data-set="originalset-v1"
+          data-profile="program"
+          data-search="Sukkubus Succubus"
+        >
+          <h2>Sukkubus</h2>
+          <button
+            class="open"
+            data-title="Sukkubus"
+            aria-label="Sukkubus groß ansehen"
+          >
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-runner-programs/onr_v1_069_succubus-de-127aa4596c76f557.png"
+              alt="Sukkubus"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Originalset · 069 · DE</small>
+        </article>
+        <article
+          data-language="en"
+          data-set="originalset-v1"
+          data-profile="program"
+          data-search="Sukkubus Succubus"
+          hidden
+        >
+          <h2>Succubus</h2>
+          <button
+            class="open"
+            data-title="Succubus"
+            aria-label="Succubus groß ansehen"
+          >
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-runner-programs/onr_v1_069_succubus-en-de56cb853414a260.png"
+              alt="Succubus"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Originalset · 069 · EN</small>
+        </article>
+        <article
+          data-language="de"
+          data-set="originalset-v1"
+          data-profile="decoder"
+          data-search="Blechwiesel Tinweasel"
+        >
+          <h2>Blechwiesel</h2>
+          <button
+            class="open"
+            data-title="Blechwiesel"
+            aria-label="Blechwiesel groß ansehen"
+          >
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-runner-programs/onr_v1_070_tinweasel-de-24a0dcfb59dd54e8.png"
+              alt="Blechwiesel"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Originalset · 070 · DE</small>
+        </article>
+        <article
+          data-language="en"
+          data-set="originalset-v1"
+          data-profile="decoder"
+          data-search="Blechwiesel Tinweasel"
+          hidden
+        >
+          <h2>Tinweasel</h2>
+          <button
+            class="open"
+            data-title="Tinweasel"
+            aria-label="Tinweasel groß ansehen"
+          >
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-runner-programs/onr_v1_070_tinweasel-en-547d03cea254d932.png"
+              alt="Tinweasel"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Originalset · 070 · EN</small>
+        </article>
+        <article
+          data-language="de"
+          data-set="originalset-v1"
+          data-profile="program"
+          data-search="Ganz, ganz leise Vewy Vewy Quiet"
+        >
+          <h2>Ganz, ganz leise</h2>
+          <button
+            class="open"
+            data-title="Ganz, ganz leise"
+            aria-label="Ganz, ganz leise groß ansehen"
+          >
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-runner-programs/onr_v1_071_vewy-vewy-quiet-de-ef2a66e396115d6c.png"
+              alt="Ganz, ganz leise"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Originalset · 071 · DE</small>
+        </article>
+        <article
+          data-language="en"
+          data-set="originalset-v1"
+          data-profile="program"
+          data-search="Ganz, ganz leise Vewy Vewy Quiet"
+          hidden
+        >
+          <h2>Vewy Vewy Quiet</h2>
+          <button
+            class="open"
+            data-title="Vewy Vewy Quiet"
+            aria-label="Vewy Vewy Quiet groß ansehen"
+          >
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-runner-programs/onr_v1_071_vewy-vewy-quiet-en-3f3119242602bba5.png"
+              alt="Vewy Vewy Quiet"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Originalset · 071 · EN</small>
+        </article>
+        <article
+          data-language="de"
+          data-set="originalset-v1"
+          data-profile="sentry"
+          data-search="Joker Wild Card"
+        >
+          <h2>Joker</h2>
+          <button
+            class="open"
+            data-title="Joker"
+            aria-label="Joker groß ansehen"
+          >
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-runner-programs/onr_v1_072_wild-card-de-ecf6d6abc7d38ec0.png"
+              alt="Joker"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Originalset · 072 · DE</small>
+        </article>
+        <article
+          data-language="en"
+          data-set="originalset-v1"
+          data-profile="sentry"
+          data-search="Joker Wild Card"
+          hidden
+        >
+          <h2>Wild Card</h2>
+          <button
+            class="open"
+            data-title="Wild Card"
+            aria-label="Wild Card groß ansehen"
+          >
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-runner-programs/onr_v1_072_wild-card-en-0bce73731f6672ee.png"
+              alt="Wild Card"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Originalset · 072 · EN</small>
+        </article>
+        <article
+          data-language="de"
+          data-set="originalset-v1"
+          data-profile="decoder"
+          data-search="Zauberbuch Wizard’s Book"
+        >
+          <h2>Zauberbuch</h2>
+          <button
+            class="open"
+            data-title="Zauberbuch"
+            aria-label="Zauberbuch groß ansehen"
+          >
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-runner-programs/onr_v1_073_wizards-book-de-19a2b5ef0259f504.png"
+              alt="Zauberbuch"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Originalset · 073 · DE</small>
+        </article>
+        <article
+          data-language="en"
+          data-set="originalset-v1"
+          data-profile="decoder"
+          data-search="Zauberbuch Wizard’s Book"
+          hidden
+        >
+          <h2>Wizard’s Book</h2>
+          <button
+            class="open"
+            data-title="Wizard’s Book"
+            aria-label="Wizard’s Book groß ansehen"
+          >
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-runner-programs/onr_v1_073_wizards-book-en-ba337230fc2820a4.png"
+              alt="Wizard’s Book"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Originalset · 073 · EN</small>
+        </article>
+        <article
+          data-language="de"
+          data-set="originalset-v1"
+          data-profile="wall"
+          data-search="Wurm Worm"
+        >
+          <h2>Wurm</h2>
+          <button class="open" data-title="Wurm" aria-label="Wurm groß ansehen">
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-runner-programs/onr_v1_074_worm-de-288bab3b4c544d61.png"
+              alt="Wurm"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Originalset · 074 · DE</small>
+        </article>
+        <article
+          data-language="en"
+          data-set="originalset-v1"
+          data-profile="wall"
+          data-search="Wurm Worm"
+          hidden
+        >
+          <h2>Worm</h2>
+          <button class="open" data-title="Worm" aria-label="Worm groß ansehen">
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-runner-programs/onr_v1_074_worm-en-1f62c09345eabf44.png"
+              alt="Worm"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Originalset · 074 · EN</small>
+        </article>
+        <article
+          data-language="de"
+          data-set="originalset-v1"
+          data-profile="program"
+          data-search="Zetatech-Installationshilfe Zetatech Software Installer"
+        >
+          <h2>Zetatech-Installationshilfe</h2>
+          <button
+            class="open"
+            data-title="Zetatech-Installationshilfe"
+            aria-label="Zetatech-Installationshilfe groß ansehen"
+          >
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-runner-programs/onr_v1_075_zetatech-software-installer-de-d1923b138e915724.png"
+              alt="Zetatech-Installationshilfe"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Originalset · 075 · DE</small>
+        </article>
+        <article
+          data-language="en"
+          data-set="originalset-v1"
+          data-profile="program"
+          data-search="Zetatech-Installationshilfe Zetatech Software Installer"
+          hidden
+        >
+          <h2>Zetatech Software Installer</h2>
+          <button
+            class="open"
+            data-title="Zetatech Software Installer"
+            aria-label="Zetatech Software Installer groß ansehen"
+          >
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-runner-programs/onr_v1_075_zetatech-software-installer-en-93543e7017631896.png"
+              alt="Zetatech Software Installer"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Originalset · 075 · EN</small>
+        </article>
+        <article
+          data-language="de"
+          data-set="proteus"
+          data-profile="program"
+          data-search="Armageddon Armageddon"
+        >
+          <h2>Armageddon</h2>
+          <button
+            class="open"
+            data-title="Armageddon"
+            aria-label="Armageddon groß ansehen"
+          >
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-runner-programs/onr_proteus_078_armageddon-de-1d70309ed481224e.png"
+              alt="Armageddon"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Proteus · P078 · DE</small>
+        </article>
+        <article
+          data-language="en"
+          data-set="proteus"
+          data-profile="program"
+          data-search="Armageddon Armageddon"
+          hidden
+        >
+          <h2>Armageddon</h2>
+          <button
+            class="open"
+            data-title="Armageddon"
+            aria-label="Armageddon groß ansehen"
+          >
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-runner-programs/onr_proteus_078_armageddon-en-7340f84f60aece3f.png"
+              alt="Armageddon"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Proteus · P078 · EN</small>
+        </article>
+        <article
+          data-language="de"
+          data-set="proteus"
+          data-profile="sentry"
+          data-search="Verdammt große Wumme Big Frackin' Gun"
+        >
+          <h2>Verdammt große Wumme</h2>
+          <button
+            class="open"
+            data-title="Verdammt große Wumme"
+            aria-label="Verdammt große Wumme groß ansehen"
+          >
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-runner-programs/onr_proteus_079_big-frackin-gun-de-ec44379c05ebf5b1.png"
+              alt="Verdammt große Wumme"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Proteus · P079 · DE</small>
+        </article>
+        <article
+          data-language="en"
+          data-set="proteus"
+          data-profile="sentry"
+          data-search="Verdammt große Wumme Big Frackin' Gun"
+          hidden
+        >
+          <h2>Big Frackin' Gun</h2>
+          <button
+            class="open"
+            data-title="Big Frackin' Gun"
+            aria-label="Big Frackin' Gun groß ansehen"
+          >
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-runner-programs/onr_proteus_079_big-frackin-gun-en-c97a44b81f00d922.png"
+              alt="Big Frackin' Gun"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Proteus · P079 · EN</small>
+        </article>
+        <article
+          data-language="de"
+          data-set="proteus"
+          data-profile="sentry"
+          data-search="Schwarze Witwe Black Widow"
+        >
+          <h2>Schwarze Witwe</h2>
+          <button
+            class="open"
+            data-title="Schwarze Witwe"
+            aria-label="Schwarze Witwe groß ansehen"
+          >
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-runner-programs/onr_proteus_080_black-widow-de-d469e16e14b94315.png"
+              alt="Schwarze Witwe"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Proteus · P080 · DE</small>
+        </article>
+        <article
+          data-language="en"
+          data-set="proteus"
+          data-profile="sentry"
+          data-search="Schwarze Witwe Black Widow"
+          hidden
+        >
+          <h2>Black Widow</h2>
+          <button
+            class="open"
+            data-title="Black Widow"
+            aria-label="Black Widow groß ansehen"
+          >
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-runner-programs/onr_proteus_080_black-widow-en-167bb8d4b53f4734.png"
+              alt="Black Widow"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Proteus · P080 · EN</small>
+        </article>
+        <article
+          data-language="de"
+          data-set="proteus"
+          data-profile="wall"
+          data-search="Bohrkopf Boring Bit"
+        >
+          <h2>Bohrkopf</h2>
+          <button
+            class="open"
+            data-title="Bohrkopf"
+            aria-label="Bohrkopf groß ansehen"
+          >
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-runner-programs/onr_proteus_081_boring-bit-de-8462150754309a82.png"
+              alt="Bohrkopf"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Proteus · P081 · DE</small>
+        </article>
+        <article
+          data-language="en"
+          data-set="proteus"
+          data-profile="wall"
+          data-search="Bohrkopf Boring Bit"
+          hidden
+        >
+          <h2>Boring Bit</h2>
+          <button
+            class="open"
+            data-title="Boring Bit"
+            aria-label="Boring Bit groß ansehen"
+          >
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-runner-programs/onr_proteus_081_boring-bit-en-a5b116f40be6d81c.png"
+              alt="Boring Bit"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Proteus · P081 · EN</small>
+        </article>
+        <article
+          data-language="de"
+          data-set="proteus"
+          data-profile="wall"
+          data-search="Planierraupe Bulldozer"
+        >
+          <h2>Planierraupe</h2>
+          <button
+            class="open"
+            data-title="Planierraupe"
+            aria-label="Planierraupe groß ansehen"
+          >
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-runner-programs/onr_proteus_082_bulldozer-de-7305c3d8b38cf591.png"
+              alt="Planierraupe"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Proteus · P082 · DE</small>
+        </article>
+        <article
+          data-language="en"
+          data-set="proteus"
+          data-profile="wall"
+          data-search="Planierraupe Bulldozer"
+          hidden
+        >
+          <h2>Bulldozer</h2>
+          <button
+            class="open"
+            data-title="Bulldozer"
+            aria-label="Bulldozer groß ansehen"
+          >
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-runner-programs/onr_proteus_082_bulldozer-en-1703c2e742a9ef72.png"
+              alt="Bulldozer"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Proteus · P082 · EN</small>
+        </article>
+        <article
+          data-language="de"
+          data-set="proteus"
+          data-profile="wall"
+          data-search="Korrosion Corrosion"
+        >
+          <h2>Korrosion</h2>
+          <button
+            class="open"
+            data-title="Korrosion"
+            aria-label="Korrosion groß ansehen"
+          >
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-runner-programs/onr_proteus_083_corrosion-de-ea0321bd34e00b5f.png"
+              alt="Korrosion"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Proteus · P083 · DE</small>
+        </article>
+        <article
+          data-language="en"
+          data-set="proteus"
+          data-profile="wall"
+          data-search="Korrosion Corrosion"
+          hidden
+        >
+          <h2>Corrosion</h2>
+          <button
+            class="open"
+            data-title="Corrosion"
+            aria-label="Corrosion groß ansehen"
+          >
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-runner-programs/onr_proteus_083_corrosion-en-4f78f801b557c4ce.png"
+              alt="Corrosion"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Proteus · P083 · EN</small>
+        </article>
+        <article
+          data-language="de"
+          data-set="proteus"
+          data-profile="program"
+          data-search="Zerbröseln Crumble"
+        >
+          <h2>Zerbröseln</h2>
+          <button
+            class="open"
+            data-title="Zerbröseln"
+            aria-label="Zerbröseln groß ansehen"
+          >
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-runner-programs/onr_proteus_084_crumble-de-95bdbcd44c60ecd6.png"
+              alt="Zerbröseln"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Proteus · P084 · DE</small>
+        </article>
+        <article
+          data-language="en"
+          data-set="proteus"
+          data-profile="program"
+          data-search="Zerbröseln Crumble"
+          hidden
+        >
+          <h2>Crumble</h2>
+          <button
+            class="open"
+            data-title="Crumble"
+            aria-label="Crumble groß ansehen"
+          >
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-runner-programs/onr_proteus_084_crumble-en-17db3c145868b8de.png"
+              alt="Crumble"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Proteus · P084 · EN</small>
+        </article>
+        <article
+          data-language="de"
+          data-set="proteus"
+          data-profile="program"
+          data-search="Desintegrator Disintegrator"
+        >
+          <h2>Desintegrator</h2>
+          <button
+            class="open"
+            data-title="Desintegrator"
+            aria-label="Desintegrator groß ansehen"
+          >
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-runner-programs/onr_proteus_085_disintegrator-de-5ac0555734744d09.png"
+              alt="Desintegrator"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Proteus · P085 · DE</small>
+        </article>
+        <article
+          data-language="en"
+          data-set="proteus"
+          data-profile="program"
+          data-search="Desintegrator Disintegrator"
+          hidden
+        >
+          <h2>Disintegrator</h2>
+          <button
+            class="open"
+            data-title="Disintegrator"
+            aria-label="Disintegrator groß ansehen"
+          >
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-runner-programs/onr_proteus_085_disintegrator-en-36ce53f8b991eb5c.png"
+              alt="Disintegrator"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Proteus · P085 · EN</small>
+        </article>
+        <article
+          data-language="de"
+          data-set="proteus"
+          data-profile="program"
+          data-search="Enterprise-Schutzschilde Enterprise, Inc., Shields"
+        >
+          <h2>Enterprise-Schutzschilde</h2>
+          <button
+            class="open"
+            data-title="Enterprise-Schutzschilde"
+            aria-label="Enterprise-Schutzschilde groß ansehen"
+          >
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-runner-programs/onr_proteus_086_enterprise-inc-shields-de-4479375239a1ffdd.png"
+              alt="Enterprise-Schutzschilde"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Proteus · P086 · DE</small>
+        </article>
+        <article
+          data-language="en"
+          data-set="proteus"
+          data-profile="program"
+          data-search="Enterprise-Schutzschilde Enterprise, Inc., Shields"
+          hidden
+        >
+          <h2>Enterprise, Inc., Shields</h2>
+          <button
+            class="open"
+            data-title="Enterprise, Inc., Shields"
+            aria-label="Enterprise, Inc., Shields groß ansehen"
+          >
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-runner-programs/onr_proteus_086_enterprise-inc-shields-en-69818ecc17f28911.png"
+              alt="Enterprise, Inc., Shields"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Proteus · P086 · EN</small>
+        </article>
+        <article
+          data-language="de"
+          data-set="proteus"
+          data-profile="sentry"
+          data-search="Forwards Vermächtnis Forward's Legacy"
+        >
+          <h2>Forwards Vermächtnis</h2>
+          <button
+            class="open"
+            data-title="Forwards Vermächtnis"
+            aria-label="Forwards Vermächtnis groß ansehen"
+          >
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-runner-programs/onr_proteus_087_forwards-legacy-de-a26451c63a14e2f5.png"
+              alt="Forwards Vermächtnis"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Proteus · P087 · DE</small>
+        </article>
+        <article
+          data-language="en"
+          data-set="proteus"
+          data-profile="sentry"
+          data-search="Forwards Vermächtnis Forward's Legacy"
+          hidden
+        >
+          <h2>Forward's Legacy</h2>
+          <button
+            class="open"
+            data-title="Forward's Legacy"
+            aria-label="Forward's Legacy groß ansehen"
+          >
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-runner-programs/onr_proteus_087_forwards-legacy-en-af35baf2881c9976.png"
+              alt="Forward's Legacy"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Proteus · P087 · EN</small>
+        </article>
+        <article
+          data-language="de"
+          data-set="proteus"
+          data-profile="universal"
+          data-search="Totalschaden Fubar"
+        >
+          <h2>Totalschaden</h2>
+          <button
+            class="open"
+            data-title="Totalschaden"
+            aria-label="Totalschaden groß ansehen"
+          >
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-runner-programs/onr_proteus_088_fubar-de-6eb8f4b53c060017.png"
+              alt="Totalschaden"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Proteus · P088 · DE</small>
+        </article>
+        <article
+          data-language="en"
+          data-set="proteus"
+          data-profile="universal"
+          data-search="Totalschaden Fubar"
+          hidden
+        >
+          <h2>Fubar</h2>
+          <button
+            class="open"
+            data-title="Fubar"
+            aria-label="Fubar groß ansehen"
+          >
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-runner-programs/onr_proteus_088_fubar-en-057d58a4b0742f49.png"
+              alt="Fubar"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Proteus · P088 · EN</small>
+        </article>
+        <article
+          data-language="de"
+          data-set="proteus"
+          data-profile="program"
+          data-search="Müllschleuse Garbage In"
+        >
+          <h2>Müllschleuse</h2>
+          <button
+            class="open"
+            data-title="Müllschleuse"
+            aria-label="Müllschleuse groß ansehen"
+          >
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-runner-programs/onr_proteus_089_garbage-in-de-7596f698b3076434.png"
+              alt="Müllschleuse"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Proteus · P089 · DE</small>
+        </article>
+        <article
+          data-language="en"
+          data-set="proteus"
+          data-profile="program"
+          data-search="Müllschleuse Garbage In"
+          hidden
+        >
+          <h2>Garbage In</h2>
+          <button
+            class="open"
+            data-title="Garbage In"
+            aria-label="Garbage In groß ansehen"
+          >
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-runner-programs/onr_proteus_089_garbage-in-en-a7ea0307a3b5daba.png"
+              alt="Garbage In"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Proteus · P089 · EN</small>
+        </article>
+        <article
+          data-language="de"
+          data-set="proteus"
+          data-profile="program"
+          data-search="Textmarker Highlighter"
+        >
+          <h2>Textmarker</h2>
+          <button
+            class="open"
+            data-title="Textmarker"
+            aria-label="Textmarker groß ansehen"
+          >
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-runner-programs/onr_proteus_090_highlighter-de-f39b5665db9569c9.png"
+              alt="Textmarker"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Proteus · P090 · DE</small>
+        </article>
+        <article
+          data-language="en"
+          data-set="proteus"
+          data-profile="program"
+          data-search="Textmarker Highlighter"
+          hidden
+        >
+          <h2>Highlighter</h2>
+          <button
+            class="open"
+            data-title="Highlighter"
+            aria-label="Highlighter groß ansehen"
+          >
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-runner-programs/onr_proteus_090_highlighter-en-ca97030be3fc20cb.png"
+              alt="Highlighter"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Proteus · P090 · EN</small>
+        </article>
+        <article
+          data-language="de"
+          data-set="proteus"
+          data-profile="program"
+          data-search="Kiefersperre Lockjaw"
+        >
+          <h2>Kiefersperre</h2>
+          <button
+            class="open"
+            data-title="Kiefersperre"
+            aria-label="Kiefersperre groß ansehen"
+          >
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-runner-programs/onr_proteus_091_lockjaw-de-f50ec1820319743d.png"
+              alt="Kiefersperre"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Proteus · P091 · DE</small>
+        </article>
+        <article
+          data-language="en"
+          data-set="proteus"
+          data-profile="program"
+          data-search="Kiefersperre Lockjaw"
+          hidden
+        >
+          <h2>Lockjaw</h2>
+          <button
+            class="open"
+            data-title="Lockjaw"
+            aria-label="Lockjaw groß ansehen"
+          >
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-runner-programs/onr_proteus_091_lockjaw-en-9e8c46c1f198823a.png"
+              alt="Lockjaw"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Proteus · P091 · EN</small>
+        </article>
+        <article
+          data-language="de"
+          data-set="proteus"
+          data-profile="universal"
+          data-search="Wandelwerkzeug Morphing Tool"
+        >
+          <h2>Wandelwerkzeug</h2>
+          <button
+            class="open"
+            data-title="Wandelwerkzeug"
+            aria-label="Wandelwerkzeug groß ansehen"
+          >
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-runner-programs/onr_proteus_092_morphing-tool-de-138c1f3d69a33fe0.png"
+              alt="Wandelwerkzeug"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Proteus · P092 · DE</small>
+        </article>
+        <article
+          data-language="en"
+          data-set="proteus"
+          data-profile="universal"
+          data-search="Wandelwerkzeug Morphing Tool"
+          hidden
+        >
+          <h2>Morphing Tool</h2>
+          <button
+            class="open"
+            data-title="Morphing Tool"
+            aria-label="Morphing Tool groß ansehen"
+          >
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-runner-programs/onr_proteus_092_morphing-tool-en-88bc7fd3e8d96483.png"
+              alt="Morphing Tool"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Proteus · P092 · EN</small>
+        </article>
+        <article
+          data-language="de"
+          data-set="proteus"
+          data-profile="sentry"
+          data-search="Umgestalter Redecorator"
+        >
+          <h2>Umgestalter</h2>
+          <button
+            class="open"
+            data-title="Umgestalter"
+            aria-label="Umgestalter groß ansehen"
+          >
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-runner-programs/onr_proteus_093_redecorator-de-ca7b765e76024013.png"
+              alt="Umgestalter"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Proteus · P093 · DE</small>
+        </article>
+        <article
+          data-language="en"
+          data-set="proteus"
+          data-profile="sentry"
+          data-search="Umgestalter Redecorator"
+          hidden
+        >
+          <h2>Redecorator</h2>
+          <button
+            class="open"
+            data-title="Redecorator"
+            aria-label="Redecorator groß ansehen"
+          >
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-runner-programs/onr_proteus_093_redecorator-en-392d1ca04babe49e.png"
+              alt="Redecorator"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Proteus · P093 · EN</small>
+        </article>
+        <article
+          data-language="de"
+          data-set="proteus"
+          data-profile="program"
+          data-search="Scaldan Scaldan"
+        >
+          <h2>Scaldan</h2>
+          <button
+            class="open"
+            data-title="Scaldan"
+            aria-label="Scaldan groß ansehen"
+          >
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-runner-programs/onr_proteus_094_scaldan-de-bdd7a5059c7951cc.png"
+              alt="Scaldan"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Proteus · P094 · DE</small>
+        </article>
+        <article
+          data-language="en"
+          data-set="proteus"
+          data-profile="program"
+          data-search="Scaldan Scaldan"
+          hidden
+        >
+          <h2>Scaldan</h2>
+          <button
+            class="open"
+            data-title="Scaldan"
+            aria-label="Scaldan groß ansehen"
+          >
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-runner-programs/onr_proteus_094_scaldan-en-2fe9e792cd1fb46f.png"
+              alt="Scaldan"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Proteus · P094 · EN</small>
+        </article>
+        <article
+          data-language="de"
+          data-set="proteus"
+          data-profile="decoder"
+          data-search="Universalschlüssel Skeleton Passkeys"
+        >
+          <h2>Universalschlüssel</h2>
+          <button
+            class="open"
+            data-title="Universalschlüssel"
+            aria-label="Universalschlüssel groß ansehen"
+          >
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-runner-programs/onr_proteus_095_skeleton-passkeys-de-fb8f328971a4ed29.png"
+              alt="Universalschlüssel"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Proteus · P095 · DE</small>
+        </article>
+        <article
+          data-language="en"
+          data-set="proteus"
+          data-profile="decoder"
+          data-search="Universalschlüssel Skeleton Passkeys"
+          hidden
+        >
+          <h2>Skeleton Passkeys</h2>
+          <button
+            class="open"
+            data-title="Skeleton Passkeys"
+            aria-label="Skeleton Passkeys groß ansehen"
+          >
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-runner-programs/onr_proteus_095_skeleton-passkeys-en-07d0bf39f4ff50da.png"
+              alt="Skeleton Passkeys"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Proteus · P095 · EN</small>
+        </article>
+        <article
+          data-language="de"
+          data-set="proteus"
+          data-profile="program"
+          data-search="Schädelkappe Skullcap"
+        >
+          <h2>Schädelkappe</h2>
+          <button
+            class="open"
+            data-title="Schädelkappe"
+            aria-label="Schädelkappe groß ansehen"
+          >
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-runner-programs/onr_proteus_096_skullcap-de-067a47ae4f95517c.png"
+              alt="Schädelkappe"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Proteus · P096 · DE</small>
+        </article>
+        <article
+          data-language="en"
+          data-set="proteus"
+          data-profile="program"
+          data-search="Schädelkappe Skullcap"
+          hidden
+        >
+          <h2>Skullcap</h2>
+          <button
+            class="open"
+            data-title="Skullcap"
+            aria-label="Skullcap groß ansehen"
+          >
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-runner-programs/onr_proteus_096_skullcap-en-d9b28a2a4f0af5dc.png"
+              alt="Skullcap"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Proteus · P096 · EN</small>
+        </article>
+        <article
+          data-language="de"
+          data-set="proteus"
+          data-profile="program"
+          data-search="Steuereintreiber Taxman"
+        >
+          <h2>Steuereintreiber</h2>
+          <button
+            class="open"
+            data-title="Steuereintreiber"
+            aria-label="Steuereintreiber groß ansehen"
+          >
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-runner-programs/onr_proteus_097_taxman-de-bc2fb8f5ffe449e9.png"
+              alt="Steuereintreiber"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Proteus · P097 · DE</small>
+        </article>
+        <article
+          data-language="en"
+          data-set="proteus"
+          data-profile="program"
+          data-search="Steuereintreiber Taxman"
+          hidden
+        >
+          <h2>Taxman</h2>
+          <button
+            class="open"
+            data-title="Taxman"
+            aria-label="Taxman groß ansehen"
+          >
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-runner-programs/onr_proteus_097_taxman-en-5665afdac760bc77.png"
+              alt="Taxman"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Proteus · P097 · EN</small>
+        </article>
+        <article
+          data-language="de"
+          data-set="proteus"
+          data-profile="program"
+          data-search="Wien 22 Vienna 22"
+        >
+          <h2>Wien 22</h2>
+          <button
+            class="open"
+            data-title="Wien 22"
+            aria-label="Wien 22 groß ansehen"
+          >
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-runner-programs/onr_proteus_098_vienna-22-de-de094a61ad96218f.png"
+              alt="Wien 22"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Proteus · P098 · DE</small>
+        </article>
+        <article
+          data-language="en"
+          data-set="proteus"
+          data-profile="program"
+          data-search="Wien 22 Vienna 22"
+          hidden
+        >
+          <h2>Vienna 22</h2>
+          <button
+            class="open"
+            data-title="Vienna 22"
+            aria-label="Vienna 22 groß ansehen"
+          >
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-runner-programs/onr_proteus_098_vienna-22-en-0e855f5e917388e9.png"
+              alt="Vienna 22"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Proteus · P098 · EN</small>
+        </article>
+        <article
+          data-language="de"
+          data-set="proteus"
+          data-profile="program"
+          data-search="Virenpipeline Viral Pipeline"
+        >
+          <h2>Virenpipeline</h2>
+          <button
+            class="open"
+            data-title="Virenpipeline"
+            aria-label="Virenpipeline groß ansehen"
+          >
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-runner-programs/onr_proteus_099_viral-pipeline-de-e7cd68b242192ab6.png"
+              alt="Virenpipeline"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Proteus · P099 · DE</small>
+        </article>
+        <article
+          data-language="en"
+          data-set="proteus"
+          data-profile="program"
+          data-search="Virenpipeline Viral Pipeline"
+          hidden
+        >
+          <h2>Viral Pipeline</h2>
+          <button
+            class="open"
+            data-title="Viral Pipeline"
+            aria-label="Viral Pipeline groß ansehen"
+          >
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-runner-programs/onr_proteus_099_viral-pipeline-en-f73cf1cbe5990281.png"
+              alt="Viral Pipeline"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Proteus · P099 · EN</small>
+        </article>
+        <article
+          data-language="de"
+          data-set="proteus"
+          data-profile="wall"
+          data-search="Abrissbirne Wrecking Ball"
+        >
+          <h2>Abrissbirne</h2>
+          <button
+            class="open"
+            data-title="Abrissbirne"
+            aria-label="Abrissbirne groß ansehen"
+          >
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-runner-programs/onr_proteus_100_wrecking-ball-de-e64729b3ecba163b.png"
+              alt="Abrissbirne"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Proteus · P100 · DE</small>
+        </article>
+        <article
+          data-language="en"
+          data-set="proteus"
+          data-profile="wall"
+          data-search="Abrissbirne Wrecking Ball"
+          hidden
+        >
+          <h2>Wrecking Ball</h2>
+          <button
+            class="open"
+            data-title="Wrecking Ball"
+            aria-label="Wrecking Ball groß ansehen"
+          >
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-runner-programs/onr_proteus_100_wrecking-ball-en-54af3447bba38049.png"
+              alt="Wrecking Ball"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Proteus · P100 · EN</small>
+        </article>
+        <article
+          data-language="de"
+          data-set="classic"
+          data-profile="wall"
+          data-search="Frühwurm Early Worm"
+        >
+          <h2>Frühwurm</h2>
+          <button
+            class="open"
+            data-title="Frühwurm"
+            aria-label="Frühwurm groß ansehen"
+          >
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-runner-programs/onr_classic_027_early-worm-de-dddcd200e94431fd.png"
+              alt="Frühwurm"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Classic · C027 · DE</small>
+        </article>
+        <article
+          data-language="en"
+          data-set="classic"
+          data-profile="wall"
+          data-search="Frühwurm Early Worm"
+          hidden
+        >
+          <h2>Early Worm</h2>
+          <button
+            class="open"
+            data-title="Early Worm"
+            aria-label="Early Worm groß ansehen"
+          >
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-runner-programs/onr_classic_027_early-worm-en-a91ba3eefaad07e2.png"
+              alt="Early Worm"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Classic · C027 · EN</small>
+        </article>
+        <article
+          data-language="de"
+          data-set="classic"
+          data-profile="sentry"
+          data-search="Matador Matador"
+        >
+          <h2>Matador</h2>
+          <button
+            class="open"
+            data-title="Matador"
+            aria-label="Matador groß ansehen"
+          >
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-runner-programs/onr_classic_028_matador-de-7dc3180500f108a9.png"
+              alt="Matador"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Classic · C028 · DE</small>
+        </article>
+        <article
+          data-language="en"
+          data-set="classic"
+          data-profile="sentry"
+          data-search="Matador Matador"
+          hidden
+        >
+          <h2>Matador</h2>
+          <button
+            class="open"
+            data-title="Matador"
+            aria-label="Matador groß ansehen"
+          >
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-runner-programs/onr_classic_028_matador-en-0d4923879fc5b99a.png"
+              alt="Matador"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Classic · C028 · EN</small>
+        </article>
+        <article
+          data-language="de"
+          data-set="classic"
+          data-profile="sentry"
+          data-search="MS-todon MS-todon"
+        >
+          <h2>MS-todon</h2>
+          <button
+            class="open"
+            data-title="MS-todon"
+            aria-label="MS-todon groß ansehen"
+          >
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-runner-programs/onr_classic_029_ms-todon-de-adda8c5edd1207b7.png"
+              alt="MS-todon"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Classic · C029 · DE</small>
+        </article>
+        <article
+          data-language="en"
+          data-set="classic"
+          data-profile="sentry"
+          data-search="MS-todon MS-todon"
+          hidden
+        >
+          <h2>MS-todon</h2>
+          <button
+            class="open"
+            data-title="MS-todon"
+            aria-label="MS-todon groß ansehen"
+          >
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-runner-programs/onr_classic_029_ms-todon-en-68ba24b1247f4d70.png"
+              alt="MS-todon"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Classic · C029 · EN</small>
+        </article>
+        <article
+          data-language="de"
+          data-set="classic"
+          data-profile="decoder"
+          data-search="Gedankenfreund Psychic Friend"
+        >
+          <h2>Gedankenfreund</h2>
+          <button
+            class="open"
+            data-title="Gedankenfreund"
+            aria-label="Gedankenfreund groß ansehen"
+          >
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-runner-programs/onr_classic_030_psychic-friend-de-efda056abad00132.png"
+              alt="Gedankenfreund"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Classic · C030 · DE</small>
+        </article>
+        <article
+          data-language="en"
+          data-set="classic"
+          data-profile="decoder"
+          data-search="Gedankenfreund Psychic Friend"
+          hidden
+        >
+          <h2>Psychic Friend</h2>
+          <button
+            class="open"
+            data-title="Psychic Friend"
+            aria-label="Psychic Friend groß ansehen"
+          >
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-runner-programs/onr_classic_030_psychic-friend-en-535cb65a4741a266.png"
+              alt="Psychic Friend"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Classic · C030 · EN</small>
+        </article>
+        <article
+          data-language="de"
+          data-set="classic"
+          data-profile="universal"
+          data-search="Miet-Ikone Rent-I-Con"
+        >
+          <h2>Miet-Ikone</h2>
+          <button
+            class="open"
+            data-title="Miet-Ikone"
+            aria-label="Miet-Ikone groß ansehen"
+          >
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-runner-programs/onr_classic_031_rent-i-con-de-cd58440498864b10.png"
+              alt="Miet-Ikone"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Classic · C031 · DE</small>
+        </article>
+        <article
+          data-language="en"
+          data-set="classic"
+          data-profile="universal"
+          data-search="Miet-Ikone Rent-I-Con"
+          hidden
+        >
+          <h2>Rent-I-Con</h2>
+          <button
+            class="open"
+            data-title="Rent-I-Con"
+            aria-label="Rent-I-Con groß ansehen"
+          >
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-runner-programs/onr_classic_031_rent-i-con-en-42e453f60aea702a.png"
+              alt="Rent-I-Con"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Classic · C031 · EN</small>
+        </article>
+        <article
+          data-language="de"
+          data-set="classic"
+          data-profile="program"
+          data-search="Bauplan-Suchmaschine Schematics Search Engine"
+        >
+          <h2>Bauplan-Suchmaschine</h2>
+          <button
+            class="open"
+            data-title="Bauplan-Suchmaschine"
+            aria-label="Bauplan-Suchmaschine groß ansehen"
+          >
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-runner-programs/onr_classic_032_schematics-search-engine-de-c2c8866d8b07e05a.png"
+              alt="Bauplan-Suchmaschine"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Classic · C032 · DE</small>
+        </article>
+        <article
+          data-language="en"
+          data-set="classic"
+          data-profile="program"
+          data-search="Bauplan-Suchmaschine Schematics Search Engine"
+          hidden
+        >
+          <h2>Schematics Search Engine</h2>
+          <button
+            class="open"
+            data-title="Schematics Search Engine"
+            aria-label="Schematics Search Engine groß ansehen"
+          >
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-runner-programs/onr_classic_032_schematics-search-engine-en-a8d648c89f070e49.png"
+              alt="Schematics Search Engine"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Classic · C032 · EN</small>
+        </article>
+        <article
+          data-language="de"
+          data-set="classic"
+          data-profile="program"
+          data-search="Sekundenkleber Superglue"
+        >
+          <h2>Sekundenkleber</h2>
+          <button
+            class="open"
+            data-title="Sekundenkleber"
+            aria-label="Sekundenkleber groß ansehen"
+          >
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-runner-programs/onr_classic_033_superglue-de-ae4f87acbaf4206d.png"
+              alt="Sekundenkleber"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Classic · C033 · DE</small>
+        </article>
+        <article
+          data-language="en"
+          data-set="classic"
+          data-profile="program"
+          data-search="Sekundenkleber Superglue"
+          hidden
+        >
+          <h2>Superglue</h2>
+          <button
+            class="open"
+            data-title="Superglue"
+            aria-label="Superglue groß ansehen"
+          >
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-runner-programs/onr_classic_033_superglue-en-6b5adc3236798c6e.png"
+              alt="Superglue"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Classic · C033 · EN</small>
+        </article>
+      </section>
+      <dialog id="face">
+        <div class="lightbox">
+          <div>
+            <button id="previous" aria-label="Vorherige Karte">←</button>
+            <button id="close">Schließen</button>
+            <button id="next" aria-label="Nächste Karte">→</button>
+          </div>
+          <img id="large" alt="" /><a
+            id="original"
+            target="_blank"
+            rel="noopener"
+            >Bilddatei öffnen</a
+          >
+        </div>
+      </dialog>
+    </main>
+    <script>
+      let language = "de",
+        set = "all",
+        profile = "all",
+        active = 0;
+      const items = [...document.querySelectorAll("article")],
+        dialog = document.querySelector("dialog");
+      const normalize = (s) =>
+        s
+          .toLowerCase()
+          .normalize("NFKD")
+          .replace(/\p{M}/gu, "")
+          .replaceAll("ß", "ss");
+      const visible = () => items.filter((c) => !c.hidden);
+      function update() {
+        const query = normalize(document.querySelector("#search").value);
+        for (const c of items)
+          c.hidden =
+            c.dataset.language !== language ||
+            (set !== "all" && c.dataset.set !== set) ||
+            (profile !== "all" && c.dataset.profile !== profile) ||
+            !normalize(c.dataset.search).includes(query);
+        for (const b of document.querySelectorAll("[data-lang]"))
+          b.setAttribute("aria-pressed", String(b.dataset.lang === language));
+        for (const b of document.querySelectorAll("[data-set-filter]"))
+          b.setAttribute("aria-pressed", String(b.dataset.setFilter === set));
+        for (const b of document.querySelectorAll("[data-profile-filter]"))
+          b.setAttribute(
+            "aria-pressed",
+            String(b.dataset.profileFilter === profile),
+          );
+        const visibleCount = visible().length;
+        document.querySelector("#count").textContent =
+          visibleCount + " " + (visibleCount === 1 ? "Karte" : "Karten");
+      }
+      function show(index) {
+        const rows = visible();
+        active = (index + rows.length) % rows.length;
+        const button = rows[active].querySelector(".open"),
+          img = button.querySelector("img");
+        document.querySelector("#large").src = img.src;
+        document.querySelector("#large").alt = button.dataset.title;
+        document.querySelector("#original").href = img.src;
+      }
+      for (const b of document.querySelectorAll("[data-lang]"))
+        b.onclick = () => {
+          language = b.dataset.lang;
+          update();
+        };
+      for (const b of document.querySelectorAll("[data-set-filter]"))
+        b.onclick = () => {
+          set = b.dataset.setFilter;
+          update();
+        };
+      for (const b of document.querySelectorAll("[data-profile-filter]"))
+        b.onclick = () => {
+          profile = b.dataset.profileFilter;
+          update();
+        };
+      document.querySelector("#search").oninput = update;
+      for (const b of document.querySelectorAll(".open"))
+        b.onclick = () => {
+          show(visible().indexOf(b.closest("article")));
+          dialog.showModal();
+        };
+      document.querySelector("#close").onclick = () => dialog.close();
+      document.querySelector("#next").onclick = () => show(active + 1);
+      document.querySelector("#previous").onclick = () => show(active - 1);
+      dialog.onkeydown = (e) => {
+        if (e.key === "ArrowRight") show(active + 1);
+        if (e.key === "ArrowLeft") show(active - 1);
+      };
+      update();
+    </script>
+  </body>
+</html>

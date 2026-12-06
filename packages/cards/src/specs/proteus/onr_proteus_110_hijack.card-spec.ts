@@ -12,6 +12,13 @@ export const cardSpec = {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
       "Install a program or a piece of hardware. Gain [3], which you may use only to pay for its installation cost. Return to the bank any of the [3] you did not spend.",
+    localizations: {
+      de: {
+        title: "Gekapert",
+        rulesText:
+          "Installiere ein Programm oder eine Hardware. Erhalte dafür 3 Credits nur für die Installationskosten. Gib den Rest an die Bank zurück.",
+      },
+    },
   },
   rules: {
     schemaVersion: "card-rules-v1",

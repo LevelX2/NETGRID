@@ -11,21 +11,42 @@ export const cardSpec = {
   text: {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
-      "A: Look at the top five cards of your stack. You may bring any hardware cards among them into your hand. Pay [1] for each card taken in this way, and show those cards to the Corp. Shuffle the rest back into your stack.\tA, [2]: Expose any installed card.",
+      "A: Look at the top five cards of your stack. You may bring any hardware cards among them into your hand. Pay [1] for each card taken in this way, and show those cards to the Corp. Shuffle the rest back into your stack.\n\nA, [2]: Expose any installed card.",
     capabilityText: [
       {
         capabilityKey: capabilityKey(
           "abilities_activated_runner_main_look_top_stack_take_matching",
         ),
-        actionLabel: "Ronin Around: Stack-Spitze nach Hardware durchsuchen",
+        actionLabel: "Inspect the top five cards for hardware",
       },
       {
         capabilityKey: capabilityKey(
           "abilities_activated_runner_main_expose_installed_card",
         ),
-        actionLabel: "Ronin Around: installierte Korp-Karte exposen",
+        actionLabel: "Expose an installed card",
       },
     ],
+    localizations: {
+      de: {
+        title: "Ronin auf Tour",
+        rulesText:
+          "A: Sieh dir die obersten fünf Karten deines Stacks an. Du darfst beliebig viele Hardwarekarten darunter auf die Hand nehmen. Bezahle je [1] und zeige sie der Korp. Mische den Rest in deinen Stack.\n\nA, [2]: Decke eine installierte Karte auf.",
+        capabilityText: [
+          {
+            capabilityKey: capabilityKey(
+              "abilities_activated_runner_main_look_top_stack_take_matching",
+            ),
+            actionLabel: "Oberste fünf Karten nach Hardware durchsuchen",
+          },
+          {
+            capabilityKey: capabilityKey(
+              "abilities_activated_runner_main_expose_installed_card",
+            ),
+            actionLabel: "Installierte Karte aufdecken",
+          },
+        ],
+      },
+    },
   },
   rules: {
     schemaVersion: "card-rules-v1",

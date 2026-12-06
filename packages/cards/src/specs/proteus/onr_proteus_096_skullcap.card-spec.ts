@@ -11,6 +11,12 @@ export const cardSpec = {
   text: {
     schemaVersion: "canonical-card-text-v1",
     rulesText: "T: Prevent any amount of Net or brain damage.",
+    localizations: {
+      de: {
+        title: "Schädelkappe",
+        rulesText: "T: Verhindere beliebig viel Netzwerk- oder Hirnschaden.",
+      },
+    },
   },
   rules: {
     schemaVersion: "card-rules-v1",

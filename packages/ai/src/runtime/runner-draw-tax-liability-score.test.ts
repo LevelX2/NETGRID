@@ -126,7 +126,7 @@ function input(
   return {
     side: "runner",
     playerView: {
-      own: { tags, credits: options.credits ?? 0 },
+      own: { tags, credits: options.credits ?? 0, gripOrHq: [] },
       servers: options.visibleTagSourceDefinitionId
         ? [
             {

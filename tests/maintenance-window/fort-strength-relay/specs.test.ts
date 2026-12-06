@@ -6,7 +6,7 @@ import {
 } from "../../../packages/cards/src/server/index";
 const cards = [
   [670, "Millipede", "Tausendfüßler"],
-  [671, "Priority Relay", "Vorrangrelais"],
+  [671, "Helix R-4", "Helix R-4"],
   [672, "Calibration Station", "Kalibrierstation"],
   [673, "Flanking Run", "Flankenangriff"],
 ] as const;
