@@ -180,6 +180,11 @@ Für KI-Checkpoints gelten zusätzlich folgende Fixture-Verträge:
   Ausgangszustand vor und nach der Projektion; er verwendet keinen
   historischen Sollhash. Aktions- und StateVersion-Bindungen beziehen sich
   auf das aktuelle Angebot statt auf dessen frühere Serialisierung.
+- Mutationsreihen für Kosten-, Quellen- oder Bindungsfehler prüfen zuerst,
+  dass derselbe unveränderte positive Fall aktuell akzeptiert wird. Ein
+  bereits unbrauchbarer Ausgangsinput darf keine grüne Ablehnungsprüfung
+  erzeugen. Gespeicherte Owner-Service-Annahmen ersetzen dabei keine frisch
+  erzeugten Engine-Angebote oder einen nativen Ausführungsnachweis.
 - Erwartungsfelder sind geschlossen und unbekannte Schlüssel scheitern als
   `fixture_invalid`. Exakte Aktionsbindungen verwenden
   `acceptableActions: [{ actionId: ... }]`; Plan- und Capability-Erwartungen

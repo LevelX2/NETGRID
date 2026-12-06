@@ -866,6 +866,16 @@ Fortsetzungen bleiben geprüft. Quotenbildung darf den aktuellen Ausgangshash
 nicht ändern; gespeicherte historische Sollhashes und Angebotsreihenfolgen
 ersetzen diese fachlichen Nachweise nicht.
 Dies ist kein neuer Gesamtzähler der noch offenen Suite.
+Die anschließende Corp-Installations-/Rez-Gruppe beseitigt 37 aktuelle
+Fehlfälle in drei Testdateien. Zwei native Aufbauten verwenden wieder den
+Engine-Zugbeginn statt einer isoliert überschriebenen Zugnummer. Das
+Punktzahlungsmodell deklariert seine aktuellen Zugrecords und erzeugt seine
+Inputs und Quotes frisch; historische KI-Pläne, Eingaben, Validierungsclaims
+und Sollhashes wurden entfernt. Die Prüfung umfasst die verdeckte
+Hintergrundquelle, fehlendes Punkteguthaben, genaue Zahlung eines
+Agendapunkts, Ownerbindung und Replay. Mutationsreihen bestätigen vor jeder
+Manipulation den gültigen positiven Fall. Die fünf thematischen Consumer
+bestehen mit 77 Tests; produktives KI-Verhalten wurde dafür nicht geändert.
 Die Coverage-Ermittlung zählt gewartete Rigkarten inzwischen nicht mehr als
 aktive Breaker-Abdeckung. Ihr konkreter Bedarf erreicht damit den vorhandenen
 Reparatur-Owner. Der native Matchpoint-Fall bindet das öffentliche Scoring
