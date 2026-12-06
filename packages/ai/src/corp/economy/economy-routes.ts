@@ -1,3 +1,5 @@
+import { reserveLoadFacts } from "./hosted-credit-reserve-facts";
+import { reserveWithdrawalFacts } from "../hosted-credit-withdrawal-choice";
 import { actionMatchesCurrentDecision } from "../../actions/current-legal-action";
 import { currentIncomeRepairQuote } from "../../actions/maintenance-income-repair-facts";
 import { isRemoteServerId } from "@netgrid/shared";
@@ -48,6 +50,25 @@ export function economyCandidates(
   context: PlanSchedulerContext,
   signal: CorpEconomyNeedSignal,
 ): PlanMaterialization["candidates"] {
+  if (signal.kind === "resolve_reserve_withdrawal") {
+    const f = reserveWithdrawalFacts(context.input);
+    return f &&
+      f.action.actionId === signal.actionIds[0] &&
+      f.choice.choiceId === signal.reserveWithdrawal.choiceId &&
+      context.input.playerView.stateVersion ===
+        signal.reserveWithdrawal.stateVersion
+      ? context.actionCandidates
+          .filter(
+            (c) =>
+              c.actionId === f.action.actionId &&
+              c.semanticActionType === "choice.resolve",
+          )
+          .map((candidate) => ({
+            candidate,
+            stepValue: signal.reserveWithdrawal.amount * 20,
+          }))
+      : [];
+  }
   if (signal.kind === "resolve_normal_advance_reward")
     return context.actionCandidates
       .filter(
@@ -207,25 +228,28 @@ export function economyCandidates(
                 candidate.semanticActionType === "choice.resolve"
               : candidate.sourceCardInstanceId === signal.sourceInstanceId &&
                 candidate.sourceDefinitionId === signal.sourceDefinitionId &&
-                (signal.hostedCreditBankInvestment
-                  ? corpHostedBankLoadMatches(
-                      context.input,
-                      candidate,
-                      signal.hostedCreditBankInvestment,
-                    )
-                  : signal.hostedCreditBankCycle
-                    ? currentCorpHostedBankCycleQuotes(context.input).some(
-                        (q) =>
-                          q.actionId === candidate.actionId &&
-                          JSON.stringify(q) ===
-                            JSON.stringify(signal.hostedCreditBankCycle),
+                (signal.cadence.kind === "hosted_start_reserve" &&
+                signal.phase === "load"
+                  ? reserveLoadFacts(context.input, candidate) !== undefined
+                  : signal.hostedCreditBankInvestment
+                    ? corpHostedBankLoadMatches(
+                        context.input,
+                        candidate,
+                        signal.hostedCreditBankInvestment,
                       )
-                    : candidate.semanticActionType ===
-                      (signal.phase === "install"
-                        ? "install.card"
-                        : signal.phase === "advance"
-                          ? "score.advance_card"
-                          : "corp_window.rez"))) &&
+                    : signal.hostedCreditBankCycle
+                      ? currentCorpHostedBankCycleQuotes(context.input).some(
+                          (q) =>
+                            q.actionId === candidate.actionId &&
+                            JSON.stringify(q) ===
+                              JSON.stringify(signal.hostedCreditBankCycle),
+                        )
+                      : candidate.semanticActionType ===
+                        (signal.phase === "install"
+                          ? "install.card"
+                          : signal.phase === "advance"
+                            ? "score.advance_card"
+                            : "corp_window.rez"))) &&
             (signal.cadence.kind !== "immediate_on_rez" ||
               certifiedImmediateRootRezCampaignCandidate(candidate, signal))
           : signal.kind === "convert_immediate_operation"
@@ -682,6 +706,7 @@ function economyDevelopmentStepValue(
   signal: CorpEconomyDevelopmentSignal,
 ): number {
   if (
+    signal.cadence.kind === "hosted_start_reserve" ||
     signal.cadence.kind === "counter_cashout_development" ||
     signal.cadence.kind === "hosted_credit_bank_cycle" ||
     signal.cadence.kind === "hosted_credit_bank_investment"

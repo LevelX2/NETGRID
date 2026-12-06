@@ -1,4 +1,5 @@
 import type { CardEffectFamilyInput } from "./family-runtime";
+import { executeHostedCreditAddition } from "../hosted-credit-addition";
 
 export function executeHostedCreditEffect(
   input: CardEffectFamilyInput,
@@ -15,34 +16,9 @@ export function executeHostedCreditEffect(
 
   switch (effect.kind) {
     case "add_hosted_credits": {
-      runtime.assertPositiveIntegerAmount("add_hosted_credits", effect.amount);
-      runtime.assertPublicVisibility("add_hosted_credits", effect.visibility);
-      if ((effect as { target?: string }).target !== "source")
-        throw new Error("add_hosted_credits effect target must be source.");
-      if (!context.addHostedCredits)
-        throw new Error(
-          "add_hosted_credits effect requires an addHostedCredits execution context.",
-        );
-      const addResult = context.addHostedCredits(
-        context.sourceCardId,
-        effect.amount,
-      );
-      runtime.mergePublicPayload(publicPayload, addResult.publicPayload);
-      resolvedEffects.push({
-        effectId: runtime.publicEffectId(context, index, "add_hosted_credits"),
-        kind: "add_hosted_credits",
-        visibility: effect.visibility,
-        side: context.controller,
-        amount: addResult.amount,
-        counterType: "bit",
-        addedCounterAmount: addResult.amount,
-        remainingCounters: addResult.hostedCreditsAfter,
-        reason: runtime.effectReason(context),
-        ...(context.sourceDefinitionId
-          ? { sourceDefinitionId: context.sourceDefinitionId }
-          : {}),
-        ...(context.sourceTitle ? { sourceTitle: context.sourceTitle } : {}),
-      });
+      const result = executeHostedCreditAddition(state, context, effect, index);
+      runtime.mergePublicPayload(publicPayload, result.publicPayload);
+      resolvedEffects.push(...result.resolvedEffects);
       return true;
     }
     case "take_hosted_credits": {
@@ -63,10 +39,8 @@ export function executeHostedCreditEffect(
           throw new Error(
             "take_hosted_credits amount mode requires an amount.",
           );
-        runtime.assertPositiveIntegerAmount(
-          "take_hosted_credits",
-          effect.amount,
-        );
+        if (!Number.isSafeInteger(effect.amount) || effect.amount < 0)
+          throw Error("take_hosted_credits_amount_invalid");
       }
       if (!context.takeHostedCredits)
         throw new Error(

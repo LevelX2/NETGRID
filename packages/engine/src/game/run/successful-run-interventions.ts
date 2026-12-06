@@ -5,14 +5,13 @@ import type {
   PlayerAction,
   ServerId,
 } from "@netgrid/shared";
-import type {
-  CardSuccessfulRunFollowupImplementation,
-} from "../../ability-engine/definition-types";
+import type { CardSuccessfulRunFollowupImplementation } from "../../ability-engine/definition-types";
 import {
   cardImplementationPrimitivePayload,
   type SuccessfulRunBeforeAccessEffect,
 } from "../../ability-engine/card-implementation-primitives";
 import { cardImplementationForDefinitionId } from "../../card-implementations/registry";
+import { loseCorpCreditsFromCard } from "../economy/credit-loss";
 import { hiddenRunnerResourceRevealPayload } from "../damage/damage-core";
 import type { SuccessfulRunInterventionKind } from "./run-access-transition";
 import {
@@ -514,7 +513,17 @@ export function resolveHiddenSuccessfulRunBeforeAccessEffect(
   if (followup.effect.kind !== "corp_lose_credits")
     throw new Error("Die Hidden-Resource-Faehigkeit passt nicht zur Karte.");
   const creditLoss = Math.min(host.state.corp.credits, followup.effect.amount);
-  host.state.corp.credits -= creditLoss;
+  loseCorpCreditsFromCard(
+    host.state,
+    creditLoss,
+    {
+      kind: "card_effect",
+      controller: "runner",
+      sourceDefinitionId: sourceDefinition.id,
+      sourceCardId,
+    },
+    legalAction,
+  );
   run.successfulRunAbilityUsedSourceIds = [...used, sourceCardId].sort();
   legalAction.payload = {
     ...(legalAction.payload ?? {}),

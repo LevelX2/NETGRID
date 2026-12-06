@@ -67,6 +67,7 @@ const CARD_SPEC_HINT_ENGINE_FIELDS = new Set([
   "normalMaintenanceReward",
   // Conditional paid placement is quoted only in its actual basic-Advance window.
   "normalAdvanceReward",
+  "creditLossRecovery",
   "modifiers",
   "printedSubroutines",
   "relativeIce",
@@ -616,6 +617,19 @@ function deriveGenericTypedHintOverlay(
   overlay.effects.push(...maintenance.effects);
   overlay.conditions.push(...maintenance.conditions);
   overlay.functionSignals.push(...maintenance.functionSignals);
+
+  if (engine.creditLossRecovery) {
+    overlay.effects.push({
+      kind: "counter_economy",
+      scope: "corp",
+      timing: "persistent",
+      resource: "credits",
+      target: "economy.opponent_loss_reserve",
+      amountKind: "dynamic",
+      economyMode: "bank_load",
+    });
+    overlay.functionSignals.push("economy.hosted_credit_bank");
+  }
 
   if (engine.normalAdvanceReward)
     overlay.functionSignals.push("score.fast_advance_support");
@@ -1904,8 +1918,15 @@ function appendHostedCreditLifecycleEffect(
       timing,
       resource: "credits",
       target: "economy.hosted_credit_bank",
-      amount: effect.amount,
-      amountKind: "fixed",
+      ...(effect.perControllerCredits === undefined
+        ? { amount: effect.amount, amountKind: "fixed" as const }
+        : {
+            amountKind: "dynamic" as const,
+            creditPoolGroups: {
+              creditsPerGroup: effect.perControllerCredits,
+              creditsPerGroupGained: effect.amount,
+            },
+          }),
       economyMode: "fixed_pool",
       finite: true,
     });
@@ -1923,6 +1944,9 @@ function appendHostedCreditLifecycleEffect(
       resource: "credits",
       target: "economy.hosted_credit_cashout",
       amountKind: effect.mode === "all" ? "all_available" : "dynamic",
+      ...(effect.amount === undefined
+        ? {}
+        : { withdrawalMaximum: effect.amount }),
       economyMode: "bank_cashout",
     });
     overlay.functionSignals.push("economy.hosted_credit_cashout");
@@ -2839,8 +2863,15 @@ function appendGenericAbilityEffect(
       timing,
       resource: "credits",
       target: "economy.bank_load",
-      amount: effect.amount,
-      amountKind: "fixed",
+      ...(effect.perControllerCredits === undefined
+        ? { amount: effect.amount, amountKind: "fixed" as const }
+        : {
+            amountKind: "dynamic" as const,
+            creditPoolGroups: {
+              creditsPerGroup: effect.perControllerCredits,
+              creditsPerGroupGained: effect.amount,
+            },
+          }),
       economyMode: "bank_load",
     });
     overlay.functionSignals.push(
@@ -8608,7 +8639,11 @@ function deriveMechanicalValueHints(
   const result: AiRuntimeValueHints = {};
   for (const ability of engine.abilities ?? [])
     for (const effect of ability.effects ?? [])
-      if (effect.kind === "add_hosted_credits") result.economy = effect.amount;
+      if (
+        effect.kind === "add_hosted_credits" &&
+        effect.perControllerCredits === undefined
+      )
+        result.economy = effect.amount;
   for (const effect of engine.lifecycle?.on_install ?? [])
     if (effect.kind === "gain_credits")
       result.installCreditGain = effect.amount;

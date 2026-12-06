@@ -4197,6 +4197,11 @@ function resolveEngineWindow(
     NORMAL_ADVANCE_CHOICE_SOURCE
   )
     return undefined;
+  if (
+    context.input.playerView.pendingChoice?.source ===
+    "corp_start.hosted_credit_withdrawal"
+  )
+    return undefined;
   if (context.input.playerView.pendingChoice?.source === hqUpgradeSource)
     return undefined;
   if (isMaintenancePreventionChoice(context.input)) return undefined;

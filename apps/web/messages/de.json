@@ -2528,6 +2528,8 @@
       "weatherPipe": "{subject}: mit {source} einen erfolgreichen Run auf {server} abgeschlossen; die Korp verliert {amount} {amount, select, 1 {Credit} other {Credits}}.",
       "accessReplaced": "Der normale Zugriff wurde ersetzt; keine verdeckten Korp-Karten werden aufgedeckt.",
       "accessReplacement": "{subject}: Zugriff durch {source} ersetzt – Korp verliert {credits} {credits, select, 1 {Credit} other {Credits}} und zieht {drawn} {drawn, select, 1 {Karte} other {Karten}}; Runner erhält {gained} {gained, select, 1 {Credit} other {Credits}} und {tags} {tags, select, 1 {Tag} other {Tags}}.",
+      "hostedWithdrawalOpened": "{source}: Die Korp wählt 0 bis {maximum} Credits zur Entnahme; Reserve: {stored}.",
+      "hostedWithdrawalResolved": "{source}: Die Korp nimmt {amount} Credits; Reserve: {stored}, Creditpool: {pool}.",
       "upgradeBuildChoice": "{subject}: {source} aktiviert. Wähle ein Upgrade aus HQ und sein Datenfort.",
       "upgradeBuildNext": "{subject}: {source} hat {count} Upgrade(s) auf {server} für {credits} Credits installiert. Wähle ein weiteres Upgrade für dasselbe Fort oder beende den Einbau und ziehe.",
       "upgradeBuildInstalled": "{subject}: {source} hat {count} Upgrade(s) auf {server} für {credits} Credits installiert; die Installationsfolgen werden aufgelöst.",

@@ -31,6 +31,9 @@ Nachweisen abgeglichen. Die Engine bleibt die ausführbare Regelautorität.
 
 Aktuelle gemeinsame Mechaniken:
 
+- [Kartenreserven und erzwungener Creditverlust](hosted-credit-reserves.md):
+  poolabhängige Bankaufladung, begrenzte Startzugentnahme und ursachengebundener Verlustausgleich.
+
 - [Entwicklungsmarker platzieren](advancement-counter-placement.md): vollständige
   Verteilungen einschließlich genau zweier Ziele, getrennt von der Grundaktion Entwickeln.
 - [Grundentwicklung und durchgehende Installation](../engine/turn-runtime-architecture.md#grundentwicklung-und-durchgehende-installation):

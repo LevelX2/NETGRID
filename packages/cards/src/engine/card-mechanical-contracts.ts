@@ -92,6 +92,14 @@ export type CardMechanicalDefinition = {
     };
   };
   corpRootRezCreditOutcome?: CorpRootRezCreditOutcomeImplementation;
+  /** Bank credits placed on each active source after actual forced pool loss. */
+  creditLossRecovery?: {
+    availability: "corp_installed_rezzed";
+    cause: "runner_card_effect";
+    destination: "source_hosted_credits";
+    amount: "actual_loss";
+    visibility: "public";
+  };
   /** Automatic income from the controller's first maintenance entry each turn. */
   maintenanceEntryCreditReward?: {
     availability: "corp_scored";
@@ -332,6 +340,7 @@ type CanonicalMechanicalFamilies = Omit<
   Pick<
     MechanicsOnly<CardMechanicalDefinition>,
     | "corpRootRezCreditOutcome"
+    | "creditLossRecovery"
     | "advanceable"
     | "printedSubroutines"
     | "selfRezCostModifiers"

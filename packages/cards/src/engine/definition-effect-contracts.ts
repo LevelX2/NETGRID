@@ -875,6 +875,8 @@ export type AddHostedCreditsEffectImplementation = {
   kind: "add_hosted_credits";
   target: "source";
   amount: number;
+  /** Multiply amount by complete groups in the controller pool after all costs. */
+  perControllerCredits?: number;
   visibility: EventVisibilityClass;
 };
 

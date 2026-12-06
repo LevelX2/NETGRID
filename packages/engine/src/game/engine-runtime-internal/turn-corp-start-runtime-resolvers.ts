@@ -1,3 +1,4 @@
+import { loseCorpCreditsFromCard } from "../economy/credit-loss";
 import type { RandomPurpose } from "@netgrid/shared";
 import {
   type CardDefinitionId,
@@ -1034,7 +1035,17 @@ export function createTurnCorpStartRuntimeResolvers(
           Math.floor(counterAmount / start.perCounters) * start.amountPerGroup;
         const creditLoss = Math.min(state.corp.credits, requestedLoss);
         if (creditLoss <= 0) continue;
-        state.corp.credits -= creditLoss;
+        loseCorpCreditsFromCard(
+          state,
+          creditLoss,
+          {
+            kind: "card_effect",
+            controller: "runner",
+            sourceDefinitionId,
+          },
+          undefined,
+          effects,
+        );
         effects?.push(
           links.automaticLoseCreditsEffect(
             `corp.start.virus.${sourceDefinitionId}`,
