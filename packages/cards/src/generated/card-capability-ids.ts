@@ -947,4 +947,5 @@ export const CARD_CAPABILITY_IDS: readonly (
   [1018, "sacrifice_local_card_place_advancement"],
   [723, "abilities_activated_corp_main_draw_cards"],
   [723, "installed_access_paid_net_damage"],
+  [725, "successful_run_pay_or_take_tags"],
 ];

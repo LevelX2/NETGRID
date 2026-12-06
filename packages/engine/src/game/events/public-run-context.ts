@@ -183,6 +183,36 @@ export function applyPublicRunContinuationContext(
   const payload = legalAction.payload;
   const rootChoice = state.pendingChoice;
   if (
+    rootChoice?.source === "successful_run.tag_toll" &&
+    rootChoice.stateVersion === state.stateVersion
+  ) {
+    const metadata = rootChoice.options[0]?.metadata;
+    if (
+      !isCardDefinitionId(rootChoice.sourceCardDefinitionId) ||
+      typeof metadata?.creditCost !== "number" ||
+      typeof metadata.amount !== "number" ||
+      typeof metadata.targetServerId !== "string"
+    )
+      throw Error("public_tag_toll_source_missing");
+    context.tagTollOpenedDefinitionId = rootChoice.sourceCardDefinitionId;
+    context.tagTollOpenedServerId = metadata.targetServerId;
+    context.tagTollCreditCost = metadata.creditCost;
+    context.tagTollTagAmount = metadata.amount;
+  }
+  if (typeof payload?.tagTollStatus === "string") {
+    if (!isCardDefinitionId(payload.tagTollSourceDefinitionId))
+      throw Error("public_tag_toll_result_source_missing");
+    for (const key of [
+      "tagTollStatus",
+      "tagTollSourceDefinitionId",
+      "tagTollServerId",
+      "tagTollCreditsPaid",
+      "tagTollTagsRequested",
+      "tagTollTagsAdded",
+    ])
+      if (payload[key] !== undefined) context[key] = payload[key];
+  }
+  if (
     rootChoice?.source === "successful_run.corp_root_to_hq" &&
     rootChoice.stateVersion === state.stateVersion
   ) {
