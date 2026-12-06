@@ -26,6 +26,15 @@ Offizielle Originalbilder und Kartenrahmen werden nicht übernommen. Die
 normalen Kartenbilder werden über das Designstudio erzeugt und veröffentlicht;
 die Musterdateien dieses Ordners sind keine zusätzliche Regelquelle.
 
+Die [Bildregel für Format, Titelzone und Motivlesbarkeit](../../set-design/knowledge/set-design-defaults.md#titelzone-und-motivlesbarkeit)
+gilt auch für neue Illustrationen bestehender Karten: normale Rohbilder im
+Querformat 16:9, Walls und Code Gates passend zum schmalen Hochformatfenster.
+Die vollständige Szene setzt sich mit natürlichen Umgebungsdetails bis zum
+oberen Bildrand fort; es entsteht kein freigehaltener oder flächiger
+Querstreifen. Hauptmotiv und entscheidende Handlung liegen unterhalb der
+Titelüberlagerung. Der endgültige Zuschnitt wird im tatsächlichen Typrahmen
+geprüft.
+
 ## Quellen und Wiederverwendung
 
 - Die aktuellen regulären CardSpecs führen Namen, Werte, Untertypen und vollständige Regeln.
