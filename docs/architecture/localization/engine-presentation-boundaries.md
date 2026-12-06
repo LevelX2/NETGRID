@@ -377,7 +377,7 @@ Spielbrett werden die öffentlichen Positionen nur während der offenen Ansicht
 und in der zum Ereignis gehörenden Zustandsversion aufgedeckt. „Gesehen“
 bestätigt die Ansicht lokal.
 
-## Runner-Zugbeginnreihenfolge
+## Zugbeginnreihenfolge
 
 Runner- und Korp-Zugbeginnwahlen liefern `presentationKey: turn_start_order`.
 Aktionsfläche und nummerierte Angebote zeigen in DE/EN/FR den konkreten
@@ -392,10 +392,15 @@ Nur offenliegende Quellen veröffentlichen ihre Definition; insbesondere
 private verzögerte Agenden behalten ihre verdeckte Identität. Fehlende
 Quellen- oder StateVersion-Bindungen scheitern sichtbar.
 
-Der gemeinsame Chronikformatter zeigt in DE/EN/FR den Runner als wählende
-Seite und die bekannten Quellen, auch wenn die Wahl aus dem Korp-Abwurf
-entsteht. Die Zeile bleibt nach der Chronikfilterung sichtbar. Die normalen
-Credit-Effekte nennen anschließend jede auszahlende Quelle und ihren
+Der gemeinsame Chronikformatter erzeugt für beide Seiten einen eigenen
+öffentlichen Auswahleintrag mit der wählenden Seite und den bekannten Quellen.
+Dieser gehört am Zugwechsel bereits zum beginnenden Zug, auch wenn die Wahl
+im vorherigen Zugende oder Abwurfereignis entsteht. Die eigentliche Zugende-
+beziehungsweise Abwurfmeldung bleibt beim abgeschlossenen Zug. Die native
+Regression `turn-start-order-chronicle.test.tsx` prüft DE/EN/FR aus beiden
+Sichten, offene und aufgelöste Wahlen sowie einen begrenzten Ereignisausschnitt
+mit gespeichertem Zugkontext. Die Zeile bleibt nach der Chronikfilterung
+sichtbar. Die normalen Credit-Effekte nennen anschließend jede auszahlende Quelle und ihren
 tatsächlichen Ertrag. `lena-pays-on-time-chronicle.test.tsx` prüft Öffnung,
 Auflösung und ausbleibende Zahlung im gerenderten Panel aus beiden Sichten,
 einschließlich beider getrennt benannten Auszahlungen automatisch aufgelöster

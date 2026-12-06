@@ -11,8 +11,8 @@ import {
 import { createTranslator } from "use-intl/core";
 import deMessages from "../messages/de.json";
 import { chronicleServerLabel } from "./chronicle-public-location";
-import { isRemoteServerId, type CardDefinitionId } from "@netgrid/shared";
 import type {
+  CardDefinitionId,
   PublicGameEvent,
   PublicResolvedGameEffect,
   Side,
@@ -388,36 +388,6 @@ export function chronicleEventDetail(
             cost: n("programSwapInstallCredits")!,
           },
         );
-  }
-  if (s("corpStartOrderSourceDefinitionIds")) {
-    const ids = cardDefinitionIdsFromCsv(p.corpStartOrderSourceDefinitionIds);
-    const locations = s("corpStartOrderSourceLocations")?.split(",");
-    if (!locations || ids.length < 2 || locations.length !== ids.length)
-      throw Error("chronicle_corp_start_order_binding_missing");
-    const sources = ids.map((id, index) => {
-      const title = name(id);
-      const location = locations[index]!;
-      if (
-        !title ||
-        !(
-          isRemoteServerId(location) ||
-          ["hq", "rd", "archives", "scoreArea"].includes(location)
-        )
-      )
-        throw Error("chronicle_corp_start_order_source_missing");
-      return location === "scoreArea"
-        ? title
-        : `${title} (${chronicleServerLabel(location, t)})`;
-    });
-    return say(
-      "corpStartOrderOpened",
-      {
-        subject: t(side === "corp" ? "actor.you" : "actor.corp"),
-        sources: sources.join(", "),
-      },
-      undefined,
-      "turn",
-    );
   }
   if (d("tagTollOpenedDefinitionId") || s("tagTollStatus")) {
     const opened = d("tagTollOpenedDefinitionId"),
@@ -2948,31 +2918,6 @@ export function chronicleEventSupplement(
   const source =
     item.cardTitle ?? s("sourceTitle", "title") ?? t("card.unknown");
   const subject = item.actor ? t(`side.${item.actor}`) : t("actor.game");
-  if (boolean(p, "runnerStartOrderOpened") === true) {
-    const ids = cardDefinitionIdsFromCsv(p.runnerStartOrderSourceDefinitionIds);
-    const hiddenCount = n("runnerStartOrderHiddenSourceCount");
-    if (
-      hiddenCount === undefined ||
-      !Number.isSafeInteger(hiddenCount) ||
-      hiddenCount < 0 ||
-      ids.length + hiddenCount < 2
-    )
-      throw Error("chronicle_runner_start_order_binding_missing");
-    const sources = ids.map((id) => {
-      const title = name(id);
-      if (!title) throw Error("chronicle_runner_start_order_source_missing");
-      return title;
-    });
-    sources.push(...Array<string>(hiddenCount).fill(t("card.unknown")));
-    outcomes.push(
-      t("details.corpStartOrderOpened", {
-        subject: t(
-          presentation.viewerSide === "runner" ? "actor.you" : "actor.runner",
-        ),
-        sources: sources.join(", "),
-      }),
-    );
-  }
   if (boolean(p, "runStartExposeChoice") === true)
     outcomes.push(
       t("details.runStartExposeOffered", {

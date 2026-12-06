@@ -15,7 +15,6 @@ import {
 import { ChroniclePanel } from "../features/chronicle/ChroniclePanel";
 import {
   formatChronicleEffectItems,
-  formatChronicleEvent,
   type ChronicleTranslate,
 } from "./chronicle";
 import de from "../messages/de.json";
@@ -74,10 +73,12 @@ it.each(["de", "en", "fr"] as const)(
             : [event];
         const opened =
           mode === "ordered"
-            ? formatChronicleEvent(events[0]!, side, {
-                cardPresentationsById: presentations,
+            ? formatChronicleEffectItems(
+                events[0]!,
+                side,
+                presentations,
                 translate,
-              })
+              ).find((item) => item.id.endsWith(":turn-start-order"))
             : undefined;
         if (opened) {
           expect(opened.title).toContain(presentations[CARD]!.title);
