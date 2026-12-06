@@ -1035,6 +1035,12 @@ PNG, Prompt und Revisionsbindung werden geprüft und in Studio und Quellprojekt
 gesichert. Der vorhandene Renderer liefert die vollständigen deutschen und
 englischen Kartenbilder; SHA, Inhalt und Mindestschrift werden geprüft.
 Veröffentlichung ergänzt genau diese Karte und erhält andere laufende Arbeit.
+Der Controller gleicht dabei den deklarierten Umfang der Bildfamilie mit ihrem
+bisherigen Manifest ab und erhöht ihn beim Hinzufügen einer Druckfassung.
+Anschließend prüft die gemeinsame Aktivierung alle Familien und Bilddateien,
+bevor die Layoutstufe als erfolgreich gilt. Fehler lassen die bisherigen
+Laufzeitimporte unverändert. Codeübernahme und Layoutveröffentlichung teilen
+denselben Quellprojekt-Lock; sie verändern keine gleichzeitig geprüfte Quelle.
 Der Layoutauftrag führt seine Prüfung im Produktionsbericht beziehungsweise
 in der gebundenen Layoutdokumentation. Illustrationsmanifeste und deren
 `brief`-Felder beschreiben die Illustrationsstufe und bleiben beim Layout
