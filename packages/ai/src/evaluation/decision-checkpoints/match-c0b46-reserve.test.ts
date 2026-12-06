@@ -41,6 +41,18 @@ function capture(index: number, preserveLiveCommitment = true) {
 }
 
 describe("human match c0b46: funded Runner development", () => {
+  it.each([105, 178])(
+    "funds current run projects instead of speculative coverage in D%i",
+    (index) => {
+      const input = capture(index);
+      const decision = chooseAiAction(input);
+      expect(decision.actionId).toBe("rb");
+      expect(
+        decision.decisionDebug?.planFirstDecision?.selectedPlan?.moduleId,
+      ).toBe("runner.economy");
+      expect(decision.fallbackUsed || decision.timeoutUsed).toBe(false);
+    },
+  );
   it.each([true, false])(
     "retains both affordable Score! copies in D43 (live commitment: %s)",
     (preserveLiveCommitment) => {

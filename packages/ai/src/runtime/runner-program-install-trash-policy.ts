@@ -327,6 +327,8 @@ export function runnerProgramInstallTrashAssessmentFromCards(params: {
 }
 
 export type ProgramSacrificeCandidateDependencies = {
+  protectUniqueBreakerCoverage: boolean;
+  protectExposeInformation: boolean;
   visibleMemoryCost: (card: VisibleCard | undefined) => number;
   rolesForCardId: (definitionId: number | undefined) => readonly string[];
   visibleBreakerRoles: (card: VisibleCard) => readonly string[];
@@ -350,6 +352,7 @@ export function programSacrificeCandidate(
   const roles = dependencies.rolesForCardId(card?.definitionId);
   const breakerRoles = card ? dependencies.visibleBreakerRoles(card) : [];
   const protectedRole =
+    dependencies.protectUniqueBreakerCoverage &&
     breakerRoles.length > 0 &&
     breakerRoles.some((role) => installedBreakerRoleCounts.get(role) === 1);
   const reasonCategories: string[] = [];
@@ -359,8 +362,16 @@ export function programSacrificeCandidate(
     sacrificePenalty += 1500;
     reasonCategories.push("unique_breaker_coverage");
   } else if (breakerRoles.length > 0 || rolesHaveBreakerRole(roles)) {
-    sacrificePenalty += 420;
-    reasonCategories.push("breaker_coverage");
+    sacrificePenalty += dependencies.protectUniqueBreakerCoverage ? 420 : 100;
+    reasonCategories.push(
+      dependencies.protectUniqueBreakerCoverage
+        ? "breaker_coverage"
+        : "speculative_breaker_coverage",
+    );
+  }
+  if (dependencies.protectExposeInformation) {
+    sacrificePenalty += 300;
+    reasonCategories.push("needed_expose_information");
   }
 
   if (roles.some(dependencies.isRunnerPressureRole)) {

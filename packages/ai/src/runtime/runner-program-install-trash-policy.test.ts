@@ -183,6 +183,8 @@ describe("selectedMinimalProgramSacrificeCandidates", () => {
 
 function candidate(roles: readonly string[]) {
   return programSacrificeCandidate(card(), new Map(), undefined, {
+    protectUniqueBreakerCoverage: true,
+    protectExposeInformation: false,
     visibleMemoryCost: () => 1,
     rolesForCardId: () => roles,
     visibleBreakerRoles: () => [],
