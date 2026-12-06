@@ -2937,9 +2937,9 @@ function discoverRunnerCoverageForFrame(
     assessProgramInstallTarget,
   } = context;
   const installedRoles = new Set(
-    (input.playerView.own.rig ?? []).flatMap((card) =>
-      rolesForDeckDoctrineCard(card.definitionId),
-    ),
+    (input.playerView.own.rig ?? [])
+      .filter((card) => card.maintenance !== true)
+      .flatMap((card) => rolesForDeckDoctrineCard(card.definitionId)),
   );
   const discoveredCoverageGaps = uniqueCoverageGaps(
     input,

@@ -1401,6 +1401,14 @@ prüfen Engine-Ausführung, Gegenfälle und Replay.
 
 Eine normale Reparatur kann die bestehende Phase `prepare_coverage` erfüllen,
 wenn die installierte gewartete Quelle die konkrete Breaker-Lücke schließt.
+Die vorgeschaltete Rollenermittlung zählt nur aktuell aktive Rigkarten als
+Abdeckung. Eine gewartete Breakerquelle bleibt installiert, erfüllt aber
+keine aktive Coverage-Rolle; sonst würde ihre Lücke bereits vor der
+Reparaturbewertung verschwinden. Der native Matchpoint-Nachweis bindet den
+öffentlichen Scoring-Verlauf desselben Forts, den Remote-Parent und dessen
+Coverage-Child und führt Reparatur, Run, Break und Steal tatsächlich aus.
+Eine bereits aktive Antwort und eine bezahlbare Reparatur ohne Geld für den
+anschließenden ETR-Break bleiben getrennte Gegenfälle.
 Der Owner bindet das aktuelle Engine-Angebot mit vollem Preis und quotiert den
 bekannten Zielpfad erneut nach dieser Zahlung und Wiederherstellung.
 Bei einem bereits gebundenen Remote-Parent darf zusätzliches unbekanntes ICE
@@ -2152,8 +2160,16 @@ Quellbindung, unveränderte Action/Ownership und exakte Optionszahlen.
 Der gedruckte Creditwortlaut eines einmaligen Events zertifiziert kein
 aktuelles Einkommen. Ohne garantierte positive allgemeine Liquiditätsquote
 erhält es keinen akuten Economy-Engine-Bedarf aus der Handentwicklung.
-Zufällige oder unquotierte Einnahmen verdrängen so keinen belegten Aufbau;
-echte aktuelle Einkommensrouten bleiben beim Economy-Owner. Match 1364 D10
+Zufällige oder unquotierte Einnahmen verdrängen so keinen belegten Aufbau.
+Economy besitzt die Finanzierung gebundener Bedarfe; die reguläre
+Handentwicklung darf eine aktuell legale Handkarte mit garantierter positiver
+Liquiditätsquote direkt ausspielen. Ein gedruckter Preis allein begründet
+keinen speziellen Vorfinanzierungsplan für ein noch unquotiertes Ereignis.
+Der native Gegenfall prüft fehlenden aktuellen Bedarf bei vier Credits und
+das echte Ausspielen von Score! nach einem tatsächlichen Basiscredit: fünf
+Credits vor dem Spiel, neun danach, mit vollständiger Zahlung und Replay.
+Er schreibt keine ungeprüfte KI-Vorfinanzierung oder freie zukünftige Action
+fest. Match 1364 D10
 sichert die Abgrenzung anhand von Playful AI und Livewire’s Contacts ab.
 
 Bekannte Anschlussgrenze bei Ziehaktivierungen mit Quellenwartung:
