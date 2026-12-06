@@ -40,9 +40,19 @@ it.each(["de", "en", "fr"] as const)(
         { title: card.localizations?.[locale]?.title ?? card.title },
       ]),
     );
-    for (const mode of ["paid", "blocked", "hidden", "ordered"] as const) {
+    for (const mode of [
+      "paid",
+      "blocked",
+      "hidden",
+      "ordered",
+      "copies",
+    ] as const) {
       const f = fixture(
-        mode === "ordered" ? [CARD, CARD] : [CARD],
+        mode === "ordered"
+          ? [CARD, 637]
+          : mode === "copies"
+            ? [CARD, CARD, CARD]
+            : [CARD],
         mode !== "hidden",
       );
       let state = runnerTurn(f.state);
@@ -60,7 +70,7 @@ it.each(["de", "en", "fr"] as const)(
           translate,
         ).filter((item) => item.cardDefinitionId === CARD);
         expect(effects).toHaveLength(
-          mode === "paid" ? 1 : mode === "ordered" ? 2 : 0,
+          mode === "paid" || mode === "ordered" ? 1 : mode === "copies" ? 3 : 0,
         );
         for (const effect of effects) {
           expect(effect.title).toContain(presentations[CARD]!.title);
@@ -108,7 +118,7 @@ it.each(["de", "en", "fr"] as const)(
         expect(html.replace(/<[^>]*>/g, "")).not.toMatch(/credits?|crédits?/i);
         if (effects.length) expect(html).toContain('data-credit-amount="2"');
         for (const effect of effects) expect(text).toContain(effect.title);
-        if (opened) expect(text).toContain(opened.title);
+        if (opened) expect(text).not.toContain(opened.title);
         if (mode === "hidden" || mode === "blocked")
           expect(text).not.toContain(presentations[CARD]!.title);
         expect(text).not.toMatch(

@@ -51,6 +51,7 @@ export const cardSpec = {
     lifecycle: {
       start_of_corp_turn: [
         {
+          simultaneousResolution: { kind: "order_independent_between_copies" },
           condition: { kind: "source_fort_no_successful_run_last_runner_turn" },
           effects: [
             {

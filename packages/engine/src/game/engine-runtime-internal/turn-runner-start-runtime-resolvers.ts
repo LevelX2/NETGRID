@@ -55,10 +55,10 @@ import {
   expireTurnBoundExtraActionGrants,
 } from "./turn-action-economy-runtime";
 import {
-  automaticRunnerStartSourceId,
   hasAdditionalRunnerStartOfTurnPath,
   runnerStartOrderingCandidate,
 } from "./turn-runner-start-ordering";
+import { automaticStartSourceId } from "./turn-start-copy-ordering";
 
 type TurnRuntimePort = import("./turn-runtime-port").TurnRuntimePort;
 type TurnRunnerStartRuntimeResolvers = Pick<
@@ -325,7 +325,7 @@ export function createTurnRunnerStartRuntimeResolvers(
     const remaining = runnerStartOfTurnSourceIds(state).filter(
       (sourceId) => !resolved.has(sourceId),
     );
-    const automaticSourceId = automaticRunnerStartSourceId(
+    const automaticSourceId = automaticStartSourceId(
       remaining.map((sourceId) =>
         runnerStartOrderingCandidate(
           deps,

@@ -54,6 +54,8 @@ unterschiedliche Fortsetzungs- und Sicherheitsverträge besitzen.
 | `turn-corp-start-runtime-resolvers.ts`   | Corp-Turnstart, wiederkehrende Corp-Effekte und Virus-Counter      |
 | `turn-runner-start-runtime-resolvers.ts` | Runner-Turnstart, Delayed Access, Zufallseffekte und private Looks |
 | `turn-runner-start-ordering.ts`          | konservative Automatik und Sicherheitsgrenze für Startquellen      |
+| `turn-corp-start-ordering.ts`            | aktive Korp-Quellen und zusätzliche Startpfade für die Kopienprüfung |
+| `turn-start-copy-ordering.ts`            | gemeinsame deterministische Auswahl unabhängiger Korp-/Runner-Kopien |
 | `turn-action-economy-runtime.ts`         | bereits separierte Aktionsökonomie und Restricted-Action-Grants    |
 | `turn-start-tag-continuation.ts`         | persistierte Fortsetzung nach Tag-Präventionsfenstern              |
 
@@ -89,11 +91,12 @@ Legalität, Karten oder Zufallszähler und erscheint nur in eigenen Corp-Actions
   bestehenden RandomDrawRecords.
 - Private Corp- oder Runner-Kartenauswahlen werden nicht durch automatische
   Effektmetadaten öffentlich gemacht.
-- Mehrere Runner-Startquellen werden nur dann ohne Choice in sortierter
+- Mehrere Korp- oder Runner-Startquellen werden nur dann ohne Choice in sortierter
   Karteninstanz-Reihenfolge aufgelöst, wenn der deklarative Ability-Vertrag
   alle offenen Quellen als reihenfolgenneutrale Kopien derselben Definition
   ausweist und keine Quelle einen weiteren Startpfad besitzt. Vor jeder
   Auflösung gelten die bestehenden Fälligkeits- und Quellenprüfungen erneut.
+  Ein verschachteltes Auswahlfenster hält die Auflösung unmittelbar an.
 - Die Teilmodule enthalten keine neue Kartenregel; sie verdrahten nur die
   bereits vorhandenen Turn-Verträge.
 
@@ -131,6 +134,17 @@ nicht. Die Browserpräferenz wählt ausschließlich aus der aktuellen LegalActio
 die normalen Aktionen bilden Reihenfolge, StateHash und Replay weiterhin ab.
 
 ## Örtliche Runerfolge des letzten Runnerzugs
+
+Rechenzeit zu vermieten (706, MW-C45) deklariert
+`order_independent_between_copies` am normalen Korp-Lifecycle. Sind nur
+solche Kopien fällig, löst die gemeinsame Kopienprüfung sie ohne
+Reihenfolgefrage einzeln auf. Gemischte Quellen bleiben wählbar; nach der
+manuellen Auflösung einer anderen Quelle darf der verbleibende unabhängige
+Kopiensatz automatisch fortsetzen. Counter-Einkommen und optionale
+Agenda-Draws sind zusätzliche Pfade und erfüllen den reinen Lifecycle-Nachweis
+nicht. Die nativen Tests unter `tests/maintenance-window/cycles-for-lease/`
+prüfen zwei und drei Kopien, gemischte Quellen, öffentliche Einzelbeträge
+und deterministisches Replay.
 
 `mechanics/runner-turn-run-history.ts` führt erfolgreiche Fort-IDs in
 `GameState.runnerTurnRunHistory.current` und `.previous`. `null` bedeutet

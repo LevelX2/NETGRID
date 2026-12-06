@@ -125,7 +125,7 @@ it.each(["de", "en", "fr"] as const)(
         const text = accessibleCreditMarkup(html).replace(/<[^>]*>/g, "");
         expect(text).toContain(installation.title);
         for (const effect of effects) expect(text).toContain(effect.title);
-        if (opened) expect(text).toContain(opened.title);
+        if (opened) expect(text).not.toContain(opened.title);
         expect(text).not.toMatch(
           /Aktion ausgeführt|Auswahl aufgelöst|Action executed|Choice resolved/,
         );

@@ -24,6 +24,13 @@ export function turnStartOrderChronicleItem(
   if (!corp && !runner) return undefined;
   if (corp && runner) throw Error("chronicle_turn_start_order_side_ambiguous");
   const actor = corp ? "corp" : "runner";
+  const opened = payload.turnStartOrderOpened;
+  if (
+    !opened ||
+    opened.side !== actor ||
+    opened.stateVersion !== event.stateVersionAfter
+  )
+    throw Error("chronicle_turn_start_order_context_missing");
   let sources: string[];
   if (corp) {
     const ids = cardDefinitionIdsFromCsv(
