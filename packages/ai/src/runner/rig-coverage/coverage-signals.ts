@@ -459,9 +459,7 @@ export function uniqueCoverageGaps(
         )
       : baseSupportActions;
     const supportActions =
-      terminalRemoteCoverageThreat ||
-      fundedKnownCoverageRecovery ||
-      coverageDrawCadence.drawAvailable
+      terminalRemoteCoverageThreat || coverageDrawCadence.drawAvailable
         ? supportActionsBeforeCadence
         : {
             ...supportActionsBeforeCadence,
@@ -642,7 +640,6 @@ export function uniqueCoverageGaps(
                 ? ["runner_funded_known_coverage_recovery_draw"]
                 : []),
               ...(!terminalRemoteCoverageThreat &&
-              !fundedKnownCoverageRecovery &&
               !coverageDrawCadence.drawAvailable
                 ? [coverageDrawCadence.evidenceCode]
                 : []),
@@ -652,6 +649,10 @@ export function uniqueCoverageGaps(
           ? {
               recoveryEvidenceCodes: [
                 "runner_funded_known_coverage_recovery_draw",
+                ...(!terminalRemoteCoverageThreat &&
+                !coverageDrawCadence.drawAvailable
+                  ? [coverageDrawCadence.evidenceCode]
+                  : []),
               ],
             }
           : !terminalRemoteCoverageThreat && !coverageDrawCadence.drawAvailable

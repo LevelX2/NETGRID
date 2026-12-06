@@ -48,6 +48,20 @@ Der Plan endet, sobald:
 
 ## 2. `runner.pressure_central`
 
+Ein vollständig bekannter, bereits finanzierter Zugriffspfad ohne offene
+ICE-Folgen darf seine laufende Entwicklungsreserve verwenden. Nach den
+Engine-gequoteten Zahlungen bleiben der Mindestkreditboden, die aktuelle
+Notfallreserve, eine ausdrücklich gebundene Routenreserve und die Prerun-Quote
+maßgeblich. Das gewünschte spätere Auffüllziel wird nicht als zweite Zahlung
+verlangt. HQ und R&D erhalten für eine so zugelassene aktuelle Zugriffsroute
+dieselbe Ausführungszulassung; ein bezahlbarer HQ-Pfad wird nicht pauschal
+auf einen kostenlosen Run zurückgestuft. Ein nur möglicher künftiger
+Remote-Scorepfad sperrt normalen R&D-Druck nicht über eine zusätzliche
+Runwayreserve. Sichtbare und akute Fristen behalten ihren bestehenden Vertrag.
+Die API-Checkpoints und nativen Gegenfälle in `human-1bb4-planning.test.ts`
+und `human-1bb4-native.test.ts` prüfen Zulassung, tatsächlich bezahlten Bruch,
+Mindestliquidität, unbekanntes ICE und Replay.
+
 Öffentlich aufgedecktes, weiterhin gebundenes ICE ist kein neuer unbekannter
 Informationskontakt. Die gemeinsame Runzielquote konsumiert die von der
 Engine freigegebenen `runnerKnownIceRezQuotes` durch das strenge KI-DTO.
@@ -988,6 +1002,19 @@ müssen auch die ursprüngliche Aktions-ID und die Fenster-ID übereinstimmen.
 
 ## 3. `runner.contest_remote`
 
+Die gemeinsame Trashbewertung für bekannte erneuerbare Einkommensquellen
+verwendet den aktuellen Mindestkreditboden anstelle des gewünschten späteren
+Wirtschaftsaufbaus. Das gilt für passives Zugbeginneinkommen und profitables
+wiederholbares Aktionseinkommen aus kanonischen Kartenfunktionen. Der reale
+Trashpreis, unsichere Wirkung und eine konkret gebundene Parent-Verpflichtung
+bleiben entscheidend. Ein positiver Nutzen erlaubt weder unbezahlbare Kosten
+noch das Unterschreiten dieser tatsächlichen Reserven. Endliche gespeicherte
+Pools erhalten dadurch keinen erneuerbaren Ertrag. Vorab bewertetes Runziel
+und tatsächlicher Access verwenden denselben Mindestboden aus der aktuellen
+Economy Posture; ein bekannter Einkommens-Root bleibt damit auch vor dem
+Run ein ausführbares Denial-Ziel. Match 1bb4 D12/D139 sowie generische
+Kosten-/Reservegegenfälle prüfen beide Owner und den nativen Trash.
+
 Eine bekannte aktive, ungewartete und unbegrenzte Ein-Aktions-Rückführung
 offener Nichtagenden aus den Archives unter F&E ist bei nur einer oder zwei
 verbleibenden F&E-Karten ein konkretes Denial-Ziel. Der gemeinsame
@@ -1509,14 +1536,16 @@ gemeinsamen Rollenfamilien geprüft, einschließlich `breaker_fracter` für
 `breaker_wall`; eine identische Zweitinstallation schließt keine Geldlücke.
 
 Eine konkrete, durch bekanntes gerezztes ICE blockierte Route darf eine
-weitere Basiskarte als Antwortsuche begründen, auch nach einem Draw bei voller
-Hand. Eine passende Antwort muss im eigenen Stack möglich und ihr bekannter
+Basiskarte als Antwortsuche trotz voller Hand begründen. Eine passende Antwort
+muss im eigenen Stack möglich und ihr bekannter
 Einbaupreis zusätzlich zum Mindestkreditboden gedeckt sein. Eine passende
 Handantwort, ein leerer Stack, ein bereits erreichbarer Pfad oder ausschließlich
 unbekanntes ICE rechtfertigen diese Ausnahme nicht. Sie bleibt an den
 Coverage-Owner und dessen aktuelle Draw-Action gebunden; nach jeder privaten
-Beobachtung werden Bedarf und Angebote neu bewertet. Die allgemeine
-Vollhandrotation und die normale Zugkadenz erhalten dadurch keine Ausnahme.
+Beobachtung werden Bedarf und Angebote neu bewertet. Die normale Zugkadenz
+gilt auch für diesen finanzierten bekannten Coverage-Pfad: Ohne akute
+terminale Coverage-Frist entsteht daraus kein zweiter Draw desselben Zugs.
+Die allgemeine Vollhandrotation erhält dadurch keine Ausnahme.
 Die nativen Regressionen in `coverage-credit-draw-real-engine.test.ts`
 prüfen Engine-Ausführung, Gegenfälle und Replay.
 
