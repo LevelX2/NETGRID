@@ -11,17 +11,34 @@ export const cardSpec = {
   text: {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
-      "You may use the following abilities whenever you pay any cost or penalty. [T]: Gain [2]. [3], [T]: Gain [6]. Hidden resources are installed face down, but are put into the heap face up.",
+      "You may use the following abilities whenever you pay any cost or penalty.\n\n[T]: Gain [2].\n\n[3], [T]: Gain [6].\n\n(Hidden resources are installed face down and enter the heap face up.)",
     capabilityText: [
       {
         capabilityKey: capabilityKey("trash_source_gain_two_credits"),
-        actionLabel: "Swiss Bank Account: 2 Credits nehmen",
+        actionLabel: "Gain 2 credits",
       },
       {
         capabilityKey: capabilityKey("pay_three_trash_source_gain_six"),
-        actionLabel: "Swiss Bank Account: 6 Credits nehmen",
+        actionLabel: "Gain 6 credits",
       },
     ],
+    localizations: {
+      de: {
+        title: "Schweizer Bankkonto",
+        rulesText:
+          "Auch beim Bezahlen beliebiger Kosten oder Strafen nutzbar:\n\n[T]: Erhalte [2].\n\n[3], [T]: Erhalte [6].\n\n(Verdeckte Ressourcen werden verdeckt installiert und offen in den Heap gelegt.)",
+        capabilityText: [
+          {
+            capabilityKey: capabilityKey("trash_source_gain_two_credits"),
+            actionLabel: "2 Credits erhalten",
+          },
+          {
+            capabilityKey: capabilityKey("pay_three_trash_source_gain_six"),
+            actionLabel: "6 Credits erhalten",
+          },
+        ],
+      },
+    },
   },
   rules: {
     schemaVersion: "card-rules-v1",

@@ -1,0 +1,185 @@
+import type {
+  GameState,
+  LegalAction,
+  RunnerDrawTaxQuote,
+} from "@netgrid/shared";
+import { CARD_DEFINITIONS_BY_ID } from "../card-definitions";
+import {
+  activatedAbilityBindingForLegalAction,
+  onPlayAbilityBindingForDefinition,
+} from "./card-capability-binding";
+import { printedCostOnPlayImplementation } from "./card-implementation-runtime-shared";
+import { executeCardImplementationEffects } from "./effect-interpreter";
+import { runnerDirectDrawProjectionPayload } from "./runner-draw-projection";
+import type { ActivatedCardAbilityImplementation } from "./definition-types";
+import type { CardImplementationRuntimeDependencies } from "./card-implementation-runtime-dependency-types";
+
+export type RunnerDrawTaxQuoteDependencies = Pick<
+  CardImplementationRuntimeDependencies,
+  "gainCredits" | "spendCredits"
+> & {
+  cloneStateForQuote: (state: GameState) => GameState;
+  payCosts: (
+    state: GameState,
+    action: LegalAction,
+    cost: { clicks: number; credits: number },
+  ) => boolean;
+};
+
+/** Ordered public resource effects only. No card identity is read from the
+ * draw pile, and no future draw or tag response is executed or invented. */
+export function runnerDrawTaxQuote(
+  state: GameState,
+  action: LegalAction,
+  deps: RunnerDrawTaxQuoteDependencies,
+  activation?: { ability: ActivatedCardAbilityImplementation },
+): RunnerDrawTaxQuote | undefined {
+  if (action.side !== "runner" || (action.type !== "play_event" && !activation))
+    return;
+  const source = state.cardInstances[action.source];
+  const definition = source && CARD_DEFINITIONS_BY_ID[source.definitionId];
+  const binding =
+    definition &&
+    (activation
+      ? activatedAbilityBindingForLegalAction(definition, action)
+      : onPlayAbilityBindingForDefinition(definition));
+  const effects =
+    activation?.ability.effects ??
+    (definition && printedCostOnPlayImplementation(definition)?.effects);
+  if (
+    !effects?.some((e) => e.kind === "draw_cards") ||
+    !effects.some((e) =>
+      [
+        "gain_credits",
+        "lose_credits",
+        "gain_credits_for_runner_trash_history",
+      ].includes(e.kind),
+    )
+  )
+    return;
+  if (
+    !source ||
+    !binding ||
+    action.expiresAtStateVersion !== state.stateVersion ||
+    action.abilityRef?.sourceCardInstanceId !== action.source ||
+    action.abilityRef.sourceAbilityId !== binding.sourceAbilityId ||
+    action.payload?.cardImplementationAbilityKey !== binding.capabilityKey
+  )
+    throw Error("runner_draw_tax_quote_action_unbound");
+  const cost = {
+    clicks: action.costs.reduce((n, c) => n + (c.clicks ?? 0), 0),
+    credits: action.costs.reduce((n, c) => n + (c.credits ?? 0), 0),
+  };
+  const base = {
+    schemaVersion: 1 as const,
+    actionId: action.actionId,
+    stateVersion: state.stateVersion,
+    sourceCardInstanceId: action.source,
+    sourceDefinitionId: source.definitionId,
+    assumption: "pay_available_credits_for_direct_draw_taxes" as const,
+    creditsBeforeAction: state.runner.credits,
+    cost,
+  };
+  if (
+    state.run ||
+    state.pendingChoice ||
+    state.runnerCostPenaltySupportWindow ||
+    (!activation &&
+      action.costs.some((c) =>
+        Object.keys(c).some((k) => k !== "clicks" && k !== "credits"),
+      )) ||
+    !effects.every((e) =>
+      [
+        "gain_credits",
+        "lose_credits",
+        "gain_credits_for_runner_trash_history",
+        "draw_cards",
+      ].includes(e.kind),
+    )
+  )
+    return { ...base, complete: false, reason: "unsupported_effect_sequence" };
+  const projected = deps.cloneStateForQuote(state);
+  if (
+    !deps.payCosts(projected, structuredClone(action), cost) ||
+    projected.pendingChoice ||
+    projected.runnerCostPenaltySupportWindow
+  )
+    return { ...base, complete: false, reason: "payment_support_required" };
+  let remaining = state.runner.stack.length,
+    drawCount = 0,
+    paid = 0,
+    tags = 0,
+    ordinal = 0;
+  let sourceCount: number | undefined;
+  for (const [index, effect] of effects.entries()) {
+    if (effect.kind === "draw_cards") {
+      if (!["controller", "runner"].includes(effect.recipient))
+        return {
+          ...base,
+          complete: false,
+          reason: "unsupported_effect_sequence",
+        };
+      const draw = runnerDirectDrawProjectionPayload(
+        projected,
+        [effect.amount],
+        remaining,
+      );
+      if (
+        draw.projectedPostDrawDispositionCount > 0 &&
+        effects.filter((e) => e.kind === "draw_cards").length > 1
+      )
+        return {
+          ...base,
+          complete: false,
+          reason: "unsupported_effect_sequence",
+        };
+      const obligations =
+        draw.projectedGrossDrawCount * draw.visibleDrawTaxSourceCount;
+      const credits = Math.min(obligations, projected.runner.credits);
+      deps.spendCredits(projected, "runner", credits);
+      paid += credits;
+      tags += obligations - credits;
+      drawCount += draw.projectedGrossDrawCount;
+      remaining -= draw.projectedGrossDrawCount;
+      sourceCount = draw.visibleDrawTaxSourceCount;
+      continue;
+    }
+    const result = executeCardImplementationEffects(
+      projected,
+      {
+        sourceCardId: action.source,
+        sourceDefinitionId: source.definitionId,
+        controller: "runner",
+        effectIndexOffset: index,
+        creditGainOrdinalOffset: ordinal,
+        isEffectSuspended: () =>
+          Boolean(projected.pendingCorpCreditGainReplacement),
+        gainCredits: (side, amount, gainOrdinal, kind) =>
+          deps.gainCredits(projected, {
+            side,
+            amount,
+            kind,
+            sourceCardId: action.source,
+            sourceDefinitionId: source.definitionId,
+            gainOrdinal,
+            reason: "card_resolver",
+          }),
+      },
+      [effect],
+    );
+    ordinal = result.creditGainOrdinal;
+    if (result.suspendedAtEffectIndex !== undefined)
+      return { ...base, complete: false, reason: "credit_gain_replacement" };
+  }
+  if (sourceCount === undefined)
+    throw Error("runner_draw_tax_quote_draw_missing");
+  return {
+    ...base,
+    complete: true,
+    drawCount,
+    sourceCount,
+    projectedCreditsPaid: paid,
+    projectedTagsAdded: tags,
+    creditsAfterResourceEffectsAndTaxes: projected.runner.credits,
+  };
+}

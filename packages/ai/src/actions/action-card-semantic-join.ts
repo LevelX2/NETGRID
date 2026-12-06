@@ -381,6 +381,7 @@ function uniqueFunctionalEffects(
             effect.counterRemoval.amount,
           ]
         : null,
+      effect.rootToHqRescue ?? null,
       effect.installedCardSacrifice ?? null,
       effect.sameServerAsSource ?? null,
       effect.trashProtection

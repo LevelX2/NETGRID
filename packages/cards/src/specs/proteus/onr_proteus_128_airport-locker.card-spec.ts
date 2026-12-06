@@ -11,13 +11,26 @@ export const cardSpec = {
   text: {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
-      "[5], [T]: Search your stack for a program, and install that program, if you can. Shuffle your stack afterwards. You may use this ability during an encounter with a piece of ice. Hidden resources are installed face down, but are put into the heap face up.",
+      "[5], [T]: Search your stack for a program, and install that program, if you can. Shuffle your stack afterwards. You may use this ability during an encounter with a piece of ice.\n\n(Hidden resources are installed face down and enter the heap face up.)",
     capabilityText: [
       {
         capabilityKey: capabilityKey("search_install_program"),
-        actionLabel: "Airport Locker: Programm aus dem Stack installieren",
+        actionLabel: "Install a program from the stack",
       },
     ],
+    localizations: {
+      de: {
+        title: "Flughafenschließfach",
+        rulesText:
+          "[5], [T]: Durchsuche deinen Stack nach einem Programm und installiere es, wenn möglich. Mische deinen Stack. Auch während einer ICE-Begegnung nutzbar.\n\n(Verdeckte Ressourcen werden verdeckt installiert und offen in den Heap gelegt.)",
+        capabilityText: [
+          {
+            capabilityKey: capabilityKey("search_install_program"),
+            actionLabel: "Programm aus dem Stack installieren",
+          },
+        ],
+      },
+    },
   },
   rules: {
     schemaVersion: "card-rules-v1",

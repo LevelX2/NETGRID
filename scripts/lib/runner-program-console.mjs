@@ -28,6 +28,10 @@ export function runnerConsoleKindForCardSpec(cardSpec) {
     );
   const targets = new Set();
   const addTarget = (target) => {
+    // These native ICE specialties are all Sentries. A breaker restricted to
+    // them still belongs to the Sentry console, rather than a universal one.
+    if (["pit_bull", "hellhound", "bloodhound", "watchdog"].includes(target))
+      target = "sentry";
     if (!["code_gate", "wall", "sentry"].includes(target))
       throw Error(`RUNNER_CONSOLE_TARGET_UNSUPPORTED: ${target}`);
     targets.add(target);

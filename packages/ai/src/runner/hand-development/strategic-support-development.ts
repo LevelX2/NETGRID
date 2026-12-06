@@ -10,11 +10,13 @@ import type { RunnerRigRoleDemandInput } from "../rig-demand/runner-rig-demand-p
 import { runnerRestrictedRunCreditProfile } from "../../runtime/runner-canonical-card-facts";
 import { planInstanceIdForProposal } from "../../plans/plan-instance";
 import { conditionalBreakerStrengthModifier } from "../../actions/conditional-breaker-strength-facts";
+import { postPassCounterProfile } from "../../run-analysis/post-pass-counter-profile";
+import { postPassCounterOpportunity } from "./post-pass-counter-opportunity";
+import { costProfileForAction } from "../../actions/action-cost-timing";
 
 export function successfulRunStrengthCounter(definitionId: number | undefined) {
   const mechanic = definitionId
-    ? planningCardByDefinitionId(definitionId)?.engine
-        .virusCounter
+    ? planningCardByDefinitionId(definitionId)?.engine.virusCounter
     : undefined;
   return mechanic?.addOnSuccessfulRun?.server === "any" &&
     mechanic.addOnSuccessfulRun.counterScope.kind ===
@@ -25,6 +27,8 @@ export function successfulRunStrengthCounter(definitionId: number | undefined) {
 }
 
 function supportKind(card: VisibleCard) {
+  if (postPassCounterProfile(card.definitionId))
+    return "post_pass_strength_counter";
   if (conditionalBreakerStrengthModifier(card.definitionId))
     return "conditional_breaker_strength";
   if (successfulRunStrengthCounter(card.definitionId))
@@ -88,10 +92,13 @@ export function strategicSupportPrograms(
     );
   });
   if (!consumers.length) return [];
-  const nonNoisyConsumer = consumers.find((card) => !card.subtypes?.includes("noisy"));
+  const nonNoisyConsumer = consumers.find(
+    (card) => !card.subtypes?.includes("noisy"),
+  );
   const installedRestrictedCreditCapacity = rig.reduce(
     (sum, card) =>
-      sum + (runnerRestrictedRunCreditProfile(card.definitionId)?.capacity ?? 0),
+      sum +
+      (runnerRestrictedRunCreditProfile(card.definitionId)?.capacity ?? 0),
     0,
   );
   const ice = input.playerView.servers.flatMap((s) => s.ice);
@@ -115,15 +122,34 @@ export function strategicSupportPrograms(
   return own.gripOrHq
     .flatMap((card) => {
       const kind = supportKind(card);
+      const install =
+        kind === "post_pass_strength_counter"
+          ? input.legalActions.find(
+              (a) =>
+                a.type === "install_card" &&
+                a.source === card.instanceId &&
+                a.side === "runner" &&
+                a.expiresAtStateVersion === input.playerView.stateVersion &&
+                !a.payload?.runnerProgramTrashBeforeInstall &&
+                !a.targetRequirements.length &&
+                !a.choiceRequirements?.length,
+            )
+          : undefined;
+      const installCost =
+        kind === "post_pass_strength_counter"
+          ? install
+            ? costProfileForAction(install).creditCost
+            : undefined
+          : card.installCost;
       if (
         !kind ||
         !card.known ||
         card.type !== "program" ||
         !Number.isSafeInteger(card.memoryCost) ||
-        card.memoryCost! <= 0 ||
-        !Number.isSafeInteger(card.installCost) ||
-        card.installCost! < 0 ||
-        own.credits - card.installCost! < minimumCreditFloor
+        card.memoryCost! < 0 ||
+        !Number.isSafeInteger(installCost) ||
+        installCost! < 0 ||
+        own.credits - installCost! < minimumCreditFloor
       )
         return [];
       const copies = rig.filter(
@@ -140,21 +166,49 @@ export function strategicSupportPrograms(
       const consumer =
         kind === "recurring_breaker_credits" ? nonNoisyConsumer : consumers[0];
       if (!consumer) return [];
+      const postPass =
+        kind === "post_pass_strength_counter"
+          ? postPassCounterOpportunity(
+              input,
+              card,
+              consumers,
+              installCost!,
+              minimumCreditFloor,
+            )
+          : undefined;
+      if (kind === "post_pass_strength_counter" && !postPass) return [];
       if (kind === "conditional_breaker_strength") {
         const modifier = conditionalBreakerStrengthModifier(card.definitionId);
-        if (modifier?.kind !== "icebreaker_strength" ||
-            modifier.condition?.kind !== "encountered_ice_counter_at_least") return [];
+        if (
+          modifier?.kind !== "icebreaker_strength" ||
+          modifier.condition?.kind !== "encountered_ice_counter_at_least"
+        )
+          return [];
         const condition = modifier.condition;
         // A real, active pumping consumer and a public qualifying ICE are
         // required. Unknown ICE and merely having a counter producer in the
         // deck do not create an immediate need or spendable future savings.
-        const need = ice.some((target) => target.known && target.rezzed &&
-          (target.counters?.[condition.counterType] ?? 0) >= condition.minimum &&
-          consumers.some((breaker) => !breaker.maintenance &&
-            (target.effectiveRunQuote?.encounterStrength ?? target.strength ?? 0) > (breaker.strength ?? Infinity) &&
-            getStructuredBreakerProfileForCard(breaker.definitionId)?.coverage?.some(
-              (coverage) => coverage === "universal" || target.subtypes?.includes(coverage),
-            )));
+        const need = ice.some(
+          (target) =>
+            target.known &&
+            target.rezzed &&
+            (target.counters?.[condition.counterType] ?? 0) >=
+              condition.minimum &&
+            consumers.some(
+              (breaker) =>
+                !breaker.maintenance &&
+                (target.effectiveRunQuote?.encounterStrength ??
+                  target.strength ??
+                  0) > (breaker.strength ?? Infinity) &&
+                getStructuredBreakerProfileForCard(
+                  breaker.definitionId,
+                )?.coverage?.some(
+                  (coverage) =>
+                    coverage === "universal" ||
+                    target.subtypes?.includes(coverage),
+                ),
+            ),
+        );
         if (!need) return [];
       }
       if (kind === "recurring_breaker_credits") {
@@ -166,7 +220,12 @@ export function strategicSupportPrograms(
           return [];
       }
       const value = Math.round(
-        (90 + strategyBonus - card.installCost! * 10) / (copies + 1) - 10,
+        (90 +
+          strategyBonus -
+          installCost! * 10 -
+          (postPass?.activationCost ?? 0) * 10) /
+          (copies + 1) -
+          10,
       );
       if (value <= 0) return [];
       return [
@@ -175,9 +234,10 @@ export function strategicSupportPrograms(
           kind,
           value,
           strategyBonus,
-          installCost: card.installCost!,
+          installCost: installCost!,
+          activationCreditReserve: postPass?.activationCost ?? 0,
           memoryUnits: card.memoryCost!,
-          consumerId: consumer.instanceId,
+          consumerId: postPass?.consumerId ?? consumer.instanceId,
         },
       ];
     })
@@ -226,12 +286,12 @@ export function strategicSupportDemands(
   )) {
     if (
       kinds.has(support.kind) ||
-      support.installCost > budget ||
+      support.installCost + support.activationCreditReserve > budget ||
       demands.length >= 2
     )
       continue;
     kinds.add(support.kind);
-    budget -= support.installCost;
+    budget -= support.installCost + support.activationCreditReserve;
     const card = support.card;
     const demandId = `strategic-support:${card.instanceId}`;
     demands.push({

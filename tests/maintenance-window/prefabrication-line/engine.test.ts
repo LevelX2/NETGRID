@@ -196,7 +196,7 @@ it("separates actual marker placement from basic Advance and protects hidden tar
     expect(
       payloads.some(
         (p) =>
-          p.normalAdvanceStatus === "paid" && p.resolvedEffects?.some(e =>
+          Array.isArray(p.normalAdvanceOutcomes) && p.normalAdvanceOutcomes.some(o => o.status === "paid") && p.resolvedEffects?.some(e =>
             e.kind === "counter_change" && e.counterMutation?.counterType === "advancement" &&
             e.counterMutation.amount === 1 && e.targetCardDefinitionId === undefined),
       ),
@@ -297,7 +297,7 @@ it("binds the exact approved text, values, printing and studio revision", () => 
     rarity: "uncommon",
   });
   expect(Object.keys(cardSpec.text.localizations)).toEqual(["de"]);
-  expect(cardSpec.text.localizations.de.title).toBe("Vorfertigungslinie");
+  expect(cardSpec.text.localizations.de.title).toBe("Linie Neun");
   expect(cardSpec.engine.characteristics.numeric).toMatchObject({
     rezCost: 3,
     trashCost: 3,

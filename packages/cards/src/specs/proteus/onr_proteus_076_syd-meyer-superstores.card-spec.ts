@@ -14,8 +14,7 @@ export const cardSpec = {
     capabilityText: [
       {
         capabilityKey: capabilityKey("corp_main_trash_rezzed_ice_for_credits"),
-        actionLabel:
-          "Syd Meyer Superstores: gerezztes ICE trashen und 4 Credits erhalten",
+        actionLabel: "Trash rezzed ICE and gain 4 credits",
       },
     ],
     localizations: {
@@ -24,7 +23,9 @@ export const cardSpec = {
         rulesText: "A: Trashe ein gerezztes ICE. Erhalte [4].",
         capabilityText: [
           {
-            capabilityKey: capabilityKey("corp_main_trash_rezzed_ice_for_credits"),
+            capabilityKey: capabilityKey(
+              "corp_main_trash_rezzed_ice_for_credits",
+            ),
             actionLabel: "Gerezztes ICE trashen und 4 Credits erhalten",
           },
         ],

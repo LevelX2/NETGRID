@@ -1,6 +1,6 @@
 # Deutsche Nodes
 
-Stand: 03.12.2026
+Stand: 05.12.2026
 
 Alle 56 Korp-Nodes sind vollständig auf Deutsch gesetzt: 41 aus dem
 Originalset (308–348), elf aus Proteus und vier aus Classic. Jede Karte
@@ -8,7 +8,7 @@ bindet eine eigene Illustration und ein vollständiges deutsches Kartenbild
 mit 756 × 1056 Pixeln. Der kanonische Kartentyp bleibt `asset`; die sichtbare
 Typzeile und der gemeinsame grüne Platinenrahmen verwenden Node.
 
-[Gesamtgalerie aller 56 Karten](../../../data/card-assets/localized/de/rendered/review/nodes-complete/index.html)
+[Vergleichsgalerie aller 56 Karten](../corporation-nodes/gallery.html)
 und [Vollkarten mit Originalwerten](../../../data/card-assets/localized/de/README.md#nodes)
 binden die Ergebnisse. Die Galerie bietet Setfilter, Namenssuche,
 vergrößerte Einzelkarten und Navigation per Schaltfläche oder Pfeiltaste.
@@ -51,3 +51,10 @@ sichtbare Zahlen, Mindestschriftgrößen, mehrfache Kosten und
 Galeriebedienung sind geprüft. Alle neuen fertigen Karten wurden zusätzlich
 visuell kontrolliert. Review-HTML und Kontaktbögen sind lokale Derivate;
 die versionierten Laufzeitbilder liegen ausschließlich in `rendered/full/`.
+
+## Englische Vollkarten
+
+Alle 56 Nodes besitzen zusätzlich vollständige englische Kartenbilder mit
+denselben Illustrationen und Rahmen. Den englischen Satz, die gemeinsame
+Aktivierung und die Vergleichsgalerie führt die
+[englische Node-Bildübersicht](../corporation-nodes/README.md).

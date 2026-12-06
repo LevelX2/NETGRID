@@ -124,6 +124,8 @@ export function resolveCorpIceRezPaymentChoice(
   const original = structuredClone(continuation.rezAction);
   delete state.pendingChoice;
   complete(original, selection, continuation.runContinuation);
+  // The committed result is no longer the opening of this payment window.
+  delete original.payload?.corpIceRezPaymentChoiceOpened;
   legalAction.payload = {
     ...legalAction.payload,
     ...original.payload,

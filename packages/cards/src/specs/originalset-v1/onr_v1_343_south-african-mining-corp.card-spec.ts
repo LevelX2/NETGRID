@@ -16,7 +16,7 @@ export const cardSpec = {
         capabilityKey: capabilityKey(
           "abilities_activated_corp_main_gain_credits",
         ),
-        actionLabel: "6 Credits nehmen",
+        actionLabel: "Gain 6 credits",
       },
     ],
     localizations: {

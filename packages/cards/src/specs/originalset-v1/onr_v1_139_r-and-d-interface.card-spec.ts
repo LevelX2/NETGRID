@@ -12,6 +12,13 @@ export const cardSpec = {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
       "Whenever you access cards from R&D, access an additional card from R&D.",
+    localizations: {
+      de: {
+        title: "R&D-Schnittstelle",
+        rulesText:
+          "Immer wenn du auf Karten in R&D zugreifst, greife auf eine zusätzliche Karte in R&D zu.",
+      },
+    },
   },
   rules: {
     schemaVersion: "card-rules-v1",

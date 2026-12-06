@@ -192,6 +192,8 @@ export function ruleTextGroups(
     )
     .map((match) => ({ index: match.index, raw: match[0] }));
   matches.push(...trash);
+  const symbolicCostPrefix =
+    /(?:^|\n)[ \t]*(?:(?:A|T|\[T\]|\[(?:0|[1-9]\d*|X)\])[ \t]*[,+][ \t]*)*$/u;
   matches.push(
     ...[...text.matchAll(/\b(?:0|[1-9]\d*|X)(?=\s+(?:allgemein\s+verfügbaren?|unrestricted|weitere[nmrs]?|additional)\s+credits?\b)/giu)].map(match => ({
       index: match.index,
@@ -200,16 +202,16 @@ export function ruleTextGroups(
     })),
   );
   matches.push(
-    ...[...text.matchAll(/\bA(?=\s*[:,])/gu)]
+    ...[...text.matchAll(/\bA(?=\s*[:+,])/gu)]
       .filter((match) =>
-        /(?:^|\n)[ \t]*(?:A[ \t]*,[ \t]*)*$/u.test(text.slice(0, match.index)),
+        symbolicCostPrefix.test(text.slice(0, match.index)),
       )
       .map((match) => ({ index: match.index, raw: match[0] })),
   );
   matches.push(
-    ...[...text.matchAll(/\bT(?=\s*[:,])/gu)]
+    ...[...text.matchAll(/\bT(?=\s*[:+,])|\[T\](?=\s*[:+,])/gu)]
       .filter((match) =>
-        /(?:^|\n)[ \t]*(?:A[ \t]*,[ \t]*)*$/u.test(text.slice(0, match.index)),
+        symbolicCostPrefix.test(text.slice(0, match.index)),
       )
       .map((match) => ({ index: match.index, raw: match[0], symbol: "trash" })),
   );

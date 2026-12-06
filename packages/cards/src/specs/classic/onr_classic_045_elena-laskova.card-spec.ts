@@ -11,7 +11,14 @@ export const cardSpec = {
   text: {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
-      "Whenever you play a prep, gain an additional [1] the first time you gain bits from its effect. Only one unique card of a particular name can be in play at a time. If for some reason more than one is in play, trash all but one.",
+      "Whenever you play a prep, gain an additional [1] the first time you gain bits from its effect.\n\n(Only one unique card of each name may be in play. Trash all but one.)",
+    localizations: {
+      de: {
+        title: "Elena Laskova",
+        rulesText:
+          "Wenn du einen Prep spielst, erhalte beim ersten Creditgewinn durch dessen Effekt zusätzlich [1].\n\n(Nur eine einzigartige Karte je Name im Spiel. Bei mehreren: Trashe alle bis auf eine.)",
+      },
+    },
   },
   rules: {
     schemaVersion: "card-rules-v1",

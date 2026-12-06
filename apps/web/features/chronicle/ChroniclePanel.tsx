@@ -50,6 +50,7 @@ import {
 } from "../../app/chronicleGrouping";
 import { type DisplayVisibleCard } from "../cards/card-view-model";
 import { catalogCardPresentationsFor } from "../catalog/catalog-card-presentations";
+import type { CatalogLoadStatus } from "../catalog/catalog-types";
 import {
   serverZoneIdentityIconKind,
   ZoneIdentityIcon,
@@ -65,6 +66,10 @@ import {
   type ChronicleGroupKind,
 } from "./ChronicleEntry";
 import { publicChronicleCardDefinitionIds } from "./chronicle-public-card-ids";
+import {
+  ChronicleCardDetailContext,
+  type ChronicleCardDetailRequests,
+} from "./chronicle-card-detail-context";
 
 type CatalogCardSummary = {
   catalogCardId: CardDefinitionId;
@@ -315,7 +320,9 @@ export function ChroniclePanel({
   turnContextEvents = events,
   side,
   cardDetailsById,
+  cardDetailRequests,
   cardPresentationsById,
+  cardPresentationStatus = "ready",
   displayMode,
   detailMode,
   cardLanguage,
@@ -325,7 +332,9 @@ export function ChroniclePanel({
   turnContextEvents?: PublicGameEvent[];
   side: Side;
   cardDetailsById: Record<string, CatalogCardDetail>;
+  cardDetailRequests?: ChronicleCardDetailRequests;
   cardPresentationsById?: PublicCardPresentationsById;
+  cardPresentationStatus?: CatalogLoadStatus;
   displayMode: CardDisplayMode;
   detailMode: ChronicleDetailMode;
   cardLanguage: CardLanguage;
@@ -338,6 +347,7 @@ export function ChroniclePanel({
     () => new Set(),
   );
   const entries = useMemo(() => {
+    if (cardPresentationStatus !== "ready") return [];
     const presentationEvents = coalesceAiPumpPresentationEvents(
       coalesceForcedRezTargetPresentationEvents(events),
     );
@@ -374,6 +384,7 @@ export function ChroniclePanel({
     side,
     cardDetailsById,
     cardPresentationsById,
+    cardPresentationStatus,
     translate,
     cardLanguage,
   ]);
@@ -422,7 +433,18 @@ export function ChroniclePanel({
       </div>
       {!collapsed ? (
         <div className="chronicleList">
-          {entries.length === 0 ? (
+          {cardPresentationStatus !== "ready" ? (
+            <p
+              className="meta"
+              role={cardPresentationStatus === "error" ? "alert" : "status"}
+            >
+              {t(
+                cardPresentationStatus === "error"
+                  ? "panel.catalogLoadFailed"
+                  : "panel.catalogLoading",
+              )}
+            </p>
+          ) : entries.length === 0 ? (
             <p className="meta">{t("panel.empty")}</p>
           ) : null}
           {groupedEntries.map((group) => {
@@ -493,16 +515,20 @@ export function ChroniclePanel({
                 ) : null}
                 {!entriesCollapsed
                   ? group.entries.map((entry) => (
-                      <ChronicleEntry
+                      <ChronicleCardDetailContext.Provider
                         key={entry.item.id}
-                        item={entry.item}
-                        card={entry.card}
-                        cardReferences={entry.cardReferences}
-                        displayMode={displayMode}
-                        detailMode={detailMode}
-                        groupKind={entry.groupKind}
-                        onFocusCard={onFocusCard}
-                      />
+                        value={cardDetailRequests ?? null}
+                      >
+                        <ChronicleEntry
+                          item={entry.item}
+                          card={entry.card}
+                          cardReferences={entry.cardReferences}
+                          displayMode={displayMode}
+                          detailMode={detailMode}
+                          groupKind={entry.groupKind}
+                          onFocusCard={onFocusCard}
+                        />
+                      </ChronicleCardDetailContext.Provider>
                     ))
                   : null}
               </div>

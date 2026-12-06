@@ -8,11 +8,11 @@ import { CARD_DEFINITIONS } from "../../../packages/engine/src/card-definitions"
 it("discovers the approved Common through normal registries with its exact Studio revision and bilingual text", () => {
   expect(() => assertCardSpecContract(cardSpec)).not.toThrow();
   expect(CARD_DEFINITIONS.find((d) => d.id === 685)).toMatchObject({
-    title: "Index Tampering",
+    title: "In This Order",
     side: "runner",
     type: "event",
   });
-  expect(cardSpec.text.localizations.de.title).toBe("Indexmanipulation");
+  expect(cardSpec.text.localizations.de.title).toBe("In dieser Reihenfolge");
   expect(cardSpec.engine.characteristics.playCost).toEqual({
     kind: "fixed",
     credits: 2,

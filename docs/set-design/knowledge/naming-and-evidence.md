@@ -1,6 +1,6 @@
 # Namen, Motive und Evidenz
 
-Stand: 2026-12-02
+Stand: 2026-12-05
 
 Diese Seite konkretisiert die Namens- und Weltperspektive aus dem
 [Studiovertrag](../studio-contract.md). Für einzelne Karten führen ihre
@@ -26,6 +26,61 @@ einzelnen Karte auch die syntaktische und erzählerische Vielfalt des Sets.
 Viele verschiedene technische Komposita allein ergeben noch keine breite
 Namenspalette. Deutsche Zusammensetzungen bleiben natürliches Deutsch;
 sie werden nicht künstlich getrennt, um eine Wortzahl zu erreichen.
+
+## Verbindliche Namenspalette neuer Sets
+
+Die bevorzugte Systematik ist eine erkennbare Mischung unterschiedlicher
+Namensformen. Technische Gegenstände und Fachbegriffe stehen neben Wesen,
+Personen, Orten, Firmen, konkreten Produkten, Softwarepaketen und kurzen
+Aussprüchen. Eigene fiktive Marken und Modellbezeichnungen erhalten einen
+sichtbaren Anteil am Gesamtset, besonders bei Hardware und Programmen.
+Einzelne Ausnahmen zwischen vielen gleichartigen Funktionstiteln genügen
+für diese Vielfalt nicht. Eine feste Prozent- oder Wortzahlquote gilt nicht.
+
+Die Formen werden nach Karte und Spielwelt gewählt:
+
+- **Hardware und Programme:** erkennbare Geräte, eigene Marken, benannte
+  Produktmodelle und Softwarepakete; außerdem Werkzeuge, Metaphern und
+  individuelle Programmnamen. Modell- und Versionsnummern gehören zu einem
+  vorstellbaren Produkt und werden nicht bloß zum Verlängern angehängt.
+- **ICE:** eigenständige Sicherheitsprogramme, Wesen, Figuren, Rätsel und
+  Hindernisse mit unterscheidbarer Identität.
+- **Nodes, Upgrades und Ressourcen:** auch konkrete Firmen, Einrichtungen,
+  Orte, Kontakte und Personen mit einer passenden Tätigkeit.
+- **Agenden, Operationen und Preps:** auch Vorhaben, Szenen, Handlungen,
+  Werbesprüche, Aufforderungen und natürlich klingende Aussprüche.
+
+Diese Zuordnungen sind Gestaltungshilfen. Ein überzeugender Name darf eine
+andere Form verwenden. Zusammenhang entsteht durch Welt, Motiv und Funktion;
+die Titel sollen unterschiedliche Rhythmen und Perspektiven besitzen.
+Eine Reihe technischer Komposita wird ebenso überarbeitet wie eine Reihe
+gleich gebauter Aussprüche oder austauschbarer Marke-Modell-Kombinationen.
+Gute bestehende Titel bleiben erhalten, wenn sie die Palette sinnvoll ergänzen.
+
+## Namen aus der Funktion entwickeln
+
+1. Benenne die tatsächliche Funktion und die prägende Entscheidung der Karte:
+   Was geschieht, wodurch und mit welcher Folge?
+2. Stelle dir den zugehörigen Gegenstand, Vorgang, Ort oder Charakter in der
+   Spielwelt vor. Die Mechanik kann eine technische oder metaphorische
+   Entsprechung erhalten; der Titel muss den Regeltext nicht nacherzählen.
+3. Wähle eine passende Namensform auch anhand des übrigen Sets. Wo bereits
+   viele Funktionsbegriffe stehen, suche bewusst eine konkrete Produkt-,
+   Figuren-, Orts- oder Szenenidee. Eine neue Marke oder Figur wird als
+   eigene Fiktion kenntlich gemacht, nicht als bestehende Geschichte behauptet.
+4. Erkläre in der Namensherleitung das konkrete Motiv, die Wortwahl und den
+   Zusammenhang mit der Funktion. Prüfe dabei, ob der Titel eine ganz andere
+   zentrale Wirkung erwarten lässt. Ein überzeugendes Motiv ist wichtiger
+   als die wörtliche Abbildung jeder Zahl oder Nebenfähigkeit.
+5. Prüfe Deutsch und Englisch eigenständig auf natürlichen Klang,
+   Wiedererkennbarkeit und Verwechslungen im lokalen Gesamtbestand. Eigene
+   Marken und Produktnamen dürfen in beiden Sprachen gleich bleiben.
+
+Die Namensprüfung beurteilt anschließend die einzelne Karte und die
+Gesamtpalette. Sie benennt konkret, welche Form die Karte ergänzt und wo
+Wortfamilien, Klang oder Satzbau bereits zu häufig wiederkehren. Diese
+Prüfung gehört zur vorhandenen Design- und Namensarbeit und erzeugt keine
+zusätzliche Freigaberunde.
 
 Der jeweilige Setbrief und die gebundene Entwurfsquelle führen die aktuelle
 Terminologie und den Mechanikzuschnitt. Einzelne Setmechaniken sind keine

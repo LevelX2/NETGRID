@@ -14,38 +14,6 @@ export type CorpHostedCreditBankProfile = Readonly<{
   payoutTiming: "action" | "start_of_corp_turn";
 }>;
 
-/** Only a direct, unconditional liquid payout; no pool, threshold or choice. */
-export function corpUnconditionalScoreCreditGain(
-  definitionId: number | undefined,
-): number | undefined {
-  const card = planningCard(definitionId);
-  const effect = card?.engine.scoredAgenda;
-  if (card?.side !== "corp" || card.cardType !== "agenda")
-    return undefined;
-  // A threshold, pool, choice or other compound scored effect is not a
-  // certificate of an unconditional liquid end-of-score balance.
-  if (
-    effect &&
-    (effect.kind !== "gain_credits_on_score" ||
-      effect.recipient !== "corp" ||
-      !positiveSafeInteger(effect.amount))
-  )
-    return undefined;
-  let payout = effect?.amount ?? 0;
-  for (const lifecycle of card.engine.lifecycle?.on_score ?? []) {
-    if (lifecycle.kind === "add_bad_publicity") continue;
-    if (
-      lifecycle.kind !== "gain_credits" ||
-      (lifecycle.recipient !== "corp" &&
-        lifecycle.recipient !== "controller") ||
-      !positiveSafeInteger(lifecycle.amount)
-    )
-      return undefined;
-    payout += lifecycle.amount;
-  }
-  return positiveSafeInteger(payout) ? payout : undefined;
-}
-
 export function corpConditionalScoreCreditProfile(
   definitionId: number | undefined,
 ): CorpConditionalScoreCreditProfile | undefined {
@@ -174,8 +142,7 @@ export function corpRezHostedCreditPayoutProfile(
   if (
     planning?.side !== "corp" ||
     planning.cardType !== "asset" ||
-    (installing &&
-      (planning.engine.lifecycle?.on_install?.length ?? 0) > 0) ||
+    (installing && (planning.engine.lifecycle?.on_install?.length ?? 0) > 0) ||
     !effects?.length ||
     !effects.every(
       (effect) =>
@@ -190,37 +157,34 @@ export function corpRezHostedCreditPayoutProfile(
       sum + (effect.kind === "add_hosted_credits" ? effect.amount : 0),
     0,
   );
-  const payouts = (planning.engine.abilities ?? []).flatMap(
-    (ability) => {
-      const effect = ability.effects.find(
-        (effect) => effect.kind === "take_hosted_credits",
-      );
-      return ability.kind === "activated" &&
-        ability.timing === "corp_main" &&
-        ability.effects.every(
-          (other) =>
-            other === effect || other.kind === "trash_source_when_empty",
-        ) &&
-        ability.costs.length === 1 &&
-        ability.costs[0]?.kind === "action" &&
-        ability.costs[0].amount === 1 &&
-        ability.condition?.kind === "source_has_hosted_credits" &&
-        effect?.kind === "take_hosted_credits" &&
-        effect.source === "source" &&
-        effect.recipient === "controller" &&
-        effect.mode === "up_to_amount_if_available" &&
-        positiveSafeInteger(effect.amount)
-        ? [
-            {
-              payoutCredits: effect.amount,
-              trashesWhenEmpty: ability.effects.some(
-                (other) => other.kind === "trash_source_when_empty",
-              ),
-            },
-          ]
-        : [];
-    },
-  );
+  const payouts = (planning.engine.abilities ?? []).flatMap((ability) => {
+    const effect = ability.effects.find(
+      (effect) => effect.kind === "take_hosted_credits",
+    );
+    return ability.kind === "activated" &&
+      ability.timing === "corp_main" &&
+      ability.effects.every(
+        (other) => other === effect || other.kind === "trash_source_when_empty",
+      ) &&
+      ability.costs.length === 1 &&
+      ability.costs[0]?.kind === "action" &&
+      ability.costs[0].amount === 1 &&
+      ability.condition?.kind === "source_has_hosted_credits" &&
+      effect?.kind === "take_hosted_credits" &&
+      effect.source === "source" &&
+      effect.recipient === "controller" &&
+      effect.mode === "up_to_amount_if_available" &&
+      positiveSafeInteger(effect.amount)
+      ? [
+          {
+            payoutCredits: effect.amount,
+            trashesWhenEmpty: ability.effects.some(
+              (other) => other.kind === "trash_source_when_empty",
+            ),
+          },
+        ]
+      : [];
+  });
   return payouts.length === 1 &&
     positiveSafeInteger(poolCredits) &&
     poolCredits > payouts[0]!.payoutCredits
@@ -277,9 +241,7 @@ export function corpScoreHostedCreditPayoutProfile(
 }
 
 function planningCard(definitionId: number | undefined) {
-  return definitionId
-    ? planningCardByDefinitionId(definitionId)
-    : undefined;
+  return definitionId ? planningCardByDefinitionId(definitionId) : undefined;
 }
 
 function positiveSafeInteger(value: unknown): value is number {

@@ -3,16 +3,22 @@ import { capabilityKey, cardDefinitionId, type CardSpec } from "../..";
 export const cardSpec = {
   schemaVersion: "card-spec-v1",
   identity: {
-    cardDefinitionId: cardDefinitionId(
-      144,
-    ),
+    cardDefinitionId: cardDefinitionId(144),
     title: "Enterprise, Inc., Shields",
     side: "runner",
     cardType: "program",
   },
   text: {
     schemaVersion: "canonical-card-text-v1",
-    rulesText: "[1]: Prevent up to 2 Net damage. [1]: Prevent 1 brain damage.",
+    rulesText:
+      "[1]: Prevent up to 2 Net damage.\n\n[1]: Prevent 1 brain damage.",
+    localizations: {
+      de: {
+        title: "Enterprise-Schutzschilde",
+        rulesText:
+          "[1]: Verhindere bis zu 2 Netzwerkschaden.\n\n[1]: Verhindere 1 Hirnschaden.",
+      },
+    },
   },
   rules: {
     schemaVersion: "card-rules-v1",

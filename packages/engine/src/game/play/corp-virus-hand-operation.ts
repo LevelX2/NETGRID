@@ -22,6 +22,7 @@ import {
 import { fixedPlayCostCredits } from "../payment/play-cost";
 import { drawCorpCards } from "../state/draw-random";
 import { definitionFor, mustServer } from "../state/card-server-lookup";
+import { cloneGameStateForAction } from "../apply-action-state";
 type OperationActionBuilder = (
   state: GameState,
   side: "corp",
@@ -139,6 +140,11 @@ export function corpVirusHandOperationActions(
         capability.capabilityKey,
       ),
     };
+    const stateBeforeDraw = target ? cloneGameStateForAction(state) : state;
+    // Use the mutation owner on an isolated predecessor; never predict the
+    // subsequently drawn identities or mutate the live action's event payload.
+    if (target)
+      purgeCorpVirusLocation(stateBeforeDraw, structuredClone(action), target);
     action.payload = {
       ...action.payload,
       ...corpZoneTransitionProjectionPayload(
@@ -151,6 +157,7 @@ export function corpVirusHandOperationActions(
           target
             ? "purge_location_then_draw"
             : "draw_then_bottom_one_hq_into_rd",
+          stateBeforeDraw,
         ),
       ),
     };

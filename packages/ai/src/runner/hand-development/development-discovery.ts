@@ -53,7 +53,7 @@ import { runnerInstallTaxTarget } from "./ice-install-tax-target";
 import { assessPassiveStrengthInvestment } from "./passive-strength-investment";
 import { assessRunStrengthStock } from "./run-strength-stock";
 import { assessPostBreakDerezDevelopment } from "./post-break-derez-development";
-import { assessSuccessfulRunCounterDevelopment } from "./successful-run-counter-development";
+import { assessConditionalStrengthSupportDevelopment } from "./conditional-strength-support-development";
 import { assessConditionalBreakerStrengthDevelopment } from "./conditional-breaker-strength-development";
 
 export function buildRunnerCardDevelopmentSignals({
@@ -150,7 +150,7 @@ export function buildRunnerCardDevelopmentSignals({
         runTargets,
         economy,
       );
-      const successCounterInvestment = assessSuccessfulRunCounterDevelopment(
+      const counterInvestment = assessConditionalStrengthSupportDevelopment(
         input,
         evaluation,
         runTargets,
@@ -162,13 +162,17 @@ export function buildRunnerCardDevelopmentSignals({
         runTargets,
         economy,
       );
-      const conditionalStrengthInvestment = assessConditionalBreakerStrengthDevelopment(
-        input, evaluation, runTargets, economy,
-      );
+      const conditionalStrengthInvestment =
+        assessConditionalBreakerStrengthDevelopment(
+          input,
+          evaluation,
+          runTargets,
+          economy,
+        );
       const strengthInvestment =
         conditionalStrengthInvestment ??
         derezInvestment ??
-        successCounterInvestment ??
+        counterInvestment ??
         assessPassiveStrengthInvestment(
           input,
           evaluation,
@@ -626,8 +630,8 @@ export function buildRunnerCardDevelopmentSignals({
               : ("execute" as const),
           ...(strengthInvestment?.admitted
             ? {
-                purposeCode: successCounterInvestment?.admitted
-                  ? "prepare_successful_run_strength_counters"
+                purposeCode: counterInvestment?.admitted
+                  ? counterInvestment.purposeCode
                   : derezInvestment?.admitted
                     ? "prepare_post_break_derez"
                     : evaluation.hostedBreakerDevelopment?.admitted
