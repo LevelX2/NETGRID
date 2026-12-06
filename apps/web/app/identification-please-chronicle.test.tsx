@@ -22,6 +22,7 @@ import { formatChronicleEvent, type ChronicleTranslate } from "./chronicle";
 import de from "../messages/de.json";
 import en from "../messages/en.json";
 import fr from "../messages/fr.json";
+import { accessibleCreditMarkup } from "../test-utils/credit-markup";
 const messages = { de, en, fr };
 it.each(["de", "en", "fr"] as const)(
   "renders native toll choices and every outcome in %s from both sides",
@@ -115,7 +116,7 @@ it.each(["de", "en", "fr"] as const)(
               />
             </IntlProvider>,
           );
-          const text = html
+          const text = accessibleCreditMarkup(html)
             .replace(/<[^>]*>/g, "")
             .replace(/&#x27;/g, "'")
             .replace(/&amp;/g, "&");
