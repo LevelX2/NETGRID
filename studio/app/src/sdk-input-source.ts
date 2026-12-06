@@ -45,17 +45,14 @@ function verifyInput(input: AgentInput): void {
 }
 
 export function materializeInputSource(
-  repository: string,
+  dataDirectory: string,
   input: AgentInput,
 ): InputSourceBinding {
   verifyInput(input);
-  const directory = path.resolve(
-    repository,
-    "data/local/set-design-studio/sdk-input-sources",
-  );
+  const directory = path.resolve(dataDirectory, "sdk-input-sources");
   mkdirSync(directory, { recursive: true });
   const relativeDirectory = path.relative(
-    realpathSync(repository),
+    realpathSync(dataDirectory),
     realpathSync(directory),
   );
   ensure(
@@ -63,7 +60,7 @@ export function materializeInputSource(
       !relativeDirectory.startsWith("..") &&
       !path.isAbsolute(relativeDirectory),
     "SDK_INPUT_SOURCE_PATH",
-    "Quellenverzeichnis liegt nicht im eigenen Checkout.",
+    "Quellenverzeichnis liegt nicht im gebundenen Studio-Datenverzeichnis.",
     409,
   );
   const sourceFile = path.join(directory, `${input.task.inputHash}.json`);
@@ -103,10 +100,7 @@ export function inputSourceConfiguration(
     required: true,
     command: process.execPath,
     args: [
-      path.resolve(
-        repository,
-        "tools/set-design-studio/src/sdk-input-source-server.mjs",
-      ),
+      path.resolve(repository, "studio/app/src/sdk-input-source-server.mjs"),
       binding.sourceFile,
       binding.fileSHA256,
       binding.taskId,

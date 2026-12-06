@@ -1,6 +1,12 @@
 import assert from "node:assert/strict";
 import { createHash, randomUUID } from "node:crypto";
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import {
+  copyFileSync,
+  mkdirSync,
+  mkdtempSync,
+  rmSync,
+  writeFileSync,
+} from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -76,6 +82,18 @@ function fixture(t: TestContext, withReferences = false, production = false) {
   };
   if (withReferences) {
     source.repository = path.join(directory, "source");
+    const catalog = path.join(
+      source.repository,
+      "docs/architecture/card-rules/card-authoring-sources.json",
+    );
+    mkdirSync(path.dirname(catalog), { recursive: true });
+    copyFileSync(
+      path.join(
+        repository,
+        "docs/architecture/card-rules/card-authoring-sources.json",
+      ),
+      catalog,
+    );
     const references = [
       { title: "Reference Upgrade", side: "corp", cardType: "upgrade" },
       { title: "Other Upgrade", side: "corp", cardType: "upgrade" },

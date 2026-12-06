@@ -303,6 +303,8 @@ export type Command = {
     | "pause_project"
     | "cancel_project"
     | "set_project_concurrency"
+    | "rebind_production_repository"
+    | "relocate_studio_storage"
     | "start"
     | "pause"
     | "cancel"

@@ -130,7 +130,7 @@ test("Studioqualität erhält den ausgeführten Quellenserver vollständig im ge
   const environment = selected!.input.environment as {
     sources: { path: string; body: string }[];
   };
-  const serverPath = "tools/set-design-studio/src/sdk-input-source-server.mjs";
+  const serverPath = "studio/app/src/sdk-input-source-server.mjs";
   const servers = environment.sources.filter(
     (source) => source.path === serverPath,
   );

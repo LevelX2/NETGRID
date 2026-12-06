@@ -64,12 +64,12 @@ export class StudioController {
     this.adapter = adapter;
     this.repository = repository;
     this.onChange = onChange;
-    const directory = path.join(this.repository, "tools/set-design-studio/src");
+    const directory = path.join(this.repository, "studio/app/src");
     this.environmentSources = readdirSync(directory)
       .filter((name) => name.endsWith(".ts") || name.endsWith(".mjs"))
       .sort()
       .map((name) => ({
-        path: `tools/set-design-studio/src/${name}`,
+        path: `studio/app/src/${name}`,
         body: readFileSync(path.join(directory, name), "utf8"),
       }));
   }

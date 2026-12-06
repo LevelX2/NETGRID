@@ -1,21 +1,22 @@
 import path from "node:path";
 import { networkInterfaces } from "node:os";
+import { readFileSync } from "node:fs";
+import { randomUUID } from "node:crypto";
 import {
   createStudioNetworkAccess,
   type StudioLanAccess,
 } from "./network-access.ts";
 import { fileURLToPath } from "node:url";
-import { importSources, loadRoles, runtimeRevision } from "./sources.ts";
+import { importSources, loadRoles } from "./sources.ts";
 import type { Snapshot } from "./contracts.ts";
-import { projectTargetFromBrief } from "./assignment.ts";
-import { StudioStore } from "./store.ts";
 import { CodexAdapter } from "./adapter.ts";
 import { StudioController } from "./controller.ts";
 import { createStudioServer } from "./server.ts";
 import { ensure, StudioError } from "./validation.ts";
 import { assertExecutionSupported, discoverModels } from "./execution.ts";
-import { loadCardReferences } from "./reference-cards.ts";
 import { loadAuthoringSources } from "./authoring-sources.ts";
+import { resolveStudioPaths } from "./paths.ts";
+import { openStudioStore } from "./bootstrap.ts";
 
 const packageDirectory = path.resolve(
   path.dirname(fileURLToPath(import.meta.url)),
@@ -34,6 +35,15 @@ try {
   const sourceRepository = path.resolve(
     option("source-repository", repository),
   );
+  const storage = resolveStudioPaths(repository, {
+    studioRoot: option("studio-root", path.join(repository, "studio")),
+    ...(args.includes("--database")
+      ? { database: option("database", "") }
+      : {}),
+    ...(args.includes("--workspace-root")
+      ? { workspaceRoot: option("workspace-root", "") }
+      : {}),
+  });
   if (command === "inspect-authoring") {
     console.log(
       JSON.stringify(loadAuthoringSources(sourceRepository), null, 2),
@@ -74,6 +84,34 @@ try {
         2,
       ),
     );
+  } else if (command === "relocate-storage") {
+    const bindingFile = option("bindings", "");
+    ensure(
+      bindingFile,
+      "INVALID_OPTION",
+      "Der Speicherumzug benötigt seine geprüften Auftragsbindungen.",
+      422,
+    );
+    const { store } = openStudioStore(repository, sourceRepository, storage);
+    try {
+      store.command({
+        idempotencyKey: randomUUID(),
+        expectedRevision: store.executionState().revision,
+        command: "relocate_studio_storage",
+        payload: JSON.parse(readFileSync(path.resolve(bindingFile), "utf8")),
+      });
+      console.log(
+        JSON.stringify({
+          event: "studio.storage_relocated",
+          database: storage.database,
+          orders: store
+            .basicDesignState()
+            .sessions.filter((session) => session.production).length,
+        }),
+      );
+    } finally {
+      store.close();
+    }
   } else if (command === "serve") {
     const port = Number(option("port", "4891"));
     ensure(
@@ -84,12 +122,7 @@ try {
       "INVALID_PORT",
       "Freier Studioport zwischen 1024 und 65535 erforderlich; NETGRID-Standardports sind gesperrt.",
     );
-    const file = path.resolve(
-      option(
-        "database",
-        path.join(repository, "data/local/set-design-studio.sqlite"),
-      ),
-    );
+    const file = storage.database;
     const lanAddress = option("lan-address", "");
     const lanPrefix = option("lan-prefix-length", "");
     let lan: StudioLanAccess | undefined;
@@ -118,37 +151,37 @@ try {
       lan = { address: lanAddress, prefixLength };
     }
     const network = createStudioNetworkAccess(port, lan);
-    const bundle = importSources(sourceRepository);
-    const cardReferences = loadCardReferences(bundle);
-    const roles = loadRoles(repository, { sourceRepository });
+    const { store, bundle, roles } = openStudioStore(
+      repository,
+      sourceRepository,
+      storage,
+    );
     const models = await discoverModels();
     for (const role of roles)
       assertExecutionSupported(role.execution, models, role.name);
-    const store = new StudioStore(file, bundle, roles, {
-      runtimeRevision: runtimeRevision(repository),
-      production: {
-        runtimeRepository: repository,
-        workspaceRoot: path.join(path.dirname(file), "production"),
-      },
-      cardReferences,
-      projectTarget: projectTargetFromBrief(bundle.setBrief),
-      designDefaults: (() => {
-        const sourcePath = "docs/set-design/knowledge/set-design-defaults.md";
-        const source = bundle.authoringSources.find(
-          (entry) => entry.sourcePath === sourcePath,
-        );
-        ensure(
-          source,
-          "CARD_AUTHORING_SOURCE_MISSING",
-          "Gemeinsame Designvorgaben fehlen im gebundenen Quellenkatalog.",
-          422,
-        );
-        return { sourcePath, body: source.body, hash: source.hash };
-      })(),
-    });
+    ensure(
+      store
+        .basicDesignState()
+        .sessions.every(
+          (session) =>
+            !session.production ||
+            (session.production.dataDirectory === storage.dataDirectory &&
+              session.production.runtimeRepository === repository &&
+              session.production.workspace ===
+                path.join(
+                  storage.workspaceRoot,
+                  `studio-production-${session.id}`,
+                ) &&
+              session.production.jobDirectory ===
+                path.join(storage.dataDirectory, "jobs", session.id)),
+        ),
+      "STUDIO_STORAGE_RELOCATION_REQUIRED",
+      "Gespeicherte Produktionspfade müssen vor dem Start ausdrücklich an das Studio-Datenverzeichnis gebunden werden.",
+      409,
+    );
     const controller = new StudioController(
       store,
-      new CodexAdapter(repository),
+      new CodexAdapter(repository, storage.dataDirectory),
       repository,
     );
     const http = createStudioServer(
@@ -265,7 +298,7 @@ try {
     );
   } else
     throw new Error(
-      `Unbekanntes Kommando ${command}. Verfügbar: serve, status, inspect-sources, inspect-authoring, models, inspect-execution.`,
+      `Unbekanntes Kommando ${command}. Verfügbar: serve, status, inspect-sources, inspect-authoring, models, inspect-execution, relocate-storage.`,
     );
 } catch (error) {
   console.error(

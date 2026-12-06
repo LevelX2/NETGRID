@@ -33,7 +33,6 @@ export function createStudioServer(
     network?: StudioNetworkAccess;
   } = {},
 ) {
-  const runtimeRepository = path.resolve(webDirectory, "../../..");
   const artDirectory =
     options.artDirectory ??
     path.join(
@@ -42,14 +41,11 @@ export function createStudioServer(
     );
   const evidenceFile =
     options.evidenceFile ??
-    path.join(
-      runtimeRepository,
-      "data/local/set-design-studio/external-card-evidence.json",
-    );
+    path.join(controller.store.dataDirectory, "external-card-evidence.json");
   const network = options.network ?? createStudioNetworkAccess(port);
   const cardPreviewDirectory =
     options.cardPreviewDirectory ??
-    path.join(runtimeRepository, "data/local/set-design-studio/card-previews");
+    path.join(controller.store.dataDirectory, "card-previews");
   const sessions = new Map<string, string>();
   const clients = new Set<ServerResponse>();
   let lastRevision = -1;

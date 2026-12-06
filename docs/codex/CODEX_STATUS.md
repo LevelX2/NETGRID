@@ -988,6 +988,15 @@ Führend ist
 
 ## Designstudio
 
+Studioquellen, installierter Server und dauerhafte Daten sind unter
+`studio/` im primären NETGRID-Verzeichnis gebündelt: `app/`,
+`runtime/active/`, `data/`, `logs/` und `cache/`. Produktionsarbeitskopien
+liegen getrennt im normalen NETGRID-Worktreeverzeichnis; ihre Auftragsdaten
+bleiben unter `studio/data/jobs/` erhalten. Der normale Starter verwendet die
+installierte Programmfassung, Entwicklungsstarts eine eigene Datenablage
+und einen eigenen Port. Kartenläufe können an einen gemeinsamen Set-Worktree
+gebunden bleiben; die spätere Integration nach `main` ist ein eigener Schritt.
+
 Das lokale Studio ordnet Grunddesign, Umsetzung und Kartenpool nach Set.
 Unabhängige Kartenaufträge teilen drei Worker; Freigaben bleiben im
 Grunddesign und entfernen die übergebene Karte aus dieser Ansicht.

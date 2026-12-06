@@ -17,7 +17,7 @@ import {
 import {
   readAuthoringCatalog,
   renderingSourcePaths,
-} from "../tools/set-design-studio/src/authoring-sources.ts";
+} from "../studio/app/src/authoring-sources.ts";
 
 const root = fileURLToPath(new URL("../", import.meta.url));
 const sourceSets = ["originalset-v1", "proteus", "classic"];

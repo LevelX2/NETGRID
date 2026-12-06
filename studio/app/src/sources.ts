@@ -346,7 +346,7 @@ export function loadRoles(
   });
 }
 export function runtimeRevision(repository: string): string {
-  const base = "tools/set-design-studio";
+  const base = "studio/app";
   const paths = [
     `${base}/package-lock.json`,
     ...readdirSync(path.join(repository, base, "src"))
