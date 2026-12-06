@@ -1,4 +1,5 @@
 import { isRemoteServerId } from "@netgrid/shared";
+import { corpRezStateCostOpportunity } from "../corp/defense/rez-state-cost-opportunity";
 import {
   isCardDefinitionId,
   type AiDecisionInput,
@@ -37,6 +38,7 @@ import {
 } from "../corp/defense/ice-rez-payment-current";
 
 export type CorpExactIceRezRouteProjection = Readonly<{
+  stateCostOpportunity?: { exposureLoss: number };
   iceRezPayment?: CorpDefenseIceRezPayment;
   actionId: string;
   sourceCardInstanceId: string;
@@ -163,7 +165,18 @@ export function projectExactCorpIceRezRoute(
   if (action?.corpIceRezPaymentQuote !== undefined && !payment)
     return undefined;
   const route = projectExactCorpIceRezRouteFacts(params);
-  return route && payment ? { ...route, iceRezPayment: payment } : route;
+  const opportunity =
+    payment?.quote.derezDiscount && action
+      ? corpRezStateCostOpportunity(params.input, action)
+      : undefined;
+  if (payment?.quote.derezDiscount && !opportunity) return;
+  return route && payment
+    ? {
+        ...route,
+        iceRezPayment: payment,
+        ...(opportunity ? { stateCostOpportunity: opportunity } : {}),
+      }
+    : route;
 }
 
 function projectExactCorpIceRezRouteFacts(params: {

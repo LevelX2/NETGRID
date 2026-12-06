@@ -1,8 +1,12 @@
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
-import { writeFileSync } from "node:fs";
+import { mkdirSync, writeFileSync } from "node:fs";
+import path from "node:path";
 import { test } from "node:test";
-import { normalCardImplementations } from "../src/normal-card-implementations.ts";
+import {
+  normalCardImplementations,
+  registeredSetPrintings,
+} from "../src/normal-card-implementations.ts";
 import { normalImplementationFixture } from "./normal-card-implementation-fixture.ts";
 
 test("normale registrierte Codepräsenz benötigt weder eine externe Registry noch Prüf-/Spielarchive", (t) => {
@@ -24,6 +28,55 @@ test("normale registrierte Codepräsenz benötigt weder eine externe Registry no
   });
   assert.equal(Object.hasOwn(result.records[0]!, "checks"), false);
   assert.equal(Object.hasOwn(result.records[0]!, "games"), false);
+});
+
+test("Originalimport und Studio-Karte teilen ein registriertes Zusatzset ohne fremde Setbindung", (t) => {
+  const f = normalImplementationFixture(t);
+  const studioPath =
+    "packages/cards/src/specs/chrysalid-matrix/cm_c015_mother-hen.card-spec.ts";
+  const originalPath =
+    "packages/cards/src/specs/chrysalid-matrix/cm_c023_accounting-firewall.card-spec.ts";
+  const studio = f.body
+    .replaceAll('"maintenance-window"', '"chrysalid-matrix"')
+    .replace("cardDefinitionId(625)", "cardDefinitionId(1015)")
+    .replaceAll("MW-R17", "CM-C015");
+  const original = studio
+    .replace("cardDefinitionId(1015)", "cardDefinitionId(1023)")
+    .replaceAll("studio:", "original:")
+    .replaceAll("CM-C015", "CM-C023")
+    .replaceAll(
+      "maintenance_window_pilot_005_service-retainer",
+      "chrysalid_matrix_cm-c023",
+    );
+  mkdirSync(path.dirname(path.join(f.repository, studioPath)), {
+    recursive: true,
+  });
+  writeFileSync(path.join(f.repository, studioPath), studio);
+  writeFileSync(path.join(f.repository, originalPath), original);
+  writeFileSync(
+    f.index,
+    f.indexText([
+      { cardDefinitionId: 1015, sourcePath: studioPath },
+      { cardDefinitionId: 1023, sourcePath: originalPath },
+    ]),
+  );
+  const records = normalCardImplementations(f.repository, [f.revision], {
+    kind: "set",
+    setId: "chrysalid-matrix",
+  }).records;
+  assert.equal(records.length, 1);
+  assert.equal(records[0]!.setId, "chrysalid-matrix");
+  assert.equal(records[0]!.cardDefinitionId, 1015);
+  assert.deepEqual(
+    registeredSetPrintings(f.repository, "chrysalid-matrix").map(
+      (card) => card.definitionId,
+    ),
+    [1015, 1023],
+  );
+  assert.deepEqual(
+    normalCardImplementations(f.repository, [f.revision]).records,
+    [],
+  );
 });
 
 test("eine nicht registrierte Datei wird erst durch den aktuellen generierten Importindex sichtbar", (t) => {

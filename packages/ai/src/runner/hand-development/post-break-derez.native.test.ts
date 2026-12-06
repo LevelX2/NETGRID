@@ -12,6 +12,7 @@ import {
 import {
   toRunnerTurn,
   scoreCorpAgendaForTest,
+  breakCurrentSubroutine,
 } from "../../../../engine/src/test-fixtures/mechanic-smoke-fixtures";
 import { RealEngineFixtureBuilder } from "../../evaluation/real-engine-fixture-builder";
 import { buildAiDecisionInput } from "../../runtime/ai-decision-input";
@@ -22,19 +23,32 @@ import { releaseAiMatchRuntime } from "../../runtime/match-runtime-memory";
 import { evaluateRunnerHandDevelopment } from "./hand-development-evaluation";
 import { assessPostBreakDerezDevelopment } from "./post-break-derez-development";
 import fixture from "./fixtures/wartungsfenster-test-decks.json";
-import { postPassDerezLeavesRemainingIceUnchanged } from "../../run-analysis/post-break-derez-profile";
 
 afterEach(() => {
   resetResidentPlanPortfolioMemory();
   releaseAiMatchRuntime("native-post-break-derez");
 });
-function initial(credits = 20) {
+function initial(
+  credits = 20,
+  sourceDefinitionId = 686,
+  relativeInner = false,
+) {
   const state = toRunnerTurn(
     createGameAfterSetup({
       seed: "native-derez-readiness",
       matchId: "native-post-break-derez",
-      runnerDeck: fixture.decks.runner as DeckDefinition,
-      corpDeck: fixture.decks.corp as DeckDefinition,
+      runnerDeck: {
+        ...fixture.decks.runner,
+        cards: fixture.decks.runner.cards.map((c) =>
+          c.id === 686 ? { ...c, id: sourceDefinitionId } : c,
+        ),
+      } as DeckDefinition,
+      corpDeck: {
+        ...fixture.decks.corp,
+        cards: fixture.decks.corp.cards.map((c) =>
+          relativeInner && c.id === 622 ? { ...c, id: 79 } : c,
+        ),
+      } as DeckDefinition,
     }),
   );
   RealEngineFixtureBuilder.forState(state)
@@ -46,7 +60,7 @@ function initial(credits = 20) {
     .withRunnerProgramInstalled(629)
     .withRunnerProgramInstalled(630)
     .withRunnerProgramInstalled(631)
-    .withRunnerCardInGrip(686)
+    .withRunnerCardInGrip(sourceDefinitionId)
     .withRunnerCardInGrip(643)
     .withRunnerCardInGrip(644)
     .withRunnerCardInGrip(650)
@@ -60,10 +74,21 @@ function initial(credits = 20) {
   expect(validateGameState(state).ok).toBe(true);
   return state;
 }
-function input(state: GameState, side: "runner" | "corp" = "runner") {
+function input(
+  state: GameState,
+  side: "runner" | "corp" = "runner",
+  sourceDefinitionId = 686,
+) {
   const value = buildAiDecisionInput(state, side, {
     difficulty: "hard",
-    ownDeckSnapshot: fixture.snapshots[side] as AiDeckStrategyDeckSnapshot,
+    ownDeckSnapshot: {
+      ...fixture.snapshots[side],
+      cards: fixture.snapshots[side].cards.map((c) =>
+        side === "runner" && c.cardId === 686
+          ? { ...c, cardId: sourceDefinitionId }
+          : c,
+      ),
+    } as AiDeckStrategyDeckSnapshot,
   });
   Object.assign(value, buildAiDecisionInputDto(value));
   expect(value.playerView.opponent).not.toHaveProperty("gripOrHq");
@@ -85,8 +110,12 @@ function apply(
   if (!result.ok) throw Error(JSON.stringify(result.error));
   return result.state;
 }
-function step(state: GameState, side: "runner" | "corp" = "runner") {
-  const value = input(state, side),
+function step(
+  state: GameState,
+  side: "runner" | "corp" = "runner",
+  sourceDefinitionId = 686,
+) {
+  const value = input(state, side, sourceDefinitionId),
     decision = chooseAiAction(value),
     action = value.legalActions.find((a) => a.actionId === decision.actionId)!;
   expect(decision).toMatchObject({ fallbackUsed: false, timeoutUsed: false });
@@ -214,63 +243,80 @@ it("holds the investment at a scoring deadline and when MU is already occupied",
   }
 });
 
-it("uses the canonical continuing derez while preserving its run and replays the payment", () => {
-  // Installation admission is proved separately above. Exercise the run
-  // owner's entire native sequence from an ordinary legal installation.
-  let state = initial();
-  const source = input(state).playerView.own.gripOrHq.find(
-    (c) => c.definitionId === 686,
-  )!.instanceId;
-  state = apply(
-    state,
-    getLegalActions(state, "runner").find(
-      (a) =>
-        a.type === "install_card" &&
-        a.source === source &&
-        !a.payload?.runnerProgramTrashBeforeInstall,
-    )!,
-  );
-  const before = structuredClone(state);
-  let use: ReturnType<typeof step> | undefined;
-  for (let n = 0; n < 30 && getLegalActions(state, "runner").length; n++) {
-    const s = step(state);
-    state = s.state;
-    if (
-      s.action.payload?.cardImplementationAbilityKey ===
-      "derez_fully_broken_passed_ice"
-    ) {
-      use = s;
-      break;
+it.each([686, 37])(
+  "uses continuing source %s through its run plan, pays its whole cost and replays",
+  (sourceDefinitionId) => {
+    // Installation admission is proved separately above. Exercise the run
+    // owner's entire native sequence from an ordinary legal installation.
+    let state = initial(20, sourceDefinitionId);
+    const source = input(
+      state,
+      "runner",
+      sourceDefinitionId,
+    ).playerView.own.gripOrHq.find(
+      (c) => c.definitionId === sourceDefinitionId,
+    )!.instanceId;
+    state = apply(
+      state,
+      getLegalActions(state, "runner").find(
+        (a) =>
+          a.type === "install_card" &&
+          a.source === source &&
+          !a.payload?.runnerProgramTrashBeforeInstall,
+      )!,
+    );
+    const before = structuredClone(state);
+    let use: ReturnType<typeof step> | undefined;
+    for (let n = 0; n < 30 && getLegalActions(state, "runner").length; n++) {
+      const s = step(state, "runner", sourceDefinitionId);
+      state = s.state;
+      if (
+        s.action.payload?.cardImplementationAbilityKey ===
+        "derez_fully_broken_passed_ice"
+      ) {
+        use = s;
+        break;
+      }
     }
-  }
-  expect(use).toBeDefined();
-  expect(use!.decision.decisionDebug?.planFirstDecision).toMatchObject({
-    selectedPlan: { moduleId: "runner.convert_run_window" },
-    route: {
-      actionId: use!.action.actionId,
-      stateVersion: use!.input.playerView.stateVersion,
-    },
-  });
-  expect(state.cardInstances[use!.action.source]!.maintenance).toBe(true);
-  expect(
-    state.cardInstances[String(use!.action.payload!.targetIceId)]!.rezzed,
-  ).toBe(false);
-  expect(state.run?.runId).toBe(use!.input.playerView.run!.runId);
-  expect(state.runner.credits).toBe(use!.input.playerView.own.credits - 2);
-  expect(
-    getLegalActions(state, "runner").some(
-      (action) =>
-        action.source === use!.action.source &&
-        action.type === "trigger_ability",
-    ),
-  ).toBe(false);
-  const replay = replayEvents(
-    before,
-    state.eventLog.filter((e) => e.stateVersionAfter > before.stateVersion),
-  );
-  expect(replay.ok).toBe(true);
-  expect(replay.actualFinalStateHash).toBe(hashState(state));
-});
+    expect(use).toBeDefined();
+    expect(use!.decision.decisionDebug?.planFirstDecision).toMatchObject({
+      selectedPlan: { moduleId: "runner.convert_run_window" },
+      route: {
+        actionId: use!.action.actionId,
+        stateVersion: use!.input.playerView.stateVersion,
+      },
+    });
+    if (sourceDefinitionId === 686)
+      expect(state.cardInstances[use!.action.source]!.maintenance).toBe(true);
+    else expect(state.runner.heap).toContain(use!.action.source);
+    expect(
+      state.cardInstances[String(use!.action.payload!.targetIceId)]!.rezzed,
+    ).toBe(false);
+    expect(
+      use!.decision.decisionDebug?.planFirstDecision?.route?.stepId,
+    ).toBeTruthy();
+    expect(
+      use!.decision.decisionDebug?.planFirstDecision?.route?.planInstanceId,
+    ).toBeTruthy();
+    expect(state.run?.runId).toBe(use!.input.playerView.run!.runId);
+    expect(state.runner.credits).toBe(
+      use!.input.playerView.own.credits - (sourceDefinitionId === 686 ? 2 : 0),
+    );
+    expect(
+      getLegalActions(state, "runner").some(
+        (action) =>
+          action.source === use!.action.source &&
+          action.type === "trigger_ability",
+      ),
+    ).toBe(false);
+    const replay = replayEvents(
+      before,
+      state.eventLog.filter((e) => e.stateVersionAfter > before.stateVersion),
+    );
+    expect(replay.ok).toBe(true);
+    expect(replay.actualFinalStateHash).toBe(hashState(state));
+  },
+);
 
 it.each([635, 654])(
   "uses continuing derez after outer ICE %s and keeps the funded inner path",
@@ -288,7 +334,6 @@ it.each([635, 654])(
         "rd",
         outer,
       );
-    expect(postPassDerezLeavesRemainingIceUnchanged(outer)).toBe(true);
     const source = input(state).playerView.own.gripOrHq.find(
       (c) => c.definitionId === 686,
     )!.instanceId;
@@ -339,3 +384,143 @@ it.each([635, 654])(
     expect(replay.actualFinalStateHash).toBe(hashState(state));
   },
 );
+
+it.each([686, 37])(
+  "declines the affordable continuing source %s when conditional rez pressure does not cover its cost",
+  (sourceDefinitionId) => {
+    let state = initial(20, sourceDefinitionId);
+    const server = state.corp.servers.find((s) => s.id === "rd")!;
+    const old = server.ice.pop()!;
+    state.corp.rd.push(old);
+    Object.assign(state.cardInstances[old]!, {
+      zone: { side: "corp", zone: "rd" },
+      rezzed: false,
+      faceup: false,
+    });
+    RealEngineFixtureBuilder.forState(state).withRezzedCorpIceOnServer(
+      "rd",
+      645,
+    );
+    const source = input(
+      state,
+      "runner",
+      sourceDefinitionId,
+    ).playerView.own.gripOrHq.find(
+      (c) => c.definitionId === sourceDefinitionId,
+    )!.instanceId;
+    state = apply(
+      state,
+      getLegalActions(state, "runner").find(
+        (a) =>
+          a.type === "install_card" &&
+          a.source === source &&
+          !a.payload?.runnerProgramTrashBeforeInstall,
+      )!,
+    );
+    const before = structuredClone(state);
+    for (let n = 0; n < 12 && !state.run; n++)
+      state = step(state, "runner", sourceDefinitionId).state;
+    expect(state.run?.attackedServerId).toBe("rd");
+    for (let n = 0; n < 8 && state.run?.phase !== "encounter_ice"; n++) {
+      const actions = getLegalActions(state, state.activeSide);
+      const action =
+        actions.find((a) => a.type === "continue_run") ??
+        actions.find((a) => a.type === "decline_rez");
+      if (!action) throw Error("Missing native encounter entry");
+      state = apply(state, action);
+    }
+    state = breakCurrentSubroutine(state, 631, 0);
+    state = apply(
+      state,
+      getLegalActions(state, "runner").find((a) => a.type === "continue_run")!,
+    );
+    const offer = getLegalActions(state, "runner").find(
+      (a) => a.type === "trigger_ability" && a.source === source,
+    )!;
+    expect(offer).toBeDefined();
+    expect(state.runner.credits).toBeGreaterThanOrEqual(2);
+    const declined = step(state, "runner", sourceDefinitionId);
+    expect(declined.action.actionId).not.toBe(offer.actionId);
+    expect(declined.action.type).toBe("continue_run");
+    expect(declined.decision.decisionDebug?.planFirstDecision).toMatchObject({
+      selectedPlan: { moduleId: "runner.convert_run_window" },
+      route: {
+        actionId: declined.action.actionId,
+        stateVersion: state.stateVersion,
+      },
+    });
+    expect(
+      declined.decision.decisionDebug?.planFirstDecision?.route?.stepId,
+    ).toBeTruthy();
+    expect(declined.state.runner.heap).not.toContain(source);
+    expect(declined.state.cardInstances[source]!.maintenance).not.toBe(true);
+    const replay = replayEvents(
+      before,
+      declined.state.eventLog.filter(
+        (e) => e.stateVersionAfter > before.stateVersion,
+      ),
+    );
+    expect(replay.ok).toBe(true);
+    expect(replay.actualFinalStateHash).toBe(hashState(declined.state));
+  },
+);
+
+it("uses fresh relative ICE facts in the actual continuing run plan", () => {
+  let state = initial(20, 686, true);
+  RealEngineFixtureBuilder.forState(state).withRezzedCorpIceOnServer("rd", 79);
+  const server = state.corp.servers.find((s) => s.id === "rd")!;
+  server.ice.reverse();
+  const inner = server.ice[0]!;
+  const source = input(state).playerView.own.gripOrHq.find(
+    (c) => c.definitionId === 686,
+  )!.instanceId;
+  state = apply(
+    state,
+    getLegalActions(state, "runner").find(
+      (a) =>
+        a.type === "install_card" &&
+        a.source === source &&
+        !a.payload?.runnerProgramTrashBeforeInstall,
+    )!,
+  );
+  const before = structuredClone(state);
+  let use: ReturnType<typeof step> | undefined;
+  for (let n = 0; n < 30; n++) {
+    const next = step(state);
+    state = next.state;
+    if (
+      next.action.source === source &&
+      next.action.type === "trigger_ability"
+    ) {
+      use = next;
+      break;
+    }
+    if (!state.run && state.runner.clicks === 0) break;
+  }
+  expect(use).toBeDefined();
+  const q = use!.action.runnerPostPassDerezQuote!;
+  if (!q.complete || !q.outcomes[0]?.complete)
+    throw Error("Missing exact transition");
+  expect(
+    q.prepared.servers.find((s) => s.id === "rd")!.ice[0]!.effectiveRunQuote
+      ?.effectiveStrength,
+  ).toBe(1);
+  expect(
+    q.outcomes[0].after.servers.find((s) => s.id === "rd")!.ice[0]!
+      .effectiveRunQuote?.effectiveStrength,
+  ).toBe(0);
+  expect(use!.decision.decisionDebug?.planFirstDecision).toMatchObject({
+    selectedPlan: { moduleId: "runner.convert_run_window" },
+    route: {
+      actionId: use!.action.actionId,
+      stateVersion: use!.input.playerView.stateVersion,
+    },
+  });
+  expect(state.cardInstances[inner]!.rezzed).toBe(true);
+  const replay = replayEvents(
+    before,
+    state.eventLog.filter((e) => e.stateVersionAfter > before.stateVersion),
+  );
+  expect(replay.ok).toBe(true);
+  expect(replay.actualFinalStateHash).toBe(hashState(state));
+});

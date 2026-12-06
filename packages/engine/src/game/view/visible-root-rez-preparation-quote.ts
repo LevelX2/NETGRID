@@ -19,6 +19,7 @@ const closed = (value: object, keys: string[]) =>
 export function visibleRootRezPreparationQuote(
   state: GameState,
   action: LegalAction,
+  projectInstallation?: () => GameState,
 ): CorpRootRezPreparationQuote | undefined {
   if (action.side !== "corp") return;
   const choice = state.pendingChoice;
@@ -26,11 +27,18 @@ export function visibleRootRezPreparationQuote(
     action.type === "resolve_choice" &&
     choice?.source === "corp.rez_ice_subtype" &&
     choice.continuation?.family === "corp_rez_subtype";
-  if (action.type !== "rez_card" && !subtypeChoice) return;
+  const installing =
+    action.type === "install_card" && action.payload?.placement === "root";
+  if (action.type !== "rez_card" && !subtypeChoice && !installing) return;
   const sourceId = subtypeChoice ? choice.sourceCardInstanceId : action.source;
   const source = sourceId && state.cardInstances[sourceId];
   const server =
-    sourceId && state.corp.servers.find((s) => s.root.includes(sourceId));
+    sourceId &&
+    state.corp.servers.find((s) =>
+      installing
+        ? s.id === action.payload?.serverId
+        : s.root.includes(sourceId),
+    );
   if (
     !source ||
     !server ||
@@ -94,9 +102,27 @@ export function visibleRootRezPreparationQuote(
     );
   if ((!discount && !movement && !protection) || (subtypeChoice && !discount))
     return;
+  if (installing && !discount) return;
+  if (
+    installing &&
+    (source.zone.zone !== "hq" ||
+      !state.corp.hq.includes(source.instanceId) ||
+      action.payload?.cardId !== source.instanceId)
+  )
+    throw Error("root_rez_preparation_installation_unbound");
+  if (installing && !projectInstallation)
+    throw Error("root_rez_preparation_installation_owner_missing");
+  const installCost = {
+    clicks: action.costs.reduce((n, c) => n + (c.clicks ?? 0), 0),
+    credits: action.costs.reduce((n, c) => n + (c.credits ?? 0), 0),
+  };
+  const unsupportedInstallCosts =
+    installing && action.costs.some((c) => !closed(c, ["credits", "clicks"]));
+  const installed =
+    installing && !unsupportedInstallCosts ? projectInstallation!() : state;
   const quote = subtypeChoice
     ? { finalCredits: 0, costs: [] }
-    : quoteCorpRootRezCost(state, source.instanceId);
+    : quoteCorpRootRezCost(installed, source.instanceId);
   if (
     quote.costs.some(
       (c) =>
@@ -104,37 +130,68 @@ export function visibleRootRezPreparationQuote(
         !Number.isSafeInteger(c.credits) ||
         c.credits! < 0,
     ) ||
-    action.costs.some(
-      (c) =>
-        !closed(c, ["credits"]) ||
-        !Number.isSafeInteger(c.credits) ||
-        c.credits! < 0,
-    ) ||
-    quote.finalCredits !==
-      action.costs.reduce((sum, c) => sum + (c.credits ?? 0), 0)
+    (!installing &&
+      action.costs.some(
+        (c) =>
+          !closed(c, ["credits"]) ||
+          !Number.isSafeInteger(c.credits) ||
+          c.credits! < 0,
+      )) ||
+    (!installing &&
+      quote.finalCredits !==
+        action.costs.reduce((sum, c) => sum + (c.credits ?? 0), 0))
   )
     throw Error("root_rez_preparation_current_cost_unbound");
   const base = {
     schemaVersion: "corp-root-rez-preparation-v1" as const,
-    condition: "same_board_after_source_rez" as const,
-    stage: subtypeChoice
-      ? ("select_rez_subtype" as const)
-      : ("prepare_source_rez" as const),
+    condition: installing
+      ? ("same_board_after_source_install_and_rez" as const)
+      : ("same_board_after_source_rez" as const),
+    stage: installing
+      ? ("prepare_source_install" as const)
+      : subtypeChoice
+        ? ("select_rez_subtype" as const)
+        : ("prepare_source_rez" as const),
     actionId: action.actionId,
     stateVersion: state.stateVersion,
     sourceCardInstanceId: source.instanceId,
     sourceDefinitionId: source.definitionId,
     sourceServerId: server.id,
     sourceRezCredits: quote.finalCredits,
+    ...(installing ? { sourceInstallCost: installCost } : {}),
     rootOrder: server.root.slice(),
     iceOrder: server.ice.slice(),
   };
+  if (unsupportedInstallCosts)
+    return {
+      ...base,
+      kind: "unavailable",
+      sourceRezCredits: null,
+      reason: "unsupported_install_costs",
+    };
+  if (installing && installed.pendingChoice)
+    return {
+      ...base,
+      kind: "unavailable",
+      sourceRezCredits: null,
+      reason: "installation_choice_required",
+    };
+  const installedSource = installed.cardInstances[source.instanceId]!;
+  if (
+    installing &&
+    (installedSource.zone.zone !== "serverRoot" ||
+      installedSource.zone.serverId !== server.id ||
+      !installed.corp.servers
+        .find((s) => s.id === server.id)
+        ?.root.includes(source.instanceId))
+  )
+    throw Error("root_rez_preparation_installation_result_unbound");
   if (discount || protection) {
     const projected: GameState = {
-      ...state,
+      ...installed,
       cardInstances: {
-        ...state.cardInstances,
-        [source.instanceId]: { ...source, rezzed: true, faceup: true },
+        ...installed.cardInstances,
+        [source.instanceId]: { ...installedSource, rezzed: true, faceup: true },
       },
     };
     if (protection)
@@ -181,10 +238,10 @@ export function visibleRootRezPreparationQuote(
     )
       throw Error("root_rez_preparation_subtype_binding_unbound");
     const beforeSourceRez: GameState = {
-      ...state,
+      ...installed,
       cardInstances: {
-        ...state.cardInstances,
-        [source.instanceId]: { ...source, rezzed: false },
+        ...installed.cardInstances,
+        [source.instanceId]: { ...installedSource, rezzed: false },
       },
     };
     return {
@@ -212,9 +269,9 @@ export function visibleRootRezPreparationQuote(
                 },
               },
             };
-          // The conditional branch has completed this exact mandatory choice.
-          // Leaving it pending would deliberately keep its discount inactive.
-          if (subtypeChoice) delete selectedSource.pendingChoice;
+            // The conditional branch has completed this exact mandatory choice.
+            // Leaving it pending would deliberately keep its discount inactive.
+            if (subtypeChoice) delete selectedSource.pendingChoice;
             const before = quoteCorpRezCost(beforeSourceRez, id),
               after = quoteCorpRezCost(selectedSource, id);
             if (

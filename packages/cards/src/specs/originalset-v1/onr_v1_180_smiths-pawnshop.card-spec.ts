@@ -11,7 +11,14 @@ export const cardSpec = {
   text: {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
-      "At the start of each of your turns, you may trash one of your other installed cards to gain [2].\nOnly one unique card of a particular name can be in play at a time. If for some reason more than one is in play, trash all but one.",
+      "At the start of each of your turns, you may trash one of your other installed cards to gain [2].\n\n(Only one unique card of each name may be in play. Trash all but one.)",
+    localizations: {
+      de: {
+        title: "Smiths Pfandhaus",
+        rulesText:
+          "Zu Beginn jedes deiner Züge darfst du eine deiner anderen installierten Karten trashen, um [2] zu erhalten.\n\n(Nur eine einzigartige Karte je Name im Spiel. Bei mehreren: Trashe alle bis auf eine.)",
+      },
+    },
   },
   rules: {
     schemaVersion: "card-rules-v1",

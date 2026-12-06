@@ -12,11 +12,13 @@ export const cardSpec = {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
       "When you score this agenda, gain 3 credits.\n\nThe first time each turn you overload one of your cards, gain 2 credits.",
+    flavorText: "The report said: growth.",
     localizations: {
       de: {
         title: "Wir nennen das Effizienz",
         rulesText:
           "Wenn du diese Agenda wertest, erhalte 3 Credits.\n\nDas erste Mal in jedem Zug, wenn du eine deiner Karten überlastest, erhalte 2 Credits.",
+        flavorText: "Im Bericht stand: Wachstum.",
       },
     },
   },

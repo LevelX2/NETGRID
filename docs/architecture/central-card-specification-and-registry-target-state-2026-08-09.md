@@ -187,6 +187,57 @@ sind ein wirksamer Gegenfall und die betroffenen unterschiedlichen Aufrufarten
 am gemeinsamen Effekt nachzuweisen. Ein bestandener Einzelkartentest allein
 belegt diese Wiederverwendbarkeit nicht.
 
+Numerische Zielgrenzen reichen unverändert durch Compiler, Funktionsprofil,
+Planbewertung und Choice-Bindung. Eine bisherige Einzelzielkarte begrenzt
+keinen Mengenvertrag auf eins. Der Fachplan bindet die vollständige bewertete
+Menge; der Resolver übernimmt ausschließlich deren echte aktuelle Options-IDs.
+Regressionen prüfen Mehrfachziele, zulässige leere Mengen und unzureichende
+Zielzahlen sowie Quellen-, Versions- und Seitenbindung.
+
+Funktionsrollen folgen strukturierten Ergebnissen. Ein Preis mit dem Wort
+„Credits“ erzeugt kein Einkommen; ein unabhängiger tatsächlicher Ertrag oder
+Rabatt bleibt erhalten. Vollständige Aktivierungsprofile verbinden Kosten und
+Wirkungen; eine partielle passive Hintprojektion ist kein vollständiger
+Fähigkeitenkatalog. Dynamische Ertragsfunktionen behaupten keinen aktuellen
+Geldbetrag. Punktabhängige Wertungserträge verwenden dieselbe
+Engine-Ableitung in Ausführung und Vorbereitung, einschließlich aktueller
+Punkte und Creditgewinn-Regeln. Spätere Erträge finanzieren keine früheren
+Kosten. Runkosten verwenden den gemeinsamen Zahlungsowner und frische
+Nachherfakten sämtlicher betroffener Mittel; verbrauchte zweckgebundene
+Credits dürfen nicht erneut den Restpfad finanzieren.
+
+Capability-Keys sind Identitäten, keine Mechanik-Whitelist. Jede Projektion
+liest die mechanischen Parameter der tatsächlich gebundenen Fähigkeit.
+Gegenseitig ausschließende Ergebnisse bleiben getrennte Alternativen; sie
+verwenden vor der Aktion und in der späteren Choice dieselbe Bewertungsbasis.
+Ein unbenutzter Alternativertrag begründet keinen Vorteil gegenüber einer
+günstigeren Basisaktion und keine vorzeitige Finanzierung. Native Regressionen
+vergleichen deshalb auch den tatsächlichen Basisweg und beide Ergebnisse.
+
+Bei freiwilligem Ziehen umfassen Engine-Fakten den Verbrauch vor einer
+Rückführung und den Nettoverbrauch danach sowie die vollständige nächste
+Pflichtziehung. Ziehersatz verwendet dieselbe Quellen-/Mengenableitung wie
+die Ausführung. Aktivierung und zulässige Vorbereitung konsumieren diese
+Fakten gemeinsam; der Nachweis endet erst nach dem tatsächlichen Draw und
+der betroffenen Frist. Private Deckinhalte gehören nicht in diese Quotes.
+
+Gemischte Ressourcen-/Ziehfolgen teilen die tatsächlichen Zahlungs- und
+Creditgewinnowner mit ihrer geordneten Engine-Quote. Nur vor dem jeweiligen
+Draw bereits verfügbare Mittel finanzieren dessen Steuer. Nicht modellierte
+Antworten bleiben ausdrücklich unbekannt. Die Quote gilt für die gebundene
+Aktion im aktuellen Zustand, nicht für ein später verändertes Rig oder
+Guthaben. Event und aktivierte Fähigkeit verwenden denselben Faktenproducer.
+Öffnet ein Draw ein verschachteltes Fenster, hält jeder Interpreteraufrufer
+an und setzt nach dessen Auflösung genau einmal mit den ursprünglichen
+Parametern und ohne erneute Kosten fort.
+
+Zielabhängige Begegnungsbeiträge werden über die gemeinsame Engine-Ableitung
+für jedes bekannte ICE quotiert. Die Begegnungsgrenze entfernt den alten
+Beitrag und Pumpwerte, behält unabhängige Host-, Counter-, Zug- und Runwerte
+und bindet am nächsten Ziel dessen neue Beiträge. Runner-Pfad und
+Corp-Schutzbewertung konsumieren dieselben Fakten. Native Regressionen prüfen
+beide Übergangsrichtungen und einen tatsächlichen Plan-Kopf.
+
 Unabhängig deklarierte Eigenschaften bleiben auch in Quotes und ihren Lesern
 unabhängig. Beispielsweise bestimmt `availability` den Quellenort eines
 Creditvorrats, `onEmpty` dagegen dessen Folge bei Leerstand. Aus einer bisher
@@ -205,6 +256,69 @@ widersprüchliche Bindungen scheitern geschlossen. Native Vorher-/Nachherfälle,
 Parametervarianten und Sichtbarkeitsgrenzen prüfen diesen Vertrag. Verhinderung
 und spätere Wirkungen gelten nur dann als enthalten, wenn sie ausdrücklich
 Teil der Projektion sind.
+
+Funktionale Vorbereitung beginnt bereits mit der Karte in der Hand. Derselbe
+Quoteproducer verbindet echte Installationskosten, bedingten Rez, Pflichtwahl
+und finanzierbare Empfänger; eine manuell installierte Fixture beweist nur den
+späteren Anschluss. Unterbrochene Vorbereitungen erhalten keine behaupteten
+zukünftigen Preise. Der Fachowner bewertet Zustandskosten über den verlorenen
+Schutz aller betroffenen Forts und Empfänger, bevor Preise oder technische IDs
+einen Gleichstand auflösen. Native Gegenfälle vertauschen IDs bei gleichen
+Kosten und unterschiedlichem Schutzverlust.
+
+Die Abhängigkeitsprüfung betrachtet das gesamte betroffene Brett, nicht nur
+die Definition des veränderten Ziels. Relative Zähler, dynamische Subroutinen
+und passive Beiträge anderer Quellen werden nach vollständiger Zahlung und
+Quellenabschaltung beziehungsweise Quellenverlust neu abgeleitet. Ein
+Zielprofil mit ausschließlich lokalen Effekten beweist keine Invarianz seiner
+Empfänger. Die allgemeine Erkennung einer Mechanik trägt ihre vollständige
+Kostenunion; die Eignung für wiederholte Investition oder Reparatur ist eine
+getrennte Bewertung. Regressionen verbinden deshalb einen relativen Empfänger
+mit den unterschiedlichen Quellenkosten und prüfen einen bezahlbaren Verzicht.
+
+Kostenfolgen gehören bereits zur Projektion des aktuellen Schritts: Schaltet
+eine Zahlung ihre Quelle ab, werden passive Kapazitäten und die davon
+abhängige Wirkung nach der Zahlung über die Ausführungsowner neu abgeleitet.
+Eine bloße Zulassung des Zusatzpreises genügt nicht. Bedingte Zahlenquotes
+verwenden dieselbe Ableitung einschließlich Vorzeichen, Untergrenzen und
+Schutzwirkungen wie die tatsächliche Engine; die KI addiert oder begrenzt
+diese Regelwerte nicht selbst. Annahme und zeitliche Grenze der Quote bleiben
+sichtbar.
+
+Der Implementierungsnachweis verfolgt einen realen Kopf des zuständigen Plans
+bis durch die Zugrestsuche zur erfolgreichen nativen Ausführung. Ein
+`ai_supported`-Hint, ein entdeckter Plan oder eine serialisierbare Choice
+belegen keine ausführbare Linie. Bei optionalen Ressourcenentscheidungen
+bewertet der Fachplan Preis und Reserve vor der Payload-Bindung; auch die
+gewählte Ablehnung bleibt ein gebundener Step. Freie Parameter erreichen
+zusätzlich die native, nummerierte und mehrsprachige Präsentation sowie
+die tatsächliche Chronik. Zulässige Preisvarianten und ein Verzicht trotz
+Bezahlbarkeit prüfen diesen gesamten Pfad.
+
+Ein gedruckter Preis wird als validierter numerischer Parameter geführt,
+einschließlich null, wenn die Mechanik dies erlaubt. Zufällig bisher gleiche
+Beträge werden nicht zu Literaltypen oder mehrfach gepflegten Konstanten.
+Current-Step-Preise konsumieren die kanonisch gebundene Ownerwahl; sie
+bewerten die Choice nicht erneut. Auslaufende Mittel gelten nicht als späteres
+Guthaben. Ein vorhandenes Fristsignal ist erst dann ausreichend angebunden,
+wenn der native Plankopf sein vollständiges Rettungsbudget auch gegen
+konkurrierende Aufbau- und Geldrouten rechtzeitig erhält.
+
+Geometrische Bedingungen unterscheiden eine echte installierte Position,
+eine ausdrücklich temporäre Begegnung ohne installierte Position und fehlende
+Fakten. Ein bekannter nicht anwendbarer Bonus ist etwas anderes als eine
+fehlende Ableitungsgrundlage. Aktuelle Ausführung, sichtbare Quotes und
+bedingte Optionsprojektionen verwenden dieselbe getaggte Geometrie.
+
+Installierte Quellen mit späterer Reaktion benötigen auch einen ausführbaren
+Vorbereitungskopf für Installation, Aktivierung und gegebenenfalls Reparatur.
+Der Nachweis beginnt deshalb vor der Installation. Neue typisierte Hintparameter
+müssen über das Generat und das gemeinsame Semantikprofil bis zum bewertenden
+Plan gelangen; ein ungenutztes Metadatum schließt den Anschluss nicht ab.
+Zugriffsgefahr und Bezahlbarkeit stammen aus den gemeinsamen Engine-Ownern,
+einschließlich wiederkehrender, kostenloser und zweckgebundener Zahlungen.
+Bedingte Vorbereitung und aktuelle Reaktion behalten getrennte Zeitgrenzen;
+der gewählte Choice-Preis erreicht auch die aktuelle Zugprojektion.
 
 Vor einem neuen Ablauf sind Auslöser, Zustandsnachweis, Kostenquote, Zielprüfung,
 Zustandsänderung und öffentliche Ergebnisprojektion den vorhandenen Ownern

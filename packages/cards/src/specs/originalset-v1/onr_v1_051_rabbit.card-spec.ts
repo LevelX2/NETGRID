@@ -12,6 +12,13 @@ export const cardSpec = {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
       "Ice that attempts to trace you has its trace limit reduced by 1.",
+    localizations: {
+      de: {
+        title: "Kaninchen",
+        rulesText:
+          "ICE, die versuchen, dich zu tracen, haben ein um 1 reduziertes Trace-Limit.",
+      },
+    },
   },
   rules: {
     schemaVersion: "card-rules-v1",

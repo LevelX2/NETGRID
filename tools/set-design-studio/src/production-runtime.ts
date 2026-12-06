@@ -21,7 +21,9 @@ import { cardPreviewCatalog } from "./card-preview-assets.ts";
 import {
   normalCardImplementations,
   registeredMaintenanceWindowPrintings,
+  registeredSetPrintings,
 } from "./normal-card-implementations.ts";
+import { validatePersonalSourceImage } from "./source-set-production.ts";
 import { ensure, textValue, StudioError } from "./validation.ts";
 import {
   rebaseProductionCode,
@@ -475,6 +477,11 @@ async function refreshProductionCode(
 export async function prepareProduction(input: AgentInput): Promise<void> {
   const basic = input.basicDesign!;
   const production = basic.production!;
+  if (production.personalImage)
+    validatePersonalSourceImage(
+      production.sourceRepository,
+      production.personalImage,
+    );
   const root = rootOf(production);
   const recordFile = path.join(root, "job.json");
   const approvalHash = basic.approval!.decisionHash;
@@ -749,9 +756,11 @@ async function checkImplementation(
         signal,
       );
   }
-  const registration = normalCardImplementations(production.workspace, [
-    production.artifact,
-  ]).records[0];
+  const registration = normalCardImplementations(
+    production.workspace,
+    [production.artifact],
+    production.setId ? { kind: "set", setId: production.setId } : undefined,
+  ).records[0];
   ensure(
     registration?.matchesPrintedDraft && registration.matchesStudioReference,
     "PRODUCTION_SPEC_MISMATCH",
@@ -764,8 +773,9 @@ async function checkImplementation(
     "Die CardSpec verwendet nicht die für diesen Kartenauftrag reservierte Definition-ID.",
     422,
   );
-  const printing = registeredMaintenanceWindowPrintings(
+  const printing = registeredSetPrintings(
     production.workspace,
+    registration.setId,
   ).find((entry) => entry.definitionId === registration.cardDefinitionId);
   ensure(
     printing &&
@@ -1442,15 +1452,78 @@ export async function verifyProduction(
         );
       },
     );
-    const published = normalCardImplementations(production.sourceRepository, [
-      production.artifact,
-    ]).records[0];
+    const published = normalCardImplementations(
+      production.sourceRepository,
+      [production.artifact],
+      production.setId ? { kind: "set", setId: production.setId } : undefined,
+    ).records[0];
     ensure(
       published?.matchesPrintedDraft && published.matchesStudioReference,
       "PRODUCTION_SOURCE_DRIFT",
       "Die übernommene CardSpec entspricht nicht mehr der freigegebenen Karte.",
       409,
     );
+    if (production.personalImage) {
+      assertCurrent();
+      const sourceImage = validatePersonalSourceImage(
+        production.sourceRepository,
+        production.personalImage,
+      );
+      const csv = (value: string) => `"${value.replaceAll('"', '""')}"`;
+      const mapping = path.join(rootOf(production), "personal-image.csv");
+      writeFileSync(
+        mapping,
+        "aktiv;printingId;setId;sammlernummer;seite;titel;quelle;sha256;randzuschnittPx\n" +
+          [
+            "ja",
+            published.printingId,
+            published.setId,
+            published.collectorNumber,
+            production.artifact.content.kind === "card"
+              ? production.artifact.content.side
+              : "",
+            production.artifact.content.kind === "card"
+              ? production.artifact.content.texts.en.title
+              : "",
+            sourceImage,
+            production.personalImage.sha256,
+            "0",
+          ]
+            .map(csv)
+            .join(";") +
+          "\n",
+        "utf8",
+      );
+      progress(
+        "Hinterlege das gebundene Originalbild in der persönlichen Collection.",
+      );
+      const args = [
+        "exec",
+        "tsx",
+        path.join(
+          production.runtimeRepository,
+          "tools/set-design-studio/scripts/import-personal-image.ts",
+        ),
+        production.sourceRepository,
+        mapping,
+        published.printingId,
+      ];
+      await runProductionCommand(
+        process.platform === "win32" ? "powershell.exe" : "corepack",
+        process.platform === "win32"
+          ? [
+              "-NoProfile",
+              "-Command",
+              `& corepack pnpm ${args.map(quoted).join(" ")}; exit $LASTEXITCODE`,
+            ]
+          : ["pnpm", ...args],
+        production.sourceRepository,
+        path.join(rootOf(production), "personal-image.log"),
+        signal,
+      );
+      unlinkSync(mapping);
+      assertCurrent();
+    }
     const record = path.join(rootOf(production), "job.json");
     atomicJson(record, {
       ...JSON.parse(readFileSync(record, "utf8")),

@@ -9,6 +9,7 @@ import {
   currentCorpHandArchiveChoicePrice,
 } from "../../../packages/ai/src/corp/hand-management/hand-archive-choice-facts";
 import { boundCurrentStepProjection } from "../../../packages/ai/src/plans/turn-projection";
+import { bindTurnPlanChoices } from "../../../packages/ai/src/plans/turn-planning-contracts";
 import { candidates, exactHq, input, pairFixture } from "./ai-fixture";
 import {
   apply,
@@ -44,7 +45,9 @@ it("projects actual paid current choices and a full two-target repair without in
     1,
   );
   expect(
-    currentCorpHandArchiveChoicePrice(rescue, rescue.legalActions[0]!),
+    currentCorpHandArchiveChoicePrice(rescue, rescue.legalActions[0]!, [
+      "recover",
+    ]),
   ).toEqual({ credits: 1 });
   for (const [i, actionId, credits] of [
     [runner, runner.legalActions[0]!.actionId, 1],
@@ -52,7 +55,19 @@ it("projects actual paid current choices and a full two-target repair without in
     [crew, pair.action.actionId, 5],
   ] as const) {
     const c = candidates(i).find((c) => c.actionId === actionId)!;
-    expect(boundCurrentStepProjection(i, c)).toMatchObject({
+    const invocation =
+      i === rescue
+        ? {
+            semanticActionType: c.semanticActionType,
+            boundTargets: [],
+            boundChoices: bindTurnPlanChoices(rescue.legalActions[0]!, {
+              choiceId: rescue.playerView.pendingChoice!.choiceId,
+              selectedOptionIds: ["recover"],
+            })!,
+            invocationKey: "current-hand-recovery",
+          }
+        : undefined;
+    expect(boundCurrentStepProjection(i, c, invocation)).toMatchObject({
       liquidCreditCost: credits,
       boundaryKind: "engine_continuation",
     });

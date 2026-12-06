@@ -1,3 +1,4 @@
+import { runnerDrawHandCapacityGap } from "../../actions/runner-activated-draw-facts";
 import { type RunnerCorePlanDomain } from "../../plans/runner-core-plan-contracts";
 
 import { type AiDecisionInput } from "@netgrid/shared";
@@ -806,7 +807,7 @@ export function runnerGenericDrawDevelopmentSignals(
         candidate.economyProjection?.timing === "immediate" &&
         (candidate.economyProjection.netHandDelta ?? 0) > 0 &&
         ((candidate.economyProjection.netHandDelta ?? 0) <=
-          Math.max(0, handRotation.handCapacityGap) ||
+          Math.max(0, runnerDrawHandCapacityGap(input, candidate)) ||
           (fullHandHasKnownRotationTarget &&
             candidate.actionType === "activated_card_ability" &&
             candidate.economyProjection.reliability === "guaranteed" &&

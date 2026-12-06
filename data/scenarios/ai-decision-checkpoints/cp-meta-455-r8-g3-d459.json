@@ -1,6 +1,6 @@
 {
   "schemaVersion": "netgrid-ai-decision-checkpoint-replay-v1",
-  "provenance": "reconstructed_from_persisted_decision_sources",
+  "provenance": "current_test_model_based_on_persisted_decision_sources",
   "actor": "corp",
   "stateVersion": 458,
   "stateHash": "fnv1a:e86bcce3",
@@ -11,6 +11,24 @@
       "side": "corp",
       "runnerNextTurnCreditClicks": 3,
       "stateVersion": 458,
+      "corpScoreCreditGainQuotes": [
+        {
+          "sourceCardInstanceId": "c2kd",
+          "sourceDefinitionId": 415,
+          "stateVersion": 458,
+          "assumption": "score_source_without_other_score_or_credit_gain_changes",
+          "complete": true,
+          "amount": 5
+        },
+        {
+          "sourceCardInstanceId": "c2ke",
+          "sourceDefinitionId": 415,
+          "stateVersion": 458,
+          "assumption": "score_source_without_other_score_or_credit_gain_changes",
+          "complete": true,
+          "amount": 5
+        }
+      ],
       "turnSerial": 50,
       "traceRulesProfile": "modern_open",
       "timingPoint": "corp_action.main",
@@ -51,9 +69,7 @@
             "title": "Tycho Extension",
             "definitionId": 432,
             "type": "agenda",
-            "subtypes": [
-              "asset"
-            ],
+            "subtypes": ["asset"],
             "rulesText": "No additional ability.",
             "rezzed": false,
             "advancementCounters": 0,
@@ -68,9 +84,7 @@
             "title": "Hostile Takeover",
             "definitionId": 415,
             "type": "agenda",
-            "subtypes": [
-              "gray_ops"
-            ],
+            "subtypes": ["gray_ops"],
             "rulesText": "Gain [5] when you score Hostile Takeover.",
             "rezzed": false,
             "advancementCounters": 0,
@@ -85,9 +99,7 @@
             "title": "Tycho Extension",
             "definitionId": 432,
             "type": "agenda",
-            "subtypes": [
-              "asset"
-            ],
+            "subtypes": ["asset"],
             "rulesText": "No additional ability.",
             "rezzed": false,
             "advancementCounters": 0,
@@ -102,9 +114,7 @@
             "title": "Keeper",
             "definitionId": 464,
             "type": "ice",
-            "subtypes": [
-              "code_gate"
-            ],
+            "subtypes": ["code_gate"],
             "rulesText": "[Subroutine] End the run.",
             "rezCost": 4,
             "rezzed": false,
@@ -119,9 +129,7 @@
             "title": "Hostile Takeover",
             "definitionId": 415,
             "type": "agenda",
-            "subtypes": [
-              "gray_ops"
-            ],
+            "subtypes": ["gray_ops"],
             "rulesText": "Gain [5] when you score Hostile Takeover.",
             "rezzed": false,
             "advancementCounters": 0,
@@ -136,9 +144,7 @@
             "title": "Chester Mix",
             "definitionId": 564,
             "type": "upgrade",
-            "subtypes": [
-              "sysop"
-            ],
+            "subtypes": ["sysop"],
             "rulesText": "The cost to install ice on this fort is reduced by [2].",
             "rezCost": 0,
             "rezzed": false,
@@ -171,9 +177,7 @@
             "title": "Pacifica Regional AI",
             "definitionId": 546,
             "type": "asset",
-            "subtypes": [
-              "ai"
-            ],
+            "subtypes": ["ai"],
             "rulesText": "You may advance Pacifica Regional AI before and after you rez it.\nRegional AI advancement counter: Gain an action. Use this ability only during your turn.",
             "rezCost": 0,
             "rezzed": false,
@@ -188,9 +192,7 @@
             "title": "Chester Mix",
             "definitionId": 564,
             "type": "upgrade",
-            "subtypes": [
-              "sysop"
-            ],
+            "subtypes": ["sysop"],
             "rulesText": "The cost to install ice on this fort is reduced by [2].",
             "rezCost": 0,
             "rezzed": false,
@@ -205,9 +207,7 @@
             "title": "Efficiency Experts",
             "definitionId": 502,
             "type": "operation",
-            "subtypes": [
-              "transactions"
-            ],
+            "subtypes": ["transactions"],
             "rulesText": "Gain 3.",
             "cost": 0,
             "playCost": {
@@ -225,9 +225,7 @@
             "title": "Chicago Branch",
             "definitionId": 524,
             "type": "asset",
-            "subtypes": [
-              "asset"
-            ],
+            "subtypes": ["asset"],
             "rulesText": "A, [3]: Add two advancement counters to an installed card that can be advanced.",
             "rezCost": 2,
             "rezzed": true,
@@ -278,9 +276,7 @@
             "title": "Efficiency Experts",
             "definitionId": 502,
             "type": "operation",
-            "subtypes": [
-              "transactions"
-            ],
+            "subtypes": ["transactions"],
             "rulesText": "Gain 3.",
             "cost": 0,
             "playCost": {
@@ -298,9 +294,7 @@
             "title": "Efficiency Experts",
             "definitionId": 502,
             "type": "operation",
-            "subtypes": [
-              "transactions"
-            ],
+            "subtypes": ["transactions"],
             "rulesText": "Gain 3.",
             "cost": 0,
             "playCost": {
@@ -336,9 +330,7 @@
             "title": "Accounts Receivable",
             "definitionId": 493,
             "type": "operation",
-            "subtypes": [
-              "transactions"
-            ],
+            "subtypes": ["transactions"],
             "rulesText": "Gain [9].",
             "cost": 5,
             "playCost": {
@@ -410,9 +402,7 @@
             "title": "Filter",
             "definitionId": 456,
             "type": "ice",
-            "subtypes": [
-              "code_gate"
-            ],
+            "subtypes": ["code_gate"],
             "rulesText": "[Subroutine] End the run.",
             "rezCost": 0,
             "rezzed": false,
@@ -499,9 +489,7 @@
             "title": "Keeper",
             "definitionId": 464,
             "type": "ice",
-            "subtypes": [
-              "code_gate"
-            ],
+            "subtypes": ["code_gate"],
             "rulesText": "[Subroutine] End the run.",
             "rezCost": 4,
             "rezzed": false,
@@ -536,9 +524,7 @@
             "title": "Corporate Downsizing",
             "definitionId": 406,
             "type": "agenda",
-            "subtypes": [
-              "gray_ops"
-            ],
+            "subtypes": ["gray_ops"],
             "rulesText": "When you score Corporate Downsizing, show to Runner any number of agenda cards stored in HQ. Gain bits equal to twice the combined agenda points of these cards; then shuffle them into R&D.",
             "rezzed": true,
             "advancementCounters": 0,
@@ -553,9 +539,7 @@
             "title": "Executive Extraction",
             "definitionId": 413,
             "type": "agenda",
-            "subtypes": [
-              "black_ops"
-            ],
+            "subtypes": ["black_ops"],
             "rulesText": "Difficulty of Gray Ops agendas is reduced by 1.",
             "rezzed": true,
             "advancementCounters": 0,
@@ -570,9 +554,7 @@
             "title": "Marine Arcology",
             "definitionId": 418,
             "type": "agenda",
-            "subtypes": [
-              "asset"
-            ],
+            "subtypes": ["asset"],
             "rulesText": "A, A: Gain [3].",
             "rezzed": true,
             "advancementCounters": 0,
@@ -634,9 +616,7 @@
             "title": "Disgruntled Ice Technician",
             "definitionId": 164,
             "type": "event",
-            "subtypes": [
-              "sabotage"
-            ],
+            "subtypes": ["sabotage"],
             "rulesText": "Make a run. After passing a piece of ice during this run, you may derez that ice and end your run if you broke all the subroutines of that ice.",
             "cost": 2,
             "playCost": {
@@ -656,9 +636,7 @@
             "title": "Project Babylon",
             "definitionId": 426,
             "type": "agenda",
-            "subtypes": [
-              "black_ops"
-            ],
+            "subtypes": ["black_ops"],
             "rulesText": "Score 1 additional agenda point for every two advancement counters over Project Babylon's difficulty that are on Project Babylon when you score it.",
             "rezzed": true,
             "advancementCounters": 0,
@@ -675,9 +653,7 @@
             "title": "Project Babylon",
             "definitionId": 426,
             "type": "agenda",
-            "subtypes": [
-              "black_ops"
-            ],
+            "subtypes": ["black_ops"],
             "rulesText": "Score 1 additional agenda point for every two advancement counters over Project Babylon's difficulty that are on Project Babylon when you score it.",
             "rezzed": true,
             "advancementCounters": 0,
@@ -694,9 +670,7 @@
             "title": "Hostile Takeover",
             "definitionId": 415,
             "type": "agenda",
-            "subtypes": [
-              "gray_ops"
-            ],
+            "subtypes": ["gray_ops"],
             "rulesText": "Gain [5] when you score Hostile Takeover.",
             "rezzed": true,
             "advancementCounters": 0,
@@ -711,9 +685,7 @@
             "title": "Executive Extraction",
             "definitionId": 413,
             "type": "agenda",
-            "subtypes": [
-              "black_ops"
-            ],
+            "subtypes": ["black_ops"],
             "rulesText": "Difficulty of Gray Ops agendas is reduced by 1.",
             "rezzed": true,
             "advancementCounters": 0,
@@ -730,9 +702,7 @@
             "title": "Garbage In",
             "definitionId": 147,
             "type": "program",
-            "subtypes": [
-              "virus"
-            ],
+            "subtypes": ["virus"],
             "rulesText": "After each successful run on R&D, give the Corp a Garbage counter. Two or more Garbage counters allow you to trash, at no cost, any cards accessed from R&D, even if the cards cannot normally be trashed. The Corp loses two Garbage counters after any run during which this ability is used. The Corp may remove all Virus counters at any time, but must then forgo its next three actions.",
             "installCost": 3,
             "memoryCost": 1,
@@ -747,10 +717,7 @@
             "title": "Big Frackin' Gun",
             "definitionId": 137,
             "type": "program",
-            "subtypes": [
-              "icebreaker",
-              "killer"
-            ],
+            "subtypes": ["icebreaker", "killer"],
             "rulesText": "[6]: Break up to five sentry subroutines on a single piece of ice. [1]: +1 strength",
             "installCost": 2,
             "memoryCost": 1,
@@ -766,10 +733,7 @@
             "title": "Corrosion",
             "definitionId": 141,
             "type": "program",
-            "subtypes": [
-              "icebreaker",
-              "worm"
-            ],
+            "subtypes": ["icebreaker", "worm"],
             "rulesText": "[0]: Break wall subroutine. [1]: +1 strength",
             "installCost": 3,
             "memoryCost": 1,
@@ -785,9 +749,7 @@
             "title": "Skeleton Passkeys",
             "definitionId": 153,
             "type": "program",
-            "subtypes": [
-              "icebreaker"
-            ],
+            "subtypes": ["icebreaker"],
             "rulesText": "[0]: Break code gate subroutine. [3]: +4 strength",
             "installCost": 3,
             "memoryCost": 1,
@@ -803,9 +765,7 @@
             "title": "Broker",
             "definitionId": 366,
             "type": "resource",
-            "subtypes": [
-              "connection"
-            ],
+            "subtypes": ["connection"],
             "rulesText": "Each of your turns, you may take only one action to use Broker. A: Put [3] from the bank on Broker. A: Take all the bits from Broker.",
             "installCost": 3,
             "rezzed": true,
@@ -819,9 +779,7 @@
             "title": "The Short Circuit",
             "definitionId": 389,
             "type": "resource",
-            "subtypes": [
-              "bbs"
-            ],
+            "subtypes": ["bbs"],
             "rulesText": "A, [1]: Search your stack for a program. Show that program to the Corp, and then bring it into your hand. Reshuffle your stack afterwards.",
             "installCost": 1,
             "rezzed": true,
@@ -844,9 +802,7 @@
               "title": "Sleeper",
               "definitionId": 482,
               "type": "ice",
-              "subtypes": [
-                "code_gate"
-              ],
+              "subtypes": ["code_gate"],
               "rulesText": "[Subroutine] End the run.",
               "rezCost": 1,
               "rezzed": true,
@@ -883,9 +839,7 @@
               "title": "Crystal Wall",
               "definitionId": 444,
               "type": "ice",
-              "subtypes": [
-                "wall"
-              ],
+              "subtypes": ["wall"],
               "rulesText": "[Subroutine] End the run.",
               "rezCost": 4,
               "rezzed": false,
@@ -945,9 +899,7 @@
               "title": "Quandary",
               "definitionId": 473,
               "type": "ice",
-              "subtypes": [
-                "code_gate"
-              ],
+              "subtypes": ["code_gate"],
               "rulesText": "[Subroutine] End the run.",
               "rezCost": 2,
               "rezzed": true,
@@ -984,9 +936,7 @@
               "title": "Data Wall",
               "definitionId": 449,
               "type": "ice",
-              "subtypes": [
-                "wall"
-              ],
+              "subtypes": ["wall"],
               "rulesText": "[Subroutine] End the run.",
               "rezCost": 1,
               "rezzed": false,
@@ -1053,9 +1003,7 @@
               "title": "Data Wall",
               "definitionId": 449,
               "type": "ice",
-              "subtypes": [
-                "wall"
-              ],
+              "subtypes": ["wall"],
               "rulesText": "[Subroutine] End the run.",
               "rezCost": 1,
               "rezzed": true,
@@ -1092,9 +1040,7 @@
               "title": "Quandary",
               "definitionId": 473,
               "type": "ice",
-              "subtypes": [
-                "code_gate"
-              ],
+              "subtypes": ["code_gate"],
               "rulesText": "[Subroutine] End the run.",
               "rezCost": 2,
               "rezzed": true,
@@ -1131,9 +1077,7 @@
               "title": "Sleeper",
               "definitionId": 482,
               "type": "ice",
-              "subtypes": [
-                "code_gate"
-              ],
+              "subtypes": ["code_gate"],
               "rulesText": "[Subroutine] End the run.",
               "rezCost": 1,
               "rezzed": false,
@@ -1216,9 +1160,7 @@
               "title": "Pacifica Regional AI",
               "definitionId": 546,
               "type": "asset",
-              "subtypes": [
-                "ai"
-              ],
+              "subtypes": ["ai"],
               "rulesText": "You may advance Pacifica Regional AI before and after you rez it.\nRegional AI advancement counter: Gain an action. Use this ability only during your turn.",
               "rezCost": 0,
               "rezzed": false,
@@ -1233,9 +1175,7 @@
               "title": "Chester Mix",
               "definitionId": 564,
               "type": "upgrade",
-              "subtypes": [
-                "sysop"
-              ],
+              "subtypes": ["sysop"],
               "rulesText": "The cost to install ice on this fort is reduced by [2].",
               "rezCost": 0,
               "rezzed": false,
@@ -1250,9 +1190,7 @@
               "title": "Efficiency Experts",
               "definitionId": 502,
               "type": "operation",
-              "subtypes": [
-                "transactions"
-              ],
+              "subtypes": ["transactions"],
               "rulesText": "Gain 3.",
               "cost": 0,
               "playCost": {
@@ -1270,9 +1208,7 @@
               "title": "Chicago Branch",
               "definitionId": 524,
               "type": "asset",
-              "subtypes": [
-                "asset"
-              ],
+              "subtypes": ["asset"],
               "rulesText": "A, [3]: Add two advancement counters to an installed card that can be advanced.",
               "rezCost": 2,
               "rezzed": true,
@@ -1323,9 +1259,7 @@
               "title": "Efficiency Experts",
               "definitionId": 502,
               "type": "operation",
-              "subtypes": [
-                "transactions"
-              ],
+              "subtypes": ["transactions"],
               "rulesText": "Gain 3.",
               "cost": 0,
               "playCost": {
@@ -1343,9 +1277,7 @@
               "title": "Efficiency Experts",
               "definitionId": 502,
               "type": "operation",
-              "subtypes": [
-                "transactions"
-              ],
+              "subtypes": ["transactions"],
               "rulesText": "Gain 3.",
               "cost": 0,
               "playCost": {
@@ -1381,9 +1313,7 @@
               "title": "Accounts Receivable",
               "definitionId": 493,
               "type": "operation",
-              "subtypes": [
-                "transactions"
-              ],
+              "subtypes": ["transactions"],
               "rulesText": "Gain [9].",
               "cost": 5,
               "playCost": {
@@ -1455,9 +1385,7 @@
               "title": "Filter",
               "definitionId": 456,
               "type": "ice",
-              "subtypes": [
-                "code_gate"
-              ],
+              "subtypes": ["code_gate"],
               "rulesText": "[Subroutine] End the run.",
               "rezCost": 0,
               "rezzed": false,
@@ -1544,9 +1472,7 @@
               "title": "Keeper",
               "definitionId": 464,
               "type": "ice",
-              "subtypes": [
-                "code_gate"
-              ],
+              "subtypes": ["code_gate"],
               "rulesText": "[Subroutine] End the run.",
               "rezCost": 4,
               "rezzed": false,
@@ -1585,9 +1511,7 @@
               "title": "Wall of Static",
               "definitionId": 491,
               "type": "ice",
-              "subtypes": [
-                "wall"
-              ],
+              "subtypes": ["wall"],
               "rulesText": "[Subroutine] End the run.",
               "rezCost": 3,
               "rezzed": true,
@@ -1624,9 +1548,7 @@
               "title": "Data Wall 2.0",
               "definitionId": 450,
               "type": "ice",
-              "subtypes": [
-                "wall"
-              ],
+              "subtypes": ["wall"],
               "rulesText": "[Subroutine] End the run.",
               "rezCost": 2,
               "rezzed": false,
@@ -1686,9 +1608,7 @@
               "title": "Crystal Wall",
               "definitionId": 444,
               "type": "ice",
-              "subtypes": [
-                "wall"
-              ],
+              "subtypes": ["wall"],
               "rulesText": "[Subroutine] End the run.",
               "rezCost": 4,
               "rezzed": false,
@@ -17123,10 +17043,7 @@
         "rezReserveProfile": {
           "iceKnownInDeck": 8,
           "rezEconomyToolsKnown": 7,
-          "evidence": [
-            "ice_known:8",
-            "rez_economy_tools:7"
-          ]
+          "evidence": ["ice_known:8", "rez_economy_tools:7"]
         },
         "economyBankTools": [],
         "iceTaxProfile": {
@@ -17134,17 +17051,13 @@
           "codeGateIceKnown": 4,
           "sentryIceKnown": 0,
           "taxingIceKnown": 0,
-          "evidence": [
-            "ice_records:8"
-          ]
+          "evidence": ["ice_records:8"]
         },
         "remotePlanProfile": {
           "remoteProtectionToolsKnown": 10,
           "remoteEconomyToolsKnown": 0,
           "ambushToolsKnown": 0,
-          "evidence": [
-            "corp_remote_profile:conservative"
-          ]
+          "evidence": ["corp_remote_profile:conservative"]
         }
       },
       "missingCapabilities": [],
@@ -17338,9 +17251,7 @@
               "reason": "support:economy"
             }
           ],
-          "supportGaps": [
-            "low_scorePlan_support"
-          ],
+          "supportGaps": ["low_scorePlan_support"],
           "confidence": "low",
           "runtimeStatus": "blocked",
           "runtimeBlockers": [
@@ -17523,15 +17434,10 @@
               "reason": "support:economy"
             }
           ],
-          "supportGaps": [
-            "low_bait_support",
-            "weak_remote_protection"
-          ],
+          "supportGaps": ["low_bait_support", "weak_remote_protection"],
           "confidence": "medium",
           "runtimeStatus": "blocked",
-          "runtimeBlockers": [
-            "hard_support_gap:weak_remote_protection"
-          ]
+          "runtimeBlockers": ["hard_support_gap:weak_remote_protection"]
         },
         "corp.central_stabilize": {
           "anchorScore": 44,
@@ -17815,14 +17721,10 @@
               "reason": "support:economy"
             }
           ],
-          "supportGaps": [
-            "weak_remote_protection"
-          ],
+          "supportGaps": ["weak_remote_protection"],
           "confidence": "high",
           "runtimeStatus": "blocked",
-          "runtimeBlockers": [
-            "hard_support_gap:weak_remote_protection"
-          ]
+          "runtimeBlockers": ["hard_support_gap:weak_remote_protection"]
         },
         "corp.damage_kill": {
           "anchorScore": 0,
@@ -17999,9 +17901,7 @@
               "reason": "support:economy"
             }
           ],
-          "supportGaps": [
-            "missing_recycle_source"
-          ],
+          "supportGaps": ["missing_recycle_source"],
           "confidence": "low",
           "runtimeStatus": "diagnostic_only",
           "runtimeBlockers": [
@@ -18192,9 +18092,7 @@
               "reason": "support:economy"
             }
           ],
-          "supportGaps": [
-            "low_scorePlan_support"
-          ],
+          "supportGaps": ["low_scorePlan_support"],
           "confidence": "low",
           "runtimeStatus": "blocked",
           "runtimeBlockers": [
@@ -18405,14 +18303,10 @@
               "reason": "support:rezReserve"
             }
           ],
-          "supportGaps": [
-            "low_scorePlan_support"
-          ],
+          "supportGaps": ["low_scorePlan_support"],
           "confidence": "medium",
           "runtimeStatus": "supporting",
-          "runtimeBlockers": [
-            "supporting_only:corp.economy_rez_reserve"
-          ]
+          "runtimeBlockers": ["supporting_only:corp.economy_rez_reserve"]
         },
         "corp.fast_advance": {
           "anchorScore": 90,
@@ -18781,9 +18675,7 @@
               "reason": "support:economy"
             }
           ],
-          "supportGaps": [
-            "low_scoreAcceleration_support"
-          ],
+          "supportGaps": ["low_scoreAcceleration_support"],
           "confidence": "high",
           "runtimeStatus": "productive",
           "runtimeBlockers": []
@@ -19112,14 +19004,10 @@
               "reason": "support:rezReserve"
             }
           ],
-          "supportGaps": [
-            "weak_remote_protection"
-          ],
+          "supportGaps": ["weak_remote_protection"],
           "confidence": "high",
           "runtimeStatus": "blocked",
-          "runtimeBlockers": [
-            "hard_support_gap:weak_remote_protection"
-          ]
+          "runtimeBlockers": ["hard_support_gap:weak_remote_protection"]
         },
         "corp.overadvance_value": {
           "anchorScore": 60,
@@ -19271,9 +19159,7 @@
               "reason": "support:economy"
             }
           ],
-          "supportGaps": [
-            "low_scorePlan_support"
-          ],
+          "supportGaps": ["low_scorePlan_support"],
           "confidence": "high",
           "runtimeStatus": "productive",
           "runtimeBlockers": []
@@ -19958,9 +19844,7 @@
         "corp.fast_advance",
         "corp.overadvance_value"
       ],
-      "secondaryStrategies": [
-        "corp.rush_score"
-      ],
+      "secondaryStrategies": ["corp.rush_score"],
       "functionSignalCounts": {
         "action.corp_extra_action_support": 5,
         "advance.corp_counter_bank": 1,
@@ -20098,9 +19982,7 @@
           "confidence": "high",
           "anchorEvidenceCount": 21,
           "supportEvidenceCount": 28,
-          "supportGaps": [
-            "low_scoreAcceleration_support"
-          ]
+          "supportGaps": ["low_scoreAcceleration_support"]
         },
         {
           "strategyId": "corp.ice_tax_glacier",
@@ -20111,9 +19993,7 @@
           "confidence": "high",
           "anchorEvidenceCount": 1,
           "supportEvidenceCount": 44,
-          "supportGaps": [
-            "weak_remote_protection"
-          ]
+          "supportGaps": ["weak_remote_protection"]
         },
         {
           "strategyId": "corp.central_stabilize",
@@ -20124,9 +20004,7 @@
           "confidence": "high",
           "anchorEvidenceCount": 1,
           "supportEvidenceCount": 38,
-          "supportGaps": [
-            "weak_remote_protection"
-          ]
+          "supportGaps": ["weak_remote_protection"]
         },
         {
           "strategyId": "corp.overadvance_value",
@@ -20137,9 +20015,7 @@
           "confidence": "high",
           "anchorEvidenceCount": 3,
           "supportEvidenceCount": 17,
-          "supportGaps": [
-            "low_scorePlan_support"
-          ]
+          "supportGaps": ["low_scorePlan_support"]
         },
         {
           "strategyId": "corp.rush_score",
@@ -20161,10 +20037,7 @@
           "confidence": "medium",
           "anchorEvidenceCount": 3,
           "supportEvidenceCount": 10,
-          "supportGaps": [
-            "low_bait_support",
-            "weak_remote_protection"
-          ]
+          "supportGaps": ["low_bait_support", "weak_remote_protection"]
         },
         {
           "strategyId": "corp.economy_rez_reserve",
@@ -20175,9 +20048,7 @@
           "confidence": "medium",
           "anchorEvidenceCount": 0,
           "supportEvidenceCount": 28,
-          "supportGaps": [
-            "low_scorePlan_support"
-          ]
+          "supportGaps": ["low_scorePlan_support"]
         },
         {
           "strategyId": "corp.action_tempo",
@@ -20188,9 +20059,7 @@
           "confidence": "low",
           "anchorEvidenceCount": 0,
           "supportEvidenceCount": 24,
-          "supportGaps": [
-            "low_scorePlan_support"
-          ]
+          "supportGaps": ["low_scorePlan_support"]
         },
         {
           "strategyId": "corp.draw_engine",
@@ -20201,9 +20070,7 @@
           "confidence": "low",
           "anchorEvidenceCount": 0,
           "supportEvidenceCount": 25,
-          "supportGaps": [
-            "low_scorePlan_support"
-          ]
+          "supportGaps": ["low_scorePlan_support"]
         },
         {
           "strategyId": "corp.deck_recycle_engine",
@@ -20214,9 +20081,7 @@
           "confidence": "low",
           "anchorEvidenceCount": 0,
           "supportEvidenceCount": 15,
-          "supportGaps": [
-            "missing_recycle_source"
-          ]
+          "supportGaps": ["missing_recycle_source"]
         },
         {
           "strategyId": "corp.ambush_bluff",
@@ -20227,10 +20092,7 @@
           "confidence": "low",
           "anchorEvidenceCount": 0,
           "supportEvidenceCount": 8,
-          "supportGaps": [
-            "low_ambush_support",
-            "low_damageOrTagPayoff_support"
-          ]
+          "supportGaps": ["low_ambush_support", "low_damageOrTagPayoff_support"]
         },
         {
           "strategyId": "corp.damage_kill",
@@ -20280,17 +20142,9 @@
           "cardId": 406,
           "quantity": 2,
           "status": "complete",
-          "roles": [
-            "corp.central_stabilize",
-            "defensive_tool"
-          ],
-          "functionSignals": [
-            "economy.burst_credit",
-            "zone.shuffle"
-          ],
-          "strategyAnchors": [
-            "corp.central_stabilize"
-          ],
+          "roles": ["corp.central_stabilize", "defensive_tool"],
+          "functionSignals": ["economy.burst_credit", "zone.shuffle"],
+          "strategyAnchors": ["corp.central_stabilize"],
           "warnings": []
         },
         {
@@ -20313,23 +20167,15 @@
             "score.agenda_difficulty_discount",
             "score.gray_ops_difficulty_discount"
           ],
-          "strategyAnchors": [
-            "corp.fast_advance"
-          ],
+          "strategyAnchors": ["corp.fast_advance"],
           "warnings": []
         },
         {
           "cardId": 415,
           "quantity": 3,
           "status": "partial",
-          "roles": [
-            "build_scoring_remote",
-            "score_next_turn"
-          ],
-          "functionSignals": [
-            "economy.burst_credit",
-            "score.credit_gain"
-          ],
+          "roles": ["build_scoring_remote", "score_next_turn"],
+          "functionSignals": ["economy.burst_credit", "score.credit_gain"],
           "strategyAnchors": [],
           "warnings": []
         },
@@ -20370,9 +20216,7 @@
             "score.overadvance_bonus",
             "score.overadvance_scaling"
           ],
-          "strategyAnchors": [
-            "corp.overadvance_value"
-          ],
+          "strategyAnchors": ["corp.overadvance_value"],
           "warnings": []
         },
         {
@@ -20395,16 +20239,8 @@
           "cardId": 444,
           "quantity": 2,
           "status": "partial",
-          "roles": [
-            "etr_ice",
-            "ice",
-            "protect_hq",
-            "protect_rnd"
-          ],
-          "functionSignals": [
-            "corp_ice.end_run",
-            "ice.etr"
-          ],
+          "roles": ["etr_ice", "ice", "protect_hq", "protect_rnd"],
+          "functionSignals": ["corp_ice.end_run", "ice.etr"],
           "strategyAnchors": [],
           "warnings": []
         },
@@ -20412,16 +20248,8 @@
           "cardId": 449,
           "quantity": 3,
           "status": "partial",
-          "roles": [
-            "etr_ice",
-            "ice",
-            "protect_hq",
-            "protect_rnd"
-          ],
-          "functionSignals": [
-            "corp_ice.end_run",
-            "ice.etr"
-          ],
+          "roles": ["etr_ice", "ice", "protect_hq", "protect_rnd"],
+          "functionSignals": ["corp_ice.end_run", "ice.etr"],
           "strategyAnchors": [],
           "warnings": []
         },
@@ -20429,16 +20257,8 @@
           "cardId": 450,
           "quantity": 2,
           "status": "partial",
-          "roles": [
-            "etr_ice",
-            "ice",
-            "protect_hq",
-            "protect_rnd"
-          ],
-          "functionSignals": [
-            "corp_ice.end_run",
-            "ice.etr"
-          ],
+          "roles": ["etr_ice", "ice", "protect_hq", "protect_rnd"],
+          "functionSignals": ["corp_ice.end_run", "ice.etr"],
           "strategyAnchors": [],
           "warnings": []
         },
@@ -20446,16 +20266,8 @@
           "cardId": 456,
           "quantity": 3,
           "status": "partial",
-          "roles": [
-            "etr_ice",
-            "ice",
-            "protect_hq",
-            "protect_rnd"
-          ],
-          "functionSignals": [
-            "corp_ice.end_run",
-            "ice.etr"
-          ],
+          "roles": ["etr_ice", "ice", "protect_hq", "protect_rnd"],
+          "functionSignals": ["corp_ice.end_run", "ice.etr"],
           "strategyAnchors": [],
           "warnings": []
         },
@@ -20463,16 +20275,8 @@
           "cardId": 464,
           "quantity": 2,
           "status": "partial",
-          "roles": [
-            "etr_ice",
-            "ice",
-            "protect_hq",
-            "protect_rnd"
-          ],
-          "functionSignals": [
-            "corp_ice.end_run",
-            "ice.etr"
-          ],
+          "roles": ["etr_ice", "ice", "protect_hq", "protect_rnd"],
+          "functionSignals": ["corp_ice.end_run", "ice.etr"],
           "strategyAnchors": [],
           "warnings": []
         },
@@ -20480,16 +20284,8 @@
           "cardId": 473,
           "quantity": 3,
           "status": "partial",
-          "roles": [
-            "etr_ice",
-            "ice",
-            "protect_hq",
-            "protect_rnd"
-          ],
-          "functionSignals": [
-            "corp_ice.end_run",
-            "ice.etr"
-          ],
+          "roles": ["etr_ice", "ice", "protect_hq", "protect_rnd"],
+          "functionSignals": ["corp_ice.end_run", "ice.etr"],
           "strategyAnchors": [],
           "warnings": []
         },
@@ -20497,16 +20293,8 @@
           "cardId": 482,
           "quantity": 3,
           "status": "partial",
-          "roles": [
-            "etr_ice",
-            "ice",
-            "protect_hq",
-            "protect_rnd"
-          ],
-          "functionSignals": [
-            "corp_ice.end_run",
-            "ice.etr"
-          ],
+          "roles": ["etr_ice", "ice", "protect_hq", "protect_rnd"],
+          "functionSignals": ["corp_ice.end_run", "ice.etr"],
           "strategyAnchors": [],
           "warnings": []
         },
@@ -20514,16 +20302,8 @@
           "cardId": 491,
           "quantity": 2,
           "status": "partial",
-          "roles": [
-            "etr_ice",
-            "ice",
-            "protect_hq",
-            "protect_rnd"
-          ],
-          "functionSignals": [
-            "corp_ice.end_run",
-            "ice.etr"
-          ],
+          "roles": ["etr_ice", "ice", "protect_hq", "protect_rnd"],
+          "functionSignals": ["corp_ice.end_run", "ice.etr"],
           "strategyAnchors": [],
           "warnings": []
         },
@@ -20549,15 +20329,8 @@
           "cardId": 494,
           "quantity": 2,
           "status": "partial",
-          "roles": [
-            "draw",
-            "draw_operation",
-            "operation"
-          ],
-          "functionSignals": [
-            "draw.controller_draw",
-            "setup.draw"
-          ],
+          "roles": ["draw", "draw_operation", "operation"],
+          "functionSignals": ["draw.controller_draw", "setup.draw"],
           "strategyAnchors": [],
           "warnings": []
         },
@@ -20604,34 +20377,24 @@
           "cardId": 503,
           "quantity": 1,
           "status": "complete",
-          "roles": [
-            "corp.fast_advance",
-            "scoring_tool"
-          ],
+          "roles": ["corp.fast_advance", "scoring_tool"],
           "functionSignals": [
             "advance.counter_manipulation",
             "score.fast_advance_support"
           ],
-          "strategyAnchors": [
-            "corp.fast_advance"
-          ],
+          "strategyAnchors": ["corp.fast_advance"],
           "warnings": []
         },
         {
           "cardId": 504,
           "quantity": 2,
           "status": "complete",
-          "roles": [
-            "corp.fast_advance",
-            "scoring_tool"
-          ],
+          "roles": ["corp.fast_advance", "scoring_tool"],
           "functionSignals": [
             "advance.counter_manipulation",
             "score.fast_advance_support"
           ],
-          "strategyAnchors": [
-            "corp.fast_advance"
-          ],
+          "strategyAnchors": ["corp.fast_advance"],
           "warnings": []
         },
         {
@@ -20660,32 +20423,21 @@
           "cardId": 509,
           "quantity": 3,
           "status": "partial",
-          "roles": [
-            "corp.fast_advance",
-            "corp_action_burst",
-            "enabler"
-          ],
+          "roles": ["corp.fast_advance", "corp_action_burst", "enabler"],
           "functionSignals": [],
-          "strategyAnchors": [
-            "corp.fast_advance"
-          ],
+          "strategyAnchors": ["corp.fast_advance"],
           "warnings": []
         },
         {
           "cardId": 512,
           "quantity": 2,
           "status": "complete",
-          "roles": [
-            "corp.fast_advance",
-            "scoring_tool"
-          ],
+          "roles": ["corp.fast_advance", "scoring_tool"],
           "functionSignals": [
             "advance.counter_manipulation",
             "score.fast_advance_support"
           ],
-          "strategyAnchors": [
-            "corp.fast_advance"
-          ],
+          "strategyAnchors": ["corp.fast_advance"],
           "warnings": []
         },
         {
@@ -20701,9 +20453,7 @@
             "advance.counter_manipulation",
             "score.fast_advance_support"
           ],
-          "strategyAnchors": [
-            "corp.fast_advance"
-          ],
+          "strategyAnchors": ["corp.fast_advance"],
           "warnings": []
         },
         {
@@ -20720,10 +20470,7 @@
             "advance.counter_manipulation",
             "score.fast_advance_support"
           ],
-          "strategyAnchors": [
-            "corp.fast_advance",
-            "corp.remote_scoring"
-          ],
+          "strategyAnchors": ["corp.fast_advance", "corp.remote_scoring"],
           "warnings": []
         },
         {
@@ -20739,9 +20486,7 @@
             "advance.corp_counter_bank",
             "economy.corp_counter_cashout"
           ],
-          "strategyAnchors": [
-            "corp.asset_economy"
-          ],
+          "strategyAnchors": ["corp.asset_economy"],
           "warnings": []
         },
         {
@@ -20754,9 +20499,7 @@
             "engine_anchor"
           ],
           "functionSignals": [],
-          "strategyAnchors": [
-            "corp.fast_advance"
-          ],
+          "strategyAnchors": ["corp.fast_advance"],
           "warnings": []
         },
         {
@@ -20778,9 +20521,7 @@
             "economy.generic",
             "score.fast_advance_support"
           ],
-          "strategyAnchors": [
-            "corp.fast_advance"
-          ],
+          "strategyAnchors": ["corp.fast_advance"],
           "warnings": []
         },
         {
@@ -20794,12 +20535,8 @@
             "support_tool",
             "upgrade"
           ],
-          "functionSignals": [
-            "setup.install_discount"
-          ],
-          "strategyAnchors": [
-            "corp.ice_tax_glacier"
-          ],
+          "functionSignals": ["setup.install_discount"],
+          "strategyAnchors": ["corp.ice_tax_glacier"],
           "warnings": []
         },
         {
@@ -20818,9 +20555,7 @@
             "score.agenda_difficulty_discount",
             "score.undefined_difficulty_discount"
           ],
-          "strategyAnchors": [
-            "corp.remote_scoring"
-          ],
+          "strategyAnchors": ["corp.remote_scoring"],
           "warnings": []
         }
       ],
@@ -20882,9 +20617,7 @@
             "support": 60,
             "final": 78
           },
-          "supportGaps": [
-            "low_scoreAcceleration_support"
-          ],
+          "supportGaps": ["low_scoreAcceleration_support"],
           "evidence": [
             "strategy:corp.fast_advance",
             "confidence:high",
@@ -20905,9 +20638,7 @@
             "support": 75,
             "final": 66
           },
-          "supportGaps": [
-            "low_scorePlan_support"
-          ],
+          "supportGaps": ["low_scorePlan_support"],
           "evidence": [
             "strategy:corp.overadvance_value",
             "confidence:high",
@@ -20975,9 +20706,7 @@
         "status": "continued",
         "reason": "same_primary_strategy",
         "previousStrategyId": "corp.remote_scoring",
-        "evidence": [
-          "continued:corp.remote_scoring"
-        ]
+        "evidence": ["continued:corp.remote_scoring"]
       },
       "commitment": {
         "strategyId": "corp.remote_scoring",
@@ -21261,9 +20990,7 @@
             "family": "corp_ice_tax",
             "candidateRole": "blocked",
             "runtimeStatus": "blocked",
-            "runtimeBlockers": [
-              "hard_support_gap:weak_remote_protection"
-            ],
+            "runtimeBlockers": ["hard_support_gap:weak_remote_protection"],
             "confidence": "high",
             "score": {
               "anchor": 44,
@@ -21321,9 +21048,7 @@
             "family": "corp_central_defense",
             "candidateRole": "blocked",
             "runtimeStatus": "blocked",
-            "runtimeBlockers": [
-              "hard_support_gap:weak_remote_protection"
-            ],
+            "runtimeBlockers": ["hard_support_gap:weak_remote_protection"],
             "confidence": "high",
             "score": {
               "anchor": 44,
@@ -21355,10 +21080,7 @@
               "kind": "none",
               "required": 0,
               "satisfied": true,
-              "evidence": [
-                "reserve_source:runtime_context",
-                "reserve:none"
-              ]
+              "evidence": ["reserve_source:runtime_context", "reserve:none"]
             },
             "evidence": [
               "portfolio_candidate:runtime_context",
@@ -21377,9 +21099,7 @@
             "family": "corp_asset_economy",
             "candidateRole": "blocked",
             "runtimeStatus": "blocked",
-            "runtimeBlockers": [
-              "hard_support_gap:weak_remote_protection"
-            ],
+            "runtimeBlockers": ["hard_support_gap:weak_remote_protection"],
             "confidence": "medium",
             "score": {
               "anchor": 44,
@@ -21410,10 +21130,7 @@
               "kind": "none",
               "required": 0,
               "satisfied": true,
-              "evidence": [
-                "reserve_source:runtime_context",
-                "reserve:none"
-              ]
+              "evidence": ["reserve_source:runtime_context", "reserve:none"]
             },
             "evidence": [
               "portfolio_candidate:runtime_context",
@@ -21432,9 +21149,7 @@
             "family": "corp_economy_reserve",
             "candidateRole": "blocked",
             "runtimeStatus": "supporting",
-            "runtimeBlockers": [
-              "supporting_only:corp.economy_rez_reserve"
-            ],
+            "runtimeBlockers": ["supporting_only:corp.economy_rez_reserve"],
             "confidence": "medium",
             "score": {
               "anchor": 0,
@@ -21465,10 +21180,7 @@
               "kind": "none",
               "required": 0,
               "satisfied": true,
-              "evidence": [
-                "reserve_source:runtime_context",
-                "reserve:none"
-              ]
+              "evidence": ["reserve_source:runtime_context", "reserve:none"]
             },
             "evidence": [
               "portfolio_candidate:runtime_context",
@@ -21525,10 +21237,7 @@
               "kind": "none",
               "required": 0,
               "satisfied": true,
-              "evidence": [
-                "reserve_source:runtime_context",
-                "reserve:none"
-              ]
+              "evidence": ["reserve_source:runtime_context", "reserve:none"]
             },
             "evidence": [
               "portfolio_candidate:runtime_context",
@@ -21586,10 +21295,7 @@
               "kind": "none",
               "required": 0,
               "satisfied": true,
-              "evidence": [
-                "reserve_source:runtime_context",
-                "reserve:none"
-              ]
+              "evidence": ["reserve_source:runtime_context", "reserve:none"]
             },
             "evidence": [
               "portfolio_candidate:runtime_context",
@@ -21645,10 +21351,7 @@
               "kind": "none",
               "required": 0,
               "satisfied": true,
-              "evidence": [
-                "reserve_source:runtime_context",
-                "reserve:none"
-              ]
+              "evidence": ["reserve_source:runtime_context", "reserve:none"]
             },
             "evidence": [
               "portfolio_candidate:runtime_context",
@@ -21703,10 +21406,7 @@
               "kind": "none",
               "required": 0,
               "satisfied": true,
-              "evidence": [
-                "reserve_source:runtime_context",
-                "reserve:none"
-              ]
+              "evidence": ["reserve_source:runtime_context", "reserve:none"]
             },
             "evidence": [
               "portfolio_candidate:runtime_context",
@@ -21750,10 +21450,7 @@
         "plannerEffect": "plan_portfolio"
       },
       "dependency": "primary",
-      "purposes": [
-        "mixed",
-        "scoreline"
-      ],
+      "purposes": ["mixed", "scoreline"],
       "protectionTarget": "taxing",
       "buildTiming": "prebuild",
       "investmentBudget": {
@@ -21806,17 +21503,10 @@
         "corp.ice_tax_glacier",
         "corp.remote_protect"
       ],
-      "economyPlan": [
-        "corp.asset_economy",
-        "corp.rez_reserve"
-      ],
-      "enginePlan": [
-        "corp.overadvance_engine"
-      ],
+      "economyPlan": ["corp.asset_economy", "corp.rez_reserve"],
+      "enginePlan": ["corp.overadvance_engine"],
       "punishPlan": [],
-      "riskProfile": [
-        "corp.reserve_shortfall"
-      ],
+      "riskProfile": ["corp.reserve_shortfall"],
       "rejectedIntents": [
         "corp.economy_rez_reserve_support_only",
         "corp.ice_tax_glacier_blocked"
@@ -21869,9 +21559,7 @@
       "phase": "fund",
       "transitionStatus": "continued",
       "decisionsCommitted": 169,
-      "blockerIds": [
-        "corp.remote_scoring:reserve_shortfall"
-      ],
+      "blockerIds": ["corp.remote_scoring:reserve_shortfall"],
       "ttlDecisionsRemaining": 4,
       "updatedAtStateVersion": 458,
       "state": {
@@ -21917,9 +21605,7 @@
               "support": 60,
               "final": 78
             },
-            "supportGaps": [
-              "low_scoreAcceleration_support"
-            ],
+            "supportGaps": ["low_scoreAcceleration_support"],
             "evidence": [
               "strategy:corp.fast_advance",
               "confidence:high",
@@ -21940,9 +21626,7 @@
               "support": 75,
               "final": 66
             },
-            "supportGaps": [
-              "low_scorePlan_support"
-            ],
+            "supportGaps": ["low_scorePlan_support"],
             "evidence": [
               "strategy:corp.overadvance_value",
               "confidence:high",
@@ -22010,9 +21694,7 @@
           "status": "continued",
           "reason": "same_primary_strategy",
           "previousStrategyId": "corp.remote_scoring",
-          "evidence": [
-            "continued:corp.remote_scoring"
-          ]
+          "evidence": ["continued:corp.remote_scoring"]
         },
         "commitment": {
           "strategyId": "corp.remote_scoring",
@@ -22296,9 +21978,7 @@
               "family": "corp_ice_tax",
               "candidateRole": "blocked",
               "runtimeStatus": "blocked",
-              "runtimeBlockers": [
-                "hard_support_gap:weak_remote_protection"
-              ],
+              "runtimeBlockers": ["hard_support_gap:weak_remote_protection"],
               "confidence": "high",
               "score": {
                 "anchor": 44,
@@ -22356,9 +22036,7 @@
               "family": "corp_central_defense",
               "candidateRole": "blocked",
               "runtimeStatus": "blocked",
-              "runtimeBlockers": [
-                "hard_support_gap:weak_remote_protection"
-              ],
+              "runtimeBlockers": ["hard_support_gap:weak_remote_protection"],
               "confidence": "high",
               "score": {
                 "anchor": 44,
@@ -22390,10 +22068,7 @@
                 "kind": "none",
                 "required": 0,
                 "satisfied": true,
-                "evidence": [
-                  "reserve_source:runtime_context",
-                  "reserve:none"
-                ]
+                "evidence": ["reserve_source:runtime_context", "reserve:none"]
               },
               "evidence": [
                 "portfolio_candidate:runtime_context",
@@ -22412,9 +22087,7 @@
               "family": "corp_asset_economy",
               "candidateRole": "blocked",
               "runtimeStatus": "blocked",
-              "runtimeBlockers": [
-                "hard_support_gap:weak_remote_protection"
-              ],
+              "runtimeBlockers": ["hard_support_gap:weak_remote_protection"],
               "confidence": "medium",
               "score": {
                 "anchor": 44,
@@ -22445,10 +22118,7 @@
                 "kind": "none",
                 "required": 0,
                 "satisfied": true,
-                "evidence": [
-                  "reserve_source:runtime_context",
-                  "reserve:none"
-                ]
+                "evidence": ["reserve_source:runtime_context", "reserve:none"]
               },
               "evidence": [
                 "portfolio_candidate:runtime_context",
@@ -22467,9 +22137,7 @@
               "family": "corp_economy_reserve",
               "candidateRole": "blocked",
               "runtimeStatus": "supporting",
-              "runtimeBlockers": [
-                "supporting_only:corp.economy_rez_reserve"
-              ],
+              "runtimeBlockers": ["supporting_only:corp.economy_rez_reserve"],
               "confidence": "medium",
               "score": {
                 "anchor": 0,
@@ -22500,10 +22168,7 @@
                 "kind": "none",
                 "required": 0,
                 "satisfied": true,
-                "evidence": [
-                  "reserve_source:runtime_context",
-                  "reserve:none"
-                ]
+                "evidence": ["reserve_source:runtime_context", "reserve:none"]
               },
               "evidence": [
                 "portfolio_candidate:runtime_context",
@@ -22560,10 +22225,7 @@
                 "kind": "none",
                 "required": 0,
                 "satisfied": true,
-                "evidence": [
-                  "reserve_source:runtime_context",
-                  "reserve:none"
-                ]
+                "evidence": ["reserve_source:runtime_context", "reserve:none"]
               },
               "evidence": [
                 "portfolio_candidate:runtime_context",
@@ -22621,10 +22283,7 @@
                 "kind": "none",
                 "required": 0,
                 "satisfied": true,
-                "evidence": [
-                  "reserve_source:runtime_context",
-                  "reserve:none"
-                ]
+                "evidence": ["reserve_source:runtime_context", "reserve:none"]
               },
               "evidence": [
                 "portfolio_candidate:runtime_context",
@@ -22680,10 +22339,7 @@
                 "kind": "none",
                 "required": 0,
                 "satisfied": true,
-                "evidence": [
-                  "reserve_source:runtime_context",
-                  "reserve:none"
-                ]
+                "evidence": ["reserve_source:runtime_context", "reserve:none"]
               },
               "evidence": [
                 "portfolio_candidate:runtime_context",
@@ -22738,10 +22394,7 @@
                 "kind": "none",
                 "required": 0,
                 "satisfied": true,
-                "evidence": [
-                  "reserve_source:runtime_context",
-                  "reserve:none"
-                ]
+                "evidence": ["reserve_source:runtime_context", "reserve:none"]
               },
               "evidence": [
                 "portfolio_candidate:runtime_context",
@@ -22816,9 +22469,7 @@
             "kind": "capability",
             "id": "allocate_server_defense"
           },
-          "openNeedIds": [
-            "terminal-central-rez-reserve:hq:c2qu"
-          ],
+          "openNeedIds": ["terminal-central-rez-reserve:hq:c2qu"],
           "phase": "defense",
           "milestone": "admitted",
           "moduleState": {
@@ -22829,9 +22480,7 @@
                 "defenseId": "terminal-central-rez-reserve:hq:c2qu",
                 "serverId": "hq",
                 "phase": "fund_rez_reserve",
-                "sourceDefinitionIds": [
-                  444
-                ],
+                "sourceDefinitionIds": [444],
                 "targetIceInstanceId": "c2qu",
                 "urgent": true,
                 "centralPressure": "terminal",
@@ -22980,9 +22629,7 @@
               "kind": "parent_funding",
               "needId": "defense-reserve:hq:c2qu",
               "gap": 2,
-              "actionIds": [
-                "c1.c2l1.c2l1.activated.493"
-              ],
+              "actionIds": ["c1.c2l1.c2l1.activated.493"],
               "immediateDefenseConversion": true,
               "parentPlanInstanceId": "penw02zfrkklof54c2nuye5att",
               "parentNeedId": "terminal-central-rez-reserve:hq:c2qu",
@@ -23084,9 +22731,7 @@
               "currentCreditsAtRevalidation": 2,
               "gap": 2,
               "projectedCreditGain": 1,
-              "actionIds": [
-                "cb"
-              ],
+              "actionIds": ["cb"],
               "priorityClass": "P6",
               "cadence": {
                 "kind": "remaining_turn_capacity",
@@ -23160,9 +22805,7 @@
             "kind": "server",
             "id": "r1"
           },
-          "openNeedIds": [
-            "remote-hardening:strategic-score-remote:42"
-          ],
+          "openNeedIds": ["remote-hardening:strategic-score-remote:42"],
           "phase": "leased_to_score_project",
           "milestone": "admitted",
           "moduleState": {
@@ -23170,10 +22813,7 @@
             "signal": {
               "projectId": "strategic-score-remote",
               "purpose": "scoring_remote",
-              "purposes": [
-                "mixed",
-                "scoreline"
-              ],
+              "purposes": ["mixed", "scoreline"],
               "target": {
                 "status": "bound",
                 "serverId": "r1",
@@ -23235,13 +22875,8 @@
                 "targetBand": "taxing",
                 "fundedTargetReached": false,
                 "stagedTargetReached": true,
-                "selectedFundedRezIceIds": [
-                  "c31a"
-                ],
-                "minimumSatisfyingStagedIceIds": [
-                  "c2qt",
-                  "c31a"
-                ],
+                "selectedFundedRezIceIds": ["c31a"],
+                "minimumSatisfyingStagedIceIds": ["c2qt", "c31a"],
                 "minimumRezFundingGap": 3
               },
               "need": {
@@ -23343,14 +22978,8 @@
               "agendaCount": 4,
               "handSize": 6,
               "maximumHandSize": 5,
-              "actionIds": [
-                "cc.c3hi.hq.c3hi",
-                "cc.c3hi.rd.c3hi"
-              ],
-              "actionPriorityOrder": [
-                "cc.c3hi.hq.c3hi",
-                "cc.c3hi.rd.c3hi"
-              ],
+              "actionIds": ["cc.c3hi.hq.c3hi", "cc.c3hi.rd.c3hi"],
+              "actionPriorityOrder": ["cc.c3hi.hq.c3hi", "cc.c3hi.rd.c3hi"],
               "exactActionRoute": true,
               "concretePurposeCode": "Reduce the known Corp HQ overflow through one exact current non-agenda hand conversion, then observe and revalidate.",
               "priorityClass": "P5",
@@ -23505,9 +23134,7 @@
               "agendaDefinitionId": 406,
               "agendaPoints": 2,
               "agendaInstanceId": "c2ie",
-              "actionIds": [
-                "cc.c2ie.new_remote.c2ie"
-              ],
+              "actionIds": ["cc.c2ie.new_remote.c2ie"],
               "serverId": "new_remote",
               "phase": "install_agenda",
               "sameTurnCloseout": false,
@@ -23619,9 +23246,7 @@
               "openingRush": {
                 "status": "blocked",
                 "reason": "missing_existing_remote",
-                "evidence": [
-                  "target_server:new_remote"
-                ]
+                "evidence": ["target_server:new_remote"]
               },
               "fundingGap": 2,
               "fundingMilestone": {
@@ -23707,12 +23332,8 @@
               "agendaPoints": 1,
               "agendaInstanceId": "c2kd",
               "serverId": "r1",
-              "actionIds": [
-                "cc.c2kd.r1.c2kd"
-              ],
-              "routeSemanticActionTypes": [
-                "install.card"
-              ],
+              "actionIds": ["cc.c2kd.r1.c2kd"],
+              "routeSemanticActionTypes": ["install.card"],
               "phase": "install_agenda",
               "sameTurnCloseout": true,
               "sameTurnConversionProof": "engine_quoted_path",
@@ -23737,10 +23358,7 @@
               "openingRush": {
                 "status": "blocked",
                 "reason": "outside_opening_window",
-                "evidence": [
-                  "turn_serial:50",
-                  "opening_corp_turn_ceiling:4"
-                ]
+                "evidence": ["turn_serial:50", "opening_corp_turn_ceiling:4"]
               }
             }
           },
@@ -23812,12 +23430,8 @@
               "agendaPoints": 1,
               "agendaInstanceId": "c2ke",
               "serverId": "r1",
-              "actionIds": [
-                "cc.c2ke.r1.c2ke"
-              ],
-              "routeSemanticActionTypes": [
-                "install.card"
-              ],
+              "actionIds": ["cc.c2ke.r1.c2ke"],
+              "routeSemanticActionTypes": ["install.card"],
               "phase": "install_agenda",
               "sameTurnCloseout": true,
               "sameTurnConversionProof": "engine_quoted_path",
@@ -23842,10 +23456,7 @@
               "openingRush": {
                 "status": "blocked",
                 "reason": "outside_opening_window",
-                "evidence": [
-                  "turn_serial:50",
-                  "opening_corp_turn_ceiling:4"
-                ]
+                "evidence": ["turn_serial:50", "opening_corp_turn_ceiling:4"]
               },
               "routeAssessment": "corp_resident_score_parent_dominates_sibling_route"
             }
@@ -23926,9 +23537,7 @@
               "agendaDefinitionId": 432,
               "agendaPoints": 4,
               "agendaInstanceId": "c2o5",
-              "actionIds": [
-                "cc.c2o5.r1.c2o5"
-              ],
+              "actionIds": ["cc.c2o5.r1.c2o5"],
               "serverId": "r1",
               "phase": "install_agenda",
               "sameTurnCloseout": false,
@@ -24040,10 +23649,7 @@
               "openingRush": {
                 "status": "blocked",
                 "reason": "outside_opening_window",
-                "evidence": [
-                  "turn_serial:50",
-                  "opening_corp_turn_ceiling:4"
-                ]
+                "evidence": ["turn_serial:50", "opening_corp_turn_ceiling:4"]
               }
             }
           },
@@ -24123,9 +23729,7 @@
               "agendaDefinitionId": 432,
               "agendaPoints": 4,
               "agendaInstanceId": "c2o7",
-              "actionIds": [
-                "cc.c2o7.r1.c2o7"
-              ],
+              "actionIds": ["cc.c2o7.r1.c2o7"],
               "serverId": "r1",
               "phase": "install_agenda",
               "sameTurnCloseout": false,
@@ -24237,10 +23841,7 @@
               "openingRush": {
                 "status": "blocked",
                 "reason": "outside_opening_window",
-                "evidence": [
-                  "turn_serial:50",
-                  "opening_corp_turn_ceiling:4"
-                ]
+                "evidence": ["turn_serial:50", "opening_corp_turn_ceiling:4"]
               }
             }
           },
@@ -38461,12 +38062,8 @@
         "quoteIds": [],
         "valueClaimIds": [],
         "priorityCoverage": {
-          "requiredObligationIds": [
-            "priority-band:P2"
-          ],
-          "satisfiedObligationIds": [
-            "priority-band:P2"
-          ],
+          "requiredObligationIds": ["priority-band:P2"],
+          "satisfiedObligationIds": ["priority-band:P2"],
           "violatedObligationIds": [],
           "deferredObligationIds": []
         },

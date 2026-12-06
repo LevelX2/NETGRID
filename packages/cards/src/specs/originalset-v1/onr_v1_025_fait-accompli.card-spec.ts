@@ -11,7 +11,14 @@ export const cardSpec = {
   text: {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
-      "Whenever you make a successful run on a subsidiary data fort, put a Fait counter in that fort. Every two Fait counters in a fort give +1 difficulty to all agendas installed inside that fort. The Corp may remove all Virus counters by forgoing its next three actions.",
+      "Whenever you make a successful run on a subsidiary data fort, put a Fait counter in that fort. Every two Fait counters in a fort give +1 difficulty to all agendas installed inside that fort.\n\n(The Corp may remove all Virus counters by forgoing its next three actions.)",
+    localizations: {
+      de: {
+        title: "Vollendete Tatsachen",
+        rulesText:
+          "Nach jedem erfolgreichen Run auf ein Neben-Datenfort legst du dort einen Fait-Counter ab. Für je zwei Fait-Counter in einem Datenfort haben alle darin installierten Agendas +1 Schwierigkeit.\n\n(Die Korp darf alle Virus-Counter entfernen; dafür setzt sie ihre nächsten drei Aktionen aus.)",
+      },
+    },
   },
   rules: {
     schemaVersion: "card-rules-v1",

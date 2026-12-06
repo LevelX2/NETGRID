@@ -36,12 +36,12 @@ export {
 } from "./card-implementation-runtime-activated-actions";
 export {
   resolveActivatedCardImplementationAbility,
-  resumeActivatedCardImplementationAfterCorpDraw,
+  resumeActivatedCardImplementationAfterDraw,
   resumeActivatedCardImplementationAfterCreditGain,
 } from "./card-implementation-runtime-activated-resolve";
 export {
   executeOnPlayCardImplementationAbility,
-  resumeOnPlayCardImplementationAfterCorpDraw,
+  resumeOnPlayCardImplementationAfterDraw,
   resumeOnPlayCardImplementationAfterCreditGain,
   resumeOnPlayCardImplementationAfterTagPrevention,
 } from "./card-implementation-runtime-onplay";

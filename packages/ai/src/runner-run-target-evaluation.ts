@@ -1,4 +1,5 @@
-import { projectIceForRunEncounterStrengthDelta } from "./run-analysis/visible-run-breaker-path";
+import { projectRunEncounterIce } from "./actions/run-encounter-projection-facts";
+import { scoreForPayoff } from "./run-analysis/access-payoff-value";
 import { isRemoteServerId } from "@netgrid/shared";
 import type { MatchEventId } from "@netgrid/shared";
 import { visibleRunnerPathTraceContext } from "./run-analysis/trace-rules-profile-planning";
@@ -598,10 +599,7 @@ function evaluateRunnerRunTarget(
     projection.encounterIceStrengthDelta === undefined
       ? serverIceForVisibleRezProjection
       : serverIceForVisibleRezProjection.map((ice) =>
-          projectIceForRunEncounterStrengthDelta(
-            ice,
-            projection.encounterIceStrengthDelta!,
-          ),
+          projectRunEncounterIce(params.input, projection.action, ice),
         );
   const bypassedFirstIce =
     projection.bypassFirstIce && visibleServerIce.length > 0;
@@ -2034,6 +2032,18 @@ function accessReplacementPayoffForTarget(
   creditsAfterRun: number,
   creditsAfterAction: number,
 ): ReturnType<typeof payoffForTarget> | undefined {
+  if (projection.accessReplacement === "optional_runner_gain_credits" &&
+      !runnerRunProjectionPreservesNormalAccess(params.input, projection)) {
+    return {
+      accessPayoff: "access_bonus",
+      accessFacts: { knownTargetDefinitionIds: [], trashBudget: "not_applicable" },
+      knownAccessState: "known_payoff",
+      accessNoveltyRatio: 0,
+      // The exact successful-run income is valued once by runActionPayoff.
+      scoreAdjustment: -scoreForPayoff("access_bonus"),
+      evidence: ["run_access_replacement:optional_runner_gain_credits", "run_access_replacement_normal_access:false"],
+    };
+  }
   if (
     projection.accessReplacement === "trash_rezzed_ice_on_fort_and_tag_runner"
   ) {
@@ -2995,26 +3005,6 @@ function runnerRdRunBurnsRemotePressureReserve(params: {
     policy.liquidCredits < (policy.pressureRunwayTarget ?? 0) ||
     params.creditsAfterRun < (policy.remotePressureReserve ?? 0)
   );
-}
-
-function scoreForPayoff(payoff: RunnerAccessPayoff): number {
-  switch (payoff) {
-    case "agenda":
-      return 520;
-    case "score_threat":
-      return 260;
-    case "trash_affordable":
-    case "fresh":
-      return 180;
-    case "access_bonus":
-      return 140;
-    case "unknown":
-      return 60;
-    case "trash_unaffordable":
-      return -120;
-    case "known_low_value":
-      return -260;
-  }
 }
 
 function recommendationRank(

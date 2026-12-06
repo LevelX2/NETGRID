@@ -3,9 +3,7 @@ import { capabilityKey, cardDefinitionId, type CardSpec } from "../..";
 export const cardSpec = {
   schemaVersion: "card-spec-v1",
   identity: {
-    cardDefinitionId: cardDefinitionId(
-      332,
-    ),
+    cardDefinitionId: cardDefinitionId(332),
     title: "“Armadillo” Armored Road Home",
     side: "runner",
     cardType: "hardware",
@@ -13,7 +11,14 @@ export const cardSpec = {
   text: {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
-      "Put [2] from the bank on Armored Road Home when it is installed. Use these bits only to pay for removing tags. If you use any of these bits, replace them from the bank at the start of your next turn. [T]: Prevent up to 3 meat damage.",
+      "Put [2] from the bank on Armored Road Home when it is installed. Use these bits only to pay for removing tags. If you use any of these bits, replace them from the bank at the start of your next turn.\n\n[T]: Prevent up to 3 meat damage.",
+    localizations: {
+      de: {
+        title: "„Armadillo“ Wohnpanzer",
+        rulesText:
+          "Lege beim Installieren [2] aus der Bank auf „Armadillo“ Wohnpanzer. Nutze sie nur zum Entfernen von Tags. Verwendete Credits werden zu Beginn deines nächsten Zuges aufgefüllt.\n\n[T]: Verhindere bis zu 3 Fleischschaden.",
+      },
+    },
   },
   rules: {
     schemaVersion: "card-rules-v1",
