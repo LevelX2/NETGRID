@@ -1037,17 +1037,22 @@ der [Studiovertrag](../set-design/studio-contract.md) und das
   Bei den übrigen drei Karten ergibt sich kein neuer funktionaler Befund.
   Die aktuelle zufällige Fünferprüfung umfasst Wechselschacht 650,
   Glühdraht 1218, Die Wände haben Ohren 698, Morrow M-4 640 und
-  In dieser Reihenfolge 685. Die 88 bestehenden Engine-/KI-Tests sowie
-  sechs gerenderte Chroniktests bestehen. Drei zusätzliche kontrollierte
-  native Prüfungen bestätigen Morrow als generischen MU-Provider und zwei
-  offene KI-Mängel: Die Vorbegegnungsinstallation verwendet alte ICE-Fakten
-  nach einer Rigänderung; die private F&E-Neuordnung priorisiert Punkte ohne
-  Bewertung bekannter Zugriffsschäden und Preise. Die
-  [Nachherprojektion der Installation](../architecture/ai/runner-plan-contracts.md#offene-nachherprojektion-der-vorbegegnungsinstallation)
+  In dieser Reihenfolge 685. Die fokussierten Engine-/KI- und Chronikprüfungen
+  bestehen; der native Gegenfall bestätigt Morrow als generischen MU-Provider. Die dabei
+  gefundenen KI-Mängel sind korrigiert: Vorbegegnungsinstallationen erhalten
+  einen durch den nativen Übergangsowner frisch berechneten vollständigen
+  Brettzustand; private F&E-Neuordnungen werden im tatsächlichen Run-Owner
+  nach Zugriffsschaden, Prävention, Preisen und gemeinsamen Ressourcen
+  bewertet. Die
+  [Nachherprojektion der Installation](../architecture/ai/runner-plan-contracts.md#nachherprojektion-der-vorbegegnungsinstallation)
   und die
-  [Zugriffsbewertung der Neuordnung](../architecture/ai/runner-plan-contracts.md#offene-zugriffsbewertung-der-privaten-fe-neuordnung)
-  führen die nativen Gegenfälle und Korrekturrichtungen. Bei den übrigen
-  drei Karten ergibt sich im geprüften Umfang kein neuer Befund.
+  [Zugriffsbewertung der Neuordnung](../architecture/ai/runner-plan-contracts.md#zugriffsbewertung-der-privaten-fe-neuordnung)
+  führen native Gegenfälle, Parameter- und Sichtbarkeitsgrenzen. Erstumsetzung
+  und bestehende technische Abnahme verlangen nun ausdrücklich einen
+  unterscheidenden fachlichen Gegenfall zusätzlich zur Legalität und
+  Planbindung. Die neuen KI-Verhaltensregressionen werden von den regulären
+  AI-Pakettests und Shards entdeckt. Bei den übrigen drei Karten ergibt sich
+  im geprüften Umfang kein neuer Befund.
 - [Planung für GitHub-Fehlermeldungen aus NETGRID](../architecture/live-match/github-bug-reporting-plan.md)
   mit lokalem ZIP-Fehlerbericht auf Basis der kompakten Laufzeit-IDs und
   manuell eingereichtem GitHub-Issue als Meldeweg für V1.0.

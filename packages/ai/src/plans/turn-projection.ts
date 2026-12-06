@@ -614,13 +614,15 @@ export function boundCurrentStepProjection(
     extras.length === 1 &&
     extras[0] === "maintenanceSourceCardId" &&
     quoted.clickCost === 0 &&
-    action.payload?.runnerProgramTrashBeforeInstall !== true &&
-    (quoted.hostedCreditCost ?? 0) === 0
+    action.payload?.runnerProgramTrashBeforeInstall !== true
   ) {
     const facts = currentPreEncounterInstallFacts(input, action);
-    if (facts)
+    if (facts?.quote.complete && facts.handCapacityDelta !== undefined)
       return {
-        liquidCreditCost: quoted.creditCost,
+          liquidCreditCost: Math.max(
+            0,
+            input.playerView.own.credits - facts.quote.after.own.credits,
+          ),
         boundaryKind: "engine_continuation",
         handInstall: {
           cardInstanceId: facts.target.instanceId,

@@ -1,4 +1,7 @@
 import { visibleRunnerPostPassDerezQuote } from "./view/runner-post-pass-derez-quote";
+import { visibleRunnerPreEncounterInstallQuote } from "./view/runner-pre-encounter-install-quote";
+import { projectLegalActionForQuote } from "./action-quote-projection";
+import { visibleRunnerPrivateRdOrderQuote } from "./view/runner-private-rd-order-quote";
 import { runnerDrawTaxQuote } from "./view/runner-draw-tax-quote";
 import type { EncounterSpecialWindowHost } from "./run/encounter-special-windows";
 import { visibleCorpRootToHqQuote } from "./view/visible-corp-root-to-hq-quote";
@@ -454,6 +457,26 @@ export function buildLegalActions(
   )
     actions.push(...runnerHostedCreditReservationActions(host.state));
   for (const action of actions) {
+    const rdOrder = visibleRunnerPrivateRdOrderQuote(
+      host.state,
+      action,
+      (state) => {
+        if (!defaultHostFactory)
+          throw Error("private_rd_order_quote_host_missing");
+        return buildLegalActionsUnchecked(
+          defaultHostFactory(state),
+          state.pendingChoice?.side ?? state.activeSide,
+        );
+      },
+    );
+    if (rdOrder) action.runnerPrivateRdOrderQuote = rdOrder;
+    const preEncounterInstall = visibleRunnerPreEncounterInstallQuote(
+      host.state,
+      action,
+      () => projectLegalActionForQuote(host.state, action),
+    );
+    if (preEncounterInstall)
+      action.runnerPreEncounterInstallQuote = preEncounterInstall;
     const drawTax = runnerDrawTaxQuote(host.state, action);
     if (drawTax) action.runnerDrawTaxQuote = drawTax;
     const accessRecovery = quoteCorpAccessRecovery(host.state, action);

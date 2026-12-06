@@ -3,6 +3,8 @@ import { sanitizeCorpRezStateCostQuote } from "./actions/corp-rez-state-cost-fac
 import { validateRunnerDrawTaxQuote } from "./actions/runner-draw-tax-quote";
 import { conditionalBreakerStrengthsForIce } from "./actions/conditional-icebreaker-strength-quote";
 import { validatePostPassDerezQuote } from "./actions/post-pass-derez-quote";
+import { validatePreEncounterInstallQuote } from "./actions/pre-encounter-install-quote";
+import { validatePrivateRdOrderQuote } from "./actions/private-rd-order-quote";
 import { validateRunnerRunActionQuote } from "./actions/runner-run-action-quote";
 import { validPostPassCounterPreparation } from "./actions/post-pass-counter-preparation";
 import { sanitizeRunnerProgramTrashQuote } from "./actions/runner-program-trash-quote";
@@ -4273,6 +4275,8 @@ function sanitizeLegalAction(action: LegalAction): LegalAction {
   );
   const drawTax = validateRunnerDrawTaxQuote(action);
   const postPassDerez = validatePostPassDerezQuote(action);
+  const preEncounterInstall = validatePreEncounterInstallQuote(action);
+  const privateRdOrder = validatePrivateRdOrderQuote(action);
   const runActionQuote = validateRunnerRunActionQuote(action);
   const encounterStrength = validateRunnerEncounterIceStrengthQuote(action);
   const reservePreparation = validateCorpIceRezReservePreparation(action);
@@ -4309,6 +4313,20 @@ function sanitizeLegalAction(action: LegalAction): LegalAction {
                 ),
               }
             : runActionQuote,
+        }
+      : {}),
+    ...(privateRdOrder ? { runnerPrivateRdOrderQuote: privateRdOrder } : {}),
+    ...(preEncounterInstall
+      ? {
+          runnerPreEncounterInstallQuote: preEncounterInstall.complete
+            ? {
+                ...preEncounterInstall,
+                after: sanitizeRunnerRunContinuationBoard(
+                  preEncounterInstall.after,
+                  preEncounterInstall.stateVersion,
+                ),
+              }
+            : preEncounterInstall,
         }
       : {}),
     ...(postPassDerez

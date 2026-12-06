@@ -1,4 +1,5 @@
 import { runnerRunStartExposureWindow } from "./run-window-start-exposure";
+import { runnerRdReorderWindow } from "./run-window-rd-reorder-choice";
 import type { ResidentPlanPortfolio } from "../../plans/resident-plan-portfolio";
 import { type AiDecisionInput } from "@netgrid/shared";
 import type { ActionSemanticCandidate } from "../../action-semantic-candidate-types";
@@ -61,6 +62,8 @@ export function buildRunnerRunWindowSignals({
   >;
   runTargets: readonly RunnerRunTargetEvaluation[];
 }) {
+  const rdOrder = runnerRdReorderWindow(input, previous);
+  if (rdOrder) return { runWindows: [rdOrder] };
   const exposure = runnerRunStartExposureWindow(input, economy, previous);
   if (exposure) return { runWindows: [exposure] };
   const prevention = maintenancePreventionRunWindow(

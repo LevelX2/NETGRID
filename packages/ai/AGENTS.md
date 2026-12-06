@@ -115,6 +115,20 @@ Hilfsfunktion und einem kurzfristig grünen Einzeltest vor.
 
 ## Pflichtnachweis für KI-Fixes
 
+- Dieselben fachlichen Nachweise gelten bereits bei der Erstumsetzung einer
+  Karte. Legalität, ein Hint, ein gewählter Plankopf oder eine formale
+  Choice-Bindung allein belegen keine richtige Bewertung. Verfolge den
+  nativen Kopf über Kosten, abhängige Empfänger und notwendige Folgeaktionen
+  bis zum behaupteten Ergebnis. Ergänze einen unterscheidenden Gegenfall:
+  Die konkurrierende Aktion bleibt legal und grundsätzlich bezahlbar,
+  ihre tatsächlichen Folgen ändern aber die sinnvolle Ownerentscheidung.
+  Der Test muss eine plausible unvollständige Bewertung erkennen können.
+  Bei Brettänderungen variiert ein abhängiger Empfänger; bei bekannten
+  Zugriffen variieren Gefahr, Prävention, Preise und gemeinsam verbrauchte
+  Mittel. Reine Ausführungstests und mehr Metadaten ersetzen dies nicht.
+  Neue KI-Verhaltensregressionen liegen im regulär entdeckten AI-Paketpfad,
+  damit Pakettests und AI-Shards sie ausführen. Eine nur manuell gestartete
+  Root-Testdatei belegt die regelmäßige Absicherung nicht.
 - Ein erkannter fristgebundener Bedarf ist erst durch den tatsächlichen Plan-
   und Zuglinienkopf belegt. Native Gegenfälle schließen konkurrierende Aufbau-
   und Geldrouten sowie alle nötigen Folgeaktionen ein. Pflichtziehfehler und

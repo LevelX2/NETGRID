@@ -1,4 +1,11 @@
 export type { RunnerRunContinuationBoard } from "./runner-run-continuation-board";
+export type { RunnerPreEncounterInstallQuote } from "./runner-pre-encounter-install-quote";
+export type {
+  RunnerPrivateRdOrderQuote,
+  RunnerPrivateRdOrderOutcome,
+  RunnerKnownAccessTree,
+  RunnerKnownAccessOutcome,
+} from "./runner-private-rd-order-quote";
 export type { ConditionalIcebreakerStrengthQuote } from "./conditional-icebreaker-strength-quote";
 export type { RunnerDrawTaxQuote } from "./runner-draw-tax-quote";
 import type { RunnerRunActionQuote } from "./runner-run-action-quote";
@@ -3417,6 +3424,10 @@ export type LegalAction = EncounterActionTargets & {
   runnerActivatedDrawQuote?: import("./runner-activated-draw-quote").RunnerActivatedDrawQuote;
   runnerMaintenanceHandRepairQuote?: RunnerMaintenanceHandRepairQuote;
   runnerPostPassDerezQuote?: RunnerPostPassDerezQuote;
+  runnerPreEncounterInstallQuote?:
+    import("./runner-pre-encounter-install-quote").RunnerPreEncounterInstallQuote;
+  runnerPrivateRdOrderQuote?:
+    import("./runner-private-rd-order-quote").RunnerPrivateRdOrderQuote;
   runnerRunActionQuote?: RunnerRunActionQuote;
   /** Corp-private current access cost projection; never a public offer field. */
   corpRootToHqQuote?: import("./corp-root-to-hq-quote").CorpRootToHqQuote;
