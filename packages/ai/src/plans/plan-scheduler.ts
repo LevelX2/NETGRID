@@ -592,16 +592,14 @@ function bindExactParentSupport(
       );
     }
     const parentAssessment = assessmentByInstanceId.get(parent.instanceId);
-    if (
-      !parentAssessment ||
-      parentAssessment.readiness !== "executable_with_support"
-    ) {
-      continue;
-    }
+    if (!parentAssessment) continue;
     const exactNeed = parentAssessment.resourceGaps.find(
       (gap) => gap.needId === provider.parentNeedId,
     );
     if (!exactNeed) continue;
+    if (parentAssessment.readiness !== "executable_with_support" &&
+        !(parentAssessment.readiness === "executable_now" && exactNeed.requirement === "optional"))
+      continue;
     const bindingKey = `${parent.instanceId}\u0000${exactNeed.needId}`;
     const providerIds = providerIdsByNeed.get(bindingKey) ?? [];
     providerIds.push(provider.instanceId);
@@ -627,6 +625,7 @@ function bindExactParentSupport(
     const binding = exactBindings.get(assessment.instanceId);
     if (!binding) return assessment;
     ineligibleProviderInstanceIds.delete(assessment.instanceId);
+    const optional = binding.parent.resourceGaps.some((need) => need.needId === binding.needId && need.requirement === "optional");
     const parentClass = binding.parent.priorityValidation.effectiveClass;
     const ownClass = assessment.priorityValidation.effectiveClass;
     const effectiveClass =
@@ -635,6 +634,7 @@ function bindExactParentSupport(
         : ownClass;
     return {
       ...assessment,
+      ...(optional ? { priorityClaim: { ...assessment.priorityClaim, reasonCode: "development_need" as const } } : {}),
       priorityValidation: {
         ...assessment.priorityValidation,
         effectiveClass,
@@ -643,6 +643,7 @@ function bindExactParentSupport(
         reasonCodes: [
           ...new Set([
             ...assessment.priorityValidation.reasonCodes,
+            ...(optional ? ["optional_parent_improvement"] : []),
             `delegated_parent_support:${binding.parent.instanceId}:${binding.needId}`,
           ]),
         ],

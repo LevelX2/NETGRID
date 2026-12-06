@@ -30,6 +30,8 @@ import type {
 import { corpScorePriorityClass } from "./corp-score-priority";
 import { scoreInstallExposurePenalty } from "./score-route-risk";
 import { scoreQuotedResourceCost } from "./score-quoted-resource-cost";
+import { resourceGapIsRequired } from "../../plans/plan-assessment";
+import { corpScoreHasCurrentContestedInstallAdmission } from "./score-agenda-window-comparison";
 export function scoreModule(): PlanModule {
   return {
     moduleId: "corp.score_agenda",
@@ -38,7 +40,7 @@ export function scoreModule(): PlanModule {
       domain(context).scoreProjects.map((signal) => {
         const resourceGaps = scoreResourceGaps(context, signal);
         const routeExists =
-          resourceGaps.length === 0 &&
+          !resourceGaps.some(resourceGapIsRequired) &&
           signal.feasible &&
           scoreCandidates(context, signal).length > 0;
         return proposal({
@@ -74,7 +76,7 @@ export function scoreModule(): PlanModule {
       const currentAssessment = assessment(
         instance,
         corpScorePriorityClass(current.signal),
-        resourceGaps.length === 0 &&
+        !resourceGaps.some(resourceGapIsRequired) &&
           current.signal.feasible &&
           scoreCandidates(context, current.signal).length > 0,
         scoreAssessmentValue(current.signal, context.input),
@@ -607,6 +609,8 @@ function scoreResourceGaps(
     minimum: 1,
     available: 0,
     deadline: signal.sameTurnCloseout ? "current_turn" : "multi_turn",
+    ...(corpScoreHasCurrentContestedInstallAdmission(context.input, signal)
+      ? { requirement: "optional" as const } : {}),
   });
   return resourceGaps;
 }

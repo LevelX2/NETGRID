@@ -1,4 +1,5 @@
 import type { PlayerView } from "./index";
+import type { CorpRunnerWindowRiskProjection } from "./corp-action-risk-projection";
 
 export const CORP_AGENDA_INSTALL_RISK_VERSION =
   "corp-agenda-install-risk-v1" as const;
@@ -16,6 +17,7 @@ export type CorpAgendaInstallRiskProjection = Readonly<{
         complete: true;
         projectedServerId: string;
         projectedView: Omit<PlayerView, "legalActions" | "publicEvents">;
+        runnerWindow: CorpRunnerWindowRiskProjection;
       }>
     | Readonly<{
         complete: false;

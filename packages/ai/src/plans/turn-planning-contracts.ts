@@ -303,6 +303,7 @@ export type CampaignValueClaim = {
   contributionKind:
     | "objective_payoff"
     | "risk_reduction"
+    | "exposure_cost"
     | "funding_gap_reduction"
     | "option_preservation"
     | "tempo_delta"
@@ -317,6 +318,8 @@ export type CampaignValueClaim = {
 };
 
 export type TurnPlanningHeadCandidate = {
+  scoreWindow?: "same_turn_closeout" | "after_runner_response";
+  currentObservationQuote?: true;
   candidateId: string;
   side: Side;
   moduleId: PlanModuleId;
@@ -405,7 +408,7 @@ export const TURN_PLAN_EVALUATION_REGISTRY: TurnPlanEvaluationRegistry = {
       dimensionId: "risk",
       direction: "minimize",
       scope: "global",
-      valueKind: "probability",
+      valueKind: "bounded_utility",
     },
   ],
 };

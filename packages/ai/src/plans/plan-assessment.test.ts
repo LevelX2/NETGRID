@@ -10,6 +10,22 @@ import {
 import { PlanResolutionFailure } from "./plan-resolution-failure";
 
 describe("plan assessment and priority claims", () => {
+  it("keeps optional improvement and required protection distinct at the current head", () => {
+    const assessment = assessmentFor("corp.score_agenda", "corp", "P4", 100);
+    assessment.resourceGaps = [{
+      needId: "protection", capability: "protect_parent_target", minimum: 1,
+      available: 0, deadline: "multi_turn", requirement: "optional",
+    }];
+    expect(validatePriorityClaim(assessment, CORP_PLAN_PRIORITY_POLICY).status).toBe("accepted");
+    delete assessment.resourceGaps[0]!.requirement;
+    expect(validatePriorityClaim(assessment, CORP_PLAN_PRIORITY_POLICY).reasonCodes)
+      .toContain("executable_now_with_resource_gap");
+    assessment.resourceGaps[0]!.requirement = "optional";
+    assessment.readiness = "executable_with_support";
+    assessment.feasibility.currentRouteHeadPossible = false;
+    expect(validatePriorityClaim(assessment, CORP_PLAN_PRIORITY_POLICY).reasonCodes)
+      .toContain("support_readiness_without_gap");
+  });
   it("rejects an unproven P1 claim instead of trusting the module", () => {
     const assessment = assessmentFor("corp.kill", "corp", "P1", 900);
     assessment.priorityClaim = {

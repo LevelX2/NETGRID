@@ -14,6 +14,7 @@ import {
 import { visibleRunnerNextTurnPreparationCreditGain } from "@netgrid/engine";
 import { visibleRunnerHeapBreakerPreparations } from "../../runtime/corp-public-heap-breaker-preparation";
 import { corpFundedCentralProtectionReserve } from "./corp-server-protection-reserve";
+import { corpRunnerWindowProjectionIsBound } from "./corp-action-risk-projection";
 
 export function readCorpAgendaInstallRiskProjection(
   input: AiDecisionInput,
@@ -60,6 +61,7 @@ export function readCorpAgendaInstallRiskProjection(
     value.complete &&
     (value.projectedView?.side !== "corp" ||
       value.projectedView.stateVersion !== value.stateVersion + 1 ||
+      !corpRunnerWindowProjectionIsBound(value.runnerWindow, value.stateVersion + 1) ||
       value.projectedView.own.gripOrHq.some(
         (card) => card.instanceId === action.source,
       ) ||
@@ -104,7 +106,7 @@ export function corpScoringFactView(
     });
   const projection = readCorpAgendaInstallRiskProjection(input, action);
   if (!projection.complete) return undefined;
-  return projection.projectedView;
+  return projection.runnerWindow.complete ? projection.runnerWindow.projectedView : undefined;
 }
 
 export function assessCorpAgendaInstallProtection(
@@ -121,7 +123,7 @@ export function assessCorpAgendaInstallProtection(
     actionId: action.actionId,
     observedAtStateVersion: input.playerView.stateVersion,
   };
-  if (!projection.complete)
+  if (!projection.complete || !projection.runnerWindow.complete)
     return {
       ...binding,
       assessment: {
@@ -138,11 +140,11 @@ export function assessCorpAgendaInstallProtection(
         hardClickReserve: scoreReserve.hardClickReserve,
         evidence: [
           "native_agenda_install_projection_incomplete",
-          projection.reason,
+          !projection.complete ? projection.reason : projection.runnerWindow.complete === false ? projection.runnerWindow.reason : "runner_window_unknown",
         ],
       },
     };
-  const view = projection.projectedView;
+  const view = projection.runnerWindow.projectedView;
   const server = view.servers.find(
     (item) => item.id === projection.projectedServerId,
   )!;
@@ -208,18 +210,16 @@ export function assessCorpAgendaInstallProtection(
         : { runnerMemoryLimit: view.opponent.memoryLimit }),
       runnerCredits: view.opponent.credits,
       runnerRunOnlyCredits: view.runnerNextRunBadPublicityCredits ?? 0,
-      runnerCreditPoolHorizon: "next_runner_turn",
+      runnerCreditPoolHorizon: "current",
       runnerPublicPreparedBreakers:
-        visibleRunnerHeapBreakerPreparations(projectedInput),
-      ...(view.runnerNextTurnCreditClicks === undefined
-        ? {}
-        : {
+        visibleRunnerHeapBreakerPreparations(projectedInput, Math.max(0, view.opponent.clicks - 1), { atRunnerTurnStart: true }),
+      ...{
             runnerPreparationCreditClicks:
               visibleRunnerNextTurnPreparationCreditGain(
                 view.opponent.rig ?? [],
-                view.runnerNextTurnCreditClicks,
+                Math.max(0, view.opponent.clicks - 1),
               ),
-          }),
+          },
       targetServerId: projection.projectedServerId as
         | "hq"
         | "rd"
@@ -227,7 +227,7 @@ export function assessCorpAgendaInstallProtection(
         | `r${number}`,
       observedAtStateVersion: view.stateVersion,
       availableCorpCredits: view.own.credits,
-      availableCorpClicks: view.own.clicks,
+      availableCorpClicks: projection.projectedView.own.clicks,
       availableCorpAgendaPoints: view.own.agendaPoints,
       scoreReserve: reserve,
       maximumRunnerAccessSuccessProbability,

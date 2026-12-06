@@ -205,6 +205,7 @@ describe("Corp TurnPlanner selected-head binding", () => {
       moduleId: "corp.score_agenda" as const,
       executorPlanInstanceId: scoreRoot,
       priorityClass: "P3" as const,
+      scoreWindow: "same_turn_closeout" as const,
       nextMilestoneId: "advance_score_agenda",
     };
 

@@ -1,6 +1,6 @@
 ---
 activityId: act-2026-12-06-corp-agenda-risk-04-turn-comparison
-status: in_progress
+status: done
 kind: fix
 area: ai
 priority: high
@@ -8,14 +8,24 @@ primaryAgent: release-implementation-agent
 requiresImplementation: true
 createdAt: 2026-12-06
 startedAt: 2026-12-06
-completedAt:
+completedAt: 2026-12-06
 branch: codex/corp-agenda-risk-20261206
 claimOwner: corp-agenda-risk-20261206-root-8f1c
 releaseTarget: V1 private KI – situationsabhängiges Agenda-Risiko
 blockedBy:
   - act-2026-12-06-corp-agenda-risk-03-defense-setup
-resultArtifacts: []
-checks: []
+resultArtifacts:
+  - packages/engine/src/game/view/corp-action-risk-projection.ts
+  - packages/ai/src/corp/defense/corp-agenda-window-risk.ts
+  - packages/ai/src/corp/score/score-agenda-window-comparison.ts
+  - packages/ai/src/corp/score/agenda-line-window-facts.ts
+  - packages/ai/src/corp/score/agenda-risk-turn-lines.native.test.ts
+  - docs/architecture/ai/corp-agenda-risk-projection.md
+checks:
+  - 105 fokussierte Tests für Risiko, Zuglinien, Pflichtbedarfe, Projektion und Restzugsuche grün
+  - paketübergreifende native Auswahl zuvor 66 Tests grün
+  - AI-, Shared- und Engine-Typecheck grün
+  - AI-Struktur und Reachability grün; Engine-Struktur grün
 ---
 
 # P4 – HQ-Verbleib, Rush und Vorbereitung als vollständige Wege vergleichen
@@ -68,15 +78,15 @@ statt eine Agenda allein wegen fester Aufbau- oder Risikoschwellen festzuhalten.
 
 ## Akzeptanzkriterien
 
-- [ ] Offenes agendaexponiertes HQ kann die finanzierte Installation hinter wirksamem Ein-ICE-Schutz bevorzugen.
-- [ ] Sicheres HQ und erreichbarer Remote können eine konkrete Vorbereitung bevorzugen.
-- [ ] Vorbereitungswege tragen ihre währenddessen verbleibende HQ-Gefahr und tatsächliche Verzögerung.
-- [ ] Native Anschlussprüfung zeigt Rush- und Vorbereitungs-Heads im selben bestehenden Vergleich vor der Wahl des Leaf-Executors; anschließend erfolgt die autoritative Rematerialisierung.
-- [ ] Ein terminal gefährlicher Weg verliert gegen eine belegte sichere oder unmittelbar gewinnende Alternative.
-- [ ] Ein realer Gewinnversuch bleibt in einer nachweislich sonst verlorenen Lage konkurrenzfähig.
-- [ ] Mehrfachangriffe verwenden ein gemeinsames Runnerbudget; Risiko-, Schutz- und Fundingbeiträge werden nicht doppelt gebucht.
-- [ ] Ein öffentlich geänderter Breaker oder Finanzierungsstand ändert Quote und gegebenenfalls Route; Executor und Parent bleiben korrekt gebunden.
-- [ ] Trace erklärt die gewählte Linie aus denselben entscheidungswirksamen Fakten und enthält keine gegnerischen Privatdaten.
+- [x] Offenes agendaexponiertes HQ kann die finanzierte Installation hinter wirksamem Ein-ICE-Schutz bevorzugen.
+- [x] Sicheres HQ und erreichbarer Remote können eine konkrete Vorbereitung bevorzugen.
+- [x] Vorbereitungswege tragen ihre währenddessen verbleibende HQ-Gefahr und tatsächliche Verzögerung.
+- [x] Native Anschlussprüfung zeigt Rush- und Vorbereitungs-Heads im selben bestehenden Vergleich vor der Wahl des Leaf-Executors; anschließend erfolgt die autoritative Rematerialisierung.
+- [x] Ein terminal gefährlicher Weg verliert gegen eine belegte sichere oder unmittelbar gewinnende Alternative.
+- [x] Ein realer Gewinnversuch bleibt in einer nachweislich sonst verlorenen Lage konkurrenzfähig.
+- [x] Mehrfachangriffe verwenden ein gemeinsames Runnerbudget; Risiko-, Schutz- und Fundingbeiträge werden nicht doppelt gebucht.
+- [x] Ein öffentlich geänderter Breaker oder Finanzierungsstand ändert Quote und gegebenenfalls Route; Executor und Parent bleiben korrekt gebunden.
+- [x] Trace erklärt die gewählte Linie aus denselben entscheidungswirksamen Fakten und enthält keine gegnerischen Privatdaten.
 
 ## Umsetzungshinweise
 
@@ -91,4 +101,4 @@ Danach [P5](act-2026-12-06-corp-agenda-risk-05-native-verification.md).
 
 ## Ergebnisnotiz
 
-Geplant, wartet auf P3.
+Umgesetzt: native Installations- und Runnerfensterfakten, vollständige ICE-/Credit-plus-Agenda-Präfixe, gemeinsame Angriffsbudgets, optionale Supportverbesserung und exklusive Ziel-/Expositionsclaims. Sofortiger Abschluss und späterer Versuch sind im vorhandenen TurnPlanner getrennt. Aktuelle Quotes enden an einer Beobachtungsgrenze und werden frisch rematerialisiert. Native Fälle belegen offenen HQ-Rush, sicheres HQ, finanzierten Restrisikoversuch und sichere Vorbereitung bis zur Wertung mit demselben Parent. Kombinierte weitere Suffixe und gelockerte Mehrfachressourcen sind sichtbar begrenzt. Der alte JSON-Checkpoint im selected-head-Test scheitert vor KI-Aufruf am fehlenden corpDevelopment-Record; P5 ersetzt die betroffene Testposition durch eine aktuelle native Fixture.
