@@ -26,13 +26,14 @@ import fr from "../messages/fr.json";
 const messages = { de, en, fr };
 it.each(
   (["de", "en", "fr"] as const).flatMap((locale) => [
-    { locale, cash: 2, bad: 0, temporary: 0 },
-    { locale, cash: 0, bad: 2, temporary: 0 },
-    { locale, cash: 0, bad: 1, temporary: 1 },
+    { locale, cash: 2, bad: 0, temporary: 0, cap: null },
+    { locale, cash: 0, bad: 2, temporary: 0, cap: null },
+    { locale, cash: 0, bad: 1, temporary: 1, cap: null },
+    { locale, cash: 2, bad: 0, temporary: 0, cap: 2 },
   ]),
 )(
-  "renders real counter actions and paid effects in $locale with $cash/$bad/$temporary credits from both sides",
-  ({ locale, cash, bad, temporary }) => {
+  "renders real counter actions and paid effects in $locale with $cash/$bad/$temporary credits and run limit $cap from both sides",
+  ({ locale, cash, bad, temporary, cap }) => {
     const presentations = Object.fromEntries(
       listPublicCardViews().map((c) => [
         c.cardDefinitionId,
@@ -52,6 +53,13 @@ it.each(
       state = fullyBroken(f);
     state.runner.credits = cash;
     state.run!.badPublicityCredits = bad;
+    if (cap !== null)
+      state.run!.runCreditSpendCap = {
+        sourceCardInstanceId: f.ice,
+        sourceDefinitionId: 446,
+        announcedSpendCap: cap,
+        spentDuringRun: 0,
+      };
     if (temporary)
       state.run!.runnerRunTemporaryCredits = {
         sourceDefinitionId: 714,
