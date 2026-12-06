@@ -1,0 +1,515 @@
+import { execFile } from "node:child_process";
+import {
+  existsSync,
+  readFileSync,
+  writeFileSync,
+  mkdirSync,
+  renameSync,
+  unlinkSync,
+} from "node:fs";
+import { rm } from "node:fs/promises";
+import path from "node:path";
+import { format } from "prettier";
+import {
+  generators,
+  mergeAiSupportScenarios,
+} from "./production-code-rebase.ts";
+import type { CardProduction } from "./production-contract.ts";
+import { ensure, StudioError } from "./validation.ts";
+
+export const sourceIntegrationPath =
+  "data/local/set-design-studio/source-integration";
+const scenarioPath = "data/scenarios/card-support-ai-supported-current.json";
+const sourceRoots = [
+  "apps",
+  "packages",
+  "scripts",
+  "tests",
+  "config",
+  "data/ai",
+  "data/scenarios",
+];
+
+export type SourceIntegrationContext = {
+  relativeWorkspace: string;
+  sourceHead: string;
+  sourceTree: string;
+  authoredTree: string;
+  files: string[];
+  conflictFiles: string[];
+};
+type IntegrationRecord = SourceIntegrationContext & {
+  workspace: string;
+  sourceRepository: string;
+};
+export type SourceIntegrationProof = {
+  sourceHead: string;
+  sourceTree: string;
+  verifiedTree: string;
+  resolvedFiles: string[];
+};
+type Dependencies = {
+  prepare(production: CardProduction): void;
+  remove(production: CardProduction): void;
+};
+const recordPath = (production: CardProduction) =>
+  path.join(path.dirname(production.workspace), "source-integration.json");
+const candidatePath = (production: CardProduction) =>
+  path.join(production.workspace, sourceIntegrationPath);
+
+async function gitResult(
+  repository: string,
+  args: string[],
+  index?: string,
+  workTree?: string,
+  input?: string,
+) {
+  return new Promise<{ code: number; stdout: string; stderr: string }>(
+    (resolve, reject) => {
+      const child = execFile(
+        "git",
+        args,
+        {
+          cwd: repository,
+          env: {
+            ...process.env,
+            ...(index ? { GIT_INDEX_FILE: index } : {}),
+            ...(workTree ? { GIT_WORK_TREE: workTree } : {}),
+          },
+          encoding: "utf8",
+          windowsHide: true,
+          maxBuffer: 32_000_000,
+        },
+        (error, stdout, stderr) => {
+          const code = error ? error.code : 0;
+          if (typeof code !== "number") reject(error);
+          else resolve({ code, stdout, stderr });
+        },
+      );
+      child.stdin!.on("error", reject);
+      child.stdin!.end(input);
+    },
+  );
+}
+async function git(
+  repository: string,
+  args: string[],
+  index?: string,
+  workTree?: string,
+  input?: string,
+) {
+  const result = await gitResult(repository, args, index, workTree, input);
+  if (result.code !== 0)
+    throw new StudioError(
+      "PRODUCTION_INTEGRATION_GIT_FAILED",
+      `${args.slice(0, 3).join(" ")}: ${result.stderr}`,
+      409,
+    );
+  return result.stdout;
+}
+
+/** Includes the actual executable working sources, without staging them in the
+ * user's index. Card-owned documentation is captured with the same snapshot. */
+export async function captureWorkingSource(
+  production: CardProduction,
+  head: string,
+  index: string,
+  files: string[],
+): Promise<string> {
+  return captureSourceTree(
+    production,
+    head,
+    index,
+    files,
+    production.sourceRepository,
+  );
+}
+async function captureSourceTree(
+  production: CardProduction,
+  head: string,
+  index: string,
+  files: string[],
+  directory: string,
+): Promise<string> {
+  const repository = production.sourceRepository;
+  await git(repository, ["read-tree", head], index);
+  const known = (
+    await git(
+      repository,
+      ["ls-files", "--cached", "--others", "--exclude-standard", "-z"],
+      index,
+      directory,
+    )
+  )
+    .split("\0")
+    .filter(Boolean);
+  const tracked = new Set(known);
+  const roots = [
+    ...new Set([
+      ...sourceRoots.filter((file) => existsSync(path.join(directory, file))),
+      ...known.filter((file) => !file.includes("/")),
+      ...files.filter(
+        (file) => tracked.has(file) || existsSync(path.join(directory, file)),
+      ),
+    ]),
+  ];
+  if (roots.length)
+    await git(repository, ["add", "-A", "--", ...roots], index, directory);
+  return (await git(repository, ["write-tree"], index)).trim();
+}
+
+export function sourceIntegrationContext(
+  production: CardProduction,
+): SourceIntegrationContext | undefined {
+  if (!existsSync(recordPath(production))) return undefined;
+  const record = JSON.parse(
+    readFileSync(recordPath(production), "utf8"),
+  ) as IntegrationRecord;
+  ensure(
+    record.workspace === path.resolve(production.workspace) &&
+      record.sourceRepository === path.resolve(production.sourceRepository) &&
+      record.relativeWorkspace === sourceIntegrationPath &&
+      [record.sourceHead, record.sourceTree, record.authoredTree].every(
+        (value) => typeof value === "string" && /^[a-f0-9]{40,64}$/.test(value),
+      ) &&
+      Array.isArray(record.files) &&
+      Array.isArray(record.conflictFiles),
+    "PRODUCTION_SOURCE_INTEGRATION_INVALID",
+    "Die gespeicherte Zusammenführung gehört nicht zur gebundenen Arbeitskopie.",
+    409,
+  );
+  return {
+    relativeWorkspace: record.relativeWorkspace,
+    sourceHead: record.sourceHead,
+    sourceTree: record.sourceTree,
+    authoredTree: record.authoredTree,
+    files: record.files,
+    conflictFiles: record.conflictFiles,
+  };
+}
+
+function save(production: CardProduction, context: SourceIntegrationContext) {
+  const file = recordPath(production);
+  writeFileSync(
+    file + ".tmp",
+    JSON.stringify(
+      {
+        ...context,
+        workspace: path.resolve(production.workspace),
+        sourceRepository: path.resolve(production.sourceRepository),
+      },
+      null,
+      2,
+    ) + "\n",
+  );
+  renameSync(file + ".tmp", file);
+}
+
+/** Merge only authored sources; generated registries are derived from the
+ * combined sources. A real conflict remains in a private candidate, never in
+ * the main checkout. A new bound attempt receives that candidate explicitly. */
+export async function prepareWorkingIntegration(
+  production: CardProduction,
+  files: string[],
+  head: string,
+  authoredTree: string,
+  sourceTree: string,
+  index: string,
+  dependencies: Dependencies,
+  validate?: (
+    candidate: CardProduction,
+    proof: SourceIntegrationProof,
+  ) => Promise<void>,
+): Promise<{
+  tree: string;
+  production: CardProduction;
+  proof: SourceIntegrationProof;
+}> {
+  const repository = production.sourceRepository;
+  const workspace = candidatePath(production);
+  const candidate = { ...production, workspace };
+  const derived = new Set(generators.flatMap((g) => g.outputs));
+  const canonical = files.filter(
+    (file) => !derived.has(file) && file !== scenarioPath,
+  );
+  const selected = generators.filter((g) =>
+    g.outputs.some((file) => files.includes(file)),
+  );
+  const previous = sourceIntegrationContext(production);
+  let context: SourceIntegrationContext;
+  if (previous) {
+    ensure(
+      previous.sourceHead === head &&
+        previous.sourceTree === sourceTree &&
+        previous.authoredTree === authoredTree &&
+        JSON.stringify(previous.files) === JSON.stringify(files),
+      "PRODUCTION_SOURCE_INTEGRATION_CHANGED",
+      "Die Quellen der gespeicherten Zusammenführung haben sich geändert. Die vorhandene Konfliktauflösung bleibt erhalten und muss gegen den neuen Stand zusammengeführt werden.",
+      409,
+    );
+    ensure(
+      existsSync(workspace),
+      "PRODUCTION_SOURCE_INTEGRATION_MISSING",
+      "Die gebundene Integrationsarbeitskopie fehlt.",
+      409,
+    );
+    context = previous;
+    await git(repository, ["read-tree", sourceTree], index);
+    if (files.length)
+      await git(repository, ["add", "-A", "--", ...files], index, workspace);
+  } else {
+    ensure(
+      !existsSync(workspace),
+      "PRODUCTION_SOURCE_INTEGRATION_UNBOUND",
+      "Eine Integrationsarbeitskopie ohne Quellenbindung ist vorhanden.",
+      409,
+    );
+    context = {
+      relativeWorkspace: sourceIntegrationPath,
+      sourceHead: head,
+      sourceTree,
+      authoredTree,
+      files,
+      conflictFiles: [],
+    };
+    await git(repository, ["read-tree", sourceTree], index);
+    const treeEntries = async (tree: string) =>
+      new Map(
+        (canonical.length
+          ? await git(repository, [
+              "ls-tree",
+              "-r",
+              "-z",
+              tree,
+              "--",
+              ...canonical,
+            ])
+          : ""
+        )
+          .split("\0")
+          .filter(Boolean)
+          .map((entry) => {
+            const tab = entry.indexOf("\t");
+            return [entry.slice(tab + 1), entry.slice(0, tab)] as const;
+          }),
+      );
+    const [existing, authored] = await Promise.all([
+      treeEntries(sourceTree),
+      treeEntries(authoredTree),
+    ]);
+    const pending = canonical.filter(
+      (file) => existing.get(file) !== authored.get(file),
+    );
+    const patch = pending.length
+      ? await git(repository, [
+          "diff",
+          "--binary",
+          head,
+          authoredTree,
+          "--",
+          ...pending,
+        ])
+      : "";
+    if (patch.trim()) {
+      const merged = await gitResult(
+        repository,
+        ["apply", "--cached", "--3way", "-"],
+        index,
+        undefined,
+        patch,
+      );
+      const conflicts = (
+        await git(repository, ["ls-files", "--unmerged", "-z"], index)
+      )
+        .split("\0")
+        .filter(Boolean);
+      context.conflictFiles = [
+        ...new Set(
+          conflicts.map((entry) => entry.slice(entry.indexOf("\t") + 1)),
+        ),
+      ];
+      ensure(
+        merged.code === 0 ||
+          (merged.code === 1 && context.conflictFiles.length > 0),
+        "PRODUCTION_SOURCE_MERGE_FAILED",
+        merged.stderr,
+        409,
+      );
+    }
+    mkdirSync(workspace, { recursive: true });
+    const entries = (
+      await git(repository, ["ls-files", "--stage", "-z"], index)
+    )
+      .split("\0")
+      .filter(Boolean);
+    const clean = entries
+      .filter((entry) => entry.slice(0, entry.indexOf("\t")).endsWith(" 0"))
+      .map((entry) => entry.slice(entry.indexOf("\t") + 1));
+    if (clean.length)
+      await git(
+        repository,
+        [
+          "checkout-index",
+          "--stdin",
+          "-z",
+          `--prefix=${workspace.replaceAll("\\", "/")}/`,
+        ],
+        index,
+        undefined,
+        clean.join("\0") + "\0",
+      );
+    if (context.conflictFiles.length)
+      await git(
+        repository,
+        ["checkout", "--conflict=diff3", "--", ...context.conflictFiles],
+        index,
+        workspace,
+      );
+    if (files.includes(scenarioPath)) {
+      const inputs = await Promise.all(
+        [head, sourceTree, authoredTree].map((tree) =>
+          git(repository, ["show", `${tree}:${scenarioPath}`]),
+        ),
+      );
+      const merged = mergeAiSupportScenarios(
+        ...(inputs.map((value) => JSON.parse(value)) as [
+          unknown,
+          unknown,
+          unknown,
+        ]),
+      );
+      writeFileSync(
+        path.join(workspace, scenarioPath),
+        await format(JSON.stringify(merged), { parser: "json" }),
+      );
+    }
+    save(production, context);
+  }
+  const unresolved = context.conflictFiles.filter(
+    (file) =>
+      existsSync(path.join(workspace, file)) &&
+      /^(?:<<<<<<< |\|\|\|\|\|\|\| |=======\s*$|>>>>>>> )/m.test(
+        readFileSync(path.join(workspace, file), "utf8"),
+      ),
+  );
+  dependencies.prepare(candidate);
+  ensure(
+    unresolved.length === 0,
+    "PRODUCTION_SOURCE_CONFLICT",
+    `Die Karte ist noch nicht übernommen. Löse die markierten Konflikte in der gebundenen separaten Arbeitskopie ${sourceIntegrationPath}: ${unresolved.join(", ")}. Beide Änderungsabsichten erhalten, nur diese Dateien bearbeiten und die ursprüngliche Kartenumsetzung unverändert lassen. Die nächste ausdrücklich gebundene Wiederaufnahme erhält diese Arbeitsgrundlage in basicDesign.production.sourceIntegration.`,
+    409,
+  );
+  if (files.length)
+    await git(repository, ["add", "-A", "--", ...files], index, workspace);
+  for (const generator of selected) {
+    await new Promise<void>((resolve, reject) =>
+      execFile(
+        process.execPath,
+        generator.args,
+        { cwd: workspace, windowsHide: true, maxBuffer: 32_000_000 },
+        (error, _stdout, stderr) => {
+          if (error)
+            reject(
+              new StudioError(
+                "PRODUCTION_WORKING_DERIVATION_FAILED",
+                `Registererzeugung in ${sourceIntegrationPath}: ${generator.args.join(" ")}\n${stderr}`,
+                422,
+              ),
+            );
+          else resolve();
+        },
+      ),
+    );
+  }
+  const outputs = selected.flatMap((g) => g.outputs);
+  if (outputs.length)
+    await git(repository, ["add", "-A", "--", ...outputs], index, workspace);
+  const tree = await captureSourceTree(
+    production,
+    sourceTree,
+    index,
+    files,
+    workspace,
+  );
+  const outside = (
+    await git(repository, ["diff", "--name-only"], index, workspace)
+  ).trim();
+  const untracked = (
+    await git(
+      repository,
+      ["ls-files", "--others", "--exclude-standard"],
+      index,
+      workspace,
+    )
+  ).trim();
+  ensure(
+    !outside && !untracked,
+    "PRODUCTION_SOURCE_INTEGRATION_SCOPE",
+    `Die Integrationsarbeitskopie enthält weitere geänderte Quellen: ${outside}\n${untracked}`,
+    409,
+  );
+  const changed = (
+    await git(repository, ["diff", "--name-only", sourceTree, tree])
+  )
+    .trim()
+    .split(/\r?\n/)
+    .filter(Boolean);
+  ensure(
+    changed.every((file) => files.includes(file) || outputs.includes(file)),
+    "PRODUCTION_SOURCE_INTEGRATION_SCOPE",
+    "Die Integrationsauflösung hat andere Quellen geändert.",
+    409,
+  );
+  const proof = {
+    sourceHead: head,
+    sourceTree,
+    verifiedTree: tree,
+    resolvedFiles: context.conflictFiles,
+  };
+  if (validate) {
+    await validate(candidate, proof);
+    ensure(
+      (await captureSourceTree(
+        production,
+        sourceTree,
+        index,
+        files,
+        workspace,
+      )) === tree &&
+        !(
+          await git(repository, ["diff", "--name-only"], index, workspace)
+        ).trim() &&
+        !(
+          await git(
+            repository,
+            ["ls-files", "--others", "--exclude-standard"],
+            index,
+            workspace,
+          )
+        ).trim(),
+      "PRODUCTION_WORKING_SOURCE_CHANGED",
+      "Die Quellen der Integrationsarbeitskopie wurden während ihrer Prüfung geändert.",
+      409,
+    );
+  }
+  return { tree, production: candidate, proof };
+}
+
+export async function cleanupWorkingIntegration(
+  production: CardProduction,
+  dependencies: Dependencies,
+): Promise<void> {
+  const workspace = candidatePath(production);
+  ensure(
+    path.relative(production.workspace, workspace).replaceAll("\\", "/") ===
+      sourceIntegrationPath,
+    "PRODUCTION_CLEANUP_PATH",
+    "Integrationsarbeitskopie liegt außerhalb des gebundenen Checkouts.",
+    409,
+  );
+  if (existsSync(workspace)) {
+    dependencies.remove({ ...production, workspace });
+    await rm(workspace, { recursive: true });
+  }
+  if (existsSync(recordPath(production))) unlinkSync(recordPath(production));
+}

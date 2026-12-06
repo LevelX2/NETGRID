@@ -21,11 +21,19 @@ import {
   normalCardImplementations,
   registeredMaintenanceWindowPrintings,
 } from "./normal-card-implementations.ts";
-import { ensure, textValue } from "./validation.ts";
+import { ensure, textValue, StudioError } from "./validation.ts";
 import {
   rebaseProductionCode,
   withProductionSource,
 } from "./production-code-rebase.ts";
+import {
+  sourceIntegrationPath,
+  sourceIntegrationContext,
+  captureWorkingSource,
+  prepareWorkingIntegration,
+  cleanupWorkingIntegration,
+  type SourceIntegrationProof,
+} from "./production-source-integration.ts";
 import type { AgentInput, WorkerOutput } from "./adapter.ts";
 import type {
   CardProduction,
@@ -586,6 +594,25 @@ export async function prepareProduction(input: AgentInput): Promise<void> {
     await withProductionSource(production.sourceRepository, () =>
       refreshProductionCode(production),
     );
+  if (production.stage === "implementation") {
+    const integration = sourceIntegrationContext(production);
+    ensure(
+      JSON.stringify(production.sourceIntegration ?? null) ===
+        JSON.stringify(integration ?? null),
+      "PRODUCTION_SOURCE_INTEGRATION_CHANGED",
+      "Die Integrationsgrundlage des Workerinputs stimmt nicht mehr mit der gebundenen Arbeitskopie überein.",
+      409,
+    );
+    if (integration)
+      ensure(
+        (
+          await gitAsync(production.sourceRepository, ["rev-parse", "HEAD"])
+        ).trim() === integration.sourceHead,
+        "PRODUCTION_SOURCE_INTEGRATION_CHANGED",
+        "Der Quellcommit der Integrationsgrundlage wurde vor dem Workerstart geändert.",
+        409,
+      );
+  }
   atomicJson(snapshotFile(production), {
     sourceRepository: production.workspace,
     setProject: {
@@ -767,8 +794,14 @@ async function codeFiles(production: CardProduction): Promise<string[]> {
     ]),
   ]);
   const files = [
-    ...new Set((changed + "\n" + untracked).split(/\r?\n/).filter(Boolean)),
-  ];
+    ...new Set(
+      (changed + "\n" + untracked)
+        .split(/\r?\n/)
+        .filter(
+          (file) => file && !file.startsWith(sourceIntegrationPath + "/"),
+        ),
+    ),
+  ].sort();
   ensure(
     files.every(
       (file) =>
@@ -789,6 +822,14 @@ export async function integrateProductionCode(
   production: CardProduction,
   sessionId: string,
   assertCurrent: () => void,
+  workingChecks?: {
+    prepare(production: CardProduction): void;
+    remove(production: CardProduction): void;
+    validate(
+      production: CardProduction,
+      proof: SourceIntegrationProof,
+    ): Promise<void>;
+  },
 ): Promise<string[]> {
   const files = await codeFiles(production);
   if (!files.length) {
@@ -803,7 +844,7 @@ export async function integrateProductionCode(
     ])
   )
     .split(/\r?\n/)
-    .filter(Boolean);
+    .filter((file) => file && files.includes(file));
   if (untracked.length)
     await gitAsync(production.workspace, [
       "add",
@@ -880,28 +921,18 @@ export async function integrateProductionCode(
     for (const index of indexes.slice(0, 2))
       await indexedGit(index!, ["read-tree", head]);
     writeFileSync(indexes[2]!, indexBefore);
-    const tracked = new Set(
-      (
-        await gitAsync(production.sourceRepository, [
-          "ls-files",
-          "-z",
-          "--",
-          ...files,
-        ])
-      )
-        .split("\0")
-        .filter(Boolean),
+    const indexSignature = await indexedGit(indexes[2]!, [
+      "ls-files",
+      "--stage",
+      "-v",
+      "-z",
+    ]);
+    const workingBefore = await captureWorkingSource(
+      production,
+      head,
+      indexes[1]!,
+      files,
     );
-    const present = files.filter(
-      (file) =>
-        tracked.has(file) ||
-        existsSync(path.join(production.sourceRepository, file)),
-    );
-    if (present.length)
-      await indexedGit(indexes[1]!, ["add", "-A", "--", ...present]);
-    const workingBefore = (
-      await indexedGit(indexes[1]!, ["write-tree"])
-    ).trim();
     await indexedGit(indexes[0]!, ["apply", "--cached", "--3way", "-"], patch);
     const headAfter = (await indexedGit(indexes[0]!, ["write-tree"])).trim();
     const headPatch = await gitAsync(production.sourceRepository, [
@@ -935,21 +966,40 @@ export async function integrateProductionCode(
       : null;
     // Only the new committed delta belongs in the working copy. Reapplying
     // the whole old patch would also remerge context already on current HEAD.
-    if (headPatch)
+    const combined =
+      workingBefore !== head || sourceIntegrationContext(production)
+        ? await prepareWorkingIntegration(
+            production,
+            files,
+            head,
+            headAfter,
+            workingBefore,
+            indexes[1]!,
+            workingChecks ?? { prepare: () => {}, remove: () => {} },
+            workingChecks?.validate,
+          )
+        : null;
+    if (!combined && headPatch)
       await indexedGit(
         indexes[1]!,
         ["apply", "--cached", "--3way", "-"],
         headPatch,
       );
-    const workingAfter = (await indexedGit(indexes[1]!, ["write-tree"])).trim();
+    const workingAfter =
+      combined?.tree ?? (await indexedGit(indexes[1]!, ["write-tree"])).trim();
     const workingPatch = await gitAsync(production.sourceRepository, [
       "diff",
       "--binary",
       workingBefore,
       workingAfter,
-      "--",
-      ...files,
     ]);
+    ensure(
+      (await captureWorkingSource(production, head, indexes[1]!, files)) ===
+        workingBefore,
+      "PRODUCTION_INTEGRATION_BUSY",
+      "Die Hauptarbeitskopie wurde während der Integrationsprüfung geändert.",
+      409,
+    );
     // Keep the expensive read/merge phase off the controller event loop. The
     // final guarded publication remains synchronous so revocation cannot run
     // between its source writes and commit.
@@ -968,7 +1018,12 @@ export async function integrateProductionCode(
     }
     ensure(
       git(production.sourceRepository, ["rev-parse", "HEAD"]).trim() === head &&
-        sha(readFileSync(sourceIndex)) === sha(indexBefore),
+        git(production.sourceRepository, [
+          "ls-files",
+          "--stage",
+          "-v",
+          "-z",
+        ]) === indexSignature,
       "PRODUCTION_INTEGRATION_BUSY",
       "Git-Stand wurde während der Zusammenführung verändert.",
       409,
@@ -998,6 +1053,11 @@ export async function integrateProductionCode(
     }
     renameSync(indexLock, sourceIndex);
     ownsIndexLock = false;
+    if (combined)
+      await cleanupWorkingIntegration(
+        production,
+        workingChecks ?? { prepare: () => {}, remove: () => {} },
+      );
   } finally {
     if (ownsIndexLock) unlinkSync(indexLock);
     for (const index of indexes) if (existsSync(index)) unlinkSync(index);
@@ -1258,6 +1318,7 @@ export async function verifyProduction(
   );
   let files: string[];
   let faces: CardProduction["faces"];
+  let sourceIntegration: SourceIntegrationProof | undefined;
   if (production.stage === "implementation") {
     const checks = implementationChecks(body.checks);
     progress("Code vorgelegt; warte auf den Prüf- und Übernahmeplatz.");
@@ -1279,6 +1340,48 @@ export async function verifyProduction(
           production,
           basic.sessionId,
           assertCurrent,
+          {
+            prepare: prepareProductionDependencies,
+            remove: (copy) => {
+              for (const [relative] of productionDependencyLinks(copy)) {
+                const link = path.join(copy.workspace, relative);
+                if (existsSync(link) && lstatSync(link).isSymbolicLink())
+                  unlinkSync(link);
+              }
+            },
+            validate: async (copy, proof) => {
+              assertCurrent();
+              progress(
+                "Prüfe die Karte zusätzlich in der zusammengeführten aktuellen Hauptarbeitskopie.",
+              );
+              const workingInput = {
+                ...input,
+                basicDesign: {
+                  ...input.basicDesign!,
+                  production: {
+                    ...input.basicDesign!.production!,
+                    workspace: copy.workspace,
+                  },
+                },
+              };
+              try {
+                await checkImplementation(
+                  workingInput,
+                  checks,
+                  signal,
+                  progress,
+                );
+              } catch (error) {
+                throw new StudioError(
+                  "PRODUCTION_WORKING_CHECK_FAILED",
+                  `Prüfung der gebundenen Integrationsarbeitskopie ${sourceIntegrationPath} fehlgeschlagen: ${error instanceof Error ? error.message : String(error)}`,
+                  422,
+                );
+              }
+              assertCurrent();
+              sourceIntegration = proof;
+            },
+          },
         );
       },
     );
@@ -1312,6 +1415,7 @@ export async function verifyProduction(
     approvalHash: basic.approval!.decisionHash!,
     files,
     ...(faces ? { faces } : {}),
+    ...(sourceIntegration ? { sourceIntegration } : {}),
   };
 }
 
