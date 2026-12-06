@@ -11,7 +11,14 @@ export const cardSpec = {
   text: {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
-      "[T]: The Corp loses [3]. Use this ability immediately after a successful run on HQ. Hidden resources are installed face down, but are put into the heap face up.",
+      "[T]: The Corp loses [3]. Use this ability immediately after a successful run on HQ.\n\n(Hidden resources are installed face down and enter the heap face up.)",
+    localizations: {
+      de: {
+        title: "Credit-Unterwanderung",
+        rulesText:
+          "[T]: Die Korp verliert [3]. Nur unmittelbar nach einem erfolgreichen Run auf HQ nutzbar.\n\n(Verdeckte Ressourcen werden verdeckt installiert und offen in den Heap gelegt.)",
+      },
+    },
   },
   rules: {
     schemaVersion: "card-rules-v1",

@@ -11,7 +11,14 @@ export const cardSpec = {
   text: {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
-      "After each successful run on R&D, give the Corp a Garbage counter. Two or more Garbage counters allow you to trash, at no cost, any cards accessed from R&D, even if the cards cannot normally be trashed. The Corp loses two Garbage counters after any run during which this ability is used. The Corp may remove all Virus counters at any time, but must then forgo its next three actions.",
+      "After each successful run on R&D, give the Corp a Garbage counter. Two or more Garbage counters allow you to trash, at no cost, any cards accessed from R&D, even if the cards cannot normally be trashed. The Corp loses two Garbage counters after any run during which this ability is used.\n\n(The Corp may remove all Virus counters at any time, but must then forgo its next three actions.)",
+    localizations: {
+      de: {
+        title: "Müllschleuse",
+        rulesText:
+          "Nach jedem erfolgreichen Run auf R&D erhält die Korp einen Garbage-Counter. Ab zwei darfst du beim Zugriff auf R&D jede Karte kostenlos trashen, auch sonst nicht trashbare. Nach einem Run mit dieser Fähigkeit verliert die Korp zwei Garbage-Counter.\n\n(Die Korp darf jederzeit alle Virus-Counter entfernen; dafür setzt sie ihre nächsten drei Aktionen aus.)",
+      },
+    },
   },
   rules: {
     schemaVersion: "card-rules-v1",

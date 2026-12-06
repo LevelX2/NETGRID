@@ -12,6 +12,13 @@ export const cardSpec = {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
       "Reverse a fort’s ice cards so that the outermost piece of ice becomes the innermost piece of ice, and so forth. Use this ability only immediately after a successful run on that data fort.",
+    localizations: {
+      de: {
+        title: "Netzraum-Inverter",
+        rulesText:
+          "Kehre die ICE-Reihenfolge eines Datenforts um: Das äußerste wird zum innersten ICE und so weiter. Nur unmittelbar nach einem erfolgreichen Run auf dieses Datenfort.",
+      },
+    },
   },
   rules: {
     schemaVersion: "card-rules-v1",

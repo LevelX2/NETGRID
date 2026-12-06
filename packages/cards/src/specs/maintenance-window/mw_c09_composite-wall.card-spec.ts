@@ -4,17 +4,19 @@ export const cardSpec = {
   schemaVersion: "card-spec-v1",
   identity: {
     cardDefinitionId: cardDefinitionId(635),
-    title: "Composite Wall",
+    title: "Bastion",
     side: "corp",
     cardType: "ice",
   },
   text: {
     schemaVersion: "canonical-card-text-v1",
     rulesText: "→ End the run.\n\n→ End the run.",
+    flavorText: "They expected an obstacle. They got a certainty.",
     localizations: {
       de: {
-        title: "Verbundwall",
+        title: "Bastion",
         rulesText: "→ Beende den Run.\n\n→ Beende den Run.",
+        flavorText: "Sie hatten eine Sperre erwartet. Sie bekamen eine Gewissheit.",
       },
     },
   },

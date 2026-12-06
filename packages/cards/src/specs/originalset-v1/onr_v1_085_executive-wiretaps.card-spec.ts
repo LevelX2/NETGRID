@@ -12,6 +12,13 @@ export const cardSpec = {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
       "Make a run on HQ. If successful, access two additional cards from HQ.",
+    localizations: {
+      de: {
+        title: "Wanzen in der Chefetage",
+        rulesText:
+          "Führe einen Run auf HQ durch.\nGreife bei Erfolg auf zwei zusätzliche Karten von HQ zu.",
+      },
+    },
   },
   rules: {
     schemaVersion: "card-rules-v1",
