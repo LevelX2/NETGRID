@@ -65,6 +65,7 @@ function offerChoiceOption(
     metadata,
     forcedIceRezQuote: _forcedIceRezQuote,
     hqInstallRezOptionQuote: _hqInstallRezOptionQuote,
+    corpIceInstallQuote: _corpIceInstallQuote,
     subroutineModeQuote: _subroutineModeQuote,
     corpArchivesRootRezQuote: _corpArchivesRootRezQuote,
     ...facts

@@ -7,6 +7,7 @@ import {
   type LegalAction,
 } from "@netgrid/shared";
 import { strategicPlanningGroupDrawReplacementProjection } from "../choices/strategic-planning-group-draw-choice";
+import { corpMandatoryBaseDrawQuote } from "../corp/score-mandatory-draw-horizon";
 
 export function quoteCorporateShuffleZoneTransition(
   state: GameState,
@@ -22,6 +23,7 @@ export function quoteCorporateShuffleZoneTransition(
     sourceDefinitionId,
     baseDrawCount,
     "draw_then_shuffle_one_hq_into_rd",
+    state,
   );
 }
 
@@ -35,8 +37,10 @@ export function quoteCorpOperationDrawZoneTransition(
     | "draw_then_shuffle_one_hq_into_rd"
     | "draw_then_bottom_one_hq_into_rd"
     | "purge_location_then_draw",
+  stateBeforeDraw: GameState,
 ): CorpZoneTransitionProjection {
-  const replacement = strategicPlanningGroupDrawReplacementProjection(state);
+  const replacement = strategicPlanningGroupDrawReplacementProjection(stateBeforeDraw);
+  const mandatory = corpMandatoryBaseDrawQuote(stateBeforeDraw);
   const grossDrawCount = baseDrawCount + replacement.extraDrawCount;
   const complete = state.corp.rd.length >= grossDrawCount;
   const sourceHqConsumptionCount = 1;
@@ -67,6 +71,8 @@ export function quoteCorpOperationDrawZoneTransition(
     netRdDelta,
     netRdConsumption: Math.max(0, -netRdDelta),
     visibleDrawReplacementSourceCount: replacement.sourceCount,
+    mandatoryBaseDrawCountAfter: mandatory.baseCount,
+    mandatoryVirusDrawCountAfter: mandatory.virusDrawCount,
   };
 }
 
@@ -119,6 +125,7 @@ function quoteRecycledCorpZonesThenDraw(params: {
   hqCardsRecycledBeforeDrawCount: number;
   archivesCardsRecycledBeforeDrawCount: number;
 }): CorpZoneTransitionProjection {
+  const mandatory = corpMandatoryBaseDrawQuote(params.state);
   const replacement = strategicPlanningGroupDrawReplacementProjection(
     params.state,
   );
@@ -160,6 +167,8 @@ function quoteRecycledCorpZonesThenDraw(params: {
     netRdDelta,
     netRdConsumption: Math.max(0, -netRdDelta),
     visibleDrawReplacementSourceCount: replacement.sourceCount,
+    mandatoryBaseDrawCountAfter: mandatory.baseCount,
+    mandatoryVirusDrawCountAfter: mandatory.virusDrawCount,
   };
 }
 
@@ -193,5 +202,9 @@ export function corpZoneTransitionProjectionPayload(
     corpZoneTransitionProjectionNetRdConsumption: quote.netRdConsumption,
     corpZoneTransitionProjectionVisibleDrawReplacementSourceCount:
       quote.visibleDrawReplacementSourceCount,
+    corpZoneTransitionProjectionMandatoryBaseDrawCountAfter:
+      quote.mandatoryBaseDrawCountAfter,
+    corpZoneTransitionProjectionMandatoryVirusDrawCountAfter:
+      quote.mandatoryVirusDrawCountAfter,
   };
 }

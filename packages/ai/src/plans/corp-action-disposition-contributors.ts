@@ -20,7 +20,9 @@ import type {
   VisibleCard,
 } from "@netgrid/shared";
 import type { ActionSemanticCandidate } from "../action-semantic-candidate-types";
-import { rootRezCreditOutcomeProjectionStatus } from "../actions/action-economy-projection";
+import { rootRezCreditOutcomeProjectionStatus,
+  corpZoneTransitionProjectionStatus,
+} from "../actions/action-economy-projection";
 import {
   corpDefenseActionDispositions,
   corpDefenseMaterializedActionIds,
@@ -44,6 +46,7 @@ import { corpSameTurnScoreConversionPaths } from "./tactical-plan-corp-score-con
 import type { PlanActionDisposition } from "./plan-scheduler";
 import { planInstanceIdForProposal } from "./plan-instance";
 import { corpVoluntaryDrawLeavesUnsafeMandatoryHorizon } from "../runtime/corp-draw-admission";
+import { PlanResolutionFailure } from "./plan-resolution-failure";
 
 type CorpRunDefenseAbilityAssessment = Readonly<{
   productive: boolean;
@@ -1404,14 +1407,45 @@ function corpVoluntaryDrawDeckoutHorizonDisposition(
         signal.actionIds.includes(candidate.actionId),
     );
   });
+  const action = input.legalActions.find(
+    (a) => a.actionId === candidate.actionId,
+  );
+  if (!action) throw new PlanResolutionFailure("engine_quote_contract_failed", {
+    side: input.side, stateVersion: input.playerView.stateVersion,
+    timingPoint: input.playerView.timingPoint, legalActionTypes: input.legalActions.map((a) => a.type),
+    unresolvedActionIds: [candidate.actionId], owner: "rules_contract",
+    removalCondition: "Bind the draw disposition to its actual current LegalAction.",
+  });
+  const transition = corpZoneTransitionProjectionStatus(candidate, action);
+  if (transition.status === "malformed")
+    throw new PlanResolutionFailure("engine_quote_contract_failed", {
+      side: input.side,
+      stateVersion: input.playerView.stateVersion,
+      timingPoint: input.playerView.timingPoint,
+      legalActionTypes: [action.type],
+      owner: "rules_contract",
+      unresolvedActionIds: [action.actionId],
+      removalCondition:
+        "Keep the complete post-effect mandatory-draw facts through draw disposition classification.",
+    });
+  const removesMandatoryDrawShortfall = domain.virusPressure.some(
+    (signal) =>
+      signal.stateVersion === input.playerView.stateVersion &&
+      signal.actionId === candidate.actionId &&
+      signal.removesMandatoryDrawShortfall,
+  );
   if (
     !corpVoluntaryDrawLeavesUnsafeMandatoryHorizon({
       remainingDeckCardsBeforeDraw: input.playerView.own.stackOrRdCount,
       mandatoryBaseDrawCount:
-        input.playerView.corpMandatoryBaseDrawQuote?.baseCount,
+        transition.status === "guaranteed"
+          ? transition.projection.mandatoryBaseDrawCountAfter
+          : input.playerView.corpMandatoryBaseDrawQuote?.baseCount,
       netDeckConsumption: netDeckConsumption!,
       terminalNeedBeforeMandatoryDraw:
-        admittedTerminalDraw || exactTerminalScoreSupport,
+        admittedTerminalDraw ||
+        exactTerminalScoreSupport ||
+        removesMandatoryDrawShortfall,
     })
   ) {
     return undefined;

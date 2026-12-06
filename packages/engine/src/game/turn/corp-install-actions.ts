@@ -19,10 +19,8 @@ import {
 import { guaranteedNextCorpTurnFlexibleClicks } from "../turn/corp-future-action-budget";
 import { buildLegalAction } from "./action-builders";
 import {
-  visibleCorpIcePostInstallRunQuote,
-  visibleCorpIcePostInstallFortRunQuote,
-  visibleCorpIcePostInstallSourceRezBranchesQuote,
-} from "../view/visible-post-rez-run-quote";
+  visibleCorpIcePostInstallRunQuote } from "../view/visible-post-rez-run-quote";
+import { corpIcePlacementRunProjectionPayload } from "../view/corp-ice-placement-run-projection";
 import { projectGlobalRootSupportRezAfterInstall } from "../payment/root-support-post-install-rez-quote";
 
 export type CorpInstallServerRef = Pick<CorpServer, "id" | "label">;
@@ -147,30 +145,13 @@ function withIcePostInstallFortQuote(
   state: GameState,
   action: LegalAction,
 ): LegalAction {
-  const quote = visibleCorpIcePostInstallFortRunQuote(state, action);
-  const sourceBranches = visibleCorpIcePostInstallSourceRezBranchesQuote(
-    state,
-    action,
-  );
-  const existingIce = quote?.iceOrder.filter((id) => id !== quote.cardId);
-  const domain = existingIce?.every(
-    (id) => state.cardInstances[id]?.rezzed === true,
-  )
-    ? ("single_source_rez" as const)
-    : ("joint_rez_composition" as const);
-  return quote
+  const projection = corpIcePlacementRunProjectionPayload(state, action);
+  return projection
     ? {
         ...action,
         payload: {
           ...action.payload,
-          postInstallRezQuoteDomain: domain,
-          postInstallFortRunQuoteJson: JSON.stringify(quote),
-          ...(sourceBranches
-            ? {
-                postInstallSourceRezBranchesQuoteJson:
-                  JSON.stringify(sourceBranches),
-              }
-            : {}),
+          ...projection,
         },
       }
     : action;

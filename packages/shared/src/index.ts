@@ -1424,12 +1424,31 @@ export type VisibleChoiceOption = ChoiceOption & {
   runnerProgramTrashQuote?: RunnerProgramTrashQuote;
   card?: VisibleCard;
   hqInstallRezOptionQuote?: CorpOptionalRezChoiceQuote;
+  corpIceInstallQuote?: CorpIceInstallChoiceQuote;
   /** Public mode effects for UI presentation, without execution bindings. */
   subroutineModePresentation?: {
     subroutineIndex: number;
     costs: readonly MaintenanceEntryCostDefinition[];
     subroutine: VisibleEffectiveSubroutine;
   };
+};
+
+/** Actor-private current choice binding for the same post-install facts used
+ * by ordinary ICE installations. Projection contains only postInstall fields,
+ * never a hypothetical LegalAction or a promise of future affordability. */
+export type CorpIceInstallChoiceQuote = {
+  schemaVersion: 1;
+  actionId: string;
+  stateVersion: number;
+  choiceId: string;
+  optionId: string;
+  sourceCardInstanceId: CardInstanceId;
+  sourceDefinitionId: CardDefinitionId;
+  cardId: CardInstanceId;
+  definitionId: CardDefinitionId;
+  targetServerId: ServerId;
+  installCredits: number;
+  projection: LegalActionPayload;
 };
 
 export type AdvancementDistributionParameters = {
@@ -3730,6 +3749,9 @@ export type CorpZoneTransitionProjection = {
   netRdDelta: number;
   netRdConsumption: number;
   visibleDrawReplacementSourceCount: number;
+  /** Required lower bound after all preceding deterministic effects. */
+  mandatoryBaseDrawCountAfter: number;
+  mandatoryVirusDrawCountAfter: number;
 };
 
 export type LegalActionPayload = Record<string, string | number | boolean> &
@@ -3785,6 +3807,8 @@ export type LegalActionPayload = Record<string, string | number | boolean> &
     corpZoneTransitionProjectionNetRdDelta?: number;
     corpZoneTransitionProjectionNetRdConsumption?: number;
     corpZoneTransitionProjectionVisibleDrawReplacementSourceCount?: number;
+    corpZoneTransitionProjectionMandatoryBaseDrawCountAfter?: number;
+    corpZoneTransitionProjectionMandatoryVirusDrawCountAfter?: number;
     /**
      * Engine-certified actor-private quote for an action that transfers the
      * Runner's currently eligible agenda points to the Corp.

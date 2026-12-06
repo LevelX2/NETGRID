@@ -1065,13 +1065,23 @@ der [Studiovertrag](../set-design/studio-contract.md) und das
   102 registrierten Wartungsfenster-Karten (Seed `11413563816722423130`,
   Xorshift64* mit Rejection Sampling und Fisher-Yates).
   Alle fünf verwenden deklarative CardSpecs und gemeinsame Engine-Owner.
-  Zwei fachliche KI-Befunde sind nativ bestätigt: Die
-  [wertungsbedingte ICE-Auswahl](../architecture/ai/corp-plan-contracts.md#offene-ice-auswahl-bei-wertungsbedingter-nachinstallation)
-  berücksichtigt beim selben Fort nur Installationspreis und Instanz-ID;
-  der [lokale Purge mit Draw](../architecture/ai/corp-plan-contracts.md#offener-nachherhorizont-bei-lokalem-purge-mit-draw)
-  verwendet noch die zieherhöhten Pflichtdraws vor der Markerentfernung und
-  verdrängt damit eine legale lokale Alternative zugunsten globaler
-  Aktionsschuld. Bastion und Danke für Ihren Besuch zeigen keinen neuen
+  Die beiden fachlichen KI-Befunde sind generisch korrigiert: Die
+  [wertungsbedingte ICE-Auswahl](../architecture/ai/corp-plan-contracts.md#schutzbewertung-wertungsbedingter-ice-nachinstallation)
+  verwendet dieselben Ganzfort-/Rez-Projektionen und Schutzbewertungen wie
+  normale Installationen, einschließlich öffentlicher Breaker, vollständiger
+  Preise und expliziter Trennung von finanziertem Schutz und Aufbau. Auch
+  Bauplan nach Maß nutzt diesen Anschluss. Der
+  [lokale Purge mit Draw](../architecture/ai/corp-plan-contracts.md#nachherhorizont-bei-lokalem-purge-mit-draw)
+  erhält Engine-quotierte Pflichtdraws nach der Markerentfernung. Virus-Owner,
+  gemeinsame Drawzulassung und Fristpriorität verwenden dieselben Nachherfakten;
+  eine günstigere aktuelle Rettung verliert ihre Priorität nicht an einen
+  teureren globalen Purge. Reguläre AI-Paketregressionen sichern vertauschte IDs,
+  Finanzierungsgrenzen, DTO-/Optionsbindung, lokale Orte, konkurrierende Purges,
+  native Ausführung und die tatsächliche nächste Pflichtziehung. Die bisherigen
+  Draw-Fixtures erzeugen aktuelle native Zustände ohne historische Replay-Reparatur.
+  Umsetzungsregeln verlangen ausdrücklich dieselbe fachliche Bewertung für
+  alternative Aufrufarten und durchgängige Nachherfakten bei Effektfolgen.
+  Bastion und Danke für Ihren Besuch zeigen keinen neuen
   funktionalen Befund. Kestrel verwendet denselben Austauschowner wie
   Modulwechsel; die dokumentierten Grenzen seiner strategischen Projektion
   bleiben ausdrücklich bestehen. Insgesamt sind jetzt 55 Karten geprüft,

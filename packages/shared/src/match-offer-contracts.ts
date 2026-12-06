@@ -106,7 +106,7 @@ export function choiceOptionServerForEngineKey(
 
 export type OfferedChoiceOption = Omit<
   VisibleChoiceOption,
-  "id" | "forcedIceRezQuote" | "hqInstallRezOptionQuote" | "subroutineModeQuote"
+  "id" | "forcedIceRezQuote" | "hqInstallRezOptionQuote" | "corpIceInstallQuote" | "subroutineModeQuote"
 > & {
   id: MatchChoiceOptionId;
   presentation?: MatchChoiceOptionPresentation;

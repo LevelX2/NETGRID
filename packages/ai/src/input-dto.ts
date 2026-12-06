@@ -1,4 +1,4 @@
-import type { RunnerRunContinuationBoard } from "@netgrid/shared";
+import type { RunnerRunContinuationBoard, CorpIceInstallChoiceQuote } from "@netgrid/shared";
 import { sanitizeCorpRezStateCostQuote } from "./actions/corp-rez-state-cost-facts";
 import { validateRunnerDrawTaxQuote } from "./actions/runner-draw-tax-quote";
 import { conditionalBreakerStrengthsForIce } from "./actions/conditional-icebreaker-strength-quote";
@@ -345,6 +345,8 @@ const LEGAL_ACTION_PAYLOAD_KEYS = new Set<string>([
   "corpZoneTransitionProjectionNetRdDelta",
   "corpZoneTransitionProjectionNetRdConsumption",
   "corpZoneTransitionProjectionVisibleDrawReplacementSourceCount",
+  "corpZoneTransitionProjectionMandatoryBaseDrawCountAfter",
+  "corpZoneTransitionProjectionMandatoryVirusDrawCountAfter",
   "cardImplementationFortRunRezSupportQuoteSchemaVersion",
   "cardImplementationFortRunRezSupportQuoteKind",
   "cardImplementationFortRunRezSupportQuoteComplete",
@@ -3132,6 +3134,10 @@ function sanitizeAgendaPurgeArchivesProtectionQuote(
   };
 }
 
+const CORP_ICE_INSTALL_PROJECTION_KEYS = new Set(
+  [...LEGAL_ACTION_PAYLOAD_KEYS].filter((key) => key.startsWith("postInstall")),
+);
+
 function sanitizeVisibleChoiceRequest(
   choice: VisibleChoiceRequest,
   playerViewStateVersion: number,
@@ -3684,6 +3690,51 @@ function sanitizeVisibleChoiceRequest(
           servers,
         },
       );
+      const offeredIceInstall = option.corpIceInstallQuote;
+      if (
+        offeredIceInstall &&
+        (playerViewSide !== "corp" ||
+          choice.side !== "corp" ||
+          offeredIceInstall.schemaVersion !== 1 ||
+          offeredIceInstall.stateVersion !== playerViewStateVersion ||
+          choice.stateVersion !== playerViewStateVersion ||
+          offeredIceInstall.choiceId !== choice.choiceId ||
+          offeredIceInstall.optionId !== option.id ||
+          offeredIceInstall.sourceCardInstanceId !==
+            choice.sourceCardInstanceId ||
+          offeredIceInstall.sourceDefinitionId !==
+            choice.sourceCardDefinitionId ||
+          offeredIceInstall.cardId !== option.value ||
+          offeredIceInstall.targetServerId !==
+            option.metadata?.targetServerId ||
+          offeredIceInstall.installCredits !== option.metadata?.creditCost ||
+          typeof offeredIceInstall.actionId !== "string" ||
+          !Number.isSafeInteger(offeredIceInstall.definitionId) ||
+          offeredIceInstall.definitionId <= 0 ||
+          !Number.isSafeInteger(offeredIceInstall.installCredits) ||
+          offeredIceInstall.installCredits < 0 ||
+          !offeredIceInstall.projection)
+      )
+        throw Error("corp_ice_install_choice_quote_invalid");
+      const corpIceInstallQuote = offeredIceInstall
+        ? {
+            schemaVersion: offeredIceInstall.schemaVersion,
+            actionId: offeredIceInstall.actionId,
+            stateVersion: offeredIceInstall.stateVersion,
+            choiceId: offeredIceInstall.choiceId,
+            optionId: offeredIceInstall.optionId,
+            sourceCardInstanceId: offeredIceInstall.sourceCardInstanceId,
+            sourceDefinitionId: offeredIceInstall.sourceDefinitionId,
+            cardId: offeredIceInstall.cardId,
+            definitionId: offeredIceInstall.definitionId,
+            targetServerId: offeredIceInstall.targetServerId,
+            installCredits: offeredIceInstall.installCredits,
+            projection: sanitizeAllowedPrimitiveRecord(
+              offeredIceInstall.projection,
+              CORP_ICE_INSTALL_PROJECTION_KEYS,
+            ),
+          } satisfies CorpIceInstallChoiceQuote
+        : undefined;
       const forcedIceRezQuote =
         playerViewSide === "corp" && choice.side === "corp"
           ? sanitizeForcedIceRezChoiceQuote(
@@ -3835,6 +3886,7 @@ function sanitizeVisibleChoiceRequest(
         ...(metadata ? { metadata } : {}),
         ...(option.card ? { card: sanitizeVisibleCard(option.card) } : {}),
         ...(hqInstallRezOptionQuote ? { hqInstallRezOptionQuote } : {}),
+        ...(corpIceInstallQuote ? { corpIceInstallQuote } : {}),
         ...(forcedIceRezQuote ? { forcedIceRezQuote } : {}),
         ...(archivesRezQuote
           ? { corpArchivesRootRezQuote: archivesRezQuote }

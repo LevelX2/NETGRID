@@ -2047,42 +2047,41 @@ prüft beide Leser mit unabhängigen Parameterkombinationen, automatischem
 Nullbeitrag und fehlenden oder ungültigen Feldern. Die bestehenden nativen
 Modus-/Folgequote- und Rez-Zahlungsprüfungen bleiben ergänzende Consumer-Nachweise.
 
-### Offene ICE-Auswahl bei wertungsbedingter Nachinstallation
+### Schutzbewertung wertungsbedingter ICE-Nachinstallation
 
-An allen Fronten 667 verwendet die deklarative Familie
-`score_install_hq_ice_on_distinct_forts`. Der gemeinsame Engine-Sequenzowner
-quotiert und bezahlt normale Installationen, setzt die aktuelle Optionsmenge
-nach jeder Installation neu auf und beachtet Mengen- und Fortgrenzen.
-Die native Folge bleibt unter `corp.defend_servers` mit exakten Optionen und
-StateVersion gebunden. Offen ist die fachliche ICE-Auswahl in
-[`selectScoredHqIceInstall`](../../../packages/ai/src/corp/defense/scored-ice-install.ts):
-Nach der aktuellen Fortexposition vergleicht sie nur Installationscredits
-und Instanz-ID. Unterschiedliche Subroutinen, Breakerantworten und der nach
-vollständiger Installation finanzierbare Schutz beeinflussen diese Wahl nicht.
+Die Familien `score_install_hq_ice_on_distinct_forts` und
+`score_draw_or_install_hq_non_agenda` verwenden dieselbe Defense-Allokation
+für ICE. Jede aktuelle private Option trägt eine `CorpIceInstallChoiceQuote`,
+gebunden an die echte Resolve-Action, Choice, Option, Wertungsquelle, HQ-Karte,
+Fort, vollständigen Installationspreis und StateVersion. Der Engine-View-Owner
+verwendet die normalen Nachinstallations-, Ganzfort- und Rez-Zweigproduzenten;
+es entstehen keine hypothetischen LegalActions. Nach jedem Einbau werden
+Optionen, Preise und sämtliche Empfänger auf dem neuen Brett neu quotiert.
+Nummerierte Angebote und gegnerische Sichten erhalten diese privaten
+Gegenfakten nicht.
 
-Ein kontrollierter nativer Gegenfall aus der Fünferprüfung vom 06.12.2026
-wertet 667 vor ungeschütztem R&D. Beide HQ-ICE kosten dort null
-Installationscredits, die Korp hat vier Credits und der Runner ausschließlich
-Codecracker 226 bei zehn Credits. Mit vertauschten Instanzbelegungen wählt die
-KI jeweils dieselbe kleinere ID: nun Simple Code Gate ICE 590 statt des
-ebenfalls finanzierbaren Simple Barrier ICE 589. Beide Installationen und
-beide tatsächlichen Rez-Ausführungen sind legal. Nach ausdrücklichem Verzicht
-auf die zweite optionale Installation erreicht der Runner gegen 590 nach
-zwei Pumps und zwei Brüchen den Zugriff; gegen 589 endet der Run. Beide
-kontrollierten Linien sind replaybar. Dies ist ein aktueller Profilunterschied,
-keine Behauptung über unbekannte spätere Runner-Vorbereitung.
+`selectScoredHqIceInstall` nutzt `projectCorpFundedIceInstallRoute` mit seinen
+gemeinsamen Quellen-, Preis-, Ganzfort- und Rez-Domainlesern. Die vorhandene
+Schutzbewertung berücksichtigt öffentliche Breaker und Vorbereitung, aktuelle
+Mittel, zusätzliche Rezkosten und die neu abgeleiteten ICE-Schichten.
+Finanzierbarer Fortschritt, aktueller Agenda-Verlustbedarf und wirksamer Schutz
+gehen technischen Preis-/ID-Gleichständen voraus. Ein explizit quotierter
+Mindestfinanzierungsbedarf darf Aufbau begründen, behauptet aber keinen bereits
+finanzierten Schutz. Fehlende Bindungen scheitern sichtbar; eine unvollständige
+Projektion wird nicht durch billigstes ICE ersetzt. Die eigenständige
+R&D-Erhaltung bei einer ansonsten verlierenden Pflichtwahl bleibt ein ausdrücklich
+anderer, begrenzter Zweck.
 
-Die Korrektur gehört an die gemeinsame Defense-Allokation mit einem
-quellengebundenen Adapter für die aktuelle Score-Choice. Bedingte
-Nachinstallations-/Rez-Fakten müssen die normalen Engine-Übergänge und die
-bestehende Schutzbewertung wiederverwenden, einschließlich voller Kosten,
-betroffener Empfänger und bewusster Trennung von finanziertem Schutz und
-bloßem Aufbau. Instanz-IDs lösen erst fachliche Gleichstände. Native
-Regressionen benötigen vertauschte IDs, unterschiedliche öffentliche
-Breakerantworten, bezahlbare Alternativen, knappe Folgekosten und die zweite
-Installation auf einem anderen Fort. Die passende bestehende Engine-/KI-Suite
-liegt unter `tests/maintenance-window/final-support/network-expansion.*`;
-der neue Verhaltensgegenfall gehört in den regulären AI-Paketlauf.
+An allen Fronten 667 behält seine Defense-Route; bei Bauplan nach Maß 697 bleibt
+Hand der Owner der Zieh-/Installationswahl und konsumiert dieselbe
+Defense-Bewertung für ICE. Die reguläre Regression
+`packages/ai/src/corp/defense/scored-ice-install-profile.native.test.ts`
+prüft vertauschte Instanz-IDs, unterschiedliche Breakerantworten, knappe
+Rezmittel, expliziten Aufbau, private DTO-Fakten, unbekannte Projektionen,
+ungültige Bindungen, bezahlte Mehrschicht-Installation, den zweiten Optionsstand
+und die tatsächlichen Rez-/Run-Ergebnisse gegen Codecracker. Die bisherigen nativen
+Sequenztests sichern die tatsächlichen Installationen auf verschiedenen Forts
+und Replay.
 
 ### Rücknahme aus dem Fort vor dem ersten Zugriff
 
@@ -3750,42 +3749,40 @@ Linie. Der Eintritt in den Purge darf nicht hinter anderen Aktionen
 projiziert werden. Eine validierte P1-Linie kann das Spiel bereits vor
 der Ziehfrist beenden.
 
-### Offener Nachherhorizont bei lokalem Purge mit Draw
+### Nachherhorizont bei lokalem Purge mit Draw
 
-Einmal durchwischen 684 verwendet vorhandene Virusentfernung, normale Draws
-und die gemeinsame private HQ-Fortsetzung. Die tatsächliche lokale Wirkung
-entfernt zuerst die Marker und zieht danach. Die aktuelle KI-Zulassung in
-[`assessCorpPurgeImpact`](../../../packages/ai/src/corp/virus-pressure/corp-purge-impact.ts)
-prüft dagegen den verbleibenden Deckbestand gegen die Pflichtdraw-Quote
-des unveränderten Ausgangsbretts. Der besondere Nachweis
-`removesMandatoryDrawShortfall` ist zusätzlich auf globale Purges begrenzt.
-Die vorhandene Zonenquote belegt den Drawverbrauch, aber keine aktualisierte
-Pflichtziehrate nach genau der gewählten örtlichen Virusentfernung.
+`CorpZoneTransitionProjection` führt neben Verbrauch und Rückführung die
+verbindlichen Zählfakten `mandatoryBaseDrawCountAfter` und
+`mandatoryVirusDrawCountAfter`. Sie stammen aus der kanonischen
+Pflichtdraw-Ableitung nach den vorausgehenden deterministischen Effekten.
+Für lokale Virusentfernung führt die Engine den vorhandenen Mutationsowner
+auf einer isolierten Kopie aus und quotiert danach den normalen Ziehersatz.
+Gezogene Identitäten werden nicht vorhergesagt. Alle Produzenten und der
+positive AI-DTO-/Faktenpfad führen die neuen Pflichtfelder mit.
 
-Der kontrollierte native Gegenfall vom 06.12.2026 hat vier F&E-Karten, vier
-gemeinsame Skivviss-Marker auf der Korp, eine verbleibende Aktion, einen Credit
-und 684 in HQ. Der lokale Korp-Purge ist eine echte LegalAction. Seine normale
-Ausführung entfernt die vier Marker, zieht eine Karte und lässt drei Karten
-bei nur noch einer normalen Pflichtziehkarte zurück; Replay und StateHash
-stimmen. Die Vorherquote verlangt fünf Pflichtziehkarten. Gegen diese alte
-Quote verwirft der Virus-Owner die lokale Aktion bereits vor der Bewertung.
-Die native KI wählt stattdessen `purge_runner_virus_counters` mit
-`actionDebtAdded: 3`. Die zusätzliche Aktionsschuld ist keine notwendige
-Folge der vorhandenen lokalen Alternative.
+Virusbewertung und gemeinsame Draw-Ablehnung konsumieren dieselbe aktuelle
+Zonenquote. Ein lokaler Purge erhält `removesMandatoryDrawShortfall`, wenn
+sein bezahlbarer Effekt die aktuelle Pflichtziehfrist tatsächlich beseitigt
+und der Bestand nach dem Draw die neue Pflichtmenge deckt. Dieser belegte
+Survival-Bedarf darf den optionalen Dreikartenpuffer überstimmen; unmittelbarer
+Deckverlust und unzureichende oder unbekannte Nachherfakten bleiben geschlossen.
+Fremde Orte beseitigen keine unberührten Korp-Marker. Die Erholungshorizonte
+berücksichtigen ebenfalls Nachherbestand und Nachherziehrate.
 
-Benötigt wird eine gemeinsame, side-sichere Engine-Ableitung der
-Pflichtziehfolgen nach der tatsächlich gewählten Entfernung und dem Draw.
-Sie verwendet den vorhandenen Virus-Zustandsowner und die kanonische
-Pflichtdraw-Ableitung, ohne lokale Skivviss-Formel oder Vorhersage gezogener
-Identitäten. Virusbewertung, Frist-/Survival-Bedarf und Drawzulassung müssen
-diese gebundenen Nachherfakten gemeinsam konsumieren. Die Lösung darf die
-Ziehgrenze nicht pauschal abschalten. Native Gegenfälle prüfen Korp-, Fort-
-und ICE-Ort, unberührte zieherhöhende Marker, tatsächlich unzureichenden
-Restbestand, Zahlung, konkurrierende globale Purges und dieselbe
-Plan-/Step-/Routenbindung. Neue Verhaltensregressionen liegen im regulären
-AI-Paketlauf; die bisherigen Fälle unter
-`tests/maintenance-window/system-housekeeping/` belegen diesen Kombinationsfall
-noch nicht.
+Die Zugrestplanung bindet die Fristpriorität an den Rettungsbedarf. Gibt es
+für eine alle Restaktionen benötigende Reinigung eine günstigere aktuelle
+Rettungsroute, erhält diese dieselbe Priorität. Ein teurer globaler Purge wird
+dadurch nicht allein aufgrund seines höheren Aktionsbedarfs bevorzugt.
+
+Die reguläre Regression
+`packages/ai/src/corp/virus-pressure/local-purge-draw-horizon.native.test.ts`
+sichert Einmal durchwischen 684 mit einer und drei Restaktionen, drei und vier
+Karten, Korp-/Fort-/ICE-Orten, unzureichendem Vorrat, fehlenden Pflichtfeldern,
+Kosten, Plan-/Step-/Route und Replay. Der positive Pfad reicht bis zur
+tatsächlichen nächsten Pflichtziehung. Die bestehende Operationssuite prüft
+weiterhin den normalen Draw-/Bottom-Modus und den verschachtelten Ziehersatz;
+ihre Defense-Fixture erzeugt den aktuellen Zustand nativ statt ein historisches
+Replay mit veralteten StateHashes nachzuladen.
 
 ## 6. `corp.economy`
 
