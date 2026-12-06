@@ -1122,22 +1122,26 @@ der [Studiovertrag](../set-design/studio-contract.md) und das
   deklarative CardSpecs und gemeinsame Engine-Mechaniken. Bei Nachtschwalbe
   und Auf Abruf ergibt sich in den geprüften Breaker-/Wartungs- beziehungsweise
   Wertungs-/Rez-Zahlungspfaden kein neuer funktionaler Befund.
-  Notfallwagen und Du warst nie hier bestätigen die bereits bei Leibwächter
-  erkennbare fehlende Verzichts- und Folgenbewertung im bestehenden Run-Owner:
-  Die KI verliert im nativen Gegenfall den noch rettbaren Run durch bezahlte
-  Schadensverhinderung beziehungsweise erhält durch den Tagvermeidungsdraw
-  zwei Tags statt eines. Die gemeinsamen Ursachen und Gegenfälle führt der
-  [Runner-Planvertrag](../architecture/ai/runner-plan-contracts.md#offene-bewertung-von-verzicht-und-verhinderungsfolgen).
-  Bei Nachschub für die Nachtschicht erreicht der bekannte Ziehersatz den
-  normalen Operations-Ziehhorizont nicht vollständig. Die gemeinsame
-  Zulassung akzeptiert einen nativ verlierenden nächsten Pflichtdraw; die
-  übergeordnete KI wählt im Gegenfall zunächst Geld. Befund, sichere Kontrollen
-  und gemeinsamer Korrekturpfad stehen im
-  [Corp-Planvertrag](../architecture/ai/corp-plan-contracts.md#offener-ziehhorizont-normaler-nachschuboperationen).
-  105 bestehende fokussierte Tests in elf Dateien sind grün. Zusätzliche
-  endliche native Gegenproben samt Replay/StateHash belegen die drei offenen
-  KI-Befunde; sie sind keine vollständigen Partien. Diese Prüfung ändert
-  keinen ausführbaren Code und behebt die Befunde noch nicht.
+  Die Korrekturen für Notfallwagen und Du warst nie hier erweitern denselben
+  Run-Owner um vollständige aktuelle Quellenquotes, Verzicht, verbleibende
+  Credits und bekannte Ziehsteuerfolgen. Normale Quellen konkurrieren über
+  dieselben Fakten. Die aktuelle Preisableitung und der Payloadtransfer
+  übernehmen ausschließlich die gebundene Option. Den Vertrag und seine
+  Grenzen führt der
+  [Runner-Planvertrag](../architecture/ai/runner-plan-contracts.md#bewertung-von-verzicht-und-verhinderungsfolgen).
+  Nachschub für die Nachtschicht verwendet die gemeinsame Engine-Zonenquote
+  für normalen Brutto-/Nettoverbrauch und den nächsten Pflicht-Bruttobedarf.
+  Semantik, Projektion, Zulassung und Hand-Arbitration erhalten dieselben
+  Fakten. Den Anschluss und die nativen Grenzfälle führt der
+  [Corp-Planvertrag](../architecture/ai/corp-plan-contracts.md#gemeinsamer-ziehhorizont-normaler-nachschuboperationen).
+  Regulär entdeckte AI-Paketregressionen prüfen die fachlich verschiedene
+  Zahlung und den bezahlbaren Verzicht, andere deklarative Aufrufer,
+  DTO-/Optionsbindung, Sichtbarkeit sowie native Fortsetzungen mit
+  Replay/StateHash. Die Umsetzungsregeln verlangen diese Vergleiche bereits
+  bei der Erstumsetzung, einschließlich einfacher Operationsaufrufer.
+  Die gerenderte Chronik nennt tatsächliche Preise, Quellenabschaltung,
+  Verzicht und nach Steuerunterbrechung abgeschlossene Ziehmengen aus den
+  gemeinsamen öffentlichen Ergebnisrecords in DE/EN/FR und beiden Sichten.
   Insgesamt sind jetzt 65 von 106 Karten geprüft, 41 bleiben ungeprüft.
 - [Planung für GitHub-Fehlermeldungen aus NETGRID](../architecture/live-match/github-bug-reporting-plan.md)
   mit lokalem ZIP-Fehlerbericht auf Basis der kompakten Laufzeit-IDs und

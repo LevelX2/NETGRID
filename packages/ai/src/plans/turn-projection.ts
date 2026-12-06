@@ -7,7 +7,10 @@ import { currentRunnerInformationRepairFacts } from "../actions/runner-informati
 import { currentPostBreakDerezRepairFacts } from "../actions/post-break-derez-repair-facts";
 import { currentCentralMultiaccessRepairFacts } from "../actions/central-multiaccess-repair-facts";
 import { currentRunnerHandRepairFacts } from "../actions/runner-maintenance-hand-repair-facts";
-import { currentMaintenancePreventionSelection } from "../runner/run-window/maintenance-prevention-choice";
+import {
+  boundMaintenancePreventionOption,
+  isMaintenancePreventionChoice,
+} from "../runner/run-window/maintenance-prevention-choice";
 import { currentCorpHandArchiveChoicePrice } from "../corp/hand-management/hand-archive-choice-facts";
 import {
   currentCorpHandArchiveAbility,
@@ -214,8 +217,8 @@ export function boundCurrentStepProjection(
     !encounterStrength &&
     !(
       encounterStrengthAction &&
-      (currentMaintenancePreventionSelection(input)?.action.actionId ===
-        encounterStrengthAction.actionId ||
+      ((encounterStrengthAction.type === "resolve_choice" &&
+        isMaintenancePreventionChoice(input)) ||
         currentCorpHandArchiveChoicePrice(
           input,
           encounterStrengthAction,
@@ -427,11 +430,18 @@ export function boundCurrentStepProjection(
       liquidCreditCost: handArchive.cost.credits,
       boundaryKind: "engine_continuation",
     };
-  const prevention = currentMaintenancePreventionSelection(input);
-  if (prevention?.action.actionId === action.actionId && extras.length === 0)
+  const prevention = boundMaintenancePreventionOption(
+    input,
+    action,
+    archiveOptions,
+  );
+  if (prevention && extras.length === 0)
     return {
-      liquidCreditCost: prevention.selected.poolCreditCost,
-      boundaryKind: "engine_continuation",
+      liquidCreditCost: prevention.poolCreditCost,
+      boundaryKind:
+        prevention.drawAmount > 0
+          ? "private_observation"
+          : "engine_continuation",
     };
   const rescue = currentCorpRootToHqSelection(input);
   if (rescue?.action.actionId === action.actionId && extras.length === 0)

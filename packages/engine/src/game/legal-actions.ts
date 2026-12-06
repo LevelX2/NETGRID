@@ -3,6 +3,10 @@ import { visibleRunnerPreEncounterInstallQuote } from "./view/runner-pre-encount
 import { projectLegalActionForQuote } from "./action-quote-projection";
 import { visibleRunnerPrivateRdOrderQuote } from "./view/runner-private-rd-order-quote";
 import { runnerDrawTaxQuote } from "./view/runner-draw-tax-quote";
+import {
+  quoteCorpDrawOperationZoneTransition,
+  corpZoneTransitionProjectionPayload,
+} from "./hidden-zone/corp-zone-transition-projection";
 import type { EncounterSpecialWindowHost } from "./run/encounter-special-windows";
 import { visibleCorpRootToHqQuote } from "./view/visible-corp-root-to-hq-quote";
 import { quoteCorpAccessRecovery } from "./hidden-zone/corp-access-recovery";
@@ -481,6 +485,15 @@ export function buildLegalActions(
   )
     actions.push(...runnerHostedCreditReservationActions(host.state));
   for (const action of actions) {
+    const operationDraw = quoteCorpDrawOperationZoneTransition(
+      host.state,
+      action,
+    );
+    if (operationDraw)
+      action.payload = {
+        ...action.payload,
+        ...corpZoneTransitionProjectionPayload(operationDraw),
+      };
     const installHostForState = (state: GameState) => {
       if (!defaultHostFactory) throw Error("install_projection_host_missing");
       return defaultHostFactory(state).hosts.installCardHost();

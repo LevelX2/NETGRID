@@ -74,10 +74,12 @@ export function fixture(ids: number[], iceDefinitionId = 446, city = false) {
       ...DEMO_DECKS.demo_runner_001,
       cards: [
         ...DEMO_DECKS.demo_runner_001.cards,
-        ...[650, 651, 660, 676, 677, 678, 369].map((id) => ({
-          id,
-          quantity: 2,
-        })),
+        ...[...new Set([650, 651, 660, 676, 677, 678, 369, ...ids])].map(
+          (id) => ({
+            id,
+            quantity: 2,
+          }),
+        ),
       ],
     },
     corpDeck: {

@@ -1938,7 +1938,45 @@ export function chronicleEventDetail(
       targets,
     });
   }
+  const preventionResult = (entry: ReturnType<typeof say>, title: string) => {
+    const consequences: string[] = [];
+    const paid = n("paidCredits");
+    if (paid !== undefined)
+      consequences.push(detail("preventionCreditsPaid", { amount: paid }));
+    if (b("enteredMaintenance"))
+      consequences.push(detail("preventionMaintenance", { source: title }));
+    if (b("sourceTrashed"))
+      consequences.push(detail("sourceTrashed", { source: title }));
+    return { ...entry, title: [entry.title, ...consequences].join(" ") };
+  };
+  if (
+    s("imminentEventType") === "damage" &&
+    s("eventModificationDecision") === "pass" &&
+    b("damageResolved")
+  )
+    return say(
+      "damagePreventionDeclined",
+      {
+        source:
+          name(d("eventModificationCauseDefinitionId")) ?? t("card.unknown"),
+        amount: known(n("damageAmount")),
+        damage: t(`damageType.${s("damageType") ?? "unknown"}`),
+      },
+      undefined,
+      "danger",
+    );
   if (s("imminentEventType") === "add_tag" && s("eventModificationDecision")) {
+    if (s("eventModificationDecision") === "pass")
+      return say(
+        "tagPreventionDeclined",
+        {
+          source:
+            name(d("eventModificationCauseDefinitionId")) ?? t("card.unknown"),
+          final: known(n("finalAmount", "tagsAdded")),
+        },
+        undefined,
+        "danger",
+      );
     const preventionId =
       (b("sourceTrashed") ? d("trashedCardDefinitionId") : undefined) ??
       sourceId;
@@ -1947,18 +1985,21 @@ export function chronicleEventDetail(
       (b("sourceTrashed") ? s("trashedCardTitle") : undefined) ??
       (preventionId === sourceId ? source : t("card.unknown"));
     return {
-      ...say(
-        "tagPrevention",
-        {
-          source: preventionTitle,
-          prevented: known(n("preventedTags")),
-          final: known(n("finalAmount", "tagsAdded")),
-          decision: detail(
-            s("eventModificationDecision") === "apply" ? "used" : "declined",
-          ),
-        },
-        undefined,
-        "danger",
+      ...preventionResult(
+        say(
+          "tagPrevention",
+          {
+            source: preventionTitle,
+            prevented: known(n("preventedTags")),
+            final: known(n("finalAmount", "tagsAdded")),
+            decision: detail(
+              s("eventModificationDecision") === "apply" ? "used" : "declined",
+            ),
+          },
+          undefined,
+          "danger",
+        ),
+        preventionTitle,
       ),
       chips: [preventionTitle],
       ...(preventionId === undefined ? {} : { cardDefinitionId: preventionId }),
@@ -1969,14 +2010,17 @@ export function chronicleEventDetail(
     s("eventModificationDecision") === "apply" &&
     n("preventedAmount") !== undefined
   )
-    return say(
-      "damagePrevention",
-      {
-        prevented: n("preventedAmount")!,
-        final: known(n("damageAmount", "finalAmount")),
-      },
-      undefined,
-      "danger",
+    return preventionResult(
+      say(
+        "damagePrevention",
+        {
+          prevented: n("preventedAmount")!,
+          final: known(n("damageAmount", "finalAmount")),
+        },
+        undefined,
+        "danger",
+      ),
+      source,
     );
 
   if (b("classicIndiscriminateResponseTeam") === true) {
@@ -3896,7 +3940,11 @@ export function chronicleEffectDetail(
       );
     if (subtype === "do_damage")
       return say(
-        "subroutineDamage",
+        ep.eventModificationWindowOpened === true &&
+          ep.imminentEventType === "damage" &&
+          ep.damageResolved !== true
+          ? "subroutineDamageWindow"
+          : "subroutineDamage",
         {
           number,
           damage:
