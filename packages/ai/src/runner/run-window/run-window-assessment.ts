@@ -918,6 +918,7 @@ function runnerRunWindowActionAssessment(
       counterAction,
       runOrigin,
       runRiskReassessment,
+      (after) => runnerRunRiskContractReassessment(after, runOrigin),
     );
   const continuingDerez = runnerPostPassDerezContinuingAction(input, candidate);
   if (continuingDerez)
@@ -926,7 +927,7 @@ function runnerRunWindowActionAssessment(
       continuingDerez,
       runOrigin,
       runRiskReassessment,
-      after => runnerRunRiskContractReassessment(after, runOrigin),
+      (after) => runnerRunRiskContractReassessment(after, runOrigin),
     );
   const postPassDerezAndEndRun = runnerPostPassDerezAndEndRunAction(
     input,
@@ -1711,7 +1712,8 @@ export function runnerExactRunWindowPhaseActionIds(
   );
   if (accessStartAvailable) {
     const privateLookRoutes = admissibleRunWindowCandidates.filter(
-      (candidate) => runnerPrivateLookReplacement(input, candidate) !== undefined,
+      (candidate) =>
+        runnerPrivateLookReplacement(input, candidate) !== undefined,
     );
     if (privateLookRoutes.length > 0)
       return privateLookRoutes.map((candidate) => candidate.actionId);
@@ -1741,8 +1743,7 @@ export function runnerExactRunWindowPhaseActionIds(
           (() => {
             const action = actionsById.get(candidate.actionId);
             return (
-              action &&
-              currentPostPassCounterFacts(input, action) !== undefined
+              action && currentPostPassCounterFacts(input, action) !== undefined
             );
           })() ||
           runnerPostPassDerezContinuingAction(input, candidate, actionsById) !==

@@ -82,6 +82,15 @@ Hilfsfunktion und einem kurzfristig grünen Einzeltest vor.
   verfolgen. Zugriffskosten, alternative Zahlungswege und zweckgebundene Mittel
   aus Engine-Fakten lesen; Choice-Preis und Verzicht auch in der Zugprojektion
   binden. Eine bedingte spätere Wirkung wird nicht vor ihrem Timing beansprucht.
+- Funktionsrollen folgen strukturierten Ergebnissen: Creditpreise erzeugen
+  kein Einkommen, unabhängige echte Erträge und Rabatte bleiben erhalten.
+  Punktabhängige Wertungserträge kommen aus aktuellen Engine-Fakten statt
+  lokaler Punkteformeln. Runkosten konsumieren die tatsächliche Zahlungsteilung
+  und den frischen Nachherzustand aller verbleibenden Mittel.
+- Numerische Zielgrenzen reichen durch Hintcompiler, Funktionsprofil und
+  Ownerbewertung bis zur vollständigen gebundenen Zielmenge. Ein Resolver
+  kopiert nur deren aktuelle Options-IDs; er verkleinert weder die deklarierte
+  Mindestzahl noch wählt er Ersatz für fehlende Ziele.
 
 ## Pflichtnachweis für KI-Fixes
 

@@ -1,5 +1,6 @@
 import { CARD_DEFINITIONS_BY_ID } from "../card-definitions";
 import { applyAction, createGameAfterSetup, getLegalActions } from "../index";
+import { removeFromAllZones } from "../game/state/zone-mutation";
 import {
   CURRENT_RULES_BASELINE,
   DEMO_DECKS,
@@ -25,262 +26,71 @@ export function createMechanicFixtureGameAfterSetup(
 }
 
 export const ONR_V1_0_5K_FINAL_CARD_IDS = [
-  227,
-  264,
-  266,
-  282,
-  356,
-  358,
-  415,
-  442,
-  444,
-  449,
-  450,
-  451,
+  227, 264, 266, 282, 356, 358, 415, 442, 444, 449, 450, 451,
 ] as const;
 
 export const ONR_V1_0_6K_FINAL_CARD_IDS = [
-  291,
-  307,
-  309,
-  320,
-  284,
-  357,
-  432,
-  493,
-  494,
-  497,
-  499,
-  500,
-  502,
-  513,
-  514,
-  519,
-  456,
-  457,
-  464,
-  468,
+  291, 307, 309, 320, 284, 357, 432, 493, 494, 497, 499, 500, 502, 513, 514,
+  519, 456, 457, 464, 468,
 ] as const;
 
 export const ONR_V1_1_2K_FINAL_CARD_IDS = [
-  218,
-  226,
-  228,
-  252,
-  272,
-  285,
-  465,
-  469,
-  471,
-  473,
-  474,
-  475,
-  477,
-  478,
-  481,
-  482,
-  490,
-  491,
-  505,
-  507,
+  218, 226, 228, 252, 272, 285, 465, 469, 471, 473, 474, 475, 477, 478, 481,
+  482, 490, 491, 505, 507,
 ] as const;
 
 export const ONR_V1_2_3_FINAL_CARD_IDS = [
-  233,
-  251,
-  278,
-  286,
-  293,
-  297,
-  313,
-  455,
-  461,
-  509,
-  518,
+  233, 251, 278, 286, 293, 297, 313, 455, 461, 509, 518,
 ] as const;
 
 export const ONR_V1_6_1_FINAL_CARD_IDS = [
-  235,
-  240,
-  337,
-  441,
-  443,
-  466,
+  235, 240, 337, 441, 443, 466,
 ] as const;
 
-export const ONR_V1_6_2_FINAL_CARD_IDS = [
-  424,
-  427,
-  529,
-  532,
-  553,
-] as const;
+export const ONR_V1_6_2_FINAL_CARD_IDS = [424, 427, 529, 532, 553] as const;
 
-export const ONR_V1_6_3_FINAL_CARD_IDS = [
-  445,
-  479,
-  485,
-  562,
-  583,
-] as const;
+export const ONR_V1_6_3_FINAL_CARD_IDS = [445, 479, 485, 562, 583] as const;
 
-export const ONR_V1_7_0_FINAL_CARD_IDS = [
-  223,
-  248,
-  281,
-  375,
-  392,
-] as const;
+export const ONR_V1_7_0_FINAL_CARD_IDS = [223, 248, 281, 375, 392] as const;
 
-export const ONR_V1_7_1_FINAL_CARD_IDS = [
-  326,
-  318,
-  330,
-  296,
-  341,
-] as const;
+export const ONR_V1_7_1_FINAL_CARD_IDS = [326, 318, 330, 296, 341] as const;
 
-export const ONR_V1_7_2_FINAL_CARD_IDS = [
-  495,
-  496,
-  498,
-  370,
-  391,
-] as const;
+export const ONR_V1_7_2_FINAL_CARD_IDS = [495, 496, 498, 370, 391] as const;
 
 export const ONR_V1_8_0_FINAL_CARD_IDS = [
-  295,
-  302,
-  368,
-  371,
-  413,
-  426,
+  295, 302, 368, 371, 413, 426,
 ] as const;
 
 export const ONR_V1_8_1_FINAL_CARD_IDS = [
-  224,
-  258,
-  261,
-  306,
-  385,
-  405,
-  421,
-  434,
-  437,
-  438,
-  454,
-  480,
+  224, 258, 261, 306, 385, 405, 421, 434, 437, 438, 454, 480,
 ] as const;
 
-export const ONR_V1_9_0_FINAL_CARD_IDS = [
-  217,
-  219,
-  327,
-  435,
-  487,
-] as const;
+export const ONR_V1_9_0_FINAL_CARD_IDS = [217, 219, 327, 435, 487] as const;
 
-export const ONR_V1_9_1_FINAL_CARD_IDS = [
-  225,
-  246,
-  242,
-] as const;
+export const ONR_V1_9_1_FINAL_CARD_IDS = [225, 246, 242] as const;
 
 export const ONR_V1_9_2_FINAL_CARD_IDS = [
-  288,
-  308,
-  319,
-  396,
-  400,
-  423,
-  447,
+  288, 308, 319, 396, 400, 423, 447,
 ] as const;
 
-export const ONR_V1_9_3_FINAL_CARD_IDS = [
-  419,
-  425,
-  463,
-  483,
-] as const;
+export const ONR_V1_9_3_FINAL_CARD_IDS = [419, 425, 463, 483] as const;
 
-export const ONR_V1_9_4_FINAL_CARD_IDS = [
-  420,
-  429,
-] as const;
-export const ONR_V1_9_5_FINAL_CARD_IDS = [
-  431,
-  520,
-] as const;
+export const ONR_V1_9_4_FINAL_CARD_IDS = [420, 429] as const;
+export const ONR_V1_9_5_FINAL_CARD_IDS = [431, 520] as const;
 export const ONR_V1_9_6_FINAL_CARD_IDS = [448] as const;
 export const ONR_V1_9_7_FINAL_CARD_IDS = [213] as const;
-export const ONR_V1_9_8_FINAL_CARD_IDS = [
-  230,
-  231,
-] as const;
-export const ONR_V1_9_9_FINAL_CARD_IDS = [
-  561,
-  563,
-  564,
-  565,
-] as const;
+export const ONR_V1_9_8_FINAL_CARD_IDS = [230, 231] as const;
+export const ONR_V1_9_9_FINAL_CARD_IDS = [561, 563, 564, 565] as const;
 export const ONR_V1_9_12_RELEASE_CARD_IDS = [
-  221,
-  222,
-  229,
-  244,
-  276,
-  294,
-  303,
-  386,
-  388,
-  410,
-  411,
+  221, 222, 229, 244, 276, 294, 303, 386, 388, 410, 411,
 ] as const;
 export const ONR_V1_9_13_RELEASE_CARD_IDS = [
-  250,
-  333,
-  339,
-  340,
-  342,
-  347,
-  351,
-  355,
-  367,
-  373,
-  382,
-  397,
-  398,
-  399,
-  436,
-  446,
-  470,
+  250, 333, 339, 340, 342, 347, 351, 355, 367, 373, 382, 397, 398, 399, 436,
+  446, 470,
 ] as const;
 export const ONR_V1_9_14_WIP_CARD_IDS = [
-  265,
-  268,
-  275,
-  328,
-  332,
-  338,
-  344,
-  366,
-  369,
-  374,
-  376,
-  377,
-  378,
-  379,
-  390,
-  393,
-  395,
-  433,
-  440,
-  452,
-  453,
-  460,
-  472,
-  476,
-  511,
+  265, 268, 275, 328, 332, 338, 344, 366, 369, 374, 376, 377, 378, 379, 390,
+  393, 395, 433, 440, 452, 453, 460, 472, 476, 511,
 ] as const;
 
 export const ONR_V1_9_14_RUNNER_CARD_IDS = ONR_V1_9_14_WIP_CARD_IDS.filter(
@@ -288,189 +98,40 @@ export const ONR_V1_9_14_RUNNER_CARD_IDS = ONR_V1_9_14_WIP_CARD_IDS.filter(
 );
 
 export const ONR_V1_9_15_WIP_CARD_IDS = [
-  232,
-  236,
-  253,
-  255,
-  274,
-  277,
-  310,
-  317,
-  323,
-  324,
-  354,
-  439,
-  467,
-  506,
+  232, 236, 253, 255, 274, 277, 310, 317, 323, 324, 354, 439, 467, 506,
 ] as const;
 
 export const ONR_V1_9_16_WIP_CARD_IDS = [
-  215,
-  216,
-  245,
-  247,
-  259,
-  262,
-  283,
-  352,
-  353,
-  360,
-  361,
-  362,
-  364,
-  365,
-  394,
+  215, 216, 245, 247, 259, 262, 283, 352, 353, 360, 361, 362, 364, 365, 394,
   458,
 ] as const;
 
 export const ONR_V1_9_17_WIP_CARD_IDS = [
-  521,
-  522,
-  523,
-  526,
-  528,
-  530,
-  531,
-  533,
-  538,
-  541,
-  542,
-  545,
-  548,
-  549,
-  552,
-  554,
-  556,
-  557,
+  521, 522, 523, 526, 528, 530, 531, 533, 538, 541, 542, 545, 548, 549, 552,
+  554, 556, 557,
 ] as const;
 
 export const ONR_V1_9_18_WIP_CARD_IDS = [
-  566,
-  567,
-  568,
-  569,
-  570,
-  571,
-  573,
-  574,
-  576,
-  577,
-  578,
-  581,
-  582,
-  584,
-  585,
+  566, 567, 568, 569, 570, 571, 573, 574, 576, 577, 578, 581, 582, 584, 585,
 ] as const;
 
 export const ONR_V1_9_19_WIP_CARD_IDS = [
-  237,
-  290,
-  401,
-  414,
-  503,
-  504,
-  512,
-  515,
-  516,
-  517,
-  524,
-  527,
-  535,
-  540,
-  558,
-  559,
-  560,
-  575,
-  580,
-  586,
+  237, 290, 401, 414, 503, 504, 512, 515, 516, 517, 524, 527, 535, 540, 558,
+  559, 560, 575, 580, 586,
 ] as const;
 
 export const ONR_V1_9_20_WIP_CARD_IDS = [
-  234,
-  241,
-  345,
-  346,
-  372,
-  380,
-  383,
-  402,
-  403,
-  404,
-  412,
-  416,
-  417,
-  430,
-  525,
-  534,
-  536,
-  537,
-  539,
-  543,
-  544,
-  546,
-  547,
-  550,
-  555,
-  572,
+  234, 241, 345, 346, 372, 380, 383, 402, 403, 404, 412, 416, 417, 430, 525,
+  534, 536, 537, 539, 543, 544, 546, 547, 550, 555, 572,
 ] as const;
 
-export const ONR_V1_9_21_WIP_CARD_IDS = [
-  214,
-  220,
-  316,
-  384,
-  551,
-  579,
-] as const;
+export const ONR_V1_9_21_WIP_CARD_IDS = [214, 220, 316, 384, 551, 579] as const;
 
 export const ONR_V1_9_22_WIP_CARD_IDS = [
-  238,
-  239,
-  243,
-  249,
-  256,
-  257,
-  260,
-  263,
-  267,
-  269,
-  273,
-  279,
-  280,
-  287,
-  289,
-  292,
-  298,
-  305,
-  312,
-  314,
-  315,
-  321,
-  325,
-  329,
-  331,
-  334,
-  335,
-  336,
-  343,
-  348,
-  349,
-  350,
-  359,
-  407,
-  408,
-  409,
-  418,
-  422,
-  428,
-  459,
-  486,
-  488,
-  489,
-  492,
-  501,
-  508,
-  510,
+  238, 239, 243, 249, 256, 257, 260, 263, 267, 269, 273, 279, 280, 287, 289,
+  292, 298, 305, 312, 314, 315, 321, 325, 329, 331, 334, 335, 336, 343, 348,
+  349, 350, 359, 407, 408, 409, 418, 422, 428, 459, 486, 488, 489, 492, 501,
+  508, 510,
 ] as const;
 
 export const ONR_V1_0_5K_RUNNER_DECK: DeckDefinition = {
@@ -2416,7 +2077,7 @@ export function moveCorpCardToHq(
   definitionId: number,
 ): CardInstanceId {
   const id = findCard(state, definitionId);
-  removeEverywhere(state, id);
+  removeFromAllZones(state, id);
   state.corp.hq.unshift(id);
   state.cardInstances[id] = {
     ...state.cardInstances[id]!,
@@ -2437,7 +2098,7 @@ export function moveCorpCardCopyToHq(
   );
   if (!entry) throw new Error(`Missing HQ copy ${definitionId}`);
   const id = entry[0];
-  removeEverywhere(state, id);
+  removeFromAllZones(state, id);
   state.corp.hq.unshift(id);
   state.cardInstances[id] = {
     ...state.cardInstances[id]!,
@@ -2584,9 +2245,7 @@ export function putCorpRootInRemote(
   definitionId: number,
 ): CardInstanceId {
   const id = findCard(state, definitionId);
-  let server = state.corp.servers.find(
-    (candidate) => candidate.id === "r1",
-  );
+  let server = state.corp.servers.find((candidate) => candidate.id === "r1");
   if (!server) {
     server = {
       id: "r1",
@@ -2697,8 +2356,7 @@ export function scoreTwoAgendasForTest(state: GameState): void {
   for (let index = 0; index < 2; index += 1) {
     const entry = Object.entries(state.cardInstances).find(
       ([id, card]) =>
-        card.definitionId === 588 &&
-        !state.corp.scoreArea.includes(id),
+        card.definitionId === 588 && !state.corp.scoreArea.includes(id),
     );
     if (!entry) throw new Error("Missing agenda");
     const id = entry[0];

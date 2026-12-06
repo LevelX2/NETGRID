@@ -1,5 +1,7 @@
-import type { RunnerPostPassDerezBoard } from "@netgrid/shared";
+import type { RunnerRunContinuationBoard } from "@netgrid/shared";
 import { validatePostPassDerezQuote } from "./actions/post-pass-derez-quote";
+import { validateRunnerRunActionQuote } from "./actions/runner-run-action-quote";
+import { validPostPassCounterPreparation } from "./actions/post-pass-counter-preparation";
 import { sanitizeRunnerProgramTrashQuote } from "./actions/runner-program-trash-quote";
 import { deferredNormalAdvanceActions } from "./actions/normal-advance-actions";
 import { RUNNER_DRAW_PROJECTION_SCHEMA_VERSION } from "@netgrid/shared";
@@ -16,6 +18,7 @@ import { validOptionalCardDefinitionIds } from "./card-definition-id-input";
 import { currentTraceStartFailureQuote } from "./actions/trace-start-failure-facts";
 import type { VisibleTraceStartFailureQuote } from "@netgrid/shared";
 import { validCorpInstalledDrawQuote } from "./actions/corp-installed-draw-quote";
+import { validCorpScoreCreditGainQuote } from "./actions/corp-score-credit-gain";
 import {
   sanitizeCorpArchivesRootInstallQuote,
   sanitizeCorpArchivesRootRezQuote,
@@ -128,6 +131,8 @@ const LEGAL_ACTION_PAYLOAD_KEYS = new Set<string>([
   "runId",
   "breachId",
   "corpScoreCreditOutcomeQuoteSchemaVersion",
+  "corpScoreCreditOutcomeQuoteComplete",
+  "corpScoreCreditOutcomeQuoteUnknownReason",
   "corpScoreCreditOutcomeQuoteSourceCardId",
   "corpScoreCreditOutcomeQuoteStateVersion",
   "corpScoreCreditOutcomeQuoteCreditsBefore",
@@ -1052,8 +1057,76 @@ function sanitizePlayerView(
     throw new Error("Invalid Engine Runner next-turn credit-click forecast.");
   const mandatoryDraw = view.corpMandatoryBaseDrawQuote;
   const installedDraws = view.corpInstalledDrawQuotes;
-  if (installedDraws !== undefined && (view.side !== "corp" || !Array.isArray(installedDraws) ||
-      installedDraws.some(q => !q || !validCorpInstalledDrawQuote(q, view.stateVersion))))
+  const scoreGains = view.corpScoreCreditGainQuotes;
+  const postPassPreparations = view.runnerPostPassCounterPreparations;
+  if (
+    postPassPreparations !== undefined &&
+    (view.side !== "runner" ||
+      !Array.isArray(postPassPreparations) ||
+      new Set(postPassPreparations.map((q) => q?.sourceCardInstanceId)).size !==
+        postPassPreparations.length ||
+      postPassPreparations.some(
+        (q) =>
+          !validPostPassCounterPreparation(q, view.stateVersion) ||
+          !view.own.gripOrHq.some(
+            (c) =>
+              c.known &&
+              c.owner === "runner" &&
+              c.controller === "runner" &&
+              c.instanceId === q.sourceCardInstanceId &&
+              c.definitionId === q.sourceDefinitionId,
+          ) ||
+          q.targets.some(
+            (target) =>
+              !view.servers.some(
+                (server) =>
+                  server.id === target.serverId &&
+                  server.ice.some(
+                    (ice) =>
+                      ice.instanceId === target.targetIceId &&
+                      ice.known &&
+                      ice.rezzed &&
+                      ice.definitionId === target.after.definitionId,
+                  ),
+              ),
+          ),
+      ))
+  )
+    throw new Error("Invalid Engine post-pass counter preparation quote.");
+  if (scoreGains !== undefined) {
+    const sources = [
+      ...view.own.gripOrHq,
+      ...view.servers.flatMap((s) => s.root),
+    ];
+    if (
+      view.side !== "corp" ||
+      !Array.isArray(scoreGains) ||
+      new Set(scoreGains.map((q) => q?.sourceCardInstanceId)).size !==
+        scoreGains.length ||
+      scoreGains.some(
+        (q) =>
+          !validCorpScoreCreditGainQuote(q, view.stateVersion) ||
+          !sources.some(
+            (c) =>
+              c.known &&
+              c.type === "agenda" &&
+              c.owner === "corp" &&
+              c.controller === "corp" &&
+              c.instanceId === q.sourceCardInstanceId &&
+              c.definitionId === q.sourceDefinitionId,
+          ),
+      )
+    )
+      throw new Error("Invalid Engine Corp score credit gain quote.");
+  }
+  if (
+    installedDraws !== undefined &&
+    (view.side !== "corp" ||
+      !Array.isArray(installedDraws) ||
+      installedDraws.some(
+        (q) => !q || !validCorpInstalledDrawQuote(q, view.stateVersion),
+      ))
+  )
     throw new Error("Invalid Engine Corp installed draw horizon quote.");
   if (
     mandatoryDraw !== undefined &&
@@ -1089,14 +1162,59 @@ function sanitizePlayerView(
   return {
     side: view.side,
     stateVersion: view.stateVersion,
-    ...(installedDraws ? { corpInstalledDrawQuotes: installedDraws.map(q => ({
-      sourceCardInstanceId: q.sourceCardInstanceId, sourceDefinitionId: q.sourceDefinitionId,
-      capabilityKey: q.capabilityKey, stateVersion: q.stateVersion, assumption: q.assumption,
-      baseDrawCount: q.baseDrawCount, grossDrawCount: q.grossDrawCount,
-      rdCardsReturnedAfterDrawCount: q.rdCardsReturnedAfterDrawCount, netRdConsumption: q.netRdConsumption,
-      nextMandatoryBaseDrawCount: q.nextMandatoryBaseDrawCount,
-      nextMandatoryGrossDrawCount: q.nextMandatoryGrossDrawCount, requiredRdCount: q.requiredRdCount,
-    })) } : {}),
+    ...(postPassPreparations
+      ? {
+          runnerPostPassCounterPreparations: postPassPreparations.map((q) => ({
+            sourceCardInstanceId: q.sourceCardInstanceId,
+            sourceDefinitionId: q.sourceDefinitionId,
+            capabilityKey: q.capabilityKey,
+            capabilityId: q.capabilityId,
+            stateVersion: q.stateVersion,
+            condition: q.condition,
+            price: q.price,
+            amount: q.amount,
+            counterType: q.counterType,
+            targets: q.targets.map((t) => ({
+              serverId: t.serverId,
+              targetIceId: t.targetIceId,
+              after: sanitizeVisibleCardWithOptions(t.after, {
+                allowEncounteredIceRunQuote: true,
+              }),
+            })),
+          })),
+        }
+      : {}),
+    ...(scoreGains
+      ? {
+          corpScoreCreditGainQuotes: scoreGains.map((q) => ({
+            sourceCardInstanceId: q.sourceCardInstanceId,
+            sourceDefinitionId: q.sourceDefinitionId,
+            stateVersion: q.stateVersion,
+            assumption: q.assumption,
+            ...(q.complete
+              ? { complete: true as const, amount: q.amount }
+              : { complete: false as const, reason: q.reason }),
+          })),
+        }
+      : {}),
+    ...(installedDraws
+      ? {
+          corpInstalledDrawQuotes: installedDraws.map((q) => ({
+            sourceCardInstanceId: q.sourceCardInstanceId,
+            sourceDefinitionId: q.sourceDefinitionId,
+            capabilityKey: q.capabilityKey,
+            stateVersion: q.stateVersion,
+            assumption: q.assumption,
+            baseDrawCount: q.baseDrawCount,
+            grossDrawCount: q.grossDrawCount,
+            rdCardsReturnedAfterDrawCount: q.rdCardsReturnedAfterDrawCount,
+            netRdConsumption: q.netRdConsumption,
+            nextMandatoryBaseDrawCount: q.nextMandatoryBaseDrawCount,
+            nextMandatoryGrossDrawCount: q.nextMandatoryGrossDrawCount,
+            requiredRdCount: q.requiredRdCount,
+          })),
+        }
+      : {}),
     ...(mandatoryDraw
       ? {
           corpMandatoryBaseDrawQuote: {
@@ -1250,10 +1368,15 @@ function sanitizePlayerView(
     servers: view.servers.map((server) => ({
       id: server.id,
       label: server.label,
-      ...(view.side === "corp" && server.corpAdvancePlanQuote ? {
-        corpAdvancePlanQuote: sanitizeCorpAdvancePlanQuote(
-          server.corpAdvancePlanQuote, server.id, view.stateVersion),
-      } : {}),
+      ...(view.side === "corp" && server.corpAdvancePlanQuote
+        ? {
+            corpAdvancePlanQuote: sanitizeCorpAdvancePlanQuote(
+              server.corpAdvancePlanQuote,
+              server.id,
+              view.stateVersion,
+            ),
+          }
+        : {}),
       ...(view.side === "runner" && server.runnerAgendaStealCostQuote
         ? {
             runnerAgendaStealCostQuote: sanitizeRunnerServerStealCostQuote(
@@ -1579,24 +1702,48 @@ function sanitizeCorpAdvancePlanQuote(
   stateVersion: number,
 ) {
   const integer = (n: number) => Number.isSafeInteger(n) && n >= 0;
-  if (quote.schemaVersion !== "corp-basic-advance-plan-v1" ||
-      quote.serverId !== serverId || quote.stateVersion !== stateVersion ||
-      !Array.isArray(quote.basicCreditCosts) || quote.basicCreditCosts.length !== 12 ||
-      !quote.basicCreditCosts.every(integer) ||
-      !Array.isArray(quote.assumedActiveSourceCardIds) ||
-      !quote.assumedActiveSourceCardIds.every(id => typeof id === "string" && id.length > 0) ||
-      !Array.isArray(quote.rewards) ||
-      new Set(quote.rewards.map(r => r.sourceCardId)).size !== quote.rewards.length ||
-      !quote.rewards.every(r => typeof r.sourceCardId === "string" && r.sourceCardId.length > 0 &&
-        integer(r.amount) && r.amount > 0 && integer(r.credits) &&
-        (!r.rez || (typeof r.rez.actionId === "string" && r.rez.actionId.length > 0 && integer(r.rez.credits)))))
+  if (
+    quote.schemaVersion !== "corp-basic-advance-plan-v1" ||
+    quote.serverId !== serverId ||
+    quote.stateVersion !== stateVersion ||
+    !Array.isArray(quote.basicCreditCosts) ||
+    quote.basicCreditCosts.length !== 12 ||
+    !quote.basicCreditCosts.every(integer) ||
+    !Array.isArray(quote.assumedActiveSourceCardIds) ||
+    !quote.assumedActiveSourceCardIds.every(
+      (id) => typeof id === "string" && id.length > 0,
+    ) ||
+    !Array.isArray(quote.rewards) ||
+    new Set(quote.rewards.map((r) => r.sourceCardId)).size !==
+      quote.rewards.length ||
+    !quote.rewards.every(
+      (r) =>
+        typeof r.sourceCardId === "string" &&
+        r.sourceCardId.length > 0 &&
+        integer(r.amount) &&
+        r.amount > 0 &&
+        integer(r.credits) &&
+        (!r.rez ||
+          (typeof r.rez.actionId === "string" &&
+            r.rez.actionId.length > 0 &&
+            integer(r.rez.credits))),
+    )
+  )
     throw Error("corp_basic_advance_plan_quote_invalid");
   return {
-    schemaVersion: quote.schemaVersion, serverId, stateVersion,
+    schemaVersion: quote.schemaVersion,
+    serverId,
+    stateVersion,
     basicCreditCosts: [...quote.basicCreditCosts],
     assumedActiveSourceCardIds: [...quote.assumedActiveSourceCardIds],
-    rewards: quote.rewards.map(r => ({sourceCardId: r.sourceCardId, amount:r.amount,
-      credits:r.credits, ...(r.rez ? {rez:{actionId:r.rez.actionId, credits:r.rez.credits}} : {})})),
+    rewards: quote.rewards.map((r) => ({
+      sourceCardId: r.sourceCardId,
+      amount: r.amount,
+      credits: r.credits,
+      ...(r.rez
+        ? { rez: { actionId: r.rez.actionId, credits: r.rez.credits } }
+        : {}),
+    })),
   };
 }
 
@@ -1922,22 +2069,22 @@ function sanitizeVisibleCardWithOptions(
       : undefined;
   const sanitizedPostRezActionQuotes =
     includeEffectivePostRezRunQuote && options.allowCorpPostRezRunQuote === true
-    ? (card.effectivePostRezActionRunQuotes ?? []).flatMap((entry) => {
-        const quote = sanitizeVisibleCorpIcePostRezRunQuote(entry);
-        return quote &&
-          effectivePostRezRunQuote !== undefined &&
-          isNonEmptyString(entry.actionId) &&
-          quote.cardId === card.instanceId &&
-          quote.iceDefinitionId === card.definitionId &&
-          quote.targetServerId === effectivePostRezRunQuote?.targetServerId &&
-          quote.projectedServerId ===
-            effectivePostRezRunQuote.projectedServerId &&
-          quote.expiresAtStateVersion ===
-            effectivePostRezRunQuote.expiresAtStateVersion
-          ? [{ ...quote, actionId: entry.actionId }]
-          : [];
-      })
-    : [];
+      ? (card.effectivePostRezActionRunQuotes ?? []).flatMap((entry) => {
+          const quote = sanitizeVisibleCorpIcePostRezRunQuote(entry);
+          return quote &&
+            effectivePostRezRunQuote !== undefined &&
+            isNonEmptyString(entry.actionId) &&
+            quote.cardId === card.instanceId &&
+            quote.iceDefinitionId === card.definitionId &&
+            quote.targetServerId === effectivePostRezRunQuote?.targetServerId &&
+            quote.projectedServerId ===
+              effectivePostRezRunQuote.projectedServerId &&
+            quote.expiresAtStateVersion ===
+              effectivePostRezRunQuote.expiresAtStateVersion
+            ? [{ ...quote, actionId: entry.actionId }]
+            : [];
+        })
+      : [];
   const installedProgram = card.known
     ? card.installedAsRunnerProgram
     : undefined;
@@ -3031,7 +3178,7 @@ function sanitizeVisibleChoiceRequest(
       ? { sourceCardDefinitionId: choice.sourceCardDefinitionId }
       : {}),
     ...(continuation ? { continuation } : {}),
-    ...(runStartExposure ? {runnerRunStartExposure: runStartExposure} : {}),
+    ...(runStartExposure ? { runnerRunStartExposure: runStartExposure } : {}),
     ...(corpStartDrawQuote ? { corpStartDrawQuote } : {}),
     ...(iceRezPayment ? { corpIceRezPayment: iceRezPayment } : {}),
     ...(traceCorpPayment
@@ -4027,35 +4174,75 @@ import {
 } from "./actions/corp-ice-rez-payment-facts";
 import { validateCorpIceRezReservePreparation } from "./actions/corp-ice-rez-reserve-preparation-facts";
 
-function sanitizePostPassDerezBoard(board: RunnerPostPassDerezBoard, stateVersion: number): RunnerPostPassDerezBoard {
+function sanitizeRunnerRunContinuationBoard(
+  board: RunnerRunContinuationBoard,
+  stateVersion: number,
+): RunnerRunContinuationBoard {
   return {
     own: {
       credits: board.own.credits,
       ...(board.own.rig ? { rig: board.own.rig.map(sanitizeVisibleCard) } : {}),
-      ...(board.own.memoryUsed !== undefined ? { memoryUsed: board.own.memoryUsed } : {}),
-      ...(board.own.memoryLimit !== undefined ? { memoryLimit: board.own.memoryLimit } : {}),
+      ...(board.own.memoryUsed !== undefined
+        ? { memoryUsed: board.own.memoryUsed }
+        : {}),
+      ...(board.own.memoryLimit !== undefined
+        ? { memoryLimit: board.own.memoryLimit }
+        : {}),
       maxHandSize: board.own.maxHandSize,
-      ...(board.own.freeNetOrCoreDamagePreventionRemaining !== undefined ? { freeNetOrCoreDamagePreventionRemaining: board.own.freeNetOrCoreDamagePreventionRemaining } : {}),
-      ...(board.own.runnerTraceSupportQuote ? { runnerTraceSupportQuote: structuredClone(board.own.runnerTraceSupportQuote) } : {}),
+      ...(board.own.freeNetOrCoreDamagePreventionRemaining !== undefined
+        ? {
+            freeNetOrCoreDamagePreventionRemaining:
+              board.own.freeNetOrCoreDamagePreventionRemaining,
+          }
+        : {}),
+      ...(board.own.runnerTraceSupportQuote
+        ? {
+            runnerTraceSupportQuote: structuredClone(
+              board.own.runnerTraceSupportQuote,
+            ),
+          }
+        : {}),
     },
     corpCredits: board.corpCredits,
-    servers: board.servers.map(server => ({
-      id: server.id, label: server.label,
-      ...(server.counterDisplays ? { counterDisplays: server.counterDisplays.map(sanitizeCounterDisplay) } : {}),
-      ...(server.statuses ? { statuses: structuredClone(server.statuses) } : {}),
-      ...(server.runnerAgendaStealCostQuote ? { runnerAgendaStealCostQuote: sanitizeRunnerServerStealCostQuote(server.runnerAgendaStealCostQuote, server.id, stateVersion) } : {}),
-      ice: server.ice.map(c => sanitizeVisibleCardWithOptions(c, { allowEncounteredIceRunQuote: true })),
-      root: server.root.map(c => sanitizeVisibleCardWithOptions(c, {
-        allowRunnerAgendaStealCostQuote: true,
-        expectedRunnerStealServerId: server.id,
-        expectedRunnerStealStateVersion: stateVersion,
-      })),
+    servers: board.servers.map((server) => ({
+      id: server.id,
+      label: server.label,
+      ...(server.counterDisplays
+        ? {
+            counterDisplays: server.counterDisplays.map(sanitizeCounterDisplay),
+          }
+        : {}),
+      ...(server.statuses
+        ? { statuses: structuredClone(server.statuses) }
+        : {}),
+      ...(server.runnerAgendaStealCostQuote
+        ? {
+            runnerAgendaStealCostQuote: sanitizeRunnerServerStealCostQuote(
+              server.runnerAgendaStealCostQuote,
+              server.id,
+              stateVersion,
+            ),
+          }
+        : {}),
+      ice: server.ice.map((c) =>
+        sanitizeVisibleCardWithOptions(c, {
+          allowEncounteredIceRunQuote: true,
+        }),
+      ),
+      root: server.root.map((c) =>
+        sanitizeVisibleCardWithOptions(c, {
+          allowRunnerAgendaStealCostQuote: true,
+          expectedRunnerStealServerId: server.id,
+          expectedRunnerStealStateVersion: stateVersion,
+        }),
+      ),
     })),
   };
 }
 
 function sanitizeLegalAction(action: LegalAction): LegalAction {
   const postPassDerez = validatePostPassDerezQuote(action);
+  const runActionQuote = validateRunnerRunActionQuote(action);
   const encounterStrength = validateRunnerEncounterIceStrengthQuote(action);
   const reservePreparation = validateCorpIceRezReservePreparation(action);
   const iceRezPayment = validateCorpIceRezPaymentQuote(action);
@@ -4080,12 +4267,25 @@ function sanitizeLegalAction(action: LegalAction): LegalAction {
       : undefined;
   return {
     actionId: action.actionId,
+    ...(runActionQuote
+      ? {
+          runnerRunActionQuote: runActionQuote.complete
+            ? {
+                ...runActionQuote,
+                after: sanitizeRunnerRunContinuationBoard(
+                  runActionQuote.after,
+                  runActionQuote.stateVersion,
+                ),
+              }
+            : runActionQuote,
+        }
+      : {}),
     ...(postPassDerez
       ? {
           runnerPostPassDerezQuote: postPassDerez.complete
             ? {
                 ...postPassDerez,
-                prepared: sanitizePostPassDerezBoard(
+                prepared: sanitizeRunnerRunContinuationBoard(
                   postPassDerez.prepared,
                   postPassDerez.stateVersion,
                 ),
@@ -4093,7 +4293,7 @@ function sanitizeLegalAction(action: LegalAction): LegalAction {
                   o.complete
                     ? {
                         ...o,
-                        after: sanitizePostPassDerezBoard(
+                        after: sanitizeRunnerRunContinuationBoard(
                           o.after,
                           postPassDerez.stateVersion,
                         ),

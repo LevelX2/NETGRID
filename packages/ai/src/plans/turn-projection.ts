@@ -281,6 +281,18 @@ export function boundCurrentStepProjection(
     return undefined;
 
   const quoted = costProfileForAction(action);
+  if (
+    action.type === "score_agenda" &&
+    action.payload?.corpScoreCreditOutcomeQuoteComplete === false &&
+    extras.length === 0
+  ) {
+    if (!isNonNegativeInteger(quoted.creditCost))
+      throw new Error("corp_score_credit_cost_quote_missing");
+    return {
+      liquidCreditCost: quoted.creditCost,
+      boundaryKind: "engine_continuation",
+    };
+  }
   const expectedCost = projectRunnerEncounterCashCost(input, {
     ...candidate,
     costProfile: quoted,
@@ -336,11 +348,13 @@ export function boundCurrentStepProjection(
     };
   const maintenanceRepair = currentMaintenanceRepairEffectFacts(input, action);
   const postPassCounters = currentPostPassCounterFacts(input, action);
-  if (postPassCounters && extras.length === 0 && quoted.clickCost === 0)
+  if (postPassCounters && extras.length === 0 && quoted.clickCost === 0) {
+    if (!postPassCounters.quote.complete) return undefined;
     return {
-      liquidCreditCost: postPassCounters.creditCost,
+      liquidCreditCost: postPassCounters.quote.payment.normalCreditsSpent,
       boundaryKind: "engine_continuation",
     };
+  }
   const postPassDerez = currentContinuingPostPassDerezFacts(input, action);
   if (
     postPassDerez &&

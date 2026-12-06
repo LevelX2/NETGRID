@@ -494,7 +494,6 @@ der abgeschalteten Quelle noch zukünftige Rabatte. Die native Auswahl läuft
 mit der bereits gebundenen Ziel-/Mengenverteilung im bestehenden
 `corp.score_agenda`-Executor weiter.
 
-
 Für den bezahlten Bonus nach einer Grundentwicklung liefern die gemeinsamen
 Choice-Helfer ausschließlich aktuelle Fakten und Bindungen. Score, Ambush und
 Economy bewerten ihre jeweiligen Ziele in ihren `*-normal-advance-choice.ts`-
@@ -941,27 +940,26 @@ gebundenen `scoreContinuationQuote`. Deren geringerer Vorhaltebedarf für den
 nächsten Corp-Zug ist keine aktuelle Konversionsquote. Der Nachweis bleibt
 damit auch in der Advance- und Score-Phase verfügbar.
 
-**Offener Wertungshorizont nach aktuellen Agendapunkten:** Der nächste
-Großauftrag 688 verwendet Engine-seitig den parametrisierten Vertrag
-`gain_credits_per_scored_agenda_point_on_score` und die gemeinsame
-Punkteableitung. Seine unmittelbar angebotene Wertung trägt eine korrekte
-`corpScoreCreditOutcomeQuote`; die KI übernimmt deren Ertrag in die aktuelle
-Action- und Zugprojektion. Im vorgelagerten Score-/Defense-Horizont verwendet
-`score-reserve-restoration.ts` dagegen `corpUnconditionalScoreCreditGain`,
-das diese Mechanik nicht erkennt. Im nativen Fall mit einem Credit, einer
-kostenfrei wertbaren ersten Kopie und null verbleibenden Aktionen werden die
-gequoteten zwei Credits korrekt ausgezahlt, aber die Wiederherstellung einer
-Drei-Credit-Reserve wird verneint. Auch der Hintcompiler liefert für diese
-Mechanik noch keine strukturierte Wertungsertragssemantik.
+Der Wertungshorizont verwendet die Corp-private `corpScoreCreditGainQuotes`.
+`directScoreCreditGain` teilt die Ableitung fester und punktabhängiger Erträge
+mit der echten Wertung, einschließlich Bonus- und verbrauchter Punkte. Die
+zu wertende Agenda wird genau einmal mitgezählt. Der gemeinsame
+Creditgewinn-Owner berücksichtigt tatsächliche Gutschrift und Abfangschulden;
+zusammengesetzte Effekte, Ersatzwahl oder eine offene Engine-Fortsetzung
+bleiben explizit unvollständig. Quelle, Definition, Annahme und StateVersion
+werden im strikten DTO und `currentCorpScoreCreditGain` geprüft.
 
-Der bestehende Score-Owner benötigt die aktuell gebundene, von der Engine
-abgeleitete Auszahlung im gemeinsamen vollständigen Wertungshorizont,
-einschließlich aktueller Punkte, Bonus-/verbrauchter Punkte und aller
-vorherigen Kosten. Aktuelles Angebot und bedingte Vorbereitung teilen den
-Ertragsowner; eine unabhängige KI-Punkteformel oder Karten-ID-Ausnahme ist
-kein Anschluss. Der Ertrag bleibt bis nach der echten Wertung unverfügbar.
-Die native Prüfung einer bereits fertigen Agenda allein belegt diesen
-vorgelagerten Nachweis nicht.
+`score-reserve-restoration.ts` konsumiert diese Fakten im bestehenden
+Score-/Defense-Horizont. Alle verbleibenden Advances und der Score müssen
+zuerst aus aktuellen Mitteln bezahlbar sein. Erst danach kann der aktuelle
+Ertrag die Rezreserve wiederherstellen. Der Hintcompiler führt variable
+Punkteerträge als `score.credit_gain_per_scored_agenda_point` ohne erfundenen
+Festbetrag. Aktuelle Scoreaction und Zugprojektion verwenden dieselbe
+Ertragsableitung; unvollständige Quotes enden an einer Engine-Fortsetzung.
+Native Regressionen prüfen die fertige und die noch vorzubereitende Agenda,
+fehlende Vorfinanzierung, Punktparameter, Abfangschulden, Seitenbindung und
+Replay. Für Großauftrag 688 kann damit ein fertiger erster Score bei einem
+Credit und null Klicks die gequotete Drei-Credit-Reserve wiederherstellen.
 
 Dasselbe aktuelle Reihenfolgenurteil gilt für einen einzigen kostenlosen
 Score, dessen kanonischer Effekt ausschließlich einen eigenen Creditpool
@@ -5022,18 +5020,16 @@ exakt geprüften Optionswert. Fehlende, veraltete oder fremde Bindungen
 scheitern sichtbar. Verdeckte Identitäten bleiben bis zum tatsächlichen Trash
 geschützt. Bestehende Tag-Payoffs behalten ihre eigenen Bedingungen.
 
-**Offene Mengenparametrisierung:** Der kanonische Vertrag führt numerische
-`min`-/`max`-Parameter; der gemeinsame Engine-Multi-Trash-Owner verarbeitet
-diese Mengen. Hintcompiler, `corpResourceTrashOperationProfile` und
-Choice-Bindung beschränken den KI-Pfad jedoch auf genau ein Ziel. Schon eine
-ansonsten unveränderte Deklaration mit `min: 1, max: 2` scheitert im Compiler
-mit `card_spec_unknown_resource_trash_after_runs_shape`. Wir kennen deine
-Freunde 663 funktioniert mit seiner aktuellen Menge eins einschließlich
-verdeckter Slots und nativer Punish-Fortsetzung. Die Erweiterungsgrenze liegt
-in der KI: Der bestehende Punish-Owner muss zulässige Mengen strukturiert
-übernehmen, vorab die bewertete Zielmenge binden und diese gegen die echte
-Choice revalidieren. Ein einzelner Zielslot und festes Hint-`amount: 1`
-bilden den bereits parametrisierten Vertrag nicht vollständig ab.
+Die numerischen `min`-/`max`-Parameter erreichen Hintcompiler,
+`corpResourceTrashOperationProfile`, Punish-Bewertung und Choice-Bindung.
+`corpResourceTrashTargetSlots` bewertet die ganze zulässige Zielmenge vor der
+Operation und bindet `targetSlotIds`. Der Resolver kopiert anschließend nur
+die aktuellen Engine-Options-IDs dieser Slots. Er prüft Menge, Eindeutigkeit,
+deklarierte Mindestzahl, tatsächlich begrenzte Höchstzahl, Quelle, Root,
+Executor und StateVersion. Er wählt keine Ersatzmenge. Parameterregressionen
+prüfen optionale leere Mengen, mehrere Ziele und ungültige Grenzen; native
+Tests von Wir kennen deine Freunde 663 sichern weiterhin den unveränderten
+Punish-Owner, öffentliche und verdeckte Slots, Zahlung und Replay.
 
 ## Installierte HQ-/Archivfunktionen und ihre Reparatur
 
@@ -5340,7 +5336,6 @@ negative Beiträge mit tatsächlicher Runnerquelle bis Encounterende. Positive
 Beiträge, Corpbeiträge und nicht als Runner verursacht belegte Werte bleiben
 bestehen. Spätere gegnerische Reduktionsentscheidungen sind kein garantierter
 Denial und keine erfundene Zusatzwertquelle.
-
 
 ### Offener Vorbereitungspfad für globale ICE-Zählerreparatur
 

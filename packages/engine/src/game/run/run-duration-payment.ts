@@ -15,6 +15,7 @@ import {
   closeRunnerCostPenaltySupportWindowForPayment,
   openRunnerCostPenaltySupportWindow,
   quoteRunnerCostPenaltySupportOpening,
+  runnerCostPenaltySupportOriginalActionReady,
   runnerCostPenaltySupportCreditCapacity,
 } from "../payment/runner-payment-support";
 
@@ -217,13 +218,17 @@ export function runnerRunRecurringCreditSourceIds(
   return [...new Set([...restrictedSources, ...legacySources])].sort(
     (left, right) => {
       const renewable = (cardId: CardInstanceId) =>
-        hostedPaymentCounterTypeForSource(state, cardId) === "recurring_credit" ||
+        hostedPaymentCounterTypeForSource(state, cardId) ===
+          "recurring_credit" ||
         Boolean(
-          restrictedHostedCreditSourceForDefinition(definitionFor(state, cardId))
-            ?.refresh,
+          restrictedHostedCreditSourceForDefinition(
+            definitionFor(state, cardId),
+          )?.refresh,
         );
-      return Number(renewable(right)) - Number(renewable(left)) ||
-        (left < right ? -1 : left > right ? 1 : 0);
+      return (
+        Number(renewable(right)) - Number(renewable(left)) ||
+        (left < right ? -1 : left > right ? 1 : 0)
+      );
     },
   );
 }
@@ -381,7 +386,20 @@ export function spendRunnerRunCredits(
   breakerId?: CardInstanceId,
   legalAction?: LegalAction,
 ): RunnerRunCreditSpendResult {
-  if (amount <= 0) return { handled: false };
+  if (!Number.isSafeInteger(amount) || amount < 0)
+    throw new Error("runner_run_credit_amount_invalid");
+  if (amount === 0)
+    return {
+      handled: true,
+      paid: true,
+      amount: 0,
+      normalCreditsSpent: 0,
+      hostedCreditsSpent: 0,
+      recurringCreditsSpent: 0,
+      temporaryRunCreditsSpent: 0,
+      badPublicityCreditsSpent: 0,
+      stateChanged: false,
+    };
   const availableWithoutSupport = availableRunnerRunCreditsWithoutSupport(
     host,
     breakerId,
@@ -395,6 +413,18 @@ export function spendRunnerRunCredits(
     })
   )
     return { handled: true, paid: false, amount, stateChanged: true };
+  // Legal-offer projection revisits the original action while support is still
+  // being funded. Preserve that boundary until its exact payment is ready.
+  const supportWindow = host.state.runnerCostPenaltySupportWindow;
+  if (
+    legalAction &&
+    supportWindow &&
+    supportWindow.originalActionId === legalAction.actionId &&
+    supportWindow.kind === "cost" &&
+    supportWindow.amountDue === amount &&
+    !runnerCostPenaltySupportOriginalActionReady(host.state)
+  )
+    return { handled: true, paid: false, amount, stateChanged: false };
   if (legalAction)
     closeRunnerCostPenaltySupportWindowForPayment(
       host.state,

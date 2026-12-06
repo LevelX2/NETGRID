@@ -1,27 +1,13 @@
-import type { CardInstanceId, LegalAction, PlayerView, RunId } from "./index";
+import type { RunnerRunContinuationBoard } from "./runner-run-continuation-board";
+import type { CardInstanceId, LegalAction, RunId } from "./index";
 
-/** Fresh Engine board facts, without future actions, run receipts or access. */
-export type RunnerPostPassDerezBoard = {
-  own: Pick<
-    PlayerView["own"],
-    | "credits"
-    | "rig"
-    | "memoryUsed"
-    | "memoryLimit"
-    | "maxHandSize"
-    | "freeNetOrCoreDamagePreventionRemaining"
-    | "runnerTraceSupportQuote"
-  >;
-  corpCredits: number;
-  servers: PlayerView["servers"];
-};
 export type RunnerPostPassDerezOutcome = {
   targetIceId: CardInstanceId;
   targetServerId: string;
   targetIceIndex: number;
 } & (
   | { complete: false; reason: "unfunded_activation" | "unresolved_transition" }
-  | { complete: true; after: RunnerPostPassDerezBoard }
+  | { complete: true; after: RunnerRunContinuationBoard }
 );
 export type RunnerPostPassDerezQuote = {
   schemaVersion: "runner-post-pass-derez-v1";
@@ -49,7 +35,7 @@ export type RunnerPostPassDerezQuote = {
     }
   | {
       complete: true;
-      prepared: RunnerPostPassDerezBoard;
+      prepared: RunnerRunContinuationBoard;
       outcomes: RunnerPostPassDerezOutcome[];
     }
 );

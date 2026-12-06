@@ -24,9 +24,15 @@ import en from "../messages/en.json";
 import fr from "../messages/fr.json";
 
 const messages = { de, en, fr };
-it.each(["de", "en", "fr"] as const)(
-  "renders real counter actions and paid effects in %s from both sides",
-  (locale) => {
+it.each(
+  (["de", "en", "fr"] as const).flatMap((locale) => [
+    { locale, cash: 2, bad: 0, temporary: 0 },
+    { locale, cash: 0, bad: 2, temporary: 0 },
+    { locale, cash: 0, bad: 1, temporary: 1 },
+  ]),
+)(
+  "renders real counter actions and paid effects in $locale with $cash/$bad/$temporary credits from both sides",
+  ({ locale, cash, bad, temporary }) => {
     const presentations = Object.fromEntries(
       listPublicCardViews().map((c) => [
         c.cardDefinitionId,
@@ -43,8 +49,16 @@ it.each(["de", "en", "fr"] as const)(
       },
     }) as unknown as ChronicleTranslate;
     const f = fixture(),
-      state = fullyBroken(f),
-      action = counters(state)[0]!;
+      state = fullyBroken(f);
+    state.runner.credits = cash;
+    state.run!.badPublicityCredits = bad;
+    if (temporary)
+      state.run!.runnerRunTemporaryCredits = {
+        sourceDefinitionId: 714,
+        remaining: temporary,
+        returnUnusedAtRunEnd: true,
+      };
+    const action = counters(state)[0]!;
     const after = apply(state, action);
     for (const side of ["corp", "runner"] as const) {
       const event = getPlayerView(after, side).publicEvents.at(-1)!;

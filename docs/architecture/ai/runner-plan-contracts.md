@@ -2164,20 +2164,25 @@ Quellbindung, unveränderte Action/Ownership und exakte Optionszahlen.
 
 ## 5. `runner.develop_board_and_hand`
 
-**Offene Funktionsbewertung bezahlter Post-Pass-Counter:** Kavitation 714
-liefert bereits strukturierte Post-Pass-Stärkesenkungssemantik. Die
-Handentwicklung erkennt diese Funktion jedoch weder als eigene
-Stärkesenkungsabdeckung in `persistentFunctionalProfileForCard` noch als
-Vorbereitung in `strategicSupportPrograms`. Eine native, bezahlbare
-Handinstallation bei vorhandenem Breaker und bekanntem gerezztem ICE erzeugt
-stattdessen einen P5-Entwicklungszweck `economy_engine:setup`. Die Karte
-liefert kein Einkommen; die bloße Installationsroute belegt daher keine
-korrekte Funktionsbewertung. Der bestehende Development-Owner muss den
-kanonischen Countereffekt als bedingte Sabotagefunktion bewerten, mit echtem
-Verbraucher, Installations-/MU-/Aktivierungskosten und kopienweiser Rungrenze.
-Der spätere Post-Pass-Entscheid bleibt beim Run-Owner; vermutete spätere
-Runs oder Einsparungen sind keine aktuelle Liquidität. Textsignale zu
-Creditkosten dürfen diese Funktion nicht als Wirtschaftsaufbau einordnen.
+Bezahlte Post-Pass-Counter verwenden die kanonische Mechanikerkennung
+`postPassCounterProfile`. Die funktionale Abdeckung lautet
+`post_pass_counter_pressure`. `persistentEconomicFunctions` trennt strukturierte
+Credit-Ausgaben von echten Erträgen; Kostentext erzeugt keine Wirtschaftsrolle.
+Ein unabhängiger tatsächlicher Creditgewinn oder Installationsrabatt bleibt
+erhalten. `strategicSupportPrograms` und
+`conditional-strength-support-development.ts` bewerten die Vorbereitung im
+bestehenden Development-Owner als begrenzte bedingte Investition. Sie benötigen
+eine echte aktuelle Installationsaction, freie MU, Installations- und
+Aktivierungsbudget sowie einen aktiven pumpenden Breaker als Verbraucher.
+Die Runner-private `runnerPostPassCounterPreparations` bindet Quelle,
+Capability, Zustand und bekannte ICE-Ziele. Die Engine setzt deren Counter
+über denselben Mutationsowner und leitet die Stärkequote neu ab; die KI
+berechnet keine eigene Stärkesenkung. Die Annahme umfasst ausschließlich die
+Counterplatzierung auf dem aktuellen bekannten ICE, keine Installation,
+spätere Runangebote oder garantierte Brecheinsparung. Der spätere Entscheid
+bleibt beim Run-Owner. Native Vorbereitungstests prüfen den gewählten
+Development-Kopf und die tatsächliche Installation sowie fehlendes Budget,
+fehlenden Verbraucher und ein bereits wirkungsloses Ziel.
 
 Aktuelle reine Ziehaktivierungen mit Aktions-, Credit- und optionalen
 Quellenwartungskosten erhalten `runnerActivatedDrawQuote`. Die Engine bezahlt
@@ -2607,7 +2612,7 @@ Zulassungsbedingungen im bestehenden Entwicklungs-Owner.
 
 Erfolgsrun-Counter mit Stärkesenkung auf vollständig gebrochener ICE werden
 mechanisch als Rig-Unterstützung klassifiziert. Ihre Installation erhält über
-`successful-run-counter-development.ts` den konkreten Zweck
+`conditional-strength-support-development.ts` den konkreten Zweck
 `prepare_successful_run_strength_counters`; ein bloßes `unknown:setup` ist
 kein Ersatz. Die vorbereitete erste Kopie darf auch am letzten Klick einen
 P5-Aufbauplan erhalten. Ihr begrenzter Optionswert setzt einen installierten
@@ -3834,20 +3839,20 @@ Kostenprojektion endet nach Zahlung an einer Engine-Fortsetzungsgrenze.
 Runplan, wählt am wirklichen Post-Pass-Fenster und prüft Plan-, Step- und
 Routenbindung sowie erfolgreiche Engine-Anwendung.
 
-**Offene gemeinsame Runzahlung:** Das aktuelle Counterangebot prüft in
-`fully-broken-pass-counters.ts` ausschließlich `state.runner.credits` und
-bezahlt über den allgemeinen `spendCredits`-Callback. Bei null allgemeinen
-Credits und zwei Bad-Publicity-Credits bietet die native Engine Kavitation
-deshalb nicht an. Mit zusätzlich zwei allgemeinen Credits werden diese
-ausgegeben, während die zwei Run-Credits erhalten bleiben. Die vorhandene
-gemeinsame Runzahlung zertifiziert und verbraucht diese Mittel bereits für
-andere zulässige Runkosten. Angebot, Ausführung und Quote müssen denselben
-Zahlungsowner verwenden. `currentPostPassCounterFacts`, die Reservebewertung
-und `boundCurrentStepProjection` müssen anschließend den tatsächlichen
-allgemeinen Verbrauch und die verbleibenden Runmittel übernehmen; der volle
-gedruckte Preis ist bei Spezialmitteln kein allgemeiner Liquiditätsverlust.
-Der Preis bleibt ein Parameter der gebundenen Capability. Die bestehenden
-Tests mit ausschließlich allgemeinen Credits decken diese Grenze nicht ab.
+Angebot, Quote und Ausführung verwenden `availableRunnerRunCreditPool` und
+`spendRunnerRunCredits` über `applyPostPassCounterTransition`. Die aktuelle
+Runner-private `runnerRunActionQuote` enthält Zahlungsteilung, verbleibende
+Runmittel und das nach Kosten und Effekt frisch abgeleitete
+`RunnerRunContinuationBoard`. Ein offenes Zahlungsunterstützungsfenster bleibt
+explizit unvollständig; Counter und Nutzungsbeleg entstehen erst nach Zahlung.
+`currentPostPassCounterFacts`, die gemeinsame Kostenanalyse und die
+Zugprojektion übernehmen den tatsächlichen allgemeinen Creditverbrauch.
+`fundedRunContinuation` bewertet Counter und Derez im vorhandenen Run-Owner
+mit dem gesamten Nachherzustand neu. Verbrauchte Bad-Publicity-, temporäre
+oder gehostete Credits bezahlen den Restpfad nicht nochmals. Native Tests
+prüfen reine und gemischte Zahlungen, unverbrauchte allgemeine Credits,
+unzureichende Restpfadmittel, freie und abweichende mechanische Preise sowie
+Route, Ausführung und Replay.
 
 Ein kanonisch gebundener Post-Pass-Derez, der den Run fortsetzt und seine
 Quelle in Wartung versetzt, wird getrennt vom Derez mit Run-Abbruch bewertet.
