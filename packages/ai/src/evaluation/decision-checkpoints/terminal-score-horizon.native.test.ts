@@ -135,7 +135,7 @@ it("rejects an agenda input without its current Engine risk quote", () => {
     "string",
   );
   expect(chooseAiAction(input).actionId).toBe(install.actionId);
-  releaseAiMatchRuntime(input.matchId);
+  releaseAiMatchRuntime(model.state.matchId);
   delete install.payload!.corpAgendaInstallRiskProjectionJson;
   expect(() => chooseAiAction(input)).toThrowError(
     expect.objectContaining({
@@ -193,7 +193,9 @@ it.each(["rezzed_stop", "rez_reserve"] as const)(
         installed = true;
       }
       if (action.type === "score_agenda")
-        expect(current.cardInstances[model.shorter]!.advancementCounters).toBe(3);
+        expect(current.cardInstances[model.shorter]!.advancementCounters).toBe(
+          3,
+        );
       current = nativeStep(current, action, decision.selectedChoices);
       expect(validateGameState(current)).toEqual({ ok: true, errors: [] });
     }
@@ -231,7 +233,7 @@ it.each([
     expect(runtime.residentPlanPortfolio!.turnPlanCommitment!.status).toBe(
       "active",
     );
-    releaseAiMatchRuntime(input.matchId);
+    releaseAiMatchRuntime(model.state.matchId);
     restoreAiRuntimeCheckpoint(
       input,
       input.ownDeckSnapshot!.deckSnapshotId,
