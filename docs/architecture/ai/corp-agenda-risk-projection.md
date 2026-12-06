@@ -178,8 +178,9 @@ Zwei-Zug-Score darf seine fälligen Advances und seine Mittel nicht durch
 gewöhnlichen fremden Aufbau verlieren. Das gilt auch nach Erfüllung der
 Advancepflicht für die noch reservierten Credits. Die tatsächliche Wertung
 bleibt als nach der Runnerantwort liegend gekennzeichnet. Höhere aktuelle
-Überlebenspflichten dürfen weiter vorgehen. Die native Deadlineprüfung führt
-beide Corpzüge autonom bis zur echten Wertung und prüft Replay und Diagnose.
+Überlebenspflichten dürfen weiter vorgehen. Die
+[native Deadlineprüfung](../../../packages/ai/src/corp/score/score-first-advance-timing.native.test.ts)
+führt beide Corpzüge autonom bis zur echten Wertung und prüft Replay und Diagnose.
 
 Native Vergleichsfälle: packages/ai/src/corp/score/agenda-risk-turn-lines.native.test.ts.
 Der Trace enthält dieselben Fenster-, Budget- und Expositionsfakten wie die
@@ -234,11 +235,17 @@ Konversionen werden mit echter Überstundenprämie bis zum Sieg ausgeführt;
 der gebundene Wirtschaftspfad führt Auszahlung, Rez und nutzbares Einkommen
 nativ aus. Ein späterer Score ist keine sofortige Abschlussverpflichtung.
 
-Die fokussierte Abnahme umfasst 628 unterschiedliche KI-Prüfungen und drei
-Engine-Regressionsprüfungen. Nach der lokalen Integration sind zusätzlich
-62 native Leit- und Projektionsprüfungen sowie die Shared-, Engine- und
-AI-Typechecks und die betroffenen Strukturgrenzen grün. Daraus folgt keine
-Freigabe des vollständigen KI-Gesamtstands: Ältere gespeicherte Testinputs
+Der Abnahmeschnitt vom 06.12.2026 umfasst zunächst 628 unterschiedliche
+KI-Prüfungen und drei Engine-Regressionsprüfungen. Nach der Budgetkorrektur
+sind zusätzlich 19 Deadline- und Routenprüfungen, 39 angrenzende Risikofälle
+und 82 abschließende Prüfungen auf dem tatsächlichen Main-Arbeitsstand grün.
+Shared-, Engine- und AI-Typechecks sowie die betroffenen Strukturgrenzen
+sind geprüft. Daraus folgt keine Freigabe des vollständigen KI-Gesamtstands:
+Der breite Kontrolllauf vor der letzten Budgetkorrektur endete mit 9.263
+bestandenen und 1.364 fehlgeschlagenen Fällen. Vier ausgewählte Fehler
+reproduzieren sich unverändert auf dem Main-Kontrollstand; die eigene
+Budgetregression ist nativ behoben. Weitere breite Fehler bleiben unklassifiziert.
+Ältere gespeicherte Testinputs
 erfüllen teilweise bereits die aktuellen Zustandsverträge nicht oder besitzen
 keine nativen Nachherfakten. Diese Quellenlücken werden nicht durch produktive
 Altformatleser, kopierte Ausgangsquotes oder Ersatzaktionen geschlossen.
