@@ -1,4 +1,8 @@
 import { isRemoteServerId } from "@netgrid/shared";
+import {
+  corpScoringProtectionAssessment,
+  corpScoringFactView,
+} from "../defense/agenda-install-risk-projection";
 import { candidateTargetIds } from "../../actions/action-candidate-facts";
 import {
   CORP_AGENDA_INSTALL_SCORE_HORIZON_QUOTE_SCHEMA_VERSION,
@@ -460,6 +464,7 @@ export function scoreProjectForCandidate(
               scorelineFeasibility?.deadline === "current_turn_only",
           )
         : undefined;
+    const installProtection = corpScoringProtectionAssessment(protectionNeed);
     // A forced agenda discard creates a new, publicly accessible scoring
     // source in Archives. A legal remote target keeps the same card concealed
     // and preserves a bounded score attempt. An occupied remote requires a
@@ -651,6 +656,9 @@ export function scoreProjectForCandidate(
     const matureRemoteScoreHorizonCertification =
       !sameTurnCloseout &&
       !fundedProtectionSupportsExtendedScoreHorizon &&
+      installProtection?.knowledge === "known" &&
+      installProtection.fundedProtection &&
+      installProtection.protection.protectsScore &&
       serverId !== undefined
         ? corpMatureRemoteAffordableDefenseLayerCertification(
             input,
@@ -669,18 +677,6 @@ export function scoreProjectForCandidate(
       lastViableDeckoutMatchpointWindow ||
       lastDrawAgendaRecycleWindow ||
       deckoutAgendaFloodScoreWindow;
-    const remoteRequiresNearMatchpointMaturity =
-      !forcedAgendaDiscardRelief &&
-      !sameTurnCloseout &&
-      !lastViableDeckoutMatchpointWindow &&
-      !lastDrawAgendaRecycleWindow &&
-      !deckoutAgendaFloodScoreWindow &&
-      serverId !== undefined &&
-      serverId !== "new_remote" &&
-      input.playerView.opponent.agendaPoints + agendaPoints >=
-        input.playerView.agendaPointsToWin - 1 &&
-      (input.playerView.servers.find((server) => server.id === serverId)?.ice
-        .length ?? 0) < 2;
     const protectedNearTermScoreWindow =
       certifiedNearTermScoreHorizon &&
       corpScoreProtectionNeedIsSatisfied(
@@ -689,9 +685,9 @@ export function scoreProjectForCandidate(
         projectId,
         serverId,
       ) &&
-      protectionNeed?.baseline.knowledge === "known" &&
+      installProtection?.knowledge === "known" &&
       (!matchpointTarget ||
-        protectionNeed.baseline.agendaPointsAfterDefense + agendaPoints >=
+        installProtection.agendaPointsAfterDefense + agendaPoints >=
           input.playerView.agendaPointsToWin);
     const continuedCampaignSlotRelease =
       certifiedNearTermScoreHorizon &&
@@ -745,8 +741,8 @@ export function scoreProjectForCandidate(
       certifiedMatureRemoteScoreHorizon ||
       accessPunishingScoreDeceptionWindow
         ? 0
-        : protectionNeed?.baseline.knowledge === "known"
-          ? protectionNeed.baseline.minimumAdditionalCreditsToSatisfy
+        : installProtection?.knowledge === "known"
+          ? installProtection.minimumAdditionalCreditsToSatisfy
           : undefined;
     const feasible =
       sameTurnCloseout ||
@@ -755,7 +751,6 @@ export function scoreProjectForCandidate(
         scoreActionSemanticsKnown &&
         boundedScoreHorizon &&
         !recentlyCompromisedTarget &&
-        !remoteRequiresNearMatchpointMaturity &&
         developmentClickAvailable &&
         protectedScoreWindow &&
         (fundingGap ?? 0) === 0);
@@ -781,25 +776,23 @@ export function scoreProjectForCandidate(
                       ? "corp_score_protection_assessment_unknown"
                       : !developmentClickAvailable
                         ? "corp_last_click_score_install_deferred"
-                        : protectionNeed?.baseline.knowledge === "unknown"
+                        : installProtection?.knowledge === "unknown"
                           ? "corp_score_protection_assessment_unknown"
                           : fundingGap !== undefined && fundingGap > 0
                             ? "corp_score_protection_funding_gap"
-                            : remoteRequiresNearMatchpointMaturity
-                              ? "corp_near_matchpoint_remote_maturity_required"
-                              : lastViableDeckoutMatchpointWindow
-                                ? "corp_last_viable_deckout_matchpoint_install"
-                                : certifiedMatureRemoteScoreHorizon
-                                  ? "corp_engine_certified_mature_remote_score_install"
-                                  : boundedStagedScoreWindow
-                                    ? "corp_bounded_staged_score_install"
-                                    : !protectedScoreWindow
-                                      ? "corp_score_protection_required"
-                                      : !boundedScoreHorizon
-                                        ? "corp_score_horizon_unbounded"
-                                        : protectedScoreWindow
-                                          ? "corp_funded_protected_score_install"
-                                          : "corp_score_protection_required";
+                            : lastViableDeckoutMatchpointWindow
+                              ? "corp_last_viable_deckout_matchpoint_install"
+                              : certifiedMatureRemoteScoreHorizon
+                                ? "corp_engine_certified_mature_remote_score_install"
+                                : boundedStagedScoreWindow
+                                  ? "corp_bounded_staged_score_install"
+                                  : !protectedScoreWindow
+                                    ? "corp_score_protection_required"
+                                    : !boundedScoreHorizon
+                                      ? "corp_score_horizon_unbounded"
+                                      : protectedScoreWindow
+                                        ? "corp_funded_protected_score_install"
+                                        : "corp_score_protection_required";
     return [
       {
         projectId,
@@ -847,7 +840,7 @@ export function scoreProjectForCandidate(
         routeAssessment,
         evidenceCode: `${routeAssessment}:${serverId ?? "unbound"}${
           routeAssessment === "corp_score_protection_assessment_unknown"
-            ? `:${!scoreActionSemanticsKnown ? "missing_action_semantics" : protectionNeed?.baseline.knowledge === "unknown" ? protectionNeed.baseline.unknownReason : ""}`
+            ? `:${!scoreActionSemanticsKnown ? "missing_action_semantics" : installProtection?.knowledge === "unknown" ? installProtection.unknownReason : ""}`
             : routeAssessment === "corp_score_protection_funding_gap"
               ? `:${fundingGap}`
               : ""
@@ -1283,10 +1276,10 @@ function corpFundedProtectionSupportsExtendedScoreHorizon(
   serverId: string | undefined,
 ): boolean {
   if (!need || !serverId || serverId === "new_remote") return false;
-  const server = input.playerView.servers.find(
+  const server = corpScoringFactView(input, need)?.servers.find(
     (candidate) => candidate.id === serverId,
   );
-  const baseline = need.baseline;
+  const baseline = corpScoringProtectionAssessment(need)!;
   if (!server || baseline.knowledge !== "known") {
     return false;
   }

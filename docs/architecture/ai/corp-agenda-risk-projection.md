@@ -41,5 +41,23 @@ Die Projektion ist ein Faktenvertrag für die vorhandenen Score-/Defense-
 Owner und den bestehenden TurnPlanner. Sie ist kein eigener Plan, besitzt
 keinen Executor und wählt weder Server noch Aktionen.
 
+## Schutz vor und nach dem Agendaeinbau
+
+Der Defense-Bedarf behält seine aktuelle baseline samt unveränderter Reserve
+für ausführbare ICE-/Funding-Provider. agendaInstallProtection trägt getrennt
+die Bewertung des nativen Zustands nach der Agenda-Installation. Dort bereits
+bezahlte Installationskosten werden nicht ein zweites Mal reserviert;
+verbleibende Entwicklungen und Zentralreserven werden aus diesem Zustand
+neu bestimmt. Score und seine Expositionswertung konsumieren diesen
+bedingten Nachweis, während Defense-Aufbau weiterhin zum aktuellen Zustand passt.
+
+Die Schutzquote zertifiziert Zugriffsschutz mit Zielwahrscheinlichkeit null.
+Dieser Nachweis hängt nicht von einer ICE-Mindestzahl ab. Nichtnull Restrisiko
+ist eine eigene fachliche Abwägung gegenüber dem Verbleib in HQ und wird nicht
+als erfüllter Schutz umbenannt. Die frühere pauschale Zwei-ICE-Sperre nahe der
+Runner-Siegschwelle erzeugt keine Installationszulassung mehr.
+
 Native Regression: packages/ai/src/corp/score/agenda-risk-facts.native.test.ts.
+Installations- und Finanzierungsgegenfälle:
+packages/ai/src/corp/score/single-ice-score-admission.native.test.ts.
 Übergreifende Zuständigkeiten führt der [Corp-Planvertrag](corp-plan-contracts.md).

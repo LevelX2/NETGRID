@@ -1,4 +1,5 @@
 import type { CorpScoreProjectSignal } from "../../plans/corp-score-contracts";
+import { corpScoringProtectionAssessment } from "../defense/agenda-install-risk-projection";
 import {
   compareExactProbabilities,
   type ExactProbability,
@@ -33,7 +34,7 @@ export function scoreRouteExposure(
   ) {
     return { knowledge: "unknown", reason: "missing_or_unbound_protection" };
   }
-  const baseline = need.baseline;
+  const baseline = corpScoringProtectionAssessment(need)!;
   if (
     baseline?.knowledge !== "known" ||
     !Number.isSafeInteger(

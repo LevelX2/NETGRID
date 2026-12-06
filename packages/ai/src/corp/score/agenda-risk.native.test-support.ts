@@ -4,6 +4,10 @@ import {
   getLegalActions,
   getPlayerView,
   hashState,
+  quoteRandomizedIceInstallSelection,
+  quoteRandomizedTurnPlanSelection,
+  quoteRandomizedTraceBidSelection,
+  quoteCorpPunishRoute,
 } from "@netgrid/engine";
 import { DEMO_DECKS, type LegalAction, type Side } from "@netgrid/shared";
 import { expect } from "vitest";
@@ -17,19 +21,32 @@ export function agendaRiskFixture(options: {
   name: string;
   credits?: number;
   agendasInHq?: number;
+  runnerScoreAgendas?: number;
+  iceDefinitionId?: number;
+  runnerProgramId?: number;
 }) {
+  const iceDefinitionId = options.iceDefinitionId ?? RISK_ICE;
   const deck = {
     ...DEMO_DECKS.demo_corp_001,
     id: options.name,
     cards: [
-      { id: RISK_AGENDA, quantity: 6 },
-      { id: RISK_ICE, quantity: 38 },
+      { id: RISK_AGENDA, quantity: 10 },
+      { id: iceDefinitionId, quantity: 38 },
     ],
   };
   let state = createGameAfterSetup({
     matchId: options.name,
     seed: options.name,
     corpDeck: deck,
+    ...(options.runnerProgramId === undefined
+      ? {}
+      : {
+          runnerDeck: {
+            ...DEMO_DECKS.demo_runner_001,
+            id: `${options.name}-runner`,
+            cards: [{ id: options.runnerProgramId, quantity: 40 }],
+          },
+        }),
   });
   // Declared initial inventory and funding. All later board transitions use
   // offered native actions; no hypothetical PlayerView or copied old quote.
@@ -39,7 +56,7 @@ export function agendaRiskFixture(options: {
     (id) => state.cardInstances[id]!.definitionId === RISK_AGENDA,
   );
   const ice = cards.filter(
-    (id) => state.cardInstances[id]!.definitionId === RISK_ICE,
+    (id) => state.cardInstances[id]!.definitionId === iceDefinitionId,
   );
   state.corp.hq = [
     ...agendas.slice(0, options.agendasInHq ?? 1),
@@ -52,6 +69,21 @@ export function agendaRiskFixture(options: {
       side: "corp",
       zone: hq.has(id) ? "hq" : "rd",
     };
+  const scored = agendas.slice(
+    agendas.length - (options.runnerScoreAgendas ?? 0),
+  );
+  if ((options.runnerScoreAgendas ?? 0) > 0) {
+    state.runner.scoreArea = scored;
+    const scoredIds = new Set(scored);
+    state.corp.rd = state.corp.rd.filter((id) => !scoredIds.has(id));
+    for (const id of scored)
+      Object.assign(state.cardInstances[id]!, {
+        controller: "runner",
+        zone: { side: "runner", zone: "scoreArea" },
+        faceup: true,
+        rezzed: true,
+      });
+  }
 
   function apply(
     action: LegalAction,
@@ -91,21 +123,38 @@ export function agendaRiskFixture(options: {
       },
     });
   }
-  function decide() {
+  function decision() {
     const currentInput = input();
     const before = hashState(state);
-    const decision = chooseAiAction(currentInput);
+    const decision = chooseAiAction(currentInput, {
+      quoteRandomizedIceInstallSelection: (request) =>
+        quoteRandomizedIceInstallSelection(state, request),
+      quoteRandomizedTurnPlanSelection: (request) =>
+        quoteRandomizedTurnPlanSelection(state, request),
+      quoteRandomizedTraceBidSelection: (request) =>
+        quoteRandomizedTraceBidSelection(state, request),
+      quoteCorpPunishRoute: (request) => quoteCorpPunishRoute(state, request),
+    });
     expect(hashState(state)).toBe(before);
     expect(decision).toMatchObject({ fallbackUsed: false, timeoutUsed: false });
+    return {
+      input: currentInput,
+      decision,
+      trace: decision.decisionDebug!.planFirstDecision!,
+    };
+  }
+  function decide() {
+    const current = decision();
+    const { input: currentInput, decision: chosenDecision } = current;
     const action = currentInput.legalActions.find(
-      (offered) => offered.actionId === decision.actionId,
+      (offered) => offered.actionId === chosenDecision.actionId,
     );
     expect(action).toBeDefined();
     return {
       input: currentInput,
-      decision,
+      decision: chosenDecision,
       action: action!,
-      trace: decision.decisionDebug!.planFirstDecision!,
+      trace: current.trace,
     };
   }
   function installIce(serverId = "new_remote") {
@@ -129,6 +178,7 @@ export function agendaRiskFixture(options: {
     view: () => getPlayerView(state, "corp"),
     input,
     decide,
+    decision,
     apply,
     perform,
     installIce,
