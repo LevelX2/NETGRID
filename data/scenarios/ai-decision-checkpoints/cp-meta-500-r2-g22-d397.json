@@ -12215,7 +12215,9 @@
             "1"
           ]
         }
-      ]
+      ],
+      "rulesFormatId": "unlimited",
+      "rulesFormatRevision": "classic-2026-12-06"
     },
     "eventTail": [
       {
@@ -14618,7 +14620,7 @@
     },
     "planningStateIdentity": {
       "stateVersion": 396,
-      "sideSafePlanningFingerprint": "fnv1a:60201e0f"
+      "sideSafePlanningFingerprint": "fnv1a:982e41cc"
     },
     "ownDeckSnapshot": {
       "deckSnapshotId": "standard_standard_runner_inside_forgery_loop_1.0.0",

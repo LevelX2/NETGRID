@@ -34,6 +34,8 @@ export function corpInput(overrides: {
     legalActions: overrides.legalActions,
     eventTail: overrides.eventTail ?? [],
     playerView: {
+      rulesFormatId: "unlimited",
+      rulesFormatRevision: "classic-2026-12-06",
       stateVersion: 1,
       timingPoint: "corp_action.main",
       own: {
@@ -303,7 +305,8 @@ export function publicCentralEvent(
   serverId: "hq" | "rd",
 ): AiDecisionInput["eventTail"][number] {
   const runNumber = Number(eventLabel.slice(eventLabel.lastIndexOf("-") + 1));
-  const stateVersionAfter = runNumber * 2 - (actionType === "start_run" ? 1 : 0);
+  const stateVersionAfter =
+    runNumber * 2 - (actionType === "start_run" ? 1 : 0);
   return {
     eventId: stateVersionAfter + 1,
     type: actionType,

@@ -92,7 +92,7 @@
   },
   "engine": {
     "stateVersion": 62,
-    "stateHash": "fnv1a:080ff95d",
+    "stateHash": "fnv1a:c3720ffe",
     "testOnlyGameState": {
       "matchId": "match_27195c96204c4515",
       "baseline": {
@@ -2361,7 +2361,9 @@
         "approachedIceId": "ck5"
       },
       "aiTurnPlanRandomCounter": 0,
-      "aiTurnPlanRandomDrawRecords": []
+      "aiTurnPlanRandomDrawRecords": [],
+      "rulesFormatId": "unlimited",
+      "rulesFormatRevision": "classic-2026-12-06"
     },
     "eventPrefix": [
       {
@@ -5418,5 +5420,6 @@
         "engine_certified_ice_rez_qualitative_encounter_defense:rd:cq.ck5.ck5"
       ]
     }
-  }
+  },
+  "testModel": {"kind":"controlled_current_rules_position","formatRevision":"classic-2026-12-06","sourceStateHashes":["fnv1a:080ff95d"],"replayScope":"Native continuations start at this current-format position. provenance and sourceStateHashes refer to the unchanged original source; its prefix is not a replay of this position."}
 }

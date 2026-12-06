@@ -236,6 +236,7 @@ function preferencesFor(
   overrides: Partial<AccountMatchStartPreferences> = {},
 ): AccountMatchStartPreferences {
   return {
+    rulesFormatId: "unlimited" as const,
     schemaVersion: ACCOUNT_MATCH_START_PREFERENCES_SCHEMA_VERSION,
     playMode: "human_vs_ai",
     humanSideSelection: "random",

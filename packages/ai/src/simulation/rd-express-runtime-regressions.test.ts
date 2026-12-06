@@ -5,6 +5,7 @@ import profilesData130 from "../../../../data/decks/deck-format-profiles-1.3.0.j
 import { createRuntimeCardsById } from "@netgrid/catalog";
 import {
   buildEngineDeck,
+  CLASSIC_FORMAT_PROFILES,
   createDeckSnapshot,
   type DeckFormatProfile,
   type DeckValidationContext,
@@ -50,9 +51,7 @@ describe("R&D Express selfplay runtime regressions", () => {
       .withRunnerProgramInstalled(287)
       .withRunnerCardInGrip(219);
     const installer = Object.values(state.cardInstances).find(
-      (c) =>
-        c.definitionId === 287 &&
-        c.zone.zone === "rig",
+      (c) => c.definitionId === 287 && c.zone.zone === "rig",
     )!;
     installer.counters = { bit: 2 };
     const initial = structuredClone(state);
@@ -66,9 +65,7 @@ describe("R&D Express selfplay runtime regressions", () => {
       (a) => a.actionId === decision.actionId,
     )!;
     expect(action.type).toBe("install_card");
-    expect(state.cardInstances[action.source]!.definitionId).toBe(
-      219,
-    );
+    expect(state.cardInstances[action.source]!.definitionId).toBe(219);
     expect(decision.fallbackUsed).toBe(false);
     const result = applyAction(state, {
       matchId: state.matchId,
@@ -393,7 +390,10 @@ describe("R&D Express selfplay runtime regressions", () => {
     );
     expect(state.run?.breach?.queue).toHaveLength(2);
     const runId = state.run!.runId;
-    const root = planInstanceIdForProposal({ moduleId: "runner.convert_run_window", dedupeKey: `run:${runId}` });
+    const root = planInstanceIdForProposal({
+      moduleId: "runner.convert_run_window",
+      dedupeKey: `run:${runId}`,
+    });
     resetResidentPlanPortfolioMemory();
     for (const actionType of [
       "access_card",
@@ -568,6 +568,7 @@ function standardSnapshot(standardDeckId: string) {
   const profile = [
     ...(profilesData.profiles as DeckFormatProfile[]),
     ...(profilesData130.profiles as DeckFormatProfile[]),
+    ...CLASSIC_FORMAT_PROFILES,
   ]
     .reverse()
     .find(

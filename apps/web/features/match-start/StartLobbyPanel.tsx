@@ -1,4 +1,9 @@
 import { Clipboard, CopyPlus, RotateCcw, Trash2, X } from "lucide-react";
+import {
+  RULES_FORMAT_IDS,
+  RULES_FORMAT_PRESENTATION,
+  type RulesFormatId,
+} from "@netgrid/shared";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useLocale, useTranslations } from "use-intl/react";
 import type {
@@ -16,6 +21,7 @@ type LobbyClientPayload = ApiLobbyPayload;
 type LobbyParticipant = ApiLobbyParticipantPayload;
 
 export function StartLobbyPanel({
+  onRulesFormat,
   lobby,
   joinUrl,
   chatText,
@@ -31,6 +37,7 @@ export function StartLobbyPanel({
   onSendChat,
   onCopyJoinLink,
 }: {
+  onRulesFormat(id: RulesFormatId): void;
   lobby: LobbyClientPayload;
   joinUrl?: string | undefined;
   chatText: string;
@@ -239,6 +246,24 @@ export function StartLobbyPanel({
       ) : start ? (
         <>
           <div className="lobbyFacts">
+            <label>
+              {t("rulesFormat")}{" "}
+              <select
+                aria-label={t("rulesFormat")}
+                value={start.rulesFormatId}
+                disabled={!isHost || connection !== "online"}
+                onChange={(event) =>
+                  onRulesFormat(event.target.value as RulesFormatId)
+                }
+              >
+                {RULES_FORMAT_IDS.map((id) => (
+                  <option value={id} key={id}>
+                    {RULES_FORMAT_PRESENTATION[id].symbol}{" "}
+                    {RULES_FORMAT_PRESENTATION[id].name}
+                  </option>
+                ))}
+              </select>
+            </label>
             <span>
               {start.matchFormat === "two_game_side_swap"
                 ? t("matchSeries", { count: start.seriesGamesPlanned ?? 0 })
@@ -283,7 +308,16 @@ export function StartLobbyPanel({
                   className={`button lobbyReadyToggle${selfReady ? " is-ready" : ""}`}
                   onClick={() => onReady(!selfReady)}
                   type="button"
-                  disabled={connection !== "online"}
+                  disabled={
+                    connection !== "online" ||
+                    (!selfReady &&
+                      (!self?.runnerDeckReady || !self?.corpDeckReady))
+                  }
+                  title={
+                    !self?.runnerDeckReady || !self?.corpDeckReady
+                      ? t("deckFormatInvalid")
+                      : undefined
+                  }
                   data-testid="ready-toggle"
                 >
                   {selfReady ? t("withdrawReady") : t("ready")}

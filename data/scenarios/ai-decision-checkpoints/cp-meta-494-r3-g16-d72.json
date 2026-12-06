@@ -3246,7 +3246,9 @@
           "visibility": "private_to_actor",
           "expiresAtStateVersion": 71
         }
-      ]
+      ],
+      "rulesFormatId": "unlimited",
+      "rulesFormatRevision": "classic-2026-12-06"
     },
     "eventTail": [
       {
@@ -5811,7 +5813,7 @@
     },
     "planningStateIdentity": {
       "stateVersion": 71,
-      "sideSafePlanningFingerprint": "fnv1a:726fcb35"
+      "sideSafePlanningFingerprint": "fnv1a:4283edfe"
     },
     "ownDeckSnapshot": {
       "deckSnapshotId": "standard_standard_corp_neon_guillotine_1.1.0",

@@ -1104,7 +1104,9 @@
             "cardImplementationAbilityKey": "icebreaker_abilities_break_subroutine"
           }
         }
-      ]
+      ],
+      "rulesFormatId": "unlimited",
+      "rulesFormatRevision": "classic-2026-12-06"
     },
     "eventTail": [
       {
@@ -1883,7 +1885,7 @@
     },
     "planningStateIdentity": {
       "stateVersion": 25,
-      "sideSafePlanningFingerprint": "fnv1a:74c785d9"
+      "sideSafePlanningFingerprint": "fnv1a:6c8d8d1e"
     },
     "ownDeckSnapshot": {
       "deckSnapshotId": "standard_standard_proteus_runner_hidden_sabotage_2026_05_25_1.0.0",
@@ -8969,7 +8971,9 @@
             "cardImplementationAbilityKey": "icebreaker_abilities_break_subroutine"
           }
         }
-      ]
+      ],
+      "rulesFormatId": "unlimited",
+      "rulesFormatRevision": "classic-2026-12-06"
     },
     "eventTail": [
       {
@@ -9754,7 +9758,7 @@
     },
     "planningStateIdentity": {
       "stateVersion": 26,
-      "sideSafePlanningFingerprint": "fnv1a:101f7506"
+      "sideSafePlanningFingerprint": "fnv1a:adf07b33"
     },
     "ownDeckSnapshot": {
       "deckSnapshotId": "standard_standard_proteus_runner_hidden_sabotage_2026_05_25_1.0.0",

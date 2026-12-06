@@ -741,11 +741,6 @@ export function buildCorpMainActions(
       definition.type === "asset" ||
       definition.type === "upgrade"
     ) {
-      if (
-        isUniqueCard(definition) &&
-        hasInstalledUniqueCardDefinition(state, "corp", definition.id)
-      )
-        continue;
       const rootRezOnInstall = rootInstallRezzesOnInstall(definition);
       const regionInstallCost = rootRezOnInstall
         ? rezCostForCard(state, id)

@@ -3544,7 +3544,9 @@
             ]
           }
         }
-      ]
+      ],
+      "rulesFormatId": "unlimited",
+      "rulesFormatRevision": "classic-2026-12-06"
     }
   }
 }

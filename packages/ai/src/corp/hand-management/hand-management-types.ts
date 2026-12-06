@@ -6,6 +6,7 @@ export type CorpHandManagementSignal = {
   parentNeedId?: string;
   punishDrawNeed?: CorpPunishDrawNeed;
   phase:
+    | "unique_cleanup"
     | "draw_for_plan"
     | "develop_card"
     | "resolve_hq_overflow"
@@ -22,6 +23,7 @@ export type CorpHandManagementSignal = {
     | "hand_archive_preparation"
     | "preserve_draw_horizon";
   sourceDefinitionIds?: number[];
+  uniqueCleanupChoice?: import("../../actions/unique-cleanup-facts").UniqueCleanupBinding;
   handArchiveChoiceBinding?: {
     actionId: string;
     choiceId: string;

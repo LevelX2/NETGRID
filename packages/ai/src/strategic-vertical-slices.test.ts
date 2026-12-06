@@ -121,9 +121,7 @@ describe("Deck strategy runtime vertical slices", () => {
         "plan_step_capability:pressure_rd_access",
       ]),
     );
-    expect(first.decisionDebug?.planId).toContain(
-      "pa90fufw9vc5bkshp96ztlryxl",
-    );
+    expect(first.decisionDebug?.planId).toContain("pa90fufw9vc5bkshp96ztlryxl");
     expect(second.evidence).toEqual(
       expect.arrayContaining([
         "plan_module:runner.pressure_central",
@@ -394,12 +392,7 @@ describe("Deck strategy runtime vertical slices", () => {
       ],
       credits: 1,
       gripOrHq: [expensiveIce],
-      servers: [
-        server("hq"),
-        server("rd"),
-        server("archives"),
-        server("r1"),
-      ],
+      servers: [server("hq"), server("rd"), server("archives"), server("r1")],
       targetVector: {
         kind: "coverage",
         evidence: ["dsr08:corp_ice_tax_unfunded"],
@@ -478,7 +471,9 @@ describe("Deck strategy runtime vertical slices", () => {
           actionType: "net_damage",
           damageType: "net",
           sourceTitle: "Dedicated Response Team",
-          sourceDefinitionId: syntheticCardDefinitionId("onr_v1_076_dedicated-response-team"),
+          sourceDefinitionId: syntheticCardDefinitionId(
+            "onr_v1_076_dedicated-response-team",
+          ),
         }),
       ],
       targetVector: {
@@ -599,6 +594,8 @@ function playerViewFor(params: {
 }): PlayerView {
   const runnerOwn = params.side === "runner";
   return {
+    rulesFormatId: "unlimited",
+    rulesFormatRevision: "classic-2026-12-06",
     stateVersion: 1,
     turnSerial: 0,
     side: params.side,
@@ -705,7 +702,8 @@ function visibleCard(
   const { type: _ignoredType, ...safeOverrides } = overrides;
   return {
     instanceId,
-    definitionId: overrides.definitionId ?? syntheticCardDefinitionId(instanceId),
+    definitionId:
+      overrides.definitionId ?? syntheticCardDefinitionId(instanceId),
     title: overrides.title ?? instanceId,
     owner,
     controller: owner,

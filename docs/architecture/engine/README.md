@@ -1,6 +1,6 @@
 # Engine-Architektur
 
-Stand: 2026-08-12
+Stand: 2026-12-06
 
 Dieser Ordner enthält nur die aktuell relevanten Architektur- und Strukturverträge der NETGRID Rules Engine. Abgeschlossene Extraktions-, Migrations-, Audit- und Remediation-Prozesse werden nicht als zweite Architekturhistorie konserviert; ihre Historie liegt in Git.
 
@@ -38,6 +38,22 @@ Dieser Ordner enthält nur die aktuell relevanten Architektur- und Strukturvertr
 - Replay, StateHash und Zufall bleiben deterministisch.
 - Kartenspezifische Autorenwahrheit liegt in der CardSpec; Engine-Verträge interpretieren deren mechanische Projektion generisch.
 - Fehlende oder mehrdeutige Bindungen scheitern fail-closed statt durch Legacy-Fallbacks kaschiert zu werden.
+
+## Klassische Formate und Unique
+
+`GameState` und `PlayerView` binden `rulesFormatId` und die Regelrevision.
+Der [Formatvertrag](../deck-library/format-validation.md) führt die drei
+klassischen Profile, ihre jeweils eigene Agenda-Policy und die Originalquellen.
+Formatabhängige Eigenschaften werden zustandsgebunden projiziert; die globale
+Kartendefinition wird dabei nicht verändert.
+
+Eine weitere Unique-Kopie wird regulär installiert und bezahlt. Danach bindet
+`game/checkpoints/unique-checkpoint.ts` die private Pflichtauswahl, welche
+installierte Kopie bleibt. Die normalen Lifecycle-Folgen gelten für die übrigen
+Kopien. Eine unterbrochene Auswahl behält ihre ursprüngliche `LegalAction`;
+der zuständige Owner prüft nach der Bereinigung die tatsächlich verbliebenen
+Ziele und Kosten erneut. `choiceContinuationOriginAction` ist ausschließlich
+aktionslokal und wird vor Zustandsprüfung und Hashbildung verbraucht.
 
 ## PlayerView-Stealquotes
 
@@ -158,7 +174,6 @@ Neue Dokumente gehören nur dauerhaft in diesen Ordner, wenn sie einen aktuellen
 
 Abgeschlossene Prozesspläne, Paketfortschritte, Statusaudits, Kartenfixes und Implementierungsreviews werden nach Abschluss und Referenzprüfung gelöscht. Git-Historie ersetzt diese Ausführungschronik.
 
-
 ### Asset-/Upgrade-Rez nach der letzten Corp-Aktion
 
 `turn/corp-main-actions.ts` bietet bezahlbare installierte Assets und Upgrades
@@ -180,14 +195,12 @@ Dasselbe gilt für die Sichtbarkeit beim Ersetzen einer Node durch eine Agenda.
 [Engine-Regressionstest](../../../packages/engine/src/index-tests/releases/card-release-smokes-v105k.test.ts)
 
 Das Originalregelbuch beschreibt das Überschreiben unter „Installing
-Corporation Cards“. Marc Schmalz von Wizards of the Coast bestätigte am
-30. Juli 1996 auf die Frage nach Node gegen Node, dass die Corp für das
+Corporation Cards“. Marc Schmalz von Wizards of the Coast bestätigte am 30. Juli 1996 auf die Frage nach Node gegen Node, dass die Corp für das
 Überschreiben keine Trash-Kosten zahlt.
 [Originalregelbuch von 1996](https://www.arasaka.de/content/introduction/playingrules/playingrules.html),
 [Netrunner-L 1996, LOG9607E, „Re: Trash Cost“](https://www.arasaka.de/content/download/mailinglist/nrlist1996.zip)
 
-Für das Originalspiel bestätigte TRC-Regelverantwortlicher Holger Janssen am
-7. September 2000, dass ein Upgrade eine Agenda oder Node beim Installieren
+Für das Originalspiel bestätigte TRC-Regelverantwortlicher Holger Janssen am 7. September 2000, dass ein Upgrade eine Agenda oder Node beim Installieren
 nur mit ausdrücklicher Kartenregel ersetzen darf.
 [Netrunner-L 2000, LOG0009A, „Re: Overwriting and Archives“](https://www.arasaka.de/content/download/mailinglist/nrlist2000.zip)
 

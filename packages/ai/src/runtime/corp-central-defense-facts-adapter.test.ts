@@ -29,6 +29,8 @@ function input(): AiDecisionInput {
   return {
     side: "corp",
     playerView: {
+      rulesFormatId: "unlimited",
+      rulesFormatRevision: "classic-2026-12-06",
       side: "corp",
       stateVersion: 8,
       turnSerial: 3,
@@ -400,9 +402,7 @@ describe("allocateCorpCentralDefenseFromAiFacts", () => {
       twoPointAgenda("two-b"),
     ];
     value.playerView.opponent.agendaPoints = 4;
-    value.ownDeckSnapshot.cards = [
-      { cardId: 406, quantity: 3 },
-    ];
+    value.ownDeckSnapshot.cards = [{ cardId: 406, quantity: 3 }];
     expect(
       allocateCorpCentralDefenseFromAiFacts({ input: value }),
     ).toMatchObject({

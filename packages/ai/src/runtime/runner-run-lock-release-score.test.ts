@@ -242,6 +242,8 @@ function input(releaseCredits = 2): AiDecisionInput {
     eventTail: [],
     legalActions: [releaseAction(releaseCredits)],
     playerView: {
+      rulesFormatId: "unlimited",
+      rulesFormatRevision: "classic-2026-12-06",
       stateVersion: 10,
       timingPoint: "runner_action.main",
       publicEvents: [],

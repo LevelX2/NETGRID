@@ -185,11 +185,13 @@ function applyLegalAction(
     });
     checkWinConditions(next);
     next.stateVersion = before + 1;
+    const choiceOrigin = next.choiceContinuationOriginAction ?? legalAction;
+    delete next.choiceContinuationOriginAction;
     if (next.pendingChoice) {
       next.pendingChoice.stateVersion = next.stateVersion;
       const continuation = choiceContinuation(
         next.pendingChoice,
-        legalAction,
+        choiceOrigin,
         next,
       );
       if (continuation) next.pendingChoice.continuation = continuation;

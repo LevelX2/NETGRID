@@ -13081,14 +13081,16 @@
       "jackOutLockedUntilEncounterEnds": false,
       "fatalDamageActiveForEncounter": false,
       "nextEncounterFatalDamage": 0
-    }
+    },
+    "rulesFormatId": "unlimited",
+    "rulesFormatRevision": "classic-2026-12-06"
   },
   "native": {
     "schemaVersion": "netgrid-ai-decision-checkpoint-replay-v1",
     "provenance": "reconstructed_from_persisted_decision_sources",
     "actor": "runner",
     "stateVersion": 145,
-    "stateHash": "fnv1a:d59c05d5",
+    "stateHash": "fnv1a:5a35da3e",
     "input": {
       "matchId": "match_1c6662ca5d937e6e",
       "side": "runner",
@@ -18272,7 +18274,9 @@
               "0"
             ]
           }
-        ]
+        ],
+        "rulesFormatId": "unlimited",
+        "rulesFormatRevision": "classic-2026-12-06"
       },
       "eventTail": [
         {
@@ -20667,7 +20671,7 @@
       },
       "planningStateIdentity": {
         "stateVersion": 145,
-        "sideSafePlanningFingerprint": "fnv1a:5d7d36d9"
+        "sideSafePlanningFingerprint": "fnv1a:987e24be"
       },
       "ownDeckSnapshot": {
         "deckSnapshotId": "standard_standard_runner_last_call_at_rd_1.0.0",
@@ -27782,5 +27786,6 @@
       "deckConsumersMatchPersistedProjection": true,
       "humanPrivateHandExcluded": true
     }
-  }
+  },
+  "testModel": {"kind":"controlled_current_rules_position","formatRevision":"classic-2026-12-06","sourceStateHashes":["fnv1a:d59c05d5"],"replayScope":"Native continuations start at this current-format position. provenance and sourceStateHashes refer to the unchanged original source; its prefix is not a replay of this position."}
 }

@@ -7,6 +7,8 @@ import {
 
 function state(): GameState {
   return {
+    rulesFormatId: "unlimited",
+    rulesFormatRevision: "classic-2026-12-06",
     stateVersion: 5,
     activeSide: "runner",
     phase: "runner_action_phase",

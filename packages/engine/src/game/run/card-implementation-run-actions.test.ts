@@ -25,6 +25,8 @@ function definition(id: number, title: string): CardDefinition {
 
 function makeState(options: { activeRun?: boolean } = {}): GameState {
   return {
+    rulesFormatId: "unlimited",
+    rulesFormatRevision: "classic-2026-12-06",
     stateVersion: 3,
     activeSide: "runner",
     phase: options.activeRun === false ? "runner_action_phase" : "run",

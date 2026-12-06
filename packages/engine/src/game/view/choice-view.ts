@@ -479,6 +479,12 @@ export function visibleChoiceCardForOption(
   );
   if (agendaPurgeCardId) return visibleOwnCard(state, agendaPurgeCardId);
   const cardId = option.value as CardInstanceId;
+  if (choice.source === "rules.unique_cleanup") {
+    const instance = state.cardInstances[cardId];
+    if (!instance || instance.owner !== choice.side)
+      throw Error("unique_choice_target_owner_invalid");
+    return visibleOwnCard(state, cardId);
+  }
   if (choice.source.startsWith("pre_access.top_rd_reorder_prefix:")) {
     const run = state.run;
     if (

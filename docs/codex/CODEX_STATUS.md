@@ -29,6 +29,15 @@ Es gibt derzeit keine dauerhaft führende monolithische Release-Roadmap. Aktuell
 
 Die Engine ist alleinige Regelautorität. UI, Server und KI reichen nur angebotene `LegalActions` ein; die Engine revalidiert Zustand, Kosten, Ziel, Choice und Legalität vor der Ausführung. Hidden-Info-Schutz, Replay, StateHash und seedbasierter Zufall bleiben verbindliche Grenzen.
 
+Unlimited, Revised Constructed und 1/15 sind als klassische Produktformate
+in Deckbibliothek, beiden Editoren, Auswahl, Lobby und Match gebunden.
+Die gemeinsame Prüfung bewertet jedes Format mit seiner eigenen Policy;
+ungültige Entwürfe bleiben speicherbar und ausgewählte ungültige Listen
+bleiben zur Korrektur sichtbar. Die ursprüngliche Unique-Auflösung erfolgt
+nach Installation und Kosten durch die Wahl der verbleibenden Kopie.
+Regeln, Originalquellen und aktuelle Schnittstellen führt der
+[Formatvertrag](../architecture/deck-library/format-validation.md).
+
 ## Engine und Karten
 
 Charon (636, MW-C10) ersetzt Drehkreuz / Turnstile in DE/EN und löst die

@@ -81,7 +81,10 @@ describe("account match-start preferences", () => {
       }),
     );
     expect(result.invalidDeckSlots).toEqual(["corp"]);
-    expect(result.preferences).not.toHaveProperty("corpDeck");
+    expect(result.preferences?.corpDeck).toEqual({
+      kind: "account",
+      cloudDeckId: copied.cloudDeckId,
+    });
   });
 
   it("preserves and restores the private preference record through SQLite backups", async () => {
@@ -176,6 +179,7 @@ function preference(
   overrides: Partial<AccountMatchStartPreferences> = {},
 ): AccountMatchStartPreferences {
   return {
+    rulesFormatId: "unlimited" as const,
     schemaVersion: ACCOUNT_MATCH_START_PREFERENCES_SCHEMA_VERSION,
     playMode: "human_vs_human",
     humanSideSelection: "random",

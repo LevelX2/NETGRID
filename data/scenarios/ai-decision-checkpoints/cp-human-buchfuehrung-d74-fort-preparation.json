@@ -6075,7 +6075,9 @@
           "visibility": "private_to_actor",
           "expiresAtStateVersion": 158
         }
-      ]
+      ],
+      "rulesFormatId": "unlimited",
+      "rulesFormatRevision": "classic-2026-12-06"
     },
     "eventTail": [
       {
@@ -8796,7 +8798,7 @@
     },
     "planningStateIdentity": {
       "stateVersion": 158,
-      "sideSafePlanningFingerprint": "fnv1a:5f767d2e"
+      "sideSafePlanningFingerprint": "fnv1a:bbba8ce5"
     },
     "observedTurnPlanAction": {
       "matchId": "match_a7e70fd6627eded4",
@@ -17862,11 +17864,11 @@
         "runtimeInstanceId": "corp-turn-planner-runtime-v1",
         "createdAtStateIdentity": {
           "stateVersion": 158,
-          "sideSafePlanningFingerprint": "fnv1a:5f767d2e"
+          "sideSafePlanningFingerprint": "fnv1a:bbba8ce5"
         },
         "lastValidatedStateIdentity": {
           "stateVersion": 158,
-          "sideSafePlanningFingerprint": "fnv1a:5f767d2e"
+          "sideSafePlanningFingerprint": "fnv1a:bbba8ce5"
         },
         "phases": [
           {
@@ -17973,7 +17975,7 @@
         "routeKey": "fnv1a:91ae009c",
         "stateIdentity": {
           "stateVersion": 158,
-          "sideSafePlanningFingerprint": "fnv1a:5f767d2e"
+          "sideSafePlanningFingerprint": "fnv1a:bbba8ce5"
         },
         "currentBinding": {
           "actionId": "cc.ck5.r1.ck5.0",

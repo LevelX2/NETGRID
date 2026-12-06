@@ -4,7 +4,7 @@
     "provenance": "reconstructed_from_persisted_decision_sources",
     "actor": "runner",
     "stateVersion": 96,
-    "stateHash": "fnv1a:9457b8c2",
+    "stateHash": "fnv1a:8e2a1a06",
     "input": {
       "matchId": "match_f6b94b039fa384ba",
       "side": "runner",
@@ -3615,7 +3615,9 @@
             "visibility": "private_to_actor",
             "expiresAtStateVersion": 96
           }
-        ]
+        ],
+        "rulesFormatId": "unlimited",
+        "rulesFormatRevision": "classic-2026-12-06"
       },
       "eventTail": [
         {
@@ -6199,7 +6201,7 @@
       },
       "planningStateIdentity": {
         "stateVersion": 96,
-        "sideSafePlanningFingerprint": "fnv1a:fcecad33"
+        "sideSafePlanningFingerprint": "fnv1a:61e64d62"
       },
       "ownDeckSnapshot": {
         "deckSnapshotId": "standard_standard_proteus_runner_breaker_lab_2026_05_25_1.1.0",
@@ -23759,7 +23761,9 @@
       "corpStartOfTurnResolvedSourceIds": [],
       "pdcaUsedSourceIdsThisTurn": []
     },
-    "turnSerial": 15
+    "turnSerial": 15,
+    "rulesFormatId": "unlimited",
+    "rulesFormatRevision": "classic-2026-12-06"
   },
   "sourceCommit": "5c49bf245d5a0229c112a471875ac7ffd4525af0",
   "game": 1,
@@ -23768,5 +23772,6 @@
   "matchId": "match_f6b94b039fa384ba",
   "checkedStates": 97,
   "rngCommands": [],
-  "originalAppliedPrefix": 96
+  "originalAppliedPrefix": 96,
+  "testModel": {"kind":"controlled_current_rules_position","formatRevision":"classic-2026-12-06","sourceStateHashes":["fnv1a:9457b8c2"],"replayScope":"Native continuations start at this current-format position. provenance and sourceStateHashes refer to the unchanged original source; its prefix is not a replay of this position."}
 }

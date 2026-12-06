@@ -1,3 +1,4 @@
+import { isRulesFormatId } from "@netgrid/shared";
 import {
   createServer,
   type IncomingMessage,
@@ -186,6 +187,10 @@ type ClientWsMessage =
   | { type: "accept_undo"; payload: { undoRequestId: string } }
   | { type: "decline_undo"; payload: { undoRequestId: string } }
   | { type: "set_ready"; payload: { ready: boolean } }
+  | {
+      type: "set_lobby_rules_format";
+      payload: { rulesFormatId: import("@netgrid/shared").RulesFormatId };
+    }
   | { type: "cancel_countdown"; payload: Record<string, never> }
   | { type: "send_lobby_chat"; payload: { text: string } }
   | { type: "player_clock_presence"; payload: { visible: boolean } }
@@ -383,7 +388,8 @@ export class NetgridRealtimeServer {
       if (!result) return;
       if ("error" in result) sendUserError(socket, result.error);
       else if ("finished" in result) sendBootstrap(socket, result.finished);
-      else send(socket, { type: "player_clock_update", payload: result.update });
+      else
+        send(socket, { type: "player_clock_update", payload: result.update });
       return;
     }
 
@@ -408,6 +414,17 @@ export class NetgridRealtimeServer {
       return;
     }
 
+    if (message.type === "set_lobby_rules_format") {
+      await this.handleLobbyOperation(
+        this.service.setLobbyRulesFormat({
+          matchId: context.matchId,
+          side: context.side,
+          sessionToken: context.sessionToken,
+          rulesFormatId: message.payload.rulesFormatId,
+        }),
+      );
+      return;
+    }
     if (message.type === "set_ready") {
       await this.handleLobbyOperation(
         this.service.setLobbyReady({
@@ -3028,21 +3045,39 @@ async function routeHttp(
     }
 
     const privateReplayProofRoute =
-      /^\/api\/storage\/maintenance\/matches\/([^/]+)\/private-replay-proof$/.exec(url.pathname);
+      /^\/api\/storage\/maintenance\/matches\/([^/]+)\/private-replay-proof$/.exec(
+        url.pathname,
+      );
     if (privateReplayProofRoute && request.method === "GET") {
-      if (!isLocalProductProfile(deploymentConfig) ||
-          !isMaintenanceClientAddressAllowed(request.socket.remoteAddress)) {
-        sendJson(response, 403, { error: { code: "private_replay_proof_local_only" } });
+      if (
+        !isLocalProductProfile(deploymentConfig) ||
+        !isMaintenanceClientAddressAllowed(request.socket.remoteAddress)
+      ) {
+        sendJson(response, 403, {
+          error: { code: "private_replay_proof_local_only" },
+        });
         return;
       }
-      if (!checkRateLimit(response, rateLimiter, "token_probe", request,
-        deploymentConfig, `storage-private-replay-proof:${privateReplayProofRoute[1]}`)) return;
+      if (
+        !checkRateLimit(
+          response,
+          rateLimiter,
+          "token_probe",
+          request,
+          deploymentConfig,
+          `storage-private-replay-proof:${privateReplayProofRoute[1]}`,
+        )
+      )
+        return;
       const proof = await service.storageMaintenancePrivateReplayProof(
         decodeURIComponent(privateReplayProofRoute[1] ?? ""),
       );
       response.setHeader("cache-control", "no-store");
-      sendJson(response, !proof ? 404 : proof.status === "available" ? 200 : 409,
-        proof ?? { error: { code: "not_found" } });
+      sendJson(
+        response,
+        !proof ? 404 : proof.status === "available" ? 200 : 409,
+        proof ?? { error: { code: "not_found" } },
+      );
       return;
     }
 
@@ -3585,6 +3620,22 @@ async function routeHttp(
           MultiplayerService["createMatch"]
         >[0]["settings"] = {};
         nextSettings.agendaPointsToWin = 7;
+        if (
+          "rulesFormatId" in settings &&
+          !isRulesFormatId(settings.rulesFormatId)
+        ) {
+          sendJson(
+            response,
+            400,
+            apiUserErrorPayload({
+              code: "bad_request",
+              diagnosticCode: "rules_format_invalid",
+            }),
+          );
+          return;
+        }
+        if (isRulesFormatId(settings.rulesFormatId))
+          nextSettings.rulesFormatId = settings.rulesFormatId;
         if (
           settings.matchFormat === "rules_match" ||
           settings.matchFormat === "two_game_side_swap" ||
@@ -4225,7 +4276,9 @@ async function routeHttp(
         if (advanced.ok) {
           sendJson(response, 200, {
             ok: true,
-            requesterPayload: localeNeutralServiceResult(advanced.requesterPayload),
+            requesterPayload: localeNeutralServiceResult(
+              advanced.requesterPayload,
+            ),
             ...(advanced.publicEvent
               ? { publicEvent: advanced.publicEvent }
               : {}),
@@ -4642,7 +4695,10 @@ function sendBootstrap(
   }
   send(socket, {
     type: "state_update",
-    payload: { ...payload, playerView: buildMatchPlayerOffer(payload.playerView) },
+    payload: {
+      ...payload,
+      playerView: buildMatchPlayerOffer(payload.playerView),
+    },
   });
 }
 
@@ -4698,10 +4754,11 @@ function apiUserErrorPayload(error: {
 }
 
 function localeNeutralServiceResult<T>(result: T): T | Record<string, unknown> {
-  if (!result || typeof result !== "object")
-    return result;
-  const { opponentPayload: _opponentPayload, ...record } =
-    result as Record<string, unknown>;
+  if (!result || typeof result !== "object") return result;
+  const { opponentPayload: _opponentPayload, ...record } = result as Record<
+    string,
+    unknown
+  >;
   if (record.playerView)
     record.playerView = buildMatchPlayerOffer(record.playerView as PlayerView);
   for (const key of ["actorPayload", "requesterPayload", "payload"] as const) {
@@ -4736,10 +4793,8 @@ function localeNeutralServiceResult<T>(result: T): T | Record<string, unknown> {
 function parseWsMessage(raw: string): ClientWsMessage | null {
   try {
     const parsed = JSON.parse(raw) as ClientWsMessage;
-    if (
-      typeof parsed?.type !== "string" ||
-      !isMessageRecord(parsed.payload)
-    ) return null;
+    if (typeof parsed?.type !== "string" || !isMessageRecord(parsed.payload))
+      return null;
     if (
       parsed.type === "player_clock_presence" &&
       (typeof parsed.payload.visible !== "boolean" ||
@@ -5187,8 +5242,11 @@ function accountDeckInputFromBody(value: unknown): AccountDeckDraftInput {
   if (!value || typeof value !== "object")
     throw new AccountDeckError("account_deck_input_invalid");
   const body = value as Record<string, unknown>;
-  if ((body.side !== "runner" && body.side !== "corp") ||
-      typeof body.identityCardId !== "number" || !Array.isArray(body.cards))
+  if (
+    (body.side !== "runner" && body.side !== "corp") ||
+    typeof body.identityCardId !== "number" ||
+    !Array.isArray(body.cards)
+  )
     throw new AccountDeckError("account_deck_input_invalid");
   return {
     name: typeof body.name === "string" ? body.name : "",
@@ -5207,7 +5265,10 @@ function accountDeckInputFromBody(value: unknown): AccountDeckDraftInput {
       ? { formatProfileVersion: body.formatProfileVersion }
       : {}),
     cards: body.cards.map((entry) => {
-      const card = entry && typeof entry === "object" ? (entry as Record<string, unknown>) : {};
+      const card =
+        entry && typeof entry === "object"
+          ? (entry as Record<string, unknown>)
+          : {};
       if (typeof card.cardId !== "number" || typeof card.quantity !== "number")
         throw new AccountDeckError("account_deck_input_invalid");
       return { cardId: card.cardId, quantity: card.quantity };

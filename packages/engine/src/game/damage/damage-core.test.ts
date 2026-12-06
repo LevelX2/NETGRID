@@ -860,6 +860,8 @@ function minimalState(input: {
   runnerGrip: CardInstanceId[];
 }): GameState {
   return {
+    rulesFormatId: "unlimited",
+    rulesFormatRevision: "classic-2026-12-06",
     matchId: "match_1",
     stateVersion: 1,
     turnSerial: 0,

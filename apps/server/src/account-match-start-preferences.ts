@@ -1,21 +1,18 @@
+import { isRulesFormatId } from "@netgrid/shared";
 import { createRuntimeCardsById } from "@netgrid/catalog";
-import type { DeckSnapshot } from "@netgrid/decks";
 import {
-  isApiMatchCardPool,
-  matchCardPoolIncludes,
-  type CardDefinitionId,
-} from "@netgrid/shared";
+  classicFormatProfile,
+  validateEditableDeck,
+  type EditableDeck,
+} from "@netgrid/decks";
+import { isApiMatchCardPool } from "@netgrid/shared";
 import type { DatabaseSync } from "node:sqlite";
 import type {
   AiDifficulty,
   ApiMatchCardPool,
   TraceRulesProfile,
 } from "@netgrid/shared";
-import {
-  AccountDeckError,
-  AccountDeckService,
-  type StandardDeckCatalogEntry,
-} from "./account-decks";
+import { AccountDeckError, AccountDeckService } from "./account-decks";
 import {
   openSqliteAccountDatabase,
   runSqliteStorageOperation,
@@ -39,6 +36,7 @@ export type AccountMatchStartPreferences = Readonly<{
   matchFormat: "rules_match" | "two_game_side_swap" | "fixed_pairing_repeat";
   seriesGamesPlanned: 2 | 3 | 4 | 5 | 6;
   matchCardPool: ApiMatchCardPool;
+  rulesFormatId: import("@netgrid/shared").RulesFormatId;
   traceRulesProfile?: TraceRulesProfile;
   runnerDifficulty: AiDifficulty;
   corpDifficulty: AiDifficulty;
@@ -215,29 +213,20 @@ export class AccountMatchStartPreferenceService {
       accountId,
       "runner",
       preferences.matchCardPool,
+      preferences.rulesFormatId,
       preferences.runnerDeck,
     );
     const corpDeck = await this.usableDeckSelection(
       accountId,
       "corp",
       preferences.matchCardPool,
+      preferences.rulesFormatId,
       preferences.corpDeck,
     );
     if (preferences.runnerDeck && !runnerDeck) invalidDeckSlots.push("runner");
     if (preferences.corpDeck && !corpDeck) invalidDeckSlots.push("corp");
-    const {
-      runnerDeck: _storedRunnerDeck,
-      corpDeck: _storedCorpDeck,
-      ...basePreferences
-    } = preferences;
-    void _storedRunnerDeck;
-    void _storedCorpDeck;
     return {
-      preferences: {
-        ...basePreferences,
-        ...(runnerDeck ? { runnerDeck } : {}),
-        ...(corpDeck ? { corpDeck } : {}),
-      },
+      preferences: clone(preferences),
       invalidDeckSlots,
     };
   }
@@ -246,6 +235,7 @@ export class AccountMatchStartPreferenceService {
     accountId: string,
     side: "runner" | "corp",
     cardPool: ApiMatchCardPool,
+    rulesFormatId: import("@netgrid/shared").RulesFormatId,
     selection: AccountMatchStartDeckSelection | undefined,
   ): Promise<AccountMatchStartDeckSelection | undefined> {
     if (!selection || selection.kind === "random_standard") return selection;
@@ -254,15 +244,26 @@ export class AccountMatchStartPreferenceService {
         const standard = this.accountDecks.getStandard(
           selection.standardDeckId,
         );
-        return standardDeckMatches(standard, side, cardPool)
+        return deckMatches(
+          {
+            ...standard,
+            deckId: standard.standardDeckId,
+            deckVersion: standard.version,
+            createdAt: "",
+            updatedAt: "",
+          },
+          side,
+          cardPool,
+          rulesFormatId,
+        )
           ? selection
           : undefined;
       }
-      const accountDeck = await this.accountDecks.snapshot(
+      const accountDeck = await this.accountDecks.get(
         accountId,
         selection.cloudDeckId,
       );
-      return accountDeckMatches(accountDeck, side, cardPool)
+      return deckMatches(accountDeck.deck, side, cardPool, rulesFormatId)
         ? selection
         : undefined;
     } catch (error) {
@@ -284,6 +285,7 @@ export function parseAccountMatchStartPreferences(
     !isMatchFormat(record.matchFormat) ||
     !isSeriesGamesPlanned(record.seriesGamesPlanned) ||
     !isApiMatchCardPool(record.matchCardPool) ||
+    !isRulesFormatId(record.rulesFormatId) ||
     (record.traceRulesProfile !== undefined &&
       !isTraceRulesProfile(record.traceRulesProfile)) ||
     !isAiDifficulty(record.runnerDifficulty) ||
@@ -308,6 +310,7 @@ export function parseAccountMatchStartPreferences(
     matchFormat: record.matchFormat,
     seriesGamesPlanned: record.seriesGamesPlanned,
     matchCardPool: record.matchCardPool,
+    rulesFormatId: record.rulesFormatId,
     traceRulesProfile: isTraceRulesProfile(record.traceRulesProfile)
       ? record.traceRulesProfile
       : "modern_open",
@@ -338,58 +341,20 @@ function deckSelectionFrom(
   );
 }
 
-function accountDeckMatches(
-  snapshot: DeckSnapshot,
+function deckMatches(
+  deck: EditableDeck,
   side: "runner" | "corp",
   cardPool: ApiMatchCardPool,
+  rulesFormatId: import("@netgrid/shared").RulesFormatId,
 ): boolean {
   return (
-    snapshot.validation.ok &&
-    snapshot.side === side &&
-    deckMatchesCardPool(snapshot, cardPool)
+    deck.side === side &&
+    validateEditableDeck(deck, {
+      cardsById,
+      profile: classicFormatProfile(rulesFormatId),
+      matchCardPool: cardPool,
+    }).ok
   );
-}
-
-function standardDeckMatches(
-  record: StandardDeckCatalogEntry,
-  side: "runner" | "corp",
-  cardPool: ApiMatchCardPool,
-): boolean {
-  return record.side === side && deckMatchesCardPool(record, cardPool);
-}
-
-function deckMatchesCardPool(
-  deck: {
-    formatProfileId: string;
-    cards: readonly { cardId: CardDefinitionId }[];
-  },
-  cardPool: ApiMatchCardPool,
-): boolean {
-  const hasClassic = matchCardPoolIncludes(cardPool, "classic");
-  const hasProteus = matchCardPoolIncludes(cardPool, "proteus");
-  if (
-    deck.formatProfileId === "netgrid_private_local_classic_playtest_v1" &&
-    !hasClassic
-  )
-    return false;
-  if (
-    deck.formatProfileId === "netgrid_private_local_proteus_playtest_v1" &&
-    !hasProteus
-  )
-    return false;
-  if (
-    deck.formatProfileId ===
-      "netgrid_private_local_classic_proteus_playtest_v1" &&
-    (!hasClassic || !hasProteus)
-  )
-    return false;
-  return deck.cards.every((entry) => {
-    const card = cardsById[entry.cardId];
-    return (
-      card !== undefined &&
-      (card.setId === "system" || matchCardPoolIncludes(cardPool, card.setId))
-    );
-  });
 }
 
 function recordFrom(value: unknown): Record<string, unknown> {

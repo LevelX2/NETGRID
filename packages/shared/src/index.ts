@@ -1,4 +1,5 @@
 import type { RunnerProgramTrashQuote } from "./runner-program-trash-quote";
+export * from "./rules-format";
 export {
   CORP_ACTION_RISK_VERSION,
   type CorpActionRiskProjection,
@@ -1127,6 +1128,7 @@ export type ChoiceKind =
   | "confirm";
 
 export type ChoicePresentationKey =
+  | "unique_cleanup"
   | "hosted_credit_withdrawal"
   | "turn_start_order"
   | "corp_scored_ice_install"
@@ -1766,6 +1768,7 @@ export type TraceRulesProfile =
 export const DEFAULT_TRACE_RULES_PROFILE: TraceRulesProfile = "modern_open";
 
 export type CreateGameConfig = {
+  rulesFormatId?: import("./rules-format").RulesFormatId;
   matchId?: string;
   seed?: string;
   baseline?: RulesBaseline;
@@ -2864,6 +2867,18 @@ export type RunnerDelayedEffectInstance = {
 };
 
 export type GameState = {
+  rulesFormatId: import("./rules-format").RulesFormatId;
+  rulesFormatRevision: string;
+  uniqueCleanup?: {
+    originActionId: string;
+    originAction: LegalAction;
+    side: Side;
+    definitionId: CardDefinitionId;
+    candidateIds: CardInstanceId[];
+    suspendedChoice?: ChoiceRequest;
+  };
+  /** Private, action-local provenance when a mandatory rule checkpoint resumes a choice. Cleared before commit. */
+  choiceContinuationOriginAction?: LegalAction;
   /** Fort successes in the current and last completed Runner turn.
    * Null distinguishes a turn that does not exist from one without successes.
    * Collapsed forts are removed before their IDs can be reused.
@@ -5590,6 +5605,8 @@ export type VisibleTraceState = {
 };
 
 export type PlayerView = {
+  rulesFormatId: import("./rules-format").RulesFormatId;
+  rulesFormatRevision: string;
   /** Public baseline next-turn clicks available for credits, reserving one run.
    * Excludes optional income, extra-action cards and unseen draws. */
   runnerNextTurnCreditClicks?: number;
@@ -8033,9 +8050,13 @@ function isAiTurnPlanningDebugHead(value: unknown): boolean {
     ].every((field) => typeof candidate[field] === "string") &&
     (candidate.executorPlanInstanceId === undefined ||
       typeof candidate.executorPlanInstanceId === "string") &&
-    (candidate.scoreWindow === undefined || candidate.scoreWindow === "same_turn_closeout" || candidate.scoreWindow === "after_runner_response") &&
-    (candidate.ownsCurrentTurnScoreBudget === undefined || candidate.ownsCurrentTurnScoreBudget === true) &&
-    (candidate.currentObservationQuote === undefined || candidate.currentObservationQuote === true) &&
+    (candidate.scoreWindow === undefined ||
+      candidate.scoreWindow === "same_turn_closeout" ||
+      candidate.scoreWindow === "after_runner_response") &&
+    (candidate.ownsCurrentTurnScoreBudget === undefined ||
+      candidate.ownsCurrentTurnScoreBudget === true) &&
+    (candidate.currentObservationQuote === undefined ||
+      candidate.currentObservationQuote === true) &&
     typeof candidate.witnessValid === "boolean" &&
     (candidate.selectedInLine === undefined ||
       typeof candidate.selectedInLine === "boolean") &&

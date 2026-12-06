@@ -5516,6 +5516,10 @@ function deriveRoles(
 ): string[] {
   const roles = new Set<string>();
   const engine = entry.planning.engine;
+  const { unique, ...withoutUnique } = engine;
+  const unconditionalRoleEngine = unique?.onlyInFormats
+    ? withoutUnique
+    : engine;
   const cardType = entry.facts.type;
   if (engine.relativeIce?.dynamicTraceSubroutines !== undefined)
     for (const role of ["ice", "tag_ice"]) roles.add(role);
@@ -5768,7 +5772,7 @@ function deriveRoles(
     for (const role of ["economy", "resource"]) roles.add(role);
   if (usesClosedExtendedMechanicalProfile(entry)) {
     if (
-      hasExtendedHintFamily(engine) &&
+      hasExtendedHintFamily(unconditionalRoleEngine) &&
       (cardType === "asset" ||
         cardType === "event" ||
         cardType === "operation" ||
@@ -5906,7 +5910,11 @@ function deriveRoles(
       )
         roles.add("noisy");
     }
-    if (engine.unique !== undefined && cardType !== "resource")
+    if (
+      engine.unique !== undefined &&
+      engine.unique.onlyInFormats === undefined &&
+      cardType !== "resource"
+    )
       roles.add("unique");
     if (
       engine.scoredAgenda?.kind ===

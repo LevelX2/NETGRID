@@ -480,6 +480,8 @@ function qualitativeCentralRouteFixture(): {
       side: "corp",
       legalActions: [action],
       playerView: {
+        rulesFormatId: "unlimited",
+        rulesFormatRevision: "classic-2026-12-06",
         stateVersion,
         timingPoint: "corp_action.main",
         turnSerial: 1,
@@ -596,6 +598,8 @@ function layeredRemoteFixture(
     side: "corp",
     legalActions: [action],
     playerView: {
+      rulesFormatId: "unlimited",
+      rulesFormatRevision: "classic-2026-12-06",
       stateVersion,
       timingPoint: "corp_action.main",
       agendaPointsToWin: 7,

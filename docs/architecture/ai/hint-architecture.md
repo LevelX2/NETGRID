@@ -301,3 +301,12 @@ Aktion umgedeutet. Die produktiven Karten-/Aktionsprofile konsumieren diese
 Fakten; daraus folgt weder ein garantierter sofortiger Abschluss noch eine
 zusätzliche Auswahlbehörde. Bedingte Runfolgen und mehrzügiger Virenaufbau
 benötigen weiterhin ihren eigenen vollständig gebundenen Bedarf und Payoff.
+
+## Formatabhängige Unique-Eigenschaften
+
+`engine.unique.onlyInFormats` bleibt im statischen Hint als erforderliche
+Engine-Mechanik erkennbar. Daraus entstehen keine unbedingten `unique`- oder
+Kartenart-Rollen. Die tatsächlich aktive Unique-Eigenschaft stammt aus der
+Engine-Projektion für das aktuelle Matchformat. Gedrucktes, unbedingtes
+Unique behält seine vorhandene Hint-Semantik; der Compiler benötigt dafür
+keine Kartennamen oder Listen einzelner Karten.

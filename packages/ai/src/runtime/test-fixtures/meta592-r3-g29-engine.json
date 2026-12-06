@@ -8258,6 +8258,8 @@
       "visibility": "hidden_info_barrier",
       "sourceCardInstanceId": "c1zn",
       "sourceCardDefinitionId": 322
-    }
+    },
+    "rulesFormatId": "unlimited",
+    "rulesFormatRevision": "classic-2026-12-06"
   }
 }

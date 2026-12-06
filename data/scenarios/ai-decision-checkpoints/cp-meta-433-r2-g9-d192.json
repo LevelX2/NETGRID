@@ -5551,7 +5551,9 @@
             "serverLabel": "R&D"
           }
         }
-      ]
+      ],
+      "rulesFormatId": "unlimited",
+      "rulesFormatRevision": "classic-2026-12-06"
     },
     "eventTail": [
       {
@@ -7603,7 +7605,7 @@
     },
     "planningStateIdentity": {
       "stateVersion": 191,
-      "sideSafePlanningFingerprint": "fnv1a:d3806da8"
+      "sideSafePlanningFingerprint": "fnv1a:dd06ae75"
     },
     "ownDeckSnapshot": {
       "deckSnapshotId": "standard_standard_proteus_runner_breaker_lab_2026_05_25_1.1.0",

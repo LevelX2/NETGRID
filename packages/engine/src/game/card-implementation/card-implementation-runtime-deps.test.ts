@@ -22,6 +22,8 @@ const sourceDefinitionId = 2523707740 as CardDefinitionId;
 
 function state(): GameState {
   return {
+    rulesFormatId: "unlimited",
+    rulesFormatRevision: "classic-2026-12-06",
     matchId: "match",
     stateVersion: 10,
     activeSide: "runner",

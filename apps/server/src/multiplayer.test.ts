@@ -1,6 +1,8 @@
 import {
   isCardDefinitionId,
   PLAYER_CLOCK_VISIBILITY_LEASE_MS,
+  RULES_FORMAT_REVISION,
+  matchCardPoolFromAddons,
   type ApiJoinMatchResponse,
   type ApiSidePayload,
   type CardDefinitionId,
@@ -27,6 +29,11 @@ import { describe, expect, it, vi } from "vitest";
 import { WebSocket } from "ws";
 import snapshotsData from "../../../data/decks/deck-snapshots-0.6.json";
 import snapshotsData08 from "../../../data/decks/deck-snapshots-0.8.json";
+import { standardDeckCatalogData } from "@netgrid/runtime-data/standard-decks";
+import {
+  PRODUCT_DEFAULT_RUNNER_SNAPSHOT_ID,
+  PRODUCT_DEFAULT_CORP_SNAPSHOT_ID,
+} from "@netgrid/runtime-data/product-default-decks";
 import profilesData08 from "../../../data/decks/deck-format-profiles-0.8.json";
 import {
   beliefStateInvariantSignature,
@@ -41,6 +48,7 @@ import {
 import { createRuntimeCardsById } from "@netgrid/catalog";
 import {
   computeDeckHash,
+  classicFormatProfile,
   createDeckSnapshot,
   type DeckFormatProfile,
   type DeckSnapshot,
@@ -167,16 +175,16 @@ function expectCurrentRulesBaseline(state: Pick<GameState, "baseline">): void {
 }
 
 describe("trace rule profile setup", () => {
-  it("requires explicit service-level permission for test-card snapshots", async () => {
+  it("requires test-card permission and still enforces classical deck legality", async () => {
     const input = {
       hostSide: "runner" as const,
       seed: "service-test-card-gate",
       participantADecks: {
-        runnerDeckSnapshotId: "demo_runner_008_snapshot_v0_8",
+        runnerDeckSnapshotId: "standard_standard_runner_bit_denial_lock_1.1.0",
         corpDeckSnapshotId: "demo_corp_008_snapshot_v0_8",
       },
       participantBDecks: {
-        runnerDeckSnapshotId: "demo_runner_008_snapshot_v0_8",
+        runnerDeckSnapshotId: "standard_standard_runner_bit_denial_lock_1.1.0",
         corpDeckSnapshotId: "demo_corp_008_snapshot_v0_8",
       },
     };
@@ -190,7 +198,7 @@ describe("trace rule profile setup", () => {
       new RuntimeMultiplayerService(new InMemoryMatchStorage(), {
         allowTestCards: true,
       }).createMatch(input),
-    ).resolves.toMatchObject({ hostSide: "runner" });
+    ).rejects.toThrow("deck_snapshot_format_invalid");
   });
 
   it("persists an explicit profile into match settings, GameState and PlayerView", async () => {
@@ -227,8 +235,8 @@ describe("trace rule profile setup", () => {
       hostSide: "runner",
       seed: "trace-profile-default",
       participantADecks: {
-        runnerDeckSnapshotId: "demo_runner_008_snapshot_v0_8",
-        corpDeckSnapshotId: "demo_corp_001_snapshot_v0_6",
+        runnerDeckSnapshotId: "standard_standard_runner_bit_denial_lock_1.1.0",
+        corpDeckSnapshotId: "standard_standard_corp_cheap_bag_tricks_1.1.0",
       },
     });
 
@@ -1134,8 +1142,8 @@ describe("Invite and lobby redaction harness", () => {
       seed: "invite-lobby-redaction-harness",
       mode: "human_vs_human",
       participantADecks: {
-        runnerDeckSnapshotId: "demo_runner_008_snapshot_v0_8",
-        corpDeckSnapshotId: "demo_corp_001_snapshot_v0_6",
+        runnerDeckSnapshotId: "standard_standard_runner_bit_denial_lock_1.1.0",
+        corpDeckSnapshotId: "standard_standard_corp_cheap_bag_tricks_1.1.0",
       },
     });
     const joinToken = new URL(created.joinUrl ?? "").searchParams.get(
@@ -1170,8 +1178,8 @@ describe("Invite and lobby redaction harness", () => {
     const joined = await service.joinMatch(created.matchId, {
       token: joinToken,
       displayName: "Joiner",
-      runnerDeckSnapshotId: "demo_runner_008_snapshot_v0_8",
-      corpDeckSnapshotId: "demo_corp_008_snapshot_v0_8",
+      runnerDeckSnapshotId: "standard_standard_runner_bit_denial_lock_1.1.0",
+      corpDeckSnapshot: matchSnapshotFixture("demo_corp_008_snapshot_v0_8"),
     });
     expect("error" in joined).toBe(false);
     if ("error" in joined) throw new Error(joined.error.message);
@@ -1706,7 +1714,9 @@ describe("Backend 0.5 private storage maintenance", () => {
         { afterDecisionIndex: index?.[0]?.decisionIndex ?? 0 },
       );
     expect(
-      cursorIndex?.some((entry) => entry.decisionIndex === index?.[0]?.decisionIndex),
+      cursorIndex?.some(
+        (entry) => entry.decisionIndex === index?.[0]?.decisionIndex,
+      ),
     ).toBe(false);
     const details = await Promise.all(
       (index ?? []).map((entry) =>
@@ -1782,15 +1792,20 @@ describe("Backend 0.5 private storage maintenance", () => {
       expect(cursorResponse.status).toBe(200);
       expect(
         cursorBody.traces?.some(
-          (entry) => entry.decisionIndex === httpIndex.traces?.[0]?.decisionIndex,
+          (entry) =>
+            entry.decisionIndex === httpIndex.traces?.[0]?.decisionIndex,
         ),
       ).toBe(false);
       const decisionIndex = httpIndex.traces?.[0]?.decisionIndex;
       const decisionTracePath = (matchId: string) =>
         `/api/storage/maintenance/ai-decision-traces/matches/${encodeURIComponent(matchId)}/decisions/${decisionIndex}`;
-      const detailResponse = await maintenance.request(decisionTracePath(traced.matchId));
+      const detailResponse = await maintenance.request(
+        decisionTracePath(traced.matchId),
+      );
       expect(detailResponse.status).toBe(200);
-      const missingTraceResponse = await maintenance.request(decisionTracePath(untraced.matchId));
+      const missingTraceResponse = await maintenance.request(
+        decisionTracePath(untraced.matchId),
+      );
       expect(missingTraceResponse.status).toBe(404);
       const httpDetail = (await detailResponse.json()) as {
         detail?: {
@@ -3593,7 +3608,11 @@ describe("V1.0.8 SQLite storage and backup hardening", () => {
     record.gameState.runnerTurnFlags!.runAttemptsThisGame = 1;
     record.aiDecisionTraces = [
       ...traces,
-      { ...traces.at(-1)!, decisionIndex: 121, traceJson: { marker: "latest-at-event" } },
+      {
+        ...traces.at(-1)!,
+        decisionIndex: 121,
+        traceJson: { marker: "latest-at-event" },
+      },
     ];
     record.actionReceipts = Array.from({ length: 12 }, (_, index) => ({
       idempotencyKey: `receipt-${index}`,
@@ -3644,11 +3663,15 @@ describe("V1.0.8 SQLite storage and backup hardening", () => {
     expect(runCountForResult(bounded.gameState)).toBe(1);
     expect(stolenAgendaCountForResult(full.eventLog)).toBe(1);
     expect(publicEventHistorySummary(bounded).stolenAgendaCount).toBe(1);
-    expect(bounded.gameState.eventLog).toEqual(full.gameState.eventLog.slice(-SIDE_PAYLOAD_EVENT_TAIL_LIMIT));
+    expect(bounded.gameState.eventLog).toEqual(
+      full.gameState.eventLog.slice(-SIDE_PAYLOAD_EVENT_TAIL_LIMIT),
+    );
     expect(bounded.aiDecisionTraces).toHaveLength(
       SIDE_PAYLOAD_EVENT_TAIL_LIMIT,
     );
-    expect(bounded.aiDecisionTraces?.at(-1)?.traceJson.marker).toBe("latest-at-event");
+    expect(bounded.aiDecisionTraces?.at(-1)?.traceJson.marker).toBe(
+      "latest-at-event",
+    );
     expect(JSON.stringify(bounded.aiDecisionTraces)).not.toContain(
       "EARLY_TRACE_SENTINEL",
     );
@@ -3656,25 +3679,43 @@ describe("V1.0.8 SQLite storage and backup hardening", () => {
       bounded.actionReceipts.map((receipt) => receipt.idempotencyKey),
     ).toEqual(["receipt-4"]);
     expect(bounded.stateSnapshots).toEqual([]);
-    await expect(storage.save(bounded)).rejects.toMatchObject({ code: "stored_match_invalid" });
+    await expect(storage.save(bounded)).rejects.toMatchObject({
+      code: "stored_match_invalid",
+    });
     const tamperedPrefix = structuredClone(bounded);
     tamperedPrefix.publicHistoryPrefix!.actionCount += 1;
-    await expect(storage.saveActionDelta(tamperedPrefix)).rejects.toMatchObject({ code: "action_persistence_conflict" });
-    expect((await storage.load(record.match.matchId))?.eventLog).toEqual(full.eventLog);
+    await expect(storage.saveActionDelta(tamperedPrefix)).rejects.toMatchObject(
+      { code: "action_persistence_conflict" },
+    );
+    expect((await storage.load(record.match.matchId))?.eventLog).toEqual(
+      full.eventLog,
+    );
     const historyDb = new DatabaseSync(dbPath);
     try {
       const firstIndex = full.eventLog.length - SIDE_PAYLOAD_EVENT_TAIL_LIMIT;
-      const row = historyDb.prepare("SELECT history_json AS historyJson FROM events WHERE match_id = ? AND event_index = ?")
+      const row = historyDb
+        .prepare(
+          "SELECT history_json AS historyJson FROM events WHERE match_id = ? AND event_index = ?",
+        )
         .get(record.match.matchId, firstIndex) as { historyJson: string };
       const invalidHistory = JSON.parse(row.historyJson);
       invalidHistory.before.chronicle.turnNumber = 0;
-      historyDb.prepare("UPDATE events SET history_json = ? WHERE match_id = ? AND event_index = ?")
+      historyDb
+        .prepare(
+          "UPDATE events SET history_json = ? WHERE match_id = ? AND event_index = ?",
+        )
         .run(JSON.stringify(invalidHistory), record.match.matchId, firstIndex);
-      await expect(storage.loadForAction(record.match.matchId, { side: "runner" }))
-        .rejects.toMatchObject({ code: "stored_match_invalid" });
-      historyDb.prepare("UPDATE events SET history_json = ? WHERE match_id = ? AND event_index = ?")
+      await expect(
+        storage.loadForAction(record.match.matchId, { side: "runner" }),
+      ).rejects.toMatchObject({ code: "stored_match_invalid" });
+      historyDb
+        .prepare(
+          "UPDATE events SET history_json = ? WHERE match_id = ? AND event_index = ?",
+        )
         .run(row.historyJson, record.match.matchId, firstIndex);
-    } finally { historyDb.close(); }
+    } finally {
+      historyDb.close();
+    }
     expect(bounded.actionPersistenceBaseline).toMatchObject({
       expectedMatchVersion: record.match.matchVersion,
       expectedStateVersion: record.gameState.stateVersion,
@@ -3702,15 +3743,28 @@ describe("V1.0.8 SQLite storage and backup hardening", () => {
         CREATE TRIGGER reject_connection_state_rewrite BEFORE UPDATE ON game_states
         BEGIN SELECT RAISE(ABORT, 'connection attempted to rewrite the game state'); END;
       `);
-      watchConnection.prepare(
-        `UPDATE matches SET record_json = json_set(record_json, '$.aiPlanRuntime', json(?))
+      watchConnection
+        .prepare(
+          `UPDATE matches SET record_json = json_set(record_json, '$.aiPlanRuntime', json(?))
          WHERE match_id = ?`,
-      ).run(JSON.stringify({ residentPlanPortfolioBySide: {} }), record.match.matchId);
-      const sessionId = connection.sessions.find(({ side }) => side === "runner")!.sessionId;
-      await storage.saveConnection(connection, { sessionId, kind: "heartbeat" });
-      expect((await storage.load(record.match.matchId))?.aiPlanRuntime)
-        .toEqual({ residentPlanPortfolioBySide: {} });
-    } finally { watchConnection.close(); }
+        )
+        .run(
+          JSON.stringify({ residentPlanPortfolioBySide: {} }),
+          record.match.matchId,
+        );
+      const sessionId = connection.sessions.find(
+        ({ side }) => side === "runner",
+      )!.sessionId;
+      await storage.saveConnection(connection, {
+        sessionId,
+        kind: "heartbeat",
+      });
+      expect((await storage.load(record.match.matchId))?.aiPlanRuntime).toEqual(
+        { residentPlanPortfolioBySide: {} },
+      );
+    } finally {
+      watchConnection.close();
+    }
     const fullPayload = await service.bootstrap(
       record.match.matchId,
       "runner",
@@ -3729,8 +3783,9 @@ describe("V1.0.8 SQLite storage and backup hardening", () => {
     expect(afterReconnect.actionReceipts).toEqual(full.actionReceipts);
     expect(afterReconnect.stateSnapshots).toEqual(full.stateSnapshots);
     expect(afterReconnect.aiDecisionTraces).toEqual(full.aiDecisionTraces);
-    expect(afterReconnect.sessions.find(({ side }) => side === "runner")?.lastSeenAt)
-      .toBe("2026-07-19T12:00:00.000Z");
+    expect(
+      afterReconnect.sessions.find(({ side }) => side === "runner")?.lastSeenAt,
+    ).toBe("2026-07-19T12:00:00.000Z");
     const duplicate = await service.submitAction({
       matchId: record.match.matchId,
       side: "runner",
@@ -3761,14 +3816,22 @@ describe("V1.0.8 SQLite storage and backup hardening", () => {
     let service = new MultiplayerService(storage, serviceOptions);
     const nativeAll = StatementSync.prototype.all;
     const reads: number[][] = [];
-    const audit = vi.spyOn(StatementSync.prototype, "all").mockImplementation(
-      function (this: StatementSync, ...args: Parameters<StatementSync["all"]>) {
-        const rows = Reflect.apply(nativeAll, this, args) as ReturnType<StatementSync["all"]>;
-        if (this.sourceSQL.includes("FROM engine_events") && this.sourceSQL.includes("AS eventJson"))
+    const audit = vi
+      .spyOn(StatementSync.prototype, "all")
+      .mockImplementation(function (
+        this: StatementSync,
+        ...args: Parameters<StatementSync["all"]>
+      ) {
+        const rows = Reflect.apply(nativeAll, this, args) as ReturnType<
+          StatementSync["all"]
+        >;
+        if (
+          this.sourceSQL.includes("FROM engine_events") &&
+          this.sourceSQL.includes("AS eventJson")
+        )
           reads.push(rows.map(({ eventIndex }) => Number(eventIndex)));
         return rows;
-      },
-    );
+      });
     try {
       const created = await service.createMatch({
         mode: "human_corp_vs_runner_ai",
@@ -3782,32 +3845,60 @@ describe("V1.0.8 SQLite storage and backup hardening", () => {
         reconnectToken: created.hostReconnectToken,
       };
       const load = async () => {
-        const record = await storage.loadForAction(created.matchId, { side: "corp" });
-        if (!record?.actionPersistenceBaseline) throw new Error("Missing action baseline");
+        const record = await storage.loadForAction(created.matchId, {
+          side: "corp",
+        });
+        if (!record?.actionPersistenceBaseline)
+          throw new Error("Missing action baseline");
         return record;
       };
-      const fullRead = (record: StoredMatch) =>
-        [record.gameState.eventLog.map((_, index) => index)];
+      const fullRead = (record: StoredMatch) => [
+        record.gameState.eventLog.map((_, index) => index),
+      ];
       reads.length = 0;
       const initial = await load();
       expect(initial.gameState.eventLog.length).toBeGreaterThan(0);
       expect(reads).toEqual(fullRead(initial));
 
       reads.length = 0;
-      await submitChoice(service, created.matchId, corp, "keep", "journal-keep");
+      await submitChoice(
+        service,
+        created.matchId,
+        corp,
+        "keep",
+        "journal-keep",
+      );
       expect(reads).toEqual([]);
       const afterKeep = await load();
       expect(reads).toEqual([[initial.gameState.eventLog.length]]);
-      expect(afterKeep.gameState.eventLog.slice(0, -1)).toEqual(initial.gameState.eventLog);
-      expect(afterKeep.gameState.eventLog[0]).toBe(initial.gameState.eventLog[0]);
+      expect(afterKeep.gameState.eventLog.slice(0, -1)).toEqual(
+        initial.gameState.eventLog,
+      );
+      expect(afterKeep.gameState.eventLog[0]).toBe(
+        initial.gameState.eventLog[0],
+      );
       afterKeep.gameState.eventLog.pop();
       reads.length = 0;
-      expect((await load()).gameState.eventLog).toHaveLength(initial.gameState.eventLog.length + 1);
+      expect((await load()).gameState.eventLog).toHaveLength(
+        initial.gameState.eventLog.length + 1,
+      );
       expect(reads).toEqual([]);
 
-      await submit(service, created.matchId, corp, (action) => action.type === "mandatory_draw", "journal-mandatory");
+      await submit(
+        service,
+        created.matchId,
+        corp,
+        (action) => action.type === "mandatory_draw",
+        "journal-mandatory",
+      );
       const beforeGain = await load();
-      const gain = await submit(service, created.matchId, corp, (action) => action.type === "gain_credit", "journal-gain");
+      const gain = await submit(
+        service,
+        created.matchId,
+        corp,
+        (action) => action.type === "gain_credit",
+        "journal-gain",
+      );
       const beforeUndo = await load();
       const releaseAiRuntime = vi.spyOn(
         service as unknown as { releaseAiRuntimeFor(matchId: string): void },
@@ -3827,16 +3918,29 @@ describe("V1.0.8 SQLite storage and backup hardening", () => {
       const rewound = await load();
       expect(reads).toEqual(fullRead(beforeGain));
       expect(rewound.gameState.eventLog).toEqual(beforeGain.gameState.eventLog);
-      expect(hashState(rewound.gameState)).toBe(hashState(beforeGain.gameState));
-      expect(rewound.actionPersistenceBaseline!.engineEventGeneration)
-        .toBeGreaterThan(beforeUndo.actionPersistenceBaseline!.engineEventGeneration);
+      expect(hashState(rewound.gameState)).toBe(
+        hashState(beforeGain.gameState),
+      );
+      expect(
+        rewound.actionPersistenceBaseline!.engineEventGeneration,
+      ).toBeGreaterThan(
+        beforeUndo.actionPersistenceBaseline!.engineEventGeneration,
+      );
 
-      const draw = await submit(service, created.matchId, corp, (action) => action.type === "draw_card", "journal-draw");
+      const draw = await submit(
+        service,
+        created.matchId,
+        corp,
+        (action) => action.type === "draw_card",
+        "journal-draw",
+      );
       expect(draw.publicEvent!.eventId).toBe(gain.publicEvent!.eventId);
       reads.length = 0;
       const beforeReopen = await load();
       expect(reads).toEqual([[rewound.gameState.eventLog.length]]);
-      expect(beforeReopen.gameState.eventLog.at(-1)?.publicPayload.actionType).toBe("draw_card");
+      expect(
+        beforeReopen.gameState.eventLog.at(-1)?.publicPayload.actionType,
+      ).toBe("draw_card");
       expect(await service.replayMatch(created.matchId)).toMatchObject({
         ok: true,
         finalStateHash: hashState(beforeReopen.gameState),
@@ -3846,13 +3950,19 @@ describe("V1.0.8 SQLite storage and backup hardening", () => {
       storage = new SqliteMatchStorage(options);
       service = new MultiplayerService(storage, serviceOptions);
       reads.length = 0;
-      expect(await service.reconnectMatch(created.matchId, corp)).toHaveProperty("playerView");
+      expect(
+        await service.reconnectMatch(created.matchId, corp),
+      ).toHaveProperty("playerView");
       expect(reads).toEqual([]);
       const reopened = await load();
       expect(reads).toEqual(fullRead(beforeReopen));
-      expect(reopened.gameState.eventLog).toEqual(beforeReopen.gameState.eventLog);
+      expect(reopened.gameState.eventLog).toEqual(
+        beforeReopen.gameState.eventLog,
+      );
       for (const side of ["corp", "runner"] as const)
-        expect(getPlayerView(reopened.gameState, side)).toEqual(getPlayerView(beforeReopen.gameState, side));
+        expect(getPlayerView(reopened.gameState, side)).toEqual(
+          getPlayerView(beforeReopen.gameState, side),
+        );
       expect(await service.replayMatch(created.matchId)).toMatchObject({
         ok: true,
         finalStateHash: hashState(beforeReopen.gameState),
@@ -3860,14 +3970,19 @@ describe("V1.0.8 SQLite storage and backup hardening", () => {
 
       const writer = new DatabaseSync(dbPath);
       try {
-        writer.prepare(`UPDATE engine_events SET event_json = event_json
-          WHERE match_id = ? AND event_index = ?`)
+        writer
+          .prepare(
+            `UPDATE engine_events SET event_json = event_json
+          WHERE match_id = ? AND event_index = ?`,
+          )
           .run(created.matchId, reopened.gameState.eventLog.length - 1);
         await expect(storage.saveActionDelta(reopened)).rejects.toMatchObject({
           code: "action_persistence_conflict",
         });
         reads.length = 0;
-        expect((await load()).gameState.eventLog).toEqual(reopened.gameState.eventLog);
+        expect((await load()).gameState.eventLog).toEqual(
+          reopened.gameState.eventLog,
+        );
         expect(reads).toEqual(fullRead(reopened));
       } finally {
         writer.close();
@@ -3882,39 +3997,87 @@ describe("V1.0.8 SQLite storage and backup hardening", () => {
   it("keeps native history tails accurate through reopen, undo and reapply after 80 events", async () => {
     const dir = await tempStorageDir();
     const dbPath = join(dir, "netgrid.sqlite");
-    let storage = new SqliteMatchStorage({ dbPath, backupDir: join(dir, "backups") });
-    let service = new MultiplayerService(storage, { tokenSalt: "history-prefix-native" });
+    let storage = new SqliteMatchStorage({
+      dbPath,
+      backupDir: join(dir, "backups"),
+    });
+    let service = new MultiplayerService(storage, {
+      tokenSalt: "history-prefix-native",
+    });
     try {
-      const created = await service.createMatch({ hostSide: "corp", seed: "history-prefix-native" });
-      const joinToken = new URL(created.joinUrl!).searchParams.get("joinToken")!;
-      const joined = await service.joinMatch(created.matchId, { token: joinToken, displayName: "Runner" });
+      const created = await service.createMatch({
+        hostSide: "corp",
+        seed: "history-prefix-native",
+      });
+      const joinToken = new URL(created.joinUrl!).searchParams.get(
+        "joinToken",
+      )!;
+      const joined = await service.joinMatch(created.matchId, {
+        token: joinToken,
+        displayName: "Runner",
+      });
       if ("error" in joined) throw new Error(joined.error.message);
       const sessions = {
-        corp: { side: "corp" as const, sessionToken: created.hostSessionToken, reconnectToken: created.hostReconnectToken },
-        runner: { side: "runner" as const, sessionToken: joined.sessionToken, reconnectToken: joined.reconnectToken },
+        corp: {
+          side: "corp" as const,
+          sessionToken: created.hostSessionToken,
+          reconnectToken: created.hostReconnectToken,
+        },
+        runner: {
+          side: "runner" as const,
+          sessionToken: joined.sessionToken,
+          reconnectToken: joined.reconnectToken,
+        },
       };
       await forceSetupComplete(service, created.matchId, dbPath);
       let previousHash = "";
       let lastSide: Side = "corp";
       let lastEventId = 0;
       for (let index = 0; index < 100; index += 1) {
-        const record = (await storage.load(created.matchId, { includeStateSnapshots: false }))!;
-        const side = record.gameState.pendingChoice?.side ?? record.gameState.activeSide;
-        const payload = await bootstrap(service, created.matchId, sessions[side]);
+        const record = (await storage.load(created.matchId, {
+          includeStateSnapshots: false,
+        }))!;
+        const side =
+          record.gameState.pendingChoice?.side ?? record.gameState.activeSide;
+        const payload = await bootstrap(
+          service,
+          created.matchId,
+          sessions[side],
+        );
         const choice = payload.playerView.pendingChoice;
         const action = choice
-          ? payload.playerView.legalActions.find((candidate) => candidate.type === "resolve_choice")
-          : payload.playerView.legalActions.find((candidate) => candidate.type === "mandatory_draw") ??
-            payload.playerView.legalActions.find((candidate) => candidate.type === "gain_credit") ??
-            payload.playerView.legalActions.find((candidate) => candidate.type === "end_turn");
+          ? payload.playerView.legalActions.find(
+              (candidate) => candidate.type === "resolve_choice",
+            )
+          : (payload.playerView.legalActions.find(
+              (candidate) => candidate.type === "mandatory_draw",
+            ) ??
+            payload.playerView.legalActions.find(
+              (candidate) => candidate.type === "gain_credit",
+            ) ??
+            payload.playerView.legalActions.find(
+              (candidate) => candidate.type === "end_turn",
+            ));
         if (!action) throw new Error("Native turn action missing.");
         previousHash = hashState(record.gameState);
         const applied = await service.submitAction({
-          matchId: created.matchId, side, sessionToken: sessions[side].sessionToken,
-          actionId: action.actionId, clientKnownMatchVersion: payload.matchVersion,
-          clientKnownStateVersion: payload.playerView.stateVersion, idempotencyKey: `prefix-native-${index}`,
-          ...(choice ? { selectedChoices: { choiceId: choice.choiceId,
-            selectedOptionIds: choice.options.slice(0, choice.minSelections).map((option) => option.id) } } : {}),
+          matchId: created.matchId,
+          side,
+          sessionToken: sessions[side].sessionToken,
+          actionId: action.actionId,
+          clientKnownMatchVersion: payload.matchVersion,
+          clientKnownStateVersion: payload.playerView.stateVersion,
+          idempotencyKey: `prefix-native-${index}`,
+          ...(choice
+            ? {
+                selectedChoices: {
+                  choiceId: choice.choiceId,
+                  selectedOptionIds: choice.options
+                    .slice(0, choice.minSelections)
+                    .map((option) => option.id),
+                },
+              }
+            : {}),
         });
         if (!applied.ok) throw new Error(applied.error.message);
         lastSide = side;
@@ -3922,49 +4085,93 @@ describe("V1.0.8 SQLite storage and backup hardening", () => {
         if (index >= 90 && action.type === "gain_credit") break;
       }
       const full = (await storage.load(created.matchId))!;
-      const bounded = (await storage.loadForAction(created.matchId, { side: lastSide }))!;
-      expect(full.eventLog.length).toBeGreaterThan(SIDE_PAYLOAD_EVENT_TAIL_LIMIT);
+      const bounded = (await storage.loadForAction(created.matchId, {
+        side: lastSide,
+      }))!;
+      expect(full.eventLog.length).toBeGreaterThan(
+        SIDE_PAYLOAD_EVENT_TAIL_LIMIT,
+      );
       expect(bounded.eventLog).toHaveLength(SIDE_PAYLOAD_EVENT_TAIL_LIMIT);
-      expect(bounded.gameState.eventLog).toHaveLength(SIDE_PAYLOAD_EVENT_TAIL_LIMIT);
-      expect(publicEventHistorySummary(bounded)).toEqual(publicEventHistorySummary(full));
-      const beforeReopen = await bootstrap(service, created.matchId, sessions[lastSide]);
+      expect(bounded.gameState.eventLog).toHaveLength(
+        SIDE_PAYLOAD_EVENT_TAIL_LIMIT,
+      );
+      expect(publicEventHistorySummary(bounded)).toEqual(
+        publicEventHistorySummary(full),
+      );
+      const beforeReopen = await bootstrap(
+        service,
+        created.matchId,
+        sessions[lastSide],
+      );
       storage.close();
-      storage = new SqliteMatchStorage({ dbPath, backupDir: join(dir, "backups") });
-      service = new MultiplayerService(storage, { tokenSalt: "history-prefix-native" });
-      const reconnected = await service.reconnectMatch(created.matchId, sessions[lastSide]);
+      storage = new SqliteMatchStorage({
+        dbPath,
+        backupDir: join(dir, "backups"),
+      });
+      service = new MultiplayerService(storage, {
+        tokenSalt: "history-prefix-native",
+      });
+      const reconnected = await service.reconnectMatch(
+        created.matchId,
+        sessions[lastSide],
+      );
       if ("error" in reconnected) throw new Error(reconnected.error.message);
       expect(reconnected.playerView).toEqual(beforeReopen.playerView);
       const undo = await service.requestUndo({
-        matchId: created.matchId, side: lastSide, sessionToken: sessions[lastSide].sessionToken,
-        clientKnownMatchVersion: reconnected.matchVersion, targetEventId: lastEventId,
+        matchId: created.matchId,
+        side: lastSide,
+        sessionToken: sessions[lastSide].sessionToken,
+        clientKnownMatchVersion: reconnected.matchVersion,
+        targetEventId: lastEventId,
       });
       if (!undo.ok) throw new Error(undo.error.message);
       if (!undo.undoRequest) throw new Error("Undo request missing.");
       const opponent = lastSide === "corp" ? "runner" : "corp";
       const accepted = await service.acceptUndo({
-        matchId: created.matchId, side: opponent, sessionToken: sessions[opponent].sessionToken,
+        matchId: created.matchId,
+        side: opponent,
+        sessionToken: sessions[opponent].sessionToken,
         undoRequestId: undo.undoRequest.undoRequestId,
       });
       if (!accepted.ok) throw new Error(accepted.error.message);
       const restored = (await storage.load(created.matchId))!;
       expect(hashState(restored.gameState)).toBe(previousHash);
-      expect(restored.eventLog.some((event) => event.eventId === lastEventId)).toBe(false);
-      const reapplied = await submit(service, created.matchId, sessions[lastSide],
-        (action) => action.type === "gain_credit", "prefix-native-reapply");
+      expect(
+        restored.eventLog.some((event) => event.eventId === lastEventId),
+      ).toBe(false);
+      const reapplied = await submit(
+        service,
+        created.matchId,
+        sessions[lastSide],
+        (action) => action.type === "gain_credit",
+        "prefix-native-reapply",
+      );
       expect(reapplied.publicEvent!.eventId).toBe(lastEventId);
       const final = (await storage.load(created.matchId))!;
-      const finalBounded = (await storage.loadForAction(created.matchId, { side: lastSide }))!;
-      expect(publicEventHistorySummary(finalBounded)).toEqual(publicEventHistorySummary(final));
+      const finalBounded = (await storage.loadForAction(created.matchId, {
+        side: lastSide,
+      }))!;
+      expect(publicEventHistorySummary(finalBounded)).toEqual(
+        publicEventHistorySummary(final),
+      );
       expect(finalBounded.actionPersistenceBaseline).toMatchObject({
         publicEventCount: final.eventLog.length,
         engineEventCount: final.gameState.eventLog.length,
         actionReceiptCount: final.actionReceipts.length,
         aiDecisionTraceCount: final.aiDecisionTraces?.length ?? 0,
       });
-      expect(finalBounded.actionPersistenceBaseline!.engineEventGeneration)
-        .toBeGreaterThan(bounded.actionPersistenceBaseline!.engineEventGeneration);
-      expect(await service.replayMatch(created.matchId)).toMatchObject({ ok: true, errors: [] });
-    } finally { storage.close(); }
+      expect(
+        finalBounded.actionPersistenceBaseline!.engineEventGeneration,
+      ).toBeGreaterThan(
+        bounded.actionPersistenceBaseline!.engineEventGeneration,
+      );
+      expect(await service.replayMatch(created.matchId)).toMatchObject({
+        ok: true,
+        errors: [],
+      });
+    } finally {
+      storage.close();
+    }
   });
 
   it("appends action deltas without updating or deleting persisted history prefixes", async () => {
@@ -4665,8 +4872,9 @@ describe("V1.0.8 SQLite storage and backup hardening", () => {
           mandatory.receipt.stateVersionAfter,
         );
         const rolledBack = await afterUndoStorage.load(created.matchId);
-        expect(rolledBack?.stateSnapshots.map((state) => state.snapshotId))
-          .toEqual([INITIAL_STATE_SNAPSHOT_ID]);
+        expect(
+          rolledBack?.stateSnapshots.map((state) => state.snapshotId),
+        ).toEqual([INITIAL_STATE_SNAPSHOT_ID]);
         const reissued = await submit(
           afterUndoService,
           created.matchId,
@@ -4682,12 +4890,17 @@ describe("V1.0.8 SQLite storage and backup hardening", () => {
           mandatory.receipt.stateVersionAfter,
         );
         const completed = await afterUndoStorage.load(created.matchId);
-        expect(completed?.stateSnapshots.find((state) => state.snapshotId === transitionId))
-          .toMatchObject({
-            matchVersion: accepted.requesterPayload.matchVersion,
-            stateVersion: 0,
-          });
-        expect((await afterUndoService.replayMatch(created.matchId)).ok).toBe(true);
+        expect(
+          completed?.stateSnapshots.find(
+            (state) => state.snapshotId === transitionId,
+          ),
+        ).toMatchObject({
+          matchVersion: accepted.requesterPayload.matchVersion,
+          stateVersion: 0,
+        });
+        expect((await afterUndoService.replayMatch(created.matchId)).ok).toBe(
+          true,
+        );
       } finally {
         afterUndoService.closeStorage();
       }
@@ -5322,7 +5535,7 @@ describe("V1.0.8 SQLite storage and backup hardening", () => {
 });
 
 describe("MVP 0.2 multiplayer service", () => {
-  it("starts V0.6 matches from validated immutable deck snapshots without exposing opponent decklists", async () => {
+  it("starts classical matches from immutable snapshots without exposing opponent decklists", async () => {
     const service = new MultiplayerService(new InMemoryMatchStorage(), {
       tokenSalt: "deck-v06-service",
     });
@@ -5330,22 +5543,26 @@ describe("MVP 0.2 multiplayer service", () => {
       hostSide: "runner",
       seed: "deck-v06-match",
       participantADecks: {
-        runnerDeckSnapshotId: "demo_runner_004_snapshot_v0_6",
-        corpDeckSnapshotId: "demo_corp_004_snapshot_v0_6",
+        runnerDeckSnapshot: matchSnapshotFixture(
+          "demo_runner_004_snapshot_v0_6",
+        ),
+        corpDeckSnapshot: matchSnapshotFixture("demo_corp_004_snapshot_v0_6"),
       },
       participantBDecks: {
-        runnerDeckSnapshotId: "demo_runner_004_snapshot_v0_6",
-        corpDeckSnapshotId: "demo_corp_004_snapshot_v0_6",
+        runnerDeckSnapshot: matchSnapshotFixture(
+          "demo_runner_004_snapshot_v0_6",
+        ),
+        corpDeckSnapshot: matchSnapshotFixture("demo_corp_004_snapshot_v0_6"),
       },
     });
     const stored = await service.loadForTest(created.matchId);
 
     expect(created.baseline.engineSchemaVersion).toBe("0.99.0");
     expect(created.playerView.deckMetadata?.own.deckHash).toBe(
-      "fnv1a:8fcdd81b",
+      matchSnapshotFixture("demo_runner_004_snapshot_v0_6").deckHash,
     );
     expect(created.playerView.deckMetadata?.opponent.deckHash).toBe(
-      "fnv1a:f8ae8139",
+      matchSnapshotFixture("demo_corp_004_snapshot_v0_6").deckHash,
     );
     expect(stored?.match.deckSetup.runnerSnapshotId).toBe(
       "demo_runner_004_snapshot_v0_6",
@@ -5353,7 +5570,9 @@ describe("MVP 0.2 multiplayer service", () => {
     expect(stored?.match.settings.agendaPointsToWin).toBe(7);
     expect(stored?.match.settings.matchFormat).toBe("rules_match");
     expect(JSON.stringify(stored?.match.deckSetup)).not.toContain("cards");
-    expect(JSON.stringify(created)).not.toMatch(/"(?:definitionId|cardDefinitionId|cardId)":599\b/);
+    expect(JSON.stringify(created)).not.toMatch(
+      /"(?:definitionId|cardDefinitionId|cardId)":599\b/,
+    );
     expect(JSON.stringify(created)).not.toContain("cardInstances");
 
     const invalidSnapshot = structuredClone(
@@ -5373,11 +5592,11 @@ describe("MVP 0.2 multiplayer service", () => {
         seed: "deck-v06-invalid",
         participantADecks: {
           runnerDeckSnapshot: invalidSnapshot,
-          corpDeckSnapshotId: "demo_corp_004_snapshot_v0_6",
+          corpDeckSnapshot: matchSnapshotFixture("demo_corp_004_snapshot_v0_6"),
         },
         participantBDecks: {
           runnerDeckSnapshot: invalidSnapshot,
-          corpDeckSnapshotId: "demo_corp_004_snapshot_v0_6",
+          corpDeckSnapshot: matchSnapshotFixture("demo_corp_004_snapshot_v0_6"),
         },
       }),
     ).rejects.toThrow("deck_snapshot_invalid");
@@ -5386,16 +5605,10 @@ describe("MVP 0.2 multiplayer service", () => {
   it("starts private local O:NR matches from the shared runtime card pool when the overlay is present", async () => {
     const cardsById = createRuntimeCardsById();
     if (!cardsById[227]) return;
-    expect(
-      cardsById[291]?.statuses.deck_legal,
-    ).toBe(true);
-    expect(cardsById[218]?.statuses.deck_legal).toBe(
-      true,
-    );
+    expect(cardsById[291]?.statuses.deck_legal).toBe(true);
+    expect(cardsById[218]?.statuses.deck_legal).toBe(true);
     expect(cardsById[230]?.statuses.deck_legal).toBe(true);
-    expect(cardsById[230]?.statuses.ai_supported).toBe(
-      true,
-    );
+    expect(cardsById[230]?.statuses.ai_supported).toBe(true);
 
     const profile = (profilesData08.profiles as DeckFormatProfile[]).find(
       (candidate) => candidate.profileId === "local-demo-v0.8",
@@ -5484,14 +5697,14 @@ describe("MVP 0.2 multiplayer service", () => {
       createdAt: now,
       updatedAt: now,
     };
-    const runnerSnapshot = createDeckSnapshot(runnerDeck, context, {
-      snapshotId: "local_onr_runner_match_smoke_snapshot",
-      rulesBaselineId: "rules-baseline-mvp-0.94",
-    });
-    const corpSnapshot = createDeckSnapshot(corpDeck, context, {
-      snapshotId: "local_onr_corp_match_smoke_snapshot",
-      rulesBaselineId: "rules-baseline-mvp-0.94",
-    });
+    const runnerSnapshot = currentMatchFixture(
+      runnerDeck,
+      "local_onr_runner_match_smoke_snapshot",
+    );
+    const corpSnapshot = currentMatchFixture(
+      corpDeck,
+      "local_onr_corp_match_smoke_snapshot",
+    );
     const service = new MultiplayerService(new InMemoryMatchStorage(), {
       tokenSalt: "onr-local-deck-service",
     });
@@ -5528,7 +5741,9 @@ describe("MVP 0.2 multiplayer service", () => {
       "local_onr_corp_match_smoke_snapshot",
     );
     expect(JSON.stringify(stored?.match.deckSetup)).not.toContain("cards");
-    expect(JSON.stringify(created)).not.toMatch(/"(?:definitionId|cardDefinitionId|cardId)":415\b/);
+    expect(JSON.stringify(created)).not.toMatch(
+      /"(?:definitionId|cardDefinitionId|cardId)":415\b/,
+    );
     expect(JSON.stringify(created)).not.toContain("cardInstances");
 
     expect(created.joinUrl).toBeTruthy();
@@ -5545,7 +5760,9 @@ describe("MVP 0.2 multiplayer service", () => {
     expect(joined.playerView.deckMetadata?.own.deckName).toBe(
       "O:NR Corp Match Smoke",
     );
-    expect(JSON.stringify(joined)).not.toMatch(/"(?:definitionId|cardDefinitionId|cardId)":227\b/);
+    expect(JSON.stringify(joined)).not.toMatch(
+      /"(?:definitionId|cardDefinitionId|cardId)":227\b/,
+    );
     expect(JSON.stringify(joined)).not.toContain("cardInstances");
 
     const aiCreated = await service.createMatch({
@@ -5577,152 +5794,63 @@ describe("MVP 0.2 multiplayer service", () => {
     const cardsById = createRuntimeCardsById();
     if (!cardsById[217]) return;
 
-    expect(
-      cardsById[217]?.statuses
-        .human_playable,
-    ).toBe(true);
+    expect(cardsById[217]?.statuses.human_playable).toBe(true);
     expect(cardsById[219]?.statuses.human_playable).toBe(true);
-    expect(
-      cardsById[327]?.statuses.human_playable,
-    ).toBe(true);
+    expect(cardsById[327]?.statuses.human_playable).toBe(true);
     expect(cardsById[435]?.statuses.human_playable).toBe(true);
-    expect(cardsById[487]?.statuses.human_playable).toBe(
-      true,
-    );
-    expect(
-      cardsById[217]?.statuses
-        .ai_supported,
-    ).toBe(true);
-    expect(cardsById[225]?.statuses.human_playable).toBe(
-      true,
-    );
-    expect(cardsById[246]?.statuses.human_playable).toBe(
-      true,
-    );
+    expect(cardsById[487]?.statuses.human_playable).toBe(true);
+    expect(cardsById[217]?.statuses.ai_supported).toBe(true);
+    expect(cardsById[225]?.statuses.human_playable).toBe(true);
+    expect(cardsById[246]?.statuses.human_playable).toBe(true);
     expect(cardsById[242]?.statuses.human_playable).toBe(true);
     expect(cardsById[225]?.statuses.ai_supported).toBe(true);
     expect(cardsById[246]?.statuses.ai_supported).toBe(true);
     expect(cardsById[242]?.statuses.ai_supported).toBe(true);
-    expect(cardsById[288]?.statuses.human_playable).toBe(
-      true,
-    );
-    expect(
-      cardsById[308]?.statuses.human_playable,
-    ).toBe(true);
-    expect(
-      cardsById[319]?.statuses.human_playable,
-    ).toBe(true);
-    expect(
-      cardsById[396]?.statuses.human_playable,
-    ).toBe(true);
-    expect(
-      cardsById[400]?.statuses
-        .human_playable,
-    ).toBe(true);
-    expect(
-      cardsById[423]?.statuses.human_playable,
-    ).toBe(true);
-    expect(cardsById[447]?.statuses.human_playable).toBe(
-      true,
-    );
-    expect(cardsById[288]?.statuses.ai_supported).toBe(
-      true,
-    );
-    expect(cardsById[308]?.statuses.ai_supported).toBe(
-      true,
-    );
-    expect(cardsById[319]?.statuses.ai_supported).toBe(
-      true,
-    );
-    expect(
-      cardsById[396]?.statuses.ai_supported,
-    ).toBe(true);
-    expect(
-      cardsById[400]?.statuses.ai_supported,
-    ).toBe(true);
-    expect(
-      cardsById[423]?.statuses.ai_supported,
-    ).toBe(true);
+    expect(cardsById[288]?.statuses.human_playable).toBe(true);
+    expect(cardsById[308]?.statuses.human_playable).toBe(true);
+    expect(cardsById[319]?.statuses.human_playable).toBe(true);
+    expect(cardsById[396]?.statuses.human_playable).toBe(true);
+    expect(cardsById[400]?.statuses.human_playable).toBe(true);
+    expect(cardsById[423]?.statuses.human_playable).toBe(true);
+    expect(cardsById[447]?.statuses.human_playable).toBe(true);
+    expect(cardsById[288]?.statuses.ai_supported).toBe(true);
+    expect(cardsById[308]?.statuses.ai_supported).toBe(true);
+    expect(cardsById[319]?.statuses.ai_supported).toBe(true);
+    expect(cardsById[396]?.statuses.ai_supported).toBe(true);
+    expect(cardsById[400]?.statuses.ai_supported).toBe(true);
+    expect(cardsById[423]?.statuses.ai_supported).toBe(true);
     expect(cardsById[447]?.statuses.ai_supported).toBe(true);
-    expect(
-      cardsById[419]?.statuses
-        .human_playable,
-    ).toBe(true);
-    expect(
-      cardsById[425]?.statuses.human_playable,
-    ).toBe(true);
-    expect(cardsById[463]?.statuses.human_playable).toBe(
-      true,
-    );
+    expect(cardsById[419]?.statuses.human_playable).toBe(true);
+    expect(cardsById[425]?.statuses.human_playable).toBe(true);
+    expect(cardsById[463]?.statuses.human_playable).toBe(true);
     expect(cardsById[483]?.statuses.human_playable).toBe(true);
-    expect(
-      cardsById[419]?.statuses.ai_supported,
-    ).toBe(true);
-    expect(
-      cardsById[425]?.statuses.ai_supported,
-    ).toBe(true);
-    expect(cardsById[463]?.statuses.ai_supported).toBe(
-      true,
-    );
+    expect(cardsById[419]?.statuses.ai_supported).toBe(true);
+    expect(cardsById[425]?.statuses.ai_supported).toBe(true);
+    expect(cardsById[463]?.statuses.ai_supported).toBe(true);
     expect(cardsById[483]?.statuses.ai_supported).toBe(true);
-    expect(
-      cardsById[420]?.statuses.human_playable,
-    ).toBe(true);
-    expect(
-      cardsById[429]?.statuses.human_playable,
-    ).toBe(true);
-    expect(
-      cardsById[420]?.statuses.ai_supported,
-    ).toBe(true);
-    expect(
-      cardsById[429]?.statuses.ai_supported,
-    ).toBe(true);
-    expect(
-      cardsById[431]?.statuses.human_playable,
-    ).toBe(true);
-    expect(
-      cardsById[520]?.statuses.human_playable,
-    ).toBe(true);
-    expect(cardsById[448]?.statuses.human_playable).toBe(
-      true,
-    );
+    expect(cardsById[420]?.statuses.human_playable).toBe(true);
+    expect(cardsById[429]?.statuses.human_playable).toBe(true);
+    expect(cardsById[420]?.statuses.ai_supported).toBe(true);
+    expect(cardsById[429]?.statuses.ai_supported).toBe(true);
+    expect(cardsById[431]?.statuses.human_playable).toBe(true);
+    expect(cardsById[520]?.statuses.human_playable).toBe(true);
+    expect(cardsById[448]?.statuses.human_playable).toBe(true);
     expect(cardsById[213]?.statuses.human_playable).toBe(true);
-    expect(cardsById[230]?.statuses.human_playable).toBe(
-      true,
-    );
+    expect(cardsById[230]?.statuses.human_playable).toBe(true);
     expect(cardsById[231]?.statuses.human_playable).toBe(true);
-    expect(
-      cardsById[431]?.statuses.ai_supported,
-    ).toBe(true);
-    expect(
-      cardsById[520]?.statuses.ai_supported,
-    ).toBe(true);
-    expect(cardsById[448]?.statuses.ai_supported).toBe(
-      true,
-    );
+    expect(cardsById[431]?.statuses.ai_supported).toBe(true);
+    expect(cardsById[520]?.statuses.ai_supported).toBe(true);
+    expect(cardsById[448]?.statuses.ai_supported).toBe(true);
     expect(cardsById[213]?.statuses.ai_supported).toBe(true);
-    expect(cardsById[230]?.statuses.ai_supported).toBe(
-      true,
-    );
+    expect(cardsById[230]?.statuses.ai_supported).toBe(true);
     expect(cardsById[231]?.statuses.ai_supported).toBe(true);
-    expect(cardsById[561]?.statuses.human_playable).toBe(
-      true,
-    );
-    expect(
-      cardsById[563]?.statuses
-        .human_playable,
-    ).toBe(true);
-    expect(cardsById[564]?.statuses.human_playable).toBe(
-      true,
-    );
+    expect(cardsById[561]?.statuses.human_playable).toBe(true);
+    expect(cardsById[563]?.statuses.human_playable).toBe(true);
+    expect(cardsById[564]?.statuses.human_playable).toBe(true);
     expect(cardsById[565]?.statuses.human_playable).toBe(true);
     expect(cardsById[561]?.statuses.ai_supported).toBe(true);
-    expect(
-      cardsById[563]?.statuses.ai_supported,
-    ).toBe(true);
-    expect(cardsById[564]?.statuses.ai_supported).toBe(
-      true,
-    );
+    expect(cardsById[563]?.statuses.ai_supported).toBe(true);
+    expect(cardsById[564]?.statuses.ai_supported).toBe(true);
     expect(cardsById[565]?.statuses.ai_supported).toBe(true);
   });
 
@@ -5734,7 +5862,7 @@ describe("MVP 0.2 multiplayer service", () => {
     expect(stored?.match.status).toBe("active");
     expect(stored?.match.baseline.multiplayerSchemaVersion).toBe("0.99.0");
     expect(stored?.match.deckSetup.runnerSnapshotId).toBe(
-      "demo_runner_008_snapshot_v0_8",
+      "standard_standard_runner_bit_denial_lock_1.1.0",
     );
     expect(stored?.match.deckSetup.corpSnapshotId).toBe(
       "demo_corp_008_snapshot_v0_8",
@@ -6151,8 +6279,8 @@ describe("MVP 0.2 multiplayer service", () => {
       countdownSeconds: 5,
       settings: { matchFormat: "single_game" },
       participantADecks: {
-        runnerDeckSnapshotId: "demo_runner_008_snapshot_v0_8",
-        corpDeckSnapshotId: "demo_corp_001_snapshot_v0_6",
+        runnerDeckSnapshotId: "standard_standard_runner_bit_denial_lock_1.1.0",
+        corpDeckSnapshotId: "standard_standard_corp_cheap_bag_tricks_1.1.0",
       },
     });
     const joinToken = new URL(created.joinUrl ?? "").searchParams.get(
@@ -6190,8 +6318,8 @@ describe("MVP 0.2 multiplayer service", () => {
     const joined = await service.joinMatch(created.matchId, {
       token: joinToken,
       displayName: "Joiner",
-      runnerDeckSnapshotId: "demo_runner_008_snapshot_v0_8",
-      corpDeckSnapshotId: "demo_corp_008_snapshot_v0_8",
+      runnerDeckSnapshotId: "standard_standard_runner_bit_denial_lock_1.1.0",
+      corpDeckSnapshot: matchSnapshotFixture("demo_corp_008_snapshot_v0_8"),
     });
     expect("error" in joined).toBe(false);
     if ("error" in joined) throw new Error(joined.error.message);
@@ -6398,8 +6526,8 @@ describe("MVP 0.2 multiplayer service", () => {
     const readyRejoin = await ready.service.joinMatch(ready.created.matchId, {
       token: ready.joinToken,
       displayName: "Joiner mit neuem Deck",
-      runnerDeckSnapshotId: "demo_runner_008_snapshot_v0_8",
-      corpDeckSnapshotId: "demo_corp_008_snapshot_v0_8",
+      runnerDeckSnapshotId: "standard_standard_runner_bit_denial_lock_1.1.0",
+      corpDeckSnapshot: matchSnapshotFixture("demo_corp_008_snapshot_v0_8"),
     });
     expect("error" in readyRejoin).toBe(false);
     if ("error" in readyRejoin) throw new Error(readyRejoin.error.message);
@@ -6451,8 +6579,8 @@ describe("MVP 0.2 multiplayer service", () => {
         },
       },
       participantADecks: {
-        runnerDeckSnapshotId: "demo_runner_008_snapshot_v0_8",
-        corpDeckSnapshotId: "demo_corp_001_snapshot_v0_6",
+        runnerDeckSnapshotId: "standard_standard_runner_bit_denial_lock_1.1.0",
+        corpDeckSnapshotId: "standard_standard_corp_cheap_bag_tricks_1.1.0",
       },
     });
     expect(created.playerClock).toMatchObject({
@@ -6469,8 +6597,8 @@ describe("MVP 0.2 multiplayer service", () => {
     const joined = await service.joinMatch(created.matchId, {
       token: joinToken,
       displayName: "Joiner",
-      runnerDeckSnapshotId: "demo_runner_008_snapshot_v0_8",
-      corpDeckSnapshotId: "demo_corp_008_snapshot_v0_8",
+      runnerDeckSnapshotId: "standard_standard_runner_bit_denial_lock_1.1.0",
+      corpDeckSnapshot: matchSnapshotFixture("demo_corp_008_snapshot_v0_8"),
     });
     expect("error" in joined).toBe(false);
     if ("error" in joined) throw new Error(joined.error.message);
@@ -6661,12 +6789,14 @@ describe("MVP 0.2 multiplayer service", () => {
     );
 
     nowMs = startMs + 7_000;
-    expect(await service.setPlayerClockPresence({
-      matchId: created.matchId,
-      side: "corp",
-      sessionToken: corp.sessionToken,
-      visible: false,
-    })).toBeUndefined();
+    expect(
+      await service.setPlayerClockPresence({
+        matchId: created.matchId,
+        side: "corp",
+        sessionToken: corp.sessionToken,
+        visible: false,
+      }),
+    ).toBeUndefined();
     const reconnected = await service.reconnectMatch(created.matchId, {
       side: "corp",
       sessionToken: corp.sessionToken,
@@ -6714,7 +6844,9 @@ describe("MVP 0.2 multiplayer service", () => {
       loserSide: "corp",
       finalEngineStateHash: beforeHash,
     });
-    expect(payload.playerView.publicEvents.slice(-2).map((event) => event.eventId)).toEqual([
+    expect(
+      payload.playerView.publicEvents.slice(-2).map((event) => event.eventId),
+    ).toEqual([
       before.playerView.stateVersion + 1,
       before.playerView.stateVersion + 2,
     ]);
@@ -6735,43 +6867,74 @@ describe("MVP 0.2 multiplayer service", () => {
     let elapsed = 0;
     const dir = await tempStorageDir();
     const dbPath = join(dir, "netgrid.sqlite");
-    const storage = new SqliteMatchStorage({ dbPath, backupDir: join(dir, "backups") });
-    const service = new MultiplayerService(storage, { now: () => new Date(start + elapsed).toISOString() });
+    const storage = new SqliteMatchStorage({
+      dbPath,
+      backupDir: join(dir, "backups"),
+    });
+    const service = new MultiplayerService(storage, {
+      now: () => new Date(start + elapsed).toISOString(),
+    });
     try {
       const created = await service.createMatch({
         hostSide: "corp",
         seed: "bounded-clock-reconnect",
-        settings: { playerClock: { mode: "player_clock", startingTimeMs: 120_000, gracePeriodMs: 5_000 } },
+        settings: {
+          playerClock: {
+            mode: "player_clock",
+            startingTimeMs: 120_000,
+            gracePeriodMs: 5_000,
+          },
+        },
       });
       const token = new URL(created.joinUrl!).searchParams.get("joinToken")!;
-      const joined = await service.joinMatch(created.matchId, { token, displayName: "Runner" });
+      const joined = await service.joinMatch(created.matchId, {
+        token,
+        displayName: "Runner",
+      });
       if ("error" in joined) throw new Error(joined.error.message);
       await forceSetupComplete(service, created.matchId, dbPath);
-      const input = { side: "corp" as const, sessionToken: created.hostSessionToken, reconnectToken: created.hostReconnectToken };
+      const input = {
+        side: "corp" as const,
+        sessionToken: created.hostSessionToken,
+        reconnectToken: created.hostReconnectToken,
+      };
       const active = await service.reconnectMatch(created.matchId, input);
       if ("error" in active) throw new Error(active.error.message);
       const before = (await storage.load(created.matchId))!;
       elapsed = 125_001;
       const expired = await service.reconnectMatch(created.matchId, input);
       if ("error" in expired) throw new Error(expired.error.message);
-      expect(expired).toMatchObject({ matchStatus: "finished", playerClock: { expiredSide: "corp" } });
+      expect(expired).toMatchObject({
+        matchStatus: "finished",
+        playerClock: { expiredSide: "corp" },
+      });
       const after = (await storage.load(created.matchId))!;
       expect(after.lifecycleResult?.reason).toBe("time_expired");
-      expect(after.resultSnapshot?.playerTimeMs).toEqual({ runner: 0, corp: 120_000 });
+      expect(after.resultSnapshot?.playerTimeMs).toEqual({
+        runner: 0,
+        corp: 120_000,
+      });
       expect(after.match.playerClock?.activity).toBeUndefined();
       expect(after.eventLog.at(-1)?.publicPayload.type).toBe("time_expired");
       expect(after.eventLog.length).toBe(before.eventLog.length + 1);
       expect(after.gameState.eventLog).toEqual(before.gameState.eventLog);
       expect(after.stateSnapshots).toEqual(before.stateSnapshots);
-      expect(await service.replayMatch(created.matchId)).toMatchObject({ ok: true, finalStateHash: hashState(before.gameState) });
-    } finally { storage.close(); }
+      expect(await service.replayMatch(created.matchId)).toMatchObject({
+        ok: true,
+        finalStateHash: hashState(before.gameState),
+      });
+    } finally {
+      storage.close();
+    }
   });
 
   it("preserves a human player's remaining grace and SQLite clock across a long pause and lease expiry", async () => {
     const start = Date.parse("2026-11-25T08:00:00.000Z");
     let elapsed = 0;
     const directory = await tempStorageDir();
-    const storage = new SqliteMatchStorage({ dbPath: join(directory, "netgrid.sqlite") });
+    const storage = new SqliteMatchStorage({
+      dbPath: join(directory, "netgrid.sqlite"),
+    });
     const service = new MultiplayerService(storage, {
       now: () => new Date(start + elapsed).toISOString(),
     });
@@ -6781,9 +6944,13 @@ describe("MVP 0.2 multiplayer service", () => {
         hostSide: "runner",
         seed: "player-clock-visibility",
         aiPacingMode: "paced",
-        settings: { playerClock: {
-          mode: "player_clock", startingTimeMs: 120_000, gracePeriodMs: 5_000,
-        } },
+        settings: {
+          playerClock: {
+            mode: "player_clock",
+            startingTimeMs: 120_000,
+            gracePeriodMs: 5_000,
+          },
+        },
       });
       const session = {
         side: "runner" as const,
@@ -6793,8 +6960,13 @@ describe("MVP 0.2 multiplayer service", () => {
       const matchId = created.matchId;
       const initial = (await storage.load(matchId))!;
       const report = async (visible: boolean) => {
-        const result = await service.setPlayerClockPresence({ matchId, ...session, visible });
-        if (!result || !("update" in result)) throw new Error("Missing player clock update");
+        const result = await service.setPlayerClockPresence({
+          matchId,
+          ...session,
+          visible,
+        });
+        if (!result || !("update" in result))
+          throw new Error("Missing player clock update");
         expect(result.update.matchVersion).toBe(created.matchVersion);
         return result.update.clock;
       };
@@ -6819,7 +6991,9 @@ describe("MVP 0.2 multiplayer service", () => {
         remainingMs: { runner: 120_000 },
       });
       elapsed += 6 * 3_600_000;
-      expect((await bootstrap(service, matchId, session)).playerClock).toEqual(paused);
+      expect((await bootstrap(service, matchId, session)).playerClock).toEqual(
+        paused,
+      );
       const resumed = await report(true);
       expect(resumed.paused).toBeUndefined();
       expect(resumed).toMatchObject({
@@ -6831,21 +7005,27 @@ describe("MVP 0.2 multiplayer service", () => {
       expect(await report(true)).toMatchObject({
         graceRemainingMs: 0,
         remainingMs: { runner: 119_000 },
-        visibilityExpiresAtMs: start + elapsed + PLAYER_CLOCK_VISIBILITY_LEASE_MS,
+        visibilityExpiresAtMs:
+          start + elapsed + PLAYER_CLOCK_VISIBILITY_LEASE_MS,
       });
       elapsed += 2_000;
-      expect(await service.setPlayerClockPresence(
-        { matchId, ...session, visible: false },
-        () => false,
-      )).toBeUndefined();
+      expect(
+        await service.setPlayerClockPresence(
+          { matchId, ...session, visible: false },
+          () => false,
+        ),
+      ).toBeUndefined();
 
       elapsed += 3_600_000;
-      const expiredPresence = (await bootstrap(service, matchId, session)).playerClock;
+      const expiredPresence = (await bootstrap(service, matchId, session))
+        .playerClock;
       expect(expiredPresence).toMatchObject({
         paused: true,
         remainingMs: { runner: 119_000 - PLAYER_CLOCK_VISIBILITY_LEASE_MS },
       });
-      expect((await report(true)).remainingMs).toEqual(expiredPresence?.remainingMs);
+      expect((await report(true)).remainingMs).toEqual(
+        expiredPresence?.remainingMs,
+      );
       const persisted = (await storage.load(matchId))!;
       expect(persisted.match.matchVersion).toBe(initial.match.matchVersion);
       expect(persisted.eventLog).toEqual(initial.eventLog);
@@ -6855,7 +7035,11 @@ describe("MVP 0.2 multiplayer service", () => {
       let timeExpiry: SidePayload | undefined;
       for (let visibleMs = 0; visibleMs < 120_000; visibleMs += 10_000) {
         elapsed += 10_000;
-        const result = await service.setPlayerClockPresence({ matchId, ...session, visible: true });
+        const result = await service.setPlayerClockPresence({
+          matchId,
+          ...session,
+          visible: true,
+        });
         if (result && "finished" in result) {
           timeExpiry = result.finished;
           break;
@@ -6896,7 +7080,10 @@ describe("MVP 0.2 multiplayer service", () => {
     await service.setPlayerClockPresence({ ...input, visible: true });
     elapsed += 3_000;
     const disconnected = await service.setConnected(
-      input.matchId, input.side, input.sessionToken, false,
+      input.matchId,
+      input.side,
+      input.sessionToken,
+      false,
     );
     expect(disconnected).toMatchObject({
       playerClock: { paused: true, consumedMs: { corp: 3_000 } },
@@ -7290,8 +7477,9 @@ describe("MVP 0.2 multiplayer service", () => {
 
       const advanced = await advancing;
       if (!advanced.ok) {
-        const diagnostic = (await human.service.loadForTest(ai.matchId))
-          ?.aiDecisionTraces?.at(-1)?.traceJson.attempt;
+        const diagnostic = (
+          await human.service.loadForTest(ai.matchId)
+        )?.aiDecisionTraces?.at(-1)?.traceJson.attempt;
         throw new Error(
           `${advanced.error.code}: ${JSON.stringify(diagnostic)}`,
         );
@@ -8315,12 +8503,16 @@ describe("MVP 0.2 multiplayer service", () => {
       hostSide: "corp",
       seed: "mp-v123-mit-west-tier",
       participantADecks: {
-        runnerDeckSnapshotId: "demo_runner_123_snapshot_v1_2_3",
-        corpDeckSnapshotId: "demo_corp_123_snapshot_v1_2_3",
+        runnerDeckSnapshot: matchSnapshotFixture(
+          "demo_runner_123_snapshot_v1_2_3",
+        ),
+        corpDeckSnapshot: matchSnapshotFixture("demo_corp_123_snapshot_v1_2_3"),
       },
       participantBDecks: {
-        runnerDeckSnapshotId: "demo_runner_123_snapshot_v1_2_3",
-        corpDeckSnapshotId: "demo_corp_123_snapshot_v1_2_3",
+        runnerDeckSnapshot: matchSnapshotFixture(
+          "demo_runner_123_snapshot_v1_2_3",
+        ),
+        corpDeckSnapshot: matchSnapshotFixture("demo_corp_123_snapshot_v1_2_3"),
       },
       settings: { agendaPointsToWin: 7, matchFormat: "rules_match" },
     });
@@ -8328,7 +8520,9 @@ describe("MVP 0.2 multiplayer service", () => {
     expect(created.playerView.deckMetadata?.opponent.deckName).toBe(
       "Runner Demo Deck 1.2.3 - Mechanic Unlock 1",
     );
-    expect(JSON.stringify(created)).not.toMatch(/"(?:definitionId|cardDefinitionId|cardId)":313\b/);
+    expect(JSON.stringify(created)).not.toMatch(
+      /"(?:definitionId|cardDefinitionId|cardId)":313\b/,
+    );
     expect(created.joinUrl).toBeTruthy();
     const joinToken = new URL(created.joinUrl ?? "").searchParams.get(
       "joinToken",
@@ -8348,7 +8542,9 @@ describe("MVP 0.2 multiplayer service", () => {
       reconnectToken: joined.reconnectToken,
     };
     const before = await bootstrap(service, created.matchId, runner);
-    expect(before.playerView.deckMetadata?.own.deckHash).toBe("fnv1a:6ce0beca");
+    expect(before.playerView.deckMetadata?.own.deckHash).toBe(
+      matchSnapshotFixture("demo_runner_123_snapshot_v1_2_3").deckHash,
+    );
     const mit = mustAction(
       before,
       (action) =>
@@ -8437,24 +8633,30 @@ describe("MVP 0.2 multiplayer service", () => {
       hostSide: "corp",
       seed: "mp-v130-private-local",
       participantADecks: {
-        runnerDeckSnapshotId: "demo_runner_130_snapshot_v1_3_0",
-        corpDeckSnapshotId: "demo_corp_130_snapshot_v1_3_0",
+        runnerDeckSnapshot: matchSnapshotFixture(
+          "demo_runner_130_snapshot_v1_3_0",
+        ),
+        corpDeckSnapshot: matchSnapshotFixture("demo_corp_130_snapshot_v1_3_0"),
       },
       participantBDecks: {
-        runnerDeckSnapshotId: "demo_runner_130_snapshot_v1_3_0",
-        corpDeckSnapshotId: "demo_corp_130_snapshot_v1_3_0",
+        runnerDeckSnapshot: matchSnapshotFixture(
+          "demo_runner_130_snapshot_v1_3_0",
+        ),
+        corpDeckSnapshot: matchSnapshotFixture("demo_corp_130_snapshot_v1_3_0"),
       },
       settings: { agendaPointsToWin: 7, matchFormat: "rules_match" },
     });
 
     expect(created.baseline.engineSchemaVersion).toBe("0.99.0");
     expect(created.playerView.deckMetadata?.opponent.formatProfileId).toBe(
-      "netgrid_private_local_v1",
+      "unlimited",
     );
     expect(created.playerView.deckMetadata?.opponent.formatProfileVersion).toBe(
-      "1.3.0",
+      RULES_FORMAT_REVISION,
     );
-    expect(JSON.stringify(created)).not.toMatch(/"(?:definitionId|cardDefinitionId|cardId)":233\b/);
+    expect(JSON.stringify(created)).not.toMatch(
+      /"(?:definitionId|cardDefinitionId|cardId)":233\b/,
+    );
     expect(JSON.stringify(created)).not.toContain("decklist");
 
     const record = await service.loadForTest(created.matchId);
@@ -8477,11 +8679,15 @@ describe("MVP 0.2 multiplayer service", () => {
         seed: "mp-v130-invalid-runner",
         participantADecks: {
           runnerDeckSnapshot: invalidRunner,
-          corpDeckSnapshotId: "demo_corp_130_snapshot_v1_3_0",
+          corpDeckSnapshot: matchSnapshotFixture(
+            "demo_corp_130_snapshot_v1_3_0",
+          ),
         },
         participantBDecks: {
           runnerDeckSnapshot: invalidRunner,
-          corpDeckSnapshotId: "demo_corp_130_snapshot_v1_3_0",
+          corpDeckSnapshot: matchSnapshotFixture(
+            "demo_corp_130_snapshot_v1_3_0",
+          ),
         },
       }),
     ).rejects.toThrow("deck_snapshot_invalid");
@@ -8491,22 +8697,24 @@ describe("MVP 0.2 multiplayer service", () => {
       mode: "human_corp_vs_runner_ai",
       seed: "mp-v130-ai-supported",
       participantADecks: {
-        runnerDeckSnapshotId: "demo_runner_008_snapshot_v0_8",
-        corpDeckSnapshotId: "demo_corp_008_snapshot_v0_8",
+        runnerDeckSnapshotId: "standard_standard_runner_bit_denial_lock_1.1.0",
+        corpDeckSnapshot: matchSnapshotFixture("demo_corp_008_snapshot_v0_8"),
       },
       participantBDecks: {
-        runnerDeckSnapshotId: "demo_runner_130_snapshot_v1_3_0",
-        corpDeckSnapshotId: "demo_corp_130_snapshot_v1_3_0",
+        runnerDeckSnapshot: matchSnapshotFixture(
+          "demo_runner_130_snapshot_v1_3_0",
+        ),
+        corpDeckSnapshot: matchSnapshotFixture("demo_corp_130_snapshot_v1_3_0"),
       },
       aiDeckPolicy: "selected",
     });
     expect(aiCreated.mode).toBe("human_corp_vs_runner_ai");
     expect(aiCreated.playerView.deckMetadata?.opponent.formatProfileId).toBe(
-      "netgrid_private_local_v1",
+      "unlimited",
     );
     expect(
       aiCreated.playerView.deckMetadata?.opponent.formatProfileVersion,
-    ).toBe("1.3.0");
+    ).toBe(RULES_FORMAT_REVISION);
     expect(JSON.stringify(aiCreated)).not.toContain("cardInstances");
   });
 
@@ -8515,9 +8723,7 @@ describe("MVP 0.2 multiplayer service", () => {
       tokenSalt: "mp-proteus-card-pool",
     });
     const cardsById = createRuntimeCardsById();
-    expect(
-      cardsById[59]?.statuses,
-    ).toMatchObject({
+    expect(cardsById[59]?.statuses).toMatchObject({
       human_playable: true,
       deck_legal: true,
       format_legal: true,
@@ -8529,16 +8735,20 @@ describe("MVP 0.2 multiplayer service", () => {
         hostSide: "corp",
         seed: "mp-proteus-blocked-originalset",
         participantADecks: {
-          runnerDeckSnapshotId:
+          runnerDeckSnapshot: matchSnapshotFixture(
             "proteus_runner_hq_virus_derez_snapshot_v2026_05_25",
-          corpDeckSnapshotId:
+          ),
+          corpDeckSnapshot: matchSnapshotFixture(
             "proteus_corp_region_fast_score_snapshot_v2026_05_25",
+          ),
         },
         participantBDecks: {
-          runnerDeckSnapshotId:
+          runnerDeckSnapshot: matchSnapshotFixture(
             "proteus_runner_hq_virus_derez_snapshot_v2026_05_25",
-          corpDeckSnapshotId:
+          ),
+          corpDeckSnapshot: matchSnapshotFixture(
             "proteus_corp_region_fast_score_snapshot_v2026_05_25",
+          ),
         },
         settings: {
           agendaPointsToWin: 7,
@@ -8553,16 +8763,20 @@ describe("MVP 0.2 multiplayer service", () => {
         hostSide: "corp",
         seed: "mp-proteus-blocked-classic-only",
         participantADecks: {
-          runnerDeckSnapshotId:
+          runnerDeckSnapshot: matchSnapshotFixture(
             "proteus_runner_hq_virus_derez_snapshot_v2026_05_25",
-          corpDeckSnapshotId:
+          ),
+          corpDeckSnapshot: matchSnapshotFixture(
             "proteus_corp_region_fast_score_snapshot_v2026_05_25",
+          ),
         },
         participantBDecks: {
-          runnerDeckSnapshotId:
+          runnerDeckSnapshot: matchSnapshotFixture(
             "proteus_runner_hq_virus_derez_snapshot_v2026_05_25",
-          corpDeckSnapshotId:
+          ),
+          corpDeckSnapshot: matchSnapshotFixture(
             "proteus_corp_region_fast_score_snapshot_v2026_05_25",
+          ),
         },
         settings: {
           agendaPointsToWin: 7,
@@ -8590,16 +8804,20 @@ describe("MVP 0.2 multiplayer service", () => {
       hostSide: "corp",
       seed: "mp-proteus-allowed",
       participantADecks: {
-        runnerDeckSnapshotId:
+        runnerDeckSnapshot: matchSnapshotFixture(
           "proteus_runner_hq_virus_derez_snapshot_v2026_05_25",
-        corpDeckSnapshotId:
+        ),
+        corpDeckSnapshot: matchSnapshotFixture(
           "proteus_corp_region_fast_score_snapshot_v2026_05_25",
+        ),
       },
       participantBDecks: {
-        runnerDeckSnapshotId:
+        runnerDeckSnapshot: matchSnapshotFixture(
           "proteus_runner_hq_virus_derez_snapshot_v2026_05_25",
-        corpDeckSnapshotId:
+        ),
+        corpDeckSnapshot: matchSnapshotFixture(
           "proteus_corp_region_fast_score_snapshot_v2026_05_25",
+        ),
       },
       settings: {
         agendaPointsToWin: 7,
@@ -8609,12 +8827,14 @@ describe("MVP 0.2 multiplayer service", () => {
     });
 
     expect(created.playerView.deckMetadata?.opponent.formatProfileId).toBe(
-      "netgrid_private_local_proteus_playtest_v1",
+      "unlimited",
     );
     expect(created.playerView.deckMetadata?.opponent.formatProfileVersion).toBe(
-      "1.0.0",
+      RULES_FORMAT_REVISION,
     );
-    expect(JSON.stringify(created)).not.toMatch(/"(?:definitionId|cardDefinitionId|cardId)":142\b/);
+    expect(JSON.stringify(created)).not.toMatch(
+      /"(?:definitionId|cardDefinitionId|cardId)":142\b/,
+    );
     const record = await service.loadForTest(created.matchId);
     expect(record?.match.settings.cardPool).toBe("originalset_proteus");
 
@@ -8622,16 +8842,20 @@ describe("MVP 0.2 multiplayer service", () => {
       hostSide: "corp",
       seed: "mp-classic-proteus-allowed",
       participantADecks: {
-        runnerDeckSnapshotId:
+        runnerDeckSnapshot: matchSnapshotFixture(
           "proteus_runner_hq_virus_derez_snapshot_v2026_05_25",
-        corpDeckSnapshotId:
+        ),
+        corpDeckSnapshot: matchSnapshotFixture(
           "proteus_corp_region_fast_score_snapshot_v2026_05_25",
+        ),
       },
       participantBDecks: {
-        runnerDeckSnapshotId:
+        runnerDeckSnapshot: matchSnapshotFixture(
           "proteus_runner_hq_virus_derez_snapshot_v2026_05_25",
-        corpDeckSnapshotId:
+        ),
+        corpDeckSnapshot: matchSnapshotFixture(
           "proteus_corp_region_fast_score_snapshot_v2026_05_25",
+        ),
       },
       settings: {
         agendaPointsToWin: 7,
@@ -8649,14 +8873,18 @@ describe("MVP 0.2 multiplayer service", () => {
       mode: "human_corp_vs_runner_ai",
       seed: "mp-proteus-ai-selected",
       participantADecks: {
-        runnerDeckSnapshotId: "demo_runner_130_snapshot_v1_3_0",
-        corpDeckSnapshotId: "demo_corp_130_snapshot_v1_3_0",
+        runnerDeckSnapshot: matchSnapshotFixture(
+          "demo_runner_130_snapshot_v1_3_0",
+        ),
+        corpDeckSnapshot: matchSnapshotFixture("demo_corp_130_snapshot_v1_3_0"),
       },
       participantBDecks: {
-        runnerDeckSnapshotId:
+        runnerDeckSnapshot: matchSnapshotFixture(
           "proteus_runner_hq_virus_derez_snapshot_v2026_05_25",
-        corpDeckSnapshotId:
+        ),
+        corpDeckSnapshot: matchSnapshotFixture(
           "proteus_corp_region_fast_score_snapshot_v2026_05_25",
+        ),
       },
       aiDeckPolicy: "selected",
       settings: {
@@ -9137,7 +9365,27 @@ describe("MVP 0.2 multiplayer service", () => {
   });
 
   it("builds V1.5.0 private replay views with timeline checks and redacted export", async () => {
-    const match = await joinedMatch("v150-private-replay");
+    const match = await joinedMatch(
+      "v150-private-replay",
+      undefined,
+      undefined,
+      (state) => {
+        const target = Object.values(state.cardInstances).find(
+          (card) =>
+            card.owner === "corp" &&
+            CARD_DEFINITIONS_BY_ID[card.definitionId]?.type === "agenda",
+        );
+        if (!target) throw Error("replay_fixture_agenda_missing");
+        const handSize = state.corp.hq.length;
+        moveCorpCardToHqForTest(state, target.definitionId);
+        while (state.corp.hq.length > handSize) {
+          const extra = state.corp.hq.at(-1)!;
+          removeEverywhereForTest(state, extra);
+          state.corp.rd.push(extra);
+          state.cardInstances[extra]!.zone = { side: "corp", zone: "rd" };
+        }
+      },
+    );
     await submit(
       match.service,
       match.matchId,
@@ -9149,7 +9397,9 @@ describe("MVP 0.2 multiplayer service", () => {
       match.service,
       match.matchId,
       match.corp,
-      (action) => action.type === "install_card",
+      (action) =>
+        action.type === "install_card" &&
+        action.payload?.serverId === "new_remote",
       "v150-install",
     );
     await submit(
@@ -9260,7 +9510,8 @@ describe("MVP 0.2 multiplayer service", () => {
           entry.valueHash.startsWith("fnv1a:") &&
           Number.isSafeInteger(entry.purpose) &&
           entry.purpose > 0 &&
-          (entry.domain === "engine" || entry.domain === "ai_turn_plan_selection"),
+          (entry.domain === "engine" ||
+            entry.domain === "ai_turn_plan_selection"),
       ),
     ).toBe(true);
     expect(JSON.stringify(runnerReplay)).not.toMatch(
@@ -9437,7 +9688,27 @@ describe("MVP 0.2 multiplayer service", () => {
   });
 
   it("classifies V1.5.0 replay event families for access, damage, trace, replacement and special-zone flows", async () => {
-    const accessMatch = await joinedMatch("v150-family-access");
+    const accessMatch = await joinedMatch(
+      "v150-family-access",
+      undefined,
+      undefined,
+      (state) => {
+        const target = Object.values(state.cardInstances).find(
+          (card) =>
+            card.owner === "corp" &&
+            CARD_DEFINITIONS_BY_ID[card.definitionId]?.type === "agenda",
+        );
+        if (!target) throw Error("replay_fixture_agenda_missing");
+        const handSize = state.corp.hq.length;
+        moveCorpCardToHqForTest(state, target.definitionId);
+        while (state.corp.hq.length > handSize) {
+          const extra = state.corp.hq.at(-1)!;
+          removeEverywhereForTest(state, extra);
+          state.corp.rd.push(extra);
+          state.cardInstances[extra]!.zone = { side: "corp", zone: "rd" };
+        }
+      },
+    );
     await submit(
       accessMatch.service,
       accessMatch.matchId,
@@ -9449,7 +9720,9 @@ describe("MVP 0.2 multiplayer service", () => {
       accessMatch.service,
       accessMatch.matchId,
       accessMatch.corp,
-      (action) => action.type === "install_card",
+      (action) =>
+        action.type === "install_card" &&
+        action.payload?.serverId === "new_remote",
       "v150-family-access-install",
     );
     await submit(
@@ -9459,6 +9732,12 @@ describe("MVP 0.2 multiplayer service", () => {
       (action) => action.type === "end_turn",
       "v150-family-access-end",
     );
+    await resolveCorpDiscardIfPending(
+      accessMatch.service,
+      accessMatch.matchId,
+      accessMatch.corp,
+      "v150-family-access-discard",
+    );
     await submit(
       accessMatch.service,
       accessMatch.matchId,
@@ -9466,20 +9745,6 @@ describe("MVP 0.2 multiplayer service", () => {
       (action) =>
         action.type === "start_run" && action.payload?.serverId === "rd",
       "v150-family-access-run",
-    );
-    await submit(
-      accessMatch.service,
-      accessMatch.matchId,
-      accessMatch.runner,
-      (action) => action.type === "continue_run",
-      "v150-family-access-movement",
-    );
-    await submit(
-      accessMatch.service,
-      accessMatch.matchId,
-      accessMatch.corp,
-      (action) => action.type === "decline_rez",
-      "v150-family-access-rez-pass",
     );
     await submit(
       accessMatch.service,
@@ -9795,12 +10060,12 @@ describe("MVP 0.2 multiplayer service", () => {
       tokenSalt: "ai-deck-policy",
     });
     const participantADecks = {
-      runnerDeckSnapshotId: "demo_runner_008_snapshot_v0_8",
-      corpDeckSnapshotId: "demo_corp_004_snapshot_v0_6",
+      runnerDeckSnapshotId: "standard_standard_runner_bit_denial_lock_1.1.0",
+      corpDeckSnapshot: matchSnapshotFixture("demo_corp_004_snapshot_v0_6"),
     };
     const participantBDecks = {
-      runnerDeckSnapshotId: "demo_runner_004_snapshot_v0_6",
-      corpDeckSnapshotId: "demo_corp_004_snapshot_v0_6",
+      runnerDeckSnapshot: matchSnapshotFixture("demo_runner_004_snapshot_v0_6"),
+      corpDeckSnapshot: matchSnapshotFixture("demo_corp_004_snapshot_v0_6"),
     };
 
     const selected = await service.createMatch({
@@ -9839,7 +10104,7 @@ describe("MVP 0.2 multiplayer service", () => {
       "same_as_participant_a",
     );
     expect(sameAsParticipantARecord?.match.deckSetup.runnerSnapshotId).toBe(
-      "demo_runner_008_snapshot_v0_8",
+      "standard_standard_runner_bit_denial_lock_1.1.0",
     );
     expect(sameAsParticipantARecord?.match.deckSetup.corpSnapshotId).toBe(
       "demo_corp_004_snapshot_v0_6",
@@ -9847,7 +10112,7 @@ describe("MVP 0.2 multiplayer service", () => {
     expect(
       sameAsParticipantARecord?.match.deckSetup.participants?.player_b,
     ).toMatchObject({
-      runnerSnapshotId: "demo_runner_008_snapshot_v0_8",
+      runnerSnapshotId: "standard_standard_runner_bit_denial_lock_1.1.0",
       corpSnapshotId: "demo_corp_004_snapshot_v0_6",
     });
     expect(JSON.stringify(sameAsParticipantA)).not.toContain("cardInstances");
@@ -9863,14 +10128,14 @@ describe("MVP 0.2 multiplayer service", () => {
     const fixedRecord = await service.loadForTest(fixed.matchId);
     expect(fixedRecord?.match.deckSetup.aiDeckPolicy).toBe("fixed");
     expect(fixedRecord?.match.deckSetup.runnerSnapshotId).toBe(
-      "onr_origin_runner_ai_snapshot_v1",
+      PRODUCT_DEFAULT_RUNNER_SNAPSHOT_ID,
     );
     expect(fixedRecord?.match.deckSetup.corpSnapshotId).toBe(
       "demo_corp_004_snapshot_v0_6",
     );
     expect(fixedRecord?.match.deckSetup.participants?.player_b).toMatchObject({
-      runnerSnapshotId: "onr_origin_runner_ai_snapshot_v1",
-      corpSnapshotId: "onr_origin_corp_ai_snapshot_v1",
+      runnerSnapshotId: PRODUCT_DEFAULT_RUNNER_SNAPSHOT_ID,
+      corpSnapshotId: PRODUCT_DEFAULT_CORP_SNAPSHOT_ID,
     });
 
     const randomOne = await service.createMatch({
@@ -9891,14 +10156,12 @@ describe("MVP 0.2 multiplayer service", () => {
     });
     const randomRecordOne = await service.loadForTest(randomOne.matchId);
     const randomRecordTwo = await service.loadForTest(randomTwo.matchId);
-    const validRunnerIds = (snapshotsData08.snapshots as DeckSnapshot[])
-      .filter(
-        (snapshot) => snapshot.side === "runner" && snapshot.validation.ok,
-      )
-      .map((snapshot) => snapshot.deckSnapshotId);
-    const validCorpIds = (snapshotsData08.snapshots as DeckSnapshot[])
-      .filter((snapshot) => snapshot.side === "corp" && snapshot.validation.ok)
-      .map((snapshot) => snapshot.deckSnapshotId);
+    const validRunnerIds = standardDeckCatalogData.decks
+      .filter((deck) => deck.side === "runner" && deck.status === "active")
+      .map((deck) => `standard_${deck.standardDeckId}_${deck.version}`);
+    const validCorpIds = standardDeckCatalogData.decks
+      .filter((deck) => deck.side === "corp" && deck.status === "active")
+      .map((deck) => `standard_${deck.standardDeckId}_${deck.version}`);
     expect(randomRecordOne?.match.deckSetup.aiDeckPolicy).toBe("seeded_random");
     expect(randomRecordOne?.match.deckSetup.participants?.player_b).toEqual(
       randomRecordTwo?.match.deckSetup.participants?.player_b,
@@ -9927,12 +10190,14 @@ describe("MVP 0.2 multiplayer service", () => {
       mode: "human_corp_vs_runner_ai",
       seed: "kotr-runner-ai-start",
       participantADecks: {
-        runnerDeckSnapshotId: "demo_runner_008_snapshot_v0_8",
-        corpDeckSnapshotId: "demo_corp_008_snapshot_v0_8",
+        runnerDeckSnapshotId: "standard_standard_runner_bit_denial_lock_1.1.0",
+        corpDeckSnapshot: matchSnapshotFixture("demo_corp_008_snapshot_v0_8"),
       },
       participantBDecks: {
-        runnerDeckSnapshotId: "king_of_the_road_runner_ai_snapshot_v1",
-        corpDeckSnapshotId: "demo_corp_008_snapshot_v0_8",
+        runnerDeckSnapshot: matchSnapshotFixture(
+          "king_of_the_road_runner_ai_snapshot_v1",
+        ),
+        corpDeckSnapshot: matchSnapshotFixture("demo_corp_008_snapshot_v0_8"),
       },
       aiDeckPolicy: "selected",
       settings: { agendaPointsToWin: 7, matchFormat: "rules_match" },
@@ -9977,12 +10242,14 @@ describe("MVP 0.2 multiplayer service", () => {
       mode: "human_corp_vs_runner_ai",
       seed: "onr-origins-runner-ai",
       participantADecks: {
-        runnerDeckSnapshotId: "demo_runner_008_snapshot_v0_8",
-        corpDeckSnapshotId: "demo_corp_008_snapshot_v0_8",
+        runnerDeckSnapshotId: "standard_standard_runner_bit_denial_lock_1.1.0",
+        corpDeckSnapshot: matchSnapshotFixture("demo_corp_008_snapshot_v0_8"),
       },
       participantBDecks: {
-        runnerDeckSnapshotId: "onr_origin_runner_ai_snapshot_v1",
-        corpDeckSnapshotId: "demo_corp_008_snapshot_v0_8",
+        runnerDeckSnapshot: matchSnapshotFixture(
+          "onr_origin_runner_ai_snapshot_v1",
+        ),
+        corpDeckSnapshot: matchSnapshotFixture("demo_corp_008_snapshot_v0_8"),
       },
       aiDeckPolicy: "selected",
     });
@@ -9999,12 +10266,14 @@ describe("MVP 0.2 multiplayer service", () => {
       mode: "human_runner_vs_corp_ai",
       seed: "onr-origins-corp-ai",
       participantADecks: {
-        runnerDeckSnapshotId: "demo_runner_008_snapshot_v0_8",
-        corpDeckSnapshotId: "demo_corp_008_snapshot_v0_8",
+        runnerDeckSnapshotId: "standard_standard_runner_bit_denial_lock_1.1.0",
+        corpDeckSnapshot: matchSnapshotFixture("demo_corp_008_snapshot_v0_8"),
       },
       participantBDecks: {
-        runnerDeckSnapshotId: "demo_runner_008_snapshot_v0_8",
-        corpDeckSnapshotId: "onr_origin_corp_ai_snapshot_v1",
+        runnerDeckSnapshotId: "standard_standard_runner_bit_denial_lock_1.1.0",
+        corpDeckSnapshot: matchSnapshotFixture(
+          "onr_origin_corp_ai_snapshot_v1",
+        ),
       },
       aiDeckPolicy: "selected",
     });
@@ -10024,12 +10293,14 @@ describe("MVP 0.2 multiplayer service", () => {
       mode: "human_corp_vs_runner_ai",
       seed: "onr-origins-runner-ai-variant",
       participantADecks: {
-        runnerDeckSnapshotId: "demo_runner_008_snapshot_v0_8",
-        corpDeckSnapshotId: "demo_corp_008_snapshot_v0_8",
+        runnerDeckSnapshotId: "standard_standard_runner_bit_denial_lock_1.1.0",
+        corpDeckSnapshot: matchSnapshotFixture("demo_corp_008_snapshot_v0_8"),
       },
       participantBDecks: {
-        runnerDeckSnapshotId: "onr_origin_runner_ai_event_pressure_snapshot_v1",
-        corpDeckSnapshotId: "demo_corp_008_snapshot_v0_8",
+        runnerDeckSnapshot: matchSnapshotFixture(
+          "onr_origin_runner_ai_event_pressure_snapshot_v1",
+        ),
+        corpDeckSnapshot: matchSnapshotFixture("demo_corp_008_snapshot_v0_8"),
       },
       aiDeckPolicy: "selected",
     });
@@ -10042,12 +10313,14 @@ describe("MVP 0.2 multiplayer service", () => {
       mode: "human_runner_vs_corp_ai",
       seed: "onr-origins-corp-ai-variant",
       participantADecks: {
-        runnerDeckSnapshotId: "demo_runner_008_snapshot_v0_8",
-        corpDeckSnapshotId: "demo_corp_008_snapshot_v0_8",
+        runnerDeckSnapshotId: "standard_standard_runner_bit_denial_lock_1.1.0",
+        corpDeckSnapshot: matchSnapshotFixture("demo_corp_008_snapshot_v0_8"),
       },
       participantBDecks: {
-        runnerDeckSnapshotId: "demo_runner_008_snapshot_v0_8",
-        corpDeckSnapshotId: "onr_origin_corp_ai_tag_ops_snapshot_v1",
+        runnerDeckSnapshotId: "standard_standard_runner_bit_denial_lock_1.1.0",
+        corpDeckSnapshot: matchSnapshotFixture(
+          "onr_origin_corp_ai_tag_ops_snapshot_v1",
+        ),
       },
       aiDeckPolicy: "selected",
     });
@@ -10066,8 +10339,8 @@ describe("MVP 0.2 multiplayer service", () => {
       humanSide: "random",
       seed: "human-ai-random-side",
       participantADecks: {
-        runnerDeckSnapshotId: "demo_runner_008_snapshot_v0_8",
-        corpDeckSnapshotId: "demo_corp_008_snapshot_v0_8",
+        runnerDeckSnapshotId: "standard_standard_runner_bit_denial_lock_1.1.0",
+        corpDeckSnapshot: matchSnapshotFixture("demo_corp_008_snapshot_v0_8"),
       },
       aiDeckPolicy: "fixed",
     });
@@ -10077,8 +10350,8 @@ describe("MVP 0.2 multiplayer service", () => {
       humanSide: "random",
       seed: "human-ai-random-side",
       participantADecks: {
-        runnerDeckSnapshotId: "demo_runner_008_snapshot_v0_8",
-        corpDeckSnapshotId: "demo_corp_008_snapshot_v0_8",
+        runnerDeckSnapshotId: "standard_standard_runner_bit_denial_lock_1.1.0",
+        corpDeckSnapshot: matchSnapshotFixture("demo_corp_008_snapshot_v0_8"),
       },
       aiDeckPolicy: "fixed",
     });
@@ -10108,8 +10381,8 @@ describe("MVP 0.2 multiplayer service", () => {
         seriesGamesPlanned: 5,
       },
       participantADecks: {
-        runnerDeckSnapshotId: "demo_runner_008_snapshot_v0_8",
-        corpDeckSnapshotId: "demo_corp_008_snapshot_v0_8",
+        runnerDeckSnapshotId: "standard_standard_runner_bit_denial_lock_1.1.0",
+        corpDeckSnapshot: matchSnapshotFixture("demo_corp_008_snapshot_v0_8"),
       },
       aiDeckPolicy: "fixed",
     });
@@ -10132,8 +10405,8 @@ describe("MVP 0.2 multiplayer service", () => {
         seriesGamesPlanned: 99,
       },
       participantADecks: {
-        runnerDeckSnapshotId: "demo_runner_008_snapshot_v0_8",
-        corpDeckSnapshotId: "demo_corp_008_snapshot_v0_8",
+        runnerDeckSnapshotId: "standard_standard_runner_bit_denial_lock_1.1.0",
+        corpDeckSnapshot: matchSnapshotFixture("demo_corp_008_snapshot_v0_8"),
       },
       aiDeckPolicy: "fixed",
     });
@@ -10160,8 +10433,11 @@ describe("MVP 0.2 multiplayer service", () => {
             seriesGamesPlanned: 4,
           },
           participantADecks: {
-            runnerDeckSnapshotId: "demo_runner_008_snapshot_v0_8",
-            corpDeckSnapshotId: "demo_corp_008_snapshot_v0_8",
+            runnerDeckSnapshotId:
+              "standard_standard_runner_bit_denial_lock_1.1.0",
+            corpDeckSnapshot: matchSnapshotFixture(
+              "demo_corp_008_snapshot_v0_8",
+            ),
           },
           aiDeckPolicy: "fixed",
         }),
@@ -10565,12 +10841,14 @@ describe("MVP 0.2 multiplayer service", () => {
       seed: "series-personal-decks",
       settings: { agendaPointsToWin: 2, matchFormat: "two_game_side_swap" },
       participantADecks: {
-        runnerDeckSnapshotId: "demo_runner_008_snapshot_v0_8",
-        corpDeckSnapshotId: "demo_corp_004_snapshot_v0_6",
+        runnerDeckSnapshotId: "standard_standard_runner_bit_denial_lock_1.1.0",
+        corpDeckSnapshot: matchSnapshotFixture("demo_corp_004_snapshot_v0_6"),
       },
       participantBDecks: {
-        runnerDeckSnapshotId: "demo_runner_004_snapshot_v0_6",
-        corpDeckSnapshotId: "demo_corp_008_snapshot_v0_8",
+        runnerDeckSnapshot: matchSnapshotFixture(
+          "demo_runner_004_snapshot_v0_6",
+        ),
+        corpDeckSnapshot: matchSnapshotFixture("demo_corp_008_snapshot_v0_8"),
       },
     });
     if (!created.joinUrl) throw new Error("Missing join URL");
@@ -10589,13 +10867,13 @@ describe("MVP 0.2 multiplayer service", () => {
       corpPlayer: "player_b",
     });
     expect(firstRecord?.match.deckSetup.runnerSnapshotId).toBe(
-      "demo_runner_008_snapshot_v0_8",
+      "standard_standard_runner_bit_denial_lock_1.1.0",
     );
     expect(firstRecord?.match.deckSetup.corpSnapshotId).toBe(
       "demo_corp_008_snapshot_v0_8",
     );
     expect(firstRecord?.match.deckSetup.participants?.player_a).toMatchObject({
-      runnerSnapshotId: "demo_runner_008_snapshot_v0_8",
+      runnerSnapshotId: "standard_standard_runner_bit_denial_lock_1.1.0",
       corpSnapshotId: "demo_corp_004_snapshot_v0_6",
     });
     expect(firstRecord?.match.deckSetup.participants?.player_b).toMatchObject({
@@ -11067,7 +11345,9 @@ describe("MVP 0.2 multiplayer service", () => {
         label: "Runner private option",
       });
       expect(corpBootstrap.playerView.pendingChoice).toBeUndefined();
-      expect(JSON.stringify(corpBootstrap)).not.toContain("Runner private option");
+      expect(JSON.stringify(corpBootstrap)).not.toContain(
+        "Runner private option",
+      );
 
       const reconnectResponse = await fetch(`${matchUrl}/reconnect`, {
         method: "POST",
@@ -11079,7 +11359,8 @@ describe("MVP 0.2 multiplayer service", () => {
         }),
       });
       expect(reconnectResponse.status).toBe(200);
-      const reconnected = (await reconnectResponse.json()) as ApiJoinMatchResponse;
+      const reconnected =
+        (await reconnectResponse.json()) as ApiJoinMatchResponse;
       expect(reconnected.playerView?.pendingChoice).toEqual(offeredChoice);
 
       socket = new WebSocket(`ws://127.0.0.1:${address.port}/ws`);
@@ -11277,8 +11558,8 @@ describe("MVP 0.2 multiplayer service", () => {
       countdownSeconds: 5,
       settings: { matchFormat: "single_game" },
       participantADecks: {
-        runnerDeckSnapshotId: "demo_runner_008_snapshot_v0_8",
-        corpDeckSnapshotId: "demo_corp_001_snapshot_v0_6",
+        runnerDeckSnapshotId: "standard_standard_runner_bit_denial_lock_1.1.0",
+        corpDeckSnapshotId: "standard_standard_corp_cheap_bag_tricks_1.1.0",
       },
     });
     const joinToken = new URL(created.joinUrl ?? "").searchParams.get(
@@ -11348,8 +11629,11 @@ describe("MVP 0.2 multiplayer service", () => {
           body: JSON.stringify({
             token: joinToken,
             displayName: "Teilnehmer B",
-            runnerDeckSnapshotId: "demo_runner_008_snapshot_v0_8",
-            corpDeckSnapshotId: "demo_corp_008_snapshot_v0_8",
+            runnerDeckSnapshotId:
+              "standard_standard_runner_bit_denial_lock_1.1.0",
+            corpDeckSnapshot: matchSnapshotFixture(
+              "demo_corp_008_snapshot_v0_8",
+            ),
           }),
         },
       );
@@ -11925,17 +12209,19 @@ describe("MVP 0.2 multiplayer service", () => {
         hostSide: "runner",
         seed: "ai-invalid-runtime-snapshot-start",
         participantADecks: {
-          runnerDeckSnapshotId: "demo_runner_008_snapshot_v0_8",
-          corpDeckSnapshotId: "demo_corp_008_snapshot_v0_8",
+          runnerDeckSnapshotId:
+            "standard_standard_runner_bit_denial_lock_1.1.0",
+          corpDeckSnapshot: matchSnapshotFixture("demo_corp_008_snapshot_v0_8"),
         },
         participantBDecks: {
-          runnerDeckSnapshotId: "demo_runner_008_snapshot_v0_8",
+          runnerDeckSnapshotId:
+            "standard_standard_runner_bit_denial_lock_1.1.0",
           corpDeckSnapshot: invalidCorpSnapshot,
         },
         aiDeckPolicy: "selected",
         corpDifficulty: "normal",
       }),
-    ).rejects.toThrow(/ai_deck_snapshot_invalid/);
+    ).rejects.toThrow("deck_snapshot_invalid");
   });
 
   it("rejects AI advance when the stored ownDeckSnapshot is missing", async () => {
@@ -12296,23 +12582,15 @@ describe("MVP 0.2 multiplayer service", () => {
       ...DEMO_DECKS.demo_runner_001,
       id: "server_runner_ai_forged_runner",
       name: "Server Runner AI Forged Runner",
-      cards: [
-        { id: 298, quantity: 1 },
-        ...DEMO_DECKS.demo_runner_001.cards,
-      ],
+      cards: [{ id: 298, quantity: 1 }, ...DEMO_DECKS.demo_runner_001.cards],
     };
     const corpDeck: DeckDefinition = {
       ...DEMO_DECKS.demo_corp_004,
       id: "server_runner_ai_forged_corp",
       name: "Server Runner AI Forged Corp",
-      cards: DEMO_DECKS.demo_corp_004.cards.some(
-        (card) => card.id === 589,
-      )
+      cards: DEMO_DECKS.demo_corp_004.cards.some((card) => card.id === 589)
         ? DEMO_DECKS.demo_corp_004.cards
-        : [
-            { id: 589, quantity: 1 },
-            ...DEMO_DECKS.demo_corp_004.cards,
-          ],
+        : [{ id: 589, quantity: 1 }, ...DEMO_DECKS.demo_corp_004.cards],
     };
     let gameState = toRunnerTurnEngine(
       createGameAfterSetup({
@@ -12324,22 +12602,14 @@ describe("MVP 0.2 multiplayer service", () => {
     );
     gameState.runner.credits = 5;
     gameState.corp.credits = 0;
-    const targetIceId = putCorpIceOnServerForTest(
-      gameState,
-      "hq",
-      589,
-    );
-    moveRunnerCardToGripForTest(
-      gameState,
-      298,
-    );
+    const targetIceId = putCorpIceOnServerForTest(gameState, "hq", 589);
+    moveRunnerCardToGripForTest(gameState, 298);
     gameState = applyEngineAction(
       gameState,
       "runner",
       (action) =>
         action.type === "play_event" &&
-        sourceDefinitionForServerTest(gameState, action) ===
-          298,
+        sourceDefinitionForServerTest(gameState, action) === 298,
     );
     const targetOptionId = gameState.pendingChoice?.options.find(
       (option) => option.value === targetIceId,
@@ -12473,19 +12743,13 @@ describe("MVP 0.2 multiplayer service", () => {
       ...DEMO_DECKS.demo_runner_001,
       id: "server_runner_ai_forged_no_unrezzed_runner",
       name: "Server Runner AI Forged No Unrezzed Runner",
-      cards: [
-        { id: 298, quantity: 1 },
-        ...DEMO_DECKS.demo_runner_001.cards,
-      ],
+      cards: [{ id: 298, quantity: 1 }, ...DEMO_DECKS.demo_runner_001.cards],
     };
     const corpDeck: DeckDefinition = {
       ...DEMO_DECKS.demo_corp_004,
       id: "server_runner_ai_forged_no_unrezzed_corp",
       name: "Server Runner AI Forged No Unrezzed Corp",
-      cards: [
-        { id: 475, quantity: 1 },
-        ...DEMO_DECKS.demo_corp_004.cards,
-      ],
+      cards: [{ id: 475, quantity: 1 }, ...DEMO_DECKS.demo_corp_004.cards],
     };
     let gameState = toRunnerTurnEngine(
       createGameAfterSetup({
@@ -12497,27 +12761,19 @@ describe("MVP 0.2 multiplayer service", () => {
     );
     gameState.runner.credits = 1;
     gameState.corp.credits = 5;
-    const rezzedIceId = putCorpIceOnServerForTest(
-      gameState,
-      "hq",
-      475,
-    );
+    const rezzedIceId = putCorpIceOnServerForTest(gameState, "hq", 475);
     gameState.cardInstances[rezzedIceId] = {
       ...gameState.cardInstances[rezzedIceId]!,
       rezzed: true,
       faceup: true,
     };
-    moveRunnerCardToGripForTest(
-      gameState,
-      298,
-    );
+    moveRunnerCardToGripForTest(gameState, 298);
     moveRunnerCardToGripForTest(gameState, 595);
     expect(
       getLegalActions(gameState, "runner").some(
         (action) =>
           action.type === "play_event" &&
-          sourceDefinitionForServerTest(gameState, action) ===
-            298,
+          sourceDefinitionForServerTest(gameState, action) === 298,
       ),
     ).toBe(false);
 
@@ -12625,14 +12881,10 @@ describe("MVP 0.2 multiplayer service", () => {
       "runner",
       (action) =>
         action.type === "install_card" &&
-        sourceDefinitionForServerTest(gameState, action) ===
-          255,
+        sourceDefinitionForServerTest(gameState, action) === 255,
     );
     putRunnerCardOnTopOfStackForTest(gameState, 595);
-    const decoderId = putRunnerCardOnTopOfStackForTest(
-      gameState,
-      591,
-    );
+    const decoderId = putRunnerCardOnTopOfStackForTest(gameState, 591);
     putCorpCardOnTopOfRdForTest(gameState, 588);
     gameState = applyEngineAction(
       gameState,
@@ -12645,8 +12897,7 @@ describe("MVP 0.2 multiplayer service", () => {
       "runner",
       (action) =>
         action.type === "activated_card_ability" &&
-        sourceDefinitionForServerTest(gameState, action) ===
-          255,
+        sourceDefinitionForServerTest(gameState, action) === 255,
     );
     expect(gameState.pendingChoice).toMatchObject({
       side: "corp",
@@ -12757,12 +13008,16 @@ describe("MVP 0.2 multiplayer service", () => {
       seed: "server-runner-ai-krash-filter-access",
       runnerDifficulty: "normal",
       participantADecks: {
-        runnerDeckSnapshotId: "demo_runner_130_snapshot_v1_3_0",
-        corpDeckSnapshotId: "demo_corp_130_snapshot_v1_3_0",
+        runnerDeckSnapshot: matchSnapshotFixture(
+          "demo_runner_130_snapshot_v1_3_0",
+        ),
+        corpDeckSnapshot: matchSnapshotFixture("demo_corp_130_snapshot_v1_3_0"),
       },
       participantBDecks: {
-        runnerDeckSnapshotId: "demo_runner_130_snapshot_v1_3_0",
-        corpDeckSnapshotId: "demo_corp_130_snapshot_v1_3_0",
+        runnerDeckSnapshot: matchSnapshotFixture(
+          "demo_runner_130_snapshot_v1_3_0",
+        ),
+        corpDeckSnapshot: matchSnapshotFixture("demo_corp_130_snapshot_v1_3_0"),
       },
     });
     const record = await storage.load(created.matchId);
@@ -13272,9 +13527,7 @@ describe("MVP 0.2 multiplayer service", () => {
     await storage.save(record);
 
     const storedWithHiddenDecoy = await storage.load(created.matchId);
-    expect(JSON.stringify(storedWithHiddenDecoy?.gameState)).toContain(
-      596,
-    );
+    expect(JSON.stringify(storedWithHiddenDecoy?.gameState)).toContain(596);
 
     const livePayload = await service.bootstrap(
       created.matchId,
@@ -14989,7 +15242,10 @@ describe("MVP 0.2 multiplayer service", () => {
     const runnerPreviewJson = JSON.stringify(runnerPreview);
     expect(runnerPreviewJson).not.toContain(hiddenCorpCard.instanceId);
     expect(runnerPreviewJson).not.toMatch(
-      new RegExp(`"(?:[a-z]*definitionId|cardId)":${hiddenCorpCard.definitionId}\\b`, "i"),
+      new RegExp(
+        `"(?:[a-z]*definitionId|cardId)":${hiddenCorpCard.definitionId}\\b`,
+        "i",
+      ),
     );
     expect(runnerPreviewJson).not.toContain(hiddenCorpCard.title);
     expect(runnerPreviewJson).not.toMatch(
@@ -15152,7 +15408,10 @@ describe("MVP 0.2 multiplayer service", () => {
     for (const hiddenRunnerCard of hiddenRunnerCards) {
       expect(corpPreviewJson).not.toContain(hiddenRunnerCard.instanceId);
       expect(corpPreviewJson).not.toMatch(
-        new RegExp(`"(?:[a-z]*definitionId|cardId)":${hiddenRunnerCard.definitionId}\\b`, "i"),
+        new RegExp(
+          `"(?:[a-z]*definitionId|cardId)":${hiddenRunnerCard.definitionId}\\b`,
+          "i",
+        ),
       );
       expect(corpPreviewJson).not.toContain(hiddenRunnerCard.title);
     }
@@ -15941,36 +16200,101 @@ const SERVER_DAMAGE_CORP_DECK: DeckDefinition = {
   ...DEMO_DECKS.demo_corp_008,
   id: "server_card_spec_damage_corp",
   name: "Server CardSpec Damage Harness",
-  cards: [
-    ...DEMO_DECKS.demo_corp_008.cards,
-    { id: 514, quantity: 1 },
-  ],
+  cards: [...DEMO_DECKS.demo_corp_008.cards, { id: 514, quantity: 1 }],
 };
 
 const SERVER_TRACE_CORP_DECK: DeckDefinition = {
   ...DEMO_DECKS.demo_corp_008,
   id: "server_card_spec_trace_corp",
   name: "Server CardSpec Trace Harness",
-  cards: [
-    ...DEMO_DECKS.demo_corp_008.cards,
-    { id: 448, quantity: 1 },
-  ],
+  cards: [...DEMO_DECKS.demo_corp_008.cards, { id: 448, quantity: 1 }],
 };
 
 const SERVER_DAMAGE_RUNNER_DECK: DeckDefinition = {
   ...DEMO_DECKS.demo_runner_008,
   id: "server_card_spec_damage_runner",
   name: "Server CardSpec Damage Runner Harness",
-  cards: [
-    ...DEMO_DECKS.demo_runner_008.cards,
-    { id: 166, quantity: 1 },
-  ],
+  cards: [...DEMO_DECKS.demo_runner_008.cards, { id: 166, quantity: 1 }],
 };
+
+/** Current, legal match positions made from the small mechanic templates. */
+function currentMatchFixture(
+  deck: EditableDeck,
+  snapshotId: string,
+): DeckSnapshot {
+  const cardsById = createRuntimeCardsById();
+  const cards = structuredClone(deck.cards);
+  const total = () => cards.reduce((sum, entry) => sum + entry.quantity, 0);
+  if (deck.side === "corp") {
+    const agendas = cards.filter(
+      (entry) => cardsById[entry.cardId]?.type === "agenda",
+    );
+    const agenda = agendas.find(
+      (entry) => (cardsById[entry.cardId]?.numeric.agendaPoints ?? 0) > 0,
+    );
+    if (!agenda) throw Error("match_fixture_agenda_missing");
+    const points = () =>
+      agendas.reduce(
+        (sum, entry) =>
+          sum + entry.quantity * cardsById[entry.cardId]!.numeric.agendaPoints!,
+        0,
+      );
+    while (points() < 2 * Math.ceil(Math.max(45, total()) / 5))
+      agenda.quantity++;
+  }
+  const filler =
+    cards.find((entry) =>
+      ["operation", "event"].includes(cardsById[entry.cardId]?.type ?? ""),
+    ) ?? cards.find((entry) => cardsById[entry.cardId]?.type !== "agenda");
+  if (!filler) throw Error("match_fixture_filler_missing");
+  filler.quantity += Math.max(0, 45 - total());
+  const snapshot = createDeckSnapshot(
+    { ...deck, cards },
+    {
+      cardsById,
+      profile: classicFormatProfile("unlimited"),
+      matchCardPool: matchCardPoolFromAddons(
+        Object.fromEntries(
+          cards
+            .map((entry) => cardsById[entry.cardId]!.setId)
+            .filter(
+              (setId) => !["system", "testset", "originalset"].includes(setId),
+            )
+            .map((setId) => [setId, true]),
+        ),
+      ),
+    },
+    { snapshotId },
+  );
+  if (!snapshot.validation.ok)
+    throw Error(
+      `match_fixture_invalid:${snapshot.validation.errors.join("|")}`,
+    );
+  return snapshot;
+}
+
+function matchSnapshotFixture(snapshotId: string): DeckSnapshot {
+  const source = [
+    ...snapshotsData.snapshots,
+    ...snapshotsData08.snapshots,
+  ].find((entry) => entry.deckSnapshotId === snapshotId);
+  if (!source) throw Error(`match_fixture_missing:${snapshotId}`);
+  return currentMatchFixture(
+    {
+      ...source,
+      deckId: source.sourceDeckId,
+      createdAt: "",
+      updatedAt: "",
+    } as EditableDeck,
+    snapshotId,
+  );
+}
 
 async function joinedMatch(
   seed = "service-test",
   settings?: Partial<MatchSettings>,
   serviceOptions?: ConstructorParameters<typeof MultiplayerService>[1],
+  prepare?: (state: GameState) => void,
 ) {
   const service = new MultiplayerService(new InMemoryMatchStorage(), {
     tokenSalt: "test-salt",
@@ -15983,12 +16307,12 @@ async function joinedMatch(
     seed,
     ...(settings ? { settings } : {}),
     participantADecks: {
-      runnerDeckSnapshotId: "demo_runner_008_snapshot_v0_8",
-      corpDeckSnapshotId: "demo_corp_008_snapshot_v0_8",
+      runnerDeckSnapshotId: "standard_standard_runner_bit_denial_lock_1.1.0",
+      corpDeckSnapshot: matchSnapshotFixture("demo_corp_008_snapshot_v0_8"),
     },
     participantBDecks: {
-      runnerDeckSnapshotId: "demo_runner_008_snapshot_v0_8",
-      corpDeckSnapshotId: "demo_corp_008_snapshot_v0_8",
+      runnerDeckSnapshotId: "standard_standard_runner_bit_denial_lock_1.1.0",
+      corpDeckSnapshot: matchSnapshotFixture("demo_corp_008_snapshot_v0_8"),
     },
   });
   expect(created.joinUrl).toBeTruthy();
@@ -16012,7 +16336,7 @@ async function joinedMatch(
     sessionToken: created.hostSessionToken,
     reconnectToken: created.hostReconnectToken,
   };
-  await forceSetupComplete(service, created.matchId);
+  await forceSetupComplete(service, created.matchId, undefined, prepare);
   return {
     service,
     created,
@@ -16113,15 +16437,9 @@ async function joinedCorporateShuffleMatch(
   gameState.corp.credits = 5;
   delete gameState.pendingChoice;
   delete gameState.pendingCorpDraw;
-  const operationId = moveCorpCardToHqForTest(
-    gameState,
-    21,
-  );
+  const operationId = moveCorpCardToHqForTest(gameState, 21);
   if (options.strategicPlanningGroup) {
-    const strategicPlanningGroupId = putCorpRootInRemoteForTest(
-      gameState,
-      29,
-    );
+    const strategicPlanningGroupId = putCorpRootInRemoteForTest(gameState, 29);
     gameState.cardInstances[strategicPlanningGroupId] = {
       ...gameState.cardInstances[strategicPlanningGroupId]!,
       faceup: true,
@@ -16166,10 +16484,12 @@ async function forceSetupComplete(
   service: MultiplayerService,
   matchId: string,
   sqliteDbPath?: string,
+  prepare?: (state: GameState) => void,
 ): Promise<void> {
   const record = await service.loadForTest(matchId);
   if (!record?.gameState) throw new Error("Missing active game state");
   const gameState = structuredClone(record.gameState);
+  prepare?.(gameState);
   record.match.status = "active";
   gameState.stateVersion = 0;
   gameState.activeSide = "corp";
@@ -16213,10 +16533,14 @@ async function forceSetupComplete(
     const database = new DatabaseSync(sqliteDbPath);
     try {
       database
-        .prepare("DELETE FROM state_snapshots WHERE match_id = ? AND snapshot_id = ?")
+        .prepare(
+          "DELETE FROM state_snapshots WHERE match_id = ? AND snapshot_id = ?",
+        )
         .run(matchId, INITIAL_STATE_SNAPSHOT_ID);
       database.prepare("DELETE FROM events WHERE match_id = ?").run(matchId);
-      database.prepare("DELETE FROM engine_events WHERE match_id = ?").run(matchId);
+      database
+        .prepare("DELETE FROM engine_events WHERE match_id = ?")
+        .run(matchId);
     } finally {
       database.close();
     }
@@ -16285,8 +16609,8 @@ async function pendingDeckMatch(
     countdownSeconds,
     settings: { matchFormat: "single_game" },
     participantADecks: {
-      runnerDeckSnapshotId: "demo_runner_008_snapshot_v0_8",
-      corpDeckSnapshotId: "demo_corp_001_snapshot_v0_6",
+      runnerDeckSnapshotId: "standard_standard_runner_bit_denial_lock_1.1.0",
+      corpDeckSnapshotId: "standard_standard_corp_cheap_bag_tricks_1.1.0",
     },
   });
   const joinToken = new URL(created.joinUrl ?? "").searchParams.get(
@@ -16301,8 +16625,8 @@ async function readyLobby(seed: string, countdownSeconds: 3 | 5 | 10 = 5) {
   const joined = await pending.service.joinMatch(pending.created.matchId, {
     token: pending.joinToken,
     displayName: "Joiner",
-    runnerDeckSnapshotId: "demo_runner_008_snapshot_v0_8",
-    corpDeckSnapshotId: "demo_corp_008_snapshot_v0_8",
+    runnerDeckSnapshotId: "standard_standard_runner_bit_denial_lock_1.1.0",
+    corpDeckSnapshot: matchSnapshotFixture("demo_corp_008_snapshot_v0_8"),
   });
   expect("error" in joined).toBe(false);
   if ("error" in joined) throw new Error(joined.error.message);
@@ -16831,21 +17155,9 @@ async function joinedV112ArchivesMatch(seed: string) {
     }),
   );
   gameState.runner.credits = 10;
-  const faceupOperation = moveCorpCardToArchivesForTest(
-    gameState,
-    596,
-    true,
-  );
-  const facedownAsset = moveCorpCardToArchivesForTest(
-    gameState,
-    594,
-    false,
-  );
-  const facedownAgenda = moveCorpCardToArchivesForTest(
-    gameState,
-    588,
-    false,
-  );
+  const faceupOperation = moveCorpCardToArchivesForTest(gameState, 596, true);
+  const facedownAsset = moveCorpCardToArchivesForTest(gameState, 594, false);
+  const facedownAgenda = moveCorpCardToArchivesForTest(gameState, 588, false);
   keepOnlyCorpArchivesCardsForTest(gameState, [
     faceupOperation,
     facedownAsset,
@@ -16910,10 +17222,7 @@ async function joinedOffSiteBackupsMatch(seed: string) {
     ...DEMO_DECKS.demo_corp_008,
     id: "server_off_site_backups_fixture",
     name: "Server Off-Site Backups Fixture",
-    cards: [
-      { id: 508, quantity: 1 },
-      ...DEMO_DECKS.demo_corp_008.cards,
-    ],
+    cards: [{ id: 508, quantity: 1 }, ...DEMO_DECKS.demo_corp_008.cards],
   };
   let gameState = createGameAfterSetup({
     matchId: created.matchId,
@@ -16931,16 +17240,8 @@ async function joinedOffSiteBackupsMatch(seed: string) {
   gameState.corp.clicks = 10;
   gameState.corp.maxHandSize = 100;
   moveCorpCardToHqForTest(gameState, 508);
-  const faceupOperation = moveCorpCardToArchivesForTest(
-    gameState,
-    596,
-    true,
-  );
-  const facedownAgenda = moveCorpCardToArchivesForTest(
-    gameState,
-    588,
-    false,
-  );
+  const faceupOperation = moveCorpCardToArchivesForTest(gameState, 596, true);
+  const facedownAgenda = moveCorpCardToArchivesForTest(gameState, 588, false);
   keepOnlyCorpArchivesCardsForTest(gameState, [
     faceupOperation,
     facedownAgenda,
@@ -17167,9 +17468,7 @@ function putCorpRootInRemoteForTest(
   definitionId: CardDefinitionId,
 ): CardInstanceId {
   const id = findCardForTest(state, definitionId);
-  let server = state.corp.servers.find(
-    (candidate) => candidate.id === "r1",
-  );
+  let server = state.corp.servers.find((candidate) => candidate.id === "r1");
   if (!server) {
     server = {
       id: "r1",
@@ -17435,9 +17734,10 @@ function mustAction(
   const selected = payload.playerView.legalActions.find(predicate);
   expect(
     selected,
-    payload.playerView.legalActions
-      .map((action) => `${action.type}:${action.label}`)
-      .join(", "),
+    `${payload.playerView.side}:${payload.playerView.phase}/${payload.playerView.timingPoint} ` +
+      payload.playerView.legalActions
+        .map((action) => `${action.type}:${action.label}`)
+        .join(", "),
   ).toBeDefined();
   if (!selected) throw new Error("Missing action");
   return selected;
@@ -17677,11 +17977,7 @@ function actionHistoryCountsForTest(
 }
 
 function deckSnapshotByIdForTest(snapshotId: string): DeckSnapshot {
-  const snapshot = (snapshotsData08.snapshots as DeckSnapshot[]).find(
-    (candidate) => candidate.deckSnapshotId === snapshotId,
-  );
-  if (!snapshot) throw new Error(`Missing test deck snapshot ${snapshotId}`);
-  return structuredClone(snapshot) as DeckSnapshot;
+  return matchSnapshotFixture(snapshotId);
 }
 
 class FailingStorage implements MultiplayerStorage {

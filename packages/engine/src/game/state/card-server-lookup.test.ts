@@ -85,6 +85,8 @@ function state(): GameState {
   const iceDefinitionId = definitionIdFor("ice");
 
   return {
+    rulesFormatId: "unlimited",
+    rulesFormatRevision: "classic-2026-12-06",
     matchId: "lookup-test",
     stateVersion: 1,
     activeSide: "runner",

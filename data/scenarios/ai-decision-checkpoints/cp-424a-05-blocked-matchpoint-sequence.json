@@ -100,7 +100,7 @@
   },
   "engine": {
     "stateVersion": 283,
-    "stateHash": "fnv1a:e036de1a",
+    "stateHash": "fnv1a:bbc44cf5",
     "testOnlyGameState": {
       "matchId": "match_424abdd1c7ac054d",
       "baseline": {
@@ -2882,7 +2882,9 @@
       },
       "turnSerial": 45,
       "aiTurnPlanRandomCounter": 0,
-      "aiTurnPlanRandomDrawRecords": []
+      "aiTurnPlanRandomDrawRecords": [],
+      "rulesFormatId": "unlimited",
+      "rulesFormatRevision": "classic-2026-12-06"
     },
     "eventPrefix": [
       {
@@ -11620,5 +11622,6 @@
         "runner_targeted_ice_trash_preflight:r1:hr1.i2"
       ]
     }
-  }
+  },
+  "testModel": {"kind":"controlled_current_rules_position","formatRevision":"classic-2026-12-06","sourceStateHashes":["fnv1a:e036de1a"],"replayScope":"Native continuations start at this current-format position. provenance and sourceStateHashes refer to the unchanged original source; its prefix is not a replay of this position."}
 }

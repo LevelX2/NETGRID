@@ -4,6 +4,7 @@ import type {
 } from "@netgrid/decks";
 
 export type DeckSlotSnapshot = {
+  formatReports?: import("@netgrid/decks").DeckFormatReport[];
   deckSnapshotId: string;
   sourceDeckId?: string;
   name: string;
@@ -53,6 +54,7 @@ export function attachStandardDeckGuides<
     deckSnapshotId: string;
     sourceDeckId: string;
     name: string;
+    formatReports?: import("@netgrid/decks").DeckFormatReport[];
   },
   TStandard extends {
     standardDeckId: string;
@@ -66,6 +68,7 @@ export function attachStandardDeckGuides<
   return snapshots.map((snapshot) => {
     const standard = standardsById.get(snapshot.sourceDeckId);
     return {
+      ...snapshot,
       deckSnapshotId: snapshot.deckSnapshotId,
       sourceDeckId: snapshot.sourceDeckId,
       name: snapshot.name,

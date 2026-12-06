@@ -3,7 +3,7 @@
   "provenance": "reconstructed_from_persisted_decision_sources",
   "actor": "runner",
   "stateVersion": 369,
-  "stateHash": "fnv1a:6f969c5d",
+  "stateHash": "fnv1a:1e473546",
   "input": {
     "matchId": "match_815dda7b41f706cb",
     "side": "runner",
@@ -10661,7 +10661,9 @@
           "visibility": "private_to_actor",
           "expiresAtStateVersion": 369
         }
-      ]
+      ],
+      "rulesFormatId": "unlimited",
+      "rulesFormatRevision": "classic-2026-12-06"
     },
     "eventTail": [
       {
@@ -13032,7 +13034,7 @@
     },
     "planningStateIdentity": {
       "stateVersion": 369,
-      "sideSafePlanningFingerprint": "fnv1a:bcfca774"
+      "sideSafePlanningFingerprint": "fnv1a:72c2376b"
     },
     "ownDeckSnapshot": {
       "deckSnapshotId": "standard_standard_classic_runner_prep_economy_pressure_2026_07_01_1.0.0",
@@ -47354,11 +47356,14 @@
       "corpStartOfTurnResolvedSourceIds": [],
       "pdcaUsedSourceIdsThisTurn": []
     },
-    "turnSerial": 43
+    "turnSerial": 43,
+    "rulesFormatId": "unlimited",
+    "rulesFormatRevision": "classic-2026-12-06"
   },
   "originalPrefixProof": {
     "source": "29f177c219801e1eac2efc1ffa70b6966614c03d",
     "checkedStates": 370,
     "originalDecisions": 369
-  }
+  },
+  "testModel": {"kind":"controlled_current_rules_position","formatRevision":"classic-2026-12-06","sourceStateHashes":["fnv1a:6f969c5d"],"sourceStateFiles":["data/scenarios/ai-decision-checkpoints/cp-meta569-networking-reserve.json"],"replayScope":"Native continuations start at this current-format position. provenance and sourceStateHashes refer to the unchanged original source; its prefix is not a replay of this position."}
 }

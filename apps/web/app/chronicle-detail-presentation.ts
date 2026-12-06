@@ -1753,6 +1753,11 @@ export function chronicleEventDetail(
           }),
     );
   }
+  if (b("uniqueCleanupResolved") === true)
+    return say("uniqueCleanup", {
+      card: name(d("uniqueDefinitionId")) ?? target,
+      count: known(n("uniqueCleanupCount")),
+    });
   if (b("runnerMemoryCheckpointResolved") === true)
     return say("memoryCheckpoint", {
       cards: titles("trashedCardDefinitionIds").join(", "),

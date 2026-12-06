@@ -4,6 +4,9 @@ import { CARD_DEFINITIONS_BY_ID } from "../card-definitions";
 // No run/action/access/payment logic belongs here; GameState types stay in @netgrid/shared.
 import {
   CURRENT_RULES_BASELINE,
+  DEFAULT_RULES_FORMAT,
+  RULES_FORMAT_REVISION,
+  isRulesFormatId,
   DEFAULT_TRACE_RULES_PROFILE,
   DEMO_DECKS,
   ORIGINALSET_DEFAULT_DECKS,
@@ -26,6 +29,8 @@ const INITIAL_HAND_SIZE = 5;
 const BASE_MAX_HAND_SIZE = 5;
 
 export function createGame(config: CreateGameConfig = {}): GameState {
+  const rulesFormatId = config.rulesFormatId ?? DEFAULT_RULES_FORMAT;
+  if (!isRulesFormatId(rulesFormatId)) throw Error("rules_format_invalid");
   const seed = config.seed ?? "mvp-0.1-default-seed";
   const random = { counter: 0, records: [] as GameState["randomDrawRecords"] };
   const instances: Record<CardInstanceId, CardInstance> = {};
@@ -102,6 +107,8 @@ export function createGame(config: CreateGameConfig = {}): GameState {
     };
 
   const state: GameState = {
+    rulesFormatId,
+    rulesFormatRevision: RULES_FORMAT_REVISION,
     matchId: config.matchId ?? "local-demo-match",
     baseline: config.baseline ?? CURRENT_RULES_BASELINE,
     traceRulesProfile: config.traceRulesProfile ?? DEFAULT_TRACE_RULES_PROFILE,

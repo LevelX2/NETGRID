@@ -93,7 +93,8 @@ describe("Runner cost/penalty support plan continuation", () => {
         next.eventTail[0]!.publicPayload.serverId = "rd";
       if (variant === "wrong_run") next.playerView.run!.runId = 212;
       if (variant === "wrong_window")
-        next.eventTail[2]!.publicPayload.runnerCostPenaltySupportWindowId = windowId + 1;
+        next.eventTail[2]!.publicPayload.runnerCostPenaltySupportWindowId =
+          windowId + 1;
       if (variant === "wrong_original")
         next.eventTail[2]!.publicPayload.runnerCostPenaltySupportOriginalActionId =
           "different";
@@ -954,8 +955,7 @@ describe("Runner cost/penalty support plan continuation", () => {
 
     const continuation = continuedPaymentAction(227, originalAction.actionId);
     continuation.timingPoint = "run.encounter_ice";
-    continuation.payload!.runnerCostPenaltySupportWindowId =
-      91;
+    continuation.payload!.runnerCostPenaltySupportWindowId = 91;
     const continuationInput = input(227, [continuation]);
     continuationInput.playerView.timingPoint = "run.encounter_ice";
     const continuationResolution =
@@ -1118,6 +1118,8 @@ function input(
     legalActions,
     eventTail: [],
     playerView: {
+      rulesFormatId: "unlimited",
+      rulesFormatRevision: "classic-2026-12-06",
       stateVersion,
       activeSide: "runner",
       timingPoint: "runner_action.main",
@@ -1327,7 +1329,9 @@ function planResult(
   root: string,
 ): Extract<PlanSchedulerResult, { lane: "plan" }> {
   const instanceId = planInstanceIdForProposal({
-    moduleId: root.startsWith("rig") ? "runner.rig_and_coverage" : "runner.economy",
+    moduleId: root.startsWith("rig")
+      ? "runner.rig_and_coverage"
+      : "runner.economy",
     dedupeKey: root,
   });
   return {
@@ -1356,7 +1360,10 @@ function portfolio(stateVersion: number, root: string): ResidentPlanPortfolio {
   const moduleId = root.startsWith("rig")
     ? "runner.rig_and_coverage"
     : "runner.economy";
-  const instanceId = planInstanceIdForProposal({ moduleId: moduleId, dedupeKey: root });
+  const instanceId = planInstanceIdForProposal({
+    moduleId: moduleId,
+    dedupeKey: root,
+  });
   return {
     schemaVersion: "resident-plan-portfolio-v2",
     side: "runner",

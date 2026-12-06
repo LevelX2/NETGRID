@@ -449,7 +449,11 @@
         "draw": "Unentschieden",
         "abandoned": "Abgebrochen"
       },
-      "opponentKind": { "account": "Account", "guest": "Gast", "ai": "KI" },
+      "opponentKind": {
+        "account": "Account",
+        "guest": "Gast",
+        "ai": "KI"
+      },
       "matchMode": {
         "human_vs_human": "Mensch gegen Mensch",
         "human_runner_vs_corp_ai": "Runner gegen Korp-KI",
@@ -477,7 +481,10 @@
         "active": "Laufend",
         "finished": "Abgeschlossen"
       },
-      "view": { "detailed": "Ausführlich", "compact": "Kompakt" },
+      "view": {
+        "detailed": "Ausführlich",
+        "compact": "Kompakt"
+      },
       "loading": "Öffentliche Spiele werden geladen …",
       "empty": {
         "all": "Keine öffentlichen Spiele gefunden.",
@@ -492,7 +499,10 @@
         "active": "Laufend",
         "finished": "Abgeschlossen"
       },
-      "side": { "runner": "Runner", "corp": "Korp" },
+      "side": {
+        "runner": "Runner",
+        "corp": "Korp"
+      },
       "winner": "Gewinner",
       "versus": "gegen",
       "participantsPreparing": "Teilnehmer werden vorbereitet",
@@ -608,7 +618,11 @@
       "seriesCorpLine": "{name} als Korp {agenda} AP / {match} MP",
       "matchId": "Match-ID",
       "missingMatchId": "fehlt – Ergebnisdaten unvollständig",
-      "identity": { "account": "Account", "ai": "KI", "guest": "Gast" },
+      "identity": {
+        "account": "Account",
+        "ai": "KI",
+        "guest": "Gast"
+      },
       "identityAria": "Identität: {label}",
       "identityTitle": {
         "account": "Angemeldeter Account",
@@ -645,7 +659,10 @@
       "restoreSession": "Sitzung wiederherstellen",
       "activeLocalSession": "Aktive lokale Sitzung",
       "match": "Match {id}",
-      "side": { "runner": "Runner", "corp": "Korp" },
+      "side": {
+        "runner": "Runner",
+        "corp": "Korp"
+      },
       "notConnected": "nicht verbunden",
       "reconnectActiveHelp": "Aktive lokale Sitzung wieder verbinden",
       "noReconnectToken": "Für diese Sitzung liegt kein Wiederverbindungs-Token vor.",
@@ -720,7 +737,8 @@
       "repeatHelp": "Seiten und gewählte Decks bleiben in jedem Spiel gleich.",
       "seriesAriaLabel": "Spiele in der Matchserie",
       "gameCount": "{count, plural, one {# Spiel} other {# Spiele}}",
-      "cardPool": "Kartenpool"
+      "cardPool": "Kartenpool",
+      "rulesFormat": "Regelformat"
     },
     "catalogStatus": {
       "staleTitle": "Standarddeck-Katalog konnte nicht aktualisiert werden",
@@ -801,7 +819,10 @@
           "human_vs_ai": "Mensch gegen KI",
           "ai_vs_ai": "KI gegen KI"
         },
-        "side": { "runner": "Runner", "corp": "Korp" },
+        "side": {
+          "runner": "Runner",
+          "corp": "Korp"
+        },
         "sideRandom": "Seite wird ausgelost",
         "startsAs": "Du startest als {side}",
         "yourSideRandom": "Deine Seite wird ausgelost",
@@ -825,7 +846,8 @@
           "same_as_participant_a": "Simulationsdecks: wie erste Auswahl"
         },
         "cardPoolLabel": "Kartenpool: {sets}"
-      }
+      },
+      "deckSelectionInvalid": "Die Deckauswahl erfüllt das gewählte Regelformat oder die Spielbarkeit noch nicht."
     },
     "advanced": {
       "title": "Erweiterte Optionen",
@@ -881,7 +903,10 @@
       "waitingForOpponent": "Wartet auf Gegenüber",
       "terminalStatus": "Terminaler Matchstatus",
       "readyLobby": "Startbereitschaftslobby",
-      "side": { "runner": "Runner", "corp": "Korp" },
+      "side": {
+        "runner": "Runner",
+        "corp": "Korp"
+      },
       "sideRandomized": "Seite wird beim Start ausgelost",
       "startsAs": "Du startest als {side}",
       "matchCreated": "Match erstellt",
@@ -968,19 +993,27 @@
         "online": "Teilnehmer verbunden",
         "unstable": "Verbindung instabil",
         "offline": "Wartet auf Verbindung"
-      }
+      },
+      "rulesFormat": "Regelformat",
+      "deckFormatInvalid": "Die Decks erfüllen das gewählte Regelformat oder die Spielbarkeit nicht. Öffne den Editor für die genauen Gründe."
     }
   },
   "Decks": {
     "selection": {
-      "side": { "runner": "Runner", "corp": "Korp" },
+      "side": {
+        "runner": "Runner",
+        "corp": "Korp"
+      },
       "sideArea": "{side}-Bereich",
       "randomStandard": "Zufälliges Standard-Deck",
       "standard": "{name}",
       "personal": "{name}",
-      "groups": { "standard": "Standarddecks", "personal": "Eigene Decks" },
+      "groups": {
+        "standard": "Standarddecks",
+        "personal": "Eigene Decks"
+      },
       "chooseDeck": "Deck auswählen",
-      "noPersonalDecks": "Keine eigenen Decks für diese Auswahl vorhanden.",
+      "noPersonalDecks": "Keine passenden Decks",
       "openOnTable": "Im Decktisch ansehen",
       "editOnTable": "Im Decktisch bearbeiten",
       "guide": {
@@ -988,7 +1021,10 @@
         "stale": "Anleitung muss aktualisiert werden",
         "invalid": "Anleitung muss aktualisiert werden",
         "missing": "Anleitung fehlt noch"
-      }
+      },
+      "showNonMatching": "Nicht passende Decks anzeigen",
+      "checkingFormats": "Formatprüfung läuft oder ist nicht verfügbar",
+      "notAiSupported": "Dieses Deck ist nicht vollständig KI-unterstützt."
     },
     "agendaStatus": {
       "loading": "wird geladen",
@@ -996,7 +1032,8 @@
       "missing": "{count} fehlen",
       "title": "Agenda-Mindestmenge berechnet für {count} Karten.",
       "minimum": "Agenda-Punkte / min. {minimum}",
-      "points": "{points} / {minimum} Agenda-Punkte"
+      "points": "{points} / {minimum} Agenda-Punkte",
+      "unknownRule": "Formatregel unbekannt"
     },
     "validation": {
       "valid": "Validiert",
@@ -1089,9 +1126,9 @@
         "agenda": "Agenda-Punkte"
       },
       "copy": "Kopie",
-      "upToThree": "Auf 3 auffüllen",
       "remove": "Entfernen",
-      "dropCard": "Karte hier ablegen"
+      "dropCard": "Karte hier ablegen",
+      "upToLimit": "Auf {maximum} auffüllen"
     },
     "editor": {
       "standardLoading": "Standard-Decks werden geladen",
@@ -1135,7 +1172,10 @@
       "all": "Alle",
       "showDeck": "Deck anzeigen",
       "noLocalDeck": "Kein lokales Deck",
-      "sideValue": { "runner": "Runner", "corp": "Korp" },
+      "sideValue": {
+        "runner": "Runner",
+        "corp": "Korp"
+      },
       "selectPreviewCard": "Wähle eine Karte für die Vorschau.",
       "cardLibrary": "Kartenbibliothek",
       "librarySummary": "{visible} von {total} sichtbaren gültigen {side}-Karten",
@@ -1225,7 +1265,29 @@
       "runner_agenda_points": "Das Runner-Deck enthält Agenda-Punkte.",
       "snapshot_not_immutable": "Der Deck-Snapshot ist nicht unveränderlich.",
       "snapshot_hash_mismatch": "Die Prüfsumme des Deck-Snapshots stimmt nicht überein.",
-      "forbidden_payload": "Die Deckdaten enthalten unzulässige Felder."
+      "forbidden_payload": "Die Deckdaten enthalten unzulässige Felder.",
+      "card_banned": "Karte {cardId} ist in diesem Format verboten.",
+      "identity_in_deck": "Der technische Seitenanker {cardId} zählt nicht als Deckkarte.",
+      "card_outside_pool": "Karte {cardId} liegt außerhalb des gewählten Kartenpools.",
+      "card_not_ai_supported": "Karte {cardId} wird von der KI noch nicht unterstützt.",
+      "snapshot_metadata_mismatch": "Die öffentlichen Deckdaten stimmen nicht mit dem gebundenen Deck-Snapshot überein."
+    },
+    "formats": {
+      "formats": "Regelformate",
+      "preferred": "Bevorzugtes Format – zum Wechseln auswählen",
+      "pending": "Wird geprüft",
+      "valid": "Gültig",
+      "invalid": "Ungültig",
+      "unverifiable": "Nicht prüfbar",
+      "unavailable": "Formatgerecht, aber technisch nicht spielbar",
+      "details": "Prüfergebnisse und Gründe",
+      "error": "Die Formatprüfung ist fehlgeschlagen.",
+      "rules": {
+        "unlimited": "Mindestens 45 Karten und unbegrenzte Kopien. Korp: mindestens 18 Agendapunkte bei 45 Karten, 20 bei 46–50; keine zusätzliche Punkteobergrenze.",
+        "revised_constructed": "Unbegrenzte Kopien. Tycho Extension und Enterprise, Inc., Shields sind verboten; Scaldan und Viral Pipeline erhalten Unique. Die eigene Agenda-Mindestregel entspricht dem ursprünglichen Regelbuch.",
+        "one_fifteenth": "Höchstens eine Kopie je volle 15 Deckkarten: drei bei 45–59, vier bei 60–74. Keine zusätzlichen Revised-Verbote; eigene klassische Agenda-Mindestregel."
+      },
+      "generalErrata": "In allen drei Formaten gilt: Die von der Korp bezahlte Zerstörung von Code Viral Cache und Precision Bribery kann nicht verhindert werden."
     }
   },
   "Catalog": {
@@ -1246,7 +1308,10 @@
     "side": "Seite",
     "all": "Alle",
     "none": "Keine",
-    "sideValue": { "runner": "Runner", "corp": "Korp" },
+    "sideValue": {
+      "runner": "Runner",
+      "corp": "Korp"
+    },
     "status": {
       "imported": "Importiert",
       "validated": "Geprüft",
@@ -1325,8 +1390,14 @@
     "panel": {
       "setup": "Setup",
       "choicePaused": "Die Kartenwahl wird wieder geöffnet, sobald die Verbindung steht.",
-      "side": { "runner": "Runner", "corp": "Korp" },
-      "sideAi": { "runner": "Runner-KI", "corp": "Korp-KI" },
+      "side": {
+        "runner": "Runner",
+        "corp": "Korp"
+      },
+      "sideAi": {
+        "runner": "Runner-KI",
+        "corp": "Korp-KI"
+      },
       "sideDecision": "{side}-Entscheidung",
       "newRemote": "Neues Remote",
       "runnerMulligan": "Runner entscheidet über die Starthand.",
@@ -1365,7 +1436,10 @@
       "baseRule": "Spielregel",
       "resetOrder": "Reihenfolge zurücksetzen",
       "order": {
-        "deck": { "rd": "F&E", "stack": "Stack" },
+        "deck": {
+          "rd": "F&E",
+          "stack": "Stack"
+        },
         "position": "Auswahlposition {position}",
         "takeToGrip": "Auswahlposition 1: in den Grip nehmen",
         "targetSlot": "Zielslot {position}: {target}",
@@ -1576,7 +1650,11 @@
       "move": "Hinweis verschieben",
       "hiddenCard": "Verdeckte Karte",
       "queued": "{count, plural, one {# weitere Meldung} other {# weitere Meldungen}}",
-      "actor": { "runner": "Runner", "corp": "Korp", "game": "Spiel" },
+      "actor": {
+        "runner": "Runner",
+        "corp": "Korp",
+        "game": "Spiel"
+      },
       "singleAction": "{number}. {actor}-Aktion",
       "actionRange": "{actor}-Aktionen {start}–{end}"
     }
@@ -1609,7 +1687,11 @@
         "corp": "Korp-Sieg",
         "draw": "Unentschieden"
       },
-      "motifCaption": { "runner": "Runner", "corp": "Korp", "draw": "Draw" },
+      "motifCaption": {
+        "runner": "Runner",
+        "corp": "Korp",
+        "draw": "Draw"
+      },
       "format": {
         "single_game": "Einzelspiel",
         "rules_match": "Standardspiel",
@@ -1657,7 +1739,10 @@
   },
   "Board": {
     "clock": {
-      "side": { "runner": "Runner", "corp": "Korp" },
+      "side": {
+        "runner": "Runner",
+        "corp": "Korp"
+      },
       "expired": "{side} abgelaufen",
       "deciding": "{side} entscheidet",
       "paused": "Spieleruhr pausiert",
@@ -1679,7 +1764,10 @@
       "removed": "Aus dem Spiel entfernt"
     },
     "status": {
-      "side": { "runner": "Runner", "corp": "Korp" },
+      "side": {
+        "runner": "Runner",
+        "corp": "Korp"
+      },
       "tagHelp": "Tags markieren den Runner. Viele Tags erlauben der Korp stärkere Folgeaktionen gegen den Runner oder seine Ressourcen.",
       "coreDamageHelp": "Core Damage ist dauerhafter Schaden am Runner. Er senkt die maximale Handkartenzahl und entsteht durch Effekte, die ausdrücklich Core Damage verursachen.",
       "deciding": "Entscheidet",
@@ -1693,7 +1781,10 @@
       "collapse": "{label} einklappen"
     },
     "resources": {
-      "side": { "runner": "Runner", "corp": "Korp" },
+      "side": {
+        "runner": "Runner",
+        "corp": "Korp"
+      },
       "ai": "{side}-KI",
       "opponent": "Gegner",
       "you": "Du",
@@ -1710,7 +1801,10 @@
       "agendaHelp": "Agenda-Punkte entscheiden das Spiel: Die Korp punktet erzielte Agendas, der Runner gestohlene Agendas."
     },
     "counters": {
-      "side": { "runner": "Runner", "corp": "Korp" },
+      "side": {
+        "runner": "Runner",
+        "corp": "Korp"
+      },
       "sideCounters": "{side}-Counter",
       "serverCounters": "{server}-Counter",
       "serverStatus": "{server}-Status"
@@ -1759,7 +1853,10 @@
       "showBacks": "Verdeckte Karten als Kartenrückseiten anzeigen"
     },
     "run": {
-      "side": { "runner": "Runner", "corp": "Korp" },
+      "side": {
+        "runner": "Runner",
+        "corp": "Korp"
+      },
       "viewedIce": "Angesehenes ICE",
       "visibleIce": "Sichtbares ICE",
       "hiddenIce": "Verdecktes ICE",
@@ -1812,7 +1909,10 @@
       "emptyHq": "Keine Karten in HQ."
     },
     "page": {
-      "side": { "runner": "Runner", "corp": "Korp" },
+      "side": {
+        "runner": "Runner",
+        "corp": "Korp"
+      },
       "winnerSide": {
         "runner": "Runner",
         "corp": "Korp",
@@ -2076,7 +2176,10 @@
     "backToGames": "Zur Spieleübersicht",
     "controls": "Replay-Steuerung",
     "perspective": "Perspektive",
-    "side": { "runner": "Runner", "corp": "Korp" },
+    "side": {
+      "runner": "Runner",
+      "corp": "Korp"
+    },
     "toStart": "Zum Anfang",
     "previous": "Zurück",
     "pause": "Pause",
@@ -2088,7 +2191,11 @@
     "speed": "Tempo",
     "loading": "Lade Replay …",
     "board": {
-      "side": { "runner": "Runner", "corp": "Korp", "draw": "Unentschieden" },
+      "side": {
+        "runner": "Runner",
+        "corp": "Korp",
+        "draw": "Unentschieden"
+      },
       "runnerArea": "Runner-Bereich",
       "wins": "gewinnt.",
       "stateTitle": "Replay-Stand",
@@ -2118,7 +2225,10 @@
       "expandGroup": "{group} ausklappen",
       "collapseGroup": "{group} einklappen"
     },
-    "side": { "runner": "Runner", "corp": "Korp" },
+    "side": {
+      "runner": "Runner",
+      "corp": "Korp"
+    },
     "actor": {
       "you": "Du",
       "corp": "Die Korp",
@@ -2153,7 +2263,9 @@
       "newRemote": "ein neues Remote",
       "remote": "Remote"
     },
-    "card": { "unknown": "eine Karte" },
+    "card": {
+      "unknown": "eine Karte"
+    },
     "actionUse": {
       "single": "{start}. Aktion in diesem Zug",
       "range": "Aktionen {start} bis {end} in diesem Zug"
@@ -2860,7 +2972,8 @@
       "counter_spy": "Spy-Counter",
       "counter_bit": "Bit-Counter",
       "counter_doppelganger": "Doppelganger-Counter",
-      "counter_data_raven": "Data-Raven-Counter"
+      "counter_data_raven": "Data-Raven-Counter",
+      "uniqueCleanup": "{subject}: Unique-Regel für {card} aufgelöst; eine Kopie behalten und {count} weitere getrasht."
     }
   },
   "Errors": {
@@ -2916,7 +3029,8 @@
     "unauthorized": "Die Session ist nicht gültig.",
     "undoBlocked": "Diese Aktion kann wegen verdeckter Informationen nicht zurückgenommen werden.",
     "undoNotAvailable": "Für diese Aktion ist kein Undo verfügbar.",
-    "wrongSession": "Diese Session darf diese Aktion nicht ausführen."
+    "wrongSession": "Diese Session darf diese Aktion nicht ausführen.",
+    "deckFormatInvalid": "Die Decks erfüllen das gewählte Regelformat oder die Spielbarkeit nicht. Öffne den Editor für die genauen Gründe."
   },
   "CardSets": {
     "title": "Sets",

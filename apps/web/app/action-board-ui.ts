@@ -5331,6 +5331,28 @@ export function choiceOptionPresentationLabel(
   };
 
   switch (choice.presentationKey) {
+    case "unique_cleanup": {
+      if (
+        !cardTitle ||
+        typeof metadata?.amount !== "number" ||
+        !Number.isSafeInteger(metadata.amount) ||
+        metadata.amount < 1
+      )
+        throw Error("unique_copy_presentation_missing");
+      const key =
+        metadata.optionKind === "unique_new"
+          ? "choiceUniqueKeepNew"
+          : metadata.optionKind === "unique_existing"
+            ? "choiceUniqueKeepExisting"
+            : "choiceUniqueKeepCopy";
+      const label = actionPresentationText(locale, key, {
+        card: cardTitle,
+        amount: metadata.amount,
+      });
+      return metadata.targetServerId
+        ? `${label} · ${localizedServerDisplayLabel(metadata.targetServerId, normalizedLocale)}`
+        : label;
+    }
     case "corp_hq_upgrade_install":
     case "corp_score_draw_or_install":
     case "corp_scored_ice_install": {
@@ -6437,6 +6459,8 @@ export function choicePromptPresentationLabel(
       );
     case "generic_select_cards":
       return actionPresentationText(locale, "choicePromptGenericSelectCards");
+    case "unique_cleanup":
+      return actionPresentationText(locale, "choicePromptUniqueCleanup");
     case "turn_start_order":
       return actionPresentationText(locale, "choicePromptTurnStartOrder");
     case "corp_draw_extra_then_bottom_one":

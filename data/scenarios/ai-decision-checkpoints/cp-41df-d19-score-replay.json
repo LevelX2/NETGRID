@@ -3150,7 +3150,9 @@
           "visibility": "private_to_actor",
           "expiresAtStateVersion": 35
         }
-      ]
+      ],
+      "rulesFormatId": "unlimited",
+      "rulesFormatRevision": "classic-2026-12-06"
     },
     "eventTail": [
       {
@@ -5557,7 +5559,7 @@
     },
     "planningStateIdentity": {
       "stateVersion": 35,
-      "sideSafePlanningFingerprint": "fnv1a:4032dd21"
+      "sideSafePlanningFingerprint": "fnv1a:b4b1d1d4"
     },
     "ownDeckSnapshot": {
       "deckSnapshotId": "standard_standard_corp_syds_ice_pfandhaus_2026_07_09_1.1.0",

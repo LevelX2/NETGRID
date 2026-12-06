@@ -8487,7 +8487,9 @@
             "runnerCostPenaltySupportWindowId": 259
           }
         }
-      ]
+      ],
+      "rulesFormatId": "unlimited",
+      "rulesFormatRevision": "classic-2026-12-06"
     },
     "eventTail": [
       {
@@ -10733,7 +10735,7 @@
     },
     "planningStateIdentity": {
       "stateVersion": 259,
-      "sideSafePlanningFingerprint": "fnv1a:01004082"
+      "sideSafePlanningFingerprint": "fnv1a:fd6ce899"
     },
     "ownDeckSnapshot": {
       "deckSnapshotId": "standard_standard_proteus_runner_hidden_sabotage_2026_05_25_1.0.0",

@@ -10,11 +10,7 @@ describe("evaluateKnownRemoteAccessPayoff", () => {
     input.playerView.servers[0]!.root = [];
 
     expect(
-      evaluateKnownRemoteAccessPayoff(
-        input,
-        "r1",
-        beliefWithInvalidations([]),
-      ),
+      evaluateKnownRemoteAccessPayoff(input, "r1", beliefWithInvalidations([])),
     ).toMatchObject({
       payoff: "known_low_value",
       accessDecision: "decline",
@@ -28,15 +24,10 @@ describe("evaluateKnownRemoteAccessPayoff", () => {
   it("ignores remembered root positions outside the current server", () => {
     const input = inputWithUnidentifiedKnownRoot("r1");
     input.playerView.servers[0]!.root[0]!.known = false;
-    const belief = beliefWithKnownRemoteRoot(
-      "r1",
-      "root:4",
-      422,
-      1,
+    const belief = beliefWithKnownRemoteRoot("r1", "root:4", 422, 1);
+    expect(evaluateKnownRemoteAccessPayoff(input, "r1", belief).payoff).toBe(
+      "unknown",
     );
-    expect(
-      evaluateKnownRemoteAccessPayoff(input, "r1", belief).payoff,
-    ).toBe("unknown");
   });
 
   it("matches remote invalidation entries by bounded server id", () => {
@@ -107,11 +98,7 @@ describe("evaluateKnownRemoteAccessPayoff", () => {
     };
 
     expect(
-      evaluateKnownRemoteAccessPayoff(
-        input,
-        "r1",
-        beliefWithInvalidations([]),
-      ),
+      evaluateKnownRemoteAccessPayoff(input, "r1", beliefWithInvalidations([])),
     ).toMatchObject({
       payoff: "trash_affordable",
       accessDecision: "trash",
@@ -124,7 +111,9 @@ describe("evaluateKnownRemoteAccessPayoff", () => {
     input.playerView.stateVersion = 12;
     input.playerView.own.credits = 1;
     input.playerView.own.gripOrHq = [
-      visibleCard("only-grip-card", { definitionId: syntheticCardDefinitionId("runner-card") }),
+      visibleCard("only-grip-card", {
+        definitionId: syntheticCardDefinitionId("runner-card"),
+      }),
     ];
     input.playerView.servers[0]!.root = [
       visibleCard("known-damage-agenda", {
@@ -166,12 +155,7 @@ describe("evaluateKnownRemoteAccessPayoff", () => {
         },
       },
     ];
-    const belief = beliefWithKnownRemoteRoot(
-      "r1",
-      "root:0",
-      62,
-      12,
-    );
+    const belief = beliefWithKnownRemoteRoot("r1", "root:0", 62, 12);
     input.playerView.servers[0]!.root[0]!.effectiveStealCostQuote = {
       stateVersion: 12,
       serverId: "r1",
@@ -197,12 +181,14 @@ describe("evaluateKnownRemoteAccessPayoff", () => {
 
     input.playerView.own.credits = 2;
     input.playerView.own.gripOrHq.push(
-      visibleCard("second-grip-card", { definitionId: syntheticCardDefinitionId("runner-card-2") }),
-      visibleCard("third-grip-card", { definitionId: syntheticCardDefinitionId("runner-card-3") }),
+      visibleCard("second-grip-card", {
+        definitionId: syntheticCardDefinitionId("runner-card-2"),
+      }),
+      visibleCard("third-grip-card", {
+        definitionId: syntheticCardDefinitionId("runner-card-3"),
+      }),
     );
-    expect(
-      evaluateKnownRemoteAccessPayoff(input, "r1", belief),
-    ).toMatchObject({
+    expect(evaluateKnownRemoteAccessPayoff(input, "r1", belief)).toMatchObject({
       payoff: "agenda",
       accessDecision: "steal",
       contestable: true,
@@ -227,12 +213,7 @@ describe("evaluateKnownRemoteAccessPayoff", () => {
     const payoff = evaluateKnownRemoteAccessPayoff(
       input,
       "r1",
-      beliefWithKnownRemoteRoot(
-        "r1",
-        "root:0",
-        557,
-        10,
-      ),
+      beliefWithKnownRemoteRoot("r1", "root:0", 557, 10),
     );
 
     expect(payoff).toMatchObject({
@@ -269,12 +250,7 @@ describe("evaluateKnownRemoteAccessPayoff", () => {
     const payoff = evaluateKnownRemoteAccessPayoff(
       input,
       "r1",
-      beliefWithKnownRemoteRoot(
-        "r1",
-        "root:0",
-        557,
-        10,
-      ),
+      beliefWithKnownRemoteRoot("r1", "root:0", 557, 10),
     );
     expect(payoff.contestable).toBe(true);
     expect(payoff.declineReason).not.toBe("unsafe_access_damage");
@@ -314,12 +290,7 @@ describe("evaluateKnownRemoteAccessPayoff", () => {
     const payoff = evaluateKnownRemoteAccessPayoff(
       input,
       "r1",
-      beliefWithKnownRemoteRoot(
-        "r1",
-        "root:0",
-        535,
-        10,
-      ),
+      beliefWithKnownRemoteRoot("r1", "root:0", 535, 10),
     );
     expect(payoff.knownAccessThreatProjection).toMatchObject({
       status: "complete",
@@ -337,6 +308,8 @@ function inputWithDepletedFreeTrashTarget(): AiDecisionInput {
     counters: { bit: 0 },
   });
   const playerView = {
+    rulesFormatId: "unlimited",
+    rulesFormatRevision: "classic-2026-12-06",
     stateVersion: 1,
     side: "runner",
     activeSide: "runner",

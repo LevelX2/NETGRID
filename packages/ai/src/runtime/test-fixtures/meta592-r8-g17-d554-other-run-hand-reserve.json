@@ -17416,7 +17416,9 @@
           "visibility": "private_to_actor",
           "expiresAtStateVersion": 553
         }
-      ]
+      ],
+      "rulesFormatId": "unlimited",
+      "rulesFormatRevision": "classic-2026-12-06"
     },
     "eventTail": [
       {
@@ -19809,7 +19811,7 @@
     },
     "planningStateIdentity": {
       "stateVersion": 553,
-      "sideSafePlanningFingerprint": "fnv1a:5c376a39"
+      "sideSafePlanningFingerprint": "fnv1a:0358c5a2"
     },
     "ownDeckSnapshot": {
       "deckSnapshotId": "standard_standard_runner_rent_i_con_shellspiel_2026_07_17_1.0.0",
@@ -29088,7 +29090,7 @@
   "engineOrigin": {
     "sourceCommit": "1f396f63fbc71c5fca8b8cb1c2d73597317efcd5",
     "checkedStates": 554,
-    "stateHash": "fnv1a:c44c25a9",
+    "stateHash": "fnv1a:71d198fe",
     "validation": {
       "ok": true,
       "errors": []
@@ -71110,7 +71112,9 @@
         "pdcaUsedSourceIdsThisTurn": []
       },
       "turnSerial": 75,
-      "temporaryProgramInstallReturns": []
+      "temporaryProgramInstallReturns": [],
+      "rulesFormatId": "unlimited",
+      "rulesFormatRevision": "classic-2026-12-06"
     },
     "corpDeck": {
       "deckSnapshotId": "standard_standard_corp_cheap_bag_tricks_1.0.0",
@@ -71302,5 +71306,6 @@
         }
       ]
     }
-  }
+  },
+  "testModel": {"kind":"controlled_current_rules_position","formatRevision":"classic-2026-12-06","sourceStateHashes":["fnv1a:c44c25a9"],"replayScope":"Native continuations start at this current-format position. provenance and sourceStateHashes refer to the unchanged original source; its prefix is not a replay of this position."}
 }

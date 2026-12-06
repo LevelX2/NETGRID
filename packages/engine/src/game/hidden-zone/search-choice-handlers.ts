@@ -915,9 +915,6 @@ function handlePaidStackProgramInstallStackChoice(
     availableInstallCredits: host.availableRunnerProgramInstallCredits(),
     runnerMemoryUsed: state.runner.memoryUsed,
     runnerMemoryLimit: host.runnerMemoryLimit(),
-    uniqueBlocked:
-      !!selectedDefinition &&
-      host.cards.isUniqueRunnerDefinitionInstalled(selectedDefinition),
     sourceDefinitionId: sourceDefinitionIdForChoice(host),
   });
   const cardId = plan.selectedCardId;

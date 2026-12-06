@@ -97,7 +97,10 @@ describe("deck match card-pool filters", () => {
       deckProfileForMatchCardPool(
         "originalset_classic_maintenance-window_proteus",
       ),
-    ).toEqual(deckProfileForMatchCardPool("originalset_classic_proteus"));
+    ).toMatchObject({
+      formatProfileId: "unlimited",
+      cardPoolVersion: "originalset_classic_maintenance-window_proteus",
+    });
     expect(
       editableDeckAllowedForMatchCardPool(
         { ...deck, cards: [{ cardId: 45, quantity: 1 }] },
@@ -106,20 +109,24 @@ describe("deck match card-pool filters", () => {
       ),
     ).toBe(false);
   });
-  it("maps additive match pools to explicit format profiles", () => {
-    expect(deckProfileForMatchCardPool("originalset").formatProfileId).toBe(
-      "netgrid_private_local_v1",
-    );
-    expect(
-      deckProfileForMatchCardPool("originalset_classic").formatProfileId,
-    ).toBe(CLASSIC_DECK_FORMAT_PROFILE_ID);
-    expect(
-      deckProfileForMatchCardPool("originalset_proteus").formatProfileId,
-    ).toBe(PROTEUS_DECK_FORMAT_PROFILE_ID);
-    expect(
-      deckProfileForMatchCardPool("originalset_classic_proteus")
-        .formatProfileId,
-    ).toBe(CLASSIC_PROTEUS_DECK_FORMAT_PROFILE_ID);
+  it("keeps the selected rule independent of additive card sets", () => {
+    for (const pool of [
+      "originalset",
+      "originalset_classic",
+      "originalset_proteus",
+      "originalset_classic_proteus",
+    ] as const) {
+      expect(deckProfileForMatchCardPool(pool)).toMatchObject({
+        formatProfileId: "unlimited",
+        cardPoolVersion: pool,
+      });
+      expect(
+        deckProfileForMatchCardPool(pool, "revised_constructed"),
+      ).toMatchObject({
+        formatProfileId: "revised_constructed",
+        cardPoolVersion: pool,
+      });
+    }
   });
 
   it("blocks Classic and Proteus cards unless their additive set is selected", () => {

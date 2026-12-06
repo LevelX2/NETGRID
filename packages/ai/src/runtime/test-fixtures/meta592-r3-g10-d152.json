@@ -4958,7 +4958,9 @@
             "cardImplementationAbilityKey": "pay_three_trash_source_gain_six"
           }
         }
-      ]
+      ],
+      "rulesFormatId": "unlimited",
+      "rulesFormatRevision": "classic-2026-12-06"
     },
     "eventTail": [
       {
@@ -7184,7 +7186,7 @@
     },
     "planningStateIdentity": {
       "stateVersion": 151,
-      "sideSafePlanningFingerprint": "fnv1a:16854354"
+      "sideSafePlanningFingerprint": "fnv1a:74bee6d5"
     },
     "ownDeckSnapshot": {
       "deckSnapshotId": "standard_standard_runner_rent_i_con_shellspiel_2026_07_17_1.0.0",

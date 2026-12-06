@@ -6801,7 +6801,9 @@
             "cardImplementationAbilityKey": "abilities_on_play_search_trash_to_grip"
           }
         }
-      ]
+      ],
+      "rulesFormatId": "unlimited",
+      "rulesFormatRevision": "classic-2026-12-06"
     },
     "eventTail": [
       {
@@ -9246,7 +9248,7 @@
     },
     "planningStateIdentity": {
       "stateVersion": 194,
-      "sideSafePlanningFingerprint": "fnv1a:e3604780"
+      "sideSafePlanningFingerprint": "fnv1a:93488e13"
     },
     "ownDeckSnapshot": {
       "deckSnapshotId": "standard_standard_runner_rent_i_con_shellspiel_2026_07_17_1.0.0",

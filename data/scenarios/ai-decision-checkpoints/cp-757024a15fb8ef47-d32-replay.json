@@ -2541,7 +2541,9 @@
             "sourceDefinitionId": 90
           }
         }
-      ]
+      ],
+      "rulesFormatId": "unlimited",
+      "rulesFormatRevision": "classic-2026-12-06"
     },
     "eventTail": [
       {
@@ -4485,7 +4487,7 @@
     },
     "planningStateIdentity": {
       "stateVersion": 62,
-      "sideSafePlanningFingerprint": "fnv1a:c74a96fa"
+      "sideSafePlanningFingerprint": "fnv1a:26e6308d"
     },
     "ownDeckSnapshot": {
       "deckSnapshotId": "standard_standard_runner_last_call_at_rd_1.0.0",
@@ -11691,11 +11693,11 @@
         "runtimeInstanceId": "runner-turn-planner-runtime-v1",
         "createdAtStateIdentity": {
           "stateVersion": 62,
-          "sideSafePlanningFingerprint": "fnv1a:c74a96fa"
+          "sideSafePlanningFingerprint": "fnv1a:26e6308d"
         },
         "lastValidatedStateIdentity": {
           "stateVersion": 62,
-          "sideSafePlanningFingerprint": "fnv1a:c74a96fa"
+          "sideSafePlanningFingerprint": "fnv1a:26e6308d"
         },
         "phases": [
           {
@@ -11791,7 +11793,7 @@
         "routeKey": "fnv1a:4805297e",
         "stateIdentity": {
           "stateVersion": 62,
-          "sideSafePlanningFingerprint": "fnv1a:c74a96fa"
+          "sideSafePlanningFingerprint": "fnv1a:26e6308d"
         },
         "currentBinding": {
           "actionId": "r5.0",

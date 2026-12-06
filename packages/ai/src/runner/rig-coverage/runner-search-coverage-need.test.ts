@@ -64,6 +64,8 @@ function decisionInput(params: {
     actionNumber: 1,
     profileId: "test-profile",
     playerView: {
+      rulesFormatId: "unlimited",
+      rulesFormatRevision: "classic-2026-12-06",
       side: "runner",
       activeSide: "runner",
       stateVersion: 7,

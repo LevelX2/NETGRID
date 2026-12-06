@@ -1,4 +1,9 @@
-import { isTraceId, type GameState, type LegalAction } from "@netgrid/shared";
+import {
+  isCardDefinitionId,
+  isTraceId,
+  type GameState,
+  type LegalAction,
+} from "@netgrid/shared";
 import { RUNNER_PROGRAM_TRASH_BEFORE_INSTALL_ABILITY_ID } from "../../mechanics/public-payload-schema";
 import { runnerInstalledCardIds } from "../state/card-server-lookup";
 
@@ -400,6 +405,12 @@ export function applyPublicChoiceContext(
         context.trashedCardDefinitionIds =
           legalAction.payload.trashedCardDefinitionIds;
       }
+    }
+    if (legalAction.payload?.uniqueCleanupResolved === true) {
+      context.uniqueCleanupResolved = true;
+      context.uniqueCleanupCount = legalAction.payload.uniqueCleanupCount;
+      if (isCardDefinitionId(legalAction.payload.uniqueDefinitionId))
+        context.uniqueDefinitionId = legalAction.payload.uniqueDefinitionId;
     }
   }
 }

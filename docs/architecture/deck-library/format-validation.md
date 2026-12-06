@@ -1,96 +1,157 @@
-# Deckformat-Validierung
+# Klassische Deckformate und Validierung
 
-Der einzige Validator für bearbeitbare Decks und unveränderliche Match-Snapshots
-liegt in `packages/decks/src/index.ts`. Server und Webclient reichen Kartenkatalog
-und ausgewähltes `DeckFormatProfile` ein; sie implementieren keine eigene
-Agenda-Spanne. Profil-ID, Pool und gegebenenfalls Profilversion werden vor den
-Karten- und Größenregeln geprüft.
+Die Produktformate sind `unlimited`, `revised_constructed` und `one_fifteenth`.
+IDs, Zeichen und die Regelrevision `classic-2026-12-06` führt
+`packages/shared/src/rules-format.ts`. Die drei Profile liegen in
+`packages/decks/src/classic-formats.ts`; der einzige Deckvalidator in
+`packages/decks/src/index.ts`.
 
-## Poolbindung vor dem Beitritt
+## Quellengebundene Regeln
 
-Die Deckauswahl eines Joiners bindet sich an den Kartenpool der Einladung.
-`GET /api/matches/:matchId/join-info` projiziert ihn aus den gespeicherten
-Match-Einstellungen nach gültiger Join-Token-Prüfung oder der bestehenden
-Freigabe für einen offenen LAN-Beitritt. Private Statusabfragen ohne gültige
-Freigabe erhalten keinen Kartenpool und keine Decklisten.
+| Format              | Zeichen | Kopien gleicher Regelkarten | Zusätzliche Formatregeln                                                                                           |
+| ------------------- | ------- | --------------------------- | ------------------------------------------------------------------------------------------------------------------ |
+| Unlimited           | ∞       | unbegrenzt                  | allgemeine Errata und gedrucktes Unique                                                                            |
+| Revised Constructed | RC      | unbegrenzt                  | Tycho Extension 432 und Enterprise, Inc., Shields 144 verboten; Scaldan 152 und Viral Pipeline 157 erhalten Unique |
+| 1/15                | 1/15    | `floor(Deckkarten / 15)`    | keine Übernahme der Revised-Verbote oder seiner zusätzlichen Unique-Eigenschaften                                  |
 
-Der Webclient übernimmt diese Freigabe getrennt von den eigenen
-Host-Starteinstellungen. Er bindet Antworten an Match-ID und Token und
-verwirft veraltete Anfragen beim Wechsel der Einladung. Bis eine vollständige
-Freigabe vorliegt, bleiben Deckauswahl und Beitritt gesperrt. Ein bereits
-validierter Pool bleibt an die unveränderte Einladung gebunden; das Verlassen
-der Lobby löst keine neue Poolabfrage aus und erhält die Austrittsbestätigung.
-Fehlende oder
-widersprüchliche Angaben scheitern mit einer strukturierten
-`match_join_info`-Diagnose; es gibt keinen Rückgriff auf den lokalen Kartenpool.
-Auch lokale Decks werden gegen den Pool der Einladung validiert. Der Server
-prüft Pool und Beitrittsrecht beim tatsächlichen Join erneut.
+Das Sechserpaket aus [TRQ 9](https://www.arasaka.de/content/articles/trq/trq09/article1.html)
+enthält außerdem die allgemeinen Errata für Code Viral Cache 367 und Precision
+Bribery 204: Die von der Korp bezahlte Zerstörung darf in **allen** Formaten
+nicht verhindert werden. Die mechanischen Parameter `trashCannotBePrevented` und
+`corpTrashSourceCannotBePrevented` binden diese konkreten Pfade. Andere
+Zerstörungen behalten ihre jeweiligen Regeln.
 
-Nachweise: `apps/server/src/multiplayer-join-card-pool.test.ts`,
-`apps/web/features/match-start/join-card-pool.test.ts` und der reguläre
-Zwei-Browser-Test für eine Classic-/Proteus-Einladung.
+Die aktuellen Regeltexte und Tooltips nennen die Errata. Historische
+Originalabbildungen können weiterhin ihren ursprünglichen Drucktext zeigen;
+sie sind Quellenabbildungen und keine Regelautorität.
 
-## Corp-Agenda-Spanne
+Die [französische Formatbeschreibung](https://www.arasaka.de/content/articles/trq/trq09/article7.html),
+TRQ 25 und zeitgenössische Originalbeiträge belegen 1/15. Vier Kopien werden bei
+60 Karten zulässig; nach Entfernen einer anderen Karte können sie wieder
+unzulässig werden. Gleiche Karten über mehrere Zeilen und Druckfassungen zählen
+gemeinsam anhand ihrer kanonischen Engine-ID. Gezählt wird die volle Liste.
 
-`agenda.policy: official_size_range` aktiviert die deckgrößenabhängige Spanne.
-Sie verlangt mindestens 40 Karten. Die Mindestpunktzahl ist
-`2 * floor(Kartenanzahl / 5) + 2`, die Höchstpunktzahl genau einen Punkt höher.
+Jedes Format bindet seine **eigene** Agenda-Policy. Die recherchierten Fassungen
+verwenden jeweils mindestens 45 Karten pro Seite und für Korp mindestens
+`2 * ceil(Deckkarten / 5)` Agendapunkte, ohne zusätzliche Punkteobergrenze:
+18 bei 45, 20 bei 46–50, 22 bei 51–55 und 24 bei 56–60 Karten.
+Die Übereinstimmung folgt aus den Quellen; der gemeinsame Algorithmus
+vereinheitlicht keine Formatwerte. Führend ist das
+[Originalregelbuch](../../source/PrivateScans/top-runners-quarterly/rules/original-netrunner-rulebook-v1.txt).
+Die neutralen Engine-Anker 587 und 3 sind keine Deckkarten. Android-Identitäts-,
+Fraktions- und Einflussregeln gelten für diese klassischen Formate nicht.
 
-| Deckgröße | Agenda-Punkte |
-| --- | --- |
-| 40–44 | 18–19 |
-| 45–49 | 20–21 |
-| 50–54 | 22–23 |
-| 55–59 | 24–25 |
+Tycho Extension ist die 4/4-Agenda ohne Zusatzfähigkeit. Sie ist im dokumentierten
+Revised verboten, in Unlimited erlaubt und in 1/15 seiner Mengenregel unterworfen.
 
-Je weitere fünf Karten steigen beide Grenzen um zwei. Höhere Mindestgrößen
-des Profils oder der Identität bleiben bindend. Zu kleine Decks erhalten
-`minimum_deck_size`; zu wenige bzw. zu viele Punkte liefern getrennt
-`agenda_points_too_low` und `agenda_points_too_high`. Diese Policy ersetzt die
-statische Agenda-Mindestzahl und die optionale Dichteprüfung für Corp-Decks.
-Runner-Decks und nicht aktivierte Profile behalten ihre bisherigen Regeln.
+## Unique während des Spiels
 
-Die vier normalen Profile in `deck-format-profiles-1.3.0.json` aktivieren die
-Spanne. Alle aktiven Corp-Standarddecks werden darüber geprüft. Der
-Standardkatalogtest enthält keine zweite Größenformel; eine eigene
-Grenzwertmatrix testet den gemeinsamen Validator einschließlich beider
-zulässiger Punktzahlen und der jeweils angrenzenden unzulässigen Werte.
+Unique begrenzt gleichzeitig installierte Kopien beim Spieler, nicht Deckmengen.
+Der offizielle Netrep Skipper Pickle erklärte am
+[13.04.1998](../../source/PrivateScans/classic-format-rules/messages/unique-1998-04-13-pickle.txt)
+und [14.04.1998](../../source/PrivateScans/classic-format-rules/messages/unique-1998-04-14-pickle.txt):
+Eine weitere Kopie darf installiert werden. Nach Installation und Kosten wählt
+der Spieler sofort die verbleibende Kopie und trasht alle anderen. Alte oder neue
+Kopie darf bleiben. Das gilt auch bei Bargain with Viacox.
 
-## Interne Fixtures
+`unique-checkpoint.ts` bindet die Pflichtauswahl an die aktuellen installierten
+Instanzen und den Zustand. Gedrucktes Unique wirkt in allen Formaten; das
+zusätzliche Unique der beiden Revised-Programme nur in Revised. Ungerezzte
+Korp-Karten und Karten in Wartung zählen mit. Andere gewöhnliche Aktionen
+bleiben während der Bereinigung gesperrt. Die normalen Lifecycle-Pfade führen
+Zonen-, Hosting-, Memory- und Leave-play-Folgen aus. Unique erhält keine erfundene
+globale Ausnahme von allen Schutzregeln.
 
-Das vorhandene `local-demo-v0.8` bleibt ein ausdrücklich permissives Profil
-für kleine Demo-/Mechanikfälle. Die sechs Corp-Snapshots Demo 1.3.0, Origins,
-Origins Tag Ops, Proteus Region, Proteus Antibody und Classic in
-`deck-snapshots-0.8.json` verwenden dieses Profil. Ihre Kartenlisten bleiben
-gleich; Profilmetadaten, Validierung und Hashes sind konsistent neu erzeugt.
-Sie sind keine Nachweise normaler Corp-Decklegalität.
+Konkrete Instanzen und private Bindungen sieht nur der Besitzer. Öffentliche
+Ergebnisse nennen nur regelgemäß bekannte Kartendaten und tatsächliche Folgen.
+Die KI löst die aktuelle Pflichtauswahl über ihre bestehenden Development-/Hand-
+Owner und einen exakt gebundenen Executor-Schritt auf.
 
-Die alten reinen Classic-Corp-Listen und abgeleiteten bearbeitbaren Beispiele
-unterschreiten die normale Agenda-Spanne. Der Test erwartet dafür den
-konkreten Fehler; die Quelldaten bezeichnen sie als interne Mechanikfixtures.
-Es gibt keine automatische Profilumschaltung für ungültige Nutzerdecks und
-keinen Kompatibilitätspfad für alte Snapshot-Hashes.
+## Prüfung, Entwurf und Oberfläche
 
-Nachweise: `packages/decks/src/agenda-point-range.test.ts`,
-`packages/decks/src/index.test.ts` und die fokussierten Server-Matchstarttests.
+Eine gespeicherte `formatProfileId` ist die Präferenz des Entwurfs.
+`validateClassicFormats` prüft dieselbe Liste unabhängig dagegen unter allen drei
+Formaten. Neue klassische Decks und Spiele beginnen mit Unlimited. Die Berichte
+trennen `formatLegal`, `playable` und `aiPlayable`. Unbekannte Karten oder fehlende
+Regelwerte ergeben `unverifiable`. Fehlende technische Spielbarkeit, KI-Fähigkeit
+oder Karten außerhalb des gewählten Pools sind eigenständige Hindernisse; sie
+blockieren den betroffenen Start, ändern aber keine historische Formatregel.
 
-## Lokalisierbare Validierungs-Issues
+`POST /api/decks/formats` vergleicht nur lesend.
+`POST /api/decks/validate` akzeptiert das ausdrückliche Zielformat und den
+Zielpool; `snapshot: false` prüft ohne Match-Snapshot. Die Verwendung im Match
+erzeugt separat einen unveränderlichen Snapshot mit Zielformat, Regelrevision,
+Pool und Inhaltshash. Der Server prüft diese Bindungen und den Inhalt erneut.
+Öffentliche Metadaten müssen denselben Namen, dieselbe Seite, Identität,
+Pool- und Formatbindung wie der Snapshot führen. Auch ein neu berechneter Hash
+legitimiert widersprüchliche Angaben nicht; die gemeinsame Prüfung meldet
+`snapshot_metadata_mismatch`, bevor ein Ziel-Snapshot erzeugt wird.
 
-`DeckValidationResult.issues` ist der vollständige Präsentationsvertrag:
-stabiler `code`, `severity` und exakt benannte `params`. Die Parameterdefinition
-liegt in `packages/decks/src/validation-issues.ts`; Zahlen und Karten-/Status-IDs
-werden bereits beim Erzeugen getrennt typisiert. Auch Warnungen,
-Snapshot-Unveränderlichkeit, Hashfehler und abgewiesene Payloads besitzen Codes.
-Die vorhandenen `errors`-/`warnings`-Sätze bleiben technische Diagnose für
-Logs und interne Checks. Sie sind kein alternativer Web-Präsentationspfad.
+Ungültige Entwürfe dürfen in Datei- und Accountbibliothek gespeichert werden.
+Formatwechsel erhalten Mengen und Layout. Listen- und Tischedition zeigen alle
+drei ausgeschriebenen Status und Gründe. Manuelles Hinzufügen und Duplizieren
+hat keine verborgene Dreiergrenze. Der Tisch bietet bei 1/15 einen Hilfsbefehl zum
+Auffüllen bis zur aktuell berechneten Kopienzahl. Unbekannte Agenda-Policies
+oder Punktwerte werden ausdrücklich als ungeklärt angezeigt.
 
-Der Web-Formatter `i18n/deck-validation.ts` validiert den Issue-Vertrag und
-übersetzt ihn mit `Decks.issues` in DE/EN/FR. Fehlende Issues, unbekannte Codes,
-abweichende Parameter oder unvollständige Schweregradlisten scheitern mit
-`deck_validation_issue_contract_invalid`. Es gibt keine Regexübersetzung und
-keinen Rückgriff auf rohe Diagnosesätze. Deckübersicht und lokale
-Matchstartdetails verwenden denselben Formatter; JSON erhält alle Parameter.
-Das I18N-Gate schützt diese beiden Consumer zusätzlich gegen direkten Zugriff
-auf rohe Validierungsarrays. V0-Demo-Snapshots wurden einschließlich ihrer
-Validierungsmetadaten und Prüfsummen neu erzeugt; alte Hashes werden nicht
-über einen Kompatibilitätspfad angenommen.
+Die Startauswahl bewertet Standarddecks und eigene Decks gleich. Ohne Zusatzoption
+erscheinen verwendbare Listen für Format, Pool und gegebenenfalls KI.
+„Nicht passende Decks anzeigen“ blendet weitere Listen mit Gründen ein;
+diese Zeilen bleiben deaktiviert. Eine bereits ausgewählte, inzwischen
+unzulässige Liste behält ihren Namen und ihren Ablehnungsgrund. Es gibt keinen
+stillen Ersatz durch das erste passende Deck.
+
+Bestätigte Formatzeichen stehen in Optionszeilen und geschlossenem Auswahlfeld.
+Gruppen bleiben einklappbar; Strategie und Sprung zum Editor bleiben erreichbar.
+In schmalen Deckfeldern werden deren Schaltflächen als benannte Symbole in
+derselben Zeile dargestellt. Die 60 Standardlisten werden nicht umgebaut.
+Ihre Anleitungen binden die Kartenliste; Formateignung wird separat ausgewiesen.
+
+## Lobby, Match und automatische Deckwahl
+
+`rulesFormatId` gehört zu Match-Einstellungen, Lobby, GameState und PlayerView.
+Es ist unabhängig von `ApiMatchFormat` (Einzelspiel/Serie), Pool und Trace-Profil.
+Der Host darf es vor dem Start in der Lobby wechseln; das setzt beide
+Bereitschaften und den Countdown zurück. „Bereit“ prüft die tatsächlichen Listen
+erneut und bindet sie an das Zielformat. Nach Spielbeginn bleibt das Format fest.
+Speicherung, Wiederaufnahme, Undo und Replay verwenden denselben gebundenen
+GameState und StateHash.
+
+`GET /api/matches/:matchId/join-info` liefert nach der bestehenden Join-Freigabe
+Pool, Format und Revision aus dem Serverzustand. Der Joiner übernimmt diesen
+Kontext unabhängig von eigenen Host-Präferenzen und erneuert ihn vor dem
+Beitritt. Veraltete Anfragen werden verworfen. Fehlende Angaben scheitern mit
+strukturierter Diagnose. Der tatsächliche Join prüft Freigabe und Regeln erneut.
+Account-Präferenzen erhalten auch eine ungültige Auswahl zur Korrektur.
+
+Automatische KI-Richtlinien verwenden im Produkt aktuelle zulässige, KI-spielbare
+Standardlisten für Format und Pool. Die feste Auswahl folgt einer stabilen
+Reihenfolge mit dem regulären Standarddeck zuerst, sofern es zulässig ist.
+Die Zufallsauswahl ist seedgebunden. Ein leeres zulässiges Angebot scheitert
+sichtbar. Ausgewählte eigene Decks werden dadurch nicht ersetzt.
+
+## Interne Fixtures und Nachweise
+
+Die älteren Profile aus `deck-format-profiles-0.8.json` und
+`deck-format-profiles-1.3.0.json` bleiben explizite interne Fixtures. Ihre
+`official_size_range`-Policy mit 40 Karten und einer Agenda-Obergrenze ist keines
+der drei klassischen Produktformate. Alte Snapshot- oder Replay-Hashes werden
+nicht automatisch umgedeutet oder repariert.
+
+Die Regelmatrix und Snapshotbindung prüfen
+`packages/decks/src/classic-formats.test.ts`, Unique und allgemeine Errata die
+nativen Tests unter `packages/engine/src/game/checkpoints/`.
+`apps/server/src/classic-formats.test.ts` prüft Lobby, Match und automatische
+KI-Listen. Native KI-Fälle liegen bei ihren Development-/Hand-Ownern; die
+gerenderte DE-/EN-/FR-Chronik unter
+`apps/web/app/classic-unique-chronicle.test.ts`.
+
+`DeckValidationResult.issues` bleibt der Präsentationsvertrag aus stabilem Code,
+Schweregrad und typisierten Parametern. Der Web-Formatter validiert ihn und
+übersetzt nach DE/EN/FR, bei vorhandenem öffentlichen Katalog mit Kartennamen.
+Unbekannte Codes, unvollständige Parameter und veraltete Formatberichte scheitern
+sichtbar. Rohe technische Diagnosesätze sind kein Übersetzungspfad.
+
+Die Originalsammlung erschließt das
+[Quellenrunbook](../../runbooks/netrunner-periodical-sources.md). Sie liegt
+Git-ignoriert im primären Checkout, nicht in jedem Worktree.
