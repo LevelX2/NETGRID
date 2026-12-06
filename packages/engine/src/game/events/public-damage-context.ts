@@ -43,6 +43,8 @@ export function applyPublicDamageContext(
     context.candidateCount = legalAction.payload.candidateCount;
     context.redactedKind = "event_modification";
     for (const key of [
+      "imminentDamageAmount",
+      "imminentDamageType",
       "trashPreventionCauseDefinitionId",
       "trashPreventionTargetCount",
       "trashPreventionTargetDefinitionIds",

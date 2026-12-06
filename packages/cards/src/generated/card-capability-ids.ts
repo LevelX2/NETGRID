@@ -948,4 +948,6 @@ export const CARD_CAPABILITY_IDS: readonly (
   [723, "abilities_activated_corp_main_draw_cards"],
   [723, "installed_access_paid_net_damage"],
   [725, "successful_run_pay_or_take_tags"],
+  [727, "on_play_income"],
+  [727, "on_play_tagged_damage"],
 ];

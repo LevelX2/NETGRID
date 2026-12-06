@@ -126,6 +126,39 @@ Eine Zahlung wird daher nur einmal zugeordnet: zuerst dem aktuellen
 Tracepool, danach dem Runpool, zuletzt dem Installations-/Rez-Pool des Zuges.
 Die jeweilige Abschlussbereinigung entfernt ausschließlich ungenutzte Reste.
 
+## Exklusive Operationseffekte beim Ausspielen
+
+Mehrere `on_play`-Capabilities einer Korp-Operation sind nur mit der
+ausdrücklichen Kennung `playSelection: "choose_one"` exklusive Spielmodi.
+Jeder Modus erhält vor der Zahlung eine eigene kanonisch gebundene
+`play_operation`. Eine ungebundene Standardaktion wird nicht angeboten.
+Die aktuelle geschlossene Familie erlaubt mindestens zwei Modi mit festen
+gedruckten Kosten, je einem öffentlichen positiven Creditgewinn für den
+Controller oder einem verhinderbaren Schadenspaket gegen den Runner.
+Eine optionale `runner_is_tagged`-Bedingung gilt nur für ihren Modus.
+Andere Bedingungen, Zusatzkosten und Effektfolgen werden sichtbar abgewiesen.
+
+`ability-engine/on-play-ability-selection.ts` prüft Familie und Identität;
+`game/play/corp-on-play-selection.ts` bindet die aktuellen Angebote.
+`applyAction` validiert Seite, Version, Zeitpunkt, Kosten und Modus erneut.
+Die normalen Zahlungs-, Credit-Gain- und Schadensowner führen ausschließlich
+den gewählten Effekt aus. Die gedruckten Credits und eine Aktion werden
+vorher bezahlt; zukünftiger Gewinn finanziert die Zahlung nicht.
+Credit-Ersatz und Schadensprävention behalten ihre normalen Fenster.
+Vollständig verhinderter Schaden wechselt nicht zum Creditmodus.
+Tags werden durch die Bedingung nicht verbraucht. Ohne zusätzliche
+Kartengrenze darf jede weitere Kopie erneut bezahlt und gespielt werden.
+
+Ressourcenpayload, KI-Kandidat und Punish-Quote binden dieselbe Capability.
+Ein Creditmodus derselben Karteninstanz kann keinen Schadensschritt erfüllen;
+Schaden nennt ausdrücklich seinen Empfänger. Das Aktionsmenü übersetzt
+Effekt und Betrag aus strukturierten Daten, ohne den eigenen Kartennamen
+zu wiederholen. Die öffentlichen Ereignisse zeigen nur tatsächliche Folgen
+beziehungsweise ein ausdrücklich noch offenes Schadensfenster.
+Die Vertragsgrenzen prüft `on-play-ability-selection.test.ts`; native
+Engine-, KI- und Replay-Szenarien liegen unter
+`tests/maintenance-window/field-operations-budget/`.
+
 ## Gebündelte HQ-Upgradeinstallation
 
 `install_hq_upgrades_same_fort_then_draw` verwendet den normalen Root-

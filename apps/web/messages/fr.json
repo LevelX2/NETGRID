@@ -2468,6 +2468,7 @@
       "traceBoostOffered": "Au début de la traque de {target}, la Corpo peut surcharger {source} avant les paiements pour +{amount} à la force de base.",
       "traceBoostUsed": "{subject} : surcharge de {source} ; la traque de {target} gagne +{amount} à sa force de base ({before} → {after}). La source n’a plus de capacités actives avant sa maintenance.",
       "traceBoostDeclined": "{subject} : {source} reste active ; la traque de {target} n’est pas renforcée (force de base {after}).",
+      "damageModificationOpened": "{source} : {target} va subir {amount} {damage}. La résolution des dégâts attend le choix.",
       "fortIceSwapped": "{subject} : {source} échange définitivement {ice} ({origin}, ICE {firstPosition}) et {other} ({destination}, ICE {secondPosition}) pour {amount} crédits.",
       "fortIceSwapOffered": "Au début du piratage de {destination}, {source} propose un échange facultatif de deux glaces activées entre forts.",
       "fortIceSwapDeclined": "{subject} : a renoncé à l’échange de glaces sur {destination} avec {source} ; aucun paiement ni changement de position.",

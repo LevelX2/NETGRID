@@ -1602,6 +1602,32 @@ export function chronicleEventDetail(
       targets,
     });
   }
+  if (
+    s("imminentEventType") === "damage" &&
+    b("eventModificationWindowOpened")
+  ) {
+    const amount = n("imminentDamageAmount");
+    const damageType = s("imminentDamageType");
+    const affectedSide = s("affectedSide");
+    if (
+      amount === undefined ||
+      !Number.isSafeInteger(amount) ||
+      amount < 0 ||
+      !["net", "meat", "core"].includes(damageType ?? "") ||
+      (affectedSide !== "runner" && affectedSide !== "corp")
+    )
+      throw Error("chronicle_damage_window_binding_missing");
+    return say(
+      "damageModificationOpened",
+      {
+        amount,
+        damage: t(`damageType.${damageType}`),
+        target: t(`side.${affectedSide}`),
+      },
+      undefined,
+      "danger",
+    );
+  }
   if (s("imminentEventType") === "add_tag" && s("eventModificationDecision")) {
     const preventionId =
       (b("sourceTrashed") ? d("trashedCardDefinitionId") : undefined) ??

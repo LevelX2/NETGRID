@@ -13,6 +13,7 @@ import {
 import { assessRunnerRunFundingAdmission } from "../../runtime/runner-run-funding-admission";
 import { creditBankFundsKnownUrgentRun } from "./credit-bank-known-run-funding";
 import { runnerCreditBankRunFundingClickCapacity } from "./credit-bank-basic-run-funding";
+import { planInstanceIdForProposal } from "../../plans/plan-instance";
 
 function params() {
   const fixture = structuredClone(cp) as unknown as AiDecisionCheckpointV1;
@@ -34,9 +35,7 @@ function params() {
   });
   const economy = buildRunnerEconomyPosture({ input });
   const targets = evaluateRunnerRunTargets({ input });
-  const target = targets.find(
-    (entry) => entry.actionId === "rs.r1",
-  )!;
+  const target = targets.find((entry) => entry.actionId === "rs.r1")!;
   const admission = assessRunnerRunFundingAdmission({
     input,
     target,
@@ -77,7 +76,10 @@ it("quotes the complete funded payoff before rejecting an unfunded negative-scor
   const route = creditBankFundsKnownUrgentRun(p);
   expect(JSON.stringify(p)).toBe(before);
   expect(route?.runFunding).toMatchObject({
-    parentPlanInstanceId: "p1p4xezjcxov79rno40lq3f7rv",
+    parentPlanInstanceId: planInstanceIdForProposal({
+      moduleId: "runner.contest_remote",
+      dedupeKey: `remote:${p.target.targetServerId}`,
+    }),
     runActionId: "rs.r1",
     stateVersion: p.input.playerView.stateVersion,
     routeAssessment: {
@@ -102,6 +104,7 @@ it.each([
   "no_score",
 ])("rejects an incomplete or unsafe funded consumer quote: %s", (fault) => {
   const p = params();
+  expect(creditBankFundsKnownUrgentRun(p)).toBeDefined();
   const funded = structuredClone(
     p.quoteAfterCashouts(p.target, p.cashOutActionIds)!,
   );
@@ -123,6 +126,7 @@ it.each([
 
 it("retains the run click and requires an admitted parent", () => {
   const p = params();
+  expect(creditBankFundsKnownUrgentRun(p)).toBeDefined();
   p.input.playerView.own.clicks = 1;
   expect(creditBankFundsKnownUrgentRun(p)).toBeUndefined();
   p.input.playerView.own.clicks = 4;

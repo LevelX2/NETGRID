@@ -1074,17 +1074,20 @@ function cardImplementationOwnsCorpOperationLegalActionProjection(
     | {
         abilities?: readonly {
           effects?: readonly { kind?: string }[];
+          playSelection?: "choose_one";
         }[];
       }
     | undefined,
 ): boolean {
   return (
-    implementation?.abilities?.some((ability) =>
-      ability.effects?.some(
-        (effect) =>
-          effect.kind === "free_rez_installed_ice_with_counters" ||
-          effect.kind === "rez_installed_ice_with_credit_reduction",
-      ),
+    implementation?.abilities?.some(
+      (ability) =>
+        ability.playSelection === "choose_one" ||
+        ability.effects?.some(
+          (effect) =>
+            effect.kind === "free_rez_installed_ice_with_counters" ||
+            effect.kind === "rez_installed_ice_with_credit_reduction",
+        ),
     ) === true
   );
 }
