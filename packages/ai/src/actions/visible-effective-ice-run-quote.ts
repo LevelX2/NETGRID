@@ -1,3 +1,4 @@
+import { sanitizeConditionalIcebreakerStrengthQuote } from "./conditional-icebreaker-strength-quote";
 import {
   isCardDefinitionId,
   type VisibleEffectiveIceRunQuote,
@@ -105,6 +106,18 @@ export function sanitizeVisibleEffectiveIceRunQuote(
   value: unknown,
 ): VisibleEffectiveIceRunQuote | undefined {
   if (!isPlainObjectRecord(value)) return undefined;
+  const conditionalStrength =
+    value.conditionalIcebreakerStrength === undefined
+      ? undefined
+      : sanitizeConditionalIcebreakerStrengthQuote(
+          value.conditionalIcebreakerStrength,
+        );
+  if (
+    conditionalStrength &&
+    (conditionalStrength.iceInstanceId !== value.iceInstanceId ||
+      conditionalStrength.iceDefinitionId !== value.iceDefinitionId)
+  )
+    throw Error("conditional_icebreaker_strength_quote_target_invalid");
   if (
     value.runnerStrengthReductionsIgnored !== undefined &&
     value.runnerStrengthReductionsIgnored !== true
@@ -157,6 +170,9 @@ export function sanitizeVisibleEffectiveIceRunQuote(
   return {
     iceInstanceId: value.iceInstanceId,
     iceDefinitionId: value.iceDefinitionId,
+    ...(conditionalStrength
+      ? { conditionalIcebreakerStrength: conditionalStrength }
+      : {}),
     ...(value.runnerStrengthReductionsIgnored === true
       ? { runnerStrengthReductionsIgnored: true as const }
       : {}),

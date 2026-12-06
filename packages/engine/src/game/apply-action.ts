@@ -170,10 +170,11 @@ function applyLegalAction(
       );
       if (resumedChoice?.source === "printed_subroutine.payment")
         refreshPrintedSubroutinePaymentChoice(next);
+      host.actions.afterPerformAction?.(next, legalAction);
+      // Resumed ordered effects can start another draw in the post-action hook.
       if (next.runnerDrawSequence?.originActionId.length === 0) {
         next.runnerDrawSequence.originActionId = legalAction.actionId;
       }
-      host.actions.afterPerformAction?.(next, legalAction);
       trashEmptyRunnerCreditSources(next, legalAction);
       resumeNormalMaintenanceRewards(next, legalAction);
       resumeNormalAdvanceRewards(next, legalAction);

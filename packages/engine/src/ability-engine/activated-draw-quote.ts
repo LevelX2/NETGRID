@@ -4,6 +4,7 @@ import type { CardImplementationRuntimeDependencies } from "./card-implementatio
 import { maxHandSize } from "./effective-values";
 import { payActivatedCardImplementationCosts } from "./card-implementation-runtime-activated-costs";
 import { runnerDirectDrawProjectionPayload } from "./runner-draw-projection";
+import { runnerDrawTaxQuote } from "./runner-draw-tax-quote";
 
 /** Use the actual cost owner, then derive passive capacity and count-only draw facts afresh. */
 export function bindActivatedDrawQuote(
@@ -12,6 +13,32 @@ export function bindActivatedDrawQuote(
   action: LegalAction,
   ability: ActivatedCardAbilityImplementation,
 ): void {
+  const orderedTax = runnerDrawTaxQuote(
+    state,
+    action,
+    {
+      cloneStateForQuote: (projected) => {
+        if (!deps.cloneStateForQuote)
+          throw Error("ordered_draw_quote_state_copy_owner_missing");
+        return deps.cloneStateForQuote(projected);
+      },
+      gainCredits: deps.gainCredits,
+      spendCredits: deps.spendCredits,
+      payCosts: (projected, quotedAction) => {
+        payActivatedCardImplementationCosts(
+          deps,
+          projected,
+          quotedAction,
+          "runner",
+          action.source,
+          ability,
+        );
+        return true;
+      },
+    },
+    { ability },
+  );
+  if (orderedTax) action.runnerDrawTaxQuote = orderedTax;
   if (
     action.side !== "runner" ||
     state.run ||

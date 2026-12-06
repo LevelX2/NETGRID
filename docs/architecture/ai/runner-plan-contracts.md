@@ -6257,83 +6257,49 @@ Corp-Tax-Entwicklungswert darf als Zukunftspotential konkurrieren. Er ist weder
 zugesicherte Corpzahlung noch Runnergeld oder garantierter Zugang; die üblichen
 Run-, Hand-, Credit- und Kartenopportunitätsprüfungen bleiben bestehen.
 
-## Offene Quote-Lücken bei bedingter Stärke und Ziehsteuer
+## Zielgebundene Begegnungsstärke und geordnete Ziehsteuer
 
-### Zielabhängige Breakerstärke vor einem Run
+`conditionalIcebreakerStrength` ergänzt die sichtbare ICE-Runquote um
+numerische Beiträge der aktuellen öffentlichen Rigquellen gegen genau dieses
+bekannte ICE. Der Engine-Producer verwendet `icebreakerStrengthContributions`
+wie die Ausführung. Quelle, Empfänger, Ziel, Annahme und StateVersion bleiben
+gebunden. Verdecktes ICE erhält keine identifizierende Quote; deaktivierte
+Quellen oder Empfänger begründen keinen Bonus.
 
-Die gemeinsame Engine-Ableitung `icebreakerStrengthContributions` führt den
-Modifier `icebreaker_strength` mit `encountered_ice_counter_at_least` korrekt
-aus, einschließlich aktueller Counter, aktiver Quellen und Empfänger sowie
-mehrerer Kopien. Die Vorbereitung gehört bereits zum bestehenden
-Development-Owner. Das belegt noch keine richtige spätere Runpfadquote.
+Die sichtbare `conditionalEncounterStrength` trennt den aktuellen bedingten
+Beitrag von der übrigen Stärke. `strengthAfterEncounter` entfernt ihn zusammen
+mit ablaufenden Pumps und erhält unabhängige Host-, Counter-, Zug- und Runwerte.
+Die gemeinsame Pfadanalyse setzt pro ICE den jeweils gequoteten Beitrag auf
+die dauernde Basis. `runnerRigAfterEncounter` setzt den alten Beitrag auf null.
+Die Corp-Schutzbewertung verwendet dieselben Fakten mit dem vollständigen
+öffentlichen Rig, auch wenn nur ein Teil davon zum konkreten Bruch beiträgt.
+Die bestehenden Run-Window- und Defense-Owner bleiben verantwortlich.
 
-Die aktuelle sichtbare Pfadanalyse erhält außerhalb einer Begegnung die
-Breakergrundstärke. Sie quotiert den bedingten Beitrag nicht erneut für jedes
-bekannte Ziel-ICE. Mit der nativen Fixture
-`tests/maintenance-window/dr-keens-diagnosis/fixture.ts`, einem öffentlichen
-gerezzten ICE mit einem Verschleißmarker und Stimmgabel 711 unter Dr. Keens
-Diagnose 713 berechnet `assessKnownRezzedIcePath` drei Credits. Der native
-Gruppenbruch kostet tatsächlich einen Credit: Die Stärke beträgt in der
-Begegnung fünf statt drei. Die KI kann dadurch einen finanzierbaren Pfad
-überteuern oder verwerfen.
+`runnerDrawTaxQuote` beschreibt die gebundene aktuelle Geld-/Ziehaktion nach
+ihren echten Kosten in deklarierter Effektreihenfolge. Der gemeinsame
+Engine-Producer für Events und aktivierte Fähigkeiten verwendet die
+Ausführungsowner für Zahlung und Creditgewinn, einschließlich bereits
+abgefangener Gewinne. Ein Gewinn vor dem Draw kann die sichtbare direkte
+Steuer finanzieren, ein Gewinn danach nicht. Die Annahme ist Zahlung mit den
+jeweils verfügbaren Credits; zukünftige Corp-Rez- und Tagantworten sind nicht
+enthalten. Offene Gewinnersatzfenster oder nicht unterstützte Folgen liefern
+`complete: false` mit Ursache und ohne behauptete Ergebniszahlen.
 
-Die Korrektur gehört an die gemeinsame Engine-/Pfad-Faktengrenze: bedingte
-Breakerbeiträge mit der vorhandenen Engine-Ableitung pro bekanntem Ziel
-quotieren und von den bestehenden Run- und Defense-Bewertungen konsumieren
-lassen. Quelle, Ziel, aktueller Rigzustand, Annahme und StateVersion müssen
-gebunden bleiben. Verdecktes ICE und noch nicht ausgeführte Lifecycle-Wahlen
-beweisen keinen Bonus. Eine lokale Addition aus Kartentext oder Karten-ID
-wäre kein Ursachen-Fix.
+Coverage und Survival konsumieren dieselbe Quote. Die liquide Veränderung
+umfasst Ressourceneffekte und Steuer; selbstfinanzierte Draws werden dadurch
+nicht vor ihrem Gewinn belastet. Unbekannte Folgen beweisen keinen sicheren
+Vorbereitungskopf. Eine aktuelle Quote wird weder nach hypothetischer
+Installation noch mit verändertem Projektionsguthaben wiederverwendet.
+Aktions-, Quellen-, Kosten-, Versions- und Zielabweichungen scheitern sichtbar.
+Es entstehen weder kartenspezifische Bewertung noch ein zusätzlicher Chooser.
 
-### Bedingter Beitrag nach der Begegnung
-
-`game/view/card-view.ts` erzeugt `strengthAfterEncounter` derzeit nur für
-`instance.strengthModifier`. Der bedingte Beitrag von Dr. Keens Diagnose ist
-zwar in der sichtbaren aktuellen Stärke enthalten, fehlt aber in der
-Begegnungsgrenze. `runnerRigAfterEncounter` behält dadurch fünf statt der
-nativ wiederhergestellten drei Stärke. Derselbe Ausgangswert darf auch bei
-einem folgenden qualifizierenden ICE nicht ungeprüft übernommen werden; der
-neue Empfängerzustand entscheidet erneut über den Beitrag.
-
-Ein nativer Gegenfall erweitert dieselbe Fixture um ein bekanntes inneres
-ICE ohne Verschleiß mit effektiver Stärke vier. Der Runner hat zwei Credits.
-`currentRunFuturePathAssessment` hält den Restpfad für offen und quotiert einen
-Credit. `runner.convert_run_window` wählt aus den vollständigen nativen
-Angeboten den äußeren Gruppenbruch und bezahlt einen Credit. Nach dem echten
-Begegnungswechsel hat die Stimmgabel Stärke drei und der Runner einen Credit;
-die Engine bietet gegen das innere ICE weder Bruch noch bezahlbaren Pump an.
-Die verbleibende Runfortsetzung kann den bekannten Pfad nicht überwinden.
-
-Die Engine muss den Begegnungswechsel vollständig quotieren, einschließlich
-bedingter Beiträge und weitergeltender Host-, Counter-, Zug- und Runboni.
-Die gemeinsame Pfadanalyse bindet anschließend den Beitrag des jeweiligen
-nächsten ICE neu. Regressionen müssen beide Übergangsrichtungen, gemischte
-verschlissene/unverschlissene Pfade und den tatsächlichen Run-Window-Kopf
-einschließen; ein isolierter Test der aktuellen Breaklegalität genügt nicht.
-
-### Creditgewinn vor einer Ziehsteuer
-
-Nur eine Kleinigkeit 718 komponiert die vorhandenen Effekte `gain_credits`
-und `draw_cards` in dieser Reihenfolge. Die native Engine und die nachfolgende
-Ziehsteuer-Choice sind korrekt: Aus null Credits werden zwei, die sichtbare
-Steuer einer Karte kann daraus einen Credit nehmen, und es bleibt ein Credit
-ohne Tag.
-
-`runnerDrawTaxLiabilityProjection` berechnet die verfügbare Liquidität jedoch
-aus dem Guthaben vor der Aktion abzüglich ihrer Preise. Den bereits vor dem
-Draw ausgeführten Gewinn berücksichtigt sie nicht. Der native Gegenfall mit
-einer aktiven City Surveillance 525, null Ausgangscredits und einer gezogenen
-Karte liefert deshalb `projectedCreditsPaid: 0` und
-`projectedTagsAdded: 1`, während die tatsächliche bezahlte Choice null Tags
-erzeugt. Das betrifft insbesondere den Sicherheitsfilter in
-`runner/rig-coverage/coverage-support.ts`, der diese Drawroute ausschließt.
-Der Development-Owner kann die Karte im geprüften vollständigen Angebot
-weiterhin wählen; ein allgemeines Nichtausspielen ist damit nicht belegt.
-
-Der gemeinsame Engine-Faktenproducer muss die tatsächliche Effektreihenfolge
-bis zum Draw berücksichtigen, einschließlich Gewinnregeln und möglicher
-Unterbrechungen. Die bestehenden Coverage-/Survival-Owner konsumieren dieselbe
-Quote. Ein pauschales Addieren des gesamten Aktionsgewinns wäre falsch, wenn
-dieser erst nach dem Draw erfolgt. Gegenfälle benötigen Gewinn vor und nach
-dem Draw, abgefangenen Gewinn, mehrere Steuerquellen und die echte gebundene
-Choice; es entsteht kein karteneigener Chooser.
+Die nativen Regressionen unter
+`tests/maintenance-window/dr-keens-diagnosis/path-quotes.native.test.ts` und
+`tests/maintenance-window/just-a-small-favor/ordered-draw-tax.native.test.ts`
+prüfen gemischte ICE-Pfade in beiden Richtungen, Parameter und Abschaltung,
+Hostbeiträge, tatsächliche Run-Window-/Coverage-Köpfe, Gewinn vor/nach Draw,
+mehrere Steuerquellen, abgefangenen Gewinn und aktivierte Aufrufer. Sie
+verfolgen verschachtelte Drawchoices bis zur genau einmaligen Fortsetzung,
+mit Replay, StateHash und Sichtbarkeitsgrenzen. Der Brechstangen-Gegenfall
+wechselt nativ zwischen zwei echten ICE und weist die alte Zielaktion ohne
+weitere Zahlung zurück.

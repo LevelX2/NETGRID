@@ -1,9 +1,13 @@
-import { icebreakerStrengthModifier } from "../../ability-engine/icebreaker-strength-modifiers";
+import {
+  conditionalIcebreakerStrengthSourceIds,
+  icebreakerStrengthModifier,
+} from "../../ability-engine/icebreaker-strength-modifiers";
 import {
   encounterIceStrengthBonusFor,
   runnerIceStrengthReductionsIgnored,
 } from "../../ability-engine/encounter-ice-strength";
 import { relativeIceStrengthBonusFor } from "../../mechanics/relative-ice-strength";
+import { isInstalledRunnerCard } from "../../mechanics/maintenance-state";
 import { isRemoteServerId } from "@netgrid/shared";
 import { CARD_DEFINITIONS_BY_ID } from "../../card-definitions";
 import {
@@ -166,6 +170,13 @@ function visibleKnownCardWithReferenceViewer(
           runRemainderStrengthBonus -
           breakerStrengthPenaltyCounterAmount(instance)
       : undefined;
+  const conditionalStrength =
+    visibleStrength !== undefined &&
+    definition.type === "program" &&
+    isInstalledRunnerCard(state, id) &&
+    conditionalIcebreakerStrengthSourceIds(state).length > 0
+      ? icebreakerStrengthModifier(state, id)
+      : undefined;
   const randomRunStrengthState = hasRunStartRandomStrength
     ? typeof runStartStrength === "number"
       ? visibleStrength === undefined
@@ -270,9 +281,17 @@ function visibleKnownCardWithReferenceViewer(
     ...overadvance,
     ...(visibleStrength !== undefined ? { strength: visibleStrength } : {}),
     ...(visibleStrength !== undefined &&
-    instance.strengthModifier !== 0 &&
+    (instance.strengthModifier !== 0 || (conditionalStrength ?? 0) !== 0) &&
     state.runner.rig.programs.includes(id)
-      ? { strengthAfterEncounter: visibleStrength - instance.strengthModifier }
+      ? {
+          strengthAfterEncounter:
+            visibleStrength -
+            instance.strengthModifier -
+            (conditionalStrength ?? 0),
+        }
+      : {}),
+    ...(conditionalStrength !== undefined
+      ? { conditionalEncounterStrength: conditionalStrength }
       : {}),
     ...(visibleStrengthModifier !== undefined
       ? { strengthModifier: visibleStrengthModifier }

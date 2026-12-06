@@ -1,4 +1,5 @@
 import { rezCard } from "../rez/rez-card";
+import { resumePendingCardEffectDraw } from "../card-implementation/resume-card-effect-draw";
 import { executeMaintenanceAction } from "../access/maintenance-access-protection";
 import { installCard } from "../install/install-card";
 import { resumeHqUpgradeInstall } from "../install/hq-upgrade-install-sequence";
@@ -369,9 +370,15 @@ export function configureActionRuntimeBootstrap({
         if (action.type === "install_card")
           installCard(runtimePorts.installCardHost(state), action);
         else if (action.type === "rez_card")
-          rezCard(runtimePorts.rezCardHost(state), action.source, true, action, {
-            runContinuation: "none",
-          });
+          rezCard(
+            runtimePorts.rezCardHost(state),
+            action.source,
+            true,
+            action,
+            {
+              runContinuation: "none",
+            },
+          );
         else if (action.type === "repair_card")
           executeMaintenanceAction(state, action);
         else throw Error("card_preparation_quote_action_unsupported");
@@ -389,7 +396,8 @@ export function configureActionRuntimeBootstrap({
       purgeableRunnerVirusCounterTotal,
     },
     hosts: {
-      encounterSpecialWindowHost: runtimePorts.encounterSpecialWindowHostForState,
+      encounterSpecialWindowHost:
+        runtimePorts.encounterSpecialWindowHostForState,
       corpMainActionGenerationHost:
         mainActionHostComposition.corpMainActionGenerationHost,
       runnerMainActionGenerationHost:
@@ -408,6 +416,11 @@ export function configureActionRuntimeBootstrap({
     actions: {
       applyAction: applyActionFromGame,
       afterPerformAction: (state, legalAction) => {
+        resumePendingCardEffectDraw(
+          cardImplementationRuntimeDeps,
+          state,
+          legalAction,
+        );
         if (
           state.trace?.status === "corp_bid" &&
           state.pendingChoice?.kind === "bid_amount" &&
@@ -444,7 +457,10 @@ export function configureActionRuntimeBootstrap({
         )
           delete state.runnerTurnFlags?.currentRunnerActionOrdinal;
         if (state.hqUpgradeInstallSequence)
-          resumeHqUpgradeInstall(runtimePorts.installCardHost(state), legalAction);
+          resumeHqUpgradeInstall(
+            runtimePorts.installCardHost(state),
+            legalAction,
+          );
       },
     },
     perform: {

@@ -28,6 +28,14 @@ Für Wiederverwendung und Erweiterung gilt der [generische Primitivvertrag](../.
 
 Benenne Timing, Kostenquote, Ziele, Choices, Quellenbindung und Zustandsübergänge, die implementiert oder verifiziert werden müssen. Plane LegalAction-Revalidierung, Replay, StateHash, deterministischen Zufall und Hidden-Info-Gegenfälle im tatsächlich betroffenen Pfad.
 
+Bei zielabhängigen Begegnungswerten vor dem Run, am aktuellen Ziel und nach
+beiden Richtungen eines Zielwechsels prüfen; dauernde Beiträge getrennt von
+Begegnungsboni erhalten. Gemischte Geld-/Ziehfolgen benötigen Gegenfälle mit
+Gewinn vor und nach dem Draw sowie einen weiteren erlaubten Aufrufer.
+Unterbrochene Effektfolgen erst nach der echten Choice genau einmal fortsetzen,
+ohne erneute Preise. Quotes verwenden die Ausführungsowner und benennen ihre
+Grenze; unbekannte Antworten ergeben keine sicheren Zahlen oder Planköpfe.
+
 Prüfe Zahlenparameter auch jenseits der ersten Kartenbelegung: Zielmengen
 reichen durch Hintcompiler, Profil und Owner bis zur vollständigen gebundenen
 Choice. Funktionsrollen entstehen aus strukturierten Ergebnissen, nicht aus

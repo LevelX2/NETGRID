@@ -985,17 +985,14 @@ der [Studiovertrag](../set-design/studio-contract.md) und das
   Zielmengen im bestehenden Punish-Owner bis zur exakt gebundenen Choice.
   Börse am Südring zeigt keinen neuen Befund; die bestehende begrenzte
   Amortisationsbewertung bleibt maßgeblich.
-  Die nächste Fünferstichprobe bestätigt die gemeinsamen Engine-Primitive
-  für Dr. Keens Diagnose, Brechstange, In einem Aufwasch, Nur eine Kleinigkeit
-  und Bruchlinie. Offen bleiben die zielabhängige Stärke in der KI-Pfadquote,
-  ihr korrekter Begegnungswechsel und die Ziehsteuerbewertung nach vorherigem
-  Creditgewinn. Native Gegenfälle und Zuständigkeiten führt der
-  [Runner-Planvertrag](../architecture/ai/runner-plan-contracts.md#offene-quote-lücken-bei-bedingter-stärke-und-ziehsteuer).
-  Bei Brechstange, In einem Aufwasch und Bruchlinie ergibt sich kein neuer
-  funktionaler Befund. Ein Brechstangen-Negativtest erzeugt allerdings eine
-  Begegnung mit einem Runnerprogramm als ICE und scheitert an der dabei
-  geschlossenen gemeinsamen Stärkeableitung; dies belegt keinen legal
-  erreichbaren Kartenfehler.
+  Die Befunde zu Dr. Keens Diagnose und Nur eine Kleinigkeit sind behoben:
+  Zielgebundene Engine-Stärkefakten erreichen Runner-Pfad und Corp-Schutz,
+  Begegnungsgrenzen entfernen bedingte Beiträge, und Geld-/Ziehfolgen teilen
+  eine geordnete Ressourcenquote für Event und aktivierte Fähigkeit.
+  Unterbrochene Runner-Effektfolgen setzen nach Drawchoices genau einmal fort.
+  Der Brechstangen-Negativtest verwendet einen echten ICE-Wechsel.
+  Mechanik, Grenzen und native Nachweise führt der
+  [Runner-Planvertrag](../architecture/ai/runner-plan-contracts.md#zielgebundene-begegnungsstärke-und-geordnete-ziehsteuer).
 - [Planung für GitHub-Fehlermeldungen aus NETGRID](../architecture/live-match/github-bug-reporting-plan.md)
   mit lokalem ZIP-Fehlerbericht auf Basis der kompakten Laufzeit-IDs und
   manuell eingereichtem GitHub-Issue als Meldeweg für V1.0.
