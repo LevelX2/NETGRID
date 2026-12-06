@@ -1,3 +1,4 @@
+import { validateFullCardImage } from "../../packages/card-images/src/full-card-encoding.ts";
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import { readFile } from "node:fs/promises";
@@ -234,8 +235,7 @@ test("complete German Nodes fit the existing PCB frame with visible rez and tras
           `${card.printingId}: complete uniqueness reminder`,
         );
       const png = await readFile(new URL(card.rendered.full, root));
-      assert.equal(png.readUInt32BE(16), 756);
-      assert.equal(png.readUInt32BE(20), 1056);
+      await validateFullCardImage(png);
     }
   } finally {
     await browser.close();

@@ -229,7 +229,10 @@ describe.each(["de", "en", "fr"] as const)(
         ] as unknown as PublicCardPresentationsById,
       });
       expect(item.title.split("Loony Goon")).toHaveLength(2);
-      expect(item.description).toContain("Invisibility");
+      expect(item.title.split("Invisibility")).toHaveLength(2);
+      expect(item.description).toContain(
+        t("details.programInstallMemoryUsage", { used: 4, limit: 4 }),
+      );
     });
 
     it("keeps lowercase card names intact and uses the singular draw form", () => {

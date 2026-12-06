@@ -49,7 +49,7 @@ export type TurnRemainderSearchOffer = {
   continuationScope?: "portfolio" | "same_root";
   boundaryAfter?: BoundaryActionAssessment;
   currentStepProjection?: BoundCurrentStepProjection;
-  /** Validated mandatory payment reserve after this action, allowing funding progress. */
+  /** Validated payment/protection liquidity reserve after this action, allowing funding progress. */
   creditObligationAfterAction?: number;
 };
 

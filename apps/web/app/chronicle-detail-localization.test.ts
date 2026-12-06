@@ -112,12 +112,7 @@ describe.each(Object.keys(locales) as Locale[])(
           Object.keys(locales).indexOf(locale)
         ],
       );
-      const failure = render(214, locale, {
-        blinkBreakSuccess: false,
-        blinkDieRoll: 2,
-        blinkDamageAmount: 2,
-        subroutineIndex: 0,
-      })[0]!;
+      const failure = render(217, locale)[0]!;
       expect(failure.title).toContain(
         ["nicht gebrochen", "failed to break", "échec de Blink"][
           Object.keys(locales).indexOf(locale)

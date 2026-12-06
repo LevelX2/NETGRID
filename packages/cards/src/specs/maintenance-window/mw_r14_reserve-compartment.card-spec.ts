@@ -11,10 +11,12 @@ export const cardSpec = {
   text: {
     schemaVersion: "canonical-card-text-v1",
     rulesText: "Your maximum hand size is increased by 4.",
+    flavorText: "Vesper promised order. I only needed more options.",
     localizations: {
       de: {
         title: "Vesper H-4",
         rulesText: "Deine maximale Handgröße ist um 4 erhöht.",
+        flavorText: "Vesper versprach Ordnung. Ich brauchte nur mehr Möglichkeiten.",
       },
     },
   },

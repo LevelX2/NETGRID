@@ -2,7 +2,7 @@
   "schemaVersion": "ai-decision-checkpoint-v1",
   "checkpointId": "cp-d153-01-pay-for-early-remote-access-d7",
   "source": {
-    "kind": "captured_match",
+    "kind": "synthetic_companion",
     "findingId": "F01-early-remote-access",
     "capturedAt": "2026-07-19T19:03:08.544Z",
     "matchId": "match_d1532f829371a95f",
@@ -104,7 +104,7 @@
   },
   "engine": {
     "stateVersion": 13,
-    "stateHash": "fnv1a:4f9a170b",
+    "stateHash": "fnv1a:8e1e0507",
     "testOnlyGameState": {
       "matchId": "match_d1532f829371a95f",
       "baseline": {
@@ -2673,7 +2673,6 @@
         "successfulHqRunThisTurn": true,
         "successfulRunThisTurn": true,
         "damagePreventionUsage": {},
-        "runnerActionsTakenThisTurn": 3,
         "stolenAgendaIdsThisTurn": [],
         "runAttemptsThisGame": 3,
         "trashedNodeThisTurn": false,
@@ -2698,14 +2697,17 @@
         "blackOpsLiberatedOrTrashedDuringSuccessfulHqOrRdRunThisTurn": false,
         "nextAgendaAccessAgendaPointPending": false,
         "incubatorPendingTransforms": 0,
-        "lastSuccessfulRunServerId": "rd"
+        "lastSuccessfulRunServerId": "rd",
+        "runnerActionOrdinal": 3
       },
       "corpTurnFlags": {
         "scoredBlackOpsAgendaThisTurn": false,
         "scoredBlackOpsAgendaLastTurn": false,
         "counterPreventionUsedSourceIdsThisTurn": [],
         "edgerunnerTempsInstallActionsRemaining": 0,
-        "scoredAgendaStartDrawChoiceResolvedSourceIds": []
+        "scoredAgendaStartDrawChoiceResolvedSourceIds": [],
+        "installedIceThisTurn": true,
+        "installedIceLastTurn": false
       },
       "turnSerial": 1,
       "run": {
@@ -2736,7 +2738,19 @@
       "aiTurnPlanRandomCounter": 0,
       "aiTurnPlanRandomDrawRecords": [],
       "rulesFormatId": "unlimited",
-      "rulesFormatRevision": "classic-2026-12-06"
+      "rulesFormatRevision": "classic-2026-12-06",
+      "runnerTurnRunHistory": {
+        "current": [
+          "hq",
+          "rd"
+        ],
+        "previous": null
+      },
+      "corpDevelopment": {
+        "turnSerial": 0,
+        "basicAdvanceCount": 0,
+        "continuouslyInstalledCardIds": []
+      }
     },
     "eventPrefix": [
       {
@@ -2782,7 +2796,8 @@
           },
           "agendaPointsToWin": 7,
           "setupStatus": "mulligan_runner"
-        }
+        },
+        "turnSerial": 0
       },
       {
         "eventId": 2,
@@ -2815,7 +2830,8 @@
             "hiddenZoneBarrier": true,
             "redactedKind": "hidden_zone"
           }
-        }
+        },
+        "turnSerial": 0
       },
       {
         "eventId": 3,
@@ -2848,7 +2864,8 @@
             "hiddenZoneBarrier": true,
             "redactedKind": "hidden_zone"
           }
-        }
+        },
+        "turnSerial": 0
       },
       {
         "eventId": 4,
@@ -2864,7 +2881,8 @@
           "visibility": {
             "class": "private_to_side"
           }
-        }
+        },
+        "turnSerial": 0
       },
       {
         "eventId": 5,
@@ -2887,13 +2905,16 @@
           "effectKind": "install_card",
           "targets": {
             "serverLabel": "Remote 1",
-            "redactedKind": "installed_card"
+            "redactedKind": "installed_card",
+            "serverId": "r1"
           },
           "visibility": {
             "class": "private_to_side",
             "redactedKind": "installed_card"
-          }
-        }
+          },
+          "serverId": "r1"
+        },
+        "turnSerial": 0
       },
       {
         "eventId": 6,
@@ -2920,13 +2941,16 @@
           "effectKind": "install_card",
           "targets": {
             "serverLabel": "Remote 1",
-            "redactedKind": "installed_card"
+            "redactedKind": "installed_card",
+            "serverId": "r1"
           },
           "visibility": {
             "class": "private_to_side",
             "redactedKind": "installed_card"
-          }
-        }
+          },
+          "serverId": "r1"
+        },
+        "turnSerial": 0
       },
       {
         "eventId": 7,
@@ -2949,13 +2973,16 @@
           "effectKind": "install_card",
           "targets": {
             "serverLabel": "Remote 1",
-            "redactedKind": "installed_card"
+            "redactedKind": "installed_card",
+            "serverId": "r1"
           },
           "visibility": {
             "class": "private_to_side",
             "redactedKind": "installed_card"
-          }
-        }
+          },
+          "serverId": "r1"
+        },
+        "turnSerial": 0
       },
       {
         "eventId": 8,
@@ -2971,7 +2998,8 @@
           "visibility": {
             "class": "private_to_side"
           }
-        }
+        },
+        "turnSerial": 0
       },
       {
         "eventId": 9,
@@ -2995,12 +3023,14 @@
           "runPhase": "access",
           "effectKind": "run",
           "targets": {
-            "serverLabel": "HQ"
+            "serverLabel": "HQ",
+            "serverId": "hq"
           },
           "visibility": {
             "class": "private_to_side"
           }
-        }
+        },
+        "turnSerial": 1
       },
       {
         "eventId": 10,
@@ -3019,14 +3049,17 @@
           "effectiveAccessCount": 1,
           "accessIndex": 0,
           "targets": {
-            "serverLabel": "HQ"
+            "serverLabel": "HQ",
+            "serverId": "hq"
           },
           "visibility": {
             "class": "hidden_info_barrier"
           },
           "cardDefinitionId": 509,
-          "title": "Overtime Incentives"
-        }
+          "title": "Overtime Incentives",
+          "serverId": "hq"
+        },
+        "turnSerial": 1
       },
       {
         "eventId": 11,
@@ -3050,12 +3083,14 @@
           "runPhase": "access",
           "effectKind": "run",
           "targets": {
-            "serverLabel": "R&D"
+            "serverLabel": "R&D",
+            "serverId": "rd"
           },
           "visibility": {
             "class": "private_to_side"
           }
-        }
+        },
+        "turnSerial": 1
       },
       {
         "eventId": 12,
@@ -3074,14 +3109,17 @@
           "effectiveAccessCount": 1,
           "accessIndex": 0,
           "targets": {
-            "serverLabel": "R&D"
+            "serverLabel": "R&D",
+            "serverId": "rd"
           },
           "visibility": {
             "class": "hidden_info_barrier"
           },
           "cardDefinitionId": 502,
-          "title": "Efficiency Experts"
-        }
+          "title": "Efficiency Experts",
+          "serverId": "rd"
+        },
+        "turnSerial": 1
       },
       {
         "eventId": 13,
@@ -3105,12 +3143,14 @@
           "runPhase": "approach_ice",
           "effectKind": "run",
           "targets": {
-            "serverLabel": "Remote 1"
+            "serverLabel": "Remote 1",
+            "serverId": "r1"
           },
           "visibility": {
             "class": "private_to_side"
           }
-        }
+        },
+        "turnSerial": 1
       },
       {
         "eventId": 14,
@@ -3154,39 +3194,13 @@
           },
           "cardDefinitionId": 90,
           "title": "Misleading Access Menus"
-        }
+        },
+        "turnSerial": 1
       }
     ]
   },
   "runtime": {
     "schemaVersion": "ai-runtime-checkpoint-v1",
-    "tacticalPlan": {
-      "schemaVersion": "tactical-plan-v1",
-      "memoryId": "match_d1532f829371a95f:runner:runner-ai-v0.9-hard",
-      "side": "runner",
-      "planId": "runner.contest_remote:r1",
-      "type": "runner.contest_remote",
-      "status": "progressing",
-      "target": {
-        "kind": "server",
-        "id": "r1"
-      },
-      "selectedStepKind": "run_target",
-      "selectedActionId": "rs.r1",
-      "selectedActionType": "start_run",
-      "blockedBy": [],
-      "ttlDecisionsRemaining": 2,
-      "planProgressionReason": "previous_central_probe_satisfied",
-      "progressBaseline": {
-        "ownCredits": 5,
-        "opponentCredits": 4,
-        "ownAgendaPoints": 0,
-        "opponentAgendaPoints": 0,
-        "opponentTags": 0,
-        "opponentCoreDamage": 0
-      },
-      "updatedAtStateVersion": 11
-    },
     "planPortfolio": {
       "schemaVersion": "plan-portfolio-v1",
       "side": "runner",
@@ -4476,5 +4490,5 @@
       }
     ]
   },
-  "testModel": {"kind":"controlled_current_rules_position","formatRevision":"classic-2026-12-06","sourceStateHashes":["fnv1a:fb6f2662"],"replayScope":"Native continuations start at this current-format position. provenance and sourceStateHashes refer to the unchanged original source; its prefix is not a replay of this position."}
+  "testModel": {"kind": "controlled_current_rules_position_with_public_context", "formatRevision": "classic-2026-12-06", "sourceStateHashes": ["fnv1a:fb6f2662"], "replayScope": "Native continuations start at this current-format position. provenance and sourceStateHashes refer to the unchanged original source; its prefix is not a replay of this position.", "purpose": "F01-early-remote-access", "assumptions": {"runnerTurnRunHistory": {"current": ["hq", "rd"], "previous": null}, "corpDevelopment": {"turnSerial": 0, "basicAdvanceCount": 0, "continuouslyInstalledCardIds": []}, "installedIceThisTurn": true, "installedIceLastTurn": false, "runnerActionOrdinal": 3}, "publicContextScope": "Recorded side-safe decision history for known accesses, repetition and current plan context; not a current-rules replay prefix"}
 }

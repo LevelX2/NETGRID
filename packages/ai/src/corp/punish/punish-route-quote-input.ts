@@ -14,7 +14,10 @@ import { sanitizeCorpPunishRouteQuoteSet } from "../../input-dto";
 import { PlanResolutionFailure } from "../../plans/plan-resolution-failure";
 import { corpPunishFixedCapabilityCost } from "../../runtime/corp-canonical-card-facts";
 import { currentLegalActionResourceCost } from "../../runtime/visible-action-facts";
-import { structuredPunishComponentAdapter, type PunishComponentAdapter } from "./punish-capability-adapters";
+import {
+  structuredPunishComponentAdapter,
+  type PunishComponentAdapter,
+} from "./punish-capability-adapters";
 import { PUNISH_PAYOFF_CAMPAIGN_ID } from "./punish-types";
 
 const MAX_PUNISH_ROUTES = 8;
@@ -317,7 +320,13 @@ function visiblePunishComponent(
       action.targetRequirements.length === 0 &&
       (action.choiceRequirements?.length ?? 0) === 0 &&
       (sourceZone === "hq"
-        ? action.type === "play_operation"
+        ? action.type === "play_operation" &&
+          (action.payload.onPlaySelection !== true ||
+            (action.abilityRef?.sourceAbilityId ===
+              adapter.sourceCapabilityId &&
+              action.abilityRef.sourceCardInstanceId === card.instanceId &&
+              action.payload.cardImplementationAbilityId ===
+                adapter.sourceCapabilityId))
         : action.type === "activated_card_ability" &&
           action.payload.cardImplementationAbilityId ===
             adapter.sourceCapabilityId),
@@ -480,10 +489,14 @@ function routeComponentKey(route: readonly VisiblePunishComponent[]): string {
 }
 
 const PUNISH_QUOTE_FAILURE_REMEDIATIONS = {
-  provider_threw: "Return a structured result for the bound Corp Punish Engine quote request.",
-  request_rejected: "Bind the Corp Punish Engine quote request to the current match, state and action window.",
-  response_binding_mismatch: "Echo the exact Corp Punish Engine quote request and step bindings.",
-  invalid_response_schema: "Return a side-safe Corp Punish Engine quote conforming to the quote schema.",
+  provider_threw:
+    "Return a structured result for the bound Corp Punish Engine quote request.",
+  request_rejected:
+    "Bind the Corp Punish Engine quote request to the current match, state and action window.",
+  response_binding_mismatch:
+    "Echo the exact Corp Punish Engine quote request and step bindings.",
+  invalid_response_schema:
+    "Return a side-safe Corp Punish Engine quote conforming to the quote schema.",
 } as const;
 
 function punishQuoteFailure(

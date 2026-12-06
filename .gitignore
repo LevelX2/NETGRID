@@ -36,6 +36,7 @@ data/runtime/
 apps/server/data/runtime/
 data/local/
 # Keep private local ONR scans out of git, but allow self-generated card images.
+!data/local-assets/
 data/local-assets/*
 !data/local-assets/card-images/
 data/local-assets/card-images/*
@@ -65,6 +66,10 @@ yarn-error.log*
 
 docs/source/PrivateScans/
 /docs/Berichte/
+/studio/runtime/
+/studio/data/
+/studio/logs/
+/studio/cache/
 
 .DS_Store
 Thumbs.db

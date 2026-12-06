@@ -39,7 +39,9 @@ führt die gemeinsame Metallkonsole, die fünf Bildtrenner und die technischen
 Anzeigen. Die normale Produktion leitet das Profil aus den tatsächlichen
 `engine.icebreakerAbilities[].matches` der gebundenen CardSpec ab, unabhängig
 von Kartentitel, Übersetzung oder optionalem Rollensubtyp. Mehrere oder
-wechselnde Brechziele verwenden das violette Universalprofil. Fehlende oder
+wechselnde Brechziele verwenden das violette Universalprofil. Die nativen
+Sentry-Untertypen `pit_bull`, `hellhound`, `bloodhound` und `watchdog` bleiben
+dem Sentry-Profil zugeordnet. Fehlende oder
 unbekannte Bindungen scheitern mit einer konkreten Diagnose. Unimplementierte
 Studioentwürfe verwenden ausdrücklich die neutrale Universalvorlage; daraus
 folgt keine Aussage über ihre spätere Mechanik.
@@ -66,10 +68,18 @@ bindet die neuen Bilder unter ihren regulären Printing-IDs. Katalog, Deckbau
 und Spiel verwenden dieselben vollständigen Bilder. Alte Testset-Dateien im
 lokalen Illustrationsbestand enthalten keine gesetzten Runner-Kartenschablonen.
 
+Zusätzlich besitzen die alten Sets [80 Preps](../runner-preps/README.md) und
+[105 Programme](../runner-programs/README.md) mit 47 Icebreakern sowie
+[40 Hardwarekarten](../runner-hardware/README.md) und
+[66 Ressourcen](../runner-resources/README.md) eigene
+DE-/EN-Vollbilder. Diese getrennten Galerien führen ihre Druckfassungen und
+Illustrationen. Die Programmproduktion leitet auch das Würfelfeld W6 / D6
+von KI-Segen / AI Boon aus dessen nativem Stärkemodell ab.
+
 ## Render- und Satzvertrag
 
 Die normale Kartenproduktion verwendet weiterhin den gemeinsamen Renderer
-[`render-type-card-previews.mjs`](../../../tools/set-design-studio/scripts/render-type-card-previews.mjs)
+[`render-type-card-previews.mjs`](../../../studio/app/scripts/render-type-card-previews.mjs)
 mit `--normal-card-images`. Der
 [Quellenkatalog](../../architecture/card-rules/card-authoring-sources.json)
 führt das neue Rahmenmodul als Teil des gemeinsamen Renderbündels. Die
@@ -83,9 +93,12 @@ prüft Zuordnung, Dateihash und Maße der DE-/EN-Bilder und ordnet ausschließli
 fertige Kartenbilder an; es besitzt keinen eigenen Kartenrenderer.
 
 Titel, Kosten, Typ, Regeln und Stärke bleiben getrennte SVG-Gruppen.
-Die Mindestschrift von 28 Pixeln bleibt erhalten. Alle Runnerkarten
-verwenden das Standardfenster. Die neun längeren Regeltexte von
-Phantomsender, Wechselschacht, Vorschuss, Notfallwagen, Boxenteam, Polymorph,
+Die Mindestschrift von 28 Pixeln bleibt erhalten. Runnerkarten
+behalten mindestens 38 Pixel Titelschrift; sehr lange vollständige Titel
+dürfen innerhalb des Titelfelds um höchstens zehn Prozent horizontal
+verdichtet werden. Alle Runnerkarten verwenden das Standardfenster.
+Die neun längeren Regeltexte von
+Phantomsender, Wechselschacht, Vorschuss, Notfallwagen, Boxenteam, Narkose,
 Störenfried, Brechstange und Leibwächter sind in ihren CardSpecs gekürzt;
 ihre bisherigen größeren Druckprofile sind entfernt. Preps verwenden einen
 Zeilenabstand von 1,2 für gut lesbaren Satz einschließlich Modulwechsel.
@@ -100,3 +113,12 @@ prüft die tatsächliche Wahl aller fünf Rahmen im normalen Renderer,
 aufgelöste SVG-Referenzen, eindeutige Ebenen, gültige Rahmenmaße und freie
 Regeltextbereiche sowie die native Brecherprofilwahl und gleich großen
 Programm-/Stärkeöffnungen. Das Stärkefeld unterstützt Deutsch, Englisch und Französisch.
+
+## Preps der drei alten Sets
+
+Die 80 Preps aus Originalset, Proteus und Classic verwenden denselben
+ausgewählten Prep-Rahmen. Eigene Illustrationen, deutsche Namen und
+englische Originaltitel sind in 160 vollständigen Sprachfassungen gesetzt.
+Die [Prep-Galerie](../runner-preps/README.md) führt alle Karten und
+Kontaktbögen; die Galerie dieser Seite zeigt weiterhin die 49 Runnerkarten
+aus Wartungsfenster.

@@ -20,17 +20,30 @@ export const corpDeck = {
   cards: [
     ...DEMO_DECKS.demo_corp_001.cards,
     { id: 700, quantity: 2 },
+    { id: 527, quantity: 1 },
+    { id: 57, quantity: 1 },
     { id: 599, quantity: 2 },
     { id: 674, quantity: 1 },
     { id: 638, quantity: 1 },
     { id: 541, quantity: 1 },
   ],
 };
-export function fixture(targetDefinitionId = 599, rezzed = false, copies = 1) {
+export function fixture(
+  targetDefinitionId = 599,
+  rezzed = false,
+  copies = 1,
+  runnerCardDefinitions: readonly number[] = [],
+) {
   let state = createGameAfterSetup({
     seed: "back-exit-native",
     corpDeck,
-    runnerDeck: DEMO_DECKS.demo_runner_001,
+    runnerDeck: {
+      ...DEMO_DECKS.demo_runner_001,
+      cards: [
+        ...DEMO_DECKS.demo_runner_001.cards,
+        ...runnerCardDefinitions.map((id) => ({ id, quantity: 1 })),
+      ],
+    },
   });
   state = apply(
     state,

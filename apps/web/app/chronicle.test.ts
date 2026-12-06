@@ -4795,12 +4795,14 @@ describe("formatChronicleEvent", () => {
       makeEvent("break_subroutine", {
         actor: "runner",
         label: "Blink: Subroutine 1 brechen",
+        cardDefinitionId: 219,
         aiReasonCode: "runner.encounter.break_etr",
         targetIceTitle: "Crystal Wall",
         subroutineIndex: 0,
-        blinkDieRoll: 5,
-        blinkBreakSuccess: true,
-        blinkDamageAmount: 0,
+        randomBreakOutcomeKind: "random_break_or_damage",
+        randomBreakOutcomeRoll: 5,
+        randomBreakOutcomeSuccess: true,
+        randomBreakOutcomeDamageAmount: 0,
       }),
       "corp",
     );
@@ -4824,20 +4826,26 @@ describe("formatChronicleEvent", () => {
       makeEvent("break_subroutine", {
         actor: "runner",
         title: "Blink",
+        cardDefinitionId: 219,
         targetIceTitle: "Crystal Wall",
         subroutineIndex: 0,
-        blinkDieRoll: 2,
-        blinkBreakSuccess: false,
-        blinkDamageAmount: 2,
+        randomBreakOutcomeKind: "random_break_or_damage",
+        randomBreakOutcomeRoll: 2,
+        randomBreakOutcomeSuccess: false,
+        randomBreakOutcomeDamageAmount: 2,
+        damageResolved: true,
+        damageType: "net",
+        damageAmount: 2,
+        cardsTrashed: 2,
       }),
       "runner",
     );
 
     expect(item.title).toBe(
-      "Du hast mit Blink Subroutine 1 auf Crystal Wall nach Wurf 2 nicht gebrochen.",
+      "Du hast mit Blink Subroutine 1 auf Crystal Wall nach Wurf 2 nicht gebrochen; der Runner erleidet 2 Netzwerkschaden.",
     );
     expect(item.description).toBe(
-      "Blink würfelt eine 2: Subroutine 1 auf Crystal Wall wurde nicht gebrochen; der Runner erleidet 2 Net Damage.",
+      "Blink würfelt eine 2: Subroutine 1 auf Crystal Wall wurde nicht gebrochen; der Runner erleidet 2 Netzwerkschaden.",
     );
     expect(item.importance).toBe("critical");
     expect(item.chips).toEqual(
@@ -4845,7 +4853,7 @@ describe("formatChronicleEvent", () => {
         "Blink",
         "Wurf 2",
         "Nicht gebrochen",
-        "2 Net Damage",
+        "2 Netzwerkschaden",
         "Crystal Wall",
       ]),
     );

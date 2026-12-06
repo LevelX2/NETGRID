@@ -19,6 +19,7 @@ import { ChroniclePanel } from "../features/chronicle/ChroniclePanel";
 import de from "../messages/de.json";
 import en from "../messages/en.json";
 import fr from "../messages/fr.json";
+import { accessibleCreditMarkup } from "../test-utils/credit-markup";
 const messages = { de, en, fr };
 afterEach(() => vi.restoreAllMocks());
 it.each(
@@ -110,7 +111,7 @@ it.each(
           />
         </IntlProvider>,
       );
-      const text = html.replace(/<[^>]*>/g, "");
+      const text = accessibleCreditMarkup(html).replace(/<[^>]*>/g, "");
       expect(text).toContain("Mother Hen");
       expect(text).toContain("HQ");
       expect(text).toContain(

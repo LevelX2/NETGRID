@@ -75,9 +75,13 @@ export function assessRunnerAccessTrashImpactFromPlanningCard(params: {
     params.planningCard,
     params.accessed,
   );
+  // Denying renewable income spends the current economic budget. An unbuilt
+  // refill target is not a second payment obligation; a bound parent still is.
+  const renewableEconomy =
+    facts.repeatableActionCreditProfit > 0 ||
+    (!facts.finiteStoredEconomy && facts.recurringEconomyPerTurn > 0);
   const economyReserve = nonNegativeInteger(
-    facts.repeatableActionCreditProfit > 0 &&
-      params.minimumCreditFloor !== undefined
+    renewableEconomy && params.minimumCreditFloor !== undefined
       ? params.minimumCreditFloor
       : params.economyReserve,
   );
@@ -130,12 +134,14 @@ export function assessRunnerAccessTrashImpactFromPlanningCard(params: {
     uncertaintyPenalty -
     opportunityCost -
     liquidityPenalty;
-  const protectedActionEconomyReserve =
-    facts.repeatableActionCreditProfit > 0 &&
+  const protectedEconomyReserve =
+    renewableEconomy &&
     params.minimumCreditFloor !== undefined &&
     creditsAfterTrash < requiredReserve;
   const recommendation =
-    margin > 0 && !protectedActionEconomyReserve ? "trash" : "decline";
+    creditsAfterTrash >= 0 && margin > 0 && !protectedEconomyReserve
+      ? "trash"
+      : "decline";
 
   return {
     targetDefinitionId: planning.cardDefinitionId,
@@ -177,7 +183,7 @@ export function assessRunnerAccessTrashImpactFromPlanningCard(params: {
       `runner_access_trash_transferable_advancement_counters:${facts.transferableAdvancementCounters}`,
       `runner_access_trash_recurring_economy_per_turn:${facts.recurringEconomyPerTurn}`,
       `runner_access_trash_repeatable_action_credit_profit:${facts.repeatableActionCreditProfit}`,
-      ...(protectedActionEconomyReserve
+      ...(protectedEconomyReserve
         ? ["runner_access_trash_protected_credit_reserve"]
         : []),
       `runner_access_trash_visible_impact:${visibleImpactValue}`,

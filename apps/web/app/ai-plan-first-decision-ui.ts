@@ -10,6 +10,7 @@ export function aiAgendaLineFamilyLabel(
   >["lines"][number]["family"],
 ): string {
   const labels: Record<typeof family, string> = {
+    safekeeping: "Agenda vorsorglich sichern",
     pure_rush: "Reiner Rush",
     combined_rush: "Kombinierter Rush",
     score_continuation: "Score fortsetzen",
@@ -78,6 +79,7 @@ export function aiPlanFirstStepLabel(value: string): string {
     : decoded;
   const normalized = step.replace(/[\s._-]+/g, "_").toLowerCase();
   const labels: Record<string, string> = {
+    hold_safekept_agenda: "Agenda geschützt halten",
     resolve_headquarter_overflow: "Handkartenlimit erfüllen",
     resolve_hq_overflow: "Handkartenlimit erfüllen",
   };

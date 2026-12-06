@@ -1,0 +1,3963 @@
+<!doctype html>
+<html lang="de">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>106 ICE – NETGRID</title>
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        background: #111b23;
+        color: #f0f3f5;
+        font:
+          16px/1.5 Arial,
+          sans-serif;
+      }
+      main {
+        max-width: 1700px;
+        margin: auto;
+        padding: 26px;
+      }
+      h1 {
+        font-size: 30px;
+        margin: 0 0 8px;
+      }
+      p,
+      small {
+        color: #b6c8d6;
+      }
+      .controls {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        margin: 12px 0;
+      }
+      button,
+      input {
+        font: inherit;
+        border: 1px solid #6c899d;
+        border-radius: 6px;
+        padding: 8px 13px;
+        background: #1e3341;
+        color: #f5f7f8;
+      }
+      button {
+        cursor: pointer;
+      }
+      button[aria-pressed="true"] {
+        background: #b3d5ed;
+        color: #102433;
+      }
+      input {
+        min-width: 0;
+        max-width: 100%;
+        width: 310px;
+      }
+      .cards {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+        gap: 22px;
+      }
+      article[hidden] {
+        display: none;
+      }
+      h2 {
+        font-size: 17px;
+        line-height: 1.3;
+        min-height: 44px;
+        margin: 0 0 7px;
+      }
+      article button {
+        padding: 0;
+        border: 0;
+        background: none;
+        width: 100%;
+      }
+      img {
+        display: block;
+        width: 100%;
+        height: auto;
+      }
+      dialog {
+        border: 1px solid #91afc3;
+        border-radius: 9px;
+        padding: 16px;
+        background: #162733;
+        color: #f0f3f5;
+        max-width: 95vw;
+        max-height: 97vh;
+      }
+      dialog::backdrop {
+        background: #000c;
+      }
+      .lightbox {
+        display: grid;
+        justify-items: center;
+        gap: 10px;
+      }
+      dialog img {
+        width: auto;
+        max-width: 85vw;
+        height: auto;
+        max-height: 81vh;
+      }
+      a {
+        color: #b9daf5;
+      }
+      :focus-visible {
+        outline: 3px solid #edba88;
+        outline-offset: 3px;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1>Die 106 ICE der alten Sets</h1>
+      <p>
+        60 Originalset · 35 Proteus · 11 Classic.<br />Englische Vollkarten mit
+        den vorhandenen Illustrationen und Rahmen. Deutsche Fassungen zum
+        direkten Vergleich. Karte anklicken zum Vergrößern.
+      </p>
+      <div class="controls" aria-label="Kartensprache">
+        <button data-lang="en" aria-pressed="true">English</button
+        ><button data-lang="de" aria-pressed="false">Deutsch</button>
+      </div>
+      <div class="controls" aria-label="Set">
+        <button data-set-filter="all" aria-pressed="true">Alle Sets</button
+        ><button data-set-filter="originalset-v1" aria-pressed="false">
+          Originalset</button
+        ><button data-set-filter="proteus" aria-pressed="false">Proteus</button
+        ><button data-set-filter="classic" aria-pressed="false">Classic</button>
+      </div>
+      <div class="controls" aria-label="ICE-Typ">
+        <button data-kind-filter="all" aria-pressed="true">
+          Alle ICE-Typen</button
+        ><button data-kind-filter="sentry" aria-pressed="false">Sentry</button
+        ><button data-kind-filter="wall" aria-pressed="false">Wall</button
+        ><button data-kind-filter="code_gate" aria-pressed="false">
+          Code Gate</button
+        ><input
+          id="search"
+          type="search"
+          placeholder="Deutscher oder englischer Name"
+          aria-label="Kartennamen suchen"
+        />
+      </div>
+      <p id="count" role="status" aria-live="polite"></p>
+      <section class="cards">
+        <article
+          data-language="en"
+          data-set="originalset-v1"
+          data-kind="sentry"
+          data-search="Asp Aspisviper"
+        >
+          <h2>Asp</h2>
+          <button class="open" aria-label="Asp groß ansehen">
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-corporation-ice/onr_v1_221_asp-en-8804b6bc9f841800.webp"
+              alt="Asp"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Originalset · 221 · Sentry · EN</small>
+        </article>
+        <article
+          data-language="de"
+          data-set="originalset-v1"
+          data-kind="sentry"
+          data-search="Asp Aspisviper"
+          hidden
+        >
+          <h2>Aspisviper</h2>
+          <button class="open" aria-label="Aspisviper groß ansehen">
+            <img
+              loading="lazy"
+              src="../../../data/card-assets/localized/de/rendered/full/onr_v1_221_asp.webp"
+              alt="Aspisviper"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Originalset · 221 · Sentry · DE</small>
+        </article>
+        <article
+          data-language="en"
+          data-set="originalset-v1"
+          data-kind="code_gate"
+          data-search="Ball and Chain Kugel und Kette"
+        >
+          <h2>Ball and Chain</h2>
+          <button class="open" aria-label="Ball and Chain groß ansehen">
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-corporation-ice/onr_v1_222_ball-and-chain-en-2374c8fcc2340efd.webp"
+              alt="Ball and Chain"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Originalset · 222 · Code Gate · EN</small>
+        </article>
+        <article
+          data-language="de"
+          data-set="originalset-v1"
+          data-kind="code_gate"
+          data-search="Ball and Chain Kugel und Kette"
+          hidden
+        >
+          <h2>Kugel und Kette</h2>
+          <button class="open" aria-label="Kugel und Kette groß ansehen">
+            <img
+              loading="lazy"
+              src="../../../data/card-assets/localized/de/rendered/full/onr_v1_222_ball-and-chain.webp"
+              alt="Kugel und Kette"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Originalset · 222 · Code Gate · DE</small>
+        </article>
+        <article
+          data-language="en"
+          data-set="originalset-v1"
+          data-kind="sentry"
+          data-search="Banpei Banpei"
+        >
+          <h2>Banpei</h2>
+          <button class="open" aria-label="Banpei groß ansehen">
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-corporation-ice/onr_v1_223_banpei-en-2bc095ef074a7e95.webp"
+              alt="Banpei"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Originalset · 223 · Sentry · EN</small>
+        </article>
+        <article
+          data-language="de"
+          data-set="originalset-v1"
+          data-kind="sentry"
+          data-search="Banpei Banpei"
+          hidden
+        >
+          <h2>Banpei</h2>
+          <button class="open" aria-label="Banpei groß ansehen">
+            <img
+              loading="lazy"
+              src="../../../data/card-assets/localized/de/rendered/full/onr_v1_223_banpei.webp"
+              alt="Banpei"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Originalset · 223 · Sentry · DE</small>
+        </article>
+        <article
+          data-language="en"
+          data-set="originalset-v1"
+          data-kind="sentry"
+          data-search="Bolter Cluster Bolter-Batterie"
+        >
+          <h2>Bolter Cluster</h2>
+          <button class="open" aria-label="Bolter Cluster groß ansehen">
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-corporation-ice/onr_v1_224_bolter-cluster-en-4f6f7cc67f507e66.webp"
+              alt="Bolter Cluster"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Originalset · 224 · Sentry · EN</small>
+        </article>
+        <article
+          data-language="de"
+          data-set="originalset-v1"
+          data-kind="sentry"
+          data-search="Bolter Cluster Bolter-Batterie"
+          hidden
+        >
+          <h2>Bolter-Batterie</h2>
+          <button class="open" aria-label="Bolter-Batterie groß ansehen">
+            <img
+              loading="lazy"
+              src="../../../data/card-assets/localized/de/rendered/full/onr_v1_224_bolter-cluster.webp"
+              alt="Bolter-Batterie"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Originalset · 224 · Sentry · DE</small>
+        </article>
+        <article
+          data-language="en"
+          data-set="originalset-v1"
+          data-kind="sentry"
+          data-search="Canis Major Großer Hund"
+        >
+          <h2>Canis Major</h2>
+          <button class="open" aria-label="Canis Major groß ansehen">
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-corporation-ice/onr_v1_225_canis-major-en-2fc49da58a157c60.webp"
+              alt="Canis Major"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Originalset · 225 · Sentry · EN</small>
+        </article>
+        <article
+          data-language="de"
+          data-set="originalset-v1"
+          data-kind="sentry"
+          data-search="Canis Major Großer Hund"
+          hidden
+        >
+          <h2>Großer Hund</h2>
+          <button class="open" aria-label="Großer Hund groß ansehen">
+            <img
+              loading="lazy"
+              src="../../../data/card-assets/localized/de/rendered/full/onr_v1_225_canis-major.webp"
+              alt="Großer Hund"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Originalset · 225 · Sentry · DE</small>
+        </article>
+        <article
+          data-language="en"
+          data-set="originalset-v1"
+          data-kind="sentry"
+          data-search="Canis Minor Kleiner Hund"
+        >
+          <h2>Canis Minor</h2>
+          <button class="open" aria-label="Canis Minor groß ansehen">
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-corporation-ice/onr_v1_226_canis-minor-en-55aff1f66768a251.webp"
+              alt="Canis Minor"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Originalset · 226 · Sentry · EN</small>
+        </article>
+        <article
+          data-language="de"
+          data-set="originalset-v1"
+          data-kind="sentry"
+          data-search="Canis Minor Kleiner Hund"
+          hidden
+        >
+          <h2>Kleiner Hund</h2>
+          <button class="open" aria-label="Kleiner Hund groß ansehen">
+            <img
+              loading="lazy"
+              src="../../../data/card-assets/localized/de/rendered/full/onr_v1_226_canis-minor.webp"
+              alt="Kleiner Hund"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Originalset · 226 · Sentry · DE</small>
+        </article>
+        <article
+          data-language="en"
+          data-set="originalset-v1"
+          data-kind="sentry"
+          data-search="Cerberus Cerberus"
+        >
+          <h2>Cerberus</h2>
+          <button class="open" aria-label="Cerberus groß ansehen">
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-corporation-ice/onr_v1_227_cerberus-en-14ae39cbea0ce760.webp"
+              alt="Cerberus"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Originalset · 227 · Sentry · EN</small>
+        </article>
+        <article
+          data-language="de"
+          data-set="originalset-v1"
+          data-kind="sentry"
+          data-search="Cerberus Cerberus"
+          hidden
+        >
+          <h2>Cerberus</h2>
+          <button class="open" aria-label="Cerberus groß ansehen">
+            <img
+              loading="lazy"
+              src="../../../data/card-assets/localized/de/rendered/full/onr_v1_227_cerberus.webp"
+              alt="Cerberus"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Originalset · 227 · Sentry · DE</small>
+        </article>
+        <article
+          data-language="en"
+          data-set="originalset-v1"
+          data-kind="sentry"
+          data-search="Cinderella Aschenputtel"
+        >
+          <h2>Cinderella</h2>
+          <button class="open" aria-label="Cinderella groß ansehen">
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-corporation-ice/onr_v1_228_cinderella-en-4cb41bb36e8d9ac8.webp"
+              alt="Cinderella"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Originalset · 228 · Sentry · EN</small>
+        </article>
+        <article
+          data-language="de"
+          data-set="originalset-v1"
+          data-kind="sentry"
+          data-search="Cinderella Aschenputtel"
+          hidden
+        >
+          <h2>Aschenputtel</h2>
+          <button class="open" aria-label="Aschenputtel groß ansehen">
+            <img
+              loading="lazy"
+              src="../../../data/card-assets/localized/de/rendered/full/onr_v1_228_cinderella.webp"
+              alt="Aschenputtel"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Originalset · 228 · Sentry · DE</small>
+        </article>
+        <article
+          data-language="en"
+          data-set="originalset-v1"
+          data-kind="sentry"
+          data-search="Code Corpse Codeleiche"
+        >
+          <h2>Code Corpse</h2>
+          <button class="open" aria-label="Code Corpse groß ansehen">
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-corporation-ice/onr_v1_229_code-corpse-en-09c925f46b3d4028.webp"
+              alt="Code Corpse"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Originalset · 229 · Sentry · EN</small>
+        </article>
+        <article
+          data-language="de"
+          data-set="originalset-v1"
+          data-kind="sentry"
+          data-search="Code Corpse Codeleiche"
+          hidden
+        >
+          <h2>Codeleiche</h2>
+          <button class="open" aria-label="Codeleiche groß ansehen">
+            <img
+              loading="lazy"
+              src="../../../data/card-assets/localized/de/rendered/full/onr_v1_229_code-corpse.webp"
+              alt="Codeleiche"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Originalset · 229 · Sentry · DE</small>
+        </article>
+        <article
+          data-language="en"
+          data-set="originalset-v1"
+          data-kind="code_gate"
+          data-search="Cortical Scanner Kortexscanner"
+        >
+          <h2>Cortical Scanner</h2>
+          <button class="open" aria-label="Cortical Scanner groß ansehen">
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-corporation-ice/onr_v1_230_cortical-scanner-en-eadca43730e97cb2.webp"
+              alt="Cortical Scanner"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Originalset · 230 · Code Gate · EN</small>
+        </article>
+        <article
+          data-language="de"
+          data-set="originalset-v1"
+          data-kind="code_gate"
+          data-search="Cortical Scanner Kortexscanner"
+          hidden
+        >
+          <h2>Kortexscanner</h2>
+          <button class="open" aria-label="Kortexscanner groß ansehen">
+            <img
+              loading="lazy"
+              src="../../../data/card-assets/localized/de/rendered/full/onr_v1_230_cortical-scanner.webp"
+              alt="Kortexscanner"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Originalset · 230 · Code Gate · DE</small>
+        </article>
+        <article
+          data-language="en"
+          data-set="originalset-v1"
+          data-kind="sentry"
+          data-search="Cortical Scrub Kortexlöschung"
+        >
+          <h2>Cortical Scrub</h2>
+          <button class="open" aria-label="Cortical Scrub groß ansehen">
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-corporation-ice/onr_v1_231_cortical-scrub-en-62aacbc577e592b6.webp"
+              alt="Cortical Scrub"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Originalset · 231 · Sentry · EN</small>
+        </article>
+        <article
+          data-language="de"
+          data-set="originalset-v1"
+          data-kind="sentry"
+          data-search="Cortical Scrub Kortexlöschung"
+          hidden
+        >
+          <h2>Kortexlöschung</h2>
+          <button class="open" aria-label="Kortexlöschung groß ansehen">
+            <img
+              loading="lazy"
+              src="../../../data/card-assets/localized/de/rendered/full/onr_v1_231_cortical-scrub.webp"
+              alt="Kortexlöschung"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Originalset · 231 · Sentry · DE</small>
+        </article>
+        <article
+          data-language="en"
+          data-set="originalset-v1"
+          data-kind="wall"
+          data-search="Crystal Wall Kristallwall"
+        >
+          <h2>Crystal Wall</h2>
+          <button class="open" aria-label="Crystal Wall groß ansehen">
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-corporation-ice/onr_v1_232_crystal-wall-en-60b5e42d4190de38.webp"
+              alt="Crystal Wall"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Originalset · 232 · Wall · EN</small>
+        </article>
+        <article
+          data-language="de"
+          data-set="originalset-v1"
+          data-kind="wall"
+          data-search="Crystal Wall Kristallwall"
+          hidden
+        >
+          <h2>Kristallwall</h2>
+          <button class="open" aria-label="Kristallwall groß ansehen">
+            <img
+              loading="lazy"
+              src="../../../data/card-assets/localized/de/rendered/full/onr_v1_232_crystal-wall.webp"
+              alt="Kristallwall"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Originalset · 232 · Wall · DE</small>
+        </article>
+        <article
+          data-language="en"
+          data-set="originalset-v1"
+          data-kind="sentry"
+          data-search="D'Arc Knight D’Arc-Ritter"
+        >
+          <h2>D'Arc Knight</h2>
+          <button class="open" aria-label="D'Arc Knight groß ansehen">
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-corporation-ice/onr_v1_233_d-arc-knight-en-47f47bb33fa5237e.webp"
+              alt="D'Arc Knight"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Originalset · 233 · Sentry · EN</small>
+        </article>
+        <article
+          data-language="de"
+          data-set="originalset-v1"
+          data-kind="sentry"
+          data-search="D'Arc Knight D’Arc-Ritter"
+          hidden
+        >
+          <h2>D’Arc-Ritter</h2>
+          <button class="open" aria-label="D’Arc-Ritter groß ansehen">
+            <img
+              loading="lazy"
+              src="../../../data/card-assets/localized/de/rendered/full/onr_v1_233_d-arc-knight.webp"
+              alt="D’Arc-Ritter"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Originalset · 233 · Sentry · DE</small>
+        </article>
+        <article
+          data-language="en"
+          data-set="originalset-v1"
+          data-kind="sentry"
+          data-search="Data Darts Datenpfeile"
+        >
+          <h2>Data Darts</h2>
+          <button class="open" aria-label="Data Darts groß ansehen">
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-corporation-ice/onr_v1_234_data-darts-en-eccb4349550d0d8d.webp"
+              alt="Data Darts"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Originalset · 234 · Sentry · EN</small>
+        </article>
+        <article
+          data-language="de"
+          data-set="originalset-v1"
+          data-kind="sentry"
+          data-search="Data Darts Datenpfeile"
+          hidden
+        >
+          <h2>Datenpfeile</h2>
+          <button class="open" aria-label="Datenpfeile groß ansehen">
+            <img
+              loading="lazy"
+              src="../../../data/card-assets/localized/de/rendered/full/onr_v1_234_data-darts.webp"
+              alt="Datenpfeile"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Originalset · 234 · Sentry · DE</small>
+        </article>
+        <article
+          data-language="en"
+          data-set="originalset-v1"
+          data-kind="sentry"
+          data-search="Data Naga Daten-Naga"
+        >
+          <h2>Data Naga</h2>
+          <button class="open" aria-label="Data Naga groß ansehen">
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-corporation-ice/onr_v1_235_data-naga-en-dd965cec82a4b99d.webp"
+              alt="Data Naga"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Originalset · 235 · Sentry · EN</small>
+        </article>
+        <article
+          data-language="de"
+          data-set="originalset-v1"
+          data-kind="sentry"
+          data-search="Data Naga Daten-Naga"
+          hidden
+        >
+          <h2>Daten-Naga</h2>
+          <button class="open" aria-label="Daten-Naga groß ansehen">
+            <img
+              loading="lazy"
+              src="../../../data/card-assets/localized/de/rendered/full/onr_v1_235_data-naga.webp"
+              alt="Daten-Naga"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Originalset · 235 · Sentry · DE</small>
+        </article>
+        <article
+          data-language="en"
+          data-set="originalset-v1"
+          data-kind="sentry"
+          data-search="Data Raven Datenrabe"
+        >
+          <h2>Data Raven</h2>
+          <button class="open" aria-label="Data Raven groß ansehen">
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-corporation-ice/onr_v1_236_data-raven-en-a4ea010ea67fd85c.webp"
+              alt="Data Raven"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Originalset · 236 · Sentry · EN</small>
+        </article>
+        <article
+          data-language="de"
+          data-set="originalset-v1"
+          data-kind="sentry"
+          data-search="Data Raven Datenrabe"
+          hidden
+        >
+          <h2>Datenrabe</h2>
+          <button class="open" aria-label="Datenrabe groß ansehen">
+            <img
+              loading="lazy"
+              src="../../../data/card-assets/localized/de/rendered/full/onr_v1_236_data-raven.webp"
+              alt="Datenrabe"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Originalset · 236 · Sentry · DE</small>
+        </article>
+        <article
+          data-language="en"
+          data-set="originalset-v1"
+          data-kind="wall"
+          data-search="Data Wall Datenwall"
+        >
+          <h2>Data Wall</h2>
+          <button class="open" aria-label="Data Wall groß ansehen">
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-corporation-ice/onr_v1_237_data-wall-en-1b46090424399a40.webp"
+              alt="Data Wall"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Originalset · 237 · Wall · EN</small>
+        </article>
+        <article
+          data-language="de"
+          data-set="originalset-v1"
+          data-kind="wall"
+          data-search="Data Wall Datenwall"
+          hidden
+        >
+          <h2>Datenwall</h2>
+          <button class="open" aria-label="Datenwall groß ansehen">
+            <img
+              loading="lazy"
+              src="../../../data/card-assets/localized/de/rendered/full/onr_v1_237_data-wall.webp"
+              alt="Datenwall"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Originalset · 237 · Wall · DE</small>
+        </article>
+        <article
+          data-language="en"
+          data-set="originalset-v1"
+          data-kind="wall"
+          data-search="Data Wall 2.0 Datenwall 2.0"
+        >
+          <h2>Data Wall 2.0</h2>
+          <button class="open" aria-label="Data Wall 2.0 groß ansehen">
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-corporation-ice/onr_v1_238_data-wall-2-0-en-313c6ca6c590ed03.webp"
+              alt="Data Wall 2.0"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Originalset · 238 · Wall · EN</small>
+        </article>
+        <article
+          data-language="de"
+          data-set="originalset-v1"
+          data-kind="wall"
+          data-search="Data Wall 2.0 Datenwall 2.0"
+          hidden
+        >
+          <h2>Datenwall 2.0</h2>
+          <button class="open" aria-label="Datenwall 2.0 groß ansehen">
+            <img
+              loading="lazy"
+              src="../../../data/card-assets/localized/de/rendered/full/onr_v1_238_data-wall-2-0.webp"
+              alt="Datenwall 2.0"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Originalset · 238 · Wall · DE</small>
+        </article>
+        <article
+          data-language="en"
+          data-set="originalset-v1"
+          data-kind="code_gate"
+          data-search="Endless Corridor Endloser Korridor"
+        >
+          <h2>Endless Corridor</h2>
+          <button class="open" aria-label="Endless Corridor groß ansehen">
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-corporation-ice/onr_v1_239_endless-corridor-en-63f7a72c2f856cbd.webp"
+              alt="Endless Corridor"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Originalset · 239 · Code Gate · EN</small>
+        </article>
+        <article
+          data-language="de"
+          data-set="originalset-v1"
+          data-kind="code_gate"
+          data-search="Endless Corridor Endloser Korridor"
+          hidden
+        >
+          <h2>Endloser Korridor</h2>
+          <button class="open" aria-label="Endloser Korridor groß ansehen">
+            <img
+              loading="lazy"
+              src="../../../data/card-assets/localized/de/rendered/full/onr_v1_239_endless-corridor.webp"
+              alt="Endloser Korridor"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Originalset · 239 · Code Gate · DE</small>
+        </article>
+        <article
+          data-language="en"
+          data-set="originalset-v1"
+          data-kind="sentry"
+          data-search="Fang Reißzahn"
+        >
+          <h2>Fang</h2>
+          <button class="open" aria-label="Fang groß ansehen">
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-corporation-ice/onr_v1_240_fang-en-972240833029cd11.webp"
+              alt="Fang"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Originalset · 240 · Sentry · EN</small>
+        </article>
+        <article
+          data-language="de"
+          data-set="originalset-v1"
+          data-kind="sentry"
+          data-search="Fang Reißzahn"
+          hidden
+        >
+          <h2>Reißzahn</h2>
+          <button class="open" aria-label="Reißzahn groß ansehen">
+            <img
+              loading="lazy"
+              src="../../../data/card-assets/localized/de/rendered/full/onr_v1_240_fang.webp"
+              alt="Reißzahn"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Originalset · 240 · Sentry · DE</small>
+        </article>
+        <article
+          data-language="en"
+          data-set="originalset-v1"
+          data-kind="sentry"
+          data-search="Fang 2.0 Reißzahn 2.0"
+        >
+          <h2>Fang 2.0</h2>
+          <button class="open" aria-label="Fang 2.0 groß ansehen">
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-corporation-ice/onr_v1_241_fang-2-0-en-77e674d2625e0178.webp"
+              alt="Fang 2.0"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Originalset · 241 · Sentry · EN</small>
+        </article>
+        <article
+          data-language="de"
+          data-set="originalset-v1"
+          data-kind="sentry"
+          data-search="Fang 2.0 Reißzahn 2.0"
+          hidden
+        >
+          <h2>Reißzahn 2.0</h2>
+          <button class="open" aria-label="Reißzahn 2.0 groß ansehen">
+            <img
+              loading="lazy"
+              src="../../../data/card-assets/localized/de/rendered/full/onr_v1_241_fang-2-0.webp"
+              alt="Reißzahn 2.0"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Originalset · 241 · Sentry · DE</small>
+        </article>
+        <article
+          data-language="en"
+          data-set="originalset-v1"
+          data-kind="sentry"
+          data-search="Fatal Attractor Tödliche Anziehung"
+        >
+          <h2>Fatal Attractor</h2>
+          <button class="open" aria-label="Fatal Attractor groß ansehen">
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-corporation-ice/onr_v1_242_fatal-attractor-en-a1f490f06e6c70aa.webp"
+              alt="Fatal Attractor"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Originalset · 242 · Sentry · EN</small>
+        </article>
+        <article
+          data-language="de"
+          data-set="originalset-v1"
+          data-kind="sentry"
+          data-search="Fatal Attractor Tödliche Anziehung"
+          hidden
+        >
+          <h2>Tödliche Anziehung</h2>
+          <button class="open" aria-label="Tödliche Anziehung groß ansehen">
+            <img
+              loading="lazy"
+              src="../../../data/card-assets/localized/de/rendered/full/onr_v1_242_fatal-attractor.webp"
+              alt="Tödliche Anziehung"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Originalset · 242 · Sentry · DE</small>
+        </article>
+        <article
+          data-language="en"
+          data-set="originalset-v1"
+          data-kind="sentry"
+          data-search="Fetch 4.0.1 Fetch 4.0.1"
+        >
+          <h2>Fetch 4.0.1</h2>
+          <button class="open" aria-label="Fetch 4.0.1 groß ansehen">
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-corporation-ice/onr_v1_243_fetch-4-0-1-en-13d8c97fc10427de.webp"
+              alt="Fetch 4.0.1"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Originalset · 243 · Sentry · EN</small>
+        </article>
+        <article
+          data-language="de"
+          data-set="originalset-v1"
+          data-kind="sentry"
+          data-search="Fetch 4.0.1 Fetch 4.0.1"
+          hidden
+        >
+          <h2>Fetch 4.0.1</h2>
+          <button class="open" aria-label="Fetch 4.0.1 groß ansehen">
+            <img
+              loading="lazy"
+              src="../../../data/card-assets/localized/de/rendered/full/onr_v1_243_fetch-4-0-1.webp"
+              alt="Fetch 4.0.1"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Originalset · 243 · Sentry · DE</small>
+        </article>
+        <article
+          data-language="en"
+          data-set="originalset-v1"
+          data-kind="code_gate"
+          data-search="Filter Filter"
+        >
+          <h2>Filter</h2>
+          <button class="open" aria-label="Filter groß ansehen">
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-corporation-ice/onr_v1_244_filter-en-8e3ef88f679930ab.webp"
+              alt="Filter"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Originalset · 244 · Code Gate · EN</small>
+        </article>
+        <article
+          data-language="de"
+          data-set="originalset-v1"
+          data-kind="code_gate"
+          data-search="Filter Filter"
+          hidden
+        >
+          <h2>Filter</h2>
+          <button class="open" aria-label="Filter groß ansehen">
+            <img
+              loading="lazy"
+              src="../../../data/card-assets/localized/de/rendered/full/onr_v1_244_filter.webp"
+              alt="Filter"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Originalset · 244 · Code Gate · DE</small>
+        </article>
+        <article
+          data-language="en"
+          data-set="originalset-v1"
+          data-kind="wall"
+          data-search="Fire Wall Feuerwall"
+        >
+          <h2>Fire Wall</h2>
+          <button class="open" aria-label="Fire Wall groß ansehen">
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-corporation-ice/onr_v1_245_fire-wall-en-6427f6ec80972b74.webp"
+              alt="Fire Wall"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Originalset · 245 · Wall · EN</small>
+        </article>
+        <article
+          data-language="de"
+          data-set="originalset-v1"
+          data-kind="wall"
+          data-search="Fire Wall Feuerwall"
+          hidden
+        >
+          <h2>Feuerwall</h2>
+          <button class="open" aria-label="Feuerwall groß ansehen">
+            <img
+              loading="lazy"
+              src="../../../data/card-assets/localized/de/rendered/full/onr_v1_245_fire-wall.webp"
+              alt="Feuerwall"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Originalset · 245 · Wall · DE</small>
+        </article>
+        <article
+          data-language="en"
+          data-set="originalset-v1"
+          data-kind="sentry"
+          data-search="Fragmentation Storm Fragmentierungssturm"
+        >
+          <h2>Fragmentation Storm</h2>
+          <button class="open" aria-label="Fragmentation Storm groß ansehen">
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-corporation-ice/onr_v1_246_fragmentation-storm-en-c1b103a6ff33a022.webp"
+              alt="Fragmentation Storm"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Originalset · 246 · Sentry · EN</small>
+        </article>
+        <article
+          data-language="de"
+          data-set="originalset-v1"
+          data-kind="sentry"
+          data-search="Fragmentation Storm Fragmentierungssturm"
+          hidden
+        >
+          <h2>Fragmentierungssturm</h2>
+          <button class="open" aria-label="Fragmentierungssturm groß ansehen">
+            <img
+              loading="lazy"
+              src="../../../data/card-assets/localized/de/rendered/full/onr_v1_246_fragmentation-storm.webp"
+              alt="Fragmentierungssturm"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Originalset · 246 · Sentry · DE</small>
+        </article>
+        <article
+          data-language="en"
+          data-set="originalset-v1"
+          data-kind="code_gate"
+          data-search="Haunting Inquisition Geisterinquisition"
+        >
+          <h2>Haunting Inquisition</h2>
+          <button class="open" aria-label="Haunting Inquisition groß ansehen">
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-corporation-ice/onr_v1_247_haunting-inquisition-en-c26704f6add00cbd.webp"
+              alt="Haunting Inquisition"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Originalset · 247 · Code Gate · EN</small>
+        </article>
+        <article
+          data-language="de"
+          data-set="originalset-v1"
+          data-kind="code_gate"
+          data-search="Haunting Inquisition Geisterinquisition"
+          hidden
+        >
+          <h2>Geisterinquisition</h2>
+          <button class="open" aria-label="Geisterinquisition groß ansehen">
+            <img
+              loading="lazy"
+              src="../../../data/card-assets/localized/de/rendered/full/onr_v1_247_haunting-inquisition.webp"
+              alt="Geisterinquisition"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Originalset · 247 · Code Gate · DE</small>
+        </article>
+        <article
+          data-language="en"
+          data-set="originalset-v1"
+          data-kind="sentry"
+          data-search="Homewrecker™ Heimzerstörer™"
+        >
+          <h2>Homewrecker™</h2>
+          <button class="open" aria-label="Homewrecker™ groß ansehen">
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-corporation-ice/onr_v1_248_homewrecker-en-3f380862cc38765d.webp"
+              alt="Homewrecker™"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Originalset · 248 · Sentry · EN</small>
+        </article>
+        <article
+          data-language="de"
+          data-set="originalset-v1"
+          data-kind="sentry"
+          data-search="Homewrecker™ Heimzerstörer™"
+          hidden
+        >
+          <h2>Heimzerstörer™</h2>
+          <button class="open" aria-label="Heimzerstörer™ groß ansehen">
+            <img
+              loading="lazy"
+              src="../../../data/card-assets/localized/de/rendered/full/onr_v1_248_homewrecker.webp"
+              alt="Heimzerstörer™"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Originalset · 248 · Sentry · DE</small>
+        </article>
+        <article
+          data-language="en"
+          data-set="originalset-v1"
+          data-kind="sentry"
+          data-search="Hunter Jäger"
+        >
+          <h2>Hunter</h2>
+          <button class="open" aria-label="Hunter groß ansehen">
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-corporation-ice/onr_v1_249_hunter-en-839738d1becbce95.webp"
+              alt="Hunter"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Originalset · 249 · Sentry · EN</small>
+        </article>
+        <article
+          data-language="de"
+          data-set="originalset-v1"
+          data-kind="sentry"
+          data-search="Hunter Jäger"
+          hidden
+        >
+          <h2>Jäger</h2>
+          <button class="open" aria-label="Jäger groß ansehen">
+            <img
+              loading="lazy"
+              src="../../../data/card-assets/localized/de/rendered/full/onr_v1_249_hunter.webp"
+              alt="Jäger"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Originalset · 249 · Sentry · DE</small>
+        </article>
+        <article
+          data-language="en"
+          data-set="originalset-v1"
+          data-kind="sentry"
+          data-search="Ice Pick Willie Eispickel-Willie"
+        >
+          <h2>Ice Pick Willie</h2>
+          <button class="open" aria-label="Ice Pick Willie groß ansehen">
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-corporation-ice/onr_v1_250_ice-pick-willie-en-52df5134bb2e4435.webp"
+              alt="Ice Pick Willie"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Originalset · 250 · Sentry · EN</small>
+        </article>
+        <article
+          data-language="de"
+          data-set="originalset-v1"
+          data-kind="sentry"
+          data-search="Ice Pick Willie Eispickel-Willie"
+          hidden
+        >
+          <h2>Eispickel-Willie</h2>
+          <button class="open" aria-label="Eispickel-Willie groß ansehen">
+            <img
+              loading="lazy"
+              src="../../../data/card-assets/localized/de/rendered/full/onr_v1_250_ice-pick-willie.webp"
+              alt="Eispickel-Willie"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Originalset · 250 · Sentry · DE</small>
+        </article>
+        <article
+          data-language="en"
+          data-set="originalset-v1"
+          data-kind="sentry"
+          data-search="Jack Attack Steckerangriff"
+        >
+          <h2>Jack Attack</h2>
+          <button class="open" aria-label="Jack Attack groß ansehen">
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-corporation-ice/onr_v1_251_jack-attack-en-bb8915f671bc208e.webp"
+              alt="Jack Attack"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Originalset · 251 · Sentry · EN</small>
+        </article>
+        <article
+          data-language="de"
+          data-set="originalset-v1"
+          data-kind="sentry"
+          data-search="Jack Attack Steckerangriff"
+          hidden
+        >
+          <h2>Steckerangriff</h2>
+          <button class="open" aria-label="Steckerangriff groß ansehen">
+            <img
+              loading="lazy"
+              src="../../../data/card-assets/localized/de/rendered/full/onr_v1_251_jack-attack.webp"
+              alt="Steckerangriff"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Originalset · 251 · Sentry · DE</small>
+        </article>
+        <article
+          data-language="en"
+          data-set="originalset-v1"
+          data-kind="code_gate"
+          data-search="Keeper Hüter"
+        >
+          <h2>Keeper</h2>
+          <button class="open" aria-label="Keeper groß ansehen">
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-corporation-ice/onr_v1_252_keeper-en-31f5e3f42c64675b.webp"
+              alt="Keeper"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Originalset · 252 · Code Gate · EN</small>
+        </article>
+        <article
+          data-language="de"
+          data-set="originalset-v1"
+          data-kind="code_gate"
+          data-search="Keeper Hüter"
+          hidden
+        >
+          <h2>Hüter</h2>
+          <button class="open" aria-label="Hüter groß ansehen">
+            <img
+              loading="lazy"
+              src="../../../data/card-assets/localized/de/rendered/full/onr_v1_252_keeper.webp"
+              alt="Hüter"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Originalset · 252 · Code Gate · DE</small>
+        </article>
+        <article
+          data-language="en"
+          data-set="originalset-v1"
+          data-kind="wall"
+          data-search="Laser Wire Laserdraht"
+        >
+          <h2>Laser Wire</h2>
+          <button class="open" aria-label="Laser Wire groß ansehen">
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-corporation-ice/onr_v1_253_laser-wire-en-69cffa5c176e24b3.webp"
+              alt="Laser Wire"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Originalset · 253 · Wall · EN</small>
+        </article>
+        <article
+          data-language="de"
+          data-set="originalset-v1"
+          data-kind="wall"
+          data-search="Laser Wire Laserdraht"
+          hidden
+        >
+          <h2>Laserdraht</h2>
+          <button class="open" aria-label="Laserdraht groß ansehen">
+            <img
+              loading="lazy"
+              src="../../../data/card-assets/localized/de/rendered/full/onr_v1_253_laser-wire.webp"
+              alt="Laserdraht"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Originalset · 253 · Wall · DE</small>
+        </article>
+        <article
+          data-language="en"
+          data-set="originalset-v1"
+          data-kind="sentry"
+          data-search="Liche Lich"
+        >
+          <h2>Liche</h2>
+          <button class="open" aria-label="Liche groß ansehen">
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-corporation-ice/onr_v1_254_liche-en-5cdfc4232b2d5878.webp"
+              alt="Liche"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Originalset · 254 · Sentry · EN</small>
+        </article>
+        <article
+          data-language="de"
+          data-set="originalset-v1"
+          data-kind="sentry"
+          data-search="Liche Lich"
+          hidden
+        >
+          <h2>Lich</h2>
+          <button class="open" aria-label="Lich groß ansehen">
+            <img
+              loading="lazy"
+              src="../../../data/card-assets/localized/de/rendered/full/onr_v1_254_liche.webp"
+              alt="Lich"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Originalset · 254 · Sentry · DE</small>
+        </article>
+        <article
+          data-language="en"
+          data-set="originalset-v1"
+          data-kind="sentry"
+          data-search="Mastiff Mastiff"
+        >
+          <h2>Mastiff</h2>
+          <button class="open" aria-label="Mastiff groß ansehen">
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-corporation-ice/onr_v1_255_mastiff-en-77c0bed6bf5c3dc4.webp"
+              alt="Mastiff"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Originalset · 255 · Sentry · EN</small>
+        </article>
+        <article
+          data-language="de"
+          data-set="originalset-v1"
+          data-kind="sentry"
+          data-search="Mastiff Mastiff"
+          hidden
+        >
+          <h2>Mastiff</h2>
+          <button class="open" aria-label="Mastiff groß ansehen">
+            <img
+              loading="lazy"
+              src="../../../data/card-assets/localized/de/rendered/full/onr_v1_255_mastiff.webp"
+              alt="Mastiff"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Originalset · 255 · Sentry · DE</small>
+        </article>
+        <article
+          data-language="en"
+          data-set="originalset-v1"
+          data-kind="code_gate"
+          data-search="Mazer Labyrinthbauer"
+        >
+          <h2>Mazer</h2>
+          <button class="open" aria-label="Mazer groß ansehen">
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-corporation-ice/onr_v1_256_mazer-en-8fdfbabe507f42d3.webp"
+              alt="Mazer"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Originalset · 256 · Code Gate · EN</small>
+        </article>
+        <article
+          data-language="de"
+          data-set="originalset-v1"
+          data-kind="code_gate"
+          data-search="Mazer Labyrinthbauer"
+          hidden
+        >
+          <h2>Labyrinthbauer</h2>
+          <button class="open" aria-label="Labyrinthbauer groß ansehen">
+            <img
+              loading="lazy"
+              src="../../../data/card-assets/localized/de/rendered/full/onr_v1_256_mazer.webp"
+              alt="Labyrinthbauer"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Originalset · 256 · Code Gate · DE</small>
+        </article>
+        <article
+          data-language="en"
+          data-set="originalset-v1"
+          data-kind="code_gate"
+          data-search="Nerve Labyrinth Nervenlabyrinth"
+        >
+          <h2>Nerve Labyrinth</h2>
+          <button class="open" aria-label="Nerve Labyrinth groß ansehen">
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-corporation-ice/onr_v1_257_nerve-labyrinth-en-90c397fc8379aa9d.webp"
+              alt="Nerve Labyrinth"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Originalset · 257 · Code Gate · EN</small>
+        </article>
+        <article
+          data-language="de"
+          data-set="originalset-v1"
+          data-kind="code_gate"
+          data-search="Nerve Labyrinth Nervenlabyrinth"
+          hidden
+        >
+          <h2>Nervenlabyrinth</h2>
+          <button class="open" aria-label="Nervenlabyrinth groß ansehen">
+            <img
+              loading="lazy"
+              src="../../../data/card-assets/localized/de/rendered/full/onr_v1_257_nerve-labyrinth.webp"
+              alt="Nervenlabyrinth"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Originalset · 257 · Code Gate · DE</small>
+        </article>
+        <article
+          data-language="en"
+          data-set="originalset-v1"
+          data-kind="sentry"
+          data-search="Neural Blade Neuralklinge"
+        >
+          <h2>Neural Blade</h2>
+          <button class="open" aria-label="Neural Blade groß ansehen">
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-corporation-ice/onr_v1_258_neural-blade-en-8d944c012ff722a5.webp"
+              alt="Neural Blade"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Originalset · 258 · Sentry · EN</small>
+        </article>
+        <article
+          data-language="de"
+          data-set="originalset-v1"
+          data-kind="sentry"
+          data-search="Neural Blade Neuralklinge"
+          hidden
+        >
+          <h2>Neuralklinge</h2>
+          <button class="open" aria-label="Neuralklinge groß ansehen">
+            <img
+              loading="lazy"
+              src="../../../data/card-assets/localized/de/rendered/full/onr_v1_258_neural-blade.webp"
+              alt="Neuralklinge"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Originalset · 258 · Sentry · DE</small>
+        </article>
+        <article
+          data-language="en"
+          data-set="originalset-v1"
+          data-kind="sentry"
+          data-search="π in the 'Face π ins Gesicht"
+        >
+          <h2>π in the 'Face</h2>
+          <button class="open" aria-label="π in the 'Face groß ansehen">
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-corporation-ice/onr_v1_259_in-the-face-en-9a34b3a2cbf0f382.webp"
+              alt="π in the 'Face"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Originalset · 259 · Sentry · EN</small>
+        </article>
+        <article
+          data-language="de"
+          data-set="originalset-v1"
+          data-kind="sentry"
+          data-search="π in the 'Face π ins Gesicht"
+          hidden
+        >
+          <h2>π ins Gesicht</h2>
+          <button class="open" aria-label="π ins Gesicht groß ansehen">
+            <img
+              loading="lazy"
+              src="../../../data/card-assets/localized/de/rendered/full/onr_v1_259_in-the-face.webp"
+              alt="π ins Gesicht"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Originalset · 259 · Sentry · DE</small>
+        </article>
+        <article
+          data-language="en"
+          data-set="originalset-v1"
+          data-kind="sentry"
+          data-search="Pocket Virtual Reality Virtuelle Taschenwelt"
+        >
+          <h2>Pocket Virtual Reality</h2>
+          <button class="open" aria-label="Pocket Virtual Reality groß ansehen">
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-corporation-ice/onr_v1_260_pocket-virtual-reality-en-a10f3e52b35baa7b.webp"
+              alt="Pocket Virtual Reality"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Originalset · 260 · Sentry · EN</small>
+        </article>
+        <article
+          data-language="de"
+          data-set="originalset-v1"
+          data-kind="sentry"
+          data-search="Pocket Virtual Reality Virtuelle Taschenwelt"
+          hidden
+        >
+          <h2>Virtuelle Taschenwelt</h2>
+          <button class="open" aria-label="Virtuelle Taschenwelt groß ansehen">
+            <img
+              loading="lazy"
+              src="../../../data/card-assets/localized/de/rendered/full/onr_v1_260_pocket-virtual-reality.webp"
+              alt="Virtuelle Taschenwelt"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Originalset · 260 · Sentry · DE</small>
+        </article>
+        <article
+          data-language="en"
+          data-set="originalset-v1"
+          data-kind="code_gate"
+          data-search="Quandary Zwickmühle"
+        >
+          <h2>Quandary</h2>
+          <button class="open" aria-label="Quandary groß ansehen">
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-corporation-ice/onr_v1_261_quandary-en-d0d6ce2c6de0caaf.webp"
+              alt="Quandary"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Originalset · 261 · Code Gate · EN</small>
+        </article>
+        <article
+          data-language="de"
+          data-set="originalset-v1"
+          data-kind="code_gate"
+          data-search="Quandary Zwickmühle"
+          hidden
+        >
+          <h2>Zwickmühle</h2>
+          <button class="open" aria-label="Zwickmühle groß ansehen">
+            <img
+              loading="lazy"
+              src="../../../data/card-assets/localized/de/rendered/full/onr_v1_261_quandary.webp"
+              alt="Zwickmühle"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Originalset · 261 · Code Gate · DE</small>
+        </article>
+        <article
+          data-language="en"
+          data-set="originalset-v1"
+          data-kind="wall"
+          data-search="Razor Wire Rasierdraht"
+        >
+          <h2>Razor Wire</h2>
+          <button class="open" aria-label="Razor Wire groß ansehen">
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-corporation-ice/onr_v1_262_razor-wire-en-25f560cba34f4fce.webp"
+              alt="Razor Wire"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Originalset · 262 · Wall · EN</small>
+        </article>
+        <article
+          data-language="de"
+          data-set="originalset-v1"
+          data-kind="wall"
+          data-search="Razor Wire Rasierdraht"
+          hidden
+        >
+          <h2>Rasierdraht</h2>
+          <button class="open" aria-label="Rasierdraht groß ansehen">
+            <img
+              loading="lazy"
+              src="../../../data/card-assets/localized/de/rendered/full/onr_v1_262_razor-wire.webp"
+              alt="Rasierdraht"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Originalset · 262 · Wall · DE</small>
+        </article>
+        <article
+          data-language="en"
+          data-set="originalset-v1"
+          data-kind="wall"
+          data-search="Reinforced Wall Verstärkter Wall"
+        >
+          <h2>Reinforced Wall</h2>
+          <button class="open" aria-label="Reinforced Wall groß ansehen">
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-corporation-ice/onr_v1_263_reinforced-wall-en-715d9992c95e9e4c.webp"
+              alt="Reinforced Wall"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Originalset · 263 · Wall · EN</small>
+        </article>
+        <article
+          data-language="de"
+          data-set="originalset-v1"
+          data-kind="wall"
+          data-search="Reinforced Wall Verstärkter Wall"
+          hidden
+        >
+          <h2>Verstärkter Wall</h2>
+          <button class="open" aria-label="Verstärkter Wall groß ansehen">
+            <img
+              loading="lazy"
+              src="../../../data/card-assets/localized/de/rendered/full/onr_v1_263_reinforced-wall.webp"
+              alt="Verstärkter Wall"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Originalset · 263 · Wall · DE</small>
+        </article>
+        <article
+          data-language="en"
+          data-set="originalset-v1"
+          data-kind="sentry"
+          data-search="Rex Rex"
+        >
+          <h2>Rex</h2>
+          <button class="open" aria-label="Rex groß ansehen">
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-corporation-ice/onr_v1_264_rex-en-e33fe93e4636620a.webp"
+              alt="Rex"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Originalset · 264 · Sentry · EN</small>
+        </article>
+        <article
+          data-language="de"
+          data-set="originalset-v1"
+          data-kind="sentry"
+          data-search="Rex Rex"
+          hidden
+        >
+          <h2>Rex</h2>
+          <button class="open" aria-label="Rex groß ansehen">
+            <img
+              loading="lazy"
+              src="../../../data/card-assets/localized/de/rendered/full/onr_v1_264_rex.webp"
+              alt="Rex"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Originalset · 264 · Sentry · DE</small>
+        </article>
+        <article
+          data-language="en"
+          data-set="originalset-v1"
+          data-kind="wall"
+          data-search="Rock Is Strong Fels ist stark"
+        >
+          <h2>Rock Is Strong</h2>
+          <button class="open" aria-label="Rock Is Strong groß ansehen">
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-corporation-ice/onr_v1_265_rock-is-strong-en-ddc3a558c17f8080.webp"
+              alt="Rock Is Strong"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Originalset · 265 · Wall · EN</small>
+        </article>
+        <article
+          data-language="de"
+          data-set="originalset-v1"
+          data-kind="wall"
+          data-search="Rock Is Strong Fels ist stark"
+          hidden
+        >
+          <h2>Fels ist stark</h2>
+          <button class="open" aria-label="Fels ist stark groß ansehen">
+            <img
+              loading="lazy"
+              src="../../../data/card-assets/localized/de/rendered/full/onr_v1_265_rock-is-strong.webp"
+              alt="Fels ist stark"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Originalset · 265 · Wall · DE</small>
+        </article>
+        <article
+          data-language="en"
+          data-set="originalset-v1"
+          data-kind="code_gate"
+          data-search="Scramble Wirrwarr"
+        >
+          <h2>Scramble</h2>
+          <button class="open" aria-label="Scramble groß ansehen">
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-corporation-ice/onr_v1_266_scramble-en-88c840a0077f786f.webp"
+              alt="Scramble"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Originalset · 266 · Code Gate · EN</small>
+        </article>
+        <article
+          data-language="de"
+          data-set="originalset-v1"
+          data-kind="code_gate"
+          data-search="Scramble Wirrwarr"
+          hidden
+        >
+          <h2>Wirrwarr</h2>
+          <button class="open" aria-label="Wirrwarr groß ansehen">
+            <img
+              loading="lazy"
+              src="../../../data/card-assets/localized/de/rendered/full/onr_v1_266_scramble.webp"
+              alt="Wirrwarr"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Originalset · 266 · Code Gate · DE</small>
+        </article>
+        <article
+          data-language="en"
+          data-set="originalset-v1"
+          data-kind="sentry"
+          data-search="Sentinels Prime Primärwächter"
+        >
+          <h2>Sentinels Prime</h2>
+          <button class="open" aria-label="Sentinels Prime groß ansehen">
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-corporation-ice/onr_v1_267_sentinels-prime-en-f90b994514939a51.webp"
+              alt="Sentinels Prime"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Originalset · 267 · Sentry · EN</small>
+        </article>
+        <article
+          data-language="de"
+          data-set="originalset-v1"
+          data-kind="sentry"
+          data-search="Sentinels Prime Primärwächter"
+          hidden
+        >
+          <h2>Primärwächter</h2>
+          <button class="open" aria-label="Primärwächter groß ansehen">
+            <img
+              loading="lazy"
+              src="../../../data/card-assets/localized/de/rendered/full/onr_v1_267_sentinels-prime.webp"
+              alt="Primärwächter"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Originalset · 267 · Sentry · DE</small>
+        </article>
+        <article
+          data-language="en"
+          data-set="originalset-v1"
+          data-kind="sentry"
+          data-search="Shock.r Shock.r"
+        >
+          <h2>Shock.r</h2>
+          <button class="open" aria-label="Shock.r groß ansehen">
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-corporation-ice/onr_v1_268_shock-r-en-93e8d4bea4637e49.webp"
+              alt="Shock.r"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Originalset · 268 · Sentry · EN</small>
+        </article>
+        <article
+          data-language="de"
+          data-set="originalset-v1"
+          data-kind="sentry"
+          data-search="Shock.r Shock.r"
+          hidden
+        >
+          <h2>Shock.r</h2>
+          <button class="open" aria-label="Shock.r groß ansehen">
+            <img
+              loading="lazy"
+              src="../../../data/card-assets/localized/de/rendered/full/onr_v1_268_shock-r.webp"
+              alt="Shock.r"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Originalset · 268 · Sentry · DE</small>
+        </article>
+        <article
+          data-language="en"
+          data-set="originalset-v1"
+          data-kind="wall"
+          data-search="Shotgun Wire Schrotdraht"
+        >
+          <h2>Shotgun Wire</h2>
+          <button class="open" aria-label="Shotgun Wire groß ansehen">
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-corporation-ice/onr_v1_269_shotgun-wire-en-2e4a1340491af574.webp"
+              alt="Shotgun Wire"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Originalset · 269 · Wall · EN</small>
+        </article>
+        <article
+          data-language="de"
+          data-set="originalset-v1"
+          data-kind="wall"
+          data-search="Shotgun Wire Schrotdraht"
+          hidden
+        >
+          <h2>Schrotdraht</h2>
+          <button class="open" aria-label="Schrotdraht groß ansehen">
+            <img
+              loading="lazy"
+              src="../../../data/card-assets/localized/de/rendered/full/onr_v1_269_shotgun-wire.webp"
+              alt="Schrotdraht"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Originalset · 269 · Wall · DE</small>
+        </article>
+        <article
+          data-language="en"
+          data-set="originalset-v1"
+          data-kind="code_gate"
+          data-search="Sleeper Schläfer"
+        >
+          <h2>Sleeper</h2>
+          <button class="open" aria-label="Sleeper groß ansehen">
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-corporation-ice/onr_v1_270_sleeper-en-d1ca1e3bb45a7638.webp"
+              alt="Sleeper"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Originalset · 270 · Code Gate · EN</small>
+        </article>
+        <article
+          data-language="de"
+          data-set="originalset-v1"
+          data-kind="code_gate"
+          data-search="Sleeper Schläfer"
+          hidden
+        >
+          <h2>Schläfer</h2>
+          <button class="open" aria-label="Schläfer groß ansehen">
+            <img
+              loading="lazy"
+              src="../../../data/card-assets/localized/de/rendered/full/onr_v1_270_sleeper.webp"
+              alt="Schläfer"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Originalset · 270 · Code Gate · DE</small>
+        </article>
+        <article
+          data-language="en"
+          data-set="originalset-v1"
+          data-kind="sentry"
+          data-search="TKO 2.0 TKO 2.0"
+        >
+          <h2>TKO 2.0</h2>
+          <button class="open" aria-label="TKO 2.0 groß ansehen">
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-corporation-ice/onr_v1_271_tko-2-0-en-890c88c0e9f5ed7f.webp"
+              alt="TKO 2.0"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Originalset · 271 · Sentry · EN</small>
+        </article>
+        <article
+          data-language="de"
+          data-set="originalset-v1"
+          data-kind="sentry"
+          data-search="TKO 2.0 TKO 2.0"
+          hidden
+        >
+          <h2>TKO 2.0</h2>
+          <button class="open" aria-label="TKO 2.0 groß ansehen">
+            <img
+              loading="lazy"
+              src="../../../data/card-assets/localized/de/rendered/full/onr_v1_271_tko-2-0.webp"
+              alt="TKO 2.0"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Originalset · 271 · Sentry · DE</small>
+        </article>
+        <article
+          data-language="en"
+          data-set="originalset-v1"
+          data-kind="sentry"
+          data-search="Too Many Doors Zu viele Türen"
+        >
+          <h2>Too Many Doors</h2>
+          <button class="open" aria-label="Too Many Doors groß ansehen">
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-corporation-ice/onr_v1_272_too-many-doors-en-9a7e14c348acabaf.webp"
+              alt="Too Many Doors"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Originalset · 272 · Sentry · EN</small>
+        </article>
+        <article
+          data-language="de"
+          data-set="originalset-v1"
+          data-kind="sentry"
+          data-search="Too Many Doors Zu viele Türen"
+          hidden
+        >
+          <h2>Zu viele Türen</h2>
+          <button class="open" aria-label="Zu viele Türen groß ansehen">
+            <img
+              loading="lazy"
+              src="../../../data/card-assets/localized/de/rendered/full/onr_v1_272_too-many-doors.webp"
+              alt="Zu viele Türen"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Originalset · 272 · Sentry · DE</small>
+        </article>
+        <article
+          data-language="en"
+          data-set="originalset-v1"
+          data-kind="sentry"
+          data-search="Triggerman Schütze"
+        >
+          <h2>Triggerman</h2>
+          <button class="open" aria-label="Triggerman groß ansehen">
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-corporation-ice/onr_v1_273_triggerman-en-43ac53b67284ffea.webp"
+              alt="Triggerman"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Originalset · 273 · Sentry · EN</small>
+        </article>
+        <article
+          data-language="de"
+          data-set="originalset-v1"
+          data-kind="sentry"
+          data-search="Triggerman Schütze"
+          hidden
+        >
+          <h2>Schütze</h2>
+          <button class="open" aria-label="Schütze groß ansehen">
+            <img
+              loading="lazy"
+              src="../../../data/card-assets/localized/de/rendered/full/onr_v1_273_triggerman.webp"
+              alt="Schütze"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Originalset · 273 · Sentry · DE</small>
+        </article>
+        <article
+          data-language="en"
+          data-set="originalset-v1"
+          data-kind="code_gate"
+          data-search="Tutor Lehrmeister"
+        >
+          <h2>Tutor</h2>
+          <button class="open" aria-label="Tutor groß ansehen">
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-corporation-ice/onr_v1_274_tutor-en-ceb58e09ba57ffae.webp"
+              alt="Tutor"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Originalset · 274 · Code Gate · EN</small>
+        </article>
+        <article
+          data-language="de"
+          data-set="originalset-v1"
+          data-kind="code_gate"
+          data-search="Tutor Lehrmeister"
+          hidden
+        >
+          <h2>Lehrmeister</h2>
+          <button class="open" aria-label="Lehrmeister groß ansehen">
+            <img
+              loading="lazy"
+              src="../../../data/card-assets/localized/de/rendered/full/onr_v1_274_tutor.webp"
+              alt="Lehrmeister"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Originalset · 274 · Code Gate · DE</small>
+        </article>
+        <article
+          data-language="en"
+          data-set="originalset-v1"
+          data-kind="sentry"
+          data-search="Vacuum Link Vakuumverbindung"
+        >
+          <h2>Vacuum Link</h2>
+          <button class="open" aria-label="Vacuum Link groß ansehen">
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-corporation-ice/onr_v1_275_vacuum-link-en-0cfd5ecfd90ae8c9.webp"
+              alt="Vacuum Link"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Originalset · 275 · Sentry · EN</small>
+        </article>
+        <article
+          data-language="de"
+          data-set="originalset-v1"
+          data-kind="sentry"
+          data-search="Vacuum Link Vakuumverbindung"
+          hidden
+        >
+          <h2>Vakuumverbindung</h2>
+          <button class="open" aria-label="Vakuumverbindung groß ansehen">
+            <img
+              loading="lazy"
+              src="../../../data/card-assets/localized/de/rendered/full/onr_v1_275_vacuum-link.webp"
+              alt="Vakuumverbindung"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Originalset · 275 · Sentry · DE</small>
+        </article>
+        <article
+          data-language="en"
+          data-set="originalset-v1"
+          data-kind="sentry"
+          data-search="Viral 15 Viral 15"
+        >
+          <h2>Viral 15</h2>
+          <button class="open" aria-label="Viral 15 groß ansehen">
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-corporation-ice/onr_v1_276_viral-15-en-7d7a9e02bb04b5c0.webp"
+              alt="Viral 15"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Originalset · 276 · Sentry · EN</small>
+        </article>
+        <article
+          data-language="de"
+          data-set="originalset-v1"
+          data-kind="sentry"
+          data-search="Viral 15 Viral 15"
+          hidden
+        >
+          <h2>Viral 15</h2>
+          <button class="open" aria-label="Viral 15 groß ansehen">
+            <img
+              loading="lazy"
+              src="../../../data/card-assets/localized/de/rendered/full/onr_v1_276_viral-15.webp"
+              alt="Viral 15"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Originalset · 276 · Sentry · DE</small>
+        </article>
+        <article
+          data-language="en"
+          data-set="originalset-v1"
+          data-kind="sentry"
+          data-search="Virizz Virizz"
+        >
+          <h2>Virizz</h2>
+          <button class="open" aria-label="Virizz groß ansehen">
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-corporation-ice/onr_v1_277_virizz-en-4e5cd3f72f15b7d8.webp"
+              alt="Virizz"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Originalset · 277 · Sentry · EN</small>
+        </article>
+        <article
+          data-language="de"
+          data-set="originalset-v1"
+          data-kind="sentry"
+          data-search="Virizz Virizz"
+          hidden
+        >
+          <h2>Virizz</h2>
+          <button class="open" aria-label="Virizz groß ansehen">
+            <img
+              loading="lazy"
+              src="../../../data/card-assets/localized/de/rendered/full/onr_v1_277_virizz.webp"
+              alt="Virizz"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Originalset · 277 · Sentry · DE</small>
+        </article>
+        <article
+          data-language="en"
+          data-set="originalset-v1"
+          data-kind="wall"
+          data-search="Wall of Ice Eiswall"
+        >
+          <h2>Wall of Ice</h2>
+          <button class="open" aria-label="Wall of Ice groß ansehen">
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-corporation-ice/onr_v1_278_wall-of-ice-en-894de09dd0fb5944.webp"
+              alt="Wall of Ice"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Originalset · 278 · Wall · EN</small>
+        </article>
+        <article
+          data-language="de"
+          data-set="originalset-v1"
+          data-kind="wall"
+          data-search="Wall of Ice Eiswall"
+          hidden
+        >
+          <h2>Eiswall</h2>
+          <button class="open" aria-label="Eiswall groß ansehen">
+            <img
+              loading="lazy"
+              src="../../../data/card-assets/localized/de/rendered/full/onr_v1_278_wall-of-ice.webp"
+              alt="Eiswall"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Originalset · 278 · Wall · DE</small>
+        </article>
+        <article
+          data-language="en"
+          data-set="originalset-v1"
+          data-kind="wall"
+          data-search="Wall of Static Rauschwall"
+        >
+          <h2>Wall of Static</h2>
+          <button class="open" aria-label="Wall of Static groß ansehen">
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-corporation-ice/onr_v1_279_wall-of-static-en-dd283775932c9630.webp"
+              alt="Wall of Static"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Originalset · 279 · Wall · EN</small>
+        </article>
+        <article
+          data-language="de"
+          data-set="originalset-v1"
+          data-kind="wall"
+          data-search="Wall of Static Rauschwall"
+          hidden
+        >
+          <h2>Rauschwall</h2>
+          <button class="open" aria-label="Rauschwall groß ansehen">
+            <img
+              loading="lazy"
+              src="../../../data/card-assets/localized/de/rendered/full/onr_v1_279_wall-of-static.webp"
+              alt="Rauschwall"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Originalset · 279 · Wall · DE</small>
+        </article>
+        <article
+          data-language="en"
+          data-set="originalset-v1"
+          data-kind="sentry"
+          data-search="Zombie Zombie"
+        >
+          <h2>Zombie</h2>
+          <button class="open" aria-label="Zombie groß ansehen">
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-corporation-ice/onr_v1_280_zombie-en-900074297e3da6f1.webp"
+              alt="Zombie"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Originalset · 280 · Sentry · EN</small>
+        </article>
+        <article
+          data-language="de"
+          data-set="originalset-v1"
+          data-kind="sentry"
+          data-search="Zombie Zombie"
+          hidden
+        >
+          <h2>Zombie</h2>
+          <button class="open" aria-label="Zombie groß ansehen">
+            <img
+              loading="lazy"
+              src="../../../data/card-assets/localized/de/rendered/full/onr_v1_280_zombie.webp"
+              alt="Zombie"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Originalset · 280 · Sentry · DE</small>
+        </article>
+        <article
+          data-language="en"
+          data-set="proteus"
+          data-kind="sentry"
+          data-search="Brain Wash Gehirnwäsche"
+        >
+          <h2>Brain Wash</h2>
+          <button class="open" aria-label="Brain Wash groß ansehen">
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-corporation-ice/onr_proteus_011_brain-wash-en-6cc15c8342f63d1f.webp"
+              alt="Brain Wash"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Proteus · P011 · Sentry · EN</small>
+        </article>
+        <article
+          data-language="de"
+          data-set="proteus"
+          data-kind="sentry"
+          data-search="Brain Wash Gehirnwäsche"
+          hidden
+        >
+          <h2>Gehirnwäsche</h2>
+          <button class="open" aria-label="Gehirnwäsche groß ansehen">
+            <img
+              loading="lazy"
+              src="../../../data/card-assets/localized/de/rendered/full/onr_proteus_011_brain-wash.webp"
+              alt="Gehirnwäsche"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Proteus · P011 · Sentry · DE</small>
+        </article>
+        <article
+          data-language="en"
+          data-set="proteus"
+          data-kind="sentry"
+          data-search="Bug Zapper Insektenfalle"
+        >
+          <h2>Bug Zapper</h2>
+          <button class="open" aria-label="Bug Zapper groß ansehen">
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-corporation-ice/onr_proteus_012_bug-zapper-en-234290b08e6e8a52.webp"
+              alt="Bug Zapper"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Proteus · P012 · Sentry · EN</small>
+        </article>
+        <article
+          data-language="de"
+          data-set="proteus"
+          data-kind="sentry"
+          data-search="Bug Zapper Insektenfalle"
+          hidden
+        >
+          <h2>Insektenfalle</h2>
+          <button class="open" aria-label="Insektenfalle groß ansehen">
+            <img
+              loading="lazy"
+              src="../../../data/card-assets/localized/de/rendered/full/onr_proteus_012_bug-zapper.webp"
+              alt="Insektenfalle"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Proteus · P012 · Sentry · DE</small>
+        </article>
+        <article
+          data-language="en"
+          data-set="proteus"
+          data-kind="wall"
+          data-search="Caryatid Karyatide"
+        >
+          <h2>Caryatid</h2>
+          <button class="open" aria-label="Caryatid groß ansehen">
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-corporation-ice/onr_proteus_013_caryatid-en-b07312cb09bdf7fb.webp"
+              alt="Caryatid"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Proteus · P013 · Wall · EN</small>
+        </article>
+        <article
+          data-language="de"
+          data-set="proteus"
+          data-kind="wall"
+          data-search="Caryatid Karyatide"
+          hidden
+        >
+          <h2>Karyatide</h2>
+          <button class="open" aria-label="Karyatide groß ansehen">
+            <img
+              loading="lazy"
+              src="../../../data/card-assets/localized/de/rendered/full/onr_proteus_013_caryatid.webp"
+              alt="Karyatide"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Proteus · P013 · Wall · DE</small>
+        </article>
+        <article
+          data-language="en"
+          data-set="proteus"
+          data-kind="sentry"
+          data-search="Chihuahua Chihuahua"
+        >
+          <h2>Chihuahua</h2>
+          <button class="open" aria-label="Chihuahua groß ansehen">
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-corporation-ice/onr_proteus_014_chihuahua-en-3d08c17512a42b88.webp"
+              alt="Chihuahua"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Proteus · P014 · Sentry · EN</small>
+        </article>
+        <article
+          data-language="de"
+          data-set="proteus"
+          data-kind="sentry"
+          data-search="Chihuahua Chihuahua"
+          hidden
+        >
+          <h2>Chihuahua</h2>
+          <button class="open" aria-label="Chihuahua groß ansehen">
+            <img
+              loading="lazy"
+              src="../../../data/card-assets/localized/de/rendered/full/onr_proteus_014_chihuahua.webp"
+              alt="Chihuahua"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Proteus · P014 · Sentry · DE</small>
+        </article>
+        <article
+          data-language="en"
+          data-set="proteus"
+          data-kind="sentry"
+          data-search="Colonel Failure Oberst Fehlschlag"
+        >
+          <h2>Colonel Failure</h2>
+          <button class="open" aria-label="Colonel Failure groß ansehen">
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-corporation-ice/onr_proteus_015_colonel-failure-en-f10031853a62e5d5.webp"
+              alt="Colonel Failure"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Proteus · P015 · Sentry · EN</small>
+        </article>
+        <article
+          data-language="de"
+          data-set="proteus"
+          data-kind="sentry"
+          data-search="Colonel Failure Oberst Fehlschlag"
+          hidden
+        >
+          <h2>Oberst Fehlschlag</h2>
+          <button class="open" aria-label="Oberst Fehlschlag groß ansehen">
+            <img
+              loading="lazy"
+              src="../../../data/card-assets/localized/de/rendered/full/onr_proteus_015_colonel-failure.webp"
+              alt="Oberst Fehlschlag"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Proteus · P015 · Sentry · DE</small>
+        </article>
+        <article
+          data-language="en"
+          data-set="proteus"
+          data-kind="sentry"
+          data-search="Coyote Kojote"
+        >
+          <h2>Coyote</h2>
+          <button class="open" aria-label="Coyote groß ansehen">
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-corporation-ice/onr_proteus_016_coyote-en-7d009ee4528050ae.webp"
+              alt="Coyote"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Proteus · P016 · Sentry · EN</small>
+        </article>
+        <article
+          data-language="de"
+          data-set="proteus"
+          data-kind="sentry"
+          data-search="Coyote Kojote"
+          hidden
+        >
+          <h2>Kojote</h2>
+          <button class="open" aria-label="Kojote groß ansehen">
+            <img
+              loading="lazy"
+              src="../../../data/card-assets/localized/de/rendered/full/onr_proteus_016_coyote.webp"
+              alt="Kojote"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Proteus · P016 · Sentry · DE</small>
+        </article>
+        <article
+          data-language="en"
+          data-set="proteus"
+          data-kind="sentry"
+          data-search="Credit Blocks Creditblöcke"
+        >
+          <h2>Credit Blocks</h2>
+          <button class="open" aria-label="Credit Blocks groß ansehen">
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-corporation-ice/onr_proteus_017_credit-blocks-en-9f40cfb19d2bd69f.webp"
+              alt="Credit Blocks"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Proteus · P017 · Sentry · EN</small>
+        </article>
+        <article
+          data-language="de"
+          data-set="proteus"
+          data-kind="sentry"
+          data-search="Credit Blocks Creditblöcke"
+          hidden
+        >
+          <h2>Creditblöcke</h2>
+          <button class="open" aria-label="Creditblöcke groß ansehen">
+            <img
+              loading="lazy"
+              src="../../../data/card-assets/localized/de/rendered/full/onr_proteus_017_credit-blocks.webp"
+              alt="Creditblöcke"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Proteus · P017 · Sentry · DE</small>
+        </article>
+        <article
+          data-language="en"
+          data-set="proteus"
+          data-kind="wall"
+          data-search="Datacomb Datenwabe"
+        >
+          <h2>Datacomb</h2>
+          <button class="open" aria-label="Datacomb groß ansehen">
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-corporation-ice/onr_proteus_018_datacomb-en-e2223e61b6110521.webp"
+              alt="Datacomb"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Proteus · P018 · Wall · EN</small>
+        </article>
+        <article
+          data-language="de"
+          data-set="proteus"
+          data-kind="wall"
+          data-search="Datacomb Datenwabe"
+          hidden
+        >
+          <h2>Datenwabe</h2>
+          <button class="open" aria-label="Datenwabe groß ansehen">
+            <img
+              loading="lazy"
+              src="../../../data/card-assets/localized/de/rendered/full/onr_proteus_018_datacomb.webp"
+              alt="Datenwabe"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Proteus · P018 · Wall · DE</small>
+        </article>
+        <article
+          data-language="en"
+          data-set="proteus"
+          data-kind="sentry"
+          data-search="Death Yo-Yo Todesjojo"
+        >
+          <h2>Death Yo-Yo</h2>
+          <button class="open" aria-label="Death Yo-Yo groß ansehen">
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-corporation-ice/onr_proteus_019_death-yo-yo-en-5bca5dcc50fafe85.webp"
+              alt="Death Yo-Yo"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Proteus · P019 · Sentry · EN</small>
+        </article>
+        <article
+          data-language="de"
+          data-set="proteus"
+          data-kind="sentry"
+          data-search="Death Yo-Yo Todesjojo"
+          hidden
+        >
+          <h2>Todesjojo</h2>
+          <button class="open" aria-label="Todesjojo groß ansehen">
+            <img
+              loading="lazy"
+              src="../../../data/card-assets/localized/de/rendered/full/onr_proteus_019_death-yo-yo.webp"
+              alt="Todesjojo"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Proteus · P019 · Sentry · DE</small>
+        </article>
+        <article
+          data-language="en"
+          data-set="proteus"
+          data-kind="sentry"
+          data-search="Digiconda Digiconda"
+        >
+          <h2>Digiconda</h2>
+          <button class="open" aria-label="Digiconda groß ansehen">
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-corporation-ice/onr_proteus_020_digiconda-en-6e1a0f5f1e34c94a.webp"
+              alt="Digiconda"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Proteus · P020 · Sentry · EN</small>
+        </article>
+        <article
+          data-language="de"
+          data-set="proteus"
+          data-kind="sentry"
+          data-search="Digiconda Digiconda"
+          hidden
+        >
+          <h2>Digiconda</h2>
+          <button class="open" aria-label="Digiconda groß ansehen">
+            <img
+              loading="lazy"
+              src="../../../data/card-assets/localized/de/rendered/full/onr_proteus_020_digiconda.webp"
+              alt="Digiconda"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Proteus · P020 · Sentry · DE</small>
+        </article>
+        <article
+          data-language="en"
+          data-set="proteus"
+          data-kind="sentry"
+          data-search="Dog Pile Hunderudel"
+        >
+          <h2>Dog Pile</h2>
+          <button class="open" aria-label="Dog Pile groß ansehen">
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-corporation-ice/onr_proteus_021_dog-pile-en-d9b50f6e1c3e0652.webp"
+              alt="Dog Pile"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Proteus · P021 · Sentry · EN</small>
+        </article>
+        <article
+          data-language="de"
+          data-set="proteus"
+          data-kind="sentry"
+          data-search="Dog Pile Hunderudel"
+          hidden
+        >
+          <h2>Hunderudel</h2>
+          <button class="open" aria-label="Hunderudel groß ansehen">
+            <img
+              loading="lazy"
+              src="../../../data/card-assets/localized/de/rendered/full/onr_proteus_021_dog-pile.webp"
+              alt="Hunderudel"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Proteus · P021 · Sentry · DE</small>
+        </article>
+        <article
+          data-language="en"
+          data-set="proteus"
+          data-kind="sentry"
+          data-search="Food Fight Essensschlacht"
+        >
+          <h2>Food Fight</h2>
+          <button class="open" aria-label="Food Fight groß ansehen">
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-corporation-ice/onr_proteus_022_food-fight-en-d760e4273a5c80b8.webp"
+              alt="Food Fight"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Proteus · P022 · Sentry · EN</small>
+        </article>
+        <article
+          data-language="de"
+          data-set="proteus"
+          data-kind="sentry"
+          data-search="Food Fight Essensschlacht"
+          hidden
+        >
+          <h2>Essensschlacht</h2>
+          <button class="open" aria-label="Essensschlacht groß ansehen">
+            <img
+              loading="lazy"
+              src="../../../data/card-assets/localized/de/rendered/full/onr_proteus_022_food-fight.webp"
+              alt="Essensschlacht"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Proteus · P022 · Sentry · DE</small>
+        </article>
+        <article
+          data-language="en"
+          data-set="proteus"
+          data-kind="wall"
+          data-search="Galatea Galatea"
+        >
+          <h2>Galatea</h2>
+          <button class="open" aria-label="Galatea groß ansehen">
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-corporation-ice/onr_proteus_023_galatea-en-4da695a0ed1d8b27.webp"
+              alt="Galatea"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Proteus · P023 · Wall · EN</small>
+        </article>
+        <article
+          data-language="de"
+          data-set="proteus"
+          data-kind="wall"
+          data-search="Galatea Galatea"
+          hidden
+        >
+          <h2>Galatea</h2>
+          <button class="open" aria-label="Galatea groß ansehen">
+            <img
+              loading="lazy"
+              src="../../../data/card-assets/localized/de/rendered/full/onr_proteus_023_galatea.webp"
+              alt="Galatea"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Proteus · P023 · Wall · DE</small>
+        </article>
+        <article
+          data-language="en"
+          data-set="proteus"
+          data-kind="code_gate"
+          data-search="Gatekeeper Torhüter"
+        >
+          <h2>Gatekeeper</h2>
+          <button class="open" aria-label="Gatekeeper groß ansehen">
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-corporation-ice/onr_proteus_024_gatekeeper-en-5a0c063e65b2936f.webp"
+              alt="Gatekeeper"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Proteus · P024 · Code Gate · EN</small>
+        </article>
+        <article
+          data-language="de"
+          data-set="proteus"
+          data-kind="code_gate"
+          data-search="Gatekeeper Torhüter"
+          hidden
+        >
+          <h2>Torhüter</h2>
+          <button class="open" aria-label="Torhüter groß ansehen">
+            <img
+              loading="lazy"
+              src="../../../data/card-assets/localized/de/rendered/full/onr_proteus_024_gatekeeper.webp"
+              alt="Torhüter"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Proteus · P024 · Code Gate · DE</small>
+        </article>
+        <article
+          data-language="en"
+          data-set="proteus"
+          data-kind="sentry"
+          data-search="Homing Missile Lenkrakete"
+        >
+          <h2>Homing Missile</h2>
+          <button class="open" aria-label="Homing Missile groß ansehen">
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-corporation-ice/onr_proteus_025_homing-missile-en-36038f401e470f62.webp"
+              alt="Homing Missile"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Proteus · P025 · Sentry · EN</small>
+        </article>
+        <article
+          data-language="de"
+          data-set="proteus"
+          data-kind="sentry"
+          data-search="Homing Missile Lenkrakete"
+          hidden
+        >
+          <h2>Lenkrakete</h2>
+          <button class="open" aria-label="Lenkrakete groß ansehen">
+            <img
+              loading="lazy"
+              src="../../../data/card-assets/localized/de/rendered/full/onr_proteus_025_homing-missile.webp"
+              alt="Lenkrakete"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Proteus · P025 · Sentry · DE</small>
+        </article>
+        <article
+          data-language="en"
+          data-set="proteus"
+          data-kind="sentry"
+          data-search="Hunting Pack Jagdmeute"
+        >
+          <h2>Hunting Pack</h2>
+          <button class="open" aria-label="Hunting Pack groß ansehen">
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-corporation-ice/onr_proteus_026_hunting-pack-en-78003e169613b918.webp"
+              alt="Hunting Pack"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Proteus · P026 · Sentry · EN</small>
+        </article>
+        <article
+          data-language="de"
+          data-set="proteus"
+          data-kind="sentry"
+          data-search="Hunting Pack Jagdmeute"
+          hidden
+        >
+          <h2>Jagdmeute</h2>
+          <button class="open" aria-label="Jagdmeute groß ansehen">
+            <img
+              loading="lazy"
+              src="../../../data/card-assets/localized/de/rendered/full/onr_proteus_026_hunting-pack.webp"
+              alt="Jagdmeute"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Proteus · P026 · Sentry · DE</small>
+        </article>
+        <article
+          data-language="en"
+          data-set="proteus"
+          data-kind="wall"
+          data-search="Iceberg Eisberg"
+        >
+          <h2>Iceberg</h2>
+          <button class="open" aria-label="Iceberg groß ansehen">
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-corporation-ice/onr_proteus_027_iceberg-en-0fbad684614bb2b8.webp"
+              alt="Iceberg"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Proteus · P027 · Wall · EN</small>
+        </article>
+        <article
+          data-language="de"
+          data-set="proteus"
+          data-kind="wall"
+          data-search="Iceberg Eisberg"
+          hidden
+        >
+          <h2>Eisberg</h2>
+          <button class="open" aria-label="Eisberg groß ansehen">
+            <img
+              loading="lazy"
+              src="../../../data/card-assets/localized/de/rendered/full/onr_proteus_027_iceberg.webp"
+              alt="Eisberg"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Proteus · P027 · Wall · DE</small>
+        </article>
+        <article
+          data-language="en"
+          data-set="proteus"
+          data-kind="sentry"
+          data-search="Lesser Arcana Kleine Arkana"
+        >
+          <h2>Lesser Arcana</h2>
+          <button class="open" aria-label="Lesser Arcana groß ansehen">
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-corporation-ice/onr_proteus_028_lesser-arcana-en-a867a8a3f75e21d2.webp"
+              alt="Lesser Arcana"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Proteus · P028 · Sentry · EN</small>
+        </article>
+        <article
+          data-language="de"
+          data-set="proteus"
+          data-kind="sentry"
+          data-search="Lesser Arcana Kleine Arkana"
+          hidden
+        >
+          <h2>Kleine Arkana</h2>
+          <button class="open" aria-label="Kleine Arkana groß ansehen">
+            <img
+              loading="lazy"
+              src="../../../data/card-assets/localized/de/rendered/full/onr_proteus_028_lesser-arcana.webp"
+              alt="Kleine Arkana"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Proteus · P028 · Sentry · DE</small>
+        </article>
+        <article
+          data-language="en"
+          data-set="proteus"
+          data-kind="sentry"
+          data-search="Marionette Marionette"
+        >
+          <h2>Marionette</h2>
+          <button class="open" aria-label="Marionette groß ansehen">
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-corporation-ice/onr_proteus_029_marionette-en-a8ab8086902b6d36.webp"
+              alt="Marionette"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Proteus · P029 · Sentry · EN</small>
+        </article>
+        <article
+          data-language="de"
+          data-set="proteus"
+          data-kind="sentry"
+          data-search="Marionette Marionette"
+          hidden
+        >
+          <h2>Marionette</h2>
+          <button class="open" aria-label="Marionette groß ansehen">
+            <img
+              loading="lazy"
+              src="../../../data/card-assets/localized/de/rendered/full/onr_proteus_029_marionette.webp"
+              alt="Marionette"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Proteus · P029 · Sentry · DE</small>
+        </article>
+        <article
+          data-language="en"
+          data-set="proteus"
+          data-kind="sentry"
+          data-search="Mastermind Drahtzieher"
+        >
+          <h2>Mastermind</h2>
+          <button class="open" aria-label="Mastermind groß ansehen">
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-corporation-ice/onr_proteus_030_mastermind-en-5db28755c4dc5a70.webp"
+              alt="Mastermind"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Proteus · P030 · Sentry · EN</small>
+        </article>
+        <article
+          data-language="de"
+          data-set="proteus"
+          data-kind="sentry"
+          data-search="Mastermind Drahtzieher"
+          hidden
+        >
+          <h2>Drahtzieher</h2>
+          <button class="open" aria-label="Drahtzieher groß ansehen">
+            <img
+              loading="lazy"
+              src="../../../data/card-assets/localized/de/rendered/full/onr_proteus_030_mastermind.webp"
+              alt="Drahtzieher"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Proteus · P030 · Sentry · DE</small>
+        </article>
+        <article
+          data-language="en"
+          data-set="proteus"
+          data-kind="sentry"
+          data-search="Minotaur Minotaurus"
+        >
+          <h2>Minotaur</h2>
+          <button class="open" aria-label="Minotaur groß ansehen">
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-corporation-ice/onr_proteus_031_minotaur-en-e87e01cf0588a4db.webp"
+              alt="Minotaur"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Proteus · P031 · Sentry · EN</small>
+        </article>
+        <article
+          data-language="de"
+          data-set="proteus"
+          data-kind="sentry"
+          data-search="Minotaur Minotaurus"
+          hidden
+        >
+          <h2>Minotaurus</h2>
+          <button class="open" aria-label="Minotaurus groß ansehen">
+            <img
+              loading="lazy"
+              src="../../../data/card-assets/localized/de/rendered/full/onr_proteus_031_minotaur.webp"
+              alt="Minotaurus"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Proteus · P031 · Sentry · DE</small>
+        </article>
+        <article
+          data-language="en"
+          data-set="proteus"
+          data-kind="code_gate"
+          data-search="Misleading Access Menus Trügerische Zugriffsmenüs"
+        >
+          <h2>Misleading Access Menus</h2>
+          <button
+            class="open"
+            aria-label="Misleading Access Menus groß ansehen"
+          >
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-corporation-ice/onr_proteus_032_misleading-access-menus-en-110a018b089631c3.webp"
+              alt="Misleading Access Menus"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Proteus · P032 · Code Gate · EN</small>
+        </article>
+        <article
+          data-language="de"
+          data-set="proteus"
+          data-kind="code_gate"
+          data-search="Misleading Access Menus Trügerische Zugriffsmenüs"
+          hidden
+        >
+          <h2>Trügerische Zugriffsmenüs</h2>
+          <button
+            class="open"
+            aria-label="Trügerische Zugriffsmenüs groß ansehen"
+          >
+            <img
+              loading="lazy"
+              src="../../../data/card-assets/localized/de/rendered/full/onr_proteus_032_misleading-access-menus.webp"
+              alt="Trügerische Zugriffsmenüs"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Proteus · P032 · Code Gate · DE</small>
+        </article>
+        <article
+          data-language="en"
+          data-set="proteus"
+          data-kind="wall"
+          data-search="Mobile Barricade Mobile Barrikade"
+        >
+          <h2>Mobile Barricade</h2>
+          <button class="open" aria-label="Mobile Barricade groß ansehen">
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-corporation-ice/onr_proteus_033_mobile-barricade-en-a4dd235761ae7e05.webp"
+              alt="Mobile Barricade"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Proteus · P033 · Wall · EN</small>
+        </article>
+        <article
+          data-language="de"
+          data-set="proteus"
+          data-kind="wall"
+          data-search="Mobile Barricade Mobile Barrikade"
+          hidden
+        >
+          <h2>Mobile Barrikade</h2>
+          <button class="open" aria-label="Mobile Barrikade groß ansehen">
+            <img
+              loading="lazy"
+              src="../../../data/card-assets/localized/de/rendered/full/onr_proteus_033_mobile-barricade.webp"
+              alt="Mobile Barrikade"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Proteus · P033 · Wall · DE</small>
+        </article>
+        <article
+          data-language="en"
+          data-set="proteus"
+          data-kind="code_gate"
+          data-search="Riddler Rätselsteller"
+        >
+          <h2>Riddler</h2>
+          <button class="open" aria-label="Riddler groß ansehen">
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-corporation-ice/onr_proteus_034_riddler-en-4e03ea8dcdbc004c.webp"
+              alt="Riddler"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Proteus · P034 · Code Gate · EN</small>
+        </article>
+        <article
+          data-language="de"
+          data-set="proteus"
+          data-kind="code_gate"
+          data-search="Riddler Rätselsteller"
+          hidden
+        >
+          <h2>Rätselsteller</h2>
+          <button class="open" aria-label="Rätselsteller groß ansehen">
+            <img
+              loading="lazy"
+              src="../../../data/card-assets/localized/de/rendered/full/onr_proteus_034_riddler.webp"
+              alt="Rätselsteller"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Proteus · P034 · Code Gate · DE</small>
+        </article>
+        <article
+          data-language="en"
+          data-set="proteus"
+          data-kind="code_gate"
+          data-search="Roadblock Straßensperre"
+        >
+          <h2>Roadblock</h2>
+          <button class="open" aria-label="Roadblock groß ansehen">
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-corporation-ice/onr_proteus_035_roadblock-en-49877cbe924c4ca1.webp"
+              alt="Roadblock"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Proteus · P035 · Code Gate · EN</small>
+        </article>
+        <article
+          data-language="de"
+          data-set="proteus"
+          data-kind="code_gate"
+          data-search="Roadblock Straßensperre"
+          hidden
+        >
+          <h2>Straßensperre</h2>
+          <button class="open" aria-label="Straßensperre groß ansehen">
+            <img
+              loading="lazy"
+              src="../../../data/card-assets/localized/de/rendered/full/onr_proteus_035_roadblock.webp"
+              alt="Straßensperre"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Proteus · P035 · Code Gate · DE</small>
+        </article>
+        <article
+          data-language="en"
+          data-set="proteus"
+          data-kind="wall"
+          data-search="Sandstorm Sandsturm"
+        >
+          <h2>Sandstorm</h2>
+          <button class="open" aria-label="Sandstorm groß ansehen">
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-corporation-ice/onr_proteus_036_sandstorm-en-75db1d180e4814c1.webp"
+              alt="Sandstorm"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Proteus · P036 · Wall · EN</small>
+        </article>
+        <article
+          data-language="de"
+          data-set="proteus"
+          data-kind="wall"
+          data-search="Sandstorm Sandsturm"
+          hidden
+        >
+          <h2>Sandsturm</h2>
+          <button class="open" aria-label="Sandsturm groß ansehen">
+            <img
+              loading="lazy"
+              src="../../../data/card-assets/localized/de/rendered/full/onr_proteus_036_sandstorm.webp"
+              alt="Sandsturm"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Proteus · P036 · Wall · DE</small>
+        </article>
+        <article
+          data-language="en"
+          data-set="proteus"
+          data-kind="wall"
+          data-search="Scaffolding Baugerüst"
+        >
+          <h2>Scaffolding</h2>
+          <button class="open" aria-label="Scaffolding groß ansehen">
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-corporation-ice/onr_proteus_037_scaffolding-en-398f45026b4bc6cc.webp"
+              alt="Scaffolding"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Proteus · P037 · Wall · EN</small>
+        </article>
+        <article
+          data-language="de"
+          data-set="proteus"
+          data-kind="wall"
+          data-search="Scaffolding Baugerüst"
+          hidden
+        >
+          <h2>Baugerüst</h2>
+          <button class="open" aria-label="Baugerüst groß ansehen">
+            <img
+              loading="lazy"
+              src="../../../data/card-assets/localized/de/rendered/full/onr_proteus_037_scaffolding.webp"
+              alt="Baugerüst"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Proteus · P037 · Wall · DE</small>
+        </article>
+        <article
+          data-language="en"
+          data-set="proteus"
+          data-kind="wall"
+          data-search="Snowbank Schneewall"
+        >
+          <h2>Snowbank</h2>
+          <button class="open" aria-label="Snowbank groß ansehen">
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-corporation-ice/onr_proteus_038_snowbank-en-118194ce3293405d.webp"
+              alt="Snowbank"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Proteus · P038 · Wall · EN</small>
+        </article>
+        <article
+          data-language="de"
+          data-set="proteus"
+          data-kind="wall"
+          data-search="Snowbank Schneewall"
+          hidden
+        >
+          <h2>Schneewall</h2>
+          <button class="open" aria-label="Schneewall groß ansehen">
+            <img
+              loading="lazy"
+              src="../../../data/card-assets/localized/de/rendered/full/onr_proteus_038_snowbank.webp"
+              alt="Schneewall"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Proteus · P038 · Wall · DE</small>
+        </article>
+        <article
+          data-language="en"
+          data-set="proteus"
+          data-kind="code_gate"
+          data-search="Sphinx 2006 Sphinx 2006"
+        >
+          <h2>Sphinx 2006</h2>
+          <button class="open" aria-label="Sphinx 2006 groß ansehen">
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-corporation-ice/onr_proteus_039_sphinx-2006-en-cdf6961e22225661.webp"
+              alt="Sphinx 2006"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Proteus · P039 · Code Gate · EN</small>
+        </article>
+        <article
+          data-language="de"
+          data-set="proteus"
+          data-kind="code_gate"
+          data-search="Sphinx 2006 Sphinx 2006"
+          hidden
+        >
+          <h2>Sphinx 2006</h2>
+          <button class="open" aria-label="Sphinx 2006 groß ansehen">
+            <img
+              loading="lazy"
+              src="../../../data/card-assets/localized/de/rendered/full/onr_proteus_039_sphinx-2006.webp"
+              alt="Sphinx 2006"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Proteus · P039 · Code Gate · DE</small>
+        </article>
+        <article
+          data-language="en"
+          data-set="proteus"
+          data-kind="sentry"
+          data-search="Sumo 2008 Sumo 2008"
+        >
+          <h2>Sumo 2008</h2>
+          <button class="open" aria-label="Sumo 2008 groß ansehen">
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-corporation-ice/onr_proteus_040_sumo-2008-en-f45cb45c8d4be211.webp"
+              alt="Sumo 2008"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Proteus · P040 · Sentry · EN</small>
+        </article>
+        <article
+          data-language="de"
+          data-set="proteus"
+          data-kind="sentry"
+          data-search="Sumo 2008 Sumo 2008"
+          hidden
+        >
+          <h2>Sumo 2008</h2>
+          <button class="open" aria-label="Sumo 2008 groß ansehen">
+            <img
+              loading="lazy"
+              src="../../../data/card-assets/localized/de/rendered/full/onr_proteus_040_sumo-2008.webp"
+              alt="Sumo 2008"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Proteus · P040 · Sentry · DE</small>
+        </article>
+        <article
+          data-language="en"
+          data-set="proteus"
+          data-kind="wall"
+          data-search="Toughonium™ Wall Toughonium™-Mauer"
+        >
+          <h2>Toughonium™ Wall</h2>
+          <button class="open" aria-label="Toughonium™ Wall groß ansehen">
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-corporation-ice/onr_proteus_041_toughoniumtm-wall-en-c392bc513b148cdc.webp"
+              alt="Toughonium™ Wall"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Proteus · P041 · Wall · EN</small>
+        </article>
+        <article
+          data-language="de"
+          data-set="proteus"
+          data-kind="wall"
+          data-search="Toughonium™ Wall Toughonium™-Mauer"
+          hidden
+        >
+          <h2>Toughonium™-Mauer</h2>
+          <button class="open" aria-label="Toughonium™-Mauer groß ansehen">
+            <img
+              loading="lazy"
+              src="../../../data/card-assets/localized/de/rendered/full/onr_proteus_041_toughoniumtm-wall.webp"
+              alt="Toughonium™-Mauer"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Proteus · P041 · Wall · DE</small>
+        </article>
+        <article
+          data-language="en"
+          data-set="proteus"
+          data-kind="code_gate"
+          data-search="Tumblers Schließstifte"
+        >
+          <h2>Tumblers</h2>
+          <button class="open" aria-label="Tumblers groß ansehen">
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-corporation-ice/onr_proteus_042_tumblers-en-48164792a62d0cd2.webp"
+              alt="Tumblers"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Proteus · P042 · Code Gate · EN</small>
+        </article>
+        <article
+          data-language="de"
+          data-set="proteus"
+          data-kind="code_gate"
+          data-search="Tumblers Schließstifte"
+          hidden
+        >
+          <h2>Schließstifte</h2>
+          <button class="open" aria-label="Schließstifte groß ansehen">
+            <img
+              loading="lazy"
+              src="../../../data/card-assets/localized/de/rendered/full/onr_proteus_042_tumblers.webp"
+              alt="Schließstifte"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Proteus · P042 · Code Gate · DE</small>
+        </article>
+        <article
+          data-language="en"
+          data-set="proteus"
+          data-kind="code_gate"
+          data-search="Twisty Passages Verschlungene Gänge"
+        >
+          <h2>Twisty Passages</h2>
+          <button class="open" aria-label="Twisty Passages groß ansehen">
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-corporation-ice/onr_proteus_043_twisty-passages-en-8872e203dc13e33f.webp"
+              alt="Twisty Passages"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Proteus · P043 · Code Gate · EN</small>
+        </article>
+        <article
+          data-language="de"
+          data-set="proteus"
+          data-kind="code_gate"
+          data-search="Twisty Passages Verschlungene Gänge"
+          hidden
+        >
+          <h2>Verschlungene Gänge</h2>
+          <button class="open" aria-label="Verschlungene Gänge groß ansehen">
+            <img
+              loading="lazy"
+              src="../../../data/card-assets/localized/de/rendered/full/onr_proteus_043_twisty-passages.webp"
+              alt="Verschlungene Gänge"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Proteus · P043 · Code Gate · DE</small>
+        </article>
+        <article
+          data-language="en"
+          data-set="proteus"
+          data-kind="wall"
+          data-search="Walking Wall Wandernde Mauer"
+        >
+          <h2>Walking Wall</h2>
+          <button class="open" aria-label="Walking Wall groß ansehen">
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-corporation-ice/onr_proteus_044_walking-wall-en-71223c80d5929646.webp"
+              alt="Walking Wall"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Proteus · P044 · Wall · EN</small>
+        </article>
+        <article
+          data-language="de"
+          data-set="proteus"
+          data-kind="wall"
+          data-search="Walking Wall Wandernde Mauer"
+          hidden
+        >
+          <h2>Wandernde Mauer</h2>
+          <button class="open" aria-label="Wandernde Mauer groß ansehen">
+            <img
+              loading="lazy"
+              src="../../../data/card-assets/localized/de/rendered/full/onr_proteus_044_walking-wall.webp"
+              alt="Wandernde Mauer"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Proteus · P044 · Wall · DE</small>
+        </article>
+        <article
+          data-language="en"
+          data-set="proteus"
+          data-kind="sentry"
+          data-search="Washed-Up Solo Construct Ausgedientes Solo-Konstrukt"
+        >
+          <h2>Washed-Up Solo Construct</h2>
+          <button
+            class="open"
+            aria-label="Washed-Up Solo Construct groß ansehen"
+          >
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-corporation-ice/onr_proteus_045_washed-up-solo-construct-en-bfdb98a343377ed9.webp"
+              alt="Washed-Up Solo Construct"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Proteus · P045 · Sentry · EN</small>
+        </article>
+        <article
+          data-language="de"
+          data-set="proteus"
+          data-kind="sentry"
+          data-search="Washed-Up Solo Construct Ausgedientes Solo-Konstrukt"
+          hidden
+        >
+          <h2>Ausgedientes Solo-Konstrukt</h2>
+          <button
+            class="open"
+            aria-label="Ausgedientes Solo-Konstrukt groß ansehen"
+          >
+            <img
+              loading="lazy"
+              src="../../../data/card-assets/localized/de/rendered/full/onr_proteus_045_washed-up-solo-construct.webp"
+              alt="Ausgedientes Solo-Konstrukt"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Proteus · P045 · Sentry · DE</small>
+        </article>
+        <article
+          data-language="en"
+          data-set="classic"
+          data-kind="sentry"
+          data-search="Baskerville Baskerville"
+        >
+          <h2>Baskerville</h2>
+          <button class="open" aria-label="Baskerville groß ansehen">
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-corporation-ice/onr_classic_005_baskerville-en-0d40e525b1ad01de.webp"
+              alt="Baskerville"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Classic · C005 · Sentry · EN</small>
+        </article>
+        <article
+          data-language="de"
+          data-set="classic"
+          data-kind="sentry"
+          data-search="Baskerville Baskerville"
+          hidden
+        >
+          <h2>Baskerville</h2>
+          <button class="open" aria-label="Baskerville groß ansehen">
+            <img
+              loading="lazy"
+              src="../../../data/card-assets/localized/de/rendered/full/onr_classic_005_baskerville.webp"
+              alt="Baskerville"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Classic · C005 · Sentry · DE</small>
+        </article>
+        <article
+          data-language="en"
+          data-set="classic"
+          data-kind="sentry"
+          data-search="Bolter Swarm Bolter-Schwarm"
+        >
+          <h2>Bolter Swarm</h2>
+          <button class="open" aria-label="Bolter Swarm groß ansehen">
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-corporation-ice/onr_classic_006_bolter-swarm-en-357e06d24b25ffd2.webp"
+              alt="Bolter Swarm"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Classic · C006 · Sentry · EN</small>
+        </article>
+        <article
+          data-language="de"
+          data-set="classic"
+          data-kind="sentry"
+          data-search="Bolter Swarm Bolter-Schwarm"
+          hidden
+        >
+          <h2>Bolter-Schwarm</h2>
+          <button class="open" aria-label="Bolter-Schwarm groß ansehen">
+            <img
+              loading="lazy"
+              src="../../../data/card-assets/localized/de/rendered/full/onr_classic_006_bolter-swarm.webp"
+              alt="Bolter-Schwarm"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Classic · C006 · Sentry · DE</small>
+        </article>
+        <article
+          data-language="en"
+          data-set="classic"
+          data-kind="sentry"
+          data-search="Brain Drain Hirnentzug"
+        >
+          <h2>Brain Drain</h2>
+          <button class="open" aria-label="Brain Drain groß ansehen">
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-corporation-ice/onr_classic_007_brain-drain-en-c6e859ff0e2c3296.webp"
+              alt="Brain Drain"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Classic · C007 · Sentry · EN</small>
+        </article>
+        <article
+          data-language="de"
+          data-set="classic"
+          data-kind="sentry"
+          data-search="Brain Drain Hirnentzug"
+          hidden
+        >
+          <h2>Hirnentzug</h2>
+          <button class="open" aria-label="Hirnentzug groß ansehen">
+            <img
+              loading="lazy"
+              src="../../../data/card-assets/localized/de/rendered/full/onr_classic_007_brain-drain.webp"
+              alt="Hirnentzug"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Classic · C007 · Sentry · DE</small>
+        </article>
+        <article
+          data-language="en"
+          data-set="classic"
+          data-kind="sentry"
+          data-search="Deadeye Scharfschütze"
+        >
+          <h2>Deadeye</h2>
+          <button class="open" aria-label="Deadeye groß ansehen">
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-corporation-ice/onr_classic_008_deadeye-en-a2454728f0b2ef1d.webp"
+              alt="Deadeye"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Classic · C008 · Sentry · EN</small>
+        </article>
+        <article
+          data-language="de"
+          data-set="classic"
+          data-kind="sentry"
+          data-search="Deadeye Scharfschütze"
+          hidden
+        >
+          <h2>Scharfschütze</h2>
+          <button class="open" aria-label="Scharfschütze groß ansehen">
+            <img
+              loading="lazy"
+              src="../../../data/card-assets/localized/de/rendered/full/onr_classic_008_deadeye.webp"
+              alt="Scharfschütze"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Classic · C008 · Sentry · DE</small>
+        </article>
+        <article
+          data-language="en"
+          data-set="classic"
+          data-kind="code_gate"
+          data-search="Dumpster Müllcontainer"
+        >
+          <h2>Dumpster</h2>
+          <button class="open" aria-label="Dumpster groß ansehen">
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-corporation-ice/onr_classic_009_dumpster-en-f06f593422a363f2.webp"
+              alt="Dumpster"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Classic · C009 · Code Gate · EN</small>
+        </article>
+        <article
+          data-language="de"
+          data-set="classic"
+          data-kind="code_gate"
+          data-search="Dumpster Müllcontainer"
+          hidden
+        >
+          <h2>Müllcontainer</h2>
+          <button class="open" aria-label="Müllcontainer groß ansehen">
+            <img
+              loading="lazy"
+              src="../../../data/card-assets/localized/de/rendered/full/onr_classic_009_dumpster.webp"
+              alt="Müllcontainer"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Classic · C009 · Code Gate · DE</small>
+        </article>
+        <article
+          data-language="en"
+          data-set="classic"
+          data-kind="code_gate"
+          data-search="Entrapment Fangfalle"
+        >
+          <h2>Entrapment</h2>
+          <button class="open" aria-label="Entrapment groß ansehen">
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-corporation-ice/onr_classic_010_entrapment-en-b8e5aeb82514f14d.webp"
+              alt="Entrapment"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Classic · C010 · Code Gate · EN</small>
+        </article>
+        <article
+          data-language="de"
+          data-set="classic"
+          data-kind="code_gate"
+          data-search="Entrapment Fangfalle"
+          hidden
+        >
+          <h2>Fangfalle</h2>
+          <button class="open" aria-label="Fangfalle groß ansehen">
+            <img
+              loading="lazy"
+              src="../../../data/card-assets/localized/de/rendered/full/onr_classic_010_entrapment.webp"
+              alt="Fangfalle"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Classic · C010 · Code Gate · DE</small>
+        </article>
+        <article
+          data-language="en"
+          data-set="classic"
+          data-kind="wall"
+          data-search="Glacier Gletscher"
+        >
+          <h2>Glacier</h2>
+          <button class="open" aria-label="Glacier groß ansehen">
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-corporation-ice/onr_classic_011_glacier-en-e82c6cd8a4162454.webp"
+              alt="Glacier"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Classic · C011 · Wall · EN</small>
+        </article>
+        <article
+          data-language="de"
+          data-set="classic"
+          data-kind="wall"
+          data-search="Glacier Gletscher"
+          hidden
+        >
+          <h2>Gletscher</h2>
+          <button class="open" aria-label="Gletscher groß ansehen">
+            <img
+              loading="lazy"
+              src="../../../data/card-assets/localized/de/rendered/full/onr_classic_011_glacier.webp"
+              alt="Gletscher"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Classic · C011 · Wall · DE</small>
+        </article>
+        <article
+          data-language="en"
+          data-set="classic"
+          data-kind="sentry"
+          data-search="Imperial Guard Imperiale Garde"
+        >
+          <h2>Imperial Guard</h2>
+          <button class="open" aria-label="Imperial Guard groß ansehen">
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-corporation-ice/onr_classic_012_imperial-guard-en-47f506e7cd9dbcdb.webp"
+              alt="Imperial Guard"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Classic · C012 · Sentry · EN</small>
+        </article>
+        <article
+          data-language="de"
+          data-set="classic"
+          data-kind="sentry"
+          data-search="Imperial Guard Imperiale Garde"
+          hidden
+        >
+          <h2>Imperiale Garde</h2>
+          <button class="open" aria-label="Imperiale Garde groß ansehen">
+            <img
+              loading="lazy"
+              src="../../../data/card-assets/localized/de/rendered/full/onr_classic_012_imperial-guard.webp"
+              alt="Imperiale Garde"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Classic · C012 · Sentry · DE</small>
+        </article>
+        <article
+          data-language="en"
+          data-set="classic"
+          data-kind="code_gate"
+          data-search="Puzzle Rätsel"
+        >
+          <h2>Puzzle</h2>
+          <button class="open" aria-label="Puzzle groß ansehen">
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-corporation-ice/onr_classic_013_puzzle-en-17218ce0a345a175.webp"
+              alt="Puzzle"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Classic · C013 · Code Gate · EN</small>
+        </article>
+        <article
+          data-language="de"
+          data-set="classic"
+          data-kind="code_gate"
+          data-search="Puzzle Rätsel"
+          hidden
+        >
+          <h2>Rätsel</h2>
+          <button class="open" aria-label="Rätsel groß ansehen">
+            <img
+              loading="lazy"
+              src="../../../data/card-assets/localized/de/rendered/full/onr_classic_013_puzzle.webp"
+              alt="Rätsel"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Classic · C013 · Code Gate · DE</small>
+        </article>
+        <article
+          data-language="en"
+          data-set="classic"
+          data-kind="code_gate"
+          data-search="Trapdoor Falltür"
+        >
+          <h2>Trapdoor</h2>
+          <button class="open" aria-label="Trapdoor groß ansehen">
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-corporation-ice/onr_classic_014_trapdoor-en-fa91bb644c3b832d.webp"
+              alt="Trapdoor"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Classic · C014 · Code Gate · EN</small>
+        </article>
+        <article
+          data-language="de"
+          data-set="classic"
+          data-kind="code_gate"
+          data-search="Trapdoor Falltür"
+          hidden
+        >
+          <h2>Falltür</h2>
+          <button class="open" aria-label="Falltür groß ansehen">
+            <img
+              loading="lazy"
+              src="../../../data/card-assets/localized/de/rendered/full/onr_classic_014_trapdoor.webp"
+              alt="Falltür"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Classic · C014 · Code Gate · DE</small>
+        </article>
+        <article
+          data-language="en"
+          data-set="classic"
+          data-kind="code_gate"
+          data-search="Vortex Wirbel"
+        >
+          <h2>Vortex</h2>
+          <button class="open" aria-label="Vortex groß ansehen">
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-corporation-ice/onr_classic_015_vortex-en-a852e7162332065a.webp"
+              alt="Vortex"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Classic · C015 · Code Gate · EN</small>
+        </article>
+        <article
+          data-language="de"
+          data-set="classic"
+          data-kind="code_gate"
+          data-search="Vortex Wirbel"
+          hidden
+        >
+          <h2>Wirbel</h2>
+          <button class="open" aria-label="Wirbel groß ansehen">
+            <img
+              loading="lazy"
+              src="../../../data/card-assets/localized/de/rendered/full/onr_classic_015_vortex.webp"
+              alt="Wirbel"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Classic · C015 · Code Gate · DE</small>
+        </article>
+      </section>
+      <dialog id="face">
+        <div class="lightbox">
+          <div>
+            <button id="previous" aria-label="Vorherige Karte">←</button>
+            <button id="close">Schließen</button>
+            <button id="next" aria-label="Nächste Karte">→</button>
+          </div>
+          <img id="large" alt="" /><a
+            id="original"
+            target="_blank"
+            rel="noopener"
+            >Bilddatei öffnen</a
+          >
+        </div>
+      </dialog>
+    </main>
+    <script>
+      let language = "en",
+        set = "all",
+        kind = "all",
+        active = 0;
+      const items = [...document.querySelectorAll("article")],
+        dialog = document.querySelector("dialog");
+      const normalize = (s) =>
+        s
+          .toLowerCase()
+          .normalize("NFKD")
+          .replace(/\p{M}/gu, "")
+          .replaceAll("ß", "ss");
+      const visible = () => items.filter((c) => !c.hidden);
+      function update() {
+        const query = normalize(document.querySelector("#search").value);
+        for (const c of items)
+          c.hidden =
+            c.dataset.language !== language ||
+            (set !== "all" && c.dataset.set !== set) ||
+            (kind !== "all" && c.dataset.kind !== kind) ||
+            !normalize(c.dataset.search).includes(query);
+        for (const [attr, value] of [
+          ["lang", language],
+          ["setFilter", set],
+          ["kindFilter", kind],
+        ])
+          for (const b of document.querySelectorAll("button"))
+            if (b.dataset[attr])
+              b.setAttribute("aria-pressed", String(b.dataset[attr] === value));
+        const n = visible().length;
+        document.querySelector("#count").textContent =
+          n + " " + (n === 1 ? "Karte" : "Karten");
+      }
+      function show(index) {
+        const rows = visible();
+        active = (index + rows.length) % rows.length;
+        const img = rows[active].querySelector("img");
+        document.querySelector("#large").src = img.src;
+        document.querySelector("#large").alt = img.alt;
+        document.querySelector("#original").href = img.src;
+      }
+      for (const b of document.querySelectorAll("[data-lang]"))
+        b.onclick = () => {
+          language = b.dataset.lang;
+          update();
+        };
+      for (const b of document.querySelectorAll("[data-set-filter]"))
+        b.onclick = () => {
+          set = b.dataset.setFilter;
+          update();
+        };
+      for (const b of document.querySelectorAll("[data-kind-filter]"))
+        b.onclick = () => {
+          kind = b.dataset.kindFilter;
+          update();
+        };
+      document.querySelector("#search").oninput = update;
+      for (const b of document.querySelectorAll(".open"))
+        b.onclick = () => {
+          show(visible().indexOf(b.closest("article")));
+          dialog.showModal();
+        };
+      document.querySelector("#close").onclick = () => dialog.close();
+      document.querySelector("#next").onclick = () => show(active + 1);
+      document.querySelector("#previous").onclick = () => show(active - 1);
+      dialog.onkeydown = (e) => {
+        if (e.key === "ArrowRight") show(active + 1);
+        if (e.key === "ArrowLeft") show(active - 1);
+      };
+      update();
+    </script>
+  </body>
+</html>

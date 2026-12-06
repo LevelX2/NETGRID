@@ -4,19 +4,19 @@ export const cardSpec = {
   schemaVersion: "card-spec-v1",
   identity: {
     cardDefinitionId: cardDefinitionId(668),
-    title: "Buffer Core",
+    title: "Aster B-3",
     side: "runner",
     cardType: "hardware",
   },
   text: {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
-      "You have +1 MU.\n\nWhen you install Buffer Core, put 3 credits from the bank on it.\n\nYou may use these credits during runs to pay for abilities of your icebreakers.",
+      "You have +1 MU.\n\nWhen you install Aster B-3, put 3 credits from the bank on it.\n\nYou may use these credits during runs to pay for abilities of your icebreakers.",
     localizations: {
       de: {
-        title: "Pufferkern",
+        title: "Aster B-3",
         rulesText:
-          "Du hast +1 MU.\n\nWenn du Pufferkern installierst, lege 3 Credits aus der Bank darauf.\n\nDu darfst diese Credits während Runs zum Bezahlen der Fähigkeiten deiner Icebreaker verwenden.",
+          "Du hast +1 MU.\n\nWenn du Aster B-3 installierst, lege 3 Credits aus der Bank darauf.\n\nDu darfst diese Credits während Runs zum Bezahlen der Fähigkeiten deiner Icebreaker verwenden.",
       },
     },
   },

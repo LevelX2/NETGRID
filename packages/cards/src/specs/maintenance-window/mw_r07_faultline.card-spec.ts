@@ -18,6 +18,7 @@ export const cardSpec = {
     ],
     rulesText:
       "Trash Faultline: The ice you are currently encountering gets −3 strength until the end of this encounter.",
+    flavorText: "You did not have to push. You had to find the right spot.",
     localizations: {
       de: {
         capabilityText: [
@@ -31,6 +32,7 @@ export const cardSpec = {
         title: "Bruchlinie",
         rulesText:
           "Trashe Bruchlinie: Das ICE, dem du gerade begegnest, erhält bis zum Ende dieser Begegnung −3 Stärke.",
+        flavorText: "Du musstest nicht drücken. Du musstest die richtige Stelle finden.",
       },
     },
   },

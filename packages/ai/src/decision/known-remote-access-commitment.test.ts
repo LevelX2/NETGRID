@@ -205,6 +205,7 @@ describe("known remote access commitment", () => {
         trashCost: 4,
         creditsAfterPath: 8,
         economyPosture: {
+          minimumCreditFloor: 2,
           desiredCreditReserve: 7,
           creditReservePolicy: {
             reserveDrivers: ["visible_remote_score_threat"],

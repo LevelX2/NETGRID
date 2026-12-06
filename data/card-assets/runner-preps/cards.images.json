@@ -1,0 +1,2973 @@
+{
+  "schemaVersion": "generated-card-images-v1",
+  "status": "complete",
+  "imageFormat": "full_card",
+  "sourceSetIds": ["originalset-v1", "proteus", "classic"],
+  "assetDirectory": "generated-runner-preps",
+  "sourceRegistry": "@netgrid/catalog#createRuntimeCardsById",
+  "frameSHA256": "3c103fa0d5c30c6d691adefc7809876fd4b18e61e61e8283e59a8e40d7a07526",
+  "rendererSHA256": "445b3e113b9235fd47435822f2863a4d5894d9829a2bb1183d665bae1ea0aebe",
+  "cards": [
+    {
+      "cardId": 288,
+      "printingId": "onr_v1_076_all-nighter",
+      "sourceSetId": "originalset-v1",
+      "collectorNumber": "076",
+      "printedSpecSHA256": "cc16034010ad72f9a4a8ef4f6503980c2cf60a5791d20e38173f02952992271f",
+      "title": { "de": "Die Nacht durch", "en": "All-Nighter" },
+      "artwork": {
+        "file": "art/onr_v1_076_all-nighter.png",
+        "sha256": "68a9f79886b56d098298abfa3a5b1963b1c705094a04db41eb99f805d174dd50"
+      },
+      "de": {
+        "file": "generated-runner-preps/onr_v1_076_all-nighter-de-69cbce725e4c42f4.webp",
+        "sha256": "69cbce725e4c42f4e867da1467319de0ca1bce3b4d9aef881a30cf56c343c662",
+        "layout": {
+          "ruleFont": 36,
+          "titleFont": 57,
+          "typeFont": 33,
+          "bottom": 832.2400000000001,
+          "limit": 977,
+          "lineCount": 4
+        }
+      },
+      "en": {
+        "file": "generated-runner-preps/onr_v1_076_all-nighter-en-d8c5b912905db72f.webp",
+        "sha256": "d8c5b912905db72fbc9338451ff96754850a1da4f9054e127eb2ab1db3a0ce4a",
+        "layout": {
+          "ruleFont": 36,
+          "titleFont": 57,
+          "typeFont": 33,
+          "bottom": 789.0400000000001,
+          "limit": 977,
+          "lineCount": 3
+        }
+      }
+    },
+    {
+      "cardId": 289,
+      "printingId": "onr_v1_077_anonymous-tip",
+      "sourceSetId": "originalset-v1",
+      "collectorNumber": "077",
+      "printedSpecSHA256": "5007e4751494c16bf9873cb32887f6f577f1127c41c296ff1c0e9a68b68401e9",
+      "title": { "de": "Anonymer Hinweis", "en": "Anonymous Tip" },
+      "artwork": {
+        "file": "art/onr_v1_077_anonymous-tip.png",
+        "sha256": "f02b8fb691877f1014533c072c0c541cc232bc374168016d4031a177d8e08c98"
+      },
+      "de": {
+        "file": "generated-runner-preps/onr_v1_077_anonymous-tip-de-18d67e4d3b411ffa.webp",
+        "sha256": "18d67e4d3b411ffa4b5649d1dab2aea3c22fce1afd0b3711614f0a594c7c8f3c",
+        "layout": {
+          "ruleFont": 36,
+          "titleFont": 57,
+          "typeFont": 33,
+          "bottom": 702.64,
+          "limit": 977,
+          "lineCount": 1
+        }
+      },
+      "en": {
+        "file": "generated-runner-preps/onr_v1_077_anonymous-tip-en-015f3c13503c888b.webp",
+        "sha256": "015f3c13503c888b22a52d63168dea3d52682021c819d3fabbfc177390540bb3",
+        "layout": {
+          "ruleFont": 36,
+          "titleFont": 57,
+          "typeFont": 33,
+          "bottom": 745.84,
+          "limit": 977,
+          "lineCount": 2
+        }
+      }
+    },
+    {
+      "cardId": 290,
+      "printingId": "onr_v1_078_arasaka-owns-you",
+      "sourceSetId": "originalset-v1",
+      "collectorNumber": "078",
+      "printedSpecSHA256": "493e714a8e77a5230da9209b25daef3b1ff25cd3183653aa16b18700d8615843",
+      "title": { "de": "Arasaka besitzt dich", "en": "Arasaka Owns You" },
+      "artwork": {
+        "file": "art/onr_v1_078_arasaka-owns-you.png",
+        "sha256": "ca5a2d547796f379f32eaa5f508e93f1759fe925e1d2e3a3f1afac900681ec52"
+      },
+      "de": {
+        "file": "generated-runner-preps/onr_v1_078_arasaka-owns-you-de-b39ffdb09bae33e3.webp",
+        "sha256": "b39ffdb09bae33e30659f278b14d4d90fed563a044abe5cc545fec596d53858c",
+        "layout": {
+          "ruleFont": 33,
+          "titleFont": 57,
+          "typeFont": 33,
+          "bottom": 976.1200000000001,
+          "limit": 977,
+          "lineCount": 8
+        }
+      },
+      "en": {
+        "file": "generated-runner-preps/onr_v1_078_arasaka-owns-you-en-05cdcdd606aabd8d.webp",
+        "sha256": "05cdcdd606aabd8d328ef7e046af1d6c24ca78a97e4efa6498fd8b5956f5b8d7",
+        "layout": {
+          "ruleFont": 35.5,
+          "titleFont": 57,
+          "typeFont": 33,
+          "bottom": 957.1200000000001,
+          "limit": 977,
+          "lineCount": 7
+        }
+      }
+    },
+    {
+      "cardId": 291,
+      "printingId": "onr_v1_079_bodyweight-synthetic-blood",
+      "sourceSetId": "originalset-v1",
+      "collectorNumber": "079",
+      "printedSpecSHA256": "b282f565b09627b21ecf1a630d6145846a8fa50cfbd8dacb59339349f56526ec",
+      "title": {
+        "de": "Bodyweight-Kunstblut",
+        "en": "Bodyweight™ Synthetic Blood"
+      },
+      "artwork": {
+        "file": "art/onr_v1_079_bodyweight-synthetic-blood.png",
+        "sha256": "a9630c1e3f82bb040fbcbd2e9497a2d55a52ca797e1136b5ae8225ca2940a4cf"
+      },
+      "de": {
+        "file": "generated-runner-preps/onr_v1_079_bodyweight-synthetic-blood-de-11ec1e6c79d189f6.webp",
+        "sha256": "11ec1e6c79d189f648455bc30abde99b310e23cdaa8c483cbe24dee653eeda37",
+        "layout": {
+          "ruleFont": 36,
+          "titleFont": 56,
+          "typeFont": 33,
+          "bottom": 702.64,
+          "limit": 977,
+          "lineCount": 1
+        }
+      },
+      "en": {
+        "file": "generated-runner-preps/onr_v1_079_bodyweight-synthetic-blood-en-2aa55c1989327f2b.webp",
+        "sha256": "2aa55c1989327f2b26602afcec41869cccfe6ff242466d868a1ab9eb310ecfbf",
+        "layout": {
+          "ruleFont": 36,
+          "titleFont": 42,
+          "typeFont": 33,
+          "bottom": 702.64,
+          "limit": 977,
+          "lineCount": 1
+        }
+      }
+    },
+    {
+      "cardId": 292,
+      "printingId": "onr_v1_080_core-command-jettison-ice",
+      "sourceSetId": "originalset-v1",
+      "collectorNumber": "080",
+      "printedSpecSHA256": "7c219170758af009c4dcfa9886b1d8751ea2a5e1fa84f2eb1e187f2a8d7c2a04",
+      "title": {
+        "de": "Kernbefehl: ICE abwerfen",
+        "en": "Core Command: Jettison Ice"
+      },
+      "artwork": {
+        "file": "art/onr_v1_080_core-command-jettison-ice.png",
+        "sha256": "6cb9fc6b013216963d08ce8c5a941ced11361cb1507b2f4bc682333ea5642ffc"
+      },
+      "de": {
+        "file": "generated-runner-preps/onr_v1_080_core-command-jettison-ice-de-4fb7fa282abbc3d6.webp",
+        "sha256": "4fb7fa282abbc3d65d80c7449f6348b420957cb19cdb80043a87caa1fd518a0a",
+        "layout": {
+          "ruleFont": 36,
+          "titleFont": 50,
+          "typeFont": 33,
+          "bottom": 875.4400000000002,
+          "limit": 977,
+          "lineCount": 5
+        }
+      },
+      "en": {
+        "file": "generated-runner-preps/onr_v1_080_core-command-jettison-ice-en-ab35be804620557a.webp",
+        "sha256": "ab35be804620557abd0c395ea1145328a740d0f0950a25bc7d09bc545cf5d57c",
+        "layout": {
+          "ruleFont": 36,
+          "titleFont": 45,
+          "typeFont": 33,
+          "bottom": 789.0400000000001,
+          "limit": 977,
+          "lineCount": 3
+        }
+      }
+    },
+    {
+      "cardId": 293,
+      "printingId": "onr_v1_081_custodial-position",
+      "sourceSetId": "originalset-v1",
+      "collectorNumber": "081",
+      "printedSpecSHA256": "03fc6c9f1b4e8214513f7019d32e6336940928d90ceef15950846572b4821106",
+      "title": { "de": "Hausmeisterstelle", "en": "Custodial Position" },
+      "artwork": {
+        "file": "art/onr_v1_081_custodial-position.png",
+        "sha256": "eee54b18761d9c6617a04f63a78dfd6e7f825e298d7fac8f47b24e58ba589b7b"
+      },
+      "de": {
+        "file": "generated-runner-preps/onr_v1_081_custodial-position-de-e6a5daf58dd341fe.webp",
+        "sha256": "e6a5daf58dd341fe77b4553d4aa375742cad619d63cea88bdffed1f3e1d2849f",
+        "layout": {
+          "ruleFont": 36,
+          "titleFont": 57,
+          "typeFont": 33,
+          "bottom": 789.0400000000001,
+          "limit": 977,
+          "lineCount": 3
+        }
+      },
+      "en": {
+        "file": "generated-runner-preps/onr_v1_081_custodial-position-en-4e8bc1ad9d3bf9b0.webp",
+        "sha256": "4e8bc1ad9d3bf9b0630f6b36450aeedad9141d1eddeee53371b843e0ee0fc792",
+        "layout": {
+          "ruleFont": 36,
+          "titleFont": 57,
+          "typeFont": 33,
+          "bottom": 789.0400000000001,
+          "limit": 977,
+          "lineCount": 3
+        }
+      }
+    },
+    {
+      "cardId": 294,
+      "printingId": "onr_v1_082_deal-with-militech",
+      "sourceSetId": "originalset-v1",
+      "collectorNumber": "082",
+      "printedSpecSHA256": "13ac617a7d65665e055b97e81bf914a73f785416511fdbba8ce41bd262a428d2",
+      "title": { "de": "Abmachung mit Militech", "en": "Deal with Militech" },
+      "artwork": {
+        "file": "art/onr_v1_082_deal-with-militech.png",
+        "sha256": "1051eab296baa32bcb56bf6dea970e4a2b028e98ab23225a0c2403e02318b3a7"
+      },
+      "de": {
+        "file": "generated-runner-preps/onr_v1_082_deal-with-militech-de-bf9d8b067773bf04.webp",
+        "sha256": "bf9d8b067773bf0451734f058c2140d1fd4ce08b92399d08d09fb4a832d81859",
+        "layout": {
+          "ruleFont": 34,
+          "titleFont": 51.5,
+          "typeFont": 33,
+          "bottom": 944.9599999999997,
+          "limit": 977,
+          "lineCount": 7
+        }
+      },
+      "en": {
+        "file": "generated-runner-preps/onr_v1_082_deal-with-militech-en-1f2b703362d392af.webp",
+        "sha256": "1f2b703362d392af01a8647f93ffe1beaed9581622019027571e76a87834566a",
+        "layout": {
+          "ruleFont": 36,
+          "titleFont": 57,
+          "typeFont": 33,
+          "bottom": 875.4400000000002,
+          "limit": 977,
+          "lineCount": 5
+        }
+      }
+    },
+    {
+      "cardId": 295,
+      "printingId": "onr_v1_083_desperate-competitor",
+      "sourceSetId": "originalset-v1",
+      "collectorNumber": "083",
+      "printedSpecSHA256": "6b8338b83a5a8698f3d693eddbdab2d59d0c9b99e8ed073e12ee15bb89ef1cf9",
+      "title": {
+        "de": "Verzweifelter Konkurrent",
+        "en": "Desperate Competitor"
+      },
+      "artwork": {
+        "file": "art/onr_v1_083_desperate-competitor.png",
+        "sha256": "27c0c7517ca2240747e0baf68cc326f05ad1bab22da9654354e0883c55e4b9b2"
+      },
+      "de": {
+        "file": "generated-runner-preps/onr_v1_083_desperate-competitor-de-f2ad09a246fd0d75.webp",
+        "sha256": "f2ad09a246fd0d758e302808679e08965a1c28a44d6d42bab9fbcb4059eb1024",
+        "layout": {
+          "ruleFont": 36,
+          "titleFont": 50,
+          "typeFont": 33,
+          "bottom": 832.2400000000001,
+          "limit": 977,
+          "lineCount": 4
+        }
+      },
+      "en": {
+        "file": "generated-runner-preps/onr_v1_083_desperate-competitor-en-7e7a2d6900e30a35.webp",
+        "sha256": "7e7a2d6900e30a3536c3436c835429cd48298896b7d214d2544455a467a5f5ec",
+        "layout": {
+          "ruleFont": 36,
+          "titleFont": 56.5,
+          "typeFont": 33,
+          "bottom": 789.0400000000001,
+          "limit": 977,
+          "lineCount": 3
+        }
+      }
+    },
+    {
+      "cardId": 296,
+      "printingId": "onr_v1_084_edited-shipping-manifests",
+      "sourceSetId": "originalset-v1",
+      "collectorNumber": "084",
+      "printedSpecSHA256": "15b28cb0a8308b5dbb2647804ba2709f287843a1dc01507e3164c2fceee2cdf4",
+      "title": {
+        "de": "Gefälschte Frachtlisten",
+        "en": "Edited Shipping Manifests"
+      },
+      "artwork": {
+        "file": "art/onr_v1_084_edited-shipping-manifests.png",
+        "sha256": "aac8caf5f4109fcbb9bf6fb262e002bd9191d029e23658df50c70b98067160bd"
+      },
+      "de": {
+        "file": "generated-runner-preps/onr_v1_084_edited-shipping-manifests-de-40ac194b329c67dc.webp",
+        "sha256": "40ac194b329c67dcfb4c5b9c86b7c6fcace9eeface2c52cfd12b3b265f3e35dc",
+        "layout": {
+          "ruleFont": 36,
+          "titleFont": 53.5,
+          "typeFont": 33,
+          "bottom": 961.8400000000003,
+          "limit": 977,
+          "lineCount": 7
+        }
+      },
+      "en": {
+        "file": "generated-runner-preps/onr_v1_084_edited-shipping-manifests-en-aa5459b2056b7a96.webp",
+        "sha256": "aa5459b2056b7a969fc81802832300bbb5be034fe314ff1944e80f475d3f503f",
+        "layout": {
+          "ruleFont": 36,
+          "titleFont": 48,
+          "typeFont": 33,
+          "bottom": 918.6400000000002,
+          "limit": 977,
+          "lineCount": 6
+        }
+      }
+    },
+    {
+      "cardId": 297,
+      "printingId": "onr_v1_085_executive-wiretaps",
+      "sourceSetId": "originalset-v1",
+      "collectorNumber": "085",
+      "printedSpecSHA256": "d2d6c9f4895786b19bc722df649501ab5251226aa49a5b7b814c6b77f5d86965",
+      "title": { "de": "Wanzen in der Chefetage", "en": "Executive Wiretaps" },
+      "artwork": {
+        "file": "art/onr_v1_085_executive-wiretaps.png",
+        "sha256": "c11862c5857f788a489984b3850ae6d0e28e74638b59366ef1e66840e8b67485"
+      },
+      "de": {
+        "file": "generated-runner-preps/onr_v1_085_executive-wiretaps-de-d39838f1a1a817a9.webp",
+        "sha256": "d39838f1a1a817a9f1b7b95f046e59e8353f29c8d7cdc43a3756c0758c8d279c",
+        "layout": {
+          "ruleFont": 36,
+          "titleFont": 50.5,
+          "typeFont": 33,
+          "bottom": 789.0400000000001,
+          "limit": 977,
+          "lineCount": 3
+        }
+      },
+      "en": {
+        "file": "generated-runner-preps/onr_v1_085_executive-wiretaps-en-fe124f43902afc4f.webp",
+        "sha256": "fe124f43902afc4f9e7b95558a35960d24a562272d0482dcd5014037a0b06d8f",
+        "layout": {
+          "ruleFont": 36,
+          "titleFont": 57,
+          "typeFont": 33,
+          "bottom": 745.84,
+          "limit": 977,
+          "lineCount": 2
+        }
+      }
+    },
+    {
+      "cardId": 298,
+      "printingId": "onr_v1_086_forged-activation-orders",
+      "sourceSetId": "originalset-v1",
+      "collectorNumber": "086",
+      "printedSpecSHA256": "79f27aa975364b3336c02bdbff477e7e5269ed4d075d4a2e5ddf2105760647b8",
+      "title": {
+        "de": "Gefälschte Startbefehle",
+        "en": "Forged Activation Orders"
+      },
+      "artwork": {
+        "file": "art/onr_v1_086_forged-activation-orders.png",
+        "sha256": "6bf8d2a472d901e4fb9f1054c717f179bd36d5c84657dd75e8f77834ffdaa6fc"
+      },
+      "de": {
+        "file": "generated-runner-preps/onr_v1_086_forged-activation-orders-de-b029672e05686eb1.webp",
+        "sha256": "b029672e05686eb177404de3ad752a712ca4847909b50972db780b204c5d7627",
+        "layout": {
+          "ruleFont": 36,
+          "titleFont": 52.5,
+          "typeFont": 33,
+          "bottom": 789.0400000000001,
+          "limit": 977,
+          "lineCount": 3
+        }
+      },
+      "en": {
+        "file": "generated-runner-preps/onr_v1_086_forged-activation-orders-en-b55aea6e303e8c49.webp",
+        "sha256": "b55aea6e303e8c499641fc0a5ed9ccbe2423cc41ca9b130ea0c86db3aede2925",
+        "layout": {
+          "ruleFont": 36,
+          "titleFont": 51,
+          "typeFont": 33,
+          "bottom": 789.0400000000001,
+          "limit": 977,
+          "lineCount": 3
+        }
+      }
+    },
+    {
+      "cardId": 299,
+      "printingId": "onr_v1_087_forgotten-backup-chip",
+      "sourceSetId": "originalset-v1",
+      "collectorNumber": "087",
+      "printedSpecSHA256": "163fa9c7051bb65d589e6387bac3830ed48b34fe9ab13a7f1728164b2f410abf",
+      "title": {
+        "de": "Vergessener Backup-Chip",
+        "en": "Forgotten Backup Chip"
+      },
+      "artwork": {
+        "file": "art/onr_v1_087_forgotten-backup-chip.png",
+        "sha256": "389c651d562b33cf5400f8ba5758ea6008827502d3493bbff0a77a1d09fd0d70"
+      },
+      "de": {
+        "file": "generated-runner-preps/onr_v1_087_forgotten-backup-chip-de-a26355290444fd11.webp",
+        "sha256": "a26355290444fd11fbd209d5497351d1e2113d10c8b033e89a6ced4560c5f0ca",
+        "layout": {
+          "ruleFont": 36,
+          "titleFont": 48,
+          "typeFont": 33,
+          "bottom": 789.0400000000001,
+          "limit": 977,
+          "lineCount": 3
+        }
+      },
+      "en": {
+        "file": "generated-runner-preps/onr_v1_087_forgotten-backup-chip-en-fa33289eb33070ea.webp",
+        "sha256": "fa33289eb33070ea9d4b39dfc75cac461ba2545b7f6394b677cc0f6c0c7014af",
+        "layout": {
+          "ruleFont": 36,
+          "titleFont": 55.5,
+          "typeFont": 33,
+          "bottom": 745.84,
+          "limit": 977,
+          "lineCount": 2
+        }
+      }
+    },
+    {
+      "cardId": 300,
+      "printingId": "onr_v1_088_fortress-respecification",
+      "sourceSetId": "originalset-v1",
+      "collectorNumber": "088",
+      "printedSpecSHA256": "6fd1728cbf043b59e4a6a0f71208cd6a5c747d4f925e18119ff1e10a5064ecac",
+      "title": {
+        "de": "Fort neu verdrahten",
+        "en": "Fortress Respecification"
+      },
+      "artwork": {
+        "file": "art/onr_v1_088_fortress-respecification.png",
+        "sha256": "af9c03c1915e197f00cca58cf003c9b3c4b334ff8702b01bd470806a83f25b57"
+      },
+      "de": {
+        "file": "generated-runner-preps/onr_v1_088_fortress-respecification-de-686142c733c96649.webp",
+        "sha256": "686142c733c96649d7ff27f242e34f12b1d42fabb59408f5d8e2bf5a8a45cea7",
+        "layout": {
+          "ruleFont": 36,
+          "titleFont": 57,
+          "typeFont": 33,
+          "bottom": 961.8400000000003,
+          "limit": 977,
+          "lineCount": 7
+        }
+      },
+      "en": {
+        "file": "generated-runner-preps/onr_v1_088_fortress-respecification-en-e9eb9b807a1f691d.webp",
+        "sha256": "e9eb9b807a1f691d7c37aeea995871fc1b0d3ea82a835a1bd09d431dc44048cc",
+        "layout": {
+          "ruleFont": 36,
+          "titleFont": 51,
+          "typeFont": 33,
+          "bottom": 875.4400000000002,
+          "limit": 977,
+          "lineCount": 5
+        }
+      }
+    },
+    {
+      "cardId": 301,
+      "printingId": "onr_v1_089_gideons-pawnshop",
+      "sourceSetId": "originalset-v1",
+      "collectorNumber": "089",
+      "printedSpecSHA256": "753ec9aa0e8930048c4c17b10241e83bf3425fc640de2fd4b55f79aefbf7dd83",
+      "title": { "de": "Gideons Pfandhaus", "en": "Gideon’s Pawnshop" },
+      "artwork": {
+        "file": "art/onr_v1_089_gideons-pawnshop.png",
+        "sha256": "98e98cbcb2d449d417f9619c8ffe1388e0b77c54e4ae6dc3db9072db6c4b37a1"
+      },
+      "de": {
+        "file": "generated-runner-preps/onr_v1_089_gideons-pawnshop-de-bdb467aeff43bda3.webp",
+        "sha256": "bdb467aeff43bda397a561fd8b497c46c04d0baf0a31b4a6fd8c8267236ea989",
+        "layout": {
+          "ruleFont": 36,
+          "titleFont": 57,
+          "typeFont": 33,
+          "bottom": 745.84,
+          "limit": 977,
+          "lineCount": 2
+        }
+      },
+      "en": {
+        "file": "generated-runner-preps/onr_v1_089_gideons-pawnshop-en-fb1514d019695e98.webp",
+        "sha256": "fb1514d019695e98d7c9334c9854c13b1e53ae2bcc0629152e87c8522b015e77",
+        "layout": {
+          "ruleFont": 36,
+          "titleFont": 57,
+          "typeFont": 33,
+          "bottom": 745.84,
+          "limit": 977,
+          "lineCount": 2
+        }
+      }
+    },
+    {
+      "cardId": 302,
+      "printingId": "onr_v1_090_hot-tip-for-wns",
+      "sourceSetId": "originalset-v1",
+      "collectorNumber": "090",
+      "printedSpecSHA256": "9fd1b12d672d5d8a594a2ccf6ab41d6090788750d9b63925f7ada11c096cffa6",
+      "title": { "de": "Heißer Tipp für WNS", "en": "Hot Tip for WNS" },
+      "artwork": {
+        "file": "art/onr_v1_090_hot-tip-for-wns.png",
+        "sha256": "1b7d62634d5ceb8807ff80889931050407ded2fcf8d31ceff19104e8a328ae6d"
+      },
+      "de": {
+        "file": "generated-runner-preps/onr_v1_090_hot-tip-for-wns-de-2bcdedd40afa639d.webp",
+        "sha256": "2bcdedd40afa639dd73f5b2a5e3e86056c4b84a99af2c28ae588391b71e43d41",
+        "layout": {
+          "ruleFont": 36,
+          "titleFont": 57,
+          "typeFont": 33,
+          "bottom": 789.0400000000001,
+          "limit": 977,
+          "lineCount": 3
+        }
+      },
+      "en": {
+        "file": "generated-runner-preps/onr_v1_090_hot-tip-for-wns-en-7e87539b6efbae45.webp",
+        "sha256": "7e87539b6efbae457b66b39b27236994259d0277a5ca05330d9221425bce8adc",
+        "layout": {
+          "ruleFont": 36,
+          "titleFont": 57,
+          "typeFont": 33,
+          "bottom": 745.84,
+          "limit": 977,
+          "lineCount": 2
+        }
+      }
+    },
+    {
+      "cardId": 303,
+      "printingId": "onr_v1_091_hunt-club-bbs",
+      "sourceSetId": "originalset-v1",
+      "collectorNumber": "091",
+      "printedSpecSHA256": "bfcf5a78d8484d9f9f84f1bc13a3482d14d693b7bea15a1d6a2d177e1a6a647b",
+      "title": { "de": "Hunt-Club-Mailbox", "en": "Hunt Club BBS" },
+      "artwork": {
+        "file": "art/onr_v1_091_hunt-club-bbs.png",
+        "sha256": "63912e9db36089ef9cd5b63e433cd073a0ef5029a1f3183c6a29161aa449f621"
+      },
+      "de": {
+        "file": "generated-runner-preps/onr_v1_091_hunt-club-bbs-de-c30c10802ed6d473.webp",
+        "sha256": "c30c10802ed6d4735d342b40eb43223b805af9875b2bd88f5dcff8a9d33d0dfa",
+        "layout": {
+          "ruleFont": 36,
+          "titleFont": 57,
+          "typeFont": 33,
+          "bottom": 745.84,
+          "limit": 977,
+          "lineCount": 2
+        }
+      },
+      "en": {
+        "file": "generated-runner-preps/onr_v1_091_hunt-club-bbs-en-3707acbd4edad7c4.webp",
+        "sha256": "3707acbd4edad7c4785253d7d7a5024d3743adf15224c79ec60dd1346ab46ab9",
+        "layout": {
+          "ruleFont": 36,
+          "titleFont": 57,
+          "typeFont": 33,
+          "bottom": 702.64,
+          "limit": 977,
+          "lineCount": 1
+        }
+      }
+    },
+    {
+      "cardId": 304,
+      "printingId": "onr_v1_092_ice-and-datas-guide-to-the-net",
+      "sourceSetId": "originalset-v1",
+      "collectorNumber": "092",
+      "printedSpecSHA256": "ad1572d0ee2fbd5363cd42b7e31f08c996752bd04b2f28f7531b461118cf5e23",
+      "title": {
+        "de": "Ice & Datas Netzführer",
+        "en": "Ice and Data’s Guide to the Net"
+      },
+      "artwork": {
+        "file": "art/onr_v1_092_ice-and-datas-guide-to-the-net.png",
+        "sha256": "463fa1dcfc9d1fbcb7ddb0402a5af5b2790fc21eebf9573ef8f53f350aff8b39"
+      },
+      "de": {
+        "file": "generated-runner-preps/onr_v1_092_ice-and-datas-guide-to-the-net-de-5ca51def2e8289f9.webp",
+        "sha256": "5ca51def2e8289f9184d43f8d8cee996d157baff4e645d8a8e0ebaf658d214c7",
+        "layout": {
+          "ruleFont": 36,
+          "titleFont": 56.5,
+          "typeFont": 33,
+          "bottom": 745.84,
+          "limit": 977,
+          "lineCount": 2
+        }
+      },
+      "en": {
+        "file": "generated-runner-preps/onr_v1_092_ice-and-datas-guide-to-the-net-en-c64bb09b23269837.webp",
+        "sha256": "c64bb09b232698376666432a9f935b2b7375d1b258d86a67c4ca2d8c4c0fad81",
+        "layout": {
+          "ruleFont": 36,
+          "titleFont": 41.5,
+          "typeFont": 33,
+          "bottom": 745.84,
+          "limit": 977,
+          "lineCount": 2
+        }
+      }
+    },
+    {
+      "cardId": 305,
+      "printingId": "onr_v1_093_if-you-want-it-done-right",
+      "sourceSetId": "originalset-v1",
+      "collectorNumber": "093",
+      "printedSpecSHA256": "0682834a6dba14bdf5d80d4e1becf657d1dda6ada2490be2986c967acaf774c5",
+      "title": {
+        "de": "Wenn es richtig werden soll …",
+        "en": "If You Want It Done Right..."
+      },
+      "artwork": {
+        "file": "art/onr_v1_093_if-you-want-it-done-right.png",
+        "sha256": "c6df40187f36e7b6a47a64dfe21649db300b2e7d73259866001aececfbecd2b7"
+      },
+      "de": {
+        "file": "generated-runner-preps/onr_v1_093_if-you-want-it-done-right-de-03b82b22b7bb4165.webp",
+        "sha256": "03b82b22b7bb416558b135c3caa70735b59c362a4707e3ceabbf319c3f6d47a6",
+        "layout": {
+          "ruleFont": 36,
+          "titleFont": 42,
+          "typeFont": 33,
+          "bottom": 875.4400000000002,
+          "limit": 977,
+          "lineCount": 5
+        }
+      },
+      "en": {
+        "file": "generated-runner-preps/onr_v1_093_if-you-want-it-done-right-en-3d4c6f348ffcc295.webp",
+        "sha256": "3d4c6f348ffcc2954a4548c205fb9554924374e26db308f1015ea1468e1879f2",
+        "layout": {
+          "ruleFont": 36,
+          "titleFont": 48.5,
+          "typeFont": 33,
+          "bottom": 832.2400000000001,
+          "limit": 977,
+          "lineCount": 4
+        }
+      }
+    },
+    {
+      "cardId": 306,
+      "printingId": "onr_v1_094_inside-job",
+      "sourceSetId": "originalset-v1",
+      "collectorNumber": "094",
+      "printedSpecSHA256": "561353baa5d93cc5dc5b6d8a666ff46853d649a87027ef0dda652112927b0171",
+      "title": { "de": "Hilfe von innen", "en": "Inside Job" },
+      "artwork": {
+        "file": "art/onr_v1_094_inside-job.png",
+        "sha256": "786a6c4fafd3628238862fbf106989ea254ca3c804edc54a2e9321d56d0cb633"
+      },
+      "de": {
+        "file": "generated-runner-preps/onr_v1_094_inside-job-de-309ca7d1c1e7cc8d.webp",
+        "sha256": "309ca7d1c1e7cc8d0220079d4a7613973c23387a5b1de6f82024c4411239a6ac",
+        "layout": {
+          "ruleFont": 36,
+          "titleFont": 57,
+          "typeFont": 33,
+          "bottom": 789.0400000000001,
+          "limit": 977,
+          "lineCount": 3
+        }
+      },
+      "en": {
+        "file": "generated-runner-preps/onr_v1_094_inside-job-en-9cde94af77c89624.webp",
+        "sha256": "9cde94af77c8962480b13dab76775aaab1ae725de72e6fcc779250598d0a684c",
+        "layout": {
+          "ruleFont": 36,
+          "titleFont": 57,
+          "typeFont": 33,
+          "bottom": 789.0400000000001,
+          "limit": 977,
+          "lineCount": 3
+        }
+      }
+    },
+    {
+      "cardId": 307,
+      "printingId": "onr_v1_095_jack-n-joe",
+      "sourceSetId": "originalset-v1",
+      "collectorNumber": "095",
+      "printedSpecSHA256": "4ce9f340e743218d53d0abd775ad731f2464f9b9ac4b4b330258688b4e6ebede",
+      "title": { "de": "Jack ’n’ Joe", "en": "Jack ’n’ Joe" },
+      "artwork": {
+        "file": "art/onr_v1_095_jack-n-joe.png",
+        "sha256": "2b9508a20cab129077d8628fa0f99841244a9b51dce741891aabfedf2066edbe"
+      },
+      "de": {
+        "file": "generated-runner-preps/onr_v1_095_jack-n-joe-de-11a2f596b3f6ade8.webp",
+        "sha256": "11a2f596b3f6ade8d16107291b4d522ce4d74a0d4b10031082ba69d024d5ad78",
+        "layout": {
+          "ruleFont": 36,
+          "titleFont": 57,
+          "typeFont": 33,
+          "bottom": 702.64,
+          "limit": 977,
+          "lineCount": 1
+        }
+      },
+      "en": {
+        "file": "generated-runner-preps/onr_v1_095_jack-n-joe-en-1e6413faaba267f8.webp",
+        "sha256": "1e6413faaba267f8d8c419974397752152959f64c0616347810fce3f33c3e52c",
+        "layout": {
+          "ruleFont": 36,
+          "titleFont": 57,
+          "typeFont": 33,
+          "bottom": 702.64,
+          "limit": 977,
+          "lineCount": 1
+        }
+      }
+    },
+    {
+      "cardId": 308,
+      "printingId": "onr_v1_096_kilroy-was-here",
+      "sourceSetId": "originalset-v1",
+      "collectorNumber": "096",
+      "printedSpecSHA256": "7ad00fc29e7d6f509ffbadffb9b7ee6f434f3f0726de36fcc62c38e5d7167743",
+      "title": { "de": "Kilroy war hier", "en": "Kilroy Was Here" },
+      "artwork": {
+        "file": "art/onr_v1_096_kilroy-was-here.png",
+        "sha256": "14dafa5e559b1061ce389b76905e84836ffb6ab2c30827d7e6f74b77b0d5dbbe"
+      },
+      "de": {
+        "file": "generated-runner-preps/onr_v1_096_kilroy-was-here-de-91cd1a4e92d6d5b8.webp",
+        "sha256": "91cd1a4e92d6d5b89d1cec21b96a322b601f90b2d20db4af5936d22d95bdc825",
+        "layout": {
+          "ruleFont": 36,
+          "titleFont": 57,
+          "typeFont": 33,
+          "bottom": 918.6400000000002,
+          "limit": 977,
+          "lineCount": 6
+        }
+      },
+      "en": {
+        "file": "generated-runner-preps/onr_v1_096_kilroy-was-here-en-cdec6b45a2eb0244.webp",
+        "sha256": "cdec6b45a2eb02443be0711358478b036b53b72666a5e48c2b6e2f21ea768b44",
+        "layout": {
+          "ruleFont": 36,
+          "titleFont": 57,
+          "typeFont": 33,
+          "bottom": 832.2400000000001,
+          "limit": 977,
+          "lineCount": 4
+        }
+      }
+    },
+    {
+      "cardId": 309,
+      "printingId": "onr_v1_097_livewires-contacts",
+      "sourceSetId": "originalset-v1",
+      "collectorNumber": "097",
+      "printedSpecSHA256": "010e70d306bdd26c34460d9069d7b5665d6eb5763a879cae959553cb70b82a15",
+      "title": { "de": "Livewires Kontakte", "en": "Livewire’s Contacts" },
+      "artwork": {
+        "file": "art/onr_v1_097_livewires-contacts.png",
+        "sha256": "a0ddcbc41c55ede14401e33ccdd342d2d4c70594e60e80b3cfd1b91b2e6dffc4"
+      },
+      "de": {
+        "file": "generated-runner-preps/onr_v1_097_livewires-contacts-de-33a31fea72187324.webp",
+        "sha256": "33a31fea72187324e1ba1457937a764abdf1a153fd14b3301f3ed7425a05d56d",
+        "layout": {
+          "ruleFont": 36,
+          "titleFont": 57,
+          "typeFont": 33,
+          "bottom": 702.64,
+          "limit": 977,
+          "lineCount": 1
+        }
+      },
+      "en": {
+        "file": "generated-runner-preps/onr_v1_097_livewires-contacts-en-be93479198a3c97e.webp",
+        "sha256": "be93479198a3c97eef2ef033e6f19c13f7abb2867100e24eb57ed61a026a4a59",
+        "layout": {
+          "ruleFont": 36,
+          "titleFont": 57,
+          "typeFont": 33,
+          "bottom": 702.64,
+          "limit": 977,
+          "lineCount": 1
+        }
+      }
+    },
+    {
+      "cardId": 310,
+      "printingId": "onr_v1_098_lucidrine-booster-drug",
+      "sourceSetId": "originalset-v1",
+      "collectorNumber": "098",
+      "printedSpecSHA256": "b5cad3f87685d875ac689e5b850beda74fdd081ea1032f7811c827ce01e2862d",
+      "title": {
+        "de": "Lucidrine-Aufputschmittel",
+        "en": "Lucidrine™ Booster Drug"
+      },
+      "artwork": {
+        "file": "art/onr_v1_098_lucidrine-booster-drug.png",
+        "sha256": "1ae4d268a6a99369ed4fee49bea44782cf501bd5c02b63d334316deff4b5f232"
+      },
+      "de": {
+        "file": "generated-runner-preps/onr_v1_098_lucidrine-booster-drug-de-000f9de6fd11d447.webp",
+        "sha256": "000f9de6fd11d447d2c637f5a50bbd5cabb98ae6c3042bff2ae643d3124d78f9",
+        "layout": {
+          "ruleFont": 33,
+          "titleFont": 47.5,
+          "typeFont": 33,
+          "bottom": 976.1200000000001,
+          "limit": 977,
+          "lineCount": 8
+        }
+      },
+      "en": {
+        "file": "generated-runner-preps/onr_v1_098_lucidrine-booster-drug-en-276299ba78c48d5a.webp",
+        "sha256": "276299ba78c48d5a618fc3098de258d5aa0cbdbf63d2ab176c2593af05320b53",
+        "layout": {
+          "ruleFont": 36,
+          "titleFont": 50.5,
+          "typeFont": 33,
+          "bottom": 918.6400000000002,
+          "limit": 977,
+          "lineCount": 6
+        }
+      }
+    },
+    {
+      "cardId": 311,
+      "printingId": "onr_v1_099_mantis-fixer-at-large",
+      "sourceSetId": "originalset-v1",
+      "collectorNumber": "099",
+      "printedSpecSHA256": "8a19690173ee0d3d02b25869f4b70101618bbe1d7d1491ae047732fb9e62f96b",
+      "title": {
+        "de": "Mantis, freie Vermittlerin",
+        "en": "Mantis, Fixer-at-Large"
+      },
+      "artwork": {
+        "file": "art/onr_v1_099_mantis-fixer-at-large.png",
+        "sha256": "0420e1071757a5449985902ce84fe6d167cc3e5d51b04991546e4ad8d37143b6"
+      },
+      "de": {
+        "file": "generated-runner-preps/onr_v1_099_mantis-fixer-at-large-de-6de3cb1351b6cbaa.webp",
+        "sha256": "6de3cb1351b6cbaafdbcd2c971a388452ef35e6a8df05eb358a0703a17a8f6b4",
+        "layout": {
+          "ruleFont": 36,
+          "titleFont": 50,
+          "typeFont": 33,
+          "bottom": 789.0400000000001,
+          "limit": 977,
+          "lineCount": 3
+        }
+      },
+      "en": {
+        "file": "generated-runner-preps/onr_v1_099_mantis-fixer-at-large-en-89032ab3144d56c5.webp",
+        "sha256": "89032ab3144d56c54a7e6780380e9fe87468a2c80b3a6cec96e3d2484f6229f2",
+        "layout": {
+          "ruleFont": 36,
+          "titleFont": 57,
+          "typeFont": 33,
+          "bottom": 789.0400000000001,
+          "limit": 977,
+          "lineCount": 3
+        }
+      }
+    },
+    {
+      "cardId": 312,
+      "printingId": "onr_v1_100_misc-for-sale",
+      "sourceSetId": "originalset-v1",
+      "collectorNumber": "100",
+      "printedSpecSHA256": "2cd721369f1d8fc6ed9b71ffd314ae993b785839bb3c58254547ebece2ec699c",
+      "title": { "de": "Diverses zu verkaufen", "en": "misc.for-sale" },
+      "artwork": {
+        "file": "art/onr_v1_100_misc-for-sale.png",
+        "sha256": "732459c5f4eec3acb89167989c68b2eb2cdf412b2b4cee851a73b39bf07249ee"
+      },
+      "de": {
+        "file": "generated-runner-preps/onr_v1_100_misc-for-sale-de-3f38c44bd3ccac49.webp",
+        "sha256": "3f38c44bd3ccac499c60f5e9f7162b8969e851b184fd0584ae41a0aeb894577a",
+        "layout": {
+          "ruleFont": 36,
+          "titleFont": 57,
+          "typeFont": 33,
+          "bottom": 832.2400000000001,
+          "limit": 977,
+          "lineCount": 4
+        }
+      },
+      "en": {
+        "file": "generated-runner-preps/onr_v1_100_misc-for-sale-en-22b093a4082d77ca.webp",
+        "sha256": "22b093a4082d77cabde7bef8fbebb080509fe898582c8a883f89246a7dcfecb0",
+        "layout": {
+          "ruleFont": 36,
+          "titleFont": 57,
+          "typeFont": 33,
+          "bottom": 789.0400000000001,
+          "limit": 977,
+          "lineCount": 3
+        }
+      }
+    },
+    {
+      "cardId": 313,
+      "printingId": "onr_v1_101_mit-west-tier",
+      "sourceSetId": "originalset-v1",
+      "collectorNumber": "101",
+      "printedSpecSHA256": "eea26e7cc80e6622191a4cb6514eb4138c0b77fcefb31c688345950570954e9c",
+      "title": { "de": "MIT Westflügel", "en": "MIT West Tier" },
+      "artwork": {
+        "file": "art/onr_v1_101_mit-west-tier.png",
+        "sha256": "756157736e79b912a74d7722c6cdee1e84c0969695aeb3a66ba4954db567c96e"
+      },
+      "de": {
+        "file": "generated-runner-preps/onr_v1_101_mit-west-tier-de-aebc36e65bfd91af.webp",
+        "sha256": "aebc36e65bfd91af83e82879b385ddae4aa01f69aa3ce7816604ddd21dc9e7b6",
+        "layout": {
+          "ruleFont": 36,
+          "titleFont": 57,
+          "typeFont": 33,
+          "bottom": 918.6400000000002,
+          "limit": 977,
+          "lineCount": 6
+        }
+      },
+      "en": {
+        "file": "generated-runner-preps/onr_v1_101_mit-west-tier-en-8ab38298a5c074c9.webp",
+        "sha256": "8ab38298a5c074c9bbd1918934e453d99ab4a99cfeb73737194a953bfb4fb23d",
+        "layout": {
+          "ruleFont": 36,
+          "titleFont": 57,
+          "typeFont": 33,
+          "bottom": 875.4400000000002,
+          "limit": 977,
+          "lineCount": 5
+        }
+      }
+    },
+    {
+      "cardId": 314,
+      "printingId": "onr_v1_102_open-ended-mileage-program",
+      "sourceSetId": "originalset-v1",
+      "collectorNumber": "102",
+      "printedSpecSHA256": "6784313149ee09b0cdaf8901ac6d247df061cc319be4bea70df56bd0193f279e",
+      "title": {
+        "de": "Open-Ended-Meilenprogramm",
+        "en": "Open-Ended® Mileage Program"
+      },
+      "artwork": {
+        "file": "art/onr_v1_102_open-ended-mileage-program.png",
+        "sha256": "10d4f884420d9d79ed01eb48d0753b863cd22e8590b0134e24f966c5eaba8653"
+      },
+      "de": {
+        "file": "generated-runner-preps/onr_v1_102_open-ended-mileage-program-de-396baa10892c5d9d.webp",
+        "sha256": "396baa10892c5d9d2f68b60125dde2c3cde8318365a13f92041701aee0562506",
+        "layout": {
+          "ruleFont": 36,
+          "titleFont": 41.5,
+          "typeFont": 33,
+          "bottom": 918.6400000000002,
+          "limit": 977,
+          "lineCount": 6
+        }
+      },
+      "en": {
+        "file": "generated-runner-preps/onr_v1_102_open-ended-mileage-program-en-512763ba4768b4bc.webp",
+        "sha256": "512763ba4768b4bcbfbe89bd9039d5c6e2cd2704b43b5b27947d2e1832902873",
+        "layout": {
+          "ruleFont": 36,
+          "titleFont": 39.5,
+          "typeFont": 33,
+          "bottom": 832.2400000000001,
+          "limit": 977,
+          "lineCount": 4
+        }
+      }
+    },
+    {
+      "cardId": 315,
+      "printingId": "onr_v1_103_organ-donor",
+      "sourceSetId": "originalset-v1",
+      "collectorNumber": "103",
+      "printedSpecSHA256": "f45150aedca0ff736ac92a9f65891fa741787c573be9eb8246349ff34dad147f",
+      "title": { "de": "Organspender", "en": "Organ Donor" },
+      "artwork": {
+        "file": "art/onr_v1_103_organ-donor.png",
+        "sha256": "b6b5cca346a1a334bd712fac88fd09b6333f43c6ca7b3190393fd449da4d8cc8"
+      },
+      "de": {
+        "file": "generated-runner-preps/onr_v1_103_organ-donor-de-8fbe5a774cda9386.webp",
+        "sha256": "8fbe5a774cda9386b1263e103ff462422ddf95c6dead46108119435358a2b178",
+        "layout": {
+          "ruleFont": 36,
+          "titleFont": 57,
+          "typeFont": 33,
+          "bottom": 832.2400000000001,
+          "limit": 977,
+          "lineCount": 4
+        }
+      },
+      "en": {
+        "file": "generated-runner-preps/onr_v1_103_organ-donor-en-45f7c2e95737bc50.webp",
+        "sha256": "45f7c2e95737bc50bea759c73dc8c07f4ac49ab2de52a2000eaac1c7874d1c35",
+        "layout": {
+          "ruleFont": 36,
+          "titleFont": 57,
+          "typeFont": 33,
+          "bottom": 789.0400000000001,
+          "limit": 977,
+          "lineCount": 3
+        }
+      }
+    },
+    {
+      "cardId": 316,
+      "printingId": "onr_v1_104_playful-ai",
+      "sourceSetId": "originalset-v1",
+      "collectorNumber": "104",
+      "printedSpecSHA256": "5576256e95e6ecc2f12c0fff62ddeec7b8d414863c04a648664bc70e39438e57",
+      "title": { "de": "Verspielte KI", "en": "Playful AI" },
+      "artwork": {
+        "file": "art/onr_v1_104_playful-ai.png",
+        "sha256": "d01e995f3d9cc0348cfd009ff0d6db14acd620586a55fffd80fb0e3400ca7386"
+      },
+      "de": {
+        "file": "generated-runner-preps/onr_v1_104_playful-ai-de-1ff6107411b33c88.webp",
+        "sha256": "1ff6107411b33c88df10d7d3f3620c405d17b492d86648879de9e682be98e7b5",
+        "layout": {
+          "ruleFont": 35,
+          "titleFont": 57,
+          "typeFont": 33,
+          "bottom": 953.4,
+          "limit": 977,
+          "lineCount": 7
+        }
+      },
+      "en": {
+        "file": "generated-runner-preps/onr_v1_104_playful-ai-en-69454051f89b5e4b.webp",
+        "sha256": "69454051f89b5e4bc45d5c2fde00162669696a1ed9682cd755dc1cc84b744c81",
+        "layout": {
+          "ruleFont": 36,
+          "titleFont": 57,
+          "typeFont": 33,
+          "bottom": 875.4400000000002,
+          "limit": 977,
+          "lineCount": 5
+        }
+      }
+    },
+    {
+      "cardId": 317,
+      "printingId": "onr_v1_105_priority-wreck",
+      "sourceSetId": "originalset-v1",
+      "collectorNumber": "105",
+      "printedSpecSHA256": "9456cf783720879013358b564972dc7843b1a56bd4cec46b0ccf0ae3d4e30c87",
+      "title": { "de": "Priorität: Totalschaden", "en": "Priority Wreck" },
+      "artwork": {
+        "file": "art/onr_v1_105_priority-wreck.png",
+        "sha256": "e33bec2530dc9c79e6dae82a62e0813341a04549c2596a49256fb2e3b43d3cdf"
+      },
+      "de": {
+        "file": "generated-runner-preps/onr_v1_105_priority-wreck-de-10a5e8a392776ef9.webp",
+        "sha256": "10a5e8a392776ef984ee51650bae45ab0fa05d78ffeaae7d2609c17cfd21e948",
+        "layout": {
+          "ruleFont": 36,
+          "titleFont": 54.5,
+          "typeFont": 33,
+          "bottom": 918.6400000000002,
+          "limit": 977,
+          "lineCount": 6
+        }
+      },
+      "en": {
+        "file": "generated-runner-preps/onr_v1_105_priority-wreck-en-a35c55a1fafc9936.webp",
+        "sha256": "a35c55a1fafc9936f83090ae5ee3760497a74a26b5a34540c4c0712809b6e4d3",
+        "layout": {
+          "ruleFont": 36,
+          "titleFont": 57,
+          "typeFont": 33,
+          "bottom": 875.4400000000002,
+          "limit": 977,
+          "lineCount": 5
+        }
+      }
+    },
+    {
+      "cardId": 318,
+      "printingId": "onr_v1_106_private-ldl-access",
+      "sourceSetId": "originalset-v1",
+      "collectorNumber": "106",
+      "printedSpecSHA256": "77d29ccdc35f1b8788f94d91363df7632370c4d1b0402f70b8d763c5286ccc83",
+      "title": { "de": "Privater LDL-Zugang", "en": "Private LDL Access" },
+      "artwork": {
+        "file": "art/onr_v1_106_private-ldl-access.png",
+        "sha256": "4c34948012957e51916eb640e9ff001ce592a8ecae8230f1cd371b4d40f1a5d5"
+      },
+      "de": {
+        "file": "generated-runner-preps/onr_v1_106_private-ldl-access-de-dc18f0900cf41e08.webp",
+        "sha256": "dc18f0900cf41e08d248aaddaee7a8b4a03dd3d9535ef169edfe2a72e586748c",
+        "layout": {
+          "ruleFont": 36,
+          "titleFont": 57,
+          "typeFont": 33,
+          "bottom": 875.4400000000002,
+          "limit": 977,
+          "lineCount": 5
+        }
+      },
+      "en": {
+        "file": "generated-runner-preps/onr_v1_106_private-ldl-access-en-9ed4865cbaf6b16b.webp",
+        "sha256": "9ed4865cbaf6b16bd1d75324f1c5b7174be41c1d2344a05a081bc6ecf85b4713",
+        "layout": {
+          "ruleFont": 36,
+          "titleFont": 57,
+          "typeFont": 33,
+          "bottom": 832.2400000000001,
+          "limit": 977,
+          "lineCount": 4
+        }
+      }
+    },
+    {
+      "cardId": 319,
+      "printingId": "onr_v1_107_romp-through-hq",
+      "sourceSetId": "originalset-v1",
+      "collectorNumber": "107",
+      "printedSpecSHA256": "42cac092806f986a3e03a1b1ece5485b5f19b927d9c30e7e810900213e4fbdcc",
+      "title": { "de": "Einmal quer durchs HQ", "en": "Romp through HQ" },
+      "artwork": {
+        "file": "art/onr_v1_107_romp-through-hq.png",
+        "sha256": "f990bae33741535704ed24455ce369750daba2ca78ccbbe46e7b23ee3500c6e7"
+      },
+      "de": {
+        "file": "generated-runner-preps/onr_v1_107_romp-through-hq-de-feff78e53b246afb.webp",
+        "sha256": "feff78e53b246afb2d44df857088382617969dae400b902b589bc1f32589101d",
+        "layout": {
+          "ruleFont": 36,
+          "titleFont": 55.5,
+          "typeFont": 33,
+          "bottom": 918.6400000000002,
+          "limit": 977,
+          "lineCount": 6
+        }
+      },
+      "en": {
+        "file": "generated-runner-preps/onr_v1_107_romp-through-hq-en-ea2a169b81b7511a.webp",
+        "sha256": "ea2a169b81b7511a76b7ba3de01ae9aae29c12cd1a788d42ca2bcdeb31d88c68",
+        "layout": {
+          "ruleFont": 36,
+          "titleFont": 57,
+          "typeFont": 33,
+          "bottom": 832.2400000000001,
+          "limit": 977,
+          "lineCount": 4
+        }
+      }
+    },
+    {
+      "cardId": 320,
+      "printingId": "onr_v1_108_score",
+      "sourceSetId": "originalset-v1",
+      "collectorNumber": "108",
+      "printedSpecSHA256": "81afec46efb40a6b86fbb737c272ec1695b52cf21bac9cd12c866c29e74879d5",
+      "title": { "de": "Volltreffer!", "en": "Score!" },
+      "artwork": {
+        "file": "art/onr_v1_108_score.png",
+        "sha256": "70e91c4a84dc7494d9dd57f91e9210e6864ac780887b4d25b61980b8216df48a"
+      },
+      "de": {
+        "file": "generated-runner-preps/onr_v1_108_score-de-b4a8e388c916796f.webp",
+        "sha256": "b4a8e388c916796f41d05d1acc52913dbc7eae684515b2582eb588fc49ed4dd0",
+        "layout": {
+          "ruleFont": 36,
+          "titleFont": 57,
+          "typeFont": 33,
+          "bottom": 702.64,
+          "limit": 977,
+          "lineCount": 1
+        }
+      },
+      "en": {
+        "file": "generated-runner-preps/onr_v1_108_score-en-e98e581e1c346a27.webp",
+        "sha256": "e98e581e1c346a2727c1ca758b14b532dde51e53e0f933b46c8bc41bce7ff9c6",
+        "layout": {
+          "ruleFont": 36,
+          "titleFont": 57,
+          "typeFont": 33,
+          "bottom": 702.64,
+          "limit": 977,
+          "lineCount": 1
+        }
+      }
+    },
+    {
+      "cardId": 321,
+      "printingId": "onr_v1_109_security-code-worm-chip",
+      "sourceSetId": "originalset-v1",
+      "collectorNumber": "109",
+      "printedSpecSHA256": "0dc7de2a38de6dca8440947572610e7861a76f6d0c4a8cb023b58d533fea235a",
+      "title": {
+        "de": "Sicherheitscode auf WORM",
+        "en": "Security Code WORM Chip"
+      },
+      "artwork": {
+        "file": "art/onr_v1_109_security-code-worm-chip.png",
+        "sha256": "d2e20c9c7449e7a38c38f67053973145545e53754b1068acd54bc48fe9f1e0a0"
+      },
+      "de": {
+        "file": "generated-runner-preps/onr_v1_109_security-code-worm-chip-de-8ec53f33be04feb1.webp",
+        "sha256": "8ec53f33be04feb105f97809307c39772f9e76170b5a8a21a1afeed4bdcf8cef",
+        "layout": {
+          "ruleFont": 36,
+          "titleFont": 46,
+          "typeFont": 33,
+          "bottom": 832.2400000000001,
+          "limit": 977,
+          "lineCount": 4
+        }
+      },
+      "en": {
+        "file": "generated-runner-preps/onr_v1_109_security-code-worm-chip-en-dfa29da814588ffd.webp",
+        "sha256": "dfa29da814588ffdfcdfb88a7b74682bc3f2c92d2f2f19d1d877e7d94b95f8e5",
+        "layout": {
+          "ruleFont": 36,
+          "titleFont": 48.5,
+          "typeFont": 33,
+          "bottom": 789.0400000000001,
+          "limit": 977,
+          "lineCount": 3
+        }
+      }
+    },
+    {
+      "cardId": 322,
+      "printingId": "onr_v1_110_sneak-preview",
+      "sourceSetId": "originalset-v1",
+      "collectorNumber": "110",
+      "printedSpecSHA256": "183313945f1f7c25c2e89495584f73b0f08a0890cc1232c7493b279c332881f0",
+      "title": { "de": "Vorabzugang", "en": "Sneak Preview" },
+      "artwork": {
+        "file": "art/onr_v1_110_sneak-preview.png",
+        "sha256": "ef441db4c6fe72faedc122932f4910e2f36fcf63901f32a1f5738a210f0937d8"
+      },
+      "de": {
+        "file": "generated-runner-preps/onr_v1_110_sneak-preview-de-98f3debf6ca5387f.webp",
+        "sha256": "98f3debf6ca5387f811b6282c6d06efa9c1d70e81ffed65887032cbaece31397",
+        "layout": {
+          "ruleFont": 35,
+          "titleFont": 57,
+          "typeFont": 33,
+          "bottom": 953.4,
+          "limit": 977,
+          "lineCount": 7
+        }
+      },
+      "en": {
+        "file": "generated-runner-preps/onr_v1_110_sneak-preview-en-e16bb71910f82f37.webp",
+        "sha256": "e16bb71910f82f3734959b130e5a23cbb20c3cb28e492f48617c34abaa54fbf6",
+        "layout": {
+          "ruleFont": 36,
+          "titleFont": 57,
+          "typeFont": 33,
+          "bottom": 918.6400000000002,
+          "limit": 977,
+          "lineCount": 6
+        }
+      }
+    },
+    {
+      "cardId": 323,
+      "printingId": "onr_v1_111_social-engineering",
+      "sourceSetId": "originalset-v1",
+      "collectorNumber": "111",
+      "printedSpecSHA256": "1e0aa6803ee6f79ec28d1fa2b44596dc22dddbea8a0cff0dcc492982e7ac05f1",
+      "title": { "de": "Social Engineering", "en": "Social Engineering" },
+      "artwork": {
+        "file": "art/onr_v1_111_social-engineering.png",
+        "sha256": "e7bb992a7779b870b4eb56a73cda120b98715ea7cea9b0257c68c19fd70ebcec"
+      },
+      "de": {
+        "file": "generated-runner-preps/onr_v1_111_social-engineering-de-84824a70af8abb7e.webp",
+        "sha256": "84824a70af8abb7ede5698fb2da039b985962878b1c41a863a05197f4e72eec4",
+        "layout": {
+          "ruleFont": 36,
+          "titleFont": 57,
+          "typeFont": 33,
+          "bottom": 918.6400000000002,
+          "limit": 977,
+          "lineCount": 6
+        }
+      },
+      "en": {
+        "file": "generated-runner-preps/onr_v1_111_social-engineering-en-230077fad341ff4b.webp",
+        "sha256": "230077fad341ff4bf86c35f89761b6ec6a3edd568ae58eb4cfc4e9315c3c9aab",
+        "layout": {
+          "ruleFont": 36,
+          "titleFont": 57,
+          "typeFont": 33,
+          "bottom": 918.6400000000002,
+          "limit": 977,
+          "lineCount": 6
+        }
+      }
+    },
+    {
+      "cardId": 324,
+      "printingId": "onr_v1_112_stumble-through-wilderspace",
+      "sourceSetId": "originalset-v1",
+      "collectorNumber": "112",
+      "printedSpecSHA256": "4a59a225567363c1359879bc1e631d90c7d3545fe9d03708ea0bf535544d2bd0",
+      "title": {
+        "de": "Durch den Wilderspace",
+        "en": "Stumble through Wilderspace"
+      },
+      "artwork": {
+        "file": "art/onr_v1_112_stumble-through-wilderspace.png",
+        "sha256": "790ec407ea358ffa400f37768917c544e5bb718b247ba18b641f0159d6013388"
+      },
+      "de": {
+        "file": "generated-runner-preps/onr_v1_112_stumble-through-wilderspace-de-8fc40c2164024fd1.webp",
+        "sha256": "8fc40c2164024fd16d83c94cc899dffbf08bf106b45cebe5f8047e2dc0f7e041",
+        "layout": {
+          "ruleFont": 36,
+          "titleFont": 53,
+          "typeFont": 33,
+          "bottom": 789.0400000000001,
+          "limit": 977,
+          "lineCount": 3
+        }
+      },
+      "en": {
+        "file": "generated-runner-preps/onr_v1_112_stumble-through-wilderspace-en-6dfd4404109282bd.webp",
+        "sha256": "6dfd4404109282bda263d17949d59943a18a00328c1cefaa5b90edad570a8267",
+        "layout": {
+          "ruleFont": 36,
+          "titleFont": 41.5,
+          "typeFont": 33,
+          "bottom": 789.0400000000001,
+          "limit": 977,
+          "lineCount": 3
+        }
+      }
+    },
+    {
+      "cardId": 325,
+      "printingId": "onr_v1_113_synchronized-attack-on-hq",
+      "sourceSetId": "originalset-v1",
+      "collectorNumber": "113",
+      "printedSpecSHA256": "682620eed6d12e5c23d53f035b89f8b2608d7f34f1dcb17f8065f49933b24246",
+      "title": {
+        "de": "Koordinierter HQ-Angriff",
+        "en": "Synchronized Attack on HQ"
+      },
+      "artwork": {
+        "file": "art/onr_v1_113_synchronized-attack-on-hq.png",
+        "sha256": "b23af6e56d8180e1ffb298bb7665dd0dd90e49f753b88c93cdbe79fca2dfa296"
+      },
+      "de": {
+        "file": "generated-runner-preps/onr_v1_113_synchronized-attack-on-hq-de-cc0737e78c5f0a5b.webp",
+        "sha256": "cc0737e78c5f0a5b39938e58b8f33f86647546afe610bdb729159c89bb48e671",
+        "layout": {
+          "ruleFont": 36,
+          "titleFont": 51.5,
+          "typeFont": 33,
+          "bottom": 918.6400000000002,
+          "limit": 977,
+          "lineCount": 6
+        }
+      },
+      "en": {
+        "file": "generated-runner-preps/onr_v1_113_synchronized-attack-on-hq-en-a83dfd8f0698ea43.webp",
+        "sha256": "a83dfd8f0698ea436c435b021b82712e22ee32b44b1e74095d7fd586440e2a7d",
+        "layout": {
+          "ruleFont": 36,
+          "titleFont": 47.5,
+          "typeFont": 33,
+          "bottom": 832.2400000000001,
+          "limit": 977,
+          "lineCount": 4
+        }
+      }
+    },
+    {
+      "cardId": 326,
+      "printingId": "onr_v1_114_temple-microcode-outlet",
+      "sourceSetId": "originalset-v1",
+      "collectorNumber": "114",
+      "printedSpecSHA256": "104a278bf395c85e28266cbf3a35edc6d97dfc0f5aa2c6fb58ecb3de8cb0e110",
+      "title": {
+        "de": "Temple-Microcode-Verkauf",
+        "en": "Temple Microcode Outlet"
+      },
+      "artwork": {
+        "file": "art/onr_v1_114_temple-microcode-outlet.png",
+        "sha256": "602e8892b9e2d44ea24e8f9384b124ffc84d4ee2f8361615ae406b0f7b587924"
+      },
+      "de": {
+        "file": "generated-runner-preps/onr_v1_114_temple-microcode-outlet-de-6d602e0108f67b9e.webp",
+        "sha256": "6d602e0108f67b9ee1d0773e3f299b006a5579192a82890f8096ce11d6a9238a",
+        "layout": {
+          "ruleFont": 36,
+          "titleFont": 46,
+          "typeFont": 33,
+          "bottom": 875.4400000000002,
+          "limit": 977,
+          "lineCount": 5
+        }
+      },
+      "en": {
+        "file": "generated-runner-preps/onr_v1_114_temple-microcode-outlet-en-be4a4a616b747230.webp",
+        "sha256": "be4a4a616b74723048c304c6f520f86749f01bb2c19348912747ca38913ea751",
+        "layout": {
+          "ruleFont": 36,
+          "titleFont": 50,
+          "typeFont": 33,
+          "bottom": 832.2400000000001,
+          "limit": 977,
+          "lineCount": 4
+        }
+      }
+    },
+    {
+      "cardId": 327,
+      "printingId": "onr_v1_115_terrorist-reprisal",
+      "sourceSetId": "originalset-v1",
+      "collectorNumber": "115",
+      "printedSpecSHA256": "fd2bc786405ed6fbefcd214b160d1dc41a269a293d9721ecb70728a71dc55bcc",
+      "title": { "de": "Die Quittung kommt", "en": "Terrorist Reprisal" },
+      "artwork": {
+        "file": "art/onr_v1_115_terrorist-reprisal.png",
+        "sha256": "e1a66314b8468c39b270604acae4c71f0077a059006fd5a26f6b70ddd2da079d"
+      },
+      "de": {
+        "file": "generated-runner-preps/onr_v1_115_terrorist-reprisal-de-bb3784efbd8d3c2e.webp",
+        "sha256": "bb3784efbd8d3c2e8590137987903f607e6a25f79506ccb1f90a372b7e7f8735",
+        "layout": {
+          "ruleFont": 36,
+          "titleFont": 57,
+          "typeFont": 33,
+          "bottom": 832.2400000000001,
+          "limit": 977,
+          "lineCount": 4
+        }
+      },
+      "en": {
+        "file": "generated-runner-preps/onr_v1_115_terrorist-reprisal-en-5facbd10900d2a63.webp",
+        "sha256": "5facbd10900d2a637ff3a188330d99501a058d5b4470a28eabe2ba701e5a8f71",
+        "layout": {
+          "ruleFont": 36,
+          "titleFont": 57,
+          "typeFont": 33,
+          "bottom": 832.2400000000001,
+          "limit": 977,
+          "lineCount": 4
+        }
+      }
+    },
+    {
+      "cardId": 328,
+      "printingId": "onr_v1_116_total-genetic-retrofit",
+      "sourceSetId": "originalset-v1",
+      "collectorNumber": "116",
+      "printedSpecSHA256": "a2489bc31e76dc42ddfbb7d14deedfde07dd8709feb925afeca9695a3b845595",
+      "title": {
+        "de": "Genetische Rundumerneuerung",
+        "en": "Total Genetic Retrofit"
+      },
+      "artwork": {
+        "file": "art/onr_v1_116_total-genetic-retrofit.png",
+        "sha256": "a8e2d2205f3838b465eb666a5fae07aa440cd74e1b2199c6ed539af7424b9171"
+      },
+      "de": {
+        "file": "generated-runner-preps/onr_v1_116_total-genetic-retrofit-de-faf427c18956b422.webp",
+        "sha256": "faf427c18956b422e0191a6e7d657c7c073dc0e0e599786c55b88ec71709ff07",
+        "layout": {
+          "ruleFont": 36,
+          "titleFont": 39,
+          "typeFont": 33,
+          "bottom": 789.0400000000001,
+          "limit": 977,
+          "lineCount": 3
+        }
+      },
+      "en": {
+        "file": "generated-runner-preps/onr_v1_116_total-genetic-retrofit-en-1b6d012702a87614.webp",
+        "sha256": "1b6d012702a876146056f2b91460826dd0a71ad0ad7e260f888a3eca7a0af389",
+        "layout": {
+          "ruleFont": 36,
+          "titleFont": 57,
+          "typeFont": 33,
+          "bottom": 789.0400000000001,
+          "limit": 977,
+          "lineCount": 3
+        }
+      }
+    },
+    {
+      "cardId": 329,
+      "printingId": "onr_v1_117_valu-pak-software-bundle",
+      "sourceSetId": "originalset-v1",
+      "collectorNumber": "117",
+      "printedSpecSHA256": "715992298bc19d1a50a35c57ffe09d737da75c84ef1aec05176183c327a5a7c2",
+      "title": {
+        "de": "Valu-Pak-Softwarepaket",
+        "en": "Valu-Pak Software Bundle"
+      },
+      "artwork": {
+        "file": "art/onr_v1_117_valu-pak-software-bundle.png",
+        "sha256": "74d22a02efabf7aaa14ca6df52cbd98c93ced092036640dfeda0784b23bfac15"
+      },
+      "de": {
+        "file": "generated-runner-preps/onr_v1_117_valu-pak-software-bundle-de-ae7f2ef42e240243.webp",
+        "sha256": "ae7f2ef42e24024320f7dddb7e83c747e7ac48014e1b0e6bff8e755b29c6563e",
+        "layout": {
+          "ruleFont": 36,
+          "titleFont": 52,
+          "typeFont": 33,
+          "bottom": 961.8400000000003,
+          "limit": 977,
+          "lineCount": 7
+        }
+      },
+      "en": {
+        "file": "generated-runner-preps/onr_v1_117_valu-pak-software-bundle-en-166de0732e00dc68.webp",
+        "sha256": "166de0732e00dc6881920e8e9fa0a55bc2e9a0497f1fafc6e470a43ddce3bf6a",
+        "layout": {
+          "ruleFont": 36,
+          "titleFont": 48.5,
+          "typeFont": 33,
+          "bottom": 875.4400000000002,
+          "limit": 977,
+          "lineCount": 5
+        }
+      }
+    },
+    {
+      "cardId": 330,
+      "printingId": "onr_v1_118_weather-to-finance-pipe",
+      "sourceSetId": "originalset-v1",
+      "collectorNumber": "118",
+      "printedSpecSHA256": "5e6148eda97ab59dcd2d5aedc234263eb27fdc1c03bf963f86d3084076df5928",
+      "title": {
+        "de": "Wetterdaten im Finanzkanal",
+        "en": "Weather-to-Finance Pipe"
+      },
+      "artwork": {
+        "file": "art/onr_v1_118_weather-to-finance-pipe.png",
+        "sha256": "4cf6cba5343bd50a976e7d20f49b0fafa758ae0dcbfdc5f4fb2c163ed70ce006"
+      },
+      "de": {
+        "file": "generated-runner-preps/onr_v1_118_weather-to-finance-pipe-de-0ccb87bee5e8be97.webp",
+        "sha256": "0ccb87bee5e8be97ee314752dead84f91a0ac6aa42cdb7639024559074979d6e",
+        "layout": {
+          "ruleFont": 36,
+          "titleFont": 45,
+          "typeFont": 33,
+          "bottom": 832.2400000000001,
+          "limit": 977,
+          "lineCount": 4
+        }
+      },
+      "en": {
+        "file": "generated-runner-preps/onr_v1_118_weather-to-finance-pipe-en-4642418e72910f31.webp",
+        "sha256": "4642418e72910f312368652ee2202e3a4659f40f25b9486c4369e068591c978f",
+        "layout": {
+          "ruleFont": 36,
+          "titleFont": 50.5,
+          "typeFont": 33,
+          "bottom": 789.0400000000001,
+          "limit": 977,
+          "lineCount": 3
+        }
+      }
+    },
+    {
+      "cardId": 159,
+      "printingId": "onr_proteus_101_all-hands",
+      "sourceSetId": "proteus",
+      "collectorNumber": "P101",
+      "printedSpecSHA256": "fda5f9950d8abea2630548481ab198c9052f86c1da9c379fe9ac831a13e2a2fc",
+      "title": { "de": "Alle an Deck", "en": "All-Hands" },
+      "artwork": {
+        "file": "art/onr_proteus_101_all-hands.png",
+        "sha256": "d5a2cf137fa03921de1567faa910969b39b1d4b8c14ee3e63e3714b7e9ac0693"
+      },
+      "de": {
+        "file": "generated-runner-preps/onr_proteus_101_all-hands-de-3d2397dfc019ca89.webp",
+        "sha256": "3d2397dfc019ca89c51382d3e27ba5856c20d0da735b14159cfbdaf81832b07c",
+        "layout": {
+          "ruleFont": 36,
+          "titleFont": 57,
+          "typeFont": 33,
+          "bottom": 875.4400000000002,
+          "limit": 977,
+          "lineCount": 5
+        }
+      },
+      "en": {
+        "file": "generated-runner-preps/onr_proteus_101_all-hands-en-471604dd2b7fe907.webp",
+        "sha256": "471604dd2b7fe9076b03d2d10c63ec513a69cd38b19745cc77bbd3fa4281223e",
+        "layout": {
+          "ruleFont": 36,
+          "titleFont": 57,
+          "typeFont": 33,
+          "bottom": 832.2400000000001,
+          "limit": 977,
+          "lineCount": 4
+        }
+      }
+    },
+    {
+      "cardId": 160,
+      "printingId": "onr_proteus_102_blackmail",
+      "sourceSetId": "proteus",
+      "collectorNumber": "P102",
+      "printedSpecSHA256": "cbfbaa38364b10b158353eeb6f603a3e297733ce1940ae0a339700690fd22ebc",
+      "title": { "de": "Erpressung", "en": "Blackmail" },
+      "artwork": {
+        "file": "art/onr_proteus_102_blackmail.png",
+        "sha256": "9f58a71bc3a0a37fc88f59295ffd0c968ca4f119513cb3b86497da127296b3d6"
+      },
+      "de": {
+        "file": "generated-runner-preps/onr_proteus_102_blackmail-de-f522017489b1de16.webp",
+        "sha256": "f522017489b1de16282b7444a65c35b58e2da770b78c96c29fd1b316b0c33f57",
+        "layout": {
+          "ruleFont": 36,
+          "titleFont": 57,
+          "typeFont": 33,
+          "bottom": 789.0400000000001,
+          "limit": 977,
+          "lineCount": 3
+        }
+      },
+      "en": {
+        "file": "generated-runner-preps/onr_proteus_102_blackmail-en-f1ecd14f98e20b60.webp",
+        "sha256": "f1ecd14f98e20b60b0b830616dd1c016866541c336fb0745de2d5b628a5ea14b",
+        "layout": {
+          "ruleFont": 36,
+          "titleFont": 57,
+          "typeFont": 33,
+          "bottom": 789.0400000000001,
+          "limit": 977,
+          "lineCount": 3
+        }
+      }
+    },
+    {
+      "cardId": 161,
+      "printingId": "onr_proteus_103_cruising-for-netwatch",
+      "sourceSetId": "proteus",
+      "collectorNumber": "P103",
+      "printedSpecSHA256": "b087c58ada00a7de2d7a809c6c545eedb12fb97b3179b82023d98778a24c373d",
+      "title": { "de": "Auf Netwatch-Fang", "en": "Cruising for Netwatch" },
+      "artwork": {
+        "file": "art/onr_proteus_103_cruising-for-netwatch.png",
+        "sha256": "1ca5d59a7611c25a883bd0f1c9dd0d25411f23541c2b1f5462dee77f1b30e131"
+      },
+      "de": {
+        "file": "generated-runner-preps/onr_proteus_103_cruising-for-netwatch-de-dd6a39177e64f7bb.webp",
+        "sha256": "dd6a39177e64f7bb891fd8f8c0941a6046e79a3ca071b40a09b1a26d53abb71a",
+        "layout": {
+          "ruleFont": 36,
+          "titleFont": 57,
+          "typeFont": 33,
+          "bottom": 702.64,
+          "limit": 977,
+          "lineCount": 1
+        }
+      },
+      "en": {
+        "file": "generated-runner-preps/onr_proteus_103_cruising-for-netwatch-en-84e5b77366b8661e.webp",
+        "sha256": "84e5b77366b8661e46e682367894897e2f53aaf80e4796020d6c524999676d1b",
+        "layout": {
+          "ruleFont": 36,
+          "titleFont": 57,
+          "typeFont": 33,
+          "bottom": 702.64,
+          "limit": 977,
+          "lineCount": 1
+        }
+      }
+    },
+    {
+      "cardId": 162,
+      "printingId": "onr_proteus_104_decoy-signal",
+      "sourceSetId": "proteus",
+      "collectorNumber": "P104",
+      "printedSpecSHA256": "28041ef73a26f9a6c8d6f516151f20c830b507887bb5f3433de35f24a44e966a",
+      "title": { "de": "Locksignal", "en": "Decoy Signal" },
+      "artwork": {
+        "file": "art/onr_proteus_104_decoy-signal.png",
+        "sha256": "600ea59ed9565b9b39e9b380563749881d93645f94a71cfccf02cf948ffb83cb"
+      },
+      "de": {
+        "file": "generated-runner-preps/onr_proteus_104_decoy-signal-de-243da46476e67d99.webp",
+        "sha256": "243da46476e67d9932c745d637f9c2d5b52401a24c65bddddb78a8404f077ee0",
+        "layout": {
+          "ruleFont": 36,
+          "titleFont": 57,
+          "typeFont": 33,
+          "bottom": 875.4400000000002,
+          "limit": 977,
+          "lineCount": 5
+        }
+      },
+      "en": {
+        "file": "generated-runner-preps/onr_proteus_104_decoy-signal-en-a127322bac197a40.webp",
+        "sha256": "a127322bac197a40e80ac0689feb8a75d29aff1d94b83ef597c4ae6cbe773241",
+        "layout": {
+          "ruleFont": 36,
+          "titleFont": 57,
+          "typeFont": 33,
+          "bottom": 875.4400000000002,
+          "limit": 977,
+          "lineCount": 5
+        }
+      }
+    },
+    {
+      "cardId": 163,
+      "printingId": "onr_proteus_105_demolition-run",
+      "sourceSetId": "proteus",
+      "collectorNumber": "P105",
+      "printedSpecSHA256": "2a6745e9996f9797443cd655e7f0f842fd0a0b7091fb3010d2279fff764b248b",
+      "title": { "de": "Abriss-Run", "en": "Demolition Run" },
+      "artwork": {
+        "file": "art/onr_proteus_105_demolition-run.png",
+        "sha256": "c2880e5f188e1a670ee23d59f42929585156a4de444b8ac35eebd1e3f395c8bb"
+      },
+      "de": {
+        "file": "generated-runner-preps/onr_proteus_105_demolition-run-de-d795212de2889d6f.webp",
+        "sha256": "d795212de2889d6f4ffd1c2a3678980667989df9a5d123dec1698536011cb2ca",
+        "layout": {
+          "ruleFont": 36,
+          "titleFont": 57,
+          "typeFont": 33,
+          "bottom": 832.2400000000001,
+          "limit": 977,
+          "lineCount": 4
+        }
+      },
+      "en": {
+        "file": "generated-runner-preps/onr_proteus_105_demolition-run-en-1274e51ae882d84f.webp",
+        "sha256": "1274e51ae882d84f2e39bb69a65c2f83c1cf46a8313cd9d2dd5b9bf57d3d6bc3",
+        "layout": {
+          "ruleFont": 36,
+          "titleFont": 57,
+          "typeFont": 33,
+          "bottom": 875.4400000000002,
+          "limit": 977,
+          "lineCount": 5
+        }
+      }
+    },
+    {
+      "cardId": 164,
+      "printingId": "onr_proteus_106_disgruntled-ice-technician",
+      "sourceSetId": "proteus",
+      "collectorNumber": "P106",
+      "printedSpecSHA256": "3bfcc15986b8dcc3ac1dfc64467b8182c241c34cfc595565e5ef2ad15be512ae",
+      "title": {
+        "de": "Frustrierter ICE-Techniker",
+        "en": "Disgruntled Ice Technician"
+      },
+      "artwork": {
+        "file": "art/onr_proteus_106_disgruntled-ice-technician.png",
+        "sha256": "1166e675116e6b0ac4175ffe81bbebc862f010a2055db008ccd0bc27a49fc0dc"
+      },
+      "de": {
+        "file": "generated-runner-preps/onr_proteus_106_disgruntled-ice-technician-de-73f2ff3d94d62b3e.webp",
+        "sha256": "73f2ff3d94d62b3ea4238bad19c1e29d77109bce3cfa7470135fecfd0760a06b",
+        "layout": {
+          "ruleFont": 36,
+          "titleFont": 48.5,
+          "typeFont": 33,
+          "bottom": 875.4400000000002,
+          "limit": 977,
+          "lineCount": 5
+        }
+      },
+      "en": {
+        "file": "generated-runner-preps/onr_proteus_106_disgruntled-ice-technician-en-504c9849dfef6f80.webp",
+        "sha256": "504c9849dfef6f80e115f3e20161676932f44838ee22b9ff0fedc0f6de9faf79",
+        "layout": {
+          "ruleFont": 36,
+          "titleFont": 46.5,
+          "typeFont": 33,
+          "bottom": 832.2400000000001,
+          "limit": 977,
+          "lineCount": 4
+        }
+      }
+    },
+    {
+      "cardId": 165,
+      "printingId": "onr_proteus_107_drone-for-a-day",
+      "sourceSetId": "proteus",
+      "collectorNumber": "P107",
+      "printedSpecSHA256": "2ec394bee6ff785280f9ef9283f893f96058b37de45e0e035f0cc013adc0d3db",
+      "title": { "de": "Ein Tag als Drohne", "en": "Drone for a Day" },
+      "artwork": {
+        "file": "art/onr_proteus_107_drone-for-a-day.png",
+        "sha256": "fc3836a556ceb12a351bbc10851714accad311c5d4285fde3e1e44d6fe545d00"
+      },
+      "de": {
+        "file": "generated-runner-preps/onr_proteus_107_drone-for-a-day-de-1cb4406cfb78a61a.webp",
+        "sha256": "1cb4406cfb78a61a586c54c9fd21a682fa611dfdf7c04cafb32153be6a15a3a8",
+        "layout": {
+          "ruleFont": 36,
+          "titleFont": 57,
+          "typeFont": 33,
+          "bottom": 745.84,
+          "limit": 977,
+          "lineCount": 2
+        }
+      },
+      "en": {
+        "file": "generated-runner-preps/onr_proteus_107_drone-for-a-day-en-94051b36edbbda4a.webp",
+        "sha256": "94051b36edbbda4a1bdfd5cd3240ed6f7729fabfda1f4d1d22f3824f4d1852d7",
+        "layout": {
+          "ruleFont": 36,
+          "titleFont": 57,
+          "typeFont": 33,
+          "bottom": 702.64,
+          "limit": 977,
+          "lineCount": 1
+        }
+      }
+    },
+    {
+      "cardId": 166,
+      "printingId": "onr_proteus_108_faked-hit",
+      "sourceSetId": "proteus",
+      "collectorNumber": "P108",
+      "printedSpecSHA256": "f30e2629a8158732376a0fdcce28b2ce2c463597b8fdc72babb2c2576aafe0c9",
+      "title": { "de": "Vorgetäuschter Anschlag", "en": "Faked Hit" },
+      "artwork": {
+        "file": "art/onr_proteus_108_faked-hit.png",
+        "sha256": "081528a117ff9e349f8e569e8affa4b4407032fb0e54984366a7466ebb1ee3fc"
+      },
+      "de": {
+        "file": "generated-runner-preps/onr_proteus_108_faked-hit-de-086424267e455956.webp",
+        "sha256": "086424267e455956937ea6c1a623b2bc2e7d6bf0cdcc7649393d3429501fbeb3",
+        "layout": {
+          "ruleFont": 36,
+          "titleFont": 49,
+          "typeFont": 33,
+          "bottom": 789.0400000000001,
+          "limit": 977,
+          "lineCount": 3
+        }
+      },
+      "en": {
+        "file": "generated-runner-preps/onr_proteus_108_faked-hit-en-359162d0f3f644bd.webp",
+        "sha256": "359162d0f3f644bd2f576f160183169206be742f231c43fe42f790ac089b2921",
+        "layout": {
+          "ruleFont": 36,
+          "titleFont": 57,
+          "typeFont": 33,
+          "bottom": 789.0400000000001,
+          "limit": 977,
+          "lineCount": 3
+        }
+      }
+    },
+    {
+      "cardId": 167,
+      "printingId": "onr_proteus_109_frame-up",
+      "sourceSetId": "proteus",
+      "collectorNumber": "P109",
+      "printedSpecSHA256": "4483497c7da40fbf50802524ff3f6ed1eb967c36d82cd9b2ea0e83d8980fc016",
+      "title": { "de": "Untergeschoben", "en": "Frame-Up" },
+      "artwork": {
+        "file": "art/onr_proteus_109_frame-up.png",
+        "sha256": "c2145b7432e839d9f04d8a3c652eff8a5f97c3c898000b70eca78e053e9ce318"
+      },
+      "de": {
+        "file": "generated-runner-preps/onr_proteus_109_frame-up-de-c0d0eee8675aff3c.webp",
+        "sha256": "c0d0eee8675aff3c1ce30c9c783616ea46519bf58e3ce2a7d706c01147264937",
+        "layout": {
+          "ruleFont": 36,
+          "titleFont": 57,
+          "typeFont": 33,
+          "bottom": 875.4400000000002,
+          "limit": 977,
+          "lineCount": 5
+        }
+      },
+      "en": {
+        "file": "generated-runner-preps/onr_proteus_109_frame-up-en-1ce03ee4dc48b491.webp",
+        "sha256": "1ce03ee4dc48b491675a64a30b6ecd8378dc79b293e1964b93ed8bf1231ab33b",
+        "layout": {
+          "ruleFont": 33.5,
+          "titleFont": 57,
+          "typeFont": 33,
+          "bottom": 900.0400000000002,
+          "limit": 977,
+          "lineCount": 6
+        }
+      }
+    },
+    {
+      "cardId": 168,
+      "printingId": "onr_proteus_110_hijack",
+      "sourceSetId": "proteus",
+      "collectorNumber": "P110",
+      "printedSpecSHA256": "d6554c87107be7af365c3087507e6bd3af712187eb753c13792563189dea520c",
+      "title": { "de": "Gekapert", "en": "Hijack" },
+      "artwork": {
+        "file": "art/onr_proteus_110_hijack.png",
+        "sha256": "7bef7eb27a4d4c936c3d69d19db584a1403ef6e123a3abd75b4cc252fecc09fe"
+      },
+      "de": {
+        "file": "generated-runner-preps/onr_proteus_110_hijack-de-2bf34f9ef8b0022a.webp",
+        "sha256": "2bf34f9ef8b0022a37ffc66ce54528868f9208ea8863a2a0841ea5bd1d6c8ab6",
+        "layout": {
+          "ruleFont": 36,
+          "titleFont": 57,
+          "typeFont": 33,
+          "bottom": 832.2400000000001,
+          "limit": 977,
+          "lineCount": 4
+        }
+      },
+      "en": {
+        "file": "generated-runner-preps/onr_proteus_110_hijack-en-e1e8df8066c807da.webp",
+        "sha256": "e1e8df8066c807da3a82e7ba3854437b8948e87975a9058f00dd09107d8c6b26",
+        "layout": {
+          "ruleFont": 36,
+          "titleFont": 57,
+          "typeFont": 33,
+          "bottom": 875.4400000000002,
+          "limit": 977,
+          "lineCount": 5
+        }
+      }
+    },
+    {
+      "cardId": 169,
+      "printingId": "onr_proteus_111_ice-and-data-special-report",
+      "sourceSetId": "proteus",
+      "collectorNumber": "P111",
+      "printedSpecSHA256": "49d03335d964fa0e7d62575ff60e9d868ea5dbc9269cbcf0015aad7a2ff00687",
+      "title": {
+        "de": "Ice & Data: Sonderbericht",
+        "en": "Ice and Data Special Report"
+      },
+      "artwork": {
+        "file": "art/onr_proteus_111_ice-and-data-special-report.png",
+        "sha256": "b6ead48b136af373bb99067f52e6a9e0784aa2dd0ab420e9e753359bea30708d"
+      },
+      "de": {
+        "file": "generated-runner-preps/onr_proteus_111_ice-and-data-special-report-de-9ba8d4c4f3fc8a82.webp",
+        "sha256": "9ba8d4c4f3fc8a8219cf6b04698820eb1c814bb2ec33b4a890ea2c8936e895cd",
+        "layout": {
+          "ruleFont": 36,
+          "titleFont": 49,
+          "typeFont": 33,
+          "bottom": 745.84,
+          "limit": 977,
+          "lineCount": 2
+        }
+      },
+      "en": {
+        "file": "generated-runner-preps/onr_proteus_111_ice-and-data-special-report-en-aae6e0dd2e31176c.webp",
+        "sha256": "aae6e0dd2e31176c65dc7ee088947430b991fa5da1ec3f50b3bb181d994c8e9e",
+        "layout": {
+          "ruleFont": 36,
+          "titleFont": 45.5,
+          "typeFont": 33,
+          "bottom": 745.84,
+          "limit": 977,
+          "lineCount": 2
+        }
+      }
+    },
+    {
+      "cardId": 170,
+      "printingId": "onr_proteus_112_identity-donor",
+      "sourceSetId": "proteus",
+      "collectorNumber": "P112",
+      "printedSpecSHA256": "61988e79210ee24673f063e79676a0011fd7bb69e3849e12ed17994b587a564d",
+      "title": { "de": "Identitätsspender", "en": "Identity Donor" },
+      "artwork": {
+        "file": "art/onr_proteus_112_identity-donor.png",
+        "sha256": "3b1159e33614cfe496bc9295397837b9af354143193a5efdf33c1ca69fc3cb4c"
+      },
+      "de": {
+        "file": "generated-runner-preps/onr_proteus_112_identity-donor-de-42ca41ca06535ecd.webp",
+        "sha256": "42ca41ca06535ecd30d8f9f2d950d5c804f4c3156c3341901768134af2ff72e5",
+        "layout": {
+          "ruleFont": 36,
+          "titleFont": 57,
+          "typeFont": 33,
+          "bottom": 832.2400000000001,
+          "limit": 977,
+          "lineCount": 4
+        }
+      },
+      "en": {
+        "file": "generated-runner-preps/onr_proteus_112_identity-donor-en-89be1a9f222224ca.webp",
+        "sha256": "89be1a9f222224ca8945ad8786e05c0f330b424a648156901f2f60aab3e82090",
+        "layout": {
+          "ruleFont": 36,
+          "titleFont": 57,
+          "typeFont": 33,
+          "bottom": 875.4400000000002,
+          "limit": 977,
+          "lineCount": 5
+        }
+      }
+    },
+    {
+      "cardId": 171,
+      "printingId": "onr_proteus_113_live-news-feed",
+      "sourceSetId": "proteus",
+      "collectorNumber": "P113",
+      "printedSpecSHA256": "aa794cd470e0863a389b91672733288f3d9046287d7bdefba48b1c0d636f53c8",
+      "title": { "de": "Live auf Sendung", "en": "Live News Feed" },
+      "artwork": {
+        "file": "art/onr_proteus_113_live-news-feed.png",
+        "sha256": "06a1fcb8d40e64af00b717524ff9b51330f27a85b4138817fd4dd6b1900a30b8"
+      },
+      "de": {
+        "file": "generated-runner-preps/onr_proteus_113_live-news-feed-de-e1b1d2be4f34e478.webp",
+        "sha256": "e1b1d2be4f34e478621643c1c14d4fdf058869a640b8c863dd2a6d92b5c6eef8",
+        "layout": {
+          "ruleFont": 33.5,
+          "titleFont": 57,
+          "typeFont": 33,
+          "bottom": 900.0400000000002,
+          "limit": 977,
+          "lineCount": 6
+        }
+      },
+      "en": {
+        "file": "generated-runner-preps/onr_proteus_113_live-news-feed-en-beb68354805b6e68.webp",
+        "sha256": "beb68354805b6e68e1951c823636caeea4f213809149f5ad660f2ea491f9c95e",
+        "layout": {
+          "ruleFont": 34.5,
+          "titleFont": 57,
+          "typeFont": 33,
+          "bottom": 865.8799999999999,
+          "limit": 977,
+          "lineCount": 5
+        }
+      }
+    },
+    {
+      "cardId": 172,
+      "printingId": "onr_proteus_114_on-the-fast-track",
+      "sourceSetId": "proteus",
+      "collectorNumber": "P114",
+      "printedSpecSHA256": "180c68ca5c264ca514bddb20d66e56ecb75058b35ca418a704e0495894cbf0f5",
+      "title": { "de": "Auf der Überholspur", "en": "On the Fast Track" },
+      "artwork": {
+        "file": "art/onr_proteus_114_on-the-fast-track.png",
+        "sha256": "fcfdcfef13e6d402353613324f1991729b88113c0eb2d2b4347f46d8209bae2c"
+      },
+      "de": {
+        "file": "generated-runner-preps/onr_proteus_114_on-the-fast-track-de-87c5686dbd81fc9d.webp",
+        "sha256": "87c5686dbd81fc9de8977129d6ec6690e5e7f70c8ec9bb13c58816436779ee05",
+        "layout": {
+          "ruleFont": 36,
+          "titleFont": 57,
+          "typeFont": 33,
+          "bottom": 789.0400000000001,
+          "limit": 977,
+          "lineCount": 3
+        }
+      },
+      "en": {
+        "file": "generated-runner-preps/onr_proteus_114_on-the-fast-track-en-af74c0476435e4ee.webp",
+        "sha256": "af74c0476435e4ee7ccc0f127ab271a8c350e9427639074f4fad614e674c2de8",
+        "layout": {
+          "ruleFont": 36,
+          "titleFont": 57,
+          "typeFont": 33,
+          "bottom": 832.2400000000001,
+          "limit": 977,
+          "lineCount": 4
+        }
+      }
+    },
+    {
+      "cardId": 173,
+      "printingId": "onr_proteus_115_personal-touch-the",
+      "sourceSetId": "proteus",
+      "collectorNumber": "P115",
+      "printedSpecSHA256": "a81d9e301ab643995f826ae13a5533fc8d45503609b6565c2596a06b1ba1d90f",
+      "title": { "de": "Die persönliche Note", "en": "Personal Touch, The" },
+      "artwork": {
+        "file": "art/onr_proteus_115_personal-touch-the.png",
+        "sha256": "76ee5458d863602920c17acace39551a43e9ede227e3cb4ba65597b28a1d8618"
+      },
+      "de": {
+        "file": "generated-runner-preps/onr_proteus_115_personal-touch-the-de-5d8d70a48e3df30f.webp",
+        "sha256": "5d8d70a48e3df30f29a1b54ae31d1f9806e2510ff37e6441bed54c8083e2dec2",
+        "layout": {
+          "ruleFont": 36,
+          "titleFont": 57,
+          "typeFont": 33,
+          "bottom": 745.84,
+          "limit": 977,
+          "lineCount": 2
+        }
+      },
+      "en": {
+        "file": "generated-runner-preps/onr_proteus_115_personal-touch-the-en-1b1f3d707786878f.webp",
+        "sha256": "1b1f3d707786878f03ca68b73d8b596dd144654be24707a50b60ff83bb5e5aeb",
+        "layout": {
+          "ruleFont": 36,
+          "titleFont": 57,
+          "typeFont": 33,
+          "bottom": 745.84,
+          "limit": 977,
+          "lineCount": 2
+        }
+      }
+    },
+    {
+      "cardId": 174,
+      "printingId": "onr_proteus_116_pirate-broadcast",
+      "sourceSetId": "proteus",
+      "collectorNumber": "P116",
+      "printedSpecSHA256": "adb1f4ebd1fa947cf597d92ebc23971077c94cce58843dcda8e7791636a7fea9",
+      "title": { "de": "Piratensender", "en": "Pirate Broadcast" },
+      "artwork": {
+        "file": "art/onr_proteus_116_pirate-broadcast.png",
+        "sha256": "f0fd43d5117dca39dba05f56944287b131069cf61268887ba19c2b7e35fd2338"
+      },
+      "de": {
+        "file": "generated-runner-preps/onr_proteus_116_pirate-broadcast-de-815c14677bc3be2a.webp",
+        "sha256": "815c14677bc3be2a98f344a8932452a77495bfdd31a022be33508663168c86a9",
+        "layout": {
+          "ruleFont": 36,
+          "titleFont": 57,
+          "typeFont": 33,
+          "bottom": 875.4400000000002,
+          "limit": 977,
+          "lineCount": 5
+        }
+      },
+      "en": {
+        "file": "generated-runner-preps/onr_proteus_116_pirate-broadcast-en-fb6f9b67d7b18d31.webp",
+        "sha256": "fb6f9b67d7b18d3184a9b5345bda105ca35a4ae3b232b9bbf09aadf4877f1864",
+        "layout": {
+          "ruleFont": 36,
+          "titleFont": 57,
+          "typeFont": 33,
+          "bottom": 832.2400000000001,
+          "limit": 977,
+          "lineCount": 4
+        }
+      }
+    },
+    {
+      "cardId": 175,
+      "printingId": "onr_proteus_117_poisoned-water-supply",
+      "sourceSetId": "proteus",
+      "collectorNumber": "P117",
+      "printedSpecSHA256": "b0ad1b292c5369049315f4a008d0b3f137ef89003482bd4ad19369d1f3034d8a",
+      "title": {
+        "de": "Vergiftetes Trinkwasser",
+        "en": "Poisoned Water Supply"
+      },
+      "artwork": {
+        "file": "art/onr_proteus_117_poisoned-water-supply.png",
+        "sha256": "634b3221018ee0170577c0aa0bfab1d5c86c4db7ea61717fd7bd6478625d6cfc"
+      },
+      "de": {
+        "file": "generated-runner-preps/onr_proteus_117_poisoned-water-supply-de-ae56184ebe9f1d9f.webp",
+        "sha256": "ae56184ebe9f1d9f1786828c9cdf4cb75899cdff06e3c028983264e1d270d450",
+        "layout": {
+          "ruleFont": 36,
+          "titleFont": 52,
+          "typeFont": 33,
+          "bottom": 789.0400000000001,
+          "limit": 977,
+          "lineCount": 3
+        }
+      },
+      "en": {
+        "file": "generated-runner-preps/onr_proteus_117_poisoned-water-supply-en-8ebbe48ab67987c4.webp",
+        "sha256": "8ebbe48ab67987c4101c3455d3c53076566e4a705ab7c6262dd2fff119e583a4",
+        "layout": {
+          "ruleFont": 36,
+          "titleFont": 54,
+          "typeFont": 33,
+          "bottom": 832.2400000000001,
+          "limit": 977,
+          "lineCount": 4
+        }
+      }
+    },
+    {
+      "cardId": 176,
+      "printingId": "onr_proteus_118_prearranged-drop",
+      "sourceSetId": "proteus",
+      "collectorNumber": "P118",
+      "printedSpecSHA256": "9695caa5638cb132135d11952de9da56a98c436f767622aa463e526d2da7c6b8",
+      "title": { "de": "Vereinbarte Übergabe", "en": "Prearranged Drop" },
+      "artwork": {
+        "file": "art/onr_proteus_118_prearranged-drop.png",
+        "sha256": "8663d21526f5fad05cc8519b14f4e10263bb2dd0be8f726363c60b98134ac82b"
+      },
+      "de": {
+        "file": "generated-runner-preps/onr_proteus_118_prearranged-drop-de-f798658bad886ceb.webp",
+        "sha256": "f798658bad886cebdca610ce1e3806ed497b9cc8aa886e747bd1a36d5177446b",
+        "layout": {
+          "ruleFont": 36,
+          "titleFont": 56.5,
+          "typeFont": 33,
+          "bottom": 789.0400000000001,
+          "limit": 977,
+          "lineCount": 3
+        }
+      },
+      "en": {
+        "file": "generated-runner-preps/onr_proteus_118_prearranged-drop-en-0a59ea296f9264b1.webp",
+        "sha256": "0a59ea296f9264b1c50ad437ad6ee1d010f5189923e0038a80fe903a0f6192e6",
+        "layout": {
+          "ruleFont": 36,
+          "titleFont": 57,
+          "typeFont": 33,
+          "bottom": 745.84,
+          "limit": 977,
+          "lineCount": 2
+        }
+      }
+    },
+    {
+      "cardId": 177,
+      "printingId": "onr_proteus_119_promises-promises",
+      "sourceSetId": "proteus",
+      "collectorNumber": "P119",
+      "printedSpecSHA256": "8ab1bc8730d8adafaf7df4fcf06469409198d5e5703679c2bd1fb97cb2d1fe13",
+      "title": {
+        "de": "Versprochen ist versprochen",
+        "en": "Promises, Promises"
+      },
+      "artwork": {
+        "file": "art/onr_proteus_119_promises-promises.png",
+        "sha256": "5813c1f107ce909f835559079ed0415e023dd569f2ad97d124d423f1f191f8ae"
+      },
+      "de": {
+        "file": "generated-runner-preps/onr_proteus_119_promises-promises-de-3532a5017467cf0b.webp",
+        "sha256": "3532a5017467cf0beef49a28c911e81c386cc4265baa02f6139cf1b00d18e787",
+        "layout": {
+          "ruleFont": 36,
+          "titleFont": 43,
+          "typeFont": 33,
+          "bottom": 789.0400000000001,
+          "limit": 977,
+          "lineCount": 3
+        }
+      },
+      "en": {
+        "file": "generated-runner-preps/onr_proteus_119_promises-promises-en-3bff6e1d426022ec.webp",
+        "sha256": "3bff6e1d426022ec653232268355d8248649e9591022aebb1b3020f6d1839d63",
+        "layout": {
+          "ruleFont": 36,
+          "titleFont": 57,
+          "typeFont": 33,
+          "bottom": 789.0400000000001,
+          "limit": 977,
+          "lineCount": 3
+        }
+      }
+    },
+    {
+      "cardId": 178,
+      "printingId": "onr_proteus_120_reconnaissance",
+      "sourceSetId": "proteus",
+      "collectorNumber": "P120",
+      "printedSpecSHA256": "47df812d712bce0f26e2e3baf1fb67dea3d3fc7e7e635d18191ae0612a803cfd",
+      "title": { "de": "Aufklärung", "en": "Reconnaissance" },
+      "artwork": {
+        "file": "art/onr_proteus_120_reconnaissance.png",
+        "sha256": "a95598feb0dae0715d13e866ae819ca363be8b5bd277892b63b9834c53b36ba1"
+      },
+      "de": {
+        "file": "generated-runner-preps/onr_proteus_120_reconnaissance-de-c129f53684ac7737.webp",
+        "sha256": "c129f53684ac7737a1a50537c82481cf00e46f89078a4496a0976b1cce071525",
+        "layout": {
+          "ruleFont": 36,
+          "titleFont": 57,
+          "typeFont": 33,
+          "bottom": 789.0400000000001,
+          "limit": 977,
+          "lineCount": 3
+        }
+      },
+      "en": {
+        "file": "generated-runner-preps/onr_proteus_120_reconnaissance-en-c12c2bcfb911569f.webp",
+        "sha256": "c12c2bcfb911569f92f46be575fd59c8d26498f16a5080b8eba6177a0b4ee74c",
+        "layout": {
+          "ruleFont": 36,
+          "titleFont": 57,
+          "typeFont": 33,
+          "bottom": 745.84,
+          "limit": 977,
+          "lineCount": 2
+        }
+      }
+    },
+    {
+      "cardId": 179,
+      "printingId": "onr_proteus_121_remote-detonator",
+      "sourceSetId": "proteus",
+      "collectorNumber": "P121",
+      "printedSpecSHA256": "1273defdfc92730d70b655dd6a4ba44fe889dd7b598a4e6d029e8aa34cfb0aba",
+      "title": { "de": "Fernzünder", "en": "Remote Detonator" },
+      "artwork": {
+        "file": "art/onr_proteus_121_remote-detonator.png",
+        "sha256": "29ae61d1eeb70a3f5c140b2482c25e88caee1785be11071c480d457457d5e3de"
+      },
+      "de": {
+        "file": "generated-runner-preps/onr_proteus_121_remote-detonator-de-2c74b5b010ffe2cd.webp",
+        "sha256": "2c74b5b010ffe2cd04359d7817ff9a5f62ffcb0c2ccc8c1cacdc45109f815250",
+        "layout": {
+          "ruleFont": 36,
+          "titleFont": 57,
+          "typeFont": 33,
+          "bottom": 832.2400000000001,
+          "limit": 977,
+          "lineCount": 4
+        }
+      },
+      "en": {
+        "file": "generated-runner-preps/onr_proteus_121_remote-detonator-en-77df41a866f84714.webp",
+        "sha256": "77df41a866f84714aaf69a1217be9404f6493425f4437518ab59eb7f125db5b7",
+        "layout": {
+          "ruleFont": 36,
+          "titleFont": 57,
+          "typeFont": 33,
+          "bottom": 832.2400000000001,
+          "limit": 977,
+          "lineCount": 4
+        }
+      }
+    },
+    {
+      "cardId": 180,
+      "printingId": "onr_proteus_122_rush-hour",
+      "sourceSetId": "proteus",
+      "collectorNumber": "P122",
+      "printedSpecSHA256": "fd2bb8d121d290dec534d84cbb342a4e312e91a65867e759d53bf05179a9ccea",
+      "title": { "de": "Rushhour", "en": "Rush Hour" },
+      "artwork": {
+        "file": "art/onr_proteus_122_rush-hour.png",
+        "sha256": "9d309d3b777fd2bf44562ebb7e2fd29850c5889a4e3122d800d2e9de3796386c"
+      },
+      "de": {
+        "file": "generated-runner-preps/onr_proteus_122_rush-hour-de-fd289bf686631738.webp",
+        "sha256": "fd289bf6866317387d99f0d81dced0edbac366165b80d77cfc50b3b7a0a8f7fa",
+        "layout": {
+          "ruleFont": 36,
+          "titleFont": 57,
+          "typeFont": 33,
+          "bottom": 875.4400000000002,
+          "limit": 977,
+          "lineCount": 5
+        }
+      },
+      "en": {
+        "file": "generated-runner-preps/onr_proteus_122_rush-hour-en-da78bb9ef3fad11e.webp",
+        "sha256": "da78bb9ef3fad11e2b92eec38a38cca82bc2308a234197b1fc2aee0659fa3df4",
+        "layout": {
+          "ruleFont": 36,
+          "titleFont": 57,
+          "typeFont": 33,
+          "bottom": 832.2400000000001,
+          "limit": 977,
+          "lineCount": 4
+        }
+      }
+    },
+    {
+      "cardId": 181,
+      "printingId": "onr_proteus_123_senatorial-field-trip",
+      "sourceSetId": "proteus",
+      "collectorNumber": "P123",
+      "printedSpecSHA256": "2ff405bf26be2a7040fe4d1a9f9f5e82bed92a8545d2a32a3ae659f60a608e44",
+      "title": {
+        "de": "Senatoren auf Ortstermin",
+        "en": "Senatorial Field Trip"
+      },
+      "artwork": {
+        "file": "art/onr_proteus_123_senatorial-field-trip.png",
+        "sha256": "10c31a1823e96d865cfcb2b32d73453f1e18f52b187689c7e4203d5dba591f77"
+      },
+      "de": {
+        "file": "generated-runner-preps/onr_proteus_123_senatorial-field-trip-de-5f13123ca5b1196c.webp",
+        "sha256": "5f13123ca5b1196c58290283415971068a2979d5df1d596d1c62c8c5cc1cce44",
+        "layout": {
+          "ruleFont": 36,
+          "titleFont": 49.5,
+          "typeFont": 33,
+          "bottom": 832.2400000000001,
+          "limit": 977,
+          "lineCount": 4
+        }
+      },
+      "en": {
+        "file": "generated-runner-preps/onr_proteus_123_senatorial-field-trip-en-20e43222f839f1de.webp",
+        "sha256": "20e43222f839f1de9f4394943d2a3c5f55d41727cd4ba2084fc448c94abfc1ce",
+        "layout": {
+          "ruleFont": 36,
+          "titleFont": 57,
+          "typeFont": 33,
+          "bottom": 832.2400000000001,
+          "limit": 977,
+          "lineCount": 4
+        }
+      }
+    },
+    {
+      "cardId": 182,
+      "printingId": "onr_proteus_124_stakeout",
+      "sourceSetId": "proteus",
+      "collectorNumber": "P124",
+      "printedSpecSHA256": "ef1c759b16e57dcaa5e6472d92a4c4f92fc2b7a75e6ea369181ee58e6a199305",
+      "title": { "de": "Observation", "en": "Stakeout" },
+      "artwork": {
+        "file": "art/onr_proteus_124_stakeout.png",
+        "sha256": "3eebd5d8262a977664b3e2b3aa8e6f47a1dd0d645f58840503d4764c4193ce5c"
+      },
+      "de": {
+        "file": "generated-runner-preps/onr_proteus_124_stakeout-de-99a2f44a660c8e44.webp",
+        "sha256": "99a2f44a660c8e44f178189142629ad20f9ae8bf82fd2e2952d601b9ff8d6e0d",
+        "layout": {
+          "ruleFont": 36,
+          "titleFont": 57,
+          "typeFont": 33,
+          "bottom": 702.64,
+          "limit": 977,
+          "lineCount": 1
+        }
+      },
+      "en": {
+        "file": "generated-runner-preps/onr_proteus_124_stakeout-en-67908392e4872070.webp",
+        "sha256": "67908392e4872070f6952776039ec5ea94c39b3a88e299d828475e005d95ce45",
+        "layout": {
+          "ruleFont": 36,
+          "titleFont": 57,
+          "typeFont": 33,
+          "bottom": 702.64,
+          "limit": 977,
+          "lineCount": 1
+        }
+      }
+    },
+    {
+      "cardId": 183,
+      "printingId": "onr_proteus_125_subliminal-corruption",
+      "sourceSetId": "proteus",
+      "collectorNumber": "P125",
+      "printedSpecSHA256": "a508bb3375bcbeed2456e33b9e0dffd775415d162b4542d6df2c0410dc23fa6b",
+      "title": {
+        "de": "Unterschwellige Korruption",
+        "en": "Subliminal Corruption"
+      },
+      "artwork": {
+        "file": "art/onr_proteus_125_subliminal-corruption.png",
+        "sha256": "b597b1f37659d30e63ba473c452b4e1cd35faaddc3cef3aaf2bf4e3de31633cf"
+      },
+      "de": {
+        "file": "generated-runner-preps/onr_proteus_125_subliminal-corruption-de-eaf88c7e30702bbb.webp",
+        "sha256": "eaf88c7e30702bbb0d3a845e786fefef2c929337d9c7bb3a86059ef8a43d1852",
+        "layout": {
+          "ruleFont": 36,
+          "titleFont": 45,
+          "typeFont": 33,
+          "bottom": 789.0400000000001,
+          "limit": 977,
+          "lineCount": 3
+        }
+      },
+      "en": {
+        "file": "generated-runner-preps/onr_proteus_125_subliminal-corruption-en-faffa97db07195f8.webp",
+        "sha256": "faffa97db07195f8905790732c9792d12b4fc8f65c391344b7e0ebb6d21cc745",
+        "layout": {
+          "ruleFont": 36,
+          "titleFont": 56.5,
+          "typeFont": 33,
+          "bottom": 789.0400000000001,
+          "limit": 977,
+          "lineCount": 3
+        }
+      }
+    },
+    {
+      "cardId": 184,
+      "printingId": "onr_proteus_126_test-spin",
+      "sourceSetId": "proteus",
+      "collectorNumber": "P126",
+      "printedSpecSHA256": "4b6414f414cc529179e31bfce4fe5c412a5cc1b57e6966ebe187901206ba9ba7",
+      "title": { "de": "Probelauf", "en": "Test Spin" },
+      "artwork": {
+        "file": "art/onr_proteus_126_test-spin.png",
+        "sha256": "feaf37b20d53dac3829b9947e5b7016747826fe4b4aa91f05aad0a589267f933"
+      },
+      "de": {
+        "file": "generated-runner-preps/onr_proteus_126_test-spin-de-efa75f6349e36086.webp",
+        "sha256": "efa75f6349e36086d6778332ee1c93d0e47163cfea9914e4f43a09a22e15f5bd",
+        "layout": {
+          "ruleFont": 33,
+          "titleFont": 57,
+          "typeFont": 33,
+          "bottom": 976.1200000000001,
+          "limit": 977,
+          "lineCount": 8
+        }
+      },
+      "en": {
+        "file": "generated-runner-preps/onr_proteus_126_test-spin-en-c703e35f425bff18.webp",
+        "sha256": "c703e35f425bff18d64d046216984480f976c9b0f09d3fae39d37ec06769d092",
+        "layout": {
+          "ruleFont": 36,
+          "titleFont": 57,
+          "typeFont": 33,
+          "bottom": 961.8400000000003,
+          "limit": 977,
+          "lineCount": 7
+        }
+      }
+    },
+    {
+      "cardId": 185,
+      "printingId": "onr_proteus_127_weefle-initiation",
+      "sourceSetId": "proteus",
+      "collectorNumber": "P127",
+      "printedSpecSHA256": "50d3493d431581fb1096004b9ef697ae3cef7c3b7e7c68af2fb2b20d12c44986",
+      "title": { "de": "Weefle-Taufe", "en": "Weefle Initiation" },
+      "artwork": {
+        "file": "art/onr_proteus_127_weefle-initiation.png",
+        "sha256": "086d95b722001b171b8af946760a3d784a5e89d33714bac1b1872f33e201cafb"
+      },
+      "de": {
+        "file": "generated-runner-preps/onr_proteus_127_weefle-initiation-de-e67cb8631044cca6.webp",
+        "sha256": "e67cb8631044cca65c28ac34324534527dbdb87cf85f2d7b32a4c651a1b5eeb2",
+        "layout": {
+          "ruleFont": 36,
+          "titleFont": 57,
+          "typeFont": 33,
+          "bottom": 789.0400000000001,
+          "limit": 977,
+          "lineCount": 3
+        }
+      },
+      "en": {
+        "file": "generated-runner-preps/onr_proteus_127_weefle-initiation-en-052837232290a351.webp",
+        "sha256": "052837232290a3519813d5745e15a5d7d5c8d1dcabb06af2acdfc94d1b31f100",
+        "layout": {
+          "ruleFont": 36,
+          "titleFont": 57,
+          "typeFont": 33,
+          "bottom": 745.84,
+          "limit": 977,
+          "lineCount": 2
+        }
+      }
+    },
+    {
+      "cardId": 38,
+      "printingId": "onr_classic_034_boostergang-connections",
+      "sourceSetId": "classic",
+      "collectorNumber": "C034",
+      "printedSpecSHA256": "b33a7c904ac7a136064406b1c1ac3e1fcaa5f24f3ee1be334d33cc1a91e643a9",
+      "title": {
+        "de": "Kontakte zur Boostergang",
+        "en": "Boostergang Connections"
+      },
+      "artwork": {
+        "file": "art/onr_classic_034_boostergang-connections.png",
+        "sha256": "1ef4bb57995df827d319f557b05a5ab0ab3a0740034a41d91076792c077bc3f4"
+      },
+      "de": {
+        "file": "generated-runner-preps/onr_classic_034_boostergang-connections-de-91d54b0e2c9720f7.webp",
+        "sha256": "91d54b0e2c9720f7b77cb63a90c94204384b7afa070d37007668e7a6d850102f",
+        "layout": {
+          "ruleFont": 36,
+          "titleFont": 48.5,
+          "typeFont": 33,
+          "bottom": 832.2400000000001,
+          "limit": 977,
+          "lineCount": 4
+        }
+      },
+      "en": {
+        "file": "generated-runner-preps/onr_classic_034_boostergang-connections-en-18dc21fcefec22b0.webp",
+        "sha256": "18dc21fcefec22b09917c641a5dcc81b9c47c29cd589f0c1861aac6b840612fd",
+        "layout": {
+          "ruleFont": 36,
+          "titleFont": 48,
+          "typeFont": 33,
+          "bottom": 875.4400000000002,
+          "limit": 977,
+          "lineCount": 5
+        }
+      }
+    },
+    {
+      "cardId": 39,
+      "printingId": "onr_classic_035_corruption",
+      "sourceSetId": "classic",
+      "collectorNumber": "C035",
+      "printedSpecSHA256": "23dc29d5eb63b359158f0c9dc92071ad2522305d142d9a5eb985c3764a7f605c",
+      "title": { "de": "Bestechlich", "en": "Corruption" },
+      "artwork": {
+        "file": "art/onr_classic_035_corruption.png",
+        "sha256": "dfb323360b23fdf0fe76cd8c297df984ee07dc69f85fd0480ebe159d9910afe7"
+      },
+      "de": {
+        "file": "generated-runner-preps/onr_classic_035_corruption-de-618ef22305a6cde7.webp",
+        "sha256": "618ef22305a6cde7978b707fdb4161c6af11b07a40f141495b854b07e8fe6550",
+        "layout": {
+          "ruleFont": 36,
+          "titleFont": 57,
+          "typeFont": 33,
+          "bottom": 918.6400000000002,
+          "limit": 977,
+          "lineCount": 6
+        }
+      },
+      "en": {
+        "file": "generated-runner-preps/onr_classic_035_corruption-en-2f868a7f1f0e6998.webp",
+        "sha256": "2f868a7f1f0e69986be0568890a2728839296dd096e39a231cb6fd3e11022acb",
+        "layout": {
+          "ruleFont": 36,
+          "titleFont": 57,
+          "typeFont": 33,
+          "bottom": 918.6400000000002,
+          "limit": 977,
+          "lineCount": 6
+        }
+      }
+    },
+    {
+      "cardId": 40,
+      "printingId": "onr_classic_036_do-the-drine",
+      "sourceSetId": "classic",
+      "collectorNumber": "C036",
+      "printedSpecSHA256": "23335908f0981c67a184cbe74d80debf410145b2108dcdc995591263f31c3e67",
+      "title": { "de": "Her mit dem ’Drine", "en": "Do the 'Drine" },
+      "artwork": {
+        "file": "art/onr_classic_036_do-the-drine.png",
+        "sha256": "2c9db61722e872c7a3ccf7adc6fa2fdaa75555240990ce0faea44da22c20f1b6"
+      },
+      "de": {
+        "file": "generated-runner-preps/onr_classic_036_do-the-drine-de-d87675d6f504583f.webp",
+        "sha256": "d87675d6f504583f9e6c46759db7506837a057435d66fa2b7802e89e790564cd",
+        "layout": {
+          "ruleFont": 36,
+          "titleFont": 57,
+          "typeFont": 33,
+          "bottom": 875.4400000000002,
+          "limit": 977,
+          "lineCount": 5
+        }
+      },
+      "en": {
+        "file": "generated-runner-preps/onr_classic_036_do-the-drine-en-c80d49f7d5d9e819.webp",
+        "sha256": "c80d49f7d5d9e8195e3390bce31dc22f38f590984a502aebd9b1bdd3682e54d4",
+        "layout": {
+          "ruleFont": 36,
+          "titleFont": 57,
+          "typeFont": 33,
+          "bottom": 918.6400000000002,
+          "limit": 977,
+          "lineCount": 6
+        }
+      }
+    },
+    {
+      "cardId": 41,
+      "printingId": "onr_classic_037_finders-keepers",
+      "sourceSetId": "classic",
+      "collectorNumber": "C037",
+      "printedSpecSHA256": "ce4607e0439f5743a263827f17114550ca5cc36fa7f64fbabdf19ec5f99abd61",
+      "title": { "de": "Gefunden, behalten", "en": "Finders Keepers" },
+      "artwork": {
+        "file": "art/onr_classic_037_finders-keepers.png",
+        "sha256": "04a4c2e9355e9f7e24f84df49aff50049e41739ad97595adda4c695bda83835d"
+      },
+      "de": {
+        "file": "generated-runner-preps/onr_classic_037_finders-keepers-de-a908101b3f07723d.webp",
+        "sha256": "a908101b3f07723dc115de92eef9094af3c8f78343b301b874b30c158d6a4439",
+        "layout": {
+          "ruleFont": 36,
+          "titleFont": 57,
+          "typeFont": 33,
+          "bottom": 745.84,
+          "limit": 977,
+          "lineCount": 2
+        }
+      },
+      "en": {
+        "file": "generated-runner-preps/onr_classic_037_finders-keepers-en-1712b4be20155ff9.webp",
+        "sha256": "1712b4be20155ff918b491326da253da1606716daeade836f5909716d81bcee6",
+        "layout": {
+          "ruleFont": 36,
+          "titleFont": 57,
+          "typeFont": 33,
+          "bottom": 702.64,
+          "limit": 977,
+          "lineCount": 1
+        }
+      }
+    },
+    {
+      "cardId": 42,
+      "printingId": "onr_classic_038_gypsytm-schedule-analyzer",
+      "sourceSetId": "classic",
+      "collectorNumber": "C038",
+      "printedSpecSHA256": "2e9b4f0e0d85d2803427c3be71905b6835fc22375d4f6d238181928e56a747a1",
+      "title": {
+        "de": "Gypsy-Zeitplananalyse",
+        "en": "Gypsy™ Schedule Analyzer"
+      },
+      "artwork": {
+        "file": "art/onr_classic_038_gypsytm-schedule-analyzer.png",
+        "sha256": "9d5abd386e8c70c8b62ba34f4206375d41d3c58a595cb5896ebb90b46d828611"
+      },
+      "de": {
+        "file": "generated-runner-preps/onr_classic_038_gypsytm-schedule-analyzer-de-30e27976c4fea11e.webp",
+        "sha256": "30e27976c4fea11e8b805cad980100d7dab4ec5e38e80478e111fc0e5bf5c2f6",
+        "layout": {
+          "ruleFont": 36,
+          "titleFont": 55,
+          "typeFont": 33,
+          "bottom": 961.8400000000003,
+          "limit": 977,
+          "lineCount": 7
+        }
+      },
+      "en": {
+        "file": "generated-runner-preps/onr_classic_038_gypsytm-schedule-analyzer-en-3fff9dde7f4c11da.webp",
+        "sha256": "3fff9dde7f4c11da303b5fa94cae34754446aa765ed63948fc37eaf936721b8d",
+        "layout": {
+          "ruleFont": 34,
+          "titleFont": 47,
+          "typeFont": 33,
+          "bottom": 944.9599999999997,
+          "limit": 977,
+          "lineCount": 7
+        }
+      }
+    },
+    {
+      "cardId": 43,
+      "printingId": "onr_classic_039_library-search",
+      "sourceSetId": "classic",
+      "collectorNumber": "C039",
+      "printedSpecSHA256": "942513f75c8d4c4732b9ef16d8123b0f5c381813157f777ee73ac18497c88fad",
+      "title": { "de": "Bibliotheksrecherche", "en": "Library Search" },
+      "artwork": {
+        "file": "art/onr_classic_039_library-search.png",
+        "sha256": "fe8da3809585c1dbd16072a210e1ae80a285dc1429e76efb26af9140652e45ed"
+      },
+      "de": {
+        "file": "generated-runner-preps/onr_classic_039_library-search-de-af9d7d3ae857f77e.webp",
+        "sha256": "af9d7d3ae857f77ed1abbf65ec64b47d12e9844234dae5b0f41e4a397e5326c2",
+        "layout": {
+          "ruleFont": 36,
+          "titleFont": 57,
+          "typeFont": 33,
+          "bottom": 875.4400000000002,
+          "limit": 977,
+          "lineCount": 5
+        }
+      },
+      "en": {
+        "file": "generated-runner-preps/onr_classic_039_library-search-en-544b2a2a29d6cbbc.webp",
+        "sha256": "544b2a2a29d6cbbc2000a3e23194461c551bfce659248085ba816611751774f0",
+        "layout": {
+          "ruleFont": 36,
+          "titleFont": 57,
+          "typeFont": 33,
+          "bottom": 918.6400000000002,
+          "limit": 977,
+          "lineCount": 6
+        }
+      }
+    },
+    {
+      "cardId": 44,
+      "printingId": "onr_classic_040_meat-upgrade",
+      "sourceSetId": "classic",
+      "collectorNumber": "C040",
+      "printedSpecSHA256": "b2f9eb4bdd8030f1f5251b865a9b6f82124b34097f368ee282cc0803fd7e9ecf",
+      "title": { "de": "Körper-Upgrade", "en": "Meat Upgrade" },
+      "artwork": {
+        "file": "art/onr_classic_040_meat-upgrade.png",
+        "sha256": "7a3477e5a7a1ceea4a740a0a159c7452d8db5becfde650ba902fb48b1cde6d04"
+      },
+      "de": {
+        "file": "generated-runner-preps/onr_classic_040_meat-upgrade-de-a1bf390cf943a853.webp",
+        "sha256": "a1bf390cf943a853dd60e7e4cbe65b547111ddaedb651439fd02303f1683b7c2",
+        "layout": {
+          "ruleFont": 36,
+          "titleFont": 57,
+          "typeFont": 33,
+          "bottom": 745.84,
+          "limit": 977,
+          "lineCount": 2
+        }
+      },
+      "en": {
+        "file": "generated-runner-preps/onr_classic_040_meat-upgrade-en-8edc4c2bd54a834a.webp",
+        "sha256": "8edc4c2bd54a834ac359afc14151ea1b622822bf087557347fe6c558d4665058",
+        "layout": {
+          "ruleFont": 36,
+          "titleFont": 57,
+          "typeFont": 33,
+          "bottom": 745.84,
+          "limit": 977,
+          "lineCount": 2
+        }
+      }
+    },
+    {
+      "cardId": 45,
+      "printingId": "onr_classic_041_networking",
+      "sourceSetId": "classic",
+      "collectorNumber": "C041",
+      "printedSpecSHA256": "ca87854067212faf316eca66368076dac4f4dd49f40f6e585be4d722a674f765",
+      "title": { "de": "Beziehungen spielen lassen", "en": "Networking" },
+      "artwork": {
+        "file": "art/onr_classic_041_networking.png",
+        "sha256": "4f757b209b4fddce5d593a6857f721e51bece742c951baf26f97c8653670515a"
+      },
+      "de": {
+        "file": "generated-runner-preps/onr_classic_041_networking-de-09c233fc4ccd9bc1.webp",
+        "sha256": "09c233fc4ccd9bc1a85b440fc4d159dc3919a345708091cb40bf7471ba2fd974",
+        "layout": {
+          "ruleFont": 36,
+          "titleFont": 44.5,
+          "typeFont": 33,
+          "bottom": 702.64,
+          "limit": 977,
+          "lineCount": 1
+        }
+      },
+      "en": {
+        "file": "generated-runner-preps/onr_classic_041_networking-en-b33e8b4a7d28b3e9.webp",
+        "sha256": "b33e8b4a7d28b3e93e88c82b418169abc89fae6a3674611cc3cf6025e235705a",
+        "layout": {
+          "ruleFont": 36,
+          "titleFont": 57,
+          "typeFont": 33,
+          "bottom": 702.64,
+          "limit": 977,
+          "lineCount": 1
+        }
+      }
+    },
+    {
+      "cardId": 46,
+      "printingId": "onr_classic_042_panzer-run",
+      "sourceSetId": "classic",
+      "collectorNumber": "C042",
+      "printedSpecSHA256": "ea6bbf41f7c8bfe94bb1d3c19b296e65b9e0339c04bccbaf90a576633a073e7c",
+      "title": { "de": "Panzer-Run", "en": "Panzer Run" },
+      "artwork": {
+        "file": "art/onr_classic_042_panzer-run.png",
+        "sha256": "7c3aab2cacc3a8882120bfb82b94b38eb3d82353fb3173e32a31ed457dacb377"
+      },
+      "de": {
+        "file": "generated-runner-preps/onr_classic_042_panzer-run-de-44d5d699412b369f.webp",
+        "sha256": "44d5d699412b369f330aaf3cef798a57995726d279d753fcea7b6ed7fcb716a5",
+        "layout": {
+          "ruleFont": 36,
+          "titleFont": 57,
+          "typeFont": 33,
+          "bottom": 702.64,
+          "limit": 977,
+          "lineCount": 1
+        }
+      },
+      "en": {
+        "file": "generated-runner-preps/onr_classic_042_panzer-run-en-d8aa458755bc7ce7.webp",
+        "sha256": "d8aa458755bc7ce76c71aff3a604dd4115141c987eb45da8f3281d63fc33633c",
+        "layout": {
+          "ruleFont": 36,
+          "titleFont": 57,
+          "typeFont": 33,
+          "bottom": 702.64,
+          "limit": 977,
+          "lineCount": 1
+        }
+      }
+    },
+    {
+      "cardId": 47,
+      "printingId": "onr_classic_043_running-interference",
+      "sourceSetId": "classic",
+      "collectorNumber": "C043",
+      "printedSpecSHA256": "525816a8f2289644ca805f57454021d40600970ef71ea15af82746b0ffde2eb6",
+      "title": { "de": "Störfeuer", "en": "Running Interference" },
+      "artwork": {
+        "file": "art/onr_classic_043_running-interference.png",
+        "sha256": "804fd8994b6f9098e3267fd046b2811e3a13581d429812debc200e3ec9593ae2"
+      },
+      "de": {
+        "file": "generated-runner-preps/onr_classic_043_running-interference-de-b473a827ead1a354.webp",
+        "sha256": "b473a827ead1a35410805be61ccf275b2f4d4acc0c28ab56dc1ccfc13c7d5438",
+        "layout": {
+          "ruleFont": 36,
+          "titleFont": 57,
+          "typeFont": 33,
+          "bottom": 875.4400000000002,
+          "limit": 977,
+          "lineCount": 5
+        }
+      },
+      "en": {
+        "file": "generated-runner-preps/onr_classic_043_running-interference-en-590561b4fc860348.webp",
+        "sha256": "590561b4fc86034867b170dafefb0eebdd768a00eb0c30267e724e5e3baac550",
+        "layout": {
+          "ruleFont": 36,
+          "titleFont": 57,
+          "typeFont": 33,
+          "bottom": 832.2400000000001,
+          "limit": 977,
+          "lineCount": 4
+        }
+      }
+    }
+  ]
+}

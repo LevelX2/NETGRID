@@ -154,8 +154,12 @@ liegen daneben.
 | Chrysalid Matrix | 1 | 52 | 21 |
 | Repeat Intrusion Patterns | 12 | 123 | 19 |
 
-Das ist eine statische, regelgetreue Einordnung, keine durchgeführte Umsetzung
-oder Spielbarkeitsprüfung. Bereits ein fehlender Ziel- oder Zeitparameter führt
+Der Abgleich ist eine statische, regelgetreue Einordnung. Die anschließende
+[Übernahme mit vorhandenen Mechaniken](imported-expansion-cards.md) bindet beide
+Sets ein. Die Übernahmeliste führt inzwischen 17 nativ geprüfte CardSpecs,
+ihre persönliche Bildbindung und die verbleibenden 211 Karten.
+Der ursprüngliche Abgleich selbst ist keine
+Partien- oder Balanceprüfung. Bereits ein fehlender Ziel- oder Zeitparameter führt
 zur mittleren Klasse; viele dieser Karten verwenden ansonsten vorhandene
 Engineowner. Die größeren gemeinsamen Arbeiten betreffen RIP-Marker nach
 Begegnungsnutzung, aktive wechselnde Hosts, fremde Spielzonen, angenommene

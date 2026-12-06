@@ -1,3 +1,16 @@
+import { visibleRunnerPostPassDerezQuote } from "./view/runner-post-pass-derez-quote";
+import { visibleRunnerPreEncounterInstallQuote } from "./view/runner-pre-encounter-install-quote";
+import { projectLegalActionForQuote } from "./action-quote-projection";
+import { visibleRunnerPrivateRdOrderQuote } from "./view/runner-private-rd-order-quote";
+import { runnerDrawTaxQuote } from "./view/runner-draw-tax-quote";
+import {
+  quoteCorpDrawOperationZoneTransition,
+  corpZoneTransitionProjectionPayload,
+} from "./hidden-zone/corp-zone-transition-projection";
+import type { EncounterSpecialWindowHost } from "./run/encounter-special-windows";
+import { visibleCorpRootToHqQuote } from "./view/visible-corp-root-to-hq-quote";
+import { quoteCorpAccessRecovery } from "./hidden-zone/corp-access-recovery";
+import { bindRunEncounterProjectionQuote } from "./view/run-encounter-projection-quote";
 import { quoteCorpAdvancementSacrifice } from "./view/corp-advancement-sacrifice-quote";
 import { visibleRunnerMaintenanceHandRepairQuote } from "./view/runner-maintenance-hand-repair-quote";
 import {
@@ -5,6 +18,12 @@ import {
   readEngineFactInFrame,
 } from "./engine-fact-frame";
 import { visibleRootRezPreparationQuote } from "./view/visible-root-rez-preparation-quote";
+import { quoteCorpInstallDrawHorizon } from "./install/corp-install-draw-projection";
+import {
+  installCorpRootCardFromEffect,
+  type InstallCardHost,
+} from "./install/install-card";
+import { visibleCorpRezStateCostQuote } from "./view/visible-corp-rez-state-cost-quote";
 import { visibleTrashProtectionQuote } from "./view/visible-trash-protection-quote";
 import { visibleRunnerEncounterIceStrengthQuote } from "./view/runner-encounter-ice-strength-quote";
 import { buildPreEncounterInstallActions } from "./run/pre-encounter-install-actions";
@@ -87,6 +106,7 @@ export type LegalActionGenerationHost = {
     corpRunnerActionPaidWindowActions: HostFn<LegalAction[]>;
     runnerRunSpecialEffectActions: HostFn<LegalAction[]>;
     resolveActivatedAbilityForQuote: (action: LegalAction) => boolean;
+    cardPreparationForQuote: (action: LegalAction) => void;
     executeCorpProjectionAction?: (
       action: LegalAction,
       selectedChoices?: string[],
@@ -98,6 +118,8 @@ export type LegalActionGenerationHost = {
     purgeableRunnerVirusCounterTotal: HostFn<number>;
   };
   hosts: {
+    installCardHost: HostFn<InstallCardHost>;
+    encounterSpecialWindowHost: HostFn<EncounterSpecialWindowHost>;
     corpMainActionGenerationHost: HostFn<CorpMainActionGenerationHost>;
     runnerMainActionGenerationHost: HostFn<RunnerMainActionGenerationHost>;
     runnerEncounterActionHost: HostFn<RunnerEncounterActionHost>;
@@ -122,6 +144,18 @@ export function runnerGripInstallActionsForEffect(
     ...buildRunnerGripProgramInstallActions(host, id, { spendAction: false }),
     ...buildRunnerGripHardwareInstallActions(host, id, false),
   ]);
+}
+
+function projectCurrentCardPreparationForQuote(
+  state: GameState,
+  action: LegalAction,
+): GameState {
+  if (!defaultHostFactory) throw Error("card_preparation_quote_host_missing");
+  const projected = cloneGameStateForAction(state);
+  defaultHostFactory(projected).actions.cardPreparationForQuote(
+    structuredClone(action),
+  );
+  return projected;
 }
 
 let defaultHostFactory:
@@ -451,6 +485,121 @@ export function buildLegalActions(
   )
     actions.push(...runnerHostedCreditReservationActions(host.state));
   for (const action of actions) {
+    const operationDraw = quoteCorpDrawOperationZoneTransition(
+      host.state,
+      action,
+    );
+    if (operationDraw)
+      action.payload = {
+        ...action.payload,
+        ...corpZoneTransitionProjectionPayload(operationDraw),
+      };
+    const installHostForState = (state: GameState) => {
+      if (!defaultHostFactory) throw Error("install_projection_host_missing");
+      return defaultHostFactory(state).hosts.installCardHost();
+    };
+    const drawHorizon = quoteCorpInstallDrawHorizon(
+      host.state,
+      action,
+      installHostForState,
+      () => projectCurrentActivatedAbilityForQuote(host.state, action),
+    );
+    if (drawHorizon) action.corpDrawHorizonQuote = drawHorizon;
+    if (
+      action.type === "resolve_choice" &&
+      host.state.pendingChoice?.source === "corp.install_hq_upgrades_same_fort"
+    ) {
+      action.corpRootInstallOptionQuotes =
+        host.state.pendingChoice.options.flatMap((option) => {
+          const q = visibleRootRezPreparationQuote(
+            host.state,
+            action,
+            () => {
+              const clone = cloneGameStateForAction(host.state);
+              delete clone.pendingChoice;
+              installCorpRootCardFromEffect(
+                installHostForState(clone),
+                structuredClone(action),
+                String(option.value),
+                option.metadata!.targetServerId!,
+              );
+              return clone;
+            },
+            {
+              cardId: String(option.value),
+              serverId: option.metadata!.targetServerId!,
+              cost: { clicks: 0, credits: option.metadata!.creditCost! },
+              choiceId: host.state.pendingChoice!.choiceId,
+              optionId: option.id,
+            },
+          );
+          return q ? [q] : [];
+        });
+    }
+    const rdOrder = visibleRunnerPrivateRdOrderQuote(
+      host.state,
+      action,
+      (state) => {
+        if (!defaultHostFactory)
+          throw Error("private_rd_order_quote_host_missing");
+        return buildLegalActionsUnchecked(
+          defaultHostFactory(state),
+          state.pendingChoice?.side ?? state.activeSide,
+        );
+      },
+    );
+    if (rdOrder) action.runnerPrivateRdOrderQuote = rdOrder;
+    const preEncounterInstall = visibleRunnerPreEncounterInstallQuote(
+      host.state,
+      action,
+      () => projectLegalActionForQuote(host.state, action),
+    );
+    if (preEncounterInstall)
+      action.runnerPreEncounterInstallQuote = preEncounterInstall;
+    const trashProtection = visibleTrashProtectionQuote(host.state, action, {
+      install: (projected, offer) => {
+        if (!defaultHostFactory)
+          throw Error("trash_protection_projection_host_missing");
+        defaultHostFactory(projected).actions.installCorpRootForQuote(offer);
+      },
+      rez: (projected, sourceId) => {
+        if (!defaultHostFactory)
+          throw Error("trash_protection_projection_host_missing");
+        defaultHostFactory(projected).actions.rezCorpRootForQuote(sourceId);
+      },
+    });
+    if (trashProtection)
+      action.payload = {
+        ...action.payload,
+        corpTrashProtectionQuoteJson: JSON.stringify(trashProtection),
+      };
+    const drawTax = runnerDrawTaxQuote(host.state, action);
+    if (drawTax) action.runnerDrawTaxQuote = drawTax;
+    const accessRecovery = quoteCorpAccessRecovery(host.state, action);
+    if (accessRecovery) action.corpAccessRecoveryQuote = accessRecovery;
+    const postPassDerez = visibleRunnerPostPassDerezQuote(
+      host.state,
+      action,
+      (state) => {
+        if (!defaultHostFactory)
+          throw Error("post_pass_derez_quote_host_missing");
+        return defaultHostFactory(state).hosts.encounterSpecialWindowHost();
+      },
+      () => projectCurrentCardPreparationForQuote(host.state, action),
+    );
+    if (postPassDerez) action.runnerPostPassDerezQuote = postPassDerez;
+    const rootRescue = visibleCorpRootToHqQuote(
+      host.state,
+      action,
+      () => host.hosts.runnerAccessActionHost(),
+      () => projectCurrentCardPreparationForQuote(host.state, action),
+    );
+    if (rootRescue) action.corpRootToHqQuote = rootRescue;
+    const rootPreparation = visibleRootRezPreparationQuote(
+      host.state,
+      action,
+      () => projectCurrentCardPreparationForQuote(host.state, action),
+    );
     const sacrifice = quoteCorpAdvancementSacrifice(
       host.state,
       action,
@@ -473,24 +622,6 @@ export function buildLegalActions(
       },
     );
     if (sacrifice) action.corpAdvancementSacrificeQuote = sacrifice;
-    const trashProtection = visibleTrashProtectionQuote(host.state, action, {
-      install: (projected, offer) => {
-        if (!defaultHostFactory)
-          throw Error("trash_protection_projection_host_missing");
-        defaultHostFactory(projected).actions.installCorpRootForQuote(offer);
-      },
-      rez: (projected, sourceId) => {
-        if (!defaultHostFactory)
-          throw Error("trash_protection_projection_host_missing");
-        defaultHostFactory(projected).actions.rezCorpRootForQuote(sourceId);
-      },
-    });
-    if (trashProtection)
-      action.payload = {
-        ...action.payload,
-        corpTrashProtectionQuoteJson: JSON.stringify(trashProtection),
-      };
-    const rootPreparation = visibleRootRezPreparationQuote(host.state, action);
     if (rootPreparation)
       action.payload = {
         ...action.payload,
@@ -520,12 +651,15 @@ export function buildLegalActions(
       action.runnerEncounterIceStrengthQuote = encounterStrength;
     const rezPayment = quoteCorpIceRezPayment(host.state, action);
     if (rezPayment) action.corpIceRezPaymentQuote = rezPayment;
+    const stateCost = visibleCorpRezStateCostQuote(host.state, action);
+    if (stateCost) action.corpRezStateCostQuote = stateCost;
     const reservePreparation = quoteCorpIceRezReservePreparation(
       host.state,
       action,
     );
     if (reservePreparation)
       action.corpIceRezReservePreparationQuote = reservePreparation;
+    bindRunEncounterProjectionQuote(host.state, action);
     const handRepair = visibleRunnerMaintenanceHandRepairQuote(
       host.state,
       action,

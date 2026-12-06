@@ -18,6 +18,7 @@ import { createPortal } from "react-dom";
 import type { ButtonHTMLAttributes, CSSProperties } from "react";
 import type { LegalAction } from "../../lib/presented-player-view";
 import { useLocale, useTranslations } from "use-intl/react";
+import { CreditAmount, CreditText } from "../credits/CreditAmount";
 import {
   actionConsumesClick,
   actionCostChips,
@@ -180,17 +181,11 @@ export function PriorityWindowHoldToggle({
   );
 }
 
-export function CostChips({
-  action,
-  displayCostChips,
-}: {
-  action: Parameters<typeof actionCostChips>[0];
-  displayCostChips?: CostChipView[] | undefined;
-}) {
-  const t = useTranslations("Actions.controls");
-  const locale = useLocale();
-  const actionChips = actionCostChips(action, locale);
-  const chips = displayCostChips
+function presentedCostChips(
+  actionChips: CostChipView[],
+  displayCostChips: CostChipView[] | undefined,
+): CostChipView[] {
+  return displayCostChips
     ? [
         ...displayCostChips,
         ...actionChips.filter(
@@ -200,6 +195,21 @@ export function CostChips({
         ),
       ]
     : actionChips;
+}
+
+export function CostChips({
+  action,
+  displayCostChips,
+}: {
+  action: Parameters<typeof actionCostChips>[0];
+  displayCostChips?: CostChipView[] | undefined;
+}) {
+  const t = useTranslations("Actions.controls");
+  const locale = useLocale();
+  const chips = presentedCostChips(
+    actionCostChips(action, locale),
+    displayCostChips,
+  );
   if (chips.length === 0) return null;
   return (
     <span
@@ -229,10 +239,11 @@ export function CostChips({
               {chip.amount > 1 ? chip.amount : null}
             </>
           ) : (
-            <>
-              <span className="costCreditIcon" aria-hidden="true" />
-              {chip.amount}
-            </>
+            <CreditAmount
+              className="costCreditIcon"
+              amount={chip.amount}
+              label={chip.label}
+            />
           )}
         </span>
       ))}
@@ -284,9 +295,14 @@ export function OverflowAwareActionButton({
 }: OverflowAwareActionButtonProps) {
   const t = useTranslations("Actions.controls");
   const locale = useLocale();
-  const overloadCost =
-    displayCostChips?.find((chip) => chip.kind === "maintenance") ??
-    actionCostChips(action, locale).find((chip) => chip.kind === "maintenance");
+  const chips = presentedCostChips(
+    actionCostChips(action, locale),
+    displayCostChips,
+  );
+  const overloadCost = chips.find((chip) => chip.kind === "maintenance");
+  const costDescription = chips.length
+    ? t("cost", { cost: chips.map((chip) => chip.label).join(" + ") })
+    : undefined;
   const overloadDescription = overloadCost
     ? t("cost", { cost: overloadCost.label })
     : undefined;
@@ -347,7 +363,7 @@ export function OverflowAwareActionButton({
       className={tonedClassName}
       style={tonedStyle}
       aria-label={label}
-      aria-description={overloadDescription}
+      aria-description={costDescription}
       data-tooltip={actionTooltip ?? (tooltipEnabled ? label : undefined)}
       data-action-tone={tone === "default" ? undefined : tone}
     >
@@ -372,7 +388,7 @@ export function OverflowAwareActionButton({
         />
       ) : null}
       <span className="actionButtonLabel" ref={labelRef}>
-        {displayLabel}
+        <CreditText text={displayLabel} />
       </span>
       <CostChips action={action} displayCostChips={displayCostChips} />
     </button>
@@ -387,7 +403,8 @@ export function ActionLeadIcon({
   size?: number;
 }) {
   if (action.type === "set_hosted_credit_reservation") {
-    const Icon = action.payload?.reserveHostedCredits === false ? SquareCheck : Square;
+    const Icon =
+      action.payload?.reserveHostedCredits === false ? SquareCheck : Square;
     return <Icon size={size} aria-hidden="true" />;
   }
   if (action.type === "jack_out") return <X size={size} aria-hidden="true" />;

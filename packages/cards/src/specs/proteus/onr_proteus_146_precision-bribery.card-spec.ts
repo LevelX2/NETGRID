@@ -11,7 +11,14 @@ export const cardSpec = {
   text: {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
-      "The Corp cannot create any new data forts. The Corp may trash Precision Bribery by taking an action to pay [4]. This trash cannot be prevented. Only one unique card of a particular name can be in play at a time. If for some reason more than one is in play, trash all but one.",
+      "The Corp cannot create any new data forts.\n\nThe Corp may trash Precision Bribery by taking an action to pay [4]. This trash cannot be prevented.\n\n(Only one unique card of each name may be in play. Trash all but one.)",
+    localizations: {
+      de: {
+        title: "Gezielte Bestechung",
+        rulesText:
+          "Die Korp kann keine neuen Datenforts errichten.\n\nDie Korp darf diese Karte mit einer Aktion und [4] trashen. Dieser Trash kann nicht verhindert werden.\n\n(Nur eine einzigartige Karte je Name im Spiel. Bei mehreren: Trashe alle bis auf eine.)",
+      },
+    },
   },
   rules: {
     schemaVersion: "card-rules-v1",

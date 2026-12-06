@@ -1,0 +1,1577 @@
+{
+  "schemaVersion": "generated-card-images-v1",
+  "status": "complete",
+  "imageFormat": "full_card",
+  "sourceSetIds": ["originalset-v1", "proteus", "classic"],
+  "assetDirectory": "generated-runner-hardware",
+  "sourceRegistry": "@netgrid/catalog#createRuntimeCardsById",
+  "frameSHA256": "3c103fa0d5c30c6d691adefc7809876fd4b18e61e61e8283e59a8e40d7a07526",
+  "rendererSHA256": "c090744ace14c1f800d5b7c0be75364c88ecf62fe684b192ef32ac44caedb71d",
+  "cards": [
+    {
+      "cardId": 331,
+      "printingId": "onr_v1_119_arasaka-portable-prototype",
+      "sourceSetId": "originalset-v1",
+      "collectorNumber": "119",
+      "printedSpecSHA256": "0ac4dbf6220aca7fff587d1244b94867b37baf8881f7cbe64653324975bb35f7",
+      "title": {
+        "de": "Arasaka-Tragprototyp",
+        "en": "Arasaka Portable Prototype"
+      },
+      "subtypes": ["deck"],
+      "header": { "installCost": 11 },
+      "artwork": {
+        "file": "art/onr_v1_119_arasaka-portable-prototype.png",
+        "sha256": "7b170ae8fa349de1aec933a2bd315a11a1fad5a01405cb2d0154827121e53d91"
+      },
+      "de": {
+        "file": "generated-runner-hardware/onr_v1_119_arasaka-portable-prototype-de-34ce9337f67351a3.webp",
+        "sha256": "34ce9337f67351a33929142f5ebb07493b2a11ef0b25b0044e35fc70713de575",
+        "layout": {
+          "ruleFont": 28,
+          "titleFont": 57,
+          "typeFont": 33,
+          "bottom": 925.1200000000001,
+          "limit": 977,
+          "lineCount": 7
+        }
+      },
+      "en": {
+        "file": "generated-runner-hardware/onr_v1_119_arasaka-portable-prototype-en-d930074d481dfed5.webp",
+        "sha256": "d930074d481dfed5107441b13fe7d265a3264a7e871659e1d9a78416f958008e",
+        "layout": {
+          "ruleFont": 31,
+          "titleFont": 46,
+          "typeFont": 33,
+          "bottom": 915.61,
+          "limit": 977,
+          "lineCount": 6
+        }
+      }
+    },
+    {
+      "cardId": 332,
+      "printingId": "onr_v1_120_armadillo-armored-road-home",
+      "sourceSetId": "originalset-v1",
+      "collectorNumber": "120",
+      "printedSpecSHA256": "6af384b7697c497e7d0335d0af0c8dabd0622b7505431e0ea1e6a2f87c3ec665",
+      "title": {
+        "de": "„Armadillo“ Wohnpanzer",
+        "en": "“Armadillo” Armored Road Home"
+      },
+      "subtypes": ["vehicle"],
+      "header": { "installCost": 2 },
+      "artwork": {
+        "file": "art/onr_v1_120_armadillo-armored-road-home.png",
+        "sha256": "5dc714753424b8413516fc4d79b9a19a61ccf072e027994b4f212c8ff4016cc5"
+      },
+      "de": {
+        "file": "generated-runner-hardware/onr_v1_120_armadillo-armored-road-home-de-360e0dacff81e45a.webp",
+        "sha256": "360e0dacff81e45aa04963f80020629cf7c656f930c66dc46592c304d2512f69",
+        "layout": {
+          "ruleFont": 35,
+          "titleFont": 51,
+          "typeFont": 33,
+          "bottom": 975.7999999999997,
+          "limit": 977,
+          "lineCount": 7
+        }
+      },
+      "en": {
+        "file": "generated-runner-hardware/onr_v1_120_armadillo-armored-road-home-en-b7ea4268b2d914d9.webp",
+        "sha256": "b7ea4268b2d914d9af7ee293c97c0e1a2f507190ccd5382c7328c1ccc7030d8b",
+        "layout": {
+          "ruleFont": 35,
+          "titleFont": 39,
+          "typeFont": 33,
+          "bottom": 975.7999999999997,
+          "limit": 977,
+          "lineCount": 7
+        }
+      }
+    },
+    {
+      "cardId": 333,
+      "printingId": "onr_v1_121_armored-fridge",
+      "sourceSetId": "originalset-v1",
+      "collectorNumber": "121",
+      "printedSpecSHA256": "8b9543ca4cf5912e8cb6f859618b79db82733a06a8ea43fc9f6d354e2807cc31",
+      "title": { "de": "Gepanzerter Kühlschrank", "en": "Armored Fridge" },
+      "subtypes": [],
+      "header": { "installCost": 3 },
+      "artwork": {
+        "file": "art/onr_v1_121_armored-fridge.png",
+        "sha256": "17d26c9cc5eafbb647f409183d4be5c55f92819d44bf9d9ede2411ff9c02e679"
+      },
+      "de": {
+        "file": "generated-runner-hardware/onr_v1_121_armored-fridge-de-d4f59f81d3bf2f85.webp",
+        "sha256": "d4f59f81d3bf2f85ed53deeec9457a0b71e0e036a3519e494f593effe6e6d056",
+        "layout": {
+          "ruleFont": 36,
+          "titleFont": 49,
+          "typeFont": 33,
+          "bottom": 940.5999999999998,
+          "limit": 977,
+          "lineCount": 6
+        }
+      },
+      "en": {
+        "file": "generated-runner-hardware/onr_v1_121_armored-fridge-en-db977570368191df.webp",
+        "sha256": "db977570368191df134c9004e971b3fae052f3367d2dd5ec78ebe5ed8936042a",
+        "layout": {
+          "ruleFont": 36,
+          "titleFont": 57,
+          "typeFont": 33,
+          "bottom": 940.5999999999998,
+          "limit": 977,
+          "lineCount": 6
+        }
+      }
+    },
+    {
+      "cardId": 334,
+      "printingId": "onr_v1_122_artemis-2020",
+      "sourceSetId": "originalset-v1",
+      "collectorNumber": "122",
+      "printedSpecSHA256": "2c7de080dbe4fdd04e199623697ad5b625dbaf4c23ab5888222c51a7e04b5738",
+      "title": { "de": "Artemis 2020", "en": "Artemis 2020" },
+      "subtypes": ["deck"],
+      "header": { "installCost": 10 },
+      "artwork": {
+        "file": "art/onr_v1_122_artemis-2020.png",
+        "sha256": "875119d780dce648bfbebdec0d292daa62e078cb57728b5bcf5c3773c0301a8d"
+      },
+      "de": {
+        "file": "generated-runner-hardware/onr_v1_122_artemis-2020-de-2baecdaab402a347.webp",
+        "sha256": "2baecdaab402a347fe6a03a502ee64d7362320d37d6f2837ec722cd3b047f60b",
+        "layout": {
+          "ruleFont": 31,
+          "titleFont": 57,
+          "typeFont": 33,
+          "bottom": 901.35,
+          "limit": 977,
+          "lineCount": 6
+        }
+      },
+      "en": {
+        "file": "generated-runner-hardware/onr_v1_122_artemis-2020-en-a0ef40628bf66267.webp",
+        "sha256": "a0ef40628bf662671e3fe46c8f1ca91d1f75abaecebf15986159b934b3edb4c5",
+        "layout": {
+          "ruleFont": 31,
+          "titleFont": 57,
+          "typeFont": 33,
+          "bottom": 901.35,
+          "limit": 977,
+          "lineCount": 6
+        }
+      }
+    },
+    {
+      "cardId": 335,
+      "printingId": "onr_v1_123_bodyweight-data-creche",
+      "sourceSetId": "originalset-v1",
+      "collectorNumber": "123",
+      "printedSpecSHA256": "2de6b53ef01d3ffdb14b7d028d283d7698d6fff39ae1ebce13b1c6f7286e33d0",
+      "title": {
+        "de": "Bodyweight-Datenwiege",
+        "en": "Bodyweight™ Data Crèche"
+      },
+      "subtypes": ["deck"],
+      "header": { "installCost": 3 },
+      "artwork": {
+        "file": "art/onr_v1_123_bodyweight-data-creche.png",
+        "sha256": "434b6583c8d1d045735e9d9f412de04c92b4d7711063c8fceb7efff229544a67"
+      },
+      "de": {
+        "file": "generated-runner-hardware/onr_v1_123_bodyweight-data-creche-de-bbfd04c4fe3d6e92.webp",
+        "sha256": "bbfd04c4fe3d6e928bdf45515678e6b605aa22f59922a37dc1846fd39e96e564",
+        "layout": {
+          "ruleFont": 36,
+          "titleFont": 51,
+          "typeFont": 33,
+          "bottom": 896.3199999999998,
+          "limit": 977,
+          "lineCount": 5
+        }
+      },
+      "en": {
+        "file": "generated-runner-hardware/onr_v1_123_bodyweight-data-creche-en-79bfa898f6ad51af.webp",
+        "sha256": "79bfa898f6ad51aff40b33d1aa5f848559a1c35fc714138745774d88068dcb5f",
+        "layout": {
+          "ruleFont": 36,
+          "titleFont": 47.5,
+          "typeFont": 33,
+          "bottom": 896.3199999999998,
+          "limit": 977,
+          "lineCount": 5
+        }
+      }
+    },
+    {
+      "cardId": 336,
+      "printingId": "onr_v1_124_corolla-speed-chip",
+      "sourceSetId": "originalset-v1",
+      "collectorNumber": "124",
+      "printedSpecSHA256": "78a267a91f94b4a8da8cad8e768dae8ab35218fa8a629c5336b32410bf31e708",
+      "title": {
+        "de": "Corolla-Beschleunigerchip",
+        "en": "Corolla Speed Chip"
+      },
+      "subtypes": ["chip"],
+      "header": { "installCost": 1 },
+      "artwork": {
+        "file": "art/onr_v1_124_corolla-speed-chip.png",
+        "sha256": "f0e4666863692a803a783a12b6f255df4f23f89578a1b27835e2b9d25db63435"
+      },
+      "de": {
+        "file": "generated-runner-hardware/onr_v1_124_corolla-speed-chip-de-dbe6b1121498b662.webp",
+        "sha256": "dbe6b1121498b6627a1bbc3395de36d2bbd84ebe3ec7700e352bcbd03bed9f93",
+        "layout": {
+          "ruleFont": 36,
+          "titleFont": 46,
+          "typeFont": 33,
+          "bottom": 924.0399999999998,
+          "limit": 977,
+          "lineCount": 6
+        }
+      },
+      "en": {
+        "file": "generated-runner-hardware/onr_v1_124_corolla-speed-chip-en-0a849932e21ca1a4.webp",
+        "sha256": "0a849932e21ca1a44304acc337e327ec69420515e98320ecf0b55988659c4639",
+        "layout": {
+          "ruleFont": 36,
+          "titleFont": 57,
+          "typeFont": 33,
+          "bottom": 924.0399999999998,
+          "limit": 977,
+          "lineCount": 6
+        }
+      }
+    },
+    {
+      "cardId": 337,
+      "printingId": "onr_v1_125_dermatech-bodyplating",
+      "sourceSetId": "originalset-v1",
+      "collectorNumber": "125",
+      "printedSpecSHA256": "c74ae448208bf40260d244f1e0a2433d8c54c43a3c33a9c6a36c8c1916d69f7f",
+      "title": {
+        "de": "Dermatech-Körperpanzerung",
+        "en": "Dermatech Bodyplating"
+      },
+      "subtypes": ["cybernetics"],
+      "header": { "installCost": 0 },
+      "artwork": {
+        "file": "art/onr_v1_125_dermatech-bodyplating.png",
+        "sha256": "681cd6476a6b5448f1257c8776eeeb01ac2cdae31d4f070a43a1235256e06271"
+      },
+      "de": {
+        "file": "generated-runner-hardware/onr_v1_125_dermatech-bodyplating-de-206131eebf9943b0.webp",
+        "sha256": "206131eebf9943b0c32bdde7eacbd6755b9d3903040c465158ff29558f4b31aa",
+        "layout": {
+          "ruleFont": 36,
+          "titleFont": 43,
+          "typeFont": 33,
+          "bottom": 746.92,
+          "limit": 977,
+          "lineCount": 2
+        }
+      },
+      "en": {
+        "file": "generated-runner-hardware/onr_v1_125_dermatech-bodyplating-en-667408cc9ccb1658.webp",
+        "sha256": "667408cc9ccb165897de9679bd7df5ec61f19a5cbb929d32e244f6e89214a1a8",
+        "layout": {
+          "ruleFont": 36,
+          "titleFont": 53,
+          "typeFont": 33,
+          "bottom": 746.92,
+          "limit": 977,
+          "lineCount": 2
+        }
+      }
+    },
+    {
+      "cardId": 338,
+      "printingId": "onr_v1_126_drifter-mobile-environment",
+      "sourceSetId": "originalset-v1",
+      "collectorNumber": "126",
+      "printedSpecSHA256": "6fee1c3bccc3cf75dc82a0925879d3a23cc310a1ecbb30a3dc999c3d1cfa4f68",
+      "title": {
+        "de": "„Drifter“ Mobilstation",
+        "en": "“Drifter” Mobile Environment"
+      },
+      "subtypes": ["vehicle"],
+      "header": { "installCost": 0 },
+      "artwork": {
+        "file": "art/onr_v1_126_drifter-mobile-environment.png",
+        "sha256": "c27b9d2249ee021abca7d2f9260959c474b2ff8b1ce84708fa1f30d0fe70736b"
+      },
+      "de": {
+        "file": "generated-runner-hardware/onr_v1_126_drifter-mobile-environment-de-22f848ea5adf09b0.webp",
+        "sha256": "22f848ea5adf09b0f88bf344441d73d485fce418e7f65a9f02895c6b5a7b554e",
+        "layout": {
+          "ruleFont": 36,
+          "titleFont": 57,
+          "typeFont": 33,
+          "bottom": 924.0399999999998,
+          "limit": 977,
+          "lineCount": 6
+        }
+      },
+      "en": {
+        "file": "generated-runner-hardware/onr_v1_126_drifter-mobile-environment-en-78f3ac88aab8a436.webp",
+        "sha256": "78f3ac88aab8a4366ac7a7744b61c09c22a7af8f6fae4abb3cbd3630ced9ca96",
+        "layout": {
+          "ruleFont": 36,
+          "titleFont": 44,
+          "typeFont": 33,
+          "bottom": 924.0399999999998,
+          "limit": 977,
+          "lineCount": 6
+        }
+      }
+    },
+    {
+      "cardId": 339,
+      "printingId": "onr_v1_127_full-body-conversion",
+      "sourceSetId": "originalset-v1",
+      "collectorNumber": "127",
+      "printedSpecSHA256": "bca2be78f3dcbaebb4ef3994317e43a36a9ee664bafd276c3e640978a150dad5",
+      "title": { "de": "Vollkörper-Konversion", "en": "Full Body Conversion" },
+      "subtypes": ["cybernetics"],
+      "header": { "installCost": 0 },
+      "artwork": {
+        "file": "art/onr_v1_127_full-body-conversion.png",
+        "sha256": "44a83bbf42abc279b516f64375a5c065c757d009a06bcf382e4b1ab410172fd0"
+      },
+      "de": {
+        "file": "generated-runner-hardware/onr_v1_127_full-body-conversion-de-c3532ac1343b4f3d.webp",
+        "sha256": "c3532ac1343b4f3d3d9322e0012b97198fff93ee7fa84707b145e9cdb9f50a8f",
+        "layout": {
+          "ruleFont": 36,
+          "titleFont": 55,
+          "typeFont": 33,
+          "bottom": 879.7599999999999,
+          "limit": 977,
+          "lineCount": 5
+        }
+      },
+      "en": {
+        "file": "generated-runner-hardware/onr_v1_127_full-body-conversion-en-d5fc031617e21ace.webp",
+        "sha256": "d5fc031617e21aceb14e4f3a611bcb70595afb1d27691d16a97dc851700e8426",
+        "layout": {
+          "ruleFont": 36,
+          "titleFont": 57,
+          "typeFont": 33,
+          "bottom": 835.4799999999999,
+          "limit": 977,
+          "lineCount": 4
+        }
+      }
+    },
+    {
+      "cardId": 340,
+      "printingId": "onr_v1_128_green-knight-surge-buffers",
+      "sourceSetId": "originalset-v1",
+      "collectorNumber": "128",
+      "printedSpecSHA256": "742a7aa71ea10d2541d22f32fef1f9b2acad5bcbe0d3e2f914031594a4a0cbc1",
+      "title": {
+        "de": "„Grüner Ritter“ Schutzpuffer",
+        "en": "“Green Knight” Surge Buffers"
+      },
+      "subtypes": [],
+      "header": { "installCost": 0 },
+      "artwork": {
+        "file": "art/onr_v1_128_green-knight-surge-buffers.png",
+        "sha256": "4f0523e959d0876f172bfa3a62f96997d842d4b726f288852a07ca7e4ebe46be"
+      },
+      "de": {
+        "file": "generated-runner-hardware/onr_v1_128_green-knight-surge-buffers-de-7abc6eee38b825e2.webp",
+        "sha256": "7abc6eee38b825e2c4821dd277b20c7525d16ea9f283e3683989d07f386b5839",
+        "layout": {
+          "ruleFont": 36,
+          "titleFont": 45,
+          "typeFont": 33,
+          "bottom": 746.92,
+          "limit": 977,
+          "lineCount": 2
+        }
+      },
+      "en": {
+        "file": "generated-runner-hardware/onr_v1_128_green-knight-surge-buffers-en-319dd38af0687155.webp",
+        "sha256": "319dd38af06871558272ca6fd8da06dd18f2b1ebafcd803409cfd6ecc47fe087",
+        "layout": {
+          "ruleFont": 36,
+          "titleFont": 43.5,
+          "typeFont": 33,
+          "bottom": 746.92,
+          "limit": 977,
+          "lineCount": 2
+        }
+      }
+    },
+    {
+      "cardId": 341,
+      "printingId": "onr_v1_129_hq-interface",
+      "sourceSetId": "originalset-v1",
+      "collectorNumber": "129",
+      "printedSpecSHA256": "3a0620dc5600039ca3a51872861b8268e5b3288663c748592cf5854792916493",
+      "title": { "de": "HQ-Schnittstelle", "en": "HQ Interface" },
+      "subtypes": [],
+      "header": { "installCost": 4 },
+      "artwork": {
+        "file": "art/onr_v1_129_hq-interface.png",
+        "sha256": "9996267903d5b906fe88e6ee18018cbb3679e2a1bc1bcabdbf9bcaa34b351305"
+      },
+      "de": {
+        "file": "generated-runner-hardware/onr_v1_129_hq-interface-de-7c689ab59f05b1d0.webp",
+        "sha256": "7c689ab59f05b1d02a738a1922669ea350beeffccb2c1164ea54c6dd34e5845b",
+        "layout": {
+          "ruleFont": 36,
+          "titleFont": 57,
+          "typeFont": 33,
+          "bottom": 791.1999999999999,
+          "limit": 977,
+          "lineCount": 3
+        }
+      },
+      "en": {
+        "file": "generated-runner-hardware/onr_v1_129_hq-interface-en-d884b7203a71c5eb.webp",
+        "sha256": "d884b7203a71c5eb5ef22b198970dbfbc7662ca5147a35a1a7737d0210920d08",
+        "layout": {
+          "ruleFont": 36,
+          "titleFont": 57,
+          "typeFont": 33,
+          "bottom": 791.1999999999999,
+          "limit": 977,
+          "lineCount": 3
+        }
+      }
+    },
+    {
+      "cardId": 342,
+      "printingId": "onr_v1_130_lifesaver-nanosurgeons",
+      "sourceSetId": "originalset-v1",
+      "collectorNumber": "130",
+      "printedSpecSHA256": "49ce80fde8a19d86d90ac7de506a295c4667afcf308a429625299e44a22e4cc7",
+      "title": {
+        "de": "Lifesaver-Nanochirurgen",
+        "en": "Lifesaver™ Nanosurgeons"
+      },
+      "subtypes": ["cybernetics"],
+      "header": { "installCost": 1 },
+      "artwork": {
+        "file": "art/onr_v1_130_lifesaver-nanosurgeons.png",
+        "sha256": "81a0b89c7ca5f46463ed42623d832e172f7b4910783943d41fcced3abea8aea6"
+      },
+      "de": {
+        "file": "generated-runner-hardware/onr_v1_130_lifesaver-nanosurgeons-de-afffbdf8f390befa.webp",
+        "sha256": "afffbdf8f390befada6fc2c4afcdb74adefee634b303f69e37f80d45f77eee20",
+        "layout": {
+          "ruleFont": 36,
+          "titleFont": 50,
+          "typeFont": 33,
+          "bottom": 852.0399999999998,
+          "limit": 977,
+          "lineCount": 4
+        }
+      },
+      "en": {
+        "file": "generated-runner-hardware/onr_v1_130_lifesaver-nanosurgeons-en-2df2db83b8a5eca9.webp",
+        "sha256": "2df2db83b8a5eca90f8a3d5ebeeccc878d2e05410bd93696eeac8559924dd5b2",
+        "layout": {
+          "ruleFont": 36,
+          "titleFont": 48,
+          "typeFont": 33,
+          "bottom": 852.0399999999998,
+          "limit": 977,
+          "lineCount": 4
+        }
+      }
+    },
+    {
+      "cardId": 343,
+      "printingId": "onr_v1_131_microtech-backup-drive",
+      "sourceSetId": "originalset-v1",
+      "collectorNumber": "131",
+      "printedSpecSHA256": "6fadca34024e5f4f8d5e8f94e9f0935b91859ce53fad67b4e1dac3c89b224474",
+      "title": {
+        "de": "Microtech-Sicherungslaufwerk",
+        "en": "Microtech Backup Drive"
+      },
+      "subtypes": [],
+      "header": { "installCost": 0 },
+      "artwork": {
+        "file": "art/onr_v1_131_microtech-backup-drive.png",
+        "sha256": "e8d168f5eafe5eec1063397f4bffdeb2482aab1ee7282b1fe540cc95b4732112"
+      },
+      "de": {
+        "file": "generated-runner-hardware/onr_v1_131_microtech-backup-drive-de-b29fc20f927e0881.webp",
+        "sha256": "b29fc20f927e08818629d2af27a88e1bd52817deaeda12fe6480fe4235a582c4",
+        "layout": {
+          "ruleFont": 29,
+          "titleFont": 40,
+          "typeFont": 33,
+          "bottom": 970.3299999999998,
+          "limit": 977,
+          "lineCount": 8
+        }
+      },
+      "en": {
+        "file": "generated-runner-hardware/onr_v1_131_microtech-backup-drive-en-5b7855b58bbfb9ad.webp",
+        "sha256": "5b7855b58bbfb9ad6f7d55f7e677186c70f6566aab41e9bb8d5c33b46c7f29a6",
+        "layout": {
+          "ruleFont": 31,
+          "titleFont": 52.5,
+          "typeFont": 33,
+          "bottom": 953.74,
+          "limit": 977,
+          "lineCount": 7
+        }
+      }
+    },
+    {
+      "cardId": 344,
+      "printingId": "onr_v1_132_microtech-trode-set",
+      "sourceSetId": "originalset-v1",
+      "collectorNumber": "132",
+      "printedSpecSHA256": "729e67838ad24487761c8c26a55bc4690b42dddca322978ffa15a05a15a982c0",
+      "title": {
+        "de": "Microtech-Elektrodensatz",
+        "en": "Microtech ’Trode Set"
+      },
+      "subtypes": [],
+      "header": { "installCost": 1 },
+      "artwork": {
+        "file": "art/onr_v1_132_microtech-trode-set.png",
+        "sha256": "4c731cba3aa39250a409adf31750cc4bd87f9f03640f3a67a5e0fef76c9fad4d"
+      },
+      "de": {
+        "file": "generated-runner-hardware/onr_v1_132_microtech-trode-set-de-a0a523ebe9eab345.webp",
+        "sha256": "a0a523ebe9eab345640c0341159da39dd8e7c8276626b2bede0c08591035451f",
+        "layout": {
+          "ruleFont": 35.5,
+          "titleFont": 48.5,
+          "typeFont": 33,
+          "bottom": 963.5099999999998,
+          "limit": 977,
+          "lineCount": 7
+        }
+      },
+      "en": {
+        "file": "generated-runner-hardware/onr_v1_132_microtech-trode-set-en-11cb9894523af0fe.webp",
+        "sha256": "11cb9894523af0fe19109beea95c176efc1a708217363ae5b9c21f6ad99e5c95",
+        "layout": {
+          "ruleFont": 36,
+          "titleFont": 57,
+          "typeFont": 33,
+          "bottom": 940.5999999999998,
+          "limit": 977,
+          "lineCount": 6
+        }
+      }
+    },
+    {
+      "cardId": 345,
+      "printingId": "onr_v1_133_militech-mram-chip",
+      "sourceSetId": "originalset-v1",
+      "collectorNumber": "133",
+      "printedSpecSHA256": "de934a89e10af203fa644ef974ef6ff1dde7805e346bf77abed93c75c0b2d88c",
+      "title": { "de": "Militech-MRAM-Chip", "en": "Militech MRAM Chip" },
+      "subtypes": ["chip", "cybernetics"],
+      "header": { "installCost": 2 },
+      "artwork": {
+        "file": "art/onr_v1_133_militech-mram-chip.png",
+        "sha256": "65c19f5e0e0d47b68bde2820dca6e7f952aee83c1dd79bd34165878303b76410"
+      },
+      "de": {
+        "file": "generated-runner-hardware/onr_v1_133_militech-mram-chip-de-9f59b84604234840.webp",
+        "sha256": "9f59b846042348409bcbe89db75a9d2c47774c5407ec5b27781081affa9bb977",
+        "layout": {
+          "ruleFont": 36,
+          "titleFont": 57,
+          "typeFont": 33,
+          "bottom": 702.64,
+          "limit": 977,
+          "lineCount": 1
+        }
+      },
+      "en": {
+        "file": "generated-runner-hardware/onr_v1_133_militech-mram-chip-en-9ac91e5bd3e11106.webp",
+        "sha256": "9ac91e5bd3e111066d9fe2dc3a015a8a25c51c109dd6188c33593a4a9dfaf0e1",
+        "layout": {
+          "ruleFont": 36,
+          "titleFont": 57,
+          "typeFont": 33,
+          "bottom": 702.64,
+          "limit": 977,
+          "lineCount": 1
+        }
+      }
+    },
+    {
+      "cardId": 346,
+      "printingId": "onr_v1_134_mram-chip",
+      "sourceSetId": "originalset-v1",
+      "collectorNumber": "134",
+      "printedSpecSHA256": "950cca8884cc30ab9928e68121b533b55c40c6f81fcf853d89e4f6533e8cd0ee",
+      "title": { "de": "MRAM-Chip", "en": "MRAM Chip" },
+      "subtypes": ["chip", "cybernetics"],
+      "header": { "installCost": 1 },
+      "artwork": {
+        "file": "art/onr_v1_134_mram-chip.png",
+        "sha256": "9ec3d4fe626aa4968e1c2c552a69cc164dd75302629aee302c2d41b4c793c433"
+      },
+      "de": {
+        "file": "generated-runner-hardware/onr_v1_134_mram-chip-de-c7a4c5e5895bd879.webp",
+        "sha256": "c7a4c5e5895bd879f324469c431b7bdbcab39a6386ffe65fcf402f1741bf3ad8",
+        "layout": {
+          "ruleFont": 36,
+          "titleFont": 57,
+          "typeFont": 33,
+          "bottom": 702.64,
+          "limit": 977,
+          "lineCount": 1
+        }
+      },
+      "en": {
+        "file": "generated-runner-hardware/onr_v1_134_mram-chip-en-d9f76bb22dfb92b9.webp",
+        "sha256": "d9f76bb22dfb92b98974dccc0c1bb5a192b3648f26ea794940173f5efc2a6356",
+        "layout": {
+          "ruleFont": 36,
+          "titleFont": 57,
+          "typeFont": 33,
+          "bottom": 702.64,
+          "limit": 977,
+          "lineCount": 1
+        }
+      }
+    },
+    {
+      "cardId": 347,
+      "printingId": "onr_v1_135_nasuko-cycle",
+      "sourceSetId": "originalset-v1",
+      "collectorNumber": "135",
+      "printedSpecSHA256": "32fdeb4737b2429e92049b2ff9d5c2f71a98e2c2d4f859fcf3de4a7bc252e3dc",
+      "title": { "de": "Nasuko-Motorrad", "en": "Nasuko Cycle" },
+      "subtypes": ["vehicle"],
+      "header": { "installCost": 1 },
+      "artwork": {
+        "file": "art/onr_v1_135_nasuko-cycle.png",
+        "sha256": "4f82ff6b3002a8f9045db37172a27955620b1fc890f9cf8aa9fceff96f5710a6"
+      },
+      "de": {
+        "file": "generated-runner-hardware/onr_v1_135_nasuko-cycle-de-67e680a24d66f8b4.webp",
+        "sha256": "67e680a24d66f8b43ded6993ff2c89abd91536764a88d9912ad34555f4d70ca3",
+        "layout": {
+          "ruleFont": 36,
+          "titleFont": 57,
+          "typeFont": 33,
+          "bottom": 702.64,
+          "limit": 977,
+          "lineCount": 1
+        }
+      },
+      "en": {
+        "file": "generated-runner-hardware/onr_v1_135_nasuko-cycle-en-7ce3740f43f03545.webp",
+        "sha256": "7ce3740f43f035450c7704674b235ddc18a47096e7f51d5fcac8a4d73fe4d3db",
+        "layout": {
+          "ruleFont": 36,
+          "titleFont": 57,
+          "typeFont": 33,
+          "bottom": 702.64,
+          "limit": 977,
+          "lineCount": 1
+        }
+      }
+    },
+    {
+      "cardId": 348,
+      "printingId": "onr_v1_136_pandoras-deck",
+      "sourceSetId": "originalset-v1",
+      "collectorNumber": "136",
+      "printedSpecSHA256": "b07be8404ba176dee65bc7b3fb1b45814d915de8c4a83b5afb17d37ecf69c07e",
+      "title": { "de": "Pandoras Deck", "en": "Pandora’s Deck" },
+      "subtypes": ["deck"],
+      "header": { "installCost": 6 },
+      "artwork": {
+        "file": "art/onr_v1_136_pandoras-deck.png",
+        "sha256": "9c4ab94e5f71ea18e23c148191c8b67b9c41dfe2779898b1dbaf4a502c27ac7d"
+      },
+      "de": {
+        "file": "generated-runner-hardware/onr_v1_136_pandoras-deck-de-9204af1fd5cb33dc.webp",
+        "sha256": "9204af1fd5cb33dc0f6d0acf64e405de9a51e35ced66dd8dd9be5d81ffa69f15",
+        "layout": {
+          "ruleFont": 31,
+          "titleFont": 57,
+          "typeFont": 33,
+          "bottom": 901.35,
+          "limit": 977,
+          "lineCount": 6
+        }
+      },
+      "en": {
+        "file": "generated-runner-hardware/onr_v1_136_pandoras-deck-en-edb6405d30ffc102.webp",
+        "sha256": "edb6405d30ffc102270656414605392d4d77e46721814df7c415889e9d075000",
+        "layout": {
+          "ruleFont": 31,
+          "titleFont": 57,
+          "typeFont": 33,
+          "bottom": 901.35,
+          "limit": 977,
+          "lineCount": 6
+        }
+      }
+    },
+    {
+      "cardId": 349,
+      "printingId": "onr_v1_137_parraline-5750",
+      "sourceSetId": "originalset-v1",
+      "collectorNumber": "137",
+      "printedSpecSHA256": "ffbb2baab7e2f2e9d3bb78651559b13784b02774d06dee51f49003ebd134ef12",
+      "title": { "de": "Parraline 5750", "en": "Parraline 5750" },
+      "subtypes": ["deck"],
+      "header": { "installCost": 5 },
+      "artwork": {
+        "file": "art/onr_v1_137_parraline-5750.png",
+        "sha256": "fca60992b96dcfe7287d9366b103dbc26b617a127550bc45f4f98dd807740d2a"
+      },
+      "de": {
+        "file": "generated-runner-hardware/onr_v1_137_parraline-5750-de-8dc18b9e755d8541.webp",
+        "sha256": "8dc18b9e755d85417a8d659bd91c1dc6609f24aa4ce5a1d970a0782d73f87e8e",
+        "layout": {
+          "ruleFont": 31,
+          "titleFont": 57,
+          "typeFont": 33,
+          "bottom": 901.35,
+          "limit": 977,
+          "lineCount": 6
+        }
+      },
+      "en": {
+        "file": "generated-runner-hardware/onr_v1_137_parraline-5750-en-b7c8cb9a531d77a4.webp",
+        "sha256": "b7c8cb9a531d77a4b717b607c2b34a4e265cd54b1aaae9b9d6ad51d2e356933c",
+        "layout": {
+          "ruleFont": 31,
+          "titleFont": 57,
+          "typeFont": 33,
+          "bottom": 901.35,
+          "limit": 977,
+          "lineCount": 6
+        }
+      }
+    },
+    {
+      "cardId": 350,
+      "printingId": "onr_v1_138_pk-6089a",
+      "sourceSetId": "originalset-v1",
+      "collectorNumber": "138",
+      "printedSpecSHA256": "b94e30230da39839e115e2b2b42cc65ef214e0a0cfda8c7cbd653b184f7802a4",
+      "title": { "de": "PK-6089a", "en": "PK-6089a" },
+      "subtypes": ["deck"],
+      "header": { "installCost": 4 },
+      "artwork": {
+        "file": "art/onr_v1_138_pk-6089a.png",
+        "sha256": "0c722799ea87a153cb3e43bdc55f7606c021c79a4b7f36773727e58919907a61"
+      },
+      "de": {
+        "file": "generated-runner-hardware/onr_v1_138_pk-6089a-de-710c888dd5a0e8c2.webp",
+        "sha256": "710c888dd5a0e8c2884d497a8e593642fa1a58b7ac3ef6bcd976c8fa62006b87",
+        "layout": {
+          "ruleFont": 31,
+          "titleFont": 57,
+          "typeFont": 33,
+          "bottom": 901.35,
+          "limit": 977,
+          "lineCount": 6
+        }
+      },
+      "en": {
+        "file": "generated-runner-hardware/onr_v1_138_pk-6089a-en-3d7b018b4375ca4c.webp",
+        "sha256": "3d7b018b4375ca4cebe16bdbf2617212f3af725ecd5e0f74c999c01461c5ec4b",
+        "layout": {
+          "ruleFont": 31,
+          "titleFont": 57,
+          "typeFont": 33,
+          "bottom": 901.35,
+          "limit": 977,
+          "lineCount": 6
+        }
+      }
+    },
+    {
+      "cardId": 351,
+      "printingId": "onr_v1_139_r-and-d-interface",
+      "sourceSetId": "originalset-v1",
+      "collectorNumber": "139",
+      "printedSpecSHA256": "2baa5bb3980a1f1ba516d17b5d52c91c22c8531fa6db56b322b920ee367080da",
+      "title": { "de": "R&D-Schnittstelle", "en": "R&D Interface" },
+      "subtypes": [],
+      "header": { "installCost": 4 },
+      "artwork": {
+        "file": "art/onr_v1_139_r-and-d-interface.png",
+        "sha256": "639ce6d4259865a70504ed4551d19439b2d521433130bdf1cfdadd218cc294fb"
+      },
+      "de": {
+        "file": "generated-runner-hardware/onr_v1_139_r-and-d-interface-de-ffbf5fb0890977e5.webp",
+        "sha256": "ffbf5fb0890977e5eda48c0517d02e77e213e71220ba0477335555612499b09c",
+        "layout": {
+          "ruleFont": 36,
+          "titleFont": 57,
+          "typeFont": 33,
+          "bottom": 791.1999999999999,
+          "limit": 977,
+          "lineCount": 3
+        }
+      },
+      "en": {
+        "file": "generated-runner-hardware/onr_v1_139_r-and-d-interface-en-15b98b739f764c76.webp",
+        "sha256": "15b98b739f764c7620b171210aa5e520d9ee49f5364792334f3cde2567cbe04b",
+        "layout": {
+          "ruleFont": 36,
+          "titleFont": 57,
+          "typeFont": 33,
+          "bottom": 791.1999999999999,
+          "limit": 977,
+          "lineCount": 3
+        }
+      }
+    },
+    {
+      "cardId": 352,
+      "printingId": "onr_v1_140_raven-microcyb-eagle",
+      "sourceSetId": "originalset-v1",
+      "collectorNumber": "140",
+      "printedSpecSHA256": "48ec8e6cbbeb8862735a3c351dba2b0d14ea1215e081f5addb63a6147f73497c",
+      "title": { "de": "Raven Microcyb „Adler“", "en": "Raven Microcyb Eagle" },
+      "subtypes": ["deck"],
+      "header": { "installCost": 6 },
+      "artwork": {
+        "file": "art/onr_v1_140_raven-microcyb-eagle.png",
+        "sha256": "42a3604e53f6e83f443deb1bb400ef8423d1101cc6d3fc7d2c9f67cdeb4999f4"
+      },
+      "de": {
+        "file": "generated-runner-hardware/onr_v1_140_raven-microcyb-eagle-de-3075e187fe933d3f.webp",
+        "sha256": "3075e187fe933d3feadca3ada578af92e553ea8f03f3495c2b8ea61a4c548d8a",
+        "layout": {
+          "ruleFont": 28.5,
+          "titleFont": 53.5,
+          "typeFont": 33,
+          "bottom": 930.3899999999998,
+          "limit": 977,
+          "lineCount": 7
+        }
+      },
+      "en": {
+        "file": "generated-runner-hardware/onr_v1_140_raven-microcyb-eagle-en-ffbe5927ac5656fa.webp",
+        "sha256": "ffbe5927ac5656fa0cd40106fafdce1bf0a300ba5db32d9dd617d44a506a8b2b",
+        "layout": {
+          "ruleFont": 28,
+          "titleFont": 57,
+          "typeFont": 33,
+          "bottom": 925.1200000000001,
+          "limit": 977,
+          "lineCount": 7
+        }
+      }
+    },
+    {
+      "cardId": 353,
+      "printingId": "onr_v1_141_raven-microcyb-owl",
+      "sourceSetId": "originalset-v1",
+      "collectorNumber": "141",
+      "printedSpecSHA256": "f133f6a93ae379eab4fafd1d79c11ad4f7381a079773fb34539d018874ef6a8b",
+      "title": { "de": "Raven Microcyb „Eule“", "en": "Raven Microcyb Owl" },
+      "subtypes": ["deck", "stealth"],
+      "header": { "installCost": 11 },
+      "artwork": {
+        "file": "art/onr_v1_141_raven-microcyb-owl.png",
+        "sha256": "f25e9e29c1613d6d80ea669396105f24c1f3b8e5f086bde0ce41180114e1c590"
+      },
+      "de": {
+        "file": "generated-runner-hardware/onr_v1_141_raven-microcyb-owl-de-f061d1b027de1134.webp",
+        "sha256": "f061d1b027de1134cd39f014d6fca805054962b887ca452160cfec158720f89b",
+        "layout": {
+          "ruleFont": 28.5,
+          "titleFont": 56.5,
+          "typeFont": 33,
+          "bottom": 882.2249999999998,
+          "limit": 977,
+          "lineCount": 6
+        }
+      },
+      "en": {
+        "file": "generated-runner-hardware/onr_v1_141_raven-microcyb-owl-en-5fd5470e22ef9668.webp",
+        "sha256": "5fd5470e22ef9668c9f98a6d0dea2f407746c73a1c4e0a5a2090707fa5ddc4c7",
+        "layout": {
+          "ruleFont": 28,
+          "titleFont": 57,
+          "typeFont": 33,
+          "bottom": 912.2400000000002,
+          "limit": 977,
+          "lineCount": 7
+        }
+      }
+    },
+    {
+      "cardId": 354,
+      "printingId": "onr_v1_142_record-reconstructor",
+      "sourceSetId": "originalset-v1",
+      "collectorNumber": "142",
+      "printedSpecSHA256": "835bdff8426b38e6a67a9cbffc434fc10262a54eefb6ba2f9bb23154b9affbfc",
+      "title": { "de": "Datenrekonstruktor", "en": "Record Reconstructor" },
+      "subtypes": [],
+      "header": { "installCost": 0 },
+      "artwork": {
+        "file": "art/onr_v1_142_record-reconstructor.png",
+        "sha256": "e974e5753d4d393ce57bea859dfcb5db9cc4f9272ba078377745b796d75a0819"
+      },
+      "de": {
+        "file": "generated-runner-hardware/onr_v1_142_record-reconstructor-de-01ce86ab0e02255a.webp",
+        "sha256": "01ce86ab0e02255a842c9d7be1e6815b74ad1e0d90ef3c2b59ae01c2668c1f01",
+        "layout": {
+          "ruleFont": 36,
+          "titleFont": 57,
+          "typeFont": 33,
+          "bottom": 924.0399999999998,
+          "limit": 977,
+          "lineCount": 6
+        }
+      },
+      "en": {
+        "file": "generated-runner-hardware/onr_v1_142_record-reconstructor-en-ce29856f7bd2ceb1.webp",
+        "sha256": "ce29856f7bd2ceb1819841878105d4ebeb4caf0fbaccccbda04efda488595f13",
+        "layout": {
+          "ruleFont": 36,
+          "titleFont": 57,
+          "typeFont": 33,
+          "bottom": 924.0399999999998,
+          "limit": 977,
+          "lineCount": 6
+        }
+      }
+    },
+    {
+      "cardId": 355,
+      "printingId": "onr_v1_143_techtronica-utility-suit",
+      "sourceSetId": "originalset-v1",
+      "collectorNumber": "143",
+      "printedSpecSHA256": "39f6edfb64f253185536cc5859be2fedfe90095ad0f1665ba5de8debbebeb428",
+      "title": {
+        "de": "Techtronica-Arbeitsanzug",
+        "en": "Techtronica™ Utility Suit"
+      },
+      "subtypes": ["deck"],
+      "header": { "installCost": 6 },
+      "artwork": {
+        "file": "art/onr_v1_143_techtronica-utility-suit.png",
+        "sha256": "f9a71dcaea7a2d07bf4290951dbe877ef5285948589f18a2be01a688b61dcf91"
+      },
+      "de": {
+        "file": "generated-runner-hardware/onr_v1_143_techtronica-utility-suit-de-597a6bbb2101d7cd.webp",
+        "sha256": "597a6bbb2101d7cdf9fa706187f3818092e7d750bd042de7b6758246ab9e7ec7",
+        "layout": {
+          "ruleFont": 28.5,
+          "titleFont": 48.5,
+          "typeFont": 33,
+          "bottom": 930.3899999999998,
+          "limit": 977,
+          "lineCount": 7
+        }
+      },
+      "en": {
+        "file": "generated-runner-hardware/onr_v1_143_techtronica-utility-suit-en-dae26ded71c4bdf0.webp",
+        "sha256": "dae26ded71c4bdf0aab88c5f5f650ea169958acdcc51bfc0c3cb547cb7f42823",
+        "layout": {
+          "ruleFont": 28,
+          "titleFont": 50.5,
+          "typeFont": 33,
+          "bottom": 925.1200000000001,
+          "limit": 977,
+          "lineCount": 7
+        }
+      }
+    },
+    {
+      "cardId": 356,
+      "printingId": "onr_v1_144_tycho-mem-chip",
+      "sourceSetId": "originalset-v1",
+      "collectorNumber": "144",
+      "printedSpecSHA256": "3fd6e50fa47cccbdbb91e1803e522d5d2dbdc1882eb06decb2907bdd6ae59af1",
+      "title": { "de": "Tycho-Speicherchip", "en": "Tycho Mem Chip" },
+      "subtypes": ["chip"],
+      "header": { "installCost": 5 },
+      "artwork": {
+        "file": "art/onr_v1_144_tycho-mem-chip.png",
+        "sha256": "041046f28ad1607eb24333cfe971102563f5e7bb1dd02a79b72fc0572071f87a"
+      },
+      "de": {
+        "file": "generated-runner-hardware/onr_v1_144_tycho-mem-chip-de-7dd95edece6f988b.webp",
+        "sha256": "7dd95edece6f988b537f1ea979cdd079f2ec79b72e21512f940ef2e0c2a6e0e6",
+        "layout": {
+          "ruleFont": 36,
+          "titleFont": 57,
+          "typeFont": 33,
+          "bottom": 702.64,
+          "limit": 977,
+          "lineCount": 1
+        }
+      },
+      "en": {
+        "file": "generated-runner-hardware/onr_v1_144_tycho-mem-chip-en-ab35d68d7a57183a.webp",
+        "sha256": "ab35d68d7a57183ab071ba5c198f7bfe77606ee85efe99b1712075a13fe66a0e",
+        "layout": {
+          "ruleFont": 36,
+          "titleFont": 57,
+          "typeFont": 33,
+          "bottom": 702.64,
+          "limit": 977,
+          "lineCount": 1
+        }
+      }
+    },
+    {
+      "cardId": 357,
+      "printingId": "onr_v1_145_wutech-mem-chip",
+      "sourceSetId": "originalset-v1",
+      "collectorNumber": "145",
+      "printedSpecSHA256": "5bcbd0c0b893bfdb47c9a72cac6dd9726b976a171ac1d5e0afc928e844775b0c",
+      "title": { "de": "WuTech-Speicherchip", "en": "WuTech Mem Chip" },
+      "subtypes": ["chip"],
+      "header": { "installCost": 1 },
+      "artwork": {
+        "file": "art/onr_v1_145_wutech-mem-chip.png",
+        "sha256": "84fcb942c82af56182fc617f074a8c15805412be16c1086a1bd75ff6bff9fe94"
+      },
+      "de": {
+        "file": "generated-runner-hardware/onr_v1_145_wutech-mem-chip-de-0db0cc516a3d7d6d.webp",
+        "sha256": "0db0cc516a3d7d6d096b2f49361938949c0628af4a496e5130ba072e755cdb05",
+        "layout": {
+          "ruleFont": 36,
+          "titleFont": 56,
+          "typeFont": 33,
+          "bottom": 702.64,
+          "limit": 977,
+          "lineCount": 1
+        }
+      },
+      "en": {
+        "file": "generated-runner-hardware/onr_v1_145_wutech-mem-chip-en-31d366db0348addb.webp",
+        "sha256": "31d366db0348addbe37f1f85500fcfb416780dc5794764d55d0b2ce68f45c0b2",
+        "layout": {
+          "ruleFont": 36,
+          "titleFont": 57,
+          "typeFont": 33,
+          "bottom": 702.64,
+          "limit": 977,
+          "lineCount": 1
+        }
+      }
+    },
+    {
+      "cardId": 358,
+      "printingId": "onr_v1_146_zetatech-mem-chip",
+      "sourceSetId": "originalset-v1",
+      "collectorNumber": "146",
+      "printedSpecSHA256": "b833f2cf6bcf19ad4c6d9828af0dc25b6ac56c78a5cad2d63b31c33c1637bfbc",
+      "title": { "de": "Zetatech-Speicherchip", "en": "Zetatech Mem Chip" },
+      "subtypes": ["chip"],
+      "header": { "installCost": 3 },
+      "artwork": {
+        "file": "art/onr_v1_146_zetatech-mem-chip.png",
+        "sha256": "e131837e0189eab78847b483cf480c92390b5a023bde994d0e9214ddf6283c05"
+      },
+      "de": {
+        "file": "generated-runner-hardware/onr_v1_146_zetatech-mem-chip-de-85561dade9336aec.webp",
+        "sha256": "85561dade9336aec0220e94a2633eea7f16e5aceb1a00a068e739d0fb2f543c1",
+        "layout": {
+          "ruleFont": 36,
+          "titleFont": 54.5,
+          "typeFont": 33,
+          "bottom": 702.64,
+          "limit": 977,
+          "lineCount": 1
+        }
+      },
+      "en": {
+        "file": "generated-runner-hardware/onr_v1_146_zetatech-mem-chip-en-44aa7f8620fa2256.webp",
+        "sha256": "44aa7f8620fa2256d1bdf50d77ad04e9e72ee1d72edb5ac2ce1ef42464fe371c",
+        "layout": {
+          "ruleFont": 36,
+          "titleFont": 57,
+          "typeFont": 33,
+          "bottom": 702.64,
+          "limit": 977,
+          "lineCount": 1
+        }
+      }
+    },
+    {
+      "cardId": 359,
+      "printingId": "onr_v1_147_zz22-speed-chip",
+      "sourceSetId": "originalset-v1",
+      "collectorNumber": "147",
+      "printedSpecSHA256": "bf7785e74af410024315521dcf4fbc0bd8346bb0078d98560834cb79643a75a6",
+      "title": { "de": "ZZ22-Beschleunigerchip", "en": "ZZ22 Speed Chip" },
+      "subtypes": ["chip"],
+      "header": { "installCost": 5 },
+      "artwork": {
+        "file": "art/onr_v1_147_zz22-speed-chip.png",
+        "sha256": "19ffafdfcf5f07e6f39e0e65d2116baadf615b48bd911c2aa245972ae3acc1d4"
+      },
+      "de": {
+        "file": "generated-runner-hardware/onr_v1_147_zz22-speed-chip-de-2afc919d4920bef6.webp",
+        "sha256": "2afc919d4920bef6fe5648f0c32d765086f839fd7e9f93ffc91d7551c0244390",
+        "layout": {
+          "ruleFont": 36,
+          "titleFont": 51.5,
+          "typeFont": 33,
+          "bottom": 924.0399999999998,
+          "limit": 977,
+          "lineCount": 6
+        }
+      },
+      "en": {
+        "file": "generated-runner-hardware/onr_v1_147_zz22-speed-chip-en-2e9ff2e4402ba099.webp",
+        "sha256": "2e9ff2e4402ba09912decb989d46f9bdbd84789f6e5a2e939a129787e75537de",
+        "layout": {
+          "ruleFont": 36,
+          "titleFont": 57,
+          "typeFont": 33,
+          "bottom": 924.0399999999998,
+          "limit": 977,
+          "lineCount": 6
+        }
+      }
+    },
+    {
+      "cardId": 192,
+      "printingId": "onr_proteus_134_cortical-cybermodem",
+      "sourceSetId": "proteus",
+      "collectorNumber": "P134",
+      "printedSpecSHA256": "6f213ab3d019f4f5cc4ac0287e6758a81a9701bee0571be577ba83437f745e80",
+      "title": { "de": "Kortikales Cybermodem", "en": "Cortical Cybermodem" },
+      "subtypes": ["cybernetics", "deck"],
+      "header": { "installCost": 11 },
+      "artwork": {
+        "file": "art/onr_proteus_134_cortical-cybermodem.png",
+        "sha256": "4323d490cd08c862570fd1b5e00bebb25ae7283c9a8e07a7654387cf1b7e6b17"
+      },
+      "de": {
+        "file": "generated-runner-hardware/onr_proteus_134_cortical-cybermodem-de-d5a03aaea1f743ae.webp",
+        "sha256": "d5a03aaea1f743ae30c5b8d183f58db223842ee4a4c2e141d94a47661af1f1ce",
+        "layout": {
+          "ruleFont": 31,
+          "titleFont": 51.5,
+          "typeFont": 33,
+          "bottom": 901.35,
+          "limit": 977,
+          "lineCount": 6
+        }
+      },
+      "en": {
+        "file": "generated-runner-hardware/onr_proteus_134_cortical-cybermodem-en-86c66efdd38d8b94.webp",
+        "sha256": "86c66efdd38d8b94a043035a916810fe25067ff72eac7799e1f64c4130062759",
+        "layout": {
+          "ruleFont": 29.5,
+          "titleFont": 57,
+          "typeFont": 33,
+          "bottom": 890.0749999999999,
+          "limit": 977,
+          "lineCount": 6
+        }
+      }
+    },
+    {
+      "cardId": 193,
+      "printingId": "onr_proteus_135_cortical-stimulators",
+      "sourceSetId": "proteus",
+      "collectorNumber": "P135",
+      "printedSpecSHA256": "3ff467d73d7fde3d32f205dc6ddac78b3ffa3c08a486477e6854106c99f1f51a",
+      "title": { "de": "Kortikale Stimulatoren", "en": "Cortical Stimulators" },
+      "subtypes": ["cybernetics"],
+      "header": { "installCost": 1 },
+      "artwork": {
+        "file": "art/onr_proteus_135_cortical-stimulators.png",
+        "sha256": "c4a42ba929b38d5bfeb87a0cc8779ca22715a7dcaca16be5e0808096216504d8"
+      },
+      "de": {
+        "file": "generated-runner-hardware/onr_proteus_135_cortical-stimulators-de-dc6c4792c8537822.webp",
+        "sha256": "dc6c4792c85378223e190e0e2e861ded6987a0f170fb1ab8414a38327816b942",
+        "layout": {
+          "ruleFont": 36,
+          "titleFont": 55,
+          "typeFont": 33,
+          "bottom": 746.92,
+          "limit": 977,
+          "lineCount": 2
+        }
+      },
+      "en": {
+        "file": "generated-runner-hardware/onr_proteus_135_cortical-stimulators-en-203f92afb13183f9.webp",
+        "sha256": "203f92afb13183f99e0b8830f6ab222cf74f5da4857a1a58a60a23c7056fa493",
+        "layout": {
+          "ruleFont": 36,
+          "titleFont": 57,
+          "typeFont": 33,
+          "bottom": 746.92,
+          "limit": 977,
+          "lineCount": 2
+        }
+      }
+    },
+    {
+      "cardId": 196,
+      "printingId": "onr_proteus_138_deck-the",
+      "sourceSetId": "proteus",
+      "collectorNumber": "P138",
+      "printedSpecSHA256": "97ab4fa53193633108718cb267e63efca0c672066792ea896c6acf2a17100eb0",
+      "title": { "de": "Das Deck", "en": "Deck, The" },
+      "subtypes": ["base_link", "deck"],
+      "header": { "installCost": 11 },
+      "artwork": {
+        "file": "art/onr_proteus_138_deck-the.png",
+        "sha256": "33c917b857768722e99e382022af22346b90ec612706e83aa2e1b2d4ae5cc725"
+      },
+      "de": {
+        "file": "generated-runner-hardware/onr_proteus_138_deck-the-de-ee70bdf0099d7c90.webp",
+        "sha256": "ee70bdf0099d7c9010387ff3d5d915acf3a2748cc1e0aeac153225ba017cf4bd",
+        "layout": {
+          "ruleFont": 36,
+          "titleFont": 57,
+          "typeFont": 33,
+          "bottom": 824.3199999999998,
+          "limit": 977,
+          "lineCount": 3
+        }
+      },
+      "en": {
+        "file": "generated-runner-hardware/onr_proteus_138_deck-the-en-f7c98abef6b8e714.webp",
+        "sha256": "f7c98abef6b8e7143e2b6cbf384d91db7304cb9653e25babb9fcd3155939dd13",
+        "layout": {
+          "ruleFont": 36,
+          "titleFont": 57,
+          "typeFont": 33,
+          "bottom": 824.3199999999998,
+          "limit": 977,
+          "lineCount": 3
+        }
+      }
+    },
+    {
+      "cardId": 197,
+      "printingId": "onr_proteus_139_eurocorpse-tm-spin-chip",
+      "sourceSetId": "proteus",
+      "collectorNumber": "P139",
+      "printedSpecSHA256": "dd8913c7aff63f701f35b3851de4ecb80d5da6b093783d82e25816c566efed02",
+      "title": {
+        "de": "Eurocorpse-Spin-Chip",
+        "en": "Eurocorpse (TM) Spin Chip"
+      },
+      "subtypes": ["chip"],
+      "header": { "installCost": 6 },
+      "artwork": {
+        "file": "art/onr_proteus_139_eurocorpse-tm-spin-chip.png",
+        "sha256": "dca04131e320fad38c648dbae1d7ab01003b4487a988eac21b067ba01643d9ff"
+      },
+      "de": {
+        "file": "generated-runner-hardware/onr_proteus_139_eurocorpse-tm-spin-chip-de-8b82f6a61a26bf6a.webp",
+        "sha256": "8b82f6a61a26bf6ac8b9314753565d0a9d2789986869df98f86648a3d3caa1ae",
+        "layout": {
+          "ruleFont": 33,
+          "titleFont": 57,
+          "typeFont": 33,
+          "bottom": 942.4600000000002,
+          "limit": 977,
+          "lineCount": 7
+        }
+      },
+      "en": {
+        "file": "generated-runner-hardware/onr_proteus_139_eurocorpse-tm-spin-chip-en-a1684523e50f37fb.webp",
+        "sha256": "a1684523e50f37fb828fd500421e2678f588c38f48dc095059c19b0802974df4",
+        "layout": {
+          "ruleFont": 32,
+          "titleFont": 47.5,
+          "typeFont": 33,
+          "bottom": 973.2,
+          "limit": 977,
+          "lineCount": 8
+        }
+      }
+    },
+    {
+      "cardId": 202,
+      "printingId": "onr_proteus_144_lucidrinetm-drip-feed",
+      "sourceSetId": "proteus",
+      "collectorNumber": "P144",
+      "printedSpecSHA256": "5fff797ded874c67bcbf5aa4658f9bb838857debc2d34f051dd56694484fb77b",
+      "title": {
+        "de": "Lucidrine-Tropfinfusion",
+        "en": "Lucidrine™ Drip Feed"
+      },
+      "subtypes": [],
+      "header": { "installCost": 8 },
+      "artwork": {
+        "file": "art/onr_proteus_144_lucidrinetm-drip-feed.png",
+        "sha256": "f9e1b18b832ddb708e958058aad5cb92ec0a67100e8aa6c0af5cb21695ca0c8d"
+      },
+      "de": {
+        "file": "generated-runner-hardware/onr_proteus_144_lucidrinetm-drip-feed-de-7cdd2c81c6f4f7fc.webp",
+        "sha256": "7cdd2c81c6f4f7fc3361213a2183cfe9a142a9ed37cae796aa258b8c084e665d",
+        "layout": {
+          "ruleFont": 36,
+          "titleFont": 53,
+          "typeFont": 33,
+          "bottom": 924.0399999999998,
+          "limit": 977,
+          "lineCount": 6
+        }
+      },
+      "en": {
+        "file": "generated-runner-hardware/onr_proteus_144_lucidrinetm-drip-feed-en-fdaff9feda5296d0.webp",
+        "sha256": "fdaff9feda5296d04f39d8debbebca9e8d2a96aa1d2d24738fee7b42f555475a",
+        "layout": {
+          "ruleFont": 36,
+          "titleFont": 57,
+          "typeFont": 33,
+          "bottom": 968.3199999999998,
+          "limit": 977,
+          "lineCount": 7
+        }
+      }
+    },
+    {
+      "cardId": 209,
+      "printingId": "onr_proteus_151_sunburst-cranial-interface",
+      "sourceSetId": "proteus",
+      "collectorNumber": "P151",
+      "printedSpecSHA256": "475c363b4eaaf5f9b2d0ef05de077890da752732d51a9b1c612cc09bface2f94",
+      "title": {
+        "de": "Sunburst-Schädelschnittstelle",
+        "en": "Sunburst Cranial Interface"
+      },
+      "subtypes": ["cybernetics", "deck", "stealth"],
+      "header": { "installCost": 5 },
+      "artwork": {
+        "file": "art/onr_proteus_151_sunburst-cranial-interface.png",
+        "sha256": "14cb4ba13ff3db3ccaf6bbaf27795bf32afcd81496291fc1ac833f25a5e9478d"
+      },
+      "de": {
+        "file": "generated-runner-hardware/onr_proteus_151_sunburst-cranial-interface-de-e001b828c33d8f9c.webp",
+        "sha256": "e001b828c33d8f9c98f14e4899c7ef6284238a6d4fb6ec07ff513c5498629f38",
+        "layout": {
+          "ruleFont": 31,
+          "titleFont": 40.5,
+          "typeFont": 33,
+          "bottom": 901.35,
+          "limit": 977,
+          "lineCount": 6
+        }
+      },
+      "en": {
+        "file": "generated-runner-hardware/onr_proteus_151_sunburst-cranial-interface-en-f235e637fe20406c.webp",
+        "sha256": "f235e637fe20406ce272be6131f0b38127ec91d7ab2dca26b643b45f73382c64",
+        "layout": {
+          "ruleFont": 29,
+          "titleFont": 47,
+          "typeFont": 32,
+          "bottom": 885.6499999999999,
+          "limit": 977,
+          "lineCount": 6
+        }
+      }
+    },
+    {
+      "cardId": 51,
+      "printingId": "onr_classic_047_little-black-box",
+      "sourceSetId": "classic",
+      "collectorNumber": "C047",
+      "printedSpecSHA256": "7588fdc9790003a20d8aa208afc251205c17abe5a643321388cb445ee79e7bae",
+      "title": { "de": "Kleine schwarze Box", "en": "Little Black Box" },
+      "subtypes": ["deck"],
+      "header": { "installCost": 4 },
+      "artwork": {
+        "file": "art/onr_classic_047_little-black-box.png",
+        "sha256": "e34f109531d4907e9a6a12cb2ee2a2dc5704f92a85322e5e485b9a79e0e16a21"
+      },
+      "de": {
+        "file": "generated-runner-hardware/onr_classic_047_little-black-box-de-76da2df1594d4e57.webp",
+        "sha256": "76da2df1594d4e579d51f10c8c29846b561fe600d4ecb8b91d22713d069912c1",
+        "layout": {
+          "ruleFont": 28.5,
+          "titleFont": 57,
+          "typeFont": 33,
+          "bottom": 930.3899999999998,
+          "limit": 977,
+          "lineCount": 7
+        }
+      },
+      "en": {
+        "file": "generated-runner-hardware/onr_classic_047_little-black-box-en-acbbcab448faf3c8.webp",
+        "sha256": "acbbcab448faf3c840d1a2753147e876bbf91d4fc170b4a1ba64361973eb7082",
+        "layout": {
+          "ruleFont": 28.5,
+          "titleFont": 57,
+          "typeFont": 33,
+          "bottom": 895.3349999999998,
+          "limit": 977,
+          "lineCount": 6
+        }
+      }
+    },
+    {
+      "cardId": 52,
+      "printingId": "onr_classic_048_omnitech-spinal-tap-cybermodem",
+      "sourceSetId": "classic",
+      "collectorNumber": "C048",
+      "printedSpecSHA256": "33355bbca76167280b8a5f2c4d888dd8ef1d5c3636d71c954a4749a8d7b29578",
+      "title": {
+        "de": "Omnitech „Spinal Tap“",
+        "en": "Omnitech \"Spinal Tap\" Cybermodem"
+      },
+      "subtypes": ["deck", "random"],
+      "header": { "installCost": 5 },
+      "artwork": {
+        "file": "art/onr_classic_048_omnitech-spinal-tap-cybermodem.png",
+        "sha256": "218bb77d4889c74fe8d88d89beeab4846ea07da551f740b30e8087730f6f0953"
+      },
+      "de": {
+        "file": "generated-runner-hardware/onr_classic_048_omnitech-spinal-tap-cybermodem-de-711600bfd7fb7248.webp",
+        "sha256": "711600bfd7fb724890daed4b7883f307c35cbc2223986f7265b6c389997966a3",
+        "layout": {
+          "ruleFont": 30.5,
+          "titleFont": 56.5,
+          "typeFont": 33,
+          "bottom": 921.41,
+          "limit": 977,
+          "lineCount": 7
+        }
+      },
+      "en": {
+        "file": "generated-runner-hardware/onr_classic_048_omnitech-spinal-tap-cybermodem-en-42f8570eba4635ad.webp",
+        "sha256": "42f8570eba4635ad1c2ca09c4d08931c12b9268645b4e51354c3a1056aa20341",
+        "layout": {
+          "ruleFont": 30,
+          "titleFont": 38,
+          "typeFont": 33,
+          "bottom": 916.5999999999999,
+          "limit": 977,
+          "lineCount": 7
+        }
+      }
+    },
+    {
+      "cardId": 53,
+      "printingId": "onr_classic_049_omnitech-wet-drive",
+      "sourceSetId": "classic",
+      "collectorNumber": "C049",
+      "printedSpecSHA256": "0499fdea99fada9c2e894d2bce2bd4260f8f7f0a0b99e6097f189b1afa441a1b",
+      "title": { "de": "Omnitech-Nassspeicher", "en": "Omnitech Wet Drive" },
+      "subtypes": ["cybernetics"],
+      "header": { "installCost": 0 },
+      "artwork": {
+        "file": "art/onr_classic_049_omnitech-wet-drive.png",
+        "sha256": "2b1756e5283443e52179e23198af77930c747cd7759221614c42a13726a26066"
+      },
+      "de": {
+        "file": "generated-runner-hardware/onr_classic_049_omnitech-wet-drive-de-12ddb558483311e7.webp",
+        "sha256": "12ddb558483311e7904a4cb21d3662212c1b2833023337315d6e2040b7f28263",
+        "layout": {
+          "ruleFont": 36,
+          "titleFont": 51.5,
+          "typeFont": 33,
+          "bottom": 746.92,
+          "limit": 977,
+          "lineCount": 2
+        }
+      },
+      "en": {
+        "file": "generated-runner-hardware/onr_classic_049_omnitech-wet-drive-en-2d0f186060189642.webp",
+        "sha256": "2d0f1860601896429b67cca2790910d41ea2819692f43d196f818770d99f9b2a",
+        "layout": {
+          "ruleFont": 36,
+          "titleFont": 57,
+          "typeFont": 33,
+          "bottom": 746.92,
+          "limit": 977,
+          "lineCount": 2
+        }
+      }
+    },
+    {
+      "cardId": 55,
+      "printingId": "onr_classic_051_vintage-camaro",
+      "sourceSetId": "classic",
+      "collectorNumber": "C051",
+      "printedSpecSHA256": "c1d3e9ca1b0e2bcdccfd8c7c6c831886c76b7e433d80ea0521406d78e4763d8a",
+      "title": { "de": "Camaro-Oldtimer", "en": "Vintage Camaro" },
+      "subtypes": ["vehicle"],
+      "header": { "installCost": 1 },
+      "artwork": {
+        "file": "art/onr_classic_051_vintage-camaro.png",
+        "sha256": "7a9284d2c9afa2895c29f65f38a73b3430d1cb06bccf5d03aeb81265999fcf12"
+      },
+      "de": {
+        "file": "generated-runner-hardware/onr_classic_051_vintage-camaro-de-34e058b86b29bb33.webp",
+        "sha256": "34e058b86b29bb338c4a2a24a97c6b9a1b44454e332dd481a6c831d57121930a",
+        "layout": {
+          "ruleFont": 36,
+          "titleFont": 57,
+          "typeFont": 33,
+          "bottom": 746.92,
+          "limit": 977,
+          "lineCount": 2
+        }
+      },
+      "en": {
+        "file": "generated-runner-hardware/onr_classic_051_vintage-camaro-en-99a58a0deec7fbb3.webp",
+        "sha256": "99a58a0deec7fbb34bbe305765fd09a846ea5342a8e6e415bfba1051843b0c17",
+        "layout": {
+          "ruleFont": 36,
+          "titleFont": 57,
+          "typeFont": 33,
+          "bottom": 746.92,
+          "limit": 977,
+          "lineCount": 2
+        }
+      }
+    },
+    {
+      "cardId": 56,
+      "printingId": "onr_classic_052_zetatech-portastation",
+      "sourceSetId": "classic",
+      "collectorNumber": "C052",
+      "printedSpecSHA256": "86612ddbd72a6a861af57864f4a15cdc6b675abceed0d4415bc0f6411bd2fe8f",
+      "title": { "de": "Zetatech-Tragestation", "en": "Zetatech Portastation" },
+      "subtypes": [],
+      "header": { "installCost": 3 },
+      "artwork": {
+        "file": "art/onr_classic_052_zetatech-portastation.png",
+        "sha256": "1dfe5720b263858fda62311e9b0cd23dc6f88e63137a02580a881e88adc7e8e5"
+      },
+      "de": {
+        "file": "generated-runner-hardware/onr_classic_052_zetatech-portastation-de-11318087fd4547ad.webp",
+        "sha256": "11318087fd4547ada0db5bee1d2478ff162dbcb6e37b80a91acbca153f5866f5",
+        "layout": {
+          "ruleFont": 36,
+          "titleFont": 56.5,
+          "typeFont": 33,
+          "bottom": 924.0399999999998,
+          "limit": 977,
+          "lineCount": 6
+        }
+      },
+      "en": {
+        "file": "generated-runner-hardware/onr_classic_052_zetatech-portastation-en-aa764681ca0401bf.webp",
+        "sha256": "aa764681ca0401bfb8cf7f802ac59b405ec2b3dada4e36a207f003fa0a57f577",
+        "layout": {
+          "ruleFont": 36,
+          "titleFont": 57,
+          "typeFont": 33,
+          "bottom": 879.7599999999999,
+          "limit": 977,
+          "lineCount": 5
+        }
+      }
+    }
+  ]
+}

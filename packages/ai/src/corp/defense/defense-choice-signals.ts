@@ -1,3 +1,4 @@
+import { corpRedirectServerExposure } from "./server-exposure";
 import { isRemoteServerId } from "@netgrid/shared";
 import { parseRunIdToken, type RunId } from "@netgrid/shared";
 import { isCardDefinitionId } from "@netgrid/shared";
@@ -409,11 +410,8 @@ export function corpClassicDeflectorDefenseChoiceSignal(
     : redirectTargets;
   const selectedServerId = selectableRedirectTargets[0];
   const sourceExposure =
-    corpRedirectServerExposure(
-      input,
-      run.attackedServerId,
-      centralAllocation,
-    ) + 1_000;
+    corpRedirectServerExposure(input, run.attackedServerId, centralAllocation) +
+    1_000;
   const selectedTargetExposure = selectedServerId
     ? targetExposure(selectedServerId)
     : Number.POSITIVE_INFINITY;
@@ -495,7 +493,8 @@ function classicDeflectorEntryEffect(
         ? {
             strength: Math.max(
               card.strength,
-              planningCardFactsByDefinitionId(card.definitionId ?? 0)?.strength ?? 0,
+              planningCardFactsByDefinitionId(card.definitionId ?? 0)
+                ?.strength ?? 0,
             ),
           }
         : {}),
@@ -563,7 +562,8 @@ function parseClassicDeflectorChoiceContext(
       decodeURIComponent(parts[4]),
     );
     const runId = parseRunIdToken(decodeURIComponent(parts[1]));
-    if (sourceDefinitionId === undefined || runId === undefined) return undefined;
+    if (sourceDefinitionId === undefined || runId === undefined)
+      return undefined;
     return {
       runId,
       sourceIceInstanceId: decodeURIComponent(parts[2]),
@@ -577,46 +577,6 @@ function parseClassicDeflectorChoiceContext(
   } catch {
     return undefined;
   }
-}
-
-export function corpRedirectServerExposure(
-  input: AiDecisionInput,
-  serverId: string,
-  centralAllocation: CorpCentralDefenseAllocation | undefined,
-  projectedIce?: readonly VisibleCard[],
-): number {
-  const server = input.playerView.servers.find(
-    (candidate) => candidate.id === serverId,
-  );
-  if (!server) return Number.POSITIVE_INFINITY;
-  const ownAgendaCount =
-    serverId === "hq"
-      ? input.playerView.own.gripOrHq.filter((card) => card.type === "agenda")
-          .length
-      : serverId === "archives"
-        ? input.playerView.own.heapOrArchives.filter(
-            (card) => card.type === "agenda",
-          ).length
-        : server.root.filter((card) => card.known && card.type === "agenda")
-            .length;
-  const centralBase = serverId === "rd" ? 1_500 : serverId === "hq" ? 1_000 : 0;
-  const allocationPressure =
-    centralAllocation?.status === "known" &&
-    centralAllocation.selectedServerId === serverId
-      ? 2_000
-      : 0;
-  const visibleRootValue = server.root.length * 250;
-  const outermostRezzedIce = [...(projectedIce ?? server.ice)]
-    .reverse()
-    .find((ice) => ice.rezzed === true);
-  const rezzedIceProtection = outermostRezzedIce ? 1_000 : 0;
-  return (
-    ownAgendaCount * 5_000 +
-    centralBase +
-    allocationPressure +
-    visibleRootValue -
-    rezzedIceProtection
-  );
 }
 
 function corpAgendaPurgeDefenseTargetValue(

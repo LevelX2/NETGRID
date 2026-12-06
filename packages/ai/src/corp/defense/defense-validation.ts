@@ -704,7 +704,8 @@ export function validKnownInstallProjection(
     validExactProbability(afterProtection.runnerAccessSuccessProbability) &&
     knownNonNegativeInteger(projection.installCredits) &&
     knownNonNegativeInteger(projection.installClicks) &&
-    projection.installCostSource === "legal_action_agreed_projection" &&
+    (projection.installCostSource === "legal_action_agreed_projection" ||
+      projection.installCostSource === "engine_choice_agreed_projection") &&
     Array.isArray(projection.selectedRezCosts) &&
     projection.selectedRezCosts.every((selected) => {
       if (!selected || typeof selected !== "object") return false;
@@ -1505,6 +1506,7 @@ function validDefenseChoiceResolution(
           r,
           new Set([
             "kind",
+            "paidCredits",
             "choiceId",
             "choiceSource",
             "sourceStateVersion",
@@ -1514,6 +1516,7 @@ function validDefenseChoiceResolution(
           ]),
         ) &&
         r.kind === "root_to_hq" &&
+        knownNonNegativeInteger(r.paidCredits) &&
         r.choiceSource === "successful_run.corp_root_to_hq" &&
         [r.choiceId, r.sourceCardId].every(nonEmptyString) &&
         isRunId(r.runId) &&

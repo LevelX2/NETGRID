@@ -182,6 +182,26 @@ erneuern den Anlass nicht. Bereits platzierte Marker hängen nicht mehr von
 der Quelle ab.
 
 Die aktuelle Choice bindet ausschließlich das schon entwickelte Ziel.
+Die normale Kartenbedienung bietet vorab zusätzlich gebundene
+`advance_card`-Varianten für die Grundentwicklung und jede bezahlbare
+Kombination der aktiven Quellen an. `normal-advance-menu-actions.ts` verwendet
+dieselben Quellen wie der Triggerowner und quotiert Grundkosten, einzelne
+Zusatzpreise und tatsächliche Markermengen unabhängig. Die Action-ID bindet
+die ausgewählten Quellen; die Engine prüft das aktuelle Angebot erneut.
+Auch die Variante ohne Zusatzmarker verbraucht den Fortanlass.
+
+Die gemeinsame Menüwahl erhält die Reihenfolge: Grundentwicklung, dann je
+Kopie Zahlung oder Verzicht und getrennte Markerplatzierung. Es gibt keine
+zusätzliche Grundaktion und keine zusammengefasste Zweimarker-Mutation.
+Eine dazwischen auftretende Choice oder ein Ereignisänderungsfenster verwirft
+die Vorentscheidung für verbleibende Kopien; deren spätere Entscheidung
+verwendet wieder die tatsächliche Folgesituation. Das ursprüngliche,
+ungebundene Entwicklungsangebot bleibt dafür regulär vorhanden. Die KI
+verwendet diesen bestehenden Entscheidungspfad: Ihre Eingabe entfernt die
+äquivalenten vorgebundenen Menüvarianten vor DTO-Sanitisierung, Quotes und
+Planungsfingerprints. Score, Ambush und Economy behalten ihre nachgelagerte
+Bewertung und dieselbe Executorbindung.
+
 Korpansicht und KI erhalten die eigene Zielidentität; öffentliche Ergebnisse
 nennen Fort und Position und nur bei öffentlicher Bekanntheit den Namen.
 Beginn, unabhängige Zahlung, Zusatzmarker und Verzicht erscheinen in DE/EN/FR.
@@ -195,7 +215,23 @@ Platzierung vor jeder Mutation und erzeugt die gemeinsamen öffentlichen
 Markerfolgen. `normalAdvance*` führt Anlass, Zahlungsangebot, Zahlung oder
 Verzicht; Menge und Ziel der tatsächlichen Markeränderung kommen aus den
 aufgelösten Effekten. Der gemeinsame Chronikformatter stellt beide Pfade in
-DE/EN/FR dar, ohne zusätzliche Ergebnisfelder oder doppelte Einträge.
+DE/EN/FR dar, ohne doppelte Markerangaben oder Einträge.
+`normalAdvanceOutcomes` führt die geordneten Kopienergebnisse mit Quelle,
+Zahlung und Verzicht. Jede Zahlung verweist auf die numerische Effekt-ID
+ihres tatsächlichen Markereffekts innerhalb desselben Ereignisses; verdeckte
+Zielidentitäten und private
+Quelleninstanz-IDs gehören nicht in diese öffentliche Projektion. Die Chronik
+nennt außerdem die tatsächlichen Grundkosten einschließlich Rabatten.
+Bei einer vollständig in einem `advance_card` abgeschlossenen Menüwahl nennt
+sie das Ziel einmal, die gesamte Markermenge und den Gesamtpreis für die eine
+Grundaktion. Bezahlte Kopien derselben Quelle werden mit ihrem gemeinsamen
+Zusatzfortschritt einmal genannt; Verzicht und Grundaktionsrabatte bleiben
+sichtbar. Mengen stammen aus den gebundenen Markereffekten, Preise aus den
+tatsächlichen Zahlungen. Offene und später aufgelöste Einzelentscheidungen
+behalten ihren jeweiligen Fortschritt. Die Engine-Effekte bleiben getrennt.
+`apps/web/app/normal-advance-chronicle.test.tsx` prüft die Zusammenfassung in
+DE/EN/FR aus beiden Sichten und in beiden Chronikmodi, einschließlich verdeckter
+Ziele, Teilnutzung und der Bindung jeder gezählten Markerplatzierung.
 
 Die Choice bewahrt den ursprünglichen `advance_card` über die bestehende
 `corp_advancement_counter`-Fortsetzung. `corp/normal-advance-choice.ts` liefert

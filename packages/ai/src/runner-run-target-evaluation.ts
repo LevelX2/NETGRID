@@ -1,4 +1,5 @@
-import { projectIceForRunEncounterStrengthDelta } from "./run-analysis/visible-run-breaker-path";
+import { projectRunEncounterIce } from "./actions/run-encounter-projection-facts";
+import { scoreForPayoff } from "./run-analysis/access-payoff-value";
 import { isRemoteServerId } from "@netgrid/shared";
 import type { MatchEventId } from "@netgrid/shared";
 import { visibleRunnerPathTraceContext } from "./run-analysis/trace-rules-profile-planning";
@@ -10,7 +11,10 @@ import {
 import { runnerPostRunSelfTagHandSafety } from "./run-analysis/runner-self-tag-safety";
 import { currentRunnerPrepaidRunQuote } from "./actions/runner-prepaid-run-facts";
 import type { RunnerAccessFacts } from "./access/runner-access-facts";
-import { planningCardByDefinitionId } from "@netgrid/cards/planning";
+import {
+  planningCardByDefinitionId,
+  successfulRunVirusTriggerMatches,
+} from "@netgrid/cards/planning";
 import { runnerTargetHasTerminalContestThreat } from "./runtime/runner-terminal-contest-threat";
 import { archivesIsKnownWithoutAgenda } from "./runtime/visible-server-agenda-facts";
 import {
@@ -598,10 +602,7 @@ function evaluateRunnerRunTarget(
     projection.encounterIceStrengthDelta === undefined
       ? serverIceForVisibleRezProjection
       : serverIceForVisibleRezProjection.map((ice) =>
-          projectIceForRunEncounterStrengthDelta(
-            ice,
-            projection.encounterIceStrengthDelta!,
-          ),
+          projectRunEncounterIce(params.input, projection.action, ice),
         );
   const bypassedFirstIce =
     projection.bypassFirstIce && visibleServerIce.length > 0;
@@ -925,6 +926,10 @@ function evaluateRunnerRunTarget(
     params.input,
     accessTargetKind,
     creditsAfterRun,
+    params.input.playerView.run?.hasPassedIce === true ||
+      (params.input.playerView.run
+        ? params.input.playerView.run.position?.kind === "ice"
+        : visibleServerIce.length > 0),
   );
   const runActionPayoff = runActionPayoffForTarget(
     params.input,
@@ -2035,6 +2040,26 @@ function accessReplacementPayoffForTarget(
   creditsAfterAction: number,
 ): ReturnType<typeof payoffForTarget> | undefined {
   if (
+    projection.accessReplacement === "optional_runner_gain_credits" &&
+    !runnerRunProjectionPreservesNormalAccess(params.input, projection)
+  ) {
+    return {
+      accessPayoff: "access_bonus",
+      accessFacts: {
+        knownTargetDefinitionIds: [],
+        trashBudget: "not_applicable",
+      },
+      knownAccessState: "known_payoff",
+      accessNoveltyRatio: 0,
+      // The exact successful-run income is valued once by runActionPayoff.
+      scoreAdjustment: -scoreForPayoff("access_bonus"),
+      evidence: [
+        "run_access_replacement:optional_runner_gain_credits",
+        "run_access_replacement_normal_access:false",
+      ],
+    };
+  }
+  if (
     projection.accessReplacement === "trash_rezzed_ice_on_fort_and_tag_runner"
   ) {
     const payload = projection.action.payload;
@@ -2806,7 +2831,11 @@ function recommendationForRunTarget(params: {
     return "gain_credits_first";
   }
   if (
-    params.targetKind === "rd" &&
+    (params.targetKind === "rd" ||
+      (params.targetKind === "hq" &&
+        params.targetFundingNeed.reason === "none" &&
+        params.creditsAfterRun <
+          params.economyPosture.creditReservePolicy.currentCredits)) &&
     params.knownAccessState === "unknown" &&
     params.pathPassability === "reachable" &&
     params.creditsAfterRun >= 0
@@ -2844,13 +2873,24 @@ function runnerRunTargetFundingNeed(params: {
   const liquidCreditsSpent =
     params.creditsAfterRun <
     params.economyPosture.creditReservePolicy.currentCredits;
+  const knownPaidPath =
+    params.routeQuote.reachability === "guaranteed_access" &&
+    params.routeQuote.fundingGap === 0 &&
+    params.routeQuote.unknownIceCount === 0 &&
+    params.routeQuote.effects.length === 0 &&
+    (params.routeQuote.conditionalRiskReasons?.length ?? 0) === 0;
   const baseProtectedLiquidReserve =
     params.boundPostRunReserve ??
     (params.consumeCurrentGoalReserve ||
     !liquidCreditsSpent ||
     params.economyPosture.creditReservePolicy.phase === "opening"
       ? params.economyPosture.minimumCreditFloor
-      : params.economyPosture.desiredCreditReserve);
+      : knownPaidPath
+        ? Math.max(
+            params.economyPosture.minimumCreditFloor,
+            params.economyPosture.creditReservePolicy.emergencyReserve,
+          )
+        : params.economyPosture.desiredCreditReserve);
   const protectedLiquidReserve = Math.max(
     baseProtectedLiquidReserve,
     params.prerunReserveQuote.requiredCredits,
@@ -2987,6 +3027,8 @@ function runnerRdRunBurnsRemotePressureReserve(params: {
     params.pathPassability !== "reachable" ||
     params.creditsAfterRun >= policy.currentCredits ||
     policy.remotePressureReserveActive !== true ||
+    policy.remoteScoreThreat === "none" ||
+    policy.remoteScoreThreat === "possible" ||
     policy.reserveOverrides.includes("terminal_central_pressure")
   ) {
     return false;
@@ -2995,26 +3037,6 @@ function runnerRdRunBurnsRemotePressureReserve(params: {
     policy.liquidCredits < (policy.pressureRunwayTarget ?? 0) ||
     params.creditsAfterRun < (policy.remotePressureReserve ?? 0)
   );
-}
-
-function scoreForPayoff(payoff: RunnerAccessPayoff): number {
-  switch (payoff) {
-    case "agenda":
-      return 520;
-    case "score_threat":
-      return 260;
-    case "trash_affordable":
-    case "fresh":
-      return 180;
-    case "access_bonus":
-      return 140;
-    case "unknown":
-      return 60;
-    case "trash_unaffordable":
-      return -120;
-    case "known_low_value":
-      return -260;
-  }
 }
 
 function recommendationRank(
@@ -3092,6 +3114,7 @@ function installedRunPayoffForTarget(
   input: AiDecisionInput,
   targetKind: RunnerRunTargetKind,
   creditsAfterKnownPath: number,
+  hasPassedIceOnSuccess: boolean,
 ): RunnerInstalledRunPayoff {
   const values = {
     immediateAccessValue: 0,
@@ -3123,11 +3146,18 @@ function installedRunPayoffForTarget(
       continue;
     }
     const hint = AI_HINTS_BY_CARD.get(card.definitionId);
+    const virusTrigger = planningCardByDefinitionId(card.definitionId)?.engine
+      .virusCounter?.addOnSuccessfulRun;
     const contribution = hint
       ? installedRunPayoffContributionForHint(
           hint,
           targetKind,
           creditsAfterKnownPath,
+          virusTrigger === undefined ||
+            successfulRunVirusTriggerMatches(virusTrigger, {
+              targetKind,
+              hasPassedIce: hasPassedIceOnSuccess,
+            }),
         )
       : undefined;
     if (!contribution) continue;
@@ -3161,6 +3191,7 @@ function installedRunPayoffContributionForHint(
   hint: AiCardHint,
   targetKind: RunnerRunTargetKind,
   creditsAfterKnownPath: number,
+  canonicalCounterTriggerMatches: boolean,
 ): RunnerInstalledRunPayoff {
   const effects = hint.effects ?? [];
   const contribution: RunnerInstalledRunPayoff = {
@@ -3175,6 +3206,7 @@ function installedRunPayoffContributionForHint(
   };
   const successfulRunTriggerMatches = effects.some(
     (effect) =>
+      canonicalCounterTriggerMatches &&
       effect.kind === "persistent_counter_effect" &&
       effect.timing === "successful_run" &&
       effectScopeMatchesTarget(effect.scope, targetKind),
@@ -3251,7 +3283,8 @@ function installedRunPayoffContributionForHint(
     if (
       effect.kind === "persistent_counter_effect" &&
       effect.timing === "successful_run" &&
-      effectScopeMatchesTarget(effect.scope, targetKind)
+      effectScopeMatchesTarget(effect.scope, targetKind) &&
+      canonicalCounterTriggerMatches
     ) {
       contribution.futureSetupValue += 24;
       contribution.evidence.push(

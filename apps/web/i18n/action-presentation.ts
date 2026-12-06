@@ -18,6 +18,7 @@ const EN_ACTION_PRESENTATION_MESSAGES = {
   actionGainCredit: "Take credit",
   actionDrawCard: "Draw card",
   actionUseCardAbility: "Use card ability",
+  actionHiddenResourceTarget: "Hidden resource #{number}",
   actionBoostCardStrengthForRun:
     "{source}: give {target} +{amount} strength for this run",
   actionJackOut: "Jack out",
@@ -63,6 +64,10 @@ const EN_ACTION_PRESENTATION_MESSAGES = {
   actionInstallNormal: "Install normally",
   actionInstallWithProgramTrash: "Install with program replacement",
   actionPlay: "Play",
+  actionPlayGainCredits: "Gain {amount} credits",
+  actionPlayMeatDamage: "Do {amount} meat damage to the Runner",
+  actionPlayNetDamage: "Do {amount} net damage to the Runner",
+  actionPlayCoreDamage: "Do {amount} core damage to the Runner",
   actionVirusHandDraw: "Draw {count} {cards}",
   actionVirusHandDrawDetails:
     "Draw {count} {cards}. Then choose 1 card from your entire HQ and put it facedown on the bottom of R&D.",
@@ -73,6 +78,10 @@ const EN_ACTION_PRESENTATION_MESSAGES = {
   actionVirusHandIceTarget: "{card} · {server}, ICE {position}",
   actionVirusHandIceTargetShort: "{server} · ICE {position}",
   actionAdvance: "Advance",
+  actionAdvanceOneCounter: "Advance: +1 advancement counter",
+  actionAdvanceWithSources:
+    "Advance with {sources}: +{amount} advancement counters",
+  actionAdvanceSourcePosition: "{source} (position {position})",
   actionScore: "Score",
   actionRez: "Rez",
   actionRezWithX: "Rez with X={amount}",
@@ -202,6 +211,10 @@ const EN_ACTION_PRESENTATION_MESSAGES = {
   tooltipIceTransmutation:
     "Ice Transmutation gives this ICE +{amount} strength. Each of its own subroutines appears {multiplier} times in succession.",
   tooltipSubroutineTotal: "The total number of subroutines is {total}.",
+  tooltipAdditionalSubroutine:
+    "{source}: additional subroutine {positions}: {effect}.",
+  tooltipAdditionalSubroutines:
+    "{source}: {amount} additional subroutines ({positions}): {effect}.",
   scoreIceTransmutationTrigger: "On score",
   scoreIceTransmutationEffect:
     "The chosen rezzed ICE gains +1 strength and one copy of each of its own subroutines.",
@@ -241,7 +254,7 @@ const EN_ACTION_PRESENTATION_MESSAGES = {
     "{card}: trash to avoid 1 tag, then draw {draw} cards",
 
   choiceCorpHandArchiveRecovery:
-    "Overload: Pay 1 credit to return the trashed card to HQ",
+    "Overload: Pay {credits} {creditUnit} to return the trashed card to HQ",
   choicePromptTagToll:
     "Before the first access: pay {credits} {creditLabel} or take {tags} {tagLabel}. The run continues.",
   choiceTagTollPay: "Pay {amount} {credits}",
@@ -266,11 +279,13 @@ const EN_ACTION_PRESENTATION_MESSAGES = {
   choiceHqBottomUnselect:
     "Remove {card} from the selection (position {position})",
   choicePromptCorpHandArchiveRecovery:
-    "Overload the source and pay 1 credit to return this trashed card to HQ?",
+    "Overload the source and pay {credits} {creditUnit} to return this trashed card to HQ?",
 
   choiceDecline: "Decline",
   choiceBid: "Bid {amount} {credits}",
   choicePromptRunnerDrawTax: "City Surveillance: pay 1 credit or take 1 tag?",
+  choicePromptRunStartExposure:
+    "Expose {count} unrezzed ice for {credits} credit(s) and put the source into maintenance, or decline",
   choicePromptGenericSelectCards: "Select cards",
   choicePromptUniqueCleanup: "Choose the Unique copy to keep; trash the others",
   choiceUniqueKeepCopy: "{card}: keep copy {amount}",
@@ -281,11 +296,12 @@ const EN_ACTION_PRESENTATION_MESSAGES = {
     "Several effects are due at the start of your turn. Which should resolve next?",
   choiceTriggerNextEffect: "Resolve effect",
   turnStartOrderPreferenceTitle: "Start-of-turn order",
-  turnStartOrderFirst: "Always first",
-  turnStartOrderLast: "Always last",
+  turnStartOrderFirst: "Before",
+  turnStartOrderAny: "Any order",
+  turnStartOrderLast: "After",
   turnStartOrderAsk: "Ask each time",
   turnStartOrderPreferenceHelp:
-    "Remembered for this copy in this game on this device. You choose the order when effects have the same priority. Targets and payments remain your choice.",
+    "For this copy in this game on this device: Before → Any order → Ask each time → After. Automatic groups use a fixed order. Targets, payments and optional decisions remain your choice.",
   turnStartOrderStorageError:
     "The order preference could not be loaded or saved. Automatic ordering is paused; you can choose effects manually.",
   turnStartOrderReset: "Reset saved order",
@@ -549,7 +565,7 @@ const DE_ACTION_PRESENTATION_MESSAGES: Record<
   string
 > = {
   choicePromptDelayedInstallDestination:
-    "The Shell Traders: Installationsziel für das Programm wählen",
+    "Die Muschelhändler: Installationsziel für das Programm wählen",
   choiceInstallInMemory:
     "Im Programmspeicher installieren (bei Bedarf Programme trashen)",
   choiceInstallOnHost: "Auf {card} installieren",
@@ -564,6 +580,7 @@ const DE_ACTION_PRESENTATION_MESSAGES: Record<
   actionGainCredit: "Credit nehmen",
   actionDrawCard: "Karte ziehen",
   actionUseCardAbility: "Kartenfähigkeit nutzen",
+  actionHiddenResourceTarget: "Verdeckte Ressource #{number}",
   actionBoostCardStrengthForRun:
     "{source}: {target} für diesen Run +{amount} Stärke geben",
   actionJackOut: "Run abbrechen (Jack-out)",
@@ -611,6 +628,10 @@ const DE_ACTION_PRESENTATION_MESSAGES: Record<
   actionInstallNormal: "Normal installieren",
   actionInstallWithProgramTrash: "Mit Programmtrash installieren",
   actionPlay: "Spielen",
+  actionPlayGainCredits: "Erhalte {amount} Credits",
+  actionPlayMeatDamage: "Verursache beim Runner {amount} Körperschaden",
+  actionPlayNetDamage: "Verursache beim Runner {amount} Netzschaden",
+  actionPlayCoreDamage: "Verursache beim Runner {amount} Hirnschaden",
   actionVirusHandDraw: "Ziehe {count} {cards}",
   actionVirusHandDrawDetails:
     "Ziehe {count} {cards}. Wähle danach 1 Karte aus deinem gesamten HQ und lege sie verdeckt ganz unter R&D.",
@@ -621,6 +642,10 @@ const DE_ACTION_PRESENTATION_MESSAGES: Record<
   actionVirusHandIceTarget: "{card} · {server}, ICE {position}",
   actionVirusHandIceTargetShort: "{server} · ICE {position}",
   actionAdvance: "Ausbauen",
+  actionAdvanceOneCounter: "Entwickeln: +1 Entwicklungsmarker",
+  actionAdvanceWithSources:
+    "Entwickeln mit {sources}: +{amount} Entwicklungsmarker",
+  actionAdvanceSourcePosition: "{source} (Position {position})",
   actionScore: "Scoren",
   actionRez: "Rezzen",
   actionRezWithX: "Mit X={amount} rezzen",
@@ -752,6 +777,10 @@ const DE_ACTION_PRESENTATION_MESSAGES: Record<
   tooltipIceTransmutation:
     "Ice Transmutation gibt diesem ICE +{amount} Stärke. Jede eigene Subroutine steht {multiplier}-mal direkt hintereinander.",
   tooltipSubroutineTotal: "Die Gesamtzahl der Subroutinen beträgt {total}.",
+  tooltipAdditionalSubroutine:
+    "{source}: zusätzliche Subroutine {positions}: {effect}.",
+  tooltipAdditionalSubroutines:
+    "{source}: {amount} zusätzliche Subroutinen ({positions}): {effect}.",
   scoreIceTransmutationTrigger: "Wertung",
   scoreIceTransmutationEffect:
     "Das gewählte gerezzte ICE erhält +1 Stärke und eine Kopie jeder eigenen Subroutine.",
@@ -791,7 +820,7 @@ const DE_ACTION_PRESENTATION_MESSAGES: Record<
     "{card}: trashen, um 1 Tag zu vermeiden, dann {draw} Karten ziehen",
 
   choiceCorpHandArchiveRecovery:
-    "Überlastung: 1 Credit zahlen, um die getrashte Karte nach HQ zu nehmen",
+    "Überlastung: {credits} {creditUnit} zahlen, um die getrashte Karte nach HQ zu nehmen",
   choicePromptTagToll:
     "Vor dem ersten Zugriff: {credits} {creditLabel} bezahlen oder {tags} {tagLabel} nehmen. Der Run geht weiter.",
   choiceTagTollPay: "{amount} {credits} bezahlen",
@@ -816,12 +845,14 @@ const DE_ACTION_PRESENTATION_MESSAGES: Record<
   choiceHqBottomUnselect:
     "{card} aus der Auswahl entfernen (Position {position})",
   choicePromptCorpHandArchiveRecovery:
-    "Die Quelle überlasten und 1 Credit zahlen, um diese getrashte Karte nach HQ zu nehmen?",
+    "Die Quelle überlasten und {credits} {creditUnit} zahlen, um diese getrashte Karte nach HQ zu nehmen?",
 
   choiceDecline: "Ablehnen",
   choiceBid: "{amount} {credits} bieten",
   choicePromptRunnerDrawTax:
-    "City Surveillance: 1 Credit zahlen oder 1 Tag nehmen?",
+    "Stadtüberwachung: 1 Credit zahlen oder 1 Tag nehmen?",
+  choicePromptRunStartExposure:
+    "{count} ungerezzte ICE für {credits} Credit(s) aufdecken und die Quelle in Wartung versetzen, oder verzichten",
   choicePromptGenericSelectCards: "Karten auswählen",
   choicePromptUniqueCleanup:
     "Unique-Kopie zum Behalten wählen; die übrigen werden getrasht",
@@ -833,11 +864,12 @@ const DE_ACTION_PRESENTATION_MESSAGES: Record<
     "Mehrere Effekte werden zu Beginn deines Zugs ausgelöst. Welcher soll als Nächstes aufgelöst werden?",
   choiceTriggerNextEffect: "Effekt auslösen",
   turnStartOrderPreferenceTitle: "Reihenfolge am Zugbeginn",
-  turnStartOrderFirst: "Immer zuerst",
-  turnStartOrderLast: "Immer zuletzt",
+  turnStartOrderFirst: "Vorher",
+  turnStartOrderAny: "Egal",
+  turnStartOrderLast: "Nachher",
   turnStartOrderAsk: "Jedes Mal fragen",
   turnStartOrderPreferenceHelp:
-    "Gilt für diese Kopie in dieser Partie auf diesem Gerät. Bei gleichem Vorrang bestimmst du die Reihenfolge. Ziele und Zahlungen wählst du weiterhin selbst.",
+    "Für diese Kopie in dieser Partie auf diesem Gerät: Vorher → Egal → Jedes Mal fragen → Nachher. Automatische Gruppen verwenden eine feste Reihenfolge. Ziele, Zahlungen und Verzicht wählst du weiterhin selbst.",
   turnStartOrderStorageError:
     "Die Reihenfolge konnte nicht geladen oder gespeichert werden. Die automatische Auswahl ist angehalten; du kannst Effekte manuell wählen.",
   turnStartOrderReset: "Gespeicherte Reihenfolge zurücksetzen",
@@ -851,19 +883,19 @@ const DE_ACTION_PRESENTATION_MESSAGES: Record<
     "Wähle ein installiertes Runner-Programm zum Trashen.",
   choicePromptGenericBidAmount: "Betrag auswählen",
   choicePromptClassicRunnerBidWithoutBaseLink:
-    "Keine passende Base-Link-Karte für diesen Trace gewählt. Im Classic-Profil brauchst du ihre Link-Fähigkeit, um Credits einzusetzen. Deshalb kannst du hier nur 0 Credits bieten.",
+    "Keine passende Basis-Link-Karte für diesen Trace gewählt. Im Classic-Profil brauchst du ihre Link-Fähigkeit, um Credits einzusetzen. Deshalb kannst du hier nur 0 Credits bieten.",
   choicePromptGenericSelectOption: "Option auswählen",
   choicePromptGenericConfirm: "Entscheidung bestätigen",
   choicePromptRunnerDrawTaxRez:
-    "City Surveillance unmittelbar vor dem Ziehen rezzen?",
-  choicePromptAccessAbility: "Access-Fähigkeit auflösen",
-  choicePromptAardvarkRez: "Aardvark rezzen und Worm trashen?",
-  choicePromptAdvancementMove: "Advancement-Counter bewegen",
-  choicePromptAdvancementPlacement: "Advancement-Counter legen",
+    "Stadtüberwachung unmittelbar vor dem Ziehen rezzen?",
+  choicePromptAccessAbility: "Zugriffsfähigkeit auflösen",
+  choicePromptAardvarkRez: "Erdferkel rezzen und Worm trashen?",
+  choicePromptAdvancementMove: "Entwicklungsmarker bewegen",
+  choicePromptAdvancementPlacement: "Entwicklungsmarker legen",
   choicePromptBlackIceOrBadPublicity:
-    "Black ICE derezzen oder 2 Bad Publicity erhalten?",
+    "Black ICE derezzen oder 2 Schlechte Publicity erhalten?",
   choicePromptCorpEconomyCreditChoice:
-    "1 Credit nehmen oder 2 Credits auf eine Economy-Karte legen?",
+    "1 Credit nehmen oder 2 Credits auf eine Einkommenskarte legen?",
   choicePromptCorpStartRez: "Karte am Beginn des Zuges rezzen?",
   choicePromptCorpScoredIceInstall:
     "Optional: Ein ICE aus HQ auf einem weiteren Datenfort installieren.",
@@ -890,44 +922,45 @@ const DE_ACTION_PRESENTATION_MESSAGES: Record<
   choicePromptCounterPrevention: "Virus-Counter vermeiden?",
   choicePromptCrashDraw: "Crash Everett: gezogene Karte wählen",
   choicePromptCreditLossSpend: "Betrag für den Credit-Verlust wählen",
-  choicePromptDamagePrevention: "Damage-Prevention wählen",
+  choicePromptDamagePrevention: "Schadensverhinderung wählen",
   choicePromptTrashPrevention: "Trashverhinderung wählen",
   choicePromptTrashPreventionTargets:
     "Bedrohte installierte Karten zum Schutz auswählen",
   choiceProtectWithOverload:
     "{card}: {credits} {creditUnit} zahlen und überlasten, um ein anderes bedrohtes Programm zu schützen",
-  choicePromptDamageReplacement: "Damage-Replacement wählen",
+  choicePromptDamageReplacement: "Ersatz für den Schaden wählen",
   choicePromptDelayedSuccess: "{card}: ICE aus HQ einsetzen?",
-  choicePromptExposeFort: "Remote zum Exposen wählen",
-  choicePromptExposePrevention: "Expose verhindern?",
+  choicePromptExposeFort: "Fort zum Aufdecken wählen",
+  choicePromptExposePrevention: "Aufdecken verhindern?",
   choicePromptExtraDraw: "Zusätzliche Karte ziehen?",
-  choicePromptFreeRezIce: "Priority Requisition: ICE kostenlos rezzen",
-  choicePromptGypsyReveal: "Gypsy Schedule Analyzer: R&D aufdecken",
+  choicePromptFreeRezIce: "Priorisierte Anforderung: ICE kostenlos rezzen",
+  choicePromptGypsyReveal: "Gypsy-Zeitplananalyse: R&D aufdecken",
   choicePromptHiddenResourceAfterMeatDamage:
-    "Hidden Resource nach Meat Damage nutzen?",
+    "Verdeckte Ressource nach Fleischschaden nutzen?",
   choicePromptIncubatorTransform:
-    "Incubator: Virus-Counter zum Verdoppeln wählen",
+    "Brutkasten: Virus-Counter zum Verdoppeln wählen",
   choicePromptInvestmentFirmRedirect:
-    "Wie viele der {amount} Credits zu Investment Firm umleiten?",
-  choicePromptJackOutAfterRez: "Nach dem Rez jack-outen?",
+    "Wie viele der {amount} Credits zur Investmentgesellschaft umleiten?",
+  choicePromptJackOutAfterRez: "Nach dem Rez ausjacken?",
   choicePromptPaidSourceReturn: "Quelle auf die Hand zurücknehmen?",
-  choicePromptPdcaDamageReplacement: "Please Don't Choke Anyone nutzen?",
-  choicePromptPlayfulAiSplit: "Playful AI: Würfelergebnis aufteilen",
+  choicePromptPdcaDamageReplacement: "„Bitte niemanden würgen“ nutzen?",
+  choicePromptPlayfulAiSplit: "Verspielte KI: Würfelergebnis aufteilen",
   choicePromptRdCut: "Karten vor dem Zugriff unter R&D legen",
   choicePromptResourceTrashForCredits:
     "Andere installierte Karte trashen und 2 Credits nehmen?",
   choicePromptReviewCard: "Karte ansehen",
   choicePromptReviewInstalledCorpCards: "Installierte Korp-Karten ansehen",
   choicePromptRezOrTrashIce: "Gewähltes ICE rezzen oder trashen?",
-  choicePromptRunBitSpend: "Run-Bit-Ausgabe ansagen",
-  choicePromptSatelliteMonitors: "Satellite-Monitors-Würfelserie ausführen?",
+  choicePromptRunBitSpend: "Ausgabe von Credits für den Run ansagen",
+  choicePromptSatelliteMonitors:
+    "Satellitenüberwachung: Würfelserie ausführen?",
   choicePromptSecurityPurgeTargets:
-    "Security Purge: Zielserver für die aufgedeckten ICE wählen",
+    "Sicherheitssäuberung: Zielserver für die aufgedeckten ICE wählen",
   choicePromptSetupMulligan: "Über die Starthand entscheiden",
   choicePromptShuffleGrip:
     "{card}: Runner-Hand in den Stack mischen und neu ziehen lassen?",
   choicePromptStartRunRedirect: "Run umlenken?",
-  choicePromptTraceBaseLink: "Base-Link-Karte für den Trace nutzen?",
+  choicePromptTraceBaseLink: "Basis-Link-Karte für den Trace nutzen?",
   choicePromptTraceStartBoost:
     "Vor den Zahlungen überlasten und die Basisstärke dieses Traces erhöhen?",
   choiceKeepTraceSource: "Aktiv lassen; diesen Trace nicht verstärken",
@@ -986,11 +1019,11 @@ const DE_ACTION_PRESENTATION_MESSAGES: Record<
   choiceContinueTrace: "Quelle behalten; Trace regulär fortsetzen",
   choiceFailTraceWithCard:
     "{card}: trashen und Trace endgültig erfolglos beenden",
-  choicePromptTraceCorpPayment: "Zahlungsquellen für den Trace-Bid wählen",
-  choicePromptTracePostBidLink: "Post-Bid-Link-Fähigkeit nutzen?",
-  choicePromptTraceSuccessCancel: "Erfolgreichen Trace-Effekt canceln?",
+  choicePromptTraceCorpPayment: "Zahlungsquellen für das Trace-Gebot wählen",
+  choicePromptTracePostBidLink: "Link-Fähigkeit nach dem Gebot nutzen?",
+  choicePromptTraceSuccessCancel: "Erfolgreichen Trace-Effekt aufheben?",
   choicePromptVacuumLink:
-    "Vacuum Link: Run vom bestimmten ICE fortsetzen oder jack-outen?",
+    "Vakuumverbindung: Run vom bestimmten ICE fortsetzen oder ausjacken?",
   choicePayOneCredit: "1 Credit zahlen",
   choiceTakeOneTag: "1 Tag nehmen",
   choiceRezCardForCredits: "{card} für {amount} {credits} rezzen",
@@ -1003,14 +1036,14 @@ const DE_ACTION_PRESENTATION_MESSAGES: Record<
   choiceReplaceDamage: "{amount} Schaden ersetzen",
   choiceDoNotRedirectCredits: "Keine Credits umleiten",
   choiceRedirectCredits:
-    "{amount} umleiten; {total} Credits auf jede Investment Firm legen",
+    "{amount} umleiten; {total} Credits auf jede Investmentgesellschaft legen",
   choiceDerezCard: "{card} derezzen",
-  choiceTakeBadPublicity: "{amount} Bad Publicity erhalten",
+  choiceTakeBadPublicity: "{amount} Schlechte Publicity erhalten",
   choiceUseHiddenResource: "{card}: Korp wirft {amount} {cards} aus HQ ab",
   choiceTakeOneCredit: "1 Credit nehmen",
   choicePlaceCreditsOnEconomyCard:
-    "2 Credits auf Economy-Quelle {number} legen",
-  choicePreventExposeWithCard: "{card}: Expose verhindern",
+    "2 Credits auf Einkommensquelle {number} legen",
+  choicePreventExposeWithCard: "{card}: Aufdecken verhindern",
   choiceRezCard: "{card} rezzen",
   choiceRunStartOverload:
     "{server} ICE {position} · {card} überlasten: alle {count} anderen ICE erhalten für diesen Run +{amount} Stärke",
@@ -1032,21 +1065,21 @@ const DE_ACTION_PRESENTATION_MESSAGES: Record<
   choiceResolveDiceSeries: "Würfelserie ausführen",
   choiceContinueFromDesignatedIce: "Run vom bestimmten ICE fortsetzen",
   choiceJackOut: "Ausjacken",
-  choiceRezAardvark: "Aardvark rezzen",
-  choiceShuffleRunnerGrip: "Runner-Grip mischen und nachziehen lassen",
+  choiceRezAardvark: "Erdferkel rezzen",
+  choiceShuffleRunnerGrip: "Runner-Hand mischen und nachziehen lassen",
   choiceSelectIce: "{card} wählen",
   choiceCutCards: "{amount} {cards} unter R&D legen",
-  choiceUseBaseLinkCard: "{card}: Base Link {amount} nutzen",
+  choiceUseBaseLinkCard: "{card}: Basis-Link {amount} nutzen",
   choiceUsePostBidLinkCard: "{card}: +{amount} Link",
-  choiceCancelTraceWithCard: "{card}: Trace-Effekt canceln",
-  choiceDoNotCancelTrace: "Trace-Effekt nicht canceln",
-  choiceDoNotUseBaseLink: "Keine Base-Link-Karte nutzen",
-  choiceDoNotUsePostBidLink: "Keine Post-Bid-Link-Fähigkeit nutzen",
-  choiceNoAdvancementCounters: "Keine Advancement-Counter bewegen",
+  choiceCancelTraceWithCard: "{card}: Trace-Effekt aufheben",
+  choiceDoNotCancelTrace: "Trace-Effekt nicht aufheben",
+  choiceDoNotUseBaseLink: "Keine Basis-Link-Karte nutzen",
+  choiceDoNotUsePostBidLink: "Keine Link-Fähigkeit nach dem Gebot nutzen",
+  choiceNoAdvancementCounters: "Keine Entwicklungsmarker bewegen",
   choiceMoveAdvancementCounters:
-    "{amount} Advancement-Counter von {source} auf {target} bewegen",
+    "{amount} Entwicklungsmarker von {source} auf {target} bewegen",
   choicePlaceAdvancementCounters:
-    "{amount} Advancement-Counter auf {target} legen",
+    "{amount} Entwicklungsmarker auf {target} legen",
   choicePlaceAdvancementCountersSplit:
     "{firstAmount} auf {firstTarget} und {secondAmount} auf {secondTarget} legen",
   choicePreventDamageWithCard: "{card}: {amount} Schaden verhindern",
@@ -1055,9 +1088,9 @@ const DE_ACTION_PRESENTATION_MESSAGES: Record<
   choiceIncreaseDamageWithCard: "{card}: Schaden um {amount} erhöhen",
   choiceDoNotPrevent: "Nicht verhindern",
   choiceAllowMeatDamage:
-    "{creditsAmount} {credits} zahlen: {damageAmount} Meat Damage durchlassen",
+    "{creditsAmount} {credits} zahlen: {damageAmount} Fleischschaden durchlassen",
   choiceUseCard: "{card} nutzen",
-  choiceRunBitAmount: "{amount} Run-Bits ausgeben",
+  choiceRunBitAmount: "{amount} Credits für den Run ausgeben",
   choiceReplaceNoDamage: "Keinen Schaden ersetzen",
   choiceUsePdcaCounters: "{amount} Schaden durch PDCA-Counter ersetzen",
   choicePutCardOnTop: "{card} oben auf den Stack legen",
@@ -1074,8 +1107,8 @@ const DE_ACTION_PRESENTATION_MESSAGES: Record<
   choiceReceiveTag: "Tag erhalten",
   choiceAllowTrash: "Trashen zulassen",
   choiceDoNotIncrease: "Schaden nicht erhöhen",
-  choiceAllowPrevention: "Prevention wirken lassen",
-  choiceCancelPrevention: "1 Agenda-Punkt zahlen und Prevention canceln",
+  choiceAllowPrevention: "Verhinderung wirken lassen",
+  choiceCancelPrevention: "1 Agendapunkt zahlen und Verhinderung aufheben",
   choiceSelectProtectedCards: "{card}: geschützte Karten auswählen",
   choicePlayCard: "{card} spielen",
   choiceTriggerCard: "{card} auslösen",
@@ -1119,6 +1152,7 @@ const FR_ACTION_PRESENTATION_MESSAGES: Record<
   actionGainCredit: "Prendre un crédit",
   actionDrawCard: "Piocher une carte",
   actionUseCardAbility: "Utiliser la capacité de la carte",
+  actionHiddenResourceTarget: "Ressource cachée n°{number}",
   actionBoostCardStrengthForRun:
     "{source} : donner +{amount} de force à {target} pour ce piratage",
   actionJackOut: "Déconnecter",
@@ -1165,6 +1199,10 @@ const FR_ACTION_PRESENTATION_MESSAGES: Record<
   actionInstallNormal: "Installer normalement",
   actionInstallWithProgramTrash: "Effacer des programmes et installer",
   actionPlay: "Jouer",
+  actionPlayGainCredits: "Gagner {amount} crédits",
+  actionPlayMeatDamage: "Infliger {amount} dégâts physiques au Runner",
+  actionPlayNetDamage: "Infliger {amount} dégâts réseau au Runner",
+  actionPlayCoreDamage: "Infliger {amount} dégâts cérébraux au Runner",
   actionVirusHandDraw: "Piocher {count} {cards}",
   actionVirusHandDrawDetails:
     "Piochez {count} {cards}. Choisissez ensuite 1 carte dans l’ensemble de votre QG et placez-la face cachée tout en dessous de R&D.",
@@ -1175,6 +1213,10 @@ const FR_ACTION_PRESENTATION_MESSAGES: Record<
   actionVirusHandIceTarget: "{card} · {server}, glace {position}",
   actionVirusHandIceTargetShort: "{server} · glace {position}",
   actionAdvance: "Avancer",
+  actionAdvanceOneCounter: "Développer : +1 marqueur de développement",
+  actionAdvanceWithSources:
+    "Développer avec {sources} : +{amount} marqueurs de développement",
+  actionAdvanceSourcePosition: "{source} (position {position})",
   actionScore: "Valider",
   actionRez: "Activer",
   actionRezWithX: "Activer avec X={amount}",
@@ -1306,6 +1348,10 @@ const FR_ACTION_PRESENTATION_MESSAGES: Record<
   tooltipIceTransmutation:
     "Ice Transmutation donne +{amount} en force à cette glace. Chacune de ses propres routines apparaît {multiplier} fois de suite.",
   tooltipSubroutineTotal: "Le nombre total de routines est de {total}.",
+  tooltipAdditionalSubroutine:
+    "{source} : routine supplémentaire {positions} : {effect}.",
+  tooltipAdditionalSubroutines:
+    "{source} : {amount} routines supplémentaires ({positions}) : {effect}.",
   scoreIceTransmutationTrigger: "Score",
   scoreIceTransmutationEffect:
     "La glace activée choisie gagne +1 en force et une copie de chacune de ses propres routines.",
@@ -1346,7 +1392,7 @@ const FR_ACTION_PRESENTATION_MESSAGES: Record<
     "{card} : effacer pour éviter 1 tag, puis piocher {draw} cartes",
 
   choiceCorpHandArchiveRecovery:
-    "Surcharge : payer 1 crédit pour reprendre la carte effacée en QG",
+    "Surcharge : payer {credits} {creditUnit} pour reprendre la carte effacée en QG",
   choicePromptTagToll:
     "Avant le premier accès : payer {credits} {creditLabel} ou recevoir {tags} {tagLabel}. Le piratage continue.",
   choiceTagTollPay: "Payer {amount} {credits}",
@@ -1371,12 +1417,14 @@ const FR_ACTION_PRESENTATION_MESSAGES: Record<
   choiceHqBottomUnselect:
     "Retirer {card} de la sélection (position {position})",
   choicePromptCorpHandArchiveRecovery:
-    "Surcharger la source et payer 1 crédit pour reprendre cette carte effacée en QG ?",
+    "Surcharger la source et payer {credits} {creditUnit} pour reprendre cette carte effacée en QG ?",
 
   choiceDecline: "Refuser",
   choiceBid: "Miser {amount} {credits}",
   choicePromptRunnerDrawTax:
     "City Surveillance : payer 1 crédit ou prendre 1 tag ?",
+  choicePromptRunStartExposure:
+    "Exposer {count} glaces non activées pour {credits} crédit(s) et mettre la source en maintenance, ou renoncer",
   choicePromptGenericSelectCards: "Choisir des cartes",
   choicePromptUniqueCleanup:
     "Choisir l’exemplaire Unique à conserver ; détruire les autres",
@@ -1388,11 +1436,12 @@ const FR_ACTION_PRESENTATION_MESSAGES: Record<
     "Plusieurs effets se déclenchent au début de votre tour. Lequel résoudre ensuite ?",
   choiceTriggerNextEffect: "Résoudre l’effet",
   turnStartOrderPreferenceTitle: "Ordre de début de tour",
-  turnStartOrderFirst: "Toujours en premier",
-  turnStartOrderLast: "Toujours en dernier",
+  turnStartOrderFirst: "Avant",
+  turnStartOrderAny: "Peu importe",
+  turnStartOrderLast: "Après",
   turnStartOrderAsk: "Demander à chaque fois",
   turnStartOrderPreferenceHelp:
-    "Mémorisé pour cet exemplaire dans cette partie sur cet appareil. En cas de priorité identique, vous choisissez l’ordre. Vous choisissez toujours les cibles et les paiements.",
+    "Pour cet exemplaire dans cette partie sur cet appareil : Avant → Peu importe → Demander à chaque fois → Après. Les groupes automatiques suivent un ordre fixe. Vous choisissez toujours les cibles, les paiements et les renoncements.",
   turnStartOrderStorageError:
     "Impossible de charger ou d’enregistrer l’ordre. Le choix automatique est suspendu ; vous pouvez choisir les effets manuellement.",
   turnStartOrderReset: "Réinitialiser l’ordre enregistré",

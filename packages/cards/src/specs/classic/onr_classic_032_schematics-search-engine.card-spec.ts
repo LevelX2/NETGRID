@@ -3,9 +3,7 @@ import { capabilityKey, cardDefinitionId, type CardSpec } from "../..";
 export const cardSpec = {
   schemaVersion: "card-spec-v1",
   identity: {
-    cardDefinitionId: cardDefinitionId(
-      36,
-    ),
+    cardDefinitionId: cardDefinitionId(36),
     title: "Schematics Search Engine",
     side: "runner",
     cardType: "program",
@@ -14,6 +12,13 @@ export const cardSpec = {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
       "Whenever you access cards from HQ, expose all of the Corp's installed cards.",
+    localizations: {
+      de: {
+        title: "Bauplan-Suchmaschine",
+        rulesText:
+          "Immer wenn du auf Karten in HQ zugreifst, exponiere alle installierten Karten der Korp.",
+      },
+    },
   },
   rules: {
     schemaVersion: "card-rules-v1",

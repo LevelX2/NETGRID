@@ -42,6 +42,13 @@ ausführbare Gates als führend.
   `docs/architecture/card-rules/card-authoring-sources.json`. Die zur Phase
   passenden Originalquellen lesen; Regeln und Werte führen die aktuellen
   CardSpecs, Rahmen und Satz die dort benannten gemeinsamen Renderquellen.
+- Neue Bildfamilien über `scripts/card-image-manifests.json` deklarieren und
+  mit `corepack pnpm assets:render <Bildfamilie>` vollständig erzeugen, prüfen
+  und einbinden. Nach separater Produktion `corepack pnpm assets:activate`
+  verwenden. `packages/runtime-data/src/display-assets.ts` wird dabei erst
+  nach erfolgreicher Vollständigkeitsprüfung atomar erzeugt; keine manuellen
+  Bildmanifest-Importe ergänzen. Den Ablauf führt
+  `docs/architecture/card-asset-retention-2026-07-10.md`.
 
 ## Coordinator und Rollenrouting
 
@@ -145,9 +152,17 @@ Bedarf zurückgesetzt oder auf den aktuellen Stand gebracht.
 ## Git und lokale Artefakte
 
 - `main` ist der lokale Integrationsbranch.
-- Arbeiten auf `main` ist erlaubt, wenn die Änderung klein und nicht kollisionskritisch ist.
+- Codeänderungen und zugehörige Regel-/Testanpassungen werden in einem eigenen
+  Worktree umgesetzt. Eine abgeschlossene Korrektur wird erst nach
+  ausdrücklicher Nutzerfreigabe nach `main` übertragen. Ein Umsetzungsauftrag
+  allein erteilt keine Integrationsfreigabe.
 - Neue oder ergänzte Activity-Pakete unter `docs/activities/` werden direkt im primären `main`-Checkout angelegt und committed. Dafür wird kein Worktree verwendet, außer der Nutzer verlangt für genau diese Activity-Arbeit ausdrücklich einen Worktree.
 - Bei erwarteter Parallelität auf derselben Datei oder potenziellen Kollisionen arbeitet der Thread mit einem separaten Branch mit Präfix `codex/` (z. B. für mehrere aktive Änderungsstränge).
+- Neue NETGRID-Worktrees werden immer unter
+  `C:\Projekte\NETGRID-worktrees\<Arbeitsname>` angelegt. Der Zielpfad ist
+  vor jedem manuellen oder toolgestützten Anlegen ausdrücklich zu setzen;
+  das gilt auch für Worker- und Produktions-Worktrees. Ein abweichender
+  Ablageort erfordert einen ausdrücklichen Nutzerauftrag.
 - Andere Threads dürfen bereits eigene Commit-Stände haben; wir richten den Fokus auf Konflikte gezielt im Integrationspunkt (`main`) aus.
 - Remote `origin` ist konfiguriert; Pushes, Pull Requests und Remote-Integrationen erfolgen nur auf Nutzerwunsch oder über die dafür vorgesehenen Abschluss-/GitHub-Workflows.
 - Lokale Laufzeitdaten, SQLite-Dateien, temporäre Daten, Build-Artefakte, Caches und Secrets werden nicht versioniert.
@@ -186,6 +201,32 @@ Bedarf zurückgesetzt oder auf den aktuellen Stand gebracht.
 - Entfernte Dateien und gewonnene Regeln im Abschluss knapp benennen;
   Referenzen und Diff prüfen. Tests nur ausführen, wenn ausführbare Quellen,
   Fixtures, Consumer oder deren Verträge betroffen sind.
+
+### Nicht löschbare Reste übergeben
+
+- Kann ein Job nachweislich nicht mehr benötigte eigene Dateien oder
+  Verzeichnisse nicht entfernen, trägt er sie vor seinem Abschluss in die
+  zentrale UTF-8-Textdatei
+  `C:\Projekte\NETGRID\data\local\workspace-cleanup\pending-deletions.txt`
+  ein. Das gilt auch bei Dateisperren, fehlenden Rechten oder einer Ablehnung
+  durch die automatische Freigabeprüfung. Alle Chats und Worktrees verwenden
+  diese Datei im primären Checkout; fehlt sie, wird sie angelegt.
+- Jeder Eintrag nennt Datum, absoluten Zielpfad, zugehörigen Chat oder Job,
+  den Grund der Entbehrlichkeit, vorhandene Abschluss-/Integrationsnachweise,
+  den genauen Löschblocker und die noch nötige Prüfung. Bestehende fremde
+  Einträge bleiben erhalten; derselbe Zielpfad wird ergänzt statt dupliziert.
+  Die lokale Übergabeliste wird nicht versioniert und selbst nicht als
+  temporärer Löschkandidat behandelt.
+- Der tägliche Bereinigungsjob liest diese Liste zusätzlich zur aktuellen
+  Bestandsaufnahme. Er prüft Bedarf, Eigentümer, Integration, Prozesse,
+  Schutzpfade und Abhängigkeitslinks erneut. Eindeutig nicht mehr benötigte,
+  ungeschützte Reste löscht er nach dieser Prüfung selbstständig; eine erneute
+  Nachfrage beim Nutzer ist dafür nicht nötig. Ein Listeneintrag ersetzt den
+  aktuellen Nachweis nicht und hebt keine Schutzregel oder abgelehnte
+  Werkzeugfreigabe auf. Erst nach geprüfter vollständiger Löschung oder
+  nachgewiesenem vorherigem Fehlen wird ein Eintrag ausgetragen. Bei
+  Teillöschungen, offenen Blockern oder geschützten Zielen bleibt der Rest
+  mit aktuellem Prüfdatum und konkretem Grund in der Liste.
 
 ## Testbetrieb
 

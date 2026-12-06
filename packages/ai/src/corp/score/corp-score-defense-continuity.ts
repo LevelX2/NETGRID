@@ -28,7 +28,7 @@ export function corpResidentScoreProjectIdentities(
   previous: ResidentPlanPortfolio | undefined,
   input: AiDecisionInput,
 ): ReadonlyMap<string, string> {
-  const identities = new Map<string, string>();
+  const projectsByRoute = new Map<string, Set<string>>();
   for (const campaign of previous?.campaigns ?? []) {
     const origin = campaign.origin;
     if (
@@ -40,7 +40,7 @@ export function corpResidentScoreProjectIdentities(
       !input.playerView.servers.some(
         (server) =>
           server.id === origin.targetServerId &&
-          server.root.some(
+          [...server.root, ...input.playerView.own.gripOrHq].some(
             (card) =>
               card.known &&
               card.type === "agenda" &&
@@ -53,8 +53,27 @@ export function corpResidentScoreProjectIdentities(
       origin.targetCardInstanceId,
       origin.targetServerId,
     );
-    const existing = identities.get(key);
-    if (existing !== undefined && existing !== campaign.identity.objectiveKey)
+    const projects = projectsByRoute.get(key) ?? new Set<string>();
+    projects.add(campaign.identity.objectiveKey);
+    projectsByRoute.set(key, projects);
+  }
+  const identities = new Map<string, string>();
+  const binding = corpResidentScoreDefenseBinding(
+    previous,
+    input,
+    (_input, card) => card.known && card.type === "agenda",
+  );
+  for (const [key, projects] of projectsByRoute) {
+    // The executing Score root owns its exact agenda/fort binding. Other
+    // draft campaigns are retired by campaign reconciliation after install.
+    const boundProject =
+      binding &&
+      corpScoreRouteIdentityKey(binding.agendaInstanceId, binding.serverId) ===
+        key &&
+      projects.has(binding.projectId)
+        ? binding.projectId
+        : undefined;
+    if (projects.size !== 1 && boundProject === undefined)
       throw new PlanResolutionFailure("invalid_plan_identity", {
         side: input.side,
         stateVersion: input.playerView.stateVersion,
@@ -62,9 +81,9 @@ export function corpResidentScoreProjectIdentities(
         legalActionTypes: input.legalActions.map((action) => action.type),
         owner: "plan_module",
         removalCondition:
-          "Bind a single score campaign identity to the exact installed agenda and fort.",
+          "Bind a single score campaign identity or an exact resident Score owner to the visible agenda and fort.",
       });
-    identities.set(key, campaign.identity.objectiveKey);
+    identities.set(key, boundProject ?? [...projects][0]!);
   }
   return identities;
 }

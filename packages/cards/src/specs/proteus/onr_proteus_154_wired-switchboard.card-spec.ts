@@ -11,15 +11,30 @@ export const cardSpec = {
   text: {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
-      "[T]: +3 link. Use this ability only after you and the Corp have revealed how much each of you spent on the trace attempt. Hidden resources are installed face down, but are put into the heap face up.",
+      "[T]: +3 link. Use this ability only after you and the Corp have revealed how much each of you spent on the trace attempt.\n\n(Hidden resources are installed face down and enter the heap face up.)",
     capabilityText: [
       {
         capabilityKey: capabilityKey(
           "trace_post_bid_trash_source_link_plus_three",
         ),
-        actionLabel: "Wired Switchboard: +3 Link",
+        actionLabel: "+3 link",
       },
     ],
+    localizations: {
+      de: {
+        title: "Verkabelte Vermittlung",
+        rulesText:
+          "[T]: +3 Link. Nur nachdem beide Seiten ihre Gebote für diesen Trace aufgedeckt haben.\n\n(Verdeckte Ressourcen werden verdeckt installiert und offen in den Heap gelegt.)",
+        capabilityText: [
+          {
+            capabilityKey: capabilityKey(
+              "trace_post_bid_trash_source_link_plus_three",
+            ),
+            actionLabel: "+3 Link",
+          },
+        ],
+      },
+    },
   },
   rules: {
     schemaVersion: "card-rules-v1",

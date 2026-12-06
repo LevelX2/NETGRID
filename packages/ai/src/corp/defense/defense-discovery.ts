@@ -71,6 +71,10 @@ import {
 } from "./defense-install-discovery";
 import { corpAgendaPurgeDefenseChoiceSignal } from "./defense-choice-signals";
 import { corpEncounterAugmentationSignal } from "./encounter-augmentation";
+import {
+  corpRootToHqPreparationSignal,
+  isCorpRootToHqSource,
+} from "./root-to-hq-preparation";
 import { corpRootToHqSignal } from "./root-to-hq";
 import { corpTraceStartBoostSignal } from "./trace-start-boost";
 import { corpRezSubtypeChoiceSignal } from "./rez-subtype";
@@ -196,6 +200,20 @@ export function buildCorpDefenseNeeds({
         return recovery ? [recovery] : [];
       }),
       ...candidates.flatMap((candidate): CorpDefenseSignal[] => {
+        if (
+          isCorpRootToHqSource(candidate.sourceDefinitionId) &&
+          ["install_card", "rez_card", "repair_card"].includes(
+            candidate.actionType,
+          )
+        ) {
+          const rescue = corpRootToHqPreparationSignal(
+            input,
+            candidate,
+            scoreProjects,
+            centralDefenseAllocation,
+          );
+          return rescue ? [rescue] : [];
+        }
         const maintenanceRepair = iceMaintenanceRepairSignal(
           input,
           candidate,
@@ -1082,18 +1100,21 @@ export function buildCorpDefenseProtectionSignals({
         scoreProjects.some((project) => {
           const comparison = project.agendaWindowComparison;
           return (
-            project.terminalScore &&
+            (project.terminalScore || project.safekeeping !== undefined) &&
             corpScoreHasCurrentContestedInstallAdmission(input, project) &&
             comparison?.knowledge === "known" &&
             comparison.before.servers.some(
-              (server) => server.serverId === need.serverId && server.maximumPoints > 0,
+              (server) =>
+                server.serverId === need.serverId && server.maximumPoints > 0,
             ) &&
             !comparison.after.servers.some(
-              (server) => server.serverId === need.serverId && server.maximumPoints > 0,
+              (server) =>
+                server.serverId === need.serverId && server.maximumPoints > 0,
             )
           );
         })
-      ) return [];
+      )
+        return [];
       return [
         {
           kind: "generic",

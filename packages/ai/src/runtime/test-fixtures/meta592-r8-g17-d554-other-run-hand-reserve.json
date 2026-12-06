@@ -3,7 +3,7 @@
   "provenance": "reconstructed_from_persisted_decision_sources",
   "actor": "runner",
   "stateVersion": 553,
-  "stateHash": "fnv1a:fffedb25",
+  "stateHash": "fnv1a:71d198fe",
   "input": {
     "matchId": "match_7a916db203bdac9e",
     "side": "runner",

@@ -51,7 +51,9 @@ export type DiscardCandidateScore = {
 };
 
 export type DiscardKeepScoreDependencies = {
-  readonly rolesForCardId: (cardId: CardDefinitionId | undefined) => readonly string[];
+  readonly rolesForCardId: (
+    cardId: CardDefinitionId | undefined,
+  ) => readonly string[];
   readonly definitionTypeForCardId: (
     cardId: CardDefinitionId | undefined,
   ) => string | undefined;
@@ -427,7 +429,7 @@ function runnerImmediateLiquidityKeepBonus(
 ): number {
   if (
     input.side !== "runner" ||
-    input.playerView.own.credits >= 4 ||
+    input.playerView.own.credits - cost >= 4 ||
     cost > input.playerView.own.credits
   ) {
     return 0;

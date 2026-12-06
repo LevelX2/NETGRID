@@ -85,10 +85,14 @@ it.each(["de", "en", "fr"] as const)(
           />
         </IntlProvider>,
       );
-      expect(html).toContain(presentations[721]!.title);
+      expect(html).toContain(
+        renderToStaticMarkup(<>{presentations[721]!.title}</>),
+      );
       expect(html).toContain("2");
       expect(html).toMatch(/Remote 2|À distance 2|Außenfort 2/);
-      expect(html).not.toContain(presentations[432]!.title);
+      expect(html).not.toContain(
+        renderToStaticMarkup(<>{presentations[432]!.title}</>),
+      );
       expect(html).not.toMatch(
         /Aktion ausgeführt|Auswahl aufgelöst|missing|undefined/,
       );

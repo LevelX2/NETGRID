@@ -17,7 +17,7 @@ export const cardSpec = {
         capabilityKey: capabilityKey(
           "abilities_activated_corp_main_take_hosted_credits",
         ),
-        actionLabel: "Corporate Coup: bis zu 3 gehostete Credits nehmen",
+        actionLabel: "Take up to 3 hosted credits",
       },
     ],
     localizations: {

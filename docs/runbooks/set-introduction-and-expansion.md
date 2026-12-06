@@ -203,7 +203,7 @@ Für Wartungsfenster liegt die gemeinsame Vorlage unter
 `docs/ui-designsets/maintenance-window/frames.mjs`, einschließlich des
 Trash-Symbols. Der Renderer erzeugt mit `--normal-card-images` normale Karten
 ohne Entwurfsfußzeile. Anschließend veröffentlicht
-`node --import tsx tools/set-design-studio/scripts/publish-normal-card-images.mjs`
+`node --import tsx studio/app/scripts/publish-normal-card-images.mjs`
 die DE/EN-Paare der aktuell normal registrierten Karten. Er liest Printing-IDs
 aus dem normalen Katalog und bindet die Bilder an denselben Kartenstand.
 Nach weiteren Implementierungen genügt erneutes Veröffentlichen, solange

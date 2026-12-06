@@ -75,13 +75,7 @@ export function mustRun(state: GameState): NonNullable<GameState["run"]> {
   return state.run;
 }
 
-export function runnerInstalledCardIds(state: GameState): CardInstanceId[] {
-  return [
-    ...state.runner.rig.programs,
-    ...state.runner.rig.hardware,
-    ...state.runner.rig.resources,
-  ];
-}
+export { runnerInstalledCardIds } from "../../mechanics/runner-installed-cards";
 
 export function corpInstalledCardIds(state: GameState): CardInstanceId[] {
   const installed: CardInstanceId[] = [];

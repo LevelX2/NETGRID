@@ -107,11 +107,12 @@ import {
 import { visibleKnownAgendaOnServer } from "../../runtime/visible-server-agenda-facts";
 import {
   assessKnownRezzedIcePath,
+  type KnownRezzedIcePathAssessment,
   visibleDeflectorSubroutineCanResolve,
 } from "../../visible-run-analysis";
 import { reservedAccessTrashCredits } from "./run-window-access";
 import { runnerTargetHasTerminalContestThreat } from "../../runtime/runner-terminal-contest-threat";
-import { optionalDamageBreakContinuationPayments } from "./run-window-encounter-budget";
+import { optionalDamageBreakContinuationQuote } from "./run-window-encounter-budget";
 import { runnerRigAfterEncounter } from "../../runtime/runner-rig-after-encounter";
 import { runnerRunStrengthCurrentPumpSavings } from "./run-window-strength-preparation";
 import { currentRunnerEncounterIceStrengthFacts } from "../../actions/runner-encounter-ice-strength-facts";
@@ -247,6 +248,7 @@ export function runnerRunRiskContractReassessment(
   input: AiDecisionInput,
   runOrigin: RunnerRunOrigin | undefined,
   afterEncounterPayment?: RunnerRunContinuationPayment,
+  completePreEncounterPath?: KnownRezzedIcePathAssessment,
 ): RunnerRunRiskReassessmentSignal | undefined {
   const run = input.playerView.run;
   const contract = runOrigin?.runRiskContract;
@@ -283,15 +285,19 @@ export function runnerRunRiskContractReassessment(
   const continuationBudget =
     afterEncounterPayment?.budget ?? runnerRunWindowCreditBudget(input);
   const generalCredits = continuationBudget.credits;
-  const knownPath = assessKnownRezzedIcePath(
-    remainingIce,
-    afterEncounterPayment?.rig ??
-      runnerRigAfterEncounter(input.playerView.own.rig ?? []),
-    continuationBudget,
-    server.root,
-    input.playerView.opponent.credits,
-    currentRunPathContext(input),
-  );
+  // A pre-encounter install supplies its freshly assessed whole path, including
+  // the approached ICE. Do not spend that path again from its residual budget.
+  const knownPath =
+    completePreEncounterPath ??
+    assessKnownRezzedIcePath(
+      remainingIce,
+      afterEncounterPayment?.rig ??
+        runnerRigAfterEncounter(input.playerView.own.rig ?? []),
+      continuationBudget,
+      server.root,
+      input.playerView.opponent.credits,
+      currentRunPathContext(input),
+    );
   const corpRezCredits = Math.max(0, input.playerView.opponent.credits);
   const visibleDuringRunRezSupport =
     server.statuses?.some(
@@ -347,7 +353,16 @@ export function runnerRunRiskContractReassessment(
     currentReserveQuote.handBufferGap === 0 &&
     runnerTargetHasTerminalContestThreat(input, run.attackedServerId) &&
     unpaidTagEncounterKeepsKnownAccess(input, remainingIce, server.root);
+  const paymentLosesKnownPathFunding =
+    afterEncounterPayment !== undefined &&
+    contract.runCommitment === "full_path" &&
+    remainingIce.every(
+      (ice) => ice.known && ice.rezzed === true && ice.effectiveRunQuote,
+    ) &&
+    !knownPath.canReachAccess &&
+    knownPath.creditsAfterPath < 0;
   const materialReserveDegradation =
+    paymentLosesKnownPathFunding ||
     paymentLosesKnownTerminalPath ||
     (currentReserveQuote.status === "blocked" &&
       contract.reserveQuote.status !== "blocked") ||
@@ -376,6 +391,12 @@ export function runnerRunRiskContractReassessment(
       `runner_run_risk_contract_current_hand_gap:${currentReserveQuote.handBufferGap}`,
       `runner_run_risk_contract_current_unknown_ice:${unknownIcePositions.length}`,
       `runner_run_risk_contract_current_corp_rez_exposure:${corpRezExposureActive}`,
+      ...(paymentLosesKnownPathFunding
+        ? [
+            "runner_paid_encounter_loses_known_path_funding",
+            `runner_known_path_funding_gap_after_payment:${-knownPath.creditsAfterPath}`,
+          ]
+        : []),
       ...(paymentLosesKnownTerminalPath
         ? ["runner_paid_break_loses_known_terminal_path"]
         : []),
@@ -688,9 +709,13 @@ function runnerRunWindowActionAssessment(
     input,
     action,
     runOrigin,
-    (payment) =>
-      runnerRunRiskContractReassessment(input, runOrigin, payment)?.decision ===
-      "preserve_continuation",
+    (payment, afterInstall, completePath) =>
+      runnerRunRiskContractReassessment(
+        afterInstall,
+        runOrigin,
+        payment,
+        completePath,
+      )?.decision === "preserve_continuation",
   );
   if (preEncounterInstall) return preEncounterInstall;
   if (action.payload?.approachIceExposeViewDecision === "finish") {
@@ -918,6 +943,7 @@ function runnerRunWindowActionAssessment(
       counterAction,
       runOrigin,
       runRiskReassessment,
+      (after) => runnerRunRiskContractReassessment(after, runOrigin),
     );
   const continuingDerez = runnerPostPassDerezContinuingAction(input, candidate);
   if (continuingDerez)
@@ -926,6 +952,7 @@ function runnerRunWindowActionAssessment(
       continuingDerez,
       runOrigin,
       runRiskReassessment,
+      (after) => runnerRunRiskContractReassessment(after, runOrigin),
     );
   const postPassDerezAndEndRun = runnerPostPassDerezAndEndRunAction(
     input,
@@ -1036,20 +1063,22 @@ function runnerRunWindowActionAssessment(
       pureEndRunEncounterPayment(input, action) ??
       nextEncounterDamageMarkerPayment(input, action))
     : undefined;
-  const optionalPayments =
+  const optionalQuote =
     !planStepExclusion && !encounterExclusion && runOrigin?.runRiskContract
-      ? optionalDamageBreakContinuationPayments(
+      ? optionalDamageBreakContinuationQuote(
           input,
           action,
           runnerRunWindowEncounterRequiredHandFloor(runOrigin),
         )
-      : [];
+      : undefined;
+  const optionalPayments = optionalQuote?.payments ?? [];
   const optionalPaidRisks = optionalPayments.map((payment) =>
     runnerRunRiskContractReassessment(input, runOrigin, payment),
   );
   const optionalReserveViolation =
-    optionalPaidRisks.length > 0 &&
-    optionalPaidRisks.every((risk) => risk?.decision === "prefer_jack_out");
+    (optionalQuote !== undefined && optionalQuote.fundingGap > 0) ||
+    (optionalPaidRisks.length > 0 &&
+      optionalPaidRisks.every((risk) => risk?.decision === "prefer_jack_out"));
   const paidRunRisk =
     encounterPayment && runOrigin?.runRiskContract
       ? runnerRunRiskContractReassessment(input, runOrigin, encounterPayment)
@@ -1092,11 +1121,12 @@ function runnerRunWindowActionAssessment(
               "Optionale Schadensabwehr lässt Pflichtbreaks und Runreserve nicht gemeinsam zu",
             reason: [
               "optional_damage_and_current_mandatory_breaks_quoted",
+              `run_plan_optional_current_encounter_funding_gap:${optionalQuote!.fundingGap}`,
               ...optionalPayments.map(
                 (payment) =>
                   "run_plan_optional_and_mandatory_payment:" + payment.cost,
               ),
-              ...optionalPaidRisks[0]!.evidenceCodes,
+              ...optionalPaidRisks.flatMap((risk) => risk?.evidenceCodes ?? []),
             ].join("|"),
           }
         : undefined;
@@ -1710,7 +1740,8 @@ export function runnerExactRunWindowPhaseActionIds(
   );
   if (accessStartAvailable) {
     const privateLookRoutes = admissibleRunWindowCandidates.filter(
-      (candidate) => runnerPrivateLookReplacement(input, candidate) !== undefined,
+      (candidate) =>
+        runnerPrivateLookReplacement(input, candidate) !== undefined,
     );
     if (privateLookRoutes.length > 0)
       return privateLookRoutes.map((candidate) => candidate.actionId);
@@ -1740,8 +1771,7 @@ export function runnerExactRunWindowPhaseActionIds(
           (() => {
             const action = actionsById.get(candidate.actionId);
             return (
-              action &&
-              currentPostPassCounterFacts(input, action) !== undefined
+              action && currentPostPassCounterFacts(input, action) !== undefined
             );
           })() ||
           runnerPostPassDerezContinuingAction(input, candidate, actionsById) !==

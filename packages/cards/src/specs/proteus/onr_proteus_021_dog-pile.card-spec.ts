@@ -11,7 +11,7 @@ export const cardSpec = {
   text: {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
-      "*Do 1 Net damage for each rezzed piece of ice installed outside Dog Pile. *End the run. Dog Pile has +1 strength for each rezzed piece of ice installed outside it.",
+      "*Do 1 Net damage for each rezzed piece of ice installed outside Dog Pile.\n*End the run.\n\nDog Pile has +1 strength for each rezzed piece of ice installed outside it.",
     localizations: {
       de: {
         title: "Hunderudel",

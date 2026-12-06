@@ -20,10 +20,30 @@
     {
       "id": "product_optional",
       "description": "Eigene redistribuierbare Anzeigeassets, die nur über einen ausdrücklichen Produktentscheid ausgeliefert werden.",
-      "paths": ["data/card-assets/maintenance-window/cards.images.json"],
+      "paths": [
+        "data/card-assets/maintenance-window/cards.images.json",
+        "data/card-assets/runner-preps/cards.images.json",
+        "data/card-assets/runner-programs/cards.images.json",
+        "data/card-assets/runner-hardware/cards.images.json",
+        "data/card-assets/runner-resources/cards.images.json",
+        "data/card-assets/corporation-ice/cards.images.json",
+        "data/card-assets/corporation-nodes/cards.images.json",
+        "data/card-assets/corporation-agendas/cards.images.json",
+        "data/card-assets/corporation-upgrades/cards.images.json",
+        "data/card-assets/corporation-operations/cards.images.json"
+      ],
       "patterns": [
         "data/card-assets/localized/de/**",
-        "data/local-assets/card-images/generated-maintenance-window/*.png"
+        "data/local-assets/card-images/generated-maintenance-window/*.webp",
+        "data/local-assets/card-images/generated-runner-preps/*.webp",
+        "data/local-assets/card-images/generated-runner-programs/*.webp",
+        "data/local-assets/card-images/generated-runner-hardware/*.webp",
+        "data/local-assets/card-images/generated-runner-resources/*.webp",
+        "data/local-assets/card-images/generated-corporation-ice/*.webp",
+        "data/local-assets/card-images/generated-corporation-nodes/*.webp",
+        "data/local-assets/card-images/generated-corporation-agendas/*.webp",
+        "data/local-assets/card-images/generated-corporation-upgrades/*.webp",
+        "data/local-assets/card-images/generated-corporation-operations/*.webp"
       ]
     },
     {
@@ -32,6 +52,10 @@
       "patterns": [
         "data/ai/**",
         "data/card-assets/*.json",
+        "data/card-assets/runner-preps/art/**",
+        "data/card-assets/runner-programs/art/**",
+        "data/card-assets/runner-hardware/art/**",
+        "data/card-assets/runner-resources/art/**",
         "data/card-import/**",
         "data/decks/**",
         "data/local-assets/card-images/generated-*/**",

@@ -507,6 +507,54 @@ describe("discard keep score", () => {
     );
   });
 
+  it.each([5, 6, 8])(
+    "retains both funded payout copies when %i credits barely cover their entry capital",
+    (credits) => {
+      const payout = runnerCard(320, "event");
+      const retained = score(
+        payout,
+        ["economy"],
+        "runner",
+        [],
+        {},
+        {
+          credits,
+          cardCost: 5,
+          extraGrip: [{ ...payout, instanceId: "second-funded-payout" }],
+        },
+      );
+      const support = score(
+        runnerCard(270, "program"),
+        ["setup"],
+        "runner",
+        [],
+        {},
+        { credits },
+      );
+      expect(retained.evidence).toContain(
+        "discard_score:runner_immediate_liquidity",
+      );
+      expect(retained.total).toBeGreaterThan(support.total);
+    },
+  );
+
+  it.each([4, 9, 25])(
+    "does not protect a payout as immediate liquidity at %i credits when unaffordable or already funded beyond its entry capital",
+    (credits) => {
+      const payout = score(
+        runnerCard(320, "event"),
+        ["economy"],
+        "runner",
+        [],
+        {},
+        { credits, cardCost: 5 },
+      );
+      expect(payout.evidence).not.toContain(
+        "discard_score:runner_immediate_liquidity",
+      );
+    },
+  );
+
   it("protects one unaffordable recovery payout without protecting its redundant copies over a path tool", () => {
     const payout = runnerCard(320, "event");
     const pathTool = runnerCard(306, "event");

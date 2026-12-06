@@ -16,8 +16,20 @@ const closed = (v: object, keys: string[]) =>
 export function currentRootRezPreparationFacts(
   input: AiDecisionInput,
   action: LegalAction,
+  optionId?: string,
 ) {
-  const raw = action.payload?.corpRootRezPreparationQuoteJson;
+  const optionQuotes =
+    optionId === undefined
+      ? undefined
+      : action.corpRootInstallOptionQuotes?.filter(
+          (q) => q.optionId === optionId,
+        );
+  if (optionQuotes && optionQuotes.length > 1)
+    throw Error("corp_root_install_option_quote_duplicated");
+  const raw =
+    optionId === undefined
+      ? action.payload?.corpRootRezPreparationQuoteJson
+      : optionQuotes?.[0] && JSON.stringify(optionQuotes[0]);
   const fail = (): never => {
     throw new PlanResolutionFailure("engine_quote_contract_failed", {
       side: input.side,
@@ -31,16 +43,21 @@ export function currentRootRezPreparationFacts(
     });
   };
   if (raw === undefined) {
-    const source = input.playerView.servers
-      .flatMap((s) => s.root)
-      .find(
-        (c) =>
-          c.instanceId ===
-          (action.type === "resolve_choice" &&
-          input.playerView.pendingChoice?.source === "corp.rez_ice_subtype"
+    const source = [
+      ...input.playerView.own.gripOrHq,
+      ...input.playerView.servers.flatMap((s) => s.root),
+    ].find(
+      (c) =>
+        c.instanceId ===
+        (optionId !== undefined
+          ? input.playerView.pendingChoice?.options.find(
+              (o) => o.id === optionId,
+            )?.value
+          : action.type === "resolve_choice" &&
+              input.playerView.pendingChoice?.source === "corp.rez_ice_subtype"
             ? input.playerView.pendingChoice.sourceCardInstanceId
             : action.source),
-      );
+    );
     const engine =
       source?.definitionId &&
       planningCardByDefinitionId(source.definitionId)?.engine;
@@ -90,6 +107,20 @@ export function currentRootRezPreparationFacts(
       );
     if (
       (action.type === "rez_card" ||
+        (optionId !== undefined &&
+          input.playerView.pendingChoice?.options.some(
+            (o) =>
+              o.id === optionId &&
+              input.playerView.servers.some(
+                (s) => s.id === o.metadata?.targetServerId,
+              ),
+          )) ||
+        (action.type === "install_card" &&
+          discount &&
+          action.payload?.placement === "root" &&
+          input.playerView.servers.some(
+            (s) => s.id === action.payload?.serverId,
+          )) ||
         (action.type === "resolve_choice" &&
           input.playerView.pendingChoice?.source === "corp.rez_ice_subtype")) &&
       source?.known &&
@@ -109,23 +140,49 @@ export function currentRootRezPreparationFacts(
   const server = input.playerView.servers.find(
     (s) => s.id === q?.sourceServerId,
   );
-  const source = server?.root.find(
-    (c) => c.instanceId === q?.sourceCardInstanceId,
-  );
+  const installing = q?.stage === "prepare_source_install";
+  const source = (
+    installing ? input.playerView.own.gripOrHq : server?.root
+  )?.find((c) => c.instanceId === q?.sourceCardInstanceId);
   const subtypeChoice = q?.stage === "select_rez_subtype";
   const pending = input.playerView.pendingChoice;
-  const currentStage = subtypeChoice
-    ? action.type === "resolve_choice" &&
-      pending?.source === "corp.rez_ice_subtype" &&
-      pending.sourceCardInstanceId === source?.instanceId &&
-      pending.sourceCardDefinitionId === source?.definitionId &&
-      source?.rezzed &&
-      source.selectedSubtype === undefined &&
-      q.kind === "local_ice_rez_discount"
-    : q?.stage === "prepare_source_rez" &&
-      action.type === "rez_card" &&
-      source?.instanceId === action.source &&
-      !source.rezzed;
+  const option =
+    optionId === undefined
+      ? undefined
+      : pending?.options.find((o) => o.id === optionId);
+  const choiceInstallation = optionId !== undefined && installing;
+  const currentStage = installing
+    ? choiceInstallation
+      ? action.type === "resolve_choice" &&
+        pending?.stateVersion === input.playerView.stateVersion &&
+        pending.side === "corp" &&
+        action.choiceRequirements?.some(
+          (r) => r.choiceId === pending.choiceId,
+        ) &&
+        q.choiceId === pending.choiceId &&
+        q.optionId === optionId &&
+        option?.value === source?.instanceId &&
+        option?.metadata?.targetDefinitionId === source?.definitionId &&
+        option?.metadata?.targetServerId === server?.id &&
+        !source?.rezzed
+      : action.type === "install_card" &&
+        source?.instanceId === action.source &&
+        action.payload?.cardId === action.source &&
+        action.payload?.placement === "root" &&
+        action.payload?.serverId === server?.id &&
+        !source.rezzed
+    : subtypeChoice
+      ? action.type === "resolve_choice" &&
+        pending?.source === "corp.rez_ice_subtype" &&
+        pending.sourceCardInstanceId === source?.instanceId &&
+        pending.sourceCardDefinitionId === source?.definitionId &&
+        source?.rezzed &&
+        source.selectedSubtype === undefined &&
+        q.kind === "local_ice_rez_discount"
+      : q?.stage === "prepare_source_rez" &&
+        action.type === "rez_card" &&
+        source?.instanceId === action.source &&
+        !source.rezzed;
   const keys = [
     "schemaVersion",
     "condition",
@@ -139,16 +196,20 @@ export function currentRootRezPreparationFacts(
     "rootOrder",
     "iceOrder",
     "kind",
+    ...(choiceInstallation ? ["choiceId", "optionId"] : []),
   ];
   if (
     !q ||
     !closed(q, [
       ...keys,
+      ...(installing ? ["sourceInstallCost"] : []),
       ...(q.kind === "local_ice_rez_discount"
         ? ["subtypeOptions"]
-        : q.kind === "local_root_trash_tax"
-          ? ["receivers"]
-          : ["capabilityKey", "activationCredits", "donors"]),
+        : q.kind === "unavailable"
+          ? ["reason"]
+          : q.kind === "local_root_trash_tax"
+            ? ["receivers"]
+            : ["capabilityKey", "activationCredits", "donors"]),
     ]) ||
     !input.legalActions.includes(action) ||
     !actionMatchesCurrentDecision(input, action) ||
@@ -160,23 +221,61 @@ export function currentRootRezPreparationFacts(
     source.owner !== "corp" ||
     source.controller !== "corp" ||
     q.schemaVersion !== "corp-root-rez-preparation-v1" ||
-    q.condition !== "same_board_after_source_rez" ||
+    q.condition !==
+      (installing
+        ? "same_board_after_source_install_and_rez"
+        : "same_board_after_source_rez") ||
     q.actionId !== action.actionId ||
     q.stateVersion !== input.playerView.stateVersion ||
     q.sourceCardInstanceId !== source.instanceId ||
     q.sourceDefinitionId !== source.definitionId ||
-    !integer(q.sourceRezCredits) ||
+    (q.kind === "unavailable"
+      ? q.sourceRezCredits !== null
+      : !integer(q.sourceRezCredits)) ||
     !Array.isArray(q.rootOrder) ||
     JSON.stringify(q.rootOrder) !==
       JSON.stringify(server.root.map((c) => c.instanceId)) ||
     !Array.isArray(q.iceOrder) ||
     JSON.stringify(q.iceOrder) !==
       JSON.stringify(server.ice.map((c) => c.instanceId)) ||
-    action.costs.some((c) => !closed(c, ["credits"]) || !integer(c.credits)) ||
-    q.sourceRezCredits !==
-      action.costs.reduce((sum, c) => sum + (c.credits ?? 0), 0)
+    action.costs.some(
+      (c) =>
+        (!(
+          q.kind === "unavailable" && q.reason === "unsupported_install_costs"
+        ) &&
+          !closed(c, installing ? ["credits", "clicks"] : ["credits"])) ||
+        !integer(c.credits ?? 0) ||
+        !integer(c.clicks ?? 0),
+    ) ||
+    (installing
+      ? !q.sourceInstallCost ||
+        !closed(q.sourceInstallCost, ["clicks", "credits"]) ||
+        !integer(q.sourceInstallCost.clicks) ||
+        !integer(q.sourceInstallCost.credits) ||
+        q.sourceInstallCost.clicks !==
+          (choiceInstallation
+            ? 0
+            : action.costs.reduce((n, c) => n + (c.clicks ?? 0), 0)) ||
+        q.sourceInstallCost.credits !==
+          (choiceInstallation
+            ? option?.metadata?.creditCost
+            : action.costs.reduce((n, c) => n + (c.credits ?? 0), 0))
+      : q.sourceRezCredits !==
+        action.costs.reduce((sum, c) => sum + (c.credits ?? 0), 0))
   )
     return fail();
+  if (q.kind === "unavailable") {
+    if (
+      !installing ||
+      ![
+        "installation_choice_required",
+        "unsupported_install_costs",
+        "installation_not_payable",
+      ].includes(q.reason)
+    )
+      return fail();
+    return { quote: q, source, server };
+  }
   if (
     q.kind === "local_ice_rez_discount" ||
     q.kind === "local_root_trash_tax"
@@ -234,8 +333,9 @@ export function currentRootRezPreparationFacts(
             ? target.rezzed ||
               target.maintenance ||
               r.afterCredits >= r.beforeCredits ||
-              !target.subtypes?.includes(group.subtype!) ||
+              (!installing && !target.subtypes?.includes(group.subtype!)) ||
               (!subtypeChoice &&
+                !installing &&
                 (target.effectiveRezCostQuote?.complete !== true ||
                   target.effectiveRezCostQuote.finalCredits !==
                     r.beforeCredits))

@@ -8,7 +8,7 @@ import { corpDeck, main, start, assertReplay, strength } from "./fixture";
 afterEach(() => resetResidentPlanPortfolioMemory());
 
 it.each([1, 3])(
-  "resolves the native %s-target overload window through the bound Defense plan and applies its choice",
+  "declines the native %s-target overload without a visible break-price benefit",
   (count) => {
     const f = start(main({ targets: count }));
     const input = buildAiDecisionInput(f.state, "corp", {
@@ -41,7 +41,7 @@ it.each([1, 3])(
     if (!Array.isArray(ids) || !decision.actionId)
       throw Error("Missing bound AI invocation");
     const selected = ids[0] as string;
-    expect(selected).toMatch(count === 3 ? /^ice_strength_/ : /^pass$/);
+    expect(selected).toBe("pass");
     const result = applyAction(f.state, {
       matchId: f.state.matchId,
       side: "corp",
@@ -53,8 +53,8 @@ it.each([1, 3])(
     if (!result.ok) throw Error(JSON.stringify(result.error));
     expect(
       result.state.cardInstances[f.sources[0]!]!.maintenance === true,
-    ).toBe(count === 3);
-    expect(strength(result.state, f.targets[0]!)).toBe(count === 3 ? 5 : 2);
+    ).toBe(false);
+    expect(strength(result.state, f.targets[0]!)).toBe(2);
     assertReplay(f.initial, result.state);
     const invalid = structuredClone(input);
     invalid.playerView.pendingChoice!.options.find((o) =>

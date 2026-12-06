@@ -11,17 +11,34 @@ export const cardSpec = {
   text: {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
-      "[2]: Base link 4. [2]: +1 link. Gain [1] whenever you successfully use Runner Sensei to avoid a trace. Use only one base link card for each trace attempt made against you.",
+      "[2]: Base link 4.\n\n[2]: +1 link. Gain [1] whenever you successfully use Runner Sensei to avoid a trace.\n\n(Use only one base link card for each trace attempt made against you.)",
     capabilityText: [
       {
         capabilityKey: capabilityKey("trace_base_link_four"),
-        actionLabel: "Runner Sensei: Base Link 4 nutzen",
+        actionLabel: "Use base link 4",
       },
       {
         capabilityKey: capabilityKey("trace_post_bid_link_plus_one"),
-        actionLabel: "Runner Sensei: +1 Link",
+        actionLabel: "+1 link",
       },
     ],
+    localizations: {
+      de: {
+        title: "Runner-Sensei",
+        rulesText:
+          "[2]: Basis-Link 4.\n\n[2]: +1 Link.\n\nErhalte [1], wenn du mit dieser Karte erfolgreich einem Trace entgehst.\n\n(Verwende pro Trace-Versuch gegen dich nur eine Basis-Link-Karte.)",
+        capabilityText: [
+          {
+            capabilityKey: capabilityKey("trace_base_link_four"),
+            actionLabel: "Basis-Link 4 nutzen",
+          },
+          {
+            capabilityKey: capabilityKey("trace_post_bid_link_plus_one"),
+            actionLabel: "+1 Link",
+          },
+        ],
+      },
+    },
   },
   rules: {
     schemaVersion: "card-rules-v1",

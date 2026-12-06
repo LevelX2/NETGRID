@@ -54,6 +54,7 @@ function corpScoreReserveForCandidate(
   agenda: VisibleCard,
   terminalScore: boolean,
   reserveClicksThisTurn: boolean,
+  purpose: "score" | "safekeeping" = "score",
 ): CorpScoreReserve {
   const actionCredits = finiteNonNegativeIntegerOrResolutionFailure(
     input,
@@ -66,12 +67,13 @@ function corpScoreReserveForCandidate(
     `Provide an exact non-negative click cost for score route ${candidate.actionId}.`,
   );
   const remainingAdvancementCredits =
-    remainingAgendaAdvancementCreditsAfterAction(input, candidate, agenda);
-  const conditionalPostScoreFloor = corpConditionalScoreCreditReserve(
-    input,
-    agenda,
-    terminalScore,
-  );
+    purpose === "score"
+      ? remainingAgendaAdvancementCreditsAfterAction(input, candidate, agenda)
+      : 0;
+  const conditionalPostScoreFloor =
+    purpose === "score"
+      ? corpConditionalScoreCreditReserve(input, agenda, terminalScore)
+      : 0;
   return {
     creditBreakdown: [
       {
@@ -88,14 +90,18 @@ function corpScoreReserveForCandidate(
         reserveId: `score_action:${candidate.actionId}`,
         credits: actionCredits,
       },
-      {
-        reserveId: `remaining_advancement:${agenda.instanceId}`,
-        credits: remainingAdvancementCredits,
-      },
-      {
-        reserveId: `post_score_floor:${agenda.instanceId}`,
-        credits: conditionalPostScoreFloor,
-      },
+      ...(purpose === "score"
+        ? [
+            {
+              reserveId: `remaining_advancement:${agenda.instanceId}`,
+              credits: remainingAdvancementCredits,
+            },
+            {
+              reserveId: `post_score_floor:${agenda.instanceId}`,
+              credits: conditionalPostScoreFloor,
+            },
+          ]
+        : []),
     ],
     hardClickReserve: reserveClicksThisTurn
       ? actionClicks + remainingAdvancementCredits
@@ -111,6 +117,7 @@ export function corpFundedScoreProtectionNeed(
   serverId: string,
   terminalScore: boolean,
   reserveClicksThisTurn: boolean,
+  purpose: "score" | "safekeeping" = "score",
 ): CorpFundedRemoteAccessRiskNeed {
   const policy = corpScoreProtectionPolicy();
   const scoreReserve = corpScoreReserveForCandidate(
@@ -119,6 +126,7 @@ export function corpFundedScoreProtectionNeed(
     agenda,
     terminalScore,
     reserveClicksThisTurn,
+    purpose,
   );
   const server =
     serverId === "new_remote"
@@ -344,7 +352,7 @@ export function corpScoreProjectNeedsProtectionMaturity(
   return project.routeAssessment === "corp_score_horizon_unbounded";
 }
 
-function corpConditionalScoreCreditReserve(
+export function corpConditionalScoreCreditReserve(
   input: AiDecisionInput,
   agenda: VisibleCard,
   terminalScore: boolean,

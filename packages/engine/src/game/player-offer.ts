@@ -63,6 +63,7 @@ function offerCard(card: VisibleCard): VisibleCard {
     currentTraceIceRezQuotes: _traceIceQuotes,
     effectivePostRezActionRunQuotes: _postRezOffers,
     effectiveRezActionResourceExchangeQuotes: _rezResourceOffers,
+    corpStartIncomeQuote: _corpStartIncomeQuote,
     ...facts
   } = card;
   return facts;
@@ -78,8 +79,11 @@ function offerChoiceOption(
     metadata,
     forcedIceRezQuote: _forcedIceRezQuote,
     hqInstallRezOptionQuote: _hqInstallRezOptionQuote,
+    corpIceInstallQuote: _corpIceInstallQuote,
     subroutineModeQuote: _subroutineModeQuote,
     corpArchivesRootRezQuote: _corpArchivesRootRezQuote,
+    corpRunStartOptionQuote: _corpRunStartOptionQuote,
+    runnerPreventionQuote: _runnerPreventionQuote,
     ...facts
   } = option;
   const presentation = choiceOptionPresentationForEngineKey(engineKey);
@@ -152,17 +156,28 @@ export function buildMatchPlayerOffer(view: PlayerView): OfferedPlayerView {
       const {
         choiceRequirements,
         payload,
+        runEncounterProjectionQuote: _runEncounterProjectionQuote,
+        runnerActivatedDrawQuote: _runnerActivatedDrawQuote,
+        runnerDrawTaxQuote: _runnerDrawTaxQuote,
         runnerMaintenanceHandRepairQuote: _runnerMaintenanceHandRepairQuote,
+        runnerPostPassDerezQuote: _runnerPostPassDerezQuote,
+        runnerPreEncounterInstallQuote: _runnerPreEncounterInstallQuote,
+        runnerPrivateRdOrderQuote: _runnerPrivateRdOrderQuote,
         runnerEncounterIceStrengthQuote: _runnerEncounterIceStrengthQuote,
         runnerProgramSwapQuote: _runnerProgramSwapQuote,
         corpScoreRecoveryQuote: _corpScoreRecoveryQuote,
         corpMaintenanceAccessQuote: _corpMaintenanceAccessQuote,
         corpMaintenancePreparationQuote: _corpMaintenancePreparationQuote,
+        corpRootToHqQuote: _corpRootToHqQuote,
+        corpDrawHorizonQuote: _corpDrawHorizonQuote,
+        corpRootInstallOptionQuotes: _corpRootInstallOptionQuotes,
+        corpAccessRecoveryQuote: _corpAccessRecoveryQuote,
         runnerPrepaidRunQuote: _runnerPrepaidRunQuote,
         maintenanceIncomeRepairQuote: _maintenanceIncomeRepairQuote,
         corpIceMaintenanceRepairQuote: _corpIceMaintenanceRepairQuote,
         corpArchivesRootInstallQuote: _corpArchivesRootInstallQuote,
         corpIceRezPaymentQuote: _corpIceRezPaymentQuote,
+        corpRezStateCostQuote: _corpRezStateCostQuote,
         corpIceRezReservePreparationQuote: _corpIceRezReservePreparationQuote,
         ...actionFacts
       } = action;
