@@ -23,7 +23,8 @@ export function validateNormalAdvanceState(
   if (!pending) return;
   const target = state.cardInstances[pending.targetCardId];
   if (
-    typeof pending.originActionId !== "string" || !pending.originActionId ||
+    typeof pending.originActionId !== "string" ||
+    !pending.originActionId ||
     pending.turnSerial !== state.turnSerial ||
     history?.turnSerial !== pending.turnSerial ||
     !history.serverIds.includes(pending.serverId) ||
@@ -33,6 +34,13 @@ export function validateNormalAdvanceState(
     target.zone.zone !== "serverRoot" ||
     target.zone.serverId !== pending.serverId ||
     !Array.isArray(pending.remaining) ||
+    (pending.selectedSourceCardIds !== undefined &&
+      (!Array.isArray(pending.selectedSourceCardIds) ||
+        new Set(pending.selectedSourceCardIds).size !==
+          pending.selectedSourceCardIds.length ||
+        pending.selectedSourceCardIds.some(
+          (id) => !state.cardInstances[id],
+        ))) ||
     pending.remaining.length === 0 ||
     new Set(pending.remaining.map((r) => r.sourceCardId)).size !==
       pending.remaining.length ||

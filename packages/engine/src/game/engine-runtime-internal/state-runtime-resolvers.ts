@@ -942,6 +942,11 @@ export function createStateRuntimeResolvers(
     const maxPreserveCounters = Math.min(sourceIds.length * 2, targets.length);
     state.pendingChoice = {
       choiceId: `runner_virus_purge_replacement_${state.stateVersion + 1}`,
+      virusPurgePreservation: {
+        originActionId: legalAction.actionId,
+        createdAtStateVersion: state.stateVersion + 1,
+        returnActiveSide: state.activeSide,
+      },
       side: "runner",
       source: `runner_virus_counter_purge_replacement:${sourceIds.join(",")}:${state.stateVersion + 1}${poolOnly ? ":pool_only" : ""}`,
       prompt: `Bis zu ${maxPreserveCounters} Virus-Counter behalten.`,
@@ -1143,7 +1148,10 @@ export function createStateRuntimeResolvers(
     const choice = state.pendingChoice;
     if (
       !choice ||
-      !choice.source.startsWith("runner_virus_counter_purge_replacement")
+      !choice.source.startsWith("runner_virus_counter_purge_replacement") ||
+      !choice.virusPurgePreservation ||
+      choice.virusPurgePreservation.createdAtStateVersion !==
+        choice.stateVersion
     )
       throw new Error("Es ist keine Virus-Counter-Erhaltungs-Choice offen.");
     const [, encodedSourceCardIds] = choice.source.split(":");
@@ -1185,6 +1193,7 @@ export function createStateRuntimeResolvers(
       remainingVirusCounters:
         totalCounters(state, "virus") + purgeableRunnerVirusCounterTotal(state),
     };
+    state.activeSide = choice.virusPurgePreservation.returnActiveSide;
     delete state.pendingChoice;
   }
 

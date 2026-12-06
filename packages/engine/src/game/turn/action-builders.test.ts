@@ -43,6 +43,34 @@ describe("turn action builders", () => {
     ).toBe("rs.rd");
   });
 
+  it("distinguishes trace-success resource targets, including side-safe hidden slots", () => {
+    const targets = [
+      "resource_a",
+      "resource_b",
+      "hidden_slot_a",
+      "hidden_slot_b",
+    ];
+    const ids = targets.map((target) =>
+      makeActionId(
+        "play_operation",
+        "corp",
+        { cardId: "operation", traceSuccessTargetCardId: target },
+        "operation",
+      ),
+    );
+    expect(new Set(ids).size).toBe(targets.length);
+    expect(
+      targets.map((target) =>
+        makeActionId(
+          "play_operation",
+          "corp",
+          { cardId: "operation", traceSuccessTargetCardId: target },
+          "operation",
+        ),
+      ),
+    ).toEqual(ids);
+  });
+
   it("does not reinterpret legacy primitive ability IDs as canonical action identity", () => {
     expect(
       makeActionId(

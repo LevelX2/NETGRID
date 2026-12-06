@@ -455,7 +455,7 @@ export type CardRunnerUtilityLongtailImplementation =
 export type CardAccessHookImplementation =
   | {
       kind: "recover_other_node_or_upgrade_trashed_by_runner_during_access";
-      cost: { credits: 1; enterMaintenance: true };
+      cost: { credits: number; enterMaintenance: true };
       destination: "hq";
       visibility: "public";
     }
@@ -1055,8 +1055,8 @@ export type CardVirusCounterImplementation = {
   iceRezCost?: {
     kind: "pay_per_counter_group_then_remove_groups";
     counterSource: "corp_purgeable_runner_virus_counter";
-    perCounters: 2;
-    creditsPerGroup: 1;
+    perCounters: number;
+    creditsPerGroup: number;
     visibility: Extract<EventVisibilityClass, "public">;
   };
   onCorpInstall?: {
