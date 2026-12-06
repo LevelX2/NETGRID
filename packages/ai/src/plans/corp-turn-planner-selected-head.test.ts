@@ -195,7 +195,7 @@ describe("Corp TurnPlanner selected-head binding", () => {
     },
   );
 
-  it("keeps an urgent same-turn score head inside its exact agenda root", () => {
+  it.each(["same_turn_closeout", "current_turn_budget"] as const)("keeps an urgent %s head inside its exact agenda root", (binding) => {
     const scoreRoot = "pchlqdcyntxk1pahj3fn7cxz3n";
     const scoreHead = {
       rootPlanInstanceId: scoreRoot,
@@ -203,7 +203,9 @@ describe("Corp TurnPlanner selected-head binding", () => {
       moduleId: "corp.score_agenda" as const,
       executorPlanInstanceId: scoreRoot,
       priorityClass: "P3" as const,
-      scoreWindow: "same_turn_closeout" as const,
+      scoreWindow: binding === "same_turn_closeout"
+        ? "same_turn_closeout" as const : "after_runner_response" as const,
+      ...(binding === "current_turn_budget" ? { ownsCurrentTurnScoreBudget: true as const } : {}),
       nextMilestoneId: "advance_score_agenda",
     };
 

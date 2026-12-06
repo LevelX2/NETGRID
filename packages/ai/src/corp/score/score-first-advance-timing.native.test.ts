@@ -6,7 +6,7 @@ import {
   hashState,
   replayEvents,
 } from "@netgrid/engine";
-import type { GameState, PlayerAction, Side } from "@netgrid/shared";
+import { sanitizeAiDecisionDebug, type GameState, type PlayerAction, type Side } from "@netgrid/shared";
 import { afterEach, expect, it } from "vitest";
 import { chooseAiAction } from "../../ai-runtime-public-entrypoints";
 import type { AiDeckStrategyDeckSnapshot } from "../../deck-strategy-snapshot";
@@ -93,6 +93,11 @@ function decide(state: GameState) {
   expect(assertAiInputIsSideSafe(input)).toBe(true);
   const decision = chooseAiAction(input, simulationEngineRuntimeOptions(state));
   expect(decision).toMatchObject({ fallbackUsed: false, timeoutUsed: false });
+  // Evidence text is intentionally capped; typed head bindings remain intact.
+  const expectedHeads = decision.decisionDebug?.planFirstDecision?.turnPlanning?.heads;
+  expect(sanitizeAiDecisionDebug(decision.decisionDebug)?.planFirstDecision?.turnPlanning?.heads).toEqual(
+    expectedHeads === undefined ? undefined : JSON.parse(JSON.stringify(expectedHeads)),
+  );
   return {
     input,
     action: input.legalActions.find((a) => a.actionId === decision.actionId)!,
@@ -287,6 +292,42 @@ it("keeps two Advances due and scores on the deadline after a quiet Runner turn"
     current = execute(current, ["corp", action.actionId]);
   }
   expect(current.corp.scoreArea).toContain("c2h2");
+  const replay = replayEvents(initial, current.eventLog);
+  expect(replay.ok && hashState(replay.state)).toBe(hashState(current));
+});
+
+it("keeps the funded campaign and reaches its deadline through actual autonomous Corp turns", () => {
+  const { initial, state } = firstCorpTurnAfterDeferral();
+  let current = state;
+  let scoreParent: string | undefined;
+  expect(current.turnSerial).toBe(26);
+  for (
+    let count = 0;
+    count < 24 && current.turnSerial! <= 28 && !current.corp.scoreArea.includes("c2h2");
+    count += 1
+  ) {
+    const corpActions = getLegalActions(current, "corp");
+    const mandatory = corpActions.find((action) => action.type === "mandatory_draw");
+    if (mandatory) {
+      current = execute(current, ["corp", mandatory.actionId]);
+      continue;
+    }
+    if (corpActions.length > 0) {
+      const step = decide(current);
+      if (step.action.source === "c2h2" && ["advance_card", "score_agenda"].includes(step.action.type)) {
+        expect(step.trace.selectedPlan).toMatchObject({ moduleId: "corp.score_agenda" });
+        scoreParent ??= step.trace.rootPlanInstanceId;
+        expect(step.trace.rootPlanInstanceId).toBe(scoreParent);
+      }
+      current = execute(current, ["corp", step.action.actionId, step.selectedChoices]);
+    } else {
+      const end = getLegalActions(current, "runner").find((action) => action.type === "end_turn");
+      expect(end).toBeDefined();
+      current = execute(current, ["runner", end!.actionId]);
+    }
+  }
+  expect(current.corp.scoreArea).toContain("c2h2");
+  expect(current.turnSerial).toBeLessThanOrEqual(28);
   const replay = replayEvents(initial, current.eventLog);
   expect(replay.ok && hashState(replay.state)).toBe(hashState(current));
 });

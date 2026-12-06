@@ -1468,8 +1468,11 @@ requirement=optional lässt den Parent ausführbar und den Provider als
 Verbesserung vergleichbar; erforderliche Lücken bleiben blockierend.
 currentObservationQuote beendet die Projektion nach dem aktuellen Kopf an
 der vorhandenen Beobachtungsgrenze. scoreWindow unterscheidet den sofortigen
-Abschluss von einer Wertung nach Runnerantwort; nur ersterer begründet die
-aktuelle Scorepflicht. Kampagnen werden danach frisch materialisiert.
+Abschluss von einer Wertung nach Runnerantwort. Zusätzlich bindet
+ownsCurrentTurnScoreBudget ein durch Score aktuell revalidiertes, bereits
+finanziertes Zugbudget. Seine fälligen Advances und verbleibenden Credits
+bleiben an denselben Owner gebunden; höhere aktuelle Überlebenspflichten
+dürfen vorgehen. Kampagnen werden danach frisch materialisiert.
 
 Der Scheduler vergleicht nicht „Install“ gegen „Credit“, sondern die
 projizierten Linien:

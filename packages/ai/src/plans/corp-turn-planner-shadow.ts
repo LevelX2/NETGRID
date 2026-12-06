@@ -273,6 +273,7 @@ export function prepareCorpTurnPlanner(params: {
     if (
       head.currentBinding.actionId === params.runtimeResult.route.head.actionId &&
       !(head.scoreWindow === "after_runner_response" &&
+        head.ownsCurrentTurnScoreBudget !== true &&
         head.campaignQuote?.quoteVersion === CORP_AGENDA_TURN_SLICE_VERSION)
     ) {
       preferredRootCandidateIds.add(head.candidateId);
@@ -1111,6 +1112,9 @@ function headsForRoute(params: {
         scoreWindow: (params.portfolio.instances.find((instance) => instance.instanceId === rootPlanInstanceId)!
           .moduleState as ScoreState).signal.sameTurnCloseout
           ? "same_turn_closeout" as const : "after_runner_response" as const,
+        ...((params.portfolio.instances.find((instance) => instance.instanceId === rootPlanInstanceId)!
+          .moduleState as ScoreState).signal.deferredAdvanceBudget !== undefined
+          ? { ownsCurrentTurnScoreBudget: true as const } : {}),
       } : {}),
       rootPlanDedupeKey: params.portfolio.instances.find(
         (instance) => instance.instanceId === rootPlanInstanceId,
@@ -1772,6 +1776,7 @@ export function corpPlanningHeadPriorityCoverage(params: {
     | "moduleId"
     | "executorPlanInstanceId"
     | "scoreWindow"
+    | "ownsCurrentTurnScoreBudget"
     | "priorityClass"
   >;
 }): PriorityCoverage {
@@ -1834,11 +1839,12 @@ function isExactScoreRootHead(
     | "moduleId"
     | "executorPlanInstanceId"
     | "scoreWindow"
+    | "ownsCurrentTurnScoreBudget"
   >,
 ): boolean {
   return (
     head.rootPlanModuleId === "corp.score_agenda" &&
-    head.scoreWindow === "same_turn_closeout" &&
+    (head.scoreWindow === "same_turn_closeout" || head.ownsCurrentTurnScoreBudget === true) &&
     head.moduleId === "corp.score_agenda" &&
     head.executorPlanInstanceId === head.rootPlanInstanceId
   );
@@ -2090,6 +2096,7 @@ function debugForShadow(params: {
       actionId: head.currentBinding.actionId,
       semanticActionType: head.invocation.semanticActionType,
       ...(head.scoreWindow ? { scoreWindow: head.scoreWindow } : {}),
+      ...(head.ownsCurrentTurnScoreBudget ? { ownsCurrentTurnScoreBudget: true as const } : {}),
       ...(head.currentObservationQuote ? { currentObservationQuote: true as const } : {}),
       invocationKey: head.invocation.invocationKey,
       witnessValid:
