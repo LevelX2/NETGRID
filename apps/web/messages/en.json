@@ -2520,6 +2520,8 @@
       "weatherPipe": "{subject}: completed a successful run on {server} with {source}; the Corp loses {amount} {amount, select, 1 {credit} other {credits}}.",
       "accessReplaced": "Normal access was replaced; no hidden Corp cards are revealed.",
       "accessReplacement": "{subject}: replaced access with {source} – Corp loses {credits} {credits, select, 1 {credit} other {credits}} and draws {drawn} {drawn, select, 1 {card} other {cards}}; Runner gains {gained} {gained, select, 1 {credit} other {credits}} and {tags} {tags, select, 1 {tag} other {tags}}.",
+      "hostedWithdrawalOpened": "{source}: The Corp chooses 0 to {maximum} credits to withdraw; stored: {stored}.",
+      "hostedWithdrawalResolved": "{source}: The Corp takes {amount} credits; stored: {stored}, credit pool: {pool}.",
       "upgradeBuildChoice": "{subject}: {source} activated. Choose an upgrade from HQ and its data fort.",
       "upgradeBuildNext": "{subject}: {source} installed {count} upgrade(s) in {server} for {credits} credits. Choose another upgrade in the same fort or finish and draw.",
       "upgradeBuildInstalled": "{subject}: {source} installed {count} upgrade(s) in {server} for {credits} credits; resolving the installation effects.",

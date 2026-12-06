@@ -1,3 +1,4 @@
+import { reserveLoadFacts } from "./hosted-credit-reserve-facts";
 import type { AiDecisionInput } from "@netgrid/shared";
 import { actionMatchesCurrentDecision } from "../../actions/current-legal-action";
 import type { ActionSemanticCandidate } from "../../action-semantic-candidate-types";
@@ -68,6 +69,8 @@ export function corpHostedBankLoadRejectionEvidence(
   input: AiDecisionInput,
   candidate: ActionSemanticCandidate,
 ): string | undefined {
+  if (reserveLoadFacts(input, candidate))
+    return "corp_reserve_load_deferred_no_net_payback_within_three_starts";
   if (!candidate.sourceDefinitionId || !candidate.sourceCardInstanceId)
     return undefined;
   const profile = clickCreditBankProfile(candidate.sourceDefinitionId);

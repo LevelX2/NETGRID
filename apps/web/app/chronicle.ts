@@ -6843,6 +6843,7 @@ export function shouldSuppressChronicleEventItem(
   if (
     payload.traceBoostDecision !== undefined ||
     payload.traceBoostOfferedSourceDefinitionId !== undefined ||
+    payload.hostedCreditWithdrawal !== undefined ||
     payload.corpStartOrderSourceDefinitionIds !== undefined ||
     payload.runnerStartOrderOpened === true ||
     typeof payload.upgradeBuildStatus === "string" ||

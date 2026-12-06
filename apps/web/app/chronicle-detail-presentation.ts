@@ -41,6 +41,30 @@ export function chronicleEventDetail(
 ): ChronicleDetail | undefined {
   const t = context.translate!;
   const p = event.publicPayload;
+  if (p.hostedCreditWithdrawal) {
+    const { opened, resolved } = p.hostedCreditWithdrawal;
+    const sourceName = (id: number) =>
+      publicCardTitle(id, context.cardPresentationsById) ?? t("card.unknown");
+    const parts: string[] = [];
+    if (resolved)
+      parts.push(
+        t("details.hostedWithdrawalResolved", {
+          source: sourceName(resolved.sourceDefinitionId),
+          amount: resolved.amount,
+          stored: resolved.storedCredits,
+          pool: resolved.poolCredits,
+        }),
+      );
+    if (opened)
+      parts.push(
+        t("details.hostedWithdrawalOpened", {
+          source: sourceName(opened.sourceDefinitionId),
+          maximum: opened.maximum,
+          stored: opened.storedCredits,
+        }),
+      );
+    return { title: parts.join(" · "), category: "card", visibility: "public" };
+  }
   const action = string(p.actionType) ?? event.type;
   const ability = payloadAbilityId(p);
   const hidden = string(p.hiddenZoneAction);

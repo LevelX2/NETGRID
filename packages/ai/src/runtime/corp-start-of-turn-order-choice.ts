@@ -1,4 +1,5 @@
 import type { AiDecisionInput, LegalAction } from "@netgrid/shared";
+import { hostedReserveProfile } from "../corp/economy/hosted-credit-reserve-facts";
 
 import {
   corpStartOfTurnOptionalDrawProfile,
@@ -22,7 +23,7 @@ type BoundCorpStartOption = Readonly<{
 /**
  * Completes mandatory Engine ordering for equivalent optional-draw copies or
  * a complete set of commuting pure credit gains. It makes no strategic choice;
- * later optional draws remain with their plan owner.
+ * later optional draws and hosted withdrawal amounts remain with their plan owner.
  */
 export function selectedCorpStartOfTurnOrderChoiceOptionId(
   input: AiDecisionInput,
@@ -91,7 +92,12 @@ function boundCorpStartOption(
         !card.maintenance &&
         typeof card.definitionId === "number",
     );
-  if (installed && corpStartOfTurnPureCreditProfile(installed.definitionId))
+  if (
+    installed &&
+    (corpStartOfTurnPureCreditProfile(installed.definitionId) ||
+      (hostedReserveProfile(installed.definitionId) &&
+        (installed.counters?.bit ?? 0) > 0))
+  )
     return {
       optionId: option.id,
       sourceCardInstanceId: installed.instanceId,

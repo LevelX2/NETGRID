@@ -367,6 +367,10 @@ const EN_ACTION_PRESENTATION_MESSAGES = {
   choicePromptTraceStartReaction: "React before either trace bid?",
   choiceNormalMaintenanceDraw: "Draw {amount} cards",
   choiceNormalMaintenanceDecline: "Decline the draw",
+  actionLoadHostedReserve: "Place {amount} credits from the bank on this card",
+  choicePromptHostedWithdrawal:
+    "Choose how many hosted credits to take into your credit pool.",
+  choiceHostedWithdrawal: "Take {amount} credits into your credit pool",
   choicePromptNormalAdvance:
     "Pay for additional advancement counters on the card just advanced?",
   choiceNormalAdvancePay:
@@ -809,7 +813,8 @@ const DE_ACTION_PRESENTATION_MESSAGES: Record<
   turnStartOrderStorageError:
     "Die Reihenfolge konnte nicht geladen oder gespeichert werden. Die automatische Auswahl ist angehalten; du kannst Effekte manuell wählen.",
   turnStartOrderReset: "Gespeicherte Reihenfolge zurücksetzen",
-  choicePromptOrderedCards: "Wähle die Karten nacheinander in der gewünschten Reihenfolge.",
+  choicePromptOrderedCards:
+    "Wähle die Karten nacheinander in der gewünschten Reihenfolge.",
   choicePromptCorpDrawBottomOne:
     "Nach dem zusätzlichen Kartenziehen wählst du eine der gezeigten Karten. Die gewählte Karte wird unter R&D (Research and Development) gelegt; alle übrigen gezeigten Karten kommen in HQ (deine Hand).",
   choicePromptScoredAgendaHqShuffleCredits:
@@ -901,6 +906,11 @@ const DE_ACTION_PRESENTATION_MESSAGES: Record<
   choicePromptTraceStartReaction: "Vor den beiden Trace-Geboten reagieren?",
   choiceNormalMaintenanceDraw: "{amount} Karten ziehen",
   choiceNormalMaintenanceDecline: "Auf das Ziehen verzichten",
+  actionLoadHostedReserve:
+    "{amount} Credits aus der Bank auf diese Karte legen",
+  choicePromptHostedWithdrawal:
+    "Wähle die Anzahl der gehosteten Credits, die du in deinen Creditpool nimmst.",
+  choiceHostedWithdrawal: "{amount} Credits in den Creditpool nehmen",
   choicePromptNormalAdvance:
     "Für zusätzliche Entwicklungsmarker auf der gerade entwickelten Karte bezahlen?",
   choiceNormalAdvancePay:
@@ -1343,7 +1353,8 @@ const FR_ACTION_PRESENTATION_MESSAGES: Record<
   turnStartOrderStorageError:
     "Impossible de charger ou d’enregistrer l’ordre. Le choix automatique est suspendu ; vous pouvez choisir les effets manuellement.",
   turnStartOrderReset: "Réinitialiser l’ordre enregistré",
-  choicePromptOrderedCards: "Sélectionnez les cartes une par une dans l’ordre souhaité.",
+  choicePromptOrderedCards:
+    "Sélectionnez les cartes une par une dans l’ordre souhaité.",
   choicePromptCorpDrawBottomOne:
     "Après avoir pioché des cartes supplémentaires, choisissez une des cartes présentées. La carte choisie est placée sous R&D (Recherche et Développement) ; toutes les autres cartes présentées rejoignent le QG (votre main).",
   choicePromptScoredAgendaHqShuffleCredits:
@@ -1440,6 +1451,11 @@ const FR_ACTION_PRESENTATION_MESSAGES: Record<
   choicePromptTraceStartReaction: "Réagir avant les deux mises de traque ?",
   choiceNormalMaintenanceDraw: "Piocher {amount} cartes",
   choiceNormalMaintenanceDecline: "Renoncer à la pioche",
+  actionLoadHostedReserve:
+    "Placer {amount} crédits de la banque sur cette carte",
+  choicePromptHostedWithdrawal:
+    "Choisissez combien de crédits hébergés prendre dans votre réserve de crédits.",
+  choiceHostedWithdrawal: "Prendre {amount} crédits dans votre réserve",
   choicePromptNormalAdvance:
     "Payer pour ajouter des marqueurs de développement sur la carte qui vient d’être développée ?",
   choiceNormalAdvancePay:

@@ -30,7 +30,6 @@ import {
   creditsForSide,
   dataFortServerIds,
   effectReason,
-  loseCredits,
   loseGame,
   mergePublicPayload,
   publicEffectId,
@@ -87,7 +86,6 @@ export function executeCardImplementationEffects(
       return context.gainCredits(side, amount, gainOrdinal, kind);
     },
     creditsForSide,
-    loseCredits,
     spendCreditsIfAvailable,
     loseGame,
     publicEffectId,

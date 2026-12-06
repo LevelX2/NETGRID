@@ -3587,14 +3587,42 @@ Die Implementierung liegt unter `packages/ai/src/corp/economy/`.
 Die bestehende `corp-start-of-turn-order-choice.ts` löst die aktuelle
 Engine-Reihenfolge vollständig angebotener reiner Zugbeginn-Gutschriften
 unter `rules.window_resolution` auf. Der kanonische Profilnachweis verlangt
-aktive bekannte Nodes mit ausschließlich öffentlichen positiven Creditgewinnen;
+aktive bekannte Nodes mit ausschließlich öffentlichen positiven Creditgewinnen
+oder geschlossene, kostenlose Kartenreserve-Entnahmen ohne Nebenwirkungen;
 eine Bedingung über den letzten Runnerzug bleibt unter diesen Gewinnen
-unverändert. Choice-ID, StateVersion, Aktion, Optionen und Quellen müssen
+unverändert. Bei Reserven ordnet dieser Helfer nur die Quellen. Die spätere
+Mengenentscheidung bleibt im Wirtschaftsowner. Choice-ID, StateVersion, Aktion, Optionen und Quellen müssen
 exakt passen. Andere oder gemischte strategische Wirkungen erhalten dadurch
 keine Auswahlbefugnis. Dieser begrenzte Kommutativitätsnachweis ersetzt keine
 Economy-Route und prognostiziert keinen künftigen Ertrag.
 Native Ausführung und Bindungsgrenzen stehen unter
 `tests/maintenance-window/cycles-for-lease/ai.native.test.ts`.
+
+Poolabhängige Kartenreserven führt `hosted-credit-reserve.ts` im bestehenden
+Economy-Owner. Der gemeinsame [Reservevertrag](../card-rules/hosted-credit-reserves.md)
+benennt Engineowner, Aufrufpfade und Prüfplan. Typisierte
+`creditPoolGroups` und `withdrawalMaximum` laufen vom CardSpec-Compiler
+durch das Generat und das gemeinsame Semantikprofil in diesen Owner.
+Die KI berechnet keinen eigenen Regelbetrag aus dem Creditpool.
+
+Installation und Rez verwenden aktuelle, vollständig gebundene Enginequotes.
+Eine Investition betrachtet höchstens drei künftige Startzugentnahmen,
+begrenzt durch Auszahlungsmaximum und vorhandenen Vorrat. Setupcredits,
+Installationsaktion und nötige Ladeaktionen zählen zum Aufwand. Künftige
+Runnerverluste zählen nicht als Ertrag. Ladung und Vorbereitung sind
+bedingte, später neu zu prüfende Kampagnen, keine aktuelle Fundingquelle;
+eine volle Reserve oder fehlender Nettovorteil begründet den Verzicht.
+Kostenprüfung, bestehende fremde Reserven und Zugrestsuche bleiben verbindlich.
+
+Im aktuellen kostenlosen Entnahmefenster dominiert die maximale Entnahme
+für das geschlossene Profil die Speicherung: keine Gebühr, kein
+Reservebonus und kein Selbsttrash beim Leeren. Der Owner bindet Option,
+Quelle, Aktion und Version an seine Route; der Choice-Helfer liefert nur
+Fakten und übernimmt diese gebundene Wahl. Dieser Schluss gilt nicht für
+Quellen mit zusätzlichen oder unbekannten Wirkungen.
+`hosted-credit-reserve.native.test.ts` prüft Vorbereitung, Ladung,
+wirtschaftlich begründeten Verzicht, tatsächliche Entnahmen und mehrere
+Quellen über echte native Entscheidungen und erfolgreiche Anwendung.
 
 `liquid-gain-continuation.ts` erhält die Investment-Firm-Auswahl eines
 bereits gewählten unmittelbaren Liquiditätsschritts. Der Economy-Owner

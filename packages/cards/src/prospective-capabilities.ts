@@ -9,7 +9,11 @@ import {
 import { assertCardSpecContract } from "./card-spec-validation";
 import type { CardSpec } from "./contracts";
 import type { CardMechanicalSpec } from "./engine/card-mechanical-contracts";
-import { cardSectionFingerprints, type CardSectionFingerprints, type Fingerprint } from "./fingerprints";
+import {
+  cardSectionFingerprints,
+  type CardSectionFingerprints,
+  type Fingerprint,
+} from "./fingerprints";
 import type { PlanningInterpretation } from "./planning-annotations";
 import {
   canonicalSerialize,
@@ -41,6 +45,7 @@ export const PROSPECTIVE_CLASS_BY_FAMILY = {
   advanceable: "statically_compilable",
   agendaAccessReplacement: "requires_engine_quote",
   corpRootRezCreditOutcome: "statically_compilable",
+  creditLossRecovery: "requires_engine_quote",
   corpTrashInstalledRunnerSource: "requires_engine_quote",
   corpUtility: "requires_engine_quote",
   damagePreventionSources: "requires_engine_quote",
@@ -223,7 +228,10 @@ export function compileProspectiveCapabilities(
 /** Internal projection for a spec and fingerprints already checked by the registry. */
 export function compileValidatedProspectiveCapabilities(
   spec: CardSpec,
-  fingerprints: Pick<CardSectionFingerprints, "cardRulesFingerprint" | "planningAnnotationsFingerprint">,
+  fingerprints: Pick<
+    CardSectionFingerprints,
+    "cardRulesFingerprint" | "planningAnnotationsFingerprint"
+  >,
   resolveCapabilityId: ResolveCapabilityId,
 ): DeepReadonly<ProspectiveCapabilityView> {
   const cacheKey = canonicalSerialize([
