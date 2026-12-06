@@ -323,24 +323,31 @@ export function prepareCorpTurnPlanner(params: {
   const urgentPriorityClass = highestUrgentPriorityClass(
     obligationPreservingHeads,
   );
-  // A purge that needs all remaining actions loses its draw window if
-  // projected behind paid defense or economy steps. A valid P1 win still
-  // ends the game before the mandatory draw.
-  const mandatoryDrawPurge =
+  // Protect the draw deadline when a rescue uses all remaining actions.
+  // That urgency belongs to the rescue need: a cheaper exact rescue keeps
+  // the same priority rather than losing to the more expensive provider.
+  // A valid P1 win still ends the game before the mandatory draw.
+  const mandatoryDrawPurges =
     urgentPriorityClass === "P2"
-      ? obligationPreservingHeads.find(
-          (head) =>
-            head.priorityClass === "P2" &&
+      ? obligationPreservingHeads.flatMap((head) => {
+          const signal = domain?.virusPressure.find(
+            (signal) =>
+              signal.removesMandatoryDrawShortfall &&
+              signal.stateVersion === input.playerView.stateVersion &&
+              signal.actionId === head.currentBinding.actionId,
+          );
+          return head.priorityClass === "P2" &&
             head.moduleId === "corp.respond_to_virus_pressure" &&
-            domain?.virusPressure.some(
-              (signal) =>
-                signal.removesMandatoryDrawShortfall &&
-                signal.stateVersion === input.playerView.stateVersion &&
-                signal.actionId === head.currentBinding.actionId &&
-                signal.actionCost === input.playerView.own.clicks,
-            ),
-        )
-      : undefined;
+            signal
+            ? [{ head, actionCost: signal.actionCost }]
+            : [];
+        })
+      : [];
+  const mandatoryDrawPurge = mandatoryDrawPurges.some(
+    (entry) => entry.actionCost === input.playerView.own.clicks,
+  )
+    ? mandatoryDrawPurges.sort((a, b) => a.actionCost - b.actionCost)[0]?.head
+    : undefined;
   const offers = offersForHeads({
     input,
     heads,

@@ -68,6 +68,12 @@ Für produktive KI-Verhaltensänderungen gilt der Preflight in packages/ai/AGENT
 
 Eine formal an einen Fachplan gebundene Auswahl belegt noch nicht dessen Bewertung. Gemeinsame Choice-Helfer liefern Fakten und Bindungen; Ressourcen- und Strategieentscheidungen entstehen im Bewertungsweg des zuständigen Owners. Für eine abwägbare Zahlung prüfe auch einen fachlich begründeten Verzicht trotz Guthaben. Der Resolver übernimmt anschließend nur die bereits gebundene Entscheidung.
 
+Alternative Aufrufarten übernehmen dieselben Bewertungsfakten wie der direkte
+Pfad. Prüfe bei Wertungsinstallationen etwa Schutz, vollständige Installations-/
+Rezmittel und vertauschte Instanz-IDs. Bei geordneten Kombinationen erreicht
+die Nachherquote auch gemeinsame Ablehnung und Fristpriorität. Ein günstigerer
+belegter Rettungsanbieter darf die Priorität des Bedarfs nicht verlieren.
+
 Diese Prüfung gehört in die Erstumsetzung. Benenne im bestehenden Prüfplan
 für jede neue KI-Entscheidung den fachlichen Unterschied zwischen sinnvollen
 Alternativen und belege ihn nativ vom aktuellen Plankopf bis zum Ergebnis.

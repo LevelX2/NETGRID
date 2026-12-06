@@ -34,6 +34,12 @@ import { payMaintenanceEntryCost } from "../../mechanics/maintenance-state";
 import { derezInstalledCorpIce } from "../../mechanics/corp-ice-derez";
 import { agendaPoints } from "../win-conditions";
 import { spendCorpAgendaPoints } from "../state/corp-agenda-point-cost";
+import type { CorpIceInstallChoiceQuote } from "@netgrid/shared";
+
+export type CorpIceInstallChoicePlacement = Omit<
+  CorpIceInstallChoiceQuote,
+  "projection"
+>;
 
 const gainOnRezFields = {
   kind: true,
@@ -606,8 +612,11 @@ export function visibleCorpIcePostInstallRunQuote(
 export function visibleCorpIcePostInstallSourceRezBranchesQuote(
   state: GameState,
   action: LegalAction,
+  choicePlacement?: CorpIceInstallChoicePlacement,
 ): VisibleCorpIcePostInstallSourceRezBranchesQuote | undefined {
-  const context = postInstallFortProjectionContext(state, action);
+  const context = postInstallFortProjectionContext(state, action,
+    choicePlacement,
+  );
   if (!context) return undefined;
   const fortBinding = context.binding;
   const binding = {
@@ -630,7 +639,9 @@ export function visibleCorpIcePostInstallSourceRezBranchesQuote(
   // concealed installed Runner identities cannot influence private future facts.
   if (hasUnprovenInstalledRunnerVisibility(state))
     return incomplete("hidden_background_source", null);
-  const fort = visibleCorpIcePostInstallFortRunQuote(state, action);
+  const fort = visibleCorpIcePostInstallFortRunQuote(state, action,
+    choicePlacement,
+  );
   if (!fort) return undefined;
   if (
     !fort.complete &&
@@ -639,10 +650,7 @@ export function visibleCorpIcePostInstallSourceRezBranchesQuote(
   )
     return incomplete(fort.reason, fort.unavailableIceId);
   const projected = context.projected;
-  const installCredits = action.costs.reduce(
-    (total, cost) => total + (cost.credits ?? 0),
-    0,
-  );
+  const installCredits = context.installCredits;
   projected.corp = {
     ...projected.corp,
     credits: state.corp.credits - installCredits,
@@ -825,17 +833,51 @@ export function visibleCorpIcePostInstallSourceRezBranchesQuote(
 function postInstallFortProjectionContext(
   state: GameState,
   action: LegalAction,
+  choicePlacement?: CorpIceInstallChoicePlacement,
 ) {
-  const iceId = action.payload?.cardId;
-  const targetServerId = action.payload?.serverId;
+  const iceId = choicePlacement
+    ? choicePlacement.cardId
+    : action.payload?.cardId;
+  const targetServerId = choicePlacement
+    ? choicePlacement.targetServerId
+    : action.payload?.serverId;
+  if (choicePlacement) {
+    const choice = state.pendingChoice;
+    const option = choice?.options.find(
+      (o) => o.id === choicePlacement.optionId,
+    );
+    if (
+      !choice ||
+      choice.side !== "corp" ||
+      choice.choiceId !== choicePlacement.choiceId ||
+      choice.stateVersion !== state.stateVersion ||
+      action.type !== "resolve_choice" ||
+      !action.choiceRequirements?.some(
+        (r) =>
+          r.choiceId === choice.choiceId &&
+          r.optionIds?.includes(choicePlacement.optionId),
+      ) ||
+      choicePlacement.actionId !== action.actionId ||
+      choicePlacement.stateVersion !== state.stateVersion ||
+      choicePlacement.sourceCardInstanceId !== choice.sourceCardInstanceId ||
+      choicePlacement.sourceDefinitionId !== choice.sourceCardDefinitionId ||
+      option?.selectable === false ||
+      option?.value !== iceId ||
+      option?.metadata?.targetServerId !== targetServerId ||
+      option?.metadata?.creditCost !== choicePlacement.installCredits ||
+      state.cardInstances[choicePlacement.cardId]?.definitionId !==
+        choicePlacement.definitionId
+    )
+      return undefined;
+  }
   if (
     action.side !== "corp" ||
-    action.type !== "install_card" ||
+    (!choicePlacement && action.type !== "install_card") ||
     action.expiresAtStateVersion !== state.stateVersion ||
     action.timingPoint !== state.timingPoint ||
-    action.payload?.placement !== "ice" ||
+    (!choicePlacement && action.payload?.placement !== "ice") ||
     typeof iceId !== "string" ||
-    action.source !== iceId ||
+    (!choicePlacement && action.source !== iceId) ||
     typeof targetServerId !== "string"
   )
     return undefined;
@@ -866,7 +908,10 @@ function postInstallFortProjectionContext(
     expiresAtStateVersion: state.stateVersion,
     iceOrder: [...server.ice],
   };
-  return { projected, server, binding };
+  const installCredits = choicePlacement
+    ? choicePlacement.installCredits
+    : action.costs.reduce((sum, cost) => sum + (cost.credits ?? 0), 0);
+  return { projected, server, binding, installCredits, choicePlacement };
 }
 
 /** All layers are projected on the same board. Unrezzed layers use their own
@@ -874,8 +919,11 @@ function postInstallFortProjectionContext(
 export function visibleCorpIcePostInstallFortRunQuote(
   state: GameState,
   action: LegalAction,
+  choicePlacement?: CorpIceInstallChoicePlacement,
 ): VisibleCorpIcePostInstallFortRunQuote | undefined {
-  const context = postInstallFortProjectionContext(state, action);
+  const context = postInstallFortProjectionContext(state, action,
+    choicePlacement,
+  );
   if (!context) return undefined;
   const { projected, server, binding } = context;
   const iceId = binding.cardId;
@@ -895,7 +943,8 @@ export function visibleCorpIcePostInstallFortRunQuote(
   if (hasUnprovenInstalledRunnerVisibility(state))
     return incomplete("hidden_background_source", null);
   if (state.run) return incomplete("active_run_context", null);
-  if (state.pendingChoice || state.pendingCorpCreditGainReplacement)
+  if (
+    (state.pendingChoice && !context.choicePlacement) || state.pendingCorpCreditGainReplacement)
     return incomplete("pending_choice", null);
   if (
     cardImplementationForDefinitionId(source.definitionId)?.lifecycle
@@ -914,10 +963,7 @@ export function visibleCorpIcePostInstallFortRunQuote(
     })
   )
     return incomplete("install_trigger_projection_required", iceId);
-  const installCredits = action.costs.reduce(
-    (total, cost) => total + (cost.credits ?? 0),
-    0,
-  );
+  const installCredits = context.installCredits;
   if (
     !Number.isSafeInteger(installCredits) ||
     installCredits < 0 ||

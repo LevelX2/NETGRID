@@ -151,6 +151,16 @@ Hilfsfunktion und einem kurzfristig grünen Einzeltest vor.
   muss sowohl den Verbrauch vor einer Rückführung als auch den verbleibenden
   Vorrat abbilden. Eine pauschal reservierte Karte oder ein nur lokaler
   Aktivierungstest genügt nicht; der native Nachweis reicht bis zur Frist.
+- Andere Aufrufarten einer bestehenden Mechanik teilen auch ihre fachliche
+  Bewertung. Eine Wertungs-Choice für ICE verwendet dieselben gebundenen
+  Ganzfort-/Rez-Fakten und Schutzprüfungen wie eine normale Installation.
+  Kosten und Instanz-IDs entscheiden erst nach dem nachgewiesenen Nutzen;
+  expliziter Aufbau bleibt von aktuell finanziertem Schutz getrennt.
+- Geordnete Kombinationen quotieren abhängige Pflichten nach den bereits
+  ausgeführten Teileffekten. Fachbewertung, Fristpriorität und gemeinsame
+  Ablehnung konsumieren dieselben Nachherfakten. Die Priorität gehört zum
+  belegten Rettungsbedarf; ein teurer Provider erhält dadurch keinen Vorrang
+  vor einer günstigeren aktuellen Rettungsroute.
 - Capability-Keys identifizieren Fähigkeiten, keine erlaubten Mechaniken.
   Ersatzwirkungen und Beträge stammen aus genau der gebundenen Fähigkeit.
   Gegenseitig ausschließende Ergebnisse verwenden bei Runstart und Choice

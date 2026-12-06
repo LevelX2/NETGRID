@@ -340,6 +340,17 @@ vorhandene Wirkungen und Ergebnisverträge werden darin wiederverwendet oder am
 gemeinsamen Owner erweitert. Neutrale Modulnamen und fehlende Karten-ID-Abfragen
 sind allein kein Nachweis generischer Umsetzung.
 
+Eine weitere Aufrufart derselben Mechanik übernimmt auch deren fachliche
+Bewertung: etwa normale Installation und Installation als Wertungs-Choice.
+Quellenbindung allein genügt nicht. Gemeinsame Ganzbrett-, Kosten- und
+Schutzfakten gehen technischen Preis-/ID-Gleichständen voraus; aktuell
+finanzierter Schutz bleibt von ausdrücklich bedingtem Aufbau getrennt.
+Bei geordneten Kombinationen stammen abhängige Pflichten aus dem Zustand nach
+den vorausgehenden Teileffekten. Bewertung, Fristpriorität und gemeinsame
+Zulassung müssen diese Nachherfakten durchgängig konsumieren. Fristpriorität
+gehört zum Bedarf und darf keinen teureren Anbieter gegenüber einer
+günstigeren belegten Rettung bevorzugen.
+
 Eine reine Quellenbindung bei unveränderter Mechanik darf vorhandene passende
 Nachweise verwenden. Eine neue Effektbedingung oder ein neuer Aufrufpfad benötigt
 dagegen die betroffenen Verhaltensregressionen. Parametervarianten werden am
