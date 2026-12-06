@@ -427,7 +427,9 @@ Ereignishashes und beide Zufallsaudits; der Originalseed-Kontrolllauf bleibt
 außerhalb dieser Population. Der frühere Korpstand von 18/40 wird nur
 beschreibend verglichen: Decktausch und KI-Fix wirken gemeinsam. Bericht,
 Registry und kompaktes Backup werden lokal gesichert. Die Investitionsplanung
-für das bedingte Einkommen von Rechenzeit zu vermieten bleibt offen.
+für das bedingte Einkommen von Rechenzeit zu vermieten ist im gesonderten
+Prüf-Worktree korrigiert und wartet dort auf die Integrationsfreigabe; diese
+Korrektur ist nicht Bestandteil der genannten 40-Spiele-Population.
 
 „Salazar Toll Road“ 1.3.0 ersetzt beide Minotaur durch je einen Keeper und
 einen Mazer. Die Code Gates liefern feste Run-Ende-Subroutinen ohne
@@ -1155,25 +1157,35 @@ der [Studiovertrag](../set-design/studio-contract.md) und das
   Falsch zugestellt verwendet gemeinsame Bedingungen, Installationshistorie
   und geordnete Credit-Effekte samt vollständigem nativen KI-Ausspielen.
   In diesen geprüften Pfaden ergibt sich kein neuer funktionaler Befund.
-  Bei Atlas gibt die empfängerzahlbasierte Runbeginnbewertung eine bekannte
-  unbrechbare Sperre auf und ermöglicht dem Runner dadurch den Zugriff.
-  Rechenzeit zu vermieten fehlt trotz korrekter Engine-Zahlung ein bedingtes
-  Einkommensprofil für den funktionalen Installations-/Rezaufbau.
-  Den [Atlas-Befund](../architecture/ai/corp-plan-contracts.md#offene-bewertung-der-runbeginn-stärkeübertragung)
-  und den [Einkommensbefund](../architecture/ai/corp-plan-contracts.md#offener-aufbaupfad-für-bedingtes-zugbeginn-einkommen)
-  führt der Corp-Planvertrag einschließlich nativer Gegenfälle und Ursachen-Fix.
-  Eine ältere Cycles-for-Lease-Trash-Fixture verletzt den bestehenden
-  Zonenwechselvertrag und scheitert an der Installationsinvariante; der
-  Vergleich über den tatsächlichen Leave-Owner bestätigt die korrekte Regel.
-  Die eingegrenzte Prüfung umfasst 162 vorhandene Engine-/KI-Fälle
-  (161 bestanden, eine fehlerhafte Fixture), sechs erfolgreiche native
-  Diagnose-/Gegenfälle und 28 bestandene Webprüfungen einschließlich der
-  gerenderten Atlas-/Einkommenschronik in DE/EN/FR aus beiden Sichten.
-  Die Diagnosefälle bestätigen die offenen Befunde; sie sind keine
-  Behauptung, dass deren produktive KI-Bewertung bereits korrigiert wäre.
-  Die Reviewartefakte und die neue Nutzerregel für Worktrees mit ausdrücklicher
-  Integrationsfreigabe liegen im Branch `codex/card-generics-audit-next5-20261206`;
-  für diese Prüfung wird nichts nach `main` übertragen.
+  Die Korrekturen für Atlas und Rechenzeit zu vermieten sind im Prüf-Worktree
+  umgesetzt. Atlas teilt Engine-Übergang, Ganzbrettprojektion und positiven
+  Validator mit dem vorhandenen Zustandskostenpfad. Defense vergleicht die
+  verlorene Quellensperre, bekannte Zugriffschance und den ganzen Pfadpreis
+  vor und nach Zahlung. Unbekannte veränderte Pfade bleiben ausdrücklich offen.
+  Bedingtes Zugbeginn-Einkommen erhält ein gemeinsames mechanisches Profil,
+  vollständige generierte Semantikeffekte und den funktionalen Economy-Aufbau
+  ab HQ. Aktuelle historische Eligibility und künftige Amortisation bleiben
+  unabhängig; spätere Zahlungen finanzieren keinen heutigen Rez.
+  Den [Schutzvergleich](../architecture/ai/corp-plan-contracts.md#schutzvergleich-bei-runbeginn-stärkeübertragung)
+  und den [Einkommensaufbau](../architecture/ai/corp-plan-contracts.md#aufbaupfad-für-bedingtes-zugbeginn-einkommen)
+  führt der Corp-Planvertrag einschließlich Grenzen und nativer Regressionen.
+  Die Cycles-for-Lease-Trash-Fixture verwendet den tatsächlichen Leave-Owner;
+  ihre kontinuierliche Installationsbindung endet damit korrekt.
+  Die Umsetzungsregeln verlangen unterschiedliche Rigs bei gleicher
+  Empfängerzahl sowie echte Aufbau- und Zahlungsfolgen statt bloßer
+  Aktivierungs-/Reihenfolgetests. Der Abschluss besteht 227 gezielte Tests
+  in 16 Dateien einschließlich nativer Gegenpfade, gemeinsamer Schutz-/
+  Payback-Bewertung und gerenderter Chronik. Die Typchecks für AI, Engine,
+  Cards und Shared sowie Hintartefakt-, Metadaten-, Struktur-, Reachability-
+  und Karten-ID-Prüfungen sind grün. Ein zusätzlicher thematischer Lauf
+  trifft unabhängig davon die veraltete Trace-Bestandsassertion in
+  `card-spec-ai-hint-generic-typed-translators.test.ts`: 26 erwartet,
+  28 vorhanden. Ihre mechanischen CardSpec-Eingaben sind gegenüber der
+  Prüfbasis unverändert; ein vollständig grüner AI-Gesamtlauf ist damit
+  nicht belegt. Die Korrektur bleibt im Branch
+  `codex/card-generics-audit-next5-20261206` bis zur ausdrücklichen Freigabe.
+  Dessen Prüfbasis `18988ef3e` ist ein Snapshot des damaligen Primärarbeitsstands;
+  eine spätere Integration übernimmt nur das eigene Delta oberhalb dieser Basis.
   Insgesamt sind jetzt 70 von 107 Karten geprüft, 37 bleiben ungeprüft.
 - [Planung für GitHub-Fehlermeldungen aus NETGRID](../architecture/live-match/github-bug-reporting-plan.md)
   mit lokalem ZIP-Fehlerbericht auf Basis der kompakten Laufzeit-IDs und

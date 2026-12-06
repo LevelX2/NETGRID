@@ -20,6 +20,7 @@ export const KNOWN_HINT_EFFECT_KINDS = [
   "counter_economy",
   "action_economy",
   "start_of_turn_economy",
+  "conditional_start_of_turn_economy",
   "recurring_economy",
   "advanceable_economy",
   "scored_agenda_action",
@@ -681,6 +682,7 @@ export type KnownHintActionCapacityExpiration =
   (typeof KNOWN_HINT_ACTION_CAPACITY_EXPIRATIONS)[number];
 
 export type AiHintStructuredEffect = {
+  incomeCondition?: { kind: "source_fort_no_successful_run_last_runner_turn" };
   kind: KnownHintEffectKind;
   timing: KnownHintEffectTiming;
   scope: KnownHintEffectScope;
@@ -1296,6 +1298,31 @@ function validateEffects(
       );
     }
     validateOptionalNumber(effect.amount, `${effectPath}.amount`, issues);
+    if (
+      effect.incomeCondition !== undefined ||
+      effect.kind === "conditional_start_of_turn_economy"
+    ) {
+      const c = effect.incomeCondition;
+      if (
+        !isRecord(c) ||
+        c.kind !== "source_fort_no_successful_run_last_runner_turn" ||
+        Object.keys(c).length !== 1 ||
+        effect.kind !== "conditional_start_of_turn_economy" ||
+        effect.scope !== "corp" ||
+        effect.timing !== "start_of_turn" ||
+        effect.resource !== "credits" ||
+        !Number.isSafeInteger(effect.amount) ||
+        Number(effect.amount) <= 0
+      )
+        addIssue(
+          issues,
+          "error",
+          "invalid_shape",
+          `${effectPath}.incomeCondition`,
+          "Expected the complete conditional Corp start-income profile.",
+        );
+    }
+
     if (effect.creditPoolGroups !== undefined) {
       const groups = effect.creditPoolGroups;
       if (

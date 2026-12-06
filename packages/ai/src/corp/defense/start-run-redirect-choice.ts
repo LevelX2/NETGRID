@@ -1,3 +1,4 @@
+import { assessRunStartStateCost } from "./run-start-state-cost-assessment";
 import {
   isRunId,
   type AiDecisionInput,
@@ -131,21 +132,9 @@ export function corpStartRunRedirectDefenseChoiceSignal(
       );
       if (!boost || option.selectable === false) return undefined;
       sources.add(boost.sourceDefinitionId);
-      const fort = input.playerView.servers.find(
-        (s) => s.id === boost.targetServerId,
-      )!;
-      const activeTargets = fort.ice.filter(
-        (c) =>
-          c.instanceId !== boost.sourceCardInstanceId &&
-          c.rezzed &&
-          !c.maintenance,
-      );
-      // Bounded Defense heuristic: trade one live barrier for a wide, already
-      // active defense. This is not a projected break price or guaranteed stop.
-      const gain =
-        exposure > 0
-          ? (activeTargets.length - 1) * boost.strengthBonus * 250 - 1000
-          : 0;
+      const assessment = assessRunStartStateCost(input, option);
+      if (!assessment.known) continue;
+      const gain = assessment.gain;
       if (gain > bestGain) {
         bestGain = gain;
         selectedOptionId = option.id;

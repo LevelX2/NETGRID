@@ -39,6 +39,8 @@ export function assessCorpEconomyAssetPayback(params: {
   setupCreditCost: number;
   setupActionCost: number;
   reservedNextTurnClicks?: number;
+  /** Engine-bound request at an actual current start; other payouts are forecasts. */
+  currentStartPayoutCredits?: number;
 }): CorpEconomyAssetPaybackRisk | undefined {
   const numeric = [
     params.baselineHorizonTurns,
@@ -48,11 +50,15 @@ export function assessCorpEconomyAssetPayback(params: {
     params.setupCreditCost,
     params.setupActionCost,
     params.reservedNextTurnClicks ?? 0,
+    params.currentStartPayoutCredits ?? 0,
   ];
   if (
     !numeric.every((value) => Number.isSafeInteger(value) && value >= 0) ||
     params.baselineHorizonTurns <= 0 ||
     params.payoutCreditsPerExecution <= 0 ||
+    (params.currentStartPayoutCredits !== undefined &&
+      (params.cadence !== "automatic_start_of_turn" ||
+        params.currentStartPayoutCredits > params.payoutCreditsPerExecution)) ||
     (params.cadence === "repeatable_action_income" &&
       params.payoutActionCost === 0)
   ) {
@@ -72,12 +78,14 @@ export function assessCorpEconomyAssetPayback(params: {
         : contestability?.contestable === true
           ? ("protected_contestable" as const)
           : ("protection_unknown" as const);
-  const riskAdjustedHorizonTurns =
+  const riskAdjustedHorizonTurns = Math.max(
+    params.currentStartPayoutCredits !== undefined ? 1 : 0,
     protectionState === "protected_not_contestable"
       ? params.baselineHorizonTurns
       : params.cadence !== "automatic_start_of_turn"
         ? Math.min(1, params.baselineHorizonTurns)
-        : 0;
+        : 0,
+  );
   const currentPayoutActionCapacity = Math.max(
     0,
     params.input.playerView.own.clicks - params.setupActionCost,
@@ -123,32 +131,45 @@ export function assessCorpEconomyAssetPayback(params: {
     params.cadence !== "automatic_start_of_turn"
       ? payoutsByTurn(riskAdjustedHorizonTurns)
       : undefined;
+  const automaticExecutions = (horizon: number) =>
+    params.currentStartPayoutCredits === undefined
+      ? horizon
+      : Math.max(0, horizon - 1) + Number(params.currentStartPayoutCredits > 0);
   const unadjustedPayoutExecutions =
     params.cadence !== "automatic_start_of_turn"
       ? count(payoutsByTurn(params.baselineHorizonTurns))
-      : params.baselineHorizonTurns;
+      : automaticExecutions(params.baselineHorizonTurns);
   const projectedPayoutExecutions = projectedPayoutsByTurn
     ? count(projectedPayoutsByTurn)
-    : riskAdjustedHorizonTurns;
+    : automaticExecutions(riskAdjustedHorizonTurns);
   const exhaustionTurn =
     projectedPayoutsByTurn?.reduce(
       (lastTurn, payouts, turn) => (payouts > 0 ? turn : lastTurn),
       -1,
     ) ?? -1;
   const unadjustedProjectedCredits =
-    params.cadence === "finite_pool"
-      ? Math.min(
-          params.finitePoolCredits,
-          unadjustedPayoutExecutions * params.payoutCreditsPerExecution,
-        )
-      : unadjustedPayoutExecutions * params.payoutCreditsPerExecution;
+    params.currentStartPayoutCredits !== undefined
+      ? params.currentStartPayoutCredits +
+        Math.max(0, params.baselineHorizonTurns - 1) *
+          params.payoutCreditsPerExecution
+      : params.cadence === "finite_pool"
+        ? Math.min(
+            params.finitePoolCredits,
+            unadjustedPayoutExecutions * params.payoutCreditsPerExecution,
+          )
+        : unadjustedPayoutExecutions * params.payoutCreditsPerExecution;
   const projectedCredits =
-    params.cadence === "finite_pool"
-      ? Math.min(
-          params.finitePoolCredits,
-          projectedPayoutExecutions * params.payoutCreditsPerExecution,
-        )
-      : projectedPayoutExecutions * params.payoutCreditsPerExecution;
+    params.currentStartPayoutCredits !== undefined &&
+    params.cadence === "automatic_start_of_turn"
+      ? params.currentStartPayoutCredits +
+        Math.max(0, riskAdjustedHorizonTurns - 1) *
+          params.payoutCreditsPerExecution
+      : params.cadence === "finite_pool"
+        ? Math.min(
+            params.finitePoolCredits,
+            projectedPayoutExecutions * params.payoutCreditsPerExecution,
+          )
+        : projectedPayoutExecutions * params.payoutCreditsPerExecution;
   const projectedOpportunityCostCredits =
     params.setupActionCost +
     projectedPayoutExecutions * params.payoutActionCost;

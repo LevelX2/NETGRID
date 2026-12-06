@@ -63,6 +63,7 @@ function offerCard(card: VisibleCard): VisibleCard {
     currentTraceIceRezQuotes: _traceIceQuotes,
     effectivePostRezActionRunQuotes: _postRezOffers,
     effectiveRezActionResourceExchangeQuotes: _rezResourceOffers,
+    corpStartIncomeQuote: _corpStartIncomeQuote,
     ...facts
   } = card;
   return facts;
@@ -81,6 +82,7 @@ function offerChoiceOption(
     corpIceInstallQuote: _corpIceInstallQuote,
     subroutineModeQuote: _subroutineModeQuote,
     corpArchivesRootRezQuote: _corpArchivesRootRezQuote,
+    corpRunStartOptionQuote: _corpRunStartOptionQuote,
     ...facts
   } = option;
   const presentation = choiceOptionPresentationForEngineKey(engineKey);

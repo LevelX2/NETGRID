@@ -21,3 +21,5 @@
 - Registry construction, projections and fingerprints remain pure, derived and
   deterministic. Runtime execution, GameState, LegalActions and AI decisions
   stay with their owning packages.
+
+- Conditional lifecycle income keeps its condition beside the independent numeric amount in generated Planning effects. Shared fixed-credit profile readers accept the neutral condition/effect fields used by Engine and Planning; they do not depend on presentation text or erase unsupported terms. Prove another amount, mixed independent terms and the normal preparation caller.
