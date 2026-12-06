@@ -205,6 +205,14 @@ export type RunnerRunAccessCommitmentSignal = {
 };
 
 export type RunnerRunWindowSignal = {
+  rdReorderChoice?: {
+    actionId: string;
+    choiceId: string;
+    stateVersion: number;
+    sourceId: string;
+    sourceDefinitionId: number;
+    selectedOptionIds: string[];
+  };
   runStartExposureChoice?: {
     actionId: string;
     choiceId: string;

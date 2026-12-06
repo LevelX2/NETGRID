@@ -3929,9 +3929,8 @@ und tatsächlicher Engine-Anwendung.
 Eine normal gewährte Hand-Programminstallation unmittelbar vor dem aktuellen
 Encounter gehört diesem Run-Owner. Er bindet die installierte Wartungsquelle
 getrennt vom tatsächlichen Handziel und bewertet den sichtbaren Restpfad.
-Die lokale Nachherprojektion verwendet dabei noch bisherige ICE-Fakten;
-der [offene Befund](#offene-nachherprojektion-der-vorbegegnungsinstallation)
-beschreibt die dadurch unzutreffende Finanzierungszusage. Der
+Die [native Nachherprojektion](#nachherprojektion-der-vorbegegnungsinstallation)
+berechnet sämtliche abhängigen ICE- und Rigfakten neu. Der
 aktuelle Step-Projektor bindet Sourcepreis, Handverbrauch und Handlimitverlust
 und verlangt danach einen frischen Engine-Frame. Unbelegte Installationsfolgen
 oder Choices erhalten keinen erfundenen Pfadnachweis. Die Engine unterstützt
@@ -6183,76 +6182,86 @@ Die nativen Run-Event-Tests prüfen Lichtbogenlampe 679 im Front-Money-Run mit
 Preis eins (bezahlen), Preis vier bei vier Credits (verzichten), bekannter
 Information (verzichten), tatsächlicher teurer Engine-Zahlung und Replay.
 
-### Offene Nachherprojektion der Vorbegegnungsinstallation
+### Nachherprojektion der Vorbegegnungsinstallation
 
 `runner.convert_run_window` besitzt die taktische Hand-Programminstallation
 von Wechselschacht 650. Die Engine verwendet den normalen Installer mit
 Wartungszahlung, MU, Hosting und gegebenenfalls Zahlungsfortsetzungen.
-Der aktuelle Step-Projektor bindet Kosten und Handabgang und fordert danach
-einen neuen Frame an. Vor der Aktionswahl baut
+Der private `runnerPreEncounterInstallQuote` führt die angebotene aktuelle
+Installation auf einem isolierten Zustand durch denselben Übergangs- und
+Nachaktionsowner wie `applyAction` aus. Die gemeinsame Brettprojektion
+berechnet anschließend alle Forts, ICE, Rigempfänger und Ressourcen neu.
 [`runnerPreEncounterInstallAssessment`](../../../packages/ai/src/runner/run-window/run-window-grip-install.ts)
-jedoch `preparedRig` aus Sichtkarten nach: Quelle in Wartung, Handziel
-hinzufügen, vorhandene `server.ice` unverändert wiederverwenden. Die
-Zielprüfung auf Installations-Lifecycle oder Zusatzchoices beweist nicht,
-dass andere Karten von dieser Rigänderung unabhängig sind.
+bewertet diesen vollständigen Nachherzustand mit dem vorhandenen Runpfadowner.
+Es gibt keinen lokal nachgebauten Rigzustand und keine Übernahme alter
+ICE-Fakten als Nachherbeweis. Die aktuelle Step-Projektion bindet tatsächlichen
+Geldverbrauch und Handlimitänderung und endet an der Engine-Fortsetzung.
+Die Reserveprüfung übernimmt auch den tatsächlichen Handabgang und das frische
+Brett. Sie erhält das Budget vor dem schon bewerteten Gesamtpfad sowie dessen
+Ergebnis; der Restpfad wird nicht erneut vom bereits verbrauchten Geld bezahlt.
 
 Der kontrollierte native Gegenfall installiert Codecracker 226, Cyfermaster
 228 und Wizard’s Book 285 und öffnet das echte Wechselschachtfenster vor
-Tausendfüßler 670. Bei fünf Runnercredits wählt die KI unter dem Run-Window-
-Owner die normale Raptor-Installation für einen Credit. Ihre alte Pfadquote
-rechnet weiterhin mit ICE-Stärke eins. Die Engine installiert das vierte
-offene Programm und berechnet korrekt Stärke zwei; bei vier Restcredits ist
-der vollständige Raptor-Brechpfad nun unfinanzierbar. Der neue Enginezustand
-und sein Replay stimmen überein. Der Fehler liegt in der vorherigen
-KI-Zusage, nicht im nativen Installations- oder Stärkeowner.
+Tausendfüßler 670. Die Installation des vierten offenen Programms erhöht die
+ICE-Stärke von eins auf zwei. Bei fünf Runnercredits lehnt die KI die
+weiterhin legale Raptor-Installation ab, weil vier Restcredits den Brechpfad
+nicht finanzieren. Mit zwei installierten Programmen und fünf Credits oder
+mit drei Programmen und sechs Credits installiert sie dagegen und führt den
+finanzierten Brechpfad nativ aus. Ein weiterer Fortempfänger wird ebenfalls
+neu berechnet. Die Regression liegt in
+`packages/ai/src/runner/run-window/hot-plug-bay.native.test.ts`.
 
-Die Korrektur gehört an die gemeinsame Engine-Projektion der angebotenen
-Installation nach vollständiger Quellen- und Creditbezahlung. Sie verwendet
-die tatsächlichen Übergangsowner und leitet alle betroffenen Rig-, ICE-,
-Subroutinen- und Ressourcenfakten neu ab. Run, Quelle, Handziel, Hosting,
+Die gemeinsame Engine-Projektion folgt vollständiger Quellen- und
+Creditbezahlung. Run, Quelle, Handziel, Hosting,
 Capability, Action und StateVersion bleiben gebunden. Offene MU-, Zahlungs-
-oder Lifecycle-Fenster behaupten keine fertigen Nachherwerte. Der bestehende
-Run-Owner bewertet diese Fakten und seine Reserve; weder eine lokale Kopie
-der relativen Stärkeformel noch eine Karten-ID-Sperre behebt die Ursache.
-Die Regression muss den nativen gewählten Kopf, den Programmzahlschwellen-
-wechsel, weitere abhängige Empfänger, Kosten- und Quellenabweichungen sowie
-Sichtbarkeit und Replay verfolgen.
+oder Lifecycle-Fenster behaupten keine fertigen Nachherwerte. Neue private
+Informationen, Zufall und veränderte Fortgeometrie begrenzen diese Quote
+ausdrücklich. Die Quote publiziert keine zukünftigen Angebote oder neu
+aufgedeckten Identitäten; nummerierte Spielerangebote entfernen sie.
+Deterministische bekannte Installationsfolgen werden über die gemeinsamen
+Owner unterstützt, statt Karten wegen eines Lifecycle-Tags auszuschließen.
 
-### Offene Zugriffsbewertung der privaten F&E-Neuordnung
+### Zugriffsbewertung der privaten F&E-Neuordnung
 
 In dieser Reihenfolge 685 verwendet den parametrisierten Make-Run-Vertrag
 `successfulRunRdTopReorderCount`. Die Engine öffnet vor der Breach-Queue eine
 private vollständige Präfixpermutation und erhält danach normale Zusatz-
 und Root-Zugriffe. Runursprung, Root, Executor und aktuelle Choice sind
-gebunden. Die aktuelle strategische Wahl bleibt jedoch auf
-[`runnerRdReorderSelection`](../../../packages/ai/src/runner/run-window/run-window-rd-reorder.ts)
-beschränkt: Agendapunkte absteigend, sonst bisherige Reihenfolge. Der Binder
-`bindRunnerOptionalRunChoice` übernimmt diese Heuristik ohne vollständige
-Zugriffsbewertung. Aktuelle Selbst-Stealpreise, Zugriffsschaden, Prävention,
-Handreserve und die Folgen einer Mehrzugriffsreihenfolge gehen nicht ein.
+gebunden. Der Run-Window-Owner bewertet die legitim bekannten Optionen in
+[`runnerRdReorderWindow`](../../../packages/ai/src/runner/run-window/run-window-rd-reorder-choice.ts).
+Gemeinsame Choice-Helfer lesen Fakten; der Binder kopiert ausschließlich die
+bereits im tatsächlichen Planexecutor bewertete vollständige Ordnung.
 
 Der kontrollierte native Gegenfall spielt das Event aus einer Hand mit nur
 dieser Karte und erreicht die private Choice über den gebundenen Zentral-
 Run-Owner. Der bekannte Präfix enthält Embryonale KI / Fetal AI 62 mit drei
 Punkten und zwei Netzschaden sowie Feindliche Übernahme / Hostile Takeover
-415 mit einem Punkt. Trotz nun leerer Runnerhand ordnet die KI die
-Embryonale KI zuerst ein. Der native erste Zugriff endet mit Korp-Sieg durch
-Flatline. Dieselbe Engine-Choice mit der sicheren Agenda zuerst erlaubt den
-regulären Steal ohne Flatline. Beide Fortsetzungen sind deterministisch
-replaybar. Dies ist ein aktueller Bewertungsfehler trotz korrekter
-Parent-/Executorbindung, kein Hidden-Info-Befund.
+415 mit einem Punkt. Bei leerer Runnerhand ordnet die KI die sichere Agenda
+zuerst ein. Mit tatsächlich installierter ausreichender Prävention wählt sie
+die höherwertige Agenda. Native Varianten unter
+`packages/ai/src/runner/run-window/private-rd-order.native.test.ts` prüfen
+zusätzlich Selbst-Stealpreise einschließlich null, verbrauchte Prävention,
+gemeinsames Mehrzugriffsbudget und Präfixgrößen eins, zwei und vier.
 
-Die Korrektur erweitert die vorhandene Zugriffs- und Gefahrenbewertung im
-zuständigen Run-Owner auf die bereits legitim bekannten Präfixoptionen.
-Zonenabhängige Kosten und Folgen kommen aus den vorhandenen Engine-Ownern
-und werden bei Bedarf als gebundene private Vorzugriffsfakten projiziert.
-Die bewertete vollständige Ordnung berücksichtigt finanzierbare Steals,
-Überleben, bestehende Prävention und die tatsächliche Zugriffszahl mit ihren
-Folgezahlungen. Der Binder übernimmt anschließend nur diese Ownerwahl.
-Unbekannte Folgen rechtfertigen keine sichere Punktmaximierung. Native
-Regressionen benötigen sichere und tödliche Agendaalternativen, verschiedene
-Selbst-Stealpreise, Mehrzugriffe, erhaltenen Runparent sowie Quellen-,
-Options-, Versions- und Sichtbarkeitsgrenzen.
+`runnerPrivateRdOrderQuote` projiziert die tatsächliche Breach-Queue,
+Zugriffswirkungen, Steals, Preise und Präventionschoices durch denselben
+nativen Übergangsowner. Runnerchoices bleiben steuerbare Äste; zufällige
+Schadensabwürfe bleiben sämtliche möglichen Chanceäste, ohne den Seed
+vorherzusagen. Der Fachowner bewertet Überleben, Sieg, gesicherte Punkte,
+Zugriffsreihenfolge und Restressourcen; er behält den schlechtesten möglichen
+Chanceausgang bei. Eine einzelne mögliche Permutation benötigt keine
+Zukunftsbewertung. Die Pflichtwahl bindet nur ihre aktuelle kostenfreie
+Ausführung, keine hypothetischen Stealzahlungen.
+
+Die bedingte Quote endet vor unbekannten Zugriffen, neuer Information oder
+einem nicht aufgelösten Antwortfenster. Sie veröffentlicht weder verdeckte
+Folgekarten noch hypothetische Action-IDs. Ein Budget von 4096 nativen
+Übergängen begrenzt die Enumeration; bei Erschöpfung entsteht kein teilweise
+optimierter oder scheinbar vollständiger Preis. Ohne bewertbaren Ausgang
+mehrerer Ordnungen scheitert der Planpfad sichtbar mit strukturierter
+Diagnose. Quellen-, Options-, Preis- und Versionsdrift werden zurückgewiesen;
+nummerierte Angebote enthalten die private Quote nicht. Alle nativen
+Regressionen halten Root/Step/Route, Sichtbarkeit und Replay fest.
 
 ## Gebundene Wartungsreparatur und reaktive Verhinderung
 

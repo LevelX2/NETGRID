@@ -4,6 +4,7 @@ import {
 } from "@netgrid/cards/planning";
 import type { AiDecisionInput, LegalAction } from "@netgrid/shared";
 import { actionMatchesCurrentDecision } from "./current-legal-action";
+import { validatePreEncounterInstallQuote } from "./pre-encounter-install-quote";
 
 /** Data binding only; the current run owner decides whether installing helps. */
 export function currentPreEncounterInstallFacts(
@@ -68,22 +69,25 @@ export function currentPreEncounterInstallFacts(
     action.costs.some((c) => c.clicks !== undefined && c.clicks !== 0)
   )
     return undefined;
-  const handCapacityDelta = -(sourceCard.engine.modifiers ?? []).reduce(
-    (sum, modifier) =>
-      modifier.kind === "hand_size" &&
-      modifier.side === "runner" &&
-      modifier.activeWhile === "installed" &&
-      modifier.sourceZone === "runner_installed"
-        ? sum + modifier.amount
-        : sum,
-    0,
-  );
+  const quote = validatePreEncounterInstallQuote(action)!;
+  if (
+    quote.runId !== run.runId ||
+    quote.serverId !== run.attackedServerId ||
+    quote.iceIndex !== run.position.iceIndex ||
+    quote.sourceDefinitionId !== source.definitionId ||
+    quote.targetDefinitionId !== target.definitionId ||
+    quote.iceId !== ice.instanceId
+  )
+    throw Error("pre_encounter_install_quote_current_frame_mismatch");
   return {
     source,
     sourceCard,
     target,
     targetDefinitionId: target.definitionId,
     rule,
-    handCapacityDelta,
+    quote,
+    handCapacityDelta: quote.complete
+      ? quote.after.own.maxHandSize - input.playerView.own.maxHandSize
+      : undefined,
   };
 }

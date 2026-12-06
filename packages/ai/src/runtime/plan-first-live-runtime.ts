@@ -4183,6 +4183,12 @@ function resolveEngineWindow(
   context: PlanSchedulerContext,
 ): EngineWindowResolution | undefined {
   if (
+    context.input.playerView.pendingChoice?.source.startsWith(
+      "pre_access.top_rd_reorder_prefix:",
+    )
+  )
+    return undefined;
+  if (
     context.input.side === "corp" &&
     context.input.playerView.pendingChoice?.source.startsWith(
       "corp_hand_archive.",

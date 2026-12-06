@@ -78,18 +78,3 @@ export function runnerRdReorderOptions(
     );
   return options;
 }
-
-/** The existing run owner chooses the immediate access yield after the information boundary. */
-export function runnerRdReorderSelection(
-  input: AiDecisionInput,
-  action: LegalAction,
-) {
-  return runnerRdReorderOptions(input, action)
-    .map((option, index) => ({ option, index }))
-    .sort((a, b) => {
-      const points = (o: typeof a.option) =>
-        o.card!.type === "agenda" ? o.card!.agendaPoints! : 0;
-      return points(b.option) - points(a.option) || a.index - b.index;
-    })
-    .map((e) => e.option.id);
-}

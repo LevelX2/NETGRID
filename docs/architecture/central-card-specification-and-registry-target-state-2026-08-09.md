@@ -333,6 +333,18 @@ dagegen die betroffenen Verhaltensregressionen. Parametervarianten werden am
 gemeinsamen Owner geprüft; dafür entstehen keine produktiven Testkarten oder
 zusätzlichen Freigaberunden.
 
+Bereits die Erstumsetzung weist Regellegalität, fachliche KI-Bewertung und
+Plan-/Step-/Routenbindung getrennt nach. Ein Hint oder eine formal gebundene
+Choice ist kein Bewertungsnachweis. Ein fokussierter nativer Ablauf reicht
+vom gewählten aktuellen Kopf über vollständige Kosten und abhängige
+Empfänger bis zum Ergebnis. Ein unterscheidender Gegenfall hält die andere
+Aktion legal und grundsätzlich bezahlbar, verändert aber durch ihre Folgen
+die sinnvolle Entscheidung. Die Tests müssen eine plausible unvollständige
+Umsetzung erkennen können: etwa alte ICE-Fakten nach einer Rigänderung,
+Punktesortierung vor tödlichen Zugriffen oder mehrfach beanspruchte Mittel.
+Das gehört in die bestehenden Umsetzungs- und Abnahmenachweise, nicht in
+eine zusätzliche Prozessstufe.
+
 ### Deterministische Registry-Erzeugung
 
 TypeScript entdeckt neue Dateien nicht automatisch. Laufzeit-Scanning des

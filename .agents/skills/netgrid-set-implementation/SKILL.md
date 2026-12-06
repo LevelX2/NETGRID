@@ -62,4 +62,20 @@ Für produktive KI-Verhaltensänderungen gilt der Preflight in packages/ai/AGENT
 
 Eine formal an einen Fachplan gebundene Auswahl belegt noch nicht dessen Bewertung. Gemeinsame Choice-Helfer liefern Fakten und Bindungen; Ressourcen- und Strategieentscheidungen entstehen im Bewertungsweg des zuständigen Owners. Für eine abwägbare Zahlung prüfe auch einen fachlich begründeten Verzicht trotz Guthaben. Der Resolver übernimmt anschließend nur die bereits gebundene Entscheidung.
 
+Diese Prüfung gehört in die Erstumsetzung. Benenne im bestehenden Prüfplan
+für jede neue KI-Entscheidung den fachlichen Unterschied zwischen sinnvollen
+Alternativen und belege ihn nativ vom aktuellen Plankopf bis zum Ergebnis.
+Mindestens ein passender Gegenfall lässt die schwächere Alternative legal und
+grundsätzlich bezahlbar, verändert aber die richtige Wahl durch abhängige
+Empfänger, Zugriffsschaden, Prävention oder gemeinsame Folgekosten. Prüfe,
+ob der Test eine naheliegende unvollständige Umsetzung tatsächlich ablehnt;
+ein Test, der nur Hint, Actiontyp oder Bindung prüft, reicht dafür nicht.
+Parametervarianten belegen den gemeinsamen Owner über die erste Belegung
+hinaus. Neue KI-Verhaltensregressionen liegen im regulären AI-Pakettestpfad
+und werden von Pakettests und Shards entdeckt; ein ausschließlich manueller
+Root-Testlauf genügt nicht als regelmäßiger Schutz. Dies erweitert die
+vorhandenen fokussierten Tests, keine zusätzliche Freigaberunde. Unbekannte
+Antworten und neue Informationen bleiben benannte
+Projektionsgrenzen und erhalten keinen erfundenen Ertrag.
+
 Beschreibe den kleinsten Ursachen-Fix und eine belastbare Prüfung. Fehlende Daten oder Zuständigkeiten bleiben sichtbar; plane keine Ersatzwerte, stillen Überspringungen oder catch-and-continue-Pfade. Die private Version-0-Umgebung benötigt ohne aktuellen Nutzen keine Legacy-Adapter oder Datenmigrationen.
