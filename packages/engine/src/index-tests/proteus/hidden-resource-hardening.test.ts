@@ -749,7 +749,7 @@ describe("PRO011 hidden resource timing hardening", () => {
           255,
         capabilityKey: "pay_and_trash_source_gain_four_credits",
         timing: "runner_cost_penalty_support",
-        label: "Chiba Bank Account: 4 Credits nehmen",
+        label: "Gain 4 credits",
         creditCost: 1,
         gainCredits: 4,
         trashesSource: true,
@@ -764,7 +764,7 @@ describe("PRO011 hidden resource timing hardening", () => {
           273,
         capabilityKey: "trash_source_gain_two_credits",
         timing: "runner_cost_penalty_support",
-        label: "Swiss Bank Account: 2 Credits nehmen",
+        label: "Gain 2 credits",
         creditCost: 0,
         gainCredits: 2,
         trashesSource: true,
@@ -774,7 +774,7 @@ describe("PRO011 hidden resource timing hardening", () => {
           272,
         capabilityKey: "pay_three_trash_source_gain_six",
         timing: "runner_cost_penalty_support",
-        label: "Swiss Bank Account: 6 Credits nehmen",
+        label: "Gain 6 credits",
         creditCost: 3,
         gainCredits: 6,
         trashesSource: true,
@@ -1057,7 +1057,7 @@ describe("PRO011 hidden resource timing hardening", () => {
       paymentActions.find(
         (candidate) =>
           candidate.source === swissId &&
-          candidate.label === "Swiss Bank Account: 6 Credits nehmen",
+          candidate.label === "Gain 6 credits",
       ),
     ).toBeDefined();
     const continuation = paymentActions.find(

@@ -18,14 +18,10 @@ export function applyCorpDrawReplacementAfterDraw(
     throw new Error(
       "Strategic Planning Group braucht einen Corp-Draw-Vorgang.",
     );
-  const sourceId = strategicPlanningGroupSourceIds(state)[0];
-  if (!sourceId) return false;
-  const sourceDefinitionId = mustInstance(state.cardInstances, sourceId)
-    .definitionId as CardDefinitionId;
-  const implementation =
-    cardImplementationForDefinitionId(sourceDefinitionId)?.corpUtility;
-  if (implementation?.kind !== "corp_draw_extra_then_bottom_one") return false;
-  for (let index = 0; index < implementation.extraDraw; index += 1) {
+  const replacement = currentCorpDrawReplacement(state);
+  if (!replacement) return false;
+  const { sourceId, sourceDefinitionId, extraDraw } = replacement;
+  for (let index = 0; index < extraDraw; index += 1) {
     const extraCardId = drawAdditionalCorpCard(state);
     if (!extraCardId || state.winner) return false;
     transaction.drawnCardIds.push(extraCardId);
@@ -59,19 +55,34 @@ export function applyCorpDrawReplacementAfterDraw(
 
 export function strategicPlanningGroupDrawReplacementProjection(
   state: GameState,
+  baseDrawCount: number,
 ): {
   sourceCount: number;
   extraDrawCount: number;
   postDrawDispositionCount: number;
 } {
-  const sourceId = strategicPlanningGroupSourceIds(state)[0];
-  if (!sourceId) {
+  if (!Number.isSafeInteger(baseDrawCount) || baseDrawCount < 0)
+    throw Error("corp_draw_counts_invalid");
+  const replacement =
+    baseDrawCount === 0 ? undefined : currentCorpDrawReplacement(state);
+  if (!replacement) {
     return {
       sourceCount: 0,
       extraDrawCount: 0,
       postDrawDispositionCount: 0,
     };
   }
+  return {
+    sourceCount: 1,
+    extraDrawCount: replacement.extraDraw,
+    postDrawDispositionCount: 1,
+  };
+}
+
+/** Execution and every count-only draw quote share this source and amount. */
+function currentCorpDrawReplacement(state: GameState) {
+  const sourceId = strategicPlanningGroupSourceIds(state)[0];
+  if (!sourceId) return;
   const sourceDefinitionId = mustInstance(state.cardInstances, sourceId)
     .definitionId as CardDefinitionId;
   const implementation =
@@ -81,11 +92,12 @@ export function strategicPlanningGroupDrawReplacementProjection(
       "Strategic Planning Group hat keine gueltige Draw-Ersetzung.",
     );
   }
-  return {
-    sourceCount: 1,
-    extraDrawCount: implementation.extraDraw,
-    postDrawDispositionCount: 1,
-  };
+  if (
+    !Number.isSafeInteger(implementation.extraDraw) ||
+    implementation.extraDraw < 0
+  )
+    throw Error("corp_draw_replacement_amount_invalid");
+  return { sourceId, sourceDefinitionId, extraDraw: implementation.extraDraw };
 }
 
 export function resolveStrategicPlanningGroupDrawChoice(
@@ -109,7 +121,8 @@ export function resolveStrategicPlanningGroupDrawChoice(
   if (
     sourceId === undefined ||
     transaction.replacementSourceCardInstanceId !== sourceId ||
-    choice.source !== `card_implementation.strategic_planning_group_draw:${sourceId}:${transaction.transactionId}` ||
+    choice.source !==
+      `card_implementation.strategic_planning_group_draw:${sourceId}:${transaction.transactionId}` ||
     !strategicPlanningGroupSourceIds(state).includes(sourceId)
   )
     throw new Error("Strategic Planning Group ist nicht mehr aktiv.");

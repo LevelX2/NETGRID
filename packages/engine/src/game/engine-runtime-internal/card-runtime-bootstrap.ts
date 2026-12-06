@@ -1,3 +1,4 @@
+import { gainCreditsForCardImplementation } from "../card-implementation/card-effect-credit-gain";
 import {
   canStartHqUpgradeInstall,
   startHqUpgradeInstall,
@@ -659,40 +660,7 @@ export function configureCardRuntimeBootstrap() {
         spendClick,
         spendCredits: spendCardImplementationCredits,
         syncPendingChoiceAfterRunnerCostPenaltySupport,
-        gainCredits: (state, input) => {
-          const result = applyCreditGain(state, {
-            side: input.side,
-            baseAmount: input.amount,
-            source:
-              input.kind === "temporary_grant"
-                ? {
-                    kind: "temporary_grant",
-                    sourceCardId: input.sourceCardId,
-                    sourceDefinitionId: input.sourceDefinitionId,
-                    reason: input.reason,
-                  }
-                : input.reason === "start_of_turn"
-                  ? {
-                      kind: "turn_effect",
-                      sourceCardId: input.sourceCardId,
-                      sourceDefinitionId: input.sourceDefinitionId,
-                      reason: "start_of_corp_turn",
-                    }
-                  : {
-                      kind: "card_effect",
-                      sourceCardId: input.sourceCardId,
-                      sourceDefinitionId: input.sourceDefinitionId,
-                      gainOrdinal: input.gainOrdinal,
-                      reason: input.reason,
-                    },
-            ...(input.destination ? { destination: input.destination } : {}),
-          });
-          return {
-            creditedAmount: result.creditedAmount,
-            creditsAfter: result.creditsAfter,
-            publicPayload: creditGainPublicPayload(result),
-          };
-        },
+        gainCredits: gainCreditsForCardImplementation,
       },
       actions: {
         createAction: action,
