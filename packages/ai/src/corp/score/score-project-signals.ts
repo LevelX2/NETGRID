@@ -699,19 +699,30 @@ export function scoreProjectForCandidate(
       (!matchpointTarget ||
         installProtection.agendaPointsAfterDefense + agendaPoints >=
           input.playerView.agendaPointsToWin);
-    const installAction = input.legalActions.find((action) => action.actionId === candidate.actionId)!;
-    const agendaWindowComparison = !sameTurnCloseout && scoreActionSemanticsKnown
-      ? compareCorpAgendaInstallWindow(input, installAction,
-          protectionNeed?.scoreReserve.creditBreakdown
-            .filter((reserve) => reserve.reserveId.startsWith("post_score_floor:"))
-            .reduce((sum, reserve) => sum + reserve.credits, 0) ?? 0)
-      : undefined;
-    const comparableContestedScoreWindow = certifiedNearTermScoreHorizon &&
+    const installAction = input.legalActions.find(
+      (action) => action.actionId === candidate.actionId,
+    )!;
+    const agendaWindowComparison =
+      !sameTurnCloseout && scoreActionSemanticsKnown
+        ? compareCorpAgendaInstallWindow(
+            input,
+            installAction,
+            protectionNeed?.scoreReserve.creditBreakdown
+              .filter((reserve) =>
+                reserve.reserveId.startsWith("post_score_floor:"),
+              )
+              .reduce((sum, reserve) => sum + reserve.credits, 0) ?? 0,
+          )
+        : undefined;
+    const comparableContestedScoreWindow =
+      certifiedNearTermScoreHorizon &&
       agendaWindowComparison?.knowledge === "known" &&
       agendaWindowComparison.disposition !== "increases_access_exposure" &&
-      installProtection?.knowledge === "known" && installProtection.creditsAfterDefense >= 0 &&
+      installProtection?.knowledge === "known" &&
+      installProtection.creditsAfterDefense >= 0 &&
       installProtection.agendaPointsAfterDefense >= 0 &&
-      installProtection.preservesScoreCreditReserve && installProtection.preservesHardClickReserve;
+      installProtection.preservesScoreCreditReserve &&
+      installProtection.preservesHardClickReserve;
     const continuedCampaignSlotRelease =
       certifiedNearTermScoreHorizon &&
       serverId !== undefined &&
@@ -741,7 +752,8 @@ export function scoreProjectForCandidate(
       ) ||
       certifiedMatureRemoteScoreHorizon ||
       boundedStagedScoreWindow;
-    const admittedScoreWindow = protectedScoreWindow || comparableContestedScoreWindow;
+    const admittedScoreWindow =
+      protectedScoreWindow || comparableContestedScoreWindow;
     const recentlyCompromisedTarget =
       !forcedAgendaDiscardRelief &&
       serverId !== undefined &&
@@ -765,8 +777,8 @@ export function scoreProjectForCandidate(
       lastDrawAgendaRecycleWindow ||
       deckoutAgendaFloodScoreWindow ||
       certifiedMatureRemoteScoreHorizon ||
-      accessPunishingScoreDeceptionWindow
-      || comparableContestedScoreWindow
+      accessPunishingScoreDeceptionWindow ||
+      comparableContestedScoreWindow
         ? 0
         : installProtection?.knowledge === "known"
           ? installProtection.minimumAdditionalCreditsToSatisfy
@@ -813,15 +825,16 @@ export function scoreProjectForCandidate(
                                 ? "corp_engine_certified_mature_remote_score_install"
                                 : boundedStagedScoreWindow
                                   ? "corp_bounded_staged_score_install"
-                                  : comparableContestedScoreWindow && !protectedNearTermScoreWindow
+                                  : comparableContestedScoreWindow &&
+                                      !protectedNearTermScoreWindow
                                     ? "corp_comparable_contested_score_window"
-                                  : !protectedScoreWindow
-                                    ? "corp_score_protection_required"
-                                    : !boundedScoreHorizon
-                                      ? "corp_score_horizon_unbounded"
-                                      : protectedScoreWindow
-                                        ? "corp_funded_protected_score_install"
-                                        : "corp_score_protection_required";
+                                    : !protectedScoreWindow
+                                      ? "corp_score_protection_required"
+                                      : !boundedScoreHorizon
+                                        ? "corp_score_horizon_unbounded"
+                                        : protectedScoreWindow
+                                          ? "corp_funded_protected_score_install"
+                                          : "corp_score_protection_required";
     return [
       {
         projectId,
@@ -1662,7 +1675,7 @@ function candidateMatchesScoreConversionStep(
   candidate: ActionSemanticCandidate,
   step: CorpScoreConversionStep,
 ): boolean {
-  if (step.actionId === candidate.actionId) return true;
+  if (step.actionId !== undefined) return step.actionId === candidate.actionId;
   if (step.kind === "basic_advance")
     return (
       candidate.semanticActionType === "score.advance_card" &&
@@ -1752,7 +1765,8 @@ export function corpScoreProjectAssessmentIsUnknown(
 ): boolean {
   return (
     project.routeAssessment === "corp_score_protection_assessment_unknown" ||
-    corpScoringProtectionAssessment(project.protectionNeed)?.knowledge === "unknown"
+    corpScoringProtectionAssessment(project.protectionNeed)?.knowledge ===
+      "unknown"
   );
 }
 

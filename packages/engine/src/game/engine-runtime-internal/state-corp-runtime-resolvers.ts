@@ -2,30 +2,11 @@ import { type CardInstanceId, type GameState } from "@netgrid/shared";
 import { mustInstance } from "../state/card-server-lookup";
 import { cardCounter, spendCardCounter } from "../state/turn-flags-counters";
 import type { RuntimeDeps } from "./runtime-shared";
+import { serverDifficultyIncreaseFromRunCounters } from "../../ability-engine/effective-values";
 
 export function createStateCorpRuntimeResolvers(
   deps: RuntimeDeps,
 ): import("./state-corp-runtime-port").StateCorpRuntimePort {
-  function serverDifficultyIncreaseFromRunCounters(
-    state: GameState,
-    agendaId: CardInstanceId,
-  ): number {
-    const zone = mustInstance(state.cardInstances, agendaId).zone;
-    if (zone.side !== "corp" || zone.zone !== "serverRoot" || !zone.serverId)
-      return 0;
-    return Math.max(
-      0,
-      Math.floor(
-        Math.max(
-          0,
-          Math.floor(
-            state.serverAgendaCostCountersByServer?.[zone.serverId] ?? 0,
-          ),
-        ) / 2,
-      ),
-    );
-  }
-
   function swapCorpHqAndRdTop(state: GameState): void {
     const hqCardId = state.corp.hq[0];
     const rdCardId = state.corp.rd[0];

@@ -1,3 +1,4 @@
+import { corpInstalledCardCostQuote } from "@netgrid/shared";
 import { currentOverloadAdvancementPlacementCost } from "./tactical-plan-corp-score-conversion";
 import { currentRunnerInformationRepairFacts } from "../actions/runner-information-repair-facts";
 import { currentPostBreakDerezRepairFacts } from "../actions/post-break-derez-repair-facts";
@@ -289,6 +290,22 @@ export function boundCurrentStepProjection(
   )
     return undefined;
 
+  const installedCardCost = corpInstalledCardCostQuote(action);
+  if (
+    installedCardCost &&
+    input.side === "corp" &&
+    installedCardCost.stateVersion === input.playerView.stateVersion &&
+    installedCardCost.handLimitAfter !== null &&
+    extras.length === 1 &&
+    extras[0] === "trashInstalledCardId"
+  ) {
+    return {
+      liquidCreditCost: quoted.creditCost,
+      boundaryKind: "engine_continuation",
+      handCapacityDelta:
+        installedCardCost.handLimitAfter - installedCardCost.handLimitBefore,
+    };
+  }
   const overloadAdvancementCost = currentOverloadAdvancementPlacementCost(
     input,
     action,

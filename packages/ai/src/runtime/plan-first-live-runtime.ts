@@ -1,3 +1,7 @@
+import {
+  isPaidLocalAdvancementChoice,
+  scorePaidAdvancementChoiceSignals,
+} from "../corp/score/score-paid-advancement-choice";
 import { scoreNormalAdvanceChoiceSignals } from "../corp/score/score-normal-advance-choice";
 import { economyNormalAdvanceChoiceSignals } from "../corp/economy/economy-normal-advance-choice";
 import { ambushNormalAdvanceChoiceSignals } from "../corp/ambush/ambush-normal-advance-choice";
@@ -4120,11 +4124,17 @@ function buildCorpDomain(
       previous,
     ),
   };
+  const paidAdvancement = scorePaidAdvancementChoiceSignals(
+    input,
+    candidates,
+    previous,
+  );
   return {
     scoreProjects: [
+      ...paidAdvancement,
       ...scoreProjects.filter(
         (project) =>
-          !advanceRewards.score.some(
+          ![...paidAdvancement, ...advanceRewards.score].some(
             (reward) => reward.projectId === project.projectId,
           ),
       ),
@@ -4185,6 +4195,7 @@ function recentServerAccessCount(
 function resolveEngineWindow(
   context: PlanSchedulerContext,
 ): EngineWindowResolution | undefined {
+  if (isPaidLocalAdvancementChoice(context.input)) return undefined;
   if (
     context.input.side === "corp" &&
     context.input.playerView.pendingChoice?.source.startsWith(

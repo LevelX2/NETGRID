@@ -655,17 +655,20 @@ function installCorpCard(
     nodeToReplace,
   );
   const rootRezOnInstall = host.servers.rootInstallRezzesOnInstall(definition);
+  const rootRezCredits = rootRezOnInstall ? (legalAction.costs[0]?.credits ?? host.payment.rezCostForCard(cardId)) : 0;
   placeCorpRoot(state, cardId, server, rootRezOnInstall, () => {
-    if (rootRezOnInstall) {
-      host.payment.spendCredits(
-        "corp",
-        legalAction.costs[0]?.credits ?? host.payment.rezCostForCard(cardId),
-      );
-    }
+    if (rootRezOnInstall) host.payment.spendCredits("corp", rootRezCredits);
   });
   host.corp.expireScoredAgendaInstallRezCreditAbilities();
   if (rootRezOnInstall) {
-    appendRootRezOnInstallEffect(host, server, cardId, definition, legalAction);
+    appendRootRezOnInstallEffect(
+      host,
+      server,
+      cardId,
+      definition,
+      legalAction,
+      rootRezCredits,
+    );
   }
   if (rootRezOnInstall && host.corp.isFortTraceBitPoolSource(cardId)) {
     const capacity = host.corp.fortTraceBitPoolCapacityForCard(cardId);
@@ -817,10 +820,12 @@ function appendRootRezOnInstallEffect(
   cardId: CardInstanceId,
   definition: CardDefinition,
   legalAction: LegalAction,
+  paidCredits: number,
 ): void {
   const effect: ResolvedGameEffect = {
     effectId: `corp.root_rez_on_install.${server.id}.${cardId}`,
     kind: "rez_card",
+    paidCredits,
     visibility: "public",
     side: "corp",
     reason: host.corp.isRegionUpgrade(definition)

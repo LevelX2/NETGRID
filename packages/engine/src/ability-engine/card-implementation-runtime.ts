@@ -38,6 +38,7 @@ export {
   resolveActivatedCardImplementationAbility,
   resumeActivatedCardImplementationAfterCorpDraw,
   resumeActivatedCardImplementationAfterCreditGain,
+  resumeActivatedCardImplementationAfterPaidCostCleanup,
 } from "./card-implementation-runtime-activated-resolve";
 export {
   executeOnPlayCardImplementationAbility,

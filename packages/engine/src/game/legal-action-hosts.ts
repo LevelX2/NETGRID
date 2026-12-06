@@ -12,6 +12,11 @@ export type LegalActionHostCompositionHost = {
     buildChoiceAction: (state: GameState, choice: ChoiceRequest) => LegalAction;
     corpRunnerActionPaidWindowActions: StateHostFn<LegalAction[]>;
     runnerRunSpecialEffectActions: StateHostFn<LegalAction[]>;
+    executeCorpProjectionAction?: (
+      state: GameState,
+      action: LegalAction,
+      selectedChoices?: string[],
+    ) => void;
     resolveActivatedAbilityForQuote: (
       state: GameState,
       action: LegalAction,
@@ -132,6 +137,14 @@ export function createLegalActionHostComposition(
           actions.corpRunnerActionPaidWindowActions(state),
         runnerRunSpecialEffectActions: () =>
           actions.runnerRunSpecialEffectActions(state),
+        ...(actions.executeCorpProjectionAction
+          ? {
+              executeCorpProjectionAction: (
+                action: LegalAction,
+                choices?: string[],
+              ) => actions.executeCorpProjectionAction!(state, action, choices),
+            }
+          : {}),
         resolveActivatedAbilityForQuote: (action) =>
           actions.resolveActivatedAbilityForQuote(state, action),
       },

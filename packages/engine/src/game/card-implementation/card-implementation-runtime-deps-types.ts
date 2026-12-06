@@ -116,6 +116,9 @@ export type GameCardImplementationRuntimeDepsHost = {
     effectAdapters: CardImplementationEffectAdapters;
     shuffleSourceIntoCorpRd: CardImplementationRuntimeDependencies["shuffleSourceIntoCorpRd"];
     trashCorpInstalledCardsInSourceServer: CardImplementationRuntimeDependencies["trashCorpInstalledCardsInSourceServer"];
+    resolveInstalledCostCleanup?: NonNullable<
+      CardImplementationRuntimeDependencies["resolveInstalledCostCleanup"]
+    >;
     trashCorpInstalledCardToArchives: CardImplementationRuntimeDependencies["trashCorpInstalledCardToArchives"];
     awardRunnerEventAgendaPoint: (
       state: RuntimeState,

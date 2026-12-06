@@ -5,7 +5,7 @@
     "scenarioPackId": "card-support-ai-supported-current",
     "scenarioId": "active_card_support_ai_supported",
     "status": "ai_supported",
-    "fingerprint": "fnv1a64x2:card-spec-ai-hint-evidence-v2:57f4b3573043e703"
+    "fingerprint": "fnv1a64x2:card-spec-ai-hint-evidence-v2:93d9c51fd0874abb"
   },
   "cardIds": [
     3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23,
@@ -54,7 +54,7 @@
     672, 673, 674, 675, 676, 677, 678, 679, 680, 681, 682, 683, 684, 685, 686,
     687, 688, 689, 690, 691, 692, 693, 694, 695, 696, 697, 698, 699, 700, 701,
     702, 703, 704, 705, 706, 707, 708, 709, 710, 711, 712, 713, 714, 715, 716,
-    717, 718, 719, 720, 721, 722, 724, 726, 729, 1016, 1017, 1218
+    717, 718, 719, 720, 721, 722, 724, 726, 729, 1016, 1017, 1018, 1218
   ],
   "cards": [
     {
@@ -57567,6 +57567,91 @@
           "on_access",
           "prohibit_accessed_fort_runs_until_turn_end",
           "rez_card",
+          "trash_on_access"
+        ]
+      }
+    },
+    {
+      "cardId": 1018,
+      "cardRulesFingerprint": "fnv1a64x2:card-rules-v1:c52e7cfb25409d8f",
+      "planningAnnotationsFingerprint": "fnv1a64x2:card-planning-annotations-v1:30c12475c5d013c9",
+      "hint": {
+        "cardId": 1018,
+        "side": "corp",
+        "cardType": "upgrade",
+        "aiSupportStatus": "ai_supported",
+        "roles": [],
+        "planRoles": [],
+        "valueHints": {},
+        "actionCapabilitySemantics": [
+          {
+            "capabilityKey": "sacrifice_local_card_place_advancement",
+            "costProfile": { "credits": 4 },
+            "effects": [
+              {
+                "kind": "advance_burst",
+                "scope": "installed_card",
+                "timing": "action",
+                "resource": "advancement_counters",
+                "target": "advance.single_target",
+                "sameServerAsSource": true,
+                "installedCardSacrifice": {
+                  "amount": 1,
+                  "scope": "source_fort"
+                },
+                "amount": 1,
+                "finite": true
+              }
+            ],
+            "functionSignals": [
+              "advance.counter_manipulation",
+              "score.fast_advance_support"
+            ]
+          }
+        ],
+        "effects": [
+          {
+            "kind": "advance_burst",
+            "scope": "installed_card",
+            "timing": "action",
+            "resource": "advancement_counters",
+            "target": "advance.single_target",
+            "sameServerAsSource": true,
+            "installedCardSacrifice": { "amount": 1, "scope": "source_fort" },
+            "amount": 1,
+            "finite": true
+          }
+        ],
+        "functionSignals": [
+          "advance.counter_manipulation",
+          "score.fast_advance_support"
+        ],
+        "tacticSignals": [
+          "advance.corp_counter_placement",
+          "advance.score_window_support"
+        ],
+        "actionTacticSignals": [
+          "effect:advance_burst",
+          "effect_scope:installed_card",
+          "effect_timing:action"
+        ],
+        "costProfile": { "credits": 3 },
+        "quality": {
+          "hintReviewed": true,
+          "needsHumanReview": false,
+          "strategyCovered": false
+        },
+        "scenarioRefs": [
+          "data/scenarios/card-support-ai-supported-current.json#active_card_support_ai_supported"
+        ],
+        "requiredMechanics": [
+          "abilities",
+          "activated",
+          "credit",
+          "distribute_advancement_counters",
+          "install_remote",
+          "rez_card",
+          "trash_installed_card",
           "trash_on_access"
         ]
       }

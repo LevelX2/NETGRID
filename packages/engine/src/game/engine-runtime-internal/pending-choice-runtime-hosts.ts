@@ -49,6 +49,7 @@ import {
 import {
   resumeActivatedCardImplementationAfterCorpDraw,
   resumeActivatedCardImplementationAfterCreditGain,
+  resumeActivatedCardImplementationAfterPaidCostCleanup,
   resumeCardImplementationLifecycleAfterCreditGain,
   resumeOnPlayCardImplementationAfterCorpDraw,
   resumeOnPlayCardImplementationAfterCreditGain,
@@ -788,7 +789,21 @@ export function createPendingChoiceRuntimeHosts(
     return {
       lifecycle: {
         trashCorpInstalledCardToArchives,
-        resolveFortCapacityCleanupChoice,
+        resolveFortCapacityCleanupChoice: (state, action, playerAction) => {
+          const continuation = state.pendingChoice?.continuation;
+          const paid =
+            continuation?.family === "corp_fort_capacity_cleanup"
+              ? continuation.paidActivatedAbility
+              : undefined;
+          resolveFortCapacityCleanupChoice(state, action, playerAction);
+          if (paid)
+            resumeActivatedCardImplementationAfterPaidCostCleanup(
+              deps.cardImplementationRuntimeDeps,
+              state,
+              action,
+              paid,
+            );
+        },
       },
       setup: {
         resolveSetupMulliganChoice,

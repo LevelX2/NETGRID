@@ -692,6 +692,8 @@ export type AiHintStructuredEffect = {
   target?: string;
   creditPoolGroups?: { creditsPerGroup: number; creditsPerGroupGained: number };
   withdrawalMaximum?: number;
+  installedCardSacrifice?: { amount: 1; scope: "source_fort" };
+  sameServerAsSource?: true;
   counterRemoval?: {
     counterType: string;
     credits: number;
@@ -1305,6 +1307,13 @@ function validateEffects(
       `${effectPath}.withdrawalMaximum`,
       issues,
     );
+    if (effect.installedCardSacrifice !== undefined) {
+      const cost = effect.installedCardSacrifice;
+      if (!isRecord(cost) || cost.amount !== 1 || cost.scope !== "source_fort" || effect.kind !== "advance_burst" || effect.scope !== "installed_card")
+        addIssue(issues, "error", "invalid_shape", `${effectPath}.installedCardSacrifice`, "Expected one installed card from the source fort as an advancement activation cost.");
+    }
+    if (effect.sameServerAsSource !== undefined && effect.sameServerAsSource !== true)
+      addIssue(issues, "error", "invalid_shape", `${effectPath}.sameServerAsSource`, "Expected true.");
     if (effect.counterRemoval !== undefined) {
       const removal = effect.counterRemoval;
       if (
