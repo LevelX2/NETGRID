@@ -4,6 +4,7 @@ import { readFile, rename, rm, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { classifyPath } from "./check-release-product-boundary.mjs";
+import { validateFullCardImage } from "../packages/card-images/src/full-card-encoding.ts";
 
 const repositoryRoot = fileURLToPath(new URL("../", import.meta.url));
 const outputPath = "packages/runtime-data/src/display-assets.ts";
@@ -136,33 +137,28 @@ async function validateFamily(root, family, policy, cardIds, printings) {
         face &&
           /^[a-f0-9]{64}$/.test(face.sha256) &&
           face.file ===
-            `${assetDirectory}/${card.printingId}-${language}-${face.sha256.slice(0, 16)}.png` &&
+            `${assetDirectory}/${card.printingId}-${language}-${face.sha256.slice(0, 16)}.webp` &&
           typeof card.title?.[language] === "string" &&
           card.title[language].trim().length > 0,
         "CARD_IMAGE_EDITION_INCOMPLETE",
         file,
         `Vollständige Fassung fehlt: ${card.printingId}/${language}.`,
       );
-      const pngFile = `data/local-assets/card-images/${face.file}`;
+      const imageFile = `data/local-assets/card-images/${face.file}`;
       requireBinding(
-        classifyPath(pngFile, policy) === "product_optional",
+        classifyPath(imageFile, policy) === "product_optional",
         "CARD_IMAGE_CLASSIFICATION_MISSING",
-        pngFile,
+        imageFile,
         "Das Kartenbild ist nicht als Produktasset klassifiziert.",
       );
-      const png = await readRequired(root, pngFile);
+      const bytes = await readRequired(root, imageFile);
       requireBinding(
-        createHash("sha256").update(png).digest("hex") === face.sha256 &&
-          png.length >= 45 &&
-          png.subarray(0, 8).toString("hex") === "89504e470d0a1a0a" &&
-          png.subarray(12, 16).toString("ascii") === "IHDR" &&
-          png.readUInt32BE(16) === 756 &&
-          png.readUInt32BE(20) === 1056 &&
-          png.subarray(-12).toString("hex") === "0000000049454e44ae426082",
-        "CARD_IMAGE_PNG_INVALID",
-        pngFile,
-        "Bildhash, PNG-Abschluss oder Vollkartengröße stimmen nicht.",
+        createHash("sha256").update(bytes).digest("hex") === face.sha256,
+        "CARD_IMAGE_WEBP_INVALID",
+        imageFile,
+        "Der Bildinhalt stimmt nicht mit seiner Prüfsumme überein.",
       );
+      await validateFullCardImage(bytes, imageFile);
     }
   }
 }
@@ -269,6 +265,18 @@ async function main(args) {
   const result = await activateCardImageManifests({
     check: args[0] === "--check",
   });
+  if (args[0] === "--render") {
+    const { pruneCardImageDerivatives } =
+      await import("./prune-card-image-derivatives.mjs");
+    const pruned = await pruneCardImageDerivatives({
+      root: repositoryRoot,
+      familyIds: [args[1]],
+      write: true,
+    });
+    process.stdout.write(
+      `CARD_IMAGE_DERIVATIVES_PRUNED ${JSON.stringify({ images: pruned.images, bytes: pruned.bytes })}\n`,
+    );
+  }
   process.stdout.write(
     `CARD_IMAGE_MANIFESTS_${args[0] === "--check" ? "OK" : "ACTIVATED"} ${JSON.stringify(result)}\n`,
   );

@@ -1,3 +1,4 @@
+import { validateFullCardImage } from "@netgrid/card-images/full-card-encoding";
 import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { mkdtemp, rm } from "node:fs/promises";
@@ -145,15 +146,13 @@ describe("English old-set Operations reuse existing artwork and frames", () => {
                 ? entry.en.sha256
                 : entry.existingGermanFace.sha256,
             );
-            expect([bytes.readUInt32BE(16), bytes.readUInt32BE(20)]).toEqual([
-              756, 1056,
-            ]);
+            await validateFullCardImage(bytes);
           }
       }
     } finally {
       await rm(personalRoot, { recursive: true, force: true });
     }
-  });
+  }, 30_000);
 
   it("renders deck and game faces in both languages without duplicate printed overlays, while unknown Operations stays hidden", () => {
     for (const entry of entries)

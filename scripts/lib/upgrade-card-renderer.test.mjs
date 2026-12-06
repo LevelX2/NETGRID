@@ -1,3 +1,4 @@
+import { validateFullCardImage } from "../../packages/card-images/src/full-card-encoding.ts";
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { createHash } from "node:crypto";
@@ -41,7 +42,9 @@ const expected = new Map([
   [585, ["24-Stunden-Überwachung", 1, 2]],
   [586, ["Stadtnetz Washington, D.C.", 7, 6]],
 ]);
-const cards = skin.cards.filter((card) => card.type === "upgrade" && card.sourceSetId === "originalset-v1");
+const cards = skin.cards.filter(
+  (card) => card.type === "upgrade" && card.sourceSetId === "originalset-v1",
+);
 const presentation = (card) => ({
   id: card.printingId,
   title: card.localizedTitle,
@@ -60,12 +63,16 @@ test("German upgrade faces bind canonical text, original costs and actual illust
     [...expected.keys()],
   );
   assert.deepEqual(skin.scope.counts.upgrade, {
-    expected: 44, actual: 44,
+    expected: 44,
+    actual: 44,
   });
   assert.equal(skin.scope.actualCount, skin.cards.length);
-  assert.equal(skin.status, skin.scope.actualCount === skin.scope.expectedCount
-    ? "complete_localized_cards_display_only"
-    : "partial_localized_cards_display_only");
+  assert.equal(
+    skin.status,
+    skin.scope.actualCount === skin.scope.expectedCount
+      ? "complete_localized_cards_display_only"
+      : "partial_localized_cards_display_only",
+  );
   const otherTitles = Object.values(catalog)
     .filter((card) => !expected.has(card.catalogCardId))
     .flatMap((card) => [card.title, card.localizations?.de?.title]);
@@ -122,40 +129,82 @@ test("complete German upgrade rules fit the silver frame without covering trash 
         assert(note.font < face.layout.ruleFont && note.font <= 26);
         assert.match(note.fontFamily, /serif/);
         assert.equal(note.italic, false);
-        assert(note.lines[0].y - note.font * 0.84 >= face.layout.bottom + 17.99);
+        assert(
+          note.lines[0].y - note.font * 0.84 >= face.layout.bottom + 17.99,
+        );
         assert(note.bottom <= face.layout.limit);
         assert(note.lines.every((line) => line.width <= line.availableWidth));
-        assert(note.lines.flatMap((line) => line.items).some((item) =>
-          /^Region(?:en)?$/.test(item.text) && item.bold,
-        ));
-        await page.setContent(face.svg);
-        const printed = await page.locator('[data-card-reminder="region"] text').evaluateAll(nodes =>
-          nodes.map(node => {
-            const box = node.getBBox();
-            const style = getComputedStyle(node);
-            return { left: box.x, right: box.x + box.width, top: box.y,
-              bottom: box.y + box.height, font: style.fontFamily, italic: style.fontStyle };
-          }),
+        assert(
+          note.lines
+            .flatMap((line) => line.items)
+            .some((item) => /^Region(?:en)?$/.test(item.text) && item.bold),
         );
+        await page.setContent(face.svg);
+        const printed = await page
+          .locator('[data-card-reminder="region"] text')
+          .evaluateAll((nodes) =>
+            nodes.map((node) => {
+              const box = node.getBBox();
+              const style = getComputedStyle(node);
+              return {
+                left: box.x,
+                right: box.x + box.width,
+                top: box.y,
+                bottom: box.y + box.height,
+                font: style.fontFamily,
+                italic: style.fontStyle,
+              };
+            }),
+          );
         // Georgia's serif can overhang the 116px advance origin by one pixel.
-        assert(printed.every(item => item.left >= 115 && item.right <= 640.1 &&
-          item.bottom <= 977.1 && item.italic === "normal" && /Georgia/.test(item.font)));
-        assert(printed.every(item => item.bottom < 916 || item.right <= 607.1));
+        assert(
+          printed.every(
+            (item) =>
+              item.left >= 115 &&
+              item.right <= 640.1 &&
+              item.bottom <= 977.1 &&
+              item.italic === "normal" &&
+              /Georgia/.test(item.font),
+          ),
+        );
+        assert(
+          printed.every((item) => item.bottom < 916 || item.right <= 607.1),
+        );
       }
       const bold = new Set(
         [...face.layout.lines, ...(face.layout.reminder?.lines ?? [])]
-          .flatMap(line => line.items).filter(item => item.bold).map(item => item.text),
+          .flatMap((line) => line.items)
+          .filter((item) => item.bold)
+          .map((item) => item.text),
       );
       const emphasized = new Map([
         [561, ["Worms", "Worm", "ICE", "Icebreakern"]],
-        [563, ["Agenden"]], [565, ["Daemon"]], [572, ["Walls"]],
-        [573, ["Agenda", "Node"]], [574, ["Nodes", "Upgrades"]],
-        [584, ["Trace"]], [585, ["Stealth"]], [586, ["Agenden"]],
+        [563, ["Agenden"]],
+        [565, ["Daemon"]],
+        [572, ["Walls"]],
+        [573, ["Agenda", "Node"]],
+        [574, ["Nodes", "Upgrades"]],
+        [584, ["Trace"]],
+        [585, ["Stealth"]],
+        [586, ["Agenden"]],
       ]);
       for (const word of emphasized.get(card.cardId) ?? [])
-        assert(bold.has(word), `${card.cardId}: missing original type emphasis for ${word}`);
-      for (const word of ["Runner", "Run", "HQ", "Tag", "Crying-Counter", card.localizedTitle])
-        assert(!bold.has(word), `${card.cardId}: ordinary prose/name became bold: ${word}`);
+        assert(
+          bold.has(word),
+          `${card.cardId}: missing original type emphasis for ${word}`,
+        );
+      for (const word of [
+        "Runner",
+        "Run",
+        "HQ",
+        "Tag",
+        "Crying-Counter",
+        card.localizedTitle,
+      ])
+        assert(
+          !bold.has(word),
+          `${card.cardId}: ordinary prose/name became bold: ${word}`,
+        );
       assert.equal(
         [...face.layout.lines, ...(face.layout.reminder?.lines ?? [])]
           .map((line) => line.text)
@@ -167,13 +216,10 @@ test("complete German upgrade rules fit the silver frame without covering trash 
         face.layout.lines.every((line) => line.width <= line.availableWidth),
       );
       const png = await readFile(new URL(card.rendered.full, root));
-      assert.deepEqual(
-        [png.readUInt32BE(16), png.readUInt32BE(20)],
-        [756, 1056],
-      );
+      await validateFullCardImage(png);
       const pixels = await page.evaluate(async (data) => {
         const img = new Image();
-        img.src = `data:image/png;base64,${data}`;
+        img.src = `data:image/webp;base64,${data}`;
         await img.decode();
         const canvas = document.createElement("canvas");
         canvas.width = img.width;
@@ -205,11 +251,19 @@ test("complete German upgrade rules fit the silver frame without covering trash 
       /Invalid printed upgrade value/,
     );
     await assert.rejects(
-      renderUpgradeCardSvg(page, { ...presentation(sample), sourceSubtypes: undefined }, art),
+      renderUpgradeCardSvg(
+        page,
+        { ...presentation(sample), sourceSubtypes: undefined },
+        art,
+      ),
       /Missing upgrade source subtypes/,
     );
     await assert.rejects(
-      renderUpgradeCardSvg(page, { ...presentation(sample), sourceSubtypes: ["region"] }, art),
+      renderUpgradeCardSvg(
+        page,
+        { ...presentation(sample), sourceSubtypes: ["region"] },
+        art,
+      ),
       /Missing separate standard Region rules/,
     );
     await assert.rejects(
@@ -230,18 +284,61 @@ test("complete German upgrade rules fit the silver frame without covering trash 
 
 test("Original upgrade type emphasis preserves wording and keeps names and ordinary prose plain", () => {
   for (const [text, words] of [
-    ["ICE, Agenden, Agenda, Nodes, Node, Upgrades, Upgrade, Daemon, Regionen und Region; mit Icebreakern. Runner, Run, HQ und Crying-Counter.",
-      ["ICE", "Agenden,", "Agenda,", "Nodes,", "Node,", "Upgrades,", "Upgrade,", "Daemon,", "Regionen", "Region;", "Icebreakern."]],
-    ["ice agendas agenda nodes node upgrades upgrade daemons daemon regions region",
-      ["ice", "agendas", "agenda", "nodes", "node", "upgrades", "upgrade", "daemons", "daemon", "regions", "region"]],
+    [
+      "ICE, Agenden, Agenda, Nodes, Node, Upgrades, Upgrade, Daemon, Regionen und Region; mit Icebreakern. Runner, Run, HQ und Crying-Counter.",
+      [
+        "ICE",
+        "Agenden,",
+        "Agenda,",
+        "Nodes,",
+        "Node,",
+        "Upgrades,",
+        "Upgrade,",
+        "Daemon,",
+        "Regionen",
+        "Region;",
+        "Icebreakern.",
+      ],
+    ],
+    [
+      "ice agendas agenda nodes node upgrades upgrade daemons daemon regions region",
+      [
+        "ice",
+        "agendas",
+        "agenda",
+        "nodes",
+        "node",
+        "upgrades",
+        "upgrade",
+        "daemons",
+        "daemon",
+        "regions",
+        "region",
+      ],
+    ],
   ]) {
     const groups = ruleTextGroups(text, { cardTypeReferences: true });
     assert.equal(ruleTextFromGroups(groups), text);
-    const bold = groups.flatMap(group => group.items).filter(item => item.bold).map(item => item.text);
-    assert.deepEqual(bold, words.map(word => word.replace(/[.,;]/g, "")));
-    assert.equal(ruleTextGroups("ICE Agenda Node Upgrade Daemon Region").flatMap(g => g.items).some(i => i.bold), false);
+    const bold = groups
+      .flatMap((group) => group.items)
+      .filter((item) => item.bold)
+      .map((item) => item.text);
+    assert.deepEqual(
+      bold,
+      words.map((word) => word.replace(/[.,;]/g, "")),
+    );
+    assert.equal(
+      ruleTextGroups("ICE Agenda Node Upgrade Daemon Region")
+        .flatMap((g) => g.items)
+        .some((i) => i.bold),
+      false,
+    );
   }
   const ownName = "Region";
-  assert.equal(ruleTextGroups("Region", { cardTitle: ownName, cardTypeReferences: true })
-    .flatMap(g => g.items).some(i => i.bold), false);
+  assert.equal(
+    ruleTextGroups("Region", { cardTitle: ownName, cardTypeReferences: true })
+      .flatMap((g) => g.items)
+      .some((i) => i.bold),
+    false,
+  );
 });

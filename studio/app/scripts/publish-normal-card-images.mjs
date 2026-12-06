@@ -16,6 +16,11 @@ const option = (name, value) => {
   return index < 0 ? value : process.argv[index + 1];
 };
 const repository = path.resolve(option("--repository", root));
+const { encodeFullCardImage } = await import(
+  pathToFileURL(
+    path.join(repository, "packages/card-images/src/full-card-encoding.ts"),
+  ).href
+);
 const input = path.resolve(
   option(
     "--input",
@@ -129,9 +134,11 @@ for (const registration of registrations) {
       bytes.readUInt32BE(20) !== 1056
     )
       throw Error(`Rendered card image changed: ${record.id}`);
-    const file = `generated-maintenance-window/${printingId}-${locale}-${record.sha256.slice(0, 16)}.png`;
-    card[locale] = { file, sha256: record.sha256 };
-    images.push({ file, bytes, sha256: record.sha256 });
+    const encoded = await encodeFullCardImage(bytes);
+    const sha256 = sha(encoded);
+    const file = `generated-maintenance-window/${printingId}-${locale}-${sha256.slice(0, 16)}.webp`;
+    card[locale] = { file, sha256 };
+    images.push({ file, bytes: encoded, sha256 });
   }
   cards.push(card);
 }

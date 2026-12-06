@@ -178,6 +178,7 @@ export function reconcileCorpCampaignContinuity(params: {
         publicEvents,
         descriptor,
         previous,
+        params.descriptors,
       );
     })
     .filter((campaign): campaign is ResidentCorpCampaign => campaign !== null)
@@ -224,6 +225,7 @@ function reconcileCampaign(
   publicEvents: readonly PublicGameEvent[],
   descriptor: CorpCampaignDescriptor | undefined,
   previous: ResidentCorpCampaign | undefined,
+  currentDescriptors: readonly CorpCampaignDescriptor[],
 ): ResidentCorpCampaign | null {
   if (!descriptor && !previous) return null;
   const stateVersion = input.playerView.stateVersion;
@@ -333,7 +335,12 @@ function reconcileCampaign(
     descriptorCurrentlyAdmitted: descriptor?.currentlyAdmitted === true,
   });
 
-  const terminal = visibleTerminalStatus(input, base);
+  const terminal =
+    !descriptor &&
+    previous &&
+    (previous.status === "completed" || previous.status === "abandoned")
+      ? { status: previous.status, reasonCode: previous.requote.reasonCode }
+      : visibleTerminalStatus(input, base, currentDescriptors);
   const compromised = base.publicOutcomes.some(
     (outcome) =>
       outcome.kind === "remote_compromised" &&
@@ -753,6 +760,7 @@ function isPublicAccessEvent(event: PublicGameEvent): boolean {
 function visibleTerminalStatus(
   input: AiDecisionInput,
   campaign: ResidentCorpCampaign,
+  currentDescriptors: readonly CorpCampaignDescriptor[],
 ):
   | {
       status: "completed" | "abandoned";
@@ -772,6 +780,31 @@ function visibleTerminalStatus(
     };
   }
   const targetServerId = campaign.origin.targetServerId;
+  if (
+    campaign.origin.moduleId === "corp.score_agenda" &&
+    targetCardInstanceId &&
+    input.playerView.servers.some(
+      (server) =>
+        server.root.some(
+          (card) =>
+            card.known &&
+            card.type === "agenda" &&
+            card.instanceId === targetCardInstanceId,
+        ) &&
+        currentDescriptors.some(
+          (descriptor) =>
+            descriptor.moduleId === "corp.score_agenda" &&
+            descriptor.campaignId !== campaign.campaignId &&
+            descriptor.targetCardInstanceId === targetCardInstanceId &&
+            descriptor.targetServerId === server.id,
+        ),
+    )
+  ) {
+    return {
+      status: "abandoned",
+      reasonCode: "campaign_agenda_installed_by_another_score_plan",
+    };
+  }
   if (
     isRemoteServerId(targetServerId) &&
     !input.playerView.servers.some((server) => server.id === targetServerId)

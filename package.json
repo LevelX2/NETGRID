@@ -105,7 +105,8 @@
     "test:ai:shards:serial": "pnpm --filter @netgrid/ai test:shard:1 && pnpm --filter @netgrid/ai test:shard:2 && pnpm --filter @netgrid/ai test:shard:3",
     "build": "pnpm -r --if-present build",
     "format:check": "prettier --check .",
-    "format:changed": "node scripts/check-format-changed.mjs"
+    "format:changed": "node scripts/check-format-changed.mjs",
+    "assets:prune": "node scripts/prune-card-image-derivatives.mjs"
   },
   "devDependencies": {
     "@formatjs/icu-messageformat-parser": "3.5.17",
