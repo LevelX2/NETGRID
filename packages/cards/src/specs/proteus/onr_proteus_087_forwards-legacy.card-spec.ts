@@ -11,7 +11,14 @@ export const cardSpec = {
   text: {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
-      "[0]: Break sentry subroutine. At the start of each run, roll a die and add the result to Legacy's strength for that run.",
+      "[0]: Break sentry subroutine.\n\nAt the start of each run, roll a die and add the result to Legacy's strength for that run.",
+    localizations: {
+      de: {
+        title: "Forwards Vermächtnis",
+        rulesText:
+          "[0]: Breche eine Sentry-Subroutine.\n\nWürfle zu Beginn jedes Runs. Forwards Vermächtnis erhält für diesen Run zusätzliche Stärke in Höhe des Ergebnisses.",
+      },
+    },
   },
   rules: {
     schemaVersion: "card-rules-v1",

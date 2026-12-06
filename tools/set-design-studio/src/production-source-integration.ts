@@ -115,6 +115,112 @@ async function git(
   return result.stdout;
 }
 
+async function mergeSourceTrees(
+  repository: string,
+  baseTree: string,
+  currentTree: string,
+  authoredTree: string,
+): Promise<{ tree: string; conflicts: string[] }> {
+  const commit = (tree: string, parent?: string) =>
+    git(repository, [
+      "-c",
+      "user.name=NETGRID integration",
+      "-c",
+      "user.email=integration@netgrid.invalid",
+      "commit-tree",
+      tree,
+      ...(parent ? ["-p", parent] : []),
+      "-m",
+      "Private source integration",
+    ]).then((value) => value.trim());
+  const base = await commit(baseTree);
+  const current = await commit(currentTree, base);
+  const authored = await commit(authoredTree, base);
+  const result = await gitResult(repository, [
+    "merge-tree",
+    "--write-tree",
+    "--name-only",
+    "--no-messages",
+    `--merge-base=${base}`,
+    current,
+    authored,
+  ]);
+  const [tree, ...conflicts] = result.stdout
+    .trim()
+    .split(/\r?\n/)
+    .filter(Boolean);
+  ensure(
+    (result.code === 0 || result.code === 1) &&
+      /^[a-f0-9]{40,64}$/.test(tree ?? ""),
+    "PRODUCTION_SOURCE_MERGE_FAILED",
+    result.stderr,
+    409,
+  );
+  return { tree: tree!, conflicts };
+}
+
+async function updateIntegrationTree(
+  repository: string,
+  workspace: string,
+  before: string,
+  after: string,
+  index: string,
+): Promise<void> {
+  const changed = (
+    await git(repository, [
+      "diff",
+      "--no-renames",
+      "--name-only",
+      "-z",
+      before,
+      after,
+    ])
+  )
+    .split("\0")
+    .filter(Boolean);
+  const present = new Set(
+    (changed.length
+      ? await git(repository, [
+          "ls-tree",
+          "-r",
+          "--name-only",
+          "-z",
+          after,
+          "--",
+          ...changed,
+        ])
+      : ""
+    )
+      .split("\0")
+      .filter(Boolean),
+  );
+  for (const file of changed) {
+    const target = path.resolve(workspace, file);
+    ensure(
+      target.startsWith(path.resolve(workspace) + path.sep),
+      "PRODUCTION_CLEANUP_PATH",
+      "Integrationspfad außerhalb der Arbeitskopie.",
+      409,
+    );
+    if (!present.has(file) && existsSync(target)) unlinkSync(target);
+  }
+  await git(repository, ["read-tree", after], index);
+  if (present.size)
+    await git(
+      repository,
+      [
+        "checkout-index",
+        "--force",
+        "--stdin",
+        "-z",
+        `--prefix=${workspace.replaceAll("\\", "/")}/`,
+      ],
+      index,
+      undefined,
+      [...present].join("\0") + "\0",
+    );
+}
+
 /** Includes the actual executable working sources, without staging them in the
  * user's index. Card-owned documentation is captured with the same snapshot. */
 export async function captureWorkingSource(
@@ -337,7 +443,7 @@ export async function carryConcurrentTaskProgress(
     changed.every(
       (file) => file.startsWith("docs/activities/") && !files.includes(file),
     ),
-    "PRODUCTION_INTEGRATION_BUSY",
+    "PRODUCTION_SOURCE_HEAD_CHANGED",
     `Quellcommit während der Prüfung außerhalb unabhängiger Activities geändert: ${changed.join(", ")}.`,
     409,
   );
@@ -475,30 +581,21 @@ export async function prepareWorkingIntegration(
       previous.sourceTree !== sourceTree ||
       previous.authoredTree !== authoredTree
     ) {
-      const inputs = await Promise.all(
-        [
-          [previous.sourceHead, head],
-          [previous.sourceTree, sourceTree],
-          [previous.authoredTree, authoredTree],
-        ].map(async ([before, after]) =>
-          Promise.all([treeEntries(before!), treeEntries(after!)]),
-        ),
-      );
-      const changedInputs = canonical.filter((file) =>
-        inputs.some(([before, after]) => before.get(file) !== after.get(file)),
-      );
-      ensure(
-        JSON.stringify(previous.files) === JSON.stringify(files) &&
-          changedInputs.length === 0,
-        "PRODUCTION_SOURCE_INTEGRATION_CHANGED",
-        `Kartenquellen oder Merge-Eingänge geändert: ${changedInputs.length ? changedInputs.join(", ") : "Dateimenge der Kartenumsetzung"}. Die vorhandene Konfliktauflösung bleibt erhalten und muss gegen den neuen Stand zusammengeführt werden.`,
-        409,
-      );
       const outputs = selected.flatMap((g) => g.outputs);
-      const owned = [...new Set([...files, ...outputs])];
+      const owned = [...new Set([...previous.files, ...files, ...outputs])];
       await git(repository, ["read-tree", previous.sourceTree], index);
-      if (owned.length)
-        await git(repository, ["add", "-A", "--", ...owned], index, workspace);
+      const previousEntries = await treeEntries(previous.sourceTree, owned);
+      const present = owned.filter(
+        (file) =>
+          previousEntries.has(file) || existsSync(path.join(workspace, file)),
+      );
+      if (present.length)
+        await git(
+          repository,
+          ["add", "-A", "--", ...present],
+          index,
+          workspace,
+        );
       ensure(
         !(
           await git(repository, ["diff", "--name-only"], index, workspace)
@@ -518,51 +615,138 @@ export async function prepareWorkingIntegration(
       const resolvedTree = (
         await git(repository, ["write-tree"], index)
       ).trim();
-      const scenarios = files.includes(scenarioPath)
-        ? mergeAiSupportScenarios(
-            ...((await Promise.all(
-              [previous.sourceTree, sourceTree, resolvedTree].map(
-                async (tree) =>
-                  JSON.parse(
-                    await git(repository, ["show", `${tree}:${scenarioPath}`]),
-                  ),
-              ),
-            )) as [unknown, unknown, unknown]),
-          )
-        : undefined;
-      const changed = (
-        await git(repository, [
-          "diff",
-          "--no-renames",
-          "--name-only",
-          "-z",
-          previous.sourceTree,
-          sourceTree,
-        ])
-      )
-        .split("\0")
-        .filter((file) => file && !files.includes(file));
-      const refresh = [...new Set([...changed, ...outputs])];
-      const entries = await treeEntries(sourceTree, refresh);
-      await git(repository, ["read-tree", sourceTree], index);
-      const present = refresh.filter((file) => entries.has(file));
-      if (present.length)
+      const normalize = async (tree: string) => {
+        await git(repository, ["read-tree", tree], index);
+        // These are pure index trees, not a worktree reset. Refreshing stat
+        // data here would scan the unrelated main checkout on every merge.
         await git(
           repository,
           [
-            "checkout-index",
-            "--force",
-            "--stdin",
-            "-z",
-            `--prefix=${workspace.replaceAll("\\", "/")}/`,
+            "reset",
+            "--no-refresh",
+            "--quiet",
+            previous.sourceTree,
+            "--",
+            ...derived,
+            scenarioPath,
           ],
           index,
-          undefined,
-          present.join("\0") + "\0",
         );
-      for (const file of refresh.filter((file) => !entries.has(file)))
-        if (existsSync(path.join(workspace, file)))
-          unlinkSync(path.join(workspace, file));
+        return (await git(repository, ["write-tree"], index)).trim();
+      };
+      const resolved = await normalize(resolvedTree);
+      const oldAuthor = await normalize(previous.authoredTree);
+      const newAuthor = await normalize(authoredTree);
+      const oldHead = await normalize(previous.sourceHead);
+      const newHead = await normalize(head);
+      const rebased = await mergeSourceTrees(
+        repository,
+        oldHead,
+        newHead,
+        oldAuthor,
+      );
+      ensure(
+        rebased.conflicts.length === 0,
+        "PRODUCTION_SOURCE_INTEGRATION_CHANGED",
+        `Autorenänderungen benötigen eine neue gebundene Zusammenführung: ${rebased.conflicts.join(", ")}.`,
+        409,
+      );
+      const [expectedAuthor, actualAuthor] = await Promise.all([
+        treeEntries(rebased.tree),
+        treeEntries(newAuthor),
+      ]);
+      const changedAuthor = canonical.filter(
+        (file) => expectedAuthor.get(file) !== actualAuthor.get(file),
+      );
+      if (changedAuthor.length) {
+        const patch = await git(repository, [
+          "diff",
+          "--binary",
+          rebased.tree,
+          newAuthor,
+          "--",
+          ...changedAuthor,
+        ]);
+        await git(repository, ["read-tree", resolved], index);
+        const represented = await gitResult(
+          repository,
+          ["apply", "--cached", "--reverse", "--check", "-"],
+          index,
+          undefined,
+          patch,
+        );
+        ensure(
+          represented.code === 0,
+          "PRODUCTION_SOURCE_INTEGRATION_CHANGED",
+          `Neue Autorenänderungen fehlen in der gebundenen Auflösung: ${changedAuthor.join(", ")}.`,
+          409,
+        );
+      }
+      const scenarios = files.includes(scenarioPath)
+        ? await (async () => {
+            const inputs = await Promise.all(
+              [
+                previous.authoredTree,
+                authoredTree,
+                resolvedTree,
+                previous.sourceTree,
+                sourceTree,
+              ].map(async (tree) =>
+                JSON.parse(
+                  await git(repository, ["show", `${tree}:${scenarioPath}`]),
+                ),
+              ),
+            );
+            return mergeAiSupportScenarios(
+              inputs[3],
+              inputs[4],
+              mergeAiSupportScenarios(inputs[0], inputs[1], inputs[2]),
+            );
+          })()
+        : undefined;
+      const merged = await mergeSourceTrees(
+        repository,
+        await normalize(previous.sourceTree),
+        await normalize(sourceTree),
+        resolved,
+      );
+      await git(repository, ["read-tree", merged.tree], index);
+      await git(
+        repository,
+        [
+          "reset",
+          "--no-refresh",
+          "--quiet",
+          sourceTree,
+          "--",
+          ...derived,
+          scenarioPath,
+        ],
+        index,
+      );
+      merged.tree = (await git(repository, ["write-tree"], index)).trim();
+      const delta = (
+        await git(repository, ["diff", "--name-only", sourceTree, merged.tree])
+      )
+        .trim()
+        .split(/\r?\n/)
+        .filter(Boolean);
+      ensure(
+        delta.every(
+          (file) =>
+            files.includes(file) || derived.has(file) || file === scenarioPath,
+        ),
+        "PRODUCTION_SOURCE_INTEGRATION_SCOPE",
+        "Die erneute Zusammenführung würde Quellen außerhalb des Kartenauftrags verändern.",
+        409,
+      );
+      await updateIntegrationTree(
+        repository,
+        workspace,
+        resolvedTree,
+        merged.tree,
+        index,
+      );
       if (scenarios)
         writeFileSync(
           path.join(workspace, scenarioPath),
@@ -574,13 +758,16 @@ export async function prepareWorkingIntegration(
         sourceTree,
         authoredTree,
         files,
+        conflictFiles: [
+          ...new Set([...previous.conflictFiles, ...merged.conflicts]),
+        ].filter((file) => files.includes(file)),
       };
       save(production, context);
     }
     ensure(
-      JSON.stringify(previous.files) === JSON.stringify(files),
+      JSON.stringify(context.files) === JSON.stringify(files),
       "PRODUCTION_SOURCE_INTEGRATION_CHANGED",
-      "Die Dateimenge der Kartenumsetzung hat sich seit der Konfliktauflösung geändert.",
+      "Die Dateimenge der Kartenumsetzung hat sich geändert.",
       409,
     );
     await git(repository, ["read-tree", sourceTree], index);
@@ -706,7 +893,7 @@ export async function prepareWorkingIntegration(
   ensure(
     unresolved.length === 0,
     "PRODUCTION_SOURCE_CONFLICT",
-    `Die Karte ist noch nicht übernommen. Löse die markierten Konflikte in der gebundenen separaten Arbeitskopie ${sourceIntegrationPath}: ${unresolved.join(", ")}. Beide Änderungsabsichten erhalten, nur diese Dateien bearbeiten und die ursprüngliche Kartenumsetzung unverändert lassen. Die nächste ausdrücklich gebundene Wiederaufnahme erhält diese Arbeitsgrundlage in basicDesign.production.sourceIntegration.`,
+    `Die Karte ist noch nicht übernommen. Löse die markierten Konflikte in der gebundenen separaten Arbeitskopie ${sourceIntegrationPath}: ${unresolved.join(", ")}. Beide Änderungsabsichten erhalten und die ursprüngliche Kartenumsetzung unverändert lassen. Notwendige Zusammenführungsfixes sind auch in den weiteren bereits gebundenen sourceIntegration.files beauftragt. Die nächste ausdrücklich gebundene Wiederaufnahme erhält diese Arbeitsgrundlage in basicDesign.production.sourceIntegration.`,
     409,
   );
   if (files.length)

@@ -1,0 +1,1535 @@
+{
+  "schemaVersion": "generated-card-images-v1",
+  "status": "complete",
+  "imageFormat": "full_card",
+  "assetDirectory": "generated-corporation-operations",
+  "languages": ["en"],
+  "sourceSetIds": ["originalset-v1", "proteus", "classic"],
+  "sourceRegistry": "@netgrid/catalog#createRuntimeCardsById",
+  "frameSHA256": "d20503b0ac63b8ae6988fd23fb3f120ea541454e84afe88e88ee9922cb5f1c6a",
+  "rendererSHA256": "09e6ecfbb5610e64e179d1c5dfbaef8c88d3285f5bfbd3254ac822627e27e1de",
+  "cards": [
+    {
+      "cardId": 493,
+      "printingId": "onr_v1_281_accounts-receivable",
+      "sourceSetId": "originalset-v1",
+      "collectorNumber": "281",
+      "title": {
+        "en": "Accounts Receivable",
+        "de": "Forderungseinzug"
+      },
+      "printedSpecSHA256": "acf74ea5f32966d6601298fb72c5f24525a89d1b7de4f865f7821555577d1777",
+      "rulesTextSHA256": "5f5509ed3c23b48a08fec20403268366e44da8598ff6bbd8fd94bdf3acb244ae",
+      "flavorText": "“You may keep the coffee. For now.”",
+      "flavorTextSHA256": "a51bc82400f1137def842bba7f20cd1d5eab7f55f9c9a1832134188b7a678da0",
+      "subtypes": ["transactions"],
+      "frame": {
+        "id": "maintenance-window-operation-v1"
+      },
+      "typeLabel": "Operation – Transactions",
+      "header": {
+        "playCost": 5
+      },
+      "artwork": {
+        "file": "data/card-assets/localized/de/art/onr_v1_281_accounts-receivable.png",
+        "sha256": "6f828acbf02a51fb7a0aadf1d347a2d545f1698a4665b207099558c18ceee783"
+      },
+      "existingGermanFace": {
+        "file": "data/card-assets/localized/de/rendered/full/onr_v1_281_accounts-receivable.png",
+        "sha256": "0e57f2022e5ae91a0fcf41b7868f01699a9571fa54447d3da7d553f7dc3826d5"
+      },
+      "en": {
+        "file": "generated-corporation-operations/onr_v1_281_accounts-receivable-en-f032427c185a79a3.png",
+        "sha256": "f032427c185a79a39d8b479befa2c1bdfb215fc626adb4bdfd05d80b1ce24afd",
+        "layout": {
+          "ruleFont": 36,
+          "titleFont": 57,
+          "typeFont": 33,
+          "bottom": 725.64,
+          "limit": 957,
+          "lineCount": 1
+        }
+      }
+    },
+    {
+      "cardId": 494,
+      "printingId": "onr_v1_282_annual-reviews",
+      "sourceSetId": "originalset-v1",
+      "collectorNumber": "282",
+      "title": {
+        "en": "Annual Reviews",
+        "de": "Jahresgespräche"
+      },
+      "printedSpecSHA256": "0c06dd7824769128070b0c924bb7f4aa8d086ce9235a0eb1c6c0862f7735f5b8",
+      "rulesTextSHA256": "6ea8f033e803a4e83921c0924330565fabee293907e460719cb3ceb48c217552",
+      "subtypes": [],
+      "frame": {
+        "id": "maintenance-window-operation-v1"
+      },
+      "typeLabel": "Operation",
+      "header": {
+        "playCost": 0
+      },
+      "artwork": {
+        "file": "data/card-assets/localized/de/art/onr_v1_282_annual-reviews.png",
+        "sha256": "8bcbbd06cd596f981328dcbe8ba70dd32e53d0524fa1badd181fd3d2a4543e3a"
+      },
+      "existingGermanFace": {
+        "file": "data/card-assets/localized/de/rendered/full/onr_v1_282_annual-reviews.png",
+        "sha256": "416fcdffd6ccd7f4e169c9ca1530408cc1ccb2faace69bb15a81f40681130190"
+      },
+      "en": {
+        "file": "generated-corporation-operations/onr_v1_282_annual-reviews-en-c22e37cee6117de2.png",
+        "sha256": "c22e37cee6117de2447fcd1167d512b334074ee201fa0e0151576423020d1b35",
+        "layout": {
+          "ruleFont": 36,
+          "titleFont": 57,
+          "typeFont": 33,
+          "bottom": 725.64,
+          "limit": 957,
+          "lineCount": 1
+        }
+      }
+    },
+    {
+      "cardId": 495,
+      "printingId": "onr_v1_283_audit-of-call-records",
+      "sourceSetId": "originalset-v1",
+      "collectorNumber": "283",
+      "title": {
+        "en": "Audit of Call Records",
+        "de": "Verbindungsdatenprüfung"
+      },
+      "printedSpecSHA256": "cdd4be234c83443b8033925f348b88f884810268e73c91d016efa7b4ef8b2a8f",
+      "rulesTextSHA256": "5332bce860ba3a07dcdfdb03ff0712baabc5ab52227e54691182c6fef1a19d48",
+      "subtypes": [],
+      "frame": {
+        "id": "maintenance-window-operation-v1"
+      },
+      "typeLabel": "Operation",
+      "header": {
+        "playCost": 0
+      },
+      "artwork": {
+        "file": "data/card-assets/localized/de/art/onr_v1_283_audit-of-call-records.png",
+        "sha256": "963403cbb87e9cef190a5b5522f48432bf958b111673fa8550330eca7a7722fb"
+      },
+      "existingGermanFace": {
+        "file": "data/card-assets/localized/de/rendered/full/onr_v1_283_audit-of-call-records.png",
+        "sha256": "f56bcf57775182a9960d50891995ffc7cc64c274168e6bae53c3457dffe8b53b"
+      },
+      "en": {
+        "file": "generated-corporation-operations/onr_v1_283_audit-of-call-records-en-7e32b8a833708e8d.png",
+        "sha256": "7e32b8a833708e8d5ca49a8cd3e58a99a6eea31650f7510de564ca8231f22e4b",
+        "layout": {
+          "ruleFont": 36,
+          "titleFont": 57,
+          "typeFont": 33,
+          "bottom": 858.4799999999999,
+          "limit": 957,
+          "lineCount": 4
+        }
+      }
+    },
+    {
+      "cardId": 496,
+      "printingId": "onr_v1_284_chance-observation",
+      "sourceSetId": "originalset-v1",
+      "collectorNumber": "284",
+      "title": {
+        "en": "Chance Observation",
+        "de": "Zufallsbeobachtung"
+      },
+      "printedSpecSHA256": "e639561ba47d8ae202cb9d317fca3d65bcd9b5ef7bbc443c4e02d1601f2cba0c",
+      "rulesTextSHA256": "58f9ef348ac0d8442c5547989a4aaccbb8960376f0895974ba1ac1748e67e866",
+      "subtypes": [],
+      "frame": {
+        "id": "maintenance-window-operation-v1"
+      },
+      "typeLabel": "Operation",
+      "header": {
+        "playCost": 2
+      },
+      "artwork": {
+        "file": "data/card-assets/localized/de/art/onr_v1_284_chance-observation.png",
+        "sha256": "340069902b4795af0996d453b2021f3c458b273667d36abe137aeacfe5d33d2f"
+      },
+      "existingGermanFace": {
+        "file": "data/card-assets/localized/de/rendered/full/onr_v1_284_chance-observation.png",
+        "sha256": "2c2d741e222db5b607f8487cd1b010acbc7c2b0cbb3ebcb4e4f9b8ed87e9543c"
+      },
+      "en": {
+        "file": "generated-corporation-operations/onr_v1_284_chance-observation-en-d12f8426ca96191e.png",
+        "sha256": "d12f8426ca96191e3a37e9266cf3333d7adca9765530d0c5d66da2aeba891fc1",
+        "layout": {
+          "ruleFont": 36,
+          "titleFont": 57,
+          "typeFont": 33,
+          "bottom": 814.1999999999999,
+          "limit": 957,
+          "lineCount": 3
+        }
+      }
+    },
+    {
+      "cardId": 497,
+      "printingId": "onr_v1_285_closed-accounts",
+      "sourceSetId": "originalset-v1",
+      "collectorNumber": "285",
+      "title": {
+        "en": "Closed Accounts",
+        "de": "Kontosperrung"
+      },
+      "printedSpecSHA256": "577a80a76a8603870c7d63e5d6259f023afd7164a23201ad4926b1a5cd8731ad",
+      "rulesTextSHA256": "3cca14e32249d809beeb2690e4a672d1b05d2922d86e8f656660e735776939b4",
+      "subtypes": ["gray ops"],
+      "frame": {
+        "id": "maintenance-window-operation-v1"
+      },
+      "typeLabel": "Operation – Gray Ops",
+      "header": {
+        "playCost": 1
+      },
+      "artwork": {
+        "file": "data/card-assets/localized/de/art/onr_v1_285_closed-accounts.png",
+        "sha256": "987bc8e859c13eea5d993c88bc9769c1b560c1881064bb39ec2a844c34dade2c"
+      },
+      "existingGermanFace": {
+        "file": "data/card-assets/localized/de/rendered/full/onr_v1_285_closed-accounts.png",
+        "sha256": "a748c5806c589f60fb87c0a3d7b6e3a94989eb86598916ea7140e299c3592bb8"
+      },
+      "en": {
+        "file": "generated-corporation-operations/onr_v1_285_closed-accounts-en-835238c4762c5ef8.png",
+        "sha256": "835238c4762c5ef853556ffbf0f9140b4ec1d0d1d174e24548931f908d694795",
+        "layout": {
+          "ruleFont": 36,
+          "titleFont": 57,
+          "typeFont": 33,
+          "bottom": 769.92,
+          "limit": 957,
+          "lineCount": 2
+        }
+      }
+    },
+    {
+      "cardId": 498,
+      "printingId": "onr_v1_286_corporate-detective-agency",
+      "sourceSetId": "originalset-v1",
+      "collectorNumber": "286",
+      "title": {
+        "en": "Corporate Detective Agency",
+        "de": "Konzern-Detektei"
+      },
+      "printedSpecSHA256": "362cce2af1eeff2269311704e569d344053f810bbb2d799feccecf33c68ad6ad",
+      "rulesTextSHA256": "74a4ca9449a251d2a15a2c20c846315cbf0b6026a822d33753fe9e1aa46a157b",
+      "subtypes": [],
+      "frame": {
+        "id": "maintenance-window-operation-v1"
+      },
+      "typeLabel": "Operation",
+      "header": {
+        "playCost": 1
+      },
+      "artwork": {
+        "file": "data/card-assets/localized/de/art/onr_v1_286_corporate-detective-agency.png",
+        "sha256": "04b26126d1fc600ae85d409950805b683d621f021236f1a1009fcd29d56f7c41"
+      },
+      "existingGermanFace": {
+        "file": "data/card-assets/localized/de/rendered/full/onr_v1_286_corporate-detective-agency.png",
+        "sha256": "2c333ff1142fcc7252e262f3d00129c3e4e17d2db22c2ad22c0f8b348f103f82"
+      },
+      "en": {
+        "file": "generated-corporation-operations/onr_v1_286_corporate-detective-agency-en-6d83e0e2e773d60a.png",
+        "sha256": "6d83e0e2e773d60addaed278a10ace7dcfe99d70de8e688bbb8ed45ef01170c6",
+        "layout": {
+          "ruleFont": 36,
+          "titleFont": 45,
+          "typeFont": 33,
+          "bottom": 814.1999999999999,
+          "limit": 957,
+          "lineCount": 3
+        }
+      }
+    },
+    {
+      "cardId": 499,
+      "printingId": "onr_v1_287_datapool-by-zetatech",
+      "sourceSetId": "originalset-v1",
+      "collectorNumber": "287",
+      "title": {
+        "en": "Datapool® by Zetatech",
+        "de": "Datenpool® von Zetatech"
+      },
+      "printedSpecSHA256": "bd0ca0e4d64934c3460a9cf4d578b2eb1223c77b45f44dd1446a68ebebb52812",
+      "rulesTextSHA256": "e17628064770e15d9c03cb87717a29cd572d6659f46b4235dfb90d4e5d3a21dd",
+      "subtypes": ["gray ops"],
+      "frame": {
+        "id": "maintenance-window-operation-v1"
+      },
+      "typeLabel": "Operation – Gray Ops",
+      "header": {
+        "playCost": 1
+      },
+      "artwork": {
+        "file": "data/card-assets/localized/de/art/onr_v1_287_datapool-by-zetatech.png",
+        "sha256": "acd9969ddc0e76bd9a87f606a567a96674c5ea92c24be44da7ee30494d48f138"
+      },
+      "existingGermanFace": {
+        "file": "data/card-assets/localized/de/rendered/full/onr_v1_287_datapool-by-zetatech.png",
+        "sha256": "a9a2db4fb7df8da77f3b67b283c5bcf78df29b6879b5892db6427a7c51f7bc90"
+      },
+      "en": {
+        "file": "generated-corporation-operations/onr_v1_287_datapool-by-zetatech-en-23f0bfcff2246b9b.png",
+        "sha256": "23f0bfcff2246b9b236c1eea8c4552e01a4e6c671108bae27b1389ddc89c9e1c",
+        "layout": {
+          "ruleFont": 36,
+          "titleFont": 55,
+          "typeFont": 33,
+          "bottom": 769.92,
+          "limit": 957,
+          "lineCount": 2
+        }
+      }
+    },
+    {
+      "cardId": 500,
+      "printingId": "onr_v1_288_day-shift",
+      "sourceSetId": "originalset-v1",
+      "collectorNumber": "288",
+      "title": {
+        "en": "Day Shift",
+        "de": "Tagschicht"
+      },
+      "printedSpecSHA256": "e898ca58519ef86c3a10e1c4b7d36609a73fae15e06fb8c07a04aa560ad91a9d",
+      "rulesTextSHA256": "ea3318d46d1aed81fe4fa61ebcfccae730c159a81c25d401127129f7412e4e59",
+      "subtypes": [],
+      "frame": {
+        "id": "maintenance-window-operation-v1"
+      },
+      "typeLabel": "Operation",
+      "header": {
+        "playCost": 0
+      },
+      "artwork": {
+        "file": "data/card-assets/localized/de/art/onr_v1_288_day-shift.png",
+        "sha256": "aabeb3b0257257104636d9909b3559664147723e661debbafe062c93fc0aeb0b"
+      },
+      "existingGermanFace": {
+        "file": "data/card-assets/localized/de/rendered/full/onr_v1_288_day-shift.png",
+        "sha256": "c35be9fbba97291619cc9cf8b3eb56795894a14942e89353442142b196e7caa5"
+      },
+      "en": {
+        "file": "generated-corporation-operations/onr_v1_288_day-shift-en-ae6e6f9aba5d8bc2.png",
+        "sha256": "ae6e6f9aba5d8bc256e35eba823cb2dea3d89754f857d215bd0efcfa5a1e4dd8",
+        "layout": {
+          "ruleFont": 36,
+          "titleFont": 57,
+          "typeFont": 33,
+          "bottom": 725.64,
+          "limit": 957,
+          "lineCount": 1
+        }
+      }
+    },
+    {
+      "cardId": 501,
+      "printingId": "onr_v1_289_edgerunner-inc-temps",
+      "sourceSetId": "originalset-v1",
+      "collectorNumber": "289",
+      "title": {
+        "en": "Edgerunner, Inc., Temps",
+        "de": "Edgerunner-Zeitarbeiter"
+      },
+      "printedSpecSHA256": "f2a7cd453306f673bdb121311d8896cda2de648c7f64ba2c11af30ed225d43a1",
+      "rulesTextSHA256": "2b48009be506b7890731ceb92cbf52739cb0dba70551174908b70f9ed84054ea",
+      "subtypes": [],
+      "frame": {
+        "id": "maintenance-window-operation-v1"
+      },
+      "typeLabel": "Operation",
+      "header": {
+        "playCost": 1
+      },
+      "artwork": {
+        "file": "data/card-assets/localized/de/art/onr_v1_289_edgerunner-inc-temps.png",
+        "sha256": "621eb9671bbade2ce468ab8748283a728e1cea6e10fd72963da5e2abf79bf5df"
+      },
+      "existingGermanFace": {
+        "file": "data/card-assets/localized/de/rendered/full/onr_v1_289_edgerunner-inc-temps.png",
+        "sha256": "8a0efe240dbaac662bbeefc675adf88f284d74bd49ecbbe68c0dd45ca0332157"
+      },
+      "en": {
+        "file": "generated-corporation-operations/onr_v1_289_edgerunner-inc-temps-en-e917df5d24b75ab6.png",
+        "sha256": "e917df5d24b75ab6562017d1632959ce69ac551975425b34b829d006bb7f79a1",
+        "layout": {
+          "ruleFont": 36,
+          "titleFont": 53.5,
+          "typeFont": 33,
+          "bottom": 858.4799999999999,
+          "limit": 957,
+          "lineCount": 4
+        }
+      }
+    },
+    {
+      "cardId": 502,
+      "printingId": "onr_v1_290_efficiency-experts",
+      "sourceSetId": "originalset-v1",
+      "collectorNumber": "290",
+      "title": {
+        "en": "Efficiency Experts",
+        "de": "Effizienzexperten"
+      },
+      "printedSpecSHA256": "a0c6f09297e3b3ff366a40ce59b223c2a6305e4988ef4adc84d81e40b19773a6",
+      "rulesTextSHA256": "ba3b0c69060d041194cf01e5aced7ae7b71eee02f1b47b52023c970f62891160",
+      "subtypes": ["transactions"],
+      "frame": {
+        "id": "maintenance-window-operation-v1"
+      },
+      "typeLabel": "Operation – Transactions",
+      "header": {
+        "playCost": 0
+      },
+      "artwork": {
+        "file": "data/card-assets/localized/de/art/onr_v1_290_efficiency-experts.png",
+        "sha256": "22972516f209c2a448a54c8773862041cd1afdcf2441c369b157538b7d98a3f3"
+      },
+      "existingGermanFace": {
+        "file": "data/card-assets/localized/de/rendered/full/onr_v1_290_efficiency-experts.png",
+        "sha256": "e0fb9046372ca839538b5627548ebe7806d71dbd4eb998d35792d129752a220a"
+      },
+      "en": {
+        "file": "generated-corporation-operations/onr_v1_290_efficiency-experts-en-32723e3acd0f2691.png",
+        "sha256": "32723e3acd0f269170fb52c5761a3aaa2a02469d3b63ba41f23eaf569a479ec3",
+        "layout": {
+          "ruleFont": 36,
+          "titleFont": 57,
+          "typeFont": 33,
+          "bottom": 725.64,
+          "limit": 957,
+          "lineCount": 1
+        }
+      }
+    },
+    {
+      "cardId": 503,
+      "printingId": "onr_v1_291_falsified-transactions-expert",
+      "sourceSetId": "originalset-v1",
+      "collectorNumber": "291",
+      "title": {
+        "en": "Falsified-Transactions Expert",
+        "de": "Transaktionsfälscher"
+      },
+      "printedSpecSHA256": "f9ec0453f7b227c6fb3f5826f289a81034719b8672ff6c86dc0b74b9afd0290a",
+      "rulesTextSHA256": "2fd2c630bb94941b8b4ea5d689ac8f818609a8c9a0a5a7375a126a4de0eca4b5",
+      "subtypes": [],
+      "frame": {
+        "id": "maintenance-window-operation-v1"
+      },
+      "typeLabel": "Operation",
+      "header": {
+        "playCost": 1
+      },
+      "artwork": {
+        "file": "data/card-assets/localized/de/art/onr_v1_291_falsified-transactions-expert.png",
+        "sha256": "97d6c0c7fe36065502eb46c4abd249e64520741678adf564b5c77e9b998086f4"
+      },
+      "existingGermanFace": {
+        "file": "data/card-assets/localized/de/rendered/full/onr_v1_291_falsified-transactions-expert.png",
+        "sha256": "09545a944be1e7ca158018bc039c0b6a5b9ec0b650b26497ffd34a4d350327cb"
+      },
+      "en": {
+        "file": "generated-corporation-operations/onr_v1_291_falsified-transactions-expert-en-881b7ed81747184e.png",
+        "sha256": "881b7ed81747184ee1f700c2994c916ad9835639252cc0ab9fdb4cc11a01dfc4",
+        "layout": {
+          "ruleFont": 36,
+          "titleFont": 43,
+          "typeFont": 33,
+          "bottom": 858.4799999999999,
+          "limit": 957,
+          "lineCount": 4
+        }
+      }
+    },
+    {
+      "cardId": 504,
+      "printingId": "onr_v1_292_management-shake-up",
+      "sourceSetId": "originalset-v1",
+      "collectorNumber": "292",
+      "title": {
+        "en": "Management Shake-Up",
+        "de": "Führungswechsel"
+      },
+      "printedSpecSHA256": "43e3a52b62810a22ac777bc60ddb855cc8cde6523e1b87d5c91286be23ea9ed6",
+      "rulesTextSHA256": "6039e5c17ff926199f1ad4c95fe6cc1e981a233dda9343e100f188d0ad949381",
+      "subtypes": [],
+      "frame": {
+        "id": "maintenance-window-operation-v1"
+      },
+      "typeLabel": "Operation",
+      "header": {
+        "playCost": 10
+      },
+      "artwork": {
+        "file": "data/card-assets/localized/de/art/onr_v1_292_management-shake-up.png",
+        "sha256": "56d214d622bf08d47c3c2f4d331ef99ad6fc04f6da0e1519a2a5dcce99638bb5"
+      },
+      "existingGermanFace": {
+        "file": "data/card-assets/localized/de/rendered/full/onr_v1_292_management-shake-up.png",
+        "sha256": "6ebcd0ac8feeb1dbcd2e7758b6c061ca07714606436995ae39047ce6f049d827"
+      },
+      "en": {
+        "file": "generated-corporation-operations/onr_v1_292_management-shake-up-en-7661902b47d640ef.png",
+        "sha256": "7661902b47d640ef224c921a342f06a49cba81118a947d9ee7ce88d59934b273",
+        "layout": {
+          "ruleFont": 36,
+          "titleFont": 54,
+          "typeFont": 33,
+          "bottom": 814.1999999999999,
+          "limit": 957,
+          "lineCount": 3
+        }
+      }
+    },
+    {
+      "cardId": 505,
+      "printingId": "onr_v1_293_netwatch-credit-voucher",
+      "sourceSetId": "originalset-v1",
+      "collectorNumber": "293",
+      "title": {
+        "en": "Netwatch Credit Voucher",
+        "de": "Netwatch-Creditgutschein"
+      },
+      "printedSpecSHA256": "a6f298c2838edee757ff84696db3d68b5c1ac3eca87b605dee4b81f8f0b65079",
+      "rulesTextSHA256": "d8e0ac7d43b03f3e08cbf864a43f906d319baeae80a47db5c2416ef764d76b64",
+      "subtypes": ["gray ops"],
+      "frame": {
+        "id": "maintenance-window-operation-v1"
+      },
+      "typeLabel": "Operation – Gray Ops",
+      "header": {
+        "playCost": 0
+      },
+      "artwork": {
+        "file": "data/card-assets/localized/de/art/onr_v1_293_netwatch-credit-voucher.png",
+        "sha256": "9dedb1748daa61a12adee20c189e57d0d2a6f9dcc15766275cb529e343735e5d"
+      },
+      "existingGermanFace": {
+        "file": "data/card-assets/localized/de/rendered/full/onr_v1_293_netwatch-credit-voucher.png",
+        "sha256": "048f6d8e4d83de755e084a3e71d7671c1efaee7cf4ebaa6c16c31b7377a05322"
+      },
+      "en": {
+        "file": "generated-corporation-operations/onr_v1_293_netwatch-credit-voucher-en-b5d12b19b1bea068.png",
+        "sha256": "b5d12b19b1bea0686c8c12b037c44426e6febccd69d9cf1a0957327fce4e0c1c",
+        "layout": {
+          "ruleFont": 36,
+          "titleFont": 50.5,
+          "typeFont": 33,
+          "bottom": 769.92,
+          "limit": 957,
+          "lineCount": 2
+        }
+      }
+    },
+    {
+      "cardId": 506,
+      "printingId": "onr_v1_294_new-blood",
+      "sourceSetId": "originalset-v1",
+      "collectorNumber": "294",
+      "title": {
+        "en": "New Blood",
+        "de": "Frisches Blut"
+      },
+      "printedSpecSHA256": "06638e9459fd79df4d38879f6998cffc85f0284eace600769917a7dd9f9da52e",
+      "rulesTextSHA256": "ccfffb8e432c065d0b7e0adb17742b7e1e614dfaa8737eb687b65baae59b2768",
+      "subtypes": [],
+      "frame": {
+        "id": "maintenance-window-operation-v1"
+      },
+      "typeLabel": "Operation",
+      "header": {
+        "playCost": 0
+      },
+      "artwork": {
+        "file": "data/card-assets/localized/de/art/onr_v1_294_new-blood.png",
+        "sha256": "24ca7160af5b83c37b6f15f2d127c26412c51ee0873055482784676c44cdaaf3"
+      },
+      "existingGermanFace": {
+        "file": "data/card-assets/localized/de/rendered/full/onr_v1_294_new-blood.png",
+        "sha256": "bf9e309e55a1830d2fbe517e06046e29759a0646d934a6a4239a6d845058bfde"
+      },
+      "en": {
+        "file": "generated-corporation-operations/onr_v1_294_new-blood-en-470241e7ffe416b4.png",
+        "sha256": "470241e7ffe416b4b688d676ae00ab4a6ed69eb75c5d951112a23e0eaea99979",
+        "layout": {
+          "ruleFont": 36,
+          "titleFont": 57,
+          "typeFont": 33,
+          "bottom": 858.4799999999999,
+          "limit": 957,
+          "lineCount": 4
+        }
+      }
+    },
+    {
+      "cardId": 507,
+      "printingId": "onr_v1_295_night-shift",
+      "sourceSetId": "originalset-v1",
+      "collectorNumber": "295",
+      "title": {
+        "en": "Night Shift",
+        "de": "Nachtschicht"
+      },
+      "printedSpecSHA256": "1c8bf2e1e82b3cbd1b6107ee4cecd9e9749e9ff53aa97f00f71e44d7f40b1216",
+      "rulesTextSHA256": "79b7670d278e4651b7ddd30072f1b8d33d663caf8f9f45a3172694b17cf28b4e",
+      "subtypes": [],
+      "frame": {
+        "id": "maintenance-window-operation-v1"
+      },
+      "typeLabel": "Operation",
+      "header": {
+        "playCost": 0
+      },
+      "artwork": {
+        "file": "data/card-assets/localized/de/art/onr_v1_295_night-shift.png",
+        "sha256": "462d0ad8915c82c0a657d99b909bed31a8b07ce1ac6517fef76a9f63103542d3"
+      },
+      "existingGermanFace": {
+        "file": "data/card-assets/localized/de/rendered/full/onr_v1_295_night-shift.png",
+        "sha256": "4c90e39cfc68c8075fa4276534db6d00ee2a12f1f67434db6842211117ea6972"
+      },
+      "en": {
+        "file": "generated-corporation-operations/onr_v1_295_night-shift-en-9618de45c94c266a.png",
+        "sha256": "9618de45c94c266a5771f08f57128fa15e86b7a5258f2abcbee7abc8d690c4ca",
+        "layout": {
+          "ruleFont": 36,
+          "titleFont": 57,
+          "typeFont": 33,
+          "bottom": 725.64,
+          "limit": 957,
+          "lineCount": 1
+        }
+      }
+    },
+    {
+      "cardId": 508,
+      "printingId": "onr_v1_296_off-site-backups",
+      "sourceSetId": "originalset-v1",
+      "collectorNumber": "296",
+      "title": {
+        "en": "Off-Site Backups",
+        "de": "Externe Sicherungen"
+      },
+      "printedSpecSHA256": "9c1f8998326f0cf3a6c1d5b6dd720c887b9059282d5f30b81d8812dc2a52f432",
+      "rulesTextSHA256": "ea9219a24c51672f31c32b4b559f5e46ed955377d99dc2f75d091c42abf45a00",
+      "subtypes": [],
+      "frame": {
+        "id": "maintenance-window-operation-v1"
+      },
+      "typeLabel": "Operation",
+      "header": {
+        "playCost": 0
+      },
+      "artwork": {
+        "file": "data/card-assets/localized/de/art/onr_v1_296_off-site-backups.png",
+        "sha256": "cf75692458681d95efd440e55d9461029b6ab5e83738c4c92ac530f5311807e9"
+      },
+      "existingGermanFace": {
+        "file": "data/card-assets/localized/de/rendered/full/onr_v1_296_off-site-backups.png",
+        "sha256": "689d297bf266cbda6fcd3b391171f9e8d95c5fc9278e54dc24dbecaf317c9abc"
+      },
+      "en": {
+        "file": "generated-corporation-operations/onr_v1_296_off-site-backups-en-2656f80c89b7f282.png",
+        "sha256": "2656f80c89b7f28282ce4c2136a6c9ac2cca7dc9a195c7c42af71dfdc6846b0f",
+        "layout": {
+          "ruleFont": 36,
+          "titleFont": 57,
+          "typeFont": 33,
+          "bottom": 769.92,
+          "limit": 957,
+          "lineCount": 2
+        }
+      }
+    },
+    {
+      "cardId": 509,
+      "printingId": "onr_v1_297_overtime-incentives",
+      "sourceSetId": "originalset-v1",
+      "collectorNumber": "297",
+      "title": {
+        "en": "Overtime Incentives",
+        "de": "Überstundenprämien"
+      },
+      "printedSpecSHA256": "7682d0177cd9a42ff1d79382235f629fd5019b3947291a3721e904d242a03d61",
+      "rulesTextSHA256": "5e6ac164074639126b85393ece2190a485c8cb7ad34b12709f4285b50141d562",
+      "subtypes": [],
+      "frame": {
+        "id": "maintenance-window-operation-v1"
+      },
+      "typeLabel": "Operation",
+      "header": {
+        "playCost": 4
+      },
+      "artwork": {
+        "file": "data/card-assets/localized/de/art/onr_v1_297_overtime-incentives.png",
+        "sha256": "3b1ac37affcb53485ac91bed742271a770e8f14e9f54d0607d825411ad194b82"
+      },
+      "existingGermanFace": {
+        "file": "data/card-assets/localized/de/rendered/full/onr_v1_297_overtime-incentives.png",
+        "sha256": "29901a601d5ae8c7f9aebb324a7d60d255b2f809a0960cfe192817cc30126dfd"
+      },
+      "en": {
+        "file": "generated-corporation-operations/onr_v1_297_overtime-incentives-en-57b50a2ce4172db7.png",
+        "sha256": "57b50a2ce4172db7d274fcb74287bc51221d069081608d9bc3114684085db780",
+        "layout": {
+          "ruleFont": 36,
+          "titleFont": 57,
+          "typeFont": 33,
+          "bottom": 725.64,
+          "limit": 957,
+          "lineCount": 1
+        }
+      }
+    },
+    {
+      "cardId": 510,
+      "printingId": "onr_v1_298_planning-consultants",
+      "sourceSetId": "originalset-v1",
+      "collectorNumber": "298",
+      "title": {
+        "en": "Planning Consultants",
+        "de": "Planungsberater"
+      },
+      "printedSpecSHA256": "6c914bd3ff6a1ece330eb5642f3fa2c25d5d7410492dcea775a2ca5db0914fc8",
+      "rulesTextSHA256": "8afbb20e3a95f0e0621a343d024051e05b4e9749882dd410ca1e8757e2a811e1",
+      "subtypes": ["gray ops"],
+      "frame": {
+        "id": "maintenance-window-operation-v1"
+      },
+      "typeLabel": "Operation – Gray Ops",
+      "header": {
+        "playCost": 0
+      },
+      "artwork": {
+        "file": "data/card-assets/localized/de/art/onr_v1_298_planning-consultants.png",
+        "sha256": "be1f48ca6e9466a28e883dd116633ca3f2d1088496548b4e2a3046220e381a47"
+      },
+      "existingGermanFace": {
+        "file": "data/card-assets/localized/de/rendered/full/onr_v1_298_planning-consultants.png",
+        "sha256": "1c746a8e20f8ed6081cc61c76a8893562ed9590cd36d278c4615292f042178ec"
+      },
+      "en": {
+        "file": "generated-corporation-operations/onr_v1_298_planning-consultants-en-3a5ce5f5507ba301.png",
+        "sha256": "3a5ce5f5507ba3016ffe6a7295f1fcde4e71bc014598f2cd4dc9a3e736608b7a",
+        "layout": {
+          "ruleFont": 36,
+          "titleFont": 57,
+          "typeFont": 33,
+          "bottom": 814.1999999999999,
+          "limit": 957,
+          "lineCount": 3
+        }
+      }
+    },
+    {
+      "cardId": 511,
+      "printingId": "onr_v1_299_power-grid-overload",
+      "sourceSetId": "originalset-v1",
+      "collectorNumber": "299",
+      "title": {
+        "en": "Power Grid Overload",
+        "de": "Stromnetzüberlastung"
+      },
+      "printedSpecSHA256": "c9539a52ba799afc39c647c7edc55e32b562ad54d744922d453a9610ed69ca6a",
+      "rulesTextSHA256": "8027a09bf21f1c2f1cd2c26f7d8a7647370bd23623f1339b0aabec728dfab695",
+      "subtypes": ["gray ops"],
+      "frame": {
+        "id": "maintenance-window-operation-v1"
+      },
+      "typeLabel": "Operation – Gray Ops",
+      "header": {
+        "playCost": "X"
+      },
+      "artwork": {
+        "file": "data/card-assets/localized/de/art/onr_v1_299_power-grid-overload.png",
+        "sha256": "47b5f7cf6cc45459727d8044c25b71ed6daa17afd85e113fbbffd223cb4855ff"
+      },
+      "existingGermanFace": {
+        "file": "data/card-assets/localized/de/rendered/full/onr_v1_299_power-grid-overload.png",
+        "sha256": "bb9dc1440e84655ddf48270d97270c48b6b7c3b50c90a30c6488d9ed131e713a"
+      },
+      "en": {
+        "file": "generated-corporation-operations/onr_v1_299_power-grid-overload-en-1e9471dabb6285bb.png",
+        "sha256": "1e9471dabb6285bbbd6c764d604a1299b082fa0d35af4bde998fca9741e200db",
+        "layout": {
+          "ruleFont": 36,
+          "titleFont": 57,
+          "typeFont": 33,
+          "bottom": 814.1999999999999,
+          "limit": 957,
+          "lineCount": 3
+        }
+      }
+    },
+    {
+      "cardId": 512,
+      "printingId": "onr_v1_300_project-consultants",
+      "sourceSetId": "originalset-v1",
+      "collectorNumber": "300",
+      "title": {
+        "en": "Project Consultants",
+        "de": "Projektberater"
+      },
+      "printedSpecSHA256": "e0728bf728c32a5e54d2013dee8ffe81a1f52190acc8f361332eeb69ecdaff8a",
+      "rulesTextSHA256": "db8e9c6c643b45c862f507672558a084f460ec516b1e6ccabc5b6decd3bc2bbf",
+      "subtypes": [],
+      "frame": {
+        "id": "maintenance-window-operation-v1"
+      },
+      "typeLabel": "Operation",
+      "header": {
+        "playCost": 12
+      },
+      "artwork": {
+        "file": "data/card-assets/localized/de/art/onr_v1_300_project-consultants.png",
+        "sha256": "788b83853595d79d45b94d4178689641ea5bbc9738f3e2e0a37a118a3631d8a4"
+      },
+      "existingGermanFace": {
+        "file": "data/card-assets/localized/de/rendered/full/onr_v1_300_project-consultants.png",
+        "sha256": "8896ed943c0f792d8168e112e9e55687c48df22aa751084ea279d3440bcffac1"
+      },
+      "en": {
+        "file": "generated-corporation-operations/onr_v1_300_project-consultants-en-8ee9ce125972092e.png",
+        "sha256": "8ee9ce125972092ec7d699379637eb0571604ff6a0166aa826c2bf1fb5a272fb",
+        "layout": {
+          "ruleFont": 36,
+          "titleFont": 57,
+          "typeFont": 33,
+          "bottom": 814.1999999999999,
+          "limit": 957,
+          "lineCount": 3
+        }
+      }
+    },
+    {
+      "cardId": 513,
+      "printingId": "onr_v1_301_punitive-counterstrike",
+      "sourceSetId": "originalset-v1",
+      "collectorNumber": "301",
+      "title": {
+        "en": "Punitive Counterstrike",
+        "de": "Vergeltungsschlag"
+      },
+      "printedSpecSHA256": "4fb400a9aa0d39900ffea161462c5dea9fc3a4f5bcc9c4080afd335f5a5897f2",
+      "rulesTextSHA256": "36d19a98893e37ea7954d6dbe1fbe23440498b1c41dc1a953e2a3afd1dcd25ad",
+      "subtypes": ["black ops"],
+      "frame": {
+        "id": "maintenance-window-operation-v1"
+      },
+      "typeLabel": "Operation – Black Ops",
+      "header": {
+        "playCost": 0
+      },
+      "artwork": {
+        "file": "data/card-assets/localized/de/art/onr_v1_301_punitive-counterstrike.png",
+        "sha256": "0f6a8040445add0158344cdf63ade9a4a02784bd46461a96289fcc50a17d9935"
+      },
+      "existingGermanFace": {
+        "file": "data/card-assets/localized/de/rendered/full/onr_v1_301_punitive-counterstrike.png",
+        "sha256": "982280aa2dbeac9d5da613db7a0aac954612359940186a9d46276564eddfb663"
+      },
+      "en": {
+        "file": "generated-corporation-operations/onr_v1_301_punitive-counterstrike-en-ca432ce725869d42.png",
+        "sha256": "ca432ce725869d42cd442b6b3937005278abd36c136473ec4be47729feb2d103",
+        "layout": {
+          "ruleFont": 36,
+          "titleFont": 55.5,
+          "typeFont": 33,
+          "bottom": 769.92,
+          "limit": 957,
+          "lineCount": 2
+        }
+      }
+    },
+    {
+      "cardId": 514,
+      "printingId": "onr_v1_302_scorched-earth",
+      "sourceSetId": "originalset-v1",
+      "collectorNumber": "302",
+      "title": {
+        "en": "Scorched Earth",
+        "de": "Verbrannte Erde"
+      },
+      "printedSpecSHA256": "45d3053fc81219fa4a41908eae4c54cf164ae250f8fd568d19ff6e05ce98ffef",
+      "rulesTextSHA256": "301d4b499bc7f6191c33ab48a7b12533d5087579267f9573eacac3098ed480ff",
+      "subtypes": ["black ops"],
+      "frame": {
+        "id": "maintenance-window-operation-v1"
+      },
+      "typeLabel": "Operation – Black Ops",
+      "header": {
+        "playCost": 3
+      },
+      "artwork": {
+        "file": "data/card-assets/localized/de/art/onr_v1_302_scorched-earth.png",
+        "sha256": "639b683ea6cb57ac8b25c1ba634139ad534f43032913dfd14e32645cde9da9be"
+      },
+      "existingGermanFace": {
+        "file": "data/card-assets/localized/de/rendered/full/onr_v1_302_scorched-earth.png",
+        "sha256": "a06f2d6f5b240f79c4657c5c3119baa3356a4fdfa738f3ccf23de3fafcfff428"
+      },
+      "en": {
+        "file": "generated-corporation-operations/onr_v1_302_scorched-earth-en-13f0a61004c878d6.png",
+        "sha256": "13f0a61004c878d6718039795bc9eaf942bd9665827d2891235b93769b4caa4d",
+        "layout": {
+          "ruleFont": 36,
+          "titleFont": 57,
+          "typeFont": 33,
+          "bottom": 769.92,
+          "limit": 957,
+          "lineCount": 2
+        }
+      }
+    },
+    {
+      "cardId": 515,
+      "printingId": "onr_v1_303_silver-lining-recovery-protocol",
+      "sourceSetId": "originalset-v1",
+      "collectorNumber": "303",
+      "title": {
+        "en": "Silver Lining Recovery Protocol",
+        "de": "Silberstreif-Protokoll"
+      },
+      "printedSpecSHA256": "4e38ee0b51e7256a3ae8c035f2f5cffd65dbb7ae1463e7709d22a4fb82ad8793",
+      "rulesTextSHA256": "4761603df8fc588c49febd5f345135c4359b6a3c73a6386b4cfc83f17f05cadb",
+      "subtypes": [],
+      "frame": {
+        "id": "maintenance-window-operation-v1"
+      },
+      "typeLabel": "Operation",
+      "header": {
+        "playCost": 0
+      },
+      "artwork": {
+        "file": "data/card-assets/localized/de/art/onr_v1_303_silver-lining-recovery-protocol.png",
+        "sha256": "65c7ecc885766df0ce6e4f785160b95809f0ede599d8cca616328c6ee2310947"
+      },
+      "existingGermanFace": {
+        "file": "data/card-assets/localized/de/rendered/full/onr_v1_303_silver-lining-recovery-protocol.png",
+        "sha256": "ac8ed5041cb56f10f71bf4b03cf2c26313499e49a3298aaa9bcd1eb723178611"
+      },
+      "en": {
+        "file": "generated-corporation-operations/onr_v1_303_silver-lining-recovery-protocol-en-8186df260d5c5138.png",
+        "sha256": "8186df260d5c51382c93ef9055dc72760f5fcd275d471e00c737b9fbc7289b9a",
+        "layout": {
+          "ruleFont": 36,
+          "titleFont": 40.5,
+          "typeFont": 33,
+          "bottom": 902.7599999999999,
+          "limit": 957,
+          "lineCount": 5
+        }
+      }
+    },
+    {
+      "cardId": 516,
+      "printingId": "onr_v1_304_systematic-layoffs",
+      "sourceSetId": "originalset-v1",
+      "collectorNumber": "304",
+      "title": {
+        "en": "Systematic Layoffs",
+        "de": "Systematischer Stellenabbau"
+      },
+      "printedSpecSHA256": "38d4b0dba47ace73032ed3c26a3b3eb64bc9518b0c783b2ff2505a729755a631",
+      "rulesTextSHA256": "0b955aa2f63c42891acdfc9633c019a1822571114ef368b64efe1bde02fd2e07",
+      "subtypes": [],
+      "frame": {
+        "id": "maintenance-window-operation-v1"
+      },
+      "typeLabel": "Operation",
+      "header": {
+        "playCost": 5
+      },
+      "artwork": {
+        "file": "data/card-assets/localized/de/art/onr_v1_304_systematic-layoffs.png",
+        "sha256": "c720e34d578067070eb48ddc26be88d88cdf6ad8ac59db1e957d56367494eb04"
+      },
+      "existingGermanFace": {
+        "file": "data/card-assets/localized/de/rendered/full/onr_v1_304_systematic-layoffs.png",
+        "sha256": "e74da750d70b2843b041c0abd839fba8ca7fa8eb3e62e14244b56476d70f4696"
+      },
+      "en": {
+        "file": "generated-corporation-operations/onr_v1_304_systematic-layoffs-en-b4ca319df4e9627d.png",
+        "sha256": "b4ca319df4e9627db0ab90b4f7ac74f6b79356d130a5ef6cebdb1eb5ecfbc108",
+        "layout": {
+          "ruleFont": 36,
+          "titleFont": 57,
+          "typeFont": 33,
+          "bottom": 814.1999999999999,
+          "limit": 957,
+          "lineCount": 3
+        }
+      }
+    },
+    {
+      "cardId": 517,
+      "printingId": "onr_v1_305_team-restructuring",
+      "sourceSetId": "originalset-v1",
+      "collectorNumber": "305",
+      "title": {
+        "en": "Team Restructuring",
+        "de": "Teamumstrukturierung"
+      },
+      "printedSpecSHA256": "303fd67f7ee258b147e9f1002900662597b0f011be003d7841313e074bb14e90",
+      "rulesTextSHA256": "53e2304dcbf3635fe6496055c852756fcb915959e837947b0362fc1347ad1441",
+      "subtypes": [],
+      "frame": {
+        "id": "maintenance-window-operation-v1"
+      },
+      "typeLabel": "Operation",
+      "header": {
+        "playCost": 1
+      },
+      "artwork": {
+        "file": "data/card-assets/localized/de/art/onr_v1_305_team-restructuring.png",
+        "sha256": "ce348ede46b393d508c576cfbac08fb4e16664bf75d625c1071cdf7ebfaab1f3"
+      },
+      "existingGermanFace": {
+        "file": "data/card-assets/localized/de/rendered/full/onr_v1_305_team-restructuring.png",
+        "sha256": "196899ddc13ea95c4c4765f20b409b7bca8806407cbe14a36c877016c2b74612"
+      },
+      "en": {
+        "file": "generated-corporation-operations/onr_v1_305_team-restructuring-en-06f9c59e5f5694bb.png",
+        "sha256": "06f9c59e5f5694bb58856548f6ef96e6913853461129cbdac478f7bfa5f407e1",
+        "layout": {
+          "ruleFont": 36,
+          "titleFont": 57,
+          "typeFont": 33,
+          "bottom": 814.1999999999999,
+          "limit": 957,
+          "lineCount": 3
+        }
+      }
+    },
+    {
+      "cardId": 518,
+      "printingId": "onr_v1_306_trojan-horse",
+      "sourceSetId": "originalset-v1",
+      "collectorNumber": "306",
+      "title": {
+        "en": "Trojan Horse",
+        "de": "Trojanisches Pferd"
+      },
+      "printedSpecSHA256": "6a45e5070e4411e72932531fd9486a11eb5196430c9c6bb6b47464a06a836819",
+      "rulesTextSHA256": "315dfd4c490531dd6a46393f387b5a71dbc37d3ffb85aec315c87e7f79f5e231",
+      "subtypes": [],
+      "frame": {
+        "id": "maintenance-window-operation-v1"
+      },
+      "typeLabel": "Operation",
+      "header": {
+        "playCost": 2
+      },
+      "artwork": {
+        "file": "data/card-assets/localized/de/art/onr_v1_306_trojan-horse.png",
+        "sha256": "027c0ba69dbbacae9c47195414ae219600c6a8744d0bf7d9aab34500e0eac4f6"
+      },
+      "existingGermanFace": {
+        "file": "data/card-assets/localized/de/rendered/full/onr_v1_306_trojan-horse.png",
+        "sha256": "f94bc6987da0295edf6de7db395ac5a0a399915bccdf94c1733bc59079519a1e"
+      },
+      "en": {
+        "file": "generated-corporation-operations/onr_v1_306_trojan-horse-en-67ead15a9aa79520.png",
+        "sha256": "67ead15a9aa79520cbb1b9cb7dbed44bf2f0a3959f7a879972c54871e0cb63a9",
+        "layout": {
+          "ruleFont": 36,
+          "titleFont": 57,
+          "typeFont": 33,
+          "bottom": 814.1999999999999,
+          "limit": 957,
+          "lineCount": 3
+        }
+      }
+    },
+    {
+      "cardId": 519,
+      "printingId": "onr_v1_307_urban-renewal",
+      "sourceSetId": "originalset-v1",
+      "collectorNumber": "307",
+      "title": {
+        "en": "Urban Renewal",
+        "de": "Stadterneuerung"
+      },
+      "printedSpecSHA256": "ec951e653a97b73358e12a23700d4e16d202c67c734052d23ebe7d3bf4a4ffd5",
+      "rulesTextSHA256": "93d04c4af1a7020b94e850aeecb7814a260a131c81063aa3d8a13b2eb0b2294d",
+      "subtypes": ["black ops"],
+      "frame": {
+        "id": "maintenance-window-operation-v1"
+      },
+      "typeLabel": "Operation – Black Ops",
+      "header": {
+        "playCost": 6
+      },
+      "artwork": {
+        "file": "data/card-assets/localized/de/art/onr_v1_307_urban-renewal.png",
+        "sha256": "0031c5aa9d5cf419ab7d6292bfff7dd5dc7b91e99c7c8f1d1e6aa47180724578"
+      },
+      "existingGermanFace": {
+        "file": "data/card-assets/localized/de/rendered/full/onr_v1_307_urban-renewal.png",
+        "sha256": "133f0ffb499b8fc3282114d267797c12dd7d941e892851d81fcd0f9baa4b0d5e"
+      },
+      "en": {
+        "file": "generated-corporation-operations/onr_v1_307_urban-renewal-en-f360ad6fab4706fd.png",
+        "sha256": "f360ad6fab4706fd90ca2eac443ab64c6c5c82393782659ffb2e736cc63ec1d0",
+        "layout": {
+          "ruleFont": 36,
+          "titleFont": 57,
+          "typeFont": 33,
+          "bottom": 769.92,
+          "limit": 957,
+          "lineCount": 2
+        }
+      }
+    },
+    {
+      "cardId": 104,
+      "printingId": "onr_proteus_046_corporate-guard-r-temps",
+      "sourceSetId": "proteus",
+      "collectorNumber": "P046",
+      "title": {
+        "en": "Corporate Guard(R) Temps",
+        "de": "Corporate Guard®-Zeitarbeiter"
+      },
+      "printedSpecSHA256": "42c1edfe751590fed277c6d7bd3811ef7c3108bc40e60595c8413ce4ec01c240",
+      "rulesTextSHA256": "f50c5503090a695c86a991faf95dfcbc401a945e21851103e7d6bdce1ea0a660",
+      "subtypes": [],
+      "frame": {
+        "id": "maintenance-window-operation-v1"
+      },
+      "typeLabel": "Operation",
+      "header": {
+        "playCost": 0
+      },
+      "artwork": {
+        "file": "data/card-assets/localized/de/art/onr_proteus_046_corporate-guard-r-temps.png",
+        "sha256": "e07d2d5f26306da7a67ebf9c934de4a2d76a7641702c9ac709d2829b4e3a764d"
+      },
+      "existingGermanFace": {
+        "file": "data/card-assets/localized/de/rendered/full/onr_proteus_046_corporate-guard-r-temps.png",
+        "sha256": "0b67a4783bfaa725af9d839f9e01998b1502ed52211ddca34d38eb19595f40df"
+      },
+      "en": {
+        "file": "generated-corporation-operations/onr_proteus_046_corporate-guard-r-temps-en-52931f104cb8f52d.png",
+        "sha256": "52931f104cb8f52dae85e31b428242b2202fa65d86b2b686ffd2c7936db42c9c",
+        "layout": {
+          "ruleFont": 36,
+          "titleFont": 47.5,
+          "typeFont": 33,
+          "bottom": 902.7599999999999,
+          "limit": 957,
+          "lineCount": 5
+        }
+      }
+    },
+    {
+      "cardId": 105,
+      "printingId": "onr_proteus_047_credit-consolidation",
+      "sourceSetId": "proteus",
+      "collectorNumber": "P047",
+      "title": {
+        "en": "Credit Consolidation",
+        "de": "Kreditkonsolidierung"
+      },
+      "printedSpecSHA256": "f585f3da785851282596d0ff0e55fe708f9e27466d3a5534063598e02e295911",
+      "rulesTextSHA256": "b418eb1fc2aea224beae8c278930afd23e4e117a04e3910d324bf5ae0adfa3d5",
+      "subtypes": ["transactions"],
+      "frame": {
+        "id": "maintenance-window-operation-v1"
+      },
+      "typeLabel": "Operation – Transactions",
+      "header": {
+        "playCost": 10
+      },
+      "artwork": {
+        "file": "data/card-assets/localized/de/art/onr_proteus_047_credit-consolidation.png",
+        "sha256": "21e2bc5ec2f71a756e93e1500de9355229d930c24c709435cb06e1fd33408358"
+      },
+      "existingGermanFace": {
+        "file": "data/card-assets/localized/de/rendered/full/onr_proteus_047_credit-consolidation.png",
+        "sha256": "c54fec8540afb980ae27e0ea57179f39912394df4bdac7ab47bb5106ceb2ff91"
+      },
+      "en": {
+        "file": "generated-corporation-operations/onr_proteus_047_credit-consolidation-en-d925da24a60c64e6.png",
+        "sha256": "d925da24a60c64e67266d9d62128948c347c126087bad30699bcdbaf48a2e209",
+        "layout": {
+          "ruleFont": 36,
+          "titleFont": 57,
+          "typeFont": 33,
+          "bottom": 725.64,
+          "limit": 957,
+          "lineCount": 1
+        }
+      }
+    },
+    {
+      "cardId": 106,
+      "printingId": "onr_proteus_048_data-sifters",
+      "sourceSetId": "proteus",
+      "collectorNumber": "P048",
+      "title": {
+        "en": "Data Sifters",
+        "de": "Datensieber"
+      },
+      "printedSpecSHA256": "ba17bbb8b9822f5549e765f3520ed1265443b61d99e8a3beca8d9dc0aa57e10f",
+      "rulesTextSHA256": "f4cd332c67b37a20b16e23079dd8b1112fc178b462b2453bb4e3842fd184ba8d",
+      "subtypes": [],
+      "frame": {
+        "id": "maintenance-window-operation-v1"
+      },
+      "typeLabel": "Operation",
+      "header": {
+        "playCost": 4
+      },
+      "artwork": {
+        "file": "data/card-assets/localized/de/art/onr_proteus_048_data-sifters.png",
+        "sha256": "5af79027237db322cf556ade45a90a3c96981d44846e58713e975d14d3b80505"
+      },
+      "existingGermanFace": {
+        "file": "data/card-assets/localized/de/rendered/full/onr_proteus_048_data-sifters.png",
+        "sha256": "b61509ed33b32e8d1112678e8bf00495486ab53a9a880a82834e281345e47087"
+      },
+      "en": {
+        "file": "generated-corporation-operations/onr_proteus_048_data-sifters-en-4783ca405fad87c6.png",
+        "sha256": "4783ca405fad87c6760a859fc9804d0f7d3c3d96a87b10248e58e9a5aa309d85",
+        "layout": {
+          "ruleFont": 36,
+          "titleFont": 57,
+          "typeFont": 33,
+          "bottom": 814.1999999999999,
+          "limit": 957,
+          "lineCount": 3
+        }
+      }
+    },
+    {
+      "cardId": 107,
+      "printingId": "onr_proteus_049_emergency-rig",
+      "sourceSetId": "proteus",
+      "collectorNumber": "P049",
+      "title": {
+        "en": "Emergency Rig",
+        "de": "Notverschaltung"
+      },
+      "printedSpecSHA256": "f033578a8db6df1c315909d60c1c27dc6fe7fd61a951d3628e228a10526f6fa9",
+      "rulesTextSHA256": "17f18369107d0e76b1dde6a82b3026eb710aed0df6b61cbfba55cdb6b1c3f41b",
+      "subtypes": ["transactions"],
+      "frame": {
+        "id": "maintenance-window-operation-v1"
+      },
+      "typeLabel": "Operation – Transactions",
+      "header": {
+        "playCost": "X"
+      },
+      "artwork": {
+        "file": "data/card-assets/localized/de/art/onr_proteus_049_emergency-rig.png",
+        "sha256": "35a6162e61dca9db4e0c1fcbd1a77a1471e2eb556c83dfb3632fed9d8097a495"
+      },
+      "existingGermanFace": {
+        "file": "data/card-assets/localized/de/rendered/full/onr_proteus_049_emergency-rig.png",
+        "sha256": "8cb4c863ee1030207a0257e796816556b440bea30dbf4ae61708d8acd4a2bbea"
+      },
+      "en": {
+        "file": "generated-corporation-operations/onr_proteus_049_emergency-rig-en-4f264e60d38a3b03.png",
+        "sha256": "4f264e60d38a3b0397f30aa5b65db0a8a9e0d84f077acdbedd366290972084d9",
+        "layout": {
+          "ruleFont": 33,
+          "titleFont": 57,
+          "typeFont": 33,
+          "bottom": 924.8700000000001,
+          "limit": 957,
+          "lineCount": 6
+        }
+      }
+    },
+    {
+      "cardId": 108,
+      "printingId": "onr_proteus_050_manhunt",
+      "sourceSetId": "proteus",
+      "collectorNumber": "P050",
+      "title": {
+        "en": "Manhunt",
+        "de": "Menschenjagd"
+      },
+      "printedSpecSHA256": "483b01057ac0a1a639438573b738ec4826dc5d15dec35e24fccd96b37c33b5ff",
+      "rulesTextSHA256": "18a41c0955708cd9e5f9fe9743981b0bc5d1befca15648ad78f6ba56c4565eab",
+      "subtypes": ["gray_ops"],
+      "frame": {
+        "id": "maintenance-window-operation-v1"
+      },
+      "typeLabel": "Operation – Gray Ops",
+      "header": {
+        "playCost": 4
+      },
+      "artwork": {
+        "file": "data/card-assets/localized/de/art/onr_proteus_050_manhunt.png",
+        "sha256": "efb348aa725ce35659707be18dce92c95dfeb1cef20cc9ee853ea3456d941477"
+      },
+      "existingGermanFace": {
+        "file": "data/card-assets/localized/de/rendered/full/onr_proteus_050_manhunt.png",
+        "sha256": "ce09b894f734a13d43a7eb530cd32218417f4fa15bf2f6b28cc716eb8c1b9011"
+      },
+      "en": {
+        "file": "generated-corporation-operations/onr_proteus_050_manhunt-en-a07c870d1f5bb3cf.png",
+        "sha256": "a07c870d1f5bb3cf058f39678199b30932552a5363dc716e63a5e512c9cb2579",
+        "layout": {
+          "ruleFont": 36,
+          "titleFont": 57,
+          "typeFont": 33,
+          "bottom": 947.0399999999998,
+          "limit": 957,
+          "lineCount": 6
+        }
+      }
+    },
+    {
+      "cardId": 109,
+      "printingId": "onr_proteus_051_rent-to-own-contract",
+      "sourceSetId": "proteus",
+      "collectorNumber": "P051",
+      "title": {
+        "en": "Rent-to-Own Contract",
+        "de": "Mietkaufvertrag"
+      },
+      "printedSpecSHA256": "51037a37764e90becae6d200f258ef669fe60caa9ce3a317f2a63e1dbf17b82c",
+      "rulesTextSHA256": "d7279dda94e57096749da72e6ca860f965b5ab3948ff8b0c7b0269a1e76c2028",
+      "subtypes": ["transactions"],
+      "frame": {
+        "id": "maintenance-window-operation-v1"
+      },
+      "typeLabel": "Operation – Transactions",
+      "header": {
+        "playCost": 0
+      },
+      "artwork": {
+        "file": "data/card-assets/localized/de/art/onr_proteus_051_rent-to-own-contract.png",
+        "sha256": "e573595ac5a3b34eb7f7657c709b9f8983c289ae77ff3e2dd9e7ef05e51fb5a8"
+      },
+      "existingGermanFace": {
+        "file": "data/card-assets/localized/de/rendered/full/onr_proteus_051_rent-to-own-contract.png",
+        "sha256": "9e99be89cd002e66250f9fc8323d556301d6c159ad4e7691456397e1479d8ec5"
+      },
+      "en": {
+        "file": "generated-corporation-operations/onr_proteus_051_rent-to-own-contract-en-828fc7506bd2df0c.png",
+        "sha256": "828fc7506bd2df0ce9a836a1a8b7f84d5da746c96bfcbf699b1bc4859dd42b42",
+        "layout": {
+          "ruleFont": 32,
+          "titleFont": 57,
+          "typeFont": 33,
+          "bottom": 956.84,
+          "limit": 957,
+          "lineCount": 7
+        }
+      }
+    },
+    {
+      "cardId": 110,
+      "printingId": "onr_proteus_052_schlaghund-pointers",
+      "sourceSetId": "proteus",
+      "collectorNumber": "P052",
+      "title": {
+        "en": "Schlaghund Pointers",
+        "de": "Schlaghund-Peiler"
+      },
+      "printedSpecSHA256": "62464cf30b23570bfd0291c3280fcbfa41d42815760b67c63b3c64a776bdf5de",
+      "rulesTextSHA256": "b7744b0a7f1db6520a1449d9186d4bdfd4f294ecc516825997ab72164572fa39",
+      "subtypes": [],
+      "frame": {
+        "id": "maintenance-window-operation-v1"
+      },
+      "typeLabel": "Operation",
+      "header": {
+        "playCost": 6
+      },
+      "artwork": {
+        "file": "data/card-assets/localized/de/art/onr_proteus_052_schlaghund-pointers.png",
+        "sha256": "e55058561148f77dbc471b86ecb42c01c388c00aa1e4afcbea79a719c77c4314"
+      },
+      "existingGermanFace": {
+        "file": "data/card-assets/localized/de/rendered/full/onr_proteus_052_schlaghund-pointers.png",
+        "sha256": "a3d7f730bd8a2eb8bbf05f154c7d820497f5c1a44b8cf4724328590b71ba7ea7"
+      },
+      "en": {
+        "file": "generated-corporation-operations/onr_proteus_052_schlaghund-pointers-en-ed743853f92ea927.png",
+        "sha256": "ed743853f92ea92789b81e41b5e65bffffb89087c94b1b41d69c8c66cbbb760c",
+        "layout": {
+          "ruleFont": 36,
+          "titleFont": 57,
+          "typeFont": 33,
+          "bottom": 947.0399999999998,
+          "limit": 957,
+          "lineCount": 6
+        }
+      }
+    },
+    {
+      "cardId": 111,
+      "printingId": "onr_proteus_053_underworld-mole",
+      "sourceSetId": "proteus",
+      "collectorNumber": "P053",
+      "title": {
+        "en": "Underworld Mole",
+        "de": "Unterweltspitzel"
+      },
+      "printedSpecSHA256": "68970abaeb00db8c47c41f041bb4f58af2d6b0f0ab1823a1a0d7df6b6dba5b30",
+      "rulesTextSHA256": "aadb72d60e05e6c69f02336a3aff15f3a72ffe453c0c772a7c79682214f8eca1",
+      "subtypes": ["gray_ops"],
+      "frame": {
+        "id": "maintenance-window-operation-v1"
+      },
+      "typeLabel": "Operation – Gray Ops",
+      "header": {
+        "playCost": 6
+      },
+      "artwork": {
+        "file": "data/card-assets/localized/de/art/onr_proteus_053_underworld-mole.png",
+        "sha256": "a85f5cede8be496e0c5b89004ee417618d87588d0775e926b483556ad8bf9a93"
+      },
+      "existingGermanFace": {
+        "file": "data/card-assets/localized/de/rendered/full/onr_proteus_053_underworld-mole.png",
+        "sha256": "66ccb65e228c545ef6978b846bb30beec9f28403495ff76058a67f70c0c28e48"
+      },
+      "en": {
+        "file": "generated-corporation-operations/onr_proteus_053_underworld-mole-en-195fa222ed7f03f3.png",
+        "sha256": "195fa222ed7f03f32af98eb0e9b30c74cddaa8ab54496fa3cbfb0c78df01723d",
+        "layout": {
+          "ruleFont": 36,
+          "titleFont": 57,
+          "typeFont": 33,
+          "bottom": 947.0399999999998,
+          "limit": 957,
+          "lineCount": 6
+        }
+      }
+    },
+    {
+      "cardId": 20,
+      "printingId": "onr_classic_016_badtimes",
+      "sourceSetId": "classic",
+      "collectorNumber": "C016",
+      "title": {
+        "en": "Badtimes",
+        "de": "Schlechte Zeiten"
+      },
+      "printedSpecSHA256": "04203078f83a6b41e5fe711d1cb1c0c5e4434fba3ebaed8d72c22e4531a1ae96",
+      "rulesTextSHA256": "25cc00d3a0457566c8dadaa8e39d7c01bf391a539dc0f818c77f167f823310f8",
+      "subtypes": ["virus"],
+      "frame": {
+        "id": "maintenance-window-operation-v1"
+      },
+      "typeLabel": "Operation – Virus",
+      "header": {
+        "playCost": 4
+      },
+      "artwork": {
+        "file": "data/card-assets/localized/de/art/onr_classic_016_badtimes.png",
+        "sha256": "e84a832070827cab1aad42019e47c23127b103cf390e1be30113bd502b39746a"
+      },
+      "existingGermanFace": {
+        "file": "data/card-assets/localized/de/rendered/full/onr_classic_016_badtimes.png",
+        "sha256": "f6dccc79cf44c718b2ca339384e519f9ec065ec1744272d575c10ac8d1bc0646"
+      },
+      "en": {
+        "file": "generated-corporation-operations/onr_classic_016_badtimes-en-c27d3f155d7ca847.png",
+        "sha256": "c27d3f155d7ca8473820bbb8de4170b879a501e7b6de273a5a175871459c1c54",
+        "layout": {
+          "ruleFont": 36,
+          "titleFont": 57,
+          "typeFont": 33,
+          "bottom": 814.1999999999999,
+          "limit": 957,
+          "lineCount": 3
+        }
+      }
+    },
+    {
+      "cardId": 21,
+      "printingId": "onr_classic_017_corporate-shuffle",
+      "sourceSetId": "classic",
+      "collectorNumber": "C017",
+      "title": {
+        "en": "Corporate Shuffle",
+        "de": "Konzernrochade"
+      },
+      "printedSpecSHA256": "4600c9408cd6bd84effbd9883ca5cde37472fbc3514bbb82abc58b819a0a4109",
+      "rulesTextSHA256": "c61719e0754bbfdcb7e3ad98b5208633f54a341986f36e430be50bb6cbb468b7",
+      "subtypes": ["double"],
+      "frame": {
+        "id": "maintenance-window-operation-v1"
+      },
+      "typeLabel": "Operation – Double",
+      "header": {
+        "playCost": 0
+      },
+      "artwork": {
+        "file": "data/card-assets/localized/de/art/onr_classic_017_corporate-shuffle.png",
+        "sha256": "47c2ec401ff9080e483c2177d25a909fda580a27cbfb1c7b06bf353317600624"
+      },
+      "existingGermanFace": {
+        "file": "data/card-assets/localized/de/rendered/full/onr_classic_017_corporate-shuffle.png",
+        "sha256": "15096867d3e4bd19a977aa4725b9ea7f16c8d6241e233690d9b1fd754ffebe22"
+      },
+      "en": {
+        "file": "generated-corporation-operations/onr_classic_017_corporate-shuffle-en-f0b9c5817f497807.png",
+        "sha256": "f0b9c5817f497807813228268497155ae93fc319f416bae04f51a72fdb80dea5",
+        "layout": {
+          "ruleFont": 36,
+          "titleFont": 57,
+          "typeFont": 33,
+          "bottom": 919.3199999999998,
+          "limit": 957,
+          "lineCount": 5
+        }
+      }
+    },
+    {
+      "cardId": 22,
+      "printingId": "onr_classic_018_reclamation-project",
+      "sourceSetId": "classic",
+      "collectorNumber": "C018",
+      "title": {
+        "en": "Reclamation Project",
+        "de": "Rückgewinnungsprojekt"
+      },
+      "printedSpecSHA256": "b607af0bb8d953b8d25c5ea643368850cc04e71294ccf4f817d7ddeaf3e2798f",
+      "rulesTextSHA256": "18c57e6f8ec8dd33299d7983c15c00f91c04886f5e5f34702080ff2a19e50471",
+      "subtypes": ["double"],
+      "frame": {
+        "id": "maintenance-window-operation-v1"
+      },
+      "typeLabel": "Operation – Double",
+      "header": {
+        "playCost": 0
+      },
+      "artwork": {
+        "file": "data/card-assets/localized/de/art/onr_classic_018_reclamation-project.png",
+        "sha256": "17428b28ecb8d251907bdb41d7882f3d8c69ee4f470216c7ce89f5149405f52f"
+      },
+      "existingGermanFace": {
+        "file": "data/card-assets/localized/de/rendered/full/onr_classic_018_reclamation-project.png",
+        "sha256": "8e9a64325ae106a43ee7ef47fca7efe065700f211562d0e2e7f75d1c86b10e3c"
+      },
+      "en": {
+        "file": "generated-corporation-operations/onr_classic_018_reclamation-project-en-88143ae441fcb7da.png",
+        "sha256": "88143ae441fcb7da94e1c308c9fe799fe0e9eb1cf875a7393df0cad2c1aa04be",
+        "layout": {
+          "ruleFont": 34.5,
+          "titleFont": 57,
+          "typeFont": 33,
+          "bottom": 951.3249999999998,
+          "limit": 957,
+          "lineCount": 6
+        }
+      }
+    }
+  ]
+}

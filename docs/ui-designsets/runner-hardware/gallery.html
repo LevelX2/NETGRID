@@ -1,0 +1,1867 @@
+<!doctype html>
+<html lang="de">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>40 Hardwarekarten – NETGRID</title>
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        background: #171a1c;
+        color: #f0e5e9;
+        font:
+          16px/1.5 Arial,
+          sans-serif;
+      }
+      main {
+        max-width: 1700px;
+        padding: 26px;
+        margin: auto;
+      }
+      h1 {
+        margin: 0 0 7px;
+        font-size: 30px;
+      }
+      p {
+        color: #c6aebf;
+        margin: 0 0 18px;
+      }
+      .controls {
+        display: flex;
+        gap: 8px;
+        flex-wrap: wrap;
+        margin: 12px 0;
+      }
+      button,
+      input {
+        font: inherit;
+        border: 1px solid #795d72;
+        border-radius: 6px;
+        padding: 8px 13px;
+        background: #303438;
+        color: #f7ecf2;
+      }
+      button {
+        cursor: pointer;
+      }
+      button[aria-pressed="true"] {
+        background: #d5ba68;
+        color: #271c23;
+      }
+      input {
+        min-width: 240px;
+      }
+      #count {
+        margin: 18px 0;
+      }
+      .cards {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+        gap: 22px;
+      }
+      article[hidden] {
+        display: none;
+      }
+      h2 {
+        font-size: 17px;
+        line-height: 1.3;
+        min-height: 44px;
+        margin: 0 0 7px;
+      }
+      article button {
+        padding: 0;
+        border: 0;
+        background: none;
+        width: 100%;
+      }
+      img {
+        display: block;
+        width: 100%;
+        height: auto;
+      }
+      small {
+        color: #b6a4b2;
+      }
+      dialog {
+        border: 1px solid #936d86;
+        border-radius: 9px;
+        padding: 16px;
+        background: #211624;
+        color: #f7ecf2;
+        max-width: 95vw;
+        max-height: 97vh;
+      }
+      dialog::backdrop {
+        background: #000c;
+      }
+      .lightbox {
+        display: grid;
+        justify-items: center;
+        gap: 10px;
+      }
+      dialog img {
+        width: auto;
+        max-width: 85vw;
+        height: auto;
+        max-height: 81vh;
+      }
+      a {
+        color: #ebc0a9;
+      }
+      :focus-visible {
+        outline: 3px solid #edba88;
+        outline-offset: 3px;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1>Die 40 Hardwarekarten der alten Sets</h1>
+      <p>
+        29 Originalset · 6 Proteus · 5 Classic · 40 neue Illustrationen · 80
+        vollständige Kartenbilder.<br />Hardware-Rahmen aus dunklem Stahl,
+        Messing und gelb-schwarzer Warnleiste. Karte anklicken zum Vergrößern.
+      </p>
+      <div class="controls" aria-label="Kartensprache">
+        <button data-lang="de" aria-pressed="true">Deutsch</button
+        ><button data-lang="en" aria-pressed="false">English</button>
+      </div>
+      <div class="controls" aria-label="Set">
+        <button data-set-filter="all" aria-pressed="true">Alle Sets</button
+        ><button data-set-filter="originalset-v1" aria-pressed="false">
+          Originalset</button
+        ><button data-set-filter="proteus" aria-pressed="false">Proteus</button
+        ><button data-set-filter="classic" aria-pressed="false">Classic</button
+        ><input
+          id="search"
+          type="search"
+          placeholder="Deutscher oder englischer Name"
+          aria-label="Kartennamen suchen"
+        />
+      </div>
+      <p id="count" role="status" aria-live="polite"></p>
+      <section class="cards">
+        <article
+          data-language="de"
+          data-set="originalset-v1"
+          data-search="Arasaka-Tragprototyp Arasaka Portable Prototype"
+        >
+          <h2>Arasaka-Tragprototyp</h2>
+          <button
+            class="open"
+            data-title="Arasaka-Tragprototyp"
+            aria-label="Arasaka-Tragprototyp groß ansehen"
+          >
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-runner-hardware/onr_v1_119_arasaka-portable-prototype-de-7c5f6de4244e7ea7.png"
+              alt="Arasaka-Tragprototyp"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Originalset · 119 · DE</small>
+        </article>
+        <article
+          data-language="en"
+          data-set="originalset-v1"
+          data-search="Arasaka-Tragprototyp Arasaka Portable Prototype"
+          hidden
+        >
+          <h2>Arasaka Portable Prototype</h2>
+          <button
+            class="open"
+            data-title="Arasaka Portable Prototype"
+            aria-label="Arasaka Portable Prototype groß ansehen"
+          >
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-runner-hardware/onr_v1_119_arasaka-portable-prototype-en-2b39ff178291a254.png"
+              alt="Arasaka Portable Prototype"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Originalset · 119 · EN</small>
+        </article>
+        <article
+          data-language="de"
+          data-set="originalset-v1"
+          data-search="„Armadillo“ Wohnpanzer “Armadillo” Armored Road Home"
+        >
+          <h2>„Armadillo“ Wohnpanzer</h2>
+          <button
+            class="open"
+            data-title="„Armadillo“ Wohnpanzer"
+            aria-label="„Armadillo“ Wohnpanzer groß ansehen"
+          >
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-runner-hardware/onr_v1_120_armadillo-armored-road-home-de-b1a29db24d16f729.png"
+              alt="„Armadillo“ Wohnpanzer"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Originalset · 120 · DE</small>
+        </article>
+        <article
+          data-language="en"
+          data-set="originalset-v1"
+          data-search="„Armadillo“ Wohnpanzer “Armadillo” Armored Road Home"
+          hidden
+        >
+          <h2>“Armadillo” Armored Road Home</h2>
+          <button
+            class="open"
+            data-title="“Armadillo” Armored Road Home"
+            aria-label="“Armadillo” Armored Road Home groß ansehen"
+          >
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-runner-hardware/onr_v1_120_armadillo-armored-road-home-en-bffbd825db749ad7.png"
+              alt="“Armadillo” Armored Road Home"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Originalset · 120 · EN</small>
+        </article>
+        <article
+          data-language="de"
+          data-set="originalset-v1"
+          data-search="Gepanzerter Kühlschrank Armored Fridge"
+        >
+          <h2>Gepanzerter Kühlschrank</h2>
+          <button
+            class="open"
+            data-title="Gepanzerter Kühlschrank"
+            aria-label="Gepanzerter Kühlschrank groß ansehen"
+          >
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-runner-hardware/onr_v1_121_armored-fridge-de-0e68e31c4ee7b5e1.png"
+              alt="Gepanzerter Kühlschrank"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Originalset · 121 · DE</small>
+        </article>
+        <article
+          data-language="en"
+          data-set="originalset-v1"
+          data-search="Gepanzerter Kühlschrank Armored Fridge"
+          hidden
+        >
+          <h2>Armored Fridge</h2>
+          <button
+            class="open"
+            data-title="Armored Fridge"
+            aria-label="Armored Fridge groß ansehen"
+          >
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-runner-hardware/onr_v1_121_armored-fridge-en-69181c17df5d3242.png"
+              alt="Armored Fridge"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Originalset · 121 · EN</small>
+        </article>
+        <article
+          data-language="de"
+          data-set="originalset-v1"
+          data-search="Artemis 2020 Artemis 2020"
+        >
+          <h2>Artemis 2020</h2>
+          <button
+            class="open"
+            data-title="Artemis 2020"
+            aria-label="Artemis 2020 groß ansehen"
+          >
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-runner-hardware/onr_v1_122_artemis-2020-de-827efa6058614039.png"
+              alt="Artemis 2020"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Originalset · 122 · DE</small>
+        </article>
+        <article
+          data-language="en"
+          data-set="originalset-v1"
+          data-search="Artemis 2020 Artemis 2020"
+          hidden
+        >
+          <h2>Artemis 2020</h2>
+          <button
+            class="open"
+            data-title="Artemis 2020"
+            aria-label="Artemis 2020 groß ansehen"
+          >
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-runner-hardware/onr_v1_122_artemis-2020-en-195bb51280ca8646.png"
+              alt="Artemis 2020"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Originalset · 122 · EN</small>
+        </article>
+        <article
+          data-language="de"
+          data-set="originalset-v1"
+          data-search="Bodyweight-Datenwiege Bodyweight™ Data Crèche"
+        >
+          <h2>Bodyweight-Datenwiege</h2>
+          <button
+            class="open"
+            data-title="Bodyweight-Datenwiege"
+            aria-label="Bodyweight-Datenwiege groß ansehen"
+          >
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-runner-hardware/onr_v1_123_bodyweight-data-creche-de-5857f91a150009cc.png"
+              alt="Bodyweight-Datenwiege"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Originalset · 123 · DE</small>
+        </article>
+        <article
+          data-language="en"
+          data-set="originalset-v1"
+          data-search="Bodyweight-Datenwiege Bodyweight™ Data Crèche"
+          hidden
+        >
+          <h2>Bodyweight™ Data Crèche</h2>
+          <button
+            class="open"
+            data-title="Bodyweight™ Data Crèche"
+            aria-label="Bodyweight™ Data Crèche groß ansehen"
+          >
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-runner-hardware/onr_v1_123_bodyweight-data-creche-en-f52d9cd25f6fb1b0.png"
+              alt="Bodyweight™ Data Crèche"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Originalset · 123 · EN</small>
+        </article>
+        <article
+          data-language="de"
+          data-set="originalset-v1"
+          data-search="Corolla-Beschleunigerchip Corolla Speed Chip"
+        >
+          <h2>Corolla-Beschleunigerchip</h2>
+          <button
+            class="open"
+            data-title="Corolla-Beschleunigerchip"
+            aria-label="Corolla-Beschleunigerchip groß ansehen"
+          >
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-runner-hardware/onr_v1_124_corolla-speed-chip-de-c85527c6911d1f9e.png"
+              alt="Corolla-Beschleunigerchip"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Originalset · 124 · DE</small>
+        </article>
+        <article
+          data-language="en"
+          data-set="originalset-v1"
+          data-search="Corolla-Beschleunigerchip Corolla Speed Chip"
+          hidden
+        >
+          <h2>Corolla Speed Chip</h2>
+          <button
+            class="open"
+            data-title="Corolla Speed Chip"
+            aria-label="Corolla Speed Chip groß ansehen"
+          >
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-runner-hardware/onr_v1_124_corolla-speed-chip-en-5b6af8f1135e0896.png"
+              alt="Corolla Speed Chip"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Originalset · 124 · EN</small>
+        </article>
+        <article
+          data-language="de"
+          data-set="originalset-v1"
+          data-search="Dermatech-Körperpanzerung Dermatech Bodyplating"
+        >
+          <h2>Dermatech-Körperpanzerung</h2>
+          <button
+            class="open"
+            data-title="Dermatech-Körperpanzerung"
+            aria-label="Dermatech-Körperpanzerung groß ansehen"
+          >
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-runner-hardware/onr_v1_125_dermatech-bodyplating-de-5473b897d988b69a.png"
+              alt="Dermatech-Körperpanzerung"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Originalset · 125 · DE</small>
+        </article>
+        <article
+          data-language="en"
+          data-set="originalset-v1"
+          data-search="Dermatech-Körperpanzerung Dermatech Bodyplating"
+          hidden
+        >
+          <h2>Dermatech Bodyplating</h2>
+          <button
+            class="open"
+            data-title="Dermatech Bodyplating"
+            aria-label="Dermatech Bodyplating groß ansehen"
+          >
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-runner-hardware/onr_v1_125_dermatech-bodyplating-en-6cdfbeeb90171cde.png"
+              alt="Dermatech Bodyplating"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Originalset · 125 · EN</small>
+        </article>
+        <article
+          data-language="de"
+          data-set="originalset-v1"
+          data-search="„Drifter“ Mobilstation “Drifter” Mobile Environment"
+        >
+          <h2>„Drifter“ Mobilstation</h2>
+          <button
+            class="open"
+            data-title="„Drifter“ Mobilstation"
+            aria-label="„Drifter“ Mobilstation groß ansehen"
+          >
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-runner-hardware/onr_v1_126_drifter-mobile-environment-de-c5ebda88fb525bc5.png"
+              alt="„Drifter“ Mobilstation"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Originalset · 126 · DE</small>
+        </article>
+        <article
+          data-language="en"
+          data-set="originalset-v1"
+          data-search="„Drifter“ Mobilstation “Drifter” Mobile Environment"
+          hidden
+        >
+          <h2>“Drifter” Mobile Environment</h2>
+          <button
+            class="open"
+            data-title="“Drifter” Mobile Environment"
+            aria-label="“Drifter” Mobile Environment groß ansehen"
+          >
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-runner-hardware/onr_v1_126_drifter-mobile-environment-en-cdc958b6406593cf.png"
+              alt="“Drifter” Mobile Environment"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Originalset · 126 · EN</small>
+        </article>
+        <article
+          data-language="de"
+          data-set="originalset-v1"
+          data-search="Vollkörper-Konversion Full Body Conversion"
+        >
+          <h2>Vollkörper-Konversion</h2>
+          <button
+            class="open"
+            data-title="Vollkörper-Konversion"
+            aria-label="Vollkörper-Konversion groß ansehen"
+          >
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-runner-hardware/onr_v1_127_full-body-conversion-de-88cf2018986e8912.png"
+              alt="Vollkörper-Konversion"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Originalset · 127 · DE</small>
+        </article>
+        <article
+          data-language="en"
+          data-set="originalset-v1"
+          data-search="Vollkörper-Konversion Full Body Conversion"
+          hidden
+        >
+          <h2>Full Body Conversion</h2>
+          <button
+            class="open"
+            data-title="Full Body Conversion"
+            aria-label="Full Body Conversion groß ansehen"
+          >
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-runner-hardware/onr_v1_127_full-body-conversion-en-75987285a2d6c50c.png"
+              alt="Full Body Conversion"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Originalset · 127 · EN</small>
+        </article>
+        <article
+          data-language="de"
+          data-set="originalset-v1"
+          data-search="„Grüner Ritter“ Schutzpuffer “Green Knight” Surge Buffers"
+        >
+          <h2>„Grüner Ritter“ Schutzpuffer</h2>
+          <button
+            class="open"
+            data-title="„Grüner Ritter“ Schutzpuffer"
+            aria-label="„Grüner Ritter“ Schutzpuffer groß ansehen"
+          >
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-runner-hardware/onr_v1_128_green-knight-surge-buffers-de-58435a5df0552c9f.png"
+              alt="„Grüner Ritter“ Schutzpuffer"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Originalset · 128 · DE</small>
+        </article>
+        <article
+          data-language="en"
+          data-set="originalset-v1"
+          data-search="„Grüner Ritter“ Schutzpuffer “Green Knight” Surge Buffers"
+          hidden
+        >
+          <h2>“Green Knight” Surge Buffers</h2>
+          <button
+            class="open"
+            data-title="“Green Knight” Surge Buffers"
+            aria-label="“Green Knight” Surge Buffers groß ansehen"
+          >
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-runner-hardware/onr_v1_128_green-knight-surge-buffers-en-ff5eb2de8aa10784.png"
+              alt="“Green Knight” Surge Buffers"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Originalset · 128 · EN</small>
+        </article>
+        <article
+          data-language="de"
+          data-set="originalset-v1"
+          data-search="HQ-Schnittstelle HQ Interface"
+        >
+          <h2>HQ-Schnittstelle</h2>
+          <button
+            class="open"
+            data-title="HQ-Schnittstelle"
+            aria-label="HQ-Schnittstelle groß ansehen"
+          >
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-runner-hardware/onr_v1_129_hq-interface-de-ebc652819aba0903.png"
+              alt="HQ-Schnittstelle"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Originalset · 129 · DE</small>
+        </article>
+        <article
+          data-language="en"
+          data-set="originalset-v1"
+          data-search="HQ-Schnittstelle HQ Interface"
+          hidden
+        >
+          <h2>HQ Interface</h2>
+          <button
+            class="open"
+            data-title="HQ Interface"
+            aria-label="HQ Interface groß ansehen"
+          >
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-runner-hardware/onr_v1_129_hq-interface-en-66b984ff26eb73b1.png"
+              alt="HQ Interface"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Originalset · 129 · EN</small>
+        </article>
+        <article
+          data-language="de"
+          data-set="originalset-v1"
+          data-search="Lifesaver-Nanochirurgen Lifesaver™ Nanosurgeons"
+        >
+          <h2>Lifesaver-Nanochirurgen</h2>
+          <button
+            class="open"
+            data-title="Lifesaver-Nanochirurgen"
+            aria-label="Lifesaver-Nanochirurgen groß ansehen"
+          >
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-runner-hardware/onr_v1_130_lifesaver-nanosurgeons-de-49435cc551e93cb2.png"
+              alt="Lifesaver-Nanochirurgen"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Originalset · 130 · DE</small>
+        </article>
+        <article
+          data-language="en"
+          data-set="originalset-v1"
+          data-search="Lifesaver-Nanochirurgen Lifesaver™ Nanosurgeons"
+          hidden
+        >
+          <h2>Lifesaver™ Nanosurgeons</h2>
+          <button
+            class="open"
+            data-title="Lifesaver™ Nanosurgeons"
+            aria-label="Lifesaver™ Nanosurgeons groß ansehen"
+          >
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-runner-hardware/onr_v1_130_lifesaver-nanosurgeons-en-f024aed914fcb8a1.png"
+              alt="Lifesaver™ Nanosurgeons"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Originalset · 130 · EN</small>
+        </article>
+        <article
+          data-language="de"
+          data-set="originalset-v1"
+          data-search="Microtech-Sicherungslaufwerk Microtech Backup Drive"
+        >
+          <h2>Microtech-Sicherungslaufwerk</h2>
+          <button
+            class="open"
+            data-title="Microtech-Sicherungslaufwerk"
+            aria-label="Microtech-Sicherungslaufwerk groß ansehen"
+          >
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-runner-hardware/onr_v1_131_microtech-backup-drive-de-27ebd189c16223f2.png"
+              alt="Microtech-Sicherungslaufwerk"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Originalset · 131 · DE</small>
+        </article>
+        <article
+          data-language="en"
+          data-set="originalset-v1"
+          data-search="Microtech-Sicherungslaufwerk Microtech Backup Drive"
+          hidden
+        >
+          <h2>Microtech Backup Drive</h2>
+          <button
+            class="open"
+            data-title="Microtech Backup Drive"
+            aria-label="Microtech Backup Drive groß ansehen"
+          >
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-runner-hardware/onr_v1_131_microtech-backup-drive-en-6a695670df1c9d81.png"
+              alt="Microtech Backup Drive"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Originalset · 131 · EN</small>
+        </article>
+        <article
+          data-language="de"
+          data-set="originalset-v1"
+          data-search="Microtech-Elektrodensatz Microtech ’Trode Set"
+        >
+          <h2>Microtech-Elektrodensatz</h2>
+          <button
+            class="open"
+            data-title="Microtech-Elektrodensatz"
+            aria-label="Microtech-Elektrodensatz groß ansehen"
+          >
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-runner-hardware/onr_v1_132_microtech-trode-set-de-d95f158c271fa206.png"
+              alt="Microtech-Elektrodensatz"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Originalset · 132 · DE</small>
+        </article>
+        <article
+          data-language="en"
+          data-set="originalset-v1"
+          data-search="Microtech-Elektrodensatz Microtech ’Trode Set"
+          hidden
+        >
+          <h2>Microtech ’Trode Set</h2>
+          <button
+            class="open"
+            data-title="Microtech ’Trode Set"
+            aria-label="Microtech ’Trode Set groß ansehen"
+          >
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-runner-hardware/onr_v1_132_microtech-trode-set-en-0889e638b6b849b8.png"
+              alt="Microtech ’Trode Set"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Originalset · 132 · EN</small>
+        </article>
+        <article
+          data-language="de"
+          data-set="originalset-v1"
+          data-search="Militech-MRAM-Chip Militech MRAM Chip"
+        >
+          <h2>Militech-MRAM-Chip</h2>
+          <button
+            class="open"
+            data-title="Militech-MRAM-Chip"
+            aria-label="Militech-MRAM-Chip groß ansehen"
+          >
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-runner-hardware/onr_v1_133_militech-mram-chip-de-e81da4063eb08f6c.png"
+              alt="Militech-MRAM-Chip"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Originalset · 133 · DE</small>
+        </article>
+        <article
+          data-language="en"
+          data-set="originalset-v1"
+          data-search="Militech-MRAM-Chip Militech MRAM Chip"
+          hidden
+        >
+          <h2>Militech MRAM Chip</h2>
+          <button
+            class="open"
+            data-title="Militech MRAM Chip"
+            aria-label="Militech MRAM Chip groß ansehen"
+          >
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-runner-hardware/onr_v1_133_militech-mram-chip-en-b90eb8bdd3f1c8c1.png"
+              alt="Militech MRAM Chip"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Originalset · 133 · EN</small>
+        </article>
+        <article
+          data-language="de"
+          data-set="originalset-v1"
+          data-search="MRAM-Chip MRAM Chip"
+        >
+          <h2>MRAM-Chip</h2>
+          <button
+            class="open"
+            data-title="MRAM-Chip"
+            aria-label="MRAM-Chip groß ansehen"
+          >
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-runner-hardware/onr_v1_134_mram-chip-de-cb422a026ef2c59a.png"
+              alt="MRAM-Chip"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Originalset · 134 · DE</small>
+        </article>
+        <article
+          data-language="en"
+          data-set="originalset-v1"
+          data-search="MRAM-Chip MRAM Chip"
+          hidden
+        >
+          <h2>MRAM Chip</h2>
+          <button
+            class="open"
+            data-title="MRAM Chip"
+            aria-label="MRAM Chip groß ansehen"
+          >
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-runner-hardware/onr_v1_134_mram-chip-en-b90e47b56761b2a3.png"
+              alt="MRAM Chip"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Originalset · 134 · EN</small>
+        </article>
+        <article
+          data-language="de"
+          data-set="originalset-v1"
+          data-search="Nasuko-Motorrad Nasuko Cycle"
+        >
+          <h2>Nasuko-Motorrad</h2>
+          <button
+            class="open"
+            data-title="Nasuko-Motorrad"
+            aria-label="Nasuko-Motorrad groß ansehen"
+          >
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-runner-hardware/onr_v1_135_nasuko-cycle-de-f5d66dae67e7a1c2.png"
+              alt="Nasuko-Motorrad"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Originalset · 135 · DE</small>
+        </article>
+        <article
+          data-language="en"
+          data-set="originalset-v1"
+          data-search="Nasuko-Motorrad Nasuko Cycle"
+          hidden
+        >
+          <h2>Nasuko Cycle</h2>
+          <button
+            class="open"
+            data-title="Nasuko Cycle"
+            aria-label="Nasuko Cycle groß ansehen"
+          >
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-runner-hardware/onr_v1_135_nasuko-cycle-en-035bbd80ddc84ef9.png"
+              alt="Nasuko Cycle"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Originalset · 135 · EN</small>
+        </article>
+        <article
+          data-language="de"
+          data-set="originalset-v1"
+          data-search="Pandoras Deck Pandora’s Deck"
+        >
+          <h2>Pandoras Deck</h2>
+          <button
+            class="open"
+            data-title="Pandoras Deck"
+            aria-label="Pandoras Deck groß ansehen"
+          >
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-runner-hardware/onr_v1_136_pandoras-deck-de-47bde946dd0c6f3a.png"
+              alt="Pandoras Deck"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Originalset · 136 · DE</small>
+        </article>
+        <article
+          data-language="en"
+          data-set="originalset-v1"
+          data-search="Pandoras Deck Pandora’s Deck"
+          hidden
+        >
+          <h2>Pandora’s Deck</h2>
+          <button
+            class="open"
+            data-title="Pandora’s Deck"
+            aria-label="Pandora’s Deck groß ansehen"
+          >
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-runner-hardware/onr_v1_136_pandoras-deck-en-8a61faabb4082cdc.png"
+              alt="Pandora’s Deck"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Originalset · 136 · EN</small>
+        </article>
+        <article
+          data-language="de"
+          data-set="originalset-v1"
+          data-search="Parraline 5750 Parraline 5750"
+        >
+          <h2>Parraline 5750</h2>
+          <button
+            class="open"
+            data-title="Parraline 5750"
+            aria-label="Parraline 5750 groß ansehen"
+          >
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-runner-hardware/onr_v1_137_parraline-5750-de-ad3f8886dc1c7aad.png"
+              alt="Parraline 5750"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Originalset · 137 · DE</small>
+        </article>
+        <article
+          data-language="en"
+          data-set="originalset-v1"
+          data-search="Parraline 5750 Parraline 5750"
+          hidden
+        >
+          <h2>Parraline 5750</h2>
+          <button
+            class="open"
+            data-title="Parraline 5750"
+            aria-label="Parraline 5750 groß ansehen"
+          >
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-runner-hardware/onr_v1_137_parraline-5750-en-e00fc534313962f4.png"
+              alt="Parraline 5750"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Originalset · 137 · EN</small>
+        </article>
+        <article
+          data-language="de"
+          data-set="originalset-v1"
+          data-search="PK-6089a PK-6089a"
+        >
+          <h2>PK-6089a</h2>
+          <button
+            class="open"
+            data-title="PK-6089a"
+            aria-label="PK-6089a groß ansehen"
+          >
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-runner-hardware/onr_v1_138_pk-6089a-de-1c67e9ca7f3b57df.png"
+              alt="PK-6089a"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Originalset · 138 · DE</small>
+        </article>
+        <article
+          data-language="en"
+          data-set="originalset-v1"
+          data-search="PK-6089a PK-6089a"
+          hidden
+        >
+          <h2>PK-6089a</h2>
+          <button
+            class="open"
+            data-title="PK-6089a"
+            aria-label="PK-6089a groß ansehen"
+          >
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-runner-hardware/onr_v1_138_pk-6089a-en-4721e82f91814d45.png"
+              alt="PK-6089a"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Originalset · 138 · EN</small>
+        </article>
+        <article
+          data-language="de"
+          data-set="originalset-v1"
+          data-search="R&amp;D-Schnittstelle R&amp;D Interface"
+        >
+          <h2>R&amp;D-Schnittstelle</h2>
+          <button
+            class="open"
+            data-title="R&amp;D-Schnittstelle"
+            aria-label="R&amp;D-Schnittstelle groß ansehen"
+          >
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-runner-hardware/onr_v1_139_r-and-d-interface-de-c0aa8d3a77c22456.png"
+              alt="R&amp;D-Schnittstelle"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Originalset · 139 · DE</small>
+        </article>
+        <article
+          data-language="en"
+          data-set="originalset-v1"
+          data-search="R&amp;D-Schnittstelle R&amp;D Interface"
+          hidden
+        >
+          <h2>R&amp;D Interface</h2>
+          <button
+            class="open"
+            data-title="R&amp;D Interface"
+            aria-label="R&amp;D Interface groß ansehen"
+          >
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-runner-hardware/onr_v1_139_r-and-d-interface-en-1d72902e119b93df.png"
+              alt="R&amp;D Interface"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Originalset · 139 · EN</small>
+        </article>
+        <article
+          data-language="de"
+          data-set="originalset-v1"
+          data-search="Raven Microcyb „Adler“ Raven Microcyb Eagle"
+        >
+          <h2>Raven Microcyb „Adler“</h2>
+          <button
+            class="open"
+            data-title="Raven Microcyb „Adler“"
+            aria-label="Raven Microcyb „Adler“ groß ansehen"
+          >
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-runner-hardware/onr_v1_140_raven-microcyb-eagle-de-bb58337de78f60af.png"
+              alt="Raven Microcyb „Adler“"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Originalset · 140 · DE</small>
+        </article>
+        <article
+          data-language="en"
+          data-set="originalset-v1"
+          data-search="Raven Microcyb „Adler“ Raven Microcyb Eagle"
+          hidden
+        >
+          <h2>Raven Microcyb Eagle</h2>
+          <button
+            class="open"
+            data-title="Raven Microcyb Eagle"
+            aria-label="Raven Microcyb Eagle groß ansehen"
+          >
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-runner-hardware/onr_v1_140_raven-microcyb-eagle-en-4c06896cec3535d0.png"
+              alt="Raven Microcyb Eagle"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Originalset · 140 · EN</small>
+        </article>
+        <article
+          data-language="de"
+          data-set="originalset-v1"
+          data-search="Raven Microcyb „Eule“ Raven Microcyb Owl"
+        >
+          <h2>Raven Microcyb „Eule“</h2>
+          <button
+            class="open"
+            data-title="Raven Microcyb „Eule“"
+            aria-label="Raven Microcyb „Eule“ groß ansehen"
+          >
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-runner-hardware/onr_v1_141_raven-microcyb-owl-de-959434a7101b6770.png"
+              alt="Raven Microcyb „Eule“"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Originalset · 141 · DE</small>
+        </article>
+        <article
+          data-language="en"
+          data-set="originalset-v1"
+          data-search="Raven Microcyb „Eule“ Raven Microcyb Owl"
+          hidden
+        >
+          <h2>Raven Microcyb Owl</h2>
+          <button
+            class="open"
+            data-title="Raven Microcyb Owl"
+            aria-label="Raven Microcyb Owl groß ansehen"
+          >
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-runner-hardware/onr_v1_141_raven-microcyb-owl-en-8d0238e61174a44b.png"
+              alt="Raven Microcyb Owl"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Originalset · 141 · EN</small>
+        </article>
+        <article
+          data-language="de"
+          data-set="originalset-v1"
+          data-search="Datenrekonstruktor Record Reconstructor"
+        >
+          <h2>Datenrekonstruktor</h2>
+          <button
+            class="open"
+            data-title="Datenrekonstruktor"
+            aria-label="Datenrekonstruktor groß ansehen"
+          >
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-runner-hardware/onr_v1_142_record-reconstructor-de-1aff9ef20f0209e6.png"
+              alt="Datenrekonstruktor"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Originalset · 142 · DE</small>
+        </article>
+        <article
+          data-language="en"
+          data-set="originalset-v1"
+          data-search="Datenrekonstruktor Record Reconstructor"
+          hidden
+        >
+          <h2>Record Reconstructor</h2>
+          <button
+            class="open"
+            data-title="Record Reconstructor"
+            aria-label="Record Reconstructor groß ansehen"
+          >
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-runner-hardware/onr_v1_142_record-reconstructor-en-e7fa85a5a324eeaf.png"
+              alt="Record Reconstructor"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Originalset · 142 · EN</small>
+        </article>
+        <article
+          data-language="de"
+          data-set="originalset-v1"
+          data-search="Techtronica-Arbeitsanzug Techtronica™ Utility Suit"
+        >
+          <h2>Techtronica-Arbeitsanzug</h2>
+          <button
+            class="open"
+            data-title="Techtronica-Arbeitsanzug"
+            aria-label="Techtronica-Arbeitsanzug groß ansehen"
+          >
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-runner-hardware/onr_v1_143_techtronica-utility-suit-de-28f97984e2d9c1a9.png"
+              alt="Techtronica-Arbeitsanzug"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Originalset · 143 · DE</small>
+        </article>
+        <article
+          data-language="en"
+          data-set="originalset-v1"
+          data-search="Techtronica-Arbeitsanzug Techtronica™ Utility Suit"
+          hidden
+        >
+          <h2>Techtronica™ Utility Suit</h2>
+          <button
+            class="open"
+            data-title="Techtronica™ Utility Suit"
+            aria-label="Techtronica™ Utility Suit groß ansehen"
+          >
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-runner-hardware/onr_v1_143_techtronica-utility-suit-en-cd56710319fb0a3b.png"
+              alt="Techtronica™ Utility Suit"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Originalset · 143 · EN</small>
+        </article>
+        <article
+          data-language="de"
+          data-set="originalset-v1"
+          data-search="Tycho-Speicherchip Tycho Mem Chip"
+        >
+          <h2>Tycho-Speicherchip</h2>
+          <button
+            class="open"
+            data-title="Tycho-Speicherchip"
+            aria-label="Tycho-Speicherchip groß ansehen"
+          >
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-runner-hardware/onr_v1_144_tycho-mem-chip-de-f3648c70b259a94f.png"
+              alt="Tycho-Speicherchip"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Originalset · 144 · DE</small>
+        </article>
+        <article
+          data-language="en"
+          data-set="originalset-v1"
+          data-search="Tycho-Speicherchip Tycho Mem Chip"
+          hidden
+        >
+          <h2>Tycho Mem Chip</h2>
+          <button
+            class="open"
+            data-title="Tycho Mem Chip"
+            aria-label="Tycho Mem Chip groß ansehen"
+          >
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-runner-hardware/onr_v1_144_tycho-mem-chip-en-09f00e2db70a3859.png"
+              alt="Tycho Mem Chip"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Originalset · 144 · EN</small>
+        </article>
+        <article
+          data-language="de"
+          data-set="originalset-v1"
+          data-search="WuTech-Speicherchip WuTech Mem Chip"
+        >
+          <h2>WuTech-Speicherchip</h2>
+          <button
+            class="open"
+            data-title="WuTech-Speicherchip"
+            aria-label="WuTech-Speicherchip groß ansehen"
+          >
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-runner-hardware/onr_v1_145_wutech-mem-chip-de-6b757f573e65a080.png"
+              alt="WuTech-Speicherchip"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Originalset · 145 · DE</small>
+        </article>
+        <article
+          data-language="en"
+          data-set="originalset-v1"
+          data-search="WuTech-Speicherchip WuTech Mem Chip"
+          hidden
+        >
+          <h2>WuTech Mem Chip</h2>
+          <button
+            class="open"
+            data-title="WuTech Mem Chip"
+            aria-label="WuTech Mem Chip groß ansehen"
+          >
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-runner-hardware/onr_v1_145_wutech-mem-chip-en-05781720bd6ca518.png"
+              alt="WuTech Mem Chip"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Originalset · 145 · EN</small>
+        </article>
+        <article
+          data-language="de"
+          data-set="originalset-v1"
+          data-search="Zetatech-Speicherchip Zetatech Mem Chip"
+        >
+          <h2>Zetatech-Speicherchip</h2>
+          <button
+            class="open"
+            data-title="Zetatech-Speicherchip"
+            aria-label="Zetatech-Speicherchip groß ansehen"
+          >
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-runner-hardware/onr_v1_146_zetatech-mem-chip-de-0ed81c849a597df5.png"
+              alt="Zetatech-Speicherchip"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Originalset · 146 · DE</small>
+        </article>
+        <article
+          data-language="en"
+          data-set="originalset-v1"
+          data-search="Zetatech-Speicherchip Zetatech Mem Chip"
+          hidden
+        >
+          <h2>Zetatech Mem Chip</h2>
+          <button
+            class="open"
+            data-title="Zetatech Mem Chip"
+            aria-label="Zetatech Mem Chip groß ansehen"
+          >
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-runner-hardware/onr_v1_146_zetatech-mem-chip-en-203d150abbe34316.png"
+              alt="Zetatech Mem Chip"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Originalset · 146 · EN</small>
+        </article>
+        <article
+          data-language="de"
+          data-set="originalset-v1"
+          data-search="ZZ22-Beschleunigerchip ZZ22 Speed Chip"
+        >
+          <h2>ZZ22-Beschleunigerchip</h2>
+          <button
+            class="open"
+            data-title="ZZ22-Beschleunigerchip"
+            aria-label="ZZ22-Beschleunigerchip groß ansehen"
+          >
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-runner-hardware/onr_v1_147_zz22-speed-chip-de-1a214d089b0a08e2.png"
+              alt="ZZ22-Beschleunigerchip"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Originalset · 147 · DE</small>
+        </article>
+        <article
+          data-language="en"
+          data-set="originalset-v1"
+          data-search="ZZ22-Beschleunigerchip ZZ22 Speed Chip"
+          hidden
+        >
+          <h2>ZZ22 Speed Chip</h2>
+          <button
+            class="open"
+            data-title="ZZ22 Speed Chip"
+            aria-label="ZZ22 Speed Chip groß ansehen"
+          >
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-runner-hardware/onr_v1_147_zz22-speed-chip-en-d5bca40068a869dd.png"
+              alt="ZZ22 Speed Chip"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Originalset · 147 · EN</small>
+        </article>
+        <article
+          data-language="de"
+          data-set="proteus"
+          data-search="Kortikales Cybermodem Cortical Cybermodem"
+        >
+          <h2>Kortikales Cybermodem</h2>
+          <button
+            class="open"
+            data-title="Kortikales Cybermodem"
+            aria-label="Kortikales Cybermodem groß ansehen"
+          >
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-runner-hardware/onr_proteus_134_cortical-cybermodem-de-c041d36c01d9c922.png"
+              alt="Kortikales Cybermodem"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Proteus · P134 · DE</small>
+        </article>
+        <article
+          data-language="en"
+          data-set="proteus"
+          data-search="Kortikales Cybermodem Cortical Cybermodem"
+          hidden
+        >
+          <h2>Cortical Cybermodem</h2>
+          <button
+            class="open"
+            data-title="Cortical Cybermodem"
+            aria-label="Cortical Cybermodem groß ansehen"
+          >
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-runner-hardware/onr_proteus_134_cortical-cybermodem-en-d0f3bf0f566d53b5.png"
+              alt="Cortical Cybermodem"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Proteus · P134 · EN</small>
+        </article>
+        <article
+          data-language="de"
+          data-set="proteus"
+          data-search="Kortikale Stimulatoren Cortical Stimulators"
+        >
+          <h2>Kortikale Stimulatoren</h2>
+          <button
+            class="open"
+            data-title="Kortikale Stimulatoren"
+            aria-label="Kortikale Stimulatoren groß ansehen"
+          >
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-runner-hardware/onr_proteus_135_cortical-stimulators-de-1de4f58a889dd7e0.png"
+              alt="Kortikale Stimulatoren"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Proteus · P135 · DE</small>
+        </article>
+        <article
+          data-language="en"
+          data-set="proteus"
+          data-search="Kortikale Stimulatoren Cortical Stimulators"
+          hidden
+        >
+          <h2>Cortical Stimulators</h2>
+          <button
+            class="open"
+            data-title="Cortical Stimulators"
+            aria-label="Cortical Stimulators groß ansehen"
+          >
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-runner-hardware/onr_proteus_135_cortical-stimulators-en-cbe3e82ea5bee4d2.png"
+              alt="Cortical Stimulators"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Proteus · P135 · EN</small>
+        </article>
+        <article
+          data-language="de"
+          data-set="proteus"
+          data-search="Das Deck Deck, The"
+        >
+          <h2>Das Deck</h2>
+          <button
+            class="open"
+            data-title="Das Deck"
+            aria-label="Das Deck groß ansehen"
+          >
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-runner-hardware/onr_proteus_138_deck-the-de-8a5ccb9c9e49f854.png"
+              alt="Das Deck"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Proteus · P138 · DE</small>
+        </article>
+        <article
+          data-language="en"
+          data-set="proteus"
+          data-search="Das Deck Deck, The"
+          hidden
+        >
+          <h2>Deck, The</h2>
+          <button
+            class="open"
+            data-title="Deck, The"
+            aria-label="Deck, The groß ansehen"
+          >
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-runner-hardware/onr_proteus_138_deck-the-en-0665c30167819a03.png"
+              alt="Deck, The"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Proteus · P138 · EN</small>
+        </article>
+        <article
+          data-language="de"
+          data-set="proteus"
+          data-search="Eurocorpse-Spin-Chip Eurocorpse (TM) Spin Chip"
+        >
+          <h2>Eurocorpse-Spin-Chip</h2>
+          <button
+            class="open"
+            data-title="Eurocorpse-Spin-Chip"
+            aria-label="Eurocorpse-Spin-Chip groß ansehen"
+          >
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-runner-hardware/onr_proteus_139_eurocorpse-tm-spin-chip-de-69322ef5ced179e3.png"
+              alt="Eurocorpse-Spin-Chip"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Proteus · P139 · DE</small>
+        </article>
+        <article
+          data-language="en"
+          data-set="proteus"
+          data-search="Eurocorpse-Spin-Chip Eurocorpse (TM) Spin Chip"
+          hidden
+        >
+          <h2>Eurocorpse (TM) Spin Chip</h2>
+          <button
+            class="open"
+            data-title="Eurocorpse (TM) Spin Chip"
+            aria-label="Eurocorpse (TM) Spin Chip groß ansehen"
+          >
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-runner-hardware/onr_proteus_139_eurocorpse-tm-spin-chip-en-e329ed8b44278c1c.png"
+              alt="Eurocorpse (TM) Spin Chip"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Proteus · P139 · EN</small>
+        </article>
+        <article
+          data-language="de"
+          data-set="proteus"
+          data-search="Lucidrine-Tropfinfusion Lucidrine™ Drip Feed"
+        >
+          <h2>Lucidrine-Tropfinfusion</h2>
+          <button
+            class="open"
+            data-title="Lucidrine-Tropfinfusion"
+            aria-label="Lucidrine-Tropfinfusion groß ansehen"
+          >
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-runner-hardware/onr_proteus_144_lucidrinetm-drip-feed-de-afceaeda5819b45c.png"
+              alt="Lucidrine-Tropfinfusion"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Proteus · P144 · DE</small>
+        </article>
+        <article
+          data-language="en"
+          data-set="proteus"
+          data-search="Lucidrine-Tropfinfusion Lucidrine™ Drip Feed"
+          hidden
+        >
+          <h2>Lucidrine™ Drip Feed</h2>
+          <button
+            class="open"
+            data-title="Lucidrine™ Drip Feed"
+            aria-label="Lucidrine™ Drip Feed groß ansehen"
+          >
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-runner-hardware/onr_proteus_144_lucidrinetm-drip-feed-en-516d09ec010391c1.png"
+              alt="Lucidrine™ Drip Feed"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Proteus · P144 · EN</small>
+        </article>
+        <article
+          data-language="de"
+          data-set="proteus"
+          data-search="Sunburst-Schädelschnittstelle Sunburst Cranial Interface"
+        >
+          <h2>Sunburst-Schädelschnittstelle</h2>
+          <button
+            class="open"
+            data-title="Sunburst-Schädelschnittstelle"
+            aria-label="Sunburst-Schädelschnittstelle groß ansehen"
+          >
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-runner-hardware/onr_proteus_151_sunburst-cranial-interface-de-1a7b22801209a92b.png"
+              alt="Sunburst-Schädelschnittstelle"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Proteus · P151 · DE</small>
+        </article>
+        <article
+          data-language="en"
+          data-set="proteus"
+          data-search="Sunburst-Schädelschnittstelle Sunburst Cranial Interface"
+          hidden
+        >
+          <h2>Sunburst Cranial Interface</h2>
+          <button
+            class="open"
+            data-title="Sunburst Cranial Interface"
+            aria-label="Sunburst Cranial Interface groß ansehen"
+          >
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-runner-hardware/onr_proteus_151_sunburst-cranial-interface-en-a3374a2a99b53ea8.png"
+              alt="Sunburst Cranial Interface"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Proteus · P151 · EN</small>
+        </article>
+        <article
+          data-language="de"
+          data-set="classic"
+          data-search="Kleine schwarze Box Little Black Box"
+        >
+          <h2>Kleine schwarze Box</h2>
+          <button
+            class="open"
+            data-title="Kleine schwarze Box"
+            aria-label="Kleine schwarze Box groß ansehen"
+          >
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-runner-hardware/onr_classic_047_little-black-box-de-4772c3d8eb322595.png"
+              alt="Kleine schwarze Box"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Classic · C047 · DE</small>
+        </article>
+        <article
+          data-language="en"
+          data-set="classic"
+          data-search="Kleine schwarze Box Little Black Box"
+          hidden
+        >
+          <h2>Little Black Box</h2>
+          <button
+            class="open"
+            data-title="Little Black Box"
+            aria-label="Little Black Box groß ansehen"
+          >
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-runner-hardware/onr_classic_047_little-black-box-en-9c6ef2ea3d065d9e.png"
+              alt="Little Black Box"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Classic · C047 · EN</small>
+        </article>
+        <article
+          data-language="de"
+          data-set="classic"
+          data-search='Omnitech „Spinal Tap“ Omnitech "Spinal Tap" Cybermodem'
+        >
+          <h2>Omnitech „Spinal Tap“</h2>
+          <button
+            class="open"
+            data-title="Omnitech „Spinal Tap“"
+            aria-label="Omnitech „Spinal Tap“ groß ansehen"
+          >
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-runner-hardware/onr_classic_048_omnitech-spinal-tap-cybermodem-de-f64033b156134343.png"
+              alt="Omnitech „Spinal Tap“"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Classic · C048 · DE</small>
+        </article>
+        <article
+          data-language="en"
+          data-set="classic"
+          data-search='Omnitech „Spinal Tap“ Omnitech "Spinal Tap" Cybermodem'
+          hidden
+        >
+          <h2>Omnitech &quot;Spinal Tap&quot; Cybermodem</h2>
+          <button
+            class="open"
+            data-title='Omnitech "Spinal Tap" Cybermodem'
+            aria-label='Omnitech "Spinal Tap" Cybermodem groß ansehen'
+          >
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-runner-hardware/onr_classic_048_omnitech-spinal-tap-cybermodem-en-57ecf48069965850.png"
+              alt='Omnitech "Spinal Tap" Cybermodem'
+              width="756"
+              height="1056"
+            /></button
+          ><small>Classic · C048 · EN</small>
+        </article>
+        <article
+          data-language="de"
+          data-set="classic"
+          data-search="Omnitech-Nassspeicher Omnitech Wet Drive"
+        >
+          <h2>Omnitech-Nassspeicher</h2>
+          <button
+            class="open"
+            data-title="Omnitech-Nassspeicher"
+            aria-label="Omnitech-Nassspeicher groß ansehen"
+          >
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-runner-hardware/onr_classic_049_omnitech-wet-drive-de-64de7dc8ee14805c.png"
+              alt="Omnitech-Nassspeicher"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Classic · C049 · DE</small>
+        </article>
+        <article
+          data-language="en"
+          data-set="classic"
+          data-search="Omnitech-Nassspeicher Omnitech Wet Drive"
+          hidden
+        >
+          <h2>Omnitech Wet Drive</h2>
+          <button
+            class="open"
+            data-title="Omnitech Wet Drive"
+            aria-label="Omnitech Wet Drive groß ansehen"
+          >
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-runner-hardware/onr_classic_049_omnitech-wet-drive-en-f974d66d6df2f746.png"
+              alt="Omnitech Wet Drive"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Classic · C049 · EN</small>
+        </article>
+        <article
+          data-language="de"
+          data-set="classic"
+          data-search="Camaro-Oldtimer Vintage Camaro"
+        >
+          <h2>Camaro-Oldtimer</h2>
+          <button
+            class="open"
+            data-title="Camaro-Oldtimer"
+            aria-label="Camaro-Oldtimer groß ansehen"
+          >
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-runner-hardware/onr_classic_051_vintage-camaro-de-acbc5252564acf98.png"
+              alt="Camaro-Oldtimer"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Classic · C051 · DE</small>
+        </article>
+        <article
+          data-language="en"
+          data-set="classic"
+          data-search="Camaro-Oldtimer Vintage Camaro"
+          hidden
+        >
+          <h2>Vintage Camaro</h2>
+          <button
+            class="open"
+            data-title="Vintage Camaro"
+            aria-label="Vintage Camaro groß ansehen"
+          >
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-runner-hardware/onr_classic_051_vintage-camaro-en-24e3bc0391ad7e60.png"
+              alt="Vintage Camaro"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Classic · C051 · EN</small>
+        </article>
+        <article
+          data-language="de"
+          data-set="classic"
+          data-search="Zetatech-Tragestation Zetatech Portastation"
+        >
+          <h2>Zetatech-Tragestation</h2>
+          <button
+            class="open"
+            data-title="Zetatech-Tragestation"
+            aria-label="Zetatech-Tragestation groß ansehen"
+          >
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-runner-hardware/onr_classic_052_zetatech-portastation-de-a850747fa4616f52.png"
+              alt="Zetatech-Tragestation"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Classic · C052 · DE</small>
+        </article>
+        <article
+          data-language="en"
+          data-set="classic"
+          data-search="Zetatech-Tragestation Zetatech Portastation"
+          hidden
+        >
+          <h2>Zetatech Portastation</h2>
+          <button
+            class="open"
+            data-title="Zetatech Portastation"
+            aria-label="Zetatech Portastation groß ansehen"
+          >
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-runner-hardware/onr_classic_052_zetatech-portastation-en-a2cb66c3718e4348.png"
+              alt="Zetatech Portastation"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Classic · C052 · EN</small>
+        </article>
+      </section>
+      <dialog id="face">
+        <div class="lightbox">
+          <div>
+            <button id="previous" aria-label="Vorherige Karte">←</button>
+            <button id="close">Schließen</button>
+            <button id="next" aria-label="Nächste Karte">→</button>
+          </div>
+          <img id="large" alt="" /><a
+            id="original"
+            target="_blank"
+            rel="noopener"
+            >Bilddatei öffnen</a
+          >
+        </div>
+      </dialog>
+    </main>
+    <script>
+      let language = "de",
+        set = "all",
+        active = 0;
+      const items = [...document.querySelectorAll("article")],
+        dialog = document.querySelector("dialog");
+      const normalize = (s) =>
+        s
+          .toLowerCase()
+          .normalize("NFKD")
+          .replace(/\p{M}/gu, "")
+          .replaceAll("ß", "ss");
+      const visible = () => items.filter((c) => !c.hidden);
+      function update() {
+        const query = normalize(document.querySelector("#search").value);
+        for (const c of items)
+          c.hidden =
+            c.dataset.language !== language ||
+            (set !== "all" && c.dataset.set !== set) ||
+            !normalize(c.dataset.search).includes(query);
+        for (const b of document.querySelectorAll("[data-lang]"))
+          b.setAttribute("aria-pressed", String(b.dataset.lang === language));
+        for (const b of document.querySelectorAll("[data-set-filter]"))
+          b.setAttribute("aria-pressed", String(b.dataset.setFilter === set));
+        const visibleCount = visible().length;
+        document.querySelector("#count").textContent =
+          visibleCount + " " + (visibleCount === 1 ? "Karte" : "Karten");
+      }
+      function show(index) {
+        const rows = visible();
+        active = (index + rows.length) % rows.length;
+        const button = rows[active].querySelector(".open"),
+          img = button.querySelector("img");
+        document.querySelector("#large").src = img.src;
+        document.querySelector("#large").alt = button.dataset.title;
+        document.querySelector("#original").href = img.src;
+      }
+      for (const b of document.querySelectorAll("[data-lang]"))
+        b.onclick = () => {
+          language = b.dataset.lang;
+          update();
+        };
+      for (const b of document.querySelectorAll("[data-set-filter]"))
+        b.onclick = () => {
+          set = b.dataset.setFilter;
+          update();
+        };
+      document.querySelector("#search").oninput = update;
+      for (const b of document.querySelectorAll(".open"))
+        b.onclick = () => {
+          show(visible().indexOf(b.closest("article")));
+          dialog.showModal();
+        };
+      document.querySelector("#close").onclick = () => dialog.close();
+      document.querySelector("#next").onclick = () => show(active + 1);
+      document.querySelector("#previous").onclick = () => show(active - 1);
+      dialog.onkeydown = (e) => {
+        if (e.key === "ArrowRight") show(active + 1);
+        if (e.key === "ArrowLeft") show(active - 1);
+      };
+      update();
+    </script>
+  </body>
+</html>

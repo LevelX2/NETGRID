@@ -1,3 +1,4 @@
+import { configureActionQuoteProjector } from "./action-quote-projection";
 import { resumeRunnerDrawInstall } from "./install/runner-draw-install";
 import { invalidateEngineFactFrame } from "./engine-fact-frame";
 import { archivesRootRezOriginMatches } from "./install/corp-archives-root-install";
@@ -54,6 +55,37 @@ export function configureApplyActionCoreHost(
   defaultApplyActionCoreHost = host;
   invalidateEngineFactFrame();
   configureCorpRepairOperationQuoteExecutor(host?.actions.performAction);
+  configureActionQuoteProjector(
+    host
+      ? (state, action, choices) => {
+          const submission: PlayerAction = {
+            matchId: state.matchId,
+            side: action.side,
+            actionId: action.actionId,
+            clientKnownStateVersion: state.stateVersion,
+            ...(choices ? { selectedChoices: choices } : {}),
+          };
+          const scopeError = validateActionScope(state, submission);
+          if (scopeError && !scopeError.ok)
+            throw Error(`action_quote_scope_invalid:${scopeError.error.code}`);
+          const choiceError = validateChoiceAction(
+            state.pendingChoice,
+            action,
+            submission,
+          );
+          if (choiceError)
+            throw Error(`action_quote_choice_invalid:${choiceError}`);
+          const next = cloneGameStateForAction(state);
+          performLegalActionTransition(
+            host,
+            next,
+            structuredClone(action),
+            submission,
+          );
+          return next;
+        }
+      : undefined,
+  );
   return previous;
 }
 
@@ -140,6 +172,53 @@ function validateActionScope(
     return fail(state, "ERR_WRONG_SIDE", "Die Spielerseite ist ungültig.");
 }
 
+function performLegalActionTransition(
+  host: ApplyActionCoreHost,
+  next: GameState,
+  legalAction: LegalAction,
+  playerAction: PlayerAction,
+): void {
+  const before = next.stateVersion;
+  withActionRandomHistory(next, () => {
+    if (legalAction.type === "set_hosted_credit_reservation") {
+      host.actions.performAction(next, legalAction, playerAction);
+      return;
+    }
+    if (legalAction.side === "runner" && next.run?.phase === "encounter_ice")
+      delete next.run.encounterStartSources;
+    host.actions.performAction(next, legalAction, playerAction);
+    const resumedChoice = resolveMaintenanceEntryCreditRewards(
+      next,
+      legalAction,
+    );
+    if (resumedChoice?.source === "printed_subroutine.payment")
+      refreshPrintedSubroutinePaymentChoice(next);
+    host.actions.afterPerformAction?.(next, legalAction);
+    // Resumed ordered effects can start another draw in the post-action hook.
+    if (next.runnerDrawSequence?.originActionId.length === 0) {
+      next.runnerDrawSequence.originActionId = legalAction.actionId;
+    }
+    trashEmptyRunnerCreditSources(next, legalAction);
+    resumeNormalMaintenanceRewards(next, legalAction);
+    resumeNormalAdvanceRewards(next, legalAction);
+    resumeRunnerDrawInstall(next, legalAction);
+    cleanupUninstalledMaintenance(next);
+    finishPreEncounterInstallation(next);
+  });
+  checkWinConditions(next);
+  next.stateVersion = before + 1;
+  if (next.pendingChoice) {
+    next.pendingChoice.stateVersion = next.stateVersion;
+    const continuation = choiceContinuation(
+      next.pendingChoice,
+      legalAction,
+      next,
+    );
+    if (continuation) next.pendingChoice.continuation = continuation;
+    else delete next.pendingChoice.continuation;
+  }
+}
+
 function applyLegalAction(
   host: ApplyActionCoreHost,
   state: GameState,
@@ -158,43 +237,7 @@ function applyLegalAction(
   const before = state.stateVersion;
 
   try {
-    withActionRandomHistory(next, () => {
-      if (legalAction.type === "set_hosted_credit_reservation") {
-        host.actions.performAction(next, legalAction, playerAction);
-        return;
-      }
-      if (legalAction.side === "runner" && next.run?.phase === "encounter_ice")
-        delete next.run.encounterStartSources;
-      host.actions.performAction(next, legalAction, playerAction);
-      const resumedChoice = resolveMaintenanceEntryCreditRewards(
-        next,
-        legalAction,
-      );
-      if (resumedChoice?.source === "printed_subroutine.payment")
-        refreshPrintedSubroutinePaymentChoice(next);
-      if (next.runnerDrawSequence?.originActionId.length === 0) {
-        next.runnerDrawSequence.originActionId = legalAction.actionId;
-      }
-      host.actions.afterPerformAction?.(next, legalAction);
-      trashEmptyRunnerCreditSources(next, legalAction);
-      resumeNormalMaintenanceRewards(next, legalAction);
-      resumeNormalAdvanceRewards(next, legalAction);
-      resumeRunnerDrawInstall(next, legalAction);
-      cleanupUninstalledMaintenance(next);
-      finishPreEncounterInstallation(next);
-    });
-    checkWinConditions(next);
-    next.stateVersion = before + 1;
-    if (next.pendingChoice) {
-      next.pendingChoice.stateVersion = next.stateVersion;
-      const continuation = choiceContinuation(
-        next.pendingChoice,
-        legalAction,
-        next,
-      );
-      if (continuation) next.pendingChoice.continuation = continuation;
-      else delete next.pendingChoice.continuation;
-    }
+    performLegalActionTransition(host, next, legalAction, playerAction);
     const validation = validateGameState(next);
     if (!validation.ok) {
       return fail(

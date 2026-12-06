@@ -3,9 +3,7 @@ import { capabilityKey, cardDefinitionId, type CardSpec } from "../..";
 export const cardSpec = {
   schemaVersion: "card-spec-v1",
   identity: {
-    cardDefinitionId: cardDefinitionId(
-      399,
-    ),
+    cardDefinitionId: cardDefinitionId(399),
     title: "Wilson, Weeflerunner Apprentice",
     side: "runner",
     cardType: "resource",
@@ -13,7 +11,14 @@ export const cardSpec = {
   text: {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
-      "Each of your turns, you may choose to gain an action, which you may use only to make a run. You cannot spend more than [3] during that run to pay for using icebreakers or increasing your link. Use this ability only once per turn and only during your turn.\n[T]: Avoid receiving a tag.\n[T]: Prevent any amount of meat damage.",
+      "Once during your turn, you may gain an action only for a run. You cannot spend more than [3] during that run on icebreakers and increasing your link combined.\n\n[T]: Avoid receiving a tag.\n\n[T]: Prevent any amount of meat damage.",
+    localizations: {
+      de: {
+        title: "Wilson, Runner-Lehrling",
+        rulesText:
+          "Einmal in deinem Zug darfst du eine zusätzliche Aktion nur für einen Run erhalten. Gib in diesem Run höchstens [3] für Icebreaker und die Erhöhung deines Links zusammen aus.\n\n[T]: Vermeide einen Tag.\n\n[T]: Verhindere beliebig viel Fleischschaden.",
+      },
+    },
   },
   rules: {
     schemaVersion: "card-rules-v1",

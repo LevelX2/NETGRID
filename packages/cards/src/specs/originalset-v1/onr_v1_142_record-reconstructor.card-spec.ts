@@ -17,9 +17,24 @@ export const cardSpec = {
         capabilityKey: capabilityKey(
           "abilities_activated_runner_main_make_run",
         ),
-        actionLabel: "Record Reconstructor: Run auf Archives",
+        actionLabel: "Run Archives",
       },
     ],
+    localizations: {
+      de: {
+        title: "Datenrekonstruktor",
+        rulesText:
+          "A: Führe einen Run auf Archive durch. Ist er erfolgreich, greife nicht auf Karten zu. Mische stattdessen den offenen Archivstapel und lege die obersten beiden Karten dieses Stapels auf R&D.",
+        capabilityText: [
+          {
+            capabilityKey: capabilityKey(
+              "abilities_activated_runner_main_make_run",
+            ),
+            actionLabel: "Run auf Archive",
+          },
+        ],
+      },
+    },
   },
   rules: {
     schemaVersion: "card-rules-v1",

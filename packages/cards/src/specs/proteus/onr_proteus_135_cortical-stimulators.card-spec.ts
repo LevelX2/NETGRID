@@ -11,6 +11,12 @@ export const cardSpec = {
   text: {
     schemaVersion: "canonical-card-text-v1",
     rulesText: "Prevents 1 Net or brain damage each turn.",
+    localizations: {
+      de: {
+        title: "Kortikale Stimulatoren",
+        rulesText: "Verhindert pro Zug insgesamt 1 Netzwerk- oder Hirnschaden.",
+      },
+    },
   },
   rules: {
     schemaVersion: "card-rules-v1",

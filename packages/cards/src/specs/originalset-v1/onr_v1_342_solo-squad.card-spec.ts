@@ -15,7 +15,7 @@ export const cardSpec = {
     capabilityText: [
       {
         capabilityKey: capabilityKey("abilities_activated_corp_main_damage"),
-        actionLabel: "Solo Squad: Dem Runner 1 Meat Damage zufügen",
+        actionLabel: "Do 1 meat damage",
       },
     ],
     localizations: {
@@ -25,7 +25,9 @@ export const cardSpec = {
           "A: Verursache 1 Fleischschaden. Verwende diese Fähigkeit nur, falls der Runner getaggt ist.",
         capabilityText: [
           {
-            capabilityKey: capabilityKey("abilities_activated_corp_main_damage"),
+            capabilityKey: capabilityKey(
+              "abilities_activated_corp_main_damage",
+            ),
             actionLabel: "1 Fleischschaden verursachen",
           },
         ],

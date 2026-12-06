@@ -405,7 +405,10 @@ export class CodexAdapter implements AgentAdapter {
       const acceptanceReview = input.role === "review-acceptance";
       const prompt = repair
         ? [
-            submissionRepairPrompt(repair),
+            submissionRepairPrompt(
+              repair,
+              input.basicDesign?.stage === "production",
+            ),
             ...(basicOutput ? [BASIC_OUTPUT_PROMPT] : []),
           ].join("\n\n")
         : production

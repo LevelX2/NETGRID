@@ -12,6 +12,13 @@ export const cardSpec = {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
       "Score 1 agenda point if you liberated any Black Ops agendas this turn.",
+    localizations: {
+      de: {
+        title: "Heißer Tipp für WNS",
+        rulesText:
+          "Erziele 1 Agendapunkt, wenn du in diesem Zug eine Black-Ops-Agenda befreit hast.",
+      },
+    },
   },
   rules: {
     schemaVersion: "card-rules-v1",
