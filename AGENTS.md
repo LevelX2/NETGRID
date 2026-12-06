@@ -216,12 +216,14 @@ Bedarf zurückgesetzt oder auf den aktuellen Stand gebracht.
   temporärer Löschkandidat behandelt.
 - Der tägliche Bereinigungsjob liest diese Liste zusätzlich zur aktuellen
   Bestandsaufnahme. Er prüft Bedarf, Eigentümer, Integration, Prozesse,
-  Schutzpfade und Abhängigkeitslinks erneut und übernimmt geeignete Ziele in
-  seine Löschvorschläge beziehungsweise die freigegebene Löschprüfung.
-  Er löscht nur im Rahmen seines aktuellen Auftrags. Ein Listeneintrag hebt
-  keine Schutzregel oder abgelehnte Freigabe auf. Fehlende oder nachweislich
-  gelöschte Ziele werden ausgetragen; offene oder geschützte Fälle bleiben
-  mit aktuellem Prüfdatum und konkretem Grund stehen.
+  Schutzpfade und Abhängigkeitslinks erneut. Eindeutig nicht mehr benötigte,
+  ungeschützte Reste löscht er nach dieser Prüfung selbstständig; eine erneute
+  Nachfrage beim Nutzer ist dafür nicht nötig. Ein Listeneintrag ersetzt den
+  aktuellen Nachweis nicht und hebt keine Schutzregel oder abgelehnte
+  Werkzeugfreigabe auf. Erst nach geprüfter vollständiger Löschung oder
+  nachgewiesenem vorherigem Fehlen wird ein Eintrag ausgetragen. Bei
+  Teillöschungen, offenen Blockern oder geschützten Zielen bleibt der Rest
+  mit aktuellem Prüfdatum und konkretem Grund in der Liste.
 
 ## Testbetrieb
 
