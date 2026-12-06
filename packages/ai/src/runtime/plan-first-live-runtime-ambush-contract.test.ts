@@ -128,7 +128,7 @@ describe("plan-first Corp ambush preplanning contract", () => {
       ],
       evidenceRefs: [
         expect.objectContaining({
-          code: "corp_score_protection_required:new_remote",
+          code: "corp_score_protection_assessment_unknown:new_remote:agenda_install_projection_unknown",
         }),
       ],
     });
