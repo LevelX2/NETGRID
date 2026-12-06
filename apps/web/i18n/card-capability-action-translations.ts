@@ -272,6 +272,37 @@ export function localizedCardCapabilityActionLabel(
       amount,
     });
   }
+  if (
+    action.type === "play_operation" &&
+    action.payload?.onPlaySelection === true
+  ) {
+    const kind = action.payload.cardImplementationEffectKind;
+    const amount =
+      kind === "gain_credits"
+        ? action.payload.gainCreditsAmount
+        : action.payload.damageAmount;
+    if (
+      typeof amount !== "number" ||
+      !Number.isSafeInteger(amount) ||
+      amount <= 0
+    )
+      throw Error("on_play_selection_presentation_amount_missing");
+    if (kind === "gain_credits")
+      return actionPresentationText(locale, "actionPlayGainCredits", {
+        amount,
+      });
+    if (kind === "damage" && action.payload.damageRecipient === "runner") {
+      const key = {
+        meat: "actionPlayMeatDamage",
+        net: "actionPlayNetDamage",
+        core: "actionPlayCoreDamage",
+      } as const;
+      const damage = action.payload.damageType;
+      if (damage === "meat" || damage === "net" || damage === "core")
+        return actionPresentationText(locale, key[damage], { amount });
+    }
+    throw Error("on_play_selection_presentation_effect_missing");
+  }
   // Granted pre-encounter installs keep the shared host/payment/replace modes.
   if (
     action.type === "install_card" &&

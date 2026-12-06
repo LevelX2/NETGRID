@@ -55,6 +55,8 @@ export type CardLifecycleTriggeredAbilityImplementation = {
 
 export type OnPlayCardAbilityImplementation = {
   kind: "on_play";
+  /** Mutually exclusive printed-cost Corp-operation modes, bound before payment. */
+  playSelection?: "choose_one";
   costs: OnPlayCardAbilityCostImplementation;
   condition?: CardConditionImplementation;
   sourceDisposition?:

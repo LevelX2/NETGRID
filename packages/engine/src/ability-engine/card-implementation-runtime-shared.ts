@@ -57,10 +57,12 @@ export function deterministicOnPlayResourcePayload(
   definition: CardDefinition,
   controller: "corp" | "runner",
   state?: GameState,
+  selectedAbility?: OnPlayCardAbilityImplementation,
 ): ActionCapacityLegalActionPayload &
   Record<string, string | number | boolean> {
   const cardImplementation = cardImplementationForDefinitionId(definition.id);
-  const implementation = printedCostOnPlayImplementation(definition);
+  const implementation =
+    selectedAbility ?? printedCostOnPlayImplementation(definition);
   const recycle = implementation?.effects.find(
     (effect) => effect.kind === "shuffle_grip_trash_and_stack_then_draw",
   );
@@ -528,9 +530,10 @@ export function cardImplementationConditionMet(
     case "current_run_server":
       return (
         (condition.serverBasis === "successful_run"
-          ? state.run?.successfulRunServerOverride ?? state.run?.attackedServerId
-          : state.run?.accessServerOverride ?? state.run?.attackedServerId) ===
-        condition.server
+          ? (state.run?.successfulRunServerOverride ??
+            state.run?.attackedServerId)
+          : (state.run?.accessServerOverride ??
+            state.run?.attackedServerId)) === condition.server
       );
     default: {
       const unknownCondition = condition as { kind?: string };
