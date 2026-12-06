@@ -730,27 +730,28 @@ import { cardSpec as cardSpec725 } from "../specs/maintenance-window/mw_c728_inc
 import { cardSpec as cardSpec726 } from "../specs/maintenance-window/mw_c58_barn_owl.card-spec";
 import { cardSpec as cardSpec727 } from "../specs/maintenance-window/mw_r50_paid-stress-test.card-spec";
 import { cardSpec as cardSpec728 } from "../specs/maintenance-window/mw_r51_through-the-sparks.card-spec";
-import { cardSpec as cardSpec729 } from "../specs/maintenance-window/mw_r53_fragment-catcher.card-spec";
-import { cardSpec as cardSpec730 } from "../specs/maintenance-window/mw_r54_an-open-tab.card-spec";
-import { cardSpec as cardSpec731 } from "../specs/chrysalid-matrix/cm_c015_mother-hen.card-spec";
-import { cardSpec as cardSpec732 } from "../specs/chrysalid-matrix/cm_c016_lady-butterfield.card-spec";
-import { cardSpec as cardSpec733 } from "../specs/chrysalid-matrix/chrysalid_matrix_cm-c017_remote-retinal-scan.card-spec";
-import { cardSpec as cardSpec734 } from "../specs/chrysalid-matrix/cm_c018_berlin-city-grid.card-spec";
-import { cardSpec as cardSpec735 } from "../specs/chrysalid-matrix/cm_c023_accounting-firewall.card-spec";
-import { cardSpec as cardSpec736 } from "../specs/repeat-intrusion-patterns/rip_c002_beneficial-merger.card-spec";
-import { cardSpec as cardSpec737 } from "../specs/repeat-intrusion-patterns/rip_c008_research-technology.card-spec";
-import { cardSpec as cardSpec738 } from "../specs/repeat-intrusion-patterns/rip_c019_electric-tripwire.card-spec";
-import { cardSpec as cardSpec739 } from "../specs/repeat-intrusion-patterns/rip_c026_legionnaire.card-spec";
-import { cardSpec as cardSpec740 } from "../specs/repeat-intrusion-patterns/rip_c033_padlock.card-spec";
-import { cardSpec as cardSpec741 } from "../specs/repeat-intrusion-patterns/rip_c039_pretty-boy.card-spec";
-import { cardSpec as cardSpec742 } from "../specs/repeat-intrusion-patterns/rip_c053_short-development-cycle.card-spec";
-import { cardSpec as cardSpec743 } from "../specs/repeat-intrusion-patterns/rip_c064_microkernal.card-spec";
-import { cardSpec as cardSpec744 } from "../specs/repeat-intrusion-patterns/rip_r005_code-net-prototype.card-spec";
-import { cardSpec as cardSpec745 } from "../specs/repeat-intrusion-patterns/rip_r006_encryption-algorithm.card-spec";
-import { cardSpec as cardSpec746 } from "../specs/repeat-intrusion-patterns/rip_r011_misdirection.card-spec";
-import { cardSpec as cardSpec747 } from "../specs/repeat-intrusion-patterns/rip_r038_bio-status-implants.card-spec";
-import { cardSpec as cardSpec748 } from "../specs/maintenance-window/mw_c59_hot-wire.card-spec";
-import { cardSpec as cardSpec749 } from "../specs/maintenance-window/mw_r57_ventriloquist.card-spec";
+import { cardSpec as cardSpec729 } from "../specs/maintenance-window/mw_r52_all-night-pharmacy.card-spec";
+import { cardSpec as cardSpec730 } from "../specs/maintenance-window/mw_r53_fragment-catcher.card-spec";
+import { cardSpec as cardSpec731 } from "../specs/maintenance-window/mw_r54_an-open-tab.card-spec";
+import { cardSpec as cardSpec732 } from "../specs/chrysalid-matrix/cm_c015_mother-hen.card-spec";
+import { cardSpec as cardSpec733 } from "../specs/chrysalid-matrix/cm_c016_lady-butterfield.card-spec";
+import { cardSpec as cardSpec734 } from "../specs/chrysalid-matrix/chrysalid_matrix_cm-c017_remote-retinal-scan.card-spec";
+import { cardSpec as cardSpec735 } from "../specs/chrysalid-matrix/cm_c018_berlin-city-grid.card-spec";
+import { cardSpec as cardSpec736 } from "../specs/chrysalid-matrix/cm_c023_accounting-firewall.card-spec";
+import { cardSpec as cardSpec737 } from "../specs/repeat-intrusion-patterns/rip_c002_beneficial-merger.card-spec";
+import { cardSpec as cardSpec738 } from "../specs/repeat-intrusion-patterns/rip_c008_research-technology.card-spec";
+import { cardSpec as cardSpec739 } from "../specs/repeat-intrusion-patterns/rip_c019_electric-tripwire.card-spec";
+import { cardSpec as cardSpec740 } from "../specs/repeat-intrusion-patterns/rip_c026_legionnaire.card-spec";
+import { cardSpec as cardSpec741 } from "../specs/repeat-intrusion-patterns/rip_c033_padlock.card-spec";
+import { cardSpec as cardSpec742 } from "../specs/repeat-intrusion-patterns/rip_c039_pretty-boy.card-spec";
+import { cardSpec as cardSpec743 } from "../specs/repeat-intrusion-patterns/rip_c053_short-development-cycle.card-spec";
+import { cardSpec as cardSpec744 } from "../specs/repeat-intrusion-patterns/rip_c064_microkernal.card-spec";
+import { cardSpec as cardSpec745 } from "../specs/repeat-intrusion-patterns/rip_r005_code-net-prototype.card-spec";
+import { cardSpec as cardSpec746 } from "../specs/repeat-intrusion-patterns/rip_r006_encryption-algorithm.card-spec";
+import { cardSpec as cardSpec747 } from "../specs/repeat-intrusion-patterns/rip_r011_misdirection.card-spec";
+import { cardSpec as cardSpec748 } from "../specs/repeat-intrusion-patterns/rip_r038_bio-status-implants.card-spec";
+import { cardSpec as cardSpec749 } from "../specs/maintenance-window/mw_c59_hot-wire.card-spec";
+import { cardSpec as cardSpec750 } from "../specs/maintenance-window/mw_r57_ventriloquist.card-spec";
 import { setSpec as setSpec0 } from "../sets/chrysalid-matrix.set-spec";
 import { setSpec as setSpec1 } from "../sets/classic.set-spec";
 import { setSpec as setSpec2 } from "../sets/maintenance-window.set-spec";
@@ -1511,6 +1512,7 @@ export const GENERATED_CARD_SPECS = [
   cardSpec747,
   cardSpec748,
   cardSpec749,
+  cardSpec750,
 ] as const satisfies readonly CardSpec[];
 export const GENERATED_CARD_SPEC_SOURCE_REFS = [
   {
@@ -5148,6 +5150,11 @@ export const GENERATED_CARD_SPEC_SOURCE_REFS = [
     cardDefinitionId: 731,
     sourcePath:
       "packages/cards/src/specs/maintenance-window/mw_r51_through-the-sparks.card-spec.ts",
+  },
+  {
+    cardDefinitionId: 732,
+    sourcePath:
+      "packages/cards/src/specs/maintenance-window/mw_r52_all-night-pharmacy.card-spec.ts",
   },
   {
     cardDefinitionId: 733,

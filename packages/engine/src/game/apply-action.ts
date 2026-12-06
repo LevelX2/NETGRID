@@ -31,6 +31,7 @@ import { cleanupUninstalledMaintenance } from "./state/maintenance-state";
 import { trashEmptyRunnerCreditSources } from "./payment/runner-hosted-credit-lifecycle";
 import { resolveMaintenanceEntryCreditRewards } from "./economy/maintenance-entry-credit-rewards";
 import { resumeNormalMaintenanceRewards } from "./turn/normal-maintenance-rewards";
+import { resumeFirstDamageRewards } from "./damage/first-damage-rewards";
 import { resumeNormalAdvanceRewards } from "./turn/normal-advance-rewards";
 import { refreshPrintedSubroutinePaymentChoice } from "./run/printed-subroutine-modes";
 import { configureCorpRepairOperationQuoteExecutor } from "./corp-repair-operation-quote-projection";
@@ -199,6 +200,7 @@ function performLegalActionTransition(
       next.runnerDrawSequence.originActionId = legalAction.actionId;
     }
     trashEmptyRunnerCreditSources(next, legalAction);
+    resumeFirstDamageRewards(next, legalAction);
     resumeNormalMaintenanceRewards(next, legalAction);
     resumeNormalAdvanceRewards(next, legalAction);
     resumeRunnerDrawInstall(next, legalAction);

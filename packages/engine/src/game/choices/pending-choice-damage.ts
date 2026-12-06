@@ -108,14 +108,29 @@ function resumeOnPlayDamageIfReady(
   state: GameState,
   legalAction: LegalAction,
 ): void {
+  const continuation = state.pendingOnPlayDamageContinuation;
+  if (!continuation) return;
+  const completedDamageBeforeReward =
+    !!state.pendingFirstDamageRewards &&
+    !continuation.damageResolved &&
+    legalAction.payload?.damageResolved === true;
   if (
-    !state.pendingOnPlayDamageContinuation ||
-    state.pendingChoice ||
+    (state.pendingChoice && !completedDamageBeforeReward) ||
     state.eventModificationWindow ||
     state.replacementWindow
   )
     return;
   host.cardImplementation.resumeOnPlayAfterDamage(state, legalAction);
+}
+
+export function resumeDamageContinuations(
+  host: PendingChoiceResolutionHost,
+  legalAction: LegalAction,
+): void {
+  resumeOnPlayDamageIfReady(host, host.state, legalAction);
+  resumeRunStartDamageIfReady(host, host.state, legalAction);
+  resumeDamageFollowupIfReady(host, host.state, legalAction);
+  resumeAccessDamageIfReady(host, host.state, legalAction);
 }
 
 function resumeDamageFollowupIfReady(
@@ -149,11 +164,16 @@ function resumeAccessDamageIfReady(
   state: GameState,
   legalAction: LegalAction,
 ): void {
+  const continuation = state.pendingAccessEffectDamageContinuation;
+  if (!continuation) return;
+  const completedDamageBeforeReward =
+    !!state.pendingFirstDamageRewards &&
+    !continuation.damageResolved &&
+    legalAction.payload?.damageResolved === true;
   if (
-    state.pendingChoice ||
+    (state.pendingChoice && !completedDamageBeforeReward) ||
     state.eventModificationWindow ||
-    state.replacementWindow ||
-    !state.pendingAccessEffectDamageContinuation
+    state.replacementWindow
   )
     return;
   host.access.resumeAccessEffectAfterDamagePrevention(state, legalAction);

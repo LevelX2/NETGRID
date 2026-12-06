@@ -20,7 +20,9 @@ import { MissingChoiceResolverError } from "./choice-validation";
 import {
   resolveReplacementChoiceAndResume,
   tryResolveDamageChoice,
+  resumeDamageContinuations,
 } from "./pending-choice-damage";
+import { resumeFirstDamageRewards } from "../damage/first-damage-rewards";
 import { dispatchPendingChoiceToDomains } from "./pending-choice-domain-dispatch";
 import { resumeTagAvoidanceDraws } from "../damage/prevention-window";
 import { resumeTagDamageReactions } from "../damage/damage-core";
@@ -31,7 +33,26 @@ export function resolvePendingChoice(
   legalAction: LegalAction,
   playerAction: PlayerAction,
 ): void {
+  const resumeTurn = host.state.pendingFirstDamageRewards?.resumeTurn;
+  const hadDamageRewards = !!host.state.pendingFirstDamageRewards;
   resolvePendingChoiceDomain(host, legalAction, playerAction);
+  if (hadDamageRewards) {
+    resumeFirstDamageRewards(host.state, legalAction);
+    if (!host.state.pendingFirstDamageRewards) {
+      resumeDamageContinuations(host, legalAction);
+      if (!host.state.winner && !host.state.pendingChoice) {
+        if (resumeTurn === "runner_start")
+          host.turn.resumeRunnerStartOfTurnOrdering(host.state, legalAction);
+        if (resumeTurn === "runner_end") {
+          if (!host.turn.resumeRunnerEndTurnAfterDamage)
+            throw new MissingChoiceResolverError(
+              "runner.end.damage_continuation",
+            );
+          host.turn.resumeRunnerEndTurnAfterDamage(host.state, legalAction);
+        }
+      }
+    }
+  }
   while (
     !host.state.winner &&
     !host.state.pendingChoice &&
@@ -96,6 +117,16 @@ function resolvePendingChoiceDomain(
   }
   if (state.pendingChoice.source === NORMAL_ADVANCE_REWARD_SOURCE) {
     resolveNormalAdvanceReward(state, legalAction, playerAction);
+    return;
+  }
+  if (state.pendingChoice.source === "damage.first_suffered_draw") {
+    if (!host.hiddenZone.resolveFirstDamageDrawChoice)
+      throw new MissingChoiceResolverError(state.pendingChoice.source);
+    host.hiddenZone.resolveFirstDamageDrawChoice(
+      state,
+      legalAction,
+      playerAction,
+    );
     return;
   }
   if (state.pendingChoice.source === "maintenance.normal_completion_draw") {

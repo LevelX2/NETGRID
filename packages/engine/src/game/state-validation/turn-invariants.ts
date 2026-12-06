@@ -1,5 +1,6 @@
 import type { GameState, RestrictedActionGrantBucket } from "@netgrid/shared";
 import { validateNormalAdvanceState } from "./normal-advance-invariants";
+import { validateFirstDamageRewards } from "./first-damage-invariants";
 import { requireRunnerTurnRunHistory } from "../../mechanics/runner-turn-run-history";
 
 export function validateIdentityAbilityUsage(
@@ -40,6 +41,7 @@ export function validateIdentityAbilityUsage(
 
 export function validateTurnState(errors: string[], state: GameState): void {
   validateNormalAdvanceState(errors, state);
+  validateFirstDamageRewards(errors, state);
   const receiptSerial = state.runnerTagReceiptTurnSerial;
   if (
     receiptSerial !== undefined &&

@@ -6227,6 +6227,7 @@ export function choiceOptionPresentationLabel(
       if (optionPresentation(option) === "decline")
         return actionPresentationText(locale, "choiceOptionalTraceDecline");
       break;
+    case "first_damage_draw":
     case "normal_maintenance_draw":
       if (optionPresentation(option) === "draw")
         return actionPresentationText(locale, "choiceNormalMaintenanceDraw", {
@@ -6655,6 +6656,10 @@ export function choicePromptPresentationLabel(
       return actionPresentationText(locale, "choicePromptNormalAdvance");
     case "optional_trace":
       return actionPresentationText(locale, "choicePromptOptionalTrace");
+    case "first_damage_draw":
+      return actionPresentationText(locale, "choicePromptFirstDamageDraw", {
+        amount: normalMaintenanceDrawAmount(choice),
+      });
     case "normal_maintenance_draw":
       return actionPresentationText(
         locale,

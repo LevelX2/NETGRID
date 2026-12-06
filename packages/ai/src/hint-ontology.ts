@@ -108,6 +108,7 @@ export const KNOWN_HINT_EFFECT_TIMINGS = [
   "successful_run",
   "after_successful_run",
   "after_normal_maintenance",
+  "after_first_damage",
   "trace_success",
   "corp_turn",
   "runner_turn",
@@ -245,6 +246,7 @@ export const KNOWN_HINT_ACTION_CAPACITY_EXPIRATIONS = [
 
 export const KNOWN_HINT_CONDITION_KINDS = [
   "requires_normal_maintenance_completed",
+  "requires_first_damage_suffered",
   "requires_runner_overloaded_before_run_success",
   "requires_runner_tagged",
   "requires_successful_run",
@@ -1321,11 +1323,32 @@ function validateEffects(
     );
     if (effect.installedCardSacrifice !== undefined) {
       const cost = effect.installedCardSacrifice;
-      if (!isRecord(cost) || cost.amount !== 1 || cost.scope !== "source_fort" || effect.kind !== "advance_burst" || effect.scope !== "installed_card")
-        addIssue(issues, "error", "invalid_shape", `${effectPath}.installedCardSacrifice`, "Expected one installed card from the source fort as an advancement activation cost.");
+      if (
+        !isRecord(cost) ||
+        cost.amount !== 1 ||
+        cost.scope !== "source_fort" ||
+        effect.kind !== "advance_burst" ||
+        effect.scope !== "installed_card"
+      )
+        addIssue(
+          issues,
+          "error",
+          "invalid_shape",
+          `${effectPath}.installedCardSacrifice`,
+          "Expected one installed card from the source fort as an advancement activation cost.",
+        );
     }
-    if (effect.sameServerAsSource !== undefined && effect.sameServerAsSource !== true)
-      addIssue(issues, "error", "invalid_shape", `${effectPath}.sameServerAsSource`, "Expected true.");
+    if (
+      effect.sameServerAsSource !== undefined &&
+      effect.sameServerAsSource !== true
+    )
+      addIssue(
+        issues,
+        "error",
+        "invalid_shape",
+        `${effectPath}.sameServerAsSource`,
+        "Expected true.",
+      );
     if (effect.trashProtection !== undefined) {
       const protection = effect.trashProtection;
       if (

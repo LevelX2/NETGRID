@@ -979,4 +979,6 @@ export const CARD_CAPABILITY_IDS: readonly (
   [728, "abilities_on_play_gain_credits_trace"],
   [734, "successful_run_optional_tags_for_credits"],
   [730, "abilities_on_play_damage"],
+  [732, "first_damage_optional_draw"],
+  [732, "paid_draw_three"],
 ];

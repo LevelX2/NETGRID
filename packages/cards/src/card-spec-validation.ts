@@ -107,6 +107,7 @@ const ENGINE_KEY_LIST = [
   "maintenance",
   "maintenanceEntryCreditReward",
   "normalMaintenanceReward",
+  "firstDamageReward",
   "normalAdvanceReward",
   "modifiers",
   "printedSubroutines",
@@ -233,6 +234,7 @@ const ALWAYS_ADDRESSABLE_FAMILIES = new Set([
   "rezTargetBinding",
   "maintenanceEntryCreditReward",
   "normalMaintenanceReward",
+  "firstDamageReward",
   "normalAdvanceReward",
   "printedSubroutines",
   "relativeIce",
@@ -481,10 +483,11 @@ export function assertCardSpecContract(spec: CardSpec): void {
         "requires optional paid counters after first own root basic Advance per fort",
       );
   }
-  if (engine.normalMaintenanceReward !== undefined) {
-    const path = "$cardSpec.engine.normalMaintenanceReward";
+  for (const key of ["normalMaintenanceReward", "firstDamageReward"] as const) {
+    if (engine[key] === undefined) continue;
+    const path = "$cardSpec.engine." + key;
     const reward = closedObject(
-      engine.normalMaintenanceReward,
+      engine[key],
       new Set([
         "capabilityKey",
         "abilityKey",
@@ -505,7 +508,10 @@ export function assertCardSpecContract(spec: CardSpec): void {
     if (
       identity.side !== "runner" ||
       reward.availability !== "runner_installed" ||
-      reward.trigger !== "first_own_normal_maintenance_completed" ||
+      reward.trigger !==
+        (key === "normalMaintenanceReward"
+          ? "first_own_normal_maintenance_completed"
+          : "first_runner_damage_suffered_each_turn") ||
       reward.optional !== true ||
       reward.visibility !== "public" ||
       effect.kind !== "draw_cards" ||

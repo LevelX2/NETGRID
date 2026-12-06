@@ -40,6 +40,10 @@ export type TurnRuntimePort = {
     state: GameState,
     legalAction: LegalAction,
   ) => void;
+  resumeRunnerEndTurnAfterDamage: (
+    state: GameState,
+    legalAction: LegalAction,
+  ) => void;
   resolveFieldReporterEndOfRunnerTurn: (
     state: GameState,
     legalAction: LegalAction,

@@ -630,6 +630,8 @@ export function createTurnRunnerStartRuntimeResolvers(
           source: `runner_start:${sourceDefinitionId}`,
           randomSource: ["c", sourceDefinitionId, sourceId],
         });
+        if (state.pendingFirstDamageRewards)
+          state.pendingFirstDamageRewards.resumeTurn = "runner_start";
       }
       effects?.push({
         effectId: `runner.start.random_effect_table.${sourceId}`,
@@ -702,6 +704,8 @@ export function createTurnRunnerStartRuntimeResolvers(
           source: `runner_start:${definition.id}`,
           randomSource: ["c", definition.id, sourceId],
         });
+        if (state.pendingFirstDamageRewards)
+          state.pendingFirstDamageRewards.resumeTurn = "runner_start";
         effects?.push({
           effectId: `runner.start.drip.${sourceId}`,
           kind: "damage",
