@@ -30,6 +30,8 @@ export type {
   RunnerPostPassDerezOutcome,
 } from "./runner-post-pass-derez-quote";
 import type { RunnerProgramTrashQuote } from "./runner-program-trash-quote";
+import type { RunnerPreventionOptionQuote } from "./runner-prevention-option-quote";
+export type { RunnerPreventionOptionQuote } from "./runner-prevention-option-quote";
 export {
   CORP_ACTION_RISK_VERSION,
   type CorpActionRiskProjection,
@@ -1446,6 +1448,7 @@ export type TemporaryProgramInstallReturn = {
 
 export type VisibleChoiceOption = ChoiceOption & {
   corpRunStartOptionQuote?: CorpRunStartOptionQuote;
+  runnerPreventionQuote?: RunnerPreventionOptionQuote;
   runnerProgramTrashQuote?: RunnerProgramTrashQuote;
   card?: VisibleCard;
   hqInstallRezOptionQuote?: CorpOptionalRezChoiceQuote;
@@ -2711,6 +2714,7 @@ export type TagAvoidanceDrawFrame = {
   event: ImminentEvent;
   preventedTags: number;
   decisionPayload: Record<string, string | number | boolean>;
+  drawing: { drawnCount: number; drawSequenceId?: number };
   parentDrawSequence?: RunnerDrawSequence;
   parentTagContinuation?: PendingAddTagContinuation;
 };
@@ -3838,6 +3842,7 @@ export type CorpZoneTransitionProjection = {
   timingPoint: TimingPointId;
   actionId: string;
   kind:
+    | "draw_cards"
     | "draw_then_shuffle_one_hq_into_rd"
     | "draw_then_bottom_one_hq_into_rd"
     | "purge_location_then_draw"
@@ -3856,6 +3861,8 @@ export type CorpZoneTransitionProjection = {
   visibleDrawReplacementSourceCount: number;
   /** Required lower bound after all preceding deterministic effects. */
   mandatoryBaseDrawCountAfter: number;
+  /** Required gross draw before any replacement return at the next mandatory draw. */
+  mandatoryGrossDrawCountAfter: number;
   mandatoryVirusDrawCountAfter: number;
 };
 
@@ -3915,6 +3922,7 @@ export type LegalActionPayload = Record<string, string | number | boolean> &
     corpZoneTransitionProjectionNetRdConsumption?: number;
     corpZoneTransitionProjectionVisibleDrawReplacementSourceCount?: number;
     corpZoneTransitionProjectionMandatoryBaseDrawCountAfter?: number;
+    corpZoneTransitionProjectionMandatoryGrossDrawCountAfter?: number;
     corpZoneTransitionProjectionMandatoryVirusDrawCountAfter?: number;
     /**
      * Engine-certified actor-private quote for an action that transfers the

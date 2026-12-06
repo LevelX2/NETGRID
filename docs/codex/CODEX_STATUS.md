@@ -1127,22 +1127,26 @@ der [Studiovertrag](../set-design/studio-contract.md) und das
   deklarative CardSpecs und gemeinsame Engine-Mechaniken. Bei Nachtschwalbe
   und Auf Abruf ergibt sich in den geprüften Breaker-/Wartungs- beziehungsweise
   Wertungs-/Rez-Zahlungspfaden kein neuer funktionaler Befund.
-  Notfallwagen und Du warst nie hier bestätigen die bereits bei Leibwächter
-  erkennbare fehlende Verzichts- und Folgenbewertung im bestehenden Run-Owner:
-  Die KI verliert im nativen Gegenfall den noch rettbaren Run durch bezahlte
-  Schadensverhinderung beziehungsweise erhält durch den Tagvermeidungsdraw
-  zwei Tags statt eines. Die gemeinsamen Ursachen und Gegenfälle führt der
-  [Runner-Planvertrag](../architecture/ai/runner-plan-contracts.md#offene-bewertung-von-verzicht-und-verhinderungsfolgen).
-  Bei Nachschub für die Nachtschicht erreicht der bekannte Ziehersatz den
-  normalen Operations-Ziehhorizont nicht vollständig. Die gemeinsame
-  Zulassung akzeptiert einen nativ verlierenden nächsten Pflichtdraw; die
-  übergeordnete KI wählt im Gegenfall zunächst Geld. Befund, sichere Kontrollen
-  und gemeinsamer Korrekturpfad stehen im
-  [Corp-Planvertrag](../architecture/ai/corp-plan-contracts.md#offener-ziehhorizont-normaler-nachschuboperationen).
-  105 bestehende fokussierte Tests in elf Dateien sind grün. Zusätzliche
-  endliche native Gegenproben samt Replay/StateHash belegen die drei offenen
-  KI-Befunde; sie sind keine vollständigen Partien. Diese Prüfung ändert
-  keinen ausführbaren Code und behebt die Befunde noch nicht.
+  Die Korrekturen für Notfallwagen und Du warst nie hier erweitern denselben
+  Run-Owner um vollständige aktuelle Quellenquotes, Verzicht, verbleibende
+  Credits und bekannte Ziehsteuerfolgen. Normale Quellen konkurrieren über
+  dieselben Fakten. Die aktuelle Preisableitung und der Payloadtransfer
+  übernehmen ausschließlich die gebundene Option. Den Vertrag und seine
+  Grenzen führt der
+  [Runner-Planvertrag](../architecture/ai/runner-plan-contracts.md#bewertung-von-verzicht-und-verhinderungsfolgen).
+  Nachschub für die Nachtschicht verwendet die gemeinsame Engine-Zonenquote
+  für normalen Brutto-/Nettoverbrauch und den nächsten Pflicht-Bruttobedarf.
+  Semantik, Projektion, Zulassung und Hand-Arbitration erhalten dieselben
+  Fakten. Den Anschluss und die nativen Grenzfälle führt der
+  [Corp-Planvertrag](../architecture/ai/corp-plan-contracts.md#gemeinsamer-ziehhorizont-normaler-nachschuboperationen).
+  Regulär entdeckte AI-Paketregressionen prüfen die fachlich verschiedene
+  Zahlung und den bezahlbaren Verzicht, andere deklarative Aufrufer,
+  DTO-/Optionsbindung, Sichtbarkeit sowie native Fortsetzungen mit
+  Replay/StateHash. Die Umsetzungsregeln verlangen diese Vergleiche bereits
+  bei der Erstumsetzung, einschließlich einfacher Operationsaufrufer.
+  Die gerenderte Chronik nennt tatsächliche Preise, Quellenabschaltung,
+  Verzicht und nach Steuerunterbrechung abgeschlossene Ziehmengen aus den
+  gemeinsamen öffentlichen Ergebnisrecords in DE/EN/FR und beiden Sichten.
   Die aktuelle zufällige Fünferprüfung vom 06.12.2026 umfasst Lastregler 624,
   Keil 630, Rechenzeit zu vermieten 706, Atlas 699 und Falsch zugestellt 693.
   Die Auswahl stammt aus 42 zuvor ungeprüften Karten bei 107 registrierten
@@ -1182,10 +1186,16 @@ der [Studiovertrag](../set-design/studio-contract.md) und das
   `card-spec-ai-hint-generic-typed-translators.test.ts`: 26 erwartet,
   28 vorhanden. Ihre mechanischen CardSpec-Eingaben sind gegenüber der
   Prüfbasis unverändert; ein vollständig grüner AI-Gesamtlauf ist damit
-  nicht belegt. Die Korrektur bleibt im Branch
-  `codex/card-generics-audit-next5-20261206` bis zur ausdrücklichen Freigabe.
-  Dessen Prüfbasis `18988ef3e` ist ein Snapshot des damaligen Primärarbeitsstands;
-  eine spätere Integration übernimmt nur das eigene Delta oberhalb dieser Basis.
+  nicht belegt. Die ausdrückliche Integrationsfreigabe liegt vor.
+  Der Abgleich übernimmt nur das eigene Delta oberhalb des Snapshots
+  `18988ef3e`; die inzwischen gebündelte Vorarbeit bleibt eigenständig.
+  Der aktualisierte Integrationsstand besteht 54 gemeinsame native
+  Regressionen sowie die Engine-/AI-Struktur- und Paketgrenzprüfungen.
+  Shared-, Cards- und Engine-Typecheck bestehen. Der AI-Typecheck meldet
+  unabhängig von diesen Änderungen drei Fehler im unveränderten
+  `corp/score/score-campaign-identity.replay.test.ts` (Zeilen 26, 35 und 71);
+  seine Fixture verwendet den zu schmalen Eingabetyp und ungeprüfte optionale
+  Kampagnenfelder. Der gemeinsame Patch erzeugt keine weiteren Typfehler.
   Insgesamt sind jetzt 70 von 107 Karten geprüft, 37 bleiben ungeprüft.
 - [Planung für GitHub-Fehlermeldungen aus NETGRID](../architecture/live-match/github-bug-reporting-plan.md)
   mit lokalem ZIP-Fehlerbericht auf Basis der kompakten Laufzeit-IDs und

@@ -48,6 +48,11 @@ Hilfsfunktion und einem kurzfristig grünen Einzeltest vor.
   dieses Owners; der Dateipfad allein entscheidet darüber nicht. Für fachlich
   abwägbare optionale Zahlungen umfasst der Nachweis einen relevanten
   Bezahlfall und einen Verzicht trotz grundsätzlich ausreichenden Guthabens.
+  Verhinderung bewertet Verzicht, verbleibenden Runpfad und bekannte
+  unmittelbare Folgen desselben Angebots gemeinsam. Maximale Schutzmenge
+  mit Preis oder Ziehzahl nur als Gleichstand ist kein solcher Vergleich.
+  Preisableitung und Payload übernehmen die gebundene Invocation ohne
+  erneute Fachentscheidung.
 
 ## Daten- und Engine-Grenzen
 
@@ -166,6 +171,10 @@ Hilfsfunktion und einem kurzfristig grünen Einzeltest vor.
   Vorrat abbilden, einschließlich des eigenen Ziehersatzes der folgenden
   Pflichtziehung. Eine pauschal reservierte Karte oder ein nur lokaler
   Aktivierungstest genügt nicht; der native Nachweis reicht bis zur Frist.
+  Der Anschluss gilt ausdrücklich auch für einfache gedruckte
+  `on_play`-Ziehoperationen. Eine vollständige Spezial- oder Bündelquote
+  belegt deren normalen Aufrufpfad nicht. Basis, Bruttobedarf vor Rückführung
+  und Nettoverbrauch bleiben getrennte Fakten bis zur gemeinsamen Zulassung.
 - Andere Aufrufarten einer bestehenden Mechanik teilen auch ihre fachliche
   Bewertung. Eine Wertungs-Choice für ICE verwendet dieselben gebundenen
   Ganzfort-/Rez-Fakten und Schutzprüfungen wie eine normale Installation.
