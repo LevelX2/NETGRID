@@ -17,6 +17,8 @@ export type LegalActionHostCompositionHost = {
       action: LegalAction,
       selectedChoices?: string[],
     ) => void;
+    installCorpRootForQuote: (state: GameState, action: LegalAction) => void;
+    rezCorpRootForQuote: (state: GameState, sourceId: string) => void;
     resolveActivatedAbilityForQuote: (
       state: GameState,
       action: LegalAction,
@@ -147,6 +149,10 @@ export function createLegalActionHostComposition(
           : {}),
         resolveActivatedAbilityForQuote: (action) =>
           actions.resolveActivatedAbilityForQuote(state, action),
+        installCorpRootForQuote: (action) =>
+          actions.installCorpRootForQuote(state, action),
+        rezCorpRootForQuote: (sourceId) =>
+          actions.rezCorpRootForQuote(state, sourceId),
       },
       counters: {
         purgeableRunnerVirusCounterTotal: () =>

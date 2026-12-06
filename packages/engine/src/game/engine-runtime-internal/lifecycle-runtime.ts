@@ -4,6 +4,7 @@ import {
   runnerInstalledProgramMemoryCost,
 } from "../state/runner-program-trash";
 import type { RandomHqDiscardContext } from "@netgrid/shared";
+import { snapshotPersistentTrashCostModifiersForSource } from "../../ability-engine/trash-cost-lifecycle";
 import type {
   CardDefinitionId,
   CardInstanceId,
@@ -351,6 +352,7 @@ export function createLifecycleRuntime(
     legalAction?: LegalAction,
     visibility?: "preserve",
   ): void {
+    snapshotPersistentTrashCostModifiersForSource(state, cardId, legalAction);
     for (const hostedId of deps.hostedCardsOn(state, cardId)) {
       const hostedInstance = deps.mustInstance(state.cardInstances, hostedId);
       if (hostedInstance.owner === "corp")
@@ -729,7 +731,10 @@ export function createLifecycleRuntime(
       sequence.remainingDrawCount -= 1;
       sequence.drawnCardIds.push(cardId);
       const drawInstall = state.pendingRunnerDrawInstall;
-      if (drawInstall?.stage === "drawing" && drawInstall.drawSequenceId === sequence.sequenceId)
+      if (
+        drawInstall?.stage === "drawing" &&
+        drawInstall.drawSequenceId === sequence.sequenceId
+      )
         drawInstall.drawnCount = sequence.drawnCardIds.length;
       const maintenanceDraw = state.pendingNormalMaintenanceRewards?.drawing;
       if (maintenanceDraw?.drawSequenceId === sequence.sequenceId)

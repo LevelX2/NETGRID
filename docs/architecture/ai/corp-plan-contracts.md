@@ -1481,6 +1481,27 @@ Agenda- oder Assetaktion. Sein Step fordert den gebundenen Provider an.
 
 ## 4. `corp.defend_servers`
 
+Statischer Trashschutz für gespeicherte und installierte Karten wird durch
+`fort-trash-protection.ts` im bestehenden Defense-Owner bewertet.
+CardSpec → generierte Hints → gemeinsames Semantikprofil führen
+`trashProtection` mit Kartentyp, Zielbereich, Selbstschutz und Laufzeit.
+Die semantische Deduplizierung erhält die getrennten Node-/Upgrade-Empfänger.
+Eine private Enginequote bindet den aktuellen Installations-/Rez-Kopf an
+Quelle, Fort, Run, StateVersion, Kosten und bekannte Empfänger. Sie führt auf
+einem Klon die normalen Mutationsowner aus; erst danach entstehen neue Preise.
+R&D-Inhalte bleiben unbekannt und erhalten keinen erfundenen Nutzwert.
+
+Defense berücksichtigt bekannte andere Empfänger, die vollständigen Kosten
+von Installation plus Rez sowie Score- und Zentralreserven. Selbstschutz
+allein begründet keine Ausgabe. Im laufenden Run zählt nur das betroffene
+Zugriffsfort aus `corpCurrentRunAccessServerId`, einschließlich öffentlicher
+Umleitungen; vorbereitende Installation behauptet keine bereits bezahlte Reaktion.
+Unvollständige Fakten ergeben keinen Schutzwert, ungültige Bindungen scheitern
+strukturiert. Native Installationsköpfe in HQ/R&D, bezahlte Rezzes und
+begründeter Verzicht trotz Guthaben sind in
+`fort-trash-protection.native.test.ts` geprüft. Es entstehen weder ein neuer
+Chooser noch eine neue Schutzgarantie für den restlichen Runpfad.
+
 Die örtliche Rücknahme vor dem ersten Zugriff gehört diesem Owner
 (`root-to-hq.ts`). Er bewertet ausschließlich die aktuelle private
 Engine-Auswahl: Agendapunkte haben Vorrang, danach werden gewöhnliche Nodes
