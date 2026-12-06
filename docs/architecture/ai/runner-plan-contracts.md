@@ -681,6 +681,20 @@ konsumieren dieselbe korrigierte Tatsache. Reale Bankausgaben, Coverage-,
 Schadens-, Handpuffer- und Prerun-Reserven bleiben verbindlich; unbekannte ICE
 erhalten dadurch keine Zugriffsgarantie.
 
+Eine öffentlich belegte Corp-Wertung aus einem weiterhin tief geschützten
+Remote begründet dessen vorausschauende Liquiditätsreserve auch ohne
+laufenden Einkommensmotor oder aktuell installierte Agenda. Der Fort muss
+weiterhin einen legalen Run und einen technisch erreichbaren bekannten Pfad
+besitzen; die bestehenden Kosten- und Risikoschwellen bleiben maßgeblich.
+Ein leerer geschützter Fort allein belegt diese frühere Wertung nicht.
+Unterhalb dieser Reserve stellt Central einen bloßen Informationsrun hinter
+eine tatsächlich angebotene freie Geldaktion zurück. Mehrfachzugriff,
+konkrete Zugriffsvorbereitung, bekannte Beute und zugelassene terminale
+Zentralchancen behalten ihre eigenen Verträge. Dies erklärt auch den
+R&D-Vorrang bei finanzierter Schnittstelle, ohne eine feste Serverreihenfolge
+einzuführen. D184 aus Match c0b46 und
+`scoring-remote-reserve.native.test.ts` prüfen diese Abwägung.
+
 Ein bekannter Trace-Effekt, der den Zugriff verhindert, ist bei unbezahlbarer
 Basisstärke und ohne bezahlbare Break- oder Abbruchantwort kein bedingt
 erreichbarer Zugriff. Die gemeinsame Runquote weist diesen Pfad als
@@ -975,6 +989,18 @@ Nach diesem Schritt wird die Route erneut mit den tatsächlichen Ressourcen
 bewertet. Ein Run-Window revalidiert die öffentliche Frist vor der weiteren
 Ressourcenquote. Entfällt sie, gilt wieder die gewöhnliche Reservepolitik.
 Bekannte neue Sperren bleiben unabhängig davon beim zuständigen Run-Owner.
+
+Ist der terminale Remote-Pfad wegen unbekannten ICE nur bedingt erreichbar,
+darf sein Owner freie Klicks vor dem Angriff für zusätzliche liquide Credits
+verwenden. Voraussetzung sind eine aktuell zulässige terminale Route und eine
+exakte freie Basis-Geldaktion vor einem normalen Basisrun. Die bestehende Funding-Suche finanziert höchstens
+die allgemeine Zielreserve beziehungsweise den mit den übrigen Klicks
+erreichbaren Betrag; ein Run-Klick bleibt reserviert. Dieser Bedarf behauptet
+keinen Preis für verdecktes ICE. Economy bindet ihn an denselben Remote-Parent
+und quotiert nach jedem echten Schritt erneut. Ein vollständig bekannter Pfad,
+eine erfüllte Zielreserve oder der letzte Klick erzeugen diese zusätzliche
+Vorbereitung nicht. D243 sowie die native Folge aus Geldaufnahme und Run
+sichern diese Grenze einschließlich deterministischem Replay ab.
 
 Die nativen Zustände und Gegenfälle in
 `terminal-remote-reserve-policy.test.ts` prüfen die gemeinsame Budgetfreigabe,
@@ -1367,6 +1393,27 @@ einer solchen rein vorsorglichen Rolle kein neuer Such- oder Installationskopf;
 konkrete Run-, Recovery- und terminale Projekte behalten ihren eigenen Vertrag.
 Die historischen Checkpoints aus Match 1364 D25 und D43 sichern die Wall-Suche
 und -Installation gegenüber ungebundenem Code-Gate-Aufbau ab.
+
+Die vorsorgliche Vollständigkeit des Rigs ist kein unabhängiger Kaufgrund,
+wenn alle aktuell installierten ICE bekannt sind und der betreffende Typ
+darunter fehlt. Ebenso bleibt sie hinter einer bestehenden Run-Finanzierung
+zurück und darf bei der Installation den Mindestkreditboden nicht aufbrauchen.
+Konkrete Coverage-Projekte werden zuvor aus ihren eigenen Runquoten erzeugt
+und behalten ihre Zulassung. Unbekanntes ICE ist keine Aussage über den
+gegnerischen Deckinhalt. D105 und D178 aus Match c0b46 prüfen die unterlassene
+vorsorgliche Installation zugunsten der Finanzierung.
+
+Beim vorab gebundenen MU-Opfer unterscheiden die vorhandenen
+`runner-program-install-trash-*`-Helfer aktuell benötigte Breaker-Abdeckung
+von einer nur vorsorglichen Rolle. Eine einzigartige aktive Root-Aufklärung
+erhält bei verdeckten installierten Roots einen eigenen Erhaltungswert, der
+aus ihrer kanonischen Fähigkeit stammt. Tatsächlich benötigte Coverage bleibt
+geschützt; Aufklärung ist kein absolutes Opferverbot. Host samt mitverlorenen
+Programmen und verbleibende gleichwertige Quellen werden gemeinsam bewertet.
+Diese Abwägung erfolgt vor der Installation. Eine bereits gebundene Choice
+wird anschließend nicht neu entschieden.
+`runner-development.native.test.ts` prüft Installation, gebundenes Opfer,
+erhaltene Maus beziehungsweise benötigten Sentry-Brecher sowie Replay.
 
 Eine aktuell angebotene garantierte, unbeschränkte Soforteinnahme kann vor
 der eigenen gehaltenen Breakerantwort vorbereitet werden, wenn erst deren
@@ -3697,6 +3744,15 @@ wieder erhält. Aktuelle Planbindungen und sofort nutzbare Liquidität bleiben
 separate Erhaltungsgründe. Match 757024a15fb8ef47 D69 prüft die native
 Defense-Choice einschließlich unveränderter Action-, Choice- und
 StateVersion-Bindung; der Keep-Score-Gegenfall erhält die einzelne Geldkarte.
+
+Sofort nutzbare Liquidität berücksichtigt dagegen das Einstiegskapital der
+konkreten Geldkarte: Maßgeblich ist der Bestand nach ihren Kosten, nicht allein
+der heutige Kontostand. Bei fünf Credits und einer spielbaren Einnahme mit
+fünf Credits Kosten greift deshalb der bestehende Liquiditätsbonus. Der
+historische D43 aus Match c0b46 verlor zuvor beide Kopien dieses Bonus durch
+die pauschale Vier-Credit-Schwelle; der Defense-Owner behält nun die
+finanzierbare Einnahme vor nachrangiger Technik. Unbezahlbare Einnahmen und
+bereits ausreichende Liquidität erhalten dadurch keinen Sofortbonus.
 
 Mögliche Phasen:
 

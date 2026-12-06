@@ -41,6 +41,15 @@ function capture(index: number, preserveLiveCommitment = true) {
 }
 
 describe("human match c0b46: funded Runner development", () => {
+  it("builds a reserve for the established scoring Remote before another cheap HQ information run in D184", () => {
+    const input = capture(184);
+    const decision = chooseAiAction(input);
+    expect(decision.actionId).toBe("rb");
+    expect(
+      decision.decisionDebug?.planFirstDecision?.selectedPlan?.moduleId,
+    ).toBe("runner.economy");
+    expect(decision.fallbackUsed || decision.timeoutUsed).toBe(false);
+  });
   it("funds the same terminal Remote parent before its last uncertain attack in D243", () => {
     const input = capture(243);
     const decision = chooseAiAction(input);
