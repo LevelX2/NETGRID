@@ -1,4 +1,8 @@
 import type { ArtifactRevision } from "./set-project.ts";
+import type {
+  SourceIntegrationContext,
+  SourceIntegrationProof,
+} from "./production-source-integration.ts";
 
 export const productionStages = [
   "implementation",
@@ -11,6 +15,7 @@ export type CardProduction = {
   definitionId?: number;
   printing?: { printingId: string; collectorNumber: string };
   cleanupProblem?: string;
+  sourceIntegration?: SourceIntegrationContext;
   faces?: { locale: "de" | "en"; imageUrl: string; sha256: string }[];
   artifact: ArtifactRevision;
   /** Proposed extension for a newly approved card; committed with the card. */
@@ -35,6 +40,7 @@ export type CardProduction = {
     summary: string;
     files: string[];
     checks: { args: string[] }[];
+    sourceIntegration?: SourceIntegrationProof;
   }[];
 };
 export type ProductionEvidence = {
@@ -43,6 +49,7 @@ export type ProductionEvidence = {
   approvalHash: string;
   files: string[];
   faces?: CardProduction["faces"];
+  sourceIntegration?: SourceIntegrationProof;
 };
 
 export function productionProtocol(stage: ProductionStage): string {
@@ -62,6 +69,9 @@ export function productionProtocol(stage: ProductionStage): string {
     common +
     sharedSources +
     work +
+    (stage === "implementation"
+      ? " Wenn basicDesign.production.sourceIntegration vorhanden ist, liegt unter dessen relativeWorkspace eine eigene, gebundene Zusammenführung mit der aktuellen Hauptarbeitskopie. Lies diesen Kontext zuerst. Die ursprüngliche Kartenumsetzung bleibt im äußeren Checkout; ändere für diese Zusammenführung ausschließlich die dort genannten Konfliktdateien innerhalb der separaten Integrationsarbeitskopie. Löse die diff3-Markierungen durch eine fachliche Verbindung beider Änderungsabsichten, ohne fremde Arbeit oder Kartenwirkungen zu entfernen. Lies vor KI-Anpassungen auch dort packages/ai/AGENTS.md. Erzeugte Register nicht von Hand auflösen; der Controller regeneriert sie. Tests dieser Kopie mit pnpm --dir <relativeWorkspace> ausführen; der Controller prüft anschließend ursprüngliche Umsetzung und aktuelle Arbeitskopie getrennt. Behalte in files und checks die regulären Quellpfade und Prüfargumente des äußeren Checkouts. "
+      : "") +
     ` Liefere das normale WorkerResult-JSON, proposal.body als JSON {kind:'basic_design_production',approvedDraftHash,approvalHash,stage:'${stage}',outcome:'complete',reason,files:[relative geänderte Quelldateien],checks:[{args:[Strings]}]}. Bei einem echten technischen Hindernis liefere outcome:'blocked' und den konkreten Grund. Keine fertige Umsetzung behaupten, wenn Dateien oder Prüfungen fehlen. reviewDecisions:[],localizations:null.`
   );
 }

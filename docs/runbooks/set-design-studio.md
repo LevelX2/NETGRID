@@ -950,6 +950,37 @@ zum Kartencommit. Ein kurz gehaltener Indexlock und die erneute Prüfung von
 `HEAD` und ursprünglichem Index schützen die Veröffentlichung. Tatsächliche
 Überlappungen oder ein inzwischen geänderter Gitstand scheitern sichtbar;
 ein lediglich belegter Index außerhalb des Kartendeltas ist keine Sperre.
+Die Sperrprüfung vergleicht vorgemerkte Dateiinhalte und Indexflags;
+eine reine Git-Indexauffrischung ohne geänderte Absicht entwertet die
+Zusammenführung nicht.
+
+Enthält die Hauptarbeitskopie weitere uncommittete Quellen, wird zusätzlich
+eine separate, gebundene Integrationsarbeitskopie innerhalb des
+Produktionscheckouts aufgebaut. Sie enthält die aktuellen ausführbaren
+Hauptquellen, betroffene Dokumente und das Kartendelta. Die eigenen Dateien
+bleiben der alleinige Inhalt des Kartencommits; fremde Änderungen bleiben
+in der Hauptarbeitskopie beziehungsweise ihrem Index erhalten. Kartenregister
+und KI-Hints entstehen aus den zusammengeführten Autorenquellen neu, statt
+generierte Zeilen gegeneinander zu mergen. Die Szenarioliste verwendet
+dieselbe strukturelle Dreiwegeprüfung wie die kanonische Codevorbereitung.
+
+Echte Quellkonflikte werden ausschließlich in dieser privaten Kopie als
+diff3-Konflikte vorgelegt. `PRODUCTION_SOURCE_CONFLICT` hält die Übernahme
+an; eine neue ausdrücklich gebundene Wiederaufnahme erhält Pfad, Quellen-
+und Baumhashes sowie Konfliktdateien unter
+`basicDesign.production.sourceIntegration`. Das ist eine neue Arbeitsgrundlage,
+keine technische Umdeutung einer alten Autorenantwort. Der Worker verbindet
+beide Änderungsabsichten in den benannten Dateien; die ursprüngliche
+Kartenumsetzung wird dabei nicht durch die Hauptarbeitskopie ersetzt.
+Nicht beauftragte Änderungen werden vor der Prüfung abgewiesen.
+
+Vor der Veröffentlichung laufen die angegebenen fokussierten Prüfungen sowohl
+auf der ursprünglichen Kartenumsetzung als auch auf der tatsächlichen
+Zusammenführung. Fehlgeschlagene Prüfungen oder inzwischen geänderte Quellen
+verhindern jede Übernahme. Das Produktionsergebnis bindet den zusätzlichen
+Prüfstand mit `sourceIntegration` an Quellcommit, Quellbaum, geprüften Baum
+und aufgelöste Konfliktdateien. Nach erfolgreicher Übernahme werden die
+separate Arbeitskopie und ihre Abhängigkeitsverknüpfungen entfernt.
 Bereits übernommene Dateien werden anhand ihrer Git-Blobs erkannt, auch
 neu hinzugefügte Dateien. Eine Wiederholung prüft die tatsächliche CardSpec
 im Quellprojekt und veröffentlicht denselben Codestand ohne neuen Commit.
