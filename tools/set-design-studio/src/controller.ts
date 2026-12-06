@@ -199,7 +199,7 @@ export class StudioController {
     const production = input.basicDesign?.stage === "production";
     if (production) {
       this.store.assertProductionCurrent(task.id, token);
-      await prepareProduction(input, sourceWait);
+      await prepareProduction(input, abort.signal, sourceWait);
       this.store.assertProductionCurrent(task.id, token);
       this.store.updateWorker(
         task.id,
