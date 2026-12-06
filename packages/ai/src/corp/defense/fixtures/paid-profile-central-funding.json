@@ -2272,7 +2272,9 @@
         "c3bp",
         "c3va"
       ]
-    }
+    },
+    "rulesFormatId": "unlimited",
+    "rulesFormatRevision": "classic-2026-12-06"
   },
   "testModel": {
     "kind": "controlled_current_rules_position",

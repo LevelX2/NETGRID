@@ -8187,7 +8187,9 @@
           "visibility": "private_to_actor",
           "expiresAtStateVersion": 261
         }
-      ]
+      ],
+      "rulesFormatId": "unlimited",
+      "rulesFormatRevision": "classic-2026-12-06"
     },
     "eventTail": [
       {
@@ -10772,7 +10774,7 @@
     },
     "planningStateIdentity": {
       "stateVersion": 261,
-      "sideSafePlanningFingerprint": "fnv1a:a6df4ced"
+      "sideSafePlanningFingerprint": "fnv1a:d202fd74"
     },
     "ownDeckSnapshot": {
       "deckSnapshotId": "standard_standard_runner_stealth_interface_starter_1.0.0",

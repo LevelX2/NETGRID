@@ -5239,7 +5239,9 @@
           "visibility": "private_to_actor",
           "expiresAtStateVersion": 161
         }
-      ]
+      ],
+      "rulesFormatId": "unlimited",
+      "rulesFormatRevision": "classic-2026-12-06"
     },
     "eventTail": [
       {
@@ -7761,7 +7763,7 @@
     },
     "planningStateIdentity": {
       "stateVersion": 161,
-      "sideSafePlanningFingerprint": "fnv1a:70d3a78f"
+      "sideSafePlanningFingerprint": "fnv1a:39c2335c"
     },
     "ownDeckSnapshot": {
       "deckSnapshotId": "standard_standard_proteus_runner_hidden_sabotage_2026_05_25_1.0.0",

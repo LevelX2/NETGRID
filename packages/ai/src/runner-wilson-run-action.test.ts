@@ -245,6 +245,8 @@ function runnerInput(params: {
   planningRulesContext: ReturnType<typeof buildPlanningRulesContext>;
 } {
   const view: PlayerView = {
+    rulesFormatId: "unlimited",
+    rulesFormatRevision: "classic-2026-12-06",
     stateVersion: 1,
     turnSerial: 0,
     side: "runner",

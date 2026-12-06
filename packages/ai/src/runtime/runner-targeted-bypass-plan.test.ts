@@ -40,11 +40,7 @@ describe("Runner targeted-bypass plan admission", () => {
 
     expect(runnerActionRequiresTargetedBypassPlan(candidate)).toBe(true);
     expect(runnerGenericDevelopmentMayOwnAction(candidate)).toBe(false);
-    expect(
-      runnerDefinitionRequiresTargetedBypassPlan(
-        323,
-      ),
-    ).toBe(true);
+    expect(runnerDefinitionRequiresTargetedBypassPlan(323)).toBe(true);
   });
 
   it("keeps concrete runner-event runs out of generic development ownership", () => {
@@ -494,6 +490,8 @@ function planningInput(params: {
     eventTail: [],
     legalActions: [],
     playerView: {
+      rulesFormatId: "unlimited",
+      rulesFormatRevision: "classic-2026-12-06",
       stateVersion: 10,
       timingPoint: "runner_action.main",
       winner: null,
@@ -641,6 +639,8 @@ function choiceInput(
         ]
       : [],
     playerView: {
+      rulesFormatId: "unlimited",
+      rulesFormatRevision: "classic-2026-12-06",
       stateVersion,
       timingPoint: "runner_action.main",
       winner: null,
@@ -732,7 +732,7 @@ function unusedPaymentSupportEventTail(): AiDecisionInput["eventTail"] {
   return [paymentSupportEventTail()[0]!, paymentSupportEventTail()[2]!].map(
     (event, index) => ({
       ...event,
-      eventId: (11 + index) + 1,
+      eventId: 11 + index + 1,
       stateVersionBefore: 10 + index,
       stateVersionAfter: 11 + index,
     }),

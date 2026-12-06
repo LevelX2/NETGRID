@@ -1,14 +1,14 @@
 import { describe, expect, it } from "vitest";
 import type { CardDefinitionId, CardInstanceId } from "@netgrid/shared";
 import {
-  automaticRunnerStartSourceId,
-  type RunnerStartOrderingCandidate,
-} from "./turn-runner-start-ordering";
+  automaticStartSourceId,
+  type StartOrderingCandidate,
+} from "./turn-start-copy-ordering";
 
 function candidate(
   sourceId: string,
-  patch: Partial<RunnerStartOrderingCandidate> = {},
-): RunnerStartOrderingCandidate {
+  patch: Partial<StartOrderingCandidate> = {},
+): StartOrderingCandidate {
   return {
     sourceId: sourceId as CardInstanceId,
     sourceDefinitionId: 3671532016 as CardDefinitionId,
@@ -18,16 +18,16 @@ function candidate(
   };
 }
 
-describe("Runner start ordering", () => {
+describe("Shared Corp and Runner start ordering", () => {
   it("selects the stable first source for safe copies", () => {
     expect(
-      automaticRunnerStartSourceId([candidate("safe_2"), candidate("safe_1")]),
+      automaticStartSourceId([candidate("safe_2"), candidate("safe_1")]),
     ).toBe("safe_1");
   });
 
   it("keeps mixed definitions as a player choice", () => {
     expect(
-      automaticRunnerStartSourceId([
+      automaticStartSourceId([
         candidate("safe_1"),
         candidate("other_1", {
           sourceDefinitionId: 1906373255 as CardDefinitionId,
@@ -38,7 +38,7 @@ describe("Runner start ordering", () => {
 
   it("keeps unmarked copies as a player choice", () => {
     expect(
-      automaticRunnerStartSourceId([
+      automaticStartSourceId([
         candidate("safe_1"),
         candidate("safe_2", { orderIndependentBetweenCopies: false }),
       ]),
@@ -47,7 +47,7 @@ describe("Runner start ordering", () => {
 
   it("keeps sources with an additional start path as a player choice", () => {
     expect(
-      automaticRunnerStartSourceId([
+      automaticStartSourceId([
         candidate("safe_1"),
         candidate("safe_2", { lifecycleOnly: false }),
       ]),

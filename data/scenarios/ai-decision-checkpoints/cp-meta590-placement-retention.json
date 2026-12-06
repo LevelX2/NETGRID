@@ -3,7 +3,7 @@
   "provenance": "reconstructed_from_persisted_decision_sources",
   "actor": "corp",
   "stateVersion": 255,
-  "stateHash": "fnv1a:759d68ce",
+  "stateHash": "fnv1a:3d4c9983",
   "input": {
     "matchId": "match_1e18b1352132ecf0",
     "side": "corp",
@@ -8089,7 +8089,9 @@
           "expiresAtStateVersion": 255,
           "payload": {}
         }
-      ]
+      ],
+      "rulesFormatId": "unlimited",
+      "rulesFormatRevision": "classic-2026-12-06"
     },
     "eventTail": [
       {
@@ -10137,7 +10139,7 @@
     },
     "planningStateIdentity": {
       "stateVersion": 255,
-      "sideSafePlanningFingerprint": "fnv1a:6a9fc281"
+      "sideSafePlanningFingerprint": "fnv1a:25305240"
     },
     "ownDeckSnapshot": {
       "deckSnapshotId": "standard_standard_corp_mr96xg94_1.2.0",
@@ -43235,11 +43237,14 @@
       "maxSelections": 2,
       "stateVersion": 255,
       "visibility": "hidden_info_barrier"
-    }
+    },
+    "rulesFormatId": "unlimited",
+    "rulesFormatRevision": "classic-2026-12-06"
   },
   "verifiedOriginalPrefix": {
     "checkedStates": 256,
     "applied": 255,
     "source": "1fc8b19b8f92ee01c55d5741786bc6f2badbbff8"
-  }
+  },
+  "testModel": {"kind":"controlled_current_rules_position","formatRevision":"classic-2026-12-06","sourceStateHashes":["fnv1a:759d68ce"],"sourceStateFiles":["data/scenarios/ai-decision-checkpoints/cp-meta590-placement-retention.json"],"replayScope":"Native continuations start at this current-format position. provenance and sourceStateHashes refer to the unchanged original source; its prefix is not a replay of this position."}
 }

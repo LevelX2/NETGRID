@@ -44,10 +44,7 @@ describe("selectedBidChoiceOptionId", () => {
           ownCredits: 18,
           ownClicks: 1,
           runnerCredits: 6,
-          hq: [
-            card("closed", 497, 1),
-            card("scorched", 514, 3),
-          ],
+          hq: [card("closed", 497, 1), card("scorched", 514, 3)],
         }),
         bidChoice("trace:corp", range(0, 11)),
         { traceLimit: 5, runnerLink: 0 },
@@ -308,6 +305,8 @@ function input(
     difficulty,
     profileId: "test",
     playerView: {
+      rulesFormatId: "unlimited",
+      rulesFormatRevision: "classic-2026-12-06",
       stateVersion: 1,
       side,
       phase: "runner_action_phase",

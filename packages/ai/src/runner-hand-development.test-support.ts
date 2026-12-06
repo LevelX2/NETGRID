@@ -27,6 +27,8 @@ export function runnerInput(params: {
   servers?: PlayerView["servers"];
 }): AiDecisionInput {
   const playerView: PlayerView = {
+    rulesFormatId: "unlimited",
+    rulesFormatRevision: "classic-2026-12-06",
     stateVersion: 1,
     side: "runner",
     activeSide: "runner",

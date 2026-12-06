@@ -1,3 +1,4 @@
+import { corpStartCreditProfile } from "@netgrid/cards/planning";
 import {
   canonicalCapabilityId,
   isCorpVirusRezCostRule,
@@ -1814,30 +1815,27 @@ function deriveGenericTypedHintOverlay(
         effect,
         "start_of_turn",
       );
-      if (
-        trigger.condition === undefined &&
-        effect.kind === "gain_credits" &&
-        effect.recipient === "controller" &&
-        entry.facts.side === "corp"
-      ) {
-        if (
-          !Number.isSafeInteger(effect.amount) ||
-          effect.amount <= 0 ||
-          effect.visibility !== "public"
-        )
-          throw new Error("card_spec_unknown_corp_start_credit_shape");
-        overlay.effects.push({
-          kind: "start_of_turn_economy",
-          scope: "corp",
-          timing: "start_of_turn",
-          resource: "credits",
-          target: "economy.turn_start_credit",
-          amount: effect.amount,
-          repeatable: true,
-        });
-        overlay.functionSignals.push("economy.turn_start_credit");
-      }
     }
+  }
+  for (const term of (entry.facts.side === "corp"
+    ? corpStartCreditProfile(engine)
+    : undefined) ?? []) {
+    overlay.effects.push({
+      kind:
+        term.condition === "always"
+          ? "start_of_turn_economy"
+          : "conditional_start_of_turn_economy",
+      scope: "corp",
+      timing: "start_of_turn",
+      resource: "credits",
+      target: "economy.turn_start_credit",
+      amount: term.credits,
+      ...(term.condition !== "always"
+        ? { incomeCondition: { kind: term.condition } }
+        : {}),
+      repeatable: true,
+    });
+    overlay.functionSignals.push("economy.turn_start_credit");
   }
   for (const trigger of engine.lifecycle?.start_of_runner_turn ?? []) {
     appendTypedCondition(overlay.conditions, trigger.condition);
@@ -5561,6 +5559,10 @@ function deriveRoles(
 ): string[] {
   const roles = new Set<string>();
   const engine = entry.planning.engine;
+  const { unique, ...withoutUnique } = engine;
+  const unconditionalRoleEngine = unique?.onlyInFormats
+    ? withoutUnique
+    : engine;
   const cardType = entry.facts.type;
   if (engine.relativeIce?.dynamicTraceSubroutines !== undefined)
     for (const role of ["ice", "tag_ice"]) roles.add(role);
@@ -5813,7 +5815,7 @@ function deriveRoles(
     for (const role of ["economy", "resource"]) roles.add(role);
   if (usesClosedExtendedMechanicalProfile(entry)) {
     if (
-      hasExtendedHintFamily(engine) &&
+      hasExtendedHintFamily(unconditionalRoleEngine) &&
       (cardType === "asset" ||
         cardType === "event" ||
         cardType === "operation" ||
@@ -5951,7 +5953,11 @@ function deriveRoles(
       )
         roles.add("noisy");
     }
-    if (engine.unique !== undefined && cardType !== "resource")
+    if (
+      engine.unique !== undefined &&
+      engine.unique.onlyInFormats === undefined &&
+      cardType !== "resource"
+    )
       roles.add("unique");
     if (
       engine.scoredAgenda?.kind ===
@@ -13146,6 +13152,7 @@ function derivedStrategyEvidence(
   }
   if (strategyId === "corp.asset_economy") {
     if (
+      corpStartCreditProfile(engine) !== undefined ||
       abilityEffects.some((effect) =>
         [
           "add_hosted_credits",

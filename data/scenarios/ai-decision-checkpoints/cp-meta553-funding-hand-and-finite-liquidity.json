@@ -1127,7 +1127,9 @@
               "visibility": "private_to_actor",
               "expiresAtStateVersion": 21
             }
-          ]
+          ],
+          "rulesFormatId": "unlimited",
+          "rulesFormatRevision": "classic-2026-12-06"
         },
         "eventTail": [
           {
@@ -1972,7 +1974,7 @@
         },
         "planningStateIdentity": {
           "stateVersion": 21,
-          "sideSafePlanningFingerprint": "fnv1a:7baa25de"
+          "sideSafePlanningFingerprint": "fnv1a:2776bc37"
         },
         "ownDeckSnapshot": {
           "deckSnapshotId": "standard_standard_proteus_runner_hidden_sabotage_2026_05_25_1.0.0",
@@ -17521,7 +17523,9 @@
               "visibility": "private_to_actor",
               "expiresAtStateVersion": 270
             }
-          ]
+          ],
+          "rulesFormatId": "unlimited",
+          "rulesFormatRevision": "classic-2026-12-06"
         },
         "eventTail": [
           {
@@ -20076,7 +20080,7 @@
         },
         "planningStateIdentity": {
           "stateVersion": 270,
-          "sideSafePlanningFingerprint": "fnv1a:357a0a3f"
+          "sideSafePlanningFingerprint": "fnv1a:0f497a0a"
         },
         "ownDeckSnapshot": {
           "deckSnapshotId": "standard_standard_proteus_runner_hidden_sabotage_2026_05_25_1.0.0",
@@ -35899,7 +35903,9 @@
               "visibility": "private_to_actor",
               "expiresAtStateVersion": 316
             }
-          ]
+          ],
+          "rulesFormatId": "unlimited",
+          "rulesFormatRevision": "classic-2026-12-06"
         },
         "eventTail": [
           {
@@ -38515,7 +38521,7 @@
         },
         "planningStateIdentity": {
           "stateVersion": 316,
-          "sideSafePlanningFingerprint": "fnv1a:b51f3ebc"
+          "sideSafePlanningFingerprint": "fnv1a:0f68f4e7"
         },
         "ownDeckSnapshot": {
           "deckSnapshotId": "standard_standard_proteus_runner_hidden_sabotage_2026_05_25_1.0.0",
@@ -51587,7 +51593,9 @@
               "visibility": "private_to_actor",
               "expiresAtStateVersion": 221
             }
-          ]
+          ],
+          "rulesFormatId": "unlimited",
+          "rulesFormatRevision": "classic-2026-12-06"
         },
         "eventTail": [
           {
@@ -54103,7 +54111,7 @@
         },
         "planningStateIdentity": {
           "stateVersion": 221,
-          "sideSafePlanningFingerprint": "fnv1a:16b1f93c"
+          "sideSafePlanningFingerprint": "fnv1a:73b8303b"
         },
         "ownDeckSnapshot": {
           "deckSnapshotId": "standard_standard_proteus_runner_hidden_sabotage_2026_05_25_1.0.0",
@@ -73970,7 +73978,9 @@
               "visibility": "private_to_actor",
               "expiresAtStateVersion": 385
             }
-          ]
+          ],
+          "rulesFormatId": "unlimited",
+          "rulesFormatRevision": "classic-2026-12-06"
         },
         "eventTail": [
           {
@@ -77312,7 +77322,7 @@
         },
         "planningStateIdentity": {
           "stateVersion": 385,
-          "sideSafePlanningFingerprint": "fnv1a:af5b6f08"
+          "sideSafePlanningFingerprint": "fnv1a:c5b1e8c7"
         },
         "ownDeckSnapshot": {
           "deckSnapshotId": "standard_standard_runner_lucidrine_shell_traders_1.0.0",

@@ -137,6 +137,8 @@ function makeHost(
   );
   const legalAction = { side: "runner", payload: {} } as LegalAction;
   const state = {
+    rulesFormatId: "unlimited",
+    rulesFormatRevision: "classic-2026-12-06",
     stateVersion: 7,
     activeSide: "runner",
     pendingChoice: input.pendingChoice,

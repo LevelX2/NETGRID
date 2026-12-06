@@ -10373,7 +10373,9 @@
             "cardImplementationAbilityKey": "install_program_from_stack_or_trash"
           }
         }
-      ]
+      ],
+      "rulesFormatId": "unlimited",
+      "rulesFormatRevision": "classic-2026-12-06"
     },
     "eventTail": [
       {
@@ -12648,7 +12650,7 @@
     },
     "planningStateIdentity": {
       "stateVersion": 320,
-      "sideSafePlanningFingerprint": "fnv1a:c217255a"
+      "sideSafePlanningFingerprint": "fnv1a:ca145e01"
     },
     "ownDeckSnapshot": {
       "deckSnapshotId": "standard_standard_runner_rent_i_con_shellspiel_2026_07_17_1.0.0",
@@ -29620,7 +29622,9 @@
               "cardImplementationAbilityKey": "install_program_from_stack_or_trash"
             }
           }
-        ]
+        ],
+        "rulesFormatId": "unlimited",
+        "rulesFormatRevision": "classic-2026-12-06"
       },
       "eventTail": [
         {
@@ -31875,7 +31879,7 @@
       },
       "planningStateIdentity": {
         "stateVersion": 321,
-        "sideSafePlanningFingerprint": "fnv1a:174008de"
+        "sideSafePlanningFingerprint": "fnv1a:9e48919d"
       },
       "ownDeckSnapshot": {
         "deckSnapshotId": "standard_standard_runner_rent_i_con_shellspiel_2026_07_17_1.0.0",
@@ -47375,7 +47379,9 @@
             "expiresAtStateVersion": 322,
             "payload": {}
           }
-        ]
+        ],
+        "rulesFormatId": "unlimited",
+        "rulesFormatRevision": "classic-2026-12-06"
       },
       "eventTail": [
         {
@@ -49639,7 +49645,7 @@
       },
       "planningStateIdentity": {
         "stateVersion": 322,
-        "sideSafePlanningFingerprint": "fnv1a:f7394ad4"
+        "sideSafePlanningFingerprint": "fnv1a:10c5ce5b"
       },
       "ownDeckSnapshot": {
         "deckSnapshotId": "standard_standard_runner_rent_i_con_shellspiel_2026_07_17_1.0.0",
@@ -65308,7 +65314,9 @@
             "expiresAtStateVersion": 323,
             "payload": {}
           }
-        ]
+        ],
+        "rulesFormatId": "unlimited",
+        "rulesFormatRevision": "classic-2026-12-06"
       },
       "eventTail": [
         {
@@ -67601,7 +67609,7 @@
       },
       "planningStateIdentity": {
         "stateVersion": 323,
-        "sideSafePlanningFingerprint": "fnv1a:4131dabf"
+        "sideSafePlanningFingerprint": "fnv1a:1246ab42"
       },
       "ownDeckSnapshot": {
         "deckSnapshotId": "standard_standard_runner_rent_i_con_shellspiel_2026_07_17_1.0.0",

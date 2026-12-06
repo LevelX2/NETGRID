@@ -5113,7 +5113,9 @@
           "visibility": "private_to_actor",
           "expiresAtStateVersion": 116
         }
-      ]
+      ],
+      "rulesFormatId": "unlimited",
+      "rulesFormatRevision": "classic-2026-12-06"
     },
     "eventTail": [
       {
@@ -8089,7 +8091,7 @@
     },
     "planningStateIdentity": {
       "stateVersion": 116,
-      "sideSafePlanningFingerprint": "fnv1a:ef5e6b06"
+      "sideSafePlanningFingerprint": "fnv1a:be0193d3"
     },
     "ownDeckSnapshot": {
       "deckSnapshotId": "standard_standard_corp_dr_dreffs_letzte_visite_1.3.0",

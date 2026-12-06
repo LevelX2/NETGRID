@@ -1166,7 +1166,9 @@
           "visibility": "private_to_actor",
           "expiresAtStateVersion": 20
         }
-      ]
+      ],
+      "rulesFormatId": "unlimited",
+      "rulesFormatRevision": "classic-2026-12-06"
     },
     "eventTail": [
       {
@@ -1871,7 +1873,7 @@
     },
     "planningStateIdentity": {
       "stateVersion": 20,
-      "sideSafePlanningFingerprint": "fnv1a:6d4b4a64"
+      "sideSafePlanningFingerprint": "fnv1a:a3b8753b"
     },
     "ownDeckSnapshot": {
       "deckSnapshotId": "standard_standard_corp_code_rot_bitte_eintreten_2026_07_16_1.1.0",

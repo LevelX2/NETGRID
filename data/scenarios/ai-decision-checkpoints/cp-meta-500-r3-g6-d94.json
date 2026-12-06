@@ -3433,7 +3433,9 @@
           "visibility": "private_to_actor",
           "expiresAtStateVersion": 93
         }
-      ]
+      ],
+      "rulesFormatId": "unlimited",
+      "rulesFormatRevision": "classic-2026-12-06"
     },
     "eventTail": [
       {
@@ -5662,7 +5664,7 @@
     },
     "planningStateIdentity": {
       "stateVersion": 93,
-      "sideSafePlanningFingerprint": "fnv1a:280057bb"
+      "sideSafePlanningFingerprint": "fnv1a:d4878106"
     },
     "ownDeckSnapshot": {
       "deckSnapshotId": "standard_standard_proteus_corp_variable_ice_gauntlet_2026_05_25_1.1.0",

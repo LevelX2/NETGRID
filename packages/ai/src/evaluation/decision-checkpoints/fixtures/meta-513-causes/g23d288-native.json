@@ -10194,7 +10194,9 @@
           "visibility": "private_to_actor",
           "expiresAtStateVersion": 287
         }
-      ]
+      ],
+      "rulesFormatId": "unlimited",
+      "rulesFormatRevision": "classic-2026-12-06"
     },
     "eventTail": [
       {
@@ -13535,7 +13537,7 @@
     },
     "planningStateIdentity": {
       "stateVersion": 287,
-      "sideSafePlanningFingerprint": "fnv1a:50e338f3"
+      "sideSafePlanningFingerprint": "fnv1a:2dc712a4"
     },
     "ownDeckSnapshot": {
       "deckSnapshotId": "standard_standard_runner_lucidrine_shell_traders_1.0.0",

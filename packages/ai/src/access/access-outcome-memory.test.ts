@@ -48,10 +48,7 @@ describe("access outcome memory", () => {
       ],
     });
 
-    const status = deriveObservedRemoteNoProgressAccessMemory(
-      input,
-      "r1",
-    );
+    const status = deriveObservedRemoteNoProgressAccessMemory(input, "r1");
 
     expect(status).toMatchObject({
       applies: true,
@@ -81,10 +78,7 @@ describe("access outcome memory", () => {
     const { matchId: _matchId, ...inputWithoutMatchId } = input;
 
     expect(
-      deriveObservedRemoteNoProgressAccessMemory(
-        inputWithoutMatchId,
-        "r1",
-      ),
+      deriveObservedRemoteNoProgressAccessMemory(inputWithoutMatchId, "r1"),
     ).toBeUndefined();
     expect(
       deriveObservedRemoteNoProgressAccessMemory(
@@ -264,6 +258,8 @@ function aiInput(params: {
 }): AiDecisionInput {
   const legalActions = [runAction("run-remote-1", "r1")];
   const playerView: PlayerView = {
+    rulesFormatId: "unlimited",
+    rulesFormatRevision: "classic-2026-12-06",
     stateVersion: 11,
     side: "runner",
     activeSide: "runner",

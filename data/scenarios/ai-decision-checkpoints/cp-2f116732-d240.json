@@ -11121,7 +11121,9 @@
           "visibility": "private_to_actor",
           "expiresAtStateVersion": 389
         }
-      ]
+      ],
+      "rulesFormatId": "unlimited",
+      "rulesFormatRevision": "classic-2026-12-06"
     },
     "eventTail": [
       {
@@ -13365,7 +13367,7 @@
     },
     "planningStateIdentity": {
       "stateVersion": 389,
-      "sideSafePlanningFingerprint": "fnv1a:3c189030"
+      "sideSafePlanningFingerprint": "fnv1a:d7689a93"
     },
     "ownDeckSnapshot": {
       "deckSnapshotId": "standard_standard_runner_rd_express_1.1.0",

@@ -703,13 +703,7 @@ export function createScoredEconomyRuntimeHosts(
           if (
             definition.type !== "ice" ||
             !server ||
-            !canInstallCorpIceInServer(definition, server) ||
-            (deps.isUniqueCard(definition) &&
-              deps.hasInstalledUniqueCardDefinition(
-                state,
-                "corp",
-                definition.id,
-              ))
+            !canInstallCorpIceInServer(definition, server)
           )
             return false;
           const variant = availableEffectDrivenRezVariants(cardId).find(

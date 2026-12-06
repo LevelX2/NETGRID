@@ -27,6 +27,8 @@ function baseState(): GameState {
     root: [ADVANCED_CARD_ID],
   };
   return {
+    rulesFormatId: "unlimited",
+    rulesFormatRevision: "classic-2026-12-06",
     stateVersion: 7,
     turnSerial: 1,
     corpDevelopment: {

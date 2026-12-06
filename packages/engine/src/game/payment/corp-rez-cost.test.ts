@@ -29,6 +29,8 @@ const ACME_DEFINITION_ID = 520;
 
 function makeState(noisyUsed = false): GameState {
   return {
+    rulesFormatId: "unlimited",
+    rulesFormatRevision: "classic-2026-12-06",
     matchId: "classic_05_rez_cost",
     baseline: { engineSchemaVersion: "0.99.0" },
     stateVersion: 1,
@@ -136,10 +138,12 @@ describe("corp rez costs", () => {
         rezzed: true,
       };
     }
-    expect(projectInstalledCorpIceRezCost(state, BASKERVILLE_ID)).toMatchObject({
-      complete: true,
-      reductionSourceDefinitionIds: [529, 529],
-    });
+    expect(projectInstalledCorpIceRezCost(state, BASKERVILLE_ID)).toMatchObject(
+      {
+        complete: true,
+        reductionSourceDefinitionIds: [529, 529],
+      },
+    );
   });
   it("applies Classic Sleepy self-rez reduction only after noisy breaker use this run", () => {
     const normalState = makeState(false);

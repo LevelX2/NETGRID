@@ -368,6 +368,8 @@ function aiInput(params: {
   rig?: VisibleCard[];
 }): AiDecisionInput {
   const playerView: PlayerView = {
+    rulesFormatId: "unlimited",
+    rulesFormatRevision: "classic-2026-12-06",
     stateVersion: FIXTURE_STATE_VERSION,
     turnSerial: 1,
     traceRulesProfile: "modern_open",
@@ -532,7 +534,9 @@ function traceEffectIce(
       {
         id: `${instanceId}_trace`,
         type: "initiate_trace",
-        sourceDefinitionId: syntheticCardDefinitionId("test_visible_trace_effect_ice"),
+        sourceDefinitionId: syntheticCardDefinitionId(
+          "test_visible_trace_effect_ice",
+        ),
         sourceTitle: "Trace Risk ICE",
         traceLimit: 5,
         traceSuccessEffect: effect,

@@ -263,11 +263,7 @@ describe("Runner Golden Deck strategy and debug", () => {
           },
         },
         {
-          ...rdAccessEvent(
-            "golden-rd-low-value-access",
-            1,
-            493,
-          ),
+          ...rdAccessEvent("golden-rd-low-value-access", 1, 493),
           turnSerial: 0,
         },
       ],
@@ -521,6 +517,8 @@ function playerView(params: {
   eventTail?: PublicGameEvent[];
 }): PlayerView {
   return {
+    rulesFormatId: "unlimited",
+    rulesFormatRevision: "classic-2026-12-06",
     stateVersion: params.stateVersion ?? 1,
     turnSerial: 0,
     side: "runner",

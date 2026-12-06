@@ -1,4 +1,5 @@
 "use client";
+import type { RulesFormatId } from "@netgrid/shared";
 
 import { BadgeCheck, Keyboard, Link2, UserRound } from "lucide-react";
 import { useTranslations } from "use-intl/react";
@@ -13,10 +14,12 @@ type DeckSlotSource = "snapshot" | "local" | "random_standard";
 type JoinLocalDeck = {
   deckId: string;
   name: string;
+  formatReports?: import("@netgrid/decks").DeckFormatReport[];
   side: "runner" | "corp";
 };
 
 export function MatchJoinConsole({
+  rulesFormatId,
   joinMatchIdTrimmed,
   joinTokenTrimmed,
   joinLinkInput,
@@ -48,6 +51,7 @@ export function MatchJoinConsole({
   onJoinToken,
   onJoinMatch,
 }: {
+  rulesFormatId: RulesFormatId | undefined;
   joinMatchIdTrimmed: string;
   joinTokenTrimmed: string;
   joinLinkInput: string;
@@ -127,6 +131,7 @@ export function MatchJoinConsole({
       </section>
       <div className="deckSlotGrid">
         <DeckSlotSelect
+          rulesFormatId={rulesFormatId}
           label={t("runnerDeck")}
           side="runner"
           snapshots={runnerSnapshots}
@@ -141,6 +146,7 @@ export function MatchJoinConsole({
           onOpenLocalDeck={onOpenLocalDeck}
         />
         <DeckSlotSelect
+          rulesFormatId={rulesFormatId}
           label={t("corpDeck")}
           side="corp"
           snapshots={corpSnapshots}

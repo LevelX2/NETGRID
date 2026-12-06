@@ -5645,7 +5645,9 @@
             "cardImplementationAbilityKey": "icebreaker_abilities_break_subroutine"
           }
         }
-      ]
+      ],
+      "rulesFormatId": "unlimited",
+      "rulesFormatRevision": "classic-2026-12-06"
     },
     "eventTail": [
       {
@@ -7804,7 +7806,7 @@
     },
     "planningStateIdentity": {
       "stateVersion": 185,
-      "sideSafePlanningFingerprint": "fnv1a:a7c3aa4f"
+      "sideSafePlanningFingerprint": "fnv1a:3d992128"
     },
     "ownDeckSnapshot": {
       "deckSnapshotId": "standard_standard_proteus_runner_hidden_sabotage_2026_05_25_1.0.0",

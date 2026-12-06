@@ -3613,7 +3613,9 @@
             "cardId": "c1pl"
           }
         }
-      ]
+      ],
+      "rulesFormatId": "unlimited",
+      "rulesFormatRevision": "classic-2026-12-06"
     },
     "eventTail": [
       {
@@ -5765,7 +5767,7 @@
     },
     "planningStateIdentity": {
       "stateVersion": 111,
-      "sideSafePlanningFingerprint": "fnv1a:dd800b98"
+      "sideSafePlanningFingerprint": "fnv1a:62532f83"
     },
     "ownDeckSnapshot": {
       "deckSnapshotId": "standard_standard_runner_ghost_circuit_2.0.0",

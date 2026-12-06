@@ -46,6 +46,7 @@ export type PlanningRulesContext = {
     | "cardTextSnapshotId"
   >;
   formatProfileId: string;
+  formatProfileVersion?: string;
   lineEvaluationRegistryVersion: typeof TURN_PLAN_EVALUATION_REGISTRY_VERSION;
   campaignValuePolicyVersion: typeof CAMPAIGN_VALUE_POLICY_VERSION;
   cardRegistryRulesContext: CardRegistryRulesContext;
@@ -527,6 +528,7 @@ export class TurnPlanningContractError extends Error {
 export function buildPlanningRulesContext(params: {
   rulesBaseline: RulesBaseline;
   formatProfileId: string;
+  formatProfileVersion?: string;
   cardPoolSnapshotId: string;
 }): PlanningRulesContext {
   const cardRegistryRulesContext = createCurrentCardRegistryRulesContext({
@@ -561,6 +563,9 @@ export function buildPlanningRulesContext(params: {
     schemaVersion: TURN_PLANNING_CONTRACT_SCHEMA_VERSION,
     rulesBaseline: structuredClone(rulesBaseline),
     formatProfileId: params.formatProfileId,
+    ...(params.formatProfileVersion
+      ? { formatProfileVersion: params.formatProfileVersion }
+      : {}),
     lineEvaluationRegistryVersion: TURN_PLAN_EVALUATION_REGISTRY_VERSION,
     campaignValuePolicyVersion: CAMPAIGN_VALUE_POLICY_VERSION,
     cardRegistryRulesContext,
@@ -1253,7 +1258,8 @@ function canonicalLegalActionSemantics(
         encounterRemainingSubroutineIds: action.encounterRemainingSubroutineIds,
         subroutineIndexes: action.subroutineIndexes,
         payOrEndRunSubroutineIndexes: action.payOrEndRunSubroutineIndexes,
-        payOrTrashProgramSubroutineIndexes: action.payOrTrashProgramSubroutineIndexes,
+        payOrTrashProgramSubroutineIndexes:
+          action.payOrTrashProgramSubroutineIndexes,
         payload: omitNonSemanticIdentifiers(action.payload),
       }),
     )

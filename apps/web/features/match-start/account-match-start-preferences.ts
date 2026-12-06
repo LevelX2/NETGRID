@@ -25,6 +25,7 @@ export function accountMatchStartPreferencesFromUi(input: {
   humanSideSelection: HumanSideSelection;
   humanAiSideSelection: HumanAiSideSelection;
   matchFormat: MatchFormatSelection;
+  rulesFormatId: import("@netgrid/shared").RulesFormatId;
   seriesGamesPlanned: MatchStartSeriesGames;
   matchCardPool: MatchCardPoolSelection;
   traceRulesProfile: TraceRulesProfile;
@@ -66,6 +67,7 @@ export function accountMatchStartPreferencesFromUi(input: {
     humanSideSelection: input.humanSideSelection,
     humanAiSideSelection: input.humanAiSideSelection,
     matchFormat: input.matchFormat,
+    rulesFormatId: input.rulesFormatId,
     seriesGamesPlanned: input.seriesGamesPlanned,
     matchCardPool: input.matchCardPool,
     traceRulesProfile: input.traceRulesProfile,

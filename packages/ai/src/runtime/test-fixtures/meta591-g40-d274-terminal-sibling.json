@@ -9945,7 +9945,9 @@
           "visibility": "private_to_actor",
           "expiresAtStateVersion": 273
         }
-      ]
+      ],
+      "rulesFormatId": "unlimited",
+      "rulesFormatRevision": "classic-2026-12-06"
     },
     "eventTail": [
       {
@@ -13141,7 +13143,7 @@
     },
     "planningStateIdentity": {
       "stateVersion": 273,
-      "sideSafePlanningFingerprint": "fnv1a:4c03024a"
+      "sideSafePlanningFingerprint": "fnv1a:c5710553"
     },
     "ownDeckSnapshot": {
       "deckSnapshotId": "standard_standard_classic_corp_superserum_control_grid_2026_07_01_1.1.0",

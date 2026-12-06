@@ -184,15 +184,16 @@ export function assessCorpPurgeImpact(
     (sum, entry) => sum + (entry.counterType === "pipe" ? entry.amount : 0),
     0,
   );
-  const remainingDeckCards = input.playerView.own.stackOrRdCount -
+  const remainingDeckCards =
+    input.playerView.own.stackOrRdCount -
     (localProjection?.netRdConsumption ?? 0);
   const drawQuote = input.playerView.corpMandatoryBaseDrawQuote;
   const drawsPerWindow =
     localProjection?.mandatoryBaseDrawCountAfter ??
     (drawQuote &&
-    (purgesGlobalRunnerVirusPools
-      ? drawQuote.baseCount - drawQuote.virusDrawCount
-      : drawQuote.baseCount));
+      (purgesGlobalRunnerVirusPools
+        ? drawQuote.baseCount - drawQuote.virusDrawCount
+        : drawQuote.baseCount));
   if (recurringActionLoss > 0 && drawsPerWindow === undefined) return undefined;
   const recoveryTurns =
     remainingDeckCards !== undefined && drawsPerWindow !== undefined
@@ -260,6 +261,7 @@ export function assessCorpPurgeImpact(
       remainingDeckCardsBeforeDraw: input.playerView.own.stackOrRdCount,
       netDeckConsumption: localProjection.netRdConsumption,
       mandatoryBaseDrawCount: localProjection.mandatoryBaseDrawCountAfter,
+      mandatoryGrossDrawCount: localProjection.mandatoryGrossDrawCountAfter,
       terminalNeedBeforeMandatoryDraw: removesMandatoryDrawShortfall,
     })
   )

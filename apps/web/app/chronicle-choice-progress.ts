@@ -17,6 +17,28 @@ export function chronicleChoiceProgressProjection(
 ): ChronicleChoiceProgressProjection {
   const eventOverridesById: Record<MatchEventId, PublicGameEvent> = {};
   const supersededByEventId: Record<MatchEventId, MatchEventId> = {};
+  const openedTurnStartOrders = new Map<string, PublicGameEvent>();
+  for (const event of events) {
+    const resolved = event.publicPayload.turnStartOrderResolved;
+    if (resolved) {
+      const previous = openedTurnStartOrders.get(
+        `${resolved.side}:${resolved.stateVersion}`,
+      );
+      if (previous) {
+        const publicPayload = { ...previous.publicPayload };
+        delete publicPayload.turnStartOrderOpened;
+        delete publicPayload.corpStartOrderSourceDefinitionIds;
+        delete publicPayload.corpStartOrderSourceLocations;
+        delete publicPayload.runnerStartOrderOpened;
+        delete publicPayload.runnerStartOrderSourceDefinitionIds;
+        delete publicPayload.runnerStartOrderHiddenSourceCount;
+        eventOverridesById[previous.eventId] = { ...previous, publicPayload };
+      }
+    }
+    const opened = event.publicPayload.turnStartOrderOpened;
+    if (opened)
+      openedTurnStartOrders.set(`${opened.side}:${opened.stateVersion}`, event);
+  }
   for (let index = 1; index < events.length; index += 1) {
     const previous = events[index - 1]!;
     const result = events[index]!;

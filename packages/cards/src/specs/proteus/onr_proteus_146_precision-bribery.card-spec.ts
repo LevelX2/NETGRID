@@ -11,12 +11,12 @@ export const cardSpec = {
   text: {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
-      "The Corp cannot create any new data forts.\n\nThe Corp may trash Precision Bribery by taking an action to pay [4].\n\n(Only one unique card of each name may be in play. Trash all but one.)",
+      "The Corp cannot create any new data forts.\n\nThe Corp may trash Precision Bribery by taking an action to pay [4]. This trash cannot be prevented.\n\n(Only one unique card of each name may be in play. Trash all but one.)",
     localizations: {
       de: {
         title: "Gezielte Bestechung",
         rulesText:
-          "Die Korp kann keine neuen Datenforts errichten.\n\nDie Korp darf diese Karte mit einer Aktion und [4] trashen.\n\n(Nur eine einzigartige Karte je Name im Spiel. Bei mehreren: Trashe alle bis auf eine.)",
+          "Die Korp kann keine neuen Datenforts errichten.\n\nDie Korp darf diese Karte mit einer Aktion und [4] trashen. Dieser Trash kann nicht verhindert werden.\n\n(Nur eine einzigartige Karte je Name im Spiel. Bei mehreren: Trashe alle bis auf eine.)",
       },
     },
   },
@@ -26,6 +26,12 @@ export const cardSpec = {
       {
         source: "card_text",
         reference: "onr_proteus_146_precision-bribery",
+      },
+      {
+        source: "project_ruling",
+        reference:
+          "docs/architecture/deck-library/format-validation.md#quellengebundene-regeln",
+        note: "Classic rule revision classic-2026-12-06, sourced from TRQ 9: https://www.arasaka.de/content/articles/trq/trq09/article1.html. Format restrictions and general errata remain distinct.",
       },
     ],
   },
@@ -50,6 +56,7 @@ export const cardSpec = {
     modifiers: [
       {
         kind: "new_data_fort_creation_lock",
+        corpTrashSourceCannotBePrevented: true,
         activeWhile: "installed",
         sourceZone: "runner_installed",
         side: "corp",

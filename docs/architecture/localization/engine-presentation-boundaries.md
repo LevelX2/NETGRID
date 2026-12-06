@@ -399,12 +399,24 @@ im vorherigen Zugende oder Abwurfereignis entsteht. Die eigentliche Zugende-
 beziehungsweise Abwurfmeldung bleibt beim abgeschlossenen Zug. Die native
 Regression `turn-start-order-chronicle.test.tsx` prüft DE/EN/FR aus beiden
 Sichten, offene und aufgelöste Wahlen sowie einen begrenzten Ereignisausschnitt
-mit gespeichertem Zugkontext. Die Zeile bleibt nach der Chronikfilterung
-sichtbar. Die normalen Credit-Effekte nennen anschließend jede auszahlende Quelle und ihren
-tatsächlichen Ertrag. `lena-pays-on-time-chronicle.test.tsx` prüft Öffnung,
+mit gespeichertem Zugkontext. Die öffentliche Öffnung bindet
+`turnStartOrderOpened` an Seite und StateVersion; `turnStartOrderResolved`
+bestätigt genau diese Auswahl. Die Chronikprojektion entfernt danach deren
+Frage, auch wenn dasselbe Ereignis bereits eine neue Reihenfolgefrage trägt.
+Andere Ergebnisse desselben Ereignisses bleiben sichtbar. Die normalen
+Credit-Effekte nennen jede auszahlende Quelle und ihren tatsächlichen Ertrag.
+`lena-pays-on-time-chronicle.test.tsx` prüft Öffnung,
 Auflösung und ausbleibende Zahlung im gerenderten Panel aus beiden Sichten,
 einschließlich beider getrennt benannten Auszahlungen automatisch aufgelöster
 Lena-Kopien ohne zusätzliche Auswahlmeldung.
+
+Benachbarte, vollständig öffentliche Zugbeginn-Gewinne verschiedener Kopien
+derselben Definition erscheinen als eine Summenzeile mit aufklappbaren
+Einzelereignissen. Die Zusammenfassung liest Beträge und Fortbindungen aus
+`resolvedEffects`, nie aus dem aktuellen Kartenbestand. Sie überschreitet
+weder Zahlungen und andere Wirkungen noch Zug- oder Ereignislücken. Zwischen
+zwei Ereignissen ist zusätzlich die aktuelle gebundene Reihenfolgeauflösung
+erforderlich. Die normale Pflichtziehung bleibt ein eigener Eintrag.
 
 ## Semantische Chronikdetails und Regressionen
 
@@ -705,3 +717,22 @@ Das spätere Trashen der Zugriffsquelle darf diesen Effekt weder unterdrücken
 noch doppelt darstellen. `access-program-trash-chronicle.test.tsx` prüft die
 native Experimentelle-KI-Kette mit einem, mehreren und keinen Zielen, beide
 Sichten, DE/EN/FR, einfachen und vollständigen Modus sowie Replay/StateHash.
+
+Schadens- und Tagverhinderung veröffentlichen die bekannte öffentliche Ursache
+getrennt von einer bezahlten Präventionsquelle. Verzicht nennt die tatsächlich
+aufgelöste Folge. Ein ursprüngliches Subroutinenfenster kündigt Schaden an,
+bevor die Verhinderungsentscheidung dessen tatsächliche Menge festlegt;
+es ist kein zweiter Schadenseintritt. Bezahlte Verhinderung nennt Preis,
+Quellenabschaltung bis zur Wartung und tatsächlichen Selbsttrash bereits im
+einfachen Chronikmodus. Die Publisher übernehmen nur die tatsächlich
+bezahlten Ergebnisfelder, keine privaten Optionsquotes.
+
+Ein anschließender Tagvermeidungsdraw erhält den an die tatsächliche
+Ziehsequenz gebundenen Fortschritt, auch bei Steuern, Ziehersatz und
+verschachtelten Reaktionen. Nach Abschluss erzeugt er den gemeinsamen
+öffentlichen `draw_cards`-Ergebnisrecord mit der tatsächlich gezogenen Menge;
+Deck- und Handidentitäten werden dafür nicht ausgewertet oder veröffentlicht.
+`apps/web/app/prevention-draw-outcomes-chronicle.test.tsx` prüft native Zahlung,
+Verzicht, unterbrochenen Nachschub und normale Nachschuboperationen in DE/EN/FR
+aus beiden Spielersichten. Die AI-Paketregression prüft außerdem unveränderte
+Vorgängerzustände, die Fortschrittsinvariante und Replay/StateHash.

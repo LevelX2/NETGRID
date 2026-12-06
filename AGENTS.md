@@ -152,7 +152,10 @@ Bedarf zurückgesetzt oder auf den aktuellen Stand gebracht.
 ## Git und lokale Artefakte
 
 - `main` ist der lokale Integrationsbranch.
-- Arbeiten auf `main` ist erlaubt, wenn die Änderung klein und nicht kollisionskritisch ist.
+- Codeänderungen und zugehörige Regel-/Testanpassungen werden in einem eigenen
+  Worktree umgesetzt. Eine abgeschlossene Korrektur wird erst nach
+  ausdrücklicher Nutzerfreigabe nach `main` übertragen. Ein Umsetzungsauftrag
+  allein erteilt keine Integrationsfreigabe.
 - Neue oder ergänzte Activity-Pakete unter `docs/activities/` werden direkt im primären `main`-Checkout angelegt und committed. Dafür wird kein Worktree verwendet, außer der Nutzer verlangt für genau diese Activity-Arbeit ausdrücklich einen Worktree.
 - Bei erwarteter Parallelität auf derselben Datei oder potenziellen Kollisionen arbeitet der Thread mit einem separaten Branch mit Präfix `codex/` (z. B. für mehrere aktive Änderungsstränge).
 - Neue NETGRID-Worktrees werden immer unter

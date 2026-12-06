@@ -187,6 +187,22 @@ sind ein wirksamer Gegenfall und die betroffenen unterschiedlichen Aufrufarten
 am gemeinsamen Effekt nachzuweisen. Ein bestandener Einzelkartentest allein
 belegt diese Wiederverwendbarkeit nicht.
 
+Runbeginn-Schübe mit Quellenabschaltung projizieren den tatsächlichen
+Engine-Übergang und verwenden denselben Ganzbrett-Produzenten wie andere
+Zustandskosten. Die Bewertung umfasst die verlorene Quellensperre und den
+bekannten Restpfad mit demselben sichtbaren Rig. Ein Empfängerzähler belegt
+keinen Schutzgewinn. Unveränderte fremde Forts erhalten keinen erfundenen
+Verlust; unbekannte veränderte Pfade erhalten keine sichere Zahl.
+
+Bedingtes Lifecycle-Einkommen bewahrt im gemeinsamen Profil und im generierten
+Semantikeffekt seine Bedingung neben dem Betrag. Engine-Eligibility für den
+letzten abgeschlossenen Runnerzug ist eine aktuelle gebundene Tatsache,
+keine Vorhersage des nächsten Runnerzugs. Der Economy-Owner verbindet den
+regulären Installations-/Rez-Kopf mit seiner begrenzten Amortisation;
+aktuelle Startzahlung, künftige Auszahlungen und heutige Finanzierung bleiben
+getrennt. Ein ausschließlich mit aktiver Quelle geprüfter Resolver belegt
+keinen funktionalen Aufbau.
+
 Änderungen gemeinsamer Quote- und Quellentypen werden entlang aller Consumer
 verfolgt, auch wenn sie in Folgequotes verschachtelt sind: Engine-Produzent,
 positive DTO-Validierung, aktuelle relationale Bindung, Fachowner, Step und
@@ -332,6 +348,17 @@ Zugriffsgefahr und Bezahlbarkeit stammen aus den gemeinsamen Engine-Ownern,
 einschließlich wiederkehrender, kostenloser und zweckgebundener Zahlungen.
 Bedingte Vorbereitung und aktuelle Reaktion behalten getrennte Zeitgrenzen;
 der gewählte Choice-Preis erreicht auch die aktuelle Zugprojektion.
+
+Optionale Verhinderung vergleicht alle tatsächlich angebotenen Quellen und
+Verzicht anhand vollständiger aktueller Zahlungs-, Rig- und Pfadfakten sowie
+bekannter anschließender Ziehsteuern. Maximale Schutzmenge oder positive
+Ziehzahl mit Preis nur als Gleichstand genügt nicht. Quellenquotes leiten
+abhängige Kapazität und Unterstützung nach Zahlung neu ab. Preisableitung
+und Payloadtransfer lesen die gebundene Invocation ohne erneute Auswahl.
+Einfache gedruckte Ziehoperationen teilen den Engine-Zieh-/Zonenproduzenten
+mit den anderen Aufrufern. Der nächste Pflicht-Bruttobedarf vor Rückführung
+bleibt bis zur gemeinsamen KI-Zulassung vom Basiswert und Nettoverbrauch
+getrennt; eine Spezialquote belegt den normalen Aufrufpfad noch nicht.
 
 Vor einem neuen Ablauf sind Auslöser, Zustandsnachweis, Kostenquote, Zielprüfung,
 Zustandsänderung und öffentliche Ergebnisprojektion den vorhandenen Ownern

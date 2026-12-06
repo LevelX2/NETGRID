@@ -13,7 +13,7 @@ describe("Express Shutdown standard deck", () => {
       version: "1.0.0",
       status: "active",
       side: "corp",
-      formatProfileId: "netgrid_private_local_proteus_playtest_v1",
+      formatProfileId: "unlimited",
     });
     expect(deck?.cards).toEqual([
       {

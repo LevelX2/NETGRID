@@ -108,7 +108,7 @@
   },
   "engine": {
     "stateVersion": 21,
-    "stateHash": "fnv1a:9542a5af",
+    "stateHash": "fnv1a:a171e598",
     "testOnlyGameState": {
       "matchId": "match_fd63201b6a7fa27a",
       "baseline": {
@@ -3054,7 +3054,9 @@
       },
       "turnSerial": 3,
       "aiTurnPlanRandomCounter": 0,
-      "aiTurnPlanRandomDrawRecords": []
+      "aiTurnPlanRandomDrawRecords": [],
+      "rulesFormatId": "unlimited",
+      "rulesFormatRevision": "classic-2026-12-06"
     },
     "eventPrefix": [
       {
@@ -4887,5 +4889,6 @@
         "pressure_hq_access"
       ]
     }
-  }
+  },
+  "testModel": {"kind":"controlled_current_rules_position","formatRevision":"classic-2026-12-06","sourceStateHashes":["fnv1a:9542a5af"],"replayScope":"Native continuations start at this current-format position. provenance and sourceStateHashes refer to the unchanged original source; its prefix is not a replay of this position."}
 }

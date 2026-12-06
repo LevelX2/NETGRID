@@ -76,6 +76,8 @@ function corpInput(cards: VisibleCard[], credits: number): AiDecisionInput {
     actionNumber: 1,
     profileId: "corp-ai-v0.9-hard",
     playerView: {
+      rulesFormatId: "unlimited",
+      rulesFormatRevision: "classic-2026-12-06",
       side: "corp",
       stateVersion: 1,
       timingPoint: "choice.pending",
@@ -170,8 +172,12 @@ function retain(input: AiDecisionInput) {
 function retainedDefinitionIds(input: AiDecisionInput) {
   const { own, pendingChoice } = input.playerView;
   return retain(input).map((id) => {
-    const option = pendingChoice!.options.find((candidate) => candidate.id === id);
-    const card = own.gripOrHq.find((candidate) => candidate.instanceId === option?.value);
+    const option = pendingChoice!.options.find(
+      (candidate) => candidate.id === id,
+    );
+    const card = own.gripOrHq.find(
+      (candidate) => candidate.instanceId === option?.value,
+    );
     return card?.definitionId;
   });
 }

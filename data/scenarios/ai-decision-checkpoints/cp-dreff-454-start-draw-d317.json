@@ -10599,7 +10599,9 @@
           "expiresAtStateVersion": 316,
           "payload": {}
         }
-      ]
+      ],
+      "rulesFormatId": "unlimited",
+      "rulesFormatRevision": "classic-2026-12-06"
     },
     "eventTail": [
       {
@@ -12724,7 +12726,7 @@
     },
     "planningStateIdentity": {
       "stateVersion": 316,
-      "sideSafePlanningFingerprint": "fnv1a:f65ff77d"
+      "sideSafePlanningFingerprint": "fnv1a:93e6bbe8"
     },
     "ownDeckSnapshot": {
       "deckSnapshotId": "standard_standard_corp_dr_dreffs_letzte_visite_1.3.0",

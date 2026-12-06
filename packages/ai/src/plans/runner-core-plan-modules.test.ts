@@ -39,7 +39,9 @@ describe("Runner core plan modules", () => {
     const actionId = "rn";
     const choiceId = "runner_liquidation_42";
     const sourceResourceInstanceId = "liquidation-source";
-    const sourceResourceDefinitionId = syntheticCardDefinitionId("generic-liquidation-resource");
+    const sourceResourceDefinitionId = syntheticCardDefinitionId(
+      "generic-liquidation-resource",
+    );
     const targetInstanceId = "installed-target";
     const input = {
       side: "runner",
@@ -64,6 +66,8 @@ describe("Runner core plan modules", () => {
         },
       ],
       playerView: {
+        rulesFormatId: "unlimited",
+        rulesFormatRevision: "classic-2026-12-06",
         stateVersion: 42,
         timingPoint: "runner_action.main",
         pendingChoice: {
@@ -94,7 +98,9 @@ describe("Runner core plan modules", () => {
             },
             {
               instanceId: targetInstanceId,
-              definitionId: syntheticCardDefinitionId("generic-installed-target"),
+              definitionId: syntheticCardDefinitionId(
+                "generic-installed-target",
+              ),
               known: true,
               type: "hardware",
             },
@@ -554,10 +560,8 @@ describe("Runner core plan modules", () => {
   it("keeps two Loan lifecycle funding children bound to their exact supportable parents", () => {
     const lifecycle = coreModule("runner.resource_lifecycle");
     const economy = coreModule("runner.economy");
-    const parentOne =
-      "pepsyg36y5sum0h62cw7oot5u5";
-    const parentTwo =
-      "pepsz0rla8vk6k5he3ykzszc48";
+    const parentOne = "pepsyg36y5sum0h62cw7oot5u5";
+    const parentTwo = "pepsz0rla8vk6k5he3ykzszc48";
     const credit = candidate("credit");
     const runnerContext = context([credit], {
       resourceLifecycle: [
@@ -740,11 +744,7 @@ describe("Runner core plan modules", () => {
 
   it("does not let a stale generic EndTurn impersonate a Loan-from-Chiba lifecycle action", () => {
     const lifecycle = coreModule("runner.resource_lifecycle");
-    const genericEndTurn = candidate(
-      "r9",
-      "end_turn",
-      "turn_flow.end_turn",
-    );
+    const genericEndTurn = candidate("r9", "end_turn", "turn_flow.end_turn");
     const runnerContext = context([genericEndTurn], {
       resourceLifecycle: [
         {
@@ -832,9 +832,7 @@ describe("Runner core plan modules", () => {
       "runner_resource",
     );
     const module = coreModule("runner.rig_and_coverage", (definitionId) =>
-      definitionId === 34
-        ? ["breaker_code_gate"]
-        : ["runner_resource"],
+      definitionId === 34 ? ["breaker_code_gate"] : ["runner_resource"],
     );
     const runnerContext = context([installPsychic, installResource], {
       coverageGaps: [
@@ -1033,8 +1031,7 @@ describe("Runner core plan modules", () => {
             kind: "parent_plan_support",
             ...fundingRouteContract("credit"),
             needId: "fund-run",
-            parentPlanInstanceId:
-              "p1p4xezjcxov79rno40lq3f7rv",
+            parentPlanInstanceId: "p1p4xezjcxov79rno40lq3f7rv",
             driver: {
               kind: "contest",
               targetId: "r1",
@@ -1060,8 +1057,7 @@ describe("Runner core plan modules", () => {
             kind: "parent_plan_support",
             ...fundingRouteContract("credit"),
             needId: "fund-run",
-            parentPlanInstanceId:
-              "p1p4xezjcxov79rno40lq3f7rv",
+            parentPlanInstanceId: "p1p4xezjcxov79rno40lq3f7rv",
             driver: {
               kind: "contest",
               targetId: "r1",
@@ -1221,8 +1217,7 @@ describe("Runner core plan modules", () => {
             kind: "parent_plan_support",
             ...fundingRouteContract("credit"),
             needId: "fund-remote-1",
-            parentPlanInstanceId:
-              "p1p4xezjcxov79rno40lq3f7rv",
+            parentPlanInstanceId: "p1p4xezjcxov79rno40lq3f7rv",
             driver: {
               kind: "contest",
               targetId: "r1",
@@ -1416,7 +1411,8 @@ describe("Runner core plan modules", () => {
     delete unprojected.economyProjection;
     const cardCredit = exactBasicCreditCandidate("card-credit");
     cardCredit.sourceKind = "card";
-    cardCredit.sourceDefinitionId = syntheticCardDefinitionId("test-card-credit");
+    cardCredit.sourceDefinitionId =
+      syntheticCardDefinitionId("test-card-credit");
     cardCredit.economyProjection = {
       ...cardCredit.economyProjection!,
       source: "unknown",
@@ -2280,11 +2276,7 @@ describe("Runner core plan modules", () => {
 
   it("forgoes restricted run capacity when the required hand buffer cannot be built", () => {
     const defense = coreModule("runner.defense_and_recovery");
-    const endTurn = candidate(
-      "r9",
-      "end_turn",
-      "turn_flow.end_turn",
-    );
+    const endTurn = candidate("r9", "end_turn", "turn_flow.end_turn");
     endTurn.sourceKind = "game_rule";
     const run = candidate("runner.run.rd", "start_run", "run.start");
     const runnerContext = context([run, endTurn], {
@@ -2325,11 +2317,7 @@ describe("Runner core plan modules", () => {
   it("offers empty-Stack turn completion only after all voluntary routes are owner-rejected", () => {
     const defense = coreModule("runner.defense_and_recovery");
     const credit = candidate("rb");
-    const endTurn = candidate(
-      "r9",
-      "end_turn",
-      "turn_flow.end_turn",
-    );
+    const endTurn = candidate("r9", "end_turn", "turn_flow.end_turn");
     endTurn.sourceKind = "game_rule";
     const runnerContext = context([credit, endTurn], {
       defense: { forgoExhaustedStandardCapacity: true },
@@ -2379,11 +2367,7 @@ describe("Runner core plan modules", () => {
     const defense = coreModule("runner.defense_and_recovery");
     const credit = candidate("rb");
     const run = candidate("runner.run.rd", "start_run", "run.start");
-    const endTurn = candidate(
-      "r9",
-      "end_turn",
-      "turn_flow.end_turn",
-    );
+    const endTurn = candidate("r9", "end_turn", "turn_flow.end_turn");
     endTurn.sourceKind = "game_rule";
     const runnerContext = context([credit, run, endTurn], {
       defense: {
@@ -2583,6 +2567,8 @@ function installedCardLiquidationInput(params: {
       },
     ],
     playerView: {
+      rulesFormatId: "unlimited",
+      rulesFormatRevision: "classic-2026-12-06",
       stateVersion: 42,
       timingPoint: "runner_action.main",
       pendingChoice: {
@@ -2759,6 +2745,8 @@ function context(
         };
       }),
       playerView: {
+        rulesFormatId: "unlimited",
+        rulesFormatRevision: "classic-2026-12-06",
         stateVersion: 10,
         timingPoint: "runner_action.main",
         own: { credits: 0, clicks: 0, gripOrHq: [], maxHandSize: 5 },
@@ -2776,9 +2764,10 @@ function candidate(
   semanticActionType = "economy.gain_credit",
   sourceDefinition?: number | string,
 ): ActionSemanticCandidate {
-  const sourceDefinitionId = typeof sourceDefinition === "string"
-    ? syntheticCardDefinitionId(sourceDefinition)
-    : sourceDefinition;
+  const sourceDefinitionId =
+    typeof sourceDefinition === "string"
+      ? syntheticCardDefinitionId(sourceDefinition)
+      : sourceDefinition;
   return {
     actionId,
     actionType,

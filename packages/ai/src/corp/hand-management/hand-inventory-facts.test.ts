@@ -264,7 +264,9 @@ describe("Corp hand inventory facts", () => {
         actionDispositions: [],
       }),
     ).toBeUndefined();
-    expect(corpHandDuplicateCount(runner, syntheticCardDefinitionId("runner-card"))).toBe(0);
+    expect(
+      corpHandDuplicateCount(runner, syntheticCardDefinitionId("runner-card")),
+    ).toBe(0);
     expect(corpHandPressureAssessment(runner)).toMatchObject({
       handSize: 1,
       maximumHandSize: 5,
@@ -303,6 +305,8 @@ function corpInput(
     actionNumber: 1,
     eventTail: [],
     playerView: {
+      rulesFormatId: "unlimited",
+      rulesFormatRevision: "classic-2026-12-06",
       matchId: "match",
       stateVersion: 10,
       timingPoint: "corp_action.main",

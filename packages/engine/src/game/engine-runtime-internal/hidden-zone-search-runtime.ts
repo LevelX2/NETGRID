@@ -174,11 +174,7 @@ export function createHiddenZoneSearchRuntime(
     if (!state.runner.stack.includes(cardId)) return false;
     const definition = deps.definitionFor(state, cardId);
     if (definition.type !== "program") return false;
-    if (
-      deps.isUniqueCard(definition) &&
-      deps.hasInstalledUniqueCardDefinition(state, "runner", definition.id)
-    )
-      return false;
+
     if (
       deps.availableRunnerProgramInstallCredits(state) <
       (definition.installCost ?? 0)
@@ -224,11 +220,7 @@ export function createHiddenZoneSearchRuntime(
     if (!zoneIds.includes(cardId)) return false;
     const definition = deps.definitionFor(state, cardId);
     if (definition.type !== "program") return false;
-    if (
-      deps.isUniqueCard(definition) &&
-      deps.hasInstalledUniqueCardDefinition(state, "runner", definition.id)
-    )
-      return false;
+
     if (
       installCost === "normal" &&
       deps.availableRunnerProgramInstallCredits(state) <
@@ -332,14 +324,7 @@ export function createHiddenZoneSearchRuntime(
         options.typeError ??
           "Die temporaere Programminstallation darf nur Programme installieren.",
       );
-    if (
-      (options.checkUnique ?? true) &&
-      deps.isUniqueCard(definition) &&
-      deps.hasInstalledUniqueCardDefinition(state, "runner", definition.id)
-    )
-      throw new Error(
-        "Eine Unique-Karte mit diesem Namen ist bereits installiert.",
-      );
+
     if (
       state.runner.memoryUsed + (definition.memoryCost ?? 0) >
       deps.runnerMemoryLimit(state)

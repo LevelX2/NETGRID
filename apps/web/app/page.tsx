@@ -1,4 +1,11 @@
 "use client";
+import {
+  DEFAULT_RULES_FORMAT,
+  RULES_FORMAT_PRESENTATION,
+  isRulesFormatId,
+  type RulesFormatId,
+} from "@netgrid/shared";
+import { useDeckFormatReports } from "../features/decks/use-deck-format-reports";
 
 import { importDeck } from "@netgrid/decks";
 import { type SelectionId } from "../lib/presented-player-view";
@@ -65,7 +72,30 @@ import type {
   MouseEvent as ReactMouseEvent,
   ReactNode,
 } from "react";
-import type { ApiClientGameMode, ApiCreateMatchResponse, ApiGameResultSummary, ApiJoinMatchResponse, ApiLifecycleResultSummary, ApiLobbyParticipantPayload, ApiLobbyPayload, ApiMatchCardPool, ApiMatchStartLobbyPayload, ApiMatchStatus, ApiRecentResultEntry, ApiSeriesResultSummary, ApiServerMessage, ApiSidePayload, ApiUserErrorPayload, MatchEventId, PublicGameEvent, Side, TraceRulesProfile, VisibleCard, VisibleRunnerPaymentSupportAbility, Winner } from "@netgrid/shared";
+import type {
+  ApiClientGameMode,
+  ApiCreateMatchResponse,
+  ApiGameResultSummary,
+  ApiJoinMatchResponse,
+  ApiLifecycleResultSummary,
+  ApiLobbyParticipantPayload,
+  ApiLobbyPayload,
+  ApiMatchCardPool,
+  ApiMatchStartLobbyPayload,
+  ApiMatchStatus,
+  ApiRecentResultEntry,
+  ApiSeriesResultSummary,
+  ApiServerMessage,
+  ApiSidePayload,
+  ApiUserErrorPayload,
+  MatchEventId,
+  PublicGameEvent,
+  Side,
+  TraceRulesProfile,
+  VisibleCard,
+  VisibleRunnerPaymentSupportAbility,
+  Winner,
+} from "@netgrid/shared";
 import type { LegalAction, PlayerView } from "../lib/presented-player-view";
 import {
   isApiUserErrorCode,
@@ -172,10 +202,7 @@ import {
   type PlayMode,
 } from "./match-start";
 import { isHumanVsAiMatchMode } from "./match-deck-details";
-import {
-  matchTimerDecisionKey,
-  matchTimerScopeLabel,
-} from "./match-timer-ui";
+import { matchTimerDecisionKey, matchTimerScopeLabel } from "./match-timer-ui";
 import {
   parseMatchStartSettingsFromStorage,
   serializeMatchStartSettingsForStorage,
@@ -620,6 +647,7 @@ export default function Page() {
   const noticeT = useTranslations("Notices");
   const deckIssueT = useTranslations("Decks.issues");
   const deckValidationT = useTranslations("Decks.validation");
+  const deckFormatsT = useTranslations("Decks.formats");
   const navigationT = useTranslations("AppShell.navigation");
   const chronicleT = useTranslations("Chronicle");
   const catalogT = useTranslations("Catalog");
@@ -641,6 +669,8 @@ export default function Page() {
     useState<HumanSideSelection>("random");
   const [humanAiSideSelection, setHumanAiSideSelection] =
     useState<HumanAiSideSelection>("random");
+  const [rulesFormatId, setRulesFormatId] =
+    useState<RulesFormatId>(DEFAULT_RULES_FORMAT);
   const [matchFormat, setMatchFormat] = useState<MatchFormat>("rules_match");
   const [seriesGamesPlanned, setSeriesGamesPlanned] =
     useState<MatchStartSeriesGames>(2);
@@ -700,7 +730,7 @@ export default function Page() {
         matchId: string;
         token: string;
       } & (
-        | { cardPool: ApiMatchCardPool }
+        | { cardPool: ApiMatchCardPool; rulesFormatId: RulesFormatId }
         | { error: { owner: string; code: string } }
       ))
     | null
@@ -711,6 +741,12 @@ export default function Page() {
     joinCardPoolState.matchId === joinMatchId.trim() &&
     joinCardPoolState.token === joinToken.trim()
       ? joinCardPoolState.cardPool
+      : undefined;
+  const joinRulesFormat =
+    joinCardPool !== undefined &&
+    joinCardPoolState &&
+    "rulesFormatId" in joinCardPoolState
+      ? joinCardPoolState.rulesFormatId
       : undefined;
   const [isPublic, setIsPublic] = useState(true);
   const [openLanMatches, setOpenLanMatches] = useState<PublicMatchEntry[]>([]);
@@ -1040,7 +1076,9 @@ export default function Page() {
     null,
   );
   const lastCueSoundIdRef = useRef<string | null>(null);
-  const lastSeenAccessPresentationEventIdRef = useRef<MatchEventId | null>(null);
+  const lastSeenAccessPresentationEventIdRef = useRef<MatchEventId | null>(
+    null,
+  );
   const lastSeenExposeHighlightEventIdRef = useRef<MatchEventId | null>(null);
   const exposedCardHighlightTimerRef = useRef<ReturnType<
     typeof setTimeout
@@ -1163,7 +1201,8 @@ export default function Page() {
     session,
     connectionState: connection,
     playerClockPresenceEnabled:
-      payload?.matchStatus === "active" && payload.playerClock?.pausesWhenHidden === true,
+      payload?.matchStatus === "active" &&
+      payload.playerClock?.pausesWhenHidden === true,
     onMessage: applyServerMessage,
     setConnection,
     setNotice,
@@ -1209,40 +1248,41 @@ export default function Page() {
   }, [lobby]);
 
   useEffect(() => {
-    // The pool is immutable for this invitation, including after leaving its lobby.
-    if (mode !== "join" || session || joinCardPool !== undefined) return;
-    const matchId = joinMatchId.trim();
-    const token = joinToken.trim();
+    if (mode !== "join" || session) return;
+    const matchId = joinMatchId.trim(),
+      token = joinToken.trim();
     setJoinCardPoolState(null);
     if (!matchId) return;
-    setNotice("");
     const controller = new AbortController();
-    let cancelled = false;
-    const timer = window.setTimeout(() => {
+    const refresh = () => {
       void fetchJoinCardPool(matchId, token, controller.signal)
-        .then((cardPool) => {
-          if (!cancelled) setJoinCardPoolState({ matchId, token, cardPool });
+        .then((context) => {
+          if (!controller.signal.aborted)
+            setJoinCardPoolState({ matchId, token, ...context });
         })
         .catch((error: unknown) => {
-          if (cancelled) return;
-          const code =
-            error instanceof JoinCardPoolError
-              ? error.code
-              : "join_info_request_failed";
-          setJoinCardPoolState({
-            matchId,
-            token,
-            error: { owner: "match_join_info", code },
-          });
-          setNotice(localizedUserError({ code }));
+          if (!controller.signal.aborted)
+            setJoinCardPoolState({
+              matchId,
+              token,
+              error: {
+                owner: "match_join_info",
+                code:
+                  error instanceof JoinCardPoolError
+                    ? error.code
+                    : "join_info_request_failed",
+              },
+            });
         });
-    }, 150);
-    return () => {
-      cancelled = true;
-      window.clearTimeout(timer);
-      controller.abort();
     };
-  }, [mode, session?.matchId, joinMatchId, joinToken, joinCardPool]);
+    const timer = window.setTimeout(refresh, 200);
+    const interval = window.setInterval(refresh, 5000);
+    return () => {
+      controller.abort();
+      window.clearTimeout(timer);
+      window.clearInterval(interval);
+    };
+  }, [mode, session?.matchId, joinMatchId, joinToken]);
 
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
@@ -1273,6 +1313,8 @@ export default function Page() {
         setHumanSideSelection(storedMatchStartSettings.humanSideSelection);
       if (storedMatchStartSettings.humanAiSideSelection)
         setHumanAiSideSelection(storedMatchStartSettings.humanAiSideSelection);
+      if (storedMatchStartSettings.rulesFormatId)
+        setRulesFormatId(storedMatchStartSettings.rulesFormatId);
       if (storedMatchStartSettings.matchFormat)
         setMatchFormat(storedMatchStartSettings.matchFormat);
       if (storedMatchStartSettings.seriesGamesPlanned)
@@ -1921,6 +1963,7 @@ export default function Page() {
         humanSideSelection,
         humanAiSideSelection,
         matchFormat,
+        rulesFormatId,
         seriesGamesPlanned,
         matchCardPool,
         traceRulesProfile,
@@ -1953,6 +1996,7 @@ export default function Page() {
     humanSideSelection,
     humanAiSideSelection,
     matchFormat,
+    rulesFormatId,
     seriesGamesPlanned,
     matchCardPool,
     traceRulesProfile,
@@ -2053,7 +2097,9 @@ export default function Page() {
       : null;
   const activeDiscardOptionIds = useMemo(
     () =>
-      new Set<SelectionId>(activeDiscardChoice?.options.map((option) => option.id) ?? []),
+      new Set<SelectionId>(
+        activeDiscardChoice?.options.map((option) => option.id) ?? [],
+      ),
     [activeDiscardChoice],
   );
   const currentDiscardChoiceSelection = discardChoiceSelection;
@@ -2120,21 +2166,27 @@ export default function Page() {
       ),
     [presentationCards],
   );
-  const selectionCardPool = mode === "join" ? joinCardPool : matchCardPool;
-  const runnerSnapshots = deckSnapshots.filter(
-    (snapshot) =>
-      selectionCardPool !== undefined &&
-      snapshot.side === "runner" &&
-      snapshot.validation.ok &&
-      snapshotAllowedForMatchCardPool(snapshot, selectionCardPool, cardSetsById),
+  const selectionCardPool =
+    lobby?.startLobby?.cardPool ??
+    (mode === "join" ? joinCardPool : matchCardPool);
+  const selectionRulesFormat =
+    lobby?.startLobby?.rulesFormatId ??
+    (mode === "join" ? joinRulesFormat : rulesFormatId);
+  const formatInputs = [...deckSnapshots, ...localDecks];
+  const formatComparison = useDeckFormatReports(
+    formatInputs,
+    selectionCardPool,
   );
-  const corpSnapshots = deckSnapshots.filter(
-    (snapshot) =>
-      selectionCardPool !== undefined &&
-      snapshot.side === "corp" &&
-      snapshot.validation.ok &&
-      snapshotAllowedForMatchCardPool(snapshot, selectionCardPool, cardSetsById),
-  );
+  const withFormats = <T extends (typeof formatInputs)[number]>(deck: T) => {
+    const formatReports = formatComparison.reportsFor(deck);
+    return { ...deck, ...(formatReports ? { formatReports } : {}) };
+  };
+  const runnerSnapshots = deckSnapshots
+    .filter((snapshot) => snapshot.side === "runner")
+    .map(withFormats);
+  const corpSnapshots = deckSnapshots
+    .filter((snapshot) => snapshot.side === "corp")
+    .map(withFormats);
   const runnerDeckSlotSnapshots = attachStandardDeckGuides(
     runnerSnapshots,
     standardDecks,
@@ -2143,15 +2195,7 @@ export default function Page() {
     corpSnapshots,
     standardDecks,
   );
-  const matchStartLocalDecks = localDecks.filter(
-    (deck) =>
-      selectionCardPool !== undefined &&
-      editableDeckAllowedForMatchCardPool(
-        deck,
-        selectionCardPool,
-        cardSetsById,
-      ),
-  );
+  const matchStartLocalDecks = localDecks.map(withFormats);
   const selectedRunnerSnapshot =
     runnerSnapshots.find(
       (snapshot) => snapshot.deckSnapshotId === selectedRunnerSnapshotId,
@@ -2197,6 +2241,7 @@ export default function Page() {
       humanSideSelection,
       humanAiSideSelection,
       matchFormat,
+      rulesFormatId,
       seriesGamesPlanned,
       matchCardPool,
       traceRulesProfile,
@@ -2226,6 +2271,7 @@ export default function Page() {
     setHumanSideSelection("random");
     setHumanAiSideSelection("random");
     setMatchFormat("rules_match");
+    setRulesFormatId(DEFAULT_RULES_FORMAT);
     setSeriesGamesPlanned(2);
     setMatchCardPool("originalset");
     setTraceRulesProfile("modern_open");
@@ -2296,9 +2342,7 @@ export default function Page() {
     const standard = deckSnapshots.find(
       (snapshot) =>
         snapshot.sourceDeckId === selection.standardDeckId &&
-        snapshot.side === side &&
-        snapshot.validation.ok &&
-        snapshotAllowedForMatchCardPool(snapshot, cardPool, cardSetsById),
+        snapshot.side === side,
     );
     if (side === "runner") {
       setRunnerDeckSource("snapshot");
@@ -2317,6 +2361,7 @@ export default function Page() {
     setHumanSideSelection(preferences.humanSideSelection);
     setHumanAiSideSelection(preferences.humanAiSideSelection);
     setMatchFormat(preferences.matchFormat);
+    setRulesFormatId(preferences.rulesFormatId);
     setSeriesGamesPlanned(preferences.seriesGamesPlanned);
     setMatchCardPool(preferences.matchCardPool);
     setTraceRulesProfile(preferences.traceRulesProfile ?? "modern_open");
@@ -2370,14 +2415,6 @@ export default function Page() {
           const invalidSlots = new Set(response.invalidDeckSlots);
           if (!applied.runnerDeckUsable) invalidSlots.add("runner");
           if (!applied.corpDeckUsable) invalidSlots.add("corp");
-          if (invalidSlots.has("runner")) {
-            setRunnerDeckSource("snapshot");
-            setSelectedRunnerSnapshotId("");
-          }
-          if (invalidSlots.has("corp")) {
-            setCorpDeckSource("snapshot");
-            setSelectedCorpSnapshotId("");
-          }
           if (invalidSlots.size > 0)
             setNotice(noticeT("savedDeckSelectionInvalid"));
         }
@@ -2475,6 +2512,7 @@ export default function Page() {
     if (stored.humanAiSideSelection)
       setHumanAiSideSelection(stored.humanAiSideSelection);
     if (stored.matchFormat) setMatchFormat(stored.matchFormat);
+    if (stored.rulesFormatId) setRulesFormatId(stored.rulesFormatId);
     if (stored.seriesGamesPlanned)
       setSeriesGamesPlanned(stored.seriesGamesPlanned);
     if (stored.matchCardPool) setMatchCardPool(stored.matchCardPool);
@@ -2620,6 +2658,7 @@ export default function Page() {
     aiDeckPolicy,
     testSetupMode,
   }).concat(
+    RULES_FORMAT_PRESENTATION[rulesFormatId].name,
     gameMode !== "ai_vs_ai" && playerClockMode === "player_clock"
       ? [
           noticeT("playerTime", {
@@ -2641,6 +2680,74 @@ export default function Page() {
     aiDeckPolicy,
     testSetupMode,
   });
+  const slotNeedsAi = (side: Side, secondary = false) =>
+    mode !== "join" &&
+    (gameMode === "ai_vs_ai" ||
+      (hasAiOpponent &&
+        (secondary ||
+          (!useSecondaryDeckSlots &&
+            aiDeckPolicyUsesPrimaryDeckSlots &&
+            (humanAiSideSelection === "random" ||
+              humanAiSideSelection !== side)))));
+  const slotEligible = (
+    side: Side,
+    source: DeckSlotSource,
+    snapshotId: string,
+    localId: string,
+    secondary = false,
+  ) => {
+    if (!selectionRulesFormat || selectionCardPool === undefined) return false;
+    const fits = (deck: (typeof formatInputs)[number]) => {
+      const report = formatComparison
+        .reportsFor(deck)
+        ?.find((entry) => entry.rulesFormatId === selectionRulesFormat);
+      return Boolean(
+        report?.playable &&
+        (!slotNeedsAi(side, secondary) || report.aiPlayable),
+      );
+    };
+    const snapshots = side === "runner" ? runnerSnapshots : corpSnapshots;
+    if (source === "random_standard") return snapshots.some(fits);
+    const deck =
+      source === "local"
+        ? localDecks.find(
+            (entry) => entry.deckId === localId && entry.side === side,
+          )
+        : snapshots.find((entry) => entry.deckSnapshotId === snapshotId);
+    return Boolean(deck && fits(deck));
+  };
+  const primaryDecksEligible =
+    slotEligible(
+      "runner",
+      runnerDeckSource,
+      selectedRunnerSnapshotId,
+      selectedRunnerLocalDeckId,
+    ) &&
+    slotEligible(
+      "corp",
+      corpDeckSource,
+      selectedCorpSnapshotId,
+      selectedCorpLocalDeckId,
+    );
+  const secondaryDecksEligible =
+    slotEligible(
+      "runner",
+      participantBRunnerDeckSource,
+      selectedParticipantBRunnerSnapshotId,
+      selectedParticipantBRunnerLocalDeckId,
+      true,
+    ) &&
+    slotEligible(
+      "corp",
+      participantBCorpDeckSource,
+      selectedParticipantBCorpSnapshotId,
+      selectedParticipantBCorpLocalDeckId,
+      true,
+    );
+  const deckSelectionInvalid =
+    ((gameMode !== "ai_vs_ai" || aiDeckPolicyUsesPrimaryDeckSlots) &&
+      !primaryDecksEligible) ||
+    (useSecondaryDeckSlots && !secondaryDecksEligible);
   const standardDeckCatalogBlocksStart = standardDeckCatalogBlocksSources(
     standardDeckCatalogState,
     [
@@ -2664,6 +2771,8 @@ export default function Page() {
     openLanJoinableIds.has(joinMatchIdTrimmed);
   const canSubmitJoin =
     joinCardPool !== undefined &&
+    joinRulesFormat !== undefined &&
+    secondaryDecksEligible &&
     joinMatchIdTrimmed.length > 0 &&
     (joinTokenTrimmed.length > 0 || canJoinViaOpenLan);
   const visibleDeckMetadataEntries =
@@ -2919,8 +3028,7 @@ export default function Page() {
       });
     }
     if (isSingleInstalledCorpExposeChoice(activeFieldCardChoice)) {
-      const disabled =
-        actionInputDisabled || !activeFieldCardChoiceAction;
+      const disabled = actionInputDisabled || !activeFieldCardChoiceAction;
       const submitExposeTarget = () => {
         if (!activeFieldCardChoice || !activeFieldCardChoiceAction) return;
         submitChoiceOptions(
@@ -3143,9 +3251,7 @@ export default function Page() {
     ? null
     : currentDamageImpact;
   const accessOutcomeAwaitingConfirmation = Boolean(
-    showAccessReveal &&
-    accessReveal?.kind === "access" &&
-    accessReveal.outcome,
+    showAccessReveal && accessReveal?.kind === "access" && accessReveal.outcome,
   );
   const exposeReviewEvent = payload
     ? retainedExposeReviewEvent(
@@ -3192,8 +3298,7 @@ export default function Page() {
   const actionCuePresentationBlocked =
     interactionPresentationBlocked || showAccessReveal;
   const manualAiAdvanceRequired =
-    localAiPacingMode === "manual" &&
-    aiTurnPresentation?.canAdvanceAi === true;
+    localAiPacingMode === "manual" && aiTurnPresentation?.canAdvanceAi === true;
   const manualAiCue =
     manualAiAdvanceRequired && currentActionCue?.source === "ai";
   const holdActionCue =
@@ -4255,6 +4360,10 @@ export default function Page() {
 
   const createMatch = async () => {
     setNotice("");
+    if (deckSelectionInvalid) {
+      setNotice(noticeT("deckNotReady"));
+      return;
+    }
     if (standardDeckCatalogBlocksStart) {
       setNotice(noticeT("standardDecksUnavailable"));
       return;
@@ -4312,6 +4421,7 @@ export default function Page() {
             ? { seriesGamesPlanned }
             : {}),
           cardPool: matchCardPool,
+          rulesFormatId,
           traceRulesProfile,
           agendaPointsToWin: effectiveAgendaTarget,
           playerClock:
@@ -4439,6 +4549,8 @@ export default function Page() {
   };
 
   async function matchDeckPayload(matchSeed: string) {
+    if (gameMode === "ai_vs_ai" && !aiDeckPolicyUsesPrimaryDeckSlots)
+      return { aiDeckPolicy };
     return buildMatchStartDeckPayload({
       playMode,
       matchFormat: effectiveStartMatchFormat,
@@ -4526,7 +4638,16 @@ export default function Page() {
       );
     if (selection.source === RANDOM_STANDARD_DECK_SOURCE) {
       const randomSnapshot = randomStandardSnapshotForSlot({
-        snapshots,
+        snapshots: snapshots.filter((snapshot) => {
+          const report = snapshot.formatReports?.find(
+            (entry) => entry.rulesFormatId === selectionRulesFormat,
+          );
+          return (
+            report?.playable &&
+            (!slotNeedsAi(side, slotKey.startsWith("participant_b")) ||
+              report.aiPlayable)
+          );
+        }),
         seed: randomSeed,
         slotKey,
       });
@@ -4551,6 +4672,16 @@ export default function Page() {
         ? { runnerDeckSnapshot: snapshot }
         : { corpDeckSnapshot: snapshot };
     }
+    const selected = snapshots.find(
+      (snapshot) => snapshot.deckSnapshotId === selection.snapshotId,
+    );
+    if (
+      !selected?.formatReports?.some(
+        (report) =>
+          report.rulesFormatId === selectionRulesFormat && report.playable,
+      )
+    )
+      throw new Error(noticeT("deckNotReady"));
     return side === "runner"
       ? { runnerDeckSnapshotId: selection.snapshotId }
       : { corpDeckSnapshotId: selection.snapshotId };
@@ -4980,7 +5111,9 @@ export default function Page() {
       !session ||
       !payload ||
       !isMatchOfferId(action.actionId) ||
-      !payload.playerView.legalActions.some((candidate) => candidate === action) ||
+      !payload.playerView.legalActions.some(
+        (candidate) => candidate === action,
+      ) ||
       !ensureSocketConnected()
     )
       return false;
@@ -5315,7 +5448,10 @@ export default function Page() {
     action: LegalAction,
     choiceId: SelectionId,
     selectedOptionIds: SelectionId[],
-    options: { confirmationAudio?: boolean; selectedOptionAmounts?: number[] } = {},
+    options: {
+      confirmationAudio?: boolean;
+      selectedOptionAmounts?: number[];
+    } = {},
   ): boolean => {
     if (
       !isMatchOfferId(choiceId) ||
@@ -5825,7 +5961,10 @@ export default function Page() {
     const templateIdentity = deckTemplates.find(
       (candidate) => candidate.side === side,
     )?.identityCardId;
-    const deckProfile = deckProfileForMatchCardPool(matchCardPool);
+    const deckProfile = deckProfileForMatchCardPool(
+      matchCardPool,
+      rulesFormatId,
+    );
     const deck: EditableDeck = {
       deckId: `local_${side}_${runtimeRandomId().slice(0, 8)}`,
       deckVersion: "0.6.0-local",
@@ -5886,7 +6025,10 @@ export default function Page() {
     commitDeckLibrary({ deck: selectedDeck }, noticeT("deckSaved"));
   };
 
-  const updateDeckCardQuantity = (cardId: import("@netgrid/shared").CardDefinitionId, quantity: number) => {
+  const updateDeckCardQuantity = (
+    cardId: import("@netgrid/shared").CardDefinitionId,
+    quantity: number,
+  ) => {
     if (!selectedDeck) return;
     const nextQuantity = Math.max(0, Math.floor(quantity));
     const existing = selectedDeck.cards.some(
@@ -5956,34 +6098,19 @@ export default function Page() {
       clearDeckValidation();
       return;
     }
-    commitDeckLibrary({ deckId: selectedLocalDeck.deckId }, noticeT("deckDeleted"));
+    commitDeckLibrary(
+      { deckId: selectedLocalDeck.deckId },
+      noticeT("deckDeleted"),
+    );
     clearDeckValidation();
   };
 
   const validateSelectedDeck = async () => {
     if (!selectedDeck) return;
-    if (accountSession.account) {
-      try {
-        setAccountDeckBusy(true);
-        const saved = await saveAccountDeck(selectedDeck);
-        const result = await snapshotAccountDeck(
-          saved.deckId,
-          accountSession.csrfToken,
-        );
-        setValidatedSnapshot(result.snapshot);
-        setDeckValidation(result.snapshot.validation);
-        setNotice(noticeT("personalDeckValidated"));
-      } catch {
-        setNotice(noticeT("deckNeedsCorrections"));
-      } finally {
-        setAccountDeckBusy(false);
-      }
-      return;
-    }
     const result = await fetch("/api/decks/validate", {
       method: "POST",
       headers: { "content-type": "application/json" },
-      body: JSON.stringify({ deck: selectedDeck }),
+      body: JSON.stringify({ deck: selectedDeck, snapshot: false }),
     }).then((response) => response.json() as Promise<DeckValidationResponse>);
     if (result.error) {
       setNotice(noticeT("deckNeedsCorrections"));
@@ -5996,16 +6123,21 @@ export default function Page() {
     );
   };
 
-  const useValidatedDeckForMatch = () => {
-    if (!validatedSnapshot) return;
-    if (validatedSnapshot.side === "runner") {
-      setRunnerLocalSnapshot(validatedSnapshot);
-    } else {
-      setCorpLocalSnapshot(validatedSnapshot);
+  const useValidatedDeckForMatch = async () => {
+    if (!selectedDeck) return;
+    try {
+      const snapshot = await validateDeckForMatch(selectedDeck);
+      setValidatedSnapshot(snapshot);
+      selectDeckForSide(selectedDeck);
+      setEntryTab("play");
+      setNotice(noticeT("snapshotForSetup"));
+    } catch (error) {
+      setNotice(
+        error instanceof Error
+          ? error.message
+          : noticeT("deckNeedsCorrections"),
+      );
     }
-    if (selectedDeck) selectDeckForSide(selectedDeck);
-    setEntryTab("play");
-    setNotice(noticeT("snapshotForSetup"));
   };
 
   const useValidatedDeckForNextMatch = () => {
@@ -6035,15 +6167,17 @@ export default function Page() {
     const { tableLayout, ...draft } = result.deck;
     const imported: EditableDeck = {
       ...draft,
-      ...(tableLayout ? {
-        tableLayout: {
-          ...tableLayout,
-          piles: tableLayout.piles.map((pile) => ({
-            ...pile,
-            sortMode: normalizeDeckTablePileSortMode(pile.sortMode),
-          })),
-        },
-      } : {}),
+      ...(tableLayout
+        ? {
+            tableLayout: {
+              ...tableLayout,
+              piles: tableLayout.piles.map((pile) => ({
+                ...pile,
+                sortMode: normalizeDeckTablePileSortMode(pile.sortMode),
+              })),
+            },
+          }
+        : {}),
     };
     if (accountSession.account) {
       setAccountDeckBusy(true);
@@ -6130,11 +6264,14 @@ export default function Page() {
           if (saved?.deckId !== change.deck.deckId)
             throw new Error("deck_library_save_response_invalid");
           const submittedFingerprint = deckFingerprint(change.deck);
-          setLocalDecks((current) => current.map((deck) =>
-            deck.deckId === saved.deckId && deckFingerprint(deck) === submittedFingerprint
-              ? saved
-              : deck,
-          ));
+          setLocalDecks((current) =>
+            current.map((deck) =>
+              deck.deckId === saved.deckId &&
+              deckFingerprint(deck) === submittedFingerprint
+                ? saved
+                : deck,
+            ),
+          );
           setSavedDeckFingerprints((current) => ({
             ...current,
             [saved.deckId]: deckFingerprint(saved),
@@ -6143,22 +6280,30 @@ export default function Page() {
           const { deckId } = change;
           if (result.deckId !== deckId)
             throw new Error("deck_library_delete_response_invalid");
-          setLocalDecks((current) => current.filter((deck) => deck.deckId !== deckId));
+          setLocalDecks((current) =>
+            current.filter((deck) => deck.deckId !== deckId),
+          );
           setSavedDeckFingerprints((current) => {
             const next = { ...current };
             delete next[deckId];
             return next;
           });
-          setSelectedLocalDeckId((current) => current === deckId
-            ? (localDecks.find((deck) => deck.deckId !== deckId)?.deckId ?? null)
-            : current,
+          setSelectedLocalDeckId((current) =>
+            current === deckId
+              ? (localDecks.find((deck) => deck.deckId !== deckId)?.deckId ??
+                null)
+              : current,
           );
         }
         setDeckLibraryStoragePath(result.storagePath);
         setNotice(successNotice);
       } catch {
         if (!deckLibraryAccountIdRef.current)
-          setNotice(noticeT("deck" in change ? "localDeckSaveFailed" : "deckDeleteFailed"));
+          setNotice(
+            noticeT(
+              "deck" in change ? "localDeckSaveFailed" : "deckDeleteFailed",
+            ),
+          );
       }
     });
   }
@@ -6210,26 +6355,14 @@ export default function Page() {
   ): Promise<DeckSnapshot> {
     if (selectionCardPool === undefined)
       throw new JoinCardPoolError("join_info_card_pool_missing");
-    if (accountSession.account) {
-      const current = accountDeckRecords.find(
-        (record) => record.cloudDeckId === deck.deckId,
-      );
-      if (!current) throw new Error(noticeT("personalDeckNotFound"));
-      let savedDeck = deck;
-      if (deckFingerprint(deck) !== savedDeckFingerprints[deck.deckId])
-        savedDeck = await saveAccountDeck(deck);
-      const result = await snapshotAccountDeck(
-        savedDeck.deckId,
-        accountSession.csrfToken,
-      );
-      if (deck.side === "runner") setRunnerLocalSnapshot(result.snapshot);
-      else setCorpLocalSnapshot(result.snapshot);
-      return result.snapshot;
-    }
     const result = await fetch("/api/decks/validate", {
       method: "POST",
       headers: { "content-type": "application/json" },
-      body: JSON.stringify({ deck, matchCardPool: selectionCardPool }),
+      body: JSON.stringify({
+        deck,
+        matchCardPool: selectionCardPool,
+        rulesFormatId: selectionRulesFormat,
+      }),
     }).then((response) => response.json() as Promise<DeckValidationResponse>);
     if (result.error) throw new Error(result.error.message);
     if (!result.validation.ok || !result.snapshot) {
@@ -6522,6 +6655,11 @@ export default function Page() {
                   </nav>
                   {session && lobby ? (
                     <StartLobbyPanel
+                      onRulesFormat={(rulesFormatId) =>
+                        sendSocketMessage("set_lobby_rules_format", {
+                          rulesFormatId,
+                        })
+                      }
                       lobby={lobby}
                       joinUrl={session.joinUrl}
                       chatText={lobbyChatText}
@@ -6573,6 +6711,12 @@ export default function Page() {
                           ) : null}
                         </div>
 
+                        {formatComparison.error ? (
+                          <p className="error" role="alert">
+                            {deckFormatsT("error")}{" "}
+                            <code>{formatComparison.error}</code>
+                          </p>
+                        ) : null}
                         {activeStartTab === "resume" ? (
                           <MatchResumePanel
                             showingSessionRecovery={showingSessionRecovery}
@@ -6593,6 +6737,9 @@ export default function Page() {
                         ) : activeStartTab === "host" ? (
                           <>
                             <MatchHostConsole
+                              deckSelectionInvalid={deckSelectionInvalid}
+                              rulesFormatId={rulesFormatId}
+                              onRulesFormat={setRulesFormatId}
                               playMode={playMode}
                               matchFormat={effectiveStartMatchFormat}
                               seriesGamesPlanned={seriesGamesPlanned}
@@ -6754,6 +6901,7 @@ export default function Page() {
                           </>
                         ) : (
                           <MatchJoinConsole
+                            rulesFormatId={selectionRulesFormat}
                             joinMatchIdTrimmed={joinMatchIdTrimmed}
                             joinTokenTrimmed={joinTokenTrimmed}
                             joinLinkInput={joinLinkInput}
@@ -7032,414 +7180,268 @@ export default function Page() {
             <IceCounterRepairSelectionContext.Provider
               value={iceCounterRepairSelection}
             >
-            <TurnStartOrderPreferencesContext.Provider
-              value={turnStartOrderSettings}
-            >
-            <main className={activeMatchClassName} data-theme={colorScheme}>
-              <TurnStartOrderStorageError settings={turnStartOrderSettings} />
-              {audioLabEnabled ? (
-                <AudioLab
-                  audioEnabled={audioEnabled}
-                  audioVolume={audioVolume}
-                  onAudioEnabled={updateAudioEnabled}
-                  onAudioVolume={setAudioVolume}
-                />
-              ) : null}
-              {matchStartLogoMatchId ? (
-                <div
-                  className="matchStartLogoOverlay"
-                  role="status"
-                  aria-label="Match startet"
-                  data-testid="match-start-logo-overlay"
-                >
-                  <div className="matchStartLogoLockup">
-                    <img
-                      className="matchStartLogoIcon"
-                      src={APP_ICON_SRC}
-                      alt=""
-                    />
-                    <img
-                      className="matchStartLogoWordmark"
-                      src={APP_WORDMARK_SRC}
-                      alt=""
-                    />
-                  </div>
-                </div>
-              ) : null}
-              <ActiveMatchChrome topbarHeight={topbarHeightPx}>
-                <ActiveMatchTopbar
-                  topbarRef={topbarRef}
-                  appName={APP_NAME}
-                  appStatusLabel={APP_STATUS_LABEL}
-                  appIconSrc={APP_ICON_SRC}
-                  appWordmarkSrc={APP_WORDMARK_SRC}
-                  statusText={statusText}
-                  connection={connection}
-                  workspace={activeMatchWorkspace}
-                  activeMatchIsGame={activeMatchIsGame}
-                  undoPanelOpen={undoPanelOpen}
-                  pendingUndo={payload.pendingUndo}
-                  canReconnect={canReconnect}
-                  matchDetailsOpen={matchDetailsOpen}
-                  canStartNextSeriesGame={canStartNextSeriesGame}
-                  seriesTransitioning={seriesTransitioning}
-                  canReturnToStart={canReturnToStart}
-                  canForfeit={canForfeit}
-                  canCancelSimulation={canCancelSimulation}
-                  rightRailCollapsed={rightRailCollapsed}
-                  chronicleWidth={chronicleWidth}
-                  rightRailToggleDisabled={chronicleWidthPreference.disabled}
-                  canRequestHumanAiAdvice={canRequestHumanAiDecisionPreview}
-                  canOpenDeckGuide={Boolean(activeStandardDeckGuide)}
-                  humanAiAdvice={humanAiAdvice}
-                  humanAiAdviceError={aiDecisionDebugPreviewError}
-                  humanAiAdviceLoading={aiDecisionDebugPreviewLoading}
-                  onWorkspace={setActiveMatchWorkspace}
-                  onToggleUndoPanel={() => setUndoPanelOpen((open) => !open)}
-                  onReconnect={reconnect}
-                  onToggleMatchDetails={() =>
-                    setMatchDetailsOpen((open) => !open)
-                  }
-                  onStartNextSeriesGame={startNextSeriesGame}
-                  onLeaveMatch={returnToStartFromGame}
-                  onRequestForfeitMatch={requestForfeitMatch}
-                  onRequestCancelSimulation={requestCancelSimulation}
-                  onToggleRightRail={chronicleWidthPreference.cycle}
-                  onRequestHumanAiAdvice={() =>
-                    void requestHumanAiDecisionPreview()
-                  }
-                  onOpenDeckGuide={() => setMatchDeckGuideOpen(true)}
-                  onCloseHumanAiAdvice={() => {
-                    setAiDecisionDebugPreview(null);
-                    setAiDecisionDebugPreviewError("");
-                    setAiDecisionDebugPreviewLoading(false);
-                  }}
-                />
-                {activeMatchIsGame && activeView ? (
-                  <ActiveMatchResourceStrip
-                    ref={resourceStripRef}
-                    view={activeView}
-                    agendaPointsToWin={effectiveAgendaTarget}
-                    actionCapacities={actionSlotCapacities}
-                    ariaHidden={!resourceStripVisible}
-                    observerMode={isAiVsAiMatch}
+              <TurnStartOrderPreferencesContext.Provider
+                value={turnStartOrderSettings}
+              >
+                <main className={activeMatchClassName} data-theme={colorScheme}>
+                  <TurnStartOrderStorageError
+                    settings={turnStartOrderSettings}
                   />
-                ) : null}
-              </ActiveMatchChrome>
-
-              {matchDetailsOpen ? (
-                <div
-                  className="matchStrip matchDetailsStrip"
-                  id="match-details-strip"
-                >
-                  <dl
-                    className="matchDetailsFields"
-                    aria-label={gameT("activeGameStatus")}
-                  >
-                    <div>
-                      <dt>{gameT("status")}</dt>
-                      <dd>{payload.matchStatus}</dd>
-                    </div>
-                    <div>
-                      <dt>{gameT("match")}</dt>
-                      <dd>{payload.matchId}</dd>
-                    </div>
-                    <div>
-                      <dt>{gameT("opponent")}</dt>
-                      <dd>
-                        {opponentDisplayName ??
-                          sideLabel(payload.opponentStatus.side)}
-                      </dd>
-                    </div>
-                    {activeView.deckMetadata ? (
-                      <div>
-                        <dt>{gameT("ownDeck")}</dt>
-                        <dd>{activeView.deckMetadata.own.deckName}</dd>
-                      </div>
-                    ) : null}
-                    {activeView.deckMetadata && humanOpponentIsAi ? (
-                      <div>
-                        <dt>{gameT("aiDeck")}</dt>
-                        <dd>{activeView.deckMetadata.opponent.deckName}</dd>
-                      </div>
-                    ) : null}
-                    <div>
-                      <dt>{gameT("version")}</dt>
-                      <dd>{payload.matchVersion}</dd>
-                    </div>
-                    <div>
-                      <dt>{gameT("state")}</dt>
-                      <dd>{activeView.stateVersion}</dd>
-                    </div>
-                  </dl>
-                  {notice ? (
-                    <p className="matchStripNotice" role="status">
-                      {notice}
-                    </p>
+                  {audioLabEnabled ? (
+                    <AudioLab
+                      audioEnabled={audioEnabled}
+                      audioVolume={audioVolume}
+                      onAudioEnabled={updateAudioEnabled}
+                      onAudioVolume={setAudioVolume}
+                    />
                   ) : null}
-                </div>
-              ) : notice ? (
-                <div className="matchNotice" role="status" aria-live="polite">
-                  {notice}
-                </div>
-              ) : null}
-              <UndoPanel
-                open={undoPanelOpen}
-                pendingUndo={payload.pendingUndo}
-                undoNotice={undoNotice}
-                latestEventId={latestEventId}
-                connection={connection}
-                onRequest={requestUndo}
-                onResolve={resolveUndo}
-              />
-              {activeMatchIsGame ? (
-                <DamageImpactOverlay
-                  cue={standaloneDamageImpact}
-                  queued={damageImpactQueue.length}
-                  onDismiss={() => setCurrentDamageImpact(null)}
-                />
-              ) : null}
-              {activeMatchIsGame &&
-              !matchEnded &&
-              !actionCuePresentationBlocked ? (
-                <OpponentActionOverlay
-                  cue={currentActionCue}
-                  queued={actionCueQueue.length}
-                  position={cuePosition}
-                  cardDetailsById={catalogDetailsById}
-                  displayMode={cardDisplayMode}
-                  cueDisplayMode={actionCueDisplayMode}
-                  autoDismissMs={actionCueDurationMs}
-                  canAdvanceAi={Boolean(
-                    aiTurnPresentation?.canAdvanceAi &&
-                    connection === "online" &&
-                    !traceTagConfirmationRequired,
-                  )}
-                  manualAdvanceRequired={
-                    manualAiAdvanceRequired && connection === "online"
-                  }
-                  renderTitle={(cue) => {
-                    const titleCard = cue.cardDefinitionId
-                      ? (catalogDetailsById[cue.cardDefinitionId] ?? null)
-                      : null;
-                    return (
-                      <OpponentCueTitle
-                        cue={cue}
-                        card={titleCard}
-                        previewCard={
-                          titleCard
-                            ? visibleCardFromCatalogDetail(titleCard)
-                            : null
-                        }
-                        displayMode={cardDisplayMode}
-                        onFocusCard={focusCard}
-                      />
-                    );
-                  }}
-                  onPosition={setCuePosition}
-                  onDismiss={() => {
-                    if (currentActionCueId) dismissActionCue(currentActionCueId);
-                  }}
-                  onAdvanceAi={() => {
-                    dismissActionCueForAiAdvance();
-                    advanceAi(
-                      aiAdvanceRequestMode(localAiPacingMode, isAiVsAiMatch),
-                    );
-                  }}
-                />
-              ) : null}
-              {activeMatchIsGame && !matchEnded && activeView?.run ? (
-                <RunTimelineOverlay
-                  view={activeView}
-                  legalActions={payload.playerView.legalActions}
-                  runActions={runActions}
-                  cardDetailsById={catalogDetailsById}
-                  actionDisabled={actionInputDisabled}
-                  highlighted={activeCueHighlight?.kind === "run"}
-                  corpRunAutoPassActive={corpRunAutoPassActive}
-                  onAction={submitAction}
-                  onChoiceOption={submitChoiceOption}
-                  onCorpRunAutoPassEnabled={(enabled) => {
-                    setCorpRunAutoPassKey(
-                      enabled ? currentCorpRunAutoPassKey : null,
-                    );
-                    corpRunAutoPassSubmittedKeyRef.current = null;
-                  }}
-                />
-              ) : null}
-              {showFloatingActionPanel && activeView ? (
-                <FloatingActionPanelOverlay
-                  position={actionPanelOverlayPosition}
-                  onPosition={setActionPanelOverlayPosition}
-                  onDock={() => setActionPanelMode("docked")}
-                >
-                  <LegalActionsPanel
-                    view={activeView}
-                    primaryActions={floatingPanelPrimaryActions}
-                    contextualActions={floatingPanelContextualActions}
-                    selectedContext={selectedPanelContext}
-                    hasHiddenContextActions={
-                      floatingPanelHasHiddenContextActions
-                    }
-                    cardContextActive={selectedActionContext?.kind === "card"}
-                    hiddenContextHint={hiddenContextHint}
-                    actionCapacities={actionSlotCapacities}
-                    priorityWindowHoldEnabled={priorityWindowHoldEnabled}
-                    {...(aiTurnPresentation?.activeAiSide
-                      ? { activeAiSide: aiTurnPresentation.activeAiSide }
-                      : {})}
-                    disabled={actionInputDisabled}
-                    highlighted={hasDecisionCue}
-                    selectedDiscardOptionIds={selectedDiscardOptionIds}
-                    selectedFieldCardChoiceOptionIds={
-                      selectedFieldCardChoiceOptionIds
-                    }
-                    onAction={submitAction}
-                    onChoiceOption={submitChoiceOption}
-                    onChoiceOptions={submitChoiceOptions}
-                    onDiscardChoiceToggle={toggleDiscardOption}
-                    onFieldCardChoiceClear={clearFieldCardChoiceSelection}
-                    onPriorityWindowHoldEnabled={setPriorityWindowHoldEnabled}
-                    enrichCard={enrichCard}
-                    connection={connection}
-                    onClearContext={() => setSelectedActionContext(null)}
-                  />
-                </FloatingActionPanelOverlay>
-              ) : null}
-              {showAiDecisionDebugOverlay ? (
-                <FloatingAiDecisionDebugOverlay
-                  position={aiDecisionDebugOverlayPosition}
-                  status={aiDecisionDebugTrace ? "live" : aiDecisionDebugStatus}
-                  error={aiDecisionDebugError}
-                  trace={aiDecisionDebugTrace}
-                  turnPlanTrace={aiDecisionDebugTurnPlanTrace}
-                  traceCount={aiDecisionDebugTrace ? 1 : 0}
-                  onPosition={setAiDecisionDebugOverlayPosition}
-                  onClose={() => setAiDecisionDebugOverlayEnabled(false)}
-                />
-              ) : null}
-              {activeMatchIsGame ? (
-                <ScoredAgendaOverlay
-                  side="corp"
-                  cards={scoreAreaCardsBySide("corp")}
-                  agendaPoints={agendaPointsBySide("corp")}
-                  agendaPointsToWin={effectiveAgendaTarget}
-                  open={Boolean(scoreAreaOverlays.corp)}
-                  position={scoreAreaOverlayPositions.corp}
-                  cardDisplayMode={cardDisplayMode}
-                  enrichCard={enrichCard}
-                  cardActionsFor={cardActionsFor}
-                  actionDisabled={actionInputDisabled}
-                  selectedContext={selectedActionContext}
-                  onAction={submitAction}
-                  onFocus={focusCard}
-                  onActionContextSelect={selectActionCard}
-                  onClose={() =>
-                    setScoreAreaOverlays((value) => ({ ...value, corp: false }))
-                  }
-                  onPosition={(position) =>
-                    setScoreAreaOverlayPositions((value) => ({
-                      ...value,
-                      corp: position,
-                    }))
-                  }
-                />
-              ) : null}
-              {activeMatchIsGame ? (
-                <ScoredAgendaOverlay
-                  side="runner"
-                  cards={scoreAreaCardsBySide("runner")}
-                  agendaPoints={agendaPointsBySide("runner")}
-                  agendaPointsToWin={effectiveAgendaTarget}
-                  open={Boolean(scoreAreaOverlays.runner)}
-                  position={scoreAreaOverlayPositions.runner}
-                  cardDisplayMode={cardDisplayMode}
-                  enrichCard={enrichCard}
-                  cardActionsFor={cardActionsFor}
-                  actionDisabled={actionInputDisabled}
-                  selectedContext={selectedActionContext}
-                  onAction={submitAction}
-                  onFocus={focusCard}
-                  onActionContextSelect={selectActionCard}
-                  onClose={() =>
-                    setScoreAreaOverlays((value) => ({
-                      ...value,
-                      runner: false,
-                    }))
-                  }
-                  onPosition={(position) =>
-                    setScoreAreaOverlayPositions((value) => ({
-                      ...value,
-                      runner: position,
-                    }))
-                  }
-                />
-              ) : null}
-
-              {activeMatchIsGame ? (
-                <div
-                  className={`main chronicle-${chronicleWidth}${rightRailCollapsed ? " rightRailCollapsed" : ""}`}
-                  data-testid="active-game"
-                >
-                  <aside
-                    className="column panel sidePanel"
-                    ref={statusPanelsRef}
-                  >
-                    <OpponentPanel
-                      view={activeView}
-                      showResourceStats={resourceStripMode !== "on"}
-                      scoreAreaCards={scoreAreaCardsBySide(
-                        opponentSide(activeView.side),
-                      )}
-                      scoreAreaOpen={
-                        scoreAreaOverlays[opponentSide(activeView.side)]
+                  {matchStartLogoMatchId ? (
+                    <div
+                      className="matchStartLogoOverlay"
+                      role="status"
+                      aria-label="Match startet"
+                      data-testid="match-start-logo-overlay"
+                    >
+                      <div className="matchStartLogoLockup">
+                        <img
+                          className="matchStartLogoIcon"
+                          src={APP_ICON_SRC}
+                          alt=""
+                        />
+                        <img
+                          className="matchStartLogoWordmark"
+                          src={APP_WORDMARK_SRC}
+                          alt=""
+                        />
+                      </div>
+                    </div>
+                  ) : null}
+                  <ActiveMatchChrome topbarHeight={topbarHeightPx}>
+                    <ActiveMatchTopbar
+                      topbarRef={topbarRef}
+                      appName={APP_NAME}
+                      appStatusLabel={APP_STATUS_LABEL}
+                      appIconSrc={APP_ICON_SRC}
+                      appWordmarkSrc={APP_WORDMARK_SRC}
+                      statusText={statusText}
+                      connection={connection}
+                      workspace={activeMatchWorkspace}
+                      activeMatchIsGame={activeMatchIsGame}
+                      undoPanelOpen={undoPanelOpen}
+                      pendingUndo={payload.pendingUndo}
+                      canReconnect={canReconnect}
+                      matchDetailsOpen={matchDetailsOpen}
+                      canStartNextSeriesGame={canStartNextSeriesGame}
+                      seriesTransitioning={seriesTransitioning}
+                      canReturnToStart={canReturnToStart}
+                      canForfeit={canForfeit}
+                      canCancelSimulation={canCancelSimulation}
+                      rightRailCollapsed={rightRailCollapsed}
+                      chronicleWidth={chronicleWidth}
+                      rightRailToggleDisabled={
+                        chronicleWidthPreference.disabled
                       }
-                      agendaPointsToWin={effectiveAgendaTarget}
-                      scoreAreaHighlighted={zoneHighlighted(
-                        activeCueHighlight,
-                        opponentSide(activeView.side),
-                        "scoreArea",
-                      )}
-                      onToggleScoreArea={() =>
-                        toggleScoreAreaOverlay(opponentSide(activeView.side))
+                      canRequestHumanAiAdvice={canRequestHumanAiDecisionPreview}
+                      canOpenDeckGuide={Boolean(activeStandardDeckGuide)}
+                      humanAiAdvice={humanAiAdvice}
+                      humanAiAdviceError={aiDecisionDebugPreviewError}
+                      humanAiAdviceLoading={aiDecisionDebugPreviewLoading}
+                      onWorkspace={setActiveMatchWorkspace}
+                      onToggleUndoPanel={() =>
+                        setUndoPanelOpen((open) => !open)
                       }
-                      {...(payload.opponentStatus.displayName
-                        ? { displayName: payload.opponentStatus.displayName }
-                        : {})}
+                      onReconnect={reconnect}
+                      onToggleMatchDetails={() =>
+                        setMatchDetailsOpen((open) => !open)
+                      }
+                      onStartNextSeriesGame={startNextSeriesGame}
+                      onLeaveMatch={returnToStartFromGame}
+                      onRequestForfeitMatch={requestForfeitMatch}
+                      onRequestCancelSimulation={requestCancelSimulation}
+                      onToggleRightRail={chronicleWidthPreference.cycle}
+                      onRequestHumanAiAdvice={() =>
+                        void requestHumanAiDecisionPreview()
+                      }
+                      onOpenDeckGuide={() => setMatchDeckGuideOpen(true)}
+                      onCloseHumanAiAdvice={() => {
+                        setAiDecisionDebugPreview(null);
+                        setAiDecisionDebugPreviewError("");
+                        setAiDecisionDebugPreviewLoading(false);
+                      }}
                     />
-                    {showAiPacingFallbackControls ? (
-                      <AiPacingControls
-                        presentation={aiTurnPresentation}
-                        mode={localAiPacingMode}
-                        connection={connection}
+                    {activeMatchIsGame && activeView ? (
+                      <ActiveMatchResourceStrip
+                        ref={resourceStripRef}
+                        view={activeView}
+                        agendaPointsToWin={effectiveAgendaTarget}
+                        actionCapacities={actionSlotCapacities}
+                        ariaHidden={!resourceStripVisible}
                         observerMode={isAiVsAiMatch}
-                        onMode={updateLocalAiPacingMode}
-                        onAdvance={() => {
-                          if (isAiVsAiMatch) updateLocalAiPacingMode("manual");
-                          advanceAi(
-                            aiAdvanceRequestMode(
-                              localAiPacingMode,
-                              isAiVsAiMatch,
-                            ),
-                          );
-                        }}
                       />
                     ) : null}
-                    {actionPanelMode === "floating" ? (
-                      <ActionPanelDockPlaceholder
-                        runActive={Boolean(activeView.run)}
-                        floatingVisible={showFloatingActionPanel}
-                        onDock={() => setActionPanelMode("docked")}
-                      />
-                    ) : (
+                  </ActiveMatchChrome>
+
+                  {matchDetailsOpen ? (
+                    <div
+                      className="matchStrip matchDetailsStrip"
+                      id="match-details-strip"
+                    >
+                      <dl
+                        className="matchDetailsFields"
+                        aria-label={gameT("activeGameStatus")}
+                      >
+                        <div>
+                          <dt>{gameT("status")}</dt>
+                          <dd>{payload.matchStatus}</dd>
+                        </div>
+                        <div>
+                          <dt>{gameT("match")}</dt>
+                          <dd>{payload.matchId}</dd>
+                        </div>
+                        <div>
+                          <dt>{gameT("opponent")}</dt>
+                          <dd>
+                            {opponentDisplayName ??
+                              sideLabel(payload.opponentStatus.side)}
+                          </dd>
+                        </div>
+                        {activeView.deckMetadata ? (
+                          <div>
+                            <dt>{gameT("ownDeck")}</dt>
+                            <dd>{activeView.deckMetadata.own.deckName}</dd>
+                          </div>
+                        ) : null}
+                        {activeView.deckMetadata && humanOpponentIsAi ? (
+                          <div>
+                            <dt>{gameT("aiDeck")}</dt>
+                            <dd>{activeView.deckMetadata.opponent.deckName}</dd>
+                          </div>
+                        ) : null}
+                        <div>
+                          <dt>{gameT("version")}</dt>
+                          <dd>{payload.matchVersion}</dd>
+                        </div>
+                        <div>
+                          <dt>{gameT("state")}</dt>
+                          <dd>{activeView.stateVersion}</dd>
+                        </div>
+                      </dl>
+                      {notice ? (
+                        <p className="matchStripNotice" role="status">
+                          {notice}
+                        </p>
+                      ) : null}
+                    </div>
+                  ) : notice ? (
+                    <div
+                      className="matchNotice"
+                      role="status"
+                      aria-live="polite"
+                    >
+                      {notice}
+                    </div>
+                  ) : null}
+                  <UndoPanel
+                    open={undoPanelOpen}
+                    pendingUndo={payload.pendingUndo}
+                    undoNotice={undoNotice}
+                    latestEventId={latestEventId}
+                    connection={connection}
+                    onRequest={requestUndo}
+                    onResolve={resolveUndo}
+                  />
+                  {activeMatchIsGame ? (
+                    <DamageImpactOverlay
+                      cue={standaloneDamageImpact}
+                      queued={damageImpactQueue.length}
+                      onDismiss={() => setCurrentDamageImpact(null)}
+                    />
+                  ) : null}
+                  {activeMatchIsGame &&
+                  !matchEnded &&
+                  !actionCuePresentationBlocked ? (
+                    <OpponentActionOverlay
+                      cue={currentActionCue}
+                      queued={actionCueQueue.length}
+                      position={cuePosition}
+                      cardDetailsById={catalogDetailsById}
+                      displayMode={cardDisplayMode}
+                      cueDisplayMode={actionCueDisplayMode}
+                      autoDismissMs={actionCueDurationMs}
+                      canAdvanceAi={Boolean(
+                        aiTurnPresentation?.canAdvanceAi &&
+                        connection === "online" &&
+                        !traceTagConfirmationRequired,
+                      )}
+                      manualAdvanceRequired={
+                        manualAiAdvanceRequired && connection === "online"
+                      }
+                      renderTitle={(cue) => {
+                        const titleCard = cue.cardDefinitionId
+                          ? (catalogDetailsById[cue.cardDefinitionId] ?? null)
+                          : null;
+                        return (
+                          <OpponentCueTitle
+                            cue={cue}
+                            card={titleCard}
+                            previewCard={
+                              titleCard
+                                ? visibleCardFromCatalogDetail(titleCard)
+                                : null
+                            }
+                            displayMode={cardDisplayMode}
+                            onFocusCard={focusCard}
+                          />
+                        );
+                      }}
+                      onPosition={setCuePosition}
+                      onDismiss={() => {
+                        if (currentActionCueId)
+                          dismissActionCue(currentActionCueId);
+                      }}
+                      onAdvanceAi={() => {
+                        dismissActionCueForAiAdvance();
+                        advanceAi(
+                          aiAdvanceRequestMode(
+                            localAiPacingMode,
+                            isAiVsAiMatch,
+                          ),
+                        );
+                      }}
+                    />
+                  ) : null}
+                  {activeMatchIsGame && !matchEnded && activeView?.run ? (
+                    <RunTimelineOverlay
+                      view={activeView}
+                      legalActions={payload.playerView.legalActions}
+                      runActions={runActions}
+                      cardDetailsById={catalogDetailsById}
+                      actionDisabled={actionInputDisabled}
+                      highlighted={activeCueHighlight?.kind === "run"}
+                      corpRunAutoPassActive={corpRunAutoPassActive}
+                      onAction={submitAction}
+                      onChoiceOption={submitChoiceOption}
+                      onCorpRunAutoPassEnabled={(enabled) => {
+                        setCorpRunAutoPassKey(
+                          enabled ? currentCorpRunAutoPassKey : null,
+                        );
+                        corpRunAutoPassSubmittedKeyRef.current = null;
+                      }}
+                    />
+                  ) : null}
+                  {showFloatingActionPanel && activeView ? (
+                    <FloatingActionPanelOverlay
+                      position={actionPanelOverlayPosition}
+                      onPosition={setActionPanelOverlayPosition}
+                      onDock={() => setActionPanelMode("docked")}
+                    >
                       <LegalActionsPanel
                         view={activeView}
-                        primaryActions={legalActionSplit.primaryActions}
-                        contextualActions={selectedPanelContextActions}
+                        primaryActions={floatingPanelPrimaryActions}
+                        contextualActions={floatingPanelContextualActions}
                         selectedContext={selectedPanelContext}
                         hasHiddenContextActions={
-                          legalActionSplit.contextualActions.length > 0 &&
-                          selectedActionContext?.kind !== "card"
+                          floatingPanelHasHiddenContextActions
                         }
                         cardContextActive={
                           selectedActionContext?.kind === "card"
@@ -7464,602 +7466,827 @@ export default function Page() {
                         onPriorityWindowHoldEnabled={
                           setPriorityWindowHoldEnabled
                         }
-                        onFloatPanel={() => setActionPanelMode("floating")}
                         enrichCard={enrichCard}
                         connection={connection}
                         onClearContext={() => setSelectedActionContext(null)}
                       />
-                    )}
-                    <PlayerPanel
-                      view={activeView}
-                      showResourceStats={resourceStripMode !== "on"}
-                      title={
-                        isAiVsAiMatch
-                          ? gameT("aiPlayerTitle", {
-                              side: gameT(`side.${activeView.side}`),
-                            })
-                          : gameT("youTitle", {
-                              side: gameT(`side.${activeView.side}`),
-                            })
+                    </FloatingActionPanelOverlay>
+                  ) : null}
+                  {showAiDecisionDebugOverlay ? (
+                    <FloatingAiDecisionDebugOverlay
+                      position={aiDecisionDebugOverlayPosition}
+                      status={
+                        aiDecisionDebugTrace ? "live" : aiDecisionDebugStatus
                       }
-                      scoreAreaCards={scoreAreaCardsBySide(activeView.side)}
-                      scoreAreaOpen={scoreAreaOverlays[activeView.side]}
-                      agendaPointsToWin={effectiveAgendaTarget}
-                      scoreAreaHighlighted={zoneHighlighted(
-                        activeCueHighlight,
-                        activeView.side,
-                        "scoreArea",
-                      )}
-                      onToggleScoreArea={() =>
-                        toggleScoreAreaOverlay(activeView.side)
-                      }
-                    >
-                      {activeView.side === "corp" && !isAiVsAiMatch ? (
-                        <ScoredAgendaActions
-                          view={activeView}
-                          actions={payload.playerView.legalActions}
-                          disabled={actionInputDisabled}
-                          onAction={submitAction}
-                        />
-                      ) : null}
-                    </PlayerPanel>
-                    <SpecialZonesStrip
-                      view={activeView}
-                      cardDetailsById={catalogDetailsById}
-                      displayMode={cardDisplayMode}
-                      compact
-                      onFocus={focusCard}
+                      error={aiDecisionDebugError}
+                      trace={aiDecisionDebugTrace}
+                      turnPlanTrace={aiDecisionDebugTurnPlanTrace}
+                      traceCount={aiDecisionDebugTrace ? 1 : 0}
+                      onPosition={setAiDecisionDebugOverlayPosition}
+                      onClose={() => setAiDecisionDebugOverlayEnabled(false)}
                     />
-                  </aside>
-
-                  <section
-                    className="board boardPanel"
-                    data-testid="active-board"
-                  >
-                    {activeMatchClockAnchor || payload.playerClock ? (
-                      <MatchClockCluster
-                        anchor={activeMatchClockAnchor}
-                        matchId={payload.matchId}
-                        matchVersion={payload.matchVersion}
-                        side={payload.side}
-                        updates={playerClockUpdates}
-                        scopeLabel={
-                          payload.winner
-                            ? gameT("gameEnded")
-                            : matchTimerScopeLabel(
-                                activeView,
-                                payload.playerView.legalActions,
-                              )
-                        }
-                        snapshot={payload.playerClock}
-                      />
-                    ) : null}
-                    {activeView.side === "corp" ? (
-                      <section
-                        className="opponentRunnerBoardStrip"
-                        aria-label={gameT("runnerArea")}
-                      >
-                        <RunnerOpponentZonesStrip
-                          view={activeView}
-                          cardDetailsById={catalogDetailsById}
-                          displayMode={cardDisplayMode}
-                          selectedContext={selectedActionContext}
-                          contextualActions={legalActionSplit.contextualActions}
-                          actionDisabled={actionInputDisabled}
-                          highlightedZone={activeCueHighlight}
-                          onFocus={focusCard}
-                          onActionContext={selectActionCard}
-                          onAction={submitAction}
-                        />
-                        <RunnerRigStrip
-                          view={activeView}
-                          cardDetailsById={catalogDetailsById}
-                          displayMode={cardDisplayMode}
-                          selectedContext={selectedActionContext}
-                          contextualActions={legalActionSplit.contextualActions}
-                          actionDisabled={actionInputDisabled}
-                          highlightedZone={activeCueHighlight}
-                          fieldChoiceCardProps={fieldChoiceCardProps}
-                          onFocus={focusCard}
-                          onActionContext={selectActionCard}
-                          onAction={submitAction}
-                        />
-                      </section>
-                    ) : (
-                      <RunnerRigStrip
-                        view={activeView}
-                        cardDetailsById={catalogDetailsById}
-                        displayMode={cardDisplayMode}
-                        selectedContext={selectedActionContext}
-                        contextualActions={legalActionSplit.contextualActions}
-                        actionDisabled={actionInputDisabled}
-                        fieldChoiceCardProps={fieldChoiceCardProps}
-                        onFocus={focusCard}
-                        onActionContext={selectActionCard}
-                        onAction={submitAction}
-                      />
-                    )}
-                    {payload.winner ? (
-                      <div className="runBar">
-                        <Sparkles size={18} />
-                        <span className="winner">
-                          {gameT("winner", {
-                            winner: gameT(`winnerSide.${payload.winner}`),
-                          })}
-                        </span>
-                      </div>
-                    ) : null}
-                    <ActiveServerGrid
-                      view={activeView}
-                      actionDisabled={actionInputDisabled}
-                      playableHandHighlightEnabled={
-                        playableHandHighlightEnabled
-                      }
-                      activeHighlight={activeCueHighlight}
-                      activeRunTargetIds={activeRunTargetIds}
-                      activeRunIceId={activeRunIceId}
-                      viewedApproachIceId={viewedApproachIceId}
-                      viewedInstalledExposeCardId={viewedInstalledExposeCardId}
-                      {...(exposedBoardIce ? { exposedBoardIce } : {})}
-                      exposedCardHighlightIds={new Set(exposedCardHighlightIds)}
-                      selectedActionContext={selectedActionContext}
-                      selectedDiscardOptionIdSet={selectedDiscardOptionIdSet}
-                      boardLaneStyle={boardLaneStyle}
-                      handCardsStyle={handCardsStyle}
-                      zoneCardsStyle={zoneCardsStyle}
+                  ) : null}
+                  {activeMatchIsGame ? (
+                    <ScoredAgendaOverlay
+                      side="corp"
+                      cards={scoreAreaCardsBySide("corp")}
+                      agendaPoints={agendaPointsBySide("corp")}
+                      agendaPointsToWin={effectiveAgendaTarget}
+                      open={Boolean(scoreAreaOverlays.corp)}
+                      position={scoreAreaOverlayPositions.corp}
                       cardDisplayMode={cardDisplayMode}
-                      boardZoneCollapsedFor={boardZoneCollapsedFor}
-                      toggleBoardZoneCollapsed={toggleBoardZoneCollapsed}
-                      runActionForServer={runActionForServer}
-                      cardActionsFor={cardActionsFor}
                       enrichCard={enrichCard}
-                      scoreAreaCardsBySide={scoreAreaCardsBySide}
-                      discardOptionForCard={discardOptionForCard}
-                      toggleDiscardOption={toggleDiscardOption}
-                      fieldChoiceCardProps={fieldChoiceCardProps}
+                      cardActionsFor={cardActionsFor}
+                      actionDisabled={actionInputDisabled}
+                      selectedContext={selectedActionContext}
                       onAction={submitAction}
                       onFocus={focusCard}
                       onActionContextSelect={selectActionCard}
-                      onSelectActionContext={setSelectedActionContext}
+                      onClose={() =>
+                        setScoreAreaOverlays((value) => ({
+                          ...value,
+                          corp: false,
+                        }))
+                      }
+                      onPosition={(position) =>
+                        setScoreAreaOverlayPositions((value) => ({
+                          ...value,
+                          corp: position,
+                        }))
+                      }
                     />
-                    <section className="section panel boardSection zoneBoardSection">
-                      <ActiveRunnerZoneBoard
-                        view={activeView}
-                        actionDisabled={actionInputDisabled}
+                  ) : null}
+                  {activeMatchIsGame ? (
+                    <ScoredAgendaOverlay
+                      side="runner"
+                      cards={scoreAreaCardsBySide("runner")}
+                      agendaPoints={agendaPointsBySide("runner")}
+                      agendaPointsToWin={effectiveAgendaTarget}
+                      open={Boolean(scoreAreaOverlays.runner)}
+                      position={scoreAreaOverlayPositions.runner}
+                      cardDisplayMode={cardDisplayMode}
+                      enrichCard={enrichCard}
+                      cardActionsFor={cardActionsFor}
+                      actionDisabled={actionInputDisabled}
+                      selectedContext={selectedActionContext}
+                      onAction={submitAction}
+                      onFocus={focusCard}
+                      onActionContextSelect={selectActionCard}
+                      onClose={() =>
+                        setScoreAreaOverlays((value) => ({
+                          ...value,
+                          runner: false,
+                        }))
+                      }
+                      onPosition={(position) =>
+                        setScoreAreaOverlayPositions((value) => ({
+                          ...value,
+                          runner: position,
+                        }))
+                      }
+                    />
+                  ) : null}
+
+                  {activeMatchIsGame ? (
+                    <div
+                      className={`main chronicle-${chronicleWidth}${rightRailCollapsed ? " rightRailCollapsed" : ""}`}
+                      data-testid="active-game"
+                    >
+                      <aside
+                        className="column panel sidePanel"
+                        ref={statusPanelsRef}
+                      >
+                        <OpponentPanel
+                          view={activeView}
+                          showResourceStats={resourceStripMode !== "on"}
+                          scoreAreaCards={scoreAreaCardsBySide(
+                            opponentSide(activeView.side),
+                          )}
+                          scoreAreaOpen={
+                            scoreAreaOverlays[opponentSide(activeView.side)]
+                          }
+                          agendaPointsToWin={effectiveAgendaTarget}
+                          scoreAreaHighlighted={zoneHighlighted(
+                            activeCueHighlight,
+                            opponentSide(activeView.side),
+                            "scoreArea",
+                          )}
+                          onToggleScoreArea={() =>
+                            toggleScoreAreaOverlay(
+                              opponentSide(activeView.side),
+                            )
+                          }
+                          {...(payload.opponentStatus.displayName
+                            ? {
+                                displayName: payload.opponentStatus.displayName,
+                              }
+                            : {})}
+                        />
+                        {showAiPacingFallbackControls ? (
+                          <AiPacingControls
+                            presentation={aiTurnPresentation}
+                            mode={localAiPacingMode}
+                            connection={connection}
+                            observerMode={isAiVsAiMatch}
+                            onMode={updateLocalAiPacingMode}
+                            onAdvance={() => {
+                              if (isAiVsAiMatch)
+                                updateLocalAiPacingMode("manual");
+                              advanceAi(
+                                aiAdvanceRequestMode(
+                                  localAiPacingMode,
+                                  isAiVsAiMatch,
+                                ),
+                              );
+                            }}
+                          />
+                        ) : null}
+                        {actionPanelMode === "floating" ? (
+                          <ActionPanelDockPlaceholder
+                            runActive={Boolean(activeView.run)}
+                            floatingVisible={showFloatingActionPanel}
+                            onDock={() => setActionPanelMode("docked")}
+                          />
+                        ) : (
+                          <LegalActionsPanel
+                            view={activeView}
+                            primaryActions={legalActionSplit.primaryActions}
+                            contextualActions={selectedPanelContextActions}
+                            selectedContext={selectedPanelContext}
+                            hasHiddenContextActions={
+                              legalActionSplit.contextualActions.length > 0 &&
+                              selectedActionContext?.kind !== "card"
+                            }
+                            cardContextActive={
+                              selectedActionContext?.kind === "card"
+                            }
+                            hiddenContextHint={hiddenContextHint}
+                            actionCapacities={actionSlotCapacities}
+                            priorityWindowHoldEnabled={
+                              priorityWindowHoldEnabled
+                            }
+                            {...(aiTurnPresentation?.activeAiSide
+                              ? {
+                                  activeAiSide: aiTurnPresentation.activeAiSide,
+                                }
+                              : {})}
+                            disabled={actionInputDisabled}
+                            highlighted={hasDecisionCue}
+                            selectedDiscardOptionIds={selectedDiscardOptionIds}
+                            selectedFieldCardChoiceOptionIds={
+                              selectedFieldCardChoiceOptionIds
+                            }
+                            onAction={submitAction}
+                            onChoiceOption={submitChoiceOption}
+                            onChoiceOptions={submitChoiceOptions}
+                            onDiscardChoiceToggle={toggleDiscardOption}
+                            onFieldCardChoiceClear={
+                              clearFieldCardChoiceSelection
+                            }
+                            onPriorityWindowHoldEnabled={
+                              setPriorityWindowHoldEnabled
+                            }
+                            onFloatPanel={() => setActionPanelMode("floating")}
+                            enrichCard={enrichCard}
+                            connection={connection}
+                            onClearContext={() =>
+                              setSelectedActionContext(null)
+                            }
+                          />
+                        )}
+                        <PlayerPanel
+                          view={activeView}
+                          showResourceStats={resourceStripMode !== "on"}
+                          title={
+                            isAiVsAiMatch
+                              ? gameT("aiPlayerTitle", {
+                                  side: gameT(`side.${activeView.side}`),
+                                })
+                              : gameT("youTitle", {
+                                  side: gameT(`side.${activeView.side}`),
+                                })
+                          }
+                          scoreAreaCards={scoreAreaCardsBySide(activeView.side)}
+                          scoreAreaOpen={scoreAreaOverlays[activeView.side]}
+                          agendaPointsToWin={effectiveAgendaTarget}
+                          scoreAreaHighlighted={zoneHighlighted(
+                            activeCueHighlight,
+                            activeView.side,
+                            "scoreArea",
+                          )}
+                          onToggleScoreArea={() =>
+                            toggleScoreAreaOverlay(activeView.side)
+                          }
+                        >
+                          {activeView.side === "corp" && !isAiVsAiMatch ? (
+                            <ScoredAgendaActions
+                              view={activeView}
+                              actions={payload.playerView.legalActions}
+                              disabled={actionInputDisabled}
+                              onAction={submitAction}
+                            />
+                          ) : null}
+                        </PlayerPanel>
+                        <SpecialZonesStrip
+                          view={activeView}
+                          cardDetailsById={catalogDetailsById}
+                          displayMode={cardDisplayMode}
+                          compact
+                          onFocus={focusCard}
+                        />
+                      </aside>
+
+                      <section
+                        className="board boardPanel"
+                        data-testid="active-board"
+                      >
+                        {activeMatchClockAnchor || payload.playerClock ? (
+                          <MatchClockCluster
+                            anchor={activeMatchClockAnchor}
+                            matchId={payload.matchId}
+                            matchVersion={payload.matchVersion}
+                            side={payload.side}
+                            updates={playerClockUpdates}
+                            scopeLabel={
+                              payload.winner
+                                ? gameT("gameEnded")
+                                : matchTimerScopeLabel(
+                                    activeView,
+                                    payload.playerView.legalActions,
+                                  )
+                            }
+                            snapshot={payload.playerClock}
+                          />
+                        ) : null}
+                        {activeView.side === "corp" ? (
+                          <section
+                            className="opponentRunnerBoardStrip"
+                            aria-label={gameT("runnerArea")}
+                          >
+                            <RunnerOpponentZonesStrip
+                              view={activeView}
+                              cardDetailsById={catalogDetailsById}
+                              displayMode={cardDisplayMode}
+                              selectedContext={selectedActionContext}
+                              contextualActions={
+                                legalActionSplit.contextualActions
+                              }
+                              actionDisabled={actionInputDisabled}
+                              highlightedZone={activeCueHighlight}
+                              onFocus={focusCard}
+                              onActionContext={selectActionCard}
+                              onAction={submitAction}
+                            />
+                            <RunnerRigStrip
+                              view={activeView}
+                              cardDetailsById={catalogDetailsById}
+                              displayMode={cardDisplayMode}
+                              selectedContext={selectedActionContext}
+                              contextualActions={
+                                legalActionSplit.contextualActions
+                              }
+                              actionDisabled={actionInputDisabled}
+                              highlightedZone={activeCueHighlight}
+                              fieldChoiceCardProps={fieldChoiceCardProps}
+                              onFocus={focusCard}
+                              onActionContext={selectActionCard}
+                              onAction={submitAction}
+                            />
+                          </section>
+                        ) : (
+                          <RunnerRigStrip
+                            view={activeView}
+                            cardDetailsById={catalogDetailsById}
+                            displayMode={cardDisplayMode}
+                            selectedContext={selectedActionContext}
+                            contextualActions={
+                              legalActionSplit.contextualActions
+                            }
+                            actionDisabled={actionInputDisabled}
+                            fieldChoiceCardProps={fieldChoiceCardProps}
+                            onFocus={focusCard}
+                            onActionContext={selectActionCard}
+                            onAction={submitAction}
+                          />
+                        )}
+                        {payload.winner ? (
+                          <div className="runBar">
+                            <Sparkles size={18} />
+                            <span className="winner">
+                              {gameT("winner", {
+                                winner: gameT(`winnerSide.${payload.winner}`),
+                              })}
+                            </span>
+                          </div>
+                        ) : null}
+                        <ActiveServerGrid
+                          view={activeView}
+                          actionDisabled={actionInputDisabled}
+                          playableHandHighlightEnabled={
+                            playableHandHighlightEnabled
+                          }
+                          activeHighlight={activeCueHighlight}
+                          activeRunTargetIds={activeRunTargetIds}
+                          activeRunIceId={activeRunIceId}
+                          viewedApproachIceId={viewedApproachIceId}
+                          viewedInstalledExposeCardId={
+                            viewedInstalledExposeCardId
+                          }
+                          {...(exposedBoardIce ? { exposedBoardIce } : {})}
+                          exposedCardHighlightIds={
+                            new Set(exposedCardHighlightIds)
+                          }
+                          selectedActionContext={selectedActionContext}
+                          selectedDiscardOptionIdSet={
+                            selectedDiscardOptionIdSet
+                          }
+                          boardLaneStyle={boardLaneStyle}
+                          handCardsStyle={handCardsStyle}
+                          zoneCardsStyle={zoneCardsStyle}
+                          cardDisplayMode={cardDisplayMode}
+                          boardZoneCollapsedFor={boardZoneCollapsedFor}
+                          toggleBoardZoneCollapsed={toggleBoardZoneCollapsed}
+                          runActionForServer={runActionForServer}
+                          cardActionsFor={cardActionsFor}
+                          enrichCard={enrichCard}
+                          scoreAreaCardsBySide={scoreAreaCardsBySide}
+                          discardOptionForCard={discardOptionForCard}
+                          toggleDiscardOption={toggleDiscardOption}
+                          fieldChoiceCardProps={fieldChoiceCardProps}
+                          onAction={submitAction}
+                          onFocus={focusCard}
+                          onActionContextSelect={selectActionCard}
+                          onSelectActionContext={setSelectedActionContext}
+                        />
+                        <section className="section panel boardSection zoneBoardSection">
+                          <ActiveRunnerZoneBoard
+                            view={activeView}
+                            actionDisabled={actionInputDisabled}
+                            playableHandHighlightEnabled={
+                              playableHandHighlightEnabled
+                            }
+                            activeHighlight={activeCueHighlight}
+                            selectedActionContext={selectedActionContext}
+                            selectedDiscardOptionIdSet={
+                              selectedDiscardOptionIdSet
+                            }
+                            ownRigGroups={ownRigGroups}
+                            ownRigCardsStyle={ownRigCardsStyle}
+                            handCardsStyle={handCardsStyle}
+                            zoneCardsStyle={zoneCardsStyle}
+                            cardDisplayMode={cardDisplayMode}
+                            boardZoneCollapsedFor={boardZoneCollapsedFor}
+                            toggleBoardZoneCollapsed={toggleBoardZoneCollapsed}
+                            cardActionsFor={cardActionsFor}
+                            enrichCard={enrichCard}
+                            discardOptionForCard={discardOptionForCard}
+                            toggleDiscardOption={toggleDiscardOption}
+                            fieldChoiceCardProps={fieldChoiceCardProps}
+                            paymentSupportPreselection={
+                              paymentSupportPreselection
+                            }
+                            onAction={submitAction}
+                            onFocus={focusCard}
+                            onActionContextSelect={selectActionCard}
+                            onTogglePaymentSupportAbility={
+                              togglePaymentSupportAbility
+                            }
+                          />
+                        </section>
+                      </section>
+
+                      <aside className="log panel rightRail">
+                        {!rightRailCollapsed ? (
+                          <>
+                            <CardPreviewPanel
+                              card={enrichedPreviewCard}
+                              displayMode={cardDisplayMode}
+                              collapsed={cardPreviewCollapsed}
+                              onCollapsed={updateCardPreviewCollapsed}
+                              {...(previewHiddenSide
+                                ? { hiddenSide: previewHiddenSide }
+                                : {})}
+                            />
+                            <ChroniclePanel
+                              events={payload.playerView.publicEvents}
+                              turnContextEvents={
+                                payload.playerView.publicEvents
+                              }
+                              side={payload.side}
+                              cardDetailsById={catalogDetailsById}
+                              cardDetailRequests={catalogDetailRequests}
+                              cardPresentationsById={
+                                catalogCardPresentationsById
+                              }
+                              cardPresentationStatus={presentationIndexStatus}
+                              displayMode={cardDisplayMode}
+                              detailMode={chronicleDetailMode}
+                              cardLanguage={cardLanguage}
+                              onFocusCard={focusCard}
+                            />
+                            <section className="section">
+                              <button
+                                className="button wide"
+                                onClick={() =>
+                                  setDiagnosticsOpen((current) => !current)
+                                }
+                              >
+                                <PanelRightOpen size={15} />
+                                Diagnostics
+                              </button>
+                            </section>
+                            <DiagnosticsDrawer
+                              open={diagnosticsOpen}
+                              payload={payload}
+                              connection={connection}
+                            />
+                          </>
+                        ) : null}
+                      </aside>
+                    </div>
+                  ) : (
+                    <ActiveMatchWorkspaceArea
+                      workspace={activeMatchWorkspace}
+                      catalogPanelProps={catalogPanelProps}
+                      deckEditorPanelProps={{
+                        mode: deckEditorMode,
+                        onModeChange: setDeckEditorMode,
+                        localDecks,
+                        selectedDeck,
+                        selectedDeckDirty,
+                        storagePath: deckLibraryStoragePath,
+                        validation: deckValidation,
+                        validatedSnapshot,
+                        playableCards: playableCatalogCards,
+                        cardDetailsById: deckCatalogDetailsById,
+                        catalogStatus: deckCatalogStatus,
+                        importText: deckImportText,
+                        exportText: deckExportText,
+                        onCreateEmpty: createEmptyDeck,
+                        onSelectDeck: setSelectedLocalDeckId,
+                        onUpdateDeck: updateSelectedDeck,
+                        onSave: saveSelectedDeck,
+                        onUpdateQuantity: updateDeckCardQuantity,
+                        onDuplicate: duplicateSelectedDeck,
+                        onDelete: deleteSelectedDeck,
+                        onValidate: validateSelectedDeck,
+                        onUseForMatch: useValidatedDeckForNextMatch,
+                        onExport: exportSelectedDeck,
+                        onImportText: setDeckImportText,
+                        onImport: importLocalDeck,
+                        standardDecks,
+                        standardDeckCatalogPhase:
+                          standardDeckCatalogState.phase,
+                        standardDeckCatalogRefreshing:
+                          standardDeckCatalogState.refreshing,
+                        standardCopyBusy: accountDeckBusy,
+                        standardDeckPreview: standardDeckTablePreview,
+                        openLocalDeckOnTableId: localDeckTableEditId,
+                        onLocalDeckTableOpened: () =>
+                          setLocalDeckTableEditId(null),
+                        onCloseStandardDeckPreview:
+                          closeStandardDeckTablePreview,
+                        onStandardDeckPreviewCopied:
+                          finishStandardDeckTablePreviewCopy,
+                        ...(accountSession.account
+                          ? { onCopyStandard: copyStandardToAccount }
+                          : {}),
+                        onReloadStandardDecks: reloadStandardDeckCatalog,
+                      }}
+                      publicGamesPanelProps={{
+                        matches: openLanMatches,
+                        loading: openLanLoading,
+                        error: openLanError,
+                        updatedAt: openLanUpdatedAt,
+                        canJoinOpen: false,
+                        rejoinableMatchIds: accountRejoinableMatchIds,
+                        rejoiningMatchId: accountRejoiningMatchId,
+                        onRefresh: () => void refreshOpenLanMatches(),
+                        onJoinOpen: selectOpenLanMatch,
+                        onRejoin: rejoinAccountPublicGame,
+                      }}
+                      recentGamesPanelProps={{
+                        results: recentGameResults,
+                        loading: recentGameResultsLoading,
+                        error: recentGameResultsError,
+                        updatedAt: recentGameResultsUpdatedAt,
+                        accountMode: Boolean(accountSession.account),
+                        onRefresh: refreshRecentGameResults,
+                      }}
+                      optionsPanelProps={{
+                        actionCueAutoDismissMs,
+                        actionCueDisplayMode,
+                        actionCuesEnabled,
+                        automaticEffectCuesEnabled,
+                        autoCorpMandatoryDrawEnabled,
+                        autoDiscardEnabled,
+                        autoEndTurnEnabled,
+                        topbarStickyEnabled,
+                        cyberspaceBackgroundEnabled,
+                        resourceStripMode,
+                        actionPanelMode,
+                        aiDecisionDebugOverlayEnabled,
+                        exposedCardHighlightEnabled,
+                        playableHandHighlightEnabled,
+                        audioEnabled,
+                        audioVolume,
+                        cardTooltipHoverDelayMs,
+                        cardTooltipMode,
+                        cardTooltipLanguage,
+                        cardTooltipScalePercent,
+                        cardHandScalePercent,
+                        cardArchiveScalePercent,
+                        cardZoneScalePercent,
+                        cardBoardScalePercent,
+                        cardRigScalePercent,
+                        cardSpecialZoneScalePercent,
+                        cardDisplayMode,
+                        cardLanguage,
+                        cardImageSourcePreference,
+                        showSetBadges,
+                        chronicleDetailMode,
+                        colorScheme,
+                        cuePosition,
+                        aiPacingMode: localAiPacingMode,
+                        session,
+                        matchView: activeView,
+                        onActionCueAutoDismissMs: setActionCueAutoDismissMs,
+                        onActionCueDisplayMode: setActionCueDisplayMode,
+                        onActionCuesEnabled: setActionCuesEnabled,
+                        onAutomaticEffectCuesEnabled:
+                          setAutomaticEffectCuesEnabled,
+                        onAutoCorpMandatoryDrawEnabled:
+                          setAutoCorpMandatoryDrawEnabled,
+                        onAutoDiscardEnabled: setAutoDiscardEnabled,
+                        onAutoEndTurnEnabled: setAutoEndTurnEnabled,
+                        onTopbarStickyEnabled: setTopbarStickyEnabled,
+                        onCyberspaceBackgroundEnabled:
+                          setCyberspaceBackgroundEnabled,
+                        onResourceStripMode: setResourceStripMode,
+                        onActionPanelMode: setActionPanelMode,
+                        onAiDecisionDebugOverlayEnabled:
+                          setAiDecisionDebugOverlayEnabled,
+                        onExposedCardHighlightEnabled:
+                          setExposedCardHighlightEnabled,
+                        onPlayableHandHighlightEnabled:
+                          setPlayableHandHighlightEnabled,
+                        onAudioEnabled: updateAudioEnabled,
+                        onAudioVolume: setAudioVolume,
+                        onCardTooltipHoverDelayMs: setCardTooltipHoverDelayMs,
+                        onCardTooltipMode: setCardTooltipMode,
+                        onCardTooltipLanguage: setCardTooltipLanguage,
+                        onCardTooltipScalePercent: setCardTooltipScalePercent,
+                        onCardHandScalePercent: setCardHandScalePercent,
+                        onCardArchiveScalePercent: setCardArchiveScalePercent,
+                        onCardZoneScalePercent: setCardZoneScalePercent,
+                        onCardBoardScalePercent: setCardBoardScalePercent,
+                        onCardRigScalePercent: setCardRigScalePercent,
+                        onCardSpecialZoneScalePercent:
+                          setCardSpecialZoneScalePercent,
+                        onCardDisplayMode: setCardDisplayMode,
+                        onCardLanguage: setCardLanguage,
+                        onCardImageSourcePreference:
+                          setCardImageSourcePreference,
+                        onShowSetBadges: setShowSetBadges,
+                        onChronicleDetailMode: setChronicleDetailMode,
+                        onColorScheme: setColorScheme,
+                        onCuePosition: setCuePosition,
+                        onAiPacingMode: updateLocalAiPacingMode,
+                        onCopyReconnectLink: copyReconnectLink,
+                        onDiscardLocalSession: discardLocalActiveSession,
+                      }}
+                    />
+                  )}
+                  {activeMatchIsGame && showResultModal && resultSummary ? (
+                    <GameOverModal
+                      result={resultSummary}
+                      side={session.side}
+                      playerName={
+                        isAiVsAiMatch ? gameT("runnerAi") : session.displayName
+                      }
+                      observerMode={isAiVsAiMatch}
+                      onDismiss={() => {
+                        if (resultKey) setDismissedResultKey(resultKey);
+                      }}
+                      onNewMatch={returnToMatchCreation}
+                      {...(payload?.isPublic
+                        ? {
+                            onReplay: () =>
+                              router.push(
+                                `/replays?matchId=${encodeURIComponent(session.matchId)}`,
+                              ),
+                          }
+                        : {})}
+                      nextSeriesPending={seriesTransitioning}
+                      retentionProtected={payload?.retentionProtected === true}
+                      onRetentionProtection={setRetentionProtection}
+                      {...(isAiVsAiMatch
+                        ? { opponentName: gameT("corpAi") }
+                        : opponentDisplayName
+                          ? { opponentName: opponentDisplayName }
+                          : {})}
+                      {...(canStartNextSeriesGame
+                        ? { onNextSeriesGame: startNextSeriesGame }
+                        : {})}
+                    />
+                  ) : null}
+                  {activeMatchIsGame &&
+                  showSuccessfulRunOutcome &&
+                  successfulRunOutcome ? (
+                    <SuccessfulRunOutcomeModal
+                      outcome={successfulRunOutcome}
+                      displayMode={cardDisplayMode}
+                      onDismiss={() =>
+                        dismissSuccessfulRunOutcome(
+                          successfulRunOutcome.eventId,
+                        )
+                      }
+                      {...(successfulRunOutcomeCard
+                        ? {
+                            card: visibleCardFromCatalogDetail(
+                              successfulRunOutcomeCard,
+                            ),
+                          }
+                        : {})}
+                    />
+                  ) : null}
+                  {activeMatchIsGame &&
+                  !showSuccessfulRunOutcome &&
+                  showAccessReveal &&
+                  accessReveal &&
+                  !standaloneDamageImpact ? (
+                    <AccessRevealModal
+                      reveal={accessReveal}
+                      displayMode={cardDisplayMode}
+                      disabled={matchEnded || actionInputDisabled}
+                      damageImpact={accessDamageImpact}
+                      onAction={(action) => {
+                        const breach = payload?.playerView.run?.breach;
+                        const continueAccess = shouldKeepAccessRevealOpen(
+                          action,
+                          accessReveal.hasMoreAccesses,
+                        );
+                        const submitted = submitAction(action);
+                        if (submitted && continueAccess && breach && payload) {
+                          pendingAccessContinuationRef.current = {
+                            accessEventId: accessReveal.eventId,
+                            breachId: breach.breachId,
+                            fromStateVersion: payload.playerView.stateVersion,
+                            nextAccessSubmitted: false,
+                          };
+                        }
+                        return submitted;
+                      }}
+                      onChoiceOption={submitChoiceOption}
+                      onDamageDismiss={() => setCurrentDamageImpact(null)}
+                      onDismiss={() =>
+                        dismissAccessPresentation(accessReveal.eventId)
+                      }
+                    />
+                  ) : null}
+                  {activeMatchIsGame && showExposeReview && exposeReview ? (
+                    <ExposeReviewModal
+                      review={exposeReview}
+                      displayMode={cardDisplayMode}
+                      onDismiss={() =>
+                        dismissExposeReview(exposeReview.eventId)
+                      }
+                    />
+                  ) : null}
+                  {matchDeckGuideOpen && activeStandardDeckGuide ? (
+                    <StandardDeckGuideDialog
+                      deckName={
+                        activeView.deckMetadata?.own.deckName ??
+                        activeStandardDeck?.name ??
+                        ""
+                      }
+                      side={activeView.side}
+                      guide={activeStandardDeckGuide}
+                      onDismiss={() => setMatchDeckGuideOpen(false)}
+                    />
+                  ) : null}
+                  {optionsDialogOpen ? (
+                    <OptionsDialog
+                      onDismiss={() => setOptionsDialogOpen(false)}
+                    >
+                      <OptionsPanel
+                        actionCueAutoDismissMs={actionCueAutoDismissMs}
+                        actionCueDisplayMode={actionCueDisplayMode}
+                        actionCuesEnabled={actionCuesEnabled}
+                        automaticEffectCuesEnabled={automaticEffectCuesEnabled}
+                        autoCorpMandatoryDrawEnabled={
+                          autoCorpMandatoryDrawEnabled
+                        }
+                        autoDiscardEnabled={autoDiscardEnabled}
+                        autoEndTurnEnabled={autoEndTurnEnabled}
+                        topbarStickyEnabled={topbarStickyEnabled}
+                        cyberspaceBackgroundEnabled={
+                          cyberspaceBackgroundEnabled
+                        }
+                        resourceStripMode={resourceStripMode}
+                        actionPanelMode={actionPanelMode}
+                        aiDecisionDebugOverlayEnabled={
+                          aiDecisionDebugOverlayEnabled
+                        }
+                        exposedCardHighlightEnabled={
+                          exposedCardHighlightEnabled
+                        }
                         playableHandHighlightEnabled={
                           playableHandHighlightEnabled
                         }
-                        activeHighlight={activeCueHighlight}
-                        selectedActionContext={selectedActionContext}
-                        selectedDiscardOptionIdSet={selectedDiscardOptionIdSet}
-                        ownRigGroups={ownRigGroups}
-                        ownRigCardsStyle={ownRigCardsStyle}
-                        handCardsStyle={handCardsStyle}
-                        zoneCardsStyle={zoneCardsStyle}
-                        cardDisplayMode={cardDisplayMode}
-                        boardZoneCollapsedFor={boardZoneCollapsedFor}
-                        toggleBoardZoneCollapsed={toggleBoardZoneCollapsed}
-                        cardActionsFor={cardActionsFor}
-                        enrichCard={enrichCard}
-                        discardOptionForCard={discardOptionForCard}
-                        toggleDiscardOption={toggleDiscardOption}
-                        fieldChoiceCardProps={fieldChoiceCardProps}
-                        paymentSupportPreselection={paymentSupportPreselection}
-                        onAction={submitAction}
-                        onFocus={focusCard}
-                        onActionContextSelect={selectActionCard}
-                        onTogglePaymentSupportAbility={
-                          togglePaymentSupportAbility
+                        audioEnabled={audioEnabled}
+                        audioVolume={audioVolume}
+                        cardTooltipHoverDelayMs={cardTooltipHoverDelayMs}
+                        cardTooltipMode={cardTooltipMode}
+                        cardTooltipLanguage={cardTooltipLanguage}
+                        cardTooltipScalePercent={cardTooltipScalePercent}
+                        cardHandScalePercent={cardHandScalePercent}
+                        cardArchiveScalePercent={cardArchiveScalePercent}
+                        cardZoneScalePercent={cardZoneScalePercent}
+                        cardBoardScalePercent={cardBoardScalePercent}
+                        cardRigScalePercent={cardRigScalePercent}
+                        cardSpecialZoneScalePercent={
+                          cardSpecialZoneScalePercent
                         }
+                        cardDisplayMode={cardDisplayMode}
+                        cardLanguage={cardLanguage}
+                        cardImageSourcePreference={cardImageSourcePreference}
+                        showSetBadges={showSetBadges}
+                        chronicleDetailMode={chronicleDetailMode}
+                        colorScheme={colorScheme}
+                        cuePosition={cuePosition}
+                        aiPacingMode={localAiPacingMode}
+                        modal
+                        session={session}
+                        matchView={activeView}
+                        onActionCueAutoDismissMs={setActionCueAutoDismissMs}
+                        onActionCueDisplayMode={setActionCueDisplayMode}
+                        onActionCuesEnabled={setActionCuesEnabled}
+                        onAutomaticEffectCuesEnabled={
+                          setAutomaticEffectCuesEnabled
+                        }
+                        onAutoCorpMandatoryDrawEnabled={
+                          setAutoCorpMandatoryDrawEnabled
+                        }
+                        onAutoDiscardEnabled={setAutoDiscardEnabled}
+                        onAutoEndTurnEnabled={setAutoEndTurnEnabled}
+                        onTopbarStickyEnabled={setTopbarStickyEnabled}
+                        onCyberspaceBackgroundEnabled={
+                          setCyberspaceBackgroundEnabled
+                        }
+                        onResourceStripMode={setResourceStripMode}
+                        onActionPanelMode={setActionPanelMode}
+                        onAiDecisionDebugOverlayEnabled={
+                          setAiDecisionDebugOverlayEnabled
+                        }
+                        onExposedCardHighlightEnabled={
+                          setExposedCardHighlightEnabled
+                        }
+                        onPlayableHandHighlightEnabled={
+                          setPlayableHandHighlightEnabled
+                        }
+                        onAudioEnabled={updateAudioEnabled}
+                        onAudioVolume={setAudioVolume}
+                        onCardTooltipHoverDelayMs={setCardTooltipHoverDelayMs}
+                        onCardTooltipMode={setCardTooltipMode}
+                        onCardTooltipLanguage={setCardTooltipLanguage}
+                        onCardTooltipScalePercent={setCardTooltipScalePercent}
+                        onCardHandScalePercent={setCardHandScalePercent}
+                        onCardArchiveScalePercent={setCardArchiveScalePercent}
+                        onCardZoneScalePercent={setCardZoneScalePercent}
+                        onCardBoardScalePercent={setCardBoardScalePercent}
+                        onCardRigScalePercent={setCardRigScalePercent}
+                        onCardSpecialZoneScalePercent={
+                          setCardSpecialZoneScalePercent
+                        }
+                        onCardDisplayMode={setCardDisplayMode}
+                        onCardLanguage={setCardLanguage}
+                        onCardImageSourcePreference={
+                          setCardImageSourcePreference
+                        }
+                        onShowSetBadges={setShowSetBadges}
+                        onChronicleDetailMode={setChronicleDetailMode}
+                        onColorScheme={setColorScheme}
+                        onCuePosition={setCuePosition}
+                        onAiPacingMode={updateLocalAiPacingMode}
+                        onCopyReconnectLink={copyReconnectLink}
+                        onDiscardLocalSession={discardLocalActiveSession}
                       />
-                    </section>
-                  </section>
-
-                  <aside className="log panel rightRail">
-                    {!rightRailCollapsed ? (
-                      <>
-                        <CardPreviewPanel
-                          card={enrichedPreviewCard}
-                          displayMode={cardDisplayMode}
-                          collapsed={cardPreviewCollapsed}
-                          onCollapsed={updateCardPreviewCollapsed}
-                          {...(previewHiddenSide
-                            ? { hiddenSide: previewHiddenSide }
-                            : {})}
-                        />
-                        <ChroniclePanel
-                          events={payload.playerView.publicEvents}
-                          turnContextEvents={payload.playerView.publicEvents}
-                          side={payload.side}
-                          cardDetailsById={catalogDetailsById}
-                          cardDetailRequests={catalogDetailRequests}
-                          cardPresentationsById={catalogCardPresentationsById}
-                          cardPresentationStatus={presentationIndexStatus}
-                          displayMode={cardDisplayMode}
-                          detailMode={chronicleDetailMode}
-                          cardLanguage={cardLanguage}
-                          onFocusCard={focusCard}
-                        />
-                        <section className="section">
-                          <button
-                            className="button wide"
-                            onClick={() =>
-                              setDiagnosticsOpen((current) => !current)
-                            }
-                          >
-                            <PanelRightOpen size={15} />
-                            Diagnostics
-                          </button>
-                        </section>
-                        <DiagnosticsDrawer
-                          open={diagnosticsOpen}
-                          payload={payload}
-                          connection={connection}
-                        />
-                      </>
-                    ) : null}
-                  </aside>
-                </div>
-              ) : (
-                <ActiveMatchWorkspaceArea
-                  workspace={activeMatchWorkspace}
-                  catalogPanelProps={catalogPanelProps}
-                  deckEditorPanelProps={{
-                    mode: deckEditorMode,
-                    onModeChange: setDeckEditorMode,
-                    localDecks,
-                    selectedDeck,
-                    selectedDeckDirty,
-                    storagePath: deckLibraryStoragePath,
-                    validation: deckValidation,
-                    validatedSnapshot,
-                    playableCards: playableCatalogCards,
-                    cardDetailsById: deckCatalogDetailsById,
-                    catalogStatus: deckCatalogStatus,
-                    importText: deckImportText,
-                    exportText: deckExportText,
-                    onCreateEmpty: createEmptyDeck,
-                    onSelectDeck: setSelectedLocalDeckId,
-                    onUpdateDeck: updateSelectedDeck,
-                    onSave: saveSelectedDeck,
-                    onUpdateQuantity: updateDeckCardQuantity,
-                    onDuplicate: duplicateSelectedDeck,
-                    onDelete: deleteSelectedDeck,
-                    onValidate: validateSelectedDeck,
-                    onUseForMatch: useValidatedDeckForNextMatch,
-                    onExport: exportSelectedDeck,
-                    onImportText: setDeckImportText,
-                    onImport: importLocalDeck,
-                    standardDecks,
-                    standardDeckCatalogPhase: standardDeckCatalogState.phase,
-                    standardDeckCatalogRefreshing:
-                      standardDeckCatalogState.refreshing,
-                    standardCopyBusy: accountDeckBusy,
-                    standardDeckPreview: standardDeckTablePreview,
-                    openLocalDeckOnTableId: localDeckTableEditId,
-                    onLocalDeckTableOpened: () => setLocalDeckTableEditId(null),
-                    onCloseStandardDeckPreview: closeStandardDeckTablePreview,
-                    onStandardDeckPreviewCopied:
-                      finishStandardDeckTablePreviewCopy,
-                    ...(accountSession.account
-                      ? { onCopyStandard: copyStandardToAccount }
-                      : {}),
-                    onReloadStandardDecks: reloadStandardDeckCatalog,
-                  }}
-                  publicGamesPanelProps={{
-                    matches: openLanMatches,
-                    loading: openLanLoading,
-                    error: openLanError,
-                    updatedAt: openLanUpdatedAt,
-                    canJoinOpen: false,
-                    rejoinableMatchIds: accountRejoinableMatchIds,
-                    rejoiningMatchId: accountRejoiningMatchId,
-                    onRefresh: () => void refreshOpenLanMatches(),
-                    onJoinOpen: selectOpenLanMatch,
-                    onRejoin: rejoinAccountPublicGame,
-                  }}
-                  recentGamesPanelProps={{
-                    results: recentGameResults,
-                    loading: recentGameResultsLoading,
-                    error: recentGameResultsError,
-                    updatedAt: recentGameResultsUpdatedAt,
-                    accountMode: Boolean(accountSession.account),
-                    onRefresh: refreshRecentGameResults,
-                  }}
-                  optionsPanelProps={{
-                    actionCueAutoDismissMs,
-                    actionCueDisplayMode,
-                    actionCuesEnabled,
-                    automaticEffectCuesEnabled,
-                    autoCorpMandatoryDrawEnabled,
-                    autoDiscardEnabled,
-                    autoEndTurnEnabled,
-                    topbarStickyEnabled,
-                    cyberspaceBackgroundEnabled,
-                    resourceStripMode,
-                    actionPanelMode,
-                    aiDecisionDebugOverlayEnabled,
-                    exposedCardHighlightEnabled,
-                    playableHandHighlightEnabled,
-                    audioEnabled,
-                    audioVolume,
-                    cardTooltipHoverDelayMs,
-                    cardTooltipMode,
-                    cardTooltipLanguage,
-                    cardTooltipScalePercent,
-                    cardHandScalePercent,
-                    cardArchiveScalePercent,
-                    cardZoneScalePercent,
-                    cardBoardScalePercent,
-                    cardRigScalePercent,
-                    cardSpecialZoneScalePercent,
-                    cardDisplayMode,
-                    cardLanguage,
-                    cardImageSourcePreference,
-                    showSetBadges,
-                    chronicleDetailMode,
-                    colorScheme,
-                    cuePosition,
-                    aiPacingMode: localAiPacingMode,
-                    session,
-                    matchView: activeView,
-                    onActionCueAutoDismissMs: setActionCueAutoDismissMs,
-                    onActionCueDisplayMode: setActionCueDisplayMode,
-                    onActionCuesEnabled: setActionCuesEnabled,
-                    onAutomaticEffectCuesEnabled: setAutomaticEffectCuesEnabled,
-                    onAutoCorpMandatoryDrawEnabled:
-                      setAutoCorpMandatoryDrawEnabled,
-                    onAutoDiscardEnabled: setAutoDiscardEnabled,
-                    onAutoEndTurnEnabled: setAutoEndTurnEnabled,
-                    onTopbarStickyEnabled: setTopbarStickyEnabled,
-                    onCyberspaceBackgroundEnabled:
-                      setCyberspaceBackgroundEnabled,
-                    onResourceStripMode: setResourceStripMode,
-                    onActionPanelMode: setActionPanelMode,
-                    onAiDecisionDebugOverlayEnabled:
-                      setAiDecisionDebugOverlayEnabled,
-                    onExposedCardHighlightEnabled:
-                      setExposedCardHighlightEnabled,
-                    onPlayableHandHighlightEnabled:
-                      setPlayableHandHighlightEnabled,
-                    onAudioEnabled: updateAudioEnabled,
-                    onAudioVolume: setAudioVolume,
-                    onCardTooltipHoverDelayMs: setCardTooltipHoverDelayMs,
-                    onCardTooltipMode: setCardTooltipMode,
-                    onCardTooltipLanguage: setCardTooltipLanguage,
-                    onCardTooltipScalePercent: setCardTooltipScalePercent,
-                    onCardHandScalePercent: setCardHandScalePercent,
-                    onCardArchiveScalePercent: setCardArchiveScalePercent,
-                    onCardZoneScalePercent: setCardZoneScalePercent,
-                    onCardBoardScalePercent: setCardBoardScalePercent,
-                    onCardRigScalePercent: setCardRigScalePercent,
-                    onCardSpecialZoneScalePercent:
-                      setCardSpecialZoneScalePercent,
-                    onCardDisplayMode: setCardDisplayMode,
-                    onCardLanguage: setCardLanguage,
-                    onCardImageSourcePreference: setCardImageSourcePreference,
-                    onShowSetBadges: setShowSetBadges,
-                    onChronicleDetailMode: setChronicleDetailMode,
-                    onColorScheme: setColorScheme,
-                    onCuePosition: setCuePosition,
-                    onAiPacingMode: updateLocalAiPacingMode,
-                    onCopyReconnectLink: copyReconnectLink,
-                    onDiscardLocalSession: discardLocalActiveSession,
-                  }}
-                />
-              )}
-              {activeMatchIsGame && showResultModal && resultSummary ? (
-                <GameOverModal
-                  result={resultSummary}
-                  side={session.side}
-                  playerName={
-                    isAiVsAiMatch ? gameT("runnerAi") : session.displayName
-                  }
-                  observerMode={isAiVsAiMatch}
-                  onDismiss={() => {
-                    if (resultKey) setDismissedResultKey(resultKey);
-                  }}
-                  onNewMatch={returnToMatchCreation}
-                  {...(payload?.isPublic
-                    ? {
-                        onReplay: () =>
-                          router.push(
-                            `/replays?matchId=${encodeURIComponent(session.matchId)}`,
-                          ),
-                      }
-                    : {})}
-                  nextSeriesPending={seriesTransitioning}
-                  retentionProtected={payload?.retentionProtected === true}
-                  onRetentionProtection={setRetentionProtection}
-                  {...(isAiVsAiMatch
-                    ? { opponentName: gameT("corpAi") }
-                    : opponentDisplayName
-                      ? { opponentName: opponentDisplayName }
-                      : {})}
-                  {...(canStartNextSeriesGame
-                    ? { onNextSeriesGame: startNextSeriesGame }
-                    : {})}
-                />
-              ) : null}
-              {activeMatchIsGame &&
-              showSuccessfulRunOutcome &&
-              successfulRunOutcome ? (
-                <SuccessfulRunOutcomeModal
-                  outcome={successfulRunOutcome}
-                  displayMode={cardDisplayMode}
-                  onDismiss={() =>
-                    dismissSuccessfulRunOutcome(successfulRunOutcome.eventId)
-                  }
-                  {...(successfulRunOutcomeCard
-                    ? {
-                        card: visibleCardFromCatalogDetail(
-                          successfulRunOutcomeCard,
-                        ),
-                      }
-                    : {})}
-                />
-              ) : null}
-              {activeMatchIsGame &&
-              !showSuccessfulRunOutcome &&
-              showAccessReveal &&
-              accessReveal &&
-              !standaloneDamageImpact ? (
-                <AccessRevealModal
-                  reveal={accessReveal}
-                  displayMode={cardDisplayMode}
-                  disabled={matchEnded || actionInputDisabled}
-                  damageImpact={accessDamageImpact}
-                  onAction={(action) => {
-                    const breach = payload?.playerView.run?.breach;
-                    const continueAccess = shouldKeepAccessRevealOpen(
-                      action,
-                      accessReveal.hasMoreAccesses,
-                    );
-                    const submitted = submitAction(action);
-                    if (submitted && continueAccess && breach && payload) {
-                      pendingAccessContinuationRef.current = {
-                        accessEventId: accessReveal.eventId,
-                        breachId: breach.breachId,
-                        fromStateVersion: payload.playerView.stateVersion,
-                        nextAccessSubmitted: false,
-                      };
-                    }
-                    return submitted;
-                  }}
-                  onChoiceOption={submitChoiceOption}
-                  onDamageDismiss={() => setCurrentDamageImpact(null)}
-                  onDismiss={() =>
-                    dismissAccessPresentation(accessReveal.eventId)
-                  }
-                />
-              ) : null}
-              {activeMatchIsGame && showExposeReview && exposeReview ? (
-                <ExposeReviewModal
-                  review={exposeReview}
-                  displayMode={cardDisplayMode}
-                  onDismiss={() =>
-                    dismissExposeReview(exposeReview.eventId)
-                  }
-                />
-              ) : null}
-              {matchDeckGuideOpen && activeStandardDeckGuide ? (
-                <StandardDeckGuideDialog
-                  deckName={
-                    activeView.deckMetadata?.own.deckName ??
-                    activeStandardDeck?.name ??
-                    ""
-                  }
-                  side={activeView.side}
-                  guide={activeStandardDeckGuide}
-                  onDismiss={() => setMatchDeckGuideOpen(false)}
-                />
-              ) : null}
-              {optionsDialogOpen ? (
-                <OptionsDialog onDismiss={() => setOptionsDialogOpen(false)}>
-                  <OptionsPanel
-                    actionCueAutoDismissMs={actionCueAutoDismissMs}
-                    actionCueDisplayMode={actionCueDisplayMode}
-                    actionCuesEnabled={actionCuesEnabled}
-                    automaticEffectCuesEnabled={automaticEffectCuesEnabled}
-                    autoCorpMandatoryDrawEnabled={autoCorpMandatoryDrawEnabled}
-                    autoDiscardEnabled={autoDiscardEnabled}
-                    autoEndTurnEnabled={autoEndTurnEnabled}
-                    topbarStickyEnabled={topbarStickyEnabled}
-                    cyberspaceBackgroundEnabled={cyberspaceBackgroundEnabled}
-                    resourceStripMode={resourceStripMode}
-                    actionPanelMode={actionPanelMode}
-                    aiDecisionDebugOverlayEnabled={
-                      aiDecisionDebugOverlayEnabled
-                    }
-                    exposedCardHighlightEnabled={exposedCardHighlightEnabled}
-                    playableHandHighlightEnabled={playableHandHighlightEnabled}
-                    audioEnabled={audioEnabled}
-                    audioVolume={audioVolume}
-                    cardTooltipHoverDelayMs={cardTooltipHoverDelayMs}
-                    cardTooltipMode={cardTooltipMode}
-                    cardTooltipLanguage={cardTooltipLanguage}
-                    cardTooltipScalePercent={cardTooltipScalePercent}
-                    cardHandScalePercent={cardHandScalePercent}
-                    cardArchiveScalePercent={cardArchiveScalePercent}
-                    cardZoneScalePercent={cardZoneScalePercent}
-                    cardBoardScalePercent={cardBoardScalePercent}
-                    cardRigScalePercent={cardRigScalePercent}
-                    cardSpecialZoneScalePercent={cardSpecialZoneScalePercent}
-                    cardDisplayMode={cardDisplayMode}
-                    cardLanguage={cardLanguage}
-                    cardImageSourcePreference={cardImageSourcePreference}
-                    showSetBadges={showSetBadges}
-                    chronicleDetailMode={chronicleDetailMode}
-                    colorScheme={colorScheme}
-                    cuePosition={cuePosition}
-                    aiPacingMode={localAiPacingMode}
-                    modal
-                    session={session}
-                    matchView={activeView}
-                    onActionCueAutoDismissMs={setActionCueAutoDismissMs}
-                    onActionCueDisplayMode={setActionCueDisplayMode}
-                    onActionCuesEnabled={setActionCuesEnabled}
-                    onAutomaticEffectCuesEnabled={setAutomaticEffectCuesEnabled}
-                    onAutoCorpMandatoryDrawEnabled={
-                      setAutoCorpMandatoryDrawEnabled
-                    }
-                    onAutoDiscardEnabled={setAutoDiscardEnabled}
-                    onAutoEndTurnEnabled={setAutoEndTurnEnabled}
-                    onTopbarStickyEnabled={setTopbarStickyEnabled}
-                    onCyberspaceBackgroundEnabled={
-                      setCyberspaceBackgroundEnabled
-                    }
-                    onResourceStripMode={setResourceStripMode}
-                    onActionPanelMode={setActionPanelMode}
-                    onAiDecisionDebugOverlayEnabled={
-                      setAiDecisionDebugOverlayEnabled
-                    }
-                    onExposedCardHighlightEnabled={
-                      setExposedCardHighlightEnabled
-                    }
-                    onPlayableHandHighlightEnabled={
-                      setPlayableHandHighlightEnabled
-                    }
-                    onAudioEnabled={updateAudioEnabled}
-                    onAudioVolume={setAudioVolume}
-                    onCardTooltipHoverDelayMs={setCardTooltipHoverDelayMs}
-                    onCardTooltipMode={setCardTooltipMode}
-                    onCardTooltipLanguage={setCardTooltipLanguage}
-                    onCardTooltipScalePercent={setCardTooltipScalePercent}
-                    onCardHandScalePercent={setCardHandScalePercent}
-                    onCardArchiveScalePercent={setCardArchiveScalePercent}
-                    onCardZoneScalePercent={setCardZoneScalePercent}
-                    onCardBoardScalePercent={setCardBoardScalePercent}
-                    onCardRigScalePercent={setCardRigScalePercent}
-                    onCardSpecialZoneScalePercent={
-                      setCardSpecialZoneScalePercent
-                    }
-                    onCardDisplayMode={setCardDisplayMode}
-                    onCardLanguage={setCardLanguage}
-                    onCardImageSourcePreference={setCardImageSourcePreference}
-                    onShowSetBadges={setShowSetBadges}
-                    onChronicleDetailMode={setChronicleDetailMode}
-                    onColorScheme={setColorScheme}
-                    onCuePosition={setCuePosition}
-                    onAiPacingMode={updateLocalAiPacingMode}
-                    onCopyReconnectLink={copyReconnectLink}
-                    onDiscardLocalSession={discardLocalActiveSession}
-                  />
-                </OptionsDialog>
-              ) : null}
-              {confirmationDialog ? (
-                <ConfirmationDialog
-                  request={confirmationDialog}
-                  onCancel={() => setConfirmationDialog(null)}
-                  onConfirm={() => {
-                    const request = confirmationDialog;
-                    setConfirmationDialog(null);
-                    void request.onConfirm();
-                  }}
-                />
-              ) : null}
-            </main>
-            </TurnStartOrderPreferencesContext.Provider>
+                    </OptionsDialog>
+                  ) : null}
+                  {confirmationDialog ? (
+                    <ConfirmationDialog
+                      request={confirmationDialog}
+                      onCancel={() => setConfirmationDialog(null)}
+                      onConfirm={() => {
+                        const request = confirmationDialog;
+                        setConfirmationDialog(null);
+                        void request.onConfirm();
+                      }}
+                    />
+                  ) : null}
+                </main>
+              </TurnStartOrderPreferencesContext.Provider>
             </IceCounterRepairSelectionContext.Provider>
           </CardTooltipSettingsContext.Provider>
         </CardImagePreferenceContext.Provider>

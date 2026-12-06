@@ -2831,7 +2831,11 @@ function recommendationForRunTarget(params: {
     return "gain_credits_first";
   }
   if (
-    params.targetKind === "rd" &&
+    (params.targetKind === "rd" ||
+      (params.targetKind === "hq" &&
+        params.targetFundingNeed.reason === "none" &&
+        params.creditsAfterRun <
+          params.economyPosture.creditReservePolicy.currentCredits)) &&
     params.knownAccessState === "unknown" &&
     params.pathPassability === "reachable" &&
     params.creditsAfterRun >= 0
@@ -2869,13 +2873,24 @@ function runnerRunTargetFundingNeed(params: {
   const liquidCreditsSpent =
     params.creditsAfterRun <
     params.economyPosture.creditReservePolicy.currentCredits;
+  const knownPaidPath =
+    params.routeQuote.reachability === "guaranteed_access" &&
+    params.routeQuote.fundingGap === 0 &&
+    params.routeQuote.unknownIceCount === 0 &&
+    params.routeQuote.effects.length === 0 &&
+    (params.routeQuote.conditionalRiskReasons?.length ?? 0) === 0;
   const baseProtectedLiquidReserve =
     params.boundPostRunReserve ??
     (params.consumeCurrentGoalReserve ||
     !liquidCreditsSpent ||
     params.economyPosture.creditReservePolicy.phase === "opening"
       ? params.economyPosture.minimumCreditFloor
-      : params.economyPosture.desiredCreditReserve);
+      : knownPaidPath
+        ? Math.max(
+            params.economyPosture.minimumCreditFloor,
+            params.economyPosture.creditReservePolicy.emergencyReserve,
+          )
+        : params.economyPosture.desiredCreditReserve);
   const protectedLiquidReserve = Math.max(
     baseProtectedLiquidReserve,
     params.prerunReserveQuote.requiredCredits,
@@ -3012,6 +3027,8 @@ function runnerRdRunBurnsRemotePressureReserve(params: {
     params.pathPassability !== "reachable" ||
     params.creditsAfterRun >= policy.currentCredits ||
     policy.remotePressureReserveActive !== true ||
+    policy.remoteScoreThreat === "none" ||
+    policy.remoteScoreThreat === "possible" ||
     policy.reserveOverrides.includes("terminal_central_pressure")
   ) {
     return false;

@@ -737,7 +737,8 @@
       "repeatHelp": "Les camps et les decks sélectionnés restent identiques à chaque partie.",
       "seriesAriaLabel": "Jeux dans la série de matchs",
       "gameCount": "{count, plural, one {# partie} other {# parties}}",
-      "cardPool": "Pool de cartes"
+      "cardPool": "Pool de cartes",
+      "rulesFormat": "Format de règles"
     },
     "catalogStatus": {
       "staleTitle": "Le catalogue de decks standard n'a pas pu être mis à jour",
@@ -845,7 +846,8 @@
           "same_as_participant_a": "Decks de simulation : idem que la première sélection"
         },
         "cardPoolLabel": "Pool de cartes : {sets}"
-      }
+      },
+      "deckSelectionInvalid": "Les decks choisis ne respectent pas encore le format ou les conditions de jeu."
     },
     "advanced": {
       "title": "Options avancées",
@@ -991,7 +993,9 @@
         "online": "Participant connecté",
         "unstable": "Connexion instable",
         "offline": "En attente de connexion"
-      }
+      },
+      "rulesFormat": "Format de règles",
+      "deckFormatInvalid": "Les decks ne respectent pas le format choisi ou les conditions de jeu. Consulter l’éditeur pour les détails."
     }
   },
   "Decks": {
@@ -1004,9 +1008,12 @@
       "randomStandard": "Deck standard aléatoire",
       "standard": "{name}",
       "personal": "{name}",
-      "groups": { "standard": "Decks standard", "personal": "Mes decks" },
+      "groups": {
+        "standard": "Decks standard",
+        "personal": "Mes decks"
+      },
       "chooseDeck": "Choisir un deck",
-      "noPersonalDecks": "Aucun deck personnel disponible pour cette sélection.",
+      "noPersonalDecks": "Aucun deck conforme",
       "openOnTable": "Voir sur la table de deck",
       "editOnTable": "Modifier sur la table de deck",
       "guide": {
@@ -1014,7 +1021,10 @@
         "stale": "Le guide doit être mis à jour",
         "invalid": "Le guide doit être mis à jour",
         "missing": "Guide pas encore disponible"
-      }
+      },
+      "showNonMatching": "Afficher les decks non conformes",
+      "checkingFormats": "Vérification en cours ou indisponible",
+      "notAiSupported": "Ce deck n’est pas entièrement pris en charge par l’IA."
     },
     "agendaStatus": {
       "loading": "chargement",
@@ -1022,7 +1032,8 @@
       "missing": "{count} manquant",
       "title": "Minimum d'agenda calculé pour les cartes {count}.",
       "minimum": "Points à l'ordre du jour / min. {minimum}",
-      "points": "Points de l'ordre du jour {points} / {minimum}"
+      "points": "Points de l'ordre du jour {points} / {minimum}",
+      "unknownRule": "Règle de format inconnue"
     },
     "validation": {
       "valid": "Valide",
@@ -1115,9 +1126,9 @@
         "agenda": "Points à l'ordre du jour"
       },
       "copy": "Copier",
-      "upToThree": "Compléter à 3",
       "remove": "Supprimer",
-      "dropCard": "Déposez la carte ici"
+      "dropCard": "Déposez la carte ici",
+      "upToLimit": "Compléter à {maximum}"
     },
     "editor": {
       "standardLoading": "Chargement des platines standards",
@@ -1254,7 +1265,29 @@
       "runner_agenda_points": "Le deck Runner contient des points de projet.",
       "snapshot_not_immutable": "L’instantané du deck n’est pas immuable.",
       "snapshot_hash_mismatch": "La somme de contrôle de l’instantané du deck ne correspond pas.",
-      "forbidden_payload": "Les données du deck contiennent des champs interdits."
+      "forbidden_payload": "Les données du deck contiennent des champs interdits.",
+      "card_banned": "La carte {cardId} est interdite dans ce format.",
+      "identity_in_deck": "L’ancrage technique {cardId} n’est pas une carte du deck.",
+      "card_outside_pool": "La carte {cardId} ne fait pas partie de la sélection de cartes.",
+      "card_not_ai_supported": "La carte {cardId} n’est pas encore prise en charge par l’IA.",
+      "snapshot_metadata_mismatch": "Les métadonnées publiques ne correspondent pas à l’instantané du deck."
+    },
+    "formats": {
+      "formats": "Formats de règles",
+      "preferred": "Format préféré – choisir pour changer",
+      "pending": "Vérification",
+      "valid": "Valide",
+      "invalid": "Invalide",
+      "unverifiable": "Vérification impossible",
+      "unavailable": "Conforme au format, mais non jouable techniquement",
+      "details": "Résultats et raisons",
+      "error": "La vérification des formats a échoué.",
+      "rules": {
+        "unlimited": "Au moins 45 cartes, sans limite de copies. Corpo : au moins 18 points de projet pour 45 cartes, 20 pour 46–50 ; aucun plafond supplémentaire.",
+        "revised_constructed": "Copies illimitées. Tycho Extension et Enterprise, Inc., Shields sont interdites ; Scaldan et Viral Pipeline deviennent Unique. Son minimum de points suit les règles originales.",
+        "one_fifteenth": "Au plus une copie par tranche complète de 15 cartes : trois pour 45–59, quatre pour 60–74. Aucune interdiction supplémentaire de Revised ; son propre minimum classique de points."
+      },
+      "generalErrata": "Dans les trois formats, la destruction de Code Viral Cache et de Precision Bribery payée par la Corpo ne peut pas être empêchée."
     }
   },
   "Catalog": {
@@ -1403,7 +1436,10 @@
       "baseRule": "Règle du jeu",
       "resetOrder": "Réinitialiser l’ordre",
       "order": {
-        "deck": { "rd": "R&D", "stack": "Pile" },
+        "deck": {
+          "rd": "R&D",
+          "stack": "Pile"
+        },
         "position": "Position de sélection {position}",
         "takeToGrip": "Position de sélection 1 : prendre en main",
         "targetSlot": "Emplacement cible {position} : {target}",
@@ -2457,6 +2493,7 @@
       },
       "card": "Carte : {title}",
       "effect": "Effet : {text}",
+      "turnStartIncomeDetails": "Effets individuels ({count})",
       "imageAlt": "Image de la carte {title}",
       "detailsLoading": "Chargement des détails de la carte …",
       "detailsLoadFailed": "Impossible de charger les détails de la carte. Cliquez pour réessayer.",
@@ -2702,6 +2739,9 @@
       "compactTakeHosted": "{amount} {amount, select, 1 {crédit pris} other {crédits pris}} sur la carte",
       "compactSourceTrashed": "effacée",
       "corpStartOrderOpened": "Début du tour : {subject} : choisit le prochain effet parmi {sources}.",
+      "turnStartIncomeSummary": "Début du tour : {source} ×{count} – {amount, plural, one {# crédit reçu} other {# crédits reçus}}.",
+      "turnStartIncomeLocation": "{source} : {amount, plural, one {# crédit} other {# crédits}}",
+      "turnStartIncomeEach": "{amount, plural, one {# crédit reçu} other {# crédits reçus}} par exemplaire.",
       "fortTurnIncome": "Début du tour : {subject} : reçoit {amount, plural, one {# crédit} other {# crédits}} grâce à {source} dans {server}.",
       "mergedGain": "{subject} : {amount} {amount, select, 1 {crédit} other {crédits}} reçus grâce à {source}.",
       "mergedLose": "{subject} : {amount} {amount, select, 1 {crédit} other {crédits}} perdus à cause de {source}.",
@@ -2814,6 +2854,11 @@
       "declined": "refusée",
       "installedCardSacrificePaid": "{source} : {card} effacé dans {server} comme coût et {amount, plural, one {# crédit payé} other {# crédits payés}}.",
       "sourceTrashed": "{source} a été effacé.",
+      "preventionCreditsPaid": "{amount, plural, one {# crédit payé.} other {# crédits payés.}}",
+      "preventionMaintenance": "{source} reste hors service jusqu'à sa maintenance.",
+      "damagePreventionDeclined": "{subject} : prévention refusée ; {source} inflige {amount} {damage}.",
+      "tagPreventionDeclined": "{subject} : évitement refusé ; {final} {final, select, 1 {marquage reçu} other {marquages reçus}} de {source}.",
+      "subroutineDamageWindow": "{source} : la routine {number} ouvre une fenêtre pour {amount} {damage}.",
       "damagePrevention": "{subject} : {prevented} dégâts évités avec {source} ; il reste {final} dégâts.",
       "programPendingMu": "{subject} : {program} choisi pour installation ; des UM doivent d'abord être libérées.",
       "programInstalledAfterTrash": "{subject} : {program} installé dans la station après avoir effacé {cards} pour libérer suffisamment d’UM.",
@@ -2972,7 +3017,8 @@
       "counter_spy": "pions Spy",
       "counter_bit": "pions Bit",
       "counter_doppelganger": "pions Doppelganger",
-      "counter_data_raven": "pions Data-Raven"
+      "counter_data_raven": "pions Data-Raven",
+      "uniqueCleanup": "{subject} : règle Unique résolue pour {card} ; un exemplaire conservé et {count} autres détruits."
     }
   },
   "Errors": {
@@ -3028,7 +3074,8 @@
     "unauthorized": "La séance n'est pas valide.",
     "undoBlocked": "Cette action ne peut pas être annulée en raison d'informations cachées.",
     "undoNotAvailable": "L'annulation n'est pas disponible pour cette action.",
-    "wrongSession": "Cette session ne peut pas effectuer cette action."
+    "wrongSession": "Cette session ne peut pas effectuer cette action.",
+    "deckFormatInvalid": "Les decks ne respectent pas le format choisi ou les conditions de jeu. Consulter l’éditeur pour les détails."
   },
   "CardSets": {
     "title": "Sets",

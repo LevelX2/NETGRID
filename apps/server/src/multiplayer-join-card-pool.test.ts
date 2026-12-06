@@ -19,8 +19,8 @@ async function invitation(cardPool: MatchCardPool, isPublic = false) {
     isPublic,
     settings: { cardPool },
     participantADecks: {
-      runnerDeckSnapshotId: "demo_runner_008_snapshot_v0_8",
-      corpDeckSnapshotId: "demo_corp_001_snapshot_v0_6",
+      runnerDeckSnapshotId: "standard_standard_runner_bit_denial_lock_1.1.0",
+      corpDeckSnapshotId: "standard_standard_corp_cheap_bag_tricks_1.1.0",
     },
   });
   const token = new URL(created.joinUrl!).searchParams.get("joinToken")!;
@@ -66,6 +66,8 @@ describe("join-info deck-pool provenance", () => {
         status: "pending",
         availableSide: "corp",
         cardPool,
+        rulesFormatId: "unlimited",
+        rulesFormatRevision: "classic-2026-12-06",
       });
       assertInviteLobbyPayloadRedacted(info, "authorized join pool");
       expect(await service.getJoinInfo(created.matchId)).not.toHaveProperty(

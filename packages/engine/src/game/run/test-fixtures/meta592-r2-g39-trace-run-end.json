@@ -2,7 +2,7 @@
   "sourceCommit": "773fd24e36f40684159dcbb80f222b43761b0634",
   "seed": "meta-ten-20261103-592-r2-039",
   "checkedStates": 350,
-  "stateHash": "fnv1a:95fa2154",
+  "stateHash": "fnv1a:4185a4dd",
   "state": {
     "matchId": "match_2b18796b0c6a67fe",
     "baseline": {
@@ -28977,7 +28977,9 @@
       "maxSelections": 1,
       "stateVersion": 349,
       "visibility": "public"
-    }
+    },
+    "rulesFormatId": "unlimited",
+    "rulesFormatRevision": "classic-2026-12-06"
   },
   "action": {
     "matchId": "match_2b18796b0c6a67fe",
@@ -28990,5 +28992,6 @@
         "bid_0"
       ]
     }
-  }
+  },
+  "testModel": {"kind":"controlled_current_rules_position","formatRevision":"classic-2026-12-06","sourceStateHashes":["fnv1a:95fa2154"],"replayScope":"Native continuations start at this current-format position. provenance and sourceStateHashes refer to the unchanged original source; its prefix is not a replay of this position."}
 }
