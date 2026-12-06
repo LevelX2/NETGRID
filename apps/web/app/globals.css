@@ -11982,7 +11982,7 @@ section[data-testid="legal-actions"].cueHighlight {
   --chronicle-card-type-accent: #e7d36b;
 }
 
-.chronicleCardName.hasDetail {
+.chronicleCardName:not(:disabled) {
   cursor: pointer;
 }
 

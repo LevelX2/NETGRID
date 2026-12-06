@@ -37,7 +37,7 @@ it.each([1, 2])(
             title: locale === "de" ? "In einem Aufwasch" : "While We're at It",
           },
           659: { title: "Iris" },
-          671: { title: locale === "de" ? "Vorrangrelais" : "Priority Relay" },
+          671: { title: locale === "de" ? "Helix R-4" : "Helix R-4" },
         };
         const translate = createTranslator({
           locale,
@@ -130,7 +130,7 @@ it.each(["de", "en", "fr"] as const)(
         title: locale === "de" ? "In einem Aufwasch" : "While We're at It",
       },
       659: { title: "Iris" },
-      671: { title: locale === "de" ? "Vorrangrelais" : "Priority Relay" },
+      671: { title: locale === "de" ? "Helix R-4" : "Helix R-4" },
       29: { title: "Strategic Planning Group" },
     };
     const translate = createTranslator({
