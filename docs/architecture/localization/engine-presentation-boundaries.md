@@ -17,6 +17,16 @@ keine pauschale Migration technischer Texte.
 | Privilegierte KI-Diagnose                               | Debug-Fehler in `page.tsx` → `features/debug`                                             | Zulässige Diagnoseprosa nach bestehender Ausnahmeregistry. Kein neuer normaler Nutzerpfad daraus ableiten.                                                                                                                                                                                                                        |
 | Match-/Snapshot-IDs, Hashes, technische Capability-Keys | Engine, Decks, Server → Diagnose bzw. technische Felder                                   | Machine-Daten; unverändert und locale-neutral.                                                                                                                                                                                                                                                                                    |
 
+Das Öffnen einer Schadensmodifikation veröffentlicht den aktuellen Betrag
+und Typ als `imminentDamageAmount` und `imminentDamageType` zusammen mit
+Quelle und betroffener Seite. Diese Ankündigung ist noch kein erlittener
+Schaden: `damageResolved` und die tatsächliche Schadensmenge entstehen erst
+bei der Auflösung. Der gemeinsame Chronikformatter nennt in DE/EN/FR
+Quelle, Ziel, Betrag und offene Auswahl. Handkartenidentitäten bleiben
+privat. `field-operations-budget-presentation.test.tsx` prüft beide Sichten,
+alle Spielmodi, offene, teilweise und vollständig verhinderte Pakete sowie
+die native und nummerierte Aktionsdarstellung.
+
 Ein bezahlter Icebreaker-Überlastungsbruch veröffentlicht
 `breakerEnteredMaintenance` erst nach validierter Quellenzahlung. Der gemeinsame
 Chronikformatter nennt Quelle, ICE und gebrochene Subroutinennummern sowie die

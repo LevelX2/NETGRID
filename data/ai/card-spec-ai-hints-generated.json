@@ -5,7 +5,7 @@
     "scenarioPackId": "card-support-ai-supported-current",
     "scenarioId": "active_card_support_ai_supported",
     "status": "ai_supported",
-    "fingerprint": "fnv1a64x2:card-spec-ai-hint-evidence-v2:af660aaefe618bca"
+    "fingerprint": "fnv1a64x2:card-spec-ai-hint-evidence-v2:c06b7684f07a0888"
   },
   "cardIds": [
     3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23,
@@ -54,8 +54,8 @@
     672, 673, 674, 675, 676, 677, 678, 679, 680, 681, 682, 683, 684, 685, 686,
     687, 688, 689, 690, 691, 692, 693, 694, 695, 696, 697, 698, 699, 700, 701,
     702, 703, 704, 705, 706, 707, 708, 709, 710, 711, 712, 713, 714, 715, 716,
-    717, 718, 719, 720, 721, 722, 723, 724, 725, 726, 729, 1015, 1016, 1017,
-    1018, 1218
+    717, 718, 719, 720, 721, 722, 723, 724, 725, 726, 727, 729, 1015, 1016,
+    1017, 1018, 1218
   ],
   "cards": [
     {
@@ -57444,6 +57444,126 @@
           "source_text_disable",
           "trash_on_access"
         ]
+      }
+    },
+    {
+      "cardId": 727,
+      "cardRulesFingerprint": "fnv1a64x2:card-rules-v1:65977c2bed91e3a7",
+      "planningAnnotationsFingerprint": "fnv1a64x2:card-planning-annotations-v1:30c12475c5d013c9",
+      "hint": {
+        "cardId": 727,
+        "side": "corp",
+        "cardType": "operation",
+        "aiSupportStatus": "ai_supported",
+        "roles": ["economy", "operation", "economy_operation"],
+        "planRoles": [],
+        "valueHints": {},
+        "actionCapabilitySemantics": [
+          {
+            "capabilityKey": "on_play_income",
+            "effects": [
+              {
+                "kind": "economy",
+                "scope": "corp",
+                "timing": "action",
+                "resource": "credits",
+                "target": "economy.burst_credit",
+                "amount": 5,
+                "finite": true
+              }
+            ],
+            "functionSignals": ["economy.burst_credit", "economy.generic"]
+          },
+          {
+            "capabilityKey": "on_play_tagged_damage",
+            "effects": [
+              {
+                "kind": "damage",
+                "scope": "runner",
+                "timing": "action",
+                "resource": "meat_damage",
+                "target": "damage.meat",
+                "amount": 3,
+                "finite": true
+              },
+              {
+                "kind": "tag_punish_payoff",
+                "scope": "runner",
+                "timing": "action",
+                "resource": "tags",
+                "target": "tagged_runner_damage",
+                "amount": 3,
+                "finite": true
+              }
+            ],
+            "functionSignals": ["damage.payoff", "tag.payoff"],
+            "conditions": [{ "kind": "requires_runner_tagged" }]
+          }
+        ],
+        "effects": [
+          {
+            "kind": "economy",
+            "scope": "corp",
+            "timing": "action",
+            "amount": 5,
+            "finite": true
+          },
+          {
+            "kind": "economy",
+            "scope": "corp",
+            "timing": "action",
+            "resource": "credits",
+            "target": "economy.burst_credit",
+            "amount": 5,
+            "finite": true
+          },
+          {
+            "kind": "damage",
+            "scope": "runner",
+            "timing": "action",
+            "resource": "meat_damage",
+            "target": "damage.meat",
+            "amount": 3,
+            "finite": true
+          },
+          {
+            "kind": "tag_punish_payoff",
+            "scope": "runner",
+            "timing": "action",
+            "resource": "tags",
+            "target": "tagged_runner_damage",
+            "amount": 3,
+            "finite": true
+          }
+        ],
+        "functionSignals": [
+          "economy.controller_credit_burst",
+          "economy.generic",
+          "economy.burst_credit",
+          "damage.payoff",
+          "tag.payoff"
+        ],
+        "tacticSignals": ["economy.controller_credit_burst"],
+        "actionTacticSignals": [
+          "effect:damage",
+          "effect:economy",
+          "effect:tag_punish_payoff",
+          "effect_scope:corp",
+          "effect_scope:runner",
+          "effect_timing:action"
+        ],
+        "conditions": [{ "kind": "requires_runner_tagged" }],
+        "costProfile": { "clicks": 1, "credits": 2 },
+        "riskTags": ["tag"],
+        "quality": {
+          "hintReviewed": true,
+          "needsHumanReview": false,
+          "strategyCovered": false
+        },
+        "scenarioRefs": [
+          "data/scenarios/card-support-ai-supported-current.json#active_card_support_ai_supported"
+        ],
+        "requiredMechanics": ["damage", "play_operation"]
       }
     },
     {

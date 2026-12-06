@@ -63,6 +63,10 @@ const EN_ACTION_PRESENTATION_MESSAGES = {
   actionInstallNormal: "Install normally",
   actionInstallWithProgramTrash: "Install with program replacement",
   actionPlay: "Play",
+  actionPlayGainCredits: "Gain {amount} credits",
+  actionPlayMeatDamage: "Do {amount} meat damage to the Runner",
+  actionPlayNetDamage: "Do {amount} net damage to the Runner",
+  actionPlayCoreDamage: "Do {amount} core damage to the Runner",
   actionVirusHandDraw: "Draw {count} {cards}",
   actionVirusHandDrawDetails:
     "Draw {count} {cards}. Then choose 1 card from your entire HQ and put it facedown on the bottom of R&D.",
@@ -607,6 +611,10 @@ const DE_ACTION_PRESENTATION_MESSAGES: Record<
   actionInstallNormal: "Normal installieren",
   actionInstallWithProgramTrash: "Mit Programmtrash installieren",
   actionPlay: "Spielen",
+  actionPlayGainCredits: "Erhalte {amount} Credits",
+  actionPlayMeatDamage: "Verursache beim Runner {amount} Körperschaden",
+  actionPlayNetDamage: "Verursache beim Runner {amount} Netzschaden",
+  actionPlayCoreDamage: "Verursache beim Runner {amount} Hirnschaden",
   actionVirusHandDraw: "Ziehe {count} {cards}",
   actionVirusHandDrawDetails:
     "Ziehe {count} {cards}. Wähle danach 1 Karte aus deinem gesamten HQ und lege sie verdeckt ganz unter R&D.",
@@ -1156,6 +1164,10 @@ const FR_ACTION_PRESENTATION_MESSAGES: Record<
   actionInstallNormal: "Installer normalement",
   actionInstallWithProgramTrash: "Effacer des programmes et installer",
   actionPlay: "Jouer",
+  actionPlayGainCredits: "Gagner {amount} crédits",
+  actionPlayMeatDamage: "Infliger {amount} dégâts physiques au Runner",
+  actionPlayNetDamage: "Infliger {amount} dégâts réseau au Runner",
+  actionPlayCoreDamage: "Infliger {amount} dégâts cérébraux au Runner",
   actionVirusHandDraw: "Piocher {count} {cards}",
   actionVirusHandDrawDetails:
     "Piochez {count} {cards}. Choisissez ensuite 1 carte dans l’ensemble de votre QG et placez-la face cachée tout en dessous de R&D.",

@@ -26,6 +26,7 @@ import type {
   OnPlayCardAbilityImplementation,
 } from "./definition-types";
 import { currentEncounterIceStrengthTarget } from "./encounter-ice-strength";
+import { selectableOnPlayBindings } from "./on-play-ability-selection";
 import { iceCounterTargets } from "./installed-ice-counters";
 
 export function canResolveOnPlayCardImplementationAbility(
@@ -282,6 +283,11 @@ export function canPlayPrintedCostOnPlayImplementation(
   state: GameState,
   definition: CardDefinition,
 ): boolean {
+  const modes = selectableOnPlayBindings(definition);
+  if (modes)
+    return modes.some(({ ability }) =>
+      canResolveOnPlayCardImplementationAbility(deps, state, ability),
+    );
   const ability = printedCostOnPlayImplementation(definition);
   return ability
     ? canResolveOnPlayCardImplementationAbility(deps, state, ability)
