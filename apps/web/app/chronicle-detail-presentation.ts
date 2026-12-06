@@ -276,6 +276,66 @@ export function chronicleEventDetail(
       "turn",
     );
   }
+  if (d("tagTollOpenedDefinitionId") || s("tagTollStatus")) {
+    const opened = d("tagTollOpenedDefinitionId"),
+      result = d("tagTollSourceDefinitionId");
+    const parts: string[] = [];
+    const status = s("tagTollStatus");
+    if (status) {
+      if (
+        !name(result) ||
+        !["pay", "tag_pending", "tag"].includes(status) ||
+        n("tagTollCreditsPaid") === undefined ||
+        n("tagTollTagsRequested") === undefined ||
+        n("tagTollTagsAdded") === undefined ||
+        !s("tagTollServerId")
+      )
+        throw Error("chronicle_tag_toll_result_missing");
+      parts.push(
+        detail(
+          status === "pay"
+            ? "tagTollPaid"
+            : status === "tag_pending"
+              ? "tagTollPending"
+              : "tagTollTags",
+          {
+            source: name(result)!,
+            server: chronicleServerLabel(s("tagTollServerId"), t),
+            credits: n("tagTollCreditsPaid")!,
+            tags: n("tagTollTagsAdded")!,
+            requested: n("tagTollTagsRequested")!,
+            avoided: n("tagTollTagsRequested")! - n("tagTollTagsAdded")!,
+          },
+        ),
+      );
+    }
+    if (opened) {
+      if (
+        !name(opened) ||
+        n("tagTollCreditCost") === undefined ||
+        n("tagTollTagAmount") === undefined ||
+        !s("tagTollOpenedServerId")
+      )
+        throw Error("chronicle_tag_toll_offer_missing");
+      parts.push(
+        detail("tagTollOpened", {
+          source: name(opened)!,
+          server: chronicleServerLabel(s("tagTollOpenedServerId"), t),
+          credits: n("tagTollCreditCost")!,
+          tags: n("tagTollTagAmount")!,
+        }),
+      );
+    }
+    const cardDefinitionId = result ?? opened!;
+    return {
+      title: parts.join(" "),
+      category: "run",
+      visibility: "public",
+      cardDefinitionId,
+      cardTitle: name(cardDefinitionId)!,
+      chips: [name(cardDefinitionId)!],
+    };
+  }
   if (
     d("corpRootToHqOpenedDefinitionId") ||
     b("corpRootToHqReturned") !== undefined

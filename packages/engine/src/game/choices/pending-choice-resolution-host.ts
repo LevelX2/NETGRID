@@ -106,6 +106,7 @@ export type PendingChoiceResolutionHost = {
     resolveDelayedInstallPlacementChoice: ResolveChoice;
   };
   run: {
+    resolveSuccessfulRunTagToll?: ResolveChoice;
     resolvePrintedSubroutineChoice?: ResolveChoice;
     resolveHqIceSwapChoice: ResolveChoice;
     resolveSecretSpendCompareChoiceInRunModule: ResolveChoice;

@@ -574,6 +574,13 @@ export type CardAccessEffectStepImplementation =
 
 export type CardSuccessfulRunFollowupImplementation =
   | {
+      kind: "runner_pay_or_take_tags";
+      timing: "after_successful_run_before_first_access";
+      creditCost: number;
+      tags: number;
+      visibility: "public";
+    }
+  | {
       kind: "corp_root_to_hq";
       timing: "after_successful_run_before_first_access";
       target: "other_own_agenda_or_node_in_source_root";
