@@ -30,6 +30,9 @@ statt eine Agenda allein wegen fester Aufbau- oder Risikoschwellen festzuhalten.
 - packages/ai/src/corp/score/corp-agenda-turn-planning.ts
 - packages/ai/src/corp/score/score-route-risk.ts
 - packages/ai/src/corp/score/score-plan-module.ts
+- packages/ai/src/plans/corp-turn-planner-shadow.ts
+- packages/ai/src/plans/corp-turn-planner-cutover.ts
+- packages/ai/src/plans/plan-scheduler.ts
 - packages/ai/src/plans/corp-agenda-turn-planning.test.ts
 - docs/architecture/ai/turn-campaign-planner.md
 
@@ -40,6 +43,9 @@ statt eine Agenda allein wegen fester Aufbau- oder Risikoschwellen festzuhalten.
   bewerten. Risiko des Wartens in HQ statt pauschal 0 oder 4 ansetzen.
 - Kandidaten für begründetes Restrisiko vor dem endgültigen Pruning in den
   Ownervergleich bringen. Keine nachträgliche Override- oder Ersatzaction.
+- Die bestehende Hierarchie aus TurnPlanner, residenter Scorekampagne und
+  gebundenem Defense-/Economy-Support verwenden. Neue Risikofakten erzeugen
+  weder eine zusätzliche Planinstanz noch einen übergeordneten Selector.
 - Vermeidbare unmittelbare Niederlage, echte aktuelle Siege und nichtterminale
   Punkte unterscheiden. Dominierte Wege verwerfen; echte Zielkonflikte mit
   vollständigen Zeit-, Ressourcen- und Agendaexpositionskosten bewerten.
@@ -64,6 +70,7 @@ statt eine Agenda allein wegen fester Aufbau- oder Risikoschwellen festzuhalten.
 - [ ] Offenes agendaexponiertes HQ kann die finanzierte Installation hinter wirksamem Ein-ICE-Schutz bevorzugen.
 - [ ] Sicheres HQ und erreichbarer Remote können eine konkrete Vorbereitung bevorzugen.
 - [ ] Vorbereitungswege tragen ihre währenddessen verbleibende HQ-Gefahr und tatsächliche Verzögerung.
+- [ ] Native Anschlussprüfung zeigt Rush- und Vorbereitungs-Heads im selben bestehenden Vergleich vor der Wahl des Leaf-Executors; anschließend erfolgt die autoritative Rematerialisierung.
 - [ ] Ein terminal gefährlicher Weg verliert gegen eine belegte sichere oder unmittelbar gewinnende Alternative.
 - [ ] Ein realer Gewinnversuch bleibt in einer nachweislich sonst verlorenen Lage konkurrenzfähig.
 - [ ] Mehrfachangriffe verwenden ein gemeinsames Runnerbudget; Risiko-, Schutz- und Fundingbeiträge werden nicht doppelt gebucht.
