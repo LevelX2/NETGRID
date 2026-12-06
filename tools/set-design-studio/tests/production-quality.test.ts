@@ -183,6 +183,15 @@ for (const commitOther of [true, false])
     );
     assert.equal(git(source, "rev-parse", "HEAD"), current);
     if (!commitOther) {
+      const copy = path.join(workspace, sourceIntegrationPath);
+      assert.equal(
+        path.resolve(git(copy, "rev-parse", "--show-toplevel")),
+        path.resolve(copy),
+      );
+      assert.equal(
+        git(copy, "ls-files", "packages/cards/src/specs/c.card-spec.ts"),
+        "packages/cards/src/specs/c.card-spec.ts",
+      );
       writeFileSync(
         path.join(source, "unrelated.md"),
         "Neuer unabhängiger Arbeitsstand\n",
@@ -334,6 +343,11 @@ test("Echte Arbeitskopiekonflikte bleiben außerhalb von main, erhalten beide Ab
   mkdirSync(path.dirname(path.join(source, manifest)), { recursive: true });
   writeFileSync(path.join(source, manifest), '{"revision":1}\n');
   writeFileSync(path.join(source, "shared.ts"), "export const value = 1;\n");
+  mkdirSync(path.join(source, "docs/inbox"), { recursive: true });
+  writeFileSync(
+    path.join(source, "docs/inbox/activity.md"),
+    "Unabhängige aktuelle Activity\n",
+  );
   git(source, "add", ".");
   git(source, "commit", "--quiet", "-m", "Base");
   const head = git(source, "rev-parse", "HEAD");
@@ -411,12 +425,15 @@ test("Echte Arbeitskopiekonflikte bleiben außerhalb von main, erhalten beide Ab
   );
   writeFileSync(path.join(source, "cards.ts"), foreign);
   writeFileSync(path.join(source, "shared.ts"), "export const value = 2;\n");
+  mkdirSync(path.join(source, "docs/active"), { recursive: true });
+  git(source, "mv", "docs/inbox/activity.md", "docs/active/activity.md");
   git(
     source,
     "commit",
     "--quiet",
     "--only",
     "shared.ts",
+    "docs",
     "-m",
     "Unrelated source progress",
   );
@@ -451,6 +468,22 @@ test("Echte Arbeitskopiekonflikte bleiben außerhalb von main, erhalten beide Ab
         "export const late = true;\n",
       );
       assert.equal(proof.sourceHead, advancedHead);
+      assert.equal(
+        existsSync(path.join(copy.workspace, "docs/inbox/activity.md")),
+        false,
+      );
+      assert.equal(
+        readFileSync(
+          path.join(copy.workspace, "docs/active/activity.md"),
+          "utf8",
+        ),
+        "Unabhängige aktuelle Activity\n",
+      );
+      assert.equal(
+        path.resolve(git(copy.workspace, "rev-parse", "--show-toplevel")),
+        path.resolve(copy.workspace),
+      );
+      assert.equal(git(copy.workspace, "ls-files", "late.ts"), "late.ts");
       assert.equal(
         existsSync(
           path.join(copy.workspace, "data/card-assets/runner-preps/art.png"),
