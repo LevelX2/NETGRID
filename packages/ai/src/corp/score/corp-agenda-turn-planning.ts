@@ -1,11 +1,12 @@
 import type { AiDecisionInput } from "@netgrid/shared";
 import { agendaLineWindowFacts } from "./agenda-line-window-facts";
-import {
-  type CorpAgendaWindowRisk,
-} from "../defense/corp-agenda-window-risk";
+import { type CorpAgendaWindowRisk } from "../defense/corp-agenda-window-risk";
 import type { CorpDefenseSignal } from "../../plans/corp-defense-contracts";
 import type { CorpScoreProjectSignal } from "../../plans/corp-score-contracts";
-import { scoreRouteExposure, scoreAgendaWindowRiskCost } from "./score-route-risk";
+import {
+  scoreRouteExposure,
+  scoreAgendaWindowRiskCost,
+} from "./score-route-risk";
 import { scoreQuotedResourceCost } from "./score-quoted-resource-cost";
 import type { CorpEconomyNeedSignal } from "../economy/economy-types";
 
@@ -13,7 +14,10 @@ import type { ActionSemanticCandidate } from "../../action-semantic-candidate-ty
 import { candidateTargetIds } from "../../actions/action-candidate-facts";
 
 import { planInstanceIdForProposal } from "../../plans/plan-instance";
-import { agendaCampaignIdentity, compactCampaignId } from "../../plans/compact-plan-identity";
+import {
+  agendaCampaignIdentity,
+  compactCampaignId,
+} from "../../plans/compact-plan-identity";
 import {
   buildCanonicalLegalActionInvocation,
   turnPlanningFingerprint,
@@ -28,6 +32,7 @@ export const CORP_AGENDA_TURN_SLICE_VERSION =
   "corp-agenda-turn-slice-v1" as const;
 
 export type CorpAgendaLineFamily =
+  | "safekeeping"
   | "pure_rush"
   | "combined_rush"
   | "score_continuation"
@@ -219,7 +224,11 @@ export function buildCorpAgendaTurnPlanningSlice(params: {
     ...(agenda
       ? [
           createLine(params, {
-            family: installation ? "pure_rush" : "score_continuation",
+            family: params.project.safekeeping
+              ? "safekeeping"
+              : installation
+                ? "pure_rush"
+                : "score_continuation",
             opportunityKey,
             current: agenda,
             actions: [agenda],
@@ -247,7 +256,8 @@ export function buildCorpAgendaTurnPlanningSlice(params: {
               parentNeedId: protectionProvider.parentNeedId,
               providerModuleId: "corp.defend_servers",
               providerPlanInstanceId: planInstanceIdForProposal({
-                moduleId: "corp.defend_servers", dedupeKey: "server-defense-portfolio",
+                moduleId: "corp.defend_servers",
+                dedupeKey: "server-defense-portfolio",
               }),
               expectedNeedProgress: "monotonic_protection_improvement",
             },
@@ -386,6 +396,13 @@ export function campaignDisposition(
     return "await_opponent_outcome";
   }
   if (
+    project.phase === "hold_safekept_agenda" &&
+    !project.fundingMilestone?.remainingGap
+  )
+    return project.safekeeping?.protection.fundedProtection
+      ? "await_opponent_outcome"
+      : "blocked_replan";
+  if (
     !project.feasible &&
     (project.fundingGap ?? 0) > 0 &&
     project.openingRush?.status !== "qualified"
@@ -420,7 +437,12 @@ function createLine(
 ): CorpAgendaTurnPlanningLine {
   // Every additional board transition needs its own native fact frame.
   // Advancement is rematerialized after the current installation is observed.
-  const windowFacts = agendaLineWindowFacts(params.input, params.project, line.family, line.current.actionId);
+  const windowFacts = agendaLineWindowFacts(
+    params.input,
+    params.project,
+    line.family,
+    line.current.actionId,
+  );
   const preparation = windowFacts?.completedPreparation;
   const nodes = line.actions.map((candidate, index) => ({
     nodeId: turnPlanningFingerprint("agenda-line-node", {
@@ -443,11 +465,22 @@ function createLine(
       stateIdentity: params.stateIdentity,
       semanticActionType: "install.card",
       sourceCardInstanceId: preparation.agendaCardId,
-      boundTargets: [{ slotId: "target", values: [{ kind: "server", id: preparation.serverId }], ordering: "single" }],
+      boundTargets: [
+        {
+          slotId: "target",
+          values: [{ kind: "server", id: preparation.serverId }],
+          ordering: "single",
+        },
+      ],
     });
     nodes.push({
-      nodeId: turnPlanningFingerprint("agenda-line-node", { opportunityKey: line.opportunityKey, invocationKey: invocation.invocationKey }),
-      ownerModuleId: "corp.score_agenda", invocation, projectedOnly: true,
+      nodeId: turnPlanningFingerprint("agenda-line-node", {
+        opportunityKey: line.opportunityKey,
+        invocationKey: invocation.invocationKey,
+      }),
+      ownerModuleId: "corp.score_agenda",
+      invocation,
+      projectedOnly: true,
     });
   }
   const totalClickCost =
@@ -464,9 +497,12 @@ function createLine(
     grossLiquidity += gain;
     economyGain += gain - creditCost(candidate);
   }
-  const remainingClicks = preparation?.remainingClicks ?? params.input.playerView.own.clicks - totalClickCost;
+  const remainingClicks =
+    preparation?.remainingClicks ??
+    params.input.playerView.own.clicks - totalClickCost;
   const remainingCredits =
-    preparation?.remainingCredits ?? params.input.playerView.own.credits - totalCreditCost + grossLiquidity;
+    preparation?.remainingCredits ??
+    params.input.playerView.own.credits - totalCreditCost + grossLiquidity;
   const exposure = scoreRouteExposure(
     params.project,
     params.input.playerView.stateVersion,
@@ -486,8 +522,9 @@ function createLine(
       ? Math.min(economyGain, line.supportBinding?.fundingGapBefore ?? 0)
       : 0;
   const quotedCost = scoreQuotedResourceCost(params.project, params.input);
-  const agendaProgress =
-    line.family === "fund_setup" && !preparation
+  const agendaProgress = params.project.safekeeping
+    ? 0
+    : line.family === "fund_setup" && !preparation
       ? 0
       : line.family === "safe_setup" && !preparation
         ? 8
@@ -495,7 +532,9 @@ function createLine(
           (params.project.terminalScore
             ? 10
             : Math.max(1, params.project.agendaPoints) * 10) +
-          (preparation ? clickCost(line.current) * 8 + creditCost(line.current) * 2 : 0) -
+          (preparation
+            ? clickCost(line.current) * 8 + creditCost(line.current) * 2
+            : 0) -
           // Compare complete fixed score paths on the same horizon. A new
           // install's projected advance is not extra payoff on top of the
           // same completed score; every remaining action/credit is a cost.
@@ -508,8 +547,9 @@ function createLine(
   // Only a bound Defense provider contributes protection. An agenda head
   // supplies score progress and exposure facts, never incremental defense.
   const windowRisk = windowFacts?.risk;
-  const defense = windowRisk ? 0 :
-    line.family === "combined_rush"
+  const defense = windowRisk
+    ? 0
+    : line.family === "combined_rush"
       ? 25
       : line.family === "safe_setup"
         ? 18
@@ -519,8 +559,9 @@ function createLine(
   const exposureStake = params.project.conversion?.runnerStealIsMatchpoint
     ? 2
     : 1;
-  const risk = windowRisk ? scoreAgendaWindowRiskCost(windowRisk) :
-    line.family === "fund_setup"
+  const risk = windowRisk
+    ? scoreAgendaWindowRiskCost(windowRisk)
+    : line.family === "fund_setup"
       ? 0
       : line.family === "safe_setup"
         ? 4
@@ -554,7 +595,9 @@ function createLine(
     lineId,
     nodeKeys: nodes.map((node) => node.invocation.invocationKey),
   });
-  const campaignId = compactCampaignId(agendaCampaignIdentity(params.project.projectId));
+  const campaignId = compactCampaignId(
+    agendaCampaignIdentity(params.project.projectId),
+  );
   const campaignQuote: CampaignMilestoneQuote = {
     quoteId: afterQuoteId,
     campaignId,
@@ -574,21 +617,23 @@ function createLine(
     },
     currentMilestoneId: params.project.phase,
     nextMilestoneId:
-      line.family === "fund_setup"
-        ? fundingProgress >= (line.supportBinding?.fundingGapBefore ?? 0)
-          ? "score_funding_ready"
-          : "score_funding_gap_reduced"
-        : line.family === "safe_setup"
-          ? "opening_foundation_ready"
-          : line.family === "score_continuation"
-            ? params.project.counterBankReplacement
-              ? "replacement_counter_liquidity_prepared"
-              : params.project.phase === "convert_agenda"
-                ? "score_conversion_step_applied"
-                : params.project.phase === "score_agenda"
-                  ? "agenda_scored"
-                  : "agenda_advanced"
-            : "agenda_installed",
+      line.family === "safekeeping"
+        ? "agenda_safekept"
+        : line.family === "fund_setup"
+          ? fundingProgress >= (line.supportBinding?.fundingGapBefore ?? 0)
+            ? "score_funding_ready"
+            : "score_funding_gap_reduced"
+          : line.family === "safe_setup"
+            ? "opening_foundation_ready"
+            : line.family === "score_continuation"
+              ? params.project.counterBankReplacement
+                ? "replacement_counter_liquidity_prepared"
+                : params.project.phase === "convert_agenda"
+                  ? "score_conversion_step_applied"
+                  : params.project.phase === "score_agenda"
+                    ? "agenda_scored"
+                    : "agenda_advanced"
+              : "agenda_installed",
     commitment:
       line.family === "safe_setup" || line.family === "fund_setup"
         ? "soft"
@@ -643,22 +688,26 @@ function createLine(
           },
         ]
       : []),
-    ...(windowRisk ? [{
-      claimId: `${lineId}:access-exposure`,
-      campaignId,
-      ownerModuleId: "corp.defend_servers" as const,
-      objectiveKey: "next_runner_turn_access_exposure",
-      componentKey: "joint_agenda_access_exposure",
-      evaluationDimensionId: "risk",
-      aggregationMode: "exclusive" as const,
-      contributionKind: "exposure_cost" as const,
-      beforeQuoteId,
-      afterQuoteId,
-      amount: risk,
-      dependencyKeys: [],
-      conflictKeys: ["next_runner_turn_access_exposure"],
-      status: "quoted" as const,
-    }] : []),
+    ...(windowRisk
+      ? [
+          {
+            claimId: `${lineId}:access-exposure`,
+            campaignId,
+            ownerModuleId: "corp.defend_servers" as const,
+            objectiveKey: "next_runner_turn_access_exposure",
+            componentKey: "joint_agenda_access_exposure",
+            evaluationDimensionId: "risk",
+            aggregationMode: "exclusive" as const,
+            contributionKind: "exposure_cost" as const,
+            beforeQuoteId,
+            afterQuoteId,
+            amount: risk,
+            dependencyKeys: [],
+            conflictKeys: ["next_runner_turn_access_exposure"],
+            status: "quoted" as const,
+          },
+        ]
+      : []),
     ...(evaluatedEconomy > 0
       ? [
           {
@@ -711,17 +760,21 @@ function createLine(
       "defense_claim_incremental_only",
       "economy_claim_liquidity_only",
       `score_route_exposure:${exposure.knowledge}`,
-      ...(windowRisk ? [
-        `agenda_window_risk:${windowRisk.knowledge}`,
-        ...(windowRisk.knowledge === "known" ? [
-          `agenda_window_maximum_accessible_points:${windowRisk.maximumAccessiblePoints}`,
-          `agenda_window_conditional_point_exposure:${windowRisk.conditionalPointExposure}`,
-          `agenda_window_terminal_access_possible:${windowRisk.terminalAccessPossible}`,
-          `agenda_window_joint_rez_credits:${windowRisk.jointRezCredits}`,
-          `agenda_window_score_credits:${windowRisk.reservedScoreCredits}`,
-          ...windowRisk.uncertainties,
-        ] : [`agenda_window_unknown:${windowRisk.reason}`]),
-      ] : []),
+      ...(windowRisk
+        ? [
+            `agenda_window_risk:${windowRisk.knowledge}`,
+            ...(windowRisk.knowledge === "known"
+              ? [
+                  `agenda_window_maximum_accessible_points:${windowRisk.maximumAccessiblePoints}`,
+                  `agenda_window_conditional_point_exposure:${windowRisk.conditionalPointExposure}`,
+                  `agenda_window_terminal_access_possible:${windowRisk.terminalAccessPossible}`,
+                  `agenda_window_joint_rez_credits:${windowRisk.jointRezCredits}`,
+                  `agenda_window_score_credits:${windowRisk.reservedScoreCredits}`,
+                  ...windowRisk.uncertainties,
+                ]
+              : [`agenda_window_unknown:${windowRisk.reason}`]),
+          ]
+        : []),
     ],
   };
 }

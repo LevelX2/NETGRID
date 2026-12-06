@@ -135,6 +135,8 @@ function scoreAssessmentValue(
   signal: CorpScoreProjectSignal,
   input: AiDecisionInput,
 ): number {
+  if (signal.safekeeping)
+    return -scoreInstallExposurePenalty(signal, input.playerView.stateVersion);
   const quotedCost = scoreQuotedResourceCost(signal, input);
   const resourceBurden = quotedCost
     ? quotedCost.clicks * 8 + quotedCost.credits * 2
@@ -180,6 +182,8 @@ function scoreBlockerCode(signal: CorpScoreProjectSignal): string | undefined {
 }
 
 function scoreCapability(signal: CorpScoreProjectSignal): PlanStepCapability {
+  if (signal.phase === "hold_safekept_agenda")
+    return { capabilityId: "hold_safekept_agenda", semanticActionTypes: [] };
   if (signal.phase === "recover_score_support")
     return {
       capabilityId: "recover_score_support",
@@ -312,8 +316,8 @@ export function corpScorePlanTarget(signal: CorpScoreProjectSignal) {
         kind: "card" as const,
         id: String(
           signal.agendaInstanceId ??
-          signal.agendaDefinitionId ??
-          signal.projectId,
+            signal.agendaDefinitionId ??
+            signal.projectId,
         ),
       };
 }
@@ -383,12 +387,10 @@ function scoreCandidates(
       }
       const agendaId = signal.agendaInstanceId ?? signal.agendaDefinitionId;
       if (!agendaId) return false;
-      return (
-        typeof agendaId === "number"
-          ? candidate.sourceDefinitionId === agendaId
-          : candidate.sourceCardInstanceId === agendaId ||
-            candidateTargetIds(candidate).includes(agendaId)
-      );
+      return typeof agendaId === "number"
+        ? candidate.sourceDefinitionId === agendaId
+        : candidate.sourceCardInstanceId === agendaId ||
+            candidateTargetIds(candidate).includes(agendaId);
     })
     .map((candidate) => ({
       candidate,
@@ -455,6 +457,7 @@ function scoreResourceGaps(
   context: PlanSchedulerContext,
   signal: CorpScoreProjectSignal,
 ): ResourceGap[] {
+  if (signal.safekeeping && signal.phase === "install_agenda") return [];
   if (
     signal.routeAssessment ===
       "corp_same_turn_score_consumes_funded_defense_reserve" ||
@@ -610,7 +613,8 @@ function scoreResourceGaps(
     available: 0,
     deadline: signal.sameTurnCloseout ? "current_turn" : "multi_turn",
     ...(corpScoreHasCurrentContestedInstallAdmission(context.input, signal)
-      ? { requirement: "optional" as const } : {}),
+      ? { requirement: "optional" as const }
+      : {}),
   });
   return resourceGaps;
 }

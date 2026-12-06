@@ -3,6 +3,7 @@ import {
   type AiDecisionInput,
   type CorpAgendaInstallRiskProjection,
   type LegalAction,
+  type PlayerView,
 } from "@netgrid/shared";
 import { actionMatchesCurrentDecision } from "../../actions/current-legal-action";
 import { PlanResolutionFailure } from "../../plans/plan-resolution-failure";
@@ -61,7 +62,10 @@ export function readCorpAgendaInstallRiskProjection(
     value.complete &&
     (value.projectedView?.side !== "corp" ||
       value.projectedView.stateVersion !== value.stateVersion + 1 ||
-      !corpRunnerWindowProjectionIsBound(value.runnerWindow, value.stateVersion + 1) ||
+      !corpRunnerWindowProjectionIsBound(
+        value.runnerWindow,
+        value.stateVersion + 1,
+      ) ||
       value.projectedView.own.gripOrHq.some(
         (card) => card.instanceId === action.source,
       ) ||
@@ -106,7 +110,9 @@ export function corpScoringFactView(
     });
   const projection = readCorpAgendaInstallRiskProjection(input, action);
   if (!projection.complete) return undefined;
-  return projection.runnerWindow.complete ? projection.runnerWindow.projectedView : undefined;
+  return projection.runnerWindow.complete
+    ? projection.runnerWindow.projectedView
+    : undefined;
 }
 
 export function assessCorpAgendaInstallProtection(
@@ -140,7 +146,11 @@ export function assessCorpAgendaInstallProtection(
         hardClickReserve: scoreReserve.hardClickReserve,
         evidence: [
           "native_agenda_install_projection_incomplete",
-          !projection.complete ? projection.reason : projection.runnerWindow.complete === false ? projection.runnerWindow.reason : "runner_window_unknown",
+          !projection.complete
+            ? projection.reason
+            : projection.runnerWindow.complete === false
+              ? projection.runnerWindow.reason
+              : "runner_window_unknown",
         ],
       },
     };
@@ -196,41 +206,77 @@ export function assessCorpAgendaInstallProtection(
   };
   return {
     ...binding,
-    assessment: assessBestFundedCorpScoreProtection({
-      serverIce: server.ice,
-      serverRoot: server.root,
-      runnerRig: view.opponent.rig ?? [],
-      runnerDeckCount: view.opponent.deckCount,
-      runnerSetAside: view.specialZones?.setAside ?? [],
-      ...(view.opponent.memoryUsed === undefined
-        ? {}
-        : { runnerMemoryUsed: view.opponent.memoryUsed }),
-      ...(view.opponent.memoryLimit === undefined
-        ? {}
-        : { runnerMemoryLimit: view.opponent.memoryLimit }),
-      runnerCredits: view.opponent.credits,
-      runnerRunOnlyCredits: view.runnerNextRunBadPublicityCredits ?? 0,
-      runnerCreditPoolHorizon: "current",
-      runnerPublicPreparedBreakers:
-        visibleRunnerHeapBreakerPreparations(projectedInput, Math.max(0, view.opponent.clicks - 1), { atRunnerTurnStart: true }),
-      ...{
-            runnerPreparationCreditClicks:
-              visibleRunnerNextTurnPreparationCreditGain(
-                view.opponent.rig ?? [],
-                Math.max(0, view.opponent.clicks - 1),
-              ),
-          },
-      targetServerId: projection.projectedServerId as
-        | "hq"
-        | "rd"
-        | "archives"
-        | `r${number}`,
-      observedAtStateVersion: view.stateVersion,
-      availableCorpCredits: view.own.credits,
-      availableCorpClicks: projection.projectedView.own.clicks,
-      availableCorpAgendaPoints: view.own.agendaPoints,
-      scoreReserve: reserve,
+    assessment: assessCorpAgendaProtectionWindow(
+      input,
+      view,
+      projection.projectedServerId,
+      reserve,
       maximumRunnerAccessSuccessProbability,
-    }),
+      projection.projectedView.own.clicks,
+    ),
   };
+}
+
+/** Both installation and custody revalidation consume the native Runner frame. */
+export function assessCorpAgendaProtectionWindow(
+  input: AiDecisionInput,
+  view: Omit<PlayerView, "legalActions" | "publicEvents">,
+  serverId: string,
+  reserve: CorpScoreReserve,
+  maximumRunnerAccessSuccessProbability: {
+    numerator: number;
+    denominator: number;
+  },
+  availableCorpClicks: number,
+) {
+  const server = view.servers.find((item) => item.id === serverId);
+  if (!server)
+    throw new PlanResolutionFailure("step_target_mismatch", {
+      side: input.side,
+      stateVersion: input.playerView.stateVersion,
+      timingPoint: input.playerView.timingPoint,
+      legalActionTypes: [],
+      owner: "rules_contract",
+      removalCondition:
+        "Bind the custody protection frame to its actual native fort.",
+    });
+  const projectedInput: AiDecisionInput = {
+    ...input,
+    playerView: { ...view, legalActions: [], publicEvents: [] },
+    legalActions: [],
+  };
+  return assessBestFundedCorpScoreProtection({
+    serverIce: server.ice,
+    serverRoot: server.root,
+    runnerRig: view.opponent.rig ?? [],
+    runnerDeckCount: view.opponent.deckCount,
+    runnerSetAside: view.specialZones?.setAside ?? [],
+    ...(view.opponent.memoryUsed === undefined
+      ? {}
+      : { runnerMemoryUsed: view.opponent.memoryUsed }),
+    ...(view.opponent.memoryLimit === undefined
+      ? {}
+      : { runnerMemoryLimit: view.opponent.memoryLimit }),
+    runnerCredits: view.opponent.credits,
+    runnerRunOnlyCredits: view.runnerNextRunBadPublicityCredits ?? 0,
+    runnerCreditPoolHorizon: "current",
+    runnerPublicPreparedBreakers: visibleRunnerHeapBreakerPreparations(
+      projectedInput,
+      Math.max(0, view.opponent.clicks - 1),
+      { atRunnerTurnStart: true },
+    ),
+    ...{
+      runnerPreparationCreditClicks: visibleRunnerNextTurnPreparationCreditGain(
+        view.opponent.rig ?? [],
+        Math.max(0, view.opponent.clicks - 1),
+      ),
+    },
+    targetServerId: serverId as "hq" | "rd" | "archives" | `r${number}`,
+    observedAtStateVersion: view.stateVersion,
+    availableCorpCredits: view.own.credits,
+    availableCorpClicks,
+    availableCorpAgendaPoints: view.own.agendaPoints,
+    scoreReserve: reserve,
+    maximumRunnerAccessSuccessProbability,
+  });
 }
