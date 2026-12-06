@@ -61,6 +61,13 @@ Corp-Guthaben für den bekannten Rez nicht, entsteht daraus keine belegte
 Sperre. Der native Aufdeck-/Run-Test prüft beide Geldgrenzen, Hidden Info,
 StateHash und Replay; Match 1364d7f8d93744eb D31 ist der historische Befund.
 
+Die gemeinsame Run-Projektion validiert gebundene Fähigkeiten über den
+vollständigen kanonischen Fähigkeitskatalog. Nur die Familie `abilities`
+liefert dabei gewöhnliche `make_run`-Effekte. Verzögerte Runs anderer Familien
+behalten ihren Fachowner und ihre Choice-/Zielbindung; eine gültige solche
+Fähigkeit ist keine fehlende Aktionssemantik. Unbekannte oder widersprüchliche
+Fähigkeitsbindungen scheitern weiterhin geschlossen.
+
 Run-Metadaten behalten beschränkte Serverziele bei: Ein nur auf HQ oder R&D
 zulässiges Run-Event ist kein allgemeines Remote-Werkzeug. Bedingter
 Mehrfachzugriff bleibt als eigene, an die kanonische Fähigkeit gebundene
