@@ -2746,6 +2746,18 @@ function appendGenericAbilityEffect(
       timing,
       resource: "advancement_counters",
       target: `advance.${effect.distribution}`,
+      ...(effect.sameServerAsSource
+        ? { sameServerAsSource: true as const }
+        : {}),
+      ...(ability.kind === "activated" &&
+      ability.costs.some((c) => c.kind === "trash_installed_card")
+        ? {
+            installedCardSacrifice: {
+              amount: 1 as const,
+              scope: "source_fort" as const,
+            },
+          }
+        : {}),
       amount: effect.amount,
       finite: true,
     });
@@ -4887,6 +4899,13 @@ function deriveExtendedRequiredMechanics(
         for (const token of ["paid_tap_ability", "tap_source"])
           mechanics.add(token);
       if (cost.kind === "trash_source") mechanics.add("trash_source");
+      if (cost.kind === "trash_installed_card")
+        for (const token of [
+          "trash_installed_card_cost",
+          "source_fort_cost",
+          "trash_source",
+        ])
+          mechanics.add(token);
       if (cost.kind === "source_counter") mechanics.add("source_counter_cost");
     }
     for (const effect of ability.effects ?? []) {
@@ -6396,6 +6415,8 @@ function deriveClosedExtendedRiskTags(
       if (cost.kind === "credit") risks.add("credit_cost");
       if (cost.kind === "tap_source" || cost.kind === "trash_source")
         risks.add("tap_source");
+      if (cost.kind === "trash_installed_card")
+        risks.add("board_or_hand_sacrifice");
     }
     for (const effect of ability.effects ?? []) {
       if (effect.kind === "make_run") risks.add("run_success_dependency");

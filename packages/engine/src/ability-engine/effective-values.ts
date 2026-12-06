@@ -63,6 +63,25 @@ export function icebreakerStrengthModifierFromDeclarativeCounters(
   );
 }
 
+export function serverDifficultyIncreaseFromRunCounters(
+  state: GameState,
+  agendaId: CardInstanceId,
+): number {
+  const zone = state.cardInstances[agendaId]?.zone;
+  if (zone?.side !== "corp" || zone.zone !== "serverRoot") return 0;
+  return Math.max(
+    0,
+    Math.floor(
+      Math.max(
+        0,
+        Math.floor(
+          state.serverAgendaCostCountersByServer?.[zone.serverId] ?? 0,
+        ),
+      ) / 2,
+    ),
+  );
+}
+
 export type EffectiveAgendaDifficultyDependencies = {
   // The server's run-counter rule is supplied by the host. Card modifiers are
   // evaluated here from their declared agenda_difficulty contract.

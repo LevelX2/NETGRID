@@ -1,4 +1,7 @@
-import { quoteAdvancementDistribution } from "../mechanics/advancement-distribution";
+import {
+  advancementSourceContext,
+  quoteAdvancementDistribution,
+} from "../mechanics/advancement-distribution";
 import { searchToGripCardMatches } from "../mechanics/search-to-grip-filter";
 import type {
   CardDefinition,
@@ -56,6 +59,12 @@ import {
   maintenanceRepairEffect,
   maintenanceRepairPayload,
 } from "./activated-maintenance-repair";
+
+import {
+  installedCardSacrificeCost,
+  installedCardSacrificeTargets,
+} from "../mechanics/installed-card-sacrifice";
+import { quoteInstalledCardActivationCost } from "./activated-installed-card-cost";
 
 export function activatedCardImplementationAbilitiesForTiming(
   definition: CardDefinition,
@@ -178,6 +187,51 @@ export function pushActivatedCardImplementationActionsForTiming(
       )
     )
       continue;
+    if (installedCardSacrificeCost(ability)) {
+      for (const sacrificeCardId of installedCardSacrificeTargets(
+        state,
+        sourceCardId,
+      )) {
+        const card = state.cardInstances[sacrificeCardId]!;
+        const zone = card.zone;
+        const server = state.corp.servers.find(
+          (s) =>
+            s.root.includes(sacrificeCardId) || s.ice.includes(sacrificeCardId),
+        )!;
+        const action = createBoundAction(
+          ability.label ?? "Karte opfern: Entwicklungsmarker legen",
+          {
+            ...activatedAbilityPayload(sourceCardId, ability, binding, state),
+            sacrificeCardId,
+            targetCardId: sacrificeCardId,
+            targetDefinitionId: deps.definitionFor(state, sacrificeCardId).id,
+            targetServerId: server.id,
+            ...(zone.zone === "serverIce"
+              ? { targetIceIndex: server.ice.indexOf(sacrificeCardId) }
+              : {}),
+          },
+        );
+        action.costs = activatedAbilityLegalActionCosts(
+          ability,
+          sourceCardId,
+          sacrificeCardId,
+        );
+        const quote = quoteInstalledCardActivationCost(
+          deps,
+          state,
+          sourceCardId,
+          ability,
+          action,
+        )!;
+        if (!quote.targets.length) continue;
+        action.corpInstalledCardCostQuote = quote;
+        action.payload!.advancementCounterEligibleTargetIds = quote.targets
+          .map((t) => t.cardId)
+          .join(",");
+        actions.push(action);
+      }
+      continue;
+    }
     const counterRemoval = iceCounterRemovalEffect(ability);
     if (counterRemoval) {
       for (const targets of iceCounterSelections(
@@ -467,8 +521,11 @@ export function pushActivatedCardImplementationActionsForTiming(
       distributeAdvancementCountersEffect(ability);
     if (
       distributeAdvancementEffect?.target === "installed_advanceable_cards" &&
-      quoteAdvancementDistribution(state, distributeAdvancementEffect)
-        .placements.length === 0
+      quoteAdvancementDistribution(
+        state,
+        distributeAdvancementEffect,
+        advancementSourceContext(state, sourceCardId),
+      ).placements.length === 0
     )
       continue;
     const moveAdvancementEffect = ability.effects.find(

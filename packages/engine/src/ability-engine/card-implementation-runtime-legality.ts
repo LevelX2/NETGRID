@@ -1,4 +1,7 @@
-import { quoteAdvancementDistribution } from "../mechanics/advancement-distribution";
+import {
+  advancementSourceContext,
+  quoteAdvancementDistribution,
+} from "../mechanics/advancement-distribution";
 import type {
   CardDefinition,
   CardInstanceId,
@@ -144,7 +147,13 @@ export function canResolveActivatedCardImplementationAbility(
   );
   return ability.effects.every((effect) => {
     if (effect.kind === "distribute_advancement_counters")
-      return quoteAdvancementDistribution(state, effect).placements.length > 0;
+      return (
+        quoteAdvancementDistribution(
+          state,
+          effect,
+          advancementSourceContext(state, sourceCardId),
+        ).placements.length > 0
+      );
     if (effect.kind === "install_hq_upgrades_same_fort_then_draw") {
       if (!deps.canStartHqUpgradeInstall || !sourceCardId)
         throw Error("hq_upgrade_install_legality_owner_missing");

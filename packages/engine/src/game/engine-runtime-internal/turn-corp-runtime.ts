@@ -49,42 +49,43 @@ export function createTurnCorpRuntime(
   function advancementDistributionOptions(
     state: GameState,
     effect: DistributeAdvancementCountersEffectImplementation,
+    sourceServerId?: Exclude<import("@netgrid/shared").ServerId, "new_remote">,
   ) {
-    return quoteAdvancementDistribution(state, effect).placements.map(
-      (placements) => {
-        const label = placements.length
-          ? placements
-              .map(
-                ([id, n]) => `${n} auf ${deps.definitionFor(state, id).title}`,
-              )
-              .join(", ")
-          : "Keine Advancement-Counter legen";
-        return {
-          id: placements.length
-            ? `placement_${placements.map(([id, n]) => `${deps.sanitizeId(id)}_${n}`).join("_")}`
-            : "placement_none",
-          label,
-          publicLabel: label,
-          value: placements.length
-            ? placements.map(([id, n]) => `${id}:${n}`).join("|")
-            : "none",
-          metadata: {
-            ...(placements.length === 1
-              ? {
-                  targetServerId: advancementPlacementMetadata(
-                    state,
-                    placements[0]![0],
-                    placements[0]![1],
-                  ).serverId,
-                }
-              : {}),
-            placements: placements.map(([id, n]) =>
-              advancementPlacementMetadata(state, id, n),
-            ),
-          },
-        };
-      },
-    );
+    return quoteAdvancementDistribution(
+      state,
+      effect,
+      sourceServerId ? { sourceServerId } : {},
+    ).placements.map((placements) => {
+      const label = placements.length
+        ? placements
+            .map(([id, n]) => `${n} auf ${deps.definitionFor(state, id).title}`)
+            .join(", ")
+        : "Keine Advancement-Counter legen";
+      return {
+        id: placements.length
+          ? `placement_${placements.map(([id, n]) => `${deps.sanitizeId(id)}_${n}`).join("_")}`
+          : "placement_none",
+        label,
+        publicLabel: label,
+        value: placements.length
+          ? placements.map(([id, n]) => `${id}:${n}`).join("|")
+          : "none",
+        metadata: {
+          ...(placements.length === 1
+            ? {
+                targetServerId: advancementPlacementMetadata(
+                  state,
+                  placements[0]![0],
+                  placements[0]![1],
+                ).serverId,
+              }
+            : {}),
+          placements: placements.map(([id, n]) =>
+            advancementPlacementMetadata(state, id, n),
+          ),
+        },
+      };
+    });
   }
 
   function startCardImplementationAdvancementDistributionChoice(
@@ -95,8 +96,13 @@ export function createTurnCorpRuntime(
     effect: DistributeAdvancementCountersEffectImplementation,
     sourceAbilityId: number,
     effectIndex: number,
+    sourceServerId?: Exclude<import("@netgrid/shared").ServerId, "new_remote">,
   ): { publicPayload?: Record<string, string | number | boolean> } {
-    const options = advancementDistributionOptions(state, effect);
+    const options = advancementDistributionOptions(
+      state,
+      effect,
+      sourceServerId,
+    );
     if (!options.length || state.pendingChoice)
       throw Error("advancement_distribution_unavailable");
     state.pendingChoice = {
@@ -112,14 +118,22 @@ export function createTurnCorpRuntime(
       minSelections: 1,
       maxSelections: 1,
       stateVersion: state.stateVersion + 1,
-      visibility: effect.installedSinceTurnStart ? "private_to_side" : "public",
+      visibility: "private_to_side",
+      continuation: {
+        family: "corp_advancement_counter",
+        originActionId: legalAction.actionId,
+        createdAtStateVersion: state.stateVersion + 1,
+        ...(sourceServerId ? { sourceServerId } : {}),
+      },
       advancementDistribution: {
         originActionId: legalAction.actionId,
         sourceAbilityId,
         effectIndex,
+        ...(sourceServerId ? { sourceServerId } : {}),
         effect: {
           amount: effect.amount,
           distribution: effect.distribution,
+          ...(effect.sameServerAsSource ? { sameServerAsSource: true } : {}),
           ...(effect.installedSinceTurnStart
             ? { installedSinceTurnStart: true }
             : {}),
@@ -184,7 +198,13 @@ export function createTurnCorpRuntime(
     placeAdvancementCounters(
       state,
       legalAction,
-      { sourceCardId, sourceDefinitionId },
+      {
+        sourceCardId,
+        sourceDefinitionId,
+        ...(choice.advancementDistribution?.sourceServerId
+          ? { sourceServerId: choice.advancementDistribution.sourceServerId }
+          : {}),
+      },
       effect,
       placements,
     );

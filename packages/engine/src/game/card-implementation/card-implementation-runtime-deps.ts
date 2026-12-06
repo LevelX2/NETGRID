@@ -151,6 +151,12 @@ export function createGameCardImplementationRuntimeDeps(
     shuffleSourceIntoCorpRd: host.callbacks.shuffleSourceIntoCorpRd,
     trashCorpInstalledCardsInSourceServer:
       host.callbacks.trashCorpInstalledCardsInSourceServer,
+    ...(host.callbacks.resolveInstalledCostCleanup
+      ? {
+          resolveInstalledCostCleanup:
+            host.callbacks.resolveInstalledCostCleanup,
+        }
+      : {}),
     trashCorpInstalledCardToArchives:
       host.callbacks.trashCorpInstalledCardToArchives,
     gainRunnerEventAgendaPoint: (
