@@ -89,16 +89,16 @@ it.each(["de", "en", "fr"] as const)(
         const events = getPlayerView(state, side).publicEvents;
         const opened =
           mode === "ordered"
-            ? formatChronicleEvent(
+            ? formatChronicleEffectItems(
                 getPlayerView(ordering, side).publicEvents.at(-1)!,
                 side,
+                presentations,
+                translate,
                 {
-                  cardPresentationsById: presentations,
-                  translate,
                   turnSide: "corp",
                   omitTurnActorPrefix: true,
                 },
-              )
+              ).find((item) => item.id.endsWith(":turn-start-order"))
             : undefined;
         if (opened) {
           expect(opened.title).toContain(presentations[CARD]!.title);

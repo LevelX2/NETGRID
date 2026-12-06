@@ -31,6 +31,7 @@ import {
 import { lowercaseInitial } from "../i18n/format";
 import { maintenancePaymentChronicle } from "./maintenance-payment-chronicle";
 import { chronicleTurnNarration } from "./chronicle-narration";
+import { turnStartOrderChronicleItem } from "./chronicle-turn-start-order";
 import { chronicleRandomBreakOutcome } from "./chronicle-random-break";
 import { chronicleChoiceProgressProjection } from "./chronicle-choice-progress";
 import { chronicleServerLabel as semanticServerLabel } from "./chronicle-public-location";
@@ -6118,6 +6119,12 @@ export function formatChronicleEffectItems(
     translate,
   );
   if (translate) {
+    const turnStartOrderItem = turnStartOrderChronicleItem(
+      event,
+      side,
+      translate,
+      cardPresentationsById,
+    );
     const extraItems = [
       aiBoonRunStrengthChronicleItem(event, translate),
       encounterTaxChronicleItem(event, side, cardPresentationsById, translate),
@@ -6176,6 +6183,7 @@ export function formatChronicleEffectItems(
       ...(tagGainItem ? [tagGainItem] : []),
       ...effectItems,
       ...turnEndTrashItems,
+      ...(turnStartOrderItem ? [turnStartOrderItem] : []),
       ...(terminalItem ? [terminalItem] : []),
     ].map((item) => {
       const startTurnGroup = chronicleStartTurnEffectGroupFromEvent(
@@ -6885,8 +6893,6 @@ export function shouldSuppressChronicleEventItem(
     payload.traceBoostDecision !== undefined ||
     payload.traceBoostOfferedSourceDefinitionId !== undefined ||
     payload.hostedCreditWithdrawal !== undefined ||
-    payload.corpStartOrderSourceDefinitionIds !== undefined ||
-    payload.runnerStartOrderOpened === true ||
     typeof payload.upgradeBuildStatus === "string" ||
     typeof payload.scoreBuildStatus === "string" ||
     payload.normalAdvanceOpenedSourceDefinitionId !== undefined ||
@@ -8448,6 +8454,13 @@ function chronicleItemIsStartTurnEffectFromEvent(
   event: PublicGameEvent,
   item: ChronicleItem,
 ): boolean {
+  if (item.id === `${event.eventId}:turn-start-order`)
+    return (
+      (item.actor === "corp" &&
+        event.publicPayload.corpStartOrderSourceDefinitionIds !== undefined) ||
+      (item.actor === "runner" &&
+        event.publicPayload.runnerStartOrderOpened === true)
+    );
   const effectPrefix = `${event.eventId}:effect:`;
   if (!item.id.startsWith(effectPrefix)) return false;
   return resolvedEffectsFromPayload(event.publicPayload.resolvedEffects).some(
