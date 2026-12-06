@@ -118,6 +118,18 @@ vollständigen Effekt. Einmal durchwischen verwendet „Ziehe 3 Karten“ bezieh
 Darstellungsangaben stammen aus der eigenen Engine-Aktionsprojektion;
 verdeckte ICE-Namen bleiben auf die Korp-Ansicht begrenzt.
 
+Die Sprache der Aktionslabels folgt der Oberflächensprache, unabhängig von
+der gewählten Kartenbild- und Regeltextsprache. Kartenspezifische Zuordnungen
+verwenden die kanonische Capability-ID in der gemeinsamen Aktionspräsentation.
+`app/card-context-action-labels.test.tsx` prüft dafür die beiden Makler-Aktionen
+mit echten nativen und nummerierten Angeboten im gerenderten Kartenmenü und
+in der Aktionsdarstellung in DE/EN/FR bei englischer Kartensprache.
+Die deutsche Capability-Zuordnung enthält alle veröffentlichten
+`capabilityText.actionLabel`-Einträge. Die katalogweite Regression in
+`i18n/card-capability-action-translations.test.ts` bindet jeden Eintrag an
+seinen deutschen CardSpec-Text; strukturierte Mengen und Ziele behalten
+ihre vorrangige gemeinsame Darstellung.
+
 Alle aktiven Zonen einschließlich HQ, Grip, Heap und Archives binden ihre
 Kartenmenüs über `useBoardCardActionLabel(view)` an `boardCardActionLabel`.
 `runAwareActionButtonLabel` verwendet für die Aktionsliste denselben
@@ -375,6 +387,22 @@ mit dem Multiplikator aus seinem sichtbaren `ice_mark_modifier`. Ein Marker
 ergibt ×2, zwei Marker ergeben ×3. Der Tooltip erklärt die Wiederholung der
 eigenen Subroutinen und nennt die Gesamtzahl aus `effectiveRunQuote`, wenn
 sie vorliegt. Unter der gewerteten Korp-Agenda steht der Effekt der Wertung.
+
+Zusätzlich gewährte Run-Ende-Subroutinen erscheinen mit Subroutinensymbol und
+additiver Anzahl („+1“, „+2“) in derselben Badgefläche. Quelle, aktuelle
+Subroutinenpositionen und Wirkung im lokalisierten Tooltip stammen aus den
+attribuierten Subroutinen der `effectiveRunQuote`; die UI leitet keine
+Kartenbedingungen nach. Gleichartige Beiträge derselben Quellenkarte werden
+gezählt. So zeigt Betrieb auf Verschleiß je gewerteter Kopie einen Beitrag,
+unabhängig von der Verschleißmenge. Reparatur, Derezzen und Überlastung
+aktualisieren die Anzeige mit der Spieleransicht. Bereits über Serverbadges
+angezeigte Quellen binden ihre `sourceDefinitionId` und erscheinen nicht
+doppelt. Multiplikatoren wie Ice Transmutation bleiben getrennt. Verdeckte
+Karten, Vorschauen und Ablagezonen zeigen keinen solchen Zustandsbonus.
+`features/cards/AdditionalIceEndRunBadges.test.tsx` prüft die native
+Agenda- und Reparaturfolge, Stapelung, Kombinationen und DE/EN/FR aus beiden
+Spielersichten. Die gemeinsamen Tooltip-Auslöser unterstützen Zeigerkontakt,
+Tastaturfokus und Anheften.
 
 Während eines Runs verwendet die Kartenanzeige für bekanntes, gerezztes ICE
 an der aktuellen oder einer noch kommenden Position die `encounterStrength`

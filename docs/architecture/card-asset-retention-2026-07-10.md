@@ -1,14 +1,82 @@
 # Card-Asset-Retention
 
-Stand: 2026-12-05
+Stand: 2026-12-06
 
 ## Current-State-Vertrag
 
 Der bestehende deutsche Display-Skin nutzt weiterhin ausschließlich
-`data/card-assets/localized/de/rendered/full/*.png` aus. Diese Full-PNGs sind
+`data/card-assets/localized/de/rendered/full/*.webp` aus. Diese WebP-Vollkarten sind
 zusammen mit den Art-Rohbildern, Rahmenquellen und `cards.de.json` versioniert.
 Sie sind keine Regelautorität und verändern weder LegalActions noch Replay,
 StateHash, KI oder Decklegalität.
+
+## Bildquellen, Komprimierung und Aufräumen
+
+Der reguläre Bildbestand umfasst **689 Karten** mit je einer deutschen und
+englischen Vollkarte sowie einer französischen Argus-Fassung. Diese **1379
+WebP-Vollkarten** haben unverändert **756 × 1056 px**. Zusammen belegen sie
+**720649988 Byte / 687,3 MiB**, gegenüber 1072612971 Byte / 1022,9 MiB im
+vorherigen PNG-Satz: **32,8 Prozent weniger**. Die Dateigrößen liegen zwischen
+353 und 690 KiB. Weitere 36 aktive Einzelbilder für System- und Testkarten
+haben eigene verlustfreie WebP-Anzeigedateien; ihre ursprünglichen PNGs bleiben
+als Illustrationsquellen erhalten.
+
+Die sprachunabhängigen Originalillustrationen bleiben getrennt vom Kartensatz:
+
+- Corporation: `data/card-assets/localized/de/art/`; der Pfadname `de`
+  bezeichnet den bisherigen Produktionsort. Englisch verwendet dieselben
+  Illustrationen.
+- Runner: `data/card-assets/runner-{preps,programs,hardware,resources}/art/`.
+- Wartungsfenster: `docs/ui-designsets/maintenance-window-studio/art/`
+  einschließlich `type-variants/`.
+
+Diese zentralen Art-Verzeichnisse enthalten einschließlich Varianten **700
+versionierte PNG-Dateien mit 1783,5 MiB**. Alle 700 Inhalte wurden bei der
+Umstellung per SHA256 gegen den Ausgangsbestand geprüft. Auch die älteren
+Einzelillustrationen in den übrigen `generated-*`-Verzeichnissen bleiben als
+PNG-Quellen erhalten. Zusätzliche Sprachen verwenden vorhandene Illustrationen
+und gemeinsame Rahmen; neu gesetzt werden Titel, Regeln und andere
+sprachabhängige Kartenelemente.
+
+Der gemeinsame Encoder liegt in
+`packages/card-images/src/full-card-encoding.ts`. Er erzeugt verlustfreies
+WebP (`lossless: true`, `effort: 4`) und prüft beim Erzeugen Auflösung, Alpha
+und jeden sichtbaren RGBA-Pixel gegen die PNG-Quelle. RGB-Werte vollständig
+transparenter Pixel haben keine sichtbare Bedeutung. Reviewausgaben dürfen
+weiterhin PNG verwenden; reguläre veröffentlichte Vollkarten verwenden WebP.
+Die installierte Studiofassung lädt den Encoder aus dem ausdrücklich
+gebundenen Quellenrepository.
+
+Die Kartenbild-API liefert die fertig erzeugten Dateien mit `image/webp`
+unverändert aus. Während eines Spiels entstehen keine Umwandlung, zusätzliche
+Anfrage oder andere Auswahlpfade. Inhaltshashes und Bildversionen erneuern die
+Browser-Cachebindung; bestehende ETag- und 304-Antworten bleiben erhalten.
+
+Die Firefox-Prüfung mit `scripts/benchmark-card-image-loading.mjs
+--reference-root <Vergleichscheckout>` vergleicht eine Karte je Bildfamilie.
+Am 06.12.2026 waren alle **7983360 dargestellten Pixel identisch**. Je 100
+Messungen mit frischen Blob-URLs ergaben für Decodieren und Zeichnen im Mittel
+**12,87 ms für PNG und 10,13 ms für WebP**, Median 13 beziehungsweise 10 ms, 90. Perzentil 14 beziehungsweise 11 ms. Die Stichprobe sank von 7733206 auf
+5220998 Byte. Das ist eine lokale Firefox-Messung ohne Netzwerkzeit; der
+Laufzeitpfad liest weiterhin unmittelbar die vorab erzeugte Datei.
+
+Die Originale sind keine Löschkandidaten. Das Werkzeug
+`corepack pnpm assets:prune` zeigt ausschließlich ersetzte Kartenderivate in
+den ausdrücklich deklarierten Vollkartenverzeichnissen. `--write` entfernt
+sie erst nach vollständiger Prüfung des aktiven Bildbestands, der aktuellen
+Text-/Codeverweise und unveränderter Dateiinhalte. Unfertige Renderausgaben
+bleiben erhalten. Die generellen privaten Bildimporte sind ebenfalls kein
+Prune-Ziel. `assets:render <Bildfamilie>` führt diese Bereinigung für die
+betroffene Familie nach erfolgreicher Erzeugung und Aktivierung aus.
+
+Die Bereinigung ersetzt die 1379 bisherigen regulären PNG-Vollkarten und
+entfernt die 367 zusätzlich verbliebenen Wartungsfenster-Fassungen ohne aktive
+Bindung. Aktuelle Galerien verwenden die neuen Dateien. Löschen im Arbeitsbaum
+entfernt keine alten Git-Objekte; Git-Historie und andere Worktrees gehören
+nicht zu dieser Bildbereinigung. Die `.gitignore`-Freigabe umfasst ausdrücklich
+den Elternpfad der eigenen generierten Assets, damit eine lokale pauschale
+Ausnahme für `data/local-assets/` deren Versionierung nicht verhindert.
+Private Importe und Bildpakete bleiben ignoriert.
 
 ## Deutscher Bestand für Originalset-Agenden
 
@@ -70,9 +138,9 @@ bleiben erhalten; Bizarre Verschlüsselung, Dr. Dreff und Mobiles U-Boot
 berücksichtigen die einschlägigen Errata. Mechanik und englische Identität
 ändern sich durch die Bildproduktion nicht.
 
-`cards.de.json` bindet insgesamt 59 Karten: alle 33 Agenden und alle
-26 Upgrades. Typ- und Umfangsangaben weisen den vollständig gebundenen
-Bestand aus; der Status lautet `complete_originalset_cards_display_only`.
+`cards.de.json` bindet insgesamt 291 Corporation-Karten aus Originalset, Proteus
+und Classic: 47 Agenden, 44 Upgrades, 106 ICE, 56 Nodes und 38 Operations. Typ- und Umfangsangaben weisen den vollständig gebundenen
+Bestand aus; der Status lautet `complete_localized_cards_display_only`.
 `scripts/generate-localized-card-skin-data.mjs` erhält die Illustrationsbindungen
 und aktualisiert die Anzeige aus den kanonischen Autorenquellen.
 
@@ -86,9 +154,9 @@ werden nicht als eigene Illustrationen übernommen.
 Zusätzliche vollständige Setkarten werden für Deutsch und Englisch unter
 `data/local-assets/card-images/generated-maintenance-window/` ausgeliefert.
 `data/card-assets/maintenance-window/cards.images.json` bindet ihre normale
-Printing-ID, Sprache und den SHA256 der jeweiligen PNG-Datei. Der Export läuft
+Printing-ID, Sprache und den SHA256 der jeweiligen WebP-Datei. Der Export läuft
 über `@netgrid/runtime-data/display-assets`; Manifest und diese präzise
-PNG-Pfadfamilie sind als `product_optional` klassifiziert. Karten- und
+WebP-Pfadfamilie sind als `product_optional` klassifiziert. Karten- und
 Tooltip-Sprache wählen ihre Fassung unabhängig voneinander und von der
 Oberflächensprache (`de`, `en`, `fr`; fehlende Fassungen verwenden Englisch).
 Die URL-Version und der ETag verwenden den
@@ -107,7 +175,7 @@ derselbe gemeinsame Aktivierungsschritt.
 
 Die Aktivierung prüft alle deklarierten Familien, Pflichtsprachen, eindeutigen
 Karten-/Printing-Bindungen, Produktklassifikationen sowie jede Bilddatei auf
-Inhaltshash, PNG-Abschluss und Vollkartengröße. Erst nach vollständigem Erfolg
+Inhaltshash, vollständige Decodierung, verlustfreien VP8L-Bitstream und Vollkartengröße. Erst nach vollständigem Erfolg
 ersetzt sie `packages/runtime-data/src/display-assets.ts` atomar. Bei Fehlern
 bleibt die bisherige Einbindung unverändert; die Diagnose nennt Code und Pfad.
 `corepack pnpm check:display-assets` prüft zusätzlich, dass die Laufzeitimporte
@@ -121,7 +189,7 @@ Familien benötigen dort keine weiteren Importe. Auch bei laufendem Devserver
 erhält damit erst eine vollständig erzeugte Bildfamilie einen Laufzeitimport.
 
 Der Renderer `scripts/render-localized-card-assets.mjs` erzeugt deshalb nur
-noch die benötigten Full-PNGs direkt aus Art, Frame und Kartendaten. SVG-
+noch die benötigten WebP-Vollkarten direkt aus Art, Frame und Kartendaten. SVG-
 Zwischenstände, Previews, Thumbnails, Kontaktbögen und Style-Varianten sind
 lokale Review-Derivate und werden nicht versioniert.
 
@@ -136,6 +204,6 @@ Fehlende Illustrationen oder kanonische deutsche Texte sowie unbekannte
 Rahmen brechen den Pfad ab; es entstehen keine Ersatzbilder.
 
 `corepack pnpm check:card-asset-retention` prüft fail-closed, dass jede Karte
-genau eine vorhandene Art-Quelle und ein Full-PNG im passenden Typrahmen mit
+genau eine vorhandene Art-Quelle und eine WebP-Vollkarte im passenden Typrahmen mit
 756 × 1056 px besitzt, alle 33 Agenden erhalten sind, der Upgrade-Umfang zum
 Manifest passt und Git keine weiteren Renderformate führt.

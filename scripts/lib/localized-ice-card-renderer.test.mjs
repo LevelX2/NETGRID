@@ -1,3 +1,4 @@
+import { validateFullCardImage } from "../../packages/card-images/src/full-card-encoding.ts";
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import { readFile } from "node:fs/promises";
@@ -217,8 +218,7 @@ test("complete German ICE faces keep all subroutines, readable type labels, cost
       assert.equal(type.text, card.localizedTypeLabel);
       assert(type.width <= (card.frameSubtype === "sentry" ? 598 : 280) + 1);
       const png = await readFile(new URL(card.rendered.full, root));
-      assert.equal(png.readUInt32BE(16), 756);
-      assert.equal(png.readUInt32BE(20), 1056);
+      await validateFullCardImage(png);
     }
     const first = cards[0];
     const art = await readFile(new URL(first.art, root));
