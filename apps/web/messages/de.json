@@ -2388,6 +2388,9 @@
       }
     },
     "details": {
+      "traceBoostOffered": "Beim Beginn des Traces von {target} kann die Korp {source} vor den Zahlungen für +{amount} Basisstärke überlasten.",
+      "traceBoostUsed": "{subject}: {source} überlastet; der Trace von {target} erhält +{amount} Basisstärke ({before} → {after}). Die Quelle hat bis zur Wartung keine aktiven Fähigkeiten.",
+      "traceBoostDeclined": "{subject}: {source} bleibt aktiv; der Trace von {target} erhält keine Verstärkung (Basisstärke {after}).",
       "fortIceSwapped": "{subject}: {source} vertauscht dauerhaft {ice} ({origin}, ICE {firstPosition}) und {other} ({destination}, ICE {secondPosition}) für {amount} Credits.",
       "fortIceSwapOffered": "{source} bietet bei Runbeginn auf {destination} einen optionalen Tausch zweier gerezzter ICE zwischen Forts an.",
       "fortIceSwapDeclined": "{subject}: verzichtet mit {source} auf den ICE-Tausch auf {destination}; keine Zahlung oder Positionsänderung.",

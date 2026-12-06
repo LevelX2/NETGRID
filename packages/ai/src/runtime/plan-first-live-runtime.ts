@@ -7,7 +7,11 @@ import {
 } from "../runner/run-window/run-window-optional-choices";
 import { isRemoteServerId } from "@netgrid/shared";
 import { bindCurrentCorpHandArchiveSemantics } from "../actions/corp-hand-archive-facts";
-import { hqUpgradeActivationSignals, hqUpgradeChoiceSignal, hqUpgradeSource } from "../corp/hand-management/hq-upgrade-install";
+import {
+  hqUpgradeActivationSignals,
+  hqUpgradeChoiceSignal,
+  hqUpgradeSource,
+} from "../corp/hand-management/hq-upgrade-install";
 import { corpHandArchivePreparationSignals } from "../corp/hand-management/hand-archive-preparation";
 import {
   corpHandArchiveChoiceSignal,
@@ -131,9 +135,7 @@ import {
 } from "../corp/defense/subroutine-mode-trace-binding";
 import { buildCorpAgendaTurnPlanningSlice } from "../corp/score/corp-agenda-turn-planning";
 import { bindSelectedCorpDeferredAdvanceWindow } from "../corp/score/score-deferred-advance-window";
-import {
-  NORMAL_ADVANCE_CHOICE_SOURCE,
-} from "../corp/normal-advance-choice";
+import { NORMAL_ADVANCE_CHOICE_SOURCE } from "../corp/normal-advance-choice";
 import { bindSelectedCorpScoreChoiceContinuation } from "../corp/score/score-choice-continuation";
 import {
   discoverCorpDirectScoreProjects,
@@ -3600,7 +3602,12 @@ function prepareRunnerDomain(
       );
       const developments = [
         ...normalMaintenanceDrawDevelopments(input, candidates),
-        ...optionalGripInstallDevelopments(input, candidates, handDevelopment, assessProgramInstallTarget),
+        ...optionalGripInstallDevelopments(
+          input,
+          candidates,
+          handDevelopment,
+          assessProgramInstallTarget,
+        ),
         ...runnerEventInstallChoiceDevelopmentSignals(
           input,
           candidates,
@@ -4190,7 +4197,8 @@ function resolveEngineWindow(
     NORMAL_ADVANCE_CHOICE_SOURCE
   )
     return undefined;
-  if (context.input.playerView.pendingChoice?.source === hqUpgradeSource) return undefined;
+  if (context.input.playerView.pendingChoice?.source === hqUpgradeSource)
+    return undefined;
   if (isMaintenancePreventionChoice(context.input)) return undefined;
   if (
     context.input.playerView.pendingChoice?.source.startsWith(scoreBuildPrefix)
@@ -4310,15 +4318,20 @@ function resolveEngineWindow(
     context.input.playerView.pendingChoice?.source ===
       "corp.archives_root_install_rez" ||
     context.input.playerView.pendingChoice?.source === "corp.ice_rez_payment" ||
+    context.input.playerView.pendingChoice?.source.startsWith(
+      "trace_start_boost:",
+    ) ||
     context.input.playerView.pendingChoice?.source === "corp.rez_ice_subtype" ||
     context.input.playerView.pendingChoice?.source ===
       "ice_encounter.optional_counter_subroutine" ||
-    context.input.playerView.pendingChoice?.source === "ice_encounter.optional_strength_counter" ||
+    context.input.playerView.pendingChoice?.source ===
+      "ice_encounter.optional_strength_counter" ||
     context.input.playerView.pendingChoice?.source ===
       "successful_run.corp_root_to_hq" ||
     context.input.playerView.pendingChoice?.source ===
       "maintenance.normal_completion_draw" ||
-    context.input.playerView.pendingChoice?.source === "runner.draw_then_optional_grip_install"
+    context.input.playerView.pendingChoice?.source ===
+      "runner.draw_then_optional_grip_install"
   ) {
     return undefined;
   }

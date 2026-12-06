@@ -1,4 +1,7 @@
-import { hqUpgradeSource, selectedHqUpgradeChoice } from "../corp/hand-management/hq-upgrade-install";
+import {
+  hqUpgradeSource,
+  selectedHqUpgradeChoice,
+} from "../corp/hand-management/hq-upgrade-install";
 import { selectedNormalMaintenanceDraw } from "../runner/hand-development/normal-maintenance-draw";
 import { selectedOptionalGripInstall } from "../runner/hand-development/optional-grip-install";
 import { selectedCorpLiquidGainOption } from "../corp/economy/liquid-gain-continuation";
@@ -89,6 +92,7 @@ import { PlanResolutionFailure } from "../plans/plan-resolution-failure";
 import { selectedCorpScoreDrawOption } from "../corp/score/score-draw-choice";
 import type { ResidentPlanPortfolio } from "../plans/resident-plan-portfolio";
 import { residentPlanPortfolioSnapshot } from "../plans/resident-plan-portfolio-memory";
+import { selectedDefenseTraceBoost } from "../corp/defense/trace-start-boost";
 import { selectedRunnerTraceStartFailureOptionId } from "../runner/run-window/run-window-trace-start-failure-binding";
 import type { RequiredCapabilityKind } from "../plans/tactical-plan-types";
 import { selectedRunnerExposeInstalledCardChoiceOptionIds } from "../runner/expose-information/expose-installed-card-choice";
@@ -625,8 +629,14 @@ export function selectedChoicesForDecision(
       selectedNormalAdvanceChoice(input, action, currentPortfolio),
       "resident_normal_advance_reward",
     );
-  if (input.side === "runner" && choice.source === "runner.draw_then_optional_grip_install")
-    return resolved(selectedOptionalGripInstall(input, action, currentPortfolio), "resident_optional_grip_install");
+  if (
+    input.side === "runner" &&
+    choice.source === "runner.draw_then_optional_grip_install"
+  )
+    return resolved(
+      selectedOptionalGripInstall(input, action, currentPortfolio),
+      "resident_optional_grip_install",
+    );
   if (
     input.side === "corp" &&
     (choice.source === "ice_encounter.optional_counter_subroutine" ||
@@ -673,7 +683,10 @@ export function selectedChoicesForDecision(
       "bound_runner_grip_damage_replacement",
     );
   if (choice.source === hqUpgradeSource)
-    return resolved(selectedHqUpgradeChoice(input, action, currentPortfolio), "bound_corp_hq_upgrade");
+    return resolved(
+      selectedHqUpgradeChoice(input, action, currentPortfolio),
+      "bound_corp_hq_upgrade",
+    );
   if (choice.source.startsWith(scoreBuildPrefix))
     return resolved(
       selectedCorpScoreBuildChoice(input, action, currentPortfolio),
@@ -1734,6 +1747,11 @@ export function selectedChoicesForDecision(
       "playful_ai",
     );
   }
+  if (input.side === "corp" && choice.source.startsWith("trace_start_boost:"))
+    return resolved(
+      selectedDefenseTraceBoost(input, action, currentPortfolio),
+      "resident_corp_trace_boost",
+    );
   if (
     input.side === "runner" &&
     choice.kind === "select_option" &&
@@ -2139,16 +2157,23 @@ function selectedRunnerPlanBoundProgramTrashOptionIds(
     executor.executionState === "executor" &&
     typeof origin.selectedActionId === "string" &&
     origin.selectedActionId.length > 0 &&
-    (/(?:^|\.)runner_program_trash_before_install(?:\.|$)/.test(origin.selectedActionId) ||
+    (/(?:^|\.)runner_program_trash_before_install(?:\.|$)/.test(
+      origin.selectedActionId,
+    ) ||
       (() => {
-        const state = executor.moduleState as { kind?: string; signal?: RunnerDevelopmentSignal };
+        const state = executor.moduleState as {
+          kind?: string;
+          signal?: RunnerDevelopmentSignal;
+        };
         const binding = state.signal?.optionalGripInstallChoice;
-        return executor.moduleId === "runner.develop_board_and_hand" &&
+        return (
+          executor.moduleId === "runner.develop_board_and_hand" &&
           state.kind === "development" &&
           binding?.actionId === origin.selectedActionId &&
           binding.stateVersion === portfolio.stateVersion &&
           binding.targetCardInstanceId === sourceCardInstanceId &&
-          binding.selectedOptionIds.length === 1;
+          binding.selectedOptionIds.length === 1
+        );
       })()) &&
     origin.selectedAtStateVersion === portfolio.stateVersion &&
     origin.sourceCardInstanceId === sourceCardInstanceId &&
