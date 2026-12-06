@@ -1,4 +1,5 @@
 import type { RunnerRunContinuationBoard } from "@netgrid/shared";
+import { sanitizeCorpRezStateCostQuote } from "./actions/corp-rez-state-cost-facts";
 import { validateRunnerDrawTaxQuote } from "./actions/runner-draw-tax-quote";
 import { conditionalBreakerStrengthsForIce } from "./actions/conditional-icebreaker-strength-quote";
 import { validatePostPassDerezQuote } from "./actions/post-pass-derez-quote";
@@ -4267,6 +4268,9 @@ function sanitizeRunnerRunContinuationBoard(
 }
 
 function sanitizeLegalAction(action: LegalAction): LegalAction {
+  const rezStateCost = sanitizeCorpRezStateCostQuote(action, (c) =>
+    sanitizeVisibleCardWithOptions(c, { allowEncounteredIceRunQuote: true }),
+  );
   const drawTax = validateRunnerDrawTaxQuote(action);
   const postPassDerez = validatePostPassDerezQuote(action);
   const runActionQuote = validateRunnerRunActionQuote(action);
@@ -4348,6 +4352,7 @@ function sanitizeLegalAction(action: LegalAction): LegalAction {
       ? { corpIceRezReservePreparationQuote: reservePreparation }
       : {}),
     ...(iceRezPayment ? { corpIceRezPaymentQuote: iceRezPayment } : {}),
+    ...(rezStateCost ? { corpRezStateCostQuote: rezStateCost } : {}),
     ...(runEncounter
       ? {
           runEncounterProjectionQuote: {

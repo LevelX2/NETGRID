@@ -6,6 +6,7 @@ import { quoteCorpAccessRecovery } from "./hidden-zone/corp-access-recovery";
 import { bindRunEncounterProjectionQuote } from "./view/run-encounter-projection-quote";
 import { visibleRunnerMaintenanceHandRepairQuote } from "./view/runner-maintenance-hand-repair-quote";
 import { visibleRootRezPreparationQuote } from "./view/visible-root-rez-preparation-quote";
+import { visibleCorpRezStateCostQuote } from "./view/visible-corp-rez-state-cost-quote";
 import { visibleRunnerEncounterIceStrengthQuote } from "./view/runner-encounter-ice-strength-quote";
 import { buildPreEncounterInstallActions } from "./run/pre-encounter-install-actions";
 import type {
@@ -475,7 +476,11 @@ export function buildLegalActions(
       () => projectCurrentCardPreparationForQuote(host.state, action),
     );
     if (rootRescue) action.corpRootToHqQuote = rootRescue;
-    const rootPreparation = visibleRootRezPreparationQuote(host.state, action);
+    const rootPreparation = visibleRootRezPreparationQuote(
+      host.state,
+      action,
+      () => projectCurrentCardPreparationForQuote(host.state, action),
+    );
     if (rootPreparation)
       action.payload = {
         ...action.payload,
@@ -505,6 +510,8 @@ export function buildLegalActions(
       action.runnerEncounterIceStrengthQuote = encounterStrength;
     const rezPayment = quoteCorpIceRezPayment(host.state, action);
     if (rezPayment) action.corpIceRezPaymentQuote = rezPayment;
+    const stateCost = visibleCorpRezStateCostQuote(host.state, action);
+    if (stateCost) action.corpRezStateCostQuote = stateCost;
     const reservePreparation = quoteCorpIceRezReservePreparation(
       host.state,
       action,

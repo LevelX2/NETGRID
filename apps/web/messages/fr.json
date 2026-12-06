@@ -2628,6 +2628,7 @@
       "scoreBuildDrawn": "{subject} : {amount} cartes piochées grâce à {source}.",
       "scoreBuildDrawing": "{subject} : pioche commencée grâce à {source} ; le choix de remplacement de pioche reste ouvert.",
       "scoreBuildInstalled": "{subject} : une carte du QG installée sur {server} grâce à {source} pour {amount} crédits, sans action supplémentaire.",
+      "iceRezStateCosts": "{subject} : {target} rezzé pour {credits} crédits, {amount} crédits économisés avec {source} et {donor} dérézzé ({donorServer}, ICE {position}). {source} est inactive jusqu’à sa réparation.",
       "conditionalAccessAdded": "{subject} : {source} augmente de {amount} la limite d’accès aux cartes stockées dans {server}.",
       "conditionalAccessNotAdded": "{subject} : {source} n’accorde aucun accès supplémentaire à {server} ; sa condition n’a pas été remplie.",
       "runStartExposeOffered": "{source} : exposer facultativement {count} glaces non activées sur {server} pour {amount} crédit(s) et la maintenance de la source.",

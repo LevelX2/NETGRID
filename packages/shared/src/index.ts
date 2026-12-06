@@ -21,6 +21,7 @@ export type {
 import type { RunnerProgramTrashQuote } from "./runner-program-trash-quote";
 export type { RunnerProgramTrashQuote } from "./runner-program-trash-quote";
 export type { CorpIceRezDerezDiscount } from "./corp-ice-rez-payment";
+export type { CorpRezStateCostQuote } from "./corp-rez-state-cost-quote";
 export type {
   CorpRootRezPreparationQuote,
   CorpRootRezPreparationReceiver,
@@ -3411,6 +3412,7 @@ export type LegalAction = EncounterActionTargets & {
   runnerProgramSwapQuote?: RunnerProgramSwapQuote;
   corpIceRezReservePreparationQuote?: import("./corp-ice-rez-payment").CorpIceRezReservePreparationQuote;
   corpIceRezPaymentQuote?: import("./corp-ice-rez-payment").CorpIceRezPaymentQuote;
+  corpRezStateCostQuote?: import("./corp-rez-state-cost-quote").CorpRezStateCostQuote;
   runEncounterProjectionQuote?: import("./run-encounter-projection-quote").RunEncounterProjectionQuote;
   runnerActivatedDrawQuote?: import("./runner-activated-draw-quote").RunnerActivatedDrawQuote;
   runnerMaintenanceHandRepairQuote?: RunnerMaintenanceHandRepairQuote;

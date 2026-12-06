@@ -2544,6 +2544,7 @@
       "scoreBuildDrawn": "{subject}: {amount} cards drawn through {source}.",
       "scoreBuildDrawing": "{subject}: Drawing through {source}; the draw replacement choice is pending.",
       "scoreBuildInstalled": "{subject}: A card from HQ installed on {server} through {source} for {amount} credits without an additional action.",
+      "iceRezStateCosts": "{subject}: rezzed {target} for {credits} credits, saved {amount} credits with {source}, and derezzed {donor} ({donorServer}, ICE {position}). {source} is inactive until repaired.",
       "conditionalAccessAdded": "{subject}: {source} increases the stored-card access limit on {server} by {amount}.",
       "conditionalAccessNotAdded": "{subject}: {source} grants no additional accesses on {server}; its condition was not met.",
       "runStartExposeOffered": "{source}: Optionally expose {count} unrezzed ice on {server} for {amount} credit(s) and source maintenance.",

@@ -66,7 +66,10 @@ export function corpPreferredRezDiscountSubtype(
     { kind: "local_ice_rez_discount" }
   >,
 ) {
-  const credits = input.playerView.own.credits - quote.sourceRezCredits;
+  const credits =
+    input.playerView.own.credits -
+    quote.sourceRezCredits -
+    (quote.sourceInstallCost?.credits ?? 0);
   const run = input.playerView.run;
   const approached =
     run?.attackedServerId === server.id &&

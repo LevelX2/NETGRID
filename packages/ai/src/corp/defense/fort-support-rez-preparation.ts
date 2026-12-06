@@ -6,7 +6,7 @@ import type { CorpGenericDefenseSignal } from "../../plans/corp-defense-contract
 import type { CorpCentralDefenseAllocation } from "./corp-central-defense-allocation";
 import { corpCardRoutePreservesScoreReserve } from "./defense-discovery-support";
 import { corpSpendConsumesKnownCentralRezReserve } from "./corp-defense-domain-signals";
-import { corpRedirectServerExposure } from "./defense-choice-signals";
+import { corpRedirectServerExposure } from "./server-exposure";
 import { corpRepeatableActionIncomeProfile } from "../economy/repeatable-income-profile";
 import { corpHandArchiveCurrentNeed } from "../hand-management/hand-archive-owner";
 import { corpPreferredRezDiscountSubtype } from "./rez-subtype";
@@ -23,16 +23,25 @@ export function corpFortSupportRezPreparationSignals(
       candidate = candidates.find((c) => c.actionId === action.actionId);
     if (
       !facts ||
-      facts.quote.stage !== "prepare_source_rez" ||
+      !["prepare_source_rez", "prepare_source_install"].includes(
+        facts.quote.stage,
+      ) ||
+      facts.quote.kind === "unavailable" ||
       !candidate ||
       candidate.costProfile.costKnownStatus !== "known" ||
       candidate.costProfile.additionalCosts.length ||
-      candidate.costProfile.creditCost !== facts.quote.sourceRezCredits
+      candidate.costProfile.creditCost !==
+        (facts.quote.stage === "prepare_source_install"
+          ? facts.quote.sourceInstallCost?.credits
+          : facts.quote.sourceRezCredits)
     )
       return [];
     const { quote: q, server } = facts;
+    const installing = q.stage === "prepare_source_install";
+    const setupCredits =
+      q.sourceRezCredits + (q.sourceInstallCost?.credits ?? 0);
     let value = 0,
-      expense = q.sourceRezCredits,
+      expense = setupCredits,
       receiverId: string | undefined;
     if (q.kind === "local_ice_rez_discount") {
       const selected = corpPreferredRezDiscountSubtype(input, server, q);
@@ -55,7 +64,7 @@ export function corpFortSupportRezPreparationSignals(
             (!input.playerView.run ||
               input.playerView.run.approachedIce?.instanceId ===
                 r.cardInstanceId) &&
-            input.playerView.own.credits >= q.sourceRezCredits + r.afterCredits,
+            input.playerView.own.credits >= expense + r.afterCredits,
         )
         .sort(
           (a, b) =>
@@ -69,13 +78,16 @@ export function corpFortSupportRezPreparationSignals(
         );
       if (
         !first ||
-        saving < q.sourceRezCredits ||
-        input.playerView.own.credits < q.sourceRezCredits
+        saving < setupCredits ||
+        input.playerView.own.credits < expense ||
+        (installing &&
+          (input.playerView.run ||
+            input.playerView.own.clicks < (q.sourceInstallCost?.clicks ?? 0)))
       )
         return [];
       expense += first.afterCredits;
       receiverId = first.cardInstanceId;
-      value = 120 + Math.min(100, (saving - q.sourceRezCredits) * 20);
+      value = 120 + Math.min(100, (saving - setupCredits) * 20);
     } else if (q.kind === "local_root_trash_tax") {
       if (
         input.playerView.run ||
@@ -173,7 +185,7 @@ export function corpFortSupportRezPreparationSignals(
         kind: "generic",
         defenseId: `root-preparation:${action.source}`,
         serverId: server.id,
-        phase: "rez_response",
+        phase: installing ? "install_defense_support" : "rez_response",
         sourceDefinitionIds: [q.sourceDefinitionId],
         actionIds: [action.actionId],
         targetIceInstanceId: action.source,

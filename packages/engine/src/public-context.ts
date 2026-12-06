@@ -1,3 +1,4 @@
+import { applyPublicRezStateCostContext } from "./game/events/public-rez-state-cost-context";
 import type { GameState, LegalAction, ServerId } from "@netgrid/shared";
 import {
   publicServerLabel,
@@ -33,8 +34,11 @@ export function publicContextForAction(
   deps: PublicContextForActionDependencies,
 ): Record<string, unknown> {
   if (legalAction.payload?.corpIceRezPaymentChoiceOpened === true) return {};
-  if (legalAction.payload?.corpIceRezPaymentCompleted === true)
+  if (legalAction.payload?.corpIceRezPaymentCompleted === true) {
+    const paidStateCosts: Record<string, unknown> = {};
+    applyPublicRezStateCostContext(legalAction, paidStateCosts);
     return {
+      ...paidStateCosts,
       cardId: legalAction.payload.cardId,
       corpIceRezHostedCreditsPaid:
         legalAction.payload.corpIceRezHostedCreditsPaid,
@@ -42,6 +46,7 @@ export function publicContextForAction(
         legalAction.payload.corpIceRezRegularCreditsPaid,
       rezCostPaid: legalAction.payload.rezCostPaid,
     };
+  }
   const context: Record<string, unknown> = {};
   const cardId =
     typeof legalAction.payload?.cardId === "string"

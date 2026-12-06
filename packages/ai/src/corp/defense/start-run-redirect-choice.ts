@@ -13,7 +13,7 @@ import {
 } from "../../actions/run-start-ice-strength-facts";
 import { exactCurrentChoiceAction } from "../../runtime/plan-bound-choice-contract";
 import type { CorpCentralDefenseAllocation } from "./corp-central-defense-allocation";
-import { corpRedirectServerExposure } from "./defense-choice-signals";
+import { corpRedirectServerExposure } from "./server-exposure";
 import {
   currentRunStartIceMoveTarget,
   runStartIceMoveKind,

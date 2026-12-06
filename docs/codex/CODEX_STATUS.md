@@ -1022,14 +1022,17 @@ der [Studiovertrag](../set-design/studio-contract.md) und das
   Die nächste zufällige Fünferstichprobe umfasst Kalibrierstation 672,
   Helix R-4 671, Wir nennen das Effizienz 638, Nur noch eine Datei 682 und
   Einmal einschalten, bitte 649. Alle fünf verwenden deklarative CardSpecs
-  und gemeinsame Engine-Owner. Offen sind die funktionale HQ-Installation
-  des sortengebundenen Rezrabatts und die Bewertung unterschiedlicher
-  Spenderverluste bei Helix; native Gegenfälle und Korrekturgrenzen führt der
-  [Corp-Planvertrag](../architecture/ai/corp-plan-contracts.md#offener-installationspfad-für-sortengebundene-rezrabatte).
+  und gemeinsame Engine-Owner. Die funktionale HQ-Installation der
+  Kalibrierstation reicht jetzt über echte Installation, Rez und Sortenwahl
+  bis zur finanzierten ICE-Zahlung. Helix vergleicht den gequoteten Schutzverlust
+  aller betroffenen Forts vor technischen Gleichständen. Die öffentliche
+  Chronik nennt Derez, Quellenabschaltung und tatsächliche Preise auch nach
+  einer Vorratswahl; private Gegenmodelle bleiben entfernt. Mechanik und
+  Grenzen führt der
+  [Corp-Planvertrag](../architecture/ai/corp-plan-contracts.md#funktionale-installation-für-sortengebundene-rezrabatte).
+  Der Test für Karte 652 berücksichtigt ihren regulären automatischen
+  Region-Rez und verfolgt die anschließende native Defense-Bewegung.
   Bei den übrigen drei Karten ergibt sich kein neuer funktionaler Befund.
-  Ein mitgelaufener Test der mobilen Verteidigung 652 wählt schon im
-  unveränderten Eingabestand `end_turn` statt des erwarteten Rez; dieser
-  unabhängige Baselinefehler bleibt getrennt.
 - [Planung für GitHub-Fehlermeldungen aus NETGRID](../architecture/live-match/github-bug-reporting-plan.md)
   mit lokalem ZIP-Fehlerbericht auf Basis der kompakten Laufzeit-IDs und
   manuell eingereichtem GitHub-Issue als Meldeweg für V1.0.
