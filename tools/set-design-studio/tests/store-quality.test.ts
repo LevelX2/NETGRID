@@ -125,6 +125,39 @@ function fixture(t: TestContext) {
     },
   };
 }
+
+test("SQLite-Auto-Rollback erhält die ursprüngliche Ursache und hinterlässt keine Teilmutation", (t) => {
+  const { store } = fixture(t);
+  const revision = store.executionState().revision;
+  let original: unknown;
+  assert.throws(
+    () =>
+      store.transaction((state) => {
+        state.revision += 100;
+        store.event("rollback-proof", null, "Darf nicht gespeichert bleiben.");
+        try {
+          store.db.exec(
+            "INSERT OR ROLLBACK INTO meta(key,value) VALUES ('owner','duplicate')",
+          );
+        } catch (error) {
+          original = error;
+          throw error;
+        }
+      }),
+    (error: unknown) => {
+      assert.equal(error, original);
+      assert.match((error as Error).message, /UNIQUE constraint failed/);
+      return true;
+    },
+  );
+  assert.equal(store.db.isTransaction, false);
+  assert.equal(store.executionState().revision, revision);
+  assert.equal(
+    store.snapshot().events.some((event) => event.type === "rollback-proof"),
+    false,
+  );
+  store.heartbeat();
+});
 function command(
   store: StudioStore,
   name: Command["command"],

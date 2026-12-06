@@ -4,6 +4,88 @@ import { StudioController, workerTimeLimitMs } from "../src/controller.ts";
 import type { StudioStore } from "../src/store.ts";
 import type { AgentAdapter } from "../src/adapter.ts";
 import { fileURLToPath } from "node:url";
+import { WorkerFailure } from "../src/adapter.ts";
+import { StudioError } from "../src/validation.ts";
+
+test("Datenbankfehler des Controllers bleiben beim Abbruch des laufenden Auftrags erkennbar", async (t) => {
+  t.mock.timers.enable({ apis: ["setTimeout", "setInterval"] });
+  const errors = t.mock.method(console, "error", () => {});
+  const databaseError = Object.assign(new Error("original database fault"), {
+    code: "ERR_SQLITE_ERROR",
+    errcode: 10,
+    errstr: "disk I/O error",
+  });
+  const task = {
+    id: "active-task",
+    roleId: "coordinator",
+    attemptToken: "attempt",
+    status: "running",
+  };
+  let heartbeats = 0,
+    claimed = false;
+  let failure: unknown;
+  const store = {
+    heartbeat() {
+      if (++heartbeats === 2) throw databaseError;
+    },
+    advanceProject() {},
+    closed: false,
+    executionState: () => ({
+      tasks: [task],
+      run: { limits: { concurrency: 1 } },
+    }),
+    snapshot: () => ({
+      events: [],
+      tasks: [task],
+      run: { limits: { concurrency: 1 } },
+    }),
+    claim: () => {
+      if (claimed) return null;
+      claimed = true;
+      return { task, input: {} };
+    },
+    fail: (_id: string, _token: string, error: unknown) => {
+      failure = error;
+    },
+  } as unknown as StudioStore;
+  const adapter = {
+    execute: async (_input, _session, _callbacks, signal) =>
+      await new Promise((_resolve, reject) =>
+        signal.addEventListener(
+          "abort",
+          () =>
+            reject(
+              Object.assign(
+                new Error("The operation was aborted", {
+                  cause: signal.reason,
+                }),
+                { name: "AbortError" },
+              ),
+            ),
+          { once: true },
+        ),
+      ),
+  } as AgentAdapter;
+  const controller = new StudioController(
+    store,
+    adapter,
+    fileURLToPath(new URL("../../..", import.meta.url)),
+  );
+  controller.start();
+  t.mock.timers.tick(1000);
+  await new Promise((resolve) => setImmediate(resolve));
+  assert.equal(controller.fatal, databaseError);
+  assert.equal(controller.stopped, true);
+  assert.ok(failure instanceof WorkerFailure);
+  assert.ok(failure.cause instanceof StudioError);
+  assert.equal(failure.cause.code, "CONTROLLER_FAILED");
+  assert.equal(failure.cause.cause, databaseError);
+  const diagnostic = JSON.parse(String(errors.mock.calls[0]!.arguments[0]));
+  assert.equal(diagnostic.diagnostic.code, "ERR_SQLITE_ERROR");
+  assert.equal(diagnostic.diagnostic.errcode, 10);
+  assert.match(diagnostic.diagnostic.stack, /original database fault/);
+  assert.equal(controller.active.size, 0);
+});
 
 test("Grunddesign und Zusammenführung erhalten ein zur gebundenen Kartenzahl passendes Zeitfenster", () => {
   for (const [cards, minutes] of [
