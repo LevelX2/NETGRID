@@ -194,6 +194,14 @@ export function fullyBrokenPassedIceCounterActions(
           complete: false,
           reason: "payment_support_choice",
         };
+      } else if (projected.run!.runCreditSpendCap) {
+        // The current payment is valid, but the generic continuation board
+        // does not model this limit's later payments and run-end shortfall.
+        action.runnerRunActionQuote = {
+          ...binding,
+          complete: false,
+          reason: "run_spend_limit",
+        };
       } else {
         const parts = {
           normalCreditsSpent: payment.normalCreditsSpent!,

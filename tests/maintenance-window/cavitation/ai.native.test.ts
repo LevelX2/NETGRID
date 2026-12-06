@@ -36,6 +36,40 @@ afterEach(() => {
   releaseAiMatchRuntime("cavitation-native");
 });
 
+it("keeps an unmodeled run-wide spend limit explicit at the existing Run owner", () => {
+  const f = fixture(),
+    start = inputFor(f.state);
+  start.legalActions = start.legalActions.filter(
+    (a) => a.type === "start_run" && a.payload?.serverId === "hq",
+  );
+  const decision = chooseAiAction(start);
+  const state = breakAndPass(
+    nextEncounter(
+      apply(
+        f.state,
+        start.legalActions.find((a) => a.actionId === decision.actionId)!,
+      ),
+    ),
+  );
+  state.run!.runCreditSpendCap = {
+    sourceCardInstanceId: f.ice,
+    sourceDefinitionId: 446,
+    announcedSpendCap: 4,
+    spentDuringRun: 0,
+  };
+  const input = inputFor(state),
+    action = input.legalActions.find(
+      (a) => a.actionId === counters(state)[0]!.actionId,
+    )!;
+  expect(currentPostPassCounterFacts(input, action)!.quote).toMatchObject({
+    complete: false,
+    reason: "run_spend_limit",
+  });
+  const current = chooseAiAction(input);
+  expect(current.fallbackUsed || current.timeoutUsed).toBe(false);
+  expect(current.actionId).not.toBe(action.actionId);
+});
+
 it.each([false, true])(
   "preserves run/access funding after spending run credits (inner ICE: %s)",
   (twoIce) => {

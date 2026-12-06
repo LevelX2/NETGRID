@@ -82,7 +82,7 @@ export function validateRunnerRunActionQuote(action: LegalAction) {
   if (!q.complete) {
     if (
       q.complete !== false ||
-      q.reason !== "payment_support_choice" ||
+      !["payment_support_choice", "run_spend_limit"].includes(q.reason) ||
       "payment" in q ||
       "after" in q ||
       "runAfter" in q

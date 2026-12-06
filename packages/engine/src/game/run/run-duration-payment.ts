@@ -248,10 +248,28 @@ export function availableRunnerRunCreditPool(
   host: RunDurationPaymentHost,
   breakerId?: CardInstanceId,
 ): number {
-  return (
+  const resources =
     availableRunnerRunCreditsWithoutSupport(host, breakerId) +
-    runnerCostPenaltySupportCreditCapacity(host.state)
-  );
+    runnerCostPenaltySupportCreditCapacity(host.state);
+  const remaining = remainingRunnerRunCreditSpend(host.state);
+  return remaining === undefined ? resources : Math.min(resources, remaining);
+}
+
+/** Absence is an unlimited run; a declared receipt must be complete. */
+export function remainingRunnerRunCreditSpend(
+  state: GameState,
+): number | undefined {
+  const cap = state.run?.runCreditSpendCap;
+  if (!cap) return undefined;
+  if (
+    !Number.isSafeInteger(cap.announcedSpendCap) ||
+    cap.announcedSpendCap < 0 ||
+    !Number.isSafeInteger(cap.spentDuringRun) ||
+    cap.spentDuringRun < 0 ||
+    cap.spentDuringRun > cap.announcedSpendCap
+  )
+    throw new Error("runner_run_spend_cap_invalid");
+  return cap.announcedSpendCap - cap.spentDuringRun;
 }
 
 export function availableRunnerRunCredits(
@@ -496,10 +514,10 @@ export function recordRunnerRunCreditSpend(
   const run = mustRun(host.state);
   if (!run.runCreditSpendCap) return { handled: false };
   const spend = Math.max(0, Math.floor(amount));
-  const nextSpent =
-    Math.max(0, Math.floor(run.runCreditSpendCap.spentDuringRun ?? 0)) + spend;
-  if (nextSpent > run.runCreditSpendCap.announcedSpendCap)
+  const remaining = remainingRunnerRunCreditSpend(host.state)!;
+  if (spend > remaining)
     throw new Error("Der Runner darf in diesem Run nicht mehr Bits ausgeben.");
+  const nextSpent = run.runCreditSpendCap.spentDuringRun + spend;
   run.runCreditSpendCap.spentDuringRun = nextSpent;
   return {
     handled: true,

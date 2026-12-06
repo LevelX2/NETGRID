@@ -196,7 +196,10 @@ Zielzahlen sowie Quellen-, Versions- und Seitenbindung.
 
 Funktionsrollen folgen strukturierten Ergebnissen. Ein Preis mit dem Wort
 „Credits“ erzeugt kein Einkommen; ein unabhängiger tatsächlicher Ertrag oder
-Rabatt bleibt erhalten. Punktabhängige Wertungserträge verwenden dieselbe
+Rabatt bleibt erhalten. Vollständige Aktivierungsprofile verbinden Kosten und
+Wirkungen; eine partielle passive Hintprojektion ist kein vollständiger
+Fähigkeitenkatalog. Dynamische Ertragsfunktionen behaupten keinen aktuellen
+Geldbetrag. Punktabhängige Wertungserträge verwenden dieselbe
 Engine-Ableitung in Ausführung und Vorbereitung, einschließlich aktueller
 Punkte und Creditgewinn-Regeln. Spätere Erträge finanzieren keine früheren
 Kosten. Runkosten verwenden den gemeinsamen Zahlungsowner und frische

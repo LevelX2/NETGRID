@@ -35,6 +35,33 @@ import {
 } from "./fixture";
 
 describe("Cavitation native pass counter window", () => {
+  it.each([1, 2])(
+    "respects a declared remaining run spend of %i without inventing a continuation quote",
+    (remaining) => {
+      const f = fixture(),
+        state = fullyBroken(f);
+      state.run!.runCreditSpendCap = {
+        sourceCardInstanceId: f.ice,
+        sourceDefinitionId: 446,
+        announcedSpendCap: remaining,
+        spentDuringRun: 0,
+      };
+      const before = structuredClone(state),
+        actions = counters(state);
+      if (remaining < 2) {
+        expect(actions).toEqual([]);
+        return;
+      }
+      expect(actions[0]!.runnerRunActionQuote).toMatchObject({
+        complete: false,
+        reason: "run_spend_limit",
+      });
+      const after = apply(state, actions[0]!);
+      expect(after.run!.runCreditSpendCap!.spentDuringRun).toBe(2);
+      expect(after.cardInstances[f.ice]!.counters?.strain).toBe(2);
+      assertReplay(before, after);
+    },
+  );
   it("suspends at real payment support without applying or consuming the counter effect", () => {
     const f = fixture(1, false, false, [191]),
       state = fullyBroken(f);
