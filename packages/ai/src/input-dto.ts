@@ -33,6 +33,7 @@ import {
 import {
   ABILITY_PAYLOAD_DISCRIMINATOR_FIELDS,
   CORP_AGENDA_INSTALL_RISK_VERSION,
+  CORP_ACTION_RISK_VERSION,
   CORP_COUNTER_BANK_PREPARATION_QUOTE_SCHEMA_VERSION,
   CORP_OPTIONAL_REZ_CHOICE_QUOTE_KIND,
   CORP_OPTIONAL_REZ_CHOICE_QUOTE_SCHEMA_VERSION,
@@ -42,6 +43,8 @@ import {
   type AiDifficulty,
   type CorpOptionalRezChoiceQuote,
   type CorpAgendaInstallRiskProjection,
+  type CorpActionRiskProjection,
+  type CorpRunnerWindowRiskProjection,
   type CorpPunishRouteQuoteSet,
   type CounterType,
   type CounterDisplay,
@@ -208,6 +211,7 @@ const LEGAL_ACTION_PAYLOAD_KEYS = new Set<string>([
   "postInstallEffectiveRunQuoteJson",
   "postInstallFortRunQuoteJson",
   "corpAgendaInstallRiskProjectionJson",
+  "corpActionRiskProjectionJson",
   "postInstallSourceRezBranchesQuoteJson",
   "corpMobileIceMoveQuoteJson",
   "corpPostPassIceMoveQuoteJson",
@@ -4369,6 +4373,26 @@ function sanitizePublicPayload(
   return result;
 }
 
+function sanitizeCorpRunnerWindowRisk(
+  quote: CorpRunnerWindowRiskProjection,
+  baseVersion: number,
+): CorpRunnerWindowRiskProjection {
+  if (!quote || typeof quote.complete !== "boolean")
+    throw new Error("Missing Corp native Runner-window risk quote.");
+  if (!quote.complete) {
+    if (typeof quote.reason !== "string") throw new Error("Invalid Corp Runner-window risk boundary.");
+    return { complete: false, reason: quote.reason };
+  }
+  if ((quote.additionalActions !== 0 && quote.additionalActions !== 1) ||
+      quote.projectedView?.side !== "corp" || quote.projectedView.activeSide !== "runner" ||
+      quote.projectedView.timingPoint !== "runner_action.main" ||
+      quote.projectedView.stateVersion !== baseVersion + quote.additionalActions)
+    throw new Error("Invalid Corp native Runner-window risk binding.");
+  const { legalActions: _actions, publicEvents: _events, ...projectedView } =
+    sanitizePlayerView({ ...quote.projectedView, legalActions: [], publicEvents: [] }, []);
+  return { complete: true, additionalActions: quote.additionalActions, projectedView };
+}
+
 function sanitizeLegalActionPayload(
   action: LegalAction,
 ): NonNullable<LegalAction["payload"]> {
@@ -4403,6 +4427,63 @@ function sanitizeLegalActionPayload(
   const result: NonNullable<LegalAction["payload"]> = {
     ...sanitizeAllowedPrimitiveRecord(payload, LEGAL_ACTION_PAYLOAD_KEYS),
   };
+  if (payload.corpActionRiskProjectionJson !== undefined) {
+    if (
+      action.side !== "corp" ||
+      action.timingPoint !== "corp_action.main" ||
+      typeof payload.corpActionRiskProjectionJson !== "string"
+    )
+      throw new Error("Invalid Corp current-action risk quote surface.");
+    const quote = JSON.parse(payload.corpActionRiskProjectionJson) as CorpActionRiskProjection;
+    if (
+      quote?.schemaVersion !== CORP_ACTION_RISK_VERSION ||
+      quote.actionId !== action.actionId ||
+      quote.stateVersion !== action.expiresAtStateVersion ||
+      typeof quote.complete !== "boolean"
+    )
+      throw new Error("Invalid Corp current-action risk quote binding.");
+    const binding = {
+      schemaVersion: quote.schemaVersion,
+      stateVersion: quote.stateVersion,
+      actionId: quote.actionId,
+    };
+    if (quote.complete) {
+      if (quote.projectedView?.side !== "corp" ||
+          quote.projectedView.stateVersion !== quote.stateVersion + 1)
+        throw new Error("Invalid Corp current-action risk quote projection.");
+      const { legalActions: _actions, publicEvents: _events, ...projectedView } =
+        sanitizePlayerView({ ...quote.projectedView, legalActions: [], publicEvents: [] }, []);
+      const runnerWindow = sanitizeCorpRunnerWindowRisk(quote.runnerWindow, quote.stateVersion + 1);
+      const agendaInstallContinuations = quote.agendaInstallContinuations?.map((continuation) => {
+        if (typeof continuation.agendaCardId !== "string" || typeof continuation.targetServerId !== "string" ||
+            !Number.isSafeInteger(continuation.clickCost) || continuation.clickCost < 0 ||
+            !Number.isSafeInteger(continuation.creditCost) || continuation.creditCost < 0 ||
+            !projectedView.own.gripOrHq.some((card) => card.instanceId === continuation.agendaCardId && card.type === "agenda"))
+          throw new Error("Invalid Corp agenda risk continuation binding.");
+        const continuationBinding = {
+          agendaCardId: continuation.agendaCardId,
+          targetServerId: continuation.targetServerId,
+          clickCost: continuation.clickCost,
+          creditCost: continuation.creditCost,
+        };
+        if (!continuation.complete)
+          return { ...continuationBinding, complete: false as const, reason: continuation.reason };
+        if (continuation.projectedView?.side !== "corp" || continuation.projectedView.stateVersion !== quote.stateVersion + 2)
+          throw new Error("Invalid Corp agenda risk continuation frame.");
+        const { legalActions: _nextActions, publicEvents: _nextEvents, ...nextView } =
+          sanitizePlayerView({ ...continuation.projectedView, legalActions: [], publicEvents: [] }, []);
+        return { ...continuationBinding, complete: true as const, projectedView: nextView,
+          runnerWindow: sanitizeCorpRunnerWindowRisk(continuation.runnerWindow, quote.stateVersion + 2) };
+      });
+      result.corpActionRiskProjectionJson = JSON.stringify({
+        ...binding, complete: true, projectedView, runnerWindow,
+        ...(agendaInstallContinuations ? { agendaInstallContinuations } : {}),
+      });
+    } else {
+      if (typeof quote.reason !== "string") throw new Error("Missing Corp current-action risk boundary.");
+      result.corpActionRiskProjectionJson = JSON.stringify({ ...binding, complete: false, reason: quote.reason });
+    }
+  }
   if (payload.corpAgendaInstallRiskProjectionJson !== undefined) {
     if (
       action.side !== "corp" ||
@@ -4446,8 +4527,10 @@ function sanitizeLegalActionPayload(
         complete: true,
         projectedServerId: quote.projectedServerId,
         projectedView,
+        runnerWindow: sanitizeCorpRunnerWindowRisk(quote.runnerWindow, quote.stateVersion + 1),
       });
     } else {
+      if (typeof quote.reason !== "string") throw new Error("Missing Corp agenda-install risk boundary.");
       result.corpAgendaInstallRiskProjectionJson = JSON.stringify({
         ...binding,
         complete: false,

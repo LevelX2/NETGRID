@@ -1,4 +1,8 @@
 import type { CorpPlanDomain } from "./corp-tactical-plan-contracts";
+import type { ScoreState } from "./corp-core-plan-contracts";
+import { readCorpActionRiskProjection } from "../corp/defense/corp-action-risk-projection";
+import { assessCorpAgendaWindowRisk, type CorpAgendaWindowRisk } from "../corp/defense/corp-agenda-window-risk";
+import { scoreAgendaWindowRiskCost } from "../corp/score/score-route-risk";
 import { planBoundCorpScoredIceInstallOptions } from "../runtime/corp-scored-ice-install-choice";
 import {
   AI_TURN_PLANNING_DEBUG_SCHEMA_VERSION,
@@ -25,6 +29,7 @@ import { PlanResolutionFailure } from "./plan-resolution-failure";
 import { candidatePreservesMandatoryCreditObligation } from "./turn-remainder-search";
 import {
   buildCorpAgendaTurnPlanningSlice,
+  CORP_AGENDA_TURN_SLICE_VERSION,
   type CorpAgendaTurnPlanningLine,
   type CorpAgendaTurnPlanningSlice,
 } from "../corp/score/corp-agenda-turn-planning";
@@ -93,6 +98,7 @@ type PlanningInput = AiDecisionInput & {
 };
 
 type HeadVariant = {
+  currentObservationQuote?: true;
   invocation: CanonicalLegalActionInvocation;
   requiredTargetIds?: string[];
   nextMilestoneId: string;
@@ -265,7 +271,9 @@ export function prepareCorpTurnPlanner(params: {
   );
   for (const head of heads) {
     if (
-      head.currentBinding.actionId === params.runtimeResult.route.head.actionId
+      head.currentBinding.actionId === params.runtimeResult.route.head.actionId &&
+      !(head.scoreWindow === "after_runner_response" &&
+        head.campaignQuote?.quoteVersion === CORP_AGENDA_TURN_SLICE_VERSION)
     ) {
       preferredRootCandidateIds.add(head.candidateId);
     }
@@ -915,8 +923,11 @@ function includeSpecializedCurrentRoutes(params: {
         addRoute(line.currentActionId, ownerModuleId, projectId);
       } else if (
         line.currentActionId &&
-        ownerModuleId === "corp.economy" &&
-        line.providerPlanInstanceId
+        (ownerModuleId === "corp.economy" || ownerModuleId === "corp.defend_servers") &&
+        line.providerPlanInstanceId &&
+        params.routes.some((route) => route.instance.instanceId === line.providerPlanInstanceId &&
+          route.instance.parentNeedId === line.parentNeedId &&
+          route.instance.parentInstanceId === planInstanceIdForProposal({ moduleId: "corp.score_agenda", dedupeKey: projectId }))
       ) {
         addRoute(
           line.currentActionId,
@@ -1002,6 +1013,7 @@ function headsForRoute(params: {
     params.route,
     params.agendaSlices,
     params.defenseSlice,
+    params.input,
   );
   const economySignal =
     params.route.instance.moduleId === "corp.economy"
@@ -1094,6 +1106,12 @@ function headsForRoute(params: {
       moduleId: params.route.instance.moduleId,
       rootPlanInstanceId,
       rootPlanModuleId,
+      ...(variant.currentObservationQuote ? { currentObservationQuote: true as const } : {}),
+      ...(rootPlanModuleId === "corp.score_agenda" ? {
+        scoreWindow: (params.portfolio.instances.find((instance) => instance.instanceId === rootPlanInstanceId)!
+          .moduleState as ScoreState).signal.sameTurnCloseout
+          ? "same_turn_closeout" as const : "after_runner_response" as const,
+      } : {}),
       rootPlanDedupeKey: params.portfolio.instances.find(
         (instance) => instance.instanceId === rootPlanInstanceId,
       )!.dedupeKey,
@@ -1153,6 +1171,7 @@ function specializedVariants(
     slice: CorpAgendaTurnPlanningSlice;
   }>,
   defenseSlice: CorpDefenseTurnPlanningSlice | undefined,
+  input: AiDecisionInput,
 ): Omit<HeadVariant, "invocation">[] {
   if (route.instance.moduleId === "corp.score_agenda") {
     const slice = agendaSlices.find(
@@ -1186,10 +1205,12 @@ function specializedVariants(
     route.instance.moduleId === "corp.defend_servers" ||
     route.instance.moduleId === "corp.economy"
   ) {
-    const agendaSupportLines = agendaSlices.flatMap(({ slice }) =>
+    const agendaSupportLines = agendaSlices.flatMap(({ projectId, slice }) =>
       slice.lines.filter(
         (line) =>
           line.providerPlanInstanceId === route.instance.instanceId &&
+          line.parentNeedId === route.instance.parentNeedId &&
+          route.instance.parentInstanceId === planInstanceIdForProposal({ moduleId: "corp.score_agenda", dedupeKey: projectId }) &&
           specializedPlanningLineMatchesRoute({
             routeActionId: route.candidate.actionId,
             routeModuleId: route.instance.moduleId,
@@ -1201,6 +1222,19 @@ function specializedVariants(
           }),
       ),
     );
+    const comparedScoreParent = agendaSlices.find(({ projectId, slice }) =>
+      route.instance.parentInstanceId === planInstanceIdForProposal({ moduleId: "corp.score_agenda", dedupeKey: projectId }) &&
+      slice.lines.some((line) => line.windowRisk !== undefined),
+    );
+    let preparationRisk: CorpAgendaWindowRisk | undefined;
+    if (comparedScoreParent && input.playerView.timingPoint === "corp_action.main") {
+      const action = input.legalActions.find((item) => item.actionId === route.candidate.actionId)!;
+      const projection = readCorpActionRiskProjection(input, action);
+      preparationRisk = projection.complete && projection.runnerWindow.complete ? assessCorpAgendaWindowRisk({
+        ...input, playerView: { ...projection.runnerWindow.projectedView, legalActions: [], publicEvents: [] }, legalActions: [],
+      }) : { knowledge: "unknown", stateVersion: input.playerView.stateVersion,
+        reason: !projection.complete ? projection.reason : projection.runnerWindow.complete === false ? projection.runnerWindow.reason : "runner_window_unknown" };
+    }
     const defenseLines =
       defenseSlice?.lines
         .filter(
@@ -1216,7 +1250,7 @@ function specializedVariants(
               linePlanInstanceId: line.nodes[0]?.planInstanceId,
             }),
         )
-        .map((line) => defenseVariant(line, route)) ?? [];
+        .map((line) => defenseVariant(line, route, preparationRisk)) ?? [];
     return [
       ...agendaSupportLines.map((line) => agendaVariant(line, route)),
       ...defenseLines,
@@ -1277,17 +1311,18 @@ function agendaVariant(
   route: PlanSchedulerPlanningRouteCandidate,
 ): Omit<HeadVariant, "invocation"> {
   return {
+    ...(line.windowRisk ? { currentObservationQuote: true as const } : {}),
     nextMilestoneId: line.campaignQuote.nextMilestoneId,
     instanceHorizon: "multi_turn",
     campaignQuote: structuredClone(line.campaignQuote),
     evaluationValues: {
       agenda_progress:
-        line.family === "fund_setup"
+        line.evaluation.agendaProgress === 0
           ? 0
-          : boundedUtility(line.evaluation.agendaProgress + route.stepValue),
+          : boundedUtility(line.evaluation.agendaProgress),
       defense: line.evaluation.defense,
       economy:
-        line.family === "fund_setup"
+        line.family === "fund_setup" && line.evaluation.agendaProgress === 0
           ? boundedUtility(line.evaluation.economy + route.stepValue)
           : line.evaluation.economy,
       continuity: line.evaluation.continuity,
@@ -1306,9 +1341,11 @@ function agendaVariant(
 function defenseVariant(
   line: CorpDefenseTurnPlanningLine,
   route: PlanSchedulerPlanningRouteCandidate,
+  preparationRisk?: CorpAgendaWindowRisk,
 ): Omit<HeadVariant, "invocation"> {
   const currentNode = line.nodes[0];
   return {
+    ...(preparationRisk ? { currentObservationQuote: true as const } : {}),
     ...(currentNode?.invocation.semanticActionType === "install.card"
       ? { requiredTargetIds: [line.targetServerId] }
       : {}),
@@ -1316,15 +1353,31 @@ function defenseVariant(
     instanceHorizon: "multi_turn",
     campaignQuote: structuredClone(line.campaignQuote),
     evaluationValues: {
-      defense: boundedUtility(line.defenseValue + route.stepValue),
+      defense: preparationRisk ? boundedUtility(route.stepValue) : boundedUtility(line.defenseValue + route.stepValue),
       economy: line.economyValue,
       flexibility: line.bluffValue,
-      risk: line.fundingGapAfter,
+      risk: preparationRisk ? scoreAgendaWindowRiskCost(preparationRisk) : line.fundingGapAfter,
     },
-    valueClaims: structuredClone(line.valueClaims),
+    valueClaims: structuredClone(preparationRisk ? [
+      ...line.valueClaims.filter((claim) => claim.evaluationDimensionId !== "defense"),
+      {
+        claimId: `${line.lineId}:access-exposure`, campaignId: line.campaignQuote.campaignId,
+        ownerModuleId: "corp.defend_servers" as const,
+        objectiveKey: "next_runner_turn_access_exposure", componentKey: "joint_agenda_access_exposure",
+        evaluationDimensionId: "risk", aggregationMode: "exclusive" as const,
+        contributionKind: "exposure_cost" as const,
+        beforeQuoteId: turnPlanningFingerprint("corp-window-risk-before", { actionId: route.candidate.actionId, stateVersion: route.candidate.stateVersion }),
+        afterQuoteId: line.campaignQuote.quoteId,
+        amount: scoreAgendaWindowRiskCost(preparationRisk), dependencyKeys: [],
+        conflictKeys: ["next_runner_turn_access_exposure"], status: "quoted" as const,
+      },
+    ] : line.valueClaims),
     evidenceCodes: [
       ...line.evidenceCodes,
       `defense_line_disposition:${line.disposition}`,
+      ...(preparationRisk ? [`agenda_preparation_window:${preparationRisk.knowledge}`,
+        preparationRisk.knowledge === "unknown" ? `agenda_preparation_unknown:${preparationRisk.reason}`
+          : `agenda_preparation_point_exposure:${preparationRisk.conditionalPointExposure}`] : []),
       "domain_projected_campaign_quote",
     ],
     variantKey: line.lineId,
@@ -1590,7 +1643,15 @@ function offersForHeads(params: {
     const currentStepProjection = boundCurrentStepProjection(
       params.input,
       candidate,
+      { requiresObservedState: head.currentObservationQuote === true },
     );
+    if (head.currentObservationQuote && !currentStepProjection)
+      throw new PlanResolutionFailure("engine_quote_contract_failed", {
+        side: "corp", stateVersion: params.input.playerView.stateVersion,
+        timingPoint: params.input.playerView.timingPoint, legalActionTypes: [candidate.actionType],
+        unresolvedActionIds: [candidate.actionId], owner: "rules_contract",
+        removalCondition: "Certify the exact current payment and observation boundary of this native agenda-window quote.",
+      });
     const mandatoryCredits = creditObligationAfterHead(
       params.input,
       head,
@@ -1679,10 +1740,13 @@ export function corpPlanningHeadContinuationScope(
     | "executorParentPlanInstanceId"
     | "executorParentNeedId"
     | "priorityClass"
+    | "scoreWindow"
   >,
 ): "same_root" | undefined {
   if (
-    isExactScoreRootHead(head) &&
+    head.rootPlanModuleId === "corp.score_agenda" &&
+    head.moduleId === "corp.score_agenda" &&
+    head.executorPlanInstanceId === head.rootPlanInstanceId &&
     (head.priorityClass === "P1" ||
       head.priorityClass === "P2" ||
       head.priorityClass === "P3")
@@ -1707,6 +1771,7 @@ export function corpPlanningHeadPriorityCoverage(params: {
     | "rootPlanModuleId"
     | "moduleId"
     | "executorPlanInstanceId"
+    | "scoreWindow"
     | "priorityClass"
   >;
 }): PriorityCoverage {
@@ -1768,10 +1833,12 @@ function isExactScoreRootHead(
     | "rootPlanModuleId"
     | "moduleId"
     | "executorPlanInstanceId"
+    | "scoreWindow"
   >,
 ): boolean {
   return (
     head.rootPlanModuleId === "corp.score_agenda" &&
+    head.scoreWindow === "same_turn_closeout" &&
     head.moduleId === "corp.score_agenda" &&
     head.executorPlanInstanceId === head.rootPlanInstanceId
   );
@@ -2022,6 +2089,8 @@ function debugForShadow(params: {
         : {}),
       actionId: head.currentBinding.actionId,
       semanticActionType: head.invocation.semanticActionType,
+      ...(head.scoreWindow ? { scoreWindow: head.scoreWindow } : {}),
+      ...(head.currentObservationQuote ? { currentObservationQuote: true as const } : {}),
       invocationKey: head.invocation.invocationKey,
       witnessValid:
         head.executableWitness.sideSafePlanningFingerprint ===
@@ -2043,6 +2112,7 @@ function debugForShadow(params: {
           minimum: gap.minimum,
           available: gap.available,
           deadline: gap.deadline,
+          ...(gap.requirement ? { requirement: gap.requirement } : {}),
         })),
         blockers: assessment.blockers.map((blocker) => ({
           code: blocker.code,
@@ -2510,6 +2580,7 @@ function agendaDebug(
       risk: line.evaluation.risk,
       worstCaseFloor: line.evaluation.worstCaseFloor,
       expectedValue: line.evaluation.expectedValue,
+      ...(line.windowRisk ? { windowRisk: structuredClone(line.windowRisk) } : {}),
     })),
   };
 }

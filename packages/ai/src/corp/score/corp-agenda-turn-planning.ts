@@ -1,7 +1,11 @@
 import type { AiDecisionInput } from "@netgrid/shared";
+import { agendaLineWindowFacts } from "./agenda-line-window-facts";
+import {
+  type CorpAgendaWindowRisk,
+} from "../defense/corp-agenda-window-risk";
 import type { CorpDefenseSignal } from "../../plans/corp-defense-contracts";
 import type { CorpScoreProjectSignal } from "../../plans/corp-score-contracts";
-import { scoreRouteExposure } from "./score-route-risk";
+import { scoreRouteExposure, scoreAgendaWindowRiskCost } from "./score-route-risk";
 import { scoreQuotedResourceCost } from "./score-quoted-resource-cost";
 import type { CorpEconomyNeedSignal } from "../economy/economy-types";
 
@@ -53,6 +57,7 @@ export type CorpAgendaTurnPlanningLine = {
   totalCreditCost: number;
   remainingClicks: number;
   remainingCredits: number;
+  windowRisk?: CorpAgendaWindowRisk;
   evaluation: {
     agendaProgress: number;
     defense: number;
@@ -186,10 +191,6 @@ export function buildCorpAgendaTurnPlanningSlice(params: {
     installation && agenda && remoteIce && centralIce
       ? [agenda, remoteIce, centralIce]
       : [];
-  const combinedAdvance =
-    combinedActions.length > 0 &&
-    params.input.playerView.own.clicks >
-      combinedActions.reduce((sum, action) => sum + clickCost(action), 0);
   const combinedProtectionCredits =
     fundedProtection && centralProvider
       ? [
@@ -211,9 +212,8 @@ export function buildCorpAgendaTurnPlanningSlice(params: {
     combinedProtectionCredits !== undefined &&
     scoreReserve !== undefined &&
     combinedActions.reduce((sum, action) => sum + creditCost(action), 0) +
-      Number(combinedAdvance) +
       combinedProtectionCredits +
-      Math.max(0, scoreReserve - Number(combinedAdvance)) <=
+      scoreReserve <=
       params.input.playerView.own.credits;
   const lineCandidates = [
     ...(agenda
@@ -223,9 +223,6 @@ export function buildCorpAgendaTurnPlanningSlice(params: {
             opportunityKey,
             current: agenda,
             actions: [agenda],
-            projectedAdvance:
-              installation &&
-              params.input.playerView.own.clicks > clickCost(agenda),
           }),
         ]
       : []),
@@ -236,7 +233,6 @@ export function buildCorpAgendaTurnPlanningSlice(params: {
             opportunityKey,
             current: agenda,
             actions: combinedActions,
-            projectedAdvance: combinedAdvance,
           }),
         ]
       : []),
@@ -247,10 +243,12 @@ export function buildCorpAgendaTurnPlanningSlice(params: {
             opportunityKey,
             current: remoteIce,
             actions: [remoteIce],
-            projectedAdvance: false,
             supportBinding: {
               parentNeedId: protectionProvider.parentNeedId,
               providerModuleId: "corp.defend_servers",
+              providerPlanInstanceId: planInstanceIdForProposal({
+                moduleId: "corp.defend_servers", dedupeKey: "server-defense-portfolio",
+              }),
               expectedNeedProgress: "monotonic_protection_improvement",
             },
           }),
@@ -262,7 +260,6 @@ export function buildCorpAgendaTurnPlanningSlice(params: {
         opportunityKey,
         current: provider.candidate,
         actions: [provider.candidate],
-        projectedAdvance: false,
         supportBinding: {
           parentNeedId: provider.parentNeedId,
           providerModuleId: "corp.economy",
@@ -410,7 +407,6 @@ function createLine(
     opportunityKey: string;
     current: ActionSemanticCandidate;
     actions: ActionSemanticCandidate[];
-    projectedAdvance: boolean;
     supportBinding?: {
       parentNeedId: string;
       providerModuleId: "corp.defend_servers" | "corp.economy";
@@ -422,10 +418,10 @@ function createLine(
     };
   },
 ): CorpAgendaTurnPlanningLine {
-  // A certified closeout already owns its entire score conversion. Appending
-  // a generic advance would invent a different suffix and reward it twice.
-  const projectedAdvance =
-    line.projectedAdvance && !params.project.sameTurnCloseout;
+  // Every additional board transition needs its own native fact frame.
+  // Advancement is rematerialized after the current installation is observed.
+  const windowFacts = agendaLineWindowFacts(params.input, params.project, line.family, line.current.actionId);
+  const preparation = windowFacts?.completedPreparation;
   const nodes = line.actions.map((candidate, index) => ({
     nodeId: turnPlanningFingerprint("agenda-line-node", {
       opportunityKey: line.opportunityKey,
@@ -442,37 +438,24 @@ function createLine(
     invocation: invocationFor(params.stateIdentity, candidate),
     projectedOnly: index > 0,
   }));
-  if (projectedAdvance && params.project.agendaInstanceId) {
+  if (preparation) {
     const invocation = buildCanonicalLegalActionInvocation({
       stateIdentity: params.stateIdentity,
-      semanticActionType: "score.advance_card",
-      sourceCardInstanceId: params.project.agendaInstanceId,
-      boundTargets: [
-        {
-          slotId: "card",
-          values: [{ kind: "card", id: params.project.agendaInstanceId }],
-          ordering: "single",
-        },
-      ],
+      semanticActionType: "install.card",
+      sourceCardInstanceId: preparation.agendaCardId,
+      boundTargets: [{ slotId: "target", values: [{ kind: "server", id: preparation.serverId }], ordering: "single" }],
     });
     nodes.push({
-      nodeId: turnPlanningFingerprint("agenda-line-node", {
-        opportunityKey: line.opportunityKey,
-        family: line.family,
-        index: nodes.length,
-        invocationKey: invocation.invocationKey,
-      }),
-      ownerModuleId: "corp.score_agenda",
-      invocation,
-      projectedOnly: true,
+      nodeId: turnPlanningFingerprint("agenda-line-node", { opportunityKey: line.opportunityKey, invocationKey: invocation.invocationKey }),
+      ownerModuleId: "corp.score_agenda", invocation, projectedOnly: true,
     });
   }
   const totalClickCost =
     line.actions.reduce((sum, candidate) => sum + clickCost(candidate), 0) +
-    (projectedAdvance ? 1 : 0);
+    (preparation?.clickCost ?? 0);
   const totalCreditCost =
     line.actions.reduce((sum, candidate) => sum + creditCost(candidate), 0) +
-    (projectedAdvance ? 1 : 0);
+    (preparation?.creditCost ?? 0);
   let grossLiquidity = 0;
   let economyGain = 0;
   for (const candidate of line.actions) {
@@ -481,9 +464,9 @@ function createLine(
     grossLiquidity += gain;
     economyGain += gain - creditCost(candidate);
   }
-  const remainingClicks = params.input.playerView.own.clicks - totalClickCost;
+  const remainingClicks = preparation?.remainingClicks ?? params.input.playerView.own.clicks - totalClickCost;
   const remainingCredits =
-    params.input.playerView.own.credits - totalCreditCost + grossLiquidity;
+    preparation?.remainingCredits ?? params.input.playerView.own.credits - totalCreditCost + grossLiquidity;
   const exposure = scoreRouteExposure(
     params.project,
     params.input.playerView.stateVersion,
@@ -504,15 +487,15 @@ function createLine(
       : 0;
   const quotedCost = scoreQuotedResourceCost(params.project, params.input);
   const agendaProgress =
-    line.family === "fund_setup"
+    line.family === "fund_setup" && !preparation
       ? 0
-      : line.family === "safe_setup"
+      : line.family === "safe_setup" && !preparation
         ? 8
-        : 35 +
+        : 135 +
           (params.project.terminalScore
             ? 10
             : Math.max(1, params.project.agendaPoints) * 10) +
-          (projectedAdvance && !quotedCost ? 8 : 0) -
+          (preparation ? clickCost(line.current) * 8 + creditCost(line.current) * 2 : 0) -
           // Compare complete fixed score paths on the same horizon. A new
           // install's projected advance is not extra payoff on top of the
           // same completed score; every remaining action/credit is a cost.
@@ -524,7 +507,8 @@ function createLine(
               : 0);
   // Only a bound Defense provider contributes protection. An agenda head
   // supplies score progress and exposure facts, never incremental defense.
-  const defense =
+  const windowRisk = windowFacts?.risk;
+  const defense = windowRisk ? 0 :
     line.family === "combined_rush"
       ? 25
       : line.family === "safe_setup"
@@ -535,7 +519,7 @@ function createLine(
   const exposureStake = params.project.conversion?.runnerStealIsMatchpoint
     ? 2
     : 1;
-  const risk =
+  const risk = windowRisk ? scoreAgendaWindowRiskCost(windowRisk) :
     line.family === "fund_setup"
       ? 0
       : line.family === "safe_setup"
@@ -604,9 +588,7 @@ function createLine(
                 : params.project.phase === "score_agenda"
                   ? "agenda_scored"
                   : "agenda_advanced"
-            : projectedAdvance
-              ? "agenda_advanced"
-              : "agenda_installed",
+            : "agenda_installed",
     commitment:
       line.family === "safe_setup" || line.family === "fund_setup"
         ? "soft"
@@ -630,7 +612,7 @@ function createLine(
             objectiveKey: campaignId,
             componentKey: "score_window_progress",
             evaluationDimensionId: "agenda_progress",
-            aggregationMode: "delta_from_previous_prefix" as const,
+            aggregationMode: "exclusive" as const,
             contributionKind: "objective_payoff" as const,
             beforeQuoteId,
             afterQuoteId,
@@ -641,7 +623,7 @@ function createLine(
           },
         ]
       : []),
-    ...(defense > 0
+    ...(!windowRisk && defense > 0
       ? [
           {
             claimId: `${lineId}:defense`,
@@ -661,6 +643,22 @@ function createLine(
           },
         ]
       : []),
+    ...(windowRisk ? [{
+      claimId: `${lineId}:access-exposure`,
+      campaignId,
+      ownerModuleId: "corp.defend_servers" as const,
+      objectiveKey: "next_runner_turn_access_exposure",
+      componentKey: "joint_agenda_access_exposure",
+      evaluationDimensionId: "risk",
+      aggregationMode: "exclusive" as const,
+      contributionKind: "exposure_cost" as const,
+      beforeQuoteId,
+      afterQuoteId,
+      amount: risk,
+      dependencyKeys: [],
+      conflictKeys: ["next_runner_turn_access_exposure"],
+      status: "quoted" as const,
+    }] : []),
     ...(evaluatedEconomy > 0
       ? [
           {
@@ -694,6 +692,7 @@ function createLine(
     totalCreditCost,
     remainingClicks,
     remainingCredits,
+    ...(windowRisk ? { windowRisk } : {}),
     evaluation: {
       agendaProgress,
       defense,
@@ -712,6 +711,17 @@ function createLine(
       "defense_claim_incremental_only",
       "economy_claim_liquidity_only",
       `score_route_exposure:${exposure.knowledge}`,
+      ...(windowRisk ? [
+        `agenda_window_risk:${windowRisk.knowledge}`,
+        ...(windowRisk.knowledge === "known" ? [
+          `agenda_window_maximum_accessible_points:${windowRisk.maximumAccessiblePoints}`,
+          `agenda_window_conditional_point_exposure:${windowRisk.conditionalPointExposure}`,
+          `agenda_window_terminal_access_possible:${windowRisk.terminalAccessPossible}`,
+          `agenda_window_joint_rez_credits:${windowRisk.jointRezCredits}`,
+          `agenda_window_score_credits:${windowRisk.reservedScoreCredits}`,
+          ...windowRisk.uncertainties,
+        ] : [`agenda_window_unknown:${windowRisk.reason}`]),
+      ] : []),
     ],
   };
 }

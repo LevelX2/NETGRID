@@ -70,6 +70,8 @@ export type ResourceGap = {
   minimum: number;
   available: number;
   deadline: PlanHorizon;
+  /** An alternative improvement may compete with an executable parent head. */
+  requirement?: "optional";
 };
 
 export type FeasibilityEnvelope = {
@@ -244,7 +246,7 @@ export function validatePriorityClaim(
     if (assessment.blockers.length > 0) {
       reasons.push("executable_now_with_blocker");
     }
-    if (assessment.resourceGaps.length > 0) {
+    if (assessment.resourceGaps.some(resourceGapIsRequired)) {
       reasons.push("executable_now_with_resource_gap");
     }
   }
@@ -257,7 +259,7 @@ export function validatePriorityClaim(
     }
   }
   if (assessment.readiness === "executable_with_support") {
-    if (assessment.resourceGaps.length === 0) {
+    if (!assessment.resourceGaps.some(resourceGapIsRequired)) {
       reasons.push("support_readiness_without_gap");
     }
     if (assessment.feasibility.currentRouteHeadPossible) {
@@ -286,6 +288,8 @@ function validateResourceGaps(resourceGaps: readonly ResourceGap[]): string[] {
   const reasons: string[] = [];
   const seenNeedIds = new Set<string>();
   for (const resourceGap of resourceGaps) {
+    if (resourceGap.requirement !== undefined && resourceGap.requirement !== "optional")
+      reasons.push("invalid_resource_gap_requirement");
     if (resourceGap.needId.trim().length === 0) {
       reasons.push("invalid_resource_gap_need_id");
     } else if (seenNeedIds.has(resourceGap.needId)) {
@@ -313,6 +317,10 @@ function validateResourceGaps(resourceGaps: readonly ResourceGap[]): string[] {
     }
   }
   return reasons;
+}
+
+export function resourceGapIsRequired(gap: ResourceGap): boolean {
+  return gap.requirement !== "optional";
 }
 
 export function requireValidatedPlanAssessment(

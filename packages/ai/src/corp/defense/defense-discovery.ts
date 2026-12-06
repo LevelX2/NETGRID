@@ -1,4 +1,5 @@
 import { isRemoteServerId } from "@netgrid/shared";
+import { corpScoreHasCurrentContestedInstallAdmission } from "../score/score-agenda-window-comparison";
 import { corpFortSupportRezPreparationSignals } from "./fort-support-rez-preparation";
 import { encounterStrengthInstallSignal } from "./encounter-strength-preparation";
 import { iceCounterRepairSignal } from "./ice-counter-repair";
@@ -751,6 +752,7 @@ export function buildCorpDefenseProtectionSignals({
       continue;
     }
     if (
+      !corpScoreHasCurrentContestedInstallAdmission(input, project) &&
       (project.fundingGap ?? 0) === 0 &&
       scan.fundingGap !== undefined &&
       scan.fundingGap > 0

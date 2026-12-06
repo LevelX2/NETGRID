@@ -21,7 +21,10 @@ export function agendaRiskFixture(options: {
   name: string;
   credits?: number;
   agendasInHq?: number;
+  agendaCount?: number;
+  handIceCount?: number;
   runnerScoreAgendas?: number;
+  corpScoreAgendas?: number;
   iceDefinitionId?: number;
   runnerProgramId?: number;
 }) {
@@ -30,7 +33,7 @@ export function agendaRiskFixture(options: {
     ...DEMO_DECKS.demo_corp_001,
     id: options.name,
     cards: [
-      { id: RISK_AGENDA, quantity: 10 },
+      { id: RISK_AGENDA, quantity: options.agendaCount ?? 10 },
       { id: iceDefinitionId, quantity: 38 },
     ],
   };
@@ -60,7 +63,7 @@ export function agendaRiskFixture(options: {
   );
   state.corp.hq = [
     ...agendas.slice(0, options.agendasInHq ?? 1),
-    ...ice.slice(0, 3),
+    ...ice.slice(0, options.handIceCount ?? 3),
   ];
   const hq = new Set(state.corp.hq);
   state.corp.rd = [...ice, ...agendas].filter((id) => !hq.has(id));
@@ -82,6 +85,17 @@ export function agendaRiskFixture(options: {
         zone: { side: "runner", zone: "scoreArea" },
         faceup: true,
         rezzed: true,
+      });
+  }
+  if ((options.corpScoreAgendas ?? 0) > 0) {
+    const remaining = agendas.filter((id) => !scored.includes(id));
+    const ownScored = remaining.slice(-(options.corpScoreAgendas ?? 0));
+    state.corp.scoreArea = ownScored;
+    state.corp.rd = state.corp.rd.filter((id) => !ownScored.includes(id));
+    for (const id of ownScored)
+      Object.assign(state.cardInstances[id]!, {
+        controller: "corp", zone: { side: "corp", zone: "scoreArea" },
+        faceup: true, rezzed: true,
       });
   }
 

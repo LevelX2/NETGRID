@@ -158,6 +158,7 @@ export type BoundCurrentStepProjection = {
 export function boundCurrentStepProjection(
   input: AiDecisionInput,
   candidate: ActionSemanticCandidate,
+  options: { requiresObservedState?: boolean } = {},
 ): BoundCurrentStepProjection | undefined {
   const cost = candidate.costProfile;
   const runPayment =
@@ -241,7 +242,8 @@ export function boundCurrentStepProjection(
           a.maintenanceIncomeRepairQuote !== undefined ||
           a.runnerPrepaidRunQuote !== undefined),
     ) &&
-    cost.additionalCosts.every((field) => field === "agendaPointCost")
+    cost.additionalCosts.every((field) => field === "agendaPointCost") &&
+    !options.requiresObservedState
   )
     return undefined;
   const extras = cost.additionalCosts.filter(
@@ -760,6 +762,11 @@ export function boundCurrentStepProjection(
       boundaryKind: "projection_not_supported",
     };
   }
+  if (options.requiresObservedState && extras.length === 0)
+    return {
+      liquidCreditCost: quoted.creditCost,
+      boundaryKind: "projected_plan_discovery_required",
+    };
   return undefined;
 }
 

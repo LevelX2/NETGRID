@@ -1,6 +1,7 @@
 import { type CorpFundedRemoteAccessRiskNeed } from "../runtime/corp-funded-score-protection";
 import type { CorpOpeningRushDecision } from "../runtime/corp-opening-rush";
 import type { CorpTerminalAgendaDefense } from "../corp/defense/corp-terminal-agenda-defense";
+import type { CorpAgendaWindowComparison } from "../corp/score/score-agenda-window-comparison";
 
 export type CorpScorePhase =
   | "select_agenda"
@@ -79,6 +80,7 @@ export type CorpScoreProjectSignal = {
     | "corp_score_horizon_unbounded"
     | "corp_same_turn_score_consumes_funded_defense_reserve"
     | "corp_funded_protected_score_install"
+    | "corp_comparable_contested_score_window"
     | "corp_shorter_terminal_score_route_dominates"
     | "corp_winning_score_sibling_dominates"
     | "corp_ready_score_sibling_dominates_preparation"
@@ -123,6 +125,7 @@ export type CorpScoreProjectSignal = {
   sameTurnCloseout: boolean;
   deadlinePressure?: boolean;
   protectionNeed?: CorpFundedRemoteAccessRiskNeed;
+  agendaWindowComparison?: CorpAgendaWindowComparison;
   terminalDefense?: CorpTerminalAgendaDefense;
   /**
    * Current-state score-horizon evidence derived by cr from

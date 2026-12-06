@@ -1,5 +1,11 @@
 import type { RunnerProgramTrashQuote } from "./runner-program-trash-quote";
 export {
+  CORP_ACTION_RISK_VERSION,
+  type CorpActionRiskProjection,
+  type CorpAgendaRiskContinuation,
+  type CorpRunnerWindowRiskProjection,
+} from "./corp-action-risk-projection";
+export {
   CORP_AGENDA_INSTALL_RISK_VERSION,
   type CorpAgendaInstallRiskProjection,
 } from "./corp-agenda-install-risk";
@@ -5948,6 +5954,8 @@ export type AiTurnPlanningDebug = {
     executorPlanInstanceId?: string;
     actionId: string;
     semanticActionType: string;
+    scoreWindow?: "same_turn_closeout" | "after_runner_response";
+    currentObservationQuote?: true;
     invocationKey: string;
     witnessValid: boolean;
     selectedInLine?: boolean;
@@ -5966,6 +5974,7 @@ export type AiTurnPlanningDebug = {
         minimum: number;
         available: number;
         deadline: string;
+        requirement?: "optional";
       }>;
       blockers: Array<{
         code: string;
@@ -6111,6 +6120,26 @@ export type AiTurnPlanningDebug = {
       risk: number;
       worstCaseFloor: number;
       expectedValue: number;
+      windowRisk?: {
+        knowledge: "known" | "unknown";
+        stateVersion: number;
+        horizon?: "next_runner_turn";
+        maximumAccessiblePoints?: number;
+        conditionalPointExposure?: number;
+        terminalAccessPossible?: boolean;
+        runnerClicks?: number;
+        runnerCredits?: number;
+        reservedScoreCredits?: number;
+        jointRezCredits?: number;
+        servers?: Array<{
+          serverId: string;
+          accessProbability: { numerator: number; denominator: number };
+          conditionalExpectedPoints: number;
+          maximumPoints: number;
+        }>;
+        uncertainties?: string[];
+        reason?: string;
+      };
     }>;
   };
   defenseComparison?: {
@@ -7720,6 +7749,7 @@ function isAiTurnPlanningAgendaComparison(value: unknown): boolean {
           "risk",
           "worstCaseFloor",
           "expectedValue",
+          "windowRisk",
         ]) &&
         typeof line.lineId === "string" &&
         [
@@ -7740,10 +7770,43 @@ function isAiTurnPlanningAgendaComparison(value: unknown): boolean {
         ].every(
           (field) =>
             typeof line[field] === "number" && Number.isFinite(line[field]),
-        )
+        ) && (line.windowRisk === undefined || isAiAgendaWindowRiskDebug(line.windowRisk))
       );
     })
   );
+}
+
+function isAiAgendaWindowRiskDebug(value: unknown): boolean {
+  if (!value || typeof value !== "object" || Array.isArray(value)) return false;
+  const risk = value as Record<string, unknown>;
+  if (!hasOnlyAiPlanFirstFields(risk, [
+    "knowledge", "stateVersion", "horizon", "maximumAccessiblePoints", "conditionalPointExposure",
+    "terminalAccessPossible", "runnerClicks", "runnerCredits", "reservedScoreCredits",
+    "jointRezCredits", "servers", "uncertainties", "reason",
+  ]) || !Number.isSafeInteger(risk.stateVersion) || Number(risk.stateVersion) < 0)
+    return false;
+  if (risk.knowledge === "unknown") return typeof risk.reason === "string";
+  return risk.knowledge === "known" && risk.horizon === "next_runner_turn" &&
+    ["maximumAccessiblePoints", "conditionalPointExposure", "runnerClicks", "runnerCredits",
+      "reservedScoreCredits", "jointRezCredits"].every((field) =>
+        typeof risk[field] === "number" && Number.isFinite(risk[field]) && Number(risk[field]) >= 0) &&
+    typeof risk.terminalAccessPossible === "boolean" &&
+    Array.isArray(risk.uncertainties) && risk.uncertainties.every((item) => typeof item === "string") &&
+    Array.isArray(risk.servers) && risk.servers.every((entry) => {
+      if (!entry || typeof entry !== "object" || Array.isArray(entry)) return false;
+      const server = entry as Record<string, unknown>;
+      if (!hasOnlyAiPlanFirstFields(server, ["serverId", "accessProbability", "conditionalExpectedPoints", "maximumPoints"]) ||
+          typeof server.serverId !== "string" ||
+          !["conditionalExpectedPoints", "maximumPoints"].every((field) => typeof server[field] === "number" &&
+            Number.isFinite(server[field]) && Number(server[field]) >= 0)) return false;
+      if (!server.accessProbability || typeof server.accessProbability !== "object" || Array.isArray(server.accessProbability))
+        return false;
+      const probability = server.accessProbability as Record<string, unknown>;
+      return hasOnlyAiPlanFirstFields(probability, ["numerator", "denominator"]) &&
+        Number.isSafeInteger(probability.numerator) && Number.isSafeInteger(probability.denominator) &&
+        Number(probability.numerator) >= 0 && Number(probability.denominator) > 0 &&
+        Number(probability.numerator) <= Number(probability.denominator);
+    });
 }
 
 function isAiTurnPlanningDebugHead(value: unknown): boolean {
@@ -7763,6 +7826,8 @@ function isAiTurnPlanningDebugHead(value: unknown): boolean {
       "rootEligible",
       "dependencyCandidateIds",
       "assessment",
+      "scoreWindow",
+      "currentObservationQuote",
     ]) &&
     [
       "candidateId",
@@ -7774,6 +7839,8 @@ function isAiTurnPlanningDebugHead(value: unknown): boolean {
     ].every((field) => typeof candidate[field] === "string") &&
     (candidate.executorPlanInstanceId === undefined ||
       typeof candidate.executorPlanInstanceId === "string") &&
+    (candidate.scoreWindow === undefined || candidate.scoreWindow === "same_turn_closeout" || candidate.scoreWindow === "after_runner_response") &&
+    (candidate.currentObservationQuote === undefined || candidate.currentObservationQuote === true) &&
     typeof candidate.witnessValid === "boolean" &&
     (candidate.selectedInLine === undefined ||
       typeof candidate.selectedInLine === "boolean") &&
@@ -7827,7 +7894,9 @@ function isAiTurnPlanningHeadAssessment(value: unknown): boolean {
           "minimum",
           "available",
           "deadline",
+          "requirement",
         ]) &&
+        (gap.requirement === undefined || gap.requirement === "optional") &&
         ["needId", "capability", "deadline"].every(
           (field) => typeof gap[field] === "string",
         ) &&

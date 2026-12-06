@@ -71,7 +71,7 @@ describe("Corp agenda turn-planning vertical slice", () => {
   );
 
   it.each([false, true])(
-    "adds generic advancement only outside a certified closeout: %s",
+    "does not invent an unquoted advancement after installation: %s",
     (sameTurnCloseout) => {
       const input = decisionInput();
       const signal = project(3);
@@ -91,11 +91,9 @@ describe("Corp agenda turn-planning vertical slice", () => {
       expect(
         line.nodes.map((node) => node.invocation.semanticActionType),
       ).toEqual(
-        sameTurnCloseout
-          ? ["install.card"]
-          : ["install.card", "score.advance_card"],
+        ["install.card"],
       );
-      expect(line.evaluation.agendaProgress).toBe(sameTurnCloseout ? 65 : 73);
+      expect(line.evaluation.agendaProgress).toBe(165);
     },
   );
   it.each(["current", "stale", "missing_proof", "wrong_action"] as const)(
@@ -207,7 +205,7 @@ describe("Corp agenda turn-planning vertical slice", () => {
     ]);
     expect(
       slice.lines.find((line) => line.family === "combined_rush")?.nodes,
-    ).toHaveLength(4);
+    ).toHaveLength(3);
     const pure = slice.lines.find((line) => line.family === "pure_rush")!;
     expect(pure.evaluation.defense).toBe(0);
     expect(
@@ -316,7 +314,7 @@ describe("Corp agenda turn-planning vertical slice", () => {
     },
   );
 
-  it("admits a bounded rush-versus-safe mix for the Engine RNG domain", () => {
+  it("keeps an unquoted staging prefix outside the completed-goal randomization band", () => {
     const input = decisionInput();
     const candidates = [
       agendaCandidate(),
@@ -324,14 +322,8 @@ describe("Corp agenda turn-planning vertical slice", () => {
     ];
     const slice = buildSlice(input, project(0), candidates);
 
-    expect(slice.randomizationEligibility).toMatchObject({
-      decisionScope: "opening_rush_posture",
-      rngDomain: "ai_turn_plan_selection",
-      persistsUntil: "opportunity_invalidated",
-    });
-    expect(slice.selectionReason).toBe(
-      "engine_randomized_opening_rush_posture",
-    );
+    expect(slice.randomizationEligibility).toBeUndefined();
+    expect(slice.selectionReason).toBe("best_expected_value");
     expect(slice.opportunityKey).toBe("opening-rush:2:agenda-1:r1");
   });
 

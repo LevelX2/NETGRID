@@ -4,8 +4,7 @@ import {
   type GameState,
   type LegalAction,
 } from "@netgrid/shared";
-import { applyAction } from "../apply-action";
-import { getPlayerView } from "../player-view";
+import { quoteCorpActionRisk } from "./corp-action-risk-projection";
 import { definitionFor } from "../state/card-server-lookup";
 
 /** Called outside action enumeration. Reuses validation, payment, installation,
@@ -22,6 +21,7 @@ export function quoteCorpAgendaInstallRisk(
     definitionFor(state, action.source).type !== "agenda"
   )
     return undefined;
+  const nativeProjection = quoteCorpActionRisk(state, action);
   const binding = {
     schemaVersion: CORP_AGENDA_INSTALL_RISK_VERSION,
     stateVersion: state.stateVersion,
@@ -29,54 +29,38 @@ export function quoteCorpAgendaInstallRisk(
     agendaCardId: action.source,
     targetServerId: String(action.payload.serverId),
   };
-  if (action.expiresAtStateVersion !== state.stateVersion)
+  if (!nativeProjection || action.expiresAtStateVersion !== state.stateVersion ||
+      nativeProjection.stateVersion !== state.stateVersion || nativeProjection.actionId !== action.actionId)
     return { ...binding, complete: false, reason: "invalid_action_binding" };
-  const result = applyAction(
-    state,
-    {
-      matchId: state.matchId,
-      side: "corp",
-      actionId: action.actionId,
-      clientKnownStateVersion: state.stateVersion,
-    },
-    { publicEventsMode: "latest" },
-  );
-  if (!result.ok)
+  if (!nativeProjection.complete)
     return {
       ...binding,
       complete: false,
-      reason: "native_installation_rejected",
+      reason: nativeProjection.reason === "native_action_rejected"
+        ? "native_installation_rejected" : nativeProjection.reason,
     };
-  const after = result.state;
+  const server = nativeProjection.projectedView.servers.find(
+    (item) => item.root.some((card) => card.instanceId === action.source),
+  );
   if (
-    after.randomCounter !== state.randomCounter ||
-    after.corp.rd.length !== state.corp.rd.length ||
-    after.corp.rd.some((id, index) => id !== state.corp.rd[index])
-  )
-    return { ...binding, complete: false, reason: "information_boundary" };
-  if (after.pendingChoice || after.pendingCorpCreditGainReplacement)
-    return { ...binding, complete: false, reason: "pending_resolution" };
-  const agenda = after.cardInstances[action.source];
-  if (
-    agenda?.zone.side !== "corp" ||
-    agenda.zone.zone !== "serverRoot" ||
+    !server ||
     (binding.targetServerId !== "new_remote" &&
-      agenda.zone.serverId !== binding.targetServerId)
+      server.id !== binding.targetServerId)
   )
     return {
       ...binding,
       complete: false,
       reason: "installation_did_not_remain_at_target",
     };
-  const {
-    legalActions: _actions,
-    publicEvents: _events,
-    ...projectedView
-  } = getPlayerView(after, "corp", { publicEventLimit: 0 });
+  if (nativeProjection.runnerWindow.complete &&
+      !nativeProjection.runnerWindow.projectedView.servers.some((item) => item.id === server.id &&
+        item.root.some((card) => card.instanceId === action.source)))
+    return { ...binding, complete: false, reason: "installation_did_not_remain_at_target" };
   return {
     ...binding,
     complete: true,
-    projectedServerId: agenda.zone.serverId,
-    projectedView,
+    projectedServerId: server.id,
+    projectedView: nativeProjection.projectedView,
+    runnerWindow: nativeProjection.runnerWindow,
   };
 }
