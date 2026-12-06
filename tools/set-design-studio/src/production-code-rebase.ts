@@ -102,23 +102,34 @@ export function mergeAiSupportScenarios(
   return conflict();
 }
 const pendingIntegrations = new Map<string, Promise<void>>();
+export type ProductionSourceWait = (waiting: boolean) => void;
 export async function withProductionSource<T>(
   repository: string,
   work: () => Promise<T>,
+  sourceWait?: ProductionSourceWait,
 ): Promise<T> {
   const key = path.resolve(repository);
-  const previous = pendingIntegrations.get(key) ?? Promise.resolve();
+  const pending = pendingIntegrations.get(key);
+  const previous = pending ?? Promise.resolve();
   let release!: () => void;
   const next = new Promise<void>((resolve) => {
     release = resolve;
   });
   const queued = previous.then(() => next);
   pendingIntegrations.set(key, queued);
-  await previous;
   try {
+    if (pending && sourceWait) {
+      sourceWait(true);
+      try {
+        await previous;
+      } finally {
+        sourceWait(false);
+      }
+    } else await previous;
     return await work();
   } finally {
     release();
+    await queued;
     if (pendingIntegrations.get(key) === queued)
       pendingIntegrations.delete(key);
   }

@@ -10,6 +10,8 @@ import { observeSdkUsage } from "./execution.ts";
 import { StudioStore } from "./store.ts";
 import { StudioError } from "./validation.ts";
 import { basicDesignCapacity } from "./basic-design-capacity.ts";
+import { WorkerDeadline } from "./worker-deadline.ts";
+import type { ProductionSourceWait } from "./production-code-rebase.ts";
 import {
   prepareProduction,
   verifyProduction,
@@ -148,22 +150,26 @@ export class StudioController {
       const abort = new AbortController();
       this.active.set(task.id, abort);
       const timeLimitMs = workerTimeLimitMs(task);
-      const timeout = setTimeout(
-        () =>
-          abort.abort(
-            new StudioError(
-              "TASK_TIMEOUT",
-              `Zeitfenster des Agentenauftrags nach ${timeLimitMs / 60000} Minuten überschritten (Rolle: ${task.roleId}).`,
-            ),
+      const deadline = new WorkerDeadline(timeLimitMs, () =>
+        abort.abort(
+          new StudioError(
+            "TASK_TIMEOUT",
+            `Zeitfenster des Agentenauftrags nach ${timeLimitMs / 60000} Minuten überschritten (Rolle: ${task.roleId}).`,
           ),
-        timeLimitMs,
+        ),
       );
-      const done = this.executeTask(task, input, token, abort)
+      const done = this.executeTask(
+        task,
+        input,
+        token,
+        abort,
+        deadline.waitingForSource,
+      )
         .catch((error) => {
           if (!this.store.closed) this.store.fail(task.id, token, error);
         })
         .finally(() => {
-          clearTimeout(timeout);
+          deadline.dispose();
           this.active.delete(task.id);
           if (!this.store.closed) this.onChange();
         });
@@ -186,13 +192,14 @@ export class StudioController {
     input: AgentInput,
     token: string,
     abort: AbortController,
+    sourceWait?: ProductionSourceWait,
   ): Promise<void> {
     let sessionId = task.sessionId;
     let repair: SubmissionRepair | undefined;
     const production = input.basicDesign?.stage === "production";
     if (production) {
       this.store.assertProductionCurrent(task.id, token);
-      await prepareProduction(input);
+      await prepareProduction(input, sourceWait);
       this.store.assertProductionCurrent(task.id, token);
       this.store.updateWorker(
         task.id,
@@ -248,6 +255,7 @@ export class StudioController {
                 this.store.updateWorker(task.id, token, "activity", message);
                 this.onChange();
               },
+              sourceWait,
             );
           this.store.finish(task.id, token, output);
           if (production && input.basicDesign!.production!.stage === "layout") {

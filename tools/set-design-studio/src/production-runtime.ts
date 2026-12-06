@@ -26,6 +26,7 @@ import { ensure, textValue, StudioError } from "./validation.ts";
 import {
   rebaseProductionCode,
   withProductionSource,
+  type ProductionSourceWait,
 } from "./production-code-rebase.ts";
 import {
   sourceIntegrationPath,
@@ -472,7 +473,10 @@ async function refreshProductionCode(
   });
 }
 
-export async function prepareProduction(input: AgentInput): Promise<void> {
+export async function prepareProduction(
+  input: AgentInput,
+  sourceWait?: ProductionSourceWait,
+): Promise<void> {
   const basic = input.basicDesign!;
   const production = basic.production!;
   const root = rootOf(production);
@@ -593,8 +597,10 @@ export async function prepareProduction(input: AgentInput): Promise<void> {
   }
   prepareProductionDependencies(production);
   if (production.stage === "implementation")
-    await withProductionSource(production.sourceRepository, () =>
-      refreshProductionCode(production),
+    await withProductionSource(
+      production.sourceRepository,
+      () => refreshProductionCode(production),
+      sourceWait,
     );
   if (production.stage === "implementation") {
     const integration = sourceIntegrationContext(production);
@@ -1359,6 +1365,7 @@ export async function verifyProduction(
   signal: AbortSignal,
   assertCurrent: () => void,
   progress: (message: string) => void = () => {},
+  sourceWait?: ProductionSourceWait,
 ): Promise<ProductionEvidence> {
   const basic = input.basicDesign!;
   const production = basic.production!;
@@ -1441,6 +1448,7 @@ export async function verifyProduction(
           },
         );
       },
+      sourceWait,
     );
     const published = normalCardImplementations(production.sourceRepository, [
       production.artifact,
@@ -1467,6 +1475,7 @@ export async function verifyProduction(
     ({ files, faces } = await withProductionSource(
       production.sourceRepository,
       () => publishFaces(production, assertCurrent),
+      sourceWait,
     ));
   }
   return {
