@@ -6,7 +6,12 @@ import {
   replayEvents,
   validateGameState,
 } from "@netgrid/engine";
-import type { GameState, LegalAction, PlayerAction } from "@netgrid/shared";
+import type {
+  GameState,
+  LegalAction,
+  PlayerAction,
+  Side,
+} from "@netgrid/shared";
 import { expect } from "vitest";
 import { buildAiDecisionInput } from "../../runtime/ai-decision-input";
 import { releaseAiMatchRuntime } from "../../runtime/match-runtime-memory";
@@ -18,6 +23,7 @@ import {
 
 type CurrentWindowModel = {
   schemaVersion: "meta557-current-window-model-v1";
+  actorSide: Side;
   state: GameState;
   actorContext: Parameters<typeof buildAiDecisionInput>[2];
 };
@@ -29,20 +35,36 @@ export function releaseMeta557Windows() {
   matches.clear();
 }
 
-export function meta557Window(kind: "mixed-etr" | "staged-codebreaker") {
+export function meta557Window(
+  kind:
+    | "mixed-etr"
+    | "staged-codebreaker"
+    | "staged-encounter"
+    | "root-discount",
+) {
   const model = JSON.parse(
     readFileSync(
-      new URL(`./fixtures/meta557-${kind}.model.json`, import.meta.url),
+      new URL(
+        kind === "root-discount"
+          ? "../../../../../data/scenarios/ai-decision-checkpoints/meta557-root-discount.model.json"
+          : `./fixtures/meta557-${kind}.model.json`,
+        import.meta.url,
+      ),
       "utf8",
     ),
   ) as CurrentWindowModel;
   assert.equal(model.schemaVersion, "meta557-current-window-model-v1");
+  assert.ok(model.actorSide === "runner" || model.actorSide === "corp");
   expect(validateGameState(model.state)).toEqual({ ok: true, errors: [] });
   matches.add(model.state.matchId);
   const inputFor = (state: GameState) => {
     expect(validateGameState(state)).toEqual({ ok: true, errors: [] });
     const before = hashGameState(state);
-    const input = buildAiDecisionInput(state, "runner", model.actorContext);
+    const input = buildAiDecisionInput(
+      state,
+      model.actorSide,
+      model.actorContext,
+    );
     expect(hashGameState(state)).toBe(before);
     return input;
   };
@@ -86,7 +108,7 @@ export function applyMeta557Step(
   expect(action.expiresAtStateVersion).toBe(state.stateVersion);
   const applied = applyAction(state, {
     matchId: state.matchId,
-    side: "runner",
+    side: action.side,
     actionId: action.actionId,
     clientKnownStateVersion: state.stateVersion,
     ...(selectedChoices ? { selectedChoices } : {}),

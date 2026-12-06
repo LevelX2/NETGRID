@@ -931,6 +931,19 @@ Die 21 Fälle bestehen, mit den verwandten Budget- und D153-Prüfungen sind es
 56 thematische Tests in fünf Dateien. In dieser Gruppe war keine Änderung
 produktiver KI-Entscheidungen nötig. Die gespeicherten alten KI-Eingaben,
 Runtime-Pläne und historischen Validierungsclaims wurden entfernt.
+Die folgende Meta557-Gruppe beseitigt neun weitere bestätigte Fehler in den
+nativen Tests für harmlose Encounter-Gruppen und rabattierte Root-/ICE-Rez.
+Zwei aktuelle Modelle ersetzen die ungültigen alten Snapshots; das
+Root-Modell wird gemeinsam vom KI- und Engine-Test verwendet. Der aktuelle
+Reaktionsakteur ist ausdrücklich gebunden. Die Runner-Fortsetzung löst die
+harmlose Gruppe kostenlos auf und zahlt erst die folgende Tax. Eine gültige
+Gesamtquote für das Brechen beider Gruppen bleibt davon getrennt; ihr früher
+erwartetes Fehlen war eine Folge des unvollständigen Inputs. Der Defense-Owner
+führt die Root-/ICE-Kette mit realen Kosten aus; zwei und drei Credits prüfen
+die tatsächliche Finanzierungsgrenze. Aktuelle Checkpoints, DTO, positive
+Mutationskontrollen und Replay bleiben geprüft. Es bestehen 27 Fälle der
+Gruppe sowie insgesamt 67 thematische KI- und zehn Engine-Prüfungen. Auch
+hierfür war keine Änderung produktiver KI-Entscheidungen nötig.
 Die Coverage-Ermittlung zählt gewartete Rigkarten inzwischen nicht mehr als
 aktive Breaker-Abdeckung. Ihr konkreter Bedarf erreicht damit den vorhandenen
 Reparatur-Owner. Der native Matchpoint-Fall bindet das öffentliche Scoring

@@ -1,5 +1,6 @@
 {
   "schemaVersion": "meta557-current-window-model-v1",
+  "actorSide": "runner",
   "purpose": "Current tax followed by a hard end-the-run routine",
   "assumptions": {
     "runnerTurnRunHistory": {

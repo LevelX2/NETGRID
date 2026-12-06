@@ -1,58 +1,47 @@
-import { readFileSync } from "node:fs";
-import { beforeEach, describe, expect, it } from "vitest";
-import {
-  applyAction,
-  getLegalActions,
-  getPlayerView,
-  hashGameState,
-  validateGameState,
-} from "@netgrid/engine";
+import assert from "node:assert/strict";
+import { afterEach, describe, expect, it } from "vitest";
+import { getLegalActions, getPlayerView, hashGameState } from "@netgrid/engine";
+import type { GameState } from "@netgrid/shared";
 import { chooseAiAction } from "../../ai-runtime-public-entrypoints";
 import { buildAiDecisionInputDto } from "../../input-dto";
-import { resetResidentPlanPortfolioMemory } from "../../plans/resident-plan-portfolio-memory";
 import { buildPlanningStateIdentity } from "../../plans/turn-planning-contracts";
-import { restoreAiRuntimeCheckpoint } from "./runtime-checkpoint";
-import { toPublicEventForSide } from "../../../../engine/src/game/view/public-event-view";
-
-function original() {
-  return JSON.parse(
-    readFileSync(
-      new URL(
-        "../../../../../data/scenarios/ai-decision-checkpoints/cp-meta557-root-discount-original.json",
-        import.meta.url,
-      ),
-      "utf8",
-    ),
-  );
-}
+import { releaseAiMatchRuntime } from "../../runtime/match-runtime-memory";
+import {
+  applyMeta557Step,
+  expectMeta557Replay,
+  meta557Window,
+  releaseMeta557Windows,
+  restoreMeta557Window,
+} from "./meta557-current-window.test-support";
 
 function current() {
-  const f = original();
-  const input = {
-    ...f.native.input,
-    playerView: getPlayerView(f.state, "corp"),
-    legalActions: getLegalActions(f.state, "corp"),
-  };
-  input.planningStateIdentity = buildPlanningStateIdentity(input);
-  return { ...f, input };
+  return meta557Window("root-discount");
 }
-
-beforeEach(resetResidentPlanPortfolioMemory);
+function discountedIce(state: GameState, source: string) {
+  const action = getLegalActions(state, "corp").find(
+    (a) =>
+      a.type === "rez_ice" && a.payload?.discountedRezSourceCardId === source,
+  );
+  assert.ok(action);
+  return action;
+}
+afterEach(releaseMeta557Windows);
 
 describe("pairing 557 current root-rez discount funding", () => {
   it("projects real root and discounted ICE transitions without state mutation or leakage", () => {
-    const { state } = original();
-    const before = hashGameState(state);
-    const root = getLegalActions(state, "corp").find(
-      (a) => a.type === "rez_card",
-    )!;
-    const quote = JSON.parse(
-      String(root.payload?.rootRezDiscountedIceQuoteJson),
-    );
+    const { state, input } = current();
+    const before = hashGameState(state),
+      initial = structuredClone(state);
+    const root = input.legalActions.find((a) => a.type === "rez_card");
+    assert.ok(root);
+    const encoded = root.payload?.rootRezDiscountedIceQuoteJson;
+    assert.ok(typeof encoded === "string");
+    const quote = JSON.parse(encoded);
     expect(quote).toMatchObject({
       schemaVersion: "corp-root-rez-discounted-ice-v1",
       actionId: root.actionId,
       stateVersion: state.stateVersion,
+      sourceCardInstanceId: root.source,
       ordinaryCredits: 7,
       discountedCredits: 3,
       temporaryDerezAfterRun: true,
@@ -61,39 +50,23 @@ describe("pairing 557 current root-rez discount funding", () => {
     expect(JSON.stringify(getPlayerView(state, "runner"))).not.toContain(
       "rootRezDiscountedIceQuoteJson",
     );
-    const first = applyAction(state, {
-      matchId: state.matchId,
-      side: "corp",
-      actionId: root.actionId,
-      clientKnownStateVersion: state.stateVersion,
-    });
-    expect(first.ok).toBe(true);
-    if (!first.ok) throw Error("Root rez rejected");
-    expect(first.state.corp.credits).toBe(5);
-    expect(
-      JSON.stringify(first.state.eventLog.at(-1)?.publicPayload),
-    ).not.toContain("rootRezDiscountedIceQuoteJson");
-    const ice = getLegalActions(first.state, "corp").find(
-      (a) =>
-        a.type === "rez_ice" &&
-        a.payload?.discountedRezSourceCardId === root.source,
-    )!;
+    const first = applyMeta557Step(state, root);
+    expect(first.corp.credits).toBe(5);
+    expect(JSON.stringify(first.eventLog.at(-1)?.publicPayload)).not.toContain(
+      "rootRezDiscountedIceQuoteJson",
+    );
+    const ice = discountedIce(first, root.source);
+    expect(ice.source).toBe(quote.targetIceInstanceId);
     expect(ice.costs).toEqual([{ credits: quote.discountedCredits }]);
-    const second = applyAction(first.state, {
-      matchId: state.matchId,
-      side: "corp",
-      actionId: ice.actionId,
-      clientKnownStateVersion: first.state.stateVersion,
-    });
-    expect(second.ok).toBe(true);
-    if (!second.ok) throw Error("Discount rez rejected");
-    expect(second.state.corp.credits).toBe(2);
-    expect(validateGameState(second.state)).toMatchObject({ ok: true });
-    expect(getLegalActions(second.state, "runner")).toContainEqual(
+    const second = applyMeta557Step(first, ice);
+    expect(second.corp.credits).toBe(2);
+    expect(getLegalActions(second, "runner")).toContainEqual(
       expect.objectContaining({
         payload: expect.objectContaining({ encounterWillEndRun: true }),
       }),
     );
+    expect(hashGameState(initial)).toBe(before);
+    expectMeta557Replay(initial, second);
   });
 
   it.each([
@@ -102,65 +75,63 @@ describe("pairing 557 current root-rez discount funding", () => {
     [false, true],
     [true, true],
   ])(
-    "uses the Engine quote through DTO=%s resident=%s in the real Defense owner",
-    (dto, resident) => {
-      const f = current();
-      if (dto) {
-        f.input = { ...f.input, ...buildAiDecisionInputDto(f.input) };
-        f.input.planningStateIdentity = buildPlanningStateIdentity(f.input);
-      }
-      if (resident)
-        restoreAiRuntimeCheckpoint(
-          f.input,
-          f.input.ownDeckSnapshot.deckSnapshotId,
-          f.native.runtime,
-        );
-      const before = JSON.stringify(f.input);
-      const result = chooseAiAction(f.input);
-      const action = f.input.legalActions.find(
-        (a: any) => a.actionId === result.actionId,
+    "uses the Engine quote through DTO=%s restored=%s in the real Defense owner",
+    (dto, restored) => {
+      const f = current(),
+        initial = structuredClone(f.state);
+      let input = f.input;
+      if (dto) input = { ...input, ...buildAiDecisionInputDto(input) };
+      const warm = restored ? restoreMeta557Window(input) : undefined;
+      const before = JSON.stringify(input),
+        decision = chooseAiAction(input);
+      expect(decision).toMatchObject({
+        fallbackUsed: false,
+        timeoutUsed: false,
+      });
+      expect(JSON.stringify(input)).toBe(before);
+      const action = input.legalActions.find(
+        (a) => a.actionId === decision.actionId,
       );
-      expect(action?.type).toBe("rez_card");
-      expect(action?.payload?.rootRezDiscountedIceQuoteJson).toBeTypeOf(
+      assert.ok(action);
+      expect(action.type).toBe("rez_card");
+      expect(action.payload?.rootRezDiscountedIceQuoteJson).toBeTypeOf(
         "string",
       );
-      expect(result.fallbackUsed).toBe(false);
-      expect(result.timeoutUsed).toBe(false);
-      const pf = result.decisionDebug!.planFirstDecision!;
+      const trace = decision.decisionDebug?.planFirstDecision;
+      assert.ok(trace);
       expect(
-        pf?.portfolio.find(
-          (instance) => instance.instanceId === pf?.rootPlanInstanceId,
-        )?.moduleId,
+        trace.portfolio.find((p) => p.instanceId === trace.rootPlanInstanceId)
+          ?.moduleId,
       ).toBe("corp.defend_servers");
-      expect(pf.route).toMatchObject({
-        actionId: result.actionId,
-        stateVersion: f.input.playerView.stateVersion,
+      expect(trace.route).toMatchObject({
+        actionId: action.actionId,
+        stateVersion: f.state.stateVersion,
       });
-      expect(JSON.stringify(f.input)).toBe(before);
-      if (!result.actionId) throw Error("Root decision has no action");
-      const first = applyAction(f.state, {
-        matchId: f.state.matchId,
-        side: "corp",
-        actionId: result.actionId,
-        clientKnownStateVersion: f.state.stateVersion,
+      expect(trace.executionOrigin).toMatchObject({
+        leafPlanInstanceId: trace.leafExecutorInstanceId,
+        stateVersion: f.state.stateVersion,
+        timingPoint: f.state.timingPoint,
       });
-      if (!first.ok) throw Error("Selected root action rejected");
-      let after = {
-        ...f.input,
-        playerView: getPlayerView(first.state, "corp"),
-        legalActions: getLegalActions(first.state, "corp"),
-        eventTail: first.state.eventLog.map((event) =>
-          toPublicEventForSide(event, "corp"),
-        ),
-        decisionId: `sp663:${first.state.stateVersion}`,
-        actionNumber: f.input.actionNumber + 1,
-      };
+      if (warm) {
+        expect(decision.actionId).toBe(warm.actionId);
+        expect(trace.rootPlanInstanceId).toBe(
+          warm.decisionDebug?.planFirstDecision?.rootPlanInstanceId,
+        );
+        expect(trace.leafExecutorInstanceId).toBe(
+          warm.decisionDebug?.planFirstDecision?.leafExecutorInstanceId,
+        );
+        expect(trace.route?.stepId).toBe(
+          warm.decisionDebug?.planFirstDecision?.route?.stepId,
+        );
+      }
+      const first = applyMeta557Step(f.state, action, decision.selectedChoices);
+      let after = f.inputFor(first);
       if (dto) after = { ...after, ...buildAiDecisionInputDto(after) };
-      after.planningStateIdentity = buildPlanningStateIdentity(after);
       const next = chooseAiAction(after);
       const nextAction = after.legalActions.find(
-        (a: any) => a.actionId === next.actionId,
+        (a) => a.actionId === next.actionId,
       );
+      assert.ok(nextAction);
       expect(nextAction).toMatchObject({
         type: "rez_ice",
         costs: [{ credits: 3 }],
@@ -169,8 +140,59 @@ describe("pairing 557 current root-rez discount funding", () => {
           temporaryDerezAfterRun: true,
         },
       });
-      expect(next.fallbackUsed).toBe(false);
-      expect(next.timeoutUsed).toBe(false);
+      expect(next).toMatchObject({ fallbackUsed: false, timeoutUsed: false });
+      const nextTrace = next.decisionDebug?.planFirstDecision;
+      assert.ok(nextTrace);
+      expect(
+        nextTrace.portfolio.find(
+          (p) => p.instanceId === nextTrace.rootPlanInstanceId,
+        )?.moduleId,
+      ).toBe("corp.defend_servers");
+      expect(nextTrace.route).toMatchObject({
+        actionId: nextAction.actionId,
+        stateVersion: first.stateVersion,
+      });
+      const second = applyMeta557Step(first, nextAction, next.selectedChoices);
+      expect(second.corp.credits).toBe(2);
+      expectMeta557Replay(initial, second);
+    },
+  );
+
+  it.each([2, 3])(
+    "uses the actual %i-credit funding boundary after fresh quotation",
+    (credits) => {
+      const f = current();
+      const control = chooseAiAction(f.input);
+      expect(
+        f.input.legalActions.find((a) => a.actionId === control.actionId)?.type,
+      ).toBe("rez_card");
+      releaseAiMatchRuntime(f.state.matchId);
+      f.state.corp.credits = credits;
+      const input = f.inputFor(f.state),
+        initial = structuredClone(f.state);
+      const decision = chooseAiAction(input),
+        action = input.legalActions.find(
+          (a) => a.actionId === decision.actionId,
+        );
+      assert.ok(action);
+      expect(decision).toMatchObject({
+        fallbackUsed: false,
+        timeoutUsed: false,
+      });
+      if (credits === 2) {
+        expect(action.type).toBe("decline_rez");
+        return;
+      }
+      expect(action.type).toBe("rez_card");
+      const first = applyMeta557Step(f.state, action, decision.selectedChoices);
+      const after = f.inputFor(first),
+        next = chooseAiAction(after);
+      const ice = after.legalActions.find((a) => a.actionId === next.actionId);
+      assert.ok(ice);
+      expect(ice).toMatchObject({ type: "rez_ice", costs: [{ credits: 3 }] });
+      const second = applyMeta557Step(first, ice, next.selectedChoices);
+      expect(second.corp.credits).toBe(0);
+      expectMeta557Replay(initial, second);
     },
   );
 
@@ -187,16 +209,20 @@ describe("pairing 557 current root-rez discount funding", () => {
     "breakable",
   ])("does not prepare an uncertified current stop: %s", (kind) => {
     const f = current();
-    const action = f.input.legalActions.find(
-      (a: any) => a.type === "rez_card",
-    )!;
-    const quote = JSON.parse(
-      String(action.payload!.rootRezDiscountedIceQuoteJson),
-    );
-    const ice = f.input.playerView.servers.find((s: any) => s.id === "rd")!
-      .ice[0]!;
-    if (kind === "missing")
-      delete action.payload!.rootRezDiscountedIceQuoteJson;
+    const control = chooseAiAction(f.input),
+      action = f.input.legalActions.find(
+        (a) => a.actionId === control.actionId,
+      );
+    assert.ok(action?.payload);
+    expect(action.type).toBe("rez_card");
+    releaseAiMatchRuntime(f.state.matchId);
+    const encoded = action.payload.rootRezDiscountedIceQuoteJson;
+    assert.ok(typeof encoded === "string");
+    const quote = JSON.parse(encoded);
+    const ice = f.input.playerView.servers.find((s) => s.id === "rd")?.ice[0];
+    assert.ok(ice?.effectiveRezResourceExchangeQuote);
+    assert.ok(ice.effectiveRezResourceExchangeQuote.complete);
+    if (kind === "missing") delete action.payload.rootRezDiscountedIceQuoteJson;
     if (kind === "stale") quote.stateVersion--;
     if (kind === "source") quote.sourceCardInstanceId = "other";
     if (kind === "target") quote.targetIceInstanceId = "other";
@@ -204,16 +230,20 @@ describe("pairing 557 current root-rez discount funding", () => {
     if (kind === "run") quote.runId = "other";
     if (kind === "unfunded") quote.discountedCredits = 6;
     if (kind === "no_stop")
-      ice.effectiveRezResourceExchangeQuote!.hardEndTheRunSubroutineCount = 0;
+      ice.effectiveRezResourceExchangeQuote.hardEndTheRunSubroutineCount = 0;
     if (kind === "unknown_break")
-      delete ice.effectiveRezResourceExchangeQuote!.runnerBreakUnavailable;
+      delete ice.effectiveRezResourceExchangeQuote.runnerBreakUnavailable;
     if (kind === "breakable") {
-      delete ice.effectiveRezResourceExchangeQuote!.runnerBreakUnavailable;
-      ice.effectiveRezResourceExchangeQuote!.runnerBreakCostCredits = 0;
+      delete ice.effectiveRezResourceExchangeQuote.runnerBreakUnavailable;
+      ice.effectiveRezResourceExchangeQuote.runnerBreakCostCredits = 0;
     }
     if (kind !== "missing")
-      action.payload!.rootRezDiscountedIceQuoteJson = JSON.stringify(quote);
+      action.payload.rootRezDiscountedIceQuoteJson = JSON.stringify(quote);
     f.input.planningStateIdentity = buildPlanningStateIdentity(f.input);
-    expect(chooseAiAction(f.input).actionId).toBe("c6");
+    const result = chooseAiAction(f.input);
+    expect(result).toMatchObject({ fallbackUsed: false, timeoutUsed: false });
+    expect(
+      f.input.legalActions.find((a) => a.actionId === result.actionId)?.type,
+    ).toBe("decline_rez");
   });
 });

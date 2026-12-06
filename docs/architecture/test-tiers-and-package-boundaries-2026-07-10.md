@@ -188,6 +188,9 @@ Für KI-Checkpoints gelten zusätzlich folgende Fixture-Verträge:
   Ausgangszustand vor und nach der Projektion; er verwendet keinen
   historischen Sollhash. Aktions- und StateVersion-Bindungen beziehen sich
   auf das aktuelle Angebot statt auf dessen frühere Serialisierung.
+  Ein isoliertes Reaktionsfenster deklariert seine KI-Seite ausdrücklich;
+  aktive Zugseite und aktueller Reaktionsakteur müssen nicht übereinstimmen.
+  Native Einreichungen verwenden die Seite der gebundenen LegalAction.
 - Mutationsreihen für Kosten-, Quellen- oder Bindungsfehler prüfen zuerst,
   dass derselbe unveränderte positive Fall aktuell akzeptiert wird. Ein
   bereits unbrauchbarer Ausgangsinput darf keine grüne Ablehnungsprüfung
