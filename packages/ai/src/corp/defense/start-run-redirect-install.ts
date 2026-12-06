@@ -11,7 +11,7 @@ import {
 import { hasExactNonNegativeCostProfile } from "../../runtime/exact-action-cost-facts";
 import type { CorpCentralDefenseAllocation } from "./corp-central-defense-allocation";
 import { corpSpendConsumesKnownCentralRezReserve } from "./corp-defense-domain-signals";
-import { corpRedirectServerExposure } from "./defense-choice-signals";
+import { corpRedirectServerExposure } from "./server-exposure";
 import { corpCardRoutePreservesScoreReserve } from "./defense-discovery-support";
 
 function redirectToSourceFort(definitionId: number) {

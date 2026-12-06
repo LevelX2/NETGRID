@@ -287,7 +287,7 @@ describe("648 Generational Project native score", () => {
     assertReplay(before, state);
   });
 });
-describe("649 Work Order native paid rez", () => {
+describe("649 Switch It On, Please native paid rez", () => {
   it.each([
     ["Wall of Static", 0, 0],
     ["Cerberus", 8, 8],
