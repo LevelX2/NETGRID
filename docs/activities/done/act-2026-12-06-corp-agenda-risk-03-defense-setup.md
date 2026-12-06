@@ -1,6 +1,6 @@
 ---
 activityId: act-2026-12-06-corp-agenda-risk-03-defense-setup
-status: in_progress
+status: done
 kind: fix
 area: ai
 priority: high
@@ -8,14 +8,21 @@ primaryAgent: release-implementation-agent
 requiresImplementation: true
 createdAt: 2026-12-06
 startedAt: 2026-12-06
-completedAt:
+completedAt: 2026-12-06
 branch: codex/corp-agenda-risk-20261206
 claimOwner: corp-agenda-risk-20261206-root-8f1c
 releaseTarget: V1 private KI – situationsabhängiges Agenda-Risiko
 blockedBy:
   - act-2026-12-06-corp-agenda-risk-02-admission
-resultArtifacts: []
-checks: []
+resultArtifacts:
+  - packages/ai/src/corp/score/agenda-remote-preparation.native.test.ts
+  - packages/ai/src/corp/score/corp-score-defense-continuity.ts
+  - docs/architecture/ai/corp-agenda-risk-projection.md
+checks:
+  - 'Native Aufbaufolge und angrenzende Kontinuität: 9 Tests grün'
+  - 'Native Aufbaufolge mit zusätzlichen Source-/Route-Bindungen: grün'
+  - 'AI-Typecheck grün'
+  - 'git diff --check'
 ---
 
 # P3 – Konkreten Rush-Schutz aus HQ bis zur Agenda fortsetzen
@@ -57,12 +64,12 @@ deren aktueller Defense-Aufbaukopf in einen neuen oder bestehenden Remote führt
 
 ## Akzeptanzkriterien
 
-- [ ] Native Folge: ICE aus HQ installieren, tatsächlichen Remote binden, Agenda einbauen, nötigen Rez durch Defense ausführen und rechtzeitig werten.
-- [ ] Die Wirkung desselben ICE an HQ und am Remote wird mit den nach dem Präfix verbleibenden Agenden verglichen.
-- [ ] Der letzte finanzierbare Schutz einer anderen unmittelbar bedrohten Agenda wird nicht doppelt für die neue Linie beansprucht.
-- [ ] Fehlt eine legale Verschiebeaktion, bleibt bereits installiertes HQ-ICE an seinem Ort.
-- [ ] Installation, Rez und Entwicklungen teilen Bank und Frist korrekt; rein gestagter Schutz wird nicht als finanziert ausgegeben.
-- [ ] parentInstanceId, Need, Provider, reale Ziel-ID und StateVersion bleiben über die Beobachtungsgrenze erhalten.
+- [x] Native Folge: ICE aus HQ installieren, tatsächlichen Remote binden, Agenda einbauen, nötigen Rez durch Defense ausführen und rechtzeitig werten.
+- [x] Die Wirkung desselben ICE an HQ und am Remote wird mit den nach dem Präfix verbleibenden Agenden verglichen.
+- [x] Der letzte finanzierbare Schutz einer anderen unmittelbar bedrohten Agenda wird nicht doppelt für die neue Linie beansprucht.
+- [x] Fehlt eine legale Verschiebeaktion, bleibt bereits installiertes HQ-ICE an seinem Ort.
+- [x] Installation, Rez und Entwicklungen teilen Bank und Frist korrekt; rein gestagter Schutz wird nicht als finanziert ausgegeben.
+- [x] parentInstanceId, Need, Provider, reale Ziel-ID und StateVersion bleiben über die Beobachtungsgrenze erhalten.
 
 ## Umsetzungshinweise
 
@@ -77,4 +84,4 @@ Danach [P4](act-2026-12-06-corp-agenda-risk-04-turn-comparison.md).
 
 ## Ergebnisnotiz
 
-Geplant, wartet auf P2.
+Vorhandenen produktiven Defense-Provider verwendet und dessen Zielbindung berichtigt: Ursprüngliche Projektidentität bleibt beim Übergang new_remote zur realen Fort-ID erhalten, auch nach Agendaeinbau und Runner-Responses. Die Agendaquelle wird nicht mehr aus einem dedupeKey hergeleitet. Bestehende Kampagnen liefern nur die Identität; Zulassung, Mittel und Quotes werden neu geprüft. Native Folge hält dasselbe Score-Root bis zur Wertung, nutzt ein Hand-ICE trotz legaler HQ-Alternative und erhält das bereits installierte HQ-ICE. Die zusätzliche Gewichtung offener HQ-/Remote-Risiken folgt in P4.

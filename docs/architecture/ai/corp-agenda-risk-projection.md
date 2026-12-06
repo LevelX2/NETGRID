@@ -61,3 +61,23 @@ Native Regression: packages/ai/src/corp/score/agenda-risk-facts.native.test.ts.
 Installations- und Finanzierungsgegenfälle:
 packages/ai/src/corp/score/single-ice-score-admission.native.test.ts.
 Übergreifende Zuständigkeiten führt der [Corp-Planvertrag](corp-plan-contracts.md).
+
+## Kampagnenidentität bei neu angelegten Remotes
+
+Ein produktiver oder gestagter Defense-Install für einen konkreten Scoreparent
+bindet die tatsächlich entstandene Remote-ID über den vorhandenen Install-
+Nachweis zurück. Der Scoreparent behält seine Projektidentität; seine
+aktuelle Serverbindung und Quotes werden neu abgeleitet. Ein Projektname mit
+new_remote wird deshalb nicht als aktueller physischer Zielserver interpretiert.
+
+Während die Agenda noch in HQ liegt und nach ihrem Einbau wird dieselbe
+typisierte Bindung weitergeführt. Über gegnerische Response-Aktionen hinweg
+liest Score die exakte Agenda-/Fort-Identität aus den vorhandenen residenten
+Kampagnen. Ein konfliktbehafteter Identitätsbestand scheitert strukturiert.
+Die frühere Zulassung wird dabei nicht übernommen: aktuelle Finanzierung,
+Schutzquote, Frist und LegalAction werden erneut bewertet.
+
+Die Agendaquelle stammt aus dem typisierten Scorezustand. Ein fehlender
+Quellbezug wird nicht aus einem dedupeKey herausgelesen. Die bestehenden
+Owner und der vorhandene TurnPlanner bleiben die einzigen Entscheider.
+Native Regression: packages/ai/src/corp/score/agenda-remote-preparation.native.test.ts.

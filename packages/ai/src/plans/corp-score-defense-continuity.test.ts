@@ -121,6 +121,7 @@ describe("corp score defense continuity", () => {
     expect(
       corpResidentScoreDefenseBinding(previous, input, visibleCardIsAgenda),
     ).toEqual({
+      projectId: "agenda:agenda-1:new_remote",
       agendaInstanceId: "agenda-1",
       serverId: "r1",
     });
@@ -157,6 +158,7 @@ describe("corp score defense continuity", () => {
     expect(
       corpResidentScoreDefenseBinding(previous, input, visibleCardIsAgenda),
     ).toEqual({
+      projectId: "agenda:agenda-1:r1",
       agendaInstanceId: "agenda-1",
       serverId: "r1",
     });
