@@ -261,6 +261,13 @@ export function projectKnownCorpCardAccessEffect(params: {
       );
       continue;
     }
+    if (effect.kind === "prohibit_accessed_fort_runs_until_turn_end") {
+      // No damage, trash or denial of this run. Preparation value belongs to Ambush.
+      evidence.push(
+        "known_access_effect_only_prohibits_later_runs_until_turn_end",
+      );
+      continue;
+    }
     unsupported = true;
     evidence.push(`known_access_effect_unsupported:${effect.kind}`);
   }

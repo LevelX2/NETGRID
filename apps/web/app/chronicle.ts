@@ -5679,6 +5679,31 @@ function formatSemanticChronicleEffect(
   const visibility = publiclyRevealedDamage
     ? "public"
     : chronicleEffectVisibility(effect, side);
+  if (visibility === "public" && kind === "prohibit_server_run") {
+    if (
+      sourceDefinitionId === undefined ||
+      !knownSourceTitle ||
+      !effect.serverId ||
+      effect.reason !== "until_turn_end"
+    )
+      throw new Error("chronicle_server_run_prohibition_incomplete");
+    const server = semanticServerLabel(effect.serverId, translate);
+    return {
+      id: `${event.eventId}:effect:${effect.effectId}`,
+      category: "run",
+      importance: "important",
+      visibility,
+      title: translate("effect.serverRunProhibitedUntilTurnEnd", {
+        source: knownSourceTitle,
+        server,
+      }),
+      chips: [],
+      cardDefinitionId: sourceDefinitionId,
+      cardTitle: knownSourceTitle,
+      cardDetailLines: [],
+      groupLabel: translate("group.run", { server }),
+    };
+  }
   if (visibility === "public" && kind === "start_run") {
     const server = semanticServerLabel(
       stringValue(effect.serverLabel) ?? stringValue(effect.serverId),
@@ -7421,6 +7446,17 @@ function formatChronicleEffect(
         `${amount} ${counterLabel(effect.counterType)} entfernt`,
       );
       chips.push("Purge", counterLabel(effect.counterType));
+      break;
+    case "prohibit_server_run":
+      if (
+        !sourceTitle ||
+        !effect.serverId ||
+        effect.reason !== "until_turn_end"
+      )
+        throw new Error("chronicle_server_run_prohibition_incomplete");
+      category = "run";
+      importance = "important";
+      title = `${sourceTitle}: Bis Zugende keine neuen Runs auf ${displayServerLabel(effect.serverId)}; der laufende Run geht weiter`;
       break;
     case "icebreaker_strength_change":
       if (

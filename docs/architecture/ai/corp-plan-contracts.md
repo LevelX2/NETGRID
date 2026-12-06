@@ -4420,6 +4420,36 @@ Runner-Ressourcen halten den Antwortausgang offen.
 
 ## 9. `corp.ambush_and_bluff`
 
+Kostenlose Zugriffseffekte, die ausschließlich weitere Runs auf das
+zugegriffene Fort bis Zugende sperren, haben keinen zusätzlichen
+Schadens-/Stopwert im aktuellen Run. Das geschlossene Mechanikprofil in
+`access-run-prohibition-preparation.ts` verlangt genau einen unbedingten,
+nicht optionalen Effekt ohne Kosten, der aus HQ sowie installiert unabhängig
+vom Rez-Zustand wirkt. Gemischte oder bedingte Profile werden davon nicht
+vereinnahmt. Der Hintcompiler erkennt die Wirkung im vorhandenen
+Access-/Ambush-Profil; die fachliche Bewertung bleibt beim Ambush-Owner.
+
+Die Vorbereitung vergleicht eine Installation mit dem kostenlosen Verbleib
+in HQ. Mindestens zwei öffentlich belegte Runs auf dasselbe noch vorhandene
+Fort im unmittelbar vergangenen Runnerzug erlauben eine begrenzte
+Installationsbewertung. Sie behauptet keine zukünftige Runnerentscheidung.
+Ohne diesen Nachweis oder bei einer bereits gleichartigen Quelle im Fort
+wird keine zusätzliche Installation daraus abgeleitet. HQ, R&D und vorhandene
+Remotes folgen den nativen Installationsangeboten. Aktueller Intent,
+Quelleninstanz, Ziel, StateVersion und Action-ID bleiben durch den bestehenden
+Parent, Setup-Step, Kostenprüfung und Zugrestsuche gebunden.
+
+Die aktuelle Root-Rez-Bewertung verwendet weiterhin
+`known-corp-card-access-effect-projection.ts`: Der reine Effekt trägt keinen
+zusätzlichen aktuellen Zugriffsnutzen durch Rez. Auch bei ausreichenden
+Credits wird deshalb kein wirkungsloser Rez vorbereitet. Nach Auslösung
+konsumiert die Runner-KI ausschließlich die von der Engine gesperrten
+Runangebote; Vorbereitung und aktuelle Reaktion behalten getrennte Horizonte.
+`tests/chrysalid-matrix/remote-retinal-scan/ai.native.test.ts` weist Installation
+mit gültigem Plan-Kopf und Zugrestsuche, begründeten HQ-Verbleib, Rez-Verzicht
+sowie die Runner-Folgeentscheidung durch echte `chooseAiAction`-Entscheidungen,
+erfolgreiche native Ausführung und Replay nach.
+
 Die Programmzielwahl eines installierten Zugriffseffekts vergleicht vor
 Installationspreis und Zählern den Verlust aktuell bezahlbarer Antworten auf
 bekanntes gerezztes ICE. Sie konsumiert dieselbe reine Coverage-Projektion

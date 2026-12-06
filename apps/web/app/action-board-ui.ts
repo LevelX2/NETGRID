@@ -1075,6 +1075,12 @@ export function serverStatusTooltip(
   switch (status.kind) {
     case "run_prohibited":
       switch (status.reason) {
+        case "access_prohibition_until_turn_end":
+          return actionPresentationText(
+            locale,
+            "statusRunProhibitedUntilTurnEnd",
+            { source: status.sourceTitle },
+          );
         case "required_corp_activity_during_latest_corp_turn_missing":
           return actionPresentationText(locale, "statusRunProhibited", {
             source: status.sourceTitle,
