@@ -118,6 +118,13 @@ vollständigen Effekt. Einmal durchwischen verwendet „Ziehe 3 Karten“ bezieh
 Darstellungsangaben stammen aus der eigenen Engine-Aktionsprojektion;
 verdeckte ICE-Namen bleiben auf die Korp-Ansicht begrenzt.
 
+Die Sprache der Aktionslabels folgt der Oberflächensprache, unabhängig von
+der gewählten Kartenbild- und Regeltextsprache. Kartenspezifische Zuordnungen
+verwenden die kanonische Capability-ID in der gemeinsamen Aktionspräsentation.
+`app/card-context-action-labels.test.tsx` prüft dafür die beiden Makler-Aktionen
+mit echten nativen und nummerierten Angeboten im gerenderten Kartenmenü und
+in der Aktionsdarstellung in DE/EN/FR bei englischer Kartensprache.
+
 Alle aktiven Zonen einschließlich HQ, Grip, Heap und Archives binden ihre
 Kartenmenüs über `useBoardCardActionLabel(view)` an `boardCardActionLabel`.
 `runAwareActionButtonLabel` verwendet für die Aktionsliste denselben
