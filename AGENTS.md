@@ -199,6 +199,30 @@ Bedarf zurückgesetzt oder auf den aktuellen Stand gebracht.
   Referenzen und Diff prüfen. Tests nur ausführen, wenn ausführbare Quellen,
   Fixtures, Consumer oder deren Verträge betroffen sind.
 
+### Nicht löschbare Reste übergeben
+
+- Kann ein Job nachweislich nicht mehr benötigte eigene Dateien oder
+  Verzeichnisse nicht entfernen, trägt er sie vor seinem Abschluss in die
+  zentrale UTF-8-Textdatei
+  `C:\Projekte\NETGRID\data\local\workspace-cleanup\pending-deletions.txt`
+  ein. Das gilt auch bei Dateisperren, fehlenden Rechten oder einer Ablehnung
+  durch die automatische Freigabeprüfung. Alle Chats und Worktrees verwenden
+  diese Datei im primären Checkout; fehlt sie, wird sie angelegt.
+- Jeder Eintrag nennt Datum, absoluten Zielpfad, zugehörigen Chat oder Job,
+  den Grund der Entbehrlichkeit, vorhandene Abschluss-/Integrationsnachweise,
+  den genauen Löschblocker und die noch nötige Prüfung. Bestehende fremde
+  Einträge bleiben erhalten; derselbe Zielpfad wird ergänzt statt dupliziert.
+  Die lokale Übergabeliste wird nicht versioniert und selbst nicht als
+  temporärer Löschkandidat behandelt.
+- Der tägliche Bereinigungsjob liest diese Liste zusätzlich zur aktuellen
+  Bestandsaufnahme. Er prüft Bedarf, Eigentümer, Integration, Prozesse,
+  Schutzpfade und Abhängigkeitslinks erneut und übernimmt geeignete Ziele in
+  seine Löschvorschläge beziehungsweise die freigegebene Löschprüfung.
+  Er löscht nur im Rahmen seines aktuellen Auftrags. Ein Listeneintrag hebt
+  keine Schutzregel oder abgelehnte Freigabe auf. Fehlende oder nachweislich
+  gelöschte Ziele werden ausgetragen; offene oder geschützte Fälle bleiben
+  mit aktuellem Prüfdatum und konkretem Grund stehen.
+
 ## Testbetrieb
 
 ### Shell-Aufrufe und lokaler Test-TEMP
