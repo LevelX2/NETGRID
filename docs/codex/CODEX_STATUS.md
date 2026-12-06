@@ -1005,12 +1005,12 @@ der [Studiovertrag](../set-design/studio-contract.md) und das
   zu frühe Angebot ab; das zulässige Runfenster funktioniert. Die gemeinsame
   Angebotsprojektion muss die vorhandene Lifecycle-Bedingung berücksichtigen.
 - Die fortlaufende Stichprobe zur Engine-/KI-Generik hat bislang die Karten
-  627, 628, 629, 632, 633, 634, 635, 636, 637, 638, 639, 640, 642, 649, 650,
-  656, 657, 658, 660, 661, 663, 664, 666, 667, 668, 669, 670, 671, 672, 675,
-  676, 678, 679, 680, 681,
-  682, 683, 684, 685, 686, 687, 688, 689, 695, 696, 698, 700, 702, 703, 705,
-  707, 708, 710, 711, 712, 713, 714, 716, 717, 718, 719, 720, 721, 722 und 1218
-  erfasst. Das sind 65
+  624, 627, 628, 629, 630, 632, 633, 634, 635, 636, 637, 638, 639, 640, 642,
+  649, 650, 656, 657, 658, 660, 661, 663, 664, 666, 667, 668, 669, 670, 671,
+  672, 675, 676, 678, 679, 680, 681, 682, 683, 684, 685, 686, 687, 688, 689,
+  693, 695, 696, 698, 699, 700, 702, 703, 705, 706, 707, 708, 710, 711, 712,
+  713, 714, 716, 717, 718, 719, 720, 721, 722 und 1218
+  erfasst. Das sind 70
   unterschiedliche Karten. Weitere zufällige Ziehungen schließen diese IDs aus; offene Befunde führen die
   jeweiligen aktuellen Planverträge.
   Kavitation verwendet die gemeinsame Runzahlung, frische Restpfadfakten und
@@ -1108,7 +1108,7 @@ der [Studiovertrag](../set-design/studio-contract.md) und das
   ausgewählten Testdateien mit dem unveränderten Ausgangsstand reproduziert
   127 Fehler in älteren Fixtures, Semantik- und Quoteverträgen; dieser Vergleich
   erklärt nicht pauschal sämtliche Fehler des breiten Laufs.
-  Die aktuelle zufällige Fünferprüfung vom 06.12.2026 umfasst Notfallwagen 676,
+  Die vorausgegangene zufällige Fünferprüfung vom 06.12.2026 umfasst Notfallwagen 676,
   Nachschub für die Nachtschicht 628, Du warst nie hier 678, Nachtschwalbe 660
   und Auf Abruf 656. Die Auswahl stammt aus 46 zuvor ungeprüften Karten bei
   106 registrierten Wartungsfenster-Karten (Seed `583581879780859079`,
@@ -1136,7 +1136,40 @@ der [Studiovertrag](../set-design/studio-contract.md) und das
   Die gerenderte Chronik nennt tatsächliche Preise, Quellenabschaltung,
   Verzicht und nach Steuerunterbrechung abgeschlossene Ziehmengen aus den
   gemeinsamen öffentlichen Ergebnisrecords in DE/EN/FR und beiden Sichten.
-  Insgesamt sind jetzt 65 von 107 Karten geprüft, 42 bleiben ungeprüft.
+  Die aktuelle zufällige Fünferprüfung vom 06.12.2026 umfasst Lastregler 624,
+  Keil 630, Rechenzeit zu vermieten 706, Atlas 699 und Falsch zugestellt 693.
+  Die Auswahl stammt aus 42 zuvor ungeprüften Karten bei 107 registrierten
+  Wartungsfenster-Karten (Seed `1962496362832987771`, Xorshift64* mit
+  Rejection Sampling und Fisher-Yates über die nach Karten-ID sortierte Menge).
+  Alle fünf verwenden deklarative CardSpecs und gemeinsame Engine-Mechaniken.
+  Lastregler teilt Encounter-Stärke, verzögerten Verschleiß und gequotierte
+  lokale Reparatur mit dem vorhandenen Defense-Owner. Keil nutzt die normale
+  Breaker-/Pump- und Coverage-Planung; nativ bezahlt er bei fünf Credits
+  zweimal den Stärkeschub und einmal den Bruch bis zum Zugriff. Bei vier
+  Credits verschwendet er keinen Pump auf die unbezahlbare Gesamtfolge.
+  Falsch zugestellt verwendet gemeinsame Bedingungen, Installationshistorie
+  und geordnete Credit-Effekte samt vollständigem nativen KI-Ausspielen.
+  In diesen geprüften Pfaden ergibt sich kein neuer funktionaler Befund.
+  Bei Atlas gibt die empfängerzahlbasierte Runbeginnbewertung eine bekannte
+  unbrechbare Sperre auf und ermöglicht dem Runner dadurch den Zugriff.
+  Rechenzeit zu vermieten fehlt trotz korrekter Engine-Zahlung ein bedingtes
+  Einkommensprofil für den funktionalen Installations-/Rezaufbau.
+  Den [Atlas-Befund](../architecture/ai/corp-plan-contracts.md#offene-bewertung-der-runbeginn-stärkeübertragung)
+  und den [Einkommensbefund](../architecture/ai/corp-plan-contracts.md#offener-aufbaupfad-für-bedingtes-zugbeginn-einkommen)
+  führt der Corp-Planvertrag einschließlich nativer Gegenfälle und Ursachen-Fix.
+  Eine ältere Cycles-for-Lease-Trash-Fixture verletzt den bestehenden
+  Zonenwechselvertrag und scheitert an der Installationsinvariante; der
+  Vergleich über den tatsächlichen Leave-Owner bestätigt die korrekte Regel.
+  Die eingegrenzte Prüfung umfasst 162 vorhandene Engine-/KI-Fälle
+  (161 bestanden, eine fehlerhafte Fixture), sechs erfolgreiche native
+  Diagnose-/Gegenfälle und 28 bestandene Webprüfungen einschließlich der
+  gerenderten Atlas-/Einkommenschronik in DE/EN/FR aus beiden Sichten.
+  Die Diagnosefälle bestätigen die offenen Befunde; sie sind keine
+  Behauptung, dass deren produktive KI-Bewertung bereits korrigiert wäre.
+  Die Reviewartefakte und die neue Nutzerregel für Worktrees mit ausdrücklicher
+  Integrationsfreigabe liegen im Branch `codex/card-generics-audit-next5-20261206`;
+  für diese Prüfung wird nichts nach `main` übertragen.
+  Insgesamt sind jetzt 70 von 107 Karten geprüft, 37 bleiben ungeprüft.
 - [Planung für GitHub-Fehlermeldungen aus NETGRID](../architecture/live-match/github-bug-reporting-plan.md)
   mit lokalem ZIP-Fehlerbericht auf Basis der kompakten Laufzeit-IDs und
   manuell eingereichtem GitHub-Issue als Meldeweg für V1.0.
