@@ -21,6 +21,7 @@ import {
 import de from "../messages/de.json";
 import en from "../messages/en.json";
 import fr from "../messages/fr.json";
+import { accessibleCreditMarkup } from "../test-utils/credit-markup";
 
 const messages = { de, en, fr };
 it.each(["de", "en", "fr"] as const)(
@@ -102,7 +103,9 @@ it.each(["de", "en", "fr"] as const)(
             />
           </IntlProvider>,
         );
-        const text = html.replace(/<[^>]*>/g, "");
+        const text = accessibleCreditMarkup(html).replace(/<[^>]*>/g, "");
+        expect(html.replace(/<[^>]*>/g, "")).not.toMatch(/credits?|crédits?/i);
+        if (effects.length) expect(html).toContain('data-credit-amount="2"');
         for (const effect of effects) expect(text).toContain(effect.title);
         if (opened) expect(text).toContain(opened.title);
         if (mode === "hidden" || mode === "blocked")
