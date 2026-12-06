@@ -1359,6 +1359,27 @@ Registry, Live-Runtime oder Central-Implementierung zurück.
 
 ## 4. `runner.rig_and_coverage`
 
+Ein von der aktuellen Runquote belegter bekannter Coverage-Blocker mit eigener
+Antwort begründet bereits während der Suche ein P4-Projekt. Allgemeine
+Standardrollen ohne konkreten Runpfad bleiben P5, auch wenn ihre Antwort schon
+auf der Hand liegt. Beim öffentlichen gegnerischen Matchpoint entsteht aus
+einer solchen rein vorsorglichen Rolle kein neuer Such- oder Installationskopf;
+konkrete Run-, Recovery- und terminale Projekte behalten ihren eigenen Vertrag.
+Die historischen Checkpoints aus Match 1364 D25 und D43 sichern die Wall-Suche
+und -Installation gegenüber ungebundenem Code-Gate-Aufbau ab.
+
+Eine aktuell angebotene garantierte, unbeschränkte Soforteinnahme kann vor
+der eigenen gehaltenen Breakerantwort vorbereitet werden, wenn erst deren
+Installationspreis die Einstiegsschwelle dieser profitableren Einnahme
+unterschreiten würde. `coverage-pre-install-income.ts` bindet Quelle, Ziel,
+LegalAction und StateVersion, verlangt Platz für beide Aktionen und erhält den
+aktuellen Handpuffer. Die Einnahme muss das gewöhnliche aktuelle Einkommen
+übertreffen und darf keine Zieh-, Zufalls- oder Zusatzkostenfolge enthalten.
+P2 und zertifizierte Konversionen im selben Zug werden nicht verzögert.
+Coverage besitzt diesen Vorbereitungskopf; nach der echten Engine-Ausführung
+werden Installation und Run frisch bewertet. D61 sowie der ausdrücklich
+konstruierte native Gegenpart prüfen Reihenfolge, Ownership und Replay.
+
 Eine bekannte, mit den vorhandenen Quellen technisch brechbare Pfadvariante
 behält ihren vollständigen Finanzierungsbedarf. Eine billigere unvollständige
 Variante, die zuvor eine benötigte Quelle verbraucht, darf diese Geldlücke
@@ -2127,6 +2148,13 @@ Auswahl. Der gespeicherte Zustand 471/R3/G5/D135 und Gegenfälle sichern
 Quellbindung, unveränderte Action/Ownership und exakte Optionszahlen.
 
 ## 5. `runner.develop_board_and_hand`
+
+Der gedruckte Creditwortlaut eines einmaligen Events zertifiziert kein
+aktuelles Einkommen. Ohne garantierte positive allgemeine Liquiditätsquote
+erhält es keinen akuten Economy-Engine-Bedarf aus der Handentwicklung.
+Zufällige oder unquotierte Einnahmen verdrängen so keinen belegten Aufbau;
+echte aktuelle Einkommensrouten bleiben beim Economy-Owner. Match 1364 D10
+sichert die Abgrenzung anhand von Playful AI und Livewire’s Contacts ab.
 
 Bekannte Anschlussgrenze bei Ziehaktivierungen mit Quellenwartung:
 Briefkasten Null 689 verwendet die gemeinsamen `draw_cards`-, `hand_size`-
@@ -5251,6 +5279,17 @@ handeln. Zusätzliche Handkarten oberhalb des Bodens bleiben konvertierbar;
 es entsteht weder ein Kartenname-Verbot noch ein neuer Safety-Owner.
 
 ## 11. `runner.credit_bank` und `runner.recurring_economy`
+
+Beim öffentlichen gegnerischen Matchpoint rechtfertigt ein bloß späterer
+Ertrag keine neue freiwillige Bankinvestition. Eine manuelle Quelle mit
+gemeinsamem Einmal-pro-Zug-Limit wird dann nicht geladen; automatische
+Auszahlungen erhalten keinen unterstellten weiteren eigenen Zug. Eine neue
+Bankinstallation benötigt zumindest ein im Restzug mögliches Auszahlungsfenster
+aus ihren kanonischen Lade-, Auszahlungs- und Aktionskosten. Dies ist eine
+bedingte Projektion, keine zukünftige LegalAction. Bereits gebundene konkrete
+Auszahlungen bleiben verfügbar. D65/D68 aus Match 1364 prüfen aktuelle
+Liquidität statt verzögertem Broker-Aufbau; vorgefüllte manuelle Quellen mit
+passendem Restfenster bleiben von dieser Zurückstellung getrennt.
 
 Die Bankinstallation verwendet den wirksamen Handpuffer des Defense-Owners,
 einschließlich eines für den nächsten Corp-Zug ermittelten Puffers. Verbraucht

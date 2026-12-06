@@ -855,6 +855,21 @@ function currentNeedForCard(
   context: CardContext,
   role: RunnerHandDevelopmentRole,
 ): RunnerHandDevelopmentCurrentNeed {
+  // A one-shot event's printed credit vocabulary is not a guaranteed income
+  // quote. Random/unquoted output cannot establish an acute economy engine.
+  // Current positive liquid routes remain with the existing Economy owner.
+  if (
+    role === "economy_engine" &&
+    context.card.type === "event" &&
+    !context.matchingCandidates.some(
+      (candidate) =>
+        candidate.economyProjection?.kind === "immediate_liquid" &&
+        candidate.economyProjection.reliability === "guaranteed" &&
+        candidate.economyProjection.creditRestriction === "general" &&
+        (candidate.economyProjection.netLiquidCreditGain ?? 0) > 0,
+    )
+  )
+    return "none";
   // The Engine omits this event when its restricted install window has no
   // current target. Its expiring install bit cannot create an acute general
   // credit need merely because the printed text contains "gain".

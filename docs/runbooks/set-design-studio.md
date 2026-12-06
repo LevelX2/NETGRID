@@ -948,8 +948,18 @@ vorhandenen Gitindex zusammengeführt. Unabhängige vorgemerkte Änderungen,
 auch andere Abschnitte derselben Datei, bleiben vorgemerkt und gehören nicht
 zum Kartencommit. Ein kurz gehaltener Indexlock und die erneute Prüfung von
 `HEAD` und ursprünglichem Index schützen die Veröffentlichung. Tatsächliche
-Überlappungen oder ein inzwischen geänderter Gitstand scheitern sichtbar;
+Überlappungen sowie Änderungen an geprüften Quellen oder sonstigen
+Indexinhalten scheitern sichtbar;
 ein lediglich belegter Index außerhalb des Kartendeltas ist keine Sperre.
+Ein während der Prüfungen fortgeschriebener, vom Kartendelta unabhängiger
+Activity-Commit wird in den Veröffentlichungskopf übernommen. Alle übrigen
+Indexeinträge einschließlich Flags müssen identisch bleiben; die betroffenen
+Activity-Pfade müssen vorher und nachher ihrem jeweiligen HEAD entsprechen.
+Der Kartencommit erhält dadurch auch umbenannte Activities unverändert.
+Änderungen an anderen Quellpfaden bleiben eine sichtbare Sperre.
+`sourceIntegration.publication` benennt den tatsächlichen Veröffentlichungskopf,
+seinen Commitbaum und die übernommenen Activity-Pfade; der ursprünglich
+geprüfte Quellbaum bleibt als Prüfbeleg erhalten.
 Die Sperrprüfung vergleicht vorgemerkte Dateiinhalte und Indexflags;
 eine reine Git-Indexauffrischung ohne geänderte Absicht entwertet die
 Zusammenführung nicht.
@@ -958,6 +968,11 @@ Enthält die Hauptarbeitskopie weitere uncommittete Quellen, wird zusätzlich
 eine separate, gebundene Integrationsarbeitskopie innerhalb des
 Produktionscheckouts aufgebaut. Sie enthält die aktuellen ausführbaren
 Hauptquellen, betroffene Dokumente und das Kartendelta.
+Die Prüfkopie besitzt eigene Git-Metadaten und einen eigenen Index mit dem
+geprüften Quellbaum. Git-basierte Gates sehen dadurch auch neue Kartendateien
+in genau dieser Kopie. Bestehende Git-Objekte sind lokal lesbar; Hauptindex
+und Hauptrefs werden dadurch nicht verändert. Globale Git-Umgebungsvariablen
+werden nicht gesetzt, damit Tests mit eigenen Git-Fixtures isoliert bleiben.
 Bildmanifest-JSONs werden einschließlich unversionierter aktueller Familien
 aus derselben Hauptarbeitskopie gebunden; Bilddateien bleiben beim vorhandenen
 Assetstand. Lokale Produktionskopien unter `data/local/` sind von der
@@ -978,6 +993,14 @@ keine technische Umdeutung einer alten Autorenantwort. Der Worker verbindet
 beide Änderungsabsichten in den benannten Dateien; die ursprüngliche
 Kartenumsetzung wird dabei nicht durch die Hauptarbeitskopie ersetzt.
 Nicht beauftragte Änderungen werden vor der Prüfung abgewiesen.
+Fortschritt außerhalb der Kartenquellen entwertet eine bestehende Auflösung
+nicht: Der Controller vergleicht für jede kanonische Kartendatei alle drei
+Merge-Eingänge per Git-Blob und Modus. Sind diese unverändert, aktualisiert
+er ausschließlich unangetastete übrige Quellen auf den aktuellen Stand,
+verbindet Szenarien erneut strukturell und erzeugt Register neu. Beide
+Quellstände werden anschließend geprüft. Geänderte Kartenquellen oder
+zusätzliche Änderungen in der privaten Kopie bleiben konkrete Sperren;
+vorhandene Auflösungen werden dabei nicht überschrieben.
 
 Vor der Veröffentlichung laufen die angegebenen fokussierten Prüfungen sowohl
 auf der ursprünglichen Kartenumsetzung als auch auf der tatsächlichen
@@ -1012,6 +1035,12 @@ PNG, Prompt und Revisionsbindung werden geprüft und in Studio und Quellprojekt
 gesichert. Der vorhandene Renderer liefert die vollständigen deutschen und
 englischen Kartenbilder; SHA, Inhalt und Mindestschrift werden geprüft.
 Veröffentlichung ergänzt genau diese Karte und erhält andere laufende Arbeit.
+Der Controller gleicht dabei den deklarierten Umfang der Bildfamilie mit ihrem
+bisherigen Manifest ab und erhöht ihn beim Hinzufügen einer Druckfassung.
+Anschließend prüft die gemeinsame Aktivierung alle Familien und Bilddateien,
+bevor die Layoutstufe als erfolgreich gilt. Fehler lassen die bisherigen
+Laufzeitimporte unverändert. Codeübernahme und Layoutveröffentlichung teilen
+denselben Quellprojekt-Lock; sie verändern keine gleichzeitig geprüfte Quelle.
 Der Layoutauftrag führt seine Prüfung im Produktionsbericht beziehungsweise
 in der gebundenen Layoutdokumentation. Illustrationsmanifeste und deren
 `brief`-Felder beschreiben die Illustrationsstufe und bleiben beim Layout
