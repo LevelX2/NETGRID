@@ -340,6 +340,10 @@ const EN_ACTION_PRESENTATION_MESSAGES = {
     "Give up all accesses in exchange for credits?",
   choiceInstallCardAtServerForCredits:
     "Install {card} in {server} for {amount} {credits}",
+  choicePromptTagsForCredits:
+    "Take tags to gain credits if you receive them? Accesses continue normally.",
+  choiceTakeTagsForCredits:
+    "Take {tags} {tagNoun}; gain {credits} {creditNoun} if received",
   choiceAccessNormally: "Access normally",
   choiceGainCreditsInsteadOfAccess:
     "Give up all accesses and gain {amount} {credits}",
@@ -906,6 +910,10 @@ const DE_ACTION_PRESENTATION_MESSAGES: Record<
     "Alle Zugriffe gegen Credits eintauschen?",
   choiceInstallCardAtServerForCredits:
     "{card} auf {server} für {amount} {credits} installieren",
+  choicePromptTagsForCredits:
+    "Tags nehmen und bei tatsächlichem Erhalt Credits bekommen? Die Zugriffe bleiben erhalten.",
+  choiceTakeTagsForCredits:
+    "{tags} {tagNoun} nehmen; bei tatsächlichem Erhalt {credits} {creditNoun} bekommen",
   choiceAccessNormally: "Regulär zugreifen",
   choiceGainCreditsInsteadOfAccess:
     "Auf alle Zugriffe verzichten und {amount} {credits} erhalten",
@@ -1475,6 +1483,10 @@ const FR_ACTION_PRESENTATION_MESSAGES: Record<
     "Renoncer à tous les accès en échange de crédits ?",
   choiceInstallCardAtServerForCredits:
     "Installer {card} sur {server} pour {amount} {credits}",
+  choicePromptTagsForCredits:
+    "Prendre des tags pour gagner des crédits s’ils sont reçus ? Les accès continuent normalement.",
+  choiceTakeTagsForCredits:
+    "Prendre {tags} {tagNoun} ; gagner {credits} {creditNoun} après réception",
   choiceAccessNormally: "Effectuer les accès normaux",
   choiceGainCreditsInsteadOfAccess:
     "Renoncer à tous les accès et gagner {amount} {credits}",

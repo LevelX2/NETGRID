@@ -359,6 +359,19 @@ Regeln, LegalActions, Sichtbarkeit, RNG, Match-StateHash und Replay bleiben
 unberührt. Snapshot-Validierungsmetadaten sind keine zweite Regelautorität;
 aktuelle V0-Fixtures dürfen bei einer Vertragsumstellung neu erzeugt werden.
 
+## Freiwillige Tags gegen Credits nach Runerfolg
+
+`successful_run_tags_for_credits` präsentiert die beiden unabhängigen
+Engine-Beträge und den Verzicht im nativen sowie im nummerierten Angebot.
+Die öffentliche Runprojektion überträgt ausschließlich Quellenidentität,
+Angebotsbeträge, Auflösungsstatus und tatsächlich erhaltene Tags und Credits.
+Auswahlbeginn, Annahme mit offenem Vermeidungsfenster, Verzicht, Vermeidung
+und Auszahlung bleiben in der Chronik sichtbar. Eine folgende Kopie darf im
+selben Ereignis ihr neues Angebot nennen. Karten aus den noch ausstehenden
+Zugriffen bleiben verdeckt. Die gerenderte Regression
+`apps/web/app/an-open-tab-presentation.test.tsx` prüft DE/EN/FR aus beiden
+Spielersichten; die Karte selbst besitzt nur ihre gebundenen DE-/EN-Texte.
+
 ## Örtliche Rücknahme nach Runerfolg
 
 `corp_root_to_hq` zeigt der Korp ihre legalen eigenen Kartenziele und den

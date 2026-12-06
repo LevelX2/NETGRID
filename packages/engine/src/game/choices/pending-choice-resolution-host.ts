@@ -131,6 +131,7 @@ export type PendingChoiceResolutionHost = {
     applyRunnerTraceCounterRunStartEffects: ResumeChoice<boolean>;
   };
   access: {
+    resolveSuccessfulRunTagCredits?: ResolveChoice;
     resumeAccessEffectAfterDamagePrevention: ResumeChoice;
     resolveAccessProgramInstallMemoryChoice: ResolveChoice;
     resolveMercenaryCurrentAccessTrashChoice: ResolveChoice;

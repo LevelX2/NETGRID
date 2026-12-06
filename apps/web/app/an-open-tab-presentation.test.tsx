@@ -1,0 +1,202 @@
+import { listPublicCardViews } from "@netgrid/cards/server";
+import { addRezzedCorpRootForTest } from "../../../packages/engine/src/test-fixtures/index-test-helpers";
+import { scoreCorpAgendaForTest } from "../../../packages/engine/src/test-fixtures/mechanic-smoke-fixtures";
+import { getPlayerView, buildMatchPlayerOffer } from "@netgrid/engine";
+import { renderToStaticMarkup } from "react-dom/server";
+import { IntlProvider } from "use-intl/react";
+import { createTranslator } from "use-intl/core";
+import { afterEach, beforeEach, expect, it, vi } from "vitest";
+import {
+  fixture,
+  start,
+  advance,
+  choose,
+} from "../../../tests/maintenance-window/an-open-tab/fixture";
+import { ChroniclePanel } from "../features/chronicle/ChroniclePanel";
+import { CardChoicePanel } from "../features/actions/CardChoicePanel";
+import { CatalogCardPresentationsProvider } from "../features/catalog/catalog-card-presentations";
+import { CardImagePreferenceContext } from "../features/cards/card-display-settings";
+import {
+  choiceOptionPresentationLabel,
+  choicePromptPresentationLabel,
+} from "./action-board-ui";
+import {
+  formatChronicleEvent,
+  shouldSuppressChronicleEventItem,
+  type ChronicleTranslate,
+} from "./chronicle";
+import de from "../messages/de.json";
+import en from "../messages/en.json";
+import fr from "../messages/fr.json";
+
+vi.mock("react-dom", async (original) => ({
+  ...(await original<typeof import("react-dom")>()),
+  createPortal: (children: unknown) => children,
+}));
+beforeEach(() => vi.stubGlobal("document", { body: {} }));
+afterEach(() => vi.unstubAllGlobals());
+const messages = { de, en, fr };
+it.each(["de", "en", "fr"] as const)(
+  "renders native and numbered choices and every outcome in %s from both sides",
+  (locale) => {
+    const cards = Object.fromEntries(
+      listPublicCardViews().map((c) => [
+        c.cardDefinitionId,
+        { ...c, title: c.localizations?.[locale]?.title ?? c.title },
+      ]),
+    );
+    const translate = createTranslator({
+      locale,
+      messages: messages[locale],
+      namespace: "Chronicle",
+      onError: (e) => {
+        throw e;
+      },
+    }) as unknown as ChronicleTranslate;
+    const before = fixture(2, true);
+    const opened = advance(start(before));
+    const native = getPlayerView(opened, "runner");
+    for (const view of [native, buildMatchPlayerOffer(native)]) {
+      const choice = view.pendingChoice!;
+      const labels = choice.options.map((o) =>
+        choiceOptionPresentationLabel(choice, o, locale, cards, view),
+      );
+      expect(labels[0]).toContain("1");
+      expect(labels[0]).toContain("4");
+      expect(labels[0]).not.toBe(labels[1]);
+      expect(choicePromptPresentationLabel(choice, locale)).not.toMatch(
+        /missing/,
+      );
+      const html = renderToStaticMarkup(
+        <IntlProvider
+          locale={locale}
+          messages={messages[locale]}
+          timeZone="UTC"
+          onError={(e) => {
+            throw e;
+          }}
+        >
+          <CatalogCardPresentationsProvider value={cards}>
+            <CardImagePreferenceContext.Provider
+              value={{
+                cardImageSourcePreference: "netgrid",
+                cardLanguage: locale,
+                showSetBadges: false,
+              }}
+            >
+              <CardChoicePanel
+                choice={choice}
+                action={
+                  view.legalActions.find((a) => a.type === "resolve_choice")!
+                }
+                view={view}
+                disabled={false}
+                highlighted={false}
+                enrichCard={(card) => card}
+                onChoiceOptions={() => {}}
+              />
+            </CardImagePreferenceContext.Provider>
+          </CatalogCardPresentationsProvider>
+        </IntlProvider>,
+      );
+      expect(html).toContain(cards[734]!.title);
+      expect(html).toContain("4");
+      expect(html).not.toMatch(/missing choice/);
+    }
+    const declined = choose(opened, "decline");
+    const pending = choose(opened, "take_tags");
+    const prevention = pending.pendingChoice!.options.find(
+      (o) => o.metadata?.optionKind === "prevent_tag",
+    )!;
+    const avoided = choose(pending, prevention.id);
+    const received = choose(avoided, "take_tags");
+    const cases = [opened, declined, pending, avoided, received].map(
+      (state) => ({
+        before,
+        state,
+        reaction: false,
+      }),
+    );
+    for (const mode of ["resolved", "replacement", "lethal"] as const) {
+      const reactionBefore = fixture();
+      addRezzedCorpRootForTest(reactionBefore, 724, "r1", "tag_reaction");
+      scoreCorpAgendaForTest(reactionBefore, 724);
+      if (mode === "replacement")
+        reactionBefore.eventModificationHarness = {
+          damageReplacement: {
+            side: "runner",
+            tagAmount: 1,
+            sourceLabel: "tag_replacement",
+          },
+        };
+      if (mode === "lethal")
+        for (const id of reactionBefore.runner.grip.splice(1)) {
+          reactionBefore.runner.stack.push(id);
+          reactionBefore.cardInstances[id]!.zone = {
+            side: "runner",
+            zone: "stack",
+          };
+        }
+      const state = choose(advance(start(reactionBefore)), "take_tags");
+      expect(state.runner.credits).toBe(
+        reactionBefore.runner.credits + (mode === "resolved" ? 4 : 0),
+      );
+      if (mode === "lethal") expect(state.winner).toBe("corp");
+      if (mode === "replacement") expect(state.replacementWindow).toBeDefined();
+      cases.push({ before: reactionBefore, state, reaction: true });
+    }
+    for (const { before, state, reaction } of cases) {
+      const p = state.eventLog.at(-1)!.publicPayload;
+      for (const side of ["runner", "corp"] as const) {
+        const events = getPlayerView(state, side).publicEvents.slice(
+          before.eventLog.length,
+        );
+        const event = events.at(-1)!;
+        expect(shouldSuppressChronicleEventItem(event)).toBe(false);
+        const title = formatChronicleEvent(event, side, {
+          translate,
+          cardPresentationsById: cards,
+          turnSide: "runner",
+          omitTurnActorPrefix: true,
+        }).title;
+        const status = String(p.tagCreditStatus ?? "opened");
+        const expected = translate(`details.tagCredit_${status}`, {
+          source: cards[734]!.title,
+          tags: Number(p.tagCreditReceivedTags ?? p.tagCreditOfferedTags ?? 0),
+          credits: Number(
+            p.tagCreditGainedCredits ?? p.tagCreditOfferedCredits ?? 0,
+          ),
+        });
+        expect(title).toContain(expected);
+        const html = renderToStaticMarkup(
+          <IntlProvider
+            locale={locale}
+            messages={messages[locale]}
+            timeZone="UTC"
+            onError={(e) => {
+              throw e;
+            }}
+          >
+            <ChroniclePanel
+              events={events}
+              side={side}
+              cardDetailsById={{}}
+              cardPresentationsById={cards}
+              displayMode="text-card"
+              detailMode="simple"
+              cardLanguage={locale}
+              onFocusCard={() => {}}
+            />
+          </IntlProvider>,
+        );
+        expect(html).toContain(cards[734]!.title);
+        if (reaction) expect(html).toContain(cards[724]!.title);
+        expect(html).not.toMatch(/Aktion ausgeführt|Action resolved|missing/);
+        const privateTitles = state.corp.hq.map(
+          (id) => cards[state.cardInstances[id]!.definitionId]!.title,
+        );
+        for (const hidden of privateTitles) expect(html).not.toContain(hidden);
+      }
+    }
+  },
+);

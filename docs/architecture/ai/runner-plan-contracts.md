@@ -3946,6 +3946,21 @@ Handverlust, Ownerbindung und Replay am letzten ICE. Ein ausdrücklich
 kontrollierter Budgetverlust nach finanziertem Runstart prüft denselben
 Parent vor weiterem bekannten ICE und Replay ab diesem aktuellen Snapshot.
 
+Die optionale Tagaufnahme gegen Credits beim ersten eigenen Runerfolg wird
+über `run-window-optional-choices.ts` an den tatsächlichen Runursprung und
+dessen Executor gebunden. `run-window-tag-credits.ts` prüft Quelle, beide
+unabhängigen kanonischen Beträge, aktuelle Choice, Version und vollständige
+Alternativen. Die side-sichere Eingabeprojektion erhält beide Beträge nur
+für das aktuelle, eigene Engine-Angebot. Der vorhandene Owner bewertet die Auszahlung anhand aktuell
+verfügbarer Restaktionen, öffentlicher Grundkosten der Tagbereinigung und
+Schadensgefahr. Fehlende Bereinigungskapazität oder kritische Schadensgefahr
+begründen einen ausdrücklichen Verzicht; mögliche spätere Zugriffsergebnisse
+werden nicht als sichere Finanzierung angenommen. Der Payload-Resolver
+übernimmt ausschließlich die exakt gebundene Auswahl. Die nativen Szenarien
+in `tests/maintenance-window/an-open-tab/ai.native.test.ts` prüfen Annahme
+und Verzicht mit erfolgreicher Engine-Anwendung sowie Root-, Executor-,
+Step-, Action-, Options- und Zustandsbindung.
+
 Der Vergleich vollständiger aktueller Encounterzahlungen erhält die aktive
 Breaker-Abdeckung vor weiterem unbekanntem ICE. Eine billigere Überlastung
 verdrängt keinen aktuell zulässigen normalen Gesamtbruch, wenn nur dieser

@@ -6922,6 +6922,8 @@ export function shouldSuppressChronicleEventItem(
     typeof payload.scoreBuildStatus === "string" ||
     payload.normalAdvanceOpenedSourceDefinitionId !== undefined ||
     payload.normalAdvanceOutcomes !== undefined ||
+    payload.tagCreditOpenedSourceDefinitionId !== undefined ||
+    payload.tagCreditStatus !== undefined ||
     payload.normalMaintenanceDrawOpenedSourceDefinitionId !== undefined ||
     payload.normalMaintenanceDrawStatus !== undefined ||
     payload.drawInstallStatus !== undefined ||

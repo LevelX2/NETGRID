@@ -453,6 +453,7 @@ export function resolveAddTagImminentEvent(
   const amount = numberPayload(event, "amount");
   const tagsAdded = Math.max(0, amount - preventedTags);
   state.runner.tags += tagsAdded;
+  recordPendingTagReceipt(state, String(event.payload.source), tagsAdded);
   recordRunnerReceivedTags(state, tagsAdded);
   legalAction.payload = {
     ...(legalAction.payload ?? {}),
@@ -460,6 +461,23 @@ export function resolveAddTagImminentEvent(
     ...(preventedTags > 0 ? { preventedTags } : {}),
     runnerTagsAfter: state.runner.tags,
   };
+}
+
+/** Source-bound mutation result survives prevention and later tag removal. */
+export function recordPendingTagReceipt(
+  state: GameState,
+  source: string,
+  amount: number,
+): void {
+  const pending = state.pendingAddTagContinuation;
+  if (
+    pending?.kind !== "successful_run_tag_credit" ||
+    pending.tagSource !== source
+  )
+    return;
+  if (pending.receivedTags !== undefined)
+    throw Error("tag_receipt_already_resolved");
+  pending.receivedTags = amount;
 }
 
 export function resolveDamageImminentEvent(
