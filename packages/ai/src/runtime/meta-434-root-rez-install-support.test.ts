@@ -85,7 +85,6 @@ function fixture(credits = 10, rootServer: "hq" | "rd" = "hq") {
     .withRezzedCorpIceOnServer("r1", 461)
     .withCorpRemoteRoot(rootServer, ROOT);
   for (const id of [411, 518, 419, ICE, 575]) builder.withCorpCardInHq(id);
-  state.turnSerial = 10;
   state.runner.memoryUsed = 4;
   expect(validateGameState(state)).toMatchObject({ ok: true });
   return state;
