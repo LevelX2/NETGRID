@@ -137,10 +137,16 @@ describe("pairing557 mixed pay and hard-ETR scope (SP-664)", () => {
       liquidCreditsAfterPayment: 3,
       carriesStrengthAcrossIce: false,
     });
+    expect(pump.costs).toEqual([{ credits: 1 }]);
+    expect(pay.costs).toEqual([{ credits: 1 }]);
+    // Paying one pump first still leaves two pumps, the two-credit hard
+    // break and the one-credit tax: six in total, rather than breaking
+    // that cheaper tax as well. The native D153 continuations execute the
+    // same mixed-payment pricing through actual access.
     expect(pureEndRunEncounterPayment(f.input, pump)).toMatchObject({
-      cost: 7,
-      cashCost: 7,
-      liquidCreditsAfterPayment: 2,
+      cost: 6,
+      cashCost: 6,
+      liquidCreditsAfterPayment: 3,
     });
     const p = pureEndRunEncounterPayment(f.input, pay)!;
     expect(completeCurrentEncounterEconomics(f.input, p)).toMatchObject({
