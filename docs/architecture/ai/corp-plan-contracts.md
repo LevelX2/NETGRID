@@ -53,6 +53,15 @@ Schutzverbesserungen dürfen neben einer bereits ausführbaren Scorelinie
 konkurrieren. Kampagnenidentität und konkrete Fortbindung bleiben über
 Defense-Aufbau und Runnerantworten erhalten; jede Fortsetzung wird neu quotiert.
 
+Als eigener aktueller Zweck kann `safekeeping` eine noch nicht vollständig
+finanzierte Agenda in ein nachweislich sichereres vorhandenes Remote auslagern.
+Aktuelle Schutzmittel bleiben gebunden; spätere Advances erzeugen dafür keinen
+Einbaublocker. `hold_safekept_agenda` hält dieselbe Agenda-/Fortkampagne,
+veranlasst gegebenenfalls weiches mehrzügiges Funding und gibt den gewöhnlichen
+Scoreweg erst nach neuer Finanzierungs- und Schutzprüfung frei. Der
+[Sicherungsvertrag](corp-agenda-risk-projection.md#agenda-vorsorglich-sichern-wertung-später-finanzieren)
+führt Zulassung, Priorität, aktuelle Liquiditätsreserve und native Nachweise.
+
 Normale Entwicklungen mit örtlichen Zusatzmarkern verwenden die aktuelle
 `corpAdvancePlanQuote` des Zielservers. Die Engine bestätigt die verbleibenden
 Grundaktionskosten, den noch unverbrauchten Fortanlass und aktive Quellen
@@ -1473,10 +1482,12 @@ Ein für die Wertung vorgesehenes Fort kann bis zum tragfähigen Agendaeinbau
 eine auszahlbare Wirtschaftskarte schützen. Die begrenzte Nutzung eines
 endlichen Pools ist beim [Economy-Owner](#6-corpeconomy) beschrieben. Kurze
 finanzierte Scorefenster werden bereits mit HQ-Verbleib und konkreter
-ICE-/Creditvorbereitung verglichen. Die vorsorgliche Sicherung einer Agenda
-ohne vollständige Scorefinanzierung ist davon zu unterscheiden; der
-[untersuchte Vorschlag](corp-agenda-risk-projection.md#vorschlag-agenda-vorsorglich-sichern-wertung-später-finanzieren)
-beschreibt den noch nicht implementierten Anschluss im bestehenden Scoreprojekt.
+ICE-/Creditvorbereitung verglichen. Daneben kann dasselbe Scoreprojekt eine
+Agenda ohne vollständige Scorefinanzierung vorsorglich in ein nachweislich
+sichereres vorhandenes Fort auslagern. Aktueller Schutz bleibt finanziert;
+`hold_safekept_agenda` und weiches mehrzügiges Funding führen später zur frisch
+zugelassenen Wertung unter derselben Kampagne. Den vollständigen Vertrag führt
+[Agenda vorsorglich sichern](corp-agenda-risk-projection.md#agenda-vorsorglich-sichern-wertung-später-finanzieren).
 Die gegnerische Angriffswahl aufgrund sichtbarer Entwicklungsmarker wird durch
 die bisherige Zugriffsexpositionsbewertung weiterhin nicht vorhergesagt.
 
