@@ -5,6 +5,7 @@ import type {
   PlayerAction,
 } from "@netgrid/shared";
 import type { PendingChoiceResolutionHost } from "./pending-choice-resolution-host";
+import { resumeTagDamageReactions } from "../damage/damage-core";
 
 export function resolveReplacementChoiceAndResume(
   host: PendingChoiceResolutionHost,
@@ -13,6 +14,7 @@ export function resolveReplacementChoiceAndResume(
 ): void {
   const state = host.state;
   host.replacement.resolveReplacementChoice(state, legalAction, playerAction);
+  if (resumeTagDamageReactions(state, legalAction) || state.winner) return;
   resumeAccessDamageIfReady(host, state, legalAction);
   resumeRunStartDamageIfReady(host, state, legalAction);
 }
@@ -31,6 +33,8 @@ export function tryResolveDamageChoice(
       legalAction,
       playerAction,
     );
+    if (resumeTagDamageReactions(state, legalAction) || state.winner)
+      return true;
     if (
       !state.pendingChoice &&
       !state.eventModificationWindow &&
@@ -76,6 +80,8 @@ export function tryResolveDamageChoice(
       legalAction,
       playerAction,
     );
+    if (resumeTagDamageReactions(state, legalAction) || state.winner)
+      return true;
     resumeRunStartDamageIfReady(host, state, legalAction);
     resumeDamageFollowupIfReady(host, state, legalAction);
     resumeAccessDamageIfReady(host, state, legalAction);

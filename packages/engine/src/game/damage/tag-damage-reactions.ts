@@ -1,0 +1,130 @@
+import type { GameState, ImminentEvent, LegalAction } from "@netgrid/shared";
+import {
+  createDamageImminentEvent,
+  damageResolutionId,
+  resolveDamageImminentEvent,
+} from "./damage-event-resolution";
+import { definitionFor, type DamageSummary } from "./damage-runtime-context";
+
+type Reaction = NonNullable<
+  GameState["pendingTagDamageReactions"]
+>["remaining"][number];
+
+function publish(
+  state: GameState,
+  action: LegalAction,
+  reaction: Reaction,
+  summary?: DamageSummary,
+  replaced = false,
+): void {
+  action.resolvedEffects = [
+    ...(action.resolvedEffects ?? []),
+    {
+      effectId: `tag_damage:${state.stateVersion}:${reaction.sourceCardId}:${summary ? "resolved" : "pending"}`,
+      kind: summary ? "damage" : "damage_pending",
+      visibility: "public",
+      side: "runner",
+      sourceCardInstanceId: reaction.sourceCardId,
+      sourceDefinitionId: reaction.sourceDefinitionId,
+      sourceTitle: definitionFor(state, reaction.sourceCardId).title,
+      damageType: reaction.damageType,
+      amount: summary?.amount ?? reaction.amount,
+      reason: replaced
+        ? "first_runner_tag_damage_replaced"
+        : summary
+          ? "first_runner_tag_damage"
+          : "first_runner_tag_damage_pending",
+      ...(summary
+        ? { cardsTrashed: summary.cardsTrashed, flatline: summary.flatline }
+        : {}),
+    },
+  ];
+}
+
+/** Runs between actual tag receipt and its paid continuation. Each copy owns a
+ * separate ordinary damage window; only its completion advances the queue. */
+export function resolveTagDamageReactions(
+  state: GameState,
+  action: LegalAction,
+  openWindow: (
+    state: GameState,
+    event: ImminentEvent,
+    action: LegalAction,
+  ) => boolean,
+): boolean {
+  const pending = state.pendingTagDamageReactions;
+  if (!pending) return false;
+  if (
+    state.pendingChoice ||
+    state.imminentEvent ||
+    state.eventModificationWindow ||
+    state.replacementWindow
+  )
+    return true;
+  if (pending.resolving) {
+    const payload = action.payload ?? {};
+    if (
+      payload.damageResolved !== true &&
+      payload.replacementOutcome !== "replaced"
+    )
+      throw Error("tag_damage_resolution_outcome_missing");
+    const amount = payload.damageResolved === true ? payload.damageAmount : 0;
+    const cardsTrashed =
+      payload.damageResolved === true ? payload.cardsTrashed : 0;
+    if (
+      typeof amount !== "number" ||
+      !Number.isSafeInteger(amount) ||
+      amount < 0 ||
+      typeof cardsTrashed !== "number" ||
+      !Number.isSafeInteger(cardsTrashed) ||
+      cardsTrashed < 0
+    )
+      throw Error("tag_damage_resolution_summary_invalid");
+    publish(
+      state,
+      action,
+      pending.resolving,
+      {
+        damageType: pending.resolving.damageType,
+        amount,
+        cardsTrashed,
+        flatline: payload.flatline === true,
+      },
+      payload.replacementOutcome === "replaced",
+    );
+    delete pending.resolving;
+  }
+  while (pending.remaining.length && !state.winner) {
+    const reaction = pending.remaining.shift()!;
+    const event = createDamageImminentEvent(state, {
+      damageId: damageResolutionId(
+        state,
+        reaction.sourceCardId,
+        "first_runner_tag",
+      ),
+      damageType: reaction.damageType,
+      amount: reaction.amount,
+      source: `scored_agenda:${reaction.sourceCardId}`,
+      randomSource: ["c", reaction.sourceDefinitionId],
+    });
+    event.source = {
+      kind: "card",
+      instanceId: reaction.sourceCardId,
+      definitionId: reaction.sourceDefinitionId,
+    };
+    if (openWindow(state, event, action)) {
+      pending.resolving = reaction;
+      publish(state, action, reaction);
+      return true;
+    }
+    publish(state, action, reaction, resolveDamageImminentEvent(state, event));
+  }
+  delete state.pendingTagDamageReactions;
+  if (state.winner) {
+    // The receipt's suspended work cannot resume after a terminal packet.
+    delete state.pendingAddTagContinuation;
+    delete state.tagAvoidanceDrawFrames;
+    delete state.runnerDrawSequence;
+  }
+  return false;
+}

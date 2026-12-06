@@ -620,6 +620,7 @@ export type ResolvedGameEffectKind =
   | "remove_tags"
   | "bad_publicity"
   | "damage"
+  | "damage_pending"
   | "add_hosted_credits"
   | "take_hosted_credits"
   | "trash_source_when_empty"
@@ -2825,6 +2826,22 @@ export type GameState = {
     turnSerial: number;
     basicAdvanceCount: number;
     continuouslyInstalledCardIds: CardInstanceId[];
+  };
+  /** Actual positive receipt, even when no scored reaction source exists yet. */
+  runnerTagReceiptTurnSerial?: number;
+  pendingTagDamageReactions?: {
+    remaining: Array<{
+      sourceCardId: CardInstanceId;
+      sourceDefinitionId: CardDefinitionId;
+      damageType: "net";
+      amount: number;
+    }>;
+    resolving?: {
+      sourceCardId: CardInstanceId;
+      sourceDefinitionId: CardDefinitionId;
+      damageType: "net";
+      amount: number;
+    };
   };
   /** First maintenance entry is tracked even before a reward agenda is scored. */
   maintenanceEntryThisTurn?: { turnSerial: number; controllers: Side[] };

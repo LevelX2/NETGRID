@@ -40,6 +40,15 @@ export function validateIdentityAbilityUsage(
 
 export function validateTurnState(errors: string[], state: GameState): void {
   validateNormalAdvanceState(errors, state);
+  const receiptSerial = state.runnerTagReceiptTurnSerial;
+  if (
+    receiptSerial !== undefined &&
+    (!Number.isSafeInteger(receiptSerial) ||
+      receiptSerial < 0 ||
+      !Number.isSafeInteger(state.turnSerial) ||
+      receiptSerial > state.turnSerial!)
+  )
+    errors.push("runner_tag_receipt_turn_serial_invalid");
   try {
     requireRunnerTurnRunHistory(state);
   } catch {

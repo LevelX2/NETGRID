@@ -7654,6 +7654,12 @@ function formatChronicleEffect(
       title = phrase(subject, `${amount} Bad Publicity${through} erhalten`);
       chips.push(`+${amount} Bad Publicity`);
       break;
+    case "damage_pending":
+      category = "danger";
+      importance = "important";
+      title = `${sourceTitle}: Dem Runner drohen ${amount} ${damageTypeLabel(stringValue(effect.damageType))}; das Schadensfenster ist offen.`;
+      chips.push("Schadensfenster", ...(sourceTitle ? [sourceTitle] : []));
+      break;
     case "damage":
       category = "danger";
       importance = "critical";

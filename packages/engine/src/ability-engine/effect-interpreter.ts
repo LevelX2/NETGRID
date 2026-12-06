@@ -100,6 +100,7 @@ export function executeCardImplementationEffects(
   };
 
   for (const [localIndex, effect] of effects.entries()) {
+    if (state.winner) break;
     const index = localIndex + (context.effectIndexOffset ?? 0);
     const familyInput = {
       state,
