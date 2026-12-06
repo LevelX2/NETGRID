@@ -623,6 +623,10 @@ function formatSemanticChronicleEvent(
   const publicStackRevealDefinitionId = publicStackToGripReveal
     ? cardDefinitionIdValue(payload.publicRevealDefinitionId)
     : undefined;
+  const publicAccessRevealDefinitionId =
+    actionType === "access_card" && payload.publicRevealKind === "reveal"
+      ? cardDefinitionIdValue(payload.publicRevealDefinitionId)
+      : undefined;
   const hostedCreditsTaken = positiveIntegerValue(payload.hostedCreditsTaken);
   const hostedCreditsAdded = positiveIntegerValue(payload.hostedCreditsAdded);
   const hostedCreditAbility =
@@ -645,6 +649,7 @@ function formatSemanticChronicleEvent(
   const sourceDefinitionId = cardDefinitionIdValue(payload.sourceDefinitionId);
   const cardDefinitionId =
     publicStackRevealDefinitionId ??
+    publicAccessRevealDefinitionId ??
     cardDefinitionIdValue(payload.cardDefinitionId) ??
     sourceDefinitionId ??
     cardDefinitionIdValue(payload.targetCardDefinitionId);
@@ -897,6 +902,12 @@ function formatSemanticChronicleEvent(
     const installPlacement = stringValue(payload.installPlacement);
     if (installPlacement === "ice") titleKey = "event.corpIceInstalled";
     if (installPlacement === "root") titleKey = "event.corpRootInstalled";
+  } else if (
+    actionType === "install_card" &&
+    actor === "runner" &&
+    payload.hiddenRunnerResourceInstall === true
+  ) {
+    titleKey = "event.hiddenRunnerResourceInstalled";
   } else if (actionType === "advance_card" && actor === "corp") {
     const placement = stringValue(payload.installPlacement);
     const hiddenCard =
@@ -1086,6 +1097,7 @@ function formatSemanticChronicleEvent(
           socialEngineeringPresentation?.visibility === "public" ||
           publiclyRevealedTraceResult ||
           publicStackToGripReveal ||
+          publicAccessRevealDefinitionId !== undefined ||
           temporaryEncounterChosen ||
           temporaryEncounterDeclined
         ? "public"
@@ -3667,6 +3679,17 @@ export function formatChronicleEvent(
               context.cardPresentationsById,
             ),
           );
+        } else if (
+          actor === "runner" &&
+          payload.hiddenRunnerResourceInstall === true
+        ) {
+          category = "hidden";
+          visibility = "redacted";
+          title = phrase(
+            subject,
+            `eine verdeckte Ressource installiert${installSuffix}`,
+          );
+          chips.push("Verdeckt", "Ressource", ...(installEffect?.chips ?? []));
         } else if (actor === "corp" && (redactedKind || !cardTitle)) {
           category = "hidden";
           visibility = "redacted";
@@ -5676,9 +5699,15 @@ function formatSemanticChronicleEffect(
     kind === "damage" &&
     event.publicPayload.damageResolved === true &&
     (sourceExplicitlyRevealed || sourcePubliclyNamedByAccess);
-  const visibility = publiclyRevealedDamage
-    ? "public"
-    : chronicleEffectVisibility(effect, side);
+  const publiclyRevealedAccessTags =
+    kind === "add_tags" &&
+    effect.reason === "access_effect" &&
+    numberValue(event.publicPayload.tagsAdded) !== undefined &&
+    (sourceExplicitlyRevealed || sourcePubliclyNamedByAccess);
+  const visibility =
+    publiclyRevealedDamage || publiclyRevealedAccessTags
+      ? "public"
+      : chronicleEffectVisibility(effect, side);
   if (visibility === "public" && kind === "prohibit_server_run") {
     if (
       sourceDefinitionId === undefined ||
@@ -6081,7 +6110,7 @@ export function formatChronicleEffectItems(
         translate &&
         isAdvancementPlacementEffect(effect) &&
         (payload.advancementCounterChoiceResolved === true ||
-          payload.normalAdvanceStatus === "paid")
+          payload.normalAdvanceOutcomes !== undefined)
       ) &&
       !(
         shownRunStartServer !== undefined &&
@@ -6866,6 +6895,12 @@ export function shouldSuppressChronicleEventItem(
   const payload = event.publicPayload ?? {};
   const actionType = stringValue(payload.actionType) ?? event.type;
   if (
+    payload.corpRdReorderDrawResolved === true ||
+    payload.corpRdReorderDrawPending === true ||
+    payload.creditAccessReplacementChoiceOpened === true ||
+    payload.creditAccessReplacementDeclined === true ||
+    (payload.accessReplacement === "optional_runner_gain_credits" &&
+      payload.accessSkipped === true) ||
     payload.traceBoostDecision !== undefined ||
     payload.traceBoostOfferedSourceDefinitionId !== undefined ||
     payload.hostedCreditWithdrawal !== undefined ||
@@ -6874,7 +6909,7 @@ export function shouldSuppressChronicleEventItem(
     typeof payload.upgradeBuildStatus === "string" ||
     typeof payload.scoreBuildStatus === "string" ||
     payload.normalAdvanceOpenedSourceDefinitionId !== undefined ||
-    payload.normalAdvanceStatus !== undefined ||
+    payload.normalAdvanceOutcomes !== undefined ||
     payload.normalMaintenanceDrawOpenedSourceDefinitionId !== undefined ||
     payload.normalMaintenanceDrawStatus !== undefined ||
     payload.drawInstallStatus !== undefined ||
@@ -6921,6 +6956,9 @@ export function shouldSuppressChronicleEventItem(
       payload.rezSubtypeChosen === true ||
       payload.rezSubtypeChoiceOpened === true ||
       typeof payload.runStartExposePaid === "boolean" ||
+      typeof payload.accessRecoveryUsed === "boolean" ||
+      payload.accessRecoverySelectionStarted === true ||
+      payload.hiddenZoneAction === "archives_bottom" ||
       payload.runStartExposeChoice === true ||
       typeof payload.conditionalAccessBonusApplied === "boolean" ||
       payload.creditGainReplacement !== undefined
