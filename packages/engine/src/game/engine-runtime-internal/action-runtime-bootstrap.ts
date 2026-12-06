@@ -3,7 +3,6 @@ import { handleRezActionExecution } from "../rez/rez-action-execution";
 import { handleBoardStateActionExecution } from "../board/board-state-action-execution";
 import { resolvePendingChoice } from "../choices/pending-choice-resolution";
 import { resumeHqUpgradeInstall } from "../install/hq-upgrade-install-sequence";
-import { installCard } from "../install/install-card";
 import { rezCard } from "../rez/rez-card";
 import * as runtimePorts from "./runtime-port-bindings";
 import {
