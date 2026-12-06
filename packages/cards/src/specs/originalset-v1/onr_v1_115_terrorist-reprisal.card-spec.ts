@@ -12,6 +12,13 @@ export const cardSpec = {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
       "Play only if the Corp scored any Black Ops agendas during its last turn. The Corp discards five cards at random.",
+    localizations: {
+      de: {
+        title: "Die Quittung kommt",
+        rulesText:
+          "Spiele diese Karte nur, wenn die Korp in ihrem letzten Zug eine Black-Ops-Agenda gewertet hat.\nDie Korp wirft zufällig fünf Karten ab.",
+      },
+    },
   },
   rules: {
     schemaVersion: "card-rules-v1",

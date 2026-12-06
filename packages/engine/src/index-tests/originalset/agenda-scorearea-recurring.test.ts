@@ -3384,7 +3384,7 @@ describe("Originalset Spotcheck 2026-05-16 Resource/Agenda ScoreArea hardening",
         action.payload?.cardId === traumaTeamId &&
         action.payload?.cardImplementationAbility === "activated",
     );
-    expect(addCounterAction?.label).toBe("Trauma-Counter hinzufügen");
+    expect(addCounterAction?.label).toBe("Add a Trauma counter");
     state = apply(
       state,
       "runner",

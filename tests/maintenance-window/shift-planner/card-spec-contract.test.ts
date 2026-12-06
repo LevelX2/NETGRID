@@ -6,11 +6,11 @@ it("registers the approved bilingual nonunique Node and exact Studio revision th
   expect(() => assertCardSpecContract(cardSpec)).not.toThrow();
   expect(cardSpec.identity).toMatchObject({
     cardDefinitionId: 683,
-    title: "Shift Planner",
+    title: "Tessa Ried, Dispatch",
     side: "corp",
     cardType: "asset",
   });
-  expect(cardSpec.text.localizations.de.title).toBe("Schichtplaner");
+  expect(cardSpec.text.localizations.de.title).toBe("Tessa Ried, Disposition");
   expect(cardSpec.engine.characteristics.numeric).toMatchObject({
     rezCost: 1,
     trashCost: 3,

@@ -15,6 +15,7 @@ import { projectHqInstallRezOptionQuote } from "../payment";
 import { isBlindTraceProfile } from "../trace/trace-rules-profile";
 import { corpPrintedSubroutineFollowupQuote } from "./printed-subroutine-followup-quote";
 import { runnerProgramTrashQuote } from "./runner-program-trash-quote";
+import { corpIceInstallChoiceQuote } from "./corp-ice-install-choice-quote";
 
 export function visibleChoice(
   state: GameState,
@@ -57,6 +58,13 @@ export function visibleChoice(
             },
           }
         : {}),
+      ...(choice.runnerRunStartExposure
+        ? {
+            runnerRunStartExposure: structuredClone(
+              choice.runnerRunStartExposure,
+            ),
+          }
+        : {}),
       ...(choice.corpStartDrawQuote
         ? { corpStartDrawQuote: { ...choice.corpStartDrawQuote } }
         : {}),
@@ -84,6 +92,12 @@ export function visibleChoice(
                     : {}),
       kind: choice.kind,
       options: choice.options.map((option) => {
+        const iceInstallQuote = corpIceInstallChoiceQuote(
+          state,
+          choice,
+          option,
+          actorView.legalActions,
+        );
         const programTrashQuote = runnerProgramTrashQuote(
           state,
           choice,
@@ -106,6 +120,7 @@ export function visibleChoice(
         const value = visibleChoiceOptionValue(state, choice, option);
         return {
           id: option.id,
+          ...(iceInstallQuote ? { corpIceInstallQuote: iceInstallQuote } : {}),
           ...(programTrashQuote
             ? { runnerProgramTrashQuote: programTrashQuote }
             : {}),

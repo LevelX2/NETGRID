@@ -171,7 +171,7 @@ describe("Maintenance Window action languages", () => {
     },
   );
 
-  it("uses the UI language for Priority Relay's real engine offer without changing it", () => {
+  it("uses the UI language for Helix R-4's real engine offer without changing it", () => {
     let state = createGameAfterSetup({
       seed: "priority-relay-action-language",
       runnerDeck: ONR_V1_1_2K_RUNNER_DECK,
@@ -195,12 +195,12 @@ describe("Maintenance Window action languages", () => {
         entry.type === "activated_card_ability" && entry.source === relayId,
     );
     if (!action)
-      throw new Error("Priority Relay's credit action was not offered");
+      throw new Error("Helix R-4's credit action was not offered");
     const original = structuredClone(view);
     for (const [locale, list, menu] of [
-      ["de", "Vorrangrelais: Erhalte 2 Credits", "Erhalte 2 Credits"],
-      ["en", "Priority Relay: Gain 2 credits", "Gain 2 credits"],
-      ["fr", "Priority Relay : Gagner 2 crédits", "Gagner 2 crédits"],
+      ["de", "Helix R-4: Erhalte 2 Credits", "Erhalte 2 Credits"],
+      ["en", "Helix R-4: Gain 2 credits", "Gain 2 credits"],
+      ["fr", "Helix R-4 : Gagner 2 crédits", "Gagner 2 crédits"],
     ] as const) {
       expect(actionButtonLabel(action, undefined, locale)).toBe(list);
       expect(boardCardActionLabel(view, action, undefined, locale)).toBe(menu);

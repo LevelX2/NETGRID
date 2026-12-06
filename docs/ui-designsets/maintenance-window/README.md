@@ -54,10 +54,10 @@ Vergrößerungen entfallen. Der vollständige Satz berücksichtigt Fettdruck,
 Symbole und kleine Hinweise und scheitert unter der Mindestschrift von
 28 Pixeln sichtbar mit `RULE_TEXT_EXCEEDS_FRAME`. Den aktuellen Profilvertrag
 führen die [Typkartenprofile](../maintenance-window-studio/type-card-previews.md).
-Für die normalen DE-/EN-Drucke von Vorrangrelais / Priority Relay (671) gilt
+Für die normalen DE-/EN-Drucke von Helix R-4 / Helix R-4 (671) gilt
 die Nutzerfreigabe vom 03.12.2026: feste 23,5 Pixel und das unverkleinerte
 Bildfenster. Der vollständige Text muss in dieses feste Profil passen.
-Prototypenwerk (721) verwendet im unveränderten Node-Fenster Arial Narrow;
+Kern & Söhne (721) verwendet im unveränderten Node-Fenster Arial Narrow;
 der vollständige freigegebene Text erreicht 28,5 Pixel auf Deutsch und
 29 Pixel auf Englisch.
 
@@ -95,8 +95,8 @@ Beiger Hintergrund bis zum linken und unteren Innenrand und eine offene
 Unterkante ersetzen die gleichmäßige gemusterte Umrandung. Alle Sets und
 Sprachen nutzen diese gemeinsame Quelle.
 
-Die sieben Wartungsfenster-Operations sind in DE/EN neu gesetzt. Die
-Motive bleiben erhalten. Systempflege besitzt mehr reale Bildumgebung um
+Die elf Wartungsfenster-Operations sind in DE/EN neu gesetzt. Die
+Motive bleiben erhalten. Einmal durchwischen besitzt mehr reale Bildumgebung um
 den vollständigen Kopf und erhält für beide Modi gemessenen zusätzlichen
 Textraum. Reproduzierbar mit
 `node --import tsx scripts/render-maintenance-window-operations.mjs`.
@@ -116,9 +116,9 @@ beträgt 580 Pixel. Das helle Textfenster bleibt frei von Leiterbahnen.
 Querträger, oberer Panelrand und seitliche Anschlüsse folgen der gemessenen
 Bild-/Textgrenze auch bei erweitertem Regelraum. Die bestehenden Symbole und
 die Lesbarkeitsmarke von 28 Pixeln bleiben erhalten; die ausdrücklich
-freigegebene Vorrangrelais-Fassung verwendet das oben beschriebene feste Profil.
+freigegebene Helix R-4-Fassung verwendet das oben beschriebene feste Profil.
 
-Alle sechs aktuellen Wartungsfenster-Nodes sind als vollständige deutsche
+Alle zehn aktuellen Wartungsfenster-Nodes sind als vollständige deutsche
 und englische Kartenbilder neu gesetzt und visuell geprüft. Die gemeinsame
 Renderquelle bindet das neue Rahmenmodul in ihren Quellenhash ein.
 

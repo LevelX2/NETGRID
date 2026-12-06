@@ -15,16 +15,16 @@ export const cardSpec = {
   text: {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
-      "*Do 2 Net damage. *End the run. Pay [X], above the rez cost, when you rez Digiconda. X is Digiconda 's strength, and X cannot be greater than 6.",
+      "*Do 2 Net damage.\n*End the run.\n\nPay [X], above the rez cost, when you rez Digiconda. X is Digiconda's strength, and X cannot be greater than 6.",
     capabilityText: [
-      { capabilityKey: variableRezX, actionLabel: "X für Rezzen wählen" },
+      { capabilityKey: variableRezX, actionLabel: "Choose X for rez" },
       {
         capabilityKey: netDamageSubroutine,
-        actionLabel: "2 Net Damage verursachen",
+        actionLabel: "Do 2 net damage",
       },
       {
         capabilityKey: endTheRunSubroutine,
-        actionLabel: "Run beenden",
+        actionLabel: "End the run",
       },
     ],
     localizations: {

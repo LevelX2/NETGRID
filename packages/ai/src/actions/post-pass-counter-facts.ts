@@ -1,9 +1,8 @@
-import {
-  canonicalCapabilityId,
-  planningCardByDefinitionId,
-} from "@netgrid/cards/planning";
+import { canonicalCapabilityId } from "@netgrid/cards/planning";
 import type { AiDecisionInput, LegalAction } from "@netgrid/shared";
 import { actionMatchesCurrentDecision } from "./current-legal-action";
+import { inputAfterRunnerRunAction } from "./runner-run-action-quote";
+import { postPassCounterProfile } from "../run-analysis/post-pass-counter-profile";
 
 /** Current side-safe Engine facts, not an investment or action recommendation. */
 export function currentPostPassCounterFacts(
@@ -15,10 +14,7 @@ export function currentPostPassCounterFacts(
   const source = input.playerView.own.rig?.find(
     (c) => c.instanceId === action.source,
   );
-  const mechanic = source?.definitionId
-    ? planningCardByDefinitionId(source.definitionId)?.engine
-        .runnerUtilityLongtail
-    : undefined;
+  const mechanic = postPassCounterProfile(source?.definitionId);
   const target = input.playerView.servers
     .flatMap((s) => s.ice)
     .find((c) => c.instanceId === payload?.targetIceId);
@@ -55,15 +51,25 @@ export function currentPostPassCounterFacts(
     action.costs[0]!.credits !== mechanic.cost.amount ||
     payload.paymentAmount !== mechanic.cost.amount ||
     payload.addedCounterAmount !== mechanic.amount ||
-    !Number.isSafeInteger(payload.iceStrengthBefore) ||
-    !Number.isSafeInteger(payload.iceStrengthAfter)
+    !Number.isSafeInteger(payload.iceStrengthBefore)
   )
     return undefined;
+  const transition = inputAfterRunnerRunAction(input, action);
+  if (!transition || transition.quote.price !== mechanic.cost.amount)
+    throw new Error("post_pass_counter_run_quote_missing");
+  if (
+    transition.quote.complete &&
+    !Number.isSafeInteger(payload.iceStrengthAfter)
+  )
+    throw new Error("post_pass_counter_strength_outcome_missing");
   return {
     source,
     target,
     creditCost: mechanic.cost.amount,
-    strengthReduction:
-      Number(payload.iceStrengthBefore) - Number(payload.iceStrengthAfter),
+    quote: transition.quote,
+    afterInput: transition.after,
+    strengthReduction: transition.quote.complete
+      ? Number(payload.iceStrengthBefore) - Number(payload.iceStrengthAfter)
+      : undefined,
   };
 }

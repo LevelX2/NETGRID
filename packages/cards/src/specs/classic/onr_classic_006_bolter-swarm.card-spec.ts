@@ -11,7 +11,7 @@ export const cardSpec = {
   text: {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
-      "*Do 4 Net damage. *Runner cannot break any subroutines on the next piece of ice encountered during this run. If Runner has used a noisy icebreaker during this run, the cost to rez Bolter Swarm is reduced by [5].",
+      "*Do 4 Net damage.\n*Runner cannot break any subroutines on the next piece of ice encountered during this run.\n\nIf Runner has used a noisy icebreaker during this run, the cost to rez Bolter Swarm is reduced by [5].",
     localizations: {
       de: {
         title: "Bolter-Schwarm",

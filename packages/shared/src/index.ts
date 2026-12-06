@@ -1,3 +1,30 @@
+export type { RunnerRunContinuationBoard } from "./runner-run-continuation-board";
+export type { RunnerPreEncounterInstallQuote } from "./runner-pre-encounter-install-quote";
+export type {
+  RunnerPrivateRdOrderQuote,
+  RunnerPrivateRdOrderOutcome,
+  RunnerKnownAccessTree,
+  RunnerKnownAccessOutcome,
+} from "./runner-private-rd-order-quote";
+export type { ConditionalIcebreakerStrengthQuote } from "./conditional-icebreaker-strength-quote";
+export type { RunnerDrawTaxQuote } from "./runner-draw-tax-quote";
+import type { RunnerRunActionQuote } from "./runner-run-action-quote";
+export type { RunnerRunActionQuote } from "./runner-run-action-quote";
+import type { RunnerPostPassCounterPreparation } from "./runner-post-pass-counter-preparation";
+export type { RunnerPostPassCounterPreparation } from "./runner-post-pass-counter-preparation";
+import type { RunnerPostPassDerezQuote } from "./runner-post-pass-derez-quote";
+import type { CorpInstalledDrawQuote } from "./corp-installed-draw-quote";
+export type { CorpInstalledDrawQuote } from "./corp-installed-draw-quote";
+import type { CorpScoreCreditGainQuote } from "./corp-score-credit-gain-quote";
+export type { CorpScoreCreditGainQuote } from "./corp-score-credit-gain-quote";
+export type {
+  CorpAccessRecoveryQuote,
+  CorpArchivesRecyclingBudget,
+} from "./corp-access-recovery-quote";
+export type {
+  RunnerPostPassDerezQuote,
+  RunnerPostPassDerezOutcome,
+} from "./runner-post-pass-derez-quote";
 import type { RunnerProgramTrashQuote } from "./runner-program-trash-quote";
 export {
   CORP_ACTION_RISK_VERSION,
@@ -11,6 +38,7 @@ export {
 } from "./corp-agenda-install-risk";
 export type { RunnerProgramTrashQuote } from "./runner-program-trash-quote";
 export type { CorpIceRezDerezDiscount } from "./corp-ice-rez-payment";
+export type { CorpRezStateCostQuote } from "./corp-rez-state-cost-quote";
 export type {
   CorpRootRezPreparationQuote,
   CorpRootRezPreparationReceiver,
@@ -929,6 +957,8 @@ export function isCanonicalCapabilityId(
   return typeof value === "number" && Number.isSafeInteger(value) && value > 0;
 }
 
+export type { RunEncounterStrengthEffect } from "./run-encounter-projection-quote";
+
 export type AbilityRef = {
   sourceCardInstanceId: CardInstanceId;
   sourceAbilityId: CanonicalCapabilityId;
@@ -1144,6 +1174,7 @@ export type ChoicePresentationKey =
   | "generic_bid_amount"
   | "classic_runner_bid_without_base_link"
   | "generic_confirm"
+  | "run_start_exposure"
   | "generic_select_cards"
   | "corp_draw_extra_then_bottom_one"
   | "scored_agenda_hq_shuffle_credits"
@@ -1408,12 +1439,31 @@ export type VisibleChoiceOption = ChoiceOption & {
   runnerProgramTrashQuote?: RunnerProgramTrashQuote;
   card?: VisibleCard;
   hqInstallRezOptionQuote?: CorpOptionalRezChoiceQuote;
+  corpIceInstallQuote?: CorpIceInstallChoiceQuote;
   /** Public mode effects for UI presentation, without execution bindings. */
   subroutineModePresentation?: {
     subroutineIndex: number;
     costs: readonly MaintenanceEntryCostDefinition[];
     subroutine: VisibleEffectiveSubroutine;
   };
+};
+
+/** Actor-private current choice binding for the same post-install facts used
+ * by ordinary ICE installations. Projection contains only postInstall fields,
+ * never a hypothetical LegalAction or a promise of future affordability. */
+export type CorpIceInstallChoiceQuote = {
+  schemaVersion: 1;
+  actionId: string;
+  stateVersion: number;
+  choiceId: string;
+  optionId: string;
+  sourceCardInstanceId: CardInstanceId;
+  sourceDefinitionId: CardDefinitionId;
+  cardId: CardInstanceId;
+  definitionId: CardDefinitionId;
+  targetServerId: ServerId;
+  installCredits: number;
+  projection: LegalActionPayload;
 };
 
 export type AdvancementDistributionParameters = {
@@ -1459,6 +1509,7 @@ export type ChoiceRequest = {
   sourceCardDefinitionId?: CardDefinitionId;
   continuation?: ChoiceContinuation;
   prompt: string;
+  runnerRunStartExposure?: import("./runner-run-start-exposure").RunnerRunStartExposureQuote;
   presentationKey?: ChoicePresentationKey;
   kind: ChoiceKind;
   options: ChoiceOption[];
@@ -2617,12 +2668,7 @@ export type TagAvoidanceDrawFrame = {
   parentTagContinuation?: PendingAddTagContinuation;
 };
 
-export type CorpDrawContinuation =
-  | {
-      kind: "corp_hand_archive";
-      sourceCardId: CardInstanceId;
-      sourceDefinitionId: CardDefinitionId;
-    }
+export type CardEffectDrawContinuation =
   | {
       kind: "card_effect_on_play";
       sourceCardId: CardInstanceId;
@@ -2630,6 +2676,7 @@ export type CorpDrawContinuation =
       drawEffectIndex: number;
       nextEffectIndex: number;
       creditGainOrdinal: number;
+      originalActionPayload: LegalActionPayload;
     }
   | {
       kind: "card_effect_activated";
@@ -2640,6 +2687,14 @@ export type CorpDrawContinuation =
       nextEffectIndex: number;
       creditGainOrdinal: number;
       originalActionPayload: LegalActionPayload;
+    };
+
+export type CorpDrawContinuation =
+  | CardEffectDrawContinuation
+  | {
+      kind: "corp_hand_archive";
+      sourceCardId: CardInstanceId;
+      sourceDefinitionId: CardDefinitionId;
     }
   | {
       kind: "corporate_shuffle_hq_to_rd";
@@ -2880,6 +2935,8 @@ export type GameState = {
     turnSerial: number;
     serverId: Exclude<ServerId, "new_remote">;
     targetCardId: CardInstanceId;
+    /** Optional advance-menu decision, valid until an intervening choice or reaction. */
+    selectedSourceCardIds?: CardInstanceId[];
     remaining: Array<{
       sourceCardId: CardInstanceId;
       sourceDefinitionId: CardDefinitionId;
@@ -3153,6 +3210,8 @@ export type GameState = {
     >;
   };
   pendingCorpDraw?: CorpDrawTransaction;
+  /** Ordered card effects resume only after the actual Runner draw and its choices. */
+  pendingCardEffectDrawContinuation?: CardEffectDrawContinuation;
   runnerDrawSequence?: RunnerDrawSequence;
   imminentEvent?: ImminentEvent;
   temporaryProgramInstallReturns?: TemporaryProgramInstallReturn[];
@@ -3431,12 +3490,28 @@ export type RunnerProgramSwapQuote = {
 };
 
 export type LegalAction = EncounterActionTargets & {
+  runnerDrawTaxQuote?: import("./runner-draw-tax-quote").RunnerDrawTaxQuote;
+  normalAdvanceOutcomes?: Array<{
+    sourceDefinitionId: CardDefinitionId;
+    status: "paid" | "declined";
+    paidCredits: number;
+    placementEffectId?: string;
+  }>;
   runnerEncounterIceStrengthQuote?: import("./runner-encounter-ice-strength-quote").RunnerEncounterIceStrengthQuote;
   runnerProgramSwapQuote?: RunnerProgramSwapQuote;
   corpIceRezReservePreparationQuote?: import("./corp-ice-rez-payment").CorpIceRezReservePreparationQuote;
   corpIceRezPaymentQuote?: import("./corp-ice-rez-payment").CorpIceRezPaymentQuote;
+  corpRezStateCostQuote?: import("./corp-rez-state-cost-quote").CorpRezStateCostQuote;
+  runEncounterProjectionQuote?: import("./run-encounter-projection-quote").RunEncounterProjectionQuote;
+  runnerActivatedDrawQuote?: import("./runner-activated-draw-quote").RunnerActivatedDrawQuote;
   runnerMaintenanceHandRepairQuote?: RunnerMaintenanceHandRepairQuote;
+  runnerPostPassDerezQuote?: RunnerPostPassDerezQuote;
+  runnerPreEncounterInstallQuote?: import("./runner-pre-encounter-install-quote").RunnerPreEncounterInstallQuote;
+  runnerPrivateRdOrderQuote?: import("./runner-private-rd-order-quote").RunnerPrivateRdOrderQuote;
+  runnerRunActionQuote?: RunnerRunActionQuote;
   /** Corp-private current access cost projection; never a public offer field. */
+  corpRootToHqQuote?: import("./corp-root-to-hq-quote").CorpRootToHqQuote;
+  corpAccessRecoveryQuote?: import("./corp-access-recovery-quote").CorpAccessRecoveryQuote;
   corpMaintenanceAccessQuote?: import("./maintenance-access-quote").CorpMaintenanceAccessQuote;
   corpMaintenancePreparationQuote?: import("./maintenance-preparation-quote").CorpMaintenancePreparationQuote;
   runnerPrepaidRunQuote?: import("./runner-prepaid-run-quote").RunnerPrepaidRunQuote;
@@ -3695,6 +3770,9 @@ export type CorpZoneTransitionProjection = {
   netRdDelta: number;
   netRdConsumption: number;
   visibleDrawReplacementSourceCount: number;
+  /** Required lower bound after all preceding deterministic effects. */
+  mandatoryBaseDrawCountAfter: number;
+  mandatoryVirusDrawCountAfter: number;
 };
 
 export type LegalActionPayload = Record<string, string | number | boolean> &
@@ -3750,6 +3828,8 @@ export type LegalActionPayload = Record<string, string | number | boolean> &
     corpZoneTransitionProjectionNetRdDelta?: number;
     corpZoneTransitionProjectionNetRdConsumption?: number;
     corpZoneTransitionProjectionVisibleDrawReplacementSourceCount?: number;
+    corpZoneTransitionProjectionMandatoryBaseDrawCountAfter?: number;
+    corpZoneTransitionProjectionMandatoryVirusDrawCountAfter?: number;
     /**
      * Engine-certified actor-private quote for an action that transfers the
      * Runner's currently eligible agenda points to the Corp.
@@ -4246,14 +4326,20 @@ export type VisibleConditionalEncounterEffect =
       maxStrengthBonus: number;
     };
 
+/** Public geometry bound to the quoted ICE, without hidden outer ICE identities. */
+export type IceEncounterGeometry =
+  | { kind: "installed"; outerIceCount: number }
+  | { kind: "temporary" };
+
 export type VisibleEffectiveIceRunQuote = {
+  conditionalIcebreakerStrength?: import("./conditional-icebreaker-strength-quote").ConditionalIcebreakerStrengthQuote;
   /** Exact current-encounter rule, never carried into a later encounter. */
   runnerStrengthReductionsIgnored?: true;
   iceInstanceId: CardInstanceId;
   iceDefinitionId: CardDefinitionId;
   effectiveStrength: number;
-  /** Public current fort geometry; unrezzed and maintained outer ICE still count. */
-  outerIceCount?: number;
+  /** Unrezzed and maintained outer ICE count; temporary encounters have no installed position. */
+  iceGeometry?: IceEncounterGeometry;
   /** Public current-board strength with encounter-only modifiers applied; no lifecycle simulation. */
   encounterStrength?: number;
   subroutines: VisibleEffectiveSubroutine[];
@@ -5372,6 +5458,9 @@ export type VisibleCard = {
    * it differs from strength; absence means unchanged strength. Retains hosted,
    * counter, turn and run modifiers; known installed Runner programs only. */
   strengthAfterEncounter?: number;
+  /** Current conditional encounter contribution, included in strength.
+   * Explicit zero when the public rig contains a conditional strength source. */
+  conditionalEncounterStrength?: number;
   /** Explicit run-scoped state for breakers with a run-start random strength. */
   randomRunStrengthState?: VisibleRunStartRandomStrengthState;
   agendaPoints?: number;
@@ -5629,6 +5718,10 @@ export type PlayerView = {
     baseCount: number;
     virusDrawCount: number;
   };
+  /** Corp-only installed draw functions, assuming the source is operational. */
+  corpInstalledDrawQuotes?: CorpInstalledDrawQuote[];
+  corpScoreCreditGainQuotes?: CorpScoreCreditGainQuote[];
+  runnerPostPassCounterPreparations?: RunnerPostPassCounterPreparation[];
   /** Present only in the Corp's own PlayerView; never a Runner-information surface. */
   corpPunishRouteQuoteSet?: CorpPunishRouteQuoteSet;
   run?: {
@@ -7843,7 +7936,9 @@ function isAiTurnPlanningAgendaComparison(value: unknown): boolean {
         ].every(
           (field) =>
             typeof line[field] === "number" && Number.isFinite(line[field]),
-        ) && (line.windowRisk === undefined || isAiAgendaWindowRiskDebug(line.windowRisk))
+        ) &&
+        (line.windowRisk === undefined ||
+          isAiAgendaWindowRiskDebug(line.windowRisk))
       );
     })
   );
@@ -7852,34 +7947,84 @@ function isAiTurnPlanningAgendaComparison(value: unknown): boolean {
 function isAiAgendaWindowRiskDebug(value: unknown): boolean {
   if (!value || typeof value !== "object" || Array.isArray(value)) return false;
   const risk = value as Record<string, unknown>;
-  if (!hasOnlyAiPlanFirstFields(risk, [
-    "knowledge", "stateVersion", "horizon", "maximumAccessiblePoints", "conditionalPointExposure",
-    "terminalAccessPossible", "runnerClicks", "runnerCredits", "reservedScoreCredits",
-    "jointRezCredits", "servers", "uncertainties", "reason",
-  ]) || !Number.isSafeInteger(risk.stateVersion) || Number(risk.stateVersion) < 0)
+  if (
+    !hasOnlyAiPlanFirstFields(risk, [
+      "knowledge",
+      "stateVersion",
+      "horizon",
+      "maximumAccessiblePoints",
+      "conditionalPointExposure",
+      "terminalAccessPossible",
+      "runnerClicks",
+      "runnerCredits",
+      "reservedScoreCredits",
+      "jointRezCredits",
+      "servers",
+      "uncertainties",
+      "reason",
+    ]) ||
+    !Number.isSafeInteger(risk.stateVersion) ||
+    Number(risk.stateVersion) < 0
+  )
     return false;
   if (risk.knowledge === "unknown") return typeof risk.reason === "string";
-  return risk.knowledge === "known" && risk.horizon === "next_runner_turn" &&
-    ["maximumAccessiblePoints", "conditionalPointExposure", "runnerClicks", "runnerCredits",
-      "reservedScoreCredits", "jointRezCredits"].every((field) =>
-        typeof risk[field] === "number" && Number.isFinite(risk[field]) && Number(risk[field]) >= 0) &&
+  return (
+    risk.knowledge === "known" &&
+    risk.horizon === "next_runner_turn" &&
+    [
+      "maximumAccessiblePoints",
+      "conditionalPointExposure",
+      "runnerClicks",
+      "runnerCredits",
+      "reservedScoreCredits",
+      "jointRezCredits",
+    ].every(
+      (field) =>
+        typeof risk[field] === "number" &&
+        Number.isFinite(risk[field]) &&
+        Number(risk[field]) >= 0,
+    ) &&
     typeof risk.terminalAccessPossible === "boolean" &&
-    Array.isArray(risk.uncertainties) && risk.uncertainties.every((item) => typeof item === "string") &&
-    Array.isArray(risk.servers) && risk.servers.every((entry) => {
-      if (!entry || typeof entry !== "object" || Array.isArray(entry)) return false;
+    Array.isArray(risk.uncertainties) &&
+    risk.uncertainties.every((item) => typeof item === "string") &&
+    Array.isArray(risk.servers) &&
+    risk.servers.every((entry) => {
+      if (!entry || typeof entry !== "object" || Array.isArray(entry))
+        return false;
       const server = entry as Record<string, unknown>;
-      if (!hasOnlyAiPlanFirstFields(server, ["serverId", "accessProbability", "conditionalExpectedPoints", "maximumPoints"]) ||
-          typeof server.serverId !== "string" ||
-          !["conditionalExpectedPoints", "maximumPoints"].every((field) => typeof server[field] === "number" &&
-            Number.isFinite(server[field]) && Number(server[field]) >= 0)) return false;
-      if (!server.accessProbability || typeof server.accessProbability !== "object" || Array.isArray(server.accessProbability))
+      if (
+        !hasOnlyAiPlanFirstFields(server, [
+          "serverId",
+          "accessProbability",
+          "conditionalExpectedPoints",
+          "maximumPoints",
+        ]) ||
+        typeof server.serverId !== "string" ||
+        !["conditionalExpectedPoints", "maximumPoints"].every(
+          (field) =>
+            typeof server[field] === "number" &&
+            Number.isFinite(server[field]) &&
+            Number(server[field]) >= 0,
+        )
+      )
+        return false;
+      if (
+        !server.accessProbability ||
+        typeof server.accessProbability !== "object" ||
+        Array.isArray(server.accessProbability)
+      )
         return false;
       const probability = server.accessProbability as Record<string, unknown>;
-      return hasOnlyAiPlanFirstFields(probability, ["numerator", "denominator"]) &&
-        Number.isSafeInteger(probability.numerator) && Number.isSafeInteger(probability.denominator) &&
-        Number(probability.numerator) >= 0 && Number(probability.denominator) > 0 &&
-        Number(probability.numerator) <= Number(probability.denominator);
-    });
+      return (
+        hasOnlyAiPlanFirstFields(probability, ["numerator", "denominator"]) &&
+        Number.isSafeInteger(probability.numerator) &&
+        Number.isSafeInteger(probability.denominator) &&
+        Number(probability.numerator) >= 0 &&
+        Number(probability.denominator) > 0 &&
+        Number(probability.numerator) <= Number(probability.denominator)
+      );
+    })
+  );
 }
 
 function isAiTurnPlanningDebugHead(value: unknown): boolean {
@@ -7913,9 +8058,13 @@ function isAiTurnPlanningDebugHead(value: unknown): boolean {
     ].every((field) => typeof candidate[field] === "string") &&
     (candidate.executorPlanInstanceId === undefined ||
       typeof candidate.executorPlanInstanceId === "string") &&
-    (candidate.scoreWindow === undefined || candidate.scoreWindow === "same_turn_closeout" || candidate.scoreWindow === "after_runner_response") &&
-    (candidate.ownsCurrentTurnScoreBudget === undefined || candidate.ownsCurrentTurnScoreBudget === true) &&
-    (candidate.currentObservationQuote === undefined || candidate.currentObservationQuote === true) &&
+    (candidate.scoreWindow === undefined ||
+      candidate.scoreWindow === "same_turn_closeout" ||
+      candidate.scoreWindow === "after_runner_response") &&
+    (candidate.ownsCurrentTurnScoreBudget === undefined ||
+      candidate.ownsCurrentTurnScoreBudget === true) &&
+    (candidate.currentObservationQuote === undefined ||
+      candidate.currentObservationQuote === true) &&
     typeof candidate.witnessValid === "boolean" &&
     (candidate.selectedInLine === undefined ||
       typeof candidate.selectedInLine === "boolean") &&
@@ -8549,3 +8698,8 @@ export type {
   VisiblePrintedTraceResponseFrontier,
   VisiblePrintedTraceResponse,
 } from "./printed-subroutine-mode-quote";
+
+export type {
+  CorpRootToHqQuote,
+  CorpRootAccessRemovalBudget,
+} from "./corp-root-to-hq-quote";

@@ -15,7 +15,7 @@ export const cardSpec = {
     capabilityText: [
       {
         capabilityKey: capabilityKey("abilities_activated_corp_main_damage"),
-        actionLabel: "On-Call Solo Team: 1 Meat Damage verursachen",
+        actionLabel: "Do 1 meat damage",
       },
     ],
     localizations: {

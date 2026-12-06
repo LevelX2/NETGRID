@@ -25,7 +25,7 @@ function input(f: ReturnType<typeof fixture>, state = f.state) {
 }
 
 it("the native Run-Window chooses and applies the complete prepaid overload at sufficient strength", () => {
-  const f = fixture("Composite Wall", [710], 1, 6);
+  const f = fixture("Bastion", [710], 1, 6);
   const state = pump(f.state, f.breaker);
   expect(state.runner.credits).toBe(1);
   const actor = input(f, state);
@@ -69,7 +69,7 @@ it("the native Run-Window chooses and applies the complete prepaid overload at s
 });
 
 it("prepares the necessary strength with a native pump before the affordable overload", () => {
-  const f = fixture("Composite Wall", [710], 1, 6);
+  const f = fixture("Bastion", [710], 1, 6);
   const actor = input(f);
   const decision = chooseAiAction(actor);
   const action = actor.legalActions.find(
@@ -141,7 +141,7 @@ it("rejects incomplete group bindings, insufficient strength and stale facts", (
 });
 
 it("does not reuse a source consumed by an all-subroutine break on the next wall", () => {
-  const f = fixture("Composite Wall", [710], 2);
+  const f = fixture("Bastion", [710], 2);
   const state = pump(f.state, f.breaker);
   const view = getPlayerView(state, "runner");
   // Both actual walls are public for this path quote; no hidden identities enter it.

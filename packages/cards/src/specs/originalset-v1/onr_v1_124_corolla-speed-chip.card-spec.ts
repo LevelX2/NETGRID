@@ -12,6 +12,13 @@ export const cardSpec = {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
       "Put [1] from the bank on Corolla Speed Chip when it is installed. Use this bit only to pay for using killers during runs. If you use the bit, replace it from the bank at the start of your next turn.",
+    localizations: {
+      de: {
+        title: "Corolla-Beschleunigerchip",
+        rulesText:
+          "Lege beim Installieren [1] aus der Bank auf Corolla-Beschleunigerchip. Nutze ihn nur für Killer während Runs. Wird er verwendet, fülle ihn zu Beginn deines nächsten Zuges aus der Bank auf.",
+      },
+    },
   },
   rules: {
     schemaVersion: "card-rules-v1",

@@ -12,6 +12,13 @@ export const cardSpec = {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
       "Make a run on HQ. If run is successful, do not access cards from HQ; instead, score 1 agenda point.",
+    localizations: {
+      de: {
+        title: "Erpressung",
+        rulesText:
+          "Führe einen Run auf HQ durch. Erziele bei Erfolg statt der Zugriffe 1 Agendapunkt.",
+      },
+    },
   },
   rules: {
     schemaVersion: "card-rules-v1",

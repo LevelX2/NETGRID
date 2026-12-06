@@ -15,7 +15,7 @@ export const cardSpec = {
     capabilityText: [
       {
         capabilityKey: capabilityKey("abilities_activated_corp_main_damage"),
-        actionLabel: "Strike Force Kali: 2 Meat Damage verursachen",
+        actionLabel: "Do 2 meat damage",
       },
     ],
     localizations: {

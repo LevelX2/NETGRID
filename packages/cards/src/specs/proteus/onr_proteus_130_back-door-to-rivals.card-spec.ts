@@ -11,17 +11,34 @@ export const cardSpec = {
   text: {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
-      "[0]: Base link 2. [3]: +1 link. Gain [1] whenever you successfully use Back Door to Rivals to avoid a trace. Use only one base link card for each trace attempt made against you.",
+      "[0]: Base link 2.\n\n[3]: +1 link. Gain [1] whenever you successfully use Back Door to Rivals to avoid a trace.\n\n(Use only one base link card for each trace attempt made against you.)",
     capabilityText: [
       {
         capabilityKey: capabilityKey("trace_base_link_two"),
-        actionLabel: "Back Door to Rivals: Base Link 2 nutzen",
+        actionLabel: "Use base link 2",
       },
       {
         capabilityKey: capabilityKey("trace_post_bid_link_plus_one"),
-        actionLabel: "Back Door to Rivals: +1 Link",
+        actionLabel: "+1 link",
       },
     ],
+    localizations: {
+      de: {
+        title: "Hintertür zur Konkurrenz",
+        rulesText:
+          "[0]: Basis-Link 2.\n\n[3]: +1 Link.\n\nErhalte [1], wenn du mit dieser Karte erfolgreich einem Trace entgehst.\n\n(Verwende pro Trace-Versuch gegen dich nur eine Basis-Link-Karte.)",
+        capabilityText: [
+          {
+            capabilityKey: capabilityKey("trace_base_link_two"),
+            actionLabel: "Basis-Link 2 nutzen",
+          },
+          {
+            capabilityKey: capabilityKey("trace_post_bid_link_plus_one"),
+            actionLabel: "+1 Link",
+          },
+        ],
+      },
+    },
   },
   rules: {
     schemaVersion: "card-rules-v1",

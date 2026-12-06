@@ -345,7 +345,7 @@ describe("Arc Lamp real run-start exposure", () => {
     expect(state.run?.approachedIceId).toBe(ice);
     replay(before, state);
   });
-  it.each(["credits", "source", "target"] as const)(
+  it.each(["credits", "source", "target", "quote_price", "quote_capability", "quote_version", "quote_range", "quote_source"] as const)(
     "rejects current %s drift before either run-start payment",
     (drift) => {
       const f = installedLamp(),
@@ -359,6 +359,12 @@ describe("Arc Lamp real run-start exposure", () => {
       if (drift === "credits") state.runner.credits = 0;
       if (drift === "source") state.cardInstances[f.id]!.maintenance = true;
       if (drift === "target") state.cardInstances[ice]!.rezzed = true;
+      const quote = state.pendingChoice!.runnerRunStartExposure!;
+      if (drift === "quote_price") quote.creditCost++;
+      if (drift === "quote_capability") quote.sourceAbilityId = 99999999;
+      if (drift === "quote_version") quote.stateVersion--;
+      if (drift === "quote_range") quote.maxTargets++;
+      if (drift === "quote_source") quote.sourceCardInstanceId = "other";
       const action = getLegalActions(state, "runner")[0]!,
         before = hashState(state);
       const result = applyAction(state, {

@@ -1,0 +1,325 @@
+import { listPublicCardViews } from "@netgrid/cards/server";
+import {
+  applyMatchActionOffer,
+  buildMatchPlayerOffer,
+  getPlayerView,
+  hashGameState,
+  replayEvents,
+} from "@netgrid/engine";
+import type { LegalAction as EngineLegalAction } from "@netgrid/shared";
+import { putCorpRootInRemote } from "../../../../packages/engine/src/test-fixtures/mechanic-smoke-fixtures";
+import { renderToStaticMarkup } from "react-dom/server";
+import type { ComponentProps } from "react";
+import { IntlProvider } from "use-intl/react";
+import { beforeEach, expect, it, vi } from "vitest";
+import {
+  fixture,
+  apply,
+  ON_CALL,
+  CARD,
+} from "../../../../tests/maintenance-window/prefabrication-line/fixture";
+import {
+  boardCardActionLabel,
+  runAwareActionButtonLabel,
+  splitLegalActions,
+} from "../../app/action-board-ui";
+import type { LegalAction, PlayerView } from "../../lib/presented-player-view";
+import type { AppLocale } from "../../i18n/locale";
+import de from "../../messages/de.json";
+import en from "../../messages/en.json";
+import fr from "../../messages/fr.json";
+import { CatalogCardPresentationsProvider } from "../catalog/catalog-card-presentations";
+import { CardImagePreferenceContext } from "../cards/card-display-settings";
+import { CardActionsPopover } from "../cards/CardActionsPopover";
+import { LegalActionsPanel } from "../actions/LegalActionsPanel";
+import { ChroniclePanel } from "../chronicle/ChroniclePanel";
+
+const buttons = vi.hoisted(() => vi.fn());
+vi.mock("../actions/ActionControls", async (original) => {
+  const module = await original<typeof import("../actions/ActionControls")>();
+  return {
+    ...module,
+    OverflowAwareActionButton: (
+      props: ComponentProps<typeof module.OverflowAwareActionButton>,
+    ) => {
+      buttons(props);
+      return <module.OverflowAwareActionButton {...props} />;
+    },
+  };
+});
+beforeEach(() => buttons.mockClear());
+const messages = { de, en, fr };
+const verbs = { de: "Entwickeln", en: "Advance", fr: "Développer" };
+function cards(locale: AppLocale) {
+  return Object.fromEntries(
+    listPublicCardViews().map((card) => [
+      card.cardDefinitionId,
+      { ...card, title: card.localizations?.[locale]?.title ?? card.title },
+    ]),
+  );
+}
+function render(
+  view: PlayerView,
+  locale: AppLocale,
+  target: string,
+  surface: "menu" | "list",
+  onAction = vi.fn(),
+) {
+  const catalog = cards(locale);
+  const actions = view.legalActions.filter((a) => a.source === target);
+  const split = splitLegalActions(actions);
+  return renderToStaticMarkup(
+    <IntlProvider
+      locale={locale}
+      messages={messages[locale]}
+      timeZone="Europe/Berlin"
+      onError={(e) => {
+        throw e;
+      }}
+    >
+      <CatalogCardPresentationsProvider value={catalog}>
+        <CardImagePreferenceContext.Provider
+          value={{
+            cardLanguage: "en",
+            cardImageSourcePreference: "netgrid",
+            showSetBadges: false,
+          }}
+        >
+          {surface === "menu" ? (
+            <CardActionsPopover
+              actions={actions}
+              anchorRef={{ current: null }}
+              disabled={false}
+              actionLabelForAction={(action) =>
+                boardCardActionLabel(view, action, catalog, locale)
+              }
+              onAction={onAction}
+            />
+          ) : (
+            <LegalActionsPanel
+              view={view}
+              {...split}
+              selectedContext={{
+                kind: "card",
+                id: target,
+                label: catalog[ON_CALL]!.title,
+              }}
+              hasHiddenContextActions={false}
+              actionCapacities={{ corp: 3, runner: 4 }}
+              priorityWindowHoldEnabled={false}
+              disabled={false}
+              selectedDiscardOptionIds={[]}
+              selectedFieldCardChoiceOptionIds={[]}
+              onAction={onAction}
+              onChoiceOption={() => {}}
+              onChoiceOptions={() => {}}
+              onDiscardChoiceToggle={() => {}}
+              onFieldCardChoiceClear={() => {}}
+              onPriorityWindowHoldEnabled={() => {}}
+              enrichCard={(card) => card}
+              connection="online"
+              onClearContext={() => {}}
+            />
+          )}
+        </CardImagePreferenceContext.Provider>
+      </CatalogCardPresentationsProvider>
+    </IntlProvider>,
+  );
+}
+
+it.each(["de", "en", "fr"] as const)(
+  "shows both development choices and their actual costs in the native and numbered %s menu and list",
+  (locale) => {
+    const f = fixture(1, ON_CALL);
+    const native = getPlayerView(f.state, "corp");
+    for (const view of [native, buildMatchPlayerOffer(native)]) {
+      for (const surface of ["menu", "list"] as const) {
+        buttons.mockClear();
+        const html = render(view, locale, f.target, surface);
+        const rendered = buttons.mock.calls
+          .map(([props]) => props)
+          .filter((props) => props.action.type === "advance_card");
+        expect(rendered).toHaveLength(2);
+        expect(rendered.map((props) => props.action.costs)).toEqual([
+          [{ clicks: 1, credits: 1 }],
+          [{ clicks: 1, credits: 2 }],
+        ]);
+        const label = (props: { displayLabel?: string; label: string }) =>
+          props.displayLabel ?? props.label;
+        expect(new Set(rendered.map(label)).size).toBe(2);
+        expect(label(rendered[0]!)).toContain("+1");
+        expect(label(rendered[1]!)).toContain("+2");
+        expect(label(rendered[1]!)).toContain(cards(locale)[CARD]!.title);
+        for (const props of rendered) {
+          expect(label(props)).toContain(verbs[locale]);
+          expect(label(props)).not.toContain(cards(locale)[ON_CALL]!.title);
+          expect(label(props)).toBe(
+            runAwareActionButtonLabel(
+              view,
+              props.action,
+              cards(locale),
+              locale,
+            ),
+          );
+        }
+        expect(html).not.toMatch(
+          /normal_root_advance|advance_rewards|Zusatzmarker bezahlen/,
+        );
+      }
+    }
+  },
+);
+
+it.each(["native", "numbered"] as const)(
+  "submits each exact %s menu action and renders paid/declined outcomes without duplicates in both views",
+  (mode) => {
+    for (const count of [1, 2]) {
+      const f = fixture(1, ON_CALL);
+      const native = getPlayerView(f.state, "corp");
+      const view = mode === "native" ? native : buildMatchPlayerOffer(native);
+      const selected = view.legalActions.find(
+        (a) =>
+          a.source === f.target &&
+          a.payload?.normalAdvanceCounterAmount === count,
+      )!;
+      const onAction = vi.fn();
+      buttons.mockClear();
+      render(view, "de", f.target, "menu", onAction);
+      const props = buttons.mock.calls
+        .map(([props]) => props)
+        .find((props) => props.action === selected)!;
+      props.onClick();
+      expect(onAction).toHaveBeenCalledExactlyOnceWith(selected);
+      let after;
+      if (typeof selected.actionId === "number") {
+        const result = applyMatchActionOffer(f.state, {
+          matchId: f.state.matchId,
+          side: "corp",
+          actionId: selected.actionId,
+          clientKnownStateVersion: f.state.stateVersion,
+          clientKnownMatchVersion: 1,
+          idempotencyKey: `advance-${count}`,
+        });
+        if (!result.ok) throw Error(result.error.code);
+        after = result.state;
+      } else after = apply(f.state, selected as EngineLegalAction);
+      expect(after.cardInstances[f.target]!.advancementCounters).toBe(count);
+      expect(after.corp.credits).toBe(10 - count);
+      expect(after.pendingChoice).toBeUndefined();
+      const replay = replayEvents(
+        f.state,
+        after.eventLog.slice(f.state.eventLog.length),
+      );
+      expect(replay.ok).toBe(true);
+      expect(hashGameState(replay.state)).toBe(hashGameState(after));
+      for (const locale of ["de", "en", "fr"] as const)
+        for (const side of ["corp", "runner"] as const) {
+          const html = renderToStaticMarkup(
+            <IntlProvider
+              locale={locale}
+              messages={messages[locale]}
+              timeZone="Europe/Berlin"
+              onError={(e) => {
+                throw e;
+              }}
+            >
+              <ChroniclePanel
+                events={getPlayerView(after, side).publicEvents.slice(
+                  f.state.eventLog.length,
+                )}
+                side={side}
+                cardDetailsById={{}}
+                cardPresentationsById={cards(locale)}
+                displayMode="text-card"
+                detailMode="simple"
+                cardLanguage={locale}
+                onFocusCard={() => {}}
+              />
+            </IntlProvider>,
+          );
+          expect(html).toContain(cards(locale)[CARD]!.title);
+          expect(html).not.toContain(cards(locale)[ON_CALL]!.title);
+          expect(html).not.toMatch(
+            /Aktion ausgeführt|Auswahl aufgelöst|undefined|Chronicle\./,
+          );
+          if (count === 2)
+            expect(html).toMatch(
+              /bezahlt 1 Credit|pays 1 credit|paie 1 crédit/,
+            );
+          else expect(html).toMatch(/verzichtet|declines|renonce/);
+        }
+    }
+  },
+);
+
+it("keeps independent copies distinguishable by position", () => {
+  const f = fixture(2, ON_CALL);
+  render(getPlayerView(f.state, "corp"), "de", f.target, "menu");
+  const rendered = buttons.mock.calls
+    .map(([props]) => props)
+    .filter((props) => props.action.type === "advance_card");
+  expect(rendered).toHaveLength(4);
+  expect(new Set(rendered.map((props) => props.displayLabel)).size).toBe(4);
+});
+
+it.each([1, 2])(
+  "renders %i paid copies with separate marker outcomes and actual discounted basic costs",
+  (copies) => {
+    const f = fixture(copies, ON_CALL);
+    const discount = putCorpRootInRemote(f.state, 721);
+    f.state.cardInstances[discount]!.rezzed = true;
+    f.state.cardInstances[discount]!.faceup = true;
+    const view = getPlayerView(f.state, "corp");
+    render(view, "de", f.target, "menu");
+    const selected = view.legalActions.find(
+      (action) =>
+        action.source === f.target &&
+        action.payload?.normalAdvanceCounterAmount === copies + 1,
+    )!;
+    expect(selected.costs).toEqual([{ clicks: 1, credits: copies }]);
+    const after = apply(f.state, selected);
+    for (const locale of ["de", "en", "fr"] as const)
+      for (const side of ["corp", "runner"] as const) {
+        const html = renderToStaticMarkup(
+          <IntlProvider
+            locale={locale}
+            messages={messages[locale]}
+            timeZone="Europe/Berlin"
+            onError={(e) => {
+              throw e;
+            }}
+          >
+            <ChroniclePanel
+              events={getPlayerView(after, side).publicEvents.slice(
+                f.state.eventLog.length,
+              )}
+              side={side}
+              cardDetailsById={{}}
+              cardPresentationsById={cards(locale)}
+              displayMode="text-card"
+              detailMode="simple"
+              cardLanguage={locale}
+              onFocusCard={() => {}}
+            />
+          </IntlProvider>,
+        );
+        const text = html.replace(/<[^>]+>/g, "");
+        expect(text).toMatch(/0 Credits|0 credits|0 crédit/);
+        expect(
+          text.match(/bezahlt 1 Credit|pays 1 credit|paie 1 crédit/g),
+        ).toHaveLength(copies);
+      }
+  },
+);
+
+it("diagnoses a missing source quote instead of rendering an indistinguishable option", () => {
+  const f = fixture(1, ON_CALL);
+  const view = getPlayerView(f.state, "corp");
+  const selected = view.legalActions.find(
+    (action) => action.payload?.normalAdvanceCounterAmount === 2,
+  )!;
+  delete selected.payload!.normalAdvanceSelectedSourceDefinitionIds;
+  expect(() => render(view, "de", f.target, "menu")).toThrow(
+    "normal_advance_menu_presentation_invalid",
+  );
+});

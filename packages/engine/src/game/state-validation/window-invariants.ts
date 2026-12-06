@@ -16,6 +16,45 @@ export function validatePendingDrawAndPayment(
   errors: string[],
   state: GameState,
 ): void {
+  const cardDraw = state.pendingCardEffectDrawContinuation;
+  if (cardDraw) {
+    const source = state.cardInstances[cardDraw.sourceCardId];
+    if (
+      !source ||
+      source.definitionId !== cardDraw.sourceDefinitionId ||
+      source.controller !== "runner" ||
+      !["card_effect_on_play", "card_effect_activated"].includes(
+        cardDraw.kind,
+      ) ||
+      !Number.isSafeInteger(cardDraw.drawEffectIndex) ||
+      cardDraw.drawEffectIndex < 0 ||
+      cardDraw.nextEffectIndex !== cardDraw.drawEffectIndex + 1 ||
+      !Number.isSafeInteger(cardDraw.creditGainOrdinal) ||
+      cardDraw.creditGainOrdinal < 0 ||
+      !cardDraw.originalActionPayload ||
+      typeof cardDraw.originalActionPayload !== "object" ||
+      (!state.runnerDrawSequence &&
+        !state.pendingChoice &&
+        !state.eventModificationWindow &&
+        !state.tagAvoidanceDrawFrames?.length)
+    )
+      errors.push(
+        "Pending card-effect Runner draw requires its exact source, effect index and unresolved draw window.",
+      );
+    if (cardDraw.kind === "card_effect_activated") {
+      try {
+        if (
+          parseCanonicalCapabilityId(cardDraw.sourceAbilityId)
+            .cardDefinitionId !== cardDraw.sourceDefinitionId
+        )
+          errors.push(
+            "Pending card-effect Runner draw capability belongs to another definition.",
+          );
+      } catch {
+        errors.push("Pending card-effect Runner draw capability is invalid.");
+      }
+    }
+  }
   const drawInstall = state.pendingRunnerDrawInstall;
   if (drawInstall) {
     try {

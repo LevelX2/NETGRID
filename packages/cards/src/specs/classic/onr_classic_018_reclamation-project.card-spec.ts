@@ -11,7 +11,7 @@ export const cardSpec = {
   text: {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
-      "Search the archives for any number of ice cards. Show those cards to Runner, then store them in HQ. Playing a double operation costs two consecutive actions this turn instead of one.",
+      "Search the archives for any number of ice cards. Show those cards to Runner, then store them in HQ.\n\nPlaying a double operation costs two consecutive actions this turn instead of one.",
     localizations: {
       de: {
         title: "Rückgewinnungsprojekt",

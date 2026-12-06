@@ -12,6 +12,13 @@ export const cardSpec = {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
       "[0]: Roll a die. On a 4, 5, or 6, break ice subroutine; otherwise, suffer that much Net damage.\nUse this ability only once on each subroutine during each encounter with a piece of ice.",
+    localizations: {
+      de: {
+        title: "Blinzeln",
+        rulesText:
+          "[0]: Würfle. Bei einer 4, 5 oder 6 breche eine ICE-Subroutine; sonst erleide Netzwerkschaden in Höhe des Ergebnisses. Nur einmal pro Subroutine und Begegnung mit einem ICE.",
+      },
+    },
   },
   rules: {
     schemaVersion: "card-rules-v1",

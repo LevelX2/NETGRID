@@ -12,6 +12,13 @@ export const cardSpec = {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
       "Play only if you liberated any Research agendas this turn. Put a Militech counter on each of your icebreakers. A Militech counter gives the icebreaker it is on +1 strength.",
+    localizations: {
+      de: {
+        title: "Abmachung mit Militech",
+        rulesText:
+          "Spiele diese Karte nur, wenn du in diesem Zug eine Research-Agenda befreit hast.\nLege einen Militech-Counter auf jeden deiner Icebreaker.\nEin Militech-Counter gibt dem Icebreaker, auf dem er liegt, +1 Stärke.",
+      },
+    },
   },
   rules: {
     schemaVersion: "card-rules-v1",

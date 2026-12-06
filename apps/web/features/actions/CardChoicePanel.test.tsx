@@ -29,10 +29,10 @@ import {
 
 const presentations = {
   683: {
-    title: "Shift Planner",
+    title: "Tessa Ried, Dispatch",
     localizations: {
       de: {
-        title: "Schichtplaner",
+        title: "Tessa Ried, Disposition",
         rulesText: "F&E-Spitze anordnen und eine Karte ziehen.",
       },
     },
@@ -118,7 +118,7 @@ describe("card choice context above the cards", () => {
   afterEach(() => vi.unstubAllGlobals());
 
   it.each([2, 3, 4])(
-    "routes the real Shift Planner offer for %s cards through the ordered dialog",
+    "routes the real Tessa Ried, Dispatch offer for %s cards through the ordered dialog",
     (count) => {
       const f = fixture();
       trimRd(f.state, count);
@@ -136,7 +136,7 @@ describe("card choice context above the cards", () => {
         markup.indexOf("</header>"),
       );
       expect(header).toContain(
-        'id="card-choice-source">Schichtplaner</strong>',
+        "id=\"card-choice-source\">Tessa Ried, Disposition</strong>",
       );
       expect(header).toContain('class="cardChoiceInstruction"');
       expect(header).toContain(

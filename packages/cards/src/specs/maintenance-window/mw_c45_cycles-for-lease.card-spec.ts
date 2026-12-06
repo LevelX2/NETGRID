@@ -12,11 +12,13 @@ export const cardSpec = {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
       "At the start of your turn, gain 2 credits if no run on this fort was successful during the previous Runner turn. Gain nothing before the first Runner turn.",
+    flavorText: "The uninterrupted minutes had found a buyer.",
     localizations: {
       de: {
         title: "Rechenzeit zu vermieten",
         rulesText:
           "Zu Beginn deines Zugs erhältst du 2 Credits, falls im vorherigen Runnerzug kein Run auf dieses Fort erfolgreich war. Vor dem ersten Runnerzug erhältst du nichts.",
+        flavorText: "Ungestörte Minuten hatten einen Käufer gefunden.",
       },
     },
   },

@@ -3,9 +3,7 @@ import { capabilityKey, cardDefinitionId, type CardSpec } from "../..";
 export const cardSpec = {
   schemaVersion: "card-spec-v1",
   identity: {
-    cardDefinitionId: cardDefinitionId(
-      198,
-    ),
+    cardDefinitionId: cardDefinitionId(198),
     title: "Expendable Family Member",
     side: "runner",
     cardType: "resource",
@@ -13,7 +11,14 @@ export const cardSpec = {
   text: {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
-      "[1], [T]: Avoid receiving a tag. Hidden resources are installed face down, but are put into the heap face up.",
+      "[1], [T]: Avoid receiving a tag.\n\n(Hidden resources are installed face down and enter the heap face up.)",
+    localizations: {
+      de: {
+        title: "Entbehrlicher Verwandter",
+        rulesText:
+          "[1], [T]: Vermeide einen Tag.\n\n(Verdeckte Ressourcen werden verdeckt installiert und offen in den Heap gelegt.)",
+      },
+    },
   },
   rules: {
     schemaVersion: "card-rules-v1",

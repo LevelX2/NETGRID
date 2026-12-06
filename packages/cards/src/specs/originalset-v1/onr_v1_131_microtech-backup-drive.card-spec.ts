@@ -11,16 +11,30 @@ export const cardSpec = {
   text: {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
-      "Whenever one or more installed programs are being sent to the heap at the same time, you may instead choose to put any or all of the programs on top of Microtech Backup Drive in any order you choose. If Backup Drive is removed from play, trash any cards on it.\nA: Bring the top card on Backup Drive into your hand.",
+      "When one or more installed programs would enter the heap at once, you may instead store any of them on this card in any order.\n\nWhen this card leaves play, trash all cards on it.\n\nA: Return the top stored card to your hand.",
     capabilityText: [
       {
         capabilityKey: capabilityKey(
           "abilities_activated_runner_main_move_top_hosted_program_to_grip",
         ),
-        actionLabel:
-          "Microtech Backup Drive: oberstes gesichertes Programm auf die Hand nehmen",
+        actionLabel: "Return the top stored program to your hand",
       },
     ],
+    localizations: {
+      de: {
+        title: "Microtech-Sicherungslaufwerk",
+        rulesText:
+          "Würden ein oder mehrere installierte Programme gleichzeitig in den Heap gelangen, darfst du stattdessen beliebig viele davon in beliebiger Reihenfolge auf diese Karte legen.\n\nVerlässt diese Karte das Spiel, trashe alle Karten darauf.\n\nA: Nimm die oberste Karte darauf auf die Hand.",
+        capabilityText: [
+          {
+            capabilityKey: capabilityKey(
+              "abilities_activated_runner_main_move_top_hosted_program_to_grip",
+            ),
+            actionLabel: "Oberstes gesichertes Programm auf die Hand nehmen",
+          },
+        ],
+      },
+    },
   },
   rules: {
     schemaVersion: "card-rules-v1",
