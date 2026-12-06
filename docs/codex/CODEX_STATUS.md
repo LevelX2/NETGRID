@@ -902,6 +902,23 @@ leere Planungszeilen verhindern beiläufig grüne Ablehnungsprüfungen. Die
 thematische Prüfungen. Historische Eingaben, Runtime-Pläne, Sollhashes und
 Ereignispräfixe wurden durch die aktuellen Modelle ersetzt; produktives
 KI-Verhalten wurde dafür nicht geändert.
+Die D153-Runner-Gruppe aktualisiert zwölf kontrollierte aktuelle Positionen
+mit ausdrücklich gebundenen Zugrecords und erhaltenem öffentlichen
+Zugriffskontext. Die 18 ursprünglichen Fehlfälle sind beseitigt. HQ wird nach
+beobachteten Handänderungen neu bewertet; gesättigte Wiederholungen und die
+weiterhin fehlende R&D-Sentry-Antwort bleiben eigene Gegenkontrollen.
+Die bis zum Zugriff ausgeführte Bank-Fortsetzung deckt zusätzlich einen
+echten Run-Window-Fehlerkomplex auf: Freiwillige Schadensabwehr verliert die
+vollständige Pflichtzahlung aus dem Blick, und ein unnötiger Vollbruch
+zahlbarer ETR-Routinen kann einen bezahlbaren Restpfad sperren. Der bestehende
+Owner erhält aktuelle Finanzierungslücken, bekannte Restpfadkosten und die
+günstigste vollständige Zahlung nach der tatsächlichen Action. Zwei native
+Bank-/Run-/Access-Ketten und ein ausdrücklich kontrollierter Budgetverlust
+nach Runstart prüfen Owner, Handverlust, Zahlung und Replay. Mit den
+verwandten Budget-, Reserve-, Preparations- und Score-Tests bestehen 124
+thematische Prüfungen in zehn Dateien. Neun unabhängige ältere Fehler in den
+beiden Meta557-Fixture-Dateien sind gegen unverändertes `main` bestätigt und
+bleiben eine eigene Gruppe; dies ist kein neuer Gesamtzähler der KI-Suite.
 Die Coverage-Ermittlung zählt gewartete Rigkarten inzwischen nicht mehr als
 aktive Breaker-Abdeckung. Ihr konkreter Bedarf erreicht damit den vorhandenen
 Reparatur-Owner. Der native Matchpoint-Fall bindet das öffentliche Scoring

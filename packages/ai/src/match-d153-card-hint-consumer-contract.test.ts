@@ -6,14 +6,19 @@ import { buildActionSemanticCandidates } from "./action-semantic-candidate";
 import { buildActionCardSemanticProfilesByDefinitionId } from "./actions/action-card-semantic-profiles";
 import { AI_HINTS_BY_CARD } from "./ai-hints";
 import { buildDeckCapabilityProfile } from "./deck-capabilities";
-import { bindHistoricalRunEventCadence } from "./evaluation/decision-checkpoints/checkpoint-cadence-fixture.test-support";
 import type { AiDecisionCheckpointV1 } from "./evaluation/decision-checkpoints/checkpoint-types";
 import { runAiDecisionCheckpoint } from "./evaluation/decision-checkpoints/checkpoint-runner";
 
 const BROKER = 366;
 const JUNKYARD = 377;
-const storeCredits = canonicalCapabilityId(BROKER, capabilityKey("store_credits"));
-const withdrawCredits = canonicalCapabilityId(BROKER, capabilityKey("withdraw_credits"));
+const storeCredits = canonicalCapabilityId(
+  BROKER,
+  capabilityKey("store_credits"),
+);
+const withdrawCredits = canonicalCapabilityId(
+  BROKER,
+  capabilityKey("withdraw_credits"),
+);
 
 describe("match D153 card hint consumer contract", () => {
   it("keeps Broker's static hint aligned with its bank semantics", () => {
@@ -55,9 +60,9 @@ describe("match D153 card hint consumer contract", () => {
   });
 
   it("binds every visible Broker instance before selecting its matching payout", () => {
-    const checkpoint = bindHistoricalRunEventCadence(
-      structuredClone(checkpointJson) as unknown as AiDecisionCheckpointV1,
-    );
+    const checkpoint = structuredClone(
+      checkpointJson,
+    ) as unknown as AiDecisionCheckpointV1;
     checkpoint.expectation.planExecution!.requiredAssessmentEvidence = [
       "runner_credit_bank_complete_known_run_after_cashout",
     ];
@@ -92,14 +97,15 @@ describe("match D153 card hint consumer contract", () => {
       .map((action) => action.actionId)
       .sort();
 
-    const brokerCards = result.input.playerView.own.rig!
-      .filter((card) => card.definitionId === BROKER)
+    const brokerCards = result.input.playerView.own
+      .rig!.filter((card) => card.definitionId === BROKER)
       .sort((left, right) => left.instanceId.localeCompare(right.instanceId));
     expect(brokerCards).toHaveLength(2);
     const [empty, funded] = brokerCards;
     const offeredAbility = (instanceId: string, abilityId: number) => {
       const action = result.input.legalActions.find(
-        (offer) => offer.abilityRef?.sourceCardInstanceId === instanceId &&
+        (offer) =>
+          offer.abilityRef?.sourceCardInstanceId === instanceId &&
           offer.abilityRef.sourceAbilityId === abilityId,
       );
       expect(action).toBeDefined();
