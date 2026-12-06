@@ -941,4 +941,5 @@ export const CARD_CAPABILITY_IDS: readonly (
   [726, "overload_trace_base_strength"],
   [729, "printed_subroutines_end_the_run"],
   [729, "printed_subroutines_trace"],
+  [724, "first_runner_tag_each_turn_damage"],
 ];

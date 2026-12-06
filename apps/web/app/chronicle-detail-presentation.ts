@@ -2928,6 +2928,41 @@ export function chronicleEffectDetail(
   t: ChronicleTranslate,
   catalog?: PublicCardPresentationsById,
 ): Partial<ChronicleItem> | undefined {
+  // Scored agenda reactions are public even when the triggering tag source is private.
+  if (
+    (effect.kind === "damage" || effect.kind === "damage_pending") &&
+    (effect.reason === "first_runner_tag_damage" ||
+      effect.reason === "first_runner_tag_damage_replaced" ||
+      effect.reason === "first_runner_tag_damage_pending")
+  ) {
+    const source = publicCardTitle(effect.sourceDefinitionId, catalog);
+    if (!source || effect.amount === undefined || !effect.damageType)
+      throw Error("chronicle_tag_damage_binding_missing");
+    return {
+      title: t(
+        effect.reason === "first_runner_tag_damage_pending"
+          ? "details.tagDamagePending"
+          : effect.reason === "first_runner_tag_damage_replaced"
+            ? "details.tagDamageReplaced"
+            : effect.amount === 0
+              ? "details.tagDamagePrevented"
+              : "details.tagDamageResolved",
+        {
+          source,
+          amount: effect.amount,
+          damage: t(`damageType.${effect.damageType}`),
+        },
+      ),
+      category: "danger",
+      ...(effect.cardsTrashed !== undefined
+        ? {
+            description: t("details.damageCardsTrashed", {
+              count: effect.cardsTrashed,
+            }),
+          }
+        : {}),
+    };
+  }
   // Only these public access consequences cross a hidden-information barrier.
   const access = effect.reason === "access_effect";
   const ambush = firstDefinitionId(event.publicPayload, [
