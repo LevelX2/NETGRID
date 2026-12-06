@@ -3,6 +3,10 @@ import { resolveRunnerDrawInstall } from "../install/runner-draw-install";
 import { resolveHqUpgradeInstall } from "../install/hq-upgrade-install-sequence";
 import { parseRunIdToken } from "@netgrid/shared";
 import { resolveCorpRootToHq } from "../run/corp-root-to-hq";
+import {
+  resolveSuccessfulRunTagToll,
+  resumeSuccessfulRunTagToll,
+} from "../run/successful-run-tag-toll";
 import { resolveNormalMaintenanceDrawChoice } from "../turn/normal-maintenance-rewards";
 import {
   finishCorpHandArchiveDraw,
@@ -590,6 +594,13 @@ export function createPendingChoiceRuntimeHosts(
       case "runner_draw_tax":
         resumeRunnerDrawSequenceAfterTagPrevention(state, legalAction);
         return;
+      case "successful_run_tag_toll":
+        resumeSuccessfulRunTagToll(
+          state,
+          legalAction,
+          corpHandArchiveResumeHost(state, legalAction).beforeAccess,
+        );
+        return;
       case "successful_run_access_replacement":
         resumeSuccessfulRunAccessReplacementAfterTagPrevention(
           deps.runAccessTransitionHost(state),
@@ -1068,6 +1079,13 @@ export function createPendingChoiceRuntimeHosts(
         },
       },
       run: {
+        resolveSuccessfulRunTagToll: (state, action, player) =>
+          resolveSuccessfulRunTagToll(
+            deps.runAccessTransitionHost(state),
+            action,
+            player,
+            corpHandArchiveResumeHost(state, action).beforeAccess,
+          ),
         resolvePrintedSubroutineChoice: (state, legalAction, playerAction) => {
           const core = deps.runFlow.runContinuationExecutionHost(state);
           resolvePrintedSubroutineChoice(

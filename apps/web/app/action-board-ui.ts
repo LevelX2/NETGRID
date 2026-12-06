@@ -5434,6 +5434,29 @@ export function choiceOptionPresentationLabel(
           card: cardTitle,
         });
       break;
+    case "successful_run_tag_toll": {
+      const amount =
+        optionPresentation(option) === "pay"
+          ? metadata?.creditCost
+          : metadata?.amount;
+      if (
+        typeof amount !== "number" ||
+        !Number.isSafeInteger(amount) ||
+        amount < 0
+      )
+        throw Error("choice_tag_toll_amount_missing");
+      if (optionPresentation(option) === "pay")
+        return actionPresentationText(locale, "choiceTagTollPay", {
+          amount,
+          credits: creditLabel(amount),
+        });
+      if (optionPresentation(option) === "take_tag")
+        return actionPresentationText(locale, "choiceTagTollTake", {
+          amount,
+          tags: tagLabel(amount),
+        });
+      throw Error("choice_tag_toll_option_missing");
+    }
     case "runner_draw_tax":
       if (optionPresentation(option) === "pay_credit")
         return actionPresentationText(locale, "choicePayOneCredit");
@@ -6351,6 +6374,24 @@ export function choicePromptPresentationLabel(
         locale,
         "choicePromptCorpHandArchiveBottom",
       );
+    case "successful_run_tag_toll": {
+      const metadata = choice.options[0]?.metadata;
+      if (
+        typeof metadata?.creditCost !== "number" ||
+        typeof metadata.amount !== "number"
+      )
+        throw Error("choice_tag_toll_prompt_amount_missing");
+      return actionPresentationText(locale, "choicePromptTagToll", {
+        credits: metadata.creditCost,
+        tags: metadata.amount,
+        creditLabel: actionPresentationNoun(
+          locale,
+          "credit",
+          metadata.creditCost,
+        ),
+        tagLabel: actionPresentationNoun(locale, "tag", metadata.amount),
+      });
+    }
     case "corp_root_to_hq": {
       const credits = choice.options[0]?.metadata?.creditCost;
       if (

@@ -23,6 +23,37 @@ und Run-End-Aufräumlogik. Der zuvor geduldete Importzyklus zwischen
 Fort-Pass-Fenster, After-Passing-Last-Ice-Kontext und Run-Window-Host ist
 entfernt. Die Aufteilung ändert keine Spielregel.
 
+## Örtliche Zahlung oder Tags nach Runerfolg
+
+`successfulRunFollowups.runner_pay_or_take_tags` bindet einen unabhängigen
+Creditpreis und eine Tagmenge an jede aktive Quelle auf dem Erfolgsfort.
+`run/successful-run-tag-toll.ts` erfasst diese Instanzen einmal nach den
+verzögerten Erfolgsinterventionen und vor weiteren Erfolgsreaktionen. Späterer
+Rez erzeugt keinen rückwirkenden Trigger; Quellenverlust hebt eine bereits
+ausgelöste Verpflichtung nicht auf. Mehrfachzugriffe lösen keine neuen Wahlen
+aus. Die normalen Installationsgrenzen bleiben bestehen: gewöhnliche
+Upgrades sind in HQ, F&E und Remotes zulässig, nicht in der Archiv-Root.
+
+Vor dem ersten Zugriff entscheidet der Runner für jede Instanz einzeln.
+Der gemeinsame Run-Zahlungsowner prüft vollständige Deckung, zulässige
+Runcredits, Ausgabenlimit und gegebenenfalls Zahlungsunterstützung erneut.
+Die Korp erhält keine Credits. Nicht gedeckte oder veraltete Zahlungen
+scheitern atomar; sie werden nicht durch Tags ersetzt.
+
+Die Tagalternative führt durch den bestehenden Add-Tag-/Vermeidungsowner.
+Die serialisierte `successful_run_tag_toll`-Fortsetzung hält Quelle, Fort,
+Run und ursprünglichen Tagstand über Prävention und verschachtelten Nachzug
+fest. Erst nach allen Folgen geht der Erfolgsowner zur nächsten Verpflichtung
+beziehungsweise zum Zugriff über. Ein Spielende setzt den Zugriff nicht fort.
+Öffentliche Wahl- und Ergebnisdaten enthalten nur Quelle, Fort und Beträge;
+noch verdeckte Zugriffskarten bleiben privat.
+
+Die nativen Szenarien unter `tests/maintenance-window/identification-please/`
+prüfen die Parameter von Bitte ausweisen (725, MW-C54), Zahlung, Kopien,
+Tagvermeidung, Zugriffe, Revalidierung und Replay. Der Webtest
+`app/identification-please-chronicle.test.tsx` prüft die gerenderte
+DE-/EN-/FR-Chronik aus beiden Spielersichten.
+
 ## Örtliche Rücknahme vor dem Zugriff
 
 `successfulRunFollowups.corp_root_to_hq` verbindet das bestehende Erfolgsfenster

@@ -1,4 +1,5 @@
 import { planningCardByDefinitionId } from "@netgrid/cards/planning";
+import { successfulRunTagTollSelection } from "./successful-run-tag-toll";
 import {
   runnerRdReorderOptions,
   runnerRdReorderSelection,
@@ -20,6 +21,7 @@ import { runnerExposeInstalledOpportunity } from "../expose-information/expose-i
 import { runnerPrefersSuccessfulRunCredits } from "../../run-analysis/successful-run-credit-payoff";
 
 function family(choice: PendingChoice | undefined) {
+  if (choice?.source === "successful_run.tag_toll") return "tag_toll" as const;
   if (choice?.source.startsWith("pre_access.top_rd_reorder_prefix:"))
     return "rd_reorder" as const;
   return choice?.source.startsWith("runner_run_start.expose_ice:")
@@ -148,7 +150,9 @@ export function bindRunnerOptionalRunChoice(
   )
     throw Error("runner_optional_run_choice_binding_missing");
   let selectedOptionIds: string[];
-  if (family(choice) === "rd_reorder") {
+  if (family(choice) === "tag_toll") {
+    selectedOptionIds = successfulRunTagTollSelection(input, action);
+  } else if (family(choice) === "rd_reorder") {
     selectedOptionIds = runnerRdReorderSelection(input, action);
   } else if (family(choice) === "credit_gain") {
     const gain = choice.options.find((o) => o.id === "gain_credits"),
