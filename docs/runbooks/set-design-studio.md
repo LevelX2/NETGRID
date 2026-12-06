@@ -957,7 +957,12 @@ Zusammenführung nicht.
 Enthält die Hauptarbeitskopie weitere uncommittete Quellen, wird zusätzlich
 eine separate, gebundene Integrationsarbeitskopie innerhalb des
 Produktionscheckouts aufgebaut. Sie enthält die aktuellen ausführbaren
-Hauptquellen, betroffene Dokumente und das Kartendelta. Die eigenen Dateien
+Hauptquellen, betroffene Dokumente und das Kartendelta.
+Bildmanifest-JSONs werden einschließlich unversionierter aktueller Familien
+aus derselben Hauptarbeitskopie gebunden; Bilddateien bleiben beim vorhandenen
+Assetstand. Lokale Produktionskopien unter `data/local/` sind von der
+Vitest-Discovery ausgeschlossen, damit ein kanonischer Testlauf keine Tests
+der getrennt geprüften Integrationskopie mit ausführt. Die eigenen Dateien
 bleiben der alleinige Inhalt des Kartencommits; fremde Änderungen bleiben
 in der Hauptarbeitskopie beziehungsweise ihrem Index erhalten. Kartenregister
 und KI-Hints entstehen aus den zusammengeführten Autorenquellen neu, statt
