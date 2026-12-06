@@ -1,5 +1,6 @@
 {
   "schemaVersion": "meta557-current-window-model-v1",
+  "actorSide": "runner",
   "purpose": "Two staged pay-or-end-the-run routines sharing one cheaper pump",
   "assumptions": {
     "runnerTurnRunHistory": {
