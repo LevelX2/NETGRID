@@ -1,5 +1,8 @@
 import { createGameAfterSetup } from "../../../packages/engine/src/index";
-import type { GameState } from "../../../packages/shared/src/index";
+import type {
+  DeckDefinition,
+  GameState,
+} from "../../../packages/shared/src/index";
 import {
   apply,
   ONR_V1_9_20_GLOBAL_MODIFIER_CORP_DECK,
@@ -17,12 +20,17 @@ export const runnerDeck = {
 };
 
 export function fixture(
-  options: { emptyStack?: boolean; drawTax?: boolean; clicks?: number } = {},
+  options: {
+    emptyStack?: boolean;
+    drawTax?: boolean;
+    clicks?: number;
+    runnerDeck?: DeckDefinition;
+  } = {},
 ) {
   const state = toRunnerTurn(
     createGameAfterSetup({
       seed: "just-a-small-favor",
-      runnerDeck,
+      runnerDeck: options.runnerDeck ?? runnerDeck,
       corpDeck: ONR_V1_9_20_GLOBAL_MODIFIER_CORP_DECK,
     }),
   );

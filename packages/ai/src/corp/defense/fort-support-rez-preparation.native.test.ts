@@ -1,4 +1,5 @@
-import { afterEach, expect, it } from "vitest";
+import { afterEach, expect, it, vi } from "vitest";
+import * as registry from "../../../../engine/src/card-implementations/registry";
 import type {
   DeckDefinition,
   GameState,
@@ -26,6 +27,7 @@ import { currentRootRezPreparationFacts } from "../../actions/root-rez-preparati
 import fixture from "../../runner/hand-development/fixtures/wartungsfenster-test-decks.json";
 const matches = new Set<string>();
 afterEach(() => {
+  vi.restoreAllMocks();
   for (const id of matches) releaseAiMatchRuntime(id);
   matches.clear();
 });
@@ -46,7 +48,7 @@ function apply(
   expect(validateGameState(r.state).ok).toBe(true);
   return r.state;
 }
-function initial(id: number) {
+function initial(id: number, installed = true, scoring = true) {
   const matchId = `native-fort-rez-${id}`;
   matches.add(matchId);
   let state = createGameAfterSetup({
@@ -63,18 +65,22 @@ function initial(id: number) {
     .withCorpCredits(12)
     .withRunnerCredits(0)
     .withCorpHqSize(0)
-    .withCorpRemoteRoot("r1", 638, 0)
     .withCorpCardInHq(id)
     .withRezzedCorpIceOnServer("hq", 636)
     .withRezzedCorpIceOnServer("rd", 654);
+  if (scoring) b.withCorpRemoteRoot("r1", 638, 0);
   for (const card of [628, 663, 669, 684, 627]) b.withCorpCardInHq(card);
   if (id === 672)
-    b.withCorpIceOnServer("r1", 635).withCorpIceOnServer("r1", 622);
+    b.withCorpIceOnServer(scoring ? "r1" : "rd", 635).withCorpIceOnServer(
+      scoring ? "r1" : "rd",
+      622,
+    );
   else
     b.withRezzedCorpIceOnServer("r2", 635).withRezzedCorpIceOnServer("r2", 622);
   const source = state.corp.hq.find(
     (c) => state.cardInstances[c]!.definitionId === id,
   )!;
+  if (!installed) return { state, source };
   state = apply(
     state,
     getLegalActions(state, "corp").find(
@@ -91,6 +97,136 @@ function initial(id: number) {
   state.corp.clicks = 0;
   return { state, source };
 }
+it.each([2, 3])(
+  "builds a subtype discount of %s from its real HQ install through rez, choice and ICE payment",
+  (amount) => {
+    const original = registry.cardImplementationForDefinitionId;
+    vi.spyOn(registry, "cardImplementationForDefinitionId").mockImplementation(
+      (id) => {
+        const impl = original(id);
+        return id !== 672 || !impl?.modifiers
+          ? impl
+          : {
+              ...impl,
+              modifiers: impl.modifiers.map((m) =>
+                m.kind === "rez_cost" ? { ...m, amount } : m,
+              ),
+            };
+      },
+    );
+    const f = initial(672, false, false);
+    f.state.corp.clicks = 1;
+    const before = structuredClone(f.state);
+    const head = choose(f.state);
+    expect(head.action).toMatchObject({
+      type: "install_card",
+      source: f.source,
+      payload: { serverId: "rd" },
+    });
+    expect(
+      head.decision.decisionDebug?.planFirstDecision?.selectedPlan?.moduleId,
+    ).toBe("corp.defend_servers");
+    expect(
+      currentRootRezPreparationFacts(head.input, head.action)?.quote,
+    ).toMatchObject({
+      stage: "prepare_source_install",
+      sourceInstallCost: { clicks: 1, credits: 0 },
+      sourceRezCredits: 2,
+      kind: "local_ice_rez_discount",
+    });
+    let state = apply(f.state, head.action);
+    const rez = choose(state);
+    expect(rez.action).toMatchObject({ type: "rez_card", source: f.source });
+    expect(
+      rez.decision.decisionDebug?.planFirstDecision?.selectedPlan?.moduleId,
+    ).toBe("corp.defend_servers");
+    state = apply(state, rez.action);
+    const setting = choose(state);
+    expect(setting.decision.selectedChoices?.selectedOptionIds).toEqual([
+      "wall",
+    ]);
+    state = apply(state, setting.action, setting.decision.selectedChoices);
+    state = toRunnerTurnFromCorpMain(state);
+    state = apply(
+      state,
+      getLegalActions(state, "runner").find(
+        (a) => a.type === "start_run" && a.payload?.serverId === "rd",
+      )!,
+    );
+    const ice = choose(state);
+    expect(ice.action.type).toBe("rez_ice");
+    const printed = state.cardInstances[ice.action.source]!.definitionId;
+    const receiverQuote = currentRootRezPreparationFacts(
+      head.input,
+      head.action,
+    )!.quote;
+    if (receiverQuote.kind !== "local_ice_rez_discount")
+      throw Error("Missing subtype quote");
+    const receiver = receiverQuote.subtypeOptions
+      .find((o) => o.subtype === "wall")!
+      .receivers.find((r) => r.definitionId === printed)!;
+    expect(ice.action.costs.reduce((n, c) => n + (c.credits ?? 0), 0)).toBe(
+      receiver.afterCredits,
+    );
+    expect(receiver.beforeCredits - receiver.afterCredits).toBe(amount);
+    const credits = state.corp.credits;
+    state = apply(state, ice.action, ice.decision.selectedChoices);
+    expect(state.corp.credits).toBe(
+      credits - ice.action.costs.reduce((n, c) => n + (c.credits ?? 0), 0),
+    );
+    replay(before, state);
+  },
+);
+it.each(["no_receivers", "unfunded"])(
+  "declines HQ preparation without its funded conditional purpose (%s)",
+  (mode) => {
+    const f = initial(672, false, false);
+    f.state.corp.clicks = 1;
+    if (mode === "unfunded") f.state.corp.credits = 2;
+    else
+      for (const id of f.state.corp.servers.find((s) => s.id === "rd")!.ice)
+        Object.assign(f.state.cardInstances[id]!, {
+          rezzed: true,
+          faceup: true,
+        });
+    const chosen = choose(f.state);
+    expect(
+      chosen.action.source === f.source &&
+        chosen.decision.decisionDebug?.planFirstDecision?.selectedPlan
+          ?.moduleId === "corp.defend_servers",
+    ).toBe(false);
+  },
+);
+it.each(["missing", "state", "source", "geometry", "install_cost", "rez_cost"])(
+  "rejects drift in the current HQ preparation (%s)",
+  (drift) => {
+    const f = initial(672, false, false),
+      actor = buildAiDecisionInput(f.state, "corp", {
+        difficulty: "hard",
+        ownDeckSnapshot: fixture.snapshots.corp as AiDeckStrategyDeckSnapshot,
+      });
+    const action = actor.legalActions.find(
+      (a) =>
+        a.type === "install_card" &&
+        a.source === f.source &&
+        a.payload?.serverId === "rd",
+    )!;
+    const q = JSON.parse(
+      String(action.payload!.corpRootRezPreparationQuoteJson),
+    );
+    if (drift === "state") q.stateVersion++;
+    if (drift === "source") q.sourceCardInstanceId = "foreign";
+    if (drift === "geometry") q.iceOrder.reverse();
+    if (drift === "install_cost") q.sourceInstallCost.credits++;
+    if (drift === "rez_cost") q.sourceRezCredits = -1;
+    action.payload!.corpRootRezPreparationQuoteJson = JSON.stringify(q);
+    if (drift === "missing")
+      delete action.payload!.corpRootRezPreparationQuoteJson;
+    expect(() => currentRootRezPreparationFacts(actor, action)).toThrow(
+      /engine_quote_contract_failed/,
+    );
+  },
+);
 function choose(state: GameState, side: Side = "corp") {
   const input = buildAiDecisionInput(state, side, {
     difficulty: "hard",
@@ -257,16 +393,23 @@ it("binds all actual subtype options privately and fails closed on a missing or 
     expect.objectContaining({ code: "engine_quote_contract_failed" }),
   );
 });
-it("rezzes the mobile defense before run start, then the same Defense owner executes a real move", () => {
+it("keeps the automatic Region rez and lets the same Defense owner execute a real move", () => {
   const f = initial(652),
-    before = structuredClone(f.state),
-    s = choose(f.state);
-  expect(s.action).toMatchObject({ type: "rez_card", source: f.source });
+    before = structuredClone(f.state);
+  expect(f.state.cardInstances[f.source]!.rezzed).toBe(true);
+  expect(f.state.eventLog.at(-1)?.publicPayload.resolvedEffects).toContainEqual(
+    expect.objectContaining({
+      kind: "rez_card",
+      reason: "region_install",
+      cardDefinitionId: 652,
+    }),
+  );
   expect(
-    s.decision.decisionDebug?.planFirstDecision?.selectedPlan?.moduleId,
-  ).toBe("corp.defend_servers");
-  let state = apply(f.state, s.action);
-  state = toRunnerTurnFromCorpMain(state);
+    getLegalActions(f.state, "corp").some(
+      (a) => a.type === "rez_card" && a.source === f.source,
+    ),
+  ).toBe(false);
+  let state = toRunnerTurnFromCorpMain(f.state);
   state = apply(
     state,
     getLegalActions(state, "runner").find(

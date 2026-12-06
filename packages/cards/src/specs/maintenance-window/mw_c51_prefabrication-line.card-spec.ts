@@ -4,7 +4,7 @@ export const cardSpec = {
   schemaVersion: "card-spec-v1",
   identity: {
     cardDefinitionId: cardDefinitionId(722),
-    title: "Prefabrication Line",
+    title: "Line Nine",
     side: "corp",
     cardType: "upgrade",
   },
@@ -14,7 +14,7 @@ export const cardSpec = {
       "The first time during your turn that you advance one of your cards installed inside this fort using the basic Advance action, you may pay 1 credit to place 1 additional advancement counter on that card.",
     localizations: {
       de: {
-        title: "Vorfertigungslinie",
+        title: "Linie Neun",
         rulesText:
           "Wenn du in deinem Zug zum ersten Mal eine eigene Karte im Inneren dieses Forts mit der Grundaktion Entwickeln entwickelst, darfst du 1 Credit bezahlen, um 1 zusätzlichen Entwicklungsmarker auf diese Karte zu legen.",
       },

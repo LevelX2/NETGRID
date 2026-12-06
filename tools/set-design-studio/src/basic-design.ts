@@ -1,11 +1,13 @@
 import type { WorkerResult } from "./contracts.ts";
 import type { PrintedCardReference } from "./reference-cards.ts";
+import type { SourceSetProduction } from "./source-set-production.ts";
 import {
   productionProtocol,
   type CardProduction,
   type ProductionStage,
 } from "./production-contract.ts";
 import {
+  CARD_TYPES,
   validateSetArtifactContent,
   type ArtifactRevision,
   type SetArtifactContent,
@@ -34,6 +36,11 @@ export type BasicSelection =
   | { kind: "cards"; targetIds: string[] }
   | { kind: "type"; cardType: string }
   | { kind: "all" }
+  | {
+      kind: "additions";
+      count: number;
+      sideCounts: { runner: number; corp: number };
+    }
   | { kind: "seeds" };
 export type BasicTarget = {
   id: string;
@@ -193,7 +200,13 @@ export type BasicDesignSession = {
   /** Explicit resumption requested while another work block is still active. */
   resumeRequested?: boolean;
   runId: string;
-  set: { kind: "existing" | "new"; id: string; title: string; brief: string };
+  set: {
+    kind: "existing" | "new";
+    id: string;
+    title: string;
+    brief: string;
+    production?: SourceSetProduction;
+  };
   scope: {
     selector: BasicSelection;
     targetIds: string[];
@@ -418,6 +431,7 @@ export function basicSketches(
       raw &&
         ["corp", "runner"].includes(raw.side) &&
         basicCardTypes.includes(raw.cardType) &&
+        CARD_TYPES[raw.side as "corp" | "runner"].includes(raw.cardType) &&
         (!target.side || raw.side === target.side) &&
         (!target.cardType || raw.cardType === target.cardType),
       "BASIC_DESIGN_SCOPE_MISMATCH",

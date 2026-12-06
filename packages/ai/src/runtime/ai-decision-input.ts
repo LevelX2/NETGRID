@@ -4,6 +4,7 @@ import {
   quoteAgendaPurgeArchivesProtection,
   quoteCorpRestrictedCreditRoute,
 } from "@netgrid/engine";
+import { deferredNormalAdvanceActions } from "../actions/normal-advance-actions";
 import { collectCorpRestrictedCreditInstalledQuotes } from "./corp-restricted-credit-quote-input";
 import {
   type AiDecisionInput,
@@ -38,7 +39,10 @@ import {
   type StrategicIntentState,
 } from "../strategic-intent-state";
 import { getStrategicIntentMemorySnapshot } from "../strategic-intent-memory";
-import { buildAiDecisionInputDto, type AiDecisionChronicle } from "../input-dto";
+import {
+  buildAiDecisionInputDto,
+  type AiDecisionChronicle,
+} from "../input-dto";
 import {
   strategicIntentRevalidationFromCurrentPublicEvents,
   strategicIntentRevalidationPublicEventFacts,
@@ -148,7 +152,8 @@ export function buildAiDecisionInput(
   );
   if (options.chronicle)
     playerView.publicEvents = options.chronicle.project(state, side);
-  const legalActions = playerView.legalActions;
+  const legalActions = deferredNormalAdvanceActions(playerView.legalActions);
+  playerView.legalActions = legalActions;
   if (side === "corp" && playerView.pendingChoice) {
     const choice = playerView.pendingChoice;
     const resolution = legalActions.find(

@@ -12,11 +12,13 @@ export const cardSpec = {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
       "The first time you complete a normal maintenance action on an installed card you control during your turn, you may draw 2 cards.",
+    flavorText: "“Hear that? She’s running again.”",
     localizations: {
       de: {
         title: "Wieder am Netz",
         rulesText:
           "Wenn du in deinem Zug zum ersten Mal eine normale Wartungsaktion einer eigenen installierten Karte abschließt, darfst du 2 Karten ziehen.",
+        flavorText: "„Hört ihr das? Sie läuft wieder.“",
       },
     },
   },

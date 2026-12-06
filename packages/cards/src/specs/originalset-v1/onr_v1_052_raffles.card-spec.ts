@@ -10,7 +10,13 @@ export const cardSpec = {
   },
   text: {
     schemaVersion: "canonical-card-text-v1",
-    rulesText: "[1]: Break code gate subroutine.\n[2]: +1 strength.",
+    rulesText: "[1]: Break code gate subroutine.\n\n[2]: +1 strength.",
+    localizations: {
+      de: {
+        title: "Raffles",
+        rulesText: "[1]: Breche eine Code-Gate-Subroutine.\n\n[2]: +1 Stärke.",
+      },
+    },
   },
   rules: {
     schemaVersion: "card-rules-v1",

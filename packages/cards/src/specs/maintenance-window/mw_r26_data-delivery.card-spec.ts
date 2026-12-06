@@ -5,17 +5,19 @@ export const cardSpec = {
   schemaVersion: "card-spec-v1",
   identity: {
     cardDefinitionId: cardDefinitionId(633),
-    title: "Data Delivery",
+    title: "No Return Address",
     side: "runner",
     cardType: "event",
   },
   text: {
     schemaVersion: "canonical-card-text-v1",
     rulesText: "Draw 4 cards.",
+    flavorText: "The courier wanted no signature. Just someone to be home.",
     localizations: {
       de: {
-        title: "Datenlieferung",
+        title: "Paket ohne Absender",
         rulesText: "Ziehe 4 Karten.",
+        flavorText: "Der Kurier wollte keine Unterschrift. Nur, dass jemand zu Hause war.",
       },
     },
   },

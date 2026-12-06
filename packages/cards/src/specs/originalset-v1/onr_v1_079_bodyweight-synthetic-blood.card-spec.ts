@@ -11,6 +11,9 @@ export const cardSpec = {
   text: {
     schemaVersion: "canonical-card-text-v1",
     rulesText: "Draw five cards.",
+    localizations: {
+      de: { title: "Bodyweight-Kunstblut", rulesText: "Ziehe fünf Karten." },
+    },
   },
   rules: {
     schemaVersion: "card-rules-v1",

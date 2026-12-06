@@ -11,7 +11,14 @@ export const cardSpec = {
   text: {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
-      "Remove up to two tags, at no cost, and draw three cards. Playing a double prep costs two consecutive actions this turn instead of one.",
+      "Remove up to two tags, at no cost, and draw three cards. \n\n(Double prep: Playing this costs two consecutive actions instead of one.)",
+    localizations: {
+      de: {
+        title: "Körper-Upgrade",
+        rulesText:
+          "Entferne kostenlos bis zu 2 Tags und ziehe 3 Karten.\n\n(Doppel-Prep: Das Ausspielen kostet 2 aufeinanderfolgende Aktionen statt 1.)",
+      },
+    },
   },
   rules: {
     schemaVersion: "card-rules-v1",

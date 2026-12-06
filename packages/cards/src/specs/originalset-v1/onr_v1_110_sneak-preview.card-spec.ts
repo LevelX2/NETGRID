@@ -14,12 +14,13 @@ export const cardSpec = {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
       "Choose a program from your heap or search your stack for a program. Install that program, at no cost. Shuffle your stack afterwards. At the end of the turn, take the program into your hand.",
-    capabilityText: [
-      {
-        capabilityKey: installProgram,
-        actionLabel: "Programm aus Stack oder Heap installieren",
+    localizations: {
+      de: {
+        title: "Vorabzugang",
+        rulesText:
+          "Wähle ein Programm aus deinem Heap oder durchsuche deinen Stack nach einem Programm.\nInstalliere dieses Programm kostenlos.\nMische danach deinen Stack.\nNimm das Programm am Ende des Zuges auf deine Hand.",
       },
-    ],
+    },
   },
   rules: {
     schemaVersion: "card-rules-v1",

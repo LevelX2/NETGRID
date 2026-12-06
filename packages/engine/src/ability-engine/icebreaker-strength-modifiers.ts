@@ -6,6 +6,26 @@ import {
   isPublicRunnerInstalledModifier,
 } from "./card-implementation-modifiers";
 import { isInstalledRunnerCard } from "../mechanics/maintenance-state";
+import { cardImplementationForDefinitionId } from "../card-implementations/registry";
+import { runnerInstalledCardIds } from "../mechanics/runner-installed-cards";
+
+/** Public installed sources, including currently inactive copies. */
+export function conditionalIcebreakerStrengthSourceIds(state: GameState) {
+  return runnerInstalledCardIds(state)
+    .filter((id) => {
+      const source = state.cardInstances[id]!;
+      return (
+        source.faceup &&
+        source.controller === "runner" &&
+        cardImplementationForDefinitionId(source.definitionId)?.modifiers?.some(
+          (m) =>
+            m.kind === "icebreaker_strength" &&
+            isPublicRunnerInstalledModifier(m),
+        )
+      );
+    })
+    .sort();
+}
 
 export type IcebreakerStrengthContribution = {
   sourceCardInstanceId: CardInstanceId;

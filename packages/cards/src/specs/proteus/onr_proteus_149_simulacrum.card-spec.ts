@@ -11,13 +11,26 @@ export const cardSpec = {
   text: {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
-      "[T]: Pass a piece of AP ice. You may use this ability during an encounter with a piece of ice. Hidden resources are installed face down, but are put into the heap face up.",
+      "[T]: Pass a piece of AP ice. You may use this ability during an encounter with a piece of ice.\n\n(Hidden resources are installed face down and enter the heap face up.)",
     capabilityText: [
       {
         capabilityKey: capabilityKey("during_run_trash_source_pass_ap_ice"),
-        actionLabel: "Simulacrum: AP-ICE passieren",
+        actionLabel: "Pass AP ICE",
       },
     ],
+    localizations: {
+      de: {
+        title: "Simulakrum",
+        rulesText:
+          "[T]: Passiere ein AP-ICE. Auch während einer ICE-Begegnung nutzbar.\n\n(Verdeckte Ressourcen werden verdeckt installiert und offen in den Heap gelegt.)",
+        capabilityText: [
+          {
+            capabilityKey: capabilityKey("during_run_trash_source_pass_ap_ice"),
+            actionLabel: "AP-ICE passieren",
+          },
+        ],
+      },
+    },
   },
   rules: {
     schemaVersion: "card-rules-v1",

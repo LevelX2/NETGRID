@@ -1,4 +1,5 @@
 import { installCard } from "../install/install-card";
+import { payRunnerEventCredits } from "../payment/runner-event-payment";
 import { type GameState } from "@netgrid/shared";
 import { buildCanonicalPaidIceRezActions } from "../run/run-rez-window";
 import { rezCostForCard } from "../payment";
@@ -72,29 +73,7 @@ export function createPlayBoardRuntimeHosts(
         spendClick: (side) => spendClick(state, side),
         spendCredits: (side, amount) => spendCredits(state, side, amount),
         spendRunnerEventCredits: (amount, legalAction) => {
-          const requested = Math.max(0, Math.floor(amount));
-          const restricted = spendRestrictedHostedCredits(
-            state,
-            "play_events",
-            requested,
-          );
-          const normalCreditsSpent = Math.max(0, requested - restricted.spent);
-          if (normalCreditsSpent > 0)
-            spendCredits(state, "runner", normalCreditsSpent);
-          if (legalAction) {
-            legalAction.payload = {
-              ...(legalAction.payload ?? {}),
-              ...(restricted.spent > 0
-                ? {
-                    hostedCreditsSpent: restricted.spent,
-                    hostedCreditSourceDefinitionIds:
-                      restricted.sourceDefinitionIds.join(","),
-                  }
-                : {}),
-              normalCreditsSpent,
-              runnerCreditsAfter: state.runner.credits,
-            };
-          }
+          payRunnerEventCredits(state, amount, legalAction);
         },
       },
       events: {
@@ -272,10 +251,7 @@ export function createPlayBoardRuntimeHosts(
         advanceableInstalledCardTargets: () =>
           deps.advanceableInstalledCardTargets(state),
         advancementDistributionOptions: (effect) =>
-          deps.advancementDistributionOptions(
-            state,
-            effect,
-          ),
+          deps.advancementDistributionOptions(state, effect),
         moveAdvancementOptions: (
           sourceCardId,
           source,

@@ -11,7 +11,14 @@ export const cardSpec = {
   text: {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
-      "Put seven Ablative counters on Armored Fridge when it is installed. When the last Ablative counter has been removed, trash Armored Fridge.\nAblative counter: Prevent 1 meat damage.",
+      "Put seven Ablative counters on Armored Fridge when it is installed. When the last Ablative counter has been removed, trash Armored Fridge.\n\nAblative counter: Prevent 1 meat damage.",
+    localizations: {
+      de: {
+        title: "Gepanzerter Kühlschrank",
+        rulesText:
+          "Lege beim Installieren sieben Ablative-Counter auf Gepanzerter Kühlschrank. Wird der letzte entfernt, trashe Gepanzerter Kühlschrank.\n\nAblative-Counter: Verhindere 1 Fleischschaden.",
+      },
+    },
   },
   rules: {
     schemaVersion: "card-rules-v1",

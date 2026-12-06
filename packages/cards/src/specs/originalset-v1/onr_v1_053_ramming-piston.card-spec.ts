@@ -11,7 +11,14 @@ export const cardSpec = {
   text: {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
-      "[2]: Break wall subroutine.\n[1]: +1 strength.\nWhenever you break a wall subroutine with Ramming Piston, lose a total of [2] from stealth cards.",
+      "[2]: Break wall subroutine.\n\n[1]: +1 strength.\n\nWhenever you break a wall subroutine with Ramming Piston, lose a total of [2] from stealth cards.",
+    localizations: {
+      de: {
+        title: "Rammkolben",
+        rulesText:
+          "[2]: Breche eine Wall-Subroutine.\n\n[1]: +1 Stärke.\n\nImmer wenn du mit Rammkolben eine Wall-Subroutine brichst, verliere insgesamt [2] von Stealth-Karten.",
+      },
+    },
   },
   rules: {
     schemaVersion: "card-rules-v1",

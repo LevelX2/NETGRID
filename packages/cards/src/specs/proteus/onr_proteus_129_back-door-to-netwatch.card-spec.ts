@@ -11,13 +11,26 @@ export const cardSpec = {
   text: {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
-      "[3], [T]: Cancel the effect of a successful trace. Give the Corp 1 Bad Publicity point if the trace would have had an effect other than or in addition to giving you any tags. Hidden resources are installed face down, but are put into the heap face up. If the Corp has 7 or more Bad Publicity points, it loses the game, even if it fulfills victory conditions at the same time.",
+      "[3], [T]: Cancel a successful trace’s effect. If it would have any effect other than or in addition to giving you tags, give the Corp 1 Bad Publicity point.\n\n(Hidden resources are installed face down and enter the heap face up. With 7 or more Bad Publicity points, the Corp loses even if it also meets victory conditions.)",
     capabilityText: [
       {
         capabilityKey: capabilityKey("trace_success_cancel_window"),
-        actionLabel: "Back Door to Netwatch: Trace-Effekt canceln",
+        actionLabel: "Cancel a successful trace’s effect",
       },
     ],
+    localizations: {
+      de: {
+        title: "Hintertür zu Netwatch",
+        rulesText:
+          "[3], [T]: Hebe die Wirkung eines erfolgreichen Traces auf. Hätte er andere oder zusätzliche Folgen als Tags, erhält die Korp 1 Bad-Publicity-Punkt.\n\n(Verdeckte Ressourcen werden verdeckt installiert und offen in den Heap gelegt. Mit mindestens 7 Bad-Publicity-Punkten verliert die Korp auch bei gleichzeitig erfüllten Siegbedingungen.)",
+        capabilityText: [
+          {
+            capabilityKey: capabilityKey("trace_success_cancel_window"),
+            actionLabel: "Wirkung eines erfolgreichen Traces aufheben",
+          },
+        ],
+      },
+    },
   },
   rules: {
     schemaVersion: "card-rules-v1",

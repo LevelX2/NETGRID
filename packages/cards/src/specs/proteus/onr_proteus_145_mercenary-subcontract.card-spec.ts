@@ -11,7 +11,14 @@ export const cardSpec = {
   text: {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
-      "[4], [T]: Trash, at no cost, one or more cards that you are currently accessing, even if those cards cannot normally be trashed. Hidden resources are installed face down, but are put into the heap face up.",
+      "[4], [T]: Trash, at no cost, one or more cards that you are currently accessing, even if those cards cannot normally be trashed.\n\n(Hidden resources are installed face down and enter the heap face up.)",
+    localizations: {
+      de: {
+        title: "Söldner-Subauftrag",
+        rulesText:
+          "[4], [T]: Trashe kostenlos eine oder mehrere Karten, auf die du gerade zugreifst, auch normalerweise untrashbare.\n\n(Verdeckte Ressourcen werden verdeckt installiert und offen in den Heap gelegt.)",
+      },
+    },
   },
   rules: {
     schemaVersion: "card-rules-v1",

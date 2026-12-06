@@ -12,6 +12,13 @@ export const cardSpec = {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
       "[T]: Pay the rez cost of a piece of ice to trash that piece of ice. Use this ability only if you have just broken all the subroutines of that piece of ice.",
+    localizations: {
+      de: {
+        title: "Startbrand",
+        rulesText:
+          "[T]: Zahle die Rez-Kosten eines ICE und trashe es. Nur unmittelbar nachdem du alle seine Subroutinen gebrochen hast.",
+      },
+    },
   },
   rules: {
     schemaVersion: "card-rules-v1",

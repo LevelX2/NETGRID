@@ -12,6 +12,13 @@ export const cardSpec = {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
       "Trash up to five cards from your hand. Gain [2] for each card trashed in this way.",
+    localizations: {
+      de: {
+        title: "Organspender",
+        rulesText:
+          "Trashe bis zu fünf Karten aus deiner Hand.\nErhalte 2 Credits für jede auf diese Weise getrashte Karte.",
+      },
+    },
   },
   rules: {
     schemaVersion: "card-rules-v1",

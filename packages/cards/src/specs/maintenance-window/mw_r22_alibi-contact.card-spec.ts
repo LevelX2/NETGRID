@@ -12,11 +12,13 @@ export const cardSpec = {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
       "When you would receive a tag during your own run, you may trash this resource as a cost: Avoid that single tag and draw 2 cards. Use this ability only if that tag can be avoided.",
+    flavorText: "Your glass was already gone.",
     localizations: {
       de: {
         title: "Du warst nie hier",
         rulesText:
           "Wenn du während deines eigenen Runs einen Tag erhalten würdest, darfst du diese Ressource als Kosten trashen: Vermeide genau diesen Tag und ziehe 2 Karten. Verwende diese Fähigkeit nur, wenn dieser Tag vermieden werden kann.",
+        flavorText: "Dein Glas war schon weg.",
       },
     },
   },

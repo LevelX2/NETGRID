@@ -11,7 +11,14 @@ export const cardSpec = {
   text: {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
-      "[1]: Break wall subroutine.\n[2]: +1 strength for the remainder of this run.",
+      "[1]: Break wall subroutine.\n\n[2]: +1 strength for the remainder of this run.",
+    localizations: {
+      de: {
+        title: "Grubb",
+        rulesText:
+          "[1]: Breche eine Wall-Subroutine.\n\n[2]: +1 Stärke für den Rest dieses Runs.",
+      },
+    },
   },
   rules: {
     schemaVersion: "card-rules-v1",

@@ -153,7 +153,14 @@ Auswahl. Mehrere Anlässe dürfen dieselbe Karte betreffen. Der neuere Auftrag
 Für die optionale Bedienung ohne Chat: **Grunddesign starten**
 öffnet die Auswahl eines bestehenden Sets mit einzelnen Karten, allen Karten
 eines Typs oder dem ganzen Set. **Neues Set** benötigt Namen und Motiv;
-erste Kartenideen können später im Chat ergänzt werden. Direktiven beschreiben die gewünschte Richtung, etwa mehr
+erste Kartenideen können später im Chat ergänzt werden. **Neue Karten ergänzen**
+bindet ein bestehendes Set, eine Kartenanzahl von 1 bis 80, die Seitenaufteilung
+und einen verbindlichen **Auftragstext**. Zur Wahl stehen **Je zur Hälfte**
+(gerade Kartenanzahl), **Nur Runner**, **Nur Corporation** und **Eigene
+Aufteilung** mit zwei Anzahlen. Deren Summe muss der Kartenanzahl entsprechen.
+Der Auftrag legt neue Grunddesignkarten an; ihre Kartentypen entwickeln die
+Designperspektiven. Bestehende Karten und Freigaben bleiben erhalten.
+Direktiven beschreiben bei Überarbeitungen die gewünschte Richtung, etwa mehr
 Spielstärke oder weniger Nebenregeln. Der Start fixiert die gewählten Karten.
 
 Systeme/Deckbau, Spielerlebnis und Welt/Setkohärenz arbeiten zunächst unabhängig;
@@ -233,8 +240,13 @@ sichtbar. Eine Agentenempfehlung kann diese menschliche Aktion nicht ersetzen.
 
 Zusätzliche Ideen für ein bestehendes Set werden ebenfalls mit
 `start_basic_design` angelegt: `setId` bleibt gleich,
+`selection: { kind: "additions", count: 16, sideCounts: { runner: 8, corp: 8 } }`
+bindet neue Karten mit festgelegter Seite und offenem Kartentyp. `directives`
+enthält den erforderlichen Auftragstext. Kartenanzahl und Seitenaufteilung
+werden vor der Anlage auch serverseitig geprüft und im Auftrag gespeichert.
+Für bereits konkrete Einzelideen verwendet der Auftrag
 `selection: { kind: "seeds", seeds: [{ title, side, cardType, seed }] }`
-bindet eine bis 80 neue Ideen. Seite und technischer Kartentyp sind Pflicht;
+für eine bis 80 neue Ideen. Seite und technischer Kartentyp sind dabei Pflicht;
 der Controller vergibt neue stabile Ziel-IDs. Bestehende Karten, Freigaben und
 das spielbare Setgerüst bleiben erhalten. Die Ideen erscheinen im gemeinsamen
 Grunddesign und können später gezielt wieder ausgewählt werden. Dieser
@@ -895,6 +907,58 @@ App-Shell wird für Produktionsworker nicht freigeschaltet. Der Projektadapter
 arbeitet unabhängig von deren interner Prozessbereitstellung. Nur sein
 gebundener Server erhält die ausdrücklich beauftragten Ausführungsrechte;
 globale Nutzerkonfigurationen bleiben unverändert.
+
+### Originalkarten mit vorhandenem Kartenbild
+
+`start_basic_design` kann unter `newSet.production` einen Originalkartenimport
+an ein bereits registriertes Zusatzset binden. `setId` bezeichnet dabei die
+kanonische SetSpec, nicht die UUID des Studio-Projekts. `cards` enthält in
+derselben Reihenfolge wie `newSet.seeds` für jede Karte `targetId`, `title`,
+`side`, `cardType`, `definitionId`, `printing: {printingId, collectorNumber}`
+und `personalImage: {sourcePath, sha256}`. Ziele, Definitionen und Druckfassungen
+müssen eindeutig sein; SetSpec und gehashte PNG-Quellen müssen existieren.
+Der Controller prüft Definitionen und Druckfassungen zusätzlich gegen den
+aktuellen registrierten Bestand und andere aktive Produktionsreservierungen.
+
+Dieser Auftrag erzeugt ein eigenes echtes Setprojekt. Die erste ausgearbeitete
+Karte schlägt dessen erstes Kartengerüst vor; Regeln und Gerüst werden weiterhin
+von der tatsächlichen unabhängigen Fachprüfung übernommen. Bis zu dieser
+Übernahme wird die erste Ausarbeitung des neuen Projekts seriell geführt;
+anschließend können weitere Karten mit derselben geprüften Gerüstbasis parallel
+folgen. Originaltext, Werte und Namen stehen verbindlich im gebundenen Setbrief
+und den Seeds. Die normale Prüfung und Freigabe der konkreten Kartenfassung
+bleibt erhalten.
+
+`basicDesign.production.setId` bindet die normale Registrierung. Der bisherige
+eingebaute Wartungsfenster-Projektpfad legt ausdrücklich `maintenance-window`
+fest; Originalimporte übernehmen ausschließlich ihre eigene Setbindung.
+Ein Zusatzset darf originale und Studio-gebundene CardSpecs gemeinsam führen.
+Die normale Studio-Implementierungsanzeige berücksichtigt dabei ausschließlich
+die Karten mit einer tatsächlichen `studio:`-Quellenreferenz.
+
+Die Freigabereferenz lautet in `rules.references`
+`{source: "project_ruling", reference: "studio:<artifactId>:<artifactHash>"}`.
+Eine originale gedruckte Regelquelle kann daneben als `card_text` belegt sein.
+Ein unter `card_text` eingetragener `studio:`-Hash wird vom aktuellen
+Registrierungsleser nicht als Studiofreigabe ausgewertet. Das kann trotz
+identischer Texte und Werte zu `PRODUCTION_SPEC_MISMATCH` führen. Bei dieser
+Diagnose daher Quellenart und Referenz zusätzlich zu den gedruckten Feldern
+prüfen und die Deklaration beim Produzenten korrigieren. Die bestehende
+Produktionsanweisung nennt den exakten Referenzstring, aber noch nicht die
+erforderliche Quellenart; die pauschale Fehlermeldung unterscheidet diese
+Bindungslücke derzeit nicht von abweichenden Drucktexten. Quellenbindung und
+Prüfung nicht durch ein Ignorieren der Referenz ersetzen.
+
+Bei `personalImage` besteht die Produktion aus Regelcode samt betroffener KI
+und dem geprüften Originalbildimport. Nach den Codeprüfungen und der Übernahme
+bindet der Controller das Original über den vorhandenen Card-Image-Importer an
+die Collection `personal` des gewählten Quellcheckouts. Die PNG-Summe wird vor
+Arbeitsbeginn und vor Übernahme erneut geprüft. Gleiches Bild ist idempotent;
+eine abweichende bestehende Bindung führt zu einer konkreten Diagnose. Es
+entstehen keine Illustrations-/Layoutaufträge, NETGRID-Bildmanifeste oder
+behauptete DE/EN-Neurenderings. Die Oberfläche zeigt das persönliche Originalbild
+als eigenen Produktionsschritt. Die vorhandene sprachübergreifende Anzeige des
+englischen Originals bleibt Verhalten des normalen Bildspeichers.
 
 Nach einem Desktopupdate kann ein laufendes Studio noch einen inzwischen
 entfernten App-Pfad geerbt haben. Bei `PRODUCTION_CODEX_RUNTIME_MISSING` den

@@ -109,12 +109,10 @@ export function registeredCardDefinitionIds(repository: string): number[] {
   return ids;
 }
 
-export function registeredMaintenanceWindowPrintings(repository: string) {
+export function registeredSetPrintings(repository: string, setId: string) {
   return registeredSources(repository)
     .filter((entry) =>
-      entry.sourcePath.startsWith(
-        "packages/cards/src/specs/maintenance-window/",
-      ),
+      entry.sourcePath.startsWith(`packages/cards/src/specs/${setId}/`),
     )
     .map((entry) => {
       const printed = readPrintedCardSpecBinding(
@@ -135,6 +133,10 @@ export function registeredMaintenanceWindowPrintings(repository: string) {
         collectorNumber: printings[0]!.collectorNumber!,
       };
     });
+}
+
+export function registeredMaintenanceWindowPrintings(repository: string) {
+  return registeredSetPrintings(repository, setId);
 }
 
 /** Current code presence only. This endpoint makes no test or game claim. */
@@ -163,7 +165,9 @@ export function normalCardImplementations(
     );
     const bytes = readFileSync(path.join(repository, ref.sourcePath));
     const body = new TextDecoder("utf-8", { fatal: true }).decode(bytes);
-    if (scope.kind === "all_studio_sets") {
+    // A registered set can contain both original imports and Studio cards.
+    // Only the latter claim a Studio revision, regardless of query scope.
+    {
       const syntax = ts.createSourceFile(
         ref.sourcePath,
         body,

@@ -77,7 +77,7 @@ function fixture() {
   );
   return { state: s, core, before };
 }
-describe("finite installed Buffer Core bank", () => {
+describe("finite installed Aster B-3 bank", () => {
   it("normally installs with +1 MU and three purpose-bound finite credits, without a future refill", () => {
     const f = fixture(),
       before = getPlayerView(f.before, "runner"),

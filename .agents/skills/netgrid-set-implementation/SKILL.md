@@ -28,9 +28,38 @@ Für Wiederverwendung und Erweiterung gilt der [generische Primitivvertrag](../.
 
 Benenne Timing, Kostenquote, Ziele, Choices, Quellenbindung und Zustandsübergänge, die implementiert oder verifiziert werden müssen. Plane LegalAction-Revalidierung, Replay, StateHash, deterministischen Zufall und Hidden-Info-Gegenfälle im tatsächlich betroffenen Pfad.
 
+Bei zielabhängigen Begegnungswerten vor dem Run, am aktuellen Ziel und nach
+beiden Richtungen eines Zielwechsels prüfen; dauernde Beiträge getrennt von
+Begegnungsboni erhalten. Gemischte Geld-/Ziehfolgen benötigen Gegenfälle mit
+Gewinn vor und nach dem Draw sowie einen weiteren erlaubten Aufrufer.
+Unterbrochene Effektfolgen erst nach der echten Choice genau einmal fortsetzen,
+ohne erneute Preise. Quotes verwenden die Ausführungsowner und benennen ihre
+Grenze; unbekannte Antworten ergeben keine sicheren Zahlen oder Planköpfe.
+
+Funktionale Vorbereitung beginnt mit einer Karte in der Hand und verbindet
+aktuelle Installation, bedingten Rez, Pflichtwahl und finanzierten Empfänger.
+Eine manuell vorbereitete Fixture beweist nur den späteren Anschluss.
+Optionale Derez-, Trash- oder Abschaltkosten benötigen einen Vergleich aller
+betroffenen Forts und Empfänger vor technischen Gleichständen. Prüfe gleiche
+Preise bei unterschiedlichem Schutzverlust und vertauschten Instanz-IDs.
+Regionen und andere automatisch gerezzte Karten werden nach dem tatsächlichen
+nativen Installationszustand geprüft. Öffnungsmarker dürfen nach abgeschlossener
+Zahlung keinen tatsächlichen Ergebniseintrag unterdrücken.
+
+Prüfe Zahlenparameter auch jenseits der ersten Kartenbelegung: Zielmengen
+reichen durch Hintcompiler, Profil und Owner bis zur vollständigen gebundenen
+Choice. Funktionsrollen entstehen aus strukturierten Ergebnissen, nicht aus
+Creditwörtern in Kosten. Variable Wertungserträge teilen den Engine-Ertragsowner
+mit der Vorbereitung und finanzieren keine früheren Preise. Bei Runkosten
+Zahlungsteilung und Nachherzustand aller Mittel übernehmen; verbrauchte
+Run-Credits dürfen keinen zweiten Restpfad bezahlen. Der native Nachweis
+einer später reagierenden Quelle beginnt vor deren Installation mit echtem
+Verbraucher, Kosten, MU und sinnvollen konkurrierenden Routen.
+Vollständige Aktivierungsprofile verbinden dafür Kosten und Wirkungen;
+partielle passive Hints beweisen nicht das Fehlen weiterer Funktionen.
+
 Für produktive KI-Verhaltensänderungen gilt der Preflight in packages/ai/AGENTS.md vor dem ersten Verhaltenspatch. Ein plausibles Kartenmodell belegt weder die zuständige KI-Planung noch deren Spielstärke.
 
 Eine formal an einen Fachplan gebundene Auswahl belegt noch nicht dessen Bewertung. Gemeinsame Choice-Helfer liefern Fakten und Bindungen; Ressourcen- und Strategieentscheidungen entstehen im Bewertungsweg des zuständigen Owners. Für eine abwägbare Zahlung prüfe auch einen fachlich begründeten Verzicht trotz Guthaben. Der Resolver übernimmt anschließend nur die bereits gebundene Entscheidung.
 
 Beschreibe den kleinsten Ursachen-Fix und eine belastbare Prüfung. Fehlende Daten oder Zuständigkeiten bleiben sichtbar; plane keine Ersatzwerte, stillen Überspringungen oder catch-and-continue-Pfade. Die private Version-0-Umgebung benötigt ohne aktuellen Nutzen keine Legacy-Adapter oder Datenmigrationen.
-

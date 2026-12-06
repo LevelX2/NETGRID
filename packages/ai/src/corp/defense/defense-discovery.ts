@@ -71,6 +71,7 @@ import {
 } from "./defense-install-discovery";
 import { corpAgendaPurgeDefenseChoiceSignal } from "./defense-choice-signals";
 import { corpEncounterAugmentationSignal } from "./encounter-augmentation";
+import { corpRootToHqPreparationSignal, isCorpRootToHqSource } from "./root-to-hq-preparation";
 import { corpRootToHqSignal } from "./root-to-hq";
 import { corpRezSubtypeChoiceSignal } from "./rez-subtype";
 import { corpIceRezPaymentChoiceSignal } from "./ice-rez-payment";
@@ -189,6 +190,11 @@ export function buildCorpDefenseNeeds({
         return recovery ? [recovery] : [];
       }),
       ...candidates.flatMap((candidate): CorpDefenseSignal[] => {
+        if (isCorpRootToHqSource(candidate.sourceDefinitionId) &&
+            ["install_card", "rez_card", "repair_card"].includes(candidate.actionType)) {
+          const rescue = corpRootToHqPreparationSignal(input, candidate, scoreProjects, centralDefenseAllocation);
+          return rescue ? [rescue] : [];
+        }
         const maintenanceRepair = iceMaintenanceRepairSignal(
           input,
           candidate,

@@ -1504,6 +1504,7 @@ function validDefenseChoiceResolution(
           r,
           new Set([
             "kind",
+            "paidCredits",
             "choiceId",
             "choiceSource",
             "sourceStateVersion",
@@ -1513,6 +1514,7 @@ function validDefenseChoiceResolution(
           ]),
         ) &&
         r.kind === "root_to_hq" &&
+        knownNonNegativeInteger(r.paidCredits) &&
         r.choiceSource === "successful_run.corp_root_to_hq" &&
         [r.choiceId, r.sourceCardId].every(nonEmptyString) &&
         isRunId(r.runId) &&

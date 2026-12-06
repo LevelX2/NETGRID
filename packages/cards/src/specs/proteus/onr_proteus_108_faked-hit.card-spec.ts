@@ -11,7 +11,14 @@ export const cardSpec = {
   text: {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
-      "Give the Corp 1 Bad Publicity point. Take 2 brain damage. This damage cannot be prevented. If the Corp has 7 or more Bad Publicity points, it loses the game, even if it fulfills victory conditions at the same time.",
+      "Give the Corp 1 Bad Publicity point. Take 2 brain damage. This damage cannot be prevented. \n\n(At 7 Bad Publicity, the Corp loses even if it meets victory conditions simultaneously.)",
+    localizations: {
+      de: {
+        title: "Vorgetäuschter Anschlag",
+        rulesText:
+          "Gib der Korp 1 Schlechte Publicity. Erleide 2 unverhinderbaren Hirnschaden.\n\n(Ab 7 Schlechter Publicity verliert die Korp, auch bei gleichzeitigem Erfüllen anderer Siegbedingungen.)",
+      },
+    },
   },
   rules: {
     schemaVersion: "card-rules-v1",

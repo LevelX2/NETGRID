@@ -11,7 +11,7 @@ export const cardSpec = {
   text: {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
-      "Play only if Runner installed any resources during his or her last turn. Trace 4-If trace is successful, trash a resource Runner installed during his or her last turn and give Runner a tag.",
+      "Play only if Runner installed any resources during his or her last turn. Trace 4 — If trace is successful, trash a resource Runner installed during his or her last turn and give Runner a tag.",
     localizations: {
       de: {
         title: "Unterweltspitzel",

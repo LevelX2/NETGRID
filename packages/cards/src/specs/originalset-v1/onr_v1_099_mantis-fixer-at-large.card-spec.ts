@@ -16,6 +16,13 @@ export const cardSpec = {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
       "Search your stack for a card, and bring it into your hand. Reshuffle your stack afterwards.",
+    localizations: {
+      de: {
+        title: "Mantis, freie Vermittlerin",
+        rulesText:
+          "Durchsuche deinen Stack nach einer Karte und nimm sie auf deine Hand.\nMische danach deinen Stack.",
+      },
+    },
   },
   rules: {
     schemaVersion: "card-rules-v1",

@@ -11,7 +11,14 @@ export const cardSpec = {
   text: {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
-      "After each successful run on HQ, give the Corp a Crumble counter. Two or more Crumble counters allow you trash, at no cost, any cards accessed from HQ, even if the cards cannot normally be trashed. The Corp may remove all Virus counters at any time, but must then forgo its next three actions.",
+      "After each successful run on HQ, give the Corp a Crumble counter. Two or more Crumble counters allow you trash, at no cost, any cards accessed from HQ, even if the cards cannot normally be trashed.\n\n(The Corp may remove all Virus counters at any time, but must then forgo its next three actions.)",
+    localizations: {
+      de: {
+        title: "Zerbröseln",
+        rulesText:
+          "Nach jedem erfolgreichen Run auf HQ erhält die Korp einen Crumble-Counter. Ab zwei darfst du beim Zugriff auf HQ jede Karte kostenlos trashen, auch sonst nicht trashbare.\n\n(Die Korp darf jederzeit alle Virus-Counter entfernen; dafür setzt sie ihre nächsten drei Aktionen aus.)",
+      },
+    },
   },
   rules: {
     schemaVersion: "card-rules-v1",

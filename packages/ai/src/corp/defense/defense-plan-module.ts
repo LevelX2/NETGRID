@@ -1,5 +1,9 @@
 import { corpEncounterAugmentationSignal } from "./encounter-augmentation";
 import { corpDefenseCandidateProjectsCardDraw } from "./defense-discovery-support";
+import {
+  corpRootToHqPreparationSignal,
+  isCorpRootToHqSource,
+} from "./root-to-hq-preparation";
 import { corpRootToHqSignal } from "./root-to-hq";
 import { corpRezSubtypeChoiceSignal } from "./rez-subtype";
 import { candidateTargetIds } from "../../actions/action-candidate-facts";
@@ -763,6 +767,20 @@ function defenseCandidates(
           context.input,
           context.domain,
         );
+        if (isCorpRootToHqSource(candidate.sourceDefinitionId)) {
+          const actual = corpRootToHqPreparationSignal(
+            context.input,
+            candidate,
+            facts.scoreProjects,
+            facts.centralDefenseAllocation,
+          );
+          return (
+            actual?.defenseId === signal.defenseId &&
+            actual.serverId === signal.serverId &&
+            actual.sourceCardInstanceId === signal.sourceCardInstanceId &&
+            actual.value === signal.value
+          );
+        }
         const actual = assessMaintenancePreparation(
           context.input,
           candidate,
@@ -1589,6 +1607,8 @@ function compareExactIceRezRoutes(
     return route.projection.totalRezCredits * activations;
   };
   return (
+    (left.projection.stateCostOpportunity?.exposureLoss ?? 0) -
+      (right.projection.stateCostOpportunity?.exposureLoss ?? 0) ||
     recurringCost(left) - recurringCost(right) ||
     left.projection.totalRezCredits - right.projection.totalRezCredits ||
     technicalCompare(left.candidate.actionId, right.candidate.actionId)

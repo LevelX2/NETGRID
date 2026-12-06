@@ -100,7 +100,7 @@ function fullyBroken(f: ReturnType<typeof fixture>) {
   return pass(state);
 }
 
-describe("Polymorph through normal CardSpec discovery and engine actions", () => {
+describe("Narkose through normal CardSpec discovery and engine actions", () => {
   it("binds the approved DE/EN card, printing, source and maintenance price", () => {
     expect(cardSpec.identity.cardDefinitionId).toBe(POLYMORPH);
     expect(cardSpec.printings[0]).toMatchObject({
@@ -110,7 +110,7 @@ describe("Polymorph through normal CardSpec discovery and engine actions", () =>
     expect(cardSpec.rules.references[0]!.reference).toBe(
       "studio:card:mw-r32:5817bb57cc3a4e27a9d08516e16b49110b62ba8faf1cb4c46514221e4a4edf16",
     );
-    expect(cardSpec.text.localizations.de.title).toBe("Polymorph");
+    expect(cardSpec.text.localizations.de.title).toBe("Narkose");
     expect(cardSpec.engine.maintenance.repair).toEqual({
       actions: 1,
       credits: 1,

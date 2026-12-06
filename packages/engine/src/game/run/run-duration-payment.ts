@@ -15,6 +15,7 @@ import {
   closeRunnerCostPenaltySupportWindowForPayment,
   openRunnerCostPenaltySupportWindow,
   quoteRunnerCostPenaltySupportOpening,
+  runnerCostPenaltySupportOriginalActionReady,
   runnerCostPenaltySupportCreditCapacity,
 } from "../payment/runner-payment-support";
 
@@ -217,13 +218,17 @@ export function runnerRunRecurringCreditSourceIds(
   return [...new Set([...restrictedSources, ...legacySources])].sort(
     (left, right) => {
       const renewable = (cardId: CardInstanceId) =>
-        hostedPaymentCounterTypeForSource(state, cardId) === "recurring_credit" ||
+        hostedPaymentCounterTypeForSource(state, cardId) ===
+          "recurring_credit" ||
         Boolean(
-          restrictedHostedCreditSourceForDefinition(definitionFor(state, cardId))
-            ?.refresh,
+          restrictedHostedCreditSourceForDefinition(
+            definitionFor(state, cardId),
+          )?.refresh,
         );
-      return Number(renewable(right)) - Number(renewable(left)) ||
-        (left < right ? -1 : left > right ? 1 : 0);
+      return (
+        Number(renewable(right)) - Number(renewable(left)) ||
+        (left < right ? -1 : left > right ? 1 : 0)
+      );
     },
   );
 }
@@ -243,10 +248,28 @@ export function availableRunnerRunCreditPool(
   host: RunDurationPaymentHost,
   breakerId?: CardInstanceId,
 ): number {
-  return (
+  const resources =
     availableRunnerRunCreditsWithoutSupport(host, breakerId) +
-    runnerCostPenaltySupportCreditCapacity(host.state)
-  );
+    runnerCostPenaltySupportCreditCapacity(host.state);
+  const remaining = remainingRunnerRunCreditSpend(host.state);
+  return remaining === undefined ? resources : Math.min(resources, remaining);
+}
+
+/** Absence is an unlimited run; a declared receipt must be complete. */
+export function remainingRunnerRunCreditSpend(
+  state: GameState,
+): number | undefined {
+  const cap = state.run?.runCreditSpendCap;
+  if (!cap) return undefined;
+  if (
+    !Number.isSafeInteger(cap.announcedSpendCap) ||
+    cap.announcedSpendCap < 0 ||
+    !Number.isSafeInteger(cap.spentDuringRun) ||
+    cap.spentDuringRun < 0 ||
+    cap.spentDuringRun > cap.announcedSpendCap
+  )
+    throw new Error("runner_run_spend_cap_invalid");
+  return cap.announcedSpendCap - cap.spentDuringRun;
 }
 
 export function availableRunnerRunCredits(
@@ -381,7 +404,20 @@ export function spendRunnerRunCredits(
   breakerId?: CardInstanceId,
   legalAction?: LegalAction,
 ): RunnerRunCreditSpendResult {
-  if (amount <= 0) return { handled: false };
+  if (!Number.isSafeInteger(amount) || amount < 0)
+    throw new Error("runner_run_credit_amount_invalid");
+  if (amount === 0)
+    return {
+      handled: true,
+      paid: true,
+      amount: 0,
+      normalCreditsSpent: 0,
+      hostedCreditsSpent: 0,
+      recurringCreditsSpent: 0,
+      temporaryRunCreditsSpent: 0,
+      badPublicityCreditsSpent: 0,
+      stateChanged: false,
+    };
   const availableWithoutSupport = availableRunnerRunCreditsWithoutSupport(
     host,
     breakerId,
@@ -395,6 +431,18 @@ export function spendRunnerRunCredits(
     })
   )
     return { handled: true, paid: false, amount, stateChanged: true };
+  // Legal-offer projection revisits the original action while support is still
+  // being funded. Preserve that boundary until its exact payment is ready.
+  const supportWindow = host.state.runnerCostPenaltySupportWindow;
+  if (
+    legalAction &&
+    supportWindow &&
+    supportWindow.originalActionId === legalAction.actionId &&
+    supportWindow.kind === "cost" &&
+    supportWindow.amountDue === amount &&
+    !runnerCostPenaltySupportOriginalActionReady(host.state)
+  )
+    return { handled: true, paid: false, amount, stateChanged: false };
   if (legalAction)
     closeRunnerCostPenaltySupportWindowForPayment(
       host.state,
@@ -466,10 +514,10 @@ export function recordRunnerRunCreditSpend(
   const run = mustRun(host.state);
   if (!run.runCreditSpendCap) return { handled: false };
   const spend = Math.max(0, Math.floor(amount));
-  const nextSpent =
-    Math.max(0, Math.floor(run.runCreditSpendCap.spentDuringRun ?? 0)) + spend;
-  if (nextSpent > run.runCreditSpendCap.announcedSpendCap)
+  const remaining = remainingRunnerRunCreditSpend(host.state)!;
+  if (spend > remaining)
     throw new Error("Der Runner darf in diesem Run nicht mehr Bits ausgeben.");
+  const nextSpent = run.runCreditSpendCap.spentDuringRun + spend;
   run.runCreditSpendCap.spentDuringRun = nextSpent;
   return {
     handled: true,

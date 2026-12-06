@@ -11,7 +11,7 @@ export const cardSpec = {
   text: {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
-      "For every two advancement counters over Project Zurich 's difficulty that are on Project Zurich when you score it, gain 1 at the start of each of your turns.",
+      "For every two advancement counters over Project Zurich's difficulty that are on Project Zurich when you score it, gain 1 credit at the start of each of your turns.",
     markCounterDisplay: {
       id: "project_zurich_credits_per_turn",
       label: "Credit/Zug",

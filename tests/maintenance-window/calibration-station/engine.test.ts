@@ -189,7 +189,7 @@ describe("Calibration Station", () => {
     expect(requireCorpRezSubtype(s, i.source)).toBe("code_gate");
   });
 
-  it("uses the same cost owner for Work Order, repeated actual rezzes and Olivia's discount order", () => {
+  it("uses the same cost owner for Switch It On, Please, repeated actual rezzes and Olivia's discount order", () => {
     const f = fixture();
     const i = install(f.s);
     let s = select(rez(i.s, i.source), "wall");

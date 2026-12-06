@@ -1,6 +1,9 @@
 import type { CardDefinitionId } from "@netgrid/shared";
 import { describe, expect, it } from "vitest";
-import { createCapabilityIdentityRegistry, capabilityKey } from "./capability-identity";
+import {
+  createCapabilityIdentityRegistry,
+  capabilityKey,
+} from "./capability-identity";
 import type { CardSpec, SetSpec } from "./contracts";
 import {
   assertCardRegistryPlanningContext,
@@ -68,69 +71,61 @@ function capabilitySpec(id = 901, key = "gain"): CardSpec {
   return spec;
 }
 
-const testCapabilityIds = [[901, "gain"], [905, "gain"], [906, "gain"]] as const;
-const testCapabilityId = createCapabilityIdentityRegistry(testCapabilityIds).idFor;
+const testCapabilityIds = [
+  [901, "gain"],
+  [905, "gain"],
+  [906, "gain"],
+] as const;
+const testCapabilityId =
+  createCapabilityIdentityRegistry(testCapabilityIds).idFor;
 
 function registryFor(
   cards: readonly CardSpec[] = [cloneSpec()],
   sets: readonly SetSpec[] = [setSpec()],
 ) {
-  return createCardRegistry({ cardSpecs: cards, setSpecs: sets, capabilityIdentities: testCapabilityIds });
+  return createCardRegistry({
+    cardSpecs: cards,
+    setSpecs: sets,
+    capabilityIdentities: testCapabilityIds,
+  });
 }
 
 describe("CardRegistry", () => {
   it("projects typed public hardware characteristics without duplicating runtime contracts", () => {
     expect(
-      publicCardViewForDefinitionId(
-        ROOT_REGISTRY,
-        192 as CardDefinitionId,
-      ),
+      publicCardViewForDefinitionId(ROOT_REGISTRY, 192 as CardDefinitionId),
     ).toMatchObject({
       memoryLimitBonus: 2,
       maxHandSizeBonus: 2,
       recurringCredits: 2,
     });
     expect(
-      engineCardViewForDefinitionId(
-        ROOT_REGISTRY,
-        192 as CardDefinitionId,
-      )?.engine.characteristics,
+      engineCardViewForDefinitionId(ROOT_REGISTRY, 192 as CardDefinitionId)
+        ?.engine.characteristics,
     ).toMatchObject({
       memoryLimitBonus: 2,
       maxHandSizeBonus: 2,
       recurringCredits: 2,
     });
     expect(
-      publicCardViewForDefinitionId(
-        ROOT_REGISTRY,
-        56 as CardDefinitionId,
-      ),
+      publicCardViewForDefinitionId(ROOT_REGISTRY, 56 as CardDefinitionId),
     ).toMatchObject({ recurringCredits: 1 });
     expect(
-      publicCardViewForDefinitionId(
-        ROOT_REGISTRY,
-        51 as CardDefinitionId,
-      ),
+      publicCardViewForDefinitionId(ROOT_REGISTRY, 51 as CardDefinitionId),
     ).toMatchObject({
       memoryLimitBonus: 1,
       maxHandSizeBonus: 1,
       recurringCredits: 1,
     });
     expect(
-      publicCardViewForDefinitionId(
-        ROOT_REGISTRY,
-        209 as CardDefinitionId,
-      ),
+      publicCardViewForDefinitionId(ROOT_REGISTRY, 209 as CardDefinitionId),
     ).toMatchObject({
       memoryLimitBonus: 1,
       maxHandSizeBonus: 1,
       recurringCredits: 1,
     });
     expect(
-      publicCardViewForDefinitionId(
-        ROOT_REGISTRY,
-        52 as CardDefinitionId,
-      ),
+      publicCardViewForDefinitionId(ROOT_REGISTRY, 52 as CardDefinitionId),
     ).toMatchObject({
       memoryLimitBonus: 1,
       recurringCredits: 2,
@@ -139,16 +134,10 @@ describe("CardRegistry", () => {
 
   it("projects card-defined Corp hand-size modifiers", () => {
     expect(
-      publicCardViewForDefinitionId(
-        ROOT_REGISTRY,
-        550 as CardDefinitionId,
-      ),
+      publicCardViewForDefinitionId(ROOT_REGISTRY, 550 as CardDefinitionId),
     ).toMatchObject({ maxHandSizeBonus: 2 });
     expect(
-      publicCardViewForDefinitionId(
-        ROOT_REGISTRY,
-        417 as CardDefinitionId,
-      ),
+      publicCardViewForDefinitionId(ROOT_REGISTRY, 417 as CardDefinitionId),
     ).toMatchObject({ maxHandSizeBonus: 2 });
   });
 
@@ -163,10 +152,7 @@ describe("CardRegistry", () => {
       [setSpec({ publication: { status: "active" } })],
     );
     const definitionId = 901;
-    const capabilityId = testCapabilityId(
-      definitionId,
-      capabilityKey("gain"),
-    );
+    const capabilityId = testCapabilityId(definitionId, capabilityKey("gain"));
     expect(
       cardSpecForDefinitionId(registry, definitionId)?.identity.title,
     ).toBe("Card 901");
@@ -196,9 +182,9 @@ describe("CardRegistry", () => {
       canonicalCapabilityId: capabilityId,
       capabilityKey: "gain",
     });
-    expect(
-      publicPrintingViewForId(registry, "901:first")?.printingId,
-    ).toBe("901:first");
+    expect(publicPrintingViewForId(registry, "901:first")?.printingId).toBe(
+      "901:first",
+    );
     expect(publicSetViewForId(registry, "testset")?.name).toBe("Test Set");
     expect(publicCardViewForDefinitionId(registry, definitionId)).toBe(
       publicCardViewForDefinitionId(registry, definitionId),
@@ -563,21 +549,17 @@ describe("CardRegistry", () => {
     expect(text(275)).toMatch(/^\[1\]:/);
     expect(text(261)).toContain("pay [1]");
     expect(text(218)).toBe(
-      "[2]: Break sentry subroutine.\n[2]: +1 strength.",
+      "[2]: Break sentry subroutine.\n\n[2]: +1 strength.",
     );
-    expect(text(355)).toContain(
-      "Use these bits only",
-    );
+    expect(text(355)).toContain("Use these bits only");
     expect(text(278)).toContain(
-      "[1]: Break sentry subroutine.\n[1]: +1 strength.",
+      "[1]: Break sentry subroutine.\n\n[1]: +1 strength.",
     );
     expect(text(567)).toContain("pay [1]");
     expect(text(284)).toBe(
-      "[0]: Break sentry subroutine.\n[3]: +1 strength.",
+      "[0]: Break sentry subroutine.\n\n[3]: +1 strength.",
     );
-    expect(text(375)).toBe(
-      "Gain [1] at the start of each of your turns.",
-    );
+    expect(text(375)).toBe("Gain [1] at the start of each of your turns.");
     expect(text(290)).toContain("Gain [10]");
     expect(text(309)).toBe("Gain [3].");
     expect(text(420)).toMatch(/^A:/);
@@ -591,21 +573,13 @@ describe("CardRegistry", () => {
 
     expect(text(270)).toMatch(/^A, \[1\]:/);
     expect(text(395)).toMatch(/^A:/);
-    expect(text(415)).toBe(
-      "Gain [5] when you score Hostile Takeover.",
-    );
-    expect(text(330)).toContain(
-      "the Corp loses [4]",
-    );
-    expect(text(391)).toMatch(
-      /^A: Gain \[1\]/,
-    );
+    expect(text(415)).toBe("Gain [5] when you score Hostile Takeover.");
+    expect(text(330)).toContain("the Corp loses [4]");
+    expect(text(391)).toMatch(/^A: Gain \[1\]/);
     expect(text(376)).toMatch(/^Put \[1\]/);
     expect(text(419)).toMatch(/^A:/);
     expect(text(529)).toContain("reduced by [2]");
-    expect(text(526)).toContain(
-      "gain [1]",
-    );
+    expect(text(526)).toContain("gain [1]");
   });
 
   it("preserves Batch 14 credit symbols in canonical card text", () => {
@@ -613,19 +587,13 @@ describe("CardRegistry", () => {
       cardSpecForDefinitionId(ROOT_REGISTRY, cardId as CardDefinitionId)!.text
         .rulesText;
 
-    expect(text(233)).toBe(
-      "[1]: Break wall subroutine.\n[1]: +1 strength.",
-    );
+    expect(text(233)).toBe("[1]: Break wall subroutine.\n\n[1]: +1 strength.");
     expect(text(371)).toContain("Gain [10].");
-    expect(text(227)).toBe(
-      "[1]: Break sentry subroutine.",
-    );
+    expect(text(227)).toBe("[1]: Break sentry subroutine.");
     expect(text(266)).toBe(
-      "[2]: Break sentry subroutine.\n[1]: +1 strength.",
+      "[2]: Break sentry subroutine.\n\n[1]: +1 strength.",
     );
-    expect(text(399)).toContain(
-      "cannot spend more than [3]",
-    );
+    expect(text(399)).toContain("cannot spend more than [3]");
     expect(text(500)).toBe("Draw two cards and gain [1].");
   });
 
@@ -676,14 +644,8 @@ describe("CardRegistry", () => {
     };
     const registry = registryFor(sourceCards);
     sourceCards.push(cloneSpec(907));
-    const spec = cardSpecForDefinitionId(
-      registry,
-      901,
-    )!;
-    const publicView = publicCardViewForDefinitionId(
-      registry,
-      901,
-    )!;
+    const spec = cardSpecForDefinitionId(registry, 901)!;
+    const publicView = publicCardViewForDefinitionId(registry, 901)!;
     expect(Object.isFrozen(registry)).toBe(true);
     expect(Object.isFrozen(spec.engine)).toBe(true);
     expect(Object.isFrozen(spec.engine.characteristics.numeric)).toBe(true);
@@ -708,10 +670,7 @@ describe("CardRegistry", () => {
     ).toThrow();
     const capability = engineCapabilityViewForId(
       registry,
-      testCapabilityId(
-        901,
-        capabilityKey("gain"),
-      ),
+      testCapabilityId(901, capabilityKey("gain")),
     )!;
     expect(
       () =>
@@ -750,19 +709,10 @@ describe("CardRegistry", () => {
     });
     const registry = registryFor([disabled], [disabledSet]);
     expect(publicCardViews(registry)).toEqual([]);
-    expect(
-      publicCardViewForDefinitionId(registry, 901),
-    ).toBeUndefined();
+    expect(publicCardViewForDefinitionId(registry, 901)).toBeUndefined();
     expect(publicSetViewForId(registry, "testset")).toBeUndefined();
-    expect(
-      engineCardViewForDefinitionId(registry, 901),
-    ).toBeUndefined();
-    expect(
-      planningCardViewForDefinitionId(
-        registry,
-        901,
-      ),
-    ).toBeUndefined();
+    expect(engineCardViewForDefinitionId(registry, 901)).toBeUndefined();
+    expect(planningCardViewForDefinitionId(registry, 901)).toBeUndefined();
     expect(editorCardViews(registry)).toHaveLength(1);
     expect(printingSpecForId(registry, "901:first")).toBeDefined();
   });

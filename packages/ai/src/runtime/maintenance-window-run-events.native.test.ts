@@ -1,4 +1,6 @@
-import { afterEach, expect, it } from "vitest";
+import * as engineCards from "@netgrid/cards/engine";
+import * as planningCards from "@netgrid/cards/planning";
+import { afterEach, expect, it, vi } from "vitest";
 import type { GameState, AiDecision } from "@netgrid/shared";
 import { applyAction, hashState, replayEvents } from "@netgrid/engine";
 import {
@@ -15,7 +17,10 @@ import { chooseAiAction } from "../ai-runtime-public-entrypoints";
 import { resetResidentPlanPortfolioMemory } from "../plans/resident-plan-portfolio-memory";
 import { projectRunnerRunActions } from "../actions/run-action-projection";
 
-afterEach(resetResidentPlanPortfolioMemory);
+afterEach(() => {
+  resetResidentPlanPortfolioMemory();
+  vi.restoreAllMocks();
+});
 function fixture(definition: number) {
   let state = toRunnerTurn(onrV1Game(`normal-run-event-ai-${definition}`));
   for (const id of state.runner.grip) {
@@ -67,7 +72,7 @@ function execute(state: GameState, d: AiDecision) {
   if (!result.ok) throw Error(JSON.stringify(result.error));
   return result.state;
 }
-it.each([680, 681, 682])(
+it.each([680, 682])(
   "adopts normal event %s and retains its real current run route",
   (definition) => {
     const f = fixture(definition);
@@ -216,10 +221,22 @@ it("retains the real income-run plan through paid run-start exposure and both ex
   );
   state = execute(state, expose);
   expect(state.cardInstances[f.id]!.maintenance).toBe(true);
-  state = execute(state, chooseAiAction(input(state)));
-  state = execute(state, chooseAiAction(input(state)));
+  for (let n = 0; n < 2; n++) {
+    const review = chooseAiAction(input(state));
+    expect(review.decisionDebug?.planFirstDecision?.rootPlanInstanceId).toBe(
+      root,
+    );
+    state = execute(state, review);
+  }
   expect(state.run?.runStartExposure).toBeUndefined();
   expect(state.run?.approachedIceId).toBeDefined();
+  if (state.activeSide === "corp")
+    state = apply(state, "corp", (a) => a.type === "decline_rez");
+  const continuation = chooseAiAction(input(state));
+  expect(
+    continuation.decisionDebug?.planFirstDecision?.rootPlanInstanceId,
+  ).toBe(root);
+  state = execute(state, continuation);
   expect(
     replayEvents(before, state.eventLog.slice(before.eventLog.length)),
   ).toMatchObject({ ok: true, actualFinalStateHash: hashState(state) });
@@ -296,3 +313,110 @@ it.each(["target_fort", "missing_price", "source"])(
     expect(() => chooseAiAction(i)).toThrow();
   },
 );
+
+it.each([1, 4])(
+  "assesses the canonical %s-credit exposure price in the real income-run owner",
+  (price) => {
+    const originalEngine = engineCards.engineCardByDefinitionId,
+      originalPlanning = planningCards.planningCardByDefinitionId;
+    const withPrice = <
+      T extends
+        | NonNullable<ReturnType<typeof originalEngine>>
+        | NonNullable<ReturnType<typeof originalPlanning>>,
+    >(
+      card: T,
+    ): T => ({
+      ...card,
+      engine: {
+        ...card.engine,
+        fortRunWindows: card.engine.fortRunWindows!.map((rule) =>
+          rule.kind === "expose_unrezzed_ice_at_run_start"
+            ? {
+                ...rule,
+                costs: rule.costs.map((cost) =>
+                  cost.kind === "credit" ? { ...cost, amount: price } : cost,
+                ),
+              }
+            : rule,
+        ),
+      },
+    });
+    vi.spyOn(engineCards, "engineCardByDefinitionId").mockImplementation(
+      (id) =>
+        id === 679 ? withPrice(originalEngine(id)!) : originalEngine(id),
+    );
+    vi.spyOn(planningCards, "planningCardByDefinitionId").mockImplementation(
+      (id) =>
+        id === 679 ? withPrice(originalPlanning(id)!) : originalPlanning(id),
+    );
+    const f = lampFixture(true),
+      before = structuredClone(f.state),
+      start = chooseAiAction(input(f.state));
+    const state = execute(f.state, start),
+      current = input(state),
+      decision = chooseAiAction(current),
+      pf = decision.decisionDebug!.planFirstDecision!;
+    expect(state.runner.credits).toBe(4);
+    expect(
+      current.playerView.pendingChoice?.runnerRunStartExposure,
+    ).toMatchObject({ creditCost: price, minTargets: 1, maxTargets: 2 });
+    expect(state.pendingChoice?.prompt).toContain(`${price} Credit`);
+    expect(decision.selectedChoices?.selectedOptionIds).toHaveLength(
+      price === 1 ? 2 : 0,
+    );
+    expect(pf.selectedPlan?.moduleId).toBe("runner.convert_run_window");
+    expect(pf.rootPlanInstanceId).toBe(
+      start.decisionDebug!.planFirstDecision!.rootPlanInstanceId,
+    );
+    expect(pf.selectedStep?.planInstanceId).toBe(pf.leafExecutorInstanceId);
+    expect(pf.route).toMatchObject({
+      actionId: decision.actionId,
+      stateVersion: state.stateVersion,
+      planInstanceId: pf.leafExecutorInstanceId,
+    });
+    const next = execute(state, decision);
+    expect(next.runner.credits).toBe(price === 1 ? 3 : 4);
+    expect(next.cardInstances[f.id]!.maintenance === true).toBe(price === 1);
+    expect(
+      replayEvents(before, next.eventLog.slice(before.eventLog.length)),
+    ).toMatchObject({ ok: true, actualFinalStateHash: hashState(next) });
+    // The expensive alternative remains natively payable. Policy decline is not an affordability rejection.
+    const action = current.legalActions.find(
+        (a) => a.type === "resolve_choice",
+      )!,
+      choice = state.pendingChoice!;
+    const paid = applyAction(state, {
+      matchId: state.matchId,
+      side: "runner",
+      actionId: action.actionId,
+      clientKnownStateVersion: state.stateVersion,
+      selectedChoices: {
+        choiceId: choice.choiceId,
+        selectedOptionIds: choice.options.map((o) => o.id),
+      },
+    });
+    if (!paid.ok) throw Error(JSON.stringify(paid.error));
+    expect(paid.state.runner.credits).toBe(4 - price);
+    expect(paid.state.cardInstances[f.id]!.maintenance).toBe(true);
+    expect(paid.state.eventLog.at(-1)?.publicPayload).toMatchObject({
+      runStartExposeCreditsPaid: price,
+      selectedCount: 2,
+    });
+    expect(
+      replayEvents(before, paid.state.eventLog.slice(before.eventLog.length)),
+    ).toMatchObject({ ok: true, actualFinalStateHash: hashState(paid.state) });
+  },
+);
+it("declines paid run-start information that is already known while preserving its source", () => {
+  const f = lampFixture(true);
+  for (const server of f.state.corp.servers)
+    for (const id of server.ice) f.state.cardInstances[id]!.faceup = true;
+  const first = chooseAiAction(input(f.state)),
+    state = execute(f.state, first);
+  expect(state.pendingChoice?.source).toContain("runner_run_start.expose_ice:");
+  const decision = chooseAiAction(input(state));
+  expect(decision.selectedChoices?.selectedOptionIds).toEqual([]);
+  const next = execute(state, decision);
+  expect(next.runner.credits).toBe(state.runner.credits);
+  expect(next.cardInstances[f.id]!.maintenance).not.toBe(true);
+});

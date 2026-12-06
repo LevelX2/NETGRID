@@ -59,6 +59,7 @@ export function runnerDrawProjectionPayload(
 export function runnerDirectDrawProjectionPayload(
   state: GameState,
   drawAmounts: readonly number[],
+  availableStackCount = state.runner.stack.length,
 ) {
   const kind = (id: CardInstanceId) => {
     const card = state.cardInstances[id];
@@ -71,7 +72,7 @@ export function runnerDirectDrawProjectionPayload(
       ?.remainingReplacementLongtail?.kind;
   };
   return runnerDrawProjectionPayload(
-    state.runner.stack.length,
+    availableStackCount,
     drawAmounts,
     state.runner.rig.resources.some(
       (id) => kind(id) === "hidden_draw_keep_or_top_replacement",
