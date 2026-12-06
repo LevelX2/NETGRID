@@ -98,11 +98,29 @@ export class StudioController {
         this.fatal = error instanceof Error ? error : new Error(String(error));
         this.stopped = true;
         if (this.timer) clearInterval(this.timer);
-        for (const signal of this.active.values()) signal.abort();
+        const reason = new StudioError(
+          "CONTROLLER_FAILED",
+          `Studio-Controller gestoppt: ${this.fatal.message}`,
+          500,
+        );
+        reason.cause = this.fatal;
+        for (const signal of this.active.values()) signal.abort(reason);
+        const diagnostic = this.fatal as Error & {
+          code?: string;
+          errcode?: number;
+          errstr?: string;
+        };
         console.error(
           JSON.stringify({
             code: "CONTROLLER_FAILED",
             message: this.fatal.message,
+            diagnostic: {
+              name: diagnostic.name,
+              code: diagnostic.code,
+              errcode: diagnostic.errcode,
+              errstr: diagnostic.errstr,
+              stack: diagnostic.stack,
+            },
           }),
         );
         this.onChange();
@@ -286,7 +304,6 @@ export class StudioController {
         if (
           abort.signal.aborted &&
           abort.signal.reason instanceof StudioError &&
-          abort.signal.reason.code === "TASK_TIMEOUT" &&
           original instanceof Error &&
           original.name === "AbortError" &&
           original.cause === abort.signal.reason
