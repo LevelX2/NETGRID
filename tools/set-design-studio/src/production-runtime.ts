@@ -29,6 +29,7 @@ import {
 import {
   sourceIntegrationPath,
   sourceIntegrationContext,
+  carryConcurrentTaskProgress,
   captureWorkingSource,
   prepareWorkingIntegration,
   cleanupWorkingIntegration,
@@ -943,18 +944,6 @@ export async function integrateProductionCode(
         ["apply", "--cached", "--3way", "-"],
         headPatch,
       );
-    const commit = headPatch
-      ? (
-          await gitAsync(production.sourceRepository, [
-            "commit-tree",
-            headAfter,
-            "-p",
-            head,
-            "-m",
-            `feat(cards): implement approved studio card ${sessionId}`,
-          ])
-        ).trim()
-      : null;
     // Only the new committed delta belongs in the working copy. Reapplying
     // the whole old patch would also remerge context already on current HEAD.
     const combined =
@@ -991,6 +980,26 @@ export async function integrateProductionCode(
       "Die Hauptarbeitskopie wurde während der Integrationsprüfung geändert.",
       409,
     );
+    const publication = await carryConcurrentTaskProgress(
+      production,
+      files,
+      { head, tree: headAfter, indexSignature },
+      headPatch,
+      { head: indexes[0]!, staged: indexes[2]!, source: sourceIndex },
+      combined?.proof,
+    );
+    const commit = headPatch
+      ? (
+          await gitAsync(production.sourceRepository, [
+            "commit-tree",
+            publication.tree,
+            "-p",
+            publication.head,
+            "-m",
+            `feat(cards): implement approved studio card ${sessionId}`,
+          ])
+        ).trim()
+      : null;
     // Keep the expensive read/merge phase off the controller event loop. The
     // final guarded publication remains synchronous so revocation cannot run
     // between its source writes and commit.
@@ -1008,13 +1017,14 @@ export async function integrateProductionCode(
       throw error;
     }
     ensure(
-      git(production.sourceRepository, ["rev-parse", "HEAD"]).trim() === head &&
+      git(production.sourceRepository, ["rev-parse", "HEAD"]).trim() ===
+        publication.head &&
         git(production.sourceRepository, [
           "ls-files",
           "--stage",
           "-v",
           "-z",
-        ]) === indexSignature,
+        ]) === publication.indexSignature,
       "PRODUCTION_INTEGRATION_BUSY",
       "Git-Stand wurde während der Zusammenführung verändert.",
       409,
@@ -1031,7 +1041,7 @@ export async function integrateProductionCode(
           `commit: implement approved studio card ${sessionId}`,
           "HEAD",
           commit,
-          head,
+          publication.head,
         ]);
     } catch (error) {
       if (workingPatch)

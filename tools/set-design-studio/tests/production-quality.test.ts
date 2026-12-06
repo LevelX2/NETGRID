@@ -45,6 +45,7 @@ import {
 import {
   sourceIntegrationContext,
   sourceIntegrationPath,
+  type SourceIntegrationProof,
 } from "../src/production-source-integration.ts";
 
 for (const commitOther of [true, false])
@@ -343,9 +344,9 @@ test("Echte Arbeitskopiekonflikte bleiben außerhalb von main, erhalten beide Ab
   mkdirSync(path.dirname(path.join(source, manifest)), { recursive: true });
   writeFileSync(path.join(source, manifest), '{"revision":1}\n');
   writeFileSync(path.join(source, "shared.ts"), "export const value = 1;\n");
-  mkdirSync(path.join(source, "docs/inbox"), { recursive: true });
+  mkdirSync(path.join(source, "docs/activities/inbox"), { recursive: true });
   writeFileSync(
-    path.join(source, "docs/inbox/activity.md"),
+    path.join(source, "docs/activities/inbox/activity.md"),
     "Unabhängige aktuelle Activity\n",
   );
   git(source, "add", ".");
@@ -425,8 +426,13 @@ test("Echte Arbeitskopiekonflikte bleiben außerhalb von main, erhalten beide Ab
   );
   writeFileSync(path.join(source, "cards.ts"), foreign);
   writeFileSync(path.join(source, "shared.ts"), "export const value = 2;\n");
-  mkdirSync(path.join(source, "docs/active"), { recursive: true });
-  git(source, "mv", "docs/inbox/activity.md", "docs/active/activity.md");
+  mkdirSync(path.join(source, "docs/activities/active"), { recursive: true });
+  git(
+    source,
+    "mv",
+    "docs/activities/inbox/activity.md",
+    "docs/activities/active/activity.md",
+  );
   git(
     source,
     "commit",
@@ -441,6 +447,8 @@ test("Echte Arbeitskopiekonflikte bleiben außerhalb von main, erhalten beide Ab
   writeFileSync(path.join(source, newManifest), '{"revision":4}\n');
   writeFileSync(path.join(source, "late.ts"), "export const late = true;\n");
   let checked = false;
+  let concurrentHead = "";
+  let verificationProof: SourceIntegrationProof | undefined;
   await integrateProductionCode(production, "resolution-fixture", () => {}, {
     prepare: () => {},
     remove: () => {},
@@ -469,12 +477,14 @@ test("Echte Arbeitskopiekonflikte bleiben außerhalb von main, erhalten beide Ab
       );
       assert.equal(proof.sourceHead, advancedHead);
       assert.equal(
-        existsSync(path.join(copy.workspace, "docs/inbox/activity.md")),
+        existsSync(
+          path.join(copy.workspace, "docs/activities/inbox/activity.md"),
+        ),
         false,
       );
       assert.equal(
         readFileSync(
-          path.join(copy.workspace, "docs/active/activity.md"),
+          path.join(copy.workspace, "docs/activities/active/activity.md"),
           "utf8",
         ),
         "Unabhängige aktuelle Activity\n",
@@ -491,9 +501,47 @@ test("Echte Arbeitskopiekonflikte bleiben außerhalb von main, erhalten beide Ab
         false,
       );
       checked = true;
+      verificationProof = proof;
+      mkdirSync(path.join(source, "docs/activities/done"), { recursive: true });
+      git(
+        source,
+        "mv",
+        "docs/activities/active/activity.md",
+        "docs/activities/done/activity.md",
+      );
+      git(
+        source,
+        "commit",
+        "--quiet",
+        "--only",
+        "docs/activities",
+        "-m",
+        "Concurrent activity progress",
+      );
+      concurrentHead = git(source, "rev-parse", "HEAD");
     },
   });
   assert.equal(checked, true);
+  assert.equal(
+    git(source, "show", "-s", "--format=%P", "HEAD"),
+    concurrentHead,
+  );
+  assert.deepEqual(verificationProof?.publication, {
+    sourceHead: concurrentHead,
+    commitTree: git(source, "rev-parse", "HEAD^{tree}"),
+    carriedForwardPaths: [
+      "docs/activities/active/activity.md",
+      "docs/activities/done/activity.md",
+    ],
+  });
+  assert.equal(
+    existsSync(path.join(source, "docs/activities/active/activity.md")),
+    false,
+  );
+  assert.equal(
+    readFileSync(path.join(source, "docs/activities/done/activity.md"), "utf8"),
+    "Unabhängige aktuelle Activity\n",
+  );
   assert.equal(git(source, "show", "HEAD:cards.ts"), authored.trim());
   assert.equal(readFileSync(path.join(source, "cards.ts"), "utf8"), combined);
   assert.equal(git(source, "diff", "--cached", "--binary"), staged);
@@ -507,6 +555,91 @@ test("Echte Arbeitskopiekonflikte bleiben außerhalb von main, erhalten beide Ab
     2,
   );
 });
+
+for (const concurrent of ["source", "staged"] as const)
+  test(`Gleichzeitiger Activity-Fortschritt erlaubt keine ungetesteten Quellen oder zusätzliche Indexänderungen: ${concurrent}`, async (t) => {
+    const root = mkdtempSync(
+      path.join(tmpdir(), "netgrid-activity-publication-"),
+    );
+    t.after(() => {
+      assert.equal(path.dirname(path.resolve(root)), path.resolve(tmpdir()));
+      rmSync(root, { recursive: true });
+    });
+    const source = path.join(root, "source"),
+      workspace = path.join(root, "job/checkout");
+    mkdirSync(path.join(source, "docs/activities"), { recursive: true });
+    const git = (cwd: string, ...args: string[]) =>
+      execFileSync("git", args, {
+        cwd,
+        encoding: "utf8",
+        windowsHide: true,
+      }).trim();
+    git(source, "init", "--quiet");
+    git(source, "config", "user.name", "NETGRID fixture");
+    git(source, "config", "user.email", "fixture@netgrid.invalid");
+    git(source, "config", "core.autocrlf", "false");
+    writeFileSync(path.join(source, "card.ts"), "export const card = 1;\n");
+    writeFileSync(path.join(source, "shared.ts"), "export const shared = 1;\n");
+    writeFileSync(path.join(source, "docs/activities/task.md"), "Offen\n");
+    git(source, "add", ".");
+    git(source, "commit", "--quiet", "-m", "Base");
+    git(source, "worktree", "add", "--quiet", "--detach", workspace);
+    writeFileSync(path.join(workspace, "card.ts"), "export const card = 2;\n");
+    if (concurrent === "staged")
+      writeFileSync(
+        path.join(source, "shared.ts"),
+        "export const shared = 2;\n",
+      );
+    let concurrentHead = "";
+    await assert.rejects(
+      () =>
+        integrateProductionCode(
+          { workspace, sourceRepository: source } as CardProduction,
+          "activity-boundary",
+          () => {},
+          {
+            prepare: () => {},
+            remove: () => {},
+            validate: async () => {
+              if (concurrent === "source")
+                writeFileSync(
+                  path.join(source, "shared.ts"),
+                  "export const shared = 2;\n",
+                );
+              else git(source, "add", "shared.ts");
+              writeFileSync(
+                path.join(source, "docs/activities/task.md"),
+                "In Arbeit\n",
+              );
+              git(
+                source,
+                "commit",
+                "--quiet",
+                "--only",
+                "docs/activities/task.md",
+                "-m",
+                "Concurrent activity progress",
+              );
+              concurrentHead = git(source, "rev-parse", "HEAD");
+            },
+          },
+        ),
+      { code: "PRODUCTION_INTEGRATION_BUSY" },
+    );
+    assert.equal(git(source, "rev-parse", "HEAD"), concurrentHead);
+    assert.equal(
+      readFileSync(path.join(source, "card.ts"), "utf8"),
+      "export const card = 1;\n",
+    );
+    assert.equal(
+      readFileSync(path.join(source, "shared.ts"), "utf8"),
+      "export const shared = 2;\n",
+    );
+    assert.equal(
+      git(source, "diff", "--cached", "--name-only"),
+      concurrent === "staged" ? "shared.ts" : "",
+    );
+  });
 
 test("Eine reine Indexauffrischung verändert keine vorgemerkte Absicht und verhindert die Kartenübernahme nicht", async (t) => {
   const root = mkdtempSync(path.join(tmpdir(), "netgrid-source-refresh-"));
