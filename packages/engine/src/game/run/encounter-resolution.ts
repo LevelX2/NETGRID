@@ -560,9 +560,10 @@ export function cleanupEncounterDurationMarkers(
       (record) => record.position === "after_all_other",
     )
   )
-    run.encounterAdditionalSubroutines = run.encounterAdditionalSubroutines.filter(
-      (record) => record.position !== "after_all_other",
-    );
+    run.encounterAdditionalSubroutines =
+      run.encounterAdditionalSubroutines.filter(
+        (record) => record.position !== "after_all_other",
+      );
   run.fatalDamageActiveForEncounter = false;
   delete run.fatalDamageAmountForEncounter;
   run.noBreakSubroutinesActive = false;
@@ -974,6 +975,9 @@ export function appendResolvedSubroutineEffect(
     sourceTitle: definition.title,
     subroutineIndex,
     subroutineType: subroutine.type,
+    ...(subroutine.traceLimit !== undefined
+      ? { traceLimit: subroutine.traceLimit }
+      : {}),
     ...(options.dieRoll !== undefined ? { dieRoll: options.dieRoll } : {}),
     ...(options.randomDamageApplied !== undefined
       ? { randomDamageApplied: options.randomDamageApplied }

@@ -648,6 +648,8 @@ export type ResolvedGameEffect<Id extends string | number = string> = {
   redactedKind?: string;
   subroutineIndex?: number;
   subroutineType?: SubroutineType;
+  /** Printed Trace N of the resolved subroutine, before profile-specific bids. */
+  traceLimit?: number;
   dieRoll?: number;
   dieSize?: number;
   dieRolls?: string;
