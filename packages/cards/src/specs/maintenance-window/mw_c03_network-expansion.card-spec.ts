@@ -4,19 +4,21 @@ export const cardSpec = {
   schemaVersion: "card-spec-v1",
   identity: {
     cardDefinitionId: cardDefinitionId(667),
-    title: "Network Expansion",
+    title: "On All Fronts",
     side: "corp",
     cardType: "agenda",
   },
   text: {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
-      "When you score Network Expansion, you may install up to 2 pieces of ice from HQ, no more than one on each data fort. Pay the normal installation costs.",
+      "When you score On All Fronts, you may install up to 2 pieces of ice from HQ, no more than one on each data fort. Pay the normal installation costs.",
+    flavorText: "Two sites. The same rain. No delays.",
     localizations: {
       de: {
-        title: "Verbundausbau",
+        title: "An allen Fronten",
         rulesText:
-          "Wenn du Verbundausbau wertest, darfst du bis zu 2 ICE aus HQ installieren, höchstens eines auf jedem Datenfort. Bezahle die normalen Installationskosten.",
+          "Wenn du An allen Fronten wertest, darfst du bis zu 2 ICE aus HQ installieren, höchstens eines auf jedem Datenfort. Bezahle die normalen Installationskosten.",
+        flavorText: "Zwei Baustellen. Derselbe Regen. Kein Aufschub.",
       },
     },
   },

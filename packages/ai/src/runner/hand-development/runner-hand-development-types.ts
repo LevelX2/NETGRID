@@ -228,6 +228,9 @@ export type RunnerHandDevelopmentEvaluation = {
 
 export type EvaluateRunnerHandDevelopmentParams = {
   input: AiDecisionInput;
+  /** Re-evaluate one actual Engine installation variant in the current choice. */
+  installChoiceOptionId?: string;
+  installMemoryAssessment?: import("../../runtime/runner-program-install-trash-policy").RunnerProgramInstallTrashAssessment;
   strategicIntent?: RunnerStrategicIntentProfile;
   deckCapabilities?: DeckCapabilityProfile;
   actionCandidates?: readonly ActionSemanticCandidate[];

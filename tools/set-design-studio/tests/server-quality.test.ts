@@ -31,6 +31,22 @@ const repository = path.resolve(
   path.dirname(fileURLToPath(import.meta.url)),
   "../../..",
 );
+
+test("Ein fataler Controller meldet die Ursache über HTTP und liest beim Benachrichtigen keine defekte Datenbank", async (t) => {
+  const { store, controller, request, session } = await fixture(t);
+  const credentials = await session();
+  controller.fatal = new Error("SQLite: out of memory");
+  const read = t.mock.method(store, "executionState", () => {
+    throw new Error("Defekte Datenbank erneut gelesen");
+  });
+  assert.doesNotThrow(() => controller.onChange());
+  const response = await request("/api/state", { cookie: credentials.cookie });
+  assert.equal(response.status, 503);
+  assert.deepEqual(JSON.parse(response.text), {
+    error: { code: "CONTROLLER_UNHEALTHY", message: "SQLite: out of memory" },
+  });
+  assert.equal(read.mock.callCount(), 0);
+});
 function evidenceFixture(sourceRepository: string) {
   const specPath =
     "packages/cards/src/specs/testset/http-card-evidence-fixture.card-spec.ts";

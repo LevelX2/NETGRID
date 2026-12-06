@@ -24,6 +24,8 @@ Bearbeite die Karte zunächst unabhängig von anderen Designperspektiven, soweit
 
 Beschreibe, was die Karte in der Spielwelt vorstellbar macht und warum ihre Funktion zum Motiv passt. Ein Titel muss seine Regeln nicht nacherzählen. Bewerte Eigenständigkeit und die Verbindung zur Setidee anhand konkreter Details statt allgemeiner Cyberpunkbezeichnungen.
 
+Entwickle schon die Arbeitsnamen nach der verbindlichen Namenspalette aus „Namen und Evidenz“. Ergänze technische Motive bewusst durch konkrete fiktive Marken, Produktmodelle, Softwarepakete, Figuren, Orte und natürliche Aussprüche. Wähle die Form anhand der Funktion und des gesamten Sets; eine reine Sammlung von Funktionsbegriffen oder gleich gebauten Sätzen reicht nicht. Gute vorhandene Namen bleiben erhalten, feste Quoten entstehen nicht.
+
 Vergleiche die Motive, Titel und Bildrichtungen über das gesamte Set. Benenne eine konkrete Ergänzung, eine ungewollte Dopplung oder einen Bruch mit dem Setbrief. Kohärenz ist keine Gleichförmigkeit: Korp und Runner dürfen dieselbe Grundidee unterschiedlich erleben, und ergänzende Karten müssen die neue Mechanik nicht tragen. Eine unbelegte Geschichte darf diese Verbindung nicht künstlich herstellen.
 
 Ein thematisch neutraler Funktionsentwurf braucht keinen nachträglich erfundenen Wartungsbezug. Fehlender Leitmotivbezug allein ist kein Einwand; beurteile auch, ob die Karte eine benötigte gewöhnliche Funktion bereitstellt und mit dem allgemeinen Weltbild vereinbar bleibt.

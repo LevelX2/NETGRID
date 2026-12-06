@@ -1,0 +1,1517 @@
+<!doctype html>
+<html lang="de">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>38 Operations – NETGRID</title>
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        background: #111b26;
+        color: #f0f3f5;
+        font:
+          16px/1.5 Arial,
+          sans-serif;
+      }
+      main {
+        max-width: 1700px;
+        margin: auto;
+        padding: 26px;
+      }
+      h1 {
+        font-size: 30px;
+        margin: 0 0 8px;
+      }
+      p,
+      small {
+        color: #b6c8d6;
+      }
+      .controls {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        margin: 12px 0;
+      }
+      button,
+      input {
+        font: inherit;
+        border: 1px solid #6c899d;
+        border-radius: 6px;
+        padding: 8px 13px;
+        background: #23364f;
+        color: #f5f7f8;
+      }
+      button {
+        cursor: pointer;
+      }
+      button[aria-pressed="true"] {
+        background: #b3d4ed;
+        color: #112b42;
+      }
+      input {
+        min-width: 0;
+        max-width: 100%;
+        width: 310px;
+      }
+      .cards {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+        gap: 22px;
+      }
+      article[hidden] {
+        display: none;
+      }
+      h2 {
+        font-size: 17px;
+        line-height: 1.3;
+        min-height: 44px;
+        margin: 0 0 7px;
+      }
+      article button {
+        padding: 0;
+        border: 0;
+        background: none;
+        width: 100%;
+      }
+      img {
+        display: block;
+        width: 100%;
+        height: auto;
+      }
+      dialog {
+        border: 1px solid #91afc3;
+        border-radius: 9px;
+        padding: 16px;
+        background: #192d43;
+        color: #f0f3f5;
+        max-width: 95vw;
+        max-height: 97vh;
+      }
+      dialog::backdrop {
+        background: #000c;
+      }
+      .lightbox {
+        display: grid;
+        justify-items: center;
+        gap: 10px;
+      }
+      dialog img {
+        width: auto;
+        max-width: 85vw;
+        height: auto;
+        max-height: 81vh;
+      }
+      a {
+        color: #b9daf5;
+      }
+      :focus-visible {
+        outline: 3px solid #edba88;
+        outline-offset: 3px;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1>Die 38 Operations der alten Sets</h1>
+      <p>
+        27 Originalset · 8 Proteus · 3 Classic.<br />Englische Vollkarten mit
+        den vorhandenen Illustrationen und Rahmen. Deutsche Fassungen zum
+        direkten Vergleich. Karte anklicken zum Vergrößern.
+      </p>
+      <div class="controls" aria-label="Kartensprache">
+        <button data-lang="en" aria-pressed="true">English</button
+        ><button data-lang="de" aria-pressed="false">Deutsch</button>
+      </div>
+      <div class="controls" aria-label="Set">
+        <button data-set-filter="all" aria-pressed="true">Alle Sets</button
+        ><button data-set-filter="originalset-v1" aria-pressed="false">
+          Originalset</button
+        ><button data-set-filter="proteus" aria-pressed="false">Proteus</button
+        ><button data-set-filter="classic" aria-pressed="false">Classic</button>
+      </div>
+      <div class="controls" aria-label="Namenssuche">
+        <input
+          id="search"
+          type="search"
+          placeholder="Deutscher oder englischer Name"
+          aria-label="Kartennamen suchen"
+        />
+      </div>
+      <p id="count" role="status" aria-live="polite"></p>
+      <section class="cards">
+        <article
+          data-language="en"
+          data-set="originalset-v1"
+          data-search="Accounts Receivable Forderungseinzug"
+        >
+          <h2>Accounts Receivable</h2>
+          <button class="open" aria-label="Accounts Receivable groß ansehen">
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-corporation-operations/onr_v1_281_accounts-receivable-en-f032427c185a79a3.png"
+              alt="Accounts Receivable"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Originalset · 281 · EN</small>
+        </article>
+        <article
+          data-language="de"
+          data-set="originalset-v1"
+          data-search="Accounts Receivable Forderungseinzug"
+          hidden
+        >
+          <h2>Forderungseinzug</h2>
+          <button class="open" aria-label="Forderungseinzug groß ansehen">
+            <img
+              loading="lazy"
+              src="../../../data/card-assets/localized/de/rendered/full/onr_v1_281_accounts-receivable.png"
+              alt="Forderungseinzug"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Originalset · 281 · DE</small>
+        </article>
+        <article
+          data-language="en"
+          data-set="originalset-v1"
+          data-search="Annual Reviews Jahresgespräche"
+        >
+          <h2>Annual Reviews</h2>
+          <button class="open" aria-label="Annual Reviews groß ansehen">
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-corporation-operations/onr_v1_282_annual-reviews-en-c22e37cee6117de2.png"
+              alt="Annual Reviews"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Originalset · 282 · EN</small>
+        </article>
+        <article
+          data-language="de"
+          data-set="originalset-v1"
+          data-search="Annual Reviews Jahresgespräche"
+          hidden
+        >
+          <h2>Jahresgespräche</h2>
+          <button class="open" aria-label="Jahresgespräche groß ansehen">
+            <img
+              loading="lazy"
+              src="../../../data/card-assets/localized/de/rendered/full/onr_v1_282_annual-reviews.png"
+              alt="Jahresgespräche"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Originalset · 282 · DE</small>
+        </article>
+        <article
+          data-language="en"
+          data-set="originalset-v1"
+          data-search="Audit of Call Records Verbindungsdatenprüfung"
+        >
+          <h2>Audit of Call Records</h2>
+          <button class="open" aria-label="Audit of Call Records groß ansehen">
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-corporation-operations/onr_v1_283_audit-of-call-records-en-7e32b8a833708e8d.png"
+              alt="Audit of Call Records"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Originalset · 283 · EN</small>
+        </article>
+        <article
+          data-language="de"
+          data-set="originalset-v1"
+          data-search="Audit of Call Records Verbindungsdatenprüfung"
+          hidden
+        >
+          <h2>Verbindungsdatenprüfung</h2>
+          <button
+            class="open"
+            aria-label="Verbindungsdatenprüfung groß ansehen"
+          >
+            <img
+              loading="lazy"
+              src="../../../data/card-assets/localized/de/rendered/full/onr_v1_283_audit-of-call-records.png"
+              alt="Verbindungsdatenprüfung"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Originalset · 283 · DE</small>
+        </article>
+        <article
+          data-language="en"
+          data-set="originalset-v1"
+          data-search="Chance Observation Zufallsbeobachtung"
+        >
+          <h2>Chance Observation</h2>
+          <button class="open" aria-label="Chance Observation groß ansehen">
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-corporation-operations/onr_v1_284_chance-observation-en-d12f8426ca96191e.png"
+              alt="Chance Observation"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Originalset · 284 · EN</small>
+        </article>
+        <article
+          data-language="de"
+          data-set="originalset-v1"
+          data-search="Chance Observation Zufallsbeobachtung"
+          hidden
+        >
+          <h2>Zufallsbeobachtung</h2>
+          <button class="open" aria-label="Zufallsbeobachtung groß ansehen">
+            <img
+              loading="lazy"
+              src="../../../data/card-assets/localized/de/rendered/full/onr_v1_284_chance-observation.png"
+              alt="Zufallsbeobachtung"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Originalset · 284 · DE</small>
+        </article>
+        <article
+          data-language="en"
+          data-set="originalset-v1"
+          data-search="Closed Accounts Kontosperrung"
+        >
+          <h2>Closed Accounts</h2>
+          <button class="open" aria-label="Closed Accounts groß ansehen">
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-corporation-operations/onr_v1_285_closed-accounts-en-835238c4762c5ef8.png"
+              alt="Closed Accounts"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Originalset · 285 · EN</small>
+        </article>
+        <article
+          data-language="de"
+          data-set="originalset-v1"
+          data-search="Closed Accounts Kontosperrung"
+          hidden
+        >
+          <h2>Kontosperrung</h2>
+          <button class="open" aria-label="Kontosperrung groß ansehen">
+            <img
+              loading="lazy"
+              src="../../../data/card-assets/localized/de/rendered/full/onr_v1_285_closed-accounts.png"
+              alt="Kontosperrung"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Originalset · 285 · DE</small>
+        </article>
+        <article
+          data-language="en"
+          data-set="originalset-v1"
+          data-search="Corporate Detective Agency Konzern-Detektei"
+        >
+          <h2>Corporate Detective Agency</h2>
+          <button
+            class="open"
+            aria-label="Corporate Detective Agency groß ansehen"
+          >
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-corporation-operations/onr_v1_286_corporate-detective-agency-en-6d83e0e2e773d60a.png"
+              alt="Corporate Detective Agency"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Originalset · 286 · EN</small>
+        </article>
+        <article
+          data-language="de"
+          data-set="originalset-v1"
+          data-search="Corporate Detective Agency Konzern-Detektei"
+          hidden
+        >
+          <h2>Konzern-Detektei</h2>
+          <button class="open" aria-label="Konzern-Detektei groß ansehen">
+            <img
+              loading="lazy"
+              src="../../../data/card-assets/localized/de/rendered/full/onr_v1_286_corporate-detective-agency.png"
+              alt="Konzern-Detektei"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Originalset · 286 · DE</small>
+        </article>
+        <article
+          data-language="en"
+          data-set="originalset-v1"
+          data-search="Datapool® by Zetatech Datenpool® von Zetatech"
+        >
+          <h2>Datapool® by Zetatech</h2>
+          <button class="open" aria-label="Datapool® by Zetatech groß ansehen">
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-corporation-operations/onr_v1_287_datapool-by-zetatech-en-23f0bfcff2246b9b.png"
+              alt="Datapool® by Zetatech"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Originalset · 287 · EN</small>
+        </article>
+        <article
+          data-language="de"
+          data-set="originalset-v1"
+          data-search="Datapool® by Zetatech Datenpool® von Zetatech"
+          hidden
+        >
+          <h2>Datenpool® von Zetatech</h2>
+          <button
+            class="open"
+            aria-label="Datenpool® von Zetatech groß ansehen"
+          >
+            <img
+              loading="lazy"
+              src="../../../data/card-assets/localized/de/rendered/full/onr_v1_287_datapool-by-zetatech.png"
+              alt="Datenpool® von Zetatech"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Originalset · 287 · DE</small>
+        </article>
+        <article
+          data-language="en"
+          data-set="originalset-v1"
+          data-search="Day Shift Tagschicht"
+        >
+          <h2>Day Shift</h2>
+          <button class="open" aria-label="Day Shift groß ansehen">
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-corporation-operations/onr_v1_288_day-shift-en-ae6e6f9aba5d8bc2.png"
+              alt="Day Shift"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Originalset · 288 · EN</small>
+        </article>
+        <article
+          data-language="de"
+          data-set="originalset-v1"
+          data-search="Day Shift Tagschicht"
+          hidden
+        >
+          <h2>Tagschicht</h2>
+          <button class="open" aria-label="Tagschicht groß ansehen">
+            <img
+              loading="lazy"
+              src="../../../data/card-assets/localized/de/rendered/full/onr_v1_288_day-shift.png"
+              alt="Tagschicht"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Originalset · 288 · DE</small>
+        </article>
+        <article
+          data-language="en"
+          data-set="originalset-v1"
+          data-search="Edgerunner, Inc., Temps Edgerunner-Zeitarbeiter"
+        >
+          <h2>Edgerunner, Inc., Temps</h2>
+          <button
+            class="open"
+            aria-label="Edgerunner, Inc., Temps groß ansehen"
+          >
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-corporation-operations/onr_v1_289_edgerunner-inc-temps-en-e917df5d24b75ab6.png"
+              alt="Edgerunner, Inc., Temps"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Originalset · 289 · EN</small>
+        </article>
+        <article
+          data-language="de"
+          data-set="originalset-v1"
+          data-search="Edgerunner, Inc., Temps Edgerunner-Zeitarbeiter"
+          hidden
+        >
+          <h2>Edgerunner-Zeitarbeiter</h2>
+          <button
+            class="open"
+            aria-label="Edgerunner-Zeitarbeiter groß ansehen"
+          >
+            <img
+              loading="lazy"
+              src="../../../data/card-assets/localized/de/rendered/full/onr_v1_289_edgerunner-inc-temps.png"
+              alt="Edgerunner-Zeitarbeiter"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Originalset · 289 · DE</small>
+        </article>
+        <article
+          data-language="en"
+          data-set="originalset-v1"
+          data-search="Efficiency Experts Effizienzexperten"
+        >
+          <h2>Efficiency Experts</h2>
+          <button class="open" aria-label="Efficiency Experts groß ansehen">
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-corporation-operations/onr_v1_290_efficiency-experts-en-32723e3acd0f2691.png"
+              alt="Efficiency Experts"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Originalset · 290 · EN</small>
+        </article>
+        <article
+          data-language="de"
+          data-set="originalset-v1"
+          data-search="Efficiency Experts Effizienzexperten"
+          hidden
+        >
+          <h2>Effizienzexperten</h2>
+          <button class="open" aria-label="Effizienzexperten groß ansehen">
+            <img
+              loading="lazy"
+              src="../../../data/card-assets/localized/de/rendered/full/onr_v1_290_efficiency-experts.png"
+              alt="Effizienzexperten"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Originalset · 290 · DE</small>
+        </article>
+        <article
+          data-language="en"
+          data-set="originalset-v1"
+          data-search="Falsified-Transactions Expert Transaktionsfälscher"
+        >
+          <h2>Falsified-Transactions Expert</h2>
+          <button
+            class="open"
+            aria-label="Falsified-Transactions Expert groß ansehen"
+          >
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-corporation-operations/onr_v1_291_falsified-transactions-expert-en-881b7ed81747184e.png"
+              alt="Falsified-Transactions Expert"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Originalset · 291 · EN</small>
+        </article>
+        <article
+          data-language="de"
+          data-set="originalset-v1"
+          data-search="Falsified-Transactions Expert Transaktionsfälscher"
+          hidden
+        >
+          <h2>Transaktionsfälscher</h2>
+          <button class="open" aria-label="Transaktionsfälscher groß ansehen">
+            <img
+              loading="lazy"
+              src="../../../data/card-assets/localized/de/rendered/full/onr_v1_291_falsified-transactions-expert.png"
+              alt="Transaktionsfälscher"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Originalset · 291 · DE</small>
+        </article>
+        <article
+          data-language="en"
+          data-set="originalset-v1"
+          data-search="Management Shake-Up Führungswechsel"
+        >
+          <h2>Management Shake-Up</h2>
+          <button class="open" aria-label="Management Shake-Up groß ansehen">
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-corporation-operations/onr_v1_292_management-shake-up-en-7661902b47d640ef.png"
+              alt="Management Shake-Up"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Originalset · 292 · EN</small>
+        </article>
+        <article
+          data-language="de"
+          data-set="originalset-v1"
+          data-search="Management Shake-Up Führungswechsel"
+          hidden
+        >
+          <h2>Führungswechsel</h2>
+          <button class="open" aria-label="Führungswechsel groß ansehen">
+            <img
+              loading="lazy"
+              src="../../../data/card-assets/localized/de/rendered/full/onr_v1_292_management-shake-up.png"
+              alt="Führungswechsel"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Originalset · 292 · DE</small>
+        </article>
+        <article
+          data-language="en"
+          data-set="originalset-v1"
+          data-search="Netwatch Credit Voucher Netwatch-Creditgutschein"
+        >
+          <h2>Netwatch Credit Voucher</h2>
+          <button
+            class="open"
+            aria-label="Netwatch Credit Voucher groß ansehen"
+          >
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-corporation-operations/onr_v1_293_netwatch-credit-voucher-en-b5d12b19b1bea068.png"
+              alt="Netwatch Credit Voucher"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Originalset · 293 · EN</small>
+        </article>
+        <article
+          data-language="de"
+          data-set="originalset-v1"
+          data-search="Netwatch Credit Voucher Netwatch-Creditgutschein"
+          hidden
+        >
+          <h2>Netwatch-Creditgutschein</h2>
+          <button
+            class="open"
+            aria-label="Netwatch-Creditgutschein groß ansehen"
+          >
+            <img
+              loading="lazy"
+              src="../../../data/card-assets/localized/de/rendered/full/onr_v1_293_netwatch-credit-voucher.png"
+              alt="Netwatch-Creditgutschein"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Originalset · 293 · DE</small>
+        </article>
+        <article
+          data-language="en"
+          data-set="originalset-v1"
+          data-search="New Blood Frisches Blut"
+        >
+          <h2>New Blood</h2>
+          <button class="open" aria-label="New Blood groß ansehen">
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-corporation-operations/onr_v1_294_new-blood-en-470241e7ffe416b4.png"
+              alt="New Blood"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Originalset · 294 · EN</small>
+        </article>
+        <article
+          data-language="de"
+          data-set="originalset-v1"
+          data-search="New Blood Frisches Blut"
+          hidden
+        >
+          <h2>Frisches Blut</h2>
+          <button class="open" aria-label="Frisches Blut groß ansehen">
+            <img
+              loading="lazy"
+              src="../../../data/card-assets/localized/de/rendered/full/onr_v1_294_new-blood.png"
+              alt="Frisches Blut"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Originalset · 294 · DE</small>
+        </article>
+        <article
+          data-language="en"
+          data-set="originalset-v1"
+          data-search="Night Shift Nachtschicht"
+        >
+          <h2>Night Shift</h2>
+          <button class="open" aria-label="Night Shift groß ansehen">
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-corporation-operations/onr_v1_295_night-shift-en-9618de45c94c266a.png"
+              alt="Night Shift"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Originalset · 295 · EN</small>
+        </article>
+        <article
+          data-language="de"
+          data-set="originalset-v1"
+          data-search="Night Shift Nachtschicht"
+          hidden
+        >
+          <h2>Nachtschicht</h2>
+          <button class="open" aria-label="Nachtschicht groß ansehen">
+            <img
+              loading="lazy"
+              src="../../../data/card-assets/localized/de/rendered/full/onr_v1_295_night-shift.png"
+              alt="Nachtschicht"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Originalset · 295 · DE</small>
+        </article>
+        <article
+          data-language="en"
+          data-set="originalset-v1"
+          data-search="Off-Site Backups Externe Sicherungen"
+        >
+          <h2>Off-Site Backups</h2>
+          <button class="open" aria-label="Off-Site Backups groß ansehen">
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-corporation-operations/onr_v1_296_off-site-backups-en-2656f80c89b7f282.png"
+              alt="Off-Site Backups"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Originalset · 296 · EN</small>
+        </article>
+        <article
+          data-language="de"
+          data-set="originalset-v1"
+          data-search="Off-Site Backups Externe Sicherungen"
+          hidden
+        >
+          <h2>Externe Sicherungen</h2>
+          <button class="open" aria-label="Externe Sicherungen groß ansehen">
+            <img
+              loading="lazy"
+              src="../../../data/card-assets/localized/de/rendered/full/onr_v1_296_off-site-backups.png"
+              alt="Externe Sicherungen"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Originalset · 296 · DE</small>
+        </article>
+        <article
+          data-language="en"
+          data-set="originalset-v1"
+          data-search="Overtime Incentives Überstundenprämien"
+        >
+          <h2>Overtime Incentives</h2>
+          <button class="open" aria-label="Overtime Incentives groß ansehen">
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-corporation-operations/onr_v1_297_overtime-incentives-en-57b50a2ce4172db7.png"
+              alt="Overtime Incentives"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Originalset · 297 · EN</small>
+        </article>
+        <article
+          data-language="de"
+          data-set="originalset-v1"
+          data-search="Overtime Incentives Überstundenprämien"
+          hidden
+        >
+          <h2>Überstundenprämien</h2>
+          <button class="open" aria-label="Überstundenprämien groß ansehen">
+            <img
+              loading="lazy"
+              src="../../../data/card-assets/localized/de/rendered/full/onr_v1_297_overtime-incentives.png"
+              alt="Überstundenprämien"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Originalset · 297 · DE</small>
+        </article>
+        <article
+          data-language="en"
+          data-set="originalset-v1"
+          data-search="Planning Consultants Planungsberater"
+        >
+          <h2>Planning Consultants</h2>
+          <button class="open" aria-label="Planning Consultants groß ansehen">
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-corporation-operations/onr_v1_298_planning-consultants-en-3a5ce5f5507ba301.png"
+              alt="Planning Consultants"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Originalset · 298 · EN</small>
+        </article>
+        <article
+          data-language="de"
+          data-set="originalset-v1"
+          data-search="Planning Consultants Planungsberater"
+          hidden
+        >
+          <h2>Planungsberater</h2>
+          <button class="open" aria-label="Planungsberater groß ansehen">
+            <img
+              loading="lazy"
+              src="../../../data/card-assets/localized/de/rendered/full/onr_v1_298_planning-consultants.png"
+              alt="Planungsberater"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Originalset · 298 · DE</small>
+        </article>
+        <article
+          data-language="en"
+          data-set="originalset-v1"
+          data-search="Power Grid Overload Stromnetzüberlastung"
+        >
+          <h2>Power Grid Overload</h2>
+          <button class="open" aria-label="Power Grid Overload groß ansehen">
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-corporation-operations/onr_v1_299_power-grid-overload-en-1e9471dabb6285bb.png"
+              alt="Power Grid Overload"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Originalset · 299 · EN</small>
+        </article>
+        <article
+          data-language="de"
+          data-set="originalset-v1"
+          data-search="Power Grid Overload Stromnetzüberlastung"
+          hidden
+        >
+          <h2>Stromnetzüberlastung</h2>
+          <button class="open" aria-label="Stromnetzüberlastung groß ansehen">
+            <img
+              loading="lazy"
+              src="../../../data/card-assets/localized/de/rendered/full/onr_v1_299_power-grid-overload.png"
+              alt="Stromnetzüberlastung"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Originalset · 299 · DE</small>
+        </article>
+        <article
+          data-language="en"
+          data-set="originalset-v1"
+          data-search="Project Consultants Projektberater"
+        >
+          <h2>Project Consultants</h2>
+          <button class="open" aria-label="Project Consultants groß ansehen">
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-corporation-operations/onr_v1_300_project-consultants-en-8ee9ce125972092e.png"
+              alt="Project Consultants"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Originalset · 300 · EN</small>
+        </article>
+        <article
+          data-language="de"
+          data-set="originalset-v1"
+          data-search="Project Consultants Projektberater"
+          hidden
+        >
+          <h2>Projektberater</h2>
+          <button class="open" aria-label="Projektberater groß ansehen">
+            <img
+              loading="lazy"
+              src="../../../data/card-assets/localized/de/rendered/full/onr_v1_300_project-consultants.png"
+              alt="Projektberater"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Originalset · 300 · DE</small>
+        </article>
+        <article
+          data-language="en"
+          data-set="originalset-v1"
+          data-search="Punitive Counterstrike Vergeltungsschlag"
+        >
+          <h2>Punitive Counterstrike</h2>
+          <button class="open" aria-label="Punitive Counterstrike groß ansehen">
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-corporation-operations/onr_v1_301_punitive-counterstrike-en-ca432ce725869d42.png"
+              alt="Punitive Counterstrike"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Originalset · 301 · EN</small>
+        </article>
+        <article
+          data-language="de"
+          data-set="originalset-v1"
+          data-search="Punitive Counterstrike Vergeltungsschlag"
+          hidden
+        >
+          <h2>Vergeltungsschlag</h2>
+          <button class="open" aria-label="Vergeltungsschlag groß ansehen">
+            <img
+              loading="lazy"
+              src="../../../data/card-assets/localized/de/rendered/full/onr_v1_301_punitive-counterstrike.png"
+              alt="Vergeltungsschlag"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Originalset · 301 · DE</small>
+        </article>
+        <article
+          data-language="en"
+          data-set="originalset-v1"
+          data-search="Scorched Earth Verbrannte Erde"
+        >
+          <h2>Scorched Earth</h2>
+          <button class="open" aria-label="Scorched Earth groß ansehen">
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-corporation-operations/onr_v1_302_scorched-earth-en-13f0a61004c878d6.png"
+              alt="Scorched Earth"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Originalset · 302 · EN</small>
+        </article>
+        <article
+          data-language="de"
+          data-set="originalset-v1"
+          data-search="Scorched Earth Verbrannte Erde"
+          hidden
+        >
+          <h2>Verbrannte Erde</h2>
+          <button class="open" aria-label="Verbrannte Erde groß ansehen">
+            <img
+              loading="lazy"
+              src="../../../data/card-assets/localized/de/rendered/full/onr_v1_302_scorched-earth.png"
+              alt="Verbrannte Erde"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Originalset · 302 · DE</small>
+        </article>
+        <article
+          data-language="en"
+          data-set="originalset-v1"
+          data-search="Silver Lining Recovery Protocol Silberstreif-Protokoll"
+        >
+          <h2>Silver Lining Recovery Protocol</h2>
+          <button
+            class="open"
+            aria-label="Silver Lining Recovery Protocol groß ansehen"
+          >
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-corporation-operations/onr_v1_303_silver-lining-recovery-protocol-en-8186df260d5c5138.png"
+              alt="Silver Lining Recovery Protocol"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Originalset · 303 · EN</small>
+        </article>
+        <article
+          data-language="de"
+          data-set="originalset-v1"
+          data-search="Silver Lining Recovery Protocol Silberstreif-Protokoll"
+          hidden
+        >
+          <h2>Silberstreif-Protokoll</h2>
+          <button class="open" aria-label="Silberstreif-Protokoll groß ansehen">
+            <img
+              loading="lazy"
+              src="../../../data/card-assets/localized/de/rendered/full/onr_v1_303_silver-lining-recovery-protocol.png"
+              alt="Silberstreif-Protokoll"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Originalset · 303 · DE</small>
+        </article>
+        <article
+          data-language="en"
+          data-set="originalset-v1"
+          data-search="Systematic Layoffs Systematischer Stellenabbau"
+        >
+          <h2>Systematic Layoffs</h2>
+          <button class="open" aria-label="Systematic Layoffs groß ansehen">
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-corporation-operations/onr_v1_304_systematic-layoffs-en-b4ca319df4e9627d.png"
+              alt="Systematic Layoffs"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Originalset · 304 · EN</small>
+        </article>
+        <article
+          data-language="de"
+          data-set="originalset-v1"
+          data-search="Systematic Layoffs Systematischer Stellenabbau"
+          hidden
+        >
+          <h2>Systematischer Stellenabbau</h2>
+          <button
+            class="open"
+            aria-label="Systematischer Stellenabbau groß ansehen"
+          >
+            <img
+              loading="lazy"
+              src="../../../data/card-assets/localized/de/rendered/full/onr_v1_304_systematic-layoffs.png"
+              alt="Systematischer Stellenabbau"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Originalset · 304 · DE</small>
+        </article>
+        <article
+          data-language="en"
+          data-set="originalset-v1"
+          data-search="Team Restructuring Teamumstrukturierung"
+        >
+          <h2>Team Restructuring</h2>
+          <button class="open" aria-label="Team Restructuring groß ansehen">
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-corporation-operations/onr_v1_305_team-restructuring-en-06f9c59e5f5694bb.png"
+              alt="Team Restructuring"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Originalset · 305 · EN</small>
+        </article>
+        <article
+          data-language="de"
+          data-set="originalset-v1"
+          data-search="Team Restructuring Teamumstrukturierung"
+          hidden
+        >
+          <h2>Teamumstrukturierung</h2>
+          <button class="open" aria-label="Teamumstrukturierung groß ansehen">
+            <img
+              loading="lazy"
+              src="../../../data/card-assets/localized/de/rendered/full/onr_v1_305_team-restructuring.png"
+              alt="Teamumstrukturierung"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Originalset · 305 · DE</small>
+        </article>
+        <article
+          data-language="en"
+          data-set="originalset-v1"
+          data-search="Trojan Horse Trojanisches Pferd"
+        >
+          <h2>Trojan Horse</h2>
+          <button class="open" aria-label="Trojan Horse groß ansehen">
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-corporation-operations/onr_v1_306_trojan-horse-en-67ead15a9aa79520.png"
+              alt="Trojan Horse"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Originalset · 306 · EN</small>
+        </article>
+        <article
+          data-language="de"
+          data-set="originalset-v1"
+          data-search="Trojan Horse Trojanisches Pferd"
+          hidden
+        >
+          <h2>Trojanisches Pferd</h2>
+          <button class="open" aria-label="Trojanisches Pferd groß ansehen">
+            <img
+              loading="lazy"
+              src="../../../data/card-assets/localized/de/rendered/full/onr_v1_306_trojan-horse.png"
+              alt="Trojanisches Pferd"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Originalset · 306 · DE</small>
+        </article>
+        <article
+          data-language="en"
+          data-set="originalset-v1"
+          data-search="Urban Renewal Stadterneuerung"
+        >
+          <h2>Urban Renewal</h2>
+          <button class="open" aria-label="Urban Renewal groß ansehen">
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-corporation-operations/onr_v1_307_urban-renewal-en-f360ad6fab4706fd.png"
+              alt="Urban Renewal"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Originalset · 307 · EN</small>
+        </article>
+        <article
+          data-language="de"
+          data-set="originalset-v1"
+          data-search="Urban Renewal Stadterneuerung"
+          hidden
+        >
+          <h2>Stadterneuerung</h2>
+          <button class="open" aria-label="Stadterneuerung groß ansehen">
+            <img
+              loading="lazy"
+              src="../../../data/card-assets/localized/de/rendered/full/onr_v1_307_urban-renewal.png"
+              alt="Stadterneuerung"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Originalset · 307 · DE</small>
+        </article>
+        <article
+          data-language="en"
+          data-set="proteus"
+          data-search="Corporate Guard(R) Temps Corporate Guard®-Zeitarbeiter"
+        >
+          <h2>Corporate Guard(R) Temps</h2>
+          <button
+            class="open"
+            aria-label="Corporate Guard(R) Temps groß ansehen"
+          >
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-corporation-operations/onr_proteus_046_corporate-guard-r-temps-en-52931f104cb8f52d.png"
+              alt="Corporate Guard(R) Temps"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Proteus · P046 · EN</small>
+        </article>
+        <article
+          data-language="de"
+          data-set="proteus"
+          data-search="Corporate Guard(R) Temps Corporate Guard®-Zeitarbeiter"
+          hidden
+        >
+          <h2>Corporate Guard®-Zeitarbeiter</h2>
+          <button
+            class="open"
+            aria-label="Corporate Guard®-Zeitarbeiter groß ansehen"
+          >
+            <img
+              loading="lazy"
+              src="../../../data/card-assets/localized/de/rendered/full/onr_proteus_046_corporate-guard-r-temps.png"
+              alt="Corporate Guard®-Zeitarbeiter"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Proteus · P046 · DE</small>
+        </article>
+        <article
+          data-language="en"
+          data-set="proteus"
+          data-search="Credit Consolidation Kreditkonsolidierung"
+        >
+          <h2>Credit Consolidation</h2>
+          <button class="open" aria-label="Credit Consolidation groß ansehen">
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-corporation-operations/onr_proteus_047_credit-consolidation-en-d925da24a60c64e6.png"
+              alt="Credit Consolidation"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Proteus · P047 · EN</small>
+        </article>
+        <article
+          data-language="de"
+          data-set="proteus"
+          data-search="Credit Consolidation Kreditkonsolidierung"
+          hidden
+        >
+          <h2>Kreditkonsolidierung</h2>
+          <button class="open" aria-label="Kreditkonsolidierung groß ansehen">
+            <img
+              loading="lazy"
+              src="../../../data/card-assets/localized/de/rendered/full/onr_proteus_047_credit-consolidation.png"
+              alt="Kreditkonsolidierung"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Proteus · P047 · DE</small>
+        </article>
+        <article
+          data-language="en"
+          data-set="proteus"
+          data-search="Data Sifters Datensieber"
+        >
+          <h2>Data Sifters</h2>
+          <button class="open" aria-label="Data Sifters groß ansehen">
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-corporation-operations/onr_proteus_048_data-sifters-en-4783ca405fad87c6.png"
+              alt="Data Sifters"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Proteus · P048 · EN</small>
+        </article>
+        <article
+          data-language="de"
+          data-set="proteus"
+          data-search="Data Sifters Datensieber"
+          hidden
+        >
+          <h2>Datensieber</h2>
+          <button class="open" aria-label="Datensieber groß ansehen">
+            <img
+              loading="lazy"
+              src="../../../data/card-assets/localized/de/rendered/full/onr_proteus_048_data-sifters.png"
+              alt="Datensieber"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Proteus · P048 · DE</small>
+        </article>
+        <article
+          data-language="en"
+          data-set="proteus"
+          data-search="Emergency Rig Notverschaltung"
+        >
+          <h2>Emergency Rig</h2>
+          <button class="open" aria-label="Emergency Rig groß ansehen">
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-corporation-operations/onr_proteus_049_emergency-rig-en-4f264e60d38a3b03.png"
+              alt="Emergency Rig"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Proteus · P049 · EN</small>
+        </article>
+        <article
+          data-language="de"
+          data-set="proteus"
+          data-search="Emergency Rig Notverschaltung"
+          hidden
+        >
+          <h2>Notverschaltung</h2>
+          <button class="open" aria-label="Notverschaltung groß ansehen">
+            <img
+              loading="lazy"
+              src="../../../data/card-assets/localized/de/rendered/full/onr_proteus_049_emergency-rig.png"
+              alt="Notverschaltung"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Proteus · P049 · DE</small>
+        </article>
+        <article
+          data-language="en"
+          data-set="proteus"
+          data-search="Manhunt Menschenjagd"
+        >
+          <h2>Manhunt</h2>
+          <button class="open" aria-label="Manhunt groß ansehen">
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-corporation-operations/onr_proteus_050_manhunt-en-a07c870d1f5bb3cf.png"
+              alt="Manhunt"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Proteus · P050 · EN</small>
+        </article>
+        <article
+          data-language="de"
+          data-set="proteus"
+          data-search="Manhunt Menschenjagd"
+          hidden
+        >
+          <h2>Menschenjagd</h2>
+          <button class="open" aria-label="Menschenjagd groß ansehen">
+            <img
+              loading="lazy"
+              src="../../../data/card-assets/localized/de/rendered/full/onr_proteus_050_manhunt.png"
+              alt="Menschenjagd"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Proteus · P050 · DE</small>
+        </article>
+        <article
+          data-language="en"
+          data-set="proteus"
+          data-search="Rent-to-Own Contract Mietkaufvertrag"
+        >
+          <h2>Rent-to-Own Contract</h2>
+          <button class="open" aria-label="Rent-to-Own Contract groß ansehen">
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-corporation-operations/onr_proteus_051_rent-to-own-contract-en-828fc7506bd2df0c.png"
+              alt="Rent-to-Own Contract"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Proteus · P051 · EN</small>
+        </article>
+        <article
+          data-language="de"
+          data-set="proteus"
+          data-search="Rent-to-Own Contract Mietkaufvertrag"
+          hidden
+        >
+          <h2>Mietkaufvertrag</h2>
+          <button class="open" aria-label="Mietkaufvertrag groß ansehen">
+            <img
+              loading="lazy"
+              src="../../../data/card-assets/localized/de/rendered/full/onr_proteus_051_rent-to-own-contract.png"
+              alt="Mietkaufvertrag"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Proteus · P051 · DE</small>
+        </article>
+        <article
+          data-language="en"
+          data-set="proteus"
+          data-search="Schlaghund Pointers Schlaghund-Peiler"
+        >
+          <h2>Schlaghund Pointers</h2>
+          <button class="open" aria-label="Schlaghund Pointers groß ansehen">
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-corporation-operations/onr_proteus_052_schlaghund-pointers-en-ed743853f92ea927.png"
+              alt="Schlaghund Pointers"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Proteus · P052 · EN</small>
+        </article>
+        <article
+          data-language="de"
+          data-set="proteus"
+          data-search="Schlaghund Pointers Schlaghund-Peiler"
+          hidden
+        >
+          <h2>Schlaghund-Peiler</h2>
+          <button class="open" aria-label="Schlaghund-Peiler groß ansehen">
+            <img
+              loading="lazy"
+              src="../../../data/card-assets/localized/de/rendered/full/onr_proteus_052_schlaghund-pointers.png"
+              alt="Schlaghund-Peiler"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Proteus · P052 · DE</small>
+        </article>
+        <article
+          data-language="en"
+          data-set="proteus"
+          data-search="Underworld Mole Unterweltspitzel"
+        >
+          <h2>Underworld Mole</h2>
+          <button class="open" aria-label="Underworld Mole groß ansehen">
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-corporation-operations/onr_proteus_053_underworld-mole-en-195fa222ed7f03f3.png"
+              alt="Underworld Mole"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Proteus · P053 · EN</small>
+        </article>
+        <article
+          data-language="de"
+          data-set="proteus"
+          data-search="Underworld Mole Unterweltspitzel"
+          hidden
+        >
+          <h2>Unterweltspitzel</h2>
+          <button class="open" aria-label="Unterweltspitzel groß ansehen">
+            <img
+              loading="lazy"
+              src="../../../data/card-assets/localized/de/rendered/full/onr_proteus_053_underworld-mole.png"
+              alt="Unterweltspitzel"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Proteus · P053 · DE</small>
+        </article>
+        <article
+          data-language="en"
+          data-set="classic"
+          data-search="Badtimes Schlechte Zeiten"
+        >
+          <h2>Badtimes</h2>
+          <button class="open" aria-label="Badtimes groß ansehen">
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-corporation-operations/onr_classic_016_badtimes-en-c27d3f155d7ca847.png"
+              alt="Badtimes"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Classic · C016 · EN</small>
+        </article>
+        <article
+          data-language="de"
+          data-set="classic"
+          data-search="Badtimes Schlechte Zeiten"
+          hidden
+        >
+          <h2>Schlechte Zeiten</h2>
+          <button class="open" aria-label="Schlechte Zeiten groß ansehen">
+            <img
+              loading="lazy"
+              src="../../../data/card-assets/localized/de/rendered/full/onr_classic_016_badtimes.png"
+              alt="Schlechte Zeiten"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Classic · C016 · DE</small>
+        </article>
+        <article
+          data-language="en"
+          data-set="classic"
+          data-search="Corporate Shuffle Konzernrochade"
+        >
+          <h2>Corporate Shuffle</h2>
+          <button class="open" aria-label="Corporate Shuffle groß ansehen">
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-corporation-operations/onr_classic_017_corporate-shuffle-en-f0b9c5817f497807.png"
+              alt="Corporate Shuffle"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Classic · C017 · EN</small>
+        </article>
+        <article
+          data-language="de"
+          data-set="classic"
+          data-search="Corporate Shuffle Konzernrochade"
+          hidden
+        >
+          <h2>Konzernrochade</h2>
+          <button class="open" aria-label="Konzernrochade groß ansehen">
+            <img
+              loading="lazy"
+              src="../../../data/card-assets/localized/de/rendered/full/onr_classic_017_corporate-shuffle.png"
+              alt="Konzernrochade"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Classic · C017 · DE</small>
+        </article>
+        <article
+          data-language="en"
+          data-set="classic"
+          data-search="Reclamation Project Rückgewinnungsprojekt"
+        >
+          <h2>Reclamation Project</h2>
+          <button class="open" aria-label="Reclamation Project groß ansehen">
+            <img
+              loading="lazy"
+              src="../../../data/local-assets/card-images/generated-corporation-operations/onr_classic_018_reclamation-project-en-88143ae441fcb7da.png"
+              alt="Reclamation Project"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Classic · C018 · EN</small>
+        </article>
+        <article
+          data-language="de"
+          data-set="classic"
+          data-search="Reclamation Project Rückgewinnungsprojekt"
+          hidden
+        >
+          <h2>Rückgewinnungsprojekt</h2>
+          <button class="open" aria-label="Rückgewinnungsprojekt groß ansehen">
+            <img
+              loading="lazy"
+              src="../../../data/card-assets/localized/de/rendered/full/onr_classic_018_reclamation-project.png"
+              alt="Rückgewinnungsprojekt"
+              width="756"
+              height="1056"
+            /></button
+          ><small>Classic · C018 · DE</small>
+        </article>
+      </section>
+      <dialog id="face">
+        <div class="lightbox">
+          <div>
+            <button id="previous" aria-label="Vorherige Karte">←</button>
+            <button id="close">Schließen</button>
+            <button id="next" aria-label="Nächste Karte">→</button>
+          </div>
+          <img id="large" alt="" /><a
+            id="original"
+            target="_blank"
+            rel="noopener"
+            >Bilddatei öffnen</a
+          >
+        </div>
+      </dialog>
+    </main>
+    <script>
+      let language = "en",
+        set = "all",
+        active = 0;
+      const items = [...document.querySelectorAll("article")],
+        dialog = document.querySelector("dialog");
+      const normalize = (s) =>
+        s
+          .toLowerCase()
+          .normalize("NFKD")
+          .replace(/\p{M}/gu, "")
+          .replaceAll("ß", "ss");
+      const visible = () => items.filter((c) => !c.hidden);
+      function update() {
+        const query = normalize(document.querySelector("#search").value);
+        for (const c of items)
+          c.hidden =
+            c.dataset.language !== language ||
+            (set !== "all" && c.dataset.set !== set) ||
+            !normalize(c.dataset.search).includes(query);
+        for (const [attr, value] of [
+          ["lang", language],
+          ["setFilter", set],
+        ])
+          for (const b of document.querySelectorAll("button"))
+            if (b.dataset[attr])
+              b.setAttribute("aria-pressed", String(b.dataset[attr] === value));
+        const n = visible().length;
+        document.querySelector("#count").textContent =
+          n + " " + (n === 1 ? "Karte" : "Karten");
+      }
+      function show(index) {
+        const rows = visible();
+        active = (index + rows.length) % rows.length;
+        const img = rows[active].querySelector("img");
+        document.querySelector("#large").src = img.src;
+        document.querySelector("#large").alt = img.alt;
+        document.querySelector("#original").href = img.src;
+      }
+      for (const b of document.querySelectorAll("[data-lang]"))
+        b.onclick = () => {
+          language = b.dataset.lang;
+          update();
+        };
+      for (const b of document.querySelectorAll("[data-set-filter]"))
+        b.onclick = () => {
+          set = b.dataset.setFilter;
+          update();
+        };
+      document.querySelector("#search").oninput = update;
+      for (const b of document.querySelectorAll(".open"))
+        b.onclick = () => {
+          show(visible().indexOf(b.closest("article")));
+          dialog.showModal();
+        };
+      document.querySelector("#close").onclick = () => dialog.close();
+      document.querySelector("#next").onclick = () => show(active + 1);
+      document.querySelector("#previous").onclick = () => show(active - 1);
+      dialog.onkeydown = (e) => {
+        if (e.key === "ArrowRight") show(active + 1);
+        if (e.key === "ArrowLeft") show(active - 1);
+      };
+      update();
+    </script>
+  </body>
+</html>

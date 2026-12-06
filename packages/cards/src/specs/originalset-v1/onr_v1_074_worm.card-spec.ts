@@ -10,7 +10,13 @@ export const cardSpec = {
   },
   text: {
     schemaVersion: "canonical-card-text-v1",
-    rulesText: "[0]: Break wall subroutine.\n[3]: +1 strength.",
+    rulesText: "[0]: Break wall subroutine.\n\n[3]: +1 strength.",
+    localizations: {
+      de: {
+        title: "Wurm",
+        rulesText: "[0]: Breche eine Wall-Subroutine.\n\n[3]: +1 Stärke.",
+      },
+    },
   },
   rules: {
     schemaVersion: "card-rules-v1",

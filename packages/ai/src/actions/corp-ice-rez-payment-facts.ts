@@ -4,6 +4,7 @@ import {
   type CorpIceRezDerezDiscount,
   type LegalAction,
 } from "@netgrid/shared";
+import { validateCorpIceRezPaymentSourceFacts } from "./corp-ice-rez-payment-source-facts";
 
 const integer = (v: unknown): v is number =>
   typeof v === "number" && Number.isSafeInteger(v) && v >= 0;
@@ -101,38 +102,10 @@ export function validateCorpIceRezPaymentFacts(
   )
     return undefined;
   const sources = [];
-  for (const source of value.sources) {
-    if (
-      !closed(source, [
-        "sourceCardInstanceId",
-        "sourceDefinitionId",
-        "available",
-        "availability",
-        "onEmpty",
-        "automaticAmount",
-      ]) ||
-      !text(source.sourceCardInstanceId) ||
-      !isCardDefinitionId(source.sourceDefinitionId) ||
-      !integer(source.available) ||
-      source.available <= 0 ||
-      (source.availability !== "corp_scored" &&
-        source.availability !== "corp_rezzed_root") ||
-      (source.onEmpty !== "retain" && source.onEmpty !== "trash_source") ||
-      (source.automaticAmount !== undefined &&
-        (!integer(source.automaticAmount) ||
-          source.automaticAmount > source.available))
-    )
-      return undefined;
-    sources.push({
-      sourceCardInstanceId: source.sourceCardInstanceId,
-      sourceDefinitionId: source.sourceDefinitionId,
-      available: source.available,
-      availability: source.availability,
-      onEmpty: source.onEmpty,
-      ...(source.automaticAmount !== undefined
-        ? { automaticAmount: source.automaticAmount }
-        : {}),
-    });
+  for (const valueSource of value.sources) {
+    const source = validateCorpIceRezPaymentSourceFacts(valueSource);
+    if (!source) return undefined;
+    sources.push(source);
   }
   if (
     new Set(sources.map((s) => s.sourceCardInstanceId)).size !== sources.length

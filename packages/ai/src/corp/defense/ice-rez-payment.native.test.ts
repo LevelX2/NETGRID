@@ -237,7 +237,7 @@ describe("Defense owns finite ICE rez payments", () => {
     expect(replay.ok).toBe(true);
     expect(replay.actualFinalStateHash).toBe(hashState(result.state));
   });
-  it("keeps Work Order's future projection unknown and executes its actual payment continuation through Defense", () => {
+  it("keeps Switch It On, Please's future projection unknown and executes its actual payment continuation through Defense", () => {
     const f = reserveFixture({
       agendas: 1,
       station: true,

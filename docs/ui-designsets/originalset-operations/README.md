@@ -1,10 +1,16 @@
 # Deutsche Operations
 
-Stand: 04.12.2026
+Stand: 06.12.2026
 
 Alle 38 Operations aus Originalset, Proteus und Classic liegen mit eigenen
 Illustrationen, vollständigen deutschen CardSpec-Texten und ursprünglichen
 Spielkosten als fertige Kartenbilder vor.
+
+Alle 38 Operations besitzen zusätzlich englische Vollkarten mit denselben
+Illustrationen und Rahmen. Die [englische Vergleichsgalerie](../corporation-operations/gallery.html)
+führt beide Sprachen, Setfilter und Namenssuche. Der
+[englische Satzvertrag](../corporation-operations/README.md) beschreibt
+Quellenbindung, Stimmungstext, feste und variable Kosten sowie die Einbindung.
 
 | Set | Karten | Sammlernummern |
 | --- | ---: | --- |
@@ -69,8 +75,8 @@ Bildhashes, vollständigen Satz, sichtbare Kosten, eindeutige SVG-IDs und die
 Galeriebedienung ab. Alle fertigen Kartenausschnitte wurden als Galerie
 visuell kontrolliert.
 
-Der gemeinsame Rahmen gilt auch für die sieben Wartungsfenster-Operations
-in DE/EN. Für Systempflege erweitert der gemeinsame Satzalgorithmus den
+Der gemeinsame Rahmen gilt auch für die Wartungsfenster-Operations
+in DE/EN. Für Einmal durchwischen erweitert der gemeinsame Satzalgorithmus den
 Textraum nach Messung, sodass beide Modi vollständig bei mindestens
 28 Pixeln lesbar bleiben.
 

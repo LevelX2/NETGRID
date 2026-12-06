@@ -230,7 +230,7 @@ hinzugefügter Subroutinen. Bypass, leere Subroutinenlisten und frühere
 Begegnungen begründen kein Angebot. Ablehnung verbraucht die Nutzung nicht.
 
 Der gemeinsame Post-Pass-Beleg hält das historische gerezzte, vollständig
-gebrochene ICE fest. Ein anschließendes Derez durch Polymorph schließt das
+gebrochene ICE fest. Ein anschließendes Derez durch Narkose schließt das
 Counterangebot nicht; beide Reihenfolgen sind zulässig. Die Quelle bleibt
 aktiv, der Run wird fortgesetzt. Weitergehen, Runende oder Zielverlust
 schließen das Fenster. Die normalen Verschleißregeln führen Lebensdauer,
@@ -243,7 +243,7 @@ die aktuelle Quote unter Erhalt der Run- und Zugriffsreserve; spätere
 Einsparungen werden nicht als garantiert angenommen.
 
 `tests/maintenance-window/cavitation/` prüft tatsächliches Brechen und Zahlung,
-Kopien und Rungrenze, Polymorph-Reihenfolge, zusätzliche Subroutinen,
+Kopien und Rungrenze, Narkose-Reihenfolge, zusätzliche Subroutinen,
 Ablehnung, ungültige Bindungen, native KI-Ausführung und Replay.
 `apps/web/app/cavitation-chronicle.test.tsx` rendert die gemeinsamen Zielmenüs
 und die bezahlte Counterfolge in DE/EN/FR aus beiden Sichten, einschließlich
