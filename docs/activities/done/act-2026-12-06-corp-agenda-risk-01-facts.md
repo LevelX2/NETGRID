@@ -1,6 +1,6 @@
 ---
 activityId: act-2026-12-06-corp-agenda-risk-01-facts
-status: in_progress
+status: done
 kind: architecture
 area: ai
 priority: high
@@ -8,13 +8,20 @@ primaryAgent: release-implementation-agent
 requiresImplementation: true
 createdAt: 2026-12-06
 startedAt: 2026-12-06
-completedAt:
+completedAt: 2026-12-06
 branch: codex/corp-agenda-risk-20261206
 claimOwner: corp-agenda-risk-20261206-root-8f1c
 releaseTarget: V1 private KI – situationsabhängiges Agenda-Risiko
 blockedBy: []
-resultArtifacts: []
-checks: []
+resultArtifacts:
+  - docs/architecture/ai/corp-agenda-risk-projection.md
+  - packages/engine/src/game/view/corp-agenda-install-risk-quote.ts
+  - packages/ai/src/corp/score/agenda-risk-facts.native.test.ts
+checks:
+  - 'Native Risikofakten: 6 Tests grün'
+  - 'Shared- und Engine-Typecheck grün'
+  - 'AI-Typecheck nach Fixture-Typkorrektur grün'
+  - 'git diff --check'
 ---
 
 # P1 – Aktuelle Risikofakten für HQ, Remote und Scorefenster
@@ -60,13 +67,13 @@ konkreten Vorbereitung. Dieses Paket ändert noch keine Risikobereitschaft.
 
 ## Akzeptanzkriterien
 
-- [ ] Native Vorher-/Nachherfälle belegen korrekte HQ-Population und alle verbleibenden Agenden.
-- [ ] Aktuelle Rezkosten, Scorekosten und gemeinsame Reserven bleiben zusammen finanzierbar oder zeigen den tatsächlichen Gap.
-- [ ] Veränderte Quelle / Ziel / StateVersion / Präfixannahme entwertet die Quote.
-- [ ] Pflichtfakten fehlen sichtbar; verdeckte Karten bleiben ausdrücklich unbekannt ohne erfundene Prozentzahl.
-- [ ] Mehrere Angriffe teilen ihr tatsächliches Ressourcenbudget; keine unabhängige Addition von Siegchancen.
-- [ ] Neue Fakten bleiben im berechtigten Corp-/privaten KI-Pfad und überleben den produktiven AI-DTO unverändert.
-- [ ] Native Regression, betroffene Typprüfungen und Diffprüfung sind dokumentiert.
+- [x] Native Vorher-/Nachherfälle belegen korrekte HQ-Population und alle verbleibenden Agenden.
+- [x] Aktuelle Rezkosten, Scorekosten und gemeinsame Reserven bleiben zusammen finanzierbar oder zeigen den tatsächlichen Gap.
+- [x] Veränderte Quelle / Ziel / StateVersion / Präfixannahme entwertet die Quote.
+- [x] Pflichtfakten fehlen sichtbar; verdeckte Karten bleiben ausdrücklich unbekannt ohne erfundene Prozentzahl.
+- [x] Mehrere Angriffe teilen ihr tatsächliches Ressourcenbudget; keine unabhängige Addition von Siegchancen.
+- [x] Neue Fakten bleiben im berechtigten Corp-/privaten KI-Pfad und überleben den produktiven AI-DTO unverändert.
+- [x] Native Regression, betroffene Typprüfungen und Diffprüfung sind dokumentiert.
 
 ## Umsetzungshinweise
 
@@ -81,4 +88,4 @@ Danach [P2](act-2026-12-06-corp-agenda-risk-02-admission.md).
 
 ## Ergebnisnotiz
 
-Geplant, noch nicht begonnen.
+Native bedingte Installation, private DTO-Projektion und gebundener Defense-Leser umgesetzt. Nachherfakten stammen aus applyAction; offene Auflösung, Zufall und verdeckte R&D-Änderung bleiben explizite Grenzen. Die Quote führt ein gemeinsames Runnerbudget und behauptet keine unabhängigen Mehrfachangriffe. Noch keine Risiko- oder Aktionswahl geändert.

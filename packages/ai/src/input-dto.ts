@@ -32,6 +32,7 @@ import {
 } from "./runtime/forced-ice-rez-choice-quote";
 import {
   ABILITY_PAYLOAD_DISCRIMINATOR_FIELDS,
+  CORP_AGENDA_INSTALL_RISK_VERSION,
   CORP_COUNTER_BANK_PREPARATION_QUOTE_SCHEMA_VERSION,
   CORP_OPTIONAL_REZ_CHOICE_QUOTE_KIND,
   CORP_OPTIONAL_REZ_CHOICE_QUOTE_SCHEMA_VERSION,
@@ -40,6 +41,7 @@ import {
   type AiDecisionInput,
   type AiDifficulty,
   type CorpOptionalRezChoiceQuote,
+  type CorpAgendaInstallRiskProjection,
   type CorpPunishRouteQuoteSet,
   type CounterType,
   type CounterDisplay,
@@ -205,6 +207,7 @@ const LEGAL_ACTION_PAYLOAD_KEYS = new Set<string>([
   "postInstallRezQuoteProjectedServerId",
   "postInstallEffectiveRunQuoteJson",
   "postInstallFortRunQuoteJson",
+  "corpAgendaInstallRiskProjectionJson",
   "postInstallSourceRezBranchesQuoteJson",
   "corpMobileIceMoveQuoteJson",
   "corpPostPassIceMoveQuoteJson",
@@ -4400,6 +4403,58 @@ function sanitizeLegalActionPayload(
   const result: NonNullable<LegalAction["payload"]> = {
     ...sanitizeAllowedPrimitiveRecord(payload, LEGAL_ACTION_PAYLOAD_KEYS),
   };
+  if (payload.corpAgendaInstallRiskProjectionJson !== undefined) {
+    if (
+      action.side !== "corp" ||
+      action.type !== "install_card" ||
+      action.payload?.placement !== "root" ||
+      typeof payload.corpAgendaInstallRiskProjectionJson !== "string"
+    )
+      throw new Error("Invalid Corp agenda-install risk quote surface.");
+    const quote = JSON.parse(
+      payload.corpAgendaInstallRiskProjectionJson,
+    ) as CorpAgendaInstallRiskProjection;
+    if (
+      quote?.schemaVersion !== CORP_AGENDA_INSTALL_RISK_VERSION ||
+      quote.actionId !== action.actionId ||
+      quote.stateVersion !== action.expiresAtStateVersion ||
+      quote.agendaCardId !== action.source ||
+      quote.targetServerId !== payload.serverId ||
+      typeof quote.complete !== "boolean"
+    )
+      throw new Error("Invalid Corp agenda-install risk quote binding.");
+    const binding = {
+      schemaVersion: quote.schemaVersion,
+      stateVersion: quote.stateVersion,
+      actionId: quote.actionId,
+      agendaCardId: quote.agendaCardId,
+      targetServerId: quote.targetServerId,
+    };
+    if (quote.complete) {
+      if (
+        quote.projectedView?.side !== "corp" ||
+        quote.projectedView.stateVersion !== quote.stateVersion + 1
+      )
+        throw new Error("Invalid Corp agenda-install risk quote projection.");
+      const { legalActions: _actions, publicEvents: _events, ...projectedView } =
+        sanitizePlayerView(
+          { ...quote.projectedView, legalActions: [], publicEvents: [] },
+          [],
+        );
+      result.corpAgendaInstallRiskProjectionJson = JSON.stringify({
+        ...binding,
+        complete: true,
+        projectedServerId: quote.projectedServerId,
+        projectedView,
+      });
+    } else {
+      result.corpAgendaInstallRiskProjectionJson = JSON.stringify({
+        ...binding,
+        complete: false,
+        reason: quote.reason,
+      });
+    }
+  }
   if (
     action.side === "corp" &&
     action.type === "trigger_ability" &&
