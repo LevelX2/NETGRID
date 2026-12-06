@@ -76,7 +76,7 @@ type CorpIcePostRezProjection =
       state: GameState;
     };
 
-function projectCorpIcePostRezRunState(
+export function projectCorpIcePostRezRunState(
   state: GameState,
   iceId: CardInstanceId,
   visibleIce: VisibleCard,

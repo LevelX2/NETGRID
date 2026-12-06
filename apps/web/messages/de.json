@@ -2552,6 +2552,7 @@
       "scoreBuildDrawn": "{subject}: Durch {source} {amount} Karten gezogen.",
       "scoreBuildDrawing": "{subject}: Kartenziehen durch {source} begonnen; die Ziehersatz-Auswahl ist noch offen.",
       "scoreBuildInstalled": "{subject}: Durch {source} eine Karte aus HQ auf {server} für {amount} Credits ohne zusätzliche Aktion installiert.",
+      "iceRezStateCosts": "{subject}: {target} für {credits} Credits gerezzt, durch {source} {amount} Credits gespart und {donor} ({donorServer}, ICE {position}) derezzt. {source} ist bis zur Wartung abgeschaltet.",
       "conditionalAccessAdded": "{subject}: {source} erhöht das Zugriffslimit auf gespeicherte Karten in {server} um {amount}.",
       "conditionalAccessNotAdded": "{subject}: {source} gewährt keine zusätzlichen Zugriffe auf {server}; die Bedingung wurde nicht erfüllt.",
       "runStartExposeOffered": "{source}: Optional {count} ungerezzte ICE auf {server} für {amount} Credit(s) und Quellenwartung aufdecken.",

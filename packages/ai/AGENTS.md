@@ -85,6 +85,14 @@ Hilfsfunktion und einem kurzfristig grünen Einzeltest vor.
   Coverage und Survival teilen diese Fakten; explizit unbekannte Folgen
   begründen keinen sicheren Kopf. Eine aktuelle Quote gilt nicht für ein
   hypothetisch verändertes Guthaben oder Rig.
+- Funktionale Vorbereitung wird bereits vor der Installation aus HQ durch
+  den zuständigen Owner geprüft. Aktuelle Installationskosten, bedingter Rez,
+  echte Optionen und finanzierbare Empfänger gehören in denselben Nachweis;
+  eine nach manueller Installation funktionierende Karte genügt nicht.
+- Optionale Zustandskosten erhalten eine Engine-Projektion aller betroffenen
+  Forts und Rigempfänger. Defense bewertet den verlorenen Schutz vor Preis-
+  und technischen Gleichständen. Unknown ist kein kostenloser Spenderverlust;
+  native Gegenfälle vertauschen IDs bei ansonsten identischen Alternativen.
 
 - Bei installierten Quellen mit späterer Reaktion den nativen Vorbereitungskopf
   vor Installation sowie Rezzen und gegebenenfalls Reparatur prüfen. Typisierte

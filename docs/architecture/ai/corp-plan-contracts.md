@@ -5239,64 +5239,62 @@ Spender. Ein kleinerer Creditbetrag erklärt diese Zustandskosten nicht für fre
 Die spätere Nutzung des derezzten ICE und ein späterer erfolgreicher Run bleiben
 unbekannt; der Current Step endet an einer frischen Engine-Fortsetzungsgrenze.
 
-#### Offener Installationspfad für sortengebundene Rezrabatte
+#### Funktionale Installation für sortengebundene Rezrabatte
 
-Die lokale Rabattvorbereitung der Kalibrierstation 672 beginnt erst bei einer
-installierten Quelle. Der Hintcompiler erhält den deklarativen Modifier als
-`rez_discount`, `scope: ice`, `timing: persistent` und bedingte Quellen-Sorte.
-`corpDefensiveUpgradePlacement` erkennt als Rezsupport für einen produktiven
-Installationsplan dagegen nur das andere Profil `scope: fort`,
-`timing: during_run`, `target: ice.corp_rez_discount`. Eine positive gemeinsame
-Placement-Bewertung allein überwindet diese Owner-Zuordnung nicht.
+`corpRootRezPreparationQuoteJson` bindet auch `prepare_source_install` an die
+tatsächlich angebotene HQ-Installation auf einen vorhandenen Fort. Die Engine
+führt diesen Kopf auf einem isolierten Zustand durch den normalen
+Installationsowner aus. `sourceInstallCost` trennt seine realen Klick-/Creditpreise
+vom bedingten `sourceRezCredits`. Danach erzeugt derselbe Rabattproducer die
+aktuellen Sortenoptionen und Preise noch nicht gerezzter örtlicher ICE.
+Unterbrochene Installationen und nicht unterstützte Kosten bleiben
+`unavailable` mit Ursache und ohne behaupteten künftigen Rezpreis.
 
-Ein nativer Gegenfall verwendet die Kalibrierstations-Fixture mit zwölf
-Korpcredits und drei Aktionen, den angebotenen HQ-Installationskopf und den
-vollständigen aktuellen Semantikprofilen. Der Installationskopf erhält keine
-Defense-Placement-Route. Nach tatsächlicher manueller Installation erzeugt
-`corpFortSupportRezPreparationSignals` für dieselbe Quelle die produktive
-`local_ice_rez_discount`-Vorbereitung mit Wert 140. Das belegt die fehlende
-funktionale Vorbereitung aus HQ; es behauptet weder ein allgemeines
-Nichtausspielen noch, dass eine andere gewählte Geldaktion falsch wäre.
+`corpFortSupportRezPreparationSignals` besitzt im bestehenden Defense-Owner
+Installation und späteren Quellen-Rez. Die Bewertung reserviert die vollständige
+Vorbereitung und mindestens einen finanzierbaren Empfänger. Die Zugprojektion
+zertifiziert ausschließlich den aktuellen Kopf und endet an frischen
+Engine-Fakten. Ein neuer leerer Fort ohne vorhandene ICE ist kein behaupteter
+Rabattbedarf. Eine Handmanagement-Installation kann einen anderen aktuellen
+Zweck haben; sie beweist keinen funktionalen Rabattaufbau.
 
-Die Korrektur gehört in die gemeinsame bedingte Installations-/Rezprojektion
-und den bestehenden Defense-Owner: echte Installationskosten, Quellen-Rez,
-Sortenoptionen, örtliche noch unbezahlte Empfänger und Reserven gemeinsam
-binden. Ein zusätzlicher Kartenname oder pauschaler Installationsbonus schließt
-die Lücke nicht. Der native Nachweis muss vor der Installation beginnen und
-bis zu Sortenwahl und tatsächlicher ICE-Zahlung reichen, einschließlich eines
-begründeten Verzichts ohne passenden oder finanzierbaren Empfänger.
+Die nativen Regressionen in `fort-support-rez-preparation.native.test.ts`
+beginnen mit Kalibrierstation 672 in HQ, vergleichen Parameter und Verzicht,
+verfolgen Plan/Step/Route über Installation, Rez und Sortenwahl bis zur echten
+ICE-Zahlung und prüfen Replay sowie falsche Quellen-, Preis- und Versionsbindungen.
+Eine bereits durch die reguläre Region-Installation gerezzte Quelle wie 652
+benötigt keinen zweiten Rez. Ihr Test verfolgt den automatischen öffentlichen
+Rez und die spätere echte Defense-Bewegung.
 
-#### Offene Bewertung des Spenderverlusts bei einem Rezrabatt
+#### Schutzverlust optionaler Rez-Zustandskosten
 
-Helix R-4 671 verwendet generische aktivierte Creditgewinne, Wartung und den
-gemeinsamen optionalen Derezrabatt im ICE-Zahlungsreceipt. Die Engine bindet
-und vollzieht den Quellen- und Spenderzustand korrekt. Die aktuelle
-Defense-Sortierung `compareExactIceRezRoutes` vergleicht jedoch vor allem den
-Schutz des Rezzielforts und den Preis. Bei sonst gleichen Derezrouten endet
-sie an der technischen Action-ID, ohne den unterschiedlichen Schutzverlust
-der Spenderforts zu bewerten. Der Vorzug einer bezahlbaren gewöhnlichen
-Geldroute löst diesen Vergleich zwischen zwei Spendern nicht.
+`corpRezStateCostQuote` ergänzt den bestehenden aktuellen Zahlungsreceipt,
+beispielsweise für Helix R-4 671. Die Engine verwendet die vorhandene
+Ziel-Rezprojektion samt Derez- und Wartungsowner und quotiert alle Forts und
+das öffentliche Runner-Rig neu. Die erklärte Grenze liegt nach Zustandskosten
+und Ziel-Rez, vor Creditbezahlung und weiteren Antworten. Die separate
+Zahlungsquote bleibt die finanzielle Autorität; gequotete spätere Einnahmen
+finanzieren keinen früheren Preis. Verdeckte Runnerquellen, offene automatische
+Gewinnantworten und unvollständige Zielprojektionen bleiben ausdrücklich
+unbekannt. Nummerierte Angebote und öffentliche Ereignisse erhalten dieses
+private Gegenmodell nicht.
 
-Der native Gegenfall erweitert `fortFixture([], 670, [638])` um eine aktive
-Helix und eine offene Agenda 638 im Remote sowie zwei getrennte gerezzte ICE
-491: eines als einzigen Remoteschutz, eines in Archives. Beide legalen
-HQ-Rezrouten kosten drei Credits; nur diese drei Credits sind verfügbar.
-Der gebundene Defense-Kopf wählt bei entsprechend geordneten Instanz-IDs das
-Remote-ICE als Spender. Nach tatsächlicher Zahlung fällt dessen bekannte
-Schutzbewertung von Zugriffswahrscheinlichkeit 0/1 auf 1/1; es bleiben null
-Korpcredits. Die ebenfalls nativ ausgeführte Archives-Alternative rezzt
-dasselbe HQ-ICE zum selben Preis und erhält den Remoteschutz bei 0/1.
-Beide Transaktionen sind gültig und replaygleich. Der Befund betrifft die
-Opportunitätsbewertung, nicht die Legalität oder Rabatthöhe.
+Defense bewertet im selben bestehenden Schutzservice die aktuelle Änderung
+der Zugriffswahrscheinlichkeit auf den übrigen Forts, gewichtet mit seiner
+vorhandenen Expositionsbewertung. `compareExactIceRezRoutes` berücksichtigt
+so den verlorenen Schutz vor Preis- und technischen Gleichständen. Die bereits
+zugelassene gewöhnliche Geldroute erhält weiterhin die aktive Quelle und den
+Spender. Ein späterer Runner-Run wird nicht als sicher behauptet.
 
-Die gemeinsame Engine-Nachherprojektion muss die betroffenen Forts und die
-Quellenabschaltung vollständig erhalten. Defense bewertet daraus den
-Spenderverlust mit seiner vorhandenen globalen Schutz- und Reservebewertung,
-bevor technische Gleichstände aufgelöst werden. Ein zukünftiger Runner-Run
-wird dabei weiterhin nicht als sicher behauptet. Regressionen benötigen zwei
-gleich teure Spender, einen belegten Schutzverlust, die schutzerhaltende
-Alternative und vertauschte technische IDs; der tatsächlich gewählte
-Plan-/Step-/Routenkopf muss bis zur Zahlung verfolgt werden.
+`tests/maintenance-window/fort-strength-relay/donor-opportunity.native.test.ts`
+prüft zwei gleich teure Spender mit und ohne Agenda-Schutz, vertauschte IDs,
+Quellenabschaltung, vollständige Zahlung, Unknown, Bindungsdrift, Sichtbarkeit
+und Replay durch den tatsächlichen Defense-Kopf. Die separate öffentliche
+Ergebnisprojektion veröffentlicht Quelle, Spenderfort/-position, Derez,
+Abschaltung, Rabatt und tatsächlichen Preis erst nach vollständiger Zahlung.
+Die Zahlungsfortsetzung entfernt ihren veralteten Öffnungsmarker am Producer.
+`apps/web/app/rez-state-cost-chronicle.test.tsx` verfolgt direkte und verzögerte
+Zahlung in DE/EN/FR aus beiden Sichten bis zum sichtbaren Chronikeintrag.
 
 `maintenanceIncomeRepairQuote` v2 ist ein seitengenerischer aktueller Enginebeleg
 für Preis und wiederhergestellte unbedingte Aktions-Einkommensfunktion. Er trennt

@@ -257,6 +257,15 @@ Parametervarianten und Sichtbarkeitsgrenzen prüfen diesen Vertrag. Verhinderung
 und spätere Wirkungen gelten nur dann als enthalten, wenn sie ausdrücklich
 Teil der Projektion sind.
 
+Funktionale Vorbereitung beginnt bereits mit der Karte in der Hand. Derselbe
+Quoteproducer verbindet echte Installationskosten, bedingten Rez, Pflichtwahl
+und finanzierbare Empfänger; eine manuell installierte Fixture beweist nur den
+späteren Anschluss. Unterbrochene Vorbereitungen erhalten keine behaupteten
+zukünftigen Preise. Der Fachowner bewertet Zustandskosten über den verlorenen
+Schutz aller betroffenen Forts und Empfänger, bevor Preise oder technische IDs
+einen Gleichstand auflösen. Native Gegenfälle vertauschen IDs bei gleichen
+Kosten und unterschiedlichem Schutzverlust.
+
 Die Abhängigkeitsprüfung betrachtet das gesamte betroffene Brett, nicht nur
 die Definition des veränderten Ziels. Relative Zähler, dynamische Subroutinen
 und passive Beiträge anderer Quellen werden nach vollständiger Zahlung und

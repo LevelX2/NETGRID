@@ -1,4 +1,5 @@
 import { currentCorpRootToHqSelection } from "../corp/defense/root-to-hq";
+import { currentRootRezPreparationFacts } from "../actions/root-rez-preparation-facts";
 import { currentRunnerActivatedDrawFacts } from "../actions/runner-activated-draw-facts";
 import { currentOverloadAdvancementPlacementCost } from "./tactical-plan-corp-score-conversion";
 import { currentRunnerInformationRepairFacts } from "../actions/runner-information-repair-facts";
@@ -318,6 +319,20 @@ export function boundCurrentStepProjection(
     )
   )
     return undefined;
+
+  const rootPreparation =
+    input.side === "corp" && action.type === "install_card"
+      ? currentRootRezPreparationFacts(input, action)
+      : undefined;
+  if (
+    rootPreparation?.quote.stage === "prepare_source_install" &&
+    rootPreparation.quote.kind !== "unavailable" &&
+    extras.length === 0
+  )
+    return {
+      liquidCreditCost: rootPreparation.quote.sourceInstallCost!.credits,
+      boundaryKind: "engine_continuation",
+    };
 
   const activatedDraw = currentRunnerActivatedDrawFacts(input, action);
   if (

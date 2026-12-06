@@ -36,6 +36,16 @@ Unterbrochene Effektfolgen erst nach der echten Choice genau einmal fortsetzen,
 ohne erneute Preise. Quotes verwenden die Ausführungsowner und benennen ihre
 Grenze; unbekannte Antworten ergeben keine sicheren Zahlen oder Planköpfe.
 
+Funktionale Vorbereitung beginnt mit einer Karte in der Hand und verbindet
+aktuelle Installation, bedingten Rez, Pflichtwahl und finanzierten Empfänger.
+Eine manuell vorbereitete Fixture beweist nur den späteren Anschluss.
+Optionale Derez-, Trash- oder Abschaltkosten benötigen einen Vergleich aller
+betroffenen Forts und Empfänger vor technischen Gleichständen. Prüfe gleiche
+Preise bei unterschiedlichem Schutzverlust und vertauschten Instanz-IDs.
+Regionen und andere automatisch gerezzte Karten werden nach dem tatsächlichen
+nativen Installationszustand geprüft. Öffnungsmarker dürfen nach abgeschlossener
+Zahlung keinen tatsächlichen Ergebniseintrag unterdrücken.
+
 Prüfe Zahlenparameter auch jenseits der ersten Kartenbelegung: Zielmengen
 reichen durch Hintcompiler, Profil und Owner bis zur vollständigen gebundenen
 Choice. Funktionsrollen entstehen aus strukturierten Ergebnissen, nicht aus

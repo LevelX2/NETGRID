@@ -102,26 +102,68 @@ export function chronicleEventDetail(
   });
   const detail = (key: string, values: Record<string, string | number> = {}) =>
     t(`details.${key}`, values);
-  if (b("creditAccessReplacementChoiceOpened") === true || b("creditAccessReplacementDeclined") === true ||
-      (s("accessReplacement") === "optional_runner_gain_credits" && b("accessSkipped") === true)) {
+  if (
+    b("creditAccessReplacementChoiceOpened") === true ||
+    b("creditAccessReplacementDeclined") === true ||
+    (s("accessReplacement") === "optional_runner_gain_credits" &&
+      b("accessSkipped") === true)
+  ) {
     const opened = b("creditAccessReplacementChoiceOpened") === true;
     const declined = b("creditAccessReplacementDeclined") === true;
-    const amount = opened ? n("creditAccessReplacementAmount") : declined ? 0 : n("gainedCredits");
-    if (!sourceId || !name(sourceId) || !s("serverId") || amount === undefined || !Number.isSafeInteger(amount) || amount < 0)
+    const amount = opened
+      ? n("creditAccessReplacementAmount")
+      : declined
+        ? 0
+        : n("gainedCredits");
+    if (
+      !sourceId ||
+      !name(sourceId) ||
+      !s("serverId") ||
+      amount === undefined ||
+      !Number.isSafeInteger(amount) ||
+      amount < 0
+    )
       throw Error("chronicle_credit_access_replacement_unbound");
-    return say(opened ? "successfulRunCreditChoice" : declined ? "successfulRunCreditAccess" : "successfulRunCreditTaken",
-      { amount }, undefined, "run");
+    return say(
+      opened
+        ? "successfulRunCreditChoice"
+        : declined
+          ? "successfulRunCreditAccess"
+          : "successfulRunCreditTaken",
+      { amount },
+      undefined,
+      "run",
+    );
   }
-  if (b("corpRdReorderDrawResolved") === true || b("corpRdReorderDrawPending") === true) {
-    const id = d("corpRdReorderSourceDefinitionId"), title = name(id);
+  if (
+    b("corpRdReorderDrawResolved") === true ||
+    b("corpRdReorderDrawPending") === true
+  ) {
+    const id = d("corpRdReorderSourceDefinitionId"),
+      title = name(id);
     const pending = b("corpRdReorderDrawPending") === true;
-    const count = pending ? n("arrangedCount") : n("corpRdReorderArrangedCount");
+    const count = pending
+      ? n("arrangedCount")
+      : n("corpRdReorderArrangedCount");
     const drawn = pending ? 0 : n("corpRdReorderDrawnCount");
-    if (!id || !title || count === undefined || drawn === undefined ||
-        ![count, drawn].every(v => Number.isSafeInteger(v) && v >= 0))
+    if (
+      !id ||
+      !title ||
+      count === undefined ||
+      drawn === undefined ||
+      ![count, drawn].every((v) => Number.isSafeInteger(v) && v >= 0)
+    )
       throw Error("chronicle_rd_reorder_draw_result_unbound");
-    return { ...say(pending ? "rdReorderDrawPending" : "rdReorderDrawResolved",
-      { source: title, count, drawn }), cardDefinitionId: id, cardTitle: title, chips: [title] };
+    return {
+      ...say(pending ? "rdReorderDrawPending" : "rdReorderDrawResolved", {
+        source: title,
+        count,
+        drawn,
+      }),
+      cardDefinitionId: id,
+      cardTitle: title,
+      chips: [title],
+    };
   }
   if (
     (action === "rez_card" || action === "rez_ice") &&
@@ -139,11 +181,7 @@ export function chronicleEventDetail(
     const consequences: string[] = [];
     if (Object.hasOwn(p, "gainedCredits")) {
       const amount = n("gainedCredits");
-      if (
-        amount === undefined ||
-        !Number.isSafeInteger(amount) ||
-        amount < 0
-      )
+      if (amount === undefined || !Number.isSafeInteger(amount) || amount < 0)
         throw Error("chronicle_rez_credit_gain_result_missing");
       consequences.push(detail("compactGain", { amount }));
     }
@@ -168,17 +206,34 @@ export function chronicleEventDetail(
         }
       : rez;
   }
-  if (action === "trigger_ability" && s("runnerUtilityAbility") === "derez_fully_broken_passed_ice") {
+  if (
+    action === "trigger_ability" &&
+    s("runnerUtilityAbility") === "derez_fully_broken_passed_ice"
+  ) {
     const ice = d("targetIceDefinitionId", "targetCardDefinitionId");
     const trashed = b("sourceTrashed") === true;
     const amount = n("paidCredits");
-    if (!sourceId || !ice || n("derezzedCount") !== 1 ||
-        (trashed ? b("enteredMaintenance") === true :
-          b("enteredMaintenance") !== true || amount === undefined || !Number.isSafeInteger(amount) || amount < 0))
+    if (
+      !sourceId ||
+      !ice ||
+      n("derezzedCount") !== 1 ||
+      (trashed
+        ? b("enteredMaintenance") === true
+        : b("enteredMaintenance") !== true ||
+          amount === undefined ||
+          !Number.isSafeInteger(amount) ||
+          amount < 0)
+    )
       throw Error("chronicle_post_pass_derez_result_missing");
-    return say(trashed ? "postPassDerezTrashed" : "postPassDerezMaintained",
-      { target: name(ice) ?? t("card.unknown"), ...(trashed ? {} : { amount: amount! }) },
-      undefined, "run");
+    return say(
+      trashed ? "postPassDerezTrashed" : "postPassDerezMaintained",
+      {
+        target: name(ice) ?? t("card.unknown"),
+        ...(trashed ? {} : { amount: amount! }),
+      },
+      undefined,
+      "run",
+    );
   }
   let basicAdvanceDiscountDetail: ChronicleDetail | undefined;
   if (action === "advance_card" && (n("basicAdvanceDiscount") ?? 0) > 0) {
@@ -379,6 +434,39 @@ export function chronicleEventDetail(
         amount: known(n("scoreBuildCreditsPaid")),
         server: chronicleServerLabel(s("scoreBuildServerId"), t),
       });
+  }
+  if (b("iceRezDerezCostPaid")) {
+    const sourceId = d("iceRezDerezSourceDefinitionId"),
+      donorId = d("iceRezDerezDonorDefinitionId"),
+      targetId = d("iceRezDerezTargetDefinitionId"),
+      amount = n("iceRezDerezDiscountApplied"),
+      paid = n("rezCostPaid"),
+      position = n("iceRezDerezDonorPosition"),
+      fort = s("iceRezDerezDonorServerId");
+    if (
+      !sourceId ||
+      !donorId ||
+      !targetId ||
+      amount === undefined ||
+      paid === undefined ||
+      position === undefined ||
+      !fort
+    )
+      throw Error("chronicle_rez_state_cost_binding_missing");
+    return say(
+      "iceRezStateCosts",
+      {
+        source: name(sourceId)!,
+        donor: name(donorId)!,
+        target: name(targetId)!,
+        amount,
+        credits: paid,
+        position,
+        donorServer: chronicleServerLabel(fort, t),
+      },
+      undefined,
+      "run",
+    );
   }
   if (typeof p.conditionalAccessBonusApplied === "boolean")
     return say(
@@ -2128,12 +2216,7 @@ export function chronicleEventDetail(
     const memory = n("installedRunnerProgramMemoryCost");
     if (memory === undefined || !Number.isSafeInteger(memory) || memory < 0)
       throw Error("chronicle_agenda_program_memory_binding_invalid");
-    return say(
-      "agendaInstalledAsProgram",
-      { memory },
-      undefined,
-      "card",
-    );
+    return say("agendaInstalledAsProgram", { memory }, undefined, "card");
   }
   if (b("scoredSourceAsAgenda") === true)
     return say(
