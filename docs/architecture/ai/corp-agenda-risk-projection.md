@@ -225,6 +225,15 @@ Konversionen werden mit echter Überstundenprämie bis zum Sieg ausgeführt;
 der gebundene Wirtschaftspfad führt Auszahlung, Rez und nutzbares Einkommen
 nativ aus. Ein späterer Score ist keine sofortige Abschlussverpflichtung.
 
+Die fokussierte Abnahme umfasst 628 unterschiedliche KI-Prüfungen und drei
+Engine-Regressionsprüfungen. Nach der lokalen Integration sind zusätzlich
+62 native Leit- und Projektionsprüfungen sowie die Shared-, Engine- und
+AI-Typechecks und die betroffenen Strukturgrenzen grün. Daraus folgt keine
+Freigabe des vollständigen KI-Gesamtstands: Ältere gespeicherte Testinputs
+erfüllen teilweise bereits die aktuellen Zustandsverträge nicht oder besitzen
+keine nativen Nachherfakten. Diese Quellenlücken werden nicht durch produktive
+Altformatleser, kopierte Ausgangsquotes oder Ersatzaktionen geschlossen.
+
 ### Historischer Kontrollpunkt D86
 
 Der über die read-only Maintenance-API exportierte
