@@ -117,3 +117,16 @@ Antworten und neue Informationen bleiben benannte
 Projektionsgrenzen und erhalten keinen erfundenen Ertrag.
 
 Beschreibe den kleinsten Ursachen-Fix und eine belastbare Prüfung. Fehlende Daten oder Zuständigkeiten bleiben sichtbar; plane keine Ersatzwerte, stillen Überspringungen oder catch-and-continue-Pfade. Die private Version-0-Umgebung benötigt ohne aktuellen Nutzen keine Legacy-Adapter oder Datenmigrationen.
+
+Bei Runbeginn-Schüben und anderen Quellenabschaltungen gehört die verlorene
+Quellensperre in denselben vollständigen Vorher-/Nachhervergleich wie die
+Empfängerstärke. Variiere das sichtbare Rig bei gleicher Empfängerzahl;
+zusätzlich muss ein nachweislich nützlicher Schub tatsächlich ausgeführt werden.
+Eine überlastete Quelle erhält keine gedruckten Subroutinen zurück, wenn ihre
+aktuelle Engine-Quote ein leeres Paket belegt. Unknown bleibt ein eigener Befund.
+
+Bedingtes Lifecycle-Einkommen benötigt einen bedingten Compiler-/Semantik-
+und Aufbauanschluss. Betrag, Quellenfort und aktuelle historische Zulässigkeit
+bleiben getrennt von einer begrenzten künftigen Amortisation. Prüfe HQ,
+Installation, Rez und wirkliche Zahlung sowie den Verzicht bei fehlendem
+Schutz oder Geld. Ein bestandener Zugbeginn-Reihenfolgetest genügt dafür nicht.

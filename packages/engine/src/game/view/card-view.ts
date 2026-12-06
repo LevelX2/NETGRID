@@ -1,3 +1,4 @@
+import { corpStartIncomeQuote } from "./corp-start-income-quote";
 import {
   conditionalIcebreakerStrengthSourceIds,
   icebreakerStrengthModifier,
@@ -1407,6 +1408,10 @@ export function visibleCorpCard(
       : 0;
   return {
     ...visibleCard,
+    ...(() => {
+      const q = viewer === "corp" ? corpStartIncomeQuote(state, id) : undefined;
+      return q ? { corpStartIncomeQuote: q } : {};
+    })(),
     ...(publiclyExposedInRoot ? { publiclyExposedInRoot } : {}),
     ...(agendaDifficultyModifier !== 0 ? { agendaDifficultyModifier } : {}),
     ...visibleAgendaStealCostQuote(state, id, definition, instance, viewer),

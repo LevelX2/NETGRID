@@ -187,6 +187,22 @@ sind ein wirksamer Gegenfall und die betroffenen unterschiedlichen Aufrufarten
 am gemeinsamen Effekt nachzuweisen. Ein bestandener Einzelkartentest allein
 belegt diese Wiederverwendbarkeit nicht.
 
+Runbeginn-Schübe mit Quellenabschaltung projizieren den tatsächlichen
+Engine-Übergang und verwenden denselben Ganzbrett-Produzenten wie andere
+Zustandskosten. Die Bewertung umfasst die verlorene Quellensperre und den
+bekannten Restpfad mit demselben sichtbaren Rig. Ein Empfängerzähler belegt
+keinen Schutzgewinn. Unveränderte fremde Forts erhalten keinen erfundenen
+Verlust; unbekannte veränderte Pfade erhalten keine sichere Zahl.
+
+Bedingtes Lifecycle-Einkommen bewahrt im gemeinsamen Profil und im generierten
+Semantikeffekt seine Bedingung neben dem Betrag. Engine-Eligibility für den
+letzten abgeschlossenen Runnerzug ist eine aktuelle gebundene Tatsache,
+keine Vorhersage des nächsten Runnerzugs. Der Economy-Owner verbindet den
+regulären Installations-/Rez-Kopf mit seiner begrenzten Amortisation;
+aktuelle Startzahlung, künftige Auszahlungen und heutige Finanzierung bleiben
+getrennt. Ein ausschließlich mit aktiver Quelle geprüfter Resolver belegt
+keinen funktionalen Aufbau.
+
 Änderungen gemeinsamer Quote- und Quellentypen werden entlang aller Consumer
 verfolgt, auch wenn sie in Folgequotes verschachtelt sind: Engine-Produzent,
 positive DTO-Validierung, aktuelle relationale Bindung, Fachowner, Step und

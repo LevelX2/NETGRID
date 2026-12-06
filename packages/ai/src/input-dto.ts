@@ -1,3 +1,5 @@
+import { sanitizeCorpStartIncomeQuote } from "./actions/corp-start-income-quote";
+import { sanitizeCorpRunStartOptionQuote } from "./actions/corp-run-start-option-quote";
 import type {
   RunnerRunContinuationBoard,
   CorpIceInstallChoiceQuote,
@@ -2152,6 +2154,10 @@ function sanitizeVisibleCardWithOptions(
     throw new Error("Invalid public installed-as-Runner-program projection.");
   }
   return {
+    ...(() => {
+      const q = sanitizeCorpStartIncomeQuote(card);
+      return q ? { corpStartIncomeQuote: q } : {};
+    })(),
     instanceId: card.instanceId,
     ...(stealQuote ? { effectiveStealCostQuote: { ...stealQuote } } : {}),
     known: card.known,
@@ -3924,6 +3930,16 @@ function sanitizeVisibleChoiceRequest(
             sanitizeVisibleCard,
           );
           return q ? { runnerPreventionQuote: q } : {};
+        })(),
+        ...(() => {
+          const q = sanitizeCorpRunStartOptionQuote(
+            option,
+            choice,
+            playerViewSide,
+            playerViewStateVersion,
+            sanitizeVisibleCard,
+          );
+          return q ? { corpRunStartOptionQuote: q } : {};
         })(),
         ...(runnerProgramTrashQuote ? { runnerProgramTrashQuote } : {}),
         label: option.label,
