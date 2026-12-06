@@ -1,0 +1,1340 @@
+{
+  "schemaVersion": "netgrid-runner-resource-art-v1",
+  "scope": {
+    "type": "resource",
+    "sourceSets": ["originalset-v1", "proteus", "classic"],
+    "expectedCount": 66
+  },
+  "assets": [
+    {
+      "cardId": 360,
+      "printingId": "onr_v1_148_access-through-alpha",
+      "sourceSetId": "originalset-v1",
+      "title": {
+        "de": "Zugang über Alpha",
+        "en": "Access through Alpha"
+      },
+      "file": "onr_v1_148_access-through-alpha.png",
+      "scene": "A monumental circular gateway built from concentric ivory optical relays at the entrance to a rain-soaked network exchange, a single brilliant white connection passing through nine nested copper hoops. No people; charcoal-blue night and restrained amber light.",
+      "artPrompt": "Use case: original painted illustration for a cyberpunk strategy card, raw artwork only.\nScene: A monumental circular gateway built from concentric ivory optical relays at the entrance to a rain-soaked network exchange, a single brilliant white connection passing through nine nested copper hoops. No people; charcoal-blue night and restrained amber light.\nStyle: painterly cyberpunk and corporate noir, rich tactile materials, expressive brushwork, carefully controlled lighting, strong distinctive silhouette; coherent with an original illustrated card set.\nComposition: landscape 4:3 environmental illustration; keep the complete primary subject inside the central 65 percent width and middle 65 percent height, with a quiet upper quarter for a separately printed title. Any featured person must be a complete full-body figure, including head and feet, surrounded by environment; faces small. Vary people and viewpoints. Make the central motif recognizable at small card size.\nConstraints: entirely unlettered surfaces. No words, letters, digits, text, readable screens, signage, logos, official artworks, existing franchise character likenesses, card frames, borders, titles or game symbols. Only the illustration; no typography.\n",
+      "generation": {
+        "method": "built-in image_gen",
+        "status": "complete",
+        "generatedAt": "2026-12-05T18:59:18.362Z"
+      },
+      "sha256": "c437e2a2bf9086a71850e4229b5080f12921455a914036b941736882d629141c",
+      "width": 1448,
+      "height": 1086
+    },
+    {
+      "cardId": 361,
+      "printingId": "onr_v1_149_access-to-arasaka",
+      "sourceSetId": "originalset-v1",
+      "title": {
+        "de": "Zugang zu Arasaka",
+        "en": "Access to Arasaka"
+      },
+      "file": "onr_v1_149_access-to-arasaka.png",
+      "scene": "A discreet side entrance in a massive fictional corporate courtyard, a squat red-and-black access pedestal coupled to four glowing fiber channels beneath tall brutalist towers. One small full-body adult messenger far in the background. Warm burgundy and steel.",
+      "artPrompt": "Use case: original painted illustration for a cyberpunk strategy card, raw artwork only.\nScene: A discreet side entrance in a massive fictional corporate courtyard, a squat red-and-black access pedestal coupled to four glowing fiber channels beneath tall brutalist towers. One small full-body adult messenger far in the background. Warm burgundy and steel.\nStyle: painterly cyberpunk and corporate noir, rich tactile materials, expressive brushwork, carefully controlled lighting, strong distinctive silhouette; coherent with an original illustrated card set.\nComposition: landscape 4:3 environmental illustration; keep the complete primary subject inside the central 65 percent width and middle 65 percent height, with a quiet upper quarter for a separately printed title. Any featured person must be a complete full-body figure, including head and feet, surrounded by environment; faces small. Vary people and viewpoints. Make the central motif recognizable at small card size.\nConstraints: entirely unlettered surfaces. No words, letters, digits, text, readable screens, signage, logos, official artworks, existing franchise character likenesses, card frames, borders, titles or game symbols. Only the illustration; no typography.\n",
+      "generation": {
+        "method": "built-in image_gen",
+        "status": "complete",
+        "generatedAt": "2026-12-05T18:59:18.371Z"
+      },
+      "sha256": "3b58cafae75bd3c6de9baf0c54f64dd08fe41fd12f8d27daa1a0c0a5f93c6c5f",
+      "width": 1448,
+      "height": 1086
+    },
+    {
+      "cardId": 362,
+      "printingId": "onr_v1_150_access-to-kiribati",
+      "sourceSetId": "originalset-v1",
+      "title": {
+        "de": "Zugang nach Kiribati",
+        "en": "Access to Kiribati"
+      },
+      "file": "onr_v1_150_access-to-kiribati.png",
+      "scene": "An isolated futuristic cable landing station on a tropical lagoon at night, a narrow optical bridge reaching a low island communications hut, pale turquoise water and weathered coral-colored machinery. Wide environmental view, no people.",
+      "artPrompt": "Use case: original painted illustration for a cyberpunk strategy card, raw artwork only.\nScene: An isolated futuristic cable landing station on a tropical lagoon at night, a narrow optical bridge reaching a low island communications hut, pale turquoise water and weathered coral-colored machinery. Wide environmental view, no people.\nStyle: painterly cyberpunk and corporate noir, rich tactile materials, expressive brushwork, carefully controlled lighting, strong distinctive silhouette; coherent with an original illustrated card set.\nComposition: landscape 4:3 environmental illustration; keep the complete primary subject inside the central 65 percent width and middle 65 percent height, with a quiet upper quarter for a separately printed title. Any featured person must be a complete full-body figure, including head and feet, surrounded by environment; faces small. Vary people and viewpoints. Make the central motif recognizable at small card size.\nConstraints: entirely unlettered surfaces. No words, letters, digits, text, readable screens, signage, logos, official artworks, existing franchise character likenesses, card frames, borders, titles or game symbols. Only the illustration; no typography.\n",
+      "generation": {
+        "method": "built-in image_gen",
+        "status": "complete",
+        "generatedAt": "2026-12-05T18:59:18.380Z"
+      },
+      "sha256": "7b9916b2496c83cea0ee1816f50063afd2ed7bcdccf2d6a8a557e577d66d70b1",
+      "width": 1448,
+      "height": 1086
+    },
+    {
+      "cardId": 363,
+      "printingId": "onr_v1_151_aujourdoui",
+      "sourceSetId": "originalset-v1",
+      "title": {
+        "de": "Aujourd’Oui",
+        "en": "Aujourd’Oui"
+      },
+      "file": "onr_v1_151_aujourdoui.png",
+      "scene": "A community bulletin-board kiosk in an old covered market, five translucent amber program wafers rotating in a circular display mechanism, an older adult woman in a white rain poncho inspecting the selection. Her entire body is visible and small in the scene. Copper, cream and wet midnight blue.",
+      "artPrompt": "Use case: original painted illustration for a cyberpunk strategy card, raw artwork only.\nScene: A community bulletin-board kiosk in an old covered market, five translucent amber program wafers rotating in a circular display mechanism, an older adult woman in a white rain poncho inspecting the selection. Her entire body is visible and small in the scene. Copper, cream and wet midnight blue.\nStyle: painterly cyberpunk and corporate noir, rich tactile materials, expressive brushwork, carefully controlled lighting, strong distinctive silhouette; coherent with an original illustrated card set.\nComposition: landscape 4:3 environmental illustration; keep the complete primary subject inside the central 65 percent width and middle 65 percent height, with a quiet upper quarter for a separately printed title. Any featured person must be a complete full-body figure, including head and feet, surrounded by environment; faces small. Vary people and viewpoints. Make the central motif recognizable at small card size.\nConstraints: entirely unlettered surfaces. No words, letters, digits, text, readable screens, signage, logos, official artworks, existing franchise character likenesses, card frames, borders, titles or game symbols. Only the illustration; no typography.\n",
+      "generation": {
+        "method": "built-in image_gen",
+        "status": "complete",
+        "generatedAt": "2026-12-05T18:59:18.390Z"
+      },
+      "sha256": "e3f4a0c04317ed335e631853972cdb9b48d02b49adf671a16cb008f78e82976f",
+      "width": 1448,
+      "height": 1086
+    },
+    {
+      "cardId": 364,
+      "printingId": "onr_v1_152_back-door-to-hilliard",
+      "sourceSetId": "originalset-v1",
+      "title": {
+        "de": "Hintertür zu Hilliard",
+        "en": "Back Door to Hilliard"
+      },
+      "file": "onr_v1_152_back-door-to-hilliard.png",
+      "scene": "A forgotten brass service door behind a brick data-exchange tower, a jury-rigged two-ring relay and thick cables concealed behind discarded crates. Intimate urban alley, green condensation and warm light escaping through the opening, no people.",
+      "artPrompt": "Use case: original painted illustration for a cyberpunk strategy card, raw artwork only.\nScene: A forgotten brass service door behind a brick data-exchange tower, a jury-rigged two-ring relay and thick cables concealed behind discarded crates. Intimate urban alley, green condensation and warm light escaping through the opening, no people.\nStyle: painterly cyberpunk and corporate noir, rich tactile materials, expressive brushwork, carefully controlled lighting, strong distinctive silhouette; coherent with an original illustrated card set.\nComposition: landscape 4:3 environmental illustration; keep the complete primary subject inside the central 65 percent width and middle 65 percent height, with a quiet upper quarter for a separately printed title. Any featured person must be a complete full-body figure, including head and feet, surrounded by environment; faces small. Vary people and viewpoints. Make the central motif recognizable at small card size.\nConstraints: entirely unlettered surfaces. No words, letters, digits, text, readable screens, signage, logos, official artworks, existing franchise character likenesses, card frames, borders, titles or game symbols. Only the illustration; no typography.\n",
+      "generation": {
+        "method": "built-in image_gen",
+        "status": "complete",
+        "generatedAt": "2026-12-05T18:59:18.398Z"
+      },
+      "sha256": "1d742e66a5fcbd975eeda7c73e055cadda6a8a6f98c6608e98ea2dcb8d9720ff",
+      "width": 1448,
+      "height": 1086
+    },
+    {
+      "cardId": 365,
+      "printingId": "onr_v1_153_back-door-to-orbital-air",
+      "sourceSetId": "originalset-v1",
+      "title": {
+        "de": "Hintertür zu Orbital Air",
+        "en": "Back Door to Orbital Air"
+      },
+      "file": "onr_v1_153_back-door-to-orbital-air.png",
+      "scene": "An unmarked maintenance airlock beneath a futuristic orbital freight terminal, a compact two-ring relay secretly bridging a polished passenger concourse and a battered cargo corridor. A distant shuttle beyond glass, cold indigo and orange lamps, no people.",
+      "artPrompt": "Use case: original painted illustration for a cyberpunk strategy card, raw artwork only.\nScene: An unmarked maintenance airlock beneath a futuristic orbital freight terminal, a compact two-ring relay secretly bridging a polished passenger concourse and a battered cargo corridor. A distant shuttle beyond glass, cold indigo and orange lamps, no people.\nStyle: painterly cyberpunk and corporate noir, rich tactile materials, expressive brushwork, carefully controlled lighting, strong distinctive silhouette; coherent with an original illustrated card set.\nComposition: landscape 4:3 environmental illustration; keep the complete primary subject inside the central 65 percent width and middle 65 percent height, with a quiet upper quarter for a separately printed title. Any featured person must be a complete full-body figure, including head and feet, surrounded by environment; faces small. Vary people and viewpoints. Make the central motif recognizable at small card size.\nConstraints: entirely unlettered surfaces. No words, letters, digits, text, readable screens, signage, logos, official artworks, existing franchise character likenesses, card frames, borders, titles or game symbols. Only the illustration; no typography.\n",
+      "generation": {
+        "method": "built-in image_gen",
+        "status": "complete",
+        "generatedAt": "2026-12-05T18:59:18.408Z"
+      },
+      "sha256": "df45033800a5669d249a086339d76bd92c5d01669ebfb8e3f54fbbd0be13c447",
+      "width": 1448,
+      "height": 1086
+    },
+    {
+      "cardId": 366,
+      "printingId": "onr_v1_154_broker",
+      "sourceSetId": "originalset-v1",
+      "title": {
+        "de": "Makler",
+        "en": "Broker"
+      },
+      "file": "onr_v1_154_broker.png",
+      "scene": "A close three-quarter portrait of an elderly grey-bearded street broker in a battered brown coat, presenting an open metal escrow case with three large blank silver credit discs beneath a rainy railway arch. His complete head and both hands remain clear of the later card title and frame.",
+      "artPrompt": "Use case: precise-object-edit. Input image 1 is the edit target, an original NETGRID Broker / Makler card illustration. Correct its framing for the actual card crop while preserving the same broker, expression, hands, silver discs, case, pose, painterly noir style, colors and setting.\n\nCritical crop correction: the separately printed card title will cover approximately the upper 18 percent of this 4:3 image. The man's hair and head are currently too close to the upper edge and become obscured. Pull the camera back modestly and move the composition down enough that the HIGHEST point of his entire hair silhouette lies at 24 PERCENT of the image height, not higher. The uppermost 24 percent must show real painted rainy archway background, bridge masonry and atmosphere, with NO part of the man or case in that strip. Preserve the man as a large waist-up subject, roughly 65 to 70 percent of total image height from his highest hair to the lowest visible hand. Keep the complete head and face, both complete hands, exactly three broad blank silver discs and the meaningful case portions within the central 80 percent width, above the bottom 93 percent. Slightly more surrounding atmosphere is acceptable; he must still be vastly larger than a distant full-body figure.\n\nMake this true scene recomposition with consistent perspective and lighting, not a pasted smaller picture, border, solid band, stretched background or blur extension. Landscape 4:3. Keep the foreground gesture readable and the face expressive. Still raw painted artwork only: no frame, letters, text, numbers, logos, signage, credit symbols or watermark.",
+      "generation": {
+        "method": "built-in image_gen",
+        "status": "complete",
+        "generatedAt": "2026-12-05T20:55:47.391Z",
+        "promptChain": [
+          {
+            "prompt": "Use case: stylized-concept.\nAsset type: original illustration for the existing NETGRID resource card Broker / Makler. Create alternative 2, raw artwork only.\nInput image 1 is a reference for the older grey-bearded broker, battered brown coat, the original hand-painted cyberpunk noir world, rainy brick viaduct and portable escrow case. Make a clearly different composition, with a large dominant broker rather than a small figure in scenery.\nPrimary request: a striking three-quarter half-portrait of the broker standing close to the viewer in a dark rain-sheltered archway, presenting an opened metal escrow briefcase at lower chest height. His face is large and instantly readable, with swept-back grey hair, short wild grey beard, one narrow suspicious eye and a knowing half-smile. One hand grips the raised case lid; the other hand holds the case from beneath, with three broad blank silver credit discs neatly held in visible dark slots inside. The open case and the broker's broad coat create one distinctive compact silhouette. His direct look and the open case make him read immediately as the person who holds and pays out your money.\nComposition: landscape 4:3, intimate eye-level medium close-up, no full body. The man's head and torso dominate the center of the image, the complete open case dominates the lower foreground, very little background. Keep his complete head below the upper 18 percent and both hands and the complete case within the central 80 percent width and above the lower 12 percent to survive the later 676x528 card-window crop. Reserve the topmost strip as quiet dim brick and rain haze, with no critical detail.\nStyle and mood: original painterly corporate-noir illustration, confident brushwork and tactile worn materials matching the reference. Strong warm lamplight catches beard, cheekbone and case edge; cool muted teal-blue rain behind. Fewer small background details, strong broad values and memorable face readable even in a small card thumbnail. A discreet soft-focus brick arch and cold neon reflection connect it to the original setting.\nConstraints: raw artwork only, completely unlettered. No words, letters, numbers, credit glyphs, logos, readable screens, signage, titles, card borders, frames or watermark. Natural anatomy, exactly two hands. Avoid a tiny distant character, full-body staging, panoramic railway vistas, large empty sky, luxurious banking-office styling or fantasy props.",
+            "referenceSHA256": "d4f87d7ee72074b315c770addebbe8c72067a8b5c35684baacbeffe771c43aae"
+          },
+          {
+            "prompt": "Use case: precise-object-edit. Input image 1 is the edit target, an original NETGRID Broker / Makler card illustration. Correct its framing for the actual card crop while preserving the same broker, expression, hands, silver discs, case, pose, painterly noir style, colors and setting.\n\nCritical crop correction: the separately printed card title will cover approximately the upper 18 percent of this 4:3 image. The man's hair and head are currently too close to the upper edge and become obscured. Pull the camera back modestly and move the composition down enough that the HIGHEST point of his entire hair silhouette lies at 24 PERCENT of the image height, not higher. The uppermost 24 percent must show real painted rainy archway background, bridge masonry and atmosphere, with NO part of the man or case in that strip. Preserve the man as a large waist-up subject, roughly 65 to 70 percent of total image height from his highest hair to the lowest visible hand. Keep the complete head and face, both complete hands, exactly three broad blank silver discs and the meaningful case portions within the central 80 percent width, above the bottom 93 percent. Slightly more surrounding atmosphere is acceptable; he must still be vastly larger than a distant full-body figure.\n\nMake this true scene recomposition with consistent perspective and lighting, not a pasted smaller picture, border, solid band, stretched background or blur extension. Landscape 4:3. Keep the foreground gesture readable and the face expressive. Still raw painted artwork only: no frame, letters, text, numbers, logos, signage, credit symbols or watermark.",
+            "referenceSHA256": "edb9a1e2c81da09e51565bd1f99ac1850f52f8adcde9db9855e47cbef3c51408"
+          }
+        ]
+      },
+      "sha256": "71e80838ecd25fe8d6c437a5c3308d385969e4d5d9c119ea3a517615aed4ca93",
+      "width": 1448,
+      "height": 1086
+    },
+    {
+      "cardId": 367,
+      "printingId": "onr_v1_155_code-viral-cache",
+      "sourceSetId": "originalset-v1",
+      "title": {
+        "de": "Viruscode-Cache",
+        "en": "Code Viral Cache"
+      },
+      "file": "onr_v1_155_code-viral-cache.png",
+      "scene": "Two vivid red data seeds safely suspended inside an insulated crystal cache hidden among tangled server roots. An exterior purge wave passes around the shielded cache without reaching its contents. Concrete fictional electronics, no biological imagery, no people.",
+      "artPrompt": "Use case: original painted illustration for a cyberpunk strategy card, raw artwork only.\nScene: Two vivid red data seeds safely suspended inside an insulated crystal cache hidden among tangled server roots. An exterior purge wave passes around the shielded cache without reaching its contents. Concrete fictional electronics, no biological imagery, no people.\nStyle: painterly cyberpunk and corporate noir, rich tactile materials, expressive brushwork, carefully controlled lighting, strong distinctive silhouette; coherent with an original illustrated card set.\nComposition: landscape 4:3 environmental illustration; keep the complete primary subject inside the central 65 percent width and middle 65 percent height, with a quiet upper quarter for a separately printed title. Any featured person must be a complete full-body figure, including head and feet, surrounded by environment; faces small. Vary people and viewpoints. Make the central motif recognizable at small card size.\nConstraints: entirely unlettered surfaces. No words, letters, digits, text, readable screens, signage, logos, official artworks, existing franchise character likenesses, card frames, borders, titles or game symbols. Only the illustration; no typography.\n",
+      "generation": {
+        "method": "built-in image_gen",
+        "status": "complete",
+        "generatedAt": "2026-12-05T19:01:59.751Z"
+      },
+      "sha256": "5db318ea65286aee8e66bd2e3f4fcca5c3613e35917059d7d37de4732651e5da",
+      "width": 1448,
+      "height": 1086
+    },
+    {
+      "cardId": 368,
+      "printingId": "onr_v1_156_corporate-ally",
+      "sourceSetId": "originalset-v1",
+      "title": {
+        "de": "Konzernverbündeter",
+        "en": "Corporate Ally"
+      },
+      "file": "onr_v1_156_corporate-ally.png",
+      "scene": "An older adult woman in a cream tailored jacket and burgundy skirt standing full length at a guarded corporate checkpoint, discreetly opening a side gate for a small runner. Complete figures with space around them, quiet authority and monumental corporate architecture.",
+      "artPrompt": "Use case: original painted illustration for a cyberpunk strategy card, raw artwork only.\nScene: An older adult woman in a cream tailored jacket and burgundy skirt standing full length at a guarded corporate checkpoint, discreetly opening a side gate for a small runner. Complete figures with space around them, quiet authority and monumental corporate architecture.\nStyle: painterly cyberpunk and corporate noir, rich tactile materials, expressive brushwork, carefully controlled lighting, strong distinctive silhouette; coherent with an original illustrated card set.\nComposition: landscape 4:3 environmental illustration; keep the complete primary subject inside the central 65 percent width and middle 65 percent height, with a quiet upper quarter for a separately printed title. Any featured person must be a complete full-body figure, including head and feet, surrounded by environment; faces small. Vary people and viewpoints. Make the central motif recognizable at small card size.\nConstraints: entirely unlettered surfaces. No words, letters, digits, text, readable screens, signage, logos, official artworks, existing franchise character likenesses, card frames, borders, titles or game symbols. Only the illustration; no typography.\n",
+      "generation": {
+        "method": "built-in image_gen",
+        "status": "complete",
+        "generatedAt": "2026-12-05T19:01:59.762Z"
+      },
+      "sha256": "bc0c800a608a848c56f915f4c635252a5778281037dc1a74131c24951f7570d8",
+      "width": 1448,
+      "height": 1086
+    },
+    {
+      "cardId": 369,
+      "printingId": "onr_v1_157_crash-everett-inventive-fixer",
+      "sourceSetId": "originalset-v1",
+      "title": {
+        "de": "Crash Everett, Tüftler",
+        "en": "Crash Everett, Inventive Fixer"
+      },
+      "file": "onr_v1_157_crash-everett-inventive-fixer.png",
+      "scene": "A freckled middle-aged male fixer with unruly gray hair and patched rust-red work clothes standing full length beside an inventive mechanical card sorter. He compares several blank program wafers, setting one aside while another drops into a recycling chute. Lively but readable workshop scene.",
+      "artPrompt": "Use case: original painted illustration for a cyberpunk strategy card, raw artwork only.\nScene: A freckled middle-aged male fixer with unruly gray hair and patched rust-red work clothes standing full length beside an inventive mechanical card sorter. He compares several blank program wafers, setting one aside while another drops into a recycling chute. Lively but readable workshop scene.\nStyle: painterly cyberpunk and corporate noir, rich tactile materials, expressive brushwork, carefully controlled lighting, strong distinctive silhouette; coherent with an original illustrated card set.\nComposition: landscape 4:3 environmental illustration; keep the complete primary subject inside the central 65 percent width and middle 65 percent height, with a quiet upper quarter for a separately printed title. Any featured person must be a complete full-body figure, including head and feet, surrounded by environment; faces small. Vary people and viewpoints. Make the central motif recognizable at small card size.\nConstraints: entirely unlettered surfaces. No words, letters, digits, text, readable screens, signage, logos, official artworks, existing franchise character likenesses, card frames, borders, titles or game symbols. Only the illustration; no typography.\n",
+      "generation": {
+        "method": "built-in image_gen",
+        "status": "complete",
+        "generatedAt": "2026-12-05T19:01:59.771Z"
+      },
+      "sha256": "e0962eb709547f34307f7e4309eec91c2110e835b3ee2b71feb41656dd1ce24b",
+      "width": 1448,
+      "height": 1086
+    },
+    {
+      "cardId": 370,
+      "printingId": "onr_v1_158_danshis-second-id",
+      "sourceSetId": "originalset-v1",
+      "title": {
+        "de": "Danshis Zweitidentität",
+        "en": "Danshi’s Second ID"
+      },
+      "file": "onr_v1_158_danshis-second-id.png",
+      "scene": "A stocky adult man in a long midnight-blue coat standing full length in a deserted transit booth, exchanging one blank translucent identity wafer for another as three faint tracking lights fall away behind him. Face is a small part of the image; smoke-gray and amber noir.",
+      "artPrompt": "Use case: original painted illustration for a cyberpunk strategy card, raw artwork only.\nScene: A stocky adult man in a long midnight-blue coat standing full length in a deserted transit booth, exchanging one blank translucent identity wafer for another as three faint tracking lights fall away behind him. Face is a small part of the image; smoke-gray and amber noir.\nStyle: painterly cyberpunk and corporate noir, rich tactile materials, expressive brushwork, carefully controlled lighting, strong distinctive silhouette; coherent with an original illustrated card set.\nComposition: landscape 4:3 environmental illustration; keep the complete primary subject inside the central 65 percent width and middle 65 percent height, with a quiet upper quarter for a separately printed title. Any featured person must be a complete full-body figure, including head and feet, surrounded by environment; faces small. Vary people and viewpoints. Make the central motif recognizable at small card size.\nConstraints: entirely unlettered surfaces. No words, letters, digits, text, readable screens, signage, logos, official artworks, existing franchise character likenesses, card frames, borders, titles or game symbols. Only the illustration; no typography.\n",
+      "generation": {
+        "method": "built-in image_gen",
+        "status": "complete",
+        "generatedAt": "2026-12-05T19:01:59.780Z"
+      },
+      "sha256": "8858e2e0671548b14df430f03e6c38625f55d322900f2932fdef8b2636cadefc",
+      "width": 1448,
+      "height": 1086
+    },
+    {
+      "cardId": 371,
+      "printingId": "onr_v1_159_databroker",
+      "sourceSetId": "originalset-v1",
+      "title": {
+        "de": "Datenmakler",
+        "en": "Databroker"
+      },
+      "file": "onr_v1_159_databroker.png",
+      "scene": "A silver-haired adult East Asian woman in a dark green suit standing full length on a rainlit pedestrian bridge, exchanging a luminous crystal briefcase for a compact stack of blank credit discs. Broad city view, subtle financial intrigue, jade and copper light.",
+      "artPrompt": "Use case: original painted illustration for a cyberpunk strategy card, raw artwork only.\nScene: A silver-haired adult East Asian woman in a dark green suit standing full length on a rainlit pedestrian bridge, exchanging a luminous crystal briefcase for a compact stack of blank credit discs. Broad city view, subtle financial intrigue, jade and copper light.\nStyle: painterly cyberpunk and corporate noir, rich tactile materials, expressive brushwork, carefully controlled lighting, strong distinctive silhouette; coherent with an original illustrated card set.\nComposition: landscape 4:3 environmental illustration; keep the complete primary subject inside the central 65 percent width and middle 65 percent height, with a quiet upper quarter for a separately printed title. Any featured person must be a complete full-body figure, including head and feet, surrounded by environment; faces small. Vary people and viewpoints. Make the central motif recognizable at small card size.\nConstraints: entirely unlettered surfaces. No words, letters, digits, text, readable screens, signage, logos, official artworks, existing franchise character likenesses, card frames, borders, titles or game symbols. Only the illustration; no typography.\n",
+      "generation": {
+        "method": "built-in image_gen",
+        "status": "complete",
+        "generatedAt": "2026-12-05T19:01:59.789Z"
+      },
+      "sha256": "788809209e4c72a8130f08e39062fcb5fe242dbb5662bb8c8b4266fc7db1abb9",
+      "width": 1448,
+      "height": 1086
+    },
+    {
+      "cardId": 372,
+      "printingId": "onr_v1_160_diplomatic-immunity",
+      "sourceSetId": "originalset-v1",
+      "title": {
+        "de": "Diplomatische Immunität",
+        "en": "Diplomatic Immunity"
+      },
+      "file": "onr_v1_160_diplomatic-immunity.png",
+      "scene": "An unmarked black diplomatic limousine within a translucent protective field at a futuristic security checkpoint. Small full-body adult escorts stand to either side, all limbs complete. Ceremonial ivory lighting, deep blue city night, no real emblems or national symbols.",
+      "artPrompt": "Use case: original painted illustration for a cyberpunk strategy card, raw artwork only.\nScene: An unmarked black diplomatic limousine within a translucent protective field at a futuristic security checkpoint. Small full-body adult escorts stand to either side, all limbs complete. Ceremonial ivory lighting, deep blue city night, no real emblems or national symbols.\nStyle: painterly cyberpunk and corporate noir, rich tactile materials, expressive brushwork, carefully controlled lighting, strong distinctive silhouette; coherent with an original illustrated card set.\nComposition: landscape 4:3 environmental illustration; keep the complete primary subject inside the central 65 percent width and middle 65 percent height, with a quiet upper quarter for a separately printed title. Any featured person must be a complete full-body figure, including head and feet, surrounded by environment; faces small. Vary people and viewpoints. Make the central motif recognizable at small card size.\nConstraints: entirely unlettered surfaces. No words, letters, digits, text, readable screens, signage, logos, official artworks, existing franchise character likenesses, card frames, borders, titles or game symbols. Only the illustration; no typography.\n",
+      "generation": {
+        "method": "built-in image_gen",
+        "status": "complete",
+        "generatedAt": "2026-12-05T19:04:56.388Z"
+      },
+      "sha256": "f010c0e7747217a36257ea95b920822b8754021bb142c6b4168859c614e82933",
+      "width": 1448,
+      "height": 1086
+    },
+    {
+      "cardId": 373,
+      "printingId": "onr_v1_161_fall-guy",
+      "sourceSetId": "originalset-v1",
+      "title": {
+        "de": "Sündenbock",
+        "en": "Fall Guy"
+      },
+      "file": "onr_v1_161_fall-guy.png",
+      "scene": "An adult man in an oversized mustard raincoat standing full length under a security scanner, deliberately drawing its red tracking beams while a distant ally escapes through an open gate. Quiet sacrifice, no injury, full figures small within a wet gray-and-amber station.",
+      "artPrompt": "Use case: original painted illustration for a cyberpunk strategy card, raw artwork only.\nScene: An adult man in an oversized mustard raincoat standing full length under a security scanner, deliberately drawing its red tracking beams while a distant ally escapes through an open gate. Quiet sacrifice, no injury, full figures small within a wet gray-and-amber station.\nStyle: painterly cyberpunk and corporate noir, rich tactile materials, expressive brushwork, carefully controlled lighting, strong distinctive silhouette; coherent with an original illustrated card set.\nComposition: landscape 4:3 environmental illustration; keep the complete primary subject inside the central 65 percent width and middle 65 percent height, with a quiet upper quarter for a separately printed title. Any featured person must be a complete full-body figure, including head and feet, surrounded by environment; faces small. Vary people and viewpoints. Make the central motif recognizable at small card size.\nConstraints: entirely unlettered surfaces. No words, letters, digits, text, readable screens, signage, logos, official artworks, existing franchise character likenesses, card frames, borders, titles or game symbols. Only the illustration; no typography.\n",
+      "generation": {
+        "method": "built-in image_gen",
+        "status": "complete",
+        "generatedAt": "2026-12-05T19:04:56.397Z"
+      },
+      "sha256": "d7c8ed7f903ac1c467eeb0d0ddac7d4a2c051bf7debcf59d87d8af3ff2068868",
+      "width": 1448,
+      "height": 1086
+    },
+    {
+      "cardId": 374,
+      "printingId": "onr_v1_162_field-reporter-for-ice-and-data",
+      "sourceSetId": "originalset-v1",
+      "title": {
+        "de": "Ice-and-Data-Reporter",
+        "en": "Field Reporter for Ice and Data"
+      },
+      "file": "onr_v1_162_field-reporter-for-ice-and-data.png",
+      "scene": "A brown-skinned adult woman with long braids and a wine-colored coat standing full length beside a portable optical recording rig. She documents a newly awakened monumental mechanical network guardian beyond a glass wall. Reporting is the clear activity; complete figure, cobalt and warm brass.",
+      "artPrompt": "Use case: original painted illustration for a cyberpunk strategy card, raw artwork only.\nScene: A brown-skinned adult woman with long braids and a wine-colored coat standing full length beside a portable optical recording rig. She documents a newly awakened monumental mechanical network guardian beyond a glass wall. Reporting is the clear activity; complete figure, cobalt and warm brass.\nStyle: painterly cyberpunk and corporate noir, rich tactile materials, expressive brushwork, carefully controlled lighting, strong distinctive silhouette; coherent with an original illustrated card set.\nComposition: landscape 4:3 environmental illustration; keep the complete primary subject inside the central 65 percent width and middle 65 percent height, with a quiet upper quarter for a separately printed title. Any featured person must be a complete full-body figure, including head and feet, surrounded by environment; faces small. Vary people and viewpoints. Make the central motif recognizable at small card size.\nConstraints: entirely unlettered surfaces. No words, letters, digits, text, readable screens, signage, logos, official artworks, existing franchise character likenesses, card frames, borders, titles or game symbols. Only the illustration; no typography.\n",
+      "generation": {
+        "method": "built-in image_gen",
+        "status": "complete",
+        "generatedAt": "2026-12-05T19:04:56.407Z"
+      },
+      "sha256": "77fae86a18df43c773545ba83eac67d92a82dcd09f67a0f30a224ba63b211311",
+      "width": 1448,
+      "height": 1086
+    },
+    {
+      "cardId": 375,
+      "printingId": "onr_v1_163_floating-runner-bbs",
+      "sourceSetId": "originalset-v1",
+      "title": {
+        "de": "Treibendes Runner-BBS",
+        "en": "Floating Runner BBS"
+      },
+      "file": "onr_v1_163_floating-runner-bbs.png",
+      "scene": "A tethered community broadcast raft floating above a flooded residential canal, improvised antennae, hanging lanterns and a cozy shared network kiosk. A few small adult figures shown completely from head to foot. Distinct canal setting, dusty teal and apricot night light.",
+      "artPrompt": "Use case: original painted illustration for a cyberpunk strategy card, raw artwork only.\nScene: A tethered community broadcast raft floating above a flooded residential canal, improvised antennae, hanging lanterns and a cozy shared network kiosk. A few small adult figures shown completely from head to foot. Distinct canal setting, dusty teal and apricot night light.\nStyle: painterly cyberpunk and corporate noir, rich tactile materials, expressive brushwork, carefully controlled lighting, strong distinctive silhouette; coherent with an original illustrated card set.\nComposition: landscape 4:3 environmental illustration; keep the complete primary subject inside the central 65 percent width and middle 65 percent height, with a quiet upper quarter for a separately printed title. Any featured person must be a complete full-body figure, including head and feet, surrounded by environment; faces small. Vary people and viewpoints. Make the central motif recognizable at small card size.\nConstraints: entirely unlettered surfaces. No words, letters, digits, text, readable screens, signage, logos, official artworks, existing franchise character likenesses, card frames, borders, titles or game symbols. Only the illustration; no typography.\n",
+      "generation": {
+        "method": "built-in image_gen",
+        "status": "complete",
+        "generatedAt": "2026-12-05T19:04:56.417Z"
+      },
+      "sha256": "196ddd4afc44da96042d09dfc0122353fb15d12ea7f7feb3f0f45da8876b258b",
+      "width": 1448,
+      "height": 1086
+    },
+    {
+      "cardId": 376,
+      "printingId": "onr_v1_164_hells-run",
+      "sourceSetId": "originalset-v1",
+      "title": {
+        "de": "Höllenrun",
+        "en": "Hell's Run"
+      },
+      "file": "onr_v1_164_hells-run.png",
+      "scene": "A subterranean data club accessed through a heavy circular door, furnace-red optical conduits feeding a single renewable link cell above a battered communal console. Dramatic red and black noir architecture, no lettering and no people.",
+      "artPrompt": "Use case: original painted illustration for a cyberpunk strategy card, raw artwork only.\nScene: A subterranean data club accessed through a heavy circular door, furnace-red optical conduits feeding a single renewable link cell above a battered communal console. Dramatic red and black noir architecture, no lettering and no people.\nStyle: painterly cyberpunk and corporate noir, rich tactile materials, expressive brushwork, carefully controlled lighting, strong distinctive silhouette; coherent with an original illustrated card set.\nComposition: landscape 4:3 environmental illustration; keep the complete primary subject inside the central 65 percent width and middle 65 percent height, with a quiet upper quarter for a separately printed title. Any featured person must be a complete full-body figure, including head and feet, surrounded by environment; faces small. Vary people and viewpoints. Make the central motif recognizable at small card size.\nConstraints: entirely unlettered surfaces. No words, letters, digits, text, readable screens, signage, logos, official artworks, existing franchise character likenesses, card frames, borders, titles or game symbols. Only the illustration; no typography.\n",
+      "generation": {
+        "method": "built-in image_gen",
+        "status": "complete",
+        "generatedAt": "2026-12-05T19:04:56.425Z"
+      },
+      "sha256": "7ec1f39671d5e44da9a47062b33f1191c42bd1479ee089a620a0dae18f6dcbad",
+      "width": 1448,
+      "height": 1086
+    },
+    {
+      "cardId": 377,
+      "printingId": "onr_v1_165_junkyard-bbs",
+      "sourceSetId": "originalset-v1",
+      "title": {
+        "de": "Schrottplatz-BBS",
+        "en": "Junkyard BBS"
+      },
+      "file": "onr_v1_165_junkyard-bbs.png",
+      "scene": "A salvaged communications booth on a sprawling cybernetic scrapyard, a small crane retrieving a glowing intact program wafer from a heap of discarded machine parts. Moss, rust, rain and muted green cathode light; no people.",
+      "artPrompt": "Use case: original painted illustration for a cyberpunk strategy card, raw artwork only.\nScene: A salvaged communications booth on a sprawling cybernetic scrapyard, a small crane retrieving a glowing intact program wafer from a heap of discarded machine parts. Moss, rust, rain and muted green cathode light; no people.\nStyle: painterly cyberpunk and corporate noir, rich tactile materials, expressive brushwork, carefully controlled lighting, strong distinctive silhouette; coherent with an original illustrated card set.\nComposition: landscape 4:3 environmental illustration; keep the complete primary subject inside the central 65 percent width and middle 65 percent height, with a quiet upper quarter for a separately printed title. Any featured person must be a complete full-body figure, including head and feet, surrounded by environment; faces small. Vary people and viewpoints. Make the central motif recognizable at small card size.\nConstraints: entirely unlettered surfaces. No words, letters, digits, text, readable screens, signage, logos, official artworks, existing franchise character likenesses, card frames, borders, titles or game symbols. Only the illustration; no typography.\n",
+      "generation": {
+        "method": "built-in image_gen",
+        "status": "complete",
+        "generatedAt": "2026-12-05T19:04:56.435Z"
+      },
+      "sha256": "ff780a9df7517e460f34a7144bef8754005cccd65a7c13d84bb3ee106e4f2d81",
+      "width": 1448,
+      "height": 1086
+    },
+    {
+      "cardId": 378,
+      "printingId": "onr_v1_166_karl-de-veres-corporate-stooge",
+      "sourceSetId": "originalset-v1",
+      "title": {
+        "de": "Karl de Veres, Konzernlakei",
+        "en": "Karl de Veres, Corporate Stooge"
+      },
+      "file": "onr_v1_166_karl-de-veres-corporate-stooge.png",
+      "scene": "A narrow-faced older adult man with slick white hair and an immaculate charcoal suit standing full length at a corporate balcony rail. He furtively receives a single blank payment disc from a concealed terminal while watching a distant network breach. Small complete figure, understated gold and blue noir.",
+      "artPrompt": "Use case: original painted illustration for a cyberpunk strategy card, raw artwork only.\nScene: A narrow-faced older adult man with slick white hair and an immaculate charcoal suit standing full length at a corporate balcony rail. He furtively receives a single blank payment disc from a concealed terminal while watching a distant network breach. Small complete figure, understated gold and blue noir.\nStyle: painterly cyberpunk and corporate noir, rich tactile materials, expressive brushwork, carefully controlled lighting, strong distinctive silhouette; coherent with an original illustrated card set.\nComposition: landscape 4:3 environmental illustration; keep the complete primary subject inside the central 65 percent width and middle 65 percent height, with a quiet upper quarter for a separately printed title. Any featured person must be a complete full-body figure, including head and feet, surrounded by environment; faces small. Vary people and viewpoints. Make the central motif recognizable at small card size.\nConstraints: entirely unlettered surfaces. No words, letters, digits, text, readable screens, signage, logos, official artworks, existing franchise character likenesses, card frames, borders, titles or game symbols. Only the illustration; no typography.\n",
+      "generation": {
+        "method": "built-in image_gen",
+        "status": "complete",
+        "generatedAt": "2026-12-05T19:08:08.162Z"
+      },
+      "sha256": "0494bc993052898ff834e20e188c5825d9a3b57d1d012d80dba01cdb1ff002cf",
+      "width": 1448,
+      "height": 1086
+    },
+    {
+      "cardId": 379,
+      "printingId": "onr_v1_167_leland-corporate-bodyguard",
+      "sourceSetId": "originalset-v1",
+      "title": {
+        "de": "Leland, Konzernleibwächter",
+        "en": "Leland, Corporate Bodyguard"
+      },
+      "file": "onr_v1_167_leland-corporate-bodyguard.png",
+      "scene": "A broad Black adult male bodyguard in a beige high-collared armored coat standing full length beside a sheltered client, interposing a compact kinetic shield against abstract incoming light streaks. No injury; strong protective gesture, complete figures in a wide rainy street scene.",
+      "artPrompt": "Use case: original painted illustration for a cyberpunk strategy card, raw artwork only.\nScene: A broad Black adult male bodyguard in a beige high-collared armored coat standing full length beside a sheltered client, interposing a compact kinetic shield against abstract incoming light streaks. No injury; strong protective gesture, complete figures in a wide rainy street scene.\nStyle: painterly cyberpunk and corporate noir, rich tactile materials, expressive brushwork, carefully controlled lighting, strong distinctive silhouette; coherent with an original illustrated card set.\nComposition: landscape 4:3 environmental illustration; keep the complete primary subject inside the central 65 percent width and middle 65 percent height, with a quiet upper quarter for a separately printed title. Any featured person must be a complete full-body figure, including head and feet, surrounded by environment; faces small. Vary people and viewpoints. Make the central motif recognizable at small card size.\nConstraints: entirely unlettered surfaces. No words, letters, digits, text, readable screens, signage, logos, official artworks, existing franchise character likenesses, card frames, borders, titles or game symbols. Only the illustration; no typography.\n",
+      "generation": {
+        "method": "built-in image_gen",
+        "status": "complete",
+        "generatedAt": "2026-12-05T19:08:08.176Z"
+      },
+      "sha256": "3472db65beaa76a88e0d1d4f396d2f3955cb4782ba846a8931405ca127f7e030",
+      "width": 1448,
+      "height": 1086
+    },
+    {
+      "cardId": 380,
+      "printingId": "onr_v1_168_loan-from-chiba",
+      "sourceSetId": "originalset-v1",
+      "title": {
+        "de": "Kredit aus Chiba",
+        "en": "Loan from Chiba"
+      },
+      "file": "onr_v1_168_loan-from-chiba.png",
+      "scene": "A luxurious but ominous loan escrow machine on a black lacquer bank desk, twelve blank gold discs released from a transparent chamber while a fine chain remains attached to a repayment mechanism. A single coin enters a waiting slot. No people, burgundy and antique gold.",
+      "artPrompt": "Use case: original painted illustration for a cyberpunk strategy card, raw artwork only.\nScene: A luxurious but ominous loan escrow machine on a black lacquer bank desk, twelve blank gold discs released from a transparent chamber while a fine chain remains attached to a repayment mechanism. A single coin enters a waiting slot. No people, burgundy and antique gold.\nStyle: painterly cyberpunk and corporate noir, rich tactile materials, expressive brushwork, carefully controlled lighting, strong distinctive silhouette; coherent with an original illustrated card set.\nComposition: landscape 4:3 environmental illustration; keep the complete primary subject inside the central 65 percent width and middle 65 percent height, with a quiet upper quarter for a separately printed title. Any featured person must be a complete full-body figure, including head and feet, surrounded by environment; faces small. Vary people and viewpoints. Make the central motif recognizable at small card size.\nConstraints: entirely unlettered surfaces. No words, letters, digits, text, readable screens, signage, logos, official artworks, existing franchise character likenesses, card frames, borders, titles or game symbols. Only the illustration; no typography.\n",
+      "generation": {
+        "method": "built-in image_gen",
+        "status": "complete",
+        "generatedAt": "2026-12-05T19:08:08.187Z"
+      },
+      "sha256": "d67536bb90769082a5a05510c9b6d3e1150c7b651617a70d4bca4bb041bb7f9d",
+      "width": 1448,
+      "height": 1086
+    },
+    {
+      "cardId": 381,
+      "printingId": "onr_v1_169_n-e-t-o",
+      "sourceSetId": "originalset-v1",
+      "title": {
+        "de": "N.E.T.O.",
+        "en": "N.E.T.O."
+      },
+      "file": "onr_v1_169_n-e-t-o.png",
+      "scene": "A neighborhood network library with four rotating archival drawers containing blank translucent planning and contact wafers, operated by a small full-body adult librarian in a soft white coat. Dense but orderly communal interior, warm amber and faded turquoise.",
+      "artPrompt": "Use case: original painted illustration for a cyberpunk strategy card, raw artwork only.\nScene: A neighborhood network library with four rotating archival drawers containing blank translucent planning and contact wafers, operated by a small full-body adult librarian in a soft white coat. Dense but orderly communal interior, warm amber and faded turquoise.\nStyle: painterly cyberpunk and corporate noir, rich tactile materials, expressive brushwork, carefully controlled lighting, strong distinctive silhouette; coherent with an original illustrated card set.\nComposition: landscape 4:3 environmental illustration; keep the complete primary subject inside the central 65 percent width and middle 65 percent height, with a quiet upper quarter for a separately printed title. Any featured person must be a complete full-body figure, including head and feet, surrounded by environment; faces small. Vary people and viewpoints. Make the central motif recognizable at small card size.\nConstraints: entirely unlettered surfaces. No words, letters, digits, text, readable screens, signage, logos, official artworks, existing franchise character likenesses, card frames, borders, titles or game symbols. Only the illustration; no typography.\n",
+      "generation": {
+        "method": "built-in image_gen",
+        "status": "complete",
+        "generatedAt": "2026-12-05T19:08:08.198Z"
+      },
+      "sha256": "0cc7b6f6279d9f193889814190412d3a47041226249a5c2a0c6785ae712c1e7d",
+      "width": 1448,
+      "height": 1086
+    },
+    {
+      "cardId": 382,
+      "printingId": "onr_v1_170_nomad-allies",
+      "sourceSetId": "originalset-v1",
+      "title": {
+        "de": "Nomadenverbündete",
+        "en": "Nomad Allies"
+      },
+      "file": "onr_v1_170_nomad-allies.png",
+      "scene": "A convoy of weathered low armored trucks waiting at the edge of a neon desert city, two adult nomad allies standing full length near the lead vehicle, one offering an unmarked route device. Wide open composition, dust, ochre moonlight and distant blue towers.",
+      "artPrompt": "Use case: original painted illustration for a cyberpunk strategy card, raw artwork only.\nScene: A convoy of weathered low armored trucks waiting at the edge of a neon desert city, two adult nomad allies standing full length near the lead vehicle, one offering an unmarked route device. Wide open composition, dust, ochre moonlight and distant blue towers.\nStyle: painterly cyberpunk and corporate noir, rich tactile materials, expressive brushwork, carefully controlled lighting, strong distinctive silhouette; coherent with an original illustrated card set.\nComposition: landscape 4:3 environmental illustration; keep the complete primary subject inside the central 65 percent width and middle 65 percent height, with a quiet upper quarter for a separately printed title. Any featured person must be a complete full-body figure, including head and feet, surrounded by environment; faces small. Vary people and viewpoints. Make the central motif recognizable at small card size.\nConstraints: entirely unlettered surfaces. No words, letters, digits, text, readable screens, signage, logos, official artworks, existing franchise character likenesses, card frames, borders, titles or game symbols. Only the illustration; no typography.\n",
+      "generation": {
+        "method": "built-in image_gen",
+        "status": "complete",
+        "generatedAt": "2026-12-05T19:08:08.208Z"
+      },
+      "sha256": "c5229ad99c1dceaa9ab267dcecd8ab8d5eb25e818f3ab43841eb0eb992b2b1af",
+      "width": 1448,
+      "height": 1086
+    },
+    {
+      "cardId": 383,
+      "printingId": "onr_v1_171_preying-mantis",
+      "sourceSetId": "originalset-v1",
+      "title": {
+        "de": "Gottesanbeterin",
+        "en": "Preying Mantis"
+      },
+      "file": "onr_v1_171_preying-mantis.png",
+      "scene": "A formidable older adult woman with long silver hair and a green armored coat standing full length before a poised mechanical mantis-shaped network apparatus. Its extra articulated limb opens a new path while a faint amber neural glow hints at the personal cost. No injury, no portrait framing.",
+      "artPrompt": "Use case: original painted illustration for a cyberpunk strategy card, raw artwork only.\nScene: A formidable older adult woman with long silver hair and a green armored coat standing full length before a poised mechanical mantis-shaped network apparatus. Its extra articulated limb opens a new path while a faint amber neural glow hints at the personal cost. No injury, no portrait framing.\nStyle: painterly cyberpunk and corporate noir, rich tactile materials, expressive brushwork, carefully controlled lighting, strong distinctive silhouette; coherent with an original illustrated card set.\nComposition: landscape 4:3 environmental illustration; keep the complete primary subject inside the central 65 percent width and middle 65 percent height, with a quiet upper quarter for a separately printed title. Any featured person must be a complete full-body figure, including head and feet, surrounded by environment; faces small. Vary people and viewpoints. Make the central motif recognizable at small card size.\nConstraints: entirely unlettered surfaces. No words, letters, digits, text, readable screens, signage, logos, official artworks, existing franchise character likenesses, card frames, borders, titles or game symbols. Only the illustration; no typography.\n",
+      "generation": {
+        "method": "built-in image_gen",
+        "status": "complete",
+        "generatedAt": "2026-12-05T19:08:08.220Z"
+      },
+      "sha256": "2aa75df1a19387dfc52dc859712518c0e233d8a5d8853eeb9c841ac1418a21b7",
+      "width": 1448,
+      "height": 1086
+    },
+    {
+      "cardId": 384,
+      "printingId": "onr_v1_172_quest-for-cattekin",
+      "sourceSetId": "originalset-v1",
+      "title": {
+        "de": "Die Suche nach Cattekin",
+        "en": "Quest for Cattekin"
+      },
+      "file": "onr_v1_172_quest-for-cattekin.png",
+      "scene": "A luminous trail of small feline-like footprints leading through a surreal network garden toward an elusive crystalline creature beyond a spiral gate. One small full-body adult explorer and a floating six-sided die with simple dots. Wonder mixed with risk, emerald, lilac and amber.",
+      "artPrompt": "Use case: original painted illustration for a cyberpunk strategy card, raw artwork only.\nScene: A luminous trail of small feline-like footprints leading through a surreal network garden toward an elusive crystalline creature beyond a spiral gate. One small full-body adult explorer and a floating six-sided die with simple dots. Wonder mixed with risk, emerald, lilac and amber.\nStyle: painterly cyberpunk and corporate noir, rich tactile materials, expressive brushwork, carefully controlled lighting, strong distinctive silhouette; coherent with an original illustrated card set.\nComposition: landscape 4:3 environmental illustration; keep the complete primary subject inside the central 65 percent width and middle 65 percent height, with a quiet upper quarter for a separately printed title. Any featured person must be a complete full-body figure, including head and feet, surrounded by environment; faces small. Vary people and viewpoints. Make the central motif recognizable at small card size.\nConstraints: entirely unlettered surfaces. No words, letters, digits, text, readable screens, signage, logos, official artworks, existing franchise character likenesses, card frames, borders, titles or game symbols. Only the illustration; no typography.\n",
+      "generation": {
+        "method": "built-in image_gen",
+        "status": "complete",
+        "generatedAt": "2026-12-05T19:11:12.670Z"
+      },
+      "sha256": "3bd317ead0874b14dbae777589a9f5e17a26c4bbfe3e2480fd8d3bedffaeb5dc",
+      "width": 1448,
+      "height": 1086
+    },
+    {
+      "cardId": 385,
+      "printingId": "onr_v1_173_restrictive-net-zoning",
+      "sourceSetId": "originalset-v1",
+      "title": {
+        "de": "Netzbauauflagen",
+        "en": "Restrictive Net Zoning"
+      },
+      "file": "onr_v1_173_restrictive-net-zoning.png",
+      "scene": "A miniature data-fort district on a physical planning table, bright yellow access barriers and expensive brass toll gates preventing the addition of new crystalline perimeter towers. Blank architectural drawings with geometric lines only, no people.",
+      "artPrompt": "Use case: original painted illustration for a cyberpunk strategy card, raw artwork only.\nScene: A miniature data-fort district on a physical planning table, bright yellow access barriers and expensive brass toll gates preventing the addition of new crystalline perimeter towers. Blank architectural drawings with geometric lines only, no people.\nStyle: painterly cyberpunk and corporate noir, rich tactile materials, expressive brushwork, carefully controlled lighting, strong distinctive silhouette; coherent with an original illustrated card set.\nComposition: landscape 4:3 environmental illustration; keep the complete primary subject inside the central 65 percent width and middle 65 percent height, with a quiet upper quarter for a separately printed title. Any featured person must be a complete full-body figure, including head and feet, surrounded by environment; faces small. Vary people and viewpoints. Make the central motif recognizable at small card size.\nConstraints: entirely unlettered surfaces. No words, letters, digits, text, readable screens, signage, logos, official artworks, existing franchise character likenesses, card frames, borders, titles or game symbols. Only the illustration; no typography.\n",
+      "generation": {
+        "method": "built-in image_gen",
+        "status": "complete",
+        "generatedAt": "2026-12-05T19:11:12.680Z"
+      },
+      "sha256": "9cdab1acbf6ba52b7f2387cbc0b34b3ff4f74b2a4ad86c96c6a4f70de8d08322",
+      "width": 1448,
+      "height": 1086
+    },
+    {
+      "cardId": 386,
+      "printingId": "onr_v1_174_rigged-investments",
+      "sourceSetId": "originalset-v1",
+      "title": {
+        "de": "Manipulierte Anlagen",
+        "en": "Rigged Investments"
+      },
+      "file": "onr_v1_174_rigged-investments.png",
+      "scene": "An opulent glass investment cabinet holding a dozen blank gold discs in individual escrow chambers. A delicate hidden wire feeds one disc at a time into a receiver beneath the cabinet. Seductive but suspicious financial machinery, black marble, pale gold and green reflections.",
+      "artPrompt": "Use case: original painted illustration for a cyberpunk strategy card, raw artwork only.\nScene: An opulent glass investment cabinet holding a dozen blank gold discs in individual escrow chambers. A delicate hidden wire feeds one disc at a time into a receiver beneath the cabinet. Seductive but suspicious financial machinery, black marble, pale gold and green reflections.\nStyle: painterly cyberpunk and corporate noir, rich tactile materials, expressive brushwork, carefully controlled lighting, strong distinctive silhouette; coherent with an original illustrated card set.\nComposition: landscape 4:3 environmental illustration; keep the complete primary subject inside the central 65 percent width and middle 65 percent height, with a quiet upper quarter for a separately printed title. Any featured person must be a complete full-body figure, including head and feet, surrounded by environment; faces small. Vary people and viewpoints. Make the central motif recognizable at small card size.\nConstraints: entirely unlettered surfaces. No words, letters, digits, text, readable screens, signage, logos, official artworks, existing franchise character likenesses, card frames, borders, titles or game symbols. Only the illustration; no typography.\n",
+      "generation": {
+        "method": "built-in image_gen",
+        "status": "complete",
+        "generatedAt": "2026-12-05T19:11:12.690Z"
+      },
+      "sha256": "10a8d37a90f3c3df3d9cfd537cfd22ffe1d1eb4e20d57868d20c6a4cb97532fa",
+      "width": 1448,
+      "height": 1086
+    },
+    {
+      "cardId": 387,
+      "printingId": "onr_v1_175_ronin-around",
+      "sourceSetId": "originalset-v1",
+      "title": {
+        "de": "Ronin auf Tour",
+        "en": "Ronin Around"
+      },
+      "file": "onr_v1_175_ronin-around.png",
+      "scene": "A network cafe built into a converted noodle stall in a rain-soaked market. A small full-body older adult Japanese technician in a flowing slate coat tests a hardware wafer while a discreet surveillance lens unfolds from the counter. Cozy orange light and rich indigo rain.",
+      "artPrompt": "Use case: original painted illustration for a cyberpunk strategy card, raw artwork only.\nScene: A network cafe built into a converted noodle stall in a rain-soaked market. A small full-body older adult Japanese technician in a flowing slate coat tests a hardware wafer while a discreet surveillance lens unfolds from the counter. Cozy orange light and rich indigo rain.\nStyle: painterly cyberpunk and corporate noir, rich tactile materials, expressive brushwork, carefully controlled lighting, strong distinctive silhouette; coherent with an original illustrated card set.\nComposition: landscape 4:3 environmental illustration; keep the complete primary subject inside the central 65 percent width and middle 65 percent height, with a quiet upper quarter for a separately printed title. Any featured person must be a complete full-body figure, including head and feet, surrounded by environment; faces small. Vary people and viewpoints. Make the central motif recognizable at small card size.\nConstraints: entirely unlettered surfaces. No words, letters, digits, text, readable screens, signage, logos, official artworks, existing franchise character likenesses, card frames, borders, titles or game symbols. Only the illustration; no typography.\n",
+      "generation": {
+        "method": "built-in image_gen",
+        "status": "complete",
+        "generatedAt": "2026-12-05T19:11:12.700Z"
+      },
+      "sha256": "ee33de177219613fc25668f292fa0099751035c106080dd6c323fc907e8319ce",
+      "width": 1448,
+      "height": 1086
+    },
+    {
+      "cardId": 388,
+      "printingId": "onr_v1_176_the-shell-traders",
+      "sourceSetId": "originalset-v1",
+      "title": {
+        "de": "Die Muschelhändler",
+        "en": "The Shell Traders"
+      },
+      "file": "onr_v1_176_the-shell-traders.png",
+      "scene": "Two adult traders, one broad man with a ochre turban and one dark-skinned woman in sage work clothes, standing full length at a night-market counter. They shelter program crystals and compact hardware beneath translucent shell-shaped cloches with removable brass rings. Distinct barter scene, no close-up faces.",
+      "artPrompt": "Use case: original painted illustration for a cyberpunk strategy card, raw artwork only.\nScene: Two adult traders, one broad man with a ochre turban and one dark-skinned woman in sage work clothes, standing full length at a night-market counter. They shelter program crystals and compact hardware beneath translucent shell-shaped cloches with removable brass rings. Distinct barter scene, no close-up faces.\nStyle: painterly cyberpunk and corporate noir, rich tactile materials, expressive brushwork, carefully controlled lighting, strong distinctive silhouette; coherent with an original illustrated card set.\nComposition: landscape 4:3 environmental illustration; keep the complete primary subject inside the central 65 percent width and middle 65 percent height, with a quiet upper quarter for a separately printed title. Any featured person must be a complete full-body figure, including head and feet, surrounded by environment; faces small. Vary people and viewpoints. Make the central motif recognizable at small card size.\nConstraints: entirely unlettered surfaces. No words, letters, digits, text, readable screens, signage, logos, official artworks, existing franchise character likenesses, card frames, borders, titles or game symbols. Only the illustration; no typography.\n",
+      "generation": {
+        "method": "built-in image_gen",
+        "status": "complete",
+        "generatedAt": "2026-12-05T19:11:12.711Z"
+      },
+      "sha256": "1ca777832b06cb47dd39809f516c317cbb9ebade542dec78a1206e4d20b2e2a9",
+      "width": 1448,
+      "height": 1086
+    },
+    {
+      "cardId": 389,
+      "printingId": "onr_v1_177_the-short-circuit",
+      "sourceSetId": "originalset-v1",
+      "title": {
+        "de": "Der Kurzschluss",
+        "en": "The Short Circuit"
+      },
+      "file": "onr_v1_177_the-short-circuit.png",
+      "scene": "A circular neighborhood network kiosk with tangled cables and a contained yellow electrical arc illuminating an orderly drawer of blank program wafers. Physical community communications infrastructure in an open courtyard, damp steel and electric saffron, no people.",
+      "artPrompt": "Use case: original painted illustration for a cyberpunk strategy card, raw artwork only.\nScene: A circular neighborhood network kiosk with tangled cables and a contained yellow electrical arc illuminating an orderly drawer of blank program wafers. Physical community communications infrastructure in an open courtyard, damp steel and electric saffron, no people.\nStyle: painterly cyberpunk and corporate noir, rich tactile materials, expressive brushwork, carefully controlled lighting, strong distinctive silhouette; coherent with an original illustrated card set.\nComposition: landscape 4:3 environmental illustration; keep the complete primary subject inside the central 65 percent width and middle 65 percent height, with a quiet upper quarter for a separately printed title. Any featured person must be a complete full-body figure, including head and feet, surrounded by environment; faces small. Vary people and viewpoints. Make the central motif recognizable at small card size.\nConstraints: entirely unlettered surfaces. No words, letters, digits, text, readable screens, signage, logos, official artworks, existing franchise character likenesses, card frames, borders, titles or game symbols. Only the illustration; no typography.\n",
+      "generation": {
+        "method": "built-in image_gen",
+        "status": "complete",
+        "generatedAt": "2026-12-05T19:11:12.722Z"
+      },
+      "sha256": "27401a9acd4464baeeaafc1d1cf2db41c6047a4689f732e49ec77b98b26a4ec6",
+      "width": 1448,
+      "height": 1086
+    },
+    {
+      "cardId": 390,
+      "printingId": "onr_v1_178_short-term-contract",
+      "sourceSetId": "originalset-v1",
+      "title": {
+        "de": "Kurzzeitvertrag",
+        "en": "Short-Term Contract"
+      },
+      "file": "onr_v1_178_short-term-contract.png",
+      "scene": "A full-body adult construction foreman in a worn teal coat standing beside a short-term work kiosk. A transparent twelve-disc escrow magazine dispenses two blank payment discs onto a tray. Industrial dawn, complete head and feet within the central scene.",
+      "artPrompt": "Use case: original painted illustration for a cyberpunk strategy card, raw artwork only.\nScene: A full-body adult construction foreman in a worn teal coat standing beside a short-term work kiosk. A transparent twelve-disc escrow magazine dispenses two blank payment discs onto a tray. Industrial dawn, complete head and feet within the central scene.\nStyle: painterly cyberpunk and corporate noir, rich tactile materials, expressive brushwork, carefully controlled lighting, strong distinctive silhouette; coherent with an original illustrated card set.\nComposition: landscape 4:3 environmental illustration; keep the complete primary subject inside the central 65 percent width and middle 65 percent height, with a quiet upper quarter for a separately printed title. Any featured person must be a complete full-body figure, including head and feet, surrounded by environment; faces small. Vary people and viewpoints. Make the central motif recognizable at small card size.\nConstraints: entirely unlettered surfaces. No words, letters, digits, text, readable screens, signage, logos, official artworks, existing franchise character likenesses, card frames, borders, titles or game symbols. Only the illustration; no typography.\n",
+      "generation": {
+        "method": "built-in image_gen",
+        "status": "complete",
+        "generatedAt": "2026-12-05T19:14:10.659Z"
+      },
+      "sha256": "61e377b0ee57f9d0c4f2cf7381a90355f78d30801603c91289ff6098fc2967c3",
+      "width": 1448,
+      "height": 1086
+    },
+    {
+      "cardId": 391,
+      "printingId": "onr_v1_179_silicon-saloon-franchise",
+      "sourceSetId": "originalset-v1",
+      "title": {
+        "de": "Silicon-Saloon-Filiale",
+        "en": "Silicon Saloon Franchise"
+      },
+      "file": "onr_v1_179_silicon-saloon-franchise.png",
+      "scene": "A cyberpunk saloon franchise in a converted rail carriage, amber glass drink tanks and copper network taps serving a blank payment disc and a translucent information wafer together. Small complete adult patrons, frontier warmth mixed with blue city rain, no signs or menus.",
+      "artPrompt": "Use case: original painted illustration for a cyberpunk strategy card, raw artwork only.\nScene: A cyberpunk saloon franchise in a converted rail carriage, amber glass drink tanks and copper network taps serving a blank payment disc and a translucent information wafer together. Small complete adult patrons, frontier warmth mixed with blue city rain, no signs or menus.\nStyle: painterly cyberpunk and corporate noir, rich tactile materials, expressive brushwork, carefully controlled lighting, strong distinctive silhouette; coherent with an original illustrated card set.\nComposition: landscape 4:3 environmental illustration; keep the complete primary subject inside the central 65 percent width and middle 65 percent height, with a quiet upper quarter for a separately printed title. Any featured person must be a complete full-body figure, including head and feet, surrounded by environment; faces small. Vary people and viewpoints. Make the central motif recognizable at small card size.\nConstraints: entirely unlettered surfaces. No words, letters, digits, text, readable screens, signage, logos, official artworks, existing franchise character likenesses, card frames, borders, titles or game symbols. Only the illustration; no typography.\n",
+      "generation": {
+        "method": "built-in image_gen",
+        "status": "complete",
+        "generatedAt": "2026-12-05T19:14:10.668Z"
+      },
+      "sha256": "ae3c2342490e7f10356fbd07e7c484be7337683453ae557dde3b0d8a68b03e77",
+      "width": 1448,
+      "height": 1086
+    },
+    {
+      "cardId": 392,
+      "printingId": "onr_v1_180_smiths-pawnshop",
+      "sourceSetId": "originalset-v1",
+      "title": {
+        "de": "Smiths Pfandhaus",
+        "en": "Smith's Pawnshop"
+      },
+      "file": "onr_v1_180_smiths-pawnshop.png",
+      "scene": "An older working-class man in a leather apron standing full length in the open doorway of a tiny high-tech pawnshop. Shelves of secondhand cybergear surround an exchange tray with two blank coins and an old device. Warm cluttered interior against cool wet pavement.",
+      "artPrompt": "Use case: original painted illustration for a cyberpunk strategy card, raw artwork only.\nScene: An older working-class man in a leather apron standing full length in the open doorway of a tiny high-tech pawnshop. Shelves of secondhand cybergear surround an exchange tray with two blank coins and an old device. Warm cluttered interior against cool wet pavement.\nStyle: painterly cyberpunk and corporate noir, rich tactile materials, expressive brushwork, carefully controlled lighting, strong distinctive silhouette; coherent with an original illustrated card set.\nComposition: landscape 4:3 environmental illustration; keep the complete primary subject inside the central 65 percent width and middle 65 percent height, with a quiet upper quarter for a separately printed title. Any featured person must be a complete full-body figure, including head and feet, surrounded by environment; faces small. Vary people and viewpoints. Make the central motif recognizable at small card size.\nConstraints: entirely unlettered surfaces. No words, letters, digits, text, readable screens, signage, logos, official artworks, existing franchise character likenesses, card frames, borders, titles or game symbols. Only the illustration; no typography.\n",
+      "generation": {
+        "method": "built-in image_gen",
+        "status": "complete",
+        "generatedAt": "2026-12-05T19:14:10.677Z"
+      },
+      "sha256": "47cda232ade5f5c8ed8fc512abcc31cd92b4130cba437005e46a69a218d4efc2",
+      "width": 1448,
+      "height": 1086
+    },
+    {
+      "cardId": 393,
+      "printingId": "onr_v1_181_the-springboard",
+      "sourceSetId": "originalset-v1",
+      "title": {
+        "de": "Das Sprungbrett",
+        "en": "The Springboard"
+      },
+      "file": "onr_v1_181_the-springboard.png",
+      "scene": "A springboard-like optical launch ramp bridging a dark network canyon, its tensioned copper supports adding one final luminous connection after two opposing signal beams meet. A small full-body adult runner waits at the edge, a clear dramatic environmental metaphor.",
+      "artPrompt": "Use case: original painted illustration for a cyberpunk strategy card, raw artwork only.\nScene: A springboard-like optical launch ramp bridging a dark network canyon, its tensioned copper supports adding one final luminous connection after two opposing signal beams meet. A small full-body adult runner waits at the edge, a clear dramatic environmental metaphor.\nStyle: painterly cyberpunk and corporate noir, rich tactile materials, expressive brushwork, carefully controlled lighting, strong distinctive silhouette; coherent with an original illustrated card set.\nComposition: landscape 4:3 environmental illustration; keep the complete primary subject inside the central 65 percent width and middle 65 percent height, with a quiet upper quarter for a separately printed title. Any featured person must be a complete full-body figure, including head and feet, surrounded by environment; faces small. Vary people and viewpoints. Make the central motif recognizable at small card size.\nConstraints: entirely unlettered surfaces. No words, letters, digits, text, readable screens, signage, logos, official artworks, existing franchise character likenesses, card frames, borders, titles or game symbols. Only the illustration; no typography.\n",
+      "generation": {
+        "method": "built-in image_gen",
+        "status": "complete",
+        "generatedAt": "2026-12-05T19:14:10.686Z"
+      },
+      "sha256": "07e03709888238868952a50ef050bc53da8a72431dc32d99735c3837c5eae5fe",
+      "width": 1448,
+      "height": 1086
+    },
+    {
+      "cardId": 394,
+      "printingId": "onr_v1_182_submarine-uplink",
+      "sourceSetId": "originalset-v1",
+      "title": {
+        "de": "U-Boot-Uplink",
+        "en": "Submarine Uplink"
+      },
+      "file": "onr_v1_182_submarine-uplink.png",
+      "scene": "A covert optical mast on a small submarine beneath a moonlit harbor, a fiber line briefly rising to a buoy that connects to four concentric network rings on shore. Wide underwater cutaway composition, cobalt water and warm amber machinery, no people.",
+      "artPrompt": "Use case: original painted illustration for a cyberpunk strategy card, raw artwork only.\nScene: A covert optical mast on a small submarine beneath a moonlit harbor, a fiber line briefly rising to a buoy that connects to four concentric network rings on shore. Wide underwater cutaway composition, cobalt water and warm amber machinery, no people.\nStyle: painterly cyberpunk and corporate noir, rich tactile materials, expressive brushwork, carefully controlled lighting, strong distinctive silhouette; coherent with an original illustrated card set.\nComposition: landscape 4:3 environmental illustration; keep the complete primary subject inside the central 65 percent width and middle 65 percent height, with a quiet upper quarter for a separately printed title. Any featured person must be a complete full-body figure, including head and feet, surrounded by environment; faces small. Vary people and viewpoints. Make the central motif recognizable at small card size.\nConstraints: entirely unlettered surfaces. No words, letters, digits, text, readable screens, signage, logos, official artworks, existing franchise character likenesses, card frames, borders, titles or game symbols. Only the illustration; no typography.\n",
+      "generation": {
+        "method": "built-in image_gen",
+        "status": "complete",
+        "generatedAt": "2026-12-05T19:14:10.694Z"
+      },
+      "sha256": "c1e9c6230bceeef3d2d662b1206e70d1714ab9dbc897a54044bc5a9f275a4ec7",
+      "width": 1448,
+      "height": 1086
+    },
+    {
+      "cardId": 395,
+      "printingId": "onr_v1_183_technician-lover",
+      "sourceSetId": "originalset-v1",
+      "title": {
+        "de": "Technikerliebschaft",
+        "en": "Technician Lover"
+      },
+      "file": "onr_v1_183_technician-lover.png",
+      "scene": "Two fully clothed adult technicians, a broad Black woman and a slim fair-skinned man in their thirties, standing full length together in a quiet workshop, sharing a discreet affectionate glance while connecting a cable to an open laboratory archive. Complete bodies, restrained intimacy, warm cream and teal.",
+      "artPrompt": "Use case: original painted illustration for a cyberpunk strategy card, raw artwork only.\nScene: Two fully clothed adult technicians, a broad Black woman and a slim fair-skinned man in their thirties, standing full length together in a quiet workshop, sharing a discreet affectionate glance while connecting a cable to an open laboratory archive. Complete bodies, restrained intimacy, warm cream and teal.\nStyle: painterly cyberpunk and corporate noir, rich tactile materials, expressive brushwork, carefully controlled lighting, strong distinctive silhouette; coherent with an original illustrated card set.\nComposition: landscape 4:3 environmental illustration; keep the complete primary subject inside the central 65 percent width and middle 65 percent height, with a quiet upper quarter for a separately printed title. Any featured person must be a complete full-body figure, including head and feet, surrounded by environment; faces small. Vary people and viewpoints. Make the central motif recognizable at small card size.\nConstraints: entirely unlettered surfaces. No words, letters, digits, text, readable screens, signage, logos, official artworks, existing franchise character likenesses, card frames, borders, titles or game symbols. Only the illustration; no typography.\n",
+      "generation": {
+        "method": "built-in image_gen",
+        "status": "complete",
+        "generatedAt": "2026-12-05T19:14:10.702Z"
+      },
+      "sha256": "328cc488debb5668f178a82d48ab313f94782dc3d0b2fa45d89ba315c7ed6d96",
+      "width": 1448,
+      "height": 1086
+    },
+    {
+      "cardId": 396,
+      "printingId": "onr_v1_184_top-runners-conference",
+      "sourceSetId": "originalset-v1",
+      "title": {
+        "de": "Toprunner-Konferenz",
+        "en": "Top Runners' Conference"
+      },
+      "file": "onr_v1_184_top-runners-conference.png",
+      "scene": "An informal rooftop conference of diverse adult freelance runners beneath a patchwork canopy, all small complete figures around a low communal data hub. They discuss blank crystal planning tiles while the city glows below. Varied ages, clothes and silhouettes; copper dusk and slate blue.",
+      "artPrompt": "Use case: original painted illustration for a cyberpunk strategy card, raw artwork only.\nScene: An informal rooftop conference of diverse adult freelance runners beneath a patchwork canopy, all small complete figures around a low communal data hub. They discuss blank crystal planning tiles while the city glows below. Varied ages, clothes and silhouettes; copper dusk and slate blue.\nStyle: painterly cyberpunk and corporate noir, rich tactile materials, expressive brushwork, carefully controlled lighting, strong distinctive silhouette; coherent with an original illustrated card set.\nComposition: landscape 4:3 environmental illustration; keep the complete primary subject inside the central 65 percent width and middle 65 percent height, with a quiet upper quarter for a separately printed title. Any featured person must be a complete full-body figure, including head and feet, surrounded by environment; faces small. Vary people and viewpoints. Make the central motif recognizable at small card size.\nConstraints: entirely unlettered surfaces. No words, letters, digits, text, readable screens, signage, logos, official artworks, existing franchise character likenesses, card frames, borders, titles or game symbols. Only the illustration; no typography.\n",
+      "generation": {
+        "method": "built-in image_gen",
+        "status": "complete",
+        "generatedAt": "2026-12-05T19:17:24.557Z"
+      },
+      "sha256": "5be6fc5b2c258362f77f72c0cd1bd749977166983f99e42292aeba46699ed1e3",
+      "width": 1448,
+      "height": 1086
+    },
+    {
+      "cardId": 397,
+      "printingId": "onr_v1_185_trauma-team",
+      "sourceSetId": "originalset-v1",
+      "title": {
+        "de": "Trauma Team",
+        "en": "Trauma Team™"
+      },
+      "file": "onr_v1_185_trauma-team.png",
+      "scene": "An original unbranded private medical response vehicle with a small full-body adult crew loading an empty protective gurney under two glowing medical buffer cells. Rainy cyberpunk service bay, no patients or injury, no real emblems, ivory, crimson and steel blue.",
+      "artPrompt": "Use case: original painted illustration for a cyberpunk strategy card, raw artwork only.\nScene: An original unbranded private medical response vehicle with a small full-body adult crew loading an empty protective gurney under two glowing medical buffer cells. Rainy cyberpunk service bay, no patients or injury, no real emblems, ivory, crimson and steel blue.\nStyle: painterly cyberpunk and corporate noir, rich tactile materials, expressive brushwork, carefully controlled lighting, strong distinctive silhouette; coherent with an original illustrated card set.\nComposition: landscape 4:3 environmental illustration; keep the complete primary subject inside the central 65 percent width and middle 65 percent height, with a quiet upper quarter for a separately printed title. Any featured person must be a complete full-body figure, including head and feet, surrounded by environment; faces small. Vary people and viewpoints. Make the central motif recognizable at small card size.\nConstraints: entirely unlettered surfaces. No words, letters, digits, text, readable screens, signage, logos, official artworks, existing franchise character likenesses, card frames, borders, titles or game symbols. Only the illustration; no typography.\n",
+      "generation": {
+        "method": "built-in image_gen",
+        "status": "complete",
+        "generatedAt": "2026-12-05T19:17:24.569Z"
+      },
+      "sha256": "02db79c3c8c977aa46f888c7891a9801bd7546b276fd25d3ee5fa6468f82cead",
+      "width": 1448,
+      "height": 1086
+    },
+    {
+      "cardId": 398,
+      "printingId": "onr_v1_186_umbrella-policy",
+      "sourceSetId": "originalset-v1",
+      "title": {
+        "de": "Rundumversicherung",
+        "en": "Umbrella Policy"
+      },
+      "file": "onr_v1_186_umbrella-policy.png",
+      "scene": "A sturdy transparent umbrella-shaped protective field shelters a compact program crystal and a piece of portable cyberhardware from a storm of falling metallic fragments. Its insurance mechanism is a sealed brass canopy generator beside the equipment, no people.",
+      "artPrompt": "Use case: original painted illustration for a cyberpunk strategy card, raw artwork only.\nScene: A sturdy transparent umbrella-shaped protective field shelters a compact program crystal and a piece of portable cyberhardware from a storm of falling metallic fragments. Its insurance mechanism is a sealed brass canopy generator beside the equipment, no people.\nStyle: painterly cyberpunk and corporate noir, rich tactile materials, expressive brushwork, carefully controlled lighting, strong distinctive silhouette; coherent with an original illustrated card set.\nComposition: landscape 4:3 environmental illustration; keep the complete primary subject inside the central 65 percent width and middle 65 percent height, with a quiet upper quarter for a separately printed title. Any featured person must be a complete full-body figure, including head and feet, surrounded by environment; faces small. Vary people and viewpoints. Make the central motif recognizable at small card size.\nConstraints: entirely unlettered surfaces. No words, letters, digits, text, readable screens, signage, logos, official artworks, existing franchise character likenesses, card frames, borders, titles or game symbols. Only the illustration; no typography.\n",
+      "generation": {
+        "method": "built-in image_gen",
+        "status": "complete",
+        "generatedAt": "2026-12-05T19:17:24.581Z"
+      },
+      "sha256": "dd65653edb20409859bc5e63a74e86e0ee855280a84e37f9459970eb6c0a8331",
+      "width": 1448,
+      "height": 1086
+    },
+    {
+      "cardId": 399,
+      "printingId": "onr_v1_187_wilson-weeflerunner-apprentice",
+      "sourceSetId": "originalset-v1",
+      "title": {
+        "de": "Wilson, Runner-Lehrling",
+        "en": "Wilson, Weeflerunner Apprentice"
+      },
+      "file": "onr_v1_187_wilson-weeflerunner-apprentice.png",
+      "scene": "A curly-haired young adult male apprentice in an orange work jacket standing full length beside an improvised network access rig. Three small blank payment discs on his belt and a cautious mentor far behind suggest a tightly budgeted first run. Adult, not a child, complete body and wide rainy city setting.",
+      "artPrompt": "Use case: original painted illustration for a cyberpunk strategy card, raw artwork only.\nScene: A curly-haired young adult male apprentice in an orange work jacket standing full length beside an improvised network access rig. Three small blank payment discs on his belt and a cautious mentor far behind suggest a tightly budgeted first run. Adult, not a child, complete body and wide rainy city setting.\nStyle: painterly cyberpunk and corporate noir, rich tactile materials, expressive brushwork, carefully controlled lighting, strong distinctive silhouette; coherent with an original illustrated card set.\nComposition: landscape 4:3 environmental illustration; keep the complete primary subject inside the central 65 percent width and middle 65 percent height, with a quiet upper quarter for a separately printed title. Any featured person must be a complete full-body figure, including head and feet, surrounded by environment; faces small. Vary people and viewpoints. Make the central motif recognizable at small card size.\nConstraints: entirely unlettered surfaces. No words, letters, digits, text, readable screens, signage, logos, official artworks, existing franchise character likenesses, card frames, borders, titles or game symbols. Only the illustration; no typography.\n",
+      "generation": {
+        "method": "built-in image_gen",
+        "status": "complete",
+        "generatedAt": "2026-12-05T19:17:24.592Z"
+      },
+      "sha256": "f3754dfd75152240ff6b6f6b15227ac0fdba86a4d62947052f8d08788c941c2d",
+      "width": 1448,
+      "height": 1086
+    },
+    {
+      "cardId": 186,
+      "printingId": "onr_proteus_128_airport-locker",
+      "sourceSetId": "proteus",
+      "title": {
+        "de": "Flughafenschließfach",
+        "en": "Airport Locker"
+      },
+      "file": "onr_proteus_128_airport-locker.png",
+      "scene": "A quiet futuristic airport luggage hall with rows of unlettered steel lockers. One concealed locker stands open, revealing a folded portable program projector and a tiny luminous software crystal. Geometric interior, cool cyan and amber, no people or signs.",
+      "artPrompt": "Use case: original painted illustration for a cyberpunk strategy card, raw artwork only.\nScene: A quiet futuristic airport luggage hall with rows of unlettered steel lockers. One concealed locker stands open, revealing a folded portable program projector and a tiny luminous software crystal. Geometric interior, cool cyan and amber, no people or signs.\nStyle: painterly cyberpunk and corporate noir, rich tactile materials, expressive brushwork, carefully controlled lighting, strong distinctive silhouette; coherent with an original illustrated card set.\nComposition: landscape 4:3 environmental illustration; keep the complete primary subject inside the central 65 percent width and middle 65 percent height, with a quiet upper quarter for a separately printed title. Any featured person must be a complete full-body figure, including head and feet, surrounded by environment; faces small. Vary people and viewpoints. Make the central motif recognizable at small card size.\nConstraints: entirely unlettered surfaces. No words, letters, digits, text, readable screens, signage, logos, official artworks, existing franchise character likenesses, card frames, borders, titles or game symbols. Only the illustration; no typography.\n",
+      "generation": {
+        "method": "built-in image_gen",
+        "status": "complete",
+        "generatedAt": "2026-12-05T19:17:24.602Z"
+      },
+      "sha256": "15539d1f2dd7d90b9a61e169b6d338b4b703201276da4ae2f1100d2a8c6c12f3",
+      "width": 1448,
+      "height": 1086
+    },
+    {
+      "cardId": 187,
+      "printingId": "onr_proteus_129_back-door-to-netwatch",
+      "sourceSetId": "proteus",
+      "title": {
+        "de": "Hintertür zu Netwatch",
+        "en": "Back Door to Netwatch"
+      },
+      "file": "onr_proteus_129_back-door-to-netwatch.png",
+      "scene": "A hidden service tunnel beneath a monumental fictional surveillance headquarters, a secret brass relay turning a red tracing beam back toward the tower and revealing cracks in its pristine facade. No people, original unmarked architecture, blue-black and white light.",
+      "artPrompt": "Use case: original painted illustration for a cyberpunk strategy card, raw artwork only.\nScene: A hidden service tunnel beneath a monumental fictional surveillance headquarters, a secret brass relay turning a red tracing beam back toward the tower and revealing cracks in its pristine facade. No people, original unmarked architecture, blue-black and white light.\nStyle: painterly cyberpunk and corporate noir, rich tactile materials, expressive brushwork, carefully controlled lighting, strong distinctive silhouette; coherent with an original illustrated card set.\nComposition: landscape 4:3 environmental illustration; keep the complete primary subject inside the central 65 percent width and middle 65 percent height, with a quiet upper quarter for a separately printed title. Any featured person must be a complete full-body figure, including head and feet, surrounded by environment; faces small. Vary people and viewpoints. Make the central motif recognizable at small card size.\nConstraints: entirely unlettered surfaces. No words, letters, digits, text, readable screens, signage, logos, official artworks, existing franchise character likenesses, card frames, borders, titles or game symbols. Only the illustration; no typography.\n",
+      "generation": {
+        "method": "built-in image_gen",
+        "status": "complete",
+        "generatedAt": "2026-12-05T19:17:24.612Z"
+      },
+      "sha256": "98e526181f798eece851889d83384ff42ea2c66f78e7f41a3e08aecfb60fb854",
+      "width": 1448,
+      "height": 1086
+    },
+    {
+      "cardId": 188,
+      "printingId": "onr_proteus_130_back-door-to-rivals",
+      "sourceSetId": "proteus",
+      "title": {
+        "de": "Hintertür zur Konkurrenz",
+        "en": "Back Door to Rivals"
+      },
+      "file": "onr_proteus_130_back-door-to-rivals.png",
+      "scene": "Two rival corporate data towers linked by an improvised side-door optical bridge, a small blank gold disc appearing at the junction as a tracing beam loses the connection. Wide vertiginous city scene, copper, violet and rain, no people.",
+      "artPrompt": "Use case: original painted illustration for a cyberpunk strategy card, raw artwork only.\nScene: Two rival corporate data towers linked by an improvised side-door optical bridge, a small blank gold disc appearing at the junction as a tracing beam loses the connection. Wide vertiginous city scene, copper, violet and rain, no people.\nStyle: painterly cyberpunk and corporate noir, rich tactile materials, expressive brushwork, carefully controlled lighting, strong distinctive silhouette; coherent with an original illustrated card set.\nComposition: landscape 4:3 environmental illustration; keep the complete primary subject inside the central 65 percent width and middle 65 percent height, with a quiet upper quarter for a separately printed title. Any featured person must be a complete full-body figure, including head and feet, surrounded by environment; faces small. Vary people and viewpoints. Make the central motif recognizable at small card size.\nConstraints: entirely unlettered surfaces. No words, letters, digits, text, readable screens, signage, logos, official artworks, existing franchise character likenesses, card frames, borders, titles or game symbols. Only the illustration; no typography.\n",
+      "generation": {
+        "method": "built-in image_gen",
+        "status": "complete",
+        "generatedAt": "2026-12-05T19:19:58.441Z"
+      },
+      "sha256": "79902516378f59c7ece0c3707ba0cd3ab8e71636cb9743721a25e29aca228947",
+      "width": 1448,
+      "height": 1086
+    },
+    {
+      "cardId": 189,
+      "printingId": "onr_proteus_131_bargain-with-viacox",
+      "sourceSetId": "proteus",
+      "title": {
+        "de": "Pakt mit Viacox",
+        "en": "Bargain with Viacox"
+      },
+      "file": "onr_proteus_131_bargain-with-viacox.png",
+      "scene": "A mysterious adult masked dealmaker in a jade brocade coat standing full length before a six-armed mechanical fortune wheel. Each arm offers a different unlettered crystal object, a blank coin, a data wafer, a tiny headquarters tower or laboratory model. Tempting uncertain bargain, complete figure, rich amber and deep green.",
+      "artPrompt": "Use case: original painted illustration for a cyberpunk strategy card, raw artwork only.\nScene: A mysterious adult masked dealmaker in a jade brocade coat standing full length before a six-armed mechanical fortune wheel. Each arm offers a different unlettered crystal object, a blank coin, a data wafer, a tiny headquarters tower or laboratory model. Tempting uncertain bargain, complete figure, rich amber and deep green.\nStyle: painterly cyberpunk and corporate noir, rich tactile materials, expressive brushwork, carefully controlled lighting, strong distinctive silhouette; coherent with an original illustrated card set.\nComposition: landscape 4:3 environmental illustration; keep the complete primary subject inside the central 65 percent width and middle 65 percent height, with a quiet upper quarter for a separately printed title. Any featured person must be a complete full-body figure, including head and feet, surrounded by environment; faces small. Vary people and viewpoints. Make the central motif recognizable at small card size.\nConstraints: entirely unlettered surfaces. No words, letters, digits, text, readable screens, signage, logos, official artworks, existing franchise character likenesses, card frames, borders, titles or game symbols. Only the illustration; no typography.\n",
+      "generation": {
+        "method": "built-in image_gen",
+        "status": "complete",
+        "generatedAt": "2026-12-05T19:19:58.452Z"
+      },
+      "sha256": "36168199098fb400fac2d43367846513e04dd6f476cafe53190414472d9bd039",
+      "width": 1448,
+      "height": 1086
+    },
+    {
+      "cardId": 190,
+      "printingId": "onr_proteus_132_bolt-hole",
+      "sourceSetId": "proteus",
+      "title": {
+        "de": "Unterschlupf",
+        "en": "Bolt-Hole"
+      },
+      "file": "onr_proteus_132_bolt-hole.png",
+      "scene": "A secret floor hatch beneath an abandoned laundromat opens into a small warm refuge with a blanket and a softly lit reinforced doorway. The wet hostile alley beyond contrasts with the shelter. No people, atmospheric moss green and warm cream.",
+      "artPrompt": "Use case: original painted illustration for a cyberpunk strategy card, raw artwork only.\nScene: A secret floor hatch beneath an abandoned laundromat opens into a small warm refuge with a blanket and a softly lit reinforced doorway. The wet hostile alley beyond contrasts with the shelter. No people, atmospheric moss green and warm cream.\nStyle: painterly cyberpunk and corporate noir, rich tactile materials, expressive brushwork, carefully controlled lighting, strong distinctive silhouette; coherent with an original illustrated card set.\nComposition: landscape 4:3 environmental illustration; keep the complete primary subject inside the central 65 percent width and middle 65 percent height, with a quiet upper quarter for a separately printed title. Any featured person must be a complete full-body figure, including head and feet, surrounded by environment; faces small. Vary people and viewpoints. Make the central motif recognizable at small card size.\nConstraints: entirely unlettered surfaces. No words, letters, digits, text, readable screens, signage, logos, official artworks, existing franchise character likenesses, card frames, borders, titles or game symbols. Only the illustration; no typography.\n",
+      "generation": {
+        "method": "built-in image_gen",
+        "status": "complete",
+        "generatedAt": "2026-12-05T19:19:58.461Z"
+      },
+      "sha256": "035712c545cfe24504e784755bc17b6ebf6222d00bc2878c75147b8176f5168b",
+      "width": 1448,
+      "height": 1086
+    },
+    {
+      "cardId": 191,
+      "printingId": "onr_proteus_133_chiba-bank-account",
+      "sourceSetId": "proteus",
+      "title": {
+        "de": "Chiba-Bankkonto",
+        "en": "Chiba Bank Account"
+      },
+      "file": "onr_proteus_133_chiba-bank-account.png",
+      "scene": "A discreet safe-deposit compartment in a shadowy private bank, four blank silver credit discs within a locked glass carousel and a single input disc on a small brass tray. Intimate material study, rain reflections, no people or readable markings.",
+      "artPrompt": "Use case: original painted illustration for a cyberpunk strategy card, raw artwork only.\nScene: A discreet safe-deposit compartment in a shadowy private bank, four blank silver credit discs within a locked glass carousel and a single input disc on a small brass tray. Intimate material study, rain reflections, no people or readable markings.\nStyle: painterly cyberpunk and corporate noir, rich tactile materials, expressive brushwork, carefully controlled lighting, strong distinctive silhouette; coherent with an original illustrated card set.\nComposition: landscape 4:3 environmental illustration; keep the complete primary subject inside the central 65 percent width and middle 65 percent height, with a quiet upper quarter for a separately printed title. Any featured person must be a complete full-body figure, including head and feet, surrounded by environment; faces small. Vary people and viewpoints. Make the central motif recognizable at small card size.\nConstraints: entirely unlettered surfaces. No words, letters, digits, text, readable screens, signage, logos, official artworks, existing franchise character likenesses, card frames, borders, titles or game symbols. Only the illustration; no typography.\n",
+      "generation": {
+        "method": "built-in image_gen",
+        "status": "complete",
+        "generatedAt": "2026-12-05T19:19:58.470Z"
+      },
+      "sha256": "6ac1a8c9baeb2e960df6f16a48393ff9f4c16da500d5fd26d4cf388d7344454a",
+      "width": 1448,
+      "height": 1086
+    },
+    {
+      "cardId": 194,
+      "printingId": "onr_proteus_136_credit-subversion",
+      "sourceSetId": "proteus",
+      "title": {
+        "de": "Credit-Unterwanderung",
+        "en": "Credit Subversion"
+      },
+      "file": "onr_proteus_136_credit-subversion.png",
+      "scene": "A concealed hair-thin optical siphon beneath an executive vault diverts three luminous blank credit discs from the corporation's orderly payment channel into a dark maintenance conduit. Physical machinery and financial subterfuge, crimson, charcoal and brass, no people.",
+      "artPrompt": "Use case: original painted illustration for a cyberpunk strategy card, raw artwork only.\nScene: A concealed hair-thin optical siphon beneath an executive vault diverts three luminous blank credit discs from the corporation's orderly payment channel into a dark maintenance conduit. Physical machinery and financial subterfuge, crimson, charcoal and brass, no people.\nStyle: painterly cyberpunk and corporate noir, rich tactile materials, expressive brushwork, carefully controlled lighting, strong distinctive silhouette; coherent with an original illustrated card set.\nComposition: landscape 4:3 environmental illustration; keep the complete primary subject inside the central 65 percent width and middle 65 percent height, with a quiet upper quarter for a separately printed title. Any featured person must be a complete full-body figure, including head and feet, surrounded by environment; faces small. Vary people and viewpoints. Make the central motif recognizable at small card size.\nConstraints: entirely unlettered surfaces. No words, letters, digits, text, readable screens, signage, logos, official artworks, existing franchise character likenesses, card frames, borders, titles or game symbols. Only the illustration; no typography.\n",
+      "generation": {
+        "method": "built-in image_gen",
+        "status": "complete",
+        "generatedAt": "2026-12-05T19:19:58.478Z"
+      },
+      "sha256": "05b48731922c2c6230c15a672d51673674c73220525500638aca64942772ae11",
+      "width": 1448,
+      "height": 1086
+    },
+    {
+      "cardId": 195,
+      "printingId": "onr_proteus_137_death-from-above",
+      "sourceSetId": "proteus",
+      "title": {
+        "de": "Tod von oben",
+        "en": "Death from Above"
+      },
+      "file": "onr_proteus_137_death-from-above.png",
+      "scene": "A steep aerial view of an isolated crystalline data fortress as an unmarked stealth glider's shadow passes over it. Only the virtual structures dissolve into harmless geometric light fragments; no people, no residential destruction. Dramatic indigo night and sharp amber highlights.",
+      "artPrompt": "Use case: original painted illustration for a cyberpunk strategy card, raw artwork only.\nScene: A steep aerial view of an isolated crystalline data fortress as an unmarked stealth glider's shadow passes over it. Only the virtual structures dissolve into harmless geometric light fragments; no people, no residential destruction. Dramatic indigo night and sharp amber highlights.\nStyle: painterly cyberpunk and corporate noir, rich tactile materials, expressive brushwork, carefully controlled lighting, strong distinctive silhouette; coherent with an original illustrated card set.\nComposition: landscape 4:3 environmental illustration; keep the complete primary subject inside the central 65 percent width and middle 65 percent height, with a quiet upper quarter for a separately printed title. Any featured person must be a complete full-body figure, including head and feet, surrounded by environment; faces small. Vary people and viewpoints. Make the central motif recognizable at small card size.\nConstraints: entirely unlettered surfaces. No words, letters, digits, text, readable screens, signage, logos, official artworks, existing franchise character likenesses, card frames, borders, titles or game symbols. Only the illustration; no typography.\n",
+      "generation": {
+        "method": "built-in image_gen",
+        "status": "complete",
+        "generatedAt": "2026-12-05T19:19:58.487Z"
+      },
+      "sha256": "6048c9536e1f29fe0ddbb9bda0ba2546ea5d327abc5579626d6774dcbd5d804d",
+      "width": 1448,
+      "height": 1086
+    },
+    {
+      "cardId": 198,
+      "printingId": "onr_proteus_140_expendable-family-member",
+      "sourceSetId": "proteus",
+      "title": {
+        "de": "Entbehrlicher Verwandter",
+        "en": "Expendable Family Member"
+      },
+      "file": "onr_proteus_140_expendable-family-member.png",
+      "scene": "Two fully visible adult siblings in a foggy transit terminal, one in a brown coat deliberately presenting a blank identity wafer to a scanner while the other slips away through a side passage. Quiet morally uneasy decoy scene, no children, no injury, muted ochre and gray.",
+      "artPrompt": "Use case: original painted illustration for a cyberpunk strategy card, raw artwork only.\nScene: Two fully visible adult siblings in a foggy transit terminal, one in a brown coat deliberately presenting a blank identity wafer to a scanner while the other slips away through a side passage. Quiet morally uneasy decoy scene, no children, no injury, muted ochre and gray.\nStyle: painterly cyberpunk and corporate noir, rich tactile materials, expressive brushwork, carefully controlled lighting, strong distinctive silhouette; coherent with an original illustrated card set.\nComposition: landscape 4:3 environmental illustration; keep the complete primary subject inside the central 65 percent width and middle 65 percent height, with a quiet upper quarter for a separately printed title. Any featured person must be a complete full-body figure, including head and feet, surrounded by environment; faces small. Vary people and viewpoints. Make the central motif recognizable at small card size.\nConstraints: entirely unlettered surfaces. No words, letters, digits, text, readable screens, signage, logos, official artworks, existing franchise character likenesses, card frames, borders, titles or game symbols. Only the illustration; no typography.\n",
+      "generation": {
+        "method": "built-in image_gen",
+        "status": "complete",
+        "generatedAt": "2026-12-05T19:23:26.022Z"
+      },
+      "sha256": "5ed11583d5e3b80036eade1e70edb12f6b499ff2c1123933bbdace345801fa19",
+      "width": 1448,
+      "height": 1086
+    },
+    {
+      "cardId": 199,
+      "printingId": "onr_proteus_141_get-ready-to-rumble",
+      "sourceSetId": "proteus",
+      "title": {
+        "de": "Auf zum Schlagabtausch",
+        "en": "Get Ready to Rumble"
+      },
+      "file": "onr_proteus_141_get-ready-to-rumble.png",
+      "scene": "A muscular adult woman with a shaved head and a faded yellow training jacket standing full length in a rough boxing gym, calmly wrapping her hands as two blank crystal files spill from a sabotaged corporate archive terminal behind her. Readiness and retaliation, no fight or injury, dark red and amber.",
+      "artPrompt": "Use case: original painted illustration for a cyberpunk strategy card, raw artwork only.\nScene: A muscular adult woman with a shaved head and a faded yellow training jacket standing full length in a rough boxing gym, calmly wrapping her hands as two blank crystal files spill from a sabotaged corporate archive terminal behind her. Readiness and retaliation, no fight or injury, dark red and amber.\nStyle: painterly cyberpunk and corporate noir, rich tactile materials, expressive brushwork, carefully controlled lighting, strong distinctive silhouette; coherent with an original illustrated card set.\nComposition: landscape 4:3 environmental illustration; keep the complete primary subject inside the central 65 percent width and middle 65 percent height, with a quiet upper quarter for a separately printed title. Any featured person must be a complete full-body figure, including head and feet, surrounded by environment; faces small. Vary people and viewpoints. Make the central motif recognizable at small card size.\nConstraints: entirely unlettered surfaces. No words, letters, digits, text, readable screens, signage, logos, official artworks, existing franchise character likenesses, card frames, borders, titles or game symbols. Only the illustration; no typography.\n",
+      "generation": {
+        "method": "built-in image_gen",
+        "status": "complete",
+        "generatedAt": "2026-12-05T19:23:26.031Z"
+      },
+      "sha256": "fb02c10dcd2521db2a6835dd6d671dbba8890617813412b7c746fe6d4de91040",
+      "width": 1448,
+      "height": 1086
+    },
+    {
+      "cardId": 200,
+      "printingId": "onr_proteus_142_hq-mole",
+      "sourceSetId": "proteus",
+      "title": {
+        "de": "HQ-Maulwurf",
+        "en": "HQ Mole"
+      },
+      "file": "onr_proteus_142_hq-mole.png",
+      "scene": "A thin bearded adult male data janitor standing full length with a service cart in a luxurious executive archive lobby. Two concealed gold information wafers glint beneath the cart's linen while he discreetly opens a private drawer. Whole figure, ivory marble and cold blue light.",
+      "artPrompt": "Use case: original painted illustration for a cyberpunk strategy card, raw artwork only.\nScene: A thin bearded adult male data janitor standing full length with a service cart in a luxurious executive archive lobby. Two concealed gold information wafers glint beneath the cart's linen while he discreetly opens a private drawer. Whole figure, ivory marble and cold blue light.\nStyle: painterly cyberpunk and corporate noir, rich tactile materials, expressive brushwork, carefully controlled lighting, strong distinctive silhouette; coherent with an original illustrated card set.\nComposition: landscape 4:3 environmental illustration; keep the complete primary subject inside the central 65 percent width and middle 65 percent height, with a quiet upper quarter for a separately printed title. Any featured person must be a complete full-body figure, including head and feet, surrounded by environment; faces small. Vary people and viewpoints. Make the central motif recognizable at small card size.\nConstraints: entirely unlettered surfaces. No words, letters, digits, text, readable screens, signage, logos, official artworks, existing franchise character likenesses, card frames, borders, titles or game symbols. Only the illustration; no typography.\n",
+      "generation": {
+        "method": "built-in image_gen",
+        "status": "complete",
+        "generatedAt": "2026-12-05T19:23:26.041Z"
+      },
+      "sha256": "61fecfa606bc1dfec95708212c15009ea312dd7896995c93c965e09522098d6e",
+      "width": 1448,
+      "height": 1086
+    },
+    {
+      "cardId": 201,
+      "printingId": "onr_proteus_143_liberated-savings-account",
+      "sourceSetId": "proteus",
+      "title": {
+        "de": "Befreites Sparkonto",
+        "en": "Liberated Savings Account"
+      },
+      "file": "onr_proteus_143_liberated-savings-account.png",
+      "scene": "An opened armored savings vessel inside a bank service alcove, eleven blank luminous credit wafers released from their transparent restraints by a tiny covert optical key. Signs of careful liberation rather than damage, no people, antique brass and pale emerald.",
+      "artPrompt": "Use case: original painted illustration for a cyberpunk strategy card, raw artwork only.\nScene: An opened armored savings vessel inside a bank service alcove, eleven blank luminous credit wafers released from their transparent restraints by a tiny covert optical key. Signs of careful liberation rather than damage, no people, antique brass and pale emerald.\nStyle: painterly cyberpunk and corporate noir, rich tactile materials, expressive brushwork, carefully controlled lighting, strong distinctive silhouette; coherent with an original illustrated card set.\nComposition: landscape 4:3 environmental illustration; keep the complete primary subject inside the central 65 percent width and middle 65 percent height, with a quiet upper quarter for a separately printed title. Any featured person must be a complete full-body figure, including head and feet, surrounded by environment; faces small. Vary people and viewpoints. Make the central motif recognizable at small card size.\nConstraints: entirely unlettered surfaces. No words, letters, digits, text, readable screens, signage, logos, official artworks, existing franchise character likenesses, card frames, borders, titles or game symbols. Only the illustration; no typography.\n",
+      "generation": {
+        "method": "built-in image_gen",
+        "status": "complete",
+        "generatedAt": "2026-12-05T19:23:26.050Z"
+      },
+      "sha256": "19077f1e11cb75384f6cbc47ab830e0acd8488213bb614158d473b8bb13261eb",
+      "width": 1448,
+      "height": 1086
+    },
+    {
+      "cardId": 203,
+      "printingId": "onr_proteus_145_mercenary-subcontract",
+      "sourceSetId": "proteus",
+      "title": {
+        "de": "Söldner-Subauftrag",
+        "en": "Mercenary Subcontract"
+      },
+      "file": "onr_proteus_145_mercenary-subcontract.png",
+      "scene": "A small team of fully visible adult mercenary technicians in distinct matte armor negotiating a precise salvage contract at a warehouse counter. Several sealed corporate data objects await removal, blank payment tokens nearby. Practical industrial noir, no combat, no real military symbols.",
+      "artPrompt": "Use case: original painted illustration for a cyberpunk strategy card, raw artwork only.\nScene: A small team of fully visible adult mercenary technicians in distinct matte armor negotiating a precise salvage contract at a warehouse counter. Several sealed corporate data objects await removal, blank payment tokens nearby. Practical industrial noir, no combat, no real military symbols.\nStyle: painterly cyberpunk and corporate noir, rich tactile materials, expressive brushwork, carefully controlled lighting, strong distinctive silhouette; coherent with an original illustrated card set.\nComposition: landscape 4:3 environmental illustration; keep the complete primary subject inside the central 65 percent width and middle 65 percent height, with a quiet upper quarter for a separately printed title. Any featured person must be a complete full-body figure, including head and feet, surrounded by environment; faces small. Vary people and viewpoints. Make the central motif recognizable at small card size.\nConstraints: entirely unlettered surfaces. No words, letters, digits, text, readable screens, signage, logos, official artworks, existing franchise character likenesses, card frames, borders, titles or game symbols. Only the illustration; no typography.\n",
+      "generation": {
+        "method": "built-in image_gen",
+        "status": "complete",
+        "generatedAt": "2026-12-05T19:23:26.059Z"
+      },
+      "sha256": "5c51c225ef02760f2b896174b1b881791db918bdb7acf1c5af4a018d620245fc",
+      "width": 1448,
+      "height": 1086
+    },
+    {
+      "cardId": 204,
+      "printingId": "onr_proteus_146_precision-bribery",
+      "sourceSetId": "proteus",
+      "title": {
+        "de": "Gezielte Bestechung",
+        "en": "Precision Bribery"
+      },
+      "file": "onr_proteus_146_precision-bribery.png",
+      "scene": "A single sealed ivory envelope and a faceted payment crystal passing through a brass slot in an automated construction-permit gate. Behind it, new miniature data-fort foundations remain locked under red barriers. Concrete institutional corruption, no people or written documents.",
+      "artPrompt": "Use case: original painted illustration for a cyberpunk strategy card, raw artwork only.\nScene: A single sealed ivory envelope and a faceted payment crystal passing through a brass slot in an automated construction-permit gate. Behind it, new miniature data-fort foundations remain locked under red barriers. Concrete institutional corruption, no people or written documents.\nStyle: painterly cyberpunk and corporate noir, rich tactile materials, expressive brushwork, carefully controlled lighting, strong distinctive silhouette; coherent with an original illustrated card set.\nComposition: landscape 4:3 environmental illustration; keep the complete primary subject inside the central 65 percent width and middle 65 percent height, with a quiet upper quarter for a separately printed title. Any featured person must be a complete full-body figure, including head and feet, surrounded by environment; faces small. Vary people and viewpoints. Make the central motif recognizable at small card size.\nConstraints: entirely unlettered surfaces. No words, letters, digits, text, readable screens, signage, logos, official artworks, existing franchise character likenesses, card frames, borders, titles or game symbols. Only the illustration; no typography.\n",
+      "generation": {
+        "method": "built-in image_gen",
+        "status": "complete",
+        "generatedAt": "2026-12-05T19:23:26.068Z"
+      },
+      "sha256": "2da4cb223b0f97057859f8227223652ee17ae2130672bfa2ccf2932d07b5c672",
+      "width": 1448,
+      "height": 1086
+    },
+    {
+      "cardId": 205,
+      "printingId": "onr_proteus_147_r-and-d-mole",
+      "sourceSetId": "proteus",
+      "title": {
+        "de": "R&D-Maulwurf",
+        "en": "R&D Mole"
+      },
+      "file": "onr_proteus_147_r-and-d-mole.png",
+      "scene": "A brown-skinned adult woman with a gray ponytail and charcoal work coat standing full length beside a service cart in a glowing experimental laboratory archive. Two cool blue prototype wafers are hidden beneath a cleaning cloth. Distinct laboratory environment, complete body, cyan and copper.",
+      "artPrompt": "Use case: original painted illustration for a cyberpunk strategy card, raw artwork only.\nScene: A brown-skinned adult woman with a gray ponytail and charcoal work coat standing full length beside a service cart in a glowing experimental laboratory archive. Two cool blue prototype wafers are hidden beneath a cleaning cloth. Distinct laboratory environment, complete body, cyan and copper.\nStyle: painterly cyberpunk and corporate noir, rich tactile materials, expressive brushwork, carefully controlled lighting, strong distinctive silhouette; coherent with an original illustrated card set.\nComposition: landscape 4:3 environmental illustration; keep the complete primary subject inside the central 65 percent width and middle 65 percent height, with a quiet upper quarter for a separately printed title. Any featured person must be a complete full-body figure, including head and feet, surrounded by environment; faces small. Vary people and viewpoints. Make the central motif recognizable at small card size.\nConstraints: entirely unlettered surfaces. No words, letters, digits, text, readable screens, signage, logos, official artworks, existing franchise character likenesses, card frames, borders, titles or game symbols. Only the illustration; no typography.\n",
+      "generation": {
+        "method": "built-in image_gen",
+        "status": "complete",
+        "generatedAt": "2026-12-05T19:26:12.418Z"
+      },
+      "sha256": "3f76b73c0cfe6a4ec72669ea685a86f81f44a2bd28ecc668ae0ae83a98b3a208",
+      "width": 1448,
+      "height": 1086
+    },
+    {
+      "cardId": 206,
+      "printingId": "onr_proteus_148_runner-sensei",
+      "sourceSetId": "proteus",
+      "title": {
+        "de": "Runner-Sensei",
+        "en": "Runner Sensei"
+      },
+      "file": "onr_proteus_148_runner-sensei.png",
+      "scene": "An elderly Japanese adult woman in a white training robe beneath a weathered army coat sitting on a low stool with her whole body and both feet visible. She guides a small adult student through four floating concentric optical gates. Patient urban mentor, warm courtyard, faded green and amber.",
+      "artPrompt": "Use case: original painted illustration for a cyberpunk strategy card, raw artwork only.\nScene: An elderly Japanese adult woman in a white training robe beneath a weathered army coat sitting on a low stool with her whole body and both feet visible. She guides a small adult student through four floating concentric optical gates. Patient urban mentor, warm courtyard, faded green and amber.\nStyle: painterly cyberpunk and corporate noir, rich tactile materials, expressive brushwork, carefully controlled lighting, strong distinctive silhouette; coherent with an original illustrated card set.\nComposition: landscape 4:3 environmental illustration; keep the complete primary subject inside the central 65 percent width and middle 65 percent height, with a quiet upper quarter for a separately printed title. Any featured person must be a complete full-body figure, including head and feet, surrounded by environment; faces small. Vary people and viewpoints. Make the central motif recognizable at small card size.\nConstraints: entirely unlettered surfaces. No words, letters, digits, text, readable screens, signage, logos, official artworks, existing franchise character likenesses, card frames, borders, titles or game symbols. Only the illustration; no typography.\n",
+      "generation": {
+        "method": "built-in image_gen",
+        "status": "complete",
+        "generatedAt": "2026-12-05T19:26:12.428Z"
+      },
+      "sha256": "2d4074401904abac4a6021a3af1669d97521b7d0c3869bc179510a9a20e75481",
+      "width": 1448,
+      "height": 1086
+    },
+    {
+      "cardId": 207,
+      "printingId": "onr_proteus_149_simulacrum",
+      "sourceSetId": "proteus",
+      "title": {
+        "de": "Simulakrum",
+        "en": "Simulacrum"
+      },
+      "file": "onr_proteus_149_simulacrum.png",
+      "scene": "A series of three complete human-shaped translucent decoys projected from a portable glass case. Red anti-personnel network beams strike the empty decoys while a safe luminous path opens behind them. Entire silhouettes with ample space, no injury, dark blue and coral light.",
+      "artPrompt": "Use case: original painted illustration for a cyberpunk strategy card, raw artwork only.\nScene: A series of three complete human-shaped translucent decoys projected from a portable glass case. Red anti-personnel network beams strike the empty decoys while a safe luminous path opens behind them. Entire silhouettes with ample space, no injury, dark blue and coral light.\nStyle: painterly cyberpunk and corporate noir, rich tactile materials, expressive brushwork, carefully controlled lighting, strong distinctive silhouette; coherent with an original illustrated card set.\nComposition: landscape 4:3 environmental illustration; keep the complete primary subject inside the central 65 percent width and middle 65 percent height, with a quiet upper quarter for a separately printed title. Any featured person must be a complete full-body figure, including head and feet, surrounded by environment; faces small. Vary people and viewpoints. Make the central motif recognizable at small card size.\nConstraints: entirely unlettered surfaces. No words, letters, digits, text, readable screens, signage, logos, official artworks, existing franchise character likenesses, card frames, borders, titles or game symbols. Only the illustration; no typography.\n",
+      "generation": {
+        "method": "built-in image_gen",
+        "status": "complete",
+        "generatedAt": "2026-12-05T19:26:12.438Z"
+      },
+      "sha256": "8bbd4258bc622d67fffca150c72ecd517068511f710132f7aa45c57649963e46",
+      "width": 1448,
+      "height": 1086
+    },
+    {
+      "cardId": 208,
+      "printingId": "onr_proteus_150_streetware-distributor",
+      "sourceSetId": "proteus",
+      "title": {
+        "de": "Streetware-Vertrieb",
+        "en": "Streetware Distributor"
+      },
+      "file": "onr_proteus_150_streetware-distributor.png",
+      "scene": "A full-body broad Pacific Islander adult male proprietor in a patterned orange coat standing at a streetware kiosk beneath a train viaduct. Rows of unlettered neural accessories and a three-cell payment reservoir support his trade. Complete figure, lively green and magenta market lighting.",
+      "artPrompt": "Use case: original painted illustration for a cyberpunk strategy card, raw artwork only.\nScene: A full-body broad Pacific Islander adult male proprietor in a patterned orange coat standing at a streetware kiosk beneath a train viaduct. Rows of unlettered neural accessories and a three-cell payment reservoir support his trade. Complete figure, lively green and magenta market lighting.\nStyle: painterly cyberpunk and corporate noir, rich tactile materials, expressive brushwork, carefully controlled lighting, strong distinctive silhouette; coherent with an original illustrated card set.\nComposition: landscape 4:3 environmental illustration; keep the complete primary subject inside the central 65 percent width and middle 65 percent height, with a quiet upper quarter for a separately printed title. Any featured person must be a complete full-body figure, including head and feet, surrounded by environment; faces small. Vary people and viewpoints. Make the central motif recognizable at small card size.\nConstraints: entirely unlettered surfaces. No words, letters, digits, text, readable screens, signage, logos, official artworks, existing franchise character likenesses, card frames, borders, titles or game symbols. Only the illustration; no typography.\n",
+      "generation": {
+        "method": "built-in image_gen",
+        "status": "complete",
+        "generatedAt": "2026-12-05T19:26:12.449Z"
+      },
+      "sha256": "ad0d5fa57c8b7c67d3b02337a82af99e182073d39a868f3c8b70cf9a0f6bc921",
+      "width": 1448,
+      "height": 1086
+    },
+    {
+      "cardId": 210,
+      "printingId": "onr_proteus_152_swiss-bank-account",
+      "sourceSetId": "proteus",
+      "title": {
+        "de": "Schweizer Bankkonto",
+        "en": "Swiss Bank Account"
+      },
+      "file": "onr_proteus_152_swiss-bank-account.png",
+      "scene": "An austere futuristic private bank vault perched high above a snowy valley, its central glass escrow mechanism holding two small blank coin discs and a separate six-disc tray behind polished metal. No real bank identity or national emblem, no people, icy white and subdued gold.",
+      "artPrompt": "Use case: original painted illustration for a cyberpunk strategy card, raw artwork only.\nScene: An austere futuristic private bank vault perched high above a snowy valley, its central glass escrow mechanism holding two small blank coin discs and a separate six-disc tray behind polished metal. No real bank identity or national emblem, no people, icy white and subdued gold.\nStyle: painterly cyberpunk and corporate noir, rich tactile materials, expressive brushwork, carefully controlled lighting, strong distinctive silhouette; coherent with an original illustrated card set.\nComposition: landscape 4:3 environmental illustration; keep the complete primary subject inside the central 65 percent width and middle 65 percent height, with a quiet upper quarter for a separately printed title. Any featured person must be a complete full-body figure, including head and feet, surrounded by environment; faces small. Vary people and viewpoints. Make the central motif recognizable at small card size.\nConstraints: entirely unlettered surfaces. No words, letters, digits, text, readable screens, signage, logos, official artworks, existing franchise character likenesses, card frames, borders, titles or game symbols. Only the illustration; no typography.\n",
+      "generation": {
+        "method": "built-in image_gen",
+        "status": "complete",
+        "generatedAt": "2026-12-05T19:26:12.458Z"
+      },
+      "sha256": "929acc7122ab35307d24da8300915faebeef54fdc1d4556ac6ba54e4b30541b6",
+      "width": 1448,
+      "height": 1086
+    },
+    {
+      "cardId": 211,
+      "printingId": "onr_proteus_153_time-to-collect",
+      "sourceSetId": "proteus",
+      "title": {
+        "de": "Zeit zum Kassieren",
+        "en": "Time to Collect"
+      },
+      "file": "onr_proteus_153_time-to-collect.png",
+      "scene": "A gray-haired broad adult woman in forest-green overalls standing full length in a closing neighborhood network exchange, collecting several sealed contact and service boxes behind a reinforced folding shield as threatening red lights sweep outside. Complete body, protective resource salvage, warm amber and night green.",
+      "artPrompt": "Use case: original painted illustration for a cyberpunk strategy card, raw artwork only.\nScene: A gray-haired broad adult woman in forest-green overalls standing full length in a closing neighborhood network exchange, collecting several sealed contact and service boxes behind a reinforced folding shield as threatening red lights sweep outside. Complete body, protective resource salvage, warm amber and night green.\nStyle: painterly cyberpunk and corporate noir, rich tactile materials, expressive brushwork, carefully controlled lighting, strong distinctive silhouette; coherent with an original illustrated card set.\nComposition: landscape 4:3 environmental illustration; keep the complete primary subject inside the central 65 percent width and middle 65 percent height, with a quiet upper quarter for a separately printed title. Any featured person must be a complete full-body figure, including head and feet, surrounded by environment; faces small. Vary people and viewpoints. Make the central motif recognizable at small card size.\nConstraints: entirely unlettered surfaces. No words, letters, digits, text, readable screens, signage, logos, official artworks, existing franchise character likenesses, card frames, borders, titles or game symbols. Only the illustration; no typography.\n",
+      "generation": {
+        "method": "built-in image_gen",
+        "status": "complete",
+        "generatedAt": "2026-12-05T19:26:12.467Z"
+      },
+      "sha256": "224764b4c1f5c65836c167cd268e8bd688e999d2e61f8536ba451414ff16753d",
+      "width": 1448,
+      "height": 1086
+    },
+    {
+      "cardId": 212,
+      "printingId": "onr_proteus_154_wired-switchboard",
+      "sourceSetId": "proteus",
+      "title": {
+        "de": "Verkabelte Vermittlung",
+        "en": "Wired Switchboard"
+      },
+      "file": "onr_proteus_154_wired-switchboard.png",
+      "scene": "A battered physical telephone switchboard on a city roof, three thick copper patch cables joining into a luminous emergency antenna that outlasts an opposing red tracing beam. Dense tactile jacks with entirely blank surfaces, no people, midnight blue and orange.",
+      "artPrompt": "Use case: original painted illustration for a cyberpunk strategy card, raw artwork only.\nScene: A battered physical telephone switchboard on a city roof, three thick copper patch cables joining into a luminous emergency antenna that outlasts an opposing red tracing beam. Dense tactile jacks with entirely blank surfaces, no people, midnight blue and orange.\nStyle: painterly cyberpunk and corporate noir, rich tactile materials, expressive brushwork, carefully controlled lighting, strong distinctive silhouette; coherent with an original illustrated card set.\nComposition: landscape 4:3 environmental illustration; keep the complete primary subject inside the central 65 percent width and middle 65 percent height, with a quiet upper quarter for a separately printed title. Any featured person must be a complete full-body figure, including head and feet, surrounded by environment; faces small. Vary people and viewpoints. Make the central motif recognizable at small card size.\nConstraints: entirely unlettered surfaces. No words, letters, digits, text, readable screens, signage, logos, official artworks, existing franchise character likenesses, card frames, borders, titles or game symbols. Only the illustration; no typography.\n",
+      "generation": {
+        "method": "built-in image_gen",
+        "status": "complete",
+        "generatedAt": "2026-12-05T19:28:49.954Z"
+      },
+      "sha256": "c5fa0d08453122099f2d8674379d6bb95f6b9bebd2ce77036ef98bdea80c1a4c",
+      "width": 1448,
+      "height": 1086
+    },
+    {
+      "cardId": 48,
+      "printingId": "onr_classic_044_crash-space",
+      "sourceSetId": "classic",
+      "title": {
+        "de": "Absteige",
+        "en": "Crash Space"
+      },
+      "file": "onr_classic_044_crash-space.png",
+      "scene": "A cramped low-cost capsule lodging beneath an elevated railway, a rumpled bed, a cheap coin dispenser and an unsecured network socket. A tiny surveillance lens peers through a cracked ceiling panel, suggesting the refuge's dangerous exposure. No people, warm amber interior and cold violet rain.",
+      "artPrompt": "Use case: original painted illustration for a cyberpunk strategy card, raw artwork only.\nScene: A cramped low-cost capsule lodging beneath an elevated railway, a rumpled bed, a cheap coin dispenser and an unsecured network socket. A tiny surveillance lens peers through a cracked ceiling panel, suggesting the refuge's dangerous exposure. No people, warm amber interior and cold violet rain.\nStyle: painterly cyberpunk and corporate noir, rich tactile materials, expressive brushwork, carefully controlled lighting, strong distinctive silhouette; coherent with an original illustrated card set.\nComposition: landscape 4:3 environmental illustration; keep the complete primary subject inside the central 65 percent width and middle 65 percent height, with a quiet upper quarter for a separately printed title. Any featured person must be a complete full-body figure, including head and feet, surrounded by environment; faces small. Vary people and viewpoints. Make the central motif recognizable at small card size.\nConstraints: entirely unlettered surfaces. No words, letters, digits, text, readable screens, signage, logos, official artworks, existing franchise character likenesses, card frames, borders, titles or game symbols. Only the illustration; no typography.\n",
+      "generation": {
+        "method": "built-in image_gen",
+        "status": "complete",
+        "generatedAt": "2026-12-05T19:28:49.962Z"
+      },
+      "sha256": "8736b9888a2af3af636cb780a610d82fa6585887c899a2b7cf778edbdbd62e0d",
+      "width": 1448,
+      "height": 1086
+    },
+    {
+      "cardId": 49,
+      "printingId": "onr_classic_045_elena-laskova",
+      "sourceSetId": "classic",
+      "title": {
+        "de": "Elena Laskova",
+        "en": "Elena Laskova"
+      },
+      "file": "onr_classic_045_elena-laskova.png",
+      "scene": "A mature adult woman with black hair and a white streak, wearing a lime-colored coat, standing full length beside a community planning desk. A small preparation machine releases one extra blank credit disc as she reviews translucent planning wafers. Complete figure, composed entrepreneurial presence, warm gray and jade.",
+      "artPrompt": "Use case: original painted illustration for a cyberpunk strategy card, raw artwork only.\nScene: A mature adult woman with black hair and a white streak, wearing a lime-colored coat, standing full length beside a community planning desk. A small preparation machine releases one extra blank credit disc as she reviews translucent planning wafers. Complete figure, composed entrepreneurial presence, warm gray and jade.\nStyle: painterly cyberpunk and corporate noir, rich tactile materials, expressive brushwork, carefully controlled lighting, strong distinctive silhouette; coherent with an original illustrated card set.\nComposition: landscape 4:3 environmental illustration; keep the complete primary subject inside the central 65 percent width and middle 65 percent height, with a quiet upper quarter for a separately printed title. Any featured person must be a complete full-body figure, including head and feet, surrounded by environment; faces small. Vary people and viewpoints. Make the central motif recognizable at small card size.\nConstraints: entirely unlettered surfaces. No words, letters, digits, text, readable screens, signage, logos, official artworks, existing franchise character likenesses, card frames, borders, titles or game symbols. Only the illustration; no typography.\n",
+      "generation": {
+        "method": "built-in image_gen",
+        "status": "complete",
+        "generatedAt": "2026-12-05T19:28:49.970Z"
+      },
+      "sha256": "b5ffaf25d3de267551a7da0570c1dd1a65a3c113515dc83eec24254fa3dd3567",
+      "width": 1448,
+      "height": 1086
+    },
+    {
+      "cardId": 50,
+      "printingId": "onr_classic_046_executive-file-clerk",
+      "sourceSetId": "classic",
+      "title": {
+        "de": "Chefarchivar",
+        "en": "Executive File Clerk"
+      },
+      "file": "onr_classic_046_executive-file-clerk.png",
+      "scene": "An androgynous adult executive archivist in a crisp navy waistcoat standing full length beside a rolling transparent cabinet, quietly revealing an entire drawer of unlettered corporate information crystals. Elegant headquarters archive, bronze and ivory light, no close-up portrait.",
+      "artPrompt": "Use case: original painted illustration for a cyberpunk strategy card, raw artwork only.\nScene: An androgynous adult executive archivist in a crisp navy waistcoat standing full length beside a rolling transparent cabinet, quietly revealing an entire drawer of unlettered corporate information crystals. Elegant headquarters archive, bronze and ivory light, no close-up portrait.\nStyle: painterly cyberpunk and corporate noir, rich tactile materials, expressive brushwork, carefully controlled lighting, strong distinctive silhouette; coherent with an original illustrated card set.\nComposition: landscape 4:3 environmental illustration; keep the complete primary subject inside the central 65 percent width and middle 65 percent height, with a quiet upper quarter for a separately printed title. Any featured person must be a complete full-body figure, including head and feet, surrounded by environment; faces small. Vary people and viewpoints. Make the central motif recognizable at small card size.\nConstraints: entirely unlettered surfaces. No words, letters, digits, text, readable screens, signage, logos, official artworks, existing franchise character likenesses, card frames, borders, titles or game symbols. Only the illustration; no typography.\n",
+      "generation": {
+        "method": "built-in image_gen",
+        "status": "complete",
+        "generatedAt": "2026-12-05T19:28:49.979Z"
+      },
+      "sha256": "cbc826a1791f9350a5310429ea30fdb56e80d32bed6e5474351dcc14ca6f4dbe",
+      "width": 1448,
+      "height": 1086
+    },
+    {
+      "cardId": 54,
+      "printingId": "onr_classic_050_sandbox-dig",
+      "sourceSetId": "classic",
+      "title": {
+        "de": "Sandbox-Schürfung",
+        "en": "Sandbox Dig"
+      },
+      "file": "onr_classic_050_sandbox-dig.png",
+      "scene": "A sealed glass sandbox containing a miniature virtual research archive, three bright data gems being delicately excavated by a small mechanical arm from layered luminous electronic sand. Clear tactile metaphor for private inspection, no people, warm ochre and cool cyan.",
+      "artPrompt": "Use case: original painted illustration for a cyberpunk strategy card, raw artwork only.\nScene: A sealed glass sandbox containing a miniature virtual research archive, three bright data gems being delicately excavated by a small mechanical arm from layered luminous electronic sand. Clear tactile metaphor for private inspection, no people, warm ochre and cool cyan.\nStyle: painterly cyberpunk and corporate noir, rich tactile materials, expressive brushwork, carefully controlled lighting, strong distinctive silhouette; coherent with an original illustrated card set.\nComposition: landscape 4:3 environmental illustration; keep the complete primary subject inside the central 65 percent width and middle 65 percent height, with a quiet upper quarter for a separately printed title. Any featured person must be a complete full-body figure, including head and feet, surrounded by environment; faces small. Vary people and viewpoints. Make the central motif recognizable at small card size.\nConstraints: entirely unlettered surfaces. No words, letters, digits, text, readable screens, signage, logos, official artworks, existing franchise character likenesses, card frames, borders, titles or game symbols. Only the illustration; no typography.\n",
+      "generation": {
+        "method": "built-in image_gen",
+        "status": "complete",
+        "generatedAt": "2026-12-05T19:28:49.987Z"
+      },
+      "sha256": "1249dff14be87ba133afc9af68be21cdf1ae5efdb436cf262897af3a1dbe8cc0",
+      "width": 1448,
+      "height": 1086
+    },
+    {
+      "cardId": 58,
+      "printingId": "onr_classic_054_phone-freak",
+      "sourceSetId": "classic",
+      "title": {
+        "de": "Telefonfreak",
+        "en": "Phone Freak"
+      },
+      "file": "onr_classic_054_phone-freak.png",
+      "scene": "A red-haired adult punk woman with a long braid and a teal coat crouching beside an unmarked public telephone booth, her entire body from head to feet visible. Three copper optical cables secretly reroute a trace into the broad rainy city. Wide scene, orange, teal and wet asphalt.",
+      "artPrompt": "Use case: original painted illustration for a cyberpunk strategy card, raw artwork only.\nScene: A red-haired adult punk woman with a long braid and a teal coat crouching beside an unmarked public telephone booth, her entire body from head to feet visible. Three copper optical cables secretly reroute a trace into the broad rainy city. Wide scene, orange, teal and wet asphalt.\nStyle: painterly cyberpunk and corporate noir, rich tactile materials, expressive brushwork, carefully controlled lighting, strong distinctive silhouette; coherent with an original illustrated card set.\nComposition: landscape 4:3 environmental illustration; keep the complete primary subject inside the central 65 percent width and middle 65 percent height, with a quiet upper quarter for a separately printed title. Any featured person must be a complete full-body figure, including head and feet, surrounded by environment; faces small. Vary people and viewpoints. Make the central motif recognizable at small card size.\nConstraints: entirely unlettered surfaces. No words, letters, digits, text, readable screens, signage, logos, official artworks, existing franchise character likenesses, card frames, borders, titles or game symbols. Only the illustration; no typography.\n",
+      "generation": {
+        "method": "built-in image_gen",
+        "status": "complete",
+        "generatedAt": "2026-12-05T19:28:49.996Z"
+      },
+      "sha256": "5f63ab145787213626b954b64a203742f09b6f5e02fcf9d673fc833c1773838f",
+      "width": 1448,
+      "height": 1086
+    }
+  ]
+}

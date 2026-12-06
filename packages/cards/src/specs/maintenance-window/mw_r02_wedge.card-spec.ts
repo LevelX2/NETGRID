@@ -12,11 +12,13 @@ export const cardSpec = {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
       "1 credit: Break a wall subroutine.\n\n2 credits: +2 strength for the current encounter.",
+    flavorText: "The gap was barely visible. It was enough.",
     localizations: {
       de: {
         title: "Keil",
         rulesText:
           "1 Credit: Brich eine Wall-Subroutine.\n\n2 Credits: +2 Stärke für die aktuelle Begegnung.",
+        flavorText: "Der Spalt war kaum zu sehen. Das genügte.",
       },
     },
   },

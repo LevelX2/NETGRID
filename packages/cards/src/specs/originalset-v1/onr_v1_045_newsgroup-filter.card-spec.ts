@@ -16,9 +16,23 @@ export const cardSpec = {
         capabilityKey: capabilityKey(
           "abilities_activated_runner_main_gain_credits",
         ),
-        actionLabel: "2 Credits nehmen",
+        actionLabel: "Gain 2 credits",
       },
     ],
+    localizations: {
+      de: {
+        title: "Newsgroup-Filter",
+        rulesText: "A: Erhalte [2].",
+        capabilityText: [
+          {
+            capabilityKey: capabilityKey(
+              "abilities_activated_runner_main_gain_credits",
+            ),
+            actionLabel: "2 Credits nehmen",
+          },
+        ],
+      },
+    },
   },
   rules: {
     schemaVersion: "card-rules-v1",

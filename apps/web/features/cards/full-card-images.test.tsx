@@ -14,7 +14,7 @@ import { DeckCardThumb } from "../decks/DeckCardThumb";
 describe("complete set card faces follow the selected card language", () => {
   it.each([
     { cardId: 650, type: "hardware" as const, title: "Hot-Plug Bay" },
-    { cardId: 649, type: "operation" as const, title: "Work Order" },
+    { cardId: 649, type: "operation" as const, title: "Switch It On, Please" },
     { cardId: 658, type: "ice" as const, title: "Argus" },
   ])(
     "switches $type deck and game faces without adding a second template",

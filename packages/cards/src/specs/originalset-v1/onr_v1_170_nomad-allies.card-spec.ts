@@ -10,15 +10,31 @@ export const cardSpec = {
   },
   text: {
     schemaVersion: "canonical-card-text-v1",
-    rulesText: "A, [1]: Remove a tag, at no cost.\n[T]: Avoid receiving a tag.",
+    rulesText:
+      "A, [1]: Remove a tag, at no cost.\n\n[T]: Avoid receiving a tag.",
     capabilityText: [
       {
         capabilityKey: capabilityKey(
           "abilities_activated_runner_main_remove_tags",
         ),
-        actionLabel: "Nomad Allies: Tag entfernen",
+        actionLabel: "Remove a tag",
       },
     ],
+    localizations: {
+      de: {
+        title: "Nomadenverbündete",
+        rulesText:
+          "A, [1]: Entferne kostenlos einen Tag.\n\n[T]: Vermeide einen Tag.",
+        capabilityText: [
+          {
+            capabilityKey: capabilityKey(
+              "abilities_activated_runner_main_remove_tags",
+            ),
+            actionLabel: "Einen Tag entfernen",
+          },
+        ],
+      },
+    },
   },
   rules: {
     schemaVersion: "card-rules-v1",

@@ -148,11 +148,13 @@ const labels = {
   },
 };
 const subtypeLabels = {
+  ambush: { de: "Hinterhalt", en: "Ambush" },
   region: "Region",
   virus: "Virus",
   code_gate: "Code Gate",
   sentry: "Sentry",
   wall: "Wall",
+  ap: "AP",
   killer: "Killer",
   bloodhound: "Bloodhound",
   worm: "Worm",
@@ -161,10 +163,14 @@ const subtypeLabels = {
   detection: "Detection",
   connection: "Connection",
 };
-const subtypeLabel = (value) => {
+const subtypeLabel = (value, locale) => {
   if (!Object.hasOwn(subtypeLabels, value))
     throw Error(`Missing explicit subtype label: ${value}`);
-  return subtypeLabels[value];
+  const label = subtypeLabels[value];
+  if (typeof label === "string") return label;
+  if (!Object.hasOwn(label, locale))
+    throw Error(`Missing explicit subtype label: ${value}/${locale}`);
+  return label[locale];
 };
 const cards = [];
 for (const revision of revisions) {
@@ -247,7 +253,7 @@ for (const revision of revisions) {
         !(family === "node" && subtype === "node"),
     );
     if (extraSubtypes.length)
-      typeLabel += `${family === "ice" ? "-" : " – "}${extraSubtypes.map(subtypeLabel).join(" / ")}`;
+      typeLabel += `${family === "ice" ? "-" : " – "}${extraSubtypes.map((subtype) => subtypeLabel(subtype, locale)).join(" / ")}`;
     if (["program", "icebreaker"].includes(family))
       typeLabel += ` – ${header.memoryCost} MU`;
     if (header.unique)

@@ -2,12 +2,12 @@ import { isCardDefinitionId, type CardDefinitionId } from "@netgrid/shared";
 import type { CardLanguage } from "../features/settings/settings-model";
 import {
   localizedDeCardSkinData as localizedDeCardSkin,
-  maintenanceWindowCardImageData,
+  fullCardImageCollections,
 } from "@netgrid/runtime-data/display-assets";
 
 export const LOCAL_CARD_IMAGE_VERSION = "2026-05-23-local-onr-assets-3";
 export const LOCALIZED_DE_CARD_IMAGE_VERSION =
-  "2026-12-03-localized-de-assets-19";
+  "2026-12-05-localized-de-assets-20";
 
 const GENERATED_CARD_IMAGE_ENTRIES = [
   [3, "corp_identity_001", "generated-identities/corp_identity_001.png"],
@@ -94,28 +94,62 @@ export const GENERATED_CARD_IMAGES: Readonly<Record<string, string>> =
       printingId,
       asset,
     ]),
-    ...maintenanceWindowCardImageData.cards.map((card) => [
-      card.printingId,
-      card.en.file,
-    ]),
+    ...fullCardImageCollections.flatMap(({ data }) =>
+      data.cards.map((card) => [card.printingId, card.en.file]),
+    ),
   ]);
 
 type FullCardImageEdition = { file: string; sha256: string };
 type FullCardImageDefinition = {
+  cardId: CardDefinitionId;
   printingId: string;
   en: FullCardImageEdition;
   de?: FullCardImageEdition;
   fr?: FullCardImageEdition;
   title: Partial<Record<CardLanguage, string>>;
 };
+type FullCardImageRegistration = {
+  definition: FullCardImageDefinition;
+  assetDirectory: string;
+  validCollection: boolean;
+};
 
+type FullCardImageCollection = {
+  assetDirectory: string;
+  data: {
+    schemaVersion: string;
+    imageFormat: string;
+    setId?: string;
+    assetDirectory?: string;
+    cards: readonly FullCardImageDefinition[];
+  };
+};
+
+const collections: readonly FullCardImageCollection[] =
+  fullCardImageCollections;
 const FULL_CARD_IMAGES_BY_ID = new Map<
   CardDefinitionId,
-  FullCardImageDefinition
+  FullCardImageRegistration
 >(
-  maintenanceWindowCardImageData.cards.map(
-    (card) => [card.cardId, card] as const,
-  ),
+  collections.flatMap(({ data, assetDirectory }) => {
+    const validCollection =
+      data.imageFormat === "full_card" &&
+      ((data.schemaVersion === "generated-set-card-images-v1" &&
+        assetDirectory === `generated-${data.setId}`) ||
+        (data.schemaVersion === "generated-card-images-v1" &&
+          data.assetDirectory === assetDirectory));
+    return data.cards.map(
+      (card) =>
+        [
+          card.cardId,
+          {
+            definition: card,
+            assetDirectory,
+            validCollection,
+          },
+        ] as const,
+    );
+  }),
 );
 
 export function isFullCardImageId(
@@ -124,25 +158,36 @@ export function isFullCardImageId(
   return isCardDefinitionId(cardId) && FULL_CARD_IMAGES_BY_ID.has(cardId);
 }
 
+/** An edition's declaration is separate from validation of its asset binding. */
+export function hasFullCardImageEdition(
+  cardId: CardDefinitionId | undefined | null,
+  language: CardLanguage,
+): boolean {
+  if (!isCardDefinitionId(cardId)) return false;
+  const definition = FULL_CARD_IMAGES_BY_ID.get(cardId)?.definition;
+  return (
+    definition !== undefined &&
+    (language === "en" || Object.hasOwn(definition, language))
+  );
+}
+
 /** Complete faces already contain their frame, title, values and rules. */
 export function fullCardImageAsset(
   cardId: CardDefinitionId | undefined | null,
   language: CardLanguage,
 ): { printingId: string; file: string; sha256: string } | undefined {
   if (!isCardDefinitionId(cardId)) return undefined;
-  const card = FULL_CARD_IMAGES_BY_ID.get(cardId),
+  const registration = FULL_CARD_IMAGES_BY_ID.get(cardId),
+    card = registration?.definition,
     asset = card?.[language];
   if (
     !card ||
     !asset ||
-    maintenanceWindowCardImageData.schemaVersion !==
-      "generated-set-card-images-v1" ||
-    maintenanceWindowCardImageData.setId !== "maintenance-window" ||
-    maintenanceWindowCardImageData.imageFormat !== "full_card" ||
+    !registration?.validCollection ||
     !/^[a-z0-9_-]+$/.test(card.printingId) ||
     !/^[a-f0-9]{64}$/.test(asset.sha256) ||
     asset.file !==
-      `generated-maintenance-window/${card.printingId}-${language}-${asset.sha256.slice(0, 16)}.png`
+      `${registration.assetDirectory}/${card.printingId}-${language}-${asset.sha256.slice(0, 16)}.png`
   )
     return undefined;
   return {
@@ -158,8 +203,7 @@ export function cardImageLanguage(
   requested: CardLanguage,
 ): CardLanguage {
   if (!isCardDefinitionId(cardId) || requested === "en") return "en";
-  const card = FULL_CARD_IMAGES_BY_ID.get(cardId);
-  if (card) return Object.hasOwn(card, requested) ? requested : "en";
+  if (hasFullCardImageEdition(cardId, requested)) return requested;
   return requested === "de" && isLocalizedDeCardImageId(cardId) ? "de" : "en";
 }
 
@@ -169,7 +213,7 @@ export function localizedCardTitle(
 ): string | undefined {
   if (!isCardDefinitionId(cardId) || language === "en") return undefined;
   return (
-    FULL_CARD_IMAGES_BY_ID.get(cardId)?.title[language] ??
+    FULL_CARD_IMAGES_BY_ID.get(cardId)?.definition.title[language] ??
     (language === "de" ? localizedDeCardTitle(cardId) : undefined)
   );
 }
@@ -215,7 +259,7 @@ export function localizedDeCardTitle(
 ): string | undefined {
   if (!isCardDefinitionId(cardId)) return undefined;
   return (
-    FULL_CARD_IMAGES_BY_ID.get(cardId)?.title.de ??
+    FULL_CARD_IMAGES_BY_ID.get(cardId)?.definition.title.de ??
     LOCALIZED_DE_CARD_TITLES[cardId]
   );
 }

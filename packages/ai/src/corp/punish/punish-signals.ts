@@ -1,5 +1,5 @@
 import { corpResourceTrashOperationProfile } from "../../runtime/corp-canonical-card-facts";
-import { corpResourceTrashTargetSlot } from "./resource-trash-choice";
+import { corpResourceTrashTargetSlots } from "./resource-trash-choice";
 import { candidateTargetIds } from "../../actions/action-candidate-facts";
 import {
   compactCampaignId,
@@ -764,8 +764,11 @@ function preparationAndResourceTrashSignals(
           card.definitionId === candidate.sourceDefinitionId,
       )
     ) {
-      const targetSlotId = corpResourceTrashTargetSlot(input);
-      if (!targetSlotId) return [];
+      const targetSlotIds = corpResourceTrashTargetSlots(
+        input,
+        resourceProfile,
+      );
+      if (!targetSlotIds?.length) return [];
       return [
         {
           campaignId: compactCampaignId({
@@ -784,14 +787,14 @@ function preparationAndResourceTrashSignals(
           guarantee: "robust_but_reactive",
           visibleTerminalProjection: false,
           priorityClass: "P4",
-          value: 200,
+          value: 200 * targetSlotIds.length,
           evidenceCode: "corp_engine_legal_resource_trash_after_runs",
           resourceTrashChoiceBinding: {
             sourceActionId: legalAction.actionId,
             selectedAtStateVersion: input.playerView.stateVersion,
             sourceCardInstanceId: legalAction.source,
             sourceDefinitionId: candidate.sourceDefinitionId!,
-            targetSlotId,
+            targetSlotIds,
           },
         },
       ];

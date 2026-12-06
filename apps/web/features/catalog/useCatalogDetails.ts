@@ -1,7 +1,7 @@
 "use client";
 
 import type { CardDefinitionId } from "@netgrid/shared";
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { CatalogDetailRequestCoordinator } from "./catalog-detail-loader";
 import type { CatalogCardDetail } from "./catalog-types";
 
@@ -34,7 +34,19 @@ export function useCatalogDetails(cardIds: readonly CardDefinitionId[]) {
 
   useEffect(() => () => coordinator.setRequiredCards([]), [coordinator]);
 
-  return { cardDetailsById, failedDetailIds };
+  const requestCardDetail = useCallback(
+    (cardId: CardDefinitionId) => {
+      if (!coordinator.retryFailedCard(cardId)) return;
+      setFailedDetailIds((current) => {
+        const next = new Set(current);
+        next.delete(cardId);
+        return next;
+      });
+    },
+    [coordinator],
+  );
+
+  return { cardDetailsById, failedDetailIds, requestCardDetail };
 }
 
 async function loadCatalogDetail(

@@ -11,7 +11,14 @@ export const cardSpec = {
   text: {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
-      "[3]: Break up to four wall subroutines on a single piece of ice. [1]: +1 strength. Whenever you use Pile Driver’s break-walls subroutine, lose a total of [3] from stealth cards.",
+      "[3]: Break up to four wall subroutines on a single piece of ice.\n\n[1]: +1 strength.\n\nWhenever you use Pile Driver’s break-walls subroutine, lose a total of [3] from stealth cards.",
+    localizations: {
+      de: {
+        title: "Pfahlramme",
+        rulesText:
+          "[3]: Breche bis zu vier Wall-Subroutinen eines ICE.\n\n[1]: +1 Stärke.\n\nBei jeder Verwendung der Brechfähigkeit von Pfahlramme verlierst du insgesamt [3] von Stealth-Karten.",
+      },
+    },
   },
   rules: {
     schemaVersion: "card-rules-v1",

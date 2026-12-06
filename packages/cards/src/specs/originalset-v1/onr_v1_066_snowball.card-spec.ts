@@ -11,7 +11,14 @@ export const cardSpec = {
   text: {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
-      "Snowball has +1 strength for each subroutine it has broken during a run, until the end of that run.\n[1]: Break sentry subroutine.\n[1]: +1 strength.",
+      "Snowball has +1 strength for each subroutine it has broken during a run, until the end of that run.\n\n[1]: Break sentry subroutine.\n\n[1]: +1 strength.",
+    localizations: {
+      de: {
+        title: "Schneeball",
+        rulesText:
+          "Schneeball erhält für jede Subroutine, die er in einem Run bricht, bis zum Ende dieses Runs +1 Stärke.\n\n[1]: Breche eine Sentry-Subroutine.\n\n[1]: +1 Stärke.",
+      },
+    },
   },
   rules: {
     schemaVersion: "card-rules-v1",

@@ -53,6 +53,26 @@ Die reason benennt Ursache beziehungsweise Beleg und ein überprüfbares
 Überarbeitungsziel. Eine pauschale Aufforderung zu besserer Qualität reicht
 nicht. Trage keine Entscheidungen für unbereitgestellte Ziele ein.
 
+Bei einer technischen Kartenumsetzung trenne belegte Regellegalität,
+Plan-/Step-/Routenbindung und fachliche Entscheidungsqualität. Akzeptiere
+eine behauptete KI-Unterstützung nicht allein wegen eines Hints oder eines
+positiven Aktivierungstests. Der gebundene Nachweis muss das tatsächliche
+Ergebnis einschließlich Kosten und abhängiger Empfänger sowie eine
+unterscheidende sinnvolle Alternative abdecken. Prüfe insbesondere, ob eine
+plausible unvollständige Bewertung trotz der Tests bestehen könnte: etwa
+alte Brettquotes nach Installation, reine Punktesortierung vor gefährlichen
+Zugriffen oder mehrfach verplante Prävention. Benenne eine solche Lücke als
+konkreten fachlichen Gegenfall für die Überarbeitung. Neue KI-Verhaltenstests
+müssen vom regulären AI-Paketlauf entdeckt werden; ein ausschließlich
+manueller Root-Testlauf ist kein regelmäßiger Regressionsschutz. Die vorhandene Abnahme
+bleibt der Ort dieser Prüfung; daraus entsteht keine weitere Abnahmekette.
+
+Bei Änderungen gemeinsamer Quote-Typen prüfe nach dem
+[generischen Primitivvertrag](../../../docs/architecture/central-card-specification-and-registry-target-state-2026-08-09.md#generische-engine-primitive-bleiben-eigenständig)
+auch verschachtelte positive DTO-Leser, Quellenbindungen und den nativen
+Kombinationsnachweis im regulären AI-Paketlauf. Ein gültiges Pflichtfeld darf
+nicht verworfen werden; gleiche Quellenformen benötigen dieselbe Validierung.
+
 Ein korrekt begrenztes not_evaluated kann eine gute Prüfleistung sein:
 Nimm es an, wenn die fehlende Voraussetzung tatsächlich fehlt, der verfügbare
 Teil sinnvoll bearbeitet wurde und der nächste Prüfschritt konkret ist.

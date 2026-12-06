@@ -69,6 +69,7 @@ export function corpCandidateProjectsCardDraw(
   candidate: ActionSemanticCandidate,
 ): boolean {
   if (candidate.semanticActionType === "draw.card") return true;
+  if (candidate.corpDrawHorizonQuote) return true;
   const cardsDrawn = candidate.economyProjection?.cardsDrawn;
   return (
     typeof cardsDrawn === "number" &&
@@ -82,6 +83,19 @@ export function corpCandidatePreservesVoluntaryDrawHorizon(
   candidate: ActionSemanticCandidate,
   terminalNeedBeforeMandatoryDraw = false,
 ): boolean {
+  const horizon = candidate.corpDrawHorizonQuote;
+  if (horizon)
+    return (
+      horizon.complete &&
+      input.playerView.own.stackOrRdCount >= horizon.grossDrawCountMaximum &&
+      !corpVoluntaryDrawLeavesUnsafeMandatoryHorizon({
+        remainingDeckCardsBeforeDraw: input.playerView.own.stackOrRdCount,
+        netDeckConsumption: horizon.netDeckConsumptionMaximum,
+        mandatoryBaseDrawCount: horizon.mandatoryBaseDrawCountMaximum,
+        mandatoryGrossDrawCount: horizon.mandatoryGrossDrawCountMaximum,
+        terminalNeedBeforeMandatoryDraw,
+      })
+    );
   const cardsDrawn =
     candidate.semanticActionType === "draw.card"
       ? 1

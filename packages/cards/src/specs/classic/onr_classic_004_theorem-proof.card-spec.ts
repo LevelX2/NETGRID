@@ -15,7 +15,7 @@ export const cardSpec = {
     capabilityText: [
       {
         capabilityKey: capabilityKey("score_source_as_agenda"),
-        actionLabel: "Theorem Proof scoren",
+        actionLabel: "Score as an agenda",
       },
     ],
     localizations: {

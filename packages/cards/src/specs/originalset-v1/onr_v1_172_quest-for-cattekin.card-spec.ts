@@ -12,6 +12,13 @@ export const cardSpec = {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
       "At the start of each of your turns, roll a die. On a 6, trash Quest for Cattekin and you gain an action on each of your turns for the remainder of the game. On a 1, suffer 1 brain damage. On a 2, suffer 1 Net damage. Damage from Quest for Cattekin cannot be prevented.",
+    localizations: {
+      de: {
+        title: "Die Suche nach Cattekin",
+        rulesText:
+          "Würfle zu Beginn jedes deiner Züge.\n6: Trashe diese Karte. Du erhältst für den Rest des Spiels in jedem deiner Züge eine zusätzliche Aktion.\n1: Erleide 1 Hirnschaden.\n2: Erleide 1 Netzwerkschaden.\nSchaden durch diese Karte ist unverhinderbar.",
+      },
+    },
   },
   rules: {
     schemaVersion: "card-rules-v1",

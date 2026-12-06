@@ -87,6 +87,11 @@ it.each(["de", "en", "fr"] as const)(
         expect(html.match(/class="chronicleEntry /g)).toHaveLength(1);
         expect(html.match(/class="turnActionBadge /g)).toHaveLength(1);
         const plainText = html
+          // Credit icons retain the canonical localized amount as their image label.
+          .replace(
+            /<span\b(?=[^>]*\brole="img")(?=[^>]*\bdata-credit-amount=)[^>]*\baria-label="([^"]*)"[^>]*>[\s\S]*?<\/span>/g,
+            "$1",
+          )
           .replace(/<[^>]*>/g, "")
           .replace(/&#x27;/g, "'")
           .replace(/&quot;/g, '"')

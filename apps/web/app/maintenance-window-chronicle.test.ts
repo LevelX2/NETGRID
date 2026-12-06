@@ -212,16 +212,16 @@ describe("Maintenance Window ability chronicle", () => {
     },
   );
 
-  it("reproduces Priority Relay's real two-credit action as one concrete, perspective-aware line", () => {
+  it("reproduces Helix R-4's real two-credit action as one concrete, perspective-aware line", () => {
     const state = fortFixture().corpMainState;
     const source = putCorpRootInRemote(state, 671);
     Object.assign(state.cardInstances[source]!, { rezzed: true, faceup: true });
     const { event } = execute(state, "corp", source);
     const original = structuredClone(event);
     for (const [locale, title] of [
-      ["de", "Du: Vorrangrelais genutzt: 2 Credits erhalten."],
-      ["en", "You: used Priority Relay: gained 2 credits."],
-      ["fr", "Vous : utilisation de Priority Relay : 2 crédits reçus."],
+      ["de", "Du: Helix R-4 genutzt: 2 Credits erhalten."],
+      ["en", "You: used Helix R-4: gained 2 credits."],
+      ["fr", "Vous : utilisation de Helix R-4 : 2 crédits reçus."],
     ] as const) {
       const ctx = context(locale);
       const item = formatChronicleEvent(event, "corp", ctx);
@@ -472,13 +472,13 @@ describe("Maintenance Window ability chronicle", () => {
     },
   );
 
-  it("describes Shift Planner's opening without claiming cards have already been arranged or drawn", () => {
+  it("describes Tessa Ried, Dispatch's opening without claiming cards have already been arranged or drawn", () => {
     const state = fortFixture([], 635, [683]).corpMainState;
     const source = putCorpRootInRemote(state, 683);
     Object.assign(state.cardInstances[source]!, { rezzed: true, faceup: true });
     const { event } = execute(state, "corp", source);
     expect(formatChronicleEvent(event, "corp", context("de")).title).toBe(
-      "Du: mit Schichtplaner die Neuordnung der F&E-Spitze vorbereitet.",
+      "Du: mit Tessa Ried, Disposition die Neuordnung der F&E-Spitze vorbereitet.",
     );
   });
 

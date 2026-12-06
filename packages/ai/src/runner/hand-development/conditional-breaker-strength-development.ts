@@ -1,7 +1,10 @@
 import type { AiDecisionInput } from "@netgrid/shared";
-import { assessSuccessfulRunCounterDevelopment } from "./successful-run-counter-development";
+import { assessConditionalStrengthSupportDevelopment } from "./conditional-strength-support-development";
 import type { RunnerHandDevelopmentEvaluation } from "./runner-hand-development-types";
-import type { RunnerEconomyPosture, RunnerRunTargetEvaluation } from "../../runner-run-target-evaluation";
+import type {
+  RunnerEconomyPosture,
+  RunnerRunTargetEvaluation,
+} from "../../runner-run-target-evaluation";
 import { conditionalBreakerStrengthModifier } from "../../actions/conditional-breaker-strength-facts";
 
 /** Conditional support is an inventory investment, never an unconditional
@@ -14,5 +17,11 @@ export function assessConditionalBreakerStrengthDevelopment(
   economy: RunnerEconomyPosture,
 ) {
   if (!conditionalBreakerStrengthModifier(evaluation.definitionId)) return;
-  return assessSuccessfulRunCounterDevelopment(input, evaluation, targets, economy, "conditional_breaker_strength");
+  return assessConditionalStrengthSupportDevelopment(
+    input,
+    evaluation,
+    targets,
+    economy,
+    "conditional_breaker_strength",
+  );
 }

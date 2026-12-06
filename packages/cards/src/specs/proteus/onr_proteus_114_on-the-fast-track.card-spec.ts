@@ -12,6 +12,13 @@ export const cardSpec = {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
       "Gain [8] if you trashed an advertisement card this turn, or gain [6] if you trashed a transactions card this turn.",
+    localizations: {
+      de: {
+        title: "Auf der Überholspur",
+        rulesText:
+          "Erhalte 8 Credits, falls du in diesem Zug eine Werbung getrasht hast, oder 6 Credits, falls du eine Transaktion getrasht hast.",
+      },
+    },
   },
   rules: {
     schemaVersion: "card-rules-v1",

@@ -4,7 +4,7 @@ export const cardSpec = {
   schemaVersion: "card-spec-v1",
   identity: {
     cardDefinitionId: cardDefinitionId(683),
-    title: "Shift Planner",
+    title: "Tessa Ried, Dispatch",
     side: "corp",
     cardType: "asset",
   },
@@ -12,6 +12,7 @@ export const cardSpec = {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
       "Action: Look at the top 4 cards of R&D (or all cards if fewer remain) and arrange them on top of R&D in any order. Then draw 1 card.",
+    flavorText: "The schedule is already posted. Tessa has just changed it.",
     capabilityText: [
       {
         capabilityKey: capabilityKey(
@@ -22,9 +23,10 @@ export const cardSpec = {
     ],
     localizations: {
       de: {
-        title: "Schichtplaner",
+        title: "Tessa Ried, Disposition",
         rulesText:
           "Eine Aktion: Sieh dir die obersten 4 Karten von F&E an (alle, falls weniger vorhanden sind) und ordne sie in beliebiger Reihenfolge oben auf F&E an. Ziehe danach 1 Karte.",
+        flavorText: "Der Plan hängt längst aus. Tessa hat ihn gerade geändert.",
         capabilityText: [
           {
             capabilityKey: capabilityKey(

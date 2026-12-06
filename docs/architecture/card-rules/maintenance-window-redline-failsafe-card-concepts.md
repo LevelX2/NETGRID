@@ -146,7 +146,7 @@ Preisänderungen anderer Karten gelten nach den bestehenden Regeln.
 
 | Kennung | Korp-Karte | Rez | Trashpreis | Stärke | Zusätzliche Kosten des Override | Reparatur |
 | --- | --- | ---: | ---: | ---: | --- | --- |
-| OV-C1 | Priority Relay | 3 | 3 | — | Ein anderes betriebsbereites ICE eines anderen Forts derezzen | A + 2 |
+| OV-C1 | Helix R-4 | 3 | 3 | — | Ein anderes betriebsbereites ICE eines anderen Forts derezzen | A + 2 |
 | OV-C2 | Records Vault | 2 | 3 | — | 0 | A + 2 |
 | OV-C3 | Argus | 1 | — | 3 | 0; normale Tracegebote werden separat bezahlt | A + 2 |
 | OV-C4 | Floodgate | 1 | 3 | — | 0 | A + 2 |
@@ -181,7 +181,7 @@ Namen. Die deutschen Titel sind Lokalisierungsvorschläge.
 
 | Kennung | Titel | Typ | Besonderer Spielraum |
 | --- | --- | --- | --- |
-| OV-C1 | Priority Relay | Korp, Node, einzigartig | Vorhandenen Schutz für den gerade benötigten Rez aufgeben. |
+| OV-C1 | Helix R-4 | Korp, Node, einzigartig | Vorhandenen Schutz für den gerade benötigten Rez aufgeben. |
 | OV-C2 | Records Vault | Korp, Node, einzigartig | Unter einem HQ-Angriff die Hand austauschen, mit erneutem Ziehrisiko. |
 | OV-C3 | Argus | Korp, ICE: Sentry | Eine normale Gebühr in eine einmalige Trace-Drohung verwandeln. |
 | OV-C4 | Floodgate | Korp, Upgrade, einzigartig | Eine bestimmte Zugriffskarte teurer schützen und dafür den Dauerschutz verlieren. |
@@ -194,25 +194,22 @@ Namen. Die deutschen Titel sind Lokalisierungsvorschläge.
 | RL-R5 | Front Money | Runner, Ressource, einzigartig | Geld und Run in einer Aktion bündeln, gegen teure spätere Erholung. |
 | RL-R6 | Pit Crew | Runner, Ressource, einzigartig | Wartung verbilligen oder zwei Reparaturen zeitlich zusammenziehen. |
 
-## OV-C1 Priority Relay
+## OV-C1 Helix R-4
 
-**Deutscher Titelvorschlag:** Vorrangrelais.
+**Deutscher Titelvorschlag:** Helix R-4.
 
-**Herleitung und Effektbezug:** Priority bedeutet Vorrang, relay Relais.
-Die Bildidee orientiert sich an einer Vorrangschaltung: Ein weniger
+**Herleitung und Effektbezug:** Helix R-4 bezeichnet ein erfundenes Relaismodell.
+Seine Bildidee orientiert sich an einer Vorrangschaltung: Ein weniger
 wichtiger Verbraucher wird abgeschaltet, um den dringlichen zu versorgen.
 Im Spiel wird dafür vorhandenes ICE derezzt. Als greifbares Bauteil passt
 der Name zu einer Node. Die normale Economy ist eine spielerische
 Abstraktion ihrer Effizienz.
 [Technischer Bezug: Eaton, Lastabwurfrelais und Vorrangschaltung](https://www.eaton.com/content/dam/eaton/support/eaton-xpole-accessories-ca019015en-en-us.pdf).
 
-**Alternativen und Urteil:** Load Balancer bezeichnet im Netzwerkbereich
-vor allem die Verteilung von Verkehr. Hier ist das bewusste Abschalten
-der wichtige Preis. Load Shedding wäre sachlich nah, klingt jedoch eher
-nach einer Operation. Ich bevorzuge Priority Relay: ein vorstellbares
-Gerät mit zwei gut sprechbaren Wörtern. Vorrangrelais trägt dieses Bild
-präziser als die frühere Übersetzung Lastverteiler.
-[Begriff Load Balancing: IBM](https://www.ibm.com/think/topics/load-balancing).
+**Namenswahl:** Der Modellname gibt der Node eine eigene Geräteidentität.
+Die [aktuelle Namensherleitung](../../ui-designsets/maintenance-window/name-explanations.md)
+verbindet das Relais mit laufendem Ertrag und dem zeitweiligen Abschalten
+eines ICE zugunsten eines anderen Rezzes.
 
 **Preisbegründung:** Rez 3 bezahlt Economy und Notfalleingriff gemeinsam.
 Trash 3 hält die Quelle bezahlbar entfernbar. Zur Reparatur kommen
@@ -224,7 +221,7 @@ gegebenenfalls die normalen Rezkosten des zuvor abgeschalteten ICE.
 laufenden Runner-Run darf die Korp ein anderes betriebsbereites, gerezztes
 ICE auf einem anderen Fort derezzen. Die Rezkosten des gewählten ICE sinken um
 bis zu 4 Credits, jedoch höchstens um die gedruckten Rezkosten des
-derezzierten ICE und niemals unter 0. Priority Relay geht in Wartung.
+derezzierten ICE und niemals unter 0. Helix R-4 geht in Wartung.
 Es entstehen weder freie Credits noch ein später einzulösender Rabatt.
 
 **Reparatur:** Eine Aktion und 2 Credits. Das derezzte ICE muss davon
@@ -236,7 +233,7 @@ eigenen Economy-Quelle. Der Runner kann anschließend den geschwächten
 anderen Fort angreifen.
 
 **Abgrenzung:** Reserve Substation aus der ersten Kandidatengruppe hat
-einen endlichen Geldvorrat. Priority Relay verwertet dagegen bereits
+einen endlichen Geldvorrat. Helix R-4 verwertet dagegen bereits
 vorhandene, öffentlich bekannte Verteidigung. Government Contract und
 Olivia Salazar sind vorhandene Vergleichsachsen für Zweckfinanzierung
 und zeitweise aktive ICE.
@@ -404,7 +401,7 @@ Verteidiger. Es gibt eine klare Vorstellung einer lokalen Steueranlage.
 [Begriff switchyard: Merriam-Webster](https://www.merriam-webster.com/dictionary/switchyard).
 
 **Alternativen und Urteil:** Relay Hub wäre zu wenig eigenständig neben
-Priority Relay. Switchboard betont für mich eher Kommunikationsvermittlung.
+Helix R-4. Switchboard betont für mich eher Kommunikationsvermittlung.
 Switchyard bleibt die Empfehlung. Stellwerk ist eine freie deutsche
 Übertragung mit Eisenbahnbild; Schaltanlage wäre die wörtlichere
 technische Alternative. Für die anschauliche Umlenkung bevorzuge ich Stellwerk.
