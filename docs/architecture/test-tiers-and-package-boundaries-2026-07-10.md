@@ -231,6 +231,12 @@ Für KI-Checkpoints gelten zusätzlich folgende Fixture-Verträge:
   der residenten Planung einer inzwischen anders gewählten Aktion kombiniert
   werden. Zielwechsel müssen Parent, Step und Route konsistent neu binden;
   Engine-Legalität und Replay bleiben eigene Assertions.
+  Kleine aktuelle Builder halten den Grundzustand bei der Engine und setzen
+  die fachlichen Karten- und Ressourcenbedingungen ausdrücklich. Dadurch
+  müssen zusätzliche Pflichtfelder nicht in vollständigen alten Zuständen
+  nachgetragen werden. Bei erzwungenen Engine-Fenstern bleibt deren aktueller
+  Ausführungsursprung vom dauerhaften Parent im residenten Portfolio getrennt;
+  freiwilliger Zahlungssupport muss an dessen aktuelle Auswahl gebunden bleiben.
   Eine Bank-/Vollpfad-Finanzierungszusage wird zusätzlich bis zum tatsächlichen
   Zugriff ausgeführt. Eine passende Auszahlung und ein legaler Runstart
   belegen noch keine ausreichend sparsame Encounter-Ausführung. Tragbarer
