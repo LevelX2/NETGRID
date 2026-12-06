@@ -148,7 +148,7 @@ for (const commitOther of [true, false])
       git(source, "add", ".");
       git(source, "commit", "--quiet", "-m", "Other card integrated");
     }
-    const current = git(source, "rev-parse", "HEAD");
+    let current = git(source, "rev-parse", "HEAD");
     const approvalHash = "a".repeat(64);
     const production = {
       sourceRepository: source,
@@ -182,6 +182,28 @@ for (const commitOther of [true, false])
       }),
     );
     assert.equal(git(source, "rev-parse", "HEAD"), current);
+    if (!commitOther) {
+      writeFileSync(
+        path.join(source, "unrelated.md"),
+        "Neuer unabhängiger Arbeitsstand\n",
+      );
+      git(source, "add", "unrelated.md");
+      git(
+        source,
+        "commit",
+        "--quiet",
+        "--only",
+        "unrelated.md",
+        "-m",
+        "Other work progresses",
+      );
+      current = git(source, "rev-parse", "HEAD");
+      const progress = JSON.parse(
+        readFileSync(path.join(source, scenarioPath), "utf8"),
+      );
+      progress.scenarios.push({ id: "other-progress", coversCards: [2] });
+      writeFileSync(path.join(source, scenarioPath), JSON.stringify(progress));
+    }
     let heartbeats = 0;
     let materializationHeartbeats = 0;
     const heartbeat = setInterval(() => {
@@ -269,6 +291,17 @@ for (const commitOther of [true, false])
           .scenarios[0].coversCards,
         [1, 2, 3],
       );
+      assert.ok(
+        JSON.parse(
+          readFileSync(path.join(source, scenarioPath), "utf8"),
+        ).scenarios.some(
+          (entry: { id: string }) => entry.id === "other-progress",
+        ),
+      );
+      assert.equal(
+        readFileSync(path.join(source, "unrelated.md"), "utf8"),
+        "Neuer unabhängiger Arbeitsstand\n",
+      );
     }
     assert.equal(git(source, "diff", "--cached", "--name-only"), "");
   });
@@ -300,6 +333,7 @@ test("Echte Arbeitskopiekonflikte bleiben außerhalb von main, erhalten beide Ab
   const newManifest = "data/card-assets/runner-preps/cards.images.json";
   mkdirSync(path.dirname(path.join(source, manifest)), { recursive: true });
   writeFileSync(path.join(source, manifest), '{"revision":1}\n');
+  writeFileSync(path.join(source, "shared.ts"), "export const value = 1;\n");
   git(source, "add", ".");
   git(source, "commit", "--quiet", "-m", "Base");
   const head = git(source, "rev-parse", "HEAD");
@@ -363,11 +397,37 @@ test("Echte Arbeitskopiekonflikte bleiben außerhalb von main, erhalten beide Ab
   );
   assert.equal(git(source, "rev-parse", "HEAD"), head);
   assert.equal(readFileSync(path.join(source, "cards.ts"), "utf8"), foreign);
+  writeFileSync(
+    path.join(source, "cards.ts"),
+    foreign.replace("other", "changed"),
+  );
+  await assert.rejects(
+    () => integrateProductionCode(production, "resolution-fixture", () => {}),
+    { code: "PRODUCTION_SOURCE_INTEGRATION_CHANGED", message: /cards\.ts/ },
+  );
+  assert.equal(
+    readFileSync(path.join(candidate, "cards.ts"), "utf8"),
+    combined,
+  );
+  writeFileSync(path.join(source, "cards.ts"), foreign);
+  writeFileSync(path.join(source, "shared.ts"), "export const value = 2;\n");
+  git(
+    source,
+    "commit",
+    "--quiet",
+    "--only",
+    "shared.ts",
+    "-m",
+    "Unrelated source progress",
+  );
+  const advancedHead = git(source, "rev-parse", "HEAD");
+  writeFileSync(path.join(source, newManifest), '{"revision":4}\n');
+  writeFileSync(path.join(source, "late.ts"), "export const late = true;\n");
   let checked = false;
   await integrateProductionCode(production, "resolution-fixture", () => {}, {
     prepare: () => {},
     remove: () => {},
-    validate: async (copy) => {
+    validate: async (copy, proof) => {
       assert.equal(
         readFileSync(path.join(copy.workspace, "cards.ts"), "utf8"),
         combined,
@@ -380,8 +440,17 @@ test("Echte Arbeitskopiekonflikte bleiben außerhalb von main, erhalten beide Ab
       assert.equal(
         JSON.parse(readFileSync(path.join(copy.workspace, newManifest), "utf8"))
           .revision,
-        3,
+        4,
       );
+      assert.equal(
+        readFileSync(path.join(copy.workspace, "shared.ts"), "utf8"),
+        "export const value = 2;\n",
+      );
+      assert.equal(
+        readFileSync(path.join(copy.workspace, "late.ts"), "utf8"),
+        "export const late = true;\n",
+      );
+      assert.equal(proof.sourceHead, advancedHead);
       assert.equal(
         existsSync(
           path.join(copy.workspace, "data/card-assets/runner-preps/art.png"),
@@ -399,6 +468,7 @@ test("Echte Arbeitskopiekonflikte bleiben außerhalb von main, erhalten beide Ab
   assert.equal(sourceIntegrationContext(production), undefined);
   assert.equal(git(source, "show", `HEAD:${manifest}`), '{"revision":1}');
   assert.equal(git(source, "ls-files", newManifest), "");
+  assert.equal(git(source, "ls-files", "late.ts"), "");
   assert.equal(
     JSON.parse(readFileSync(path.join(source, manifest), "utf8")).revision,
     2,
