@@ -376,6 +376,22 @@ ergibt ×2, zwei Marker ergeben ×3. Der Tooltip erklärt die Wiederholung der
 eigenen Subroutinen und nennt die Gesamtzahl aus `effectiveRunQuote`, wenn
 sie vorliegt. Unter der gewerteten Korp-Agenda steht der Effekt der Wertung.
 
+Zusätzlich gewährte Run-Ende-Subroutinen erscheinen mit Subroutinensymbol und
+additiver Anzahl („+1“, „+2“) in derselben Badgefläche. Quelle, aktuelle
+Subroutinenpositionen und Wirkung im lokalisierten Tooltip stammen aus den
+attribuierten Subroutinen der `effectiveRunQuote`; die UI leitet keine
+Kartenbedingungen nach. Gleichartige Beiträge derselben Quellenkarte werden
+gezählt. So zeigt Betrieb auf Verschleiß je gewerteter Kopie einen Beitrag,
+unabhängig von der Verschleißmenge. Reparatur, Derezzen und Überlastung
+aktualisieren die Anzeige mit der Spieleransicht. Bereits über Serverbadges
+angezeigte Quellen binden ihre `sourceDefinitionId` und erscheinen nicht
+doppelt. Multiplikatoren wie Ice Transmutation bleiben getrennt. Verdeckte
+Karten, Vorschauen und Ablagezonen zeigen keinen solchen Zustandsbonus.
+`features/cards/AdditionalIceEndRunBadges.test.tsx` prüft die native
+Agenda- und Reparaturfolge, Stapelung, Kombinationen und DE/EN/FR aus beiden
+Spielersichten. Die gemeinsamen Tooltip-Auslöser unterstützen Zeigerkontakt,
+Tastaturfokus und Anheften.
+
 Während eines Runs verwendet die Kartenanzeige für bekanntes, gerezztes ICE
 an der aktuellen oder einer noch kommenden Position die `encounterStrength`
 aus seiner Engine-Quote `effectiveRunQuote`. Dadurch erscheinen auch
