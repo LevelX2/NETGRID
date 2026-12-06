@@ -1064,7 +1064,11 @@ Statdaten einzulesen. Zusätzliche Quellen außerhalb des Auftrags werden nicht
 übernommen.
 
 Vor der Veröffentlichung laufen alle angegebenen fokussierten Prüfungen auf
-der tatsächlichen Zusammenführung. Eine zusätzliche Wiederholung auf einem
+der tatsächlichen Zusammenführung. Unmittelbar vor Testbeginn werden
+Quellcommit und tatsächlicher Arbeitsquellbaum nochmals gebunden geprüft.
+Quellenänderungen während der Vorbereitung lösen bereits an dieser Stelle
+eine neue Zusammenführung aus. Die Prüfungen beginnen auf dem aktuellen Stand.
+Eine zusätzliche Wiederholung auf einem
 anderen Autorenstand ersetzt diese Prüfung nicht. Fehlgeschlagene Prüfungen
 verhindern jede Übernahme; fortgeschriebene Quellen werden erneut zusammengeführt
 und geprüft. Das Produktionsergebnis bindet den tatsächlichen Prüfstand
