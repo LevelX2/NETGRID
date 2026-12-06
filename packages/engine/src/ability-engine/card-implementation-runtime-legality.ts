@@ -1,4 +1,7 @@
-import { quoteAdvancementDistribution } from "../mechanics/advancement-distribution";
+import {
+  advancementSourceContext,
+  quoteAdvancementDistribution,
+} from "../mechanics/advancement-distribution";
 import type {
   CardDefinition,
   CardInstanceId,
@@ -23,6 +26,7 @@ import type {
   OnPlayCardAbilityImplementation,
 } from "./definition-types";
 import { currentEncounterIceStrengthTarget } from "./encounter-ice-strength";
+import { selectableOnPlayBindings } from "./on-play-ability-selection";
 import { iceCounterTargets } from "./installed-ice-counters";
 
 export function canResolveOnPlayCardImplementationAbility(
@@ -144,7 +148,13 @@ export function canResolveActivatedCardImplementationAbility(
   );
   return ability.effects.every((effect) => {
     if (effect.kind === "distribute_advancement_counters")
-      return quoteAdvancementDistribution(state, effect).placements.length > 0;
+      return (
+        quoteAdvancementDistribution(
+          state,
+          effect,
+          advancementSourceContext(state, sourceCardId),
+        ).placements.length > 0
+      );
     if (effect.kind === "install_hq_upgrades_same_fort_then_draw") {
       if (!deps.canStartHqUpgradeInstall || !sourceCardId)
         throw Error("hq_upgrade_install_legality_owner_missing");
@@ -273,6 +283,11 @@ export function canPlayPrintedCostOnPlayImplementation(
   state: GameState,
   definition: CardDefinition,
 ): boolean {
+  const modes = selectableOnPlayBindings(definition);
+  if (modes)
+    return modes.some(({ ability }) =>
+      canResolveOnPlayCardImplementationAbility(deps, state, ability),
+    );
   const ability = printedCostOnPlayImplementation(definition);
   return ability
     ? canResolveOnPlayCardImplementationAbility(deps, state, ability)

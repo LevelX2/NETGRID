@@ -65,6 +65,10 @@ yarn-error.log*
 
 docs/source/PrivateScans/
 /docs/Berichte/
+/studio/runtime/
+/studio/data/
+/studio/logs/
+/studio/cache/
 
 .DS_Store
 Thumbs.db

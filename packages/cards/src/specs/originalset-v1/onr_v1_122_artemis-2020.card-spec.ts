@@ -11,7 +11,14 @@ export const cardSpec = {
   text: {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
-      "Provides +2 MU. Put [2] from the bank on Artemis 2020 when it is installed. Use these bits only to pay for using icebreakers during runs. If you use any of these bits, replace them from the bank at the start of your next turn. Only one deck can be in play at a time. Trash any older decks.",
+      "Provides +2 MU.\n\nPut [2] from the bank on Artemis 2020 when it is installed. Use these bits only to pay for using icebreakers during runs. If you use any of these bits, replace them from the bank at the start of your next turn.\n\n(Only one deck can be in play at a time. Trash any older decks.)",
+    localizations: {
+      de: {
+        title: "Artemis 2020",
+        rulesText:
+          "+2 MU.\n\nLege beim Installieren [2] aus der Bank auf Artemis 2020. Nutze sie nur für Icebreaker während Runs. Verwendete Credits werden zu Beginn deines nächsten Zuges aufgefüllt.\n\n(Es darf nur ein Deck im Spiel sein. Trashe alle älteren Decks.)",
+      },
+    },
   },
   rules: {
     schemaVersion: "card-rules-v1",

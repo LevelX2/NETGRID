@@ -17,7 +17,7 @@ Das Set soll zunehmend selbst eine breite Abdeckung der üblichen Funktionen
 bieten, besonders verlässliche Finanzierung auf beiden Seiten. Die 32 zusätzlichen
 Karten der beauftragten Ergänzungsrunde sind freigegeben
 und umgesetzt. Zusätzlich sind die drei beauftragten Karten zur beschleunigten
-Entwicklung umgesetzt: Parallelfreigabe, Prototypenwerk und Vorfertigungslinie. Daraus
+Entwicklung umgesetzt: Ein Stempel reicht, Kern & Söhne und Linie Neun. Daraus
 folgt kein Auftrag für weitere Karten.
 
 Die strukturierte Zielvorgabe gehört zu diesem Setbrief. Der Controller
@@ -31,8 +31,9 @@ einzelne Agentenaufträge und Browserbefehle überschreiben sie nicht.
 - Der bisherige Grundausbau mit ungefähr **60 unterschiedlichen Karten**
   und Spielraum **50 bis 70** ist mit **65 implementierten Karten** erreicht:
   32 Korp- und 33 Runnerkarten. Mit den 32 inzwischen freigegebenen und
-  umgesetzten Ergänzungen sowie Parallelfreigabe, Prototypenwerk und
-  Vorfertigungslinie umfasst das Set jetzt **100 Karten**. Der
+  umgesetzten Ergänzungen sowie Ein Stempel reicht, Kern & Söhne und
+  Linie Neun erreichte das Set 100 Karten. Sieben weitere einzeln beauftragte
+  Karten ergänzen den aktuellen Bestand auf **107 Karten**. Der
   generierte CardSpec-Importindex führt den tatsächlichen Bestand.
 - Das Set wird gemeinsam mit **Originalset, Proteus und Classic** betrachtet
   und ausbalanciert. Die üblichen Deckregeln bleiben bestehen.
@@ -80,7 +81,7 @@ allgemein verfügbare Finanzierung.
 
 Der Bestand enthält mit Sicherheit zahlt sich aus, Rechenzeit zu vermieten,
 Nur eine Kleinigkeit und Lena zahlt pünktlich zusätzliche Geldquellen.
-Für den nächsten Ausfall finanziert ausschließlich normale Wartung.
+Koffer für alle Fälle finanziert ausschließlich normale Wartung.
 Werte, Auslöser, Kosten und Einschränkungen führen die jeweiligen CardSpecs.
 
 Ein fester Transfer von zwei gegnerischen Credits verlangt vor der Zahlung
@@ -115,7 +116,7 @@ Punkte konkretisiert:
 | Bereich            | Festlegung für Maintenance Window                                                             |
 | ------------------ | --------------------------------------------------------------------------------------------- |
 | Setrolle und Pool  | Erweiterung für Originalset, Proteus und Classic.                                             |
-| Umfang             | 97 regulär implementierte Karten; keine weitere Ausbaurunde beauftragt.                       |
+| Umfang             | 107 regulär implementierte Karten; keine weitere Ausbaurunde beauftragt.                      |
 | Zielgruppe         | Erfahrene NETGRID-Spieler; einzelne anspruchsvollere Wechselwirkungen erwünscht.              |
 | Prägende Karten    | Drei bis vier Karten mit neuen, innovativen Deckideen und spürbarer Stärke.                   |
 | Raritätsmischung   | Arbeitsgerüst 3:2:2; begründete Anpassung an die Setfunktion möglich.                         |
@@ -150,14 +151,14 @@ beschreiben die heutige Kalibrierstation nicht.
   oder gemeinsame Zugbegrenzung. Name, Rez 2 und Trash 3 bleiben erhalten.
 - **Sicherheitszone (626):** stapelbares örtliches Upgrade ohne Region,
   Rez 3 und Trash 3. Den genauen Schutzumfang führt die CardSpec.
-- **Anlaufreserve (656):** endlicher Wertungsvorrat mit automatischem
+- **Auf Abruf (656):** endlicher Wertungsvorrat mit automatischem
   Pflichtverbrauch für ICE-Rezkosten vor freiwilligen Quellen, ältere
   Wertung zuerst. Reservestation bleibt ein freiwilliger endlicher Vorrat.
 - **Wir nennen das Effizienz (638):** Wertungscredits und zwei Credits beim ersten
   eigenen Überlastungsereignis je Seitenzug und gewerteter Kopie; Reparatur,
   Wiederholung oder fremde Karten setzen die Grenze nicht zurück.
-- **Schichtplaner (683), Systempflege (684), Indexmanipulation (685),
-  Polymorph (686) und Störenfried (687):** gehören bereits zum Grundbestand
+- **Tessa Ried, Disposition (683), Einmal durchwischen (684), In dieser Reihenfolge (685),
+  Narkose (686) und Störenfried (687):** gehören bereits zum Grundbestand
   und gehören zum Grundbestand. Ihre aktuellen
   Neuordnungs-, Bereinigungs-, Überlastungs- beziehungsweise Virusregeln
   stammen aus den jeweiligen CardSpecs.
@@ -248,6 +249,14 @@ Namen sollen zum Kartentyp passen und gemeinsam eine glaubwürdige technische
 und metaphorische Welt ergeben. Sie müssen weder gleich klingen noch die Mechanik erklären.
 Motivfamilien können Orientierung geben; Variationen sind ausdrücklich erwünscht.
 
+Die [verbindliche Namenssystematik](../../knowledge/naming-and-evidence.md#verbindliche-namenspalette-neuer-sets)
+verbindet hier technische Motive mit eigenen Marken und Produktmodellen,
+Softwarepaketen, konkreten Personen und Orten sowie kurzen Aussprüchen.
+Namen entstehen aus der Funktion und einer Vorstellung der Karte in der
+Spielwelt; ihre Formen ergänzen sich im gesamten Set. Gute bestehende
+Metaphern wie Flechtwerk bleiben erhalten. Die aktuellen CardSpecs führen
+die ausgewählten DE-/EN-Titel.
+
 Die deutsche und englische Fassung drücken dieselbe Regel aus, einschließlich
 Zahlen, Kosten, Timing, Zielen und Grenzen. Eine fehlende Fassung bleibt
 sichtbar offen. Die spätere Spielanzeige soll der gewählten Oberflächensprache
@@ -263,14 +272,14 @@ Dies ist eine Gestaltungsrichtung, keine zusätzliche Freigabe neuer Bilder.
 Der Nutzerauftrag vom 02.12.2026 ergänzt die Bildrichtung: Die bisher mehrfach
 ähnlich gezeigte kurzhaarige Frau in violetter Arbeitskleidung wird nicht als
 wiederkehrende Hauptfigur fortgeführt. Personenmotive variieren bewusst ihre
-Figuren. Bei Lichtbogenlampe, Phantomsender, Pufferkern, Aktentresor,
+Figuren. Bei Lichtbogenlampe, Phantomsender, Aster B-3, Aktentresor,
 Reservestation und Stellwerk bleibt der charakteristische Gegenstand klar
 erkennbar; diese Überarbeitung kommt ohne Personen aus. Zusammenhalt
 entsteht durch Bildsprache und Welt, nicht durch dieselbe Person auf vielen
 Karten.
 
 Die angenommene Kombination lässt unterschiedliche Motivgrößen und
-Farbstimmungen nebeneinander zu. Phantomsender und Pufferkern zeigen ihre
+Farbstimmungen nebeneinander zu. Phantomsender und Aster B-3 zeigen ihre
 vertrauten Geräte etwas kleiner mit wenigen passenden Randdetails;
 Schieferblau und kühles Licht beziehungsweise Bordeaux und warmes
 Werkbanklicht unterscheiden die Varianten. Die übrigen Geräteporträts

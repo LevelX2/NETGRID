@@ -1,4 +1,5 @@
 import type { CardInstanceId, GameState, LegalAction } from "@netgrid/shared";
+import { withHostedCreditReservePreparation } from "../economy/hosted-credit-reserve-quote";
 import { quoteCorpRootRezCost } from "../payment";
 import {
   corpRootRezCreditOutcomeQuotePayload,
@@ -45,5 +46,5 @@ export function buildCorpRootRezAction(
       ...action.payload,
       rootRezIceInstallCostQuoteJson: JSON.stringify(install),
     };
-  return action;
+  return withHostedCreditReservePreparation(state, action);
 }

@@ -2,6 +2,7 @@ import { afterEach, describe, expect, it } from "vitest";
 import {
   applyAction,
   createGameAfterSetup,
+  getLegalActions,
   validateGameState,
 } from "@netgrid/engine";
 import { ORIGINALSET_DEFAULT_DECKS } from "@netgrid/shared";
@@ -21,15 +22,22 @@ function board(credits: number) {
     { id: 560, quantity: 5 },
     { id: 573, quantity: 1 },
   ];
-  const state = createGameAfterSetup({
+  let state = createGameAfterSetup({
     seed: "exposed-hq-start-run-redirect",
     runnerDeck: ORIGINALSET_DEFAULT_DECKS.runner,
     corpDeck: { ...ORIGINALSET_DEFAULT_DECKS.corp, cards },
   });
-  state.activeSide = "corp";
-  state.phase = "corp_action_phase";
-  state.timingPoint = "corp_action.main";
-  state.turnSerial = 6;
+  const draw = getLegalActions(state, "corp").find(
+    (action) => action.type === "mandatory_draw",
+  )!;
+  const drawn = applyAction(state, {
+    matchId: state.matchId,
+    side: "corp",
+    actionId: draw.actionId,
+    clientKnownStateVersion: state.stateVersion,
+  });
+  if (!drawn.ok) throw Error(drawn.error.message);
+  state = drawn.state;
   state.corp.clicks = 1;
   state.corp.credits = credits;
   const agendas = Object.values(state.cardInstances).filter(

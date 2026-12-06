@@ -210,14 +210,22 @@ export function useCatalogWorkspace({
     ],
     [playerView, runOutcomeCardId, selectedDetailId],
   );
-  const { cardDetailsById: catalogDetailsById, failedDetailIds } =
-    useCatalogDetails(detailCardIds);
+  const {
+    cardDetailsById: catalogDetailsById,
+    failedDetailIds,
+    requestCardDetail,
+  } = useCatalogDetails(detailCardIds);
+  const catalogDetailRequests = useMemo(
+    () => ({ failedDetailIds, requestCardDetail }),
+    [failedDetailIds, requestCardDetail],
+  );
 
   return {
     presentationCards,
     presentationIndexStatus,
     catalogCardPresentationsById,
     catalogDetailsById,
+    catalogDetailRequests,
     deckCatalogCards:
       deckCatalog?.status === "ready"
         ? deckCatalog.data.cards

@@ -1,5 +1,4 @@
 import { actionMatchesCurrentDecision } from "../../actions/current-legal-action";
-import { runnerRunPathCreditBudgetAfterEncounter } from "../../run-analysis/visible-run-credit-budget";
 import { nonNegativeActionCreditCost } from "../../runtime/action-cost";
 import { breakSubroutineIndexesForAction } from "../../runtime/subroutine-indexes";
 import { currentEncounterRequiresDamagePreservingBreak } from "../../runtime/current-encounter-damage";
@@ -14,20 +13,21 @@ import {
   currentEncounterCompleteSubroutineIndexes,
 } from "../../runtime/current-encounter";
 import {
-  runnerEncounterCreditBudgetForInput,
-  spendRunnerEncounterActionCost,
-} from "../../runtime/runner-encounter-credit-budget";
-import { runnerRigAfterEncounter } from "../../runtime/runner-rig-after-encounter";
-import { isVisibleHardEndRunSubroutine } from "../../run-analysis/visible-subroutine-semantics";
+  isVisibleHardEndRunSubroutine,
+  isVisiblePayEndRunSubroutine,
+} from "../../run-analysis/visible-subroutine-semantics";
+import { quoteEncounterAfterFixedPayment } from "./run-window-pure-etr-economics";
 
-/** Quote optional damage prevention together with every payable current ETR.
+/** Quote optional damage prevention together with every current ETR payment.
  * The run owner then checks its bound reserve; this service never selects a route.
  */
-export function optionalDamageBreakContinuationPayments(
+export function optionalDamageBreakContinuationQuote(
   input: AiDecisionInput,
   action: LegalAction,
   requiredHandFloor?: number,
-): RunnerRunContinuationPayment[] {
+):
+  | { payments: RunnerRunContinuationPayment[]; fundingGap: number }
+  | undefined {
   if (
     input.playerView.run?.phase !== "encounter_ice" ||
     !actionMatchesCurrentDecision(input, action) ||
@@ -38,12 +38,12 @@ export function optionalDamageBreakContinuationPayments(
     currentEncounterRequiresDamagePreservingBreak(input, requiredHandFloor) ||
     currentEncounterMitigationForAction(input, action, requiredHandFloor)
   )
-    return [];
+    return undefined;
   const ice = currentEncounteredIceCard(input);
-  if (!ice?.effectiveRunQuote) return [];
+  if (!ice?.effectiveRunQuote) return undefined;
   const quote = ice.effectiveRunQuote;
   const unbroken = currentEncounterCompleteSubroutineIndexes(input);
-  if (!unbroken) return [];
+  if (!unbroken) return undefined;
   const targets = breakSubroutineIndexesForAction(action);
   const optionalDamage = (index: number) => {
     const subroutine = quote.subroutines[index];
@@ -66,19 +66,20 @@ export function optionalDamageBreakContinuationPayments(
     !targets.size ||
     [...targets].some((i) => !unbroken.has(i) || !optionalDamage(i))
   )
-    return [];
+    return undefined;
   if (
     [...unbroken].some(
       (i) =>
         !optionalDamage(i) &&
-        !isVisibleHardEndRunSubroutine(quote.subroutines[i]!),
+        !isVisibleHardEndRunSubroutine(quote.subroutines[i]!) &&
+        !isVisiblePayEndRunSubroutine(quote.subroutines[i]!),
     )
   )
-    return [];
+    return undefined;
   const sourceBreaker = input.playerView.own.rig?.find(
     (c) => c.instanceId === action.source,
   );
-  if (!sourceBreaker) return [];
+  if (!sourceBreaker) return undefined;
   const optionalCost = creditsToBreakVisibleSubroutinesWithBreaker(
     sourceBreaker,
     { ...ice, strength: quote.effectiveStrength },
@@ -95,36 +96,28 @@ export function optionalDamageBreakContinuationPayments(
     optionalCost.futureClicksLost ||
     optionalCost.cost !== nonNegativeActionCreditCost(action)
   )
-    return [];
-  const initial = spendRunnerEncounterActionCost({
-    input,
-    action,
-    budget: runnerEncounterCreditBudgetForInput(input),
-    cost: nonNegativeActionCreditCost(action),
-  });
-  if (!initial.affordable) return [];
+    return undefined;
   const remaining = new Set(
-    [...unbroken].filter(
-      (i) =>
-        !targets.has(i) && isVisibleHardEndRunSubroutine(quote.subroutines[i]!),
-    ),
+    [...unbroken].filter((i) => !targets.has(i) && !optionalDamage(i)),
   );
-  const alternatives = input.legalActions.flatMap<
-    | { uncertified: true }
-    | { uncertified: false; candidate: LegalAction; indexes: Set<number> }
-  >((candidate) => {
-    if (!actionMatchesCurrentDecision(input, candidate) || candidate.type !== "break_subroutine") return [];
+  const uncertifiedAlternative = input.legalActions.some((candidate) => {
+    if (
+      !actionMatchesCurrentDecision(input, candidate) ||
+      candidate.type !== "break_subroutine"
+    )
+      return false;
     const indexes = breakSubroutineIndexesForAction(candidate);
-    if (!indexes.size || [...indexes].some((i) => !remaining.has(i))) return [];
+    if (!indexes.size || [...indexes].some((i) => !remaining.has(i)))
+      return false;
     if (
       candidate.choiceRequirements?.length ||
       candidate.payload?.runnerCostPenaltySupportContinuation === true
     )
-      return [{ uncertified: true as const }];
+      return true;
     const breaker = input.playerView.own.rig?.find(
       (c) => c.instanceId === candidate.source,
     );
-    if (!breaker) return [{ uncertified: true as const }];
+    if (!breaker) return true;
     const costs = creditsToBreakVisibleSubroutinesWithBreaker(
       breaker,
       { ...ice, strength: quote.effectiveStrength },
@@ -141,57 +134,20 @@ export function optionalDamageBreakContinuationPayments(
       costs.futureClicksLost ||
       costs.cost !== nonNegativeActionCreditCost(candidate)
     )
-      return [{ uncertified: true as const }];
-    return [{ uncertified: false as const, candidate, indexes }];
+      return true;
+    return false;
   });
-  if (alternatives.some((a) => a.uncertified)) return [];
-  const pending = [
-    {
-      remaining,
-      budget: initial.budget,
-      cost: nonNegativeActionCreditCost(action),
-    },
-  ];
-  const visited = new Set<string>();
-  const results: RunnerRunContinuationPayment[] = [];
-  while (pending.length) {
-    const state = pending.pop()!;
-    const key = JSON.stringify([
-      [...state.remaining].sort((a, b) => a - b),
-      state.budget,
-    ]);
-    if (visited.has(key)) continue;
-    visited.add(key);
-    if (!state.remaining.size) {
-      results.push({
-        cost: state.cost,
-        rig: runnerRigAfterEncounter(input.playerView.own.rig ?? []),
-        budget: runnerRunPathCreditBudgetAfterEncounter(state.budget),
-      });
-      continue;
-    }
-    for (const alternative of alternatives) {
-      if (
-        alternative.uncertified ||
-        [...alternative.indexes].some((i) => !state.remaining.has(i))
-      )
-        continue;
-      const cost = nonNegativeActionCreditCost(alternative.candidate);
-      const payment = spendRunnerEncounterActionCost({
-        input,
-        action: alternative.candidate,
-        budget: state.budget,
-        cost,
-      });
-      if (!payment.affordable) continue;
-      pending.push({
-        remaining: new Set(
-          [...state.remaining].filter((i) => !alternative.indexes.has(i)),
-        ),
-        budget: payment.budget,
-        cost: state.cost + cost,
-      });
-    }
-  }
-  return results;
+  if (uncertifiedAlternative) return undefined;
+  // The same fixed-payment quote already used for mixed hard/pay ETR
+  // encounters prices all later resolution groups and preserves the exact
+  // payment ledger and breaker state at the encounter boundary.
+  const payment = quoteEncounterAfterFixedPayment(
+    input,
+    action,
+    new Set([...unbroken].filter((i) => optionalDamage(i))),
+  );
+  if (!payment) return undefined;
+  return payment.kind === "funded"
+    ? { payments: [payment.payment], fundingGap: 0 }
+    : { payments: [], fundingGap: payment.creditGap };
 }

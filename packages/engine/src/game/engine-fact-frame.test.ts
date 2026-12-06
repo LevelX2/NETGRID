@@ -1,0 +1,107 @@
+import { expect, it } from "vitest";
+import {
+  applyAction,
+  createGameAfterSetup,
+  getLegalActions,
+  getPlayerView,
+  withEngineFactFrame,
+} from "../index";
+import { DEMO_DECKS, type GameState } from "@netgrid/shared";
+import {
+  invalidateEngineFactFrame,
+  readEngineFactInFrame,
+} from "./engine-fact-frame";
+
+function mainState(): GameState {
+  let state = createGameAfterSetup({
+    seed: "native-fact-frame",
+    corpDeck: {
+      ...DEMO_DECKS.demo_corp_001,
+      cards: [{ id: 406, quantity: 40 }],
+    },
+  });
+  state.corp.credits = 20;
+  for (const type of ["mandatory_draw", "install_card"] as const) {
+    const action = getLegalActions(state, "corp").find(
+      (offered) => offered.type === type,
+    )!;
+    const result = applyAction(state, {
+      matchId: state.matchId,
+      side: "corp",
+      actionId: action.actionId,
+      clientKnownStateVersion: state.stateVersion,
+    });
+    if (!result.ok) throw new Error(result.error.message);
+    state = result.state;
+  }
+  return state;
+}
+
+it("keeps native payments fresh even when a caller changes funding without changing StateVersion", () => {
+  const state = mainState();
+  withEngineFactFrame(() => {
+    const advance = getLegalActions(state, "corp").find(
+      (action) => action.type === "advance_card",
+    )!;
+    expect(advance).toBeDefined();
+    expect(getPlayerView(state, "corp").own.credits).toBe(20);
+    state.corp.credits = 0;
+    expect(getPlayerView(state, "corp").own.credits).toBe(0);
+    expect(
+      getLegalActions(state, "corp").some(
+        (action) => action.type === "advance_card",
+      ),
+    ).toBe(false);
+    expect(
+      applyAction(state, {
+        matchId: state.matchId,
+        side: "corp",
+        actionId: advance.actionId,
+        clientKnownStateVersion: state.stateVersion,
+      }).ok,
+    ).toBe(false);
+  });
+});
+
+it("isolates cached offers and views from caller edits and keeps both player sides distinct", () => {
+  const state = mainState();
+  const expectedCorp = getPlayerView(state, "corp", { publicEventLimit: 0 });
+  const expectedRunner = getPlayerView(state, "runner", {
+    publicEventLimit: 0,
+  });
+  withEngineFactFrame(() => {
+    const actions = getLegalActions(state, "corp");
+    actions[0]!.label = "caller edit";
+    expect(getLegalActions(state, "corp")[0]!.label).not.toBe("caller edit");
+    const view = getPlayerView(state, "corp", { publicEventLimit: 0 });
+    view.own.credits = 999;
+    expect(getPlayerView(state, "corp", { publicEventLimit: 0 })).toEqual(
+      expectedCorp,
+    );
+    expect(getPlayerView(state, "runner", { publicEventLimit: 0 })).toEqual(
+      expectedRunner,
+    );
+    expect(expectedRunner.opponent).not.toHaveProperty("gripOrHq");
+    expect(() =>
+      getPlayerView(state, "corp", {
+        publicEventLimit: null as unknown as number,
+      }),
+    ).toThrow(/public event limit/);
+  });
+});
+
+it("releases facts after each synchronous frame and invalidates a changed native host", () => {
+  const state = mainState();
+  let calls = 0;
+  const read = () =>
+    readEngineFactInFrame(state, "fixture", () => ({
+      nativeRevision: ++calls,
+    }));
+  withEngineFactFrame(() => {
+    expect(read().nativeRevision).toBe(1);
+    expect(read().nativeRevision).toBe(1);
+    invalidateEngineFactFrame();
+    expect(read().nativeRevision).toBe(2);
+  });
+  withEngineFactFrame(() => expect(read().nativeRevision).toBe(3));
+});

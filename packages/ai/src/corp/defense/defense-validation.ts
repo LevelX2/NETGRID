@@ -607,6 +607,7 @@ export function genericDefensePhase(
     value === "install_defense_support" ||
     value === "prepare_access_protection" ||
     value === "resolve_install_targets" ||
+    value === "resolve_trace_boost" ||
     value === "resolve_rez_subtype" ||
     value === "resolve_encounter_augmentation" ||
     value === "resolve_root_to_hq" ||
@@ -703,7 +704,8 @@ export function validKnownInstallProjection(
     validExactProbability(afterProtection.runnerAccessSuccessProbability) &&
     knownNonNegativeInteger(projection.installCredits) &&
     knownNonNegativeInteger(projection.installClicks) &&
-    projection.installCostSource === "legal_action_agreed_projection" &&
+    (projection.installCostSource === "legal_action_agreed_projection" ||
+      projection.installCostSource === "engine_choice_agreed_projection") &&
     Array.isArray(projection.selectedRezCosts) &&
     projection.selectedRezCosts.every((selected) => {
       if (!selected || typeof selected !== "object") return false;
@@ -1504,6 +1506,7 @@ function validDefenseChoiceResolution(
           r,
           new Set([
             "kind",
+            "paidCredits",
             "choiceId",
             "choiceSource",
             "sourceStateVersion",
@@ -1513,6 +1516,7 @@ function validDefenseChoiceResolution(
           ]),
         ) &&
         r.kind === "root_to_hq" &&
+        knownNonNegativeInteger(r.paidCredits) &&
         r.choiceSource === "successful_run.corp_root_to_hq" &&
         [r.choiceId, r.sourceCardId].every(nonEmptyString) &&
         isRunId(r.runId) &&
@@ -1547,6 +1551,32 @@ function validDefenseChoiceResolution(
         isRunId(r.runId) &&
         (r.selectedOptionId === "use" || r.selectedOptionId === "decline") &&
         knownNonNegativeInteger(r.sourceStateVersion) &&
+        Array.isArray(signal.actionIds) &&
+        signal.actionIds.length === 1
+      );
+    }
+    case "resolve_trace_boost": {
+      const r = defenseRecord(resolution);
+      return (
+        !!r &&
+        hasOnlyKeys(
+          r,
+          new Set([
+            "kind",
+            "choiceId",
+            "choiceSource",
+            "sourceStateVersion",
+            "sourceCardId",
+            "traceId",
+            "selectedOptionId",
+          ]),
+        ) &&
+        r.kind === "trace_boost" &&
+        isTraceId(r.traceId) &&
+        r.choiceSource === `trace_start_boost:${r.traceId}` &&
+        [r.choiceId, r.sourceCardId].every(nonEmptyString) &&
+        knownNonNegativeInteger(r.sourceStateVersion) &&
+        (r.selectedOptionId === "boost" || r.selectedOptionId === "pass") &&
         Array.isArray(signal.actionIds) &&
         signal.actionIds.length === 1
       );
@@ -1645,23 +1675,55 @@ function validDefenseChoiceResolution(
       const resolution = defenseRecord(signal.choiceResolution);
       if (resolution?.kind === "start_run_ice_strength") {
         const target = defenseRecord(resolution.target);
-        return hasOnlyKeys(resolution, new Set([
-          "kind", "choiceId", "sourceStateVersion", "runId", "originalServerId", "selectedOptionId", "target",
-        ])) && nonEmptyString(resolution.choiceId) &&
-          knownNonNegativeInteger(resolution.sourceStateVersion) && isRunId(resolution.runId) &&
+        return (
+          hasOnlyKeys(
+            resolution,
+            new Set([
+              "kind",
+              "choiceId",
+              "sourceStateVersion",
+              "runId",
+              "originalServerId",
+              "selectedOptionId",
+              "target",
+            ]),
+          ) &&
+          nonEmptyString(resolution.choiceId) &&
+          knownNonNegativeInteger(resolution.sourceStateVersion) &&
+          isRunId(resolution.runId) &&
           nonEmptyString(resolution.originalServerId) &&
-          Array.isArray(signal.actionIds) && signal.actionIds.length === 1 &&
-          nonEmptyString(signal.actionIds[0]) && target !== undefined &&
-          hasOnlyKeys(target, new Set([
-            "sourceCardInstanceId", "sourceDefinitionId", "sourceIcePosition", "targetServerId", "targetCardIds", "targetIceCount", "strengthBonus",
-          ])) && nonEmptyString(target.sourceCardInstanceId) && isCardDefinitionId(target.sourceDefinitionId) &&
+          Array.isArray(signal.actionIds) &&
+          signal.actionIds.length === 1 &&
+          nonEmptyString(signal.actionIds[0]) &&
+          target !== undefined &&
+          hasOnlyKeys(
+            target,
+            new Set([
+              "sourceCardInstanceId",
+              "sourceDefinitionId",
+              "sourceIcePosition",
+              "targetServerId",
+              "targetCardIds",
+              "targetIceCount",
+              "strengthBonus",
+            ]),
+          ) &&
+          nonEmptyString(target.sourceCardInstanceId) &&
+          isCardDefinitionId(target.sourceDefinitionId) &&
           knownNonNegativeInteger(target.sourceIcePosition) &&
-          target.targetServerId === resolution.originalServerId && signal.serverId === target.targetServerId &&
-          nonEmptyString(target.targetCardIds) && knownNonNegativeInteger(target.targetIceCount) &&
-          target.targetIceCount > 0 && target.targetCardIds.split(",").length === target.targetIceCount &&
-          knownNonNegativeInteger(target.strengthBonus) && target.strengthBonus > 0 &&
+          target.targetServerId === resolution.originalServerId &&
+          signal.serverId === target.targetServerId &&
+          nonEmptyString(target.targetCardIds) &&
+          knownNonNegativeInteger(target.targetIceCount) &&
+          target.targetIceCount > 0 &&
+          target.targetCardIds.split(",").length === target.targetIceCount &&
+          knownNonNegativeInteger(target.strengthBonus) &&
+          target.strengthBonus > 0 &&
           nonEmptyString(resolution.selectedOptionId) &&
-          resolution.selectedOptionId.startsWith(`ice_strength_${target.sourceCardInstanceId}_`);
+          resolution.selectedOptionId.startsWith(
+            `ice_strength_${target.sourceCardInstanceId}_`,
+          )
+        );
       }
       if (resolution?.kind === "start_run_ice_move") {
         const target = defenseRecord(resolution.target);
@@ -1726,7 +1788,9 @@ function validDefenseChoiceResolution(
               target.exchangedIceInstanceId !== target.iceInstanceId &&
               isCardDefinitionId(target.exchangedIceDefinitionId) &&
               knownNonNegativeInteger(target.sourceRootPosition) &&
-              resolution.selectedOptionId.endsWith(`_${target.iceInstanceId}_${target.exchangedIceInstanceId}`))
+              resolution.selectedOptionId.endsWith(
+                `_${target.iceInstanceId}_${target.exchangedIceInstanceId}`,
+              ))
         );
       }
       if (resolution?.kind === "start_run_redirect") {

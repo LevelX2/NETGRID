@@ -151,6 +151,76 @@ vom Aktivierungszustand installierter Karten behandelt. Führende Regelquelle
 ist `docs/source/Netrunner Errata 1.70.md`; CardSpec und die Node-Access-
 Regressionen sichern die Ausführung ab.
 
+## Zugriffsbedingte Runsperre bis Zugende
+
+Der deklarative Schritt `prohibit_accessed_fort_runs_until_turn_end` bindet
+das tatsächlich zugegriffene `breach.serverId`, die Quelleninstanz und
+-definition, den Zugriffseffektindex sowie den aktuellen `turnSerial`.
+Der gemeinsame Access-Executor erzeugt ihn erst nach dem tatsächlichen
+Zugriff. Zugriffszonen und `installedSourceActivation` bleiben unabhängige
+Parameter des vorhandenen `on_access`-Vertrags; bloßes Expose löst nichts aus.
+
+Der Mutationsowner `run/server-run-start-restrictions.ts` hält die aufgelöste
+Wirkung unabhängig vom späteren Ort oder Aktivierungszustand der Quelle.
+`evaluateRunStartEligibility` und `assertRunStartEligible` verwenden dieselbe
+Sperre für Standardaktionen, Run-Ereignisse und aktivierte Runfähigkeiten,
+einschließlich bezahlter Fortsetzungen. Der laufende Run und weitere Zugriffe
+seiner Queue bleiben erhalten. Beide Zugstartowner entfernen die Wirkung beim
+Zugwechsel; der Zonenowner entfernt Bindungen an endgültig verschwundene
+Remotes, damit eine später wiederverwendete Fort-ID die Sperre nicht erbt.
+
+`prohibit_server_run` veröffentlicht erst nach dem Zugriff Quelle, Fort und
+Dauer mit einer nativen Effekt-ID. Fortstatus und Chronik zeigen dieselben
+Fakten. Eine verdeckte HQ-/R&D-Instanzkennung wird dabei weder im Status noch
+im aufgelösten Effekt veröffentlicht. Die intern gebundene Definition darf
+als bereits zugegriffener Kartenname sichtbar bleiben.
+
+Der Umsetzungs- und Prüfpfad führt vom CardSpec über den Access-Executor zum
+gemeinsamen Runstartowner, zur Zustandsvalidierung und Spielerprojektion sowie
+zu Aktionspräsentation und Chronik. Die Szenarien unter
+`tests/chrysalid-matrix/remote-retinal-scan/` prüfen zentrale Inhalte,
+installierte Quellen in beiden Rez-Zuständen, Quellentrash, Mehrfachzugriff,
+umgeleitete Zugriffe, Fort-ID-Wiederverwendung, normale und kartengestützte
+Runstarts, veraltete Aktionen, Ablauf,
+Hidden Info und Replay/StateHash. Normale Upgrades bleiben gemäß gemeinsamem
+Installationsvertrag auf HQ, R&D und Remotes beschränkt; Archives wird als
+Zugriffszone geprüft. Die Webregression
+`apps/web/app/remote-retinal-scan-chronicle.test.tsx` rendert Chronik und
+Fortstatus in DE/EN/FR aus beiden Sichten. Der vorhandene Ambush-Owner führt
+Vorbereitung und Rez-Abwägung; dessen nativer Plan- und Ausführungsnachweis
+liegt in derselben Szenariogruppe.
+
+## Fortgebundene Trashpreise: Vertrag und Prüfschnitt
+
+Der gemeinsame Modifier `trash_cost` trennt drei unabhängige Parameter:
+`targetScope` (Standard `installed`, zusätzlich `stored_and_installed`),
+`includeSource` und `persistsUntilRunEndIfSourceTrashed` (beide standardmäßig
+false). Die gespeicherte Karte gehört zum Fort ihrer tatsächlichen HQ-/R&D-/
+Archives-Zone, nicht automatisch zum angegriffenen Fort. Kartentyp und lokale
+Quellenbindung gelten auch nach dem Trash. Mehrere aktive Quellen addieren sich.
+Agenden und ICE werden durch diesen Node-/Upgrade-Vertrag nicht erfasst.
+
+| Vertrag / Owner                                    | Betroffene Aufrufpfade und Nachweis                                                                                                                                                                                                                                                                                                          |
+| -------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `ability-engine/trash-cost-modifiers.ts`           | Derselbe Preis für installierte und zentrale Access-Angebote, Zahlungsrevalidierung und bedingte Vorbereitung. Kostenlose Trashwirkungen bleiben kostenlos.                                                                                                                                                                                  |
+| `lifecycle-runtime.ts` → `trash-cost-lifecycle.ts` | Vor dem gemeinsamen installierten Corp-Trash aktive Beiträge mit Originalfort und Run-ID festhalten; kein Snapshot bei Derez, Uninstall, inaktiver Quelle oder außerhalb eines Runs.                                                                                                                                                         |
+| `run-end-cleanup.ts`                               | Beiträge beim Ende genau dieses Runs löschen; nachfolgende Runs übernehmen nichts. Öffentliche Lifecycle-Ergebnisse nennen nur die bereits öffentliche Quelle, Fort und Betrag.                                                                                                                                                              |
+| `view/visible-trash-protection-quote.ts`           | Privater Klon führt normale Installation und Rez einschließlich Kosten aus. Der gemeinsame Preisowner berechnet danach bekannte HQ-/Root-Empfänger neu; Quelle, Action, StateVersion, Fort, Run und aktuelle Kartenlisten bleiben gebunden. R&D-Inhalte bleiben ausdrücklich unbekannt. Unvollständige Vorbereitung trägt keine Zahlenwerte. |
+| `corp/defense/fort-trash-protection.ts`            | Vorhandener Defense-Owner bewertet diese Fakten und Reserven. Vorbereitung und aktuelle Rezreaktion bleiben getrennt; die Quote behauptet weder Runstopp noch einen unveränderten ICE-/Breaker-Pfad.                                                                                                                                         |
+| `chronicle-trash-protection.ts`                    | DE/EN/FR zeigen tatsächliche Access-Preise und Fortbestand/Ende aus öffentlichen Engine-Ergebnissen.                                                                                                                                                                                                                                         |
+
+Fokussierte Regressionen: `central-trash-tax.test.ts` und
+`central-trash-tax-parameters.test.ts` prüfen HQ/R&D, mehrere Quellen, alle
+acht Parameterkombinationen mit abweichendem Betrag, kostenlose Wirkungen,
+Zahlungsgrenzen, Hidden Info und Replay/StateHash.
+`visible-trash-protection-quote.test.ts` prüft bezahlte Vorher-/Nachherpreise,
+Unverändertheit des Ausgangszustands und unbekannte R&D-Inhalte.
+`fort-trash-protection.native.test.ts` führt Installation, Rez und begründeten
+Verzicht sowie Runner-Zugriffsentscheidungen nativ aus.
+`fort-trash-protection-chronicle.test.tsx` rendert die echte Chronik für beide
+Seiten. Die bestehenden Security-Zone-/New-Galveston-Szenarien behalten die
+Standardparameter und bleiben gemeinsame Regression.
+
 ## Ausführbare Strukturgrenzen
 
 `scripts/check-engine-source-structure.mjs` verlangt die acht neu geschnittenen

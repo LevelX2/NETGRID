@@ -1,4 +1,8 @@
 import { isRemoteServerId } from "@netgrid/shared";
+import {
+  hasFreeAccessRunProhibition,
+  accessRunProhibitionInstallValue,
+} from "./access-run-prohibition-preparation";
 import { actionMatchesCurrentDecision } from "../../actions/current-legal-action";
 import { exactCurrentChoiceAction } from "../../runtime/plan-bound-choice-contract";
 import { selectableChoiceOptions } from "../../runtime/choice-option";
@@ -117,14 +121,13 @@ export function buildCorpAmbushPlanSignals(params: {
         return [];
       if (!agendaAmbushInstallHasDecisivePayoff(params.input, source))
         return [];
-      return [
-        visibleGripAmbushSignal(
-          params.input,
-          params.candidates,
-          source,
-          undefined,
-        ),
-      ];
+      const signal = visibleGripAmbushSignal(
+        params.input,
+        params.candidates,
+        source,
+        undefined,
+      );
+      return signal ? [signal] : [];
     },
   );
 
@@ -455,7 +458,8 @@ function visibleGripAmbushSignal(
   candidates: readonly ActionSemanticCandidate[],
   source: VisibleCard,
   previous: CorpAmbushSignal | undefined,
-): CorpAmbushSignal {
+): CorpAmbushSignal | undefined {
+  const runProhibition = hasFreeAccessRunProhibition(source.definitionId!);
   const ranked = candidates
     .filter(
       (candidate) =>
@@ -464,7 +468,9 @@ function visibleGripAmbushSignal(
     )
     .flatMap((candidate) => {
       const serverId = candidateTargetIds(candidate).find(
-        isAmbushRemoteInstallServer,
+        (id) =>
+          isAmbushRemoteInstallServer(id) ||
+          (runProhibition && (id === "hq" || id === "rd")),
       );
       if (!serverId) return [];
       const legalAction = input.legalActions.find(
@@ -480,18 +486,26 @@ function visibleGripAmbushSignal(
       const server = input.playerView.servers.find(
         (entry) => entry.id === serverId,
       );
-      if (serverId !== "new_remote" && (!server || server.root.length > 0))
+      if (
+        serverId !== "new_remote" &&
+        (!server || (!runProhibition && server.root.length > 0))
+      )
         return [];
+      const prohibitionValue = runProhibition
+        ? accessRunProhibitionInstallValue(input, serverId)
+        : undefined;
+      if (runProhibition && prohibitionValue === undefined) return [];
       return [
         {
           candidate,
           creditCost,
           serverId,
           serverValue:
+            prohibitionValue ??
             (serverId === previous?.serverId ? 20 : 0) +
-            (serverId === "new_remote"
-              ? 80
-              : 100 + Math.min(4, server?.ice.length ?? 0) * 25),
+              (serverId === "new_remote"
+                ? 80
+                : 100 + Math.min(4, server?.ice.length ?? 0) * 25),
         },
       ];
     })
@@ -502,6 +516,7 @@ function visibleGripAmbushSignal(
         left.candidate.actionId.localeCompare(right.candidate.actionId),
     );
   const selected = ranked[0];
+  if (runProhibition && !selected) return undefined;
   const serverId = selected?.serverId ?? previous?.serverId ?? "new_remote";
   const plannedAtStateVersion =
     previous?.plannedAtStateVersion ?? input.playerView.stateVersion;
@@ -783,14 +798,13 @@ function continuedAmbushSignals(params: {
       ) {
         return [];
       }
-      return [
-        visibleGripAmbushSignal(
-          params.input,
-          params.candidates,
-          visibleGripSource,
-          signal as CorpAmbushSignal,
-        ),
-      ];
+      const next = visibleGripAmbushSignal(
+        params.input,
+        params.candidates,
+        visibleGripSource,
+        signal as CorpAmbushSignal,
+      );
+      return next ? [next] : [];
     }
     const location = installedCardLocation(params.input, sourceInstanceId);
     if (!location) return [];

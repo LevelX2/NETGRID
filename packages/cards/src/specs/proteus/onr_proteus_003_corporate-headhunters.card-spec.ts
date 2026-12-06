@@ -11,7 +11,7 @@ export const cardSpec = {
   text: {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
-      "Whenever Corporate Headhunters successfully does damage, Runner 's hand size is reduced by 1. A: Do 1 meat damage. Use this ability only if Runner is tagged.",
+      "Whenever Corporate Headhunters successfully does damage, Runner's hand size is reduced by 1.\n\nA: Do 1 meat damage. Use this ability only if Runner is tagged.",
     localizations: {
       de: {
         title: "Konzern-Kopfgeldjäger",

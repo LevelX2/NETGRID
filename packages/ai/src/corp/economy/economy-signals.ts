@@ -61,6 +61,7 @@ export function corpOpenEconomyPlanOwnsAction(
         signal.kind === "convert_visible_card_payout" ||
         signal.kind === "prepare_immediate_operation" ||
         signal.kind === "develop_liquidity" ||
+        signal.kind === "resolve_reserve_withdrawal" ||
         signal.kind === "resolve_start_rez_choice" ||
         signal.kind === "resolve_optional_action_capacity_offer" ||
         ("gap" in signal && signal.gap > 0)),

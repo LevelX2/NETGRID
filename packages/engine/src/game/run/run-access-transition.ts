@@ -28,6 +28,10 @@ import { temporaryEncounterOptionFacts } from "./temporary-encounter-option-fact
 import { openCorpHqBeforeAccess } from "../hidden-zone/corp-hand-archive";
 import { openCorpRootToHq } from "./corp-root-to-hq";
 import {
+  captureSuccessfulRunTagTolls,
+  openSuccessfulRunTagToll,
+} from "./successful-run-tag-toll";
+import {
   startSuccessfulRunRdReorder,
   resolveSuccessfulRunRdReorder,
 } from "./successful-run-rd-reorder";
@@ -196,6 +200,7 @@ export function enterAccessFromSuccessfulRun(
     run.runnerMaintenanceEntryAtSuccess =
       run.runnerMaintenanceEntryThisRun === true;
   recordSuccessfulRunnerTurnRun(host.state, successfulRunServerId(run));
+  captureSuccessfulRunTagTolls(host.state);
   if (
     startCorpShuffleRunnerGripAfterSuccessfulRunChoice(host, run, legalAction)
   )
@@ -217,6 +222,12 @@ export function enterAccessFromSuccessfulRun(
       };
     }
   }
+  if (openSuccessfulRunTagToll(host.state))
+    return {
+      handled: true,
+      stateChanged: true,
+      ...resolvedPayloadFor(legalAction),
+    };
   if (startSuccessfulRunRdReorder(host.state, legalAction))
     return {
       handled: true,
@@ -263,6 +274,8 @@ export function enterAccessFromSuccessfulRun(
       legalAction.payload = {
         ...legalAction.payload,
         creditAccessReplacementChoiceOpened: true,
+        creditAccessReplacementAmount: amount!,
+        serverId: run.attackedServerId,
         hiddenZoneBarrier: true,
         ...sourcePayloadForSuccessfulRunReplacement(run),
       };
@@ -452,6 +465,8 @@ export function enterAccessFromSuccessfulRun(
   };
 }
 
+import { loseCorpCreditsFromCard } from "../economy/credit-loss";
+
 export function sourcePayloadForSuccessfulRunReplacement(
   run: ActiveRun,
 ): Record<string, string | number> {
@@ -507,7 +522,21 @@ export function resolveSuccessfulRunCreditReplacementChoice(
     throw new Error("Der Runner kann diesen Credit-Loss-Betrag nicht zahlen.");
   const corpCreditsBefore = host.state.corp.credits;
   host.state.runner.credits -= amount;
-  host.state.corp.credits = Math.max(0, host.state.corp.credits - amount);
+  if (!run.successfulRunSourceDefinitionId)
+    throw Error("credit_loss_run_source_missing");
+  loseCorpCreditsFromCard(
+    host.state,
+    amount,
+    {
+      kind: "card_effect",
+      controller: "runner",
+      sourceDefinitionId: run.successfulRunSourceDefinitionId,
+      ...(run.successfulRunSourceCardId
+        ? { sourceCardId: run.successfulRunSourceCardId }
+        : {}),
+    },
+    legalAction,
+  );
   const corpLostCredits = corpCreditsBefore - host.state.corp.credits;
   delete host.state.pendingChoice;
   legalAction.payload = {
@@ -817,7 +846,23 @@ function applySuccessfulRunAccessReplacement(
     ? quotedCreditLoss
     : Math.min(host.state.corp.credits, quotedCreditLoss);
   if (!resumeAfterTag) {
-    host.state.corp.credits -= creditLoss;
+    if (creditLoss > 0) {
+      if (!run.successfulRunSourceDefinitionId)
+        throw Error("credit_loss_run_source_missing");
+      loseCorpCreditsFromCard(
+        host.state,
+        creditLoss,
+        {
+          kind: "card_effect",
+          controller: "runner",
+          sourceDefinitionId: run.successfulRunSourceDefinitionId,
+          ...(run.successfulRunSourceCardId
+            ? { sourceCardId: run.successfulRunSourceCardId }
+            : {}),
+        },
+        legalAction,
+      );
+    }
     run.successfulRunCreditLoss = creditLoss;
   }
   const runnerTagGain = Math.max(
@@ -1560,6 +1605,8 @@ function resolveSuccessfulRunCreditGainReplacementChoice(
       ...legalAction.payload,
       creditAccessReplacementDeclined: true,
       hiddenZoneBarrier: true,
+      serverId: run.attackedServerId,
+      ...sourcePayloadForSuccessfulRunReplacement(run),
     };
     enterAccessFromSuccessfulRun(host, legalAction);
     return;

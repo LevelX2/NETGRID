@@ -1,5 +1,11 @@
+import { visibleCorpFutureFlexibleClicks } from "../turn/corp-future-action-budget";
+import { visibleTraceStartBoostQuote } from "./visible-trace-start-boost";
+
 import { traceStartFailureQuote } from "../trace/trace-start-reaction";
 import { corpMandatoryBaseDrawQuote } from "../corp/score-mandatory-draw-horizon";
+import { visibleCorpInstalledDrawQuotes } from "./visible-corp-installed-draw-quote";
+import { visibleCorpScoreCreditGainQuotes } from "./visible-corp-score-credit-gain-quote";
+import { visibleRunnerPostPassCounterPreparations } from "./runner-post-pass-counter-preparation";
 import { accessProgressForBreach } from "../access/access-progress";
 // ARCH-5R extracts only the read-only PlayerView projection.
 // This module creates no LegalActions, executes no actions, and mutates no
@@ -58,10 +64,7 @@ import {
   quoteCorpCentralAccesses,
   quoteCorpCurrentCentralAccess,
 } from "./corp-central-access-quotes";
-import {
-  visibleCorpFutureFlexibleClicks,
-  visibleCorpScoreContinuationQuote,
-} from "./visible-corp-score-continuation-quote";
+import { visibleCorpScoreContinuationQuote } from "./visible-corp-score-continuation-quote";
 import { visibleCorpCounterBankPreparationQuote } from "./visible-corp-counter-bank-preparation-quote";
 import { visibleCorpRestrictedCreditBankQuote } from "./visible-corp-restricted-credit-bank-quote";
 import { visibleOwnCorpScoredAgenda } from "./visible-corp-archives-install-abilities";
@@ -109,8 +112,10 @@ export function buildPlayerViewProjection(
       : undefined;
   const visibleServers = state.corp.servers.map((server) => {
     const statuses = visibleServerStatuses(state, server.id);
-    const advancePlanQuote = side === "corp"
-      ? visibleCorpAdvancePlanQuote(state, server.id, legalActions) : undefined;
+    const advancePlanQuote =
+      side === "corp"
+        ? visibleCorpAdvancePlanQuote(state, server.id, legalActions)
+        : undefined;
     const ice = server.ice.map((id) => {
       const rezIceActions = rezIceActionsBySource.get(id) ?? [];
       const visibleIce = visibleCorpCard(state, id, side, "ice");
@@ -130,9 +135,11 @@ export function buildPlayerViewProjection(
         );
       }
       const effectiveRezCostQuote =
-        side === "corp" ? projectInstalledCorpIceRezCost(state, id) : undefined;
+        side === "corp" || visibleIce.known
+          ? projectInstalledCorpIceRezCost(state, id)
+          : undefined;
       const effectivePostRezRunQuote =
-        side === "corp"
+        side === "corp" || visibleIce.known
           ? visibleCorpIcePostRezRunQuote(state, id, visibleIce)
           : undefined;
       const effectiveRezResourceExchangeQuote =
@@ -208,6 +215,9 @@ export function buildPlayerViewProjection(
           : {}),
         ...(effectiveRunQuote ? { effectiveRunQuote } : {}),
         ...(effectivePostRezRunQuote ? { effectivePostRezRunQuote } : {}),
+        ...(side === "runner" && visibleIce.known && visibleIce.rezzed === false
+          ? { runnerKnownIceRezQuotes: true as const }
+          : {}),
         ...(effectivePostRezActionRunQuotes.length > 0
           ? { effectivePostRezActionRunQuotes }
           : {}),
@@ -377,11 +387,12 @@ export function buildPlayerViewProjection(
                 ...encounteredIce,
                 ...(side === "corp"
                   ? {
-                      currentEncounterDefenseQuotes: visibleCorpEncounterDefenseQuotes(
-                        state,
-                        encounteredIce,
-                        legalActions,
-                      ),
+                      currentEncounterDefenseQuotes:
+                        visibleCorpEncounterDefenseQuotes(
+                          state,
+                          encounteredIce,
+                          legalActions,
+                        ),
                     }
                   : {}),
                 ...(encounteredIceRunQuote
@@ -413,6 +424,7 @@ export function buildPlayerViewProjection(
         ...(state.run.bypassFirstIceRemaining !== undefined
           ? { bypassFirstIceRemaining: state.run.bypassFirstIceRemaining }
           : {}),
+        ...(state.run.hasPassedIce ? { hasPassedIce: true as const } : {}),
         ...(state.run.breach
           ? {
               breach: {
@@ -495,10 +507,16 @@ export function buildPlayerViewProjection(
       ? visibleCurrentRunLockBidQuote(state, legalActions)
       : undefined;
   const startFailureQuote = traceStartFailureQuote(state, legalActions, side);
+  const startBoostQuote = visibleTraceStartBoostQuote(
+    state,
+    legalActions,
+    side,
+  );
   const visibleTrace = trace
     ? {
         traceId: trace.traceId,
         ...(startFailureQuote ? { startFailureQuote } : {}),
+        ...(startBoostQuote ? { startBoostQuote } : {}),
         ...(trace.sourceRunId !== undefined
           ? { sourceRunId: trace.sourceRunId }
           : {}),
@@ -519,6 +537,9 @@ export function buildPlayerViewProjection(
         profile: normalizeTraceRulesProfile(trace.traceRulesProfile),
         phase: trace.status,
         printedTrace: trace.traceLimit,
+        ...(trace.baseStrengthBonus !== undefined
+          ? { baseStrengthBonus: trace.baseStrengthBonus }
+          : {}),
         effectiveTraceLimit: Math.max(
           0,
           Math.floor(
@@ -743,8 +764,18 @@ export function buildPlayerViewProjection(
           memoryLimit: runnerMemoryLimit(state),
         },
     servers: visibleServers,
+    ...(side === "runner"
+      ? {
+          runnerPostPassCounterPreparations:
+            visibleRunnerPostPassCounterPreparations(state, visibleServers),
+        }
+      : {}),
     ...(side === "corp"
-      ? { corpMandatoryBaseDrawQuote: corpMandatoryBaseDrawQuote(state) }
+      ? {
+          corpMandatoryBaseDrawQuote: corpMandatoryBaseDrawQuote(state),
+          corpInstalledDrawQuotes: visibleCorpInstalledDrawQuotes(state),
+          corpScoreCreditGainQuotes: visibleCorpScoreCreditGainQuotes(state),
+        }
       : {}),
     ...(corpCentralAccessQuotes
       ? { corpCentralAccessQuotes: [...corpCentralAccessQuotes] }

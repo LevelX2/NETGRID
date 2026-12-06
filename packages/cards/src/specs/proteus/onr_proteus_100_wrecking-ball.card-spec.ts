@@ -11,7 +11,14 @@ export const cardSpec = {
   text: {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
-      "[0]: Break wall subroutine. [2]: +1 strength. Whenever you break a wall subroutine with Wrecking Ball, lose [1] from a stealth card.",
+      "[0]: Break wall subroutine.\n\n[2]: +1 strength.\n\nWhenever you break a wall subroutine with Wrecking Ball, lose [1] from a stealth card.",
+    localizations: {
+      de: {
+        title: "Abrissbirne",
+        rulesText:
+          "[0]: Breche eine Wall-Subroutine.\n\n[2]: +1 Stärke.\n\nFür jede mit Abrissbirne gebrochene Wall-Subroutine verlierst du [1] von einer Stealth-Karte.",
+      },
+    },
   },
   rules: {
     schemaVersion: "card-rules-v1",

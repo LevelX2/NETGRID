@@ -1,4 +1,8 @@
 import { visibleRunnerHeapBreakerPreparations } from "../../runtime/corp-public-heap-breaker-preparation";
+import {
+  assessCorpAgendaInstallProtection,
+  corpScoringProtectionAssessment,
+} from "../defense/agenda-install-risk-projection";
 import { visibleRunnerNextTurnPreparationCreditGain } from "@netgrid/engine";
 import { type AiDecisionInput, type VisibleCard } from "@netgrid/shared";
 import { corpFundedCentralProtectionReserve } from "../defense/corp-server-protection-reserve";
@@ -50,6 +54,7 @@ function corpScoreReserveForCandidate(
   agenda: VisibleCard,
   terminalScore: boolean,
   reserveClicksThisTurn: boolean,
+  purpose: "score" | "safekeeping" = "score",
 ): CorpScoreReserve {
   const actionCredits = finiteNonNegativeIntegerOrResolutionFailure(
     input,
@@ -62,12 +67,13 @@ function corpScoreReserveForCandidate(
     `Provide an exact non-negative click cost for score route ${candidate.actionId}.`,
   );
   const remainingAdvancementCredits =
-    remainingAgendaAdvancementCreditsAfterAction(input, candidate, agenda);
-  const conditionalPostScoreFloor = corpConditionalScoreCreditReserve(
-    input,
-    agenda,
-    terminalScore,
-  );
+    purpose === "score"
+      ? remainingAgendaAdvancementCreditsAfterAction(input, candidate, agenda)
+      : 0;
+  const conditionalPostScoreFloor =
+    purpose === "score"
+      ? corpConditionalScoreCreditReserve(input, agenda, terminalScore)
+      : 0;
   return {
     creditBreakdown: [
       {
@@ -84,14 +90,18 @@ function corpScoreReserveForCandidate(
         reserveId: `score_action:${candidate.actionId}`,
         credits: actionCredits,
       },
-      {
-        reserveId: `remaining_advancement:${agenda.instanceId}`,
-        credits: remainingAdvancementCredits,
-      },
-      {
-        reserveId: `post_score_floor:${agenda.instanceId}`,
-        credits: conditionalPostScoreFloor,
-      },
+      ...(purpose === "score"
+        ? [
+            {
+              reserveId: `remaining_advancement:${agenda.instanceId}`,
+              credits: remainingAdvancementCredits,
+            },
+            {
+              reserveId: `post_score_floor:${agenda.instanceId}`,
+              credits: conditionalPostScoreFloor,
+            },
+          ]
+        : []),
     ],
     hardClickReserve: reserveClicksThisTurn
       ? actionClicks + remainingAdvancementCredits
@@ -107,14 +117,16 @@ export function corpFundedScoreProtectionNeed(
   serverId: string,
   terminalScore: boolean,
   reserveClicksThisTurn: boolean,
+  purpose: "score" | "safekeeping" = "score",
 ): CorpFundedRemoteAccessRiskNeed {
-  const policy = corpScoreProtectionPolicy(input, agenda, serverId);
+  const policy = corpScoreProtectionPolicy();
   const scoreReserve = corpScoreReserveForCandidate(
     input,
     candidate,
     agenda,
     terminalScore,
     reserveClicksThisTurn,
+    purpose,
   );
   const server =
     serverId === "new_remote"
@@ -191,6 +203,20 @@ export function corpFundedScoreProtectionNeed(
     maximumRunnerAccessSuccessProbability:
       policy.maximumRunnerAccessSuccessProbability,
   });
+  const installAction =
+    candidate.actionType === "install_card"
+      ? input.legalActions.find(
+          (action) => action.actionId === candidate.actionId,
+        )
+      : undefined;
+  const agendaInstallProtection = installAction
+    ? assessCorpAgendaInstallProtection(
+        input,
+        installAction,
+        scoreReserve,
+        policy.maximumRunnerAccessSuccessProbability,
+      )
+    : undefined;
   return {
     needId: `score-protection:${projectId}`,
     parentProjectId: projectId,
@@ -205,6 +231,7 @@ export function corpFundedScoreProtectionNeed(
     },
     scoreReserve,
     baseline,
+    ...(agendaInstallProtection ? { agendaInstallProtection } : {}),
   };
 }
 
@@ -214,6 +241,24 @@ export function corpScoreProtectionNeedIsSatisfied(
   expectedParentProjectId: string,
   expectedTargetServerId: string | undefined,
 ): boolean {
+  if (need?.agendaInstallProtection) {
+    const conditional = need.agendaInstallProtection;
+    const assessment = corpScoringProtectionAssessment(need)!;
+    return (
+      need.parentProjectId === expectedParentProjectId &&
+      need.targetServerId === expectedTargetServerId &&
+      need.observedAtStateVersion === input.playerView.stateVersion &&
+      conditional.observedAtStateVersion === input.playerView.stateVersion &&
+      input.legalActions.some(
+        (action) =>
+          action.actionId === conditional.actionId &&
+          actionMatchesCurrentDecision(input, action),
+      ) &&
+      assessment.knowledge === "known" &&
+      assessment.fundedProtection &&
+      assessment.protection.protectsScore
+    );
+  }
   return corpFundedScoreProtectionCertifiesBinding({
     need,
     expectedParentProjectId,
@@ -304,13 +349,10 @@ export function corpScoreRemainingAdvancementClicks(
 export function corpScoreProjectNeedsProtectionMaturity(
   project: CorpScoreProjectSignal,
 ): boolean {
-  return (
-    project.routeAssessment === "corp_score_horizon_unbounded" ||
-    project.routeAssessment === "corp_near_matchpoint_remote_maturity_required"
-  );
+  return project.routeAssessment === "corp_score_horizon_unbounded";
 }
 
-function corpConditionalScoreCreditReserve(
+export function corpConditionalScoreCreditReserve(
   input: AiDecisionInput,
   agenda: VisibleCard,
   terminalScore: boolean,
@@ -320,64 +362,20 @@ function corpConditionalScoreCreditReserve(
   return corpConditionalScoreCreditProfile(definition.id)?.threshold ?? 0;
 }
 
-function corpScoreProtectionPolicy(
-  input: AiDecisionInput,
-  agenda: VisibleCard,
-  serverId: string,
-): {
+function corpScoreProtectionPolicy(): {
   maximumRunnerAccessSuccessProbability: {
     numerator: number;
     denominator: number;
   };
   policySource: string;
 } {
-  const agendaPoints = requireVisibleAgendaPoints(input, agenda);
-  const terminalStealRisk =
-    input.playerView.opponent.agendaPoints + agendaPoints >=
-    input.playerView.agendaPointsToWin;
-  const urgentRushPressure =
-    input.playerView.opponent.agendaPoints >=
-      input.playerView.agendaPointsToWin - 3 ||
-    input.playerView.opponent.agendaPoints + agendaPoints >=
-      input.playerView.agendaPointsToWin - 2;
-  const establishedRemoteLayerCount =
-    serverId === "new_remote"
-      ? 0
-      : (input.playerView.servers.find((server) => server.id === serverId)?.ice
-          .length ?? 0);
-  if (
-    !terminalStealRisk &&
-    urgentRushPressure &&
-    establishedRemoteLayerCount < 2
-  ) {
-    return {
-      maximumRunnerAccessSuccessProbability: {
-        numerator: 0,
-        denominator: 1,
-      },
-      policySource: "corp_thin_remote_rush_zero_access_risk",
-    };
-  }
-  if (
-    !terminalStealRisk &&
-    urgentRushPressure &&
-    establishedRemoteLayerCount >= 2
-  ) {
-    return {
-      maximumRunnerAccessSuccessProbability: {
-        numerator: 1,
-        denominator: 2,
-      },
-      policySource: "corp_established_remote_rush_moderate_access_risk",
-    };
-  }
+  // This objective certifies protection, not willingness to take a risk.
+  // Contested lines are compared separately against holding the agenda in HQ.
   return {
     maximumRunnerAccessSuccessProbability: {
-      numerator: 1,
-      denominator: 4,
+      numerator: 0,
+      denominator: 1,
     },
-    policySource: terminalStealRisk
-      ? "corp_terminal_steal_strict_access_risk"
-      : "corp_score_default_strict_access_risk",
+    policySource: "corp_engine_quoted_access_prevention",
   };
 }

@@ -1,6 +1,6 @@
 # Agentengestütztes NETGRID-Designstudio
 
-Stand: 2026-11-30
+Stand: 2026-12-06
 
 Status: Lokales Designstudio mit dauerhaften Setaufträgen, versionierten
 Entwurfsfassungen, unabhängigen Reviews, Controller, Leitstand, dreizehn
@@ -12,6 +12,18 @@ und Prüfstand steht im [Projektstatus](../../codex/CODEX_STATUS.md) und im
 [Kartenvertrag](maintenance-window-pilot-contract.md). Der operative Einstieg liegt im
 [Studioverzeichnis](../../set-design/README.md), der Betrieb im
 [Runbook](../../runbooks/set-design-studio.md).
+
+Die Studioquellen liegen versioniert unter `studio/app/`. Der normale
+Controller läuft aus der installierten Fassung `studio/runtime/active/`;
+seine Daten liegen dauerhaft unter `studio/data/`, getrennt von Logs und
+Cache. Produktionsarbeitskopien liegen im normalen NETGRID-Worktreeverzeichnis,
+ihre Auftragsdateien unter `studio/data/jobs/<Auftrags-ID>/`. Eine
+`CardProduction` bindet Quellenrepository, Arbeitskopie, Programmfassung,
+Datenverzeichnis und Auftragsverzeichnis ausdrücklich. Der Server liest
+Kartenproben und externe Kartennachweise aus seinem Datenverzeichnis.
+Renderer und gemeinsame Kartenquellen führt weiterhin der Quellenkatalog
+des gewählten Set-Checkouts. Ein eingefrorener Setstand bleibt dadurch auch
+während eines Studio-Updates unabhängig vom aktuellen `main`.
 
 ## Führender Phasenablauf
 
@@ -695,7 +707,7 @@ docs/set-design/knowledge/                             aktuelles Designwissen
 docs/set-design/sets/maintenance-window/                Brief, Setgerüst, Dossiers
 .codex/agents/netgrid-set-*.toml                        ausführbare Rollenprofile
 .agents/skills/netgrid-set-*/SKILL.md                   wiederverwendbare Abläufe
-tools/set-design-studio/                               Controller, Schemas, Adapter
+studio/app/                               Controller, Schemas, Adapter
 data/local/set-design-studio/studio.sqlite             lokaler Auftragszustand
 docs/ui-designsets/maintenance-window/                  bestehende eigene Gestaltung
 docs/Berichte/                                         lokale Spielberichte

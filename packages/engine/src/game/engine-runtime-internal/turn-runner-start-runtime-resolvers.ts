@@ -99,6 +99,7 @@ export function createTurnRunnerStartRuntimeResolvers(
     expireTurnBoundExtraActionGrants(state);
     requireRunnerTurnRunHistory(state).current = [];
     state.turnSerial = currentTurnSerial(state) + 1;
+    delete state.turnServerRunRestrictions;
     returnCorpTemporaryInstallRezCredits(state, effects);
     const corpFlags = state.corpTurnFlags;
     if (typeof corpFlags?.installedIceThisTurn !== "boolean")
@@ -457,6 +458,7 @@ export function createTurnRunnerStartRuntimeResolvers(
       choiceId: `runner_start_order_${nextStateVersion}`,
       side: "runner",
       source: `runner_start.order:${nextStateVersion}`,
+      presentationKey: "turn_start_order",
       prompt: "Wähle den nächsten Effekt am Beginn deines Zuges.",
       kind: "select_cards",
       options: sourceIds.map((sourceId) => ({
@@ -583,7 +585,12 @@ export function createTurnRunnerStartRuntimeResolvers(
         sourceId,
       );
       if (implementation?.kind !== "start_turn_random_effect_table") continue;
-      const randomPurpose: RandomPurpose = [27, sourceDefinitionId, state.stateVersion, sourceId];
+      const randomPurpose: RandomPurpose = [
+        27,
+        sourceDefinitionId,
+        state.stateVersion,
+        sourceId,
+      ];
       const dieRoll = rollDeterministicDie(state, randomPurpose);
       const outcome =
         implementation.outcomes.find(
@@ -739,7 +746,13 @@ export function createTurnRunnerStartRuntimeResolvers(
         definition.id,
       )?.uniqueDirectLongtail;
       if (longtail?.kind !== "runner_start_turn_forced_random_action") continue;
-      const randomPurpose: RandomPurpose = [28, 0, definition.id, state.stateVersion, sourceId];
+      const randomPurpose: RandomPurpose = [
+        28,
+        0,
+        definition.id,
+        state.stateVersion,
+        sourceId,
+      ];
       const dieRoll = rollDeterministicDie(state, randomPurpose);
       const grant = runnerForcedActionGrantForRoll(
         state,
@@ -851,7 +864,9 @@ export function createTurnRunnerStartRuntimeResolvers(
     };
   }
 
-  function randomRunnerGripCardId(state: GameState): CardInstanceId | undefined {
+  function randomRunnerGripCardId(
+    state: GameState,
+  ): CardInstanceId | undefined {
     if (state.runner.grip.length === 0) return undefined;
     const value = nextRandom(state, [54, state.stateVersion]);
     return state.runner.grip[Math.floor(value * state.runner.grip.length)];
@@ -1041,10 +1056,12 @@ export function createTurnRunnerStartRuntimeResolvers(
       );
       let pending = 0;
       for (let index = 0; index < counterTotal; index += 1) {
-        const die = rollDeterministicDie(
-          state,
-          [25, sourceDefinitionId, state.stateVersion, index],
-        );
+        const die = rollDeterministicDie(state, [
+          25,
+          sourceDefinitionId,
+          state.stateVersion,
+          index,
+        ]);
         if (die === 6) pending += 1;
       }
       flags.incubatorPendingTransforms = pending;
@@ -1095,7 +1112,12 @@ export function createTurnRunnerStartRuntimeResolvers(
           label: `${title} (${amount})`,
           publicLabel: "Virus-Counter",
           value: `card:${cardId}`,
-          metadata: { cardTitle: title, targetCardInstanceId: cardId, amount, optionKind: "card" },
+          metadata: {
+            cardTitle: title,
+            targetCardInstanceId: cardId,
+            amount,
+            optionKind: "card",
+          },
         };
       });
 

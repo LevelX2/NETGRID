@@ -1,9 +1,11 @@
-import type { AiDecisionInput } from "@netgrid/shared";
+import { currentPostPassDerezQuote } from "../../actions/post-pass-derez-quote";
+import type {
+  AiDecisionInput,
+  LegalAction,
+  VisibleCard,
+} from "@netgrid/shared";
 import { actionMatchesCurrentDecision } from "../../actions/current-legal-action";
-import {
-  continuingPostBreakDerezProfile,
-  postPassDerezLeavesRemainingIceUnchanged,
-} from "../../run-analysis/post-break-derez-profile";
+import { continuingPostBreakDerezProfile } from "../../run-analysis/post-break-derez-profile";
 import { creditsToBreakEndTheRunSubroutinesWithBreaker } from "../../visible-run-analysis";
 import type {
   RunnerEconomyPosture,
@@ -80,7 +82,7 @@ export function assessPostBreakDerezDevelopment(
   const installCredits = action.costs.reduce((n, c) => n + (c.credits ?? 0), 0);
   return assessPostBreakDerezInvestment(
     input,
-    evaluation.definitionId,
+    action,
     installCredits,
     targets,
     economy,
@@ -92,106 +94,125 @@ export function assessPostBreakDerezDevelopment(
  */
 export function assessPostBreakDerezInvestment(
   input: AiDecisionInput,
-  definitionId: number | undefined,
+  action: LegalAction,
   preparationCredits: number,
   targets: readonly RunnerRunTargetEvaluation[],
   economy: Pick<RunnerEconomyPosture, "minimumCreditFloor">,
 ) {
-  const mechanic = continuingPostBreakDerezProfile(definitionId);
-  if (!mechanic) return undefined;
+  const q = currentPostPassDerezQuote(input, action);
+  if (!q) return undefined;
   if (!preparationWindow(input, targets))
     return defer("deadline_or_short_horizon");
-  const own = input.playerView.own,
-    rig = own.rig ?? [];
-  const budget =
-    own.credits -
-    preparationCredits -
-    mechanic.cost.amount -
-    economy.minimumCreditFloor;
-  if (budget < 0) return defer("preserve_run_funding");
-  for (const server of input.playerView.servers) {
-    // Reserve a complete known path. Resetting strength for each ICE is
-    // conservative; no persistent pump or finite resource is spent twice.
-    // The setup may use the last click: its horizon is one conditional later
-    // run, never an invented additional action in the current turn.
-    if (!server.ice.length) continue;
-    const payments = server.ice.map((ice) => {
-      const q = ice.effectiveRunQuote;
-      if (
-        !ice.known ||
-        !ice.rezzed ||
-        !q ||
-        !q.subroutines.length ||
-        q.conditionalEncounterEffects?.length
-      )
-        return undefined;
-      return rig
-        .flatMap((breaker) => {
-          if (!breaker.known || breaker.maintenance || breaker.rezzed === false)
-            return [];
-          const payment = creditsToBreakEndTheRunSubroutinesWithBreaker(
-            breaker,
-            { ...ice, strength: q.encounterStrength ?? q.effectiveStrength },
-            q.subroutines.length,
-            undefined,
-            q.breakSubroutineAdditionalCostPerSubroutine ?? 0,
-            q.subroutines,
-            true,
-          );
-          return !payment ||
-            !Number.isSafeInteger(payment.cost) ||
-            payment.conditionalAccessReason ||
-            payment.conditionalRiskReason ||
-            payment.futureClicksLost ||
-            payment.stateChangesAfterUse?.length
-            ? []
-            : [{ ice, breaker, cost: payment.cost }];
-        })
-        .sort(
-          (a, b) =>
-            a.cost - b.cost ||
-            a.breaker.instanceId.localeCompare(b.breaker.instanceId),
-        )[0];
-    });
-    if (payments.some((p) => !p)) continue;
-    const pathCost = payments.reduce((sum, p) => sum + p!.cost, 0);
-    if (pathCost > budget) continue;
-    const target = payments
-      .filter(
-        (p) =>
-          p &&
-          Number.isSafeInteger(p.ice.rezCost) &&
-          p.ice.rezCost! > mechanic.cost.amount &&
-          (p.ice.instanceId === server.ice[0]!.instanceId ||
-            postPassDerezLeavesRemainingIceUnchanged(p.ice.definitionId)),
-      )
-      .sort((a, b) => b!.ice.rezCost! - a!.ice.rezCost!)[0];
-    if (target) {
-      return {
-        admitted: true,
-        value: Math.min(
-          90,
-          Math.max(
-            1,
-            target.ice.rezCost! * 20 -
-              preparationCredits * 10 -
-              mechanic.cost.amount * 10,
-          ),
+  if (!q.complete) return defer(q.reason);
+  if (q.context === "current_post_pass") return defer("not_a_preparation");
+  const activationCredits = q.cost.kind === "credit" ? q.cost.amount : 0;
+  const source = q.prepared.own.rig?.find(
+    (c) => c.instanceId === q.sourceCardInstanceId,
+  );
+  const finiteInvestment =
+    q.cost.kind === "trash_source" ? source?.installCost : 0;
+  if (!Number.isSafeInteger(finiteInvestment))
+    return defer("unpriced_finite_source");
+  const payment = (ice: VisibleCard, rig: readonly VisibleCard[]) => {
+    const quote = ice.effectiveRunQuote;
+    if (
+      !ice.known ||
+      !ice.rezzed ||
+      !quote ||
+      !quote.subroutines.length ||
+      quote.conditionalEncounterEffects?.length
+    )
+      return;
+    return rig
+      .flatMap((breaker) => {
+        if (!breaker.known || breaker.maintenance || breaker.rezzed === false)
+          return [];
+        const p = creditsToBreakEndTheRunSubroutinesWithBreaker(
+          breaker,
+          {
+            ...ice,
+            strength: quote.encounterStrength ?? quote.effectiveStrength,
+          },
+          quote.subroutines.length,
+          undefined,
+          quote.breakSubroutineAdditionalCostPerSubroutine ?? 0,
+          quote.subroutines,
+          true,
+        );
+        return !p ||
+          !Number.isSafeInteger(p.cost) ||
+          p.conditionalAccessReason ||
+          p.conditionalRiskReason ||
+          p.futureClicksLost ||
+          p.stateChangesAfterUse?.length
+          ? []
+          : [{ ice, breaker, cost: p.cost }];
+      })
+      .sort(
+        (a, b) =>
+          a.cost - b.cost ||
+          a.breaker.instanceId.localeCompare(b.breaker.instanceId),
+      )[0];
+  };
+  for (const outcome of q.outcomes) {
+    if (!outcome.complete) continue;
+    const before = q.prepared.servers.find(
+      (s) => s.id === outcome.targetServerId,
+    );
+    const after = outcome.after.servers.find(
+      (s) => s.id === outcome.targetServerId,
+    );
+    if (!before || !after || !q.prepared.own.rig || !outcome.after.own.rig)
+      continue;
+    const targetIndex = before.ice.findIndex(
+      (c) => c.instanceId === outcome.targetIceId,
+    );
+    const target = before.ice[targetIndex];
+    if (
+      !target ||
+      !Number.isSafeInteger(target.rezCost) ||
+      target.rezCost! <= activationCredits + finiteInvestment!
+    )
+      continue;
+    // ICE order is inner to outer. Before the target is passed, pay a complete
+    // full-break prefix on the prepared board; afterwards price the inner path
+    // from fresh Engine facts including relative ICE and source disappearance.
+    const prefix = before.ice
+      .slice(targetIndex)
+      .map((ice) => payment(ice, q.prepared.own.rig!));
+    const tail = after.ice
+      .slice(0, targetIndex)
+      .map((ice) => payment(ice, outcome.after.own.rig!));
+    if ([...prefix, ...tail].some((p) => !p)) continue;
+    const pathCost = [...prefix, ...tail].reduce((n, p) => n + p!.cost, 0);
+    if (outcome.after.own.credits - pathCost < economy.minimumCreditFloor)
+      continue;
+    return {
+      admitted: true,
+      value: Math.min(
+        90,
+        Math.max(
+          1,
+          target.rezCost! * 20 -
+            preparationCredits * 10 -
+            (activationCredits + finiteInvestment!) * 10,
         ),
-        priorityClass: "P5" as const,
-        evidenceCodes: [
-          "runner_derez_readiness_visible_funded_full_break",
-          `runner_derez_readiness_consumer:${target.breaker.instanceId}`,
-          `runner_derez_readiness_target:${target.ice.instanceId}`,
-          `runner_derez_readiness_full_break_credits:${pathCost}`,
-          `runner_derez_readiness_full_path_ice_count:${server.ice.length}`,
-          `runner_derez_readiness_activation_credits:${mechanic.cost.amount}`,
-          `runner_derez_readiness_preparation_credits:${preparationCredits}`,
-          "runner_derez_readiness_horizon:one_conditional_followup_run",
-          "runner_derez_future_rez_pressure_not_spendable_or_guaranteed",
-        ],
-      };
-    }
+      ),
+      priorityClass: "P5" as const,
+      evidenceCodes: [
+        "runner_derez_readiness_visible_funded_full_break",
+        `runner_derez_readiness_consumer:${prefix[0]!.breaker.instanceId}`,
+        `runner_derez_readiness_target:${target.instanceId}`,
+        `runner_derez_readiness_full_break_credits:${pathCost}`,
+        `runner_derez_readiness_full_path_ice_count:${before.ice.length}`,
+        `runner_derez_readiness_activation_credits:${activationCredits}`,
+        `runner_derez_readiness_preparation_credits:${preparationCredits}`,
+        `runner_derez_readiness_source_cost:${q.cost.kind}`,
+        "runner_derez_readiness_fresh_engine_board_after_full_source_cost",
+        "runner_derez_readiness_horizon:one_conditional_followup_run",
+        "runner_derez_future_rez_pressure_not_spendable_or_guaranteed",
+      ],
+    };
   }
   return defer("no_visible_complete_full_break_consumer");
 }

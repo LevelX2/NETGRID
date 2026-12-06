@@ -636,6 +636,8 @@ function corporateShuffleAction(complete: boolean): LegalAction {
       corpZoneTransitionProjectionNetRdDelta: -4,
       corpZoneTransitionProjectionNetRdConsumption: 4,
       corpZoneTransitionProjectionVisibleDrawReplacementSourceCount: 0,
+      corpZoneTransitionProjectionMandatoryBaseDrawCountAfter: 1,
+      corpZoneTransitionProjectionMandatoryVirusDrawCountAfter: 0,
     },
   });
 }
@@ -683,6 +685,8 @@ function zoneTransitionAction(params: {
         -params.netRdDelta,
       ),
       corpZoneTransitionProjectionVisibleDrawReplacementSourceCount: 0,
+      corpZoneTransitionProjectionMandatoryBaseDrawCountAfter: 1,
+      corpZoneTransitionProjectionMandatoryVirusDrawCountAfter: 0,
     },
   });
 }

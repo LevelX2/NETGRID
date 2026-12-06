@@ -33,17 +33,6 @@ export function creditsForSide(state: GameState, side: Side): number {
   return side === "corp" ? state.corp.credits : state.runner.credits;
 }
 
-export function loseCredits(
-  state: GameState,
-  side: Side,
-  amount: number,
-): void {
-  if (amount <= 0) return;
-  if (side === "corp")
-    state.corp.credits = Math.max(0, state.corp.credits - amount);
-  else state.runner.credits = Math.max(0, state.runner.credits - amount);
-}
-
 export function spendCreditsIfAvailable(
   state: GameState,
   side: Side,

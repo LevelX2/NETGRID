@@ -8,6 +8,7 @@ import {
 } from "@netgrid/shared";
 import { rezCostForCard } from "../payment";
 import { icebreakerEncounterStrengthFromFacts } from "../../ability-engine/icebreaker-encounter-strength";
+import { iceEncounterGeometry } from "../run/ice-encounter-geometry";
 import {
   corpInstalledCardIds,
   definitionFor,
@@ -266,9 +267,6 @@ export function createLookupRuntimeServices(): import("./lookup-runtime-port").L
       definitionFor(state, breakerId).id,
     )?.icebreakerEncounterStrengthBonus;
     if (!bonus) return 0;
-    const server = state.corp.servers.find((s) =>
-      s.ice.includes(encounteredIceId),
-    );
     const value = icebreakerEncounterStrengthFromFacts(instance.definitionId, {
       selectedTargetCardId: instance.selectedCardId,
       iceInstanceId: encounteredIceId,
@@ -277,12 +275,7 @@ export function createLookupRuntimeServices(): import("./lookup-runtime-port").L
         encounteredIceId,
         definitionFor(state, encounteredIceId),
       ),
-      ...(server
-        ? {
-            outerIceCount:
-              server.ice.length - server.ice.indexOf(encounteredIceId) - 1,
-          }
-        : {}),
+      iceGeometry: iceEncounterGeometry(state, encounteredIceId),
     });
     if (value === undefined)
       throw new Error("encounter_breaker_strength_current_position_missing");

@@ -4321,12 +4321,15 @@
       "payload": {
         "actor": "runner",
         "actionType": "break_subroutine",
+        "cardDefinitionId": 219,
+        "title": "Blink",
         "aiReasonCode": "runner.encounter.break_etr",
         "targetIceTitle": "Crystal Wall",
         "subroutineIndex": 0,
-        "blinkDieRoll": 5,
-        "blinkBreakSuccess": true,
-        "blinkDamageAmount": 0
+        "randomBreakOutcomeKind": "random_break_or_damage",
+        "randomBreakOutcomeRoll": 5,
+        "randomBreakOutcomeSuccess": true,
+        "randomBreakOutcomeDamageAmount": 0
       },
       "context": {},
       "catalog": 0
@@ -4340,11 +4343,17 @@
         "actor": "runner",
         "actionType": "break_subroutine",
         "title": "Blink",
+        "cardDefinitionId": 219,
         "targetIceTitle": "Crystal Wall",
         "subroutineIndex": 0,
-        "blinkDieRoll": 2,
-        "blinkBreakSuccess": false,
-        "blinkDamageAmount": 2
+        "randomBreakOutcomeKind": "random_break_or_damage",
+        "randomBreakOutcomeRoll": 2,
+        "randomBreakOutcomeSuccess": false,
+        "randomBreakOutcomeDamageAmount": 2,
+        "damageResolved": true,
+        "damageType": "net",
+        "damageAmount": 2,
+        "cardsTrashed": 2
       },
       "context": {},
       "catalog": 0

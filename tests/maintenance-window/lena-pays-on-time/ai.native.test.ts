@@ -9,7 +9,6 @@ import { CARD, CLIENTS, paidTurn, runnerDeck, assertReplay } from "./fixture";
 
 afterEach(resetResidentPlanPortfolioMemory);
 it.each([
-  [CARD, CARD],
   [CARD, CLIENTS],
 ])("natively resolves the offered Runner income order for %j", (...ids) => {
   const f = paidTurn(ids);

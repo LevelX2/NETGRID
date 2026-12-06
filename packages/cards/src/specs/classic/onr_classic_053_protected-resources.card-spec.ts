@@ -11,15 +11,15 @@ export const cardSpec = {
   text: {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
-      "[1]: Move any number of bits from your bit pool to Protected Resources. A: Move any number of bits from Protected Resources to your bit pool.",
+      "[1]: Move any number of bits from your bit pool to Protected Resources.\nA: Move any number of bits from Protected Resources to your bit pool.",
     capabilityText: [
       {
         capabilityKey: capabilityKey("deposit_hosted_credits"),
-        actionLabel: "Protected Resources: Bits einlagern",
+        actionLabel: "Store credits",
       },
       {
         capabilityKey: capabilityKey("withdraw_hosted_credits"),
-        actionLabel: "Protected Resources: Bits entnehmen",
+        actionLabel: "Withdraw credits",
       },
     ],
     localizations: {

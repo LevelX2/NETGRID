@@ -6,6 +6,13 @@ und ausgewähltes `DeckFormatProfile` ein; sie implementieren keine eigene
 Agenda-Spanne. Profil-ID, Pool und gegebenenfalls Profilversion werden vor den
 Karten- und Größenregeln geprüft.
 
+Die [aktive Planung klassischer Formate](classic-format-support-plan.md)
+beschreibt die beauftragte Vorbereitung von Unlimited, Revised Constructed
+und 1/15. Die folgenden Abschnitte führen weiterhin den implementierten
+Stand. Insbesondere entspricht die aktuelle `official_size_range`-Policy
+nicht der im ursprünglichen WotC-Regelbuch beschriebenen klassischen
+Agenda-Mindestregel; die Planung führt diesen Unterschied ausdrücklich auf.
+
 ## Poolbindung vor dem Beitritt
 
 Die Deckauswahl eines Joiners bindet sich an den Kartenpool der Einladung.

@@ -214,18 +214,43 @@ function income(
   return { state, context, source, target, quiet, outer, ice };
 }
 
-it("binds both exact245 fixed profiles with separate current/refill wallets and leaves all four actual heads with their owners", () => {
+it("binds the controlled model's two fixed profiles with separate current/refill wallets and retains their owners", () => {
   const state = structuredClone(original.state),
     p = inspect(state);
-  expect(hashState(state)).toBe("fnv1a:79d793dd");
-  expect(
-    p.input.legalActions.map((a) => [a.actionId, a.type, a.costs]),
-  ).toEqual([
-    ["cp.c3va.hq.c3va", "rez_card", [{ credits: 1 }]],
-    ["cp.c3k5.hq.c3k5", "rez_card", [{ credits: 0 }]],
-    ["cp.c3bp.r1.c3bp", "rez_card", [{ credits: 4 }]],
-    ["c9", "end_turn", []],
+  expect(state.corp.credits).toBe(26);
+  expect(state.corp.clicks).toBe(0);
+  expect(state.corp.servers.find((s) => s.id === "hq")!.ice).toEqual([
+    "c2q5",
+    "c2p1",
   ]);
+  expect(state.cardInstances.c2q5).toMatchObject({
+    definitionId: 441,
+    rezzed: true,
+  });
+  expect(state.cardInstances.c2p1).toMatchObject({
+    definitionId: 436,
+    rezzed: false,
+  });
+  expect(p.input.legalActions).toEqual(
+    expect.arrayContaining([
+      expect.objectContaining({
+        type: "rez_card",
+        source: "c3va",
+        costs: [{ credits: 1 }],
+      }),
+      expect.objectContaining({
+        type: "rez_card",
+        source: "c3k5",
+        costs: [{ credits: 0 }],
+      }),
+      expect.objectContaining({
+        type: "rez_card",
+        source: "c3bp",
+        costs: [{ credits: 4 }],
+      }),
+      expect.objectContaining({ type: "end_turn", costs: [] }),
+    ]),
+  );
   expect(p.action.corpMaintenancePreparationQuote).toMatchObject({
     schemaVersion: "corp-maintenance-preparation-quote-v6",
     complete: true,

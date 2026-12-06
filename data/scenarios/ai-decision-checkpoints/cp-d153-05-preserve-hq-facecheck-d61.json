@@ -2,7 +2,7 @@
   "schemaVersion": "ai-decision-checkpoint-v1",
   "checkpointId": "cp-d153-05-preserve-hq-facecheck-d61",
   "source": {
-    "kind": "captured_match",
+    "kind": "synthetic_companion",
     "findingId": "C01-preserve-information-facecheck",
     "capturedAt": "2026-07-19T19:04:00.560Z",
     "matchId": "match_d1532f829371a95f",
@@ -104,7 +104,7 @@
   },
   "engine": {
     "stateVersion": 114,
-    "stateHash": "fnv1a:f4d0e59e",
+    "stateHash": "fnv1a:a660c307",
     "testOnlyGameState": {
       "matchId": "match_d1532f829371a95f",
       "baseline": {
@@ -2766,7 +2766,6 @@
         "successfulHqRunThisTurn": false,
         "successfulRunThisTurn": false,
         "damagePreventionUsage": {},
-        "runnerActionsTakenThisTurn": 0,
         "stolenAgendaIdsThisTurn": [],
         "runAttemptsThisGame": 14,
         "trashedNodeThisTurn": false,
@@ -2790,7 +2789,8 @@
         "successfulRdRunThisTurn": false,
         "blackOpsLiberatedOrTrashedDuringSuccessfulHqOrRdRunThisTurn": false,
         "nextAgendaAccessAgendaPointPending": false,
-        "incubatorPendingTransforms": 0
+        "incubatorPendingTransforms": 0,
+        "runnerActionOrdinal": 35
       },
       "corpTurnFlags": {
         "scoredBlackOpsAgendaThisTurn": false,
@@ -2798,11 +2798,28 @@
         "counterPreventionUsedSourceIdsThisTurn": [],
         "edgerunnerTempsInstallActionsRemaining": 0,
         "scoredAgendaStartDrawChoiceResolvedSourceIds": [],
-        "pdcaUsedSourceIdsThisTurn": []
+        "pdcaUsedSourceIdsThisTurn": [],
+        "installedIceThisTurn": true,
+        "installedIceLastTurn": true
       },
       "turnSerial": 19,
       "aiTurnPlanRandomCounter": 0,
-      "aiTurnPlanRandomDrawRecords": []
+      "aiTurnPlanRandomDrawRecords": [],
+      "runnerTurnRunHistory": {
+        "current": [],
+        "previous": []
+      },
+      "corpDevelopment": {
+        "turnSerial": 18,
+        "basicAdvanceCount": 0,
+        "continuouslyInstalledCardIds": [
+          "c2ot",
+          "c2qd",
+          "c2zh",
+          "ck6",
+          "cl1"
+        ]
+      }
     },
     "eventPrefix": [
       {
@@ -2848,7 +2865,8 @@
           },
           "agendaPointsToWin": 7,
           "setupStatus": "mulligan_runner"
-        }
+        },
+        "turnSerial": 0
       },
       {
         "eventId": 2,
@@ -2881,7 +2899,8 @@
             "hiddenZoneBarrier": true,
             "redactedKind": "hidden_zone"
           }
-        }
+        },
+        "turnSerial": 0
       },
       {
         "eventId": 3,
@@ -2914,7 +2933,8 @@
             "hiddenZoneBarrier": true,
             "redactedKind": "hidden_zone"
           }
-        }
+        },
+        "turnSerial": 0
       },
       {
         "eventId": 4,
@@ -2930,7 +2950,8 @@
           "visibility": {
             "class": "private_to_side"
           }
-        }
+        },
+        "turnSerial": 0
       },
       {
         "eventId": 5,
@@ -2953,13 +2974,16 @@
           "effectKind": "install_card",
           "targets": {
             "serverLabel": "Remote 1",
-            "redactedKind": "installed_card"
+            "redactedKind": "installed_card",
+            "serverId": "r1"
           },
           "visibility": {
             "class": "private_to_side",
             "redactedKind": "installed_card"
-          }
-        }
+          },
+          "serverId": "r1"
+        },
+        "turnSerial": 0
       },
       {
         "eventId": 6,
@@ -2986,13 +3010,16 @@
           "effectKind": "install_card",
           "targets": {
             "serverLabel": "Remote 1",
-            "redactedKind": "installed_card"
+            "redactedKind": "installed_card",
+            "serverId": "r1"
           },
           "visibility": {
             "class": "private_to_side",
             "redactedKind": "installed_card"
-          }
-        }
+          },
+          "serverId": "r1"
+        },
+        "turnSerial": 0
       },
       {
         "eventId": 7,
@@ -3015,13 +3042,16 @@
           "effectKind": "install_card",
           "targets": {
             "serverLabel": "Remote 1",
-            "redactedKind": "installed_card"
+            "redactedKind": "installed_card",
+            "serverId": "r1"
           },
           "visibility": {
             "class": "private_to_side",
             "redactedKind": "installed_card"
-          }
-        }
+          },
+          "serverId": "r1"
+        },
+        "turnSerial": 0
       },
       {
         "eventId": 8,
@@ -3037,7 +3067,8 @@
           "visibility": {
             "class": "private_to_side"
           }
-        }
+        },
+        "turnSerial": 0
       },
       {
         "eventId": 9,
@@ -3061,12 +3092,14 @@
           "runPhase": "access",
           "effectKind": "run",
           "targets": {
-            "serverLabel": "HQ"
+            "serverLabel": "HQ",
+            "serverId": "hq"
           },
           "visibility": {
             "class": "private_to_side"
           }
-        }
+        },
+        "turnSerial": 1
       },
       {
         "eventId": 10,
@@ -3085,14 +3118,17 @@
           "effectiveAccessCount": 1,
           "accessIndex": 0,
           "targets": {
-            "serverLabel": "HQ"
+            "serverLabel": "HQ",
+            "serverId": "hq"
           },
           "visibility": {
             "class": "hidden_info_barrier"
           },
           "cardDefinitionId": 509,
-          "title": "Overtime Incentives"
-        }
+          "title": "Overtime Incentives",
+          "serverId": "hq"
+        },
+        "turnSerial": 1
       },
       {
         "eventId": 11,
@@ -3116,12 +3152,14 @@
           "runPhase": "access",
           "effectKind": "run",
           "targets": {
-            "serverLabel": "R&D"
+            "serverLabel": "R&D",
+            "serverId": "rd"
           },
           "visibility": {
             "class": "private_to_side"
           }
-        }
+        },
+        "turnSerial": 1
       },
       {
         "eventId": 12,
@@ -3140,14 +3178,17 @@
           "effectiveAccessCount": 1,
           "accessIndex": 0,
           "targets": {
-            "serverLabel": "R&D"
+            "serverLabel": "R&D",
+            "serverId": "rd"
           },
           "visibility": {
             "class": "hidden_info_barrier"
           },
           "cardDefinitionId": 502,
-          "title": "Efficiency Experts"
-        }
+          "title": "Efficiency Experts",
+          "serverId": "rd"
+        },
+        "turnSerial": 1
       },
       {
         "eventId": 13,
@@ -3171,12 +3212,14 @@
           "runPhase": "approach_ice",
           "effectKind": "run",
           "targets": {
-            "serverLabel": "Remote 1"
+            "serverLabel": "Remote 1",
+            "serverId": "r1"
           },
           "visibility": {
             "class": "private_to_side"
           }
-        }
+        },
+        "turnSerial": 1
       },
       {
         "eventId": 14,
@@ -3220,7 +3263,8 @@
           },
           "cardDefinitionId": 90,
           "title": "Misleading Access Menus"
-        }
+        },
+        "turnSerial": 1
       },
       {
         "eventId": 15,
@@ -3260,7 +3304,8 @@
           "visibility": {
             "class": "private_to_side"
           }
-        }
+        },
+        "turnSerial": 1
       },
       {
         "eventId": 16,
@@ -3293,7 +3338,8 @@
           },
           "cardDefinitionId": 292,
           "title": "Core Command: Jettison Ice"
-        }
+        },
+        "turnSerial": 1
       },
       {
         "eventId": 17,
@@ -3330,7 +3376,8 @@
           "visibility": {
             "class": "public"
           }
-        }
+        },
+        "turnSerial": 1
       },
       {
         "eventId": 18,
@@ -3346,7 +3393,8 @@
           "visibility": {
             "class": "private_to_side"
           }
-        }
+        },
+        "turnSerial": 1
       },
       {
         "eventId": 19,
@@ -3362,7 +3410,8 @@
           "visibility": {
             "class": "private_to_side"
           }
-        }
+        },
+        "turnSerial": 2
       },
       {
         "eventId": 20,
@@ -3388,7 +3437,8 @@
             "class": "private_to_side",
             "redactedKind": "installed_card"
           }
-        }
+        },
+        "turnSerial": 2
       },
       {
         "eventId": 21,
@@ -3414,7 +3464,8 @@
             "class": "private_to_side",
             "redactedKind": "installed_card"
           }
-        }
+        },
+        "turnSerial": 2
       },
       {
         "eventId": 22,
@@ -3440,7 +3491,8 @@
             "class": "private_to_side",
             "redactedKind": "installed_card"
           }
-        }
+        },
+        "turnSerial": 2
       },
       {
         "eventId": 23,
@@ -3466,7 +3518,8 @@
           },
           "cardDefinitionId": 401,
           "title": "Artificial Security Directors"
-        }
+        },
+        "turnSerial": 2
       },
       {
         "eventId": 24,
@@ -3482,7 +3535,8 @@
           "visibility": {
             "class": "private_to_side"
           }
-        }
+        },
+        "turnSerial": 2
       },
       {
         "eventId": 25,
@@ -3506,12 +3560,14 @@
           "runPhase": "access",
           "effectKind": "run",
           "targets": {
-            "serverLabel": "HQ"
+            "serverLabel": "HQ",
+            "serverId": "hq"
           },
           "visibility": {
             "class": "private_to_side"
           }
-        }
+        },
+        "turnSerial": 3
       },
       {
         "eventId": 26,
@@ -3530,14 +3586,17 @@
           "effectiveAccessCount": 1,
           "accessIndex": 0,
           "targets": {
-            "serverLabel": "HQ"
+            "serverLabel": "HQ",
+            "serverId": "hq"
           },
           "visibility": {
             "class": "hidden_info_barrier"
           },
           "cardDefinitionId": 509,
-          "title": "Overtime Incentives"
-        }
+          "title": "Overtime Incentives",
+          "serverId": "hq"
+        },
+        "turnSerial": 3
       },
       {
         "eventId": 27,
@@ -3561,12 +3620,14 @@
           "runPhase": "access",
           "effectKind": "run",
           "targets": {
-            "serverLabel": "R&D"
+            "serverLabel": "R&D",
+            "serverId": "rd"
           },
           "visibility": {
             "class": "private_to_side"
           }
-        }
+        },
+        "turnSerial": 3
       },
       {
         "eventId": 28,
@@ -3585,14 +3646,17 @@
           "effectiveAccessCount": 1,
           "accessIndex": 0,
           "targets": {
-            "serverLabel": "R&D"
+            "serverLabel": "R&D",
+            "serverId": "rd"
           },
           "visibility": {
             "class": "hidden_info_barrier"
           },
           "cardDefinitionId": 508,
-          "title": "Off-Site Backups"
-        }
+          "title": "Off-Site Backups",
+          "serverId": "rd"
+        },
+        "turnSerial": 3
       },
       {
         "eventId": 29,
@@ -3616,7 +3680,8 @@
           "visibility": {
             "class": "private_to_side"
           }
-        }
+        },
+        "turnSerial": 3
       },
       {
         "eventId": 30,
@@ -3656,7 +3721,8 @@
           },
           "cardDefinitionId": 320,
           "title": "Score!"
-        }
+        },
+        "turnSerial": 3
       },
       {
         "eventId": 31,
@@ -3672,7 +3738,8 @@
           "visibility": {
             "class": "private_to_side"
           }
-        }
+        },
+        "turnSerial": 3
       },
       {
         "eventId": 32,
@@ -3688,7 +3755,8 @@
           "visibility": {
             "class": "private_to_side"
           }
-        }
+        },
+        "turnSerial": 4
       },
       {
         "eventId": 33,
@@ -3715,13 +3783,16 @@
           "effectKind": "install_card",
           "targets": {
             "serverLabel": "R&D",
-            "redactedKind": "installed_card"
+            "redactedKind": "installed_card",
+            "serverId": "rd"
           },
           "visibility": {
             "class": "private_to_side",
             "redactedKind": "installed_card"
-          }
-        }
+          },
+          "serverId": "rd"
+        },
+        "turnSerial": 4
       },
       {
         "eventId": 34,
@@ -3760,7 +3831,8 @@
           },
           "cardDefinitionId": 502,
           "title": "Efficiency Experts"
-        }
+        },
+        "turnSerial": 4
       },
       {
         "eventId": 35,
@@ -3799,7 +3871,8 @@
           },
           "cardDefinitionId": 493,
           "title": "Accounts Receivable"
-        }
+        },
+        "turnSerial": 4
       },
       {
         "eventId": 36,
@@ -3815,7 +3888,8 @@
           "visibility": {
             "class": "private_to_side"
           }
-        }
+        },
+        "turnSerial": 4
       },
       {
         "eventId": 37,
@@ -3839,12 +3913,14 @@
           "runPhase": "approach_ice",
           "effectKind": "run",
           "targets": {
-            "serverLabel": "R&D"
+            "serverLabel": "R&D",
+            "serverId": "rd"
           },
           "visibility": {
             "class": "private_to_side"
           }
-        }
+        },
+        "turnSerial": 5
       },
       {
         "eventId": 38,
@@ -3868,7 +3944,8 @@
           },
           "cardDefinitionId": 483,
           "title": "TKO 2.0"
-        }
+        },
+        "turnSerial": 5
       },
       {
         "eventId": 39,
@@ -3917,7 +3994,8 @@
           "visibility": {
             "class": "private_to_side"
           }
-        }
+        },
+        "turnSerial": 5
       },
       {
         "eventId": 40,
@@ -3941,12 +4019,14 @@
           "runPhase": "access",
           "effectKind": "run",
           "targets": {
-            "serverLabel": "HQ"
+            "serverLabel": "HQ",
+            "serverId": "hq"
           },
           "visibility": {
             "class": "private_to_side"
           }
-        }
+        },
+        "turnSerial": 5
       },
       {
         "eventId": 41,
@@ -3965,14 +4045,17 @@
           "effectiveAccessCount": 1,
           "accessIndex": 0,
           "targets": {
-            "serverLabel": "HQ"
+            "serverLabel": "HQ",
+            "serverId": "hq"
           },
           "visibility": {
             "class": "hidden_info_barrier"
           },
           "cardDefinitionId": 508,
-          "title": "Off-Site Backups"
-        }
+          "title": "Off-Site Backups",
+          "serverId": "hq"
+        },
+        "turnSerial": 5
       },
       {
         "eventId": 42,
@@ -3996,7 +4079,8 @@
           "visibility": {
             "class": "private_to_side"
           }
-        }
+        },
+        "turnSerial": 5
       },
       {
         "eventId": 43,
@@ -4012,7 +4096,8 @@
           "visibility": {
             "class": "private_to_side"
           }
-        }
+        },
+        "turnSerial": 5
       },
       {
         "eventId": 44,
@@ -4028,7 +4113,8 @@
           "visibility": {
             "class": "private_to_side"
           }
-        }
+        },
+        "turnSerial": 6
       },
       {
         "eventId": 45,
@@ -4052,7 +4138,8 @@
           "visibility": {
             "class": "private_to_side"
           }
-        }
+        },
+        "turnSerial": 6
       },
       {
         "eventId": 46,
@@ -4076,7 +4163,8 @@
           "visibility": {
             "class": "private_to_side"
           }
-        }
+        },
+        "turnSerial": 6
       },
       {
         "eventId": 47,
@@ -4100,7 +4188,8 @@
           "visibility": {
             "class": "private_to_side"
           }
-        }
+        },
+        "turnSerial": 6
       },
       {
         "eventId": 48,
@@ -4116,7 +4205,8 @@
           "visibility": {
             "class": "private_to_side"
           }
-        }
+        },
+        "turnSerial": 6
       },
       {
         "eventId": 49,
@@ -4140,12 +4230,14 @@
           "runPhase": "access",
           "effectKind": "run",
           "targets": {
-            "serverLabel": "HQ"
+            "serverLabel": "HQ",
+            "serverId": "hq"
           },
           "visibility": {
             "class": "private_to_side"
           }
-        }
+        },
+        "turnSerial": 7
       },
       {
         "eventId": 50,
@@ -4164,14 +4256,17 @@
           "effectiveAccessCount": 1,
           "accessIndex": 0,
           "targets": {
-            "serverLabel": "HQ"
+            "serverLabel": "HQ",
+            "serverId": "hq"
           },
           "visibility": {
             "class": "hidden_info_barrier"
           },
           "cardDefinitionId": 442,
-          "title": "Cortical Scanner"
-        }
+          "title": "Cortical Scanner",
+          "serverId": "hq"
+        },
+        "turnSerial": 7
       },
       {
         "eventId": 51,
@@ -4205,7 +4300,8 @@
           },
           "cardDefinitionId": 385,
           "title": "Restrictive Net Zoning"
-        }
+        },
+        "turnSerial": 7
       },
       {
         "eventId": 52,
@@ -4229,7 +4325,8 @@
           "visibility": {
             "class": "private_to_side"
           }
-        }
+        },
+        "turnSerial": 7
       },
       {
         "eventId": 53,
@@ -4261,7 +4358,8 @@
           },
           "cardDefinitionId": 357,
           "title": "WuTech Mem Chip"
-        }
+        },
+        "turnSerial": 7
       },
       {
         "eventId": 54,
@@ -4277,7 +4375,8 @@
           "visibility": {
             "class": "private_to_side"
           }
-        }
+        },
+        "turnSerial": 7
       },
       {
         "eventId": 55,
@@ -4293,7 +4392,8 @@
           "visibility": {
             "class": "private_to_side"
           }
-        }
+        },
+        "turnSerial": 8
       },
       {
         "eventId": 56,
@@ -4317,7 +4417,8 @@
           "visibility": {
             "class": "private_to_side"
           }
-        }
+        },
+        "turnSerial": 8
       },
       {
         "eventId": 57,
@@ -4341,7 +4442,8 @@
           "visibility": {
             "class": "private_to_side"
           }
-        }
+        },
+        "turnSerial": 8
       },
       {
         "eventId": 58,
@@ -4365,7 +4467,8 @@
           "visibility": {
             "class": "private_to_side"
           }
-        }
+        },
+        "turnSerial": 8
       },
       {
         "eventId": 59,
@@ -4381,7 +4484,8 @@
           "visibility": {
             "class": "private_to_side"
           }
-        }
+        },
+        "turnSerial": 8
       },
       {
         "eventId": 60,
@@ -4405,12 +4509,14 @@
           "runPhase": "access",
           "effectKind": "run",
           "targets": {
-            "serverLabel": "HQ"
+            "serverLabel": "HQ",
+            "serverId": "hq"
           },
           "visibility": {
             "class": "private_to_side"
           }
-        }
+        },
+        "turnSerial": 9
       },
       {
         "eventId": 61,
@@ -4429,14 +4535,17 @@
           "effectiveAccessCount": 1,
           "accessIndex": 0,
           "targets": {
-            "serverLabel": "HQ"
+            "serverLabel": "HQ",
+            "serverId": "hq"
           },
           "visibility": {
             "class": "hidden_info_barrier"
           },
           "cardDefinitionId": 509,
-          "title": "Overtime Incentives"
-        }
+          "title": "Overtime Incentives",
+          "serverId": "hq"
+        },
+        "turnSerial": 9
       },
       {
         "eventId": 62,
@@ -4460,12 +4569,14 @@
           "runPhase": "access",
           "effectKind": "run",
           "targets": {
-            "serverLabel": "HQ"
+            "serverLabel": "HQ",
+            "serverId": "hq"
           },
           "visibility": {
             "class": "private_to_side"
           }
-        }
+        },
+        "turnSerial": 9
       },
       {
         "eventId": 63,
@@ -4484,14 +4595,17 @@
           "effectiveAccessCount": 1,
           "accessIndex": 0,
           "targets": {
-            "serverLabel": "HQ"
+            "serverLabel": "HQ",
+            "serverId": "hq"
           },
           "visibility": {
             "class": "hidden_info_barrier"
           },
           "cardDefinitionId": 442,
-          "title": "Cortical Scanner"
-        }
+          "title": "Cortical Scanner",
+          "serverId": "hq"
+        },
+        "turnSerial": 9
       },
       {
         "eventId": 64,
@@ -4515,7 +4629,8 @@
           "visibility": {
             "class": "private_to_side"
           }
-        }
+        },
+        "turnSerial": 9
       },
       {
         "eventId": 65,
@@ -4549,7 +4664,8 @@
           },
           "cardDefinitionId": 385,
           "title": "Restrictive Net Zoning"
-        }
+        },
+        "turnSerial": 9
       },
       {
         "eventId": 66,
@@ -4565,7 +4681,8 @@
           "visibility": {
             "class": "private_to_side"
           }
-        }
+        },
+        "turnSerial": 9
       },
       {
         "eventId": 67,
@@ -4581,7 +4698,8 @@
           "visibility": {
             "class": "private_to_side"
           }
-        }
+        },
+        "turnSerial": 10
       },
       {
         "eventId": 68,
@@ -4608,13 +4726,16 @@
           "effectKind": "install_card",
           "targets": {
             "serverLabel": "Remote 1",
-            "redactedKind": "installed_card"
+            "redactedKind": "installed_card",
+            "serverId": "r1"
           },
           "visibility": {
             "class": "private_to_side",
             "redactedKind": "installed_card"
-          }
-        }
+          },
+          "serverId": "r1"
+        },
+        "turnSerial": 10
       },
       {
         "eventId": 69,
@@ -4638,7 +4759,8 @@
           "visibility": {
             "class": "private_to_side"
           }
-        }
+        },
+        "turnSerial": 10
       },
       {
         "eventId": 70,
@@ -4662,7 +4784,8 @@
           "visibility": {
             "class": "private_to_side"
           }
-        }
+        },
+        "turnSerial": 10
       },
       {
         "eventId": 71,
@@ -4678,7 +4801,8 @@
           "visibility": {
             "class": "private_to_side"
           }
-        }
+        },
+        "turnSerial": 10
       },
       {
         "eventId": 72,
@@ -4702,7 +4826,8 @@
           "visibility": {
             "class": "private_to_side"
           }
-        }
+        },
+        "turnSerial": 11
       },
       {
         "eventId": 73,
@@ -4726,12 +4851,14 @@
           "runPhase": "access",
           "effectKind": "run",
           "targets": {
-            "serverLabel": "HQ"
+            "serverLabel": "HQ",
+            "serverId": "hq"
           },
           "visibility": {
             "class": "private_to_side"
           }
-        }
+        },
+        "turnSerial": 11
       },
       {
         "eventId": 74,
@@ -4750,14 +4877,17 @@
           "effectiveAccessCount": 1,
           "accessIndex": 0,
           "targets": {
-            "serverLabel": "HQ"
+            "serverLabel": "HQ",
+            "serverId": "hq"
           },
           "visibility": {
             "class": "hidden_info_barrier"
           },
           "cardDefinitionId": 459,
-          "title": "Haunting Inquisition"
-        }
+          "title": "Haunting Inquisition",
+          "serverId": "hq"
+        },
+        "turnSerial": 11
       },
       {
         "eventId": 75,
@@ -4789,7 +4919,8 @@
           },
           "cardDefinitionId": 377,
           "title": "Junkyard BBS"
-        }
+        },
+        "turnSerial": 11
       },
       {
         "eventId": 76,
@@ -4813,12 +4944,14 @@
           "runPhase": "access",
           "effectKind": "run",
           "targets": {
-            "serverLabel": "HQ"
+            "serverLabel": "HQ",
+            "serverId": "hq"
           },
           "visibility": {
             "class": "private_to_side"
           }
-        }
+        },
+        "turnSerial": 11
       },
       {
         "eventId": 77,
@@ -4837,14 +4970,17 @@
           "effectiveAccessCount": 1,
           "accessIndex": 0,
           "targets": {
-            "serverLabel": "HQ"
+            "serverLabel": "HQ",
+            "serverId": "hq"
           },
           "visibility": {
             "class": "hidden_info_barrier"
           },
           "cardDefinitionId": 459,
-          "title": "Haunting Inquisition"
-        }
+          "title": "Haunting Inquisition",
+          "serverId": "hq"
+        },
+        "turnSerial": 11
       },
       {
         "eventId": 78,
@@ -4860,7 +4996,8 @@
           "visibility": {
             "class": "private_to_side"
           }
-        }
+        },
+        "turnSerial": 11
       },
       {
         "eventId": 79,
@@ -4876,7 +5013,8 @@
           "visibility": {
             "class": "private_to_side"
           }
-        }
+        },
+        "turnSerial": 12
       },
       {
         "eventId": 80,
@@ -4900,7 +5038,8 @@
           "visibility": {
             "class": "private_to_side"
           }
-        }
+        },
+        "turnSerial": 12
       },
       {
         "eventId": 81,
@@ -4924,7 +5063,8 @@
           "visibility": {
             "class": "private_to_side"
           }
-        }
+        },
+        "turnSerial": 12
       },
       {
         "eventId": 82,
@@ -4948,7 +5088,8 @@
           "visibility": {
             "class": "private_to_side"
           }
-        }
+        },
+        "turnSerial": 12
       },
       {
         "eventId": 83,
@@ -4964,7 +5105,8 @@
           "visibility": {
             "class": "private_to_side"
           }
-        }
+        },
+        "turnSerial": 12
       },
       {
         "eventId": 84,
@@ -4988,7 +5130,8 @@
           "visibility": {
             "class": "private_to_side"
           }
-        }
+        },
+        "turnSerial": 13
       },
       {
         "eventId": 85,
@@ -5038,7 +5181,8 @@
           },
           "cardDefinitionId": 380,
           "title": "Loan from Chiba"
-        }
+        },
+        "turnSerial": 13
       },
       {
         "eventId": 86,
@@ -5062,12 +5206,14 @@
           "runPhase": "access",
           "effectKind": "run",
           "targets": {
-            "serverLabel": "HQ"
+            "serverLabel": "HQ",
+            "serverId": "hq"
           },
           "visibility": {
             "class": "private_to_side"
           }
-        }
+        },
+        "turnSerial": 13
       },
       {
         "eventId": 87,
@@ -5086,14 +5232,17 @@
           "effectiveAccessCount": 1,
           "accessIndex": 0,
           "targets": {
-            "serverLabel": "HQ"
+            "serverLabel": "HQ",
+            "serverId": "hq"
           },
           "visibility": {
             "class": "hidden_info_barrier"
           },
           "cardDefinitionId": 442,
-          "title": "Cortical Scanner"
-        }
+          "title": "Cortical Scanner",
+          "serverId": "hq"
+        },
+        "turnSerial": 13
       },
       {
         "eventId": 88,
@@ -5117,7 +5266,8 @@
           "visibility": {
             "class": "private_to_side"
           }
-        }
+        },
+        "turnSerial": 13
       },
       {
         "eventId": 89,
@@ -5168,7 +5318,8 @@
           "visibility": {
             "class": "private_to_side"
           }
-        }
+        },
+        "turnSerial": 13
       },
       {
         "eventId": 90,
@@ -5184,7 +5335,8 @@
           "visibility": {
             "class": "private_to_side"
           }
-        }
+        },
+        "turnSerial": 14
       },
       {
         "eventId": 91,
@@ -5211,13 +5363,16 @@
           "effectKind": "install_card",
           "targets": {
             "serverLabel": "Remote 1",
-            "redactedKind": "installed_card"
+            "redactedKind": "installed_card",
+            "serverId": "r1"
           },
           "visibility": {
             "class": "private_to_side",
             "redactedKind": "installed_card"
-          }
-        }
+          },
+          "serverId": "r1"
+        },
+        "turnSerial": 14
       },
       {
         "eventId": 92,
@@ -5241,7 +5396,8 @@
           "visibility": {
             "class": "private_to_side"
           }
-        }
+        },
+        "turnSerial": 14
       },
       {
         "eventId": 93,
@@ -5265,7 +5421,8 @@
           "visibility": {
             "class": "private_to_side"
           }
-        }
+        },
+        "turnSerial": 14
       },
       {
         "eventId": 94,
@@ -5281,7 +5438,8 @@
           "visibility": {
             "class": "private_to_side"
           }
-        }
+        },
+        "turnSerial": 14
       },
       {
         "eventId": 95,
@@ -5305,12 +5463,14 @@
           "runPhase": "access",
           "effectKind": "run",
           "targets": {
-            "serverLabel": "HQ"
+            "serverLabel": "HQ",
+            "serverId": "hq"
           },
           "visibility": {
             "class": "private_to_side"
           }
-        }
+        },
+        "turnSerial": 15
       },
       {
         "eventId": 96,
@@ -5329,14 +5489,17 @@
           "effectiveAccessCount": 1,
           "accessIndex": 0,
           "targets": {
-            "serverLabel": "HQ"
+            "serverLabel": "HQ",
+            "serverId": "hq"
           },
           "visibility": {
             "class": "hidden_info_barrier"
           },
           "cardDefinitionId": 509,
-          "title": "Overtime Incentives"
-        }
+          "title": "Overtime Incentives",
+          "serverId": "hq"
+        },
+        "turnSerial": 15
       },
       {
         "eventId": 97,
@@ -5376,7 +5539,8 @@
           },
           "cardDefinitionId": 309,
           "title": "Livewire's Contacts"
-        }
+        },
+        "turnSerial": 15
       },
       {
         "eventId": 98,
@@ -5400,7 +5564,8 @@
           "visibility": {
             "class": "private_to_side"
           }
-        }
+        },
+        "turnSerial": 15
       },
       {
         "eventId": 99,
@@ -5440,7 +5605,8 @@
           },
           "cardDefinitionId": 309,
           "title": "Livewire's Contacts"
-        }
+        },
+        "turnSerial": 15
       },
       {
         "eventId": 100,
@@ -5456,7 +5622,8 @@
           "visibility": {
             "class": "private_to_side"
           }
-        }
+        },
+        "turnSerial": 15
       },
       {
         "eventId": 101,
@@ -5472,7 +5639,8 @@
           "visibility": {
             "class": "private_to_side"
           }
-        }
+        },
+        "turnSerial": 16
       },
       {
         "eventId": 102,
@@ -5499,13 +5667,16 @@
           "effectKind": "install_card",
           "targets": {
             "serverLabel": "HQ",
-            "redactedKind": "installed_card"
+            "redactedKind": "installed_card",
+            "serverId": "hq"
           },
           "visibility": {
             "class": "private_to_side",
             "redactedKind": "installed_card"
-          }
-        }
+          },
+          "serverId": "hq"
+        },
+        "turnSerial": 16
       },
       {
         "eventId": 103,
@@ -5529,7 +5700,8 @@
           "visibility": {
             "class": "private_to_side"
           }
-        }
+        },
+        "turnSerial": 16
       },
       {
         "eventId": 104,
@@ -5553,7 +5725,8 @@
           "visibility": {
             "class": "private_to_side"
           }
-        }
+        },
+        "turnSerial": 16
       },
       {
         "eventId": 105,
@@ -5569,7 +5742,8 @@
           "visibility": {
             "class": "private_to_side"
           }
-        }
+        },
+        "turnSerial": 16
       },
       {
         "eventId": 106,
@@ -5593,7 +5767,8 @@
           "visibility": {
             "class": "private_to_side"
           }
-        }
+        },
+        "turnSerial": 17
       },
       {
         "eventId": 107,
@@ -5633,7 +5808,8 @@
           },
           "cardDefinitionId": 307,
           "title": "Jack 'n' Joe"
-        }
+        },
+        "turnSerial": 17
       },
       {
         "eventId": 108,
@@ -5673,7 +5849,8 @@
           },
           "cardDefinitionId": 309,
           "title": "Livewire's Contacts"
-        }
+        },
+        "turnSerial": 17
       },
       {
         "eventId": 109,
@@ -5705,7 +5882,8 @@
           },
           "cardDefinitionId": 280,
           "title": "Startup Immolator"
-        }
+        },
+        "turnSerial": 17
       },
       {
         "eventId": 110,
@@ -5721,7 +5899,8 @@
           "visibility": {
             "class": "private_to_side"
           }
-        }
+        },
+        "turnSerial": 17
       },
       {
         "eventId": 111,
@@ -5737,7 +5916,8 @@
           "visibility": {
             "class": "private_to_side"
           }
-        }
+        },
+        "turnSerial": 18
       },
       {
         "eventId": 112,
@@ -5764,13 +5944,16 @@
           "effectKind": "install_card",
           "targets": {
             "serverLabel": "Remote 1",
-            "redactedKind": "installed_card"
+            "redactedKind": "installed_card",
+            "serverId": "r1"
           },
           "visibility": {
             "class": "private_to_side",
             "redactedKind": "installed_card"
-          }
-        }
+          },
+          "serverId": "r1"
+        },
+        "turnSerial": 18
       },
       {
         "eventId": 113,
@@ -5794,7 +5977,8 @@
           "visibility": {
             "class": "private_to_side"
           }
-        }
+        },
+        "turnSerial": 18
       },
       {
         "eventId": 114,
@@ -5818,7 +6002,8 @@
           "visibility": {
             "class": "private_to_side"
           }
-        }
+        },
+        "turnSerial": 18
       },
       {
         "eventId": 115,
@@ -5834,40 +6019,13 @@
           "visibility": {
             "class": "private_to_side"
           }
-        }
+        },
+        "turnSerial": 18
       }
     ]
   },
   "runtime": {
     "schemaVersion": "ai-runtime-checkpoint-v1",
-    "tacticalPlan": {
-      "schemaVersion": "tactical-plan-v1",
-      "memoryId": "match_d1532f829371a95f:runner:runner-ai-v0.9-hard",
-      "side": "runner",
-      "planId": "runner.play_best_hand_card:c1wq",
-      "type": "runner.play_best_hand_card",
-      "status": "progressing",
-      "target": {
-        "kind": "card",
-        "id": "c1wq",
-        "label": "Livewire's Contacts"
-      },
-      "selectedStepKind": "install_development_card",
-      "selectedActionId": "rh.c1wq.c1wq",
-      "selectedActionType": "play_event",
-      "blockedBy": [],
-      "ttlDecisionsRemaining": 2,
-      "planProgressionReason": "previous_plan_considered",
-      "progressBaseline": {
-        "ownCredits": 13,
-        "opponentCredits": 16,
-        "ownAgendaPoints": 0,
-        "opponentAgendaPoints": 1,
-        "opponentTags": 0,
-        "opponentCoreDamage": 0
-      },
-      "updatedAtStateVersion": 106
-    },
     "planPortfolio": {
       "schemaVersion": "plan-portfolio-v1",
       "side": "runner",
@@ -6964,5 +7122,31 @@
         "runner.pressure_central"
       ]
     }
+  },
+  "testModel": {
+    "kind": "controlled_current_rules_position_with_public_context",
+    "purpose": "C01-preserve-information-facecheck",
+    "assumptions": {
+      "runnerTurnRunHistory": {
+        "current": [],
+        "previous": []
+      },
+      "corpDevelopment": {
+        "turnSerial": 18,
+        "basicAdvanceCount": 0,
+        "continuouslyInstalledCardIds": [
+          "c2ot",
+          "c2qd",
+          "c2zh",
+          "ck6",
+          "cl1"
+        ]
+      },
+      "installedIceThisTurn": true,
+      "installedIceLastTurn": true,
+      "runnerActionOrdinal": 35
+    },
+    "publicContextScope": "Recorded side-safe decision history for known accesses, repetition and current plan context; not a current-rules replay prefix",
+    "replayScope": "Native continuations start at this validated current position"
   }
 }

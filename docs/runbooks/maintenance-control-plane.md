@@ -273,6 +273,16 @@ Paketprofilen stehen in
 
 ## Laufende Matchanalyse
 
+Wenn der Auftrag die selbständige Auswahl jüngster öffentlicher Spiele
+umfasst, liefert `GET /api/public/matches` ihre vollständigen Match-IDs ohne
+Spieler- oder Maintenance-Anmeldung. Für die zeitliche Auswahl ausdrücklich
+nach `createdAt` sortieren: die API gruppiert aktive Spiele vor abgeschlossenen.
+`GET /api/matches/recent-results?limit=3` liefert ausschließlich jüngste
+abgeschlossene Ergebnisse und ersetzt keine Auswahl einschließlich laufender
+Partien. Die persönliche Route `/api/account/match-history` benötigt dagegen
+die Spielersitzung. Anschließend die ausgewählten IDs über die bestehenden
+lokalen read-only Analyseendpunkte laden; Browserzugriff ist dafür unnötig.
+
 Die Matchanalyse erfasst gespeicherte Events, KI-Entscheidungen und die im
 KI-Ausführungspfad erfassten fehlgeschlagenen Input-, Choose- und Apply-Versuche.
 Ein erfolgreich gespeichertes Rez-Event beweist nur die Ausführung dieser

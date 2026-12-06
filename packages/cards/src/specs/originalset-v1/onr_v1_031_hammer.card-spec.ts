@@ -11,7 +11,14 @@ export const cardSpec = {
   text: {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
-      "[1]: Break wall subroutine. [1]: +1 strength. Whenever you break a wall subroutine with Hammer, lose a total of [2] from stealth cards.",
+      "[1]: Break wall subroutine.\n\n[1]: +1 strength.\n\nWhenever you break a wall subroutine with Hammer, lose a total of [2] from stealth cards.",
+    localizations: {
+      de: {
+        title: "Hammer",
+        rulesText:
+          "[1]: Breche eine Wall-Subroutine.\n\n[1]: +1 Stärke.\n\nImmer wenn du mit Hammer eine Wall-Subroutine brichst, verliere insgesamt [2] von Stealth-Karten.",
+      },
+    },
   },
   rules: {
     schemaVersion: "card-rules-v1",

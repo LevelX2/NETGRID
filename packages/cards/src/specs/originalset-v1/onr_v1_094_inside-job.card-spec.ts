@@ -12,6 +12,13 @@ export const cardSpec = {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
       "Make a run. You automatically pass the first piece of ice you encounter during that run.",
+    localizations: {
+      de: {
+        title: "Hilfe von innen",
+        rulesText:
+          "Führe einen Run durch. Du passierst automatisch das erste ICE, dem du während dieses Runs begegnest.",
+      },
+    },
   },
   rules: {
     schemaVersion: "card-rules-v1",

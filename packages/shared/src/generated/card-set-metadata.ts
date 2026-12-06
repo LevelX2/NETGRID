@@ -45,4 +45,24 @@ export const GENERATED_CARD_SET_METADATA = [
     cardPoolRole: "addon",
     sortOrder: 40,
   },
+  {
+    setId: "chrysalid-matrix",
+    displayNames: {
+      de: "Chrysalid Matrix",
+      en: "Chrysalid Matrix",
+      fr: "Chrysalid Matrix",
+    },
+    cardPoolRole: "addon",
+    sortOrder: 50,
+  },
+  {
+    setId: "repeat-intrusion-patterns",
+    displayNames: {
+      de: "Repeat Intrusion Patterns",
+      en: "Repeat Intrusion Patterns",
+      fr: "Repeat Intrusion Patterns",
+    },
+    cardPoolRole: "addon",
+    sortOrder: 60,
+  },
 ] as const satisfies readonly CardSetMetadata[];

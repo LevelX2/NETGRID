@@ -23,6 +23,37 @@ und Run-End-Aufräumlogik. Der zuvor geduldete Importzyklus zwischen
 Fort-Pass-Fenster, After-Passing-Last-Ice-Kontext und Run-Window-Host ist
 entfernt. Die Aufteilung ändert keine Spielregel.
 
+## Örtliche Zahlung oder Tags nach Runerfolg
+
+`successfulRunFollowups.runner_pay_or_take_tags` bindet einen unabhängigen
+Creditpreis und eine Tagmenge an jede aktive Quelle auf dem Erfolgsfort.
+`run/successful-run-tag-toll.ts` erfasst diese Instanzen einmal nach den
+verzögerten Erfolgsinterventionen und vor weiteren Erfolgsreaktionen. Späterer
+Rez erzeugt keinen rückwirkenden Trigger; Quellenverlust hebt eine bereits
+ausgelöste Verpflichtung nicht auf. Mehrfachzugriffe lösen keine neuen Wahlen
+aus. Die normalen Installationsgrenzen bleiben bestehen: gewöhnliche
+Upgrades sind in HQ, F&E und Remotes zulässig, nicht in der Archiv-Root.
+
+Vor dem ersten Zugriff entscheidet der Runner für jede Instanz einzeln.
+Der gemeinsame Run-Zahlungsowner prüft vollständige Deckung, zulässige
+Runcredits, Ausgabenlimit und gegebenenfalls Zahlungsunterstützung erneut.
+Die Korp erhält keine Credits. Nicht gedeckte oder veraltete Zahlungen
+scheitern atomar; sie werden nicht durch Tags ersetzt.
+
+Die Tagalternative führt durch den bestehenden Add-Tag-/Vermeidungsowner.
+Die serialisierte `successful_run_tag_toll`-Fortsetzung hält Quelle, Fort,
+Run und ursprünglichen Tagstand über Prävention und verschachtelten Nachzug
+fest. Erst nach allen Folgen geht der Erfolgsowner zur nächsten Verpflichtung
+beziehungsweise zum Zugriff über. Ein Spielende setzt den Zugriff nicht fort.
+Öffentliche Wahl- und Ergebnisdaten enthalten nur Quelle, Fort und Beträge;
+noch verdeckte Zugriffskarten bleiben privat.
+
+Die nativen Szenarien unter `tests/maintenance-window/identification-please/`
+prüfen die Parameter von Bitte ausweisen (725, MW-C54), Zahlung, Kopien,
+Tagvermeidung, Zugriffe, Revalidierung und Replay. Der Webtest
+`app/identification-please-chronicle.test.tsx` prüft die gerenderte
+DE-/EN-/FR-Chronik aus beiden Spielersichten.
+
 ## Örtliche Rücknahme vor dem Zugriff
 
 `successfulRunFollowups.corp_root_to_hq` verbindet das bestehende Erfolgsfenster
@@ -412,6 +443,31 @@ ist `docs/source/Netrunner Errata 1.70.md`, Abschnitt „Dr. Dreff“.
 `index-tests/mechanics/dreff-ice-return.test.ts` prüft reale Marionette-
 Breakaktionen und Wiederverwendung, beide Rückkehrmodi, Zahlungsgrenzen,
 falsche Seite/veraltete Aktion, Sichtbarkeit und deterministischen Replay.
+
+### Gemeinsame Geometrie positionsabhängiger Breakerstärke
+
+`game/run/ice-encounter-geometry.ts` liefert die öffentliche `iceGeometry`:
+`installed` mit `outerIceCount` oder eine ausdrücklich gebundene temporäre
+Begegnung ohne installierte Position. Der installierte Anteil zählt alle
+äußeren ICE einschließlich ungerezzter und überlasteter Karten, ohne deren
+verdeckte Identitäten zu lesen. Die temporäre Form verlangt dieselbe aktuelle
+Encounterinstanz in der öffentlichen `set_aside`-Zone; eine bloß fehlende
+Position ist keine temporäre Begegnung.
+
+`icebreakerEncounterStrengthFromFacts` leitet den Bonus für Angebote,
+Revalidierung und `visibleBreakerEncounterQuote` gemeinsam ab. Eine temporäre
+Begegnung erfüllt die installierte Außenbeziehung nicht; fehlende oder
+widersprüchliche Geometrie bleibt dagegen unbekannt beziehungsweise fehlerhaft.
+Auch Dr. Dreffs private Optionsprojektion konsumiert diese Ableitung. Die
+Actor-/DTO-Reader erhalten die getaggte Form und prüfen installierte Werte
+gegen die tatsächliche Fortreihenfolge. Es gibt keinen Null-Ersatz für fehlende
+Fakten und keine simulierte Installation.
+
+`tests/maintenance-window/breaker-trio/temporary-encounter.native.test.ts`
+prüft die wirkliche Dr.-Dreff-Wahl, temporäre Wall und Code Gate, gewöhnlichen
+Breaker, Tiefenbohrer-Pump und -Bruch im vorhandenen Run-Owner sowie Replay.
+Die Engine-Trio- und Floodgate-Entry-Regressionen prüfen innere/äußere Position,
+verdeckte äußere ICE, DTO-Bindung und fehlende oder ungültige Geometrie.
 
 ## Öffentliche marginale Stärkequote
 

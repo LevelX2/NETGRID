@@ -12,11 +12,13 @@ export const cardSpec = {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
       "At the start of your turn, gain 1 credit if you initiated at least 1 run during your last turn.",
+    flavorText: "“Send me the report once you’ve had some sleep.” — Lena",
     localizations: {
       de: {
         title: "Lena zahlt pünktlich",
         rulesText:
           "Zu Beginn deines Zugs erhältst du 1 Credit, falls du in deinem letzten Zug mindestens 1 Run begonnen hast.",
+        flavorText: "„Schick mir den Bericht, wenn du ausgeschlafen hast.“ — Lena",
       },
     },
   },
@@ -49,6 +51,7 @@ export const cardSpec = {
     lifecycle: {
       start_of_runner_turn: [
         {
+          simultaneousResolution: { kind: "order_independent_between_copies" },
           condition: { kind: "runner_attempted_run_last_turn", minimumRuns: 1 },
           effects: [
             {

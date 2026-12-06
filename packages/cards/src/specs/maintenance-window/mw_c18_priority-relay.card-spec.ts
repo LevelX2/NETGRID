@@ -3,7 +3,7 @@ export const cardSpec = {
   schemaVersion: "card-spec-v1",
   identity: {
     cardDefinitionId: cardDefinitionId(671),
-    title: "Priority Relay",
+    title: "Helix R-4",
     side: "corp",
     cardType: "asset",
   },
@@ -12,20 +12,20 @@ export const cardSpec = {
     capabilityText: [
       {
         capabilityKey: capabilityKey("gain_two_credits"),
-        actionLabel: "Priority Relay: Gain 2 credits",
+        actionLabel: "Helix R-4: Gain 2 credits",
       },
     ],
     rulesText:
       "1 action: Gain 2 credits.\n\nOverload: When rezzing your ice during a Runner run, derez non-overloaded ice you control on another fort with a printed rez cost of at least 1: Pay that much less, up to 4 credits (minimum rez cost 0).\n\nMaintenance: 1 action + 2 credits: Remove the overload counter.\n\n(Overload: Put 1 overload counter on this card; no active abilities.)",
     localizations: {
       de: {
-        title: "Vorrangrelais",
+        title: "Helix R-4",
         rulesText:
           "1 Aktion: Erhalte 2 Credits.\n\nÜberlastung: Beim Rezzen deines ICE im Runner-Run, derezze eigenes, nicht überlastetes ICE eines anderen Forts mit gedruckten Rezkosten ab 1: Spare diesen Betrag, höchstens 4 Credits (Rezpreis mindestens 0).\n\nWartung: 1 Aktion + 2 Credits: Entferne den Überlastungsmarker.\n\n(Überlastung: 1 Überlastungsmarker auf diese Karte; keine aktiven Fähigkeiten.)",
         capabilityText: [
           {
             capabilityKey: capabilityKey("gain_two_credits"),
-            actionLabel: "Vorrangrelais: Erhalte 2 Credits",
+            actionLabel: "Helix R-4: Erhalte 2 Credits",
           },
         ],
       },

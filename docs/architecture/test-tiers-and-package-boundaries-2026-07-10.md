@@ -159,6 +159,9 @@ Ein historischer Input mit Engine-Zustand wird für den positiven Nachweis
 neu aus PlayerView und LegalActions aufgebaut. Fehlt der Zustand, bleibt der
 historische Input ein Test des geschlossenen Fehlerpfads. Ein passender mit
 der Engine erzeugter Gegenfall belegt die produktive Fähigkeit.
+Aus ausschließlich sichtbaren Brettfakten neu verfasste Zustandsmodelle
+deklarieren verdeckte Zonen und ihre Reihenfolge als eigene Testannahmen.
+Sie behaupten keine Wiederherstellung des historischen Spielzustands.
 
 Browserregressionen prüfen sichtbare Inhalte, Rollen und Verhalten an
 der Oberfläche. Quelltextvergleiche auf Tag-Namen oder JSX-Form ersetzen
@@ -166,6 +169,48 @@ keine Anzeige- oder Sichtbarkeitsprüfung.
 
 Für KI-Checkpoints gelten zusätzlich folgende Fixture-Verträge:
 
+- Gespeicherte `GameState`-Modelle deklarieren ihre aktuellen Regelannahmen,
+  insbesondere Runhistorie, ICE-Installationsflags und die Corp-Entwicklung
+  des Zuges. Änderungen an solchen Pflichtrecords führen betroffene positive
+  Modelle und deren nachträgliche Brettänderungen gemeinsam nach. Eine
+  Type-Assertion auf eingelesenes JSON beweist dessen Gültigkeit nicht.
+  Kontrollierte aktuelle Testpositionen behaupten keinen historischen
+  Replay-Präfix; ihre nativen Fortsetzungen behalten Zustandsvalidierung,
+  Zahlungsprüfung und Replay-Hashvergleich. Ein alter Gesamthash ersetzt
+  keine Assertions auf die für das Verhalten notwendigen Karten, Kosten und
+  öffentlichen Fakten.
+  Öffentliches Zugriffswissen bleibt erhalten, wenn es die Entscheidung über
+  neue HQ-Information oder wiederholte Runs begründet. Ein kontrolliertes
+  aktuelles Modell deklariert solche Ereignisse als Entscheidungskontext,
+  bindet Zugtakt und öffentliche Serverziele ausdrücklich und behauptet damit
+  keinen historischen Replay-Präfix. Historische Capture-Zeit und aktuelle
+  Modellannahmen bleiben unterscheidbar. Aktuelle Zugrecords werden gegen
+  den Kontext geprüft; ein Laufzeitadapter darf diese Voraussetzungen nicht
+  erst während des Verhaltenstests stillschweigend ergänzen.
+  Ein Unverändertheitsnachweis per `StateHash` vergleicht denselben aktuellen
+  Ausgangszustand vor und nach der Projektion; er verwendet keinen
+  historischen Sollhash. Aktions- und StateVersion-Bindungen beziehen sich
+  auf das aktuelle Angebot statt auf dessen frühere Serialisierung.
+  Ein isoliertes Reaktionsfenster deklariert seine KI-Seite ausdrücklich;
+  aktive Zugseite und aktueller Reaktionsakteur müssen nicht übereinstimmen.
+  Native Einreichungen verwenden die Seite der gebundenen LegalAction.
+- Mutationsreihen für Kosten-, Quellen- oder Bindungsfehler prüfen zuerst,
+  dass derselbe unveränderte positive Fall aktuell akzeptiert wird. Ein
+  bereits unbrauchbarer Ausgangsinput darf keine grüne Ablehnungsprüfung
+  erzeugen. Gespeicherte Owner-Service-Annahmen ersetzen dabei keine frisch
+  erzeugten Engine-Angebote oder einen nativen Ausführungsnachweis.
+  Ein Wirkungsprofil belegt noch keine globale Priorität. Ein positiver
+  Auswahltest bindet den tatsächlichen fachlichen Bedarf, lässt konkurrierende
+  legale Aktionen bestehen und führt den gewählten Kopf nativ aus. Ein
+  separater Faktenfall prüft die angebotene und tatsächlich installierte
+  Wirkung, ohne dafür eine unbewiesene Prioritätsregel einzuführen.
+- Native Budgetgegenfälle ändern den Spielzustand vor der Quotenbildung.
+  Eine isoliert geänderte Creditangabe in der `PlayerView` aktualisiert keine
+  bereits erzeugten Preis-, Schutz- oder Risikoprojektionen. Die gewählte
+  Route und ihre tatsächliche Zahlung bleiben der Verhaltensnachweis;
+  Verdrängung einer zugelassenen Alternative und deren schon vorher fehlende
+  Finanzierung sind getrennte fachliche Fälle. Ein Vergleich bereits
+  zugelassener Routen behauptet keine neue Zulassung bei unbekanntem Schutz.
 - Erwartungsfelder sind geschlossen und unbekannte Schlüssel scheitern als
   `fixture_invalid`. Exakte Aktionsbindungen verwenden
   `acceptableActions: [{ actionId: ... }]`; Plan- und Capability-Erwartungen
@@ -186,6 +231,17 @@ Für KI-Checkpoints gelten zusätzlich folgende Fixture-Verträge:
   der residenten Planung einer inzwischen anders gewählten Aktion kombiniert
   werden. Zielwechsel müssen Parent, Step und Route konsistent neu binden;
   Engine-Legalität und Replay bleiben eigene Assertions.
+  Eine Bank-/Vollpfad-Finanzierungszusage wird zusätzlich bis zum tatsächlichen
+  Zugriff ausgeführt. Eine passende Auszahlung und ein legaler Runstart
+  belegen noch keine ausreichend sparsame Encounter-Ausführung. Tragbarer
+  Schaden bei knappem Geld und dessen bezahlbare Abwehr sind Gegenfälle;
+  eine erkannte Finanzierungslücke darf nicht als fehlende Quote verschwinden.
+  Die vollständige Komposition erfolgt über `buildAiDecisionInput`; ein alter
+  Input mit separat erneuerter `PlayerView` und `LegalActions` übernimmt
+  noch keine aktuellen KI-spezifischen Risiko- und Ressourcenprojektionen.
+  Native Riggegenfälle verwenden die Engine-Zustandsänderung einschließlich
+  Speicher-, Host- und Zonenfolgen vor der neuen Quotenbildung. Assertions
+  über vorhandene Planungszeilen belegen zuerst eine nicht leere Ergebnismenge.
 - Ein Nachweis für eine vollständig gebundene Run-Fortsetzung lässt die KI
   den Run selbst beginnen und trägt den residenten Parent samt Risikovertrag
   durch die Folgeschritte. Ein manuell begonnenes Fenster ohne diesen Parent

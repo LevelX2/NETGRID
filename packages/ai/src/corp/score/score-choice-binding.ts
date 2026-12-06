@@ -1,3 +1,4 @@
+import { selectedPaidAdvancementOption } from "./score-paid-advancement-choice";
 import { type AiDecisionInput, type LegalAction } from "@netgrid/shared";
 import type { HandState } from "../hand-management/hand-management-plan-module";
 import { PlanResolutionFailure } from "../../plans/plan-resolution-failure";
@@ -145,6 +146,8 @@ export function selectedCorpScoreAdvancementOptionId(
   selectableOptions: PendingChoiceOptions,
   portfolio = residentPlanPortfolioSnapshot(input),
 ): string {
+  const paidOption = selectedPaidAdvancementOption(input, action, portfolio);
+  if (paidOption !== undefined) return paidOption;
   const executor = portfolio?.instances.find(
     (instance) =>
       instance.instanceId === portfolio.executorInstanceId &&

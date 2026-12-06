@@ -8,6 +8,7 @@ import type {
   SubroutineDefinition,
 } from "@netgrid/shared";
 import { executeCardImplementationEffects } from "./effect-interpreter";
+import { bindCardEffectDrawContinuation } from "./card-effect-draw-continuation";
 import type { CardImplementationRuntimeDependencies } from "./card-implementation-runtime-dependency-types";
 import { payActivatedCardImplementationCosts } from "./card-implementation-runtime-activated-costs";
 import {
@@ -59,16 +60,35 @@ export function resolveActivatedCardImplementationAbility(
   if (!continuation && !initialMatch) return false;
   if (initialMatch) {
     const installEffect = initialMatch.ability.effects.find(
-      e => e.kind === "install_hq_upgrades_same_fort_then_draw",
+      (e) => e.kind === "install_hq_upgrades_same_fort_then_draw",
     );
     if (installEffect) {
-      if (initialMatch.ability.effects.length !== 1 || initialMatch.ability.limit ||
-          !deps.startHqUpgradeInstall) throw Error("hq_upgrade_install_activation_contract_invalid");
-      validateActivatedCardImplementationAbility(deps, state, legalAction, initialMatch);
-      const payment = payActivatedCardImplementationCosts(
-        deps, state, legalAction, legalAction.side, initialMatch.cardId, initialMatch.ability,
+      if (
+        initialMatch.ability.effects.length !== 1 ||
+        initialMatch.ability.limit ||
+        !deps.startHqUpgradeInstall
+      )
+        throw Error("hq_upgrade_install_activation_contract_invalid");
+      validateActivatedCardImplementationAbility(
+        deps,
+        state,
+        legalAction,
+        initialMatch,
       );
-      deps.startHqUpgradeInstall(state, legalAction, initialMatch.cardId, installEffect);
+      const payment = payActivatedCardImplementationCosts(
+        deps,
+        state,
+        legalAction,
+        legalAction.side,
+        initialMatch.cardId,
+        initialMatch.ability,
+      );
+      deps.startHqUpgradeInstall(
+        state,
+        legalAction,
+        initialMatch.cardId,
+        installEffect,
+      );
       legalAction.payload = { ...legalAction.payload, ...payment };
       return true;
     }
@@ -155,11 +175,15 @@ export function resolveActivatedCardImplementationAbility(
     match.cardId,
   );
   const sourceServerId =
-    sourceBeforeCosts.zone.side === "corp" &&
-    (sourceBeforeCosts.zone.zone === "serverRoot" ||
-      sourceBeforeCosts.zone.zone === "serverIce")
-      ? sourceBeforeCosts.zone.serverId
-      : undefined;
+    continuation &&
+    "sourceServerId" in continuation &&
+    continuation.sourceServerId
+      ? continuation.sourceServerId
+      : sourceBeforeCosts.zone.side === "corp" &&
+          (sourceBeforeCosts.zone.zone === "serverRoot" ||
+            sourceBeforeCosts.zone.zone === "serverIce")
+        ? sourceBeforeCosts.zone.serverId
+        : undefined;
   const sourceAdvancementCountersBeforeCosts = Math.max(
     0,
     Math.floor(sourceBeforeCosts.advancementCounters),
@@ -198,7 +222,42 @@ export function resolveActivatedCardImplementationAbility(
       ),
     );
   }
+  if (
+    !continuation &&
+    state.pendingChoice?.continuation?.family === "corp_fort_capacity_cleanup"
+  ) {
+    const allowed = legalAction.corpInstalledCardCostQuote?.cleanupOptionIds;
+    if (!allowed?.length)
+      throw Error("installed_card_cost_cleanup_binding_missing");
+    state.pendingChoice.options = state.pendingChoice.options.filter((o) =>
+      allowed.includes(o.id),
+    );
+    state.pendingChoice.continuation.paidActivatedAbility = {
+      kind: "card_effect_activated",
+      sourceCardId: match.cardId,
+      sourceDefinitionId: match.definition.id,
+      sourceAbilityId: match.binding.sourceAbilityId,
+      nextEffectIndex: 0,
+      creditGainOrdinal: 0,
+      originalActionPayload: effectPayload,
+      ...(sourceServerId ? { sourceServerId } : {}),
+    };
+    if (match.ability.limit)
+      markCardImplementationAbilityLimitUsed(
+        deps.abilityLimits,
+        state,
+        match.cardId,
+        match.ability.limit,
+      );
+    legalAction.payload = {
+      ...legalAction.payload,
+      ...costPublicPayload,
+      sourceDefinitionId: match.definition.id,
+    };
+    return true;
+  }
   const startEffectIndex = continuation?.nextEffectIndex ?? 0;
+  let runnerDrawSuspended = false;
   const result = executeCardImplementationEffects(
     state,
     {
@@ -222,6 +281,7 @@ export function resolveActivatedCardImplementationAbility(
       effectIndexOffset: startEffectIndex,
       creditGainOrdinalOffset: continuation?.creditGainOrdinal ?? 0,
       isEffectSuspended: () =>
+        runnerDrawSuspended ||
         Boolean(state.pendingCorpDraw) ||
         Boolean(state.pendingCorpCreditGainReplacement),
       gainCredits: (side, amount, gainOrdinal, kind) =>
@@ -241,7 +301,15 @@ export function resolveActivatedCardImplementationAbility(
           sourceDefinitionId: match.definition.id,
           amount,
         }),
-      drawCards: (side, amount) => deps.drawCards(state, side, amount),
+      drawCards: (side, amount) => {
+        const drawn = deps.drawCards(state, side, amount);
+        if (
+          side === "runner" &&
+          (state.runnerDrawSequence || state.pendingChoice)
+        )
+          runnerDrawSuspended = true;
+        return drawn;
+      },
       damageRunner: (damageType, amount) =>
         deps.damageRunner(
           state,
@@ -464,6 +532,7 @@ export function resolveActivatedCardImplementationAbility(
           effect,
           match.binding.sourceAbilityId,
           match.ability.effects.indexOf(effect),
+          sourceServerId,
         ),
       startMoveAdvancementCounters: (source, maxAmount, minimumAmount) =>
         deps.startMoveAdvancementCounters(
@@ -573,19 +642,23 @@ export function resolveActivatedCardImplementationAbility(
   deps.appendResolvedEffectsToPayload(legalAction, result.resolvedEffects);
   if (
     result.suspendedAtEffectIndex !== undefined &&
-    state.pendingCorpDraw &&
+    (state.pendingCorpDraw || runnerDrawSuspended) &&
     result.suspendedAtEffectIndex + 1 < match.ability.effects.length
   )
-    state.pendingCorpDraw.continuation = {
-      kind: "card_effect_activated",
-      sourceCardId: match.cardId,
-      sourceDefinitionId: match.definition.id,
-      sourceAbilityId: match.binding.sourceAbilityId,
-      drawEffectIndex: result.suspendedAtEffectIndex,
-      nextEffectIndex: result.suspendedAtEffectIndex + 1,
-      creditGainOrdinal: result.creditGainOrdinal,
-      originalActionPayload: effectPayload,
-    };
+    bindCardEffectDrawContinuation(
+      state,
+      {
+        kind: "card_effect_activated",
+        sourceCardId: match.cardId,
+        sourceDefinitionId: match.definition.id,
+        sourceAbilityId: match.binding.sourceAbilityId,
+        drawEffectIndex: result.suspendedAtEffectIndex,
+        nextEffectIndex: result.suspendedAtEffectIndex + 1,
+        creditGainOrdinal: result.creditGainOrdinal,
+        originalActionPayload: effectPayload,
+      },
+      runnerDrawSuspended,
+    );
   if (
     result.suspendedAtEffectIndex !== undefined &&
     state.pendingCorpCreditGainReplacement &&
@@ -604,6 +677,12 @@ export function resolveActivatedCardImplementationAbility(
 }
 
 type ActivatedCardEffectContinuation =
+  | NonNullable<
+      Extract<
+        import("@netgrid/shared").ChoiceContinuation,
+        { family: "corp_fort_capacity_cleanup" }
+      >["paidActivatedAbility"]
+    >
   | Extract<CorpDrawContinuation, { kind: "card_effect_activated" }>
   | Extract<CardCreditGainContinuation, { kind: "card_effect_activated" }>;
 
@@ -643,6 +722,21 @@ function activatedMatchForCorpDrawContinuation(
   };
 }
 
+export function resumeActivatedCardImplementationAfterPaidCostCleanup(
+  deps: CardImplementationRuntimeDependencies,
+  state: GameState,
+  action: LegalAction,
+  receipt: NonNullable<
+    Extract<
+      import("@netgrid/shared").ChoiceContinuation,
+      { family: "corp_fort_capacity_cleanup" }
+    >["paidActivatedAbility"]
+  >,
+): void {
+  if (state.pendingChoice) throw Error("activated_cost_cleanup_still_pending");
+  resolveActivatedCardImplementationAbility(deps, state, action, receipt);
+}
+
 export function resumeActivatedCardImplementationAfterCreditGain(
   deps: CardImplementationRuntimeDependencies,
   state: GameState,
@@ -662,7 +756,7 @@ export function resumeActivatedCardImplementationAfterCreditGain(
   );
 }
 
-export function resumeActivatedCardImplementationAfterCorpDraw(
+export function resumeActivatedCardImplementationAfterDraw(
   deps: CardImplementationRuntimeDependencies,
   state: GameState,
   legalAction: LegalAction,
@@ -671,8 +765,8 @@ export function resumeActivatedCardImplementationAfterCorpDraw(
     { kind: "card_effect_activated" }
   >,
 ): void {
-  if (state.pendingChoice || state.pendingCorpDraw)
-    throw new Error("Der Corp-Draw ist noch nicht abgeschlossen.");
+  if (state.pendingChoice || state.pendingCorpDraw || state.runnerDrawSequence)
+    throw new Error("Der Karten-Draw ist noch nicht abgeschlossen.");
   resolveActivatedCardImplementationAbility(
     deps,
     state,

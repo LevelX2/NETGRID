@@ -354,7 +354,7 @@ export function RunTimelineOverlay({
               const tooltip =
                 mode?.tooltip ??
                 choiceOptionPresentationTooltip(runChoice, option, locale);
-              const displayCostChips = choiceOptionCostChips(option);
+              const displayCostChips = choiceOptionCostChips(option, locale);
               const costLabel = displayCostChips[0]?.label;
               const optionLabel = choiceOptionPresentationLabel(
                 runChoice,

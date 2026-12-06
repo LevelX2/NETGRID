@@ -3,7 +3,7 @@ import { afterEach, expect, it } from "vitest";
 import { chooseAiAction } from "../../ai-runtime-public-entrypoints";
 import { buildAiDecisionInputDto } from "../../input-dto";
 import { resetResidentPlanPortfolioMemory } from "../../plans/resident-plan-portfolio-memory";
-import { optionalDamageBreakContinuationPayments } from "../../runner/run-window/run-window-encounter-budget";
+import { optionalDamageBreakContinuationQuote } from "../../runner/run-window/run-window-encounter-budget";
 import type { AiDecisionInputWithDeckCapabilities } from "../../runtime/ai-decision-input";
 import {
   restoreAiRuntimeCheckpoint,
@@ -74,7 +74,10 @@ it("uses run-only credits for the complete optional and mandatory payment before
     (a) => a.actionId === decision.actionId,
   )!;
   expect(action.payload?.subroutineIndex).toBe(0);
-  const payments = optionalDamageBreakContinuationPayments(input, action);
+  const payments = optionalDamageBreakContinuationQuote(
+    input,
+    action,
+  )!.payments;
   expect(payments).toHaveLength(1);
   const payment = payments[0]!;
   expect(payment.cost).toBe(4);
@@ -87,11 +90,25 @@ it("quotes the native optional and complete current mandatory break together", (
   const action = input.legalActions.find(
     (a) => a.type === "break_subroutine" && a.payload?.subroutineIndex === 0,
   )!;
-  const payments = optionalDamageBreakContinuationPayments(input, action);
+  const payments = optionalDamageBreakContinuationQuote(
+    input,
+    action,
+  )!.payments;
   expect(payments).toHaveLength(1);
   expect(payments[0]!.cost).toBe(4);
   expect(payments[0]!.budget.credits).toBe(1);
   expect(input.playerView.own.credits).toBe(5);
+});
+
+it("keeps a certified current funding gap distinct from an unavailable quote", () => {
+  const input = inputFixture(3);
+  const action = input.legalActions.find(
+    (a) => a.type === "break_subroutine" && a.payload?.subroutineIndex === 0,
+  )!;
+  expect(optionalDamageBreakContinuationQuote(input, action)).toEqual({
+    payments: [],
+    fundingGap: 1,
+  });
 });
 
 it("includes mandatory payments outside the next resolution group", () => {
@@ -99,16 +116,21 @@ it("includes mandatory payments outside the next resolution group", () => {
   const action = input.legalActions.find(
     (a) => a.type === "break_subroutine" && a.payload?.subroutineIndex === 0,
   )!;
-  const continuation = input.legalActions.find((a) => a.type === "continue_run")!;
+  const continuation = input.legalActions.find(
+    (a) => a.type === "continue_run",
+  )!;
   const quote = input.playerView.run!.encounteredIce!.effectiveRunQuote!;
-  continuation.encounterRemainingSubroutineIds =
-    quote.subroutines.map(({ id }) => id);
-  continuation.payload!.encounterRemainingSubroutineCount = quote.subroutines.length;
+  continuation.encounterRemainingSubroutineIds = quote.subroutines.map(
+    ({ id }) => id,
+  );
+  continuation.payload!.encounterRemainingSubroutineCount =
+    quote.subroutines.length;
   continuation.encounterSubroutineIds = [quote.subroutines[0]!.id];
   continuation.payload!.unbrokenSubroutineCount = 1;
-  expect(optionalDamageBreakContinuationPayments(input, action)).toMatchObject([
-    { cost: 4 },
-  ]);
+  expect(optionalDamageBreakContinuationQuote(input, action)).toMatchObject({
+    payments: [{ cost: 4 }],
+    fundingGap: 0,
+  });
 });
 
 it("does not certify an exhaustive veto when a native mandatory quote disagrees with its action cost", () => {
@@ -120,7 +142,7 @@ it("does not certify an exhaustive veto when a native mandatory quote disagrees 
     (a) => a.type === "break_subroutine" && a.payload?.subroutineIndex === 1,
   )!;
   mandatory.costs = [{ credits: 1 }];
-  expect(optionalDamageBreakContinuationPayments(input, optional)).toEqual([]);
+  expect(optionalDamageBreakContinuationQuote(input, optional)).toBeUndefined();
 });
 
 it("keeps an unquoted native mandatory payment continuation out of an exhaustive veto", () => {
@@ -132,7 +154,7 @@ it("keeps an unquoted native mandatory payment continuation out of an exhaustive
     (a) => a.type === "break_subroutine" && a.payload?.subroutineIndex === 1,
   )!;
   mandatory.payload!.runnerCostPenaltySupportContinuation = true;
-  expect(optionalDamageBreakContinuationPayments(input, optional)).toEqual([]);
+  expect(optionalDamageBreakContinuationQuote(input, optional)).toBeUndefined();
 });
 
 it.each([
@@ -161,7 +183,7 @@ it.each([
     } else if (obligation === "secondary-effect") {
       subroutine.unbrokenRunEffect!.increasesFutureBreakCostPerSubroutine = 1;
     } else subroutine.amount = 0;
-    expect(optionalDamageBreakContinuationPayments(input, action)).toEqual([]);
+    expect(optionalDamageBreakContinuationQuote(input, action)).toBeUndefined();
   },
 );
 

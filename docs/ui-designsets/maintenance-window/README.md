@@ -26,6 +26,15 @@ Offizielle Originalbilder und Kartenrahmen werden nicht übernommen. Die
 normalen Kartenbilder werden über das Designstudio erzeugt und veröffentlicht;
 die Musterdateien dieses Ordners sind keine zusätzliche Regelquelle.
 
+Die [Bildregel für Format, Titelzone und Motivlesbarkeit](../../set-design/knowledge/set-design-defaults.md#titelzone-und-motivlesbarkeit)
+gilt auch für neue Illustrationen bestehender Karten: normale Rohbilder im
+Querformat 16:9, Walls und Code Gates passend zum schmalen Hochformatfenster.
+Die vollständige Szene setzt sich mit natürlichen Umgebungsdetails bis zum
+oberen Bildrand fort; es entsteht kein freigehaltener oder flächiger
+Querstreifen. Hauptmotiv und entscheidende Handlung liegen unterhalb der
+Titelüberlagerung. Der endgültige Zuschnitt wird im tatsächlichen Typrahmen
+geprüft.
+
 ## Quellen und Wiederverwendung
 
 - Die aktuellen regulären CardSpecs führen Namen, Werte, Untertypen und vollständige Regeln.
@@ -34,7 +43,7 @@ die Musterdateien dieses Ordners sind keine zusätzliche Regelquelle.
 - Die weiteren gemeinsamen Module führen Schriftmessung, Textflächen, ICE-Stärke,
   Sentry-Aufbau und den Node-Platinenrahmen. Ihre vollständige Liste steht im
   [gemeinsamen Quellenkatalog](../../architecture/card-rules/card-authoring-sources.json).
-- `tools/set-design-studio/scripts/render-type-card-previews.mjs` setzt Studioentwürfe
+- `studio/app/scripts/render-type-card-previews.mjs` setzt Studioentwürfe
   oder mit `--normal-card-images` die aktuellen CardSpec-Texte. Derselbe Renderer
   wird für normale Kartenaufträge und Studioarbeit verwendet.
 - Die eigenen Illustrationen und ihr Zuschnitt kommen aus
@@ -54,10 +63,10 @@ Vergrößerungen entfallen. Der vollständige Satz berücksichtigt Fettdruck,
 Symbole und kleine Hinweise und scheitert unter der Mindestschrift von
 28 Pixeln sichtbar mit `RULE_TEXT_EXCEEDS_FRAME`. Den aktuellen Profilvertrag
 führen die [Typkartenprofile](../maintenance-window-studio/type-card-previews.md).
-Für die normalen DE-/EN-Drucke von Vorrangrelais / Priority Relay (671) gilt
+Für die normalen DE-/EN-Drucke von Helix R-4 / Helix R-4 (671) gilt
 die Nutzerfreigabe vom 03.12.2026: feste 23,5 Pixel und das unverkleinerte
 Bildfenster. Der vollständige Text muss in dieses feste Profil passen.
-Prototypenwerk (721) verwendet im unveränderten Node-Fenster Arial Narrow;
+Kern & Söhne (721) verwendet im unveränderten Node-Fenster Arial Narrow;
 der vollständige freigegebene Text erreicht 28,5 Pixel auf Deutsch und
 29 Pixel auf Englisch.
 
@@ -95,8 +104,8 @@ Beiger Hintergrund bis zum linken und unteren Innenrand und eine offene
 Unterkante ersetzen die gleichmäßige gemusterte Umrandung. Alle Sets und
 Sprachen nutzen diese gemeinsame Quelle.
 
-Die sieben Wartungsfenster-Operations sind in DE/EN neu gesetzt. Die
-Motive bleiben erhalten. Systempflege besitzt mehr reale Bildumgebung um
+Die elf Wartungsfenster-Operations sind in DE/EN neu gesetzt. Die
+Motive bleiben erhalten. Einmal durchwischen besitzt mehr reale Bildumgebung um
 den vollständigen Kopf und erhält für beide Modi gemessenen zusätzlichen
 Textraum. Reproduzierbar mit
 `node --import tsx scripts/render-maintenance-window-operations.mjs`.
@@ -116,9 +125,9 @@ beträgt 580 Pixel. Das helle Textfenster bleibt frei von Leiterbahnen.
 Querträger, oberer Panelrand und seitliche Anschlüsse folgen der gemessenen
 Bild-/Textgrenze auch bei erweitertem Regelraum. Die bestehenden Symbole und
 die Lesbarkeitsmarke von 28 Pixeln bleiben erhalten; die ausdrücklich
-freigegebene Vorrangrelais-Fassung verwendet das oben beschriebene feste Profil.
+freigegebene Helix R-4-Fassung verwendet das oben beschriebene feste Profil.
 
-Alle sechs aktuellen Wartungsfenster-Nodes sind als vollständige deutsche
+Alle zehn aktuellen Wartungsfenster-Nodes sind als vollständige deutsche
 und englische Kartenbilder neu gesetzt und visuell geprüft. Die gemeinsame
 Renderquelle bindet das neue Rahmenmodul in ihren Quellenhash ein.
 
@@ -127,7 +136,7 @@ Renderquelle bindet das neue Rahmenmodul in ihren Quellenhash ein.
 Der Renderer setzt die vollständigen Regeln mit denselben Symbolen,
 Schriftmaßen, Zahlenfeldern und Bildfenstern in allen unterstützten Sprachen.
 Normale Bilder werden durch
-`tools/set-design-studio/scripts/publish-normal-card-images.mjs` unter ihren
+`studio/app/scripts/publish-normal-card-images.mjs` unter ihren
 regulären Printing-IDs übernommen. Die normale Oberfläche skaliert das fertige
 PNG; sie setzt Rahmen und Regeln nicht erneut zusammen.
 

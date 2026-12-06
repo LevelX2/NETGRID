@@ -12,6 +12,13 @@ export const cardSpec = {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
       "[T]: Derez a piece of ice. Use this ability only if you have just broken all the subroutines of that piece of ice.",
+    localizations: {
+      de: {
+        title: "Sekundenkleber",
+        rulesText:
+          "[T]: Derezze ein ICE, dessen sämtliche Subroutinen du gerade gebrochen hast.",
+      },
+    },
   },
   rules: {
     schemaVersion: "card-rules-v1",

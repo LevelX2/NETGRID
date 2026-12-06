@@ -96,6 +96,8 @@ export function projectTraceEffects(
         ),
         sink,
       );
+    // This quote does not model damage or private prevention continuations.
+    if (finished.pendingTagDamageReactions) return false;
     if (successful && effect.type === "add_tags_and_lose_credits")
       applyPrintedTraceCreditLoss(
         finished,

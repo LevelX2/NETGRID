@@ -12,6 +12,13 @@ export const cardSpec = {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
       "Choose an unrezzed piece of ice. The Corp either rezzes that piece of ice or trashes it.",
+    localizations: {
+      de: {
+        title: "Gefälschte Startbefehle",
+        rulesText:
+          "Wähle ein ungerezztes ICE.\nDie Korp rezzt dieses ICE oder trasht es.",
+      },
+    },
   },
   rules: {
     schemaVersion: "card-rules-v1",
@@ -22,7 +29,8 @@ export const cardSpec = {
       },
       {
         source: "project_ruling",
-        reference: "docs/source/Netrunner Errata 1.70.md#Forged Activation Orders",
+        reference:
+          "docs/source/Netrunner Errata 1.70.md#Forged Activation Orders",
         note: "The April 21, 1997 erratum restricts the target to unrezzed ice.",
       },
     ],

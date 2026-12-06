@@ -72,6 +72,8 @@ type SourceScope = {
 const FAMILIES = {
   cardDefinitionId: "identity",
   corpRootRezCreditOutcome: "local",
+  // Loss recovery never changes the run path at installation or rez.
+  creditLossRecovery: "local",
   advanceable: "static",
   printedSubroutines: "local",
   selfRezCostModifiers: "rez_cost",

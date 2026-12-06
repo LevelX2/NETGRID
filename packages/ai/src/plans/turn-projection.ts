@@ -1,3 +1,7 @@
+import { currentCorpRootToHqSelection } from "../corp/defense/root-to-hq";
+import { currentRootRezPreparationFacts } from "../actions/root-rez-preparation-facts";
+import { currentRunnerActivatedDrawFacts } from "../actions/runner-activated-draw-facts";
+import { corpInstalledCardCostQuote } from "@netgrid/shared";
 import { currentOverloadAdvancementPlacementCost } from "./tactical-plan-corp-score-conversion";
 import { currentRunnerInformationRepairFacts } from "../actions/runner-information-repair-facts";
 import { currentPostBreakDerezRepairFacts } from "../actions/post-break-derez-repair-facts";
@@ -41,6 +45,7 @@ import { visibleRunnerRunOnlyCredits } from "../run-analysis/visible-run-credit-
 import type {
   PlanningRulesContext,
   PlanningStateIdentity,
+  CanonicalLegalActionInvocation,
 } from "./turn-planning-contracts";
 import { turnPlanningFingerprint } from "./turn-planning-contracts";
 import {
@@ -158,7 +163,18 @@ export type BoundCurrentStepProjection = {
 export function boundCurrentStepProjection(
   input: AiDecisionInput,
   candidate: ActionSemanticCandidate,
+  invocation?: CanonicalLegalActionInvocation,
+  options: { requiresObservedState?: boolean } = {},
 ): BoundCurrentStepProjection | undefined {
+  const archiveChoice = invocation?.boundChoices.find(
+    (b) => b.choiceId === input.playerView.pendingChoice?.choiceId,
+  )?.value;
+  const archiveOptions =
+    archiveChoice?.kind === "target_list"
+      ? archiveChoice.values.map((v) => v.id)
+      : archiveChoice?.kind === "string"
+        ? [archiveChoice.value]
+        : undefined;
   const cost = candidate.costProfile;
   const runPayment =
     input.side === "runner" &&
@@ -200,7 +216,13 @@ export function boundCurrentStepProjection(
       encounterStrengthAction &&
       (currentMaintenancePreventionSelection(input)?.action.actionId ===
         encounterStrengthAction.actionId ||
-        currentCorpHandArchiveChoicePrice(input, encounterStrengthAction))
+        currentCorpHandArchiveChoicePrice(
+          input,
+          encounterStrengthAction,
+          archiveOptions,
+        ) ||
+        currentCorpRootToHqSelection(input)?.action.actionId ===
+          encounterStrengthAction.actionId)
     ) &&
     !input.legalActions.some(
       (a) =>
@@ -223,7 +245,8 @@ export function boundCurrentStepProjection(
     !input.legalActions.some(
       (a) =>
         a.actionId === candidate.actionId &&
-        (a.runnerMaintenanceHandRepairQuote !== undefined ||
+        (a.runnerActivatedDrawQuote !== undefined ||
+          a.runnerMaintenanceHandRepairQuote !== undefined ||
           currentRunnerBreakerRepairFacts(input, a) !== undefined ||
           currentRunnerInformationRepairFacts(input, a) !== undefined ||
           currentPostBreakDerezRepairFacts(input, a) !== undefined),
@@ -241,7 +264,8 @@ export function boundCurrentStepProjection(
           a.maintenanceIncomeRepairQuote !== undefined ||
           a.runnerPrepaidRunQuote !== undefined),
     ) &&
-    cost.additionalCosts.every((field) => field === "agendaPointCost")
+    cost.additionalCosts.every((field) => field === "agendaPointCost") &&
+    !options.requiresObservedState
   )
     return undefined;
   const extras = cost.additionalCosts.filter(
@@ -261,6 +285,18 @@ export function boundCurrentStepProjection(
     return undefined;
 
   const quoted = costProfileForAction(action);
+  if (
+    action.type === "score_agenda" &&
+    action.payload?.corpScoreCreditOutcomeQuoteComplete === false &&
+    extras.length === 0
+  ) {
+    if (!isNonNegativeInteger(quoted.creditCost))
+      throw new Error("corp_score_credit_cost_quote_missing");
+    return {
+      liquidCreditCost: quoted.creditCost,
+      boundaryKind: "engine_continuation",
+    };
+  }
   const expectedCost = projectRunnerEncounterCashCost(input, {
     ...candidate,
     costProfile: quoted,
@@ -287,6 +323,50 @@ export function boundCurrentStepProjection(
   )
     return undefined;
 
+  const rootPreparation =
+    input.side === "corp" && action.type === "install_card"
+      ? currentRootRezPreparationFacts(input, action)
+      : undefined;
+  if (
+    rootPreparation?.quote.stage === "prepare_source_install" &&
+    rootPreparation.quote.kind !== "unavailable" &&
+    extras.length === 0
+  )
+    return {
+      liquidCreditCost: rootPreparation.quote.sourceInstallCost!.credits,
+      boundaryKind: "engine_continuation",
+    };
+
+  const activatedDraw = currentRunnerActivatedDrawFacts(input, action);
+  if (
+    activatedDraw &&
+    (activatedDraw.cost.maintenanceSourceCardId
+      ? extras.length === 1 && extras[0] === "maintenanceSourceCardId"
+      : extras.length === 0)
+  )
+    return {
+      liquidCreditCost: activatedDraw.cost.credits,
+      boundaryKind: "private_observation",
+      handCapacityDelta:
+        activatedDraw.handLimitAfterCosts - activatedDraw.handLimitBefore,
+    };
+
+  const installedCardCost = corpInstalledCardCostQuote(action);
+  if (
+    installedCardCost &&
+    input.side === "corp" &&
+    installedCardCost.stateVersion === input.playerView.stateVersion &&
+    installedCardCost.handLimitAfter !== null &&
+    extras.length === 1 &&
+    extras[0] === "trashInstalledCardId"
+  ) {
+    return {
+      liquidCreditCost: quoted.creditCost,
+      boundaryKind: "engine_continuation",
+      handCapacityDelta:
+        installedCardCost.handLimitAfter - installedCardCost.handLimitBefore,
+    };
+  }
   const overloadAdvancementCost = currentOverloadAdvancementPlacementCost(
     input,
     action,
@@ -302,20 +382,28 @@ export function boundCurrentStepProjection(
     };
   const maintenanceRepair = currentMaintenanceRepairEffectFacts(input, action);
   const postPassCounters = currentPostPassCounterFacts(input, action);
-  if (postPassCounters && extras.length === 0 && quoted.clickCost === 0)
+  if (postPassCounters && extras.length === 0 && quoted.clickCost === 0) {
+    if (!postPassCounters.quote.complete) return undefined;
     return {
-      liquidCreditCost: postPassCounters.creditCost,
+      liquidCreditCost: postPassCounters.quote.payment.normalCreditsSpent,
       boundaryKind: "engine_continuation",
     };
+  }
   const postPassDerez = currentContinuingPostPassDerezFacts(input, action);
   if (
     postPassDerez &&
-    extras.length === 1 &&
-    extras[0] === "maintenanceSourceCardId" &&
-    quoted.clickCost === 0
+    (postPassDerez.sourceTrashed
+      ? extras.length === 0
+      : extras.length === 1 && extras[0] === "maintenanceSourceCardId") &&
+    quoted.clickCost === 0 &&
+    postPassDerez.quote.complete &&
+    postPassDerez.quote.outcomes[0]?.complete
   )
     return {
       liquidCreditCost: postPassDerez.creditCost,
+      handCapacityDelta:
+        postPassDerez.quote.outcomes[0].after.own.maxHandSize -
+        input.playerView.own.maxHandSize,
       boundaryKind: "engine_continuation",
     };
   if (
@@ -345,7 +433,17 @@ export function boundCurrentStepProjection(
       liquidCreditCost: prevention.selected.poolCreditCost,
       boundaryKind: "engine_continuation",
     };
-  const archiveChoicePrice = currentCorpHandArchiveChoicePrice(input, action);
+  const rescue = currentCorpRootToHqSelection(input);
+  if (rescue?.action.actionId === action.actionId && extras.length === 0)
+    return {
+      liquidCreditCost: rescue.paidCredits,
+      boundaryKind: "engine_continuation",
+    };
+  const archiveChoicePrice = currentCorpHandArchiveChoicePrice(
+    input,
+    action,
+    archiveOptions,
+  );
   if (archiveChoicePrice && extras.length === 0)
     return {
       liquidCreditCost: archiveChoicePrice.credits,
@@ -535,13 +633,15 @@ export function boundCurrentStepProjection(
     extras.length === 1 &&
     extras[0] === "maintenanceSourceCardId" &&
     quoted.clickCost === 0 &&
-    action.payload?.runnerProgramTrashBeforeInstall !== true &&
-    (quoted.hostedCreditCost ?? 0) === 0
+    action.payload?.runnerProgramTrashBeforeInstall !== true
   ) {
     const facts = currentPreEncounterInstallFacts(input, action);
-    if (facts)
+    if (facts?.quote.complete && facts.handCapacityDelta !== undefined)
       return {
-        liquidCreditCost: quoted.creditCost,
+        liquidCreditCost: Math.max(
+          0,
+          input.playerView.own.credits - facts.quote.after.own.credits,
+        ),
         boundaryKind: "engine_continuation",
         handInstall: {
           cardInstanceId: facts.target.instanceId,
@@ -760,6 +860,11 @@ export function boundCurrentStepProjection(
       boundaryKind: "projection_not_supported",
     };
   }
+  if (options.requiresObservedState && extras.length === 0)
+    return {
+      liquidCreditCost: quoted.creditCost,
+      boundaryKind: "projected_plan_discovery_required",
+    };
   return undefined;
 }
 

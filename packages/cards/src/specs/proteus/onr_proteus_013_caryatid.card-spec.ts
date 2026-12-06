@@ -11,7 +11,7 @@ export const cardSpec = {
   text: {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
-      "*End the run. When you rez Caryatid, you may pay [1], above the rez cost, to make it a code gate instead of a wall.",
+      "*End the run.\n\nWhen you rez Caryatid, you may pay [1], above the rez cost, to make it a code gate instead of a wall.",
     localizations: {
       de: {
         title: "Karyatide",

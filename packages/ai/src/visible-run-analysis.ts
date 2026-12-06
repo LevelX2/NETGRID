@@ -1,4 +1,8 @@
 import { isConditionalModalProjection } from "./run-analysis/visible-modal-subroutine";
+import {
+  breakerStrengthWithoutEncounterCondition,
+  conditionalBreakerStrengthsForIce,
+} from "./actions/conditional-icebreaker-strength-quote";
 import { carryProjectedBreakerStrength } from "./run-analysis/visible-run-breaker-path";
 import { planningCardFactsByDefinitionId } from "@netgrid/cards/planning";
 import {
@@ -668,9 +672,12 @@ function assessKnownRezzedIcePathBranch(
     strengthByBreakerInstanceId: new Map(
       rigCards.map((card) => [
         card.instanceId,
-        visibleBreakerStrengthForTargetServer(
+        breakerStrengthWithoutEncounterCondition(
           card,
-          deflectorContext.targetServerId,
+          visibleBreakerStrengthForTargetServer(
+            card,
+            deflectorContext.targetServerId,
+          ),
         ),
       ]),
     ),
@@ -721,7 +728,7 @@ function assessKnownRezzedIcePathBranch(
     }
     pendingPassIndex = iceIndex;
     // Encounter pumps serve every subroutine here, but expire before the next ICE.
-    const breakerStrengths = new Map(carriedBreakerStrengths);
+    let breakerStrengths = new Map(carriedBreakerStrengths);
     const iceDefinitionId = ice.definitionId;
     if (
       !iceDefinitionId ||
@@ -759,6 +766,11 @@ function assessKnownRezzedIcePathBranch(
     assessedKnownIceCount += 1;
     const quote = requireEffectiveRunQuoteForKnownRezzedIce(effectiveIce);
     if (!quote) continue;
+    breakerStrengths = conditionalBreakerStrengthsForIce(
+      effectiveIce,
+      rigCards,
+      carriedBreakerStrengths,
+    );
     for (const subroutine of quote.subroutines.filter(
       isConditionalModalProjection,
     ))

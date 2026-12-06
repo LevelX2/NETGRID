@@ -108,7 +108,7 @@ it.each([3, 1, 0])(
     assertReplay(before, after);
   },
 );
-it("projects every real Work Order rez credit and uses the native Defense decision path", () => {
+it("projects every real Switch It On, Please rez credit and uses the native Defense decision path", () => {
   const before = rezFixture("Cerberus", 8),
     action = operation(before)!;
   scoreRunnerAgendaForTest(before, definitionId("Main-Office Relocation"));
@@ -135,7 +135,7 @@ it("projects every real Work Order rez credit and uses the native Defense decisi
   assertReplay(before, apply(before, selected, decision.selectedChoices));
 });
 it.each(["source", "amount", "reduction", "missing"])(
-  "rejects a broken current Work Order cost binding: %s",
+  "rejects a broken current Switch It On, Please cost binding: %s",
   (kind) => {
     const action = structuredClone(operation(rezFixture("Cerberus", 8))!);
     if (kind === "source")
@@ -152,7 +152,7 @@ it.each(["source", "amount", "reduction", "missing"])(
   },
 );
 it.each(["state", "target", "price", "missing"])(
-  "rejects a broken current Work Order downstream quote: %s",
+  "rejects a broken current Switch It On, Please downstream quote: %s",
   (kind) => {
     const input = nativeInput(rezFixture("Cerberus", 8), "corp"),
       action = input.legalActions.find((a) => a.type === "play_operation")!;

@@ -721,12 +721,38 @@ import { cardSpec as cardSpec716 } from "../specs/maintenance-window/mw_r49_look
 import { cardSpec as cardSpec717 } from "../specs/maintenance-window/mw_c49_parallel-sign-off.card-spec";
 import { cardSpec as cardSpec718 } from "../specs/maintenance-window/mw_c50_prototype-works.card-spec";
 import { cardSpec as cardSpec719 } from "../specs/maintenance-window/mw_c51_prefabrication-line.card-spec";
-import { setSpec as setSpec0 } from "../sets/classic.set-spec";
-import { setSpec as setSpec1 } from "../sets/maintenance-window.set-spec";
-import { setSpec as setSpec2 } from "../sets/originalset-v1.set-spec";
-import { setSpec as setSpec3 } from "../sets/proteus.set-spec";
-import { setSpec as setSpec4 } from "../sets/system.set-spec";
-import { setSpec as setSpec5 } from "../sets/testset.set-spec";
+import { cardSpec as cardSpec720 } from "../specs/maintenance-window/mw_c52_sealed-shipment.card-spec";
+import { cardSpec as cardSpec721 } from "../specs/maintenance-window/mw_c53_emergency-mandate.card-spec";
+import { cardSpec as cardSpec722 } from "../specs/maintenance-window/mw_c54_identification-please.card-spec";
+import { cardSpec as cardSpec723 } from "../specs/maintenance-window/mw_c55_direction-finding-hub.card-spec";
+import { cardSpec as cardSpec724 } from "../specs/maintenance-window/mw_c727_field-operations-budget.card-spec";
+import { cardSpec as cardSpec725 } from "../specs/maintenance-window/mw_c58_barn_owl.card-spec";
+import { cardSpec as cardSpec726 } from "../specs/chrysalid-matrix/cm_c015_mother-hen.card-spec";
+import { cardSpec as cardSpec727 } from "../specs/chrysalid-matrix/cm_c016_lady-butterfield.card-spec";
+import { cardSpec as cardSpec728 } from "../specs/chrysalid-matrix/chrysalid_matrix_cm-c017_remote-retinal-scan.card-spec";
+import { cardSpec as cardSpec729 } from "../specs/chrysalid-matrix/cm_c018_berlin-city-grid.card-spec";
+import { cardSpec as cardSpec730 } from "../specs/chrysalid-matrix/cm_c023_accounting-firewall.card-spec";
+import { cardSpec as cardSpec731 } from "../specs/repeat-intrusion-patterns/rip_c002_beneficial-merger.card-spec";
+import { cardSpec as cardSpec732 } from "../specs/repeat-intrusion-patterns/rip_c008_research-technology.card-spec";
+import { cardSpec as cardSpec733 } from "../specs/repeat-intrusion-patterns/rip_c019_electric-tripwire.card-spec";
+import { cardSpec as cardSpec734 } from "../specs/repeat-intrusion-patterns/rip_c026_legionnaire.card-spec";
+import { cardSpec as cardSpec735 } from "../specs/repeat-intrusion-patterns/rip_c033_padlock.card-spec";
+import { cardSpec as cardSpec736 } from "../specs/repeat-intrusion-patterns/rip_c039_pretty-boy.card-spec";
+import { cardSpec as cardSpec737 } from "../specs/repeat-intrusion-patterns/rip_c053_short-development-cycle.card-spec";
+import { cardSpec as cardSpec738 } from "../specs/repeat-intrusion-patterns/rip_c064_microkernal.card-spec";
+import { cardSpec as cardSpec739 } from "../specs/repeat-intrusion-patterns/rip_r005_code-net-prototype.card-spec";
+import { cardSpec as cardSpec740 } from "../specs/repeat-intrusion-patterns/rip_r006_encryption-algorithm.card-spec";
+import { cardSpec as cardSpec741 } from "../specs/repeat-intrusion-patterns/rip_r011_misdirection.card-spec";
+import { cardSpec as cardSpec742 } from "../specs/repeat-intrusion-patterns/rip_r038_bio-status-implants.card-spec";
+import { cardSpec as cardSpec743 } from "../specs/maintenance-window/mw_c59_hot-wire.card-spec";
+import { setSpec as setSpec0 } from "../sets/chrysalid-matrix.set-spec";
+import { setSpec as setSpec1 } from "../sets/classic.set-spec";
+import { setSpec as setSpec2 } from "../sets/maintenance-window.set-spec";
+import { setSpec as setSpec3 } from "../sets/originalset-v1.set-spec";
+import { setSpec as setSpec4 } from "../sets/proteus.set-spec";
+import { setSpec as setSpec5 } from "../sets/repeat-intrusion-patterns.set-spec";
+import { setSpec as setSpec6 } from "../sets/system.set-spec";
+import { setSpec as setSpec7 } from "../sets/testset.set-spec";
 
 export const GENERATED_CARD_SPECS = [
   cardSpec0,
@@ -1449,6 +1475,30 @@ export const GENERATED_CARD_SPECS = [
   cardSpec717,
   cardSpec718,
   cardSpec719,
+  cardSpec720,
+  cardSpec721,
+  cardSpec722,
+  cardSpec723,
+  cardSpec724,
+  cardSpec725,
+  cardSpec726,
+  cardSpec727,
+  cardSpec728,
+  cardSpec729,
+  cardSpec730,
+  cardSpec731,
+  cardSpec732,
+  cardSpec733,
+  cardSpec734,
+  cardSpec735,
+  cardSpec736,
+  cardSpec737,
+  cardSpec738,
+  cardSpec739,
+  cardSpec740,
+  cardSpec741,
+  cardSpec742,
+  cardSpec743,
 ] as const satisfies readonly CardSpec[];
 export const GENERATED_CARD_SPEC_SOURCE_REFS = [
   {
@@ -5042,6 +5092,126 @@ export const GENERATED_CARD_SPEC_SOURCE_REFS = [
     sourcePath:
       "packages/cards/src/specs/maintenance-window/mw_c51_prefabrication-line.card-spec.ts",
   },
+  {
+    cardDefinitionId: 723,
+    sourcePath:
+      "packages/cards/src/specs/maintenance-window/mw_c52_sealed-shipment.card-spec.ts",
+  },
+  {
+    cardDefinitionId: 724,
+    sourcePath:
+      "packages/cards/src/specs/maintenance-window/mw_c53_emergency-mandate.card-spec.ts",
+  },
+  {
+    cardDefinitionId: 725,
+    sourcePath:
+      "packages/cards/src/specs/maintenance-window/mw_c54_identification-please.card-spec.ts",
+  },
+  {
+    cardDefinitionId: 726,
+    sourcePath:
+      "packages/cards/src/specs/maintenance-window/mw_c55_direction-finding-hub.card-spec.ts",
+  },
+  {
+    cardDefinitionId: 727,
+    sourcePath:
+      "packages/cards/src/specs/maintenance-window/mw_c727_field-operations-budget.card-spec.ts",
+  },
+  {
+    cardDefinitionId: 729,
+    sourcePath:
+      "packages/cards/src/specs/maintenance-window/mw_c58_barn_owl.card-spec.ts",
+  },
+  {
+    cardDefinitionId: 1015,
+    sourcePath:
+      "packages/cards/src/specs/chrysalid-matrix/cm_c015_mother-hen.card-spec.ts",
+  },
+  {
+    cardDefinitionId: 1016,
+    sourcePath:
+      "packages/cards/src/specs/chrysalid-matrix/cm_c016_lady-butterfield.card-spec.ts",
+  },
+  {
+    cardDefinitionId: 1017,
+    sourcePath:
+      "packages/cards/src/specs/chrysalid-matrix/chrysalid_matrix_cm-c017_remote-retinal-scan.card-spec.ts",
+  },
+  {
+    cardDefinitionId: 1018,
+    sourcePath:
+      "packages/cards/src/specs/chrysalid-matrix/cm_c018_berlin-city-grid.card-spec.ts",
+  },
+  {
+    cardDefinitionId: 1023,
+    sourcePath:
+      "packages/cards/src/specs/chrysalid-matrix/cm_c023_accounting-firewall.card-spec.ts",
+  },
+  {
+    cardDefinitionId: 1102,
+    sourcePath:
+      "packages/cards/src/specs/repeat-intrusion-patterns/rip_c002_beneficial-merger.card-spec.ts",
+  },
+  {
+    cardDefinitionId: 1108,
+    sourcePath:
+      "packages/cards/src/specs/repeat-intrusion-patterns/rip_c008_research-technology.card-spec.ts",
+  },
+  {
+    cardDefinitionId: 1119,
+    sourcePath:
+      "packages/cards/src/specs/repeat-intrusion-patterns/rip_c019_electric-tripwire.card-spec.ts",
+  },
+  {
+    cardDefinitionId: 1126,
+    sourcePath:
+      "packages/cards/src/specs/repeat-intrusion-patterns/rip_c026_legionnaire.card-spec.ts",
+  },
+  {
+    cardDefinitionId: 1133,
+    sourcePath:
+      "packages/cards/src/specs/repeat-intrusion-patterns/rip_c033_padlock.card-spec.ts",
+  },
+  {
+    cardDefinitionId: 1139,
+    sourcePath:
+      "packages/cards/src/specs/repeat-intrusion-patterns/rip_c039_pretty-boy.card-spec.ts",
+  },
+  {
+    cardDefinitionId: 1153,
+    sourcePath:
+      "packages/cards/src/specs/repeat-intrusion-patterns/rip_c053_short-development-cycle.card-spec.ts",
+  },
+  {
+    cardDefinitionId: 1164,
+    sourcePath:
+      "packages/cards/src/specs/repeat-intrusion-patterns/rip_c064_microkernal.card-spec.ts",
+  },
+  {
+    cardDefinitionId: 1182,
+    sourcePath:
+      "packages/cards/src/specs/repeat-intrusion-patterns/rip_r005_code-net-prototype.card-spec.ts",
+  },
+  {
+    cardDefinitionId: 1183,
+    sourcePath:
+      "packages/cards/src/specs/repeat-intrusion-patterns/rip_r006_encryption-algorithm.card-spec.ts",
+  },
+  {
+    cardDefinitionId: 1188,
+    sourcePath:
+      "packages/cards/src/specs/repeat-intrusion-patterns/rip_r011_misdirection.card-spec.ts",
+  },
+  {
+    cardDefinitionId: 1215,
+    sourcePath:
+      "packages/cards/src/specs/repeat-intrusion-patterns/rip_r038_bio-status-implants.card-spec.ts",
+  },
+  {
+    cardDefinitionId: 1218,
+    sourcePath:
+      "packages/cards/src/specs/maintenance-window/mw_c59_hot-wire.card-spec.ts",
+  },
 ] as const;
 export const GENERATED_SET_SPECS = [
   setSpec0,
@@ -5050,4 +5220,6 @@ export const GENERATED_SET_SPECS = [
   setSpec3,
   setSpec4,
   setSpec5,
+  setSpec6,
+  setSpec7,
 ] as const satisfies readonly SetSpec[];

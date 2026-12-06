@@ -1,8 +1,40 @@
-import type { CardInstanceId, GameState } from "@netgrid/shared";
+import type { CardInstanceId, GameState, ServerId } from "@netgrid/shared";
 import type { DistributeAdvancementCountersEffectImplementation } from "../ability-engine/definition-types";
 import { advancementTargetIds } from "./corp-development";
 
 export type AdvancementPlacement = readonly [CardInstanceId, number];
+export type AdvancementDistributionContext = {
+  sourceServerId?: Exclude<ServerId, "new_remote">;
+};
+
+export function advancementSourceContext(
+  state: GameState,
+  sourceCardId?: CardInstanceId,
+): AdvancementDistributionContext {
+  const zone = sourceCardId
+    ? state.cardInstances[sourceCardId]?.zone
+    : undefined;
+  return zone?.side === "corp" &&
+    (zone.zone === "serverRoot" || zone.zone === "serverIce")
+    ? { sourceServerId: zone.serverId }
+    : {};
+}
+
+function distributionTargetIds(
+  state: GameState,
+  effect: DistributeAdvancementCountersEffectImplementation,
+  context: AdvancementDistributionContext,
+) {
+  if (effect.sameServerAsSource && !context.sourceServerId)
+    throw Error("advancement_distribution_source_fort_missing");
+  return advancementTargetIds(state, effect.installedSinceTurnStart).filter(
+    (id) =>
+      !effect.sameServerAsSource ||
+      state.corp.servers.some(
+        (s) => s.id === context.sourceServerId && s.root.includes(id),
+      ),
+  );
+}
 
 export function assertAdvancementDistributionEffect(
   effect: DistributeAdvancementCountersEffectImplementation,
@@ -13,6 +45,7 @@ export function assertAdvancementDistributionEffect(
     "target",
     "distribution",
     "installedSinceTurnStart",
+    "sameServerAsSource",
     "visibility",
   ]);
   if (
@@ -22,6 +55,8 @@ export function assertAdvancementDistributionEffect(
     effect.visibility !== "public" ||
     !Number.isSafeInteger(effect.amount) ||
     effect.amount <= 0 ||
+    (effect.sameServerAsSource !== undefined &&
+      effect.sameServerAsSource !== true) ||
     (effect.installedSinceTurnStart !== undefined &&
       effect.installedSinceTurnStart !== true) ||
     ![
@@ -38,9 +73,10 @@ export function assertAdvancementDistributionEffect(
 export function quoteAdvancementDistribution(
   state: GameState,
   effect: DistributeAdvancementCountersEffectImplementation,
+  context: AdvancementDistributionContext = {},
 ) {
   assertAdvancementDistributionEffect(effect);
-  const targetIds = advancementTargetIds(state, effect.installedSinceTurnStart);
+  const targetIds = distributionTargetIds(state, effect, context);
   const placements: AdvancementPlacement[][] = [];
   if (effect.distribution === "single_target") {
     for (const id of targetIds) placements.push([[id, effect.amount]]);
@@ -85,11 +121,10 @@ export function validateAdvancementPlacements(
   state: GameState,
   effect: DistributeAdvancementCountersEffectImplementation,
   placements: readonly AdvancementPlacement[],
+  context: AdvancementDistributionContext = {},
 ): void {
   assertAdvancementDistributionEffect(effect);
-  const targets = new Set(
-    advancementTargetIds(state, effect.installedSinceTurnStart),
-  );
+  const targets = new Set(distributionTargetIds(state, effect, context));
   const seen = new Set<CardInstanceId>();
   let total = 0;
   for (const [id, amount] of placements) {

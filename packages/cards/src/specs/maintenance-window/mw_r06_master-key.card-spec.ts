@@ -12,11 +12,13 @@ export const cardSpec = {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
       "2 credits: Break one or more code gate subroutines on a single piece of ice.\n\n3 credits: +3 strength for the current encounter.",
+    flavorText: "The key ring was empty. He had everything he needed.",
     localizations: {
       de: {
         title: "Generalschlüssel",
         rulesText:
           "2 Credits: Brich eine oder mehrere Code-Gate-Subroutinen desselben ICE.\n\n3 Credits: +3 Stärke für die aktuelle Begegnung.",
+        flavorText: "Der Schlüsselbund war leer. Er hatte alles dabei.",
       },
     },
   },

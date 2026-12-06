@@ -6,6 +6,7 @@ import type {
 import type { ActionSemanticCandidate } from "../action-semantic-candidate-types";
 import { runnerDrawProjectionFor } from "../actions/action-economy-projection";
 import { visibleRunnerDrawTaxSourceCount } from "./ai-feature-server";
+import { currentRunnerDrawTaxQuote } from "../actions/runner-draw-tax-quote";
 
 const DRAW_TAX_TAG_LIABILITY_VALUE = -900;
 
@@ -16,6 +17,8 @@ export function runnerDrawTaxLiabilityScoreComponent(
 ): AiDecisionScoreComponent | undefined {
   if (input.side !== "runner" || action.side !== "runner") return undefined;
   const projection = runnerDrawTaxLiabilityProjection(input, action, candidate);
+  if (projection.knowledge === "unknown")
+    throw Error(`runner_draw_tax_liability_quote_unknown:${projection.reason}`);
   const projectedTags = projection.projectedTagsAdded;
   if (projectedTags <= 0) return undefined;
   return {
@@ -30,12 +33,24 @@ export function runnerDrawTaxLiabilityScoreComponent(
   };
 }
 
-export type RunnerDrawTaxLiabilityProjection = {
-  drawCount: number;
-  sourceCount: number;
-  projectedCreditsPaid: number;
-  projectedTagsAdded: number;
-};
+export type RunnerDrawTaxLiabilityProjection =
+  | {
+      knowledge: "known";
+      drawCount: number;
+      sourceCount: number;
+      projectedCreditsPaid: number;
+      projectedTagsAdded: number;
+      /** Exact signed normal-pool cost of the quoted resource/tax line. */
+      liquidCreditCost?: number;
+    }
+  | {
+      knowledge: "unknown";
+      reason: string;
+      drawCount: number;
+      sourceCount: number;
+      projectedCreditsPaid?: undefined;
+      projectedTagsAdded?: undefined;
+    };
 
 /**
  * Side-safe worst-case quote for the visible per-card draw tax. The Engine
@@ -48,12 +63,32 @@ export function runnerDrawTaxLiabilityProjection(
   action: LegalAction,
   candidate?: ActionSemanticCandidate,
 ): RunnerDrawTaxLiabilityProjection {
+  const quote = currentRunnerDrawTaxQuote(input, action);
+  if (quote)
+    return quote.complete
+      ? {
+          knowledge: "known",
+          drawCount: quote.drawCount,
+          sourceCount: quote.sourceCount,
+          projectedCreditsPaid: quote.projectedCreditsPaid,
+          projectedTagsAdded: quote.projectedTagsAdded,
+          liquidCreditCost:
+            quote.creditsBeforeAction -
+            quote.creditsAfterResourceEffectsAndTaxes,
+        }
+      : {
+          knowledge: "unknown",
+          reason: quote.reason,
+          drawCount: drawCountFor(action, candidate),
+          sourceCount: visibleRunnerDrawTaxSourceCount(input),
+        };
   const explicitTags = payloadNumber(action.payload?.drawTaxProjectedTagsAdded);
   const explicitCredits = payloadNumber(
     action.payload?.drawTaxProjectedCreditsPaid,
   );
   if (explicitTags !== undefined || explicitCredits !== undefined) {
     return {
+      knowledge: "known",
       drawCount: drawCountFor(action, candidate),
       sourceCount: nonNegativePayloadNumber(action.payload?.drawTaxSourceCount),
       projectedCreditsPaid: explicitCredits ?? 0,
@@ -78,6 +113,7 @@ export function runnerDrawTaxLiabilityProjection(
   );
   const projectedCreditsPaid = Math.min(obligations, availableCredits);
   return {
+    knowledge: "known",
     drawCount,
     sourceCount,
     projectedCreditsPaid,

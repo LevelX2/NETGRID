@@ -186,6 +186,9 @@ describe("normal acquisition/removal plan adoption", () => {
     clearGrip(state);
     safeHand(state);
     state.runner.clicks = 4;
+    // The one-credit recovery remains useful while competing setup is unaffordable.
+    // At 30 credits the real program discount legitimately wins first.
+    state.runner.credits = 1;
     blockCentrals(state);
     const before = structuredClone(state);
     const { d } = decide(state);

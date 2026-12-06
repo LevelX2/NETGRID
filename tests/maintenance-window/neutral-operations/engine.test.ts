@@ -102,7 +102,7 @@ describe("Bridge Funding native Engine prototype", () => {
   });
 });
 
-describe("Supply Requisition native Engine prototype", () => {
+describe("Night-Shift Supplies native Engine prototype", () => {
   it("pays the actual operation cost and draws four private cards without extra clicks", () => {
     const before = fixture(628, 1),
       action = operation(before, 628)!;

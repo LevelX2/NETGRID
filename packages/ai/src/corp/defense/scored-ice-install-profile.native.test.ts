@@ -1,0 +1,408 @@
+import { afterEach, expect, it } from "vitest";
+import {
+  hashState,
+  replayEvents,
+  validateGameState,
+  getPlayerView,
+  buildMatchPlayerOffer,
+} from "@netgrid/engine";
+import { chooseCorpAction } from "../../index";
+import { resetResidentPlanPortfolioMemory } from "../../plans/resident-plan-portfolio-memory";
+import {
+  addInstalledRunnerProgramForTest,
+  continueRunThroughMovement,
+  enterEncounterFromMovementWindow,
+} from "../../../../engine/src/test-fixtures/index-test-helpers";
+import {
+  toRunnerTurnFromCorpMain,
+  putCorpIceOnServer,
+} from "../../../../engine/src/test-fixtures/mechanic-smoke-fixtures";
+import { removeFromAllZones } from "../../../../engine/src/game/state/zone-mutation";
+import {
+  networkExpansionFixture,
+  nativeInput,
+  apply,
+  offered,
+} from "../../../../../tests/maintenance-window/final-support/fixture";
+import { fixture as blueprintFixture } from "../../../../../tests/maintenance-window/made-to-measure-blueprint/fixture";
+import { scoredIceInstallProtection } from "./scored-ice-install-protection";
+import { scoredIceInstallFacts } from "./scored-ice-install";
+import { validKnownInstallProjection } from "./defense-validation";
+
+afterEach(resetResidentPlanPortfolioMemory);
+function scoredProfileBoard(swapped = false, credits = 4) {
+  const f = networkExpansionFixture();
+  // Controlled bare centrals, preserving normal leave/installation records.
+  for (const id of f.before.corp.servers.flatMap((server) => [...server.ice])) {
+    removeFromAllZones(f.before, id);
+    f.before.corp.archives.push(id);
+    Object.assign(f.before.cardInstances[id]!, {
+      zone: { side: "corp", zone: "archives" },
+      faceup: true,
+      rezzed: false,
+    });
+  }
+  if (swapped)
+    [
+      f.before.cardInstances[f.first]!.definitionId,
+      f.before.cardInstances[f.second]!.definitionId,
+    ] = [
+      f.before.cardInstances[f.second]!.definitionId,
+      f.before.cardInstances[f.first]!.definitionId,
+    ];
+  addInstalledRunnerProgramForTest(f.before, 226, "scored_install_profile");
+  f.before.runner.memoryUsed++;
+  f.before.runner.credits = 10;
+  f.before.corp.credits = credits;
+  const state = apply(
+    f.before,
+    offered(
+      f.before,
+      "corp",
+      (a) => a.type === "score_agenda" && a.source === f.agenda,
+    ),
+  );
+  expect(validateGameState(state).ok).toBe(true);
+  return { ...f, state };
+}
+
+it.each([false, true])(
+  "uses the existing Defense protection evaluation before same-price ICE identity ties (swapped %s)",
+  (swapped) => {
+    const f = scoredProfileBoard(swapped),
+      input = nativeInput(f.state, "corp"),
+      before = hashState(f.state);
+    const decision = chooseCorpAction(input);
+    expect(hashState(f.state)).toBe(before);
+    expect(decision).toMatchObject({ fallbackUsed: false, timeoutUsed: false });
+    const selectedIds = decision.selectedChoices!.selectedOptionIds;
+    if (!Array.isArray(selectedIds))
+      throw Error("Expected selected option IDs");
+    expect(selectedIds).toHaveLength(1);
+    const option = input.playerView.pendingChoice!.options.find(
+      (o) => o.id === selectedIds![0],
+    )!;
+    expect(f.state.cardInstances[String(option.value)]!.definitionId).toBe(589);
+    expect(option.metadata?.targetServerId).toBe("rd");
+    const debug = decision.decisionDebug!.planFirstDecision!;
+    expect(debug.selectedPlan?.moduleId).toBe("corp.defend_servers");
+    expect(debug.route).toMatchObject({
+      actionId: decision.actionId,
+      stateVersion: f.state.stateVersion,
+      planInstanceId: debug.selectedStep!.planInstanceId,
+      stepId: debug.selectedStep!.stepId,
+    });
+    const action = input.legalActions.find(
+      (a) => a.actionId === decision.actionId,
+    )!;
+    const after = apply(f.state, action, decision.selectedChoices);
+    expect(after.corp.credits).toBe(
+      f.state.corp.credits - option.metadata!.creditCost!,
+    );
+    const next = nativeInput(after, "corp");
+    expect(
+      next.playerView.pendingChoice?.options.every(
+        (o) =>
+          o.metadata?.targetServerId !== option.metadata!.targetServerId &&
+          o.corpIceInstallQuote?.stateVersion === after.stateVersion &&
+          o.corpIceInstallQuote?.actionId === next.legalActions[0]!.actionId,
+      ),
+    ).toBe(true);
+    const r = replayEvents(
+      f.state,
+      after.eventLog.slice(f.state.eventLog.length),
+    );
+    expect(r.ok, JSON.stringify(r.errors)).toBe(true);
+    expect(r.actualFinalStateHash).toBe(hashState(after));
+  },
+);
+
+it.each([
+  { credits: 2, expected: 590 },
+  { credits: 0, expected: 589 },
+])(
+  "distinguishes currently funded progress from explicit staging with $credits credits",
+  ({ credits, expected }) => {
+    const f = scoredProfileBoard(true, credits),
+      input = nativeInput(f.state, "corp");
+    const facts = scoredIceInstallFacts(
+      input,
+      input.legalActions[0]!,
+      input.playerView.pendingChoice!,
+    );
+    const barrier = facts.options.find(
+      (o) => o.definitionId === 589 && o.serverId === "rd",
+    )!;
+    const protection = scoredIceInstallProtection(input, f.agenda, barrier);
+    expect(protection.knowledge).toBe("known");
+    expect(validKnownInstallProjection(protection)).toBe(true);
+    if (protection.knowledge !== "known")
+      throw Error("Expected bounded native protection");
+    expect(protection.funded).toBe(false);
+    expect(protection.after.minimumAdditionalCreditsToSatisfy).toBe(
+      3 - credits,
+    );
+    expect(protection.installCostSource).toBe(
+      "engine_choice_agreed_projection",
+    );
+    const decision = chooseCorpAction(input);
+    const ids = decision.selectedChoices!.selectedOptionIds as string[];
+    const option = input.playerView.pendingChoice!.options.find(
+      (o) => o.id === ids[0],
+    )!;
+    expect(f.state.cardInstances[String(option.value)]!.definitionId).toBe(
+      expected,
+    );
+    expect(() =>
+      apply(f.state, input.legalActions[0]!, decision.selectedChoices),
+    ).not.toThrow();
+  },
+);
+
+it("keeps private placement proofs in the AI DTO and strips them from opponent views and numbered offers", () => {
+  const f = scoredProfileBoard(),
+    view = getPlayerView(f.state, "corp"),
+    input = nativeInput(f.state, "corp");
+  expect(
+    input.playerView.pendingChoice!.options.map((o) => o.corpIceInstallQuote),
+  ).toEqual(view.pendingChoice!.options.map((o) => o.corpIceInstallQuote));
+  expect(view.pendingChoice!.options.every((o) => o.corpIceInstallQuote)).toBe(
+    true,
+  );
+  expect(getPlayerView(f.state, "runner").pendingChoice).toBeUndefined();
+  expect(JSON.stringify(buildMatchPlayerOffer(view))).not.toContain(
+    "corpIceInstallQuote",
+  );
+  expect(JSON.stringify(view.publicEvents)).not.toContain(
+    "postInstallFortRunQuoteJson",
+  );
+});
+
+it("pays the current installation price and requotes both layers on the resulting fort", () => {
+  const f = scoredProfileBoard();
+  const inner = putCorpIceOnServer(f.before, "rd", 635);
+  const state = apply(
+    f.before,
+    offered(
+      f.before,
+      "corp",
+      (a) => a.type === "score_agenda" && a.source === f.agenda,
+    ),
+  );
+  const input = nativeInput(state, "corp");
+  const option = input.playerView.pendingChoice!.options.find(
+    (o) =>
+      o.corpIceInstallQuote?.definitionId === 590 &&
+      o.metadata?.targetServerId === "rd",
+  )!;
+  const quote = option.corpIceInstallQuote!;
+  expect(quote.installCredits).toBe(1);
+  const fort = JSON.parse(String(quote.projection.postInstallFortRunQuoteJson));
+  expect(fort.iceOrder).toEqual([inner, quote.cardId]);
+  expect(fort.ice.map((ice: { instanceId: string }) => ice.instanceId)).toEqual(
+    fort.iceOrder,
+  );
+  const after = apply(state, input.legalActions[0]!, {
+    choiceId: input.playerView.pendingChoice!.choiceId,
+    selectedOptionIds: [option.id],
+  });
+  expect(after.corp.credits).toBe(3);
+  expect(after.corp.servers.find((s) => s.id === "rd")!.ice).toEqual(
+    fort.iceOrder,
+  );
+  const replay = replayEvents(
+    state,
+    after.eventLog.slice(state.eventLog.length),
+  );
+  expect(replay.ok, JSON.stringify(replay.errors)).toBe(true);
+  expect(replay.actualFinalStateHash).toBe(hashState(after));
+});
+
+it.each(["missing", "wrong_option", "old_state"] as const)(
+  "fails closed on a %s current placement binding",
+  (damage) => {
+    const f = scoredProfileBoard(),
+      input = nativeInput(f.state, "corp");
+    for (const option of input.playerView.pendingChoice!.options) {
+      if (damage === "missing") delete option.corpIceInstallQuote;
+      else if (damage === "wrong_option")
+        option.corpIceInstallQuote!.optionId = "other";
+      else option.corpIceInstallQuote!.stateVersion--;
+    }
+    expect(() => chooseCorpAction(input)).toThrow();
+  },
+);
+
+it("declines uncertified future protection instead of reverting to cheapest ICE", () => {
+  const f = scoredProfileBoard(),
+    input = nativeInput(f.state, "corp");
+  for (const option of input.playerView.pendingChoice!.options) {
+    const q = option.corpIceInstallQuote!;
+    const fort = JSON.parse(String(q.projection.postInstallFortRunQuoteJson));
+    delete fort.ice;
+    delete fort.rezComposition;
+    Object.assign(fort, {
+      complete: false,
+      reason: "on_install_lifecycle_projection_required",
+      unavailableIceId: q.cardId,
+    });
+    q.projection.postInstallFortRunQuoteJson = JSON.stringify(fort);
+    const branches = JSON.parse(
+      String(q.projection.postInstallSourceRezBranchesQuoteJson),
+    );
+    delete branches.installedIce;
+    delete branches.branches;
+    Object.assign(branches, {
+      complete: false,
+      reason: "on_install_lifecycle_projection_required",
+      unavailableIceId: q.cardId,
+    });
+    q.projection.postInstallSourceRezBranchesQuoteJson =
+      JSON.stringify(branches);
+  }
+  const decision = chooseCorpAction(input);
+  expect(decision.selectedChoices!.selectedOptionIds).toEqual([]);
+  expect(
+    decision.decisionDebug!.planFirstDecision!.selectedPlan?.moduleId,
+  ).toBe("corp.defend_servers");
+});
+
+it("declines when the existing native fort has no certified additional protection", () => {
+  const f = networkExpansionFixture(),
+    input = nativeInput(f.state, "corp");
+  const facts = scoredIceInstallFacts(
+    input,
+    input.legalActions[0]!,
+    input.playerView.pendingChoice!,
+  );
+  const routes = facts.options
+    .filter((o) => o.serverId === "hq" || o.serverId === "rd")
+    .map((o) => scoredIceInstallProtection(input, f.agenda, o));
+  expect(
+    routes.every(
+      (r) => r.knowledge === "unknown" || r.effect === "no_progress",
+    ),
+  ).toBe(true);
+  expect(chooseCorpAction(input).selectedChoices!.selectedOptionIds).toEqual(
+    [],
+  );
+});
+
+it.each([589, 590])(
+  "executes the real post-install rez and Codecracker run against alternative %s",
+  (definitionId) => {
+    const f = scoredProfileBoard(true),
+      input = nativeInput(f.state, "corp");
+    const decision = chooseCorpAction(input);
+    const preferred = input.playerView.pendingChoice!.options.find(
+      (o) =>
+        o.id === (decision.selectedChoices!.selectedOptionIds as string[])[0],
+    )!;
+    expect(f.state.cardInstances[String(preferred.value)]!.definitionId).toBe(
+      589,
+    );
+    const option = input.playerView.pendingChoice!.options.find(
+      (o) =>
+        f.state.cardInstances[String(o.value)]?.definitionId === definitionId &&
+        o.metadata?.targetServerId === "rd",
+    )!;
+    let state = apply(f.state, input.legalActions[0]!, {
+      choiceId: input.playerView.pendingChoice!.choiceId,
+      selectedOptionIds: [option.id],
+    });
+    state = apply(
+      state,
+      offered(state, "corp", (a) => a.type === "resolve_choice"),
+      {
+        choiceId: state.pendingChoice!.choiceId,
+        selectedOptionIds: [],
+      },
+    );
+    state = toRunnerTurnFromCorpMain(state);
+    state = apply(
+      state,
+      offered(
+        state,
+        "runner",
+        (a) => a.type === "start_run" && a.payload?.serverId === "rd",
+      ),
+    );
+    state = apply(
+      state,
+      offered(
+        state,
+        "corp",
+        (a) => a.type === "rez_ice" && a.source === option.value,
+      ),
+    );
+    state = enterEncounterFromMovementWindow(state);
+    if (definitionId === 590) {
+      for (let n = 0; n < 2; n++)
+        state = apply(
+          state,
+          offered(state, "runner", (a) => a.type === "pump_breaker"),
+        );
+      for (const index of [0, 1])
+        state = apply(
+          state,
+          offered(
+            state,
+            "runner",
+            (a) =>
+              a.type === "break_subroutine" &&
+              a.payload?.subroutineIndex === index,
+          ),
+        );
+    } else {
+      expect(
+        nativeInput(state, "runner").legalActions.some(
+          (a) => a.type === "break_subroutine",
+        ),
+      ).toBe(false);
+    }
+    state = continueRunThroughMovement(state);
+    if (definitionId === 590) expect(state.run).toBeDefined();
+    else expect(state.run).toBeUndefined();
+    expect(state.corp.credits).toBe(definitionId === 589 ? 1 : 2);
+    const replay = replayEvents(
+      f.state,
+      state.eventLog.slice(f.state.eventLog.length),
+    );
+    expect(replay.ok, JSON.stringify(replay.errors)).toBe(true);
+    expect(replay.actualFinalStateHash).toBe(hashState(state));
+  },
+);
+
+it("shares the same protection evaluation with the draw-or-install score reward while Hand keeps its route", () => {
+  const f = blueprintFixture([589, 590, 626, 671, 29]);
+  addInstalledRunnerProgramForTest(f.before, 226, "score_build_profile");
+  f.before.runner.memoryUsed++;
+  f.before.runner.credits = 10;
+  f.before.corp.credits = 4;
+  const state = apply(
+    f.before,
+    offered(
+      f.before,
+      "corp",
+      (a) => a.type === "score_agenda" && a.source === f.agenda,
+    ),
+  );
+  const input = nativeInput(state, "corp"),
+    decision = chooseCorpAction(input);
+  const ids = decision.selectedChoices!.selectedOptionIds as string[];
+  const option = input.playerView.pendingChoice!.options.find(
+    (o) => o.id === ids[0],
+  )!;
+  expect(state.cardInstances[String(option.value)]!.definitionId).toBe(589);
+  expect(option.metadata?.targetServerId).toBe("rd");
+  expect(
+    decision.decisionDebug!.planFirstDecision!.selectedPlan?.moduleId,
+  ).toBe("corp.hand_and_agenda_management");
+  const after = apply(state, input.legalActions[0]!, decision.selectedChoices);
+  const replay = replayEvents(
+    state,
+    after.eventLog.slice(state.eventLog.length),
+  );
+  expect(replay.ok, JSON.stringify(replay.errors)).toBe(true);
+  expect(replay.actualFinalStateHash).toBe(hashState(after));
+});

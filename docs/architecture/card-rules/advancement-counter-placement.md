@@ -63,6 +63,103 @@ Grenzen, Mehrfachkopien, normale Markernutzung, KI und Replay;
 `apps/web/app/parallel-sign-off-presentation.test.tsx` für native und
 nummerierte Auswahl sowie gerenderte Chronik.
 
+## Lokale Ziele und vollständige Opferkosten
+
+`sameServerAsSource` bindet den Quellenfort unabhängig von
+`installedSinceTurnStart`. `advancementSourceContext` erfasst ihn vor jeder
+Quellenentfernung. Angebot, Kostenprojektion, Effektinterpreter und bezahlte
+Choice übergeben denselben Kontext; der private Beleg und die
+`corp_advancement_counter`-Fortsetzung müssen übereinstimmen. Fehlt diese
+Bindung, scheitert die Auswahl sichtbar. Ziele sind entwickelbare Rootkarten,
+einschließlich Nichtagenden; schützendes ICE ist kein Entwicklungsziel dieses
+Effekts.
+
+Der eigenständige Kostenvertrag
+`trash_installed_card { amount: 1, scope: "source_fort" }` bindet eine eigene
+installierte Rootkarte oder ein ICE dieses Forts. Quellenopfer ist erlaubt.
+`mechanics/installed-card-sacrifice.ts` führt Kandidaten und Bindung;
+`card-implementation-runtime-activated-costs.ts` bezahlt über den bestehenden
+Credit- und Installations-Lifecycle-Owner. Allgemeine Zahlungen verwenden keine
+zweckgebundenen Installations-/Rezcredits. Die Wirkung bleibt die vorhandene
+`distribute_advancement_counters`-Primitive; es gibt keinen kartenspezifischen
+Markerresolver.
+
+`activated-installed-card-cost.ts` führt dieselben vollständigen Kosten auf
+einer Kopie aus. Erst danach werden Zielmenge, effektive Agendaanforderung,
+entfernte Karten und passive Handkapazität abgeleitet. Angebote ohne
+überlebendes Ziel entfallen. Entfernt die Zahlung Fortkapazität, prüft die
+Quote die echten Cleanup-Optionen und lässt nur Fortsetzungen mit gültigem
+Restziel zu. Unterschiedliche Handkapazitäten ergeben `null`, keine
+behauptete Zahl. Die Fortbereinigung läuft vor der Wirkung über ihren bisherigen
+Owner; ihre gebundene `paidActivatedAbility`-Fortsetzung ruft anschließend den
+generischen Aktivierungsresolver ohne erneute Zahlung auf. Andere
+Wirkungsfamilien benötigen einen ausdrücklichen Anschluss an diese
+Nachkostenprüfung und scheitern bis dahin geschlossen.
+
+Betroffene Aufrufpfade sind Korp-Hauptphase einschließlich null Restaktionen,
+bezahlte Runnerzug- und Runfenster sowie die bezahlte Cleanup-/Markerfortsetzung.
+Die gemeinsame Regionsinstallation bezahlt weiterhin ihre vollständigen
+Rezkosten, rezzt unmittelbar und entfernt ältere Regionen über
+`game/install/install-card.ts`. Ihr öffentlicher Rez-Effekt trägt den
+tatsächlich bezahlten Preis; die gemeinsame Chronik zeigt Preis und Fort.
+Aktionsmenüs verwenden die gemeinsame Zielpräsentation mit Fort und
+ICE-Position, für die eigene Quelle „diese Karte“.
+
+### KI-Owner und Prüfpfad
+
+`corp-advancement-sacrifice-quote.ts` liefert eine private, an Action, Quelle
+und StateVersion gebundene Annahme für einen Abschluss im aktuellen Korpzug.
+Installation, Rezzen, vollständige Opferkosten, Markerwahl und Grundentwicklung
+laufen auf Kopien über dieselben nativen Mutationsowner wie die Ausführung.
+Nach jedem Schritt werden Angebote und effektive Werte neu abgeleitet.
+Ausgangsquotes werden nicht als Beleg für einen späteren Zustand verwendet.
+Die Quote behauptet nur ihre Wertungsroute, keine unveränderte Runverteidigung.
+Nichtöffentlicher installierter Runnerhintergrund oder eine nicht projizierte
+Unterbrechung ergeben `unknownReason` ohne numerische Routen.
+
+Die vollständige Hint-Kostenunion enthält Credit- und lokales Kartenopfer
+einschließlich möglichem Quellenverlust. Der typisierte Opferparameter läuft
+vom CardSpec-Hintcompiler über das generierte Semantikprofil zum bestehenden
+`corp.score_agenda`-Owner. `tactical-plan-corp-score-conversion.ts` vergleicht
+native Routen und bewertet verlorene Karten; Kostenprüfung und Zugprojektion
+binden den konkreten Opferpreis und die Änderung der Handkapazität.
+`score-project-signals.ts` bindet einen aktuellen Schritt an seine exakte
+Action-ID, nicht an eine andere Opfer-Variante derselben Capability.
+Der Scoreowner kann die bezahlte Markerwahl auch nach zwischengeschalteter
+Fortbereinigung aus dem aktuellen Enginefenster bewerten und binden;
+der Choice-Resolver führt nur diese Entscheidung aus. Die aktuelle bezahlte
+Markerwahl übernimmt über `corpScoreProjectId` und
+`corpResidentScoreProjectIdentities` die Kampagnenidentität derselben Agenda
+im selben Fort. Eine neue Choice-ID erzeugt keine zweite Wertungskampagne;
+das gebundene aktuelle Signal ersetzt den bisherigen Schritt dieses Projekts.
+Der native Vorbereitungsnachweis prüft diese Identität über Installation,
+Pflicht-Rez, wiederholte Opfer und bezahlte Zielwahlen bis zur Wertung.
+
+Nachweis und ausführbarer Prüfplan:
+
+- `tests/chrysalid-matrix/berlin-city-grid/engine.test.ts` prüft Quelle,
+  Rootkarte sowie gerezztes/ungerezztes ICE als Opfer, Nichtagenden,
+  Wiederholung, überlebende Ziele, volle Kosten, Regionsersatz,
+  Cleanup-Fortsetzung, Hidden Info, Stale Actions und Replay/StateHash.
+- `cost-boundaries.engine.test.ts` im selben Ordner prüft Verlust passiver
+  Handkapazität, zweckgebundene Mittel, fortgebundene Fortsetzungen und
+  Runnerzug-/Runfenster. Eine gemeinsame Kostenprojektion und die tatsächliche
+  Ausführung leiten relative ICE-Stärke und dynamische Subroutinen identisch
+  neu ab; unvollständiger gegnerischer Hintergrund erhält keine Zahlenroute.
+- `ai.native.test.ts` prüft den tatsächlichen Vorbereitungskopf vor
+  Installation mit verpflichtendem Rezzen, verschiedene Opfer und Ziele,
+  Cleanup und bezahlte Zielwahl bis zur Wertung sowie den begründeten
+  Verzicht auf das bezahlbare Opfer zugunsten günstiger Grundentwicklung.
+- `mechanics/advancement-distribution.test.ts` prüft unabhängige Kombinationen
+  von Fortbindung, Installationsalter, Menge und Verteilungsmodus am gemeinsamen
+  Owner. `ability-engine/activated-installed-card-cost.test.ts` prüft zusätzlich
+  vollständige Verteilungen nach dem Kartenopfer, insbesondere ein verbleibendes
+  Ziel als Gegenfall zur Zweizielverteilung. Bestehende On-play- und
+  Activated-Szenarien bleiben Regressionen.
+- `apps/web/app/berlin-city-grid-presentation.test.tsx` rendert native und
+  nummerierte Menüs, private Auswahl und tatsächliche Chronik in DE/EN/FR
+  aus beiden Sichten, einschließlich Installation und Regionsersatz.
+
 ## Erster Grundaktionsschritt im Fort
 
 `normalAdvanceReward` ergänzt eine optionale bezahlte Markerplatzierung nach
@@ -85,6 +182,26 @@ erneuern den Anlass nicht. Bereits platzierte Marker hängen nicht mehr von
 der Quelle ab.
 
 Die aktuelle Choice bindet ausschließlich das schon entwickelte Ziel.
+Die normale Kartenbedienung bietet vorab zusätzlich gebundene
+`advance_card`-Varianten für die Grundentwicklung und jede bezahlbare
+Kombination der aktiven Quellen an. `normal-advance-menu-actions.ts` verwendet
+dieselben Quellen wie der Triggerowner und quotiert Grundkosten, einzelne
+Zusatzpreise und tatsächliche Markermengen unabhängig. Die Action-ID bindet
+die ausgewählten Quellen; die Engine prüft das aktuelle Angebot erneut.
+Auch die Variante ohne Zusatzmarker verbraucht den Fortanlass.
+
+Die gemeinsame Menüwahl erhält die Reihenfolge: Grundentwicklung, dann je
+Kopie Zahlung oder Verzicht und getrennte Markerplatzierung. Es gibt keine
+zusätzliche Grundaktion und keine zusammengefasste Zweimarker-Mutation.
+Eine dazwischen auftretende Choice oder ein Ereignisänderungsfenster verwirft
+die Vorentscheidung für verbleibende Kopien; deren spätere Entscheidung
+verwendet wieder die tatsächliche Folgesituation. Das ursprüngliche,
+ungebundene Entwicklungsangebot bleibt dafür regulär vorhanden. Die KI
+verwendet diesen bestehenden Entscheidungspfad: Ihre Eingabe entfernt die
+äquivalenten vorgebundenen Menüvarianten vor DTO-Sanitisierung, Quotes und
+Planungsfingerprints. Score, Ambush und Economy behalten ihre nachgelagerte
+Bewertung und dieselbe Executorbindung.
+
 Korpansicht und KI erhalten die eigene Zielidentität; öffentliche Ergebnisse
 nennen Fort und Position und nur bei öffentlicher Bekanntheit den Namen.
 Beginn, unabhängige Zahlung, Zusatzmarker und Verzicht erscheinen in DE/EN/FR.
@@ -98,7 +215,23 @@ Platzierung vor jeder Mutation und erzeugt die gemeinsamen öffentlichen
 Markerfolgen. `normalAdvance*` führt Anlass, Zahlungsangebot, Zahlung oder
 Verzicht; Menge und Ziel der tatsächlichen Markeränderung kommen aus den
 aufgelösten Effekten. Der gemeinsame Chronikformatter stellt beide Pfade in
-DE/EN/FR dar, ohne zusätzliche Ergebnisfelder oder doppelte Einträge.
+DE/EN/FR dar, ohne doppelte Markerangaben oder Einträge.
+`normalAdvanceOutcomes` führt die geordneten Kopienergebnisse mit Quelle,
+Zahlung und Verzicht. Jede Zahlung verweist auf die numerische Effekt-ID
+ihres tatsächlichen Markereffekts innerhalb desselben Ereignisses; verdeckte
+Zielidentitäten und private
+Quelleninstanz-IDs gehören nicht in diese öffentliche Projektion. Die Chronik
+nennt außerdem die tatsächlichen Grundkosten einschließlich Rabatten.
+Bei einer vollständig in einem `advance_card` abgeschlossenen Menüwahl nennt
+sie das Ziel einmal, die gesamte Markermenge und den Gesamtpreis für die eine
+Grundaktion. Bezahlte Kopien derselben Quelle werden mit ihrem gemeinsamen
+Zusatzfortschritt einmal genannt; Verzicht und Grundaktionsrabatte bleiben
+sichtbar. Mengen stammen aus den gebundenen Markereffekten, Preise aus den
+tatsächlichen Zahlungen. Offene und später aufgelöste Einzelentscheidungen
+behalten ihren jeweiligen Fortschritt. Die Engine-Effekte bleiben getrennt.
+`apps/web/app/normal-advance-chronicle.test.tsx` prüft die Zusammenfassung in
+DE/EN/FR aus beiden Sichten und in beiden Chronikmodi, einschließlich verdeckter
+Ziele, Teilnutzung und der Bindung jeder gezählten Markerplatzierung.
 
 Die Choice bewahrt den ursprünglichen `advance_card` über die bestehende
 `corp_advancement_counter`-Fortsetzung. `corp/normal-advance-choice.ts` liefert

@@ -42,6 +42,13 @@ ausführbare Gates als führend.
   `docs/architecture/card-rules/card-authoring-sources.json`. Die zur Phase
   passenden Originalquellen lesen; Regeln und Werte führen die aktuellen
   CardSpecs, Rahmen und Satz die dort benannten gemeinsamen Renderquellen.
+- Neue Bildfamilien über `scripts/card-image-manifests.json` deklarieren und
+  mit `corepack pnpm assets:render <Bildfamilie>` vollständig erzeugen, prüfen
+  und einbinden. Nach separater Produktion `corepack pnpm assets:activate`
+  verwenden. `packages/runtime-data/src/display-assets.ts` wird dabei erst
+  nach erfolgreicher Vollständigkeitsprüfung atomar erzeugt; keine manuellen
+  Bildmanifest-Importe ergänzen. Den Ablauf führt
+  `docs/architecture/card-asset-retention-2026-07-10.md`.
 
 ## Coordinator und Rollenrouting
 
@@ -148,6 +155,11 @@ Bedarf zurückgesetzt oder auf den aktuellen Stand gebracht.
 - Arbeiten auf `main` ist erlaubt, wenn die Änderung klein und nicht kollisionskritisch ist.
 - Neue oder ergänzte Activity-Pakete unter `docs/activities/` werden direkt im primären `main`-Checkout angelegt und committed. Dafür wird kein Worktree verwendet, außer der Nutzer verlangt für genau diese Activity-Arbeit ausdrücklich einen Worktree.
 - Bei erwarteter Parallelität auf derselben Datei oder potenziellen Kollisionen arbeitet der Thread mit einem separaten Branch mit Präfix `codex/` (z. B. für mehrere aktive Änderungsstränge).
+- Neue NETGRID-Worktrees werden immer unter
+  `C:\Projekte\NETGRID-worktrees\<Arbeitsname>` angelegt. Der Zielpfad ist
+  vor jedem manuellen oder toolgestützten Anlegen ausdrücklich zu setzen;
+  das gilt auch für Worker- und Produktions-Worktrees. Ein abweichender
+  Ablageort erfordert einen ausdrücklichen Nutzerauftrag.
 - Andere Threads dürfen bereits eigene Commit-Stände haben; wir richten den Fokus auf Konflikte gezielt im Integrationspunkt (`main`) aus.
 - Remote `origin` ist konfiguriert; Pushes, Pull Requests und Remote-Integrationen erfolgen nur auf Nutzerwunsch oder über die dafür vorgesehenen Abschluss-/GitHub-Workflows.
 - Lokale Laufzeitdaten, SQLite-Dateien, temporäre Daten, Build-Artefakte, Caches und Secrets werden nicht versioniert.

@@ -11,7 +11,14 @@ export const cardSpec = {
   text: {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
-      "Search your stack for a program, and install it, at no cost. Shuffle your stack. If you install a program in this way, make a run. After the run, shuffle the program into your stack, unless it is no longer in play, in which case, lose [4] plus its installation cost. If this is more than the number of bits in your pool, suffer the difference in meat damage.",
+      "Search your stack for a program and install it free. Shuffle your stack. If installed, make a run. Then shuffle it into your stack; if no longer in play, instead lose [4] plus its install cost. Suffer any unpaid difference as meat damage.",
+    localizations: {
+      de: {
+        title: "Probelauf",
+        rulesText:
+          "Suche ein Programm im Stack und installiere es kostenlos. Mische den Stack. Falls installiert, führe einen Run durch. Mische es danach in den Stack; ist es nicht mehr im Spiel, verliere stattdessen 4 Credits plus seine Installationskosten. Erleide einen ungedeckten Rest als Fleischschaden.",
+      },
+    },
   },
   rules: {
     schemaVersion: "card-rules-v1",

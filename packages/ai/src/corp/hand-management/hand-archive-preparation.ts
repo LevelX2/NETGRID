@@ -5,7 +5,12 @@ import type { CorpScoreProjectSignal } from "../../plans/corp-score-contracts";
 import type { CorpCentralDefenseAllocation } from "../defense/corp-central-defense-allocation";
 import { corpCardRoutePreservesScoreReserve } from "../defense/defense-discovery-support";
 import { corpSpendConsumesKnownCentralRezReserve } from "../defense/corp-defense-domain-signals";
-import { corpHandArchiveCurrentNeed } from "./hand-archive-owner";
+import {
+  corpHandArchiveCurrentNeed,
+  corpHandArchivePriority,
+  corpHandArchiveRequiredUses,
+} from "./hand-archive-owner";
+import { corpFaceupNonAgendaArchives } from "../../actions/corp-hand-archive-facts";
 import type { CorpHandManagementSignal } from "./hand-management-types";
 
 /** The Hand owner prepares only a currently needed, funded installed function.
@@ -29,11 +34,15 @@ export function corpHandArchivePreparationSignals(
       candidate.costProfile.additionalCosts.length ||
       candidate.costProfile.creditCost !== facts.cost.credits ||
       candidate.costProfile.clickCost !== facts.cost.clicks ||
-      input.playerView.own.clicks < facts.cost.clicks + 1 ||
+      input.playerView.own.clicks <
+        facts.cost.clicks + corpHandArchiveRequiredUses(input, need) ||
+      (need === "restore_mandatory_draw_horizon" &&
+        corpFaceupNonAgendaArchives(input).length <
+          corpHandArchiveRequiredUses(input, need)) ||
       input.playerView.own.credits < facts.cost.credits
     )
       return [];
-    const priority = need === "restore_mandatory_draw_horizon" ? "P3" : "P5";
+    const priority = corpHandArchivePriority(input, need);
     if (
       !corpCardRoutePreservesScoreReserve(
         input,
@@ -42,12 +51,13 @@ export function corpHandArchivePreparationSignals(
         scoreProjects,
         priority,
       ).preservesReserve ||
-      corpSpendConsumesKnownCentralRezReserve(
-        input,
-        allocation,
-        input.playerView.own.credits - facts.cost.credits,
-        input.playerView.own.clicks - facts.cost.clicks,
-      )
+      (priority !== "P2" &&
+        corpSpendConsumesKnownCentralRezReserve(
+          input,
+          allocation,
+          input.playerView.own.credits - facts.cost.credits,
+          input.playerView.own.clicks - facts.cost.clicks,
+        ))
     )
       return [];
     return [

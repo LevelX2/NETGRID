@@ -1,4 +1,6 @@
 import { runnerLastCentralCounterConversion } from "./last-central-counter-conversion";
+import { exactBasicLiquidCreditCandidate } from "../../actions/action-candidate-facts";
+import { PlanResolutionFailure } from "../../plans/plan-resolution-failure";
 import { runnerRunProjectionPreservesNormalAccess } from "../../actions/run-action-projection";
 import { type AiDecisionInput } from "@netgrid/shared";
 import type { ActionSemanticCandidate } from "../../action-semantic-candidate-types";
@@ -1135,14 +1137,18 @@ export function buildRunnerCentralPressureSignals({
               candidate.targetServerId === bestEvaluation.targetServerId,
           );
           const probeExclusions = new Map(
-            sameServerEvaluations.flatMap((candidate) => {
-              const evidence =
-                exposedIceExit?.actionId === candidate.actionId
-                  ? exposedIceExit.evidenceCode
-                  : (runnerRepeatedFreeStopProbeEvidence(input, candidate) ??
-                    sameAccessExclusions.get(candidate.actionId));
-              return evidence ? [[candidate.actionId, evidence] as const] : [];
-            }),
+            sameServerEvaluations.flatMap<readonly [string, string]>(
+              (candidate) => {
+                const evidence =
+                  exposedIceExit?.actionId === candidate.actionId
+                    ? exposedIceExit.evidenceCode
+                    : (runnerRepeatedFreeStopProbeEvidence(input, candidate) ??
+                      sameAccessExclusions.get(candidate.actionId));
+                return evidence
+                  ? [[candidate.actionId, evidence] as const]
+                  : [];
+              },
+            ),
           );
           const regularRoutes = sameServerEvaluations.filter(
             (candidate) => !probeExclusions.has(candidate.actionId),
@@ -1338,48 +1344,91 @@ export function buildRunnerCentralPressureSignals({
             ? ("access" as const)
             : runPurposeForEvaluation(evaluation);
           const informationRouteExclusions = new Map(
-            sameServerEvaluations.flatMap((candidate) => {
-              if (
-                candidate.actionId === hqSuccessWindowRoute?.actionId ||
-                runnerLastCentralCounterConversion(input, candidate) !==
-                  undefined ||
-                runPurposeForEvaluation(candidate) !== "information"
-              ) {
-                return [];
-              }
-              // Admission belongs to this exact action. A normal-access
-              // sibling cannot lend its purpose or terminal-access exception.
-              const candidateTerminalAccess =
-                runnerRunProjectionPreservesNormalAccess(
-                  input,
-                  candidate.runActionProjection,
-                ) &&
-                (candidate.targetServerId === "hq" ||
-                  candidate.targetServerId === "rd") &&
-                candidate.knownAccessState !== "known_no_current_payoff" &&
-                input.playerView.own.agendaPoints >=
-                  input.playerView.agendaPointsToWin - 1;
-              if (
-                runnerInformationProbeCanUseQuotedPath(
-                  candidate,
-                  runnerRunTargetCanConvertNow(
+            sameServerEvaluations.flatMap<readonly [string, string]>(
+              (candidate) => {
+                if (
+                  candidate.actionId === hqSuccessWindowRoute?.actionId ||
+                  runnerLastCentralCounterConversion(input, candidate) !==
+                    undefined ||
+                  runPurposeForEvaluation(candidate) !== "information"
+                ) {
+                  return [];
+                }
+                // Admission belongs to this exact action. A normal-access
+                // sibling cannot lend its purpose or terminal-access exception.
+                const candidateTerminalAccess =
+                  runnerRunProjectionPreservesNormalAccess(
                     input,
-                    economy,
+                    candidate.runActionProjection,
+                  ) &&
+                  (candidate.targetServerId === "hq" ||
+                    candidate.targetServerId === "rd") &&
+                  candidate.knownAccessState !== "known_no_current_payoff" &&
+                  input.playerView.own.agendaPoints >=
+                    input.playerView.agendaPointsToWin - 1;
+                const remoteReserve =
+                  economy.creditReservePolicy.remotePressureReserve;
+                if (
+                  economy.creditReservePolicy.remotePressureReserveActive &&
+                  (remoteReserve === undefined ||
+                    !Number.isSafeInteger(remoteReserve) ||
+                    remoteReserve < 0)
+                ) {
+                  throw new PlanResolutionFailure(
+                    "engine_quote_contract_failed",
+                    {
+                      side: input.side,
+                      stateVersion: input.playerView.stateVersion,
+                      timingPoint: input.playerView.timingPoint,
+                      legalActionTypes: input.legalActions.map(
+                        (action) => action.type,
+                      ),
+                      owner: "plan_module",
+                      removalCondition:
+                        "Bind the active scoring-Remote reserve before admitting Central information pressure.",
+                    },
+                  );
+                }
+                if (
+                  !candidateTerminalAccess &&
+                  !terminalRemoteUnreachableCentralLastChance &&
+                  !economy.creditReservePolicy.reserveOverrides?.includes(
+                    "terminal_central_pressure",
+                  ) &&
+                  economy.creditReservePolicy.remotePressureReserveActive &&
+                  remoteReserve !== undefined &&
+                  input.playerView.own.credits < remoteReserve &&
+                  candidates.some(exactBasicLiquidCreditCandidate)
+                ) {
+                  return [
+                    [
+                      candidate.actionId,
+                      `runner_central_information_waits_for_scoring_remote_reserve:${candidate.targetServerId}`,
+                    ] as const,
+                  ];
+                }
+                if (
+                  runnerInformationProbeCanUseQuotedPath(
                     candidate,
-                    candidates,
-                  ),
-                  candidateTerminalAccess,
-                )
-              ) {
-                return [];
-              }
-              return [
-                [
-                  candidate.actionId,
-                  `runner_central_information_probe_known_path_not_admitted:${candidate.targetServerId}`,
-                ] as const,
-              ];
-            }),
+                    runnerRunTargetCanConvertNow(
+                      input,
+                      economy,
+                      candidate,
+                      candidates,
+                    ),
+                    candidateTerminalAccess,
+                  )
+                ) {
+                  return [];
+                }
+                return [
+                  [
+                    candidate.actionId,
+                    `runner_central_information_probe_known_path_not_admitted:${candidate.targetServerId}`,
+                  ] as const,
+                ];
+              },
+            ),
           );
           const informationKnownPathAdmitted =
             executionMode !== "information" ||

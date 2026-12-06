@@ -1,3 +1,7 @@
+import {
+  captureTraceStartBoostSources,
+  openTraceStartBoost,
+} from "./trace-start-boost";
 import { traceAutoSuccessSource } from "./trace-auto-success";
 import type { ActivatedCardAbilityImplementation } from "../../ability-engine/definition-types";
 import { activatedAbilityAtTiming } from "../../ability-engine/definition-types";
@@ -116,7 +120,17 @@ function exactTraceStartFailureAbility(
   );
 }
 /** Called only after the canonical trace initializer, before either payment. */
-export function openTraceStartReaction(state: GameState): boolean {
+export function openTraceStartReaction(
+  state: GameState,
+  action?: LegalAction,
+): boolean {
+  captureTraceStartBoostSources(state);
+  return (
+    openTraceStartBoost(state, action) || openRunnerTraceStartReaction(state)
+  );
+}
+
+export function openRunnerTraceStartReaction(state: GameState): boolean {
   const candidates = traceStartFailureCandidates(state);
   if (!candidates.length) return false;
   const trace = state.trace!;
@@ -222,6 +236,11 @@ export function traceStartFailureQuote(
     !choice ||
     !run ||
     trace.startReactionRunId !== run.runId
+  )
+    return;
+  if (
+    state.pendingMaintenanceEntryCreditRewards?.suspendedChoice?.source ===
+    `trace_start_reaction:${trace.traceId}`
   )
     return;
   const action = actions.find(

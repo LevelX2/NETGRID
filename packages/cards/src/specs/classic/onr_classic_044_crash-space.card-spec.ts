@@ -11,13 +11,26 @@ export const cardSpec = {
   text: {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
-      "Gain [1] at the start of each of your turns. All trace attempts are automatically successful, and give you a tag in addition to their other effects. If Crash Space leaves play, lose [2]. A: Trash Crash Space. Only one unique card of a particular name can be in play at a time. If for some reason more than one is in play, trash all but one.",
+      "Gain [1] at the start of each of your turns.\n\nAll trace attempts automatically succeed and give you a tag in addition to their other effects.\n\nWhen this leaves play, lose [2].\n\nA: Trash this card.\n\n(Only one unique card of each name may be in play. Trash all but one.)",
     capabilityText: [
       {
         capabilityKey: capabilityKey("trash_source_action"),
-        actionLabel: "Crash Space trashen",
+        actionLabel: "Trash",
       },
     ],
+    localizations: {
+      de: {
+        title: "Absteige",
+        rulesText:
+          "Erhalte zu Beginn jedes deiner Züge [1].\n\nAlle Trace-Versuche sind automatisch erfolgreich und geben dir zusätzlich zu ihren anderen Folgen einen Tag.\n\nVerlässt diese Karte das Spiel, verliere [2].\n\nA: Trashe diese Karte.\n\n(Nur eine einzigartige Karte je Name im Spiel. Bei mehreren: Trashe alle bis auf eine.)",
+        capabilityText: [
+          {
+            capabilityKey: capabilityKey("trash_source_action"),
+            actionLabel: "Trashen",
+          },
+        ],
+      },
+    },
   },
   rules: {
     schemaVersion: "card-rules-v1",

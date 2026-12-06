@@ -16,6 +16,12 @@ import type {
   CardAbilityCostImplementation,
 } from "./definition-types";
 
+import {
+  installedCardSacrificeCost,
+  installedCardSacrificeTargets,
+  boundInstalledCardSacrifice,
+} from "../mechanics/installed-card-sacrifice";
+
 export function assertActivatedCostAmount(
   cost: CardAbilityCostImplementation,
 ): number {
@@ -29,6 +35,7 @@ export function assertActivatedCostAmount(
 export function activatedAbilityLegalActionCosts(
   ability: Pick<ActivatedCardAbilityImplementation, "costs">,
   sourceCardId?: CardInstanceId,
+  sacrificeCardId?: CardInstanceId,
 ): LegalAction["costs"] {
   let clicks = 0;
   let credits = 0;
@@ -46,6 +53,8 @@ export function activatedAbilityLegalActionCosts(
         throw new Error(
           "Activated CardImplementation source counter cost must use source.",
         );
+    } else if (cost.kind === "trash_installed_card") {
+      installedCardSacrificeCost(ability);
     } else if (cost.kind === "trash_source" || cost.kind === "remove_source") {
       if (cost.amount !== 1)
         throw new Error(
@@ -102,6 +111,8 @@ export function activatedAbilityLegalActionCosts(
       throw new Error("Activated maintenance cost requires one exact source.");
     costs.push({ maintenanceSourceCardId: sourceCardId });
   }
+  if (installedCardSacrificeCost(ability) && sacrificeCardId)
+    costs.push({ trashInstalledCardId: sacrificeCardId });
   return costs;
 }
 
@@ -244,6 +255,7 @@ export function validateActivatedAbilityCosts(
   const expectedCosts = activatedAbilityLegalActionCosts(
     ability,
     legalAction.source as CardInstanceId,
+    legalAction.payload?.sacrificeCardId as CardInstanceId | undefined,
   );
   const expectedFirst = expectedCosts[0] ?? {};
   const actualFirst = legalAction.costs[0] ?? {};
@@ -252,7 +264,9 @@ export function validateActivatedAbilityCosts(
     expectedCosts.some(
       (cost, index) =>
         cost.maintenanceSourceCardId !==
-        legalAction.costs[index]?.maintenanceSourceCardId,
+          legalAction.costs[index]?.maintenanceSourceCardId ||
+        cost.trashInstalledCardId !==
+          legalAction.costs[index]?.trashInstalledCardId,
     ) ||
     (actualFirst.clicks ?? 0) !== (expectedFirst.clicks ?? 0) ||
     (actualFirst.credits ?? 0) !== (expectedFirst.credits ?? 0)
@@ -266,6 +280,11 @@ export function canPayActivatedCardImplementationCosts(
   cardId: CardInstanceId,
   ability: ActivatedCardAbilityImplementation,
 ): boolean {
+  if (
+    installedCardSacrificeCost(ability) &&
+    (side !== "corp" || !installedCardSacrificeTargets(state, cardId).length)
+  )
+    return false;
   const legalCosts = activatedAbilityLegalActionCosts(ability, cardId);
   const clicks = legalCosts[0]?.clicks ?? 0;
   const credits = legalCosts[0]?.credits ?? 0;
@@ -350,6 +369,12 @@ export function payActivatedCardImplementationCosts(
   ability: ActivatedCardAbilityImplementation,
 ): Record<string, string | number | boolean> {
   const publicPayload: Record<string, string | number | boolean> = {};
+  const sacrifice = boundInstalledCardSacrifice(
+    state,
+    cardId,
+    ability,
+    legalAction,
+  );
   if (
     hasMaintenanceSourceCostForActivatedAbility(ability) &&
     !canPayActivatedCardImplementationCosts(state, side, cardId, ability)
@@ -392,6 +417,33 @@ export function payActivatedCardImplementationCosts(
       ...(source.counters ?? {}),
       [cost.counterType]: counters - cost.amount,
     };
+  }
+  if (sacrifice) {
+    const targetDefinition = deps.definitionFor(state, sacrifice);
+    const sourceDefinition = deps.definitionFor(state, cardId);
+    const server = state.corp.servers.find(
+      (s) => s.root.includes(sacrifice) || s.ice.includes(sacrifice),
+    )!;
+    deps.trashCorpInstalledCardToArchives(state, legalAction, sacrifice);
+    legalAction.resolvedEffects = [
+      ...(legalAction.resolvedEffects ?? []),
+      {
+        effectId: `${sourceDefinition.id}.cost.trash_installed_card`,
+        kind: "trash_card",
+        visibility: "public",
+        side: "corp",
+        reason: "card_resolver",
+        sourceDefinitionId: sourceDefinition.id,
+        sourceTitle: sourceDefinition.title,
+        cardDefinitionId: targetDefinition.id,
+        cardTitle: targetDefinition.title,
+        paidCredits: creditCost,
+        serverId: server.id,
+        serverLabel: server.label,
+      },
+    ];
+    publicPayload.sacrificedCardDefinitionId = targetDefinition.id;
+    publicPayload.sacrificedCardId = sacrifice;
   }
   if (hasTrashSourceCostForActivatedAbility(ability)) {
     const trashResult = deps.trashSource(state, cardId);

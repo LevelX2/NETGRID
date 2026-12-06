@@ -1,3 +1,9 @@
+import { resolvePlanBoundRunnerRunStartExposureReview } from "../runner/run-window/run-window-start-exposure";
+import { isRunnerRunStartExposureChoice } from "../actions/runner-run-start-exposure-facts";
+import {
+  isPaidLocalAdvancementChoice,
+  scorePaidAdvancementChoiceSignals,
+} from "../corp/score/score-paid-advancement-choice";
 import { scoreNormalAdvanceChoiceSignals } from "../corp/score/score-normal-advance-choice";
 import { economyNormalAdvanceChoiceSignals } from "../corp/economy/economy-normal-advance-choice";
 import { ambushNormalAdvanceChoiceSignals } from "../corp/ambush/ambush-normal-advance-choice";
@@ -7,7 +13,11 @@ import {
 } from "../runner/run-window/run-window-optional-choices";
 import { isRemoteServerId } from "@netgrid/shared";
 import { bindCurrentCorpHandArchiveSemantics } from "../actions/corp-hand-archive-facts";
-import { hqUpgradeActivationSignals, hqUpgradeChoiceSignal, hqUpgradeSource } from "../corp/hand-management/hq-upgrade-install";
+import {
+  hqUpgradeActivationSignals,
+  hqUpgradeChoiceSignal,
+  hqUpgradeSource,
+} from "../corp/hand-management/hq-upgrade-install";
 import { corpHandArchivePreparationSignals } from "../corp/hand-management/hand-archive-preparation";
 import {
   corpHandArchiveChoiceSignal,
@@ -131,9 +141,7 @@ import {
 } from "../corp/defense/subroutine-mode-trace-binding";
 import { buildCorpAgendaTurnPlanningSlice } from "../corp/score/corp-agenda-turn-planning";
 import { bindSelectedCorpDeferredAdvanceWindow } from "../corp/score/score-deferred-advance-window";
-import {
-  NORMAL_ADVANCE_CHOICE_SOURCE,
-} from "../corp/normal-advance-choice";
+import { NORMAL_ADVANCE_CHOICE_SOURCE } from "../corp/normal-advance-choice";
 import { bindSelectedCorpScoreChoiceContinuation } from "../corp/score/score-choice-continuation";
 import {
   discoverCorpDirectScoreProjects,
@@ -499,7 +507,7 @@ export type PlanFirstLiveDependencies = {
     deckCapabilities: DeckCapabilityProfile,
   ) => RunnerStrategicIntentProfile;
   evaluateRunnerHandDevelopment: (
-    input: {
+    input: Parameters<typeof prepareRunnerHandCards>[0] & {
       input: AiDecisionInput;
       strategicIntent: RunnerStrategicIntentProfile;
       deckCapabilities: DeckCapabilityProfile;
@@ -673,6 +681,10 @@ export function choosePlanFirstLiveAction(
       resolvePlanBoundRunnerHiddenDrawChoice(schedulerContext, previous) ??
       resolvePlanBoundRunnerSubroutinePayment(schedulerContext, previous) ??
       resolvePlanBoundCorpArchivesToHqChoice(schedulerContext, previous) ??
+      resolvePlanBoundRunnerRunStartExposureReview(
+        schedulerContext,
+        previous,
+      ) ??
       resolvePlanBoundRunnerOptionalRunChoice(schedulerContext, previous) ??
       resolvePlanBoundRunnerRunStartOrderChoice(schedulerContext, previous) ??
       resolvePlanBoundRunnerTraceStartFailureChoice(
@@ -1240,6 +1252,18 @@ function runnerContext(
   }
   const domainContext: RunnerDomainContext = {
     ...runInput,
+    evaluateInstallOption: (installChoiceOptionId, installMemoryAssessment) => {
+      const params = {
+        ...runInput,
+        installChoiceOptionId,
+        ...(installMemoryAssessment ? { installMemoryAssessment } : {}),
+        ...(rigDemandProjection ? { rigDemandProjection } : {}),
+      };
+      return dependencies.evaluateRunnerHandDevelopment(
+        params,
+        prepareRunnerHandCards(params),
+      );
+    },
     activeRunRoot,
     runRiskReassessment,
     exposeInformation,
@@ -2914,6 +2938,7 @@ type RunnerCoverageContext = {
 };
 
 type RunnerDomainContext = RunnerCoverageContext & {
+  evaluateInstallOption: Parameters<typeof optionalGripInstallDevelopments>[2];
   restrictedProgramInstallSequenceDevelopments: RunnerPlanDomain["developments"];
   activeRunRoot: ActiveRunnerRunRoot | undefined;
   runRiskReassessment: RunnerRunRiskReassessmentSignal | undefined;
@@ -2935,9 +2960,9 @@ function discoverRunnerCoverageForFrame(
     assessProgramInstallTarget,
   } = context;
   const installedRoles = new Set(
-    (input.playerView.own.rig ?? []).flatMap((card) =>
-      rolesForDeckDoctrineCard(card.definitionId),
-    ),
+    (input.playerView.own.rig ?? [])
+      .filter((card) => card.maintenance !== true)
+      .flatMap((card) => rolesForDeckDoctrineCard(card.definitionId)),
   );
   const discoveredCoverageGaps = uniqueCoverageGaps(
     input,
@@ -3600,7 +3625,12 @@ function prepareRunnerDomain(
       );
       const developments = [
         ...normalMaintenanceDrawDevelopments(input, candidates),
-        ...optionalGripInstallDevelopments(input, candidates, handDevelopment, assessProgramInstallTarget),
+        ...optionalGripInstallDevelopments(
+          input,
+          candidates,
+          context.evaluateInstallOption,
+          assessProgramInstallTarget,
+        ),
         ...runnerEventInstallChoiceDevelopmentSignals(
           input,
           candidates,
@@ -3627,6 +3657,7 @@ function prepareRunnerDomain(
         ),
       ];
       const { runWindows } = buildRunnerRunWindowSignals({
+        previous,
         candidates,
         input,
         economy,
@@ -3714,7 +3745,12 @@ function corpContext(
     ],
   };
   const forcedHandChoiceSignal =
-    hqUpgradeChoiceSignal(input, sourceBoundCandidates) ??
+    hqUpgradeChoiceSignal(
+      input,
+      sourceBoundCandidates,
+      rawDomain.scoreProjects,
+      rawDomain.centralDefenseAllocation,
+    ) ??
     corpScoreBuildChoiceSignal(input, sourceBoundCandidates) ??
     corpHandArchiveChoiceSignal(
       input,
@@ -4113,11 +4149,17 @@ function buildCorpDomain(
       previous,
     ),
   };
+  const paidAdvancement = scorePaidAdvancementChoiceSignals(
+    input,
+    candidates,
+    previous,
+  );
   return {
     scoreProjects: [
+      ...paidAdvancement,
       ...scoreProjects.filter(
         (project) =>
-          !advanceRewards.score.some(
+          ![...paidAdvancement, ...advanceRewards.score].some(
             (reward) => reward.projectId === project.projectId,
           ),
       ),
@@ -4178,6 +4220,13 @@ function recentServerAccessCount(
 function resolveEngineWindow(
   context: PlanSchedulerContext,
 ): EngineWindowResolution | undefined {
+  if (isPaidLocalAdvancementChoice(context.input)) return undefined;
+  if (
+    context.input.playerView.pendingChoice?.source.startsWith(
+      "pre_access.top_rd_reorder_prefix:",
+    )
+  )
+    return undefined;
   if (
     context.input.side === "corp" &&
     context.input.playerView.pendingChoice?.source.startsWith(
@@ -4190,8 +4239,19 @@ function resolveEngineWindow(
     NORMAL_ADVANCE_CHOICE_SOURCE
   )
     return undefined;
-  if (context.input.playerView.pendingChoice?.source === hqUpgradeSource) return undefined;
-  if (isMaintenancePreventionChoice(context.input)) return undefined;
+  if (
+    context.input.playerView.pendingChoice?.source ===
+    "corp_start.hosted_credit_withdrawal"
+  )
+    return undefined;
+  if (context.input.playerView.pendingChoice?.source === hqUpgradeSource)
+    return undefined;
+  if (
+    isMaintenancePreventionChoice(context.input) ||
+    isRunnerRunStartExposureChoice(context.input)
+  )
+    return undefined;
+
   if (
     context.input.playerView.pendingChoice?.source.startsWith(scoreBuildPrefix)
   )
@@ -4310,15 +4370,20 @@ function resolveEngineWindow(
     context.input.playerView.pendingChoice?.source ===
       "corp.archives_root_install_rez" ||
     context.input.playerView.pendingChoice?.source === "corp.ice_rez_payment" ||
+    context.input.playerView.pendingChoice?.source.startsWith(
+      "trace_start_boost:",
+    ) ||
     context.input.playerView.pendingChoice?.source === "corp.rez_ice_subtype" ||
     context.input.playerView.pendingChoice?.source ===
       "ice_encounter.optional_counter_subroutine" ||
-    context.input.playerView.pendingChoice?.source === "ice_encounter.optional_strength_counter" ||
+    context.input.playerView.pendingChoice?.source ===
+      "ice_encounter.optional_strength_counter" ||
     context.input.playerView.pendingChoice?.source ===
       "successful_run.corp_root_to_hq" ||
     context.input.playerView.pendingChoice?.source ===
       "maintenance.normal_completion_draw" ||
-    context.input.playerView.pendingChoice?.source === "runner.draw_then_optional_grip_install"
+    context.input.playerView.pendingChoice?.source ===
+      "runner.draw_then_optional_grip_install"
   ) {
     return undefined;
   }

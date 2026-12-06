@@ -16,8 +16,13 @@ import { corpGeneralCreditAvailability } from "../payment/corp-general-credit-av
 import { definitionFor } from "../state/card-server-lookup";
 import { drawCorpCards } from "../state/draw-random";
 import { spendCredits } from "../state/economy-mutation";
+import {
+  corpAccessRecoveryRule,
+  recoverCorpAccessTrash,
+} from "./corp-access-recovery";
 
 import {
+  recordCorpRdReorderDrawResult,
   resolveCorpRdReorderDraw,
   startCorpRdReorderDraw,
 } from "./corp-rd-reorder-draw";
@@ -203,6 +208,12 @@ export function startCorpHandArchiveAbility(
     sourceDefinitionId,
   };
   state.corpHandArchiveSequence = sequence;
+  action.payload = {
+    ...action.payload,
+    hiddenZoneBarrier: true,
+    hiddenZoneAction: "archives_bottom",
+    sourceDefinitionId,
+  };
   choiceForCards(
     state,
     sequence,
@@ -288,6 +299,9 @@ export function finishCorpHandArchiveDraw(
     return;
   }
   if (sequence.kind === "rd_reorder_draw" && sequence.stage === "drawing") {
+    const drawn = action.payload?.strategicPlanningGroupNetDrawCount;
+    if (typeof drawn !== "number") throw Error("corp_rd_reorder_draw_result_missing");
+    recordCorpRdReorderDrawResult(action, sequence, drawn);
     delete state.corpHandArchiveSequence;
     return;
   }
@@ -383,12 +397,13 @@ function nextRecoveryChoice(state: GameState): boolean {
       seq.decidedSources = [];
       continue;
     }
-    const sourceId =
-      corpGeneralCreditAvailability(state) >= 1
-        ? recoverySources(state, target.cardId).find(
-            (id) => !seq.decidedSources.includes(id),
-          )
-        : undefined;
+    const sourceId = recoverySources(state, target.cardId).find(
+      (id) =>
+        !seq.decidedSources.includes(id) &&
+        corpGeneralCreditAvailability(state) >=
+          corpAccessRecoveryRule(state.cardInstances[id]!.definitionId)!.cost
+            .credits,
+    );
     if (!sourceId) {
       seq.targets.shift();
       seq.decidedSources = [];
@@ -396,6 +411,8 @@ function nextRecoveryChoice(state: GameState): boolean {
     }
     seq.sourceId = sourceId;
     seq.sourceDefinitionId = state.cardInstances[sourceId]!.definitionId;
+    const creditCost = corpAccessRecoveryRule(seq.sourceDefinitionId)!.cost
+      .credits;
     state.pendingChoice = {
       choiceId: `${PREFIX}:access_recovery:${sourceId}:${state.stateVersion + 1}`,
       source: `${PREFIX}.access_recovery:${sourceId}`,
@@ -404,17 +421,17 @@ function nextRecoveryChoice(state: GameState): boolean {
       side: "corp",
       kind: "select_option",
       presentationKey: "corp_hand_archive_recovery",
-      prompt: "Diese getrashte Karte für 1 Credit und Wartung nach HQ nehmen?",
+      prompt: `Diese getrashte Karte für ${creditCost} Credits und Wartung nach HQ nehmen?`,
       options: [
         {
           id: "recover",
-          label: "1 Credit und Wartung: Karte nach HQ",
+          label: `${creditCost} Credits und Wartung: Karte nach HQ`,
           value: target.cardId,
           metadata: {
             sourceCardInstanceId: sourceId,
             targetCardInstanceId: target.cardId,
             targetDefinitionId: target.definitionId,
-            creditCost: 1,
+            creditCost,
             maintenanceSourceCardId: sourceId,
           },
         },
@@ -505,22 +522,33 @@ export function resolveCorpHandArchiveChoice(
     )
       throw Error("corp_access_recovery_target_changed");
     if (ids[0] === "recover") {
-      if (corpGeneralCreditAvailability(state) < 1)
-        throw Error("corp_access_recovery_cost_unavailable");
-      spendCredits(state, "corp", 1);
-      payMaintenanceEntryCost(state, seq.sourceId);
-      state.corp.archives = state.corp.archives.filter(
-        (id) => id !== target.cardId,
-      );
-      state.corp.hq.push(target.cardId);
-      Object.assign(state.cardInstances[target.cardId]!, {
-        zone: { side: "corp", zone: "hq" },
-        faceup: false,
-        rezzed: false,
-      });
+      const rule = corpAccessRecoveryRule(seq.sourceDefinitionId)!;
+      const offered = choice.options.find((o) => o.id === "recover");
+      if (
+        offered?.value !== target.cardId ||
+        offered.metadata?.creditCost !== rule.cost.credits ||
+        offered.metadata.maintenanceSourceCardId !== seq.sourceId
+      )
+        throw Error("corp_access_recovery_offer_changed");
+      recoverCorpAccessTrash(state, seq.sourceId, target.cardId);
       publicResult(action, seq, 1);
+      action.payload = {
+        ...action.payload,
+        accessRecoveryUsed: true,
+        accessRecoveryCreditsPaid: rule.cost.credits,
+        accessRecoveryTargetDefinitionId: target.definitionId,
+      };
     } else if (ids[0] !== "pass")
       throw Error("corp_access_recovery_decision_invalid");
+    else {
+      publicResult(action, seq, 0);
+      action.payload = {
+        ...action.payload,
+        accessRecoveryUsed: false,
+        accessRecoveryCreditsPaid: 0,
+        accessRecoveryTargetDefinitionId: target.definitionId,
+      };
+    }
     seq.decidedSources.push(seq.sourceId);
     delete state.pendingChoice;
     if (nextRecoveryChoice(state)) return;
@@ -533,6 +561,7 @@ export function resolveCorpHandArchiveChoice(
     const target = ids[0]!;
     if (!corpFaceupArchivesBottomTargets(state).includes(target))
       throw Error("corp_archives_bottom_target_changed");
+    const targetDefinitionId = definitionFor(state, target).id;
     state.corp.archives = state.corp.archives.filter((id) => id !== target);
     state.corp.rd.push(target);
     Object.assign(state.cardInstances[target]!, {
@@ -541,6 +570,10 @@ export function resolveCorpHandArchiveChoice(
       rezzed: false,
     });
     publicResult(action, seq, 1);
+    action.payload = {
+      ...action.payload,
+      targetCardDefinitionId: targetDefinitionId,
+    };
     delete state.pendingChoice;
     delete state.corpHandArchiveSequence;
     return;

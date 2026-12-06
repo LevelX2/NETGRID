@@ -11,21 +11,42 @@ export const cardSpec = {
   text: {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
-      "[2]: Base link 4. [2]: +1 link. Use only one base link card for each trace attempt made against you.",
+      "[2]: Base link 4.\n\n[2]: +1 link.\n\n(Use only one base link card for each trace attempt made against you.)",
     capabilityText: [
       {
         capabilityKey: capabilityKey(
           "abilities_activated_trace_base_link_window_use_base_link",
         ),
-        actionLabel: "Access to Arasaka: Base Link 4 nutzen",
+        actionLabel: "Use base link 4",
       },
       {
         capabilityKey: capabilityKey(
           "abilities_activated_trace_post_bid_link_window_increase_trace_link",
         ),
-        actionLabel: "Access to Arasaka: +1 Link",
+        actionLabel: "+1 link",
       },
     ],
+    localizations: {
+      de: {
+        title: "Zugang zu Arasaka",
+        rulesText:
+          "[2]: Basis-Link 4.\n\n[2]: +1 Link.\n\n(Verwende pro Trace-Versuch gegen dich nur eine Basis-Link-Karte.)",
+        capabilityText: [
+          {
+            capabilityKey: capabilityKey(
+              "abilities_activated_trace_base_link_window_use_base_link",
+            ),
+            actionLabel: "Basis-Link 4 nutzen",
+          },
+          {
+            capabilityKey: capabilityKey(
+              "abilities_activated_trace_post_bid_link_window_increase_trace_link",
+            ),
+            actionLabel: "+1 Link",
+          },
+        ],
+      },
+    },
   },
   rules: {
     schemaVersion: "card-rules-v1",

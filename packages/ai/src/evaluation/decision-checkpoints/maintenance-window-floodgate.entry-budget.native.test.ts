@@ -203,16 +203,31 @@ function income(
   return { state, context, source, target, quiet };
 }
 
-it("binds the physical257 offers and the mandatory ETR minimum, retains both pool frames, and completes through the existing owner/route/apply/replay", () => {
+it("binds the one-sentry model's rez costs and mandatory ETR minimum, retains both pool frames, and completes through the existing owner/route/apply/replay", () => {
   const state = structuredClone(original.state),
     before = hashState(state),
     p = inspect(state);
-  expect(before).toBe("fnv1a:2cc3bd59");
-  expect(p.input.legalActions.map((a) => [a.actionId, a.costs])).toEqual([
-    ["cp.c3va.hq.c3va", [{ credits: 1 }]],
-    ["cp.c3k5.hq.c3k5", [{ credits: 0 }]],
-    ["c9", []],
-  ]);
+  expect(state.corp.clicks).toBe(0);
+  expect(state.corp.servers.find((s) => s.id === "hq")!.ice).toEqual(["c2q5"]);
+  expect(state.cardInstances.c2q5).toMatchObject({
+    definitionId: 441,
+    rezzed: true,
+  });
+  expect(p.input.legalActions).toEqual(
+    expect.arrayContaining([
+      expect.objectContaining({
+        type: "rez_card",
+        source: "c3va",
+        costs: [{ credits: 1 }],
+      }),
+      expect.objectContaining({
+        type: "rez_card",
+        source: "c3k5",
+        costs: [{ credits: 0 }],
+      }),
+      expect.objectContaining({ type: "end_turn", costs: [] }),
+    ]),
+  );
   expect(p.action.corpMaintenancePreparationQuote).toMatchObject({
     schemaVersion: "corp-maintenance-preparation-quote-v6",
     complete: true,

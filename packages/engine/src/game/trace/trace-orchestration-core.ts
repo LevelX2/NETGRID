@@ -56,7 +56,12 @@ import {
 import {
   openTraceStartReaction,
   resolveTraceStartReaction,
+  openRunnerTraceStartReaction,
 } from "./trace-start-reaction";
+import {
+  openTraceStartBoost,
+  resolveTraceStartBoost,
+} from "./trace-start-boost";
 import { traceAutoSuccessSource } from "./trace-auto-success";
 import { describeTraceResultFromTrace } from "./trace-result";
 import {
@@ -70,6 +75,7 @@ import {
   traceIsInPhase,
   tracePostBidLinkSourceUsed,
 } from "./trace-state";
+import { validatedEncounterTemporaryTraceCreditRemainder } from "./encounter-temporary-trace-credits";
 import { hiddenRunnerResourceRevealPayload } from "../damage/damage-core";
 
 type CurrentTrace = NonNullable<GameState["trace"]>;
@@ -230,7 +236,7 @@ export function startTraceFromOperation(
     returnTimingPoint: state.timingPoint,
     returnActiveSide: state.activeSide,
   };
-  if (!openTraceStartReaction(state)) {
+  if (!openTraceStartReaction(state, legalAction)) {
     state.pendingChoice = traceBidChoice(
       state,
       "corp",
@@ -274,6 +280,15 @@ export function resolveTraceChoice(
   playerAction: PlayerAction,
 ): void {
   const { state } = host;
+  if (traceIsInPhase(state, "corp_start_reaction")) {
+    resolveTraceStartBoost(state, legalAction, playerAction);
+    if (
+      !openTraceStartBoost(state, legalAction) &&
+      !openRunnerTraceStartReaction(state)
+    )
+      resumeTraceCorpBid(host);
+    return;
+  }
   if (traceIsInPhase(state, "start_reaction")) {
     resolveTraceStartReaction(state, legalAction, playerAction, {
       trashSource: (id, action) =>
@@ -283,22 +298,7 @@ export function resolveTraceChoice(
           { tapSource: false, trashSource: true },
           action,
         ),
-      resumeCorpBid: () => {
-        const trace = state.trace!;
-        if (trace.corpBidMax === undefined)
-          throw Error("trace_start_missing_current_payment_capacity");
-        const rules = traceRulesDefinitionForTrace(trace);
-        state.pendingChoice = traceBidChoice(
-          state,
-          "corp",
-          trace.traceId,
-          rules.resolutionMode === "hidden_commit_reveal"
-            ? `Verdecktes Korp-Gebot wählen (Trace-Limit ${trace.effectiveTraceLimit ?? trace.traceLimit})`
-            : `Offenes Korp-Payment wählen (Basisstärke ${trace.traceLimit})`,
-          trace.corpBidMax,
-        );
-        state.activeSide = "corp";
-      },
+      resumeCorpBid: () => resumeTraceCorpBid(host),
       finishUnsuccessfully: (trace) => {
         if (!state.run) throw Error("trace_start_failure_requires_bound_run");
         host.run.applyPrintedTraceSuccessFollowups({
@@ -328,6 +328,25 @@ export function resolveTraceChoice(
     return;
   }
   resolveTraceRunnerBid(host, legalAction, playerAction);
+}
+
+function resumeTraceCorpBid(host: TraceOrchestrationHost): void {
+  const { state } = host;
+  const trace = state.trace!;
+  if (trace.corpBidMax === undefined)
+    throw Error("trace_start_missing_current_payment_capacity");
+  const rules = traceRulesDefinitionForTrace(trace);
+  state.pendingChoice = traceBidChoice(
+    state,
+    "corp",
+    trace.traceId,
+    rules.resolutionMode === "hidden_commit_reveal"
+      ? `Verdecktes Korp-Gebot wählen (Trace-Limit ${trace.effectiveTraceLimit ?? trace.traceLimit})`
+      : `Offenes Korp-Payment wählen (Basisstärke ${traceCorpBaseStrength(trace)})`,
+    trace.corpBidMax,
+  );
+  state.activeSide = "corp";
+  refreshCorpTraceBidChoice(host);
 }
 
 export function traceBidChoice(
@@ -385,8 +404,13 @@ export function refreshCorpTraceBidChoice(host: TraceOrchestrationHost): void {
   )
     throw new Error("trace_corp_bid_refresh_binding_invalid");
   const counterPool = host.counters.corpTraceCounterPoolTotal();
+  const temporary = state.run?.encounterTemporaryTraceCredits;
   const capacity =
     state.corp.credits +
+    (temporary &&
+    temporary.sourceIceId === trace.encounterTemporaryTraceCreditSourceIceId
+      ? validatedEncounterTemporaryTraceCreditRemainder(temporary)
+      : 0) +
     counterPool +
     host.counters.recurringTraceCreditPoolTotal() +
     (trace.fortTraceBitPoolSourceCardInstanceId
@@ -398,7 +422,10 @@ export function refreshCorpTraceBidChoice(host: TraceOrchestrationHost): void {
   trace.corpBidMax =
     traceRulesDefinitionForTrace(trace).corpBidLimitMode === "payment_capacity"
       ? capacity
-      : Math.min(capacity, trace.traceLimit + counterPool);
+      : Math.min(
+          capacity,
+          (trace.effectiveTraceLimit ?? trace.traceLimit) + counterPool,
+        );
   state.pendingChoice = {
     ...traceBidChoice(
       state,

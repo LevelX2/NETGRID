@@ -16,9 +16,24 @@ export const cardSpec = {
         capabilityKey: capabilityKey(
           "abilities_activated_runner_main_move_top_trash_to_grip",
         ),
-        actionLabel: "Junkyard BBS: oberste Heap-Karte in die Grip nehmen",
+        actionLabel: "Return the top heap card to your hand",
       },
     ],
+    localizations: {
+      de: {
+        title: "Schrottplatz-BBS",
+        rulesText:
+          "A, [1]: Nimm die oberste Karte aus deinem Heap auf die Hand.",
+        capabilityText: [
+          {
+            capabilityKey: capabilityKey(
+              "abilities_activated_runner_main_move_top_trash_to_grip",
+            ),
+            actionLabel: "Oberste Heap-Karte auf die Hand nehmen",
+          },
+        ],
+      },
+    },
   },
   rules: {
     schemaVersion: "card-rules-v1",

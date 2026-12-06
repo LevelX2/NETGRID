@@ -32,6 +32,7 @@ import { validatedEncounterTemporaryTraceCreditRemainder } from "../trace/encoun
 import { cleanupEncounterIceStrength } from "./encounter-ice-strength-cleanup";
 
 import { cleanupCurrentAccessProtection } from "../state/maintenance-state";
+import { clearRunTrashCostModifiers } from "../../ability-engine/trash-cost-lifecycle";
 
 export function clearEncounterTemporaryTraceCredits(
   run: ActiveRun,
@@ -61,6 +62,7 @@ export function handleRunEndCleanup(
   const resumeAfterTag = tagContinuation !== undefined;
   const run = host.state.run;
   if (!resumeAfterTag) cleanupCurrentAccessProtection(host.state);
+  if (!resumeAfterTag) clearRunTrashCostModifiers(host.state, legalAction);
   if (!resumeAfterTag && run)
     clearEncounterTemporaryTraceCredits(run, legalAction);
   if (!resumeAfterTag && run)

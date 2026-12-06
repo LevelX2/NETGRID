@@ -349,6 +349,38 @@ test("DE/EN flavor remains complete, italic and clear of rules and Sentry streng
   }
 });
 
+test("long original titles retain their full name and minimum font in the normal title field", async () => {
+  const browser = await chromium.launch();
+  try {
+    const page = await browser.newPage();
+    const card = { ...sample("long-title", "en", false), ...templateCard("hardware") };
+    Object.assign(card, {
+      id: "long-title",
+      title: 'Omnitech "Spinal Tap" Cybermodem',
+      locale: "en",
+      unique: false,
+      rulesText: "+1 MU.",
+      ruleGroups: [ruleTextGroups("+1 MU.")],
+      geometry: geometry("hardware"),
+    });
+    const layout = (await layoutCardFaces(page, [card]))[card.id];
+    assert.equal(layout.titleFont, card.geometry.title.min);
+    assert.equal(layout.titleFitWidth, card.geometry.title.width);
+    const svg = cardSvg(card, layout, { illustration: "placeholder" });
+    assert.ok(svg.includes('Omnitech &quot;Spinal Tap&quot; Cybermodem'));
+    assert.ok(svg.includes(`textLength="${card.geometry.title.width}" lengthAdjust="spacingAndGlyphs"`));
+    await page.setContent(svg);
+    const printedWidth = await page.locator('[id$="-field-title"] text').evaluate(node => node.getBBox().width);
+    assert.ok(printedWidth <= card.geometry.title.width + 0.1);
+    await assert.rejects(
+      layoutCardFaces(page, [{ ...card, title: "A very long title that exceeds the permitted ten percent horizontal condensation" }]),
+      /Title does not fit/,
+    );
+  } finally {
+    await browser.close();
+  }
+});
+
 test("crowded cards omit only the optional reminder without shrinking or replacing rules", async () => {
   const browser = await chromium.launch();
   try {

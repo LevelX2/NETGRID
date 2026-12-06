@@ -1,4 +1,8 @@
 import { carryProjectedBreakerStrength } from "../run-analysis/visible-run-breaker-path";
+import {
+  breakerStrengthWithoutEncounterCondition,
+  conditionalBreakerStrengthsForIce,
+} from "../actions/conditional-icebreaker-strength-quote";
 import { visibleEncounterStrengthStock } from "../run-analysis/visible-encounter-strength-stock";
 import { readVisiblePrintedModeFamily } from "../run-analysis/visible-modal-subroutine";
 import type { PublicHeapBreakerPreparation } from "./corp-public-heap-breaker-preparation";
@@ -211,6 +215,10 @@ export function corpVisibleSingleSubroutineIsUnbreakable(params: {
     return amount + (stock?.available ? stock.reduction : 0);
   }, 0);
   if (!Number.isSafeInteger(strengthReduction)) return false;
+  const conditionalStrengths = conditionalBreakerStrengthsForIce(
+    ice,
+    runnerRig,
+  );
   for (const breaker of runnerRig.filter(
     (card) =>
       cardIsIcebreaker(card) && !randomStrengthCannotAffectIcePath(card, [ice]),
@@ -219,7 +227,10 @@ export function corpVisibleSingleSubroutineIsUnbreakable(params: {
     const encounter = visibleBreakerEncounterQuote({
       breakerDefinitionId: breaker.definitionId!,
       breakerInstanceId: breaker.instanceId,
-      breakerStrength: Math.max(breaker.strength!, definition!.strength ?? 0),
+      breakerStrength: Math.max(
+        conditionalStrengths.get(breaker.instanceId)!,
+        definition!.strength ?? 0,
+      ),
       ...(breaker.selectedTargetCardId
         ? { selectedTargetCardId: breaker.selectedTargetCardId }
         : {}),
@@ -227,7 +238,7 @@ export function corpVisibleSingleSubroutineIsUnbreakable(params: {
         ? { selectedSubtype: breaker.selectedSubtype }
         : {}),
       iceDefinitionId: ice.definitionId,
-      outerIceCount: quote.outerIceCount,
+      iceGeometry: quote.iceGeometry,
       iceInstanceId: ice.instanceId,
       iceSubtypes: ice.subtypes!,
       subroutines: quote.subroutines,
@@ -293,6 +304,10 @@ export function corpVisibleSingleSubroutineHasFreeBreak(params: {
     runnerRig.some((card) => !validRunnerRigCard(card, [ice]))
   )
     return false;
+  const conditionalStrengths = conditionalBreakerStrengthsForIce(
+    ice,
+    runnerRig,
+  );
   return runnerRig.some((breaker) => {
     if (
       !cardIsIcebreaker(breaker) ||
@@ -304,7 +319,7 @@ export function corpVisibleSingleSubroutineHasFreeBreak(params: {
       breaker,
       { ...ice, strength: quote.encounterStrength ?? quote.effectiveStrength },
       1,
-      breaker.strength,
+      conditionalStrengths.get(breaker.instanceId),
       quote.breakSubroutineAdditionalCostPerSubroutine ?? 0,
       quote.subroutines,
       true,
@@ -627,7 +642,10 @@ export function assessCorpScoreProtection(
       breakerStrengths: new Map(
         breakRig
           .filter((card) => cardIsIcebreaker(card))
-          .map((card) => [card.instanceId, card.strength!]),
+          .map((card) => [
+            card.instanceId,
+            breakerStrengthWithoutEncounterCondition(card),
+          ]),
       ),
       randomBreaks: [],
       nextEncounterCannotBreak: false,
@@ -674,6 +692,7 @@ export function assessCorpScoreProtection(
               state: encounter.state,
               ice: encounter.ice,
               runnerRig: breakRig,
+              currentRig: runnerRig,
               requiredSubroutines: [
                 ...ice.endTheRunSubroutines,
                 ...(breakLock ? ice.nextBreakLockSubroutines : []),
@@ -1115,6 +1134,7 @@ function accessPreservingBreakStates(params: {
   state: AccessPathState;
   ice: SupportedIce;
   runnerRig: readonly VisibleCard[];
+  currentRig: readonly VisibleCard[];
   requiredSubroutines: readonly (
     | CardPlanningSubroutine
     | VisibleEffectiveSubroutine
@@ -1142,12 +1162,17 @@ function accessPreservingBreakStates(params: {
     strength: params.ice.effectiveStrength,
     subtypes: params.ice.effectiveSubtypes.slice(),
   };
+  const conditionalStrengths = conditionalBreakerStrengthsForIce(
+    params.ice.card,
+    params.currentRig,
+    params.state.breakerStrengths,
+  );
   for (const breaker of params.runnerRig) {
     const assessment = creditsToBreakEndTheRunSubroutinesWithBreaker(
       breaker,
       effectiveIce,
       params.requiredSubroutines.length,
-      params.state.breakerStrengths.get(breaker.instanceId),
+      conditionalStrengths.get(breaker.instanceId),
       params.ice.additionalBreakCostPerSubroutine,
       params.requiredSubroutines,
       true,
@@ -1168,9 +1193,7 @@ function accessPreservingBreakStates(params: {
         ice: params.ice,
         requiredSubroutines: params.requiredSubroutines,
         breakerStrength:
-          params.state.breakerStrengths.get(breaker.instanceId) ??
-          breaker.strength ??
-          0,
+          conditionalStrengths.get(breaker.instanceId) ?? breaker.strength ?? 0,
       }),
     });
   }
@@ -1195,7 +1218,7 @@ function accessPreservingBreakStates(params: {
           breaker,
           effectiveIce,
           1,
-          params.state.breakerStrengths.get(breaker.instanceId),
+          conditionalStrengths.get(breaker.instanceId),
           params.ice.additionalBreakCostPerSubroutine,
           params.requiredSubroutines,
           true,
@@ -1356,7 +1379,7 @@ function randomBreakRiskProfileForEncounter(params: {
       ? { randomRunStrengthState: params.breaker.randomRunStrengthState }
       : {}),
     iceDefinitionId: params.ice.card.definitionId,
-    outerIceCount: params.ice.card.effectiveRunQuote?.outerIceCount,
+    iceGeometry: params.ice.card.effectiveRunQuote?.iceGeometry,
     iceInstanceId: params.ice.card.instanceId,
     iceSubtypes: params.ice.effectiveSubtypes,
     subroutines: params.requiredSubroutines,
@@ -1985,11 +2008,19 @@ function assessCorpScoreProtectionWithPublicHeapBreakers(
   input: CorpScoreProtectionAssessmentInput,
 ): CorpScoreProtectionAssessment {
   const { runnerPublicPreparedBreakers: candidates, ...baseInput } = input;
-  if (input.runnerCreditPoolHorizon !== "next_runner_turn") {
+  const preparationWindow =
+    input.runnerCreditPoolHorizon === "next_runner_turn"
+      ? "next_runner_turn"
+      : "runner_turn_start";
+  if (
+    candidates!.some(
+      (candidate) => candidate.preparationWindow !== preparationWindow,
+    )
+  ) {
     return unknownAssessment(
       input.maximumRunnerAccessSuccessProbability,
       "unsupported_public_staged_breaker",
-      ["publicHeapPreparationRequiresNextRunnerTurn:true"],
+      ["publicHeapPreparationWindowMismatch:true"],
     );
   }
   const base = assessCorpScoreProtection(baseInput);

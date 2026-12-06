@@ -67,6 +67,9 @@ function hostFor(calls: string[] = []): LegalActionHostCompositionHost {
   return {
     actions: {
       resolveActivatedAbilityForQuote: unusedHost,
+      cardPreparationForQuote: unusedHost,
+      installCorpRootForQuote: unusedHost,
+      rezCorpRootForQuote: unusedHost,
       buildChoiceAction: (_state: GameState, choice: ChoiceRequest) => {
         calls.push(`choice:${choice.choiceId}`);
         return legalAction("resolve_choice");
@@ -81,6 +84,7 @@ function hostFor(calls: string[] = []): LegalActionHostCompositionHost {
       purgeableRunnerVirusCounterTotal: () => 3,
     },
     hosts: {
+      encounterSpecialWindowHost: unusedHost,
       corpMainActionGenerationHost: unusedHost,
       runnerMainActionGenerationHost: unusedHost,
       runnerEncounterActionHost: unusedHost,

@@ -10,6 +10,13 @@ export function applyPublicTraceStartContext(
     // fields emitted by trace execution and does not infer hidden choices.
     if (typeof legalAction.payload.agendaAbility === "string")
       context.agendaAbility = legalAction.payload.agendaAbility;
+    for (const key of [
+      "traceBoostOfferedSourceDefinitionId",
+      "traceBoostOfferedAmount",
+      "traceBoostTraceSourceDefinitionId",
+    ])
+      if (legalAction.payload[key] !== undefined)
+        context[key] = legalAction.payload[key];
     context.traceStarted = true;
     context.traceRulesProfile =
       state.trace?.traceRulesProfile ??
