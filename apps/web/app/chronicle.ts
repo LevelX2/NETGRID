@@ -6107,6 +6107,15 @@ export function formatChronicleEffectItems(
   const displayedEffects = effects.filter(
     (effect) =>
       !(
+        payload.eventModificationWindowOpened === true &&
+        payload.imminentEventType === "damage" &&
+        typeof payload.damagePreventionSourceDefinitionIds === "string" &&
+        payload.damagePreventionSourceDefinitionIds.length > 0 &&
+        effect.kind === "resolve_subroutine" &&
+        effect.subroutineType === "do_damage" &&
+        effect.sourceDefinitionId === payload.sourceDefinitionId
+      ) &&
+      !(
         translate &&
         isAdvancementPlacementEffect(effect) &&
         (payload.advancementCounterChoiceResolved === true ||
@@ -6934,7 +6943,10 @@ export function shouldSuppressChronicleEventItem(
   )
     return false;
   if (
-    payload.imminentEventType === "runner_installed_trash" &&
+    (payload.imminentEventType === "runner_installed_trash" ||
+      (payload.imminentEventType === "damage" &&
+        typeof payload.damagePreventionSourceDefinitionIds === "string" &&
+        payload.damagePreventionSourceDefinitionIds.length > 0)) &&
     (payload.eventModificationWindowOpened === true ||
       typeof payload.eventModificationDecision === "string")
   )

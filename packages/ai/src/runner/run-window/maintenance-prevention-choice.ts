@@ -21,9 +21,9 @@ export function isMaintenancePreventionChoice(input: AiDecisionInput) {
   const c = input.playerView.pendingChoice;
   if (
     input.side !== "runner" ||
-    !input.playerView.run ||
-    input.playerView.activeSide !== "runner" ||
     !c ||
+    (c.source === "v120.event_modification.avoid" &&
+      (!input.playerView.run || input.playerView.activeSide !== "runner")) ||
     ![
       "v120.event_modification.prevent",
       "v120.event_modification.avoid",
@@ -35,7 +35,11 @@ export function isMaintenancePreventionChoice(input: AiDecisionInput) {
     const e = planningCardByDefinitionId(card.definitionId)?.engine;
     return (
       (e?.damagePreventionSources?.some(
-        (s) => s.additionalCost?.kind === "enter_maintenance",
+        (s) =>
+          s.additionalCost?.kind === "enter_maintenance" &&
+          (s.activeOnlyDuring !== "own_run" ||
+            (!!input.playerView.run &&
+              input.playerView.activeSide === "runner")),
       ) ||
         e?.tagPreventionSources?.some((s) => s.onAvoid !== undefined)) &&
       c.options.some((o) =>
@@ -63,18 +67,16 @@ function facts(input: AiDecisionInput) {
         .filter((a) => a.type === "resolve_choice")
         .map((a) => a.actionId),
       removalCondition:
-        "Restore the exact current prevention Choice and Engine action requirement before binding its Run plan.",
+        "Restore the exact current prevention Choice and Engine action requirement before binding its owning plan.",
     });
   const fail = () => {
     throw unresolvedChoiceFailure(
       input,
       action,
-      "Bind current paid prevention to the exact operational source, canonical mode, amount and complete state cost before choosing its Run route.",
+      "Bind current paid prevention to the exact operational source, canonical mode, amount and complete state cost before choosing its owning route.",
     );
   };
   if (
-    !input.playerView.run ||
-    input.playerView.activeSide !== "runner" ||
     choice.kind !== "select_option" ||
     choice.minSelections !== 1 ||
     choice.maxSelections !== 1
@@ -114,6 +116,9 @@ function facts(input: AiDecisionInput) {
         if (
           !source ||
           source.cost.kind !== "credit" ||
+          (source.activeOnlyDuring === "own_run" &&
+            (!input.playerView.run ||
+              input.playerView.activeSide !== "runner")) ||
           source.cost.amount !== m.creditCost ||
           source.amount === "all" ||
           m.amount! > source.amount ||
@@ -183,6 +188,7 @@ export function maintenancePreventionRunWindow(
   candidates: readonly ActionSemanticCandidate[],
   activeRunRoot: ActiveRunnerRunRoot | undefined,
 ): RunnerRunWindowSignal | undefined {
+  if (!input.playerView.run || input.playerView.activeSide !== "runner") return;
   const q = currentMaintenancePreventionSelection(input);
   if (!q) return;
   if (
@@ -293,13 +299,25 @@ export function selectedMaintenancePreventionOption(
       (p) => p.instanceId === portfolio.executorInstanceId,
     ),
     state = executor?.moduleState as
-      | { kind?: unknown; signal?: RunnerRunWindowSignal }
+      | {
+          kind?: unknown;
+          phase?: string;
+          signal?: RunnerRunWindowSignal;
+          signals?: {
+            maintenancePreventionChoice?: RunnerRunWindowSignal["maintenancePreventionChoice"];
+          };
+        }
       | undefined,
-    binding = state?.signal?.maintenancePreventionChoice,
+    ownRun = !!input.playerView.run && input.playerView.activeSide === "runner",
+    binding = ownRun
+      ? state?.signal?.maintenancePreventionChoice
+      : state?.signals?.maintenancePreventionChoice,
     q = facts(input);
   if (
-    executor?.moduleId !== "runner.convert_run_window" ||
-    state?.kind !== "run_window" ||
+    executor?.moduleId !==
+      (ownRun ? "runner.convert_run_window" : "runner.defense_and_recovery") ||
+    state?.kind !== (ownRun ? "run_window" : "defense") ||
+    (!ownRun && state?.phase !== "prevent_damage") ||
     !binding ||
     !q ||
     binding.actionId !== action.actionId ||
@@ -319,7 +337,7 @@ export function selectedMaintenancePreventionOption(
     throw unresolvedChoiceFailure(
       input,
       action,
-      "Transfer only the selected Run executor's unchanged exact prevention option.",
+      "Transfer only the selected prevention executor's unchanged exact option.",
     );
   return [binding.optionId];
 }

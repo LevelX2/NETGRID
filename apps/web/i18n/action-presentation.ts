@@ -246,6 +246,8 @@ const EN_ACTION_PRESENTATION_MESSAGES = {
     "{card}: pay {credits} {creditUnit} to prevent {amount} damage",
   choicePreventDamageMaintenance:
     "{card}: Overload: pay {credits} {creditUnit} to prevent {amount} damage",
+  choicePreventDamageMaintenanceFree:
+    "{card}: Overload to prevent {amount} damage",
   choiceAvoidTagTrashDraw:
     "{card}: trash to avoid 1 tag, then draw {draw} cards",
 
@@ -803,6 +805,8 @@ const DE_ACTION_PRESENTATION_MESSAGES: Record<
     "{card}: {credits} {creditUnit} zahlen, um {amount} Schaden zu verhindern",
   choicePreventDamageMaintenance:
     "{card}: Überlastung: {credits} {creditUnit} zahlen, um {amount} Schaden zu verhindern",
+  choicePreventDamageMaintenanceFree:
+    "{card}: Überlastung: {amount} Schaden verhindern",
   choiceAvoidTagTrashDraw:
     "{card}: trashen, um 1 Tag zu vermeiden, dann {draw} Karten ziehen",
 
@@ -1364,6 +1368,8 @@ const FR_ACTION_PRESENTATION_MESSAGES: Record<
     "{card} : payer {credits} {creditUnit} pour prévenir {amount} dégâts",
   choicePreventDamageMaintenance:
     "{card} : Surcharge : payer {credits} {creditUnit} pour prévenir {amount} dégâts",
+  choicePreventDamageMaintenanceFree:
+    "{card} : Surcharge : prévenir {amount} dégâts",
   choiceAvoidTagTrashDraw:
     "{card} : effacer pour éviter 1 tag, puis piocher {draw} cartes",
 

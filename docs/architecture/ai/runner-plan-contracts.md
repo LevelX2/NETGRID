@@ -6428,8 +6428,16 @@ Enginefenster als eigenen aktuellen Plan übernehmen. Die Policy verhindert
 möglichst viel des gegenwärtigen Pakets; bei Gleichstand erhält sie die aktive
 Quelle, bevorzugt Ziehen und dann geringere Kosten. Sie optimiert weder
 zukünftige Pakete noch beliebige Kombinationen mit anderen Präventionskarten.
-Der Payloadtransfer darf diese Wahl nicht erneut bewerten. Normale Prävention
-außerhalb eines Runs behält ihren bestehenden Owner.
+Der Payloadtransfer darf diese Wahl nicht erneut bewerten. Überlastungsprävention
+außerhalb eines eigenen Runs gehört zu `runner.defense_and_recovery`, auch im
+Korpzug. Dessen Phase `prevent_damage` verwendet dieselbe aktuelle
+Paketbewertung und bindet Quelle, Modus, Menge, Creditpreis, Choice, Action und
+StateVersion vor dem Payloadtransfer. Der generische Pflichtfensterresolver
+darf diese freiwillige Abschaltung nicht übernehmen. Fehlende Optionsquotes,
+inaktive Quellen oder veraltete Bindungen scheitern geschlossen.
+`tests/maintenance-window/fragment-catcher/ai.native.test.ts` prüft die
+native Auswahl und Anwendung in beiden Fenstern. Normale Prävention ohne
+diesen Abschaltungspreis behält ihren bisherigen Owner.
 
 Die zweistufige ICE-Trashverhinderung verwendet denselben Run-Owner und
 dieselbe aktuelle Planinstanz für Quellen- und Zielwahl. Der Owner bindet nur

@@ -215,6 +215,7 @@ export function applyPublicChoiceContext(
       "sourceDefinitionId",
       "originalAmount",
       "preventedAmount",
+      "damagePreventionSourceDefinitionIds",
       "preventedTags",
       "preventedTrashCount",
       "preventedPublicCardDefinitionIds",

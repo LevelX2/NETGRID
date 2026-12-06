@@ -23,7 +23,22 @@ export type RunnerProgramTrashBackupBinding = {
   selectedOptionIds: string[];
 };
 
+/** Exact Engine option shared by the Run and Defense prevention owners. */
+export type RunnerPreventionChoiceBinding = {
+  actionId: string;
+  choiceId: string;
+  stateVersion: number;
+  optionId: string;
+  sourceId: string;
+  sourceIndex: number;
+  creditCost: number;
+  poolCreditCost: number;
+  entersMaintenance: boolean;
+  drawAmount: number;
+};
+
 export type RunnerDefenseSignals = {
+  maintenancePreventionChoice?: RunnerPreventionChoiceBinding;
   programTrashBackupBinding?: RunnerProgramTrashBackupBinding;
   selfTagPreventionNeed?: RunnerSelfTagPreventionNeed;
   activeTags: number;

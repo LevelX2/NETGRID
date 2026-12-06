@@ -1,4 +1,5 @@
 import { type AiDecisionInput } from "@netgrid/shared";
+import { currentMaintenancePreventionSelection } from "../run-window/maintenance-prevention-choice";
 import { runnerGripDamageReplacementBinding } from "./grip-damage-replacement";
 import { runnerProgramTrashBackupBinding } from "./program-trash-backup";
 import type { ActionSemanticCandidate } from "../../action-semantic-candidate-types";
@@ -706,7 +707,28 @@ export function buildRunnerDefenseSignals(params: {
   const gripDamageReplacementBinding =
     runnerGripDamageReplacementBinding(input);
   const programTrashBackupBinding = runnerProgramTrashBackupBinding(input);
+  // The Defense owner evaluates the actual packet outside an own Run.
+  const prevention =
+    !input.playerView.run || input.playerView.activeSide !== "runner"
+      ? currentMaintenancePreventionSelection(input)
+      : undefined;
   const defense: RunnerDefenseSignals = {
+    ...(prevention
+      ? {
+          maintenancePreventionChoice: {
+            actionId: prevention.action.actionId,
+            choiceId: prevention.choice.choiceId,
+            stateVersion: input.playerView.stateVersion,
+            optionId: prevention.selected.option.id,
+            sourceId: prevention.selected.card.instanceId,
+            sourceIndex: prevention.selected.index,
+            creditCost: prevention.selected.credits,
+            poolCreditCost: prevention.selected.poolCreditCost,
+            entersMaintenance: prevention.selected.entersMaintenance,
+            drawAmount: prevention.selected.drawAmount,
+          },
+        }
+      : {}),
     ...(programTrashBackupBinding ? { programTrashBackupBinding } : {}),
     activeTags: input.playerView.own.tags,
     visibleTagPunish: input.playerView.own.tags > 0,

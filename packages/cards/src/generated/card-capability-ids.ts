@@ -971,4 +971,5 @@ export const CARD_CAPABILITY_IDS: readonly (
   [725, "successful_run_pay_or_take_tags"],
   [727, "on_play_income"],
   [727, "on_play_tagged_damage"],
+  [733, "damage_prevention_sources_maintenance_packet"],
 ];

@@ -1953,6 +1953,18 @@ export function chronicleEventDetail(
       (affectedSide !== "runner" && affectedSide !== "corp")
     )
       throw Error("chronicle_damage_window_binding_missing");
+    const sources = titles("damagePreventionSourceDefinitionIds").join(", ");
+    if (s("eventModificationKind") === "prevent" && sources)
+      return say(
+        "damagePreventionOpened",
+        {
+          amount,
+          damage: t(`damageType.${damageType}`),
+          sources,
+        },
+        undefined,
+        "danger",
+      );
     return say(
       "damageModificationOpened",
       {
@@ -1990,6 +2002,44 @@ export function chronicleEventDetail(
       ...(preventionId === undefined ? {} : { cardDefinitionId: preventionId }),
       cardTitle: preventionTitle,
     };
+  }
+  if (s("imminentEventType") === "damage" && s("damageType")) {
+    const damage = t(`damageType.${s("damageType")}`);
+    const sources = titles("damagePreventionSourceDefinitionIds").join(", ");
+    if (s("eventModificationDecision") === "pass" && sources)
+      return say(
+        "damagePreventionDeclined",
+        {
+          amount: known(n("damageAmount", "originalAmount")),
+          damage,
+          sources,
+        },
+        s("eventModificationOutcome") === "next_window_opened"
+          ? detail("damagePreventionPending")
+          : undefined,
+        "danger",
+      );
+    if (s("eventModificationDecision") === "apply" && b("enteredMaintenance")) {
+      if (
+        !sourceId ||
+        !name(sourceId) ||
+        n("preventedAmount") === undefined ||
+        n("finalAmount") === undefined
+      )
+        throw Error("chronicle_maintenance_prevention_binding_missing");
+      return say(
+        "damagePreventionOverloaded",
+        {
+          prevented: n("preventedAmount")!,
+          final: n("finalAmount")!,
+          damage,
+        },
+        s("eventModificationOutcome") === "next_window_opened"
+          ? detail("damagePreventionPending")
+          : undefined,
+        "danger",
+      );
+    }
   }
   if (
     s("eventModificationDecision") === "apply" &&

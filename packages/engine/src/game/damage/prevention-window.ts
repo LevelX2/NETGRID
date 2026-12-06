@@ -79,6 +79,28 @@ function trashPreventionPublicContext(
   };
 }
 
+function damagePreventionPublicContext(
+  state: GameState,
+  event: ImminentEvent,
+  window: EventModificationWindow,
+): Record<string, unknown> {
+  if (event.eventType !== "damage" || window.kind !== "prevent") return {};
+  return {
+    damageType: damageTypePayload(event),
+    originalAmount: numberPayload(event, "amount"),
+    damagePreventionSourceDefinitionIds: window.candidates
+      .filter(
+        (c) =>
+          c.sourceRef.kind === "card" &&
+          c.sourceRef.instanceId &&
+          state.cardInstances[c.sourceRef.instanceId]?.faceup === true,
+      )
+      .map((c) => c.sourceRef.definitionId)
+      .filter((id) => id !== undefined)
+      .join(","),
+  };
+}
+
 export function openEventModificationWindow(
   state: GameState,
   event: ImminentEvent,
@@ -123,6 +145,7 @@ export function openEventModificationWindow(
   legalAction.payload = {
     ...(legalAction.payload ?? {}),
     ...trashPreventionPublicContext(state, event),
+    ...damagePreventionPublicContext(state, event, window),
     eventModificationWindowOpened: true,
     eventModificationKind: window.kind,
     eventModificationWindowId: window.windowId,
@@ -379,6 +402,7 @@ export function resolveEventModificationChoice(
     ...(legalAction.payload ?? {}),
     ...addTagPublicContextFromPayload(event.payload),
     ...trashPreventionPublicContext(state, event),
+    ...damagePreventionPublicContext(state, event, window),
     eventModificationWindowId: window.windowId,
     eventModificationKind: window.kind,
     imminentEventId: event.eventId,

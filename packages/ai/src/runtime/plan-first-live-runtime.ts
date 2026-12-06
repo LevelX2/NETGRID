@@ -1432,6 +1432,7 @@ function runnerTransientPlanSignals(
     defense.forgoUnsafeRunCapacity ||
     defense.discardChoiceBinding !== undefined ||
     defense.gripDamageReplacementBinding !== undefined ||
+    defense.maintenancePreventionChoice !== undefined ||
     defense.programTrashBackupBinding !== undefined ||
     defense.reactionReserveNeed !== undefined ||
     defense.persistentHazardCounterRemovalAvailable ||
@@ -2668,6 +2669,9 @@ export function runnerActionDispositions(
       : []),
     ...(domain.defense.gripDamageReplacementBinding
       ? [domain.defense.gripDamageReplacementBinding.actionId]
+      : []),
+    ...(domain.defense.maintenancePreventionChoice
+      ? [domain.defense.maintenancePreventionChoice.actionId]
       : []),
     ...domain.creditBanks.flatMap((signal) => signal.actionIds),
     ...(domain.recurringEconomy ?? []).flatMap((signal) => signal.actionIds),

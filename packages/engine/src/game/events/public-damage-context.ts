@@ -45,6 +45,9 @@ export function applyPublicDamageContext(
     for (const key of [
       "imminentDamageAmount",
       "imminentDamageType",
+      "damageType",
+      "originalAmount",
+      "damagePreventionSourceDefinitionIds",
       "trashPreventionCauseDefinitionId",
       "trashPreventionTargetCount",
       "trashPreventionTargetDefinitionIds",
