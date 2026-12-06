@@ -359,6 +359,23 @@ export function validateChoiceContinuations(
         "Tag damage reactions require their bound damage window and receipt.",
       );
   }
+  const onPlayDamage = state.pendingOnPlayDamageContinuation;
+  if (onPlayDamage) {
+    if (
+      state.cardInstances[onPlayDamage.sourceCardId]?.definitionId !==
+        onPlayDamage.sourceDefinitionId ||
+      !Number.isSafeInteger(onPlayDamage.damageEffectIndex) ||
+      onPlayDamage.damageEffectIndex < 0 ||
+      onPlayDamage.nextEffectIndex !== onPlayDamage.damageEffectIndex + 1 ||
+      !Number.isSafeInteger(onPlayDamage.creditGainOrdinal) ||
+      onPlayDamage.creditGainOrdinal < 0
+    )
+      errors.push(
+        "On-play damage continuation has an invalid source or effect binding.",
+      );
+    if (!state.pendingChoice || state.imminentEvent?.eventType !== "damage")
+      errors.push("On-play damage continuation requires its damage choice.");
+  }
   if (
     state.pendingAddTagContinuation &&
     !tagDamage &&

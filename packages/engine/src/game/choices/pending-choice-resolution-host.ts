@@ -141,6 +141,7 @@ export type PendingChoiceResolutionHost = {
   };
   cardImplementation: {
     resolveHostedCreditWithdrawal?: ResolveChoice;
+    resumeOnPlayAfterDamage: ResumeChoice;
     resumePreventableTrashCostContinuation: ResumeChoice;
     resolveCardImplementationAccessPaymentChoice: ResolveChoice;
     resolveCardImplementationAdvancementDistributionChoice: ResolveChoice;

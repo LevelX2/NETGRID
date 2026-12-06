@@ -2349,9 +2349,9 @@
       "corpEffect": "Korp-Effekt"
     },
     "damageType": {
-      "net": "Net Damage",
-      "meat": "Meat Damage",
-      "core": "Core Damage",
+      "net": "Netzwerkschaden",
+      "meat": "Fleischschaden",
+      "core": "Hirnschaden",
       "unknown": "Schaden"
     },
     "outcome": {
@@ -2732,6 +2732,8 @@
       "damagePreventionDeclined": "Der Runner verzichtet auf Prävention durch {sources}; {amount} {damage} bleiben.",
       "damagePreventionOverloaded": "{source} überlastet: {prevented} {damage} für den Runner verhindert; {final} bleiben.",
       "damagePreventionPending": "Weitere Prävention ist noch offen; der verbleibende Schaden wird danach aufgelöst.",
+      "damageReplacementOpened": "{source}: Auswahl zum Ersetzen von {amount} {damage} am Runner offen.",
+      "installedFlatlinePrevention": "{subject}: {source} getrasht; {prevented} {damage} verhindert, {grip} Handkarten getrasht und {core} Hirnschaden entfernt. Maximale Handgröße: {handSize}; {actions} Aktionen pro Zug. Fleischschaden wird dauerhaft verhindert.",
       "damagePrevention": "{subject}: mit {source} {prevented} Schaden verhindert; {final} Schaden bleibt übrig.",
       "programPendingMu": "{subject}: {program} zur Installation gewählt; zuerst muss MU freigemacht werden.",
       "programInstalledAfterTrash": "{subject}: {program} im Rig installiert und dafür {cards} getrasht, um genügend MU freizumachen.",

@@ -293,8 +293,7 @@ function defensePhase(
   actionDispositions?: readonly PlanActionDisposition[],
 ): DefenseState["phase"] | undefined {
   const openPhases: DefenseState["phase"][] = [];
-  if (signals.gripDamageReplacementBinding)
-    openPhases.push("replace_damage_from_grip");
+  if (signals.damageReplacementBinding) openPhases.push("replace_damage");
   if (signals.programTrashBackupBinding)
     openPhases.push("back_up_trashed_programs");
   if (signals.discardChoiceBinding) openPhases.push("discard_window");
@@ -483,9 +482,9 @@ function defenseCandidates(
         return (
           signals.programTrashBackupBinding?.actionId === candidate.actionId
         );
-      if (phase === "replace_damage_from_grip")
+      if (phase === "replace_damage")
         return (
-          signals.gripDamageReplacementBinding?.actionId === candidate.actionId
+          signals.damageReplacementBinding?.actionId === candidate.actionId
         );
       if (
         phase === "forgo_unsafe_run" ||
@@ -698,9 +697,9 @@ function defenseCapability(
       capabilityId: "back_up_trashed_programs",
       semanticActionTypes: ["choice.resolve"],
     };
-  if (phase === "replace_damage_from_grip")
+  if (phase === "replace_damage")
     return {
-      capabilityId: "replace_damage_from_grip",
+      capabilityId: "replace_damage",
       semanticActionTypes: ["choice.resolve"],
     };
   if (phase === "discard_window")
@@ -791,7 +790,7 @@ function defensePhaseValue(
   phase: DefenseState["phase"],
   signals: RunnerDefenseSignals,
 ): number {
-  if (phase === "replace_damage_from_grip") return 10_000;
+  if (phase === "replace_damage") return 10_000;
   if (phase === "back_up_trashed_programs") return 1_000;
   if (phase === "discard_window") return 1_000;
   if (phase === "prevent_damage") return 100;
@@ -817,7 +816,7 @@ function defensePriorityClass(
   phase: DefenseState["phase"],
 ): "P2" | "P3" | "P4" | "P5" {
   if (
-    signals.gripDamageReplacementBinding ||
+    signals.damageReplacementBinding ||
     signals.programTrashBackupBinding ||
     signals.maintenancePreventionChoice
   )

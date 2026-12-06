@@ -51,17 +51,14 @@ it("binds the native lethal damage replacement to the defense owner", () => {
     decision = chooseAiAction(input);
   expect(decision.selectedChoices).toEqual({
     choiceId: input.playerView.pendingChoice!.choiceId,
-    selectedOptionIds: [
-      "flatline_tag_replacement_from_grip_c1sh",
-    ],
+    selectedOptionIds: ["flatline_tag_replacement_from_grip_c1sh"],
   });
   expect(decision.decisionDebug?.planFirstDecision).toMatchObject({
     selectedPlan: { moduleId: "runner.defense_and_recovery" },
     rootPlanInstanceId: "p1gzjb6yfcv4zbzow512kexs33",
     leafExecutorInstanceId: "p1gzjb6yfcv4zbzow512kexs33",
     route: {
-      stepId:
-        "p1gzjb6yfcv4zbzow512kexs33:replace_damage_from_grip",
+      stepId: "p1gzjb6yfcv4zbzow512kexs33:replace_damage",
     },
   });
 });
@@ -109,7 +106,8 @@ it("applies the actual Engine rescue without flatlining", () => {
     .withRunnerTags(1)
     .withCorpCardInHq(514);
   const operation = getLegalActions(state, "corp").find(
-    (a) => a.type === "play_operation" && referencesDefaultDeckCard(a.source, 514),
+    (a) =>
+      a.type === "play_operation" && referencesDefaultDeckCard(a.source, 514),
   )!;
   const damage = applyAction(state, {
     matchId: state.matchId,

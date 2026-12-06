@@ -40,8 +40,8 @@ import { runnerDevelopmentSearchChoiceBinding } from "../runner/hand-development
 import { runnerCoverageSearchSourceChoiceBinding } from "../runner/rig-coverage/coverage-bindings";
 import { hasCoverageSearchBinding } from "../runner/rig-coverage/coverage-types";
 import {
-  isRunnerGripDamageReplacementWindow,
-  selectedRunnerGripDamageReplacement,
+  isRunnerDamageReplacementWindow,
+  selectedRunnerDamageReplacement,
 } from "../runner/defense-recovery/grip-damage-replacement";
 import { selectedCorpRdReorderChoice } from "../corp/hand-management/rd-reorder-choice";
 import {
@@ -694,10 +694,10 @@ export function selectedChoicesForDecision(
       selectedRunnerProgramTrashBackup(input, action, currentPortfolio),
       "bound_runner_program_trash_backup",
     );
-  if (isRunnerGripDamageReplacementWindow(input))
+  if (isRunnerDamageReplacementWindow(input))
     return resolved(
-      selectedRunnerGripDamageReplacement(input, action, currentPortfolio),
-      "bound_runner_grip_damage_replacement",
+      selectedRunnerDamageReplacement(input, action, currentPortfolio),
+      "bound_runner_damage_replacement",
     );
   if (choice.source === hqUpgradeSource)
     return resolved(

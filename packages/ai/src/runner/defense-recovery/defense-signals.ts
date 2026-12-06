@@ -1,6 +1,6 @@
 import { type AiDecisionInput } from "@netgrid/shared";
 import { currentMaintenancePreventionSelection } from "../run-window/maintenance-prevention-choice";
-import { runnerGripDamageReplacementBinding } from "./grip-damage-replacement";
+import { runnerDamageReplacementBinding } from "./grip-damage-replacement";
 import { runnerProgramTrashBackupBinding } from "./program-trash-backup";
 import type { ActionSemanticCandidate } from "../../action-semantic-candidate-types";
 import { AI_HINTS_BY_CARD } from "../../ai-hints";
@@ -704,8 +704,7 @@ export function buildRunnerDefenseSignals(params: {
           evidenceCode: "runner_damage_locked_hand_reaction_reserve",
         }
       : undefined;
-  const gripDamageReplacementBinding =
-    runnerGripDamageReplacementBinding(input);
+  const damageReplacementBinding = runnerDamageReplacementBinding(input);
   const programTrashBackupBinding = runnerProgramTrashBackupBinding(input);
   // The Defense owner evaluates the actual packet outside an own Run.
   const prevention =
@@ -802,7 +801,7 @@ export function buildRunnerDefenseSignals(params: {
     forgoExhaustedStandardCapacity,
     forgoTerminalDeckPressureCapacity,
     ...(discardChoiceBinding ? { discardChoiceBinding } : {}),
-    ...(gripDamageReplacementBinding ? { gripDamageReplacementBinding } : {}),
+    ...(damageReplacementBinding ? { damageReplacementBinding } : {}),
     ...(tagClearFundingNeed ? { tagClearFundingNeed } : {}),
     ...(persistentHazardCounterFundingNeed
       ? { persistentHazardCounterFundingNeed }

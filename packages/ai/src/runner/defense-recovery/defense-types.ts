@@ -73,13 +73,16 @@ export type RunnerDefenseSignals = {
   forgoExhaustedStandardCapacity?: boolean;
   forgoTerminalDeckPressureCapacity?: boolean;
   discardChoiceBinding?: RunnerDiscardChoiceBinding;
-  gripDamageReplacementBinding?: {
+  damageReplacementBinding?: {
     actionId: string;
     choiceId: string;
     stateVersion: number;
     sourceCardInstanceId: string;
     sourceDefinitionId: number;
-    replacementKind: "flatline_to_tag" | "prevent_meat_add_bad_publicity";
+    replacementKind:
+      | "flatline_to_tag"
+      | "prevent_meat_add_bad_publicity"
+      | "installed_flatline_prevention";
     selectedOptionId: string;
     optionIds: string[];
   };
@@ -143,7 +146,7 @@ export type DefenseState = {
     | "build_hand_buffer"
     | "build_reaction_reserve"
     | "discard_window"
-    | "replace_damage_from_grip"
+    | "replace_damage"
     | "back_up_trashed_programs"
     | "forgo_unsafe_run"
     | "forgo_exhausted_options"

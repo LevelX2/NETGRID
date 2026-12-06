@@ -55,6 +55,18 @@ export function applyPublicDamageContext(
       if (legalAction.payload[key] !== undefined)
         context[key] = legalAction.payload[key];
   }
+  if (
+    legalAction.payload?.eventModificationWindowOpened === true ||
+    legalAction.payload?.replacementWindowOpened === true
+  ) {
+    for (const key of [
+      "damagePreventionCauseDefinitionId",
+      "damagePreventionType",
+      "damagePreventionAmount",
+    ])
+      if (legalAction.payload[key] !== undefined)
+        context[key] = legalAction.payload[key];
+  }
   if (legalAction.payload?.replacementWindowOpened === true) {
     context.replacementWindowOpened = true;
     context.replacementWindowId = legalAction.payload.replacementWindowId;

@@ -156,6 +156,7 @@ describe("damage card implementation runtime deps", () => {
       sourceDefinitionId,
       "net",
       2,
+      "corp",
     );
 
     expect(calls.map((call) => call.kind)).toEqual([
@@ -168,7 +169,7 @@ describe("damage card implementation runtime deps", () => {
       damageId: "damage.7.2523707740",
       damageType: "net",
       amount: 2,
-      source: "operation:2523707740",
+      source: "corp_card:2523707740",
       randomSource: ["c", 2523707740] as const,
     });
     expect(result).toEqual({
@@ -205,6 +206,7 @@ describe("damage card implementation runtime deps", () => {
       sourceDefinitionId,
       "meat",
       3,
+      "corp",
     );
 
     expect(calls.map((call) => call.kind)).toEqual(["create", "replacement"]);
