@@ -513,7 +513,7 @@ export class StudioStore {
       );
       this.db.exec("COMMIT");
     } catch (error) {
-      this.db.exec("ROLLBACK");
+      if (this.db.isTransaction) this.db.exec("ROLLBACK");
       this.db.close();
       throw error;
     }
@@ -2731,9 +2731,10 @@ export class StudioStore {
             this.beginBasicProduction(state, session);
             this.db.exec("RELEASE begin_card_production");
           } catch (error) {
-            this.db.exec(
-              "ROLLBACK TO begin_card_production; RELEASE begin_card_production",
-            );
+            if (this.db.isTransaction)
+              this.db.exec(
+                "ROLLBACK TO begin_card_production; RELEASE begin_card_production",
+              );
             Object.assign(state, previousState);
             Object.assign(session, previousSession);
             session.status = "attention";
@@ -6817,7 +6818,7 @@ export class StudioStore {
       this.db.exec("COMMIT");
       return result;
     } catch (error) {
-      if (begun) this.db.exec("ROLLBACK");
+      if (begun && this.db.isTransaction) this.db.exec("ROLLBACK");
       throw error;
     } finally {
       const durationMs = Math.round(performance.now() - started);
