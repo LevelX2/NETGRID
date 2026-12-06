@@ -108,6 +108,13 @@ export function corpDrawCandidatePreservesHandCapacity(
   input: AiDecisionInput,
   candidate: ActionSemanticCandidate,
 ): boolean {
+  if (candidate.corpDrawHorizonQuote)
+    return (
+      candidate.corpDrawHorizonQuote.complete &&
+      input.playerView.own.gripOrHq.length +
+        candidate.corpDrawHorizonQuote.netHandDeltaMaximum <=
+        input.playerView.own.maxHandSize
+    );
   if (
     candidate.semanticActionType === "draw.card" &&
     candidate.sourceKind === "basic_action"
@@ -295,7 +302,9 @@ export function corpHqOverflowCandidateIsExactCurrentConversion(
     (card) => card.instanceId === candidate.sourceCardInstanceId,
   );
   if (isQuotedCorpCounterBankInHq(input, source)) return false;
-  const definition = planningCardFactsByDefinitionId(candidate.sourceDefinitionId);
+  const definition = planningCardFactsByDefinitionId(
+    candidate.sourceDefinitionId,
+  );
   const action = input.legalActions.find(
     (legalAction) => legalAction.actionId === candidate.actionId,
   );

@@ -28,8 +28,26 @@ export function persistentEconomicFunctions(hint: AiCardHint | undefined) {
   const maintenance =
     hint?.requiredMechanics?.includes("maintenance_state") === true;
   const generalOutput = income.length > 0 || discounts.length > 0;
+  const variableOrActionOutput = effects.some(
+    (effect) =>
+      effect.scope === "runner" &&
+      effect.economyMode !== "restricted_credit" &&
+      ((effect.resource === "credits" &&
+        ["economy", "action_economy", "recurring_economy"].includes(
+          effect.kind,
+        ) &&
+        effect.amountKind === "dynamic") ||
+        (effect.resource === "actions" &&
+          effect.kind === "action_economy" &&
+          ((effect.amount ?? 0) > 0 || effect.amountKind === "dynamic"))),
+  );
+  // Activated capabilities describe costs and outputs together. A partial
+  // passive hint overlay is not an exhaustive catalog of the card's functions.
+  const typedActivations = (hint?.actionCapabilitySemantics?.length ?? 0) > 0;
   const permitsGeneralEconomy =
-    generalOutput || (!maintenance && !restrictedCreditOutput);
+    generalOutput ||
+    variableOrActionOutput ||
+    (!typedActivations && !maintenance && !restrictedCreditOutput);
   const coverage = [
     ...new Set([
       ...income.map(

@@ -11,6 +11,12 @@ import {
 } from "../../runtime/plan-bound-choice-contract";
 import type { CorpHandManagementSignal } from "./hand-management-types";
 import type { HandState } from "./hand-management-plan-module";
+import { corpCandidatePreservesVoluntaryDrawHorizon } from "../../runtime/corp-draw-action-facts";
+import { corpDrawCandidatePreservesHandCapacity } from "./hand-overflow";
+import { assessCorpUpgradeInstallChoice } from "../defense/upgrade-install-choice-assessment";
+import type { CorpScoreProjectSignal } from "../../plans/corp-score-contracts";
+import type { CorpCentralDefenseAllocation } from "../defense/corp-central-defense-allocation";
+import { PlanResolutionFailure } from "../../plans/plan-resolution-failure";
 
 export const hqUpgradeSource = "corp.install_hq_upgrades_same_fort";
 
@@ -57,7 +63,22 @@ export function hqUpgradeActivationSignals(
       return [];
     // The Engine authorizes at least one affordable installation. This bounded
     // hand-development route claims no protective or economic value for an upgrade.
-    if (input.playerView.own.stackOrRdCount <= effect.drawCount) return [];
+    if (!candidate.corpDrawHorizonQuote)
+      throw new PlanResolutionFailure("engine_quote_contract_failed", {
+        side: input.side,
+        stateVersion: input.playerView.stateVersion,
+        timingPoint: input.playerView.timingPoint,
+        legalActionTypes: [action.type],
+        unresolvedActionIds: [action.actionId],
+        owner: "rules_contract",
+        removalCondition:
+          "Bind the current compound installation/draw route to its Engine draw-horizon quote.",
+      });
+    if (
+      !corpCandidatePreservesVoluntaryDrawHorizon(input, candidate) ||
+      !corpDrawCandidatePreservesHandCapacity(input, candidate)
+    )
+      return [];
     return [
       {
         ...shape(input),
@@ -124,15 +145,18 @@ function choiceFacts(input: AiDecisionInput, action: LegalAction) {
       return fail();
     return { id: o.id, cost: cost!, replaced: replaced!, serverId };
   });
-  const fingerprint = JSON.stringify(
+  const fingerprint = JSON.stringify([
     c.options.map((o) => [o.id, o.value, o.metadata]),
-  );
+    action.corpRootInstallOptionQuotes,
+  ]);
   return { c, options, fingerprint };
 }
 
 export function hqUpgradeChoiceSignal(
   input: AiDecisionInput,
   candidates: readonly ActionSemanticCandidate[],
+  scoreProjects: readonly CorpScoreProjectSignal[] = [],
+  allocation?: CorpCentralDefenseAllocation,
 ): CorpHandManagementSignal | undefined {
   const choice = input.playerView.pendingChoice;
   if (input.side !== "corp" || choice?.source !== hqUpgradeSource) return;
@@ -140,12 +164,24 @@ export function hqUpgradeChoiceSignal(
   if (!action || !candidates.some((c) => c.actionId === action.actionId))
     throw Error("hq_upgrade_choice_action_missing");
   const f = choiceFacts(input, action);
-  // Preserve existing regions when optional. Otherwise minimize the actual
-  // Engine price and region replacement; stable ties do not invent defense value.
+  // Defense assesses function before Hand breaks equal values by actual price
+  // and region replacement. An optional installation needs positive utility.
   const selected = f.options
-    .filter((o) => choice.minSelections > 0 || o.replaced === 0)
+    .map((o) => ({
+      ...o,
+      value: assessCorpUpgradeInstallChoice(
+        input,
+        action,
+        o.id,
+        candidates.find((c) => c.actionId === action.actionId)!,
+        scoreProjects,
+        allocation,
+      ),
+    }))
+    .filter((o) => choice.minSelections > 0 || o.value > 0)
     .sort(
       (a, b) =>
+        b.value - a.value ||
         a.replaced - b.replaced ||
         a.cost - b.cost ||
         Number(a.serverId === "new_remote") -

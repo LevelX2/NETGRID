@@ -1,3 +1,7 @@
+import {
+  currentCorpRootToHqQuote,
+  corpRootToHqPreservationValue,
+} from "./root-to-hq-preparation";
 import { planningCardByDefinitionId } from "@netgrid/cards/planning";
 import {
   isRunId,
@@ -33,9 +37,14 @@ function facts(input: AiDecisionInput) {
         )?.engine.successfulRunFollowups?.find(
           (f) => f.kind === "corp_root_to_hq",
         );
+  const q = action && currentCorpRootToHqQuote(input, action);
   const creditCost = rule?.costs.find((cost) => cost.kind === "credit")?.amount;
   if (
     !action ||
+    !q ||
+    q.context !== "resolve" ||
+    q.choiceId !== choice.choiceId ||
+    q.activationCredits !== creditCost ||
     !run ||
     !isRunId(runId) ||
     !server ||
@@ -68,16 +77,57 @@ function facts(input: AiDecisionInput) {
       throw Error("corp_root_to_hq_target_binding_invalid");
     return { option: o, target, spec };
   });
-  return { choice, action, run, runId, server, card, targets };
+  if (
+    q.complete &&
+    (q.targets.length !== targets.length ||
+      targets.some(
+        (t) =>
+          !q.targets.some(
+            (v) =>
+              v.cardInstanceId === t.target.instanceId &&
+              v.definitionId === t.target.definitionId,
+          ),
+      ))
+  )
+    throw Error("corp_root_to_hq_quote_targets_invalid");
+  return { choice, action, run, runId, server, card, targets, quote: q };
 }
 
-/** Current-window rescue: protect agenda points first, then an ordinary node.
- * Ambush nodes stay installed; no future HQ safety or optimal rebuild is claimed. */
+/** Assessed once by the Defense policy; later readers use this same current
+ * decision and never assign an unconditional rescue bonus to a Choice. */
+export function currentCorpRootToHqSelection(input: AiDecisionInput) {
+  const f = facts(input);
+  if (!f) return;
+  const ranked = f.targets
+    .map((t) => ({
+      ...t,
+      value: corpRootToHqPreservationValue(
+        input,
+        f.quote,
+        t.target,
+        f.quote.activationCredits,
+      ),
+    }))
+    .filter((t) => t.value > 0)
+    .sort(
+      (a, b) =>
+        b.value - a.value ||
+        String(a.option.id).localeCompare(String(b.option.id)),
+    );
+  const selected = ranked[0];
+  return {
+    ...f,
+    selectedOptionIds: selected ? [String(selected.option.id)] : [],
+    paidCredits: selected ? f.quote.activationCredits : 0,
+    selectedTarget: selected?.target,
+  };
+}
+
 export function corpRootToHqSignal(
   input: AiDecisionInput,
   candidates: readonly ActionSemanticCandidate[],
 ): CorpGenericDefenseSignal | undefined {
-  const f = facts(input);
+  const f = currentCorpRootToHqSelection(input);
   if (!f) return;
   if (
     !candidates.some(
@@ -87,27 +137,7 @@ export function corpRootToHqSignal(
     )
   )
     throw Error("corp_root_to_hq_semantics_missing");
-  const ranked = f.targets
-    .map((t) => {
-      const points = t.spec.engine.characteristics.numeric.agendaPoints;
-      const ambush = (t.spec.engine.accessEffects?.length ?? 0) > 0;
-      return {
-        ...t,
-        value:
-          t.target.type === "agenda" && points !== null
-            ? 1000 * points
-            : ambush
-              ? 0
-              : 1,
-      };
-    })
-    .filter((t) => t.value > 0)
-    .sort(
-      (a, b) =>
-        b.value - a.value ||
-        String(a.option.id).localeCompare(String(b.option.id)),
-    );
-  const selectedOptionIds = ranked[0] ? [String(ranked[0].option.id)] : [];
+  const selectedOptionIds = f.selectedOptionIds;
   return {
     kind: "generic",
     defenseId: `root-to-hq:${f.choice.choiceId}`,
@@ -119,7 +149,7 @@ export function corpRootToHqSignal(
     value: 1000,
     evidenceCode: selectedOptionIds.length
       ? "corp_root_to_hq_rescue"
-      : "corp_root_to_hq_preserve_ambush",
+      : "corp_root_to_hq_decline_preserve_board_and_budget",
     choiceResolution: {
       kind: "root_to_hq",
       choiceId: f.choice.choiceId,
@@ -128,6 +158,7 @@ export function corpRootToHqSignal(
       sourceCardId: f.card.instanceId,
       runId: f.runId,
       selectedOptionIds,
+      paidCredits: f.paidCredits,
     },
   };
 }
@@ -166,6 +197,8 @@ export function selectedDefenseRootToHq(
     r.choiceSource !== source ||
     r.sourceStateVersion !== input.playerView.stateVersion ||
     r.sourceCardId !== f.card.instanceId ||
+    r.paidCredits !==
+      (r.selectedOptionIds.length ? f.quote.activationCredits : 0) ||
     r.selectedOptionIds.length > 1 ||
     r.selectedOptionIds.some((id) => !f.targets.some((t) => t.option.id === id))
   )
