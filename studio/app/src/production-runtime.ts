@@ -16,10 +16,6 @@ import {
 import { createHash, randomUUID } from "node:crypto";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
-import {
-  encodeFullCardImage,
-  writeCardImageAtomically,
-} from "../../../packages/card-images/src/full-card-encoding.ts";
 import { artworkCatalog, validateArtworkPng } from "./art-assets.ts";
 import { removeTemporaryProductionDependencies } from "./production-dependency-cleanup.ts";
 import {
@@ -1326,6 +1322,14 @@ async function publishFaces(
   production: CardProduction,
   assertCurrent: () => void,
 ) {
+  const { encodeFullCardImage, writeCardImageAtomically } = await import(
+    pathToFileURL(
+      path.join(
+        production.sourceRepository,
+        "packages/card-images/src/full-card-encoding.ts",
+      ),
+    ).href
+  );
   const dir = facesDirectory(production);
   const manifest = JSON.parse(
     readFileSync(path.join(dir, "manifest.json"), "utf8"),

@@ -2,7 +2,6 @@ import fs from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { createHash, randomUUID } from "node:crypto";
-import { encodeFullCardImage } from "../../../packages/card-images/src/full-card-encoding.ts";
 import { normalCardImplementations } from "../src/normal-card-implementations.ts";
 import { readPrintedCardSpecBinding } from "../src/reference-cards.ts";
 
@@ -17,6 +16,11 @@ const option = (name, value) => {
   return index < 0 ? value : process.argv[index + 1];
 };
 const repository = path.resolve(option("--repository", root));
+const { encodeFullCardImage } = await import(
+  pathToFileURL(
+    path.join(repository, "packages/card-images/src/full-card-encoding.ts"),
+  ).href
+);
 const input = path.resolve(
   option(
     "--input",

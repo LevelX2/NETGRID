@@ -6,7 +6,7 @@
   "assetDirectory": "generated-runner-hardware",
   "sourceRegistry": "@netgrid/catalog#createRuntimeCardsById",
   "frameSHA256": "3c103fa0d5c30c6d691adefc7809876fd4b18e61e61e8283e59a8e40d7a07526",
-  "rendererSHA256": "8e28ea692d4c9e75ef2a977690806d7af6189cb8e2473f67772163e70fa33807",
+  "rendererSHA256": "c090744ace14c1f800d5b7c0be75364c88ecf62fe684b192ef32ac44caedb71d",
   "cards": [
     {
       "cardId": 331,

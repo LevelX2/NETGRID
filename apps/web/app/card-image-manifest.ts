@@ -56,7 +56,11 @@ const GENERATED_CARD_IMAGE_ENTRIES = [
     "generated-ice/simple_taxing_barrier_ice.webp",
   ],
   [606, "simple_upgrade", "generated-assets/simple_upgrade.webp"],
-  [607, "v08_adaptive_killer", "generated-icebreakers/v08_adaptive_killer.webp"],
+  [
+    607,
+    "v08_adaptive_killer",
+    "generated-icebreakers/v08_adaptive_killer.webp",
+  ],
   [
     608,
     "v08_archive_planning_operation",
@@ -81,7 +85,11 @@ const GENERATED_CARD_IMAGE_ENTRIES = [
     "v08_overclock_run_event",
     "generated-events/v08_overclock_run_event.webp",
   ],
-  [616, "v08_precise_decoder", "generated-icebreakers/v08_precise_decoder.webp"],
+  [
+    616,
+    "v08_precise_decoder",
+    "generated-icebreakers/v08_precise_decoder.webp",
+  ],
   [617, "v08_project_agenda", "generated-agendas/v08_project_agenda.webp"],
   [618, "v08_steady_fracter", "generated-icebreakers/v08_steady_fracter.webp"],
   [619, "v08_wall_ice", "generated-ice/v08_wall_ice.webp"],
