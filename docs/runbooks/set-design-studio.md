@@ -966,9 +966,19 @@ auch eine noch nicht fertig geprüfte Arbeitskopie. Importindex, Capability-Regi
 und KI-Hints entstehen aus diesem gemeinsamen Stand neu; bestehende
 Capability-Slots beginnen beim aktuellen Gitstand. Die Szenarioliste erhält
 unabhängige Einträge und Kartenmengen durch eine strukturelle Dreiwegeprüfung;
-widersprüchliche Aussagen scheitern sichtbar. Erst danach laufen die
-angegebenen Prüfungen im aktualisierten Produktionscheckout. Prüfung und
-Übernahme sind je Quellrepository seriell; Modellarbeit bleibt parallel.
+widersprüchliche Aussagen scheitern sichtbar. Private Checkout-Vorbereitung
+und Modellarbeit laufen außerhalb des gemeinsamen Übernahmeplatzes parallel.
+Der Controller führt die angegebenen Prüfungen im tatsächlich zusammengeführten
+Projektstand aus. Prüfung und Übernahme sind innerhalb eines Controllers je
+Quellrepository seriell. Schreibt ein anderer Controller den Quellbranch oder
+die ausführbare Arbeitskopie während der Prüfungen fort, führt derselbe
+Produktionslauf erneut zusammen und prüft diesen aktuellen Stand.
+`PRODUCTION_SOURCE_HEAD_CHANGED` verhindert, dass der Übernahmepfad vorher
+einen Patch gegen eine inzwischen ungeprüfte Basis anwendet. Dafür entsteht
+weder ein neuer Modellversuch noch eine zusätzliche Kartenfreigabe.
+`PRODUCTION_SOURCE_TREE_CHANGED` unterscheidet den fortgeschriebenen
+Arbeitsbaum von einem veränderten Index oder fremden Gitlock; solche anderen
+Eingriffe werden weiterhin als konkrete Sperren ausgewiesen.
 Die laufende Prüfung und ein belegter Übernahmeplatz erscheinen als Aktivität.
 Auch die Git-Lese- und Zusammenführungsphase der Codeübernahme läuft
 asynchron: Dateiaufzählung, Blobvergleich und temporäre Indexbäume dürfen
@@ -1035,26 +1045,38 @@ und Baumhashes sowie Konfliktdateien unter
 keine technische Umdeutung einer alten Autorenantwort. Der Worker verbindet
 beide Änderungsabsichten in den benannten Dateien; die ursprüngliche
 Kartenumsetzung wird dabei nicht durch die Hauptarbeitskopie ersetzt.
+`conflictFiles` benennt markierte Textkonflikte. Nachgewiesene Mergefehler wie
+doppelte Imports dürfen ebenso in den übrigen bereits gebundenen `files`
+ursächlich behoben werden. Das gehört zum bestehenden Umsetzungsauftrag und
+benötigt keine zusätzliche Freigabe. Unabhängige Quellen außerhalb dieses
+Umfangs bleiben unverändert; der Controller prüft die tatsächliche Dateimenge.
 Nicht beauftragte Änderungen werden vor der Prüfung abgewiesen.
-Fortschritt außerhalb der Kartenquellen entwertet eine bestehende Auflösung
-nicht: Der Controller vergleicht für jede kanonische Kartendatei alle drei
-Merge-Eingänge per Git-Blob und Modus. Sind diese unverändert, aktualisiert
-er ausschließlich unangetastete übrige Quellen auf den aktuellen Stand,
-verbindet Szenarien erneut strukturell und erzeugt Register neu. Beide
-Quellstände werden anschließend geprüft. Geänderte Kartenquellen oder
-zusätzliche Änderungen in der privaten Kopie bleiben konkrete Sperren;
-vorhandene Auflösungen werden dabei nicht überschrieben.
+Fortschritt der Quellen wird mit der gespeicherten Auflösung über die echte
+gemeinsame Basis zusammengeführt, auch innerhalb einer Kartendatei. Die
+Auflösung bleibt dabei erhalten; echte neue Konflikte werden als solche
+vorgelegt. Autorenfortschritt wird gegen den tatsächlichen Rebase geprüft;
+zusätzliche Autorenkorrekturen müssen bereits in der gebundenen Auflösung
+enthalten sein. Andernfalls bleibt `PRODUCTION_SOURCE_INTEGRATION_CHANGED`
+eine sichtbare Sperre. Szenarien behalten ihren strukturellen Merge;
+Register werden aus den aktuellen Quellen erzeugt. Reine Indexbäume verwenden
+`reset --no-refresh`, um keine sachlich unbeteiligte Hauptarbeitskopie für
+Statdaten einzulesen. Zusätzliche Quellen außerhalb des Auftrags werden nicht
+übernommen.
 
-Vor der Veröffentlichung laufen die angegebenen fokussierten Prüfungen sowohl
-auf der ursprünglichen Kartenumsetzung als auch auf der tatsächlichen
-Zusammenführung. Fehlgeschlagene Prüfungen oder inzwischen geänderte Quellen
-verhindern jede Übernahme. Das Produktionsergebnis bindet den zusätzlichen
-Prüfstand mit `sourceIntegration` an Quellcommit, Quellbaum, geprüften Baum
+Vor der Veröffentlichung laufen alle angegebenen fokussierten Prüfungen auf
+der tatsächlichen Zusammenführung. Eine zusätzliche Wiederholung auf einem
+anderen Autorenstand ersetzt diese Prüfung nicht. Fehlgeschlagene Prüfungen
+verhindern jede Übernahme; fortgeschriebene Quellen werden erneut zusammengeführt
+und geprüft. Das Produktionsergebnis bindet den tatsächlichen Prüfstand
+mit `sourceIntegration` an Quellcommit, Quellbaum, geprüften Baum
 und aufgelöste Konfliktdateien. Nach erfolgreicher Übernahme werden die
 separate Arbeitskopie und ihre Abhängigkeitsverknüpfungen entfernt.
 Bereits übernommene Dateien werden anhand ihrer Git-Blobs erkannt, auch
 neu hinzugefügte Dateien. Eine Wiederholung prüft die tatsächliche CardSpec
-im Quellprojekt und veröffentlicht denselben Codestand ohne neuen Commit.
+im Quellprojekt und führt die angegebenen Prüfungen auch für bereits
+übernommenen Code im aktuellen Integrationsstand aus. Derselbe Codestand
+benötigt keinen neuen Commit; ausgewiesene Prüfungen bleiben tatsächlich
+ausgeführte Prüfungen.
 Unveränderte Store-Transaktionen schreiben den gesamten Arbeitszustand nicht
 erneut. Metadatenänderungen bleiben atomar; tatsächliche Zustandsänderungen
 und reine Ereignisrevisionen werden weiterhin dauerhaft gespeichert. Die
@@ -1066,6 +1088,13 @@ Controllerbindung. Ein verspäteter Heartbeat darf unter derselben exklusiven
 SQLite-Sperre die unverändert eigene Generation erneuern; so sperrt eine
 kurze Unterbrechung denselben Controller nicht dauerhaft aus. Hat bereits ein
 Nachfolger übernommen, scheitert auch dieser Heartbeat an der Generation.
+Jede gültig begonnene eigene Transaktion erneuert die unveränderte Bindung
+nach ihren Zustands- und Ereignisschreibvorgängen unmittelbar vor dem Commit.
+Eine langsame Speicherung lässt dadurch keine bereits abgelaufene eigene
+Lease zurück. Eine ausdrücklich geschriebene Freigabe, insbesondere beim
+Schließen, bleibt erhalten. Regressionen simulieren lange SQLite-Schreibvorgänge
+und prüfen anschließend eigene Fortsetzung, konkurrierende Übernahme und
+sofortige Übernahme nach dem Schließen.
 Die Ablaufgrenze für konkurrierende Übernahme und normale Mutationen bleibt
 unverändert.
 Der Prüfumfang folgt `AGENTS.md`. Nachweislich unveränderte Fehler außerhalb
