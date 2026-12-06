@@ -12,6 +12,13 @@ export const cardSpec = {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
       "Make a run. If run is successful, do not access cards; instead, trash all rezzed ice on the fort on which you just made a run, and the Corp gives you three tags.",
+    localizations: {
+      de: {
+        title: "Abriss-Run",
+        rulesText:
+          "Führe einen Run durch. Bei Erfolg: Trashe statt der Zugriffe alle gerezzten ICE dieses Forts; die Korp gibt dir 3 Tags.",
+      },
+    },
   },
   rules: {
     schemaVersion: "card-rules-v1",

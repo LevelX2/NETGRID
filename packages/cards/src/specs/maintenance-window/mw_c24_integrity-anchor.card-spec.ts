@@ -12,11 +12,13 @@ export const cardSpec = {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
       "When you rez Calibration Station, choose Wall, Sentry, or Code Gate. Ice of that type on this fort costs you 2 credits less to rez.",
+    flavorText: "Finally, the same language.",
     localizations: {
       de: {
         title: "Kalibrierstation",
         rulesText:
           "Beim Rezzen wähle Wall, Sentry oder Code Gate. ICE dieser Sorte auf diesem Fort kostet dich beim Rezzen 2 Credits weniger.",
+        flavorText: "Endlich dieselbe Sprache.",
       },
     },
   },

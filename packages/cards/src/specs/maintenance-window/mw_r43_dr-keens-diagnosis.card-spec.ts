@@ -12,11 +12,13 @@ export const cardSpec = {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
       "While you are encountering ice with at least 1 wear counter, your active installed icebreakers get +2 strength.",
+    flavorText: "Keen did not need a floor plan. The cracks were enough.",
     localizations: {
       de: {
         title: "Dr. Keens Diagnose",
         rulesText:
           "Solange du ICE mit mindestens 1 Verschleißmarker begegnest, erhalten deine aktiven installierten Icebreaker +2 Stärke.",
+        flavorText: "Keen brauchte keinen Plan der Anlage. Die Risse reichten.",
       },
     },
   },

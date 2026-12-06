@@ -1,0 +1,2365 @@
+{
+  "schemaVersion": "generated-card-images-v1",
+  "status": "complete",
+  "imageFormat": "full_card",
+  "assetDirectory": "generated-corporation-nodes",
+  "languages": ["en"],
+  "sourceSetIds": ["originalset-v1", "proteus", "classic"],
+  "sourceRegistry": "@netgrid/catalog#createRuntimeCardsById",
+  "frameSHA256": "d20503b0ac63b8ae6988fd23fb3f120ea541454e84afe88e88ee9922cb5f1c6a",
+  "rendererSHA256": "6c46bf3071cfa833be834e9697b4d8883d340ce33d3ba2b0ecc22025187bf593",
+  "cards": [
+    {
+      "cardId": 520,
+      "printingId": "onr_v1_308_acme-savings-and-loan",
+      "sourceSetId": "originalset-v1",
+      "collectorNumber": "308",
+      "title": {
+        "en": "ACME Savings and Loan",
+        "de": "ACME Spar- und Kreditbank"
+      },
+      "printedSpecSHA256": "da5f51f45416ae45dd4db5aa521786ce4a260d3dbb75982e4b943c02e5e232af",
+      "rulesTextSHA256": "322c46a037a8f944a9e154dc933d9d7139d8415b8a6487ed2e611cdbe5f262a5",
+      "subtypes": ["transactions"],
+      "frame": {
+        "id": "maintenance-window-node-v1"
+      },
+      "unique": false,
+      "typeLabel": "Node – Transactions",
+      "header": {
+        "rezCost": 0,
+        "trashCost": 0
+      },
+      "artwork": {
+        "file": "data/card-assets/localized/de/art/onr_v1_308_acme-savings-and-loan.png",
+        "sha256": "2efa05857b7509e339af54912fe2b6ed53028d690b569186c634011323ad9ccd"
+      },
+      "existingGermanFace": {
+        "file": "data/card-assets/localized/de/rendered/full/onr_v1_308_acme-savings-and-loan.png",
+        "sha256": "c1bea228021f671cb8c7758e899bac95b3c0bb70618b79c2d2534125e0f895c6"
+      },
+      "en": {
+        "file": "generated-corporation-nodes/onr_v1_308_acme-savings-and-loan-en-54af756e3d88fe6e.png",
+        "sha256": "54af756e3d88fe6ed4f81b1a72a30cdc18aed27fa848a1b1235534300749d944",
+        "layout": {
+          "ruleFont": 29.5,
+          "titleFont": 54,
+          "typeFont": 33,
+          "bottom": 949.0749999999998,
+          "limit": 977,
+          "lineCount": 8
+        }
+      }
+    },
+    {
+      "cardId": 521,
+      "printingId": "onr_v1_309_bbs-whispering-campaign",
+      "sourceSetId": "originalset-v1",
+      "collectorNumber": "309",
+      "title": {
+        "en": "BBS Whispering Campaign",
+        "de": "BBS-Flüsterkampagne"
+      },
+      "printedSpecSHA256": "4b0c661581e077dd79eec893a8a824f17b0523f3e7828e23754f75afb5fae947",
+      "rulesTextSHA256": "999f0c7aa7866c99881185055a96543e43ccaf82c1a8c6d69aa2497e21d19b03",
+      "subtypes": ["advertisement"],
+      "frame": {
+        "id": "maintenance-window-node-v1"
+      },
+      "unique": false,
+      "typeLabel": "Node – Advertisement",
+      "header": {
+        "rezCost": 0,
+        "trashCost": 4
+      },
+      "artwork": {
+        "file": "data/card-assets/localized/de/art/onr_v1_309_bbs-whispering-campaign.png",
+        "sha256": "7a2c41412c557f33b954a66b45120170ed123e31252be284dc1cfb279c2bb2d2"
+      },
+      "existingGermanFace": {
+        "file": "data/card-assets/localized/de/rendered/full/onr_v1_309_bbs-whispering-campaign.png",
+        "sha256": "49c9055f0a4125e68ce2f7937d92b7d871d4203ad762affcd4ab1c3bc1095dec"
+      },
+      "en": {
+        "file": "generated-corporation-nodes/onr_v1_309_bbs-whispering-campaign-en-87c96f55d1fb1f03.png",
+        "sha256": "87c96f55d1fb1f03d142a0c66405aa3a8be12c7d969288c295d9f864e13ea425",
+        "layout": {
+          "ruleFont": 36,
+          "titleFont": 47,
+          "typeFont": 33,
+          "bottom": 968.3199999999998,
+          "limit": 977,
+          "lineCount": 7
+        }
+      }
+    },
+    {
+      "cardId": 522,
+      "printingId": "onr_v1_310_blood-cat",
+      "sourceSetId": "originalset-v1",
+      "collectorNumber": "310",
+      "title": {
+        "en": "Blood Cat",
+        "de": "Blutkatze"
+      },
+      "printedSpecSHA256": "66ccf1e6f269e1dfad53e56d5409633347a715a283ce2eb7fcfe4e253023e476",
+      "rulesTextSHA256": "2575473b933cef7109ec022efbd766fba78aa7eab6757b402f9c878c8cb938d6",
+      "subtypes": ["ai"],
+      "frame": {
+        "id": "maintenance-window-node-v1"
+      },
+      "unique": false,
+      "typeLabel": "Node – AI",
+      "header": {
+        "rezCost": 6,
+        "trashCost": 0
+      },
+      "artwork": {
+        "file": "data/card-assets/localized/de/art/onr_v1_310_blood-cat.png",
+        "sha256": "7d8c3fb3fb9be610cdf57d02250fb4e39f26b8c1e612f10f596a12602ca97810"
+      },
+      "existingGermanFace": {
+        "file": "data/card-assets/localized/de/rendered/full/onr_v1_310_blood-cat.png",
+        "sha256": "2a3cc138d91dfef5259943861ef3551895c34f8cec1f6c442fffee0dc27e28ce"
+      },
+      "en": {
+        "file": "generated-corporation-nodes/onr_v1_310_blood-cat-en-a1e0d9d18660e9fc.png",
+        "sha256": "a1e0d9d18660e9fc86cfc6d6b3a02c1828d1c268f492489a5e440fc49f4b5962",
+        "layout": {
+          "ruleFont": 36,
+          "titleFont": 57,
+          "typeFont": 33,
+          "bottom": 746.92,
+          "limit": 977,
+          "lineCount": 2
+        }
+      }
+    },
+    {
+      "cardId": 523,
+      "printingId": "onr_v1_311_braindance-campaign",
+      "sourceSetId": "originalset-v1",
+      "collectorNumber": "311",
+      "title": {
+        "en": "Braindance Campaign",
+        "de": "Braindance-Kampagne"
+      },
+      "printedSpecSHA256": "0929500e9062a2c53ec8ec52dafc0a422f34155a6516893159eafc8d31672075",
+      "rulesTextSHA256": "e6d44a9859a546c535c0e7d0a7fe095e4614eca3f0ebb94a7f91792a07f578e1",
+      "subtypes": ["advertisement", "gray ops"],
+      "frame": {
+        "id": "maintenance-window-node-v1"
+      },
+      "unique": false,
+      "typeLabel": "Node – Advertisement / Gray Ops",
+      "header": {
+        "rezCost": 6,
+        "trashCost": 7
+      },
+      "artwork": {
+        "file": "data/card-assets/localized/de/art/onr_v1_311_braindance-campaign.png",
+        "sha256": "66b2bb81bd619a3aace145d0b3937434f9e6502a26adf363c0f575962a073039"
+      },
+      "existingGermanFace": {
+        "file": "data/card-assets/localized/de/rendered/full/onr_v1_311_braindance-campaign.png",
+        "sha256": "8210b0126a2df73975040175b1e1520acb4810b3dd30a05e312b98c94428ecc3"
+      },
+      "en": {
+        "file": "generated-corporation-nodes/onr_v1_311_braindance-campaign-en-6514440340136595.png",
+        "sha256": "6514440340136595d14f6e4973d61872077a47bf293b3898539c3d99eabea19a",
+        "layout": {
+          "ruleFont": 36,
+          "titleFont": 56,
+          "typeFont": 33,
+          "bottom": 924.0399999999998,
+          "limit": 977,
+          "lineCount": 6
+        }
+      }
+    },
+    {
+      "cardId": 524,
+      "printingId": "onr_v1_312_chicago-branch",
+      "sourceSetId": "originalset-v1",
+      "collectorNumber": "312",
+      "title": {
+        "en": "Chicago Branch",
+        "de": "Niederlassung Chicago"
+      },
+      "printedSpecSHA256": "7a473cdf8b14fe3752772387143a6175e8edefeb23dd7f02ccee0da9e532bb69",
+      "rulesTextSHA256": "2be9e34bdfcfa6ef1b36061afd1173aa5d3376a7f5349a5729b4a9fb7d13286f",
+      "subtypes": ["asset"],
+      "frame": {
+        "id": "maintenance-window-node-v1"
+      },
+      "unique": false,
+      "typeLabel": "Node – Asset",
+      "header": {
+        "rezCost": 2,
+        "trashCost": 1
+      },
+      "artwork": {
+        "file": "data/card-assets/localized/de/art/onr_v1_312_chicago-branch.png",
+        "sha256": "58138acb58a146b4fb94355a6f6059542f7e7c4c2ee30f256c261dd86ee07074"
+      },
+      "existingGermanFace": {
+        "file": "data/card-assets/localized/de/rendered/full/onr_v1_312_chicago-branch.png",
+        "sha256": "19a94909ac75d8068f2fe879136a00ad5ae9a85f43c252f66dad313294a7d21d"
+      },
+      "en": {
+        "file": "generated-corporation-nodes/onr_v1_312_chicago-branch-en-df26797a17479ca9.png",
+        "sha256": "df26797a17479ca917678e4f879ed89af0405fe65c547170d548f511b87f83d7",
+        "layout": {
+          "ruleFont": 36,
+          "titleFont": 57,
+          "typeFont": 33,
+          "bottom": 791.1999999999999,
+          "limit": 977,
+          "lineCount": 3
+        }
+      }
+    },
+    {
+      "cardId": 525,
+      "printingId": "onr_v1_313_city-surveillance",
+      "sourceSetId": "originalset-v1",
+      "collectorNumber": "313",
+      "title": {
+        "en": "City Surveillance",
+        "de": "Stadtüberwachung"
+      },
+      "printedSpecSHA256": "914f139c38fe4ea67d2c4568c8398485eeab1ac863d9be1866d482ef4e83ca5d",
+      "rulesTextSHA256": "dd2f284f9ec014eadfadf7d115d8525626efd237a95cb359cc3d9190886fbfc4",
+      "subtypes": ["gray ops"],
+      "frame": {
+        "id": "maintenance-window-node-v1"
+      },
+      "unique": false,
+      "typeLabel": "Node – Gray Ops",
+      "header": {
+        "rezCost": 1,
+        "trashCost": 2
+      },
+      "artwork": {
+        "file": "data/card-assets/localized/de/art/onr_v1_313_city-surveillance.png",
+        "sha256": "5b97b717257c9beb407b0ac75dcf0c75eb9e2e1640889a58883aba7fbf73e1c4"
+      },
+      "existingGermanFace": {
+        "file": "data/card-assets/localized/de/rendered/full/onr_v1_313_city-surveillance.png",
+        "sha256": "1879f832cc727aa2a224c8e4036adecc51770008187803d53cc28a902d7e3452"
+      },
+      "en": {
+        "file": "generated-corporation-nodes/onr_v1_313_city-surveillance-en-bc601f3770b659d6.png",
+        "sha256": "bc601f3770b659d6ef20f7e121fea6f9af74d94c4041442a51d35cad5d74bc60",
+        "layout": {
+          "ruleFont": 36,
+          "titleFont": 57,
+          "typeFont": 33,
+          "bottom": 924.0399999999998,
+          "limit": 977,
+          "lineCount": 6
+        }
+      }
+    },
+    {
+      "cardId": 526,
+      "printingId": "onr_v1_314_corporate-negotiating-center",
+      "sourceSetId": "originalset-v1",
+      "collectorNumber": "314",
+      "title": {
+        "en": "Corporate Negotiating Center",
+        "de": "Konzernverhandlungszentrum"
+      },
+      "printedSpecSHA256": "4deff78930bbcfdacd95e342365484933be8ffa9d6dca8e4ada55e32c2730694",
+      "rulesTextSHA256": "a321510b4aecec31fa5847d7f0ffc2c11f64a200dc5723099580bcfb683e7b6a",
+      "subtypes": ["asset"],
+      "frame": {
+        "id": "maintenance-window-node-v1"
+      },
+      "unique": false,
+      "typeLabel": "Node – Asset",
+      "header": {
+        "rezCost": 0,
+        "trashCost": 3
+      },
+      "artwork": {
+        "file": "data/card-assets/localized/de/art/onr_v1_314_corporate-negotiating-center.png",
+        "sha256": "241807eefb55022ccfc70998ab0ef801a21435a9256fbd2958828b368b832217"
+      },
+      "existingGermanFace": {
+        "file": "data/card-assets/localized/de/rendered/full/onr_v1_314_corporate-negotiating-center.png",
+        "sha256": "0cd6b6045435db3866af5f465add02c53e93aa3c2de690c2b6a0b2b2b3aa2f8b"
+      },
+      "en": {
+        "file": "generated-corporation-nodes/onr_v1_314_corporate-negotiating-center-en-1cf6049a25df73e4.png",
+        "sha256": "1cf6049a25df73e4fca76d3d1c28833b44ab1c1f96cfd21e790dc95cd8dbdc9b",
+        "layout": {
+          "ruleFont": 36,
+          "titleFont": 42.5,
+          "typeFont": 33,
+          "bottom": 791.1999999999999,
+          "limit": 977,
+          "lineCount": 3
+        }
+      }
+    },
+    {
+      "cardId": 527,
+      "printingId": "onr_v1_315_corprunners-shattered-remains",
+      "sourceSetId": "originalset-v1",
+      "collectorNumber": "315",
+      "title": {
+        "en": "Corprunner's Shattered Remains",
+        "de": "Corprunner-Überreste"
+      },
+      "printedSpecSHA256": "3a9ac5511d537365f5f5a1c1e954a44f3bf8396a54cefdc116aa4ea1769dd1d2",
+      "rulesTextSHA256": "b31be93f853325c02f62ebbfd3bf13ddcdda78db471a231a004a9a7887ca3546",
+      "subtypes": ["ambush"],
+      "frame": {
+        "id": "maintenance-window-node-v1"
+      },
+      "unique": false,
+      "typeLabel": "Node – Ambush",
+      "header": {
+        "rezCost": 2,
+        "trashCost": 0
+      },
+      "artwork": {
+        "file": "data/card-assets/localized/de/art/onr_v1_315_corprunners-shattered-remains.png",
+        "sha256": "c5f007811d40dff2a04ed4a4151094f6f3a6de537d9045d637547e16cab3e053"
+      },
+      "existingGermanFace": {
+        "file": "data/card-assets/localized/de/rendered/full/onr_v1_315_corprunners-shattered-remains.png",
+        "sha256": "f2e66fc1bd3c89b558aba0232a6571408d08d3823cfd1d4398707c4dff3e6859"
+      },
+      "en": {
+        "file": "generated-corporation-nodes/onr_v1_315_corprunners-shattered-remains-en-0735fa7f8fabc854.png",
+        "sha256": "0735fa7f8fabc854f5a4df6e5b4a3d17fd21b5a455195e32473324d4a4385ac3",
+        "layout": {
+          "ruleFont": 36,
+          "titleFont": 38,
+          "typeFont": 33,
+          "bottom": 924.0399999999998,
+          "limit": 977,
+          "lineCount": 6
+        }
+      }
+    },
+    {
+      "cardId": 528,
+      "printingId": "onr_v1_316_cowboy-sysop",
+      "sourceSetId": "originalset-v1",
+      "collectorNumber": "316",
+      "title": {
+        "en": "Cowboy Sysop",
+        "de": "Cowboy-Sysop"
+      },
+      "printedSpecSHA256": "d0981dce1c7d932704b51f3f47333a578090c164a6bcb66b42f368382d3a24b6",
+      "rulesTextSHA256": "d62aac33b9952f3be33aab666d47a48ad2ff824efe8d1a7ad7d006df198bbcc4",
+      "subtypes": [],
+      "frame": {
+        "id": "maintenance-window-node-v1"
+      },
+      "unique": false,
+      "typeLabel": "Node",
+      "header": {
+        "rezCost": 0,
+        "trashCost": 3
+      },
+      "artwork": {
+        "file": "data/card-assets/localized/de/art/onr_v1_316_cowboy-sysop.png",
+        "sha256": "3d6a152f4a5476bb7e2da5a6b88615639d469c73c588e9d1babbd2c8b3c1e1d3"
+      },
+      "existingGermanFace": {
+        "file": "data/card-assets/localized/de/rendered/full/onr_v1_316_cowboy-sysop.png",
+        "sha256": "6fae6f452f9f251956b58f5d35d211c556e99cbb0ffafc2fbcbe324349fa8a56"
+      },
+      "en": {
+        "file": "generated-corporation-nodes/onr_v1_316_cowboy-sysop-en-314eb7223c048c77.png",
+        "sha256": "314eb7223c048c77a41b1fe27df8e4e7cad1c6765c2d07a386726309cc93bc05",
+        "layout": {
+          "ruleFont": 36,
+          "titleFont": 57,
+          "typeFont": 33,
+          "bottom": 791.1999999999999,
+          "limit": 977,
+          "lineCount": 3
+        }
+      }
+    },
+    {
+      "cardId": 529,
+      "printingId": "onr_v1_317_data-masons",
+      "sourceSetId": "originalset-v1",
+      "collectorNumber": "317",
+      "title": {
+        "en": "Data Masons",
+        "de": "Datenmaurer"
+      },
+      "printedSpecSHA256": "224ee5ce30e3375808bb5ce4f8146fde2f59f587d5c87dc084298c6a343e2296",
+      "rulesTextSHA256": "3e9c873cc1b4b4a66f3e9e62b04d3d2a80805e6827c9b5b0c42d138e535032c9",
+      "subtypes": [],
+      "frame": {
+        "id": "maintenance-window-node-v1"
+      },
+      "unique": false,
+      "typeLabel": "Node",
+      "header": {
+        "rezCost": 1,
+        "trashCost": 1
+      },
+      "artwork": {
+        "file": "data/card-assets/localized/de/art/onr_v1_317_data-masons.png",
+        "sha256": "6d3fecd5f2ccd61fe3f70181aa930707f54dfd0ba7b045235399958963d638af"
+      },
+      "existingGermanFace": {
+        "file": "data/card-assets/localized/de/rendered/full/onr_v1_317_data-masons.png",
+        "sha256": "8dd81f338e9478456cb54990afeaaaa444ae17fa6933eea2cbd259820858baaf"
+      },
+      "en": {
+        "file": "generated-corporation-nodes/onr_v1_317_data-masons-en-586ed2d551b33cb4.png",
+        "sha256": "586ed2d551b33cb46b5a5b4f267eb064495a00d8f5ab696f8c5c17ef52efb437",
+        "layout": {
+          "ruleFont": 36,
+          "titleFont": 57,
+          "typeFont": 33,
+          "bottom": 746.92,
+          "limit": 977,
+          "lineCount": 2
+        }
+      }
+    },
+    {
+      "cardId": 530,
+      "printingId": "onr_v1_318_department-of-truth-enhancement",
+      "sourceSetId": "originalset-v1",
+      "collectorNumber": "318",
+      "title": {
+        "en": "Department of Truth Enhancement",
+        "de": "Wahrheitsoptimierung"
+      },
+      "printedSpecSHA256": "bc5ebf514fd0f364849375cf29ab56f6af68d34a323ca11ab607ae91f729357d",
+      "rulesTextSHA256": "989a74878187d54280443d96182d1861fd8d7417929a2ddb40efc76c0034250c",
+      "subtypes": ["gray ops"],
+      "frame": {
+        "id": "maintenance-window-node-v1"
+      },
+      "unique": false,
+      "typeLabel": "Node – Gray Ops",
+      "header": {
+        "rezCost": 2,
+        "trashCost": 1
+      },
+      "artwork": {
+        "file": "data/card-assets/localized/de/art/onr_v1_318_department-of-truth-enhancement.png",
+        "sha256": "1001d421940788f8289149091075f576a878b3436e6f300b97f9c8118a9acfc1"
+      },
+      "existingGermanFace": {
+        "file": "data/card-assets/localized/de/rendered/full/onr_v1_318_department-of-truth-enhancement.png",
+        "sha256": "a85b16ee094a15bcfb1e01b439dc9c1b978a38050b11a2fc4e25c4514def70cc"
+      },
+      "en": {
+        "file": "generated-corporation-nodes/onr_v1_318_department-of-truth-enhancement-en-6129996895dad115.png",
+        "sha256": "6129996895dad115a3a8c890b24fab8a18b6438eb653debb06a7e66b6b6acd96",
+        "layout": {
+          "ruleFont": 36,
+          "titleFont": 38,
+          "typeFont": 33,
+          "bottom": 835.4799999999999,
+          "limit": 977,
+          "lineCount": 4
+        }
+      }
+    },
+    {
+      "cardId": 531,
+      "printingId": "onr_v1_319_disinfectant-inc",
+      "sourceSetId": "originalset-v1",
+      "collectorNumber": "319",
+      "title": {
+        "en": "Disinfectant, Inc.",
+        "de": "Desinfektion AG"
+      },
+      "printedSpecSHA256": "18769791b97df7a4edf42a8cf990c46a23424902826927b7210acbfe789037c4",
+      "rulesTextSHA256": "b26a3d9bf1c69f2f7fcb4a436ebcf83d7c4345ba9902c1a753a0f1c9579c0de1",
+      "subtypes": [],
+      "frame": {
+        "id": "maintenance-window-node-v1"
+      },
+      "unique": false,
+      "typeLabel": "Node",
+      "header": {
+        "rezCost": 0,
+        "trashCost": 4
+      },
+      "artwork": {
+        "file": "data/card-assets/localized/de/art/onr_v1_319_disinfectant-inc.png",
+        "sha256": "74b7f351d7f0f1ca66eee24d169cb5e41155dcc52e0586bc902c3c41385b5b8e"
+      },
+      "existingGermanFace": {
+        "file": "data/card-assets/localized/de/rendered/full/onr_v1_319_disinfectant-inc.png",
+        "sha256": "591d64bd5dc03549a316cc2c23e48eb40995cb261875f773c42dfe4a7bddf801"
+      },
+      "en": {
+        "file": "generated-corporation-nodes/onr_v1_319_disinfectant-inc-en-13795e5d23a27563.png",
+        "sha256": "13795e5d23a2756346aff6d92c73933cf3c691cddf3297bb2eb5daf0886f8877",
+        "layout": {
+          "ruleFont": 36,
+          "titleFont": 57,
+          "typeFont": 33,
+          "bottom": 791.1999999999999,
+          "limit": 977,
+          "lineCount": 3
+        }
+      }
+    },
+    {
+      "cardId": 532,
+      "printingId": "onr_v1_320_encoder-inc",
+      "sourceSetId": "originalset-v1",
+      "collectorNumber": "320",
+      "title": {
+        "en": "Encoder, Inc.",
+        "de": "Encoder AG"
+      },
+      "printedSpecSHA256": "8b61f5e7b39de4f5fe76bc95e6f3986743826cb15b06488e09c9f2961114d146",
+      "rulesTextSHA256": "20f697ea973829ee7bf8ed9b9a7efb22d1df12b8e0a7b0cd9dfc16180cadcb3e",
+      "subtypes": [],
+      "frame": {
+        "id": "maintenance-window-node-v1"
+      },
+      "unique": false,
+      "typeLabel": "Node",
+      "header": {
+        "rezCost": 0,
+        "trashCost": 1
+      },
+      "artwork": {
+        "file": "data/card-assets/localized/de/art/onr_v1_320_encoder-inc.png",
+        "sha256": "4bf2edb058e713531810d4396ef9f07d2c198fec2a165ac4d87313b644d8ae27"
+      },
+      "existingGermanFace": {
+        "file": "data/card-assets/localized/de/rendered/full/onr_v1_320_encoder-inc.png",
+        "sha256": "94c0113ee1b942fec098f6bfe23484f0764c41566e578453f864e0c76a63277e"
+      },
+      "en": {
+        "file": "generated-corporation-nodes/onr_v1_320_encoder-inc-en-a9c77f4999682046.png",
+        "sha256": "a9c77f4999682046190431336672195ecd734f6f6c64fee0b30178e5e39e3f29",
+        "layout": {
+          "ruleFont": 36,
+          "titleFont": 57,
+          "typeFont": 33,
+          "bottom": 879.7599999999999,
+          "limit": 977,
+          "lineCount": 5
+        }
+      }
+    },
+    {
+      "cardId": 533,
+      "printingId": "onr_v1_321_esa-contract",
+      "sourceSetId": "originalset-v1",
+      "collectorNumber": "321",
+      "title": {
+        "en": "ESA Contract",
+        "de": "ESA-Vertrag"
+      },
+      "printedSpecSHA256": "8d26358de8bedd33e45cfe43c4d8698259c7c0d263ff9a47a58e5a65382282bb",
+      "rulesTextSHA256": "0e88a9e77587962228ade3a311310c97613e43f102f37eb5e925ce9a2a8c894f",
+      "subtypes": [],
+      "frame": {
+        "id": "maintenance-window-node-v1"
+      },
+      "unique": false,
+      "typeLabel": "Node",
+      "header": {
+        "rezCost": 0,
+        "trashCost": 3
+      },
+      "artwork": {
+        "file": "data/card-assets/localized/de/art/onr_v1_321_esa-contract.png",
+        "sha256": "643380f0afb7beafecc5cc3d2f99c6997795bff2c0874ad71a90d4477a26ec03"
+      },
+      "existingGermanFace": {
+        "file": "data/card-assets/localized/de/rendered/full/onr_v1_321_esa-contract.png",
+        "sha256": "93ec5b6e9fea38584ff836808ffb23efef4936624b186437b257cdec766a9a06"
+      },
+      "en": {
+        "file": "generated-corporation-nodes/onr_v1_321_esa-contract-en-124963c79f61eff4.png",
+        "sha256": "124963c79f61eff47b0a0ab3e85f8845d93a0e9114fe9989255fb4c97248e953",
+        "layout": {
+          "ruleFont": 36,
+          "titleFont": 57,
+          "typeFont": 33,
+          "bottom": 702.64,
+          "limit": 977,
+          "lineCount": 1
+        }
+      }
+    },
+    {
+      "cardId": 534,
+      "printingId": "onr_v1_322_euromarket-consortium",
+      "sourceSetId": "originalset-v1",
+      "collectorNumber": "322",
+      "title": {
+        "en": "Euromarket Consortium",
+        "de": "Euromarkt-Konsortium"
+      },
+      "printedSpecSHA256": "8b7a7b53eab8f0cd65c71de7a483a99d9a38db91b1b97d41d84eb720edb39653",
+      "rulesTextSHA256": "2e7cf3a0a178e94c93cfa86e23ed72b11bb10b5f0ef19e07e6355c2ff122e511",
+      "subtypes": [],
+      "frame": {
+        "id": "maintenance-window-node-v1"
+      },
+      "unique": false,
+      "typeLabel": "Node",
+      "header": {
+        "rezCost": 2,
+        "trashCost": 4
+      },
+      "artwork": {
+        "file": "data/card-assets/localized/de/art/onr_v1_322_euromarket-consortium.png",
+        "sha256": "f2a9b4598303a8d350a0fa169507cb9586c1988b4dcba6d1a70f74cbd8e33b99"
+      },
+      "existingGermanFace": {
+        "file": "data/card-assets/localized/de/rendered/full/onr_v1_322_euromarket-consortium.png",
+        "sha256": "c4d6b7735ac0513a1a26071953ce4b6d671c906d24dcb32b9cb578d93369791c"
+      },
+      "en": {
+        "file": "generated-corporation-nodes/onr_v1_322_euromarket-consortium-en-8392150956bbb4c9.png",
+        "sha256": "8392150956bbb4c907a9dba6de847b4a4ec7f05a247d63ddd0f5d50b03528eb6",
+        "layout": {
+          "ruleFont": 36,
+          "titleFont": 52.5,
+          "typeFont": 33,
+          "bottom": 746.92,
+          "limit": 977,
+          "lineCount": 2
+        }
+      }
+    },
+    {
+      "cardId": 535,
+      "printingId": "onr_v1_323_experimental-ai",
+      "sourceSetId": "originalset-v1",
+      "collectorNumber": "323",
+      "title": {
+        "en": "Experimental AI",
+        "de": "Experimentelle KI"
+      },
+      "printedSpecSHA256": "d5db82bef84dac39bf0fe1de66cf555677d18fb776bae835f3b76d14bdd4b271",
+      "rulesTextSHA256": "863040cd7be8a8423eefc198c99c0c012502c1361579cf2f5fea0ddbe9c9b14d",
+      "subtypes": ["ai", "ambush"],
+      "frame": {
+        "id": "maintenance-window-node-v1"
+      },
+      "unique": false,
+      "typeLabel": "Node – AI / Ambush",
+      "header": {
+        "rezCost": 2,
+        "trashCost": 0
+      },
+      "artwork": {
+        "file": "data/card-assets/localized/de/art/onr_v1_323_experimental-ai.png",
+        "sha256": "0980a8136d83ce8702fb309931a099a8579cfc13021f1dfe4237f272a8eec39c"
+      },
+      "existingGermanFace": {
+        "file": "data/card-assets/localized/de/rendered/full/onr_v1_323_experimental-ai.png",
+        "sha256": "c32f815cbcedcf74c130fc9f707834b7b6347ab1fdccd27e62bccd7b99eca7b8"
+      },
+      "en": {
+        "file": "generated-corporation-nodes/onr_v1_323_experimental-ai-en-fa1d321515011e9d.png",
+        "sha256": "fa1d321515011e9d2c1dc847d086db8c75bfcfbf184dfb8e61dec6d022babc7d",
+        "layout": {
+          "ruleFont": 36,
+          "titleFont": 57,
+          "typeFont": 33,
+          "bottom": 879.7599999999999,
+          "limit": 977,
+          "lineCount": 5
+        }
+      }
+    },
+    {
+      "cardId": 536,
+      "printingId": "onr_v1_324_fortress-architects",
+      "sourceSetId": "originalset-v1",
+      "collectorNumber": "324",
+      "title": {
+        "en": "Fortress Architects",
+        "de": "Festungsarchitekten"
+      },
+      "printedSpecSHA256": "08bc5f07cbbc87d721628579a38ce0d56e217ffc2fd859fd1cf29f00d731d5a7",
+      "rulesTextSHA256": "f41d17bc24188df732c22e1faf4d61a27bfed35a3c92d5281601a0500a7a91d4",
+      "subtypes": [],
+      "frame": {
+        "id": "maintenance-window-node-v1"
+      },
+      "unique": false,
+      "typeLabel": "Node",
+      "header": {
+        "rezCost": 0,
+        "trashCost": 3
+      },
+      "artwork": {
+        "file": "data/card-assets/localized/de/art/onr_v1_324_fortress-architects.png",
+        "sha256": "a56ba3e1d224fa0a90e1a75d6f1007d5f7175ba49bf611d1627d2421b004ff7a"
+      },
+      "existingGermanFace": {
+        "file": "data/card-assets/localized/de/rendered/full/onr_v1_324_fortress-architects.png",
+        "sha256": "c604d2781aa887b6f26297bcad813dddd4cbf04cd4391e56afce508d23d73a54"
+      },
+      "en": {
+        "file": "generated-corporation-nodes/onr_v1_324_fortress-architects-en-3a45adfa0fc49fcf.png",
+        "sha256": "3a45adfa0fc49fcf29f2b7c9dbdab90a03154707908a189862072d78c18aef88",
+        "layout": {
+          "ruleFont": 36,
+          "titleFont": 57,
+          "typeFont": 33,
+          "bottom": 702.64,
+          "limit": 977,
+          "lineCount": 1
+        }
+      }
+    },
+    {
+      "cardId": 537,
+      "printingId": "onr_v1_325_hacker-tracker-central",
+      "sourceSetId": "originalset-v1",
+      "collectorNumber": "325",
+      "title": {
+        "en": "Hacker Tracker Central",
+        "de": "Hacker-Ortungszentrale"
+      },
+      "printedSpecSHA256": "86d3936ba6a5bf6c6e4de551e4582c8fb8bc49949dbbba9d578fb7b059b59b9e",
+      "rulesTextSHA256": "a70d88f39ca6b5beedc78364d12b8107377c059192ccbaaf1e8b9bdbefc72644",
+      "subtypes": ["asset"],
+      "frame": {
+        "id": "maintenance-window-node-v1"
+      },
+      "unique": false,
+      "typeLabel": "Node – Asset",
+      "header": {
+        "rezCost": 0,
+        "trashCost": 2
+      },
+      "artwork": {
+        "file": "data/card-assets/localized/de/art/onr_v1_325_hacker-tracker-central.png",
+        "sha256": "603254464322c61b523fad07c69b1a6f1e8c139c302cae0b57c5b5dcf75ee5bc"
+      },
+      "existingGermanFace": {
+        "file": "data/card-assets/localized/de/rendered/full/onr_v1_325_hacker-tracker-central.png",
+        "sha256": "f10b2c50ba095269e2eeff6c521b503a1fcb8adf903de5c9df731565cbba1f8d"
+      },
+      "en": {
+        "file": "generated-corporation-nodes/onr_v1_325_hacker-tracker-central-en-d258cbd521f3f59d.png",
+        "sha256": "d258cbd521f3f59d2c8edcd838dce9440e9e17abc3a8313bf422bfa88246b261",
+        "layout": {
+          "ruleFont": 36,
+          "titleFont": 54,
+          "typeFont": 33,
+          "bottom": 968.3199999999998,
+          "limit": 977,
+          "lineCount": 7
+        }
+      }
+    },
+    {
+      "cardId": 538,
+      "printingId": "onr_v1_326_holovid-campaign",
+      "sourceSetId": "originalset-v1",
+      "collectorNumber": "326",
+      "title": {
+        "en": "Holovid Campaign",
+        "de": "Holovid-Kampagne"
+      },
+      "printedSpecSHA256": "6cbbb9022a4205e2d8d23cbe3e612e9b4c32ff8a396afe3dd0fbf9e0cc150e44",
+      "rulesTextSHA256": "f28c4326eecdc791a3209e368ecb2971aa5a5d7c249904ec3d06d4f09465c8f6",
+      "subtypes": ["advertisement"],
+      "frame": {
+        "id": "maintenance-window-node-v1"
+      },
+      "unique": false,
+      "typeLabel": "Node – Advertisement",
+      "header": {
+        "rezCost": 4,
+        "trashCost": 7
+      },
+      "artwork": {
+        "file": "data/card-assets/localized/de/art/onr_v1_326_holovid-campaign.png",
+        "sha256": "dad01b4a042ac49175e1482727a3a37c33cc3ec7306d432aa3ee687ba931e9d4"
+      },
+      "existingGermanFace": {
+        "file": "data/card-assets/localized/de/rendered/full/onr_v1_326_holovid-campaign.png",
+        "sha256": "41afae756b6517ff0756b1db7eeb412b76b88c70ecd6118abfa2bb0935f51b96"
+      },
+      "en": {
+        "file": "generated-corporation-nodes/onr_v1_326_holovid-campaign-en-673b34e010c42de4.png",
+        "sha256": "673b34e010c42de4a0bae7130d0b865fb53288024ceb9a79ff0ac615c6d78cd8",
+        "layout": {
+          "ruleFont": 36,
+          "titleFont": 57,
+          "typeFont": 33,
+          "bottom": 924.0399999999998,
+          "limit": 977,
+          "lineCount": 6
+        }
+      }
+    },
+    {
+      "cardId": 539,
+      "printingId": "onr_v1_327_i-got-a-rock",
+      "sourceSetId": "originalset-v1",
+      "collectorNumber": "327",
+      "title": {
+        "en": "I Got a Rock",
+        "de": "Ich hab einen Stein"
+      },
+      "printedSpecSHA256": "3a8b692e2e44e612b599907ad40c13f617b11387f8b6be12c642ec7caf1d6925",
+      "rulesTextSHA256": "f7b568873e01e857e2a2e032d95907c81584ba65e2d2d8270049972a74079c40",
+      "subtypes": ["black ops"],
+      "frame": {
+        "id": "maintenance-window-node-v1"
+      },
+      "unique": false,
+      "typeLabel": "Node – Black Ops",
+      "header": {
+        "rezCost": 3,
+        "trashCost": 2
+      },
+      "artwork": {
+        "file": "data/card-assets/localized/de/art/onr_v1_327_i-got-a-rock.png",
+        "sha256": "eb5c525ad0b389a57b08bf6ebbb943d7eed6d983de2cb008154f48eba8687f55"
+      },
+      "existingGermanFace": {
+        "file": "data/card-assets/localized/de/rendered/full/onr_v1_327_i-got-a-rock.png",
+        "sha256": "4196ee7e9690d91e6cc29dbf5785a8455325f76dd0c3f23435a361926503dbfb"
+      },
+      "en": {
+        "file": "generated-corporation-nodes/onr_v1_327_i-got-a-rock-en-27fc824779d8af21.png",
+        "sha256": "27fc824779d8af21541cc0e6380f8170e8ab3dd740c5fea309f9b84019d76db6",
+        "layout": {
+          "ruleFont": 36,
+          "titleFont": 57,
+          "typeFont": 33,
+          "bottom": 791.1999999999999,
+          "limit": 977,
+          "lineCount": 3
+        }
+      }
+    },
+    {
+      "cardId": 540,
+      "printingId": "onr_v1_328_information-laundering",
+      "sourceSetId": "originalset-v1",
+      "collectorNumber": "328",
+      "title": {
+        "en": "Information Laundering",
+        "de": "Informationswäsche"
+      },
+      "printedSpecSHA256": "d6932bbb7cb0bbc37345060e845a59c6a2bbf2f59085293738eb4ed30fa32337",
+      "rulesTextSHA256": "9aec9d57f409078f6838ec90daab3d1fb26523c52e511b34049129b58c2cbcef",
+      "subtypes": ["transactions"],
+      "frame": {
+        "id": "maintenance-window-node-v1"
+      },
+      "unique": false,
+      "typeLabel": "Node – Transactions",
+      "header": {
+        "rezCost": 0,
+        "trashCost": 1
+      },
+      "artwork": {
+        "file": "data/card-assets/localized/de/art/onr_v1_328_information-laundering.png",
+        "sha256": "dee1eb7e709fc544171270a036ae5131fb518d8e3f019be1684a177e6ab64925"
+      },
+      "existingGermanFace": {
+        "file": "data/card-assets/localized/de/rendered/full/onr_v1_328_information-laundering.png",
+        "sha256": "a020f4818b84a776ea286dcaab8408cbe8925dd32928cb817bb2c5263669a193"
+      },
+      "en": {
+        "file": "generated-corporation-nodes/onr_v1_328_information-laundering-en-ccbcb3ddc8c3cb63.png",
+        "sha256": "ccbcb3ddc8c3cb6385a76cf9f8c81cdc28144a7414606e0c3a9717d87707dbd7",
+        "layout": {
+          "ruleFont": 36,
+          "titleFont": 53,
+          "typeFont": 33,
+          "bottom": 924.0399999999998,
+          "limit": 977,
+          "lineCount": 6
+        }
+      }
+    },
+    {
+      "cardId": 541,
+      "printingId": "onr_v1_329_investment-firm",
+      "sourceSetId": "originalset-v1",
+      "collectorNumber": "329",
+      "title": {
+        "en": "Investment Firm",
+        "de": "Investmentgesellschaft"
+      },
+      "printedSpecSHA256": "a34359c168e14cb38e7f92b5bebfd87abb0c1254fea92c2476e0e63d72b3bc8b",
+      "rulesTextSHA256": "3372f7f04353b91ae177fbb5250072ed6ac23c4f1465e1d34e200e316d78b27d",
+      "subtypes": ["transactions"],
+      "frame": {
+        "id": "maintenance-window-node-v1"
+      },
+      "unique": false,
+      "typeLabel": "Node – Transactions",
+      "header": {
+        "rezCost": 1,
+        "trashCost": 2
+      },
+      "artwork": {
+        "file": "data/card-assets/localized/de/art/onr_v1_329_investment-firm.png",
+        "sha256": "87f24deba21adb36b1c088f86a317ebb143406c67cf6db545b41cc54008b8b4b"
+      },
+      "existingGermanFace": {
+        "file": "data/card-assets/localized/de/rendered/full/onr_v1_329_investment-firm.png",
+        "sha256": "d846ebd435335169a58fe01ed0648806bda0825ff7a1bc2b4f8a0c73928938c8"
+      },
+      "en": {
+        "file": "generated-corporation-nodes/onr_v1_329_investment-firm-en-20ff59ccc4da5b36.png",
+        "sha256": "20ff59ccc4da5b369f6da9d0e5372505fcdcd6944c0d81602f29077cff63015f",
+        "layout": {
+          "ruleFont": 32,
+          "titleFont": 57,
+          "typeFont": 33,
+          "bottom": 973.2,
+          "limit": 977,
+          "lineCount": 8
+        }
+      }
+    },
+    {
+      "cardId": 542,
+      "printingId": "onr_v1_330_krumz",
+      "sourceSetId": "originalset-v1",
+      "collectorNumber": "330",
+      "title": {
+        "en": "Krumz",
+        "de": "Krumz"
+      },
+      "printedSpecSHA256": "b2416e725e1ab8bdf13bf63ac8b7c27f03de6175d23781a285f6cbbf2af9d9b1",
+      "rulesTextSHA256": "9660e2cb9a957c7d3dd7bfdd824c577906a32461a4d10f50036df543acd84eed",
+      "subtypes": ["ai"],
+      "frame": {
+        "id": "maintenance-window-node-v1"
+      },
+      "unique": false,
+      "typeLabel": "Node – AI",
+      "header": {
+        "rezCost": 0,
+        "trashCost": 2
+      },
+      "artwork": {
+        "file": "data/card-assets/localized/de/art/onr_v1_330_krumz.png",
+        "sha256": "d7c4d9da1004ad239affe5d01072308a1ef1a407a1a0f01c05e6e16ff4f4f4a7"
+      },
+      "existingGermanFace": {
+        "file": "data/card-assets/localized/de/rendered/full/onr_v1_330_krumz.png",
+        "sha256": "4fd0e6ba243b8a653d7017c59357bbfa2d409154c7e19fa57a6579792569fc6a"
+      },
+      "en": {
+        "file": "generated-corporation-nodes/onr_v1_330_krumz-en-e7efff22d56ea1fe.png",
+        "sha256": "e7efff22d56ea1fe31c4bf0f24388ee8092ccd54d0a02fd497e9e3e4936189c1",
+        "layout": {
+          "ruleFont": 36,
+          "titleFont": 57,
+          "typeFont": 33,
+          "bottom": 879.7599999999999,
+          "limit": 977,
+          "lineCount": 5
+        }
+      }
+    },
+    {
+      "cardId": 543,
+      "printingId": "onr_v1_331_nevinyrral",
+      "sourceSetId": "originalset-v1",
+      "collectorNumber": "331",
+      "title": {
+        "en": "Nevinyrral",
+        "de": "Nevinyrral"
+      },
+      "printedSpecSHA256": "8c3277467c8ce363fd438ed075a923a555a6c40f19b9609d1c8739b461603b8c",
+      "rulesTextSHA256": "7b5925c2415f35ceb0cdb0bbe35fb433d1a2ae11f3964ae99a98d546f8c1c433",
+      "subtypes": ["ai", "unique"],
+      "frame": {
+        "id": "maintenance-window-node-v1"
+      },
+      "unique": true,
+      "typeLabel": "Node – AI / Unique",
+      "header": {
+        "rezCost": 3,
+        "trashCost": 5
+      },
+      "artwork": {
+        "file": "data/card-assets/localized/de/art/onr_v1_331_nevinyrral.png",
+        "sha256": "35666f6e18d24f6c28e0a20f25812bdb9d8012960c5641ba5fe9b6c8c85f951c"
+      },
+      "existingGermanFace": {
+        "file": "data/card-assets/localized/de/rendered/full/onr_v1_331_nevinyrral.png",
+        "sha256": "e7ae4fa1e9dd0c239aa89a031e1df426447d1c888a89d5a77a7bf8ed9b58e7c6"
+      },
+      "en": {
+        "file": "generated-corporation-nodes/onr_v1_331_nevinyrral-en-1de3ae18b98db07e.png",
+        "sha256": "1de3ae18b98db07eaae54d043fb328a1473baceb877272d4583c16bd5a5479c9",
+        "layout": {
+          "ruleFont": 36,
+          "titleFont": 57,
+          "typeFont": 33,
+          "bottom": 791.1999999999999,
+          "limit": 977,
+          "lineCount": 3
+        }
+      }
+    },
+    {
+      "cardId": 544,
+      "printingId": "onr_v1_332_newsgroup-taunting",
+      "sourceSetId": "originalset-v1",
+      "collectorNumber": "332",
+      "title": {
+        "en": "Newsgroup Taunting",
+        "de": "Newsgroup-Provokation"
+      },
+      "printedSpecSHA256": "99bb8d92ccc4fba831f6a9b17925d82ee5920ed31a0c052afd6014f4c25692fb",
+      "rulesTextSHA256": "d9b711e7bc3ffe334c18a266ffe94d6907a6ff26e2590e3be75066d1f36ae59f",
+      "subtypes": [],
+      "frame": {
+        "id": "maintenance-window-node-v1"
+      },
+      "unique": false,
+      "typeLabel": "Node",
+      "header": {
+        "rezCost": 1,
+        "trashCost": 0
+      },
+      "artwork": {
+        "file": "data/card-assets/localized/de/art/onr_v1_332_newsgroup-taunting.png",
+        "sha256": "08a4b559e4519ced25a62ae3b46ac5240813db54c7ba4c2a76df6f073132999a"
+      },
+      "existingGermanFace": {
+        "file": "data/card-assets/localized/de/rendered/full/onr_v1_332_newsgroup-taunting.png",
+        "sha256": "505ef0dfbbb08ff1f7bd4ca7fe932dd959a124843d3869c911bfc95a5a07a71d"
+      },
+      "en": {
+        "file": "generated-corporation-nodes/onr_v1_332_newsgroup-taunting-en-a0b919a35ebfc25e.png",
+        "sha256": "a0b919a35ebfc25e85ebbf3d23b751b5f29f8a9bd06bdac33c71f44d2211899d",
+        "layout": {
+          "ruleFont": 36,
+          "titleFont": 57,
+          "typeFont": 33,
+          "bottom": 791.1999999999999,
+          "limit": 977,
+          "lineCount": 3
+        }
+      }
+    },
+    {
+      "cardId": 545,
+      "printingId": "onr_v1_333_omniscience-foundation",
+      "sourceSetId": "originalset-v1",
+      "collectorNumber": "333",
+      "title": {
+        "en": "Omniscience Foundation",
+        "de": "Allwissenheitsstiftung"
+      },
+      "printedSpecSHA256": "75a183f6a73ab4c621257f6f11baca1d87d4346e1fe100ebdf33b526d91f2a15",
+      "rulesTextSHA256": "21ca11b5a886eeee27a2e0e37e959ae0b5677da1b29e421c67e48b4a1245ba54",
+      "subtypes": ["gray ops"],
+      "frame": {
+        "id": "maintenance-window-node-v1"
+      },
+      "unique": false,
+      "typeLabel": "Node – Gray Ops",
+      "header": {
+        "rezCost": 0,
+        "trashCost": 1
+      },
+      "artwork": {
+        "file": "data/card-assets/localized/de/art/onr_v1_333_omniscience-foundation.png",
+        "sha256": "c21b5665d440356bbe0d2492a7d575a81ab4af07427915cacd42be466a6af538"
+      },
+      "existingGermanFace": {
+        "file": "data/card-assets/localized/de/rendered/full/onr_v1_333_omniscience-foundation.png",
+        "sha256": "a6bcd230ec5104b9c4bf4bc57f95b670847a167bee365e1e9b2784e7c3dc8a40"
+      },
+      "en": {
+        "file": "generated-corporation-nodes/onr_v1_333_omniscience-foundation-en-12e21a7cad03323b.png",
+        "sha256": "12e21a7cad03323b64e8f612cea7cac07eafc2d51d7571000aa490ba7ef7e637",
+        "layout": {
+          "ruleFont": 36,
+          "titleFont": 50.5,
+          "typeFont": 33,
+          "bottom": 791.1999999999999,
+          "limit": 977,
+          "lineCount": 3
+        }
+      }
+    },
+    {
+      "cardId": 546,
+      "printingId": "onr_v1_334_pacifica-regional-ai",
+      "sourceSetId": "originalset-v1",
+      "collectorNumber": "334",
+      "title": {
+        "en": "Pacifica Regional AI",
+        "de": "Pacifica-Regional-KI"
+      },
+      "printedSpecSHA256": "ec4332ec3495efcc0ad508b64a3c2d5e1f7a69964a31474f7c6615d226987004",
+      "rulesTextSHA256": "5bf275c4c8f6e633f8b8857508ab4ab14cbb53c4460cdb2ed33d49b96286d0f1",
+      "subtypes": ["ai"],
+      "frame": {
+        "id": "maintenance-window-node-v1"
+      },
+      "unique": false,
+      "typeLabel": "Node – AI",
+      "header": {
+        "rezCost": 0,
+        "trashCost": 0
+      },
+      "artwork": {
+        "file": "data/card-assets/localized/de/art/onr_v1_334_pacifica-regional-ai.png",
+        "sha256": "e5a4df03b793f17fa2118dee5bf10d7e69aef29f41226b1a8345caa7bc32cb80"
+      },
+      "existingGermanFace": {
+        "file": "data/card-assets/localized/de/rendered/full/onr_v1_334_pacifica-regional-ai.png",
+        "sha256": "9a9697f654dbe732de873ca681f977d44678f8838d8e78dc32ed715fc25be4c4"
+      },
+      "en": {
+        "file": "generated-corporation-nodes/onr_v1_334_pacifica-regional-ai-en-4c7a1db44bc680d9.png",
+        "sha256": "4c7a1db44bc680d947062eb4806253c8bdb6b1f9f33946c0f952cdb26f2fc1d0",
+        "layout": {
+          "ruleFont": 36,
+          "titleFont": 57,
+          "typeFont": 33,
+          "bottom": 879.7599999999999,
+          "limit": 977,
+          "lineCount": 5
+        }
+      }
+    },
+    {
+      "cardId": 547,
+      "printingId": "onr_v1_335_remote-facility",
+      "sourceSetId": "originalset-v1",
+      "collectorNumber": "335",
+      "title": {
+        "en": "Remote Facility",
+        "de": "Außenanlage"
+      },
+      "printedSpecSHA256": "2b361677381f0ca5ed43a532a0d60c00b71c5cddf3b17ca0bb7cbf06386cf5d4",
+      "rulesTextSHA256": "5c70137601a7e5a003b264e306ffbc11ff020977722b99b04f6cf94280e1949e",
+      "subtypes": ["asset"],
+      "frame": {
+        "id": "maintenance-window-node-v1"
+      },
+      "unique": false,
+      "typeLabel": "Node – Asset",
+      "header": {
+        "rezCost": 5,
+        "trashCost": 1
+      },
+      "artwork": {
+        "file": "data/card-assets/localized/de/art/onr_v1_335_remote-facility.png",
+        "sha256": "755d5945b42afa2eb3b4a7fa7a46b6ec0c5e5298553fc4814e4326ad411732a0"
+      },
+      "existingGermanFace": {
+        "file": "data/card-assets/localized/de/rendered/full/onr_v1_335_remote-facility.png",
+        "sha256": "90edc4019b0d826db0a6f5373b72e0e117e700dc6410b6b9cecf2d66e6eec255"
+      },
+      "en": {
+        "file": "generated-corporation-nodes/onr_v1_335_remote-facility-en-a22fb8e595bbfc3d.png",
+        "sha256": "a22fb8e595bbfc3d6efe832ca962a7bdd6838296fb4ce13f152d8a7b5c5cd352",
+        "layout": {
+          "ruleFont": 36,
+          "titleFont": 57,
+          "typeFont": 33,
+          "bottom": 702.64,
+          "limit": 977,
+          "lineCount": 1
+        }
+      }
+    },
+    {
+      "cardId": 548,
+      "printingId": "onr_v1_336_rescheduler",
+      "sourceSetId": "originalset-v1",
+      "collectorNumber": "336",
+      "title": {
+        "en": "Rescheduler",
+        "de": "Terminplaner"
+      },
+      "printedSpecSHA256": "c536e04956c510f87219c917f076638f27a079b2b5d684d99a6acc0964aefd06",
+      "rulesTextSHA256": "bd82a5f29d30c6c2529c6edfd158be4aa74a0a714ee9b7cbcc36537678e76f86",
+      "subtypes": ["gray ops"],
+      "frame": {
+        "id": "maintenance-window-node-v1"
+      },
+      "unique": false,
+      "typeLabel": "Node – Gray Ops",
+      "header": {
+        "rezCost": 0,
+        "trashCost": 3
+      },
+      "artwork": {
+        "file": "data/card-assets/localized/de/art/onr_v1_336_rescheduler.png",
+        "sha256": "99791f21cd0055f6dd704ffb4ae47cb54324d9ee8f0c44c601013b4c841fedbc"
+      },
+      "existingGermanFace": {
+        "file": "data/card-assets/localized/de/rendered/full/onr_v1_336_rescheduler.png",
+        "sha256": "a8ad7b524baf92b568ba6173c9ec4eda03af55749f3c686167ca2fe29ef62339"
+      },
+      "en": {
+        "file": "generated-corporation-nodes/onr_v1_336_rescheduler-en-ee1dd8480a61290c.png",
+        "sha256": "ee1dd8480a61290c7ea72cbff7164abbd23f524951a826c9f6763e1d4dd289c9",
+        "layout": {
+          "ruleFont": 36,
+          "titleFont": 57,
+          "typeFont": 33,
+          "bottom": 835.4799999999999,
+          "limit": 977,
+          "lineCount": 4
+        }
+      }
+    },
+    {
+      "cardId": 549,
+      "printingId": "onr_v1_337_rockerboy-promotion",
+      "sourceSetId": "originalset-v1",
+      "collectorNumber": "337",
+      "title": {
+        "en": "Rockerboy Promotion",
+        "de": "Rockerboy-Promotion"
+      },
+      "printedSpecSHA256": "e07dea19915fcecacb63aa59e8476f08ccd70ef45c4e8268b63c2012126f4384",
+      "rulesTextSHA256": "62612dd9803366b54630a813395da8856fd7960fffcd9b51220e6852ee9db41e",
+      "subtypes": ["advertisement"],
+      "frame": {
+        "id": "maintenance-window-node-v1"
+      },
+      "unique": false,
+      "typeLabel": "Node – Advertisement",
+      "header": {
+        "rezCost": 4,
+        "trashCost": 3
+      },
+      "artwork": {
+        "file": "data/card-assets/localized/de/art/onr_v1_337_rockerboy-promotion.png",
+        "sha256": "f80505e34ceec4fc52e7ae16a5d85625f06825a6edd656bc2dd66afc39b79651"
+      },
+      "existingGermanFace": {
+        "file": "data/card-assets/localized/de/rendered/full/onr_v1_337_rockerboy-promotion.png",
+        "sha256": "6384210ee279be823aacd0280bd1dda9b035facb740f2c786625d580414202c0"
+      },
+      "en": {
+        "file": "generated-corporation-nodes/onr_v1_337_rockerboy-promotion-en-776878a211ee3671.png",
+        "sha256": "776878a211ee367121e40fe6c89b9933c729795637ecb475e65abded21812b1a",
+        "layout": {
+          "ruleFont": 36,
+          "titleFont": 57,
+          "typeFont": 33,
+          "bottom": 924.0399999999998,
+          "limit": 977,
+          "lineCount": 6
+        }
+      }
+    },
+    {
+      "cardId": 550,
+      "printingId": "onr_v1_338_rustbelt-hq-branch",
+      "sourceSetId": "originalset-v1",
+      "collectorNumber": "338",
+      "title": {
+        "en": "Rustbelt HQ Branch",
+        "de": "Rustbelt-HQ-Niederlassung"
+      },
+      "printedSpecSHA256": "f68214d8c938d2d737e5f075716fb4e6b56ecb9972139360321860f6dabb0c00",
+      "rulesTextSHA256": "8cc89c260b6444965bc72f6b3ee4210409b16bff3cc36fd1ab209a5f19ecdb53",
+      "subtypes": ["asset"],
+      "frame": {
+        "id": "maintenance-window-node-v1"
+      },
+      "unique": false,
+      "typeLabel": "Node – Asset",
+      "header": {
+        "rezCost": 0,
+        "trashCost": 2
+      },
+      "artwork": {
+        "file": "data/card-assets/localized/de/art/onr_v1_338_rustbelt-hq-branch.png",
+        "sha256": "4d12be3c6cf79bb0f466eafdc566df3220fcdf56c9d19cd745c19a460cf35724"
+      },
+      "existingGermanFace": {
+        "file": "data/card-assets/localized/de/rendered/full/onr_v1_338_rustbelt-hq-branch.png",
+        "sha256": "3352e2e1fc7447ffe50d94c779e2e302e2871fae88d8cfdce9446435db007fbd"
+      },
+      "en": {
+        "file": "generated-corporation-nodes/onr_v1_338_rustbelt-hq-branch-en-b4e687d020b88ccb.png",
+        "sha256": "b4e687d020b88ccb68507633efccc14af5192d64ada42b72d0b9ed93d7770a08",
+        "layout": {
+          "ruleFont": 36,
+          "titleFont": 57,
+          "typeFont": 33,
+          "bottom": 702.64,
+          "limit": 977,
+          "lineCount": 1
+        }
+      }
+    },
+    {
+      "cardId": 551,
+      "printingId": "onr_v1_339_schlaghund",
+      "sourceSetId": "originalset-v1",
+      "collectorNumber": "339",
+      "title": {
+        "en": "Schlaghund",
+        "de": "Schlaghund"
+      },
+      "printedSpecSHA256": "ea3e4deaeb80ab9240448ae1d148863d2bcff49ba394662db578190b0012cdbb",
+      "rulesTextSHA256": "f18d4ff8c9aee92a02e0b9d64b53fa6fcffa62d82cdc447aa2b4208700c7c58c",
+      "subtypes": ["black ops", "random"],
+      "frame": {
+        "id": "maintenance-window-node-v1"
+      },
+      "unique": false,
+      "typeLabel": "Node – Black Ops / Random",
+      "header": {
+        "rezCost": 2,
+        "trashCost": 4
+      },
+      "artwork": {
+        "file": "data/card-assets/localized/de/art/onr_v1_339_schlaghund.png",
+        "sha256": "48d4414f06e8c06ff22a7264349c8379562394b68f8a84826ecefb24bc129bea"
+      },
+      "existingGermanFace": {
+        "file": "data/card-assets/localized/de/rendered/full/onr_v1_339_schlaghund.png",
+        "sha256": "e42ecd3818417a6df6e7794b561d3c699eaac435a4de9dc065ea727049c59ac3"
+      },
+      "en": {
+        "file": "generated-corporation-nodes/onr_v1_339_schlaghund-en-986c45d3d7634c8a.png",
+        "sha256": "986c45d3d7634c8aa671e3a5c8e338d37e6915204777ef2d4f932b1f34af0326",
+        "layout": {
+          "ruleFont": 36,
+          "titleFont": 57,
+          "typeFont": 33,
+          "bottom": 835.4799999999999,
+          "limit": 977,
+          "lineCount": 4
+        }
+      }
+    },
+    {
+      "cardId": 552,
+      "printingId": "onr_v1_340_setup",
+      "sourceSetId": "originalset-v1",
+      "collectorNumber": "340",
+      "title": {
+        "en": "Setup!",
+        "de": "Abgekartetes Spiel!"
+      },
+      "printedSpecSHA256": "32fd64f6e038b0ddd32ffe1f26fbaf62502cabc7d36c138d5852107a122d4ace",
+      "rulesTextSHA256": "4630ae5956b3cc39d3a07bc45bd27408e5f0be66310aa32b34e88905fcda082c",
+      "subtypes": ["ambush"],
+      "frame": {
+        "id": "maintenance-window-node-v1"
+      },
+      "unique": false,
+      "typeLabel": "Node – Ambush",
+      "header": {
+        "rezCost": 0,
+        "trashCost": 0
+      },
+      "artwork": {
+        "file": "data/card-assets/localized/de/art/onr_v1_340_setup.png",
+        "sha256": "9b7440387a50efe7e48dd08655e0abaef552a3ee4d9fa9b6b97809bfbc8d73ee"
+      },
+      "existingGermanFace": {
+        "file": "data/card-assets/localized/de/rendered/full/onr_v1_340_setup.png",
+        "sha256": "503d4e6177bc005c8f12c8611b5f68e4b6988de82f2a2493914a4d377587173e"
+      },
+      "en": {
+        "file": "generated-corporation-nodes/onr_v1_340_setup-en-8616866b375daac9.png",
+        "sha256": "8616866b375daac987f454f4ee2aec339f90dfdb539cdb76147690161f555cd8",
+        "layout": {
+          "ruleFont": 36,
+          "titleFont": 57,
+          "typeFont": 33,
+          "bottom": 924.0399999999998,
+          "limit": 977,
+          "lineCount": 6
+        }
+      }
+    },
+    {
+      "cardId": 553,
+      "printingId": "onr_v1_341_skalderviken-sa-beta-test-site",
+      "sourceSetId": "originalset-v1",
+      "collectorNumber": "341",
+      "title": {
+        "en": "Skälderviken SA Beta Test Site",
+        "de": "Skälderviken SA – Betatest"
+      },
+      "printedSpecSHA256": "b5a4f6fcd0334a264159e5670a07505abe6aa9c4a4309e961ecac9bf1c832b44",
+      "rulesTextSHA256": "6b86693c8c75f32359fa18b2efe73774c8a2e4ca43cbf09a662f3e20238e9ab1",
+      "subtypes": [],
+      "frame": {
+        "id": "maintenance-window-node-v1"
+      },
+      "unique": false,
+      "typeLabel": "Node",
+      "header": {
+        "rezCost": 0,
+        "trashCost": 2
+      },
+      "artwork": {
+        "file": "data/card-assets/localized/de/art/onr_v1_341_skalderviken-sa-beta-test-site.png",
+        "sha256": "e1178a417d3386ccee2241fa3a03a9cce20078dba4df4bc68695b4846a7d8427"
+      },
+      "existingGermanFace": {
+        "file": "data/card-assets/localized/de/rendered/full/onr_v1_341_skalderviken-sa-beta-test-site.png",
+        "sha256": "5c52b46caed50222ea1f192afa8e994ec2a7b489e4c8457c0a42d5b3c231e7d9"
+      },
+      "en": {
+        "file": "generated-corporation-nodes/onr_v1_341_skalderviken-sa-beta-test-site-en-28217de3843eac0f.png",
+        "sha256": "28217de3843eac0f03d1f5c05ed2debb5833b6e553e9840b1db752452eb437ce",
+        "layout": {
+          "ruleFont": 36,
+          "titleFont": 41.5,
+          "typeFont": 33,
+          "bottom": 746.92,
+          "limit": 977,
+          "lineCount": 2
+        }
+      }
+    },
+    {
+      "cardId": 554,
+      "printingId": "onr_v1_342_solo-squad",
+      "sourceSetId": "originalset-v1",
+      "collectorNumber": "342",
+      "title": {
+        "en": "Solo Squad",
+        "de": "Solo-Trupp"
+      },
+      "printedSpecSHA256": "4f6d208c1b64233a7b8dcc299b3f4c1e19ad51783df1caf0a90a86e79c0639e8",
+      "rulesTextSHA256": "8ee9ecd8e49c9998448270646d1636b35bdeeb6fcf9bc0d53ed525d10f489c88",
+      "subtypes": [],
+      "frame": {
+        "id": "maintenance-window-node-v1"
+      },
+      "unique": false,
+      "typeLabel": "Node",
+      "header": {
+        "rezCost": 0,
+        "trashCost": 3
+      },
+      "artwork": {
+        "file": "data/card-assets/localized/de/art/onr_v1_342_solo-squad.png",
+        "sha256": "396e74cb5bf8e8bbbfd8f9f570fa760864471257029c4a978dc832bbed77cf3b"
+      },
+      "existingGermanFace": {
+        "file": "data/card-assets/localized/de/rendered/full/onr_v1_342_solo-squad.png",
+        "sha256": "831895d8d2b9b9324585cf021dbfed818090d9ecd45926cb6545608f91f855d8"
+      },
+      "en": {
+        "file": "generated-corporation-nodes/onr_v1_342_solo-squad-en-e19a73934d58c400.png",
+        "sha256": "e19a73934d58c400b41c8d8067dff3f33474b3d78a40365f0e147676732ea6d9",
+        "layout": {
+          "ruleFont": 36,
+          "titleFont": 57,
+          "typeFont": 33,
+          "bottom": 746.92,
+          "limit": 977,
+          "lineCount": 2
+        }
+      }
+    },
+    {
+      "cardId": 555,
+      "printingId": "onr_v1_343_south-african-mining-corp",
+      "sourceSetId": "originalset-v1",
+      "collectorNumber": "343",
+      "title": {
+        "en": "South African Mining Corp",
+        "de": "Südafrika-Bergbaukonzern"
+      },
+      "printedSpecSHA256": "259295a4cea3a827ad4b02a901665cc044b3d8e1b316e5c9dfa4373da38fd693",
+      "rulesTextSHA256": "0840a256fe4911d8d059786c3015929edabcea6aa05ae63d1be4605cd8a8ce00",
+      "subtypes": ["transactions"],
+      "frame": {
+        "id": "maintenance-window-node-v1"
+      },
+      "unique": false,
+      "typeLabel": "Node – Transactions",
+      "header": {
+        "rezCost": 0,
+        "trashCost": 1
+      },
+      "artwork": {
+        "file": "data/card-assets/localized/de/art/onr_v1_343_south-african-mining-corp.png",
+        "sha256": "2d23d2f05d655eef9218280b12bfc8e54269383a7ffe15af37fa182b6d8b0ae0"
+      },
+      "existingGermanFace": {
+        "file": "data/card-assets/localized/de/rendered/full/onr_v1_343_south-african-mining-corp.png",
+        "sha256": "7f13ebaadc1b8956aa2e31a70b97fdf245d029a2b6f7301f0b04d4d20516c626"
+      },
+      "en": {
+        "file": "generated-corporation-nodes/onr_v1_343_south-african-mining-corp-en-f773ce095568462c.png",
+        "sha256": "f773ce095568462cae3ea226b96b6c05ca978e57a946fb6df0c9594002e36470",
+        "layout": {
+          "ruleFont": 36,
+          "titleFont": 48,
+          "typeFont": 33,
+          "bottom": 702.64,
+          "limit": 977,
+          "lineCount": 1
+        }
+      }
+    },
+    {
+      "cardId": 556,
+      "printingId": "onr_v1_344_spinn-public-relations",
+      "sourceSetId": "originalset-v1",
+      "collectorNumber": "344",
+      "title": {
+        "en": "Spinn® Public Relations",
+        "de": "Spinn®-PR-Agentur"
+      },
+      "printedSpecSHA256": "dca7ccd6e27552dbba50a1c5ba6f1e354cbffd4c3c2f8773bebcd691c6f6d517",
+      "rulesTextSHA256": "c0057deeb73c612457a2ecf8ed64ce356f61ad37ea37b956d73b266bcb798acf",
+      "subtypes": ["transactions"],
+      "frame": {
+        "id": "maintenance-window-node-v1"
+      },
+      "unique": false,
+      "typeLabel": "Node – Transactions",
+      "header": {
+        "rezCost": 1,
+        "trashCost": 4
+      },
+      "artwork": {
+        "file": "data/card-assets/localized/de/art/onr_v1_344_spinn-public-relations.png",
+        "sha256": "1a324a1cc8a4f2fd22e8364e961d9868527cdfc0d61aab7cad5d703e0d49a549"
+      },
+      "existingGermanFace": {
+        "file": "data/card-assets/localized/de/rendered/full/onr_v1_344_spinn-public-relations.png",
+        "sha256": "05d0e3fedf04a4d89c2088c533f3bf76503ad3ff0436238d15834de905a71c02"
+      },
+      "en": {
+        "file": "generated-corporation-nodes/onr_v1_344_spinn-public-relations-en-0d5d9c7e0ba1fbfd.png",
+        "sha256": "0d5d9c7e0ba1fbfd4abf4ec56ded015390d004a92ad1565dcb43b0ec906c55f1",
+        "layout": {
+          "ruleFont": 36,
+          "titleFont": 51,
+          "typeFont": 33,
+          "bottom": 879.7599999999999,
+          "limit": 977,
+          "lineCount": 5
+        }
+      }
+    },
+    {
+      "cardId": 557,
+      "printingId": "onr_v1_345_trap",
+      "sourceSetId": "originalset-v1",
+      "collectorNumber": "345",
+      "title": {
+        "en": "TRAP!",
+        "de": "FALLE!"
+      },
+      "printedSpecSHA256": "2d9ae6f91d0c71c400c8f6bc3bc330ccd99ee7fe3ca578396e552db3bc3bbae4",
+      "rulesTextSHA256": "188b08b96f5738d3f029fd9cfd19c46fbd8970d9aa7aabda3a7d6a17bf1683c5",
+      "subtypes": ["ambush"],
+      "frame": {
+        "id": "maintenance-window-node-v1"
+      },
+      "unique": false,
+      "typeLabel": "Node – Ambush",
+      "header": {
+        "rezCost": 0,
+        "trashCost": 0
+      },
+      "artwork": {
+        "file": "data/card-assets/localized/de/art/onr_v1_345_trap.png",
+        "sha256": "e82aae66d279908cbfadff755e2072921a3193726f67461d47278ef094308fed"
+      },
+      "existingGermanFace": {
+        "file": "data/card-assets/localized/de/rendered/full/onr_v1_345_trap.png",
+        "sha256": "e543e76d27e82d486a3d1f49bc178bb9599d8f0a1c7a62df4feafa3ee5dd3114"
+      },
+      "en": {
+        "file": "generated-corporation-nodes/onr_v1_345_trap-en-b5b0fc0c8e9c253a.png",
+        "sha256": "b5b0fc0c8e9c253afb1fbc6e288e46281d9e22045e2647d8228cbb583f72db68",
+        "layout": {
+          "ruleFont": 34.5,
+          "titleFont": 57,
+          "typeFont": 33,
+          "bottom": 954.8899999999996,
+          "limit": 977,
+          "lineCount": 7
+        }
+      }
+    },
+    {
+      "cardId": 558,
+      "printingId": "onr_v1_346_vacant-soulkiller",
+      "sourceSetId": "originalset-v1",
+      "collectorNumber": "346",
+      "title": {
+        "en": "Vacant Soulkiller",
+        "de": "Leerer Seelenkiller"
+      },
+      "printedSpecSHA256": "06af12037076a0cc39c3dc47a0288e8fb5b5be6a56ad306130bdbc95129515ca",
+      "rulesTextSHA256": "a7472a3feeae123af5ca82fca0888e8f164d73398917b3488f34178232a84076",
+      "subtypes": ["ambush"],
+      "frame": {
+        "id": "maintenance-window-node-v1"
+      },
+      "unique": false,
+      "typeLabel": "Node – Ambush",
+      "header": {
+        "rezCost": 2,
+        "trashCost": 0
+      },
+      "artwork": {
+        "file": "data/card-assets/localized/de/art/onr_v1_346_vacant-soulkiller.png",
+        "sha256": "16c90ff2305a51ee82cdf770199554a73662287bc1a8b85992fc6c3adb51aaa6"
+      },
+      "existingGermanFace": {
+        "file": "data/card-assets/localized/de/rendered/full/onr_v1_346_vacant-soulkiller.png",
+        "sha256": "03d35a8d3ef1eb26d93d58580630128d5497cd75e65425a702ce4eb345b1f932"
+      },
+      "en": {
+        "file": "generated-corporation-nodes/onr_v1_346_vacant-soulkiller-en-4376e883153b3983.png",
+        "sha256": "4376e883153b398317775e610ff94ccdfe92c1a46f64e316da755a47a11ed1c7",
+        "layout": {
+          "ruleFont": 36,
+          "titleFont": 57,
+          "typeFont": 33,
+          "bottom": 879.7599999999999,
+          "limit": 977,
+          "lineCount": 5
+        }
+      }
+    },
+    {
+      "cardId": 559,
+      "printingId": "onr_v1_347_vapor-ops",
+      "sourceSetId": "originalset-v1",
+      "collectorNumber": "347",
+      "title": {
+        "en": "Vapor Ops",
+        "de": "Scheinoperationen"
+      },
+      "printedSpecSHA256": "4d2eef0c227a83332a02c11eda15478f74a898e6a6274dcfbc9f588c69eb8bc6",
+      "rulesTextSHA256": "04c54ad89adb52a176748743e07716e9c259f2c447972a065cfae68ba48162da",
+      "subtypes": [],
+      "frame": {
+        "id": "maintenance-window-node-v1"
+      },
+      "unique": false,
+      "typeLabel": "Node",
+      "header": {
+        "rezCost": 0,
+        "trashCost": 1
+      },
+      "artwork": {
+        "file": "data/card-assets/localized/de/art/onr_v1_347_vapor-ops.png",
+        "sha256": "e65cb65755303ab6300d1a8a256d0084e50ced768d80f8acdaf0935b8b96b8fa"
+      },
+      "existingGermanFace": {
+        "file": "data/card-assets/localized/de/rendered/full/onr_v1_347_vapor-ops.png",
+        "sha256": "b8fe6036e6c5eea315fa4494dc56de33062143846448279e3ab339b8223f8aad"
+      },
+      "en": {
+        "file": "generated-corporation-nodes/onr_v1_347_vapor-ops-en-d072d0e82c915c5b.png",
+        "sha256": "d072d0e82c915c5b22516824671e8114c332c1857bf7c056e7b2f536e162ce44",
+        "layout": {
+          "ruleFont": 33,
+          "titleFont": 57,
+          "typeFont": 33,
+          "bottom": 942.4600000000002,
+          "limit": 977,
+          "lineCount": 7
+        }
+      }
+    },
+    {
+      "cardId": 560,
+      "printingId": "onr_v1_348_virus-test-site",
+      "sourceSetId": "originalset-v1",
+      "collectorNumber": "348",
+      "title": {
+        "en": "Virus Test Site",
+        "de": "Virustestgelände"
+      },
+      "printedSpecSHA256": "0ae9b3977e0a92df7392058f355ffa5c53c3db547f6d4af774492420a83f8cc7",
+      "rulesTextSHA256": "2a1c5aef195f43dd263a6d6fb868080202663c80026d97bc982d5c06cbbd3775",
+      "subtypes": ["ambush"],
+      "frame": {
+        "id": "maintenance-window-node-v1"
+      },
+      "unique": false,
+      "typeLabel": "Node – Ambush",
+      "header": {
+        "rezCost": 0,
+        "trashCost": 0
+      },
+      "artwork": {
+        "file": "data/card-assets/localized/de/art/onr_v1_348_virus-test-site.png",
+        "sha256": "7b1888c25e990ed757c7dc0be67aae9de6869b6d264fe708166984002acc24b8"
+      },
+      "existingGermanFace": {
+        "file": "data/card-assets/localized/de/rendered/full/onr_v1_348_virus-test-site.png",
+        "sha256": "51c5c6e984d1cc90977789ffab9d1c0d86ba0754f9e5bca659ccec80314e8005"
+      },
+      "en": {
+        "file": "generated-corporation-nodes/onr_v1_348_virus-test-site-en-9700f43ba6243b59.png",
+        "sha256": "9700f43ba6243b5986217eeb87c2d0b45a88e8739610554f75625e605cc78e2b",
+        "layout": {
+          "ruleFont": 28.5,
+          "titleFont": 57,
+          "typeFont": 33,
+          "bottom": 974.2799999999996,
+          "limit": 977,
+          "lineCount": 9
+        }
+      }
+    },
+    {
+      "cardId": 112,
+      "printingId": "onr_proteus_054_bel-digmo-antibody",
+      "sourceSetId": "proteus",
+      "collectorNumber": "P054",
+      "title": {
+        "en": "Bel-Digmo Antibody",
+        "de": "Bel-Digmo-Antikörper"
+      },
+      "printedSpecSHA256": "d2dcbcccb2f46b32a1aead6071b3f8d95877aa904ec26b3dc0b4d8a4122a21b5",
+      "rulesTextSHA256": "1d3c3805b8c598e0390d5490bd52ef14fbd5123ef8e16c1411cb9cea7d6eeb0c",
+      "subtypes": ["ambush", "node", "virus"],
+      "frame": {
+        "id": "maintenance-window-node-v1"
+      },
+      "unique": false,
+      "typeLabel": "Node – Ambush / Virus",
+      "header": {
+        "rezCost": 0,
+        "trashCost": 0
+      },
+      "artwork": {
+        "file": "data/card-assets/localized/de/art/onr_proteus_054_bel-digmo-antibody.png",
+        "sha256": "1557a6f7e290ef448193a379f7ae7a4b222ccdc535600df470bd2dd3acefb535"
+      },
+      "existingGermanFace": {
+        "file": "data/card-assets/localized/de/rendered/full/onr_proteus_054_bel-digmo-antibody.png",
+        "sha256": "6315b9e832125f469f0b2c439c03447d01d13bdb8639095a42cd823aadc5add0"
+      },
+      "en": {
+        "file": "generated-corporation-nodes/onr_proteus_054_bel-digmo-antibody-en-2dd81cee32255963.png",
+        "sha256": "2dd81cee32255963bac3ef4a2451c94b7dc3294741cc9d253fc72f2c2596efaf",
+        "layout": {
+          "ruleFont": 36,
+          "titleFont": 57,
+          "typeFont": 33,
+          "bottom": 924.0399999999998,
+          "limit": 977,
+          "lineCount": 6
+        }
+      }
+    },
+    {
+      "cardId": 113,
+      "printingId": "onr_proteus_055_cybertech-think-tank",
+      "sourceSetId": "proteus",
+      "collectorNumber": "P055",
+      "title": {
+        "en": "Cybertech Think Tank",
+        "de": "Cybertech-Denkfabrik"
+      },
+      "printedSpecSHA256": "bf3dfc78bb73a1e9b224fa9a667b413ee40b8d44541e66fc3220aa28e274df96",
+      "rulesTextSHA256": "4c52e448cc1129f6b4f15a50c4ee0d0eb35ce9618eeb0e5d43c748e4de15c730",
+      "subtypes": ["asset", "node"],
+      "frame": {
+        "id": "maintenance-window-node-v1"
+      },
+      "unique": false,
+      "typeLabel": "Node – Asset",
+      "header": {
+        "rezCost": 1,
+        "trashCost": 3
+      },
+      "artwork": {
+        "file": "data/card-assets/localized/de/art/onr_proteus_055_cybertech-think-tank.png",
+        "sha256": "33979830470e47f26d7b8c0c381a5e2959646ed658aa93c4397d40b64a7f3517"
+      },
+      "existingGermanFace": {
+        "file": "data/card-assets/localized/de/rendered/full/onr_proteus_055_cybertech-think-tank.png",
+        "sha256": "6873174ea1bafef3ce9b53a47b5370f0f9c87d832b331ccc3677008579dfd22f"
+      },
+      "en": {
+        "file": "generated-corporation-nodes/onr_proteus_055_cybertech-think-tank-en-94556994fd2d7e58.png",
+        "sha256": "94556994fd2d7e58342e933070237fdeff2c97ccacaa2887fac9deb5773f3338",
+        "layout": {
+          "ruleFont": 36,
+          "titleFont": 57,
+          "typeFont": 33,
+          "bottom": 879.7599999999999,
+          "limit": 977,
+          "lineCount": 5
+        }
+      }
+    },
+    {
+      "cardId": 114,
+      "printingId": "onr_proteus_056_department-of-misinformation",
+      "sourceSetId": "proteus",
+      "collectorNumber": "P056",
+      "title": {
+        "en": "Department of Misinformation",
+        "de": "Desinformationsabteilung"
+      },
+      "printedSpecSHA256": "cdb79543208868faa72bd6343905e6667cfd7017e7c31e4d3b5d2caeadbfad38",
+      "rulesTextSHA256": "8494d03c138b94193a5ef44538a4de7a894131ccba8095416996c1be3be8624b",
+      "subtypes": ["asset", "node"],
+      "frame": {
+        "id": "maintenance-window-node-v1"
+      },
+      "unique": false,
+      "typeLabel": "Node – Asset",
+      "header": {
+        "rezCost": 0,
+        "trashCost": 4
+      },
+      "artwork": {
+        "file": "data/card-assets/localized/de/art/onr_proteus_056_department-of-misinformation.png",
+        "sha256": "26d6109dad60635755bb8834ea2617632f494060d9b733c5504516050123f3b0"
+      },
+      "existingGermanFace": {
+        "file": "data/card-assets/localized/de/rendered/full/onr_proteus_056_department-of-misinformation.png",
+        "sha256": "b2cdc4ebb759eae81b395025077add3eef2e016258e5556f34c66660cae01a4a"
+      },
+      "en": {
+        "file": "generated-corporation-nodes/onr_proteus_056_department-of-misinformation-en-3a6fa4c384aa71df.png",
+        "sha256": "3a6fa4c384aa71df5d9463bf11de9e7083c9933671ee8c2bf9659a3ec3921e15",
+        "layout": {
+          "ruleFont": 36,
+          "titleFont": 41.5,
+          "typeFont": 33,
+          "bottom": 879.7599999999999,
+          "limit": 977,
+          "lineCount": 5
+        }
+      }
+    },
+    {
+      "cardId": 115,
+      "printingId": "onr_proteus_057_doppelganger-antibody",
+      "sourceSetId": "proteus",
+      "collectorNumber": "P057",
+      "title": {
+        "en": "Doppelganger Antibody",
+        "de": "Doppelgänger-Antikörper"
+      },
+      "printedSpecSHA256": "7cb1a0622a2438fcb091e4563abca296ed7d5ca87ce8a2b99f79d602699477ab",
+      "rulesTextSHA256": "6186a712a2d6f153de7a1370af6965224ce388c3975915005ae127831fb82603",
+      "subtypes": ["ambush", "node", "virus"],
+      "frame": {
+        "id": "maintenance-window-node-v1"
+      },
+      "unique": false,
+      "typeLabel": "Node – Ambush / Virus",
+      "header": {
+        "rezCost": 0,
+        "trashCost": 0
+      },
+      "artwork": {
+        "file": "data/card-assets/localized/de/art/onr_proteus_057_doppelganger-antibody.png",
+        "sha256": "c4b452c06138031fad988136d0a79e4b587a9b93347761e9bb66010e84a4caa3"
+      },
+      "existingGermanFace": {
+        "file": "data/card-assets/localized/de/rendered/full/onr_proteus_057_doppelganger-antibody.png",
+        "sha256": "b82231fe335f621dfcdb68d6a67dbd1016d28100098f796015886f9dd29ee9b8"
+      },
+      "en": {
+        "file": "generated-corporation-nodes/onr_proteus_057_doppelganger-antibody-en-f718c23bd10577d0.png",
+        "sha256": "f718c23bd10577d0d27539e8c8e384bdb67c8e680067b4cbe5fd1f7afe4893dd",
+        "layout": {
+          "ruleFont": 29.5,
+          "titleFont": 53.5,
+          "typeFont": 33,
+          "bottom": 937.9299999999997,
+          "limit": 977,
+          "lineCount": 11
+        }
+      }
+    },
+    {
+      "cardId": 116,
+      "printingId": "onr_proteus_058_executive-boot-camp",
+      "sourceSetId": "proteus",
+      "collectorNumber": "P058",
+      "title": {
+        "en": "Executive Boot Camp",
+        "de": "Führungskräfte-Drill"
+      },
+      "printedSpecSHA256": "1cdcae8c66f9c1cbdfb12b25fed143c052ce4c8c8ae4123ab36381d45c8e6dcc",
+      "rulesTextSHA256": "f7b2e9980daaf488be3b92f61b5fc5ed58af2df2b223eeba02d62606c12ea695",
+      "subtypes": ["node"],
+      "frame": {
+        "id": "maintenance-window-node-v1"
+      },
+      "unique": false,
+      "typeLabel": "Node",
+      "header": {
+        "rezCost": 0,
+        "trashCost": 2
+      },
+      "artwork": {
+        "file": "data/card-assets/localized/de/art/onr_proteus_058_executive-boot-camp.png",
+        "sha256": "e4fe532e726c8a53e49ed7ab6578af46ea943ffb526498c53ef201720e788a1c"
+      },
+      "existingGermanFace": {
+        "file": "data/card-assets/localized/de/rendered/full/onr_proteus_058_executive-boot-camp.png",
+        "sha256": "b27f188cbfea809117ac70092b19fabc8909a584310525c9ee37155a9690531a"
+      },
+      "en": {
+        "file": "generated-corporation-nodes/onr_proteus_058_executive-boot-camp-en-546caf6bd6f8e1ef.png",
+        "sha256": "546caf6bd6f8e1ef974bca3c7e9750a08c91206edf4fa6fddb026c4fd2eb931c",
+        "layout": {
+          "ruleFont": 36,
+          "titleFont": 57,
+          "typeFont": 33,
+          "bottom": 879.7599999999999,
+          "limit": 977,
+          "lineCount": 5
+        }
+      }
+    },
+    {
+      "cardId": 117,
+      "printingId": "onr_proteus_059_government-contract",
+      "sourceSetId": "proteus",
+      "collectorNumber": "P059",
+      "title": {
+        "en": "Government Contract",
+        "de": "Staatsauftrag"
+      },
+      "printedSpecSHA256": "3c1fa8963937da5b455d3c16738c6251ac67fec804b66995ba419e4761b7e485",
+      "rulesTextSHA256": "cc8686b22c32d2886bf132c58381d081d7a176b0e7544f8a0a9d179e527884fe",
+      "subtypes": ["asset", "node"],
+      "frame": {
+        "id": "maintenance-window-node-v1"
+      },
+      "unique": false,
+      "typeLabel": "Node – Asset",
+      "header": {
+        "rezCost": 2,
+        "trashCost": 2
+      },
+      "artwork": {
+        "file": "data/card-assets/localized/de/art/onr_proteus_059_government-contract.png",
+        "sha256": "fc7a002bd51ebd5c542517862afea29ac6db5b953278bb6a7a44fd69e0a23beb"
+      },
+      "existingGermanFace": {
+        "file": "data/card-assets/localized/de/rendered/full/onr_proteus_059_government-contract.png",
+        "sha256": "8ba29d5070504c6a7098a25915aa86d83a0bd769c051f5c95518e6f31fd1f12a"
+      },
+      "en": {
+        "file": "generated-corporation-nodes/onr_proteus_059_government-contract-en-bbf47fc9dea09958.png",
+        "sha256": "bbf47fc9dea099584955637f2dfcb65a47c681c5f043510e5f699b4295855dfe",
+        "layout": {
+          "ruleFont": 33.5,
+          "titleFont": 57,
+          "typeFont": 33,
+          "bottom": 946.2700000000002,
+          "limit": 977,
+          "lineCount": 7
+        }
+      }
+    },
+    {
+      "cardId": 119,
+      "printingId": "onr_proteus_061_ldl-traffic-analyzers",
+      "sourceSetId": "proteus",
+      "collectorNumber": "P061",
+      "title": {
+        "en": "LDL Traffic Analyzers",
+        "de": "LDL-Verkehrsanalyse"
+      },
+      "printedSpecSHA256": "4a240b58f869001f9b7ae48610d08dff4aece882d9e9cae7de2e1a89d2f30abe",
+      "rulesTextSHA256": "3da81e3563861e24e779f50e3d69f8746777d898c1c46024f2bb7b4212026e2d",
+      "subtypes": ["asset", "node"],
+      "frame": {
+        "id": "maintenance-window-node-v1"
+      },
+      "unique": false,
+      "typeLabel": "Node – Asset",
+      "header": {
+        "rezCost": 0,
+        "trashCost": 4
+      },
+      "artwork": {
+        "file": "data/card-assets/localized/de/art/onr_proteus_061_ldl-traffic-analyzers.png",
+        "sha256": "f302b81c9929e6c66bb1ea1546a0397812ade00991a73c0df1de82a4993edf37"
+      },
+      "existingGermanFace": {
+        "file": "data/card-assets/localized/de/rendered/full/onr_proteus_061_ldl-traffic-analyzers.png",
+        "sha256": "7848242defaf9c1d2b49813d87d80f97ea1cadeeaab5693a6879db86d7e568d3"
+      },
+      "en": {
+        "file": "generated-corporation-nodes/onr_proteus_061_ldl-traffic-analyzers-en-8979d97fcc5a52fe.png",
+        "sha256": "8979d97fcc5a52fe50dac868eb20c7d095a5e945b724931adeb0ecc083231d47",
+        "layout": {
+          "ruleFont": 28.5,
+          "titleFont": 57,
+          "typeFont": 33,
+          "bottom": 974.2799999999996,
+          "limit": 977,
+          "lineCount": 9
+        }
+      }
+    },
+    {
+      "cardId": 126,
+      "printingId": "onr_proteus_068_pattel-antibody",
+      "sourceSetId": "proteus",
+      "collectorNumber": "P068",
+      "title": {
+        "en": "Pattel Antibody",
+        "de": "Pattel-Antikörper"
+      },
+      "printedSpecSHA256": "f0ef9401b9f56593a8bd9777fc1c2ade4d745a6b141755b93030977aec2ffb20",
+      "rulesTextSHA256": "a70bb56377373a01b1f4ff2d34133f577f0930f84cc2bc90a784551a64f54fd2",
+      "subtypes": ["ambush", "node", "virus"],
+      "frame": {
+        "id": "maintenance-window-node-v1"
+      },
+      "unique": false,
+      "typeLabel": "Node – Ambush / Virus",
+      "header": {
+        "rezCost": 0,
+        "trashCost": 0
+      },
+      "artwork": {
+        "file": "data/card-assets/localized/de/art/onr_proteus_068_pattel-antibody.png",
+        "sha256": "74af7ec5979a12f58632a5e1899d4c0274175d6b67e3486a01dc97d80b72fab8"
+      },
+      "existingGermanFace": {
+        "file": "data/card-assets/localized/de/rendered/full/onr_proteus_068_pattel-antibody.png",
+        "sha256": "9a890bf44f0164bd52212042e8284c239949beb02dfdf6ac2d96bfb94f2c4224"
+      },
+      "en": {
+        "file": "generated-corporation-nodes/onr_proteus_068_pattel-antibody-en-e0d01c68183370ef.png",
+        "sha256": "e0d01c68183370efefc07981804b907bdbd5f314615b7ec5501c7f91b87da037",
+        "layout": {
+          "ruleFont": 28.5,
+          "titleFont": 57,
+          "typeFont": 33,
+          "bottom": 974.2799999999996,
+          "limit": 977,
+          "lineCount": 9
+        }
+      }
+    },
+    {
+      "cardId": 132,
+      "printingId": "onr_proteus_074_siren",
+      "sourceSetId": "proteus",
+      "collectorNumber": "P074",
+      "title": {
+        "en": "Siren",
+        "de": "Sirene"
+      },
+      "printedSpecSHA256": "1aac2e9a2a59da405ebe425ae3e0adf7517fc775762464160497ff008f4cfd43",
+      "rulesTextSHA256": "ff2b4979dc4d2f9633fb4ab237e41d1606d51711db98e9458ddc1bfeefde41d2",
+      "subtypes": ["node"],
+      "frame": {
+        "id": "maintenance-window-node-v1"
+      },
+      "unique": false,
+      "typeLabel": "Node",
+      "header": {
+        "rezCost": 3,
+        "trashCost": 0
+      },
+      "artwork": {
+        "file": "data/card-assets/localized/de/art/onr_proteus_074_siren.png",
+        "sha256": "3145c143e5b44a05a9dfb3ac115f75bb163874a67aa0db3520c4e9beb3cacadc"
+      },
+      "existingGermanFace": {
+        "file": "data/card-assets/localized/de/rendered/full/onr_proteus_074_siren.png",
+        "sha256": "465d232e6f915399ae2bdd1a8b0ed3844e16533d27f47ad92fe1aca44dd27719"
+      },
+      "en": {
+        "file": "generated-corporation-nodes/onr_proteus_074_siren-en-6ccb10f86f258459.png",
+        "sha256": "6ccb10f86f25845943998ecb08629c6dfb3455c3fc087aa8401b88bb8d28f7c8",
+        "layout": {
+          "ruleFont": 34,
+          "titleFont": 57,
+          "typeFont": 33,
+          "bottom": 951.0800000000003,
+          "limit": 977,
+          "lineCount": 7
+        }
+      }
+    },
+    {
+      "cardId": 133,
+      "printingId": "onr_proteus_075_stereogram-antibody",
+      "sourceSetId": "proteus",
+      "collectorNumber": "P075",
+      "title": {
+        "en": "Stereogram Antibody",
+        "de": "Stereogramm-Antikörper"
+      },
+      "printedSpecSHA256": "da1f65a2cd85ddd1b66e3db7d220850e42fc0c39d6fdb1ccefebcbd78fe1e0e3",
+      "rulesTextSHA256": "afc0f4e2c5d5a1cf24958ec646828f496116607b3eefee548f314b330142e0a0",
+      "subtypes": ["ambush", "node", "virus"],
+      "frame": {
+        "id": "maintenance-window-node-v1"
+      },
+      "unique": false,
+      "typeLabel": "Node – Ambush / Virus",
+      "header": {
+        "rezCost": 0,
+        "trashCost": 0
+      },
+      "artwork": {
+        "file": "data/card-assets/localized/de/art/onr_proteus_075_stereogram-antibody.png",
+        "sha256": "7eb23bc73e3027e7a190ae5d3a24a23f63c10d850c3eeba9b997764bdb617da3"
+      },
+      "existingGermanFace": {
+        "file": "data/card-assets/localized/de/rendered/full/onr_proteus_075_stereogram-antibody.png",
+        "sha256": "b49ab47ea8306a50ae78db733c7f90ed80d3d672583f9373ee76e261a54bdba6"
+      },
+      "en": {
+        "file": "generated-corporation-nodes/onr_proteus_075_stereogram-antibody-en-369d7e4b9085bf7b.png",
+        "sha256": "369d7e4b9085bf7bb41fbf85f9b967834bf1ccca75658266b062cf67cc1adad3",
+        "layout": {
+          "ruleFont": 36,
+          "titleFont": 57,
+          "typeFont": 33,
+          "bottom": 879.7599999999999,
+          "limit": 977,
+          "lineCount": 5
+        }
+      }
+    },
+    {
+      "cardId": 134,
+      "printingId": "onr_proteus_076_syd-meyer-superstores",
+      "sourceSetId": "proteus",
+      "collectorNumber": "P076",
+      "title": {
+        "en": "Syd Meyer Superstores",
+        "de": "Syd-Meyer-Megamärkte"
+      },
+      "printedSpecSHA256": "b568e1390d6c0db51a944f55c2e2d675ebbfb0d2d0c111b1b399291abf1eb4d2",
+      "rulesTextSHA256": "578f3e45a9ea340ea5271f038bc0315f9d8c4446000f80b309cb65581eabb990",
+      "subtypes": ["asset", "node"],
+      "frame": {
+        "id": "maintenance-window-node-v1"
+      },
+      "unique": false,
+      "typeLabel": "Node – Asset",
+      "header": {
+        "rezCost": 0,
+        "trashCost": 2
+      },
+      "artwork": {
+        "file": "data/card-assets/localized/de/art/onr_proteus_076_syd-meyer-superstores.png",
+        "sha256": "e1239d00c6de4a98cd9f8d7a8757da116465a8552308ba587aa215efaa529a58"
+      },
+      "existingGermanFace": {
+        "file": "data/card-assets/localized/de/rendered/full/onr_proteus_076_syd-meyer-superstores.png",
+        "sha256": "e818ecc5315abbcfade4ee50d864d69f60435ec746a3da014f3b55c2f0830a2a"
+      },
+      "en": {
+        "file": "generated-corporation-nodes/onr_proteus_076_syd-meyer-superstores-en-ed4543cc036e595c.png",
+        "sha256": "ed4543cc036e595c3bba375284c6ab2ff0d16c3a16da3ff62f41b2c4d72cbcb9",
+        "layout": {
+          "ruleFont": 36,
+          "titleFont": 54,
+          "typeFont": 33,
+          "bottom": 746.92,
+          "limit": 977,
+          "lineCount": 2
+        }
+      }
+    },
+    {
+      "cardId": 23,
+      "printingId": "onr_classic_019_indiscriminate-response-team",
+      "sourceSetId": "classic",
+      "collectorNumber": "C019",
+      "title": {
+        "en": "Indiscriminate Response Team",
+        "de": "Rücksichtsloses Einsatzteam"
+      },
+      "printedSpecSHA256": "50e010ee9f05fdd2c17a6283fb70a4e287b57510bb10784cb93e898ddc4a68fa",
+      "rulesTextSHA256": "be33140be3bf4c3e03b7eea31564ba8462e7f8dfe9fe1e8a01b7f10626f2fdfe",
+      "subtypes": ["node", "black_ops"],
+      "frame": {
+        "id": "maintenance-window-node-v1"
+      },
+      "unique": false,
+      "typeLabel": "Node – Black Ops",
+      "header": {
+        "rezCost": 0,
+        "trashCost": 2
+      },
+      "artwork": {
+        "file": "data/card-assets/localized/de/art/onr_classic_019_indiscriminate-response-team.png",
+        "sha256": "dc6826e4d1fcf98d2e742ac4497400fdfe0302d90806ec3baaf2390b0f4068f6"
+      },
+      "existingGermanFace": {
+        "file": "data/card-assets/localized/de/rendered/full/onr_classic_019_indiscriminate-response-team.png",
+        "sha256": "9f9c3fd649def9f3f134389a6336c23afe2366df489dc5dd8ce501b322ed3f8d"
+      },
+      "en": {
+        "file": "generated-corporation-nodes/onr_classic_019_indiscriminate-response-team-en-b758c3601223a90e.png",
+        "sha256": "b758c3601223a90e305179abec540dce2084c157c30086d17a44aa20e7086801",
+        "layout": {
+          "ruleFont": 36,
+          "titleFont": 40,
+          "typeFont": 33,
+          "bottom": 879.7599999999999,
+          "limit": 977,
+          "lineCount": 5
+        }
+      }
+    },
+    {
+      "cardId": 25,
+      "printingId": "onr_classic_021_satellite-monitors",
+      "sourceSetId": "classic",
+      "collectorNumber": "C021",
+      "title": {
+        "en": "Satellite Monitors",
+        "de": "Satellitenüberwachung"
+      },
+      "printedSpecSHA256": "f6db65aeb534fff74d50cc1ec1137a56079b621f9a86196a584eadb1d139e900",
+      "rulesTextSHA256": "f90b9851001f19d123fa3cc9ead1f3f59baed258761e9b27ce58af497a967d8f",
+      "subtypes": ["node"],
+      "frame": {
+        "id": "maintenance-window-node-v1"
+      },
+      "unique": false,
+      "typeLabel": "Node",
+      "header": {
+        "rezCost": 3,
+        "trashCost": 1
+      },
+      "artwork": {
+        "file": "data/card-assets/localized/de/art/onr_classic_021_satellite-monitors.png",
+        "sha256": "6fcde1795fbfc73faf18e1fc1439714c6a5d2edf75bd94b567da02bc34cdc55b"
+      },
+      "existingGermanFace": {
+        "file": "data/card-assets/localized/de/rendered/full/onr_classic_021_satellite-monitors.png",
+        "sha256": "8b3c223fecd22fb99f9d117cd0e15a512085327a885b593630604dfbdf833cc1"
+      },
+      "en": {
+        "file": "generated-corporation-nodes/onr_classic_021_satellite-monitors-en-1921eb243c04c177.png",
+        "sha256": "1921eb243c04c177b37a6c5c78993d8ded850b17b878ff38a5111cbc9e3a2f82",
+        "layout": {
+          "ruleFont": 36,
+          "titleFont": 57,
+          "typeFont": 33,
+          "bottom": 835.4799999999999,
+          "limit": 977,
+          "lineCount": 4
+        }
+      }
+    },
+    {
+      "cardId": 29,
+      "printingId": "onr_classic_025_strategic-planning-group",
+      "sourceSetId": "classic",
+      "collectorNumber": "C025",
+      "title": {
+        "en": "Strategic Planning Group",
+        "de": "Strategieplanungsgruppe"
+      },
+      "printedSpecSHA256": "f63cc0096e2d6b988fa882f4e10d875715d04583cd888d1fcde720b0ad4b911d",
+      "rulesTextSHA256": "4a797975424741212b5149a31acdcc4b6a8b4861f325bbd422d6bdf77594961f",
+      "subtypes": ["node", "unique"],
+      "frame": {
+        "id": "maintenance-window-node-v1"
+      },
+      "unique": true,
+      "typeLabel": "Node – Unique",
+      "header": {
+        "rezCost": 2,
+        "trashCost": 4
+      },
+      "artwork": {
+        "file": "data/card-assets/localized/de/art/onr_classic_025_strategic-planning-group.png",
+        "sha256": "2c7fb9ce174b024beca35f985784dd102e0db82027380a268d91bb053c2c19c0"
+      },
+      "existingGermanFace": {
+        "file": "data/card-assets/localized/de/rendered/full/onr_classic_025_strategic-planning-group.png",
+        "sha256": "2e71e5077c1a65b76efe530f744c78e93b98a1cf4f05a4505cc68f225405b232"
+      },
+      "en": {
+        "file": "generated-corporation-nodes/onr_classic_025_strategic-planning-group-en-493135b518d60500.png",
+        "sha256": "493135b518d605007af4627426abe95f70598aeb3370e41bfe857aa7e817d035",
+        "layout": {
+          "ruleFont": 36,
+          "titleFont": 50,
+          "typeFont": 33,
+          "bottom": 835.4799999999999,
+          "limit": 977,
+          "lineCount": 4
+        }
+      }
+    },
+    {
+      "cardId": 57,
+      "printingId": "onr_classic_053_protected-resources",
+      "sourceSetId": "classic",
+      "collectorNumber": "C053",
+      "title": {
+        "en": "Protected Resources",
+        "de": "Geschützte Reserven"
+      },
+      "printedSpecSHA256": "abb9816aa0ddee6733db69945a28b5f3a5989c8e2efa7729bcac2d033c282ce9",
+      "rulesTextSHA256": "fedc4865b21104cd4b8acc6355b649313f1c17d64b63b51c066d6791f922a3ff",
+      "subtypes": ["transactions"],
+      "frame": {
+        "id": "maintenance-window-node-v1"
+      },
+      "unique": false,
+      "typeLabel": "Node – Transactions",
+      "header": {
+        "rezCost": 0,
+        "trashCost": 8
+      },
+      "artwork": {
+        "file": "data/card-assets/localized/de/art/onr_classic_053_protected-resources.png",
+        "sha256": "1d5c7a1f033b88a6b5425a96aa3868c0f8d05e17e87034a19b214d4dff4dc726"
+      },
+      "existingGermanFace": {
+        "file": "data/card-assets/localized/de/rendered/full/onr_classic_053_protected-resources.png",
+        "sha256": "1d4e5db06cb5670c4ee1bc39ddac8b3dc86a39414c656b10cae9536d17131784"
+      },
+      "en": {
+        "file": "generated-corporation-nodes/onr_classic_053_protected-resources-en-b07ecc50ae3e5be1.png",
+        "sha256": "b07ecc50ae3e5be1769f9952b893576898f1c130fa48474376e6cc88dbef5810",
+        "layout": {
+          "ruleFont": 36,
+          "titleFont": 57,
+          "typeFont": 33,
+          "bottom": 924.0399999999998,
+          "limit": 977,
+          "lineCount": 6
+        }
+      }
+    }
+  ]
+}

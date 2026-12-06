@@ -17,7 +17,7 @@ export const cardSpec = {
     capabilityText: [
       {
         capabilityKey: buildNewRemote,
-        actionLabel: "HQ-Karten in einem neuen Data Fort installieren",
+        actionLabel: "Install HQ cards in a new data fort",
       },
     ],
     localizations: {

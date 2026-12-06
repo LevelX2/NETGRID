@@ -16,7 +16,7 @@ export const cardSpec = {
         capabilityKey: capabilityKey(
           "abilities_activated_corp_main_gain_credits",
         ),
-        actionLabel: "Marine Arcology: 3 Credits nehmen",
+        actionLabel: "Gain 3 credits",
       },
     ],
     localizations: {

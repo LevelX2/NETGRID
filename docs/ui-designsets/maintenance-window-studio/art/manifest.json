@@ -1555,6 +1555,104 @@
       "sha256": "ddf4250a66e42c82fe60a5724726fe0e4dcd16a25fd5015b360f4ce18cee4b3f",
       "promptFile": "mw-c51-prefabrication-line-v1.prompt.txt",
       "brief": "Eine ortsfeste Vorfertigungslinie führt ein vorbereitetes Keramik-Kupfer-Bauteil in die passende offene Aufnahme eines einzelnen örtlichen Infrastrukturvorhabens ein. Rollenbahn, seitliche leere Bereitstellungswiege und mechanische Transfergabel zeigen den vorbereiteten Zusatzschritt. Die Illustration stellt keine kostenlose Dauerproduktion, zusätzlichen Aktionsgewinn oder Wartungsmechanik dar. Geordnete Konzernhalle, kühles Schieferblau und Indigo, abgegriffenes Petrolgrün, Kupfer und begrenztes Bernsteinlicht führen die eigene gemalte Cyberpunk-Bildsprache mit sichtbarem Acryl-/Gouacheauftrag fort. Keine Personen, Beschriftungen, Logos oder Kartenrahmen. Im Hauptmanifest war keine eigene Illustration dieser Karte vorhanden; auch das Typvariantenmanifest enthält keinen passenden Zuschnitt. Neue Originalillustration für Vorfertigungslinie / Prefabrication Line, ausdrücklich an die aktuelle Kartenrevision gebunden. Mit dem nativen Bildwerkzeug erzeugt und die tatsächliche PNG unverändert in den Checkout kopiert. Das vollständige Werkzeugbild wurde gesichtet; die lokale Datei wurde mit view_image geöffnet, dessen Ausgabe nur eine kleine Vorschau zeigte. PNG-Signatur, Abmessungen und SHA-256 wurden gelesen. Originalformat 1448 × 1086 Pixel; Komposition für das Upgrade-Bildfenster von 676 × 528 geplant. Transfergabel, Bauteil und passende Aufnahme beim späteren Zuschnitt gemeinsam erhalten. Prüfung im vollständigen DE-/EN-Upgraderahmen und endgültige Zuschnittabnahme stehen aus."
+    },
+    {
+      "id": "mw-c59-hot-wire-v1",
+      "cardId": "card:f7597447-4637-43d4-9248-9b1f676b4197-idea-7cc1cd69-ee20-40d1-8249-1af17d8d4b6d",
+      "title": {
+        "de": "Glühdraht",
+        "en": "Hot Wire"
+      },
+      "artifactHash": "b9f11c137c5fae349e4cdbf81e40e16c7548581d4fcf2dccd9b90e61f6da0097",
+      "status": "draft",
+      "file": "mw-c59-hot-wire-v1.png",
+      "sha256": "827c3f1404176054f72f3be9261882f56ac4ef78d95cff97928b9a1c55872d31",
+      "promptFile": "mw-c59-hot-wire-v1.prompt.txt",
+      "brief": "Eine dichte Sperre aus glühenden Widerstandsdrähten verschließt einen schmalen virtuellen Konzernkorridor. Keramische Isolatoren, kupferne Stromzuführung und deutlich getrennte Drahtzüge machen den namensgebenden Gegenstand erkennbar. Helles Bernsteinorange im belasteten Drahtzentrum und oxidierte, angegriffene Anschlüsse verbinden kurzfristige Mehrleistung mit bleibendem Verschleiß; die Sperre bleibt geschlossen und funktionsfähig. Kühle Netzfäden enden als verglühende Fragmente vor den Drähten. Schieferblau, Indigo-/Petroltiefen, abgegriffene Keramik, Kupfer und sichtbarer Acryl-/Gouacheauftrag führen die eigene gemalte Cyberpunk-Bildsprache fort. Keine Personen, Beschriftungen, Logos oder Kartenrahmen. Im Hauptmanifest und Typvariantenmanifest war keine eigene Illustration für Glühdraht / Hot Wire vorhanden. Neue Originalillustration, ausdrücklich an die aktuelle Kartenrevision gebunden. Mit dem nativen Bildwerkzeug erzeugt und die tatsächliche PNG unverändert in den Checkout kopiert; der exakt übergebene Prompt ist separat gespeichert. Das vollständige Werkzeugbild wurde gesichtet; view_image zeigte die lokale Datei nur als kleine Vorschau. PNG-Signatur, Abmessungen und SHA-256 der Zieldatei wurden gelesen. Originalformat 880 × 1787 Pixel; die angeforderte Rohbildproportion 350:964 wurde vom Bildwerkzeug nicht exakt eingehalten. Motiv für das schmale Wall-Bildfenster von 350 × 964 geplant; beim endgültigen Zuschnitt glühende Drahtzüge, erkennbare Isolatoren und Verschleißanschluss gemeinsam erhalten. Ein endgültiger Zuschnitt und die Prüfung im vollständigen DE-/EN-Wall-Rahmen stehen aus."
+    },
+    {
+      "id": "mw-c55-direction-finding-hub-v1",
+      "cardId": "card:f7597447-4637-43d4-9248-9b1f676b4197-idea-667e22e4-b07c-4f4e-8138-02ae83146ed9",
+      "title": {
+        "de": "Peilzentrale",
+        "en": "Direction-Finding Hub"
+      },
+      "artifactHash": "858303b817f612326d2784ebe88bcfd34d391e544f8509eed96284b9e0fd56f1",
+      "status": "draft",
+      "file": "mw-c55-direction-finding-hub-v1.png",
+      "sha256": "c657a3a9cb00792e1f34ab2792a8956b7b4121806b506a72c3e88819711bf7a8",
+      "promptFile": "mw-c55-direction-finding-hub-v1.prompt.txt",
+      "brief": "Eine ortsfeste Peilanlage bündelt drei schwenkbare Richtantennen über einem gemeinsamen Messring auf einen einzelnen Ortungsvorgang. Keramische Isolatoren und Kupferleitungen verbinden den warm leuchtenden zentralen Koppler mit dem dunkelgrünen Sockel und dem geschützten Betriebsraum. Abgeschaltete Serviceanschlüsse, Kühlrippen und feiner Dampf vermitteln die konzentrierte Leistungsspitze mit anschließendem Wartungsbedarf; die gewöhnlichen Arbeitsplätze verorten den laufenden Ortungsbetrieb. Regennasse Konzerndächer, Schieferblau und Indigo, abgegriffenes Emaille, oxidiertes Kupfer und begrenztes Bernsteinlicht führen die eigene gemalte Cyberpunk-Bildsprache fort. Keine Personen, Logos oder Kartenrahmen. Im Hauptmanifest, im Typvariantenmanifest und unter den passend benannten Bilddateien war keine eigene Illustration dieser Karte vorhanden. Neue Originalillustration für Peilzentrale / Direction-Finding Hub, ausdrücklich an die aktuelle Kartenrevision gebunden. Mit dem nativen Bildwerkzeug erzeugt und die tatsächliche PNG in den Checkout kopiert; der exakt übergebene Prompt ist separat gespeichert. Das vollständige Werkzeugbild wurde gesichtet; view_image zeigte die lokale Datei nur als kleine Vorschau. PNG-Signatur, Abmessungen und SHA-256 der Zieldatei wurden gelesen. Originalformat 1422 × 1106 Pixel; Komposition für das Node-Bildfenster von 676 × 528 geplant. Messring, Richtantennen, zentralen Koppler und Verbindung zum Betriebsraum beim endgültigen Zuschnitt erhalten. Ein endgültiger Zuschnitt und die Prüfung im vollständigen DE-/EN-Node-Rahmen stehen aus."
+    },
+    {
+      "id": "mw-c58-barn-owl-v1",
+      "cardId": "card:f7597447-4637-43d4-9248-9b1f676b4197-idea-158e6bc3-367b-4c4a-9d7b-0df1c7272e44",
+      "title": {
+        "de": "Schleiereule",
+        "en": "Barn Owl"
+      },
+      "artifactHash": "dfa49b08c09be3dfed038b9aaffa4ce72211292be3f914934726b5e66dd5be1e",
+      "status": "draft",
+      "file": "mw-c58-barn-owl-v1.png",
+      "sha256": "9d40038b53a82895b7b7760eadade52bf2352eedf310b192f82d7c94160d05c7",
+      "promptFile": "mw-c58-barn-owl-v1.prompt.txt",
+      "brief": "Ein Schleiereulen-Wächterprogramm sitzt mit erkennbar herzförmigem Gesicht und gefalteten Flügeln auf einem Keramik-Kupfer-Querträger. Sein Blick folgt einer türkisfarbenen Datenspur; ein begrenzter bernsteinfarbener Lichtakzent deutet Ortung an. Dahinter verschließt ein eingerasteter mechanischer Riegel eine Konzernschleuse. Ortung und eigenständige Zugangssperre greifen die beiden getrennten Subroutinen auf, ohne Schaden, Zahlung oder Wartung zu zeigen. Elfenbeinfarbene Keramik, oxidiertes Kupfer, Schieferblau und Indigo-/Petroltiefen mit sichtbarem Acryl-/Gouacheauftrag führen die eigene gemalte Cyberpunk-Bildsprache fort. Keine Personen, Beschriftungen, Logos oder Kartenrahmen. Im Hauptmanifest, im Typvariantenmanifest und unter den passend benannten Bilddateien war keine eigene Illustration dieser Karte vorhanden. Neue Originalillustration für Schleiereule / Barn Owl, ausdrücklich an die aktuelle Kartenrevision gebunden. Mit dem nativen Bildwerkzeug erzeugt und die tatsächliche PNG mit copy_image in den Checkout kopiert; der exakt übergebene Prompt ist separat gespeichert. Das vollständige Werkzeugbild wurde gesichtet; view_image zeigte die lokale Datei nur als kleine Vorschau. PNG-Signatur, Abmessungen und SHA-256 der Zieldatei wurden gelesen. Originalformat 1448 × 1086 Pixel; Komposition für das breite Sentry-Bildfenster von 676 × 522 geplant. Herzförmiges Gesicht, beide Füße, Ortungsspur und geschlossenen Riegel beim endgültigen Zuschnitt erhalten. Ein endgültiger Zuschnitt und die Prüfung im vollständigen DE-/EN-Sentry-Rahmen stehen aus."
+    },
+    {
+      "id": "mw-c53-emergency-mandate-v1",
+      "cardId": "card:f7597447-4637-43d4-9248-9b1f676b4197-idea-8e488958-58e3-475d-a681-e84a2e887011",
+      "title": {
+        "de": "Notfallvollmacht",
+        "en": "Emergency Mandate"
+      },
+      "artifactHash": "ba5b776e7bc2b85730a95b8277fe500163c5208e930ec2089736de98235a7870",
+      "status": "draft",
+      "file": "mw-c53-emergency-mandate-v1.png",
+      "sha256": "7a704b9018e8ac838156a0321ad30c2f37fffbf52099f6a07200f80dc6afcc29",
+      "promptFile": "mw-c53-emergency-mandate-v1.prompt.txt",
+      "brief": "Eine schwere elfenbeinfarbene Keramikscheibe mit abstraktem geometrischem Prägesiegel steht in einer kupfernen Beglaubigungshalterung. Ein eingerasteter Messingarm macht die dauerhafte digitale Eingriffsvollmacht sichtbar. Ein begrenzter bernsteinfarbener Impuls läuft von der Vollmacht über einen Leiter zu einer Ortungsklammer; dort zerfasert eine frisch erfasste türkise Datenspur. Geordnete Konzernarchitektur, Indigo-/Petroltiefen, oxidiertes Kupfer, abgegriffene Keramik und sichtbarer Acryl-/Gouacheauftrag führen die eigene gemalte Konzern-Noir-Bildsprache fort. Keine Personen, Beschriftungen, Logos oder Kartenrahmen. Im Hauptmanifest, im Typvariantenmanifest und unter den passend benannten Bilddateien war keine eigene Illustration dieser Karte vorhanden. Neue Originalillustration für Notfallvollmacht / Emergency Mandate, ausdrücklich an die aktuelle Kartenrevision gebunden. Mit dem nativen Bildwerkzeug erzeugt und die tatsächliche PNG mit copy_image in den Checkout kopiert; der exakt übergebene Prompt ist separat gespeichert. Das vollständige Werkzeugbild wurde gesichtet; view_image zeigte die lokale Datei als kleine Vorschau. PNG-Signatur, Abmessungen und SHA-256 der Zieldatei wurden gelesen. Originalformat 1419 × 1109 Pixel; das Werkzeug lieferte andere Pixelmaße als die im Prompt gewünschte Idealgröße, bei nahezu gleichem Seitenverhältnis. Komposition für das Agenda-Bildfenster von 676 × 528 geplant. Prägesiegel, Verriegelungsarm, Impulsleiter und Ortungsklammer beim endgültigen Zuschnitt gemeinsam erhalten; die obere Titelleiste darf das zentrale Siegel und den Leiter nicht verdecken. Ein endgültiger Zuschnitt und die Prüfung im vollständigen DE-/EN-Agendarahmen stehen aus."
+    },
+    {
+      "id": "mw-c52-sealed-shipment-v1",
+      "cardId": "card:f7597447-4637-43d4-9248-9b1f676b4197-idea-a8173412-cc4a-4b2a-86e9-4228ca9a2cbd",
+      "title": {
+        "de": "Versiegelte Lieferung",
+        "en": "Sealed Shipment"
+      },
+      "artifactHash": "dac31826c6990457e3a10aef962ec0bba37e35a19e75e6e2262906d40d94052d",
+      "status": "draft",
+      "file": "mw-c52-sealed-shipment-v1.png",
+      "sha256": "b5a184dcfd64d2abf0cb974a7a162dc392cf349e48e0598a8cedd1c7ffbce09e",
+      "promptFile": "mw-c52-sealed-shipment-v1.prompt.txt",
+      "brief": "Eine geschlossene gepanzerte Transportkassette liegt auf dem Wareneingang einer Konzernanlage. Tragegriff, Eckschützer und zwei straffe Kupferbänder machen die versiegelte Lieferung erkennbar. Ein geschütztes Sichtfenster zeigt die Kanten der verwertbaren Datenhüllen; am vorderen Zugriffssiegel schlägt ein schmaler violetter Abwehrimpuls entlang einer fremden Datensonde zurück. Die Kassette und ihre Fracht bleiben intakt. Abgegriffene elfenbeinfarbene Keramik, oxidiertes Kupfer, Graphitstahl, Indigo-/Petroltiefen und begrenztes Bernsteinlicht führen die eigene gemalte Konzern-Noir-Bildsprache mit sichtbarem Acryl-/Gouacheauftrag fort. Keine Personen, Beschriftungen, Logos oder Kartenrahmen. Im Hauptmanifest, im Typvariantenmanifest und unter den passend benannten Bilddateien war keine eigene Illustration dieser Karte vorhanden. Neue Originalillustration für Versiegelte Lieferung / Sealed Shipment, ausdrücklich an die aktuelle Kartenrevision gebunden. Mit dem nativen Bildwerkzeug erzeugt und die tatsächliche PNG unverändert über copy_image in den Checkout kopiert; der exakt übergebene Prompt ist separat gespeichert. Das vollständige Werkzeugbild wurde gesichtet; view_image zeigte die lokale Datei als kleine Vorschau. PNG-Signatur, Abmessungen und SHA-256 der Zieldatei wurden gelesen. Originalformat 1448 × 1086 Pixel. Komposition für das Node-Bildfenster von 676 × 528 Pixeln mit ruhiger Umgebung oberhalb der Kassette geplant. Tragegriff, beide Kupferbänder, Zugriffssiegel, Datensonde und Sichtfenster beim späteren Zuschnitt gemeinsam erhalten. Ein endgültiger Zuschnitt und die Prüfung im vollständigen DE-/EN-Node-Rahmen stehen aus."
+    },
+    {
+      "id": "mw-c54-identification-please-v1",
+      "cardId": "card:f7597447-4637-43d4-9248-9b1f676b4197-idea-c0f7e5f8-7c7d-44e1-8dc1-156d90e4fd35",
+      "title": {
+        "de": "Bitte ausweisen",
+        "en": "Identification, Please"
+      },
+      "artifactHash": "5ad12b71ca51d9eab0be7e910e3ca4909b73d5a94eef31e8406995a15b92654c",
+      "status": "draft",
+      "file": "mw-c54-identification-please-v1.png",
+      "sha256": "31f4147663122b33b86ba241c410ba6a1d9a43237db60f5c036ef3b1519bc2eb",
+      "promptFile": "mw-c54-identification-please-v1.prompt.txt",
+      "brief": "Ein elfenbeinfarbenes Zugangsterminal kontrolliert den Übergang in ein offenes Konzern-Datenfort. Eine einzelne behandschuhte Hand berührt den türkis leuchtenden Leser; ein begrenzter bernsteinfarbener Lichtfaden läuft vom Leser in die kupferne Aufzeichnungsleitung. Ein ungenutzter Zahlungsschlitz und unbeschriftete Creditwafer halten die alternative anonyme Zahlung im Motiv sichtbar. Der offene Durchgang zu den Serverreihen zeigt, dass die Identifizierung den Zugriff nicht beendet. Abgegriffene Keramik, oxidiertes Kupfer, Messing, Schieferblau und Indigo-/Petroltiefen mit sichtbarem Acryl-/Gouacheauftrag führen die eigene Konzern-Noir-Bildsprache fort. Keine Beschriftungen, Logos oder Kartenrahmen. Im Hauptmanifest, im Typvariantenmanifest und unter den passend benannten Dateien war keine eigene Illustration dieser Karte vorhanden. Neue Originalillustration für Bitte ausweisen / Identification, Please, ausdrücklich an die aktuelle Kartenrevision gebunden. Mit dem nativen Bildwerkzeug erzeugt und die tatsächliche PNG mit copy_image in den Checkout kopiert; der exakt übergebene Prompt ist separat gespeichert. Das vollständige Werkzeugbild wurde gesichtet; view_image zeigte die lokale Datei als kleine Vorschau. PNG-Signatur, Abmessungen und SHA-256 der Zieldatei wurden gelesen. Originalformat 1420 × 1108 Pixel; das Werkzeug lieferte andere Pixelmaße als die im Prompt gewünschte Idealgröße bei nahezu gleichem Seitenverhältnis. Komposition für das Upgrade-Bildfenster von 676 × 528 Pixeln geplant. Scanner, Handkontakt, Zahlungsschlitz, Aufzeichnungsleitung und offener Durchgang sollen beim endgültigen Zuschnitt gemeinsam erhalten bleiben. Endgültiger Zuschnitt und Prüfung im vollständigen DE-/EN-Upgraderahmen stehen aus."
+    },
+    {
+      "id": "mw-c56-field-operations-budget-v1",
+      "cardId": "card:f7597447-4637-43d4-9248-9b1f676b4197-idea-97232adf-f0b4-48d1-9ce8-8dedb004b2ab",
+      "title": {
+        "de": "Außendienstbudget",
+        "en": "Field Operations Budget"
+      },
+      "artifactHash": "2feb0985c94fe99315c2f916fbe81773efcf8d28c9d39a2714fb4d857d53164f",
+      "status": "draft",
+      "file": "mw-c56-field-operations-budget-v1.png",
+      "sha256": "1510971100846aa23811eeb5cc6057f80bdb5db093e42f3d5078f7d19173d36a",
+      "promptFile": "mw-c56-field-operations-budget-v1.prompt.txt",
+      "brief": "Eine einzelne Hand im anthrazitfarbenen Anzug hält einen unbeschrifteten Keramik-Kupfer-Creditwafer zwischen einer offenen Messingschale mit weiteren Wafern und einem geschlossenen gepanzerten Außendienstkoffer. Ein dunkler Schutzhandschuh auf dem Koffer und ein einzelner bernsteinfarbener Ortungspunkt auf einem unbeschrifteten Stadtmodell deuten einen Zugriff auf eine bereits lokalisierte Person an. Die Szene zeigt die noch offene Mittelverwendung; weder Auszahlung und Angriff zugleich noch bereits zugefügten Schaden. Regennasse Drahtglasfenster, geordnete Konzernarchitektur, Schieferblau und Indigo-/Petroltiefen, abgegriffene Keramik, Kupfer und begrenztes Bernsteinlicht führen die eigene gemalte Konzern-Noir-Bildsprache mit sichtbarem Acryl-/Gouacheauftrag fort. Keine Gesichter, Beschriftungen, Logos oder Kartenrahmen. Im Hauptmanifest und Typvariantenmanifest war keine eigene Illustration für Außendienstbudget / Field Operations Budget oder den früheren Namen Hausbesuch vorhanden. Neue Originalillustration, ausdrücklich an die aktuelle Kartenrevision gebunden. Mit dem nativen Bildwerkzeug erzeugt; die tatsächliche PNG unverändert über copy_image in den Checkout übernommen. Der exakt übergebene Prompt ist separat gespeichert. Das vollständige Werkzeugbild wurde gesichtet; view_image zeigte die lokale Datei nur als kleine Vorschau. PNG-Signatur, Abmessungen und SHA-256 der Zieldatei wurden gelesen. Originalformat 1672 × 941 Pixel, nahezu 16:9; die Werkzeugausgabe weicht durch ihre Pixelmaße geringfügig vom mathematisch exakten Seitenverhältnis ab. Komposition für das Operations-Bildfenster von 676 × 528 Pixeln mit natürlicher Umgebung in der oberen Titelzone geplant. Wafer, Hand, Geldschale, beide Kofferverschlüsse und Ortungspunkt beim späteren Zuschnitt gemeinsam erhalten. Ein endgültiger Zuschnitt und die Prüfung im vollständigen DE-/EN-Operationsrahmen stehen aus."
     }
   ]
 }

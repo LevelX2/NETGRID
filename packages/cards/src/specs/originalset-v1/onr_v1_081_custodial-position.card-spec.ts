@@ -12,6 +12,13 @@ export const cardSpec = {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
       "Make a run on R&D. If successful, access two additional cards from R&D.",
+    localizations: {
+      de: {
+        title: "Hausmeisterstelle",
+        rulesText:
+          "Führe einen Run auf R&D durch.\nGreife bei Erfolg auf zwei zusätzliche Karten von R&D zu.",
+      },
+    },
   },
   rules: {
     schemaVersion: "card-rules-v1",

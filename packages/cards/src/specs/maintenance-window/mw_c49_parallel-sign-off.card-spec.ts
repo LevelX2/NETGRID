@@ -8,7 +8,7 @@ export const cardSpec = {
   schemaVersion: "card-spec-v1",
   identity: {
     cardDefinitionId: cardDefinitionId(720),
-    title: "Parallel Sign-off",
+    title: "One Stamp Will Do",
     side: "corp",
     cardType: "operation",
   },
@@ -18,7 +18,7 @@ export const cardSpec = {
       "Choose exactly 2 different installed cards you control that can be advanced. Place 2 advancement counters on one of those cards and 1 advancement counter on the other.",
     localizations: {
       de: {
-        title: "Parallelfreigabe",
+        title: "Ein Stempel reicht",
         rulesText:
           "Wähle genau 2 verschiedene eigene installierte Karten, die entwickelt werden können. Lege 2 Entwicklungsmarker auf eine dieser Karten und 1 Entwicklungsmarker auf die andere.",
       },

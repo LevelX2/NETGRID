@@ -11,7 +11,14 @@ export const cardSpec = {
   text: {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
-      "After each successful run on R&D, give the Corp a Highlighter counter. Each Highlighter counter after the first allows you to access an additional card from R&D whenever you access cards from R&D. The Corp may remove all Virus counters at any time, but must then forgo its next three actions.",
+      "After each successful run on R&D, give the Corp a Highlighter counter. Each Highlighter counter after the first allows you to access an additional card from R&D whenever you access cards from R&D.\n\n(The Corp may remove all Virus counters at any time, but must then forgo its next three actions.)",
+    localizations: {
+      de: {
+        title: "Textmarker",
+        rulesText:
+          "Nach jedem erfolgreichen Run auf R&D erhält die Korp einen Highlighter-Counter. Für jeden Highlighter-Counter nach dem ersten darfst du bei jedem Zugriff auf R&D auf eine zusätzliche Karte zugreifen.\n\n(Die Korp darf jederzeit alle Virus-Counter entfernen; dafür setzt sie ihre nächsten drei Aktionen aus.)",
+      },
+    },
   },
   rules: {
     schemaVersion: "card-rules-v1",

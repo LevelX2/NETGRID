@@ -12,6 +12,13 @@ export const cardSpec = {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
       "Make a run. Whenever you approach an unrezzed piece of ice during that run, expose it. You may jack out before the Corp decides whether to rez the ice.",
+    localizations: {
+      de: {
+        title: "Locksignal",
+        rulesText:
+          "Führe einen Run durch. Exponiere jedes ungerezzte ICE beim Annähern. Du darfst ausstöpseln, bevor die Korp über dessen Rez entscheidet.",
+      },
+    },
   },
   rules: {
     schemaVersion: "card-rules-v1",

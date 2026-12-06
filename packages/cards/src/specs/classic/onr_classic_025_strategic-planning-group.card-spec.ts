@@ -3,9 +3,7 @@ import { capabilityKey, cardDefinitionId, type CardSpec } from "../..";
 export const cardSpec = {
   schemaVersion: "card-spec-v1",
   identity: {
-    cardDefinitionId: cardDefinitionId(
-      29,
-    ),
+    cardDefinitionId: cardDefinitionId(29),
     title: "Strategic Planning Group",
     side: "corp",
     cardType: "asset",
@@ -13,7 +11,7 @@ export const cardSpec = {
   text: {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
-      "Whenever you draw one or more cards, draw an extra card. Then place one of the drawn cards on the bottom of R&D. Only one unique card of a particular name can be in play at a time. If for some reason more than one is in play, trash all but one.",
+      "Whenever you draw one or more cards, draw an extra card. Then place one of the drawn cards on the bottom of R&D.\n\n(Only one unique card of a particular name can be in play at a time. If for some reason more than one is in play, trash all but one.)",
     localizations: {
       de: {
         title: "Strategieplanungsgruppe",

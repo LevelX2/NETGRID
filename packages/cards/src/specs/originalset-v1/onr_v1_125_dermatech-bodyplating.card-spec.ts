@@ -11,6 +11,12 @@ export const cardSpec = {
   text: {
     schemaVersion: "canonical-card-text-v1",
     rulesText: "Prevents up to 1 meat damage each turn.",
+    localizations: {
+      de: {
+        title: "Dermatech-Körperpanzerung",
+        rulesText: "Verhindert pro Zug bis zu 1 Fleischschaden.",
+      },
+    },
   },
   rules: {
     schemaVersion: "card-rules-v1",

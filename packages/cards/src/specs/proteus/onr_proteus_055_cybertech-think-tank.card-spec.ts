@@ -11,7 +11,7 @@ export const cardSpec = {
   text: {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
-      "You may advance Cybertech Think Tank before and after you rez it. Cybertech Think Tank advancement counter: Increase by 1 the meat damage dealt by another source.",
+      "You may advance Cybertech Think Tank before and after you rez it.\nCybertech Think Tank advancement counter: Increase by 1 the meat damage dealt by another source.",
     localizations: {
       de: {
         title: "Cybertech-Denkfabrik",

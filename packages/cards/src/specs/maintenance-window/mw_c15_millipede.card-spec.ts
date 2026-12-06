@@ -12,11 +12,13 @@ export const cardSpec = {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
       "Millipede has +1 strength for each face-up installed program controlled by the Runner beyond their third.\n\n→ Trash a face-up installed program controlled by the Runner of your choice.\n→ End the run.",
+    flavorText: "Every new tool gave it another foothold.",
     localizations: {
       de: {
         title: "Tausendfüßler",
         rulesText:
           "Tausendfüßler hat +1 Stärke für jedes offen installierte Programm des Runners über das dritte hinaus.\n\n→ Trashe ein offen installiertes Programm des Runners deiner Wahl.\n→ Beende den Run.",
+        flavorText: "Mit jedem neuen Werkzeug fand es einen weiteren Halt.",
       },
     },
   },

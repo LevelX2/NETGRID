@@ -3,9 +3,7 @@ import { capabilityKey, cardDefinitionId, type CardSpec } from "../..";
 export const cardSpec = {
   schemaVersion: "card-spec-v1",
   identity: {
-    cardDefinitionId: cardDefinitionId(
-      304,
-    ),
+    cardDefinitionId: cardDefinitionId(304),
     title: "Ice and Data’s Guide to the Net",
     side: "runner",
     cardType: "event",
@@ -13,6 +11,12 @@ export const cardSpec = {
   text: {
     schemaVersion: "canonical-card-text-v1",
     rulesText: "Expose the outermost ice of each data fort.",
+    localizations: {
+      de: {
+        title: "Ice & Datas Netzführer",
+        rulesText: "Exponiere das äußerste ICE jedes Datenforts.",
+      },
+    },
   },
   rules: {
     schemaVersion: "card-rules-v1",

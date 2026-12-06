@@ -11,6 +11,13 @@ export const cardSpec = {
   text: {
     schemaVersion: "canonical-card-text-v1",
     rulesText: "[0]: Break stun, hellbolt, or knockout subroutine.",
+    localizations: {
+      de: {
+        title: "Reflektor",
+        rulesText:
+          "[0]: Breche eine Stun-, Hellbolt- oder Knockout-Subroutine.",
+      },
+    },
   },
   rules: {
     schemaVersion: "card-rules-v1",

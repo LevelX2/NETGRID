@@ -11,7 +11,7 @@ export const cardSpec = {
   text: {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
-      "Play only if Runner attempted two or more runs during last turn. Trace 5 - If successful, give Runner 1 tag.",
+      "Play only if Runner attempted two or more runs during last turn. Trace 5 — If successful, give Runner 1 tag.",
     localizations: {
       de: {
         title: "Verbindungsdatenprüfung",

@@ -49,3 +49,10 @@ Tooltipkataloge, prüfen Originalwerte, Bildhashes, sichtbare Zahlen und den
 vollständigen Satz innerhalb der Rahmen. Die Kontaktbögen wurden über alle
 drei Sets visuell geprüft. Review-HTML und Kontaktbögen sind lokale Derivate;
 die versionierten Laufzeitbilder liegen ausschließlich in `rendered/full/`.
+
+## Englische Vollkarten
+
+Alle 106 ICE besitzen zusätzlich vollständige englische Kartenbilder mit
+denselben Illustrationen und Rahmen. Den englischen Satz, die gemeinsame
+Einbindung und die Vergleichsgalerie führt die
+[englische ICE-Bildübersicht](../corporation-ice/README.md).
