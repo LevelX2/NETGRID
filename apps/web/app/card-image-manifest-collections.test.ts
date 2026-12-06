@@ -17,11 +17,11 @@ vi.mock("@netgrid/runtime-data/display-assets", () => {
               printingId: "future_card",
               title: { de: "Neue Karte", en: "New Card" },
               en: {
-                file: `generated-future-family/future_card-en-${hash.slice(0, 16)}.png`,
+                file: `generated-future-family/future_card-en-${hash.slice(0, 16)}.webp`,
                 sha256: hash,
               },
               de: {
-                file: `generated-future-family/future_card-de-${hash.slice(0, 16)}.png`,
+                file: `generated-future-family/future_card-de-${hash.slice(0, 16)}.webp`,
                 sha256: hash,
               },
             },
@@ -45,14 +45,14 @@ describe("shared full-card image registration", () => {
     const hash = "a".repeat(64);
     expect(isGeneratedCardImageId(9001)).toBe(true);
     expect(GENERATED_CARD_IMAGES.future_card).toBe(
-      `generated-future-family/future_card-en-${hash.slice(0, 16)}.png`,
+      `generated-future-family/future_card-en-${hash.slice(0, 16)}.webp`,
     );
     expect(cardImageLanguage(9001, "de")).toBe("de");
     expect(cardImageLanguage(9001, "fr")).toBe("en");
     expect(localizedCardTitle(9001, "de")).toBe("Neue Karte");
     expect(fullCardImageAsset(9001, "de")).toEqual({
       printingId: "future_card",
-      file: `generated-future-family/future_card-de-${hash.slice(0, 16)}.png`,
+      file: `generated-future-family/future_card-de-${hash.slice(0, 16)}.webp`,
       sha256: hash,
     });
   });

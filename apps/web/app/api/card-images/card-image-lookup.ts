@@ -196,7 +196,7 @@ function imageResult(
     kind,
     relativePath,
     absolutePath,
-    mediaType: "image/png",
+    mediaType: "image/webp",
     versioned,
     ...(contentHash ? { contentHash } : {}),
   };
@@ -221,7 +221,7 @@ function isSafeLocalImagePath(
 ): value is string {
   if (
     !value ||
-    !value.endsWith(".png") ||
+    !value.endsWith(".webp") ||
     value.includes("..") ||
     path.isAbsolute(value)
   )

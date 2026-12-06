@@ -1,3 +1,4 @@
+import { validateFullCardImage } from "../../packages/card-images/src/full-card-encoding.ts";
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import { readFile } from "node:fs/promises";
@@ -198,10 +199,7 @@ test("all 32 full texts fit shared frames, including separate region notes and v
         assert(text.includes(String(card.agendaPoints)));
       }
       const png = await readFile(new URL(card.rendered.full, root));
-      assert.deepEqual(
-        [png.readUInt32BE(16), png.readUInt32BE(20)],
-        [756, 1056],
-      );
+      await validateFullCardImage(png);
     }
   } finally {
     await browser.close();

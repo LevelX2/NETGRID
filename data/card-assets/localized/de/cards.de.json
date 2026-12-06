@@ -10,16 +10,40 @@
     "expectedCount": 291,
     "actualCount": 291,
     "counts": {
-      "agenda": { "expected": 47, "actual": 47 },
-      "upgrade": { "expected": 44, "actual": 44 },
-      "ice": { "expected": 106, "actual": 106 },
-      "asset": { "expected": 56, "actual": 56 },
-      "operation": { "expected": 38, "actual": 38 }
+      "agenda": {
+        "expected": 47,
+        "actual": 47
+      },
+      "upgrade": {
+        "expected": 44,
+        "actual": 44
+      },
+      "ice": {
+        "expected": 106,
+        "actual": 106
+      },
+      "asset": {
+        "expected": 56,
+        "actual": 56
+      },
+      "operation": {
+        "expected": 38,
+        "actual": 38
+      }
     },
     "sets": {
-      "originalset-v1": { "expected": 187, "actual": 187 },
-      "proteus": { "expected": 77, "actual": 77 },
-      "classic": { "expected": 27, "actual": 27 }
+      "originalset-v1": {
+        "expected": 187,
+        "actual": 187
+      },
+      "proteus": {
+        "expected": 77,
+        "actual": 77
+      },
+      "classic": {
+        "expected": 27,
+        "actual": 27
+      }
     },
     "displayOnly": true,
     "engineRuleAuthority": false
@@ -64,7 +88,7 @@
       },
       "art": "art/onr_v1_188_ai-chief-financial-officer.png",
       "rendered": {
-        "full": "rendered/full/onr_v1_188_ai-chief-financial-officer.png"
+        "full": "rendered/full/onr_v1_188_ai-chief-financial-officer.webp"
       }
     },
     {
@@ -99,7 +123,7 @@
       },
       "art": "art/onr_v1_189_artificial-security-directors.png",
       "rendered": {
-        "full": "rendered/full/onr_v1_189_artificial-security-directors.png"
+        "full": "rendered/full/onr_v1_189_artificial-security-directors.webp"
       }
     },
     {
@@ -134,7 +158,7 @@
       },
       "art": "art/onr_v1_190_bioweapons-engineering.png",
       "rendered": {
-        "full": "rendered/full/onr_v1_190_bioweapons-engineering.png"
+        "full": "rendered/full/onr_v1_190_bioweapons-engineering.webp"
       }
     },
     {
@@ -169,7 +193,7 @@
       },
       "art": "art/onr_v1_191_black-ice-quality-assurance.png",
       "rendered": {
-        "full": "rendered/full/onr_v1_191_black-ice-quality-assurance.png"
+        "full": "rendered/full/onr_v1_191_black-ice-quality-assurance.webp"
       }
     },
     {
@@ -203,7 +227,9 @@
         ]
       },
       "art": "art/onr_v1_192_corporate-boon.png",
-      "rendered": { "full": "rendered/full/onr_v1_192_corporate-boon.png" }
+      "rendered": {
+        "full": "rendered/full/onr_v1_192_corporate-boon.webp"
+      }
     },
     {
       "cardId": 405,
@@ -236,7 +262,9 @@
         ]
       },
       "art": "art/onr_v1_193_corporate-coup.png",
-      "rendered": { "full": "rendered/full/onr_v1_193_corporate-coup.png" }
+      "rendered": {
+        "full": "rendered/full/onr_v1_193_corporate-coup.webp"
+      }
     },
     {
       "cardId": 406,
@@ -270,7 +298,7 @@
       },
       "art": "art/onr_v1_194_corporate-downsizing.png",
       "rendered": {
-        "full": "rendered/full/onr_v1_194_corporate-downsizing.png"
+        "full": "rendered/full/onr_v1_194_corporate-downsizing.webp"
       }
     },
     {
@@ -304,7 +332,9 @@
         ]
       },
       "art": "art/onr_v1_195_corporate-retreat.png",
-      "rendered": { "full": "rendered/full/onr_v1_195_corporate-retreat.png" }
+      "rendered": {
+        "full": "rendered/full/onr_v1_195_corporate-retreat.webp"
+      }
     },
     {
       "cardId": 408,
@@ -337,7 +367,9 @@
         ]
       },
       "art": "art/onr_v1_196_corporate-war.png",
-      "rendered": { "full": "rendered/full/onr_v1_196_corporate-war.png" }
+      "rendered": {
+        "full": "rendered/full/onr_v1_196_corporate-war.webp"
+      }
     },
     {
       "cardId": 409,
@@ -371,7 +403,7 @@
       },
       "art": "art/onr_v1_197_data-fort-reclamation.png",
       "rendered": {
-        "full": "rendered/full/onr_v1_197_data-fort-reclamation.png"
+        "full": "rendered/full/onr_v1_197_data-fort-reclamation.webp"
       }
     },
     {
@@ -406,7 +438,7 @@
       },
       "art": "art/onr_v1_198_detroit-police-contract.png",
       "rendered": {
-        "full": "rendered/full/onr_v1_198_detroit-police-contract.png"
+        "full": "rendered/full/onr_v1_198_detroit-police-contract.webp"
       }
     },
     {
@@ -441,7 +473,7 @@
       },
       "art": "art/onr_v1_199_employee-empowerment.png",
       "rendered": {
-        "full": "rendered/full/onr_v1_199_employee-empowerment.png"
+        "full": "rendered/full/onr_v1_199_employee-empowerment.webp"
       }
     },
     {
@@ -476,7 +508,7 @@
       },
       "art": "art/onr_v1_200_encryption-breakthrough.png",
       "rendered": {
-        "full": "rendered/full/onr_v1_200_encryption-breakthrough.png"
+        "full": "rendered/full/onr_v1_200_encryption-breakthrough.webp"
       }
     },
     {
@@ -511,7 +543,7 @@
       },
       "art": "art/onr_v1_201_executive-extraction.png",
       "rendered": {
-        "full": "rendered/full/onr_v1_201_executive-extraction.png"
+        "full": "rendered/full/onr_v1_201_executive-extraction.webp"
       }
     },
     {
@@ -546,7 +578,7 @@
       },
       "art": "art/onr_v1_202_genetics-visionary-acquisition.png",
       "rendered": {
-        "full": "rendered/full/onr_v1_202_genetics-visionary-acquisition.png"
+        "full": "rendered/full/onr_v1_202_genetics-visionary-acquisition.webp"
       }
     },
     {
@@ -580,7 +612,9 @@
         ]
       },
       "art": "art/onr_v1_203_hostile-takeover.png",
-      "rendered": { "full": "rendered/full/onr_v1_203_hostile-takeover.png" }
+      "rendered": {
+        "full": "rendered/full/onr_v1_203_hostile-takeover.webp"
+      }
     },
     {
       "cardId": 416,
@@ -613,7 +647,9 @@
         ]
       },
       "art": "art/onr_v1_204_ice-transmutation.png",
-      "rendered": { "full": "rendered/full/onr_v1_204_ice-transmutation.png" }
+      "rendered": {
+        "full": "rendered/full/onr_v1_204_ice-transmutation.webp"
+      }
     },
     {
       "cardId": 417,
@@ -647,7 +683,7 @@
       },
       "art": "art/onr_v1_205_main-office-relocation.png",
       "rendered": {
-        "full": "rendered/full/onr_v1_205_main-office-relocation.png"
+        "full": "rendered/full/onr_v1_205_main-office-relocation.webp"
       }
     },
     {
@@ -681,7 +717,9 @@
         ]
       },
       "art": "art/onr_v1_206_marine-arcology.png",
-      "rendered": { "full": "rendered/full/onr_v1_206_marine-arcology.png" }
+      "rendered": {
+        "full": "rendered/full/onr_v1_206_marine-arcology.webp"
+      }
     },
     {
       "cardId": 419,
@@ -715,7 +753,7 @@
       },
       "art": "art/onr_v1_207_netwatch-operations-office.png",
       "rendered": {
-        "full": "rendered/full/onr_v1_207_netwatch-operations-office.png"
+        "full": "rendered/full/onr_v1_207_netwatch-operations-office.webp"
       }
     },
     {
@@ -749,7 +787,9 @@
         ]
       },
       "art": "art/onr_v1_208_on-call-solo-team.png",
-      "rendered": { "full": "rendered/full/onr_v1_208_on-call-solo-team.png" }
+      "rendered": {
+        "full": "rendered/full/onr_v1_208_on-call-solo-team.webp"
+      }
     },
     {
       "cardId": 421,
@@ -782,7 +822,9 @@
         ]
       },
       "art": "art/onr_v1_209_political-coup.png",
-      "rendered": { "full": "rendered/full/onr_v1_209_political-coup.png" }
+      "rendered": {
+        "full": "rendered/full/onr_v1_209_political-coup.webp"
+      }
     },
     {
       "cardId": 422,
@@ -815,7 +857,9 @@
         ]
       },
       "art": "art/onr_v1_210_political-overthrow.png",
-      "rendered": { "full": "rendered/full/onr_v1_210_political-overthrow.png" }
+      "rendered": {
+        "full": "rendered/full/onr_v1_210_political-overthrow.webp"
+      }
     },
     {
       "cardId": 423,
@@ -849,7 +893,7 @@
       },
       "art": "art/onr_v1_211_polymer-breakthrough.png",
       "rendered": {
-        "full": "rendered/full/onr_v1_211_polymer-breakthrough.png"
+        "full": "rendered/full/onr_v1_211_polymer-breakthrough.webp"
       }
     },
     {
@@ -884,7 +928,7 @@
       },
       "art": "art/onr_v1_212_priority-requisition.png",
       "rendered": {
-        "full": "rendered/full/onr_v1_212_priority-requisition.png"
+        "full": "rendered/full/onr_v1_212_priority-requisition.webp"
       }
     },
     {
@@ -919,7 +963,7 @@
       },
       "art": "art/onr_v1_213_private-cybernet-police.png",
       "rendered": {
-        "full": "rendered/full/onr_v1_213_private-cybernet-police.png"
+        "full": "rendered/full/onr_v1_213_private-cybernet-police.webp"
       }
     },
     {
@@ -953,7 +997,9 @@
         ]
       },
       "art": "art/onr_v1_214_project-babylon.png",
-      "rendered": { "full": "rendered/full/onr_v1_214_project-babylon.png" }
+      "rendered": {
+        "full": "rendered/full/onr_v1_214_project-babylon.webp"
+      }
     },
     {
       "cardId": 427,
@@ -987,7 +1033,7 @@
       },
       "art": "art/onr_v1_215_security-net-optimization.png",
       "rendered": {
-        "full": "rendered/full/onr_v1_215_security-net-optimization.png"
+        "full": "rendered/full/onr_v1_215_security-net-optimization.webp"
       }
     },
     {
@@ -1021,7 +1067,9 @@
         ]
       },
       "art": "art/onr_v1_216_security-purge.png",
-      "rendered": { "full": "rendered/full/onr_v1_216_security-purge.png" }
+      "rendered": {
+        "full": "rendered/full/onr_v1_216_security-purge.webp"
+      }
     },
     {
       "cardId": 429,
@@ -1054,7 +1102,9 @@
         ]
       },
       "art": "art/onr_v1_217_strike-force-kali.png",
-      "rendered": { "full": "rendered/full/onr_v1_217_strike-force-kali.png" }
+      "rendered": {
+        "full": "rendered/full/onr_v1_217_strike-force-kali.webp"
+      }
     },
     {
       "cardId": 430,
@@ -1087,7 +1137,9 @@
         ]
       },
       "art": "art/onr_v1_218_subsidiary-branch.png",
-      "rendered": { "full": "rendered/full/onr_v1_218_subsidiary-branch.png" }
+      "rendered": {
+        "full": "rendered/full/onr_v1_218_subsidiary-branch.webp"
+      }
     },
     {
       "cardId": 431,
@@ -1121,7 +1173,7 @@
       },
       "art": "art/onr_v1_219_superior-net-barriers.png",
       "rendered": {
-        "full": "rendered/full/onr_v1_219_superior-net-barriers.png"
+        "full": "rendered/full/onr_v1_219_superior-net-barriers.webp"
       }
     },
     {
@@ -1155,7 +1207,9 @@
         ]
       },
       "art": "art/onr_v1_220_tycho-extension.png",
-      "rendered": { "full": "rendered/full/onr_v1_220_tycho-extension.png" }
+      "rendered": {
+        "full": "rendered/full/onr_v1_220_tycho-extension.webp"
+      }
     },
     {
       "cardId": 433,
@@ -1171,7 +1225,10 @@
       "localizedTypeLabel": "Ice-Sentry / Flatline",
       "frameSubtype": "sentry",
       "strength": 4,
-      "strengthModel": { "kind": "fixed", "value": 4 },
+      "strengthModel": {
+        "kind": "fixed",
+        "value": 4
+      },
       "advancementRequirement": null,
       "agendaPoints": null,
       "rezCost": 4,
@@ -1194,7 +1251,9 @@
         ]
       },
       "art": "art/onr_v1_221_asp.png",
-      "rendered": { "full": "rendered/full/onr_v1_221_asp.png" }
+      "rendered": {
+        "full": "rendered/full/onr_v1_221_asp.webp"
+      }
     },
     {
       "cardId": 434,
@@ -1210,7 +1269,10 @@
       "localizedTypeLabel": "Ice-Code Gate",
       "frameSubtype": "code_gate",
       "strength": 5,
-      "strengthModel": { "kind": "fixed", "value": 5 },
+      "strengthModel": {
+        "kind": "fixed",
+        "value": 5
+      },
       "advancementRequirement": null,
       "agendaPoints": null,
       "rezCost": 2,
@@ -1231,7 +1293,9 @@
         ]
       },
       "art": "art/onr_v1_222_ball-and-chain.png",
-      "rendered": { "full": "rendered/full/onr_v1_222_ball-and-chain.png" }
+      "rendered": {
+        "full": "rendered/full/onr_v1_222_ball-and-chain.webp"
+      }
     },
     {
       "cardId": 435,
@@ -1247,7 +1311,10 @@
       "localizedTypeLabel": "Ice-Sentry / Killer",
       "frameSubtype": "sentry",
       "strength": 0,
-      "strengthModel": { "kind": "fixed", "value": 0 },
+      "strengthModel": {
+        "kind": "fixed",
+        "value": 0
+      },
       "advancementRequirement": null,
       "agendaPoints": null,
       "rezCost": 4,
@@ -1270,7 +1337,9 @@
         ]
       },
       "art": "art/onr_v1_223_banpei.png",
-      "rendered": { "full": "rendered/full/onr_v1_223_banpei.png" }
+      "rendered": {
+        "full": "rendered/full/onr_v1_223_banpei.webp"
+      }
     },
     {
       "cardId": 436,
@@ -1286,7 +1355,10 @@
       "localizedTypeLabel": "Ice-Sentry / AP / Hellbolt",
       "frameSubtype": "sentry",
       "strength": 4,
-      "strengthModel": { "kind": "fixed", "value": 4 },
+      "strengthModel": {
+        "kind": "fixed",
+        "value": 4
+      },
       "advancementRequirement": null,
       "agendaPoints": null,
       "rezCost": 7,
@@ -1309,7 +1381,9 @@
         ]
       },
       "art": "art/onr_v1_224_bolter-cluster.png",
-      "rendered": { "full": "rendered/full/onr_v1_224_bolter-cluster.png" }
+      "rendered": {
+        "full": "rendered/full/onr_v1_224_bolter-cluster.webp"
+      }
     },
     {
       "cardId": 437,
@@ -1325,7 +1399,10 @@
       "localizedTypeLabel": "Ice-Sentry / Watchdog",
       "frameSubtype": "sentry",
       "strength": 4,
-      "strengthModel": { "kind": "fixed", "value": 4 },
+      "strengthModel": {
+        "kind": "fixed",
+        "value": 4
+      },
       "advancementRequirement": null,
       "agendaPoints": null,
       "rezCost": 0,
@@ -1348,7 +1425,9 @@
         ]
       },
       "art": "art/onr_v1_225_canis-major.png",
-      "rendered": { "full": "rendered/full/onr_v1_225_canis-major.png" }
+      "rendered": {
+        "full": "rendered/full/onr_v1_225_canis-major.webp"
+      }
     },
     {
       "cardId": 438,
@@ -1364,7 +1443,10 @@
       "localizedTypeLabel": "Ice-Sentry / Watchdog",
       "frameSubtype": "sentry",
       "strength": 5,
-      "strengthModel": { "kind": "fixed", "value": 5 },
+      "strengthModel": {
+        "kind": "fixed",
+        "value": 5
+      },
       "advancementRequirement": null,
       "agendaPoints": null,
       "rezCost": 0,
@@ -1387,7 +1469,9 @@
         ]
       },
       "art": "art/onr_v1_226_canis-minor.png",
-      "rendered": { "full": "rendered/full/onr_v1_226_canis-minor.png" }
+      "rendered": {
+        "full": "rendered/full/onr_v1_226_canis-minor.webp"
+      }
     },
     {
       "cardId": 439,
@@ -1403,7 +1487,10 @@
       "localizedTypeLabel": "Ice-Sentry / AP / Black ICE / Hellhound",
       "frameSubtype": "sentry",
       "strength": 5,
-      "strengthModel": { "kind": "fixed", "value": 5 },
+      "strengthModel": {
+        "kind": "fixed",
+        "value": 5
+      },
       "advancementRequirement": null,
       "agendaPoints": null,
       "rezCost": 11,
@@ -1426,7 +1513,9 @@
         ]
       },
       "art": "art/onr_v1_227_cerberus.png",
-      "rendered": { "full": "rendered/full/onr_v1_227_cerberus.png" }
+      "rendered": {
+        "full": "rendered/full/onr_v1_227_cerberus.webp"
+      }
     },
     {
       "cardId": 440,
@@ -1442,7 +1531,10 @@
       "localizedTypeLabel": "Ice-Sentry / AP / Black ICE / Firestarter",
       "frameSubtype": "sentry",
       "strength": 6,
-      "strengthModel": { "kind": "fixed", "value": 6 },
+      "strengthModel": {
+        "kind": "fixed",
+        "value": 6
+      },
       "advancementRequirement": null,
       "agendaPoints": null,
       "rezCost": 8,
@@ -1465,7 +1557,9 @@
         ]
       },
       "art": "art/onr_v1_228_cinderella.png",
-      "rendered": { "full": "rendered/full/onr_v1_228_cinderella.png" }
+      "rendered": {
+        "full": "rendered/full/onr_v1_228_cinderella.webp"
+      }
     },
     {
       "cardId": 441,
@@ -1481,7 +1575,10 @@
       "localizedTypeLabel": "Ice-Sentry / AP / Zombie",
       "frameSubtype": "sentry",
       "strength": 5,
-      "strengthModel": { "kind": "fixed", "value": 5 },
+      "strengthModel": {
+        "kind": "fixed",
+        "value": 5
+      },
       "advancementRequirement": null,
       "agendaPoints": null,
       "rezCost": 10,
@@ -1504,7 +1601,9 @@
         ]
       },
       "art": "art/onr_v1_229_code-corpse.png",
-      "rendered": { "full": "rendered/full/onr_v1_229_code-corpse.png" }
+      "rendered": {
+        "full": "rendered/full/onr_v1_229_code-corpse.webp"
+      }
     },
     {
       "cardId": 442,
@@ -1520,7 +1619,10 @@
       "localizedTypeLabel": "Ice-Code Gate",
       "frameSubtype": "code_gate",
       "strength": 3,
-      "strengthModel": { "kind": "fixed", "value": 3 },
+      "strengthModel": {
+        "kind": "fixed",
+        "value": 3
+      },
       "advancementRequirement": null,
       "agendaPoints": null,
       "rezCost": 7,
@@ -1541,7 +1643,9 @@
         ]
       },
       "art": "art/onr_v1_230_cortical-scanner.png",
-      "rendered": { "full": "rendered/full/onr_v1_230_cortical-scanner.png" }
+      "rendered": {
+        "full": "rendered/full/onr_v1_230_cortical-scanner.webp"
+      }
     },
     {
       "cardId": 443,
@@ -1557,7 +1661,10 @@
       "localizedTypeLabel": "Ice-Sentry / AP / Black ICE / Brainwipe",
       "frameSubtype": "sentry",
       "strength": 3,
-      "strengthModel": { "kind": "fixed", "value": 3 },
+      "strengthModel": {
+        "kind": "fixed",
+        "value": 3
+      },
       "advancementRequirement": null,
       "agendaPoints": null,
       "rezCost": 7,
@@ -1580,7 +1687,9 @@
         ]
       },
       "art": "art/onr_v1_231_cortical-scrub.png",
-      "rendered": { "full": "rendered/full/onr_v1_231_cortical-scrub.png" }
+      "rendered": {
+        "full": "rendered/full/onr_v1_231_cortical-scrub.webp"
+      }
     },
     {
       "cardId": 444,
@@ -1596,7 +1705,10 @@
       "localizedTypeLabel": "Ice-Wall",
       "frameSubtype": "wall",
       "strength": 3,
-      "strengthModel": { "kind": "fixed", "value": 3 },
+      "strengthModel": {
+        "kind": "fixed",
+        "value": 3
+      },
       "advancementRequirement": null,
       "agendaPoints": null,
       "rezCost": 4,
@@ -1619,7 +1731,9 @@
         ]
       },
       "art": "art/onr_v1_232_crystal-wall.png",
-      "rendered": { "full": "rendered/full/onr_v1_232_crystal-wall.png" }
+      "rendered": {
+        "full": "rendered/full/onr_v1_232_crystal-wall.webp"
+      }
     },
     {
       "cardId": 445,
@@ -1635,7 +1749,10 @@
       "localizedTypeLabel": "Ice-Sentry / Killer",
       "frameSubtype": "sentry",
       "strength": 2,
-      "strengthModel": { "kind": "fixed", "value": 2 },
+      "strengthModel": {
+        "kind": "fixed",
+        "value": 2
+      },
       "advancementRequirement": null,
       "agendaPoints": null,
       "rezCost": 6,
@@ -1658,7 +1775,9 @@
         ]
       },
       "art": "art/onr_v1_233_d-arc-knight.png",
-      "rendered": { "full": "rendered/full/onr_v1_233_d-arc-knight.png" }
+      "rendered": {
+        "full": "rendered/full/onr_v1_233_d-arc-knight.webp"
+      }
     },
     {
       "cardId": 446,
@@ -1674,7 +1793,10 @@
       "localizedTypeLabel": "Ice-Sentry / AP / Hellbolt",
       "frameSubtype": "sentry",
       "strength": 3,
-      "strengthModel": { "kind": "fixed", "value": 3 },
+      "strengthModel": {
+        "kind": "fixed",
+        "value": 3
+      },
       "advancementRequirement": null,
       "agendaPoints": null,
       "rezCost": 5,
@@ -1697,7 +1819,9 @@
         ]
       },
       "art": "art/onr_v1_234_data-darts.png",
-      "rendered": { "full": "rendered/full/onr_v1_234_data-darts.png" }
+      "rendered": {
+        "full": "rendered/full/onr_v1_234_data-darts.webp"
+      }
     },
     {
       "cardId": 447,
@@ -1713,7 +1837,10 @@
       "localizedTypeLabel": "Ice-Sentry / Killer",
       "frameSubtype": "sentry",
       "strength": 5,
-      "strengthModel": { "kind": "fixed", "value": 5 },
+      "strengthModel": {
+        "kind": "fixed",
+        "value": 5
+      },
       "advancementRequirement": null,
       "agendaPoints": null,
       "rezCost": 9,
@@ -1736,7 +1863,9 @@
         ]
       },
       "art": "art/onr_v1_235_data-naga.png",
-      "rendered": { "full": "rendered/full/onr_v1_235_data-naga.png" }
+      "rendered": {
+        "full": "rendered/full/onr_v1_235_data-naga.webp"
+      }
     },
     {
       "cardId": 448,
@@ -1752,7 +1881,10 @@
       "localizedTypeLabel": "Ice-Sentry",
       "frameSubtype": "sentry",
       "strength": 5,
-      "strengthModel": { "kind": "fixed", "value": 5 },
+      "strengthModel": {
+        "kind": "fixed",
+        "value": 5
+      },
       "advancementRequirement": null,
       "agendaPoints": null,
       "rezCost": 5,
@@ -1775,7 +1907,9 @@
         ]
       },
       "art": "art/onr_v1_236_data-raven.png",
-      "rendered": { "full": "rendered/full/onr_v1_236_data-raven.png" }
+      "rendered": {
+        "full": "rendered/full/onr_v1_236_data-raven.webp"
+      }
     },
     {
       "cardId": 449,
@@ -1791,7 +1925,10 @@
       "localizedTypeLabel": "Ice-Wall",
       "frameSubtype": "wall",
       "strength": 0,
-      "strengthModel": { "kind": "fixed", "value": 0 },
+      "strengthModel": {
+        "kind": "fixed",
+        "value": 0
+      },
       "advancementRequirement": null,
       "agendaPoints": null,
       "rezCost": 1,
@@ -1814,7 +1951,9 @@
         ]
       },
       "art": "art/onr_v1_237_data-wall.png",
-      "rendered": { "full": "rendered/full/onr_v1_237_data-wall.png" }
+      "rendered": {
+        "full": "rendered/full/onr_v1_237_data-wall.webp"
+      }
     },
     {
       "cardId": 450,
@@ -1830,7 +1969,10 @@
       "localizedTypeLabel": "Ice-Wall",
       "frameSubtype": "wall",
       "strength": 1,
-      "strengthModel": { "kind": "fixed", "value": 1 },
+      "strengthModel": {
+        "kind": "fixed",
+        "value": 1
+      },
       "advancementRequirement": null,
       "agendaPoints": null,
       "rezCost": 2,
@@ -1853,7 +1995,9 @@
         ]
       },
       "art": "art/onr_v1_238_data-wall-2-0.png",
-      "rendered": { "full": "rendered/full/onr_v1_238_data-wall-2-0.png" }
+      "rendered": {
+        "full": "rendered/full/onr_v1_238_data-wall-2-0.webp"
+      }
     },
     {
       "cardId": 451,
@@ -1869,7 +2013,10 @@
       "localizedTypeLabel": "Ice-Code Gate",
       "frameSubtype": "code_gate",
       "strength": 2,
-      "strengthModel": { "kind": "fixed", "value": 2 },
+      "strengthModel": {
+        "kind": "fixed",
+        "value": 2
+      },
       "advancementRequirement": null,
       "agendaPoints": null,
       "rezCost": 4,
@@ -1892,7 +2039,9 @@
         ]
       },
       "art": "art/onr_v1_239_endless-corridor.png",
-      "rendered": { "full": "rendered/full/onr_v1_239_endless-corridor.png" }
+      "rendered": {
+        "full": "rendered/full/onr_v1_239_endless-corridor.webp"
+      }
     },
     {
       "cardId": 452,
@@ -1908,7 +2057,10 @@
       "localizedTypeLabel": "Ice-Sentry / Pit Bull",
       "frameSubtype": "sentry",
       "strength": 4,
-      "strengthModel": { "kind": "fixed", "value": 4 },
+      "strengthModel": {
+        "kind": "fixed",
+        "value": 4
+      },
       "advancementRequirement": null,
       "agendaPoints": null,
       "rezCost": 5,
@@ -1931,7 +2083,9 @@
         ]
       },
       "art": "art/onr_v1_240_fang.png",
-      "rendered": { "full": "rendered/full/onr_v1_240_fang.png" }
+      "rendered": {
+        "full": "rendered/full/onr_v1_240_fang.webp"
+      }
     },
     {
       "cardId": 453,
@@ -1947,7 +2101,10 @@
       "localizedTypeLabel": "Ice-Sentry / Pit Bull",
       "frameSubtype": "sentry",
       "strength": 5,
-      "strengthModel": { "kind": "fixed", "value": 5 },
+      "strengthModel": {
+        "kind": "fixed",
+        "value": 5
+      },
       "advancementRequirement": null,
       "agendaPoints": null,
       "rezCost": 6,
@@ -1970,7 +2127,9 @@
         ]
       },
       "art": "art/onr_v1_241_fang-2-0.png",
-      "rendered": { "full": "rendered/full/onr_v1_241_fang-2-0.png" }
+      "rendered": {
+        "full": "rendered/full/onr_v1_241_fang-2-0.webp"
+      }
     },
     {
       "cardId": 454,
@@ -1986,7 +2145,10 @@
       "localizedTypeLabel": "Ice-Sentry / AP / Black ICE",
       "frameSubtype": "sentry",
       "strength": 4,
-      "strengthModel": { "kind": "fixed", "value": 4 },
+      "strengthModel": {
+        "kind": "fixed",
+        "value": 4
+      },
       "advancementRequirement": null,
       "agendaPoints": null,
       "rezCost": 1,
@@ -2009,7 +2171,9 @@
         ]
       },
       "art": "art/onr_v1_242_fatal-attractor.png",
-      "rendered": { "full": "rendered/full/onr_v1_242_fatal-attractor.png" }
+      "rendered": {
+        "full": "rendered/full/onr_v1_242_fatal-attractor.webp"
+      }
     },
     {
       "cardId": 455,
@@ -2025,7 +2189,10 @@
       "localizedTypeLabel": "Ice-Sentry / Bloodhound",
       "frameSubtype": "sentry",
       "strength": 3,
-      "strengthModel": { "kind": "fixed", "value": 3 },
+      "strengthModel": {
+        "kind": "fixed",
+        "value": 3
+      },
       "advancementRequirement": null,
       "agendaPoints": null,
       "rezCost": 0,
@@ -2048,7 +2215,9 @@
         ]
       },
       "art": "art/onr_v1_243_fetch-4-0-1.png",
-      "rendered": { "full": "rendered/full/onr_v1_243_fetch-4-0-1.png" }
+      "rendered": {
+        "full": "rendered/full/onr_v1_243_fetch-4-0-1.webp"
+      }
     },
     {
       "cardId": 456,
@@ -2064,7 +2233,10 @@
       "localizedTypeLabel": "Ice-Code Gate",
       "frameSubtype": "code_gate",
       "strength": 0,
-      "strengthModel": { "kind": "fixed", "value": 0 },
+      "strengthModel": {
+        "kind": "fixed",
+        "value": 0
+      },
       "advancementRequirement": null,
       "agendaPoints": null,
       "rezCost": 0,
@@ -2087,7 +2259,9 @@
         ]
       },
       "art": "art/onr_v1_244_filter.png",
-      "rendered": { "full": "rendered/full/onr_v1_244_filter.png" }
+      "rendered": {
+        "full": "rendered/full/onr_v1_244_filter.webp"
+      }
     },
     {
       "cardId": 457,
@@ -2103,7 +2277,10 @@
       "localizedTypeLabel": "Ice-Wall",
       "frameSubtype": "wall",
       "strength": 4,
-      "strengthModel": { "kind": "fixed", "value": 4 },
+      "strengthModel": {
+        "kind": "fixed",
+        "value": 4
+      },
       "advancementRequirement": null,
       "agendaPoints": null,
       "rezCost": 5,
@@ -2126,7 +2303,9 @@
         ]
       },
       "art": "art/onr_v1_245_fire-wall.png",
-      "rendered": { "full": "rendered/full/onr_v1_245_fire-wall.png" }
+      "rendered": {
+        "full": "rendered/full/onr_v1_245_fire-wall.webp"
+      }
     },
     {
       "cardId": 458,
@@ -2142,7 +2321,10 @@
       "localizedTypeLabel": "Ice-Sentry / Flatline",
       "frameSubtype": "sentry",
       "strength": 4,
-      "strengthModel": { "kind": "fixed", "value": 4 },
+      "strengthModel": {
+        "kind": "fixed",
+        "value": 4
+      },
       "advancementRequirement": null,
       "agendaPoints": null,
       "rezCost": 6,
@@ -2165,7 +2347,9 @@
         ]
       },
       "art": "art/onr_v1_246_fragmentation-storm.png",
-      "rendered": { "full": "rendered/full/onr_v1_246_fragmentation-storm.png" }
+      "rendered": {
+        "full": "rendered/full/onr_v1_246_fragmentation-storm.webp"
+      }
     },
     {
       "cardId": 459,
@@ -2181,7 +2365,10 @@
       "localizedTypeLabel": "Ice-Code Gate",
       "frameSubtype": "code_gate",
       "strength": 6,
-      "strengthModel": { "kind": "fixed", "value": 6 },
+      "strengthModel": {
+        "kind": "fixed",
+        "value": 6
+      },
       "advancementRequirement": null,
       "agendaPoints": null,
       "rezCost": 8,
@@ -2205,7 +2392,7 @@
       },
       "art": "art/onr_v1_247_haunting-inquisition.png",
       "rendered": {
-        "full": "rendered/full/onr_v1_247_haunting-inquisition.png"
+        "full": "rendered/full/onr_v1_247_haunting-inquisition.webp"
       }
     },
     {
@@ -2222,7 +2409,10 @@
       "localizedTypeLabel": "Ice-Sentry / AP / Black ICE / Firestarter",
       "frameSubtype": "sentry",
       "strength": 5,
-      "strengthModel": { "kind": "fixed", "value": 5 },
+      "strengthModel": {
+        "kind": "fixed",
+        "value": 5
+      },
       "advancementRequirement": null,
       "agendaPoints": null,
       "rezCost": 7,
@@ -2245,7 +2435,9 @@
         ]
       },
       "art": "art/onr_v1_248_homewrecker.png",
-      "rendered": { "full": "rendered/full/onr_v1_248_homewrecker.png" }
+      "rendered": {
+        "full": "rendered/full/onr_v1_248_homewrecker.webp"
+      }
     },
     {
       "cardId": 461,
@@ -2261,7 +2453,10 @@
       "localizedTypeLabel": "Ice-Sentry / Bloodhound",
       "frameSubtype": "sentry",
       "strength": 5,
-      "strengthModel": { "kind": "fixed", "value": 5 },
+      "strengthModel": {
+        "kind": "fixed",
+        "value": 5
+      },
       "advancementRequirement": null,
       "agendaPoints": null,
       "rezCost": 2,
@@ -2284,7 +2479,9 @@
         ]
       },
       "art": "art/onr_v1_249_hunter.png",
-      "rendered": { "full": "rendered/full/onr_v1_249_hunter.png" }
+      "rendered": {
+        "full": "rendered/full/onr_v1_249_hunter.webp"
+      }
     },
     {
       "cardId": 462,
@@ -2300,7 +2497,10 @@
       "localizedTypeLabel": "Ice-Sentry / Killer",
       "frameSubtype": "sentry",
       "strength": 1,
-      "strengthModel": { "kind": "fixed", "value": 1 },
+      "strengthModel": {
+        "kind": "fixed",
+        "value": 1
+      },
       "advancementRequirement": null,
       "agendaPoints": null,
       "rezCost": 5,
@@ -2323,7 +2523,9 @@
         ]
       },
       "art": "art/onr_v1_250_ice-pick-willie.png",
-      "rendered": { "full": "rendered/full/onr_v1_250_ice-pick-willie.png" }
+      "rendered": {
+        "full": "rendered/full/onr_v1_250_ice-pick-willie.webp"
+      }
     },
     {
       "cardId": 463,
@@ -2339,7 +2541,10 @@
       "localizedTypeLabel": "Ice-Sentry / AP",
       "frameSubtype": "sentry",
       "strength": 3,
-      "strengthModel": { "kind": "fixed", "value": 3 },
+      "strengthModel": {
+        "kind": "fixed",
+        "value": 3
+      },
       "advancementRequirement": null,
       "agendaPoints": null,
       "rezCost": 3,
@@ -2362,7 +2567,9 @@
         ]
       },
       "art": "art/onr_v1_251_jack-attack.png",
-      "rendered": { "full": "rendered/full/onr_v1_251_jack-attack.png" }
+      "rendered": {
+        "full": "rendered/full/onr_v1_251_jack-attack.webp"
+      }
     },
     {
       "cardId": 464,
@@ -2378,7 +2585,10 @@
       "localizedTypeLabel": "Ice-Code Gate",
       "frameSubtype": "code_gate",
       "strength": 4,
-      "strengthModel": { "kind": "fixed", "value": 4 },
+      "strengthModel": {
+        "kind": "fixed",
+        "value": 4
+      },
       "advancementRequirement": null,
       "agendaPoints": null,
       "rezCost": 4,
@@ -2401,7 +2611,9 @@
         ]
       },
       "art": "art/onr_v1_252_keeper.png",
-      "rendered": { "full": "rendered/full/onr_v1_252_keeper.png" }
+      "rendered": {
+        "full": "rendered/full/onr_v1_252_keeper.webp"
+      }
     },
     {
       "cardId": 465,
@@ -2417,7 +2629,10 @@
       "localizedTypeLabel": "Ice-Wall",
       "frameSubtype": "wall",
       "strength": 2,
-      "strengthModel": { "kind": "fixed", "value": 2 },
+      "strengthModel": {
+        "kind": "fixed",
+        "value": 2
+      },
       "advancementRequirement": null,
       "agendaPoints": null,
       "rezCost": 4,
@@ -2440,7 +2655,9 @@
         ]
       },
       "art": "art/onr_v1_253_laser-wire.png",
-      "rendered": { "full": "rendered/full/onr_v1_253_laser-wire.png" }
+      "rendered": {
+        "full": "rendered/full/onr_v1_253_laser-wire.webp"
+      }
     },
     {
       "cardId": 466,
@@ -2456,7 +2673,10 @@
       "localizedTypeLabel": "Ice-Sentry / AP / Black ICE",
       "frameSubtype": "sentry",
       "strength": 6,
-      "strengthModel": { "kind": "fixed", "value": 6 },
+      "strengthModel": {
+        "kind": "fixed",
+        "value": 6
+      },
       "advancementRequirement": null,
       "agendaPoints": null,
       "rezCost": 14,
@@ -2479,7 +2699,9 @@
         ]
       },
       "art": "art/onr_v1_254_liche.png",
-      "rendered": { "full": "rendered/full/onr_v1_254_liche.png" }
+      "rendered": {
+        "full": "rendered/full/onr_v1_254_liche.webp"
+      }
     },
     {
       "cardId": 467,
@@ -2495,7 +2717,10 @@
       "localizedTypeLabel": "Ice-Sentry / AP / Black ICE / Hellhound / Watchdog",
       "frameSubtype": "sentry",
       "strength": 5,
-      "strengthModel": { "kind": "fixed", "value": 5 },
+      "strengthModel": {
+        "kind": "fixed",
+        "value": 5
+      },
       "advancementRequirement": null,
       "agendaPoints": null,
       "rezCost": 12,
@@ -2518,7 +2743,9 @@
         ]
       },
       "art": "art/onr_v1_255_mastiff.png",
-      "rendered": { "full": "rendered/full/onr_v1_255_mastiff.png" }
+      "rendered": {
+        "full": "rendered/full/onr_v1_255_mastiff.webp"
+      }
     },
     {
       "cardId": 468,
@@ -2534,7 +2761,10 @@
       "localizedTypeLabel": "Ice-Code Gate",
       "frameSubtype": "code_gate",
       "strength": 5,
-      "strengthModel": { "kind": "fixed", "value": 5 },
+      "strengthModel": {
+        "kind": "fixed",
+        "value": 5
+      },
       "advancementRequirement": null,
       "agendaPoints": null,
       "rezCost": 5,
@@ -2557,7 +2787,9 @@
         ]
       },
       "art": "art/onr_v1_256_mazer.png",
-      "rendered": { "full": "rendered/full/onr_v1_256_mazer.png" }
+      "rendered": {
+        "full": "rendered/full/onr_v1_256_mazer.webp"
+      }
     },
     {
       "cardId": 469,
@@ -2573,7 +2805,10 @@
       "localizedTypeLabel": "Ice-Code Gate",
       "frameSubtype": "code_gate",
       "strength": 4,
-      "strengthModel": { "kind": "fixed", "value": 4 },
+      "strengthModel": {
+        "kind": "fixed",
+        "value": 4
+      },
       "advancementRequirement": null,
       "agendaPoints": null,
       "rezCost": 6,
@@ -2596,7 +2831,9 @@
         ]
       },
       "art": "art/onr_v1_257_nerve-labyrinth.png",
-      "rendered": { "full": "rendered/full/onr_v1_257_nerve-labyrinth.png" }
+      "rendered": {
+        "full": "rendered/full/onr_v1_257_nerve-labyrinth.webp"
+      }
     },
     {
       "cardId": 470,
@@ -2612,7 +2849,10 @@
       "localizedTypeLabel": "Ice-Sentry / AP / Sword",
       "frameSubtype": "sentry",
       "strength": 4,
-      "strengthModel": { "kind": "fixed", "value": 4 },
+      "strengthModel": {
+        "kind": "fixed",
+        "value": 4
+      },
       "advancementRequirement": null,
       "agendaPoints": null,
       "rezCost": 4,
@@ -2635,7 +2875,9 @@
         ]
       },
       "art": "art/onr_v1_258_neural-blade.png",
-      "rendered": { "full": "rendered/full/onr_v1_258_neural-blade.png" }
+      "rendered": {
+        "full": "rendered/full/onr_v1_258_neural-blade.webp"
+      }
     },
     {
       "cardId": 471,
@@ -2651,7 +2893,10 @@
       "localizedTypeLabel": "Ice-Sentry / DecKrash",
       "frameSubtype": "sentry",
       "strength": 3,
-      "strengthModel": { "kind": "fixed", "value": 3 },
+      "strengthModel": {
+        "kind": "fixed",
+        "value": 3
+      },
       "advancementRequirement": null,
       "agendaPoints": null,
       "rezCost": 5,
@@ -2674,7 +2919,9 @@
         ]
       },
       "art": "art/onr_v1_259_in-the-face.png",
-      "rendered": { "full": "rendered/full/onr_v1_259_in-the-face.png" }
+      "rendered": {
+        "full": "rendered/full/onr_v1_259_in-the-face.webp"
+      }
     },
     {
       "cardId": 472,
@@ -2690,7 +2937,10 @@
       "localizedTypeLabel": "Ice-Sentry",
       "frameSubtype": "sentry",
       "strength": 4,
-      "strengthModel": { "kind": "fixed", "value": 4 },
+      "strengthModel": {
+        "kind": "fixed",
+        "value": 4
+      },
       "advancementRequirement": null,
       "agendaPoints": null,
       "rezCost": 7,
@@ -2714,7 +2964,7 @@
       },
       "art": "art/onr_v1_260_pocket-virtual-reality.png",
       "rendered": {
-        "full": "rendered/full/onr_v1_260_pocket-virtual-reality.png"
+        "full": "rendered/full/onr_v1_260_pocket-virtual-reality.webp"
       }
     },
     {
@@ -2731,7 +2981,10 @@
       "localizedTypeLabel": "Ice-Code Gate",
       "frameSubtype": "code_gate",
       "strength": 2,
-      "strengthModel": { "kind": "fixed", "value": 2 },
+      "strengthModel": {
+        "kind": "fixed",
+        "value": 2
+      },
       "advancementRequirement": null,
       "agendaPoints": null,
       "rezCost": 2,
@@ -2754,7 +3007,9 @@
         ]
       },
       "art": "art/onr_v1_261_quandary.png",
-      "rendered": { "full": "rendered/full/onr_v1_261_quandary.png" }
+      "rendered": {
+        "full": "rendered/full/onr_v1_261_quandary.webp"
+      }
     },
     {
       "cardId": 474,
@@ -2770,7 +3025,10 @@
       "localizedTypeLabel": "Ice-Wall",
       "frameSubtype": "wall",
       "strength": 3,
-      "strengthModel": { "kind": "fixed", "value": 3 },
+      "strengthModel": {
+        "kind": "fixed",
+        "value": 3
+      },
       "advancementRequirement": null,
       "agendaPoints": null,
       "rezCost": 6,
@@ -2793,7 +3051,9 @@
         ]
       },
       "art": "art/onr_v1_262_razor-wire.png",
-      "rendered": { "full": "rendered/full/onr_v1_262_razor-wire.png" }
+      "rendered": {
+        "full": "rendered/full/onr_v1_262_razor-wire.webp"
+      }
     },
     {
       "cardId": 475,
@@ -2809,7 +3069,10 @@
       "localizedTypeLabel": "Ice-Wall",
       "frameSubtype": "wall",
       "strength": 4,
-      "strengthModel": { "kind": "fixed", "value": 4 },
+      "strengthModel": {
+        "kind": "fixed",
+        "value": 4
+      },
       "advancementRequirement": null,
       "agendaPoints": null,
       "rezCost": 8,
@@ -2832,7 +3095,9 @@
         ]
       },
       "art": "art/onr_v1_263_reinforced-wall.png",
-      "rendered": { "full": "rendered/full/onr_v1_263_reinforced-wall.png" }
+      "rendered": {
+        "full": "rendered/full/onr_v1_263_reinforced-wall.webp"
+      }
     },
     {
       "cardId": 476,
@@ -2848,7 +3113,10 @@
       "localizedTypeLabel": "Ice-Sentry / Pit Bull",
       "frameSubtype": "sentry",
       "strength": 3,
-      "strengthModel": { "kind": "fixed", "value": 3 },
+      "strengthModel": {
+        "kind": "fixed",
+        "value": 3
+      },
       "advancementRequirement": null,
       "agendaPoints": null,
       "rezCost": 4,
@@ -2871,7 +3139,9 @@
         ]
       },
       "art": "art/onr_v1_264_rex.png",
-      "rendered": { "full": "rendered/full/onr_v1_264_rex.png" }
+      "rendered": {
+        "full": "rendered/full/onr_v1_264_rex.webp"
+      }
     },
     {
       "cardId": 477,
@@ -2887,7 +3157,10 @@
       "localizedTypeLabel": "Ice-Wall",
       "frameSubtype": "wall",
       "strength": 5,
-      "strengthModel": { "kind": "fixed", "value": 5 },
+      "strengthModel": {
+        "kind": "fixed",
+        "value": 5
+      },
       "advancementRequirement": null,
       "agendaPoints": null,
       "rezCost": 6,
@@ -2910,7 +3183,9 @@
         ]
       },
       "art": "art/onr_v1_265_rock-is-strong.png",
-      "rendered": { "full": "rendered/full/onr_v1_265_rock-is-strong.png" }
+      "rendered": {
+        "full": "rendered/full/onr_v1_265_rock-is-strong.webp"
+      }
     },
     {
       "cardId": 478,
@@ -2926,7 +3201,10 @@
       "localizedTypeLabel": "Ice-Code Gate",
       "frameSubtype": "code_gate",
       "strength": 3,
-      "strengthModel": { "kind": "fixed", "value": 3 },
+      "strengthModel": {
+        "kind": "fixed",
+        "value": 3
+      },
       "advancementRequirement": null,
       "agendaPoints": null,
       "rezCost": 3,
@@ -2949,7 +3227,9 @@
         ]
       },
       "art": "art/onr_v1_266_scramble.png",
-      "rendered": { "full": "rendered/full/onr_v1_266_scramble.png" }
+      "rendered": {
+        "full": "rendered/full/onr_v1_266_scramble.webp"
+      }
     },
     {
       "cardId": 479,
@@ -2965,7 +3245,10 @@
       "localizedTypeLabel": "Ice-Sentry / Killer",
       "frameSubtype": "sentry",
       "strength": 4,
-      "strengthModel": { "kind": "fixed", "value": 4 },
+      "strengthModel": {
+        "kind": "fixed",
+        "value": 4
+      },
       "advancementRequirement": null,
       "agendaPoints": null,
       "rezCost": 8,
@@ -2988,7 +3271,9 @@
         ]
       },
       "art": "art/onr_v1_267_sentinels-prime.png",
-      "rendered": { "full": "rendered/full/onr_v1_267_sentinels-prime.png" }
+      "rendered": {
+        "full": "rendered/full/onr_v1_267_sentinels-prime.webp"
+      }
     },
     {
       "cardId": 480,
@@ -3004,7 +3289,10 @@
       "localizedTypeLabel": "Ice-Sentry / AP / Stun",
       "frameSubtype": "sentry",
       "strength": 3,
-      "strengthModel": { "kind": "fixed", "value": 3 },
+      "strengthModel": {
+        "kind": "fixed",
+        "value": 3
+      },
       "advancementRequirement": null,
       "agendaPoints": null,
       "rezCost": 1,
@@ -3027,7 +3315,9 @@
         ]
       },
       "art": "art/onr_v1_268_shock-r.png",
-      "rendered": { "full": "rendered/full/onr_v1_268_shock-r.png" }
+      "rendered": {
+        "full": "rendered/full/onr_v1_268_shock-r.webp"
+      }
     },
     {
       "cardId": 481,
@@ -3043,7 +3333,10 @@
       "localizedTypeLabel": "Ice-Wall",
       "frameSubtype": "wall",
       "strength": 5,
-      "strengthModel": { "kind": "fixed", "value": 5 },
+      "strengthModel": {
+        "kind": "fixed",
+        "value": 5
+      },
       "advancementRequirement": null,
       "agendaPoints": null,
       "rezCost": 8,
@@ -3066,7 +3359,9 @@
         ]
       },
       "art": "art/onr_v1_269_shotgun-wire.png",
-      "rendered": { "full": "rendered/full/onr_v1_269_shotgun-wire.png" }
+      "rendered": {
+        "full": "rendered/full/onr_v1_269_shotgun-wire.webp"
+      }
     },
     {
       "cardId": 482,
@@ -3082,7 +3377,10 @@
       "localizedTypeLabel": "Ice-Code Gate",
       "frameSubtype": "code_gate",
       "strength": 1,
-      "strengthModel": { "kind": "fixed", "value": 1 },
+      "strengthModel": {
+        "kind": "fixed",
+        "value": 1
+      },
       "advancementRequirement": null,
       "agendaPoints": null,
       "rezCost": 1,
@@ -3105,7 +3403,9 @@
         ]
       },
       "art": "art/onr_v1_270_sleeper.png",
-      "rendered": { "full": "rendered/full/onr_v1_270_sleeper.png" }
+      "rendered": {
+        "full": "rendered/full/onr_v1_270_sleeper.webp"
+      }
     },
     {
       "cardId": 483,
@@ -3121,7 +3421,10 @@
       "localizedTypeLabel": "Ice-Sentry / AP / Knockout",
       "frameSubtype": "sentry",
       "strength": 4,
-      "strengthModel": { "kind": "fixed", "value": 4 },
+      "strengthModel": {
+        "kind": "fixed",
+        "value": 4
+      },
       "advancementRequirement": null,
       "agendaPoints": null,
       "rezCost": 7,
@@ -3144,7 +3447,9 @@
         ]
       },
       "art": "art/onr_v1_271_tko-2-0.png",
-      "rendered": { "full": "rendered/full/onr_v1_271_tko-2-0.png" }
+      "rendered": {
+        "full": "rendered/full/onr_v1_271_tko-2-0.webp"
+      }
     },
     {
       "cardId": 484,
@@ -3160,7 +3465,10 @@
       "localizedTypeLabel": "Ice-Sentry",
       "frameSubtype": "sentry",
       "strength": 3,
-      "strengthModel": { "kind": "fixed", "value": 3 },
+      "strengthModel": {
+        "kind": "fixed",
+        "value": 3
+      },
       "advancementRequirement": null,
       "agendaPoints": null,
       "rezCost": 1,
@@ -3183,7 +3491,9 @@
         ]
       },
       "art": "art/onr_v1_272_too-many-doors.png",
-      "rendered": { "full": "rendered/full/onr_v1_272_too-many-doors.png" }
+      "rendered": {
+        "full": "rendered/full/onr_v1_272_too-many-doors.webp"
+      }
     },
     {
       "cardId": 485,
@@ -3199,7 +3509,10 @@
       "localizedTypeLabel": "Ice-Sentry / Killer",
       "frameSubtype": "sentry",
       "strength": 3,
-      "strengthModel": { "kind": "fixed", "value": 3 },
+      "strengthModel": {
+        "kind": "fixed",
+        "value": 3
+      },
       "advancementRequirement": null,
       "agendaPoints": null,
       "rezCost": 7,
@@ -3222,7 +3535,9 @@
         ]
       },
       "art": "art/onr_v1_273_triggerman.png",
-      "rendered": { "full": "rendered/full/onr_v1_273_triggerman.png" }
+      "rendered": {
+        "full": "rendered/full/onr_v1_273_triggerman.webp"
+      }
     },
     {
       "cardId": 486,
@@ -3238,7 +3553,10 @@
       "localizedTypeLabel": "Ice-Code Gate",
       "frameSubtype": "code_gate",
       "strength": 5,
-      "strengthModel": { "kind": "fixed", "value": 5 },
+      "strengthModel": {
+        "kind": "fixed",
+        "value": 5
+      },
       "advancementRequirement": null,
       "agendaPoints": null,
       "rezCost": 4,
@@ -3261,7 +3579,9 @@
         ]
       },
       "art": "art/onr_v1_274_tutor.png",
-      "rendered": { "full": "rendered/full/onr_v1_274_tutor.png" }
+      "rendered": {
+        "full": "rendered/full/onr_v1_274_tutor.webp"
+      }
     },
     {
       "cardId": 487,
@@ -3277,7 +3597,10 @@
       "localizedTypeLabel": "Ice-Sentry / Zufall",
       "frameSubtype": "sentry",
       "strength": 5,
-      "strengthModel": { "kind": "fixed", "value": 5 },
+      "strengthModel": {
+        "kind": "fixed",
+        "value": 5
+      },
       "advancementRequirement": null,
       "agendaPoints": null,
       "rezCost": 3,
@@ -3300,7 +3623,9 @@
         ]
       },
       "art": "art/onr_v1_275_vacuum-link.png",
-      "rendered": { "full": "rendered/full/onr_v1_275_vacuum-link.png" }
+      "rendered": {
+        "full": "rendered/full/onr_v1_275_vacuum-link.webp"
+      }
     },
     {
       "cardId": 488,
@@ -3316,7 +3641,10 @@
       "localizedTypeLabel": "Ice-Sentry",
       "frameSubtype": "sentry",
       "strength": 3,
-      "strengthModel": { "kind": "fixed", "value": 3 },
+      "strengthModel": {
+        "kind": "fixed",
+        "value": 3
+      },
       "advancementRequirement": null,
       "agendaPoints": null,
       "rezCost": 5,
@@ -3339,7 +3667,9 @@
         ]
       },
       "art": "art/onr_v1_276_viral-15.png",
-      "rendered": { "full": "rendered/full/onr_v1_276_viral-15.png" }
+      "rendered": {
+        "full": "rendered/full/onr_v1_276_viral-15.webp"
+      }
     },
     {
       "cardId": 489,
@@ -3355,7 +3685,10 @@
       "localizedTypeLabel": "Ice-Sentry",
       "frameSubtype": "sentry",
       "strength": 4,
-      "strengthModel": { "kind": "fixed", "value": 4 },
+      "strengthModel": {
+        "kind": "fixed",
+        "value": 4
+      },
       "advancementRequirement": null,
       "agendaPoints": null,
       "rezCost": 2,
@@ -3378,7 +3711,9 @@
         ]
       },
       "art": "art/onr_v1_277_virizz.png",
-      "rendered": { "full": "rendered/full/onr_v1_277_virizz.png" }
+      "rendered": {
+        "full": "rendered/full/onr_v1_277_virizz.webp"
+      }
     },
     {
       "cardId": 490,
@@ -3394,7 +3729,10 @@
       "localizedTypeLabel": "Ice-Wall",
       "frameSubtype": "wall",
       "strength": 6,
-      "strengthModel": { "kind": "fixed", "value": 6 },
+      "strengthModel": {
+        "kind": "fixed",
+        "value": 6
+      },
       "advancementRequirement": null,
       "agendaPoints": null,
       "rezCost": 13,
@@ -3417,7 +3755,9 @@
         ]
       },
       "art": "art/onr_v1_278_wall-of-ice.png",
-      "rendered": { "full": "rendered/full/onr_v1_278_wall-of-ice.png" }
+      "rendered": {
+        "full": "rendered/full/onr_v1_278_wall-of-ice.webp"
+      }
     },
     {
       "cardId": 491,
@@ -3433,7 +3773,10 @@
       "localizedTypeLabel": "Ice-Wall",
       "frameSubtype": "wall",
       "strength": 2,
-      "strengthModel": { "kind": "fixed", "value": 2 },
+      "strengthModel": {
+        "kind": "fixed",
+        "value": 2
+      },
       "advancementRequirement": null,
       "agendaPoints": null,
       "rezCost": 3,
@@ -3456,7 +3799,9 @@
         ]
       },
       "art": "art/onr_v1_279_wall-of-static.png",
-      "rendered": { "full": "rendered/full/onr_v1_279_wall-of-static.png" }
+      "rendered": {
+        "full": "rendered/full/onr_v1_279_wall-of-static.webp"
+      }
     },
     {
       "cardId": 492,
@@ -3472,7 +3817,10 @@
       "localizedTypeLabel": "Ice-Sentry / Black ICE",
       "frameSubtype": "sentry",
       "strength": 4,
-      "strengthModel": { "kind": "fixed", "value": 4 },
+      "strengthModel": {
+        "kind": "fixed",
+        "value": 4
+      },
       "advancementRequirement": null,
       "agendaPoints": null,
       "rezCost": 9,
@@ -3495,7 +3843,9 @@
         ]
       },
       "art": "art/onr_v1_280_zombie.png",
-      "rendered": { "full": "rendered/full/onr_v1_280_zombie.png" }
+      "rendered": {
+        "full": "rendered/full/onr_v1_280_zombie.webp"
+      }
     },
     {
       "cardId": 493,
@@ -3534,7 +3884,9 @@
         ]
       },
       "art": "art/onr_v1_281_accounts-receivable.png",
-      "rendered": { "full": "rendered/full/onr_v1_281_accounts-receivable.png" }
+      "rendered": {
+        "full": "rendered/full/onr_v1_281_accounts-receivable.webp"
+      }
     },
     {
       "cardId": 494,
@@ -3572,7 +3924,9 @@
         ]
       },
       "art": "art/onr_v1_282_annual-reviews.png",
-      "rendered": { "full": "rendered/full/onr_v1_282_annual-reviews.png" }
+      "rendered": {
+        "full": "rendered/full/onr_v1_282_annual-reviews.webp"
+      }
     },
     {
       "cardId": 495,
@@ -3611,7 +3965,7 @@
       },
       "art": "art/onr_v1_283_audit-of-call-records.png",
       "rendered": {
-        "full": "rendered/full/onr_v1_283_audit-of-call-records.png"
+        "full": "rendered/full/onr_v1_283_audit-of-call-records.webp"
       }
     },
     {
@@ -3650,7 +4004,9 @@
         ]
       },
       "art": "art/onr_v1_284_chance-observation.png",
-      "rendered": { "full": "rendered/full/onr_v1_284_chance-observation.png" }
+      "rendered": {
+        "full": "rendered/full/onr_v1_284_chance-observation.webp"
+      }
     },
     {
       "cardId": 497,
@@ -3688,7 +4044,9 @@
         ]
       },
       "art": "art/onr_v1_285_closed-accounts.png",
-      "rendered": { "full": "rendered/full/onr_v1_285_closed-accounts.png" }
+      "rendered": {
+        "full": "rendered/full/onr_v1_285_closed-accounts.webp"
+      }
     },
     {
       "cardId": 498,
@@ -3727,7 +4085,7 @@
       },
       "art": "art/onr_v1_286_corporate-detective-agency.png",
       "rendered": {
-        "full": "rendered/full/onr_v1_286_corporate-detective-agency.png"
+        "full": "rendered/full/onr_v1_286_corporate-detective-agency.webp"
       }
     },
     {
@@ -3767,7 +4125,7 @@
       },
       "art": "art/onr_v1_287_datapool-by-zetatech.png",
       "rendered": {
-        "full": "rendered/full/onr_v1_287_datapool-by-zetatech.png"
+        "full": "rendered/full/onr_v1_287_datapool-by-zetatech.webp"
       }
     },
     {
@@ -3806,7 +4164,9 @@
         ]
       },
       "art": "art/onr_v1_288_day-shift.png",
-      "rendered": { "full": "rendered/full/onr_v1_288_day-shift.png" }
+      "rendered": {
+        "full": "rendered/full/onr_v1_288_day-shift.webp"
+      }
     },
     {
       "cardId": 501,
@@ -3845,7 +4205,7 @@
       },
       "art": "art/onr_v1_289_edgerunner-inc-temps.png",
       "rendered": {
-        "full": "rendered/full/onr_v1_289_edgerunner-inc-temps.png"
+        "full": "rendered/full/onr_v1_289_edgerunner-inc-temps.webp"
       }
     },
     {
@@ -3884,7 +4244,9 @@
         ]
       },
       "art": "art/onr_v1_290_efficiency-experts.png",
-      "rendered": { "full": "rendered/full/onr_v1_290_efficiency-experts.png" }
+      "rendered": {
+        "full": "rendered/full/onr_v1_290_efficiency-experts.webp"
+      }
     },
     {
       "cardId": 503,
@@ -3923,7 +4285,7 @@
       },
       "art": "art/onr_v1_291_falsified-transactions-expert.png",
       "rendered": {
-        "full": "rendered/full/onr_v1_291_falsified-transactions-expert.png"
+        "full": "rendered/full/onr_v1_291_falsified-transactions-expert.webp"
       }
     },
     {
@@ -3962,7 +4324,9 @@
         ]
       },
       "art": "art/onr_v1_292_management-shake-up.png",
-      "rendered": { "full": "rendered/full/onr_v1_292_management-shake-up.png" }
+      "rendered": {
+        "full": "rendered/full/onr_v1_292_management-shake-up.webp"
+      }
     },
     {
       "cardId": 505,
@@ -4001,7 +4365,7 @@
       },
       "art": "art/onr_v1_293_netwatch-credit-voucher.png",
       "rendered": {
-        "full": "rendered/full/onr_v1_293_netwatch-credit-voucher.png"
+        "full": "rendered/full/onr_v1_293_netwatch-credit-voucher.webp"
       }
     },
     {
@@ -4040,7 +4404,9 @@
         ]
       },
       "art": "art/onr_v1_294_new-blood.png",
-      "rendered": { "full": "rendered/full/onr_v1_294_new-blood.png" }
+      "rendered": {
+        "full": "rendered/full/onr_v1_294_new-blood.webp"
+      }
     },
     {
       "cardId": 507,
@@ -4078,7 +4444,9 @@
         ]
       },
       "art": "art/onr_v1_295_night-shift.png",
-      "rendered": { "full": "rendered/full/onr_v1_295_night-shift.png" }
+      "rendered": {
+        "full": "rendered/full/onr_v1_295_night-shift.webp"
+      }
     },
     {
       "cardId": 508,
@@ -4116,7 +4484,9 @@
         ]
       },
       "art": "art/onr_v1_296_off-site-backups.png",
-      "rendered": { "full": "rendered/full/onr_v1_296_off-site-backups.png" }
+      "rendered": {
+        "full": "rendered/full/onr_v1_296_off-site-backups.webp"
+      }
     },
     {
       "cardId": 509,
@@ -4154,7 +4524,9 @@
         ]
       },
       "art": "art/onr_v1_297_overtime-incentives.png",
-      "rendered": { "full": "rendered/full/onr_v1_297_overtime-incentives.png" }
+      "rendered": {
+        "full": "rendered/full/onr_v1_297_overtime-incentives.webp"
+      }
     },
     {
       "cardId": 510,
@@ -4193,7 +4565,7 @@
       },
       "art": "art/onr_v1_298_planning-consultants.png",
       "rendered": {
-        "full": "rendered/full/onr_v1_298_planning-consultants.png"
+        "full": "rendered/full/onr_v1_298_planning-consultants.webp"
       }
     },
     {
@@ -4232,7 +4604,9 @@
         ]
       },
       "art": "art/onr_v1_299_power-grid-overload.png",
-      "rendered": { "full": "rendered/full/onr_v1_299_power-grid-overload.png" }
+      "rendered": {
+        "full": "rendered/full/onr_v1_299_power-grid-overload.webp"
+      }
     },
     {
       "cardId": 512,
@@ -4270,7 +4644,9 @@
         ]
       },
       "art": "art/onr_v1_300_project-consultants.png",
-      "rendered": { "full": "rendered/full/onr_v1_300_project-consultants.png" }
+      "rendered": {
+        "full": "rendered/full/onr_v1_300_project-consultants.webp"
+      }
     },
     {
       "cardId": 513,
@@ -4309,7 +4685,7 @@
       },
       "art": "art/onr_v1_301_punitive-counterstrike.png",
       "rendered": {
-        "full": "rendered/full/onr_v1_301_punitive-counterstrike.png"
+        "full": "rendered/full/onr_v1_301_punitive-counterstrike.webp"
       }
     },
     {
@@ -4348,7 +4724,9 @@
         ]
       },
       "art": "art/onr_v1_302_scorched-earth.png",
-      "rendered": { "full": "rendered/full/onr_v1_302_scorched-earth.png" }
+      "rendered": {
+        "full": "rendered/full/onr_v1_302_scorched-earth.webp"
+      }
     },
     {
       "cardId": 515,
@@ -4387,7 +4765,7 @@
       },
       "art": "art/onr_v1_303_silver-lining-recovery-protocol.png",
       "rendered": {
-        "full": "rendered/full/onr_v1_303_silver-lining-recovery-protocol.png"
+        "full": "rendered/full/onr_v1_303_silver-lining-recovery-protocol.webp"
       }
     },
     {
@@ -4426,7 +4804,9 @@
         ]
       },
       "art": "art/onr_v1_304_systematic-layoffs.png",
-      "rendered": { "full": "rendered/full/onr_v1_304_systematic-layoffs.png" }
+      "rendered": {
+        "full": "rendered/full/onr_v1_304_systematic-layoffs.webp"
+      }
     },
     {
       "cardId": 517,
@@ -4464,7 +4844,9 @@
         ]
       },
       "art": "art/onr_v1_305_team-restructuring.png",
-      "rendered": { "full": "rendered/full/onr_v1_305_team-restructuring.png" }
+      "rendered": {
+        "full": "rendered/full/onr_v1_305_team-restructuring.webp"
+      }
     },
     {
       "cardId": 518,
@@ -4502,7 +4884,9 @@
         ]
       },
       "art": "art/onr_v1_306_trojan-horse.png",
-      "rendered": { "full": "rendered/full/onr_v1_306_trojan-horse.png" }
+      "rendered": {
+        "full": "rendered/full/onr_v1_306_trojan-horse.webp"
+      }
     },
     {
       "cardId": 519,
@@ -4540,7 +4924,9 @@
         ]
       },
       "art": "art/onr_v1_307_urban-renewal.png",
-      "rendered": { "full": "rendered/full/onr_v1_307_urban-renewal.png" }
+      "rendered": {
+        "full": "rendered/full/onr_v1_307_urban-renewal.webp"
+      }
     },
     {
       "cardId": 520,
@@ -4577,7 +4963,7 @@
       },
       "art": "art/onr_v1_308_acme-savings-and-loan.png",
       "rendered": {
-        "full": "rendered/full/onr_v1_308_acme-savings-and-loan.png"
+        "full": "rendered/full/onr_v1_308_acme-savings-and-loan.webp"
       }
     },
     {
@@ -4615,7 +5001,7 @@
       },
       "art": "art/onr_v1_309_bbs-whispering-campaign.png",
       "rendered": {
-        "full": "rendered/full/onr_v1_309_bbs-whispering-campaign.png"
+        "full": "rendered/full/onr_v1_309_bbs-whispering-campaign.webp"
       }
     },
     {
@@ -4652,7 +5038,9 @@
         ]
       },
       "art": "art/onr_v1_310_blood-cat.png",
-      "rendered": { "full": "rendered/full/onr_v1_310_blood-cat.png" }
+      "rendered": {
+        "full": "rendered/full/onr_v1_310_blood-cat.webp"
+      }
     },
     {
       "cardId": 523,
@@ -4688,7 +5076,9 @@
         ]
       },
       "art": "art/onr_v1_311_braindance-campaign.png",
-      "rendered": { "full": "rendered/full/onr_v1_311_braindance-campaign.png" }
+      "rendered": {
+        "full": "rendered/full/onr_v1_311_braindance-campaign.webp"
+      }
     },
     {
       "cardId": 524,
@@ -4724,7 +5114,9 @@
         ]
       },
       "art": "art/onr_v1_312_chicago-branch.png",
-      "rendered": { "full": "rendered/full/onr_v1_312_chicago-branch.png" }
+      "rendered": {
+        "full": "rendered/full/onr_v1_312_chicago-branch.webp"
+      }
     },
     {
       "cardId": 525,
@@ -4760,7 +5152,9 @@
         ]
       },
       "art": "art/onr_v1_313_city-surveillance.png",
-      "rendered": { "full": "rendered/full/onr_v1_313_city-surveillance.png" }
+      "rendered": {
+        "full": "rendered/full/onr_v1_313_city-surveillance.webp"
+      }
     },
     {
       "cardId": 526,
@@ -4797,7 +5191,7 @@
       },
       "art": "art/onr_v1_314_corporate-negotiating-center.png",
       "rendered": {
-        "full": "rendered/full/onr_v1_314_corporate-negotiating-center.png"
+        "full": "rendered/full/onr_v1_314_corporate-negotiating-center.webp"
       }
     },
     {
@@ -4835,7 +5229,7 @@
       },
       "art": "art/onr_v1_315_corprunners-shattered-remains.png",
       "rendered": {
-        "full": "rendered/full/onr_v1_315_corprunners-shattered-remains.png"
+        "full": "rendered/full/onr_v1_315_corprunners-shattered-remains.webp"
       }
     },
     {
@@ -4872,7 +5266,9 @@
         ]
       },
       "art": "art/onr_v1_316_cowboy-sysop.png",
-      "rendered": { "full": "rendered/full/onr_v1_316_cowboy-sysop.png" }
+      "rendered": {
+        "full": "rendered/full/onr_v1_316_cowboy-sysop.webp"
+      }
     },
     {
       "cardId": 529,
@@ -4908,7 +5304,9 @@
         ]
       },
       "art": "art/onr_v1_317_data-masons.png",
-      "rendered": { "full": "rendered/full/onr_v1_317_data-masons.png" }
+      "rendered": {
+        "full": "rendered/full/onr_v1_317_data-masons.webp"
+      }
     },
     {
       "cardId": 530,
@@ -4945,7 +5343,7 @@
       },
       "art": "art/onr_v1_318_department-of-truth-enhancement.png",
       "rendered": {
-        "full": "rendered/full/onr_v1_318_department-of-truth-enhancement.png"
+        "full": "rendered/full/onr_v1_318_department-of-truth-enhancement.webp"
       }
     },
     {
@@ -4982,7 +5380,9 @@
         ]
       },
       "art": "art/onr_v1_319_disinfectant-inc.png",
-      "rendered": { "full": "rendered/full/onr_v1_319_disinfectant-inc.png" }
+      "rendered": {
+        "full": "rendered/full/onr_v1_319_disinfectant-inc.webp"
+      }
     },
     {
       "cardId": 532,
@@ -5018,7 +5418,9 @@
         ]
       },
       "art": "art/onr_v1_320_encoder-inc.png",
-      "rendered": { "full": "rendered/full/onr_v1_320_encoder-inc.png" }
+      "rendered": {
+        "full": "rendered/full/onr_v1_320_encoder-inc.webp"
+      }
     },
     {
       "cardId": 533,
@@ -5054,7 +5456,9 @@
         ]
       },
       "art": "art/onr_v1_321_esa-contract.png",
-      "rendered": { "full": "rendered/full/onr_v1_321_esa-contract.png" }
+      "rendered": {
+        "full": "rendered/full/onr_v1_321_esa-contract.webp"
+      }
     },
     {
       "cardId": 534,
@@ -5091,7 +5495,7 @@
       },
       "art": "art/onr_v1_322_euromarket-consortium.png",
       "rendered": {
-        "full": "rendered/full/onr_v1_322_euromarket-consortium.png"
+        "full": "rendered/full/onr_v1_322_euromarket-consortium.webp"
       }
     },
     {
@@ -5128,7 +5532,9 @@
         ]
       },
       "art": "art/onr_v1_323_experimental-ai.png",
-      "rendered": { "full": "rendered/full/onr_v1_323_experimental-ai.png" }
+      "rendered": {
+        "full": "rendered/full/onr_v1_323_experimental-ai.webp"
+      }
     },
     {
       "cardId": 536,
@@ -5164,7 +5570,9 @@
         ]
       },
       "art": "art/onr_v1_324_fortress-architects.png",
-      "rendered": { "full": "rendered/full/onr_v1_324_fortress-architects.png" }
+      "rendered": {
+        "full": "rendered/full/onr_v1_324_fortress-architects.webp"
+      }
     },
     {
       "cardId": 537,
@@ -5201,7 +5609,7 @@
       },
       "art": "art/onr_v1_325_hacker-tracker-central.png",
       "rendered": {
-        "full": "rendered/full/onr_v1_325_hacker-tracker-central.png"
+        "full": "rendered/full/onr_v1_325_hacker-tracker-central.webp"
       }
     },
     {
@@ -5238,7 +5646,9 @@
         ]
       },
       "art": "art/onr_v1_326_holovid-campaign.png",
-      "rendered": { "full": "rendered/full/onr_v1_326_holovid-campaign.png" }
+      "rendered": {
+        "full": "rendered/full/onr_v1_326_holovid-campaign.webp"
+      }
     },
     {
       "cardId": 539,
@@ -5274,7 +5684,9 @@
         ]
       },
       "art": "art/onr_v1_327_i-got-a-rock.png",
-      "rendered": { "full": "rendered/full/onr_v1_327_i-got-a-rock.png" }
+      "rendered": {
+        "full": "rendered/full/onr_v1_327_i-got-a-rock.webp"
+      }
     },
     {
       "cardId": 540,
@@ -5311,7 +5723,7 @@
       },
       "art": "art/onr_v1_328_information-laundering.png",
       "rendered": {
-        "full": "rendered/full/onr_v1_328_information-laundering.png"
+        "full": "rendered/full/onr_v1_328_information-laundering.webp"
       }
     },
     {
@@ -5348,7 +5760,9 @@
         ]
       },
       "art": "art/onr_v1_329_investment-firm.png",
-      "rendered": { "full": "rendered/full/onr_v1_329_investment-firm.png" }
+      "rendered": {
+        "full": "rendered/full/onr_v1_329_investment-firm.webp"
+      }
     },
     {
       "cardId": 542,
@@ -5384,7 +5798,9 @@
         ]
       },
       "art": "art/onr_v1_330_krumz.png",
-      "rendered": { "full": "rendered/full/onr_v1_330_krumz.png" }
+      "rendered": {
+        "full": "rendered/full/onr_v1_330_krumz.webp"
+      }
     },
     {
       "cardId": 543,
@@ -5420,7 +5836,9 @@
         ]
       },
       "art": "art/onr_v1_331_nevinyrral.png",
-      "rendered": { "full": "rendered/full/onr_v1_331_nevinyrral.png" }
+      "rendered": {
+        "full": "rendered/full/onr_v1_331_nevinyrral.webp"
+      }
     },
     {
       "cardId": 544,
@@ -5456,7 +5874,9 @@
         ]
       },
       "art": "art/onr_v1_332_newsgroup-taunting.png",
-      "rendered": { "full": "rendered/full/onr_v1_332_newsgroup-taunting.png" }
+      "rendered": {
+        "full": "rendered/full/onr_v1_332_newsgroup-taunting.webp"
+      }
     },
     {
       "cardId": 545,
@@ -5493,7 +5913,7 @@
       },
       "art": "art/onr_v1_333_omniscience-foundation.png",
       "rendered": {
-        "full": "rendered/full/onr_v1_333_omniscience-foundation.png"
+        "full": "rendered/full/onr_v1_333_omniscience-foundation.webp"
       }
     },
     {
@@ -5531,7 +5951,7 @@
       },
       "art": "art/onr_v1_334_pacifica-regional-ai.png",
       "rendered": {
-        "full": "rendered/full/onr_v1_334_pacifica-regional-ai.png"
+        "full": "rendered/full/onr_v1_334_pacifica-regional-ai.webp"
       }
     },
     {
@@ -5568,7 +5988,9 @@
         ]
       },
       "art": "art/onr_v1_335_remote-facility.png",
-      "rendered": { "full": "rendered/full/onr_v1_335_remote-facility.png" }
+      "rendered": {
+        "full": "rendered/full/onr_v1_335_remote-facility.webp"
+      }
     },
     {
       "cardId": 548,
@@ -5604,7 +6026,9 @@
         ]
       },
       "art": "art/onr_v1_336_rescheduler.png",
-      "rendered": { "full": "rendered/full/onr_v1_336_rescheduler.png" }
+      "rendered": {
+        "full": "rendered/full/onr_v1_336_rescheduler.webp"
+      }
     },
     {
       "cardId": 549,
@@ -5640,7 +6064,9 @@
         ]
       },
       "art": "art/onr_v1_337_rockerboy-promotion.png",
-      "rendered": { "full": "rendered/full/onr_v1_337_rockerboy-promotion.png" }
+      "rendered": {
+        "full": "rendered/full/onr_v1_337_rockerboy-promotion.webp"
+      }
     },
     {
       "cardId": 550,
@@ -5676,7 +6102,9 @@
         ]
       },
       "art": "art/onr_v1_338_rustbelt-hq-branch.png",
-      "rendered": { "full": "rendered/full/onr_v1_338_rustbelt-hq-branch.png" }
+      "rendered": {
+        "full": "rendered/full/onr_v1_338_rustbelt-hq-branch.webp"
+      }
     },
     {
       "cardId": 551,
@@ -5712,7 +6140,9 @@
         ]
       },
       "art": "art/onr_v1_339_schlaghund.png",
-      "rendered": { "full": "rendered/full/onr_v1_339_schlaghund.png" }
+      "rendered": {
+        "full": "rendered/full/onr_v1_339_schlaghund.webp"
+      }
     },
     {
       "cardId": 552,
@@ -5748,7 +6178,9 @@
         ]
       },
       "art": "art/onr_v1_340_setup.png",
-      "rendered": { "full": "rendered/full/onr_v1_340_setup.png" }
+      "rendered": {
+        "full": "rendered/full/onr_v1_340_setup.webp"
+      }
     },
     {
       "cardId": 553,
@@ -5785,7 +6217,7 @@
       },
       "art": "art/onr_v1_341_skalderviken-sa-beta-test-site.png",
       "rendered": {
-        "full": "rendered/full/onr_v1_341_skalderviken-sa-beta-test-site.png"
+        "full": "rendered/full/onr_v1_341_skalderviken-sa-beta-test-site.webp"
       }
     },
     {
@@ -5822,7 +6254,9 @@
         ]
       },
       "art": "art/onr_v1_342_solo-squad.png",
-      "rendered": { "full": "rendered/full/onr_v1_342_solo-squad.png" }
+      "rendered": {
+        "full": "rendered/full/onr_v1_342_solo-squad.webp"
+      }
     },
     {
       "cardId": 555,
@@ -5859,7 +6293,7 @@
       },
       "art": "art/onr_v1_343_south-african-mining-corp.png",
       "rendered": {
-        "full": "rendered/full/onr_v1_343_south-african-mining-corp.png"
+        "full": "rendered/full/onr_v1_343_south-african-mining-corp.webp"
       }
     },
     {
@@ -5897,7 +6331,7 @@
       },
       "art": "art/onr_v1_344_spinn-public-relations.png",
       "rendered": {
-        "full": "rendered/full/onr_v1_344_spinn-public-relations.png"
+        "full": "rendered/full/onr_v1_344_spinn-public-relations.webp"
       }
     },
     {
@@ -5934,7 +6368,9 @@
         ]
       },
       "art": "art/onr_v1_345_trap.png",
-      "rendered": { "full": "rendered/full/onr_v1_345_trap.png" }
+      "rendered": {
+        "full": "rendered/full/onr_v1_345_trap.webp"
+      }
     },
     {
       "cardId": 558,
@@ -5970,7 +6406,9 @@
         ]
       },
       "art": "art/onr_v1_346_vacant-soulkiller.png",
-      "rendered": { "full": "rendered/full/onr_v1_346_vacant-soulkiller.png" }
+      "rendered": {
+        "full": "rendered/full/onr_v1_346_vacant-soulkiller.webp"
+      }
     },
     {
       "cardId": 559,
@@ -6006,7 +6444,9 @@
         ]
       },
       "art": "art/onr_v1_347_vapor-ops.png",
-      "rendered": { "full": "rendered/full/onr_v1_347_vapor-ops.png" }
+      "rendered": {
+        "full": "rendered/full/onr_v1_347_vapor-ops.webp"
+      }
     },
     {
       "cardId": 560,
@@ -6042,7 +6482,9 @@
         ]
       },
       "art": "art/onr_v1_348_virus-test-site.png",
-      "rendered": { "full": "rendered/full/onr_v1_348_virus-test-site.png" }
+      "rendered": {
+        "full": "rendered/full/onr_v1_348_virus-test-site.webp"
+      }
     },
     {
       "cardId": 561,
@@ -6076,7 +6518,9 @@
         ]
       },
       "art": "art/onr_v1_349_aardvark.png",
-      "rendered": { "full": "rendered/full/onr_v1_349_aardvark.png" }
+      "rendered": {
+        "full": "rendered/full/onr_v1_349_aardvark.webp"
+      }
     },
     {
       "cardId": 562,
@@ -6111,7 +6555,7 @@
       },
       "art": "art/onr_v1_350_antiquated-interface-routines.png",
       "rendered": {
-        "full": "rendered/full/onr_v1_350_antiquated-interface-routines.png"
+        "full": "rendered/full/onr_v1_350_antiquated-interface-routines.webp"
       }
     },
     {
@@ -6147,7 +6591,7 @@
       },
       "art": "art/onr_v1_351_bizarre-encryption-scheme.png",
       "rendered": {
-        "full": "rendered/full/onr_v1_351_bizarre-encryption-scheme.png"
+        "full": "rendered/full/onr_v1_351_bizarre-encryption-scheme.webp"
       }
     },
     {
@@ -6182,7 +6626,9 @@
         ]
       },
       "art": "art/onr_v1_352_chester-mix.png",
-      "rendered": { "full": "rendered/full/onr_v1_352_chester-mix.png" }
+      "rendered": {
+        "full": "rendered/full/onr_v1_352_chester-mix.webp"
+      }
     },
     {
       "cardId": 565,
@@ -6216,7 +6662,9 @@
         ]
       },
       "art": "art/onr_v1_353_chimera.png",
-      "rendered": { "full": "rendered/full/onr_v1_353_chimera.png" }
+      "rendered": {
+        "full": "rendered/full/onr_v1_353_chimera.webp"
+      }
     },
     {
       "cardId": 566,
@@ -6250,7 +6698,9 @@
         ]
       },
       "art": "art/onr_v1_354_crybaby.png",
-      "rendered": { "full": "rendered/full/onr_v1_354_crybaby.png" }
+      "rendered": {
+        "full": "rendered/full/onr_v1_354_crybaby.webp"
+      }
     },
     {
       "cardId": 567,
@@ -6285,7 +6735,7 @@
       },
       "art": "art/onr_v1_355_crystal-palace-station-grid.png",
       "rendered": {
-        "full": "rendered/full/onr_v1_355_crystal-palace-station-grid.png"
+        "full": "rendered/full/onr_v1_355_crystal-palace-station-grid.webp"
       }
     },
     {
@@ -6321,7 +6771,7 @@
       },
       "art": "art/onr_v1_356_dedicated-response-team.png",
       "rendered": {
-        "full": "rendered/full/onr_v1_356_dedicated-response-team.png"
+        "full": "rendered/full/onr_v1_356_dedicated-response-team.webp"
       }
     },
     {
@@ -6356,7 +6806,9 @@
         ]
       },
       "art": "art/onr_v1_357_dieter-esslin.png",
-      "rendered": { "full": "rendered/full/onr_v1_357_dieter-esslin.png" }
+      "rendered": {
+        "full": "rendered/full/onr_v1_357_dieter-esslin.webp"
+      }
     },
     {
       "cardId": 570,
@@ -6390,7 +6842,9 @@
         ]
       },
       "art": "art/onr_v1_358_dr-dreff.png",
-      "rendered": { "full": "rendered/full/onr_v1_358_dr-dreff.png" }
+      "rendered": {
+        "full": "rendered/full/onr_v1_358_dr-dreff.webp"
+      }
     },
     {
       "cardId": 571,
@@ -6424,7 +6878,9 @@
         ]
       },
       "art": "art/onr_v1_359_jenny-jett.png",
-      "rendered": { "full": "rendered/full/onr_v1_359_jenny-jett.png" }
+      "rendered": {
+        "full": "rendered/full/onr_v1_359_jenny-jett.webp"
+      }
     },
     {
       "cardId": 572,
@@ -6458,7 +6914,9 @@
         ]
       },
       "art": "art/onr_v1_360_jerusalem-city-grid.png",
-      "rendered": { "full": "rendered/full/onr_v1_360_jerusalem-city-grid.png" }
+      "rendered": {
+        "full": "rendered/full/onr_v1_360_jerusalem-city-grid.webp"
+      }
     },
     {
       "cardId": 573,
@@ -6492,7 +6950,9 @@
         ]
       },
       "art": "art/onr_v1_361_namatoki-plaza.png",
-      "rendered": { "full": "rendered/full/onr_v1_361_namatoki-plaza.png" }
+      "rendered": {
+        "full": "rendered/full/onr_v1_361_namatoki-plaza.webp"
+      }
     },
     {
       "cardId": 574,
@@ -6527,7 +6987,7 @@
       },
       "art": "art/onr_v1_362_new-galveston-city-grid.png",
       "rendered": {
-        "full": "rendered/full/onr_v1_362_new-galveston-city-grid.png"
+        "full": "rendered/full/onr_v1_362_new-galveston-city-grid.webp"
       }
     },
     {
@@ -6562,7 +7022,9 @@
         ]
       },
       "art": "art/onr_v1_363_olivia-salazar.png",
-      "rendered": { "full": "rendered/full/onr_v1_363_olivia-salazar.png" }
+      "rendered": {
+        "full": "rendered/full/onr_v1_363_olivia-salazar.webp"
+      }
     },
     {
       "cardId": 576,
@@ -6596,7 +7058,9 @@
         ]
       },
       "art": "art/onr_v1_364_omni-kismet-ph-d.png",
-      "rendered": { "full": "rendered/full/onr_v1_364_omni-kismet-ph-d.png" }
+      "rendered": {
+        "full": "rendered/full/onr_v1_364_omni-kismet-ph-d.webp"
+      }
     },
     {
       "cardId": 577,
@@ -6630,7 +7094,9 @@
         ]
       },
       "art": "art/onr_v1_365_paris-city-grid.png",
-      "rendered": { "full": "rendered/full/onr_v1_365_paris-city-grid.png" }
+      "rendered": {
+        "full": "rendered/full/onr_v1_365_paris-city-grid.webp"
+      }
     },
     {
       "cardId": 578,
@@ -6664,7 +7130,9 @@
         ]
       },
       "art": "art/onr_v1_366_red-herrings.png",
-      "rendered": { "full": "rendered/full/onr_v1_366_red-herrings.png" }
+      "rendered": {
+        "full": "rendered/full/onr_v1_366_red-herrings.webp"
+      }
     },
     {
       "cardId": 579,
@@ -6699,7 +7167,7 @@
       },
       "art": "art/onr_v1_367_rio-de-janeiro-city-grid.png",
       "rendered": {
-        "full": "rendered/full/onr_v1_367_rio-de-janeiro-city-grid.png"
+        "full": "rendered/full/onr_v1_367_rio-de-janeiro-city-grid.webp"
       }
     },
     {
@@ -6734,7 +7202,9 @@
         ]
       },
       "art": "art/onr_v1_368_roving-submarine.png",
-      "rendered": { "full": "rendered/full/onr_v1_368_roving-submarine.png" }
+      "rendered": {
+        "full": "rendered/full/onr_v1_368_roving-submarine.webp"
+      }
     },
     {
       "cardId": 581,
@@ -6768,7 +7238,9 @@
         ]
       },
       "art": "art/onr_v1_369_singapore-city-grid.png",
-      "rendered": { "full": "rendered/full/onr_v1_369_singapore-city-grid.png" }
+      "rendered": {
+        "full": "rendered/full/onr_v1_369_singapore-city-grid.webp"
+      }
     },
     {
       "cardId": 582,
@@ -6803,7 +7275,7 @@
       },
       "art": "art/onr_v1_370_tesseract-fort-construction.png",
       "rendered": {
-        "full": "rendered/full/onr_v1_370_tesseract-fort-construction.png"
+        "full": "rendered/full/onr_v1_370_tesseract-fort-construction.webp"
       }
     },
     {
@@ -6839,7 +7311,7 @@
       },
       "art": "art/onr_v1_371_tokyo-chiba-infighting.png",
       "rendered": {
-        "full": "rendered/full/onr_v1_371_tokyo-chiba-infighting.png"
+        "full": "rendered/full/onr_v1_371_tokyo-chiba-infighting.webp"
       }
     },
     {
@@ -6874,7 +7346,9 @@
         ]
       },
       "art": "art/onr_v1_372_turbeau-delacroix.png",
-      "rendered": { "full": "rendered/full/onr_v1_372_turbeau-delacroix.png" }
+      "rendered": {
+        "full": "rendered/full/onr_v1_372_turbeau-delacroix.webp"
+      }
     },
     {
       "cardId": 585,
@@ -6909,7 +7383,7 @@
       },
       "art": "art/onr_v1_373_twenty-four-hour-surveillance.png",
       "rendered": {
-        "full": "rendered/full/onr_v1_373_twenty-four-hour-surveillance.png"
+        "full": "rendered/full/onr_v1_373_twenty-four-hour-surveillance.webp"
       }
     },
     {
@@ -6945,7 +7419,7 @@
       },
       "art": "art/onr_v1_374_washington-d-c-city-grid.png",
       "rendered": {
-        "full": "rendered/full/onr_v1_374_washington-d-c-city-grid.png"
+        "full": "rendered/full/onr_v1_374_washington-d-c-city-grid.webp"
       }
     },
     {
@@ -6984,7 +7458,7 @@
       },
       "art": "art/onr_proteus_001_ai-board-member.png",
       "rendered": {
-        "full": "rendered/full/onr_proteus_001_ai-board-member.png"
+        "full": "rendered/full/onr_proteus_001_ai-board-member.webp"
       }
     },
     {
@@ -7023,7 +7497,7 @@
       },
       "art": "art/onr_proteus_002_charity-takeover.png",
       "rendered": {
-        "full": "rendered/full/onr_proteus_002_charity-takeover.png"
+        "full": "rendered/full/onr_proteus_002_charity-takeover.webp"
       }
     },
     {
@@ -7062,7 +7536,7 @@
       },
       "art": "art/onr_proteus_003_corporate-headhunters.png",
       "rendered": {
-        "full": "rendered/full/onr_proteus_003_corporate-headhunters.png"
+        "full": "rendered/full/onr_proteus_003_corporate-headhunters.webp"
       }
     },
     {
@@ -7100,7 +7574,9 @@
         ]
       },
       "art": "art/onr_proteus_004_fetal-ai.png",
-      "rendered": { "full": "rendered/full/onr_proteus_004_fetal-ai.png" }
+      "rendered": {
+        "full": "rendered/full/onr_proteus_004_fetal-ai.webp"
+      }
     },
     {
       "cardId": 63,
@@ -7138,7 +7614,7 @@
       },
       "art": "art/onr_proteus_005_marked-accounts.png",
       "rendered": {
-        "full": "rendered/full/onr_proteus_005_marked-accounts.png"
+        "full": "rendered/full/onr_proteus_005_marked-accounts.webp"
       }
     },
     {
@@ -7177,7 +7653,7 @@
       },
       "art": "art/onr_proteus_006_please-dont-choke-anyone.png",
       "rendered": {
-        "full": "rendered/full/onr_proteus_006_please-dont-choke-anyone.png"
+        "full": "rendered/full/onr_proteus_006_please-dont-choke-anyone.webp"
       }
     },
     {
@@ -7215,7 +7691,9 @@
         ]
       },
       "art": "art/onr_proteus_007_project-venice.png",
-      "rendered": { "full": "rendered/full/onr_proteus_007_project-venice.png" }
+      "rendered": {
+        "full": "rendered/full/onr_proteus_007_project-venice.webp"
+      }
     },
     {
       "cardId": 66,
@@ -7252,7 +7730,9 @@
         ]
       },
       "art": "art/onr_proteus_008_project-zurich.png",
-      "rendered": { "full": "rendered/full/onr_proteus_008_project-zurich.png" }
+      "rendered": {
+        "full": "rendered/full/onr_proteus_008_project-zurich.webp"
+      }
     },
     {
       "cardId": 67,
@@ -7290,7 +7770,7 @@
       },
       "art": "art/onr_proteus_009_viral-breeding-ground.png",
       "rendered": {
-        "full": "rendered/full/onr_proteus_009_viral-breeding-ground.png"
+        "full": "rendered/full/onr_proteus_009_viral-breeding-ground.webp"
       }
     },
     {
@@ -7329,7 +7809,7 @@
       },
       "art": "art/onr_proteus_010_world-domination.png",
       "rendered": {
-        "full": "rendered/full/onr_proteus_010_world-domination.png"
+        "full": "rendered/full/onr_proteus_010_world-domination.webp"
       }
     },
     {
@@ -7346,7 +7826,10 @@
       "localizedTypeLabel": "Ice-Sentry / AP / Black ICE / Brainwipe",
       "frameSubtype": "sentry",
       "strength": 2,
-      "strengthModel": { "kind": "fixed", "value": 2 },
+      "strengthModel": {
+        "kind": "fixed",
+        "value": 2
+      },
       "advancementRequirement": null,
       "agendaPoints": null,
       "rezCost": 3,
@@ -7369,7 +7852,9 @@
         ]
       },
       "art": "art/onr_proteus_011_brain-wash.png",
-      "rendered": { "full": "rendered/full/onr_proteus_011_brain-wash.png" }
+      "rendered": {
+        "full": "rendered/full/onr_proteus_011_brain-wash.webp"
+      }
     },
     {
       "cardId": 70,
@@ -7385,7 +7870,10 @@
       "localizedTypeLabel": "Ice-Sentry / AP / Hellbolt",
       "frameSubtype": "sentry",
       "strength": 2,
-      "strengthModel": { "kind": "fixed", "value": 2 },
+      "strengthModel": {
+        "kind": "fixed",
+        "value": 2
+      },
       "advancementRequirement": null,
       "agendaPoints": null,
       "rezCost": 6,
@@ -7408,7 +7896,9 @@
         ]
       },
       "art": "art/onr_proteus_012_bug-zapper.png",
-      "rendered": { "full": "rendered/full/onr_proteus_012_bug-zapper.png" }
+      "rendered": {
+        "full": "rendered/full/onr_proteus_012_bug-zapper.webp"
+      }
     },
     {
       "cardId": 71,
@@ -7424,7 +7914,10 @@
       "localizedTypeLabel": "Ice-Wall",
       "frameSubtype": "wall",
       "strength": 5,
-      "strengthModel": { "kind": "fixed", "value": 5 },
+      "strengthModel": {
+        "kind": "fixed",
+        "value": 5
+      },
       "advancementRequirement": null,
       "agendaPoints": null,
       "rezCost": 7,
@@ -7447,7 +7940,9 @@
         ]
       },
       "art": "art/onr_proteus_013_caryatid.png",
-      "rendered": { "full": "rendered/full/onr_proteus_013_caryatid.png" }
+      "rendered": {
+        "full": "rendered/full/onr_proteus_013_caryatid.webp"
+      }
     },
     {
       "cardId": 72,
@@ -7463,7 +7958,10 @@
       "localizedTypeLabel": "Ice-Sentry / AP / Hellhound",
       "frameSubtype": "sentry",
       "strength": 0,
-      "strengthModel": { "kind": "fixed", "value": 0 },
+      "strengthModel": {
+        "kind": "fixed",
+        "value": 0
+      },
       "advancementRequirement": null,
       "agendaPoints": null,
       "rezCost": 0,
@@ -7486,7 +7984,9 @@
         ]
       },
       "art": "art/onr_proteus_014_chihuahua.png",
-      "rendered": { "full": "rendered/full/onr_proteus_014_chihuahua.png" }
+      "rendered": {
+        "full": "rendered/full/onr_proteus_014_chihuahua.webp"
+      }
     },
     {
       "cardId": 73,
@@ -7502,7 +8002,10 @@
       "localizedTypeLabel": "Ice-Sentry / Killer",
       "frameSubtype": "sentry",
       "strength": 6,
-      "strengthModel": { "kind": "fixed", "value": 6 },
+      "strengthModel": {
+        "kind": "fixed",
+        "value": 6
+      },
       "advancementRequirement": null,
       "agendaPoints": null,
       "rezCost": 17,
@@ -7526,7 +8029,7 @@
       },
       "art": "art/onr_proteus_015_colonel-failure.png",
       "rendered": {
-        "full": "rendered/full/onr_proteus_015_colonel-failure.png"
+        "full": "rendered/full/onr_proteus_015_colonel-failure.webp"
       }
     },
     {
@@ -7543,7 +8046,10 @@
       "localizedTypeLabel": "Ice-Sentry / Watchdog",
       "frameSubtype": "sentry",
       "strength": 3,
-      "strengthModel": { "kind": "fixed", "value": 3 },
+      "strengthModel": {
+        "kind": "fixed",
+        "value": 3
+      },
       "advancementRequirement": null,
       "agendaPoints": null,
       "rezCost": 0,
@@ -7566,7 +8072,9 @@
         ]
       },
       "art": "art/onr_proteus_016_coyote.png",
-      "rendered": { "full": "rendered/full/onr_proteus_016_coyote.png" }
+      "rendered": {
+        "full": "rendered/full/onr_proteus_016_coyote.webp"
+      }
     },
     {
       "cardId": 75,
@@ -7582,7 +8090,10 @@
       "localizedTypeLabel": "Ice-Sentry",
       "frameSubtype": "sentry",
       "strength": 3,
-      "strengthModel": { "kind": "fixed", "value": 3 },
+      "strengthModel": {
+        "kind": "fixed",
+        "value": 3
+      },
       "advancementRequirement": null,
       "agendaPoints": null,
       "rezCost": 6,
@@ -7605,7 +8116,9 @@
         ]
       },
       "art": "art/onr_proteus_017_credit-blocks.png",
-      "rendered": { "full": "rendered/full/onr_proteus_017_credit-blocks.png" }
+      "rendered": {
+        "full": "rendered/full/onr_proteus_017_credit-blocks.webp"
+      }
     },
     {
       "cardId": 76,
@@ -7621,7 +8134,10 @@
       "localizedTypeLabel": "Ice-Wall",
       "frameSubtype": "wall",
       "strength": 4,
-      "strengthModel": { "kind": "fixed", "value": 4 },
+      "strengthModel": {
+        "kind": "fixed",
+        "value": 4
+      },
       "advancementRequirement": null,
       "agendaPoints": null,
       "rezCost": 4,
@@ -7644,7 +8160,9 @@
         ]
       },
       "art": "art/onr_proteus_018_datacomb.png",
-      "rendered": { "full": "rendered/full/onr_proteus_018_datacomb.png" }
+      "rendered": {
+        "full": "rendered/full/onr_proteus_018_datacomb.webp"
+      }
     },
     {
       "cardId": 77,
@@ -7660,7 +8178,10 @@
       "localizedTypeLabel": "Ice-Sentry / AP / Black ICE / Brainwipe",
       "frameSubtype": "sentry",
       "strength": 2,
-      "strengthModel": { "kind": "fixed", "value": 2 },
+      "strengthModel": {
+        "kind": "fixed",
+        "value": 2
+      },
       "advancementRequirement": null,
       "agendaPoints": null,
       "rezCost": 7,
@@ -7683,7 +8204,9 @@
         ]
       },
       "art": "art/onr_proteus_019_death-yo-yo.png",
-      "rendered": { "full": "rendered/full/onr_proteus_019_death-yo-yo.png" }
+      "rendered": {
+        "full": "rendered/full/onr_proteus_019_death-yo-yo.webp"
+      }
     },
     {
       "cardId": 78,
@@ -7726,7 +8249,9 @@
         ]
       },
       "art": "art/onr_proteus_020_digiconda.png",
-      "rendered": { "full": "rendered/full/onr_proteus_020_digiconda.png" }
+      "rendered": {
+        "full": "rendered/full/onr_proteus_020_digiconda.webp"
+      }
     },
     {
       "cardId": 79,
@@ -7742,7 +8267,10 @@
       "localizedTypeLabel": "Ice-Sentry / AP",
       "frameSubtype": "sentry",
       "strength": 0,
-      "strengthModel": { "kind": "fixed", "value": 0 },
+      "strengthModel": {
+        "kind": "fixed",
+        "value": 0
+      },
       "advancementRequirement": null,
       "agendaPoints": null,
       "rezCost": 5,
@@ -7765,7 +8293,9 @@
         ]
       },
       "art": "art/onr_proteus_021_dog-pile.png",
-      "rendered": { "full": "rendered/full/onr_proteus_021_dog-pile.png" }
+      "rendered": {
+        "full": "rendered/full/onr_proteus_021_dog-pile.webp"
+      }
     },
     {
       "cardId": 80,
@@ -7781,7 +8311,10 @@
       "localizedTypeLabel": "Ice-Sentry / DecKrash",
       "frameSubtype": "sentry",
       "strength": 3,
-      "strengthModel": { "kind": "fixed", "value": 3 },
+      "strengthModel": {
+        "kind": "fixed",
+        "value": 3
+      },
       "advancementRequirement": null,
       "agendaPoints": null,
       "rezCost": 4,
@@ -7804,7 +8337,9 @@
         ]
       },
       "art": "art/onr_proteus_022_food-fight.png",
-      "rendered": { "full": "rendered/full/onr_proteus_022_food-fight.png" }
+      "rendered": {
+        "full": "rendered/full/onr_proteus_022_food-fight.webp"
+      }
     },
     {
       "cardId": 81,
@@ -7820,7 +8355,10 @@
       "localizedTypeLabel": "Ice-Wall",
       "frameSubtype": "wall",
       "strength": 4,
-      "strengthModel": { "kind": "fixed", "value": 4 },
+      "strengthModel": {
+        "kind": "fixed",
+        "value": 4
+      },
       "advancementRequirement": null,
       "agendaPoints": null,
       "rezCost": 6,
@@ -7843,7 +8381,9 @@
         ]
       },
       "art": "art/onr_proteus_023_galatea.png",
-      "rendered": { "full": "rendered/full/onr_proteus_023_galatea.png" }
+      "rendered": {
+        "full": "rendered/full/onr_proteus_023_galatea.webp"
+      }
     },
     {
       "cardId": 82,
@@ -7859,7 +8399,10 @@
       "localizedTypeLabel": "Ice-Code Gate",
       "frameSubtype": "code_gate",
       "strength": 4,
-      "strengthModel": { "kind": "fixed", "value": 4 },
+      "strengthModel": {
+        "kind": "fixed",
+        "value": 4
+      },
       "advancementRequirement": null,
       "agendaPoints": null,
       "rezCost": 3,
@@ -7882,7 +8425,9 @@
         ]
       },
       "art": "art/onr_proteus_024_gatekeeper.png",
-      "rendered": { "full": "rendered/full/onr_proteus_024_gatekeeper.png" }
+      "rendered": {
+        "full": "rendered/full/onr_proteus_024_gatekeeper.webp"
+      }
     },
     {
       "cardId": 83,
@@ -7925,7 +8470,9 @@
         ]
       },
       "art": "art/onr_proteus_025_homing-missile.png",
-      "rendered": { "full": "rendered/full/onr_proteus_025_homing-missile.png" }
+      "rendered": {
+        "full": "rendered/full/onr_proteus_025_homing-missile.webp"
+      }
     },
     {
       "cardId": 84,
@@ -7941,7 +8488,10 @@
       "localizedTypeLabel": "Ice-Sentry / Bloodhound",
       "frameSubtype": "sentry",
       "strength": 4,
-      "strengthModel": { "kind": "fixed", "value": 4 },
+      "strengthModel": {
+        "kind": "fixed",
+        "value": 4
+      },
       "advancementRequirement": null,
       "agendaPoints": null,
       "rezCost": 1,
@@ -7964,7 +8514,9 @@
         ]
       },
       "art": "art/onr_proteus_026_hunting-pack.png",
-      "rendered": { "full": "rendered/full/onr_proteus_026_hunting-pack.png" }
+      "rendered": {
+        "full": "rendered/full/onr_proteus_026_hunting-pack.webp"
+      }
     },
     {
       "cardId": 85,
@@ -7980,7 +8532,10 @@
       "localizedTypeLabel": "Ice-Wall",
       "frameSubtype": "wall",
       "strength": 4,
-      "strengthModel": { "kind": "fixed", "value": 4 },
+      "strengthModel": {
+        "kind": "fixed",
+        "value": 4
+      },
       "advancementRequirement": null,
       "agendaPoints": null,
       "rezCost": 4,
@@ -8003,7 +8558,9 @@
         ]
       },
       "art": "art/onr_proteus_027_iceberg.png",
-      "rendered": { "full": "rendered/full/onr_proteus_027_iceberg.png" }
+      "rendered": {
+        "full": "rendered/full/onr_proteus_027_iceberg.webp"
+      }
     },
     {
       "cardId": 86,
@@ -8019,7 +8576,10 @@
       "localizedTypeLabel": "Ice-Sentry",
       "frameSubtype": "sentry",
       "strength": 4,
-      "strengthModel": { "kind": "fixed", "value": 4 },
+      "strengthModel": {
+        "kind": "fixed",
+        "value": 4
+      },
       "advancementRequirement": null,
       "agendaPoints": null,
       "rezCost": 7,
@@ -8042,7 +8602,9 @@
         ]
       },
       "art": "art/onr_proteus_028_lesser-arcana.png",
-      "rendered": { "full": "rendered/full/onr_proteus_028_lesser-arcana.png" }
+      "rendered": {
+        "full": "rendered/full/onr_proteus_028_lesser-arcana.webp"
+      }
     },
     {
       "cardId": 87,
@@ -8058,7 +8620,10 @@
       "localizedTypeLabel": "Ice-Sentry / Killer",
       "frameSubtype": "sentry",
       "strength": 0,
-      "strengthModel": { "kind": "fixed", "value": 0 },
+      "strengthModel": {
+        "kind": "fixed",
+        "value": 0
+      },
       "advancementRequirement": null,
       "agendaPoints": null,
       "rezCost": 3,
@@ -8081,7 +8646,9 @@
         ]
       },
       "art": "art/onr_proteus_029_marionette.png",
-      "rendered": { "full": "rendered/full/onr_proteus_029_marionette.png" }
+      "rendered": {
+        "full": "rendered/full/onr_proteus_029_marionette.webp"
+      }
     },
     {
       "cardId": 88,
@@ -8097,7 +8664,10 @@
       "localizedTypeLabel": "Ice-Sentry / AP / Black ICE / Zombie",
       "frameSubtype": "sentry",
       "strength": 0,
-      "strengthModel": { "kind": "fixed", "value": 0 },
+      "strengthModel": {
+        "kind": "fixed",
+        "value": 0
+      },
       "advancementRequirement": null,
       "agendaPoints": null,
       "rezCost": 7,
@@ -8120,7 +8690,9 @@
         ]
       },
       "art": "art/onr_proteus_030_mastermind.png",
-      "rendered": { "full": "rendered/full/onr_proteus_030_mastermind.png" }
+      "rendered": {
+        "full": "rendered/full/onr_proteus_030_mastermind.webp"
+      }
     },
     {
       "cardId": 89,
@@ -8136,7 +8708,10 @@
       "localizedTypeLabel": "Ice-Sentry",
       "frameSubtype": "sentry",
       "strength": 4,
-      "strengthModel": { "kind": "fixed", "value": 4 },
+      "strengthModel": {
+        "kind": "fixed",
+        "value": 4
+      },
       "advancementRequirement": null,
       "agendaPoints": null,
       "rezCost": 6,
@@ -8159,7 +8734,9 @@
         ]
       },
       "art": "art/onr_proteus_031_minotaur.png",
-      "rendered": { "full": "rendered/full/onr_proteus_031_minotaur.png" }
+      "rendered": {
+        "full": "rendered/full/onr_proteus_031_minotaur.webp"
+      }
     },
     {
       "cardId": 90,
@@ -8175,7 +8752,10 @@
       "localizedTypeLabel": "Ice-Code Gate",
       "frameSubtype": "code_gate",
       "strength": 1,
-      "strengthModel": { "kind": "fixed", "value": 1 },
+      "strengthModel": {
+        "kind": "fixed",
+        "value": 1
+      },
       "advancementRequirement": null,
       "agendaPoints": null,
       "rezCost": 0,
@@ -8199,7 +8779,7 @@
       },
       "art": "art/onr_proteus_032_misleading-access-menus.png",
       "rendered": {
-        "full": "rendered/full/onr_proteus_032_misleading-access-menus.png"
+        "full": "rendered/full/onr_proteus_032_misleading-access-menus.webp"
       }
     },
     {
@@ -8216,7 +8796,10 @@
       "localizedTypeLabel": "Ice-Wall",
       "frameSubtype": "wall",
       "strength": 3,
-      "strengthModel": { "kind": "fixed", "value": 3 },
+      "strengthModel": {
+        "kind": "fixed",
+        "value": 3
+      },
       "advancementRequirement": null,
       "agendaPoints": null,
       "rezCost": 6,
@@ -8240,7 +8823,7 @@
       },
       "art": "art/onr_proteus_033_mobile-barricade.png",
       "rendered": {
-        "full": "rendered/full/onr_proteus_033_mobile-barricade.png"
+        "full": "rendered/full/onr_proteus_033_mobile-barricade.webp"
       }
     },
     {
@@ -8257,7 +8840,10 @@
       "localizedTypeLabel": "Ice-Code Gate",
       "frameSubtype": "code_gate",
       "strength": 4,
-      "strengthModel": { "kind": "fixed", "value": 4 },
+      "strengthModel": {
+        "kind": "fixed",
+        "value": 4
+      },
       "advancementRequirement": null,
       "agendaPoints": null,
       "rezCost": 2,
@@ -8280,7 +8866,9 @@
         ]
       },
       "art": "art/onr_proteus_034_riddler.png",
-      "rendered": { "full": "rendered/full/onr_proteus_034_riddler.png" }
+      "rendered": {
+        "full": "rendered/full/onr_proteus_034_riddler.webp"
+      }
     },
     {
       "cardId": 93,
@@ -8296,7 +8884,10 @@
       "localizedTypeLabel": "Ice-Code Gate / Zufall",
       "frameSubtype": "code_gate",
       "strength": 0,
-      "strengthModel": { "kind": "fixed", "value": 0 },
+      "strengthModel": {
+        "kind": "fixed",
+        "value": 0
+      },
       "advancementRequirement": null,
       "agendaPoints": null,
       "rezCost": 2,
@@ -8319,7 +8910,9 @@
         ]
       },
       "art": "art/onr_proteus_035_roadblock.png",
-      "rendered": { "full": "rendered/full/onr_proteus_035_roadblock.png" }
+      "rendered": {
+        "full": "rendered/full/onr_proteus_035_roadblock.webp"
+      }
     },
     {
       "cardId": 94,
@@ -8335,7 +8928,10 @@
       "localizedTypeLabel": "Ice-Wall",
       "frameSubtype": "wall",
       "strength": 4,
-      "strengthModel": { "kind": "fixed", "value": 4 },
+      "strengthModel": {
+        "kind": "fixed",
+        "value": 4
+      },
       "advancementRequirement": null,
       "agendaPoints": null,
       "rezCost": 4,
@@ -8358,7 +8954,9 @@
         ]
       },
       "art": "art/onr_proteus_036_sandstorm.png",
-      "rendered": { "full": "rendered/full/onr_proteus_036_sandstorm.png" }
+      "rendered": {
+        "full": "rendered/full/onr_proteus_036_sandstorm.webp"
+      }
     },
     {
       "cardId": 95,
@@ -8374,7 +8972,10 @@
       "localizedTypeLabel": "Ice-Wall",
       "frameSubtype": "wall",
       "strength": 0,
-      "strengthModel": { "kind": "fixed", "value": 0 },
+      "strengthModel": {
+        "kind": "fixed",
+        "value": 0
+      },
       "advancementRequirement": null,
       "agendaPoints": null,
       "rezCost": 2,
@@ -8397,7 +8998,9 @@
         ]
       },
       "art": "art/onr_proteus_037_scaffolding.png",
-      "rendered": { "full": "rendered/full/onr_proteus_037_scaffolding.png" }
+      "rendered": {
+        "full": "rendered/full/onr_proteus_037_scaffolding.webp"
+      }
     },
     {
       "cardId": 96,
@@ -8413,7 +9016,10 @@
       "localizedTypeLabel": "Ice-Wall",
       "frameSubtype": "wall",
       "strength": 0,
-      "strengthModel": { "kind": "fixed", "value": 0 },
+      "strengthModel": {
+        "kind": "fixed",
+        "value": 0
+      },
       "advancementRequirement": null,
       "agendaPoints": null,
       "rezCost": 0,
@@ -8436,7 +9042,9 @@
         ]
       },
       "art": "art/onr_proteus_038_snowbank.png",
-      "rendered": { "full": "rendered/full/onr_proteus_038_snowbank.png" }
+      "rendered": {
+        "full": "rendered/full/onr_proteus_038_snowbank.webp"
+      }
     },
     {
       "cardId": 97,
@@ -8452,7 +9060,10 @@
       "localizedTypeLabel": "Ice-Code Gate",
       "frameSubtype": "code_gate",
       "strength": 5,
-      "strengthModel": { "kind": "fixed", "value": 5 },
+      "strengthModel": {
+        "kind": "fixed",
+        "value": 5
+      },
       "advancementRequirement": null,
       "agendaPoints": null,
       "rezCost": 6,
@@ -8475,7 +9086,9 @@
         ]
       },
       "art": "art/onr_proteus_039_sphinx-2006.png",
-      "rendered": { "full": "rendered/full/onr_proteus_039_sphinx-2006.png" }
+      "rendered": {
+        "full": "rendered/full/onr_proteus_039_sphinx-2006.webp"
+      }
     },
     {
       "cardId": 98,
@@ -8491,7 +9104,10 @@
       "localizedTypeLabel": "Ice-Sentry",
       "frameSubtype": "sentry",
       "strength": 5,
-      "strengthModel": { "kind": "fixed", "value": 5 },
+      "strengthModel": {
+        "kind": "fixed",
+        "value": 5
+      },
       "advancementRequirement": null,
       "agendaPoints": null,
       "rezCost": 8,
@@ -8514,7 +9130,9 @@
         ]
       },
       "art": "art/onr_proteus_040_sumo-2008.png",
-      "rendered": { "full": "rendered/full/onr_proteus_040_sumo-2008.png" }
+      "rendered": {
+        "full": "rendered/full/onr_proteus_040_sumo-2008.webp"
+      }
     },
     {
       "cardId": 99,
@@ -8530,7 +9148,10 @@
       "localizedTypeLabel": "Ice-Wall",
       "frameSubtype": "wall",
       "strength": 7,
-      "strengthModel": { "kind": "fixed", "value": 7 },
+      "strengthModel": {
+        "kind": "fixed",
+        "value": 7
+      },
       "advancementRequirement": null,
       "agendaPoints": null,
       "rezCost": 13,
@@ -8554,7 +9175,7 @@
       },
       "art": "art/onr_proteus_041_toughoniumtm-wall.png",
       "rendered": {
-        "full": "rendered/full/onr_proteus_041_toughoniumtm-wall.png"
+        "full": "rendered/full/onr_proteus_041_toughoniumtm-wall.webp"
       }
     },
     {
@@ -8571,7 +9192,10 @@
       "localizedTypeLabel": "Ice-Code Gate",
       "frameSubtype": "code_gate",
       "strength": 4,
-      "strengthModel": { "kind": "fixed", "value": 4 },
+      "strengthModel": {
+        "kind": "fixed",
+        "value": 4
+      },
       "advancementRequirement": null,
       "agendaPoints": null,
       "rezCost": 5,
@@ -8594,7 +9218,9 @@
         ]
       },
       "art": "art/onr_proteus_042_tumblers.png",
-      "rendered": { "full": "rendered/full/onr_proteus_042_tumblers.png" }
+      "rendered": {
+        "full": "rendered/full/onr_proteus_042_tumblers.webp"
+      }
     },
     {
       "cardId": 101,
@@ -8610,7 +9236,10 @@
       "localizedTypeLabel": "Ice-Code Gate",
       "frameSubtype": "code_gate",
       "strength": 4,
-      "strengthModel": { "kind": "fixed", "value": 4 },
+      "strengthModel": {
+        "kind": "fixed",
+        "value": 4
+      },
       "advancementRequirement": null,
       "agendaPoints": null,
       "rezCost": 3,
@@ -8634,7 +9263,7 @@
       },
       "art": "art/onr_proteus_043_twisty-passages.png",
       "rendered": {
-        "full": "rendered/full/onr_proteus_043_twisty-passages.png"
+        "full": "rendered/full/onr_proteus_043_twisty-passages.webp"
       }
     },
     {
@@ -8651,7 +9280,10 @@
       "localizedTypeLabel": "Ice-Wall",
       "frameSubtype": "wall",
       "strength": 3,
-      "strengthModel": { "kind": "fixed", "value": 3 },
+      "strengthModel": {
+        "kind": "fixed",
+        "value": 3
+      },
       "advancementRequirement": null,
       "agendaPoints": null,
       "rezCost": 5,
@@ -8674,7 +9306,9 @@
         ]
       },
       "art": "art/onr_proteus_044_walking-wall.png",
-      "rendered": { "full": "rendered/full/onr_proteus_044_walking-wall.png" }
+      "rendered": {
+        "full": "rendered/full/onr_proteus_044_walking-wall.webp"
+      }
     },
     {
       "cardId": 103,
@@ -8690,7 +9324,10 @@
       "localizedTypeLabel": "Ice-Sentry / Killer",
       "frameSubtype": "sentry",
       "strength": 0,
-      "strengthModel": { "kind": "fixed", "value": 0 },
+      "strengthModel": {
+        "kind": "fixed",
+        "value": 0
+      },
       "advancementRequirement": null,
       "agendaPoints": null,
       "rezCost": 0,
@@ -8714,7 +9351,7 @@
       },
       "art": "art/onr_proteus_045_washed-up-solo-construct.png",
       "rendered": {
-        "full": "rendered/full/onr_proteus_045_washed-up-solo-construct.png"
+        "full": "rendered/full/onr_proteus_045_washed-up-solo-construct.webp"
       }
     },
     {
@@ -8754,7 +9391,7 @@
       },
       "art": "art/onr_proteus_046_corporate-guard-r-temps.png",
       "rendered": {
-        "full": "rendered/full/onr_proteus_046_corporate-guard-r-temps.png"
+        "full": "rendered/full/onr_proteus_046_corporate-guard-r-temps.webp"
       }
     },
     {
@@ -8794,7 +9431,7 @@
       },
       "art": "art/onr_proteus_047_credit-consolidation.png",
       "rendered": {
-        "full": "rendered/full/onr_proteus_047_credit-consolidation.png"
+        "full": "rendered/full/onr_proteus_047_credit-consolidation.webp"
       }
     },
     {
@@ -8833,7 +9470,9 @@
         ]
       },
       "art": "art/onr_proteus_048_data-sifters.png",
-      "rendered": { "full": "rendered/full/onr_proteus_048_data-sifters.png" }
+      "rendered": {
+        "full": "rendered/full/onr_proteus_048_data-sifters.webp"
+      }
     },
     {
       "cardId": 107,
@@ -8871,7 +9510,9 @@
         ]
       },
       "art": "art/onr_proteus_049_emergency-rig.png",
-      "rendered": { "full": "rendered/full/onr_proteus_049_emergency-rig.png" }
+      "rendered": {
+        "full": "rendered/full/onr_proteus_049_emergency-rig.webp"
+      }
     },
     {
       "cardId": 108,
@@ -8909,7 +9550,9 @@
         ]
       },
       "art": "art/onr_proteus_050_manhunt.png",
-      "rendered": { "full": "rendered/full/onr_proteus_050_manhunt.png" }
+      "rendered": {
+        "full": "rendered/full/onr_proteus_050_manhunt.webp"
+      }
     },
     {
       "cardId": 109,
@@ -8948,7 +9591,7 @@
       },
       "art": "art/onr_proteus_051_rent-to-own-contract.png",
       "rendered": {
-        "full": "rendered/full/onr_proteus_051_rent-to-own-contract.png"
+        "full": "rendered/full/onr_proteus_051_rent-to-own-contract.webp"
       }
     },
     {
@@ -8988,7 +9631,7 @@
       },
       "art": "art/onr_proteus_052_schlaghund-pointers.png",
       "rendered": {
-        "full": "rendered/full/onr_proteus_052_schlaghund-pointers.png"
+        "full": "rendered/full/onr_proteus_052_schlaghund-pointers.webp"
       }
     },
     {
@@ -9028,7 +9671,7 @@
       },
       "art": "art/onr_proteus_053_underworld-mole.png",
       "rendered": {
-        "full": "rendered/full/onr_proteus_053_underworld-mole.png"
+        "full": "rendered/full/onr_proteus_053_underworld-mole.webp"
       }
     },
     {
@@ -9066,7 +9709,7 @@
       },
       "art": "art/onr_proteus_054_bel-digmo-antibody.png",
       "rendered": {
-        "full": "rendered/full/onr_proteus_054_bel-digmo-antibody.png"
+        "full": "rendered/full/onr_proteus_054_bel-digmo-antibody.webp"
       }
     },
     {
@@ -9104,7 +9747,7 @@
       },
       "art": "art/onr_proteus_055_cybertech-think-tank.png",
       "rendered": {
-        "full": "rendered/full/onr_proteus_055_cybertech-think-tank.png"
+        "full": "rendered/full/onr_proteus_055_cybertech-think-tank.webp"
       }
     },
     {
@@ -9142,7 +9785,7 @@
       },
       "art": "art/onr_proteus_056_department-of-misinformation.png",
       "rendered": {
-        "full": "rendered/full/onr_proteus_056_department-of-misinformation.png"
+        "full": "rendered/full/onr_proteus_056_department-of-misinformation.webp"
       }
     },
     {
@@ -9180,7 +9823,7 @@
       },
       "art": "art/onr_proteus_057_doppelganger-antibody.png",
       "rendered": {
-        "full": "rendered/full/onr_proteus_057_doppelganger-antibody.png"
+        "full": "rendered/full/onr_proteus_057_doppelganger-antibody.webp"
       }
     },
     {
@@ -9218,7 +9861,7 @@
       },
       "art": "art/onr_proteus_058_executive-boot-camp.png",
       "rendered": {
-        "full": "rendered/full/onr_proteus_058_executive-boot-camp.png"
+        "full": "rendered/full/onr_proteus_058_executive-boot-camp.webp"
       }
     },
     {
@@ -9256,7 +9899,7 @@
       },
       "art": "art/onr_proteus_059_government-contract.png",
       "rendered": {
-        "full": "rendered/full/onr_proteus_059_government-contract.png"
+        "full": "rendered/full/onr_proteus_059_government-contract.webp"
       }
     },
     {
@@ -9294,7 +9937,9 @@
         ]
       },
       "art": "art/onr_proteus_060_herman-revista.png",
-      "rendered": { "full": "rendered/full/onr_proteus_060_herman-revista.png" }
+      "rendered": {
+        "full": "rendered/full/onr_proteus_060_herman-revista.webp"
+      }
     },
     {
       "cardId": 119,
@@ -9331,7 +9976,7 @@
       },
       "art": "art/onr_proteus_061_ldl-traffic-analyzers.png",
       "rendered": {
-        "full": "rendered/full/onr_proteus_061_ldl-traffic-analyzers.png"
+        "full": "rendered/full/onr_proteus_061_ldl-traffic-analyzers.webp"
       }
     },
     {
@@ -9369,7 +10014,9 @@
         ]
       },
       "art": "art/onr_proteus_062_lesley-major.png",
-      "rendered": { "full": "rendered/full/onr_proteus_062_lesley-major.png" }
+      "rendered": {
+        "full": "rendered/full/onr_proteus_062_lesley-major.webp"
+      }
     },
     {
       "cardId": 121,
@@ -9406,7 +10053,9 @@
         ]
       },
       "art": "art/onr_proteus_063_lisa-blight.png",
-      "rendered": { "full": "rendered/full/onr_proteus_063_lisa-blight.png" }
+      "rendered": {
+        "full": "rendered/full/onr_proteus_063_lisa-blight.webp"
+      }
     },
     {
       "cardId": 122,
@@ -9444,7 +10093,7 @@
       },
       "art": "art/onr_proteus_064_marcel-desoleil.png",
       "rendered": {
-        "full": "rendered/full/onr_proteus_064_marcel-desoleil.png"
+        "full": "rendered/full/onr_proteus_064_marcel-desoleil.webp"
       }
     },
     {
@@ -9483,7 +10132,7 @@
       },
       "art": "art/onr_proteus_065_networked-center.png",
       "rendered": {
-        "full": "rendered/full/onr_proteus_065_networked-center.png"
+        "full": "rendered/full/onr_proteus_065_networked-center.webp"
       }
     },
     {
@@ -9522,7 +10171,7 @@
       },
       "art": "art/onr_proteus_066_obfuscated-fortress.png",
       "rendered": {
-        "full": "rendered/full/onr_proteus_066_obfuscated-fortress.png"
+        "full": "rendered/full/onr_proteus_066_obfuscated-fortress.webp"
       }
     },
     {
@@ -9560,7 +10209,9 @@
         ]
       },
       "art": "art/onr_proteus_067_panic-button.png",
-      "rendered": { "full": "rendered/full/onr_proteus_067_panic-button.png" }
+      "rendered": {
+        "full": "rendered/full/onr_proteus_067_panic-button.webp"
+      }
     },
     {
       "cardId": 126,
@@ -9597,7 +10248,7 @@
       },
       "art": "art/onr_proteus_068_pattel-antibody.png",
       "rendered": {
-        "full": "rendered/full/onr_proteus_068_pattel-antibody.png"
+        "full": "rendered/full/onr_proteus_068_pattel-antibody.webp"
       }
     },
     {
@@ -9635,7 +10286,9 @@
         ]
       },
       "art": "art/onr_proteus_069_pavit-bharat.png",
-      "rendered": { "full": "rendered/full/onr_proteus_069_pavit-bharat.png" }
+      "rendered": {
+        "full": "rendered/full/onr_proteus_069_pavit-bharat.webp"
+      }
     },
     {
       "cardId": 128,
@@ -9672,7 +10325,9 @@
         ]
       },
       "art": "art/onr_proteus_070_rasmin-bridger.png",
-      "rendered": { "full": "rendered/full/onr_proteus_070_rasmin-bridger.png" }
+      "rendered": {
+        "full": "rendered/full/onr_proteus_070_rasmin-bridger.webp"
+      }
     },
     {
       "cardId": 129,
@@ -9710,7 +10365,7 @@
       },
       "art": "art/onr_proteus_071_raymond-ellison.png",
       "rendered": {
-        "full": "rendered/full/onr_proteus_071_raymond-ellison.png"
+        "full": "rendered/full/onr_proteus_071_raymond-ellison.webp"
       }
     },
     {
@@ -9749,7 +10404,7 @@
       },
       "art": "art/onr_proteus_072_research-bunker.png",
       "rendered": {
-        "full": "rendered/full/onr_proteus_072_research-bunker.png"
+        "full": "rendered/full/onr_proteus_072_research-bunker.webp"
       }
     },
     {
@@ -9788,7 +10443,7 @@
       },
       "art": "art/onr_proteus_073_simon-francisco.png",
       "rendered": {
-        "full": "rendered/full/onr_proteus_073_simon-francisco.png"
+        "full": "rendered/full/onr_proteus_073_simon-francisco.webp"
       }
     },
     {
@@ -9825,7 +10480,9 @@
         ]
       },
       "art": "art/onr_proteus_074_siren.png",
-      "rendered": { "full": "rendered/full/onr_proteus_074_siren.png" }
+      "rendered": {
+        "full": "rendered/full/onr_proteus_074_siren.webp"
+      }
     },
     {
       "cardId": 133,
@@ -9862,7 +10519,7 @@
       },
       "art": "art/onr_proteus_075_stereogram-antibody.png",
       "rendered": {
-        "full": "rendered/full/onr_proteus_075_stereogram-antibody.png"
+        "full": "rendered/full/onr_proteus_075_stereogram-antibody.webp"
       }
     },
     {
@@ -9900,7 +10557,7 @@
       },
       "art": "art/onr_proteus_076_syd-meyer-superstores.png",
       "rendered": {
-        "full": "rendered/full/onr_proteus_076_syd-meyer-superstores.png"
+        "full": "rendered/full/onr_proteus_076_syd-meyer-superstores.webp"
       }
     },
     {
@@ -9938,7 +10595,9 @@
         ]
       },
       "art": "art/onr_proteus_077_weapons-depot.png",
-      "rendered": { "full": "rendered/full/onr_proteus_077_weapons-depot.png" }
+      "rendered": {
+        "full": "rendered/full/onr_proteus_077_weapons-depot.webp"
+      }
     },
     {
       "cardId": 5,
@@ -9976,7 +10635,7 @@
       },
       "art": "art/onr_classic_001_data-fort-remapping.png",
       "rendered": {
-        "full": "rendered/full/onr_classic_001_data-fort-remapping.png"
+        "full": "rendered/full/onr_classic_001_data-fort-remapping.webp"
       }
     },
     {
@@ -10014,7 +10673,9 @@
         ]
       },
       "art": "art/onr_classic_002_superserum.png",
-      "rendered": { "full": "rendered/full/onr_classic_002_superserum.png" }
+      "rendered": {
+        "full": "rendered/full/onr_classic_002_superserum.webp"
+      }
     },
     {
       "cardId": 7,
@@ -10052,7 +10713,7 @@
       },
       "art": "art/onr_classic_003_unlisted-research-lab.png",
       "rendered": {
-        "full": "rendered/full/onr_classic_003_unlisted-research-lab.png"
+        "full": "rendered/full/onr_classic_003_unlisted-research-lab.webp"
       }
     },
     {
@@ -10090,7 +10751,9 @@
         ]
       },
       "art": "art/onr_classic_004_theorem-proof.png",
-      "rendered": { "full": "rendered/full/onr_classic_004_theorem-proof.png" }
+      "rendered": {
+        "full": "rendered/full/onr_classic_004_theorem-proof.webp"
+      }
     },
     {
       "cardId": 9,
@@ -10106,7 +10769,10 @@
       "localizedTypeLabel": "Ice-Sentry / AP / Hellhound / Sleepy",
       "frameSubtype": "sentry",
       "strength": 4,
-      "strengthModel": { "kind": "fixed", "value": 4 },
+      "strengthModel": {
+        "kind": "fixed",
+        "value": 4
+      },
       "advancementRequirement": null,
       "agendaPoints": null,
       "rezCost": 10,
@@ -10129,7 +10795,9 @@
         ]
       },
       "art": "art/onr_classic_005_baskerville.png",
-      "rendered": { "full": "rendered/full/onr_classic_005_baskerville.png" }
+      "rendered": {
+        "full": "rendered/full/onr_classic_005_baskerville.webp"
+      }
     },
     {
       "cardId": 10,
@@ -10145,7 +10813,10 @@
       "localizedTypeLabel": "Ice-Sentry / AP / Hellbolt / Sleepy",
       "frameSubtype": "sentry",
       "strength": 4,
-      "strengthModel": { "kind": "fixed", "value": 4 },
+      "strengthModel": {
+        "kind": "fixed",
+        "value": 4
+      },
       "advancementRequirement": null,
       "agendaPoints": null,
       "rezCost": 8,
@@ -10168,7 +10839,9 @@
         ]
       },
       "art": "art/onr_classic_006_bolter-swarm.png",
-      "rendered": { "full": "rendered/full/onr_classic_006_bolter-swarm.png" }
+      "rendered": {
+        "full": "rendered/full/onr_classic_006_bolter-swarm.webp"
+      }
     },
     {
       "cardId": 11,
@@ -10184,7 +10857,10 @@
       "localizedTypeLabel": "Ice-Sentry / Black ICE / AP",
       "frameSubtype": "sentry",
       "strength": 3,
-      "strengthModel": { "kind": "fixed", "value": 3 },
+      "strengthModel": {
+        "kind": "fixed",
+        "value": 3
+      },
       "advancementRequirement": null,
       "agendaPoints": null,
       "rezCost": 3,
@@ -10207,7 +10883,9 @@
         ]
       },
       "art": "art/onr_classic_007_brain-drain.png",
-      "rendered": { "full": "rendered/full/onr_classic_007_brain-drain.png" }
+      "rendered": {
+        "full": "rendered/full/onr_classic_007_brain-drain.webp"
+      }
     },
     {
       "cardId": 12,
@@ -10223,7 +10901,10 @@
       "localizedTypeLabel": "Ice-Sentry / Killer / Sleepy",
       "frameSubtype": "sentry",
       "strength": 0,
-      "strengthModel": { "kind": "fixed", "value": 0 },
+      "strengthModel": {
+        "kind": "fixed",
+        "value": 0
+      },
       "advancementRequirement": null,
       "agendaPoints": null,
       "rezCost": 5,
@@ -10246,7 +10927,9 @@
         ]
       },
       "art": "art/onr_classic_008_deadeye.png",
-      "rendered": { "full": "rendered/full/onr_classic_008_deadeye.png" }
+      "rendered": {
+        "full": "rendered/full/onr_classic_008_deadeye.webp"
+      }
     },
     {
       "cardId": 13,
@@ -10262,7 +10945,10 @@
       "localizedTypeLabel": "Ice-Code Gate / Deflector",
       "frameSubtype": "code_gate",
       "strength": 5,
-      "strengthModel": { "kind": "fixed", "value": 5 },
+      "strengthModel": {
+        "kind": "fixed",
+        "value": 5
+      },
       "advancementRequirement": null,
       "agendaPoints": null,
       "rezCost": 5,
@@ -10285,7 +10971,9 @@
         ]
       },
       "art": "art/onr_classic_009_dumpster.png",
-      "rendered": { "full": "rendered/full/onr_classic_009_dumpster.png" }
+      "rendered": {
+        "full": "rendered/full/onr_classic_009_dumpster.webp"
+      }
     },
     {
       "cardId": 14,
@@ -10301,7 +10989,10 @@
       "localizedTypeLabel": "Ice-Code Gate / Deflector",
       "frameSubtype": "code_gate",
       "strength": 4,
-      "strengthModel": { "kind": "fixed", "value": 4 },
+      "strengthModel": {
+        "kind": "fixed",
+        "value": 4
+      },
       "advancementRequirement": null,
       "agendaPoints": null,
       "rezCost": 2,
@@ -10324,7 +11015,9 @@
         ]
       },
       "art": "art/onr_classic_010_entrapment.png",
-      "rendered": { "full": "rendered/full/onr_classic_010_entrapment.png" }
+      "rendered": {
+        "full": "rendered/full/onr_classic_010_entrapment.webp"
+      }
     },
     {
       "cardId": 15,
@@ -10340,7 +11033,10 @@
       "localizedTypeLabel": "Ice-Wall",
       "frameSubtype": "wall",
       "strength": 5,
-      "strengthModel": { "kind": "fixed", "value": 5 },
+      "strengthModel": {
+        "kind": "fixed",
+        "value": 5
+      },
       "advancementRequirement": null,
       "agendaPoints": null,
       "rezCost": 0,
@@ -10363,7 +11059,9 @@
         ]
       },
       "art": "art/onr_classic_011_glacier.png",
-      "rendered": { "full": "rendered/full/onr_classic_011_glacier.png" }
+      "rendered": {
+        "full": "rendered/full/onr_classic_011_glacier.webp"
+      }
     },
     {
       "cardId": 16,
@@ -10379,7 +11077,10 @@
       "localizedTypeLabel": "Ice-Sentry / Killer / Sleepy",
       "frameSubtype": "sentry",
       "strength": 5,
-      "strengthModel": { "kind": "fixed", "value": 5 },
+      "strengthModel": {
+        "kind": "fixed",
+        "value": 5
+      },
       "advancementRequirement": null,
       "agendaPoints": null,
       "rezCost": 10,
@@ -10402,7 +11103,9 @@
         ]
       },
       "art": "art/onr_classic_012_imperial-guard.png",
-      "rendered": { "full": "rendered/full/onr_classic_012_imperial-guard.png" }
+      "rendered": {
+        "full": "rendered/full/onr_classic_012_imperial-guard.webp"
+      }
     },
     {
       "cardId": 17,
@@ -10418,7 +11121,10 @@
       "localizedTypeLabel": "Ice-Code Gate",
       "frameSubtype": "code_gate",
       "strength": 5,
-      "strengthModel": { "kind": "fixed", "value": 5 },
+      "strengthModel": {
+        "kind": "fixed",
+        "value": 5
+      },
       "advancementRequirement": null,
       "agendaPoints": null,
       "rezCost": 2,
@@ -10441,7 +11147,9 @@
         ]
       },
       "art": "art/onr_classic_013_puzzle.png",
-      "rendered": { "full": "rendered/full/onr_classic_013_puzzle.png" }
+      "rendered": {
+        "full": "rendered/full/onr_classic_013_puzzle.webp"
+      }
     },
     {
       "cardId": 18,
@@ -10457,7 +11165,10 @@
       "localizedTypeLabel": "Ice-Code Gate / Deflector",
       "frameSubtype": "code_gate",
       "strength": 3,
-      "strengthModel": { "kind": "fixed", "value": 3 },
+      "strengthModel": {
+        "kind": "fixed",
+        "value": 3
+      },
       "advancementRequirement": null,
       "agendaPoints": null,
       "rezCost": 3,
@@ -10480,7 +11191,9 @@
         ]
       },
       "art": "art/onr_classic_014_trapdoor.png",
-      "rendered": { "full": "rendered/full/onr_classic_014_trapdoor.png" }
+      "rendered": {
+        "full": "rendered/full/onr_classic_014_trapdoor.webp"
+      }
     },
     {
       "cardId": 19,
@@ -10496,7 +11209,10 @@
       "localizedTypeLabel": "Ice-Code Gate / Deflector",
       "frameSubtype": "code_gate",
       "strength": 2,
-      "strengthModel": { "kind": "fixed", "value": 2 },
+      "strengthModel": {
+        "kind": "fixed",
+        "value": 2
+      },
       "advancementRequirement": null,
       "agendaPoints": null,
       "rezCost": 0,
@@ -10519,7 +11235,9 @@
         ]
       },
       "art": "art/onr_classic_015_vortex.png",
-      "rendered": { "full": "rendered/full/onr_classic_015_vortex.png" }
+      "rendered": {
+        "full": "rendered/full/onr_classic_015_vortex.webp"
+      }
     },
     {
       "cardId": 20,
@@ -10557,7 +11275,9 @@
         ]
       },
       "art": "art/onr_classic_016_badtimes.png",
-      "rendered": { "full": "rendered/full/onr_classic_016_badtimes.png" }
+      "rendered": {
+        "full": "rendered/full/onr_classic_016_badtimes.webp"
+      }
     },
     {
       "cardId": 21,
@@ -10596,7 +11316,7 @@
       },
       "art": "art/onr_classic_017_corporate-shuffle.png",
       "rendered": {
-        "full": "rendered/full/onr_classic_017_corporate-shuffle.png"
+        "full": "rendered/full/onr_classic_017_corporate-shuffle.webp"
       }
     },
     {
@@ -10636,7 +11356,7 @@
       },
       "art": "art/onr_classic_018_reclamation-project.png",
       "rendered": {
-        "full": "rendered/full/onr_classic_018_reclamation-project.png"
+        "full": "rendered/full/onr_classic_018_reclamation-project.webp"
       }
     },
     {
@@ -10674,7 +11394,7 @@
       },
       "art": "art/onr_classic_019_indiscriminate-response-team.png",
       "rendered": {
-        "full": "rendered/full/onr_classic_019_indiscriminate-response-team.png"
+        "full": "rendered/full/onr_classic_019_indiscriminate-response-team.webp"
       }
     },
     {
@@ -10713,7 +11433,7 @@
       },
       "art": "art/onr_classic_020_london-city-grid.png",
       "rendered": {
-        "full": "rendered/full/onr_classic_020_london-city-grid.png"
+        "full": "rendered/full/onr_classic_020_london-city-grid.webp"
       }
     },
     {
@@ -10751,7 +11471,7 @@
       },
       "art": "art/onr_classic_021_satellite-monitors.png",
       "rendered": {
-        "full": "rendered/full/onr_classic_021_satellite-monitors.png"
+        "full": "rendered/full/onr_classic_021_satellite-monitors.webp"
       }
     },
     {
@@ -10789,7 +11509,9 @@
         ]
       },
       "art": "art/onr_classic_022_self-destruct.png",
-      "rendered": { "full": "rendered/full/onr_classic_022_self-destruct.png" }
+      "rendered": {
+        "full": "rendered/full/onr_classic_022_self-destruct.webp"
+      }
     },
     {
       "cardId": 27,
@@ -10827,7 +11549,7 @@
       },
       "art": "art/onr_classic_023_shock-treatment.png",
       "rendered": {
-        "full": "rendered/full/onr_classic_023_shock-treatment.png"
+        "full": "rendered/full/onr_classic_023_shock-treatment.webp"
       }
     },
     {
@@ -10865,7 +11587,9 @@
         ]
       },
       "art": "art/onr_classic_024_sterdroid.png",
-      "rendered": { "full": "rendered/full/onr_classic_024_sterdroid.png" }
+      "rendered": {
+        "full": "rendered/full/onr_classic_024_sterdroid.webp"
+      }
     },
     {
       "cardId": 29,
@@ -10902,7 +11626,7 @@
       },
       "art": "art/onr_classic_025_strategic-planning-group.png",
       "rendered": {
-        "full": "rendered/full/onr_classic_025_strategic-planning-group.png"
+        "full": "rendered/full/onr_classic_025_strategic-planning-group.webp"
       }
     },
     {
@@ -10941,7 +11665,7 @@
       },
       "art": "art/onr_classic_026_street-enforcer.png",
       "rendered": {
-        "full": "rendered/full/onr_classic_026_street-enforcer.png"
+        "full": "rendered/full/onr_classic_026_street-enforcer.webp"
       }
     },
     {
@@ -10979,7 +11703,7 @@
       },
       "art": "art/onr_classic_053_protected-resources.png",
       "rendered": {
-        "full": "rendered/full/onr_classic_053_protected-resources.png"
+        "full": "rendered/full/onr_classic_053_protected-resources.webp"
       }
     }
   ]

@@ -1,4 +1,4 @@
-import { mkdtemp, rm, writeFile } from "node:fs/promises";
+import { mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { ManagedCardImageRuntimeError } from "@netgrid/card-images";
@@ -45,7 +45,7 @@ beforeEach(() => {
     kind: "generated",
     relativePath: "generated-test-card.png",
     absolutePath: imagePath,
-    mediaType: "image/png",
+    mediaType: "image/webp",
     versioned: true,
   });
 });
@@ -78,7 +78,7 @@ describe("card image route cache contract", () => {
         kind: "generated",
         relativePath: asset.file,
         absolutePath: imagePath,
-        mediaType: "image/png",
+        mediaType: "image/webp",
         contentHash: asset.sha256,
         versioned: true,
       });
@@ -118,33 +118,39 @@ describe("card image route cache contract", () => {
     ).toBe("private, max-age=31536000, immutable");
   });
 
-  it("serves personal WebP variants with content-hash validation", async () => {
-    lookupCardImage.mockResolvedValueOnce({
-      cardId: "test_card",
-      printingId: "test_card_printing",
-      kind: "personal",
-      relativePath: "blobs/sha256/ab/test.webp",
-      absolutePath: imagePath,
-      mediaType: "image/webp",
-      contentHash: "a".repeat(64),
-      variant: "preview",
-      collectionRevision: 12,
-      versioned: true,
-    });
-    const response = await GET(
-      new Request(
-        "http://netgrid.local/api/card-images/test_card?variant=preview&collectionRevision=12",
-      ),
-      {
-        params: Promise.resolve({ cardId: "test_card" }),
-      },
-    );
-    expect(response.status).toBe(200);
-    expect(response.headers.get("content-type")).toBe("image/webp");
-    expect(response.headers.get("cache-control")).toBe(
-      "private, max-age=31536000, immutable",
-    );
-  });
+  it.each(["personal", "generated", "localized_de"] as const)(
+    "serves %s WebP bytes with content-hash validation and immutable caching",
+    async (kind) => {
+      lookupCardImage.mockResolvedValueOnce({
+        cardId: "test_card",
+        printingId: "test_card_printing",
+        kind,
+        relativePath: "blobs/sha256/ab/test.webp",
+        absolutePath: imagePath,
+        mediaType: "image/webp",
+        contentHash: "a".repeat(64),
+        variant: "preview",
+        collectionRevision: 12,
+        versioned: true,
+      });
+      const response = await GET(
+        new Request(
+          "http://netgrid.local/api/card-images/test_card?variant=preview&collectionRevision=12",
+        ),
+        {
+          params: Promise.resolve({ cardId: "test_card" }),
+        },
+      );
+      expect(response.status).toBe(200);
+      expect(response.headers.get("content-type")).toBe("image/webp");
+      expect(response.headers.get("cache-control")).toBe(
+        "private, max-age=31536000, immutable",
+      );
+      expect(Buffer.from(await response.arrayBuffer())).toEqual(
+        await readFile(imagePath),
+      );
+    },
+  );
 
   it("returns path-free diagnostics for invalid variants and personal assets", async () => {
     lookupCardImage.mockRejectedValueOnce(
@@ -232,7 +238,7 @@ describe("card image route cache contract", () => {
       "http://netgrid.local/api/card-images/test_card?v=realism",
     );
     expect(response.status).toBe(200);
-    expect(response.headers.get("content-type")).toBe("image/png");
+    expect(response.headers.get("content-type")).toBe("image/webp");
     expect(response.headers.get("content-length")).toBe("8");
     expect(response.headers.get("cache-control")).toBe(
       "private, max-age=31536000, immutable",
@@ -277,7 +283,7 @@ describe("card image route cache contract", () => {
         "private",
         "missing-card.png",
       ),
-      mediaType: "image/png",
+      mediaType: "image/webp",
       versioned: true,
     });
 
