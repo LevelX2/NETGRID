@@ -156,9 +156,9 @@ liegen daneben.
 
 Der Abgleich ist eine statische, regelgetreue Einordnung. Die anschließende
 [Übernahme mit vorhandenen Mechaniken](imported-expansion-cards.md) bindet beide
-Sets ein und setzt die 13 Karten der linken Spalte als normale CardSpecs um.
-Die Übernahmeliste führt die nativ geprüften Karten, die persönliche Bildbindung
-und die verbleibenden 215 Karten. Der ursprüngliche Abgleich selbst ist keine
+Sets ein. Die Übernahmeliste führt inzwischen 17 nativ geprüfte CardSpecs,
+ihre persönliche Bildbindung und die verbleibenden 211 Karten.
+Der ursprüngliche Abgleich selbst ist keine
 Partien- oder Balanceprüfung. Bereits ein fehlender Ziel- oder Zeitparameter führt
 zur mittleren Klasse; viele dieser Karten verwenden ansonsten vorhandene
 Engineowner. Die größeren gemeinsamen Arbeiten betreffen RIP-Marker nach

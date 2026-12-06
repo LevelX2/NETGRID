@@ -33,6 +33,7 @@ import { CardImagePreferenceContext } from "../cards/card-display-settings";
 import { CardActionsPopover } from "../cards/CardActionsPopover";
 import { LegalActionsPanel } from "../actions/LegalActionsPanel";
 import { ChroniclePanel } from "../chronicle/ChroniclePanel";
+import { accessibleCreditMarkup } from "../../test-utils/credit-markup";
 
 const buttons = vi.hoisted(() => vi.fn());
 vi.mock("../actions/ActionControls", async (original) => {
@@ -242,11 +243,13 @@ it.each(["native", "numbered"] as const)(
           expect(html).not.toMatch(
             /Aktion ausgeführt|Auswahl aufgelöst|undefined|Chronicle\./,
           );
-          if (count === 2)
-            expect(html).toMatch(
-              /bezahlt 1 Credit|pays 1 credit|paie 1 crédit/,
+          const text = accessibleCreditMarkup(html).replace(/<[^>]+>/g, "");
+          if (count === 2) {
+            expect(text).toMatch(
+              /\+2 (Entwicklungsmarker|advancement counters|marqueurs de développement)/,
             );
-          else expect(html).toMatch(/verzichtet|declines|renonce/);
+            expect(text).toMatch(/2 Credits|2 credits|2 crédits/);
+          } else expect(text).toMatch(/verzichtet|Declined|refusés/);
         }
     }
   },
@@ -263,7 +266,7 @@ it("keeps independent copies distinguishable by position", () => {
 });
 
 it.each([1, 2])(
-  "renders %i paid copies with separate marker outcomes and actual discounted basic costs",
+  "summarizes %i paid copies with actual discounted costs while retaining separate native marker effects",
   (copies) => {
     const f = fixture(copies, ON_CALL);
     const discount = putCorpRootInRemote(f.state, 721);
@@ -278,6 +281,13 @@ it.each([1, 2])(
     )!;
     expect(selected.costs).toEqual([{ clicks: 1, credits: copies }]);
     const after = apply(f.state, selected);
+    expect(
+      after.eventLog
+        .at(-1)!
+        .publicPayload.resolvedEffects?.filter(
+          (effect) => effect.counterMutation?.counterType === "advancement",
+        ),
+    ).toHaveLength(copies);
     for (const locale of ["de", "en", "fr"] as const)
       for (const side of ["corp", "runner"] as const) {
         const html = renderToStaticMarkup(
@@ -303,11 +313,14 @@ it.each([1, 2])(
             />
           </IntlProvider>,
         );
-        const text = html.replace(/<[^>]+>/g, "");
-        expect(text).toMatch(/0 Credits|0 credits|0 crédit/);
+        const text = accessibleCreditMarkup(html).replace(/<[^>]+>/g, "");
+        expect(text).toMatch(
+          new RegExp(`${copies} (Credits?|credits?|crédits?)`),
+        );
+        expect(text).toMatch(/Rabatt|discount|réduction/);
         expect(
-          text.match(/bezahlt 1 Credit|pays 1 credit|paie 1 crédit/g),
-        ).toHaveLength(copies);
+          text.match(new RegExp(cards(locale)[CARD]!.title, "g")),
+        ).toHaveLength(1);
       }
   },
 );

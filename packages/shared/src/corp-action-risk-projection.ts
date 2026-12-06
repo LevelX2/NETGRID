@@ -1,0 +1,50 @@
+import type { PlayerView } from "./index";
+
+export const CORP_ACTION_RISK_VERSION = "corp-action-risk-v1" as const;
+
+/** One native current-action transition, without future actions or observations. */
+export type CorpActionRiskProjection = Readonly<{
+  schemaVersion: typeof CORP_ACTION_RISK_VERSION;
+  stateVersion: number;
+  actionId: string;
+}> &
+  (
+    | Readonly<{
+        complete: true;
+        projectedView: Omit<PlayerView, "legalActions" | "publicEvents">;
+        runnerWindow: CorpRunnerWindowRiskProjection;
+        agendaInstallContinuations?: readonly CorpAgendaRiskContinuation[];
+      }>
+    | Readonly<{
+        complete: false;
+        reason:
+          | "invalid_action_binding"
+          | "native_action_rejected"
+          | "information_boundary"
+          | "pending_resolution";
+      }>
+  );
+
+/** Conditional two-action facts. There is deliberately no future action ID. */
+export type CorpAgendaRiskContinuation = Readonly<{
+  agendaCardId: string;
+  targetServerId: string;
+  clickCost: number;
+  creditCost: number;
+}> &
+  (
+    | Readonly<{
+        complete: true;
+        projectedView: Omit<PlayerView, "legalActions" | "publicEvents">;
+        runnerWindow: CorpRunnerWindowRiskProjection;
+      }>
+    | Readonly<{ complete: false; reason: string }>
+  );
+
+export type CorpRunnerWindowRiskProjection =
+  | Readonly<{
+      complete: true;
+      additionalActions: 0 | 1;
+      projectedView: Omit<PlayerView, "legalActions" | "publicEvents">;
+    }>
+  | Readonly<{ complete: false; reason: string }>;

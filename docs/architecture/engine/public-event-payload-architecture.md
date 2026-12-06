@@ -78,6 +78,15 @@ Die für Action-IDs relevante Teilmenge heißt
 `ACTION_ID_ABILITY_PAYLOAD_DISCRIMINATOR_FIELDS`. Ihre Reihenfolge bleibt
 deterministisch, enthält aber ebenfalls nur aktuelle Producer.
 
+Ein vor dem Ausspielen gebundenes Trace-Erfolgsziel gehört ebenfalls zur
+Aktionsidentität: `makeActionId` berücksichtigt `traceSuccessTargetCardId`.
+Mehrere Ressourcenziele derselben Operation erhalten damit unterschiedliche
+IDs. Sichtbare Karten verwenden ihre bestehende Kartenreferenz, verdeckte
+Ressourcen ihren side-sicheren Slot; die ID-Bildung führt keine private
+Definition oder zusätzliche Identität ein. Die Regression prüft bekannte
+Ziele und Slots am ID-Owner sowie beide nativen Angebote von Underworld Mole
+samt Trace-Ausgang, Replay und gerenderter DE-/EN-/FR-Chronik.
+
 Variable Rez-Varianten und der Pflichttrash vor einer Runner-Installation
 werden anhand der LegalAction-Felder `variableRezKind`, `variableRezValue`
 und `runnerProgramTrashBeforeInstall` ausgewertet. Bei Playful AI bindet die
@@ -96,7 +105,27 @@ Der Engine-Strukturguard verbietet neue Type Assertions auf
 `ResolvedGameEffect`. Ein Effekt muss damit beim Producer vollständig gegen den
 gemeinsamen Vertrag typgeprüft werden.
 
+Eine aufgelöste Trace-Subroutine führt ihren gedruckten Wert `Trace N` als
+`ResolvedGameEffect.traceLimit`. Der gemeinsame Subroutinenowner übernimmt
+ihn aus der tatsächlich ausgeführten Subroutine. Die lokalisierte Chronik
+kann dadurch Quelle, Subroutinennummer und Wert auch im eigenen Effekteintrag
+anzeigen. Gebote, effektives Limit und Endstärken bleiben getrennte
+Trace-Ereignisfelder; der gedruckte Wert verrät kein verdecktes Gebot.
+Die native Regression unter `tests/maintenance-window/barn-owl/` und
+`apps/web/app/barn-owl-chronicle.test.tsx` prüft öffentliche Projektion,
+Replay und gerenderte DE-/EN-/FR-Einträge aus beiden Sichten.
+
 ## Auswahlbeginn und Effektergebnis
+
+Zugbeginn-Reihenfolgen veröffentlichen `turnStartOrderOpened` mit Seite und
+aktueller StateVersion. Der Ereignisowner leitet `turnStartOrderResolved`
+aus der tatsächlich aufgelösten vorherigen Choice und der aktuellen
+LegalAction ab. Er prüft Seite, Choice-ID und StateVersion erneut. Die
+Bindung enthält keine privaten Quellenidentitäten und bleibt bei einer im
+gleichen Ereignis neu geöffneten Reihenfolge oder anderen Folgechoice
+eigenständig. Die Chronik entfernt damit abgeschlossene Zwischenfragen,
+während Engine-Journal, Replay und öffentliche Einzelwirkungen vollständig
+bleiben.
 
 Öffentliche ICE-Sortenwahlen beim Rezzen führen Wahlbeginn und Ergebnis mit
 getrennten Karteninstanz- und Definitionsbindungen. Ein bereits gewählter

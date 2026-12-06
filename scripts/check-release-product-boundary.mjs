@@ -151,7 +151,7 @@ function runSelfTest() {
       "product_optional",
     ],
     [
-      "data/local-assets/card-images/generated-maintenance-window/card-de-0123456789abcdef.png",
+      "data/local-assets/card-images/generated-maintenance-window/card-de-0123456789abcdef.webp",
       "product_optional",
     ],
     [
@@ -159,7 +159,7 @@ function runSelfTest() {
       "development_gate",
     ],
     [
-      "data/local-assets/card-images/generated-agendas/simple_agenda.png",
+      "data/local-assets/card-images/generated-agendas/simple_agenda.webp",
       "development_gate",
     ],
     ["data/local/example.json", "local_runtime"],

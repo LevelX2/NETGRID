@@ -1,4 +1,6 @@
 import { visibleCorpFutureFlexibleClicks } from "../turn/corp-future-action-budget";
+import { visibleTraceStartBoostQuote } from "./visible-trace-start-boost";
+
 import { traceStartFailureQuote } from "../trace/trace-start-reaction";
 import { corpMandatoryBaseDrawQuote } from "../corp/score-mandatory-draw-horizon";
 import { visibleCorpInstalledDrawQuotes } from "./visible-corp-installed-draw-quote";
@@ -422,6 +424,7 @@ export function buildPlayerViewProjection(
         ...(state.run.bypassFirstIceRemaining !== undefined
           ? { bypassFirstIceRemaining: state.run.bypassFirstIceRemaining }
           : {}),
+        ...(state.run.hasPassedIce ? { hasPassedIce: true as const } : {}),
         ...(state.run.breach
           ? {
               breach: {
@@ -504,10 +507,16 @@ export function buildPlayerViewProjection(
       ? visibleCurrentRunLockBidQuote(state, legalActions)
       : undefined;
   const startFailureQuote = traceStartFailureQuote(state, legalActions, side);
+  const startBoostQuote = visibleTraceStartBoostQuote(
+    state,
+    legalActions,
+    side,
+  );
   const visibleTrace = trace
     ? {
         traceId: trace.traceId,
         ...(startFailureQuote ? { startFailureQuote } : {}),
+        ...(startBoostQuote ? { startBoostQuote } : {}),
         ...(trace.sourceRunId !== undefined
           ? { sourceRunId: trace.sourceRunId }
           : {}),
@@ -528,6 +537,9 @@ export function buildPlayerViewProjection(
         profile: normalizeTraceRulesProfile(trace.traceRulesProfile),
         phase: trace.status,
         printedTrace: trace.traceLimit,
+        ...(trace.baseStrengthBonus !== undefined
+          ? { baseStrengthBonus: trace.baseStrengthBonus }
+          : {}),
         effectiveTraceLimit: Math.max(
           0,
           Math.floor(

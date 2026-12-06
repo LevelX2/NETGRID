@@ -20,6 +20,7 @@ export const KNOWN_HINT_EFFECT_KINDS = [
   "counter_economy",
   "action_economy",
   "start_of_turn_economy",
+  "conditional_start_of_turn_economy",
   "recurring_economy",
   "advanceable_economy",
   "scored_agenda_action",
@@ -681,6 +682,7 @@ export type KnownHintActionCapacityExpiration =
   (typeof KNOWN_HINT_ACTION_CAPACITY_EXPIRATIONS)[number];
 
 export type AiHintStructuredEffect = {
+  incomeCondition?: { kind: "source_fort_no_successful_run_last_runner_turn" };
   kind: KnownHintEffectKind;
   timing: KnownHintEffectTiming;
   scope: KnownHintEffectScope;
@@ -690,6 +692,16 @@ export type AiHintStructuredEffect = {
   amountKind?: KnownHintAmountKind;
   economyMode?: KnownHintEconomyMode;
   target?: string;
+  creditPoolGroups?: { creditsPerGroup: number; creditsPerGroupGained: number };
+  withdrawalMaximum?: number;
+  installedCardSacrifice?: { amount: 1; scope: "source_fort" };
+  sameServerAsSource?: true;
+  trashProtection?: {
+    cardType: "asset" | "upgrade";
+    targetScope: "installed" | "stored_and_installed";
+    includeSource: boolean;
+    persistsUntilRunEndIfSourceTrashed: boolean;
+  };
   counterRemoval?: {
     counterType: string;
     credits: number;
@@ -1114,7 +1126,11 @@ function validateActionCapacityProfiles(
       issues,
       true,
     );
-    validateOptionalNonNegativeInteger(profile.amount, `${profilePath}.amount`, issues);
+    validateOptionalNonNegativeInteger(
+      profile.amount,
+      `${profilePath}.amount`,
+      issues,
+    );
     if (
       profile.amountKind === "fixed" &&
       (typeof profile.amount !== "number" || profile.amount <= 0)
@@ -1282,6 +1298,85 @@ function validateEffects(
       );
     }
     validateOptionalNumber(effect.amount, `${effectPath}.amount`, issues);
+    if (
+      effect.incomeCondition !== undefined ||
+      effect.kind === "conditional_start_of_turn_economy"
+    ) {
+      const c = effect.incomeCondition;
+      if (
+        !isRecord(c) ||
+        c.kind !== "source_fort_no_successful_run_last_runner_turn" ||
+        Object.keys(c).length !== 1 ||
+        effect.kind !== "conditional_start_of_turn_economy" ||
+        effect.scope !== "corp" ||
+        effect.timing !== "start_of_turn" ||
+        effect.resource !== "credits" ||
+        !Number.isSafeInteger(effect.amount) ||
+        Number(effect.amount) <= 0
+      )
+        addIssue(
+          issues,
+          "error",
+          "invalid_shape",
+          `${effectPath}.incomeCondition`,
+          "Expected the complete conditional Corp start-income profile.",
+        );
+    }
+
+    if (effect.creditPoolGroups !== undefined) {
+      const groups = effect.creditPoolGroups;
+      if (
+        !isRecord(groups) ||
+        !Number.isSafeInteger(groups.creditsPerGroup) ||
+        (groups.creditsPerGroup as number) <= 0 ||
+        !Number.isSafeInteger(groups.creditsPerGroupGained) ||
+        (groups.creditsPerGroupGained as number) <= 0 ||
+        effect.amountKind !== "dynamic"
+      )
+        addIssue(
+          issues,
+          "error",
+          "invalid_shape",
+          `${effectPath}.creditPoolGroups`,
+          "Expected positive pool group parameters and a dynamic amount.",
+        );
+    }
+    validateOptionalNumber(
+      effect.withdrawalMaximum,
+      `${effectPath}.withdrawalMaximum`,
+      issues,
+    );
+    if (effect.installedCardSacrifice !== undefined) {
+      const cost = effect.installedCardSacrifice;
+      if (!isRecord(cost) || cost.amount !== 1 || cost.scope !== "source_fort" || effect.kind !== "advance_burst" || effect.scope !== "installed_card")
+        addIssue(issues, "error", "invalid_shape", `${effectPath}.installedCardSacrifice`, "Expected one installed card from the source fort as an advancement activation cost.");
+    }
+    if (effect.sameServerAsSource !== undefined && effect.sameServerAsSource !== true)
+      addIssue(issues, "error", "invalid_shape", `${effectPath}.sameServerAsSource`, "Expected true.");
+    if (effect.trashProtection !== undefined) {
+      const protection = effect.trashProtection;
+      if (
+        !isRecord(protection) ||
+        Object.keys(protection).length !== 4 ||
+        !["asset", "upgrade"].includes(String(protection.cardType)) ||
+        !["installed", "stored_and_installed"].includes(
+          String(protection.targetScope),
+        ) ||
+        typeof protection.includeSource !== "boolean" ||
+        typeof protection.persistsUntilRunEndIfSourceTrashed !== "boolean" ||
+        effect.kind !== "global_modifier" ||
+        effect.scope !== "fort" ||
+        effect.timing !== "persistent" ||
+        effect.target !== "access.fort_trash_cost"
+      )
+        addIssue(
+          issues,
+          "error",
+          "invalid_shape",
+          `${effectPath}.trashProtection`,
+          "Expected the complete independent fort trash-cost parameters.",
+        );
+    }
     if (effect.counterRemoval !== undefined) {
       const removal = effect.counterRemoval;
       if (
@@ -1297,19 +1392,39 @@ function validateEffects(
         effect.scope !== "runner" ||
         effect.resource !== "counters"
       ) {
-        addIssue(issues, "error", "invalid_shape", `${effectPath}.counterRemoval`,
-          "Expected the canonical one-counter, one-click Runner removal quote with a nonnegative integer credit cost.");
+        addIssue(
+          issues,
+          "error",
+          "invalid_shape",
+          `${effectPath}.counterRemoval`,
+          "Expected the canonical one-counter, one-click Runner removal quote with a nonnegative integer credit cost.",
+        );
       }
     }
     if (effect.rootToHqRescue !== undefined) {
       const rescue = effect.rootToHqRescue;
-      if (!isRecord(rescue) || Object.keys(rescue).length !== 4 ||
-          !Number.isSafeInteger(rescue.capabilityId) || (rescue.capabilityId as number) <= 0 ||
-          !Number.isSafeInteger(rescue.activationCredits) || (rescue.activationCredits as number) < 0 ||
-          rescue.entersMaintenance !== true || rescue.target !== "other_own_agenda_or_node_in_source_root" ||
-          effect.kind !== "remote_protection" || effect.scope !== "fort" || effect.timing !== "after_successful_run" ||
-          effect.target !== "remote.root_to_hq_rescue" || effect.amount !== 1)
-        addIssue(issues, "error", "invalid_shape", `${effectPath}.rootToHqRescue`, "Expected the bound root-to-HQ rescue and its activation cost.");
+      if (
+        !isRecord(rescue) ||
+        Object.keys(rescue).length !== 4 ||
+        !Number.isSafeInteger(rescue.capabilityId) ||
+        (rescue.capabilityId as number) <= 0 ||
+        !Number.isSafeInteger(rescue.activationCredits) ||
+        (rescue.activationCredits as number) < 0 ||
+        rescue.entersMaintenance !== true ||
+        rescue.target !== "other_own_agenda_or_node_in_source_root" ||
+        effect.kind !== "remote_protection" ||
+        effect.scope !== "fort" ||
+        effect.timing !== "after_successful_run" ||
+        effect.target !== "remote.root_to_hq_rescue" ||
+        effect.amount !== 1
+      )
+        addIssue(
+          issues,
+          "error",
+          "invalid_shape",
+          `${effectPath}.rootToHqRescue`,
+          "Expected the bound root-to-HQ rescue and its activation cost.",
+        );
     }
     validateOptionalBoolean(
       effect.repeatable,
@@ -1370,7 +1485,11 @@ function validateCostProfile(
     "counters",
     "agendaPoints",
   ]) {
-    validateOptionalNonNegativeInteger(costProfile[key], `${path}.${key}`, issues);
+    validateOptionalNonNegativeInteger(
+      costProfile[key],
+      `${path}.${key}`,
+      issues,
+    );
   }
   validateOptionalKnown(
     costProfile.reserveRisk,
@@ -2134,7 +2253,13 @@ function validateOptionalNonNegativeInteger(
 ): void {
   if (value === undefined) return;
   if (typeof value !== "number" || !Number.isSafeInteger(value) || value < 0)
-    addIssue(issues, "error", "invalid_shape", path, "Expected a non-negative safe integer.");
+    addIssue(
+      issues,
+      "error",
+      "invalid_shape",
+      path,
+      "Expected a non-negative safe integer.",
+    );
 }
 
 function validateOptionalNumber(

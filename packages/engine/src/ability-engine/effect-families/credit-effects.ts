@@ -1,3 +1,4 @@
+import { executeCreditLoss } from "../credit-loss";
 import type { CardEffectFamilyInput } from "./family-runtime";
 import { controllerHasInstalledUnrezzedIce } from "../installed-unrezzed-ice-condition";
 
@@ -123,7 +124,22 @@ export function executeCreditEffect(input: CardEffectFamilyInput): boolean {
         mode === "all"
           ? runtime.creditsForSide(state, side)
           : Math.min(runtime.creditsForSide(state, side), effect.amount ?? 0);
-      runtime.loseCredits(state, side, amountToLose);
+      const sourceDefinitionId =
+        context.sourceDefinitionId ??
+        state.cardInstances[context.sourceCardId]?.definitionId;
+      if (!sourceDefinitionId) throw Error("credit_loss_source_missing");
+      const loss = executeCreditLoss(
+        state,
+        side,
+        amountToLose,
+        {
+          kind: "card_effect",
+          controller: context.controller,
+          sourceDefinitionId,
+          sourceCardId: context.sourceCardId,
+        },
+        context.addHostedCredits,
+      );
       publicPayload.creditsLost =
         Number(publicPayload.creditsLost ?? 0) + amountToLose;
       publicPayload[
@@ -141,6 +157,7 @@ export function executeCreditEffect(input: CardEffectFamilyInput): boolean {
           : {}),
         ...(context.sourceTitle ? { sourceTitle: context.sourceTitle } : {}),
       });
+      resolvedEffects.push(...loss.resolvedEffects);
       return true;
     }
     case "pay_credits_or_lose_game": {

@@ -12,6 +12,8 @@ import type {
 import { corpVoluntaryDrawLeavesUnsafeMandatoryHorizon } from "../../runtime/corp-draw-admission";
 import { isCorpLocationVirusPurgeAction } from "../../actions/corp-virus-hand-mode-facts";
 import { actionMatchesCurrentDecision } from "../../actions/current-legal-action";
+import { corpActionZoneTransitionProjectionStatus } from "../../actions/action-economy-projection";
+import { PlanResolutionFailure } from "../../plans/plan-resolution-failure";
 import { endTheRunSubroutineCount } from "../../visible-run-analysis";
 import {
   quoteConvertibleCentralCounterAmount,
@@ -54,23 +56,31 @@ export function assessCorpPurgeImpact(
     input.playerView.own.gripOrHq.find((c) => c.instanceId === action.source)
       ?.definitionId,
   );
-  const localNetDeckConsumption =
-    action.payload?.corpZoneTransitionProjectionNetRdConsumption;
+  const transition = local
+    ? corpActionZoneTransitionProjectionStatus(action)
+    : undefined;
+  if (
+    transition?.status === "malformed" ||
+    transition?.status === "not_applicable"
+  )
+    throw new PlanResolutionFailure("engine_quote_contract_failed", {
+      side: input.side,
+      stateVersion: input.playerView.stateVersion,
+      timingPoint: input.playerView.timingPoint,
+      legalActionTypes: [action.type],
+      owner: "rules_contract",
+      unresolvedActionIds: [action.actionId],
+      removalCondition:
+        "Supply the complete current post-effect mandatory-draw quote for the local purge.",
+    });
   if (
     local &&
     (!actionMatchesCurrentDecision(input, action) ||
-      action.payload?.corpZoneTransitionProjectionComplete !== true ||
-      typeof localNetDeckConsumption !== "number" ||
-      !Number.isSafeInteger(localNetDeckConsumption) ||
-      corpVoluntaryDrawLeavesUnsafeMandatoryHorizon({
-        remainingDeckCardsBeforeDraw: input.playerView.own.stackOrRdCount,
-        mandatoryBaseDrawCount:
-          input.playerView.corpMandatoryBaseDrawQuote?.baseCount,
-        netDeckConsumption: localNetDeckConsumption,
-        terminalNeedBeforeMandatoryDraw: false,
-      }))
+      transition?.status !== "guaranteed")
   )
     return undefined;
+  const localProjection =
+    transition?.status === "guaranteed" ? transition.projection : undefined;
   if (
     action.type !== "purge_virus_counters" &&
     action.type !== "purge_runner_virus_counters" &&
@@ -174,13 +184,16 @@ export function assessCorpPurgeImpact(
     (sum, entry) => sum + (entry.counterType === "pipe" ? entry.amount : 0),
     0,
   );
-  const remainingDeckCards = input.playerView.own.stackOrRdCount;
+  const remainingDeckCards =
+    input.playerView.own.stackOrRdCount -
+    (localProjection?.netRdConsumption ?? 0);
   const drawQuote = input.playerView.corpMandatoryBaseDrawQuote;
   const drawsPerWindow =
-    drawQuote &&
-    (purgesGlobalRunnerVirusPools
-      ? drawQuote.baseCount - drawQuote.virusDrawCount
-      : drawQuote.baseCount);
+    localProjection?.mandatoryBaseDrawCountAfter ??
+    (drawQuote &&
+      (purgesGlobalRunnerVirusPools
+        ? drawQuote.baseCount - drawQuote.virusDrawCount
+        : drawQuote.baseCount));
   if (recurringActionLoss > 0 && drawsPerWindow === undefined) return undefined;
   const recoveryTurns =
     remainingDeckCards !== undefined && drawsPerWindow !== undefined
@@ -224,8 +237,9 @@ export function assessCorpPurgeImpact(
 
   const view = input.playerView;
   const removesMandatoryDrawShortfall =
-    purgesGlobalRunnerVirusPools &&
-    (action.type === "purge_virus_counters" ||
+    (local || purgesGlobalRunnerVirusPools) &&
+    (local ||
+      action.type === "purge_virus_counters" ||
       (action.payload?.purgeModel === "future_action_debt" &&
         isFiniteNonNegativeInteger(debt))) &&
     actionMatchesCurrentDecision(input, action) &&
@@ -240,7 +254,18 @@ export function assessCorpPurgeImpact(
     drawsPerWindow > 0 &&
     isFiniteNonNegativeInteger(remainingDeckCards) &&
     drawsPerWindow <= remainingDeckCards &&
-    remainingDeckCards < drawQuote.baseCount;
+    input.playerView.own.stackOrRdCount < drawQuote.baseCount;
+  if (
+    localProjection &&
+    corpVoluntaryDrawLeavesUnsafeMandatoryHorizon({
+      remainingDeckCardsBeforeDraw: input.playerView.own.stackOrRdCount,
+      netDeckConsumption: localProjection.netRdConsumption,
+      mandatoryBaseDrawCount: localProjection.mandatoryBaseDrawCountAfter,
+      mandatoryGrossDrawCount: localProjection.mandatoryGrossDrawCountAfter,
+      terminalNeedBeforeMandatoryDraw: removesMandatoryDrawShortfall,
+    })
+  )
+    return undefined;
   if (removesMandatoryDrawShortfall) value = Math.max(value, 1);
 
   const activeCounterType =

@@ -46,9 +46,38 @@ const capabilities = cards.flatMap((card) =>
   })),
 );
 
+// Structured actions use the native presentation suites rather than another
+// per-card dictionary row. Retain the explicit placement-language cases here.
+const presentationCapabilities = capabilities.filter(
+  ({ card, entry, capabilityId }) =>
+    Object.values(CARD_CAPABILITY_ACTION_TRANSLATION_CATALOGS).some(
+      (catalog) => Object.hasOwn(catalog, capabilityId),
+    ) ||
+    engineCardByDefinitionId(card.cardDefinitionId)?.engine.abilities?.some(
+      (ability) =>
+        ability.kind === "activated" &&
+        ability.capabilityKey === entry.capabilityKey &&
+        ability.effects.some(
+          (effect) =>
+            effect.kind === "distribute_advancement_counters" &&
+            effect.distribution === "single_target",
+        ),
+    ),
+);
+
 describe("Maintenance Window action languages", () => {
-  it.each(capabilities)(
-    "localizes $card.title / $entry.capabilityKey in the action list and card menu",
+  it("publishes a German author label for every exposed capability", () => {
+    for (const { card, entry } of capabilities)
+      expect(
+        card.localizations?.de?.capabilityText?.find(
+          (text) => text.capabilityKey === entry.capabilityKey,
+        )?.actionLabel,
+        `${card.title} / ${entry.capabilityKey}`,
+      ).toBeTruthy();
+  });
+
+  it.each(presentationCapabilities)(
+    "localizes registered $card.title / $entry.capabilityKey in the action list and card menu",
     ({ card, entry, capabilityId }) => {
       const german = card.localizations?.de?.capabilityText?.find(
         (text) => text.capabilityKey === entry.capabilityKey,
@@ -159,8 +188,10 @@ describe("Maintenance Window action languages", () => {
       ] as const) {
         if (!text)
           throw new Error(`Missing ${locale} label for ${capabilityId}`);
-        expect(actionButtonLabel(action, undefined, locale)).toBe(text);
-        const withoutSource = text.replace(/^[^:]+:\s*/u, "");
+        const label = localizedCardCapabilityActionLabel(action, locale);
+        expect(label).toBeTruthy();
+        expect(actionButtonLabel(action, undefined, locale)).toBe(label);
+        const withoutSource = label!.replace(/^[^:]+:\s*/u, "");
         expect(contextualCardActionLabel(action, undefined, locale)).toBe(
           locale === "de"
             ? withoutSource.replace(/\bArchives\b/gu, "Archive")
@@ -277,7 +308,7 @@ describe("Maintenance Window action languages", () => {
         locale,
       );
       expect(label).toBe(
-        `${CARD_CAPABILITY_ACTION_TRANSLATION_CATALOGS[locale][765]} (Codecracker → Raptor)`,
+        `${CARD_CAPABILITY_ACTION_TRANSLATION_CATALOGS[locale][765]} (${locale === "de" ? "Codeknacker" : "Codecracker"} → Raptor)`,
       );
       const anotherTarget = view.own.gripOrHq.find(
         (card) => card.known && card.title === "Disintegrator",
@@ -313,7 +344,7 @@ describe("Maintenance Window action languages", () => {
         undefined,
         locale,
       );
-      expect(hostedLabel).toContain(host.title);
+      expect(hostedLabel).toContain(locale === "de" ? "Wicht" : host.title);
       expect(hostedLabel).not.toBe(label);
     }
     expect(() =>

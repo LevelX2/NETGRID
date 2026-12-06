@@ -1,3 +1,4 @@
+import { isCorpVirusRezCostRule } from "./engine/virus-counter-rules";
 import {
   abilityKey,
   assertAbilityKeyAlias,
@@ -82,6 +83,7 @@ const ENGINE_KEY_LIST = [
   "advanceable",
   "agendaAccessReplacement",
   "corpRootRezCreditOutcome",
+  "creditLossRecovery",
   "corpTrashInstalledRunnerSource",
   "corpUtility",
   "damagePreventionSources",
@@ -2033,9 +2035,11 @@ function assertTraceStartFailureEffects(value: unknown): void {
     const effects = Array.isArray(a.effects) ? a.effects : [];
     if (
       a.timing !== "trace_start_window" &&
-      !effects.some(
-        (e) =>
-          (e as Record<string, unknown>).kind === "finish_trace_unsuccessfully",
+      !effects.some((e) =>
+        [
+          "finish_trace_unsuccessfully",
+          "increase_trace_base_strength",
+        ].includes(String((e as Record<string, unknown>).kind)),
       )
     )
       continue;
@@ -2071,6 +2075,28 @@ function assertTraceStartFailureEffects(value: unknown): void {
       new Set(["kind", "amount"]),
       `${path}.costs[0]`,
     );
+    if (
+      (effects[0] as Record<string, unknown>).kind ===
+      "increase_trace_base_strength"
+    ) {
+      const effect = closedObject(
+        effects[0],
+        new Set(["kind", "amount", "visibility"]),
+        `${path}.effects[0]`,
+      );
+      if (
+        cost.kind !== "enter_maintenance" ||
+        cost.amount !== 1 ||
+        !Number.isSafeInteger(effect.amount) ||
+        (effect.amount as number) <= 0 ||
+        effect.visibility !== "public"
+      )
+        invalid(
+          path,
+          "trace-start strength requires own overload and a positive public bonus",
+        );
+      continue;
+    }
     const effect = closedObject(
       effects[0],
       new Set(["kind", "priorityOver", "visibility"]),
@@ -2148,11 +2174,7 @@ function assertVirusCounterScope(value: unknown): void {
       path,
     );
     if (
-      cost.kind !== "pay_per_counter_group_then_remove_groups" ||
-      cost.counterSource !== "corp_purgeable_runner_virus_counter" ||
-      cost.perCounters !== 2 ||
-      cost.creditsPerGroup !== 1 ||
-      cost.visibility !== "public" ||
+      !isCorpVirusRezCostRule(cost) ||
       (
         virusCounter.addOnSuccessfulRun as
           | { counterScope?: { kind?: string } }
@@ -2161,7 +2183,7 @@ function assertVirusCounterScope(value: unknown): void {
     )
       invalid(
         path,
-        "must consume complete pairs from one shared Corp virus pool",
+        "must consume positive complete counter groups at a nonnegative credit price from one shared Corp virus pool",
       );
   }
   if (virusCounter.addOnSuccessfulRun === undefined) return;

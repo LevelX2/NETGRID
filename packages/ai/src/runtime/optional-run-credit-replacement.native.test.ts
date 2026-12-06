@@ -33,6 +33,7 @@ import { buildActionCardSemanticProfilesByDefinitionId } from "../actions/action
 import { visibleSourceDefinitionsByInstanceId } from "./visible-source-definitions";
 import { selectedRunnerOptionalRunChoice } from "../runner/run-window/run-window-optional-choices";
 import { residentPlanPortfolioSnapshot } from "../plans/resident-plan-portfolio-memory";
+import { mockOnPlayEffects } from "../../../engine/src/test-fixtures/mock-on-play-effects";
 
 const matches = new Set<string>();
 afterEach(() => {
@@ -199,6 +200,13 @@ it.each(["ordinary", "known_root"] as const)(
 it.each([4, 7])(
   "binds the real %s-credit alternative through start, success, choice and replay",
   (amount) => {
+    mockOnPlayEffects(681, (effects) =>
+      effects.map((effect) =>
+        effect.kind === "make_run"
+          ? { ...effect, successfulRunRunnerCreditGain: amount }
+          : effect,
+      ),
+    );
     const originalPlanning = planningCards.planningCardByDefinitionId,
       originalImpl = implementations.cardImplementationForDefinitionId;
     vi.spyOn(planningCards, "planningCardByDefinitionId").mockImplementation(

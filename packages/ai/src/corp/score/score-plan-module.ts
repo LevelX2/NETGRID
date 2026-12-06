@@ -30,6 +30,8 @@ import type {
 import { corpScorePriorityClass } from "./corp-score-priority";
 import { scoreInstallExposurePenalty } from "./score-route-risk";
 import { scoreQuotedResourceCost } from "./score-quoted-resource-cost";
+import { resourceGapIsRequired } from "../../plans/plan-assessment";
+import { corpScoreHasCurrentContestedInstallAdmission } from "./score-agenda-window-comparison";
 export function scoreModule(): PlanModule {
   return {
     moduleId: "corp.score_agenda",
@@ -38,7 +40,7 @@ export function scoreModule(): PlanModule {
       domain(context).scoreProjects.map((signal) => {
         const resourceGaps = scoreResourceGaps(context, signal);
         const routeExists =
-          resourceGaps.length === 0 &&
+          !resourceGaps.some(resourceGapIsRequired) &&
           signal.feasible &&
           scoreCandidates(context, signal).length > 0;
         return proposal({
@@ -74,7 +76,7 @@ export function scoreModule(): PlanModule {
       const currentAssessment = assessment(
         instance,
         corpScorePriorityClass(current.signal),
-        resourceGaps.length === 0 &&
+        !resourceGaps.some(resourceGapIsRequired) &&
           current.signal.feasible &&
           scoreCandidates(context, current.signal).length > 0,
         scoreAssessmentValue(current.signal, context.input),
@@ -133,6 +135,8 @@ function scoreAssessmentValue(
   signal: CorpScoreProjectSignal,
   input: AiDecisionInput,
 ): number {
+  if (signal.safekeeping)
+    return -scoreInstallExposurePenalty(signal, input.playerView.stateVersion);
   const quotedCost = scoreQuotedResourceCost(signal, input);
   const resourceBurden = quotedCost
     ? quotedCost.clicks * 8 + quotedCost.credits * 2
@@ -178,6 +182,8 @@ function scoreBlockerCode(signal: CorpScoreProjectSignal): string | undefined {
 }
 
 function scoreCapability(signal: CorpScoreProjectSignal): PlanStepCapability {
+  if (signal.phase === "hold_safekept_agenda")
+    return { capabilityId: "hold_safekept_agenda", semanticActionTypes: [] };
   if (signal.phase === "recover_score_support")
     return {
       capabilityId: "recover_score_support",
@@ -310,8 +316,8 @@ export function corpScorePlanTarget(signal: CorpScoreProjectSignal) {
         kind: "card" as const,
         id: String(
           signal.agendaInstanceId ??
-          signal.agendaDefinitionId ??
-          signal.projectId,
+            signal.agendaDefinitionId ??
+            signal.projectId,
         ),
       };
 }
@@ -381,12 +387,10 @@ function scoreCandidates(
       }
       const agendaId = signal.agendaInstanceId ?? signal.agendaDefinitionId;
       if (!agendaId) return false;
-      return (
-        typeof agendaId === "number"
-          ? candidate.sourceDefinitionId === agendaId
-          : candidate.sourceCardInstanceId === agendaId ||
-            candidateTargetIds(candidate).includes(agendaId)
-      );
+      return typeof agendaId === "number"
+        ? candidate.sourceDefinitionId === agendaId
+        : candidate.sourceCardInstanceId === agendaId ||
+            candidateTargetIds(candidate).includes(agendaId);
     })
     .map((candidate) => ({
       candidate,
@@ -453,6 +457,7 @@ function scoreResourceGaps(
   context: PlanSchedulerContext,
   signal: CorpScoreProjectSignal,
 ): ResourceGap[] {
+  if (signal.safekeeping && signal.phase === "install_agenda") return [];
   if (
     signal.routeAssessment ===
       "corp_same_turn_score_consumes_funded_defense_reserve" ||
@@ -607,6 +612,9 @@ function scoreResourceGaps(
     minimum: 1,
     available: 0,
     deadline: signal.sameTurnCloseout ? "current_turn" : "multi_turn",
+    ...(corpScoreHasCurrentContestedInstallAdmission(context.input, signal)
+      ? { requirement: "optional" as const }
+      : {}),
   });
   return resourceGaps;
 }

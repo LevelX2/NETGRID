@@ -31,6 +31,8 @@ import {
 import { lowercaseInitial } from "../i18n/format";
 import { maintenancePaymentChronicle } from "./maintenance-payment-chronicle";
 import { chronicleTurnNarration } from "./chronicle-narration";
+import { turnStartOrderChronicleItem } from "./chronicle-turn-start-order";
+import { chronicleRandomBreakOutcome } from "./chronicle-random-break";
 import { chronicleChoiceProgressProjection } from "./chronicle-choice-progress";
 import { chronicleServerLabel as semanticServerLabel } from "./chronicle-public-location";
 import {
@@ -134,7 +136,6 @@ const SHELL_TRADERS_ID = 388;
 const SKIVVISS_ID = 276;
 const QUEST_FOR_CATTEKIN_ID = 384;
 const VACUUM_LINK_ID = 487;
-const BLINK_ID = 219;
 const INSIDE_JOB_ID = 306;
 const SOCIAL_ENGINEERING_ID = 323;
 const BALL_AND_CHAIN_ID = 434;
@@ -4323,49 +4324,30 @@ export function formatChronicleEvent(
         const targetIceTitle = stringValue(payload.targetIceTitle);
         const targetIceSuffix = targetIceTitle ? ` auf ${targetIceTitle}` : "";
         const endsRunAfterBreak = payload.breakerEndsRunAfterBreak === true;
-        const sourceDefinitionId = cardDefinitionIdValue(
-          payload.sourceDefinitionId,
-        );
-        const blinkDieRoll = numberValue(payload.blinkDieRoll);
-        const blinkBreakSuccess =
-          payload.blinkBreakSuccess === true
-            ? true
-            : payload.blinkBreakSuccess === false
-              ? false
-              : undefined;
-        const blinkDamageAmount = numberValue(payload.blinkDamageAmount);
-        const isBlinkBreak =
-          sourceDefinitionId === BLINK_ID ||
-          cardDefinitionId === BLINK_ID ||
-          cardTitle === "Blink";
-        if (
-          isBlinkBreak &&
-          blinkDieRoll !== undefined &&
-          blinkBreakSuccess !== undefined
-        ) {
-          const damageAmount =
-            blinkDamageAmount ?? (blinkBreakSuccess ? 0 : blinkDieRoll);
-          cardDefinitionId = BLINK_ID;
-          cardTitle = "Blink";
-          importance = blinkBreakSuccess ? "important" : "critical";
-          description = blinkBreakSuccess
-            ? `Blink würfelt eine ${blinkDieRoll}: ${subroutineLabel}${targetIceSuffix} wurde gebrochen.`
-            : `Blink würfelt eine ${blinkDieRoll}: ${subroutineLabel}${targetIceSuffix} wurde nicht gebrochen; der Runner erleidet ${damageAmount} Net Damage.`;
+        const randomBreak = chronicleRandomBreakOutcome(payload);
+        if (randomBreak) {
+          if (!cardTitle)
+            throw new Error("chronicle_random_break_source_missing");
+          const { roll, success, damageAmount } = randomBreak;
+          importance = success ? "important" : "critical";
+          description = success
+            ? `${cardTitle} würfelt eine ${roll}: ${subroutineLabel}${targetIceSuffix} wurde gebrochen.`
+            : `${cardTitle} würfelt eine ${roll}: ${subroutineLabel}${targetIceSuffix} wurde nicht gebrochen; der Runner erleidet ${damageAmount} Netzwerkschaden.`;
           chips.push(
-            "Blink",
-            `Wurf ${blinkDieRoll}`,
-            blinkBreakSuccess ? "Gebrochen" : "Nicht gebrochen",
-            ...(blinkBreakSuccess ? [] : [`${damageAmount} Net Damage`]),
+            cardTitle,
+            `Wurf ${roll}`,
+            success ? "Gebrochen" : "Nicht gebrochen",
+            ...(success ? [] : [`${damageAmount} Netzwerkschaden`]),
             ...(targetIceTitle ? [targetIceTitle] : []),
           );
-          title = blinkBreakSuccess
+          title = success
             ? phrase(
                 subject,
-                `mit Blink ${subroutineLabel}${targetIceSuffix} nach Wurf ${blinkDieRoll} gebrochen`,
+                `mit ${cardTitle} ${subroutineLabel}${targetIceSuffix} nach Wurf ${roll} gebrochen`,
               )
             : phrase(
                 subject,
-                `mit Blink ${subroutineLabel}${targetIceSuffix} nach Wurf ${blinkDieRoll} nicht gebrochen`,
+                `mit ${cardTitle} ${subroutineLabel}${targetIceSuffix} nach Wurf ${roll} nicht gebrochen; der Runner erleidet ${damageAmount} Netzwerkschaden`,
               );
           break;
         }
@@ -5708,6 +5690,31 @@ function formatSemanticChronicleEffect(
     publiclyRevealedDamage || publiclyRevealedAccessTags
       ? "public"
       : chronicleEffectVisibility(effect, side);
+  if (visibility === "public" && kind === "prohibit_server_run") {
+    if (
+      sourceDefinitionId === undefined ||
+      !knownSourceTitle ||
+      !effect.serverId ||
+      effect.reason !== "until_turn_end"
+    )
+      throw new Error("chronicle_server_run_prohibition_incomplete");
+    const server = semanticServerLabel(effect.serverId, translate);
+    return {
+      id: `${event.eventId}:effect:${effect.effectId}`,
+      category: "run",
+      importance: "important",
+      visibility,
+      title: translate("effect.serverRunProhibitedUntilTurnEnd", {
+        source: knownSourceTitle,
+        server,
+      }),
+      chips: [],
+      cardDefinitionId: sourceDefinitionId,
+      cardTitle: knownSourceTitle,
+      cardDetailLines: [],
+      groupLabel: translate("group.run", { server }),
+    };
+  }
   if (visibility === "public" && kind === "start_run") {
     const server = semanticServerLabel(
       stringValue(effect.serverLabel) ?? stringValue(effect.serverId),
@@ -6112,6 +6119,12 @@ export function formatChronicleEffectItems(
     translate,
   );
   if (translate) {
+    const turnStartOrderItem = turnStartOrderChronicleItem(
+      event,
+      side,
+      translate,
+      cardPresentationsById,
+    );
     const extraItems = [
       aiBoonRunStrengthChronicleItem(event, translate),
       encounterTaxChronicleItem(event, side, cardPresentationsById, translate),
@@ -6170,6 +6183,7 @@ export function formatChronicleEffectItems(
       ...(tagGainItem ? [tagGainItem] : []),
       ...effectItems,
       ...turnEndTrashItems,
+      ...(turnStartOrderItem ? [turnStartOrderItem] : []),
       ...(terminalItem ? [terminalItem] : []),
     ].map((item) => {
       const startTurnGroup = chronicleStartTurnEffectGroupFromEvent(
@@ -6874,9 +6888,11 @@ export function shouldSuppressChronicleEventItem(
     payload.corpRdReorderDrawPending === true ||
     payload.creditAccessReplacementChoiceOpened === true ||
     payload.creditAccessReplacementDeclined === true ||
-    (payload.accessReplacement === "optional_runner_gain_credits" && payload.accessSkipped === true) ||
-    payload.corpStartOrderSourceDefinitionIds !== undefined ||
-    payload.runnerStartOrderOpened === true ||
+    (payload.accessReplacement === "optional_runner_gain_credits" &&
+      payload.accessSkipped === true) ||
+    payload.traceBoostDecision !== undefined ||
+    payload.traceBoostOfferedSourceDefinitionId !== undefined ||
+    payload.hostedCreditWithdrawal !== undefined ||
     typeof payload.upgradeBuildStatus === "string" ||
     typeof payload.scoreBuildStatus === "string" ||
     payload.normalAdvanceOpenedSourceDefinitionId !== undefined ||
@@ -6884,6 +6900,8 @@ export function shouldSuppressChronicleEventItem(
     payload.normalMaintenanceDrawOpenedSourceDefinitionId !== undefined ||
     payload.normalMaintenanceDrawStatus !== undefined ||
     payload.drawInstallStatus !== undefined ||
+    payload.tagTollOpenedDefinitionId !== undefined ||
+    payload.tagTollStatus !== undefined ||
     payload.corpRootToHqOpenedDefinitionId !== undefined ||
     typeof payload.corpRootToHqReturned === "boolean" ||
     typeof payload.encounterAgendaSubroutineCount === "number" ||
@@ -6906,6 +6924,13 @@ export function shouldSuppressChronicleEventItem(
     payload.imminentEventType === "runner_installed_trash" &&
     (payload.eventModificationWindowOpened === true ||
       typeof payload.eventModificationDecision === "string")
+  )
+    return false;
+  if (
+    typeof payload.eventModificationDecision === "string" &&
+    ((payload.imminentEventType === "damage" &&
+      payload.damageResolved === true) ||
+      payload.imminentEventType === "add_tag")
   )
     return false;
   if (actionType === "decline_rez" || actionType === "decline_trash")
@@ -7456,6 +7481,17 @@ function formatChronicleEffect(
       );
       chips.push("Purge", counterLabel(effect.counterType));
       break;
+    case "prohibit_server_run":
+      if (
+        !sourceTitle ||
+        !effect.serverId ||
+        effect.reason !== "until_turn_end"
+      )
+        throw new Error("chronicle_server_run_prohibition_incomplete");
+      category = "run";
+      importance = "important";
+      title = `${sourceTitle}: Bis Zugende keine neuen Runs auf ${displayServerLabel(effect.serverId)}; der laufende Run geht weiter`;
+      break;
     case "icebreaker_strength_change":
       if (
         !sourceTitle ||
@@ -7688,6 +7724,12 @@ function formatChronicleEffect(
       importance = "important";
       title = phrase(subject, `${amount} Bad Publicity${through} erhalten`);
       chips.push(`+${amount} Bad Publicity`);
+      break;
+    case "damage_pending":
+      category = "danger";
+      importance = "important";
+      title = `${sourceTitle}: Dem Runner drohen ${amount} ${damageTypeLabel(stringValue(effect.damageType))}; das Schadensfenster ist offen.`;
+      chips.push("Schadensfenster", ...(sourceTitle ? [sourceTitle] : []));
       break;
     case "damage":
       category = "danger";
@@ -8419,6 +8461,13 @@ function chronicleItemIsStartTurnEffectFromEvent(
   event: PublicGameEvent,
   item: ChronicleItem,
 ): boolean {
+  if (item.id === `${event.eventId}:turn-start-order`)
+    return (
+      (item.actor === "corp" &&
+        event.publicPayload.corpStartOrderSourceDefinitionIds !== undefined) ||
+      (item.actor === "runner" &&
+        event.publicPayload.runnerStartOrderOpened === true)
+    );
   const effectPrefix = `${event.eventId}:effect:`;
   if (!item.id.startsWith(effectPrefix)) return false;
   return resolvedEffectsFromPayload(event.publicPayload.resolvedEffects).some(

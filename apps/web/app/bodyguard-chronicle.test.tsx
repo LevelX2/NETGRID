@@ -27,6 +27,7 @@ import { actionPresentationText } from "../i18n/action-presentation";
 import de from "../messages/de.json";
 import en from "../messages/en.json";
 import fr from "../messages/fr.json";
+import { accessibleCreditMarkup } from "../test-utils/credit-markup";
 const messages = { de, en, fr };
 
 it.each(["de", "en", "fr"] as const)(
@@ -164,7 +165,7 @@ it.each(["de", "en", "fr"] as const)(
             />
           </IntlProvider>,
         );
-        expect(html.replace(/<[^>]*>/g, "")).toContain(item.title);
+        expect(accessibleCreditMarkup(html).replace(/<[^>]*>/g, "")).toContain(item.title);
       }
       const event = getPlayerView(used, side).publicEvents.at(-1)!;
       expect(event.publicPayload).toMatchObject({

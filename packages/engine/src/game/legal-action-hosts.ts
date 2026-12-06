@@ -13,6 +13,13 @@ export type LegalActionHostCompositionHost = {
     corpRunnerActionPaidWindowActions: StateHostFn<LegalAction[]>;
     runnerRunSpecialEffectActions: StateHostFn<LegalAction[]>;
     cardPreparationForQuote: (state: GameState, action: LegalAction) => void;
+    executeCorpProjectionAction?: (
+      state: GameState,
+      action: LegalAction,
+      selectedChoices?: string[],
+    ) => void;
+    installCorpRootForQuote: (state: GameState, action: LegalAction) => void;
+    rezCorpRootForQuote: (state: GameState, sourceId: string) => void;
     resolveActivatedAbilityForQuote: (
       state: GameState,
       action: LegalAction,
@@ -23,8 +30,13 @@ export type LegalActionHostCompositionHost = {
     purgeableRunnerVirusCounterTotal: StateHostFn<number>;
   };
   hosts: {
+    installCardHost: StateHostFn<
+      ReturnType<LegalActionGenerationHost["hosts"]["installCardHost"]>
+    >;
     encounterSpecialWindowHost: StateHostFn<
-      ReturnType<LegalActionGenerationHost["hosts"]["encounterSpecialWindowHost"]>
+      ReturnType<
+        LegalActionGenerationHost["hosts"]["encounterSpecialWindowHost"]
+      >
     >;
     corpMainActionGenerationHost: StateHostFn<
       ReturnType<
@@ -138,15 +150,29 @@ export function createLegalActionHostComposition(
           actions.runnerRunSpecialEffectActions(state),
         cardPreparationForQuote: (action) =>
           actions.cardPreparationForQuote(state, action),
+        ...(actions.executeCorpProjectionAction
+          ? {
+              executeCorpProjectionAction: (
+                action: LegalAction,
+                choices?: string[],
+              ) => actions.executeCorpProjectionAction!(state, action, choices),
+            }
+          : {}),
         resolveActivatedAbilityForQuote: (action) =>
           actions.resolveActivatedAbilityForQuote(state, action),
+        installCorpRootForQuote: (action) =>
+          actions.installCorpRootForQuote(state, action),
+        rezCorpRootForQuote: (sourceId) =>
+          actions.rezCorpRootForQuote(state, sourceId),
       },
       counters: {
         purgeableRunnerVirusCounterTotal: () =>
           counters.purgeableRunnerVirusCounterTotal(state),
       },
       hosts: {
-        encounterSpecialWindowHost: () => hosts.encounterSpecialWindowHost(state),
+        installCardHost: () => hosts.installCardHost(state),
+        encounterSpecialWindowHost: () =>
+          hosts.encounterSpecialWindowHost(state),
         corpMainActionGenerationHost: () =>
           hosts.corpMainActionGenerationHost(state),
         runnerMainActionGenerationHost: () =>

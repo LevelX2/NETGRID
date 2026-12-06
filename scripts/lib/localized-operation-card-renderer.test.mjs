@@ -1,3 +1,7 @@
+import {
+  encodeFullCardImage,
+  validateFullCardImage,
+} from "../../packages/card-images/src/full-card-encoding.ts";
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
 import { createHash } from "node:crypto";
@@ -231,8 +235,7 @@ test("complete German Operations fit the approved asymmetric frame with visible 
         card.localizedRulesText.replace(/\s/gu, ""),
       );
       const png = await readFile(new URL(card.rendered.full, root));
-      assert.equal(png.readUInt32BE(16), 756);
-      assert.equal(png.readUInt32BE(20), 1056);
+      await validateFullCardImage(png);
       if (card.localizedFlavorText !== undefined) {
         const flavor = page.locator('[data-field="flavor"]');
         assert.equal(
@@ -247,7 +250,11 @@ test("complete German Operations fit the approved asymmetric frame with visible 
         await writeCardFace(page, face, undefined);
         assert.equal(
           createHash("sha256")
-            .update(await page.screenshot({ omitBackground: true }))
+            .update(
+              await encodeFullCardImage(
+                await page.screenshot({ omitBackground: true }),
+              ),
+            )
             .digest("hex"),
           createHash("sha256").update(png).digest("hex"),
           `Published flavor differs: ${card.printingId}`,
@@ -403,7 +410,9 @@ test("published Maintenance Window Operations exactly match canonical type, cost
   assert.deepEqual(
     entries.map((entry) => entry.cardId).sort((a, b) => a - b),
     Object.values(catalog)
-      .filter((card) => card.setId === normal.setId && card.type === "operation")
+      .filter(
+        (card) => card.setId === normal.setId && card.type === "operation",
+      )
       .map((card) => card.catalogCardId)
       .sort((a, b) => a - b),
   );
@@ -451,7 +460,9 @@ test("published Maintenance Window Operations exactly match canonical type, cost
           bytes,
         );
         await writeCardFace(page, face, undefined);
-        const actual = await page.screenshot({ omitBackground: true });
+        const actual = await encodeFullCardImage(
+          await page.screenshot({ omitBackground: true }),
+        );
         assert.equal(
           createHash("sha256").update(actual).digest("hex"),
           entry[locale].sha256,

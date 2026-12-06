@@ -8,25 +8,18 @@ import {
 } from "../../card-implementations/registry";
 
 const DEFAULT_REZ_NODE_IDS = [
-  527,
-  535,
-  552,
-  557,
-  558,
-  115,
-  126,
+  527, 535, 552, 557, 558, 115, 126,
 ] as const satisfies readonly CardDefinitionId[];
 
-const ANY_REZ_STATE_NODE_IDS =
-  [] as const satisfies readonly CardDefinitionId[];
+const ANY_REZ_STATE_NODE_IDS = [
+  723,
+] as const satisfies readonly CardDefinitionId[];
 
 const NON_INSTALLED_NODE_IDS = [
-  112,
-  133,
+  112, 133,
 ] as const satisfies readonly CardDefinitionId[];
 
-const VIRUS_TEST_SITE_ID =
-  560 as const satisfies CardDefinitionId;
+const VIRUS_TEST_SITE_ID = 560 as const satisfies CardDefinitionId;
 
 const EXPECTED_NODE_ACCESS_IDS = [
   ...DEFAULT_REZ_NODE_IDS,

@@ -6,41 +6,33 @@
   "languages": ["en"],
   "sourceSetIds": ["originalset-v1", "proteus", "classic"],
   "sourceRegistry": "@netgrid/catalog#createRuntimeCardsById",
-  "frameSHA256": "d20503b0ac63b8ae6988fd23fb3f120ea541454e84afe88e88ee9922cb5f1c6a",
-  "rendererSHA256": "d0fb12b5a83f2b95d25781d57ddc218186f8ced56fb32706f6ec861bc7e22ba9",
+  "frameSHA256": "cc9811da1b2e2b3a187a59ecb35cbc5126cbc315b4de5df0e9c63abbb0656642",
+  "rendererSHA256": "19f5f61f9fdb498d028a65c60fef41d352f8df0472d5a58d0f97272097ee919e",
   "cards": [
     {
       "cardId": 561,
       "printingId": "onr_v1_349_aardvark",
       "sourceSetId": "originalset-v1",
       "collectorNumber": "349",
-      "title": {
-        "en": "Aardvark",
-        "de": "Erdferkel"
-      },
+      "title": { "en": "Aardvark", "de": "Erdferkel" },
       "printedSpecSHA256": "ac548e2662e03064b85385596013d38fec237ef429593a3e9ada8cdef3035a3f",
       "rulesTextSHA256": "ee6da9f40b2406eca8205a3649998b891cb9d7ecec6f71f8476b6291b519ab36",
       "subtypes": [],
-      "frame": {
-        "id": "maintenance-window-upgrade-v1"
-      },
+      "frame": { "id": "maintenance-window-upgrade-v1" },
       "unique": false,
       "typeLabel": "Upgrade",
-      "header": {
-        "rezCost": 0,
-        "trashCost": 4
-      },
+      "header": { "rezCost": 0, "trashCost": 4 },
       "artwork": {
         "file": "data/card-assets/localized/de/art/onr_v1_349_aardvark.png",
         "sha256": "c1588ed1ff303df23bcf3af962d715a0162a828bc7d6b5c3be6a8191459181da"
       },
       "existingGermanFace": {
-        "file": "data/card-assets/localized/de/rendered/full/onr_v1_349_aardvark.png",
-        "sha256": "ab3829ef92eb4efcba45f07d68c4745514d826e3307ee23b7eecb0893d49f837"
+        "file": "data/card-assets/localized/de/rendered/full/onr_v1_349_aardvark.webp",
+        "sha256": "d2926677761147eb3184bdffbb7dcebeda38ddcc4a8297b878a66ee83c17a0ee"
       },
       "en": {
-        "file": "generated-corporation-upgrades/onr_v1_349_aardvark-en-b10888daa3402b50.png",
-        "sha256": "b10888daa3402b50500857bb4179cb5d8f7a7df15359939437cd996d9b5ec8ca",
+        "file": "generated-corporation-upgrades/onr_v1_349_aardvark-en-cd8116b1424f7694.webp",
+        "sha256": "cd8116b1424f769407221892a6fae882f233edc59957afca5176242c3f69401f",
         "layout": {
           "ruleFont": 29,
           "titleFont": 57,
@@ -63,26 +55,21 @@
       "printedSpecSHA256": "e075fd280905d40994c92bf155efc1c8239c185c16c38b4a9373b28e5849fa9a",
       "rulesTextSHA256": "f8e63bf0121a227ad24395fbd64e36e794425c867ec7b02a4518ce333e2a8735",
       "subtypes": [],
-      "frame": {
-        "id": "maintenance-window-upgrade-v1"
-      },
+      "frame": { "id": "maintenance-window-upgrade-v1" },
       "unique": false,
       "typeLabel": "Upgrade",
-      "header": {
-        "rezCost": 2,
-        "trashCost": 1
-      },
+      "header": { "rezCost": 2, "trashCost": 1 },
       "artwork": {
         "file": "data/card-assets/localized/de/art/onr_v1_350_antiquated-interface-routines.png",
         "sha256": "aa7b1968ef06d3f68799cf2998b1999618183bd76e615bb763bab082cc8d1704"
       },
       "existingGermanFace": {
-        "file": "data/card-assets/localized/de/rendered/full/onr_v1_350_antiquated-interface-routines.png",
-        "sha256": "c8566c8a838a19af54792d535d284f079d09c8f3bb8d009529cf177f16226b3c"
+        "file": "data/card-assets/localized/de/rendered/full/onr_v1_350_antiquated-interface-routines.webp",
+        "sha256": "e114539b5b2b9c4fbe29bc8c172cc9bb0e7cf3595e9e6854d794ba4c876ed512"
       },
       "en": {
-        "file": "generated-corporation-upgrades/onr_v1_350_antiquated-interface-routines-en-a1acad787a57827a.png",
-        "sha256": "a1acad787a57827a6ede0ffcb21a1fbed15b1f46bdd755ceef6caab0fc3396dd",
+        "file": "generated-corporation-upgrades/onr_v1_350_antiquated-interface-routines-en-1bb37d2af499bcae.webp",
+        "sha256": "1bb37d2af499bcae6246851833f58a1ce0d39e96ef19668340399229296ab1b3",
         "layout": {
           "ruleFont": 36,
           "titleFont": 41.5,
@@ -105,26 +92,21 @@
       "printedSpecSHA256": "a03f64129ec288af4adb444d4aa4faf05a84cff7bf669e19164f60f1577abe7b",
       "rulesTextSHA256": "56d8673e952c7161e290013fd737d99d9821f5b2ef2cd3802e7f5503851f5442",
       "subtypes": [],
-      "frame": {
-        "id": "maintenance-window-upgrade-v1"
-      },
+      "frame": { "id": "maintenance-window-upgrade-v1" },
       "unique": false,
       "typeLabel": "Upgrade",
-      "header": {
-        "rezCost": 0,
-        "trashCost": 1
-      },
+      "header": { "rezCost": 0, "trashCost": 1 },
       "artwork": {
         "file": "data/card-assets/localized/de/art/onr_v1_351_bizarre-encryption-scheme.png",
         "sha256": "d4380f423aec4de592b20860b576bd734f0da38cc4ffb6ce808d9925c40125a2"
       },
       "existingGermanFace": {
-        "file": "data/card-assets/localized/de/rendered/full/onr_v1_351_bizarre-encryption-scheme.png",
-        "sha256": "b6d721157f1acc22d5e87b1b5f3b2dce8c3939278d8a2adb4bc91728917c81f1"
+        "file": "data/card-assets/localized/de/rendered/full/onr_v1_351_bizarre-encryption-scheme.webp",
+        "sha256": "8d2eae720f725072906b998d0a88279287d7de582f8332e6b784a5e4eeb450b0"
       },
       "en": {
-        "file": "generated-corporation-upgrades/onr_v1_351_bizarre-encryption-scheme-en-109991c671b0dda0.png",
-        "sha256": "109991c671b0dda0fe69683d6cb57ba69bca6270119aa416cb4f1dc93cb8b51b",
+        "file": "generated-corporation-upgrades/onr_v1_351_bizarre-encryption-scheme-en-fd20f29ce3910496.webp",
+        "sha256": "fd20f29ce3910496cce1898320a054beb986463a16d39c7dc1153ac6a554d815",
         "layout": {
           "ruleFont": 29.5,
           "titleFont": 46.5,
@@ -140,33 +122,25 @@
       "printingId": "onr_v1_352_chester-mix",
       "sourceSetId": "originalset-v1",
       "collectorNumber": "352",
-      "title": {
-        "en": "Chester Mix",
-        "de": "Chester Mix"
-      },
+      "title": { "en": "Chester Mix", "de": "Chester Mix" },
       "printedSpecSHA256": "bb3b944a0fd00a6e0dccf866e8a67b12290e48433bc5e8b933426f6d2232aad8",
       "rulesTextSHA256": "fba94b39a0accc89d06e20674e2dd8470e38d000468d25f679b063532fa56d12",
       "subtypes": ["sysop"],
-      "frame": {
-        "id": "maintenance-window-upgrade-v1"
-      },
+      "frame": { "id": "maintenance-window-upgrade-v1" },
       "unique": false,
       "typeLabel": "Upgrade – Sysop",
-      "header": {
-        "rezCost": 0,
-        "trashCost": 3
-      },
+      "header": { "rezCost": 0, "trashCost": 3 },
       "artwork": {
         "file": "data/card-assets/localized/de/art/onr_v1_352_chester-mix.png",
         "sha256": "ec0f12c3f0010152e6b10be06e4b93feea1a695e1dcaeda75012d8cd632a39ab"
       },
       "existingGermanFace": {
-        "file": "data/card-assets/localized/de/rendered/full/onr_v1_352_chester-mix.png",
-        "sha256": "48196de093007c632d841b32599cd1c2c500ff5e576c0bd29b8f5d5bcc84b6cc"
+        "file": "data/card-assets/localized/de/rendered/full/onr_v1_352_chester-mix.webp",
+        "sha256": "a59a5dcb0a66cd03af210d192c0c22f68340da1845666a5120d67d1d8b12d98b"
       },
       "en": {
-        "file": "generated-corporation-upgrades/onr_v1_352_chester-mix-en-61be4a354e73449d.png",
-        "sha256": "61be4a354e73449dd584ff7785824025d33957da7d79510c52fdb4b16a6af30c",
+        "file": "generated-corporation-upgrades/onr_v1_352_chester-mix-en-9f152fabddba6124.webp",
+        "sha256": "9f152fabddba6124d9d72b33d4f33b6d9501b6b58b42c7123ed102906598c910",
         "layout": {
           "ruleFont": 36,
           "titleFont": 57,
@@ -182,33 +156,25 @@
       "printingId": "onr_v1_353_chimera",
       "sourceSetId": "originalset-v1",
       "collectorNumber": "353",
-      "title": {
-        "en": "Chimera",
-        "de": "Chimäre"
-      },
+      "title": { "en": "Chimera", "de": "Chimäre" },
       "printedSpecSHA256": "211b7d8610433fb7d61eae8d737fa6190a9a9f6a9ed93476067bc7b69d826ae1",
       "rulesTextSHA256": "aeac0f042bfb18c356b85045e181a49f38beac93bd842dff7efd8007e0a2013f",
       "subtypes": ["ambush"],
-      "frame": {
-        "id": "maintenance-window-upgrade-v1"
-      },
+      "frame": { "id": "maintenance-window-upgrade-v1" },
       "unique": false,
       "typeLabel": "Upgrade – Ambush",
-      "header": {
-        "rezCost": 2,
-        "trashCost": 3
-      },
+      "header": { "rezCost": 2, "trashCost": 3 },
       "artwork": {
         "file": "data/card-assets/localized/de/art/onr_v1_353_chimera.png",
         "sha256": "bb153f53ab33fab4adfb42c20a063d08ddb19336851e165fe4b3a72a5f116b7c"
       },
       "existingGermanFace": {
-        "file": "data/card-assets/localized/de/rendered/full/onr_v1_353_chimera.png",
-        "sha256": "9713c244aabce962b0e1d316f38acd6ddf3ea71b98b15b2b87dcc43857383a71"
+        "file": "data/card-assets/localized/de/rendered/full/onr_v1_353_chimera.webp",
+        "sha256": "12d478a97e5dcd5fb31aff12839862ffff0f19cac72173c7eee03b98d0341622"
       },
       "en": {
-        "file": "generated-corporation-upgrades/onr_v1_353_chimera-en-7f6c92a2448c296c.png",
-        "sha256": "7f6c92a2448c296c5dbbf24002fc5d32e25698ef64f1d134251d3360abc14a0b",
+        "file": "generated-corporation-upgrades/onr_v1_353_chimera-en-c300734f45926649.webp",
+        "sha256": "c300734f45926649d2c46c0878959744761c321d473de03a9f901abe8343a67f",
         "layout": {
           "ruleFont": 36,
           "titleFont": 57,
@@ -224,33 +190,25 @@
       "printingId": "onr_v1_354_crybaby",
       "sourceSetId": "originalset-v1",
       "collectorNumber": "354",
-      "title": {
-        "en": "Crybaby",
-        "de": "Heulsuse"
-      },
+      "title": { "en": "Crybaby", "de": "Heulsuse" },
       "printedSpecSHA256": "1cc8fff5aa155070f5d2d41872dce9471c7f50090622d4e773d487b95ba188bf",
       "rulesTextSHA256": "e4a284c096753e627e56eb6287f7cdb6b4a58d0e1f339741d04466f7d76964c3",
       "subtypes": ["ambush"],
-      "frame": {
-        "id": "maintenance-window-upgrade-v1"
-      },
+      "frame": { "id": "maintenance-window-upgrade-v1" },
       "unique": false,
       "typeLabel": "Upgrade – Ambush",
-      "header": {
-        "rezCost": 1,
-        "trashCost": 2
-      },
+      "header": { "rezCost": 1, "trashCost": 2 },
       "artwork": {
         "file": "data/card-assets/localized/de/art/onr_v1_354_crybaby.png",
         "sha256": "4ee7184d2e632d4989562686e9f3d44a08d4edd8862023de783193195abe595a"
       },
       "existingGermanFace": {
-        "file": "data/card-assets/localized/de/rendered/full/onr_v1_354_crybaby.png",
-        "sha256": "24739f167dab4093a1844f003b881de45b7404890138d44aeeee0c0a46354a33"
+        "file": "data/card-assets/localized/de/rendered/full/onr_v1_354_crybaby.webp",
+        "sha256": "e9f237df72abe6575b324ae2aa8dac78e98da332de6f1d5c5d9696ac7bcbecc4"
       },
       "en": {
-        "file": "generated-corporation-upgrades/onr_v1_354_crybaby-en-4e97ff11c417e8f7.png",
-        "sha256": "4e97ff11c417e8f79bfbf832fda3d33cce8aa6afa4436c93f666d389abeb1d00",
+        "file": "generated-corporation-upgrades/onr_v1_354_crybaby-en-233fa9187b48cc98.webp",
+        "sha256": "233fa9187b48cc987fa77fb48f0a9d046fb03628ccbf99a485c6e62148f791e4",
         "layout": {
           "ruleFont": 33.5,
           "titleFont": 57,
@@ -273,26 +231,21 @@
       "printedSpecSHA256": "f41a2945dade06655a331b48f497532b17cafe9b60ece51a59863ed89d40a00e",
       "rulesTextSHA256": "140e2fbb7f198d2fcb5fe31f01c7eaf16af6141edd8c5ea45d52c42581c2d4b6",
       "subtypes": ["region"],
-      "frame": {
-        "id": "maintenance-window-upgrade-v1"
-      },
+      "frame": { "id": "maintenance-window-upgrade-v1" },
       "unique": false,
       "typeLabel": "Upgrade – Region",
-      "header": {
-        "rezCost": 5,
-        "trashCost": 5
-      },
+      "header": { "rezCost": 5, "trashCost": 5 },
       "artwork": {
         "file": "data/card-assets/localized/de/art/onr_v1_355_crystal-palace-station-grid.png",
         "sha256": "e8f5b9b6b787ed8da005d23849ed9fdaeb53ed70a56ab8c563c464efad9b8035"
       },
       "existingGermanFace": {
-        "file": "data/card-assets/localized/de/rendered/full/onr_v1_355_crystal-palace-station-grid.png",
-        "sha256": "bb46cf4c82c270b5e829831603d9dd1d5b4035b0ba32e16bf2ecb22b723c9571"
+        "file": "data/card-assets/localized/de/rendered/full/onr_v1_355_crystal-palace-station-grid.webp",
+        "sha256": "838360cbc1da38deddf3cb3b331997c7784086513eb857c1ad1088f54fcb550c"
       },
       "en": {
-        "file": "generated-corporation-upgrades/onr_v1_355_crystal-palace-station-grid-en-04d6fed61ca057d2.png",
-        "sha256": "04d6fed61ca057d21e08bd1e4e0c5674a1b2939f9e29e77b22075297de2ac462",
+        "file": "generated-corporation-upgrades/onr_v1_355_crystal-palace-station-grid-en-2e23a1c13da91d4c.webp",
+        "sha256": "2e23a1c13da91d4c6c19139891bed5dc7a6e6732c022f73cc8309523b000528c",
         "layout": {
           "ruleFont": 32,
           "titleFont": 47,
@@ -308,33 +261,25 @@
       "printingId": "onr_v1_356_dedicated-response-team",
       "sourceSetId": "originalset-v1",
       "collectorNumber": "356",
-      "title": {
-        "en": "Dedicated Response Team",
-        "de": "Eingreifteam"
-      },
+      "title": { "en": "Dedicated Response Team", "de": "Eingreifteam" },
       "printedSpecSHA256": "9368f830097797f47092e10a53b03d3e96b5c7a5562dcead2a1160bd4ffa69cd",
       "rulesTextSHA256": "5085f7e8ac5026437001f0361168296b0b68f8d36592f504d7df4304d18fa5ac",
       "subtypes": ["ambush"],
-      "frame": {
-        "id": "maintenance-window-upgrade-v1"
-      },
+      "frame": { "id": "maintenance-window-upgrade-v1" },
       "unique": false,
       "typeLabel": "Upgrade – Ambush",
-      "header": {
-        "rezCost": 1,
-        "trashCost": 2
-      },
+      "header": { "rezCost": 1, "trashCost": 2 },
       "artwork": {
         "file": "data/card-assets/localized/de/art/onr_v1_356_dedicated-response-team.png",
         "sha256": "e330570933aeba1fe0e344c59d5744ffa19f80fb3aafaa91b4d677478f46d1f3"
       },
       "existingGermanFace": {
-        "file": "data/card-assets/localized/de/rendered/full/onr_v1_356_dedicated-response-team.png",
-        "sha256": "938c0e7bcecf783467942ba7d2d26ca56b8eb7b5a14f6dbb3b057d3ce49ac214"
+        "file": "data/card-assets/localized/de/rendered/full/onr_v1_356_dedicated-response-team.webp",
+        "sha256": "ec2d3f2a2b3b19093540f8d97064a879d06b0a0c8d70349746704e6047193045"
       },
       "en": {
-        "file": "generated-corporation-upgrades/onr_v1_356_dedicated-response-team-en-981422a01a821753.png",
-        "sha256": "981422a01a8217538b9ae1e7ae199f7d6fcd738706e16773f62448ffe0e2f834",
+        "file": "generated-corporation-upgrades/onr_v1_356_dedicated-response-team-en-4e4dcd5130f917a1.webp",
+        "sha256": "4e4dcd5130f917a1f0d7d5aa1e3ead7d82521462687885e8dae80b3b273d6b5c",
         "layout": {
           "ruleFont": 36,
           "titleFont": 47.5,
@@ -350,33 +295,25 @@
       "printingId": "onr_v1_357_dieter-esslin",
       "sourceSetId": "originalset-v1",
       "collectorNumber": "357",
-      "title": {
-        "en": "Dieter Esslin",
-        "de": "Dieter Esslin"
-      },
+      "title": { "en": "Dieter Esslin", "de": "Dieter Esslin" },
       "printedSpecSHA256": "00abc351bea5de1dbf7d03a7c407255e3738b0af29a6fb311521cc0ca3e37671",
       "rulesTextSHA256": "c97d5aef86b02f15fb4130419284e04cbbfb7f0cf03e0b512f06b74a826007f6",
       "subtypes": ["ambush", "sysop"],
-      "frame": {
-        "id": "maintenance-window-upgrade-v1"
-      },
+      "frame": { "id": "maintenance-window-upgrade-v1" },
       "unique": false,
       "typeLabel": "Upgrade – Ambush / Sysop",
-      "header": {
-        "rezCost": 0,
-        "trashCost": 3
-      },
+      "header": { "rezCost": 0, "trashCost": 3 },
       "artwork": {
         "file": "data/card-assets/localized/de/art/onr_v1_357_dieter-esslin.png",
         "sha256": "9ea67f7c21cbddb5b368359d431105a4fddfeefd0fb9afceeef627c84c9840fd"
       },
       "existingGermanFace": {
-        "file": "data/card-assets/localized/de/rendered/full/onr_v1_357_dieter-esslin.png",
-        "sha256": "ff13384678bbc3fba5f87c055ca79a74bfa4dc3d70b3d588bc618b976113cb18"
+        "file": "data/card-assets/localized/de/rendered/full/onr_v1_357_dieter-esslin.webp",
+        "sha256": "67e39f2e92c48eb0fe93fd7fb7da4e0c01f92ada960a0e2205b936554b349cde"
       },
       "en": {
-        "file": "generated-corporation-upgrades/onr_v1_357_dieter-esslin-en-0253444a0b94b6fb.png",
-        "sha256": "0253444a0b94b6fbccb634c05f05a7fabf90d61d37abf978a6094d04f4ae6bfc",
+        "file": "generated-corporation-upgrades/onr_v1_357_dieter-esslin-en-b845c49fb91d03d2.webp",
+        "sha256": "b845c49fb91d03d21455656203b7132b3aa9402db34ee8b10221e7a04f5738e7",
         "layout": {
           "ruleFont": 36,
           "titleFont": 57,
@@ -392,33 +329,25 @@
       "printingId": "onr_v1_358_dr-dreff",
       "sourceSetId": "originalset-v1",
       "collectorNumber": "358",
-      "title": {
-        "en": "Dr. Dreff",
-        "de": "Dr. Dreff"
-      },
+      "title": { "en": "Dr. Dreff", "de": "Dr. Dreff" },
       "printedSpecSHA256": "6d4a6c3804bbf0eb592382cf4df04fc720ee94605e982929b9a7ad12671bb6d2",
       "rulesTextSHA256": "b6cd64b06827abb9053760f4b6fb620a2d07c9d6e7e60b199739f7209a764527",
       "subtypes": ["sysop"],
-      "frame": {
-        "id": "maintenance-window-upgrade-v1"
-      },
+      "frame": { "id": "maintenance-window-upgrade-v1" },
       "unique": false,
       "typeLabel": "Upgrade – Sysop",
-      "header": {
-        "rezCost": 0,
-        "trashCost": 3
-      },
+      "header": { "rezCost": 0, "trashCost": 3 },
       "artwork": {
         "file": "data/card-assets/localized/de/art/onr_v1_358_dr-dreff.png",
         "sha256": "371687cd6e19f813290a8883c7c4c87ccb18cda95ea0e346a6a78711847764e8"
       },
       "existingGermanFace": {
-        "file": "data/card-assets/localized/de/rendered/full/onr_v1_358_dr-dreff.png",
-        "sha256": "e1e651f71005af9352b1e37b8d20ad4782eae3ffe333cb70e2f3f7e032b9cfc7"
+        "file": "data/card-assets/localized/de/rendered/full/onr_v1_358_dr-dreff.webp",
+        "sha256": "12212d3c23745402848daffb3099ea5621a135d6845440c5801b9d52d67e308a"
       },
       "en": {
-        "file": "generated-corporation-upgrades/onr_v1_358_dr-dreff-en-f36f779d4fb01ca6.png",
-        "sha256": "f36f779d4fb01ca66c51c2bd96811fa7f8bb684f062369374df2eb5fcc696036",
+        "file": "generated-corporation-upgrades/onr_v1_358_dr-dreff-en-62bb326485c5279f.webp",
+        "sha256": "62bb326485c5279f9ddcdca49b6a69694248b2402a95dcb7762e7703077d6235",
         "layout": {
           "ruleFont": 29.5,
           "titleFont": 57,
@@ -434,33 +363,25 @@
       "printingId": "onr_v1_359_jenny-jett",
       "sourceSetId": "originalset-v1",
       "collectorNumber": "359",
-      "title": {
-        "en": "Jenny Jett",
-        "de": "Jenny Jett"
-      },
+      "title": { "en": "Jenny Jett", "de": "Jenny Jett" },
       "printedSpecSHA256": "090e4ce7c0dd43af488553065be8927e3e79eaf45d3dd7b84254c7dfb5a47e9d",
       "rulesTextSHA256": "e107809cbfc3e6c0fa455053c197fe2e9907bed01dfc20fe597931700cc8cc19",
       "subtypes": ["sysop"],
-      "frame": {
-        "id": "maintenance-window-upgrade-v1"
-      },
+      "frame": { "id": "maintenance-window-upgrade-v1" },
       "unique": false,
       "typeLabel": "Upgrade – Sysop",
-      "header": {
-        "rezCost": 1,
-        "trashCost": 1
-      },
+      "header": { "rezCost": 1, "trashCost": 1 },
       "artwork": {
         "file": "data/card-assets/localized/de/art/onr_v1_359_jenny-jett.png",
         "sha256": "fb77267aead7c514aeb6f1a47fe56035a80c4a7044a1c9b39163ffcaa16950a0"
       },
       "existingGermanFace": {
-        "file": "data/card-assets/localized/de/rendered/full/onr_v1_359_jenny-jett.png",
-        "sha256": "2effe66a12746929d9ed38c0ec0bec7146ffa958a46dd2a70ec7e725fc0d70bf"
+        "file": "data/card-assets/localized/de/rendered/full/onr_v1_359_jenny-jett.webp",
+        "sha256": "cbfffff812b4baa3f6b63a8563190c06249743b6d576b1faf42b99b21577adeb"
       },
       "en": {
-        "file": "generated-corporation-upgrades/onr_v1_359_jenny-jett-en-bee20f69851ddc5f.png",
-        "sha256": "bee20f69851ddc5f35be75245faf3bc9cffd821036d6b9057db91aabd9e0c6cd",
+        "file": "generated-corporation-upgrades/onr_v1_359_jenny-jett-en-98a1735b7ccd2373.webp",
+        "sha256": "98a1735b7ccd23732640d0dad89a19c3a70142a3a6e5e87ddd79be923e5a953c",
         "layout": {
           "ruleFont": 33.5,
           "titleFont": 57,
@@ -476,33 +397,25 @@
       "printingId": "onr_v1_360_jerusalem-city-grid",
       "sourceSetId": "originalset-v1",
       "collectorNumber": "360",
-      "title": {
-        "en": "Jerusalem City Grid",
-        "de": "Stadtnetz Jerusalem"
-      },
+      "title": { "en": "Jerusalem City Grid", "de": "Stadtnetz Jerusalem" },
       "printedSpecSHA256": "aab6a7a3f41e3c13318e77deb01d8522394666da5ec74d0777fe2f373e97f3ce",
       "rulesTextSHA256": "dfaf55299bc88950334c523d5dc084651db68b2acfb6cbfa900240947d877354",
       "subtypes": ["region"],
-      "frame": {
-        "id": "maintenance-window-upgrade-v1"
-      },
+      "frame": { "id": "maintenance-window-upgrade-v1" },
       "unique": false,
       "typeLabel": "Upgrade – Region",
-      "header": {
-        "rezCost": 2,
-        "trashCost": 5
-      },
+      "header": { "rezCost": 2, "trashCost": 5 },
       "artwork": {
         "file": "data/card-assets/localized/de/art/onr_v1_360_jerusalem-city-grid.png",
         "sha256": "8cf6693f1f775fc6399baff11b8149de18b742dc8a7ca2763615850291d2739b"
       },
       "existingGermanFace": {
-        "file": "data/card-assets/localized/de/rendered/full/onr_v1_360_jerusalem-city-grid.png",
-        "sha256": "b7359b42277ff43bbdc71b72ce35a050ea737747b6488e3841f8c7848c1871c2"
+        "file": "data/card-assets/localized/de/rendered/full/onr_v1_360_jerusalem-city-grid.webp",
+        "sha256": "50363912d974ded2352f27f1f7ae3b4ad4f28877928d5864e9c1064095d0bd1e"
       },
       "en": {
-        "file": "generated-corporation-upgrades/onr_v1_360_jerusalem-city-grid-en-24c02263dc6adaf7.png",
-        "sha256": "24c02263dc6adaf7c20b31602d43bc7b89839e3d09e1cbfe80ffadbee5db0eda",
+        "file": "generated-corporation-upgrades/onr_v1_360_jerusalem-city-grid-en-aaaf9254ce9b3229.webp",
+        "sha256": "aaaf9254ce9b3229a84d596ecd34505f74e967a1d1e53cb184551a36bc4e37eb",
         "layout": {
           "ruleFont": 36,
           "titleFont": 57,
@@ -518,33 +431,25 @@
       "printingId": "onr_v1_361_namatoki-plaza",
       "sourceSetId": "originalset-v1",
       "collectorNumber": "361",
-      "title": {
-        "en": "Namatoki Plaza",
-        "de": "Namatoki Plaza"
-      },
+      "title": { "en": "Namatoki Plaza", "de": "Namatoki Plaza" },
       "printedSpecSHA256": "e183dd4ef00138256515510faf135588eae50f08f597232eb36db9874cd29ccd",
       "rulesTextSHA256": "ee632a48faf151b9ae9e225b8f9b75d968a611e84e317cf5cce6a2fe17e68930",
       "subtypes": [],
-      "frame": {
-        "id": "maintenance-window-upgrade-v1"
-      },
+      "frame": { "id": "maintenance-window-upgrade-v1" },
       "unique": false,
       "typeLabel": "Upgrade",
-      "header": {
-        "rezCost": 3,
-        "trashCost": 1
-      },
+      "header": { "rezCost": 3, "trashCost": 1 },
       "artwork": {
         "file": "data/card-assets/localized/de/art/onr_v1_361_namatoki-plaza.png",
         "sha256": "d7c770369ab69a44e858b8f8a422e4d83218aef2b2bb1cdd933f298ef42848c9"
       },
       "existingGermanFace": {
-        "file": "data/card-assets/localized/de/rendered/full/onr_v1_361_namatoki-plaza.png",
-        "sha256": "daa0874c18ec5102d7efa165d63835d03d2967f72f80ea23ac4272798ac8fac3"
+        "file": "data/card-assets/localized/de/rendered/full/onr_v1_361_namatoki-plaza.webp",
+        "sha256": "c9a7fea39ce1cc228b8ba72a4f7a9f8c382b0ec70a016458bdb7cb87e30eb4de"
       },
       "en": {
-        "file": "generated-corporation-upgrades/onr_v1_361_namatoki-plaza-en-86bcf13f059436d3.png",
-        "sha256": "86bcf13f059436d309927c19ca8a5fc51b65dd82722d43c5ff84960dc5a66eb2",
+        "file": "generated-corporation-upgrades/onr_v1_361_namatoki-plaza-en-9600bf4b782e4df3.webp",
+        "sha256": "9600bf4b782e4df37b2d3b36d994f1dfaa6da0a52d66b811821d669b6550226a",
         "layout": {
           "ruleFont": 29.5,
           "titleFont": 57,
@@ -567,26 +472,21 @@
       "printedSpecSHA256": "35ebfe9205e0867c32a427f73659a379ea40bcf3f6725da5978224c28208712c",
       "rulesTextSHA256": "2b36f8154183e1d7134f11ce9bba18601bdf82b8ac59039cee0a599da59afb12",
       "subtypes": ["region"],
-      "frame": {
-        "id": "maintenance-window-upgrade-v1"
-      },
+      "frame": { "id": "maintenance-window-upgrade-v1" },
       "unique": false,
       "typeLabel": "Upgrade – Region",
-      "header": {
-        "rezCost": 1,
-        "trashCost": 4
-      },
+      "header": { "rezCost": 1, "trashCost": 4 },
       "artwork": {
         "file": "data/card-assets/localized/de/art/onr_v1_362_new-galveston-city-grid.png",
         "sha256": "3b862ca0871d5ae2d6d3cd088195f00cee3b9cd447130c08cdf0d28387485a04"
       },
       "existingGermanFace": {
-        "file": "data/card-assets/localized/de/rendered/full/onr_v1_362_new-galveston-city-grid.png",
-        "sha256": "7232db7fb9e10e73b8b9eda30c855dd3f085b0239c51c3636da0fa2ec941bb8c"
+        "file": "data/card-assets/localized/de/rendered/full/onr_v1_362_new-galveston-city-grid.webp",
+        "sha256": "ee6c63a8442729813fa1dad049946a262f0dcdc187c29b0e24a39c5e7d2596e0"
       },
       "en": {
-        "file": "generated-corporation-upgrades/onr_v1_362_new-galveston-city-grid-en-7ea7f03c613479e7.png",
-        "sha256": "7ea7f03c613479e7e7451cdd78483de4527616b000ff33a57773cd3bd963e58b",
+        "file": "generated-corporation-upgrades/onr_v1_362_new-galveston-city-grid-en-c2a3914ed78aff1d.webp",
+        "sha256": "c2a3914ed78aff1ddb7d00a3122245e4e31c1a772e6a1e13501fa1f166f3603e",
         "layout": {
           "ruleFont": 33,
           "titleFont": 53,
@@ -602,33 +502,25 @@
       "printingId": "onr_v1_363_olivia-salazar",
       "sourceSetId": "originalset-v1",
       "collectorNumber": "363",
-      "title": {
-        "en": "Olivia Salazar",
-        "de": "Olivia Salazar"
-      },
+      "title": { "en": "Olivia Salazar", "de": "Olivia Salazar" },
       "printedSpecSHA256": "123562f5040340a891508bf2e04eca0d84d6096e1bd2dc8580040d189f4949ca",
       "rulesTextSHA256": "68c1e887f40cf48bd5c438e9cb96462645c7912aa485746d1bb7d87e910d105d",
       "subtypes": ["sysop"],
-      "frame": {
-        "id": "maintenance-window-upgrade-v1"
-      },
+      "frame": { "id": "maintenance-window-upgrade-v1" },
       "unique": false,
       "typeLabel": "Upgrade – Sysop",
-      "header": {
-        "rezCost": 0,
-        "trashCost": 1
-      },
+      "header": { "rezCost": 0, "trashCost": 1 },
       "artwork": {
         "file": "data/card-assets/localized/de/art/onr_v1_363_olivia-salazar.png",
         "sha256": "1a6c497ff17a58afa00603156fe7ecf952b6ea6d8ebcefc3254059add55310b1"
       },
       "existingGermanFace": {
-        "file": "data/card-assets/localized/de/rendered/full/onr_v1_363_olivia-salazar.png",
-        "sha256": "cc6bb97d07957d301a0d5ae57853649a1455c14769ea93b4506d29ad61eb017b"
+        "file": "data/card-assets/localized/de/rendered/full/onr_v1_363_olivia-salazar.webp",
+        "sha256": "95bbad270491db4c7415124305e32041c53be6e6b1771c5bb5df8c45c2a11e72"
       },
       "en": {
-        "file": "generated-corporation-upgrades/onr_v1_363_olivia-salazar-en-f54527a13d3db039.png",
-        "sha256": "f54527a13d3db039fab0881a2dc519f90adbf45765877e20d40d35608de2f60a",
+        "file": "generated-corporation-upgrades/onr_v1_363_olivia-salazar-en-5dafb95f35b633ef.webp",
+        "sha256": "5dafb95f35b633ef4ddc77c03b304702e309bc1d6bde1fca319a3bc432f76ad3",
         "layout": {
           "ruleFont": 36,
           "titleFont": 57,
@@ -644,33 +536,25 @@
       "printingId": "onr_v1_364_omni-kismet-ph-d",
       "sourceSetId": "originalset-v1",
       "collectorNumber": "364",
-      "title": {
-        "en": "Omni Kismet, Ph.D.",
-        "de": "Omni Kismet, Ph.D."
-      },
+      "title": { "en": "Omni Kismet, Ph.D.", "de": "Omni Kismet, Ph.D." },
       "printedSpecSHA256": "24d3833decc935298c838141a84d6b5077063258e9758038b4bf14da92cbab49",
       "rulesTextSHA256": "5ede517929f17da89b36cef066023f71631024f1644fe869d5b7066a6fdbb99b",
       "subtypes": ["sysop"],
-      "frame": {
-        "id": "maintenance-window-upgrade-v1"
-      },
+      "frame": { "id": "maintenance-window-upgrade-v1" },
       "unique": false,
       "typeLabel": "Upgrade – Sysop",
-      "header": {
-        "rezCost": 0,
-        "trashCost": 3
-      },
+      "header": { "rezCost": 0, "trashCost": 3 },
       "artwork": {
         "file": "data/card-assets/localized/de/art/onr_v1_364_omni-kismet-ph-d.png",
         "sha256": "65ee6e0f986f8c417a078157b4d1befeb71a1165dd6f0b7eaa520cb08a7f2681"
       },
       "existingGermanFace": {
-        "file": "data/card-assets/localized/de/rendered/full/onr_v1_364_omni-kismet-ph-d.png",
-        "sha256": "f9692b324e32b9f2b8e767b2083c2cc7b4f94488538c36391fd39e2600ee5e95"
+        "file": "data/card-assets/localized/de/rendered/full/onr_v1_364_omni-kismet-ph-d.webp",
+        "sha256": "994191fb950dec5f4cf63e70c8f24cf2ac37391131347ed8af9983fa0809be93"
       },
       "en": {
-        "file": "generated-corporation-upgrades/onr_v1_364_omni-kismet-ph-d-en-ea3b098851050dda.png",
-        "sha256": "ea3b098851050ddaa4d5bef603e146165c4c6e076907d6ccb50ef9ab4c68db98",
+        "file": "generated-corporation-upgrades/onr_v1_364_omni-kismet-ph-d-en-87df179159aaee1f.webp",
+        "sha256": "87df179159aaee1f6435427429eea176a50eb475aefb92f7e6324059c39df9c3",
         "layout": {
           "ruleFont": 36,
           "titleFont": 57,
@@ -686,33 +570,25 @@
       "printingId": "onr_v1_365_paris-city-grid",
       "sourceSetId": "originalset-v1",
       "collectorNumber": "365",
-      "title": {
-        "en": "Paris City Grid",
-        "de": "Stadtnetz Paris"
-      },
+      "title": { "en": "Paris City Grid", "de": "Stadtnetz Paris" },
       "printedSpecSHA256": "0846ec8d4a384f0fb0cc41acbb8e95a9217c91a4f2a9d086ce7eb09356d1136f",
       "rulesTextSHA256": "33f8cab8f72a1a6c01e27fe666ac3f65a7906df1010567c4417a26dbd7062e96",
       "subtypes": ["region"],
-      "frame": {
-        "id": "maintenance-window-upgrade-v1"
-      },
+      "frame": { "id": "maintenance-window-upgrade-v1" },
       "unique": false,
       "typeLabel": "Upgrade – Region",
-      "header": {
-        "rezCost": 2,
-        "trashCost": 6
-      },
+      "header": { "rezCost": 2, "trashCost": 6 },
       "artwork": {
         "file": "data/card-assets/localized/de/art/onr_v1_365_paris-city-grid.png",
         "sha256": "295f8b6012d1ed0ed72a632cf483de9ff569970f85fa70a93d1892014999756b"
       },
       "existingGermanFace": {
-        "file": "data/card-assets/localized/de/rendered/full/onr_v1_365_paris-city-grid.png",
-        "sha256": "e00cfd2300e026abe7004a732fea26843399c9b9e87f8c423702dfaeac596ff1"
+        "file": "data/card-assets/localized/de/rendered/full/onr_v1_365_paris-city-grid.webp",
+        "sha256": "c2151e4f358efaa1b801daf3715a584606d1f6491b31452cfe8c28852bed6faf"
       },
       "en": {
-        "file": "generated-corporation-upgrades/onr_v1_365_paris-city-grid-en-bb901204c6de7a08.png",
-        "sha256": "bb901204c6de7a0887a7c7edbb68bf78ae833300b2613fb84e006decdec7c718",
+        "file": "generated-corporation-upgrades/onr_v1_365_paris-city-grid-en-b5e2c76f12d8eb21.webp",
+        "sha256": "b5e2c76f12d8eb218311d3f2d158f5457752dc643019e6c3b0d11a900605156e",
         "layout": {
           "ruleFont": 29.5,
           "titleFont": 57,
@@ -728,33 +604,25 @@
       "printingId": "onr_v1_366_red-herrings",
       "sourceSetId": "originalset-v1",
       "collectorNumber": "366",
-      "title": {
-        "en": "Red Herrings",
-        "de": "Falsche Fährten"
-      },
+      "title": { "en": "Red Herrings", "de": "Falsche Fährten" },
       "printedSpecSHA256": "983dfe645aecc8dd46e686dbc4357a4b6cd1ba21348244daa495d424f51d9934",
       "rulesTextSHA256": "748c13e1436d0362d1541c02e172f8849f2fa6a0e51051f039836455aff4e242",
       "subtypes": [],
-      "frame": {
-        "id": "maintenance-window-upgrade-v1"
-      },
+      "frame": { "id": "maintenance-window-upgrade-v1" },
       "unique": false,
       "typeLabel": "Upgrade",
-      "header": {
-        "rezCost": 1,
-        "trashCost": 1
-      },
+      "header": { "rezCost": 1, "trashCost": 1 },
       "artwork": {
         "file": "data/card-assets/localized/de/art/onr_v1_366_red-herrings.png",
         "sha256": "85c63b72e88a7e085be257e7f2b0561da1fdbd4408de710662b478bec14e6bef"
       },
       "existingGermanFace": {
-        "file": "data/card-assets/localized/de/rendered/full/onr_v1_366_red-herrings.png",
-        "sha256": "92ad82cd9bfcb0adb1cf3b08e8a1a68628581ae9587606e87cb32ff08352d116"
+        "file": "data/card-assets/localized/de/rendered/full/onr_v1_366_red-herrings.webp",
+        "sha256": "7ae84229b941221a04922daf3db23d2a01768672d432f33dcc8df3ff688f8d65"
       },
       "en": {
-        "file": "generated-corporation-upgrades/onr_v1_366_red-herrings-en-4793a914ea4e021b.png",
-        "sha256": "4793a914ea4e021be14a826d4d3b9376085652f1311e5a10c6de5736ca77c94e",
+        "file": "generated-corporation-upgrades/onr_v1_366_red-herrings-en-debe049c8b9fc5b2.webp",
+        "sha256": "debe049c8b9fc5b29f28979860685dd60283eda6f9e60d5ce400354f0595c4aa",
         "layout": {
           "ruleFont": 36,
           "titleFont": 57,
@@ -777,26 +645,21 @@
       "printedSpecSHA256": "be481bea39d8bddbee6bb7730113f6395fd933b0a59d7767d967cb53dd5aa92a",
       "rulesTextSHA256": "e09db4593681b979ca02a9b37923cdf108c17a5ebf41808c974b77d12b0fe954",
       "subtypes": ["random", "region"],
-      "frame": {
-        "id": "maintenance-window-upgrade-v1"
-      },
+      "frame": { "id": "maintenance-window-upgrade-v1" },
       "unique": false,
       "typeLabel": "Upgrade – Random / Region",
-      "header": {
-        "rezCost": 1,
-        "trashCost": 6
-      },
+      "header": { "rezCost": 1, "trashCost": 6 },
       "artwork": {
         "file": "data/card-assets/localized/de/art/onr_v1_367_rio-de-janeiro-city-grid.png",
         "sha256": "e321089ce778b4343f485e919e28ac0b9504e3495ea7181e9222e51a74e5a2f5"
       },
       "existingGermanFace": {
-        "file": "data/card-assets/localized/de/rendered/full/onr_v1_367_rio-de-janeiro-city-grid.png",
-        "sha256": "1b44214159540039d1f47ed070239f4aaa7221f979947ed953114adf0544c4a2"
+        "file": "data/card-assets/localized/de/rendered/full/onr_v1_367_rio-de-janeiro-city-grid.webp",
+        "sha256": "253c342600ff9a622d79934ecab30a8ad17d58c5726785d953a212aef67aa479"
       },
       "en": {
-        "file": "generated-corporation-upgrades/onr_v1_367_rio-de-janeiro-city-grid-en-99d3d9b58947455f.png",
-        "sha256": "99d3d9b58947455f29f279b1c308acd6cda69a47cff16daca32ff90b56de2da4",
+        "file": "generated-corporation-upgrades/onr_v1_367_rio-de-janeiro-city-grid-en-5506253c18896624.webp",
+        "sha256": "5506253c18896624ee70437ee204b7ef5ee7a3959f07237cd32d0b18d4c39398",
         "layout": {
           "ruleFont": 33,
           "titleFont": 54.5,
@@ -812,33 +675,25 @@
       "printingId": "onr_v1_368_roving-submarine",
       "sourceSetId": "originalset-v1",
       "collectorNumber": "368",
-      "title": {
-        "en": "Roving Submarine",
-        "de": "Mobiles U-Boot"
-      },
+      "title": { "en": "Roving Submarine", "de": "Mobiles U-Boot" },
       "printedSpecSHA256": "a27e50e8c62187cfe5362689d1a51093879944490ea73b777eb26aa8f4641db3",
       "rulesTextSHA256": "93c0bda7f0e5eb46d9e4afdcdbc611d3152d46acc6466f1996a1644a6ff97568",
       "subtypes": ["region"],
-      "frame": {
-        "id": "maintenance-window-upgrade-v1"
-      },
+      "frame": { "id": "maintenance-window-upgrade-v1" },
       "unique": false,
       "typeLabel": "Upgrade – Region",
-      "header": {
-        "rezCost": 3,
-        "trashCost": 0
-      },
+      "header": { "rezCost": 3, "trashCost": 0 },
       "artwork": {
         "file": "data/card-assets/localized/de/art/onr_v1_368_roving-submarine.png",
         "sha256": "5bc640c6eb606ec8342c5ded8fe5fd7de62a0ffd03f09ff40872a0a954f5073b"
       },
       "existingGermanFace": {
-        "file": "data/card-assets/localized/de/rendered/full/onr_v1_368_roving-submarine.png",
-        "sha256": "51f56fdc028eadf99e7dc1888a18100a5aa5d227ccfd5f0cf07cb09785ed5083"
+        "file": "data/card-assets/localized/de/rendered/full/onr_v1_368_roving-submarine.webp",
+        "sha256": "d2c4843778e3fc4b546847ac9afcf1f35aee5eb27360b256dda8a522dae76f53"
       },
       "en": {
-        "file": "generated-corporation-upgrades/onr_v1_368_roving-submarine-en-fe093f196c7ff3e8.png",
-        "sha256": "fe093f196c7ff3e8b1e4699ddd1894fe02bbdb4446a1b2c940b8269b9393b44e",
+        "file": "generated-corporation-upgrades/onr_v1_368_roving-submarine-en-5476a2a7136c929a.webp",
+        "sha256": "5476a2a7136c929a93911fe86ca02ada1dbb1388ea25da74ad8541b652876e5c",
         "layout": {
           "ruleFont": 32,
           "titleFont": 57,
@@ -854,33 +709,25 @@
       "printingId": "onr_v1_369_singapore-city-grid",
       "sourceSetId": "originalset-v1",
       "collectorNumber": "369",
-      "title": {
-        "en": "Singapore City Grid",
-        "de": "Stadtnetz Singapur"
-      },
+      "title": { "en": "Singapore City Grid", "de": "Stadtnetz Singapur" },
       "printedSpecSHA256": "813940cfa9deec4d0adbdde2e62da1d9c9bb4ac564bd17bf8afc95814158e1bd",
       "rulesTextSHA256": "c40aec69878259212fc784f12751502dbd18ca9a8fd90784082db13be8e61d9f",
       "subtypes": ["region"],
-      "frame": {
-        "id": "maintenance-window-upgrade-v1"
-      },
+      "frame": { "id": "maintenance-window-upgrade-v1" },
       "unique": false,
       "typeLabel": "Upgrade – Region",
-      "header": {
-        "rezCost": 0,
-        "trashCost": 5
-      },
+      "header": { "rezCost": 0, "trashCost": 5 },
       "artwork": {
         "file": "data/card-assets/localized/de/art/onr_v1_369_singapore-city-grid.png",
         "sha256": "b0786b8d3a0167e5eae01a0ba75e0c5235fbf00cf06fb1efa436867c20c0398b"
       },
       "existingGermanFace": {
-        "file": "data/card-assets/localized/de/rendered/full/onr_v1_369_singapore-city-grid.png",
-        "sha256": "acb4e76e9b60daf19d511fec726ffa3ed6dfd3eac4c284cb31f470c69a6acf0a"
+        "file": "data/card-assets/localized/de/rendered/full/onr_v1_369_singapore-city-grid.webp",
+        "sha256": "377f5ac035edc3bc100b41d685e931ce301e737e505d1248c91c1945c887e5fa"
       },
       "en": {
-        "file": "generated-corporation-upgrades/onr_v1_369_singapore-city-grid-en-edd2d8e8ef5ede99.png",
-        "sha256": "edd2d8e8ef5ede990729fe02f340c56df2f4ff6edd307d91407bdd286120c861",
+        "file": "generated-corporation-upgrades/onr_v1_369_singapore-city-grid-en-896675b6898903f9.webp",
+        "sha256": "896675b6898903f983b0b8d91d67d6daaf757d63619493c417c1d11c1337fa71",
         "layout": {
           "ruleFont": 30.5,
           "titleFont": 57,
@@ -903,26 +750,21 @@
       "printedSpecSHA256": "ac18810e5d6adb6d98838f13998be3a0a1e67c8a0f3fba0b42d4c09688d9e4d8",
       "rulesTextSHA256": "d4040a0107657bd5abc5eef078de7cd517016e7a3ed92bd38327d580bbef4483",
       "subtypes": [],
-      "frame": {
-        "id": "maintenance-window-upgrade-v1"
-      },
+      "frame": { "id": "maintenance-window-upgrade-v1" },
       "unique": false,
       "typeLabel": "Upgrade",
-      "header": {
-        "rezCost": 2,
-        "trashCost": 3
-      },
+      "header": { "rezCost": 2, "trashCost": 3 },
       "artwork": {
         "file": "data/card-assets/localized/de/art/onr_v1_370_tesseract-fort-construction.png",
         "sha256": "2df2890e68b5e97ac6a3f40003d64199dda729da1c3f30b12590ac34c6b07abf"
       },
       "existingGermanFace": {
-        "file": "data/card-assets/localized/de/rendered/full/onr_v1_370_tesseract-fort-construction.png",
-        "sha256": "6a7990fdfa9ad5d179ea0c2733f788c53f1b195d776a4155ae4deb93b6aa9c8d"
+        "file": "data/card-assets/localized/de/rendered/full/onr_v1_370_tesseract-fort-construction.webp",
+        "sha256": "b9426f543306f0c086d1ea9235fb73225c43b89d349c703301f0e8c41a8eade9"
       },
       "en": {
-        "file": "generated-corporation-upgrades/onr_v1_370_tesseract-fort-construction-en-2afabac8d6a453f3.png",
-        "sha256": "2afabac8d6a453f3abac3d3eee2c337c7628b1b8334efe7b9c8e43f7ca507cf5",
+        "file": "generated-corporation-upgrades/onr_v1_370_tesseract-fort-construction-en-7a01f96bcc1e80f2.webp",
+        "sha256": "7a01f96bcc1e80f21abcea6672f0419690644750bfd2e786d480387d9553a5de",
         "layout": {
           "ruleFont": 36,
           "titleFont": 45,
@@ -945,26 +787,21 @@
       "printedSpecSHA256": "31cb160f2c545593e3c65e4f2aa73b360d643f9612e41995d333ef732a5f5a82",
       "rulesTextSHA256": "abab99baab1a8f3a9092f9e6c85536b3133f9161c8e4ba9025286b8737c439c4",
       "subtypes": ["region"],
-      "frame": {
-        "id": "maintenance-window-upgrade-v1"
-      },
+      "frame": { "id": "maintenance-window-upgrade-v1" },
       "unique": false,
       "typeLabel": "Upgrade – Region",
-      "header": {
-        "rezCost": 0,
-        "trashCost": 6
-      },
+      "header": { "rezCost": 0, "trashCost": 6 },
       "artwork": {
         "file": "data/card-assets/localized/de/art/onr_v1_371_tokyo-chiba-infighting.png",
         "sha256": "854962bba3f25f3de71c1d264a3ed4aaf85427fc381173f04ba0744fb123da27"
       },
       "existingGermanFace": {
-        "file": "data/card-assets/localized/de/rendered/full/onr_v1_371_tokyo-chiba-infighting.png",
-        "sha256": "a709fc9d1453213f569bd562f1ef5c1ee909c17ae5ade917ed2aa9f2de5050af"
+        "file": "data/card-assets/localized/de/rendered/full/onr_v1_371_tokyo-chiba-infighting.webp",
+        "sha256": "97ed2af603818b27b7dc2a0fbaceae7403ed23e67cea698fc972782d808d5ac7"
       },
       "en": {
-        "file": "generated-corporation-upgrades/onr_v1_371_tokyo-chiba-infighting-en-6bcac658e69c705c.png",
-        "sha256": "6bcac658e69c705cdc7e134429d89aff0fa95d8bc7771dbcb3ffe49f7530d5de",
+        "file": "generated-corporation-upgrades/onr_v1_371_tokyo-chiba-infighting-en-8b48210c1b8a15fe.webp",
+        "sha256": "8b48210c1b8a15feaba9d3be95daa1b4859a6ec39088b374bb3b8fd6e879beca",
         "layout": {
           "ruleFont": 36,
           "titleFont": 55,
@@ -980,33 +817,25 @@
       "printingId": "onr_v1_372_turbeau-delacroix",
       "sourceSetId": "originalset-v1",
       "collectorNumber": "372",
-      "title": {
-        "en": "Turbeau Delacroix",
-        "de": "Turbeau Delacroix"
-      },
+      "title": { "en": "Turbeau Delacroix", "de": "Turbeau Delacroix" },
       "printedSpecSHA256": "e36f81be00686ce20fa5acb9f2dfa459c85ccd85c19d2ee4a7020213018a57a1",
       "rulesTextSHA256": "70967ee4a7720da3f43327dd66e77a66dda8423343699c3a723e947f957cda6f",
       "subtypes": ["ambush", "sysop"],
-      "frame": {
-        "id": "maintenance-window-upgrade-v1"
-      },
+      "frame": { "id": "maintenance-window-upgrade-v1" },
       "unique": false,
       "typeLabel": "Upgrade – Ambush / Sysop",
-      "header": {
-        "rezCost": 1,
-        "trashCost": 2
-      },
+      "header": { "rezCost": 1, "trashCost": 2 },
       "artwork": {
         "file": "data/card-assets/localized/de/art/onr_v1_372_turbeau-delacroix.png",
         "sha256": "2923a0ea260506ef53fa4e991784df54b660cb7bce6422c004f8cf52f9333c8e"
       },
       "existingGermanFace": {
-        "file": "data/card-assets/localized/de/rendered/full/onr_v1_372_turbeau-delacroix.png",
-        "sha256": "7fab1dfdd86a8378a5c5a4e18a89e7c927e4cbeaf8cb984709ec1746cb81703e"
+        "file": "data/card-assets/localized/de/rendered/full/onr_v1_372_turbeau-delacroix.webp",
+        "sha256": "340bab4bf7983a8e415cd41c1324a984d50ad42c175c4025ea6fadb88ee8c8de"
       },
       "en": {
-        "file": "generated-corporation-upgrades/onr_v1_372_turbeau-delacroix-en-c03c6387a512f8db.png",
-        "sha256": "c03c6387a512f8db9ea1edbf85d94285f218950e9ad5930019023c34b156f839",
+        "file": "generated-corporation-upgrades/onr_v1_372_turbeau-delacroix-en-56bd3e1de2c32eab.webp",
+        "sha256": "56bd3e1de2c32eab74e582e131b672105924b7bd00394b117087e0fd339c5bc5",
         "layout": {
           "ruleFont": 36,
           "titleFont": 57,
@@ -1029,26 +858,21 @@
       "printedSpecSHA256": "c6aad828558f91e9fc401f181af578d8aae2aff8b511ec62b4c6b40e76818c5c",
       "rulesTextSHA256": "9f745e01607fabc0636cfe39c7a7ef206d3be498574cd26f03bb9f3839cd7f9e",
       "subtypes": [],
-      "frame": {
-        "id": "maintenance-window-upgrade-v1"
-      },
+      "frame": { "id": "maintenance-window-upgrade-v1" },
       "unique": false,
       "typeLabel": "Upgrade",
-      "header": {
-        "rezCost": 1,
-        "trashCost": 2
-      },
+      "header": { "rezCost": 1, "trashCost": 2 },
       "artwork": {
         "file": "data/card-assets/localized/de/art/onr_v1_373_twenty-four-hour-surveillance.png",
         "sha256": "5a9178b44d8e0a75c9f22549e87c49dca67301903a16f005713681fa65267a2f"
       },
       "existingGermanFace": {
-        "file": "data/card-assets/localized/de/rendered/full/onr_v1_373_twenty-four-hour-surveillance.png",
-        "sha256": "e396d02e7f8906db631c0e4c50547abe1d4ec85a711bbfe4abe38b2dea09979c"
+        "file": "data/card-assets/localized/de/rendered/full/onr_v1_373_twenty-four-hour-surveillance.webp",
+        "sha256": "7b7a3483a048e78ff928c95481cbc5e140003d3dc498d7706a838d0cfae335df"
       },
       "en": {
-        "file": "generated-corporation-upgrades/onr_v1_373_twenty-four-hour-surveillance-en-74d4ce417f954418.png",
-        "sha256": "74d4ce417f9544187feebcb421dda216acd55ee8c9faba15f2a97ae74b4033ab",
+        "file": "generated-corporation-upgrades/onr_v1_373_twenty-four-hour-surveillance-en-9921670f7c6cd9aa.webp",
+        "sha256": "9921670f7c6cd9aa41dd66f1dd891138082d2e2b1b3b42e92924d04dc23db28b",
         "layout": {
           "ruleFont": 36,
           "titleFont": 40.5,
@@ -1071,26 +895,21 @@
       "printedSpecSHA256": "24ccab47a22853dd6268bde4efadb00ba95a292ddfc77465366cb5cf33c25aaf",
       "rulesTextSHA256": "adc62fa4f0b924daaf3b0e2856222c2102fa884050471c1b49f37263c191bc6d",
       "subtypes": ["region"],
-      "frame": {
-        "id": "maintenance-window-upgrade-v1"
-      },
+      "frame": { "id": "maintenance-window-upgrade-v1" },
       "unique": false,
       "typeLabel": "Upgrade – Region",
-      "header": {
-        "rezCost": 7,
-        "trashCost": 6
-      },
+      "header": { "rezCost": 7, "trashCost": 6 },
       "artwork": {
         "file": "data/card-assets/localized/de/art/onr_v1_374_washington-d-c-city-grid.png",
         "sha256": "a88da430b395f54eaf93d39e530cb49ed4516a952b4b340756b585275f2cca75"
       },
       "existingGermanFace": {
-        "file": "data/card-assets/localized/de/rendered/full/onr_v1_374_washington-d-c-city-grid.png",
-        "sha256": "1765718e1c0b0ac49a1de92341c4b6c7521844f30a7d89b92f6eb56e1893f068"
+        "file": "data/card-assets/localized/de/rendered/full/onr_v1_374_washington-d-c-city-grid.webp",
+        "sha256": "55fbb770595dec12d4fff5d29981af80edcd6604c05eab89f59795baf20c3c56"
       },
       "en": {
-        "file": "generated-corporation-upgrades/onr_v1_374_washington-d-c-city-grid-en-0b614e36e303d057.png",
-        "sha256": "0b614e36e303d057ac7e9d6d90aeec3a9e71cbd97fb50d245f6dda2cd81edc16",
+        "file": "generated-corporation-upgrades/onr_v1_374_washington-d-c-city-grid-en-d881ac45c89ff5cf.webp",
+        "sha256": "d881ac45c89ff5cf8c32c27f24f16e542b3a321a2a6a94f95938aec17662c5cc",
         "layout": {
           "ruleFont": 36,
           "titleFont": 48,
@@ -1106,33 +925,25 @@
       "printingId": "onr_proteus_060_herman-revista",
       "sourceSetId": "proteus",
       "collectorNumber": "P060",
-      "title": {
-        "en": "Herman Revista",
-        "de": "Herman Revista"
-      },
+      "title": { "en": "Herman Revista", "de": "Herman Revista" },
       "printedSpecSHA256": "8e873a50a562ed2047036668f31ef7e73fed983af8320e5935c2700a78728352",
       "rulesTextSHA256": "77b38cad7a502d610529eb4694e4416fff108624df3eea1b59b46dcd3d4b4a9e",
       "subtypes": ["sysop"],
-      "frame": {
-        "id": "maintenance-window-upgrade-v1"
-      },
+      "frame": { "id": "maintenance-window-upgrade-v1" },
       "unique": false,
       "typeLabel": "Upgrade – Sysop",
-      "header": {
-        "rezCost": 1,
-        "trashCost": 4
-      },
+      "header": { "rezCost": 1, "trashCost": 4 },
       "artwork": {
         "file": "data/card-assets/localized/de/art/onr_proteus_060_herman-revista.png",
         "sha256": "48458ccf078c471692ad49bdce0e59431f1d5344ea3d0f8cccd0382e6a5ed76a"
       },
       "existingGermanFace": {
-        "file": "data/card-assets/localized/de/rendered/full/onr_proteus_060_herman-revista.png",
-        "sha256": "614198c9dd2f674f25d969966d9a3e4d3d16485f6da45f1f7c831e3363c01042"
+        "file": "data/card-assets/localized/de/rendered/full/onr_proteus_060_herman-revista.webp",
+        "sha256": "ab4ee5ead253081f16e5dd4f228105d5b73a6d8442ea2f92b8527a3c2c88f55a"
       },
       "en": {
-        "file": "generated-corporation-upgrades/onr_proteus_060_herman-revista-en-4bf3fe9c6fadf0ea.png",
-        "sha256": "4bf3fe9c6fadf0ea20215c2f47f56bf401c769ecaf6f700977533118fdadcccf",
+        "file": "generated-corporation-upgrades/onr_proteus_060_herman-revista-en-6c4a22705608f543.webp",
+        "sha256": "6c4a22705608f543f71643a06fe549e25a3f4b4da63712c9e9760ee843428f33",
         "layout": {
           "ruleFont": 36,
           "titleFont": 57,
@@ -1148,33 +959,25 @@
       "printingId": "onr_proteus_062_lesley-major",
       "sourceSetId": "proteus",
       "collectorNumber": "P062",
-      "title": {
-        "en": "Lesley Major",
-        "de": "Lesley Major"
-      },
+      "title": { "en": "Lesley Major", "de": "Lesley Major" },
       "printedSpecSHA256": "6d38eddc3baf9a0a16231ba155ac14417ec6c0c79128345081748349e942c2bc",
       "rulesTextSHA256": "c3e31b6e722fe577a48c85b105c36392f5df368c1b4301bc2a1ee7277bbdee41",
       "subtypes": ["sysop"],
-      "frame": {
-        "id": "maintenance-window-upgrade-v1"
-      },
+      "frame": { "id": "maintenance-window-upgrade-v1" },
       "unique": false,
       "typeLabel": "Upgrade – Sysop",
-      "header": {
-        "rezCost": 0,
-        "trashCost": 0
-      },
+      "header": { "rezCost": 0, "trashCost": 0 },
       "artwork": {
         "file": "data/card-assets/localized/de/art/onr_proteus_062_lesley-major.png",
         "sha256": "c15eb8169e8cb8c37a19926e43a828466702842f888f8caa2fa20a2ed7012e3d"
       },
       "existingGermanFace": {
-        "file": "data/card-assets/localized/de/rendered/full/onr_proteus_062_lesley-major.png",
-        "sha256": "db3275c8e349b25df24aab3baaa8dfe84001b8778bc6f3d847e6b7dd798ab6bc"
+        "file": "data/card-assets/localized/de/rendered/full/onr_proteus_062_lesley-major.webp",
+        "sha256": "2fddd1b824021b4e6034760fa2b911b047a2ea9178ba72fe41be2243dab2c450"
       },
       "en": {
-        "file": "generated-corporation-upgrades/onr_proteus_062_lesley-major-en-261c49c84fc5b3e4.png",
-        "sha256": "261c49c84fc5b3e4dac1e7eec9b8615d18a43c807292baebdfc7991d61c943e8",
+        "file": "generated-corporation-upgrades/onr_proteus_062_lesley-major-en-0778bfc0e81faf25.webp",
+        "sha256": "0778bfc0e81faf25bf94d50bbd820dbf87175c10469754995d3d38fcefc38f3e",
         "layout": {
           "ruleFont": 31,
           "titleFont": 57,
@@ -1190,33 +993,25 @@
       "printingId": "onr_proteus_063_lisa-blight",
       "sourceSetId": "proteus",
       "collectorNumber": "P063",
-      "title": {
-        "en": "Lisa Blight",
-        "de": "Lisa Blight"
-      },
+      "title": { "en": "Lisa Blight", "de": "Lisa Blight" },
       "printedSpecSHA256": "77e7936be5d7c73af425904f728a3af2ae762806291f520715296dfc950e8215",
       "rulesTextSHA256": "ba88917aaf0b0eed22553674fcff74ccf476613cb08a67f1489efbc72fc46c22",
       "subtypes": ["sysop"],
-      "frame": {
-        "id": "maintenance-window-upgrade-v1"
-      },
+      "frame": { "id": "maintenance-window-upgrade-v1" },
       "unique": false,
       "typeLabel": "Upgrade – Sysop",
-      "header": {
-        "rezCost": 0,
-        "trashCost": 2
-      },
+      "header": { "rezCost": 0, "trashCost": 2 },
       "artwork": {
         "file": "data/card-assets/localized/de/art/onr_proteus_063_lisa-blight.png",
         "sha256": "b91202bcdfb05a954c285bd8df49d5f042a87c2c4ec7f9384bfcb76adc1a9fa1"
       },
       "existingGermanFace": {
-        "file": "data/card-assets/localized/de/rendered/full/onr_proteus_063_lisa-blight.png",
-        "sha256": "4bd2b56f9afa580bcbd5bc7b7fc0f49124f6bf34e57618ae7e264ab7740ca2b8"
+        "file": "data/card-assets/localized/de/rendered/full/onr_proteus_063_lisa-blight.webp",
+        "sha256": "dc16a2cc55217ddf670f39b90b1b932e25e2a2a713dcde58573963da9b8863df"
       },
       "en": {
-        "file": "generated-corporation-upgrades/onr_proteus_063_lisa-blight-en-85153b1a4128c853.png",
-        "sha256": "85153b1a4128c8539170b2db7b03ff8c3c08a17a787c16e64881c9795cb876bd",
+        "file": "generated-corporation-upgrades/onr_proteus_063_lisa-blight-en-ff1776683b0eaf32.webp",
+        "sha256": "ff1776683b0eaf325c71705b73698dede20f82cf71222405b5c6683eb276d6dc",
         "layout": {
           "ruleFont": 32.5,
           "titleFont": 57,
@@ -1232,33 +1027,25 @@
       "printingId": "onr_proteus_064_marcel-desoleil",
       "sourceSetId": "proteus",
       "collectorNumber": "P064",
-      "title": {
-        "en": "Marcel DeSoleil",
-        "de": "Marcel DeSoleil"
-      },
+      "title": { "en": "Marcel DeSoleil", "de": "Marcel DeSoleil" },
       "printedSpecSHA256": "19ca10f0650601df95af76a7550283522880a9f2ddc3a01925280180f0528365",
       "rulesTextSHA256": "61190641a82b00a3f9537648061f825d8bc748ec824982dc921a35418c6d55c5",
       "subtypes": ["sysop"],
-      "frame": {
-        "id": "maintenance-window-upgrade-v1"
-      },
+      "frame": { "id": "maintenance-window-upgrade-v1" },
       "unique": false,
       "typeLabel": "Upgrade – Sysop",
-      "header": {
-        "rezCost": 0,
-        "trashCost": 2
-      },
+      "header": { "rezCost": 0, "trashCost": 2 },
       "artwork": {
         "file": "data/card-assets/localized/de/art/onr_proteus_064_marcel-desoleil.png",
         "sha256": "15fc178b76ff721f2448369dd0ec8ef5cc38257280b636f20ec427a846b23846"
       },
       "existingGermanFace": {
-        "file": "data/card-assets/localized/de/rendered/full/onr_proteus_064_marcel-desoleil.png",
-        "sha256": "8fcf9ac9a4ae1ebf7e569b84a1884b7b51abb765df1bb1d69c7f4e11c71e1032"
+        "file": "data/card-assets/localized/de/rendered/full/onr_proteus_064_marcel-desoleil.webp",
+        "sha256": "a3543c5dc6ec519b296c7e083402595a3316dcf3e09c057a7e553b0d2457e403"
       },
       "en": {
-        "file": "generated-corporation-upgrades/onr_proteus_064_marcel-desoleil-en-8a1734dcacbf5339.png",
-        "sha256": "8a1734dcacbf53393b448e5f9b7f9ec478684f1854731fd5773a85f0e5fc3d73",
+        "file": "generated-corporation-upgrades/onr_proteus_064_marcel-desoleil-en-101c3c683310227c.webp",
+        "sha256": "101c3c683310227ca5a0711ee6adcbdcc5da441b7d7c81c25ee74796b1619923",
         "layout": {
           "ruleFont": 29.5,
           "titleFont": 57,
@@ -1274,33 +1061,25 @@
       "printingId": "onr_proteus_065_networked-center",
       "sourceSetId": "proteus",
       "collectorNumber": "P065",
-      "title": {
-        "en": "Networked Center",
-        "de": "Vernetzte Zentrale"
-      },
+      "title": { "en": "Networked Center", "de": "Vernetzte Zentrale" },
       "printedSpecSHA256": "69410e2bbee4a1a6285b4d519bb5e778b377eb92365a8fe10abf61cfb7861b17",
       "rulesTextSHA256": "2060338c535aabdb2fbdc44d59ab9243b304c0315bd05dc85cb63edb236dae4f",
       "subtypes": ["asset", "region"],
-      "frame": {
-        "id": "maintenance-window-upgrade-v1"
-      },
+      "frame": { "id": "maintenance-window-upgrade-v1" },
       "unique": false,
       "typeLabel": "Upgrade – Asset / Region",
-      "header": {
-        "rezCost": 4,
-        "trashCost": 3
-      },
+      "header": { "rezCost": 4, "trashCost": 3 },
       "artwork": {
         "file": "data/card-assets/localized/de/art/onr_proteus_065_networked-center.png",
         "sha256": "525ad890c6c8332dd52312fc76914c3841d3f1071c55235fb5fc09a4372928d5"
       },
       "existingGermanFace": {
-        "file": "data/card-assets/localized/de/rendered/full/onr_proteus_065_networked-center.png",
-        "sha256": "0278e2d61d6c047a7724fcbef1d659819bcca5f69e580d184d73cb548d69a825"
+        "file": "data/card-assets/localized/de/rendered/full/onr_proteus_065_networked-center.webp",
+        "sha256": "6cc8c8ce26e1d03101c2486245392043278e32de4d09db17797294ec9ccef7db"
       },
       "en": {
-        "file": "generated-corporation-upgrades/onr_proteus_065_networked-center-en-6110fc339f870baf.png",
-        "sha256": "6110fc339f870baf67167d9fbf6478072306a003c8bbbea2225b0ddf983bb20f",
+        "file": "generated-corporation-upgrades/onr_proteus_065_networked-center-en-4b0ca20ea125c9bb.webp",
+        "sha256": "4b0ca20ea125c9bb41edbdd93773eaca7bf3d25c6946dd33710042d6b26015fa",
         "layout": {
           "ruleFont": 36,
           "titleFont": 57,
@@ -1316,33 +1095,25 @@
       "printingId": "onr_proteus_066_obfuscated-fortress",
       "sourceSetId": "proteus",
       "collectorNumber": "P066",
-      "title": {
-        "en": "Obfuscated Fortress",
-        "de": "Verschleierte Festung"
-      },
+      "title": { "en": "Obfuscated Fortress", "de": "Verschleierte Festung" },
       "printedSpecSHA256": "e03afcf8d1ace1c537faa4a200135465c486408908b911033d96916f7dc76cc5",
       "rulesTextSHA256": "5999b832fc667d805f057ecd4d2108e1d8bec272f45c0a183f7fa645c5c57d5b",
       "subtypes": [],
-      "frame": {
-        "id": "maintenance-window-upgrade-v1"
-      },
+      "frame": { "id": "maintenance-window-upgrade-v1" },
       "unique": false,
       "typeLabel": "Upgrade",
-      "header": {
-        "rezCost": 4,
-        "trashCost": 0
-      },
+      "header": { "rezCost": 4, "trashCost": 0 },
       "artwork": {
         "file": "data/card-assets/localized/de/art/onr_proteus_066_obfuscated-fortress.png",
         "sha256": "fe33aef7f746471e779950f24307e5ec0ea754792a2342c8bf1ddf2bc39c2145"
       },
       "existingGermanFace": {
-        "file": "data/card-assets/localized/de/rendered/full/onr_proteus_066_obfuscated-fortress.png",
-        "sha256": "d85d4062a5f892c1a066fd21b915d26cf91eaf752493bee6be444b2f19d7a3f3"
+        "file": "data/card-assets/localized/de/rendered/full/onr_proteus_066_obfuscated-fortress.webp",
+        "sha256": "330baa41c45be92a7768e1dcb3055a38f6706e12446d9b0d0bbb52f501fcb163"
       },
       "en": {
-        "file": "generated-corporation-upgrades/onr_proteus_066_obfuscated-fortress-en-e65c7b12634fd024.png",
-        "sha256": "e65c7b12634fd024ceb00f4a41298b73785b5c98693aed389564f54ba3e6c824",
+        "file": "generated-corporation-upgrades/onr_proteus_066_obfuscated-fortress-en-483905fbd77c6e72.webp",
+        "sha256": "483905fbd77c6e72f61b688cf06b9f697b1003d57bb13151fcea1d3d70cc3f42",
         "layout": {
           "ruleFont": 29.5,
           "titleFont": 57,
@@ -1358,33 +1129,25 @@
       "printingId": "onr_proteus_067_panic-button",
       "sourceSetId": "proteus",
       "collectorNumber": "P067",
-      "title": {
-        "en": "Panic Button",
-        "de": "Alarmknopf"
-      },
+      "title": { "en": "Panic Button", "de": "Alarmknopf" },
       "printedSpecSHA256": "fd121ab269b9252bd48caaaf7a474996f81c1736b843da2bb9b1ef2a4c2e5ff3",
       "rulesTextSHA256": "1fdbdaf1eecb9ae1bf6fe60d8c5622ac9e95fec4606d5a7d7743aa9fde89339d",
       "subtypes": [],
-      "frame": {
-        "id": "maintenance-window-upgrade-v1"
-      },
+      "frame": { "id": "maintenance-window-upgrade-v1" },
       "unique": false,
       "typeLabel": "Upgrade",
-      "header": {
-        "rezCost": 1,
-        "trashCost": 4
-      },
+      "header": { "rezCost": 1, "trashCost": 4 },
       "artwork": {
         "file": "data/card-assets/localized/de/art/onr_proteus_067_panic-button.png",
         "sha256": "34874743cd99aafe577eb40c798cf37ab93ccdbe6c04f7d2ebb845188056df29"
       },
       "existingGermanFace": {
-        "file": "data/card-assets/localized/de/rendered/full/onr_proteus_067_panic-button.png",
-        "sha256": "1b8be89a749908e65f16fc9d4f1984d328348c824af86144a894b7151c757674"
+        "file": "data/card-assets/localized/de/rendered/full/onr_proteus_067_panic-button.webp",
+        "sha256": "e1ce00368faa8ec90a1cf59414d8733227d6fdf95b2ec84bc0c5e039f4d01fe7"
       },
       "en": {
-        "file": "generated-corporation-upgrades/onr_proteus_067_panic-button-en-e734aea51f9a79ca.png",
-        "sha256": "e734aea51f9a79cac4434d5f064a877273d6a99bbb7ceccf2447f5cc7a2d05fb",
+        "file": "generated-corporation-upgrades/onr_proteus_067_panic-button-en-63b0f9763f708109.webp",
+        "sha256": "63b0f9763f708109d60b9c12364da8d336edb940cd1f33b2ee584c2e250ac623",
         "layout": {
           "ruleFont": 36,
           "titleFont": 57,
@@ -1400,33 +1163,25 @@
       "printingId": "onr_proteus_069_pavit-bharat",
       "sourceSetId": "proteus",
       "collectorNumber": "P069",
-      "title": {
-        "en": "Pavit Bharat",
-        "de": "Pavit Bharat"
-      },
+      "title": { "en": "Pavit Bharat", "de": "Pavit Bharat" },
       "printedSpecSHA256": "bee8336a75f3202934bfdda62d6fb8a8617ec08b09cc1e097c11e48c3b5cef3f",
       "rulesTextSHA256": "ff136859b448994acaecbfaa899476971423ab9364373f2649400a0560d311eb",
       "subtypes": ["sysop"],
-      "frame": {
-        "id": "maintenance-window-upgrade-v1"
-      },
+      "frame": { "id": "maintenance-window-upgrade-v1" },
       "unique": false,
       "typeLabel": "Upgrade – Sysop",
-      "header": {
-        "rezCost": 2,
-        "trashCost": 0
-      },
+      "header": { "rezCost": 2, "trashCost": 0 },
       "artwork": {
         "file": "data/card-assets/localized/de/art/onr_proteus_069_pavit-bharat.png",
         "sha256": "05fd237728ba87d3462da73647a3b774f8b8720623a11a9f4910c82bfebadb00"
       },
       "existingGermanFace": {
-        "file": "data/card-assets/localized/de/rendered/full/onr_proteus_069_pavit-bharat.png",
-        "sha256": "4a67326c1ed60e62a6590dd2cbadf98a05f5ad44589b4f0d297a659a07351c22"
+        "file": "data/card-assets/localized/de/rendered/full/onr_proteus_069_pavit-bharat.webp",
+        "sha256": "09c459e5661c84643edb0523a9b110bef939fe92f5dfd6dfcb09ce5676a2911a"
       },
       "en": {
-        "file": "generated-corporation-upgrades/onr_proteus_069_pavit-bharat-en-f361b08519fd5bfb.png",
-        "sha256": "f361b08519fd5bfbcc5289b2865959e64f2f3da566ba3eb98086642933dc39e8",
+        "file": "generated-corporation-upgrades/onr_proteus_069_pavit-bharat-en-5cfc4319e665a8ef.webp",
+        "sha256": "5cfc4319e665a8ef3e0071d07b49e0c6c38af8a56cdf81edc814a05793333acc",
         "layout": {
           "ruleFont": 31,
           "titleFont": 57,
@@ -1442,33 +1197,25 @@
       "printingId": "onr_proteus_070_rasmin-bridger",
       "sourceSetId": "proteus",
       "collectorNumber": "P070",
-      "title": {
-        "en": "Rasmin Bridger",
-        "de": "Rasmin Bridger"
-      },
+      "title": { "en": "Rasmin Bridger", "de": "Rasmin Bridger" },
       "printedSpecSHA256": "9db9270d05d1497c149887384ee70eea9c3d04b51560a9d071bf98f7f5738264",
       "rulesTextSHA256": "6fa592ba40fbc61bcdfdea134a04be0a8bdf17fae49ccc7ad7360b6ee8de0449",
       "subtypes": ["sysop"],
-      "frame": {
-        "id": "maintenance-window-upgrade-v1"
-      },
+      "frame": { "id": "maintenance-window-upgrade-v1" },
       "unique": false,
       "typeLabel": "Upgrade – Sysop",
-      "header": {
-        "rezCost": 4,
-        "trashCost": 2
-      },
+      "header": { "rezCost": 4, "trashCost": 2 },
       "artwork": {
         "file": "data/card-assets/localized/de/art/onr_proteus_070_rasmin-bridger.png",
         "sha256": "656c7ecb139c35b54dc2f0810a1c3a6cb943ad86f47235c35059c5018c48c3ce"
       },
       "existingGermanFace": {
-        "file": "data/card-assets/localized/de/rendered/full/onr_proteus_070_rasmin-bridger.png",
-        "sha256": "886b4146e217964d72bff8dbfbda149b43b083c86cd8a2f34436a81a6f75f278"
+        "file": "data/card-assets/localized/de/rendered/full/onr_proteus_070_rasmin-bridger.webp",
+        "sha256": "22dad10ab715abffea34684a3f1ecc74e07c8cbc248c18cc23cca377a356f685"
       },
       "en": {
-        "file": "generated-corporation-upgrades/onr_proteus_070_rasmin-bridger-en-5cc62ccf1e900b01.png",
-        "sha256": "5cc62ccf1e900b01ef0e601a5fe961f01dbbf2112de184fa4ac9cad7a2e99b87",
+        "file": "generated-corporation-upgrades/onr_proteus_070_rasmin-bridger-en-0d3070029e769b11.webp",
+        "sha256": "0d3070029e769b118553a3e3e707844b33cfbe4a06db0422bfc25d84b775dcc3",
         "layout": {
           "ruleFont": 36,
           "titleFont": 57,
@@ -1484,33 +1231,25 @@
       "printingId": "onr_proteus_071_raymond-ellison",
       "sourceSetId": "proteus",
       "collectorNumber": "P071",
-      "title": {
-        "en": "Raymond Ellison",
-        "de": "Raymond Ellison"
-      },
+      "title": { "en": "Raymond Ellison", "de": "Raymond Ellison" },
       "printedSpecSHA256": "ec323768f8f17edabc012206bb181bccba9a942085afc39c58f94b7bdfc1a30d",
       "rulesTextSHA256": "b5075c1b61ec1b182c798b92c7678ab46d2e9ad283bded77082697ee5491d76e",
       "subtypes": ["sysop"],
-      "frame": {
-        "id": "maintenance-window-upgrade-v1"
-      },
+      "frame": { "id": "maintenance-window-upgrade-v1" },
       "unique": false,
       "typeLabel": "Upgrade – Sysop",
-      "header": {
-        "rezCost": 0,
-        "trashCost": 2
-      },
+      "header": { "rezCost": 0, "trashCost": 2 },
       "artwork": {
         "file": "data/card-assets/localized/de/art/onr_proteus_071_raymond-ellison.png",
         "sha256": "68c6fe892f6c69bc4dfc104800af09847fca42a1a94558932c8ebf343483e0ef"
       },
       "existingGermanFace": {
-        "file": "data/card-assets/localized/de/rendered/full/onr_proteus_071_raymond-ellison.png",
-        "sha256": "44f1a63ae6ab23649c09b0ed826dcd46484933ce05f470f61c3b31ad32d3654f"
+        "file": "data/card-assets/localized/de/rendered/full/onr_proteus_071_raymond-ellison.webp",
+        "sha256": "66053fcdd2e94108da9d342bf5b716b88c37e8e56b96e59ee43aaad3d1eca937"
       },
       "en": {
-        "file": "generated-corporation-upgrades/onr_proteus_071_raymond-ellison-en-9e49add6b953ad85.png",
-        "sha256": "9e49add6b953ad859e1fb00f880ed28dc71b726d7ea6022a9ade954eed9c107c",
+        "file": "generated-corporation-upgrades/onr_proteus_071_raymond-ellison-en-df3420666b5b9b78.webp",
+        "sha256": "df3420666b5b9b78fb1bf326b9f1be1159a013d805ddb6c8604fa6c31e39d4c5",
         "layout": {
           "ruleFont": 28.5,
           "titleFont": 57,
@@ -1526,33 +1265,25 @@
       "printingId": "onr_proteus_072_research-bunker",
       "sourceSetId": "proteus",
       "collectorNumber": "P072",
-      "title": {
-        "en": "Research Bunker",
-        "de": "Forschungsbunker"
-      },
+      "title": { "en": "Research Bunker", "de": "Forschungsbunker" },
       "printedSpecSHA256": "864ab073f528e63d693eb0cf6da7b68a67437ddc72eb290e59c1b4653a53bd54",
       "rulesTextSHA256": "3eebcc2808d18434f7e742fc48d3c1f51be5d101a85709d927f47c04b174f1b7",
       "subtypes": ["asset", "region"],
-      "frame": {
-        "id": "maintenance-window-upgrade-v1"
-      },
+      "frame": { "id": "maintenance-window-upgrade-v1" },
       "unique": false,
       "typeLabel": "Upgrade – Asset / Region",
-      "header": {
-        "rezCost": 4,
-        "trashCost": 3
-      },
+      "header": { "rezCost": 4, "trashCost": 3 },
       "artwork": {
         "file": "data/card-assets/localized/de/art/onr_proteus_072_research-bunker.png",
         "sha256": "8ce7e0d2fafd19fde518a509a96b7aface449ff4562d81840c3a019d610cdb8c"
       },
       "existingGermanFace": {
-        "file": "data/card-assets/localized/de/rendered/full/onr_proteus_072_research-bunker.png",
-        "sha256": "f23a3aab6eeec92c26223b660e08e57961f6f3f863d57da4466eb000ec0b804a"
+        "file": "data/card-assets/localized/de/rendered/full/onr_proteus_072_research-bunker.webp",
+        "sha256": "860e2a508d0c34da7d1fb41dde8ddbb6d2cbc92a43b2b9ac9ef838ae87bacd53"
       },
       "en": {
-        "file": "generated-corporation-upgrades/onr_proteus_072_research-bunker-en-36164ff15f3483b2.png",
-        "sha256": "36164ff15f3483b2ba082bc5b45aaa4ed2824b5299c03aeee0c4d74332899ccd",
+        "file": "generated-corporation-upgrades/onr_proteus_072_research-bunker-en-ec81a56e906f4f1e.webp",
+        "sha256": "ec81a56e906f4f1e1f2ded52ca6ce19a3cb0dc22629b32c2c768e8e7cc6a3464",
         "layout": {
           "ruleFont": 36,
           "titleFont": 57,
@@ -1568,33 +1299,25 @@
       "printingId": "onr_proteus_073_simon-francisco",
       "sourceSetId": "proteus",
       "collectorNumber": "P073",
-      "title": {
-        "en": "Simon Francisco",
-        "de": "Simon Francisco"
-      },
+      "title": { "en": "Simon Francisco", "de": "Simon Francisco" },
       "printedSpecSHA256": "6fd2c36c78728f5d2f2c48333b33d8c0559f6826b610c23bc0b571096b0805ce",
       "rulesTextSHA256": "ae215c8363eab974a6568e9fdec86525c067d771f8e1286f64a6312b3d4e3c4b",
       "subtypes": ["sysop"],
-      "frame": {
-        "id": "maintenance-window-upgrade-v1"
-      },
+      "frame": { "id": "maintenance-window-upgrade-v1" },
       "unique": false,
       "typeLabel": "Upgrade – Sysop",
-      "header": {
-        "rezCost": 3,
-        "trashCost": 3
-      },
+      "header": { "rezCost": 3, "trashCost": 3 },
       "artwork": {
         "file": "data/card-assets/localized/de/art/onr_proteus_073_simon-francisco.png",
         "sha256": "4f7bf027fda296b4b9d5401f9376ddc7b3b9199034a33e3d96e5fb33ed3b4de0"
       },
       "existingGermanFace": {
-        "file": "data/card-assets/localized/de/rendered/full/onr_proteus_073_simon-francisco.png",
-        "sha256": "8398a9ef6911135a803d033e0d4c802bff0c5c0e4e790655eff3fc470bed388d"
+        "file": "data/card-assets/localized/de/rendered/full/onr_proteus_073_simon-francisco.webp",
+        "sha256": "e4bca1c6578bba239bb8937f6538708bb5223db8a8e75e83175ac6146b7e4a9e"
       },
       "en": {
-        "file": "generated-corporation-upgrades/onr_proteus_073_simon-francisco-en-1c548e4ca88fd553.png",
-        "sha256": "1c548e4ca88fd5532b7df7e0dcc70a005ffe937dde739765bc85d5cae139d1ab",
+        "file": "generated-corporation-upgrades/onr_proteus_073_simon-francisco-en-9db7c741d5028039.webp",
+        "sha256": "9db7c741d50280398dedd55d92a059614ec53cb18b715bb713db03a8439d758e",
         "layout": {
           "ruleFont": 36,
           "titleFont": 57,
@@ -1610,33 +1333,25 @@
       "printingId": "onr_proteus_077_weapons-depot",
       "sourceSetId": "proteus",
       "collectorNumber": "P077",
-      "title": {
-        "en": "Weapons Depot",
-        "de": "Waffendepot"
-      },
+      "title": { "en": "Weapons Depot", "de": "Waffendepot" },
       "printedSpecSHA256": "f613959b4541aa331fdeb37edfd1dfb5bdc419932639ed3ef00d4cf0ba3dd743",
       "rulesTextSHA256": "5afb019cef5f0d3e3dc1cbfe7ce1f8d28dd1ccef62767c65e0d9519aa9d3e8f4",
       "subtypes": ["asset", "region"],
-      "frame": {
-        "id": "maintenance-window-upgrade-v1"
-      },
+      "frame": { "id": "maintenance-window-upgrade-v1" },
       "unique": false,
       "typeLabel": "Upgrade – Asset / Region",
-      "header": {
-        "rezCost": 4,
-        "trashCost": 3
-      },
+      "header": { "rezCost": 4, "trashCost": 3 },
       "artwork": {
         "file": "data/card-assets/localized/de/art/onr_proteus_077_weapons-depot.png",
         "sha256": "70daa7ce6fa031e69429c87435bae52cbf92a059dd4695b4ff045085ce1bfe64"
       },
       "existingGermanFace": {
-        "file": "data/card-assets/localized/de/rendered/full/onr_proteus_077_weapons-depot.png",
-        "sha256": "37cf1e87e950a4a66aea649feb446cc4894a5c429a49c79125fc04caae31fb39"
+        "file": "data/card-assets/localized/de/rendered/full/onr_proteus_077_weapons-depot.webp",
+        "sha256": "9b23035d6cec9742974a3da625024cb3886423cbb7fcd8a17c513e8a86f9ef97"
       },
       "en": {
-        "file": "generated-corporation-upgrades/onr_proteus_077_weapons-depot-en-431be2f6a2c26d3c.png",
-        "sha256": "431be2f6a2c26d3cdf15b22bd2c477a7eb74ab97866e7759ab50c312d832580f",
+        "file": "generated-corporation-upgrades/onr_proteus_077_weapons-depot-en-bf0e6f9657a33b9c.webp",
+        "sha256": "bf0e6f9657a33b9ce29058aad1e0af98875a0b0882339d1dbdda39fe47f8b3ed",
         "layout": {
           "ruleFont": 36,
           "titleFont": 57,
@@ -1652,33 +1367,25 @@
       "printingId": "onr_classic_020_london-city-grid",
       "sourceSetId": "classic",
       "collectorNumber": "C020",
-      "title": {
-        "en": "London City Grid",
-        "de": "Stadtnetz London"
-      },
+      "title": { "en": "London City Grid", "de": "Stadtnetz London" },
       "printedSpecSHA256": "10e6e932ce66e85f211351d7e46170d9d06711aefc467476b92482dd05b395c2",
       "rulesTextSHA256": "7a3e20a2b07d5e4b832e3c8ab822b60f2e95a7d4790f416ae703dd3d4a0be502",
       "subtypes": ["region"],
-      "frame": {
-        "id": "maintenance-window-upgrade-v1"
-      },
+      "frame": { "id": "maintenance-window-upgrade-v1" },
       "unique": false,
       "typeLabel": "Upgrade – Region",
-      "header": {
-        "rezCost": 3,
-        "trashCost": 6
-      },
+      "header": { "rezCost": 3, "trashCost": 6 },
       "artwork": {
         "file": "data/card-assets/localized/de/art/onr_classic_020_london-city-grid.png",
         "sha256": "51bcdf3b2f9f26820e6219095cc1f00f31451d3ede28d8aa98cce93c4918df9f"
       },
       "existingGermanFace": {
-        "file": "data/card-assets/localized/de/rendered/full/onr_classic_020_london-city-grid.png",
-        "sha256": "33d8a0201c2d4a3216f557833018d6744221ab68a6dfa0282886133be753a57e"
+        "file": "data/card-assets/localized/de/rendered/full/onr_classic_020_london-city-grid.webp",
+        "sha256": "9d11b04a1b82a5b323811e7da827368e7eaa60db78b031d0bf16fd3b529ef4f1"
       },
       "en": {
-        "file": "generated-corporation-upgrades/onr_classic_020_london-city-grid-en-b1ad0c68229259e4.png",
-        "sha256": "b1ad0c68229259e4bbbb53ff144366f73f35b0b09b60c7252e8f3e0cfe8656ed",
+        "file": "generated-corporation-upgrades/onr_classic_020_london-city-grid-en-396d300ea45607c2.webp",
+        "sha256": "396d300ea45607c275ed92ed2c4f56a339b2888bff126993d2f1d7ce381cb3f0",
         "layout": {
           "ruleFont": 32,
           "titleFont": 57,
@@ -1694,33 +1401,25 @@
       "printingId": "onr_classic_022_self-destruct",
       "sourceSetId": "classic",
       "collectorNumber": "C022",
-      "title": {
-        "en": "Self-Destruct",
-        "de": "Selbstzerstörung"
-      },
+      "title": { "en": "Self-Destruct", "de": "Selbstzerstörung" },
       "printedSpecSHA256": "65f9546410c22da48bb391144e87126be4e36b4c95a236ca2bf7f343f751bf07",
       "rulesTextSHA256": "eb1d55c2d1b7533ddb31df6f153480eb267974092421987cd32a4b86dd55fa93",
       "subtypes": ["ambush"],
-      "frame": {
-        "id": "maintenance-window-upgrade-v1"
-      },
+      "frame": { "id": "maintenance-window-upgrade-v1" },
       "unique": false,
       "typeLabel": "Upgrade – Ambush",
-      "header": {
-        "rezCost": 2,
-        "trashCost": 0
-      },
+      "header": { "rezCost": 2, "trashCost": 0 },
       "artwork": {
         "file": "data/card-assets/localized/de/art/onr_classic_022_self-destruct.png",
         "sha256": "3b5dbf6b7886a0e1a8d7256575ce71b686f3afda5a713457f47e679350c0d053"
       },
       "existingGermanFace": {
-        "file": "data/card-assets/localized/de/rendered/full/onr_classic_022_self-destruct.png",
-        "sha256": "324e9c2a289313fcf46b128c5029ce6735ce62e4108a89c61321c26c7a60eb9a"
+        "file": "data/card-assets/localized/de/rendered/full/onr_classic_022_self-destruct.webp",
+        "sha256": "23e8dcab17cd4b40bfe480c8bab55521301eb3de244da790fff2759488f3e9ae"
       },
       "en": {
-        "file": "generated-corporation-upgrades/onr_classic_022_self-destruct-en-d870dfda328d57f2.png",
-        "sha256": "d870dfda328d57f226e4ef255b6887cd4e1b3afedd17825746eee5616b3b3e82",
+        "file": "generated-corporation-upgrades/onr_classic_022_self-destruct-en-b3867fe953ac5fec.webp",
+        "sha256": "b3867fe953ac5fecbcc6dc2370b2b5fdea09d25ac68f265bd203d6fb2de9b8be",
         "layout": {
           "ruleFont": 31.5,
           "titleFont": 57,
@@ -1736,33 +1435,25 @@
       "printingId": "onr_classic_023_shock-treatment",
       "sourceSetId": "classic",
       "collectorNumber": "C023",
-      "title": {
-        "en": "Shock Treatment",
-        "de": "Schocktherapie"
-      },
+      "title": { "en": "Shock Treatment", "de": "Schocktherapie" },
       "printedSpecSHA256": "1636f98ca44b9398d794271889e4777c153b8e316ed35d729bce3b9f0cc44b1b",
       "rulesTextSHA256": "ad55d9d65359e9fdc15842f465bddea7811fb8decfc99abbc38d59d19d44c74f",
       "subtypes": ["ambush"],
-      "frame": {
-        "id": "maintenance-window-upgrade-v1"
-      },
+      "frame": { "id": "maintenance-window-upgrade-v1" },
       "unique": false,
       "typeLabel": "Upgrade – Ambush",
-      "header": {
-        "rezCost": 2,
-        "trashCost": 5
-      },
+      "header": { "rezCost": 2, "trashCost": 5 },
       "artwork": {
         "file": "data/card-assets/localized/de/art/onr_classic_023_shock-treatment.png",
         "sha256": "9b3b164bc85bcb4bb623127596286376d6519afcbe300197ed4de9ef91f982dc"
       },
       "existingGermanFace": {
-        "file": "data/card-assets/localized/de/rendered/full/onr_classic_023_shock-treatment.png",
-        "sha256": "94976668b5c3d0d3241e885293bc636a18a380942488620c5d5bc90c86dbacd8"
+        "file": "data/card-assets/localized/de/rendered/full/onr_classic_023_shock-treatment.webp",
+        "sha256": "c498f5245e50a51781d4250378d59b7cb28f1c7bab1f886ac5ee08b362ff4e26"
       },
       "en": {
-        "file": "generated-corporation-upgrades/onr_classic_023_shock-treatment-en-511a391fd20ec757.png",
-        "sha256": "511a391fd20ec75714e586c3785677ad91a13a179d147fb2ad7b391066b09040",
+        "file": "generated-corporation-upgrades/onr_classic_023_shock-treatment-en-3ea62106240b4c23.webp",
+        "sha256": "3ea62106240b4c2310a8e8e1d3c545061d612f31ffa6dc738e277deeadeef018",
         "layout": {
           "ruleFont": 36,
           "titleFont": 57,
@@ -1778,33 +1469,25 @@
       "printingId": "onr_classic_024_sterdroid",
       "sourceSetId": "classic",
       "collectorNumber": "C024",
-      "title": {
-        "en": "Sterdroid",
-        "de": "Sterdroid"
-      },
+      "title": { "en": "Sterdroid", "de": "Sterdroid" },
       "printedSpecSHA256": "fc930eba1c87098452db96dae8bd3012b462e4d476b050195a420b01b42ec32c",
       "rulesTextSHA256": "8a9d3be5eef4ec40dbecd339b0970a8512936d9435cc278e292c46fc1cdfa5c6",
       "subtypes": [],
-      "frame": {
-        "id": "maintenance-window-upgrade-v1"
-      },
+      "frame": { "id": "maintenance-window-upgrade-v1" },
       "unique": false,
       "typeLabel": "Upgrade",
-      "header": {
-        "rezCost": 0,
-        "trashCost": 0
-      },
+      "header": { "rezCost": 0, "trashCost": 0 },
       "artwork": {
         "file": "data/card-assets/localized/de/art/onr_classic_024_sterdroid.png",
         "sha256": "2b7a8adce2f04e91918bcf0b1ea37274df987dcafd70ca242eef198b95a16f73"
       },
       "existingGermanFace": {
-        "file": "data/card-assets/localized/de/rendered/full/onr_classic_024_sterdroid.png",
-        "sha256": "b380a2fbe5da915f33bf41081d60013fe1abf7a458769119de16dc2b841f3372"
+        "file": "data/card-assets/localized/de/rendered/full/onr_classic_024_sterdroid.webp",
+        "sha256": "f2e69c9f74e73fd61b7de892ef99be6672a04e6339d6be344702ff168308ecca"
       },
       "en": {
-        "file": "generated-corporation-upgrades/onr_classic_024_sterdroid-en-7a1a82adabfabb05.png",
-        "sha256": "7a1a82adabfabb0501bd0f0e2976bede1e666ae7d5c5fbee60cb12df35771e25",
+        "file": "generated-corporation-upgrades/onr_classic_024_sterdroid-en-00322837c5276e33.webp",
+        "sha256": "00322837c5276e33479e9b16016056495786d5825807caea27c8751626fb8868",
         "layout": {
           "ruleFont": 36,
           "titleFont": 57,
@@ -1820,33 +1503,25 @@
       "printingId": "onr_classic_026_street-enforcer",
       "sourceSetId": "classic",
       "collectorNumber": "C026",
-      "title": {
-        "en": "Street Enforcer",
-        "de": "Straßen-Vollstrecker"
-      },
+      "title": { "en": "Street Enforcer", "de": "Straßen-Vollstrecker" },
       "printedSpecSHA256": "c73c34261578f8ef32a87051f41f19c080c4c3ac1e1c64b9d2f8d1777f03ec53",
       "rulesTextSHA256": "522cebe82978795e17d0b7344197fd7f47c5559470cd2958f8cc4fb2ffcfc062",
       "subtypes": ["sysop"],
-      "frame": {
-        "id": "maintenance-window-upgrade-v1"
-      },
+      "frame": { "id": "maintenance-window-upgrade-v1" },
       "unique": false,
       "typeLabel": "Upgrade – Sysop",
-      "header": {
-        "rezCost": 1,
-        "trashCost": 3
-      },
+      "header": { "rezCost": 1, "trashCost": 3 },
       "artwork": {
         "file": "data/card-assets/localized/de/art/onr_classic_026_street-enforcer.png",
         "sha256": "3cc7fcefead67ab576be8d9c9f12d6fe22647f4a1bdd83e4f7ac9b6e2e5b07f3"
       },
       "existingGermanFace": {
-        "file": "data/card-assets/localized/de/rendered/full/onr_classic_026_street-enforcer.png",
-        "sha256": "fb0fa229c7dbf88403919f529e810341f57cc9716a80f82adc0af6999f6f5a58"
+        "file": "data/card-assets/localized/de/rendered/full/onr_classic_026_street-enforcer.webp",
+        "sha256": "e1728f7619263cf375ca93f3e2225ae92f55c330d5ca226f4521f1f880974011"
       },
       "en": {
-        "file": "generated-corporation-upgrades/onr_classic_026_street-enforcer-en-a3c88a4308fce0b1.png",
-        "sha256": "a3c88a4308fce0b1a6d70180bd6f7217f1aad67eaee8514aba3067b801c53e92",
+        "file": "generated-corporation-upgrades/onr_classic_026_street-enforcer-en-c3afbf18e6a168e1.webp",
+        "sha256": "c3afbf18e6a168e1b80c7929857d0f97df3c61200ff6ad8a96067876baae9191",
         "layout": {
           "ruleFont": 36,
           "titleFont": 57,

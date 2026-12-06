@@ -1004,7 +1004,7 @@ describe("localized action presentation", () => {
   });
 
   it.each([
-    ["de", "Keine passende Base-Link-Karte", "nur 0 Credits bieten"],
+    ["de", "Keine passende Basis-Link-Karte", "nur 0 Credits bieten"],
     ["en", "No suitable Base Link card", "only bid 0 credits"],
     ["fr", "Aucune carte de liaison de base", "miser que 0 crédit"],
   ])("explains the Classic zero-only bid in %s", (locale, reason, limit) => {
@@ -1176,7 +1176,7 @@ describe("localized action presentation", () => {
         visibility: "public",
       };
       expect(choicePromptPresentationLabel(choice, locale)).toContain(
-        "The Shell Traders",
+        locale === "de" ? "Die Muschelhändler" : "The Shell Traders",
       );
       expect(
         choiceOptionPresentationLabel(choice, choice.options[1]!, locale),
@@ -2287,6 +2287,7 @@ describe("V1.0.5 action board UI helpers", () => {
     expect(iceModifierBadgesForServer(server)).toEqual([
       {
         key: "tesseract-additional-subroutine",
+        sourceDefinitionId: 582,
         shortLabel: "+Sub",
         ariaLabel:
           "Tesseract Fort Construction: zusätzliche Subroutine auf diesem ICE",

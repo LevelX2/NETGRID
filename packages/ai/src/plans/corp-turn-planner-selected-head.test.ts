@@ -1,11 +1,7 @@
 import type { CorpPlanDomain } from "./corp-tactical-plan-contracts";
-import { getLegalActions, hashGameState } from "@netgrid/engine";
-import { describe, expect, it } from "vitest";
-
-import fundedRdLayerJson from "../../../../data/scenarios/ai-decision-checkpoints/cp-e6aca-08-avoid-unfunded-rd-overstack-d110.json";
-import type { AiDecisionCheckpointV1 } from "../evaluation/decision-checkpoints/checkpoint-types";
-import { runAiDecisionCheckpoint } from "../evaluation/decision-checkpoints/checkpoint-runner";
-import { residentPlanPortfolioSnapshot } from "./resident-plan-portfolio-memory";
+import { afterEach, describe, expect, it } from "vitest";
+import { agendaRiskFixture } from "../corp/score/agenda-risk.native.test-support";
+import { residentPlanPortfolioSnapshot, resetResidentPlanPortfolioMemory } from "./resident-plan-portfolio-memory";
 import {
   corpPlanProgressRoots,
   corpDefensePlanningLineMatchesRoute,
@@ -17,6 +13,8 @@ import type { CorpAgendaTurnPlanningSlice } from "../corp/score/corp-agenda-turn
 
 import type { TurnPlanningHeadCandidate } from "./turn-planning-contracts";
 import { planningHeadMatchesCommittedPhaseRoot } from "./corp-turn-planner-cutover";
+
+afterEach(resetResidentPlanPortfolioMemory);
 
 describe("Corp TurnPlanner selected-head binding", () => {
   it("keeps a full-turn draw-saving purge ahead of other P2 heads", () => {
@@ -197,7 +195,7 @@ describe("Corp TurnPlanner selected-head binding", () => {
     },
   );
 
-  it("keeps an urgent same-turn score head inside its exact agenda root", () => {
+  it.each(["same_turn_closeout", "current_turn_budget"] as const)("keeps an urgent %s head inside its exact agenda root", (binding) => {
     const scoreRoot = "pchlqdcyntxk1pahj3fn7cxz3n";
     const scoreHead = {
       rootPlanInstanceId: scoreRoot,
@@ -205,6 +203,9 @@ describe("Corp TurnPlanner selected-head binding", () => {
       moduleId: "corp.score_agenda" as const,
       executorPlanInstanceId: scoreRoot,
       priorityClass: "P3" as const,
+      scoreWindow: binding === "same_turn_closeout"
+        ? "same_turn_closeout" as const : "after_runner_response" as const,
+      ...(binding === "current_turn_budget" ? { ownsCurrentTurnScoreBudget: true as const } : {}),
       nextMilestoneId: "advance_score_agenda",
     };
 
@@ -315,28 +316,14 @@ describe("Corp TurnPlanner selected-head binding", () => {
   });
 
   it("keeps the native module's selected current head bound through commitment and lease", () => {
-    const checkpoint = structuredClone(
-      fundedRdLayerJson,
-    ) as unknown as AiDecisionCheckpointV1;
-    checkpoint.source.kind = "synthetic_companion";
-    checkpoint.engine.testOnlyGameState.corp.credits = 20;
-    checkpoint.engine.stateHash = hashGameState(
-      checkpoint.engine.testOnlyGameState,
-    );
-    checkpoint.expectation = {
-      // This is a commitment/lease identity control. Which independently
-      // useful native module wins the broad authored position is not its API.
-      acceptableActions: getLegalActions(
-        checkpoint.engine.testOnlyGameState,
-        "corp",
-      ).map((action) => ({ actionId: action.actionId })),
-    };
-    const result = runAiDecisionCheckpoint(checkpoint);
+    const game = agendaRiskFixture({ name: "selected-head-native-binding", credits: 20, handIceCount: 0 });
+    game.installIce();
+    const result = game.decide();
     const planning =
       result.decision?.decisionDebug?.planFirstDecision?.turnPlanning;
     const portfolio = residentPlanPortfolioSnapshot(result.input);
 
-    expect(result.ok, result.message).toBe(true);
+    expect(result.decision.fallbackUsed).toBe(false);
     const actionId = result.decision!.actionId!;
     const root =
       result.decision!.decisionDebug!.planFirstDecision!.rootPlanInstanceId;

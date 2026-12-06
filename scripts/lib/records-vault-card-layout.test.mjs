@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { test } from "node:test";
 import { chromium } from "@playwright/test";
-import { readPrintedCardSpecBinding } from "../../tools/set-design-studio/src/reference-cards.ts";
+import { readPrintedCardSpecBinding } from "../../studio/app/src/reference-cards.ts";
 import {
   geometry,
   templateCard,

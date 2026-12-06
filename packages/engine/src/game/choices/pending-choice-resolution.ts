@@ -2,7 +2,10 @@ import {
   NORMAL_ADVANCE_REWARD_SOURCE,
   resolveNormalAdvanceReward,
 } from "../turn/normal-advance-rewards";
-import { isEncounterAugmentationSource, resolveEncounterAugmentation } from "../run/encounter-augmentation";
+import {
+  isEncounterAugmentationSource,
+  resolveEncounterAugmentation,
+} from "../run/encounter-augmentation";
 import { resolveRunnerRunStartExposureChoice } from "../run/run-start-exposure";
 import type {
   CardCreditGainContinuation,
@@ -20,6 +23,7 @@ import {
 } from "./pending-choice-damage";
 import { dispatchPendingChoiceToDomains } from "./pending-choice-domain-dispatch";
 import { resumeTagAvoidanceDraws } from "../damage/prevention-window";
+import { resumeTagDamageReactions } from "../damage/damage-core";
 export type { PendingChoiceResolutionHost } from "./pending-choice-resolution-host";
 
 export function resolvePendingChoice(
@@ -28,10 +32,16 @@ export function resolvePendingChoice(
   playerAction: PlayerAction,
 ): void {
   resolvePendingChoiceDomain(host, legalAction, playerAction);
-  while (!host.state.pendingChoice && !host.state.eventModificationWindow) {
+  while (
+    !host.state.winner &&
+    !host.state.pendingChoice &&
+    !host.state.eventModificationWindow
+  ) {
     const frame = host.state.tagAvoidanceDrawFrames?.at(-1),
       tag = host.state.pendingAddTagContinuation;
     resumeTagAvoidanceDraws(host.state, legalAction);
+    if (resumeTagDamageReactions(host.state, legalAction) || host.state.winner)
+      break;
     if (
       !host.state.pendingChoice &&
       !host.state.eventModificationWindow &&
@@ -63,6 +73,18 @@ function resolvePendingChoiceDomain(
     resolveRunnerRunStartExposureChoice(state, legalAction, playerAction);
     return;
   }
+  if (state.pendingChoice?.source === "corp_start.hosted_credit_withdrawal") {
+    if (!host.cardImplementation.resolveHostedCreditWithdrawal)
+      throw Error("hosted_credit_withdrawal_owner_missing");
+    host.cardImplementation.resolveHostedCreditWithdrawal(
+      state,
+      legalAction,
+      playerAction,
+    );
+    if (!state.pendingChoice)
+      host.turn.resumeCorpStartOfTurnOrdering(state, legalAction);
+    return;
+  }
   const choiceId = String(legalAction.payload?.choiceId ?? "");
   if (!state.pendingChoice || state.pendingChoice.choiceId !== choiceId)
     throw new Error("Diese Choice ist nicht offen.");
@@ -86,9 +108,7 @@ function resolvePendingChoiceDomain(
     );
     return;
   }
-  if (
-    isEncounterAugmentationSource(state.pendingChoice.source)
-  ) {
+  if (isEncounterAugmentationSource(state.pendingChoice.source)) {
     resolveEncounterAugmentation(state, legalAction, playerAction);
     return;
   }
@@ -98,6 +118,12 @@ function resolvePendingChoiceDomain(
     host.corp.resolveRezSubtypeChoice(state, legalAction, playerAction);
     return;
   }
+  if (state.pendingChoice.source === "successful_run.tag_toll") {
+    if (!host.run.resolveSuccessfulRunTagToll)
+      throw new MissingChoiceResolverError(state.pendingChoice.source);
+    host.run.resolveSuccessfulRunTagToll(state, legalAction, playerAction);
+    return;
+  }
   if (state.pendingChoice.source === "successful_run.corp_root_to_hq") {
     if (!host.hiddenZone.resolveCorpRootToHq)
       throw new MissingChoiceResolverError(state.pendingChoice.source);
@@ -105,7 +131,8 @@ function resolvePendingChoiceDomain(
     return;
   }
   if (state.pendingChoice.source === "corp.install_hq_upgrades_same_fort") {
-    if (!host.hiddenZone.resolveHqUpgradeInstall) throw Error("hq_upgrade_install_choice_owner_missing");
+    if (!host.hiddenZone.resolveHqUpgradeInstall)
+      throw Error("hq_upgrade_install_choice_owner_missing");
     host.hiddenZone.resolveHqUpgradeInstall(state, legalAction, playerAction);
     return;
   }

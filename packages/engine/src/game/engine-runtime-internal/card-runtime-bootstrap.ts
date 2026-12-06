@@ -721,6 +721,17 @@ export function configureCardRuntimeBootstrap() {
           ),
         trashCorpInstalledCardsInSourceServer:
           runtimePorts.trashCorpInstalledCardsInScoredSourceServer,
+        resolveInstalledCostCleanup: (state, action, optionId) =>
+          runtimePorts.resolveFortCapacityCleanupChoice(state, action, {
+            matchId: state.matchId,
+            side: "corp",
+            actionId: action.actionId,
+            clientKnownStateVersion: state.stateVersion,
+            selectedChoices: {
+              choiceId: state.pendingChoice!.choiceId,
+              selectedOptionIds: [optionId],
+            },
+          }),
         trashCorpInstalledCardToArchives: (
           state,
           legalAction,

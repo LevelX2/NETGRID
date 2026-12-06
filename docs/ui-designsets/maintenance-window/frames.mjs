@@ -97,6 +97,11 @@ export function normalCardGeometry(cardDefinitionId, family, iceKind = "wall") {
     if (family !== "node") throw new Error("Prototype Works requires the Node frame.");
     result.rules.fontFamily = '"Arial Narrow",Arial,sans-serif';
   }
+  // Direction-Finding Hub retains its approved text at a readable size.
+  if (cardDefinitionId === 726) {
+    if (family !== "node") throw new Error("Direction-Finding Hub requires the Node frame.");
+    result.rules.fontFamily = '"Arial Narrow",Arial,sans-serif';
+  }
   // Approved DE/EN Priority Relay print: compact type, full-size illustration.
   if (cardDefinitionId === 671) {
     if (family !== "node") throw new Error("Priority Relay requires the Node frame.");

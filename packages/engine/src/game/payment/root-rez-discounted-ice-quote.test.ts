@@ -1,22 +1,33 @@
+import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import type { GameState } from "@netgrid/shared";
-import { getLegalActions, hashGameState } from "../../index";
+import { getLegalActions, hashGameState, validateGameState } from "../../index";
 import { quoteCorpRootRezDiscountedIce } from "./root-rez-discounted-ice-quote";
 
-function original() {
+function current() {
   const { state } = JSON.parse(
     readFileSync(
       new URL(
-        "../../../../../data/scenarios/ai-decision-checkpoints/cp-meta557-root-discount-original.json",
+        "../../../../../data/scenarios/ai-decision-checkpoints/meta557-root-discount.model.json",
         import.meta.url,
       ),
       "utf8",
     ),
   ) as { state: GameState };
+  expect(validateGameState(state)).toEqual({ ok: true, errors: [] });
+  const before = hashGameState(state);
   const root = getLegalActions(state, "corp").find(
     (a) => a.type === "rez_card",
-  )!;
+  );
+  assert.ok(root);
+  expect(quoteCorpRootRezDiscountedIce(state, root)).toMatchObject({
+    ordinaryCredits: 7,
+    discountedCredits: 3,
+    sourceCardInstanceId: root.source,
+    targetIceInstanceId: state.run?.approachedIceId,
+  });
+  expect(hashGameState(state)).toBe(before);
   return { state, root };
 }
 
@@ -33,7 +44,7 @@ describe("current pure root-rez discounted ICE quote boundaries", () => {
     "variable",
     "stale",
   ])("does not certify unsupported preparation: %s", (kind) => {
-    const { state, root } = original();
+    const { state, root } = current();
     const source = state.cardInstances[root.source!]!;
     const ice = state.cardInstances[state.run!.approachedIceId!]!;
     if (kind === "paid_source") root.costs = [{ credits: 1 }];

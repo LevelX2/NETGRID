@@ -198,21 +198,18 @@ Namen. Die deutschen Titel sind Lokalisierungsvorschläge.
 
 **Deutscher Titelvorschlag:** Helix R-4.
 
-**Herleitung und Effektbezug:** Priority bedeutet Vorrang, relay Relais.
-Die Bildidee orientiert sich an einer Vorrangschaltung: Ein weniger
+**Herleitung und Effektbezug:** Helix R-4 bezeichnet ein erfundenes Relaismodell.
+Seine Bildidee orientiert sich an einer Vorrangschaltung: Ein weniger
 wichtiger Verbraucher wird abgeschaltet, um den dringlichen zu versorgen.
 Im Spiel wird dafür vorhandenes ICE derezzt. Als greifbares Bauteil passt
 der Name zu einer Node. Die normale Economy ist eine spielerische
 Abstraktion ihrer Effizienz.
 [Technischer Bezug: Eaton, Lastabwurfrelais und Vorrangschaltung](https://www.eaton.com/content/dam/eaton/support/eaton-xpole-accessories-ca019015en-en-us.pdf).
 
-**Alternativen und Urteil:** Load Balancer bezeichnet im Netzwerkbereich
-vor allem die Verteilung von Verkehr. Hier ist das bewusste Abschalten
-der wichtige Preis. Load Shedding wäre sachlich nah, klingt jedoch eher
-nach einer Operation. Ich bevorzuge Helix R-4: ein vorstellbares
-Gerät mit zwei gut sprechbaren Wörtern. Helix R-4 trägt dieses Bild
-präziser als die frühere Übersetzung Lastverteiler.
-[Begriff Load Balancing: IBM](https://www.ibm.com/think/topics/load-balancing).
+**Namenswahl:** Der Modellname gibt der Node eine eigene Geräteidentität.
+Die [aktuelle Namensherleitung](../../ui-designsets/maintenance-window/name-explanations.md)
+verbindet das Relais mit laufendem Ertrag und dem zeitweiligen Abschalten
+eines ICE zugunsten eines anderen Rezzes.
 
 **Preisbegründung:** Rez 3 bezahlt Economy und Notfalleingriff gemeinsam.
 Trash 3 hält die Quelle bezahlbar entfernbar. Zur Reparatur kommen

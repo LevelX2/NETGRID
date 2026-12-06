@@ -6,7 +6,57 @@ import {
   type GameState,
   type LegalAction,
 } from "@netgrid/shared";
-import { strategicPlanningGroupDrawReplacementProjection } from "../choices/strategic-planning-group-draw-choice";
+import { corpDrawCounts } from "./corp-draw-counts";
+import { printedCostOnPlayImplementation } from "../../ability-engine/card-implementation-runtime-shared";
+import { CARD_DEFINITIONS_BY_ID } from "../../card-definitions";
+import { cloneGameStateForAction } from "../apply-action-state";
+import { spendClicks, spendCredits } from "../state/economy-mutation";
+
+/** Ordinary printed-cost draw operations share the existing zone/draw quote. */
+export function quoteCorpDrawOperationZoneTransition(
+  state: GameState,
+  action: LegalAction,
+): CorpZoneTransitionProjection | undefined {
+  if (action.side !== "corp" || action.type !== "play_operation") return;
+  const source = state.cardInstances[action.source];
+  const definition = source && CARD_DEFINITIONS_BY_ID[source.definitionId];
+  const ability = definition && printedCostOnPlayImplementation(definition);
+  const effect = ability?.effects.length === 1 ? ability.effects[0] : undefined;
+  if (
+    effect?.kind !== "draw_cards" ||
+    !["corp", "controller"].includes(effect.recipient)
+  )
+    return;
+  if (
+    !source ||
+    !state.corp.hq.includes(source.instanceId) ||
+    action.expiresAtStateVersion !== state.stateVersion ||
+    action.costs.some((c) =>
+      Object.keys(c).some((k) => k !== "clicks" && k !== "credits"),
+    )
+  )
+    throw Error("corp_draw_operation_quote_unbound");
+  const projected = cloneGameStateForAction(state);
+  spendCredits(
+    projected,
+    "corp",
+    action.costs.reduce((n, c) => n + (c.credits ?? 0), 0),
+  );
+  spendClicks(
+    projected,
+    "corp",
+    action.costs.reduce((n, c) => n + (c.clicks ?? 0), 0),
+  );
+  return quoteCorpOperationDrawZoneTransition(
+    state,
+    action,
+    source.instanceId,
+    source.definitionId,
+    effect.amount,
+    "draw_cards",
+    projected,
+  );
+}
 
 export function quoteCorporateShuffleZoneTransition(
   state: GameState,
@@ -22,6 +72,7 @@ export function quoteCorporateShuffleZoneTransition(
     sourceDefinitionId,
     baseDrawCount,
     "draw_then_shuffle_one_hq_into_rd",
+    state,
   );
 }
 
@@ -32,17 +83,19 @@ export function quoteCorpOperationDrawZoneTransition(
   sourceDefinitionId: CardDefinitionId,
   baseDrawCount: number,
   kind:
+    | "draw_cards"
     | "draw_then_shuffle_one_hq_into_rd"
     | "draw_then_bottom_one_hq_into_rd"
     | "purge_location_then_draw",
+  stateBeforeDraw: GameState,
 ): CorpZoneTransitionProjection {
-  const replacement = strategicPlanningGroupDrawReplacementProjection(state);
-  const grossDrawCount = baseDrawCount + replacement.extraDrawCount;
+  const { replacement, mandatory, grossDrawCount, mandatoryGrossDrawCount } =
+    corpDrawCounts(stateBeforeDraw, baseDrawCount);
   const complete = state.corp.rd.length >= grossDrawCount;
   const sourceHqConsumptionCount = 1;
   const postDrawDispositionCount =
     replacement.postDrawDispositionCount +
-    (kind === "purge_location_then_draw" ? 0 : 1);
+    (kind === "purge_location_then_draw" || kind === "draw_cards" ? 0 : 1);
   const rdCardsReplenishedAfterDrawCount = postDrawDispositionCount;
   const netHqDelta =
     grossDrawCount - sourceHqConsumptionCount - postDrawDispositionCount;
@@ -67,6 +120,9 @@ export function quoteCorpOperationDrawZoneTransition(
     netRdDelta,
     netRdConsumption: Math.max(0, -netRdDelta),
     visibleDrawReplacementSourceCount: replacement.sourceCount,
+    mandatoryBaseDrawCountAfter: mandatory.baseCount,
+    mandatoryGrossDrawCountAfter: mandatoryGrossDrawCount,
+    mandatoryVirusDrawCountAfter: mandatory.virusDrawCount,
   };
 }
 
@@ -119,10 +175,8 @@ function quoteRecycledCorpZonesThenDraw(params: {
   hqCardsRecycledBeforeDrawCount: number;
   archivesCardsRecycledBeforeDrawCount: number;
 }): CorpZoneTransitionProjection {
-  const replacement = strategicPlanningGroupDrawReplacementProjection(
-    params.state,
-  );
-  const grossDrawCount = params.baseDrawCount + replacement.extraDrawCount;
+  const { replacement, mandatory, grossDrawCount, mandatoryGrossDrawCount } =
+    corpDrawCounts(params.state, params.baseDrawCount);
   const postDrawDispositionCount = replacement.postDrawDispositionCount;
   const availableBeforeDraw =
     params.state.corp.rd.length +
@@ -160,6 +214,9 @@ function quoteRecycledCorpZonesThenDraw(params: {
     netRdDelta,
     netRdConsumption: Math.max(0, -netRdDelta),
     visibleDrawReplacementSourceCount: replacement.sourceCount,
+    mandatoryBaseDrawCountAfter: mandatory.baseCount,
+    mandatoryGrossDrawCountAfter: mandatoryGrossDrawCount,
+    mandatoryVirusDrawCountAfter: mandatory.virusDrawCount,
   };
 }
 
@@ -193,5 +250,11 @@ export function corpZoneTransitionProjectionPayload(
     corpZoneTransitionProjectionNetRdConsumption: quote.netRdConsumption,
     corpZoneTransitionProjectionVisibleDrawReplacementSourceCount:
       quote.visibleDrawReplacementSourceCount,
+    corpZoneTransitionProjectionMandatoryBaseDrawCountAfter:
+      quote.mandatoryBaseDrawCountAfter,
+    corpZoneTransitionProjectionMandatoryGrossDrawCountAfter:
+      quote.mandatoryGrossDrawCountAfter,
+    corpZoneTransitionProjectionMandatoryVirusDrawCountAfter:
+      quote.mandatoryVirusDrawCountAfter,
   };
 }

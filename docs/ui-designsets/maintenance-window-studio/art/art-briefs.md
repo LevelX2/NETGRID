@@ -365,7 +365,7 @@ Ein gemeinsamer kupferner Programmschaft fächert sich in anpassbare transparent
 - Exakter Prompt: [mw-r06-master-key-v1.prompt.txt](mw-r06-master-key-v1.prompt.txt); SHA-256 `1bb24f5bdf199678bbc8d71666876ee33c89f15f6c011c8b0354dad6b2e7f927`
 - Ausschnitt: Gemeinsamer Schaft, mechanische Fächerung und mehrere Kontakte am selben Tor bilden eine zusammenhängende Handlung. Datenfilamente kennzeichnen die virtuelle Form; kein Handwerkzeug im Realraum oder Vorrat einzelner Schlüssel. Klarer Unterschied zum Geflecht und Wall-Bohrer, ohne Zahlen, Logos oder Rahmen. Schaft und zusammengehörige Kontaktgruppe beim Beschnitt erhalten.
 
-Nachtschwalbe erhielt nach der Selbstprüfung genau einen gezielten Bildedit: Der zuerst als Treffer lesbare Lichtkontakt wurde vom intakten Softwarevogel getrennt. Die unabhängige Sichtprüfung hat die fertige Version2 angenommen. Beide eigenen Tooloriginale bleiben im gebundenen lokalen Artbrief nachgewiesen; der verworfene erste Bildentwurf wird nicht in der Galerie gezeigt. Der vollständige Erstprompt ist als [mw-r04-nightjar-v1.prompt.txt](mw-r04-nightjar-v1.prompt.txt) erhalten; der beim Asset geführte V2-Prompt ist die unveränderte gezielte Korrekturanweisung.
+Nachtschwalbe erhielt nach der Selbstprüfung genau einen gezielten Bildedit: Der zuerst als Treffer lesbare Lichtkontakt wurde vom intakten Softwarevogel getrennt. Die unabhängige Sichtprüfung hat die fertige Version2 angenommen; der verworfene erste Bildentwurf wird nicht in der Galerie gezeigt. Der beim Asset geführte V2-Prompt ist die unveränderte gezielte Korrekturanweisung. Ein vollständiger Erstprompt ist im aktuellen Artbestand nicht vorhanden.
 
 ## Weitere unabhängig geprüfte originale Bildentwürfe: Argus, Iris, Waran
 
@@ -444,7 +444,7 @@ Der vertraute Phantomsender mit Antennenring, Gurt und Sicherung steht etwas kle
 
 ### Notfallwagen: nachvollziehbarer einzelner Korrekturschritt
 
-Die ausgewählte V2 entfernt ausschließlich ein unbeabsichtigtes kreuzförmiges Ärmelzeichen aus dem eigenen Generatororiginal. Der [vollständige erste Szenenprompt](mw-r13-crash-cart-v1.prompt.txt) bleibt zusätzlich erhalten (SHA-256 `5c6a47658316417682e3b3c059cc8a6e088e9f434a4aaf07fc6b9db85ca16f25`); der oben gebundene V2-Prompt beschreibt den gezielten Edit. Das verworfene V1-Bild wurde nicht veröffentlicht, die Szene und Kartenfassung wurden nicht ausgetauscht.
+Die ausgewählte V2 entfernt ausschließlich ein unbeabsichtigtes kreuzförmiges Ärmelzeichen aus dem eigenen Generatororiginal. Der oben gebundene V2-Prompt beschreibt den gezielten Edit; ein vollständiger Erstprompt ist im aktuellen Artbestand nicht vorhanden. Das verworfene V1-Bild wurde nicht veröffentlicht, die Szene und Kartenfassung wurden nicht ausgetauscht.
 
 ## Weitere unabhängig geprüfte originale Bildentwürfe: Schichtwall, Tausendfüßler, Reservestation
 
@@ -744,7 +744,7 @@ Ein Runner zieht mit einer feinen Probenklemme einen einzigen zusätzlichen Date
 
 ### Paket ohne Absender: gezielte Mengenbereinigung des eigenen Entwurfs
 
-Die ausgewählte V2 zeigt vier klar getrennte versiegelte Hüllen. Ein einzelner eigener Edit korrigiert das zu große Bündel der nicht veröffentlichten V1, während Übergabe und Kartenfassung unverändert bleiben. Der [vollständige erste Szenenprompt](mw-r26-data-delivery-v1.prompt.txt) bleibt zusätzlich erhalten (SHA-256 `347427664af29a64d45261baf75601aa9647910daca83ed774c0ca887be707b6`); der oben gebundene V2-Prompt bezeichnet den gezielten Edit. Das zurückgewiesene V1-PNG wurde nicht veröffentlicht.
+Die ausgewählte V2 zeigt vier klar getrennte versiegelte Hüllen. Ein einzelner eigener Edit korrigiert das zu große Bündel der nicht veröffentlichten V1, während Übergabe und Kartenfassung unverändert bleiben. Der oben gebundene V2-Prompt bezeichnet den gezielten Edit; ein vollständiger Erstprompt ist im aktuellen Artbestand nicht vorhanden. Das zurückgewiesene V1-PNG wurde nicht veröffentlicht.
 
 ## Weitere unabhängig geprüfte originale Bildentwürfe: Entflechtung, Modulwechsel, Flankenangriff
 

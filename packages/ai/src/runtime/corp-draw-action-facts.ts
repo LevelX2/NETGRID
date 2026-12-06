@@ -15,6 +15,8 @@ export function exactCurrentCorpDrawAdmissionProjection(
       netHandDelta: number;
       selfContainedDispositionCount: number;
       hqCardsRecycledBeforeDrawCount: number;
+      mandatoryBaseDrawCount?: number;
+      mandatoryGrossDrawCount?: number;
       clickCost: number;
     }
   | undefined {
@@ -61,6 +63,14 @@ export function exactCurrentCorpDrawAdmissionProjection(
       zoneTransition.status === "guaranteed"
         ? zoneTransition.projection.hqCardsRecycledBeforeDrawCount
         : 0,
+    ...(zoneTransition.status === "guaranteed"
+      ? {
+          mandatoryBaseDrawCount:
+            zoneTransition.projection.mandatoryBaseDrawCountAfter,
+          mandatoryGrossDrawCount:
+            zoneTransition.projection.mandatoryGrossDrawCountAfter,
+        }
+      : {}),
     clickCost: candidate.costProfile.clickCost!,
   };
 }
@@ -69,6 +79,7 @@ export function corpCandidateProjectsCardDraw(
   candidate: ActionSemanticCandidate,
 ): boolean {
   if (candidate.semanticActionType === "draw.card") return true;
+  if (candidate.corpDrawHorizonQuote) return true;
   const cardsDrawn = candidate.economyProjection?.cardsDrawn;
   return (
     typeof cardsDrawn === "number" &&
@@ -82,6 +93,19 @@ export function corpCandidatePreservesVoluntaryDrawHorizon(
   candidate: ActionSemanticCandidate,
   terminalNeedBeforeMandatoryDraw = false,
 ): boolean {
+  const horizon = candidate.corpDrawHorizonQuote;
+  if (horizon)
+    return (
+      horizon.complete &&
+      input.playerView.own.stackOrRdCount >= horizon.grossDrawCountMaximum &&
+      !corpVoluntaryDrawLeavesUnsafeMandatoryHorizon({
+        remainingDeckCardsBeforeDraw: input.playerView.own.stackOrRdCount,
+        netDeckConsumption: horizon.netDeckConsumptionMaximum,
+        mandatoryBaseDrawCount: horizon.mandatoryBaseDrawCountMaximum,
+        mandatoryGrossDrawCount: horizon.mandatoryGrossDrawCountMaximum,
+        terminalNeedBeforeMandatoryDraw,
+      })
+    );
   const cardsDrawn =
     candidate.semanticActionType === "draw.card"
       ? 1
@@ -94,6 +118,21 @@ export function corpCandidatePreservesVoluntaryDrawHorizon(
         ? -candidate.economyProjection.netDrawPileDelta
         : undefined;
   if (!corpCandidateProjectsCardDraw(candidate)) return true;
+  const action = input.legalActions.find(
+    (a) => a.actionId === candidate.actionId,
+  );
+  const zone = action && corpZoneTransitionProjectionStatus(candidate, action);
+  if (zone && zone.status !== "not_applicable") {
+    if (zone.status !== "guaranteed") return false;
+    const q = zone.projection;
+    return !corpVoluntaryDrawLeavesUnsafeMandatoryHorizon({
+      remainingDeckCardsBeforeDraw: input.playerView.own.stackOrRdCount,
+      netDeckConsumption: -q.netRdDelta,
+      mandatoryBaseDrawCount: q.mandatoryBaseDrawCountAfter,
+      mandatoryGrossDrawCount: q.mandatoryGrossDrawCountAfter,
+      terminalNeedBeforeMandatoryDraw,
+    });
+  }
   if (
     !Number.isSafeInteger(cardsDrawn) ||
     (cardsDrawn ?? 0) <= 0 ||

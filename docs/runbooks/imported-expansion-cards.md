@@ -1,22 +1,29 @@
 # Chrysalid Matrix und Repeat Intrusion Patterns: Kartenübernahme
 
-Stand: 2026-12-05
+Stand: 2026-12-06
 
 Beide Sets sind reguläre Zusatzsets in der gemeinsamen Set-Auswahl für Katalog,
-Deckbau und Matchkonfiguration. Übernommen wurden **13 Karten** mit vorhandenen
-Engine-Bausteinen: **1 aus Chrysalid Matrix und 12 aus Repeat Intrusion Patterns**.
-Die Engine-Regeln und die KI-Planlogik wurden dafür nicht erweitert. Die normalen
-CardSpecs und daraus erzeugten Katalog-, Capability- und Hintdaten führen den
+Deckbau und Matchkonfiguration. Übernommen wurden **17 Karten**:
+**5 aus Chrysalid Matrix und 12 aus Repeat Intrusion Patterns**. Die ersten
+13 verwenden vorhandene Engine-Bausteine. Die vier Matrix-Upgrades Mother Hen,
+lady@butterfield.bm, Remote Retinal Scan und Berlin City Grid ergänzen generische
+Regelanschlüsse und ihre nativen KI-Fachowner. Alle vier Studioaufträge sind
+einschließlich Codeübernahme, KI und persönlichem Originalbild abgeschlossen.
+CardSpecs und daraus erzeugte Katalog-, Capability- und Hintdaten führen den
 spielbaren Stand.
 
-Die Quellen umfassen 74 beziehungsweise 154 Karten. Die übrigen **215 Karten**
+Die Quellen umfassen 74 beziehungsweise 154 Karten. Die übrigen **211 Karten**
 sind unten mit dem Ergebnis des statischen Mechanikabgleichs aufgeführt; sie sind
 noch keine spielbaren Katalogeinträge.
 
 ## Übernommene Karten
 
-| Quelle   | App-ID | Karte                                                                                                                             | Typ       | Vorhandener Anschluss                                                                                               | Kartenbild                                      |
+| Quelle   | App-ID | Karte                                                                                                                             | Typ       | Regelanschluss                                                                                               | Kartenbild                                      |
 | -------- | -----: | --------------------------------------------------------------------------------------------------------------------------------- | --------- | ------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------- |
+| CM-C015 | 1015 | [Mother Hen](../../packages/cards/src/specs/chrysalid-matrix/cm_c015_mother-hen.card-spec.ts) | Upgrade | HQ-/R&D-Trashschutz für gespeicherte und installierte Nodes/Upgrades einschließlich der Quelle; aktive Wirkung bleibt beim Quellentrash bis zum Runende erhalten. | Englisches Original als persönliches Kartenbild |
+| CM-C016 | 1016 | [lady@butterfield.bm](../../packages/cards/src/specs/chrysalid-matrix/cm_c016_lady-butterfield.card-spec.ts) | Upgrade | Gehostete Credits aus tatsächlichen erzwungenen Runner-Verlusten; volle Fünfergruppen des Creditpools als Aktionsgewinn und gebundene Zugbeginnentnahme bis 2. | Englisches Original als persönliches Kartenbild |
+| CM-C017 | 1017 | [Remote Retinal Scan](../../packages/cards/src/specs/chrysalid-matrix/chrysalid_matrix_cm-c017_remote-retinal-scan.card-spec.ts) | Upgrade | Zugriff sperrt weitere Runstarts auf dasselbe Fort für den restlichen Zug, auch aus zentralen Speicherzonen; der laufende Run bleibt erhalten. | Englisches Original als persönliches Kartenbild |
+| CM-C018 | 1018 | [Berlin City Grid](../../packages/cards/src/specs/chrysalid-matrix/cm_c018_berlin-city-grid.card-spec.ts) | Upgrade | 4 Credits und lokale installierte Karte einschließlich ICE als Preis für einen Entwicklungsmarker; Ziel nach Kosten sowie verpflichtender Regionsrez und Regionsersetzung. | Englisches Original als persönliches Kartenbild |
 | CM-C023  |   1023 | [Accounting Firewall](../../packages/cards/src/specs/chrysalid-matrix/cm_c023_accounting-firewall.card-spec.ts)                   | ICE       | Zwei normale corp_gain_credit-Subroutinen mit je 2 Credits; vollständig im gedruckten Subroutinenvertrag.           | Englisches Original als persönliches Kartenbild |
 | RIP-C002 |   1102 | [Beneficial Merger](../../packages/cards/src/specs/repeat-intrusion-patterns/rip_c002_beneficial-merger.card-spec.ts)             | Agenda    | Fester zusätzlicher Agendapunkt beim Werten ist als fixed_bonus_agenda_points_on_score vorhanden.                   | Nur Regeln; kein Bild importiert                |
 | RIP-C008 |   1108 | [Research Technology](../../packages/cards/src/specs/repeat-intrusion-patterns/rip_c008_research-technology.card-spec.ts)         | Agenda    | Optionale Ziehwahl beim Werten ist mit maximum: 5 im bestehenden Scored-Agenda-Owner ausdrückbar.                   | Nur Regeln; kein Bild importiert                |
@@ -42,14 +49,15 @@ gedruckten Gebotsgrenzen und die bezahlten Verbindungsschritte.
 
 ## Bildzuordnung
 
-Accounting Firewall wurde aus Seite 3, Zeile 2, Spalte 2 des illustrierten
-Chrysalid-Matrix-Korp-PDFs als vollständige Karte ausgeschnitten und geprüft.
-Es ist unter `chrysalid_matrix_cm-c023` an die lokale persönliche Collection
-gebunden (`kind: personal`). Die Quelle und die wiederverwendbare CSV-Zuordnung
-liegen unter
-[`docs/source/PrivateScans/expansions/chrysalid-matrix/`](../source/PrivateScans/expansions/chrysalid-matrix/).
-Das Originalbild gehört weder zum NETGRID-Bildmanifest noch zum ausgelieferten
-Assetbestand. Die vorhandenen Credits und Urheberangaben bleiben im Bild.
+Alle fünf übernommenen Chrysalid-Matrix-Karten besitzen vollständige englische
+Originalbilder einschließlich vorhandener Credits und Urheberangaben. Mother Hen,
+lady@butterfield.bm, Remote Retinal Scan und Berlin City Grid stammen von Seite 2
+des illustrierten Korp-PDFs; Accounting Firewall von Seite 3, Zeile 2, Spalte 2.
+Sie sind über ihre stabilen Printing-IDs an die lokale persönliche Collection
+gebunden (`kind: personal`). Die PNG-Quellen und die wiederverwendbare
+CSV-Zuordnung liegen unter
+[docs/source/PrivateScans/expansions/chrysalid-matrix/](../source/PrivateScans/expansions/chrysalid-matrix/).
+Diese Originale gehören zum persönlichen Bildspeicher.
 
 Die zwölf übernommenen RIP-Karten enthalten keine Illustration. Bildplatzhalter
 und Playtest-Regelkarten werden nicht als Kartenillustrationen registriert.
@@ -57,37 +65,35 @@ Ohne Bild verwenden Katalog, Deckbau und Spiel die vorhandene Textdarstellung.
 
 ## Prüfstand
 
-- 38 native Engineprüfungen decken alle 13 Karten ab, einschließlich Kosten,
-  Auswahlvarianten, erfolgreicher und erfolgloser Traces, begrenzter Zahlungen,
-  Schutz des eigenen oder eines anderen Programms, stale Actions und Replay.
-- 33 UI-Prüfungen decken die gemeinsame Set-Auswahl und die tatsächlich
-  gerenderte Chronik in DE/EN/FR aus beiden Spielersichten ab. Dazu gehören
-  alle sechs Research-Technology-Ziehwahlen und die mehrstufigen Schutz- und
-  Basisverbindungsabläufe.
-- CardSpecs, Capability-IDs, Importindex und Hintartefakt sind validiert;
-  Kartenquellen-Strukturprüfung und KI-Hint-Metadatenprüfung bestehen.
-  Die Typechecks von Cards, Shared und AI bestehen.
-- Das Originalbild ist im aktiven persönlichen Speicher gebunden. Alle 582
-  vorherigen Bindungen bleiben unverändert. Die Bildauflösung liefert bei
-  beiden Quellenpräferenzen und in allen drei Sprachen `personal`; für die
-  zwölf RIP-Karten existiert keine Bildbindung.
-
-Unabhängig von der Übernahme bleiben zwei bereits bestehende Coverage-Assertions
-zur alten Karte **The Tollkeeper (704, MW-C43)** offen: Sie fehlt
-in der expliziten Liste der Karten ohne eigene CardImplementation in
-`packages/engine/src/card-implementations/coverage.test.ts`.
-Der breite Web-Typecheck meldet außerdem in der parallelen Änderung von
-`apps/web/app/chronicle-detail-presentation.ts:791` einen optionalen Titel
-(`string | undefined` statt `string`). Diese bestehenden Änderungen wurden
-bei der Setübernahme unverändert gelassen.
+- Alle vier Upgradeaufträge sind im Studio als `implemented` abgeschlossen.
+  Ihre CardSpecs entsprechen der freigegebenen Originalfassung einschließlich
+  Titel, Rez-/Trashwerten und Rarität. Der aktuelle Katalog führt sie als
+  `human_playable` und `ai_supported`.
+- Die realen Produktionsprüfungen decken Enginewirkungen, Kosten, Varianten,
+  Zugbeginn- und Zugriffstiming, native KI-Entscheidungen, Hidden Info und Replay
+  sowie die gerenderte Chronik in DE/EN/FR aus beiden Spielersichten ab.
+  Alle Prüfungen laufen vor der Übernahme im tatsächlich zusammengeführten Projektstand.
+- Die gemeinsame Abschlussprüfung der vier Upgrades besteht mit 105
+  Engine-/KI-Tests und 21 UI-/Chroniktests auf dem integrierten Stand.
+- CardSpecs, Capability-IDs, Importindex und Hintartefakt sowie die betroffenen
+  Typoberflächen werden durch die nativen Produktionsaufträge validiert.
+- Alle vier gebundenen PNG-Hashes und die daraus normalisierten persönlichen
+  Bildassets sind geprüft. Die echte Bildauflösung liefert bei beiden
+  Quellenpräferenzen in DE/EN/FR `personal`. Alle 583 vor diesen vier
+  Importen vorhandenen persönlichen Bindungen bleiben unverändert.
+- Die vier Bildrouten des laufenden Webclients liefern HTTP 200 und exakt
+  die geprüften vollständigen persönlichen Originalassets.
 
 ## Nummerierung für spätere Übernahmen
 
-Die Quellpositionen bleiben stabil: Chrysalid Matrix verwendet App-IDs
-`1000 + Quellindex` (Korp 1–37, Runner 38–74), RIP `1100 + Quellindex`
-(Korp 1–77, Runner 78–154). Die Bereiche 1001–1074 und 1101–1254 bleiben
-diesen Sets zugeordnet. Quellkennungen wie `CM-C023` und `RIP-R005` binden
-CardSpec, Druckkennung und Originalposition.
+Die bereits übernommenen Karten behalten ihre App-IDs. Bei der ersten Übernahme
+wurden sie aus `1000 + Quellindex` für Chrysalid Matrix (Korp 1–37, Runner 38–74)
+und `1100 + Quellindex` für RIP (Korp 1–77, Runner 78–154) abgeleitet.
+Diese Bereiche sind im aktuellen Kartenregister nicht reserviert; inzwischen
+liegen dort auch neuere Wartungsfenster-Karten. Vor jeder weiteren Übernahme
+deshalb die tatsächliche Belegung prüfen und eine freie App-ID verwenden.
+Quellkennungen wie `CM-C023` und `RIP-R005` sowie die Printing-IDs binden
+CardSpec, Druckkennung und Originalposition unabhängig von dieser App-ID.
 
 ## Noch offene Karten
 
@@ -98,7 +104,7 @@ Die [Originalquellen und Quellenprüfung](netrunner-expansion-sources.md) sowie
 die [vollständige lokale Matrix](../source/PrivateScans/expansions/implementation-review-20261205/card-matrix.json)
 enthalten die Seitenpositionen und den Vergleich mit eigenen Karten.
 
-### Chrysalid Matrix: 73 offen
+### Chrysalid Matrix: 69 offen
 
 | Quelle  | Karte                                 | Klasse | Fehlender Anschluss                                                                                                      |
 | ------- | ------------------------------------- | ------ | ------------------------------------------------------------------------------------------------------------------------ |
@@ -116,10 +122,6 @@ enthalten die Seitenpositionen und den Vergleich mit eigenen Karten.
 | CM-C012 | Bride of Krumz                        | E      | Trace-Vorrat vorhanden; Stärkeprädikat für ausschließlich traceführendes ICE ergänzen.                                   |
 | CM-C013 | Word on the Street                    | E      | Runner-Ressourceninstallation bei Tag verteuern; vorhandener Runner-Installmodifier reduziert nur Programmkosten.        |
 | CM-C014 | Department of Plausible Deniability   | G      | Bad-Publicity-Rezfenster mit Sonderpreis und Prevention gegen gewähltes gerezztes Sysop als Preis.                       |
-| CM-C015 | Mother Hen                            | E      | Örtlicher Trashbonus muss Quelle einschließen und nach ihrem Trash bis Runende bleiben; HQ/R&D-Bindung vorhanden.        |
-| CM-C016 | lady@butterfield.bm                   | E      | Gegnerischen Creditverlust spiegeln; variable Vorratsbildung nach eigenem Guthaben und begrenzte Zugbeginn-Auszahlung.   |
-| CM-C017 | Remote Retinal Scan                   | E      | Nach Zugriff dieses Fort für weitere Runs desselben Zuges sperren.                                                       |
-| CM-C018 | Berlin City Grid                      | E      | Beliebige eigene Karte auf/im Fort als gewählten Preis trashen und Entwicklungsmarker dort platzieren.                   |
 | CM-C019 | Deus Ex Machina                       | G      | Variabler Rez-Vorrat, Würfelzahl aus diesem Vorrat, Begegnungsbeginn-Runende und zwingender Vorratsabbau.                |
 | CM-C020 | Hecate                                | E      | ICE-Subtype bei jeder Begegnung würfeln; vorhandener alternativer Subtype ist anders ausgelöst.                          |
 | CM-C021 | Chinese Finger Puzzle                 | E      | Eigene −1-Stärkemarker auf benutzten Breaker übertragen; Zahlung/Aktionsschuld als Alternative und Selbsttrash.          |

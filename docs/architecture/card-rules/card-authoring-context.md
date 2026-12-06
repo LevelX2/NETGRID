@@ -10,7 +10,7 @@ Mechaniken, Textformatierung, Rahmenbeschreibung und Typkartenprofile sowie
 Renderer, Rahmenmodule, Symbole und Illustrationsmanifeste. Neue gemeinsame
 Mechaniken oder Renderabhängigkeiten werden an dieser Stelle ergänzt.
 
-`loadAuthoringSources` in `tools/set-design-studio/src/authoring-sources.ts`
+`loadAuthoringSources` in `studio/app/src/authoring-sources.ts`
 liest diese Dateien aus dem ausdrücklich gewählten Quellcheckout. Das Studio
 übernimmt die vollständigen Dokumente in `sourceContexts`; sein Manifest
 bindet Dokumente und ausführbare Renderquellen per SHA-256. Fehlende Quellen
@@ -21,7 +21,7 @@ Auch normale Kartenarbeit kann dieselbe Projektion lesen, ohne Studioauftrag,
 Modellaufruf oder laufenden Spielserver:
 
 ```powershell
-node tools/set-design-studio/src/cli.ts inspect-authoring --source-repository C:/Projekte/NETGRID
+node studio/app/src/cli.ts inspect-authoring --source-repository C:/Projekte/NETGRID
 ```
 
 Die Root-AGENTS.md verpflichtet Kartenaufträge auf diesen Einstieg. Die

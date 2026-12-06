@@ -1,11 +1,16 @@
 import { currentCorpRootToHqSelection } from "../corp/defense/root-to-hq";
+import { currentRootRezPreparationFacts } from "../actions/root-rez-preparation-facts";
 import { currentRunnerActivatedDrawFacts } from "../actions/runner-activated-draw-facts";
+import { corpInstalledCardCostQuote } from "@netgrid/shared";
 import { currentOverloadAdvancementPlacementCost } from "./tactical-plan-corp-score-conversion";
 import { currentRunnerInformationRepairFacts } from "../actions/runner-information-repair-facts";
 import { currentPostBreakDerezRepairFacts } from "../actions/post-break-derez-repair-facts";
 import { currentCentralMultiaccessRepairFacts } from "../actions/central-multiaccess-repair-facts";
 import { currentRunnerHandRepairFacts } from "../actions/runner-maintenance-hand-repair-facts";
-import { currentMaintenancePreventionSelection } from "../runner/run-window/maintenance-prevention-choice";
+import {
+  boundMaintenancePreventionOption,
+  isMaintenancePreventionChoice,
+} from "../runner/run-window/maintenance-prevention-choice";
 import { currentCorpHandArchiveChoicePrice } from "../corp/hand-management/hand-archive-choice-facts";
 import {
   currentCorpHandArchiveAbility,
@@ -162,6 +167,7 @@ export function boundCurrentStepProjection(
   input: AiDecisionInput,
   candidate: ActionSemanticCandidate,
   invocation?: CanonicalLegalActionInvocation,
+  options: { requiresObservedState?: boolean } = {},
 ): BoundCurrentStepProjection | undefined {
   const archiveChoice = invocation?.boundChoices.find(
     (b) => b.choiceId === input.playerView.pendingChoice?.choiceId,
@@ -211,8 +217,8 @@ export function boundCurrentStepProjection(
     !encounterStrength &&
     !(
       encounterStrengthAction &&
-      (currentMaintenancePreventionSelection(input)?.action.actionId ===
-        encounterStrengthAction.actionId ||
+      ((encounterStrengthAction.type === "resolve_choice" &&
+        isMaintenancePreventionChoice(input)) ||
         currentCorpHandArchiveChoicePrice(
           input,
           encounterStrengthAction,
@@ -261,7 +267,8 @@ export function boundCurrentStepProjection(
           a.maintenanceIncomeRepairQuote !== undefined ||
           a.runnerPrepaidRunQuote !== undefined),
     ) &&
-    cost.additionalCosts.every((field) => field === "agendaPointCost")
+    cost.additionalCosts.every((field) => field === "agendaPointCost") &&
+    !options.requiresObservedState
   )
     return undefined;
   const extras = cost.additionalCosts.filter(
@@ -319,6 +326,20 @@ export function boundCurrentStepProjection(
   )
     return undefined;
 
+  const rootPreparation =
+    input.side === "corp" && action.type === "install_card"
+      ? currentRootRezPreparationFacts(input, action)
+      : undefined;
+  if (
+    rootPreparation?.quote.stage === "prepare_source_install" &&
+    rootPreparation.quote.kind !== "unavailable" &&
+    extras.length === 0
+  )
+    return {
+      liquidCreditCost: rootPreparation.quote.sourceInstallCost!.credits,
+      boundaryKind: "engine_continuation",
+    };
+
   const activatedDraw = currentRunnerActivatedDrawFacts(input, action);
   if (
     activatedDraw &&
@@ -333,6 +354,22 @@ export function boundCurrentStepProjection(
         activatedDraw.handLimitAfterCosts - activatedDraw.handLimitBefore,
     };
 
+  const installedCardCost = corpInstalledCardCostQuote(action);
+  if (
+    installedCardCost &&
+    input.side === "corp" &&
+    installedCardCost.stateVersion === input.playerView.stateVersion &&
+    installedCardCost.handLimitAfter !== null &&
+    extras.length === 1 &&
+    extras[0] === "trashInstalledCardId"
+  ) {
+    return {
+      liquidCreditCost: quoted.creditCost,
+      boundaryKind: "engine_continuation",
+      handCapacityDelta:
+        installedCardCost.handLimitAfter - installedCardCost.handLimitBefore,
+    };
+  }
   const overloadAdvancementCost = currentOverloadAdvancementPlacementCost(
     input,
     action,
@@ -393,11 +430,18 @@ export function boundCurrentStepProjection(
       liquidCreditCost: handArchive.cost.credits,
       boundaryKind: "engine_continuation",
     };
-  const prevention = currentMaintenancePreventionSelection(input);
-  if (prevention?.action.actionId === action.actionId && extras.length === 0)
+  const prevention = boundMaintenancePreventionOption(
+    input,
+    action,
+    archiveOptions,
+  );
+  if (prevention && extras.length === 0)
     return {
-      liquidCreditCost: prevention.selected.poolCreditCost,
-      boundaryKind: "engine_continuation",
+      liquidCreditCost: prevention.poolCreditCost,
+      boundaryKind:
+        prevention.drawAmount > 0
+          ? "private_observation"
+          : "engine_continuation",
     };
   const rescue = currentCorpRootToHqSelection(input);
   if (rescue?.action.actionId === action.actionId && extras.length === 0)
@@ -599,13 +643,15 @@ export function boundCurrentStepProjection(
     extras.length === 1 &&
     extras[0] === "maintenanceSourceCardId" &&
     quoted.clickCost === 0 &&
-    action.payload?.runnerProgramTrashBeforeInstall !== true &&
-    (quoted.hostedCreditCost ?? 0) === 0
+    action.payload?.runnerProgramTrashBeforeInstall !== true
   ) {
     const facts = currentPreEncounterInstallFacts(input, action);
-    if (facts)
+    if (facts?.quote.complete && facts.handCapacityDelta !== undefined)
       return {
-        liquidCreditCost: quoted.creditCost,
+        liquidCreditCost: Math.max(
+          0,
+          input.playerView.own.credits - facts.quote.after.own.credits,
+        ),
         boundaryKind: "engine_continuation",
         handInstall: {
           cardInstanceId: facts.target.instanceId,
@@ -824,6 +870,11 @@ export function boundCurrentStepProjection(
       boundaryKind: "projection_not_supported",
     };
   }
+  if (options.requiresObservedState && extras.length === 0)
+    return {
+      liquidCreditCost: quoted.creditCost,
+      boundaryKind: "projected_plan_discovery_required",
+    };
   return undefined;
 }
 

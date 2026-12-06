@@ -126,6 +126,7 @@ export type CorpScoreProtectionIceInput = Readonly<{
   known: boolean;
   definitionId?: number;
   rezzed?: boolean;
+  maintenance?: true;
   strength?: number;
   subtypes?: string[];
   effectiveRunQuote?: VisibleEffectiveIceRunQuote;
@@ -901,11 +902,14 @@ function readSupportedIce(card: CorpScoreProtectionIceInput): IceReadResult {
       (subroutine) =>
         !isAccessStop(subroutine) && !supportedSubroutine(subroutine),
     ) ||
-    catalogMechanicsContradictDirectSubroutines(
-      definition.mechanics,
-      subroutines,
-      isAccessStop,
-    )
+    // A current empty Engine packet on an overloaded source has no printed ETR.
+    // Keep other catalog/profile contradictions explicitly unknown.
+    (!(card.maintenance === true && quote?.subroutines.length === 0) &&
+      catalogMechanicsContradictDirectSubroutines(
+        definition.mechanics,
+        subroutines,
+        isAccessStop,
+      ))
   ) {
     return {
       knowledge: "unknown",
@@ -2008,11 +2012,19 @@ function assessCorpScoreProtectionWithPublicHeapBreakers(
   input: CorpScoreProtectionAssessmentInput,
 ): CorpScoreProtectionAssessment {
   const { runnerPublicPreparedBreakers: candidates, ...baseInput } = input;
-  if (input.runnerCreditPoolHorizon !== "next_runner_turn") {
+  const preparationWindow =
+    input.runnerCreditPoolHorizon === "next_runner_turn"
+      ? "next_runner_turn"
+      : "runner_turn_start";
+  if (
+    candidates!.some(
+      (candidate) => candidate.preparationWindow !== preparationWindow,
+    )
+  ) {
     return unknownAssessment(
       input.maximumRunnerAccessSuccessProbability,
       "unsupported_public_staged_breaker",
-      ["publicHeapPreparationRequiresNextRunnerTurn:true"],
+      ["publicHeapPreparationWindowMismatch:true"],
     );
   }
   const base = assessCorpScoreProtection(baseInput);

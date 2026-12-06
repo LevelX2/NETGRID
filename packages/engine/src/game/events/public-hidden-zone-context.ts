@@ -194,6 +194,9 @@ export function applyPublicHiddenZoneContext(
     if (typeof legalAction.payload.eligibleConnectionCount === "number")
       context.eligibleConnectionCount =
         legalAction.payload.eligibleConnectionCount;
+    if (typeof legalAction.payload.ambushPaymentAvailable === "boolean")
+      context.ambushPaymentAvailable =
+        legalAction.payload.ambushPaymentAvailable;
     if (typeof legalAction.payload.ambushPaymentChoiceOpened === "boolean")
       context.ambushPaymentChoiceOpened =
         legalAction.payload.ambushPaymentChoiceOpened;

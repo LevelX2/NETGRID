@@ -3,6 +3,7 @@ import {
   isRunId,
   type CorpPrintedModeFollowupQuote,
 } from "@netgrid/shared";
+import { validateCorpIceRezPaymentSourceFacts } from "./corp-ice-rez-payment-source-facts";
 import {
   sanitizeVisibleEffectiveIceRunQuote,
   sanitizeVisibleEffectiveSubroutine,
@@ -47,25 +48,6 @@ function source(value: unknown): boolean {
     typeof value.rezzed === "boolean" &&
     typeof value.maintenance === "boolean" &&
     (value.repairCost === undefined || repair(value.repairCost))
-  );
-}
-function reserve(value: unknown): boolean {
-  return (
-    record(value) &&
-    closed(value, [
-      "sourceCardInstanceId",
-      "sourceDefinitionId",
-      "available",
-      "onEmpty",
-      "automaticAmount",
-    ]) &&
-    id(value.sourceCardInstanceId) &&
-    isCardDefinitionId(value.sourceDefinitionId) &&
-    natural(value.available) &&
-    ["retain", "trash_source"].includes(String(value.onEmpty)) &&
-    (value.automaticAmount === undefined ||
-      (natural(value.automaticAmount) &&
-        value.automaticAmount <= value.available))
   );
 }
 function encounter(value: unknown): boolean {
@@ -189,7 +171,9 @@ function route(value: unknown): boolean {
     !Array.isArray(value.encounters) ||
     !value.encounters.every(encounter) ||
     !Array.isArray(value.remainingRestrictedSources) ||
-    !value.remainingRestrictedSources.every(reserve) ||
+    !value.remainingRestrictedSources.every(
+      (source) => validateCorpIceRezPaymentSourceFacts(source) !== undefined,
+    ) ||
     !payments(value.reserveClaims) ||
     !Array.isArray(value.sourcesBefore) ||
     !value.sourcesBefore.every(source) ||

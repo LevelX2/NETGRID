@@ -1,6 +1,6 @@
 # CODEX_STATUS
 
-Stand: 2026-12-05
+Stand: 2026-12-06
 
 ## Einstieg
 
@@ -32,11 +32,13 @@ Die Engine ist alleinige Regelautorität. UI, Server und KI reichen nur angebote
 ## Engine und Karten
 
 Die Zusatzsets **Chrysalid Matrix** und **Repeat Intrusion Patterns** sind in
-der gemeinsamen Set-Auswahl registriert. 1 beziehungsweise 12 Karten verwenden
-die vorhandenen nativen Mechaniken. Accounting Firewall besitzt ein englisches
-Originalbild in der persönlichen Collection; die RIP-Karten sind reine
-Regelkarten. Die [Übernahmeliste](../runbooks/imported-expansion-cards.md) führt
-alle 13 übernommenen und 215 noch offenen Karten.
+der gemeinsamen Set-Auswahl registriert. 5 beziehungsweise 12 Karten sind
+nativ spielbar. Die vier Matrix-Upgrades erweitern die generischen Trashschutz-,
+Creditreserve-, Zugriffssperr- und Regionsanschlüsse einschließlich ihrer
+KI-Fachowner. Alle fünf übernommenen Matrix-Karten besitzen persönliche englische
+Originalbilder; die zwölf RIP-Karten sind reine Regelkarten.
+Die [Übernahmeliste](../runbooks/imported-expansion-cards.md) führt alle
+17 übernommenen und 211 noch offenen Karten.
 
 Charon (636, MW-C10) ersetzt Drehkreuz / Turnstile in DE/EN und löst die
 Namenskollision mit Turnstile aus Chrysalid Matrix; Werte und Regeln bleiben gleich.
@@ -54,12 +56,13 @@ Das zusätzliche Set **Wartungsfenster / Maintenance Window** ist über die norm
 CardSpec-Discovery im Katalog, Deckbau und Spiel eingebunden. Den aktuellen
 implementierten Bestand führt der generierte
 [CardSpec-Importindex](../../packages/cards/src/generated/card-spec-import-index.ts).
-Wartungsfenster umfasst jetzt **100 reguläre Karten**.
+Wartungsfenster umfasst jetzt **107 reguläre Karten**, einschließlich
+Glühdraht / Hot Wire 1218 (MW-C59).
 Die ausgewählten 20 Umbenennungen sind in DE/EN umgesetzt; Flechtwerk / Lattice
 behält seinen Namen. 45 Karten erhalten zusätzliche eigene DE-/EN-Stimmungstexte
 bei unveränderter Regelschrift und unveränderten Regelzeilen; zusammen mit den
-sechs vorhandenen Fassungen tragen 51 Karten solche Texte. Der vollständige
-Satz umfasst 200 DE-/EN-Bilder und die vorhandene französische Argus-Fassung.
+sechs vorhandenen Fassungen tragen 51 Karten solche Texte. Der aktuelle Bildsatz
+umfasst 214 DE-/EN-Bilder und die vorhandene französische Argus-Fassung.
 Die [Namenssystematik](../set-design/knowledge/naming-and-evidence.md#verbindliche-namenspalette-neuer-sets)
 führt die bevorzugte Mischung und die Herleitung weiterer Namen aus Funktion
 und Spielwelt.
@@ -310,9 +313,10 @@ Originalset (40), Proteus (21) und Classic (5) besitzen eigene Illustrationen
 und 132 vollständige DE-/EN-Kartenbilder im gewählten Ressourcen-Rahmen. Die
 [Ressourcengalerie](../ui-designsets/runner-resources/README.md) führt Namen,
 Bildbindungen und Prüfpfade. Alle 291 Runnerkarten der alten Sets sind damit
-zweisprachig im eigenen Design vorhanden. Insgesamt sind 682 deutsche,
-644 englische und eine französische Vollkarte gebunden, zusammen 1327
-Sprachfassungen. Englisch fehlen noch die 38 Operations der alten Sets.
+zweisprachig im eigenen Design vorhanden. Insgesamt sind 689 deutsche,
+689 englische und eine französische Vollkarte gebunden, zusammen 1379
+Sprachfassungen. Alle 689 Karten aus Originalset, Proteus, Classic und
+Wartungsfenster besitzen damit vollständige deutsche und englische Bilder.
 Lichtbogenlampe verwendet denselben kurzen Aufbau in Deutsch und Englisch und
 passt wieder in das normale Bild- und Textfenster. Die gemeinsame
 [Mechanikregel](../architecture/card-rules/maintenance-state.md) definiert
@@ -423,7 +427,9 @@ Ereignishashes und beide Zufallsaudits; der Originalseed-Kontrolllauf bleibt
 außerhalb dieser Population. Der frühere Korpstand von 18/40 wird nur
 beschreibend verglichen: Decktausch und KI-Fix wirken gemeinsam. Bericht,
 Registry und kompaktes Backup werden lokal gesichert. Die Investitionsplanung
-für das bedingte Einkommen von Rechenzeit zu vermieten bleibt offen.
+für das bedingte Einkommen von Rechenzeit zu vermieten ist im gesonderten
+Prüf-Worktree korrigiert und wartet dort auf die Integrationsfreigabe; diese
+Korrektur ist nicht Bestandteil der genannten 40-Spiele-Population.
 
 „Salazar Toll Road“ 1.3.0 ersetzt beide Minotaur durch je einen Keeper und
 einen Mazer. Die Code Gates liefern feste Run-Ende-Subroutinen ohne
@@ -581,7 +587,7 @@ den vollständigen Bestand und dessen lokale Prüfungsgalerie.
 Die [Operations-Bildübersicht](../ui-designsets/originalset-operations/README.md)
 führt den vollständigen Bestand mit Originalkosten einschließlich X,
 vollständigen deutschen Texten und vergrößerbarer lokaler Galerie.
-Der gemeinsame Rahmen ist auch auf die sieben Wartungsfenster-Operations
+Der gemeinsame Rahmen ist auch auf die Wartungsfenster-Operations
 in Deutsch und Englisch übernommen; Einmal durchwischen erhält für beide
 vollständigen Modi gemessenen zusätzlichen Textraum.
 
@@ -647,6 +653,21 @@ Bharats gültiges Fenster nach der letzten ICE sind samt Replay und gerenderter
 DE-/EN-/FR-Chronik aus beiden Sichten geprüft. Alle 51 regulären Upgrades
 sind damit zweisprachig.
 
+Auch alle 38 Operations dieser drei Sets besitzen englische Vollbilder:
+Originalset 27, Proteus acht und Classic drei. Die vorhandenen Illustrationen
+und der asymmetrische Kupferrahmen werden übernommen. Acht englische Texte
+erhalten Satzkorrekturen; vollständige Regeln und der englische Stimmungstext
+von Accounts Receivable passen bei mindestens 32 Pixeln Regelschrift.
+Feste, freie und variable X-Spielkosten stammen aus den CardSpecs.
+Die deklarierte Familie wird über `assets:render corporation-operations`
+vollständig geprüft und aktiviert. Quellen und Vergleichsgalerie führt die
+[englische Operations-Bildübersicht](../ui-designsets/corporation-operations/README.md).
+Alle 38 Karten sind aus vorbereiteten Testzuständen nativ ausgespielt und
+Auswahlen samt Replay und gerenderter DE-/EN-/FR-Chronik aus beiden Sichten
+geprüft. Der gemeinsame Aktions-ID-Owner bindet nun auch das Trace-Erfolgsziel;
+Underworld Mole bietet mehrere legale Ressourcenziele ohne ID-Kollision an.
+Damit sind alle 49 regulären Operations zweisprachig.
+
 Bezahlbare Assets und Upgrades ohne besondere Rez-Timingbedingung können
 in der Corp-Hauptphase auch nach der
 letzten Aktion gerezzt werden, bis die Corp den Zug tatsächlich beendet.
@@ -677,6 +698,20 @@ Führend:
 - `packages/engine/AGENTS.md`
 
 ## KI
+
+Corp-Scoring nutzt finanzierte Ein-ICE-Fenster und vergleicht Agendaeinbau,
+HQ-Verbleib und konkrete Vorbereitung im vorhandenen TurnPlanner.
+Wirksamer Schutz ersetzt die pauschale Zwei-ICE-Sperre; begründetes Restrisiko
+bleibt als solches sichtbar. Native Engine-Projektionen berücksichtigen
+Zugende, verbleibende Agenden, gemeinsame Runnerbudgets und vollständige
+Reserven. Defense-Aufbau und spätere Wertung bewahren denselben Scoreparent.
+Die Corp kann eine Agenda auch vor vollständiger Scorefinanzierung vorsorglich
+in ein nachweislich sichereres vorhandenes Fort auslagern. Aktuelle Rezmittel
+bleiben gebunden; Halten, weiches Funding und ein frisch finanzierter
+Scoreabschluss folgen unter derselben Kampagne. Öffentliche Breaker und reale
+Rezzahlungen lösen eine erneute Bewertung aus.
+Verträge und Abnahmegrenzen führt die
+[Corp-Agenda-Risikoprojektion](../architecture/ai/corp-agenda-risk-projection.md).
 
 Corp-Defense wägt aktuelle ICE-Rezkosten gegen finanzierte Schutzwege anderer
 agendagefährdeter Server ab. Die Reserve berücksichtigt Agendaverlust,
@@ -955,6 +990,15 @@ Führend ist
 
 ## Designstudio
 
+Studioquellen, installierter Server und dauerhafte Daten sind unter
+`studio/` im primären NETGRID-Verzeichnis gebündelt: `app/`,
+`runtime/active/`, `data/`, `logs/` und `cache/`. Produktionsarbeitskopien
+liegen getrennt im normalen NETGRID-Worktreeverzeichnis; ihre Auftragsdaten
+bleiben unter `studio/data/jobs/` erhalten. Der normale Starter verwendet die
+installierte Programmfassung, Entwicklungsstarts eine eigene Datenablage
+und einen eigenen Port. Kartenläufe können an einen gemeinsamen Set-Worktree
+gebunden bleiben; die spätere Integration nach `main` ist ein eigener Schritt.
+
 Das lokale Studio ordnet Grunddesign, Umsetzung und Kartenpool nach Set.
 Unabhängige Kartenaufträge teilen drei Worker; Freigaben bleiben im
 Grunddesign und entfernen die übergebene Karte aus dieser Ansicht.
@@ -972,10 +1016,13 @@ der [Studiovertrag](../set-design/studio-contract.md) und das
   zu frühe Angebot ab; das zulässige Runfenster funktioniert. Die gemeinsame
   Angebotsprojektion muss die vorhandene Lifecycle-Bedingung berücksichtigen.
 - Die fortlaufende Stichprobe zur Engine-/KI-Generik hat bislang die Karten
-  627, 629, 633, 637, 638, 642, 649, 657, 661, 663, 664, 666, 668, 670,
-  671, 672, 675, 679, 680, 681, 682, 683, 686, 688, 689, 696, 700, 702,
-  703, 708, 710, 711, 712, 713, 714, 717, 718, 720, 721 und 722 erfasst. Weitere
-  zufällige Ziehungen schließen diese IDs aus; offene Befunde führen die
+  624, 627, 628, 629, 630, 632, 633, 634, 635, 636, 637, 638, 639, 640, 642,
+  649, 650, 656, 657, 658, 660, 661, 663, 664, 666, 667, 668, 669, 670, 671,
+  672, 675, 676, 678, 679, 680, 681, 682, 683, 684, 685, 686, 687, 688, 689,
+  693, 695, 696, 698, 699, 700, 702, 703, 705, 706, 707, 708, 710, 711, 712,
+  713, 714, 716, 717, 718, 719, 720, 721, 722 und 1218
+  erfasst. Das sind 70
+  unterschiedliche Karten. Weitere zufällige Ziehungen schließen diese IDs aus; offene Befunde führen die
   jeweiligen aktuellen Planverträge.
   Kavitation verwendet die gemeinsame Runzahlung, frische Restpfadfakten und
   eine bedingte Development-Bewertung vor der Installation. Der nächste
@@ -992,17 +1039,164 @@ der [Studiovertrag](../set-design/studio-contract.md) und das
   Der Brechstangen-Negativtest verwendet einen echten ICE-Wechsel.
   Mechanik, Grenzen und native Nachweise führt der
   [Runner-Planvertrag](../architecture/ai/runner-plan-contracts.md#zielgebundene-begegnungsstärke-und-geordnete-ziehsteuer).
-  Die nächste zufällige Fünferstichprobe umfasst Kalibrierstation 672,
-  Helix R-4 671, Wir nennen das Effizienz 638, Nur noch eine Datei 682 und
-  Einmal einschalten, bitte 649. Alle fünf verwenden deklarative CardSpecs
-  und gemeinsame Engine-Owner. Offen sind die funktionale HQ-Installation
-  des sortengebundenen Rezrabatts und die Bewertung unterschiedlicher
-  Spenderverluste bei Helix; native Gegenfälle und Korrekturgrenzen führt der
-  [Corp-Planvertrag](../architecture/ai/corp-plan-contracts.md#offener-installationspfad-für-sortengebundene-rezrabatte).
+  Kalibrierstation 672, Helix R-4 671, Wir nennen das Effizienz 638,
+  Nur noch eine Datei 682 und Einmal einschalten, bitte 649 verwenden
+  deklarative CardSpecs
+  und gemeinsame Engine-Owner. Die funktionale HQ-Installation der
+  Kalibrierstation reicht jetzt über echte Installation, Rez und Sortenwahl
+  bis zur finanzierten ICE-Zahlung. Helix vergleicht den gequoteten Schutzverlust
+  aller betroffenen Forts vor technischen Gleichständen. Die öffentliche
+  Chronik nennt Derez, Quellenabschaltung und tatsächliche Preise auch nach
+  einer Vorratswahl; private Gegenmodelle bleiben entfernt. Mechanik und
+  Grenzen führt der
+  [Corp-Planvertrag](../architecture/ai/corp-plan-contracts.md#funktionale-installation-für-sortengebundene-rezrabatte).
+  Der Test für Karte 652 berücksichtigt ihren regulären automatischen
+  Region-Rez und verfolgt die anschließende native Defense-Bewegung.
   Bei den übrigen drei Karten ergibt sich kein neuer funktionaler Befund.
-  Ein mitgelaufener Test der mobilen Verteidigung 652 wählt schon im
-  unveränderten Eingabestand `end_turn` statt des erwarteten Rez; dieser
-  unabhängige Baselinefehler bleibt getrennt.
+  Der gemeinsame Quote-Vertragsfehler für Argus und Sanduhr ist korrigiert:
+  Direkte Zahlung und
+  Modus-Folgequotes teilen einen typvollständigen positiven Quellenvalidator.
+  `availability` bleibt erhalten und wird gegen CardSpec, aktuelle Zone und
+  Quellenzustand gebunden. Die regulären AI-Paketregressionen sichern beide ICE
+  mit automatischen gewerteten und freiwilligen installierten Vorräten,
+  Restbeträgen, Erschöpfung, ungültigen Quellenbindungen sowie der nativen
+  Argus–Trace–Iris-Fortsetzung ab. Den aktuellen
+  [Vorratsbindungsvertrag](../architecture/ai/corp-plan-contracts.md#vorratsbindung-in-modus-folgequotes)
+  führen Produzenten, Consumer und Nachweise. Gemeinsame Typänderungen müssen
+  auch verschachtelte DTO-Leser und native Mechanikkombinationen abdecken.
+  Erstumsetzung und bestehende technische Abnahme verlangen weiterhin
+  unterscheidende fachliche Gegenfälle zusätzlich zu Legalität und Planbindung; neue
+  KI-Verhaltenstests liegen im regulären AI-Pakettestpfad.
+  Die beiden fachlichen KI-Befunde der vorausgegangenen Fünferprüfung sind
+  generisch korrigiert: Die
+  [wertungsbedingte ICE-Auswahl](../architecture/ai/corp-plan-contracts.md#schutzbewertung-wertungsbedingter-ice-nachinstallation)
+  verwendet dieselben Ganzfort-/Rez-Projektionen und Schutzbewertungen wie
+  normale Installationen, einschließlich öffentlicher Breaker, vollständiger
+  Preise und expliziter Trennung von finanziertem Schutz und Aufbau. Auch
+  Bauplan nach Maß nutzt diesen Anschluss. Der
+  [lokale Purge mit Draw](../architecture/ai/corp-plan-contracts.md#nachherhorizont-bei-lokalem-purge-mit-draw)
+  erhält Engine-quotierte Pflichtdraws nach der Markerentfernung. Virus-Owner,
+  gemeinsame Drawzulassung und Fristpriorität verwenden dieselben Nachherfakten;
+  eine günstigere aktuelle Rettung verliert ihre Priorität nicht an einen
+  teureren globalen Purge. Reguläre AI-Paketregressionen sichern vertauschte IDs,
+  Finanzierungsgrenzen, DTO-/Optionsbindung, lokale Orte, konkurrierende Purges,
+  native Ausführung und die tatsächliche nächste Pflichtziehung. Die bisherigen
+  Draw-Fixtures erzeugen aktuelle native Zustände ohne historische Replay-Reparatur.
+  Umsetzungsregeln verlangen ausdrücklich dieselbe fachliche Bewertung für
+  alternative Aufrufarten und durchgängige Nachherfakten bei Effektfolgen.
+  Bastion und Danke für Ihren Besuch zeigen keinen neuen
+  funktionalen Befund. Kestrel verwendet denselben Austauschowner wie
+  Modulwechsel; die dokumentierten Grenzen seiner strategischen Projektion
+  bleiben ausdrücklich bestehen.
+  Die vorausgegangene zufällige Fünferprüfung vom 06.12.2026 umfasst Bauhof Sieben 707,
+  Störenfried 687, Der Vorstand sagt Ja 639, Charon 636 und Das lag hier noch 719.
+  Die Auswahl stammt aus 49 zuvor ungeprüften Karten bei 104 registrierten
+  Wartungsfenster-Karten (Seed `17309422367325446571`, Xorshift64* mit
+  Rejection Sampling und Fisher-Yates). Die CardSpecs und die Engine nutzen
+  gemeinsame Mechanik-, Installations-, Zahlungs- und Drawpfade. Die vier
+  fachlichen KI-Befunde und die Gruppenparameter-Lücke sind generisch behoben:
+  Bauhof Sieben nutzt gemeinsame Engine-Grenzen für Ziehersatz, Handkapazität
+  und folgende Pflichtdraws sowie die bestehende Defense-Fortbewertung.
+  Den Vertrag und seine Grenzen führt der
+  [Corp-Planvertrag](../architecture/ai/corp-plan-contracts.md#ziehhorizont-und-fortnutzen-gebündelter-hq-upgradeinstallationen).
+  Störenfried teilt die kanonische Passageprüfung zwischen Engine und KI;
+  seine persistente Pool-Rezregel akzeptiert unabhängig validierte Gruppen-
+  und Preisparameter. Der
+  [Runner-Planvertrag](../architecture/ai/runner-plan-contracts.md#passagebedingung-installierter-runerträge)
+  führt auch die nativ korrigierte Actor-Rückgabe nach Virus-Purge-Erhaltung.
+  Bei Das lag hier noch erreichen echte Installationsquotes und konkreter
+  Coverage-Bedarf den gemeinsamen abschließenden Fit. Der passende Wallbreaker
+  wird trotz günstigerem Decoder gewählt und erreicht den echten Zugriff.
+  Den [Bewertungsanschluss](../architecture/ai/runner-plan-contracts.md#bewertungsintegration-freiwilliger-handinstallationen)
+  führt derselbe Vertrag. Der Vorstand sagt Ja und Charon zeigen keinen neuen
+  funktionalen Befund. Veraltete Namens- und Phasen-Fixtures sind ersetzt;
+  die Ziehersatz-Chronik erhält ihre lokalisierbare Quellen-ID. Umsetzungsregeln
+  verlangen wirksame Bedarfswerte, echte Choice- statt erfundener Actionbindung
+  und native Fortsetzungen mit konkurrierenden Angeboten.
+  Die gezielten Regressionen decken auch den eigenen Ziehersatz der nächsten
+  Pflichtziehung, bezahlbaren Installationsverzicht und Nullziehungen ab.
+  Das breite KI-Gate ist im Arbeitsstand nicht grün. Ein Vergleich von 22
+  ausgewählten Testdateien mit dem unveränderten Ausgangsstand reproduziert
+  127 Fehler in älteren Fixtures, Semantik- und Quoteverträgen; dieser Vergleich
+  erklärt nicht pauschal sämtliche Fehler des breiten Laufs.
+  Die vorausgegangene zufällige Fünferprüfung vom 06.12.2026 umfasst Notfallwagen 676,
+  Nachschub für die Nachtschicht 628, Du warst nie hier 678, Nachtschwalbe 660
+  und Auf Abruf 656. Die Auswahl stammt aus 46 zuvor ungeprüften Karten bei
+  106 registrierten Wartungsfenster-Karten (Seed `583581879780859079`,
+  Xorshift64* mit Rejection Sampling und Fisher-Yates). Alle fünf verwenden
+  deklarative CardSpecs und gemeinsame Engine-Mechaniken. Bei Nachtschwalbe
+  und Auf Abruf ergibt sich in den geprüften Breaker-/Wartungs- beziehungsweise
+  Wertungs-/Rez-Zahlungspfaden kein neuer funktionaler Befund.
+  Die Korrekturen für Notfallwagen und Du warst nie hier erweitern denselben
+  Run-Owner um vollständige aktuelle Quellenquotes, Verzicht, verbleibende
+  Credits und bekannte Ziehsteuerfolgen. Normale Quellen konkurrieren über
+  dieselben Fakten. Die aktuelle Preisableitung und der Payloadtransfer
+  übernehmen ausschließlich die gebundene Option. Den Vertrag und seine
+  Grenzen führt der
+  [Runner-Planvertrag](../architecture/ai/runner-plan-contracts.md#bewertung-von-verzicht-und-verhinderungsfolgen).
+  Nachschub für die Nachtschicht verwendet die gemeinsame Engine-Zonenquote
+  für normalen Brutto-/Nettoverbrauch und den nächsten Pflicht-Bruttobedarf.
+  Semantik, Projektion, Zulassung und Hand-Arbitration erhalten dieselben
+  Fakten. Den Anschluss und die nativen Grenzfälle führt der
+  [Corp-Planvertrag](../architecture/ai/corp-plan-contracts.md#gemeinsamer-ziehhorizont-normaler-nachschuboperationen).
+  Regulär entdeckte AI-Paketregressionen prüfen die fachlich verschiedene
+  Zahlung und den bezahlbaren Verzicht, andere deklarative Aufrufer,
+  DTO-/Optionsbindung, Sichtbarkeit sowie native Fortsetzungen mit
+  Replay/StateHash. Die Umsetzungsregeln verlangen diese Vergleiche bereits
+  bei der Erstumsetzung, einschließlich einfacher Operationsaufrufer.
+  Die gerenderte Chronik nennt tatsächliche Preise, Quellenabschaltung,
+  Verzicht und nach Steuerunterbrechung abgeschlossene Ziehmengen aus den
+  gemeinsamen öffentlichen Ergebnisrecords in DE/EN/FR und beiden Sichten.
+  Die aktuelle zufällige Fünferprüfung vom 06.12.2026 umfasst Lastregler 624,
+  Keil 630, Rechenzeit zu vermieten 706, Atlas 699 und Falsch zugestellt 693.
+  Die Auswahl stammt aus 42 zuvor ungeprüften Karten bei 107 registrierten
+  Wartungsfenster-Karten (Seed `1962496362832987771`, Xorshift64* mit
+  Rejection Sampling und Fisher-Yates über die nach Karten-ID sortierte Menge).
+  Alle fünf verwenden deklarative CardSpecs und gemeinsame Engine-Mechaniken.
+  Lastregler teilt Encounter-Stärke, verzögerten Verschleiß und gequotierte
+  lokale Reparatur mit dem vorhandenen Defense-Owner. Keil nutzt die normale
+  Breaker-/Pump- und Coverage-Planung; nativ bezahlt er bei fünf Credits
+  zweimal den Stärkeschub und einmal den Bruch bis zum Zugriff. Bei vier
+  Credits verschwendet er keinen Pump auf die unbezahlbare Gesamtfolge.
+  Falsch zugestellt verwendet gemeinsame Bedingungen, Installationshistorie
+  und geordnete Credit-Effekte samt vollständigem nativen KI-Ausspielen.
+  In diesen geprüften Pfaden ergibt sich kein neuer funktionaler Befund.
+  Die Korrekturen für Atlas und Rechenzeit zu vermieten sind im Prüf-Worktree
+  umgesetzt. Atlas teilt Engine-Übergang, Ganzbrettprojektion und positiven
+  Validator mit dem vorhandenen Zustandskostenpfad. Defense vergleicht die
+  verlorene Quellensperre, bekannte Zugriffschance und den ganzen Pfadpreis
+  vor und nach Zahlung. Unbekannte veränderte Pfade bleiben ausdrücklich offen.
+  Bedingtes Zugbeginn-Einkommen erhält ein gemeinsames mechanisches Profil,
+  vollständige generierte Semantikeffekte und den funktionalen Economy-Aufbau
+  ab HQ. Aktuelle historische Eligibility und künftige Amortisation bleiben
+  unabhängig; spätere Zahlungen finanzieren keinen heutigen Rez.
+  Den [Schutzvergleich](../architecture/ai/corp-plan-contracts.md#schutzvergleich-bei-runbeginn-stärkeübertragung)
+  und den [Einkommensaufbau](../architecture/ai/corp-plan-contracts.md#aufbaupfad-für-bedingtes-zugbeginn-einkommen)
+  führt der Corp-Planvertrag einschließlich Grenzen und nativer Regressionen.
+  Die Cycles-for-Lease-Trash-Fixture verwendet den tatsächlichen Leave-Owner;
+  ihre kontinuierliche Installationsbindung endet damit korrekt.
+  Die Umsetzungsregeln verlangen unterschiedliche Rigs bei gleicher
+  Empfängerzahl sowie echte Aufbau- und Zahlungsfolgen statt bloßer
+  Aktivierungs-/Reihenfolgetests. Der Abschluss besteht 227 gezielte Tests
+  in 16 Dateien einschließlich nativer Gegenpfade, gemeinsamer Schutz-/
+  Payback-Bewertung und gerenderter Chronik. Die Typchecks für AI, Engine,
+  Cards und Shared sowie Hintartefakt-, Metadaten-, Struktur-, Reachability-
+  und Karten-ID-Prüfungen sind grün. Ein zusätzlicher thematischer Lauf
+  trifft unabhängig davon die veraltete Trace-Bestandsassertion in
+  `card-spec-ai-hint-generic-typed-translators.test.ts`: 26 erwartet,
+  28 vorhanden. Ihre mechanischen CardSpec-Eingaben sind gegenüber der
+  Prüfbasis unverändert; ein vollständig grüner AI-Gesamtlauf ist damit
+  nicht belegt. Die ausdrückliche Integrationsfreigabe liegt vor.
+  Der Abgleich übernimmt nur das eigene Delta oberhalb des Snapshots
+  `18988ef3e`; die inzwischen gebündelte Vorarbeit bleibt eigenständig.
+  Der aktualisierte Integrationsstand besteht 54 gemeinsame native
+  Regressionen sowie die Engine-/AI-Struktur- und Paketgrenzprüfungen.
+  Shared-, Cards- und Engine-Typecheck bestehen. Der AI-Typecheck meldet
+  unabhängig von diesen Änderungen drei Fehler im unveränderten
+  `corp/score/score-campaign-identity.replay.test.ts` (Zeilen 26, 35 und 71);
+  seine Fixture verwendet den zu schmalen Eingabetyp und ungeprüfte optionale
+  Kampagnenfelder. Der gemeinsame Patch erzeugt keine weiteren Typfehler.
+  Insgesamt sind jetzt 70 von 107 Karten geprüft, 37 bleiben ungeprüft.
 - [Planung für GitHub-Fehlermeldungen aus NETGRID](../architecture/live-match/github-bug-reporting-plan.md)
   mit lokalem ZIP-Fehlerbericht auf Basis der kompakten Laufzeit-IDs und
   manuell eingereichtem GitHub-Issue als Meldeweg für V1.0.
@@ -1028,8 +1222,29 @@ Je nach Änderungsscope sind insbesondere relevant:
 
 Vollständige Testshards werden nach Wirkung und vereinbartem Integrationscheckpoint eingesetzt; kleine Diagnosefixes beginnen mit dem engsten reproduzierenden Test.
 
-Die breiten Gates sind derzeit nicht durchgehend grün. Der bestehende
-Engine-Bestand umfasst 77 vorbestehende Testfehler. Die Gegenprüfung aller im
+Die eingegrenzte Integrationsprüfung bestätigt die Typprüfungen aller
+Workspace-Pakete, E2E und Studio sowie Engine-/Karten-/KI-Struktur,
+Paketgrenzen, Hint- und Registergenerierung, Lokalisierung, Testdiscovery und
+Produktgrenzen. Zehn Bildfamilien binden 689 Karten; alle aktiven Bilddateien
+sind versioniert. Die 76 ausgewählten Aktivierungs-/Renderprüfungen bestehen.
+Die ausgewählten 381 Engine- und 348 KI-Paketfälle, die Web-/Chronikfälle
+einschließlich der 32 aktualisierten Sprachprüfungen und alle 215 ausgewählten
+Studiofälle bestehen. Der Studio-Firefoxfall besteht auch einzeln mit seinem
+unveränderten Zeitlimit. Parametervarianten binden Planung, native Capability
+und bezahlte Fortsetzung an dieselbe Testfassung; die zusätzlichen
+Ziehsteuer-/Begegnungsfälle werden regulär im KI-Paket entdeckt.
+
+Ein Testbefund bleibt offen:
+`tests/maintenance-window/basic-native-batch/ai.native.test.ts` erwartet in
+`retains actual discounted install facts through the native Runner owner and application`
+eine Corrosion-Installation; der aktuelle native Kopf beginnt stattdessen
+einen Run. Die fachliche Voraussetzung dieser Installationserwartung ist
+noch abzugleichen. Daraus wird weder ein bestätigter Produktfehler noch eine
+neue globale Prioritätsregel abgeleitet.
+
+Die breiten Gates sind nicht vollständig neu vermessen. Die zuletzt
+dokumentierte Engine-Baseline umfasst 77 vorbestehende Testfehler.
+Die Gegenprüfung aller im
 aktuellen KI-Integrationslauf fehlgeschlagenen Dateien gegen den unveränderten
 Eingangsstand bestätigt 1.108 vorbestehende Fehler in 258 KI-Testdateien;
 dies ist eine Gegenprobe der roten Dateien, keine neue vollständige
@@ -1060,35 +1275,157 @@ Originalillustrationen, 210 DE-/EN-Vollkarten und das reguläre Manifest.
 Die vier Runtime-Daten- und vier Programm-Bildtests sowie der
 Runtime-Daten-Paketbuild und die Produktgrenzenprüfung bestehen im
 Hauptcheckout. Die laufende Weboberfläche liefert wieder HTTP 200 ohne
-fehlenden Manifest-Import. Die Web-Typprüfung meldet weiterhin einen
-unabhängigen Typfehler im parallel geänderten normalen Entwicklungs-Chronikpfad
-(`chronicle-detail-presentation.ts`, optionaler Titel bei `parts.push`).
+fehlenden Manifest-Import. Die aktuelle Web-Typprüfung besteht einschließlich
+des normalen Entwicklungs-Chronikpfads.
 
-Die thematische Kartenprüfung bestätigt außerdem zwei unabhängige
+Die thematische Kartenprüfung bestätigt außerdem einen unabhängigen
 Altfehler: `repair-reactive-group/ai.native.test.ts` wählt im Pit-Crew-Fall
-eine andere Reparaturquelle als erwartet; die Kaltarchiv-Eröffnung in
-`maintenance-window-chronicle.test.ts` erwartet noch den alten allgemeinen
-Nutzungstext. Beide Einzeltests scheitern identisch im Hauptcheckout ohne
-die Tessa-/Auszahlungsänderungen. Die neuen Kartenregressionen sowie die
-Typprüfungen von Shared, Engine und KI bestehen; der oben genannte
-Web-Typfehler bleibt davon unabhängig offen.
+eine andere Reparaturquelle als erwartet. Der Einzeltest scheitert identisch
+im Hauptcheckout ohne die Tessa-/Auszahlungsänderungen. Die neuen
+Kartenregressionen sowie die Typprüfungen von Shared, Engine, KI und Web bestehen.
 
-Weitere aktuelle Testbefunde: Der Wiedereinbau-Fall in
-`tests/maintenance-window/corp-functions/asset.native.test.ts` verschiebt
-eine installierte Karte direkt nach HQ, ohne ihren Eintrag in
-`corpDevelopment.continuouslyInstalledCardIds` zu entfernen; die nächste
-native Aktion scheitert an `corp_development_turn_record_invalid`.
-Der Nachbild-Fall in
-`packages/ai/src/runtime/maintenance-window-acquisition-removal.native.test.ts`
-wählt eine andere Installation statt der erwarteten Rückholaktivierung;
-seine Ursache ist noch ungeklärt. Die beiden Ressourcen-Trash-Fälle derselben
-Datei bestehen. Diese Befunde entstanden bei unverändertem Produktcode.
+Weitere offene Testpflege betrifft die drei Fälle in
+`packages/ai/src/corp/defense/start-run-redirect-install.test.ts` scheitern
+auch am unveränderten Eingangsstand mit derselben Diagnose: Ihr Testaufbau
+ändert `turnSerial`, ohne den zugehörigen `corpDevelopment`-Datensatz
+nachzuführen. Die neuen Rez-Vorbereitungs- und Zustandskostenregressionen
+sind davon unabhängig und bestehen.
+Die aktuellen Nachbild-/Ressourcen-Trash-Fälle, der Wiedereinbau in
+`tests/maintenance-window/corp-functions/asset.native.test.ts` sowie die nativen ICE-Grenzen
+in `corp-functions/ice.native.test.ts` und die Defense-Aufbauten in
+`system-housekeeping/defense.native.test.ts` bestehen in der eingegrenzten
+Integrationsprüfung. Historische Replay-Sollhashes ersetzen dabei keine
+aktuellen nativen Aufbauten.
+
+Die gezielte KI-Testbereinigung aktualisiert sechs kontrollierte
+Maintenance-/Rez-Finanzierungsmodelle samt Run-, Installations- und
+Entwicklungsrecords. Sie ersetzt historische Gesamthashes und vollständige
+Angebotsreihenfolgen durch die relevanten Brett-, Kosten- und Ownerbedingungen.
+Die neun betroffenen Consumer bestehen mit 191 Tests; darunter sind
+154 Fehlfälle des zuvor ausgewerteten AI-Shard-Laufs. Die letzten 52 Fälle
+scheiterten im aktuellen Kontrolllauf an fehlenden Zugrecords. Aktuelle
+Angebote, Kosten, Lebenszyklusbedingungen, HQ-Abbau, Quellenbindung und native
+Fortsetzungen bleiben geprüft. Quotenbildung darf den aktuellen Ausgangshash
+nicht ändern; gespeicherte historische Sollhashes und Angebotsreihenfolgen
+ersetzen diese fachlichen Nachweise nicht.
+Dies ist kein neuer Gesamtzähler der noch offenen Suite.
+Die anschließende Corp-Installations-/Rez-Gruppe beseitigt 37 aktuelle
+Fehlfälle in drei Testdateien. Zwei native Aufbauten verwenden wieder den
+Engine-Zugbeginn statt einer isoliert überschriebenen Zugnummer. Das
+Punktzahlungsmodell deklariert seine aktuellen Zugrecords und erzeugt seine
+Inputs und Quotes frisch; historische KI-Pläne, Eingaben, Validierungsclaims
+und Sollhashes wurden entfernt. Die Prüfung umfasst die verdeckte
+Hintergrundquelle, fehlendes Punkteguthaben, genaue Zahlung eines
+Agendapunkts, Ownerbindung und Replay. Mutationsreihen bestätigen vor jeder
+Manipulation den gültigen positiven Fall. Die fünf thematischen Consumer
+bestehen mit 77 Tests; produktives KI-Verhalten wurde dafür nicht geändert.
+Die nächste Gruppe ersetzt drei veraltete reine Eingabe-/Runtime-Snapshots
+für terminale Agenda-Horizonte durch drei kontrollierte aktuelle
+Engine-Positionen. Alle 25 ursprünglichen Fälle scheiterten an fehlenden
+aktuellen Risikoquoten. Die Nachfolger prüfen 30 Fälle einschließlich
+aktueller Checkpoint-Wiederaufnahme, eines vorbereiteten längeren Parents,
+vollständiger Installation und Advances bis zum Sieg sowie Replay.
+Budgetgrenzen erzeugen ihre Quotes nach der tatsächlichen Guthabenänderung;
+die Wahl der finanzierten kurzen Route wird getrennt von der Begründung
+für die blockierte längere Route geprüft. Der Vergleich bereits
+zugelassener unbekannter Schutzrouten bleibt ein deklarierter Unit-Fall;
+eine frische native Position mit unbekanntem Schutz erhält dadurch keine
+neue Zulassung. Mit den verwandten Score-Consumern bestehen 37 thematische
+Prüfungen. Auch dafür wurde kein produktives KI-Verhalten geändert.
+Die Vorbereitung-/Schutzgruppe aktualisiert vier weitere kontrollierte
+Positionen für Installationsguthaben, punktbezahltes ICE-Staging, globale
+ICE-Unterstützung und kostenfreies Brechen. Die 14 aktuellen Fehlfälle
+innerhalb von 21 Tests entstehen aus fehlenden Zugrecords und ungültigen
+nativen Fortsetzungen. Die Modelle deklarieren die Records einschließlich
+des ersten Runner-Zugs ausdrücklich; vollständige KI-Inputs entstehen vor
+jeder Entscheidung aus dem aktuellen Zustand. Punkte- und Riggegenfälle
+erzeugen ihre abhängigen Quoten neu. Positive Gegenkontrollen und nicht
+leere Planungszeilen verhindern beiläufig grüne Ablehnungsprüfungen. Die
+21 Tests bestehen; mit der nativen Punktzahlungsgruppe bestehen 48
+thematische Prüfungen. Historische Eingaben, Runtime-Pläne, Sollhashes und
+Ereignispräfixe wurden durch die aktuellen Modelle ersetzt; produktives
+KI-Verhalten wurde dafür nicht geändert.
+Die D153-Runner-Gruppe aktualisiert zwölf kontrollierte aktuelle Positionen
+mit ausdrücklich gebundenen Zugrecords und erhaltenem öffentlichen
+Zugriffskontext. Die 18 ursprünglichen Fehlfälle sind beseitigt. HQ wird nach
+beobachteten Handänderungen neu bewertet; gesättigte Wiederholungen und die
+weiterhin fehlende R&D-Sentry-Antwort bleiben eigene Gegenkontrollen.
+Die bis zum Zugriff ausgeführte Bank-Fortsetzung deckt zusätzlich einen
+echten Run-Window-Fehlerkomplex auf: Freiwillige Schadensabwehr verliert die
+vollständige Pflichtzahlung aus dem Blick, und ein unnötiger Vollbruch
+zahlbarer ETR-Routinen kann einen bezahlbaren Restpfad sperren. Der bestehende
+Owner erhält aktuelle Finanzierungslücken, bekannte Restpfadkosten und die
+günstigste vollständige Zahlung nach der tatsächlichen Action. Zwei native
+Bank-/Run-/Access-Ketten und ein ausdrücklich kontrollierter Budgetverlust
+nach Runstart prüfen Owner, Handverlust, Zahlung und Replay. Mit den
+verwandten Budget-, Reserve-, Preparations- und Score-Tests bestehen 124
+thematische Prüfungen in zehn Dateien; dies ist kein neuer Gesamtzähler der
+KI-Suite.
+Die anschließende Meta557-Gruppe beseitigt die neun separat bestätigten
+Fehler der gemischten und gestaffelten ETR-Zahlung. Zwei aktuelle kontrollierte
+Modelle deklarieren die fehlende Runhistorie, Corp-Entwicklung und
+Installationsflags; Brett, Guthaben und öffentlicher Beobachtungskontext
+bleiben erhalten. Die acht nativen Entscheidungsfolgen durchlaufen DTO und
+Wiederaufnahme mit einem im aktuellen Frame erzeugten Checkpoint. Jede
+Fortsetzung erzeugt den vollständigen Input neu, validiert die Engine-Aktion
+und prüft Kosten, Owner und Replay. Budgetgegenfälle ändern den Spielzustand
+vor der Quotenbildung; beschädigte Quotes erhalten positive Gegenkontrollen.
+Die 21 Fälle bestehen, mit den verwandten Budget- und D153-Prüfungen sind es
+56 thematische Tests in fünf Dateien. In dieser Gruppe war keine Änderung
+produktiver KI-Entscheidungen nötig. Die gespeicherten alten KI-Eingaben,
+Runtime-Pläne und historischen Validierungsclaims wurden entfernt.
+Die folgende Meta557-Gruppe beseitigt neun weitere bestätigte Fehler in den
+nativen Tests für harmlose Encounter-Gruppen und rabattierte Root-/ICE-Rez.
+Zwei aktuelle Modelle ersetzen die ungültigen alten Snapshots; das
+Root-Modell wird gemeinsam vom KI- und Engine-Test verwendet. Der aktuelle
+Reaktionsakteur ist ausdrücklich gebunden. Die Runner-Fortsetzung löst die
+harmlose Gruppe kostenlos auf und zahlt erst die folgende Tax. Eine gültige
+Gesamtquote für das Brechen beider Gruppen bleibt davon getrennt; ihr früher
+erwartetes Fehlen war eine Folge des unvollständigen Inputs. Der Defense-Owner
+führt die Root-/ICE-Kette mit realen Kosten aus; zwei und drei Credits prüfen
+die tatsächliche Finanzierungsgrenze. Aktuelle Checkpoints, DTO, positive
+Mutationskontrollen und Replay bleiben geprüft. Es bestehen 27 Fälle der
+Gruppe sowie insgesamt 67 thematische KI- und zehn Engine-Prüfungen. Auch
+hierfür war keine Änderung produktiver KI-Entscheidungen nötig.
+Die nächste Meta557-Gruppe beseitigt 13 weitere bestätigte Fehler in den
+Corp-Installations- und Runner-Vorbereitungstests. Sieben gespeicherte reine
+KI-Eingaben werden durch gültige aktuelle Zustandsmodelle ersetzt. Bekannte
+Karten und öffentlicher Entscheidungskontext bleiben gebunden; verdeckte
+Zonen sind ausdrücklich verfasste Testannahmen und keine rekonstruierte
+Historie. Frische Inputs und aktuelle Checkpoints ersetzen alte Quotes und
+fest codierte Plan-IDs. Leere ICE-Angebote werden mit nicht leerem
+Ausgangsangebot geprüft; Tesseracts tatsächliche Tax bleibt nach der
+Installation in der Engine-Quote für den Zustand nach dem Rezzen erhalten.
+Masterminds Schutzprofil erhält einen eigenen nativen Wirkungsnachweis;
+der positive KI-Auswahlfall bindet zusätzlich eine tatsächlich gefährdete
+Agenda in HQ. Zwei native Einkommensketten bezahlen erst die Installation
+und danach beide Aktivierungen: Bedingtes Einkommen ist davor kein aktuelles
+Guthaben. Die beiden Dateien bestehen mit 32 Tests; die sieben verwandten
+Speicheropfer-Fälle waren bereits grün. Produktives KI-Verhalten wurde dafür
+nicht geändert.
+Mit den verwandten Meta557-Fortsetzungen bestehen 87 thematische Prüfungen
+in sieben Dateien; dies ist keine neue vollständige KI-Baseline.
+Die Coverage-Ermittlung zählt gewartete Rigkarten inzwischen nicht mehr als
+aktive Breaker-Abdeckung. Ihr konkreter Bedarf erreicht damit den vorhandenen
+Reparatur-Owner. Der native Matchpoint-Fall bindet das öffentliche Scoring
+desselben Forts und führt Reparatur, Run, Break und Steal aus. Eine aktive
+Antwort und eine legale, danach aber nicht mehr finanzierbare Reparaturlinie
+sichern die Grenzen ab. Im aktuellen Hauptcheckout bestehen 76 thematische
+Runner-Prüfungen in acht Dateien.
+Der überholte synthetische Ereignisfall ist durch native Kontrollen ersetzt:
+Ohne aktuelle garantierte Einnahmequote entsteht kein spezieller
+Vorfinanzierungsbedarf; nach tatsächlicher Finanzierung spielt der gebundene
+Handplan die nun legal angebotene Karte mit vollständiger Zahlung und Replay.
+Das ist kein Nachweis einer eigenständigen KI-Vorfinanzierung unquotierter
+Ereignisse. Der
+[Testvertrag](../architecture/test-tiers-and-package-boundaries-2026-07-10.md)
+führt die Anforderungen an aktuelle Modelle und native Fortsetzungen.
 
 Konkrete Einstiege sind
 `packages/engine/src/game/run/trace-run-end-action.native.test.ts`,
 `packages/engine/src/game/access/bizarre-rez-regression.test.ts`,
 `packages/engine/src/game/corp/scored-agenda/sequence-contract.test.ts` und
-`packages/ai/src/evaluation/decision-checkpoints/maintenance-window-floodgate.entry-budget.native.test.ts`.
+`packages/ai/src/run-analysis/finite-breaker-credit-loss.native.test.ts`.
 Die fokussierten Regressionen des
 [Markerplatzierungsvertrags](../architecture/card-rules/advancement-counter-placement.md)
 sowie die betroffenen Typ-, Struktur-, Hint- und Lokalisierungsgates bestehen.

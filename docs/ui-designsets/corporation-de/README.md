@@ -18,6 +18,11 @@ alle 44 Upgrades mit denselben Illustrationen und Rahmen. Der
 [Satzvertrag](../corporation-upgrades/README.md) führt vollständige Texte,
 Regionshinweise, Produktion und Einbindung.
 
+Die [englische Operations-Galerie](../corporation-operations/gallery.html)
+zeigt alle 38 Operations mit den vorhandenen Illustrationen und dem
+Kupferrahmen. Der [Satzvertrag](../corporation-operations/README.md) führt
+vollständige Texte, Stimmungstext, Kostenmodelle und Prüfungen.
+
 ## Die 32 ergänzten Agenden und Upgrades
 
 Die Ergänzungen schließen Proteus mit zehn Agenden und 13 Upgrades sowie Classic

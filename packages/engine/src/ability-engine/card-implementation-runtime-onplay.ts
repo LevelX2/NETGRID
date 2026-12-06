@@ -11,8 +11,8 @@ import type {
 import { executeCardImplementationEffects } from "./effect-interpreter";
 import type { CardImplementationRuntimeDependencies } from "./card-implementation-runtime-dependency-types";
 import { assertOnPlayCardImplementationAbilityCanResolve } from "./card-implementation-runtime-legality";
+import { selectedOnPlayBinding } from "./on-play-ability-selection";
 import { printedCostOnPlayImplementation } from "./card-implementation-runtime-shared";
-import { onPlayAbilityBindingForDefinition } from "./card-capability-binding";
 import { selectedOnPlayTagRemovalAmount } from "./card-implementation-tag-selection";
 import { bindCardEffectDrawContinuation } from "./card-effect-draw-continuation";
 
@@ -34,8 +34,8 @@ export function executeOnPlayCardImplementationAbility(
     originalActionPayload?: LegalActionPayload;
   },
 ): void {
-  const binding = onPlayAbilityBindingForDefinition(definition);
-  const ability = printedCostOnPlayImplementation(definition);
+  const binding = selectedOnPlayBinding(definition, legalAction);
+  const ability = binding?.ability;
   if (!ability || !binding)
     throw new Error(
       `Kein On-Play-Implementation-Resolver fuer ${definition.id}.`,

@@ -1,0 +1,97 @@
+import { readFileSync } from "node:fs";
+import { afterEach, describe, expect, it } from "vitest";
+import { chooseAiAction } from "../../ai-runtime-public-entrypoints";
+import { resetResidentPlanPortfolioMemory } from "../../plans/resident-plan-portfolio-memory";
+import type { AiDecisionInputWithDeckCapabilities } from "../../runtime/ai-decision-input";
+import {
+  restoreAiRuntimeCheckpoint,
+  type AiRuntimeCheckpointV1,
+} from "./runtime-checkpoint";
+
+afterEach(resetResidentPlanPortfolioMemory);
+
+function capture(index: number, preserveLiveCommitment = true) {
+  const checkpoint = JSON.parse(
+    readFileSync(
+      new URL(`./fixtures/match-c0b46/d${index}.json`, import.meta.url),
+      "utf8",
+    ),
+  ) as {
+    schemaVersion: string;
+    provenance: string;
+    actor: string;
+    input: AiDecisionInputWithDeckCapabilities;
+    runtime: AiRuntimeCheckpointV1;
+    validation: Record<string, boolean>;
+  };
+  expect(checkpoint).toMatchObject({
+    schemaVersion: "netgrid-ai-decision-checkpoint-replay-v1",
+    provenance: "reconstructed_from_persisted_decision_sources",
+    actor: "runner",
+  });
+  expect(Object.values(checkpoint.validation)).toEqual(Array(9).fill(true));
+  const input = checkpoint.input;
+  expect(input.matchId).toBe("match_c0b46c4beb8850a5");
+  const deckId = input.ownDeckSnapshot?.deckSnapshotId;
+  if (!deckId) throw new Error("Captured Runner deck binding is required.");
+  restoreAiRuntimeCheckpoint(input, deckId, checkpoint.runtime, {
+    preserveLiveCommitment,
+  });
+  return input;
+}
+
+describe("human match c0b46: funded Runner development", () => {
+  it("builds a reserve for the established scoring Remote before another cheap HQ information run in D184", () => {
+    const input = capture(184);
+    const decision = chooseAiAction(input);
+    expect(decision.actionId).toBe("rb");
+    expect(
+      decision.decisionDebug?.planFirstDecision?.selectedPlan?.moduleId,
+    ).toBe("runner.economy");
+    expect(decision.fallbackUsed || decision.timeoutUsed).toBe(false);
+  });
+  it("funds the same terminal Remote parent before its last uncertain attack in D243", () => {
+    const input = capture(243);
+    const decision = chooseAiAction(input);
+    expect(decision.actionId).toBe("rb");
+    const plan = decision.decisionDebug?.planFirstDecision;
+    expect(plan?.selectedPlan?.moduleId).toBe("runner.economy");
+    expect(plan?.rootPlanInstanceId).toBe("p1p4xezjcxov79rno40lq3f7rv");
+    expect(decision.fallbackUsed || decision.timeoutUsed).toBe(false);
+  });
+  it.each([105, 178])(
+    "funds current run projects instead of speculative coverage in D%i",
+    (index) => {
+      const input = capture(index);
+      const decision = chooseAiAction(input);
+      expect(decision.actionId).toBe("rb");
+      expect(
+        decision.decisionDebug?.planFirstDecision?.selectedPlan?.moduleId,
+      ).toBe("runner.economy");
+      expect(decision.fallbackUsed || decision.timeoutUsed).toBe(false);
+    },
+  );
+  it.each([true, false])(
+    "retains both affordable Score! copies in D43 (live commitment: %s)",
+    (preserveLiveCommitment) => {
+      const input = capture(43, preserveLiveCommitment);
+      expect(input.playerView.own).toMatchObject({ credits: 5, clicks: 0 });
+      expect(
+        input.playerView.own.gripOrHq.filter(
+          (card) => card.definitionId === 320,
+        ),
+      ).toHaveLength(2);
+      const original = JSON.stringify(input);
+      const decision = chooseAiAction(input);
+      expect(decision.selectedChoices).toEqual({
+        choiceId: "discard_runner_81",
+        selectedOptionIds: ["card_c2ay"],
+      });
+      expect(
+        decision.decisionDebug?.planFirstDecision?.selectedPlan?.moduleId,
+      ).toBe("runner.defense_and_recovery");
+      expect(decision.fallbackUsed || decision.timeoutUsed).toBe(false);
+      expect(JSON.stringify(input)).toBe(original);
+    },
+  );
+});

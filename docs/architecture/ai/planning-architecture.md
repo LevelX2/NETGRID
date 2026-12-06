@@ -915,7 +915,7 @@ Readiness trennt:
 Ein langfristig sehr attraktiver, aber noch wartender Killplan verdrängt
 keinen aktuell ausführbaren Scoring-Plan. Er bleibt dennoch im Portfolio.
 
-`executable_now` und ein offener `ResourceGap` sind innerhalb derselben
+`executable_now` und ein erforderlicher offener `ResourceGap` sind innerhalb derselben
 aktuellen Planbewertung gegenseitig ausgeschlossen. Ein exakt gebundener
 Supportbedarf beschreibt, warum der Parent noch keinen aktuellen Route-Head
 besitzt, und begründet dann `executable_with_support`. Sobald derselbe Parent
@@ -926,6 +926,15 @@ klassifizieren. Die residente Need-/Supportbeziehung darf für spätere
 Revalidierung im Portfolio erhalten bleiben; Prioritätsclaim, Readiness und
 `resourceGaps` des aktuellen Assessments müssen jedoch denselben gegenwärtigen
 Ausführungszustand beschreiben.
+
+Ein ausdrücklich mit `requirement: optional` gebundener Gap ist eine
+Verbesserungsmöglichkeit neben einem bereits ausführbaren Parent. Er macht
+den Parent nicht supportabhängig. Der vorhandene Scheduler kann den exakt
+zugehörigen Provider zusätzlich vergleichen, einschließlich eindeutiger
+Parent-/Need-/Providerbindung und aktueller LegalAction. Ohne dieses Feld
+bleibt der Gap erforderlich. `executable_with_support` verlangt mindestens
+einen tatsächlich erforderlichen Gap; ausschließlich optionale Verbesserungen
+rechtfertigen diesen Zustand nicht.
 
 ### 11.4 Hysterese
 

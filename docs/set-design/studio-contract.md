@@ -297,6 +297,18 @@ Spielstände werden dabei nicht verändert; neuer Regelcode wird beim normalen
 Anwendungsstart geladen. Echte Partien benötigen weiterhin einen eigenen
 ausführenden Auftrag. Ein Rollenprofil allein belegt keine Ausführung.
 
+Die technische Erstumsetzung belegt Regellegalität, tatsächliche Plan-/Step-/
+Routenbindung und fachliche KI-Bewertung getrennt. Ihre fokussierten nativen
+Tests verfolgen den gewählten Kopf durch vollständige Kosten und abhängige
+Empfänger bis zum behaupteten Ergebnis. Eine sinnvolle konkurrierende,
+weiterhin legale Alternative muss eine unvollständige Bewertung entlarven
+können; Hintpräsenz, korrekte Payload oder ein positiver Aktivierungstest
+allein reichen nicht. Brettänderungen benötigen einen abhängigen Empfänger,
+bekannte Zugriffe passende Gefahr-/Preis-/Präventionsvarianten mit gemeinsamem
+Budget. Die vorhandene technische Prüfung und Ergebnisabnahme verlangen
+diese Nachweise schon beim ersten Aufrufer eines generischen Vertrags.
+Es entsteht keine zusätzliche Freigaberunde.
+
 Der Controller übergibt Rolle, Auftrag, Eingabefassung und verfügbare
 Quellen. Er lädt diesen Vertrag und den zugehörigen Skill ausdrücklich.
 Arbeite ausschließlich auf dem gebundenen Stand. Ein Quellenwechsel oder eine

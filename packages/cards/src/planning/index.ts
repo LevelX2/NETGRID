@@ -1,4 +1,13 @@
+export { corpStartCreditProfile } from "../engine/corp-start-credit-profile";
+export type {
+  CorpStartCreditProfile,
+  CorpStartCreditCondition,
+} from "../engine/corp-start-credit-profile";
 import type { CardDefinitionId } from "@netgrid/shared";
+export {
+  isCorpVirusRezCostRule,
+  successfulRunVirusTriggerMatches,
+} from "../engine/virus-counter-rules";
 import {
   assertCardRegistryPlanningContext,
   assertCardRegistryRulesContext,

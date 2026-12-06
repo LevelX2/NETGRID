@@ -1,3 +1,4 @@
+import { validateFullCardImage } from "@netgrid/card-images/full-card-encoding";
 import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { renderToStaticMarkup } from "react-dom/server";
@@ -125,16 +126,14 @@ describe("old-set Programs are complete bilingual NETGRID faces", () => {
         expect(createHash("sha256").update(bytes).digest("hex")).toBe(
           face.sha256,
         );
-        expect([bytes.readUInt32BE(16), bytes.readUInt32BE(20)]).toEqual([
-          756, 1056,
-        ]);
+        await validateFullCardImage(bytes);
         expect(face.layout.ruleFont).toBeGreaterThanOrEqual(28);
         expect(face.layout.bottom).toBeLessThanOrEqual(face.layout.limit);
       }
       expect(cardImageLanguage(entry.cardId, "fr")).toBe("en");
       expect(localizedCardTitle(entry.cardId, "de")).toBe(entry.title.de);
     }
-  });
+  }, 30_000);
   it("uses native specialist, fixed-target and universal consoles", () => {
     for (const [id, profile] of [
       [213, "program"],

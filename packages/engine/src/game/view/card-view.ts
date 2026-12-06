@@ -1,3 +1,4 @@
+import { corpStartIncomeQuote } from "./corp-start-income-quote";
 import {
   conditionalIcebreakerStrengthSourceIds,
   icebreakerStrengthModifier,
@@ -36,6 +37,7 @@ import {
 import { corpServerIdForInstalledCard } from "../payment";
 import {
   effectiveAgendaDifficulty,
+  serverDifficultyIncreaseFromRunCounters,
   icebreakerStrengthModifierFromDeclarativeCounters,
   type EffectiveAgendaDifficultyDependencies,
 } from "../../ability-engine/effective-values";
@@ -1406,6 +1408,10 @@ export function visibleCorpCard(
       : 0;
   return {
     ...visibleCard,
+    ...(() => {
+      const q = viewer === "corp" ? corpStartIncomeQuote(state, id) : undefined;
+      return q ? { corpStartIncomeQuote: q } : {};
+    })(),
     ...(publiclyExposedInRoot ? { publiclyExposedInRoot } : {}),
     ...(agendaDifficultyModifier !== 0 ? { agendaDifficultyModifier } : {}),
     ...visibleAgendaStealCostQuote(state, id, definition, instance, viewer),
@@ -1529,25 +1535,7 @@ function cardCounter(
   return mustInstance(state.cardInstances, cardId).counters?.[counterType] ?? 0;
 }
 
-export function serverDifficultyIncreaseFromRunCounters(
-  state: GameState,
-  agendaId: CardInstanceId,
-): number {
-  const zone = mustInstance(state.cardInstances, agendaId).zone;
-  if (zone.side !== "corp" || zone.zone !== "serverRoot" || !zone.serverId)
-    return 0;
-  return Math.max(
-    0,
-    Math.floor(
-      Math.max(
-        0,
-        Math.floor(
-          state.serverAgendaCostCountersByServer?.[zone.serverId] ?? 0,
-        ),
-      ) / 2,
-    ),
-  );
-}
+export { serverDifficultyIncreaseFromRunCounters } from "../../ability-engine/effective-values";
 
 function hostedProgramStrengthModifier(
   state: GameState,

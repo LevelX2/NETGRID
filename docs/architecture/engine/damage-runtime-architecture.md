@@ -19,6 +19,8 @@ abgeschlossen sind. Die Modulaufteilung ändert keine Spielregel.
 | `prevention-sources.ts`      | Ermittlung, Zahlungsprüfung, Revalidierung und Kosten von Prevention-/Boost-Quellen          |
 | `prevention-window.ts`       | Persistierte Event-Modification-Zustandsmaschine und Choice-Auflösung                        |
 | `damage-replacement.ts`      | Replacement-Kandidaten, Fenster und Replacement-Ausgänge                                     |
+| `tag-receipt.ts`             | Tatsächlicher erster Tag-Erhalt und Bindung gewerteter Reaktionsquellen                      |
+| `tag-damage-reactions.ts`    | Persistierte einzelne Schadenspakete vor Fortsetzung des Tag-Effekts                         |
 
 ## Abhängigkeitsrichtung
 
@@ -86,9 +88,44 @@ Verträge direkt.
   Der KI-DTO erhält die Bindung nur gegen eine tatsächlich bekannte eigene
   Grip- oder Rigquelle; eine fremde oder fehlende Instanz wird abgewiesen.
 
+## Schaden nach dem ersten tatsächlichen Tag-Erhalt
+
+Der deklarative `scoredAgenda`-Effekt `first_runner_tag_each_turn_damage`
+bindet einen positiven Netzschadenswert an eine gewertete Korp-Agenda.
+`tag-receipt.ts` erfasst im finalen Tag- beziehungsweise Replacement-Resolver
+den ersten tatsächlichen positiven Tag-Erhalt je `turnSerial`, auch ohne
+gewertete Quelle. Vorhandene Tags sind unerheblich. Vollständig vermiedene
+Tags verbrauchen den Auslöser nicht; mehrere gleichzeitig erhaltene Tags sind
+ein Ereignis. Tag-Entfernung, vollständige Schadensverhinderung und spätere
+Wertung eröffnen im selben Seitenzug keinen weiteren Auslöser.
+
+Die zum Empfangszeitpunkt gewerteten Exemplare werden mit Instanz,
+Definition und Menge in `pendingTagDamageReactions` gebunden.
+`tag-damage-reactions.ts` verarbeitet jedes Exemplar als eigenes normales
+Schadensereignis, einschließlich Replacement, Prevention, PDCA und
+deterministischer Abwürfe. Die Fassade `damage-core.ts` und der bestehende
+Choice-Dispatcher setzen diese persistierte Folge fort, bevor die ursprüngliche
+Tag-Fortsetzung weiterläuft. Kartenkosten werden nicht erneut bezahlt.
+Tödlicher Schaden beendet die Folge; ausstehende Credits oder Trace-Folgen
+dürfen danach nicht mehr ausgeführt werden. Fenster- und Zug-Invarianten prüfen
+die Quellenbindung und den Empfangszeitpunkt auch nach Snapshot/Replay.
+
+Öffnungsereignisse verwenden `damage_pending`, tatsächliche Ergebnisse
+`damage` mit der wirklich aufgelösten Menge. Die öffentliche gewertete Quelle,
+Runner als Empfänger, Schadensart und Folge bleiben auch bei verdeckter
+Tag-Ursache sichtbar; private Handkarten gehören nicht in diesen Payload.
+Die Chronik unterscheidet Öffnung, vollständige Verhinderung, Replacement und
+Treffer in DE/EN/FR. Eine öffentliche Trace-Antwortprojektion, die die ausgelöste
+Schadensfolge nicht modelliert, meldet ihren Frontier ausdrücklich als
+unvollständig statt einen vollständigen Ausgang ohne Schaden zu behaupten.
+
+Native Szenarien einschließlich angewandter `chooseAiAction`-Entscheidung:
+`tests/maintenance-window/emergency-mandate/`. Sichtbare Chronik aus beiden
+Spielersichten: `apps/web/app/emergency-mandate-chronicle.test.tsx`.
+
 ## Ausführbare Strukturgrenzen
 
-`scripts/check-engine-source-structure.mjs` verlangt alle sechs Module und
+`scripts/check-engine-source-structure.mjs` verlangt die sechs Damage-Kernmodule und
 setzt pro Verantwortung ein Zeilenlimit. Dadurch kann die Fassade nicht erneut
 zum Damage-Monolithen anwachsen; neue Regeln müssen dem fachlich passenden
 Modul zugeordnet werden.

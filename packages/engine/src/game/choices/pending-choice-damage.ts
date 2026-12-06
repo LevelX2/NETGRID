@@ -5,6 +5,7 @@ import type {
   PlayerAction,
 } from "@netgrid/shared";
 import type { PendingChoiceResolutionHost } from "./pending-choice-resolution-host";
+import { resumeTagDamageReactions } from "../damage/damage-core";
 
 export function resolveReplacementChoiceAndResume(
   host: PendingChoiceResolutionHost,
@@ -13,6 +14,7 @@ export function resolveReplacementChoiceAndResume(
 ): void {
   const state = host.state;
   host.replacement.resolveReplacementChoice(state, legalAction, playerAction);
+  if (resumeTagDamageBeforeContinuations(host, legalAction)) return;
   resumeAccessDamageIfReady(host, state, legalAction);
   resumeRunStartDamageIfReady(host, state, legalAction);
 }
@@ -31,6 +33,7 @@ export function tryResolveDamageChoice(
       legalAction,
       playerAction,
     );
+    if (resumeTagDamageBeforeContinuations(host, legalAction)) return true;
     if (
       !state.pendingChoice &&
       !state.eventModificationWindow &&
@@ -76,12 +79,26 @@ export function tryResolveDamageChoice(
       legalAction,
       playerAction,
     );
+    if (resumeTagDamageBeforeContinuations(host, legalAction)) return true;
     resumeRunStartDamageIfReady(host, state, legalAction);
     resumeDamageFollowupIfReady(host, state, legalAction);
     resumeAccessDamageIfReady(host, state, legalAction);
     return true;
   }
   return false;
+}
+
+function resumeTagDamageBeforeContinuations(
+  host: PendingChoiceResolutionHost,
+  legalAction: LegalAction,
+): boolean {
+  const state = host.state;
+  const suspended = resumeTagDamageReactions(state, legalAction);
+  // The access owner records the completed damage and clears its continuation
+  // even when that damage already ended the run. It never executes later steps
+  // after a winner, so terminal finalization must still reach that owner.
+  if (state.winner) resumeAccessDamageIfReady(host, state, legalAction);
+  return suspended || Boolean(state.winner);
 }
 
 function resumeDamageFollowupIfReady(

@@ -1,6 +1,6 @@
 # Englische Agenden der drei alten Sets
 
-Stand: 05.12.2026
+Stand: 06.12.2026
 
 Alle 47 Agenden besitzen vollständige englische Kartenbilder: 33 Originalset,
 zehn Proteus und vier Classic. Die bestehenden Illustrationen und der gemeinsame
@@ -9,6 +9,17 @@ blaue Agenda-Rahmen werden übernommen.
 - [Vergleichsgalerie mit Sprachwahl, Setfilter und Namenssuche](gallery.html)
 - Englische Kontaktbögen: [1](review-en-1.png), [2](review-en-2.png),
   [3](review-en-3.png), [4](review-en-4.png), [5](review-en-5.png)
+
+## Personalabbau
+
+Personalabbau / Corporate Downsizing verwendet das ausgewählte Motiv
+**Letzter Arbeitstag**: Ein entlassener Mitarbeiter trägt seine persönlichen
+Dinge in einem Karton aus dem Konzerngebäude. Die vollständige Szene läuft
+im Querformat 16:9 bis zum oberen Rand durch; Kopf, Hände und Karton bleiben
+unterhalb der Titelüberlagerung erkennbar. Dasselbe Rohbild gilt für die
+deutsche und englische Vollkarte. Das
+[deutsche Quellmanifest](../../../data/card-assets/localized/de/cards.de.json)
+bindet die tatsächlichen Erzeugungs- und Kompositionsprompts sowie den Bildhash.
 
 ## Quellen und Satz
 
@@ -32,9 +43,8 @@ bestehende deutsche Vollkarte und gemeinsame Renderquellen. Die Bilddateien
 liegen unter `data/local-assets/card-images/generated-corporation-agendas/`.
 Die Illustrationen stammen aus dem
 [bestehenden deutschen Bildbestand](../../../data/card-assets/localized/de/cards.de.json).
-Für die 33 bereits vorhandenen Originalset-Illustrationen ergänzt dieses
-Quellmanifest die SHA256-Prüfsumme der unveränderten Dateien; Herkunft und
-Erzeugungsbeschreibung bleiben erhalten.
+Das deutsche Quellmanifest führt die SHA256-Prüfsumme, Herkunft und
+Erzeugungsbeschreibung der jeweils verwendeten Illustration.
 
 Rahmen und Satz folgen dem
 [gemeinsamen Quellenkatalog](../../architecture/card-rules/card-authoring-sources.json).

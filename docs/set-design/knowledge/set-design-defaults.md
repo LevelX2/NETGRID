@@ -247,6 +247,43 @@ variiert, damit eine ähnliche Figur nicht unbeabsichtigt zur dominierenden
 Hauptfigur des Sets wird. Bei gegenständlichen Karten bleiben Personen dem
 Gegenstand untergeordnet.
 
+Die bereits wiederholt ähnlich dargestellte kurzhaarige Frauenfigur wird
+auch als Nebenfigur bei neuen oder überarbeiteten Bildern bestehender Sets
+nicht fortgeführt. Andere Kleidung oder eine andere Haarfarbe genügen
+nicht, wenn Gesicht und Gesamterscheinung erneut dieselbe Figur nahelegen.
+Jeder Prompt mit Personenmotiven plant unterscheidbare Figuren ein; der
+Galerievergleich prüft auch Gesichtsform, Frisur, Alter und Haltung.
+
+### Titelzone und Motivlesbarkeit
+
+Normale Rohillustrationen werden im Querformat 16:9 erzeugt. Walls und
+Code Gates verwenden stattdessen schmale Hochformate passend zu ihren
+seitlichen Bildfenstern. Das tatsächliche Typfenster bleibt für den
+endgültigen Zuschnitt maßgeblich; insbesondere bei 16:9-Vorlagen bleiben
+wesentliche Motive auch nach seitlichem Beschnitt vollständig sichtbar.
+
+Für neue und überarbeitete Illustrationen aller Kartentypen bleibt der
+obere, später von Titel und Wertefeldern überlagerte Bereich frei von
+Hauptmotiven und entscheidender Handlung. Auch die namensgebende Architektur
+oder Hintergrundstruktur darf dort keine wesentliche Motivinformation tragen.
+Der Art Brief bestimmt diese Zone am tatsächlichen Typrahmen und plant
+zusätzlichen Abstand unterhalb ihrer sichtbaren Unterkante ein.
+
+Der obere Rand bleibt ein räumlich und zeichnerisch zusammenhängender Teil
+der vollständigen Szene. Fenster, Wandgliederungen, Mauerwerk, Decken und
+andere Umgebungsdetails dürfen sich bis zum oberen Bildrand und in alle
+sichtbaren Ecken fortsetzen. Frei von Hauptmotiven bedeutet keine leere
+oder gleichförmige Deckfläche: Auch ein als Wand gemalter Querstreifen,
+ein künstlich beruhigter Balken, eine pauschale Abdunklung oder ein
+abgesenktes Bildfenster sind keine Lösung. Die Komposition entsteht durch
+die tiefere Platzierung des Hauptmotivs innerhalb einer natürlichen Szene.
+
+Dunkle Stimmung ist erlaubt. Hauptmotiv, Silhouette und entscheidende
+Details brauchen ausreichend lokale Helligkeit und Kontrast, damit der
+Zusammenhang mit dem Kartennamen auch in kleiner Spielanzeige erkennbar ist.
+Die Prüfung erfolgt am vollständigen Rohbild und mit aufgelegtem Rahmen
+und gesetztem Titel in DE/EN.
+
 ### Gegenständliche Karten
 
 Für neue und überarbeitete Illustrationen gegenständlicher Karten ist die

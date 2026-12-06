@@ -442,6 +442,14 @@ export function buildCorpMainActions(
         if (rezAction) actions.push(rezAction);
       }
     }
+    // Paid abilities retain their ordinary window after the final action.
+    // The common ability owner independently checks every printed cost.
+    const pushPaidAbilities = host.abilities.bindTraceDamageActions(state);
+    for (const id of [
+      ...host.cards.rezzedCorpRootCardIds(state),
+      ...state.corp.scoreArea,
+    ].sort())
+      pushPaidAbilities(actions, id);
     actions.push(buildCorpEndTurnAction(state));
     return actions;
   }
@@ -1067,17 +1075,20 @@ function cardImplementationOwnsCorpOperationLegalActionProjection(
     | {
         abilities?: readonly {
           effects?: readonly { kind?: string }[];
+          playSelection?: "choose_one";
         }[];
       }
     | undefined,
 ): boolean {
   return (
-    implementation?.abilities?.some((ability) =>
-      ability.effects?.some(
-        (effect) =>
-          effect.kind === "free_rez_installed_ice_with_counters" ||
-          effect.kind === "rez_installed_ice_with_credit_reduction",
-      ),
+    implementation?.abilities?.some(
+      (ability) =>
+        ability.playSelection === "choose_one" ||
+        ability.effects?.some(
+          (effect) =>
+            effect.kind === "free_rez_installed_ice_with_counters" ||
+            effect.kind === "rez_installed_ice_with_credit_reduction",
+        ),
     ) === true
   );
 }

@@ -1,4 +1,5 @@
 import { isRemoteServerId } from "@netgrid/shared";
+import { prohibitServerRunsUntilTurnEnd } from "../run/server-run-start-restrictions";
 import type {
   CardDefinition,
   CardInstanceId,
@@ -396,6 +397,7 @@ export function startCardImplementationAccessPaymentChoice(
     legalAction.payload = {
       ...(legalAction.payload ?? {}),
       ambushPaymentAvailable: false,
+      ambushPaymentAmount: cost.amount,
       ambushPaidCost: 0,
       corpCreditsAfter: host.state.corp.credits,
     };
@@ -583,6 +585,32 @@ export function executeCardImplementationAccessEffectStep(
 ): void {
   const legalAction = requireLegalAction(host);
   switch (step.kind) {
+    case "prohibit_accessed_fort_runs_until_turn_end": {
+      const run = host.state.run;
+      const breach = run?.breach;
+      if (!breach || run?.accessedCardId !== cardId)
+        throw Object.assign(new Error("The access fort binding is missing."), {
+          code: "access_fort_binding_missing",
+          owner: "executeCardImplementationAccessEffectStep",
+        });
+      prohibitServerRunsUntilTurnEnd(host.state, {
+        serverId: breach.serverId,
+        sourceCardInstanceId: cardId,
+        sourceDefinitionId: definition.id,
+        sourceAbilityId: `access_effect.${effectIndex}`,
+      });
+      resolvedEffects.push({
+        effectId: accessEffectId(definition, cardId, index, step.kind),
+        kind: "prohibit_server_run",
+        visibility: "public",
+        side: "runner",
+        serverId: breach.serverId,
+        reason: "until_turn_end",
+        sourceDefinitionId: definition.id,
+        sourceTitle: definition.title,
+      });
+      return;
+    }
     case "damage": {
       const suspended = host.damage.resolveDamageOperation(
         step.damageType,

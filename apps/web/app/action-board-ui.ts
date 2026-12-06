@@ -576,6 +576,7 @@ export type FieldCardChoiceInfo = {
 
 export type IceModifierBadgeView = {
   key: string;
+  sourceDefinitionId?: NonNullable<VisibleCard["definitionId"]>;
   shortLabel: string;
   ariaLabel: string;
   tooltip: string;
@@ -603,6 +604,7 @@ export function iceModifierBadgesForServer(
   return [
     {
       key: "tesseract-additional-subroutine",
+      sourceDefinitionId: TESSERACT_FORT_CONSTRUCTION_ID,
       shortLabel: "+Sub",
       ariaLabel: actionPresentationText(locale, "tooltipTesseractAria"),
       tooltip: actionPresentationText(locale, "tooltipTesseract"),
@@ -1079,6 +1081,12 @@ export function serverStatusTooltip(
   switch (status.kind) {
     case "run_prohibited":
       switch (status.reason) {
+        case "access_prohibition_until_turn_end":
+          return actionPresentationText(
+            locale,
+            "statusRunProhibitedUntilTurnEnd",
+            { source: status.sourceTitle },
+          );
         case "required_corp_activity_during_latest_corp_turn_missing":
           return actionPresentationText(locale, "statusRunProhibited", {
             source: status.sourceTitle,
@@ -2106,12 +2114,65 @@ function installedIcebreakerActionLabel(
   return `${prefix}${label} (${target})`;
 }
 
+function installedCardSacrificeActionLabel(
+  view: PlayerView,
+  action: LegalAction,
+  presentations: PublicCardPresentationsById | undefined,
+  locale: AppLocale,
+): string | null {
+  const id = action.payload?.sacrificeCardId;
+  if (id === undefined) return null;
+  const amount = action.payload?.scoreConversionAdvancementAmount;
+  if (
+    typeof id !== "string" ||
+    typeof amount !== "number" ||
+    !Number.isSafeInteger(amount) ||
+    amount <= 0 ||
+    !action.costs.some((c) => c.trashInstalledCardId === id)
+  )
+    throw Error("card_action_installed_sacrifice_binding_invalid");
+  let target = installedIceActionTargetDetail(
+    view,
+    action,
+    presentations,
+    locale,
+    "",
+  );
+  if (!target) {
+    const fort = view.servers.find((s) =>
+      s.root.some((c) => c.instanceId === id),
+    );
+    const index = fort?.root.findIndex((c) => c.instanceId === id);
+    if (!fort || index === undefined || index < 0 || !fort.root[index]!.known)
+      throw Error("card_action_installed_sacrifice_target_missing");
+    const card = fort.root[index]!;
+    const title =
+      id === action.source
+        ? actionPresentationText(locale, "actionThisCard")
+        : (publicCardTitle(card.definitionId, presentations, locale) ??
+          card.title);
+    if (!title) throw Error("card_action_installed_sacrifice_title_missing");
+    target = `${localizedServerDisplayLabel(fort.id, locale)} · ${index + 1} · ${title}`;
+  }
+  return actionPresentationText(locale, "actionTrashForAdvancement", {
+    target,
+    amount,
+  });
+}
+
 export function boardCardActionLabel(
   view: PlayerView,
   action: LegalAction,
   cardPresentationsById?: PublicCardPresentationsById,
   locale: AppLocale = "de",
 ): string {
+  const sacrifice = installedCardSacrificeActionLabel(
+    view,
+    action,
+    cardPresentationsById,
+    locale,
+  );
+  if (sacrifice) return sacrifice;
   const postPassCounters = postPassCounterActionLabel(
     view,
     action,
@@ -2204,6 +2265,12 @@ export function boardCardActionLabel(
     rezCardForAction(view, action),
   );
   const target =
+    traceSuccessResourceTargetDetail(
+      view,
+      action,
+      cardPresentationsById,
+      locale,
+    ) ??
     programSwapActionTargetDetail(
       view,
       action,
@@ -2218,6 +2285,47 @@ export function boardCardActionLabel(
       label,
     );
   return target ? `${label} (${target})` : label;
+}
+
+function traceSuccessResourceTargetDetail(
+  view: PlayerView,
+  action: LegalAction,
+  cardPresentationsById: PublicCardPresentationsById | undefined,
+  locale: AppLocale,
+): string | null {
+  if (
+    action.type !== "play_operation" ||
+    action.payload?.traceSuccessTargetCardId === undefined
+  )
+    return null;
+  const ref = action.payload.traceSuccessTargetCardId;
+  if (typeof ref !== "string")
+    throw Error("card_action_trace_target_ref_invalid");
+  const rig = runnerRigForView(view);
+  const card = rig.find((candidate) => candidate.instanceId === ref);
+  if (!card) throw Error("card_action_trace_target_missing");
+  if (!card.known) {
+    if (
+      action.payload.hiddenRunnerResource !== true ||
+      action.payload.hiddenResourceSlotId !== ref
+    )
+      throw Error("card_action_trace_hidden_slot_missing");
+    const hidden = rig.filter(isConcealedRunnerResourceCard);
+    const position = hidden.findIndex(
+      (candidate) => candidate.instanceId === ref,
+    );
+    if (position < 0)
+      throw Error("card_action_trace_hidden_slot_position_missing");
+    return actionPresentationText(locale, "actionHiddenResourceTarget", {
+      number: position + 1,
+    });
+  }
+  const title =
+    publicCardTitle(card.definitionId, cardPresentationsById, locale) ??
+    card.title;
+  if (!title) throw Error("card_action_trace_target_title_missing");
+  const marker = runnerRigCardInstanceMarker(rig, ref);
+  return marker ? `${title} ${marker}` : title;
 }
 
 function archivesRootInstallActionTargetDetail(
@@ -3164,14 +3272,14 @@ export function actionCostChips(
     chips.push({
       kind: "action",
       amount: totals.clicks,
-      label: `${totals.clicks} ${totals.clicks === 1 ? "Aktion" : "Aktionen"}`,
+      label: `${totals.clicks} ${actionPresentationNoun(locale, "action", totals.clicks)}`,
     });
   }
   if (totals.credits > 0) {
     chips.push({
       kind: "credit",
       amount: totals.credits,
-      label: `${totals.credits} ${totals.credits === 1 ? "Credit" : "Credits"}`,
+      label: `${totals.credits} ${actionPresentationNoun(locale, "credit", totals.credits)}`,
     });
   }
   const maintenanceSources = new Set(
@@ -3199,6 +3307,7 @@ export function actionCostChips(
 
 export function choiceOptionCostChips(
   option: Pick<VisibleChoiceOption, "metadata">,
+  locale: AppLocale | string = "de",
 ): CostChipView[] {
   const creditCost = option.metadata?.creditCost;
   if (
@@ -3211,7 +3320,7 @@ export function choiceOptionCostChips(
     {
       kind: "credit",
       amount: creditCost,
-      label: `${creditCost} ${creditCost === 1 ? "Credit" : "Credits"}`,
+      label: `${creditCost} ${actionPresentationNoun(locale, "credit", creditCost)}`,
     },
   ];
 }
@@ -4315,6 +4424,21 @@ export function runAwareActionButtonLabel(
   cardPresentationsById?: PublicCardPresentationsById,
   locale: AppLocale = "de",
 ): string {
+  const traceTarget = traceSuccessResourceTargetDetail(
+    view,
+    action,
+    cardPresentationsById,
+    locale,
+  );
+  if (traceTarget)
+    return `${actionButtonLabel(action, cardPresentationsById, locale)} (${traceTarget})`;
+  const sacrifice = installedCardSacrificeActionLabel(
+    view,
+    action,
+    cardPresentationsById,
+    locale,
+  );
+  if (sacrifice) return sacrifice;
   const postPassCounters = postPassCounterActionLabel(
     view,
     action,
@@ -5272,6 +5396,18 @@ export function choiceOptionPresentationLabel(
   };
 
   switch (choice.presentationKey) {
+    case "generic_select_option":
+      if (
+        option.card?.known &&
+        option.value === option.card.instanceId &&
+        cardTitle
+      ) {
+        return metadata?.sourceCardInstanceId &&
+          metadata.targetCardInstanceId === option.card.instanceId
+          ? `${cardTitle} (${metadata.sourceCardInstanceId})`
+          : cardTitle;
+      }
+      break;
     case "corp_hq_upgrade_install":
     case "corp_score_draw_or_install":
     case "corp_scored_ice_install": {
@@ -5378,6 +5514,29 @@ export function choiceOptionPresentationLabel(
           card: cardTitle,
         });
       break;
+    case "successful_run_tag_toll": {
+      const amount =
+        optionPresentation(option) === "pay"
+          ? metadata?.creditCost
+          : metadata?.amount;
+      if (
+        typeof amount !== "number" ||
+        !Number.isSafeInteger(amount) ||
+        amount < 0
+      )
+        throw Error("choice_tag_toll_amount_missing");
+      if (optionPresentation(option) === "pay")
+        return actionPresentationText(locale, "choiceTagTollPay", {
+          amount,
+          credits: creditLabel(amount),
+        });
+      if (optionPresentation(option) === "take_tag")
+        return actionPresentationText(locale, "choiceTagTollTake", {
+          amount,
+          tags: tagLabel(amount),
+        });
+      throw Error("choice_tag_toll_option_missing");
+    }
     case "runner_draw_tax":
       if (optionPresentation(option) === "pay_credit")
         return actionPresentationText(locale, "choicePayOneCredit");
@@ -5990,6 +6149,18 @@ export function choiceOptionPresentationLabel(
       }
       return parts.join(" · ");
     }
+    case "hosted_credit_withdrawal": {
+      const amount = option.value;
+      if (
+        typeof amount !== "number" ||
+        !Number.isSafeInteger(amount) ||
+        amount < 0
+      )
+        throw Error("hosted_withdrawal_presentation_amount_invalid");
+      return actionPresentationText(locale, "choiceHostedWithdrawal", {
+        amount,
+      });
+    }
     case "normal_advance_reward": {
       if (
         !cardTitle ||
@@ -6065,6 +6236,15 @@ export function choiceOptionPresentationLabel(
           credits: creditLabel(metadata.creditCost),
         });
       break;
+    case "trace_start_boost":
+      if (optionPresentation(option) === "pass")
+        return actionPresentationText(locale, "choiceKeepTraceSource");
+      if (cardTitle && typeof metadata?.amount === "number")
+        return actionPresentationText(locale, "choiceTraceBoost", {
+          card: cardTitle,
+          amount: metadata.amount,
+        });
+      break;
     case "trace_start_reaction":
       if (optionPresentation(option) === "pass")
         return actionPresentationText(locale, "choiceContinueTrace");
@@ -6100,7 +6280,8 @@ export function choiceOptionPresentationLabel(
         });
       break;
     case "resource_trash_for_credits":
-      if (optionPresentation(option) === "card") return option.label;
+      if (optionPresentation(option) === "card")
+        return cardTitle ?? option.label;
       break;
     case "free_rez_ice":
       if (cardTitle) return rezVariantLabel(cardTitle);
@@ -6294,6 +6475,24 @@ export function choicePromptPresentationLabel(
         locale,
         "choicePromptCorpHandArchiveBottom",
       );
+    case "successful_run_tag_toll": {
+      const metadata = choice.options[0]?.metadata;
+      if (
+        typeof metadata?.creditCost !== "number" ||
+        typeof metadata.amount !== "number"
+      )
+        throw Error("choice_tag_toll_prompt_amount_missing");
+      return actionPresentationText(locale, "choicePromptTagToll", {
+        credits: metadata.creditCost,
+        tags: metadata.amount,
+        creditLabel: actionPresentationNoun(
+          locale,
+          "credit",
+          metadata.creditCost,
+        ),
+        tagLabel: actionPresentationNoun(locale, "tag", metadata.amount),
+      });
+    }
     case "corp_root_to_hq": {
       const credits = choice.options[0]?.metadata?.creditCost;
       if (
@@ -6399,6 +6598,8 @@ export function choicePromptPresentationLabel(
       return actionPresentationText(locale, "choicePromptGenericSelectOption");
     case "runner_draw_install":
       return actionPresentationText(locale, "choicePromptRunnerDrawInstall");
+    case "hosted_credit_withdrawal":
+      return actionPresentationText(locale, "choicePromptHostedWithdrawal");
     case "normal_advance_reward":
       return actionPresentationText(locale, "choicePromptNormalAdvance");
     case "normal_maintenance_draw":
@@ -6570,6 +6771,8 @@ export function choicePromptPresentationLabel(
       );
     case "trace_base_link":
       return actionPresentationText(locale, "choicePromptTraceBaseLink");
+    case "trace_start_boost":
+      return actionPresentationText(locale, "choicePromptTraceStartBoost");
     case "trace_start_reaction":
       return actionPresentationText(locale, "choicePromptTraceStartReaction");
     case "trace_corp_payment":

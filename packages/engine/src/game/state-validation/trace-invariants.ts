@@ -25,15 +25,49 @@ export function validateTraceState(errors: string[], state: GameState): void {
       errors.push(
         "Encounter Trace must identify its originating run and subroutine.",
       );
+    const startChoice =
+      state.pendingMaintenanceEntryCreditRewards?.suspendedChoice ??
+      state.pendingChoice;
+    const startSide =
+      state.pendingMaintenanceEntryCreditRewards?.returnActiveSide ??
+      state.activeSide;
+    if (
+      state.trace.baseStrengthBonus !== undefined &&
+      (!Number.isSafeInteger(state.trace.baseStrengthBonus) ||
+        state.trace.baseStrengthBonus < 0)
+    )
+      errors.push("Trace base strength bonus is invalid.");
+    if (
+      state.trace.status === "corp_start_reaction" &&
+      (!state.trace.startBoostSources?.length ||
+        startChoice?.source !== `trace_start_boost:${state.trace.traceId}` ||
+        startChoice.side !== "corp" ||
+        startSide !== "corp" ||
+        state.trace.corpBid !== undefined ||
+        state.trace.runnerBid !== undefined ||
+        state.trace.corpBidPaymentCommitment ||
+        state.trace.runnerBidPaymentCommitment ||
+        state.trace.corpBidPaymentSelection ||
+        state.trace.runnerBidPaymentSelection ||
+        state.trace.bidsRevealed)
+    )
+      errors.push(
+        "Corp trace boost must retain its captured sources before both payments.",
+      );
+    if (
+      state.trace.status !== "corp_start_reaction" &&
+      state.trace.startBoostSources
+    )
+      errors.push("Trace boost source choices must finish before bidding.");
     if (
       state.trace.status === "start_reaction" &&
       (!state.run ||
         state.trace.startReactionRunId !== state.run.runId ||
-        state.pendingChoice?.side !== "runner" ||
-        state.pendingChoice.source !==
-          `trace_start_reaction:${state.trace.traceId}` ||
-        state.activeSide !== "runner" ||
-        state.pendingChoice.stateVersion !== state.stateVersion ||
+        startChoice?.side !== "runner" ||
+        startChoice.source !== `trace_start_reaction:${state.trace.traceId}` ||
+        startSide !== "runner" ||
+        (!state.pendingMaintenanceEntryCreditRewards &&
+          startChoice.stateVersion !== state.stateVersion) ||
         state.trace.corpBid !== undefined ||
         state.trace.runnerBid !== undefined ||
         state.trace.corpBidPaymentCommitment ||
@@ -70,7 +104,8 @@ export function validateTraceState(errors: string[], state: GameState): void {
       state.trace.traceValue !== undefined &&
       state.trace.effectiveTraceLimit !== undefined &&
       traceRules.corpBidLimitMode === "effective_trace_limit" &&
-      state.trace.traceValue > state.trace.effectiveTraceLimit
+      state.trace.traceValue >
+        state.trace.effectiveTraceLimit + (state.trace.baseStrengthBonus ?? 0)
     )
       errors.push("Trace value exceeds the effective trace limit.");
     if (!isSupportedTraceSuccessEffect(state.trace.successEffect))

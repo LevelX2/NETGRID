@@ -6,6 +6,8 @@ import type {
 import { planningCardByDefinitionId } from "@netgrid/cards/planning";
 import { getStructuredBreakerProfileForCard } from "../breaker-ontology-consumer";
 import type { AiDecisionInputWithDeckCapabilities } from "./ai-decision-input";
+import { runnerVisibleCoverageDemand } from "../runner/rig-coverage/coverage-visible-demand";
+import { rolesMatch } from "../role-match";
 import {
   programSacrificeCandidate as buildProgramSacrificeCandidate,
   programSacrificeCategory,
@@ -298,6 +300,11 @@ export function createRunnerProgramInstallTrashContext(
     const survivors = (input.playerView.own.rig ?? []).filter(
       (entry) => !lostIds.has(entry.instanceId),
     );
+    const coverageDemand = runnerVisibleCoverageDemand(input);
+    const unknownRootExists = input.playerView.servers.some((server) =>
+      server.root.some((root) => !root.known),
+    );
+    const hasSurvivingRootExpose = survivors.some(providesRootExpose);
     const members = loss.cards.map((entry) => {
       // Coverage/redundancy is measured against cards surviving this entire
       // trash closure, rather than another copy also lost with the host.
@@ -327,6 +334,25 @@ export function createRunnerProgramInstallTrashContext(
           roleCounts.set(role, (roleCounts.get(role) ?? 0) + 1);
       }
       return buildProgramSacrificeCandidate(entry, roleCounts, undefined, {
+        protectUniqueBreakerCoverage:
+          coverageDemand.knownIceCount === 0 ||
+          coverageDemand.knownKinds.size === 0 ||
+          dependencies.visibleBreakerRoles(entry).includes("icebreaker") ||
+          [...coverageDemand.knownKinds].some((kind) =>
+            rolesMatch(dependencies.visibleBreakerRoles(entry), [
+              {
+                wall: "fracter",
+                code_gate: "decoder",
+                sentry: "killer",
+                ap: "ap",
+                trace: "trace",
+              }[kind],
+            ]),
+          ),
+        protectExposeInformation:
+          unknownRootExists &&
+          !hasSurvivingRootExpose &&
+          providesRootExpose(entry),
         visibleMemoryCost: () => 0,
         rolesForCardId: dependencies.rolesForCardId,
         visibleBreakerRoles: dependencies.visibleBreakerRoles,
@@ -367,6 +393,29 @@ export function createRunnerProgramInstallTrashContext(
         ]),
       ].sort(),
     };
+  }
+
+  function providesRootExpose(card: VisibleCard): boolean {
+    if (
+      !card.known ||
+      card.maintenance === true ||
+      card.definitionId === undefined
+    )
+      return false;
+    return (
+      planningCardByDefinitionId(card.definitionId)?.engine?.abilities?.some(
+        (ability) =>
+          ability.kind === "activated" &&
+          ability.timing === "runner_main" &&
+          ability.effects.some(
+            (effect) =>
+              effect.kind === "expose_installed_card" &&
+              effect.cardType !== "ice" &&
+              (effect.scope === "inside_data_fort" ||
+                effect.scope === "any_installed"),
+          ),
+      ) === true
+    );
   }
 
   function incomingBreakerPreservesMemberCoverage(
@@ -410,8 +459,7 @@ export function createRunnerProgramInstallTrashContext(
     )
       return false;
     return [member, incoming].every((card) => {
-      const engine = planningCardByDefinitionId(card.definitionId!)
-        ?.engine;
+      const engine = planningCardByDefinitionId(card.definitionId!)?.engine;
       return (
         engine !== undefined &&
         (engine.icebreakerAbilities?.length ?? 0) > 0 &&

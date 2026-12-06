@@ -187,6 +187,35 @@ sind ein wirksamer Gegenfall und die betroffenen unterschiedlichen Aufrufarten
 am gemeinsamen Effekt nachzuweisen. Ein bestandener Einzelkartentest allein
 belegt diese Wiederverwendbarkeit nicht.
 
+Runbeginn-Schübe mit Quellenabschaltung projizieren den tatsächlichen
+Engine-Übergang und verwenden denselben Ganzbrett-Produzenten wie andere
+Zustandskosten. Die Bewertung umfasst die verlorene Quellensperre und den
+bekannten Restpfad mit demselben sichtbaren Rig. Ein Empfängerzähler belegt
+keinen Schutzgewinn. Unveränderte fremde Forts erhalten keinen erfundenen
+Verlust; unbekannte veränderte Pfade erhalten keine sichere Zahl.
+
+Bedingtes Lifecycle-Einkommen bewahrt im gemeinsamen Profil und im generierten
+Semantikeffekt seine Bedingung neben dem Betrag. Engine-Eligibility für den
+letzten abgeschlossenen Runnerzug ist eine aktuelle gebundene Tatsache,
+keine Vorhersage des nächsten Runnerzugs. Der Economy-Owner verbindet den
+regulären Installations-/Rez-Kopf mit seiner begrenzten Amortisation;
+aktuelle Startzahlung, künftige Auszahlungen und heutige Finanzierung bleiben
+getrennt. Ein ausschließlich mit aktiver Quelle geprüfter Resolver belegt
+keinen funktionalen Aufbau.
+
+Änderungen gemeinsamer Quote- und Quellentypen werden entlang aller Consumer
+verfolgt, auch wenn sie in Folgequotes verschachtelt sind: Engine-Produzent,
+positive DTO-Validierung, aktuelle relationale Bindung, Fachowner, Step und
+native Ausführung. Dieselbe Quellenform verwendet einen gemeinsamen positiven
+Validator; dessen geschlossene Feldliste wird gegen `keyof` des Shared-Typs
+auf Vollständigkeit geprüft. Neue Pflichtfelder werden validiert und erhalten,
+nicht entfernt oder durch Standardwerte ersetzt. Die relationale Bindung
+prüft Quellenidentität, aktuelle Zone und CardSpec-Parameter; Verfügbarkeit,
+Leerungsfolge und automatische Zahlung werden nicht voneinander abgeleitet.
+Ein nativer Kombinationsfall der betroffenen Mechaniken samt ungültiger
+Quellenbindung liegt im regulären AI-Pakettestpfad. Direkte Quellentests oder
+ein bestandener Typecheck allein belegen den verschachtelten Weg nicht.
+
 Numerische Zielgrenzen reichen unverändert durch Compiler, Funktionsprofil,
 Planbewertung und Choice-Bindung. Eine bisherige Einzelzielkarte begrenzt
 keinen Mengenvertrag auf eins. Der Fachplan bindet die vollständige bewertete
@@ -257,6 +286,15 @@ Parametervarianten und Sichtbarkeitsgrenzen prüfen diesen Vertrag. Verhinderung
 und spätere Wirkungen gelten nur dann als enthalten, wenn sie ausdrücklich
 Teil der Projektion sind.
 
+Funktionale Vorbereitung beginnt bereits mit der Karte in der Hand. Derselbe
+Quoteproducer verbindet echte Installationskosten, bedingten Rez, Pflichtwahl
+und finanzierbare Empfänger; eine manuell installierte Fixture beweist nur den
+späteren Anschluss. Unterbrochene Vorbereitungen erhalten keine behaupteten
+zukünftigen Preise. Der Fachowner bewertet Zustandskosten über den verlorenen
+Schutz aller betroffenen Forts und Empfänger, bevor Preise oder technische IDs
+einen Gleichstand auflösen. Native Gegenfälle vertauschen IDs bei gleichen
+Kosten und unterschiedlichem Schutzverlust.
+
 Die Abhängigkeitsprüfung betrachtet das gesamte betroffene Brett, nicht nur
 die Definition des veränderten Ziels. Relative Zähler, dynamische Subroutinen
 und passive Beiträge anderer Quellen werden nach vollständiger Zahlung und
@@ -311,6 +349,17 @@ einschließlich wiederkehrender, kostenloser und zweckgebundener Zahlungen.
 Bedingte Vorbereitung und aktuelle Reaktion behalten getrennte Zeitgrenzen;
 der gewählte Choice-Preis erreicht auch die aktuelle Zugprojektion.
 
+Optionale Verhinderung vergleicht alle tatsächlich angebotenen Quellen und
+Verzicht anhand vollständiger aktueller Zahlungs-, Rig- und Pfadfakten sowie
+bekannter anschließender Ziehsteuern. Maximale Schutzmenge oder positive
+Ziehzahl mit Preis nur als Gleichstand genügt nicht. Quellenquotes leiten
+abhängige Kapazität und Unterstützung nach Zahlung neu ab. Preisableitung
+und Payloadtransfer lesen die gebundene Invocation ohne erneute Auswahl.
+Einfache gedruckte Ziehoperationen teilen den Engine-Zieh-/Zonenproduzenten
+mit den anderen Aufrufern. Der nächste Pflicht-Bruttobedarf vor Rückführung
+bleibt bis zur gemeinsamen KI-Zulassung vom Basiswert und Nettoverbrauch
+getrennt; eine Spezialquote belegt den normalen Aufrufpfad noch nicht.
+
 Vor einem neuen Ablauf sind Auslöser, Zustandsnachweis, Kostenquote, Zielprüfung,
 Zustandsänderung und öffentliche Ergebnisprojektion den vorhandenen Ownern
 zuzuordnen. Ein neues Timing darf einen eigenen Ablauf benötigen; bereits
@@ -318,11 +367,42 @@ vorhandene Wirkungen und Ergebnisverträge werden darin wiederverwendet oder am
 gemeinsamen Owner erweitert. Neutrale Modulnamen und fehlende Karten-ID-Abfragen
 sind allein kein Nachweis generischer Umsetzung.
 
+Eine weitere Aufrufart derselben Mechanik übernimmt auch deren fachliche
+Bewertung: etwa normale Installation und Installation als Wertungs-Choice.
+Quellenbindung allein genügt nicht. Gemeinsame Ganzbrett-, Kosten- und
+Schutzfakten gehen technischen Preis-/ID-Gleichständen voraus; aktuell
+finanzierter Schutz bleibt von ausdrücklich bedingtem Aufbau getrennt.
+Eine eingebettete Installationsquote bleibt an ihre echte Choice-Option
+gebunden. Sie erzeugt keine neue LegalAction und macht die gesamte
+Resolve-Action nicht zur Aktion der installierten Zielkarte. Aktueller Preis,
+Host, MU-Opfer und konkreter Coverage-/Fortbedarf erreichen denselben
+abschließenden Vergleich wie bei der direkten Installation. Ein erkanntes,
+aber dort unwirksames Bedarfsmerkmal genügt nicht.
+Bedingte Runerträge teilen die kanonische Auslöseprüfung zwischen Engine
+und Planung; ihre abhängigen Setup- und Purgewerte bleiben ebenso bedingt.
+Bei geordneten Kombinationen stammen abhängige Pflichten aus dem Zustand nach
+den vorausgehenden Teileffekten. Bewertung, Fristpriorität und gemeinsame
+Zulassung müssen diese Nachherfakten durchgängig konsumieren. Fristpriorität
+gehört zum Bedarf und darf keinen teureren Anbieter gegenüber einer
+günstigeren belegten Rettung bevorzugen.
+
 Eine reine Quellenbindung bei unveränderter Mechanik darf vorhandene passende
 Nachweise verwenden. Eine neue Effektbedingung oder ein neuer Aufrufpfad benötigt
 dagegen die betroffenen Verhaltensregressionen. Parametervarianten werden am
 gemeinsamen Owner geprüft; dafür entstehen keine produktiven Testkarten oder
 zusätzlichen Freigaberunden.
+
+Bereits die Erstumsetzung weist Regellegalität, fachliche KI-Bewertung und
+Plan-/Step-/Routenbindung getrennt nach. Ein Hint oder eine formal gebundene
+Choice ist kein Bewertungsnachweis. Ein fokussierter nativer Ablauf reicht
+vom gewählten aktuellen Kopf über vollständige Kosten und abhängige
+Empfänger bis zum Ergebnis. Ein unterscheidender Gegenfall hält die andere
+Aktion legal und grundsätzlich bezahlbar, verändert aber durch ihre Folgen
+die sinnvolle Entscheidung. Die Tests müssen eine plausible unvollständige
+Umsetzung erkennen können: etwa alte ICE-Fakten nach einer Rigänderung,
+Punktesortierung vor tödlichen Zugriffen oder mehrfach beanspruchte Mittel.
+Das gehört in die bestehenden Umsetzungs- und Abnahmenachweise, nicht in
+eine zusätzliche Prozessstufe.
 
 ### Deterministische Registry-Erzeugung
 

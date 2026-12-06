@@ -36,6 +36,8 @@ const definitionOnlyCardSpecIds = [
   602, 603, 605, 606, 613, 614, 617, 619, 620,
   // Bastion, Charon, Sibyl, Mongoose: printed ICE subroutines.
   635, 636, 642, 645,
+  // The Tollkeeper and Barn Owl also use generic printed subroutines.
+  704, 729,
   // Imported expansion ICE use the existing printed-subroutine engine.
   1023, 1119, 1126, 1133, 1139,
 ];

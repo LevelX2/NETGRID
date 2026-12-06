@@ -32,7 +32,8 @@ einzelne Agentenaufträge und Browserbefehle überschreiben sie nicht.
   und Spielraum **50 bis 70** ist mit **65 implementierten Karten** erreicht:
   32 Korp- und 33 Runnerkarten. Mit den 32 inzwischen freigegebenen und
   umgesetzten Ergänzungen sowie Ein Stempel reicht, Kern & Söhne und
-  Linie Neun umfasst das Set jetzt **100 Karten**. Der
+  Linie Neun erreichte das Set 100 Karten. Sieben weitere einzeln beauftragte
+  Karten ergänzen den aktuellen Bestand auf **107 Karten**. Der
   generierte CardSpec-Importindex führt den tatsächlichen Bestand.
 - Das Set wird gemeinsam mit **Originalset, Proteus und Classic** betrachtet
   und ausbalanciert. Die üblichen Deckregeln bleiben bestehen.
@@ -115,7 +116,7 @@ Punkte konkretisiert:
 | Bereich            | Festlegung für Maintenance Window                                                             |
 | ------------------ | --------------------------------------------------------------------------------------------- |
 | Setrolle und Pool  | Erweiterung für Originalset, Proteus und Classic.                                             |
-| Umfang             | 100 regulär implementierte Karten; keine weitere Ausbaurunde beauftragt.                      |
+| Umfang             | 107 regulär implementierte Karten; keine weitere Ausbaurunde beauftragt.                      |
 | Zielgruppe         | Erfahrene NETGRID-Spieler; einzelne anspruchsvollere Wechselwirkungen erwünscht.              |
 | Prägende Karten    | Drei bis vier Karten mit neuen, innovativen Deckideen und spürbarer Stärke.                   |
 | Raritätsmischung   | Arbeitsgerüst 3:2:2; begründete Anpassung an die Setfunktion möglich.                         |

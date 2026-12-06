@@ -48,6 +48,11 @@ Hilfsfunktion und einem kurzfristig grünen Einzeltest vor.
   dieses Owners; der Dateipfad allein entscheidet darüber nicht. Für fachlich
   abwägbare optionale Zahlungen umfasst der Nachweis einen relevanten
   Bezahlfall und einen Verzicht trotz grundsätzlich ausreichenden Guthabens.
+  Verhinderung bewertet Verzicht, verbleibenden Runpfad und bekannte
+  unmittelbare Folgen desselben Angebots gemeinsam. Maximale Schutzmenge
+  mit Preis oder Ziehzahl nur als Gleichstand ist kein solcher Vergleich.
+  Preisableitung und Payload übernehmen die gebundene Invocation ohne
+  erneute Fachentscheidung.
 
 ## Daten- und Engine-Grenzen
 
@@ -66,6 +71,13 @@ Hilfsfunktion und einem kurzfristig grünen Einzeltest vor.
   ohne behauptete Zahlenwerte. Unabhängige CardSpec-Parameter werden weder
   auseinander abgeleitet noch auf bisher vorkommende Kombinationen begrenzt.
   Dafür gilt der [gemeinsame Erweiterungsvertrag](../../docs/architecture/central-card-specification-and-registry-target-state-2026-08-09.md#generische-engine-primitive-bleiben-eigenständig).
+- Änderungen gemeinsamer Quote-Typen bis in verschachtelte DTO-Leser,
+  aktuelle relationale Bindung und native Ownerausführung verfolgen.
+  Dieselbe Quellenform verwendet einen gemeinsamen positiven Validator mit
+  typvollständiger Feldliste. Pflichtfelder bleiben erhalten; Verfügbarkeit,
+  Zone, Leerungsfolge und automatische Zahlung sind unabhängige Bindungen.
+  Eine native Kombination der betroffenen Mechaniken gehört in den regulären
+  AI-Paketlauf; Einzeltests des direkten Zahlwegs ersetzen sie nicht.
 - Bei Brettänderungen alle betroffenen Empfänger nach vollständigen Kosten
   neu quotieren: Ein lokales Zielprofil beweist keine Invarianz relativer ICE,
   dynamischer Subroutinen oder passiver Rigbeiträge. Die Mechanikerkennung
@@ -85,6 +97,14 @@ Hilfsfunktion und einem kurzfristig grünen Einzeltest vor.
   Coverage und Survival teilen diese Fakten; explizit unbekannte Folgen
   begründen keinen sicheren Kopf. Eine aktuelle Quote gilt nicht für ein
   hypothetisch verändertes Guthaben oder Rig.
+- Funktionale Vorbereitung wird bereits vor der Installation aus HQ durch
+  den zuständigen Owner geprüft. Aktuelle Installationskosten, bedingter Rez,
+  echte Optionen und finanzierbare Empfänger gehören in denselben Nachweis;
+  eine nach manueller Installation funktionierende Karte genügt nicht.
+- Optionale Zustandskosten erhalten eine Engine-Projektion aller betroffenen
+  Forts und Rigempfänger. Defense bewertet den verlorenen Schutz vor Preis-
+  und technischen Gleichständen. Unknown ist kein kostenloser Spenderverlust;
+  native Gegenfälle vertauschen IDs bei ansonsten identischen Alternativen.
 
 - Bei installierten Quellen mit späterer Reaktion den nativen Vorbereitungskopf
   vor Installation sowie Rezzen und gegebenenfalls Reparatur prüfen. Typisierte
@@ -105,8 +125,36 @@ Hilfsfunktion und einem kurzfristig grünen Einzeltest vor.
   kopiert nur deren aktuelle Options-IDs; er verkleinert weder die deklarierte
   Mindestzahl noch wählt er Ersatz für fehlende Ziele.
 
+- Bei einer Quellenabschaltung vergleicht der zuständige Owner den ganzen
+  betroffenen Pfad vor und nach den Engine-Kosten mit demselben sichtbaren Rig.
+  Empfängerzahl oder Bonusmenge allein belegen keinen Nutzen. Ein gültiges
+  leeres Engine-Subroutinenpaket einer überlasteten Quelle wird nicht durch
+  gedruckte Katalogrollen ergänzt; unbekannte Folgepfade bleiben ausdrücklich
+  unbekannt. Prüfe den verlorenen eigenen Stopp und einen tatsächlich nützlichen
+  Schub mit verschiedenen Rigs und Parametern.
+- Bedingtes Lifecycle-Einkommen behält Betrag, Bedingung und Quellenfort durch
+  Compiler, Semantik und Economy-Aufbau. Historische Engine-Eligibility ist
+  keine Zusage künftiger Zahlungen. Aktueller Start und begrenzte künftige
+  Amortisation verwenden getrennte Mengen; weder finanziert eine spätere
+  Zahlung den heutigen Rez noch ersetzt ein fertiger Reihenfolge-Resolver
+  den nativen Installations-/Rez-Nachweis.
+
 ## Pflichtnachweis für KI-Fixes
 
+- Dieselben fachlichen Nachweise gelten bereits bei der Erstumsetzung einer
+  Karte. Legalität, ein Hint, ein gewählter Plankopf oder eine formale
+  Choice-Bindung allein belegen keine richtige Bewertung. Verfolge den
+  nativen Kopf über Kosten, abhängige Empfänger und notwendige Folgeaktionen
+  bis zum behaupteten Ergebnis. Ergänze einen unterscheidenden Gegenfall:
+  Die konkurrierende Aktion bleibt legal und grundsätzlich bezahlbar,
+  ihre tatsächlichen Folgen ändern aber die sinnvolle Ownerentscheidung.
+  Der Test muss eine plausible unvollständige Bewertung erkennen können.
+  Bei Brettänderungen variiert ein abhängiger Empfänger; bei bekannten
+  Zugriffen variieren Gefahr, Prävention, Preise und gemeinsam verbrauchte
+  Mittel. Reine Ausführungstests und mehr Metadaten ersetzen dies nicht.
+  Neue KI-Verhaltensregressionen liegen im regulär entdeckten AI-Paketpfad,
+  damit Pakettests und AI-Shards sie ausführen. Eine nur manuell gestartete
+  Root-Testdatei belegt die regelmäßige Absicherung nicht.
 - Ein erkannter fristgebundener Bedarf ist erst durch den tatsächlichen Plan-
   und Zuglinienkopf belegt. Native Gegenfälle schließen konkurrierende Aufbau-
   und Geldrouten sowie alle nötigen Folgeaktionen ein. Pflichtziehfehler und
@@ -120,14 +168,44 @@ Hilfsfunktion und einem kurzfristig grünen Einzeltest vor.
 - Freiwilliges Ziehen und seine Vorbereitung verwenden Engine-quotierten
   Ziehverbrauch und die vollständige bekannte Pflichtziehreserve. Ziehersatz
   muss sowohl den Verbrauch vor einer Rückführung als auch den verbleibenden
-  Vorrat abbilden. Eine pauschal reservierte Karte oder ein nur lokaler
+  Vorrat abbilden, einschließlich des eigenen Ziehersatzes der folgenden
+  Pflichtziehung. Eine pauschal reservierte Karte oder ein nur lokaler
   Aktivierungstest genügt nicht; der native Nachweis reicht bis zur Frist.
+  Der Anschluss gilt ausdrücklich auch für einfache gedruckte
+  `on_play`-Ziehoperationen. Eine vollständige Spezial- oder Bündelquote
+  belegt deren normalen Aufrufpfad nicht. Basis, Bruttobedarf vor Rückführung
+  und Nettoverbrauch bleiben getrennte Fakten bis zur gemeinsamen Zulassung.
+- Andere Aufrufarten einer bestehenden Mechanik teilen auch ihre fachliche
+  Bewertung. Eine Wertungs-Choice für ICE verwendet dieselben gebundenen
+  Ganzfort-/Rez-Fakten und Schutzprüfungen wie eine normale Installation.
+  Kosten und Instanz-IDs entscheiden erst nach dem nachgewiesenen Nutzen;
+  expliziter Aufbau bleibt von aktuell finanziertem Schutz getrennt.
+- Geordnete Kombinationen quotieren abhängige Pflichten nach den bereits
+  ausgeführten Teileffekten. Fachbewertung, Fristpriorität und gemeinsame
+  Ablehnung konsumieren dieselben Nachherfakten. Die Priorität gehört zum
+  belegten Rettungsbedarf; ein teurer Provider erhält dadurch keinen Vorrang
+  vor einer günstigeren aktuellen Rettungsroute.
 - Capability-Keys identifizieren Fähigkeiten, keine erlaubten Mechaniken.
   Ersatzwirkungen und Beträge stammen aus genau der gebundenen Fähigkeit.
   Gegenseitig ausschließende Ergebnisse verwenden bei Runstart und Choice
   dieselbe Bewertungsbasis und werden nie addiert. Ein nicht gewählter
   Alternativertrag begründet keinen Zusatznutzen gegenüber einer Basisaktion;
   spätere Einnahmen bezahlen keine früheren Kosten.
+- Eingebettete Installationsquotes sind aktuelle Choice-Optionen, keine
+  zusätzlichen LegalActions. Bewerte jede Route mit ihrem Enginepreis,
+  Coverage-Bedarf, Host und gebundenem MU-Opfer. Die Zielkarte darf nicht die
+  ganze Resolve-Action als eigene `legalActionId` beanspruchen. Der fachliche
+  Bedarf muss im abschließenden Fit wirksam bleiben; ein korrektes Bedarfsfeld
+  neben einem unverändert pauschalen Installationswert genügt nicht.
+- Bedingte Runerträge verwenden die kanonische Auslöseprüfung und passende
+  aktuelle beziehungsweise projizierte Passagefakten. Abhängige Setup-,
+  Economy- und Purgekomponenten teilen dieselbe Zulässigkeit. Prüfe den
+  unerfüllten Gegenfall bis zum tatsächlichen Engineergebnis.
+- Gebündelte Ziehfolgen mit vorgelagerten Choices benötigen bereits vor
+  Aktivierung belastbare gemeinsame Verbrauchs- und Pflichtziehgrenzen.
+  Unvollständige Zweige bleiben ausdrücklich unbekannt. Tests behalten
+  konkurrierende legale Aktionen und führen native Zug-/Seitenwechsel aus;
+  direkte Phasenumschaltungen dürfen fehlende Fortsetzungen nicht verdecken.
 
 - Test mit realistischem `PlayerView` und echten beziehungsweise exakt
   nachgebildeten `LegalActions`.

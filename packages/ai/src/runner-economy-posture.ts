@@ -1,6 +1,10 @@
 import { isRemoteServerId } from "@netgrid/shared";
 import { assessVisibleRunnerServerPath } from "./run-analysis/visible-run-server-path";
-import { actionHasImmediateCreditGain, exactImmediateCreditGainAmount } from "./actions/action-effect-classification";
+import { mergedPublicHistory, serverIdFromEvent } from "./public-event-history";
+import {
+  actionHasImmediateCreditGain,
+  exactImmediateCreditGainAmount,
+} from "./actions/action-effect-classification";
 import { actionMatchesCurrentDecision } from "./actions/current-legal-action";
 import {
   hasRiskyUniversalPressure,
@@ -357,8 +361,10 @@ function runnerHasBurstEconomyEvent(input: AiDecisionInput): boolean {
 }
 
 function hasAboveBasicImmediateGain(action: LegalAction): boolean {
-  return actionHasImmediateCreditGain(action) &&
-    (exactImmediateCreditGainAmount(action) ?? 0) > 1;
+  return (
+    actionHasImmediateCreditGain(action) &&
+    (exactImmediateCreditGainAmount(action) ?? 0) > 1
+  );
 }
 
 function buildRunnerCreditBasePlan(params: {
@@ -871,9 +877,29 @@ function runnerRemotePressureReserveAssessment(params: {
     postRunReserve: 0,
   };
   const immediateThreat = runnerHasImmediateRemoteScoreThreat(params.input);
+  const scoredRemoteIds = new Set(
+    mergedPublicHistory(params.input).flatMap((event) => {
+      if (
+        event.publicPayload.actor !== "corp" ||
+        (event.type !== "score_agenda" &&
+          event.publicPayload.actionType !== "score_agenda")
+      )
+        return [];
+      const serverId = serverIdFromEvent(event);
+      return isRemoteServerId(serverId) ? [serverId] : [];
+    }),
+  );
+  const establishedScoringRemote = params.input.playerView.servers.some(
+    (server) =>
+      isRemoteServerId(server.id) &&
+      server.ice.length >= 2 &&
+      scoredRemoteIds.has(server.id),
+  );
   if (
     params.input.side !== "runner" ||
-    (!params.economyCanSustainPressure && !immediateThreat) ||
+    (!params.economyCanSustainPressure &&
+      !immediateThreat &&
+      !establishedScoringRemote) ||
     (params.phase === "opening" && !immediateThreat)
   ) {
     return inactive;
@@ -889,7 +915,7 @@ function runnerRemotePressureReserveAssessment(params: {
     if (
       !isRemoteServerId(server.id) ||
       server.ice.length < 2 ||
-      server.root.length === 0
+      (server.root.length === 0 && !scoredRemoteIds.has(server.id))
     )
       return [];
     const hasLegalRun = params.input.legalActions.some(

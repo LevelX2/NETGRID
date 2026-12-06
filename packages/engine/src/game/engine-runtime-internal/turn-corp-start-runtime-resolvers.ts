@@ -1,4 +1,5 @@
 import { CORP_BASE_TURN_ACTIONS } from "../turn/corp-future-action-budget";
+import { loseCorpCreditsFromCard } from "../economy/credit-loss";
 import type { RandomPurpose } from "@netgrid/shared";
 import {
   type CardDefinitionId,
@@ -52,6 +53,11 @@ import {
 import { cardImplementationStartOfCorpTurnAbilities } from "../../ability-engine/card-implementation-runtime-lifecycle-start";
 import { selectedChoiceIds } from "../choices/choice-validation";
 import type { AutomaticEffectCollector, RuntimeDeps } from "./runtime-shared";
+import { automaticStartSourceId } from "./turn-start-copy-ordering";
+import {
+  corpStartOrderingCandidate,
+  hasAdditionalCorpStartOfTurnPath,
+} from "./turn-corp-start-ordering";
 import {
   applyFutureExtraActionGrantsAtTurnStart,
   currentTurnSerial,
@@ -395,6 +401,7 @@ export function createTurnCorpStartRuntimeResolvers(
   ): void {
     expireTurnBoundExtraActionGrants(state);
     state.turnSerial = currentTurnSerial(state) + 1;
+    delete state.turnServerRunRestrictions;
     state.activeSide = "corp";
     beginCorpDevelopmentTurn(state);
     state.phase = "corp_draw_phase";
@@ -770,16 +777,7 @@ export function createTurnCorpStartRuntimeResolvers(
           )
         )
           return true;
-        if (
-          deps.isCorpInstalledEconomyCreditSource(state, sourceId) &&
-          cardCounter(state, sourceId, "recurring_credit") > 0
-        )
-          return true;
-        const definition = definitionFor(state, sourceId);
-        return (
-          deps.scoredAgendaImplementationForDefinition(definition)?.kind ===
-          "corp_start_turn_optional_draw"
-        );
+        return hasAdditionalCorpStartOfTurnPath(deps, state, sourceId);
       })
       .filter((sourceId, index, all) => all.indexOf(sourceId) === index)
       .sort();
@@ -910,12 +908,18 @@ export function createTurnCorpStartRuntimeResolvers(
     const remaining = corpStartOfTurnSourceIds(state).filter(
       (sourceId) => !resolved.has(sourceId),
     );
-    if (remaining.length > 1) {
+    const automaticSourceId = automaticStartSourceId(
+      remaining.map((sourceId) =>
+        corpStartOrderingCandidate(deps, state, sourceId),
+      ),
+    );
+    if (remaining.length > 1 && !automaticSourceId) {
       startCorpStartOfTurnOrderChoice(state, remaining);
       return;
     }
-    if (remaining.length === 1) {
-      const sourceId = remaining[0]!;
+    if (remaining.length === 1 || automaticSourceId) {
+      const sourceId =
+        remaining.length === 1 ? remaining[0]! : automaticSourceId!;
       flags.corpStartOfTurnResolvedSourceIds = [...resolved, sourceId].sort();
       resolveCorpStartOfTurnSource(state, sourceId, effects);
       if (!state.pendingChoice)
@@ -1035,7 +1039,17 @@ export function createTurnCorpStartRuntimeResolvers(
           Math.floor(counterAmount / start.perCounters) * start.amountPerGroup;
         const creditLoss = Math.min(state.corp.credits, requestedLoss);
         if (creditLoss <= 0) continue;
-        state.corp.credits -= creditLoss;
+        loseCorpCreditsFromCard(
+          state,
+          creditLoss,
+          {
+            kind: "card_effect",
+            controller: "runner",
+            sourceDefinitionId,
+          },
+          undefined,
+          effects,
+        );
         effects?.push(
           links.automaticLoseCreditsEffect(
             `corp.start.virus.${sourceDefinitionId}`,

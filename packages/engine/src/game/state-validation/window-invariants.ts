@@ -16,6 +16,29 @@ export function validatePendingDrawAndPayment(
   errors: string[],
   state: GameState,
 ): void {
+  for (const frame of state.tagAvoidanceDrawFrames ?? []) {
+    const progress = frame.drawing;
+    if (
+      !progress ||
+      !Number.isSafeInteger(progress.drawnCount) ||
+      progress.drawnCount < 0 ||
+      (progress.drawSequenceId !== undefined &&
+        (!Number.isSafeInteger(progress.drawSequenceId) ||
+          progress.drawSequenceId < 1))
+    ) {
+      errors.push(
+        "Tag-avoidance draw progress requires exact nonnegative counts and a valid sequence binding.",
+      );
+      continue;
+    }
+    const sequence = state.runnerDrawSequence;
+    if (
+      sequence &&
+      progress.drawSequenceId === sequence.sequenceId &&
+      progress.drawnCount !== sequence.drawnCardIds.length
+    )
+      errors.push("Tag-avoidance draw progress must match its bound sequence.");
+  }
   const cardDraw = state.pendingCardEffectDrawContinuation;
   if (cardDraw) {
     const source = state.cardInstances[cardDraw.sourceCardId];
@@ -336,8 +359,32 @@ export function validateChoiceContinuations(
       "Data Fort Reclamation rez choice requires its sequence state.",
     );
   }
+  const tagDamage = state.pendingTagDamageReactions;
+  if (tagDamage) {
+    const current = tagDamage.resolving;
+    if (
+      !current ||
+      state.imminentEvent?.eventType !== "damage" ||
+      state.imminentEvent.source.instanceId !== current.sourceCardId ||
+      state.imminentEvent.source.definitionId !== current.sourceDefinitionId ||
+      !state.pendingChoice ||
+      state.runnerTagReceiptTurnSerial !== state.turnSerial ||
+      [current, ...tagDamage.remaining].some(
+        (reaction) =>
+          reaction.damageType !== "net" ||
+          !Number.isSafeInteger(reaction.amount) ||
+          reaction.amount <= 0 ||
+          state.cardInstances[reaction.sourceCardId]?.definitionId !==
+            reaction.sourceDefinitionId,
+      )
+    )
+      errors.push(
+        "Tag damage reactions require their bound damage window and receipt.",
+      );
+  }
   if (
     state.pendingAddTagContinuation &&
+    !tagDamage &&
     state.pendingAddTagContinuation.kind !== "corp_start_turn_satellite_choice"
   ) {
     if (state.imminentEvent?.eventType !== "add_tag")

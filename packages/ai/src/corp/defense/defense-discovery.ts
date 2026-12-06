@@ -1,5 +1,7 @@
 import { isRemoteServerId } from "@netgrid/shared";
+import { corpScoreHasCurrentContestedInstallAdmission } from "../score/score-agenda-window-comparison";
 import { corpFortSupportRezPreparationSignals } from "./fort-support-rez-preparation";
+import { corpFortTrashProtectionSignals } from "./fort-trash-protection";
 import { encounterStrengthInstallSignal } from "./encounter-strength-preparation";
 import { iceCounterRepairSignal } from "./ice-counter-repair";
 import { iceMaintenanceRepairSignal } from "./ice-maintenance-repair";
@@ -22,9 +24,7 @@ import { type CorpCorePlanDomain } from "../../plans/corp-core-plan-contracts";
 import { type CorpDefenseSignal } from "../../plans/corp-defense-contracts";
 import { type CorpPlanDomain } from "../../plans/corp-tactical-plan-contracts";
 import { type ResidentPlanPortfolio } from "../../plans/resident-plan-portfolio";
-import {
-  exactCurrentBasicCorpDrawCandidate,
-} from "../../runtime/corp-draw-action-facts";
+import { exactCurrentBasicCorpDrawCandidate } from "../../runtime/corp-draw-action-facts";
 import {
   corpMissingConcreteDefenseDrawNeed,
   corpMissingConcreteScoreDefenseDrawNeed,
@@ -71,8 +71,12 @@ import {
 } from "./defense-install-discovery";
 import { corpAgendaPurgeDefenseChoiceSignal } from "./defense-choice-signals";
 import { corpEncounterAugmentationSignal } from "./encounter-augmentation";
-import { corpRootToHqPreparationSignal, isCorpRootToHqSource } from "./root-to-hq-preparation";
+import {
+  corpRootToHqPreparationSignal,
+  isCorpRootToHqSource,
+} from "./root-to-hq-preparation";
 import { corpRootToHqSignal } from "./root-to-hq";
+import { corpTraceStartBoostSignal } from "./trace-start-boost";
 import { corpRezSubtypeChoiceSignal } from "./rez-subtype";
 import { corpIceRezPaymentChoiceSignal } from "./ice-rez-payment";
 import { corpIceRezReserveSupportSignals } from "./ice-rez-reserve-preparation";
@@ -162,6 +166,12 @@ export function buildCorpDefenseNeeds({
 
   const mergedDefenseNeeds: CorpCorePlanDomain["defenseNeeds"] =
     mergeDefenseSignals([
+      ...corpFortTrashProtectionSignals(
+        input,
+        candidates,
+        scoreProjects,
+        centralDefenseAllocation,
+      ),
       ...corpFortSupportRezPreparationSignals(
         input,
         candidates,
@@ -190,9 +200,18 @@ export function buildCorpDefenseNeeds({
         return recovery ? [recovery] : [];
       }),
       ...candidates.flatMap((candidate): CorpDefenseSignal[] => {
-        if (isCorpRootToHqSource(candidate.sourceDefinitionId) &&
-            ["install_card", "rez_card", "repair_card"].includes(candidate.actionType)) {
-          const rescue = corpRootToHqPreparationSignal(input, candidate, scoreProjects, centralDefenseAllocation);
+        if (
+          isCorpRootToHqSource(candidate.sourceDefinitionId) &&
+          ["install_card", "rez_card", "repair_card"].includes(
+            candidate.actionType,
+          )
+        ) {
+          const rescue = corpRootToHqPreparationSignal(
+            input,
+            candidate,
+            scoreProjects,
+            centralDefenseAllocation,
+          );
           return rescue ? [rescue] : [];
         }
         const maintenanceRepair = iceMaintenanceRepairSignal(
@@ -618,6 +637,7 @@ export function buildCorpDefenseNeeds({
       ...[
         corpIceRezPaymentChoiceSignal(input, candidates),
         corpRezSubtypeChoiceSignal(input, candidates),
+        corpTraceStartBoostSignal(input, candidates),
         corpEncounterAugmentationSignal(input, candidates),
         corpRootToHqSignal(input, candidates),
       ].filter((s): s is CorpGenericDefenseSignal => s !== undefined),
@@ -757,6 +777,7 @@ export function buildCorpDefenseProtectionSignals({
       continue;
     }
     if (
+      !corpScoreHasCurrentContestedInstallAdmission(input, project) &&
       (project.fundingGap ?? 0) === 0 &&
       scan.fundingGap !== undefined &&
       scan.fundingGap > 0
@@ -1072,6 +1093,28 @@ export function buildCorpDefenseProtectionSignals({
         terminalRezPreparations,
       );
       if (!need) return [];
+      // The exact funded winning install removes this draw's agenda target
+      // without increasing total exposure. Drawing unknown protection for the
+      // vacated central is no longer an independent survival obligation.
+      if (
+        scoreProjects.some((project) => {
+          const comparison = project.agendaWindowComparison;
+          return (
+            (project.terminalScore || project.safekeeping !== undefined) &&
+            corpScoreHasCurrentContestedInstallAdmission(input, project) &&
+            comparison?.knowledge === "known" &&
+            comparison.before.servers.some(
+              (server) =>
+                server.serverId === need.serverId && server.maximumPoints > 0,
+            ) &&
+            !comparison.after.servers.some(
+              (server) =>
+                server.serverId === need.serverId && server.maximumPoints > 0,
+            )
+          );
+        })
+      )
+        return [];
       return [
         {
           kind: "generic",

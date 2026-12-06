@@ -48,9 +48,12 @@ import { runnerDeckHasCoverageAnswer } from "./coverage-support";
 import { planFirstCoverageRole } from "./coverage-card-facts";
 import type { RunnerCoverageServices } from "./coverage-services";
 import { runnerCoverageInstallCreditPreparation } from "./coverage-install-credit-preparation";
+import { runnerCoveragePreInstallIncome } from "./coverage-pre-install-income";
 import { runnerPendingFreeSubtypeCoverageRole } from "./coverage-pending-subtype";
 import { runnerDefenseHandBufferFacts } from "../defense-recovery/defense-signals";
 import { runnerFundedKnownCoverageRecoveryDraw } from "./coverage-recovery-draw";
+import { runnerVisibleCoverageDemand } from "./coverage-visible-demand";
+import { PlanResolutionFailure } from "../../plans/plan-resolution-failure";
 export type RunnerCoverageDrawCadence = Readonly<{
   drawAvailable: boolean;
   evidenceCode: string;
@@ -456,9 +459,7 @@ export function uniqueCoverageGaps(
         )
       : baseSupportActions;
     const supportActions =
-      terminalRemoteCoverageThreat ||
-      fundedKnownCoverageRecovery ||
-      coverageDrawCadence.drawAvailable
+      terminalRemoteCoverageThreat || coverageDrawCadence.drawAvailable
         ? supportActionsBeforeCadence
         : {
             ...supportActionsBeforeCadence,
@@ -550,6 +551,10 @@ export function uniqueCoverageGaps(
       remoteServer.ice.some(
         (ice) => ice.known && ice.rezzed && ice.effectiveRunQuote !== undefined,
       );
+    const knownPathCoverageProject =
+      !outsideMissingCoverageScope &&
+      (evaluation.missingCoverage?.length ?? 0) > 0 &&
+      deckHasAnswer;
     const bindToRequester =
       coverageUpgrade !== undefined ||
       costRecovery?.sameTurnPreparation === true ||
@@ -596,7 +601,7 @@ export function uniqueCoverageGaps(
           ? "P2"
           : coverageUpgrade
             ? "P5"
-            : knownRemoteCoverageProject
+            : knownRemoteCoverageProject || knownPathCoverageProject
               ? "P4"
               : visibleAnswer
                 ? "P4"
@@ -605,11 +610,13 @@ export function uniqueCoverageGaps(
         ? `terminal_remote_coverage:${evaluation.targetServerId}`
         : knownRemoteCoverageProject
           ? `runner_known_remote_coverage_project:${evaluation.targetServerId}`
-          : coverageUpgrade
-            ? `coverage_upgrade:${evaluation.targetServerId}:${coverageUpgrade.targetDefinitionId}`
-            : costRecovery
-              ? `cost_ineffective_coverage:${evaluation.targetServerId}:${evaluation.pathCost}`
-              : (evaluation.evidence[0] ?? `missing_${requiredRole}`),
+          : knownPathCoverageProject
+            ? `runner_known_path_coverage_project:${evaluation.targetServerId}`
+            : coverageUpgrade
+              ? `coverage_upgrade:${evaluation.targetServerId}:${coverageUpgrade.targetDefinitionId}`
+              : costRecovery
+                ? `cost_ineffective_coverage:${evaluation.targetServerId}:${evaluation.pathCost}`
+                : (evaluation.evidence[0] ?? `missing_${requiredRole}`),
       deckHasAnswer,
       answerInHand: visibleAnswer !== undefined,
       ...(visibleAnswer
@@ -633,7 +640,6 @@ export function uniqueCoverageGaps(
                 ? ["runner_funded_known_coverage_recovery_draw"]
                 : []),
               ...(!terminalRemoteCoverageThreat &&
-              !fundedKnownCoverageRecovery &&
               !coverageDrawCadence.drawAvailable
                 ? [coverageDrawCadence.evidenceCode]
                 : []),
@@ -643,6 +649,10 @@ export function uniqueCoverageGaps(
           ? {
               recoveryEvidenceCodes: [
                 "runner_funded_known_coverage_recovery_draw",
+                ...(!terminalRemoteCoverageThreat &&
+                !coverageDrawCadence.drawAvailable
+                  ? [coverageDrawCadence.evidenceCode]
+                  : []),
               ],
             }
           : !terminalRemoteCoverageThreat && !coverageDrawCadence.drawAvailable
@@ -707,6 +717,16 @@ export function uniqueCoverageGaps(
     coverageSearchInterrupt
   ) {
     const matrix = deckCapabilities.runner?.breakerCoverageMatrix;
+    const visibleDemand = runnerVisibleCoverageDemand(input);
+    const currentRunNeedsFunding = runTargets.some(
+      (target) =>
+        target.score > 0 &&
+        target.knownAccessState !== "known_no_current_payoff" &&
+        target.recommendation === "gain_credits_first" &&
+        (target.fundingNeed.routeFundingGap > 0 ||
+          target.fundingNeed.postRunFloorGap > 0 ||
+          (target.prerunReserveQuote?.creditGap ?? 0) > 0),
+    );
     const pendingSelectionRole = runnerPendingFreeSubtypeCoverageRole(
       input,
       deckCapabilities,
@@ -739,6 +759,21 @@ export function uniqueCoverageGaps(
         }
         continue;
       }
+      // At the opponent's public matchpoint, an unobserved standard role
+      // cannot justify a speculative search/install campaign. Concrete run
+      // projects above retain their own current path and urgency contracts.
+      if (
+        input.playerView.opponent.agendaPoints >=
+        input.playerView.agendaPointsToWin - 1
+      )
+        continue;
+      if (
+        (visibleDemand.knownIceCount > 0 &&
+          visibleDemand.unknownIceCount === 0 &&
+          !visibleDemand.knownKinds.has(coverage)) ||
+        currentRunNeedsFunding
+      )
+        continue;
       const visibleAnswer = runnerHandBreakerForCoverage(
         input.playerView,
         role,
@@ -771,13 +806,45 @@ export function uniqueCoverageGaps(
         undefined,
         role,
       );
+      if (runFacts) {
+        for (const actionId of Object.keys(installActionValues)) {
+          const candidate = candidates.find(
+            (entry) => entry.actionId === actionId,
+          );
+          const creditCost = candidate?.costProfile.creditCost;
+          if (
+            !candidate ||
+            candidate.costProfile.costKnownStatus !== "known" ||
+            typeof creditCost !== "number" ||
+            !Number.isSafeInteger(creditCost) ||
+            creditCost < 0
+          ) {
+            throw new PlanResolutionFailure("engine_quote_contract_failed", {
+              side: input.side,
+              stateVersion: input.playerView.stateVersion,
+              timingPoint: input.playerView.timingPoint,
+              legalActionTypes: input.legalActions.map((action) => action.type),
+              unresolvedActionIds: [actionId],
+              owner: "plan_module",
+              removalCondition:
+                "Bind the current speculative Coverage install cost before comparing its remaining reserve.",
+            });
+          }
+          if (
+            input.playerView.own.credits - creditCost <
+            runFacts.economy.minimumCreditFloor
+          ) {
+            delete installActionValues[actionId];
+          }
+        }
+        if (visibleAnswer && Object.keys(installActionValues).length === 0)
+          continue;
+      }
       result.set(role, {
         gapId: `coverage:${role}`,
         requiredRole: role,
         priorityClass:
-          state.inHand || (coverageSearchInterrupt && state.searchableNow)
-            ? "P4"
-            : "P5",
+          coverageSearchInterrupt && state.searchableNow ? "P4" : "P5",
         evidenceCode:
           coverageSearchInterrupt && state.searchableNow
             ? `visible_${coverage}_coverage_search_interrupt`
@@ -812,16 +879,21 @@ export function uniqueCoverageGaps(
     }
   }
   return dedupeCoverageGapsByGapId([...result.values()]).map((gap) =>
-    runnerCoverageInstallCreditPreparation(
+    runnerCoveragePreInstallIncome(
       input,
-      runnerTemporaryCoverageSearchHorizonBinding(
+      candidates,
+      runnerCoverageInstallCreditPreparation(
         input,
-        runnerCoverageSearchLifecycleBinding(gap, candidates),
-        candidates,
-        deckCapabilities,
-        services,
-        strategicIntent,
+        runnerTemporaryCoverageSearchHorizonBinding(
+          input,
+          runnerCoverageSearchLifecycleBinding(gap, candidates),
+          candidates,
+          deckCapabilities,
+          services,
+          strategicIntent,
+        ),
       ),
+      handBuffer.minimumHandBuffer,
     ),
   );
 }
