@@ -1,3 +1,4 @@
+import { validateFullCardImage } from "../../packages/card-images/src/full-card-encoding.ts";
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { createHash } from "node:crypto";
@@ -167,13 +168,10 @@ test("complete German upgrade rules fit the silver frame without covering trash 
         face.layout.lines.every((line) => line.width <= line.availableWidth),
       );
       const png = await readFile(new URL(card.rendered.full, root));
-      assert.deepEqual(
-        [png.readUInt32BE(16), png.readUInt32BE(20)],
-        [756, 1056],
-      );
+      await validateFullCardImage(png);
       const pixels = await page.evaluate(async (data) => {
         const img = new Image();
-        img.src = `data:image/png;base64,${data}`;
+        img.src = `data:image/webp;base64,${data}`;
         await img.decode();
         const canvas = document.createElement("canvas");
         canvas.width = img.width;

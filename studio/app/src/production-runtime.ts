@@ -16,6 +16,10 @@ import {
 import { createHash, randomUUID } from "node:crypto";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
+import {
+  encodeFullCardImage,
+  writeCardImageAtomically,
+} from "../../../packages/card-images/src/full-card-encoding.ts";
 import { artworkCatalog, validateArtworkPng } from "./art-assets.ts";
 import { removeTemporaryProductionDependencies } from "./production-dependency-cleanup.ts";
 import {
@@ -1393,15 +1397,17 @@ async function publishFaces(
       "Gerendertes Kartenbild wurde verändert.",
       409,
     );
-    const file = `generated-maintenance-window/${printing}-${locale}-${record.sha256.slice(0, 16)}.png`;
+    const encoded = await encodeFullCardImage(bytes);
+    const sha256 = sha(encoded);
+    const file = `generated-maintenance-window/${printing}-${locale}-${sha256.slice(0, 16)}.webp`;
     const destination = path.join(
       production.sourceRepository,
       "data/local-assets/card-images",
       file,
     );
     mkdirSync(path.dirname(destination), { recursive: true });
-    writeFileSync(destination, bytes);
-    entry[locale] = { file, sha256: record.sha256 };
+    await writeCardImageAtomically(destination, encoded);
+    entry[locale] = { file, sha256 };
     files.push(file);
   }
   // Merge one printing into the latest manifest, preserving other ongoing card work.

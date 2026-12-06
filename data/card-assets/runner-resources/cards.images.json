@@ -5,8 +5,8 @@
   "sourceSetIds": ["originalset-v1", "proteus", "classic"],
   "assetDirectory": "generated-runner-resources",
   "sourceRegistry": "@netgrid/catalog#createRuntimeCardsById",
-  "frameSHA256": "636d1401164f19bc837df1bef71add0073fdcd07c7c63da7022272c465da1751",
-  "rendererSHA256": "6a1ff3fad889d0cf5f7652d6a8f9bcee8100b831b8cf292d5669e35bea820d6c",
+  "frameSHA256": "3c103fa0d5c30c6d691adefc7809876fd4b18e61e61e8283e59a8e40d7a07526",
+  "rendererSHA256": "f55eef1eb240f9afd68d5e42abe6336bb187287fa7d0631617663972fd076be2",
   "cards": [
     {
       "cardId": 360,
@@ -14,22 +14,17 @@
       "sourceSetId": "originalset-v1",
       "collectorNumber": "148",
       "printedSpecSHA256": "dbb20a6eec0a062ca30a0e8e0eed5f93f3994170ee02f5aff0616bb285f5ead3",
-      "title": {
-        "de": "Zugang über Alpha",
-        "en": "Access through Alpha"
-      },
+      "title": { "de": "Zugang über Alpha", "en": "Access through Alpha" },
       "subtypes": ["base link"],
       "unique": false,
-      "header": {
-        "installCost": 9
-      },
+      "header": { "installCost": 9 },
       "artwork": {
         "file": "art/onr_v1_148_access-through-alpha.png",
         "sha256": "c437e2a2bf9086a71850e4229b5080f12921455a914036b941736882d629141c"
       },
       "de": {
-        "file": "generated-runner-resources/onr_v1_148_access-through-alpha-de-219ad9d447f6a05e.png",
-        "sha256": "219ad9d447f6a05e55a34df6448afdfeb5ace327fb8fa18eef6c6bba39bae85d",
+        "file": "generated-runner-resources/onr_v1_148_access-through-alpha-de-eafcecd424f9bb57.webp",
+        "sha256": "eafcecd424f9bb57d609a8400cfd64588af6281c82c1110293999fc108da0e59",
         "layout": {
           "ruleFont": 36,
           "titleFont": 57,
@@ -40,8 +35,8 @@
         }
       },
       "en": {
-        "file": "generated-runner-resources/onr_v1_148_access-through-alpha-en-dfafcb75946f4048.png",
-        "sha256": "dfafcb75946f404815c6e59822caa49cda26c8130ec78f74b8fa3ed2f556c178",
+        "file": "generated-runner-resources/onr_v1_148_access-through-alpha-en-a543246c579b77d4.webp",
+        "sha256": "a543246c579b77d4c1b82559a7e9889f283234dbf8656d505b0e42310fb5ac1e",
         "layout": {
           "ruleFont": 36,
           "titleFont": 57,
@@ -58,22 +53,17 @@
       "sourceSetId": "originalset-v1",
       "collectorNumber": "149",
       "printedSpecSHA256": "d3d6c7fc91368cc27b0f172558438ac3e0c3f89c64037dba0780eaa6a715e6d5",
-      "title": {
-        "de": "Zugang zu Arasaka",
-        "en": "Access to Arasaka"
-      },
+      "title": { "de": "Zugang zu Arasaka", "en": "Access to Arasaka" },
       "subtypes": ["base link"],
       "unique": false,
-      "header": {
-        "installCost": 2
-      },
+      "header": { "installCost": 2 },
       "artwork": {
         "file": "art/onr_v1_149_access-to-arasaka.png",
         "sha256": "3b58cafae75bd3c6de9baf0c54f64dd08fe41fd12f8d27daa1a0c0a5f93c6c5f"
       },
       "de": {
-        "file": "generated-runner-resources/onr_v1_149_access-to-arasaka-de-d45a418a325c3e11.png",
-        "sha256": "d45a418a325c3e11e33ba74459012939cd1a11a0c8ef8698af9c3493e76f48a0",
+        "file": "generated-runner-resources/onr_v1_149_access-to-arasaka-de-b6a9b703937aaa1e.webp",
+        "sha256": "b6a9b703937aaa1e3c5f929b40d232b6aa4ab2b7fae15f04223621c865baed02",
         "layout": {
           "ruleFont": 36,
           "titleFont": 57,
@@ -84,8 +74,8 @@
         }
       },
       "en": {
-        "file": "generated-runner-resources/onr_v1_149_access-to-arasaka-en-4dc6b9365a64db25.png",
-        "sha256": "4dc6b9365a64db255a24c89e5727270dd87d090ef67f7f8544b9ac7943645e3c",
+        "file": "generated-runner-resources/onr_v1_149_access-to-arasaka-en-10b8bde5118172c6.webp",
+        "sha256": "10b8bde5118172c63f76efff510997da419312a412270b3e94245c2f45e63f4d",
         "layout": {
           "ruleFont": 36,
           "titleFont": 57,
@@ -102,22 +92,17 @@
       "sourceSetId": "originalset-v1",
       "collectorNumber": "150",
       "printedSpecSHA256": "2193eeade1eb56f170d4620d6c14bd36237cbdd8c2d122eaf92ee90d7934c5ff",
-      "title": {
-        "de": "Zugang nach Kiribati",
-        "en": "Access to Kiribati"
-      },
+      "title": { "de": "Zugang nach Kiribati", "en": "Access to Kiribati" },
       "subtypes": ["base link"],
       "unique": false,
-      "header": {
-        "installCost": 1
-      },
+      "header": { "installCost": 1 },
       "artwork": {
         "file": "art/onr_v1_150_access-to-kiribati.png",
         "sha256": "7b9916b2496c83cea0ee1816f50063afd2ed7bcdccf2d6a8a557e577d66d70b1"
       },
       "de": {
-        "file": "generated-runner-resources/onr_v1_150_access-to-kiribati-de-1f819fc1b9454ae5.png",
-        "sha256": "1f819fc1b9454ae5c8393db944bc8476819183fd4447f4519ebd5413ec0d4a8a",
+        "file": "generated-runner-resources/onr_v1_150_access-to-kiribati-de-1f2961165663c7d0.webp",
+        "sha256": "1f2961165663c7d029d7b99f6d4083d6fedf411a654372ba38d9954c1ddae7b8",
         "layout": {
           "ruleFont": 36,
           "titleFont": 57,
@@ -128,8 +113,8 @@
         }
       },
       "en": {
-        "file": "generated-runner-resources/onr_v1_150_access-to-kiribati-en-a9625c44153c34bf.png",
-        "sha256": "a9625c44153c34bf2f6d55b43a205d6a964800c4be9e4a111ac43cc9d94abb3f",
+        "file": "generated-runner-resources/onr_v1_150_access-to-kiribati-en-faaee6312c396ebd.webp",
+        "sha256": "faaee6312c396ebd3fc05fd44657cf52f115d69c25f121a9d53a234bf2b7f6c5",
         "layout": {
           "ruleFont": 36,
           "titleFont": 57,
@@ -146,22 +131,17 @@
       "sourceSetId": "originalset-v1",
       "collectorNumber": "151",
       "printedSpecSHA256": "15b9936a9829cf73107832fd3328e8fa02878d12bd5a8e1a2201073248247e57",
-      "title": {
-        "de": "Aujourd’Oui",
-        "en": "Aujourd’Oui"
-      },
+      "title": { "de": "Aujourd’Oui", "en": "Aujourd’Oui" },
       "subtypes": ["bbs"],
       "unique": false,
-      "header": {
-        "installCost": 0
-      },
+      "header": { "installCost": 0 },
       "artwork": {
         "file": "art/onr_v1_151_aujourdoui.png",
         "sha256": "e3f4a0c04317ed335e631853972cdb9b48d02b49adf671a16cb008f78e82976f"
       },
       "de": {
-        "file": "generated-runner-resources/onr_v1_151_aujourdoui-de-c1e9516f8aed040f.png",
-        "sha256": "c1e9516f8aed040f27f96dc78711b2d35bf2e56d28d117b8d7a230bd9d8664af",
+        "file": "generated-runner-resources/onr_v1_151_aujourdoui-de-46151bdfb452f50e.webp",
+        "sha256": "46151bdfb452f50e7e56bddcc487b8400bb13d4b05db0b815a6346a9c78c5e68",
         "layout": {
           "ruleFont": 36,
           "titleFont": 57,
@@ -172,8 +152,8 @@
         }
       },
       "en": {
-        "file": "generated-runner-resources/onr_v1_151_aujourdoui-en-a412caba4dee15c0.png",
-        "sha256": "a412caba4dee15c0c8202ee62f33e17a1c47cdd600fa4bcbb4ddffac58f160ec",
+        "file": "generated-runner-resources/onr_v1_151_aujourdoui-en-bd6129b3bcc51829.webp",
+        "sha256": "bd6129b3bcc518292e14e202fd09fb115abc40ade92d8614c2acbd4adab56d3b",
         "layout": {
           "ruleFont": 36,
           "titleFont": 57,
@@ -190,22 +170,17 @@
       "sourceSetId": "originalset-v1",
       "collectorNumber": "152",
       "printedSpecSHA256": "c0624c2cdbe51b7be30fcb8ecad1ff45a10e266cbded186735acfa1bfd091bb4",
-      "title": {
-        "de": "Hintertür zu Hilliard",
-        "en": "Back Door to Hilliard"
-      },
+      "title": { "de": "Hintertür zu Hilliard", "en": "Back Door to Hilliard" },
       "subtypes": ["base link"],
       "unique": false,
-      "header": {
-        "installCost": 0
-      },
+      "header": { "installCost": 0 },
       "artwork": {
         "file": "art/onr_v1_152_back-door-to-hilliard.png",
         "sha256": "1d742e66a5fcbd975eeda7c73e055cadda6a8a6f98c6608e98ea2dcb8d9720ff"
       },
       "de": {
-        "file": "generated-runner-resources/onr_v1_152_back-door-to-hilliard-de-c3dd766b4b3e540f.png",
-        "sha256": "c3dd766b4b3e540f17364eb57f86d27a153e47916648e9e4ea86121da729aad6",
+        "file": "generated-runner-resources/onr_v1_152_back-door-to-hilliard-de-e19e28d37aaebb6b.webp",
+        "sha256": "e19e28d37aaebb6bdd1340bdf7eb75eda04b3ef709e48d818c05e1dbeccffbe1",
         "layout": {
           "ruleFont": 36,
           "titleFont": 57,
@@ -216,8 +191,8 @@
         }
       },
       "en": {
-        "file": "generated-runner-resources/onr_v1_152_back-door-to-hilliard-en-b424d4fb79d464a8.png",
-        "sha256": "b424d4fb79d464a8822eb4f2d3d3c8eb91b62a9e0b63b3be732c5842075fbb02",
+        "file": "generated-runner-resources/onr_v1_152_back-door-to-hilliard-en-4dd356df2e733bc1.webp",
+        "sha256": "4dd356df2e733bc11a9cc50f1177844125c1c68fe66da252e3b2465cc4ea450d",
         "layout": {
           "ruleFont": 36,
           "titleFont": 57,
@@ -240,16 +215,14 @@
       },
       "subtypes": ["base link"],
       "unique": false,
-      "header": {
-        "installCost": 0
-      },
+      "header": { "installCost": 0 },
       "artwork": {
         "file": "art/onr_v1_153_back-door-to-orbital-air.png",
         "sha256": "df45033800a5669d249a086339d76bd92c5d01669ebfb8e3f54fbbd0be13c447"
       },
       "de": {
-        "file": "generated-runner-resources/onr_v1_153_back-door-to-orbital-air-de-be89c33e9bb06074.png",
-        "sha256": "be89c33e9bb0607454d8f895c43807d677f486e5e258a4af4d5a3e4b457cb4c9",
+        "file": "generated-runner-resources/onr_v1_153_back-door-to-orbital-air-de-44abea2d1e683f68.webp",
+        "sha256": "44abea2d1e683f68249611a781a1078b764768ec8b28d402fa0815b64be4770c",
         "layout": {
           "ruleFont": 36,
           "titleFont": 56.5,
@@ -260,8 +233,8 @@
         }
       },
       "en": {
-        "file": "generated-runner-resources/onr_v1_153_back-door-to-orbital-air-en-c18dfe1cba3ef005.png",
-        "sha256": "c18dfe1cba3ef00530df96b70430698c3d3e69fffa72b46924224ed77272bdee",
+        "file": "generated-runner-resources/onr_v1_153_back-door-to-orbital-air-en-e9bb1e0b221533b5.webp",
+        "sha256": "e9bb1e0b221533b59b819e46ecb9fbf52d3e8f0ae9b0359e4a907498a830a16d",
         "layout": {
           "ruleFont": 36,
           "titleFont": 54.5,
@@ -278,22 +251,17 @@
       "sourceSetId": "originalset-v1",
       "collectorNumber": "154",
       "printedSpecSHA256": "63bc12568ffedbcbbeccfb271044083625a95ac9543dc62ed6d85462f6d5e975",
-      "title": {
-        "de": "Makler",
-        "en": "Broker"
-      },
+      "title": { "de": "Makler", "en": "Broker" },
       "subtypes": ["connection"],
       "unique": false,
-      "header": {
-        "installCost": 3
-      },
+      "header": { "installCost": 3 },
       "artwork": {
         "file": "art/onr_v1_154_broker.png",
         "sha256": "71e80838ecd25fe8d6c437a5c3308d385969e4d5d9c119ea3a517615aed4ca93"
       },
       "de": {
-        "file": "generated-runner-resources/onr_v1_154_broker-de-a2304de894110818.png",
-        "sha256": "a2304de894110818df127181c85aeac5391ad1f954e248a50c522c4b39830d85",
+        "file": "generated-runner-resources/onr_v1_154_broker-de-3663f52755c44aa5.webp",
+        "sha256": "3663f52755c44aa5acf49288c3f2b39890ff24dfde8dbc0d60d7c4b744effb71",
         "layout": {
           "ruleFont": 36,
           "titleFont": 57,
@@ -304,8 +272,8 @@
         }
       },
       "en": {
-        "file": "generated-runner-resources/onr_v1_154_broker-en-29dfa578d07bb0a8.png",
-        "sha256": "29dfa578d07bb0a890af784b76eccf8eb7ddefd23f59620e618c1060711f913a",
+        "file": "generated-runner-resources/onr_v1_154_broker-en-bc71236b803ea1ee.webp",
+        "sha256": "bc71236b803ea1ee051e04c5b498806126f25a2288a61d0591b06481a2cab13f",
         "layout": {
           "ruleFont": 36,
           "titleFont": 57,
@@ -322,22 +290,17 @@
       "sourceSetId": "originalset-v1",
       "collectorNumber": "155",
       "printedSpecSHA256": "7c71d4051a8d2b42b4ba9565dc1787141db674536b82c82590da344460731b52",
-      "title": {
-        "de": "Viruscode-Cache",
-        "en": "Code Viral Cache"
-      },
+      "title": { "de": "Viruscode-Cache", "en": "Code Viral Cache" },
       "subtypes": [],
       "unique": false,
-      "header": {
-        "installCost": 1
-      },
+      "header": { "installCost": 1 },
       "artwork": {
         "file": "art/onr_v1_155_code-viral-cache.png",
         "sha256": "5db318ea65286aee8e66bd2e3f4fcca5c3613e35917059d7d37de4732651e5da"
       },
       "de": {
-        "file": "generated-runner-resources/onr_v1_155_code-viral-cache-de-3c49efea649c1350.png",
-        "sha256": "3c49efea649c135099e10cbc5f64674c9e956e5f083a74be87fa92ed58ec500e",
+        "file": "generated-runner-resources/onr_v1_155_code-viral-cache-de-d4253268b8682c4a.webp",
+        "sha256": "d4253268b8682c4aaa5e223e43f798e5b279e80d878320e3777761049af80b97",
         "layout": {
           "ruleFont": 33,
           "titleFont": 57,
@@ -348,8 +311,8 @@
         }
       },
       "en": {
-        "file": "generated-runner-resources/onr_v1_155_code-viral-cache-en-d302ebb2a9dc9429.png",
-        "sha256": "d302ebb2a9dc94291ed0157d904b813aa496291499af446541d08aa80244e5f8",
+        "file": "generated-runner-resources/onr_v1_155_code-viral-cache-en-622fd809cfc1232b.webp",
+        "sha256": "622fd809cfc1232b4e651725d7e54a0a779f0cf8f68dc10dd1a0e47d2a03daec",
         "layout": {
           "ruleFont": 35,
           "titleFont": 57,
@@ -366,22 +329,17 @@
       "sourceSetId": "originalset-v1",
       "collectorNumber": "156",
       "printedSpecSHA256": "8a94d67d25a81bace56918707ed443c5cf0e630e2ae36cf2702013d61233ccba",
-      "title": {
-        "de": "Konzernverbündeter",
-        "en": "Corporate Ally"
-      },
+      "title": { "de": "Konzernverbündeter", "en": "Corporate Ally" },
       "subtypes": ["connection", "unique"],
       "unique": true,
-      "header": {
-        "installCost": 3
-      },
+      "header": { "installCost": 3 },
       "artwork": {
         "file": "art/onr_v1_156_corporate-ally.png",
         "sha256": "bc0c800a608a848c56f915f4c635252a5778281037dc1a74131c24951f7570d8"
       },
       "de": {
-        "file": "generated-runner-resources/onr_v1_156_corporate-ally-de-1014af3621009461.png",
-        "sha256": "1014af3621009461746008e2cb864fbaa22447ed997b5fddf2d11aeb6dcf506f",
+        "file": "generated-runner-resources/onr_v1_156_corporate-ally-de-d86e318ff4608c85.webp",
+        "sha256": "d86e318ff4608c85001be228a3cdad87cff62a70851032b158efdcb242b761c1",
         "layout": {
           "ruleFont": 36,
           "titleFont": 57,
@@ -392,8 +350,8 @@
         }
       },
       "en": {
-        "file": "generated-runner-resources/onr_v1_156_corporate-ally-en-1c0097eed805f78d.png",
-        "sha256": "1c0097eed805f78d3219ea72e4d5b23186280d0a81f93432ee405d6a6593a775",
+        "file": "generated-runner-resources/onr_v1_156_corporate-ally-en-90066e70185ae1be.webp",
+        "sha256": "90066e70185ae1be2a324b6bebcbac162eddf28360365388a20dcea9a744528b",
         "layout": {
           "ruleFont": 36,
           "titleFont": 57,
@@ -416,16 +374,14 @@
       },
       "subtypes": ["connection", "unique"],
       "unique": true,
-      "header": {
-        "installCost": 2
-      },
+      "header": { "installCost": 2 },
       "artwork": {
         "file": "art/onr_v1_157_crash-everett-inventive-fixer.png",
         "sha256": "e0962eb709547f34307f7e4309eec91c2110e835b3ee2b71feb41656dd1ce24b"
       },
       "de": {
-        "file": "generated-runner-resources/onr_v1_157_crash-everett-inventive-fixer-de-b1bc3aae1dc89056.png",
-        "sha256": "b1bc3aae1dc89056647ab6f0a2e4e08c241b52d780c4c8245abe2f2a94e52d84",
+        "file": "generated-runner-resources/onr_v1_157_crash-everett-inventive-fixer-de-639ef5117e0ec41f.webp",
+        "sha256": "639ef5117e0ec41f97bd3485cd7efd7cff5f49e2eafaf5487aefff645e7d6436",
         "layout": {
           "ruleFont": 35,
           "titleFont": 57,
@@ -436,8 +392,8 @@
         }
       },
       "en": {
-        "file": "generated-runner-resources/onr_v1_157_crash-everett-inventive-fixer-en-eb613b86dae3bd73.png",
-        "sha256": "eb613b86dae3bd739abd2db843b324604a325a9e0d174cab7e3556886be5ee42",
+        "file": "generated-runner-resources/onr_v1_157_crash-everett-inventive-fixer-en-64404529cb531012.webp",
+        "sha256": "64404529cb5310122de908428b37d28dda823578c0f2ef8d2c1eb024d729aae2",
         "layout": {
           "ruleFont": 36,
           "titleFont": 43.5,
@@ -454,22 +410,17 @@
       "sourceSetId": "originalset-v1",
       "collectorNumber": "158",
       "printedSpecSHA256": "361deae42b8c7aa9cca2feba24f37b55fff33bef63a463dd02f75ab13a1372ae",
-      "title": {
-        "de": "Danshis Zweitidentität",
-        "en": "Danshi’s Second ID"
-      },
+      "title": { "de": "Danshis Zweitidentität", "en": "Danshi’s Second ID" },
       "subtypes": [],
       "unique": false,
-      "header": {
-        "installCost": 0
-      },
+      "header": { "installCost": 0 },
       "artwork": {
         "file": "art/onr_v1_158_danshis-second-id.png",
         "sha256": "8858e2e0671548b14df430f03e6c38625f55d322900f2932fdef8b2636cadefc"
       },
       "de": {
-        "file": "generated-runner-resources/onr_v1_158_danshis-second-id-de-5556df545f1d0d8c.png",
-        "sha256": "5556df545f1d0d8c80165dbfb92a82f0a2a6480e32b1eac21bbf3a63e7d69818",
+        "file": "generated-runner-resources/onr_v1_158_danshis-second-id-de-c61046ec951afa53.webp",
+        "sha256": "c61046ec951afa533821f8600eb7db0d55e426c132def5dd4be0259817dfb5f3",
         "layout": {
           "ruleFont": 36,
           "titleFont": 56,
@@ -480,8 +431,8 @@
         }
       },
       "en": {
-        "file": "generated-runner-resources/onr_v1_158_danshis-second-id-en-de1d432ad1b1d8ae.png",
-        "sha256": "de1d432ad1b1d8ae92a170e8478d178fbee45634946905852f543faffedb3deb",
+        "file": "generated-runner-resources/onr_v1_158_danshis-second-id-en-1482e1245ba3324e.webp",
+        "sha256": "1482e1245ba3324ebe8f6ffe3d906f90f38929b29d0b2b5109cdf4d07e7b464f",
         "layout": {
           "ruleFont": 36,
           "titleFont": 57,
@@ -498,22 +449,17 @@
       "sourceSetId": "originalset-v1",
       "collectorNumber": "159",
       "printedSpecSHA256": "299d37d24e747c61526a52579ca05543721624d1270de3070a46fd31bdfc7951",
-      "title": {
-        "de": "Datenmakler",
-        "en": "Databroker"
-      },
+      "title": { "de": "Datenmakler", "en": "Databroker" },
       "subtypes": ["connection"],
       "unique": false,
-      "header": {
-        "installCost": 0
-      },
+      "header": { "installCost": 0 },
       "artwork": {
         "file": "art/onr_v1_159_databroker.png",
         "sha256": "788809209e4c72a8130f08e39062fcb5fe242dbb5662bb8c8b4266fc7db1abb9"
       },
       "de": {
-        "file": "generated-runner-resources/onr_v1_159_databroker-de-e82618ffd7b7d70e.png",
-        "sha256": "e82618ffd7b7d70eae8bbdb26a6fc533195853d2fdd1018a079a8ff2c40ee993",
+        "file": "generated-runner-resources/onr_v1_159_databroker-de-c4e5f28678a9c5ca.webp",
+        "sha256": "c4e5f28678a9c5ca059e085036da8b5119d647d6c0efc80307cf52a20f1dd9d1",
         "layout": {
           "ruleFont": 36,
           "titleFont": 57,
@@ -524,8 +470,8 @@
         }
       },
       "en": {
-        "file": "generated-runner-resources/onr_v1_159_databroker-en-e297fd7623cbffc2.png",
-        "sha256": "e297fd7623cbffc2b01555879c09d4e8adb4a01129d276c1f833866e4938fd08",
+        "file": "generated-runner-resources/onr_v1_159_databroker-en-3941d11cbeadee62.webp",
+        "sha256": "3941d11cbeadee62d3d26630fe3c0ca4b70c396380f8ffe92ad0c81146f020f3",
         "layout": {
           "ruleFont": 36,
           "titleFont": 57,
@@ -542,22 +488,17 @@
       "sourceSetId": "originalset-v1",
       "collectorNumber": "160",
       "printedSpecSHA256": "50b00ae5162da901abbc6497780a1a0e1b84c686e29da6188bb14e69d9c8825c",
-      "title": {
-        "de": "Diplomatische Immunität",
-        "en": "Diplomatic Immunity"
-      },
+      "title": { "de": "Diplomatische Immunität", "en": "Diplomatic Immunity" },
       "subtypes": ["unique"],
       "unique": true,
-      "header": {
-        "installCost": 1
-      },
+      "header": { "installCost": 1 },
       "artwork": {
         "file": "art/onr_v1_160_diplomatic-immunity.png",
         "sha256": "f010c0e7747217a36257ea95b920822b8754021bb142c6b4168859c614e82933"
       },
       "de": {
-        "file": "generated-runner-resources/onr_v1_160_diplomatic-immunity-de-52590f51f2baf982.png",
-        "sha256": "52590f51f2baf982a9f78b9f882b3651fb91f0b3e7b2e82dd6117cb33f5ce07c",
+        "file": "generated-runner-resources/onr_v1_160_diplomatic-immunity-de-d5e0549ac3e3bfaa.webp",
+        "sha256": "d5e0549ac3e3bfaac5897e06af104173961cf4202aa9f5cbd7c254257084052f",
         "layout": {
           "ruleFont": 36,
           "titleFont": 49,
@@ -568,8 +509,8 @@
         }
       },
       "en": {
-        "file": "generated-runner-resources/onr_v1_160_diplomatic-immunity-en-d4eb40472b265929.png",
-        "sha256": "d4eb40472b265929da3516b7889f35a09ccf88b0ec1ff556b39ff14c9e7b1c1b",
+        "file": "generated-runner-resources/onr_v1_160_diplomatic-immunity-en-508fc7d1fb3e406c.webp",
+        "sha256": "508fc7d1fb3e406cfd95b758f062c0cdc4cf96fa064f8472aa982738117b8686",
         "layout": {
           "ruleFont": 36,
           "titleFont": 57,
@@ -586,22 +527,17 @@
       "sourceSetId": "originalset-v1",
       "collectorNumber": "161",
       "printedSpecSHA256": "df9d730ebeac7370f9c3e452b6a1bc56e1dc1c3d6ca70cff0e4475ff514f1f35",
-      "title": {
-        "de": "Sündenbock",
-        "en": "Fall Guy"
-      },
+      "title": { "de": "Sündenbock", "en": "Fall Guy" },
       "subtypes": [],
       "unique": false,
-      "header": {
-        "installCost": 0
-      },
+      "header": { "installCost": 0 },
       "artwork": {
         "file": "art/onr_v1_161_fall-guy.png",
         "sha256": "d7c8ed7f903ac1c467eeb0d0ddac7d4a2c051bf7debcf59d87d8af3ff2068868"
       },
       "de": {
-        "file": "generated-runner-resources/onr_v1_161_fall-guy-de-138f78906340930d.png",
-        "sha256": "138f78906340930d7fa221312cfc6fd4d8cae8d7e95264af4e66dc32fc193b19",
+        "file": "generated-runner-resources/onr_v1_161_fall-guy-de-1dcb4eed1d81a5c6.webp",
+        "sha256": "1dcb4eed1d81a5c6f953622d58102fba1f2aaa0f91a136611e4eecbdf94fd97b",
         "layout": {
           "ruleFont": 36,
           "titleFont": 57,
@@ -612,8 +548,8 @@
         }
       },
       "en": {
-        "file": "generated-runner-resources/onr_v1_161_fall-guy-en-074c5157e5dc4fea.png",
-        "sha256": "074c5157e5dc4fea977731f0d6595831fdfcf1280a66d86c0453fabef550e957",
+        "file": "generated-runner-resources/onr_v1_161_fall-guy-en-f8b7d4b0a32ce046.webp",
+        "sha256": "f8b7d4b0a32ce0460cdb6912b5392a8cfa3595878c2dfb540fee5f6f318008bc",
         "layout": {
           "ruleFont": 36,
           "titleFont": 57,
@@ -636,16 +572,14 @@
       },
       "subtypes": ["position"],
       "unique": false,
-      "header": {
-        "installCost": 0
-      },
+      "header": { "installCost": 0 },
       "artwork": {
         "file": "art/onr_v1_162_field-reporter-for-ice-and-data.png",
         "sha256": "77fae86a18df43c773545ba83eac67d92a82dcd09f67a0f30a224ba63b211311"
       },
       "de": {
-        "file": "generated-runner-resources/onr_v1_162_field-reporter-for-ice-and-data-de-7771ddb3056e8d7f.png",
-        "sha256": "7771ddb3056e8d7f05b0d52e44c8ca8619c8287091ba1f75dc5332245b452162",
+        "file": "generated-runner-resources/onr_v1_162_field-reporter-for-ice-and-data-de-61f990bcf730bc1b.webp",
+        "sha256": "61f990bcf730bc1b780960e1b1d032b5ded8220a2889d394e524bffa1555a961",
         "layout": {
           "ruleFont": 36,
           "titleFont": 55.5,
@@ -656,8 +590,8 @@
         }
       },
       "en": {
-        "file": "generated-runner-resources/onr_v1_162_field-reporter-for-ice-and-data-en-2229d7b003b6dbac.png",
-        "sha256": "2229d7b003b6dbacaf2250a467940bfc48d8eaf6d0ec98d9e586a6f7ec717975",
+        "file": "generated-runner-resources/onr_v1_162_field-reporter-for-ice-and-data-en-233a7eaf7eb4bb33.webp",
+        "sha256": "233a7eaf7eb4bb332f25fc1e474d70d7434c883ca6f3a0dba68dbc868cced62c",
         "layout": {
           "ruleFont": 36,
           "titleFont": 41.5,
@@ -674,22 +608,17 @@
       "sourceSetId": "originalset-v1",
       "collectorNumber": "163",
       "printedSpecSHA256": "26e757962205c88d433858af84e020e52342af2fb04cf1cf80bc2e5120af94c5",
-      "title": {
-        "de": "Treibendes Runner-BBS",
-        "en": "Floating Runner BBS"
-      },
+      "title": { "de": "Treibendes Runner-BBS", "en": "Floating Runner BBS" },
       "subtypes": ["bbs", "position"],
       "unique": false,
-      "header": {
-        "installCost": 6
-      },
+      "header": { "installCost": 6 },
       "artwork": {
         "file": "art/onr_v1_163_floating-runner-bbs.png",
         "sha256": "196ddd4afc44da96042d09dfc0122353fb15d12ea7f7feb3f0f45da8876b258b"
       },
       "de": {
-        "file": "generated-runner-resources/onr_v1_163_floating-runner-bbs-de-69478db89f765052.png",
-        "sha256": "69478db89f76505264e18222087db4771d3218bdc49cb7d6d6cae10b12ddf300",
+        "file": "generated-runner-resources/onr_v1_163_floating-runner-bbs-de-d08390b8b211809d.webp",
+        "sha256": "d08390b8b211809d11b60859c3e05698316d2943073485a542a6d912df4be17f",
         "layout": {
           "ruleFont": 36,
           "titleFont": 52.5,
@@ -700,8 +629,8 @@
         }
       },
       "en": {
-        "file": "generated-runner-resources/onr_v1_163_floating-runner-bbs-en-3349a5800dce3f75.png",
-        "sha256": "3349a5800dce3f75784c486ffc57f9fac703919e3eaa76480c817a8ffea5c16f",
+        "file": "generated-runner-resources/onr_v1_163_floating-runner-bbs-en-5854abf4817a83cd.webp",
+        "sha256": "5854abf4817a83cd62a2afb232dd7df1c22d1c7623d37202b31e696b49678789",
         "layout": {
           "ruleFont": 36,
           "titleFont": 57,
@@ -718,22 +647,17 @@
       "sourceSetId": "originalset-v1",
       "collectorNumber": "164",
       "printedSpecSHA256": "89242b7ef8f9c635c0a2c9f8a73d0bdad96a554067011d375a40b8973546f5a1",
-      "title": {
-        "de": "Höllenrun",
-        "en": "Hell's Run"
-      },
+      "title": { "de": "Höllenrun", "en": "Hell's Run" },
       "subtypes": [],
       "unique": false,
-      "header": {
-        "installCost": 0
-      },
+      "header": { "installCost": 0 },
       "artwork": {
         "file": "art/onr_v1_164_hells-run.png",
         "sha256": "7ec1f39671d5e44da9a47062b33f1191c42bd1479ee089a620a0dae18f6dcbad"
       },
       "de": {
-        "file": "generated-runner-resources/onr_v1_164_hells-run-de-8d3f388897efd082.png",
-        "sha256": "8d3f388897efd082043cfb2e462533d9e0d6a04817a6a980543963d693297564",
+        "file": "generated-runner-resources/onr_v1_164_hells-run-de-89aa4ec564ab5258.webp",
+        "sha256": "89aa4ec564ab5258e4f58e8a0a3ce95ec3868e66beb1426e31bef6275489674f",
         "layout": {
           "ruleFont": 36,
           "titleFont": 57,
@@ -744,8 +668,8 @@
         }
       },
       "en": {
-        "file": "generated-runner-resources/onr_v1_164_hells-run-en-f8d71ab08082633b.png",
-        "sha256": "f8d71ab08082633ba183d714d75662f78f93fc6f75a13905341d60fd9ec3863d",
+        "file": "generated-runner-resources/onr_v1_164_hells-run-en-c541f3fd23fa21cf.webp",
+        "sha256": "c541f3fd23fa21cf1ebb418f434706127afb2666be19b4146a465e2beb4314c8",
         "layout": {
           "ruleFont": 36,
           "titleFont": 57,
@@ -762,22 +686,17 @@
       "sourceSetId": "originalset-v1",
       "collectorNumber": "165",
       "printedSpecSHA256": "44dd76b872fb8ce991f50dffa85d8b75af1f77b649f5e45eee526e22a68e0651",
-      "title": {
-        "de": "Schrottplatz-BBS",
-        "en": "Junkyard BBS"
-      },
+      "title": { "de": "Schrottplatz-BBS", "en": "Junkyard BBS" },
       "subtypes": ["bbs"],
       "unique": false,
-      "header": {
-        "installCost": 1
-      },
+      "header": { "installCost": 1 },
       "artwork": {
         "file": "art/onr_v1_165_junkyard-bbs.png",
         "sha256": "ff780a9df7517e460f34a7144bef8754005cccd65a7c13d84bb3ee106e4f2d81"
       },
       "de": {
-        "file": "generated-runner-resources/onr_v1_165_junkyard-bbs-de-f366996cd91cd7df.png",
-        "sha256": "f366996cd91cd7df51432854e6e6cae14af7caafdb96951e0dab51a607d747bd",
+        "file": "generated-runner-resources/onr_v1_165_junkyard-bbs-de-224ca677f87738d1.webp",
+        "sha256": "224ca677f87738d1f1da11ae866f0e9a9ba36371fd7cdb715c0a9ba7795ae87e",
         "layout": {
           "ruleFont": 36,
           "titleFont": 57,
@@ -788,8 +707,8 @@
         }
       },
       "en": {
-        "file": "generated-runner-resources/onr_v1_165_junkyard-bbs-en-ac1110998c3652c3.png",
-        "sha256": "ac1110998c3652c300d6ab967670352a0de8b6e4d0682f3c6ce481b16b828a1c",
+        "file": "generated-runner-resources/onr_v1_165_junkyard-bbs-en-eb6b3ee8d0cdba87.webp",
+        "sha256": "eb6b3ee8d0cdba87a618868851803edc6dcd5e7584f8add77fbe742137b074ef",
         "layout": {
           "ruleFont": 36,
           "titleFont": 57,
@@ -812,16 +731,14 @@
       },
       "subtypes": ["connection", "unique"],
       "unique": true,
-      "header": {
-        "installCost": 2
-      },
+      "header": { "installCost": 2 },
       "artwork": {
         "file": "art/onr_v1_166_karl-de-veres-corporate-stooge.png",
         "sha256": "0494bc993052898ff834e20e188c5825d9a3b57d1d012d80dba01cdb1ff002cf"
       },
       "de": {
-        "file": "generated-runner-resources/onr_v1_166_karl-de-veres-corporate-stooge-de-e3c512776f6aed07.png",
-        "sha256": "e3c512776f6aed07f7700471a9e0890bfa4075333ca9af9287bf4ab9356c4693",
+        "file": "generated-runner-resources/onr_v1_166_karl-de-veres-corporate-stooge-de-e9185905c01d3f99.webp",
+        "sha256": "e9185905c01d3f991c81dc4a4216e57e8fcbce241b7db5d99d1659fbb282d139",
         "layout": {
           "ruleFont": 36,
           "titleFont": 46,
@@ -832,8 +749,8 @@
         }
       },
       "en": {
-        "file": "generated-runner-resources/onr_v1_166_karl-de-veres-corporate-stooge-en-ee787662cda659de.png",
-        "sha256": "ee787662cda659de51d07c76705f43a3e4d2933a42a2a3028ad05e18c1735572",
+        "file": "generated-runner-resources/onr_v1_166_karl-de-veres-corporate-stooge-en-f5b0936063206487.webp",
+        "sha256": "f5b0936063206487d5d31d99b3f55b62e1adeb8fd83bbc6bdd3599f90dd420a4",
         "layout": {
           "ruleFont": 36,
           "titleFont": 39.5,
@@ -856,16 +773,14 @@
       },
       "subtypes": [],
       "unique": false,
-      "header": {
-        "installCost": 2
-      },
+      "header": { "installCost": 2 },
       "artwork": {
         "file": "art/onr_v1_167_leland-corporate-bodyguard.png",
         "sha256": "3472db65beaa76a88e0d1d4f396d2f3955cb4782ba846a8931405ca127f7e030"
       },
       "de": {
-        "file": "generated-runner-resources/onr_v1_167_leland-corporate-bodyguard-de-8bc4212fa0a0e6aa.png",
-        "sha256": "8bc4212fa0a0e6aaa757667ddc65e1e6f8799a45826a1472b0030b8ae20bb90b",
+        "file": "generated-runner-resources/onr_v1_167_leland-corporate-bodyguard-de-e9273e4fe6c938c6.webp",
+        "sha256": "e9273e4fe6c938c6556a5c8383e2def006223c87eda204c36ce6920475ee6b7c",
         "layout": {
           "ruleFont": 36,
           "titleFont": 45,
@@ -876,8 +791,8 @@
         }
       },
       "en": {
-        "file": "generated-runner-resources/onr_v1_167_leland-corporate-bodyguard-en-dc2b0be4a73b3915.png",
-        "sha256": "dc2b0be4a73b3915458a921379eaca19531562785c31bd632fa4f9da4010a7a7",
+        "file": "generated-runner-resources/onr_v1_167_leland-corporate-bodyguard-en-906695545ef4a145.webp",
+        "sha256": "906695545ef4a145047bdca07d885091fbce704f1140cc93d866d4c04faf1e8e",
         "layout": {
           "ruleFont": 36,
           "titleFont": 43,
@@ -894,22 +809,17 @@
       "sourceSetId": "originalset-v1",
       "collectorNumber": "168",
       "printedSpecSHA256": "36b3b6170ac224449387aa9ec186d466db061a2a56edcb815f83f5ce85a7fab8",
-      "title": {
-        "de": "Kredit aus Chiba",
-        "en": "Loan from Chiba"
-      },
+      "title": { "de": "Kredit aus Chiba", "en": "Loan from Chiba" },
       "subtypes": [],
       "unique": false,
-      "header": {
-        "installCost": 0
-      },
+      "header": { "installCost": 0 },
       "artwork": {
         "file": "art/onr_v1_168_loan-from-chiba.png",
         "sha256": "d67536bb90769082a5a05510c9b6d3e1150c7b651617a70d4bca4bb041bb7f9d"
       },
       "de": {
-        "file": "generated-runner-resources/onr_v1_168_loan-from-chiba-de-d470e0a721bd6096.png",
-        "sha256": "d470e0a721bd6096dbd18ce052a633904a5931045eb607c2b172367c68c7ae52",
+        "file": "generated-runner-resources/onr_v1_168_loan-from-chiba-de-da7a5b419e9c2088.webp",
+        "sha256": "da7a5b419e9c208892bc673ec93b6c5f0e8d28ac2ad4662b49a37d4441c47c1c",
         "layout": {
           "ruleFont": 33.5,
           "titleFont": 57,
@@ -920,8 +830,8 @@
         }
       },
       "en": {
-        "file": "generated-runner-resources/onr_v1_168_loan-from-chiba-en-fd89c92a01f98375.png",
-        "sha256": "fd89c92a01f983754f3cb87e6962a31e3d54812f89682611601d665a4dcda573",
+        "file": "generated-runner-resources/onr_v1_168_loan-from-chiba-en-47c2ab83f86363c1.webp",
+        "sha256": "47c2ab83f86363c10db4cdc0bc0ac1572f7b75889654abec4ebb84e793a40a8b",
         "layout": {
           "ruleFont": 33,
           "titleFont": 57,
@@ -938,22 +848,17 @@
       "sourceSetId": "originalset-v1",
       "collectorNumber": "169",
       "printedSpecSHA256": "1da7bad4594431a3882ef43e09cb9938f0c8bfd387e13ad74a1669ee35ce100d",
-      "title": {
-        "de": "N.E.T.O.",
-        "en": "N.E.T.O."
-      },
+      "title": { "de": "N.E.T.O.", "en": "N.E.T.O." },
       "subtypes": ["bbs"],
       "unique": false,
-      "header": {
-        "installCost": 0
-      },
+      "header": { "installCost": 0 },
       "artwork": {
         "file": "art/onr_v1_169_n-e-t-o.png",
         "sha256": "0cc7b6f6279d9f193889814190412d3a47041226249a5c2a0c6785ae712c1e7d"
       },
       "de": {
-        "file": "generated-runner-resources/onr_v1_169_n-e-t-o-de-e7b126d168cf0dae.png",
-        "sha256": "e7b126d168cf0daeb518ed1cd96ca459a702e457a58ac20574ac1cd975a22443",
+        "file": "generated-runner-resources/onr_v1_169_n-e-t-o-de-6eeb23e9b7211662.webp",
+        "sha256": "6eeb23e9b72116629611f92218a49e7e8cce5465782b48cf75ada0728883e96c",
         "layout": {
           "ruleFont": 36,
           "titleFont": 57,
@@ -964,8 +869,8 @@
         }
       },
       "en": {
-        "file": "generated-runner-resources/onr_v1_169_n-e-t-o-en-dcf783a6a15e0004.png",
-        "sha256": "dcf783a6a15e0004d28f8c0e3b06a0ae67757c8e483059ae9c34a7a6e5ecf750",
+        "file": "generated-runner-resources/onr_v1_169_n-e-t-o-en-f13dd5e6c0a6ec39.webp",
+        "sha256": "f13dd5e6c0a6ec397cb404fe89db24c1ef2ec76b91370bd7c26ca2c0d01d93a9",
         "layout": {
           "ruleFont": 36,
           "titleFont": 57,
@@ -982,22 +887,17 @@
       "sourceSetId": "originalset-v1",
       "collectorNumber": "170",
       "printedSpecSHA256": "bec0387fad76a8d0dafd9f06d8193673f8fad71988d14f2c0687d1187987c1b3",
-      "title": {
-        "de": "Nomadenverbündete",
-        "en": "Nomad Allies"
-      },
+      "title": { "de": "Nomadenverbündete", "en": "Nomad Allies" },
       "subtypes": ["connection"],
       "unique": false,
-      "header": {
-        "installCost": 2
-      },
+      "header": { "installCost": 2 },
       "artwork": {
         "file": "art/onr_v1_170_nomad-allies.png",
         "sha256": "c5229ad99c1dceaa9ab267dcecd8ab8d5eb25e818f3ab43841eb0eb992b2b1af"
       },
       "de": {
-        "file": "generated-runner-resources/onr_v1_170_nomad-allies-de-f006af231de8ceca.png",
-        "sha256": "f006af231de8cecab9486254ec791e97f10b18bde6e40e1964d188a558118603",
+        "file": "generated-runner-resources/onr_v1_170_nomad-allies-de-a9b8dd84a1059bfe.webp",
+        "sha256": "a9b8dd84a1059bfe3b257338f6e0c07f13d865337296ef020dda5c2963a6ea0a",
         "layout": {
           "ruleFont": 36,
           "titleFont": 57,
@@ -1008,8 +908,8 @@
         }
       },
       "en": {
-        "file": "generated-runner-resources/onr_v1_170_nomad-allies-en-df5ec3b71f06db48.png",
-        "sha256": "df5ec3b71f06db4818ca95b9318d84065fe46e30ecccfd4042cef95f6f721cc6",
+        "file": "generated-runner-resources/onr_v1_170_nomad-allies-en-8f8a88b0d0e2a23d.webp",
+        "sha256": "8f8a88b0d0e2a23d44091cdb86b05b96c503159825e3ab98a82479f0b095ec8c",
         "layout": {
           "ruleFont": 36,
           "titleFont": 57,
@@ -1026,22 +926,17 @@
       "sourceSetId": "originalset-v1",
       "collectorNumber": "171",
       "printedSpecSHA256": "f857547e9579c6701a7d730ed474c8adc749125e20cf25656603899a6872edd2",
-      "title": {
-        "de": "Gottesanbeterin",
-        "en": "Preying Mantis"
-      },
+      "title": { "de": "Gottesanbeterin", "en": "Preying Mantis" },
       "subtypes": ["connection"],
       "unique": false,
-      "header": {
-        "installCost": 0
-      },
+      "header": { "installCost": 0 },
       "artwork": {
         "file": "art/onr_v1_171_preying-mantis.png",
         "sha256": "2aa75df1a19387dfc52dc859712518c0e233d8a5d8853eeb9c841ac1418a21b7"
       },
       "de": {
-        "file": "generated-runner-resources/onr_v1_171_preying-mantis-de-1e801b08c3d39dc8.png",
-        "sha256": "1e801b08c3d39dc8959299031aebe940deec2e3e65cf3bd6df17ff2c0110c233",
+        "file": "generated-runner-resources/onr_v1_171_preying-mantis-de-23762b115f0ad6d8.webp",
+        "sha256": "23762b115f0ad6d8a253b5112673ad584963dc127ca4386758a23a93fd192ccb",
         "layout": {
           "ruleFont": 36,
           "titleFont": 57,
@@ -1052,8 +947,8 @@
         }
       },
       "en": {
-        "file": "generated-runner-resources/onr_v1_171_preying-mantis-en-4b6c077f7295b909.png",
-        "sha256": "4b6c077f7295b909a89ecc7564abd0c20a74e9953156a10fd5cc64d26777ded2",
+        "file": "generated-runner-resources/onr_v1_171_preying-mantis-en-7d88221c1f648688.webp",
+        "sha256": "7d88221c1f64868890a64ff4021f72597189719f8e9b7581f220b760a7b56a51",
         "layout": {
           "ruleFont": 36,
           "titleFont": 57,
@@ -1070,22 +965,17 @@
       "sourceSetId": "originalset-v1",
       "collectorNumber": "172",
       "printedSpecSHA256": "e9e92457c45f4eccad35d72e7a53f74bed22cbdbba01371855b4039e63a65fd3",
-      "title": {
-        "de": "Die Suche nach Cattekin",
-        "en": "Quest for Cattekin"
-      },
+      "title": { "de": "Die Suche nach Cattekin", "en": "Quest for Cattekin" },
       "subtypes": ["random"],
       "unique": false,
-      "header": {
-        "installCost": 4
-      },
+      "header": { "installCost": 4 },
       "artwork": {
         "file": "art/onr_v1_172_quest-for-cattekin.png",
         "sha256": "3bd317ead0874b14dbae777589a9f5e17a26c4bbfe3e2480fd8d3bedffaeb5dc"
       },
       "de": {
-        "file": "generated-runner-resources/onr_v1_172_quest-for-cattekin-de-bee2eb955422c770.png",
-        "sha256": "bee2eb955422c770499e439102e6f2afba7eb292c917d9e3e9692fb8b491536e",
+        "file": "generated-runner-resources/onr_v1_172_quest-for-cattekin-de-2c752d94b1912b3f.webp",
+        "sha256": "2c752d94b1912b3ff689ddeb37c2c3b01db3ae06875a839174cfc330ada7d7be",
         "layout": {
           "ruleFont": 32,
           "titleFont": 51.5,
@@ -1096,8 +986,8 @@
         }
       },
       "en": {
-        "file": "generated-runner-resources/onr_v1_172_quest-for-cattekin-en-e9bc79141b70424a.png",
-        "sha256": "e9bc79141b70424aa8ffc2957cd60bcc2194b126cfa71ec06bd2b11b9f222ba3",
+        "file": "generated-runner-resources/onr_v1_172_quest-for-cattekin-en-bc9f8b6e3a8b30b7.webp",
+        "sha256": "bc9f8b6e3a8b30b7da152f0bc0bf5665d69e7cde09fb137a38be72a45c583d44",
         "layout": {
           "ruleFont": 35.5,
           "titleFont": 57,
@@ -1114,22 +1004,17 @@
       "sourceSetId": "originalset-v1",
       "collectorNumber": "173",
       "printedSpecSHA256": "95deae1e5d50507fd85650a37a23146fb5e51a9424958995ceedadf466dcfa0e",
-      "title": {
-        "de": "Netzbauauflagen",
-        "en": "Restrictive Net Zoning"
-      },
+      "title": { "de": "Netzbauauflagen", "en": "Restrictive Net Zoning" },
       "subtypes": [],
       "unique": false,
-      "header": {
-        "installCost": 1
-      },
+      "header": { "installCost": 1 },
       "artwork": {
         "file": "art/onr_v1_173_restrictive-net-zoning.png",
         "sha256": "9cdab1acbf6ba52b7f2387cbc0b34b3ff4f74b2a4ad86c96c6a4f70de8d08322"
       },
       "de": {
-        "file": "generated-runner-resources/onr_v1_173_restrictive-net-zoning-de-fb4dc8e0a27242fa.png",
-        "sha256": "fb4dc8e0a27242fa19e879732fb89c816860a3a30380fa199347cffefcc3414f",
+        "file": "generated-runner-resources/onr_v1_173_restrictive-net-zoning-de-121d3e6d1d766547.webp",
+        "sha256": "121d3e6d1d766547a50a1a3d05c24e32ae4277d52072e864549ffaa1fa6d0a6b",
         "layout": {
           "ruleFont": 36,
           "titleFont": 57,
@@ -1140,8 +1025,8 @@
         }
       },
       "en": {
-        "file": "generated-runner-resources/onr_v1_173_restrictive-net-zoning-en-d9f080022d3e076f.png",
-        "sha256": "d9f080022d3e076f4a5d4c3c2441c6cc339d0598414c14f4558cd4f2a72b038f",
+        "file": "generated-runner-resources/onr_v1_173_restrictive-net-zoning-en-e4e903296c708ee8.webp",
+        "sha256": "e4e903296c708ee8461956e9935249de0f1b18a152a248493e5c87eb5e1b202c",
         "layout": {
           "ruleFont": 36,
           "titleFont": 57,
@@ -1158,22 +1043,17 @@
       "sourceSetId": "originalset-v1",
       "collectorNumber": "174",
       "printedSpecSHA256": "04664b5cf8e784965822017c77b0803963ffa57b419acaf6ed7d2cfc83b0c476",
-      "title": {
-        "de": "Manipulierte Anlagen",
-        "en": "Rigged Investments"
-      },
+      "title": { "de": "Manipulierte Anlagen", "en": "Rigged Investments" },
       "subtypes": [],
       "unique": false,
-      "header": {
-        "installCost": 4
-      },
+      "header": { "installCost": 4 },
       "artwork": {
         "file": "art/onr_v1_174_rigged-investments.png",
         "sha256": "10a8d37a90f3c3df3d9cfd537cfd22ffe1d1eb4e20d57868d20c6a4cb97532fa"
       },
       "de": {
-        "file": "generated-runner-resources/onr_v1_174_rigged-investments-de-db8112747b81742e.png",
-        "sha256": "db8112747b81742ef18521294daaf4208039a552e73560cba76988ad54952494",
+        "file": "generated-runner-resources/onr_v1_174_rigged-investments-de-7e2b506492e7e559.webp",
+        "sha256": "7e2b506492e7e55973b06db47be47e90eb42fd745664de74425bd9997a2225db",
         "layout": {
           "ruleFont": 36,
           "titleFont": 57,
@@ -1184,8 +1064,8 @@
         }
       },
       "en": {
-        "file": "generated-runner-resources/onr_v1_174_rigged-investments-en-c6b1638efac7d9bf.png",
-        "sha256": "c6b1638efac7d9bfbf6d9cb9151076c6bb2f96f6be41c0788d2b2609d1553d42",
+        "file": "generated-runner-resources/onr_v1_174_rigged-investments-en-ddd5544f64c88f75.webp",
+        "sha256": "ddd5544f64c88f7565fedde45903acf73e4d3c4f4bbd539ae4a61f7e8d09bdd6",
         "layout": {
           "ruleFont": 36,
           "titleFont": 57,
@@ -1202,22 +1082,17 @@
       "sourceSetId": "originalset-v1",
       "collectorNumber": "175",
       "printedSpecSHA256": "724aa9613d5d82036c88c5250bcdb4f60b836eb3d006dc1e04b315efd7eb2bb3",
-      "title": {
-        "de": "Ronin auf Tour",
-        "en": "Ronin Around"
-      },
+      "title": { "de": "Ronin auf Tour", "en": "Ronin Around" },
       "subtypes": ["bbs"],
       "unique": false,
-      "header": {
-        "installCost": 3
-      },
+      "header": { "installCost": 3 },
       "artwork": {
         "file": "art/onr_v1_175_ronin-around.png",
         "sha256": "ee33de177219613fc25668f292fa0099751035c106080dd6c323fc907e8319ce"
       },
       "de": {
-        "file": "generated-runner-resources/onr_v1_175_ronin-around-de-1e4a8008f72dc448.png",
-        "sha256": "1e4a8008f72dc44875bfcc270d560e75e2b9c611ab0927c6beb803f5375cfcc7",
+        "file": "generated-runner-resources/onr_v1_175_ronin-around-de-d277c59483381c9a.webp",
+        "sha256": "d277c59483381c9a8e38c313ace05d0c9764b0fef794361e5c1004ff2cdccbdb",
         "layout": {
           "ruleFont": 34.5,
           "titleFont": 57,
@@ -1228,8 +1103,8 @@
         }
       },
       "en": {
-        "file": "generated-runner-resources/onr_v1_175_ronin-around-en-240b318b9d7e826b.png",
-        "sha256": "240b318b9d7e826b413eb2c1d5ab0d11a0ec17362873c49258f6109dcafc8d40",
+        "file": "generated-runner-resources/onr_v1_175_ronin-around-en-19e318f46c96724e.webp",
+        "sha256": "19e318f46c96724efd6171bec09e068e96e57a94f162d6cc8702241dc35bcd88",
         "layout": {
           "ruleFont": 35,
           "titleFont": 57,
@@ -1246,22 +1121,17 @@
       "sourceSetId": "originalset-v1",
       "collectorNumber": "176",
       "printedSpecSHA256": "161de442eab21f741019a42ab238e342597ef3564bddcec907bb905e22f3cf36",
-      "title": {
-        "de": "Die Muschelhändler",
-        "en": "The Shell Traders"
-      },
+      "title": { "de": "Die Muschelhändler", "en": "The Shell Traders" },
       "subtypes": [],
       "unique": false,
-      "header": {
-        "installCost": 0
-      },
+      "header": { "installCost": 0 },
       "artwork": {
         "file": "art/onr_v1_176_the-shell-traders.png",
         "sha256": "1ca777832b06cb47dd39809f516c317cbb9ebade542dec78a1206e4d20b2e2a9"
       },
       "de": {
-        "file": "generated-runner-resources/onr_v1_176_the-shell-traders-de-f38126a9f9cea138.png",
-        "sha256": "f38126a9f9cea1385dd994c9f4df83f57637d34d01ecc7550c530b2795703db9",
+        "file": "generated-runner-resources/onr_v1_176_the-shell-traders-de-630ef888c854391a.webp",
+        "sha256": "630ef888c854391affcc3f12cd7e44e1cdf4e7e54296835d0593962d2e528de7",
         "layout": {
           "ruleFont": 28.5,
           "titleFont": 57,
@@ -1272,8 +1142,8 @@
         }
       },
       "en": {
-        "file": "generated-runner-resources/onr_v1_176_the-shell-traders-en-2efeda89d6f47234.png",
-        "sha256": "2efeda89d6f47234776620577780c99818f233fc3d91b096b80f651585a70f94",
+        "file": "generated-runner-resources/onr_v1_176_the-shell-traders-en-9bc5e77934064e8f.webp",
+        "sha256": "9bc5e77934064e8f1c513abc7558a2135d47af0fb8c9709dede32a3403355d94",
         "layout": {
           "ruleFont": 29.5,
           "titleFont": 57,
@@ -1290,22 +1160,17 @@
       "sourceSetId": "originalset-v1",
       "collectorNumber": "177",
       "printedSpecSHA256": "8757ab370687e4910a805aba4e9766acf2ccab445effadabf27d691e756e4b63",
-      "title": {
-        "de": "Der Kurzschluss",
-        "en": "The Short Circuit"
-      },
+      "title": { "de": "Der Kurzschluss", "en": "The Short Circuit" },
       "subtypes": ["bbs"],
       "unique": false,
-      "header": {
-        "installCost": 1
-      },
+      "header": { "installCost": 1 },
       "artwork": {
         "file": "art/onr_v1_177_the-short-circuit.png",
         "sha256": "27401a9acd4464baeeaafc1d1cf2db41c6047a4689f732e49ec77b98b26a4ec6"
       },
       "de": {
-        "file": "generated-runner-resources/onr_v1_177_the-short-circuit-de-dfd05c0b7a16170c.png",
-        "sha256": "dfd05c0b7a16170c09869370d1f710831abcd0406a1b1588d705f998aae57e53",
+        "file": "generated-runner-resources/onr_v1_177_the-short-circuit-de-fb1a1dc7977c2783.webp",
+        "sha256": "fb1a1dc7977c2783f1dd300a874a4e3d0457ca9c978df4af7bf666984b724e14",
         "layout": {
           "ruleFont": 36,
           "titleFont": 57,
@@ -1316,8 +1181,8 @@
         }
       },
       "en": {
-        "file": "generated-runner-resources/onr_v1_177_the-short-circuit-en-dc148a04436f9a0b.png",
-        "sha256": "dc148a04436f9a0bfce721d24579da702d92e43608497aabb0f1deb1a351ba30",
+        "file": "generated-runner-resources/onr_v1_177_the-short-circuit-en-0a00fb6905855044.webp",
+        "sha256": "0a00fb6905855044dd90893e216ef6c081cc4a5c8c5fd9c726aaf3e436f65382",
         "layout": {
           "ruleFont": 36,
           "titleFont": 57,
@@ -1334,22 +1199,17 @@
       "sourceSetId": "originalset-v1",
       "collectorNumber": "178",
       "printedSpecSHA256": "49dede78b8b257fee535313877047adb1aa7312b402cfc11638c1f481e53bb12",
-      "title": {
-        "de": "Kurzzeitvertrag",
-        "en": "Short-Term Contract"
-      },
+      "title": { "de": "Kurzzeitvertrag", "en": "Short-Term Contract" },
       "subtypes": ["position"],
       "unique": false,
-      "header": {
-        "installCost": 1
-      },
+      "header": { "installCost": 1 },
       "artwork": {
         "file": "art/onr_v1_178_short-term-contract.png",
         "sha256": "61e377b0ee57f9d0c4f2cf7381a90355f78d30801603c91289ff6098fc2967c3"
       },
       "de": {
-        "file": "generated-runner-resources/onr_v1_178_short-term-contract-de-19a5fca5d4697aa2.png",
-        "sha256": "19a5fca5d4697aa2d04311e382bc1150113bc50c91979569115b598b95cfaa44",
+        "file": "generated-runner-resources/onr_v1_178_short-term-contract-de-ed2d077e46a3dc2f.webp",
+        "sha256": "ed2d077e46a3dc2f37541baa1ee9f85782fdfadbc1015489471175ef199a4b7e",
         "layout": {
           "ruleFont": 36,
           "titleFont": 57,
@@ -1360,8 +1220,8 @@
         }
       },
       "en": {
-        "file": "generated-runner-resources/onr_v1_178_short-term-contract-en-cbe1be0b69819f42.png",
-        "sha256": "cbe1be0b69819f426d938f8d3e9ab6a69325d237d3b279b1e18175de81380e7b",
+        "file": "generated-runner-resources/onr_v1_178_short-term-contract-en-e431c34323411aaf.webp",
+        "sha256": "e431c34323411aafdb9ad2ba67c2be97b9e999a90c8643842f03efe9a3a4d7f4",
         "layout": {
           "ruleFont": 36,
           "titleFont": 57,
@@ -1384,16 +1244,14 @@
       },
       "subtypes": ["position"],
       "unique": false,
-      "header": {
-        "installCost": 8
-      },
+      "header": { "installCost": 8 },
       "artwork": {
         "file": "art/onr_v1_179_silicon-saloon-franchise.png",
         "sha256": "ae3c2342490e7f10356fbd07e7c484be7337683453ae557dde3b0d8a68b03e77"
       },
       "de": {
-        "file": "generated-runner-resources/onr_v1_179_silicon-saloon-franchise-de-6534c3b9ce007765.png",
-        "sha256": "6534c3b9ce00776599e6fdf96c7c86a46ddb989aa277a0417840e7e1558ffb2a",
+        "file": "generated-runner-resources/onr_v1_179_silicon-saloon-franchise-de-b034bc5e31415d0d.webp",
+        "sha256": "b034bc5e31415d0df20a3be3952cf68975144d5232806ea51fabbb11545c4b66",
         "layout": {
           "ruleFont": 36,
           "titleFont": 57,
@@ -1404,8 +1262,8 @@
         }
       },
       "en": {
-        "file": "generated-runner-resources/onr_v1_179_silicon-saloon-franchise-en-3e3d233ce31fe22d.png",
-        "sha256": "3e3d233ce31fe22d164c859f1f4071f67d27c9a50ec4cc6fdea5fc7051048a91",
+        "file": "generated-runner-resources/onr_v1_179_silicon-saloon-franchise-en-cb22e7f257fd07d8.webp",
+        "sha256": "cb22e7f257fd07d868041750bfe324b8a2f605debc02061891884f33ae95b3cc",
         "layout": {
           "ruleFont": 36,
           "titleFont": 50.5,
@@ -1422,22 +1280,17 @@
       "sourceSetId": "originalset-v1",
       "collectorNumber": "180",
       "printedSpecSHA256": "7548c620dd987e6217ea5450243082f3cda00e58a8f7072538ebe401432c3e08",
-      "title": {
-        "de": "Smiths Pfandhaus",
-        "en": "Smith's Pawnshop"
-      },
+      "title": { "de": "Smiths Pfandhaus", "en": "Smith's Pawnshop" },
       "subtypes": ["connection", "unique"],
       "unique": true,
-      "header": {
-        "installCost": 0
-      },
+      "header": { "installCost": 0 },
       "artwork": {
         "file": "art/onr_v1_180_smiths-pawnshop.png",
         "sha256": "47cda232ade5f5c8ed8fc512abcc31cd92b4130cba437005e46a69a218d4efc2"
       },
       "de": {
-        "file": "generated-runner-resources/onr_v1_180_smiths-pawnshop-de-330b246ff6ce609d.png",
-        "sha256": "330b246ff6ce609dafff9fb34e3cea88a77de68ce61364ea9016b782a168f6d7",
+        "file": "generated-runner-resources/onr_v1_180_smiths-pawnshop-de-799af9a0956c8fd9.webp",
+        "sha256": "799af9a0956c8fd9c6655098858be111f114e87fdc9f167fa56fe5927399efeb",
         "layout": {
           "ruleFont": 36,
           "titleFont": 57,
@@ -1448,8 +1301,8 @@
         }
       },
       "en": {
-        "file": "generated-runner-resources/onr_v1_180_smiths-pawnshop-en-1575df24fa46f526.png",
-        "sha256": "1575df24fa46f5266fd44c908f3ee5bf2748a83838cbe0b3bcf2cdd59778bd78",
+        "file": "generated-runner-resources/onr_v1_180_smiths-pawnshop-en-22442bcae606d326.webp",
+        "sha256": "22442bcae606d326add0cec64bd865346f742ad5058e1cbf5a8cb8aad5d20888",
         "layout": {
           "ruleFont": 36,
           "titleFont": 57,
@@ -1466,22 +1319,17 @@
       "sourceSetId": "originalset-v1",
       "collectorNumber": "181",
       "printedSpecSHA256": "42040c48a2291b59134cd12ebdefcb78d7aefdf9f5e49bdfa624cba00841db8a",
-      "title": {
-        "de": "Das Sprungbrett",
-        "en": "The Springboard"
-      },
+      "title": { "de": "Das Sprungbrett", "en": "The Springboard" },
       "subtypes": ["bbs"],
       "unique": false,
-      "header": {
-        "installCost": 0
-      },
+      "header": { "installCost": 0 },
       "artwork": {
         "file": "art/onr_v1_181_the-springboard.png",
         "sha256": "07e03709888238868952a50ef050bc53da8a72431dc32d99735c3837c5eae5fe"
       },
       "de": {
-        "file": "generated-runner-resources/onr_v1_181_the-springboard-de-829b21cc2e82c1c9.png",
-        "sha256": "829b21cc2e82c1c989da845a3387aa313a1a6c4991968aa3925bba4c709cc5cf",
+        "file": "generated-runner-resources/onr_v1_181_the-springboard-de-7cf36fc5aada65a6.webp",
+        "sha256": "7cf36fc5aada65a61884d056274c5d2224ea4d57168015ef044fa5219a6415d2",
         "layout": {
           "ruleFont": 36,
           "titleFont": 57,
@@ -1492,8 +1340,8 @@
         }
       },
       "en": {
-        "file": "generated-runner-resources/onr_v1_181_the-springboard-en-956479b0e0e15240.png",
-        "sha256": "956479b0e0e15240589525c0808b7991f7c8d2ec65362f4a38530a3716a5fefb",
+        "file": "generated-runner-resources/onr_v1_181_the-springboard-en-b6d5cacf25617489.webp",
+        "sha256": "b6d5cacf256174899bd0564dc35ba6df759ec82178d5fd8696c9c19927da19a2",
         "layout": {
           "ruleFont": 36,
           "titleFont": 57,
@@ -1510,22 +1358,17 @@
       "sourceSetId": "originalset-v1",
       "collectorNumber": "182",
       "printedSpecSHA256": "e38dee4eba9c3ab99df32f8a0d9b9d2844cd20996e7e6cf9e5b87db7013031b1",
-      "title": {
-        "de": "U-Boot-Uplink",
-        "en": "Submarine Uplink"
-      },
+      "title": { "de": "U-Boot-Uplink", "en": "Submarine Uplink" },
       "subtypes": ["base-link"],
       "unique": false,
-      "header": {
-        "installCost": 0
-      },
+      "header": { "installCost": 0 },
       "artwork": {
         "file": "art/onr_v1_182_submarine-uplink.png",
         "sha256": "c1e9c6230bceeef3d2d662b1206e70d1714ab9dbc897a54044bc5a9f275a4ec7"
       },
       "de": {
-        "file": "generated-runner-resources/onr_v1_182_submarine-uplink-de-b8dc71926015d9f7.png",
-        "sha256": "b8dc71926015d9f7f62cf3c2b2805f1331f9cc25194b938835541cd7bf2e2b7b",
+        "file": "generated-runner-resources/onr_v1_182_submarine-uplink-de-7a4f26eb2c991f85.webp",
+        "sha256": "7a4f26eb2c991f851b342aaddc4332a9f5148c0e10a2ca4936d3250d22adb84d",
         "layout": {
           "ruleFont": 34,
           "titleFont": 57,
@@ -1536,8 +1379,8 @@
         }
       },
       "en": {
-        "file": "generated-runner-resources/onr_v1_182_submarine-uplink-en-33b04395009e8331.png",
-        "sha256": "33b04395009e8331e644b23798e845d2832affa6ec8f23b162b8aa4401362a54",
+        "file": "generated-runner-resources/onr_v1_182_submarine-uplink-en-bdcb1ad8b88007de.webp",
+        "sha256": "bdcb1ad8b88007debb437abb9e158f8bbf24e52ab32188c77220b45876f91a57",
         "layout": {
           "ruleFont": 36,
           "titleFont": 57,
@@ -1554,22 +1397,17 @@
       "sourceSetId": "originalset-v1",
       "collectorNumber": "183",
       "printedSpecSHA256": "1b89f679d6abc4ded98a45d76684b3df3c19584ee8633d68b26c2ddf2e06564d",
-      "title": {
-        "de": "Technikerliebschaft",
-        "en": "Technician Lover"
-      },
+      "title": { "de": "Technikerliebschaft", "en": "Technician Lover" },
       "subtypes": [],
       "unique": false,
-      "header": {
-        "installCost": 2
-      },
+      "header": { "installCost": 2 },
       "artwork": {
         "file": "art/onr_v1_183_technician-lover.png",
         "sha256": "328cc488debb5668f178a82d48ab313f94782dc3d0b2fa45d89ba315c7ed6d96"
       },
       "de": {
-        "file": "generated-runner-resources/onr_v1_183_technician-lover-de-8c0dc40543950540.png",
-        "sha256": "8c0dc40543950540592fb9fc323b5b40754fc4d348d3a7f73292c23d7e79d03b",
+        "file": "generated-runner-resources/onr_v1_183_technician-lover-de-410e71fe78547390.webp",
+        "sha256": "410e71fe78547390143573e0bf118091ecf249818022993cb2e4d2fc54434994",
         "layout": {
           "ruleFont": 36,
           "titleFont": 57,
@@ -1580,8 +1418,8 @@
         }
       },
       "en": {
-        "file": "generated-runner-resources/onr_v1_183_technician-lover-en-a68196759933709d.png",
-        "sha256": "a68196759933709dead652c61689da725b3786616fa2a56482b46df7f161060c",
+        "file": "generated-runner-resources/onr_v1_183_technician-lover-en-9216b50ab6ed0ce7.webp",
+        "sha256": "9216b50ab6ed0ce71ed1d6bf08a8e5e8e187af1970c9680f098cd460a0637474",
         "layout": {
           "ruleFont": 36,
           "titleFont": 57,
@@ -1598,22 +1436,17 @@
       "sourceSetId": "originalset-v1",
       "collectorNumber": "184",
       "printedSpecSHA256": "1e48475259b866ff5aa3c1b9ef4aaebbc7f26b5563bd87ce36deddededc8c408",
-      "title": {
-        "de": "Toprunner-Konferenz",
-        "en": "Top Runners' Conference"
-      },
+      "title": { "de": "Toprunner-Konferenz", "en": "Top Runners' Conference" },
       "subtypes": [],
       "unique": false,
-      "header": {
-        "installCost": 0
-      },
+      "header": { "installCost": 0 },
       "artwork": {
         "file": "art/onr_v1_184_top-runners-conference.png",
         "sha256": "5be6fc5b2c258362f77f72c0cd1bd749977166983f99e42292aeba46699ed1e3"
       },
       "de": {
-        "file": "generated-runner-resources/onr_v1_184_top-runners-conference-de-440a333a65ab256e.png",
-        "sha256": "440a333a65ab256e8591268d4a49392898d457e7aa7e80ef0b836a1f5f908888",
+        "file": "generated-runner-resources/onr_v1_184_top-runners-conference-de-57af8e4fe9b26021.webp",
+        "sha256": "57af8e4fe9b26021b40a90a58bc7816be57ee213cae76eee92baeed21012c95d",
         "layout": {
           "ruleFont": 36,
           "titleFont": 57,
@@ -1624,8 +1457,8 @@
         }
       },
       "en": {
-        "file": "generated-runner-resources/onr_v1_184_top-runners-conference-en-b6651921c8bfee7a.png",
-        "sha256": "b6651921c8bfee7a96a2e92c168c53f625f745de36ef0308060b27d8d5cee810",
+        "file": "generated-runner-resources/onr_v1_184_top-runners-conference-en-fffbe8a9474d23bd.webp",
+        "sha256": "fffbe8a9474d23bd90892af9b25e8eb2e7addcf37e184eeaa51c81c61d25e592",
         "layout": {
           "ruleFont": 36,
           "titleFont": 50,
@@ -1642,22 +1475,17 @@
       "sourceSetId": "originalset-v1",
       "collectorNumber": "185",
       "printedSpecSHA256": "1d95d423fe9b2008141a5b3401c190dcd5551bcc09722410734396995e19881f",
-      "title": {
-        "de": "Trauma Team",
-        "en": "Trauma Team™"
-      },
+      "title": { "de": "Trauma Team", "en": "Trauma Team™" },
       "subtypes": [],
       "unique": false,
-      "header": {
-        "installCost": 0
-      },
+      "header": { "installCost": 0 },
       "artwork": {
         "file": "art/onr_v1_185_trauma-team.png",
         "sha256": "02db79c3c8c977aa46f888c7891a9801bd7546b276fd25d3ee5fa6468f82cead"
       },
       "de": {
-        "file": "generated-runner-resources/onr_v1_185_trauma-team-de-f61523d561ee3894.png",
-        "sha256": "f61523d561ee38946e76a70a4b4386037dee3353d015bc9dadb39b4d9fe94408",
+        "file": "generated-runner-resources/onr_v1_185_trauma-team-de-3a887121ac54ad71.webp",
+        "sha256": "3a887121ac54ad71686240901e848eac9cbbc6be2e32f61e09bbd6e3ef441f86",
         "layout": {
           "ruleFont": 36,
           "titleFont": 57,
@@ -1668,8 +1496,8 @@
         }
       },
       "en": {
-        "file": "generated-runner-resources/onr_v1_185_trauma-team-en-168d458892b92adf.png",
-        "sha256": "168d458892b92adfff2c5949d48c6e7e3694828085cd1748f02a08e271681c20",
+        "file": "generated-runner-resources/onr_v1_185_trauma-team-en-ea10043fe2c144c6.webp",
+        "sha256": "ea10043fe2c144c63615320b7948ca2fca5d18713964f179d11e45e885076bf0",
         "layout": {
           "ruleFont": 36,
           "titleFont": 57,
@@ -1686,22 +1514,17 @@
       "sourceSetId": "originalset-v1",
       "collectorNumber": "186",
       "printedSpecSHA256": "6389058a2845895f49c0b7e6a05781280dd3c0bc2c9eccc1802d17adabf894dc",
-      "title": {
-        "de": "Rundumversicherung",
-        "en": "Umbrella Policy"
-      },
+      "title": { "de": "Rundumversicherung", "en": "Umbrella Policy" },
       "subtypes": [],
       "unique": false,
-      "header": {
-        "installCost": 0
-      },
+      "header": { "installCost": 0 },
       "artwork": {
         "file": "art/onr_v1_186_umbrella-policy.png",
         "sha256": "dd65653edb20409859bc5e63a74e86e0ee855280a84e37f9459970eb6c0a8331"
       },
       "de": {
-        "file": "generated-runner-resources/onr_v1_186_umbrella-policy-de-ac37ea6817c89b2e.png",
-        "sha256": "ac37ea6817c89b2e675a31bde988d37a8e56615c7b884b23f67026e11d624d26",
+        "file": "generated-runner-resources/onr_v1_186_umbrella-policy-de-98e23cc7437ba14f.webp",
+        "sha256": "98e23cc7437ba14f6e0254406b342706a95e2d4b695491d09ec6bc6bde284d22",
         "layout": {
           "ruleFont": 36,
           "titleFont": 57,
@@ -1712,8 +1535,8 @@
         }
       },
       "en": {
-        "file": "generated-runner-resources/onr_v1_186_umbrella-policy-en-d52eab3331167c2d.png",
-        "sha256": "d52eab3331167c2db62156489afd2a680fdcadf2a09c7acc44255440cf81ef97",
+        "file": "generated-runner-resources/onr_v1_186_umbrella-policy-en-a5a05ee78bfa9d21.webp",
+        "sha256": "a5a05ee78bfa9d21dbc9ba307b13da84f922d0eb43c75ef633bdf22c5f5b642b",
         "layout": {
           "ruleFont": 36,
           "titleFont": 57,
@@ -1736,16 +1559,14 @@
       },
       "subtypes": [],
       "unique": false,
-      "header": {
-        "installCost": 4
-      },
+      "header": { "installCost": 4 },
       "artwork": {
         "file": "art/onr_v1_187_wilson-weeflerunner-apprentice.png",
         "sha256": "f3754dfd75152240ff6b6f6b15227ac0fdba86a4d62947052f8d08788c941c2d"
       },
       "de": {
-        "file": "generated-runner-resources/onr_v1_187_wilson-weeflerunner-apprentice-de-c4ed302ecbaa39af.png",
-        "sha256": "c4ed302ecbaa39af33fc7e7cbf055bdb5e16e8dfb19aa0f5d1832156662a1888",
+        "file": "generated-runner-resources/onr_v1_187_wilson-weeflerunner-apprentice-de-41485c86db496d9a.webp",
+        "sha256": "41485c86db496d9a04f8ba429ce7b54d8d9340924bb27f02008a6e7ab1826668",
         "layout": {
           "ruleFont": 31,
           "titleFont": 52,
@@ -1756,8 +1577,8 @@
         }
       },
       "en": {
-        "file": "generated-runner-resources/onr_v1_187_wilson-weeflerunner-apprentice-en-b9500df47f0f699b.png",
-        "sha256": "b9500df47f0f699b2b2e7fe05a91c17d972cae9fc80217ca78dabc723ffe21a8",
+        "file": "generated-runner-resources/onr_v1_187_wilson-weeflerunner-apprentice-en-24a265d981f315df.webp",
+        "sha256": "24a265d981f315df0cc2493179a10bf3433f7cfd74e6226382817a084749e274",
         "layout": {
           "ruleFont": 33,
           "titleFont": 38,
@@ -1774,22 +1595,17 @@
       "sourceSetId": "proteus",
       "collectorNumber": "P128",
       "printedSpecSHA256": "764e6d409a5e07f29d1cc8cfdc4eedb7b6621e536acf6913889e1ffb8f86b315",
-      "title": {
-        "de": "Flughafenschließfach",
-        "en": "Airport Locker"
-      },
+      "title": { "de": "Flughafenschließfach", "en": "Airport Locker" },
       "subtypes": ["hidden"],
       "unique": false,
-      "header": {
-        "installCost": 0
-      },
+      "header": { "installCost": 0 },
       "artwork": {
         "file": "art/onr_proteus_128_airport-locker.png",
         "sha256": "15539d1f2dd7d90b9a61e169b6d338b4b703201276da4ae2f1100d2a8c6c12f3"
       },
       "de": {
-        "file": "generated-runner-resources/onr_proteus_128_airport-locker-de-28b9ae9cab46c6e7.png",
-        "sha256": "28b9ae9cab46c6e7649f0782f7965a8d8111cf4c9452108c2e256eece40e4437",
+        "file": "generated-runner-resources/onr_proteus_128_airport-locker-de-d8d5fe6761700639.webp",
+        "sha256": "d8d5fe6761700639190fa8715fbccf40884ccb896f2b5128405cdcd1d5fa82f7",
         "layout": {
           "ruleFont": 36,
           "titleFont": 57,
@@ -1800,8 +1616,8 @@
         }
       },
       "en": {
-        "file": "generated-runner-resources/onr_proteus_128_airport-locker-en-bf5cf20635433787.png",
-        "sha256": "bf5cf20635433787996090f38da118452e570139ea1cfef5f244db8e5ba7abc8",
+        "file": "generated-runner-resources/onr_proteus_128_airport-locker-en-5af67631700bfafa.webp",
+        "sha256": "5af67631700bfafa1c82e327f8d2a79a9e835dc5cf0bcafd6d55e8f0547f2774",
         "layout": {
           "ruleFont": 35,
           "titleFont": 57,
@@ -1818,22 +1634,17 @@
       "sourceSetId": "proteus",
       "collectorNumber": "P129",
       "printedSpecSHA256": "634639d1e76a431c7fde0ed246bbdc052b84e96e14a87e7d01ed17d61cdd6105",
-      "title": {
-        "de": "Hintertür zu Netwatch",
-        "en": "Back Door to Netwatch"
-      },
+      "title": { "de": "Hintertür zu Netwatch", "en": "Back Door to Netwatch" },
       "subtypes": ["bad_publicity", "hidden"],
       "unique": false,
-      "header": {
-        "installCost": 0
-      },
+      "header": { "installCost": 0 },
       "artwork": {
         "file": "art/onr_proteus_129_back-door-to-netwatch.png",
         "sha256": "98e526181f798eece851889d83384ff42ea2c66f78e7f41a3e08aecfb60fb854"
       },
       "de": {
-        "file": "generated-runner-resources/onr_proteus_129_back-door-to-netwatch-de-3100d08283653741.png",
-        "sha256": "3100d082836537418c4246c2b3b38100d201d086d3d863c3d4767ba39fdd754e",
+        "file": "generated-runner-resources/onr_proteus_129_back-door-to-netwatch-de-1562f86a3b9b594d.webp",
+        "sha256": "1562f86a3b9b594d3587e01cbb97b758c3db464dec62212a095f21c3fab1a494",
         "layout": {
           "ruleFont": 33,
           "titleFont": 57,
@@ -1844,8 +1655,8 @@
         }
       },
       "en": {
-        "file": "generated-runner-resources/onr_proteus_129_back-door-to-netwatch-en-e7de658690ae96b2.png",
-        "sha256": "e7de658690ae96b2f2b2b72e2909fdf1651a5a4b59e36bcabbce68f26c1c8a9b",
+        "file": "generated-runner-resources/onr_proteus_129_back-door-to-netwatch-en-b08cc8ddd1c0ab14.webp",
+        "sha256": "b08cc8ddd1c0ab144ecf76aa8335ef06a26de1375e5d4eec1a89e338087eda22",
         "layout": {
           "ruleFont": 35.5,
           "titleFont": 56,
@@ -1868,16 +1679,14 @@
       },
       "subtypes": ["base_link"],
       "unique": false,
-      "header": {
-        "installCost": 2
-      },
+      "header": { "installCost": 2 },
       "artwork": {
         "file": "art/onr_proteus_130_back-door-to-rivals.png",
         "sha256": "79902516378f59c7ece0c3707ba0cd3ab8e71636cb9743721a25e29aca228947"
       },
       "de": {
-        "file": "generated-runner-resources/onr_proteus_130_back-door-to-rivals-de-2c2cfa96f7d6bd51.png",
-        "sha256": "2c2cfa96f7d6bd51523b4777b6480ac5d89820185de692296d98f58a7057546f",
+        "file": "generated-runner-resources/onr_proteus_130_back-door-to-rivals-de-a10a474cf022e3ca.webp",
+        "sha256": "a10a474cf022e3caa4c8b8f1d3caadfc9ff4423f80f4f6e71b69e3cc0a0dc162",
         "layout": {
           "ruleFont": 36,
           "titleFont": 51,
@@ -1888,8 +1697,8 @@
         }
       },
       "en": {
-        "file": "generated-runner-resources/onr_proteus_130_back-door-to-rivals-en-2a7ed08a8512a4eb.png",
-        "sha256": "2a7ed08a8512a4ebf8388b8c00d5b2abf8d28951c36e90b255b613061320d618",
+        "file": "generated-runner-resources/onr_proteus_130_back-door-to-rivals-en-5841a542116dae57.webp",
+        "sha256": "5841a542116dae57e303b82b7b6e8e1b0b4be4790149ab689e399a8dfeee8e20",
         "layout": {
           "ruleFont": 36,
           "titleFont": 57,
@@ -1906,22 +1715,17 @@
       "sourceSetId": "proteus",
       "collectorNumber": "P131",
       "printedSpecSHA256": "d716fa3980a6e645e942aa97ec35039fb1d804bd7c6934c7f7400137179184cb",
-      "title": {
-        "de": "Pakt mit Viacox",
-        "en": "Bargain with Viacox"
-      },
+      "title": { "de": "Pakt mit Viacox", "en": "Bargain with Viacox" },
       "subtypes": ["random"],
       "unique": false,
-      "header": {
-        "installCost": 3
-      },
+      "header": { "installCost": 3 },
       "artwork": {
         "file": "art/onr_proteus_131_bargain-with-viacox.png",
         "sha256": "36168199098fb400fac2d43367846513e04dd6f476cafe53190414472d9bd039"
       },
       "de": {
-        "file": "generated-runner-resources/onr_proteus_131_bargain-with-viacox-de-f4243021161ebb7b.png",
-        "sha256": "f4243021161ebb7b416e184d7adf3532060347b84be4863bcb536ec19dfc9abf",
+        "file": "generated-runner-resources/onr_proteus_131_bargain-with-viacox-de-6a9d591ffda51d17.webp",
+        "sha256": "6a9d591ffda51d17f810d1edf92e16d8ebbca0debaaac3a10e0cf0100edcca49",
         "layout": {
           "ruleFont": 28.5,
           "titleFont": 57,
@@ -1932,8 +1736,8 @@
         }
       },
       "en": {
-        "file": "generated-runner-resources/onr_proteus_131_bargain-with-viacox-en-cdeefb2bfeecdf7b.png",
-        "sha256": "cdeefb2bfeecdf7ba59ff7512030f3cca07467e90a20218bfd41807057e95e98",
+        "file": "generated-runner-resources/onr_proteus_131_bargain-with-viacox-en-9656b7451c022fe6.webp",
+        "sha256": "9656b7451c022fe6941f11fb8dd9dca580cede3c22ba80c9f1ef50bb7e2ba399",
         "layout": {
           "ruleFont": 32,
           "titleFont": 57,
@@ -1950,22 +1754,17 @@
       "sourceSetId": "proteus",
       "collectorNumber": "P132",
       "printedSpecSHA256": "5af715f347d3d122fec82611dda074cef0145b299261f98a1859a32f665df285",
-      "title": {
-        "de": "Unterschlupf",
-        "en": "Bolt-Hole"
-      },
+      "title": { "de": "Unterschlupf", "en": "Bolt-Hole" },
       "subtypes": ["hidden"],
       "unique": false,
-      "header": {
-        "installCost": 0
-      },
+      "header": { "installCost": 0 },
       "artwork": {
         "file": "art/onr_proteus_132_bolt-hole.png",
         "sha256": "035712c545cfe24504e784755bc17b6ebf6222d00bc2878c75147b8176f5168b"
       },
       "de": {
-        "file": "generated-runner-resources/onr_proteus_132_bolt-hole-de-c0c0ab2380953319.png",
-        "sha256": "c0c0ab23809533199d9edeb7a718f602a3115d03e06997f4584fa7caf866ddb4",
+        "file": "generated-runner-resources/onr_proteus_132_bolt-hole-de-5f8fde0bc5a11a19.webp",
+        "sha256": "5f8fde0bc5a11a19625b57f7ea84f70133ba94a1307053849137135a89951ff6",
         "layout": {
           "ruleFont": 36,
           "titleFont": 57,
@@ -1976,8 +1775,8 @@
         }
       },
       "en": {
-        "file": "generated-runner-resources/onr_proteus_132_bolt-hole-en-0988b3f4dd4c387d.png",
-        "sha256": "0988b3f4dd4c387d9843efb2a9e347025bd61bc486d76523311368654fc1ced0",
+        "file": "generated-runner-resources/onr_proteus_132_bolt-hole-en-ed220066b475d59b.webp",
+        "sha256": "ed220066b475d59b6a221bdcd3527d9a05404cc005956b2b29db4d956c1b53ab",
         "layout": {
           "ruleFont": 36,
           "titleFont": 57,
@@ -1994,22 +1793,17 @@
       "sourceSetId": "proteus",
       "collectorNumber": "P133",
       "printedSpecSHA256": "f8cde3248bfa9cc4513d0148cf9da3d8b261792b31c883d3280a35885fd0b603",
-      "title": {
-        "de": "Chiba-Bankkonto",
-        "en": "Chiba Bank Account"
-      },
+      "title": { "de": "Chiba-Bankkonto", "en": "Chiba Bank Account" },
       "subtypes": ["hidden"],
       "unique": false,
-      "header": {
-        "installCost": 0
-      },
+      "header": { "installCost": 0 },
       "artwork": {
         "file": "art/onr_proteus_133_chiba-bank-account.png",
         "sha256": "6ac1a8c9baeb2e960df6f16a48393ff9f4c16da500d5fd26d4cf388d7344454a"
       },
       "de": {
-        "file": "generated-runner-resources/onr_proteus_133_chiba-bank-account-de-a10e5734a06907ae.png",
-        "sha256": "a10e5734a06907ae021786c408823337172e5f7b53143bb46f40a84a57a3cddd",
+        "file": "generated-runner-resources/onr_proteus_133_chiba-bank-account-de-45009249a0e92589.webp",
+        "sha256": "45009249a0e925896ed83d93cdc4426acc9617eb1b8090cf85a7e3254277dafa",
         "layout": {
           "ruleFont": 36,
           "titleFont": 57,
@@ -2020,8 +1814,8 @@
         }
       },
       "en": {
-        "file": "generated-runner-resources/onr_proteus_133_chiba-bank-account-en-2008cfcedbfa25c4.png",
-        "sha256": "2008cfcedbfa25c4b9b4779c7e64c53a83392b80328236c4b70d328c3b6728bc",
+        "file": "generated-runner-resources/onr_proteus_133_chiba-bank-account-en-b189aaa5e7825c9a.webp",
+        "sha256": "b189aaa5e7825c9af7be3bf0643342290a0c47de3b8864f3d8d11e0112eaa78a",
         "layout": {
           "ruleFont": 36,
           "titleFont": 57,
@@ -2038,22 +1832,17 @@
       "sourceSetId": "proteus",
       "collectorNumber": "P136",
       "printedSpecSHA256": "ce0f41ac2a9f225907d01da66833a3ab7bf4056d7466e4810aa423cc9a3aa203",
-      "title": {
-        "de": "Credit-Unterwanderung",
-        "en": "Credit Subversion"
-      },
+      "title": { "de": "Credit-Unterwanderung", "en": "Credit Subversion" },
       "subtypes": ["hidden", "sabotage"],
       "unique": false,
-      "header": {
-        "installCost": 0
-      },
+      "header": { "installCost": 0 },
       "artwork": {
         "file": "art/onr_proteus_136_credit-subversion.png",
         "sha256": "05b48731922c2c6230c15a672d51673674c73220525500638aca64942772ae11"
       },
       "de": {
-        "file": "generated-runner-resources/onr_proteus_136_credit-subversion-de-b8fc6856f67c6fb3.png",
-        "sha256": "b8fc6856f67c6fb321e0105742eb210a8d3fdd81d4038854b1f7652ebfec7102",
+        "file": "generated-runner-resources/onr_proteus_136_credit-subversion-de-5cc47b38c918d8ae.webp",
+        "sha256": "5cc47b38c918d8aeff600ef96cf5913b647865c6e3ad57123d6e126c3ea90919",
         "layout": {
           "ruleFont": 36,
           "titleFont": 52.5,
@@ -2064,8 +1853,8 @@
         }
       },
       "en": {
-        "file": "generated-runner-resources/onr_proteus_136_credit-subversion-en-6424e7f0199448ab.png",
-        "sha256": "6424e7f0199448ab69bff2c19967e23610dd29baea1f31c7a59c27dd0a18a728",
+        "file": "generated-runner-resources/onr_proteus_136_credit-subversion-en-ff9ad88b57ee590f.webp",
+        "sha256": "ff9ad88b57ee590fd81f4e27b9a70160b06c4776c08513b36170e606e528e7df",
         "layout": {
           "ruleFont": 36,
           "titleFont": 57,
@@ -2082,22 +1871,17 @@
       "sourceSetId": "proteus",
       "collectorNumber": "P137",
       "printedSpecSHA256": "2f4574401d7635b6940547d1a08bd9d1fad65c0b8e9e8bb093670c0b31930f1e",
-      "title": {
-        "de": "Tod von oben",
-        "en": "Death from Above"
-      },
+      "title": { "de": "Tod von oben", "en": "Death from Above" },
       "subtypes": ["hidden", "sabotage"],
       "unique": false,
-      "header": {
-        "installCost": 0
-      },
+      "header": { "installCost": 0 },
       "artwork": {
         "file": "art/onr_proteus_137_death-from-above.png",
         "sha256": "6048c9536e1f29fe0ddbb9bda0ba2546ea5d327abc5579626d6774dcbd5d804d"
       },
       "de": {
-        "file": "generated-runner-resources/onr_proteus_137_death-from-above-de-e3fc83078d1fc222.png",
-        "sha256": "e3fc83078d1fc2223b235007a2c86cd173024a5fe4676d23fb71d4aa543c4651",
+        "file": "generated-runner-resources/onr_proteus_137_death-from-above-de-03c060fdd838a6b4.webp",
+        "sha256": "03c060fdd838a6b44a4987ef6557886e8790d8e0471463a774e2fa5aa3b12c79",
         "layout": {
           "ruleFont": 34.5,
           "titleFont": 57,
@@ -2108,8 +1892,8 @@
         }
       },
       "en": {
-        "file": "generated-runner-resources/onr_proteus_137_death-from-above-en-b932b951a7c8b1c4.png",
-        "sha256": "b932b951a7c8b1c4cf9b76fe6f0717087347bbb5d3cded016f7f95a03c1f92c6",
+        "file": "generated-runner-resources/onr_proteus_137_death-from-above-en-6c6f09537e0e2dc3.webp",
+        "sha256": "6c6f09537e0e2dc3fcfe4e3a2e760c57a83d060e38688ef86409a1adf6d154cc",
         "layout": {
           "ruleFont": 36,
           "titleFont": 57,
@@ -2132,16 +1916,14 @@
       },
       "subtypes": ["hidden"],
       "unique": false,
-      "header": {
-        "installCost": 0
-      },
+      "header": { "installCost": 0 },
       "artwork": {
         "file": "art/onr_proteus_140_expendable-family-member.png",
         "sha256": "5ed11583d5e3b80036eade1e70edb12f6b499ff2c1123933bbdace345801fa19"
       },
       "de": {
-        "file": "generated-runner-resources/onr_proteus_140_expendable-family-member-de-3bba16a9790b0cc0.png",
-        "sha256": "3bba16a9790b0cc02a35ffd914246511895723e9f45c55852bd2f9ee6a662a3b",
+        "file": "generated-runner-resources/onr_proteus_140_expendable-family-member-de-71348a5cea78fe4f.webp",
+        "sha256": "71348a5cea78fe4fd25ddbb12f06777295a8da869752755d99e5f7b740f6ead6",
         "layout": {
           "ruleFont": 36,
           "titleFont": 48.5,
@@ -2152,8 +1934,8 @@
         }
       },
       "en": {
-        "file": "generated-runner-resources/onr_proteus_140_expendable-family-member-en-e043e99e449a40bc.png",
-        "sha256": "e043e99e449a40bc7f4ef407293933452b4734704ddc0bfb07e7e01c56bee258",
+        "file": "generated-runner-resources/onr_proteus_140_expendable-family-member-en-ec3b76ebd7d3c47d.webp",
+        "sha256": "ec3b76ebd7d3c47d9fbb90f151b6321bcf936658713fa0a7d8bfe17403bebcb9",
         "layout": {
           "ruleFont": 36,
           "titleFont": 46,
@@ -2170,22 +1952,17 @@
       "sourceSetId": "proteus",
       "collectorNumber": "P141",
       "printedSpecSHA256": "10203f6397b7901efa4003498db2c336f74a3cf261065c966ae3fa0223197d6f",
-      "title": {
-        "de": "Auf zum Schlagabtausch",
-        "en": "Get Ready to Rumble"
-      },
+      "title": { "de": "Auf zum Schlagabtausch", "en": "Get Ready to Rumble" },
       "subtypes": ["connection", "hidden"],
       "unique": false,
-      "header": {
-        "installCost": 0
-      },
+      "header": { "installCost": 0 },
       "artwork": {
         "file": "art/onr_proteus_141_get-ready-to-rumble.png",
         "sha256": "fb02c10dcd2521db2a6835dd6d671dbba8890617813412b7c746fe6d4de91040"
       },
       "de": {
-        "file": "generated-runner-resources/onr_proteus_141_get-ready-to-rumble-de-a14867b300898b29.png",
-        "sha256": "a14867b300898b29ccf97efe4633387d7466c8dcb3b3125dfe8431c97cafabcd",
+        "file": "generated-runner-resources/onr_proteus_141_get-ready-to-rumble-de-5657b2f75324dd4d.webp",
+        "sha256": "5657b2f75324dd4d4a15947b98ec6f1603955648cb234ddba09231214c7b236c",
         "layout": {
           "ruleFont": 36,
           "titleFont": 51,
@@ -2196,8 +1973,8 @@
         }
       },
       "en": {
-        "file": "generated-runner-resources/onr_proteus_141_get-ready-to-rumble-en-0c6483e5f88588cc.png",
-        "sha256": "0c6483e5f88588cc8c3a85d2780bddd8cfd0a4d79bae6b3c75aeb9e672ff0581",
+        "file": "generated-runner-resources/onr_proteus_141_get-ready-to-rumble-en-ecc2d2f189006452.webp",
+        "sha256": "ecc2d2f18900645262688f773e05296d5db23952e429354cb8fa13bb668bee27",
         "layout": {
           "ruleFont": 36,
           "titleFont": 57,
@@ -2214,22 +1991,17 @@
       "sourceSetId": "proteus",
       "collectorNumber": "P142",
       "printedSpecSHA256": "ebbadf04336af6f399ef4c53da1e2c9feed33d44be78d1722a1ef4a23b03eb1c",
-      "title": {
-        "de": "HQ-Maulwurf",
-        "en": "HQ Mole"
-      },
+      "title": { "de": "HQ-Maulwurf", "en": "HQ Mole" },
       "subtypes": ["hidden"],
       "unique": false,
-      "header": {
-        "installCost": 0
-      },
+      "header": { "installCost": 0 },
       "artwork": {
         "file": "art/onr_proteus_142_hq-mole.png",
         "sha256": "61fecfa606bc1dfec95708212c15009ea312dd7896995c93c965e09522098d6e"
       },
       "de": {
-        "file": "generated-runner-resources/onr_proteus_142_hq-mole-de-316a72e66102d66d.png",
-        "sha256": "316a72e66102d66d88e841ef7c74100d47e44f965efbd0e1cf36ea23830e3898",
+        "file": "generated-runner-resources/onr_proteus_142_hq-mole-de-2cba7670e07ae7a0.webp",
+        "sha256": "2cba7670e07ae7a0ec9057306a159f09c3a0c0d7b4bbba2fed17eb8a69cf8ca1",
         "layout": {
           "ruleFont": 36,
           "titleFont": 57,
@@ -2240,8 +2012,8 @@
         }
       },
       "en": {
-        "file": "generated-runner-resources/onr_proteus_142_hq-mole-en-5a945d7837b3d76c.png",
-        "sha256": "5a945d7837b3d76cd772186a56ca4b97d384138dffd403ae2908f63069ab9c2f",
+        "file": "generated-runner-resources/onr_proteus_142_hq-mole-en-5d388777aedc7743.webp",
+        "sha256": "5d388777aedc77435402a80e5d13121937b59773de70191a7c79c8c47306bbe2",
         "layout": {
           "ruleFont": 36,
           "titleFont": 57,
@@ -2264,16 +2036,14 @@
       },
       "subtypes": ["hidden"],
       "unique": false,
-      "header": {
-        "installCost": 0
-      },
+      "header": { "installCost": 0 },
       "artwork": {
         "file": "art/onr_proteus_143_liberated-savings-account.png",
         "sha256": "19077f1e11cb75384f6cbc47ab830e0acd8488213bb614158d473b8bb13261eb"
       },
       "de": {
-        "file": "generated-runner-resources/onr_proteus_143_liberated-savings-account-de-3b3251abd7a53000.png",
-        "sha256": "3b3251abd7a53000d20c280b498f89de5ef00756e25b14d509e831a9c637d39e",
+        "file": "generated-runner-resources/onr_proteus_143_liberated-savings-account-de-0cb1ce2a29e870ff.webp",
+        "sha256": "0cb1ce2a29e870ff03b9587cb4204797ee15c2e3814cca69f08ee1825a3a3d4a",
         "layout": {
           "ruleFont": 36,
           "titleFont": 57,
@@ -2284,8 +2054,8 @@
         }
       },
       "en": {
-        "file": "generated-runner-resources/onr_proteus_143_liberated-savings-account-en-d9a433827825dc6b.png",
-        "sha256": "d9a433827825dc6b274d5638330e48647d1b536d94fced59508e0d44b40413f4",
+        "file": "generated-runner-resources/onr_proteus_143_liberated-savings-account-en-6ccc057d63eabc5c.webp",
+        "sha256": "6ccc057d63eabc5c9cfa0dd00b50b5c71150f285556fa0870f14ff9e45039306",
         "layout": {
           "ruleFont": 36,
           "titleFont": 47,
@@ -2302,22 +2072,17 @@
       "sourceSetId": "proteus",
       "collectorNumber": "P145",
       "printedSpecSHA256": "4732e093f67fd1e094f84c438755b573630cca93f5f2a87393ddbdddb645f852",
-      "title": {
-        "de": "Söldner-Subauftrag",
-        "en": "Mercenary Subcontract"
-      },
+      "title": { "de": "Söldner-Subauftrag", "en": "Mercenary Subcontract" },
       "subtypes": ["hidden", "sabotage"],
       "unique": false,
-      "header": {
-        "installCost": 0
-      },
+      "header": { "installCost": 0 },
       "artwork": {
         "file": "art/onr_proteus_145_mercenary-subcontract.png",
         "sha256": "5c51c225ef02760f2b896174b1b881791db918bdb7acf1c5af4a018d620245fc"
       },
       "de": {
-        "file": "generated-runner-resources/onr_proteus_145_mercenary-subcontract-de-44b163a6d3001e9e.png",
-        "sha256": "44b163a6d3001e9ea2bd30126a0e1569aebc63d6bfe74b1b81dc746d7761db51",
+        "file": "generated-runner-resources/onr_proteus_145_mercenary-subcontract-de-069fddbf33e60ed4.webp",
+        "sha256": "069fddbf33e60ed45a7a7311735a719e0582bd9c5a0858d29cd5ed313aea276b",
         "layout": {
           "ruleFont": 36,
           "titleFont": 57,
@@ -2328,8 +2093,8 @@
         }
       },
       "en": {
-        "file": "generated-runner-resources/onr_proteus_145_mercenary-subcontract-en-dc37354ffb96ec26.png",
-        "sha256": "dc37354ffb96ec2609466125efc408bb0178f170403c2e809d602e6c3d73e30e",
+        "file": "generated-runner-resources/onr_proteus_145_mercenary-subcontract-en-383b3b4981891d0d.webp",
+        "sha256": "383b3b4981891d0d4425307f5d2373da068d742a2ed9efb099b747583d935f8c",
         "layout": {
           "ruleFont": 36,
           "titleFont": 53,
@@ -2346,22 +2111,17 @@
       "sourceSetId": "proteus",
       "collectorNumber": "P146",
       "printedSpecSHA256": "3692356721de6c2d81fd5b73b7b919ead9741e49a6d101a12c9bb31514a94014",
-      "title": {
-        "de": "Gezielte Bestechung",
-        "en": "Precision Bribery"
-      },
+      "title": { "de": "Gezielte Bestechung", "en": "Precision Bribery" },
       "subtypes": ["unique"],
       "unique": true,
-      "header": {
-        "installCost": 0
-      },
+      "header": { "installCost": 0 },
       "artwork": {
         "file": "art/onr_proteus_146_precision-bribery.png",
         "sha256": "2da4cb223b0f97057859f8227223652ee17ae2130672bfa2ccf2932d07b5c672"
       },
       "de": {
-        "file": "generated-runner-resources/onr_proteus_146_precision-bribery-de-c52fc01a757b39c2.png",
-        "sha256": "c52fc01a757b39c2f7f796d4c0553c5920443c95a4957ce020e51078ab5c3dab",
+        "file": "generated-runner-resources/onr_proteus_146_precision-bribery-de-c30a9e8a0da3776c.webp",
+        "sha256": "c30a9e8a0da3776c7b7b95c2fe2e14091c9a4eb0fdec86d257e365b4c855e11b",
         "layout": {
           "ruleFont": 36,
           "titleFont": 57,
@@ -2372,8 +2132,8 @@
         }
       },
       "en": {
-        "file": "generated-runner-resources/onr_proteus_146_precision-bribery-en-5ebc95787ad5e6d1.png",
-        "sha256": "5ebc95787ad5e6d1fde76d0d903d34411eba256b3104aa84b99fa1ec9f5dd6b4",
+        "file": "generated-runner-resources/onr_proteus_146_precision-bribery-en-bc6a64a8a1841a15.webp",
+        "sha256": "bc6a64a8a1841a15649a8142380a55a660aadb346dc1ad52d255dee562664a73",
         "layout": {
           "ruleFont": 36,
           "titleFont": 57,
@@ -2390,22 +2150,17 @@
       "sourceSetId": "proteus",
       "collectorNumber": "P147",
       "printedSpecSHA256": "8613690e25270465b24babf1e8115fb39b2dc6a560cea282f4adfa06a2e3f6f4",
-      "title": {
-        "de": "R&D-Maulwurf",
-        "en": "R&D Mole"
-      },
+      "title": { "de": "R&D-Maulwurf", "en": "R&D Mole" },
       "subtypes": ["hidden"],
       "unique": false,
-      "header": {
-        "installCost": 0
-      },
+      "header": { "installCost": 0 },
       "artwork": {
         "file": "art/onr_proteus_147_r-and-d-mole.png",
         "sha256": "3f76b73c0cfe6a4ec72669ea685a86f81f44a2bd28ecc668ae0ae83a98b3a208"
       },
       "de": {
-        "file": "generated-runner-resources/onr_proteus_147_r-and-d-mole-de-670bd2bfa9c18929.png",
-        "sha256": "670bd2bfa9c1892998463b57ce88364e8b27ea94d91df11ea778178fefc3a177",
+        "file": "generated-runner-resources/onr_proteus_147_r-and-d-mole-de-b4c8313926e69919.webp",
+        "sha256": "b4c8313926e699196d4d9e42383002f4a3c92c6d702a113b219e8fcf39cd1ac9",
         "layout": {
           "ruleFont": 36,
           "titleFont": 57,
@@ -2416,8 +2171,8 @@
         }
       },
       "en": {
-        "file": "generated-runner-resources/onr_proteus_147_r-and-d-mole-en-237de9760d845256.png",
-        "sha256": "237de9760d8452565c4ab08598cf3eba19594c20eb3b6b838fa806804d77c6ff",
+        "file": "generated-runner-resources/onr_proteus_147_r-and-d-mole-en-546ad98f5dba1c96.webp",
+        "sha256": "546ad98f5dba1c965b60b2c29529596a6cc48619c895241bcbda407d95059eb6",
         "layout": {
           "ruleFont": 36,
           "titleFont": 57,
@@ -2434,22 +2189,17 @@
       "sourceSetId": "proteus",
       "collectorNumber": "P148",
       "printedSpecSHA256": "828f5d1b2b8d2e04195ab7585d5405fa5d4f9419edb74a48f51d6fae3230ad7b",
-      "title": {
-        "de": "Runner-Sensei",
-        "en": "Runner Sensei"
-      },
+      "title": { "de": "Runner-Sensei", "en": "Runner Sensei" },
       "subtypes": ["base_link", "position"],
       "unique": false,
-      "header": {
-        "installCost": 4
-      },
+      "header": { "installCost": 4 },
       "artwork": {
         "file": "art/onr_proteus_148_runner-sensei.png",
         "sha256": "2d4074401904abac4a6021a3af1669d97521b7d0c3869bc179510a9a20e75481"
       },
       "de": {
-        "file": "generated-runner-resources/onr_proteus_148_runner-sensei-de-522b67e70b405d9a.png",
-        "sha256": "522b67e70b405d9a35f66125f73a42dc07216c34cbba4322dcf6cd15cfcd1fba",
+        "file": "generated-runner-resources/onr_proteus_148_runner-sensei-de-b5c15485359f5710.webp",
+        "sha256": "b5c15485359f57108bd9c5ecf0aebe5c0139e48659198e3be6b38597e2d65213",
         "layout": {
           "ruleFont": 36,
           "titleFont": 57,
@@ -2460,8 +2210,8 @@
         }
       },
       "en": {
-        "file": "generated-runner-resources/onr_proteus_148_runner-sensei-en-956c45cd7b4bff9c.png",
-        "sha256": "956c45cd7b4bff9c90fffc40c43448af5cf91117e7e6c630e37b685cf8bb29ce",
+        "file": "generated-runner-resources/onr_proteus_148_runner-sensei-en-f189e488feabced9.webp",
+        "sha256": "f189e488feabced9b088a36bdca3406a966ebd480edbafcb21e9783e350e23bf",
         "layout": {
           "ruleFont": 36,
           "titleFont": 57,
@@ -2478,22 +2228,17 @@
       "sourceSetId": "proteus",
       "collectorNumber": "P149",
       "printedSpecSHA256": "ad5b28ea2bd9fb451b60f1a4cb390195ebd28b85573f342601b91ec01ae26e8a",
-      "title": {
-        "de": "Simulakrum",
-        "en": "Simulacrum"
-      },
+      "title": { "de": "Simulakrum", "en": "Simulacrum" },
       "subtypes": ["connection", "hidden"],
       "unique": false,
-      "header": {
-        "installCost": 0
-      },
+      "header": { "installCost": 0 },
       "artwork": {
         "file": "art/onr_proteus_149_simulacrum.png",
         "sha256": "8bbd4258bc622d67fffca150c72ecd517068511f710132f7aa45c57649963e46"
       },
       "de": {
-        "file": "generated-runner-resources/onr_proteus_149_simulacrum-de-24d03dda8eccd5c1.png",
-        "sha256": "24d03dda8eccd5c12ef64699661a5ecbe8a8376a433409af161affbbe35f5344",
+        "file": "generated-runner-resources/onr_proteus_149_simulacrum-de-4e62350d7920853c.webp",
+        "sha256": "4e62350d7920853cb1b1e05355bc67097b166447572896813fb173e2ec034d9c",
         "layout": {
           "ruleFont": 36,
           "titleFont": 57,
@@ -2504,8 +2249,8 @@
         }
       },
       "en": {
-        "file": "generated-runner-resources/onr_proteus_149_simulacrum-en-73b79dbed372c62a.png",
-        "sha256": "73b79dbed372c62a2c1d39fccd549880578f47e573d9c4786ff14ceba2af9d89",
+        "file": "generated-runner-resources/onr_proteus_149_simulacrum-en-3b226827b34c8a0e.webp",
+        "sha256": "3b226827b34c8a0e161490e89df7ddd861f26e480fb97b2eb8c31fa59ef28eeb",
         "layout": {
           "ruleFont": 36,
           "titleFont": 57,
@@ -2522,22 +2267,17 @@
       "sourceSetId": "proteus",
       "collectorNumber": "P150",
       "printedSpecSHA256": "0056a9cf0d71b9215181b23971259e3b6ee4e1b6461f40a9732713cf63fabbb9",
-      "title": {
-        "de": "Streetware-Vertrieb",
-        "en": "Streetware Distributor"
-      },
+      "title": { "de": "Streetware-Vertrieb", "en": "Streetware Distributor" },
       "subtypes": ["bbs", "position"],
       "unique": false,
-      "header": {
-        "installCost": 1
-      },
+      "header": { "installCost": 1 },
       "artwork": {
         "file": "art/onr_proteus_150_streetware-distributor.png",
         "sha256": "ad0d5fa57c8b7c67d3b02337a82af99e182073d39a868f3c8b70cf9a0f6bc921"
       },
       "de": {
-        "file": "generated-runner-resources/onr_proteus_150_streetware-distributor-de-c38828190bbb149d.png",
-        "sha256": "c38828190bbb149d13a4dbd14036c30fd494f0ac8a723e39b4f5164bf139b2e2",
+        "file": "generated-runner-resources/onr_proteus_150_streetware-distributor-de-9eb8e36acc1670af.webp",
+        "sha256": "9eb8e36acc1670afec24719105b87374f6afa067980a0c7f4a06d58e16aa0ed6",
         "layout": {
           "ruleFont": 36,
           "titleFont": 57,
@@ -2548,8 +2288,8 @@
         }
       },
       "en": {
-        "file": "generated-runner-resources/onr_proteus_150_streetware-distributor-en-2395298f8c9b1dc4.png",
-        "sha256": "2395298f8c9b1dc464859944570a07c6f4d35936bcedf7372f1fe371ea65990f",
+        "file": "generated-runner-resources/onr_proteus_150_streetware-distributor-en-2c9da87e288313bc.webp",
+        "sha256": "2c9da87e288313bcd17691e6918b8f5545580dab18ab0bbfcaa6c60dba4831a3",
         "layout": {
           "ruleFont": 36,
           "titleFont": 56,
@@ -2566,22 +2306,17 @@
       "sourceSetId": "proteus",
       "collectorNumber": "P152",
       "printedSpecSHA256": "d658e6459eac8b8dd30d7a84fd80de89c2f6615889ca423beb2b221c054e282b",
-      "title": {
-        "de": "Schweizer Bankkonto",
-        "en": "Swiss Bank Account"
-      },
+      "title": { "de": "Schweizer Bankkonto", "en": "Swiss Bank Account" },
       "subtypes": ["hidden"],
       "unique": false,
-      "header": {
-        "installCost": 0
-      },
+      "header": { "installCost": 0 },
       "artwork": {
         "file": "art/onr_proteus_152_swiss-bank-account.png",
         "sha256": "929acc7122ab35307d24da8300915faebeef54fdc1d4556ac6ba54e4b30541b6"
       },
       "de": {
-        "file": "generated-runner-resources/onr_proteus_152_swiss-bank-account-de-7ac827646fb2cee3.png",
-        "sha256": "7ac827646fb2cee36747bd286b03825a139ca664d8d5e6d1872333e02b6a3234",
+        "file": "generated-runner-resources/onr_proteus_152_swiss-bank-account-de-09c9511e3489ab39.webp",
+        "sha256": "09c9511e3489ab39161314c572bf38c8aafafbceb16467ff2a42620bcd2ce348",
         "layout": {
           "ruleFont": 36,
           "titleFont": 57,
@@ -2592,8 +2327,8 @@
         }
       },
       "en": {
-        "file": "generated-runner-resources/onr_proteus_152_swiss-bank-account-en-8481b1465fc86bb7.png",
-        "sha256": "8481b1465fc86bb7e8813270ff88c69b76d33447a870b98f1f5df677c37a0616",
+        "file": "generated-runner-resources/onr_proteus_152_swiss-bank-account-en-d95225310ec80f4a.webp",
+        "sha256": "d95225310ec80f4a10de08c2512c4303206308f1d73622bc06a03fac70ce10fb",
         "layout": {
           "ruleFont": 35.5,
           "titleFont": 57,
@@ -2610,22 +2345,17 @@
       "sourceSetId": "proteus",
       "collectorNumber": "P153",
       "printedSpecSHA256": "da77c162606f84501a28dfd0fe34713e0373ab25a4f68cf69725fdd88063f2df",
-      "title": {
-        "de": "Zeit zum Kassieren",
-        "en": "Time to Collect"
-      },
+      "title": { "de": "Zeit zum Kassieren", "en": "Time to Collect" },
       "subtypes": ["hidden"],
       "unique": false,
-      "header": {
-        "installCost": 0
-      },
+      "header": { "installCost": 0 },
       "artwork": {
         "file": "art/onr_proteus_153_time-to-collect.png",
         "sha256": "224764b4c1f5c65836c167cd268e8bd688e999d2e61f8536ba451414ff16753d"
       },
       "de": {
-        "file": "generated-runner-resources/onr_proteus_153_time-to-collect-de-d942b4a1f741df2b.png",
-        "sha256": "d942b4a1f741df2be40a7f01782b52d8bb38588d63b252dbc221f1ba67b2b328",
+        "file": "generated-runner-resources/onr_proteus_153_time-to-collect-de-eee8a2f7d49e2a01.webp",
+        "sha256": "eee8a2f7d49e2a01b137fae8254363880c085046be2b61b0030d524c6dfa211d",
         "layout": {
           "ruleFont": 36,
           "titleFont": 57,
@@ -2636,8 +2366,8 @@
         }
       },
       "en": {
-        "file": "generated-runner-resources/onr_proteus_153_time-to-collect-en-dfaf53da3572d236.png",
-        "sha256": "dfaf53da3572d236f20c142aebef2b16b41080397932e1999e549c6b5b6a1a5a",
+        "file": "generated-runner-resources/onr_proteus_153_time-to-collect-en-3c1d96a61922f271.webp",
+        "sha256": "3c1d96a61922f2711829db04dd96d0312cbeef7fe9fcb686a680707d9f01e7a3",
         "layout": {
           "ruleFont": 36,
           "titleFont": 57,
@@ -2654,22 +2384,17 @@
       "sourceSetId": "proteus",
       "collectorNumber": "P154",
       "printedSpecSHA256": "01c9e071ee078f11e97c086bcaf2e0a5b9ca8674b54dd6cf51ead3a52dd22488",
-      "title": {
-        "de": "Verkabelte Vermittlung",
-        "en": "Wired Switchboard"
-      },
+      "title": { "de": "Verkabelte Vermittlung", "en": "Wired Switchboard" },
       "subtypes": ["hidden"],
       "unique": false,
-      "header": {
-        "installCost": 0
-      },
+      "header": { "installCost": 0 },
       "artwork": {
         "file": "art/onr_proteus_154_wired-switchboard.png",
         "sha256": "c5fa0d08453122099f2d8674379d6bb95f6b9bebd2ce77036ef98bdea80c1a4c"
       },
       "de": {
-        "file": "generated-runner-resources/onr_proteus_154_wired-switchboard-de-4fd70ed14bf5b382.png",
-        "sha256": "4fd70ed14bf5b382145145ed3ccde413cedd3e2c0e7064eb2b64068965f63195",
+        "file": "generated-runner-resources/onr_proteus_154_wired-switchboard-de-701565354f29028e.webp",
+        "sha256": "701565354f29028eecf67487bb5f9a1e23597d26de210c2bd59b3399bdf8e634",
         "layout": {
           "ruleFont": 36,
           "titleFont": 53.5,
@@ -2680,8 +2405,8 @@
         }
       },
       "en": {
-        "file": "generated-runner-resources/onr_proteus_154_wired-switchboard-en-427920e0b8884028.png",
-        "sha256": "427920e0b888402838a82aac5ac1824e6040d84b649423d7c07230ee3dfccfa8",
+        "file": "generated-runner-resources/onr_proteus_154_wired-switchboard-en-937983203c38573d.webp",
+        "sha256": "937983203c38573df5ce24a08f90fc1184014a99c840233fb3fac1463632ec82",
         "layout": {
           "ruleFont": 36,
           "titleFont": 57,
@@ -2698,22 +2423,17 @@
       "sourceSetId": "classic",
       "collectorNumber": "C044",
       "printedSpecSHA256": "c2ade7a519e2e6dc73c2eb14ffcfdc3ca89db2680e5ff6f4e0938b0d01016fc5",
-      "title": {
-        "de": "Absteige",
-        "en": "Crash Space"
-      },
+      "title": { "de": "Absteige", "en": "Crash Space" },
       "subtypes": ["unique"],
       "unique": true,
-      "header": {
-        "installCost": 2
-      },
+      "header": { "installCost": 2 },
       "artwork": {
         "file": "art/onr_classic_044_crash-space.png",
         "sha256": "8736b9888a2af3af636cb780a610d82fa6585887c899a2b7cf778edbdbd62e0d"
       },
       "de": {
-        "file": "generated-runner-resources/onr_classic_044_crash-space-de-ea6b82af2088d5f2.png",
-        "sha256": "ea6b82af2088d5f27ea4f2895c67e1e19b8d2c4c2cb1176c3698bbac8869e450",
+        "file": "generated-runner-resources/onr_classic_044_crash-space-de-72c1543ed48d9063.webp",
+        "sha256": "72c1543ed48d9063abe31af5bb36fe9eb6df2ee4d2ad71d1ec4ab2841ae3ca37",
         "layout": {
           "ruleFont": 28.5,
           "titleFont": 57,
@@ -2724,8 +2444,8 @@
         }
       },
       "en": {
-        "file": "generated-runner-resources/onr_classic_044_crash-space-en-0a4f37eae75e12e1.png",
-        "sha256": "0a4f37eae75e12e19daad42ad639cb73643ab0d18c424d2ecee24f3045cd48c0",
+        "file": "generated-runner-resources/onr_classic_044_crash-space-en-dbff2b0c4f75e6b3.webp",
+        "sha256": "dbff2b0c4f75e6b3630294c4737074e8a7b290dcd421fc67231aa24b11435abe",
         "layout": {
           "ruleFont": 29.5,
           "titleFont": 57,
@@ -2742,22 +2462,17 @@
       "sourceSetId": "classic",
       "collectorNumber": "C045",
       "printedSpecSHA256": "ea75d322c9bd54f1a3a22d4ff2bade38c0530aac61ebc690c4f15427e660cf3b",
-      "title": {
-        "de": "Elena Laskova",
-        "en": "Elena Laskova"
-      },
+      "title": { "de": "Elena Laskova", "en": "Elena Laskova" },
       "subtypes": ["connection", "unique"],
       "unique": true,
-      "header": {
-        "installCost": 3
-      },
+      "header": { "installCost": 3 },
       "artwork": {
         "file": "art/onr_classic_045_elena-laskova.png",
         "sha256": "b5ffaf25d3de267551a7da0570c1dd1a65a3c113515dc83eec24254fa3dd3567"
       },
       "de": {
-        "file": "generated-runner-resources/onr_classic_045_elena-laskova-de-06628cefb80f59c6.png",
-        "sha256": "06628cefb80f59c6124336889d0e902b7cea959e9d6930b96deb94e923d61e3c",
+        "file": "generated-runner-resources/onr_classic_045_elena-laskova-de-651d609d38893287.webp",
+        "sha256": "651d609d38893287404aa795e90ba4ea28f8a38c82030e36d945577808d334f8",
         "layout": {
           "ruleFont": 36,
           "titleFont": 57,
@@ -2768,8 +2483,8 @@
         }
       },
       "en": {
-        "file": "generated-runner-resources/onr_classic_045_elena-laskova-en-5af3ce05395c7cd7.png",
-        "sha256": "5af3ce05395c7cd789f93e70ef7221cd9c7755ea12d8e4fc9b51c13b41b04a76",
+        "file": "generated-runner-resources/onr_classic_045_elena-laskova-en-1239e2adbf895aae.webp",
+        "sha256": "1239e2adbf895aaea7689e6f3e5b6877ceb1c68521ddd62ba617a36f0cb33cf7",
         "layout": {
           "ruleFont": 36,
           "titleFont": 57,
@@ -2786,22 +2501,17 @@
       "sourceSetId": "classic",
       "collectorNumber": "C046",
       "printedSpecSHA256": "065e3984a8f52b1c8474f4fef247728f8cd5e4195cd406095678a62ec1c842e8",
-      "title": {
-        "de": "Chefarchivar",
-        "en": "Executive File Clerk"
-      },
+      "title": { "de": "Chefarchivar", "en": "Executive File Clerk" },
       "subtypes": ["connection", "hidden"],
       "unique": false,
-      "header": {
-        "installCost": 0
-      },
+      "header": { "installCost": 0 },
       "artwork": {
         "file": "art/onr_classic_046_executive-file-clerk.png",
         "sha256": "cbc826a1791f9350a5310429ea30fdb56e80d32bed6e5474351dcc14ca6f4dbe"
       },
       "de": {
-        "file": "generated-runner-resources/onr_classic_046_executive-file-clerk-de-eee51b08cc5a1ba9.png",
-        "sha256": "eee51b08cc5a1ba9283f026c8516df04563f98b1e51d3293cf1089af5adfd4bd",
+        "file": "generated-runner-resources/onr_classic_046_executive-file-clerk-de-3ee827d04e666bd1.webp",
+        "sha256": "3ee827d04e666bd1f320a263f1d3a5376019acc59b3ccd61799140f4ecad3485",
         "layout": {
           "ruleFont": 36,
           "titleFont": 57,
@@ -2812,8 +2522,8 @@
         }
       },
       "en": {
-        "file": "generated-runner-resources/onr_classic_046_executive-file-clerk-en-5897f557274b9a31.png",
-        "sha256": "5897f557274b9a31def16c7b0d3f91404dc915ac7e98d47e9d84ded00cc8512b",
+        "file": "generated-runner-resources/onr_classic_046_executive-file-clerk-en-f44e8bbda03d079b.webp",
+        "sha256": "f44e8bbda03d079b2b86893d65335284f6dc3d1fb4f4428ec5a26dc69c967ce7",
         "layout": {
           "ruleFont": 36,
           "titleFont": 57,
@@ -2830,22 +2540,17 @@
       "sourceSetId": "classic",
       "collectorNumber": "C050",
       "printedSpecSHA256": "279d96614acd941792bb07994c1fe297bb3a86fea9aa54a3751da3f8d74b3fba",
-      "title": {
-        "de": "Sandbox-Schürfung",
-        "en": "Sandbox Dig"
-      },
+      "title": { "de": "Sandbox-Schürfung", "en": "Sandbox Dig" },
       "subtypes": ["hidden"],
       "unique": false,
-      "header": {
-        "installCost": 0
-      },
+      "header": { "installCost": 0 },
       "artwork": {
         "file": "art/onr_classic_050_sandbox-dig.png",
         "sha256": "1249dff14be87ba133afc9af68be21cdf1ae5efdb436cf262897af3a1dbe8cc0"
       },
       "de": {
-        "file": "generated-runner-resources/onr_classic_050_sandbox-dig-de-18d48991daa10fbb.png",
-        "sha256": "18d48991daa10fbb52f3d55e3360512e7c5535920231a5a6d7c5d7fb4f731f46",
+        "file": "generated-runner-resources/onr_classic_050_sandbox-dig-de-0393477f28c471df.webp",
+        "sha256": "0393477f28c471df27917bcfda4d1dc9059cbae40dbfeba35100a1647cc000a1",
         "layout": {
           "ruleFont": 36,
           "titleFont": 57,
@@ -2856,8 +2561,8 @@
         }
       },
       "en": {
-        "file": "generated-runner-resources/onr_classic_050_sandbox-dig-en-ded0040535ba29d4.png",
-        "sha256": "ded0040535ba29d47e16690df4faa44a24e9c17b777827b210269fbe7e034b7e",
+        "file": "generated-runner-resources/onr_classic_050_sandbox-dig-en-28ac51e0c5f0b2a9.webp",
+        "sha256": "28ac51e0c5f0b2a990978c0250f815d23e26cfdaa82e4ae363ab85c3068ef6c6",
         "layout": {
           "ruleFont": 36,
           "titleFont": 57,
@@ -2874,22 +2579,17 @@
       "sourceSetId": "classic",
       "collectorNumber": "C054",
       "printedSpecSHA256": "1313a96fa179dad0dabb398e9e4ad007aeb4d1369d3141f8280586f1d93ce15e",
-      "title": {
-        "de": "Telefonfreak",
-        "en": "Phone Freak"
-      },
+      "title": { "de": "Telefonfreak", "en": "Phone Freak" },
       "subtypes": ["connection"],
       "unique": false,
-      "header": {
-        "installCost": 0
-      },
+      "header": { "installCost": 0 },
       "artwork": {
         "file": "art/onr_classic_054_phone-freak.png",
         "sha256": "5f63ab145787213626b954b64a203742f09b6f5e02fcf9d673fc833c1773838f"
       },
       "de": {
-        "file": "generated-runner-resources/onr_classic_054_phone-freak-de-6c39aa18a8d6dfd0.png",
-        "sha256": "6c39aa18a8d6dfd04568f1dc2c3acca6206c6aff00b40a76ecd8f50af5173d95",
+        "file": "generated-runner-resources/onr_classic_054_phone-freak-de-80a678ddb99f8b7b.webp",
+        "sha256": "80a678ddb99f8b7bf9f007bd7b171223aba837ea4d2bbdbc397290315f53eeb8",
         "layout": {
           "ruleFont": 36,
           "titleFont": 57,
@@ -2900,8 +2600,8 @@
         }
       },
       "en": {
-        "file": "generated-runner-resources/onr_classic_054_phone-freak-en-344fc8dedc566624.png",
-        "sha256": "344fc8dedc566624c847171aced34f1412b7d45f9bd46558740ed9e2350985d3",
+        "file": "generated-runner-resources/onr_classic_054_phone-freak-en-04d4e2a1ab830ad2.webp",
+        "sha256": "04d4e2a1ab830ad27da6fd932fe8e94ec5de7afe04e5c0dfe5150ee7f9a1a37d",
         "layout": {
           "ruleFont": 36,
           "titleFont": 57,

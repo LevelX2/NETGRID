@@ -1,3 +1,4 @@
+import { validateFullCardImage } from "../packages/card-images/src/full-card-encoding.ts";
 // English Operation faces reuse the exact existing German artwork and common frames.
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
@@ -102,7 +103,7 @@ for (const card of catalog) {
   assert.equal(german.frameId, OPERATION_FRAME_ID);
   assert.deepEqual(german.sourceSubtypes, card.subtypes);
   assert.equal(german.art, `art/${card.printingId}.png`);
-  assert.equal(german.rendered.full, `rendered/full/${card.printingId}.png`);
+  assert.equal(german.rendered.full, `rendered/full/${card.printingId}.webp`);
   const playCost = printedOperationCost(card);
   assert.equal(german.playCost, playCost);
   assert.equal(german.rezCost, null);
@@ -203,13 +204,11 @@ if (process.argv.includes("--check")) {
     );
     assert.equal(
       en.file,
-      `${assetDirectory}/${actual.printingId}-en-${en.sha256.slice(0, 16)}.png`,
+      `${assetDirectory}/${actual.printingId}-en-${en.sha256.slice(0, 16)}.webp`,
     );
     const png = await readFile(path.join(imageRoot, en.file));
     assert.equal(hash(png), en.sha256);
-    assert.equal(png.readUInt32BE(0), 0x89504e47);
-    assert.equal(png.readUInt32BE(16), WIDTH);
-    assert.equal(png.readUInt32BE(20), HEIGHT);
+    await validateFullCardImage(png);
     assert.ok(en.layout.ruleFont >= 28 && en.layout.titleFont >= 38);
     assert.ok(en.layout.bottom <= en.layout.limit);
   }
@@ -254,11 +253,11 @@ try {
     await mkdir(path.join(imageRoot, assetDirectory), { recursive: true });
     const temporary = path.join(
       imageRoot,
-      `${assetDirectory}/${presentation.id}.png`,
+      `${assetDirectory}/${presentation.id}.webp`,
     );
     await writeCardFace(page, face, temporary);
     const sha256 = hash(await readFile(temporary));
-    const file = `${assetDirectory}/${presentation.id}-${sha256.slice(0, 16)}.png`;
+    const file = `${assetDirectory}/${presentation.id}-${sha256.slice(0, 16)}.webp`;
     await rename(temporary, path.join(imageRoot, file));
     record.en = {
       file,

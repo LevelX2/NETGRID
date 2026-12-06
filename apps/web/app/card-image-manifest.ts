@@ -5,87 +5,87 @@ import {
   fullCardImageCollections,
 } from "@netgrid/runtime-data/display-assets";
 
-export const LOCAL_CARD_IMAGE_VERSION = "2026-05-23-local-onr-assets-3";
+export const LOCAL_CARD_IMAGE_VERSION = "2026-12-06-lossless-webp-assets-4";
 export const LOCALIZED_DE_CARD_IMAGE_VERSION =
-  "2026-12-05-localized-de-assets-20";
+  "2026-12-06-localized-de-webp-21";
 
 const GENERATED_CARD_IMAGE_ENTRIES = [
-  [3, "corp_identity_001", "generated-identities/corp_identity_001.png"],
-  [4, "efficient_fracter", "generated-icebreakers/efficient_fracter.png"],
-  [587, "runner_identity_001", "generated-identities/runner_identity_001.png"],
-  [588, "simple_agenda", "generated-agendas/simple_agenda.png"],
-  [589, "simple_barrier_ice", "generated-ice/simple_barrier_ice.png"],
-  [590, "simple_code_gate_ice", "generated-ice/simple_code_gate_ice.png"],
-  [591, "simple_decoder", "generated-icebreakers/simple_decoder.png"],
-  [592, "simple_draw_event", "generated-events/simple_draw_event.png"],
+  [3, "corp_identity_001", "generated-identities/corp_identity_001.webp"],
+  [4, "efficient_fracter", "generated-icebreakers/efficient_fracter.webp"],
+  [587, "runner_identity_001", "generated-identities/runner_identity_001.webp"],
+  [588, "simple_agenda", "generated-agendas/simple_agenda.webp"],
+  [589, "simple_barrier_ice", "generated-ice/simple_barrier_ice.webp"],
+  [590, "simple_code_gate_ice", "generated-ice/simple_code_gate_ice.webp"],
+  [591, "simple_decoder", "generated-icebreakers/simple_decoder.webp"],
+  [592, "simple_draw_event", "generated-events/simple_draw_event.webp"],
   [
     593,
     "simple_draw_operation",
-    "generated-operations/simple_draw_operation.png",
+    "generated-operations/simple_draw_operation.webp",
   ],
-  [594, "simple_economy_asset", "generated-assets/simple_economy_asset.png"],
-  [595, "simple_economy_event", "generated-events/simple_economy_event.png"],
+  [594, "simple_economy_asset", "generated-assets/simple_economy_asset.webp"],
+  [595, "simple_economy_event", "generated-events/simple_economy_event.webp"],
   [
     596,
     "simple_economy_operation",
-    "generated-operations/simple_economy_operation.png",
+    "generated-operations/simple_economy_operation.webp",
   ],
-  [597, "simple_fracter", "generated-icebreakers/simple_fracter.png"],
-  [598, "simple_killer", "generated-icebreakers/simple_killer.png"],
+  [597, "simple_fracter", "generated-icebreakers/simple_fracter.webp"],
+  [598, "simple_killer", "generated-icebreakers/simple_killer.webp"],
   [
     599,
     "simple_priority_agenda",
-    "generated-agendas/simple_priority_agenda.png",
+    "generated-agendas/simple_priority_agenda.webp",
   ],
-  [600, "simple_run_event", "generated-events/simple_run_event.png"],
-  [601, "simple_sentry_ice", "generated-ice/simple_sentry_ice.png"],
+  [600, "simple_run_event", "generated-events/simple_run_event.webp"],
+  [601, "simple_sentry_ice", "generated-ice/simple_sentry_ice.webp"],
   [
     602,
     "simple_setup_hardware",
-    "generated-hardware/simple_setup_hardware.png",
+    "generated-hardware/simple_setup_hardware.webp",
   ],
-  [603, "simple_tag_ice", "generated-ice/simple_tag_ice.png"],
+  [603, "simple_tag_ice", "generated-ice/simple_tag_ice.webp"],
   [
     604,
     "simple_tag_punishment_operation",
-    "generated-operations/simple_tag_punishment_operation.png",
+    "generated-operations/simple_tag_punishment_operation.webp",
   ],
   [
     605,
     "simple_taxing_barrier_ice",
-    "generated-ice/simple_taxing_barrier_ice.png",
+    "generated-ice/simple_taxing_barrier_ice.webp",
   ],
-  [606, "simple_upgrade", "generated-assets/simple_upgrade.png"],
-  [607, "v08_adaptive_killer", "generated-icebreakers/v08_adaptive_killer.png"],
+  [606, "simple_upgrade", "generated-assets/simple_upgrade.webp"],
+  [607, "v08_adaptive_killer", "generated-icebreakers/v08_adaptive_killer.webp"],
   [
     608,
     "v08_archive_planning_operation",
-    "generated-operations/v08_archive_planning_operation.png",
+    "generated-operations/v08_archive_planning_operation.webp",
   ],
   [
     609,
     "v08_burst_credit_event",
-    "generated-events/v08_burst_credit_event.png",
+    "generated-events/v08_burst_credit_event.webp",
   ],
-  [610, "v08_cashout_asset", "generated-assets/v08_cashout_asset.png"],
+  [610, "v08_cashout_asset", "generated-assets/v08_cashout_asset.webp"],
   [
     611,
     "v08_credit_surge_operation",
-    "generated-operations/v08_credit_surge_operation.png",
+    "generated-operations/v08_credit_surge_operation.webp",
   ],
-  [612, "v08_deep_draw_event", "generated-events/v08_deep_draw_event.png"],
-  [613, "v08_gate_ice", "generated-ice/v08_gate_ice.png"],
-  [614, "v08_memory_chip", "generated-hardware/v08_memory_chip.png"],
+  [612, "v08_deep_draw_event", "generated-events/v08_deep_draw_event.webp"],
+  [613, "v08_gate_ice", "generated-ice/v08_gate_ice.webp"],
+  [614, "v08_memory_chip", "generated-hardware/v08_memory_chip.webp"],
   [
     615,
     "v08_overclock_run_event",
-    "generated-events/v08_overclock_run_event.png",
+    "generated-events/v08_overclock_run_event.webp",
   ],
-  [616, "v08_precise_decoder", "generated-icebreakers/v08_precise_decoder.png"],
-  [617, "v08_project_agenda", "generated-agendas/v08_project_agenda.png"],
-  [618, "v08_steady_fracter", "generated-icebreakers/v08_steady_fracter.png"],
-  [619, "v08_wall_ice", "generated-ice/v08_wall_ice.png"],
-  [620, "v08_watchdog_ice", "generated-ice/v08_watchdog_ice.png"],
+  [616, "v08_precise_decoder", "generated-icebreakers/v08_precise_decoder.webp"],
+  [617, "v08_project_agenda", "generated-agendas/v08_project_agenda.webp"],
+  [618, "v08_steady_fracter", "generated-icebreakers/v08_steady_fracter.webp"],
+  [619, "v08_wall_ice", "generated-ice/v08_wall_ice.webp"],
+  [620, "v08_watchdog_ice", "generated-ice/v08_watchdog_ice.webp"],
 ] as const;
 
 export const GENERATED_CARD_IMAGES: Readonly<Record<string, string>> =
@@ -187,7 +187,7 @@ export function fullCardImageAsset(
     !/^[a-z0-9_-]+$/.test(card.printingId) ||
     !/^[a-f0-9]{64}$/.test(asset.sha256) ||
     asset.file !==
-      `${registration.assetDirectory}/${card.printingId}-${language}-${asset.sha256.slice(0, 16)}.png`
+      `${registration.assetDirectory}/${card.printingId}-${language}-${asset.sha256.slice(0, 16)}.webp`
   )
     return undefined;
   return {

@@ -3,14 +3,13 @@ import { execFileSync } from "node:child_process";
 import { existsSync, readFileSync, statSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { validateFullCardImage } from "../packages/card-images/src/full-card-encoding.ts";
 import {
   AGENDA_FRAME_ID,
   UPGRADE_FRAME_ID,
   ICE_FRAME_ID,
   NODE_FRAME_ID,
   OPERATION_FRAME_ID,
-  WIDTH,
-  HEIGHT,
 } from "./lib/corp-card-renderer.mjs";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
@@ -136,7 +135,7 @@ for (const card of manifest.cards ?? []) {
   }
   if (
     !card.rendered.full.startsWith("rendered/full/") ||
-    card.rendered.full !== `rendered/full/${card.printingId}.png`
+    card.rendered.full !== `rendered/full/${card.printingId}.webp`
   ) {
     findings.push(
       `${card.cardId}: unsicherer oder unerwarteter Full-Pfad ${card.rendered.full}`,
@@ -144,18 +143,16 @@ for (const card of manifest.cards ?? []) {
     continue;
   }
   if (!existsSync(path.join(skinRoot, card.rendered.full))) {
-    findings.push(`${card.cardId}: Full-PNG fehlt`);
+    findings.push(`${card.cardId}: WebP-Vollkarte fehlt`);
   } else {
-    const png = readFileSync(path.join(skinRoot, card.rendered.full));
-    if (
-      png.length < 24 ||
-      png.readUInt32BE(0) !== 0x89504e47 ||
-      png.readUInt32BE(16) !== WIDTH ||
-      png.readUInt32BE(20) !== HEIGHT
-    )
-      findings.push(
-        `${card.cardId}: Full-PNG muss ${WIDTH} × ${HEIGHT} px haben`,
+    try {
+      await validateFullCardImage(
+        readFileSync(path.join(skinRoot, card.rendered.full)),
+        card.rendered.full,
       );
+    } catch (error) {
+      findings.push(`${card.cardId}: ${error.code}: ${error.message}`);
+    }
   }
   if (card.art !== `art/${card.printingId}.png`)
     findings.push(

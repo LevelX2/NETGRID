@@ -2,6 +2,7 @@ import fs from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { createHash, randomUUID } from "node:crypto";
+import { encodeFullCardImage } from "../../../packages/card-images/src/full-card-encoding.ts";
 import { normalCardImplementations } from "../src/normal-card-implementations.ts";
 import { readPrintedCardSpecBinding } from "../src/reference-cards.ts";
 
@@ -129,9 +130,11 @@ for (const registration of registrations) {
       bytes.readUInt32BE(20) !== 1056
     )
       throw Error(`Rendered card image changed: ${record.id}`);
-    const file = `generated-maintenance-window/${printingId}-${locale}-${record.sha256.slice(0, 16)}.png`;
-    card[locale] = { file, sha256: record.sha256 };
-    images.push({ file, bytes, sha256: record.sha256 });
+    const encoded = await encodeFullCardImage(bytes);
+    const sha256 = sha(encoded);
+    const file = `generated-maintenance-window/${printingId}-${locale}-${sha256.slice(0, 16)}.webp`;
+    card[locale] = { file, sha256 };
+    images.push({ file, bytes: encoded, sha256 });
   }
   cards.push(card);
 }

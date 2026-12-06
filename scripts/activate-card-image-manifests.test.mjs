@@ -13,6 +13,7 @@ import path from "node:path";
 import { test } from "node:test";
 import { crc32, deflateSync } from "node:zlib";
 import { activateCardImageManifests } from "./activate-card-image-manifests.mjs";
+import { encodeFullCardImage } from "../packages/card-images/src/full-card-encoding.ts";
 
 const output = "packages/runtime-data/src/display-assets.ts";
 
@@ -36,6 +37,7 @@ const png = Buffer.concat([
   pngChunk("IDAT", deflateSync(Buffer.alloc((756 * 4 + 1) * 1056))),
   pngChunk("IEND", Buffer.alloc(0)),
 ]);
+const webp = await encodeFullCardImage(png);
 
 async function fixture(t) {
   const root = await mkdtemp(
@@ -70,7 +72,7 @@ async function fixture(t) {
   });
   await json("data/card-assets/localized/de/cards.de.json", { cards: [] });
   await put(output, "// Existing live imports\n");
-  async function manifest(family, cardId, bytes = png) {
+  async function manifest(family, cardId, bytes = webp) {
     const sha256 = createHash("sha256").update(bytes).digest("hex");
     const card = {
       cardId,
@@ -80,7 +82,7 @@ async function fixture(t) {
     for (const language of ["de", "en"]) {
       card[language] = {
         sha256,
-        file: `generated-${family.id}/${family.id}-${language}-${sha256.slice(0, 16)}.png`,
+        file: `generated-${family.id}/${family.id}-${language}-${sha256.slice(0, 16)}.webp`,
       };
       await put(`data/local-assets/card-images/${card[language].file}`, bytes);
     }
@@ -183,13 +185,13 @@ test("a changed image cannot be activated under the old hash", async (t) => {
     `data/local-assets/card-images/${data.cards[0].en.file}`,
     Buffer.from("interrupted render"),
   );
-  await remainsLive(f, "CARD_IMAGE_PNG_INVALID");
+  await remainsLive(f, "CARD_IMAGE_WEBP_INVALID");
 });
 
-test("a correctly hashed but truncated PNG cannot be activated", async (t) => {
+test("a correctly hashed but truncated WebP cannot be activated", async (t) => {
   const f = await fixture(t);
-  await f.manifest(f.pending, 2, png.subarray(0, -12));
-  await remainsLive(f, "CARD_IMAGE_PNG_INVALID");
+  await f.manifest(f.pending, 2, webp.subarray(0, -12));
+  await remainsLive(f, "CARD_IMAGE_WEBP_INVALID");
 });
 
 test("a missing product classification prevents activation", async (t) => {
