@@ -5414,39 +5414,39 @@ DTO- und Planpfad bis zur nächsten nativen Pflichtziehung samt Replay.
 Die weiter unten beschriebene fehlende funktionale Installation aus HQ bleibt
 eine gesonderte Vorbereitungslücke.
 
-### Offener Ziehhorizont normaler Nachschuboperationen
+### Gemeinsamer Ziehhorizont normaler Nachschuboperationen
 
-Die Fünferprüfung vom 06.12.2026 zeigt bei Nachschub für die Nachtschicht 628
-eine Lücke außerhalb der bereits quotierten installierten und gebündelten
-Ziehfunktionen. Der normale Operationspfad projiziert die gedruckten vier
-Karten aus `drawCardsAmount` als garantierten Bruttodraw. Ohne
-`corpDrawHorizonQuote` prüft `corpCandidatePreservesVoluntaryDrawHorizon`
-nur den bekannten nächsten Pflicht-Basisdraw und den nominellen Nettoverbrauch.
-Der bekannte Ziehersatz erreicht weder den aktuellen Bruttobedarf noch den
-nächsten Pflicht-Bruttobedarf dieses Pfads vollständig.
+Gedruckte Operationen mit einem einzelnen `draw_cards`-Effekt verwenden
+`quoteCorpDrawOperationZoneTransition` und denselben
+`quoteCorpOperationDrawZoneTransition` wie die übrigen gebundenen
+Corp-Zonenübergänge. Die aktuelle Quellenzahlung wird auf einem isolierten
+Zustand bezahlt; `corpDrawCounts` liefert die Ziehersatzableitung der echten
+Ausführung. Die Quelle verbraucht eine HQ-Karte. Bruttoziehung, verpflichtende
+Rückführung und Nettoänderungen erreichen das gemeinsame Semantikprofil und
+die Economy-Projektion ohne Rückgriff auf eine nominale garantierte Ziehzahl.
 
-Der native Gegenfall verwendet sieben Karten in F&E, zwei tatsächlich
-gewertete Unregistrierte Labore 7 mit insgesamt drei Pflicht-Basiskarten und
-die gerezzte Strategieplanungsgruppe (SPG) 29. Die Operation zieht vier plus eine Karte und führt eine
-zurück: drei Karten verbleiben. Der nächste Pflichtdraw verlangt vor seiner
-Rückführung vier Karten und verliert nativ das Spiel. Die gemeinsame
-Zulassungsprüfung akzeptiert die Operation trotzdem. Ohne SPG sind sieben
-Karten ausreichend; mit SPG sind acht ausreichend. Alle drei Varianten sind
-über aktuelle Engineaktionen bis zur Pflichtziehung und Replay/StateHash
-belegt. Die übergeordnete KI wählt in diesen Zuständen zunächst `gain_credit`;
-nachgewiesen sind die fehlerhafte Projektion und Zulassung, keine tatsächlich
-von ihr gewählte verlierende Operation.
+`mandatoryBaseDrawCountAfter` bleibt der Basiswert. Das eigenständige
+`mandatoryGrossDrawCountAfter` bindet den nächsten Pflicht-Bruttobedarf vor
+seiner Rückführung, einschließlich bekannter gewerteter Agendas, Viren und
+Ziehersatzquellen. DTO, gemeinsame Drawzulassung, Hand-Arbitration,
+Disposition und die bestehenden lokalen Purgeconsumer erhalten dieselben
+Fakten. Fehlende oder widersprüchliche normale Operationsquotes sind
+unvollständig; sie erhalten keine garantierte nominale Ersatzprojektion.
+Die Quote liest keine zukünftigen Deckidentitäten und behauptet keinen
+unveränderten Gegnerzug. Andere Effektfolgen benötigen ihren passenden
+gebundenen Übergangsproduzenten.
 
-Der Ursachen-Fix gehört in den gemeinsamen Engine-Ziehfaktenproduzenten und
-seine normalen Operationsconsumer. `corpDrawCounts` liefert bereits dieselbe
-Ziehersatzableitung wie die Ausführung. Aktueller Bruttobedarf, Rückführung,
-Nettoverbrauch und nächster Pflicht-Bruttobedarf müssen nach den tatsächlichen
-Quellenkosten gemeinsam quotiert werden und Semantik, Projektion und
-Drawzulassung erreichen. Ein höher angesetzter Pflicht-Basiswert oder eine
-Karten-ID-Ausnahme würde die fehlenden Fakten nicht ersetzen. Regressionen
-müssen die Kombination aus freiwilligem Nachschub, gewerteten Pflichtdraws
-und Ziehersatz durch die nächste tatsächliche Pflichtziehung verfolgen.
-Die Review-Proben sind endliche Enginefragmente, keine vollständigen Partien.
+`packages/ai/src/runtime/corp-operation-draw-horizon.native.test.ts` prüft
+Nachschub für die Nachtschicht 628 mit sieben Karten ohne Ziehersatz sowie
+sieben und acht Karten mit SPG und zwei tatsächlich gewerteten Laboren.
+Die Zulassung unterscheidet den unsicheren Pflichtdraw von den sicheren
+Kontrollen; die native Ausführung erreicht die nächste wirkliche
+Pflichtziehung samt Replay/StateHash. Ein anderer deklarativer Aufrufer mit
+drei Ziehkarten teilt den Anschluss. Fehlende Pflicht-Bruttofakten verlieren
+ihre garantierte Projektion. Die gemeinsamen primitiven Zahlentests prüfen
+auch null, zwei und sechs Ziehkarten. Die Native-Tests belegen die aktuelle
+Plan-/Step-/Routenbindung; sie behaupten keine vom Chooser gewählte verlierende
+Operation im ursprünglichen Gegenfall.
 
 ### Gebundene Zugriffsrücknahme und Pflichtziehfrist
 

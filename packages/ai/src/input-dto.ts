@@ -11,6 +11,8 @@ import { validatePrivateRdOrderQuote } from "./actions/private-rd-order-quote";
 import { validateRunnerRunActionQuote } from "./actions/runner-run-action-quote";
 import { validPostPassCounterPreparation } from "./actions/post-pass-counter-preparation";
 import { sanitizeRunnerProgramTrashQuote } from "./actions/runner-program-trash-quote";
+import { sanitizeRunnerTraceSupportQuote } from "./actions/runner-trace-support-quote";
+import { sanitizeRunnerPreventionOptionQuote } from "./actions/runner-prevention-option-quote";
 import { deferredNormalAdvanceActions } from "./actions/normal-advance-actions";
 import { validateRunnerRunStartExposureQuote } from "./actions/runner-run-start-exposure-facts";
 import { validateRunEncounterProjectionQuote } from "./actions/run-encounter-projection-facts";
@@ -355,6 +357,7 @@ const LEGAL_ACTION_PAYLOAD_KEYS = new Set<string>([
   "corpZoneTransitionProjectionNetRdConsumption",
   "corpZoneTransitionProjectionVisibleDrawReplacementSourceCount",
   "corpZoneTransitionProjectionMandatoryBaseDrawCountAfter",
+  "corpZoneTransitionProjectionMandatoryGrossDrawCountAfter",
   "corpZoneTransitionProjectionMandatoryVirusDrawCountAfter",
   "cardImplementationFortRunRezSupportQuoteSchemaVersion",
   "cardImplementationFortRunRezSupportQuoteKind",
@@ -1359,25 +1362,9 @@ function sanitizePlayerView(
         : {}),
       ...(view.own.runnerTraceSupportQuote
         ? {
-            runnerTraceSupportQuote: {
-              traceCreditPool: view.own.runnerTraceSupportQuote.traceCreditPool,
-              traceCreditSources:
-                view.own.runnerTraceSupportQuote.traceCreditSources.map(
-                  (source) => ({ ...source }),
-                ),
-              baseLinkOptions:
-                view.own.runnerTraceSupportQuote.baseLinkOptions.map(
-                  (option) => ({ ...option }),
-                ),
-              postBidLinkOptions:
-                view.own.runnerTraceSupportQuote.postBidLinkOptions.map(
-                  (option) => ({ ...option }),
-                ),
-              traceSuccessCancelOptions:
-                view.own.runnerTraceSupportQuote.traceSuccessCancelOptions.map(
-                  (option) => ({ ...option }),
-                ),
-            },
+            runnerTraceSupportQuote: sanitizeRunnerTraceSupportQuote(
+              view.own.runnerTraceSupportQuote,
+            ),
           }
         : {}),
       ...(view.own.availableBadPublicityRunCredits !== undefined
@@ -3925,6 +3912,19 @@ function sanitizeVisibleChoiceRequest(
       );
       return {
         id: option.id,
+        ...(() => {
+          const q = sanitizeRunnerPreventionOptionQuote(
+            option.runnerPreventionQuote,
+            {
+              side: playerViewSide,
+              stateVersion: playerViewStateVersion,
+              choice,
+              optionId: option.id,
+            },
+            sanitizeVisibleCard,
+          );
+          return q ? { runnerPreventionQuote: q } : {};
+        })(),
         ...(runnerProgramTrashQuote ? { runnerProgramTrashQuote } : {}),
         label: option.label,
         ...(option.publicLabel !== undefined
