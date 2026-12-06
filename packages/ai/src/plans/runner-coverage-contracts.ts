@@ -58,6 +58,14 @@ export type RunnerCoverageGapSignal = {
     savedLiquidCredits: number;
     stateVersion: number;
   };
+  preInstallIncome?: {
+    actionId: string;
+    sourceCardInstanceId: string;
+    targetCardInstanceId: string;
+    targetDefinitionId: number;
+    netLiquidCreditGain: number;
+    stateVersion: number;
+  };
   memorySupportActionIds?: string[];
   heapRecoveryPreparation?: {
     actionId: string;

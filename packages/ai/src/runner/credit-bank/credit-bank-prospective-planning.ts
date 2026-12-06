@@ -58,6 +58,7 @@ export type RunnerCreditBankProspectivePlan = {
         resolution: ProspectivePlanningStatus;
         capabilityKey: string;
         canonicalCapabilityId: number;
+        actionCost: number | undefined;
       }
     | {
         kind: "automatic_lifecycle";
@@ -132,7 +133,8 @@ export function runnerCreditBankProspectivePlan(params: {
     params.currentActions < 0 ||
     !Number.isSafeInteger(params.currentCredits) ||
     params.currentCredits < 0
-  ) return undefined;
+  )
+    return undefined;
   const installActionCost = 1;
   const remainingActions = Math.max(
     0,
@@ -213,6 +215,7 @@ export function runnerCreditBankProspectivePlan(params: {
             resolution: "requires_engine_quote",
             capabilityKey: cashOut.identity.capabilityKey,
             canonicalCapabilityId: cashOut.identity.canonicalCapabilityId,
+            actionCost: cashOutActionCost(cashOut),
           }
         : {
             kind: "automatic_lifecycle",
@@ -235,6 +238,18 @@ export function runnerCreditBankProspectivePlan(params: {
         : []),
     ],
   };
+}
+
+function cashOutActionCost(
+  capability: ProspectiveCapability,
+): number | undefined {
+  const costs = descriptorArray(capability, ".costs");
+  if (costs.length !== 1 || stringField(costs[0], "kind") !== "action")
+    return undefined;
+  const amount = numberField(costs[0], "amount");
+  return amount !== undefined && Number.isSafeInteger(amount) && amount >= 0
+    ? amount
+    : undefined;
 }
 
 function automaticRunnerTurnPayout(card: PlanningCard): number | undefined {
