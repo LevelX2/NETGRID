@@ -64,6 +64,16 @@ bleiben erhalten. Ein Controllerfehler stoppt die betroffenen Worker mit
 Fehlercode, SQLite-Code und Stack; ein allgemeines `AbortError` darf diesen
 Befund nicht ersetzen. Eine fehlerhafte Datenbankoperation wird nicht fortgesetzt.
 
+Der Heartbeat aktualisiert ausschließlich die kleine Ownerzeile. Laufzeit und
+Aufgabenlease werden in Ansichten aus diesem gemessenen Heartbeat abgeleitet;
+der große Aufgabenstand wird dafür weder gelesen noch neu geschrieben.
+Fachliche Zustandsänderungen übernehmen zuvor die gemessene Laufzeit. Die
+gemeinsame Uhr bleibt aktiv, solange irgendein Arbeitsblock läuft; die Pause
+eines anderen Auftrags setzt sie nicht zurück. Ein Neustart übernimmt nur die
+letzte gemessene Onlinezeit. Unter dem Schreiblock wird die unveränderte
+Ownerbindung nach dem Datenschreiben mit weiterhin 15 Sekunden erneuert.
+Ein übernehmender Controller entzieht dem alten unverändert die Schreibrechte.
+
 Auch Layout-Snapshots (`read-tree`, `add --all`, `write-tree`) und ihre
 Git-Differenzen laufen asynchron. Ein großer Bildbestand darf weder bei der
 Vorbereitung noch bei der späteren Layoutübernahme den Heartbeat anhalten.
