@@ -1108,6 +1108,12 @@ Weitere aktuelle Testbefunde: Der Wiedereinbau-Fall in
 eine installierte Karte direkt nach HQ, ohne ihren Eintrag in
 `corpDevelopment.continuouslyInstalledCardIds` zu entfernen; die nächste
 native Aktion scheitert an `corp_development_turn_record_invalid`.
+Die drei Fälle in
+`packages/ai/src/corp/defense/start-run-redirect-install.test.ts` scheitern
+auch am unveränderten Eingangsstand mit derselben Diagnose: Ihr Testaufbau
+ändert `turnSerial`, ohne den zugehörigen `corpDevelopment`-Datensatz
+nachzuführen. Die neuen Rez-Vorbereitungs- und Zustandskostenregressionen
+sind davon unabhängig und bestehen.
 Der Nachbild-Fall in
 `packages/ai/src/runtime/maintenance-window-acquisition-removal.native.test.ts`
 wählt eine andere Installation statt der erwarteten Rückholaktivierung;
