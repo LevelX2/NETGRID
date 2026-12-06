@@ -1042,16 +1042,19 @@ der [Studiovertrag](../set-design/studio-contract.md) und das
   Xorshift64* mit Rejection Sampling und Fisher-Yates).
   Alle fünf verwenden deklarative CardSpecs und gemeinsame Engine-Owner.
   Bei Generalüberholung, Für geleistete Dienste und Die Stadt schläft nie
-  ergibt sich im geprüften Umfang kein neuer funktionaler Befund. Die
-  bestehende Modusprüfung findet bei Argus einen reproduzierbaren
-  Vertragsbruch, der auch für Sanduhr nativ bestätigt ist: Die Engine liefert
-  den erforderlichen Rezvorratsparameter `availability`, der KI-Validator
-  verwirft damit jedoch die Modus-Folgequote. Die legale Pflichtwahl bricht
-  mit `window_origin_missing` ab. Der
-  [offene Vorratsbindungsbefund](../architecture/ai/corp-plan-contracts.md#offene-vorratsbindung-in-modus-folgequotes)
-  führt Quelle, Gegenfälle und generische Korrekturrichtung. Erstumsetzung
-  und bestehende technische Abnahme verlangen weiterhin unterscheidende
-  fachliche Gegenfälle zusätzlich zu Legalität und Planbindung; neue
+  ergibt sich im geprüften Umfang kein neuer funktionaler Befund. Der gemeinsame
+  Quote-Vertragsfehler für Argus und Sanduhr ist korrigiert: Direkte Zahlung und
+  Modus-Folgequotes teilen einen typvollständigen positiven Quellenvalidator.
+  `availability` bleibt erhalten und wird gegen CardSpec, aktuelle Zone und
+  Quellenzustand gebunden. Die regulären AI-Paketregressionen sichern beide ICE
+  mit automatischen gewerteten und freiwilligen installierten Vorräten,
+  Restbeträgen, Erschöpfung, ungültigen Quellenbindungen sowie der nativen
+  Argus–Trace–Iris-Fortsetzung ab. Den aktuellen
+  [Vorratsbindungsvertrag](../architecture/ai/corp-plan-contracts.md#vorratsbindung-in-modus-folgequotes)
+  führen Produzenten, Consumer und Nachweise. Gemeinsame Typänderungen müssen
+  auch verschachtelte DTO-Leser und native Mechanikkombinationen abdecken.
+  Erstumsetzung und bestehende technische Abnahme verlangen weiterhin
+  unterscheidende fachliche Gegenfälle zusätzlich zu Legalität und Planbindung; neue
   KI-Verhaltenstests liegen im regulären AI-Pakettestpfad.
 - [Planung für GitHub-Fehlermeldungen aus NETGRID](../architecture/live-match/github-bug-reporting-plan.md)
   mit lokalem ZIP-Fehlerbericht auf Basis der kompakten Laufzeit-IDs und

@@ -1991,42 +1991,42 @@ belegt die zuvor fehlende Zulassung; native Kontrollen sichern null Credits,
 ungerezzt bleibendes ICE, Quellenverbrauch und Replay. Daraus folgt keine
 pauschale Pflicht, eine Reparaturkarte für jede billigere Zahlung zu verbrauchen.
 
-### Offene Vorratsbindung in Modus-Folgequotes
+### Vorratsbindung in Modus-Folgequotes
 
-Die Generikprüfung vom 06.12.2026 belegt einen gemeinsamen Vertragsbruch bei
-Argus 658 und Sanduhr 705 mit verfügbarem ICE-Rezvorrat. Der gemeinsame
-`CorpIceRezPaymentSource` verlangt `availability` mit `corp_scored` oder
-`corp_rezzed_root`. Die Engine übernimmt diese Fakten über
-`corpIceRezPaymentSources` unverändert in
-`CorpPrintedModeFollowupRoute.remainingRestrictedSources`. Der geschlossene
-`reserve`-Validator in
-[`printed-mode-followup-facts.ts`](../../../packages/ai/src/actions/printed-mode-followup-facts.ts)
-kennt dieses Pflichtfeld jedoch nicht. Er verwirft damit vollständige native
-Folgequotes; die DTO-Projektion entfernt die Modusquote und
-`printedSubroutineChoiceFacts` beendet die legale Pflichtwahl mit
-`window_origin_missing`. Das ist ein Quote-/Consumerfehler, keine fehlende
-Regellegalität und keine falsch vorbereitete Choice.
+Direkte Rez-Zahlungsquotes und verschachtelte
+`CorpPrintedModeFollowupRoute.remainingRestrictedSources` verwenden denselben
+positiven Quellenvalidator
+[`corp-ice-rez-payment-source-facts.ts`](../../../packages/ai/src/actions/corp-ice-rez-payment-source-facts.ts).
+Seine geschlossene Feldliste ist gegen `keyof CorpIceRezPaymentSource`
+vollständig. `availability` bleibt als Pflichtfeld mit `corp_scored` oder
+`corp_rezzed_root` durch die produktive DTO-Grenze erhalten. Leere Quellen
+werden von der Engine nicht als verfügbare Mittel angeboten; eine automatische
+Zahlung von null bleibt in einer aktuellen Zahlungsquote ausdrücklich gültig,
+wenn frühere Quellen den Preis bereits decken.
 
-Der bestehende native Test `the real Defense owner chooses the useful Argus
-trace before preserving the following Iris` in
-`tests/maintenance-window/modal-ice/mode-valuation.native.test.ts` reproduziert
-den Fehler bereits an der ersten Argus-Moduswahl mit gewertetem Auf Abruf 656
-und vier Vorratscredits. Derselbe Fehler ist für Sanduhr unabhängig kontrolliert:
-656 regulär werten, Sanduhr auf HQ installieren und im echten Runner-Run rezzen.
-Der obligatorische Rezverbrauch lässt einen Vorratscredit übrig. Beide gültigen
-Modusquotes werden verworfen. Die manuell gewählte Überlastung beendet den Run
-regelgerecht und replaybar; bei ansonsten gleichem Zustand mit leerem Vorrat
-wählt die native KI wieder regulär unter `corp.defend_servers`.
+Die relationale Modusbindung vergleicht Identität, Definition, Verfügbarkeit,
+Leerungsfolge, automatische Zahlung und verbleibenden Betrag mit den aktuellen
+sichtbaren Quellen und ihrem CardSpec-Profil. Gewertete Quellen müssen in der
+eigenen Punktezone liegen; installierte Quellen müssen tatsächlich in einer
+Fortwurzel liegen, gerezzt und aktiv sein. Die Erschöpfungsfolge begründet
+keine Verfügbarkeit. Fehlende Pflichtfelder, gültige aber zur Quelle falsche
+Verfügbarkeitswerte sowie veraltete oder verschobene Quellen scheitern geschlossen.
+Defense behält seine bestehende Modusbewertung sowie Plan-, Step-, Routen-,
+Trace- und Executorbindung.
 
-Die Korrektur gehört an den gemeinsamen positiven Quote-Vertrag. `availability`
-wird als erforderlicher Quellenparameter validiert und gegen aktuelle
-CardSpec-Verfügbarkeit, Zone und Quellenzustand gebunden. Das Feld darf weder
-entfernt noch still ignoriert werden. Der Modusowner behält seine vorhandene
-Bewertung und Trace-/Executorbindung; Karten-ID-Ausnahmen sind unnötig.
-Regressionen benötigen beide ICE, gewertete automatische sowie installierte
-freiwillige Vorräte, vorhandene und verbrauchte Restbeträge, ungültige
-Verfügbarkeits-/Zonenbindungen sowie native Auswahl, Zahlung und Replay.
-Neue KI-Verhaltensregressionen gehören in den regulären AI-Pakettestpfad.
+Die regulär entdeckte Regression
+[`modal-rez-reserve.native.test.ts`](../../../packages/ai/src/corp/defense/modal-rez-reserve.native.test.ts)
+prüft Argus 658 und Sanduhr 705 mit gewertetem Auf Abruf 656 sowie installierter
+Reservestation 657. Sie umfasst native Installation, Wertung beziehungsweise
+Rez, Pflicht- oder freiwillige Vorratszahlung, verbleibende und tatsächlich
+erschöpfte Quellen, DTO-Erhalt, native Auswahl, Replay/StateHash und Runner-
+Sichtbarkeit. Die Argus–Trace–Iris-Linie reicht bis zum vorratsfinanzierten
+Folge-Rez und dem tatsächlichen Runende. Quellenmutationen prüfen Definition,
+Verfügbarkeit, Zone, Zustand, Leerungs-/Zahlungspolitik, Betrag und Version.
+[`corp-ice-rez-payment-source-facts.test.ts`](../../../packages/ai/src/actions/corp-ice-rez-payment-source-facts.test.ts)
+prüft beide Leser mit unabhängigen Parameterkombinationen, automatischem
+Nullbeitrag und fehlenden oder ungültigen Feldern. Die bestehenden nativen
+Modus-/Folgequote- und Rez-Zahlungsprüfungen bleiben ergänzende Consumer-Nachweise.
 
 ### Rücknahme aus dem Fort vor dem ersten Zugriff
 
