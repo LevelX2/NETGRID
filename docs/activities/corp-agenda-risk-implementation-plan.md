@@ -1,7 +1,8 @@
 # Corp-Agenden: situationsabhängiges Risiko und nutzbare Wertungsfenster
 
-Stand: 2026-12-06. Aktiver Umsetzungsplan; die beschriebenen Verhaltensänderungen
-sind noch nicht implementiert. Auftrag: konkrete Planung nach der Besprechung
+Stand: 2026-12-06. Aktiver Umsetzungsplan; die Umsetzung läuft paketweise im
+zugeordneten Arbeitsbranch, die finale lokale Integration steht noch aus.
+Auftrag: konkrete Planung nach der Besprechung
 der letzten drei menschlichen Partien und der Ein-ICE-Rush-Beispiele.
 
 ## Ziel und Abnahmebeispiel

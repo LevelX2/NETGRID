@@ -1,6 +1,6 @@
 ---
 activityId: act-2026-12-06-corp-agenda-risk-02-admission
-status: in_progress
+status: done
 kind: fix
 area: ai
 priority: high
@@ -8,14 +8,21 @@ primaryAgent: release-implementation-agent
 requiresImplementation: true
 createdAt: 2026-12-06
 startedAt: 2026-12-06
-completedAt:
+completedAt: 2026-12-06
 branch: codex/corp-agenda-risk-20261206
 claimOwner: corp-agenda-risk-20261206-root-8f1c
 releaseTarget: V1 private KI – situationsabhängiges Agenda-Risiko
 blockedBy:
   - act-2026-12-06-corp-agenda-risk-01-facts
-resultArtifacts: []
-checks: []
+resultArtifacts:
+  - packages/ai/src/corp/score/single-ice-score-admission.native.test.ts
+  - docs/architecture/ai/corp-agenda-risk-projection.md
+checks:
+  - 'Ein-ICE-Zulassung und direkte Fort-Fortsetzung: 5 Tests grün'
+  - 'AI-Typecheck grün'
+  - 'AI-Struktur und Reachability grün; null Zyklen'
+  - 'Engine-Struktur grün; null Zyklen'
+  - 'git diff --check'
 ---
 
 # P2 – Agenda-Installation nach wirksamem Schutz zulassen
@@ -61,13 +68,13 @@ konkretes Wertungsfenster öffnen, auch nahe der Runner-Siegschwelle.
 
 ## Akzeptanzkriterien
 
-- [ ] Ein bezahlbarer wirksamer Ein-ICE-Schutz mit erreichbarem Abschluss wird nativ installiert und gewertet.
-- [ ] Derselbe Fall bleibt bei erreichbarem passenden Breaker ausdrücklich exponiert; keine Schichtzählung erklärt ihn für sicher.
-- [ ] Zwei überwindbare ICE liefern keinen Schutzbeweis.
-- [ ] Fehlende Rez-/Scorefinanzierung oder technische Quote lässt keinen ungesicherten Installationskopf durch.
-- [ ] Der fachlich zu vergleichende Head erreicht den vorhandenen Planungsweg vor der Executorwahl, ohne zusätzliche Autorität oder erfundene Bereitschaft.
-- [ ] Tatsächlicher Same-Turn-Sieg und geschützter letzter Installationsklick bleiben ausführbar.
-- [ ] Plan, Step, Route, Executor, Action-ID und StateVersion sind im nativen Nachweis gebunden.
+- [x] Ein bezahlbarer wirksamer Ein-ICE-Schutz mit erreichbarem Abschluss wird nativ installiert und gewertet.
+- [x] Derselbe Fall bleibt bei erreichbarem passenden Breaker ausdrücklich exponiert; keine Schichtzählung erklärt ihn für sicher.
+- [x] Zwei überwindbare ICE liefern keinen Schutzbeweis.
+- [x] Fehlende Rez-/Scorefinanzierung oder technische Quote lässt keinen ungesicherten Installationskopf durch.
+- [x] Der fachlich zu vergleichende Head erreicht den vorhandenen Planungsweg vor der Executorwahl, ohne zusätzliche Autorität oder erfundene Bereitschaft.
+- [x] Tatsächlicher Same-Turn-Sieg und geschützter letzter Installationsklick bleiben ausführbar.
+- [x] Plan, Step, Route, Executor, Action-ID und StateVersion sind im nativen Nachweis gebunden.
 
 ## Umsetzungshinweise
 
@@ -82,4 +89,4 @@ Danach [P3](act-2026-12-06-corp-agenda-risk-03-defense-setup.md).
 
 ## Ergebnisnotiz
 
-Geplant, wartet auf P1.
+Zwei-ICE-Sperre entfernt. Schutz wird separat im nativen Agenda-Folgezustand mit vollständigen Reserven geprüft; das aktuelle Defense-Providerbudget bleibt unverändert gebunden. Ein-ICE-Wertung, unzureichende Finanzierung und real installierte Breaker gegen eine/zwei Mauern sind nativ geprüft. Offene Zentralen können weiterhin die Zugwahl bestimmen; deren Vergleich gehört zu P3/P4. Nichtnull Risiko wird hier noch nicht eigenständig freigegeben.

@@ -177,7 +177,8 @@ export type UnknownCorpFundedScoreProtectionAssessment =
         | "unsupported_mandatory_rez_cost"
         | "unsupported_variable_rez_effect"
         | "search_space_exceeded"
-        | "subset_assessment_unknown";
+        | "subset_assessment_unknown"
+        | "agenda_install_projection_unknown";
     }>;
 
 export type CorpFundedScoreProtectionAssessment =
@@ -221,6 +222,13 @@ export type CorpFundedRemoteAccessRiskNeed = Readonly<{
   }>;
   scoreReserve: CorpScoreReserve;
   baseline: CorpFundedScoreProtectionAssessment;
+  /** Conditional agenda transition; baseline above remains the current-frame
+   * contract used by Defense to price an executable preparation provider. */
+  agendaInstallProtection?: Readonly<{
+    actionId: string;
+    observedAtStateVersion: number;
+    assessment: CorpFundedScoreProtectionAssessment;
+  }>;
 }>;
 
 export function corpFundedScoreProtectionCertifiesBinding(params: {
