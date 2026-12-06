@@ -7,6 +7,7 @@ import {
 } from "@netgrid/shared";
 import { cardImplementationForDefinitionId } from "../card-implementations/registry";
 import { runnerDirectDrawProjectionPayload } from "./runner-draw-projection";
+import { onPlayDamageCost } from "./on-play-damage-cost";
 import { controllerHasInstalledUnrezzedIce } from "./installed-unrezzed-ice-condition";
 import { sourceFortHadNoSuccessfulRunLastRunnerTurn } from "../mechanics/runner-turn-run-history";
 import type { CardImplementationRuntimeDependencies } from "./card-implementation-runtime-dependency-types";
@@ -121,6 +122,8 @@ export function deterministicOnPlayResourcePayload(
     NonNullable<typeof implementation>["effects"][number],
     { kind: "damage" }
   >[];
+  const damageCost = implementation && onPlayDamageCost(implementation);
+  if (controller === "runner" && damageCost) selfDamageEffects.push(damageCost);
   for (const effect of implementation?.effects ?? []) {
     if (effect.kind === "add_bad_publicity") {
       badPublicityAdded += Math.max(0, effect.amount);
@@ -238,7 +241,12 @@ export function deterministicOnPlayResourcePayload(
       ? { cardImplementationRunEncounterIceStrengthDelta: runStrengthDelta }
       : {}),
     ...(gainCreditsAmount > 0 ? { gainCreditsAmount } : {}),
-    ...(hasDirectDraw ? { drawCardsAmount } : {}),
+    // A pure run has an exact zero draw before its continuation. This keeps
+    // source-card consumption projectable even without a credit/draw gain.
+    ...(hasDirectDraw ||
+    (controller === "runner" && effects.length === 1 && run)
+      ? { drawCardsAmount }
+      : {}),
     ...runnerDrawPayload,
     ...(badPublicityAdded > 0 ? { badPublicityAdded } : {}),
     ...(selfDamage?.damageAmount ? selfDamage : {}),

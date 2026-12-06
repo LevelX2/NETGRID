@@ -769,7 +769,18 @@ function evaluateRunnerRunTarget(
   const payoff =
     replacementPayoff ??
     payoffForTarget(params, accessServerId, accessTargetKind, economyPosture);
-  const runActionGripCost = runActionGripCardCost(params.input, projection);
+  const damageCost =
+    projection.action.payload?.unpreventableDamage === true
+      ? numberPayloadValue(projection.action, ["damageAmount"])
+      : 0;
+  if (
+    damageCost === undefined ||
+    !Number.isSafeInteger(damageCost) ||
+    damageCost < 0
+  )
+    return undefined;
+  const runActionGripCost =
+    runActionGripCardCost(params.input, projection) + damageCost;
   const projectedGripAfterRunAction = Math.max(
     0,
     (params.quotedRunnerGripCount ??

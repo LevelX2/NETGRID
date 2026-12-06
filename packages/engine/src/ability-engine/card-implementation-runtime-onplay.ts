@@ -15,6 +15,7 @@ import { selectedOnPlayBinding } from "./on-play-ability-selection";
 import { printedCostOnPlayImplementation } from "./card-implementation-runtime-shared";
 import { selectedOnPlayTagRemovalAmount } from "./card-implementation-tag-selection";
 import { bindCardEffectDrawContinuation } from "./card-effect-draw-continuation";
+import { payOnPlayDamageCost } from "./on-play-damage-cost";
 
 /**
  * Resolves a printed-cost on-play CardImplementation ability after the host has
@@ -40,8 +41,23 @@ export function executeOnPlayCardImplementationAbility(
     throw new Error(
       `Kein On-Play-Implementation-Resolver fuer ${definition.id}.`,
     );
-  if (!continuation)
+  if (!continuation) {
     assertOnPlayCardImplementationAbilityCanResolve(deps, state, ability);
+    payOnPlayDamageCost(
+      deps,
+      state,
+      legalAction,
+      definition,
+      cardId,
+      ability,
+      binding.capabilityKey,
+    );
+    if (state.winner) {
+      // The offer described an intended run; no run effect happened after flatline.
+      if (legalAction.payload) delete legalAction.payload.runnerEventRun;
+      return;
+    }
+  }
   let effectSuspended = false;
   let runnerDrawSuspended = false;
   const effectPayload =

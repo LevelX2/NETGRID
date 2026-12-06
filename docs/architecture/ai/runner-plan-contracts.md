@@ -76,6 +76,19 @@ erfüllende Überlastungsbedingung ist kein bereits verfügbarer Mehrfachzugriff
 abgeflachte Kartensignale dürfen daraus keinen sicheren unmittelbaren
 Zugriffsertrag machen. Ein normaler unbedingter Mehrfachzugriff bleibt erhalten.
 
+Ein direkter Run mit unverhinderbarem Schadenspreis gehört weiterhin dem
+Runowner; er benötigt keinen zusätzlichen Finanzierungsparent allein wegen
+seines Selbstschadens. Die LegalAction erhält Schadensmenge und
+Unverhinderbarkeit auch im KI-DTO. Die Runbewertung zieht den gespielten
+Handkartenträger und den Schaden vor ihrem Handpuffer ab; ein sicher
+tödlicher Preis sperrt diese Route. Die aktuelle Schrittprojektion bindet
+den Preis an Action, Quelle und StateVersion und vergisst nach dem zufälligen
+Schadensabwurf die Handidentitäten. Reine On-Play-Runs führen einen exakt
+bekannten Ziehwert von null, damit ihr Kartenverbrauch auch ohne Einkommen
+projizierbar bleibt. Selbstschaden als Finanzierung behält seinen bisherigen
+gebundenen Parent. Der native Run-/Flatline-Test liegt unter
+`tests/maintenance-window/through-the-sparks/ai.native.test.ts`.
+
 Die gemeinsame Runzielquote reicht das aktuelle `traceRulesProfile` an die
 bekannte ICE-Pfadanalyse weiter. Classic darf dort weder die gedruckte
 Trace-Stärke als offene Grundstärke noch bloße Runner-Credits als Link

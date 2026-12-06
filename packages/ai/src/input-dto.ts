@@ -404,6 +404,8 @@ const LEGAL_ACTION_PAYLOAD_KEYS = new Set<string>([
   "runnerInstalledMultiTrashOrdering",
   "runnerInstalledMultiTrashTargetCount",
   "damageCannotBePrevented",
+  "preventableDamage",
+  "unpreventableDamage",
   "damageRecipient",
   "damageType",
   "damageAmount",

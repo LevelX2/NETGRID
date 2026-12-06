@@ -1569,6 +1569,17 @@ export function actionButtonLabel(
   const capabilityLabel = localizedCardCapabilityActionLabel(action, locale);
   if (capabilityLabel)
     return capabilityActionRunTargetLabel(action, capabilityLabel, locale);
+  if (action.type === "play_event" && action.payload?.runnerEventRun === true)
+    return capabilityActionRunTargetLabel(
+      action,
+      localizedActionButtonLabel(
+        action,
+        locale,
+        cardPresentationsById,
+        actionCard,
+      ),
+      locale,
+    );
   if (locale !== "de")
     return localizedActionButtonLabel(
       action,
@@ -2556,6 +2567,13 @@ export function contextualCardActionLabel(
       stripActionSourcePrefix(capabilityLabel, locale),
       locale,
     );
+  if (action.type === "play_event" && action.payload?.runnerEventRun === true) {
+    const serverId = serverTargetIdForAction(action);
+    if (!serverId) throw new Error("card_action_run_target_missing");
+    return actionPresentationText(locale, "actionRunOn", {
+      server: localizedServerDisplayLabel(serverId, locale),
+    });
+  }
   if (locale !== "de")
     return localizedActionButtonLabel(
       action,

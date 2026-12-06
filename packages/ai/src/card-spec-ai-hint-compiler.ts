@@ -12048,7 +12048,7 @@ function isRecord(value: unknown): value is Record<string, unknown> {
 
 function additionalClickAmount(costs: unknown): number {
   if (!isRecord(costs) || costs.additionalClicks === undefined) return 0;
-  if (costs.additionalClicks !== 1)
+  if (costs.additionalClicks !== 0 && costs.additionalClicks !== 1)
     throw new Error("card_spec_unknown_additional_click_cost");
   return costs.additionalClicks;
 }

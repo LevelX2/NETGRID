@@ -123,6 +123,29 @@ Native Szenarien einschließlich angewandter `chooseAiAction`-Entscheidung:
 `tests/maintenance-window/emergency-mandate/`. Sichtbare Chronik aus beiden
 Spielersichten: `apps/web/app/emergency-mandate-chronicle.test.tsx`.
 
+## Netzschaden als zusätzlicher Spielpreis
+
+Der deklarative On-Play-Kostenvertrag führt
+`additionalUnpreventableNetDamage` unabhängig von `additionalClicks`.
+Der normale Spielowner bezahlt zuerst Spielaktion und Credits und bewegt
+die gespielte Karte aus der Hand. Anschließend bezahlt
+`ability-engine/on-play-damage-cost.ts` den Netzschaden über den bestehenden
+unverhinderbaren Schadensresolver, vor sämtlichen Karteneffekten.
+Die LegalAction projiziert Menge, Schadensart und Unverhinderbarkeit aus
+derselben Kostendeklaration; sie setzt keine Mindesthandgröße voraus.
+
+Die gespielte Karte kann kein Schadensopfer sein. Bei genau ausreichender
+Resthand überlebt der Runner; bei kleinerer Resthand endet das Spiel, ohne
+Runstart oder weitere Karteneffekte. Prävention und Schadensersatz öffnen
+für diesen Preis kein Fenster. Der gemeinsame Finalresolver führt Zufall,
+öffentlichen Schadensnachweis und reguläre Schadenshistorie. Eine Fortsetzung
+der On-Play-Effekte bezahlt den Preis nicht erneut. Runziel, Runlebensdauer,
+Zugriffsmodifikatoren und Root-Zugriffe bleiben bei den normalen Run- und
+Access-Ownern. Ein Runstart ohne tatsächlichen Zählerschaden überschreibt
+einen bereits aufgelösten Schadenspreis nicht mit einem leeren Aggregat.
+Die Chronik zeigt den Preis als eigenen aufgelösten Effekt neben dem
+Runbeginn, einschließlich der Quelle und tatsächlichen Schadensfolge.
+
 ## Ausführbare Strukturgrenzen
 
 `scripts/check-engine-source-structure.mjs` verlangt die sechs Damage-Kernmodule und
