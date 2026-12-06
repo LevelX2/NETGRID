@@ -6275,7 +6275,7 @@ führt keine zweite Stärkeaddition oder Nullbegrenzung. Ungerezzte und
 verdeckte ICE behalten ihre Rez-/Informationsgrenze; diese Quote behauptet
 keinen späteren Corp-Zug. Nach tatsächlichem Rez liefert der aktuelle
 Begegnungsowner die neue vollständige Quote. Die nativen Gegenfälle
-in `tests/maintenance-window/generic-runner-contracts/crosswire.native.test.ts`
+in `packages/ai/src/runner/run-window/crosswire-encounter-quotes.native.test.ts`
 prüfen Querverdrahtung 680 mit Beiträgen minus eins und minus zwei,
 vorzeichenbehaftete Nullstärke, weitere Beiträge, Schutz und Quellenbindung.
 
@@ -6570,7 +6570,7 @@ Es entstehen weder kartenspezifische Bewertung noch ein zusätzlicher Chooser.
 
 Die nativen Regressionen unter
 `tests/maintenance-window/dr-keens-diagnosis/path-quotes.native.test.ts` und
-`tests/maintenance-window/just-a-small-favor/ordered-draw-tax.native.test.ts`
+`packages/ai/src/runtime/maintenance-window-ordered-draw-tax.native.test.ts`
 prüfen gemischte ICE-Pfade in beiden Richtungen, Parameter und Abschaltung,
 Hostbeiträge, tatsächliche Run-Window-/Coverage-Köpfe, Gewinn vor/nach Draw,
 mehrere Steuerquellen, abgefangenen Gewinn und aktivierte Aufrufer. Sie
