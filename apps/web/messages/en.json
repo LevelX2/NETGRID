@@ -2296,6 +2296,7 @@
       "actionResolved": "{subject}: performed an action."
     },
     "effect": {
+      "serverRunProhibitedUntilTurnEnd": "{source}: No new runs on {server} until the end of this turn. The current run continues.",
       "icebreakerStrengthAdded": "Strength contribution from {source} to {card}: +{amount}.",
       "icebreakerStrengthEnded": "Strength contribution from {source} to {card} ends (−{amount}).",
       "redacted": "A hidden effect resolved.",

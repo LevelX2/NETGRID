@@ -943,4 +943,5 @@ export const CARD_CAPABILITY_IDS: readonly (
   [729, "printed_subroutines_trace"],
   [724, "first_runner_tag_each_turn_damage"],
   [1016, "load_credit_reserve"],
+  [1017, "access_fort_run_prohibition"],
 ];

@@ -99,7 +99,7 @@ export function serverRunStartRestrictions(
   state: GameState,
   targetServerId: Exclude<ServerId, "new_remote">,
 ): VisibleServerRunProhibitedStatus[] {
-  return serverRunStartRestrictionSources(state, targetServerId)
+  const persistent = serverRunStartRestrictionSources(state, targetServerId)
     .filter(
       ({ implementation }) =>
         implementation.condition ===
@@ -115,8 +115,70 @@ export function serverRunStartRestrictions(
       sourceCardInstanceId,
       sourceAbilityId: sourceCapabilityKey,
       sourceTitle,
-      sourceSide: "corp",
-    }));
+      sourceSide: "corp" as const,
+    })) satisfies VisibleServerRunProhibitedStatus[];
+  const turnBound = (state.turnServerRunRestrictions ?? [])
+    .filter(
+      (entry) =>
+        entry.serverId === targetServerId &&
+        entry.turnSerial === state.turnSerial,
+    )
+    .map(
+      (entry, index): VisibleServerRunProhibitedStatus => ({
+        // Never publish the instance handle of an accessed HQ/R&D card.
+        id: `server_status:${targetServerId}:turn_run_prohibited:${entry.turnSerial}:${index}`,
+        kind: "run_prohibited",
+        scope: "target_server",
+        reason: "access_prohibition_until_turn_end",
+        targetServerId,
+        sourceDefinitionId: entry.sourceDefinitionId,
+        sourceAbilityId: entry.sourceAbilityId,
+        sourceTitle: CARD_DEFINITIONS_BY_ID[entry.sourceDefinitionId]!.title,
+        sourceSide: "corp",
+      }),
+    );
+  return [...persistent, ...turnBound];
+}
+
+/** Resolved effects are independent of later source activity/location. */
+export function prohibitServerRunsUntilTurnEnd(
+  state: GameState,
+  binding: Omit<
+    NonNullable<GameState["turnServerRunRestrictions"]>[number],
+    "turnSerial"
+  >,
+): void {
+  const turnSerial = state.turnSerial;
+  if (
+    !Number.isSafeInteger(turnSerial) ||
+    turnSerial! < 0 ||
+    !state.corp.servers.some((server) => server.id === binding.serverId) ||
+    state.cardInstances[binding.sourceCardInstanceId]?.definitionId !==
+      binding.sourceDefinitionId ||
+    !binding.sourceAbilityId
+  ) {
+    throw Object.assign(
+      new Error("Run restriction requires a bound source, fort and turn."),
+      {
+        code: "turn_server_run_restriction_binding_invalid",
+        owner: "prohibitServerRunsUntilTurnEnd",
+      },
+    );
+  }
+  const entries = state.turnServerRunRestrictions ?? [];
+  if (
+    !entries.some(
+      (entry) =>
+        entry.turnSerial === turnSerial &&
+        entry.serverId === binding.serverId &&
+        entry.sourceCardInstanceId === binding.sourceCardInstanceId &&
+        entry.sourceAbilityId === binding.sourceAbilityId,
+    )
+  )
+    state.turnServerRunRestrictions = [
+      ...entries,
+      { ...binding, turnSerial: turnSerial! },
+    ];
 }
 
 export function hasFortActivitySinceCorpTurnStart(
