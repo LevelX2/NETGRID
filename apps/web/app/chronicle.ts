@@ -31,6 +31,8 @@ import {
 import { lowercaseInitial } from "../i18n/format";
 import { maintenancePaymentChronicle } from "./maintenance-payment-chronicle";
 import { chronicleTurnNarration } from "./chronicle-narration";
+import { turnStartOrderChronicleItem } from "./chronicle-turn-start-order";
+import { chronicleRandomBreakOutcome } from "./chronicle-random-break";
 import { chronicleChoiceProgressProjection } from "./chronicle-choice-progress";
 import { chronicleServerLabel as semanticServerLabel } from "./chronicle-public-location";
 import {
@@ -134,7 +136,6 @@ const SHELL_TRADERS_ID = 388;
 const SKIVVISS_ID = 276;
 const QUEST_FOR_CATTEKIN_ID = 384;
 const VACUUM_LINK_ID = 487;
-const BLINK_ID = 219;
 const INSIDE_JOB_ID = 306;
 const SOCIAL_ENGINEERING_ID = 323;
 const BALL_AND_CHAIN_ID = 434;
@@ -623,6 +624,10 @@ function formatSemanticChronicleEvent(
   const publicStackRevealDefinitionId = publicStackToGripReveal
     ? cardDefinitionIdValue(payload.publicRevealDefinitionId)
     : undefined;
+  const publicAccessRevealDefinitionId =
+    actionType === "access_card" && payload.publicRevealKind === "reveal"
+      ? cardDefinitionIdValue(payload.publicRevealDefinitionId)
+      : undefined;
   const hostedCreditsTaken = positiveIntegerValue(payload.hostedCreditsTaken);
   const hostedCreditsAdded = positiveIntegerValue(payload.hostedCreditsAdded);
   const hostedCreditAbility =
@@ -645,6 +650,7 @@ function formatSemanticChronicleEvent(
   const sourceDefinitionId = cardDefinitionIdValue(payload.sourceDefinitionId);
   const cardDefinitionId =
     publicStackRevealDefinitionId ??
+    publicAccessRevealDefinitionId ??
     cardDefinitionIdValue(payload.cardDefinitionId) ??
     sourceDefinitionId ??
     cardDefinitionIdValue(payload.targetCardDefinitionId);
@@ -897,6 +903,12 @@ function formatSemanticChronicleEvent(
     const installPlacement = stringValue(payload.installPlacement);
     if (installPlacement === "ice") titleKey = "event.corpIceInstalled";
     if (installPlacement === "root") titleKey = "event.corpRootInstalled";
+  } else if (
+    actionType === "install_card" &&
+    actor === "runner" &&
+    payload.hiddenRunnerResourceInstall === true
+  ) {
+    titleKey = "event.hiddenRunnerResourceInstalled";
   } else if (actionType === "advance_card" && actor === "corp") {
     const placement = stringValue(payload.installPlacement);
     const hiddenCard =
@@ -1086,6 +1098,7 @@ function formatSemanticChronicleEvent(
           socialEngineeringPresentation?.visibility === "public" ||
           publiclyRevealedTraceResult ||
           publicStackToGripReveal ||
+          publicAccessRevealDefinitionId !== undefined ||
           temporaryEncounterChosen ||
           temporaryEncounterDeclined
         ? "public"
@@ -3667,6 +3680,17 @@ export function formatChronicleEvent(
               context.cardPresentationsById,
             ),
           );
+        } else if (
+          actor === "runner" &&
+          payload.hiddenRunnerResourceInstall === true
+        ) {
+          category = "hidden";
+          visibility = "redacted";
+          title = phrase(
+            subject,
+            `eine verdeckte Ressource installiert${installSuffix}`,
+          );
+          chips.push("Verdeckt", "Ressource", ...(installEffect?.chips ?? []));
         } else if (actor === "corp" && (redactedKind || !cardTitle)) {
           category = "hidden";
           visibility = "redacted";
@@ -4300,49 +4324,30 @@ export function formatChronicleEvent(
         const targetIceTitle = stringValue(payload.targetIceTitle);
         const targetIceSuffix = targetIceTitle ? ` auf ${targetIceTitle}` : "";
         const endsRunAfterBreak = payload.breakerEndsRunAfterBreak === true;
-        const sourceDefinitionId = cardDefinitionIdValue(
-          payload.sourceDefinitionId,
-        );
-        const blinkDieRoll = numberValue(payload.blinkDieRoll);
-        const blinkBreakSuccess =
-          payload.blinkBreakSuccess === true
-            ? true
-            : payload.blinkBreakSuccess === false
-              ? false
-              : undefined;
-        const blinkDamageAmount = numberValue(payload.blinkDamageAmount);
-        const isBlinkBreak =
-          sourceDefinitionId === BLINK_ID ||
-          cardDefinitionId === BLINK_ID ||
-          cardTitle === "Blink";
-        if (
-          isBlinkBreak &&
-          blinkDieRoll !== undefined &&
-          blinkBreakSuccess !== undefined
-        ) {
-          const damageAmount =
-            blinkDamageAmount ?? (blinkBreakSuccess ? 0 : blinkDieRoll);
-          cardDefinitionId = BLINK_ID;
-          cardTitle = "Blink";
-          importance = blinkBreakSuccess ? "important" : "critical";
-          description = blinkBreakSuccess
-            ? `Blink würfelt eine ${blinkDieRoll}: ${subroutineLabel}${targetIceSuffix} wurde gebrochen.`
-            : `Blink würfelt eine ${blinkDieRoll}: ${subroutineLabel}${targetIceSuffix} wurde nicht gebrochen; der Runner erleidet ${damageAmount} Net Damage.`;
+        const randomBreak = chronicleRandomBreakOutcome(payload);
+        if (randomBreak) {
+          if (!cardTitle)
+            throw new Error("chronicle_random_break_source_missing");
+          const { roll, success, damageAmount } = randomBreak;
+          importance = success ? "important" : "critical";
+          description = success
+            ? `${cardTitle} würfelt eine ${roll}: ${subroutineLabel}${targetIceSuffix} wurde gebrochen.`
+            : `${cardTitle} würfelt eine ${roll}: ${subroutineLabel}${targetIceSuffix} wurde nicht gebrochen; der Runner erleidet ${damageAmount} Netzwerkschaden.`;
           chips.push(
-            "Blink",
-            `Wurf ${blinkDieRoll}`,
-            blinkBreakSuccess ? "Gebrochen" : "Nicht gebrochen",
-            ...(blinkBreakSuccess ? [] : [`${damageAmount} Net Damage`]),
+            cardTitle,
+            `Wurf ${roll}`,
+            success ? "Gebrochen" : "Nicht gebrochen",
+            ...(success ? [] : [`${damageAmount} Netzwerkschaden`]),
             ...(targetIceTitle ? [targetIceTitle] : []),
           );
-          title = blinkBreakSuccess
+          title = success
             ? phrase(
                 subject,
-                `mit Blink ${subroutineLabel}${targetIceSuffix} nach Wurf ${blinkDieRoll} gebrochen`,
+                `mit ${cardTitle} ${subroutineLabel}${targetIceSuffix} nach Wurf ${roll} gebrochen`,
               )
             : phrase(
                 subject,
-                `mit Blink ${subroutineLabel}${targetIceSuffix} nach Wurf ${blinkDieRoll} nicht gebrochen`,
+                `mit ${cardTitle} ${subroutineLabel}${targetIceSuffix} nach Wurf ${roll} nicht gebrochen; der Runner erleidet ${damageAmount} Netzwerkschaden`,
               );
           break;
         }
@@ -5676,9 +5681,40 @@ function formatSemanticChronicleEffect(
     kind === "damage" &&
     event.publicPayload.damageResolved === true &&
     (sourceExplicitlyRevealed || sourcePubliclyNamedByAccess);
-  const visibility = publiclyRevealedDamage
-    ? "public"
-    : chronicleEffectVisibility(effect, side);
+  const publiclyRevealedAccessTags =
+    kind === "add_tags" &&
+    effect.reason === "access_effect" &&
+    numberValue(event.publicPayload.tagsAdded) !== undefined &&
+    (sourceExplicitlyRevealed || sourcePubliclyNamedByAccess);
+  const visibility =
+    publiclyRevealedDamage || publiclyRevealedAccessTags
+      ? "public"
+      : chronicleEffectVisibility(effect, side);
+  if (visibility === "public" && kind === "prohibit_server_run") {
+    if (
+      sourceDefinitionId === undefined ||
+      !knownSourceTitle ||
+      !effect.serverId ||
+      effect.reason !== "until_turn_end"
+    )
+      throw new Error("chronicle_server_run_prohibition_incomplete");
+    const server = semanticServerLabel(effect.serverId, translate);
+    return {
+      id: `${event.eventId}:effect:${effect.effectId}`,
+      category: "run",
+      importance: "important",
+      visibility,
+      title: translate("effect.serverRunProhibitedUntilTurnEnd", {
+        source: knownSourceTitle,
+        server,
+      }),
+      chips: [],
+      cardDefinitionId: sourceDefinitionId,
+      cardTitle: knownSourceTitle,
+      cardDetailLines: [],
+      groupLabel: translate("group.run", { server }),
+    };
+  }
   if (visibility === "public" && kind === "start_run") {
     const server = semanticServerLabel(
       stringValue(effect.serverLabel) ?? stringValue(effect.serverId),
@@ -6056,7 +6092,7 @@ export function formatChronicleEffectItems(
         translate &&
         isAdvancementPlacementEffect(effect) &&
         (payload.advancementCounterChoiceResolved === true ||
-          payload.normalAdvanceStatus === "paid")
+          payload.normalAdvanceOutcomes !== undefined)
       ) &&
       !(
         shownRunStartServer !== undefined &&
@@ -6083,6 +6119,12 @@ export function formatChronicleEffectItems(
     translate,
   );
   if (translate) {
+    const turnStartOrderItem = turnStartOrderChronicleItem(
+      event,
+      side,
+      translate,
+      cardPresentationsById,
+    );
     const extraItems = [
       aiBoonRunStrengthChronicleItem(event, translate),
       encounterTaxChronicleItem(event, side, cardPresentationsById, translate),
@@ -6141,6 +6183,7 @@ export function formatChronicleEffectItems(
       ...(tagGainItem ? [tagGainItem] : []),
       ...effectItems,
       ...turnEndTrashItems,
+      ...(turnStartOrderItem ? [turnStartOrderItem] : []),
       ...(terminalItem ? [terminalItem] : []),
     ].map((item) => {
       const startTurnGroup = chronicleStartTurnEffectGroupFromEvent(
@@ -6841,15 +6884,24 @@ export function shouldSuppressChronicleEventItem(
   const payload = event.publicPayload ?? {};
   const actionType = stringValue(payload.actionType) ?? event.type;
   if (
-    payload.corpStartOrderSourceDefinitionIds !== undefined ||
-    payload.runnerStartOrderOpened === true ||
+    payload.corpRdReorderDrawResolved === true ||
+    payload.corpRdReorderDrawPending === true ||
+    payload.creditAccessReplacementChoiceOpened === true ||
+    payload.creditAccessReplacementDeclined === true ||
+    (payload.accessReplacement === "optional_runner_gain_credits" &&
+      payload.accessSkipped === true) ||
+    payload.traceBoostDecision !== undefined ||
+    payload.traceBoostOfferedSourceDefinitionId !== undefined ||
+    payload.hostedCreditWithdrawal !== undefined ||
     typeof payload.upgradeBuildStatus === "string" ||
     typeof payload.scoreBuildStatus === "string" ||
     payload.normalAdvanceOpenedSourceDefinitionId !== undefined ||
-    payload.normalAdvanceStatus !== undefined ||
+    payload.normalAdvanceOutcomes !== undefined ||
     payload.normalMaintenanceDrawOpenedSourceDefinitionId !== undefined ||
     payload.normalMaintenanceDrawStatus !== undefined ||
     payload.drawInstallStatus !== undefined ||
+    payload.tagTollOpenedDefinitionId !== undefined ||
+    payload.tagTollStatus !== undefined ||
     payload.corpRootToHqOpenedDefinitionId !== undefined ||
     typeof payload.corpRootToHqReturned === "boolean" ||
     typeof payload.encounterAgendaSubroutineCount === "number" ||
@@ -6891,6 +6943,9 @@ export function shouldSuppressChronicleEventItem(
       payload.rezSubtypeChosen === true ||
       payload.rezSubtypeChoiceOpened === true ||
       typeof payload.runStartExposePaid === "boolean" ||
+      typeof payload.accessRecoveryUsed === "boolean" ||
+      payload.accessRecoverySelectionStarted === true ||
+      payload.hiddenZoneAction === "archives_bottom" ||
       payload.runStartExposeChoice === true ||
       typeof payload.conditionalAccessBonusApplied === "boolean" ||
       payload.creditGainReplacement !== undefined
@@ -7419,6 +7474,17 @@ function formatChronicleEffect(
       );
       chips.push("Purge", counterLabel(effect.counterType));
       break;
+    case "prohibit_server_run":
+      if (
+        !sourceTitle ||
+        !effect.serverId ||
+        effect.reason !== "until_turn_end"
+      )
+        throw new Error("chronicle_server_run_prohibition_incomplete");
+      category = "run";
+      importance = "important";
+      title = `${sourceTitle}: Bis Zugende keine neuen Runs auf ${displayServerLabel(effect.serverId)}; der laufende Run geht weiter`;
+      break;
     case "icebreaker_strength_change":
       if (
         !sourceTitle ||
@@ -7651,6 +7717,12 @@ function formatChronicleEffect(
       importance = "important";
       title = phrase(subject, `${amount} Bad Publicity${through} erhalten`);
       chips.push(`+${amount} Bad Publicity`);
+      break;
+    case "damage_pending":
+      category = "danger";
+      importance = "important";
+      title = `${sourceTitle}: Dem Runner drohen ${amount} ${damageTypeLabel(stringValue(effect.damageType))}; das Schadensfenster ist offen.`;
+      chips.push("Schadensfenster", ...(sourceTitle ? [sourceTitle] : []));
       break;
     case "damage":
       category = "danger";
@@ -8382,6 +8454,13 @@ function chronicleItemIsStartTurnEffectFromEvent(
   event: PublicGameEvent,
   item: ChronicleItem,
 ): boolean {
+  if (item.id === `${event.eventId}:turn-start-order`)
+    return (
+      (item.actor === "corp" &&
+        event.publicPayload.corpStartOrderSourceDefinitionIds !== undefined) ||
+      (item.actor === "runner" &&
+        event.publicPayload.runnerStartOrderOpened === true)
+    );
   const effectPrefix = `${event.eventId}:effect:`;
   if (!item.id.startsWith(effectPrefix)) return false;
   return resolvedEffectsFromPayload(event.publicPayload.resolvedEffects).some(

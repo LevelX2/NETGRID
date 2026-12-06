@@ -109,7 +109,7 @@ it("does not pay without a previous turn or for offered/rejected runs", () => {
   assertReplay(initial, state);
 });
 
-it("counts multiple runs once per copy, including copies installed after the runs, and rejects stale choices", () => {
+it("automatically pays identical copies once each, including copies installed after the runs", () => {
   const f = fixture();
   const initial = structuredClone(f.state);
   let state = endTurn(f.state, "corp");
@@ -119,8 +119,39 @@ it("counts multiple runs once per copy, including copies installed after the run
   state = install(install(state, f.sources[0]!), f.sources[1]!);
   expect(state.runner.credits).toBe(credits - 2);
   state = endTurn(endTurn(state, "runner"), "corp");
-  expect(state.pendingChoice?.source).toMatch(/^runner_start.order:/);
-  expect(state.runner.credits).toBe(credits - 2);
+  expect(state.pendingChoice).toBeUndefined();
+  expect(state.runner.credits).toBe(credits);
+  expect(state.runnerTurnFlags?.runnerStartOfTurnResolvedSourceIds).toEqual(
+    expect.arrayContaining(f.sources.slice(0, 2)),
+  );
+  const payouts = state.eventLog.at(-1)?.publicPayload.resolvedEffects;
+  expect(payouts).toEqual(
+    expect.arrayContaining(
+      f.sources
+        .slice(0, 2)
+        .map((id) =>
+          expect.objectContaining({
+            kind: "gain_credits",
+            amount: 1,
+            sourceDefinitionId: CARD,
+            sourceCardInstanceId: id,
+          }),
+        ),
+    ),
+  );
+  state = JSON.parse(JSON.stringify(state)) as typeof state;
+  state = install(state, f.sources[2]!);
+  expect(state.runner.credits).toBe(credits - 1);
+  state = endTurn(endTurn(state, "runner"), "corp");
+  expect(state.runner.credits).toBe(credits - 1);
+  expect(state.pendingChoice).toBeUndefined();
+  assertReplay(initial, state);
+});
+
+it("keeps mixed sources selectable and rejects invalid and stale choices", () => {
+  const f = paidTurn([CARD, CLIENTS]);
+  let state = f.state;
+  const credits = state.runner.credits;
   const window = JSON.parse(JSON.stringify(state)) as typeof state;
   const action = offer(window, "runner", (a) => a.type === "resolve_choice");
   const invalid = applyAction(window, {
@@ -135,12 +166,9 @@ it("counts multiple runs once per copy, including copies installed after the run
   });
   expect(invalid.ok).toBe(false);
   expect(hashState(window)).toBe(hashState(state));
-  state = choose(window, "source_" + f.sources[1]);
+  state = choose(window, "source_" + f.sources[0]);
   expect(state.pendingChoice).toBeUndefined();
-  expect(state.runner.credits).toBe(credits);
-  expect(state.runnerTurnFlags?.runnerStartOfTurnResolvedSourceIds).toEqual(
-    expect.arrayContaining(f.sources.slice(0, 2)),
-  );
+  expect(state.runner.credits).toBe(credits + 2);
   const stale = applyAction(state, {
     matchId: state.matchId,
     side: "runner",
@@ -148,16 +176,22 @@ it("counts multiple runs once per copy, including copies installed after the run
     clientKnownStateVersion: window.stateVersion,
     selectedChoices: {
       choiceId: window.pendingChoice!.choiceId,
-      selectedOptionIds: ["source_" + f.sources[1]],
+      selectedOptionIds: ["source_" + f.sources[0]],
     },
   });
   expect(stale.ok).toBe(false);
-  state = install(state, f.sources[2]!);
-  expect(state.runner.credits).toBe(credits - 1);
-  state = endTurn(endTurn(state, "runner"), "corp");
-  expect(state.runner.credits).toBe(credits - 1);
-  expect(state.pendingChoice).toBeUndefined();
-  assertReplay(initial, state);
+  assertReplay(f.before, state);
+});
+
+it("automatically resolves three copies without removing mixed-source ordering", () => {
+  const f = paidTurn([CARD, CARD, CARD]);
+  expect(f.state.pendingChoice).toBeUndefined();
+  expect(
+    f.state.runnerTurnFlags?.runnerStartOfTurnResolvedSourceIds,
+  ).toHaveLength(3);
+  assertReplay(f.before, f.state);
+  const mixed = paidTurn([CARD, CARD, CLIENTS]);
+  expect(mixed.state.pendingChoice?.options).toHaveLength(3);
 });
 
 it("publishes only faceup start sources and rejects a stale ordering projection", () => {

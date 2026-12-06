@@ -8,6 +8,7 @@ import { expect, it } from "vitest";
 import de from "../messages/de.json";
 import en from "../messages/en.json";
 import fr from "../messages/fr.json";
+import { accessibleCreditMarkup } from "../test-utils/credit-markup";
 import {
   ChroniclePanel,
   chronicleContextByEventId,
@@ -268,9 +269,7 @@ const scenarios: Scenario[] = [
         eventCount: 2,
       };
     },
-    entries: 2,
-    removedPrompt: "rezSubtypeChoiceOpened",
-    parentAction: "rez_card",
+    entries: 1,
   },
   {
     name: "Module Swap, installation after memory replacement",
@@ -402,7 +401,7 @@ it.each(scenarios)(
           expect(html).not.toMatch(
             /missing|undefined|Aktion ausgeführt|Auswahl aufgelöst/,
           );
-          const text = html
+          const text = accessibleCreditMarkup(html)
             .replace(/<[^>]*>/g, "")
             .replace(/&#x27;/g, "'")
             .replace(/&quot;/g, '"')

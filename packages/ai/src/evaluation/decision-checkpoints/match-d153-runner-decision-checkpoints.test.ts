@@ -1,4 +1,9 @@
-import { applyAction, hashGameState } from "@netgrid/engine";
+import {
+  applyAction,
+  hashGameState,
+  replayEvents,
+  validateGameState,
+} from "@netgrid/engine";
 import { describe, expect, it } from "vitest";
 
 import payForEarlyRemoteAccessD7Json from "../../../../../data/scenarios/ai-decision-checkpoints/cp-d153-01-pay-for-early-remote-access-d7.json";
@@ -13,12 +18,18 @@ import buildRemoteReserveD161Json from "../../../../../data/scenarios/ai-decisio
 import liquidateForRemoteD167Json from "../../../../../data/scenarios/ai-decision-checkpoints/cp-d153-10-liquidate-for-remote-threat-d167.json";
 import cashoutForRdD179Json from "../../../../../data/scenarios/ai-decision-checkpoints/cp-d153-11-cashout-for-rd-d179.json";
 import cashoutForRdD185Json from "../../../../../data/scenarios/ai-decision-checkpoints/cp-d153-12-cashout-for-rd-d185.json";
-import { bindHistoricalRunEventCadence } from "./checkpoint-cadence-fixture.test-support";
 import type { AiDecisionCheckpointV1 } from "./checkpoint-types";
 import { runAiDecisionCheckpoint } from "./checkpoint-runner";
 import { evaluateRunnerRunTargets } from "../../runner-run-target-evaluation";
-import { buildAiDecisionInput } from "../../runtime/ai-decision-input";
+import {
+  buildAiDecisionInput,
+  selectAiDecisionSideForState,
+} from "../../runtime/ai-decision-input";
 import { chooseAiAction } from "../../ai-runtime-public-entrypoints";
+import { residentPlanPortfolioSnapshot } from "../../plans/resident-plan-portfolio-memory";
+import { optionalDamageBreakContinuationQuote } from "../../runner/run-window/run-window-encounter-budget";
+import { activeRunRootPlan } from "../../runner/run-window/run-window-origin";
+import { runnerRunRiskContractReassessment } from "../../runner/run-window/run-window-assessment";
 
 describe("match D153 Runner decision checkpoints", () => {
   it("still installs Broker when the existing empty bank is unavailable", () => {
@@ -39,14 +50,61 @@ describe("match D153 Runner decision checkpoints", () => {
     cp.expectation = structuredClone(releaseRemotePlanD131Json.expectation);
     expectCheckpointToPass(cp);
   });
-  it.each([cashoutForRdD179Json, cashoutForRdD185Json])(
-    "executes the finite bank-to-run continuation from $checkpointId with fresh Engine actions",
-    (json) => {
+  it.each([
+    {
+      label: "D179 with tight funding at the last ICE",
+      json: cashoutForRdD179Json,
+      damageOuter: false,
+      expectedHandLoss: 1,
+    },
+    {
+      label: "D185 with funded damage prevention",
+      json: cashoutForRdD185Json,
+      damageOuter: false,
+      expectedHandLoss: 0,
+    },
+    {
+      label: "controlled funding loss before the remaining known ICE",
+      json: cashoutForRdD185Json,
+      damageOuter: true,
+      expectedHandLoss: 1,
+    },
+  ])(
+    "executes the finite bank-to-access continuation: $label",
+    ({ json, damageOuter, expectedHandLoss }) => {
       const cp = fixture(json);
+      if (damageOuter) {
+        const state = cp.engine.testOnlyGameState;
+        const remote = state.corp.servers.find((s) => s.id === "r1")!;
+        remote.ice = [...remote.ice.filter((id) => id !== "ckd"), "ckd"];
+        cp.engine.stateHash = hashGameState(state);
+        // The outer damage route uses the ordinary funding admission; the
+        // hazard-free complete-run shortcut is deliberately inapplicable.
+        cp.expectation.planExecution!.requiredAssessmentEvidence = [];
+      }
       const first = runAiDecisionCheckpoint(cp);
       expect(first.ok, first.message).toBe(true);
+      const parent =
+        first.decision!.decisionDebug!.planFirstDecision!.rootPlanInstanceId;
+      expect(
+        first.decision!.decisionDebug!.planFirstDecision!.portfolio,
+      ).toContainEqual(
+        expect.objectContaining({
+          instanceId: parent,
+          moduleId: "runner.contest_remote",
+          target: { kind: "server", id: "r1" },
+        }),
+      );
       let state = structuredClone(cp.engine.testOnlyGameState);
       state.eventLog = structuredClone(cp.engine.eventPrefix);
+      let replayInitial = structuredClone(state);
+      const initial = structuredClone(state),
+        initialHash = hashGameState(state);
+      expect(
+        state.corp.servers
+          .find((s) => s.id === "r1")!
+          .ice.every((id) => state.cardInstances[id]!.rezzed),
+      ).toBe(true);
       const payout = applyAction(state, {
         matchId: state.matchId,
         side: "runner",
@@ -65,17 +123,24 @@ describe("match D153 Runner decision checkpoints", () => {
       });
       // Broker permits only one action on this source in this turn.
       expect(
-        input.legalActions.some(
-          (action) => action.source === "c29e",
-        ),
+        input.legalActions.some((action) => action.source === "c29e"),
       ).toBe(false);
+      const fundedTarget = evaluateRunnerRunTargets({ input }).find(
+        (target) => target.actionId === "rs.r1",
+      );
       expect(
-        evaluateRunnerRunTargets({ input }).find(
-          (target) => target.actionId === "rs.r1",
-        ),
+        fundedTarget,
+        JSON.stringify({
+          pass: fundedTarget?.pathPassability,
+          cost: fundedTarget?.pathCost,
+          quote: fundedTarget?.routeQuote,
+        }),
       ).toMatchObject({
         pathPassability: "reachable",
-        routeQuote: { reachability: "guaranteed_access", fundingGap: 0 },
+        routeQuote: {
+          fundingGap: 0,
+          reachability: "guaranteed_access",
+        },
       });
       const next = chooseAiAction(input);
       expect(next).toMatchObject({
@@ -83,7 +148,7 @@ describe("match D153 Runner decision checkpoints", () => {
         fallbackUsed: false,
       });
       expect(next.decisionDebug?.planFirstDecision?.rootPlanInstanceId).toBe(
-        "p1p4xezjcxov79rno40lq3f7rv",
+        parent,
       );
       const run = applyAction(state, {
         matchId: state.matchId,
@@ -92,7 +157,160 @@ describe("match D153 Runner decision checkpoints", () => {
         clientKnownStateVersion: state.stateVersion,
       });
       expect(run.ok).toBe(true);
+      if (!run.ok) throw Error(run.error.message);
+      state = run.state;
+      if (damageOuter) {
+        // Controlled current-window companion: the run was admitted with 29
+        // credits. Revalidate its existing parent at 26, with every later ICE
+        // still known. Replay starts at this explicit tightened snapshot.
+        state.runner.credits -= 3;
+        expect(validateGameState(state)).toEqual({ ok: true, errors: [] });
+        replayInitial = structuredClone(state);
+      }
+      let accessReached = false,
+        breaks = 0;
+      const actions: string[] = [];
+      const optionalFunding: { gap: number; losesKnownPath: boolean }[] = [];
+      let optionalDamageBreaks = 0;
+      for (let step = 0; step < 80 && state.run && !accessReached; step++) {
+        const selection = selectAiDecisionSideForState(state);
+        expect(
+          selection.side,
+          "error" in selection ? selection.error : undefined,
+        ).toBeDefined();
+        let actionId: string,
+          selectedChoices: ReturnType<typeof chooseAiAction>["selectedChoices"];
+        if (selection.side === "corp") {
+          const pass = selection.legalActions.find(
+            (action) => action.type === "decline_rez",
+          );
+          expect(
+            pass,
+            JSON.stringify(selection.legalActions.map((action) => action.type)),
+          ).toBeDefined();
+          actionId = pass!.actionId;
+        } else {
+          const currentInput = buildAiDecisionInput(state, "runner", {
+            difficulty: cp.difficulty,
+            profileId: cp.profileId,
+            ownDeckSnapshot: cp.deckSnapshot,
+          });
+          const decision = chooseAiAction(currentInput);
+          const origin = activeRunRootPlan(
+            residentPlanPortfolioSnapshot(currentInput),
+            currentInput,
+          );
+          for (const offer of currentInput.legalActions) {
+            const quote = optionalDamageBreakContinuationQuote(
+              currentInput,
+              offer,
+              0,
+            );
+            if (!quote) continue;
+            optionalFunding.push({
+              gap: quote.fundingGap,
+              losesKnownPath: quote.payments.some((payment) =>
+                runnerRunRiskContractReassessment(
+                  currentInput,
+                  origin,
+                  payment,
+                )?.evidenceCodes.includes(
+                  "runner_paid_encounter_loses_known_path_funding",
+                ),
+              ),
+            });
+          }
+          const selected = currentInput.legalActions.find(
+            (action) => action.actionId === decision.actionId,
+          );
+          if (
+            selected?.type === "break_subroutine" &&
+            currentInput.playerView.run?.encounteredIce?.effectiveRunQuote
+              ?.subroutines[Number(selected.payload?.subroutineIndex)]?.type ===
+              "do_damage"
+          )
+            optionalDamageBreaks++;
+          expect(decision).toMatchObject({
+            fallbackUsed: false,
+            timeoutUsed: false,
+          });
+          const trace = decision.decisionDebug!.planFirstDecision!;
+          if (trace.lane === "engine_window") {
+            // A sole mandatory movement is anchored to the actual Engine run,
+            // rather than claiming a new strategic selection. The following
+            // voluntary action must still return to the funded Remote parent.
+            expect(currentInput.legalActions).toHaveLength(1);
+            expect(trace.selectionAuthority).toBe("engine_window");
+            expect(trace.engineWindowAction).toMatchObject({
+              actionId: decision.actionId,
+              reasonCode: "engine_window_single_legal_resolution",
+            });
+            expect(currentInput.playerView.run?.runId).toBeDefined();
+            expect(trace.executionOrigin).toMatchObject({
+              rootPlanInstanceId: `run:${currentInput.playerView.run!.runId}`,
+              leafPlanInstanceId: "rules.window_resolution",
+              stateVersion: state.stateVersion,
+              timingPoint: state.timingPoint,
+            });
+          } else {
+            expect(trace.rootPlanInstanceId).toBe(parent);
+          }
+          actionId = decision.actionId!;
+          selectedChoices = decision.selectedChoices;
+        }
+        const action = selection.legalActions.find(
+          (offer) => offer.actionId === actionId,
+        )!;
+        expect(action).toBeDefined();
+        actions.push(action.type);
+        if (action.type === "break_subroutine") breaks++;
+        const applied = applyAction(state, {
+          matchId: state.matchId,
+          side: selection.side!,
+          actionId,
+          clientKnownStateVersion: state.stateVersion,
+          ...(selectedChoices ? { selectedChoices } : {}),
+        });
+        expect(
+          applied.ok,
+          JSON.stringify(applied.ok ? undefined : applied.error),
+        ).toBe(true);
+        if (!applied.ok) throw Error(applied.error.message);
+        state = applied.state;
+        expect(validateGameState(state)).toEqual({ ok: true, errors: [] });
+        accessReached = action.type === "access_card";
+      }
+      expect(accessReached, JSON.stringify(actions)).toBe(true);
+      expect(breaks).toBeGreaterThan(0);
+      expect(initial.runner.grip.length - state.runner.grip.length).toBe(
+        expectedHandLoss,
+      );
+      expect(optionalDamageBreaks).toBe(expectedHandLoss === 0 ? 1 : 0);
+      if (expectedHandLoss === 0) {
+        expect(optionalFunding).toContainEqual({
+          gap: 0,
+          losesKnownPath: false,
+        });
+      } else if (damageOuter) {
+        expect(optionalFunding).toContainEqual({
+          gap: 0,
+          losesKnownPath: true,
+        });
+      } else {
+        expect(optionalFunding).toContainEqual({
+          gap: 1,
+          losesKnownPath: false,
+        });
+      }
+      const replay = replayEvents(
+        replayInitial,
+        state.eventLog.slice(replayInitial.eventLog.length),
+      );
+      expect(replay.ok, JSON.stringify(replay.errors)).toBe(true);
+      expect(replay.actualFinalStateHash).toBe(hashGameState(state));
+      expect(hashGameState(initial)).toBe(initialHash);
     },
+    90_000,
   );
   it.each([
     [
@@ -101,7 +319,10 @@ describe("match D153 Runner decision checkpoints", () => {
     ],
     ["F02 releases saturated HQ pressure at D24", hqSaturationD24Json],
     ["F02 avoids the repeated HQ run at D32", noRepeatHqD32Json],
-    ["F02 releases the stale HQ plan at D50", releaseHqPlanD50Json],
+    [
+      "F02 re-evaluates HQ after observed hand changes at D50",
+      releaseHqPlanD50Json,
+    ],
     [
       "F03 never maps Junkyard BBS as a bank payout at D124",
       noJunkyardCashoutD124Json,
@@ -121,7 +342,7 @@ describe("match D153 Runner decision checkpoints", () => {
       buildRemoteReserveD161Json,
     ],
     [
-      "F08 directly contests the urgent remote once its exact 27-credit path is affordable",
+      "F08 directly contests the urgent remote once its exact access path is affordable",
       liquidateForRemoteD167Json,
     ],
   ])("satisfies %s", (_label, json) => {
@@ -140,11 +361,30 @@ describe("match D153 Runner decision checkpoints", () => {
           viability: "ready",
           phase: "draw_for_answer",
           target: { kind: "capability", id: "breaker_sentry" },
-          evidenceCodes: ["target:rd"],
           blockers: [],
         }),
       ]),
     );
+    const coverage = residentPlanPortfolioSnapshot(
+      result.input,
+    )!.instances.find(
+      (instance) =>
+        instance.moduleId === "runner.rig_and_coverage" &&
+        (instance.moduleState as any).gap?.targetServerId === "rd" &&
+        (instance.moduleState as any).gap?.requiredRole === "breaker_sentry",
+    );
+    expect(coverage).toMatchObject({
+      viability: "ready",
+      phase: "draw_for_answer",
+      moduleState: {
+        gap: { targetServerId: "rd", requiredRole: "breaker_sentry" },
+      },
+    });
+    expect(
+      evaluateRunnerRunTargets({ input: result.input }).find(
+        (target) => target.targetServerId === "rd",
+      ),
+    ).toMatchObject({ pathPassability: "blocked_unbreakable" });
     expect(
       result.input.legalActions.some((action) => action.type === "draw_card"),
     ).toBe(true);
@@ -170,8 +410,7 @@ describe("match D153 Runner decision checkpoints", () => {
     checkpoint.expectation = {
       acceptableActions: [
         {
-          actionId:
-            "r1.c29d.c29d.activated.441",
+          actionId: "r1.c29d.c29d.activated.441",
         },
       ],
       planExecution: {
@@ -209,14 +448,11 @@ describe("match D153 Runner decision checkpoints", () => {
 });
 
 function fixture(value: unknown): AiDecisionCheckpointV1 {
-  const checkpoint = bindHistoricalRunEventCadence(
-    structuredClone(value) as AiDecisionCheckpointV1,
-    [
-      "cp-d153-05-preserve-hq-facecheck-d61",
-      "cp-d153-10-liquidate-for-remote-threat-d167",
-      "cp-d153-12-cashout-for-rd-d185",
-    ],
-  );
+  const checkpoint = structuredClone(value) as AiDecisionCheckpointV1;
+  expect(validateGameState(checkpoint.engine.testOnlyGameState)).toEqual({
+    ok: true,
+    errors: [],
+  });
   if (
     [
       "cp-d153-11-cashout-for-rd-d179",
@@ -233,8 +469,7 @@ function fixture(value: unknown): AiDecisionCheckpointV1 {
     checkpoint.expectation = {
       acceptableActions: [
         {
-          actionId:
-            "r1.c29e.c29e.activated.440",
+          actionId: "r1.c29e.c29e.activated.440",
         },
       ],
       planExecution: {

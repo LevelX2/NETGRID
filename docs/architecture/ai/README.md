@@ -1,6 +1,6 @@
 # AI-Architektur
 
-Stand: 2026-09-11
+Stand: 2026-12-06
 
 Diese Karte führt vom aktuellen Entscheidungspfad und Planowner zu Code und
 maßgeblichem Vertrag. Implementierungsprozesse und historische Reviewstände
@@ -15,6 +15,7 @@ werden nicht als zweite Steuerungsschicht gepflegt; Git hält die Historie.
 | Was ist die reale Modul-API, wie leben Instanzen und Parent-/Need-Beziehungen? | [Gemeinsamer Planvertrag](planning-architecture.md)                                                                                                   |
 | Welche Action darf ein aktueller Step ausführen; wann ist EndTurn zulässig?    | [Planvertrag: Eingabe-/Ausgabegrenze](planning-architecture.md#5-eingabe--und-ausgabegrenze), [EndTurn](planning-architecture.md#17-endturn-vertrag)  |
 | Wie werden Zuglinien, Claims und Unsicherheit bewertet?                        | [Zug-/Kampagnenvertrag](turn-campaign-planner.md)                                                                                                     |
+| Wann genügt ein ICE für einen Agendaweg; wie wird HQ-Risiko verglichen? | [Corp-Agenda-Risikoprojektion](corp-agenda-risk-projection.md): Engine-Fakten, Defense-Bewertung, finanzierte Scorewege und vorsorgliche Sicherung vor vollständiger Scorefinanzierung |
 | Wann bleibt ein Zugcommitment bestehen, wann wird neu geplant?                 | [Revalidierung](turn-campaign-planner.md#8-revalidierung-und-neuplanung)                                                                              |
 | Welche Fachentscheidung gehört zu welchem Owner?                               | [Runner-](runner-plan-contracts.md) und [Corp-Planverträge](corp-plan-contracts.md), Codekarte unten                                                  |
 | Welche Fähigkeiten sind offen oder nur begrenzt abgenommen?                    | [Implementierungsgrenzen](planning-architecture.md#2-implementierungsstand-und-offene-grenzen), [Capability-Review](hidden-node-capability-review.md) |

@@ -1,4 +1,8 @@
-import { canStartHqUpgradeInstall, startHqUpgradeInstall } from "../install/hq-upgrade-install-sequence";
+import { gainCreditsForCardImplementation } from "../card-implementation/card-effect-credit-gain";
+import {
+  canStartHqUpgradeInstall,
+  startHqUpgradeInstall,
+} from "../install/hq-upgrade-install-sequence";
 import { parseCardDefinitionIdToken } from "../choices/card-definition-id-token";
 import * as runtimePorts from "./runtime-port-bindings";
 import { temporaryIceStrengthPulseBonus } from "../../ability-engine/temporary-ice-strength-pulse";
@@ -235,9 +239,18 @@ export function configureCardRuntimeBootstrap() {
       cards: { definitionFor },
       install: {
         canStartHqUpgradeInstall: (state, sourceId, effect) =>
-          canStartHqUpgradeInstall(runtimePorts.installCardHost(state), sourceId, effect),
+          canStartHqUpgradeInstall(
+            runtimePorts.installCardHost(state),
+            sourceId,
+            effect,
+          ),
         startHqUpgradeInstall: (state, action, sourceId, effect) =>
-          startHqUpgradeInstall(runtimePorts.installCardHost(state), action, sourceId, effect),
+          startHqUpgradeInstall(
+            runtimePorts.installCardHost(state),
+            action,
+            sourceId,
+            effect,
+          ),
         corpArchivesRootInstallOptions: (state) =>
           corpArchivesRootInstallOptions(runtimePorts.installCardHost(state)),
         validateCorpArchivesRootInstall: (state, action) => {
@@ -510,7 +523,10 @@ export function configureCardRuntimeBootstrap() {
           label: `${definitionFor(state, target.cardId).title} derezzen`,
           publicLabel: "Black ICE derezzen",
           value: "derez",
-          metadata: { cardTitle: definitionFor(state, target.cardId).title, targetCardInstanceId: target.cardId },
+          metadata: {
+            cardTitle: definitionFor(state, target.cardId).title,
+            targetCardInstanceId: target.cardId,
+          },
         },
         {
           id: "bad_publicity",
@@ -644,40 +660,7 @@ export function configureCardRuntimeBootstrap() {
         spendClick,
         spendCredits: spendCardImplementationCredits,
         syncPendingChoiceAfterRunnerCostPenaltySupport,
-        gainCredits: (state, input) => {
-          const result = applyCreditGain(state, {
-            side: input.side,
-            baseAmount: input.amount,
-            source:
-              input.kind === "temporary_grant"
-                ? {
-                    kind: "temporary_grant",
-                    sourceCardId: input.sourceCardId,
-                    sourceDefinitionId: input.sourceDefinitionId,
-                    reason: input.reason,
-                  }
-                : input.reason === "start_of_turn"
-                  ? {
-                      kind: "turn_effect",
-                      sourceCardId: input.sourceCardId,
-                      sourceDefinitionId: input.sourceDefinitionId,
-                      reason: "start_of_corp_turn",
-                    }
-                  : {
-                      kind: "card_effect",
-                      sourceCardId: input.sourceCardId,
-                      sourceDefinitionId: input.sourceDefinitionId,
-                      gainOrdinal: input.gainOrdinal,
-                      reason: input.reason,
-                    },
-            ...(input.destination ? { destination: input.destination } : {}),
-          });
-          return {
-            creditedAmount: result.creditedAmount,
-            creditsAfter: result.creditsAfter,
-            publicPayload: creditGainPublicPayload(result),
-          };
-        },
+        gainCredits: gainCreditsForCardImplementation,
       },
       actions: {
         createAction: action,
@@ -738,6 +721,17 @@ export function configureCardRuntimeBootstrap() {
           ),
         trashCorpInstalledCardsInSourceServer:
           runtimePorts.trashCorpInstalledCardsInScoredSourceServer,
+        resolveInstalledCostCleanup: (state, action, optionId) =>
+          runtimePorts.resolveFortCapacityCleanupChoice(state, action, {
+            matchId: state.matchId,
+            side: "corp",
+            actionId: action.actionId,
+            clientKnownStateVersion: state.stateVersion,
+            selectedChoices: {
+              choiceId: state.pendingChoice!.choiceId,
+              selectedOptionIds: [optionId],
+            },
+          }),
         trashCorpInstalledCardToArchives: (
           state,
           legalAction,

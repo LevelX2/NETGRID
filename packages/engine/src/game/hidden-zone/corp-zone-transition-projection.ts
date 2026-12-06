@@ -6,7 +6,7 @@ import {
   type GameState,
   type LegalAction,
 } from "@netgrid/shared";
-import { strategicPlanningGroupDrawReplacementProjection } from "../choices/strategic-planning-group-draw-choice";
+import { corpDrawCounts } from "./corp-draw-counts";
 
 export function quoteCorporateShuffleZoneTransition(
   state: GameState,
@@ -22,6 +22,7 @@ export function quoteCorporateShuffleZoneTransition(
     sourceDefinitionId,
     baseDrawCount,
     "draw_then_shuffle_one_hq_into_rd",
+    state,
   );
 }
 
@@ -35,9 +36,12 @@ export function quoteCorpOperationDrawZoneTransition(
     | "draw_then_shuffle_one_hq_into_rd"
     | "draw_then_bottom_one_hq_into_rd"
     | "purge_location_then_draw",
+  stateBeforeDraw: GameState,
 ): CorpZoneTransitionProjection {
-  const replacement = strategicPlanningGroupDrawReplacementProjection(state);
-  const grossDrawCount = baseDrawCount + replacement.extraDrawCount;
+  const { replacement, mandatory, grossDrawCount } = corpDrawCounts(
+    stateBeforeDraw,
+    baseDrawCount,
+  );
   const complete = state.corp.rd.length >= grossDrawCount;
   const sourceHqConsumptionCount = 1;
   const postDrawDispositionCount =
@@ -67,6 +71,8 @@ export function quoteCorpOperationDrawZoneTransition(
     netRdDelta,
     netRdConsumption: Math.max(0, -netRdDelta),
     visibleDrawReplacementSourceCount: replacement.sourceCount,
+    mandatoryBaseDrawCountAfter: mandatory.baseCount,
+    mandatoryVirusDrawCountAfter: mandatory.virusDrawCount,
   };
 }
 
@@ -119,10 +125,10 @@ function quoteRecycledCorpZonesThenDraw(params: {
   hqCardsRecycledBeforeDrawCount: number;
   archivesCardsRecycledBeforeDrawCount: number;
 }): CorpZoneTransitionProjection {
-  const replacement = strategicPlanningGroupDrawReplacementProjection(
+  const { replacement, mandatory, grossDrawCount } = corpDrawCounts(
     params.state,
+    params.baseDrawCount,
   );
-  const grossDrawCount = params.baseDrawCount + replacement.extraDrawCount;
   const postDrawDispositionCount = replacement.postDrawDispositionCount;
   const availableBeforeDraw =
     params.state.corp.rd.length +
@@ -160,6 +166,8 @@ function quoteRecycledCorpZonesThenDraw(params: {
     netRdDelta,
     netRdConsumption: Math.max(0, -netRdDelta),
     visibleDrawReplacementSourceCount: replacement.sourceCount,
+    mandatoryBaseDrawCountAfter: mandatory.baseCount,
+    mandatoryVirusDrawCountAfter: mandatory.virusDrawCount,
   };
 }
 
@@ -193,5 +201,9 @@ export function corpZoneTransitionProjectionPayload(
     corpZoneTransitionProjectionNetRdConsumption: quote.netRdConsumption,
     corpZoneTransitionProjectionVisibleDrawReplacementSourceCount:
       quote.visibleDrawReplacementSourceCount,
+    corpZoneTransitionProjectionMandatoryBaseDrawCountAfter:
+      quote.mandatoryBaseDrawCountAfter,
+    corpZoneTransitionProjectionMandatoryVirusDrawCountAfter:
+      quote.mandatoryVirusDrawCountAfter,
   };
 }

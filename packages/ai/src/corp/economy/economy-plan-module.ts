@@ -56,6 +56,7 @@ export function economyModule(): PlanModule {
             signal.kind === "convert_visible_card_payout" ||
             signal.kind === "prepare_immediate_operation" ||
             signal.kind === "develop_liquidity" ||
+            signal.kind === "resolve_reserve_withdrawal" ||
             signal.kind === "resolve_normal_advance_reward" ||
             signal.kind === "resolve_start_rez_choice" ||
             signal.kind === "resolve_optional_action_capacity_offer" ||
@@ -578,7 +579,8 @@ export function corpEconomyPriorityClass(
     return signal.delegatedPriorityClass ?? signal.parentPriorityClass ?? "P5";
   if (
     signal.kind === "develop_campaign" &&
-    (signal.cadence.kind === "hosted_credit_bank_cycle" ||
+    (signal.cadence.kind === "hosted_start_reserve" ||
+      signal.cadence.kind === "hosted_credit_bank_cycle" ||
       signal.cadence.kind === "hosted_credit_bank_investment")
   )
     return "P4";
@@ -586,6 +588,7 @@ export function corpEconomyPriorityClass(
   if (signal.kind === "convert_visible_card_payout") return "P4";
   if (signal.kind === "prepare_immediate_operation") return "P4";
   if (signal.kind === "develop_liquidity") return "P6";
+  if (signal.kind === "resolve_reserve_withdrawal") return "P3";
   if (signal.kind === "resolve_normal_advance_reward") return "P3";
   if (signal.kind === "resolve_start_rez_choice") return "P3";
   if (signal.kind === "resolve_optional_action_capacity_offer") return "P4";
@@ -635,6 +638,8 @@ function economyAssessmentValue(signal: CorpEconomyNeedSignal): number {
   if (signal.kind === "prepare_immediate_operation") {
     return 50 + signal.futureConversion.strategicEconomyValue * 10;
   }
+  if (signal.kind === "resolve_reserve_withdrawal")
+    return signal.reserveWithdrawal.amount * 20;
   if (signal.kind === "resolve_normal_advance_reward") return 100;
   if (signal.kind === "resolve_start_rez_choice") return 1;
   if (signal.kind === "resolve_optional_action_capacity_offer")

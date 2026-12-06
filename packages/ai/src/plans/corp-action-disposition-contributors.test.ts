@@ -627,6 +627,12 @@ describe("corp action disposition contributors", () => {
       economyProjection: { cardsDrawn: 1, netDrawPileDelta: -1 },
     } as unknown as ActionSemanticCandidate;
     const projectId = "terminal-score-project";
+    current.legalActions = [{
+      actionId: candidate.actionId, side: "corp", type: "play_operation",
+      label: "Current draw operation", source: "terminal-night-shift-source", costs: [{ clicks: 1 }],
+      targetRequirements: [], visibility: "public",
+      timingPoint: current.playerView.timingPoint, expiresAtStateVersion: current.playerView.stateVersion,
+    }];
     const parentPlanInstanceId = planInstanceIdForProposal({
       moduleId: "corp.score_agenda",
       dedupeKey: projectId,

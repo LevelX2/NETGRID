@@ -1,4 +1,7 @@
-import { isRemoteServerId } from "@netgrid/shared";
+import {
+  isRemoteServerId,
+  corpAdvancementSacrificeQuote,
+} from "@netgrid/shared";
 import { actionClickCost, actionCreditCost } from "../runtime/action-cost";
 import { requireVisibleCardDefinition } from "../runtime/visible-agenda-facts";
 import { quoteAgendaDefinitionScorePoints } from "@netgrid/engine";
@@ -26,10 +29,15 @@ import {
   type CorpScoreRecoveryPreparation,
 } from "./corp-score-recovery-quote";
 
+import { buildActionCardSemanticProfilesByDefinitionId } from "../actions/action-card-semantic-profiles";
+const SACRIFICE_SEMANTICS = buildActionCardSemanticProfilesByDefinitionId();
 const AI_HINTS_BY_CARD = createAiHintsByCard();
 
 import type { CorpScoreConversionStep } from "./corp-score-conversion-contracts";
-export type { CorpScoreConversionStep, CorpScoreConversionStepKind } from "./corp-score-conversion-contracts";
+export type {
+  CorpScoreConversionStep,
+  CorpScoreConversionStepKind,
+} from "./corp-score-conversion-contracts";
 
 export type CorpScoreConversionPath = {
   /** One exact current Economy step, before the projected score sequence. */
@@ -147,7 +155,7 @@ export function corpSameTurnScoreConversionPaths(
 ): CorpScoreConversionPath[] {
   if (input.side !== "corp") return [];
   const recoveryPreparations = corpScoreRecoveryPreparations(input);
-  return scoreTargets(input)
+  const ordinaryPaths = scoreTargets(input)
     .flatMap((target) => {
       const direct = conversionPathForTarget(input, target, fundingCandidates);
       const recovered =
@@ -162,6 +170,75 @@ export function corpSameTurnScoreConversionPaths(
       return [...(direct ? [direct] : []), ...recovered];
     })
     .sort((left, right) => comparePaths(input, left, right));
+  const quotedPaths = input.legalActions.flatMap((action) => {
+    const quote = corpAdvancementSacrificeQuote(action);
+    if (!quote || quote.stateVersion !== input.playerView.stateVersion)
+      return [];
+    const source = visibleOwnCard(input, quote.sourceCardId);
+    const semantics =
+      source?.definitionId !== undefined
+        ? SACRIFICE_SEMANTICS[source.definitionId]?.functionalEffects
+        : undefined;
+    const cost = semantics?.find(
+      (e) => e.kind === "advance_burst" && e.installedCardSacrifice,
+    )?.installedCardSacrifice;
+    if (cost?.amount !== 1 || cost.scope !== "source_fort")
+      throw Error("corp_sacrifice_cost_semantics_missing");
+    return quote.routes.flatMap((route) => {
+      const target = scoreTargets(input).find(
+        (t) =>
+          !t.installAction &&
+          t.card.instanceId === route.targetCardId &&
+          t.serverId === route.serverId,
+      );
+      if (!target) return [];
+      const steps: CorpScoreConversionStep[] = route.steps.map(
+        (step, index) => ({
+          ...step,
+          ...(index === 0 ? { actionId: action.actionId } : {}),
+          targetCardId: route.targetCardId,
+          targetServerId: route.serverId,
+          sourceOpportunityCost: step.removedInstalledCardIds.reduce(
+            (sum, id) => {
+              const card = visibleOwnCard(input, id);
+              if (!card) throw Error("corp_sacrifice_owned_card_missing");
+              // Score values an active function and existing advancement above an
+              // inactive spare. This does not claim future run safety or ICE strength.
+              return (
+                sum +
+                (card.type === "agenda"
+                  ? 10000 + (card.agendaPoints ?? 0) * 1000
+                  : 100 +
+                    (card.rezzed ? 400 : 0) +
+                    (card.advancementCounters ?? 0) * 100)
+              );
+            },
+            0,
+          ),
+          generatedClicks: 0,
+          evidence: ["score_conversion:engine_quoted_paid_sacrifice_sequence"],
+        }),
+      );
+      return [
+        completedPath(
+          input,
+          target,
+          route.advancementRequirement,
+          route.finalAdvancementCounters,
+          route.initialAdvancementCounters,
+          [...steps, scoreStep(target)],
+        ),
+      ];
+    });
+  });
+  const bestByTarget = new Map<string, CorpScoreConversionPath>();
+  for (const path of [...ordinaryPaths, ...quotedPaths].sort((a, b) =>
+    comparePaths(input, a, b),
+  )) {
+    const key = path.agendaCardId + ":" + path.targetServerId;
+    if (!bestByTarget.has(key)) bestByTarget.set(key, path);
+  }
+  return [...bestByTarget.values()];
 }
 
 export function bestCorpSameTurnScoreConversionPath(
@@ -501,14 +578,27 @@ function visitCapabilityCombinations(params: {
   initialCounters: number;
   onCandidate: (candidate: CandidatePath) => void;
 }): void {
-  const quoted = scoreNormalAdvanceCompletions(params.input,
-    params.target.card.instanceId, params.target.serverId, Math.max(0,params.remaining), params.steps);
-  const completions = quoted === undefined
-    ? [Array.from({ length: Math.max(0,params.remaining) }, () => basicAdvanceStep(params.target))]
-    : quoted;
+  const quoted = scoreNormalAdvanceCompletions(
+    params.input,
+    params.target.card.instanceId,
+    params.target.serverId,
+    Math.max(0, params.remaining),
+    params.steps,
+  );
+  const completions =
+    quoted === undefined
+      ? [
+          Array.from({ length: Math.max(0, params.remaining) }, () =>
+            basicAdvanceStep(params.target),
+          ),
+        ]
+      : quoted;
   for (const basicSteps of completions) {
-    if (basicSteps.reduce((sum,s) => sum + s.clickCost,0) > params.clicks ||
-        basicSteps.reduce((sum,s) => sum + s.creditCost,0) > params.credits) continue;
+    if (
+      basicSteps.reduce((sum, s) => sum + s.clickCost, 0) > params.clicks ||
+      basicSteps.reduce((sum, s) => sum + s.creditCost, 0) > params.credits
+    )
+      continue;
     params.onCandidate(
       completedPath(
         params.input,
@@ -706,7 +796,8 @@ function conversionCapabilities(
 ): ConversionCapability[] {
   const legalCapabilities = input.legalActions.flatMap<ConversionCapability>(
     (action) => {
-      if (action.side !== "corp") return [];
+      if (action.side !== "corp" || action.corpInstalledCardCostQuote)
+        return [];
       const capability = stringPayload(action, "scoreConversionCapability");
       if (capability === "place_advancement") {
         const eligibleTargets = stringPayload(

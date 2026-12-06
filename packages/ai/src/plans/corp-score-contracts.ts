@@ -1,6 +1,11 @@
-import { type CorpFundedRemoteAccessRiskNeed } from "../runtime/corp-funded-score-protection";
+import type {
+  CorpFundedRemoteAccessRiskNeed,
+  CorpScoreReserve,
+  KnownCorpFundedScoreProtectionAssessment,
+} from "../runtime/corp-funded-score-protection";
 import type { CorpOpeningRushDecision } from "../runtime/corp-opening-rush";
 import type { CorpTerminalAgendaDefense } from "../corp/defense/corp-terminal-agenda-defense";
+import type { CorpAgendaWindowComparison } from "../corp/score/score-agenda-window-comparison";
 
 export type CorpScorePhase =
   | "select_agenda"
@@ -13,6 +18,7 @@ export type CorpScorePhase =
   | "rez_counter_bank_for_liquidation"
   | "liquidate_counter_bank"
   | "install_agenda"
+  | "hold_safekept_agenda"
   | "convert_agenda"
   | "advance_agenda"
   | "score_agenda";
@@ -71,14 +77,17 @@ export type CorpScoreProjectSignal = {
     | "corp_last_click_score_install_deferred"
     | "corp_score_awaits_campaign_slot_release"
     | "corp_score_protection_funding_gap"
-    | "corp_near_matchpoint_remote_maturity_required"
     | "corp_last_viable_deckout_matchpoint_install"
     | "corp_engine_certified_mature_remote_score_install"
     | "corp_bounded_staged_score_install"
     | "corp_score_protection_required"
     | "corp_score_horizon_unbounded"
+    | "corp_score_credit_horizon_unknown"
     | "corp_same_turn_score_consumes_funded_defense_reserve"
     | "corp_funded_protected_score_install"
+    | "corp_comparable_contested_score_window"
+    | "corp_agenda_safekeeping"
+    | "corp_agenda_safekeeping_holds"
     | "corp_shorter_terminal_score_route_dominates"
     | "corp_winning_score_sibling_dominates"
     | "corp_ready_score_sibling_dominates_preparation"
@@ -112,6 +121,7 @@ export type CorpScoreProjectSignal = {
     replacedAdvanceActionId: string;
   };
   normalAdvanceChoice?: import("../corp/normal-advance-choice").NormalAdvanceChoiceBinding;
+  paidAdvancementChoice?: import("../corp/score/score-paid-advancement-choice").PaidAdvancementChoiceBinding;
   projectId: string;
   agendaDefinitionId?: number;
   agendaPoints: number;
@@ -123,6 +133,16 @@ export type CorpScoreProjectSignal = {
   sameTurnCloseout: boolean;
   deadlinePressure?: boolean;
   protectionNeed?: CorpFundedRemoteAccessRiskNeed;
+  agendaWindowComparison?: CorpAgendaWindowComparison;
+  /** Current, native-quoted custody; never a promise of a funded score. */
+  safekeeping?: {
+    kind: "agenda_safekeeping";
+    observedAtStateVersion: number;
+    minimumProtectionCredits: number;
+    futureScoreCredits?: number;
+    protectionReserve: CorpScoreReserve;
+    protection: KnownCorpFundedScoreProtectionAssessment;
+  };
   terminalDefense?: CorpTerminalAgendaDefense;
   /**
    * Current-state score-horizon evidence derived by cr from

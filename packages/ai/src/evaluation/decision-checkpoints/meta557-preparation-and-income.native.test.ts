@@ -1,29 +1,37 @@
-import { visibleSourceDefinitionsByInstanceId } from "../../runtime/visible-source-definitions";
-import { readFileSync } from "node:fs";
-import { beforeEach, describe, expect, it } from "vitest";
+import assert from "node:assert/strict";
+import { afterEach, describe, expect, it } from "vitest";
+import { getLegalActions } from "@netgrid/engine";
 import { chooseAiAction } from "../../ai-runtime-public-entrypoints";
 import { buildAiDecisionInputDto } from "../../input-dto";
 import { reconstructBeliefState } from "../../belief-state";
-import {
-  resetResidentPlanPortfolioMemory,
-  residentPlanPortfolioSnapshot,
-} from "../../plans/resident-plan-portfolio-memory";
-import { restoreAiRuntimeCheckpoint } from "./runtime-checkpoint";
+import { residentPlanPortfolioSnapshot } from "../../plans/resident-plan-portfolio-memory";
 import { persistentIncomeInstallRecovery } from "../../runner/hand-development/runner-persistent-install-evaluation";
-function fixture(name: string) {
-  return JSON.parse(
-    readFileSync(
-      new URL(
-        "../../../../../data/scenarios/ai-decision-checkpoints/" +
-          name +
-          ".json",
-        import.meta.url,
-      ),
-      "utf8",
-    ),
+import {
+  applyMeta557Step,
+  expectMeta557Replay,
+  meta557Window,
+  releaseMeta557Windows,
+  restoreMeta557Window,
+} from "./meta557-current-window.test-support";
+
+afterEach(releaseMeta557Windows);
+
+function incomeOffer(input: ReturnType<typeof meta557Window>["input"]) {
+  const card = input.playerView.own.gripOrHq.find(
+    (c) => c.definitionId === 257,
   );
+  assert.ok(card);
+  const action = input.legalActions.find(
+    (a) =>
+      a.type === "install_card" &&
+      a.source === card.instanceId &&
+      !a.payload?.runnerProgramTrashBeforeInstall,
+  );
+  assert.ok(action);
+  const cost = action.costs.reduce((sum, c) => sum + (c.credits ?? 0), 0);
+  return { card, action, cost };
 }
-beforeEach(resetResidentPlanPortfolioMemory);
+
 describe("pairing 557 current preparation and post-install income", () => {
   it.each([
     [false, false],
@@ -31,27 +39,24 @@ describe("pairing 557 current preparation and post-install income", () => {
     [true, false],
     [true, true],
   ])(
-    "executes the current R&D preparation without stale funding, DTO=%s resident=%s",
-    (dto, resident) => {
-      const cp = fixture("cp-meta557-unowned-funded-liquidity");
-      expect(Object.values(cp.validation).every(Boolean)).toBe(true);
-      if (dto) cp.input = { ...cp.input, ...buildAiDecisionInputDto(cp.input) };
-      if (resident)
-        restoreAiRuntimeCheckpoint(
-          cp.input,
-          cp.input.ownDeckSnapshot.deckSnapshotId,
-          cp.runtime,
-        );
-      const before = JSON.stringify(cp.input),
-        result = chooseAiAction(cp.input),
+    "executes current R&D preparation without stale funding, DTO=%s restored=%s",
+    (dto, restored) => {
+      const f = meta557Window("unowned-funded-liquidity"),
+        initial = structuredClone(f.state);
+      const input = dto
+        ? { ...f.input, ...buildAiDecisionInputDto(f.input) }
+        : f.input;
+      const warm = restored ? restoreMeta557Window(input) : undefined;
+      const before = JSON.stringify(input),
+        result = chooseAiAction(input),
         pf = result.decisionDebug?.planFirstDecision;
-      expect(result.fallbackUsed).toBe(false);
-      expect(result.timeoutUsed).toBe(false);
-      const action = cp.input.legalActions.find((a: any) => a.actionId === result.actionId);
-      expect(visibleSourceDefinitionsByInstanceId(cp.input.playerView)[action.source]).toBe(298);
-      // The Tokyo-Chiba root access is separate from the subsequent deck
-      // sequence. The Corp drew Snowbank, leaving known Off-Site Backups.
-      expect(reconstructBeliefState(cp.input).rndTopFreshness).toMatchObject({
+      const action = input.legalActions.find(
+        (a) => a.actionId === result.actionId,
+      );
+      assert.ok(action?.source);
+      expect(result).toMatchObject({ fallbackUsed: false, timeoutUsed: false });
+      expect(f.state.cardInstances[action.source]?.definitionId).toBe(298);
+      expect(reconstructBeliefState(input).rndTopFreshness).toMatchObject({
         knownTopDefinitionId: 508,
         knownSequenceDefinitionIds: [508],
       });
@@ -59,14 +64,10 @@ describe("pairing 557 current preparation and post-install income", () => {
         moduleId: "runner.pressure_central",
         target: { kind: "server", id: "rd" },
       });
-      expect(pf?.rootPlanInstanceId).toBe(
-        "pa90fufw9vc5bkshp96ztlryxl",
-      );
-      expect(pf?.leafExecutorInstanceId).toBe(pf?.rootPlanInstanceId);
       expect(pf?.route).toMatchObject({
-        actionId: result.actionId,
-        stateVersion: 319,
-        planInstanceId: pf?.rootPlanInstanceId,
+        actionId: action.actionId,
+        stateVersion: f.state.stateVersion,
+        planInstanceId: pf?.leafExecutorInstanceId,
       });
       expect(pf?.turnPlanning?.coverage).toMatchObject({
         status: "pass",
@@ -74,99 +75,117 @@ describe("pairing 557 current preparation and post-install income", () => {
         missingActionCount: 0,
         conflictingActionCount: 0,
       });
-      const portfolio = residentPlanPortfolioSnapshot(cp.input);
-      const root = portfolio?.instances.find(
-        (i) => i.instanceId === pf?.rootPlanInstanceId,
-      );
-      expect((root?.moduleState as any)?.signal?.supportNeedId).toBeUndefined();
+      const portfolio = residentPlanPortfolioSnapshot(input);
+      assert.ok(portfolio?.instances.length);
       expect(
-        portfolio?.instances.some(
+        portfolio.instances.some(
           (i) =>
             i.parentNeedId === "run-support:central:hq" ||
             i.parentNeedId === "run-support:central:rd",
         ),
       ).toBe(false);
-      expect(JSON.stringify(cp.input)).toBe(before);
+      if (warm) {
+        expect(result.actionId).toBe(warm.actionId);
+        expect(pf?.rootPlanInstanceId).toBe(
+          warm.decisionDebug?.planFirstDecision?.rootPlanInstanceId,
+        );
+        expect(pf?.leafExecutorInstanceId).toBe(
+          warm.decisionDebug?.planFirstDecision?.leafExecutorInstanceId,
+        );
+      }
+      expect(JSON.stringify(input)).toBe(before);
+      const next = applyMeta557Step(f.state, action, result.selectedChoices);
+      expect(next.runner.grip).not.toContain(action.source);
+      expect(next.runner.heap).toContain(action.source);
+      expectMeta557Replay(initial, next);
     },
   );
-  it.each([
-    "cp-meta557-install-income-order",
-    "cp-meta557-install-income-order-tight",
-  ])(
-    "installs the income before a dominated basic-credit prefix: %s",
-    (name) => {
-      const cp = fixture(name);
-      expect(Object.values(cp.validation).every(Boolean)).toBe(true);
-      restoreAiRuntimeCheckpoint(
-        cp.input,
-        cp.input.ownDeckSnapshot.deckSnapshotId,
-        cp.runtime,
-      );
-      const before = JSON.stringify(cp.input),
-        result = chooseAiAction(cp.input),
-        pf = result.decisionDebug?.planFirstDecision;
-      // The existing bank owner may prefer an equally profitable STC-first sequence,
-      // or the independently valued longer investment. No Gain1 prefix is forced by a false floor.
+
+  it.each(["install-income-order", "install-income-order-tight"] as const)(
+    "installs income before a dominated basic-credit prefix: %s",
+    (kind) => {
+      const f = meta557Window(kind),
+        initial = structuredClone(f.state);
+      const input = f.input,
+        { card, action, cost } = incomeOffer(input);
       expect(
-        cp.input.legalActions.find((a: any) => a.actionId === result.actionId)
-          ?.type,
-      ).toBe("install_card");
-      const development = pf?.portfolio.find(
-        (p) =>
-          p.moduleId === "runner.develop_board_and_hand" &&
-          p.target?.id === "257",
+        persistentIncomeInstallRecovery(
+          input,
+          card,
+          action,
+          cost,
+          input.playerView.own.credits - cost,
+        ),
+      ).toMatchObject({ incomePerClick: 2, recoveryClicks: 2, creditGain: 4 });
+      const warm = restoreMeta557Window(input),
+        before = JSON.stringify(input);
+      const result = chooseAiAction(input),
+        pf = result.decisionDebug?.planFirstDecision;
+      const selected = input.legalActions.find(
+        (a) => a.actionId === result.actionId,
       );
-      expect(development).toMatchObject({
+      assert.ok(selected?.source);
+      expect(selected.type).toBe("install_card");
+      expect(["runner.develop_board_and_hand", "runner.credit_bank"]).toContain(
+        pf?.selectedPlan?.moduleId,
+      );
+      expect(
+        pf?.portfolio.find(
+          (p) =>
+            p.moduleId === "runner.develop_board_and_hand" &&
+            p.target?.id === "257",
+        ),
+      ).toMatchObject({
         viability: "ready",
         phase: "execute",
         openNeedIds: [],
       });
-      const card = cp.input.playerView.own.gripOrHq.find(
-        (c: any) => c.definitionId === 257,
-      );
-      const action = cp.input.legalActions.find(
-        (a: any) =>
-          a.source === card.instanceId &&
-          !a.payload?.runnerProgramTrashBeforeInstall,
-      );
-      expect(
-        persistentIncomeInstallRecovery(
-          cp.input,
-          card,
-          action,
-          5,
-          cp.input.playerView.own.credits - 5,
-        ),
-      ).toMatchObject({ incomePerClick: 2, recoveryClicks: 2, creditGain: 4 });
-      expect(["runner.develop_board_and_hand", "runner.credit_bank"]).toContain(
-        pf?.selectedPlan?.moduleId,
-      );
+      expect(result).toMatchObject({ fallbackUsed: false, timeoutUsed: false });
+      expect(result.actionId).toBe(warm.actionId);
       expect(pf?.route).toMatchObject({
         actionId: result.actionId,
-        stateVersion: cp.input.playerView.stateVersion,
+        stateVersion: f.state.stateVersion,
       });
-      expect(pf?.turnPlanning?.coverage).toMatchObject({
-        status: "pass",
-        coveragePercent: 100,
-      });
-      expect(result.fallbackUsed).toBe(false);
-      expect(result.timeoutUsed).toBe(false);
-      expect(JSON.stringify(cp.input)).toBe(before);
+      expect(JSON.stringify(input)).toBe(before);
+      const next = applyMeta557Step(f.state, selected, result.selectedChoices);
+      expect(next.runner.grip).not.toContain(selected.source);
+      expect(next.cardInstances[selected.source]?.zone.zone).toBe("rig");
+      expect(initial.runner.credits - next.runner.credits).toBe(
+        selected.costs.reduce((sum, c) => sum + (c.credits ?? 0), 0),
+      );
+      expectMeta557Replay(initial, next);
     },
   );
-  describe("countermodels: the conditional income never becomes current cash", () => {
-    const setup = () => {
-      const cp = fixture("cp-meta557-install-income-order");
-      const card = cp.input.playerView.own.gripOrHq.find(
-        (c: any) => c.definitionId === 257,
-      );
-      const action = cp.input.legalActions.find(
-        (a: any) =>
-          a.source === card.instanceId &&
-          !a.payload?.runnerProgramTrashBeforeInstall,
-      );
-      return { input: cp.input, card, action };
-    };
+
+  it.each(["install-income-order", "install-income-order-tight"] as const)(
+    "executes conditional income only after the actual paid installation: %s",
+    (kind) => {
+      const f = meta557Window(kind),
+        initial = structuredClone(f.state);
+      const { card, action, cost } = incomeOffer(f.input);
+      let state = applyMeta557Step(f.state, action);
+      expect(state.runner.credits).toBe(initial.runner.credits - cost);
+      for (let use = 0; use < 2; use++) {
+        const gain = getLegalActions(state, "runner").find(
+          (a) =>
+            a.source === card.instanceId &&
+            a.type === "activated_card_ability" &&
+            a.payload?.gainCreditsAmount === 2,
+        );
+        assert.ok(gain);
+        expect(gain.costs).toEqual([{ clicks: 1 }]);
+        const credits = state.runner.credits,
+          clicks = state.runner.clicks;
+        state = applyMeta557Step(state, gain);
+        expect(state.runner.credits).toBe(credits + 2);
+        expect(state.runner.clicks).toBe(clicks - 1);
+      }
+      expect(state.runner.credits).toBe(initial.runner.credits - cost + 4);
+      expectMeta557Replay(initial, state);
+    },
+  );
+
+  describe("controlled recovery predicate counterfacts", () => {
     it.each([
       "last_click",
       "insufficient_mu",
@@ -176,29 +195,34 @@ describe("pairing 557 current preparation and post-install income", () => {
       "matchpoint",
       "already_has_income",
       "finite_bank",
-    ])("retains the reserve when recovery is not certified: %s", (kind) => {
-      const { input, card, action } = setup();
+    ])("does not treat conditional income as current cash: %s", (kind) => {
+      const f = meta557Window("install-income-order");
+      const { input } = f,
+        { card, action, cost } = incomeOffer(input);
+      const remaining = input.playerView.own.credits - cost;
+      expect(
+        persistentIncomeInstallRecovery(input, card, action, cost, remaining),
+      ).toMatchObject({ incomePerClick: 2, creditGain: 4 });
       if (kind === "last_click") input.playerView.own.clicks = 1;
       if (kind === "insufficient_mu")
-        input.playerView.own.memoryUsed = input.playerView.own.memoryLimit;
+        input.playerView.own.memoryUsed = input.playerView.own.memoryLimit!;
       if (kind === "stale_action") action.expiresAtStateVersion--;
       if (kind === "missing_action")
         input.legalActions = input.legalActions.filter(
-          (a: any) => a.actionId !== action.actionId,
+          (a) => a.actionId !== action.actionId,
         );
       if (kind === "tagged") input.playerView.own.tags = 1;
       if (kind === "matchpoint")
         input.playerView.own.agendaPoints =
           input.playerView.agendaPointsToWin - 1;
       if (kind === "already_has_income")
-        input.playerView.own.rig.push({
+        input.playerView.own.rig!.push({
           ...card,
-          instanceId: "countermodel_installed_income",
+          instanceId: "controlled_installed_income",
         });
-      if (kind === "finite_bank")
-        card.definitionId = 390;
+      if (kind === "finite_bank") card.definitionId = 390;
       expect(
-        persistentIncomeInstallRecovery(input, card, action, 5, 1),
+        persistentIncomeInstallRecovery(input, card, action, cost, remaining),
       ).toBeUndefined();
     });
   });

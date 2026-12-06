@@ -34,7 +34,7 @@ it.each(["draw", "install"] as const)(
           title:
             locale === "de" ? "Bauplan nach Maß" : "Made-to-Measure Blueprint",
         },
-        671: { title: locale === "de" ? "Vorrangrelais" : "Priority Relay" },
+        671: { title: locale === "de" ? "Helix R-4" : "Helix R-4" },
       };
       const t = createTranslator({
         locale,

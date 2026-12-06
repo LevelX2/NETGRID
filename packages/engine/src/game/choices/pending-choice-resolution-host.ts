@@ -106,6 +106,7 @@ export type PendingChoiceResolutionHost = {
     resolveDelayedInstallPlacementChoice: ResolveChoice;
   };
   run: {
+    resolveSuccessfulRunTagToll?: ResolveChoice;
     resolvePrintedSubroutineChoice?: ResolveChoice;
     resolveHqIceSwapChoice: ResolveChoice;
     resolveSecretSpendCompareChoiceInRunModule: ResolveChoice;
@@ -138,6 +139,7 @@ export type PendingChoiceResolutionHost = {
     resolveRevealRdUntilAgendaStoreInHqChoice: ResolveChoice;
   };
   cardImplementation: {
+    resolveHostedCreditWithdrawal?: ResolveChoice;
     resumePreventableTrashCostContinuation: ResumeChoice;
     resolveCardImplementationAccessPaymentChoice: ResolveChoice;
     resolveCardImplementationAdvancementDistributionChoice: ResolveChoice;

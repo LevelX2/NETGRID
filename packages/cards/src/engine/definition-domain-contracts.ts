@@ -39,7 +39,10 @@ export type CardLifecycleImplementation = {
   on_install?: readonly CardEffectImplementation[];
   on_score?: readonly CardEffectImplementation[];
   on_leave_play?: readonly CardEffectImplementation[];
-  start_of_corp_turn?: readonly CardLifecycleTriggeredAbilityImplementation[];
+  start_of_corp_turn?: readonly (CardLifecycleTriggeredAbilityImplementation & {
+    /** A single bounded take_hosted_credits effect; choose any whole amount including zero. */
+    chooseHostedCreditAmount?: true;
+  })[];
   start_of_runner_turn?: readonly CardLifecycleTriggeredAbilityImplementation[];
   end_of_runner_turn?: readonly CardLifecycleTriggeredAbilityImplementation[];
   on_runner_run_start?: readonly CardLifecycleTriggeredAbilityImplementation[];
@@ -452,7 +455,7 @@ export type CardRunnerUtilityLongtailImplementation =
 export type CardAccessHookImplementation =
   | {
       kind: "recover_other_node_or_upgrade_trashed_by_runner_during_access";
-      cost: { credits: 1; enterMaintenance: true };
+      cost: { credits: number; enterMaintenance: true };
       destination: "hq";
       visibility: "public";
     }
@@ -500,6 +503,10 @@ export type CardAccessEffectImplementation = {
 
 export type CardAccessEffectStepImplementation =
   | CardEffectImplementation
+  | {
+      kind: "prohibit_accessed_fort_runs_until_turn_end";
+      visibility: Extract<EventVisibilityClass, "hidden_info_barrier">;
+    }
   | {
       kind: "add_runner_counter";
       counterType: Extract<
@@ -566,6 +573,13 @@ export type CardAccessEffectStepImplementation =
     };
 
 export type CardSuccessfulRunFollowupImplementation =
+  | {
+      kind: "runner_pay_or_take_tags";
+      timing: "after_successful_run_before_first_access";
+      creditCost: number;
+      tags: number;
+      visibility: "public";
+    }
   | {
       kind: "corp_root_to_hq";
       timing: "after_successful_run_before_first_access";
@@ -642,7 +656,9 @@ export type CardFortRunWindowImplementation =
   | (AddressableCapabilityContract & {
       kind: "boost_other_fort_ice_at_run_start";
       timing: "run_start_before_first_approach";
-      costs: readonly [Extract<CardAbilityCostImplementation, { kind: "enter_maintenance" }>];
+      costs: readonly [
+        Extract<CardAbilityCostImplementation, { kind: "enter_maintenance" }>,
+      ];
       target: "all_other_ice_on_source_fort";
       minimumTargets: 1;
       amount: number;
@@ -1039,8 +1055,8 @@ export type CardVirusCounterImplementation = {
   iceRezCost?: {
     kind: "pay_per_counter_group_then_remove_groups";
     counterSource: "corp_purgeable_runner_virus_counter";
-    perCounters: 2;
-    creditsPerGroup: 1;
+    perCounters: number;
+    creditsPerGroup: number;
     visibility: Extract<EventVisibilityClass, "public">;
   };
   onCorpInstall?: {
@@ -1227,6 +1243,12 @@ export type CardScoredAgendaImplementation =
       kind: "shuffle_hq_archives_into_rd_then_draw";
       drawCount: 5;
       visibility: Extract<EventVisibilityClass, "hidden_info_barrier">;
+    }
+  | {
+      kind: "first_runner_tag_each_turn_damage";
+      damageType: "net";
+      amount: number;
+      visibility: Extract<EventVisibilityClass, "public">;
     }
   | {
       kind: "meat_damage_bonus";

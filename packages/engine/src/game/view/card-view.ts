@@ -1,9 +1,13 @@
-import { icebreakerStrengthModifier } from "../../ability-engine/icebreaker-strength-modifiers";
+import {
+  conditionalIcebreakerStrengthSourceIds,
+  icebreakerStrengthModifier,
+} from "../../ability-engine/icebreaker-strength-modifiers";
 import {
   encounterIceStrengthBonusFor,
   runnerIceStrengthReductionsIgnored,
 } from "../../ability-engine/encounter-ice-strength";
 import { relativeIceStrengthBonusFor } from "../../mechanics/relative-ice-strength";
+import { isInstalledRunnerCard } from "../../mechanics/maintenance-state";
 import { isRemoteServerId } from "@netgrid/shared";
 import { CARD_DEFINITIONS_BY_ID } from "../../card-definitions";
 import {
@@ -32,10 +36,12 @@ import {
 import { corpServerIdForInstalledCard } from "../payment";
 import {
   effectiveAgendaDifficulty,
+  serverDifficultyIncreaseFromRunCounters,
   icebreakerStrengthModifierFromDeclarativeCounters,
   type EffectiveAgendaDifficultyDependencies,
 } from "../../ability-engine/effective-values";
 import { applyIceCounterStrengthMinimum } from "../../ability-engine/installed-ice-counters";
+import type { RunEncounterStrengthEffect } from "@netgrid/shared";
 import { iceStrengthModifierBonusFor } from "../../ability-engine/ice-strength-modifiers";
 import { icebreakerAbilitiesForDefinition } from "../../ability-engine/icebreaker-abilities";
 import {
@@ -50,6 +56,8 @@ import { quoteStealCostForKnownAgenda } from "../../ability-engine/steal-cost-mo
 import { damagePreventionUsedThisTurn } from "../state/turn-flags-counters";
 import { activatedAbilityBindingsForDefinition } from "../../ability-engine/card-capability-binding";
 import { persistentFortCounterExposureActive } from "../mechanics/fort-counter-exposure";
+import { runnerRemembersInstalledExposure } from "./installed-exposure-memory";
+import { turnStartOrderSide } from "./turn-start-order-source";
 
 const effectiveAgendaDifficultyDeps: EffectiveAgendaDifficultyDependencies = {
   definitionFor,
@@ -119,6 +127,7 @@ function visibleKnownCardWithReferenceViewer(
 ): VisibleCard {
   const definition = definitionFor(state, id);
   const instance = mustInstance(state.cardInstances, id);
+  const orderSide = turnStartOrderSide(definition, instance);
   const concealedHiddenRunnerResource = isConcealedRunnerResource(state, id);
   const runRemainderStrengthBonus =
     definition.type === "program"
@@ -161,6 +170,13 @@ function visibleKnownCardWithReferenceViewer(
           temporaryBreakerStrengthBonusUntilEndOfTurn(state, id) +
           runRemainderStrengthBonus -
           breakerStrengthPenaltyCounterAmount(instance)
+      : undefined;
+  const conditionalStrength =
+    visibleStrength !== undefined &&
+    definition.type === "program" &&
+    isInstalledRunnerCard(state, id) &&
+    conditionalIcebreakerStrengthSourceIds(state).length > 0
+      ? icebreakerStrengthModifier(state, id)
       : undefined;
   const randomRunStrengthState = hasRunStartRandomStrength
     ? typeof runStartStrength === "number"
@@ -205,6 +221,7 @@ function visibleKnownCardWithReferenceViewer(
   return {
     instanceId: id,
     known: true,
+    ...(orderSide ? { turnStartOrderSide: orderSide } : {}),
     faceup: instance.faceup,
     title: definition.title,
     definitionId: definition.id,
@@ -265,9 +282,17 @@ function visibleKnownCardWithReferenceViewer(
     ...overadvance,
     ...(visibleStrength !== undefined ? { strength: visibleStrength } : {}),
     ...(visibleStrength !== undefined &&
-    instance.strengthModifier !== 0 &&
+    (instance.strengthModifier !== 0 || (conditionalStrength ?? 0) !== 0) &&
     state.runner.rig.programs.includes(id)
-      ? { strengthAfterEncounter: visibleStrength - instance.strengthModifier }
+      ? {
+          strengthAfterEncounter:
+            visibleStrength -
+            instance.strengthModifier -
+            (conditionalStrength ?? 0),
+        }
+      : {}),
+    ...(conditionalStrength !== undefined
+      ? { conditionalEncounterStrength: conditionalStrength }
       : {}),
     ...(visibleStrengthModifier !== undefined
       ? { strengthModifier: visibleStrengthModifier }
@@ -1327,6 +1352,8 @@ export function visibleCorpCard(
   const viewedInstalledExposeCard =
     viewer === "runner" &&
     pendingInstalledCorpExposeReviewCardIds(state).has(id);
+  const rememberedInstalledExposure =
+    viewer === "runner" && runnerRemembersInstalledExposure(state, id, area);
   const accessedInstalledRootDuringBreach =
     viewer === "runner" &&
     runnerAccessedInstalledRootDuringCurrentBreach(state, id, instance);
@@ -1344,6 +1371,7 @@ export function visibleCorpCard(
     accessedInstalledRootDuringBreach ||
     viewedApproachedIce ||
     viewedInstalledExposeCard ||
+    rememberedInstalledExposure ||
     state.corp.scoreArea.includes(id) ||
     (state.corp.archives.includes(id) && instance.faceup);
   if (!visible) {
@@ -1502,25 +1530,7 @@ function cardCounter(
   return mustInstance(state.cardInstances, cardId).counters?.[counterType] ?? 0;
 }
 
-export function serverDifficultyIncreaseFromRunCounters(
-  state: GameState,
-  agendaId: CardInstanceId,
-): number {
-  const zone = mustInstance(state.cardInstances, agendaId).zone;
-  if (zone.side !== "corp" || zone.zone !== "serverRoot" || !zone.serverId)
-    return 0;
-  return Math.max(
-    0,
-    Math.floor(
-      Math.max(
-        0,
-        Math.floor(
-          state.serverAgendaCostCountersByServer?.[zone.serverId] ?? 0,
-        ),
-      ) / 2,
-    ),
-  );
-}
+export { serverDifficultyIncreaseFromRunCounters } from "../../ability-engine/effective-values";
 
 function hostedProgramStrengthModifier(
   state: GameState,
@@ -1553,8 +1563,9 @@ function hostedProgramStrengthModifier(
 export function visibleIceEncounterStrength(
   state: GameState,
   iceId: CardInstanceId,
+  prospectiveRunEffect?: RunEncounterStrengthEffect,
 ): number {
-  return iceStrengthFor(state, iceId, true);
+  return iceStrengthFor(state, iceId, true, 0, prospectiveRunEffect);
 }
 
 /** A conditional encounter contribution uses the same pre-clamp strength sum.
@@ -1563,10 +1574,17 @@ export function visibleConditionalEncounterIceStrength(
   state: GameState,
   iceId: CardInstanceId,
   additionalStrength: number,
+  prospectiveRunEffect?: RunEncounterStrengthEffect,
 ): number {
   if (!Number.isSafeInteger(additionalStrength) || additionalStrength < 0)
     throw new Error("Invalid conditional encounter strength contribution.");
-  return iceStrengthFor(state, iceId, true, additionalStrength);
+  return iceStrengthFor(
+    state,
+    iceId,
+    true,
+    additionalStrength,
+    prospectiveRunEffect,
+  );
 }
 
 function iceStrengthFor(
@@ -1574,6 +1592,7 @@ function iceStrengthFor(
   iceId: CardInstanceId,
   assumeEncounter = false,
   additionalEncounterStrength = 0,
+  prospectiveRunEffect?: RunEncounterStrengthEffect,
 ): number {
   const definition = definitionFor(state, iceId);
   const instance = mustInstance(state.cardInstances, iceId);
@@ -1598,7 +1617,7 @@ function iceStrengthFor(
   const total =
     baseStrength +
     instance.strengthModifier +
-    iceStrengthBonusFor(state, iceId, assumeEncounter) +
+    iceStrengthBonusFor(state, iceId, assumeEncounter, prospectiveRunEffect) +
     relativeIceStrengthBonusFor(state, iceId) +
     additionalEncounterStrength +
     runEncounterBonus -
@@ -1630,6 +1649,7 @@ function iceStrengthBonusFor(
   state: GameState,
   iceId: CardInstanceId,
   assumeEncounter = false,
+  prospectiveRunEffect?: RunEncounterStrengthEffect,
 ): number {
   const iceServerId = corpServerIdForInstalledCard(state, iceId);
   let bonus = 0;
@@ -1652,6 +1672,7 @@ function iceStrengthBonusFor(
     state,
     iceId,
     assumeEncounter ? iceId : state.run?.encounteredIceId,
+    prospectiveRunEffect,
   );
   bonus += cardCounter(state, iceId, "mark");
   return bonus;

@@ -1,11 +1,13 @@
+import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { beforeEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it } from "vitest";
 import {
   applyAction,
   getLegalActions,
   getPlayerView,
   hashGameState,
   replayEvents,
+  validateGameState,
   visibleRunnerInitialProgramInstallCredits,
 } from "@netgrid/engine";
 import { chooseAiAction } from "../../ai-runtime-public-entrypoints";
@@ -16,52 +18,44 @@ import { corpInstalledIceHasFreeFullBreak } from "../../corp/defense/corp-free-f
 import { buildCorpDefenseTurnPlanningSlice } from "../../corp/defense/corp-defense-turn-planning";
 import { corpTerminalCentralRezReserveSignals } from "../../corp/defense/defense-discovery-support";
 import { corpGlobalIceSupportAssetInstallSignal } from "../../corp/defense/defense-install-discovery";
-import {
-  resetResidentPlanPortfolioMemory,
-  residentPlanPortfolioSnapshot,
-} from "../../plans/resident-plan-portfolio-memory";
+import { residentPlanPortfolioSnapshot } from "../../plans/resident-plan-portfolio-memory";
 import { buildPlanningStateIdentity } from "../../plans/turn-planning-contracts";
-import { restoreAiRuntimeCheckpoint } from "./runtime-checkpoint";
+import { buildAiDecisionInput } from "../../runtime/ai-decision-input";
+import { releaseAiMatchRuntime } from "../../runtime/match-runtime-memory";
+import { removeEverywhere } from "../../../../engine/src/test-fixtures/mechanic-smoke-fixtures";
+import { spendCorpAgendaPoints } from "../../../../engine/src/game/state/corp-agenda-point-cost";
+import { trashRunnerInstalledProgram } from "../../../../engine/src/game/state/runner-program-trash";
+import { allocateCorpCentralDefenseFromAiFacts } from "../../corp/defense/corp-central-defense-facts-adapter";
 
-function original(stem: string) {
-  const native = JSON.parse(
+const matches = new Set<string>();
+function inputFor(state: any, context: any) {
+  return buildAiDecisionInput(state, context.side, {
+    difficulty: context.difficulty,
+    profileId: context.profileId,
+    ownDeckSnapshot: context.ownDeckSnapshot,
+  });
+}
+
+function position(stem: string) {
+  const model = JSON.parse(
     readFileSync(
-      new URL(
-        "../../../../../data/scenarios/ai-decision-checkpoints/cp-meta560-" +
-          stem +
-          ".json",
-        import.meta.url,
-      ),
+      new URL("./fixtures/meta560-" + stem + ".model.json", import.meta.url),
       "utf8",
     ),
   );
-  const state = JSON.parse(
-    readFileSync(
-      new URL("./fixtures/meta560-" + stem + ".state.json", import.meta.url),
-      "utf8",
-    ),
-  );
-  expect(hashGameState(state)).toBe(native.stateHash);
-  expect(Object.values(native.validation)).toEqual(Array(9).fill(true));
-  // Retain the saved state and runtime context, but consume today's Engine
-  // projection and LegalActions rather than replaying an obsolete quote DTO.
-  native.input = {
-    ...native.input,
-    playerView: getPlayerView(state, native.input.side),
-    legalActions: getLegalActions(state, native.input.side),
-  };
-  return { native, state };
+  const { state, actorContext } = model;
+  expect(validateGameState(state)).toEqual({ ok: true, errors: [] });
+  matches.add(state.matchId);
+  const stateHash = hashGameState(state);
+  const input = inputFor(state, actorContext);
+  expect(hashGameState(state)).toBe(stateHash);
+  return { native: { input, stateHash }, state };
 }
 function choose(native: any, dto = false) {
   const input = dto
     ? { ...native.input, ...buildAiDecisionInputDto(native.input) }
     : structuredClone(native.input);
   input.planningStateIdentity = buildPlanningStateIdentity(input);
-  restoreAiRuntimeCheckpoint(
-    input,
-    input.ownDeckSnapshot.deckSnapshotId,
-    native.runtime,
-  );
   const before = JSON.stringify(input),
     result = chooseAiAction(input);
   expect(JSON.stringify(input)).toBe(before);
@@ -86,6 +80,12 @@ function candidates(input: any) {
   });
 }
 function apply(state: any, actionId: string, side: "corp" | "runner") {
+  expect(getLegalActions(state, side)).toContainEqual(
+    expect.objectContaining({
+      actionId,
+      expiresAtStateVersion: state.stateVersion,
+    }),
+  );
   const result = applyAction(state, {
     matchId: state.matchId,
     side,
@@ -94,6 +94,7 @@ function apply(state: any, actionId: string, side: "corp" | "runner") {
   });
   expect(result.ok).toBe(true);
   if (!result.ok) throw Error(JSON.stringify(result.error));
+  expect(validateGameState(result.state)).toEqual({ ok: true, errors: [] });
   const replay = replayEvents(
     state,
     result.state.eventLog.slice(state.eventLog.length),
@@ -102,12 +103,15 @@ function apply(state: any, actionId: string, side: "corp" | "runner") {
   expect(hashGameState(replay.state)).toBe(hashGameState(result.state));
   return result.state;
 }
-beforeEach(resetResidentPlanPortfolioMemory);
+afterEach(() => {
+  for (const matchId of matches) releaseAiMatchRuntime(matchId);
+  matches.clear();
+});
 describe("pairing 560: purpose-bound preparation and honest protection facts", () => {
   it.each([false, true])(
     "installs the credit source before its exact Coverage answer through DTO=%s",
     (dto) => {
-      const f = original("r1-g10-d9-installer-order"),
+      const f = position("r1-g10-d9-installer-order"),
         { input, result, portfolio } = choose(f.native, dto);
       const action = input.legalActions.find(
         (a: any) => a.actionId === result.actionId,
@@ -131,17 +135,10 @@ describe("pairing 560: purpose-bound preparation and honest protection facts", (
         actionId: action.actionId,
         savedLiquidCredits: 2,
         targetDefinitionId: 226,
-        stateVersion: 8,
+        stateVersion: f.state.stateVersion,
       });
       const installed = apply(f.state, action.actionId, "runner");
-      const nextInput = {
-        ...input,
-        ...buildAiDecisionInputDto({
-          ...input,
-          playerView: getPlayerView(installed, "runner"),
-          legalActions: getLegalActions(installed, "runner"),
-        }),
-      };
+      const nextInput = inputFor(installed, input);
       const next = chooseAiAction(nextInput);
       const answer = nextInput.legalActions.find(
         (a: any) => a.actionId === next.actionId,
@@ -171,7 +168,7 @@ describe("pairing 560: purpose-bound preparation and honest protection facts", (
   ])(
     "keeps direct Coverage without profitable safe preparation: %s",
     (variant) => {
-      const { native } = original("r1-g10-d9-installer-order"),
+      const { native } = position("r1-g10-d9-installer-order"),
         { input, portfolio } = choose(native);
       const gap = structuredClone(
         (
@@ -184,6 +181,10 @@ describe("pairing 560: purpose-bound preparation and honest protection facts", (
       );
       delete gap.preparationActionIds;
       delete gap.installCreditPreparation;
+      expect(
+        runnerCoverageInstallCreditPreparation(input, gap)
+          .installCreditPreparation,
+      ).toMatchObject({ targetDefinitionId: 226, savedLiquidCredits: 2 });
       if (variant === "last_click") input.playerView.own.clicks = 1;
       if (variant === "urgent") gap.priorityClass = "P2";
       if (variant === "conversion") gap.sameTurnRunConversion = {};
@@ -201,21 +202,17 @@ describe("pairing 560: purpose-bound preparation and honest protection facts", (
     },
   );
   it("takes initial restricted credits only from the canonical source lifecycle", () => {
-    const { native } = original("r1-g10-d9-installer-order");
+    const { native } = position("r1-g10-d9-installer-order");
     const hand = native.input.playerView.own.gripOrHq;
-    expect(
-      visibleRunnerInitialProgramInstallCredits(
-        hand.find((c: any) => c.definitionId === 287),
-      ),
-    ).toBe(2);
-    expect(
-      visibleRunnerInitialProgramInstallCredits(
-        hand.find((c: any) => c.definitionId === 226),
-      ),
-    ).toBe(0);
+    const installer = hand.find((c: any) => c.definitionId === 287);
+    const program = hand.find((c: any) => c.definitionId === 226);
+    assert.ok(installer);
+    assert.ok(program);
+    expect(visibleRunnerInitialProgramInstallCredits(installer)).toBe(2);
+    expect(visibleRunnerInitialProgramInstallCredits(program)).toBe(0);
   });
   it("retains legal staging but does not claim Glacier ready without its mandatory point", () => {
-    const { native } = original("r1-g1-d129-glacier-staging"),
+    const { native, state } = position("r1-g1-d129-glacier-staging"),
       { input, portfolio } = choose(native);
     const signals = (
       portfolio.instances.find((p) => p.moduleId === "corp.defend_servers")!
@@ -244,6 +241,7 @@ describe("pairing 560: purpose-bound preparation and honest protection facts", (
       stateIdentity: buildPlanningStateIdentity(input),
     };
     const slice = buildCorpDefenseTurnPlanningSlice(params);
+    expect(slice.lines.length).toBeGreaterThan(0);
     expect(
       slice.lines.every(
         (l) =>
@@ -252,28 +250,71 @@ describe("pairing 560: purpose-bound preparation and honest protection facts", (
             "score_remote_ice_staged_for_later_rez",
       ),
     ).toBe(true);
-    input.playerView.own.agendaPoints = 1; // Explicit funding countercase; action/quote remain the exact native head.
-    expect(
-      buildCorpDefenseTurnPlanningSlice(params).lines.every(
-        (l) => l.rezReadyAfterLine,
-      ),
-    ).toBe(true);
-    for (const a of input.legalActions)
+    // Parallel one-point position: preserve the HQ agenda and regenerate all
+    // dependent native facts before applying the same bound staging goals.
+    const fundedState = structuredClone(state);
+    const bankId = fundedState.corp.rd.find(
+      (id: string) => fundedState.cardInstances[id].definitionId === 66,
+    )!;
+    expect(bankId).toBeDefined();
+    removeEverywhere(fundedState, bankId);
+    fundedState.corp.scoreArea.push(bankId);
+    Object.assign(fundedState.cardInstances[bankId], {
+      zone: { side: "corp", zone: "scoreArea" },
+      faceup: true,
+      rezzed: true,
+    });
+    spendCorpAgendaPoints(
+      fundedState,
+      getPlayerView(fundedState, "corp").own.agendaPoints - 1,
+    );
+    expect(validateGameState(fundedState)).toEqual({ ok: true, errors: [] });
+    releaseAiMatchRuntime(input.matchId);
+    const fundedInput = inputFor(fundedState, input);
+    expect(fundedInput.playerView.own.agendaPoints).toBe(1);
+    const fundedParams = {
+      ...params,
+      input: fundedInput,
+      candidates: candidates(fundedInput),
+      stateIdentity: buildPlanningStateIdentity(fundedInput),
+    };
+    const fundedSlice = buildCorpDefenseTurnPlanningSlice(fundedParams);
+    expect(fundedSlice.lines.length).toBeGreaterThan(0);
+    expect(fundedSlice.lines.every((line) => line.rezReadyAfterLine)).toBe(
+      true,
+    );
+    for (const a of fundedInput.legalActions)
       if (a.payload?.postInstallRezQuoteComplete)
         delete a.payload.postInstallRezQuoteMandatoryAgendaPointCost;
-    expect(() => buildCorpDefenseTurnPlanningSlice(params)).toThrow();
+    expect(() => buildCorpDefenseTurnPlanningSlice(fundedParams)).toThrow();
   });
   it.each(["missing", "incomplete", "drift"])(
     "does not admit bounded score staging from a %s after-install snapshot",
     (variant) => {
-      const { native } = original("r1-g1-d129-glacier-staging");
+      const { native, state } = position("r1-g1-d129-glacier-staging");
+      const control = choose(native);
+      expect(
+        (
+          control.portfolio.instances.find(
+            (p) => p.moduleId === "corp.defend_servers",
+          )!.moduleState as any
+        ).signals.some(
+          (signal: any) => signal.kind === "score_protection_staging_install",
+        ),
+      ).toBe(true);
+      releaseAiMatchRuntime(state.matchId);
       for (const action of native.input.legalActions) {
-        if (action.type !== "install_card" || action.payload?.placement !== "ice")
+        if (
+          action.type !== "install_card" ||
+          action.payload?.placement !== "ice"
+        )
           continue;
         if (variant === "missing") {
           delete action.payload.postInstallFortRunQuoteJson;
         } else {
-          const quote = JSON.parse(action.payload.postInstallFortRunQuoteJson);
+          const serialized = action.payload.postInstallFortRunQuoteJson;
+          assert.ok(typeof serialized === "string");
+          const quote = JSON.parse(serialized);
           if (variant === "incomplete") {
             quote.complete = false;
             quote.reason = "on_install_lifecycle_projection_required";
@@ -301,7 +342,7 @@ describe("pairing 560: purpose-bound preparation and honest protection facts", (
   it.each([false, true])(
     "places global support outside its current scoring slot through DTO=%s",
     (dto) => {
-      const { native, state } = original("r1-g28-d470-masons-overwrite"),
+      const { native, state } = position("r1-g28-d470-masons-overwrite"),
         { input, result, portfolio } = choose(native, dto);
       const action = input.legalActions.find(
         (a: any) => a.actionId === result.actionId,
@@ -337,14 +378,7 @@ describe("pairing 560: purpose-bound preparation and honest protection facts", (
       ).toMatchObject({ serverId: "r1" });
       let current = apply(state, action.actionId, "corp");
       for (let i = 0; i < 3 && current.activeSide === "corp"; i++) {
-        const nextInput = {
-          ...input,
-          ...buildAiDecisionInputDto({
-            ...input,
-            playerView: getPlayerView(current, "corp"),
-            legalActions: getLegalActions(current, "corp"),
-          }),
-        };
+        const nextInput = inputFor(current, input);
         const next = chooseAiAction(nextInput);
         expect(next.fallbackUsed).toBe(false);
         current = apply(current, next.actionId!, "corp");
@@ -361,7 +395,7 @@ describe("pairing 560: purpose-bound preparation and honest protection facts", (
     },
   );
   it("removes only the certified free-break reserve and retains the independent terminal draw", () => {
-    const { native } = original("r1-g33-d209-score-before-purge"),
+    const { native, state } = position("r1-g33-d209-score-before-purge"),
       { input, result, portfolio } = choose(native);
     const defense = portfolio.instances.find(
       (p) => p.moduleId === "corp.defend_servers",
@@ -377,15 +411,33 @@ describe("pairing 560: purpose-bound preparation and honest protection facts", (
     expect(
       result.decisionDebug!.planFirstDecision!.priority?.effectiveClass,
     ).toBe("P2");
-    input.playerView.opponent.rig = input.playerView.opponent.rig.filter(
-      (c: any) => ![31, 286, 321].includes(c.definitionId),
+    const withoutFreeBreaker = structuredClone(state);
+    const removed = withoutFreeBreaker.runner.rig.programs.filter(
+      (id: string) =>
+        [31, 286, 321].includes(
+          withoutFreeBreaker.cardInstances[id].definitionId,
+        ),
     );
-    expect(corpInstalledIceHasFreeFullBreak(input, ice, "rd")).toBe(false);
+    expect(removed.length).toBeGreaterThan(0);
+    for (const id of removed)
+      trashRunnerInstalledProgram(withoutFreeBreaker, id);
+    expect(validateGameState(withoutFreeBreaker)).toEqual({
+      ok: true,
+      errors: [],
+    });
+    releaseAiMatchRuntime(input.matchId);
+    const counterInput = inputFor(withoutFreeBreaker, input);
+    const counterIce = counterInput.playerView.servers
+      .find((s) => s.id === "rd")!
+      .ice.find((card) => card.instanceId === ice.instanceId)!;
+    expect(
+      corpInstalledIceHasFreeFullBreak(counterInput, counterIce, "rd"),
+    ).toBe(false);
     expect(
       corpTerminalCentralRezReserveSignals(
-        input,
-        defense.centralAllocation,
-        candidates(input),
+        counterInput,
+        allocateCorpCentralDefenseFromAiFacts({ input: counterInput }),
+        candidates(counterInput),
       ),
     ).toContainEqual(
       expect.objectContaining({
@@ -397,11 +449,15 @@ describe("pairing 560: purpose-bound preparation and honest protection facts", (
   it.each(["stale", "target", "tax", "extra_effect", "insufficient_strength"])(
     "does not certify a free break from incomplete or costly facts: %s",
     (variant) => {
-      const { native } = original("r1-g33-d209-score-before-purge"),
+      const { native } = position("r1-g33-d209-score-before-purge"),
         input = native.input;
-      const ice = input.playerView.servers.find((s: any) => s.id === "rd")
-          .ice[1],
-        post = ice.effectivePostRezRunQuote;
+      const server = input.playerView.servers.find((s: any) => s.id === "rd");
+      assert.ok(server);
+      const ice = server.ice[1];
+      assert.ok(ice);
+      const post = ice.effectivePostRezRunQuote;
+      assert.ok(post?.complete);
+      expect(corpInstalledIceHasFreeFullBreak(input, ice, "rd")).toBe(true);
       if (variant === "stale") post.expiresAtStateVersion--;
       if (variant === "target") post.targetServerId = "hq";
       if (variant === "tax")
@@ -409,7 +465,7 @@ describe("pairing 560: purpose-bound preparation and honest protection facts", (
       if (variant === "extra_effect")
         post.effectiveRunQuote.subroutines.push({
           id: "damage",
-          type: "do_net_damage",
+          type: "do_damage",
         });
       if (variant === "insufficient_strength")
         post.effectiveRunQuote.encounterStrength = 3;

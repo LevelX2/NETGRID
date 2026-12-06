@@ -1,180 +1,237 @@
-import { visibleSourceDefinitionsByInstanceId } from "../../runtime/visible-source-definitions";
-import { readFileSync } from "node:fs";
-import { beforeEach, describe, expect, it } from "vitest";
+import assert from "node:assert/strict";
+import { afterEach, describe, expect, it } from "vitest";
+import { getPlayerView, hashGameState } from "@netgrid/engine";
 import { chooseAiAction } from "../../ai-runtime-public-entrypoints";
 import { buildAiDecisionInputDto } from "../../input-dto";
-import { resetResidentPlanPortfolioMemory } from "../../plans/resident-plan-portfolio-memory";
-import { restoreAiRuntimeCheckpoint } from "./runtime-checkpoint";
 import { corpIceInstallDefenseProfile } from "../../corp/defense/corp-defense-domain-signals";
-import { corpVisibleBoardCompanion } from "./corp-visible-board-companion.test-support";
-function fixture(name: string) {
-  return JSON.parse(
-    readFileSync(
-      new URL(
-        "../../../../../data/scenarios/ai-decision-checkpoints/" +
-          name +
-          ".json",
-        import.meta.url,
-      ),
-      "utf8",
-    ),
+import { RealEngineFixtureBuilder } from "../real-engine-fixture-builder";
+import {
+  applyMeta557Step,
+  expectMeta557Replay,
+  meta557Window,
+  releaseMeta557Windows,
+  restoreMeta557Window,
+} from "./meta557-current-window.test-support";
+
+afterEach(releaseMeta557Windows);
+
+function minotaurOffer(input: ReturnType<typeof meta557Window>["input"]) {
+  const source = input.playerView.own.gripOrHq.find(
+    (c) => c.definitionId === 89,
   );
-}
-beforeEach(resetResidentPlanPortfolioMemory);
-function decide(name: string, dto = false, resident = true) {
-  const cp = fixture(name);
-  expect(Object.values(cp.validation).every(Boolean)).toBe(true);
-  if (name === "cp-meta557-tesseract-install")
-    cp.input = corpVisibleBoardCompanion(cp.input, {
-      missingVisibility: "standard_installation",
-    }).input;
-  if (dto) cp.input = { ...cp.input, ...buildAiDecisionInputDto(cp.input) };
-  if (resident)
-    restoreAiRuntimeCheckpoint(
-      cp.input,
-      cp.input.ownDeckSnapshot.deckSnapshotId,
-      cp.runtime,
-    );
-  const before = JSON.stringify(cp.input),
-    result = chooseAiAction(cp.input),
-    pf = result.decisionDebug!.planFirstDecision!;
-  expect(result.fallbackUsed).toBe(false);
-  expect(result.timeoutUsed).toBe(false);
-  expect(pf.turnPlanning?.coverage).toMatchObject({
-    status: "pass",
-    coveragePercent: 100,
-  });
-  expect(pf.route).toMatchObject({
-    actionId: result.actionId,
-    stateVersion: cp.stateVersion,
-    planInstanceId: pf.selectedStep!.planInstanceId,
-    stepId: pf.selectedStep!.stepId,
-  });
-  expect(JSON.stringify(cp.input)).toBe(before);
-  const action = cp.input.legalActions.find(
-    (a: any) => a.actionId === result.actionId,
+  assert.ok(source);
+  const action = input.legalActions.find(
+    (a) =>
+      a.type === "install_card" &&
+      a.source === source.instanceId &&
+      a.payload?.serverId === "hq",
   );
-  expect(action?.expiresAtStateVersion).toBe(cp.stateVersion);
-  return { cp, result, pf, action };
+  assert.ok(action?.payload);
+  return { source, action };
 }
+
 describe("pairing 557 qualitative install uses actual current Engine effects", () => {
   it.each([
-    ["cp-meta557-empty-install", false, false],
-    ["cp-meta557-empty-install", false, true],
-    ["cp-meta557-empty-install", true, false],
-    ["cp-meta557-empty-install", true, true],
-    ["cp-meta557-empty-install-second-half", false, false],
-    ["cp-meta557-empty-install-second-half", false, true],
-    ["cp-meta557-empty-install-second-half", true, false],
-    ["cp-meta557-empty-install-second-half", true, true],
+    ["empty-install", false, false],
+    ["empty-install", false, true],
+    ["empty-install", true, false],
+    ["empty-install", true, true],
+    ["empty-install-second-half", false, false],
+    ["empty-install-second-half", false, true],
+    ["empty-install-second-half", true, false],
+    ["empty-install-second-half", true, true],
   ] as const)(
-    "does not admit an empty current encounter as immediate defense: %s DTO=%s resident=%s",
-    (name, dto, resident) => {
-      const { cp, pf, action } = decide(name, dto, resident);
-      for (const offer of cp.input.legalActions.filter(
-        (a: any) => a.type === "install_card" && a.payload?.placement === "ice",
-      )) {
-        const quote = JSON.parse(
-          offer.payload.postInstallEffectiveRunQuoteJson,
-        );
-        if (
+    "does not select an empty current encounter: %s DTO=%s restored=%s",
+    (kind, dto, restored) => {
+      const f = meta557Window(kind),
+        initial = structuredClone(f.state);
+      const input = dto
+        ? { ...f.input, ...buildAiDecisionInputDto(f.input) }
+        : f.input;
+      const warm = restored ? restoreMeta557Window(input) : undefined;
+      const before = JSON.stringify(input),
+        initialHash = hashGameState(initial);
+      const result = chooseAiAction(input),
+        pf = result.decisionDebug?.planFirstDecision;
+      expect(result).toMatchObject({ fallbackUsed: false, timeoutUsed: false });
+      assert.ok(pf?.selectedStep);
+      const action = input.legalActions.find(
+        (a) => a.actionId === result.actionId,
+      );
+      assert.ok(action);
+      const empty = input.legalActions.filter((a) => {
+        if (a.type !== "install_card" || a.payload?.placement !== "ice")
+          return false;
+        const encoded = a.payload.postInstallEffectiveRunQuoteJson;
+        assert.equal(typeof encoded, "string");
+        const quote = JSON.parse(encoded as string);
+        return (
           quote.subroutines.length === 0 &&
           !quote.conditionalEncounterEffects?.length
-        ) {
-          expect(action.actionId).not.toBe(offer.actionId);
-          expect(pf.dispositions).toContainEqual(
-            expect.objectContaining({
-              actionId: offer.actionId,
-              ownerModuleId: "corp.defend_servers",
-              disposition: "explicitly_nonproductive",
-            }),
-          );
-        }
+        );
+      });
+      expect(empty.length).toBeGreaterThan(0);
+      for (const offer of empty) {
+        expect(action.actionId).not.toBe(offer.actionId);
+        expect(pf.dispositions).toContainEqual(
+          expect.objectContaining({
+            actionId: offer.actionId,
+            ownerModuleId: "corp.defend_servers",
+            disposition: "explicitly_nonproductive",
+          }),
+        );
       }
+      expect(pf.turnPlanning?.coverage).toMatchObject({
+        status: "pass",
+        coveragePercent: 100,
+      });
+      expect(pf.route).toMatchObject({
+        actionId: action.actionId,
+        stateVersion: f.state.stateVersion,
+        planInstanceId: pf.selectedStep.planInstanceId,
+        stepId: pf.selectedStep.stepId,
+      });
+      if (warm) {
+        expect(result.actionId).toBe(warm.actionId);
+        expect(pf.rootPlanInstanceId).toBe(
+          warm.decisionDebug?.planFirstDecision?.rootPlanInstanceId,
+        );
+        expect(pf.leafExecutorInstanceId).toBe(
+          warm.decisionDebug?.planFirstDecision?.leafExecutorInstanceId,
+        );
+      }
+      expect(JSON.stringify(input)).toBe(before);
+      const next = applyMeta557Step(f.state, action, result.selectedChoices);
+      expect(hashGameState(initial)).toBe(initialHash);
+      expectMeta557Replay(initial, next);
     },
   );
+
   it.each(["stale", "wrong_source", "missing_quote", "malformed_quote"])(
     "does not derive a current profile from incomplete binding: %s",
     (kind) => {
-      const cp = fixture("cp-meta557-empty-install"),
-        a = cp.input.legalActions.find(
-          (a: any) =>
-            visibleSourceDefinitionsByInstanceId(cp.input.playerView)[
-              a.source
-            ] === 89 && a.payload?.serverId === "hq",
-        ),
-        c = cp.input.playerView.own.gripOrHq.find(
-          (c: any) => c.instanceId === a.source,
-        );
-      if (kind === "stale") a.expiresAtStateVersion--;
-      if (kind === "wrong_source") a.source = "other";
-      if (kind === "missing_quote")
-        delete a.payload.postInstallEffectiveRunQuoteJson;
-      if (kind === "malformed_quote")
-        a.payload.postInstallEffectiveRunQuoteJson = "{";
+      const f = meta557Window("empty-install");
+      const { source, action } = minotaurOffer(f.input);
       expect(
-        corpIceInstallDefenseProfile(cp.input, a, c, "hq"),
+        corpIceInstallDefenseProfile(f.input, action, source, "hq"),
+      ).toMatchObject({ isVisibleIce: true, hasImmediateStop: false });
+      if (kind === "stale") action.expiresAtStateVersion--;
+      if (kind === "wrong_source") action.source = "other";
+      if (kind === "missing_quote")
+        delete action.payload!.postInstallEffectiveRunQuoteJson;
+      if (kind === "malformed_quote")
+        action.payload!.postInstallEffectiveRunQuoteJson = "{";
+      expect(
+        corpIceInstallDefenseProfile(f.input, action, source, "hq"),
       ).toBeUndefined();
     },
   );
-  it("keeps explicitly quoted conditional paid stop potential for existing funding checks", () => {
-    const cp = fixture("cp-meta557-empty-install"),
-      a = cp.input.legalActions.find(
-        (a: any) =>
-          visibleSourceDefinitionsByInstanceId(cp.input.playerView)[
-            a.source
-          ] === 89 && a.payload?.serverId === "hq",
-      ),
-      c = cp.input.playerView.own.gripOrHq.find(
-        (c: any) => c.instanceId === a.source,
-      ),
-      q = JSON.parse(a.payload.postInstallEffectiveRunQuoteJson);
-    q.conditionalEncounterEffects = [
+
+  it("recognizes a controlled conditional paid stop without asserting it is funded", () => {
+    const f = meta557Window("empty-install"),
+      { source, action } = minotaurOffer(f.input);
+    expect(
+      corpIceInstallDefenseProfile(f.input, action, source, "hq")
+        ?.hasImmediateStop,
+    ).toBe(false);
+    const encoded = action.payload!.postInstallEffectiveRunQuoteJson;
+    assert.equal(typeof encoded, "string");
+    const quote = JSON.parse(encoded as string);
+    quote.conditionalEncounterEffects = [
       { kind: "corp_paid_add_end_the_run_subroutine", creditCost: 1 },
     ];
-    a.payload.postInstallEffectiveRunQuoteJson = JSON.stringify(q);
+    action.payload!.postInstallEffectiveRunQuoteJson = JSON.stringify(quote);
     expect(
-      corpIceInstallDefenseProfile(cp.input, a, c, "hq")?.hasImmediateStop,
+      corpIceInstallDefenseProfile(f.input, action, source, "hq")
+        ?.hasImmediateStop,
     ).toBe(true);
   });
-  it("keeps the real Minotaur toll supplied by Tesseract", () => {
-    const cp = fixture("cp-meta557-tesseract-install");
-    cp.input = corpVisibleBoardCompanion(cp.input, {
-      missingVisibility: "standard_installation",
-    }).input;
-    const action = cp.input.legalActions.find(
-      (offer: any) =>
-        visibleSourceDefinitionsByInstanceId(cp.input.playerView)[
-          offer.source
-        ] === 89 && offer.payload?.serverId === "hq",
-    )!;
+
+  it("retains the native Minotaur toll supplied by Tesseract after installation", () => {
+    const f = meta557Window("tesseract-install"),
+      { source, action } = minotaurOffer(f.input);
+    const encoded = action.payload!.postInstallEffectiveRunQuoteJson;
+    assert.equal(typeof encoded, "string");
+    expect(JSON.parse(encoded as string).subroutines).toContainEqual(
+      expect.objectContaining({
+        type: "end_the_run_unless_runner_pays",
+        amount: 1,
+      }),
+    );
     expect(
-      visibleSourceDefinitionsByInstanceId(cp.input.playerView)[action.source],
-    ).toBe(89);
-    expect(action.payload.serverId).toBe("hq");
+      corpIceInstallDefenseProfile(f.input, action, source, "hq"),
+    ).toMatchObject({ isVisibleIce: true, hasMeaningfulTaxOrDamage: true });
+    const next = applyMeta557Step(f.state, action);
+    expect(next.corp.servers.find((s) => s.id === "hq")?.ice).toContain(
+      source.instanceId,
+    );
+    const installed = getPlayerView(next, "corp")
+      .servers.find((s) => s.id === "hq")
+      ?.ice.find((c) => c.instanceId === source.instanceId);
+    assert.ok(installed?.effectivePostRezRunQuote?.complete);
     expect(
-      JSON.parse(action.payload.postInstallEffectiveRunQuoteJson).subroutines,
+      installed.effectivePostRezRunQuote.effectiveRunQuote.subroutines,
     ).toContainEqual(
       expect.objectContaining({
         type: "end_the_run_unless_runner_pays",
         amount: 1,
       }),
     );
-    const source = cp.input.playerView.own.gripOrHq.find(
-      (card: any) => card.instanceId === action.source,
-    )!;
-    expect(
-      corpIceInstallDefenseProfile(cp.input, action, source, "hq"),
-    ).toMatchObject({ isVisibleIce: true, hasMeaningfulTaxOrDamage: true });
+    expectMeta557Replay(f.state, next);
   });
-  it("keeps the real Mastermind stop without an outer layer", () => {
-    const { cp, pf, action } = decide("cp-meta557-hard-stop-install");
+
+  it("preserves the actual Mastermind stop without an outer layer", () => {
+    const f = meta557Window("hard-stop-install");
+    const card = f.input.playerView.own.gripOrHq.find(
+      (c) => c.definitionId === 88,
+    );
+    assert.ok(card);
+    const action = f.input.legalActions.find(
+      (a) =>
+        a.type === "install_card" &&
+        a.source === card.instanceId &&
+        a.payload?.serverId === "hq",
+    );
+    assert.ok(action);
     expect(
-      visibleSourceDefinitionsByInstanceId(cp.input.playerView)[action.source],
-    ).toBe(88);
+      corpIceInstallDefenseProfile(f.input, action, card, "hq"),
+    ).toMatchObject({ isVisibleIce: true, hasImmediateStop: true });
+    const next = applyMeta557Step(f.state, action);
+    const installed = getPlayerView(next, "corp")
+      .servers.find((s) => s.id === "hq")
+      ?.ice.find((c) => c.instanceId === card.instanceId);
+    assert.ok(installed?.effectivePostRezRunQuote?.complete);
     expect(
-      JSON.parse(action.payload.postInstallEffectiveRunQuoteJson).subroutines,
+      installed.effectivePostRezRunQuote.effectiveRunQuote.subroutines,
     ).toContainEqual(expect.objectContaining({ type: "end_the_run" }));
-    expect(pf.selectedPlan!.moduleId).toBe("corp.defend_servers");
+    expectMeta557Replay(f.state, next);
+  });
+
+  it("selects funded Mastermind protection for an actually threatened agenda", () => {
+    const f = meta557Window("hard-stop-install"),
+      builder = RealEngineFixtureBuilder.forState(f.state);
+    builder.withCorpCardInHq(408);
+    const input = f.inputFor(f.state),
+      initial = structuredClone(f.state);
+    const warm = restoreMeta557Window(input),
+      result = chooseAiAction(input);
+    const action = input.legalActions.find(
+      (a) => a.actionId === result.actionId,
+    );
+    assert.ok(action?.source);
+    expect(result).toMatchObject({ fallbackUsed: false, timeoutUsed: false });
+    expect(result.actionId).toBe(warm.actionId);
+    expect(f.state.cardInstances[action.source]?.definitionId).toBe(88);
+    const encoded = action.payload?.postInstallEffectiveRunQuoteJson;
+    assert.equal(typeof encoded, "string");
+    expect(JSON.parse(encoded as string).subroutines).toContainEqual(
+      expect.objectContaining({ type: "end_the_run" }),
+    );
+    expect(
+      result.decisionDebug?.planFirstDecision?.selectedPlan?.moduleId,
+    ).toBe("corp.defend_servers");
+    const next = applyMeta557Step(f.state, action, result.selectedChoices);
+    expect(next.cardInstances[action.source]?.zone.zone).toBe("serverIce");
+    expectMeta557Replay(initial, next);
   });
 });

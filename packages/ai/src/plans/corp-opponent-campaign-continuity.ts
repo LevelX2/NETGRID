@@ -32,6 +32,7 @@ export type CorpCampaignDescriptor = {
   targetServerId?: string;
   targetCardInstanceId?: string;
   openingRushOpportunityKey?: string;
+  agendaSafekeeping?: true;
   currentlyAdmitted: boolean;
   evidenceCode: string;
 };
@@ -48,7 +49,7 @@ export function corpCampaignDescriptors(params: {
         : undefined;
     if (
       !openingRush &&
-      (project.terminalScore ||
+      ((project.terminalScore && !project.safekeeping) ||
         project.sameTurnCloseout ||
         !project.agendaInstanceId)
     ) {
@@ -68,6 +69,7 @@ export function corpCampaignDescriptors(params: {
       rootPlanInstanceId: root.instanceId,
       originStateVersion: root.createdAtStateVersion,
       milestoneId: project.phase,
+      ...(project.safekeeping ? { agendaSafekeeping: true as const } : {}),
       ...(project.serverId && project.serverId !== "new_remote"
         ? { targetServerId: project.serverId }
         : {}),
@@ -137,11 +139,15 @@ export function reconcileCorpCampaignContinuity(params: {
       (previousIdentity !== undefined && previousIdentity !== identity)
     ) {
       throw new PlanResolutionFailure("invalid_plan_identity", {
-        side: "corp", stateVersion: params.input.playerView.stateVersion,
+        side: "corp",
+        stateVersion: params.input.playerView.stateVersion,
         timingPoint: params.input.playerView.timingPoint,
-        legalActionTypes: params.input.legalActions.map((action) => action.type),
+        legalActionTypes: params.input.legalActions.map(
+          (action) => action.type,
+        ),
         owner: "plan_registry",
-        removalCondition: "Bind every campaign reference to one canonical owner and objective before reconciliation.",
+        removalCondition:
+          "Bind every campaign reference to one canonical owner and objective before reconciliation.",
       });
     }
     identityById.set(campaign.campaignId, identity);
@@ -157,10 +163,12 @@ export function reconcileCorpCampaignContinuity(params: {
   );
   const campaignIds = [
     ...new Set([...descriptorById.keys(), ...previousById.keys()]),
-  ].sort((left, right) => compareCampaignIdentities(
-    (descriptorById.get(left) ?? previousById.get(left))!.identity,
-    (descriptorById.get(right) ?? previousById.get(right))!.identity,
-  ));
+  ].sort((left, right) =>
+    compareCampaignIdentities(
+      (descriptorById.get(left) ?? previousById.get(left))!.identity,
+      (descriptorById.get(right) ?? previousById.get(right))!.identity,
+    ),
+  );
   return campaignIds
     .map((campaignId) => {
       const descriptor = descriptorById.get(campaignId);
@@ -173,7 +181,9 @@ export function reconcileCorpCampaignContinuity(params: {
       );
     })
     .filter((campaign): campaign is ResidentCorpCampaign => campaign !== null)
-    .sort((left, right) => compareCampaignIdentities(left.identity, right.identity));
+    .sort((left, right) =>
+      compareCampaignIdentities(left.identity, right.identity),
+    );
 }
 
 /**
@@ -217,10 +227,19 @@ function reconcileCampaign(
 ): ResidentCorpCampaign | null {
   if (!descriptor && !previous) return null;
   const stateVersion = input.playerView.stateVersion;
+  // Origin preserves custody identity until this exact agenda/fort ends. Each
+  // current Score signal separately certifies holding or a funded conversion.
+  const retainedSafekeeping =
+    previous?.origin.agendaSafekeeping === true &&
+    previous.origin.targetCardInstanceId === descriptor?.targetCardInstanceId &&
+    previous.origin.targetServerId === descriptor?.targetServerId;
   const origin = descriptor
     ? {
         rootPlanInstanceId: descriptor.rootPlanInstanceId,
         moduleId: descriptor.moduleId,
+        ...(descriptor.agendaSafekeeping || retainedSafekeeping
+          ? { agendaSafekeeping: true as const }
+          : {}),
         ...(descriptor.targetServerId
           ? { targetServerId: descriptor.targetServerId }
           : {}),

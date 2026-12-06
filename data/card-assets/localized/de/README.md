@@ -1,6 +1,6 @@
 # Deutsche Kartenbilder
 
-Stand: 03.12.2026
+Stand: 06.12.2026
 
 Der Bestand umfasst alle 33 Originalset-Agenden, alle 26 Originalset-Upgrades,
 alle 106 ICE aus Originalset (60), Proteus (35) und Classic (11),
@@ -14,6 +14,22 @@ Die [Corporation-Bildübersicht](../../../../docs/ui-designsets/corporation-de/R
 führt die 32 ergänzten Karten sowie die vergrößerbaren Galerien.
 Die Kartenbilder sind reine Anzeigequellen; CardSpecs und Rules Engine führen
 Regelidentität und Mechanik. Die Printing-ID bindet die Bilddatei.
+
+Alle 47 Agenden besitzen zusätzlich englische Vollkarten mit denselben
+Illustrationen und Rahmen. Die deutschen Vollbilder bleiben erhalten.
+[Vergleichsgalerie und Satzvertrag](../../../../docs/ui-designsets/corporation-agendas/README.md)
+führen den englischen Bestand und die gemeinsame Quellenbindung. Das deutsche
+Quellmanifest führt die aktuellen Bildprüfsummen und Erzeugungsbeschreibungen.
+
+Auch alle 44 Upgrades besitzen englische Vollkarten mit denselben Illustrationen
+und Rahmen. Die [englische Upgrade-Übersicht](../../../../docs/ui-designsets/corporation-upgrades/README.md)
+führt Vergleichsgalerie, Regionssatz und Quellenbindung. Deutsche Texte,
+Werte und Vollbilder bleiben erhalten.
+
+Alle 38 Operations besitzen ebenfalls englische Vollkarten. Die
+[englische Operations-Übersicht](../../../../docs/ui-designsets/corporation-operations/README.md)
+führt Vergleichsgalerie, vollständige Texte, Kostenmodelle und Quellenbindung.
+Damit sind sämtliche 291 Corporation-Karten der alten Sets zweisprachig.
 
 ## Geprüfte Fassungen im gemeinsamen Agenda-Rahmen
 
@@ -70,6 +86,11 @@ eine zusätzliche Aktion; das Limit gilt einmal pro Zug und nur im eigenen Zug.
 Konzernputsch lädt beim Werten 15 Credits. Eine Aktion entnimmt drei Credits
 oder den kleineren Rest. Die Fähigkeit setzt einen positiven Restvorrat voraus.
 Diese Bedingungen stehen vollständig auf den Karten und im deutschen Tooltip.
+
+Personalabbau verwendet das ausgewählte Motiv mit dem Mitarbeiter, der einen
+Karton persönlicher Dinge aus dem Konzerngebäude trägt; die deutsche und
+englische Vollkarte verwenden dieselbe Illustration. Die tatsächlichen
+Erzeugungs- und Kompositionsprompts sowie den Bildhash führt `cards.de.json`.
 
 „Personalabbau“ übersetzt Corporate Downsizing in natürliches Deutsch.
 Corporate Retreat meint nach Originalmotiv und Flavortext eine Firmenauszeit;
@@ -332,7 +353,7 @@ schon in der Illustration Abstand zu Titelüberlagerung und Bildrändern.
 ## Nodes
 
 Alle 56 Nodes sind vollständig auf Deutsch gesetzt. Die
-[Gesamtgalerie](rendered/review/nodes-complete/index.html) bietet Setfilter,
+[Gesamtgalerie](../../../../docs/ui-designsets/corporation-nodes/gallery.html) bietet Setfilter,
 Namenssuche und vergrößerte Einzelkarten.
 
 ### Originalset · 41 Nodes
@@ -481,8 +502,8 @@ führen den vollständigen Bestand und seine Bildherkunft.
   `localizedTypeLabel` führen den Kartentyp. Gedruckte Werte stammen aus
   dem CardSpec-Katalog; Operationskosten binden das feste `playCost`-Modell
   und müssen mit `numeric.cost` übereinstimmen.
-- `art/`: 259 eigene Illustrationen ohne Rahmen und Beschriftung; die 33
-  Agenda-Illustrationen bleiben unverändert.
+- `art/`: eigene Illustrationen ohne Rahmen und Beschriftung; aktuelle
+  Erzeugungsprompts und Bildprüfsummen stehen in `cards.de.json`.
 - `rendered/full/`: einzige versionierte Laufzeitbilder.
 - `scripts/lib/card-face-layout.mjs`: gemeinsame Messung und vollständiger
   Textumbruch für Studio und Corp-Kartenbilder.

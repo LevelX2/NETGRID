@@ -67,8 +67,10 @@ function setup(mode: Mode = "rez", receiver = false) {
     t.faceup = true;
     t.counters = { bit: 8 };
   }
-  expect(validateGameState(state)).toMatchObject({ ok: true });
+  expect(validateGameState(state)).toEqual({ ok: true, errors: [] });
+  const before = hashState(state);
   const input = buildAiDecisionInput(state, "corp", fixture.actorContext);
+  expect(hashState(state)).toBe(before);
   const action = input.legalActions.find(
     (a) =>
       a.source === source &&
@@ -101,14 +103,30 @@ function assessment(input: AiDecisionInput, action: LegalAction) {
   )?.futureAssessment;
 }
 
-it("covers the exact state-123 current rez offer without buying receiverless protection, then ends the turn through its real owner and replay", () => {
+it("keeps the receiverless source unrezzed and completes through its current owner and native replay", () => {
   const { state, input, action } = setup();
-  expect(hashState(state)).toBe("fnv1a:d3e3b594");
-  expect(input.legalActions.map((a) => a.type)).toEqual([
-    "rez_card",
-    "end_turn",
-  ]);
-  expect(action.actionId).toBe("cp.c3va.hq.c3va");
+  expect(state.corp.credits).toBe(20);
+  expect(state.corp.clicks).toBe(0);
+  expect(state.corp.servers.find((s) => s.id === "hq")!.root).toEqual([source]);
+  expect(state.cardInstances[source]).toMatchObject({
+    definitionId: 626,
+    rezzed: false,
+  });
+  expect(input.legalActions).toEqual(
+    expect.arrayContaining([
+      expect.objectContaining({
+        type: "rez_card",
+        source,
+        costs: [{ credits: 1 }],
+      }),
+      expect.objectContaining({ type: "end_turn", costs: [] }),
+    ]),
+  );
+  expect(action).toMatchObject({
+    type: "rez_card",
+    source,
+    expiresAtStateVersion: state.stateVersion,
+  });
   expect(action.costs).toEqual([{ credits: 1 }]);
   expect(action.corpMaintenancePreparationQuote).toMatchObject({
     currentReceiverIds: [],
@@ -129,7 +147,7 @@ it("covers the exact state-123 current rez offer without buying receiverless pro
   expect(plan.selectedPlan?.moduleId).toBe("corp.complete_turn");
   expect(plan.route).toMatchObject({
     actionId: selected.actionId,
-    stateVersion: 123,
+    stateVersion: state.stateVersion,
     planInstanceId: plan.selectedStep!.planInstanceId,
     stepId: plan.selectedStep!.stepId,
   });

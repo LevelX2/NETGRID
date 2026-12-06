@@ -6,6 +6,7 @@ import {
 import type { AiDecisionInput, VisibleCard } from "@netgrid/shared";
 
 export type PublicHeapBreakerPreparation = Readonly<{
+  preparationWindow: "next_runner_turn" | "runner_turn_start";
   card: VisibleCard;
   remainingGeneralCredits: number;
   preparationCreditCost: number;
@@ -19,13 +20,23 @@ export type PublicHeapBreakerPreparation = Readonly<{
  * The Engine's preparation-click quote has already reserved the run action. */
 export function visibleRunnerHeapBreakerPreparations(
   input: AiDecisionInput,
+  availablePreparationClicks = input.playerView.runnerNextTurnCreditClicks,
+  options: { atRunnerTurnStart?: boolean } = {},
 ): readonly PublicHeapBreakerPreparation[] {
   if (
     input.side !== "corp" ||
-    input.playerView.activeSide !== "corp" ||
+    (!options.atRunnerTurnStart && input.playerView.activeSide !== "corp") ||
     input.playerView.phase === "run"
   )
     return [];
+  if (
+    options.atRunnerTurnStart &&
+    (input.playerView.activeSide !== "runner" ||
+      input.playerView.timingPoint !== "runner_action.main")
+  )
+    throw new Error(
+      "corp_public_heap_preparation:expected_native_runner_window",
+    );
   const runner = input.playerView.opponent;
   const rig = runner.rig ?? [];
   const sources = rig.flatMap((source) => {
@@ -64,9 +75,23 @@ export function visibleRunnerHeapBreakerPreparations(
   });
   if (sources.length === 0) return [];
   const preparationClicks = requireAmount(
-    input.playerView.runnerNextTurnCreditClicks,
+    availablePreparationClicks,
     "preparation_click_quote",
   );
+  const maximumPreparationClicks = options.atRunnerTurnStart
+    ? Math.max(
+        0,
+        requireAmount(
+          input.playerView.opponent.clicks,
+          "runner_window_clicks",
+        ) - 1,
+      )
+    : requireAmount(
+        input.playerView.runnerNextTurnCreditClicks,
+        "preparation_click_quote",
+      );
+  if (preparationClicks > maximumPreparationClicks)
+    throw new Error("corp_public_heap_preparation:preparation_budget_exceeded");
   if (preparationClicks < 2) return [];
   const heap = runner.discardCards;
   if (
@@ -116,6 +141,9 @@ export function visibleRunnerHeapBreakerPreparations(
       if (remainingCredits < 0) continue;
       for (const variant of variants)
         candidates.push({
+          preparationWindow: options.atRunnerTurnStart
+            ? "runner_turn_start"
+            : "next_runner_turn",
           // The recovered card was not installed at turn start. Its old Heap
           // counter displays cannot create a refreshed or carried-over pool.
           card: { ...variant, counterDisplays: [] },

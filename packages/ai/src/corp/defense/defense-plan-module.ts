@@ -1,6 +1,11 @@
 import { corpEncounterAugmentationSignal } from "./encounter-augmentation";
 import { corpDefenseCandidateProjectsCardDraw } from "./defense-discovery-support";
+import {
+  corpRootToHqPreparationSignal,
+  isCorpRootToHqSource,
+} from "./root-to-hq-preparation";
 import { corpRootToHqSignal } from "./root-to-hq";
+import { corpTraceStartBoostSignal } from "./trace-start-boost";
 import { corpRezSubtypeChoiceSignal } from "./rez-subtype";
 import { candidateTargetIds } from "../../actions/action-candidate-facts";
 import { corpIceRezPaymentChoiceSignal } from "./ice-rez-payment";
@@ -530,16 +535,19 @@ function defenseCandidates(
       .map((candidate) => ({ candidate, stepValue: 1 }));
   }
   if (
+    signal.phase === "resolve_trace_boost" ||
     signal.phase === "resolve_rez_subtype" ||
     signal.phase === "resolve_encounter_augmentation" ||
     signal.phase === "resolve_root_to_hq"
   ) {
     const current = (
-      signal.phase === "resolve_rez_subtype"
-        ? corpRezSubtypeChoiceSignal
-        : signal.phase === "resolve_root_to_hq"
-          ? corpRootToHqSignal
-          : corpEncounterAugmentationSignal
+      signal.phase === "resolve_trace_boost"
+        ? corpTraceStartBoostSignal
+        : signal.phase === "resolve_rez_subtype"
+          ? corpRezSubtypeChoiceSignal
+          : signal.phase === "resolve_root_to_hq"
+            ? corpRootToHqSignal
+            : corpEncounterAugmentationSignal
     )(context.input, context.actionCandidates);
     if (
       !current ||
@@ -763,6 +771,20 @@ function defenseCandidates(
           context.input,
           context.domain,
         );
+        if (isCorpRootToHqSource(candidate.sourceDefinitionId)) {
+          const actual = corpRootToHqPreparationSignal(
+            context.input,
+            candidate,
+            facts.scoreProjects,
+            facts.centralDefenseAllocation,
+          );
+          return (
+            actual?.defenseId === signal.defenseId &&
+            actual.serverId === signal.serverId &&
+            actual.sourceCardInstanceId === signal.sourceCardInstanceId &&
+            actual.value === signal.value
+          );
+        }
         const actual = assessMaintenancePreparation(
           context.input,
           candidate,
@@ -1589,6 +1611,8 @@ function compareExactIceRezRoutes(
     return route.projection.totalRezCredits * activations;
   };
   return (
+    (left.projection.stateCostOpportunity?.exposureLoss ?? 0) -
+      (right.projection.stateCostOpportunity?.exposureLoss ?? 0) ||
     recurringCost(left) - recurringCost(right) ||
     left.projection.totalRezCredits - right.projection.totalRezCredits ||
     technicalCompare(left.candidate.actionId, right.candidate.actionId)

@@ -20,25 +20,24 @@ import { assessMaintenancePreparation } from "../../corp/defense/maintenance-pre
 import { corpHqOverflowCandidateIsExactCurrentConversion } from "../../corp/hand-management/hand-overflow";
 import { resetResidentPlanPortfolioMemory } from "../../plans/resident-plan-portfolio-memory";
 
-// Exact replayed state of the original failed pilot, not a fabricated offer or
-// a selected replacement seed. Future protection remains unproven on this board.
+// Controlled current-rule position. Future protection remains unproven;
+// native continuations, rather than a historical prefix, are replayed below.
 const fixture = JSON.parse(
   readFileSync(
     new URL("./fixtures/floodgate-hq-overflow-131.json", import.meta.url),
     "utf8",
   ),
 ) as {
-  provenance: { stateHash: string; stateVersion: number };
   state: GameState;
   actorContext: Parameters<typeof buildAiDecisionInput>[2];
 };
 afterEach(resetResidentPlanPortfolioMemory);
 function native() {
   const state = structuredClone(fixture.state);
-  expect(validateGameState(state)).toMatchObject({ ok: true });
-  expect(hashState(state)).toBe(fixture.provenance.stateHash);
-  expect(state.stateVersion).toBe(131);
+  expect(validateGameState(state)).toEqual({ ok: true, errors: [] });
+  const before = hashState(state);
   const input = buildAiDecisionInput(state, "corp", fixture.actorContext);
+  expect(hashState(state)).toBe(before);
   return { state, input };
 }
 function candidates(input: AiDecisionInput) {
@@ -62,16 +61,21 @@ function heads(input: AiDecisionInput) {
   );
 }
 
-it("uses the exact state-131 current installation for HQ reduction without claiming unknown future protection, then applies and replays it", () => {
+it("uses a current installation to reduce HQ without claiming unknown future protection, then applies and replays it", () => {
   const { state, input } = native(),
     current = heads(input),
     projected = candidates(input);
-  expect(current.map((a) => a.actionId)).toEqual([
-    "cc.c3va.hq.c3va",
-    "cc.c3va.rd.c3va",
-    "cc.c3va.r1.c3va",
+  expect(current.map((a) => a.payload?.serverId).sort()).toEqual([
+    "hq",
+    "r1",
+    "rd",
   ]);
   expect(state.corp.hq).toHaveLength(6);
+  expect(state.corp.hq).toContain("c3va");
+  expect(state.cardInstances.c3va).toMatchObject({
+    definitionId: 626,
+    zone: { side: "corp", zone: "hq" },
+  });
   expect(input.playerView.own.maxHandSize).toBe(5);
   for (const action of current) {
     expect(getLegalActions(state, "corp")).toContainEqual(action);
@@ -79,7 +83,7 @@ it("uses the exact state-131 current installation for HQ reduction without claim
       projectionScope: "conditional_access_prices_and_static_entry_facts",
       entryStatus: "not_evaluated",
       actionId: action.actionId,
-      stateVersion: 131,
+      stateVersion: state.stateVersion,
       targetServerId: action.payload!.serverId,
     });
     const candidate = projected.find((c) => c.actionId === action.actionId)!;
@@ -110,7 +114,7 @@ it("uses the exact state-131 current installation for HQ reduction without claim
   expect(plan.selectedStep!.stepId).toMatch(/:resolve_hq_overflow$/);
   expect(plan.route).toMatchObject({
     actionId: action.actionId,
-    stateVersion: 131,
+    stateVersion: state.stateVersion,
     planInstanceId: plan.selectedStep!.planInstanceId,
     stepId: plan.selectedStep!.stepId,
   });

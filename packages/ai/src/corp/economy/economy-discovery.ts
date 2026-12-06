@@ -34,6 +34,7 @@ import {
   corpVisibleCardEconomyWithdrawals,
 } from "./economy-signals";
 import { compareCorpScoreProtectionDrawWithCurrentPool } from "./score-funding-before-draw";
+import { corpHostedReserveSignals } from "./hosted-credit-reserve";
 import { corpMaintenanceIncomeRepairs } from "./maintenance-income-repair";
 
 export function corpEconomyFundingActionIds(
@@ -157,6 +158,7 @@ export function buildCorpEconomySignals({
   const unboundEconomyNeeds: CorpCorePlanDomain["economyNeeds"] = uniqueBy(
     [
       ...requiredEconomyNeeds,
+      ...corpHostedReserveSignals(input, candidates),
       ...corpMaintenanceIncomeRepairs(input, candidates, scoreProjects),
       ...((): CorpCorePlanDomain["economyNeeds"] => {
         const due = currentCorpCreditObligation(input);
@@ -251,6 +253,7 @@ export function buildCorpEconomySignals({
           signal.kind === "convert_visible_card_payout" ||
           signal.kind === "prepare_immediate_operation" ||
           signal.kind === "develop_liquidity" ||
+          signal.kind === "resolve_reserve_withdrawal" ||
           signal.kind === "resolve_normal_advance_reward" ||
           signal.kind === "resolve_start_rez_choice" ||
           signal.kind === "resolve_optional_action_capacity_offer"

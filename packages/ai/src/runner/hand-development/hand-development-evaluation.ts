@@ -1,4 +1,9 @@
 import { nonNegativeActionCreditCost } from "../../runtime/action-cost";
+import { currentRunnerInstallOption } from "../../actions/current-runner-install-option";
+import {
+  runnerVisibleSearchCoverageNeed,
+  visibleCardCoversRequiredCoverage,
+} from "../rig-coverage/runner-search-coverage-need";
 import type {
   AiDecisionInput,
   LegalAction,
@@ -11,7 +16,7 @@ import type {
   DeckCapabilityProfile,
 } from "../../deck-capabilities";
 import type { RunnerStrategicIntentProfile } from "../../runner-strategic-intent";
-import { RUNTIME_CARDS } from "../../ai-hints";
+import { RUNTIME_CARDS, AI_HINTS_BY_CARD } from "../../ai-hints";
 import { runnerDamageThreatAssessment } from "../../runner-damage-threat-assessment";
 import {
   actionAppliesPersistentInstallFitNow,
@@ -176,6 +181,8 @@ import {
 } from "../../runner-canonical-hint-semantics";
 
 import { successfulRunStrengthCounter } from "./strategic-support-development";
+import { postPassCounterProfile } from "../../run-analysis/post-pass-counter-profile";
+import { persistentEconomicFunctions } from "./persistent-economic-functions";
 
 /** Reuses the card and route facts shared by both rig-demand evaluations. */
 export function prepareRunnerHandCards(
@@ -467,6 +474,7 @@ function evaluateHandCard(
       : params.rigDemandProjection &&
           runnerRigDemandScopedCard(context.card, developmentRole) &&
           (rigDemandBinding?.boundDemandIds.length ?? 0) === 0 &&
+          !context.answersVisibleCoverageNeed &&
           // The projection owns MU need, not an independent ready engine.
           !(
             developmentRole === "memory_support" &&
@@ -552,7 +560,7 @@ function evaluateHandCard(
     ...(fundingNeed ? { fundingNeed } : {}),
     activationPrerequisites,
     deferReason,
-    ...(context.legalAction
+    ...(context.legalAction && !context.installChoiceActionId
       ? { legalActionId: context.legalAction.actionId }
       : {}),
     ...(rigDemandBinding ? { rigDemandBinding } : {}),
@@ -618,6 +626,14 @@ function buildCardContext(
   params: EvaluateRunnerHandDevelopmentParams,
   card: VisibleCard,
 ): CardContext {
+  const installOption = currentRunnerInstallOption(
+    params.input,
+    card,
+    params.installChoiceOptionId,
+  );
+  const coverageNeed = installOption
+    ? runnerVisibleSearchCoverageNeed(params.input)
+    : undefined;
   const matchingCandidates = (params.actionCandidates ?? []).filter(
     (candidate) => candidateMatchesCard(candidate, card),
   );
@@ -625,6 +641,7 @@ function buildCardContext(
     actionMatchesCard(action, card),
   );
   const legalAction =
+    installOption?.quote ??
     matchingLegalActions.reduce<LegalAction | undefined>(
       (preferred, action) => {
         if (!preferred) return action;
@@ -660,7 +677,23 @@ function buildCardContext(
     visibleOrRuntimeNumber(card, "installCost") ??
     visibleOrRuntimeNumber(card, "cost");
   const memoryCost = visibleOrRuntimeNumber(card, "memoryCost");
-  const memoryAvailable = memoryAvailableFor(params);
+  const memory =
+    installOption && params.installChoiceOptionId === installOption.optionId
+      ? params.installMemoryAssessment
+      : undefined;
+  if (
+    memory &&
+    (installOption?.quote.payload?.runnerProgramTrashBeforeInstall !== true ||
+      !memory.canFreeRequiredMemory ||
+      memory.selectedCandidates.some((c) => !c.acceptable) ||
+      memory.memoryFreedBySelectedCandidates < memory.requiredMemoryToFree)
+  )
+    throw Error("runner_install_choice_memory_projection_unbound");
+  const currentMemoryAvailable = memoryAvailableFor(params);
+  const memoryAvailable =
+    currentMemoryAvailable === undefined
+      ? undefined
+      : currentMemoryAvailable + (memory?.memoryFreedBySelectedCandidates ?? 0);
   const duplicateInstalled =
     card.definitionId !== undefined &&
     (params.input.playerView.own.rig ?? []).some(
@@ -676,6 +709,15 @@ function buildCardContext(
 
   return {
     card,
+    ...(installOption ? { installChoiceActionId: installOption.actionId } : {}),
+    ...(coverageNeed
+      ? {
+          answersVisibleCoverageNeed: visibleCardCoversRequiredCoverage(
+            card,
+            coverageNeed.requiredCoverage,
+          ),
+        }
+      : {}),
     ...(legalAction ? { legalAction } : {}),
     matchingCandidates,
     signals,
@@ -763,6 +805,16 @@ function roleForCard(context: CardContext): RunnerHandDevelopmentRole {
     return "access_payoff";
   if (successfulRunStrengthCounter(context.card.definitionId))
     return "breaker_or_rig_piece";
+  const economyFunctions = persistentEconomicFunctions(
+    context.card.definitionId
+      ? AI_HINTS_BY_CARD.get(context.card.definitionId)
+      : undefined,
+  );
+  if (
+    postPassCounterProfile(context.card.definitionId) &&
+    !economyFunctions.permitsGeneralEconomy
+  )
+    return "access_payoff";
   if (looksLikeDelayedInstallEngine(context.signals)) {
     return "delayed_install_engine";
   }
@@ -795,7 +847,8 @@ function roleForCard(context: CardContext): RunnerHandDevelopmentRole {
   const reactiveRole = reactiveDefenseRole(context);
   if (reactiveRole) return reactiveRole;
   if (looksLikeBankTool(text)) return "bank_tool";
-  if (looksLikeEconomyTool(text)) return "economy_engine";
+  if (economyFunctions.permitsGeneralEconomy && looksLikeEconomyTool(text))
+    return "economy_engine";
   if (
     runnerEffectsProvideSearch(context.signals.structuredEffects) ||
     runnerEffectsProvideTopTrashRecovery(context.signals.structuredEffects) ||
@@ -855,6 +908,21 @@ function currentNeedForCard(
   context: CardContext,
   role: RunnerHandDevelopmentRole,
 ): RunnerHandDevelopmentCurrentNeed {
+  // A one-shot event's printed credit vocabulary is not a guaranteed income
+  // quote. Random/unquoted output cannot establish an acute economy engine.
+  // Current positive liquid routes remain with the existing Economy owner.
+  if (
+    role === "economy_engine" &&
+    context.card.type === "event" &&
+    !context.matchingCandidates.some(
+      (candidate) =>
+        candidate.economyProjection?.kind === "immediate_liquid" &&
+        candidate.economyProjection.reliability === "guaranteed" &&
+        candidate.economyProjection.creditRestriction === "general" &&
+        (candidate.economyProjection.netLiquidCreditGain ?? 0) > 0,
+    )
+  )
+    return "none";
   // The Engine omits this event when its restricted install window has no
   // current target. Its expiring install bit cannot create an acute general
   // credit need merely because the printed text contains "gain".
@@ -875,6 +943,7 @@ function currentNeedForCard(
   if (removesCurrentTags) {
     return params.input.playerView.own.tags > 0 ? "acute" : "none";
   }
+  if (context.answersVisibleCoverageNeed) return "useful_now";
   const rigDemandNeed = runnerRigDemandNeedForCard(params, context.card, role);
   if (rigDemandNeed !== undefined) return rigDemandNeed;
   if (
@@ -1405,7 +1474,17 @@ function evaluateRunnerPersistentInstall(
     (action.payload?.runnerProgramTrashBeforeInstall === true ? -1200 : 0) +
     (replacementAssessment.status === "blocked_unvalued_loss" ? -1600 : 0);
   const rigDemandBinding = runnerRigDemandBindingForCard(params, context.card);
-  const rigDemandFitScore = runnerRigDemandFitScore(params, rigDemandBinding);
+  const rigDemandFitScore = Math.max(
+    runnerRigDemandFitScore(params, rigDemandBinding),
+    context.answersVisibleCoverageNeed
+      ? runnerRigDemandFitForDemand({
+          sourceKind: "visible_threat",
+          horizon: "current_step",
+          requirement: "required_simultaneously",
+          capabilityId: "breaker_coverage",
+        })
+      : 0,
+  );
   const finalInstallFit =
     marginalUtilityScore +
     opportunityPenalty +
@@ -1589,7 +1668,12 @@ function runnerRigDemandFitScore(
   return Math.max(...demands.map(runnerRigDemandFitForDemand));
 }
 
-function runnerRigDemandFitForDemand(demand: RunnerRigRoleDemand): number {
+function runnerRigDemandFitForDemand(
+  demand: Pick<
+    RunnerRigRoleDemand,
+    "sourceKind" | "horizon" | "requirement" | "capabilityId"
+  >,
+): number {
   if (demand.sourceKind === "deck_doctrine") return 0;
   if (
     demand.capabilityId.startsWith("restricted_run_credit:") &&

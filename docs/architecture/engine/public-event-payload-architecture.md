@@ -78,6 +78,15 @@ Die für Action-IDs relevante Teilmenge heißt
 `ACTION_ID_ABILITY_PAYLOAD_DISCRIMINATOR_FIELDS`. Ihre Reihenfolge bleibt
 deterministisch, enthält aber ebenfalls nur aktuelle Producer.
 
+Ein vor dem Ausspielen gebundenes Trace-Erfolgsziel gehört ebenfalls zur
+Aktionsidentität: `makeActionId` berücksichtigt `traceSuccessTargetCardId`.
+Mehrere Ressourcenziele derselben Operation erhalten damit unterschiedliche
+IDs. Sichtbare Karten verwenden ihre bestehende Kartenreferenz, verdeckte
+Ressourcen ihren side-sicheren Slot; die ID-Bildung führt keine private
+Definition oder zusätzliche Identität ein. Die Regression prüft bekannte
+Ziele und Slots am ID-Owner sowie beide nativen Angebote von Underworld Mole
+samt Trace-Ausgang, Replay und gerenderter DE-/EN-/FR-Chronik.
+
 Variable Rez-Varianten und der Pflichttrash vor einer Runner-Installation
 werden anhand der LegalAction-Felder `variableRezKind`, `variableRezValue`
 und `runnerProgramTrashBeforeInstall` ausgewertet. Bei Playful AI bindet die
@@ -95,6 +104,16 @@ Aktionen sind nun Teil des Shared-Vertrags; die sieben Casts wurden entfernt.
 Der Engine-Strukturguard verbietet neue Type Assertions auf
 `ResolvedGameEffect`. Ein Effekt muss damit beim Producer vollständig gegen den
 gemeinsamen Vertrag typgeprüft werden.
+
+Eine aufgelöste Trace-Subroutine führt ihren gedruckten Wert `Trace N` als
+`ResolvedGameEffect.traceLimit`. Der gemeinsame Subroutinenowner übernimmt
+ihn aus der tatsächlich ausgeführten Subroutine. Die lokalisierte Chronik
+kann dadurch Quelle, Subroutinennummer und Wert auch im eigenen Effekteintrag
+anzeigen. Gebote, effektives Limit und Endstärken bleiben getrennte
+Trace-Ereignisfelder; der gedruckte Wert verrät kein verdecktes Gebot.
+Die native Regression unter `tests/maintenance-window/barn-owl/` und
+`apps/web/app/barn-owl-chronicle.test.tsx` prüft öffentliche Projektion,
+Replay und gerenderte DE-/EN-/FR-Einträge aus beiden Sichten.
 
 ## Auswahlbeginn und Effektergebnis
 

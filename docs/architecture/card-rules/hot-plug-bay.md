@@ -27,10 +27,17 @@ Handlimit und Wartung verwenden den [gemeinsamen Zustandsowner](maintenance-stat
 `runner.convert_run_window` besitzt die taktische Installation. Er bewertet den
 exakten angebotenen Hand-Zielpfad gegen vollständig bekannte gerezzte ICE.
 Eine belegte Coverage-Reparatur oder echte Nettoersparnis kann den Sourcepreis
-rechtfertigen. Ein vorhandener Run-Risikovertrag bleibt verbindlich. Unbekannte
-Restpfade, MU-Opferwahl, variable Subtypwahl, Installations-Lifecycle und
-alternative Installations-Creditpools werden von dieser KI-Bewertung nicht als
-belegte Verbesserung ausgegeben. Die Engine unterstützt die normalen menschlichen
+rechtfertigen. Die private Engine-Quote führt dieselbe native Installation
+einschließlich Quellenzahlung und Nachaktionsfolgen aus und berechnet alle
+Fort- und Rigempfänger neu. Der
+[Nachherprojektionsvertrag](../ai/runner-plan-contracts.md#nachherprojektion-der-vorbegegnungsinstallation)
+führt den Programmzahlschwellenwechsel mit finanziertem und unfinanzierbarem
+Brechpfad sowie einen weiteren abhängigen Fortempfänger.
+Ein vorhandener Run-Risikovertrag bleibt verbindlich. Unbekannte
+Restpfade, offene MU-, Zahlungs- oder Lifecycle-Choices sowie neue private
+Informationen werden von dieser KI-Bewertung nicht als belegte Verbesserung
+ausgegeben. Deterministische bekannte Installationsfolgen und tatsächlich
+verbrauchte Creditpools stammen aus der nativen Projektion. Die Engine unterstützt die normalen menschlichen
 MU-, Hosting- und Zahlungsrouten unabhängig davon.
 
 Die aktuelle Step-Projektion bindet Sourcepreis, Handverbrauch und wegfallenden

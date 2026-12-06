@@ -9,6 +9,7 @@ import type {
 export type LatestTraceContext = {
   sourceDefinitionId?: number;
   traceLimit?: number;
+  baseStrengthBonus?: number;
   traceValue?: number;
   runnerLink?: number;
   /** Maximum visible pre-reveal strength the Runner can reach under the active profile. */
@@ -43,6 +44,9 @@ export function latestTraceContext(input: AiDecisionInput): LatestTraceContext {
       visibleTrace.corpStrength ?? matchingEventTrace.traceValue ?? corpBid;
     return {
       sourceDefinitionId: visibleTrace.sourceDefinitionId,
+      ...(visibleTrace.baseStrengthBonus !== undefined
+        ? { baseStrengthBonus: visibleTrace.baseStrengthBonus }
+        : {}),
       traceLimit: visibleTrace.printedTrace ?? matchingEventTrace.traceLimit,
       effectiveTraceLimit:
         visibleTrace.effectiveTraceLimit ??
@@ -110,8 +114,7 @@ function latestTraceContextFromEventTail(
       typeof postBidTraceLinkBonus === "number"
     ) {
       return {
-        ...(typeof sourceDefinitionId === "number" &&
-        sourceDefinitionId > 0
+        ...(typeof sourceDefinitionId === "number" && sourceDefinitionId > 0
           ? { sourceDefinitionId }
           : {}),
         ...(typeof traceLimit === "number" ? { traceLimit } : {}),

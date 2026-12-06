@@ -11,7 +11,11 @@ import {
 } from "../../runtime/action-cost";
 import { actionMatchesCurrentDecision } from "../../actions/current-legal-action";
 import { delayedInstallAbilityForAction } from "../../actions/delayed-install-action";
-import { parseSubroutineIndexes } from "../../runtime/subroutine-indexes";
+import {
+  breakSubroutineIndexesForAction,
+  parseSubroutineIndexes,
+} from "../../runtime/subroutine-indexes";
+import { pumpStrengthAmountForAction } from "../../runtime/encounter-action";
 import type { AiDecisionInput, LegalAction } from "@netgrid/shared";
 import { assessKnownRezzedIcePath } from "../../visible-run-analysis";
 import {
@@ -25,7 +29,10 @@ import {
   runnerEncounterCreditBudgetForInput,
   spendRunnerEncounterActionCost,
 } from "../../runtime/runner-encounter-credit-budget";
-import { runnerRigAfterEncounter } from "../../runtime/runner-rig-after-encounter";
+import {
+  runnerRigAfterEncounter,
+  runnerRigAfterPumpAndEncounter,
+} from "../../runtime/runner-rig-after-encounter";
 import {
   isVisibleHardEndRunSubroutine,
   isVisiblePayEndRunSubroutine,
@@ -128,6 +135,64 @@ export function pureEndRunEncounterPayment(
       budget: runnerRunPathCreditBudgetAfterEncounter(payment.budget),
     };
   }
+  const normalMixedPayment =
+    subroutines.some(isVisiblePayEndRunSubroutine) &&
+    (action.type === "pump_breaker" || action.type === "break_subroutine") &&
+    !action.choiceRequirements?.length &&
+    action.costs.every((cost) =>
+      Object.entries(cost).every(
+        ([key, value]) =>
+          key === "credits" || (key === "clicks" && value === 0),
+      ),
+    );
+  if (normalMixedPayment) {
+    if (!actionMatchesCurrentDecision(input, action)) return undefined;
+    if (action.type === "break_subroutine") {
+      const targets = breakSubroutineIndexesForAction(action);
+      if (!targets.size || [...targets].some((index) => !unbroken.has(index)))
+        return undefined;
+      return completeEncounterAfterFixedPayment(input, action, targets);
+    }
+    const rig = input.playerView.own.rig ?? [];
+    const breaker = rig.find((card) => card.instanceId === action.source);
+    const gain = pumpStrengthAmountForAction(action);
+    if (!breaker || typeof breaker.strength !== "number" || !gain)
+      return undefined;
+    const boundary = runnerRigAfterPumpAndEncounter(
+      rig,
+      breaker,
+      ice,
+      gain,
+      1,
+    ).find((card) => card.instanceId === breaker.instanceId);
+    const boundaryStrength = boundary?.strength;
+    if (
+      typeof boundaryStrength !== "number" ||
+      !Number.isSafeInteger(boundaryStrength)
+    )
+      throw new Error("Invalid public breaker encounter-boundary strength.", {
+        cause: {
+          code: "invalid_projected_encounter_boundary_strength",
+          owner: "ai.runner.convert_run_window",
+          actionId: action.actionId,
+          cardInstanceId: breaker.instanceId,
+          projectedStrength: boundaryStrength,
+        },
+      });
+    const pumped = runnerRigAfterEncounter([breaker], {
+      [breaker.instanceId]: breaker.strength + gain,
+    })[0]!;
+    return completeEncounterAfterFixedPayment(
+      input,
+      action,
+      new Set(),
+      rig.map((card) =>
+        card.instanceId === breaker.instanceId
+          ? { ...pumped, strengthAfterEncounter: boundaryStrength }
+          : card,
+      ),
+    );
+  }
   return completeEncounterBreakerPayment(input, action);
 }
 
@@ -212,6 +277,17 @@ function completeEncounterAfterFixedPayment(
   next: ReadonlySet<number>,
   rig = input.playerView.own.rig ?? [],
 ) {
+  const quote = quoteEncounterAfterFixedPayment(input, action, next, rig);
+  return quote?.kind === "funded" ? quote.payment : undefined;
+}
+
+/** Price the complete encounter without dropping a certified funding gap. */
+export function quoteEncounterAfterFixedPayment(
+  input: AiDecisionInput,
+  action: LegalAction,
+  next: ReadonlySet<number>,
+  rig = input.playerView.own.rig ?? [],
+) {
   const ice = currentEncounteredIceCard(input)!;
   const complete = currentEncounterCompleteSubroutineIndexes(input)!;
   const remaining = ice.effectiveRunQuote!.subroutines.filter(
@@ -246,8 +322,6 @@ function completeEncounterAfterFixedPayment(
     currentRunPathContext(input),
   );
   if (
-    path.blocked ||
-    !path.canReachAccess ||
     path.conditionalAccessReasons?.length ||
     path.conditionalRiskReasons?.length ||
     path.futureClicksLost ||
@@ -255,6 +329,10 @@ function completeEncounterAfterFixedPayment(
     (path.creditBudgetAfterPath?.paymentSupportCreditsGained ?? 0) > 0
   )
     return undefined;
+  if (path.blocked || !path.canReachAccess)
+    return path.creditsAfterPath < 0
+      ? { kind: "unfunded" as const, creditGap: -path.creditsAfterPath }
+      : undefined;
   if (!path.creditBudgetAfterPath || !path.carriedBreakerStrengthAfterPath)
     throw new PlanResolutionFailure("missing_action_semantics", {
       side: input.side,
@@ -269,18 +347,21 @@ function completeEncounterAfterFixedPayment(
     path.creditBudgetAfterPath,
   );
   return {
-    cost: nonNegativeActionCreditCost(action) + (path.visibleBreakCost ?? 0),
-    cashCost: input.playerView.own.credits - after,
-    liquidCreditsAfterPayment: after,
-    carriesStrengthAcrossIce:
-      Object.keys(path.carriedBreakerStrengthAfterPath).length > 0,
-    rig: runnerRigAfterEncounter(
-      rig,
-      path.carriedBreakerStrengthAfterPath,
-      path.maintenanceSourceIds,
-    ),
-    runEndTrashSourceIds: path.runEndTrashSourceIds ?? [],
-    budget: path.creditBudgetAfterPath,
+    kind: "funded" as const,
+    payment: {
+      cost: nonNegativeActionCreditCost(action) + (path.visibleBreakCost ?? 0),
+      cashCost: input.playerView.own.credits - after,
+      liquidCreditsAfterPayment: after,
+      carriesStrengthAcrossIce:
+        Object.keys(path.carriedBreakerStrengthAfterPath).length > 0,
+      rig: runnerRigAfterEncounter(
+        rig,
+        path.carriedBreakerStrengthAfterPath,
+        path.maintenanceSourceIds,
+      ),
+      runEndTrashSourceIds: path.runEndTrashSourceIds ?? [],
+      budget: path.creditBudgetAfterPath,
+    },
   };
 }
 

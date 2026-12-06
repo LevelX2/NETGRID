@@ -1,4 +1,5 @@
-import { projectIceForRunEncounterStrengthDelta } from "./run-analysis/visible-run-breaker-path";
+import { projectRunEncounterIce } from "./actions/run-encounter-projection-facts";
+import { scoreForPayoff } from "./run-analysis/access-payoff-value";
 import { isRemoteServerId } from "@netgrid/shared";
 import type { MatchEventId } from "@netgrid/shared";
 import { visibleRunnerPathTraceContext } from "./run-analysis/trace-rules-profile-planning";
@@ -10,7 +11,10 @@ import {
 import { runnerPostRunSelfTagHandSafety } from "./run-analysis/runner-self-tag-safety";
 import { currentRunnerPrepaidRunQuote } from "./actions/runner-prepaid-run-facts";
 import type { RunnerAccessFacts } from "./access/runner-access-facts";
-import { planningCardByDefinitionId } from "@netgrid/cards/planning";
+import {
+  planningCardByDefinitionId,
+  successfulRunVirusTriggerMatches,
+} from "@netgrid/cards/planning";
 import { runnerTargetHasTerminalContestThreat } from "./runtime/runner-terminal-contest-threat";
 import { archivesIsKnownWithoutAgenda } from "./runtime/visible-server-agenda-facts";
 import {
@@ -45,6 +49,7 @@ import type { RunnerStrategicIntentProfile } from "./runner-strategic-intent";
 import { runnerAgendaStealCreditRequirement } from "./run-analysis/runner-agenda-steal-cost";
 import {
   assessKnownRezzedIcePath,
+  assessEngineCertifiedPostRezIcePath,
   runnerRunPathCreditBudgetWithVisiblePools,
   type KnownRezzedIcePathAssessment,
   type VisibleIceRunHazard,
@@ -597,10 +602,7 @@ function evaluateRunnerRunTarget(
     projection.encounterIceStrengthDelta === undefined
       ? serverIceForVisibleRezProjection
       : serverIceForVisibleRezProjection.map((ice) =>
-          projectIceForRunEncounterStrengthDelta(
-            ice,
-            projection.encounterIceStrengthDelta!,
-          ),
+          projectRunEncounterIce(params.input, projection.action, ice),
         );
   const bypassedFirstIce =
     projection.bypassFirstIce && visibleServerIce.length > 0;
@@ -620,45 +622,101 @@ function evaluateRunnerRunTarget(
         liquidCredits: creditsAfterAction + extraFunding,
       },
     );
-  const quoteKnownPath = (allowRandomBreakAttempts = false, extraFunding = 0) =>
-    assessKnownRezzedIcePath(
-      projectedServerIce,
-      rig,
-      breakBudget(extraFunding),
-      server?.root ?? [],
-      params.input.playerView.opponent.credits,
-      {
-        ...visibleRunnerPathTraceContext(params.input),
-        quoteNextEncounterDamageForHandBudget: true,
-        requireCoreDamageProtection:
-          targetKind !== "remote" ||
-          !runnerTargetHasTerminalContestThreat(params.input, targetServerId),
-        visibleRemoteServerCount: params.input.playerView.servers.filter(
-          (candidate) => isRemoteServerId(candidate.id),
-        ).length,
-        additionalPassedIceCount: bypassedFirstIce ? 1 : 0,
-        allowRandomBreakAttempts,
-        visibleCorpCredits: params.input.playerView.opponent.credits,
-        netOrCoreDamagePreventionRemaining: Math.max(
-          0,
-          params.input.playerView.own.freeNetOrCoreDamagePreventionRemaining ??
-            0,
-        ),
-        runDamagePreventionRemaining: Math.max(
-          0,
-          projection.damagePreventionPool ?? 0,
-        ),
-        prohibitNoisyIcebreakers: projection.noNoisyBreakers,
-        availableRunnerClicks: Math.max(
-          0,
-          params.input.playerView.own.clicks - actionClickCost,
-        ),
-        ...(stealthCreditsBlocked ? { excludeStealthTraceCredits: true } : {}),
-        ...(projection.runTraceLinkBonus !== undefined
-          ? { runTraceLinkBonus: projection.runTraceLinkBonus }
-          : {}),
-      },
+  // Individually financed public rez threats are conditional Engine facts,
+  // not fresh unknown information and not a prediction of the Corp's choice.
+  const financedKnownIce = projectedServerIce.filter((ice) => {
+    const cost = ice.effectiveRezCostQuote;
+    return (
+      ice.runnerKnownIceRezQuotes === true &&
+      ice.known &&
+      !ice.rezzed &&
+      cost?.complete === true &&
+      cost.cardId === ice.instanceId &&
+      cost.targetServerId === targetServerId &&
+      cost.expiresAtStateVersion === params.input.playerView.stateVersion &&
+      cost.costKind === "fixed" &&
+      cost.finalCredits <= params.input.playerView.opponent.credits &&
+      cost.mandatoryAdditionalCosts.agendaPoints <=
+        params.input.playerView.opponent.agendaPoints
     );
+  });
+  const unquotedKnownRezThreat = projectedServerIce.some(
+    (ice) =>
+      ice.runnerKnownIceRezQuotes === true &&
+      !ice.rezzed &&
+      (ice.effectiveRezCostQuote?.complete !== true ||
+        ice.effectiveRezCostQuote.costKind !== "fixed" ||
+        (financedKnownIce.includes(ice) &&
+          ice.effectivePostRezRunQuote?.complete !== true)),
+  );
+  const quoteKnownPath = (
+    allowRandomBreakAttempts = false,
+    extraFunding = 0,
+  ) => {
+    const assess = (financed: ReadonlySet<string>) =>
+      assessEngineCertifiedPostRezIcePath(
+        projectedServerIce,
+        targetServerId,
+        params.input.playerView.stateVersion,
+        financed,
+        rig,
+        breakBudget(extraFunding),
+        server?.root ?? [],
+        params.input.playerView.opponent.credits,
+        {
+          ...visibleRunnerPathTraceContext(params.input),
+          quoteNextEncounterDamageForHandBudget: true,
+          requireCoreDamageProtection:
+            targetKind !== "remote" ||
+            !runnerTargetHasTerminalContestThreat(params.input, targetServerId),
+          visibleRemoteServerCount: params.input.playerView.servers.filter(
+            (candidate) => isRemoteServerId(candidate.id),
+          ).length,
+          additionalPassedIceCount: bypassedFirstIce ? 1 : 0,
+          allowRandomBreakAttempts,
+          visibleCorpCredits: params.input.playerView.opponent.credits,
+          netOrCoreDamagePreventionRemaining: Math.max(
+            0,
+            params.input.playerView.own
+              .freeNetOrCoreDamagePreventionRemaining ?? 0,
+          ),
+          runDamagePreventionRemaining: Math.max(
+            0,
+            projection.damagePreventionPool ?? 0,
+          ),
+          prohibitNoisyIcebreakers: projection.noNoisyBreakers,
+          availableRunnerClicks: Math.max(
+            0,
+            params.input.playerView.own.clicks - actionClickCost,
+          ),
+          ...(stealthCreditsBlocked
+            ? { excludeStealthTraceCredits: true }
+            : {}),
+          ...(projection.runTraceLinkBonus !== undefined
+            ? { runTraceLinkBonus: projection.runTraceLinkBonus }
+            : {}),
+        },
+      );
+    // Each branch proves only one current rez response. Never combine several
+    // independently affordable quotes into a supposedly financed Corp line.
+    const branches = financedKnownIce.length
+      ? financedKnownIce.map((ice) => assess(new Set([ice.instanceId])))
+      : [assess(new Set())];
+    const threat = branches.sort(
+      (left, right) =>
+        Number(left.canReachAccess) - Number(right.canReachAccess) ||
+        (right.visibleBreakCost ?? 0) - (left.visibleBreakCost ?? 0),
+    )[0]!;
+    return financedKnownIce.length && threat.canReachAccess
+      ? {
+          ...threat,
+          conditionalAccessReasons: [
+            ...(threat.conditionalAccessReasons ?? []),
+            "visible_known_ice_rez_response",
+          ],
+        }
+      : threat;
+  };
   const standardPath = quotedPath ?? quoteKnownPath();
   const probabilisticPath =
     !quotedPath &&
@@ -868,6 +926,10 @@ function evaluateRunnerRunTarget(
     params.input,
     accessTargetKind,
     creditsAfterRun,
+    params.input.playerView.run?.hasPassedIce === true ||
+      (params.input.playerView.run
+        ? params.input.playerView.run.position?.kind === "ice"
+        : visibleServerIce.length > 0),
   );
   const runActionPayoff = runActionPayoffForTarget(
     params.input,
@@ -967,6 +1029,7 @@ function evaluateRunnerRunTarget(
   if (selfTagHandSafety && pathPassability === "reachable") {
     pathPassability = "blocked_by_visible_damage_hand_buffer";
   }
+  if (unquotedKnownRezThreat) pathPassability = "unknown_post_rez";
   const unknownUnrezzedIceCount = projectedServerIce.filter(
     (card) => card.rezzed !== true && card.known === false,
   ).length;
@@ -1354,6 +1417,9 @@ function evaluateRunnerRunTarget(
       `known_access_state:${payoff.knownAccessState}`,
       `central_access_novelty_ratio:${payoff.accessNoveltyRatio}`,
       `path_passability:${pathPassability}`,
+      ...(unquotedKnownRezThreat
+        ? ["runner_known_ice_post_rez_quote_unavailable"]
+        : []),
       ...(visibleDamageViolatesPrerunReserve
         ? [
             `runner_visible_damage_violates_prerun_reserve:${targetServerId}`,
@@ -1974,6 +2040,26 @@ function accessReplacementPayoffForTarget(
   creditsAfterAction: number,
 ): ReturnType<typeof payoffForTarget> | undefined {
   if (
+    projection.accessReplacement === "optional_runner_gain_credits" &&
+    !runnerRunProjectionPreservesNormalAccess(params.input, projection)
+  ) {
+    return {
+      accessPayoff: "access_bonus",
+      accessFacts: {
+        knownTargetDefinitionIds: [],
+        trashBudget: "not_applicable",
+      },
+      knownAccessState: "known_payoff",
+      accessNoveltyRatio: 0,
+      // The exact successful-run income is valued once by runActionPayoff.
+      scoreAdjustment: -scoreForPayoff("access_bonus"),
+      evidence: [
+        "run_access_replacement:optional_runner_gain_credits",
+        "run_access_replacement_normal_access:false",
+      ],
+    };
+  }
+  if (
     projection.accessReplacement === "trash_rezzed_ice_on_fort_and_tag_runner"
   ) {
     const payload = projection.action.payload;
@@ -2581,6 +2667,7 @@ function recommendationForRunTarget(params: {
   rankedAccessTarget?: RankedKnownRemoteAccessCandidate;
   randomBreakOrDamageRiskAssessment?: RandomBreakOrDamageRiskAssessment;
 }): RunnerRunTargetRecommendation {
+  if (params.pathPassability === "unknown_post_rez") return "do_not_run_now";
   if (params.knownAccessDamageSurvivable === false) {
     return "draw_for_damage_buffer";
   }
@@ -2935,26 +3022,6 @@ function runnerRdRunBurnsRemotePressureReserve(params: {
   );
 }
 
-function scoreForPayoff(payoff: RunnerAccessPayoff): number {
-  switch (payoff) {
-    case "agenda":
-      return 520;
-    case "score_threat":
-      return 260;
-    case "trash_affordable":
-    case "fresh":
-      return 180;
-    case "access_bonus":
-      return 140;
-    case "unknown":
-      return 60;
-    case "trash_unaffordable":
-      return -120;
-    case "known_low_value":
-      return -260;
-  }
-}
-
 function recommendationRank(
   recommendation: RunnerRunTargetRecommendation,
 ): number {
@@ -3030,6 +3097,7 @@ function installedRunPayoffForTarget(
   input: AiDecisionInput,
   targetKind: RunnerRunTargetKind,
   creditsAfterKnownPath: number,
+  hasPassedIceOnSuccess: boolean,
 ): RunnerInstalledRunPayoff {
   const values = {
     immediateAccessValue: 0,
@@ -3061,11 +3129,18 @@ function installedRunPayoffForTarget(
       continue;
     }
     const hint = AI_HINTS_BY_CARD.get(card.definitionId);
+    const virusTrigger = planningCardByDefinitionId(card.definitionId)?.engine
+      .virusCounter?.addOnSuccessfulRun;
     const contribution = hint
       ? installedRunPayoffContributionForHint(
           hint,
           targetKind,
           creditsAfterKnownPath,
+          virusTrigger === undefined ||
+            successfulRunVirusTriggerMatches(virusTrigger, {
+              targetKind,
+              hasPassedIce: hasPassedIceOnSuccess,
+            }),
         )
       : undefined;
     if (!contribution) continue;
@@ -3099,6 +3174,7 @@ function installedRunPayoffContributionForHint(
   hint: AiCardHint,
   targetKind: RunnerRunTargetKind,
   creditsAfterKnownPath: number,
+  canonicalCounterTriggerMatches: boolean,
 ): RunnerInstalledRunPayoff {
   const effects = hint.effects ?? [];
   const contribution: RunnerInstalledRunPayoff = {
@@ -3113,6 +3189,7 @@ function installedRunPayoffContributionForHint(
   };
   const successfulRunTriggerMatches = effects.some(
     (effect) =>
+      canonicalCounterTriggerMatches &&
       effect.kind === "persistent_counter_effect" &&
       effect.timing === "successful_run" &&
       effectScopeMatchesTarget(effect.scope, targetKind),
@@ -3189,7 +3266,8 @@ function installedRunPayoffContributionForHint(
     if (
       effect.kind === "persistent_counter_effect" &&
       effect.timing === "successful_run" &&
-      effectScopeMatchesTarget(effect.scope, targetKind)
+      effectScopeMatchesTarget(effect.scope, targetKind) &&
+      canonicalCounterTriggerMatches
     ) {
       contribution.futureSetupValue += 24;
       contribution.evidence.push(

@@ -16,6 +16,8 @@ import {
   type RunEndCleanupHost,
 } from "./run-end-cleanup-contracts";
 import { successfulRunServerId } from "./run-server-identities";
+import { successfulRunVirusTriggerMatches } from "@netgrid/cards/engine";
+import { isRemoteServerId } from "@netgrid/shared";
 
 export type RunnerVirusCounterPreventionSummary = {
   added: number;
@@ -479,27 +481,17 @@ export function appendRunnerVirusCounterEffect(
 }
 
 export function successfulRunMatchesVirusTrigger(
-  host: RunEndCleanupHost,
+  _host: RunEndCleanupHost,
   run: ActiveRun,
   implementation: CardVirusCounterImplementation,
 ): boolean {
-  const trigger = implementation.addOnSuccessfulRun;
-  if (!trigger) return false;
-  if (trigger.requiresPassedIce && !run.hasPassedIce) return false;
   const serverId = successfulRunServerId(run);
-  if (trigger.server === "any") return true;
-  if (
-    trigger.server === "hq" ||
-    trigger.server === "rd" ||
-    trigger.server === "archives"
-  )
-    return serverId === trigger.server;
-  if (trigger.server === "central")
-    return serverId === "archives" || serverId === "hq" || serverId === "rd";
-  if (trigger.server === "subsidiary_data_fort") {
-    return host.servers.mustServer(serverId).kind === "remote";
-  }
-  return false;
+  return successfulRunVirusTriggerMatches(implementation.addOnSuccessfulRun, {
+    targetKind: isRemoteServerId(serverId)
+      ? "remote"
+      : (serverId as "hq" | "rd" | "archives"),
+    hasPassedIce: run.hasPassedIce === true,
+  });
 }
 
 export function startBrokenIceVirusCounterChoice(

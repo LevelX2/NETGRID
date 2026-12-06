@@ -30,7 +30,6 @@ import {
   creditsForSide,
   dataFortServerIds,
   effectReason,
-  loseCredits,
   loseGame,
   mergePublicPayload,
   publicEffectId,
@@ -87,7 +86,6 @@ export function executeCardImplementationEffects(
       return context.gainCredits(side, amount, gainOrdinal, kind);
     },
     creditsForSide,
-    loseCredits,
     spendCreditsIfAvailable,
     loseGame,
     publicEffectId,
@@ -100,6 +98,7 @@ export function executeCardImplementationEffects(
   };
 
   for (const [localIndex, effect] of effects.entries()) {
+    if (state.winner) break;
     const index = localIndex + (context.effectIndexOffset ?? 0);
     const familyInput = {
       state,

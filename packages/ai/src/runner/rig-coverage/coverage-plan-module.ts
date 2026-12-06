@@ -532,6 +532,18 @@ function coveragePreparationCandidates(
             gap.requiredRole,
           )) ||
         exactMemorySupportInstall ||
+        (gap.preInstallIncome?.actionId === candidate.actionId &&
+          gap.preInstallIncome.stateVersion ===
+            context.input.playerView.stateVersion &&
+          gap.preInstallIncome.targetDefinitionId ===
+            gap.handAnswerDefinitionId &&
+          action.type === "play_event" &&
+          action.source === gap.preInstallIncome.sourceCardInstanceId &&
+          context.input.playerView.own.gripOrHq.some(
+            (card) =>
+              card.instanceId === gap.preInstallIncome!.targetCardInstanceId &&
+              card.definitionId === gap.preInstallIncome!.targetDefinitionId,
+          )) ||
         (gap.installCreditPreparation?.actionId === candidate.actionId &&
           gap.installCreditPreparation.stateVersion ===
             context.input.playerView.stateVersion &&

@@ -4,6 +4,7 @@ import type {
   GameState,
   LegalAction,
 } from "@netgrid/shared";
+import { startHostedCreditWithdrawal } from "./hosted-credit-withdrawal";
 import { executeCardImplementationEffects } from "./effect-interpreter";
 import type {
   CardImplementationRuntimeDependencies,
@@ -15,7 +16,9 @@ import { lifecycleForDefinition } from "./card-capability-binding";
 
 export function cardImplementationStartOfCorpTurnAbilities(
   definition: CardDefinition,
-): readonly CardLifecycleTriggeredAbilityImplementation[] {
+): NonNullable<
+  import("./definition-types").CardLifecycleImplementation["start_of_corp_turn"]
+> {
   return lifecycleForDefinition(definition)?.start_of_corp_turn ?? [];
 }
 
@@ -52,7 +55,8 @@ export function isActiveCardImplementationStartOfCorpTurnSource(
   definition: CardDefinition,
 ): boolean {
   const instance = state.cardInstances[cardId];
-  if (!instance || instance.maintenance || instance.controller !== "corp") return false;
+  if (!instance || instance.maintenance || instance.controller !== "corp")
+    return false;
   if (
     definition.type === "agenda" &&
     instance.zone.side === "corp" &&
@@ -202,19 +206,28 @@ export function executeCardImplementationStartOfCorpTurnEffects(
         !cardImplementationConditionMet(deps, state, ability.condition, cardId)
       )
         continue;
+      if (ability.chooseHostedCreditAmount) {
+        startHostedCreditWithdrawal(deps, state, cardId);
+        return;
+      }
       const sourceZone = instance.zone;
       const localIncome =
         ability.condition?.kind ===
         "source_fort_no_successful_run_last_runner_turn";
       const localFort =
         localIncome && sourceZone.zone === "serverRoot"
-          ? state.corp.servers.find((server) => server.id === sourceZone.serverId)
+          ? state.corp.servers.find(
+              (server) => server.id === sourceZone.serverId,
+            )
           : undefined;
       if (localIncome && !localFort)
-        throw Object.assign(new Error("Missing fort for start-of-turn income"), {
-          code: "start_of_turn_income_fort_missing",
-          sourceCardInstanceId: cardId,
-        });
+        throw Object.assign(
+          new Error("Missing fort for start-of-turn income"),
+          {
+            code: "start_of_turn_income_fort_missing",
+            sourceCardInstanceId: cardId,
+          },
+        );
       const result = executeCardImplementationEffects(
         state,
         {
@@ -259,12 +272,16 @@ export function executeCardImplementationStartOfCorpTurnEffects(
         ability.effects,
       );
       effects?.push(
-        ...result.resolvedEffects.map((effect) => localFort ? {
-          ...effect,
-          sourceCardInstanceId: cardId,
-          serverId: localFort.id,
-          serverLabel: localFort.label,
-        } : effect),
+        ...result.resolvedEffects.map((effect) =>
+          localFort
+            ? {
+                ...effect,
+                sourceCardInstanceId: cardId,
+                serverId: localFort.id,
+                serverLabel: localFort.label,
+              }
+            : effect,
+        ),
       );
       if (
         !isActiveCardImplementationStartOfCorpTurnSource(

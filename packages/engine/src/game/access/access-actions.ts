@@ -502,6 +502,29 @@ function hiddenResourceCurrentAccessTrashActions(
 ): LegalAction[] {
   const accessedCardId = run.accessedCardId;
   if (!accessedCardId) return [];
+  return affordableHiddenResourceAccessTrashSources(host).map(
+    ({ sourceCardId, sourceDefinition, credits }) =>
+      host.actions.buildLegalAction(
+        "runner",
+        "trash_accessed_card",
+        `${sourceDefinition.title}: zugreifbare Karten kostenlos trashen`,
+        accessedCardId,
+        [{ credits }],
+        {
+          cardId: accessedCardId,
+          accessTrashCostOverride: 0,
+          freeAccessTrash: true,
+          hiddenResourceCurrentAccessTrash: true,
+          hiddenResourceSourceCardId: sourceCardId,
+          hiddenResourceSourceDefinitionId: sourceDefinition.id,
+        },
+      ),
+  );
+}
+
+export function affordableHiddenResourceAccessTrashSources(
+  host: Pick<RunnerAccessActionHost, "state" | "cards">,
+) {
   return host.state.runner.rig.resources
     .slice()
     .sort()
@@ -510,32 +533,15 @@ function hiddenResourceCurrentAccessTrashActions(
       const utility = cardImplementationForDefinitionId(
         sourceDefinition.id,
       )?.runnerUtilityLongtail;
-      if (utility?.kind !== "hidden_resource_current_access_free_trash")
-        return [];
-      if (utility.cost.kind !== "credit_and_trash_source") return [];
       if (
+        utility?.kind !== "hidden_resource_current_access_free_trash" ||
+        utility.cost.kind !== "credit_and_trash_source" ||
         host.state.runner.credits +
           runnerCostPenaltySupportCreditCapacity(host.state) <
-        utility.cost.amount
+          utility.cost.amount
       )
         return [];
-      return [
-        host.actions.buildLegalAction(
-          "runner",
-          "trash_accessed_card",
-          `${sourceDefinition.title}: zugreifbare Karten kostenlos trashen`,
-          accessedCardId,
-          [{ credits: utility.cost.amount }],
-          {
-            cardId: accessedCardId,
-            accessTrashCostOverride: 0,
-            freeAccessTrash: true,
-            hiddenResourceCurrentAccessTrash: true,
-            hiddenResourceSourceCardId: sourceCardId,
-            hiddenResourceSourceDefinitionId: sourceDefinition.id,
-          },
-        ),
-      ];
+      return [{ sourceCardId, sourceDefinition, credits: utility.cost.amount }];
     });
 }
 
@@ -553,18 +559,32 @@ export function freeTrashAccessSourceForCurrentAccessCard(
   run: ActiveRun,
   definition: CardDefinition,
 ): AccessTrashCounterSource {
-  const currentZone =
-    run.breach?.queue[run.breach.currentIndex]?.zone ??
-    accessQueueZone(run.accessServerOverride ?? run.attackedServerId);
-  const accessServerId =
-    run.breach?.serverId ?? run.accessServerOverride ?? run.attackedServerId;
-  const allowedZones = run.freeTrashAccessZones ?? [];
+  return freeTrashAccessSourceForContext(host.state, definition, {
+    zone:
+      run.breach?.queue[run.breach.currentIndex]?.zone ??
+      accessQueueZone(run.accessServerOverride ?? run.attackedServerId),
+    serverId:
+      run.breach?.serverId ?? run.accessServerOverride ?? run.attackedServerId,
+    allowedZones: run.freeTrashAccessZones ?? [],
+  });
+}
+
+export function freeTrashAccessSourceForContext(
+  state: GameState,
+  definition: CardDefinition,
+  context: {
+    zone: AccessQueueZone;
+    serverId: Exclude<ServerId, "new_remote">;
+    allowedZones: readonly string[];
+  },
+): AccessTrashCounterSource {
+  const { zone: currentZone, serverId: accessServerId, allowedZones } = context;
   if (
     (currentZone === "rd" || currentZone === "hq") &&
     allowedZones.includes(currentZone)
   )
     return { enabled: true };
-  const corpCounters = host.state.purgeableRunnerVirusCounters?.corp;
+  const corpCounters = state.purgeableRunnerVirusCounters?.corp;
   const zoneMatchesAccessTrashCounter =
     currentZone === accessServerId ||
     (currentZone === "remote_root" &&
@@ -620,7 +640,6 @@ export function effectiveAccessTrashCost(
   const zone = host.cards.cardInstanceFor(cardId).zone;
   if (
     zone.side === "corp" &&
-    zone.zone === "serverRoot" &&
     (definition.type === "asset" || definition.type === "upgrade")
   ) {
     const quote = quoteAccessTrashCost(

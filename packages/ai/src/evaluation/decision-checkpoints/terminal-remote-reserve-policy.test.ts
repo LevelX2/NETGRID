@@ -1,5 +1,5 @@
 import { readFileSync } from "node:fs";
-import { applyAction } from "@netgrid/engine";
+import { applyAction, hashState, replayEvents } from "@netgrid/engine";
 import { afterEach, describe, expect, it } from "vitest";
 import { chooseAiAction } from "../../ai-runtime-public-entrypoints";
 import { quoteRunnerRunTarget } from "../../runner-run-target-evaluation";
@@ -80,8 +80,8 @@ describe("terminal Remote reserve belongs to the current contest", () => {
     );
   }
 
-  it("spends the available known-path budget on the terminal Remote despite unknown ICE", () => {
-    const { input } = currentRemoteReserveFixture(3, false);
+  it("spends the available known-path budget on its last click despite unknown ICE", () => {
+    const { input } = currentRemoteReserveFixture(3, false, 1);
     const { action, target, economy } = quote(input);
     expect(target.routeQuote).toMatchObject({ knownCost: 3, fundingGap: 0 });
     expect(target.routeQuote!.unknownIceCount).toBeGreaterThan(0);
@@ -150,37 +150,50 @@ describe("terminal Remote reserve belongs to the current contest", () => {
     expect(decision.fallbackUsed || decision.timeoutUsed).toBe(false);
   });
 
-  it("funds the current terminal route once and returns to the same Remote owner", () => {
-    const { state, input } = stoppingFixture(3);
-    const support = funding(input)!;
+  it("uses spare clicks to fund the uncertain terminal path and runs under the same Remote owner", () => {
+    const { state: initialState, input: fixtureInput } =
+      currentRemoteReserveFixture(3, false);
+    RealEngineFixtureBuilder.forState(initialState).withRunnerGripSize(0);
+    const initialInput = buildAiDecisionInput(initialState, "runner", {
+      difficulty: "hard",
+      ownDeckSnapshot: fixtureInput.ownDeckSnapshot!,
+    });
+    const support = funding(initialInput)!;
     expect(support.routeAssessment).toMatchObject({
       status: "covered_guaranteed",
       projectedGap: 0,
     });
-    const decision = chooseAiAction(input);
-    const selected = input.legalActions.find(
-      (offered) => offered.actionId === decision.actionId,
-    )!;
-    expect(selected.actionId).toBe(support.routeActionIds[0]);
-    expect(decision.decisionDebug?.planFirstDecision?.rootPlanInstanceId).toBe(
-      support.parentPlanInstanceId,
-    );
-    if (!state.matchId || !decision.actionId) {
-      throw new Error("A current match and selected action are required.");
+    let state = initialState;
+    let input = initialInput;
+    const events = [] as import("@netgrid/shared").GameEvent[];
+    while (state.runner.clicks > 1) {
+      const decision = chooseAiAction(input);
+      const selected = input.legalActions.find(
+        (offered) => offered.actionId === decision.actionId,
+      )!;
+      expect(selected.type).toBe("gain_credit");
+      expect(
+        decision.decisionDebug?.planFirstDecision?.rootPlanInstanceId,
+      ).toBe(support.parentPlanInstanceId);
+      expect(decision.fallbackUsed || decision.timeoutUsed).toBe(false);
+      const applied = applyAction(state, {
+        matchId: state.matchId,
+        side: "runner",
+        actionId: selected.actionId,
+        clientKnownStateVersion: state.stateVersion,
+      });
+      if (!applied.ok) throw new Error(applied.error.message);
+      expect(applied.state.runner.credits).toBe(state.runner.credits + 1);
+      events.push(applied.event);
+      state = applied.state;
+      input = buildAiDecisionInput(state, "runner", {
+        difficulty: "hard",
+        ownDeckSnapshot: initialInput.ownDeckSnapshot!,
+        eventTail: [...(initialInput.eventTail ?? []), ...events],
+      });
     }
-    const applied = applyAction(state, {
-      matchId: state.matchId,
-      side: "runner",
-      actionId: decision.actionId,
-      clientKnownStateVersion: state.stateVersion,
-    });
-    if (!applied.ok) throw new Error(applied.error.message);
-    expect(applied.state.runner.credits).toBeGreaterThan(state.runner.credits);
-    const next = buildAiDecisionInput(applied.state, "runner", {
-      difficulty: "hard",
-      ownDeckSnapshot: input.ownDeckSnapshot!,
-      eventTail: [...(input.eventTail ?? []), applied.event],
-    });
+    expect(state.runner.credits).toBe(6);
+    const next = input;
     const run = quote(next).action;
     const continued = chooseAiAction(next);
     expect(continued.actionId).toBe(run.actionId);
@@ -193,6 +206,52 @@ describe("terminal Remote reserve belongs to the current contest", () => {
       },
     });
     expect(continued.fallbackUsed || continued.timeoutUsed).toBe(false);
+    const applied = applyAction(state, {
+      matchId: state.matchId,
+      side: "runner",
+      actionId: run.actionId,
+      clientKnownStateVersion: state.stateVersion,
+    });
+    if (!applied.ok) throw new Error(applied.error.message);
+    expect(applied.state.run?.attackedServerId).toBe("r1");
+    const replay = replayEvents(initialState, [...events, applied.event]);
+    expect(replay.ok).toBe(true);
+    expect(hashState(replay.state)).toBe(hashState(applied.state));
+  });
+
+  it("does not add speculative cash to a fully known terminal path", () => {
+    const { state, input } = currentRemoteReserveFixture(3, false);
+    const remote = state.corp.servers.find((server) => server.id === "r1")!;
+    // Keep the native known 3-credit route; remove the two hidden ICE.
+    for (const id of remote.ice.filter(
+      (id) => !state.cardInstances[id]!.rezzed,
+    )) {
+      remote.ice = remote.ice.filter((iceId) => iceId !== id);
+      state.corp.archives.push(id);
+      state.cardInstances[id]!.zone = { side: "corp", zone: "archives" };
+    }
+    const exposed = buildAiDecisionInput(state, "runner", {
+      difficulty: "hard",
+      ownDeckSnapshot: input.ownDeckSnapshot!,
+    });
+    const { action, target } = quote(exposed);
+    expect(target.routeQuote).toMatchObject({
+      reachability: "guaranteed_access",
+      knownCost: 3,
+      unknownIceCount: 0,
+    });
+    expect(funding(exposed)).toBeUndefined();
+    expect(chooseAiAction(exposed).actionId).toBe(action.actionId);
+  });
+
+  it("starts the terminal attack when the cash reserve is already sufficient", () => {
+    const { input } = currentRemoteReserveFixture(30, false);
+    const { action, economy } = quote(input);
+    expect(input.playerView.own.credits).toBeGreaterThanOrEqual(
+      economy.desiredCreditReserve,
+    );
+    expect(funding(input)).toBeUndefined();
+    expect(chooseAiAction(input).actionId).toBe(action.actionId);
   });
 
   it("finances the complete known route rather than stopping at its first unpaid prefix", () => {

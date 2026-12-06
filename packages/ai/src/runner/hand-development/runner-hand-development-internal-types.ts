@@ -23,6 +23,8 @@ export type CardSignals = {
 export type CardContext = {
   card: VisibleCard;
   legalAction?: LegalAction;
+  installChoiceActionId?: string;
+  answersVisibleCoverageNeed?: boolean;
   matchingCandidates: ActionSemanticCandidate[];
   signals: CardSignals;
   currentCredits: number;

@@ -1,6 +1,7 @@
 import { isRemoteServerId } from "@netgrid/shared";
 import type {
   LegalAction,
+  CorpIceInstallChoiceQuote,
   VisibleCard,
   VisibleCorpIcePostInstallFortRunQuote,
   VisibleCorpIcePostInstallRezQuoteDomain,
@@ -17,6 +18,7 @@ export type IceIdentity = Pick<
 
 export type PostInstallQuoteBindingInput = {
   action: LegalAction;
+  choiceInstall?: CorpIceInstallChoiceQuote;
   source: Pick<VisibleCard, "instanceId" | "definitionId">;
   currentIce: readonly IceIdentity[];
   targetServerId: string;
@@ -38,10 +40,12 @@ export type PostInstallRezQuoteDomainFailureReason =
 export function readPostInstallRezQuoteDomain(
   action: LegalAction,
   currentIce: readonly IceIdentity[],
+  choiceInstall?: CorpIceInstallChoiceQuote,
 ):
   | { status: "known"; domain: VisibleCorpIcePostInstallRezQuoteDomain }
   | { status: "unknown"; reason: PostInstallRezQuoteDomainFailureReason } {
-  const domain = action.payload?.postInstallRezQuoteDomain;
+  const domain = (choiceInstall ? choiceInstall.projection : action.payload)
+    ?.postInstallRezQuoteDomain;
   if (domain === undefined)
     return {
       status: "unknown",
@@ -73,6 +77,7 @@ export function readPostInstallFortForRezPlanning(
   const domain = readPostInstallRezQuoteDomain(
     params.action,
     params.currentIce,
+    params.choiceInstall,
   );
   if (domain.status === "unknown") return domain;
   if (domain.domain !== "joint_rez_composition")
@@ -101,7 +106,8 @@ export function readPostInstallFortRunQuote(
     status: "unknown",
     reason: "post_install_fort_quote_drift",
   };
-  const json = action.payload?.postInstallFortRunQuoteJson;
+  const json =
+    postInstallProjectionPayload(params)?.postInstallFortRunQuoteJson;
   if (typeof json !== "string")
     return { status: "unknown", reason: "post_install_fort_quote_missing" };
   let parsed: unknown;
@@ -212,13 +218,29 @@ export function matchesPostInstallQuoteBinding(
     source.instanceId,
   ];
   const iceOrder = parsed.iceOrder;
+  const choice = params.choiceInstall;
+  const payload = postInstallProjectionPayload(params);
+  const validOrigin = choice
+    ? choice.schemaVersion === 1 &&
+      choice.actionId === action.actionId &&
+      choice.stateVersion === stateVersion &&
+      choice.cardId === source.instanceId &&
+      choice.definitionId === source.definitionId &&
+      choice.targetServerId === targetServerId &&
+      nonnegativeInteger(choice.installCredits) &&
+      action.type === "resolve_choice" &&
+      action.source === "game_rule" &&
+      action.choiceRequirements?.length === 1 &&
+      action.choiceRequirements[0]?.choiceId === choice.choiceId &&
+      action.choiceRequirements[0].optionIds.includes(choice.optionId)
+    : action.type === "install_card" &&
+      action.source === source.instanceId &&
+      action.payload?.cardId === source.instanceId &&
+      action.payload.placement === "ice" &&
+      action.payload.serverId === targetServerId;
   return !(
     action.side !== "corp" ||
-    action.type !== "install_card" ||
-    action.source !== source.instanceId ||
-    action.payload?.cardId !== source.instanceId ||
-    action.payload?.placement !== "ice" ||
-    action.payload?.serverId !== targetServerId ||
+    !validOrigin ||
     action.expiresAtStateVersion !== stateVersion ||
     parsed.schemaVersion !== 1 ||
     parsed.context !== context ||
@@ -228,7 +250,7 @@ export function matchesPostInstallQuoteBinding(
     !positiveInteger(source.definitionId) ||
     parsed.targetServerId !== targetServerId ||
     parsed.expiresAtStateVersion !== stateVersion ||
-    action.payload.postInstallRezQuoteProjectedServerId !==
+    payload?.postInstallRezQuoteProjectedServerId !==
       parsed.projectedServerId ||
     typeof parsed.projectedServerId !== "string" ||
     (targetServerId === "new_remote"
@@ -239,6 +261,14 @@ export function matchesPostInstallQuoteBinding(
     new Set(expectedOrder).size !== expectedOrder.length ||
     expectedOrder.some((id, index) => iceOrder[index] !== id)
   );
+}
+
+export function postInstallProjectionPayload(
+  params: Pick<PostInstallQuoteBindingInput, "action" | "choiceInstall">,
+) {
+  return params.choiceInstall
+    ? params.choiceInstall.projection
+    : params.action.payload;
 }
 
 const INCOMPLETE_REASONS = new Set([

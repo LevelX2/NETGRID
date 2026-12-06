@@ -1,19 +1,39 @@
 # Lokales NETGRID-Designstudio
 
-Stand: 2026-12-05
+Stand: 2026-12-06
 
 ## Start und Isolation
 
 Voraussetzung sind Node 24 und eine funktionierende Codex-Anmeldung. Die
 eigenständige Werkzeugabhängigkeit ist auf SDK und CLI 0.164.0 gebunden.
-Im Verzeichnis `tools/set-design-studio/` einmalig ausführen:
+Die dauerhafte Ablage liegt im primären NETGRID-Verzeichnis:
+
+```text
+NETGRID/studio/
+  app/                 versionierte Studioquellen
+  runtime/active/      installierte Programmfassung einschließlich SDK und Rollen
+  runtime/process.json Prozessbindung des gestarteten Controllers
+  data/studio.sqlite   Aufträge, Entwürfe, Freigaben, Ergebnisse und Verlauf
+  data/jobs/<id>/      dauerhafte Produktionsdateien und benötigte Nachweise
+  data/card-previews/  veröffentlichte Kartenproben
+  data/sdk-input-sources/ gebundene Worker-Eingaben
+  logs/                Controllerlogs
+  cache/               entbehrliche lokale Ausgaben
+```
+
+`app/` wird versioniert. Die vier Betriebsverzeichnisse `runtime/`, `data/`,
+`logs/` und `cache/` sind ignoriert. Daten und installierter Server hängen
+nicht von der Lebensdauer eines Entwicklungs-Worktrees ab. Ein Update ersetzt
+nur die installierte Programmfassung. Vor der Bereitstellung den eigenen
+Controller kontrolliert anhalten; das Bereitstellungsskript beendet keine
+fremden Prozesse. Aus dem primären NETGRID-Verzeichnis:
 
 ```powershell
-npm ci --ignore-scripts --workspaces=false
+./scripts/deploy-set-design-studio.ps1
 ```
 
 Der Studio-Starter ist ein eigenständiger lokaler Werkzeugstart. Er startet
-weder den NETGRID-Spielserver noch den Webclient neu. Im eigenen Checkout:
+weder den NETGRID-Spielserver noch den Webclient neu:
 
 ```powershell
 ./scripts/start-set-design-studio.ps1 -SourceRepository C:/Projekte/NETGRID -Background -OpenBrowser
@@ -22,8 +42,32 @@ weder den NETGRID-Spielserver noch den Webclient neu. Im eigenen Checkout:
 `SourceRepository` bezeichnet den Checkout mit den aktuellen Entwurfsquellen.
 Ohne Parameter führt der eigene Checkout. Kandidaten, CardSpecs, Setbrief, Studiovertrag, fachliches Rollenwissen und
 die gemeinsamen Regel-/Bild-/Rahmenquellen kommen aus diesem Quellcheckout.
-Ausführbare Skills, Rollenprofile, SDK und Controller kommen aus dem
-Studio-Checkout. Fehlende Quellen führen zu einer konkreten Diagnose.
+Ausführbare Skills, Rollenprofile, SDK und Controller kommen aus
+`studio/runtime/active/`. Das Bereitstellungsskript kopiert sie aus der
+ausgewählten Quellfassung und installiert die gebundenen npm-Abhängigkeiten.
+`studio-runtime.json` nennt Quellrevision und Dateihashes. Fehlende Quellen
+führen zu einer konkreten Diagnose.
+
+Bei einem Kartenlauf mit gleichzeitiger Entwicklung auf `main` zeigt
+`SourceRepository` auf einen gemeinsamen, eigenen Set-Worktree mit Branch
+`codex/…`. Die einzelnen Karten-Checkouts werden ausschließlich gegen diesen
+Setstand geprüft und dorthin übernommen. Während des Laufs findet kein
+laufender Abgleich mit `main` statt. Der Gesamtstand wird nach Abschluss
+integriert; eine frühere Zwischenintegration benötigt einen ausdrücklichen
+Nutzerauftrag.
+
+Für einen ausdrücklich beauftragten Zielwechsel laufender Karten zuerst die
+betroffenen Aufträge pausieren und aktive Arbeit auslaufen lassen. Frühere
+Integrationskopien erhalten, den neuen Set-Checkout samt Abhängigkeiten und
+lokalen Bildquellen vorbereiten und den Controller mit diesem Quellrepository
+starten. `rebind_production_repository` bindet eine Liste aus `sessionId`,
+`expectedOrderHash` und `expectedRepository` sowie `repository` und `reason`.
+Der Befehl akzeptiert ausschließlich pausierte Produktionen ohne bereits
+übernommene Stufe und ohne aktiven Versuch; das neue Ziel muss genau dem
+gestarteten Quellrepository entsprechen. Entwurf, menschliche Freigabe und
+bisherige Nachweise bleiben erhalten. Alte Aufgaben werden als veraltet
+markiert; die Umsetzung benötigt einen expliziten neuen Versuch mit aktueller
+Bindung und regulären Prüfungen im neuen Setstand.
 
 Der Aktivzähler des Studios zählt die vom Studio-Controller gestarteten
 Design-, Prüf- und Produktionsaufträge. Nach einer Kartenfreigabe startet das
@@ -42,10 +86,38 @@ Firefox ist der vorgesehene Browser. Der optionale Zugriff im privaten
 Heimnetz wird ausdrücklich über den Studio-Starter eingerichtet; er gehört
 zur privilegierten Studioverwaltung.
 
-Jeder Checkout verwendet seine eigene Datei
-`data/local/set-design-studio/studio.sqlite`. `process.json` und die beiden
-Controllerlogs liegen daneben. Keine dieser Dateien wird versioniert.
-Der Starter verwendet ein verborgenes Fenster für Hintergrundprozesse.
+Produktions-Worktrees liegen unter `C:/Projekte/NETGRID-worktrees/` mit Namen
+`studio-production-<Auftrags-ID>`. Die Auftragsdateien liegen davon getrennt
+unter `studio/data/jobs/<Auftrags-ID>/`. Abgeschlossene, integrierte Worktrees
+können entfernt werden, während Auftrag, Freigaben und Nachweise erhalten
+bleiben. Die Bereinigung eines Sets betrifft dessen Studio-Prozessdaten;
+integrierter Spielcode, gültige Regelquellen, Originalillustrationen und
+vollständige Spielkartenbilder bleiben Produktbestand. Eine solche
+Set-Bereinigungsfunktion ist noch nicht implementiert.
+
+Studioentwicklung erfolgt in einem eigenen Worktree. Dort die Abhängigkeiten
+mit `npm --prefix studio/app ci --ignore-scripts --workspaces=false`
+installieren und ausdrücklich isoliert starten:
+
+```powershell
+./scripts/start-set-design-studio.ps1 -Development -Port 4893 -SourceRepository <eigener-Testcheckout> -Background
+```
+
+Dieser Modus verwendet `studio/cache/development/` im eigenen Checkout für
+Testdaten und Testarbeitskopien. Port 4891 bleibt dem normalen Studio
+vorbehalten. `-StudioRoot` und `-WorkspaceRoot` erlauben ausdrückliche eigene
+Pfade. Der Starter verwendet ein verborgenes Fenster für Hintergrundprozesse.
+
+Ein ausdrücklich beauftragter Speicherumzug erfolgt offline nach geprüfter
+SQLite-Sicherung. Registrierte Git-Worktrees werden über `git worktree move`
+verschoben; ihre Änderungen und Bindungen bleiben erhalten. Dauerhafte
+Auftragsdateien werden getrennt verschoben. Anschließend bindet das
+CLI-Kommando `relocate-storage --bindings <Datei>` alle Produktionsaufträge
+an die ausdrücklich gesetzten Daten-, Programm- und Worktreewurzeln. Jede
+Bindung prüft Auftrags-, Artefakt- und bisherige Pfadfassung. Entwürfe,
+Freigaben, Quellenrepository und abgeschlossene Ergebnisse bleiben gleich;
+offene Versuche benötigen nach dem Umzug einen ausdrücklichen neuen Start.
+Der HTTP-Start lehnt veraltete Speicherbindungen sichtbar ab.
 
 Das Anlegen eines Produktions-Worktrees und seine Git-Bindungsprüfung laufen
 asynchron, damit Controller-Heartbeat und HTTP während längerer Checkouts
@@ -56,6 +128,38 @@ geprüft, bevor ein Worker startet. Ein synchroner Git-Checkout kann die
 in `production-quality.test.ts` prüft laufende Heartbeats während einer echten
 Checkout-Anlage; die Lease wird dafür nicht verlängert.
 
+SQLite kann eine fehlgeschlagene Transaktion selbst zurückrollen. Die
+Fehlerbehandlung prüft deshalb `isTransaction`, bevor sie einen Rollback
+ausführt; ursprünglicher Fehler und vollständig zurückgerollter Zustand
+bleiben erhalten. Ein Controllerfehler stoppt die betroffenen Worker mit
+`CONTROLLER_FAILED` und der konkreten Ursache. Das Controllerlog führt dazu
+Fehlercode, SQLite-Code und Stack; ein allgemeines `AbortError` darf diesen
+Befund nicht ersetzen. Eine fehlerhafte Datenbankoperation wird nicht fortgesetzt.
+
+Der Heartbeat aktualisiert ausschließlich die kleine Ownerzeile. Laufzeit und
+Aufgabenlease werden in Ansichten aus diesem gemessenen Heartbeat abgeleitet;
+der große Aufgabenstand wird dafür weder gelesen noch neu geschrieben.
+Fachliche Zustandsänderungen übernehmen zuvor die gemessene Laufzeit. Die
+gemeinsame Uhr bleibt aktiv, solange irgendein Arbeitsblock läuft; die Pause
+eines anderen Auftrags setzt sie nicht zurück. Ein Neustart übernimmt nur die
+letzte gemessene Onlinezeit. Unter dem Schreiblock wird die unveränderte
+Ownerbindung nach dem Datenschreiben mit weiterhin 15 Sekunden erneuert.
+Ein übernehmender Controller entzieht dem alten unverändert die Schreibrechte.
+Ein abgelaufenes Lease-Datum erlaubt einem Nachfolger die Übernahme. Solange
+die Generation unverändert und nicht ausdrücklich freigegeben ist, erwirbt
+auch eine verspätete Mutation die Bindung unter demselben Schreiblock erneut.
+Ein langsamer SQLite-COMMIT entzieht dem alleinigen Owner dadurch nicht seine
+nächste Mutation. Die Langsamkeitsdiagnose trennt Lock-, Arbeits- und Commitzeit
+und nennt die nach dem Commit verbleibende Leasezeit.
+
+Die Workerfristen begrenzen die Bearbeitungszeit: Codeproduktion erhält
+90 Minuten, Illustration und Layout jeweils 20 Minuten. Das Warten hinter
+einem anderen Auftrag am gemeinsamen Quellenplatz verbraucht diese Frist
+nicht. Der native Warteschlangen-Lifecycle hält dafür die verbleibende Zeit
+an und setzt genau diesen Rest bei der Übernahme des Platzes fort. Bereits
+verbrauchte Arbeitszeit wird nicht zurückgesetzt. Die gemessene Onlinezeit,
+Aufgabenleases und die übrigen Laufgrenzen bleiben davon unabhängig.
+
 Auch Layout-Snapshots (`read-tree`, `add --all`, `write-tree`) und ihre
 Git-Differenzen laufen asynchron. Ein großer Bildbestand darf weder bei der
 Vorbereitung noch bei der späteren Layoutübernahme den Heartbeat anhalten.
@@ -63,6 +167,23 @@ Vor der Übernahme wird die aktuelle Produktionsbindung erneut geprüft;
 Kartenbildmanifeste werden erst nach diesem asynchronen Schritt aus dem
 aktuellen Bestand gelesen. Die Layoutregressionen prüfen laufende Heartbeats,
 erhaltene fremde Vorlagenänderungen und den Abbruch bei entzogener Freigabe.
+
+Nach einem unvollständigen temporären Checkout entfernt die Bereinigung nur
+tatsächlich vorhandene Abhängigkeiten-Verknüpfungen und folgt ihren Zielen
+nicht. Sie darf dafür keinen vollständigen Paketbestand voraussetzen oder den
+ursprünglichen Checkoutfehler durch einen Folgefehler über fehlende Pakete
+verdecken. Der reguläre Produktionscheckout behält seine eigene
+Eigentümer- und Zielprüfung.
+
+Eine erhaltene Integrationsreferenz benötigt keine weitere vollständige Kopie
+aller unveränderten Projektdateien. Vor dem Ausdünnen ihren tatsächlichen
+Arbeitsbaum vollständig in Git sichern und die Bindung an Quellbaum und Auftrag
+protokollieren. Nur unveränderte, daraus exakt wiederherstellbare Basisdateien
+entfernen; gebundene Auftragsdateien, zusätzliche Änderungen und ignorierte
+Einzelstücke erhalten. Eine ausgedünnte Referenz ist als solche gekennzeichnet
+und wird vor einer erneuten Verwendung als vollständiger Checkout ausdrücklich
+materialisiert. Diese Referenzen dienen der offenen Arbeit und werden nach
+deren belegter Übernahme aufgeräumt.
 
 Der Controller-Tick und SSE-Änderungssignale lesen nur Lauf, Aufgaben und
 Revision aus dem internen Ausführungsstand. Sie erzeugen keine vollständige
@@ -153,7 +274,14 @@ Auswahl. Mehrere Anlässe dürfen dieselbe Karte betreffen. Der neuere Auftrag
 Für die optionale Bedienung ohne Chat: **Grunddesign starten**
 öffnet die Auswahl eines bestehenden Sets mit einzelnen Karten, allen Karten
 eines Typs oder dem ganzen Set. **Neues Set** benötigt Namen und Motiv;
-erste Kartenideen können später im Chat ergänzt werden. Direktiven beschreiben die gewünschte Richtung, etwa mehr
+erste Kartenideen können später im Chat ergänzt werden. **Neue Karten ergänzen**
+bindet ein bestehendes Set, eine Kartenanzahl von 1 bis 80, die Seitenaufteilung
+und einen verbindlichen **Auftragstext**. Zur Wahl stehen **Je zur Hälfte**
+(gerade Kartenanzahl), **Nur Runner**, **Nur Corporation** und **Eigene
+Aufteilung** mit zwei Anzahlen. Deren Summe muss der Kartenanzahl entsprechen.
+Der Auftrag legt neue Grunddesignkarten an; ihre Kartentypen entwickeln die
+Designperspektiven. Bestehende Karten und Freigaben bleiben erhalten.
+Direktiven beschreiben bei Überarbeitungen die gewünschte Richtung, etwa mehr
 Spielstärke oder weniger Nebenregeln. Der Start fixiert die gewählten Karten.
 
 Systeme/Deckbau, Spielerlebnis und Welt/Setkohärenz arbeiten zunächst unabhängig;
@@ -233,8 +361,13 @@ sichtbar. Eine Agentenempfehlung kann diese menschliche Aktion nicht ersetzen.
 
 Zusätzliche Ideen für ein bestehendes Set werden ebenfalls mit
 `start_basic_design` angelegt: `setId` bleibt gleich,
+`selection: { kind: "additions", count: 16, sideCounts: { runner: 8, corp: 8 } }`
+bindet neue Karten mit festgelegter Seite und offenem Kartentyp. `directives`
+enthält den erforderlichen Auftragstext. Kartenanzahl und Seitenaufteilung
+werden vor der Anlage auch serverseitig geprüft und im Auftrag gespeichert.
+Für bereits konkrete Einzelideen verwendet der Auftrag
 `selection: { kind: "seeds", seeds: [{ title, side, cardType, seed }] }`
-bindet eine bis 80 neue Ideen. Seite und technischer Kartentyp sind Pflicht;
+für eine bis 80 neue Ideen. Seite und technischer Kartentyp sind dabei Pflicht;
 der Controller vergibt neue stabile Ziel-IDs. Bestehende Karten, Freigaben und
 das spielbare Setgerüst bleiben erhalten. Die Ideen erscheinen im gemeinsamen
 Grunddesign und können später gezielt wieder ausgewählt werden. Dieser
@@ -441,7 +574,7 @@ Einzelantwortgrenze bleibt davon unabhängig.
 Ein kompakter lesender Status einschließlich aktiver Rollen ist verfügbar mit:
 
 ```powershell
-node tools/set-design-studio/src/cli.ts status --compact
+node studio/app/src/cli.ts status --compact
 ```
 
 Der Chat kann diesen Status auch unterwegs zusammenfassen, ohne den
@@ -458,8 +591,8 @@ und `model_reasoning_effort` ausdrücklich. Der aktuelle Zuschnitt ist:
 | ------------------------------------------------------- | ------------- | --------- |
 | Koordinator, Setabnahme                                 | `gpt-6-astra` | `high`    |
 | Regelredaktion, Balanceprüfung, Review-Abnahme          | `gpt-6-astra` | `max`     |
-| Implementierung                                        | `gpt-6-astra` | `max`     |
-| Studioqualität                                         | `gpt-6.1-sol` | `xhigh`   |
+| Implementierung                                         | `gpt-6-astra` | `max`     |
+| Studioqualität                                          | `gpt-6.1-sol` | `xhigh`   |
 | Drei Designer, Namen, Art Direction, Playtestauswertung | `gpt-6.1-sol` | `high`    |
 
 Diese Kombinationen wurden am 28.11.2026 gegen die tatsächlich angebotene
@@ -748,15 +881,15 @@ Die folgenden Stränge bearbeiten unterschiedliche Kartenpakete gleichzeitig.
 Ein Paket umfasst höchstens drei Karten desselben technischen Typs; Autor,
 Revision, Setbrief, geltende Vorgaben und Quellen sind gebunden.
 
-| Strang                   | Verantwortung und konkrete Übergabe                                                                                                                                                                                                                                |
-| ------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| Ideen und Entwurf        | Drei Designperspektiven liefern vollständige DE/EN-Karten, Setfunktion, Altvergleiche, Gegenmöglichkeiten und Deckhypothesen. Sie füllen offene Funktionen und entwickeln Alternativen zu zurückgegebenen Karten.                                                  |
-| Unabhängige Prüfung      | Regeln/DEEN, theoretische Balance sowie Namen prüfen die konkrete Fassung. Änderungen werden mit Ursache und überprüfbarem Ziel verlangt. Die Fachprüfung stammt von einer anderen Rolle und Sitzung als der Entwurf und wird direkt übernommen; eine Metaabnahme entfällt.                                                                     |
-| Gesamtlinie und Auswahl  | Koordinator schlägt Aufnahme, Überarbeitung, Ersatz oder Streichung vor. Setreview prüft Motiv, neutrale Funktionen, Kurven, Antworten, Dopplungen, Raritäten, Komplexität und die drei bis vier prägenden Karten. Der Autor nimmt seine eigene Änderung nicht ab. |
-| Implementierung          | Eine regeltechnisch geschlossene und für Spieltests geeignete Fassung wird im isolierten Testset als CardSpec umgesetzt. Neue Mechaniken erhalten generische Engineverträge. Ein unabhängiger Reviewer prüft Code und Regeln vor dem Nachweis.                     |
-| Tests und Auswertung     | Gezielte Engineprüfungen, belegte KI-Nutzung und echte Partien liefern voneinander getrennte Ergebnisse. Auswerter liefern konkrete Rückgaben an Design, Engine oder KI und verlangen danach den passenden Nachtest.                                               |
-| Gestaltung und Redaktion | Art Brief und eigene Illustration beginnen bei erkennbarem Motiv und grober Kartenfunktion parallel zur Regelarbeit. Rahmen und DE/EN-Satz folgen dem stabileren Textstand. Relevante Textänderungen lösen eine erneute Sprachprüfung aus.                         |
-| Umgebung                 | Studioqualität prüft verlorene Arbeit, wartende Übergaben, fehlerhafte Quellen, Leerlauf und aussagekräftige Anzeige. Sie darf vorgeschlagene Prozessverbesserungen nicht selbst abschließend abnehmen.                                                            |
+| Strang                   | Verantwortung und konkrete Übergabe                                                                                                                                                                                                                                         |
+| ------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Ideen und Entwurf        | Drei Designperspektiven liefern vollständige DE/EN-Karten, Setfunktion, Altvergleiche, Gegenmöglichkeiten und Deckhypothesen. Sie füllen offene Funktionen und entwickeln Alternativen zu zurückgegebenen Karten.                                                           |
+| Unabhängige Prüfung      | Regeln/DEEN, theoretische Balance sowie Namen prüfen die konkrete Fassung. Änderungen werden mit Ursache und überprüfbarem Ziel verlangt. Die Fachprüfung stammt von einer anderen Rolle und Sitzung als der Entwurf und wird direkt übernommen; eine Metaabnahme entfällt. |
+| Gesamtlinie und Auswahl  | Koordinator schlägt Aufnahme, Überarbeitung, Ersatz oder Streichung vor. Setreview prüft Motiv, neutrale Funktionen, Kurven, Antworten, Dopplungen, Raritäten, Komplexität und die drei bis vier prägenden Karten. Der Autor nimmt seine eigene Änderung nicht ab.          |
+| Implementierung          | Eine regeltechnisch geschlossene und für Spieltests geeignete Fassung wird im isolierten Testset als CardSpec umgesetzt. Neue Mechaniken erhalten generische Engineverträge. Ein unabhängiger Reviewer prüft Code und Regeln vor dem Nachweis.                              |
+| Tests und Auswertung     | Gezielte Engineprüfungen, belegte KI-Nutzung und echte Partien liefern voneinander getrennte Ergebnisse. Auswerter liefern konkrete Rückgaben an Design, Engine oder KI und verlangen danach den passenden Nachtest.                                                        |
+| Gestaltung und Redaktion | Art Brief und eigene Illustration beginnen bei erkennbarem Motiv und grober Kartenfunktion parallel zur Regelarbeit. Rahmen und DE/EN-Satz folgen dem stabileren Textstand. Relevante Textänderungen lösen eine erneute Sprachprüfung aus.                                  |
+| Umgebung                 | Studioqualität prüft verlorene Arbeit, wartende Übergaben, fehlerhafte Quellen, Leerlauf und aussagekräftige Anzeige. Sie darf vorgeschlagene Prozessverbesserungen nicht selbst abschließend abnehmen.                                                                     |
 
 Die SDK-Arbeitsplätze sind ein gemeinsam genutzter Pool, keine dauerhaft
 belegten Rollen. Bis zu sechs passende Aufgaben dürfen gleichzeitig laufen.
@@ -896,6 +1029,81 @@ arbeitet unabhängig von deren interner Prozessbereitstellung. Nur sein
 gebundener Server erhält die ausdrücklich beauftragten Ausführungsrechte;
 globale Nutzerkonfigurationen bleiben unverändert.
 
+### Originalkarten mit vorhandenem Kartenbild
+
+`start_basic_design` kann unter `newSet.production` einen Originalkartenimport
+an ein bereits registriertes Zusatzset binden. `setId` bezeichnet dabei die
+kanonische SetSpec, nicht die UUID des Studio-Projekts. `cards` enthält in
+derselben Reihenfolge wie `newSet.seeds` für jede Karte `targetId`, `title`,
+`side`, `cardType`, `definitionId`, `printing: {printingId, collectorNumber}`
+und `personalImage: {sourcePath, sha256}`. Ziele, Definitionen und Druckfassungen
+müssen eindeutig sein; SetSpec und gehashte PNG-Quellen müssen existieren.
+Der Controller prüft Definitionen und Druckfassungen zusätzlich gegen den
+aktuellen registrierten Bestand und andere aktive Produktionsreservierungen.
+
+Dieser Auftrag erzeugt ein eigenes echtes Setprojekt. Die erste ausgearbeitete
+Karte schlägt dessen erstes Kartengerüst vor; Regeln und Gerüst werden weiterhin
+von der tatsächlichen unabhängigen Fachprüfung übernommen. Bis zu dieser
+Übernahme wird die erste Ausarbeitung des neuen Projekts seriell geführt;
+anschließend können weitere Karten mit derselben geprüften Gerüstbasis parallel
+folgen. Originaltext, Werte und Namen stehen verbindlich im gebundenen Setbrief
+und den Seeds. Die normale Prüfung und Freigabe der konkreten Kartenfassung
+bleibt erhalten.
+
+`basicDesign.production.setId` bindet die normale Registrierung. Der bisherige
+eingebaute Wartungsfenster-Projektpfad legt ausdrücklich `maintenance-window`
+fest; Originalimporte übernehmen ausschließlich ihre eigene Setbindung.
+Ein Zusatzset darf originale und Studio-gebundene CardSpecs gemeinsam führen.
+Die normale Studio-Implementierungsanzeige berücksichtigt dabei ausschließlich
+die Karten mit einer tatsächlichen `studio:`-Quellenreferenz.
+
+Die Freigabereferenz lautet in `rules.references`
+`{source: "project_ruling", reference: "studio:<artifactId>:<artifactHash>"}`.
+Eine originale gedruckte Regelquelle kann daneben als `card_text` belegt sein.
+Ein unter `card_text` eingetragener `studio:`-Hash wird vom aktuellen
+Registrierungsleser nicht als Studiofreigabe ausgewertet. Die Produktion
+beauftragt die Quellenart ausdrücklich und meldet dafür
+`PRODUCTION_STUDIO_REFERENCE_INVALID` mit Quelldatei, Referenz und erwarteter
+Klassifikation. Bei vollständig belegtem SDK-Turn geht dieser behebbar vom
+Produzenten verursachte Fehler in den vorhandenen technischen Korrekturlauf:
+höchstens zwei Wiedereinreichungen auf demselben Input, Versuch und derselben
+Sitzung. Eine neue Kartenfreigabe entsteht dadurch nicht. Befugnisse bleiben
+auf den ursprünglichen Produktionsauftrag beschränkt.
+
+Fehlt die bereits registrierte SetSpec im frisch angelegten Produktionscheckout,
+übernimmt der Controller deren tatsächliche Datei aus dem Quellcheckout vor
+dem ersten Workerstart. Dadurch muss ein Originalkartenimport keine zweite,
+widersprechende Definition desselben Zusatzsets erfinden.
+
+Bei fortgeschrittenem `main` führt der Quellabgleich vollständige Autoren- und
+Quellbäume über ihre echte gemeinsame Basis zusammen (`git merge-tree`). Das
+erhält auch umbenannte Dateien. Generierte Register werden dabei nicht als
+manuell zu mischende Autorenquellen behandelt; sie entstehen anschließend aus
+dem zusammengeführten Bestand neu. Szenario-Kartenmengen behalten ihren eigenen
+semantischen Merge. Bei einem echten Inhaltskonflikt bleiben Autorencheckout
+und Hauptcheckout unverändert. `job.json.headMergeConflict` sichert Eingangs-
+und Konfliktbäume sowie die betroffenen Pfade; der Auftrag meldet
+`PRODUCTION_REBASE_CONFLICT`. Quellenbindung und Prüfung werden nicht umgangen.
+
+Bei `personalImage` besteht die Produktion aus Regelcode samt betroffener KI
+und dem geprüften Originalbildimport. Nach den Codeprüfungen und der Übernahme
+bindet der Controller das Original über den vorhandenen Card-Image-Importer an
+die Collection `personal` des gewählten Quellcheckouts. Die PNG-Summe wird vor
+Arbeitsbeginn und vor Übernahme erneut geprüft. Gleiches Bild ist idempotent;
+eine abweichende bestehende Bindung führt zu einer konkreten Diagnose. Es
+entstehen keine Illustrations-/Layoutaufträge, NETGRID-Bildmanifeste oder
+behauptete DE/EN-Neurenderings. Die Oberfläche zeigt das persönliche Originalbild
+als eigenen Produktionsschritt. Die vorhandene sprachübergreifende Anzeige des
+englischen Originals bleibt Verhalten des normalen Bildspeichers.
+Der CSV-Erzeuger schreibt einen unveränderten Zuschnitt als `0,0,0,0`
+in `randzuschnittPx` und maskiert CSV-Werte regulär. Der echte Importparser
+prüft diese vier Seitenwerte; ein einzelnes `0` ist keine gültige Zuordnung.
+Die Produktionsregression prüft den erzeugten CSV-Text mit diesem Parser,
+einschließlich Titel mit CSV-Sonderzeichen.
+Die erfolgreiche Bereinigung des Produktionsworktrees erfolgt nach der letzten
+tatsächlich vorgesehenen Stufe, bei persönlichem Originalbild also nach Code-
+und Bildübernahme statt erst nach einer hier nicht vorhandenen Layoutstufe.
+
 Nach einem Desktopupdate kann ein laufendes Studio noch einen inzwischen
 entfernten App-Pfad geerbt haben. Bei `PRODUCTION_CODEX_RUNTIME_MISSING` den
 aktuellen registrierten Pfad auf Existenz und ausführbare Version prüfen,
@@ -928,23 +1136,127 @@ zusammen. Nur das daraus entstehende neue Delta wird in die Arbeitskopie
 übertragen. Eigene Commits und fremde uncommittete Arbeit bleiben so erhalten;
 überlappende Änderungen benötigen weiterhin eine konkrete Zusammenführung.
 Bei inzwischen verändertem Quellstand werden die kanonischen Kartenquellen
-vor den Produktionsprüfungen zusammengeführt. Importindex, Capability-Register
+bei der Wiederaufnahme bereits vor dem Workerstart und erneut vor den
+Produktionsprüfungen zusammengeführt. So erreicht ein korrigierter Quellstand
+auch eine noch nicht fertig geprüfte Arbeitskopie. Importindex, Capability-Register
 und KI-Hints entstehen aus diesem gemeinsamen Stand neu; bestehende
 Capability-Slots beginnen beim aktuellen Gitstand. Die Szenarioliste erhält
 unabhängige Einträge und Kartenmengen durch eine strukturelle Dreiwegeprüfung;
-widersprüchliche Aussagen scheitern sichtbar. Erst danach laufen die
-angegebenen Prüfungen im aktualisierten Produktionscheckout. Prüfung und
-Übernahme sind je Quellrepository seriell; Modellarbeit bleibt parallel.
+widersprüchliche Aussagen scheitern sichtbar. Private Checkout-Vorbereitung
+und Modellarbeit laufen außerhalb des gemeinsamen Übernahmeplatzes parallel.
+Der Controller führt die angegebenen Prüfungen im tatsächlich zusammengeführten
+Projektstand aus. Prüfung und Übernahme sind innerhalb eines Controllers je
+Quellrepository seriell. Schreibt ein anderer Controller den Quellbranch oder
+die ausführbare Arbeitskopie während der Prüfungen fort, führt derselbe
+Produktionslauf erneut zusammen und prüft diesen aktuellen Stand.
+`PRODUCTION_SOURCE_HEAD_CHANGED` verhindert, dass der Übernahmepfad vorher
+einen Patch gegen eine inzwischen ungeprüfte Basis anwendet. Dafür entsteht
+weder ein neuer Modellversuch noch eine zusätzliche Kartenfreigabe.
+`PRODUCTION_SOURCE_TREE_CHANGED` unterscheidet den fortgeschriebenen
+Arbeitsbaum von einem veränderten Index oder fremden Gitlock; solche anderen
+Eingriffe werden weiterhin als konkrete Sperren ausgewiesen.
 Die laufende Prüfung und ein belegter Übernahmeplatz erscheinen als Aktivität.
 Auch die Git-Lese- und Zusammenführungsphase der Codeübernahme läuft
 asynchron: Dateiaufzählung, Blobvergleich und temporäre Indexbäume dürfen
 den Controller-Heartbeat nicht blockieren. Unmittelbar vor der Veröffentlichung
 wird die gebundene Freigabe erneut geprüft. Die abschließenden geprüften
 Dateiänderungen und der Commit bleiben ein zusammenhängender synchroner
-Abschnitt; fremde Arbeitskopien und der normale Gitindex bleiben erhalten.
+Abschnitt. Das Kartendelta wird getrennt mit `HEAD`, Arbeitskopie und dem
+vorhandenen Gitindex zusammengeführt. Unabhängige vorgemerkte Änderungen,
+auch andere Abschnitte derselben Datei, bleiben vorgemerkt und gehören nicht
+zum Kartencommit. Ein kurz gehaltener Indexlock und die erneute Prüfung von
+`HEAD` und ursprünglichem Index schützen die Veröffentlichung. Tatsächliche
+Überlappungen sowie Änderungen an geprüften Quellen oder sonstigen
+Indexinhalten scheitern sichtbar;
+ein lediglich belegter Index außerhalb des Kartendeltas ist keine Sperre.
+Ein während der Prüfungen fortgeschriebener, vom Kartendelta unabhängiger
+Activity-Commit wird in den Veröffentlichungskopf übernommen. Alle übrigen
+Indexeinträge einschließlich Flags müssen identisch bleiben; die betroffenen
+Activity-Pfade müssen vorher und nachher ihrem jeweiligen HEAD entsprechen.
+Der Kartencommit erhält dadurch auch umbenannte Activities unverändert.
+Änderungen an anderen Quellpfaden bleiben eine sichtbare Sperre.
+`sourceIntegration.publication` benennt den tatsächlichen Veröffentlichungskopf,
+seinen Commitbaum und die übernommenen Activity-Pfade; der ursprünglich
+geprüfte Quellbaum bleibt als Prüfbeleg erhalten.
+Die Sperrprüfung vergleicht vorgemerkte Dateiinhalte und Indexflags;
+eine reine Git-Indexauffrischung ohne geänderte Absicht entwertet die
+Zusammenführung nicht.
+
+Bei einer manuellen Wiederaufnahme nach einem kanonischen Quellenkonflikt
+werden ursprünglicher Autorenbaum, alter Basisstand, aktueller Gitstand und
+Konfliktdateien vollständig gebunden erhalten. Eine aufgelöste Einzeldatei
+allein aktualisiert die Auftragsbasis nicht: Erst die vollständige
+Dreiwegezusammenführung und das gebundene Fortschreiben des privaten
+Produktionscheckouts verhindern dieselbe Konfliktschleife beim nächsten Start.
+Offene Konflikte dürfen dem Kartenworker in diesem privaten Checkout mit den
+konkreten Eingängen übergeben werden. Nach ihrer Auflösung entstehen Register
+und Hints neu; die regulären Produktionsprüfungen bleiben erforderlich.
+Eine solche Vorbereitung ist noch keine angenommene Kartenumsetzung.
+
+Enthält die Hauptarbeitskopie weitere uncommittete Quellen, wird zusätzlich
+eine separate, gebundene Integrationsarbeitskopie innerhalb des
+Produktionscheckouts aufgebaut. Sie enthält die aktuellen ausführbaren
+Hauptquellen, betroffene Dokumente und das Kartendelta.
+Die Prüfkopie besitzt eigene Git-Metadaten und einen eigenen Index mit dem
+geprüften Quellbaum. Git-basierte Gates sehen dadurch auch neue Kartendateien
+in genau dieser Kopie. Bestehende Git-Objekte sind lokal lesbar; Hauptindex
+und Hauptrefs werden dadurch nicht verändert. Globale Git-Umgebungsvariablen
+werden nicht gesetzt, damit Tests mit eigenen Git-Fixtures isoliert bleiben.
+Bildmanifest-JSONs werden einschließlich unversionierter aktueller Familien
+aus derselben Hauptarbeitskopie gebunden; Bilddateien bleiben beim vorhandenen
+Assetstand. Lokale Produktionskopien unter `data/local/` sind von der
+Vitest-Discovery ausgeschlossen, damit ein kanonischer Testlauf keine Tests
+der getrennt geprüften Integrationskopie mit ausführt. Die eigenen Dateien
+bleiben der alleinige Inhalt des Kartencommits; fremde Änderungen bleiben
+in der Hauptarbeitskopie beziehungsweise ihrem Index erhalten. Kartenregister
+und KI-Hints entstehen aus den zusammengeführten Autorenquellen neu, statt
+generierte Zeilen gegeneinander zu mergen. Die Szenarioliste verwendet
+dieselbe strukturelle Dreiwegeprüfung wie die kanonische Codevorbereitung.
+
+Konflikte mit der tatsächlichen Hauptarbeitskopie werden in dieser privaten Kopie als
+diff3-Konflikte vorgelegt. `PRODUCTION_SOURCE_CONFLICT` hält die Übernahme
+an; eine neue ausdrücklich gebundene Wiederaufnahme erhält Pfad, Quellen-
+und Baumhashes sowie Konfliktdateien unter
+`basicDesign.production.sourceIntegration`. Das ist eine neue Arbeitsgrundlage,
+keine technische Umdeutung einer alten Autorenantwort. Der Worker verbindet
+beide Änderungsabsichten in den benannten Dateien; die ursprüngliche
+Kartenumsetzung wird dabei nicht durch die Hauptarbeitskopie ersetzt.
+`conflictFiles` benennt markierte Textkonflikte. Nachgewiesene Mergefehler wie
+doppelte Imports dürfen ebenso in den übrigen bereits gebundenen `files`
+ursächlich behoben werden. Das gehört zum bestehenden Umsetzungsauftrag und
+benötigt keine zusätzliche Freigabe. Unabhängige Quellen außerhalb dieses
+Umfangs bleiben unverändert; der Controller prüft die tatsächliche Dateimenge.
+Nicht beauftragte Änderungen werden vor der Prüfung abgewiesen.
+Fortschritt der Quellen wird mit der gespeicherten Auflösung über die echte
+gemeinsame Basis zusammengeführt, auch innerhalb einer Kartendatei. Die
+Auflösung bleibt dabei erhalten; echte neue Konflikte werden als solche
+vorgelegt. Autorenfortschritt wird gegen den tatsächlichen Rebase geprüft;
+zusätzliche Autorenkorrekturen müssen bereits in der gebundenen Auflösung
+enthalten sein. Andernfalls bleibt `PRODUCTION_SOURCE_INTEGRATION_CHANGED`
+eine sichtbare Sperre. Szenarien behalten ihren strukturellen Merge;
+Register werden aus den aktuellen Quellen erzeugt. Reine Indexbäume verwenden
+`reset --no-refresh`, um keine sachlich unbeteiligte Hauptarbeitskopie für
+Statdaten einzulesen. Zusätzliche Quellen außerhalb des Auftrags werden nicht
+übernommen.
+
+Vor der Veröffentlichung laufen alle angegebenen fokussierten Prüfungen auf
+der tatsächlichen Zusammenführung. Unmittelbar vor Testbeginn werden
+Quellcommit und tatsächlicher Arbeitsquellbaum nochmals gebunden geprüft.
+Quellenänderungen während der Vorbereitung lösen bereits an dieser Stelle
+eine neue Zusammenführung aus. Die Prüfungen beginnen auf dem aktuellen Stand.
+Eine zusätzliche Wiederholung auf einem
+anderen Autorenstand ersetzt diese Prüfung nicht. Fehlgeschlagene Prüfungen
+verhindern jede Übernahme; fortgeschriebene Quellen werden erneut zusammengeführt
+und geprüft. Das Produktionsergebnis bindet den tatsächlichen Prüfstand
+mit `sourceIntegration` an Quellcommit, Quellbaum, geprüften Baum
+und aufgelöste Konfliktdateien. Nach erfolgreicher Übernahme werden die
+separate Arbeitskopie und ihre Abhängigkeitsverknüpfungen entfernt.
 Bereits übernommene Dateien werden anhand ihrer Git-Blobs erkannt, auch
 neu hinzugefügte Dateien. Eine Wiederholung prüft die tatsächliche CardSpec
-im Quellprojekt und veröffentlicht denselben Codestand ohne neuen Commit.
+im Quellprojekt und führt die angegebenen Prüfungen auch für bereits
+übernommenen Code im aktuellen Integrationsstand aus. Derselbe Codestand
+benötigt keinen neuen Commit; ausgewiesene Prüfungen bleiben tatsächlich
+ausgeführte Prüfungen.
 Unveränderte Store-Transaktionen schreiben den gesamten Arbeitszustand nicht
 erneut. Metadatenänderungen bleiben atomar; tatsächliche Zustandsänderungen
 und reine Ereignisrevisionen werden weiterhin dauerhaft gespeichert. Die
@@ -956,6 +1268,13 @@ Controllerbindung. Ein verspäteter Heartbeat darf unter derselben exklusiven
 SQLite-Sperre die unverändert eigene Generation erneuern; so sperrt eine
 kurze Unterbrechung denselben Controller nicht dauerhaft aus. Hat bereits ein
 Nachfolger übernommen, scheitert auch dieser Heartbeat an der Generation.
+Jede gültig begonnene eigene Transaktion erneuert die unveränderte Bindung
+nach ihren Zustands- und Ereignisschreibvorgängen unmittelbar vor dem Commit.
+Eine langsame Speicherung lässt dadurch keine bereits abgelaufene eigene
+Lease zurück. Eine ausdrücklich geschriebene Freigabe, insbesondere beim
+Schließen, bleibt erhalten. Regressionen simulieren lange SQLite-Schreibvorgänge
+und prüfen anschließend eigene Fortsetzung, konkurrierende Übernahme und
+sofortige Übernahme nach dem Schließen.
 Die Ablaufgrenze für konkurrierende Übernahme und normale Mutationen bleibt
 unverändert.
 Der Prüfumfang folgt `AGENTS.md`. Nachweislich unveränderte Fehler außerhalb
@@ -968,6 +1287,12 @@ PNG, Prompt und Revisionsbindung werden geprüft und in Studio und Quellprojekt
 gesichert. Der vorhandene Renderer liefert die vollständigen deutschen und
 englischen Kartenbilder; SHA, Inhalt und Mindestschrift werden geprüft.
 Veröffentlichung ergänzt genau diese Karte und erhält andere laufende Arbeit.
+Der Controller gleicht dabei den deklarierten Umfang der Bildfamilie mit ihrem
+bisherigen Manifest ab und erhöht ihn beim Hinzufügen einer Druckfassung.
+Anschließend prüft die gemeinsame Aktivierung alle Familien und Bilddateien,
+bevor die Layoutstufe als erfolgreich gilt. Fehler lassen die bisherigen
+Laufzeitimporte unverändert. Codeübernahme und Layoutveröffentlichung teilen
+denselben Quellprojekt-Lock; sie verändern keine gleichzeitig geprüfte Quelle.
 Der Layoutauftrag führt seine Prüfung im Produktionsbericht beziehungsweise
 in der gebundenen Layoutdokumentation. Illustrationsmanifeste und deren
 `brief`-Felder beschreiben die Illustrationsstufe und bleiben beim Layout
@@ -994,6 +1319,31 @@ belegen den hier geprüften Produktionspfad.
 Echte Spielserien bleiben eigene Aufträge mit Decks, Seeds, Regel-/KI-Stand und
 Ergebnissen aus der Engine. Weder ein Fachbericht noch eine Codeübernahme
 behauptet ausgeführte Partien oder eine belegte Balance.
+
+### Diagnose angehaltener Kartenproduktionen
+
+Die offene Umsetzungsliste umfasst auch Karten mit `attention`. Den aktuellen
+Kartenstatus, den zugehörigen Auftrag und seine fehlgeschlagene Aufgabe
+gemeinsam in `/api/state` prüfen. Ein aktiver Controller bestätigt keine
+Fortsetzung angehaltener Aufträge. Nach dem Ursachenfix folgt die gezielte
+Wiederaufnahme über **Umsetzung fortsetzen**; vorhandene Kartenarbeit und
+angenommene Fachprüfungen bleiben gebunden erhalten.
+
+`PRODUCTION_INTEGRATION_BUSY` bezeichnet einen gleichzeitig belegten
+Indexlock oder einen während der Zusammenführung geänderten Gitstand.
+Unabhängige vorgemerkte Arbeit ist zulässig; sie wird nicht mitcommittet.
+Ein Registry- oder Hintgeneratorfehler kann aus einer bestehenden anderen
+CardSpec stammen. Eine noch uncommittete Korrektur im Hauptcheckout erreicht
+die Produktionsbasis nicht. Den korrigierten kanonischen Quellstand zuerst
+integrieren; die Wiederaufnahme führt bestehende Kartencheckouts damit zusammen.
+
+`characteristics.strength` verlangt null, `{ "kind": "fixed", "value": 3 }`
+oder ein ausdrückliches variables Stärkemodell. Eine bloße Zahl wird mit
+`SET_PROJECT_INVALID_CHARACTERISTICS` und dem Feldpfad zurückgewiesen und
+kann im selben gebundenen Versuch technisch korrigiert werden. Es gibt keine
+stille Umdeutung des Werts. Die ursprüngliche abgewiesene Antwort bleibt im
+Einreichungsnachweis beziehungsweise bei gescheitertem Versuch unter
+`outputs.value.rejectedSdkSubmission.response` erhalten.
 
 ### Steuerung des Durchsatzes
 

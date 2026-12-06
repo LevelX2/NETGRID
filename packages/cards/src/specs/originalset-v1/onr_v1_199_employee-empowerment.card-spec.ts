@@ -11,13 +11,13 @@ export const cardSpec = {
   text: {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
-      "You may choose to draw an additional card at the start of each of your turns. [A]: Draw two cards.",
+      "You may choose to draw an additional card at the start of each of your turns.\n\nAction: Draw two cards.",
     capabilityText: [
       {
         capabilityKey: capabilityKey(
           "abilities_activated_corp_main_draw_cards",
         ),
-        actionLabel: "Employee Empowerment: 2 Karten ziehen",
+        actionLabel: "Draw two cards",
       },
     ],
     localizations: {

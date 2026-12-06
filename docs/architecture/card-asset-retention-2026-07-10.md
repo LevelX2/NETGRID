@@ -1,6 +1,6 @@
 # Card-Asset-Retention
 
-Stand: 2026-12-02
+Stand: 2026-12-05
 
 ## Current-State-Vertrag
 
@@ -25,7 +25,7 @@ Alle **33 Originalset-Agenden** sind im gemeinsamen Wartungsfenster-Rahmen
 neu gesetzt, Definitions-IDs 400–432. Der
 [Asset-Einstieg](../../data/card-assets/localized/de/README.md) führt die
 vollständige Tabelle aus Originaltiteln, deutschen Namen und gedruckten Werten.
-Sie verwenden unveränderte eigene Illustrationen und die breite kobaltblaue
+Sie verwenden eigene Illustrationen und die breite kobaltblaue
 Einfassung um ein opakes helles Textfenster. Die vollständigen deutschen
 Namen und Regeln stammen aus `text.localizations.de` der jeweiligen CardSpec.
 Entwicklungsbedarf und Punkte entsprechen den Originalkarten. Setidentität
@@ -40,7 +40,7 @@ und sein Renderpfad sind entfernt.
 
 Die Familie aus zehn Typrahmen liegt in
 `docs/ui-designsets/maintenance-window/frames.mjs`; der zugehörige Vollkarten-
-Renderer ist `tools/set-design-studio/scripts/render-type-card-previews.mjs`.
+Renderer ist `studio/app/scripts/render-type-card-previews.mjs`.
 `scripts/lib/card-face-layout.mjs` misst den vollständigen Text für Studio
 und Agenda-Kartenbilder gemeinsam. Der Asset-Einstieg führt die gezielten
 Generierungs- und Renderkommandos.
@@ -96,6 +96,29 @@ jeweiligen Contenthash. Diese Vollkarten enthalten bereits Rahmen, Titel,
 Werte, Text und Symbole; die UI ergänzt keine gedruckten Kartenoverlays und
 keinen zweiten Set-Badge. Tatsächliche Spielzustände bleiben die bestehenden
 separaten Zustandsanzeigen.
+
+Neue Bildfamilien werden in `scripts/card-image-manifests.json` mit erwartetem
+Kartenumfang und Pflichtsprachen deklariert. Diese Entwicklungsquelle wird
+von der App nicht importiert. `corepack pnpm assets:render <Bildfamilie>`
+führt den hinterlegten vollständigen Renderer und dessen Quellenprüfung
+(`--check`) aus und aktiviert anschließend die Bildmanifeste. Nach separater
+Produktion und Quellenprüfung dient `corepack pnpm assets:activate` als
+derselbe gemeinsame Aktivierungsschritt.
+
+Die Aktivierung prüft alle deklarierten Familien, Pflichtsprachen, eindeutigen
+Karten-/Printing-Bindungen, Produktklassifikationen sowie jede Bilddatei auf
+Inhaltshash, PNG-Abschluss und Vollkartengröße. Erst nach vollständigem Erfolg
+ersetzt sie `packages/runtime-data/src/display-assets.ts` atomar. Bei Fehlern
+bleibt die bisherige Einbindung unverändert; die Diagnose nennt Code und Pfad.
+`corepack pnpm check:display-assets` prüft zusätzlich, dass die Laufzeitimporte
+exakt der geprüften Konfiguration entsprechen. CI prüft diesen Vertrag und
+die Regressionen für fehlende Manifeste, Sprachen und Bilddateien sowie
+abgebrochene Renderausgaben.
+
+`display-assets.ts` wird nicht von Hand bearbeitet. Der Webclient bindet die
+geprüften Familien über `fullCardImageCollections` gemeinsam ein; neue
+Familien benötigen dort keine weiteren Importe. Auch bei laufendem Devserver
+erhält damit erst eine vollständig erzeugte Bildfamilie einen Laufzeitimport.
 
 Der Renderer `scripts/render-localized-card-assets.mjs` erzeugt deshalb nur
 noch die benötigten Full-PNGs direkt aus Art, Frame und Kartendaten. SVG-

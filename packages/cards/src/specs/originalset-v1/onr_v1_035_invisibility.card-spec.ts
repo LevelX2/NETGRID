@@ -12,6 +12,13 @@ export const cardSpec = {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
       "Put [1] from the bank on Invisibility when it is installed. Use this bit only to pay for using icebreakers during runs, but not for using noisy icebreakers. If you use the bit, replace it at the start of your next turn.",
+    localizations: {
+      de: {
+        title: "Unsichtbarkeit",
+        rulesText:
+          "Lege beim Installieren [1] aus der Bank auf Unsichtbarkeit. Nutze ihn nur für Icebreaker während Runs, außer für Noisy-Icebreaker. Wird er verwendet, fülle ihn zu Beginn deines nächsten Zuges auf.",
+      },
+    },
   },
   rules: {
     schemaVersion: "card-rules-v1",

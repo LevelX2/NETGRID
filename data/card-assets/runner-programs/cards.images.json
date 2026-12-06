@@ -1,0 +1,5099 @@
+{
+  "schemaVersion": "generated-card-images-v1",
+  "status": "complete",
+  "imageFormat": "full_card",
+  "sourceSetIds": ["originalset-v1", "proteus", "classic"],
+  "assetDirectory": "generated-runner-programs",
+  "sourceRegistry": "@netgrid/catalog#createRuntimeCardsById",
+  "frameSHA256": "636d1401164f19bc837df1bef71add0073fdcd07c7c63da7022272c465da1751",
+  "rendererSHA256": "6a3fa3706b0dea1493bad253cba73b5fb20fa4e137e16b6d2e031c1e8fd84d37",
+  "cards": [
+    {
+      "cardId": 213,
+      "printingId": "onr_v1_001_afreet",
+      "sourceSetId": "originalset-v1",
+      "collectorNumber": "001",
+      "printedSpecSHA256": "91cd65d3d99961ca7a3f2499ad88d2bed9c0927c72f26fd4021a6aae4e44d33f",
+      "title": {
+        "de": "Afrit",
+        "en": "Afreet"
+      },
+      "family": "program",
+      "consoleKind": "program",
+      "header": {
+        "installCost": 2,
+        "memoryCost": 1,
+        "strengthModel": {
+          "kind": "not_applicable"
+        }
+      },
+      "artwork": {
+        "file": "art/onr_v1_001_afreet.png",
+        "sha256": "90a367750f088af3b2744678726c248f9f4776fa3e94f12642960639e9cfd8fa"
+      },
+      "de": {
+        "file": "generated-runner-programs/onr_v1_001_afreet-de-4e81939df1c5693a.png",
+        "sha256": "4e81939df1c5693a6434f927483e586b3c32a304615171ae050285340073f271",
+        "layout": {
+          "ruleFont": 36,
+          "titleFont": 57,
+          "typeFont": 33,
+          "bottom": 968.3199999999998,
+          "limit": 977,
+          "lineCount": 7
+        }
+      },
+      "en": {
+        "file": "generated-runner-programs/onr_v1_001_afreet-en-739064790da43950.png",
+        "sha256": "739064790da43950c4a3d743f2a2071c3bbbc7f44a263ebc5ac39be4777c17b4",
+        "layout": {
+          "ruleFont": 36,
+          "titleFont": 57,
+          "typeFont": 33,
+          "bottom": 968.3199999999998,
+          "limit": 977,
+          "lineCount": 7
+        }
+      }
+    },
+    {
+      "cardId": 214,
+      "printingId": "onr_v1_002_ai-boon",
+      "sourceSetId": "originalset-v1",
+      "collectorNumber": "002",
+      "printedSpecSHA256": "121dab3ef923210f9a7a348d619c2fa99dbee1977b2dfc53c973fa22b3161236",
+      "title": {
+        "de": "KI-Segen",
+        "en": "AI Boon"
+      },
+      "family": "icebreaker",
+      "consoleKind": "sentry",
+      "header": {
+        "installCost": 12,
+        "memoryCost": 1,
+        "strengthModel": {
+          "kind": "random_die",
+          "dieSides": 6
+        }
+      },
+      "artwork": {
+        "file": "art/onr_v1_002_ai-boon.png",
+        "sha256": "0834c912b7b569f2add474c19e3461112e2abbefbe1a334d166104e2dc96c096"
+      },
+      "de": {
+        "file": "generated-runner-programs/onr_v1_002_ai-boon-de-4730455a0808bd1b.png",
+        "sha256": "4730455a0808bd1b2b673147e59314f812dcc18c98e9e7da920ef886d2bd2626",
+        "layout": {
+          "ruleFont": 36,
+          "titleFont": 57,
+          "typeFont": 33,
+          "bottom": 912.8799999999998,
+          "limit": 977,
+          "lineCount": 5
+        }
+      },
+      "en": {
+        "file": "generated-runner-programs/onr_v1_002_ai-boon-en-973658b53763577f.png",
+        "sha256": "973658b53763577fbd68e281f30b179ce33e60af17686114c32934222c996d8e",
+        "layout": {
+          "ruleFont": 36,
+          "titleFont": 57,
+          "typeFont": 32,
+          "bottom": 912.8799999999998,
+          "limit": 977,
+          "lineCount": 5
+        }
+      }
+    },
+    {
+      "cardId": 215,
+      "printingId": "onr_v1_003_baedekers-net-map",
+      "sourceSetId": "originalset-v1",
+      "collectorNumber": "003",
+      "printedSpecSHA256": "b2317a8a74a4fdd9e89cbbb1ba95e526fa067c578c056db0517d6394166591a1",
+      "title": {
+        "de": "Baedekers Netzkarte",
+        "en": "Baedeker’s Net Map"
+      },
+      "family": "program",
+      "consoleKind": "program",
+      "header": {
+        "installCost": 1,
+        "memoryCost": 1,
+        "strengthModel": {
+          "kind": "not_applicable"
+        }
+      },
+      "artwork": {
+        "file": "art/onr_v1_003_baedekers-net-map.png",
+        "sha256": "a64876e2fc0f39ee455182b9b228509c7058bb71d2cad946ba6d17a49bda4547"
+      },
+      "de": {
+        "file": "generated-runner-programs/onr_v1_003_baedekers-net-map-de-fb22e8c096a49b89.png",
+        "sha256": "fb22e8c096a49b89f483fea0d039c23f3663acb025504c3ecc8e4a3deecba3d1",
+        "layout": {
+          "ruleFont": 36,
+          "titleFont": 57,
+          "typeFont": 33,
+          "bottom": 896.3199999999998,
+          "limit": 977,
+          "lineCount": 5
+        }
+      },
+      "en": {
+        "file": "generated-runner-programs/onr_v1_003_baedekers-net-map-en-9fd77900434b5c3e.png",
+        "sha256": "9fd77900434b5c3eae9f03f089cb2ab7015631cc553e3d8961e3f8018f16c6ae",
+        "layout": {
+          "ruleFont": 36,
+          "titleFont": 57,
+          "typeFont": 33,
+          "bottom": 852.0399999999998,
+          "limit": 977,
+          "lineCount": 4
+        }
+      }
+    },
+    {
+      "cardId": 216,
+      "printingId": "onr_v1_004_bakdoor",
+      "sourceSetId": "originalset-v1",
+      "collectorNumber": "004",
+      "printedSpecSHA256": "beb9883819d0e06cdacc3dc8edc0781849f96839499e5926678030f64758ad63",
+      "title": {
+        "de": "Hintertür",
+        "en": "Bakdoor™"
+      },
+      "family": "program",
+      "consoleKind": "program",
+      "header": {
+        "installCost": 2,
+        "memoryCost": 2,
+        "strengthModel": {
+          "kind": "not_applicable"
+        }
+      },
+      "artwork": {
+        "file": "art/onr_v1_004_bakdoor.png",
+        "sha256": "75de9eacf496551ac442e6a52095fcf7f47b113b35b88a2801788601eb7ed9ea"
+      },
+      "de": {
+        "file": "generated-runner-programs/onr_v1_004_bakdoor-de-b3d401996f5996f2.png",
+        "sha256": "b3d401996f5996f29bdfb7e291569184e913fae6240e30107baba30b3b2d920a",
+        "layout": {
+          "ruleFont": 36,
+          "titleFont": 57,
+          "typeFont": 33,
+          "bottom": 896.3199999999998,
+          "limit": 977,
+          "lineCount": 5
+        }
+      },
+      "en": {
+        "file": "generated-runner-programs/onr_v1_004_bakdoor-en-cbd3e001be07e423.png",
+        "sha256": "cbd3e001be07e4233d70651aab0191d6e03a9c5cbfcf0082cd66720bc04c2170",
+        "layout": {
+          "ruleFont": 36,
+          "titleFont": 57,
+          "typeFont": 33,
+          "bottom": 852.0399999999998,
+          "limit": 977,
+          "lineCount": 4
+        }
+      }
+    },
+    {
+      "cardId": 217,
+      "printingId": "onr_v1_005_bartmoss-memorial-icebreaker",
+      "sourceSetId": "originalset-v1",
+      "collectorNumber": "005",
+      "printedSpecSHA256": "de909b0b04f87e6ee62b7824bfc02543adcb7837a9feba2c8620289157e70eb7",
+      "title": {
+        "de": "Bartmoss' Gedenkbrecher",
+        "en": "Bartmoss Memorial Icebreaker"
+      },
+      "family": "icebreaker",
+      "consoleKind": "universal",
+      "header": {
+        "installCost": 5,
+        "memoryCost": 1,
+        "strengthModel": {
+          "kind": "fixed",
+          "value": 0
+        }
+      },
+      "artwork": {
+        "file": "art/onr_v1_005_bartmoss-memorial-icebreaker.png",
+        "sha256": "46e57343cb85d0f6c87d22fcccc400ef1b8eef85d64001a600cd997dae324b07"
+      },
+      "de": {
+        "file": "generated-runner-programs/onr_v1_005_bartmoss-memorial-icebreaker-de-1b394ccf51fd3407.png",
+        "sha256": "1b394ccf51fd34078597ab916e3d22316ceb73e817f1e6d3aae9bd59d15de332",
+        "layout": {
+          "ruleFont": 33,
+          "titleFont": 48,
+          "typeFont": 33,
+          "bottom": 972.82,
+          "limit": 977,
+          "lineCount": 7
+        }
+      },
+      "en": {
+        "file": "generated-runner-programs/onr_v1_005_bartmoss-memorial-icebreaker-en-06a1adebd5c50bda.png",
+        "sha256": "06a1adebd5c50bdad3a8354ce3fabaf776e9504c873f97b99d73958e394926a9",
+        "layout": {
+          "ruleFont": 33,
+          "titleFont": 40,
+          "typeFont": 32,
+          "bottom": 972.82,
+          "limit": 977,
+          "lineCount": 7
+        }
+      }
+    },
+    {
+      "cardId": 218,
+      "printingId": "onr_v1_006_black-dahlia",
+      "sourceSetId": "originalset-v1",
+      "collectorNumber": "006",
+      "printedSpecSHA256": "23c7920ee63056ea5ad74853166bd84e27c91af92636f57ab4ca616c9eeac35e",
+      "title": {
+        "de": "Schwarze Dahlie",
+        "en": "Black Dahlia"
+      },
+      "family": "icebreaker",
+      "consoleKind": "sentry",
+      "header": {
+        "installCost": 10,
+        "memoryCost": 1,
+        "strengthModel": {
+          "kind": "fixed",
+          "value": 5
+        }
+      },
+      "artwork": {
+        "file": "art/onr_v1_006_black-dahlia.png",
+        "sha256": "fa85a43004d959341abdd0669da8edc0facf5cb0ac0e0231f784d8ceb65294ab"
+      },
+      "de": {
+        "file": "generated-runner-programs/onr_v1_006_black-dahlia-de-2006d3784853cbbd.png",
+        "sha256": "2006d3784853cbbd259c1d3a8c17a381ee0296d37ed1ca954a88516a27fd82eb",
+        "layout": {
+          "ruleFont": 36,
+          "titleFont": 57,
+          "typeFont": 33,
+          "bottom": 763.4799999999999,
+          "limit": 977,
+          "lineCount": 2
+        }
+      },
+      "en": {
+        "file": "generated-runner-programs/onr_v1_006_black-dahlia-en-8ed99aad35b5f247.png",
+        "sha256": "8ed99aad35b5f247500c5dd1b4f1212c37a41bffe52b5227cbd6c0a53dc3016d",
+        "layout": {
+          "ruleFont": 36,
+          "titleFont": 57,
+          "typeFont": 33,
+          "bottom": 763.4799999999999,
+          "limit": 977,
+          "lineCount": 2
+        }
+      }
+    },
+    {
+      "cardId": 219,
+      "printingId": "onr_v1_007_blink",
+      "sourceSetId": "originalset-v1",
+      "collectorNumber": "007",
+      "printedSpecSHA256": "b6a21ff14d4e389afde76e82919293a059afd5b95e963c03f98b3c868c934759",
+      "title": {
+        "de": "Blinzeln",
+        "en": "Blink"
+      },
+      "family": "icebreaker",
+      "consoleKind": "universal",
+      "header": {
+        "installCost": 5,
+        "memoryCost": 1,
+        "strengthModel": {
+          "kind": "fixed",
+          "value": 5
+        }
+      },
+      "artwork": {
+        "file": "art/onr_v1_007_blink.png",
+        "sha256": "0e2da40b0f762c064476bfa5270d3922efdf0ca1ca845d126733a5a8912d283e"
+      },
+      "de": {
+        "file": "generated-runner-programs/onr_v1_007_blink-de-21658de6d0ae768d.png",
+        "sha256": "21658de6d0ae768ddbe708418cebeadbbd7c2230da7bfed9c0ed962a5e8cf3dc",
+        "layout": {
+          "ruleFont": 36,
+          "titleFont": 57,
+          "typeFont": 33,
+          "bottom": 924.0399999999998,
+          "limit": 977,
+          "lineCount": 6
+        }
+      },
+      "en": {
+        "file": "generated-runner-programs/onr_v1_007_blink-en-0580daa9bee9209a.png",
+        "sha256": "0580daa9bee9209af41faeb9ebf2c7a621a9e0301f263d179ac7202bada5b63d",
+        "layout": {
+          "ruleFont": 36,
+          "titleFont": 57,
+          "typeFont": 32,
+          "bottom": 924.0399999999998,
+          "limit": 977,
+          "lineCount": 6
+        }
+      }
+    },
+    {
+      "cardId": 220,
+      "printingId": "onr_v1_008_boardwalk",
+      "sourceSetId": "originalset-v1",
+      "collectorNumber": "008",
+      "printedSpecSHA256": "18bb5cac7b5005819fe3297d534a3560e9f5114a49befac63dcd2cfbb741d945",
+      "title": {
+        "de": "Flaniermeile",
+        "en": "Boardwalk"
+      },
+      "family": "program",
+      "consoleKind": "program",
+      "header": {
+        "installCost": 0,
+        "memoryCost": 1,
+        "strengthModel": {
+          "kind": "not_applicable"
+        }
+      },
+      "artwork": {
+        "file": "art/onr_v1_008_boardwalk.png",
+        "sha256": "ff4e774b977ed9ef4d86cf5de66e474c97c526eda9a82f999fa3c089299d5846"
+      },
+      "de": {
+        "file": "generated-runner-programs/onr_v1_008_boardwalk-de-b82e3f943aaf1d90.png",
+        "sha256": "b82e3f943aaf1d9044e1a7af0292965b5a5a3982b9afd867ba82ba79a7fc25ba",
+        "layout": {
+          "ruleFont": 32,
+          "titleFont": 57,
+          "typeFont": 33,
+          "bottom": 894.48,
+          "limit": 977,
+          "lineCount": 6
+        }
+      },
+      "en": {
+        "file": "generated-runner-programs/onr_v1_008_boardwalk-en-1b4a5fa6e34aaa48.png",
+        "sha256": "1b4a5fa6e34aaa48bebdd15deaeeb73d088262de2ff8d33717117fe0daba95e2",
+        "layout": {
+          "ruleFont": 31,
+          "titleFont": 57,
+          "typeFont": 33,
+          "bottom": 901.35,
+          "limit": 977,
+          "lineCount": 6
+        }
+      }
+    },
+    {
+      "cardId": 221,
+      "printingId": "onr_v1_009_butcher-boy",
+      "sourceSetId": "originalset-v1",
+      "collectorNumber": "009",
+      "printedSpecSHA256": "1a17092747a703d094407f393961895c04689dd77048362eb2c11c8a27777df6",
+      "title": {
+        "de": "Metzgerbursche",
+        "en": "Butcher Boy"
+      },
+      "family": "program",
+      "consoleKind": "program",
+      "header": {
+        "installCost": 2,
+        "memoryCost": 1,
+        "strengthModel": {
+          "kind": "not_applicable"
+        }
+      },
+      "artwork": {
+        "file": "art/onr_v1_009_butcher-boy.png",
+        "sha256": "d395e1005c5fe0a74ddaf4b929c843f9814b5b08d37cc068f3b7becf85779f3c"
+      },
+      "de": {
+        "file": "generated-runner-programs/onr_v1_009_butcher-boy-de-e888f033eba353ff.png",
+        "sha256": "e888f033eba353ffa33f454b45459444c8029b394f638cd19306c110fb73d490",
+        "layout": {
+          "ruleFont": 34,
+          "titleFont": 57,
+          "typeFont": 33,
+          "bottom": 867.4400000000002,
+          "limit": 977,
+          "lineCount": 5
+        }
+      },
+      "en": {
+        "file": "generated-runner-programs/onr_v1_009_butcher-boy-en-3eba9db4c49753e4.png",
+        "sha256": "3eba9db4c49753e48838bb47b09831464bfaad7374f1972dd48a93eac0ed9de3",
+        "layout": {
+          "ruleFont": 36,
+          "titleFont": 57,
+          "typeFont": 33,
+          "bottom": 879.7599999999999,
+          "limit": 977,
+          "lineCount": 5
+        }
+      }
+    },
+    {
+      "cardId": 222,
+      "printingId": "onr_v1_010_cascade",
+      "sourceSetId": "originalset-v1",
+      "collectorNumber": "010",
+      "printedSpecSHA256": "103c7da0952c788033729ec3364647ed59407a27f746b3a6e4e3cdf9424801bd",
+      "title": {
+        "de": "Kaskade",
+        "en": "Cascade"
+      },
+      "family": "program",
+      "consoleKind": "program",
+      "header": {
+        "installCost": 4,
+        "memoryCost": 1,
+        "strengthModel": {
+          "kind": "not_applicable"
+        }
+      },
+      "artwork": {
+        "file": "art/onr_v1_010_cascade.png",
+        "sha256": "44ee48b95417f9550881c1586a8e11b1006d098b9adbada3fee63d8b7c48845a"
+      },
+      "de": {
+        "file": "generated-runner-programs/onr_v1_010_cascade-de-83f50c82f109b5f1.png",
+        "sha256": "83f50c82f109b5f1b414f2cd1939631d1540c9091327ab1f29c2136569b054af",
+        "layout": {
+          "ruleFont": 34,
+          "titleFont": 57,
+          "typeFont": 33,
+          "bottom": 867.4400000000002,
+          "limit": 977,
+          "lineCount": 5
+        }
+      },
+      "en": {
+        "file": "generated-runner-programs/onr_v1_010_cascade-en-1b012e1fc007377a.png",
+        "sha256": "1b012e1fc007377a3f60f6ed39539d93fb458a25e7a460510ca422715898bd49",
+        "layout": {
+          "ruleFont": 33.5,
+          "titleFont": 57,
+          "typeFont": 33,
+          "bottom": 863.8600000000001,
+          "limit": 977,
+          "lineCount": 5
+        }
+      }
+    },
+    {
+      "cardId": 223,
+      "printingId": "onr_v1_011_cloak",
+      "sourceSetId": "originalset-v1",
+      "collectorNumber": "011",
+      "printedSpecSHA256": "0093dcbc432d0ac1a137ddd9f29a459fb22e3e6edc36d322371aac9c44a85e9a",
+      "title": {
+        "de": "Tarnmantel",
+        "en": "Cloak"
+      },
+      "family": "program",
+      "consoleKind": "program",
+      "header": {
+        "installCost": 7,
+        "memoryCost": 1,
+        "strengthModel": {
+          "kind": "not_applicable"
+        }
+      },
+      "artwork": {
+        "file": "art/onr_v1_011_cloak.png",
+        "sha256": "a60d8186e57b49c61a21e6358324fdecd081f9cd150972dd4a059c2f4f616282"
+      },
+      "de": {
+        "file": "generated-runner-programs/onr_v1_011_cloak-de-8e9cbc5048a4fb51.png",
+        "sha256": "8e9cbc5048a4fb51ef9366740edee5517b2861e224604266fad132d4893c41fb",
+        "layout": {
+          "ruleFont": 36,
+          "titleFont": 57,
+          "typeFont": 33,
+          "bottom": 924.0399999999998,
+          "limit": 977,
+          "lineCount": 6
+        }
+      },
+      "en": {
+        "file": "generated-runner-programs/onr_v1_011_cloak-en-718b223cbc6e3fb4.png",
+        "sha256": "718b223cbc6e3fb46f739ecd260001eb97b9575c87b40d466b4471d5e3aee84d",
+        "layout": {
+          "ruleFont": 36,
+          "titleFont": 57,
+          "typeFont": 33,
+          "bottom": 924.0399999999998,
+          "limit": 977,
+          "lineCount": 6
+        }
+      }
+    },
+    {
+      "cardId": 224,
+      "printingId": "onr_v1_012_clown",
+      "sourceSetId": "originalset-v1",
+      "collectorNumber": "012",
+      "printedSpecSHA256": "66ace90d9ce16d61d6c409320fd58c163788cb9e22e8700bf67179cb862bb302",
+      "title": {
+        "de": "Clown",
+        "en": "Clown"
+      },
+      "family": "program",
+      "consoleKind": "program",
+      "header": {
+        "installCost": 4,
+        "memoryCost": 1,
+        "strengthModel": {
+          "kind": "not_applicable"
+        }
+      },
+      "artwork": {
+        "file": "art/onr_v1_012_clown.png",
+        "sha256": "58ba58fb7e4e0b5559b56c91e9a89875069a85df873674441bd45c9367e99352"
+      },
+      "de": {
+        "file": "generated-runner-programs/onr_v1_012_clown-de-4b02513049b6904c.png",
+        "sha256": "4b02513049b6904c997cc19e37444ffe788480dcc485a846fc1f853fd12ff0a2",
+        "layout": {
+          "ruleFont": 36,
+          "titleFont": 57,
+          "typeFont": 33,
+          "bottom": 746.92,
+          "limit": 977,
+          "lineCount": 2
+        }
+      },
+      "en": {
+        "file": "generated-runner-programs/onr_v1_012_clown-en-202354ebb48396a0.png",
+        "sha256": "202354ebb48396a0edd3d84f6907d473aeea749d802159e2280f302aabae3bae",
+        "layout": {
+          "ruleFont": 36,
+          "titleFont": 57,
+          "typeFont": 33,
+          "bottom": 746.92,
+          "limit": 977,
+          "lineCount": 2
+        }
+      }
+    },
+    {
+      "cardId": 225,
+      "printingId": "onr_v1_013_cockroach",
+      "sourceSetId": "originalset-v1",
+      "collectorNumber": "013",
+      "printedSpecSHA256": "66566193ff403ced0e2b90577fa54040b8dca5c58a6c8dc745b4abf9beb9c112",
+      "title": {
+        "de": "Kakerlake",
+        "en": "Cockroach"
+      },
+      "family": "program",
+      "consoleKind": "program",
+      "header": {
+        "installCost": 0,
+        "memoryCost": 1,
+        "strengthModel": {
+          "kind": "not_applicable"
+        }
+      },
+      "artwork": {
+        "file": "art/onr_v1_013_cockroach.png",
+        "sha256": "be4db95d1c9ab0acc5258b9e761f0521934f58d150c8d54aea71e4ab1df99373"
+      },
+      "de": {
+        "file": "generated-runner-programs/onr_v1_013_cockroach-de-6375dd4c20b951ab.png",
+        "sha256": "6375dd4c20b951abda8285d76367f700cfd8d477f44c0ded218fdd11a3bd4ba5",
+        "layout": {
+          "ruleFont": 33,
+          "titleFont": 57,
+          "typeFont": 33,
+          "bottom": 861.2800000000001,
+          "limit": 977,
+          "lineCount": 5
+        }
+      },
+      "en": {
+        "file": "generated-runner-programs/onr_v1_013_cockroach-en-59eae5f5a4c4b8a2.png",
+        "sha256": "59eae5f5a4c4b8a211fafb1c0f916b3c7697ef118755b2510082f1d9408509bc",
+        "layout": {
+          "ruleFont": 36,
+          "titleFont": 57,
+          "typeFont": 33,
+          "bottom": 879.7599999999999,
+          "limit": 977,
+          "lineCount": 5
+        }
+      }
+    },
+    {
+      "cardId": 226,
+      "printingId": "onr_v1_014_codecracker",
+      "sourceSetId": "originalset-v1",
+      "collectorNumber": "014",
+      "printedSpecSHA256": "9e60478371e5253ce060e8c9a303e3dcc89fc161b8f13a2021d281c4628d1022",
+      "title": {
+        "de": "Codeknacker",
+        "en": "Codecracker"
+      },
+      "family": "icebreaker",
+      "consoleKind": "decoder",
+      "header": {
+        "installCost": 2,
+        "memoryCost": 1,
+        "strengthModel": {
+          "kind": "fixed",
+          "value": 0
+        }
+      },
+      "artwork": {
+        "file": "art/onr_v1_014_codecracker.png",
+        "sha256": "8a19238dd43006e45a273d4c85610475e4b2cb1d0b13c63e0a915936385f044c"
+      },
+      "de": {
+        "file": "generated-runner-programs/onr_v1_014_codecracker-de-2fa2bd8843ac5c0f.png",
+        "sha256": "2fa2bd8843ac5c0fd39eee71000377a1835c9993809cc49ec639625c903425fa",
+        "layout": {
+          "ruleFont": 36,
+          "titleFont": 57,
+          "typeFont": 33,
+          "bottom": 807.7599999999999,
+          "limit": 977,
+          "lineCount": 3
+        }
+      },
+      "en": {
+        "file": "generated-runner-programs/onr_v1_014_codecracker-en-07eed9c56e7c5213.png",
+        "sha256": "07eed9c56e7c521377afd9300345725f6e08a78b2605a75f42f261a46e412d2a",
+        "layout": {
+          "ruleFont": 36,
+          "titleFont": 57,
+          "typeFont": 33,
+          "bottom": 763.4799999999999,
+          "limit": 977,
+          "lineCount": 2
+        }
+      }
+    },
+    {
+      "cardId": 227,
+      "printingId": "onr_v1_015_codeslinger",
+      "sourceSetId": "originalset-v1",
+      "collectorNumber": "015",
+      "printedSpecSHA256": "c27d89cd0c69359ae284d2c3d710c3dcff6f8add5e3701343cb09fb10e7a5d3c",
+      "title": {
+        "de": "Codeschütze",
+        "en": "Codeslinger"
+      },
+      "family": "icebreaker",
+      "consoleKind": "sentry",
+      "header": {
+        "installCost": 7,
+        "memoryCost": 1,
+        "strengthModel": {
+          "kind": "fixed",
+          "value": 3
+        }
+      },
+      "artwork": {
+        "file": "art/onr_v1_015_codeslinger.png",
+        "sha256": "b9aaec8adedd03943c52d13bbe9dca1fcc4afdd435896c74cf6ffcd04ee7ded2"
+      },
+      "de": {
+        "file": "generated-runner-programs/onr_v1_015_codeslinger-de-29e8a7e65b181ca5.png",
+        "sha256": "29e8a7e65b181ca5eb7ee95b8f9dc53ea4e07205007536cfde57cd6a369ae7ab",
+        "layout": {
+          "ruleFont": 36,
+          "titleFont": 57,
+          "typeFont": 33,
+          "bottom": 702.64,
+          "limit": 977,
+          "lineCount": 1
+        }
+      },
+      "en": {
+        "file": "generated-runner-programs/onr_v1_015_codeslinger-en-b1561f1a08aa7223.png",
+        "sha256": "b1561f1a08aa7223b3279ae7dee70663be998e40f74445e112533bc5c6d04080",
+        "layout": {
+          "ruleFont": 36,
+          "titleFont": 57,
+          "typeFont": 33,
+          "bottom": 702.64,
+          "limit": 977,
+          "lineCount": 1
+        }
+      }
+    },
+    {
+      "cardId": 228,
+      "printingId": "onr_v1_016_cyfermaster",
+      "sourceSetId": "originalset-v1",
+      "collectorNumber": "016",
+      "printedSpecSHA256": "7eeeea817c9e3a79dc29846a46fa188740415bded91b6a6bd74d255c212b607d",
+      "title": {
+        "de": "Chiffriermeister",
+        "en": "Cyfermaster™"
+      },
+      "family": "icebreaker",
+      "consoleKind": "decoder",
+      "header": {
+        "installCost": 4,
+        "memoryCost": 1,
+        "strengthModel": {
+          "kind": "fixed",
+          "value": 5
+        }
+      },
+      "artwork": {
+        "file": "art/onr_v1_016_cyfermaster.png",
+        "sha256": "53cbc498ec0525b2879f318f32cdbb67e60a7f7e5121cce9d07e0918036905ed"
+      },
+      "de": {
+        "file": "generated-runner-programs/onr_v1_016_cyfermaster-de-c3d8c1b95ada6ce1.png",
+        "sha256": "c3d8c1b95ada6ce1665c1131e8a90107921739aaca3d3fa2785df1e8f34ab131",
+        "layout": {
+          "ruleFont": 36,
+          "titleFont": 57,
+          "typeFont": 33,
+          "bottom": 807.7599999999999,
+          "limit": 977,
+          "lineCount": 3
+        }
+      },
+      "en": {
+        "file": "generated-runner-programs/onr_v1_016_cyfermaster-en-c7ef4ec5999c5622.png",
+        "sha256": "c7ef4ec5999c5622f0eec4d3935f4ca65cdb1c4baf6a3f20072b0e327d64f714",
+        "layout": {
+          "ruleFont": 36,
+          "titleFont": 57,
+          "typeFont": 33,
+          "bottom": 763.4799999999999,
+          "limit": 977,
+          "lineCount": 2
+        }
+      }
+    },
+    {
+      "cardId": 229,
+      "printingId": "onr_v1_017_deep-thought",
+      "sourceSetId": "originalset-v1",
+      "collectorNumber": "017",
+      "printedSpecSHA256": "efd6b56209cb8233c3d835ed211798483099d614e053affea97c0e6b5a6bade8",
+      "title": {
+        "de": "Tiefgedanke",
+        "en": "Deep Thought"
+      },
+      "family": "program",
+      "consoleKind": "program",
+      "header": {
+        "installCost": 0,
+        "memoryCost": 1,
+        "strengthModel": {
+          "kind": "not_applicable"
+        }
+      },
+      "artwork": {
+        "file": "art/onr_v1_017_deep-thought.png",
+        "sha256": "a52cb22f2f0075ebfa9308a25d15a4c618eb5b539747d9064f4eb5efb84d04c1"
+      },
+      "de": {
+        "file": "generated-runner-programs/onr_v1_017_deep-thought-de-01f2e2bdc19da756.png",
+        "sha256": "01f2e2bdc19da7566cad3efafa071f24c64290ff748c58295c711af94f653944",
+        "layout": {
+          "ruleFont": 34,
+          "titleFont": 57,
+          "typeFont": 33,
+          "bottom": 867.4400000000002,
+          "limit": 977,
+          "lineCount": 5
+        }
+      },
+      "en": {
+        "file": "generated-runner-programs/onr_v1_017_deep-thought-en-8c3d2dda54bdb1ea.png",
+        "sha256": "8c3d2dda54bdb1ea1c5c6cfeab7a4b7bf88f0f26eaa243dec518a431644ac8f8",
+        "layout": {
+          "ruleFont": 33.5,
+          "titleFont": 57,
+          "typeFont": 33,
+          "bottom": 863.8600000000001,
+          "limit": 977,
+          "lineCount": 5
+        }
+      }
+    },
+    {
+      "cardId": 230,
+      "printingId": "onr_v1_018_dogcatcher",
+      "sourceSetId": "originalset-v1",
+      "collectorNumber": "018",
+      "printedSpecSHA256": "005b0488dd3b8d771990cdbaa7f9e409bafeb0da0b0b6005374016e47a4182b4",
+      "title": {
+        "de": "Hundefänger",
+        "en": "Dogcatcher"
+      },
+      "family": "icebreaker",
+      "consoleKind": "sentry",
+      "header": {
+        "installCost": 3,
+        "memoryCost": 1,
+        "strengthModel": {
+          "kind": "fixed",
+          "value": 3
+        }
+      },
+      "artwork": {
+        "file": "art/onr_v1_018_dogcatcher.png",
+        "sha256": "f5b445e708c8a131385233649ea865e6a72eca242489eace04d7d8bf60ab9434"
+      },
+      "de": {
+        "file": "generated-runner-programs/onr_v1_018_dogcatcher-de-009cd6e588e16e7f.png",
+        "sha256": "009cd6e588e16e7f9a9ef51779ce7b8920b40fd1905f4996d82f2b699e6bcfa9",
+        "layout": {
+          "ruleFont": 36,
+          "titleFont": 57,
+          "typeFont": 33,
+          "bottom": 852.0399999999998,
+          "limit": 977,
+          "lineCount": 4
+        }
+      },
+      "en": {
+        "file": "generated-runner-programs/onr_v1_018_dogcatcher-en-aaf0380b637938e7.png",
+        "sha256": "aaf0380b637938e7251665bc408e0a36c3f276796e2d3f9bb88eef8fdeecbc7d",
+        "layout": {
+          "ruleFont": 36,
+          "titleFont": 57,
+          "typeFont": 33,
+          "bottom": 807.7599999999999,
+          "limit": 977,
+          "lineCount": 3
+        }
+      }
+    },
+    {
+      "cardId": 231,
+      "printingId": "onr_v1_019_dropp",
+      "sourceSetId": "originalset-v1",
+      "collectorNumber": "019",
+      "printedSpecSHA256": "8a13b441ebd6be1ef908ce163141ffc4e0d6eebb71db7d6e446b5e3110849366",
+      "title": {
+        "de": "Absprung",
+        "en": "Dropp™"
+      },
+      "family": "icebreaker",
+      "consoleKind": "universal",
+      "header": {
+        "installCost": 3,
+        "memoryCost": 1,
+        "strengthModel": {
+          "kind": "fixed",
+          "value": 4
+        }
+      },
+      "artwork": {
+        "file": "art/onr_v1_019_dropp.png",
+        "sha256": "ab24dbe4173a5fc5fe1caa0c5ca74c59c84bb935a5fc534c68833bf27b5e6f6c"
+      },
+      "de": {
+        "file": "generated-runner-programs/onr_v1_019_dropp-de-39341f37211c909f.png",
+        "sha256": "39341f37211c909f9891e091609511ed0366760872eba5cee5b1062e72c2eac3",
+        "layout": {
+          "ruleFont": 36,
+          "titleFont": 57,
+          "typeFont": 33,
+          "bottom": 807.7599999999999,
+          "limit": 977,
+          "lineCount": 3
+        }
+      },
+      "en": {
+        "file": "generated-runner-programs/onr_v1_019_dropp-en-a4872ccd214658b2.png",
+        "sha256": "a4872ccd214658b2c0dbd8b20118cef4209ba313df707bd297b62ba0955ea79c",
+        "layout": {
+          "ruleFont": 36,
+          "titleFont": 57,
+          "typeFont": 33,
+          "bottom": 807.7599999999999,
+          "limit": 977,
+          "lineCount": 3
+        }
+      }
+    },
+    {
+      "cardId": 232,
+      "printingId": "onr_v1_020_dupre",
+      "sourceSetId": "originalset-v1",
+      "collectorNumber": "020",
+      "printedSpecSHA256": "9f1487e0535df02488243a9128421f0c9da0d9c50b17260fbb4bac03be9cf950",
+      "title": {
+        "de": "Dupré",
+        "en": "Dupré"
+      },
+      "family": "icebreaker",
+      "consoleKind": "decoder",
+      "header": {
+        "installCost": 1,
+        "memoryCost": 1,
+        "strengthModel": {
+          "kind": "fixed",
+          "value": 0
+        }
+      },
+      "artwork": {
+        "file": "art/onr_v1_020_dupre.png",
+        "sha256": "9b6337d37e87c451ec08654cfbb4ea82d43ad19d8eab2b2571a3b327a880d6f9"
+      },
+      "de": {
+        "file": "generated-runner-programs/onr_v1_020_dupre-de-5014ce5441e4a417.png",
+        "sha256": "5014ce5441e4a41792575a916fd414ab45bb8e734b8ad098c037885d27802a24",
+        "layout": {
+          "ruleFont": 30,
+          "titleFont": 57,
+          "typeFont": 33,
+          "bottom": 944.1999999999998,
+          "limit": 977,
+          "lineCount": 7
+        }
+      },
+      "en": {
+        "file": "generated-runner-programs/onr_v1_020_dupre-en-af0caef0c8949f75.png",
+        "sha256": "af0caef0c8949f759cb2d65e52ff45f71d8633c1be82005dd3103c2fa11f3deb",
+        "layout": {
+          "ruleFont": 30.5,
+          "titleFont": 57,
+          "typeFont": 33,
+          "bottom": 949.4699999999999,
+          "limit": 977,
+          "lineCount": 7
+        }
+      }
+    },
+    {
+      "cardId": 233,
+      "printingId": "onr_v1_021_dwarf",
+      "sourceSetId": "originalset-v1",
+      "collectorNumber": "021",
+      "printedSpecSHA256": "89997283dff486f57ee50a326aadae676cecea012d871e8e8bc67f7b51337fd6",
+      "title": {
+        "de": "Zwerg",
+        "en": "Dwarf"
+      },
+      "family": "icebreaker",
+      "consoleKind": "wall",
+      "header": {
+        "installCost": 6,
+        "memoryCost": 1,
+        "strengthModel": {
+          "kind": "fixed",
+          "value": 3
+        }
+      },
+      "artwork": {
+        "file": "art/onr_v1_021_dwarf.png",
+        "sha256": "1844b1655773965e4fe0d6e2de1477eef09a9c27e20c10b4d3652ae2fe78d9dc"
+      },
+      "de": {
+        "file": "generated-runner-programs/onr_v1_021_dwarf-de-d2e406c1d81be053.png",
+        "sha256": "d2e406c1d81be0539f85251216cc0cdbcbf8a2dbcda107145841906182df8949",
+        "layout": {
+          "ruleFont": 36,
+          "titleFont": 57,
+          "typeFont": 32.5,
+          "bottom": 763.4799999999999,
+          "limit": 977,
+          "lineCount": 2
+        }
+      },
+      "en": {
+        "file": "generated-runner-programs/onr_v1_021_dwarf-en-dedbfefd966c48cb.png",
+        "sha256": "dedbfefd966c48cbfe42cb28800515187df76516a3a801591c5572a8385fe3a0",
+        "layout": {
+          "ruleFont": 36,
+          "titleFont": 57,
+          "typeFont": 33,
+          "bottom": 763.4799999999999,
+          "limit": 977,
+          "lineCount": 2
+        }
+      }
+    },
+    {
+      "cardId": 234,
+      "printingId": "onr_v1_022_emergency-self-construct",
+      "sourceSetId": "originalset-v1",
+      "collectorNumber": "022",
+      "printedSpecSHA256": "3612eebd39e2dbade638cd0d1d6aba5146ddb2d2dd70582b6f7810c8f9d32027",
+      "title": {
+        "de": "Notfall-Selbstkonstrukt",
+        "en": "Emergency Self-Construct"
+      },
+      "family": "program",
+      "consoleKind": "program",
+      "header": {
+        "installCost": 0,
+        "memoryCost": 1,
+        "strengthModel": {
+          "kind": "not_applicable"
+        }
+      },
+      "artwork": {
+        "file": "art/onr_v1_022_emergency-self-construct.png",
+        "sha256": "081e09f14317112da76c96a7e25c2a6a91eff8df685f783081a916d069e0a43f"
+      },
+      "de": {
+        "file": "generated-runner-programs/onr_v1_022_emergency-self-construct-de-bcc083763172b39a.png",
+        "sha256": "bcc083763172b39a10d10b10b56161a87e82e82f868e53f03694836e58a2fc69",
+        "layout": {
+          "ruleFont": 33,
+          "titleFont": 53.5,
+          "typeFont": 33,
+          "bottom": 942.4600000000002,
+          "limit": 977,
+          "lineCount": 7
+        }
+      },
+      "en": {
+        "file": "generated-runner-programs/onr_v1_022_emergency-self-construct-en-ff3972f6997e5efe.png",
+        "sha256": "ff3972f6997e5efe5e8c0ed2a4d5a42ceb235f2540e6b749e1cec5f7af9375e5",
+        "layout": {
+          "ruleFont": 32,
+          "titleFont": 48,
+          "typeFont": 33,
+          "bottom": 973.2,
+          "limit": 977,
+          "lineCount": 8
+        }
+      }
+    },
+    {
+      "cardId": 235,
+      "printingId": "onr_v1_023_evil-twin",
+      "sourceSetId": "originalset-v1",
+      "collectorNumber": "023",
+      "printedSpecSHA256": "7b5fde48577a9fe092e4b6e064577d9a57921a7751952d8576fa01418340347d",
+      "title": {
+        "de": "Böser Zwilling",
+        "en": "Evil Twin"
+      },
+      "family": "icebreaker",
+      "consoleKind": "sentry",
+      "header": {
+        "installCost": 6,
+        "memoryCost": 1,
+        "strengthModel": {
+          "kind": "fixed",
+          "value": 3
+        }
+      },
+      "artwork": {
+        "file": "art/onr_v1_023_evil-twin.png",
+        "sha256": "dfbdb89585b125cd9f2afd48f9f39742ca0cdd1c3f172f815fc771d32f8f8972"
+      },
+      "de": {
+        "file": "generated-runner-programs/onr_v1_023_evil-twin-de-3f02b074a072fc01.png",
+        "sha256": "3f02b074a072fc0183a03b025aa4b6293c5d5508f867b83b286d9b73922a5424",
+        "layout": {
+          "ruleFont": 36,
+          "titleFont": 57,
+          "typeFont": 33,
+          "bottom": 868.5999999999998,
+          "limit": 977,
+          "lineCount": 4
+        }
+      },
+      "en": {
+        "file": "generated-runner-programs/onr_v1_023_evil-twin-en-ba2767e1717c170e.png",
+        "sha256": "ba2767e1717c170ea66ce39ad93748508be2e1b52b9073be66c9f07d0d2d0f8c",
+        "layout": {
+          "ruleFont": 36,
+          "titleFont": 57,
+          "typeFont": 33,
+          "bottom": 868.5999999999998,
+          "limit": 977,
+          "lineCount": 4
+        }
+      }
+    },
+    {
+      "cardId": 236,
+      "printingId": "onr_v1_024_expert-schedule-analyzer",
+      "sourceSetId": "originalset-v1",
+      "collectorNumber": "024",
+      "printedSpecSHA256": "92d2c36fcbb72f99001a0d557220f24d0c5d9e461a9f49a4194b1242b122dba0",
+      "title": {
+        "de": "Terminplan-Experte",
+        "en": "Expert Schedule Analyzer"
+      },
+      "family": "program",
+      "consoleKind": "program",
+      "header": {
+        "installCost": 0,
+        "memoryCost": 1,
+        "strengthModel": {
+          "kind": "not_applicable"
+        }
+      },
+      "artwork": {
+        "file": "art/onr_v1_024_expert-schedule-analyzer.png",
+        "sha256": "e2d8aa309a6daf85db0bb0349ad492741b33789b258b4759a3bd74d5c7f62530"
+      },
+      "de": {
+        "file": "generated-runner-programs/onr_v1_024_expert-schedule-analyzer-de-625bb7476cff6624.png",
+        "sha256": "625bb7476cff6624f4b2579a512d35d1ea2fafeba38d92dd779af01be4779a7d",
+        "layout": {
+          "ruleFont": 36,
+          "titleFont": 57,
+          "typeFont": 33,
+          "bottom": 791.1999999999999,
+          "limit": 977,
+          "lineCount": 3
+        }
+      },
+      "en": {
+        "file": "generated-runner-programs/onr_v1_024_expert-schedule-analyzer-en-4e445404e0a1cb23.png",
+        "sha256": "4e445404e0a1cb23020a265b10a9e4e7c4e91f39e47eb564a0167933cebbf9f0",
+        "layout": {
+          "ruleFont": 36,
+          "titleFont": 50,
+          "typeFont": 33,
+          "bottom": 746.92,
+          "limit": 977,
+          "lineCount": 2
+        }
+      }
+    },
+    {
+      "cardId": 237,
+      "printingId": "onr_v1_025_fait-accompli",
+      "sourceSetId": "originalset-v1",
+      "collectorNumber": "025",
+      "printedSpecSHA256": "5649ad60da1c30f1d38cbe502d5392aa0d112307eb63d19ffae4bf5bf0c79cfe",
+      "title": {
+        "de": "Vollendete Tatsachen",
+        "en": "Fait Accompli"
+      },
+      "family": "program",
+      "consoleKind": "program",
+      "header": {
+        "installCost": 1,
+        "memoryCost": 1,
+        "strengthModel": {
+          "kind": "not_applicable"
+        }
+      },
+      "artwork": {
+        "file": "art/onr_v1_025_fait-accompli.png",
+        "sha256": "f85c925967b0ba083b4e6afdb597e30d307e5ca3872531c2bd592e20a38dee13"
+      },
+      "de": {
+        "file": "generated-runner-programs/onr_v1_025_fait-accompli-de-f84d8374b42312c2.png",
+        "sha256": "f84d8374b42312c27ec5c347db0486ee892c66917b6300cd8a9f4081fe853e96",
+        "layout": {
+          "ruleFont": 33,
+          "titleFont": 57,
+          "typeFont": 33,
+          "bottom": 861.2800000000001,
+          "limit": 977,
+          "lineCount": 5
+        }
+      },
+      "en": {
+        "file": "generated-runner-programs/onr_v1_025_fait-accompli-en-1c093f04ac826f17.png",
+        "sha256": "1c093f04ac826f1711cbcf8c27c3042a498fbe92e8670a8d98c20d4b8d5e16f3",
+        "layout": {
+          "ruleFont": 36,
+          "titleFont": 57,
+          "typeFont": 33,
+          "bottom": 879.7599999999999,
+          "limit": 977,
+          "lineCount": 5
+        }
+      }
+    },
+    {
+      "cardId": 238,
+      "printingId": "onr_v1_026_false-echo",
+      "sourceSetId": "originalset-v1",
+      "collectorNumber": "026",
+      "printedSpecSHA256": "06d712fb4eef4633112045295f9496f1c5a7245733be44b42696ac832bf8ed55",
+      "title": {
+        "de": "Falsches Echo",
+        "en": "False Echo"
+      },
+      "family": "program",
+      "consoleKind": "program",
+      "header": {
+        "installCost": 0,
+        "memoryCost": 1,
+        "strengthModel": {
+          "kind": "not_applicable"
+        }
+      },
+      "artwork": {
+        "file": "art/onr_v1_026_false-echo.png",
+        "sha256": "889d3a16e8c8a377d74ae3a7c5e71e411e7e09c8568ecb3d9924e024a9432729"
+      },
+      "de": {
+        "file": "generated-runner-programs/onr_v1_026_false-echo-de-dbb65e1e7a4b700a.png",
+        "sha256": "dbb65e1e7a4b700a361e2e45d218fae7aa13dfcc55fea57bd3e9666974c2fb3e",
+        "layout": {
+          "ruleFont": 36,
+          "titleFont": 57,
+          "typeFont": 33,
+          "bottom": 879.7599999999999,
+          "limit": 977,
+          "lineCount": 5
+        }
+      },
+      "en": {
+        "file": "generated-runner-programs/onr_v1_026_false-echo-en-7cfff8810f1740b9.png",
+        "sha256": "7cfff8810f1740b9e208c92205ed73b25445d89d38960a04f2bb53d73f0ad979",
+        "layout": {
+          "ruleFont": 36,
+          "titleFont": 57,
+          "typeFont": 33,
+          "bottom": 879.7599999999999,
+          "limit": 977,
+          "lineCount": 5
+        }
+      }
+    },
+    {
+      "cardId": 239,
+      "printingId": "onr_v1_027_flak",
+      "sourceSetId": "originalset-v1",
+      "collectorNumber": "027",
+      "printedSpecSHA256": "ab10e9cf6156aeaea134836ed9ab0728cb59d7378d6562f48a1e98bb9ea6d225",
+      "title": {
+        "de": "Flak",
+        "en": "Flak"
+      },
+      "family": "icebreaker",
+      "consoleKind": "universal",
+      "header": {
+        "installCost": 4,
+        "memoryCost": 1,
+        "strengthModel": {
+          "kind": "fixed",
+          "value": 2
+        }
+      },
+      "artwork": {
+        "file": "art/onr_v1_027_flak.png",
+        "sha256": "e0549193f16b4c039088aed0e03f9cd4d7385a938865b675a0c59d4a818ad27d"
+      },
+      "de": {
+        "file": "generated-runner-programs/onr_v1_027_flak-de-5e17428b0f4e0733.png",
+        "sha256": "5e17428b0f4e07336e5e9ef31820096c65d8c3b28ada89f30a9e4e0b3efc4b57",
+        "layout": {
+          "ruleFont": 36,
+          "titleFont": 57,
+          "typeFont": 33,
+          "bottom": 763.4799999999999,
+          "limit": 977,
+          "lineCount": 2
+        }
+      },
+      "en": {
+        "file": "generated-runner-programs/onr_v1_027_flak-en-f2c56017b173f1c2.png",
+        "sha256": "f2c56017b173f1c2db0b9c0e432b0f866baf0f952e09bd248554c00dd44a552c",
+        "layout": {
+          "ruleFont": 36,
+          "titleFont": 57,
+          "typeFont": 33,
+          "bottom": 763.4799999999999,
+          "limit": 977,
+          "lineCount": 2
+        }
+      }
+    },
+    {
+      "cardId": 240,
+      "printingId": "onr_v1_028_force-shield",
+      "sourceSetId": "originalset-v1",
+      "collectorNumber": "028",
+      "printedSpecSHA256": "d7f25d454b122b51b68bf4916eb9b2a9fd0c338cf840f57d7604477b121290c0",
+      "title": {
+        "de": "Kraftschild",
+        "en": "Force Shield"
+      },
+      "family": "program",
+      "consoleKind": "program",
+      "header": {
+        "installCost": 2,
+        "memoryCost": 1,
+        "strengthModel": {
+          "kind": "not_applicable"
+        }
+      },
+      "artwork": {
+        "file": "art/onr_v1_028_force-shield.png",
+        "sha256": "4f929ff91687057b3f2fb4d3289e5c3dc5849b5195b24077659cd805867e4d01"
+      },
+      "de": {
+        "file": "generated-runner-programs/onr_v1_028_force-shield-de-44346d9ba625f10e.png",
+        "sha256": "44346d9ba625f10e8b51e60e6c0dc6d3e4a2566303550697e0360b8ec4882029",
+        "layout": {
+          "ruleFont": 36,
+          "titleFont": 57,
+          "typeFont": 33,
+          "bottom": 746.92,
+          "limit": 977,
+          "lineCount": 2
+        }
+      },
+      "en": {
+        "file": "generated-runner-programs/onr_v1_028_force-shield-en-f9456c7af50e98cd.png",
+        "sha256": "f9456c7af50e98cd927a05cdb3951f4a4d91aa333b862ec1508dca0aac2e4221",
+        "layout": {
+          "ruleFont": 36,
+          "titleFont": 57,
+          "typeFont": 33,
+          "bottom": 746.92,
+          "limit": 977,
+          "lineCount": 2
+        }
+      }
+    },
+    {
+      "cardId": 241,
+      "printingId": "onr_v1_029_gremlins",
+      "sourceSetId": "originalset-v1",
+      "collectorNumber": "029",
+      "printedSpecSHA256": "43c69cabccf881969432b60f77a09c668d53f3f10f2ede6926c14011068264f7",
+      "title": {
+        "de": "Gremlins",
+        "en": "Gremlins"
+      },
+      "family": "program",
+      "consoleKind": "program",
+      "header": {
+        "installCost": 2,
+        "memoryCost": 1,
+        "strengthModel": {
+          "kind": "not_applicable"
+        }
+      },
+      "artwork": {
+        "file": "art/onr_v1_029_gremlins.png",
+        "sha256": "d4200a5e1ad8e268bd394f73018710dcb269a4c51412ffdb692de722d6010bc0"
+      },
+      "de": {
+        "file": "generated-runner-programs/onr_v1_029_gremlins-de-7a86dc74be7c5899.png",
+        "sha256": "7a86dc74be7c58990588a78d7ad979f39be21acc29677bfcb688fa91277de1d8",
+        "layout": {
+          "ruleFont": 35,
+          "titleFont": 57,
+          "typeFont": 33,
+          "bottom": 830.5499999999998,
+          "limit": 977,
+          "lineCount": 4
+        }
+      },
+      "en": {
+        "file": "generated-runner-programs/onr_v1_029_gremlins-en-34fc8a9fc1041330.png",
+        "sha256": "34fc8a9fc1041330cf2ebfda10f83027dac147d39724d872e1c3ef73593ce17f",
+        "layout": {
+          "ruleFont": 36,
+          "titleFont": 57,
+          "typeFont": 33,
+          "bottom": 835.4799999999999,
+          "limit": 977,
+          "lineCount": 4
+        }
+      }
+    },
+    {
+      "cardId": 242,
+      "printingId": "onr_v1_030_grubb",
+      "sourceSetId": "originalset-v1",
+      "collectorNumber": "030",
+      "printedSpecSHA256": "c0d19fbed9960e2210cebd5ed2bac89d295f77132b6f7e11e2d7042af4f847f7",
+      "title": {
+        "de": "Grubb",
+        "en": "Grubb"
+      },
+      "family": "icebreaker",
+      "consoleKind": "wall",
+      "header": {
+        "installCost": 0,
+        "memoryCost": 1,
+        "strengthModel": {
+          "kind": "fixed",
+          "value": 0
+        }
+      },
+      "artwork": {
+        "file": "art/onr_v1_030_grubb.png",
+        "sha256": "f29ac8b5a5b8b7b5e628687f190ffe827acc45eb0e132f857b7500365dbb7bae"
+      },
+      "de": {
+        "file": "generated-runner-programs/onr_v1_030_grubb-de-61ca7b666ef1291e.png",
+        "sha256": "61ca7b666ef1291ef14005421bbf38618871f7065ed22d340c6cd9daf1bf1e27",
+        "layout": {
+          "ruleFont": 36,
+          "titleFont": 57,
+          "typeFont": 32.5,
+          "bottom": 807.7599999999999,
+          "limit": 977,
+          "lineCount": 3
+        }
+      },
+      "en": {
+        "file": "generated-runner-programs/onr_v1_030_grubb-en-b9aca47e925bbcbd.png",
+        "sha256": "b9aca47e925bbcbd922acb8f636d29ca83345908b63cc8c2aa4d2f218ed0b42a",
+        "layout": {
+          "ruleFont": 36,
+          "titleFont": 57,
+          "typeFont": 33,
+          "bottom": 807.7599999999999,
+          "limit": 977,
+          "lineCount": 3
+        }
+      }
+    },
+    {
+      "cardId": 243,
+      "printingId": "onr_v1_031_hammer",
+      "sourceSetId": "originalset-v1",
+      "collectorNumber": "031",
+      "printedSpecSHA256": "8006137ab295fa6886709a6fb65f8926966b3aa1f5e5b4b245fe86fd4aaa3577",
+      "title": {
+        "de": "Hammer",
+        "en": "Hammer"
+      },
+      "family": "icebreaker",
+      "consoleKind": "wall",
+      "header": {
+        "installCost": 2,
+        "memoryCost": 1,
+        "strengthModel": {
+          "kind": "fixed",
+          "value": 2
+        }
+      },
+      "artwork": {
+        "file": "art/onr_v1_031_hammer.png",
+        "sha256": "f443649176748f28282df502ec09f4cd9adf5c6b04df38237dd40cd5ab93ecd3"
+      },
+      "de": {
+        "file": "generated-runner-programs/onr_v1_031_hammer-de-4a3029d139009412.png",
+        "sha256": "4a3029d139009412d0711fae5bc64e51225aa57a890ef3f684fcef7e17ff0029",
+        "layout": {
+          "ruleFont": 36,
+          "titleFont": 57,
+          "typeFont": 33,
+          "bottom": 957.1599999999997,
+          "limit": 977,
+          "lineCount": 6
+        }
+      },
+      "en": {
+        "file": "generated-runner-programs/onr_v1_031_hammer-en-93e5b514c84b12e6.png",
+        "sha256": "93e5b514c84b12e6227b7de5fa21c00fcff77c317d9f169a64964811efb65a39",
+        "layout": {
+          "ruleFont": 36,
+          "titleFont": 57,
+          "typeFont": 33,
+          "bottom": 912.8799999999998,
+          "limit": 977,
+          "lineCount": 5
+        }
+      }
+    },
+    {
+      "cardId": 244,
+      "printingId": "onr_v1_032_i-spy",
+      "sourceSetId": "originalset-v1",
+      "collectorNumber": "032",
+      "printedSpecSHA256": "0f5b4691cfa2efc5520f7d80b0da4120724e91887c8bce9f21c3d1146f9de80f",
+      "title": {
+        "de": "Ich sehe was",
+        "en": "I Spy"
+      },
+      "family": "program",
+      "consoleKind": "program",
+      "header": {
+        "installCost": 0,
+        "memoryCost": 1,
+        "strengthModel": {
+          "kind": "not_applicable"
+        }
+      },
+      "artwork": {
+        "file": "art/onr_v1_032_i-spy.png",
+        "sha256": "bdd4ca2a16e41d9297e29f6ae5ae6579f9c30d716e472251b1ac652b0d68af97"
+      },
+      "de": {
+        "file": "generated-runner-programs/onr_v1_032_i-spy-de-df4c6335cec92b0c.png",
+        "sha256": "df4c6335cec92b0cebb37d15bcf750f025a425a3c8dce89b3cfe12e3467dafce",
+        "layout": {
+          "ruleFont": 36,
+          "titleFont": 57,
+          "typeFont": 33,
+          "bottom": 968.3199999999998,
+          "limit": 977,
+          "lineCount": 7
+        }
+      },
+      "en": {
+        "file": "generated-runner-programs/onr_v1_032_i-spy-en-5deb9cbfa06493d2.png",
+        "sha256": "5deb9cbfa06493d26a18c84e92b5d7751a5f5647edf887027f714d4a8fae8541",
+        "layout": {
+          "ruleFont": 36,
+          "titleFont": 57,
+          "typeFont": 33,
+          "bottom": 968.3199999999998,
+          "limit": 977,
+          "lineCount": 7
+        }
+      }
+    },
+    {
+      "cardId": 245,
+      "printingId": "onr_v1_033_imp",
+      "sourceSetId": "originalset-v1",
+      "collectorNumber": "033",
+      "printedSpecSHA256": "53deba7a4b717096e7d66f3c9e4102a1537c3208ecf5e7722eae9367d51214fb",
+      "title": {
+        "de": "Wicht",
+        "en": "Imp"
+      },
+      "family": "program",
+      "consoleKind": "program",
+      "header": {
+        "installCost": 0,
+        "memoryCost": 1,
+        "strengthModel": {
+          "kind": "not_applicable"
+        }
+      },
+      "artwork": {
+        "file": "art/onr_v1_033_imp.png",
+        "sha256": "a53cc0b4762656aab68c73dbd2ecd50a5f6e0281adb2a7ac40ab813f354c3861"
+      },
+      "de": {
+        "file": "generated-runner-programs/onr_v1_033_imp-de-d65afad2ed9e3a48.png",
+        "sha256": "d65afad2ed9e3a48b7fb34264fa07a64edf65a94c2e56d43ed583efaf8afa7c5",
+        "layout": {
+          "ruleFont": 36,
+          "titleFont": 57,
+          "typeFont": 33,
+          "bottom": 879.7599999999999,
+          "limit": 977,
+          "lineCount": 5
+        }
+      },
+      "en": {
+        "file": "generated-runner-programs/onr_v1_033_imp-en-8b79d9057c32e4ea.png",
+        "sha256": "8b79d9057c32e4ea704f84c4858a5a5c3f00007895437989e026da2a8af94715",
+        "layout": {
+          "ruleFont": 36,
+          "titleFont": 57,
+          "typeFont": 33,
+          "bottom": 879.7599999999999,
+          "limit": 977,
+          "lineCount": 5
+        }
+      }
+    },
+    {
+      "cardId": 246,
+      "printingId": "onr_v1_034_incubator",
+      "sourceSetId": "originalset-v1",
+      "collectorNumber": "034",
+      "printedSpecSHA256": "3f2e2494357fadd90aa6607ee61c7f6e6739984082cd3d306290308b070edde7",
+      "title": {
+        "de": "Brutkasten",
+        "en": "Incubator"
+      },
+      "family": "program",
+      "consoleKind": "program",
+      "header": {
+        "installCost": 0,
+        "memoryCost": 1,
+        "strengthModel": {
+          "kind": "not_applicable"
+        }
+      },
+      "artwork": {
+        "file": "art/onr_v1_034_incubator.png",
+        "sha256": "c4373bd0afa83d24759ac4b437275b2ac0b193ae225e53215c03c60a3387bce0"
+      },
+      "de": {
+        "file": "generated-runner-programs/onr_v1_034_incubator-de-d1af200cf9883202.png",
+        "sha256": "d1af200cf98832021295c35b4083bf9fdf4dc0fcdc7185c77572c483841474ca",
+        "layout": {
+          "ruleFont": 32,
+          "titleFont": 57,
+          "typeFont": 33,
+          "bottom": 894.48,
+          "limit": 977,
+          "lineCount": 6
+        }
+      },
+      "en": {
+        "file": "generated-runner-programs/onr_v1_034_incubator-en-a90ee754dab2d79a.png",
+        "sha256": "a90ee754dab2d79ac793c78372c6bf14a204d593028bcefda8c5bc4d07b1c553",
+        "layout": {
+          "ruleFont": 30.5,
+          "titleFont": 57,
+          "typeFont": 33,
+          "bottom": 883.895,
+          "limit": 977,
+          "lineCount": 6
+        }
+      }
+    },
+    {
+      "cardId": 247,
+      "printingId": "onr_v1_035_invisibility",
+      "sourceSetId": "originalset-v1",
+      "collectorNumber": "035",
+      "printedSpecSHA256": "a9f2c3d4c47409383b0199dac34d7982aeebbe31eea29a42618bdab2fa605ea4",
+      "title": {
+        "de": "Unsichtbarkeit",
+        "en": "Invisibility"
+      },
+      "family": "program",
+      "consoleKind": "program",
+      "header": {
+        "installCost": 0,
+        "memoryCost": 1,
+        "strengthModel": {
+          "kind": "not_applicable"
+        }
+      },
+      "artwork": {
+        "file": "art/onr_v1_035_invisibility.png",
+        "sha256": "1d11ff689202cd2458971de6428ac60927135d0c5c3db77f59a6c558b03795e4"
+      },
+      "de": {
+        "file": "generated-runner-programs/onr_v1_035_invisibility-de-697b64b83178f2da.png",
+        "sha256": "697b64b83178f2da684976dfd2ce343a87668ae4c95f64e1b7f14c0ca93552d7",
+        "layout": {
+          "ruleFont": 36,
+          "titleFont": 57,
+          "typeFont": 33,
+          "bottom": 924.0399999999998,
+          "limit": 977,
+          "lineCount": 6
+        }
+      },
+      "en": {
+        "file": "generated-runner-programs/onr_v1_035_invisibility-en-b404018931aaec8a.png",
+        "sha256": "b404018931aaec8af34abb90b8f26e0418468b197f0803c47f9655b0a314c68c",
+        "layout": {
+          "ruleFont": 36,
+          "titleFont": 57,
+          "typeFont": 33,
+          "bottom": 968.3199999999998,
+          "limit": 977,
+          "lineCount": 7
+        }
+      }
+    },
+    {
+      "cardId": 248,
+      "printingId": "onr_v1_036_jackhammer",
+      "sourceSetId": "originalset-v1",
+      "collectorNumber": "036",
+      "printedSpecSHA256": "81fb9a1ba9e33c6b1e2c7e6f40f0e230bef23f8cacc2ce7bbf547d45a03a272a",
+      "title": {
+        "de": "Presslufthammer",
+        "en": "Jackhammer"
+      },
+      "family": "icebreaker",
+      "consoleKind": "wall",
+      "header": {
+        "installCost": 1,
+        "memoryCost": 1,
+        "strengthModel": {
+          "kind": "fixed",
+          "value": 0
+        }
+      },
+      "artwork": {
+        "file": "art/onr_v1_036_jackhammer.png",
+        "sha256": "555d462aad8b5062184c9fcce9a8ba6617cdfbd0071f68c51a1d79d224de77c5"
+      },
+      "de": {
+        "file": "generated-runner-programs/onr_v1_036_jackhammer-de-a346e3862fc18257.png",
+        "sha256": "a346e3862fc182571b55c3fd3177d9f7df8420c02bd27a54e424eb70c5c3848c",
+        "layout": {
+          "ruleFont": 36,
+          "titleFont": 57,
+          "typeFont": 33,
+          "bottom": 957.1599999999997,
+          "limit": 977,
+          "lineCount": 6
+        }
+      },
+      "en": {
+        "file": "generated-runner-programs/onr_v1_036_jackhammer-en-256662912954636e.png",
+        "sha256": "256662912954636ec93f2e25e226aeb7a9ff930a13371a156fa5119b0d1530be",
+        "layout": {
+          "ruleFont": 36,
+          "titleFont": 57,
+          "typeFont": 33,
+          "bottom": 912.8799999999998,
+          "limit": 977,
+          "lineCount": 5
+        }
+      }
+    },
+    {
+      "cardId": 249,
+      "printingId": "onr_v1_037_japanese-water-torture",
+      "sourceSetId": "originalset-v1",
+      "collectorNumber": "037",
+      "printedSpecSHA256": "c5aabc6c5c9831913b9759930e607383215465f41ae47f2ed0cd0c8cf9aa8f01",
+      "title": {
+        "de": "Steter Tropfen",
+        "en": "Japanese Water Torture"
+      },
+      "family": "icebreaker",
+      "consoleKind": "wall",
+      "header": {
+        "installCost": 7,
+        "memoryCost": 1,
+        "strengthModel": {
+          "kind": "fixed",
+          "value": 2
+        }
+      },
+      "artwork": {
+        "file": "art/onr_v1_037_japanese-water-torture.png",
+        "sha256": "1596b85cbc2d380015c195270bfee10e879a28a67e1f5663a0c17c56e459eb3f"
+      },
+      "de": {
+        "file": "generated-runner-programs/onr_v1_037_japanese-water-torture-de-76650591af152066.png",
+        "sha256": "76650591af152066f94ed590adbc1f105339bd62c5e9287127c10a86341389d2",
+        "layout": {
+          "ruleFont": 36,
+          "titleFont": 57,
+          "typeFont": 33,
+          "bottom": 807.7599999999999,
+          "limit": 977,
+          "lineCount": 3
+        }
+      },
+      "en": {
+        "file": "generated-runner-programs/onr_v1_037_japanese-water-torture-en-33654698c4fd9ac3.png",
+        "sha256": "33654698c4fd9ac360665f55b0654c4c5975412e0b8533ab0a8180eb5ea49819",
+        "layout": {
+          "ruleFont": 36,
+          "titleFont": 52.5,
+          "typeFont": 33,
+          "bottom": 807.7599999999999,
+          "limit": 977,
+          "lineCount": 3
+        }
+      }
+    },
+    {
+      "cardId": 250,
+      "printingId": "onr_v1_038_joan-of-arc",
+      "sourceSetId": "originalset-v1",
+      "collectorNumber": "038",
+      "printedSpecSHA256": "481e0a931edf100ca9e8f26796a141a80e55ee74b83dd828fab582a5bf61e4d6",
+      "title": {
+        "de": "Jeanne d'Arc",
+        "en": "Joan of Arc"
+      },
+      "family": "program",
+      "consoleKind": "program",
+      "header": {
+        "installCost": 0,
+        "memoryCost": 1,
+        "strengthModel": {
+          "kind": "not_applicable"
+        }
+      },
+      "artwork": {
+        "file": "art/onr_v1_038_joan-of-arc.png",
+        "sha256": "7e7ecb440b42e3e96b8a29e83f5d227e270284aa00ba4b38c183410df10a60aa"
+      },
+      "de": {
+        "file": "generated-runner-programs/onr_v1_038_joan-of-arc-de-15328871ed24e3d5.png",
+        "sha256": "15328871ed24e3d509841694fbc919403571ea676fdde8cac271789337ac3ce0",
+        "layout": {
+          "ruleFont": 35,
+          "titleFont": 57,
+          "typeFont": 33,
+          "bottom": 975.7999999999997,
+          "limit": 977,
+          "lineCount": 7
+        }
+      },
+      "en": {
+        "file": "generated-runner-programs/onr_v1_038_joan-of-arc-en-44d926b5e8c39b5b.png",
+        "sha256": "44d926b5e8c39b5b6b17d2a26eea1d9fe8155adb8957b9fcd43996940cd75c51",
+        "layout": {
+          "ruleFont": 35.5,
+          "titleFont": 57,
+          "typeFont": 33,
+          "bottom": 936.1749999999998,
+          "limit": 977,
+          "lineCount": 6
+        }
+      }
+    },
+    {
+      "cardId": 251,
+      "printingId": "onr_v1_039_krash",
+      "sourceSetId": "originalset-v1",
+      "collectorNumber": "039",
+      "printedSpecSHA256": "73ea7d52ff54b9ff264ce164ec4a192238ecf9e09ed2d793a414e14bbae12e03",
+      "title": {
+        "de": "Krash",
+        "en": "Krash"
+      },
+      "family": "icebreaker",
+      "consoleKind": "universal",
+      "header": {
+        "installCost": 0,
+        "memoryCost": 1,
+        "strengthModel": {
+          "kind": "fixed",
+          "value": 0
+        }
+      },
+      "artwork": {
+        "file": "art/onr_v1_039_krash.png",
+        "sha256": "be96b94336a36743d4e361bee3e51629913ee87ee7b2c4c085ceed28a6cd9c1d"
+      },
+      "de": {
+        "file": "generated-runner-programs/onr_v1_039_krash-de-a9d749ad53f26eb7.png",
+        "sha256": "a9d749ad53f26eb7ba3f5e1b6a46023c828d40994dff714acb03b7366fe8e3d2",
+        "layout": {
+          "ruleFont": 36,
+          "titleFont": 57,
+          "typeFont": 33,
+          "bottom": 746.92,
+          "limit": 977,
+          "lineCount": 2
+        }
+      },
+      "en": {
+        "file": "generated-runner-programs/onr_v1_039_krash-en-87ba22d8edbbace4.png",
+        "sha256": "87ba22d8edbbace4b66fd46ee1b017cbb64e4164d6cb39719e6522afe099e983",
+        "layout": {
+          "ruleFont": 36,
+          "titleFont": 57,
+          "typeFont": 33,
+          "bottom": 763.4799999999999,
+          "limit": 977,
+          "lineCount": 2
+        }
+      }
+    },
+    {
+      "cardId": 252,
+      "printingId": "onr_v1_040_loony-goon",
+      "sourceSetId": "originalset-v1",
+      "collectorNumber": "040",
+      "printedSpecSHA256": "82d6c9afc3d2fbb0fc4b75bc077a1408ba52bb64712abac03a0fae04640adfd1",
+      "title": {
+        "de": "Irrer Schläger",
+        "en": "Loony Goon"
+      },
+      "family": "icebreaker",
+      "consoleKind": "sentry",
+      "header": {
+        "installCost": 4,
+        "memoryCost": 1,
+        "strengthModel": {
+          "kind": "fixed",
+          "value": 0
+        }
+      },
+      "artwork": {
+        "file": "art/onr_v1_040_loony-goon.png",
+        "sha256": "22216d4c56e98d7224dce354c589ea794bf0f35a22c39a0be0bb13f57cbd6927"
+      },
+      "de": {
+        "file": "generated-runner-programs/onr_v1_040_loony-goon-de-8e5f19743911dea7.png",
+        "sha256": "8e5f19743911dea76ba005ddd253b79a65c7a4bb8f3fdd9a8a8fbfb3263c9a8a",
+        "layout": {
+          "ruleFont": 36,
+          "titleFont": 57,
+          "typeFont": 33,
+          "bottom": 763.4799999999999,
+          "limit": 977,
+          "lineCount": 2
+        }
+      },
+      "en": {
+        "file": "generated-runner-programs/onr_v1_040_loony-goon-en-58043216b43a7163.png",
+        "sha256": "58043216b43a71635e745d57f80338c4954975b0b7ebfd98c84704df4912f90e",
+        "layout": {
+          "ruleFont": 36,
+          "titleFont": 57,
+          "typeFont": 33,
+          "bottom": 763.4799999999999,
+          "limit": 977,
+          "lineCount": 2
+        }
+      }
+    },
+    {
+      "cardId": 253,
+      "printingId": "onr_v1_041_microtech-ai-interface",
+      "sourceSetId": "originalset-v1",
+      "collectorNumber": "041",
+      "printedSpecSHA256": "58b93589fc8ad82c2c15756cee1f72461e0d28868d92318a9e61373e990b22fb",
+      "title": {
+        "de": "Microtech-KI-Schnittstelle",
+        "en": "Microtech AI Interface"
+      },
+      "family": "program",
+      "consoleKind": "program",
+      "header": {
+        "installCost": 0,
+        "memoryCost": 1,
+        "strengthModel": {
+          "kind": "not_applicable"
+        }
+      },
+      "artwork": {
+        "file": "art/onr_v1_041_microtech-ai-interface.png",
+        "sha256": "8b1a01332851aadf0e6096cf98007bfe4ff76d1bf2fbf29065c4b4fab9f36c17"
+      },
+      "de": {
+        "file": "generated-runner-programs/onr_v1_041_microtech-ai-interface-de-02cd329db590734c.png",
+        "sha256": "02cd329db590734c8a9c8c0dc5b896e066d12aa091ea085ed7c608de82cb10a0",
+        "layout": {
+          "ruleFont": 36,
+          "titleFont": 47,
+          "typeFont": 33,
+          "bottom": 835.4799999999999,
+          "limit": 977,
+          "lineCount": 4
+        }
+      },
+      "en": {
+        "file": "generated-runner-programs/onr_v1_041_microtech-ai-interface-en-29bf7a8ff9ede5d4.png",
+        "sha256": "29bf7a8ff9ede5d47873a429bc36eab24f4bc69d9e6847c456016653a8391dc3",
+        "layout": {
+          "ruleFont": 36,
+          "titleFont": 56,
+          "typeFont": 33,
+          "bottom": 879.7599999999999,
+          "limit": 977,
+          "lineCount": 5
+        }
+      }
+    },
+    {
+      "cardId": 254,
+      "printingId": "onr_v1_042_mouse",
+      "sourceSetId": "originalset-v1",
+      "collectorNumber": "042",
+      "printedSpecSHA256": "a40f1ddf551c2c51719d20ed9fbfed7f744f28d4cdb2087d7901bf9630a0f5a7",
+      "title": {
+        "de": "Maus",
+        "en": "Mouse"
+      },
+      "family": "program",
+      "consoleKind": "program",
+      "header": {
+        "installCost": 2,
+        "memoryCost": 1,
+        "strengthModel": {
+          "kind": "not_applicable"
+        }
+      },
+      "artwork": {
+        "file": "art/onr_v1_042_mouse.png",
+        "sha256": "d28bd2f1d8e557a7a0249375bd4301a4ab48a308b7d9b63ddff6cdb074a82ea1"
+      },
+      "de": {
+        "file": "generated-runner-programs/onr_v1_042_mouse-de-e5360cf8e318438c.png",
+        "sha256": "e5360cf8e318438c7bd3146aef7fbebf0aaf3e3fd12f972da38601f17a1b34a8",
+        "layout": {
+          "ruleFont": 36,
+          "titleFont": 57,
+          "typeFont": 33,
+          "bottom": 746.92,
+          "limit": 977,
+          "lineCount": 2
+        }
+      },
+      "en": {
+        "file": "generated-runner-programs/onr_v1_042_mouse-en-57e49b124d06dd07.png",
+        "sha256": "57e49b124d06dd07be63405b86aeb4af1054f70439804e8118fc86a28c3cdcaa",
+        "layout": {
+          "ruleFont": 36,
+          "titleFont": 57,
+          "typeFont": 33,
+          "bottom": 746.92,
+          "limit": 977,
+          "lineCount": 2
+        }
+      }
+    },
+    {
+      "cardId": 255,
+      "printingId": "onr_v1_043_mystery-box",
+      "sourceSetId": "originalset-v1",
+      "collectorNumber": "043",
+      "printedSpecSHA256": "4810868cb449a0e1ba8ff2b6180bbc919af32233df48756c5580fe60331acd2a",
+      "title": {
+        "de": "Wundertüte",
+        "en": "Mystery Box"
+      },
+      "family": "program",
+      "consoleKind": "program",
+      "header": {
+        "installCost": 3,
+        "memoryCost": 1,
+        "strengthModel": {
+          "kind": "not_applicable"
+        }
+      },
+      "artwork": {
+        "file": "art/onr_v1_043_mystery-box.png",
+        "sha256": "f8100b571cc4ec0b4dbab3b2e2abbfeff3c83ff95f4f06858d24877e1d98b319"
+      },
+      "de": {
+        "file": "generated-runner-programs/onr_v1_043_mystery-box-de-3222ecba68c49d6a.png",
+        "sha256": "3222ecba68c49d6ae95e778c48c5b1fddd22ae95017243b1135bd7a6fb16531b",
+        "layout": {
+          "ruleFont": 36,
+          "titleFont": 57,
+          "typeFont": 33,
+          "bottom": 968.3199999999998,
+          "limit": 977,
+          "lineCount": 7
+        }
+      },
+      "en": {
+        "file": "generated-runner-programs/onr_v1_043_mystery-box-en-f3bb35c2c2b2a9b8.png",
+        "sha256": "f3bb35c2c2b2a9b83c8ee2dda463da540c37e2d518ef469090423bff3a158401",
+        "layout": {
+          "ruleFont": 35,
+          "titleFont": 57,
+          "typeFont": 33,
+          "bottom": 959.6999999999997,
+          "limit": 977,
+          "lineCount": 7
+        }
+      }
+    },
+    {
+      "cardId": 256,
+      "printingId": "onr_v1_044_netspace-inverter",
+      "sourceSetId": "originalset-v1",
+      "collectorNumber": "044",
+      "printedSpecSHA256": "08da9da77d2a17b0d28e752d9fa203554cbdc619f3bfe6dc1686788abaeffb1f",
+      "title": {
+        "de": "Netzraum-Inverter",
+        "en": "Netspace Inverter"
+      },
+      "family": "program",
+      "consoleKind": "program",
+      "header": {
+        "installCost": 0,
+        "memoryCost": 1,
+        "strengthModel": {
+          "kind": "not_applicable"
+        }
+      },
+      "artwork": {
+        "file": "art/onr_v1_044_netspace-inverter.png",
+        "sha256": "ff050ea516726e4ee97c593c16876123049b5dc450a2b1141d963563d5a6e8e6"
+      },
+      "de": {
+        "file": "generated-runner-programs/onr_v1_044_netspace-inverter-de-592b98458faf348a.png",
+        "sha256": "592b98458faf348a252ae061a7775ac4a15837f0b4c2752955c30cc7f2c0847d",
+        "layout": {
+          "ruleFont": 36,
+          "titleFont": 57,
+          "typeFont": 33,
+          "bottom": 879.7599999999999,
+          "limit": 977,
+          "lineCount": 5
+        }
+      },
+      "en": {
+        "file": "generated-runner-programs/onr_v1_044_netspace-inverter-en-09e757098446d2b3.png",
+        "sha256": "09e757098446d2b36008950fbcd2b1e69bcc87c0999a00dbb4f3d33b88df8b55",
+        "layout": {
+          "ruleFont": 36,
+          "titleFont": 57,
+          "typeFont": 33,
+          "bottom": 879.7599999999999,
+          "limit": 977,
+          "lineCount": 5
+        }
+      }
+    },
+    {
+      "cardId": 257,
+      "printingId": "onr_v1_045_newsgroup-filter",
+      "sourceSetId": "originalset-v1",
+      "collectorNumber": "045",
+      "printedSpecSHA256": "aee1b16bce0bfc82f82ab76115ff13d787270c82df177c55661540d98d977195",
+      "title": {
+        "de": "Newsgroup-Filter",
+        "en": "Newsgroup Filter"
+      },
+      "family": "program",
+      "consoleKind": "program",
+      "header": {
+        "installCost": 5,
+        "memoryCost": 2,
+        "strengthModel": {
+          "kind": "not_applicable"
+        }
+      },
+      "artwork": {
+        "file": "art/onr_v1_045_newsgroup-filter.png",
+        "sha256": "8329b0b7f0748b7d0be7998d145a95f9c9004006d19a1684a69ff78f10069fe4"
+      },
+      "de": {
+        "file": "generated-runner-programs/onr_v1_045_newsgroup-filter-de-cf174209d9bb15b9.png",
+        "sha256": "cf174209d9bb15b9a61caf1c90f38cc3c6c20f292f6a17a79d4ec40d3ae7b7c4",
+        "layout": {
+          "ruleFont": 36,
+          "titleFont": 57,
+          "typeFont": 33,
+          "bottom": 702.64,
+          "limit": 977,
+          "lineCount": 1
+        }
+      },
+      "en": {
+        "file": "generated-runner-programs/onr_v1_045_newsgroup-filter-en-ee9a0c5a4d4bd7e6.png",
+        "sha256": "ee9a0c5a4d4bd7e676c02f7380289c329d4cfe7c6cd988ab66dd9c0e425a8e13",
+        "layout": {
+          "ruleFont": 36,
+          "titleFont": 57,
+          "typeFont": 33,
+          "bottom": 702.64,
+          "limit": 977,
+          "lineCount": 1
+        }
+      }
+    },
+    {
+      "cardId": 258,
+      "printingId": "onr_v1_046_pattels-virus",
+      "sourceSetId": "originalset-v1",
+      "collectorNumber": "046",
+      "printedSpecSHA256": "edca17ab0c472903024483e3a31f8cde716f3ba18ca5cc01d6638947a52f86c7",
+      "title": {
+        "de": "Pattels Virus",
+        "en": "Pattel’s Virus"
+      },
+      "family": "program",
+      "consoleKind": "program",
+      "header": {
+        "installCost": 1,
+        "memoryCost": 1,
+        "strengthModel": {
+          "kind": "not_applicable"
+        }
+      },
+      "artwork": {
+        "file": "art/onr_v1_046_pattels-virus.png",
+        "sha256": "03c0dc8fbd65f41c10d71c0502e98f76da713bbfd2518d12cff643c285cdf74e"
+      },
+      "de": {
+        "file": "generated-runner-programs/onr_v1_046_pattels-virus-de-8cae4fb7cb2bfb5a.png",
+        "sha256": "8cae4fb7cb2bfb5aecee669eaa6a47dafa561bad83e651341b66873d9490009f",
+        "layout": {
+          "ruleFont": 33,
+          "titleFont": 57,
+          "typeFont": 33,
+          "bottom": 861.2800000000001,
+          "limit": 977,
+          "lineCount": 5
+        }
+      },
+      "en": {
+        "file": "generated-runner-programs/onr_v1_046_pattels-virus-en-c9755d35be5300bb.png",
+        "sha256": "c9755d35be5300bb8a650da437c8542654a1958d561cca397d586b918d8f84e0",
+        "layout": {
+          "ruleFont": 34.5,
+          "titleFont": 57,
+          "typeFont": 33,
+          "bottom": 870.0199999999998,
+          "limit": 977,
+          "lineCount": 5
+        }
+      }
+    },
+    {
+      "cardId": 259,
+      "printingId": "onr_v1_047_pile-driver",
+      "sourceSetId": "originalset-v1",
+      "collectorNumber": "047",
+      "printedSpecSHA256": "4dbe4691ea2f47676fe8821c97cf0c2e90c0db0f0184b29cd867474aca5338ed",
+      "title": {
+        "de": "Pfahlramme",
+        "en": "Pile Driver"
+      },
+      "family": "icebreaker",
+      "consoleKind": "wall",
+      "header": {
+        "installCost": 1,
+        "memoryCost": 1,
+        "strengthModel": {
+          "kind": "fixed",
+          "value": 7
+        }
+      },
+      "artwork": {
+        "file": "art/onr_v1_047_pile-driver.png",
+        "sha256": "b3648dc9fd583869bd4bd6574dbf170cc24c983b6cc68ae013285b61f953f568"
+      },
+      "de": {
+        "file": "generated-runner-programs/onr_v1_047_pile-driver-de-b3d24f122352852b.png",
+        "sha256": "b3d24f122352852bf762018edd570a3cf02f4122dd002e8a4391241a9bc709c7",
+        "layout": {
+          "ruleFont": 33,
+          "titleFont": 57,
+          "typeFont": 33,
+          "bottom": 932.23,
+          "limit": 977,
+          "lineCount": 6
+        }
+      },
+      "en": {
+        "file": "generated-runner-programs/onr_v1_047_pile-driver-en-9bcf6fa57d038b51.png",
+        "sha256": "9bcf6fa57d038b5196858609ecf8f2c5caaeeae94359441c88c0a972c03c37d2",
+        "layout": {
+          "ruleFont": 36,
+          "titleFont": 57,
+          "typeFont": 33,
+          "bottom": 957.1599999999997,
+          "limit": 977,
+          "lineCount": 6
+        }
+      }
+    },
+    {
+      "cardId": 260,
+      "printingId": "onr_v1_048_poltergeist",
+      "sourceSetId": "originalset-v1",
+      "collectorNumber": "048",
+      "printedSpecSHA256": "df8b145b9c76aef68377898f8c3cdd9b61a41326187120df2c84c5f5abb05c99",
+      "title": {
+        "de": "Poltergeist",
+        "en": "Poltergeist"
+      },
+      "family": "program",
+      "consoleKind": "program",
+      "header": {
+        "installCost": 0,
+        "memoryCost": 1,
+        "strengthModel": {
+          "kind": "not_applicable"
+        }
+      },
+      "artwork": {
+        "file": "art/onr_v1_048_poltergeist.png",
+        "sha256": "5d2dd11902e23ea582f820e7eddabd0d03f082f7b2249bcc1843a423eaba7986"
+      },
+      "de": {
+        "file": "generated-runner-programs/onr_v1_048_poltergeist-de-413e9562accc82fb.png",
+        "sha256": "413e9562accc82fb5304f2e8c14b9afe251435edfbe186fc7ffe41e3bb22ab08",
+        "layout": {
+          "ruleFont": 36,
+          "titleFont": 57,
+          "typeFont": 33,
+          "bottom": 879.7599999999999,
+          "limit": 977,
+          "lineCount": 5
+        }
+      },
+      "en": {
+        "file": "generated-runner-programs/onr_v1_048_poltergeist-en-d1c5539c278e4ce0.png",
+        "sha256": "d1c5539c278e4ce0d820de04d22b9f239c73717b53438c72d40054624ba0362f",
+        "layout": {
+          "ruleFont": 36,
+          "titleFont": 57,
+          "typeFont": 33,
+          "bottom": 879.7599999999999,
+          "limit": 977,
+          "lineCount": 5
+        }
+      }
+    },
+    {
+      "cardId": 261,
+      "printingId": "onr_v1_049_pox",
+      "sourceSetId": "originalset-v1",
+      "collectorNumber": "049",
+      "printedSpecSHA256": "3cc9acc606c8c8bf06d68fd1d90066b92cb514fedf91b6d128224513e0232686",
+      "title": {
+        "de": "Pocken",
+        "en": "Pox"
+      },
+      "family": "program",
+      "consoleKind": "program",
+      "header": {
+        "installCost": 0,
+        "memoryCost": 1,
+        "strengthModel": {
+          "kind": "not_applicable"
+        }
+      },
+      "artwork": {
+        "file": "art/onr_v1_049_pox.png",
+        "sha256": "8b08bb6ac57e6f84fa9a9a20a3777f29431a17f8cf476428a6557a44e974ee0d"
+      },
+      "de": {
+        "file": "generated-runner-programs/onr_v1_049_pox-de-f40284cbde71a07a.png",
+        "sha256": "f40284cbde71a07ac9f268f2b63ced3f0ecc6ad2570dc2fc8ce7a0408a32e2a2",
+        "layout": {
+          "ruleFont": 33,
+          "titleFont": 57,
+          "typeFont": 33,
+          "bottom": 861.2800000000001,
+          "limit": 977,
+          "lineCount": 5
+        }
+      },
+      "en": {
+        "file": "generated-runner-programs/onr_v1_049_pox-en-e78b00746b3ce031.png",
+        "sha256": "e78b00746b3ce03196ba99811907f6ea772662ba9e03c851e1afe38c242ec41a",
+        "layout": {
+          "ruleFont": 32.5,
+          "titleFont": 57,
+          "typeFont": 33,
+          "bottom": 897.6750000000001,
+          "limit": 977,
+          "lineCount": 6
+        }
+      }
+    },
+    {
+      "cardId": 262,
+      "printingId": "onr_v1_050_r-and-d-protocol-files",
+      "sourceSetId": "originalset-v1",
+      "collectorNumber": "050",
+      "printedSpecSHA256": "12fd5b317f2725efce9be7b30b79a23cafa175cba5695fe0ed67ae019d86513d",
+      "title": {
+        "de": "R&D-Protokolldateien",
+        "en": "R&D-Protocol Files"
+      },
+      "family": "program",
+      "consoleKind": "program",
+      "header": {
+        "installCost": 0,
+        "memoryCost": 1,
+        "strengthModel": {
+          "kind": "not_applicable"
+        }
+      },
+      "artwork": {
+        "file": "art/onr_v1_050_r-and-d-protocol-files.png",
+        "sha256": "6c04a8226365c524b298f8325a9a5c44ab540f1a96578adc79a046c8ee90c487"
+      },
+      "de": {
+        "file": "generated-runner-programs/onr_v1_050_r-and-d-protocol-files-de-e9dcc9a8964cdade.png",
+        "sha256": "e9dcc9a8964cdadecc8826392fc65f3074305d9b15597a71f040e14210f3607c",
+        "layout": {
+          "ruleFont": 36,
+          "titleFont": 57,
+          "typeFont": 33,
+          "bottom": 835.4799999999999,
+          "limit": 977,
+          "lineCount": 4
+        }
+      },
+      "en": {
+        "file": "generated-runner-programs/onr_v1_050_r-and-d-protocol-files-en-e03126c972017896.png",
+        "sha256": "e03126c97201789630d89ee4d4b3bc808594c6478b4849ff668dbccb83871fc6",
+        "layout": {
+          "ruleFont": 36,
+          "titleFont": 57,
+          "typeFont": 33,
+          "bottom": 791.1999999999999,
+          "limit": 977,
+          "lineCount": 3
+        }
+      }
+    },
+    {
+      "cardId": 263,
+      "printingId": "onr_v1_051_rabbit",
+      "sourceSetId": "originalset-v1",
+      "collectorNumber": "051",
+      "printedSpecSHA256": "d2999c44413881652c2a23eb21b51e5839267baba6f80b907d2dc7726e0de465",
+      "title": {
+        "de": "Kaninchen",
+        "en": "Rabbit"
+      },
+      "family": "program",
+      "consoleKind": "program",
+      "header": {
+        "installCost": 0,
+        "memoryCost": 1,
+        "strengthModel": {
+          "kind": "not_applicable"
+        }
+      },
+      "artwork": {
+        "file": "art/onr_v1_051_rabbit.png",
+        "sha256": "8a94814f0fdba223b30eab822d83caca9b5ef3d7cd323604fe4613da4c0a4477"
+      },
+      "de": {
+        "file": "generated-runner-programs/onr_v1_051_rabbit-de-fe143d2085f147a2.png",
+        "sha256": "fe143d2085f147a2bdd5e84c3bd87a3a836fa35fbbcebd771757b3191679e058",
+        "layout": {
+          "ruleFont": 36,
+          "titleFont": 57,
+          "typeFont": 33,
+          "bottom": 791.1999999999999,
+          "limit": 977,
+          "lineCount": 3
+        }
+      },
+      "en": {
+        "file": "generated-runner-programs/onr_v1_051_rabbit-en-54228699bd372ba3.png",
+        "sha256": "54228699bd372ba3c8ace90bb243a4b1ce66bff02085c94e9446869a65fd388c",
+        "layout": {
+          "ruleFont": 36,
+          "titleFont": 57,
+          "typeFont": 33,
+          "bottom": 746.92,
+          "limit": 977,
+          "lineCount": 2
+        }
+      }
+    },
+    {
+      "cardId": 264,
+      "printingId": "onr_v1_052_raffles",
+      "sourceSetId": "originalset-v1",
+      "collectorNumber": "052",
+      "printedSpecSHA256": "e9e768b9567ee8741a0f58476d5bd8746a356f31620b49838afe41fe7e111489",
+      "title": {
+        "de": "Raffles",
+        "en": "Raffles"
+      },
+      "family": "icebreaker",
+      "consoleKind": "decoder",
+      "header": {
+        "installCost": 7,
+        "memoryCost": 1,
+        "strengthModel": {
+          "kind": "fixed",
+          "value": 4
+        }
+      },
+      "artwork": {
+        "file": "art/onr_v1_052_raffles.png",
+        "sha256": "b9c3ec78cdc01ec6f1144ca6de2d589803db933e662bd298775c39384c233e24"
+      },
+      "de": {
+        "file": "generated-runner-programs/onr_v1_052_raffles-de-9ddf780609e78c12.png",
+        "sha256": "9ddf780609e78c12618afed94eac903328436e7e47dc1febfb659ab0bf45fb7f",
+        "layout": {
+          "ruleFont": 36,
+          "titleFont": 57,
+          "typeFont": 33,
+          "bottom": 807.7599999999999,
+          "limit": 977,
+          "lineCount": 3
+        }
+      },
+      "en": {
+        "file": "generated-runner-programs/onr_v1_052_raffles-en-afce02aa12cc31fd.png",
+        "sha256": "afce02aa12cc31fdedf41a3a94ec0ee4b1c99e7c62c73d89dd7408a1c550d8a3",
+        "layout": {
+          "ruleFont": 36,
+          "titleFont": 57,
+          "typeFont": 33,
+          "bottom": 763.4799999999999,
+          "limit": 977,
+          "lineCount": 2
+        }
+      }
+    },
+    {
+      "cardId": 265,
+      "printingId": "onr_v1_053_ramming-piston",
+      "sourceSetId": "originalset-v1",
+      "collectorNumber": "053",
+      "printedSpecSHA256": "1efcf2d5f1d1318a0ee454174359bb08c6a7047f6470b824dcdf54792e698b5f",
+      "title": {
+        "de": "Rammkolben",
+        "en": "Ramming Piston"
+      },
+      "family": "icebreaker",
+      "consoleKind": "wall",
+      "header": {
+        "installCost": 4,
+        "memoryCost": 1,
+        "strengthModel": {
+          "kind": "fixed",
+          "value": 5
+        }
+      },
+      "artwork": {
+        "file": "art/onr_v1_053_ramming-piston.png",
+        "sha256": "fb225129cb9a76df603e84b3f1cdc1d2329d6a80ee83d4be25a6dc167ef25967"
+      },
+      "de": {
+        "file": "generated-runner-programs/onr_v1_053_ramming-piston-de-51183a6cdfb69ae7.png",
+        "sha256": "51183a6cdfb69ae76eb02257864b8af3ca3bb7d5a7f82d01ba68de88fb544daf",
+        "layout": {
+          "ruleFont": 36,
+          "titleFont": 57,
+          "typeFont": 33,
+          "bottom": 957.1599999999997,
+          "limit": 977,
+          "lineCount": 6
+        }
+      },
+      "en": {
+        "file": "generated-runner-programs/onr_v1_053_ramming-piston-en-ce76258ccae2015b.png",
+        "sha256": "ce76258ccae2015bb94361acfe661a09a508fd417b34297d2b3e48641098b915",
+        "layout": {
+          "ruleFont": 36,
+          "titleFont": 57,
+          "typeFont": 33,
+          "bottom": 912.8799999999998,
+          "limit": 977,
+          "lineCount": 5
+        }
+      }
+    },
+    {
+      "cardId": 266,
+      "printingId": "onr_v1_054_raptor",
+      "sourceSetId": "originalset-v1",
+      "collectorNumber": "054",
+      "printedSpecSHA256": "45e1f17552795e9f6dbed08bd5f0ac2ca3a3938b2063809000c78d68164dd59d",
+      "title": {
+        "de": "Raptor",
+        "en": "Raptor"
+      },
+      "family": "icebreaker",
+      "consoleKind": "sentry",
+      "header": {
+        "installCost": 1,
+        "memoryCost": 1,
+        "strengthModel": {
+          "kind": "fixed",
+          "value": 1
+        }
+      },
+      "artwork": {
+        "file": "art/onr_v1_054_raptor.png",
+        "sha256": "0e76bd9d1d7b92b96513802d9b364173f4a7cecb68cfb6be3f5cfe690b53a417"
+      },
+      "de": {
+        "file": "generated-runner-programs/onr_v1_054_raptor-de-28c4036732d34d5b.png",
+        "sha256": "28c4036732d34d5bc83a4b954ab61d115d166f0ea60d6dd80b09b8052074661f",
+        "layout": {
+          "ruleFont": 36,
+          "titleFont": 57,
+          "typeFont": 33,
+          "bottom": 763.4799999999999,
+          "limit": 977,
+          "lineCount": 2
+        }
+      },
+      "en": {
+        "file": "generated-runner-programs/onr_v1_054_raptor-en-0e7b673361ef22a6.png",
+        "sha256": "0e7b673361ef22a6f00eb5964708d2d7b7bc5ec5513170b0969f323cdf8b8486",
+        "layout": {
+          "ruleFont": 36,
+          "titleFont": 57,
+          "typeFont": 33,
+          "bottom": 763.4799999999999,
+          "limit": 977,
+          "lineCount": 2
+        }
+      }
+    },
+    {
+      "cardId": 267,
+      "printingId": "onr_v1_055_reflector",
+      "sourceSetId": "originalset-v1",
+      "collectorNumber": "055",
+      "printedSpecSHA256": "0d52abfceded655ac42b1173b278441a55cbd0bd4479ba0222ca82ebbc3248e0",
+      "title": {
+        "de": "Reflektor",
+        "en": "Reflector"
+      },
+      "family": "icebreaker",
+      "consoleKind": "universal",
+      "header": {
+        "installCost": 2,
+        "memoryCost": 1,
+        "strengthModel": {
+          "kind": "fixed",
+          "value": 4
+        }
+      },
+      "artwork": {
+        "file": "art/onr_v1_055_reflector.png",
+        "sha256": "d81891093acc78b9aad5bafe46c21e737fcf92bc4ccd08cbe367a8dfc90d2057"
+      },
+      "de": {
+        "file": "generated-runner-programs/onr_v1_055_reflector-de-84dd859e9197641b.png",
+        "sha256": "84dd859e9197641bbb488bca3db1ed7c77386de06ff5c428bbb5910b54c1b5bd",
+        "layout": {
+          "ruleFont": 36,
+          "titleFont": 57,
+          "typeFont": 33,
+          "bottom": 746.92,
+          "limit": 977,
+          "lineCount": 2
+        }
+      },
+      "en": {
+        "file": "generated-runner-programs/onr_v1_055_reflector-en-e83008dd3992e5e5.png",
+        "sha256": "e83008dd3992e5e56553961cef587fab817f07fa4545c38b4dc449d1e72b6f3a",
+        "layout": {
+          "ruleFont": 36,
+          "titleFont": 57,
+          "typeFont": 33,
+          "bottom": 746.92,
+          "limit": 977,
+          "lineCount": 2
+        }
+      }
+    },
+    {
+      "cardId": 268,
+      "printingId": "onr_v1_056_replicator",
+      "sourceSetId": "originalset-v1",
+      "collectorNumber": "056",
+      "printedSpecSHA256": "6c629018633407a81f1479160b6d52111d9c7f91eae7aa9620a4ba2861d361fd",
+      "title": {
+        "de": "Replikator",
+        "en": "Replicator"
+      },
+      "family": "icebreaker",
+      "consoleKind": "universal",
+      "header": {
+        "installCost": 5,
+        "memoryCost": 1,
+        "strengthModel": {
+          "kind": "fixed",
+          "value": 2
+        }
+      },
+      "artwork": {
+        "file": "art/onr_v1_056_replicator.png",
+        "sha256": "0d337029eb0122fd5036ea94fb158ec7b51dd6e2af078ff7d03a12ece35ba95d"
+      },
+      "de": {
+        "file": "generated-runner-programs/onr_v1_056_replicator-de-1c69fad709879eb8.png",
+        "sha256": "1c69fad709879eb8e195d3cadb52933f699344b82ae6e91b65a76475493525a4",
+        "layout": {
+          "ruleFont": 36,
+          "titleFont": 57,
+          "typeFont": 33,
+          "bottom": 807.7599999999999,
+          "limit": 977,
+          "lineCount": 3
+        }
+      },
+      "en": {
+        "file": "generated-runner-programs/onr_v1_056_replicator-en-b8d37e86481338e5.png",
+        "sha256": "b8d37e86481338e5d573cd37bd8fa4717681a7169162c22746063af8fb726d8b",
+        "layout": {
+          "ruleFont": 36,
+          "titleFont": 57,
+          "typeFont": 33,
+          "bottom": 763.4799999999999,
+          "limit": 977,
+          "lineCount": 2
+        }
+      }
+    },
+    {
+      "cardId": 269,
+      "printingId": "onr_v1_057_scatter-shot",
+      "sourceSetId": "originalset-v1",
+      "collectorNumber": "057",
+      "printedSpecSHA256": "43d07890cb57103ea0649655211bd3a153fdd83abeb9ff80a7abf6f7f5b37031",
+      "title": {
+        "de": "Streuschuss",
+        "en": "Scatter Shot"
+      },
+      "family": "program",
+      "consoleKind": "program",
+      "header": {
+        "installCost": 0,
+        "memoryCost": 1,
+        "strengthModel": {
+          "kind": "not_applicable"
+        }
+      },
+      "artwork": {
+        "file": "art/onr_v1_057_scatter-shot.png",
+        "sha256": "7e069989e1bb0f0bc0a3b462c64462cedfc1717b9548337d3d4810aba1609926"
+      },
+      "de": {
+        "file": "generated-runner-programs/onr_v1_057_scatter-shot-de-4dd66189ca22cbdf.png",
+        "sha256": "4dd66189ca22cbdf5ba457d474ce4d7aca8853e50934968a67c7f53471d884fd",
+        "layout": {
+          "ruleFont": 36,
+          "titleFont": 57,
+          "typeFont": 33,
+          "bottom": 924.0399999999998,
+          "limit": 977,
+          "lineCount": 6
+        }
+      },
+      "en": {
+        "file": "generated-runner-programs/onr_v1_057_scatter-shot-en-6e67ea623f1ee7e6.png",
+        "sha256": "6e67ea623f1ee7e6794bbee469c40048a16f3bc0712d8894f0b4be29eeec1b66",
+        "layout": {
+          "ruleFont": 36,
+          "titleFont": 57,
+          "typeFont": 33,
+          "bottom": 879.7599999999999,
+          "limit": 977,
+          "lineCount": 5
+        }
+      }
+    },
+    {
+      "cardId": 270,
+      "printingId": "onr_v1_058_seeya",
+      "sourceSetId": "originalset-v1",
+      "collectorNumber": "058",
+      "printedSpecSHA256": "274a858fd47f04f1ae86d1a5eb328eb88279d98f89d4fe400f17dd39a015594f",
+      "title": {
+        "de": "Bis gleich",
+        "en": "SeeYa"
+      },
+      "family": "program",
+      "consoleKind": "program",
+      "header": {
+        "installCost": 3,
+        "memoryCost": 1,
+        "strengthModel": {
+          "kind": "not_applicable"
+        }
+      },
+      "artwork": {
+        "file": "art/onr_v1_058_seeya.png",
+        "sha256": "406d3e5b366c05814521701a7b88e416e911b6ebc8c6ff9e83eb191f2e38596f"
+      },
+      "de": {
+        "file": "generated-runner-programs/onr_v1_058_seeya-de-35f00ad47a690442.png",
+        "sha256": "35f00ad47a690442fa4798081703b35018e4fb0bb0f1032ba72738bec97f49f4",
+        "layout": {
+          "ruleFont": 36,
+          "titleFont": 57,
+          "typeFont": 33,
+          "bottom": 746.92,
+          "limit": 977,
+          "lineCount": 2
+        }
+      },
+      "en": {
+        "file": "generated-runner-programs/onr_v1_058_seeya-en-67c8ab064e17c3c2.png",
+        "sha256": "67c8ab064e17c3c2f206d52d9a272cb9430246831ec10fa52c6ad59cc7a03b32",
+        "layout": {
+          "ruleFont": 36,
+          "titleFont": 57,
+          "typeFont": 33,
+          "bottom": 702.64,
+          "limit": 977,
+          "lineCount": 1
+        }
+      }
+    },
+    {
+      "cardId": 271,
+      "printingId": "onr_v1_059_self-modifying-code",
+      "sourceSetId": "originalset-v1",
+      "collectorNumber": "059",
+      "printedSpecSHA256": "e89844e8494e02e03c90b292771fa54d6dcb14e406eb1556864c1966361071a4",
+      "title": {
+        "de": "Selbständernder Code",
+        "en": "Self-Modifying Code"
+      },
+      "family": "program",
+      "consoleKind": "program",
+      "header": {
+        "installCost": 2,
+        "memoryCost": 2,
+        "strengthModel": {
+          "kind": "not_applicable"
+        }
+      },
+      "artwork": {
+        "file": "art/onr_v1_059_self-modifying-code.png",
+        "sha256": "cc2ff11162591aa1a1d925a301d8912d201739db7d68520a8ea19f6b8a8b9e37"
+      },
+      "de": {
+        "file": "generated-runner-programs/onr_v1_059_self-modifying-code-de-7d1c407d8efd008a.png",
+        "sha256": "7d1c407d8efd008a1f6ebd79d6816bf206ec2e6c6a898809978069223ac13a3e",
+        "layout": {
+          "ruleFont": 36,
+          "titleFont": 55.5,
+          "typeFont": 33,
+          "bottom": 924.0399999999998,
+          "limit": 977,
+          "lineCount": 6
+        }
+      },
+      "en": {
+        "file": "generated-runner-programs/onr_v1_059_self-modifying-code-en-e60c855b6761fd37.png",
+        "sha256": "e60c855b6761fd37e7ee3ba4ae8326c6a6211ba62bc57e39d35b16f0d2333020",
+        "layout": {
+          "ruleFont": 36,
+          "titleFont": 57,
+          "typeFont": 33,
+          "bottom": 835.4799999999999,
+          "limit": 977,
+          "lineCount": 4
+        }
+      }
+    },
+    {
+      "cardId": 272,
+      "printingId": "onr_v1_060_shaka",
+      "sourceSetId": "originalset-v1",
+      "collectorNumber": "060",
+      "printedSpecSHA256": "ea09044a5a3f7b90d92fbb0020996f06abd5b52d007f98fccabf8cd71f1d2585",
+      "title": {
+        "de": "Shaka",
+        "en": "Shaka"
+      },
+      "family": "icebreaker",
+      "consoleKind": "sentry",
+      "header": {
+        "installCost": 4,
+        "memoryCost": 1,
+        "strengthModel": {
+          "kind": "fixed",
+          "value": 2
+        }
+      },
+      "artwork": {
+        "file": "art/onr_v1_060_shaka.png",
+        "sha256": "9221a7c61d2b594e3da57696734b6784de6212564317f9b240a238b9311ab97c"
+      },
+      "de": {
+        "file": "generated-runner-programs/onr_v1_060_shaka-de-bf5721b8f1f62fdf.png",
+        "sha256": "bf5721b8f1f62fdfdcbea0ffabb8974cec1adc0a97b399b9dc920a0a03f7c8bb",
+        "layout": {
+          "ruleFont": 36,
+          "titleFont": 57,
+          "typeFont": 33,
+          "bottom": 763.4799999999999,
+          "limit": 977,
+          "lineCount": 2
+        }
+      },
+      "en": {
+        "file": "generated-runner-programs/onr_v1_060_shaka-en-3322960e9fb4b303.png",
+        "sha256": "3322960e9fb4b30369cbe497fce4415827e12bf42b65503fec963a139c8e31f8",
+        "layout": {
+          "ruleFont": 36,
+          "titleFont": 57,
+          "typeFont": 33,
+          "bottom": 763.4799999999999,
+          "limit": 977,
+          "lineCount": 2
+        }
+      }
+    },
+    {
+      "cardId": 273,
+      "printingId": "onr_v1_061_shield",
+      "sourceSetId": "originalset-v1",
+      "collectorNumber": "061",
+      "printedSpecSHA256": "2a02741532ee27311b077c0c29d6cb3bc93487d3ecec7c23397a3b294eca70fe",
+      "title": {
+        "de": "Schutzschild",
+        "en": "Shield"
+      },
+      "family": "program",
+      "consoleKind": "program",
+      "header": {
+        "installCost": 0,
+        "memoryCost": 1,
+        "strengthModel": {
+          "kind": "not_applicable"
+        }
+      },
+      "artwork": {
+        "file": "art/onr_v1_061_shield.png",
+        "sha256": "05383f1f9932700fe322a609997da91e8cccf298903908b1231bb2f933f5ab93"
+      },
+      "de": {
+        "file": "generated-runner-programs/onr_v1_061_shield-de-556c0fbd0cd0d879.png",
+        "sha256": "556c0fbd0cd0d87904cedb07b6ba6269feee64ab376486f85e9dfd9a2b2593dc",
+        "layout": {
+          "ruleFont": 36,
+          "titleFont": 57,
+          "typeFont": 33,
+          "bottom": 746.92,
+          "limit": 977,
+          "lineCount": 2
+        }
+      },
+      "en": {
+        "file": "generated-runner-programs/onr_v1_061_shield-en-d3f789fb86b9272e.png",
+        "sha256": "d3f789fb86b9272e65d0ef453d8aa2be09c7cc6bc22a244d37a84c4ebfe7102d",
+        "layout": {
+          "ruleFont": 36,
+          "titleFont": 57,
+          "typeFont": 33,
+          "bottom": 746.92,
+          "limit": 977,
+          "lineCount": 2
+        }
+      }
+    },
+    {
+      "cardId": 274,
+      "printingId": "onr_v1_062_shredder-uplink-protocol",
+      "sourceSetId": "originalset-v1",
+      "collectorNumber": "062",
+      "printedSpecSHA256": "daf3900a9ed7fda977ab518e49ddf37968b27ac73956b3f6ab2bbb5c278eb966",
+      "title": {
+        "de": "Schredder-Uplink",
+        "en": "Shredder Uplink Protocol"
+      },
+      "family": "program",
+      "consoleKind": "program",
+      "header": {
+        "installCost": 4,
+        "memoryCost": 2,
+        "strengthModel": {
+          "kind": "not_applicable"
+        }
+      },
+      "artwork": {
+        "file": "art/onr_v1_062_shredder-uplink-protocol.png",
+        "sha256": "5936a2fad7119966e44f70cd8cb43b4fd76c0e3a23ac069c32b7c0764b8e3586"
+      },
+      "de": {
+        "file": "generated-runner-programs/onr_v1_062_shredder-uplink-protocol-de-b4e1eff100d37394.png",
+        "sha256": "b4e1eff100d37394522e8586d7c1cef71349dddcaf3fb315438ec194d7e1cddf",
+        "layout": {
+          "ruleFont": 36,
+          "titleFont": 57,
+          "typeFont": 33,
+          "bottom": 879.7599999999999,
+          "limit": 977,
+          "lineCount": 5
+        }
+      },
+      "en": {
+        "file": "generated-runner-programs/onr_v1_062_shredder-uplink-protocol-en-df7cda3856412812.png",
+        "sha256": "df7cda385641281241431f2bcc4245ad9353f012ac74ee87b01d7de880936612",
+        "layout": {
+          "ruleFont": 36,
+          "titleFont": 50,
+          "typeFont": 33,
+          "bottom": 835.4799999999999,
+          "limit": 977,
+          "lineCount": 4
+        }
+      }
+    },
+    {
+      "cardId": 275,
+      "printingId": "onr_v1_063_signpost",
+      "sourceSetId": "originalset-v1",
+      "collectorNumber": "063",
+      "printedSpecSHA256": "6e091af80e948e6564e6be3e7f73f42e73c9ebf80cca0cfadd0f5064c4d24405",
+      "title": {
+        "de": "Wegweiser",
+        "en": "Signpost"
+      },
+      "family": "program",
+      "consoleKind": "program",
+      "header": {
+        "installCost": 2,
+        "memoryCost": 1,
+        "strengthModel": {
+          "kind": "not_applicable"
+        }
+      },
+      "artwork": {
+        "file": "art/onr_v1_063_signpost.png",
+        "sha256": "68cee91964c00ffa41582990e502c322fe6789e0478c6269a73bb5957baa78be"
+      },
+      "de": {
+        "file": "generated-runner-programs/onr_v1_063_signpost-de-ee14a17543c2fab9.png",
+        "sha256": "ee14a17543c2fab92f80069b9da515d5623bb764e90ce847cd667d76976c41a8",
+        "layout": {
+          "ruleFont": 36,
+          "titleFont": 57,
+          "typeFont": 33,
+          "bottom": 835.4799999999999,
+          "limit": 977,
+          "lineCount": 4
+        }
+      },
+      "en": {
+        "file": "generated-runner-programs/onr_v1_063_signpost-en-f61f9117005f212b.png",
+        "sha256": "f61f9117005f212b84a14a7b538ef78fe735aac2784d6b79147f21c0ef1a0459",
+        "layout": {
+          "ruleFont": 36,
+          "titleFont": 57,
+          "typeFont": 33,
+          "bottom": 835.4799999999999,
+          "limit": 977,
+          "lineCount": 4
+        }
+      }
+    },
+    {
+      "cardId": 276,
+      "printingId": "onr_v1_064_skivviss",
+      "sourceSetId": "originalset-v1",
+      "collectorNumber": "064",
+      "printedSpecSHA256": "e6f746fcb95f92390fa0b426b152a1de28823ad8b94ed42201d6640977d15224",
+      "title": {
+        "de": "Skivviss",
+        "en": "Skivviss"
+      },
+      "family": "program",
+      "consoleKind": "program",
+      "header": {
+        "installCost": 3,
+        "memoryCost": 1,
+        "strengthModel": {
+          "kind": "not_applicable"
+        }
+      },
+      "artwork": {
+        "file": "art/onr_v1_064_skivviss.png",
+        "sha256": "7321c8a7f1af0dac86b30f9985b90e84819935e0e25999bf65701cb6f09760a4"
+      },
+      "de": {
+        "file": "generated-runner-programs/onr_v1_064_skivviss-de-bef967d1356cda2a.png",
+        "sha256": "bef967d1356cda2a8736bcad52af8a7331663400dc57cef880eda6ca9ad7af5a",
+        "layout": {
+          "ruleFont": 34,
+          "titleFont": 57,
+          "typeFont": 33,
+          "bottom": 867.4400000000002,
+          "limit": 977,
+          "lineCount": 5
+        }
+      },
+      "en": {
+        "file": "generated-runner-programs/onr_v1_064_skivviss-en-5b12ec1ca03b57a0.png",
+        "sha256": "5b12ec1ca03b57a099aadbf0f009936474d3e4b1004f0288761de2287a342f2f",
+        "layout": {
+          "ruleFont": 36,
+          "titleFont": 57,
+          "typeFont": 33,
+          "bottom": 879.7599999999999,
+          "limit": 977,
+          "lineCount": 5
+        }
+      }
+    },
+    {
+      "cardId": 277,
+      "printingId": "onr_v1_065_smarteye",
+      "sourceSetId": "originalset-v1",
+      "collectorNumber": "065",
+      "printedSpecSHA256": "e80c2dac094fc36a593cb028e0b5dd28867f46aa4f1f74b90f578803e2373897",
+      "title": {
+        "de": "Scharfauge",
+        "en": "Smarteye"
+      },
+      "family": "program",
+      "consoleKind": "program",
+      "header": {
+        "installCost": 2,
+        "memoryCost": 1,
+        "strengthModel": {
+          "kind": "not_applicable"
+        }
+      },
+      "artwork": {
+        "file": "art/onr_v1_065_smarteye.png",
+        "sha256": "47f7dfe6958f2e281ef9f4463bfa8e41d945c8093410739c64cd13d9a3231584"
+      },
+      "de": {
+        "file": "generated-runner-programs/onr_v1_065_smarteye-de-282afd1465bb1d2b.png",
+        "sha256": "282afd1465bb1d2ba935ad90510e677f2058058764ed58a96235ba3207da716c",
+        "layout": {
+          "ruleFont": 36,
+          "titleFont": 57,
+          "typeFont": 33,
+          "bottom": 879.7599999999999,
+          "limit": 977,
+          "lineCount": 5
+        }
+      },
+      "en": {
+        "file": "generated-runner-programs/onr_v1_065_smarteye-en-bdf297a832c36ae2.png",
+        "sha256": "bdf297a832c36ae26ee53b0440154c8d9038416166877e36bc4b5427bb654037",
+        "layout": {
+          "ruleFont": 36,
+          "titleFont": 57,
+          "typeFont": 33,
+          "bottom": 879.7599999999999,
+          "limit": 977,
+          "lineCount": 5
+        }
+      }
+    },
+    {
+      "cardId": 278,
+      "printingId": "onr_v1_066_snowball",
+      "sourceSetId": "originalset-v1",
+      "collectorNumber": "066",
+      "printedSpecSHA256": "7688db46a181b7d19ab55cf1ab611c6341334a5d6d88a8b2c04618d0eafcf6d3",
+      "title": {
+        "de": "Schneeball",
+        "en": "Snowball"
+      },
+      "family": "icebreaker",
+      "consoleKind": "sentry",
+      "header": {
+        "installCost": 10,
+        "memoryCost": 1,
+        "strengthModel": {
+          "kind": "fixed",
+          "value": 0
+        }
+      },
+      "artwork": {
+        "file": "art/onr_v1_066_snowball.png",
+        "sha256": "06e892c8aecb8f809cefb02c44f084cf532f55279e9c92c054f9923fb636dcda"
+      },
+      "de": {
+        "file": "generated-runner-programs/onr_v1_066_snowball-de-e5bd5c5089ea597e.png",
+        "sha256": "e5bd5c5089ea597e527ef6dd8a9e61e58f2c6185c2ee145abd90cf4349e45747",
+        "layout": {
+          "ruleFont": 36,
+          "titleFont": 57,
+          "typeFont": 33,
+          "bottom": 912.8799999999998,
+          "limit": 977,
+          "lineCount": 5
+        }
+      },
+      "en": {
+        "file": "generated-runner-programs/onr_v1_066_snowball-en-1a49c09d0a436905.png",
+        "sha256": "1a49c09d0a436905d274c12d0a701e7d4bd2ad781e6d78fd75b2aee3b733b60c",
+        "layout": {
+          "ruleFont": 36,
+          "titleFont": 57,
+          "typeFont": 33,
+          "bottom": 912.8799999999998,
+          "limit": 977,
+          "lineCount": 5
+        }
+      }
+    },
+    {
+      "cardId": 279,
+      "printingId": "onr_v1_067_speed-trap",
+      "sourceSetId": "originalset-v1",
+      "collectorNumber": "067",
+      "printedSpecSHA256": "fc8a51c5ed7f31d671f65c6c2cbd28950a2b2c7b1749d9794b3ff6a6548db50d",
+      "title": {
+        "de": "Tempofalle",
+        "en": "Speed Trap"
+      },
+      "family": "program",
+      "consoleKind": "program",
+      "header": {
+        "installCost": 0,
+        "memoryCost": 1,
+        "strengthModel": {
+          "kind": "not_applicable"
+        }
+      },
+      "artwork": {
+        "file": "art/onr_v1_067_speed-trap.png",
+        "sha256": "487e10c9965b8e65556244ef5fb6e62da2785b50e9147d6de8dfd739f9920dbc"
+      },
+      "de": {
+        "file": "generated-runner-programs/onr_v1_067_speed-trap-de-67892838585beee6.png",
+        "sha256": "67892838585beee6dc0ea307467dcd4eea4b778270792ab3288f29e0561b4d3e",
+        "layout": {
+          "ruleFont": 36,
+          "titleFont": 57,
+          "typeFont": 33,
+          "bottom": 835.4799999999999,
+          "limit": 977,
+          "lineCount": 4
+        }
+      },
+      "en": {
+        "file": "generated-runner-programs/onr_v1_067_speed-trap-en-8416c0bff09bfedb.png",
+        "sha256": "8416c0bff09bfedb99521eb2e1682a2a7fa7252fcdfdc5fac6a9ef515d36b9d9",
+        "layout": {
+          "ruleFont": 36,
+          "titleFont": 57,
+          "typeFont": 33,
+          "bottom": 835.4799999999999,
+          "limit": 977,
+          "lineCount": 4
+        }
+      }
+    },
+    {
+      "cardId": 280,
+      "printingId": "onr_v1_068_startup-immolator",
+      "sourceSetId": "originalset-v1",
+      "collectorNumber": "068",
+      "printedSpecSHA256": "169b5684082cfcf7e811c517b7af7cda2d53b4b64993860122b483b9cab82ea6",
+      "title": {
+        "de": "Startbrand",
+        "en": "Startup Immolator"
+      },
+      "family": "program",
+      "consoleKind": "program",
+      "header": {
+        "installCost": 0,
+        "memoryCost": 1,
+        "strengthModel": {
+          "kind": "not_applicable"
+        }
+      },
+      "artwork": {
+        "file": "art/onr_v1_068_startup-immolator.png",
+        "sha256": "183f9e1fcc6d43cf3f705a9ae112cf772ffa8d07f391329fb0efc0e6f3bc4f2a"
+      },
+      "de": {
+        "file": "generated-runner-programs/onr_v1_068_startup-immolator-de-7dd9465561585a80.png",
+        "sha256": "7dd9465561585a80b84691ea44724ac9c3260b028af08860a69a2a4f73dd3c4b",
+        "layout": {
+          "ruleFont": 36,
+          "titleFont": 57,
+          "typeFont": 33,
+          "bottom": 835.4799999999999,
+          "limit": 977,
+          "lineCount": 4
+        }
+      },
+      "en": {
+        "file": "generated-runner-programs/onr_v1_068_startup-immolator-en-72d03d370cb7dbbd.png",
+        "sha256": "72d03d370cb7dbbd3aeb57e37a1300d497e7a5f4bdf02d7504ab1374cdadd2b7",
+        "layout": {
+          "ruleFont": 36,
+          "titleFont": 57,
+          "typeFont": 33,
+          "bottom": 835.4799999999999,
+          "limit": 977,
+          "lineCount": 4
+        }
+      }
+    },
+    {
+      "cardId": 281,
+      "printingId": "onr_v1_069_succubus",
+      "sourceSetId": "originalset-v1",
+      "collectorNumber": "069",
+      "printedSpecSHA256": "4af1943860359382b419652f6f56650940bee66741372a094bb8ed3de139abfe",
+      "title": {
+        "de": "Sukkubus",
+        "en": "Succubus"
+      },
+      "family": "program",
+      "consoleKind": "program",
+      "header": {
+        "installCost": 3,
+        "memoryCost": 1,
+        "strengthModel": {
+          "kind": "not_applicable"
+        }
+      },
+      "artwork": {
+        "file": "art/onr_v1_069_succubus.png",
+        "sha256": "3ff5fa03011df3703da4e1eb1b6666f35c154926b1b5348e800c18590509c489"
+      },
+      "de": {
+        "file": "generated-runner-programs/onr_v1_069_succubus-de-127aa4596c76f557.png",
+        "sha256": "127aa4596c76f5579598ad53f20e71ddcf9424e2caac53bc892981461c9e29bf",
+        "layout": {
+          "ruleFont": 36,
+          "titleFont": 57,
+          "typeFont": 33,
+          "bottom": 835.4799999999999,
+          "limit": 977,
+          "lineCount": 4
+        }
+      },
+      "en": {
+        "file": "generated-runner-programs/onr_v1_069_succubus-en-de56cb853414a260.png",
+        "sha256": "de56cb853414a260e6ef390613f2be9018a560e8cf2a81e944931a314b8b373b",
+        "layout": {
+          "ruleFont": 36,
+          "titleFont": 57,
+          "typeFont": 33,
+          "bottom": 791.1999999999999,
+          "limit": 977,
+          "lineCount": 3
+        }
+      }
+    },
+    {
+      "cardId": 282,
+      "printingId": "onr_v1_070_tinweasel",
+      "sourceSetId": "originalset-v1",
+      "collectorNumber": "070",
+      "printedSpecSHA256": "291e6210cc014389e07037bfa92697a93d97f09d42cb06c714f8a1d47b698a4b",
+      "title": {
+        "de": "Blechwiesel",
+        "en": "Tinweasel"
+      },
+      "family": "icebreaker",
+      "consoleKind": "decoder",
+      "header": {
+        "installCost": 5,
+        "memoryCost": 1,
+        "strengthModel": {
+          "kind": "fixed",
+          "value": 3
+        }
+      },
+      "artwork": {
+        "file": "art/onr_v1_070_tinweasel.png",
+        "sha256": "87939bda4dc1fe5fecd0fceff6fa6ec25d3cbdf8312fc202dfbe36e7aa69ae91"
+      },
+      "de": {
+        "file": "generated-runner-programs/onr_v1_070_tinweasel-de-24a0dcfb59dd54e8.png",
+        "sha256": "24a0dcfb59dd54e88a828bb204b3692d399cf040490877fdc9666cebfa2480e6",
+        "layout": {
+          "ruleFont": 36,
+          "titleFont": 57,
+          "typeFont": 33,
+          "bottom": 746.92,
+          "limit": 977,
+          "lineCount": 2
+        }
+      },
+      "en": {
+        "file": "generated-runner-programs/onr_v1_070_tinweasel-en-547d03cea254d932.png",
+        "sha256": "547d03cea254d932b31aaa67b1bd08293d67c128642210cbc9833ae6847ac659",
+        "layout": {
+          "ruleFont": 36,
+          "titleFont": 57,
+          "typeFont": 33,
+          "bottom": 702.64,
+          "limit": 977,
+          "lineCount": 1
+        }
+      }
+    },
+    {
+      "cardId": 283,
+      "printingId": "onr_v1_071_vewy-vewy-quiet",
+      "sourceSetId": "originalset-v1",
+      "collectorNumber": "071",
+      "printedSpecSHA256": "b23cc953263705f7116dbe35971f74574a01b739e59270359ada0beda0510b8a",
+      "title": {
+        "de": "Ganz, ganz leise",
+        "en": "Vewy Vewy Quiet"
+      },
+      "family": "program",
+      "consoleKind": "program",
+      "header": {
+        "installCost": 4,
+        "memoryCost": 1,
+        "strengthModel": {
+          "kind": "not_applicable"
+        }
+      },
+      "artwork": {
+        "file": "art/onr_v1_071_vewy-vewy-quiet.png",
+        "sha256": "e09978c545f005b2f027e96f51559035ff2b9f080c3ac6b6e2637ba695b5bec1"
+      },
+      "de": {
+        "file": "generated-runner-programs/onr_v1_071_vewy-vewy-quiet-de-ef2a66e396115d6c.png",
+        "sha256": "ef2a66e396115d6c19c404628b857665977dbd156646e588c28a3a7406c6be65",
+        "layout": {
+          "ruleFont": 36,
+          "titleFont": 57,
+          "typeFont": 33,
+          "bottom": 968.3199999999998,
+          "limit": 977,
+          "lineCount": 7
+        }
+      },
+      "en": {
+        "file": "generated-runner-programs/onr_v1_071_vewy-vewy-quiet-en-3f3119242602bba5.png",
+        "sha256": "3f3119242602bba512f2dbc80fe7a07b2cc8ce1f7979b50e087a627fc7f8f938",
+        "layout": {
+          "ruleFont": 36,
+          "titleFont": 57,
+          "typeFont": 33,
+          "bottom": 968.3199999999998,
+          "limit": 977,
+          "lineCount": 7
+        }
+      }
+    },
+    {
+      "cardId": 284,
+      "printingId": "onr_v1_072_wild-card",
+      "sourceSetId": "originalset-v1",
+      "collectorNumber": "072",
+      "printedSpecSHA256": "944a6dfd8f4d116cbaef9340641c4a0dd1d336b4242cac61b5b46ef3946e0730",
+      "title": {
+        "de": "Joker",
+        "en": "Wild Card"
+      },
+      "family": "icebreaker",
+      "consoleKind": "sentry",
+      "header": {
+        "installCost": 0,
+        "memoryCost": 1,
+        "strengthModel": {
+          "kind": "fixed",
+          "value": 0
+        }
+      },
+      "artwork": {
+        "file": "art/onr_v1_072_wild-card.png",
+        "sha256": "e58219edbbfce42e5c5a8178e2aff5c90062a2f88155c98b5f79d41255dfeee6"
+      },
+      "de": {
+        "file": "generated-runner-programs/onr_v1_072_wild-card-de-ecf6d6abc7d38ec0.png",
+        "sha256": "ecf6d6abc7d38ec03e582ffa0c42dd722a7bc08e8757c8ead6e103466977c558",
+        "layout": {
+          "ruleFont": 36,
+          "titleFont": 57,
+          "typeFont": 33,
+          "bottom": 763.4799999999999,
+          "limit": 977,
+          "lineCount": 2
+        }
+      },
+      "en": {
+        "file": "generated-runner-programs/onr_v1_072_wild-card-en-0bce73731f6672ee.png",
+        "sha256": "0bce73731f6672ee7e3989b2d124852a0fd94cbbd0f95345c49c42d449572626",
+        "layout": {
+          "ruleFont": 36,
+          "titleFont": 57,
+          "typeFont": 33,
+          "bottom": 763.4799999999999,
+          "limit": 977,
+          "lineCount": 2
+        }
+      }
+    },
+    {
+      "cardId": 285,
+      "printingId": "onr_v1_073_wizards-book",
+      "sourceSetId": "originalset-v1",
+      "collectorNumber": "073",
+      "printedSpecSHA256": "00d2677eca32d32fcec946eb6c16eb65907447971cd86f17c390d848b8016bda",
+      "title": {
+        "de": "Zauberbuch",
+        "en": "Wizard’s Book"
+      },
+      "family": "icebreaker",
+      "consoleKind": "decoder",
+      "header": {
+        "installCost": 5,
+        "memoryCost": 1,
+        "strengthModel": {
+          "kind": "fixed",
+          "value": 2
+        }
+      },
+      "artwork": {
+        "file": "art/onr_v1_073_wizards-book.png",
+        "sha256": "17f800da2787a42b7ce9410c318564411087594d96688abf99a270877937369a"
+      },
+      "de": {
+        "file": "generated-runner-programs/onr_v1_073_wizards-book-de-19a2b5ef0259f504.png",
+        "sha256": "19a2b5ef0259f50455554916f483882cdfce22db8addec1ae0b033061a0de02a",
+        "layout": {
+          "ruleFont": 36,
+          "titleFont": 57,
+          "typeFont": 33,
+          "bottom": 807.7599999999999,
+          "limit": 977,
+          "lineCount": 3
+        }
+      },
+      "en": {
+        "file": "generated-runner-programs/onr_v1_073_wizards-book-en-ba337230fc2820a4.png",
+        "sha256": "ba337230fc2820a4c9ba04dbd348bde16113a4fb779ad28e6b69b406e98bd57f",
+        "layout": {
+          "ruleFont": 36,
+          "titleFont": 57,
+          "typeFont": 33,
+          "bottom": 763.4799999999999,
+          "limit": 977,
+          "lineCount": 2
+        }
+      }
+    },
+    {
+      "cardId": 286,
+      "printingId": "onr_v1_074_worm",
+      "sourceSetId": "originalset-v1",
+      "collectorNumber": "074",
+      "printedSpecSHA256": "dc78d88ee0dec62cb85df4fcc247c58a7360e0b6dcb130c2a6d7bd79c4a00df3",
+      "title": {
+        "de": "Wurm",
+        "en": "Worm"
+      },
+      "family": "icebreaker",
+      "consoleKind": "wall",
+      "header": {
+        "installCost": 4,
+        "memoryCost": 1,
+        "strengthModel": {
+          "kind": "fixed",
+          "value": 2
+        }
+      },
+      "artwork": {
+        "file": "art/onr_v1_074_worm.png",
+        "sha256": "57e86b893cf79eac8493978cf4f1bf2a27c8e313eaaea20837771898f74577bd"
+      },
+      "de": {
+        "file": "generated-runner-programs/onr_v1_074_worm-de-288bab3b4c544d61.png",
+        "sha256": "288bab3b4c544d617c7232d3acfce6b1a8d06830b3b4c3f28bab21e855b84f3f",
+        "layout": {
+          "ruleFont": 36,
+          "titleFont": 57,
+          "typeFont": 32.5,
+          "bottom": 763.4799999999999,
+          "limit": 977,
+          "lineCount": 2
+        }
+      },
+      "en": {
+        "file": "generated-runner-programs/onr_v1_074_worm-en-1f62c09345eabf44.png",
+        "sha256": "1f62c09345eabf44de7e88b8faef3c94e06806cb40cd38f977c5024699ea57b1",
+        "layout": {
+          "ruleFont": 36,
+          "titleFont": 57,
+          "typeFont": 33,
+          "bottom": 763.4799999999999,
+          "limit": 977,
+          "lineCount": 2
+        }
+      }
+    },
+    {
+      "cardId": 287,
+      "printingId": "onr_v1_075_zetatech-software-installer",
+      "sourceSetId": "originalset-v1",
+      "collectorNumber": "075",
+      "printedSpecSHA256": "d00abe715f398538de4bb924c29a29cf997d3b649eb054f6c97d5e9a1a8ef24a",
+      "title": {
+        "de": "Zetatech-Installationshilfe",
+        "en": "Zetatech Software Installer"
+      },
+      "family": "program",
+      "consoleKind": "program",
+      "header": {
+        "installCost": 0,
+        "memoryCost": 1,
+        "strengthModel": {
+          "kind": "not_applicable"
+        }
+      },
+      "artwork": {
+        "file": "art/onr_v1_075_zetatech-software-installer.png",
+        "sha256": "765ca8c4587be899ec37495e2e94fa128610d1ac39e385f42b9849d2211ede41"
+      },
+      "de": {
+        "file": "generated-runner-programs/onr_v1_075_zetatech-software-installer-de-d1923b138e915724.png",
+        "sha256": "d1923b138e915724a48f25e829e1a6cdc7c21bc8bf7337c0eb35e561b5fea463",
+        "layout": {
+          "ruleFont": 32,
+          "titleFont": 46.5,
+          "typeFont": 33,
+          "bottom": 933.84,
+          "limit": 977,
+          "lineCount": 7
+        }
+      },
+      "en": {
+        "file": "generated-runner-programs/onr_v1_075_zetatech-software-installer-en-93543e7017631896.png",
+        "sha256": "93543e701763189696f81978ed467ec013df82e3804a41d17e48082caf416922",
+        "layout": {
+          "ruleFont": 34.5,
+          "titleFont": 46,
+          "typeFont": 33,
+          "bottom": 954.8899999999996,
+          "limit": 977,
+          "lineCount": 7
+        }
+      }
+    },
+    {
+      "cardId": 136,
+      "printingId": "onr_proteus_078_armageddon",
+      "sourceSetId": "proteus",
+      "collectorNumber": "P078",
+      "printedSpecSHA256": "870497ebdaee09ff78cbd817fdd52d7f3a6b7e1649dc4c7fab62e13c7110da76",
+      "title": {
+        "de": "Armageddon",
+        "en": "Armageddon"
+      },
+      "family": "program",
+      "consoleKind": "program",
+      "header": {
+        "installCost": 1,
+        "memoryCost": 1,
+        "strengthModel": {
+          "kind": "not_applicable"
+        }
+      },
+      "artwork": {
+        "file": "art/onr_proteus_078_armageddon.png",
+        "sha256": "822741254fb9bafe221da32af1085d7a61895ef807089d7b68530c0ff96fbbc9"
+      },
+      "de": {
+        "file": "generated-runner-programs/onr_proteus_078_armageddon-de-1d70309ed481224e.png",
+        "sha256": "1d70309ed481224e9c8d24690486ff53d69f4c017f86787d3ece97a8ff8edec8",
+        "layout": {
+          "ruleFont": 28.5,
+          "titleFont": 57,
+          "typeFont": 33,
+          "bottom": 882.2249999999998,
+          "limit": 977,
+          "lineCount": 6
+        }
+      },
+      "en": {
+        "file": "generated-runner-programs/onr_proteus_078_armageddon-en-7340f84f60aece3f.png",
+        "sha256": "7340f84f60aece3f27dde92fd55ba7ce59c50ab58c8d947e6d264003c9d1d4a7",
+        "layout": {
+          "ruleFont": 29,
+          "titleFont": 57,
+          "typeFont": 33,
+          "bottom": 907.9799999999998,
+          "limit": 977,
+          "lineCount": 7
+        }
+      }
+    },
+    {
+      "cardId": 137,
+      "printingId": "onr_proteus_079_big-frackin-gun",
+      "sourceSetId": "proteus",
+      "collectorNumber": "P079",
+      "printedSpecSHA256": "2038a2be1353d18c74dbf73b8e03de7e5bf69b84225a1d1414ab2003dc4a28c1",
+      "title": {
+        "de": "Verdammt große Wumme",
+        "en": "Big Frackin' Gun"
+      },
+      "family": "icebreaker",
+      "consoleKind": "sentry",
+      "header": {
+        "installCost": 2,
+        "memoryCost": 1,
+        "strengthModel": {
+          "kind": "fixed",
+          "value": 7
+        }
+      },
+      "artwork": {
+        "file": "art/onr_proteus_079_big-frackin-gun.png",
+        "sha256": "ff2d7cd6a38094a7af4444f2ca4ef87406bdf7e63274d31782c0fba1616730f5"
+      },
+      "de": {
+        "file": "generated-runner-programs/onr_proteus_079_big-frackin-gun-de-ec44379c05ebf5b1.png",
+        "sha256": "ec44379c05ebf5b1fd07aec2e12b0a4372c58ffd67967d2873b26c14e6cabb24",
+        "layout": {
+          "ruleFont": 36,
+          "titleFont": 49,
+          "typeFont": 33,
+          "bottom": 807.7599999999999,
+          "limit": 977,
+          "lineCount": 3
+        }
+      },
+      "en": {
+        "file": "generated-runner-programs/onr_proteus_079_big-frackin-gun-en-c97a44b81f00d922.png",
+        "sha256": "c97a44b81f00d92219a27975ec8173b57a8ca09af307c84af56293fc40619a54",
+        "layout": {
+          "ruleFont": 36,
+          "titleFont": 57,
+          "typeFont": 33,
+          "bottom": 807.7599999999999,
+          "limit": 977,
+          "lineCount": 3
+        }
+      }
+    },
+    {
+      "cardId": 138,
+      "printingId": "onr_proteus_080_black-widow",
+      "sourceSetId": "proteus",
+      "collectorNumber": "P080",
+      "printedSpecSHA256": "a64cc9036bcf56aa54f6e8b7191a3c9a68fae0fc20c8f440999c7c8bfdc51fa3",
+      "title": {
+        "de": "Schwarze Witwe",
+        "en": "Black Widow"
+      },
+      "family": "icebreaker",
+      "consoleKind": "sentry",
+      "header": {
+        "installCost": 9,
+        "memoryCost": 1,
+        "strengthModel": {
+          "kind": "fixed",
+          "value": 2
+        }
+      },
+      "artwork": {
+        "file": "art/onr_proteus_080_black-widow.png",
+        "sha256": "5426294db50bd251b96bd2d879c3ffac8d854741fc87b6a6a01b5a1f74fed6bd"
+      },
+      "de": {
+        "file": "generated-runner-programs/onr_proteus_080_black-widow-de-d469e16e14b94315.png",
+        "sha256": "d469e16e14b94315fe58ec18a6594004bde1218a97c816d02a689f16c121a607",
+        "layout": {
+          "ruleFont": 35.5,
+          "titleFont": 57,
+          "typeFont": 33,
+          "bottom": 952.5049999999999,
+          "limit": 977,
+          "lineCount": 6
+        }
+      },
+      "en": {
+        "file": "generated-runner-programs/onr_proteus_080_black-widow-en-167bb8d4b53f4734.png",
+        "sha256": "167bb8d4b53f47341fc888cdfb881a19704776d48542d4d35559855beaf27c63",
+        "layout": {
+          "ruleFont": 35.5,
+          "titleFont": 57,
+          "typeFont": 33,
+          "bottom": 952.5049999999999,
+          "limit": 977,
+          "lineCount": 6
+        }
+      }
+    },
+    {
+      "cardId": 139,
+      "printingId": "onr_proteus_081_boring-bit",
+      "sourceSetId": "proteus",
+      "collectorNumber": "P081",
+      "printedSpecSHA256": "54ba636c9701c75e86f36129c58cb2c96a2ca47f35914ec7b2b2f911f9a7a3d4",
+      "title": {
+        "de": "Bohrkopf",
+        "en": "Boring Bit"
+      },
+      "family": "icebreaker",
+      "consoleKind": "wall",
+      "header": {
+        "installCost": 6,
+        "memoryCost": 1,
+        "strengthModel": {
+          "kind": "fixed",
+          "value": 5
+        }
+      },
+      "artwork": {
+        "file": "art/onr_proteus_081_boring-bit.png",
+        "sha256": "ccdc9a5792a71f6445392023cc864f5f0cb029b8d404da334ae56b5a8406b13f"
+      },
+      "de": {
+        "file": "generated-runner-programs/onr_proteus_081_boring-bit-de-8462150754309a82.png",
+        "sha256": "8462150754309a82d2603df4cfa5b16ce18b8641a0a453b3aa63e71f6bfd6a08",
+        "layout": {
+          "ruleFont": 36,
+          "titleFont": 57,
+          "typeFont": 32.5,
+          "bottom": 763.4799999999999,
+          "limit": 977,
+          "lineCount": 2
+        }
+      },
+      "en": {
+        "file": "generated-runner-programs/onr_proteus_081_boring-bit-en-a5b116f40be6d81c.png",
+        "sha256": "a5b116f40be6d81c84e58aa75747906d2f2a03dffeb666ef877d5f205eb2c05b",
+        "layout": {
+          "ruleFont": 36,
+          "titleFont": 57,
+          "typeFont": 33,
+          "bottom": 763.4799999999999,
+          "limit": 977,
+          "lineCount": 2
+        }
+      }
+    },
+    {
+      "cardId": 140,
+      "printingId": "onr_proteus_082_bulldozer",
+      "sourceSetId": "proteus",
+      "collectorNumber": "P082",
+      "printedSpecSHA256": "d2b6d76bfad429b33e951706a4dbe936e5d15babc3fcf5e28f1f7d2e51a1eba1",
+      "title": {
+        "de": "Planierraupe",
+        "en": "Bulldozer"
+      },
+      "family": "icebreaker",
+      "consoleKind": "wall",
+      "header": {
+        "installCost": 7,
+        "memoryCost": 1,
+        "strengthModel": {
+          "kind": "fixed",
+          "value": 4
+        }
+      },
+      "artwork": {
+        "file": "art/onr_proteus_082_bulldozer.png",
+        "sha256": "9a4e20c5cea2a94204cedbeead261536524125f15f530b9827f0a571bfde1375"
+      },
+      "de": {
+        "file": "generated-runner-programs/onr_proteus_082_bulldozer-de-7305c3d8b38cf591.png",
+        "sha256": "7305c3d8b38cf5915f7936916d48f0f69a356cfbee312acfebe56e8447838b2a",
+        "layout": {
+          "ruleFont": 28,
+          "titleFont": 57,
+          "typeFont": 33,
+          "bottom": 972.44,
+          "limit": 977,
+          "lineCount": 8
+        }
+      },
+      "en": {
+        "file": "generated-runner-programs/onr_proteus_082_bulldozer-en-1703c2e742a9ef72.png",
+        "sha256": "1703c2e742a9ef7297ebdc0a40e4016bc465f0e9a334e9fff4d7136323e82d2d",
+        "layout": {
+          "ruleFont": 28,
+          "titleFont": 57,
+          "typeFont": 33,
+          "bottom": 972.44,
+          "limit": 977,
+          "lineCount": 8
+        }
+      }
+    },
+    {
+      "cardId": 141,
+      "printingId": "onr_proteus_083_corrosion",
+      "sourceSetId": "proteus",
+      "collectorNumber": "P083",
+      "printedSpecSHA256": "db67f912b544fd0bba72c62e11c34d43b7b8dd69999ab483ef05055348bd77ca",
+      "title": {
+        "de": "Korrosion",
+        "en": "Corrosion"
+      },
+      "family": "icebreaker",
+      "consoleKind": "wall",
+      "header": {
+        "installCost": 3,
+        "memoryCost": 1,
+        "strengthModel": {
+          "kind": "fixed",
+          "value": 0
+        }
+      },
+      "artwork": {
+        "file": "art/onr_proteus_083_corrosion.png",
+        "sha256": "37d8f78730c76bec4fc4e1e5a9deffb7d4b519cae32fbb9568b9aaa2c2285c60"
+      },
+      "de": {
+        "file": "generated-runner-programs/onr_proteus_083_corrosion-de-ea0321bd34e00b5f.png",
+        "sha256": "ea0321bd34e00b5fd459a609447f54883605db8da53b580e4401a8252283d635",
+        "layout": {
+          "ruleFont": 36,
+          "titleFont": 57,
+          "typeFont": 32.5,
+          "bottom": 763.4799999999999,
+          "limit": 977,
+          "lineCount": 2
+        }
+      },
+      "en": {
+        "file": "generated-runner-programs/onr_proteus_083_corrosion-en-4f78f801b557c4ce.png",
+        "sha256": "4f78f801b557c4ce12c21f5c34007d9461ce6bca6230b4fce4aa542c08fd309d",
+        "layout": {
+          "ruleFont": 36,
+          "titleFont": 57,
+          "typeFont": 33,
+          "bottom": 763.4799999999999,
+          "limit": 977,
+          "lineCount": 2
+        }
+      }
+    },
+    {
+      "cardId": 142,
+      "printingId": "onr_proteus_084_crumble",
+      "sourceSetId": "proteus",
+      "collectorNumber": "P084",
+      "printedSpecSHA256": "e8281bb261d06ab12191a5c74d9d9893ee89234ffcadffc0a60329a8cc27cd1d",
+      "title": {
+        "de": "Zerbröseln",
+        "en": "Crumble"
+      },
+      "family": "program",
+      "consoleKind": "program",
+      "header": {
+        "installCost": 3,
+        "memoryCost": 1,
+        "strengthModel": {
+          "kind": "not_applicable"
+        }
+      },
+      "artwork": {
+        "file": "art/onr_proteus_084_crumble.png",
+        "sha256": "c37f596952a8e0fd6ac6bc613f9917517287a4af66cf67cf6ff9b4ef17511e98"
+      },
+      "de": {
+        "file": "generated-runner-programs/onr_proteus_084_crumble-de-95bdbcd44c60ecd6.png",
+        "sha256": "95bdbcd44c60ecd6ae4092c30343d90d5f2e5aba9dc74ba94551a4aa0419c584",
+        "layout": {
+          "ruleFont": 34,
+          "titleFont": 57,
+          "typeFont": 33,
+          "bottom": 867.4400000000002,
+          "limit": 977,
+          "lineCount": 5
+        }
+      },
+      "en": {
+        "file": "generated-runner-programs/onr_proteus_084_crumble-en-17db3c145868b8de.png",
+        "sha256": "17db3c145868b8de5b569baaa0bec8f3536e7d7342fcd92cb3e1bbd267fef73b",
+        "layout": {
+          "ruleFont": 32.5,
+          "titleFont": 57,
+          "typeFont": 33,
+          "bottom": 857.7,
+          "limit": 977,
+          "lineCount": 5
+        }
+      }
+    },
+    {
+      "cardId": 143,
+      "printingId": "onr_proteus_085_disintegrator",
+      "sourceSetId": "proteus",
+      "collectorNumber": "P085",
+      "printedSpecSHA256": "e507c725f33a1d669edad29a2db7e8cf53a24f318692817e6df7d2fbfd856841",
+      "title": {
+        "de": "Desintegrator",
+        "en": "Disintegrator"
+      },
+      "family": "program",
+      "consoleKind": "program",
+      "header": {
+        "installCost": 6,
+        "memoryCost": 2,
+        "strengthModel": {
+          "kind": "not_applicable"
+        }
+      },
+      "artwork": {
+        "file": "art/onr_proteus_085_disintegrator.png",
+        "sha256": "c882e40a493c39a5c4137d0748ad6b7b22e6c9c97f762d5bee89df58978265aa"
+      },
+      "de": {
+        "file": "generated-runner-programs/onr_proteus_085_disintegrator-de-5ac0555734744d09.png",
+        "sha256": "5ac0555734744d0906608af9d41e8f7df59d4ffe5aebd8ae8d345e8aef94afd3",
+        "layout": {
+          "ruleFont": 36,
+          "titleFont": 57,
+          "typeFont": 33,
+          "bottom": 879.7599999999999,
+          "limit": 977,
+          "lineCount": 5
+        }
+      },
+      "en": {
+        "file": "generated-runner-programs/onr_proteus_085_disintegrator-en-36ce53f8b991eb5c.png",
+        "sha256": "36ce53f8b991eb5cadfb1559cf8aa317ec164f4b06c2e7472f12c305e8c7d109",
+        "layout": {
+          "ruleFont": 36,
+          "titleFont": 57,
+          "typeFont": 33,
+          "bottom": 879.7599999999999,
+          "limit": 977,
+          "lineCount": 5
+        }
+      }
+    },
+    {
+      "cardId": 144,
+      "printingId": "onr_proteus_086_enterprise-inc-shields",
+      "sourceSetId": "proteus",
+      "collectorNumber": "P086",
+      "printedSpecSHA256": "3a865ebdc6dcdfe88bd6fdde32133ecfd9e70016e6d156f1e7357feacd8468f5",
+      "title": {
+        "de": "Enterprise-Schutzschilde",
+        "en": "Enterprise, Inc., Shields"
+      },
+      "family": "program",
+      "consoleKind": "program",
+      "header": {
+        "installCost": 0,
+        "memoryCost": 1,
+        "strengthModel": {
+          "kind": "not_applicable"
+        }
+      },
+      "artwork": {
+        "file": "art/onr_proteus_086_enterprise-inc-shields.png",
+        "sha256": "d852dcc4289bbc9a82aab8b4ace4d18829b9f0ee68cfaa391e4183a806b7a400"
+      },
+      "de": {
+        "file": "generated-runner-programs/onr_proteus_086_enterprise-inc-shields-de-4479375239a1ffdd.png",
+        "sha256": "4479375239a1ffddb8a3fff3331821b595f3e53ee64a41798baecbbaccb36d67",
+        "layout": {
+          "ruleFont": 36,
+          "titleFont": 49.5,
+          "typeFont": 33,
+          "bottom": 807.7599999999999,
+          "limit": 977,
+          "lineCount": 3
+        }
+      },
+      "en": {
+        "file": "generated-runner-programs/onr_proteus_086_enterprise-inc-shields-en-69818ecc17f28911.png",
+        "sha256": "69818ecc17f289110c916e2557397faa871896c72418f92496ac5a91b7c2e474",
+        "layout": {
+          "ruleFont": 36,
+          "titleFont": 54,
+          "typeFont": 33,
+          "bottom": 763.4799999999999,
+          "limit": 977,
+          "lineCount": 2
+        }
+      }
+    },
+    {
+      "cardId": 145,
+      "printingId": "onr_proteus_087_forwards-legacy",
+      "sourceSetId": "proteus",
+      "collectorNumber": "P087",
+      "printedSpecSHA256": "343aeeb05b40a207f99964c3356a15ed8d3c1059c509627d19ec4f0b46afcd81",
+      "title": {
+        "de": "Forwards Vermächtnis",
+        "en": "Forward's Legacy"
+      },
+      "family": "icebreaker",
+      "consoleKind": "sentry",
+      "header": {
+        "installCost": 9,
+        "memoryCost": 1,
+        "strengthModel": {
+          "kind": "fixed",
+          "value": 0
+        }
+      },
+      "artwork": {
+        "file": "art/onr_proteus_087_forwards-legacy.png",
+        "sha256": "4177289a80891147488f29a6ffab21b9cf4aee039e59d20d1505539bf669b211"
+      },
+      "de": {
+        "file": "generated-runner-programs/onr_proteus_087_forwards-legacy-de-a26451c63a14e2f5.png",
+        "sha256": "a26451c63a14e2f5f95e4c499a45063f54c80dc6274490384862bc6ff1c2d8e3",
+        "layout": {
+          "ruleFont": 36,
+          "titleFont": 55.5,
+          "typeFont": 33,
+          "bottom": 896.3199999999998,
+          "limit": 977,
+          "lineCount": 5
+        }
+      },
+      "en": {
+        "file": "generated-runner-programs/onr_proteus_087_forwards-legacy-en-af35baf2881c9976.png",
+        "sha256": "af35baf2881c9976254f2b45e02da753fd6ad6af4319e2c73d3801c523ec562e",
+        "layout": {
+          "ruleFont": 36,
+          "titleFont": 57,
+          "typeFont": 33,
+          "bottom": 852.0399999999998,
+          "limit": 977,
+          "lineCount": 4
+        }
+      }
+    },
+    {
+      "cardId": 146,
+      "printingId": "onr_proteus_088_fubar",
+      "sourceSetId": "proteus",
+      "collectorNumber": "P088",
+      "printedSpecSHA256": "8ad4d13a649c7aeff2960f803139c2ee0ec589ec0302e538045d3329ddd13070",
+      "title": {
+        "de": "Totalschaden",
+        "en": "Fubar"
+      },
+      "family": "icebreaker",
+      "consoleKind": "universal",
+      "header": {
+        "installCost": 10,
+        "memoryCost": 1,
+        "strengthModel": {
+          "kind": "fixed",
+          "value": 3
+        }
+      },
+      "artwork": {
+        "file": "art/onr_proteus_088_fubar.png",
+        "sha256": "68577a6fce277a4ca605e71a54af2cc512a340e1bcb550a9ee4678ef430c658e"
+      },
+      "de": {
+        "file": "generated-runner-programs/onr_proteus_088_fubar-de-6eb8f4b53c060017.png",
+        "sha256": "6eb8f4b53c0600175151462dd6e3398735d7e8d564614207cc8629b5457984c1",
+        "layout": {
+          "ruleFont": 28,
+          "titleFont": 57,
+          "typeFont": 33,
+          "bottom": 972.44,
+          "limit": 977,
+          "lineCount": 8
+        }
+      },
+      "en": {
+        "file": "generated-runner-programs/onr_proteus_088_fubar-en-057d58a4b0742f49.png",
+        "sha256": "057d58a4b0742f497bff1f547ffb771796cb9cf372e435e511fa7951cf029467",
+        "layout": {
+          "ruleFont": 29,
+          "titleFont": 57,
+          "typeFont": 33,
+          "bottom": 947.9999999999999,
+          "limit": 977,
+          "lineCount": 7
+        }
+      }
+    },
+    {
+      "cardId": 147,
+      "printingId": "onr_proteus_089_garbage-in",
+      "sourceSetId": "proteus",
+      "collectorNumber": "P089",
+      "printedSpecSHA256": "a45d25757fbf739165acaa9b19e066fdeeb6242a5cedd39cd4c585def0ccadd0",
+      "title": {
+        "de": "Müllschleuse",
+        "en": "Garbage In"
+      },
+      "family": "program",
+      "consoleKind": "program",
+      "header": {
+        "installCost": 3,
+        "memoryCost": 1,
+        "strengthModel": {
+          "kind": "not_applicable"
+        }
+      },
+      "artwork": {
+        "file": "art/onr_proteus_089_garbage-in.png",
+        "sha256": "af177ca6915b4ef05c3892efe609191b67eab1bf7c3563d48c8d2a22dbddd083"
+      },
+      "de": {
+        "file": "generated-runner-programs/onr_proteus_089_garbage-in-de-7596f698b3076434.png",
+        "sha256": "7596f698b3076434233e6223da98bdb8529477c587137de5523d53d55014af99",
+        "layout": {
+          "ruleFont": 29.5,
+          "titleFont": 57,
+          "typeFont": 33,
+          "bottom": 876.5049999999999,
+          "limit": 977,
+          "lineCount": 6
+        }
+      },
+      "en": {
+        "file": "generated-runner-programs/onr_proteus_089_garbage-in-en-a7ea0307a3b5daba.png",
+        "sha256": "a7ea0307a3b5daba198b7c6164b6504edaebdec535426b8d26df521b38420163",
+        "layout": {
+          "ruleFont": 29,
+          "titleFont": 57,
+          "typeFont": 33,
+          "bottom": 907.9799999999998,
+          "limit": 977,
+          "lineCount": 7
+        }
+      }
+    },
+    {
+      "cardId": 148,
+      "printingId": "onr_proteus_090_highlighter",
+      "sourceSetId": "proteus",
+      "collectorNumber": "P090",
+      "printedSpecSHA256": "b662bcbe0a225b417cf7258857aae11824250f15f6e69e0000049a3bdd25934d",
+      "title": {
+        "de": "Textmarker",
+        "en": "Highlighter"
+      },
+      "family": "program",
+      "consoleKind": "program",
+      "header": {
+        "installCost": 3,
+        "memoryCost": 1,
+        "strengthModel": {
+          "kind": "not_applicable"
+        }
+      },
+      "artwork": {
+        "file": "art/onr_proteus_090_highlighter.png",
+        "sha256": "dd526b18266803c97733d0186228fc7e14386967d29c4aee542c66cd2ded81ab"
+      },
+      "de": {
+        "file": "generated-runner-programs/onr_proteus_090_highlighter-de-f39b5665db9569c9.png",
+        "sha256": "f39b5665db9569c9ec95638e2910cfa6a9ae668950bc45e40a2dae8837224e08",
+        "layout": {
+          "ruleFont": 32.5,
+          "titleFont": 57,
+          "typeFont": 33,
+          "bottom": 857.7,
+          "limit": 977,
+          "lineCount": 5
+        }
+      },
+      "en": {
+        "file": "generated-runner-programs/onr_proteus_090_highlighter-en-ca97030be3fc20cb.png",
+        "sha256": "ca97030be3fc20cb4b33b1541c483c3332a962ad8abf6625758f29dfd1711938",
+        "layout": {
+          "ruleFont": 31.5,
+          "titleFont": 57,
+          "typeFont": 33,
+          "bottom": 852.54,
+          "limit": 977,
+          "lineCount": 5
+        }
+      }
+    },
+    {
+      "cardId": 149,
+      "printingId": "onr_proteus_091_lockjaw",
+      "sourceSetId": "proteus",
+      "collectorNumber": "P091",
+      "printedSpecSHA256": "5c4e3506296b12dc674f0ed672192ff399405147613a1b5b708e6c0fa7ce0e9d",
+      "title": {
+        "de": "Kiefersperre",
+        "en": "Lockjaw"
+      },
+      "family": "program",
+      "consoleKind": "program",
+      "header": {
+        "installCost": 0,
+        "memoryCost": 1,
+        "strengthModel": {
+          "kind": "not_applicable"
+        }
+      },
+      "artwork": {
+        "file": "art/onr_proteus_091_lockjaw.png",
+        "sha256": "09e3790d7e6a0b39a50ae60083c77105b5ec2c6820adcc2ca5421ed8fc8571dc"
+      },
+      "de": {
+        "file": "generated-runner-programs/onr_proteus_091_lockjaw-de-f50ec1820319743d.png",
+        "sha256": "f50ec1820319743dc4c747ff571630aa9851900f285cde620fb8cbcd6e2658ac",
+        "layout": {
+          "ruleFont": 36,
+          "titleFont": 57,
+          "typeFont": 33,
+          "bottom": 835.4799999999999,
+          "limit": 977,
+          "lineCount": 4
+        }
+      },
+      "en": {
+        "file": "generated-runner-programs/onr_proteus_091_lockjaw-en-9e8c46c1f198823a.png",
+        "sha256": "9e8c46c1f198823a6390a0513132e12fd575d9482d45daf194eeb1f15c7a2283",
+        "layout": {
+          "ruleFont": 36,
+          "titleFont": 57,
+          "typeFont": 33,
+          "bottom": 835.4799999999999,
+          "limit": 977,
+          "lineCount": 4
+        }
+      }
+    },
+    {
+      "cardId": 150,
+      "printingId": "onr_proteus_092_morphing-tool",
+      "sourceSetId": "proteus",
+      "collectorNumber": "P092",
+      "printedSpecSHA256": "fd53331a2711c31d36c4e15933ca66c9e4a7f2daba02adcde91619df02b47dda",
+      "title": {
+        "de": "Wandelwerkzeug",
+        "en": "Morphing Tool"
+      },
+      "family": "icebreaker",
+      "consoleKind": "universal",
+      "header": {
+        "installCost": 10,
+        "memoryCost": 1,
+        "strengthModel": {
+          "kind": "fixed",
+          "value": 4
+        }
+      },
+      "artwork": {
+        "file": "art/onr_proteus_092_morphing-tool.png",
+        "sha256": "b87f2bbed45ac82a9573e746930e9de30097b282f88b366566442561eff57ebf"
+      },
+      "de": {
+        "file": "generated-runner-programs/onr_proteus_092_morphing-tool-de-138c1f3d69a33fe0.png",
+        "sha256": "138c1f3d69a33fe07d4232285e481083287046642788637340b8011a3328dc31",
+        "layout": {
+          "ruleFont": 31.5,
+          "titleFont": 57,
+          "typeFont": 33,
+          "bottom": 973.5,
+          "limit": 977,
+          "lineCount": 7
+        }
+      },
+      "en": {
+        "file": "generated-runner-programs/onr_proteus_092_morphing-tool-en-88bc7fd3e8d96483.png",
+        "sha256": "88bc7fd3e8d96483e3c1945bec577abd1e4ac1ec92cbf1bb5f197102af4fad91",
+        "layout": {
+          "ruleFont": 31.5,
+          "titleFont": 57,
+          "typeFont": 33,
+          "bottom": 973.5,
+          "limit": 977,
+          "lineCount": 7
+        }
+      }
+    },
+    {
+      "cardId": 151,
+      "printingId": "onr_proteus_093_redecorator",
+      "sourceSetId": "proteus",
+      "collectorNumber": "P093",
+      "printedSpecSHA256": "7f219d0eebb42a6daeeb728516ba725d393b9b69afed42750276677511ea1cc1",
+      "title": {
+        "de": "Umgestalter",
+        "en": "Redecorator"
+      },
+      "family": "icebreaker",
+      "consoleKind": "sentry",
+      "header": {
+        "installCost": 9,
+        "memoryCost": 1,
+        "strengthModel": {
+          "kind": "fixed",
+          "value": 3
+        }
+      },
+      "artwork": {
+        "file": "art/onr_proteus_093_redecorator.png",
+        "sha256": "c0f9c871c298132f0c82a0c18a81cdbe7380f1bb78bac6b275c877558c5882f3"
+      },
+      "de": {
+        "file": "generated-runner-programs/onr_proteus_093_redecorator-de-ca7b765e76024013.png",
+        "sha256": "ca7b765e76024013f0f6fdd2e4485a996bfddc77567aa60c77f87ca48cda24aa",
+        "layout": {
+          "ruleFont": 36,
+          "titleFont": 57,
+          "typeFont": 33,
+          "bottom": 807.7599999999999,
+          "limit": 977,
+          "lineCount": 3
+        }
+      },
+      "en": {
+        "file": "generated-runner-programs/onr_proteus_093_redecorator-en-392d1ca04babe49e.png",
+        "sha256": "392d1ca04babe49e2ffd83ba79c5516c25a484a3b9c90ca969c374f774f1b41d",
+        "layout": {
+          "ruleFont": 36,
+          "titleFont": 57,
+          "typeFont": 33,
+          "bottom": 807.7599999999999,
+          "limit": 977,
+          "lineCount": 3
+        }
+      }
+    },
+    {
+      "cardId": 152,
+      "printingId": "onr_proteus_094_scaldan",
+      "sourceSetId": "proteus",
+      "collectorNumber": "P094",
+      "printedSpecSHA256": "99a1f843538daa46b7fb168a632b422b151d592033139f637916bc3650f2ebab",
+      "title": {
+        "de": "Scaldan",
+        "en": "Scaldan"
+      },
+      "family": "program",
+      "consoleKind": "program",
+      "header": {
+        "installCost": 3,
+        "memoryCost": 1,
+        "strengthModel": {
+          "kind": "not_applicable"
+        }
+      },
+      "artwork": {
+        "file": "art/onr_proteus_094_scaldan.png",
+        "sha256": "6db29acf9b6bdaa7d6d62a695c1bbda2001084ea6d0f1ebda1fc194ddfe6ee2b"
+      },
+      "de": {
+        "file": "generated-runner-programs/onr_proteus_094_scaldan-de-bdd7a5059c7951cc.png",
+        "sha256": "bdd7a5059c7951cc5356a4aefb732449807ac2cb0925847da079e6696988ad94",
+        "layout": {
+          "ruleFont": 30.5,
+          "titleFont": 57,
+          "typeFont": 23.5,
+          "bottom": 846.38,
+          "limit": 977,
+          "lineCount": 5
+        }
+      },
+      "en": {
+        "file": "generated-runner-programs/onr_proteus_094_scaldan-en-2fe9e792cd1fb46f.png",
+        "sha256": "2fe9e792cd1fb46f47afb1a13b8c5d0861a7d6c62cf403e2c25e1ddd8e8e96a0",
+        "layout": {
+          "ruleFont": 28.5,
+          "titleFont": 57,
+          "typeFont": 26,
+          "bottom": 834.0599999999998,
+          "limit": 977,
+          "lineCount": 5
+        }
+      }
+    },
+    {
+      "cardId": 153,
+      "printingId": "onr_proteus_095_skeleton-passkeys",
+      "sourceSetId": "proteus",
+      "collectorNumber": "P095",
+      "printedSpecSHA256": "5460b99a25e0a6dd4ae920be55ac87f9342f10a2068dead3f4d969b9e4b2e3d2",
+      "title": {
+        "de": "Universalschlüssel",
+        "en": "Skeleton Passkeys"
+      },
+      "family": "icebreaker",
+      "consoleKind": "decoder",
+      "header": {
+        "installCost": 3,
+        "memoryCost": 1,
+        "strengthModel": {
+          "kind": "fixed",
+          "value": 1
+        }
+      },
+      "artwork": {
+        "file": "art/onr_proteus_095_skeleton-passkeys.png",
+        "sha256": "11eb672deda3c19c8d2d0e2c4f64bb33de9caf11c3ff5ead41051916712ffa3e"
+      },
+      "de": {
+        "file": "generated-runner-programs/onr_proteus_095_skeleton-passkeys-de-fb8f328971a4ed29.png",
+        "sha256": "fb8f328971a4ed291f82a0798bf3701921af57171f4d1617121abf55f14367a8",
+        "layout": {
+          "ruleFont": 36,
+          "titleFont": 57,
+          "typeFont": 33,
+          "bottom": 807.7599999999999,
+          "limit": 977,
+          "lineCount": 3
+        }
+      },
+      "en": {
+        "file": "generated-runner-programs/onr_proteus_095_skeleton-passkeys-en-07d0bf39f4ff50da.png",
+        "sha256": "07d0bf39f4ff50da20bf5bfcc8aaec30bcd3fb63a402142d0509bb271311660c",
+        "layout": {
+          "ruleFont": 36,
+          "titleFont": 57,
+          "typeFont": 33,
+          "bottom": 763.4799999999999,
+          "limit": 977,
+          "lineCount": 2
+        }
+      }
+    },
+    {
+      "cardId": 154,
+      "printingId": "onr_proteus_096_skullcap",
+      "sourceSetId": "proteus",
+      "collectorNumber": "P096",
+      "printedSpecSHA256": "bdcc94e6a481ec3121410cf0f351b174c254cca6fb2a829f3ea804ac064c99e5",
+      "title": {
+        "de": "Schädelkappe",
+        "en": "Skullcap"
+      },
+      "family": "program",
+      "consoleKind": "program",
+      "header": {
+        "installCost": 0,
+        "memoryCost": 1,
+        "strengthModel": {
+          "kind": "not_applicable"
+        }
+      },
+      "artwork": {
+        "file": "art/onr_proteus_096_skullcap.png",
+        "sha256": "580d74945875d4f77e53fccee4e382719bf921ebbca80c3fbd0f4d2953f4dcb3"
+      },
+      "de": {
+        "file": "generated-runner-programs/onr_proteus_096_skullcap-de-067a47ae4f95517c.png",
+        "sha256": "067a47ae4f95517cc1dfca2907381ede9f90d59bf6a60990e7a7ad6bc03b6853",
+        "layout": {
+          "ruleFont": 36,
+          "titleFont": 57,
+          "typeFont": 33,
+          "bottom": 746.92,
+          "limit": 977,
+          "lineCount": 2
+        }
+      },
+      "en": {
+        "file": "generated-runner-programs/onr_proteus_096_skullcap-en-d9b28a2a4f0af5dc.png",
+        "sha256": "d9b28a2a4f0af5dca6c15a740deb00c69adb9985271fc8f6bfa4ce5a6451e236",
+        "layout": {
+          "ruleFont": 36,
+          "titleFont": 57,
+          "typeFont": 33,
+          "bottom": 746.92,
+          "limit": 977,
+          "lineCount": 2
+        }
+      }
+    },
+    {
+      "cardId": 155,
+      "printingId": "onr_proteus_097_taxman",
+      "sourceSetId": "proteus",
+      "collectorNumber": "P097",
+      "printedSpecSHA256": "c6e0039d8cacd9691a289bb53f1aac7109cd1bccccfb6316cb06a70a282b7656",
+      "title": {
+        "de": "Steuereintreiber",
+        "en": "Taxman"
+      },
+      "family": "program",
+      "consoleKind": "program",
+      "header": {
+        "installCost": 3,
+        "memoryCost": 1,
+        "strengthModel": {
+          "kind": "not_applicable"
+        }
+      },
+      "artwork": {
+        "file": "art/onr_proteus_097_taxman.png",
+        "sha256": "10acbd0bbb6d9f21a85757eb103c7830a88326c1db282871e46004f51e8214da"
+      },
+      "de": {
+        "file": "generated-runner-programs/onr_proteus_097_taxman-de-bc2fb8f5ffe449e9.png",
+        "sha256": "bc2fb8f5ffe449e9195333eb70ec7177a53f79f5607c3d352dcd55f6198da4ae",
+        "layout": {
+          "ruleFont": 35.5,
+          "titleFont": 57,
+          "typeFont": 33,
+          "bottom": 832.5149999999999,
+          "limit": 977,
+          "lineCount": 4
+        }
+      },
+      "en": {
+        "file": "generated-runner-programs/onr_proteus_097_taxman-en-5665afdac760bc77.png",
+        "sha256": "5665afdac760bc77e4d7cc95e6bf893d598badcf571c88e50e6e1f1e8f98c18d",
+        "layout": {
+          "ruleFont": 36,
+          "titleFont": 57,
+          "typeFont": 33,
+          "bottom": 835.4799999999999,
+          "limit": 977,
+          "lineCount": 4
+        }
+      }
+    },
+    {
+      "cardId": 156,
+      "printingId": "onr_proteus_098_vienna-22",
+      "sourceSetId": "proteus",
+      "collectorNumber": "P098",
+      "printedSpecSHA256": "9603bb68f40e6ce828fde2c8d9b1aed160cf730749913ff34cc66e6f96adf1aa",
+      "title": {
+        "de": "Wien 22",
+        "en": "Vienna 22"
+      },
+      "family": "program",
+      "consoleKind": "program",
+      "header": {
+        "installCost": 3,
+        "memoryCost": 1,
+        "strengthModel": {
+          "kind": "not_applicable"
+        }
+      },
+      "artwork": {
+        "file": "art/onr_proteus_098_vienna-22.png",
+        "sha256": "478a6ff94750e59b6e09ad25e33e20912cd13d687a79c78aff29cee0c0af85f3"
+      },
+      "de": {
+        "file": "generated-runner-programs/onr_proteus_098_vienna-22-de-de094a61ad96218f.png",
+        "sha256": "de094a61ad96218fb0363cd44e9f53abd5cca6a404a418ed19de3cbec3225df7",
+        "layout": {
+          "ruleFont": 34,
+          "titleFont": 57,
+          "typeFont": 33,
+          "bottom": 867.4400000000002,
+          "limit": 977,
+          "lineCount": 5
+        }
+      },
+      "en": {
+        "file": "generated-runner-programs/onr_proteus_098_vienna-22-en-0e855f5e917388e9.png",
+        "sha256": "0e855f5e917388e938cfe109fd012eeddfca8c9d6ce189a468cfbc6e0c0b58ea",
+        "layout": {
+          "ruleFont": 34,
+          "titleFont": 57,
+          "typeFont": 33,
+          "bottom": 867.4400000000002,
+          "limit": 977,
+          "lineCount": 5
+        }
+      }
+    },
+    {
+      "cardId": 157,
+      "printingId": "onr_proteus_099_viral-pipeline",
+      "sourceSetId": "proteus",
+      "collectorNumber": "P099",
+      "printedSpecSHA256": "dc81aabd7dfc72566aa8d1de503c15d5c751ddf64de2c1ac487241456599854b",
+      "title": {
+        "de": "Virenpipeline",
+        "en": "Viral Pipeline"
+      },
+      "family": "program",
+      "consoleKind": "program",
+      "header": {
+        "installCost": 3,
+        "memoryCost": 1,
+        "strengthModel": {
+          "kind": "not_applicable"
+        }
+      },
+      "artwork": {
+        "file": "art/onr_proteus_099_viral-pipeline.png",
+        "sha256": "cf637a9b7de118341899df8a369ec705e7c6a17639ca5bd2b432cbe3cde26e97"
+      },
+      "de": {
+        "file": "generated-runner-programs/onr_proteus_099_viral-pipeline-de-e7cd68b242192ab6.png",
+        "sha256": "e7cd68b242192ab6ca607f057dc46f22374e45d809bbdf86814f5a56e6d0802f",
+        "layout": {
+          "ruleFont": 29,
+          "titleFont": 57,
+          "typeFont": 33,
+          "bottom": 885.6499999999999,
+          "limit": 977,
+          "lineCount": 6
+        }
+      },
+      "en": {
+        "file": "generated-runner-programs/onr_proteus_099_viral-pipeline-en-f73cf1cbe5990281.png",
+        "sha256": "f73cf1cbe5990281fcf9db77720492a405e847764c2e4d0d59ce1ad612f33a30",
+        "layout": {
+          "ruleFont": 29,
+          "titleFont": 57,
+          "typeFont": 33,
+          "bottom": 907.9799999999998,
+          "limit": 977,
+          "lineCount": 7
+        }
+      }
+    },
+    {
+      "cardId": 158,
+      "printingId": "onr_proteus_100_wrecking-ball",
+      "sourceSetId": "proteus",
+      "collectorNumber": "P100",
+      "printedSpecSHA256": "dc74d02c85c3c1166460747aabe1bdb16e3015e1985b3d11d12b6322864dd297",
+      "title": {
+        "de": "Abrissbirne",
+        "en": "Wrecking Ball"
+      },
+      "family": "icebreaker",
+      "consoleKind": "wall",
+      "header": {
+        "installCost": 4,
+        "memoryCost": 1,
+        "strengthModel": {
+          "kind": "fixed",
+          "value": 2
+        }
+      },
+      "artwork": {
+        "file": "art/onr_proteus_100_wrecking-ball.png",
+        "sha256": "f1330dc0f7c33f0df06ae35eda86ea5a1b962e46d2737501fd5061924341c2b3"
+      },
+      "de": {
+        "file": "generated-runner-programs/onr_proteus_100_wrecking-ball-de-e64729b3ecba163b.png",
+        "sha256": "e64729b3ecba163b3b48b5ec62e2092a5ecfb0f5dbf2295f4af1b0a834696163",
+        "layout": {
+          "ruleFont": 36,
+          "titleFont": 57,
+          "typeFont": 33,
+          "bottom": 912.8799999999998,
+          "limit": 977,
+          "lineCount": 5
+        }
+      },
+      "en": {
+        "file": "generated-runner-programs/onr_proteus_100_wrecking-ball-en-54af3447bba38049.png",
+        "sha256": "54af3447bba38049505cedc4e607c42280e86ea9924dfd85edf9c8ddb9d6adf4",
+        "layout": {
+          "ruleFont": 36,
+          "titleFont": 57,
+          "typeFont": 33,
+          "bottom": 912.8799999999998,
+          "limit": 977,
+          "lineCount": 5
+        }
+      }
+    },
+    {
+      "cardId": 31,
+      "printingId": "onr_classic_027_early-worm",
+      "sourceSetId": "classic",
+      "collectorNumber": "C027",
+      "printedSpecSHA256": "3a776e24c67e685a4512eb789bc97c2db5b667d249ddd1b8e720f2860f5f4ba0",
+      "title": {
+        "de": "Frühwurm",
+        "en": "Early Worm"
+      },
+      "family": "icebreaker",
+      "consoleKind": "wall",
+      "header": {
+        "installCost": 4,
+        "memoryCost": 1,
+        "strengthModel": {
+          "kind": "fixed",
+          "value": 2
+        }
+      },
+      "artwork": {
+        "file": "art/onr_classic_027_early-worm.png",
+        "sha256": "3bd17999a3e7846fdcf6dbb56f46b70395b25a0690313c9d02124b1fcef6f5d7"
+      },
+      "de": {
+        "file": "generated-runner-programs/onr_classic_027_early-worm-de-dddcd200e94431fd.png",
+        "sha256": "dddcd200e94431fdbacb430ce634ab080a7b2aa0a602fe9ff27ef6f864193913",
+        "layout": {
+          "ruleFont": 36,
+          "titleFont": 57,
+          "typeFont": 32.5,
+          "bottom": 763.4799999999999,
+          "limit": 977,
+          "lineCount": 2
+        }
+      },
+      "en": {
+        "file": "generated-runner-programs/onr_classic_027_early-worm-en-a91ba3eefaad07e2.png",
+        "sha256": "a91ba3eefaad07e25794fb2f415e0419b7741715c00d54c05f86c584926daad2",
+        "layout": {
+          "ruleFont": 36,
+          "titleFont": 57,
+          "typeFont": 33,
+          "bottom": 763.4799999999999,
+          "limit": 977,
+          "lineCount": 2
+        }
+      }
+    },
+    {
+      "cardId": 32,
+      "printingId": "onr_classic_028_matador",
+      "sourceSetId": "classic",
+      "collectorNumber": "C028",
+      "printedSpecSHA256": "204aae49f20092b8effa8d47a3cd4b18cd5f4c8651e16a8f54f526f33120591f",
+      "title": {
+        "de": "Matador",
+        "en": "Matador"
+      },
+      "family": "icebreaker",
+      "consoleKind": "sentry",
+      "header": {
+        "installCost": 4,
+        "memoryCost": 1,
+        "strengthModel": {
+          "kind": "fixed",
+          "value": 0
+        }
+      },
+      "artwork": {
+        "file": "art/onr_classic_028_matador.png",
+        "sha256": "fc9d74fb9ac26063740791021edd9fa9e394d3fb20e6c0df823617cbd8f5a662"
+      },
+      "de": {
+        "file": "generated-runner-programs/onr_classic_028_matador-de-7dc3180500f108a9.png",
+        "sha256": "7dc3180500f108a96fe2cf52b1de106805fb590929c3c77cafbdb4465652434e",
+        "layout": {
+          "ruleFont": 36,
+          "titleFont": 57,
+          "typeFont": 33,
+          "bottom": 763.4799999999999,
+          "limit": 977,
+          "lineCount": 2
+        }
+      },
+      "en": {
+        "file": "generated-runner-programs/onr_classic_028_matador-en-0d4923879fc5b99a.png",
+        "sha256": "0d4923879fc5b99a21328933a2bcfd6cb0cd152a947f7ac097beba3fb73784f1",
+        "layout": {
+          "ruleFont": 36,
+          "titleFont": 57,
+          "typeFont": 33,
+          "bottom": 763.4799999999999,
+          "limit": 977,
+          "lineCount": 2
+        }
+      }
+    },
+    {
+      "cardId": 33,
+      "printingId": "onr_classic_029_ms-todon",
+      "sourceSetId": "classic",
+      "collectorNumber": "C029",
+      "printedSpecSHA256": "7311a88dd681b557340ec4ec6932ea3c1dc551ab17a35ce6d795427e4edf2e6e",
+      "title": {
+        "de": "MS-todon",
+        "en": "MS-todon"
+      },
+      "family": "icebreaker",
+      "consoleKind": "sentry",
+      "header": {
+        "installCost": 4,
+        "memoryCost": 1,
+        "strengthModel": {
+          "kind": "fixed",
+          "value": 2
+        }
+      },
+      "artwork": {
+        "file": "art/onr_classic_029_ms-todon.png",
+        "sha256": "0c1b2dd9a5382d1c2e437f35282f9b8c2ae5ba22b48f646a37cc18387b9a6df4"
+      },
+      "de": {
+        "file": "generated-runner-programs/onr_classic_029_ms-todon-de-adda8c5edd1207b7.png",
+        "sha256": "adda8c5edd1207b751668742a7c48cf129fe4c8f45730d93050b66e79803bf18",
+        "layout": {
+          "ruleFont": 33,
+          "titleFont": 57,
+          "typeFont": 27.5,
+          "bottom": 972.82,
+          "limit": 977,
+          "lineCount": 7
+        }
+      },
+      "en": {
+        "file": "generated-runner-programs/onr_classic_029_ms-todon-en-68ba24b1247f4d70.png",
+        "sha256": "68ba24b1247f4d70ba0901d9ff2b33a72943f78a20a6e1241a5daa49374f4460",
+        "layout": {
+          "ruleFont": 33,
+          "titleFont": 57,
+          "typeFont": 29,
+          "bottom": 972.82,
+          "limit": 977,
+          "lineCount": 7
+        }
+      }
+    },
+    {
+      "cardId": 34,
+      "printingId": "onr_classic_030_psychic-friend",
+      "sourceSetId": "classic",
+      "collectorNumber": "C030",
+      "printedSpecSHA256": "27b0471e2cf979a50f209e20e7267be00f07b844397ba0b6877ee579e4f305ee",
+      "title": {
+        "de": "Gedankenfreund",
+        "en": "Psychic Friend"
+      },
+      "family": "icebreaker",
+      "consoleKind": "decoder",
+      "header": {
+        "installCost": 2,
+        "memoryCost": 1,
+        "strengthModel": {
+          "kind": "fixed",
+          "value": 1
+        }
+      },
+      "artwork": {
+        "file": "art/onr_classic_030_psychic-friend.png",
+        "sha256": "0b0d7a6f202f214a72da27f208fe5dd7ebe1d55b57e19c1e7ae73d5dedc3b1f6"
+      },
+      "de": {
+        "file": "generated-runner-programs/onr_classic_030_psychic-friend-de-efda056abad00132.png",
+        "sha256": "efda056abad001325298ec2b2e6c7e6e81dfdadb080ddf31b9b236d80db69561",
+        "layout": {
+          "ruleFont": 36,
+          "titleFont": 57,
+          "typeFont": 33,
+          "bottom": 807.7599999999999,
+          "limit": 977,
+          "lineCount": 3
+        }
+      },
+      "en": {
+        "file": "generated-runner-programs/onr_classic_030_psychic-friend-en-535cb65a4741a266.png",
+        "sha256": "535cb65a4741a266377f4e4a87c255e3c0bf458c4d142559a81154e8cfe6daeb",
+        "layout": {
+          "ruleFont": 36,
+          "titleFont": 57,
+          "typeFont": 33,
+          "bottom": 763.4799999999999,
+          "limit": 977,
+          "lineCount": 2
+        }
+      }
+    },
+    {
+      "cardId": 35,
+      "printingId": "onr_classic_031_rent-i-con",
+      "sourceSetId": "classic",
+      "collectorNumber": "C031",
+      "printedSpecSHA256": "4ea43e8bb3d71e7698a9ebfb60532ec84b2609273c5b9d342c0da63c9ec8f244",
+      "title": {
+        "de": "Miet-Ikone",
+        "en": "Rent-I-Con"
+      },
+      "family": "icebreaker",
+      "consoleKind": "universal",
+      "header": {
+        "installCost": 3,
+        "memoryCost": 2,
+        "strengthModel": {
+          "kind": "fixed",
+          "value": 2
+        }
+      },
+      "artwork": {
+        "file": "art/onr_classic_031_rent-i-con.png",
+        "sha256": "bbc649fca33a903dcec1092531468640c8d2af14bb9ba88c8e6ed82395f5df42"
+      },
+      "de": {
+        "file": "generated-runner-programs/onr_classic_031_rent-i-con-de-cd58440498864b10.png",
+        "sha256": "cd58440498864b1041aeb15daf9dc635e17e5d6b5d4d44350b8376f4f1a0a39a",
+        "layout": {
+          "ruleFont": 36,
+          "titleFont": 57,
+          "typeFont": 33,
+          "bottom": 852.0399999999998,
+          "limit": 977,
+          "lineCount": 4
+        }
+      },
+      "en": {
+        "file": "generated-runner-programs/onr_classic_031_rent-i-con-en-42e453f60aea702a.png",
+        "sha256": "42e453f60aea702aefed62a48f50b2f779b2ec3ab5c8cf1b82e1a706c8378f83",
+        "layout": {
+          "ruleFont": 36,
+          "titleFont": 57,
+          "typeFont": 33,
+          "bottom": 807.7599999999999,
+          "limit": 977,
+          "lineCount": 3
+        }
+      }
+    },
+    {
+      "cardId": 36,
+      "printingId": "onr_classic_032_schematics-search-engine",
+      "sourceSetId": "classic",
+      "collectorNumber": "C032",
+      "printedSpecSHA256": "57f31bbc7b5c950687c23ee6e205523721ebbc9b7655f537d5bdf56c33ae63ab",
+      "title": {
+        "de": "Bauplan-Suchmaschine",
+        "en": "Schematics Search Engine"
+      },
+      "family": "program",
+      "consoleKind": "program",
+      "header": {
+        "installCost": 2,
+        "memoryCost": 1,
+        "strengthModel": {
+          "kind": "not_applicable"
+        }
+      },
+      "artwork": {
+        "file": "art/onr_classic_032_schematics-search-engine.png",
+        "sha256": "d83bfd0896c2885be4f15dc45333f57ac59c5c2e774f89f870e5445089685832"
+      },
+      "de": {
+        "file": "generated-runner-programs/onr_classic_032_schematics-search-engine-de-c2c8866d8b07e05a.png",
+        "sha256": "c2c8866d8b07e05afa9c784c51f58d6eb6426480933072c481158057290ad859",
+        "layout": {
+          "ruleFont": 36,
+          "titleFont": 52,
+          "typeFont": 33,
+          "bottom": 791.1999999999999,
+          "limit": 977,
+          "lineCount": 3
+        }
+      },
+      "en": {
+        "file": "generated-runner-programs/onr_classic_032_schematics-search-engine-en-a8d648c89f070e49.png",
+        "sha256": "a8d648c89f070e4966e5b09197491e159bf9c5fdad63421d77c71ee9547531f7",
+        "layout": {
+          "ruleFont": 36,
+          "titleFont": 47,
+          "typeFont": 33,
+          "bottom": 791.1999999999999,
+          "limit": 977,
+          "lineCount": 3
+        }
+      }
+    },
+    {
+      "cardId": 37,
+      "printingId": "onr_classic_033_superglue",
+      "sourceSetId": "classic",
+      "collectorNumber": "C033",
+      "printedSpecSHA256": "193782a8c662c0c6eff2fc2a78e69dee4a7c2deb1d484cc1eeb156f9f56bf37c",
+      "title": {
+        "de": "Sekundenkleber",
+        "en": "Superglue"
+      },
+      "family": "program",
+      "consoleKind": "program",
+      "header": {
+        "installCost": 2,
+        "memoryCost": 1,
+        "strengthModel": {
+          "kind": "not_applicable"
+        }
+      },
+      "artwork": {
+        "file": "art/onr_classic_033_superglue.png",
+        "sha256": "62c2fcdd6b66213e9241411af0e59c870f9670067a8e9efd89023fcc0017d00c"
+      },
+      "de": {
+        "file": "generated-runner-programs/onr_classic_033_superglue-de-ae4f87acbaf4206d.png",
+        "sha256": "ae4f87acbaf4206da28d1c9d8560033b5eba17f06db0905999c16e41ff2d9f54",
+        "layout": {
+          "ruleFont": 36,
+          "titleFont": 57,
+          "typeFont": 33,
+          "bottom": 791.1999999999999,
+          "limit": 977,
+          "lineCount": 3
+        }
+      },
+      "en": {
+        "file": "generated-runner-programs/onr_classic_033_superglue-en-6b5adc3236798c6e.png",
+        "sha256": "6b5adc3236798c6e3aebf0556ef3aa17c3f4093aa2a1987f18209dafb57a3129",
+        "layout": {
+          "ruleFont": 36,
+          "titleFont": 57,
+          "typeFont": 33,
+          "bottom": 791.1999999999999,
+          "limit": 977,
+          "lineCount": 3
+        }
+      }
+    }
+  ]
+}

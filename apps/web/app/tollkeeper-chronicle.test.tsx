@@ -19,6 +19,7 @@ import {
 import de from "../messages/de.json";
 import en from "../messages/en.json";
 import fr from "../messages/fr.json";
+import { accessibleCreditMarkup } from "../test-utils/credit-markup";
 
 const messages = { de, en, fr };
 
@@ -102,7 +103,7 @@ it.each(["de", "en", "fr"] as const)(
             />
           </IntlProvider>,
         );
-        const renderedText = html.replace(/<[^>]*>/g, "");
+        const renderedText = accessibleCreditMarkup(html).replace(/<[^>]*>/g, "");
         expect(renderedText).toContain(source);
         for (const outcome of expected) expect(renderedText).toContain(outcome);
         expect(renderedText).not.toMatch(

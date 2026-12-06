@@ -26,22 +26,50 @@ export const cardSpec = {
   text: {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
-      "[2]: Break a subroutine of the type last chosen for Morphing Tool. [1]: +1 strength. [1], A: Choose whether Morphing Tool breaks code gates, sentries, or walls. When you install Morphing Tool, choose whether it breaks code gates, sentries, or walls.",
+      "[2]: Break a subroutine of the last ICE type chosen for Morphing Tool.\n\n[1]: +1 strength.\n\n[1], A: Choose code gates, sentries, or walls.\n\nWhen you install Morphing Tool, choose one of those types.",
     capabilityText: [
       {
-        capabilityKey: selectBreakerSubtype,
-        actionLabel: "Breaker-Subtype wählen",
+        capabilityKey: capabilityKey("select_breaker_subtype"),
+        actionLabel: "Choose the ICE type",
       },
       {
-        capabilityKey: changeBreakerSubtype,
-        actionLabel: "Breaker-Subtype ändern",
+        capabilityKey: capabilityKey("change_breaker_subtype"),
+        actionLabel: "Change the ICE type",
       },
       {
-        capabilityKey: breakSelectedSubtype,
-        actionLabel: "Subroutine des gewählten Subtyps brechen",
+        capabilityKey: capabilityKey("break_selected_subtype"),
+        actionLabel: "Break a subroutine of the chosen type",
       },
-      { capabilityKey: increaseStrength, actionLabel: "+1 Stärke" },
+      {
+        capabilityKey: capabilityKey("increase_strength"),
+        actionLabel: "+1 strength",
+      },
     ],
+    localizations: {
+      de: {
+        title: "Wandelwerkzeug",
+        rulesText:
+          "[2]: Breche eine Subroutine des zuletzt gewählten ICE-Typs.\n\n[1]: +1 Stärke.\n\n[1], A: Wähle Code Gate, Sentry oder Wall.\n\nWähle auch beim Installieren einen dieser ICE-Typen.",
+        capabilityText: [
+          {
+            capabilityKey: capabilityKey("select_breaker_subtype"),
+            actionLabel: "ICE-Typ wählen",
+          },
+          {
+            capabilityKey: capabilityKey("change_breaker_subtype"),
+            actionLabel: "ICE-Typ ändern",
+          },
+          {
+            capabilityKey: capabilityKey("break_selected_subtype"),
+            actionLabel: "Subroutine des gewählten ICE-Typs brechen",
+          },
+          {
+            capabilityKey: capabilityKey("increase_strength"),
+            actionLabel: "+1 Stärke",
+          },
+        ],
+      },
+    },
   },
   rules: {
     schemaVersion: "card-rules-v1",

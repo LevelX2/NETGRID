@@ -25,7 +25,6 @@ export type CardEffectFamilyRuntime = {
     kind?: "standard" | "temporary_grant",
   ) => CardEffectCreditGainResult;
   creditsForSide: (state: GameState, side: Side) => number;
-  loseCredits: (state: GameState, side: Side, amount: number) => void;
   spendCreditsIfAvailable: (
     state: GameState,
     side: Side,

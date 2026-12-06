@@ -11,7 +11,7 @@ export const cardSpec = {
   text: {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
-      "You lose the following ability as soon as you rez or install any card. A: Gain [2].",
+      "You lose the following ability as soon as you rez or install any card.\n\nA: Gain [2].",
     localizations: {
       de: {
         title: "Betriebsausflug",

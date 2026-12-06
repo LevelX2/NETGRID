@@ -19,6 +19,7 @@ import {
 import de from "../../messages/de.json";
 import en from "../../messages/en.json";
 import fr from "../../messages/fr.json";
+import { accessibleCreditMarkup } from "../../test-utils/credit-markup";
 
 const messages = { de, en, fr };
 
@@ -70,14 +71,14 @@ it.each(["de", "en", "fr"] as const)(
         }),
       );
       expect(html).toContain(title);
-      expect(html).toMatch(
+      expect(accessibleCreditMarkup(html)).toMatch(
         locale === "de"
           ? /2 Credits verloren/
           : locale === "en"
             ? /lost 2 credits/
             : /2 crédits perdus/,
       );
-      expect(html).toMatch(
+      expect(accessibleCreditMarkup(html)).toMatch(
         locale === "de"
           ? /2 Credits erhalten/
           : locale === "en"

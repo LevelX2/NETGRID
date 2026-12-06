@@ -17,6 +17,19 @@ export function applyPublicRunStartAndAccessContext(
     "v1915InstalledAccessBonus" | "runnerHqAccessBonus"
   >,
 ): void {
+  const p = legalAction.payload;
+  if (p?.creditAccessReplacementChoiceOpened === true || p?.creditAccessReplacementDeclined === true ||
+      (p?.accessReplacement === "optional_runner_gain_credits" && p.accessSkipped === true)) {
+    const serverLabel = publicServerLabel(state, p.serverId);
+    if (!isCardDefinitionId(p.sourceDefinitionId) || typeof p.serverId !== "string" || !serverLabel)
+      throw Error("public_credit_access_replacement_unbound");
+    context.sourceDefinitionId = p.sourceDefinitionId;
+    context.serverId = p.serverId;
+    context.serverLabel = serverLabel;
+    for (const key of ["creditAccessReplacementChoiceOpened", "creditAccessReplacementAmount",
+      "creditAccessReplacementDeclined", "accessReplacement", "accessSkipped", "gainedCredits"])
+      if (["number", "boolean", "string"].includes(typeof p[key])) context[key] = p[key];
+  }
   if (
     legalAction.type === "access_card" &&
     cardId &&
@@ -81,6 +94,9 @@ export function applyPublicRunStartAndAccessContext(
     "runStartExposePaid",
     "runStartExposeSourceDefinitionId",
     "runStartExposeCreditsPaid",
+    "runStartExposeCreditCost",
+    "runStartExposeMinTargets",
+    "runStartExposeMaxTargets",
     "accessIndex",
     "serverCardsAccessed",
     "serverCardsTotal",
@@ -182,6 +198,36 @@ export function applyPublicRunContinuationContext(
 ): void {
   const payload = legalAction.payload;
   const rootChoice = state.pendingChoice;
+  if (
+    rootChoice?.source === "successful_run.tag_toll" &&
+    rootChoice.stateVersion === state.stateVersion
+  ) {
+    const metadata = rootChoice.options[0]?.metadata;
+    if (
+      !isCardDefinitionId(rootChoice.sourceCardDefinitionId) ||
+      typeof metadata?.creditCost !== "number" ||
+      typeof metadata.amount !== "number" ||
+      typeof metadata.targetServerId !== "string"
+    )
+      throw Error("public_tag_toll_source_missing");
+    context.tagTollOpenedDefinitionId = rootChoice.sourceCardDefinitionId;
+    context.tagTollOpenedServerId = metadata.targetServerId;
+    context.tagTollCreditCost = metadata.creditCost;
+    context.tagTollTagAmount = metadata.amount;
+  }
+  if (typeof payload?.tagTollStatus === "string") {
+    if (!isCardDefinitionId(payload.tagTollSourceDefinitionId))
+      throw Error("public_tag_toll_result_source_missing");
+    for (const key of [
+      "tagTollStatus",
+      "tagTollSourceDefinitionId",
+      "tagTollServerId",
+      "tagTollCreditsPaid",
+      "tagTollTagsRequested",
+      "tagTollTagsAdded",
+    ])
+      if (payload[key] !== undefined) context[key] = payload[key];
+  }
   if (
     rootChoice?.source === "successful_run.corp_root_to_hq" &&
     rootChoice.stateVersion === state.stateVersion

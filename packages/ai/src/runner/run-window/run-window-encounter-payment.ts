@@ -10,6 +10,7 @@ import type {
   VisibleCard,
 } from "@netgrid/shared";
 import { planningCardByDefinitionId } from "@netgrid/cards/planning";
+import { getStructuredBreakerProfileForCard } from "../../breaker-ontology-consumer";
 import { nonNegativeActionCreditCost } from "../../runtime/action-cost";
 import { runnerRunStrengthPumpSavingsForAction } from "./run-window-strength-preparation";
 import {
@@ -659,9 +660,29 @@ function runStrengthPreparation(input: AiDecisionInput, action: LegalAction) {
   return { source, breaker, amount: boost.amount };
 }
 
-/** Equivalent complete current encounters are compared only after admission and
- * preservation of the same root risk contract. Carrying strength requires the
- * existing whole-path economics rather than a current-encounter shortcut. */
+/** Coverage is a retained rig capability, not a guess about the next hidden ICE. */
+export function encounterPaymentLosesUnknownIceCoverage(
+  input: AiDecisionInput,
+  payment: CompleteEncounterPayment,
+): boolean {
+  if (!currentRunRemainingIce(input).some((ice) => !ice.known || !ice.rezzed))
+    return false;
+  const coverage = (rig: readonly VisibleCard[]) =>
+    new Set(rig.flatMap((card) => {
+      if (!card.known || card.maintenance === true) return [];
+      const kinds =
+        getStructuredBreakerProfileForCard(card.definitionId)?.coverage ?? [];
+      return kinds.includes("universal")
+        ? ["wall", "code_gate", "sentry", "ap", "trace"]
+        : kinds;
+    }));
+  const before = coverage(input.playerView.own.rig ?? []);
+  const after = coverage(payment.rig);
+  return [...before].some(kind => !after.has(kind));
+}
+
+/** Equivalent complete encounters are compared after admission and preservation
+ * of the same root risk contract. Carrying strength needs whole-path economics. */
 export function completeCurrentEncounterEconomics(
   input: AiDecisionInput,
   payment: NonNullable<ReturnType<typeof completeEncounterBreakerPayment>>,

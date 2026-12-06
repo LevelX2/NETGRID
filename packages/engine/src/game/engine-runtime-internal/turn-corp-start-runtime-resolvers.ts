@@ -1,3 +1,5 @@
+import { CORP_BASE_TURN_ACTIONS } from "../turn/corp-future-action-budget";
+import { loseCorpCreditsFromCard } from "../economy/credit-loss";
 import type { RandomPurpose } from "@netgrid/shared";
 import {
   type CardDefinitionId,
@@ -394,11 +396,12 @@ export function createTurnCorpStartRuntimeResolvers(
   ): void {
     expireTurnBoundExtraActionGrants(state);
     state.turnSerial = currentTurnSerial(state) + 1;
+    delete state.turnServerRunRestrictions;
     state.activeSide = "corp";
     beginCorpDevelopmentTurn(state);
     state.phase = "corp_draw_phase";
     state.timingPoint = "corp_draw.mandatory_draw";
-    state.corp.clicks = 3;
+    state.corp.clicks = CORP_BASE_TURN_ACTIONS;
     state.runner.clicks = 0;
     deps.clearValuPakProgramInstallFlags(state);
     clearActivityGatedFortRunMarkers(
@@ -793,6 +796,7 @@ export function createTurnCorpStartRuntimeResolvers(
       choiceId: `corp_start_order_${nextStateVersion}`,
       side: "corp",
       source: `corp_start.order:${nextStateVersion}`,
+      presentationKey: "turn_start_order",
       prompt: "Wähle den nächsten Effekt am Beginn deines Zuges.",
       kind: "select_cards",
       options: sourceIds.map((sourceId) => ({
@@ -1033,7 +1037,17 @@ export function createTurnCorpStartRuntimeResolvers(
           Math.floor(counterAmount / start.perCounters) * start.amountPerGroup;
         const creditLoss = Math.min(state.corp.credits, requestedLoss);
         if (creditLoss <= 0) continue;
-        state.corp.credits -= creditLoss;
+        loseCorpCreditsFromCard(
+          state,
+          creditLoss,
+          {
+            kind: "card_effect",
+            controller: "runner",
+            sourceDefinitionId,
+          },
+          undefined,
+          effects,
+        );
         effects?.push(
           links.automaticLoseCreditsEffect(
             `corp.start.virus.${sourceDefinitionId}`,

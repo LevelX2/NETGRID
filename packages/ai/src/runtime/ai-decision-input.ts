@@ -3,7 +3,12 @@ import {
   getPlayerView,
   quoteAgendaPurgeArchivesProtection,
   quoteCorpRestrictedCreditRoute,
+  quoteCorpAgendaInstallRisk,
+  quoteCorpActionRisk,
+  withEngineFactFrame,
 } from "@netgrid/engine";
+import { deferredNormalAdvanceActions } from "../actions/normal-advance-actions";
+import { collectCorpAgendaInstallRiskQuotes } from "./corp-agenda-risk-quote-input";
 import { collectCorpRestrictedCreditInstalledQuotes } from "./corp-restricted-credit-quote-input";
 import {
   type AiDecisionInput,
@@ -38,7 +43,10 @@ import {
   type StrategicIntentState,
 } from "../strategic-intent-state";
 import { getStrategicIntentMemorySnapshot } from "../strategic-intent-memory";
-import { buildAiDecisionInputDto, type AiDecisionChronicle } from "../input-dto";
+import {
+  buildAiDecisionInputDto,
+  type AiDecisionChronicle,
+} from "../input-dto";
 import {
   strategicIntentRevalidationFromCurrentPublicEvents,
   strategicIntentRevalidationPublicEventFacts,
@@ -120,6 +128,12 @@ export function aiDecisionEventTail(
 }
 
 export function buildAiDecisionInput(
+  ...args: Parameters<typeof buildAiDecisionInputInFrame>
+): AiDecisionInputWithDeckCapabilities {
+  return withEngineFactFrame(() => buildAiDecisionInputInFrame(...args));
+}
+
+function buildAiDecisionInputInFrame(
   state: GameState,
   side: Side,
   options: {
@@ -148,7 +162,12 @@ export function buildAiDecisionInput(
   );
   if (options.chronicle)
     playerView.publicEvents = options.chronicle.project(state, side);
-  const legalActions = playerView.legalActions;
+  playerView.legalActions = deferredNormalAdvanceActions(playerView.legalActions);
+  const legalActions = collectCorpAgendaInstallRiskQuotes(playerView, {
+    action: (action) => quoteCorpActionRisk(state, action, { includeAgendaContinuations: true }),
+    agenda: (action) => quoteCorpAgendaInstallRisk(state, action),
+  });
+  playerView.legalActions = legalActions;
   if (side === "corp" && playerView.pendingChoice) {
     const choice = playerView.pendingChoice;
     const resolution = legalActions.find(

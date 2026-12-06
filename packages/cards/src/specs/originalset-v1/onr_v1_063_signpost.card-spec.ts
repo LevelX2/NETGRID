@@ -17,9 +17,24 @@ export const cardSpec = {
         capabilityKey: capabilityKey(
           "abilities_activated_trace_post_bid_link_window_increase_trace_link",
         ),
-        actionLabel: "Signpost: +2 Link",
+        actionLabel: "+2 link",
       },
     ],
+    localizations: {
+      de: {
+        title: "Wegweiser",
+        rulesText:
+          "[1]: +2 Link. Nur einmal pro Trace-Versuch, nachdem du und die Korp eure Ausgaben aufgedeckt habt.",
+        capabilityText: [
+          {
+            capabilityKey: capabilityKey(
+              "abilities_activated_trace_post_bid_link_window_increase_trace_link",
+            ),
+            actionLabel: "+2 Link",
+          },
+        ],
+      },
+    },
   },
   rules: {
     schemaVersion: "card-rules-v1",

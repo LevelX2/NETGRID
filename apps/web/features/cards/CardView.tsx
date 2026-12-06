@@ -73,6 +73,7 @@ import {
   AdditionalIceEndRunBadges,
   additionalIceEndRunBadgesForCard,
 } from "./AdditionalIceEndRunBadges";
+import { useCardTurnStartOrderSettings } from "../actions/TurnStartOrderPreferences";
 import { useCardTooltipHover } from "./useCardTooltipHover";
 import { useCatalogCardPresentations } from "../catalog/catalog-card-presentations";
 import {
@@ -217,7 +218,11 @@ export function CardView({
   const [tooltipPinnedVisible, setTooltipPinnedVisible] = useState(false);
   const [cardImageUnavailable, setCardImageUnavailable] = useState(false);
   const [tooltipImageUnavailable, setTooltipImageUnavailable] = useState(false);
-  const hasCardActions = actions.length > 0;
+  const turnStartOrderSettings = useCardTurnStartOrderSettings(card);
+  const hasPreferenceMenu = Boolean(
+    turnStartOrderSettings && !preview && !forceCardBack && !inactiveZone,
+  );
+  const hasCardActions = actions.length > 0 || hasPreferenceMenu;
   const playableHandHighlight =
     highlightPlayableHandCard &&
     card.known &&
@@ -232,7 +237,8 @@ export function CardView({
           action.type === "play_event" ||
           action.type === "play_operation"),
     );
-  const showCardActions = selected && hasCardActions && Boolean(onAction);
+  const showCardActions =
+    selected && hasCardActions && (Boolean(onAction) || hasPreferenceMenu);
   const typeClass = card.known && card.type ? ` ${card.type}` : "";
   const tooltipTypeClass =
     card.known && card.type ? ` cardTooltipType-${card.type}` : "";
@@ -1329,6 +1335,7 @@ export function CardView({
       ) : null}
       {showCardActions ? (
         <CardActionsPopover
+          card={card}
           actions={actions}
           anchorRef={cardRef}
           disabled={actionDisabled}

@@ -52,6 +52,14 @@ export function readCorpCentralAgendaExposure(
     : undefined;
 }
 
+/** Complete own inventory, without any R&D order information. */
+export function readCorpCentralAgendaPointTotal(
+  input: AiDecisionInput,
+  serverId: CorpCentralDefenseServerId,
+): number | undefined {
+  return centralInventory(input)?.[serverId].agendaPointValue;
+}
+
 export function readCorpCurrentCentralAgendaExposure(
   input: AiDecisionInput,
   serverId: CorpCentralDefenseServerId,

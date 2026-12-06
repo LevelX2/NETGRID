@@ -19,9 +19,13 @@ export function corpScorePriorityClass(
   ) {
     return "P2";
   }
+  if (signal.safekeeping) return "P4";
   if (
     signal.sameTurnCloseout ||
     signal.deadlinePressure ||
+    (signal.agendaWindowComparison?.knowledge === "known" &&
+      signal.agendaWindowComparison.disposition ===
+        "improves_access_exposure") ||
     (signal.terminalScore && signal.feasible)
   )
     return "P3";

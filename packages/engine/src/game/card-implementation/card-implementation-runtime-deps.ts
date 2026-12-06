@@ -1,3 +1,4 @@
+import { cloneGameStateForAction } from "../apply-action-state";
 import type { CardDefinitionId, CardInstanceId } from "@netgrid/shared";
 import { corpGeneralCreditAvailability } from "../payment/corp-general-credit-availability";
 import {
@@ -56,6 +57,7 @@ export function createGameCardImplementationRuntimeDeps(
   assertRequiredHostGroups(host);
 
   const result: CardImplementationRuntimeDependencies = {
+    cloneStateForQuote: cloneGameStateForAction,
     canStartCorpHandArchiveAbility,
     startCorpHandArchiveAbility,
     corpGeneralCreditAvailability,
@@ -151,6 +153,12 @@ export function createGameCardImplementationRuntimeDeps(
     shuffleSourceIntoCorpRd: host.callbacks.shuffleSourceIntoCorpRd,
     trashCorpInstalledCardsInSourceServer:
       host.callbacks.trashCorpInstalledCardsInSourceServer,
+    ...(host.callbacks.resolveInstalledCostCleanup
+      ? {
+          resolveInstalledCostCleanup:
+            host.callbacks.resolveInstalledCostCleanup,
+        }
+      : {}),
     trashCorpInstalledCardToArchives:
       host.callbacks.trashCorpInstalledCardToArchives,
     gainRunnerEventAgendaPoint: (

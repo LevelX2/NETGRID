@@ -360,6 +360,7 @@ describe("run access transition", () => {
         successful: true,
         successfulRunAccessReplacement: "corp_lose_credits",
         successfulRunCreditLoss: 5,
+        successfulRunSourceDefinitionId: 296,
         successfulRunRunnerCreditGain: 10,
         successfulRunRunnerTagGain: 1,
       } as unknown as NonNullable<GameState["run"]>,

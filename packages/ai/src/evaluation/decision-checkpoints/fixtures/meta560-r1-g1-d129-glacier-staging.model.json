@@ -1,0 +1,2492 @@
+{
+  "testModel": {
+    "kind": "controlled_current_rules_position",
+    "purpose": "Glacier staging with its real mandatory agenda-point budget",
+    "assumptions": {
+      "activeSide": "corp",
+      "turnSerial": 20,
+      "corpDevelopmentTurnSerial": 20,
+      "basicAdvancesThisCorpTurn": 0,
+      "installedIceThisTurn": false,
+      "installedIceLastTurn": true,
+      "currentRunnerSuccessfulForts": null,
+      "previousRunnerSuccessfulForts": [],
+      "installedSinceCorpTurnStart": "All currently installed Corp cards"
+    },
+    "replayScope": "Native continuations from this controlled position, without historical prefix, stored quotes or runtime plans"
+  },
+  "actorContext": {
+    "side": "corp",
+    "difficulty": "hard",
+    "profileId": "corp-ai-v0.9-hard",
+    "ownDeckSnapshot": {
+      "deckSnapshotId": "standard_standard_corp_dr_dreffs_letzte_visite_1.3.0",
+      "sourceDeckId": "standard_corp_dr_dreffs_letzte_visite",
+      "deckVersion": "1",
+      "name": "Dr. Dreffs letzte Visite",
+      "side": "corp",
+      "identityCardId": 3,
+      "cardPoolSnapshotId": "card-snapshot-0.8",
+      "cardPoolVersion": "private-local-onr-v1-plus-classic-proteus-playtest",
+      "formatProfileId": "netgrid_private_local_classic_proteus_playtest_v1",
+      "formatProfileVersion": "1.0.0",
+      "rulesBaselineId": "rules-baseline-mvp-0.1",
+      "immutable": true,
+      "cards": [
+        {
+          "cardId": 5,
+          "quantity": 1
+        },
+        {
+          "cardId": 15,
+          "quantity": 2
+        },
+        {
+          "cardId": 21,
+          "quantity": 1
+        },
+        {
+          "cardId": 22,
+          "quantity": 1
+        },
+        {
+          "cardId": 66,
+          "quantity": 3
+        },
+        {
+          "cardId": 73,
+          "quantity": 1
+        },
+        {
+          "cardId": 76,
+          "quantity": 1
+        },
+        {
+          "cardId": 87,
+          "quantity": 2
+        },
+        {
+          "cardId": 99,
+          "quantity": 1
+        },
+        {
+          "cardId": 411,
+          "quantity": 2
+        },
+        {
+          "cardId": 417,
+          "quantity": 2
+        },
+        {
+          "cardId": 449,
+          "quantity": 1
+        },
+        {
+          "cardId": 450,
+          "quantity": 2
+        },
+        {
+          "cardId": 459,
+          "quantity": 2
+        },
+        {
+          "cardId": 480,
+          "quantity": 2
+        },
+        {
+          "cardId": 491,
+          "quantity": 2
+        },
+        {
+          "cardId": 492,
+          "quantity": 2
+        },
+        {
+          "cardId": 493,
+          "quantity": 3
+        },
+        {
+          "cardId": 502,
+          "quantity": 3
+        },
+        {
+          "cardId": 521,
+          "quantity": 3
+        },
+        {
+          "cardId": 529,
+          "quantity": 1
+        },
+        {
+          "cardId": 567,
+          "quantity": 2
+        },
+        {
+          "cardId": 569,
+          "quantity": 1
+        },
+        {
+          "cardId": 570,
+          "quantity": 3
+        },
+        {
+          "cardId": 578,
+          "quantity": 1
+        }
+      ],
+      "validation": {
+        "ok": true,
+        "errors": [],
+        "warnings": [],
+        "issues": [],
+        "totalCards": 45,
+        "agendaPoints": 20,
+        "influenceSpent": 0
+      },
+      "publicMetadata": {
+        "side": "corp",
+        "identityCardId": 3,
+        "deckName": "Dr. Dreffs letzte Visite",
+        "cardPoolSnapshotId": "card-snapshot-0.8",
+        "cardPoolVersion": "private-local-onr-v1-plus-classic-proteus-playtest",
+        "formatProfileId": "netgrid_private_local_classic_proteus_playtest_v1",
+        "formatProfileVersion": "1.0.0",
+        "deckHash": "fnv1a:c3272895"
+      },
+      "deckHash": "fnv1a:c3272895"
+    }
+  },
+  "state": {
+    "matchId": "match_3defa0084c21bb65",
+    "baseline": {
+      "rulesVersion": "26.03",
+      "cardTextSource": "manual",
+      "cardTextSnapshotId": "mvp-0.99-demo",
+      "engineSchemaVersion": "0.99.0",
+      "cardImplementationVersion": "0.99.0",
+      "deviationRegistryVersion": "0.99.0",
+      "playerViewSchemaVersion": "0.99.0",
+      "multiplayerSchemaVersion": "0.99.0",
+      "aiControllerSchemaVersion": "0.99.0",
+      "simulationSchemaVersion": "0.99.0"
+    },
+    "traceRulesProfile": "modern_open",
+    "stateVersion": 128,
+    "seed": "meta-ten-20261025-560-r1-001",
+    "randomCounter": 154,
+    "randomDrawRecords": [
+      {
+        "counter": 0,
+        "purpose": [1],
+        "value": 0.7821282068101514
+      },
+      {
+        "counter": 1,
+        "purpose": [1],
+        "value": 0.08116607941477849
+      },
+      {
+        "counter": 2,
+        "purpose": [1],
+        "value": 0.3564414519432615
+      },
+      {
+        "counter": 3,
+        "purpose": [1],
+        "value": 0.23125330909103048
+      },
+      {
+        "counter": 4,
+        "purpose": [1],
+        "value": 0.4424723354272939
+      },
+      {
+        "counter": 5,
+        "purpose": [1],
+        "value": 0.6419581947710379
+      },
+      {
+        "counter": 6,
+        "purpose": [1],
+        "value": 0.5139106737433362
+      },
+      {
+        "counter": 7,
+        "purpose": [1],
+        "value": 0.8000309593116699
+      },
+      {
+        "counter": 8,
+        "purpose": [1],
+        "value": 0.7362079664435123
+      },
+      {
+        "counter": 9,
+        "purpose": [1],
+        "value": 0.8106590752939591
+      },
+      {
+        "counter": 10,
+        "purpose": [1],
+        "value": 0.4597436210823107
+      },
+      {
+        "counter": 11,
+        "purpose": [1],
+        "value": 0.12841613953902464
+      },
+      {
+        "counter": 12,
+        "purpose": [1],
+        "value": 0.9445047171336616
+      },
+      {
+        "counter": 13,
+        "purpose": [1],
+        "value": 0.5720248240517186
+      },
+      {
+        "counter": 14,
+        "purpose": [1],
+        "value": 0.7298335467930454
+      },
+      {
+        "counter": 15,
+        "purpose": [1],
+        "value": 0.49387485347978133
+      },
+      {
+        "counter": 16,
+        "purpose": [1],
+        "value": 0.015937655945514217
+      },
+      {
+        "counter": 17,
+        "purpose": [1],
+        "value": 0.495392866067343
+      },
+      {
+        "counter": 18,
+        "purpose": [1],
+        "value": 0.05928474502137293
+      },
+      {
+        "counter": 19,
+        "purpose": [1],
+        "value": 0.737993681372914
+      },
+      {
+        "counter": 20,
+        "purpose": [1],
+        "value": 0.061015781958734694
+      },
+      {
+        "counter": 21,
+        "purpose": [1],
+        "value": 0.915277892366111
+      },
+      {
+        "counter": 22,
+        "purpose": [1],
+        "value": 0.9203715174403949
+      },
+      {
+        "counter": 23,
+        "purpose": [1],
+        "value": 0.021848712753007704
+      },
+      {
+        "counter": 24,
+        "purpose": [1],
+        "value": 0.0907413241514039
+      },
+      {
+        "counter": 25,
+        "purpose": [1],
+        "value": 0.8963810569960549
+      },
+      {
+        "counter": 26,
+        "purpose": [1],
+        "value": 0.521125140408219
+      },
+      {
+        "counter": 27,
+        "purpose": [1],
+        "value": 0.31771593800830256
+      },
+      {
+        "counter": 28,
+        "purpose": [1],
+        "value": 0.8853746257691814
+      },
+      {
+        "counter": 29,
+        "purpose": [1],
+        "value": 0.2355744298642607
+      },
+      {
+        "counter": 30,
+        "purpose": [1],
+        "value": 0.977247818504831
+      },
+      {
+        "counter": 31,
+        "purpose": [1],
+        "value": 0.3075192059311104
+      },
+      {
+        "counter": 32,
+        "purpose": [1],
+        "value": 0.4991532271284894
+      },
+      {
+        "counter": 33,
+        "purpose": [1],
+        "value": 0.9048524520439287
+      },
+      {
+        "counter": 34,
+        "purpose": [1],
+        "value": 0.6312548577182031
+      },
+      {
+        "counter": 35,
+        "purpose": [1],
+        "value": 0.5921622626171873
+      },
+      {
+        "counter": 36,
+        "purpose": [1],
+        "value": 0.7695967864072438
+      },
+      {
+        "counter": 37,
+        "purpose": [1],
+        "value": 0.4912506573750851
+      },
+      {
+        "counter": 38,
+        "purpose": [1],
+        "value": 0.8965280241555095
+      },
+      {
+        "counter": 39,
+        "purpose": [1],
+        "value": 0.8351528360992501
+      },
+      {
+        "counter": 40,
+        "purpose": [1],
+        "value": 0.33335280659806077
+      },
+      {
+        "counter": 41,
+        "purpose": [1],
+        "value": 0.7579511788078357
+      },
+      {
+        "counter": 42,
+        "purpose": [1],
+        "value": 0.5198500896494429
+      },
+      {
+        "counter": 43,
+        "purpose": [1],
+        "value": 0.9179688760031525
+      },
+      {
+        "counter": 44,
+        "purpose": [2],
+        "value": 0.5835007980439663
+      },
+      {
+        "counter": 45,
+        "purpose": [2],
+        "value": 0.2136125893523928
+      },
+      {
+        "counter": 46,
+        "purpose": [2],
+        "value": 0.322378554410778
+      },
+      {
+        "counter": 47,
+        "purpose": [2],
+        "value": 0.8755121707275585
+      },
+      {
+        "counter": 48,
+        "purpose": [2],
+        "value": 0.7838765530793741
+      },
+      {
+        "counter": 49,
+        "purpose": [2],
+        "value": 0.3362692896465812
+      },
+      {
+        "counter": 50,
+        "purpose": [2],
+        "value": 0.22594456711077693
+      },
+      {
+        "counter": 51,
+        "purpose": [2],
+        "value": 0.6423666351320859
+      },
+      {
+        "counter": 52,
+        "purpose": [2],
+        "value": 0.3127242099461932
+      },
+      {
+        "counter": 53,
+        "purpose": [2],
+        "value": 0.32493223260494786
+      },
+      {
+        "counter": 54,
+        "purpose": [2],
+        "value": 0.22640204473677716
+      },
+      {
+        "counter": 55,
+        "purpose": [2],
+        "value": 0.9548576454600498
+      },
+      {
+        "counter": 56,
+        "purpose": [2],
+        "value": 0.04392221526308526
+      },
+      {
+        "counter": 57,
+        "purpose": [2],
+        "value": 0.3080783785479947
+      },
+      {
+        "counter": 58,
+        "purpose": [2],
+        "value": 0.9439654023160023
+      },
+      {
+        "counter": 59,
+        "purpose": [2],
+        "value": 0.5170102323712757
+      },
+      {
+        "counter": 60,
+        "purpose": [2],
+        "value": 0.6497644711536723
+      },
+      {
+        "counter": 61,
+        "purpose": [2],
+        "value": 0.49699458739573543
+      },
+      {
+        "counter": 62,
+        "purpose": [2],
+        "value": 0.25359973273575653
+      },
+      {
+        "counter": 63,
+        "purpose": [2],
+        "value": 0.0641142762936473
+      },
+      {
+        "counter": 64,
+        "purpose": [2],
+        "value": 0.525652848412592
+      },
+      {
+        "counter": 65,
+        "purpose": [2],
+        "value": 0.43897996236310843
+      },
+      {
+        "counter": 66,
+        "purpose": [2],
+        "value": 0.378825318513621
+      },
+      {
+        "counter": 67,
+        "purpose": [2],
+        "value": 0.7787959451879205
+      },
+      {
+        "counter": 68,
+        "purpose": [2],
+        "value": 0.4806803146762869
+      },
+      {
+        "counter": 69,
+        "purpose": [2],
+        "value": 0.9863938193653717
+      },
+      {
+        "counter": 70,
+        "purpose": [2],
+        "value": 0.6979404395452239
+      },
+      {
+        "counter": 71,
+        "purpose": [2],
+        "value": 0.5472853724094967
+      },
+      {
+        "counter": 72,
+        "purpose": [2],
+        "value": 0.5561443652460786
+      },
+      {
+        "counter": 73,
+        "purpose": [2],
+        "value": 0.12927068623715987
+      },
+      {
+        "counter": 74,
+        "purpose": [2],
+        "value": 0.7358555949392644
+      },
+      {
+        "counter": 75,
+        "purpose": [2],
+        "value": 0.7073952416208035
+      },
+      {
+        "counter": 76,
+        "purpose": [2],
+        "value": 0.8423639663276505
+      },
+      {
+        "counter": 77,
+        "purpose": [2],
+        "value": 0.0883016206011551
+      },
+      {
+        "counter": 78,
+        "purpose": [2],
+        "value": 0.902786362666545
+      },
+      {
+        "counter": 79,
+        "purpose": [2],
+        "value": 0.266753028288231
+      },
+      {
+        "counter": 80,
+        "purpose": [2],
+        "value": 0.8307329827943766
+      },
+      {
+        "counter": 81,
+        "purpose": [2],
+        "value": 0.9518237159270209
+      },
+      {
+        "counter": 82,
+        "purpose": [2],
+        "value": 0.9009957642352276
+      },
+      {
+        "counter": 83,
+        "purpose": [2],
+        "value": 0.7069749895499089
+      },
+      {
+        "counter": 84,
+        "purpose": [2],
+        "value": 0.6706065224193375
+      },
+      {
+        "counter": 85,
+        "purpose": [2],
+        "value": 0.8340781727924845
+      },
+      {
+        "counter": 86,
+        "purpose": [2],
+        "value": 0.82772874805783
+      },
+      {
+        "counter": 87,
+        "purpose": [2],
+        "value": 0.26596717450246854
+      },
+      {
+        "counter": 88,
+        "purpose": [3],
+        "value": 0.9551193665369949
+      },
+      {
+        "counter": 89,
+        "purpose": [3],
+        "value": 0.6792343798287973
+      },
+      {
+        "counter": 90,
+        "purpose": [3],
+        "value": 0.8082227024403258
+      },
+      {
+        "counter": 91,
+        "purpose": [3],
+        "value": 0.28315519417696533
+      },
+      {
+        "counter": 92,
+        "purpose": [3],
+        "value": 0.06821252780172282
+      },
+      {
+        "counter": 93,
+        "purpose": [4],
+        "value": 0.26989354134582577
+      },
+      {
+        "counter": 94,
+        "purpose": [4],
+        "value": 0.15590102905513414
+      },
+      {
+        "counter": 95,
+        "purpose": [4],
+        "value": 0.09529597320269201
+      },
+      {
+        "counter": 96,
+        "purpose": [4],
+        "value": 0.7189316949507761
+      },
+      {
+        "counter": 97,
+        "purpose": [4],
+        "value": 0.8497732731756125
+      },
+      {
+        "counter": 98,
+        "purpose": [5],
+        "value": 0.4572462355251029
+      },
+      {
+        "counter": 99,
+        "purpose": [5],
+        "value": 0.3616341529513988
+      },
+      {
+        "counter": 100,
+        "purpose": [5],
+        "value": 0.95943903522552
+      },
+      {
+        "counter": 101,
+        "purpose": [5],
+        "value": 0.269955962562197
+      },
+      {
+        "counter": 102,
+        "purpose": [5],
+        "value": 0.2134369763195415
+      },
+      {
+        "counter": 103,
+        "purpose": [5],
+        "value": 0.4830810870525647
+      },
+      {
+        "counter": 104,
+        "purpose": [5],
+        "value": 0.43340110362803497
+      },
+      {
+        "counter": 105,
+        "purpose": [5],
+        "value": 0.15281753784208552
+      },
+      {
+        "counter": 106,
+        "purpose": [5],
+        "value": 0.9069003952894007
+      },
+      {
+        "counter": 107,
+        "purpose": [5],
+        "value": 0.5556523668227903
+      },
+      {
+        "counter": 108,
+        "purpose": [5],
+        "value": 0.016259264607103363
+      },
+      {
+        "counter": 109,
+        "purpose": [5],
+        "value": 0.11437695075639343
+      },
+      {
+        "counter": 110,
+        "purpose": [5],
+        "value": 0.2833465479840255
+      },
+      {
+        "counter": 111,
+        "purpose": [5],
+        "value": 0.8023995898773135
+      },
+      {
+        "counter": 112,
+        "purpose": [5],
+        "value": 0.8930298016232788
+      },
+      {
+        "counter": 113,
+        "purpose": [5],
+        "value": 0.8245195819298832
+      },
+      {
+        "counter": 114,
+        "purpose": [5],
+        "value": 0.9412070213571736
+      },
+      {
+        "counter": 115,
+        "purpose": [5],
+        "value": 0.24849168135047173
+      },
+      {
+        "counter": 116,
+        "purpose": [5],
+        "value": 0.8714371605663909
+      },
+      {
+        "counter": 117,
+        "purpose": [5],
+        "value": 0.5728322347784206
+      },
+      {
+        "counter": 118,
+        "purpose": [5],
+        "value": 0.2965371231188496
+      },
+      {
+        "counter": 119,
+        "purpose": [5],
+        "value": 0.913984780574965
+      },
+      {
+        "counter": 120,
+        "purpose": [5],
+        "value": 0.9094858528017988
+      },
+      {
+        "counter": 121,
+        "purpose": [5],
+        "value": 0.7661108793190994
+      },
+      {
+        "counter": 122,
+        "purpose": [5],
+        "value": 0.22726782473057383
+      },
+      {
+        "counter": 123,
+        "purpose": [5],
+        "value": 0.5165745948652006
+      },
+      {
+        "counter": 124,
+        "purpose": [5],
+        "value": 0.6691594773704036
+      },
+      {
+        "counter": 125,
+        "purpose": [5],
+        "value": 0.4727094199315457
+      },
+      {
+        "counter": 126,
+        "purpose": [5],
+        "value": 0.5037317853646296
+      },
+      {
+        "counter": 127,
+        "purpose": [5],
+        "value": 0.16702128668196503
+      },
+      {
+        "counter": 128,
+        "purpose": [5],
+        "value": 0.6806732498237912
+      },
+      {
+        "counter": 129,
+        "purpose": [5],
+        "value": 0.17199323666238675
+      },
+      {
+        "counter": 130,
+        "purpose": [5],
+        "value": 0.9764051193966172
+      },
+      {
+        "counter": 131,
+        "purpose": [5],
+        "value": 0.12994581596129062
+      },
+      {
+        "counter": 132,
+        "purpose": [5],
+        "value": 0.9991990530582553
+      },
+      {
+        "counter": 133,
+        "purpose": [5],
+        "value": 0.4316369537740006
+      },
+      {
+        "counter": 134,
+        "purpose": [5],
+        "value": 0.47101752970804656
+      },
+      {
+        "counter": 135,
+        "purpose": [5],
+        "value": 0.01596460523041665
+      },
+      {
+        "counter": 136,
+        "purpose": [5],
+        "value": 0.5035962203434111
+      },
+      {
+        "counter": 137,
+        "purpose": [5],
+        "value": 0.5023328755807217
+      },
+      {
+        "counter": 138,
+        "purpose": [5],
+        "value": 0.7575214915220407
+      },
+      {
+        "counter": 139,
+        "purpose": [5],
+        "value": 0.5443637713077456
+      },
+      {
+        "counter": 140,
+        "purpose": [5],
+        "value": 0.9835852433314193
+      },
+      {
+        "counter": 141,
+        "purpose": [5],
+        "value": 0.164130115250663
+      },
+      {
+        "counter": 142,
+        "purpose": [7],
+        "value": 0.16729362323257913
+      },
+      {
+        "counter": 143,
+        "purpose": [7],
+        "value": 0.5098691066806904
+      },
+      {
+        "counter": 144,
+        "purpose": [7],
+        "value": 0.6381477523035729
+      },
+      {
+        "counter": 145,
+        "purpose": [7],
+        "value": 0.8090092440921011
+      },
+      {
+        "counter": 146,
+        "purpose": [7],
+        "value": 0.7397668247731338
+      },
+      {
+        "counter": 147,
+        "purpose": [11, 2, ["s", 40, "c31h", ["p", 492, 0]], 1, 0],
+        "value": 0.28661678256136436
+      },
+      {
+        "counter": 148,
+        "purpose": [11, 2, ["s", 40, "c31h", ["p", 492, 1]], 1, 0],
+        "value": 0.2516389479084644
+      },
+      {
+        "counter": 149,
+        "purpose": [10, 53, 0],
+        "value": 0.7341343572562914
+      },
+      {
+        "counter": 150,
+        "purpose": [10, 58, 0],
+        "value": 0.5320516421196837
+      },
+      {
+        "counter": 151,
+        "purpose": [10, 70, 0],
+        "value": 0.816979207301104
+      },
+      {
+        "counter": 152,
+        "purpose": [10, 96, 0],
+        "value": 0.09386935525067919
+      },
+      {
+        "counter": 153,
+        "purpose": [10, 107, 0],
+        "value": 0.6492265380343
+      }
+    ],
+    "aiTurnPlanRandomCounter": 0,
+    "aiTurnPlanRandomDrawRecords": [],
+    "activeSide": "corp",
+    "phase": "corp_action_phase",
+    "timingPoint": "corp_action.main",
+    "corp": {
+      "identity": "cs",
+      "credits": 17,
+      "clicks": 3,
+      "maxHandSize": 5,
+      "badPublicity": 0,
+      "hq": ["c3i", "ceu", "c37x", "c319"],
+      "rd": [
+        "c2u6",
+        "cjh",
+        "c2kt",
+        "c39p",
+        "c3h",
+        "c2ji",
+        "c51",
+        "cev",
+        "cm5",
+        "c3i6",
+        "ch1",
+        "c2jh",
+        "c2yu",
+        "c31r",
+        "c3kl",
+        "c37z",
+        "cet",
+        "c19",
+        "c37y",
+        "c3it",
+        "c2u5",
+        "c3il",
+        "c2s5",
+        "c3i5",
+        "c4t",
+        "c3iv",
+        "c2ku",
+        "c31i"
+      ],
+      "archives": ["c33r", "c31q", "c33q", "c31p", "c3iu", "c33p"],
+      "scoreArea": [],
+      "servers": [
+        {
+          "id": "hq",
+          "kind": "hq",
+          "label": "HQ",
+          "ice": ["c31a", "cgd"],
+          "root": []
+        },
+        {
+          "id": "rd",
+          "kind": "rd",
+          "label": "R&D",
+          "ice": ["c2s6", "c31h", "cji", "c2yt", "c2rx"],
+          "root": []
+        },
+        {
+          "id": "archives",
+          "kind": "archives",
+          "label": "Archives",
+          "ice": [],
+          "root": []
+        }
+      ]
+    },
+    "runner": {
+      "identity": "c3mg",
+      "credits": 10,
+      "clicks": 0,
+      "maxHandSize": 5,
+      "coreDamage": 2,
+      "tags": 0,
+      "memoryUsed": 4,
+      "memoryLimit": 4,
+      "grip": ["c1z7", "c1wq", "c2g2"],
+      "stack": [
+        "c2ep",
+        "c22h",
+        "c2er",
+        "c1wr",
+        "c262",
+        "c1sr",
+        "c1w2",
+        "c2du",
+        "c1z6",
+        "c1wb",
+        "c2dt",
+        "c1n5",
+        "c2ex",
+        "c1sq",
+        "c1w3",
+        "c22i",
+        "c1w1",
+        "c2eh",
+        "c1ex",
+        "c1l5",
+        "c1s1",
+        "c1ru",
+        "c1wa"
+      ],
+      "heap": [
+        "c1u9",
+        "c2g1",
+        "c2ey",
+        "c27d",
+        "c1wp",
+        "c1sp",
+        "c1rm",
+        "c1w9",
+        "c1ea",
+        "c1z5"
+      ],
+      "scoreArea": [],
+      "rig": {
+        "programs": ["c1rl", "c1n6", "c1rt", "c1e9"],
+        "hardware": ["c261"],
+        "resources": ["c2eq", "c2a1", "c2bt", "c2g3"]
+      }
+    },
+    "specialZones": {
+      "setAside": [],
+      "removedFromGame": []
+    },
+    "cardInstances": {
+      "c3mg": {
+        "instanceId": "c3mg",
+        "definitionId": 587,
+        "owner": "runner",
+        "controller": "runner",
+        "zone": {
+          "side": "runner",
+          "zone": "rig"
+        },
+        "faceup": true,
+        "rezzed": true,
+        "advancementCounters": 0,
+        "strengthModifier": 0
+      },
+      "cs": {
+        "instanceId": "cs",
+        "definitionId": 3,
+        "owner": "corp",
+        "controller": "corp",
+        "zone": {
+          "side": "corp",
+          "zone": "scoreArea"
+        },
+        "faceup": true,
+        "rezzed": true,
+        "advancementCounters": 0,
+        "strengthModifier": 0
+      },
+      "c1e9": {
+        "instanceId": "c1e9",
+        "definitionId": 226,
+        "owner": "runner",
+        "controller": "runner",
+        "zone": {
+          "side": "runner",
+          "zone": "rig"
+        },
+        "faceup": true,
+        "rezzed": true,
+        "advancementCounters": 0,
+        "strengthModifier": 0
+      },
+      "c1ea": {
+        "instanceId": "c1ea",
+        "definitionId": 226,
+        "owner": "runner",
+        "controller": "runner",
+        "zone": {
+          "side": "runner",
+          "zone": "heap"
+        },
+        "faceup": true,
+        "rezzed": true,
+        "advancementCounters": 0,
+        "strengthModifier": 0
+      },
+      "c1ex": {
+        "instanceId": "c1ex",
+        "definitionId": 229,
+        "owner": "runner",
+        "controller": "runner",
+        "zone": {
+          "side": "runner",
+          "zone": "stack"
+        },
+        "faceup": true,
+        "rezzed": true,
+        "advancementCounters": 0,
+        "strengthModifier": 0
+      },
+      "c1l5": {
+        "instanceId": "c1l5",
+        "definitionId": 257,
+        "owner": "runner",
+        "controller": "runner",
+        "zone": {
+          "side": "runner",
+          "zone": "stack"
+        },
+        "faceup": true,
+        "rezzed": true,
+        "advancementCounters": 0,
+        "strengthModifier": 0
+      },
+      "c1n5": {
+        "instanceId": "c1n5",
+        "definitionId": 266,
+        "owner": "runner",
+        "controller": "runner",
+        "zone": {
+          "side": "runner",
+          "zone": "stack"
+        },
+        "faceup": true,
+        "rezzed": true,
+        "advancementCounters": 0,
+        "strengthModifier": 0
+      },
+      "c1n6": {
+        "instanceId": "c1n6",
+        "definitionId": 266,
+        "owner": "runner",
+        "controller": "runner",
+        "zone": {
+          "side": "runner",
+          "zone": "rig"
+        },
+        "faceup": true,
+        "rezzed": true,
+        "advancementCounters": 0,
+        "strengthModifier": 0
+      },
+      "c1rl": {
+        "instanceId": "c1rl",
+        "definitionId": 286,
+        "owner": "runner",
+        "controller": "runner",
+        "zone": {
+          "side": "runner",
+          "zone": "rig"
+        },
+        "faceup": true,
+        "rezzed": true,
+        "advancementCounters": 0,
+        "strengthModifier": 0
+      },
+      "c1rm": {
+        "instanceId": "c1rm",
+        "definitionId": 286,
+        "owner": "runner",
+        "controller": "runner",
+        "zone": {
+          "side": "runner",
+          "zone": "heap"
+        },
+        "faceup": true,
+        "rezzed": true,
+        "advancementCounters": 0,
+        "strengthModifier": 0
+      },
+      "c1rt": {
+        "instanceId": "c1rt",
+        "definitionId": 287,
+        "owner": "runner",
+        "controller": "runner",
+        "zone": {
+          "side": "runner",
+          "zone": "rig"
+        },
+        "faceup": true,
+        "rezzed": true,
+        "advancementCounters": 0,
+        "strengthModifier": 0,
+        "counters": {
+          "bit": 2
+        }
+      },
+      "c1ru": {
+        "instanceId": "c1ru",
+        "definitionId": 287,
+        "owner": "runner",
+        "controller": "runner",
+        "zone": {
+          "side": "runner",
+          "zone": "stack"
+        },
+        "faceup": true,
+        "rezzed": true,
+        "advancementCounters": 0,
+        "strengthModifier": 0
+      },
+      "c1s1": {
+        "instanceId": "c1s1",
+        "definitionId": 288,
+        "owner": "runner",
+        "controller": "runner",
+        "zone": {
+          "side": "runner",
+          "zone": "stack"
+        },
+        "faceup": true,
+        "rezzed": true,
+        "advancementCounters": 0,
+        "strengthModifier": 0
+      },
+      "c1sp": {
+        "instanceId": "c1sp",
+        "definitionId": 291,
+        "owner": "runner",
+        "controller": "runner",
+        "zone": {
+          "side": "runner",
+          "zone": "heap"
+        },
+        "faceup": true,
+        "rezzed": true,
+        "advancementCounters": 0,
+        "strengthModifier": 0
+      },
+      "c1sq": {
+        "instanceId": "c1sq",
+        "definitionId": 291,
+        "owner": "runner",
+        "controller": "runner",
+        "zone": {
+          "side": "runner",
+          "zone": "stack"
+        },
+        "faceup": true,
+        "rezzed": true,
+        "advancementCounters": 0,
+        "strengthModifier": 0
+      },
+      "c1sr": {
+        "instanceId": "c1sr",
+        "definitionId": 291,
+        "owner": "runner",
+        "controller": "runner",
+        "zone": {
+          "side": "runner",
+          "zone": "stack"
+        },
+        "faceup": true,
+        "rezzed": true,
+        "advancementCounters": 0,
+        "strengthModifier": 0
+      },
+      "c1u9": {
+        "instanceId": "c1u9",
+        "definitionId": 298,
+        "owner": "runner",
+        "controller": "runner",
+        "zone": {
+          "side": "runner",
+          "zone": "heap"
+        },
+        "faceup": true,
+        "rezzed": true,
+        "advancementCounters": 0,
+        "strengthModifier": 0
+      },
+      "c1w1": {
+        "instanceId": "c1w1",
+        "definitionId": 306,
+        "owner": "runner",
+        "controller": "runner",
+        "zone": {
+          "side": "runner",
+          "zone": "stack"
+        },
+        "faceup": true,
+        "rezzed": true,
+        "advancementCounters": 0,
+        "strengthModifier": 0
+      },
+      "c1w2": {
+        "instanceId": "c1w2",
+        "definitionId": 306,
+        "owner": "runner",
+        "controller": "runner",
+        "zone": {
+          "side": "runner",
+          "zone": "stack"
+        },
+        "faceup": true,
+        "rezzed": true,
+        "advancementCounters": 0,
+        "strengthModifier": 0
+      },
+      "c1w3": {
+        "instanceId": "c1w3",
+        "definitionId": 306,
+        "owner": "runner",
+        "controller": "runner",
+        "zone": {
+          "side": "runner",
+          "zone": "stack"
+        },
+        "faceup": true,
+        "rezzed": true,
+        "advancementCounters": 0,
+        "strengthModifier": 0
+      },
+      "c1w9": {
+        "instanceId": "c1w9",
+        "definitionId": 307,
+        "owner": "runner",
+        "controller": "runner",
+        "zone": {
+          "side": "runner",
+          "zone": "heap"
+        },
+        "faceup": true,
+        "rezzed": true,
+        "advancementCounters": 0,
+        "strengthModifier": 0
+      },
+      "c1wa": {
+        "instanceId": "c1wa",
+        "definitionId": 307,
+        "owner": "runner",
+        "controller": "runner",
+        "zone": {
+          "side": "runner",
+          "zone": "stack"
+        },
+        "faceup": true,
+        "rezzed": true,
+        "advancementCounters": 0,
+        "strengthModifier": 0
+      },
+      "c1wb": {
+        "instanceId": "c1wb",
+        "definitionId": 307,
+        "owner": "runner",
+        "controller": "runner",
+        "zone": {
+          "side": "runner",
+          "zone": "stack"
+        },
+        "faceup": true,
+        "rezzed": true,
+        "advancementCounters": 0,
+        "strengthModifier": 0
+      },
+      "c1wp": {
+        "instanceId": "c1wp",
+        "definitionId": 309,
+        "owner": "runner",
+        "controller": "runner",
+        "zone": {
+          "side": "runner",
+          "zone": "heap"
+        },
+        "faceup": true,
+        "rezzed": true,
+        "advancementCounters": 0,
+        "strengthModifier": 0
+      },
+      "c1wq": {
+        "instanceId": "c1wq",
+        "definitionId": 309,
+        "owner": "runner",
+        "controller": "runner",
+        "zone": {
+          "side": "runner",
+          "zone": "grip"
+        },
+        "faceup": true,
+        "rezzed": true,
+        "advancementCounters": 0,
+        "strengthModifier": 0
+      },
+      "c1wr": {
+        "instanceId": "c1wr",
+        "definitionId": 309,
+        "owner": "runner",
+        "controller": "runner",
+        "zone": {
+          "side": "runner",
+          "zone": "stack"
+        },
+        "faceup": true,
+        "rezzed": true,
+        "advancementCounters": 0,
+        "strengthModifier": 0
+      },
+      "c1z5": {
+        "instanceId": "c1z5",
+        "definitionId": 320,
+        "owner": "runner",
+        "controller": "runner",
+        "zone": {
+          "side": "runner",
+          "zone": "heap"
+        },
+        "faceup": true,
+        "rezzed": true,
+        "advancementCounters": 0,
+        "strengthModifier": 0
+      },
+      "c1z6": {
+        "instanceId": "c1z6",
+        "definitionId": 320,
+        "owner": "runner",
+        "controller": "runner",
+        "zone": {
+          "side": "runner",
+          "zone": "stack"
+        },
+        "faceup": true,
+        "rezzed": true,
+        "advancementCounters": 0,
+        "strengthModifier": 0
+      },
+      "c1z7": {
+        "instanceId": "c1z7",
+        "definitionId": 320,
+        "owner": "runner",
+        "controller": "runner",
+        "zone": {
+          "side": "runner",
+          "zone": "grip"
+        },
+        "faceup": true,
+        "rezzed": true,
+        "advancementCounters": 0,
+        "strengthModifier": 0
+      },
+      "c22h": {
+        "instanceId": "c22h",
+        "definitionId": 335,
+        "owner": "runner",
+        "controller": "runner",
+        "zone": {
+          "side": "runner",
+          "zone": "stack"
+        },
+        "faceup": true,
+        "rezzed": true,
+        "advancementCounters": 0,
+        "strengthModifier": 0
+      },
+      "c22i": {
+        "instanceId": "c22i",
+        "definitionId": 335,
+        "owner": "runner",
+        "controller": "runner",
+        "zone": {
+          "side": "runner",
+          "zone": "stack"
+        },
+        "faceup": true,
+        "rezzed": true,
+        "advancementCounters": 0,
+        "strengthModifier": 0
+      },
+      "c261": {
+        "instanceId": "c261",
+        "definitionId": 351,
+        "owner": "runner",
+        "controller": "runner",
+        "zone": {
+          "side": "runner",
+          "zone": "rig"
+        },
+        "faceup": true,
+        "rezzed": true,
+        "advancementCounters": 0,
+        "strengthModifier": 0
+      },
+      "c262": {
+        "instanceId": "c262",
+        "definitionId": 351,
+        "owner": "runner",
+        "controller": "runner",
+        "zone": {
+          "side": "runner",
+          "zone": "stack"
+        },
+        "faceup": true,
+        "rezzed": true,
+        "advancementCounters": 0,
+        "strengthModifier": 0
+      },
+      "c27d": {
+        "instanceId": "c27d",
+        "definitionId": 357,
+        "owner": "runner",
+        "controller": "runner",
+        "zone": {
+          "side": "runner",
+          "zone": "heap"
+        },
+        "faceup": true,
+        "rezzed": true,
+        "advancementCounters": 0,
+        "strengthModifier": 0
+      },
+      "c2a1": {
+        "instanceId": "c2a1",
+        "definitionId": 369,
+        "owner": "runner",
+        "controller": "runner",
+        "zone": {
+          "side": "runner",
+          "zone": "rig"
+        },
+        "faceup": true,
+        "rezzed": true,
+        "advancementCounters": 0,
+        "strengthModifier": 0
+      },
+      "c2bt": {
+        "instanceId": "c2bt",
+        "definitionId": 377,
+        "owner": "runner",
+        "controller": "runner",
+        "zone": {
+          "side": "runner",
+          "zone": "rig"
+        },
+        "faceup": true,
+        "rezzed": true,
+        "advancementCounters": 0,
+        "strengthModifier": 0
+      },
+      "c2dt": {
+        "instanceId": "c2dt",
+        "definitionId": 386,
+        "owner": "runner",
+        "controller": "runner",
+        "zone": {
+          "side": "runner",
+          "zone": "stack"
+        },
+        "faceup": true,
+        "rezzed": true,
+        "advancementCounters": 0,
+        "strengthModifier": 0
+      },
+      "c2du": {
+        "instanceId": "c2du",
+        "definitionId": 386,
+        "owner": "runner",
+        "controller": "runner",
+        "zone": {
+          "side": "runner",
+          "zone": "stack"
+        },
+        "faceup": true,
+        "rezzed": true,
+        "advancementCounters": 0,
+        "strengthModifier": 0
+      },
+      "c2eh": {
+        "instanceId": "c2eh",
+        "definitionId": 389,
+        "owner": "runner",
+        "controller": "runner",
+        "zone": {
+          "side": "runner",
+          "zone": "stack"
+        },
+        "faceup": true,
+        "rezzed": true,
+        "advancementCounters": 0,
+        "strengthModifier": 0
+      },
+      "c2ep": {
+        "instanceId": "c2ep",
+        "definitionId": 390,
+        "owner": "runner",
+        "controller": "runner",
+        "zone": {
+          "side": "runner",
+          "zone": "stack"
+        },
+        "faceup": true,
+        "rezzed": true,
+        "advancementCounters": 0,
+        "strengthModifier": 0
+      },
+      "c2eq": {
+        "instanceId": "c2eq",
+        "definitionId": 390,
+        "owner": "runner",
+        "controller": "runner",
+        "zone": {
+          "side": "runner",
+          "zone": "rig"
+        },
+        "faceup": true,
+        "rezzed": true,
+        "advancementCounters": 0,
+        "strengthModifier": 0,
+        "counters": {
+          "bit": 6
+        }
+      },
+      "c2er": {
+        "instanceId": "c2er",
+        "definitionId": 390,
+        "owner": "runner",
+        "controller": "runner",
+        "zone": {
+          "side": "runner",
+          "zone": "stack"
+        },
+        "faceup": true,
+        "rezzed": true,
+        "advancementCounters": 0,
+        "strengthModifier": 0
+      },
+      "c2ex": {
+        "instanceId": "c2ex",
+        "definitionId": 391,
+        "owner": "runner",
+        "controller": "runner",
+        "zone": {
+          "side": "runner",
+          "zone": "stack"
+        },
+        "faceup": true,
+        "rezzed": true,
+        "advancementCounters": 0,
+        "strengthModifier": 0
+      },
+      "c2ey": {
+        "instanceId": "c2ey",
+        "definitionId": 391,
+        "owner": "runner",
+        "controller": "runner",
+        "zone": {
+          "side": "runner",
+          "zone": "heap"
+        },
+        "faceup": true,
+        "rezzed": true,
+        "advancementCounters": 0,
+        "strengthModifier": 0
+      },
+      "c2g1": {
+        "instanceId": "c2g1",
+        "definitionId": 396,
+        "owner": "runner",
+        "controller": "runner",
+        "zone": {
+          "side": "runner",
+          "zone": "heap"
+        },
+        "faceup": true,
+        "rezzed": true,
+        "advancementCounters": 0,
+        "strengthModifier": 0
+      },
+      "c2g2": {
+        "instanceId": "c2g2",
+        "definitionId": 396,
+        "owner": "runner",
+        "controller": "runner",
+        "zone": {
+          "side": "runner",
+          "zone": "grip"
+        },
+        "faceup": true,
+        "rezzed": true,
+        "advancementCounters": 0,
+        "strengthModifier": 0
+      },
+      "c2g3": {
+        "instanceId": "c2g3",
+        "definitionId": 396,
+        "owner": "runner",
+        "controller": "runner",
+        "zone": {
+          "side": "runner",
+          "zone": "rig"
+        },
+        "faceup": true,
+        "rezzed": true,
+        "advancementCounters": 0,
+        "strengthModifier": 0
+      },
+      "c19": {
+        "instanceId": "c19",
+        "definitionId": 5,
+        "owner": "corp",
+        "controller": "corp",
+        "zone": {
+          "side": "corp",
+          "zone": "rd"
+        },
+        "faceup": false,
+        "rezzed": false,
+        "advancementCounters": 0,
+        "strengthModifier": 0
+      },
+      "c3h": {
+        "instanceId": "c3h",
+        "definitionId": 15,
+        "owner": "corp",
+        "controller": "corp",
+        "zone": {
+          "side": "corp",
+          "zone": "rd"
+        },
+        "faceup": false,
+        "rezzed": false,
+        "advancementCounters": 0,
+        "strengthModifier": 0
+      },
+      "c3i": {
+        "instanceId": "c3i",
+        "definitionId": 15,
+        "owner": "corp",
+        "controller": "corp",
+        "zone": {
+          "side": "corp",
+          "zone": "hq"
+        },
+        "faceup": false,
+        "rezzed": false,
+        "advancementCounters": 0,
+        "strengthModifier": 0
+      },
+      "c4t": {
+        "instanceId": "c4t",
+        "definitionId": 21,
+        "owner": "corp",
+        "controller": "corp",
+        "zone": {
+          "side": "corp",
+          "zone": "rd"
+        },
+        "faceup": false,
+        "rezzed": false,
+        "advancementCounters": 0,
+        "strengthModifier": 0
+      },
+      "c51": {
+        "instanceId": "c51",
+        "definitionId": 22,
+        "owner": "corp",
+        "controller": "corp",
+        "zone": {
+          "side": "corp",
+          "zone": "rd"
+        },
+        "faceup": false,
+        "rezzed": false,
+        "advancementCounters": 0,
+        "strengthModifier": 0
+      },
+      "cet": {
+        "instanceId": "cet",
+        "definitionId": 66,
+        "owner": "corp",
+        "controller": "corp",
+        "zone": {
+          "side": "corp",
+          "zone": "rd"
+        },
+        "faceup": false,
+        "rezzed": false,
+        "advancementCounters": 0,
+        "strengthModifier": 0
+      },
+      "ceu": {
+        "instanceId": "ceu",
+        "definitionId": 66,
+        "owner": "corp",
+        "controller": "corp",
+        "zone": {
+          "side": "corp",
+          "zone": "hq"
+        },
+        "faceup": false,
+        "rezzed": false,
+        "advancementCounters": 0,
+        "strengthModifier": 0
+      },
+      "cev": {
+        "instanceId": "cev",
+        "definitionId": 66,
+        "owner": "corp",
+        "controller": "corp",
+        "zone": {
+          "side": "corp",
+          "zone": "rd"
+        },
+        "faceup": false,
+        "rezzed": false,
+        "advancementCounters": 0,
+        "strengthModifier": 0
+      },
+      "cgd": {
+        "instanceId": "cgd",
+        "definitionId": 73,
+        "owner": "corp",
+        "controller": "corp",
+        "zone": {
+          "side": "corp",
+          "zone": "serverIce",
+          "serverId": "hq"
+        },
+        "faceup": false,
+        "rezzed": false,
+        "advancementCounters": 0,
+        "strengthModifier": 0
+      },
+      "ch1": {
+        "instanceId": "ch1",
+        "definitionId": 76,
+        "owner": "corp",
+        "controller": "corp",
+        "zone": {
+          "side": "corp",
+          "zone": "rd"
+        },
+        "faceup": false,
+        "rezzed": false,
+        "advancementCounters": 0,
+        "strengthModifier": 0
+      },
+      "cjh": {
+        "instanceId": "cjh",
+        "definitionId": 87,
+        "owner": "corp",
+        "controller": "corp",
+        "zone": {
+          "side": "corp",
+          "zone": "rd"
+        },
+        "faceup": false,
+        "rezzed": false,
+        "advancementCounters": 0,
+        "strengthModifier": 0
+      },
+      "cji": {
+        "instanceId": "cji",
+        "definitionId": 87,
+        "owner": "corp",
+        "controller": "corp",
+        "zone": {
+          "side": "corp",
+          "zone": "serverIce",
+          "serverId": "rd"
+        },
+        "faceup": false,
+        "rezzed": false,
+        "advancementCounters": 0,
+        "strengthModifier": 0
+      },
+      "cm5": {
+        "instanceId": "cm5",
+        "definitionId": 99,
+        "owner": "corp",
+        "controller": "corp",
+        "zone": {
+          "side": "corp",
+          "zone": "rd"
+        },
+        "faceup": false,
+        "rezzed": false,
+        "advancementCounters": 0,
+        "strengthModifier": 0
+      },
+      "c2jh": {
+        "instanceId": "c2jh",
+        "definitionId": 411,
+        "owner": "corp",
+        "controller": "corp",
+        "zone": {
+          "side": "corp",
+          "zone": "rd"
+        },
+        "faceup": false,
+        "rezzed": false,
+        "advancementCounters": 0,
+        "strengthModifier": 0
+      },
+      "c2ji": {
+        "instanceId": "c2ji",
+        "definitionId": 411,
+        "owner": "corp",
+        "controller": "corp",
+        "zone": {
+          "side": "corp",
+          "zone": "rd"
+        },
+        "faceup": false,
+        "rezzed": false,
+        "advancementCounters": 0,
+        "strengthModifier": 0
+      },
+      "c2kt": {
+        "instanceId": "c2kt",
+        "definitionId": 417,
+        "owner": "corp",
+        "controller": "corp",
+        "zone": {
+          "side": "corp",
+          "zone": "rd"
+        },
+        "faceup": false,
+        "rezzed": false,
+        "advancementCounters": 0,
+        "strengthModifier": 0
+      },
+      "c2ku": {
+        "instanceId": "c2ku",
+        "definitionId": 417,
+        "owner": "corp",
+        "controller": "corp",
+        "zone": {
+          "side": "corp",
+          "zone": "rd"
+        },
+        "faceup": false,
+        "rezzed": false,
+        "advancementCounters": 0,
+        "strengthModifier": 0
+      },
+      "c2rx": {
+        "instanceId": "c2rx",
+        "definitionId": 449,
+        "owner": "corp",
+        "controller": "corp",
+        "zone": {
+          "side": "corp",
+          "zone": "serverIce",
+          "serverId": "rd"
+        },
+        "faceup": false,
+        "rezzed": false,
+        "advancementCounters": 0,
+        "strengthModifier": 0
+      },
+      "c2s5": {
+        "instanceId": "c2s5",
+        "definitionId": 450,
+        "owner": "corp",
+        "controller": "corp",
+        "zone": {
+          "side": "corp",
+          "zone": "rd"
+        },
+        "faceup": false,
+        "rezzed": false,
+        "advancementCounters": 0,
+        "strengthModifier": 0
+      },
+      "c2s6": {
+        "instanceId": "c2s6",
+        "definitionId": 450,
+        "owner": "corp",
+        "controller": "corp",
+        "zone": {
+          "side": "corp",
+          "zone": "serverIce",
+          "serverId": "rd"
+        },
+        "faceup": true,
+        "rezzed": true,
+        "advancementCounters": 0,
+        "strengthModifier": 0
+      },
+      "c2u5": {
+        "instanceId": "c2u5",
+        "definitionId": 459,
+        "owner": "corp",
+        "controller": "corp",
+        "zone": {
+          "side": "corp",
+          "zone": "rd"
+        },
+        "faceup": false,
+        "rezzed": false,
+        "advancementCounters": 0,
+        "strengthModifier": 0
+      },
+      "c2u6": {
+        "instanceId": "c2u6",
+        "definitionId": 459,
+        "owner": "corp",
+        "controller": "corp",
+        "zone": {
+          "side": "corp",
+          "zone": "rd"
+        },
+        "faceup": false,
+        "rezzed": false,
+        "advancementCounters": 0,
+        "strengthModifier": 0
+      },
+      "c2yt": {
+        "instanceId": "c2yt",
+        "definitionId": 480,
+        "owner": "corp",
+        "controller": "corp",
+        "zone": {
+          "side": "corp",
+          "zone": "serverIce",
+          "serverId": "rd"
+        },
+        "faceup": false,
+        "rezzed": false,
+        "advancementCounters": 0,
+        "strengthModifier": 0
+      },
+      "c2yu": {
+        "instanceId": "c2yu",
+        "definitionId": 480,
+        "owner": "corp",
+        "controller": "corp",
+        "zone": {
+          "side": "corp",
+          "zone": "rd"
+        },
+        "faceup": false,
+        "rezzed": false,
+        "advancementCounters": 0,
+        "strengthModifier": 0
+      },
+      "c319": {
+        "instanceId": "c319",
+        "definitionId": 491,
+        "owner": "corp",
+        "controller": "corp",
+        "zone": {
+          "side": "corp",
+          "zone": "hq"
+        },
+        "faceup": false,
+        "rezzed": false,
+        "advancementCounters": 0,
+        "strengthModifier": 0
+      },
+      "c31a": {
+        "instanceId": "c31a",
+        "definitionId": 491,
+        "owner": "corp",
+        "controller": "corp",
+        "zone": {
+          "side": "corp",
+          "zone": "serverIce",
+          "serverId": "hq"
+        },
+        "faceup": false,
+        "rezzed": false,
+        "advancementCounters": 0,
+        "strengthModifier": 0
+      },
+      "c31h": {
+        "instanceId": "c31h",
+        "definitionId": 492,
+        "owner": "corp",
+        "controller": "corp",
+        "zone": {
+          "side": "corp",
+          "zone": "serverIce",
+          "serverId": "rd"
+        },
+        "faceup": true,
+        "rezzed": true,
+        "advancementCounters": 0,
+        "strengthModifier": 0
+      },
+      "c31i": {
+        "instanceId": "c31i",
+        "definitionId": 492,
+        "owner": "corp",
+        "controller": "corp",
+        "zone": {
+          "side": "corp",
+          "zone": "rd"
+        },
+        "faceup": false,
+        "rezzed": false,
+        "advancementCounters": 0,
+        "strengthModifier": 0
+      },
+      "c31p": {
+        "instanceId": "c31p",
+        "definitionId": 493,
+        "owner": "corp",
+        "controller": "corp",
+        "zone": {
+          "side": "corp",
+          "zone": "archives"
+        },
+        "faceup": true,
+        "rezzed": true,
+        "advancementCounters": 0,
+        "strengthModifier": 0
+      },
+      "c31q": {
+        "instanceId": "c31q",
+        "definitionId": 493,
+        "owner": "corp",
+        "controller": "corp",
+        "zone": {
+          "side": "corp",
+          "zone": "archives"
+        },
+        "faceup": true,
+        "rezzed": true,
+        "advancementCounters": 0,
+        "strengthModifier": 0
+      },
+      "c31r": {
+        "instanceId": "c31r",
+        "definitionId": 493,
+        "owner": "corp",
+        "controller": "corp",
+        "zone": {
+          "side": "corp",
+          "zone": "rd"
+        },
+        "faceup": false,
+        "rezzed": false,
+        "advancementCounters": 0,
+        "strengthModifier": 0
+      },
+      "c33p": {
+        "instanceId": "c33p",
+        "definitionId": 502,
+        "owner": "corp",
+        "controller": "corp",
+        "zone": {
+          "side": "corp",
+          "zone": "archives"
+        },
+        "faceup": true,
+        "rezzed": true,
+        "advancementCounters": 0,
+        "strengthModifier": 0
+      },
+      "c33q": {
+        "instanceId": "c33q",
+        "definitionId": 502,
+        "owner": "corp",
+        "controller": "corp",
+        "zone": {
+          "side": "corp",
+          "zone": "archives"
+        },
+        "faceup": true,
+        "rezzed": true,
+        "advancementCounters": 0,
+        "strengthModifier": 0
+      },
+      "c33r": {
+        "instanceId": "c33r",
+        "definitionId": 502,
+        "owner": "corp",
+        "controller": "corp",
+        "zone": {
+          "side": "corp",
+          "zone": "archives"
+        },
+        "faceup": true,
+        "rezzed": true,
+        "advancementCounters": 0,
+        "strengthModifier": 0
+      },
+      "c37x": {
+        "instanceId": "c37x",
+        "definitionId": 521,
+        "owner": "corp",
+        "controller": "corp",
+        "zone": {
+          "side": "corp",
+          "zone": "hq"
+        },
+        "faceup": false,
+        "rezzed": false,
+        "advancementCounters": 0,
+        "strengthModifier": 0
+      },
+      "c37y": {
+        "instanceId": "c37y",
+        "definitionId": 521,
+        "owner": "corp",
+        "controller": "corp",
+        "zone": {
+          "side": "corp",
+          "zone": "rd"
+        },
+        "faceup": false,
+        "rezzed": false,
+        "advancementCounters": 0,
+        "strengthModifier": 0
+      },
+      "c37z": {
+        "instanceId": "c37z",
+        "definitionId": 521,
+        "owner": "corp",
+        "controller": "corp",
+        "zone": {
+          "side": "corp",
+          "zone": "rd"
+        },
+        "faceup": false,
+        "rezzed": false,
+        "advancementCounters": 0,
+        "strengthModifier": 0
+      },
+      "c39p": {
+        "instanceId": "c39p",
+        "definitionId": 529,
+        "owner": "corp",
+        "controller": "corp",
+        "zone": {
+          "side": "corp",
+          "zone": "rd"
+        },
+        "faceup": false,
+        "rezzed": false,
+        "advancementCounters": 0,
+        "strengthModifier": 0
+      },
+      "c3i5": {
+        "instanceId": "c3i5",
+        "definitionId": 567,
+        "owner": "corp",
+        "controller": "corp",
+        "zone": {
+          "side": "corp",
+          "zone": "rd"
+        },
+        "faceup": false,
+        "rezzed": false,
+        "advancementCounters": 0,
+        "strengthModifier": 0
+      },
+      "c3i6": {
+        "instanceId": "c3i6",
+        "definitionId": 567,
+        "owner": "corp",
+        "controller": "corp",
+        "zone": {
+          "side": "corp",
+          "zone": "rd"
+        },
+        "faceup": false,
+        "rezzed": false,
+        "advancementCounters": 0,
+        "strengthModifier": 0
+      },
+      "c3il": {
+        "instanceId": "c3il",
+        "definitionId": 569,
+        "owner": "corp",
+        "controller": "corp",
+        "zone": {
+          "side": "corp",
+          "zone": "rd"
+        },
+        "faceup": false,
+        "rezzed": false,
+        "advancementCounters": 0,
+        "strengthModifier": 0
+      },
+      "c3it": {
+        "instanceId": "c3it",
+        "definitionId": 570,
+        "owner": "corp",
+        "controller": "corp",
+        "zone": {
+          "side": "corp",
+          "zone": "rd"
+        },
+        "faceup": false,
+        "rezzed": false,
+        "advancementCounters": 0,
+        "strengthModifier": 0
+      },
+      "c3iu": {
+        "instanceId": "c3iu",
+        "definitionId": 570,
+        "owner": "corp",
+        "controller": "corp",
+        "zone": {
+          "side": "corp",
+          "zone": "archives"
+        },
+        "faceup": true,
+        "rezzed": true,
+        "advancementCounters": 0,
+        "strengthModifier": 0
+      },
+      "c3iv": {
+        "instanceId": "c3iv",
+        "definitionId": 570,
+        "owner": "corp",
+        "controller": "corp",
+        "zone": {
+          "side": "corp",
+          "zone": "rd"
+        },
+        "faceup": false,
+        "rezzed": false,
+        "advancementCounters": 0,
+        "strengthModifier": 0
+      },
+      "c3kl": {
+        "instanceId": "c3kl",
+        "definitionId": 578,
+        "owner": "corp",
+        "controller": "corp",
+        "zone": {
+          "side": "corp",
+          "zone": "rd"
+        },
+        "faceup": false,
+        "rezzed": false,
+        "advancementCounters": 0,
+        "strengthModifier": 0
+      }
+    },
+    "eventLog": [],
+    "winner": null,
+    "agendaPointsToWin": 7,
+    "activeObligationDebtCount": 0,
+    "corpBonusAgendaPoints": 0,
+    "setup": {
+      "status": "complete",
+      "initialHandSize": 5,
+      "resolved": {
+        "runner": "mulligan",
+        "corp": "keep"
+      },
+      "mulligansTaken": {
+        "runner": 1
+      }
+    },
+    "deckMetadata": {
+      "runner": {
+        "side": "runner",
+        "identityCardId": 587,
+        "deckName": "Last Call at R&D",
+        "cardPoolSnapshotId": "card-snapshot-0.8",
+        "cardPoolVersion": "private-local-onr-v1",
+        "formatProfileId": "netgrid_private_local_v1",
+        "formatProfileVersion": "1.3.0",
+        "deckHash": "fnv1a:c5c9136c"
+      },
+      "corp": {
+        "side": "corp",
+        "identityCardId": 3,
+        "deckName": "Dr. Dreffs letzte Visite",
+        "cardPoolSnapshotId": "card-snapshot-0.8",
+        "cardPoolVersion": "private-local-onr-v1-plus-classic-proteus-playtest",
+        "formatProfileId": "netgrid_private_local_classic_proteus_playtest_v1",
+        "formatProfileVersion": "1.0.0",
+        "deckHash": "fnv1a:c3272895"
+      }
+    },
+    "runnerTurnFlags": {
+      "stoleAgendaThisTurn": false,
+      "stoleAgendaLastTurn": false,
+      "stolenAgendaAdvancementCountersThisTurn": 0,
+      "stolenAgendaAdvancementCountersLastTurn": 0,
+      "runnerReceivedTagThisTurn": false,
+      "stoleResearchAgendaThisTurn": false,
+      "stoleGrayOpsAgendaThisTurn": false,
+      "stoleBlackOpsAgendaThisTurn": false,
+      "runAttemptsThisTurn": 0,
+      "runAttemptsLastTurn": 0,
+      "trashedAdvertisementThisTurn": false,
+      "trashedTransactionsThisTurn": false,
+      "successfulHqRunThisTurn": false,
+      "successfulRunThisTurn": false,
+      "damagePreventionUsage": {},
+      "runnerActionOrdinal": 40,
+      "stolenAgendaIdsThisTurn": [],
+      "runAttemptsThisGame": 6,
+      "trashedNodeThisTurn": false,
+      "trashedNodeLastTurn": false,
+      "installedResourceIdsThisTurn": [],
+      "installedResourceIdsLastTurn": ["c2g3"],
+      "abilityUsedSourceIdsByLimitKey": {},
+      "startOfTurnFloatingCreditsApplied": true,
+      "bonusRunPending": false,
+      "forgoNextActionPending": false,
+      "forgoNextActionsPending": 0,
+      "runLockActionsPending": 0,
+      "runnerRunLockCreditCost": 0,
+      "valuPakProgramInstallActionsRemaining": 0,
+      "valuPakTemporaryProgramInstallCredits": 0,
+      "delayedInstallStartTurnResolvedSourceIds": [],
+      "successfulRunExtraRunPending": false,
+      "successfulRunExtraRunUsedThisTurn": false,
+      "delayedEndTurnEffects": [],
+      "corpRezzedIceThisTurn": 0,
+      "successfulRdRunThisTurn": false,
+      "blackOpsLiberatedOrTrashedDuringSuccessfulHqOrRdRunThisTurn": false,
+      "runnerStartOfTurnResolvedSourceIds": [],
+      "runOnlyActionUsedSourceIdsThisTurn": [],
+      "lastDamageRunnerActionOrdinal": 13,
+      "incubatorPendingTransforms": 0
+    },
+    "corpTurnFlags": {
+      "scoredBlackOpsAgendaThisTurn": false,
+      "scoredBlackOpsAgendaLastTurn": false,
+      "counterPreventionUsedSourceIdsThisTurn": [],
+      "edgerunnerTempsInstallActionsRemaining": 0,
+      "scoredAgendaStartDrawChoiceResolvedSourceIds": [],
+      "scoredAgendaStartDrawChoiceSelectedSourceIds": [],
+      "fortActivityServerIdsSinceCorpTurnStart": [],
+      "corpStartOfTurnResolvedSourceIds": [],
+      "pdcaUsedSourceIdsThisTurn": [],
+      "installedIceThisTurn": false,
+      "installedIceLastTurn": true
+    },
+    "turnSerial": 20,
+    "runnerTurnRunHistory": {
+      "current": null,
+      "previous": []
+    },
+    "corpDevelopment": {
+      "turnSerial": 20,
+      "basicAdvanceCount": 0,
+      "continuouslyInstalledCardIds": [
+        "c2rx",
+        "c2s6",
+        "c2yt",
+        "c31a",
+        "c31h",
+        "cgd",
+        "cji"
+      ]
+    }
+  }
+}

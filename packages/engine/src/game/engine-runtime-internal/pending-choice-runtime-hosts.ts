@@ -1,7 +1,12 @@
+import { resolveHostedCreditWithdrawal } from "../../ability-engine/hosted-credit-withdrawal";
 import { resolveRunnerDrawInstall } from "../install/runner-draw-install";
 import { resolveHqUpgradeInstall } from "../install/hq-upgrade-install-sequence";
 import { parseRunIdToken } from "@netgrid/shared";
 import { resolveCorpRootToHq } from "../run/corp-root-to-hq";
+import {
+  resolveSuccessfulRunTagToll,
+  resumeSuccessfulRunTagToll,
+} from "../run/successful-run-tag-toll";
 import { resolveNormalMaintenanceDrawChoice } from "../turn/normal-maintenance-rewards";
 import {
   finishCorpHandArchiveDraw,
@@ -46,10 +51,11 @@ import {
   resumeAccessEffectAfterTagPrevention,
 } from "../access/access-effect-handlers";
 import {
-  resumeActivatedCardImplementationAfterCorpDraw,
+  resumeActivatedCardImplementationAfterDraw,
   resumeActivatedCardImplementationAfterCreditGain,
+  resumeActivatedCardImplementationAfterPaidCostCleanup,
   resumeCardImplementationLifecycleAfterCreditGain,
-  resumeOnPlayCardImplementationAfterCorpDraw,
+  resumeOnPlayCardImplementationAfterDraw,
   resumeOnPlayCardImplementationAfterCreditGain,
   resumeOnPlayCardImplementationAfterTagPrevention,
 } from "../../ability-engine/card-implementation-runtime";
@@ -64,7 +70,10 @@ import {
   resolveRunStartOtherFortIceMove,
   runStartOtherFortIceMoveOptions,
 } from "../run/run-start-other-fort-ice-move";
-import { recordRunStartIceStrengthWindow, resolveRunStartIceStrength } from "../run/run-start-ice-strength";
+import {
+  recordRunStartIceStrengthWindow,
+  resolveRunStartIceStrength,
+} from "../run/run-start-ice-strength";
 import { resumePreventableTrashCostContinuation } from "../abilities/trigger-ability-execution";
 import {
   resumeRunEndCleanupAfterTagPrevention,
@@ -585,6 +594,13 @@ export function createPendingChoiceRuntimeHosts(
       case "runner_draw_tax":
         resumeRunnerDrawSequenceAfterTagPrevention(state, legalAction);
         return;
+      case "successful_run_tag_toll":
+        resumeSuccessfulRunTagToll(
+          state,
+          legalAction,
+          corpHandArchiveResumeHost(state, legalAction).beforeAccess,
+        );
+        return;
       case "successful_run_access_replacement":
         resumeSuccessfulRunAccessReplacementAfterTagPrevention(
           deps.runAccessTransitionHost(state),
@@ -667,7 +683,7 @@ export function createPendingChoiceRuntimeHosts(
         );
         return;
       case "card_effect_on_play":
-        resumeOnPlayCardImplementationAfterCorpDraw(
+        resumeOnPlayCardImplementationAfterDraw(
           deps.cardImplementationRuntimeDeps,
           state,
           legalAction,
@@ -675,7 +691,7 @@ export function createPendingChoiceRuntimeHosts(
         );
         return;
       case "card_effect_activated":
-        resumeActivatedCardImplementationAfterCorpDraw(
+        resumeActivatedCardImplementationAfterDraw(
           deps.cardImplementationRuntimeDeps,
           state,
           legalAction,
@@ -784,7 +800,21 @@ export function createPendingChoiceRuntimeHosts(
     return {
       lifecycle: {
         trashCorpInstalledCardToArchives,
-        resolveFortCapacityCleanupChoice,
+        resolveFortCapacityCleanupChoice: (state, action, playerAction) => {
+          const continuation = state.pendingChoice?.continuation;
+          const paid =
+            continuation?.family === "corp_fort_capacity_cleanup"
+              ? continuation.paidActivatedAbility
+              : undefined;
+          resolveFortCapacityCleanupChoice(state, action, playerAction);
+          if (paid)
+            resumeActivatedCardImplementationAfterPaidCostCleanup(
+              deps.cardImplementationRuntimeDeps,
+              state,
+              action,
+              paid,
+            );
+        },
       },
       setup: {
         resolveSetupMulliganChoice,
@@ -1049,6 +1079,13 @@ export function createPendingChoiceRuntimeHosts(
         },
       },
       run: {
+        resolveSuccessfulRunTagToll: (state, action, player) =>
+          resolveSuccessfulRunTagToll(
+            deps.runAccessTransitionHost(state),
+            action,
+            player,
+            corpHandArchiveResumeHost(state, action).beforeAccess,
+          ),
         resolvePrintedSubroutineChoice: (state, legalAction, playerAction) => {
           const core = deps.runFlow.runContinuationExecutionHost(state);
           resolvePrintedSubroutineChoice(
@@ -1217,6 +1254,13 @@ export function createPendingChoiceRuntimeHosts(
           ),
       },
       cardImplementation: {
+        resolveHostedCreditWithdrawal: (state, action, playerAction) =>
+          resolveHostedCreditWithdrawal(
+            deps.cardImplementationRuntimeDeps,
+            state,
+            action,
+            deps.selectedChoiceIds(playerAction.selectedChoices),
+          ),
         resumePreventableTrashCostContinuation,
         resolveCardImplementationAccessPaymentChoice,
         resolveCardImplementationAdvancementDistributionChoice:

@@ -5,7 +5,7 @@ export const cardSpec = {
   schemaVersion: "card-spec-v1",
   identity: {
     cardDefinitionId: cardDefinitionId(646),
-    title: "Restoration Blueprint",
+    title: "From the Wreckage",
     side: "corp",
     cardType: "agenda",
   },
@@ -24,7 +24,7 @@ export const cardSpec = {
               "Offene Node oder offenes Upgrade aus Archives installieren",
           },
         ],
-        title: "Wiederaufbauplan",
+        title: "Aus den Resten",
         rulesText:
           "Wenn du diese Agenda wertest, lege 3 Wiederaufbaumarker darauf.\n\nEine Aktion, entferne 1 Wiederaufbaumarker: Installiere eine offene Node oder ein offenes Upgrade aus deinen Archives.",
       },

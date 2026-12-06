@@ -18,6 +18,7 @@ const EN_ACTION_PRESENTATION_MESSAGES = {
   actionGainCredit: "Take credit",
   actionDrawCard: "Draw card",
   actionUseCardAbility: "Use card ability",
+  actionHiddenResourceTarget: "Hidden resource #{number}",
   actionBoostCardStrengthForRun:
     "{source}: give {target} +{amount} strength for this run",
   actionJackOut: "Jack out",
@@ -55,13 +56,18 @@ const EN_ACTION_PRESENTATION_MESSAGES = {
   actionInstallProtectServer: "Protect {server}",
   actionInstallInServer: "Install in {server}",
   actionInstallReplaceAsset: "Install in {server} (replace asset)",
-  actionInstallReplaceNamedAsset: "Install in {server} (replace {card}, installed as card {position})",
+  actionInstallReplaceNamedAsset:
+    "Install in {server} (replace {card}, installed as card {position})",
   actionInstallOnServer: "Install: {server}",
   actionSelectInstallServer: "Target {server}",
   actionCreateRemote: "Create new remote",
   actionInstallNormal: "Install normally",
   actionInstallWithProgramTrash: "Install with program replacement",
   actionPlay: "Play",
+  actionPlayGainCredits: "Gain {amount} credits",
+  actionPlayMeatDamage: "Do {amount} meat damage to the Runner",
+  actionPlayNetDamage: "Do {amount} net damage to the Runner",
+  actionPlayCoreDamage: "Do {amount} core damage to the Runner",
   actionVirusHandDraw: "Draw {count} {cards}",
   actionVirusHandDrawDetails:
     "Draw {count} {cards}. Then choose 1 card from your entire HQ and put it facedown on the bottom of R&D.",
@@ -72,12 +78,19 @@ const EN_ACTION_PRESENTATION_MESSAGES = {
   actionVirusHandIceTarget: "{card} · {server}, ICE {position}",
   actionVirusHandIceTargetShort: "{server} · ICE {position}",
   actionAdvance: "Advance",
+  actionAdvanceOneCounter: "Advance: +1 advancement counter",
+  actionAdvanceWithSources:
+    "Advance with {sources}: +{amount} advancement counters",
+  actionAdvanceSourcePosition: "{source} (position {position})",
   actionScore: "Score",
   actionRez: "Rez",
   actionRezWithX: "Rez with X={amount}",
   actionRezWithEtr: "Rez with {amount} ETR subroutines",
   actionRezAsSubtype: "Rez as {subtypes}",
   actionTrash: "Trash",
+  actionThisCard: "this card",
+  actionTrashForAdvancement:
+    "Trash {target}: place {amount} advancement counters",
   actionSteal: "Steal",
   actionSearchProgram: "Search for program",
   actionGeneric: "Use action",
@@ -103,7 +116,8 @@ const EN_ACTION_PRESENTATION_MESSAGES = {
   actionRepairCard: "Perform maintenance",
   maintenancePaymentPool: "{amount} credits from pool",
   counterNormalMaintenanceCredits: "maintenance credits",
-  tooltipNormalMaintenanceCredits: "{amount} hosted credits. You may spend them on normal maintenance actions of installed cards you control, after discounts. Trash the source when it is empty.",
+  tooltipNormalMaintenanceCredits:
+    "{amount} hosted credits. You may spend them on normal maintenance actions of installed cards you control, after discounts. Trash the source when it is empty.",
   maintenancePaymentSource: "{amount} credits from {card}",
   actionRepairIce: "Repair ice",
   iceRepairChooseTargets: "Select ice directly on the board (maximum {max}).",
@@ -114,7 +128,8 @@ const EN_ACTION_PRESENTATION_MESSAGES = {
   actionReleaseHostedCredits: "Release credits",
   actionReserveNamedHostedCredits: "{card}: keep credits in reserve",
   actionReleaseNamedHostedCredits: "{card}: release credits",
-  tooltipHostedCreditsReserved: "{amount} {credits} kept in reserve. Release them in the card menu before paying with them.",
+  tooltipHostedCreditsReserved:
+    "{amount} {credits} kept in reserve. Release them in the card menu before paying with them.",
   actionHostedCreditsReservationHelp:
     "Keep this card's credits out of automatic payments until you release them. Changing this setting costs no action or credits.",
   costSourceMaintenance: "Overload source",
@@ -206,6 +221,8 @@ const EN_ACTION_PRESENTATION_MESSAGES = {
   tooltipVariableSubtypeAria: "{card} is currently rezzed as {current}",
   tooltipVariableSubtype:
     "{card} is currently rezzed as {current}. Printed subtypes: {printed}.",
+  statusRunProhibitedUntilTurnEnd:
+    "{source}: No new runs on this fort until the end of this turn. The current run continues.",
   statusRunProhibited:
     "{source}: Runs on this server are currently prohibited because the Corp neither installed a card in or protecting this server nor advanced a card there during the relevant Corp turn. A suitable install or advancement allows runs again.",
   statusCostIncrease:
@@ -237,7 +254,11 @@ const EN_ACTION_PRESENTATION_MESSAGES = {
     "{card}: trash to avoid 1 tag, then draw {draw} cards",
 
   choiceCorpHandArchiveRecovery:
-    "Overload: Pay 1 credit to return the trashed card to HQ",
+    "Overload: Pay {credits} {creditUnit} to return the trashed card to HQ",
+  choicePromptTagToll:
+    "Before the first access: pay {credits} {creditLabel} or take {tags} {tagLabel}. The run continues.",
+  choiceTagTollPay: "Pay {amount} {credits}",
+  choiceTagTollTake: "Take {amount} {tags}",
   choicePromptCorpRootToHq:
     "Overload and pay {credits} credits to return 1 other agenda or node from this fort to HQ. Select no card to decline for free.",
   choicePromptCorpHandArchiveDiscard:
@@ -255,14 +276,30 @@ const EN_ACTION_PRESENTATION_MESSAGES = {
   choiceHqBottomOverloadZero: "Overload without moving cards",
   choiceHqBottomCard: "Put {card} under R&D",
   choiceHqBottomSelect: "Select {card} to put under R&D",
-  choiceHqBottomUnselect: "Remove {card} from the selection (position {position})",
+  choiceHqBottomUnselect:
+    "Remove {card} from the selection (position {position})",
   choicePromptCorpHandArchiveRecovery:
-    "Overload the source and pay 1 credit to return this trashed card to HQ?",
+    "Overload the source and pay {credits} {creditUnit} to return this trashed card to HQ?",
 
   choiceDecline: "Decline",
   choiceBid: "Bid {amount} {credits}",
   choicePromptRunnerDrawTax: "City Surveillance: pay 1 credit or take 1 tag?",
+  choicePromptRunStartExposure:
+    "Expose {count} unrezzed ice for {credits} credit(s) and put the source into maintenance, or decline",
   choicePromptGenericSelectCards: "Select cards",
+  choiceTurnStartOrderTitle: "Start-of-turn effects",
+  choicePromptTurnStartOrder:
+    "Several effects are due at the start of your turn. Which should resolve next?",
+  choiceTriggerNextEffect: "Resolve effect",
+  turnStartOrderPreferenceTitle: "Start-of-turn order",
+  turnStartOrderFirst: "Always first",
+  turnStartOrderLast: "Always last",
+  turnStartOrderAsk: "Ask each time",
+  turnStartOrderPreferenceHelp:
+    "Remembered for this copy in this game on this device. You choose the order when effects have the same priority. Targets and payments remain your choice.",
+  turnStartOrderStorageError:
+    "The order preference could not be loaded or saved. Automatic ordering is paused; you can choose effects manually.",
+  turnStartOrderReset: "Reset saved order",
   choicePromptOrderedCards: "Select the cards one by one in the desired order.",
   choicePromptCorpDrawBottomOne:
     "After drawing extra cards, choose one of the cards shown. The selected card goes on the bottom of R&D (Research and Development); all other cards shown go to HQ (your hand).",
@@ -288,9 +325,13 @@ const EN_ACTION_PRESENTATION_MESSAGES = {
   choicePromptCorpStartRez: "Rez a card at the start of the turn?",
   choicePromptCorpScoredIceInstall:
     "Optional: Install an ICE from HQ on another data fort.",
-  choicePromptCorpScoreBuild: "Choose: draw cards or install one non-agenda from HQ at normal cost, without another action.",
-  choicePromptCorpHqUpgradeFirst: "Install one upgrade from HQ at normal cost, without another action. This chooses the fort for this activation.",
-  choicePromptCorpHqUpgradeNext: "You may install another upgrade from HQ in the same fort at normal cost. Then draw 1 card.",
+  choicePromptCorpScoreBuild:
+    "Choose: draw cards or install one non-agenda from HQ at normal cost, without another action.",
+  choicePromptCorpHqUpgradeFirst:
+    "Install one upgrade from HQ at normal cost, without another action. This chooses the fort for this activation.",
+  choicePromptCorpHqUpgradeNext:
+    "You may install another upgrade from HQ in the same fort at normal cost. Then draw 1 card.",
+  actionTrashSourceAndDraw: "Trash this card: Draw {amount} cards",
   choiceDrawCards: "Draw {amount} cards",
   choiceReplaceRootPosition: " (replace root card {position})",
   choicePromptCorpArchivesRootRez:
@@ -344,22 +385,29 @@ const EN_ACTION_PRESENTATION_MESSAGES = {
     "{card}: Shuffle the Runner's grip into the stack and redraw?",
   choicePromptStartRunRedirect: "Redirect the run?",
   choicePromptTraceBaseLink: "Use a base-link card for the trace?",
+  choicePromptTraceStartBoost:
+    "Overload to increase this trace’s base strength before payments?",
+  choiceKeepTraceSource: "Keep active; do not boost this trace",
+  choiceTraceBoost: "Overload {card}: +{amount} base strength for this trace",
   choicePromptTraceStartReaction: "React before either trace bid?",
   choiceNormalMaintenanceDraw: "Draw {amount} cards",
   choiceNormalMaintenanceDecline: "Decline the draw",
+  actionLoadHostedReserve: "Place {amount} credits from the bank on this card",
+  choicePromptHostedWithdrawal:
+    "Choose how many hosted credits to take into your credit pool.",
+  choiceHostedWithdrawal: "Take {amount} credits into your credit pool",
   choicePromptNormalAdvance:
     "Pay for additional advancement counters on the card just advanced?",
   choiceNormalAdvancePay:
     "{card} · {server}, position {position}: additional advancement counters: {amount} · pay {cost} {credits}",
   choiceNormalAdvanceDecline:
     "{card} · {server}, position {position}: decline the additional counters",
-  choicePromptRunnerDrawInstall: "Install up to 1 program or hardware from your hand at its normal cost, without another action?",
+  choicePromptRunnerDrawInstall:
+    "Install up to 1 program or hardware from your hand at its normal cost, without another action?",
   choicePromptNormalMaintenanceDraw:
     "Draw {amount} cards after the first normal maintenance of your turn?",
-  choiceEncounterAugmentationAdd:
-    "Add subroutine for {amount} wear counter",
-  choiceEncounterAugmentationDecline:
-    "Leave unchanged",
+  choiceEncounterAugmentationAdd: "Add subroutine for {amount} wear counter",
+  choiceEncounterAugmentationDecline: "Leave unchanged",
   choiceEncounterAugmentationAddHint:
     "Put {amount} wear counter on this ice (−1 strength per counter, minimum strength 0). For this encounter only, add before its other subroutines: “Trash 1 face-up installed Runner program of your choice.” Choose the program when this subroutine resolves.",
   choiceEncounterAugmentationDeclineHint:
@@ -370,9 +418,11 @@ const EN_ACTION_PRESENTATION_MESSAGES = {
   runMatchingBreakerHint: "Matching icebreaker: {cards}",
   runMatchingBreakersHint: "Matching icebreakers: {cards}",
   runNoMatchingBreakerHint: "No matching icebreaker available for this ice.",
-  choiceEncounterStrengthAdd: "Gain +{strength} strength for this encounter; add {amount} wear counter at its end",
+  choiceEncounterStrengthAdd:
+    "Gain +{strength} strength for this encounter; add {amount} wear counter at its end",
   choiceEncounterStrengthDecline: "Decline the strength bonus and wear",
-  choicePromptEncounterStrength: "Give this ice +{strength} strength for this encounter and {amount} wear counter at its end?",
+  choicePromptEncounterStrength:
+    "Give this ice +{strength} strength for this encounter and {amount} wear counter at its end?",
   choicePrintedNormalMode: "Normal mode",
   choicePrintedMaintenanceMode: "Overload mode",
   choicePrintedRunnerLosesCredits: "The Runner loses {amount} {credits}.",
@@ -385,8 +435,7 @@ const EN_ACTION_PRESENTATION_MESSAGES = {
   choicePrintedOverloadCost:
     "Cost: put 1 overload counter on this ICE (no active subroutines afterward).",
   choicePrintedEndRun: "End the run",
-  choicePromptPrintedSubroutineMode:
-    "Subroutine {number} · Choose a mode",
+  choicePromptPrintedSubroutineMode: "Subroutine {number} · Choose a mode",
   choicePromptPrintedSubroutinePayment: "Pay the selected fee or end the run",
   choiceContinueTrace: "Keep the source; continue the trace normally",
   choiceFailTraceWithCard: "{card}: trash to end the trace unsuccessfully",
@@ -415,10 +464,12 @@ const EN_ACTION_PRESENTATION_MESSAGES = {
   choicePlaceCreditsOnEconomyCard: "Place 2 credits on economy card {number}",
   choicePreventExposeWithCard: "{card}: prevent the expose effect",
   choiceRezCard: "Rez {card}",
-  choiceRunStartOverload: "Overload {server} ICE {position} · {card}: all {count} other ice get +{amount} strength for this run",
+  choiceRunStartOverload:
+    "Overload {server} ICE {position} · {card}: all {count} other ice get +{amount} strength for this run",
   choiceFinishRunStart: "Finish the run-start window",
   choicePromptRunStartEffects: "Choose an effect at run start.",
-  choiceRunStartIceSwap: "{source} (root {sourcePosition}): Swap {first} ↔ {second} ({amount} credits)",
+  choiceRunStartIceSwap:
+    "{source} (root {sourcePosition}): Swap {first} ↔ {second} ({amount} credits)",
   choiceDoNotRedirectRun: "Do not redirect the run",
   choiceRedirectRunWithCard: "{card}: redirect the run",
   choiceReorderIceWithCard: "{card}: reorder ICE",
@@ -524,6 +575,7 @@ const DE_ACTION_PRESENTATION_MESSAGES: Record<
   actionGainCredit: "Credit nehmen",
   actionDrawCard: "Karte ziehen",
   actionUseCardAbility: "Kartenfähigkeit nutzen",
+  actionHiddenResourceTarget: "Verdeckte Ressource #{number}",
   actionBoostCardStrengthForRun:
     "{source}: {target} für diesen Run +{amount} Stärke geben",
   actionJackOut: "Run abbrechen (Jack-out)",
@@ -542,7 +594,8 @@ const DE_ACTION_PRESENTATION_MESSAGES: Record<
     "Jetzt keine weitere Begegnungsfähigkeit nutzen. Der Runner handelt als Nächstes in dieser Begegnung; offene Subroutinen bleiben bestehen.",
   actionPostPassKeepIce: "{card}: liegen lassen",
   actionPostPassReturnIce: "{card}: nach HQ zurücknehmen",
-  actionPostPassReturnIceGain: "{card}: nach HQ zurücknehmen (+{count} {credits})",
+  actionPostPassReturnIceGain:
+    "{card}: nach HQ zurücknehmen (+{count} {credits})",
   actionPostPassPayCredits: "{card}: {count} {credits} zahlen",
   actionPostPassPayTax: "Fort-Pass-Kosten zahlen ({count} {credits})",
   actionPostPassEndRun: "Run beenden",
@@ -562,13 +615,18 @@ const DE_ACTION_PRESENTATION_MESSAGES: Record<
   actionInstallProtectServer: "Vor {server}",
   actionInstallInServer: "In {server}",
   actionInstallReplaceAsset: "In {server} (Node ersetzen)",
-  actionInstallReplaceNamedAsset: "In {server} ({card} ersetzen, als {position}. Karte installiert)",
+  actionInstallReplaceNamedAsset:
+    "In {server} ({card} ersetzen, als {position}. Karte installiert)",
   actionInstallOnServer: "Installieren: {server}",
   actionSelectInstallServer: "Auf {server} ausrichten",
   actionCreateRemote: "Neues Remote erstellen",
   actionInstallNormal: "Normal installieren",
   actionInstallWithProgramTrash: "Mit Programmtrash installieren",
   actionPlay: "Spielen",
+  actionPlayGainCredits: "Erhalte {amount} Credits",
+  actionPlayMeatDamage: "Verursache beim Runner {amount} Körperschaden",
+  actionPlayNetDamage: "Verursache beim Runner {amount} Netzschaden",
+  actionPlayCoreDamage: "Verursache beim Runner {amount} Hirnschaden",
   actionVirusHandDraw: "Ziehe {count} {cards}",
   actionVirusHandDrawDetails:
     "Ziehe {count} {cards}. Wähle danach 1 Karte aus deinem gesamten HQ und lege sie verdeckt ganz unter R&D.",
@@ -579,12 +637,19 @@ const DE_ACTION_PRESENTATION_MESSAGES: Record<
   actionVirusHandIceTarget: "{card} · {server}, ICE {position}",
   actionVirusHandIceTargetShort: "{server} · ICE {position}",
   actionAdvance: "Ausbauen",
+  actionAdvanceOneCounter: "Entwickeln: +1 Entwicklungsmarker",
+  actionAdvanceWithSources:
+    "Entwickeln mit {sources}: +{amount} Entwicklungsmarker",
+  actionAdvanceSourcePosition: "{source} (Position {position})",
   actionScore: "Scoren",
   actionRez: "Rezzen",
   actionRezWithX: "Mit X={amount} rezzen",
   actionRezWithEtr: "Mit {amount} ETR-Subroutinen rezzen",
   actionRezAsSubtype: "Als {subtypes} rezzen",
   actionTrash: "Trashen",
+  actionThisCard: "diese Karte",
+  actionTrashForAdvancement:
+    "{target} trashen: {amount} Entwicklungsmarker legen",
   actionSteal: "Stehlen",
   actionSearchProgram: "Programm suchen",
   actionGeneric: "Aktion nutzen",
@@ -610,10 +675,12 @@ const DE_ACTION_PRESENTATION_MESSAGES: Record<
   actionRepairCard: "Wartung durchführen",
   maintenancePaymentPool: "{amount} freie Credits",
   counterNormalMaintenanceCredits: "Wartungscredits",
-  tooltipNormalMaintenanceCredits: "{amount} Credits auf dieser Karte. Du darfst sie nach Rabatten für normale Wartungsaktionen eigener installierter Karten ausgeben. Die Quelle wird getrasht, sobald sie leer ist.",
+  tooltipNormalMaintenanceCredits:
+    "{amount} Credits auf dieser Karte. Du darfst sie nach Rabatten für normale Wartungsaktionen eigener installierter Karten ausgeben. Die Quelle wird getrasht, sobald sie leer ist.",
   maintenancePaymentSource: "{amount} Credits von {card}",
   actionRepairIce: "ICE reparieren",
-  iceRepairChooseTargets: "Wähle ICE direkt auf dem Brett aus (höchstens {max}).",
+  iceRepairChooseTargets:
+    "Wähle ICE direkt auf dem Brett aus (höchstens {max}).",
   iceRepairSelectTarget: "ICE zur Reparatur auswählen",
   iceRepairUnselectTarget: "ICE aus der Reparaturauswahl entfernen",
   actionAddIceStrain: "{amount} Verschleißmarker legen",
@@ -621,7 +688,8 @@ const DE_ACTION_PRESENTATION_MESSAGES: Record<
   actionReleaseHostedCredits: "Vorrat freigeben",
   actionReserveNamedHostedCredits: "{card}: Vorrat aufbewahren",
   actionReleaseNamedHostedCredits: "{card}: Vorrat freigeben",
-  tooltipHostedCreditsReserved: "{amount} {credits} aufbewahrt. Zum Bezahlen den Vorrat im Kartenmenü freigeben.",
+  tooltipHostedCreditsReserved:
+    "{amount} {credits} aufbewahrt. Zum Bezahlen den Vorrat im Kartenmenü freigeben.",
   actionHostedCreditsReservationHelp:
     "Diese Credits bleiben bis zur Freigabe auf der Karte und werden nicht automatisch ausgegeben. Das Umschalten kostet keine Aktion und keine Credits.",
   costSourceMaintenance: "Quelle überlasten",
@@ -714,6 +782,8 @@ const DE_ACTION_PRESENTATION_MESSAGES: Record<
   tooltipVariableSubtypeAria: "{card} ist aktuell als {current} gerezzt",
   tooltipVariableSubtype:
     "{card} ist aktuell als {current} gerezzt. Gedruckte Subtypen: {printed}.",
+  statusRunProhibitedUntilTurnEnd:
+    "{source}: Bis Zugende sind keine neuen Runs auf dieses Fort erlaubt. Der laufende Run geht weiter.",
   statusRunProhibited:
     "{source}: Runs auf diesen Server sind derzeit gesperrt, weil die Korp im maßgeblichen Korpzug keine Karte in oder vor diesem Server installiert und dort keine Karte entwickelt hat. Nach einer passenden Installation oder Entwicklung ist der Run wieder erlaubt.",
   statusCostIncrease:
@@ -745,7 +815,11 @@ const DE_ACTION_PRESENTATION_MESSAGES: Record<
     "{card}: trashen, um 1 Tag zu vermeiden, dann {draw} Karten ziehen",
 
   choiceCorpHandArchiveRecovery:
-    "Überlastung: 1 Credit zahlen, um die getrashte Karte nach HQ zu nehmen",
+    "Überlastung: {credits} {creditUnit} zahlen, um die getrashte Karte nach HQ zu nehmen",
+  choicePromptTagToll:
+    "Vor dem ersten Zugriff: {credits} {creditLabel} bezahlen oder {tags} {tagLabel} nehmen. Der Run geht weiter.",
+  choiceTagTollPay: "{amount} {credits} bezahlen",
+  choiceTagTollTake: "{amount} {tags} nehmen",
   choicePromptCorpRootToHq:
     "Überlasten und {credits} Credits zahlen, um 1 andere Agenda oder 1 anderen Node aus diesem Fort nach HQ zurückzunehmen. Ohne Kartenauswahl kostenfrei verzichten.",
   choicePromptCorpHandArchiveDiscard:
@@ -763,16 +837,33 @@ const DE_ACTION_PRESENTATION_MESSAGES: Record<
   choiceHqBottomOverloadZero: "Ohne Karten überlasten",
   choiceHqBottomCard: "{card} unter R&D legen",
   choiceHqBottomSelect: "{card} zum Unterlegen unter R&D auswählen",
-  choiceHqBottomUnselect: "{card} aus der Auswahl entfernen (Position {position})",
+  choiceHqBottomUnselect:
+    "{card} aus der Auswahl entfernen (Position {position})",
   choicePromptCorpHandArchiveRecovery:
-    "Die Quelle überlasten und 1 Credit zahlen, um diese getrashte Karte nach HQ zu nehmen?",
+    "Die Quelle überlasten und {credits} {creditUnit} zahlen, um diese getrashte Karte nach HQ zu nehmen?",
 
   choiceDecline: "Ablehnen",
   choiceBid: "{amount} {credits} bieten",
   choicePromptRunnerDrawTax:
     "City Surveillance: 1 Credit zahlen oder 1 Tag nehmen?",
+  choicePromptRunStartExposure:
+    "{count} ungerezzte ICE für {credits} Credit(s) aufdecken und die Quelle in Wartung versetzen, oder verzichten",
   choicePromptGenericSelectCards: "Karten auswählen",
-  choicePromptOrderedCards: "Wähle die Karten nacheinander in der gewünschten Reihenfolge.",
+  choiceTurnStartOrderTitle: "Effekte am Zugbeginn",
+  choicePromptTurnStartOrder:
+    "Mehrere Effekte werden zu Beginn deines Zugs ausgelöst. Welcher soll als Nächstes aufgelöst werden?",
+  choiceTriggerNextEffect: "Effekt auslösen",
+  turnStartOrderPreferenceTitle: "Reihenfolge am Zugbeginn",
+  turnStartOrderFirst: "Immer zuerst",
+  turnStartOrderLast: "Immer zuletzt",
+  turnStartOrderAsk: "Jedes Mal fragen",
+  turnStartOrderPreferenceHelp:
+    "Gilt für diese Kopie in dieser Partie auf diesem Gerät. Bei gleichem Vorrang bestimmst du die Reihenfolge. Ziele und Zahlungen wählst du weiterhin selbst.",
+  turnStartOrderStorageError:
+    "Die Reihenfolge konnte nicht geladen oder gespeichert werden. Die automatische Auswahl ist angehalten; du kannst Effekte manuell wählen.",
+  turnStartOrderReset: "Gespeicherte Reihenfolge zurücksetzen",
+  choicePromptOrderedCards:
+    "Wähle die Karten nacheinander in der gewünschten Reihenfolge.",
   choicePromptCorpDrawBottomOne:
     "Nach dem zusätzlichen Kartenziehen wählst du eine der gezeigten Karten. Die gewählte Karte wird unter R&D (Research and Development) gelegt; alle übrigen gezeigten Karten kommen in HQ (deine Hand).",
   choicePromptScoredAgendaHqShuffleCredits:
@@ -797,9 +888,13 @@ const DE_ACTION_PRESENTATION_MESSAGES: Record<
   choicePromptCorpStartRez: "Karte am Beginn des Zuges rezzen?",
   choicePromptCorpScoredIceInstall:
     "Optional: Ein ICE aus HQ auf einem weiteren Datenfort installieren.",
-  choicePromptCorpScoreBuild: "Wähle: Karten ziehen oder eine Nicht-Agenda aus HQ zu normalen Kosten ohne weitere Aktion installieren.",
-  choicePromptCorpHqUpgradeFirst: "Installiere ein Upgrade aus HQ zu normalen Kosten ohne weitere Aktion. Damit legst du das Fort für diese Aktivierung fest.",
-  choicePromptCorpHqUpgradeNext: "Du darfst ein weiteres Upgrade aus HQ auf demselben Fort zu normalen Kosten installieren. Ziehe danach 1 Karte.",
+  choicePromptCorpScoreBuild:
+    "Wähle: Karten ziehen oder eine Nicht-Agenda aus HQ zu normalen Kosten ohne weitere Aktion installieren.",
+  choicePromptCorpHqUpgradeFirst:
+    "Installiere ein Upgrade aus HQ zu normalen Kosten ohne weitere Aktion. Damit legst du das Fort für diese Aktivierung fest.",
+  choicePromptCorpHqUpgradeNext:
+    "Du darfst ein weiteres Upgrade aus HQ auf demselben Fort zu normalen Kosten installieren. Ziehe danach 1 Karte.",
+  actionTrashSourceAndDraw: "Diese Karte trashen: {amount} Karten ziehen",
   choiceDrawCards: "{amount} Karten ziehen",
   choiceReplaceRootPosition: " (Karte an Root-Position {position} ersetzen)",
   choicePromptCorpArchivesRootRez:
@@ -854,22 +949,30 @@ const DE_ACTION_PRESENTATION_MESSAGES: Record<
     "{card}: Runner-Hand in den Stack mischen und neu ziehen lassen?",
   choicePromptStartRunRedirect: "Run umlenken?",
   choicePromptTraceBaseLink: "Base-Link-Karte für den Trace nutzen?",
+  choicePromptTraceStartBoost:
+    "Vor den Zahlungen überlasten und die Basisstärke dieses Traces erhöhen?",
+  choiceKeepTraceSource: "Aktiv lassen; diesen Trace nicht verstärken",
+  choiceTraceBoost: "{card} überlasten: +{amount} Basisstärke für diesen Trace",
   choicePromptTraceStartReaction: "Vor den beiden Trace-Geboten reagieren?",
   choiceNormalMaintenanceDraw: "{amount} Karten ziehen",
   choiceNormalMaintenanceDecline: "Auf das Ziehen verzichten",
+  actionLoadHostedReserve:
+    "{amount} Credits aus der Bank auf diese Karte legen",
+  choicePromptHostedWithdrawal:
+    "Wähle die Anzahl der gehosteten Credits, die du in deinen Creditpool nimmst.",
+  choiceHostedWithdrawal: "{amount} Credits in den Creditpool nehmen",
   choicePromptNormalAdvance:
     "Für zusätzliche Entwicklungsmarker auf der gerade entwickelten Karte bezahlen?",
   choiceNormalAdvancePay:
     "{card} · {server}, Position {position}: Zusatzmarker: {amount} · {cost} {credits} bezahlen",
   choiceNormalAdvanceDecline:
     "{card} · {server}, Position {position}: auf die Zusatzmarker verzichten",
-  choicePromptRunnerDrawInstall: "Bis zu 1 Programm oder Hardware aus deiner Hand zu normalen Kosten ohne weitere Aktion installieren?",
+  choicePromptRunnerDrawInstall:
+    "Bis zu 1 Programm oder Hardware aus deiner Hand zu normalen Kosten ohne weitere Aktion installieren?",
   choicePromptNormalMaintenanceDraw:
     "Nach der ersten normalen Wartung deines Zugs {amount} Karten ziehen?",
-  choiceEncounterAugmentationAdd:
-    "Subroutine für {amount} Verschleißmarker",
-  choiceEncounterAugmentationDecline:
-    "Unverändert lassen",
+  choiceEncounterAugmentationAdd: "Subroutine für {amount} Verschleißmarker",
+  choiceEncounterAugmentationDecline: "Unverändert lassen",
   choiceEncounterAugmentationAddHint:
     "Lege {amount} Verschleißmarker auf dieses ICE (je −1 Stärke, mindestens Stärke 0). Füge nur für diese Begegnung vor seinen übrigen Subroutinen hinzu: „Trashe 1 offen installiertes Runnerprogramm deiner Wahl.“ Wähle das Programm erst bei Auflösung dieser Subroutine.",
   choiceEncounterAugmentationDeclineHint:
@@ -879,10 +982,13 @@ const DE_ACTION_PRESENTATION_MESSAGES: Record<
   runBreakerActionsHint: "Eisbrecher: {actions}",
   runMatchingBreakerHint: "Passender Eisbrecher: {cards}",
   runMatchingBreakersHint: "Passende Eisbrecher: {cards}",
-  runNoMatchingBreakerHint: "Kein passender Eisbrecher für dieses ICE verfügbar.",
-  choiceEncounterStrengthAdd: "Für diese Begegnung +{strength} Stärke erhalten; an ihrem Ende {amount} Verschleißmarker erhalten",
+  runNoMatchingBreakerHint:
+    "Kein passender Eisbrecher für dieses ICE verfügbar.",
+  choiceEncounterStrengthAdd:
+    "Für diese Begegnung +{strength} Stärke erhalten; an ihrem Ende {amount} Verschleißmarker erhalten",
   choiceEncounterStrengthDecline: "Auf Stärkeschub und Verschleiß verzichten",
-  choicePromptEncounterStrength: "Diesem ICE für diese Begegnung +{strength} Stärke und an ihrem Ende {amount} Verschleißmarker geben?",
+  choicePromptEncounterStrength:
+    "Diesem ICE für diese Begegnung +{strength} Stärke und an ihrem Ende {amount} Verschleißmarker geben?",
   choicePrintedNormalMode: "Grundmodus",
   choicePrintedMaintenanceMode: "Überlastungsmodus",
   choicePrintedRunnerLosesCredits: "Der Runner verliert {amount} {credits}.",
@@ -895,12 +1001,12 @@ const DE_ACTION_PRESENTATION_MESSAGES: Record<
   choicePrintedOverloadCost:
     "Kosten: 1 Überlastungsmarker auf dieses ICE (danach keine aktiven Subroutinen).",
   choicePrintedEndRun: "Run beenden",
-  choicePromptPrintedSubroutineMode:
-    "Subroutine {number} · Modus wählen",
+  choicePromptPrintedSubroutineMode: "Subroutine {number} · Modus wählen",
   choicePromptPrintedSubroutinePayment:
     "Gewählte Kosten zahlen oder den Run beenden",
   choiceContinueTrace: "Quelle behalten; Trace regulär fortsetzen",
-  choiceFailTraceWithCard: "{card}: trashen und Trace endgültig erfolglos beenden",
+  choiceFailTraceWithCard:
+    "{card}: trashen und Trace endgültig erfolglos beenden",
   choicePromptTraceCorpPayment: "Zahlungsquellen für den Trace-Bid wählen",
   choicePromptTracePostBidLink: "Post-Bid-Link-Fähigkeit nutzen?",
   choicePromptTraceSuccessCancel: "Erfolgreichen Trace-Effekt canceln?",
@@ -927,10 +1033,12 @@ const DE_ACTION_PRESENTATION_MESSAGES: Record<
     "2 Credits auf Economy-Quelle {number} legen",
   choicePreventExposeWithCard: "{card}: Expose verhindern",
   choiceRezCard: "{card} rezzen",
-  choiceRunStartOverload: "{server} ICE {position} · {card} überlasten: alle {count} anderen ICE erhalten für diesen Run +{amount} Stärke",
+  choiceRunStartOverload:
+    "{server} ICE {position} · {card} überlasten: alle {count} anderen ICE erhalten für diesen Run +{amount} Stärke",
   choiceFinishRunStart: "Runbeginnfenster abschließen",
   choicePromptRunStartEffects: "Effekt bei Runbeginn wählen.",
-  choiceRunStartIceSwap: "{source} (Fortinneres {sourcePosition}): {first} ↔ {second} vertauschen ({amount} Credits)",
+  choiceRunStartIceSwap:
+    "{source} (Fortinneres {sourcePosition}): {first} ↔ {second} vertauschen ({amount} Credits)",
   choiceDoNotRedirectRun: "Run nicht umlenken",
   choiceRedirectRunWithCard: "{card}: Run umlenken",
   choiceReorderIceWithCard: "{card}: ICE neu anordnen",
@@ -1032,6 +1140,7 @@ const FR_ACTION_PRESENTATION_MESSAGES: Record<
   actionGainCredit: "Prendre un crédit",
   actionDrawCard: "Piocher une carte",
   actionUseCardAbility: "Utiliser la capacité de la carte",
+  actionHiddenResourceTarget: "Ressource cachée n°{number}",
   actionBoostCardStrengthForRun:
     "{source} : donner +{amount} de force à {target} pour ce piratage",
   actionJackOut: "Déconnecter",
@@ -1070,13 +1179,18 @@ const FR_ACTION_PRESENTATION_MESSAGES: Record<
   actionInstallProtectServer: "Devant {server}",
   actionInstallInServer: "Installer dans {server}",
   actionInstallReplaceAsset: "Installer dans {server} (remplacer l’actif)",
-  actionInstallReplaceNamedAsset: "Installer dans {server} (remplacer {card}, ordre d’installation {position})",
+  actionInstallReplaceNamedAsset:
+    "Installer dans {server} (remplacer {card}, ordre d’installation {position})",
   actionInstallOnServer: "Installer : {server}",
   actionSelectInstallServer: "Cibler {server}",
   actionCreateRemote: "Créer un serveur distant",
   actionInstallNormal: "Installer normalement",
   actionInstallWithProgramTrash: "Effacer des programmes et installer",
   actionPlay: "Jouer",
+  actionPlayGainCredits: "Gagner {amount} crédits",
+  actionPlayMeatDamage: "Infliger {amount} dégâts physiques au Runner",
+  actionPlayNetDamage: "Infliger {amount} dégâts réseau au Runner",
+  actionPlayCoreDamage: "Infliger {amount} dégâts cérébraux au Runner",
   actionVirusHandDraw: "Piocher {count} {cards}",
   actionVirusHandDrawDetails:
     "Piochez {count} {cards}. Choisissez ensuite 1 carte dans l’ensemble de votre QG et placez-la face cachée tout en dessous de R&D.",
@@ -1087,12 +1201,19 @@ const FR_ACTION_PRESENTATION_MESSAGES: Record<
   actionVirusHandIceTarget: "{card} · {server}, glace {position}",
   actionVirusHandIceTargetShort: "{server} · glace {position}",
   actionAdvance: "Avancer",
+  actionAdvanceOneCounter: "Développer : +1 marqueur de développement",
+  actionAdvanceWithSources:
+    "Développer avec {sources} : +{amount} marqueurs de développement",
+  actionAdvanceSourcePosition: "{source} (position {position})",
   actionScore: "Valider",
   actionRez: "Activer",
   actionRezWithX: "Activer avec X={amount}",
   actionRezWithEtr: "Activer avec {amount} sous-routines de fin de piratage",
   actionRezAsSubtype: "Activer en tant que {subtypes}",
   actionTrash: "Effacer",
+  actionThisCard: "cette carte",
+  actionTrashForAdvancement:
+    "Effacer {target} : placer {amount} pions avancement",
   actionSteal: "Voler",
   actionSearchProgram: "Chercher un programme",
   actionGeneric: "Utiliser l'action",
@@ -1118,10 +1239,12 @@ const FR_ACTION_PRESENTATION_MESSAGES: Record<
   actionRepairCard: "Effectuer la maintenance",
   maintenancePaymentPool: "{amount} crédits de la réserve",
   counterNormalMaintenanceCredits: "crédits de maintenance",
-  tooltipNormalMaintenanceCredits: "{amount} crédits hébergés. Vous pouvez les dépenser pour les actions normales de maintenance de vos cartes installées, après les réductions. Effacez la source quand elle est vide.",
+  tooltipNormalMaintenanceCredits:
+    "{amount} crédits hébergés. Vous pouvez les dépenser pour les actions normales de maintenance de vos cartes installées, après les réductions. Effacez la source quand elle est vide.",
   maintenancePaymentSource: "{amount} crédits de {card}",
   actionRepairIce: "Réparer la glace",
-  iceRepairChooseTargets: "Choisissez les glaces sur le plateau (maximum {max}).",
+  iceRepairChooseTargets:
+    "Choisissez les glaces sur le plateau (maximum {max}).",
   iceRepairSelectTarget: "Sélectionner la glace à réparer",
   iceRepairUnselectTarget: "Retirer la glace de la sélection de réparation",
   actionAddIceStrain: "Ajouter {amount} marqueurs de tension",
@@ -1129,7 +1252,8 @@ const FR_ACTION_PRESENTATION_MESSAGES: Record<
   actionReleaseHostedCredits: "Libérer les crédits",
   actionReserveNamedHostedCredits: "{card} : conserver les crédits",
   actionReleaseNamedHostedCredits: "{card} : libérer les crédits",
-  tooltipHostedCreditsReserved: "{amount} {credits} en réserve. Libérez-les dans le menu de la carte pour les dépenser.",
+  tooltipHostedCreditsReserved:
+    "{amount} {credits} en réserve. Libérez-les dans le menu de la carte pour les dépenser.",
   actionHostedCreditsReservationHelp:
     "Les crédits de cette carte sont exclus des paiements automatiques jusqu'à leur libération. Changer ce réglage ne coûte ni action ni crédit.",
   costSourceMaintenance: "Surcharger la source",
@@ -1223,6 +1347,8 @@ const FR_ACTION_PRESENTATION_MESSAGES: Record<
     "{card} est actuellement activée en tant que {current}",
   tooltipVariableSubtype:
     "{card} est actuellement activée en tant que {current}. Sous-types imprimés : {printed}.",
+  statusRunProhibitedUntilTurnEnd:
+    "{source} : aucun nouveau piratage de ce fort jusqu’à la fin du tour. Le piratage en cours continue.",
   statusRunProhibited:
     "{source} : les piratages de ce serveur sont interdits, car la Corpo n’a ni installé de carte dans ou devant ce serveur, ni avancé de carte là-bas pendant le tour concerné. Une installation ou un avancement approprié autorise à nouveau les piratages.",
   statusCostIncrease:
@@ -1254,7 +1380,11 @@ const FR_ACTION_PRESENTATION_MESSAGES: Record<
     "{card} : effacer pour éviter 1 tag, puis piocher {draw} cartes",
 
   choiceCorpHandArchiveRecovery:
-    "Surcharge : payer 1 crédit pour reprendre la carte effacée en QG",
+    "Surcharge : payer {credits} {creditUnit} pour reprendre la carte effacée en QG",
+  choicePromptTagToll:
+    "Avant le premier accès : payer {credits} {creditLabel} ou recevoir {tags} {tagLabel}. Le piratage continue.",
+  choiceTagTollPay: "Payer {amount} {credits}",
+  choiceTagTollTake: "Recevoir {amount} {tags}",
   choicePromptCorpRootToHq:
     "Surcharger et payer {credits} crédits pour reprendre 1 autre projet ou nœud de ce fort en QG. Ne sélectionner aucune carte pour renoncer gratuitement.",
   choicePromptCorpHandArchiveDiscard:
@@ -1272,16 +1402,33 @@ const FR_ACTION_PRESENTATION_MESSAGES: Record<
   choiceHqBottomOverloadZero: "Surcharger sans déplacer de carte",
   choiceHqBottomCard: "Placer {card} sous R&D",
   choiceHqBottomSelect: "Sélectionner {card} pour la placer sous R&D",
-  choiceHqBottomUnselect: "Retirer {card} de la sélection (position {position})",
+  choiceHqBottomUnselect:
+    "Retirer {card} de la sélection (position {position})",
   choicePromptCorpHandArchiveRecovery:
-    "Surcharger la source et payer 1 crédit pour reprendre cette carte effacée en QG ?",
+    "Surcharger la source et payer {credits} {creditUnit} pour reprendre cette carte effacée en QG ?",
 
   choiceDecline: "Refuser",
   choiceBid: "Miser {amount} {credits}",
   choicePromptRunnerDrawTax:
     "City Surveillance : payer 1 crédit ou prendre 1 tag ?",
+  choicePromptRunStartExposure:
+    "Exposer {count} glaces non activées pour {credits} crédit(s) et mettre la source en maintenance, ou renoncer",
   choicePromptGenericSelectCards: "Choisir des cartes",
-  choicePromptOrderedCards: "Sélectionnez les cartes une par une dans l’ordre souhaité.",
+  choiceTurnStartOrderTitle: "Effets de début de tour",
+  choicePromptTurnStartOrder:
+    "Plusieurs effets se déclenchent au début de votre tour. Lequel résoudre ensuite ?",
+  choiceTriggerNextEffect: "Résoudre l’effet",
+  turnStartOrderPreferenceTitle: "Ordre de début de tour",
+  turnStartOrderFirst: "Toujours en premier",
+  turnStartOrderLast: "Toujours en dernier",
+  turnStartOrderAsk: "Demander à chaque fois",
+  turnStartOrderPreferenceHelp:
+    "Mémorisé pour cet exemplaire dans cette partie sur cet appareil. En cas de priorité identique, vous choisissez l’ordre. Vous choisissez toujours les cibles et les paiements.",
+  turnStartOrderStorageError:
+    "Impossible de charger ou d’enregistrer l’ordre. Le choix automatique est suspendu ; vous pouvez choisir les effets manuellement.",
+  turnStartOrderReset: "Réinitialiser l’ordre enregistré",
+  choicePromptOrderedCards:
+    "Sélectionnez les cartes une par une dans l’ordre souhaité.",
   choicePromptCorpDrawBottomOne:
     "Après avoir pioché des cartes supplémentaires, choisissez une des cartes présentées. La carte choisie est placée sous R&D (Recherche et Développement) ; toutes les autres cartes présentées rejoignent le QG (votre main).",
   choicePromptScoredAgendaHqShuffleCredits:
@@ -1306,9 +1453,13 @@ const FR_ACTION_PRESENTATION_MESSAGES: Record<
   choicePromptCorpStartRez: "Activer une carte au début du tour ?",
   choicePromptCorpScoredIceInstall:
     "Facultatif : installer une glace du QG sur un autre fort de données.",
-  choicePromptCorpScoreBuild: "Choisir : piocher ou installer une carte non-projet du QG au coût normal, sans action supplémentaire.",
-  choicePromptCorpHqUpgradeFirst: "Installez une extension du QG au coût normal, sans action supplémentaire. Cela fixe le fort pour cette activation.",
-  choicePromptCorpHqUpgradeNext: "Vous pouvez installer une autre extension du QG dans le même fort au coût normal. Puis piochez 1 carte.",
+  choicePromptCorpScoreBuild:
+    "Choisir : piocher ou installer une carte non-projet du QG au coût normal, sans action supplémentaire.",
+  choicePromptCorpHqUpgradeFirst:
+    "Installez une extension du QG au coût normal, sans action supplémentaire. Cela fixe le fort pour cette activation.",
+  choicePromptCorpHqUpgradeNext:
+    "Vous pouvez installer une autre extension du QG dans le même fort au coût normal. Puis piochez 1 carte.",
+  actionTrashSourceAndDraw: "Effacer cette carte : piocher {amount} cartes",
   choiceDrawCards: "Piocher {amount} cartes",
   choiceReplaceRootPosition: " (remplacer la carte à la position {position})",
   choicePromptCorpArchivesRootRez:
@@ -1367,22 +1518,32 @@ const FR_ACTION_PRESENTATION_MESSAGES: Record<
   choicePromptStartRunRedirect: "Rediriger le piratage ?",
   choicePromptTraceBaseLink:
     "Utiliser une carte de lien de base pour la traque ?",
+  choicePromptTraceStartBoost:
+    "Surcharger pour augmenter la force de base de cette traque avant les paiements ?",
+  choiceKeepTraceSource: "Laisser active ; ne pas renforcer cette traque",
+  choiceTraceBoost:
+    "Surcharger {card} : +{amount} à la force de base de cette traque",
   choicePromptTraceStartReaction: "Réagir avant les deux mises de traque ?",
   choiceNormalMaintenanceDraw: "Piocher {amount} cartes",
   choiceNormalMaintenanceDecline: "Renoncer à la pioche",
+  actionLoadHostedReserve:
+    "Placer {amount} crédits de la banque sur cette carte",
+  choicePromptHostedWithdrawal:
+    "Choisissez combien de crédits hébergés prendre dans votre réserve de crédits.",
+  choiceHostedWithdrawal: "Prendre {amount} crédits dans votre réserve",
   choicePromptNormalAdvance:
     "Payer pour ajouter des marqueurs de développement sur la carte qui vient d’être développée ?",
   choiceNormalAdvancePay:
     "{card} · {server}, position {position} : marqueurs de développement supplémentaires : {amount} · payer {cost} {credits}",
   choiceNormalAdvanceDecline:
     "{card} · {server}, position {position} : renoncer aux marqueurs supplémentaires",
-  choicePromptRunnerDrawInstall: "Installer jusqu’à 1 programme ou matériel de votre main à son coût normal, sans action supplémentaire ?",
+  choicePromptRunnerDrawInstall:
+    "Installer jusqu’à 1 programme ou matériel de votre main à son coût normal, sans action supplémentaire ?",
   choicePromptNormalMaintenanceDraw:
     "Piocher {amount} cartes après la première maintenance normale de votre tour ?",
   choiceEncounterAugmentationAdd:
     "Ajouter la routine pour {amount} marqueur de tension",
-  choiceEncounterAugmentationDecline:
-    "Ne rien changer",
+  choiceEncounterAugmentationDecline: "Ne rien changer",
   choiceEncounterAugmentationAddHint:
     "Placez {amount} marqueur de tension sur cette glace (−1 en force par marqueur, force minimale 0). Pour cette rencontre uniquement, ajoutez avant ses autres routines : « Effacez 1 programme du Runner installé face visible de votre choix. » Choisissez le programme à la résolution de cette routine.",
   choiceEncounterAugmentationDeclineHint:
@@ -1392,10 +1553,13 @@ const FR_ACTION_PRESENTATION_MESSAGES: Record<
   runBreakerActionsHint: "Brise-glace : {actions}",
   runMatchingBreakerHint: "Brise-glace adapté : {cards}",
   runMatchingBreakersHint: "Brise-glace adaptés : {cards}",
-  runNoMatchingBreakerHint: "Aucun brise-glace adapté à cette glace n’est disponible.",
-  choiceEncounterStrengthAdd: "Gagner +{strength} en force pour cette rencontre ; recevoir {amount} marqueur de tension à sa fin",
+  runNoMatchingBreakerHint:
+    "Aucun brise-glace adapté à cette glace n’est disponible.",
+  choiceEncounterStrengthAdd:
+    "Gagner +{strength} en force pour cette rencontre ; recevoir {amount} marqueur de tension à sa fin",
   choiceEncounterStrengthDecline: "Renoncer au bonus de force et à la tension",
-  choicePromptEncounterStrength: "Donner +{strength} en force à cette glace pour cette rencontre et {amount} marqueur de tension à sa fin ?",
+  choicePromptEncounterStrength:
+    "Donner +{strength} en force à cette glace pour cette rencontre et {amount} marqueur de tension à sa fin ?",
   choicePrintedNormalMode: "Mode normal",
   choicePrintedMaintenanceMode: "Mode Surcharge",
   choicePrintedRunnerLosesCredits: "Le Runner perd {amount} {credits}.",
@@ -1408,12 +1572,12 @@ const FR_ACTION_PRESENTATION_MESSAGES: Record<
   choicePrintedOverloadCost:
     "Coût : placez 1 pion Surcharge sur cet ICE (plus aucune routine active).",
   choicePrintedEndRun: "Terminer le piratage",
-  choicePromptPrintedSubroutineMode:
-    "Sous-routine {number} · Choisir un mode",
+  choicePromptPrintedSubroutineMode: "Sous-routine {number} · Choisir un mode",
   choicePromptPrintedSubroutinePayment:
     "Payer le coût choisi ou terminer le piratage",
   choiceContinueTrace: "Conserver la source ; poursuivre la traque normalement",
-  choiceFailTraceWithCard: "{card} : effacer pour terminer la traque par un échec",
+  choiceFailTraceWithCard:
+    "{card} : effacer pour terminer la traque par un échec",
   choicePromptTraceCorpPayment:
     "Choisir les sources de paiement pour l'enchère de traque",
   choicePromptTracePostBidLink:
@@ -1443,10 +1607,12 @@ const FR_ACTION_PRESENTATION_MESSAGES: Record<
     "Placer 2 crédits sur la carte économique {number}",
   choicePreventExposeWithCard: "{card} : empêcher l'exposition",
   choiceRezCard: "Activer {card}",
-  choiceRunStartOverload: "Surcharger {server} ICE {position} · {card} : les {count} autres glaces gagnent +{amount} en force pour ce piratage",
+  choiceRunStartOverload:
+    "Surcharger {server} ICE {position} · {card} : les {count} autres glaces gagnent +{amount} en force pour ce piratage",
   choiceFinishRunStart: "Terminer la fenêtre de début du piratage",
   choicePromptRunStartEffects: "Choisir un effet au début du piratage.",
-  choiceRunStartIceSwap: "{source} (racine {sourcePosition}) : Échanger {first} ↔ {second} ({amount} crédits)",
+  choiceRunStartIceSwap:
+    "{source} (racine {sourcePosition}) : Échanger {first} ↔ {second} ({amount} crédits)",
   choiceDoNotRedirectRun: "Ne pas rediriger le piratage",
   choiceRedirectRunWithCard: "{card} : rediriger le piratage",
   choiceReorderIceWithCard: "{card} : réorganiser les glaces",

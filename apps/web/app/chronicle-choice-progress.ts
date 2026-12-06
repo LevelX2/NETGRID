@@ -4,6 +4,7 @@ import {
   type PublicEventPayload,
   type PublicGameEvent,
 } from "@netgrid/shared";
+import { payloadAbilityId } from "./action-payload";
 
 export type ChronicleChoiceProgressProjection = {
   eventOverridesById: Record<MatchEventId, PublicGameEvent>;
@@ -37,6 +38,28 @@ export function chronicleChoiceProgressProjection(
       for (const key of keys) delete publicPayload[key];
       eventOverridesById[previous.eventId] = { ...current, publicPayload };
     };
+
+    const pendingProgramId =
+      progress.installedProgramDefinitionId ??
+      progress.targets?.installedProgramDefinitionId;
+    const installedProgramId =
+      outcome.installedProgramDefinitionId ??
+      outcome.targets?.installedProgramDefinitionId;
+    if (
+      sameActor &&
+      progress.actor === "runner" &&
+      (progress.actionType ?? previous.type) === "install_card" &&
+      (outcome.actionType ?? result.type) === "resolve_choice" &&
+      payloadAbilityId(progress) === "runner_program_trash_before_install" &&
+      payloadAbilityId(outcome) === "runner_program_trash_before_install" &&
+      (progress.installDeferredForMemory ??
+        progress.targets?.installDeferredForMemory) === true &&
+      isCardDefinitionId(pendingProgramId) &&
+      pendingProgramId === installedProgramId &&
+      typeof (outcome.installed ?? outcome.targets?.installed) === "boolean" &&
+      !hasSeparateOutcome(progress)
+    )
+      supersededByEventId[previous.eventId] = result.eventId;
 
     if (
       sameActor &&
@@ -115,17 +138,44 @@ export function chronicleChoiceProgressProjection(
       removePrompt("encounterAugmentationOpened");
 
     if (
+      sameActor &&
+      progress.actor === "corp" &&
       progress.rezSubtypeChoiceOpened === true &&
       outcome.rezSubtypeChosen === true &&
+      typeof progress.rezSubtypeChoiceCardInstanceId === "string" &&
+      progress.rezSubtypeChoiceCardInstanceId ===
+        outcome.selectedSubtypeCardInstanceId &&
       sameSource(
         "rezSubtypeChoiceCardDefinitionId",
         "selectedSubtypeCardDefinitionId",
       )
-    )
+    ) {
       removePrompt(
         "rezSubtypeChoiceOpened",
         "rezSubtypeChoiceCardDefinitionId",
       );
+      if (
+        (progress.actionType ?? previous.type) === "rez_card" &&
+        ["wall", "sentry", "code_gate"].includes(
+          String(outcome.selectedSubtype),
+        ) &&
+        (progress.resolvedEffects?.length ?? 0) === 0 &&
+        outcome.rezSubtypeChoiceOpened !== true &&
+        !hasSeparateOutcome(outcome)
+      ) {
+        // Keep the completed entry at the choice, with the original rez's
+        // action, payment and run context. The engine events stay untouched.
+        eventOverridesById[result.eventId] = {
+          ...result,
+          publicPayload: {
+            ...eventOverridesById[previous.eventId]!.publicPayload,
+            ...outcome,
+            actionType: "rez_card",
+          },
+        };
+        supersededByEventId[previous.eventId] = result.eventId;
+      }
+    }
 
     if (
       (progress.actionType ?? previous.type) === "continue_run" &&

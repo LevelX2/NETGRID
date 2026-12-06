@@ -45,10 +45,10 @@ const DE_CARD_CAPABILITY_ACTION_TRANSLATIONS = {
   786: "Ziehe 2, dann wirf 1 ab",
   788: "Lege eine offene Nichtagenda aus Archives unter R&D",
   792: "Wartung von ein oder zwei anderen Karten durchführen",
-  798: "Vorrangrelais: Erhalte 2 Credits",
+  798: "Helix R-4: Erhalte 2 Credits",
   801: "Oberste F&E-Karten ordnen, dann 1 ziehen",
   803: "Run auf F&E und vor Zugriffen die obersten 3 Karten ordnen",
-  804: "Polymorph: Das gerade passierte ICE derezzen",
+  804: "Narkose: Das gerade passierte ICE derezzen",
   806: "Lastregler: allen Verschleiß eines örtlichen ICE entfernen",
   807: "Gerezztes ICE von einem anderen Fort verschieben",
 } as const satisfies CardCapabilityActionTranslationCatalog;
@@ -121,10 +121,10 @@ const EN_CARD_CAPABILITY_ACTION_TRANSLATIONS = {
   786: "Draw 2, then discard 1",
   788: "Put a face-up non-agenda from Archives under R&D",
   792: "Perform maintenance on one or two other cards",
-  798: "Priority Relay: Gain 2 credits",
+  798: "Helix R-4: Gain 2 credits",
   801: "Arrange the top R&D cards, then draw 1",
   803: "Run on R&D and arrange its top 3 cards before accessing",
-  804: "Polymorph: Derez the just-passed ice",
+  804: "Narcosis: Derez the just-passed ice",
   806: "Load Regulator: remove all wear from one local ice",
   807: "Move rezzed ice from another fort",
 } as const satisfies CardCapabilityActionTranslationCatalog;
@@ -197,10 +197,10 @@ const FR_CARD_CAPABILITY_ACTION_TRANSLATIONS = {
   786: "Piocher 2 cartes, puis en défausser 1",
   788: "Placer une carte face visible hors agenda des Archives sous la R&D",
   792: "Effectuer la maintenance d’une ou deux autres cartes",
-  798: "Priority Relay : Gagner 2 crédits",
+  798: "Helix R-4 : Gagner 2 crédits",
   801: "Réordonner les premières cartes de la R&D, puis en piocher 1",
   803: "Pirater la R&D et réordonner ses 3 premières cartes avant d’y accéder",
-  804: "Polymorph : Désactiver la glace qui vient d’être franchie",
+  804: "Narcosis : Désactiver la glace qui vient d’être franchie",
   806: "Load Regulator : retirer tous les marqueurs de tension d’une glace locale",
   807: "Déplacer une glace activée depuis un autre serveur",
 } as const satisfies CardCapabilityActionTranslationCatalog;
@@ -260,6 +260,49 @@ export function localizedCardCapabilityActionLabel(
   >,
   locale: AppLocale,
 ): string | null {
+  if (action.payload?.hostedCreditPoolGroupSize !== undefined) {
+    const amount = action.payload.hostedCreditAddAmount;
+    if (
+      typeof amount !== "number" ||
+      !Number.isSafeInteger(amount) ||
+      amount < 0
+    )
+      throw Error("hosted_reserve_action_amount_missing");
+    return actionPresentationText(locale, "actionLoadHostedReserve", {
+      amount,
+    });
+  }
+  if (
+    action.type === "play_operation" &&
+    action.payload?.onPlaySelection === true
+  ) {
+    const kind = action.payload.cardImplementationEffectKind;
+    const amount =
+      kind === "gain_credits"
+        ? action.payload.gainCreditsAmount
+        : action.payload.damageAmount;
+    if (
+      typeof amount !== "number" ||
+      !Number.isSafeInteger(amount) ||
+      amount <= 0
+    )
+      throw Error("on_play_selection_presentation_amount_missing");
+    if (kind === "gain_credits")
+      return actionPresentationText(locale, "actionPlayGainCredits", {
+        amount,
+      });
+    if (kind === "damage" && action.payload.damageRecipient === "runner") {
+      const key = {
+        meat: "actionPlayMeatDamage",
+        net: "actionPlayNetDamage",
+        core: "actionPlayCoreDamage",
+      } as const;
+      const damage = action.payload.damageType;
+      if (damage === "meat" || damage === "net" || damage === "core")
+        return actionPresentationText(locale, key[damage], { amount });
+    }
+    throw Error("on_play_selection_presentation_effect_missing");
+  }
   // Granted pre-encounter installs keep the shared host/payment/replace modes.
   if (
     action.type === "install_card" &&
@@ -288,6 +331,25 @@ export function localizedCardCapabilityActionLabel(
       actionPresentationText(locale, "actionPlaceAdvancementOnOneCard", {
         amount,
       })
+    );
+  }
+  if (
+    action.type === "activated_card_ability" &&
+    action.payload?.cardImplementationEffectKind === "draw_cards"
+  ) {
+    const amount = action.payload.drawCardsAmount;
+    if (
+      typeof amount !== "number" ||
+      !Number.isSafeInteger(amount) ||
+      amount < 0
+    )
+      throw new Error("card_action_draw_amount_missing");
+    return actionPresentationText(
+      locale,
+      action.payload.cardImplementationTrashSourceCost === true
+        ? "actionTrashSourceAndDraw"
+        : "choiceDrawCards",
+      { amount },
     );
   }
   const capabilityId = cardCapabilityIdForAction(action);

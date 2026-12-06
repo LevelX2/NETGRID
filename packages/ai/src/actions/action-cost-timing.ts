@@ -1,3 +1,5 @@
+import { validateRunnerRunActionQuote } from "./runner-run-action-quote";
+import { corpInstalledCardCostQuote } from "@netgrid/shared";
 import { exactCostDimension } from "../runtime/action-cost";
 import { operationIceRezCreditCost } from "./operation-ice-rez-cost";
 import {
@@ -40,6 +42,7 @@ export function applyCostAndTimingProfiles(
 }
 
 export function costProfileForAction(action: LegalAction): ActionCostProfile {
+  const runActionQuote = validateRunnerRunActionQuote(action);
   const clickCostDimension = exactCostDimension(action, "clicks");
   const creditCostDimension = exactCostDimension(action, "credits");
   if (
@@ -82,6 +85,9 @@ export function costProfileForAction(action: LegalAction): ActionCostProfile {
       ? printedCreditCost
       : printedCreditCost! + operationRezCreditCost;
   const hostedCreditCost =
+    (runActionQuote?.complete
+      ? runActionQuote.price - runActionQuote.payment.normalCreditsSpent
+      : undefined) ??
     corpIceRezHostedCreditCost(action) ??
     runnerMaintenancePayment(action)?.hostedCredits ??
     runnerInstallHostedCreditCost(action, grossCreditCost);
@@ -136,6 +142,7 @@ export function costProfileForAction(action: LegalAction): ActionCostProfile {
     additionalCosts: [
       ...additionalCostFields(action, grossCreditCost),
       ...maintenanceCostFields(action),
+      ...(corpInstalledCardCostQuote(action) ? ["trashInstalledCardId"] : []),
       ...derezCostFields(action),
       ...programReturnCostFields(action),
     ],

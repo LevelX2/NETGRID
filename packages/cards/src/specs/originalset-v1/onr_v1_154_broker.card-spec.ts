@@ -14,17 +14,34 @@ export const cardSpec = {
   text: {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
-      "Each of your turns, you may take only one action to use Broker. A: Put [3] from the bank on Broker. A: Take all the bits from Broker.",
+      "Each of your turns, you may take only one action to use Broker.\n\nA: Put [3] from the bank on Broker.\n\nA: Take all the bits from Broker.",
     capabilityText: [
       {
-        capabilityKey: storeCredits,
-        actionLabel: "Broker: 3 Credits auf Broker legen",
+        capabilityKey: capabilityKey("store_credits"),
+        actionLabel: "Store 3 credits",
       },
       {
-        capabilityKey: withdrawCredits,
-        actionLabel: "Broker: Credits von Broker nehmen",
+        capabilityKey: capabilityKey("withdraw_credits"),
+        actionLabel: "Withdraw all stored credits",
       },
     ],
+    localizations: {
+      de: {
+        title: "Makler",
+        rulesText:
+          "Du darfst pro Zug nur eine der folgenden Fähigkeiten und diese nur einmal nutzen.\n\nA: Lege [3] aus der Bank darauf.\n\nA: Nimm alle Credits darauf.",
+        capabilityText: [
+          {
+            capabilityKey: capabilityKey("store_credits"),
+            actionLabel: "3 Credits hinterlegen",
+          },
+          {
+            capabilityKey: capabilityKey("withdraw_credits"),
+            actionLabel: "Alle hinterlegten Credits nehmen",
+          },
+        ],
+      },
+    },
   },
   rules: {
     schemaVersion: "card-rules-v1",

@@ -5,6 +5,7 @@ import {
   runnerTerminalRemoteContestIsDirectlyMandatory,
   runnerTerminalRemoteContestVisibleHazardFundingGap,
   runnerTerminalRemoteLastChanceKnownPathFundingGap,
+  runnerTerminalRemoteLiquidityPreparationTarget,
 } from "../runner/remote-contest/remote-contest-admission";
 
 import type { ActionSemanticCandidate } from "../action-semantic-candidate-types";
@@ -45,6 +46,17 @@ export function runnerRunFundingSupport(
   candidates: readonly ActionSemanticCandidate[],
   options?: { acceptFundedRun: RunnerFundedRunAdmission },
 ): RunnerRunFundingSupport | undefined {
+  const terminalPreparationTarget =
+    runnerTerminalRemoteLiquidityPreparationTarget(
+      input,
+      economy,
+      evaluation,
+      candidates,
+    );
+  const terminalPreparationGap =
+    terminalPreparationTarget === undefined
+      ? undefined
+      : terminalPreparationTarget - input.playerView.own.credits;
   const terminalVisibleHazardFundingGap =
     runnerTerminalRemoteContestVisibleHazardFundingGap(input, evaluation);
   const terminalKnownPathGap =
@@ -64,11 +76,15 @@ export function runnerRunFundingSupport(
       terminalVisibleHazardFundingGap === undefined) ||
     (!hasStructuredFundingNeed &&
       evaluation.recommendation !== "gain_credits_first" &&
-      terminalVisibleHazardFundingGap === undefined)
+      terminalVisibleHazardFundingGap === undefined &&
+      terminalPreparationGap === undefined)
   ) {
     return undefined;
   }
-  if (runnerRunTargetCanConvertNow(input, economy, evaluation, candidates)) {
+  if (
+    terminalPreparationGap === undefined &&
+    runnerRunTargetCanConvertNow(input, economy, evaluation, candidates)
+  ) {
     return undefined;
   }
   const requiredPostRunReserve = runnerRunRequiredPostRunReserve(
@@ -89,13 +105,15 @@ export function runnerRunFundingSupport(
   if (
     !admission.admitted &&
     terminalVisibleHazardFundingGap === undefined &&
-    terminalKnownPathGap === undefined
+    terminalKnownPathGap === undefined &&
+    terminalPreparationGap === undefined
   ) {
     return undefined;
   }
   const conservativeGap =
     terminalKnownPathGap ??
     terminalVisibleHazardFundingGap ??
+    terminalPreparationGap ??
     admission.concreteFundingGap;
   const remote = evaluation.accessTargetKind === "remote";
   const dedupeKey = remote
@@ -217,18 +235,24 @@ export function runnerRunFundingSupport(
     driver: {
       kind: remote ? "contest" : "run",
       targetId: evaluation.targetServerId,
-      reasonCode: terminalKnownPathRouteSelected
-        ? "terminal_remote_last_chance_known_path_funding"
-        : terminalVisibleHazardFundingGap !== undefined
-          ? "terminal_remote_visible_hazard_funding_gap"
-          : admission.reasonCode,
+      reasonCode:
+        terminalPreparationGap !== undefined
+          ? "terminal_remote_uncertain_path_liquidity"
+          : terminalKnownPathRouteSelected
+            ? "terminal_remote_last_chance_known_path_funding"
+            : terminalVisibleHazardFundingGap !== undefined
+              ? "terminal_remote_visible_hazard_funding_gap"
+              : admission.reasonCode,
     },
     ...route,
-    evidenceCode: terminalKnownPathRouteSelected
-      ? `runner_run_support_terminal_last_chance_known_path_gap:${evaluation.targetServerId}:${gap}:${evaluation.actionId}`
-      : terminalVisibleHazardFundingGap !== undefined
-        ? `runner_run_support_terminal_visible_hazard_gap:${evaluation.targetServerId}:${terminalVisibleHazardFundingGap}:${evaluation.actionId}`
-        : `runner_run_support_fund_concrete_gap:${evaluation.targetServerId}:${admission.reasonCode}`,
+    evidenceCode:
+      terminalPreparationGap !== undefined
+        ? `runner_run_support_terminal_uncertain_path_liquidity:${evaluation.targetServerId}:${gap}`
+        : terminalKnownPathRouteSelected
+          ? `runner_run_support_terminal_last_chance_known_path_gap:${evaluation.targetServerId}:${gap}:${evaluation.actionId}`
+          : terminalVisibleHazardFundingGap !== undefined
+            ? `runner_run_support_terminal_visible_hazard_gap:${evaluation.targetServerId}:${terminalVisibleHazardFundingGap}:${evaluation.actionId}`
+            : `runner_run_support_fund_concrete_gap:${evaluation.targetServerId}:${admission.reasonCode}`,
   };
 }
 

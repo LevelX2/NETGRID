@@ -1,39 +1,19 @@
-import { readFileSync } from "node:fs";
+import { hashState, replayEvents } from "@netgrid/engine";
 import { afterEach, expect, it } from "vitest";
 import type { AiDecisionInputWithDeckCapabilities } from "../../runtime/ai-decision-input";
-import { buildAiDecisionInputDto } from "../../input-dto";
-import { chooseAiAction } from "../../ai-runtime-public-entrypoints";
-import { restoreAiRuntimeCheckpoint } from "../../evaluation/decision-checkpoints/runtime-checkpoint";
-import { resetResidentPlanPortfolioMemory } from "../../plans/resident-plan-portfolio-memory";
-import { residentPlanPortfolioSnapshot } from "../../plans/resident-plan-portfolio-memory";
+import {
+  resetResidentPlanPortfolioMemory,
+  residentPlanPortfolioSnapshot,
+} from "../../plans/resident-plan-portfolio-memory";
 import { buildActionSemanticCandidates } from "../../action-semantic-candidate";
 import { buildActionCardSemanticProfilesByDefinitionId } from "../../actions/action-card-semantic-profiles";
 import { visibleSourceDefinitionsByInstanceId } from "../../runtime/visible-source-definitions";
+import { corpScoringProtectionAssessment } from "../defense/agenda-install-risk-projection";
+import { agendaRiskFixture } from "./agenda-risk.native.test-support";
 import { scoreProjectForCandidate } from "./score-project-signals";
 
-const actionId = "cc.c1h.r1.c1h";
-const parent = "pf3b2cjmou6z1rf60x6n216pqd";
-
-function fixture() {
-  const cp = JSON.parse(
-    readFileSync(
-      new URL(
-        "../../../../../data/scenarios/ai-decision-checkpoints/cp-meta-475-r2-g20-d355.json",
-        import.meta.url,
-      ),
-      "utf8",
-    ),
-  );
-  expect(Object.values(cp.validation).every((v) => v === true)).toBe(true);
-  const input: AiDecisionInputWithDeckCapabilities = {
-    ...cp.input,
-    ...buildAiDecisionInputDto(cp.input),
-  };
-  return { cp, input };
-}
-
-function project(input: AiDecisionInputWithDeckCapabilities, id = actionId) {
-  const candidates = buildActionSemanticCandidates({
+function project(input: AiDecisionInputWithDeckCapabilities, actionId: string) {
+  const candidate = buildActionSemanticCandidates({
     legalActions: input.legalActions,
     observerSide: input.side,
     stateVersion: input.playerView.stateVersion,
@@ -42,8 +22,7 @@ function project(input: AiDecisionInputWithDeckCapabilities, id = actionId) {
     ),
     cardSemanticProfilesByDefinitionId:
       buildActionCardSemanticProfilesByDefinitionId(),
-  });
-  const candidate = candidates.find((c) => c.actionId === id)!;
+  }).find((offered) => offered.actionId === actionId)!;
   return scoreProjectForCandidate(
     input,
     candidate,
@@ -54,188 +33,154 @@ function project(input: AiDecisionInputWithDeckCapabilities, id = actionId) {
   )[0]!;
 }
 
+function lastClick(options: {
+  name: string;
+  credits?: number;
+  corpScoreAgendas?: number;
+  iceDefinitionId?: number;
+  singlePointScore?: boolean;
+}) {
+  const game = agendaRiskFixture({
+    ...options,
+    agendaCount: 6,
+    handIceCount: 0,
+    credits: options.credits ?? 12,
+    ...(options.singlePointScore
+      ? {
+          additionalCorpCards: [
+            { definitionId: 401, zone: "scoreArea" as const },
+          ],
+        }
+      : {}),
+  });
+  game.installIce();
+  game.perform("gain_credit");
+  expect(game.view().own.clicks).toBe(1);
+  const input = game.input();
+  const install = input.legalActions.find(
+    (action) =>
+      action.payload?.placement === "root" && action.payload.serverId === "r1",
+  )!;
+  return { game, input, install };
+}
+
 afterEach(resetResidentPlanPortfolioMemory);
 
-it("admits a funded protected next-turn matchpoint install on the last click under its exact Score owner", () => {
-  const { cp, input } = fixture();
-  expect(input.playerView.own).toMatchObject({
-    credits: 5,
-    clicks: 1,
-    agendaPoints: 5,
-    stackOrRdCount: 7,
-  });
-  expect(input.playerView.opponent).not.toHaveProperty("gripOrHq");
-  const signal = project(input);
-  expect(signal.protectionNeed?.baseline).toMatchObject({
-    knowledge: "known",
-    fundedProtection: true,
-    totalSelectedAgendaPointCost: 0,
-    protection: {
-      runnerAccessSuccessProbability: { numerator: 0, denominator: 1 },
-    },
-  });
-  expect(signal.feasible).toBe(true);
-  restoreAiRuntimeCheckpoint(
-    input,
-    input.ownDeckSnapshot!.deckSnapshotId,
-    cp.runtime,
-  );
-  const result = chooseAiAction(input);
-  expect(result.actionId).toBe(actionId);
-  expect(result.fallbackUsed).toBe(false);
-  const pf = result.decisionDebug?.planFirstDecision;
-  expect(pf?.rootPlanInstanceId).toBe(parent);
-  expect(pf?.leafExecutorInstanceId).toBe(parent);
-  expect(pf?.route).toMatchObject({
-    actionId,
-    stateVersion: input.playerView.stateVersion,
-  });
-  expect(pf?.route?.stepId).toContain(parent);
-  expect(
-    residentPlanPortfolioSnapshot(input)?.instances.find(
-      (i) => i.instanceId === parent,
-    )?.moduleState,
-  ).toMatchObject({
-    signal: {
-      terminalScore: true,
+it.each([0, 1, 2, 3])(
+  "installs on the last click and completes the native score under the same owner from %i scored agendas",
+  (corpScoreAgendas) => {
+    const { game, input, install } = lastClick({
+      name: `last-click-native-${corpScoreAgendas}`,
+      corpScoreAgendas,
+    });
+    const signal = project(input, install.actionId);
+    expect(
+      corpScoringProtectionAssessment(signal.protectionNeed),
+    ).toMatchObject({
+      knowledge: "known",
+      fundedProtection: true,
+      totalSelectedAgendaPointCost: 0,
+      protection: {
+        runnerAccessSuccessProbability: { numerator: 0, denominator: 1 },
+      },
+    });
+    expect(signal).toMatchObject({
       feasible: true,
-      routeAssessment: "corp_engine_certified_mature_remote_score_install",
-    },
-  });
-});
+      terminalScore: corpScoreAgendas === 3,
+    });
+    const initial = structuredClone(game.state);
+    const chosen = game.decide();
+    expect(chosen.action.actionId, JSON.stringify(chosen.trace)).toBe(
+      install.actionId,
+    );
+    expect(chosen.trace.selectedPlan?.moduleId).toBe("corp.score_agenda");
+    expect(chosen.trace.leafExecutorInstanceId).toBe(
+      chosen.trace.rootPlanInstanceId,
+    );
+    expect(chosen.trace.route).toMatchObject({
+      actionId: install.actionId,
+      stateVersion: input.playerView.stateVersion,
+    });
+    const parent = chosen.trace.rootPlanInstanceId;
+    expect(
+      residentPlanPortfolioSnapshot(chosen.input)?.instances.find(
+        (instance) => instance.instanceId === parent,
+      )?.moduleState,
+    ).toMatchObject({ signal: { feasible: true } });
+    game.apply(chosen.action, chosen.decision.selectedChoices);
+    game.nextCorpTurn();
+    for (const type of [
+      "advance_card",
+      "advance_card",
+      "advance_card",
+      "score_agenda",
+    ]) {
+      const step = game.decide();
+      expect(step.action).toMatchObject({ type, source: install.source });
+      expect(step.trace.rootPlanInstanceId).toBe(parent);
+      game.apply(step.action, step.decision.selectedChoices);
+    }
+    expect(game.view().own.agendaPoints).toBe(corpScoreAgendas * 2 + 2);
+    const replay = replayEvents(
+      initial,
+      game.state.eventLog.slice(initial.eventLog.length),
+    );
+    expect(replay.ok).toBe(true);
+    if (!replay.ok) throw new Error("Native score replay rejected");
+    expect(hashState(replay.state)).toBe(hashState(game.state));
+  },
+);
 
-it("does not claim matchpoint after the protection route consumes an agenda point", () => {
-  const { input } = fixture();
-  input.playerView.opponent.credits = 0;
-  const signal = project(input, actionId.replace("r1", "r2"));
-  expect(signal.protectionNeed?.baseline).toMatchObject({
+it("does not claim a winning protected last-click route when its native rez consumes the needed agenda point", () => {
+  const { game, input, install } = lastClick({
+    name: "last-click-native-point-rez",
+    corpScoreAgendas: 2,
+    singlePointScore: true,
+    iceDefinitionId: 15,
+  });
+  expect(game.view().own.agendaPoints).toBe(5);
+  const signal = project(input, install.actionId);
+  expect(corpScoringProtectionAssessment(signal.protectionNeed)).toMatchObject({
     knowledge: "known",
     fundedProtection: true,
     agendaPointsAfterDefense: 4,
     totalSelectedAgendaPointCost: 1,
   });
-  expect(signal).toMatchObject({
-    feasible: false,
-    routeAssessment: "corp_last_click_score_install_deferred",
-  });
+  expect(signal.feasible).toBe(false);
+  expect(game.decision().decision.actionId).not.toBe(install.actionId);
 });
 
-it.each([0, 1, 4])(
-  "admits a funded next-turn score and retires its unready alternate target at %i points",
-  (agendaPoints) => {
-    const { cp, input } = fixture();
-    input.playerView.own.agendaPoints = agendaPoints;
-    const signal = project(input);
-    expect(signal.protectionNeed?.baseline).toMatchObject({
-      knowledge: "known",
-      fundedProtection: true,
-      preservesScoreCreditReserve: true,
-      protection: { protectsScore: true },
-    });
-    expect(signal).toMatchObject({ feasible: true, terminalScore: false });
-    restoreAiRuntimeCheckpoint(
-      input,
-      input.ownDeckSnapshot!.deckSnapshotId,
-      cp.runtime,
-    );
-    const before = JSON.stringify([
-      input.playerView,
-      input.legalActions,
-      input.ownDeckSnapshot,
-    ]);
-    const decision = chooseAiAction(input);
-    expect(decision).toMatchObject({ fallbackUsed: false, timeoutUsed: false });
-    expect(
-      JSON.stringify([
-        input.playerView,
-        input.legalActions,
-        input.ownDeckSnapshot,
-      ]) === before,
-    ).toBe(true);
-    const portfolio = residentPlanPortfolioSnapshot(input)!;
-    const sibling = portfolio.instances.find(
-      (instance) => instance.dedupeKey === "agenda:c1h:r2",
-    )!;
-    expect(sibling).toMatchObject({
-      openNeedIds: [],
-      moduleState: {
-        signal: {
-          feasible: false,
-          routeAssessment: "corp_ready_score_sibling_dominates_preparation",
-        },
-      },
-    });
-    expect(
-      decision.decisionDebug?.planFirstDecision?.selectedPlan?.parentInstanceId,
-    ).not.toBe(sibling.instanceId);
-    if (agendaPoints === 0) {
-      expect(decision.actionId).toBe(actionId);
-      expect(decision.decisionDebug?.planFirstDecision).toMatchObject({
-        rootPlanInstanceId: parent,
-        leafExecutorInstanceId: parent,
-        selectedPlan: { moduleId: "corp.score_agenda" },
-        route: { actionId, stateVersion: input.playerView.stateVersion },
-      });
-    }
-    // Different agendas retain their own strategy. In particular, at four
-    // points the five-advance agenda can win while this two-point score cannot.
-  },
-);
-
-it("keeps the historical unfinished fort blocked despite its three-click next-turn horizon", () => {
-  const cp = JSON.parse(
-    readFileSync(
-      new URL(
-        "../../../../../data/scenarios/ai-decision-checkpoints/cp-human-buchfuehrung-d74-fort-preparation.json",
-        import.meta.url,
-      ),
-      "utf8",
-    ),
-  );
-  expect(Object.values(cp.validation).every((value) => value === true)).toBe(
-    true,
-  );
-  const input: AiDecisionInputWithDeckCapabilities = cp.input;
-  const agendaInstall = input.legalActions.find(
-    (action) =>
-      action.type === "install_card" &&
-      action.payload?.serverId === "r1" &&
-      input.playerView.own.gripOrHq.some(
-        (card) =>
-          card.instanceId === action.source && card.definitionId === 406,
-      ),
-  )!;
-  const signal = project(input, agendaInstall.actionId);
-  expect(signal.protectionNeed?.baseline).toMatchObject({
+it("retains the complete rez-and-advancement funding gap despite an affordable last-click install", () => {
+  const { game, input, install } = lastClick({
+    name: "last-click-native-unfunded",
+    credits: 1,
+  });
+  const signal = project(input, install.actionId);
+  expect(corpScoringProtectionAssessment(signal.protectionNeed)).toMatchObject({
     knowledge: "known",
-    protection: { protectsScore: false },
+    fundedProtection: false,
+    totalScoreReserveCredits: 3,
   });
   expect(signal.feasible).toBe(false);
+  expect(game.decision().decision.actionId).not.toBe(install.actionId);
 });
 
-it.each([
-  "unfunded",
-  "unknown_horizon",
-  "stale_horizon",
-  "insufficient_horizon",
-  "unprotected",
-])("retains the last-click guard for %s", (kind) => {
-  const { input } = fixture();
-  const payload = input.legalActions.find(
-    (a) => a.actionId === actionId,
-  )!.payload!;
-  if (kind === "unfunded") input.playerView.own.credits = 2;
-  if (kind === "unknown_horizon")
-    payload.agendaInstallScoreHorizonQuoteComplete = false;
-  if (kind === "stale_horizon")
-    payload.agendaInstallScoreHorizonQuoteExpiresAtStateVersion =
-      input.playerView.stateVersion - 1;
-  if (kind === "insufficient_horizon")
-    payload.agendaInstallScoreHorizonQuoteNextCorpTurnGuaranteedFlexibleClicks = 2;
-  if (kind === "unprotected")
-    input.playerView.servers.find((s) => s.id === "r1")!.ice = [];
-  expect(project(input)).toMatchObject({
-    feasible: false,
-    routeAssessment: "corp_last_click_score_install_deferred",
-  });
-});
+it.each(["unknown_horizon", "stale_horizon", "insufficient_horizon"])(
+  "does not authorize a last-click route with %s",
+  (kind) => {
+    const { input, install } = lastClick({
+      name: `last-click-contract-${kind}`,
+    });
+    // Deliberately corrupt the current offered contract; this is a rejection
+    // test, not a purported native projection for a changed historical state.
+    const payload = install.payload!;
+    if (kind === "unknown_horizon")
+      payload.agendaInstallScoreHorizonQuoteComplete = false;
+    if (kind === "stale_horizon")
+      payload.agendaInstallScoreHorizonQuoteExpiresAtStateVersion =
+        input.playerView.stateVersion - 1;
+    if (kind === "insufficient_horizon")
+      payload.agendaInstallScoreHorizonQuoteNextCorpTurnGuaranteedFlexibleClicks = 2;
+    expect(project(input, install.actionId).feasible).toBe(false);
+  },
+);

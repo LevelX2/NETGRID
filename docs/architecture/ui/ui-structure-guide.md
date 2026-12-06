@@ -95,13 +95,25 @@ erhalten diese Handkartenmarkierung nicht.
 
 ## Kartenaktionsmenüs
 
+Für die erste passende Grundentwicklung mit aktiven örtlichen Bonusquellen
+zeigt das Zielkartenmenü unmittelbar die normale Entwicklung und die
+bezahlbaren Engine-Varianten mit Quellenname, Markermenge und Gesamtkosten.
+Mehrere Kopien bleiben durch ihre Rootposition unterscheidbar. Aktionsliste
+und Menü verwenden dieselbe Präsentation. Das äquivalente ungebundene
+Entwicklungsangebot wird auf diesen Oberflächen ausgeblendet, solange
+vorgebundene Varianten vorhanden sind; jede sichtbare Auswahl sendet ihre
+unveränderte LegalAction. `features/game-board/normal-advance-menu.test.tsx`
+prüft das gerenderte Menü, die Liste, exakte native und nummerierte Ausführung
+sowie die Chronik in DE/EN/FR aus beiden Sichten. Den Regelablauf führt
+[Entwicklungsmarker platzieren](../card-rules/advancement-counter-placement.md#erster-grundaktionsschritt-im-fort).
+
 `features/cards/CardActionsPopover.tsx` zeigt die angebotenen Aktionen direkt
 als flache Liste und sendet beim Anklicken dieselbe `LegalAction`. Kurze
 Beschriftungen nennen die Aktion und wiederholen den Namen der Karte, auf
 der das Menü geöffnet wurde, nicht. Diese Regel gilt zentral für alle Sets
 und auch für neue Karten. Modus, Menge, fremde Ziele und Kostenvarianten
 bleiben unterscheidbar; der Tooltip erklärt den
-vollständigen Effekt. Systempflege verwendet „Ziehe 3 Karten“ beziehungsweise
+vollständigen Effekt. Einmal durchwischen verwendet „Ziehe 3 Karten“ beziehungsweise
 „Bereinigen: Korp“, einen Fortnamen oder Fort und ICE-Position. Die
 Darstellungsangaben stammen aus der eigenen Engine-Aktionsprojektion;
 verdeckte ICE-Namen bleiben auf die Korp-Ansicht begrenzt.
@@ -122,9 +134,16 @@ Unbekanntes ICE erhält nur seine öffentliche Position, ohne Titelauflösung.
 Bekanntem ICE muss ein sichtbarer Name zugeordnet sein; eine fehlende Bindung
 scheitert ausdrücklich. Strukturierte Rezvarianten bleiben auch bei identischem
 Ziel unterscheidbar. Autorenlabels werden dafür nicht als Datenquelle geparst.
+Operationen mit `traceSuccessTargetCardId` verwenden in Handkartenmenüs und
+Aktionslisten denselben Ressourcenziel-Formatter. Bekannte Ziele zeigen ihren
+lokalisierten Namen und bei gleichen Kopien den vorhandenen Instanzmarker.
+Verdeckte Ressourcen zeigen nur ihre nummerierte öffentliche Slotposition.
+Fehlende Ziele oder Slotbindungen scheitern ausdrücklich. Die Menüregression
+prüft beide nativen Angebote und das nummerierte Matchangebot in DE/EN/FR;
+private Ressourcenidentitäten werden dafür nicht aufgelöst.
 Operationen mit der strukturierten Effektkennung
 `rez_installed_ice_with_credit_reduction` benennen unmittelbar den ausgeführten
-Rez, beispielsweise „Rezzen: HQ ICE 1 · Verbundwall“. Die Aktionsliste verwendet
+Rez, beispielsweise „Rezzen: HQ ICE 1 · Bastion“. Die Aktionsliste verwendet
 dieselbe Form. Der gemeinsame Rez-Formatter erhält X-, Untertypen- und
 Rabattvarianten; das Ziel folgt ohne Klammern. Eine fehlende installierte
 Zielbindung scheitert ausdrücklich.
@@ -135,7 +154,7 @@ kartenspezifische UI-Sondertexte sind dafür nicht erforderlich. Der reine
 `contextualCardActionLabel` besitzt keine Spieleransicht und darf den
 gemeinsamen Formatter in solchen Menüs nicht ersetzen.
 `features/game-board/hand-card-action-targets.test.tsx` rendert die echten
-Handkartenmenüs mit nativen und nummerierten Arbeitsauftrag-Angeboten in
+Handkartenmenüs mit nativen und nummerierten Einmal einschalten, bitte-Angeboten in
 DE/EN/FR und prüft Zielnamen, Positionen, Rezvarianten, unbekannte Ziele und
 unveränderte Aktionsdaten. Neue zielgebundene Karten erhalten eine entsprechende
 Regression am tatsächlich genutzten Menü; ein isolierter Labeltest genügt nicht.
@@ -303,6 +322,23 @@ Beträge und angebotene variable Kosten wie `X`. Maßgeblich ist die gemeinsame
 [Credit-Layoutvorgabe](../card-rules/card-rule-text-formatting-spec.md#credit-symbol)
 für UI, Kartenbilder, Textkarten, Tooltips und Kostenbuttons.
 
+Chronik und Aktionsknöpfe verwenden gemeinsam
+`features/credits/CreditAmount.tsx`: eine schwarze Münze mit hellem gezacktem
+Rand und dem vollständigen Betrag als weißer Zahl. In der Chronik gilt dies
+für Titel, Beschreibung, Chips und eingeblendeten Kartentext; erhalten,
+bezahlt und verloren bleiben ausdrücklich sichtbar. Die Einheit erscheint
+im Tooltip und im zugänglichen Namen der Münze. Die lokalisierten
+Ausgangstexte bleiben vollständig erhalten. Öffentlich gebundene Kartennamen
+werden vor der Betragsdarstellung abgetrennt und unverändert angezeigt.
+Kostenknöpfe setzen den Betrag in die Münze, ohne goldene Münze oder weitere
+Betragszahl daneben; Aktions- und Wartungskosten behalten ihre eigenen Symbole.
+
+Gerenderte Regressionen prüfen die Münzbeträge, ihre zugänglichen Namen und
+den sichtbaren Text getrennt. Semantische Satzvergleiche verwenden
+`test-utils/credit-markup.ts`, um Münzen als ihre zugänglichen Namen zu lesen.
+`features/credits/CreditAmount.test.tsx` sichert DE/EN/FR, alle Chronikstufen,
+unveränderte Kartennamen und gemeinsame Kostenknöpfe ab.
+
 [Subroutinen](../card-rules/card-rule-text-formatting-spec.md#ice-subroutines)
 beginnen links mit einer eigenen Symbolspalte. Der Text ist linksbündig;
 umgebrochene Folgezeilen stehen unter dem Text der ersten Zeile.
@@ -415,6 +451,11 @@ Ansicht oder außerhalb sowie Escape schließen sie. Das gilt auch für die
 Tisch-Bibliothek; Karten werden dort per Drag-and-drop hinzugefügt.
 Chronikgruppen behalten beim Voranstellen neuer Einträge den ältesten
 Eintrag als Teil ihres React-Schlüssels.
+Run-Gruppen zeigen vor dem Text dasselbe Fort-Symbol wie das Spielbrett für
+HQ, F&E, Archiv oder Zusatz-Fort. Die Identität stammt aus der öffentlichen
+`serverId` beziehungsweise bei Umleitung aus `selectedServerId` und bleibt
+für alle Einträge der Gruppe gebunden; Beschriftungen werden dafür nicht
+geparst. Ein- und Ausklappen bleibt über die gesamte Überschrift möglich.
 
 Die aktuelle Stufe hebt ihren Namen mit fetter Schrift und ihre Symbole
 mit höherer Deckkraft und Strichstärke hervor. Die zusätzliche Umrandung
@@ -456,6 +497,37 @@ Die Korp-Auswahl und ihre Optionen behalten ihre bisherigen IDs und Kosten.
 
 ### Kartenauswahl und Reihenfolgen
 
+Zugbeginn-Reihenfolgen mit `presentationKey: turn_start_order` verwenden
+`TurnStartOrderChoicePanel`: Die Frage nennt das Timing und den nächsten
+Effekt; jede fällige Karte zeigt ihren lokalisierten Namen, ihren verfügbaren
+Regeltext und „Effekt auslösen“. Die Auswahl ist zusätzlich zu den
+Spielfeldmarkierungen direkt in der Aktionsfläche bedienbar.
+
+„Immer zuerst“, „Immer zuletzt“ und „Jedes Mal fragen“ sind dort und im
+Kartenmenü bekannt gebundener eigener Quellen verfügbar. Die Engine liefert
+dafür `VisibleCard.turnStartOrderSide`; auch eine Quelle ohne aktuelle Aktion
+oder heute erfüllte Bedingung behält ihr Präferenzmenü. Die Einstellung wird
+pro Partie, Spielerseite und Karteninstanz lokal im Browser gespeichert;
+sie gilt nicht für alle gleichnamigen Kopien oder andere Geräte.
+
+Die Präferenz ordnet zuerst → ohne Vorgabe → zuletzt. Nur ein eindeutig
+nächster Kandidat wird über die unveränderte aktuelle LegalAction und ihre
+gebundenen Choice-/Options-IDs übermittelt. Gleichstände bleiben manuell.
+Ziel-, Zahlungs- und Verzichtsauswahlen werden nie mitbeantwortet. Ein
+laufender oder bereits übermittelter Auftrag wird nicht doppelt gesendet.
+Lade-/Speicherfehler halten die automatische Wahl an und zeigen einen
+sichtbaren Hinweis samt ausdrücklichem Zurücksetzen. Die Regression liegt
+in `features/actions/turn-start-order.test.tsx`.
+
+Auch einfache Entscheidungen im `LegalActionsPanel` zeigen vor der Frage
+die auslösende Karte als „Ausgelöst durch“. Der Titel kommt ausschließlich
+aus `pendingChoice.sourceCardDefinitionId` und dem Präsentationsindex der
+Oberflächensprache. Ohne Kartenbindung entfällt die Zeile; fehlt für eine
+gebundene Quelle die Präsentation, scheitert die Anzeige ausdrücklich.
+`features/actions/decision-source.test.tsx` prüft die native Wartungsentscheidung
+von Wieder am Netz und das nummerierte Matchangebot in DE/EN/FR unabhängig
+von der Kartensprache.
+
 `CardChoicePanel` zeigt die auslösende bekannte Karte prominent im gemeinsamen
 Kopf; eine Auswahl ohne Kartenquelle nennt die Spielregel. Darunter stehen
 der konkrete Auftrag und seine Wirkung in einem Infobereich vor den Karten.
@@ -471,9 +543,9 @@ Die Engine beschreibt Deckspitzensortierungen über
 `deckTopOrderPresentation` mit Deck und anschließendem Ziehumfang. Position 1
 ist die neue oberste Karte, die letzte Position die unterste der angesehenen
 Karten. Bei anschließendem Ziehen beginnt der normale Ziehpfad an Position 1.
-Diese Information wird nur an die auswählende Seite projiziert. Schichtplaner
+Diese Information wird nur an die auswählende Seite projiziert. Tessa Ried, Disposition
 und die Neuordnung vor F&E-Zugriffen nutzen denselben Präsentationsvertrag.
-`CardChoicePanel.test.tsx` prüft echte Schichtplaner-Angebote mit zwei bis vier
+`CardChoicePanel.test.tsx` prüft echte Tessa Ried, Disposition-Angebote mit zwei bis vier
 Karten sowie eine geordnete Grundregelauswahl ohne Kartenquelle.
 
 Bei einem Runner-Sieg durch Agendapunkte erhält die letzte öffentliche
@@ -634,10 +706,23 @@ Markierung in der Leiste und die Überschrift „Flatline“.
 Multiaccess verwendet Ereignisidentitäten im jeweiligen Matchkontext,
 einschließlich Fortschritt `Zugriff n von m`. Zwei Kopien derselben Karte
 bleiben getrennte Zugriffe. Unbestätigte Zugriffe überleben nachfolgende
-Installations- oder Zugendeereignisse. Ein Matchwechsel setzt bestätigte
-Ereignisidentitäten zurück; redigierte Zugriffe offenbaren keine Karten.
+Installations- oder Zugendeereignisse. Bestätigte Ereignisidentitäten gehören
+zum jeweiligen Match und zur Spielerseite; redigierte Zugriffe offenbaren keine Karten.
 `access-presentation.test.ts` und `access-presentation-queue.test.ts` prüfen
 diese Präsentationsgrenzen.
+
+Bestätigte Zugriffs-, Anzeige-/Expose- und Run-Ergebnisfenster werden über
+`useMatchPresentationDismissals` im lokalen Browserspeicher pro Match und
+Spielerseite gehalten. Die Wiederaufnahme liest diese Bestätigungen vor der
+Ableitung der Fenster; ein erneuter Beitritt oder ein Neuladen setzt sie nicht
+zurück. Gespeichert werden ausschließlich Präsentationsidentitäten und bei
+öffentlichen Ereignissen deren `stateHashAfter`, keine Karten oder Credentials.
+Der Hash unterscheidet neue Ereignisse mit wiederverwendeter Nummer nach Undo.
+Unbestätigte und neue Ereignisse bleiben anzeigbar; offene Engine-Choices und
+LegalActions bleiben autoritativ. Speicherfehler werden mit Owner und Operation
+diagnostiziert, ohne eine Bestätigung nur im Arbeitsspeicher vorzutäuschen.
+`match-presentation-dismissals.test.ts` prüft Wiederaufnahme, Match-/Seitenwechsel,
+neue Ereignisse, Undo und die Persistenzgrenzen.
 
 Das Access-Start-Runfenster enthält passende angebotene HQ-/R&D-Mole-Aktionen
 und die Fortsetzung `Access beginnen`. Zugehörige Choices bleiben an die
