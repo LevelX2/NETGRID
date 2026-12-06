@@ -1135,6 +1135,7 @@ export type ChoicePresentationKey =
   | "corp_archives_root_rez"
   | "corp_ice_rez_payment"
   | "successful_run_credit_replacement"
+  | "successful_run_tag_toll"
   | "corp_hand_archive_discard"
   | "corp_hand_archive_bottom"
   | "corp_hand_archive_hq"
@@ -1971,6 +1972,14 @@ export type RunState = {
   };
   corpHqBeforeAccessDecidedSourceIds?: CardInstanceId[];
   corpRootToHqDecidedSourceIds?: CardInstanceId[];
+  /** Active local sources captured at success; each obligation survives its source. */
+  successfulRunTagTolls?: Array<{
+    sourceCardId: CardInstanceId;
+    sourceDefinitionId: CardDefinitionId;
+    serverId: Exclude<ServerId, "new_remote">;
+    creditCost: number;
+    tags: number;
+  }>;
   accessTrashContributions?: Array<{
     accessId: string;
     sourceCardInstanceId: CardInstanceId;
@@ -2796,6 +2805,15 @@ export type PendingAddTagContinuation =
   | {
       kind: "successful_run_access_replacement";
       runId: RunId;
+      runnerTagsBefore: number;
+    }
+  | {
+      kind: "successful_run_tag_toll";
+      runId: RunId;
+      sourceCardId: CardInstanceId;
+      sourceDefinitionId: CardDefinitionId;
+      serverId: Exclude<ServerId, "new_remote">;
+      tags: number;
       runnerTagsBefore: number;
     }
   | {

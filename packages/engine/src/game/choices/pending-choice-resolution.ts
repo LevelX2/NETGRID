@@ -118,6 +118,12 @@ function resolvePendingChoiceDomain(
     host.corp.resolveRezSubtypeChoice(state, legalAction, playerAction);
     return;
   }
+  if (state.pendingChoice.source === "successful_run.tag_toll") {
+    if (!host.run.resolveSuccessfulRunTagToll)
+      throw new MissingChoiceResolverError(state.pendingChoice.source);
+    host.run.resolveSuccessfulRunTagToll(state, legalAction, playerAction);
+    return;
+  }
   if (state.pendingChoice.source === "successful_run.corp_root_to_hq") {
     if (!host.hiddenZone.resolveCorpRootToHq)
       throw new MissingChoiceResolverError(state.pendingChoice.source);

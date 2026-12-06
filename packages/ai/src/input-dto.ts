@@ -3267,6 +3267,31 @@ function sanitizeVisibleChoiceRequest(
           secondaryAmount: m.secondaryAmount!,
         };
       }
+      if (choice.source === "successful_run.tag_toll") {
+        const m = option.metadata;
+        if (
+          playerViewSide !== "runner" ||
+          choice.side !== "runner" ||
+          choice.stateVersion !== playerViewStateVersion ||
+          !isCardDefinitionId(choice.sourceCardDefinitionId) ||
+          !choice.sourceCardInstanceId ||
+          !["pay", "take_tag"].includes(option.id) ||
+          value !== option.id ||
+          typeof m?.creditCost !== "number" ||
+          !Number.isSafeInteger(m.creditCost) ||
+          m.creditCost < 0 ||
+          typeof m.amount !== "number" ||
+          !Number.isSafeInteger(m.amount) ||
+          m.amount <= 0 ||
+          !servers.some((s) => s.id === m.targetServerId)
+        )
+          throw Error("successful_run_tag_toll_metadata_invalid");
+        metadata = {
+          creditCost: m.creditCost,
+          amount: m.amount,
+          targetServerId: m.targetServerId!,
+        };
+      }
       const scoredInstallServerId = option.metadata?.targetServerId;
       if (
         playerViewSide === "corp" &&

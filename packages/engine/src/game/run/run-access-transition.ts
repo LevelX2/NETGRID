@@ -28,6 +28,10 @@ import { temporaryEncounterOptionFacts } from "./temporary-encounter-option-fact
 import { openCorpHqBeforeAccess } from "../hidden-zone/corp-hand-archive";
 import { openCorpRootToHq } from "./corp-root-to-hq";
 import {
+  captureSuccessfulRunTagTolls,
+  openSuccessfulRunTagToll,
+} from "./successful-run-tag-toll";
+import {
   startSuccessfulRunRdReorder,
   resolveSuccessfulRunRdReorder,
 } from "./successful-run-rd-reorder";
@@ -196,6 +200,7 @@ export function enterAccessFromSuccessfulRun(
     run.runnerMaintenanceEntryAtSuccess =
       run.runnerMaintenanceEntryThisRun === true;
   recordSuccessfulRunnerTurnRun(host.state, successfulRunServerId(run));
+  captureSuccessfulRunTagTolls(host.state);
   if (
     startCorpShuffleRunnerGripAfterSuccessfulRunChoice(host, run, legalAction)
   )
@@ -217,6 +222,12 @@ export function enterAccessFromSuccessfulRun(
       };
     }
   }
+  if (openSuccessfulRunTagToll(host.state))
+    return {
+      handled: true,
+      stateChanged: true,
+      ...resolvedPayloadFor(legalAction),
+    };
   if (startSuccessfulRunRdReorder(host.state, legalAction))
     return {
       handled: true,

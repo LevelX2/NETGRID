@@ -4797,6 +4797,24 @@ Zwischenschritten ist kein fachlicher Herkunftsnachweis. Zusätzliche
 Ereignistypen, Lücken oder ein abweichendes Quell-ICE invalidieren die
 Fortsetzung weiterhin fail-closed.
 
+Die verpflichtende örtliche Zahlung-oder-Tag-Wahl nach Runerfolg bleibt beim
+bereits gewählten Run-Owner. `run-window-optional-choices.ts` erhält Root,
+Executor, Step und die zusammenhängende Engine-Fortsetzung. Der fachliche
+Helfer `successful-run-tag-toll.ts` bindet Quelle, Run, aktuelle Optionswerte
+und die unabhängigen CardSpec-Beträge. Der DTO erhält diese öffentlichen
+Beträge und das Fort ausdrücklich; verdeckte Zugriffskarten sind keine
+Bewertungsquelle.
+
+Der Owner bezahlt die angebotene Zahlung, sofern keine günstigere
+installierte Tagvermeidung vollständig gequotet ist. Eine ausschließlich
+zur Tagvermeidung dienende Wegwerfquelle trägt dabei einen Ersatzwert von
+einem Credit; Quellen mit weiteren Fähigkeiten werden nicht auf diesen Wert
+reduziert. Ohne angebotene Zahlung bleibt die verpflichtende Tagalternative.
+Die Choice-Ausführung übernimmt nur diese gebundene Auswahl. Die nativen
+Szenarien in `tests/maintenance-window/identification-please/ai.native.test.ts`
+belegen Zahlung und Verzicht trotz Guthaben mit anschließend erfolgreicher
+Engine-Vermeidung; sie behaupten keine umfassende Tagstrategie.
+
 ## 9. `runner.expose_information`
 
 Bei _Ice and Data Special Report_ kann die Runner-KI das Event ausspielen und
