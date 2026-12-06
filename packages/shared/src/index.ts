@@ -1424,6 +1424,8 @@ export type AdvancementDistributionParameters = {
     | "exactly_two_targets"
     | "up_to_distinct_targets_one_each";
   installedSinceTurnStart?: true;
+  /** Restricts targets to the source fort captured before costs. */
+  sameServerAsSource?: true;
 };
 
 export type ChoiceRequest = {
@@ -1435,6 +1437,7 @@ export type ChoiceRequest = {
     sourceAbilityId: number;
     effectIndex: number;
     effect: AdvancementDistributionParameters;
+    sourceServerId?: Exclude<ServerId, "new_remote">;
   };
   corpScoredIceInstall?: {
     remaining: number;
@@ -1512,6 +1515,10 @@ export type ChoiceContinuation =
     }
   | {
       family: "corp_fort_capacity_cleanup";
+      paidActivatedAbility?: Extract<
+        CardCreditGainContinuation,
+        { kind: "card_effect_activated" }
+      > & { sourceServerId?: Exclude<ServerId, "new_remote"> };
       originActionId: string;
       sourceCardDefinitionId: CardDefinitionId;
       serverId: Exclude<ServerId, "new_remote">;
@@ -1520,6 +1527,7 @@ export type ChoiceContinuation =
     }
   | {
       family: "corp_advancement_counter";
+      sourceServerId?: Exclude<ServerId, "new_remote">;
       originActionId: string;
       createdAtStateVersion: number;
     }
@@ -3370,6 +3378,7 @@ export type GameState = {
 };
 
 export type Cost = {
+  trashInstalledCardId?: CardInstanceId;
   derezCardId?: CardInstanceId;
   maintenanceSourceCardId?: CardInstanceId;
   returnProgramToGripCardId?: CardInstanceId;
@@ -3430,7 +3439,32 @@ export type RunnerProgramSwapQuote = {
   installCredits: number;
 };
 
+export { corpInstalledCardCostQuote } from "./corp-installed-card-cost";
+export {
+  corpAdvancementSacrificeQuote,
+  type CorpAdvancementSacrificeQuote,
+  type CorpAdvancementSacrificeStep,
+} from "./corp-advancement-sacrifice-quote";
+
+export type CorpInstalledCardCostQuote = {
+  schemaVersion: "corp-installed-card-cost-v1";
+  actionId: string;
+  stateVersion: number;
+  sourceCardId: CardInstanceId;
+  sacrificedCardId: CardInstanceId;
+  sourceServerId: Exclude<ServerId, "new_remote">;
+  /** Only the paid-cost state is certified; effect choices remain boundaries. */
+  assumption: "after_full_activation_costs_before_effect";
+  targets: Array<{ cardId: CardInstanceId; advancementRequirement?: number }>;
+  removedInstalledCardIds: CardInstanceId[];
+  handLimitBefore: number;
+  handLimitAfter: number | null;
+  cleanupOptionIds?: string[];
+};
+
 export type LegalAction = EncounterActionTargets & {
+  corpAdvancementSacrificeQuote?: import("./corp-advancement-sacrifice-quote").CorpAdvancementSacrificeQuote;
+  corpInstalledCardCostQuote?: CorpInstalledCardCostQuote;
   runnerEncounterIceStrengthQuote?: import("./runner-encounter-ice-strength-quote").RunnerEncounterIceStrengthQuote;
   runnerProgramSwapQuote?: RunnerProgramSwapQuote;
   corpIceRezReservePreparationQuote?: import("./corp-ice-rez-payment").CorpIceRezReservePreparationQuote;
@@ -7843,7 +7877,9 @@ function isAiTurnPlanningAgendaComparison(value: unknown): boolean {
         ].every(
           (field) =>
             typeof line[field] === "number" && Number.isFinite(line[field]),
-        ) && (line.windowRisk === undefined || isAiAgendaWindowRiskDebug(line.windowRisk))
+        ) &&
+        (line.windowRisk === undefined ||
+          isAiAgendaWindowRiskDebug(line.windowRisk))
       );
     })
   );
@@ -7852,34 +7888,84 @@ function isAiTurnPlanningAgendaComparison(value: unknown): boolean {
 function isAiAgendaWindowRiskDebug(value: unknown): boolean {
   if (!value || typeof value !== "object" || Array.isArray(value)) return false;
   const risk = value as Record<string, unknown>;
-  if (!hasOnlyAiPlanFirstFields(risk, [
-    "knowledge", "stateVersion", "horizon", "maximumAccessiblePoints", "conditionalPointExposure",
-    "terminalAccessPossible", "runnerClicks", "runnerCredits", "reservedScoreCredits",
-    "jointRezCredits", "servers", "uncertainties", "reason",
-  ]) || !Number.isSafeInteger(risk.stateVersion) || Number(risk.stateVersion) < 0)
+  if (
+    !hasOnlyAiPlanFirstFields(risk, [
+      "knowledge",
+      "stateVersion",
+      "horizon",
+      "maximumAccessiblePoints",
+      "conditionalPointExposure",
+      "terminalAccessPossible",
+      "runnerClicks",
+      "runnerCredits",
+      "reservedScoreCredits",
+      "jointRezCredits",
+      "servers",
+      "uncertainties",
+      "reason",
+    ]) ||
+    !Number.isSafeInteger(risk.stateVersion) ||
+    Number(risk.stateVersion) < 0
+  )
     return false;
   if (risk.knowledge === "unknown") return typeof risk.reason === "string";
-  return risk.knowledge === "known" && risk.horizon === "next_runner_turn" &&
-    ["maximumAccessiblePoints", "conditionalPointExposure", "runnerClicks", "runnerCredits",
-      "reservedScoreCredits", "jointRezCredits"].every((field) =>
-        typeof risk[field] === "number" && Number.isFinite(risk[field]) && Number(risk[field]) >= 0) &&
+  return (
+    risk.knowledge === "known" &&
+    risk.horizon === "next_runner_turn" &&
+    [
+      "maximumAccessiblePoints",
+      "conditionalPointExposure",
+      "runnerClicks",
+      "runnerCredits",
+      "reservedScoreCredits",
+      "jointRezCredits",
+    ].every(
+      (field) =>
+        typeof risk[field] === "number" &&
+        Number.isFinite(risk[field]) &&
+        Number(risk[field]) >= 0,
+    ) &&
     typeof risk.terminalAccessPossible === "boolean" &&
-    Array.isArray(risk.uncertainties) && risk.uncertainties.every((item) => typeof item === "string") &&
-    Array.isArray(risk.servers) && risk.servers.every((entry) => {
-      if (!entry || typeof entry !== "object" || Array.isArray(entry)) return false;
+    Array.isArray(risk.uncertainties) &&
+    risk.uncertainties.every((item) => typeof item === "string") &&
+    Array.isArray(risk.servers) &&
+    risk.servers.every((entry) => {
+      if (!entry || typeof entry !== "object" || Array.isArray(entry))
+        return false;
       const server = entry as Record<string, unknown>;
-      if (!hasOnlyAiPlanFirstFields(server, ["serverId", "accessProbability", "conditionalExpectedPoints", "maximumPoints"]) ||
-          typeof server.serverId !== "string" ||
-          !["conditionalExpectedPoints", "maximumPoints"].every((field) => typeof server[field] === "number" &&
-            Number.isFinite(server[field]) && Number(server[field]) >= 0)) return false;
-      if (!server.accessProbability || typeof server.accessProbability !== "object" || Array.isArray(server.accessProbability))
+      if (
+        !hasOnlyAiPlanFirstFields(server, [
+          "serverId",
+          "accessProbability",
+          "conditionalExpectedPoints",
+          "maximumPoints",
+        ]) ||
+        typeof server.serverId !== "string" ||
+        !["conditionalExpectedPoints", "maximumPoints"].every(
+          (field) =>
+            typeof server[field] === "number" &&
+            Number.isFinite(server[field]) &&
+            Number(server[field]) >= 0,
+        )
+      )
+        return false;
+      if (
+        !server.accessProbability ||
+        typeof server.accessProbability !== "object" ||
+        Array.isArray(server.accessProbability)
+      )
         return false;
       const probability = server.accessProbability as Record<string, unknown>;
-      return hasOnlyAiPlanFirstFields(probability, ["numerator", "denominator"]) &&
-        Number.isSafeInteger(probability.numerator) && Number.isSafeInteger(probability.denominator) &&
-        Number(probability.numerator) >= 0 && Number(probability.denominator) > 0 &&
-        Number(probability.numerator) <= Number(probability.denominator);
-    });
+      return (
+        hasOnlyAiPlanFirstFields(probability, ["numerator", "denominator"]) &&
+        Number.isSafeInteger(probability.numerator) &&
+        Number.isSafeInteger(probability.denominator) &&
+        Number(probability.numerator) >= 0 &&
+        Number(probability.denominator) > 0 &&
+        Number(probability.numerator) <= Number(probability.denominator)
+      );
+    })
+  );
 }
 
 function isAiTurnPlanningDebugHead(value: unknown): boolean {

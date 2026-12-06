@@ -79,6 +79,9 @@ const EN_ACTION_PRESENTATION_MESSAGES = {
   actionRezWithEtr: "Rez with {amount} ETR subroutines",
   actionRezAsSubtype: "Rez as {subtypes}",
   actionTrash: "Trash",
+  actionThisCard: "this card",
+  actionTrashForAdvancement:
+    "Trash {target}: place {amount} advancement counters",
   actionSteal: "Steal",
   actionSearchProgram: "Search for program",
   actionGeneric: "Use action",
@@ -615,6 +618,9 @@ const DE_ACTION_PRESENTATION_MESSAGES: Record<
   actionRezWithEtr: "Mit {amount} ETR-Subroutinen rezzen",
   actionRezAsSubtype: "Als {subtypes} rezzen",
   actionTrash: "Trashen",
+  actionThisCard: "diese Karte",
+  actionTrashForAdvancement:
+    "{target} trashen: {amount} Entwicklungsmarker legen",
   actionSteal: "Stehlen",
   actionSearchProgram: "Programm suchen",
   actionGeneric: "Aktion nutzen",
@@ -1156,6 +1162,9 @@ const FR_ACTION_PRESENTATION_MESSAGES: Record<
   actionRezWithEtr: "Activer avec {amount} sous-routines de fin de piratage",
   actionRezAsSubtype: "Activer en tant que {subtypes}",
   actionTrash: "Effacer",
+  actionThisCard: "cette carte",
+  actionTrashForAdvancement:
+    "Effacer {target} : placer {amount} pions avancement",
   actionSteal: "Voler",
   actionSearchProgram: "Chercher un programme",
   actionGeneric: "Utiliser l'action",

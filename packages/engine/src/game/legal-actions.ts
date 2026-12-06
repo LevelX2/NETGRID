@@ -1,5 +1,9 @@
+import { quoteCorpAdvancementSacrifice } from "./view/corp-advancement-sacrifice-quote";
 import { visibleRunnerMaintenanceHandRepairQuote } from "./view/runner-maintenance-hand-repair-quote";
-import { invalidateEngineFactFrame, readEngineFactInFrame } from "./engine-fact-frame";
+import {
+  invalidateEngineFactFrame,
+  readEngineFactInFrame,
+} from "./engine-fact-frame";
 import { visibleRootRezPreparationQuote } from "./view/visible-root-rez-preparation-quote";
 import { visibleRunnerEncounterIceStrengthQuote } from "./view/runner-encounter-ice-strength-quote";
 import { buildPreEncounterInstallActions } from "./run/pre-encounter-install-actions";
@@ -82,6 +86,10 @@ export type LegalActionGenerationHost = {
     corpRunnerActionPaidWindowActions: HostFn<LegalAction[]>;
     runnerRunSpecialEffectActions: HostFn<LegalAction[]>;
     resolveActivatedAbilityForQuote: (action: LegalAction) => boolean;
+    executeCorpProjectionAction?: (
+      action: LegalAction,
+      selectedChoices?: string[],
+    ) => void;
   };
   counters: {
     purgeableRunnerVirusCounterTotal: HostFn<number>;
@@ -128,8 +136,10 @@ export function getLegalActions(state: GameState, side: Side): LegalAction[] {
   if (!defaultHostFactory)
     throw new Error("LegalAction-Host ist nicht initialisiert.");
   const hostFactory = defaultHostFactory;
-  return readEngineFactInFrame(state, JSON.stringify(["legal", typeof side, side]), () =>
-    buildLegalActions(hostFactory(state), side),
+  return readEngineFactInFrame(
+    state,
+    JSON.stringify(["legal", typeof side, side]),
+    () => buildLegalActions(hostFactory(state), side),
   );
 }
 
@@ -438,6 +448,28 @@ export function buildLegalActions(
   )
     actions.push(...runnerHostedCreditReservationActions(host.state));
   for (const action of actions) {
+    const sacrifice = quoteCorpAdvancementSacrifice(
+      host.state,
+      action,
+      (before, projectedAction, choices) => {
+        if (!defaultHostFactory) throw Error("corp_projection_host_missing");
+        const after = cloneGameStateForAction(before);
+        const execute =
+          defaultHostFactory(after).actions.executeCorpProjectionAction;
+        if (!execute) throw Error("corp_projection_mutation_owner_missing");
+        execute(structuredClone(projectedAction), choices);
+        after.stateVersion += 1;
+        return after;
+      },
+      (projected) => {
+        if (!defaultHostFactory) throw Error("corp_projection_host_missing");
+        return buildLegalActionsUnchecked(
+          defaultHostFactory(projected),
+          "corp",
+        );
+      },
+    );
+    if (sacrifice) action.corpAdvancementSacrificeQuote = sacrifice;
     const rootPreparation = visibleRootRezPreparationQuote(host.state, action);
     if (rootPreparation)
       action.payload = {

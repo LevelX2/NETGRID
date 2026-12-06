@@ -501,11 +501,17 @@ function choiceContinuation(
     choice.visibility === "hidden_info_barrier" &&
     choice.minSelections === 1 &&
     choice.maxSelections === 1 &&
-    choice.options.length === continuation.candidateCardInstanceIds.length &&
-    choice.options.every(
-      (option, index) =>
-        option.value === continuation.candidateCardInstanceIds[index],
-    )
+    (continuation.paidActivatedAbility
+      ? choice.options.length > 0 &&
+        choice.options.every((option) =>
+          continuation.candidateCardInstanceIds.includes(String(option.value)),
+        )
+      : choice.options.length ===
+          continuation.candidateCardInstanceIds.length &&
+        choice.options.every(
+          (option, index) =>
+            option.value === continuation.candidateCardInstanceIds[index],
+        ))
   )
     return continuation;
   if (
@@ -560,6 +566,9 @@ function choiceContinuation(
     return {
       family: "corp_advancement_counter",
       originActionId: choice.advancementDistribution.originActionId,
+      ...(choice.advancementDistribution.sourceServerId
+        ? { sourceServerId: choice.advancementDistribution.sourceServerId }
+        : {}),
       createdAtStateVersion: choice.stateVersion,
     };
   }

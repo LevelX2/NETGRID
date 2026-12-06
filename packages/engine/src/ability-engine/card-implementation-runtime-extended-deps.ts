@@ -22,10 +22,28 @@ import type {
 } from "./effect-execution-types";
 
 export type CardImplementationRuntimeExtendedDependencies = {
-  canStartHqUpgradeInstall?: (state: GameState, sourceId: CardInstanceId,
-    effect: Extract<import("@netgrid/cards/engine").CardEffectImplementation, { kind: "install_hq_upgrades_same_fort_then_draw" }>) => boolean;
-  startHqUpgradeInstall?: (state: GameState, action: LegalAction, sourceId: CardInstanceId,
-    effect: Extract<import("@netgrid/cards/engine").CardEffectImplementation, { kind: "install_hq_upgrades_same_fort_then_draw" }>) => void;
+  resolveInstalledCostCleanup?: (
+    state: GameState,
+    action: LegalAction,
+    optionId: string,
+  ) => void;
+  canStartHqUpgradeInstall?: (
+    state: GameState,
+    sourceId: CardInstanceId,
+    effect: Extract<
+      import("@netgrid/cards/engine").CardEffectImplementation,
+      { kind: "install_hq_upgrades_same_fort_then_draw" }
+    >,
+  ) => boolean;
+  startHqUpgradeInstall?: (
+    state: GameState,
+    action: LegalAction,
+    sourceId: CardInstanceId,
+    effect: Extract<
+      import("@netgrid/cards/engine").CardEffectImplementation,
+      { kind: "install_hq_upgrades_same_fort_then_draw" }
+    >,
+  ) => void;
   canStartCorpHandArchiveAbility?: (
     state: GameState,
     sourceId: CardInstanceId,
@@ -270,6 +288,7 @@ export type CardImplementationRuntimeExtendedDependencies = {
     effect: DistributeAdvancementCountersEffectImplementation,
     sourceAbilityId: number,
     effectIndex: number,
+    sourceServerId?: Exclude<ServerId, "new_remote">,
   ) => CardEffectAdvancementChoiceResult;
   startMoveAdvancementCounters: (
     state: GameState,

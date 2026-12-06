@@ -1,3 +1,7 @@
+import { installCard } from "../install/install-card";
+import { handleRezActionExecution } from "../rez/rez-action-execution";
+import { handleBoardStateActionExecution } from "../board/board-state-action-execution";
+import { resolvePendingChoice } from "../choices/pending-choice-resolution";
 import { resumeHqUpgradeInstall } from "../install/hq-upgrade-install-sequence";
 import * as runtimePorts from "./runtime-port-bindings";
 import {
@@ -365,6 +369,47 @@ export function configureActionRuntimeBootstrap({
       corpRunnerActionPaidWindowActions:
         runtimePorts.corpRunnerActionPaidWindowActions,
       runnerRunSpecialEffectActions: runtimePorts.runnerRunSpecialEffectActions,
+      executeCorpProjectionAction: (state, action, selectedChoices) => {
+        if (action.type === "install_card")
+          installCard(runtimePorts.installCardHost(state), action);
+        else if (action.type === "rez_card")
+          handleRezActionExecution(
+            runtimePorts.rezActionExecutionHost(state),
+            action,
+          );
+        else if (action.type === "advance_card")
+          handleBoardStateActionExecution(
+            runtimePorts.boardStateActionExecutionHost(state),
+            action,
+          );
+        else if (action.type === "resolve_choice")
+          resolvePendingChoice(
+            runtimePorts.pendingChoiceResolutionHost(state),
+            action,
+            {
+              matchId: state.matchId,
+              side: "corp",
+              actionId: action.actionId,
+              clientKnownStateVersion: state.stateVersion,
+              ...(selectedChoices
+                ? {
+                    selectedChoices: {
+                      choiceId: state.pendingChoice!.choiceId,
+                      selectedOptionIds: selectedChoices,
+                    },
+                  }
+                : {}),
+            },
+          );
+        else if (action.type === "activated_card_ability") {
+          if (
+            !runtimePorts
+              .activatedCardImplementationExecutionHost(state, action)
+              .callbacks.resolveActivatedCardImplementationAbility(action)
+          )
+            throw Error("corp_projection_activation_owner_missing");
+        } else throw Error("corp_projection_action_not_supported");
+      },
       resolveActivatedAbilityForQuote: (state, action) =>
         runtimePorts
           .activatedCardImplementationExecutionHost(state, action)
@@ -429,7 +474,10 @@ export function configureActionRuntimeBootstrap({
         )
           delete state.runnerTurnFlags?.currentRunnerActionOrdinal;
         if (state.hqUpgradeInstallSequence)
-          resumeHqUpgradeInstall(runtimePorts.installCardHost(state), legalAction);
+          resumeHqUpgradeInstall(
+            runtimePorts.installCardHost(state),
+            legalAction,
+          );
       },
     },
     perform: {

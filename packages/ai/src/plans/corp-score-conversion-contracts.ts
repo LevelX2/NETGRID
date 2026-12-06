@@ -1,5 +1,6 @@
 export type CorpScoreConversionStepKind =
   | "rez_score_support"
+  | "install_score_support"
   | "recover_score_support"
   | "gain_action_capacity"
   | "install_score_target"
@@ -19,6 +20,8 @@ export type CorpScoreConversionStep = {
   offTargetAdvancementAmount?: number;
   offTargetCardId?: string;
   sourceOpportunityCost?: number;
+  sacrificedCardId?: string;
+  removedInstalledCardIds?: string[];
   clickCost: number;
   creditCost: number;
   generatedClicks: number;
