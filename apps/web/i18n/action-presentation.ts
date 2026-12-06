@@ -560,7 +560,7 @@ const DE_ACTION_PRESENTATION_MESSAGES: Record<
   string
 > = {
   choicePromptDelayedInstallDestination:
-    "The Shell Traders: Installationsziel für das Programm wählen",
+    "Die Muschelhändler: Installationsziel für das Programm wählen",
   choiceInstallInMemory:
     "Im Programmspeicher installieren (bei Bedarf Programme trashen)",
   choiceInstallOnHost: "Auf {card} installieren",
@@ -845,7 +845,7 @@ const DE_ACTION_PRESENTATION_MESSAGES: Record<
   choiceDecline: "Ablehnen",
   choiceBid: "{amount} {credits} bieten",
   choicePromptRunnerDrawTax:
-    "City Surveillance: 1 Credit zahlen oder 1 Tag nehmen?",
+    "Stadtüberwachung: 1 Credit zahlen oder 1 Tag nehmen?",
   choicePromptRunStartExposure:
     "{count} ungerezzte ICE für {credits} Credit(s) aufdecken und die Quelle in Wartung versetzen, oder verzichten",
   choicePromptGenericSelectCards: "Karten auswählen",
@@ -872,19 +872,19 @@ const DE_ACTION_PRESENTATION_MESSAGES: Record<
     "Wähle ein installiertes Runner-Programm zum Trashen.",
   choicePromptGenericBidAmount: "Betrag auswählen",
   choicePromptClassicRunnerBidWithoutBaseLink:
-    "Keine passende Base-Link-Karte für diesen Trace gewählt. Im Classic-Profil brauchst du ihre Link-Fähigkeit, um Credits einzusetzen. Deshalb kannst du hier nur 0 Credits bieten.",
+    "Keine passende Basis-Link-Karte für diesen Trace gewählt. Im Classic-Profil brauchst du ihre Link-Fähigkeit, um Credits einzusetzen. Deshalb kannst du hier nur 0 Credits bieten.",
   choicePromptGenericSelectOption: "Option auswählen",
   choicePromptGenericConfirm: "Entscheidung bestätigen",
   choicePromptRunnerDrawTaxRez:
-    "City Surveillance unmittelbar vor dem Ziehen rezzen?",
-  choicePromptAccessAbility: "Access-Fähigkeit auflösen",
-  choicePromptAardvarkRez: "Aardvark rezzen und Worm trashen?",
-  choicePromptAdvancementMove: "Advancement-Counter bewegen",
-  choicePromptAdvancementPlacement: "Advancement-Counter legen",
+    "Stadtüberwachung unmittelbar vor dem Ziehen rezzen?",
+  choicePromptAccessAbility: "Zugriffsfähigkeit auflösen",
+  choicePromptAardvarkRez: "Erdferkel rezzen und Worm trashen?",
+  choicePromptAdvancementMove: "Entwicklungsmarker bewegen",
+  choicePromptAdvancementPlacement: "Entwicklungsmarker legen",
   choicePromptBlackIceOrBadPublicity:
-    "Black ICE derezzen oder 2 Bad Publicity erhalten?",
+    "Black ICE derezzen oder 2 Schlechte Publicity erhalten?",
   choicePromptCorpEconomyCreditChoice:
-    "1 Credit nehmen oder 2 Credits auf eine Economy-Karte legen?",
+    "1 Credit nehmen oder 2 Credits auf eine Einkommenskarte legen?",
   choicePromptCorpStartRez: "Karte am Beginn des Zuges rezzen?",
   choicePromptCorpScoredIceInstall:
     "Optional: Ein ICE aus HQ auf einem weiteren Datenfort installieren.",
@@ -911,44 +911,45 @@ const DE_ACTION_PRESENTATION_MESSAGES: Record<
   choicePromptCounterPrevention: "Virus-Counter vermeiden?",
   choicePromptCrashDraw: "Crash Everett: gezogene Karte wählen",
   choicePromptCreditLossSpend: "Betrag für den Credit-Verlust wählen",
-  choicePromptDamagePrevention: "Damage-Prevention wählen",
+  choicePromptDamagePrevention: "Schadensverhinderung wählen",
   choicePromptTrashPrevention: "Trashverhinderung wählen",
   choicePromptTrashPreventionTargets:
     "Bedrohte installierte Karten zum Schutz auswählen",
   choiceProtectWithOverload:
     "{card}: {credits} {creditUnit} zahlen und überlasten, um ein anderes bedrohtes Programm zu schützen",
-  choicePromptDamageReplacement: "Damage-Replacement wählen",
+  choicePromptDamageReplacement: "Ersatz für den Schaden wählen",
   choicePromptDelayedSuccess: "{card}: ICE aus HQ einsetzen?",
-  choicePromptExposeFort: "Remote zum Exposen wählen",
-  choicePromptExposePrevention: "Expose verhindern?",
+  choicePromptExposeFort: "Fort zum Aufdecken wählen",
+  choicePromptExposePrevention: "Aufdecken verhindern?",
   choicePromptExtraDraw: "Zusätzliche Karte ziehen?",
-  choicePromptFreeRezIce: "Priority Requisition: ICE kostenlos rezzen",
-  choicePromptGypsyReveal: "Gypsy Schedule Analyzer: R&D aufdecken",
+  choicePromptFreeRezIce: "Priorisierte Anforderung: ICE kostenlos rezzen",
+  choicePromptGypsyReveal: "Gypsy-Zeitplananalyse: R&D aufdecken",
   choicePromptHiddenResourceAfterMeatDamage:
-    "Hidden Resource nach Meat Damage nutzen?",
+    "Verdeckte Ressource nach Fleischschaden nutzen?",
   choicePromptIncubatorTransform:
-    "Incubator: Virus-Counter zum Verdoppeln wählen",
+    "Brutkasten: Virus-Counter zum Verdoppeln wählen",
   choicePromptInvestmentFirmRedirect:
-    "Wie viele der {amount} Credits zu Investment Firm umleiten?",
-  choicePromptJackOutAfterRez: "Nach dem Rez jack-outen?",
+    "Wie viele der {amount} Credits zur Investmentgesellschaft umleiten?",
+  choicePromptJackOutAfterRez: "Nach dem Rez ausjacken?",
   choicePromptPaidSourceReturn: "Quelle auf die Hand zurücknehmen?",
-  choicePromptPdcaDamageReplacement: "Please Don't Choke Anyone nutzen?",
-  choicePromptPlayfulAiSplit: "Playful AI: Würfelergebnis aufteilen",
+  choicePromptPdcaDamageReplacement: "„Bitte niemanden würgen“ nutzen?",
+  choicePromptPlayfulAiSplit: "Verspielte KI: Würfelergebnis aufteilen",
   choicePromptRdCut: "Karten vor dem Zugriff unter R&D legen",
   choicePromptResourceTrashForCredits:
     "Andere installierte Karte trashen und 2 Credits nehmen?",
   choicePromptReviewCard: "Karte ansehen",
   choicePromptReviewInstalledCorpCards: "Installierte Korp-Karten ansehen",
   choicePromptRezOrTrashIce: "Gewähltes ICE rezzen oder trashen?",
-  choicePromptRunBitSpend: "Run-Bit-Ausgabe ansagen",
-  choicePromptSatelliteMonitors: "Satellite-Monitors-Würfelserie ausführen?",
+  choicePromptRunBitSpend: "Ausgabe von Credits für den Run ansagen",
+  choicePromptSatelliteMonitors:
+    "Satellitenüberwachung: Würfelserie ausführen?",
   choicePromptSecurityPurgeTargets:
-    "Security Purge: Zielserver für die aufgedeckten ICE wählen",
+    "Sicherheitssäuberung: Zielserver für die aufgedeckten ICE wählen",
   choicePromptSetupMulligan: "Über die Starthand entscheiden",
   choicePromptShuffleGrip:
     "{card}: Runner-Hand in den Stack mischen und neu ziehen lassen?",
   choicePromptStartRunRedirect: "Run umlenken?",
-  choicePromptTraceBaseLink: "Base-Link-Karte für den Trace nutzen?",
+  choicePromptTraceBaseLink: "Basis-Link-Karte für den Trace nutzen?",
   choicePromptTraceStartBoost:
     "Vor den Zahlungen überlasten und die Basisstärke dieses Traces erhöhen?",
   choiceKeepTraceSource: "Aktiv lassen; diesen Trace nicht verstärken",
@@ -1007,11 +1008,11 @@ const DE_ACTION_PRESENTATION_MESSAGES: Record<
   choiceContinueTrace: "Quelle behalten; Trace regulär fortsetzen",
   choiceFailTraceWithCard:
     "{card}: trashen und Trace endgültig erfolglos beenden",
-  choicePromptTraceCorpPayment: "Zahlungsquellen für den Trace-Bid wählen",
-  choicePromptTracePostBidLink: "Post-Bid-Link-Fähigkeit nutzen?",
-  choicePromptTraceSuccessCancel: "Erfolgreichen Trace-Effekt canceln?",
+  choicePromptTraceCorpPayment: "Zahlungsquellen für das Trace-Gebot wählen",
+  choicePromptTracePostBidLink: "Link-Fähigkeit nach dem Gebot nutzen?",
+  choicePromptTraceSuccessCancel: "Erfolgreichen Trace-Effekt aufheben?",
   choicePromptVacuumLink:
-    "Vacuum Link: Run vom bestimmten ICE fortsetzen oder jack-outen?",
+    "Vakuumverbindung: Run vom bestimmten ICE fortsetzen oder ausjacken?",
   choicePayOneCredit: "1 Credit zahlen",
   choiceTakeOneTag: "1 Tag nehmen",
   choiceRezCardForCredits: "{card} für {amount} {credits} rezzen",
@@ -1024,14 +1025,14 @@ const DE_ACTION_PRESENTATION_MESSAGES: Record<
   choiceReplaceDamage: "{amount} Schaden ersetzen",
   choiceDoNotRedirectCredits: "Keine Credits umleiten",
   choiceRedirectCredits:
-    "{amount} umleiten; {total} Credits auf jede Investment Firm legen",
+    "{amount} umleiten; {total} Credits auf jede Investmentgesellschaft legen",
   choiceDerezCard: "{card} derezzen",
-  choiceTakeBadPublicity: "{amount} Bad Publicity erhalten",
+  choiceTakeBadPublicity: "{amount} Schlechte Publicity erhalten",
   choiceUseHiddenResource: "{card}: Korp wirft {amount} {cards} aus HQ ab",
   choiceTakeOneCredit: "1 Credit nehmen",
   choicePlaceCreditsOnEconomyCard:
-    "2 Credits auf Economy-Quelle {number} legen",
-  choicePreventExposeWithCard: "{card}: Expose verhindern",
+    "2 Credits auf Einkommensquelle {number} legen",
+  choicePreventExposeWithCard: "{card}: Aufdecken verhindern",
   choiceRezCard: "{card} rezzen",
   choiceRunStartOverload:
     "{server} ICE {position} · {card} überlasten: alle {count} anderen ICE erhalten für diesen Run +{amount} Stärke",
@@ -1053,21 +1054,21 @@ const DE_ACTION_PRESENTATION_MESSAGES: Record<
   choiceResolveDiceSeries: "Würfelserie ausführen",
   choiceContinueFromDesignatedIce: "Run vom bestimmten ICE fortsetzen",
   choiceJackOut: "Ausjacken",
-  choiceRezAardvark: "Aardvark rezzen",
-  choiceShuffleRunnerGrip: "Runner-Grip mischen und nachziehen lassen",
+  choiceRezAardvark: "Erdferkel rezzen",
+  choiceShuffleRunnerGrip: "Runner-Hand mischen und nachziehen lassen",
   choiceSelectIce: "{card} wählen",
   choiceCutCards: "{amount} {cards} unter R&D legen",
-  choiceUseBaseLinkCard: "{card}: Base Link {amount} nutzen",
+  choiceUseBaseLinkCard: "{card}: Basis-Link {amount} nutzen",
   choiceUsePostBidLinkCard: "{card}: +{amount} Link",
-  choiceCancelTraceWithCard: "{card}: Trace-Effekt canceln",
-  choiceDoNotCancelTrace: "Trace-Effekt nicht canceln",
-  choiceDoNotUseBaseLink: "Keine Base-Link-Karte nutzen",
-  choiceDoNotUsePostBidLink: "Keine Post-Bid-Link-Fähigkeit nutzen",
-  choiceNoAdvancementCounters: "Keine Advancement-Counter bewegen",
+  choiceCancelTraceWithCard: "{card}: Trace-Effekt aufheben",
+  choiceDoNotCancelTrace: "Trace-Effekt nicht aufheben",
+  choiceDoNotUseBaseLink: "Keine Basis-Link-Karte nutzen",
+  choiceDoNotUsePostBidLink: "Keine Link-Fähigkeit nach dem Gebot nutzen",
+  choiceNoAdvancementCounters: "Keine Entwicklungsmarker bewegen",
   choiceMoveAdvancementCounters:
-    "{amount} Advancement-Counter von {source} auf {target} bewegen",
+    "{amount} Entwicklungsmarker von {source} auf {target} bewegen",
   choicePlaceAdvancementCounters:
-    "{amount} Advancement-Counter auf {target} legen",
+    "{amount} Entwicklungsmarker auf {target} legen",
   choicePlaceAdvancementCountersSplit:
     "{firstAmount} auf {firstTarget} und {secondAmount} auf {secondTarget} legen",
   choicePreventDamageWithCard: "{card}: {amount} Schaden verhindern",
@@ -1076,9 +1077,9 @@ const DE_ACTION_PRESENTATION_MESSAGES: Record<
   choiceIncreaseDamageWithCard: "{card}: Schaden um {amount} erhöhen",
   choiceDoNotPrevent: "Nicht verhindern",
   choiceAllowMeatDamage:
-    "{creditsAmount} {credits} zahlen: {damageAmount} Meat Damage durchlassen",
+    "{creditsAmount} {credits} zahlen: {damageAmount} Fleischschaden durchlassen",
   choiceUseCard: "{card} nutzen",
-  choiceRunBitAmount: "{amount} Run-Bits ausgeben",
+  choiceRunBitAmount: "{amount} Credits für den Run ausgeben",
   choiceReplaceNoDamage: "Keinen Schaden ersetzen",
   choiceUsePdcaCounters: "{amount} Schaden durch PDCA-Counter ersetzen",
   choicePutCardOnTop: "{card} oben auf den Stack legen",
@@ -1095,8 +1096,8 @@ const DE_ACTION_PRESENTATION_MESSAGES: Record<
   choiceReceiveTag: "Tag erhalten",
   choiceAllowTrash: "Trashen zulassen",
   choiceDoNotIncrease: "Schaden nicht erhöhen",
-  choiceAllowPrevention: "Prevention wirken lassen",
-  choiceCancelPrevention: "1 Agenda-Punkt zahlen und Prevention canceln",
+  choiceAllowPrevention: "Verhinderung wirken lassen",
+  choiceCancelPrevention: "1 Agendapunkt zahlen und Verhinderung aufheben",
   choiceSelectProtectedCards: "{card}: geschützte Karten auswählen",
   choicePlayCard: "{card} spielen",
   choiceTriggerCard: "{card} auslösen",
