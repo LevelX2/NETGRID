@@ -148,6 +148,10 @@ async function captureSourceTree(
     ...new Set([
       ...sourceRoots.filter((file) => existsSync(path.join(directory, file))),
       ...known.filter((file) => !file.includes("/")),
+      ...known.filter(
+        (file) =>
+          file.startsWith("data/card-assets/") && file.endsWith(".json"),
+      ),
       ...files.filter(
         (file) => tracked.has(file) || existsSync(path.join(directory, file)),
       ),
