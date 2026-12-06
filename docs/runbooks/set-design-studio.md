@@ -171,7 +171,14 @@ Auswahl. Mehrere Anlässe dürfen dieselbe Karte betreffen. Der neuere Auftrag
 Für die optionale Bedienung ohne Chat: **Grunddesign starten**
 öffnet die Auswahl eines bestehenden Sets mit einzelnen Karten, allen Karten
 eines Typs oder dem ganzen Set. **Neues Set** benötigt Namen und Motiv;
-erste Kartenideen können später im Chat ergänzt werden. Direktiven beschreiben die gewünschte Richtung, etwa mehr
+erste Kartenideen können später im Chat ergänzt werden. **Neue Karten ergänzen**
+bindet ein bestehendes Set, eine Kartenanzahl von 1 bis 80, die Seitenaufteilung
+und einen verbindlichen **Auftragstext**. Zur Wahl stehen **Je zur Hälfte**
+(gerade Kartenanzahl), **Nur Runner**, **Nur Corporation** und **Eigene
+Aufteilung** mit zwei Anzahlen. Deren Summe muss der Kartenanzahl entsprechen.
+Der Auftrag legt neue Grunddesignkarten an; ihre Kartentypen entwickeln die
+Designperspektiven. Bestehende Karten und Freigaben bleiben erhalten.
+Direktiven beschreiben bei Überarbeitungen die gewünschte Richtung, etwa mehr
 Spielstärke oder weniger Nebenregeln. Der Start fixiert die gewählten Karten.
 
 Systeme/Deckbau, Spielerlebnis und Welt/Setkohärenz arbeiten zunächst unabhängig;
@@ -251,8 +258,13 @@ sichtbar. Eine Agentenempfehlung kann diese menschliche Aktion nicht ersetzen.
 
 Zusätzliche Ideen für ein bestehendes Set werden ebenfalls mit
 `start_basic_design` angelegt: `setId` bleibt gleich,
+`selection: { kind: "additions", count: 16, sideCounts: { runner: 8, corp: 8 } }`
+bindet neue Karten mit festgelegter Seite und offenem Kartentyp. `directives`
+enthält den erforderlichen Auftragstext. Kartenanzahl und Seitenaufteilung
+werden vor der Anlage auch serverseitig geprüft und im Auftrag gespeichert.
+Für bereits konkrete Einzelideen verwendet der Auftrag
 `selection: { kind: "seeds", seeds: [{ title, side, cardType, seed }] }`
-bindet eine bis 80 neue Ideen. Seite und technischer Kartentyp sind Pflicht;
+für eine bis 80 neue Ideen. Seite und technischer Kartentyp sind dabei Pflicht;
 der Controller vergibt neue stabile Ziel-IDs. Bestehende Karten, Freigaben und
 das spielbare Setgerüst bleiben erhalten. Die Ideen erscheinen im gemeinsamen
 Grunddesign und können später gezielt wieder ausgewählt werden. Dieser
@@ -914,6 +926,76 @@ arbeitet unabhängig von deren interner Prozessbereitstellung. Nur sein
 gebundener Server erhält die ausdrücklich beauftragten Ausführungsrechte;
 globale Nutzerkonfigurationen bleiben unverändert.
 
+### Originalkarten mit vorhandenem Kartenbild
+
+`start_basic_design` kann unter `newSet.production` einen Originalkartenimport
+an ein bereits registriertes Zusatzset binden. `setId` bezeichnet dabei die
+kanonische SetSpec, nicht die UUID des Studio-Projekts. `cards` enthält in
+derselben Reihenfolge wie `newSet.seeds` für jede Karte `targetId`, `title`,
+`side`, `cardType`, `definitionId`, `printing: {printingId, collectorNumber}`
+und `personalImage: {sourcePath, sha256}`. Ziele, Definitionen und Druckfassungen
+müssen eindeutig sein; SetSpec und gehashte PNG-Quellen müssen existieren.
+Der Controller prüft Definitionen und Druckfassungen zusätzlich gegen den
+aktuellen registrierten Bestand und andere aktive Produktionsreservierungen.
+
+Dieser Auftrag erzeugt ein eigenes echtes Setprojekt. Die erste ausgearbeitete
+Karte schlägt dessen erstes Kartengerüst vor; Regeln und Gerüst werden weiterhin
+von der tatsächlichen unabhängigen Fachprüfung übernommen. Bis zu dieser
+Übernahme wird die erste Ausarbeitung des neuen Projekts seriell geführt;
+anschließend können weitere Karten mit derselben geprüften Gerüstbasis parallel
+folgen. Originaltext, Werte und Namen stehen verbindlich im gebundenen Setbrief
+und den Seeds. Die normale Prüfung und Freigabe der konkreten Kartenfassung
+bleibt erhalten.
+
+`basicDesign.production.setId` bindet die normale Registrierung. Der bisherige
+eingebaute Wartungsfenster-Projektpfad legt ausdrücklich `maintenance-window`
+fest; Originalimporte übernehmen ausschließlich ihre eigene Setbindung.
+Ein Zusatzset darf originale und Studio-gebundene CardSpecs gemeinsam führen.
+Die normale Studio-Implementierungsanzeige berücksichtigt dabei ausschließlich
+die Karten mit einer tatsächlichen `studio:`-Quellenreferenz.
+
+Die Freigabereferenz lautet in `rules.references`
+`{source: "project_ruling", reference: "studio:<artifactId>:<artifactHash>"}`.
+Eine originale gedruckte Regelquelle kann daneben als `card_text` belegt sein.
+Ein unter `card_text` eingetragener `studio:`-Hash wird vom aktuellen
+Registrierungsleser nicht als Studiofreigabe ausgewertet. Die Produktion
+beauftragt die Quellenart ausdrücklich und meldet dafür
+`PRODUCTION_STUDIO_REFERENCE_INVALID` mit Quelldatei, Referenz und erwarteter
+Klassifikation. Bei vollständig belegtem SDK-Turn geht dieser behebbar vom
+Produzenten verursachte Fehler in den vorhandenen technischen Korrekturlauf:
+höchstens zwei Wiedereinreichungen auf demselben Input, Versuch und derselben
+Sitzung. Eine neue Kartenfreigabe entsteht dadurch nicht. Befugnisse bleiben
+auf den ursprünglichen Produktionsauftrag beschränkt.
+
+Fehlt die bereits registrierte SetSpec im frisch angelegten Produktionscheckout,
+übernimmt der Controller deren tatsächliche Datei aus dem Quellcheckout vor
+dem ersten Workerstart. Dadurch muss ein Originalkartenimport keine zweite,
+widersprechende Definition desselben Zusatzsets erfinden.
+
+Bei fortgeschrittenem `main` führt der Quellabgleich vollständige Autoren- und
+Quellbäume über ihre echte gemeinsame Basis zusammen (`git merge-tree`). Das
+erhält auch umbenannte Dateien. Generierte Register werden dabei nicht als
+manuell zu mischende Autorenquellen behandelt; sie entstehen anschließend aus
+dem zusammengeführten Bestand neu. Szenario-Kartenmengen behalten ihren eigenen
+semantischen Merge. Bei einem echten Inhaltskonflikt bleiben Autorencheckout
+und Hauptcheckout unverändert. `job.json.headMergeConflict` sichert Eingangs-
+und Konfliktbäume sowie die betroffenen Pfade; der Auftrag meldet
+`PRODUCTION_REBASE_CONFLICT`. Quellenbindung und Prüfung werden nicht umgangen.
+
+Bei `personalImage` besteht die Produktion aus Regelcode samt betroffener KI
+und dem geprüften Originalbildimport. Nach den Codeprüfungen und der Übernahme
+bindet der Controller das Original über den vorhandenen Card-Image-Importer an
+die Collection `personal` des gewählten Quellcheckouts. Die PNG-Summe wird vor
+Arbeitsbeginn und vor Übernahme erneut geprüft. Gleiches Bild ist idempotent;
+eine abweichende bestehende Bindung führt zu einer konkreten Diagnose. Es
+entstehen keine Illustrations-/Layoutaufträge, NETGRID-Bildmanifeste oder
+behauptete DE/EN-Neurenderings. Die Oberfläche zeigt das persönliche Originalbild
+als eigenen Produktionsschritt. Die vorhandene sprachübergreifende Anzeige des
+englischen Originals bleibt Verhalten des normalen Bildspeichers.
+Die erfolgreiche Bereinigung des Produktionsworktrees erfolgt nach der letzten
+tatsächlich vorgesehenen Stufe, bei persönlichem Originalbild also nach Code-
+und Bildübernahme statt erst nach einer hier nicht vorhandenen Layoutstufe.
+
 Nach einem Desktopupdate kann ein laufendes Studio noch einen inzwischen
 entfernten App-Pfad geerbt haben. Bei `PRODUCTION_CODEX_RUNTIME_MISSING` den
 aktuellen registrierten Pfad auf Existenz und ausführbare Version prüfen,
@@ -954,7 +1036,13 @@ Capability-Slots beginnen beim aktuellen Gitstand. Die Szenarioliste erhält
 unabhängige Einträge und Kartenmengen durch eine strukturelle Dreiwegeprüfung;
 widersprüchliche Aussagen scheitern sichtbar. Erst danach laufen die
 angegebenen Prüfungen im aktualisierten Produktionscheckout. Prüfung und
-Übernahme sind je Quellrepository seriell; Modellarbeit bleibt parallel.
+Übernahme sind innerhalb eines Controllers je Quellrepository seriell;
+Modellarbeit bleibt parallel. Schreibt ein anderer Controller den Quellbranch
+während der Prüfungen fort, führt derselbe Produktionslauf die Kartenquellen
+erneut mit dem neuen Stand zusammen und wiederholt die echten Prüfungen.
+`PRODUCTION_SOURCE_HEAD_CHANGED` verhindert, dass der Übernahmepfad vorher
+einen Patch gegen eine inzwischen ungeprüfte Basis anwendet. Dafür entsteht
+weder ein neuer Modellversuch noch eine zusätzliche Kartenfreigabe.
 Die laufende Prüfung und ein belegter Übernahmeplatz erscheinen als Aktivität.
 Auch die Git-Lese- und Zusammenführungsphase der Codeübernahme läuft
 asynchron: Dateiaufzählung, Blobvergleich und temporäre Indexbäume dürfen
@@ -1010,6 +1098,11 @@ und Baumhashes sowie Konfliktdateien unter
 keine technische Umdeutung einer alten Autorenantwort. Der Worker verbindet
 beide Änderungsabsichten in den benannten Dateien; die ursprüngliche
 Kartenumsetzung wird dabei nicht durch die Hauptarbeitskopie ersetzt.
+`conflictFiles` benennt markierte Textkonflikte. Nachgewiesene Mergefehler wie
+doppelte Imports dürfen ebenso in den übrigen bereits gebundenen `files`
+ursächlich behoben werden. Das gehört zum bestehenden Umsetzungsauftrag und
+benötigt keine zusätzliche Freigabe. Unabhängige Quellen außerhalb dieses
+Umfangs bleiben unverändert; der Controller prüft die tatsächliche Dateimenge.
 Nicht beauftragte Änderungen werden vor der Prüfung abgewiesen.
 Fortschritt außerhalb der Kartenquellen entwertet eine bestehende Auflösung
 nicht: Der Controller vergleicht für jede kanonische Kartendatei alle drei
@@ -1041,6 +1134,13 @@ Controllerbindung. Ein verspäteter Heartbeat darf unter derselben exklusiven
 SQLite-Sperre die unverändert eigene Generation erneuern; so sperrt eine
 kurze Unterbrechung denselben Controller nicht dauerhaft aus. Hat bereits ein
 Nachfolger übernommen, scheitert auch dieser Heartbeat an der Generation.
+Jede gültig begonnene eigene Transaktion erneuert die unveränderte Bindung
+nach ihren Zustands- und Ereignisschreibvorgängen unmittelbar vor dem Commit.
+Eine langsame Speicherung lässt dadurch keine bereits abgelaufene eigene
+Lease zurück. Eine ausdrücklich geschriebene Freigabe, insbesondere beim
+Schließen, bleibt erhalten. Regressionen simulieren lange SQLite-Schreibvorgänge
+und prüfen anschließend eigene Fortsetzung, konkurrierende Übernahme und
+sofortige Übernahme nach dem Schließen.
 Die Ablaufgrenze für konkurrierende Übernahme und normale Mutationen bleibt
 unverändert.
 Der Prüfumfang folgt `AGENTS.md`. Nachweislich unveränderte Fehler außerhalb

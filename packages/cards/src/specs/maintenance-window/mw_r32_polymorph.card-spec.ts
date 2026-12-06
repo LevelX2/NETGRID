@@ -4,7 +4,7 @@ export const cardSpec = {
   schemaVersion: "card-spec-v1",
   identity: {
     cardDefinitionId: cardDefinitionId(686),
-    title: "Polymorph",
+    title: "Narcosis",
     side: "runner",
     cardType: "program",
   },
@@ -15,18 +15,18 @@ export const cardSpec = {
     capabilityText: [
       {
         capabilityKey: capabilityKey("derez_fully_broken_passed_ice"),
-        actionLabel: "Polymorph: Derez the just-passed ice",
+        actionLabel: "Narcosis: Derez the just-passed ice",
       },
     ],
     localizations: {
       de: {
-        title: "Polymorph",
+        title: "Narkose",
         rulesText:
           "Überlastung: Direkt nach Passieren eines gerezzten ICE, dessen Subroutinen du in dieser Begegnung alle gebrochen hast (mindestens 1), 2 Credits: Derezze es. Der Run geht weiter.\n\nWartung: 1 Aktion + 1 Credit.\n\n(Überlastungsmarker: keine aktiven Fähigkeiten.)",
         capabilityText: [
           {
             capabilityKey: capabilityKey("derez_fully_broken_passed_ice"),
-            actionLabel: "Polymorph: Das gerade passierte ICE derezzen",
+            actionLabel: "Narkose: Das gerade passierte ICE derezzen",
           },
         ],
       },

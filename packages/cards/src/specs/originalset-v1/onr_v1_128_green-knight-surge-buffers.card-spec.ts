@@ -11,6 +11,12 @@ export const cardSpec = {
   text: {
     schemaVersion: "canonical-card-text-v1",
     rulesText: "Prevents up to 1 Net damage each turn.",
+    localizations: {
+      de: {
+        title: "„Grüner Ritter“ Schutzpuffer",
+        rulesText: "Verhindert pro Zug bis zu 1 Netzwerkschaden.",
+      },
+    },
   },
   rules: {
     schemaVersion: "card-rules-v1",

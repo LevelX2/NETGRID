@@ -11,6 +11,13 @@ export const cardSpec = {
   text: {
     schemaVersion: "canonical-card-text-v1",
     rulesText: "Prevents up to 2 net and/or core damage total each turn.",
+    localizations: {
+      de: {
+        title: "Kraftschild",
+        rulesText:
+          "Verhindert pro Zug insgesamt bis zu 2 Netzwerk- und/oder Core-Schaden.",
+      },
+    },
   },
   rules: {
     schemaVersion: "card-rules-v1",

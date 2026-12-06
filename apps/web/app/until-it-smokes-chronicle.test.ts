@@ -74,6 +74,8 @@ describe.each(["de", "en", "fr"] as const)(
             translate("details.runStartExposeOffered", {
               source: presentations[679]!.title,
               server: "HQ",
+              count: 1,
+              amount: 1,
             }),
           );
           const choiceItem = formatChronicleEvent(chosen, side, context);

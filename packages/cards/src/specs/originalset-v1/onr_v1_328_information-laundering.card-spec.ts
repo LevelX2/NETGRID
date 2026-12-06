@@ -11,13 +11,13 @@ export const cardSpec = {
   text: {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
-      "You may advance Information Laundering before and after you rez it. A, T: Gain [4] for each advancement counter on Information Laundering.",
+      "You may advance Information Laundering before and after you rez it.\nA, T: Gain [4] for each advancement counter on Information Laundering.",
     capabilityText: [
       {
         capabilityKey: capabilityKey(
           "abilities_activated_corp_main_gain_credits_per_advancement_counter_on_source",
         ),
-        actionLabel: "Information Laundering: Credits nehmen und trashen",
+        actionLabel: "Gain credits and trash this card",
       },
     ],
     localizations: {

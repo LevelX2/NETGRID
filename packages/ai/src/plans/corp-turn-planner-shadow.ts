@@ -308,7 +308,7 @@ export function prepareCorpTurnPlanner(params: {
       requiredCredits,
       requiredCredits === undefined
         ? undefined
-        : boundCurrentStepProjection(input, candidate),
+        : boundCurrentStepProjection(input, candidate, head.invocation),
     );
   });
   const urgentPriorityClass = highestUrgentPriorityClass(
@@ -1590,6 +1590,7 @@ function offersForHeads(params: {
     const currentStepProjection = boundCurrentStepProjection(
       params.input,
       candidate,
+      head.invocation,
     );
     const mandatoryCredits = creditObligationAfterHead(
       params.input,

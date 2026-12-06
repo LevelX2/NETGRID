@@ -1,3 +1,4 @@
+import { applyPublicRezStateCostContext } from "./public-rez-state-cost-context";
 import {
   isCardDefinitionId,
   isRandomPurposeCode,
@@ -12,6 +13,7 @@ export function applyPublicCardAbilityContext(
 ): void {
   applyPublicRunStartIceMoveContext(legalAction, context);
   applyPublicRunStartIceStrengthContext(legalAction, context);
+  applyPublicRezStateCostContext(legalAction, context);
   const replacement = legalAction.payload;
   if (replacement?.accessReplacementDecision !== undefined) {
     const ids = replacement.accessReplacementSourceDefinitionIds;
@@ -63,12 +65,17 @@ export function applyPublicCardAbilityContext(
   }
   const advance = legalAction.payload;
   if (
-    advance?.normalAdvanceOpenedSourceDefinitionId !== undefined ||
-    advance?.normalAdvanceStatus !== undefined
+    legalAction.normalAdvanceOutcomes !== undefined &&
+    (!advance || legalAction.normalAdvanceOutcomes.length === 0)
+  )
+    throw Error("public_normal_advance_outcomes_missing");
+  if (
+    advance &&
+    (advance?.normalAdvanceOpenedSourceDefinitionId !== undefined ||
+      legalAction.normalAdvanceOutcomes !== undefined)
   ) {
     for (const key of [
       "normalAdvanceOpenedSourceDefinitionId",
-      "normalAdvanceSourceDefinitionId",
       "normalAdvanceTargetDefinitionId",
     ] as const) {
       const value = advance[key];
@@ -82,7 +89,6 @@ export function applyPublicCardAbilityContext(
       "normalAdvanceRootPosition",
       "normalAdvanceOfferedAmount",
       "normalAdvanceCreditCost",
-      "normalAdvancePaidCredits",
     ] as const) {
       const value = advance[key];
       if (value !== undefined) {
@@ -94,10 +100,38 @@ export function applyPublicCardAbilityContext(
     if (typeof advance.normalAdvanceServerId !== "string")
       throw Error("public_normal_advance_fort_missing");
     context.normalAdvanceServerId = advance.normalAdvanceServerId;
-    if (advance.normalAdvanceStatus !== undefined) {
-      if (!["paid", "declined"].includes(String(advance.normalAdvanceStatus)))
-        throw Error("public_normal_advance_status_invalid");
-      context.normalAdvanceStatus = advance.normalAdvanceStatus;
+    if (legalAction.normalAdvanceOutcomes) {
+      context.normalAdvanceOutcomes = legalAction.normalAdvanceOutcomes.map(
+        (outcome) => {
+          const effectIndex = legalAction.resolvedEffects?.findIndex(
+            (effect) =>
+              effect.effectId === outcome.placementEffectId &&
+              effect.sourceDefinitionId === outcome.sourceDefinitionId &&
+              effect.kind === "counter_change" &&
+              effect.counterMutation?.counterType === "advancement",
+          );
+          if (
+            !isCardDefinitionId(outcome.sourceDefinitionId) ||
+            !["paid", "declined"].includes(outcome.status) ||
+            !Number.isSafeInteger(outcome.paidCredits) ||
+            outcome.paidCredits < 0 ||
+            (outcome.status === "declined" &&
+              (outcome.paidCredits !== 0 ||
+                outcome.placementEffectId !== undefined)) ||
+            (outcome.status === "paid" &&
+              (effectIndex === undefined || effectIndex < 0))
+          )
+            throw Error("public_normal_advance_outcome_invalid");
+          return {
+            sourceDefinitionId: outcome.sourceDefinitionId,
+            status: outcome.status,
+            paidCredits: outcome.paidCredits,
+            ...(outcome.status === "paid"
+              ? { placementEffectId: effectIndex }
+              : {}),
+          };
+        },
+      );
     }
   }
   const maintenance = legalAction.payload;
@@ -483,10 +517,14 @@ export function applyPublicCardAbilityContext(
   if (
     typeof legalAction.payload?.v1922RunnerProgramAbility === "string" ||
     legalAction.payload?.runnerUtilityAbility ===
-      "trash_fully_broken_passed_ice"
+      "trash_fully_broken_passed_ice" ||
+    legalAction.payload?.runnerUtilityAbility ===
+      "derez_fully_broken_passed_ice"
   ) {
     if (typeof legalAction.payload?.runnerUtilityAbility === "string")
       context.runnerUtilityAbility = legalAction.payload.runnerUtilityAbility;
+    if (typeof legalAction.payload?.enteredMaintenance === "boolean")
+      context.enteredMaintenance = legalAction.payload.enteredMaintenance;
     if (typeof legalAction.payload?.abilityKind === "string")
       context.abilityKind = legalAction.payload.abilityKind;
     if (typeof legalAction.payload.v1922RunnerProgramAbility === "string")

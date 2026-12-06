@@ -940,6 +940,27 @@ gebundenen `scoreContinuationQuote`. Deren geringerer Vorhaltebedarf für den
 nächsten Corp-Zug ist keine aktuelle Konversionsquote. Der Nachweis bleibt
 damit auch in der Advance- und Score-Phase verfügbar.
 
+Der Wertungshorizont verwendet die Corp-private `corpScoreCreditGainQuotes`.
+`directScoreCreditGain` teilt die Ableitung fester und punktabhängiger Erträge
+mit der echten Wertung, einschließlich Bonus- und verbrauchter Punkte. Die
+zu wertende Agenda wird genau einmal mitgezählt. Der gemeinsame
+Creditgewinn-Owner berücksichtigt tatsächliche Gutschrift und Abfangschulden;
+zusammengesetzte Effekte, Ersatzwahl oder eine offene Engine-Fortsetzung
+bleiben explizit unvollständig. Quelle, Definition, Annahme und StateVersion
+werden im strikten DTO und `currentCorpScoreCreditGain` geprüft.
+
+`score-reserve-restoration.ts` konsumiert diese Fakten im bestehenden
+Score-/Defense-Horizont. Alle verbleibenden Advances und der Score müssen
+zuerst aus aktuellen Mitteln bezahlbar sein. Erst danach kann der aktuelle
+Ertrag die Rezreserve wiederherstellen. Der Hintcompiler führt variable
+Punkteerträge als `score.credit_gain_per_scored_agenda_point` ohne erfundenen
+Festbetrag. Aktuelle Scoreaction und Zugprojektion verwenden dieselbe
+Ertragsableitung; unvollständige Quotes enden an einer Engine-Fortsetzung.
+Native Regressionen prüfen die fertige und die noch vorzubereitende Agenda,
+fehlende Vorfinanzierung, Punktparameter, Abfangschulden, Seitenbindung und
+Replay. Für Großauftrag 688 kann damit ein fertiger erster Score bei einem
+Credit und null Klicks die gequotete Drei-Credit-Reserve wiederherstellen.
+
 Dasselbe aktuelle Reihenfolgenurteil gilt für einen einzigen kostenlosen
 Score, dessen kanonischer Effekt ausschließlich einen eigenen Creditpool
 erzeugt und eine sonst kostenfreie Auszahlung pro Klick von mehr als einem
@@ -1598,11 +1619,12 @@ Access-Count-Modifikatoren beweisen keinen Fort-Eintritt; unbekannte Formen oder
 zusätzliche verschachtelte Felder verhindern die Preisquote. Es wird kein Run
 simuliert und keine verdeckte HQ-Wahl einer Fortfähigkeit eingesehen.
 
-Der Entry-Reader erhält den optionalen `outerIceCount` unverändert und
-validiert dessen Zahlenform im bestehenden Runquote-Sanitizer. Ist der Wert
-vorhanden, bindet der Actor-Owner ihn zusätzlich an die tatsächliche
-Fortreihenfolge einschließlich ungerezzter äußerer ICE. Fehlende Positionswerte
-werden nicht durch `0` ersetzt. Die Begegnungsstärke
+Der Entry-Reader erhält die optionale getaggte `iceGeometry` unverändert und
+validiert sie im bestehenden Runquote-Sanitizer. Installierte Geometrie bindet
+der Actor-Owner zusätzlich mit `outerIceCount` an die tatsächliche
+Fortreihenfolge einschließlich ungerezzter äußerer ICE. Temporäre Begegnungen
+haben ausdrücklich keine installierte Position. Fehlende Geometrie wird nicht
+durch eine Anzahl null ersetzt. Die Begegnungsstärke
 eines Breakers stammt aus dem öffentlichen Engineprojektor
 `visibleBreakerEncounterQuote`, mit unveränderter sichtbarer Rig-Stärke und
 der exakt gebundenen ICE-Zeile. Rig-Stärke und positionsabhängige
@@ -1848,7 +1870,7 @@ actorprivate Engine-Quote bindet aktuelle Choice, Version, Run, Quelle, Fort
 und ICE-Reihenfolge an bedingte feste Anschluss-Rezzes und exklusive folgende
 Paystop-Modi. Das öffentliche Roh-Choice enthält diese eigenen verdeckten
 Kartendaten nicht. Allgemeines Geld, konkrete endliche Quellen, Zahlungen und
-Restbestände bleiben auf jeder Route getrennt. Anlaufreserve 656 bezahlt
+Restbestände bleiben auf jeder Route getrennt. Auf Abruf 656 bezahlt
 obligatorisch in Wertungsreihenfolge; Reservestation 657 behält ihre echte
 freiwillige Aufteilung und Leerungsfolge. Dieselben Marker dürfen weder für
 zwei Rezzes noch gleichzeitig für einen konkurrierenden Schutzbedarf verwendet
@@ -1968,6 +1990,95 @@ Schutzgewinn werden anschließend unverändert geprüft. Paarung 1006 G6 D22
 belegt die zuvor fehlende Zulassung; native Kontrollen sichern null Credits,
 ungerezzt bleibendes ICE, Quellenverbrauch und Replay. Daraus folgt keine
 pauschale Pflicht, eine Reparaturkarte für jede billigere Zahlung zu verbrauchen.
+
+### Offene Vorratsbindung in Modus-Folgequotes
+
+Die Generikprüfung vom 06.12.2026 belegt einen gemeinsamen Vertragsbruch bei
+Argus 658 und Sanduhr 705 mit verfügbarem ICE-Rezvorrat. Der gemeinsame
+`CorpIceRezPaymentSource` verlangt `availability` mit `corp_scored` oder
+`corp_rezzed_root`. Die Engine übernimmt diese Fakten über
+`corpIceRezPaymentSources` unverändert in
+`CorpPrintedModeFollowupRoute.remainingRestrictedSources`. Der geschlossene
+`reserve`-Validator in
+[`printed-mode-followup-facts.ts`](../../../packages/ai/src/actions/printed-mode-followup-facts.ts)
+kennt dieses Pflichtfeld jedoch nicht. Er verwirft damit vollständige native
+Folgequotes; die DTO-Projektion entfernt die Modusquote und
+`printedSubroutineChoiceFacts` beendet die legale Pflichtwahl mit
+`window_origin_missing`. Das ist ein Quote-/Consumerfehler, keine fehlende
+Regellegalität und keine falsch vorbereitete Choice.
+
+Der bestehende native Test `the real Defense owner chooses the useful Argus
+trace before preserving the following Iris` in
+`tests/maintenance-window/modal-ice/mode-valuation.native.test.ts` reproduziert
+den Fehler bereits an der ersten Argus-Moduswahl mit gewertetem Auf Abruf 656
+und vier Vorratscredits. Derselbe Fehler ist für Sanduhr unabhängig kontrolliert:
+656 regulär werten, Sanduhr auf HQ installieren und im echten Runner-Run rezzen.
+Der obligatorische Rezverbrauch lässt einen Vorratscredit übrig. Beide gültigen
+Modusquotes werden verworfen. Die manuell gewählte Überlastung beendet den Run
+regelgerecht und replaybar; bei ansonsten gleichem Zustand mit leerem Vorrat
+wählt die native KI wieder regulär unter `corp.defend_servers`.
+
+Die Korrektur gehört an den gemeinsamen positiven Quote-Vertrag. `availability`
+wird als erforderlicher Quellenparameter validiert und gegen aktuelle
+CardSpec-Verfügbarkeit, Zone und Quellenzustand gebunden. Das Feld darf weder
+entfernt noch still ignoriert werden. Der Modusowner behält seine vorhandene
+Bewertung und Trace-/Executorbindung; Karten-ID-Ausnahmen sind unnötig.
+Regressionen benötigen beide ICE, gewertete automatische sowie installierte
+freiwillige Vorräte, vorhandene und verbrauchte Restbeträge, ungültige
+Verfügbarkeits-/Zonenbindungen sowie native Auswahl, Zahlung und Replay.
+Neue KI-Verhaltensregressionen gehören in den regulären AI-Pakettestpfad.
+
+### Rücknahme aus dem Fort vor dem ersten Zugriff
+
+Die deklarative Familie `corp_root_to_hq` gehört vollständig zu
+`corp.defend_servers`. Der gemeinsame Hintcompiler leitet `protect_remote`
+und eine typisierte `remote_protection`-Wirkung mit Capability, Empfänger,
+Aktivierungspreis und Quellenwartung aus der CardSpec ab. Die erzeugte
+Runtime-Projektion und das gemeinsame Karten-Semantikprofil tragen diese
+Wirkung bis zum Defense-Owner; Karten-IDs und Textauswertung steuern sie nicht.
+
+`game/run/corp-root-to-hq.ts` besitzt Zielprüfung und aktuelle Rücknahme.
+`visible-corp-root-to-hq-quote.ts` liefert eine Corp-private, an Aktion,
+Capability, Quelle, Fort, Root-/ICE-Reihenfolge, Run, Choice und Version
+gebundene Quote. Die Zugriffseinschätzung verwendet die bestehenden Steal-
+und Trash-Kostenowner einschließlich wiederkehrender Credits, bezahlbarer
+Zusatzfähigkeiten und kostenloser Trash-Alternativen. Sie beschreibt das
+aktuelle Brett und Runnerbudget vor Zugriffseffekten. Unaufgelöste
+Zugriffseffekte und verdeckte installierte Runner-Quellen bleiben ausdrücklich
+unbekannt; daraus entsteht keine behauptete Ungefährdetheit oder HQ-Sicherheit.
+
+`root-to-hq-preparation.ts` bewertet Installation, Rezzen und Reparatur als
+aktuelle Vorbereitungsköpfe. Ein passendes aktuelles Ziel, die vollständigen
+Vorbereitungskosten, der anschließende Rezpreis, die Aktivierung und geschützte
+Score-/Central-Reserven bestimmen die Zulassung. Ein neuer leerer Fort und
+fremde Forts erhalten dadurch keinen Schutzwert. Die Engine projiziert nur
+das tatsächlich angebotene Vorbereitungsereignis über dessen Ausführungsowner;
+der bestehende Installations-/Rez-Zahlungsowner bestimmt auch den bedingten
+Restpreis. Zweckgebundene Credits dürfen dabei keine später notwendige freie
+Aktivierungszahlung vortäuschen. Die Quote garantiert keinen späteren Run oder
+Fortzutritt. Während eines Runs gilt die Vorbereitung nur im passenden Fort
+vor dem ersten Zugriff; danach wird diese Reaktion nicht nachträglich bewertet.
+
+`root-to-hq.ts` bewertet die aktuelle optionale Rettung. Eine gefährdete Agenda
+oder gewöhnliche Node kann gerettet werden; sichere, unbekannte oder als
+Zugriffsfalle wirksame Ziele erhalten keinen pauschalen Rettungsbonus. Die
+begrenzte Erhaltungswertung berücksichtigt Creditpreis, verlorene Entwicklung,
+installierte Counter, Rez-Investition und die vorübergehend abgeschaltete
+Quelle. Eine spielentscheidende Agenda hat Vorrang. Die aktuelle Auswahl samt
+tatsächlich bezahltem Preis bleibt an den Defense-Step gebunden; der Resolver
+übernimmt sie unverändert. Die Zugprojektion verwendet bei Verzicht null und
+bei Rücknahme den Aktivierungspreis und endet an der Engine-Fortsetzung.
+Zahlung, Wartungseintritt und `uninstallCorpInstalledCardToHq` bleiben die
+Ausführungsowner; mehrere physische Quellen entscheiden getrennt.
+
+Die nativen Regressionen unter `tests/maintenance-window/back-exit/` verfolgen
+Vorbereitung und Rettung über Plan, Step, Route, Engine-Ausführung und Replay.
+Sie prüfen zusätzlich sichere Nodes, unbezahlbaren Gesamtausbau, zweckgebundene
+Credits, Zugriffsfalle, wiederkehrende Credits, kostenlose Trash-Alternativen,
+Verzicht trotz bezahlbarer Preisvariante sowie Quellen-, Preis-, Fort-,
+Capability- und Versionsdrift. Der Hinttest
+`card-spec-ai-hint-root-to-hq.test.ts` bindet die Parameter 0/1/30 an Compiler,
+Generat und Semantikprofil.
 
 ### Vertikale Implementierung
 
@@ -2502,6 +2613,28 @@ genügt nicht. Der bestehende Defense-Consumer dispositioniert diese exakte
 Installation, bevor Handmanagement sie als Overflow-Konversion beanspruchen
 kann. Vorbereitete oder aktive Score-Remotes bleiben nach ihren bisherigen
 Wert- und Ressourcenverträgen bewertbar.
+
+Örtliche Zusatzmarker nach der Grundaktion Entwickeln werden aus
+`normalAdvanceReward` der kanonischen CardSpec erkannt. Der gemeinsame
+Platzierungsvertrag verlangt einen bekannten eigenen Verbraucher am selben
+Fort: entweder eine aktuell Engine-angebotene Entwicklung im Root oder eine
+HQ-Agenda mit exakt an diesen Fort gebundener aktueller Installations- und
+Schwierigkeitsquote. ICE allein und ungeeignete Rootkarten belegen keinen
+Nutzen. Bei gewöhnlichen Agenden muss nach dem Marker der Grundaktion noch
+Fortschritt fehlen; echte Überentwicklungsverbraucher bleiben gesondert
+erkennbar. Fehlende erforderliche Quotes scheitern sichtbar.
+
+Ohne Verbraucher und ohne unabhängig belegte andere Upgrade-Funktion erhält
+die exakte Installation `defer`. Der bestehende Defense-Consumer
+dispositioniert sie vor der Handentwicklung, damit HQ-Overflow sie nicht erneut
+zulässt. Ein bekannter Fast-Advance-Verbraucher benötigt für diese örtliche
+Voraussetzung kein ICE; Schutz, Finanzierung, konkrete Aufbau- und
+Zahlungsentscheidungen bleiben bei ihren bisherigen Planownern. Die Prüfung
+erzeugt weder eine Route noch zukünftige Bonusmarker. Weitere Upgrades mit
+derselben Fähigkeit werden unabhängig von ID, Titel, Preis und Markermenge
+erkannt; bereits modellierte unabhängige Wirkungen behalten ihren eigenen
+Nutzen. Regressionen führen `corp-upgrade-placement-signal-contract.test.ts`
+und `corp-local-advancement-upgrade.native.test.ts` unter `packages/ai/src/runtime/`.
 
 Dasselbe Ownership-Prinzip schützt eine bereits für einen exakten
 `corp.score_agenda`-Parent vorbereitete Remote: Ist die Agenda-Installation
@@ -4085,12 +4218,12 @@ Aktionskosten und Schutzrisiko. Bei einem für Score reservierten Fort zählt
 nur die aktuelle Auszahlungskapazität. Die Quelle hat keinen endlichen Pool
 und keine erfundene Erschöpfung. Ihr aktuell legaler Einkommensabruf wird
 separat als garantierte Konversion an dieselbe Capability gebunden; künftige
-Abrufe sind keine sofort verfügbare Liquidität. Vorrangrelais ist der native
+Abrufe sind keine sofort verfügbare Liquidität. Helix R-4 ist der native
 Referenzfall für tatsächlichen Rez und anschließende Nutzung.
 
 Unbedingter Creditgewinn zu Corp-Zugbeginn wird aus dem Lifecycle als
 automatisches Einkommen projiziert. Seine vorhandene Amortisationsgrenze
-bleibt bindend: Bei Leitungsbörse amortisieren drei Erträge von je einem
+bleibt bindend: Bei Börse am Südring amortisieren drei Erträge von je einem
 Credit den Rezpreis vier nicht. Die korrekte Einkommenssemantik allein
 verlangt daher keinen Rez. Für spezielle Nodes und Upgrades ersetzt eine
 Installation oder ein Funktionshint keinen eigenen gequoteten
@@ -4938,6 +5071,17 @@ exakt geprüften Optionswert. Fehlende, veraltete oder fremde Bindungen
 scheitern sichtbar. Verdeckte Identitäten bleiben bis zum tatsächlichen Trash
 geschützt. Bestehende Tag-Payoffs behalten ihre eigenen Bedingungen.
 
+Die numerischen `min`-/`max`-Parameter erreichen Hintcompiler,
+`corpResourceTrashOperationProfile`, Punish-Bewertung und Choice-Bindung.
+`corpResourceTrashTargetSlots` bewertet die ganze zulässige Zielmenge vor der
+Operation und bindet `targetSlotIds`. Der Resolver kopiert anschließend nur
+die aktuellen Engine-Options-IDs dieser Slots. Er prüft Menge, Eindeutigkeit,
+deklarierte Mindestzahl, tatsächlich begrenzte Höchstzahl, Quelle, Root,
+Executor und StateVersion. Er wählt keine Ersatzmenge. Parameterregressionen
+prüfen optionale leere Mengen, mehrere Ziele und ungültige Grenzen; native
+Tests von Wir kennen deine Freunde 663 sichern weiterhin den unveränderten
+Punish-Owner, öffentliche und verdeckte Slots, Zahlung und Replay.
+
 ## Installierte HQ-/Archivfunktionen und ihre Reparatur
 
 `corp.hand_and_agenda_management` besitzt die aktuellen privaten
@@ -4975,13 +5119,13 @@ abbrechen. Fehlende Quellen-/Kostenfakten oder ein benötigter, aber nicht
 materialisierter Funktionspfad werden dadurch nicht verdeckt.
 
 Die geordnete HQ-Reaktion schützt aktuell sichtbare eigene Agendas bei
-vorhandenem Ersatz-Ziehvorrat. Die Zugriffsrücknahme nutzt verfügbaren
-Handplatz; Discard verwendet die vorhandene sichere Handbewertung. Das sind
+vorhandenem Ersatz-Ziehvorrat. Die Zugriffsrücknahme bewertet vollständige Quellenfolgen, Pflichtziehbudget
+und Zielwert; Discard verwendet die vorhandene sichere Handbewertung. Das sind
 begrenzte aktuelle Policies, keine optimale Bewertung zukünftiger Deckreihenfolge
 oder sämtlicher Archivkombinationen. Der Hand-Executor bindet die konkreten
 Options-IDs; der Payloadresolver überträgt diese nur. CurrentStep quotiert die
-gewählte kostenpflichtige Rücknahme mit einem Credit und fordert danach einen
-frischen Engine-Frame.
+gebundene Rücknahme oder ihren Verzicht mit dem jeweiligen Enginepreis und
+fordert danach einen frischen Engine-Frame.
 
 Die eigene Nullkarten-Option der HQ-Reaktion ist eine quellgebundene
 Überlastungszahlung, kein HQ-Kartenziel. DTO und Hand-Facts prüfen ihre aktuelle
@@ -5002,6 +5146,91 @@ ausschließlich die eigenen sichtbaren Choice-Karten; eine optimale spätere
 Deck- oder Zugriffsfolge wird damit nicht behauptet. Der bestehende Executor
 bindet die exakten Options-IDs an Choice, Quelle und StateVersion; der
 Payloadresolver trifft keine weitere Auswahl.
+
+### Pflichtziehreserve bei freiwilligem HQ-Nachschub
+
+Die Corp-private `corpInstalledDrawQuotes` bindet Quelle, Definition,
+Capability und StateVersion unter der ausdrücklichen Annahme
+`source_operational`. `visibleCorpInstalledDrawQuotes` liest dafür die
+CardSpec-Ziehzahl und verwendet dieselbe Quellen-/Mengenableitung des
+Ziehersatzes wie die tatsächliche Ausführung. Die Quote liest keine
+Deckidentitäten und erzeugt weder eine Aktion noch eine neue Deckreihenfolge.
+
+Sie unterscheidet den erforderlichen Brutto-Vorrat vor einer Rückführung vom
+Nettoverbrauch nach dem Draw. Die nächste Pflichtziehung kommt aus
+`corpMandatoryBaseDrawQuote`, einschließlich Virus und gewerteter Agendas,
+und berücksichtigt ebenfalls den bekannten Ziehersatz. `requiredRdCount`
+ist das Maximum aus dem aktuellen Bruttobedarf und Nettoverbrauch plus
+nächstem Pflicht-Bruttobedarf. Das ist eine Quote unter den genannten
+Annahmen, keine Garantie über unbekannte Folgen des Gegnerzugs.
+
+`corpHandArchiveCurrentNeed` verwendet diese Quote gemeinsam für
+`corp_draw_then_discard` und `corp_rd_top_reorder_then_draw`. Aktivierung,
+Reparatur und Rez derselben installierten Funktion konsumieren denselben
+Bedarf. Ein dünnes HQ darf die Pflichtreserve nicht aufbrauchen; die
+weiterhin legale Aktivierung erhält dafür eine explizite Nichtproduktivitäts-
+Diagnose. Fehlende, veraltete oder widersprüchlich gebundene Quotes scheitern
+sichtbar. Die tatsächliche private Choice bleibt beim Hand-Executor.
+
+`tests/maintenance-window/shift-planner/ai-horizon.native.test.ts` prüft
+Pflichtzahlen eins und zwei, Virus und Agenda, Ziehersatz, Rez und Reparatur,
+unabhängige Sicht-/Ziehzahlen, die zweite Draw-/Discard-Funktion und fehlerhafte
+Bindungen durch den echten
+DTO- und Planpfad bis zur nächsten nativen Pflichtziehung samt Replay.
+Die weiter unten beschriebene fehlende funktionale Installation aus HQ bleibt
+eine gesonderte Vorbereitungslücke.
+
+### Gebundene Zugriffsrücknahme und Pflichtziehfrist
+
+Der Rücknahmepreis ist ein validierter nichtnegativer ganzer CardSpec-Parameter;
+null ist zulässig. Die bestehende Sequenz verwendet denselben Quellenpreis für
+Angebot, erneute Zahlungsprüfung, tatsächliche Zahlung und Ergebnis. Die
+Corp-private `corpAccessRecoveryQuote` bindet Action, Choice, Run, Quelle,
+Capability, Ziel und StateVersion. Die Engine verwendet
+`recoverCorpAccessTrash` sowohl nativ als auch auf dem isolierten Quotezustand.
+Die normale Runzahlung verbraucht auslaufende Run-Credits korrekt; reine
+Installations-/Rezcredits bezahlen diese Rücknahme nicht.
+
+Die Vorher-/Nachherfakten enthalten den bekannten Pflichtdraw-Untergrenzwert,
+F&E und offene Archivziele, bleibende Credits, Handgröße und Handkapazität,
+bekannte Creditpflichten sowie bereits gerezzte unbedingte Recyclingfunktionen
+mit tatsächlicher normaler Wartung und Aktivierungskosten. Die nächste freie
+Aktionskapazität kommt aus `game/turn/corp-future-action-budget.ts`, denselben
+Fakten wie Score und Installation. Basis-Einkommen wird über den vorhandenen
+Creditowner quotiert. Erforderliche Einkommens-, Wartungs- und sämtliche
+Recyclingaktionen müssen gemeinsam in dieses Budget passen. Temporäre
+Run-Credits sind kein künftiges Reparaturguthaben. Offene Zahlungs-/
+Einkommensfortsetzungen bleiben ausdrücklich unvollständig. Diese bedingte
+Current-Board-Quote zertifiziert weder andere Einkommens-/Reparaturkarten,
+unbekannte gezogene Identitäten noch einen ungestörten Gegnerzug oder alle
+zusätzlichen Draw-Replacements.
+
+`hand-access-recovery.ts` bewertet beim bestehenden Hand-Owner die Rücknahme
+gegen Verzicht. Eine sonst noch finanzierbare Recyclinglinie darf durch die
+Quellenzahlung nicht verloren gehen; Handkapazität und der vorhandene
+Handhaltewert des konkreten Ziels bleiben maßgeblich. Die Policy bindet die
+exakten Options-IDs vor der Ausführung. Die Current-Step-Preisableitung liest
+nur diese in der kanonischen Invocation gebundene Wahl und den Enginepreis;
+sie entscheidet nicht erneut. Der Payloadresolver überträgt unverändert die
+Bindung desselben Hand-Executors. Nach Zahlung oder Verzicht endet die
+Projektion an der frischen Engine-Fortsetzung.
+
+Für aktuelle Wiederverwertung, Rezvorbereitung und Reparatur unterscheidet der
+Hand-Owner einen fehlenden nächsten Pflichtdraw von einem optionalen Puffer.
+Der echte Fehlbetrag beantragt P2 mit bestehendem Threat-Witness; P3 bleibt
+für den Puffer. Mehrere erforderliche Rückführungen zählen einzeln zum Budget.
+Die native Ausführung belegt dadurch die rechtzeitige Rettung gegen eine
+konkurrierende Defense-Geldroute. Ein bloßes Bedarfssignal oder ein hoher
+lokaler Aktionswert reicht als Nachweis nicht.
+
+`tests/maintenance-window/cold-storage/` prüft Rückholung und Verzicht trotz
+Bezahlbarkeit, Reparatur und Recycling bis zum nächsten wirklichen Pflichtdraw,
+mehrere Quellen, zwei Pflichtziehungen, auslaufende Credits, Handkapazität,
+Creditpflichten, veraltete/fehlende Bindungen sowie Replay und Sichtbarkeit.
+CardSpec-Varianten mit null, einem und drei Credits werden durch die regulären
+Engine-/Planning-Projektionen geführt. Die gerenderte Chronik und native sowie
+nummerierte Auswahl in DE/EN/FR sind durch
+`apps/web/app/cold-storage-chronicle.test.tsx` abgesichert.
 
 ### Aktuelle Rez-Zahlung mit zusätzlichen Zustandskosten
 
@@ -5060,6 +5289,63 @@ für dasselbe ICE erhält bei gleichwertigem Schutz die aktive Quelle und den
 Spender. Ein kleinerer Creditbetrag erklärt diese Zustandskosten nicht für frei.
 Die spätere Nutzung des derezzten ICE und ein späterer erfolgreicher Run bleiben
 unbekannt; der Current Step endet an einer frischen Engine-Fortsetzungsgrenze.
+
+#### Funktionale Installation für sortengebundene Rezrabatte
+
+`corpRootRezPreparationQuoteJson` bindet auch `prepare_source_install` an die
+tatsächlich angebotene HQ-Installation auf einen vorhandenen Fort. Die Engine
+führt diesen Kopf auf einem isolierten Zustand durch den normalen
+Installationsowner aus. `sourceInstallCost` trennt seine realen Klick-/Creditpreise
+vom bedingten `sourceRezCredits`. Danach erzeugt derselbe Rabattproducer die
+aktuellen Sortenoptionen und Preise noch nicht gerezzter örtlicher ICE.
+Unterbrochene Installationen und nicht unterstützte Kosten bleiben
+`unavailable` mit Ursache und ohne behaupteten künftigen Rezpreis.
+
+`corpFortSupportRezPreparationSignals` besitzt im bestehenden Defense-Owner
+Installation und späteren Quellen-Rez. Die Bewertung reserviert die vollständige
+Vorbereitung und mindestens einen finanzierbaren Empfänger. Die Zugprojektion
+zertifiziert ausschließlich den aktuellen Kopf und endet an frischen
+Engine-Fakten. Ein neuer leerer Fort ohne vorhandene ICE ist kein behaupteter
+Rabattbedarf. Eine Handmanagement-Installation kann einen anderen aktuellen
+Zweck haben; sie beweist keinen funktionalen Rabattaufbau.
+
+Die nativen Regressionen in `fort-support-rez-preparation.native.test.ts`
+beginnen mit Kalibrierstation 672 in HQ, vergleichen Parameter und Verzicht,
+verfolgen Plan/Step/Route über Installation, Rez und Sortenwahl bis zur echten
+ICE-Zahlung und prüfen Replay sowie falsche Quellen-, Preis- und Versionsbindungen.
+Eine bereits durch die reguläre Region-Installation gerezzte Quelle wie 652
+benötigt keinen zweiten Rez. Ihr Test verfolgt den automatischen öffentlichen
+Rez und die spätere echte Defense-Bewegung.
+
+#### Schutzverlust optionaler Rez-Zustandskosten
+
+`corpRezStateCostQuote` ergänzt den bestehenden aktuellen Zahlungsreceipt,
+beispielsweise für Helix R-4 671. Die Engine verwendet die vorhandene
+Ziel-Rezprojektion samt Derez- und Wartungsowner und quotiert alle Forts und
+das öffentliche Runner-Rig neu. Die erklärte Grenze liegt nach Zustandskosten
+und Ziel-Rez, vor Creditbezahlung und weiteren Antworten. Die separate
+Zahlungsquote bleibt die finanzielle Autorität; gequotete spätere Einnahmen
+finanzieren keinen früheren Preis. Verdeckte Runnerquellen, offene automatische
+Gewinnantworten und unvollständige Zielprojektionen bleiben ausdrücklich
+unbekannt. Nummerierte Angebote und öffentliche Ereignisse erhalten dieses
+private Gegenmodell nicht.
+
+Defense bewertet im selben bestehenden Schutzservice die aktuelle Änderung
+der Zugriffswahrscheinlichkeit auf den übrigen Forts, gewichtet mit seiner
+vorhandenen Expositionsbewertung. `compareExactIceRezRoutes` berücksichtigt
+so den verlorenen Schutz vor Preis- und technischen Gleichständen. Die bereits
+zugelassene gewöhnliche Geldroute erhält weiterhin die aktive Quelle und den
+Spender. Ein späterer Runner-Run wird nicht als sicher behauptet.
+
+`tests/maintenance-window/fort-strength-relay/donor-opportunity.native.test.ts`
+prüft zwei gleich teure Spender mit und ohne Agenda-Schutz, vertauschte IDs,
+Quellenabschaltung, vollständige Zahlung, Unknown, Bindungsdrift, Sichtbarkeit
+und Replay durch den tatsächlichen Defense-Kopf. Die separate öffentliche
+Ergebnisprojektion veröffentlicht Quelle, Spenderfort/-position, Derez,
+Abschaltung, Rabatt und tatsächlichen Preis erst nach vollständiger Zahlung.
+Die Zahlungsfortsetzung entfernt ihren veralteten Öffnungsmarker am Producer.
+`apps/web/app/rez-state-cost-chronicle.test.tsx` verfolgt direkte und verzögerte
+Zahlung in DE/EN/FR aus beiden Sichten bis zum sichtbaren Chronikeintrag.
 
 `maintenanceIncomeRepairQuote` v2 ist ein seitengenerischer aktueller Enginebeleg
 für Preis und wiederhergestellte unbedingte Aktions-Einkommensfunktion. Er trennt
@@ -5158,3 +5444,39 @@ negative Beiträge mit tatsächlicher Runnerquelle bis Encounterende. Positive
 Beiträge, Corpbeiträge und nicht als Runner verursacht belegte Werte bleiben
 bestehen. Spätere gegnerische Reduktionsentscheidungen sind kein garantierter
 Denial und keine erfundene Zusatzwertquelle.
+
+### Offener Vorbereitungspfad für globale ICE-Zählerreparatur
+
+Die aktive `remove_all_counters_from_own_ice`-Reparatur ist im Defense-Owner
+angebunden. Ihr aktueller Leser `assessIceCounterRepair` beginnt jedoch erst
+bei `activated_card_ability`. Für eine zu installierende oder erst zu rezzende
+Quelle entsteht daraus noch kein gebundener Vorbereitungskopf.
+Die bestehende globale Asset-Vorbereitung erwartet einen passiven
+`rez_support_visible_installed_ice`-Zweck; sie deckt die aktive
+Zählerreparatur nicht ab. Das generierte Reparatur-Effektprofil allein
+schließt diesen Plananschluss nicht.
+
+Der native Gegenfall mit zwei normalen 45-Karten-Decks hält Mara Voss 708 in
+HQ. Ein bekanntes gerezztes ICE 491 mit drei Verschleißmarkern und zusätzlicher
+Stärke liegt auf HQ; der Runner hat einen sichtbaren Breaker 248 und drei Credits.
+Die aktive Reparatur verhindert dessen bisher bezahlbaren Break. Bei 20
+Korpcredits und drei Aktionen sind Installation, Rez und einmalige Reparatur
+finanziert. Dennoch erhalten die Installationsangebote
+`corp_card_action_has_no_exact_parent_need`; nach einer regulären nativen
+Installation erhält das Rezangebot
+`corp_root_rez_has_no_exact_engine_certified_economy_or_defense_route`.
+Erst nach dem regulären nativen Rez wählt `corp.defend_servers` die
+Reparatur und führt sie erfolgreich aus. Die gesamte manuell vorbereitete
+Linie ist mit Replay/StateHash geprüft. Die vorhandenen Kartentests unter
+`tests/maintenance-window/mara-voss/` beginnen für die KI-Reparatur mit
+bereits aktiver Quelle.
+
+Der Ursachen-Fix erweitert die vorhandene Defense-Vorbereitung um bedingte
+ICE-Zählerreparatur: aktuelle Installations-/Rez-Zahlung und einmalige spätere
+Aktivierung vollständig quotieren, bekannte relevante Empfänger mit demselben
+Counter-/Effektowner neu ableiten und die vorhandene Reparaturbewertung samt
+Score-/Zentralreserven weiterverwenden. Zielpaare, Fortgeltung, Quelle,
+Capability, Angebotsversion und Zeithorizont bleiben gebunden. Die aktuelle
+Freischaltung wird nicht durch fingierte spätere LegalActions ersetzt.
+Native Nachweise müssen bereits in HQ und mit installierter ungerezzter Quelle
+beginnen; ein fertiges Reparaturangebot ist dafür allein kein Nachweis.

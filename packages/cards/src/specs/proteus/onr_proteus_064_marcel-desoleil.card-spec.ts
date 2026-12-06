@@ -15,7 +15,7 @@ export const cardSpec = {
     capabilityText: [
       {
         capabilityKey: capabilityKey("during_run_trash_rd_and_copy_subroutine"),
-        actionLabel: "Marcel DeSoleil: Subroutine kopieren",
+        actionLabel: "Trash the top two R&D cards to copy a subroutine",
       },
     ],
     localizations: {

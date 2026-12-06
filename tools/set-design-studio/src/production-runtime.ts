@@ -21,7 +21,9 @@ import { cardPreviewCatalog } from "./card-preview-assets.ts";
 import {
   normalCardImplementations,
   registeredMaintenanceWindowPrintings,
+  registeredSetPrintings,
 } from "./normal-card-implementations.ts";
+import { validatePersonalSourceImage } from "./source-set-production.ts";
 import { ensure, textValue, StudioError } from "./validation.ts";
 import {
   rebaseProductionCode,
@@ -475,6 +477,11 @@ async function refreshProductionCode(
 export async function prepareProduction(input: AgentInput): Promise<void> {
   const basic = input.basicDesign!;
   const production = basic.production!;
+  if (production.personalImage)
+    validatePersonalSourceImage(
+      production.sourceRepository,
+      production.personalImage,
+    );
   const root = rootOf(production);
   const recordFile = path.join(root, "job.json");
   const approvalHash = basic.approval!.decisionHash;
@@ -486,6 +493,17 @@ export async function prepareProduction(input: AgentInput): Promise<void> {
   );
   mkdirSync(root, { recursive: true });
   if (!existsSync(recordFile)) {
+    const setSource = production.setId
+      ? `packages/cards/src/sets/${production.setId}.set-spec.ts`
+      : null;
+    if (setSource)
+      ensure(
+        /^[a-z0-9][a-z0-9-]*$/.test(production.setId!) &&
+          existsSync(path.join(production.sourceRepository, setSource)),
+        "PRODUCTION_SET_SOURCE_MISSING",
+        "Die gebundene kanonische SetSpec fehlt im Quellcheckout.",
+        409,
+      );
     ensure(
       !existsSync(production.workspace),
       "PRODUCTION_WORKSPACE_EXISTS",
@@ -503,6 +521,14 @@ export async function prepareProduction(input: AgentInput): Promise<void> {
       production.workspace,
       base,
     ]);
+    // A registered addon may still be an uncommitted source in this private
+    // application. Give the author that exact existing definition, so the
+    // worker never has to invent a conflicting replacement for the same set.
+    if (setSource && !existsSync(path.join(production.workspace, setSource))) {
+      const target = path.join(production.workspace, setSource);
+      mkdirSync(path.dirname(target), { recursive: true });
+      copyFileSync(path.join(production.sourceRepository, setSource), target);
+    }
     atomicJson(recordFile, {
       approvalHash,
       artifactHash: production.artifact.hash,
@@ -749,9 +775,11 @@ async function checkImplementation(
         signal,
       );
   }
-  const registration = normalCardImplementations(production.workspace, [
-    production.artifact,
-  ]).records[0];
+  const registration = normalCardImplementations(
+    production.workspace,
+    [production.artifact],
+    production.setId ? { kind: "set", setId: production.setId } : undefined,
+  ).records[0];
   ensure(
     registration?.matchesPrintedDraft && registration.matchesStudioReference,
     "PRODUCTION_SPEC_MISMATCH",
@@ -764,8 +792,9 @@ async function checkImplementation(
     "Die CardSpec verwendet nicht die für diesen Kartenauftrag reservierte Definition-ID.",
     422,
   );
-  const printing = registeredMaintenanceWindowPrintings(
+  const printing = registeredSetPrintings(
     production.workspace,
+    registration.setId,
   ).find((entry) => entry.definitionId === registration.cardDefinitionId);
   ensure(
     printing &&
@@ -816,6 +845,7 @@ export async function integrateProductionCode(
   sessionId: string,
   assertCurrent: () => void,
   workingChecks?: {
+    verifiedHead?: string;
     prepare(production: CardProduction): void;
     remove(production: CardProduction): void;
     validate(
@@ -883,6 +913,13 @@ export async function integrateProductionCode(
     assertCurrent();
     return files;
   }
+  ensure(
+    workingChecks?.verifiedHead === undefined ||
+      workingChecks.verifiedHead === head,
+    "PRODUCTION_SOURCE_HEAD_CHANGED",
+    "Der Quellbranch wurde seit den Produktionsprüfungen fortgeschrieben. Kartenquellen mit dem aktuellen Stand zusammenführen und vor der Übernahme erneut prüfen.",
+    409,
+  );
   const patch = await gitAsync(production.workspace, [
     "diff",
     "--binary",
@@ -1382,75 +1419,158 @@ export async function verifyProduction(
     files = await withProductionSource(
       production.sourceRepository,
       async () => {
-        assertCurrent();
-        progress(
-          "Führe Kartenquellen mit dem aktuellen Stand zusammen und aktualisiere betroffene Register.",
-        );
-        await refreshProductionCode(production);
-        assertCurrent();
-        await checkImplementation(input, checks, signal, progress);
-        assertCurrent();
-        progress(
-          "Produktionsprüfungen bestanden; übernehme die Karte in das Quellprojekt.",
-        );
-        return integrateProductionCode(
-          production,
-          basic.sessionId,
-          assertCurrent,
-          {
-            prepare: prepareProductionDependencies,
-            remove: (copy) => {
-              for (const [relative] of productionDependencyLinks(copy)) {
-                const link = path.join(copy.workspace, relative);
-                if (existsSync(link) && lstatSync(link).isSymbolicLink())
-                  unlinkSync(link);
-              }
-            },
-            validate: async (copy, proof) => {
-              assertCurrent();
-              progress(
-                "Prüfe die Karte zusätzlich in der zusammengeführten aktuellen Hauptarbeitskopie.",
-              );
-              const workingInput = {
-                ...input,
-                basicDesign: {
-                  ...input.basicDesign!,
-                  production: {
-                    ...input.basicDesign!.production!,
-                    workspace: copy.workspace,
-                  },
+        // A separate Studio can publish while these checks are running. Such
+        // a new HEAD needs a fresh source merge and actual checks, not a patch
+        // applied to an unverified base or a new language-model attempt.
+        for (;;) {
+          assertCurrent();
+          progress(
+            "Führe Kartenquellen mit dem aktuellen Stand zusammen und aktualisiere betroffene Register.",
+          );
+          await refreshProductionCode(production);
+          const verifiedHead = (
+            await gitAsync(production.workspace, ["rev-parse", "HEAD"])
+          ).trim();
+          assertCurrent();
+          await checkImplementation(input, checks, signal, progress);
+          assertCurrent();
+          progress(
+            "Produktionsprüfungen bestanden; übernehme die Karte in das Quellprojekt.",
+          );
+          try {
+            return await integrateProductionCode(
+              production,
+              basic.sessionId,
+              assertCurrent,
+              {
+                verifiedHead,
+                prepare: prepareProductionDependencies,
+                remove: (copy) => {
+                  for (const [relative] of productionDependencyLinks(copy)) {
+                    const link = path.join(copy.workspace, relative);
+                    if (existsSync(link) && lstatSync(link).isSymbolicLink())
+                      unlinkSync(link);
+                  }
                 },
-              };
-              try {
-                await checkImplementation(
-                  workingInput,
-                  checks,
-                  signal,
-                  progress,
-                );
-              } catch (error) {
-                throw new StudioError(
-                  "PRODUCTION_WORKING_CHECK_FAILED",
-                  `Prüfung der gebundenen Integrationsarbeitskopie ${sourceIntegrationPath} fehlgeschlagen: ${error instanceof Error ? error.message : String(error)}`,
-                  422,
-                );
-              }
-              assertCurrent();
-              sourceIntegration = proof;
-            },
-          },
-        );
+                validate: async (copy, proof) => {
+                  assertCurrent();
+                  progress(
+                    "Prüfe die Karte zusätzlich in der zusammengeführten aktuellen Hauptarbeitskopie.",
+                  );
+                  const workingInput = {
+                    ...input,
+                    basicDesign: {
+                      ...input.basicDesign!,
+                      production: {
+                        ...input.basicDesign!.production!,
+                        workspace: copy.workspace,
+                      },
+                    },
+                  };
+                  try {
+                    await checkImplementation(
+                      workingInput,
+                      checks,
+                      signal,
+                      progress,
+                    );
+                  } catch (error) {
+                    throw new StudioError(
+                      "PRODUCTION_WORKING_CHECK_FAILED",
+                      `Prüfung der gebundenen Integrationsarbeitskopie ${sourceIntegrationPath} fehlgeschlagen: ${error instanceof Error ? error.message : String(error)}`,
+                      422,
+                    );
+                  }
+                  assertCurrent();
+                  sourceIntegration = proof;
+                },
+              },
+            );
+          } catch (error) {
+            if (
+              !(error instanceof StudioError) ||
+              error.code !== "PRODUCTION_SOURCE_HEAD_CHANGED"
+            )
+              throw error;
+            progress(
+              "Der Quellbranch wurde während der Prüfungen fortgeschrieben; führe erneut zusammen und prüfe den neuen Stand.",
+            );
+          }
+        }
       },
     );
-    const published = normalCardImplementations(production.sourceRepository, [
-      production.artifact,
-    ]).records[0];
+    const published = normalCardImplementations(
+      production.sourceRepository,
+      [production.artifact],
+      production.setId ? { kind: "set", setId: production.setId } : undefined,
+    ).records[0];
     ensure(
       published?.matchesPrintedDraft && published.matchesStudioReference,
       "PRODUCTION_SOURCE_DRIFT",
       "Die übernommene CardSpec entspricht nicht mehr der freigegebenen Karte.",
       409,
     );
+    if (production.personalImage) {
+      assertCurrent();
+      const sourceImage = validatePersonalSourceImage(
+        production.sourceRepository,
+        production.personalImage,
+      );
+      const csv = (value: string) => `"${value.replaceAll('"', '""')}"`;
+      const mapping = path.join(rootOf(production), "personal-image.csv");
+      writeFileSync(
+        mapping,
+        "aktiv;printingId;setId;sammlernummer;seite;titel;quelle;sha256;randzuschnittPx\n" +
+          [
+            "ja",
+            published.printingId,
+            published.setId,
+            published.collectorNumber,
+            production.artifact.content.kind === "card"
+              ? production.artifact.content.side
+              : "",
+            production.artifact.content.kind === "card"
+              ? production.artifact.content.texts.en.title
+              : "",
+            sourceImage,
+            production.personalImage.sha256,
+            "0",
+          ]
+            .map(csv)
+            .join(";") +
+          "\n",
+        "utf8",
+      );
+      progress(
+        "Hinterlege das gebundene Originalbild in der persönlichen Collection.",
+      );
+      const args = [
+        "exec",
+        "tsx",
+        path.join(
+          production.runtimeRepository,
+          "tools/set-design-studio/scripts/import-personal-image.ts",
+        ),
+        production.sourceRepository,
+        mapping,
+        published.printingId,
+      ];
+      await runProductionCommand(
+        process.platform === "win32" ? "powershell.exe" : "corepack",
+        process.platform === "win32"
+          ? [
+              "-NoProfile",
+              "-Command",
+              `& corepack pnpm ${args.map(quoted).join(" ")}; exit $LASTEXITCODE`,
+            ]
+          : ["pnpm", ...args],
+        production.sourceRepository,
+        path.join(rootOf(production), "personal-image.log"),
+        signal,
+      );
+      unlinkSync(mapping);
+      assertCurrent();
+    }
     const record = path.join(rootOf(production), "job.json");
     atomicJson(record, {
       ...JSON.parse(readFileSync(record, "utf8")),

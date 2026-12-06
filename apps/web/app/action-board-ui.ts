@@ -1,4 +1,8 @@
 import {
+  normalAdvanceActionPresentation,
+  normalAdvancePresentationActions,
+} from "./normal-advance-actions";
+import {
   optionBidAmount,
   optionPresentation,
   optionServer,
@@ -1221,7 +1225,7 @@ export function splitLegalActions(actions: LegalAction[]): {
 } {
   const primaryActions: LegalAction[] = [];
   const contextualActions: LegalAction[] = [];
-  for (const action of actions) {
+  for (const action of normalAdvancePresentationActions(actions)) {
     if (isContextualLegalAction(action)) {
       if (!hasSelectableActionContext(action)) {
         warnContextlessLegalAction(action);
@@ -1513,11 +1517,14 @@ export function cardActionModePresentation(
   cardPresentationsById?: PublicCardPresentationsById,
   locale: AppLocale = "de",
 ) {
-  return virusHandActionPresentation(
-    action,
-    cardPresentationsById,
-    locale,
-    (server) => localizedServerDisplayLabel(server, locale),
+  return (
+    normalAdvanceActionPresentation(action, cardPresentationsById, locale) ??
+    virusHandActionPresentation(
+      action,
+      cardPresentationsById,
+      locale,
+      (server) => localizedServerDisplayLabel(server, locale),
+    )
   );
 }
 
@@ -2197,6 +2204,12 @@ export function boardCardActionLabel(
     rezCardForAction(view, action),
   );
   const target =
+    traceSuccessResourceTargetDetail(
+      view,
+      action,
+      cardPresentationsById,
+      locale,
+    ) ??
     programSwapActionTargetDetail(
       view,
       action,
@@ -2211,6 +2224,47 @@ export function boardCardActionLabel(
       label,
     );
   return target ? `${label} (${target})` : label;
+}
+
+function traceSuccessResourceTargetDetail(
+  view: PlayerView,
+  action: LegalAction,
+  cardPresentationsById: PublicCardPresentationsById | undefined,
+  locale: AppLocale,
+): string | null {
+  if (
+    action.type !== "play_operation" ||
+    action.payload?.traceSuccessTargetCardId === undefined
+  )
+    return null;
+  const ref = action.payload.traceSuccessTargetCardId;
+  if (typeof ref !== "string")
+    throw Error("card_action_trace_target_ref_invalid");
+  const rig = runnerRigForView(view);
+  const card = rig.find((candidate) => candidate.instanceId === ref);
+  if (!card) throw Error("card_action_trace_target_missing");
+  if (!card.known) {
+    if (
+      action.payload.hiddenRunnerResource !== true ||
+      action.payload.hiddenResourceSlotId !== ref
+    )
+      throw Error("card_action_trace_hidden_slot_missing");
+    const hidden = rig.filter(isConcealedRunnerResourceCard);
+    const position = hidden.findIndex(
+      (candidate) => candidate.instanceId === ref,
+    );
+    if (position < 0)
+      throw Error("card_action_trace_hidden_slot_position_missing");
+    return actionPresentationText(locale, "actionHiddenResourceTarget", {
+      number: position + 1,
+    });
+  }
+  const title =
+    publicCardTitle(card.definitionId, cardPresentationsById, locale) ??
+    card.title;
+  if (!title) throw Error("card_action_trace_target_title_missing");
+  const marker = runnerRigCardInstanceMarker(rig, ref);
+  return marker ? `${title} ${marker}` : title;
 }
 
 function archivesRootInstallActionTargetDetail(
@@ -2495,7 +2549,7 @@ export function contextualCardActionLabel(
 export function orderedCardContextActions(
   actions: LegalAction[],
 ): LegalAction[] {
-  return actions
+  return normalAdvancePresentationActions(actions)
     .map((action, index) => ({ action, index }))
     .sort((left, right) => {
       const leftPriority = cardContextActionOrderPriority(left.action);
@@ -4308,6 +4362,14 @@ export function runAwareActionButtonLabel(
   cardPresentationsById?: PublicCardPresentationsById,
   locale: AppLocale = "de",
 ): string {
+  const traceTarget = traceSuccessResourceTargetDetail(
+    view,
+    action,
+    cardPresentationsById,
+    locale,
+  );
+  if (traceTarget)
+    return `${actionButtonLabel(action, cardPresentationsById, locale)} (${traceTarget})`;
   const postPassCounters = postPassCounterActionLabel(
     view,
     action,
@@ -5355,10 +5417,13 @@ export function choiceOptionPresentationLabel(
     case "trace_corp_payment":
       return cardTitle ?? option.label;
     case "corp_hand_archive_recovery":
-      if (option.id === "pass")
+      if (optionPresentation(option) === "pass")
         return actionPresentationText(locale, "choicePass");
-      if (option.id === "recover")
-        return actionPresentationText(locale, "choiceCorpHandArchiveRecovery");
+      if (optionPresentation(option) === "recover")
+        return actionPresentationText(locale, "choiceCorpHandArchiveRecovery", {
+          credits: recoveryChoiceCreditCost(choice),
+          creditUnit: creditLabel(recoveryChoiceCreditCost(choice)),
+        });
       break;
     case "delayed_install_destination":
       if (optionPresentation(option) === "rig")
@@ -6232,6 +6297,26 @@ function encounterAugmentationAmount(
   return amount;
 }
 
+function recoveryChoiceCreditCost(
+  choice: NonNullable<PlayerView["pendingChoice"]>,
+): number {
+  const option = choice.options.find(
+      (o) => optionPresentation(o) === "recover",
+    ),
+    cost = option?.metadata?.creditCost;
+  if (
+    !option ||
+    !option.metadata ||
+    typeof cost !== "number" ||
+    !Number.isSafeInteger(cost) ||
+    cost < 0 ||
+    option.metadata.sourceCardInstanceId !== choice.sourceCardInstanceId ||
+    option.metadata.maintenanceSourceCardId !== choice.sourceCardInstanceId
+  )
+    throw Error("corp_access_recovery_presentation_price_unbound");
+  return cost;
+}
+
 export function choicePromptPresentationLabel(
   choice: NonNullable<PlayerView["pendingChoice"]>,
   locale: AppLocale | string = "de",
@@ -6310,12 +6395,38 @@ export function choicePromptPresentationLabel(
       return actionPresentationText(
         locale,
         "choicePromptCorpHandArchiveRecovery",
+        {
+          credits: recoveryChoiceCreditCost(choice),
+          creditUnit: actionPresentationNoun(
+            locale,
+            "credit",
+            recoveryChoiceCreditCost(choice),
+          ),
+        },
       );
     case "delayed_install_destination":
       return actionPresentationText(
         locale,
         "choicePromptDelayedInstallDestination",
       );
+    case "run_start_exposure": {
+      const quote = choice.runnerRunStartExposure;
+      if (
+        !quote ||
+        quote.stateVersion !== choice.stateVersion ||
+        quote.maxTargets !== choice.maxSelections ||
+        !Number.isSafeInteger(quote.creditCost) ||
+        quote.creditCost <= 0
+      )
+        throw Error("choice_run_start_exposure_presentation_missing");
+      return actionPresentationText(locale, "choicePromptRunStartExposure", {
+        count:
+          quote.minTargets === quote.maxTargets
+            ? quote.maxTargets
+            : `${quote.minTargets}–${quote.maxTargets}`,
+        credits: quote.creditCost,
+      });
+    }
     case "generic_select_cards":
       return actionPresentationText(locale, "choicePromptGenericSelectCards");
     case "turn_start_order":

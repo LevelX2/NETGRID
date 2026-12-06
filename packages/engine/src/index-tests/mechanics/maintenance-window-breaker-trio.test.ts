@@ -56,7 +56,10 @@ describe("normal Deep Bore, Master Key and Faultline mechanics", () => {
           .find((s) => s.id === "hq")!
           .ice.find((c) => c.instanceId === state.run!.encounteredIceId)!,
         program = view.own.rig!.find((c) => c.instanceId === breaker)!;
-      expect(ice.effectiveRunQuote?.outerIceCount).toBe(outside);
+      expect(ice.effectiveRunQuote?.iceGeometry).toEqual({
+        kind: "installed",
+        outerIceCount: outside,
+      });
       expect(
         visibleBreakerEncounterQuote({
           breakerDefinitionId: 664,
@@ -65,7 +68,7 @@ describe("normal Deep Bore, Master Key and Faultline mechanics", () => {
           iceDefinitionId: ice.definitionId!,
           iceInstanceId: ice.instanceId,
           iceSubtypes: ice.subtypes!,
-          outerIceCount: ice.effectiveRunQuote!.outerIceCount,
+          iceGeometry: ice.effectiveRunQuote!.iceGeometry,
         })?.effectiveStrength,
       ).toBe(1 + outside);
       if (outside < 2)
@@ -93,15 +96,35 @@ describe("normal Deep Bore, Master Key and Faultline mechanics", () => {
     };
     expect(visibleBreakerEncounterQuote(common)).toBeUndefined();
     expect(
-      visibleBreakerEncounterQuote({ ...common, outerIceCount: -1 }),
+      visibleBreakerEncounterQuote({
+        ...common,
+        iceGeometry: { kind: "installed", outerIceCount: -1 },
+      }),
     ).toBeUndefined();
     expect(
       visibleBreakerEncounterQuote({
         ...common,
         iceSubtypes: ["code_gate"],
-        outerIceCount: 3,
+        iceGeometry: { kind: "installed", outerIceCount: 3 },
       })?.effectiveStrength,
     ).toBe(1);
+  });
+  it("distinguishes known temporary geometry from missing installed facts", () => {
+    const common = {
+      breakerDefinitionId: 664,
+      breakerInstanceId: "deep",
+      breakerStrength: 1,
+      iceDefinitionId: 491,
+      iceInstanceId: "ice",
+      iceSubtypes: ["wall"],
+    };
+    expect(
+      visibleBreakerEncounterQuote({
+        ...common,
+        iceGeometry: { kind: "temporary" },
+      })?.effectiveStrength,
+    ).toBe(1);
+    expect(visibleBreakerEncounterQuote(common)).toBeUndefined();
   });
   it("offers every nonempty actual ID subset and pays a single normal Master Key price", () => {
     const f = trioFixture([665], "Cortical Scanner"),
@@ -201,12 +224,14 @@ describe("normal Deep Bore, Master Key and Faultline mechanics", () => {
     ).toBe(false);
   });
   it("revalidates the current target and version before paying self-trash", () => {
-    const f = trioFixture([666]);
+    const f = trioFixture([666], "Wall of Static", 2);
     const action = getLegalActions(f.state, "runner").find(
       (a) => a.source === f.ids[0],
     )!;
     const drift = structuredClone(f.state);
-    drift.run!.encounteredIceId = f.ids[0]!;
+    drift.run!.encounteredIceId = f.iceIds.find(
+      (id) => id !== drift.run!.encounteredIceId,
+    )!;
     expect(applyOfferedTrioAction(drift, action.actionId).ok).toBe(false);
     expect(drift.runner.rig.programs).toContain(f.ids[0]);
   });

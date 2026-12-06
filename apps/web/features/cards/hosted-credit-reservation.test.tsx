@@ -139,8 +139,8 @@ describe("finite credit reservation card menu", () => {
         expect(html).toContain("data-tooltip=");
         const button = captured.buttons.at(-1)!;
         const originalAction = structuredClone(button.action);
-        expect(button.displayLabel).not.toContain("Buffer Core");
-        expect(button.displayLabel).not.toContain("Pufferkern");
+        expect(button.displayLabel).not.toContain("Aster B-3");
+        expect(button.displayLabel).not.toContain("Aster B-3");
         button.onClick?.({} as never);
         expect(onAction).toHaveBeenLastCalledWith(button.action);
         expect(button.action).toEqual(originalAction);

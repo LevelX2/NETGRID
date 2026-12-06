@@ -12,6 +12,13 @@ export const cardSpec = {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
       "Make a run on HQ. If run is successful, do not access cards from HQ; instead, the Corp loses [4].",
+    localizations: {
+      de: {
+        title: "Wetterdaten im Finanzkanal",
+        rulesText:
+          "Führe einen Run auf HQ durch.\nGreife bei einem erfolgreichen Run nicht auf Karten von HQ zu; stattdessen verliert die Korp 4 Credits.",
+      },
+    },
   },
   rules: {
     schemaVersion: "card-rules-v1",

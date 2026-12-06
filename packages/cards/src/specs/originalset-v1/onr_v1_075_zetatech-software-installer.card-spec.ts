@@ -3,9 +3,7 @@ import { capabilityKey, cardDefinitionId, type CardSpec } from "../..";
 export const cardSpec = {
   schemaVersion: "card-spec-v1",
   identity: {
-    cardDefinitionId: cardDefinitionId(
-      287,
-    ),
+    cardDefinitionId: cardDefinitionId(287),
     title: "Zetatech Software Installer",
     side: "runner",
     cardType: "program",
@@ -14,6 +12,13 @@ export const cardSpec = {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
       "Put [2] bits on Software Installer when it is installed. Use these bits only to pay for installing programs. You may use these bits to install a program overwriting Software Installer itself. If you use any of these bits, replace them at the start of your next turn.",
+    localizations: {
+      de: {
+        title: "Zetatech-Installationshilfe",
+        rulesText:
+          "Lege beim Installieren [2] Credits auf Zetatech-Installationshilfe. Nutze sie nur für Programminstallationen, auch zum Überschreiben von Zetatech-Installationshilfe selbst. Verwendete Credits werden zu Beginn deines nächsten Zuges aufgefüllt.",
+      },
+    },
   },
   rules: {
     schemaVersion: "card-rules-v1",

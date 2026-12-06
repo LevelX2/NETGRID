@@ -3,9 +3,7 @@ import { capabilityKey, cardDefinitionId, type CardSpec } from "../..";
 export const cardSpec = {
   schemaVersion: "card-spec-v1",
   identity: {
-    cardDefinitionId: cardDefinitionId(
-      164,
-    ),
+    cardDefinitionId: cardDefinitionId(164),
     title: "Disgruntled Ice Technician",
     side: "runner",
     cardType: "event",
@@ -14,6 +12,13 @@ export const cardSpec = {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
       "Make a run. After passing a piece of ice during this run, you may derez that ice and end your run if you broke all the subroutines of that ice.",
+    localizations: {
+      de: {
+        title: "Frustrierter ICE-Techniker",
+        rulesText:
+          "Führe einen Run durch. Nachdem du ein ICE passiert und alle seine Subroutinen gebrochen hast, darfst du es derezzen und den Run beenden.",
+      },
+    },
   },
   rules: {
     schemaVersion: "card-rules-v1",

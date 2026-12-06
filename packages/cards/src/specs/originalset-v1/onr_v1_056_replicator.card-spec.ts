@@ -10,7 +10,14 @@ export const cardSpec = {
   },
   text: {
     schemaVersion: "canonical-card-text-v1",
-    rulesText: "[0]: Break ice subroutine that traces. [1]: +1 strength.",
+    rulesText: "[0]: Break ice subroutine that traces.\n\n[1]: +1 strength.",
+    localizations: {
+      de: {
+        title: "Replikator",
+        rulesText:
+          "[0]: Breche eine ICE-Subroutine, die einen Trace ausführt.\n\n[1]: +1 Stärke.",
+      },
+    },
   },
   rules: {
     schemaVersion: "card-rules-v1",

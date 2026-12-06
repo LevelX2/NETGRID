@@ -11,7 +11,14 @@ export const cardSpec = {
   text: {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
-      "[0]: Break wall subroutine.\n[X]: +X strength, and forgo your next X actions.",
+      "[0]: Break wall subroutine.\n\n[X]: +X strength, and forgo your next X actions.",
+    localizations: {
+      de: {
+        title: "Steter Tropfen",
+        rulesText:
+          "[0]: Breche eine Wall-Subroutine.\n\n[X]: +X Stärke und setze deine nächsten X Aktionen aus.",
+      },
+    },
   },
   rules: {
     schemaVersion: "card-rules-v1",

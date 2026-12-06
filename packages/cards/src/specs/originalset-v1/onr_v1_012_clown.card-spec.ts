@@ -11,6 +11,12 @@ export const cardSpec = {
   text: {
     schemaVersion: "canonical-card-text-v1",
     rulesText: "All ice is encountered with its strength reduced by 1.",
+    localizations: {
+      de: {
+        title: "Clown",
+        rulesText: "Alle ICE haben während der Begegnung 1 Stärke weniger.",
+      },
+    },
   },
   rules: {
     schemaVersion: "card-rules-v1",

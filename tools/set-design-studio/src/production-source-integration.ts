@@ -706,7 +706,7 @@ export async function prepareWorkingIntegration(
   ensure(
     unresolved.length === 0,
     "PRODUCTION_SOURCE_CONFLICT",
-    `Die Karte ist noch nicht übernommen. Löse die markierten Konflikte in der gebundenen separaten Arbeitskopie ${sourceIntegrationPath}: ${unresolved.join(", ")}. Beide Änderungsabsichten erhalten, nur diese Dateien bearbeiten und die ursprüngliche Kartenumsetzung unverändert lassen. Die nächste ausdrücklich gebundene Wiederaufnahme erhält diese Arbeitsgrundlage in basicDesign.production.sourceIntegration.`,
+    `Die Karte ist noch nicht übernommen. Löse die markierten Konflikte in der gebundenen separaten Arbeitskopie ${sourceIntegrationPath}: ${unresolved.join(", ")}. Beide Änderungsabsichten erhalten und die ursprüngliche Kartenumsetzung unverändert lassen. Notwendige Zusammenführungsfixes sind auch in den weiteren bereits gebundenen sourceIntegration.files beauftragt. Die nächste ausdrücklich gebundene Wiederaufnahme erhält diese Arbeitsgrundlage in basicDesign.production.sourceIntegration.`,
     409,
   );
   if (files.length)

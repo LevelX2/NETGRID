@@ -66,7 +66,7 @@ export function currentMaintenancePumpFacts(
     breakerStrength: source.strength,
     iceDefinitionId: ice.definitionId,
     iceInstanceId: ice.instanceId,
-    outerIceCount: ice.effectiveRunQuote.outerIceCount,
+    iceGeometry: ice.effectiveRunQuote.iceGeometry,
     ...(source.selectedSubtype
       ? { selectedSubtype: source.selectedSubtype }
       : {}),
@@ -202,7 +202,7 @@ export function currentMaintenanceBreakFacts(
     iceDefinitionId: ice.definitionId,
     iceInstanceId: ice.instanceId,
     ...(ice.subtypes ? { iceSubtypes: ice.subtypes } : {}),
-    outerIceCount: ice.effectiveRunQuote.outerIceCount,
+    iceGeometry: ice.effectiveRunQuote.iceGeometry,
     subroutines: ice.effectiveRunQuote.subroutines,
   });
   const options = quote?.breakOptions.filter(
