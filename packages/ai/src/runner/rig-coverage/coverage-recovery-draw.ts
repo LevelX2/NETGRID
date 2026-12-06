@@ -4,7 +4,7 @@ import type { RunnerCoverageGapSignal } from "../../plans/runner-coverage-contra
 import type { RunnerRunTargetEvaluation } from "../../runner-run-target-evaluation";
 import { runnerBreakerCapabilityCoversRole } from "./coverage-card-facts";
 
-/** A known blocked route can justify another answer draw after observation. */
+/** Funding admits a concrete answer draw; the owner still enforces turn cadence. */
 export function runnerFundedKnownCoverageRecoveryDraw(
   input: AiDecisionInput,
   capabilities: DeckCapabilityProfile,
